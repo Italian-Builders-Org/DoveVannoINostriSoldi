@@ -1,0 +1,4332 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "rgs-retribuzioni-medie",
+  "referencePeriod": "2007-2024",
+  "observedAt": "2026-11-04",
+  "caveats": [
+    "Retribuzione media annua lorda pro capite del personale a tempo indeterminato: voci stipendiali e accessorie del file RETRIBUZIONE_MEDIA del Conto Annuale, senza oneri a carico dell'amministrazione.",
+    "La media del gruppo pesa le righe per ente, contratto e categoria sul personale al 31 dicembre. RGS pesa sulle unità annue (mensilità/12): per le magistrature il risultato coincide con i valori pubblicati, per i comparti con molto turnover può scostarsi di qualche punto percentuale.",
+    "Una media sale anche se cambia la composizione del personale (anzianità, qualifiche, blocco delle assunzioni), non solo se aumentano gli importi. Per Autorità indipendenti e Presidenza del Consiglio il perimetro è cambiato nel tempo.",
+    "RGS rivede ogni anno anche le annualità precedenti: i valori sono quelli dei file acquisiti alla data indicata."
+  ],
+  "units": {
+    "averageCents": "centesimi di euro, retribuzione media annua lorda pro capite",
+    "headcount": "personale a tempo indeterminato al 31 dicembre usato come peso"
+  },
+  "groups": [
+    {
+      "id": "magistratura",
+      "label": "Magistrature e Avvocatura dello Stato",
+      "contracts": [
+        {
+          "code": "MGOR"
+        },
+        {
+          "code": "CSTA"
+        },
+        {
+          "code": "CCON"
+        },
+        {
+          "code": "MAMI"
+        },
+        {
+          "code": "AVST"
+        },
+        {
+          "code": "MTRB",
+          "from": 2024
+        }
+      ],
+      "years": [
+        {
+          "year": 2007,
+          "averageCents": 10843884,
+          "headcount": 10279,
+          "components": {
+            "stipendioCents": 5425645,
+            "riaCents": 3336281,
+            "tredicesimaCents": 831862,
+            "straordinarioCents": 6490,
+            "indennitaFisseCents": 1205601,
+            "altreAccessorieCents": 38005
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2008,
+          "averageCents": 11393416,
+          "headcount": 10410,
+          "components": {
+            "stipendioCents": 5685837,
+            "riaCents": 3544731,
+            "tredicesimaCents": 874043,
+            "straordinarioCents": 1940,
+            "indennitaFisseCents": 1247452,
+            "altreAccessorieCents": 39413
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2009,
+          "averageCents": 11789785,
+          "headcount": 10486,
+          "components": {
+            "stipendioCents": 5887226,
+            "riaCents": 3655057,
+            "tredicesimaCents": 905002,
+            "straordinarioCents": 1959,
+            "indennitaFisseCents": 1282724,
+            "altreAccessorieCents": 57817
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2010,
+          "averageCents": 13239128,
+          "headcount": 10195,
+          "components": {
+            "stipendioCents": 7277163,
+            "riaCents": 3672985,
+            "tredicesimaCents": 904449,
+            "straordinarioCents": 1776,
+            "indennitaFisseCents": 1320359,
+            "altreAccessorieCents": 62396
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2011,
+          "averageCents": 13141776,
+          "headcount": 10136,
+          "components": {
+            "stipendioCents": 7278513,
+            "riaCents": 3723316,
+            "tredicesimaCents": 916681,
+            "straordinarioCents": 2590,
+            "indennitaFisseCents": 1145763,
+            "altreAccessorieCents": 74913
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2012,
+          "averageCents": 14149891,
+          "headcount": 10308,
+          "components": {
+            "stipendioCents": 7537637,
+            "riaCents": 3847778,
+            "tredicesimaCents": 923409,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1750783,
+            "altreAccessorieCents": 90284
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2013,
+          "averageCents": 14264403,
+          "headcount": 10425,
+          "components": {
+            "stipendioCents": 7556114,
+            "riaCents": 3878279,
+            "tredicesimaCents": 955109,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1797482,
+            "altreAccessorieCents": 77420
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2014,
+          "averageCents": 14245610,
+          "headcount": 10588,
+          "components": {
+            "stipendioCents": 7620835,
+            "riaCents": 3926281,
+            "tredicesimaCents": 960578,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1666060,
+            "altreAccessorieCents": 71856
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2015,
+          "averageCents": 13842281,
+          "headcount": 10270,
+          "components": {
+            "stipendioCents": 7494488,
+            "riaCents": 3829218,
+            "tredicesimaCents": 944965,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1551442,
+            "altreAccessorieCents": 22168
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2016,
+          "averageCents": 13822918,
+          "headcount": 10299,
+          "components": {
+            "stipendioCents": 7475262,
+            "riaCents": 3764050,
+            "tredicesimaCents": 941193,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1616654,
+            "altreAccessorieCents": 25759
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2017,
+          "averageCents": 13727499,
+          "headcount": 10423,
+          "components": {
+            "stipendioCents": 7445173,
+            "riaCents": 3759476,
+            "tredicesimaCents": 935243,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1572299,
+            "altreAccessorieCents": 15309
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2018,
+          "averageCents": 13746750,
+          "headcount": 10639,
+          "components": {
+            "stipendioCents": 7418327,
+            "riaCents": 3774945,
+            "tredicesimaCents": 933246,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1593064,
+            "altreAccessorieCents": 27167
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2019,
+          "averageCents": 13797534,
+          "headcount": 10850,
+          "components": {
+            "stipendioCents": 7444933,
+            "riaCents": 3720700,
+            "tredicesimaCents": 928474,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1639505,
+            "altreAccessorieCents": 63922
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2020,
+          "averageCents": 13585103,
+          "headcount": 11011,
+          "components": {
+            "stipendioCents": 7355601,
+            "riaCents": 3681885,
+            "tredicesimaCents": 917277,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1598936,
+            "altreAccessorieCents": 31404
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2021,
+          "averageCents": 14419010,
+          "headcount": 11022,
+          "components": {
+            "stipendioCents": 7768781,
+            "riaCents": 3930132,
+            "tredicesimaCents": 971385,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1695596,
+            "altreAccessorieCents": 53115
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2022,
+          "averageCents": 14784065,
+          "headcount": 10954,
+          "components": {
+            "stipendioCents": 7993903,
+            "riaCents": 4067524,
+            "tredicesimaCents": 1003403,
+            "straordinarioCents": 2877,
+            "indennitaFisseCents": 1683143,
+            "altreAccessorieCents": 33216
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2023,
+          "averageCents": 15294254,
+          "headcount": 10797,
+          "components": {
+            "stipendioCents": 8164477,
+            "riaCents": 4164061,
+            "tredicesimaCents": 1026940,
+            "straordinarioCents": 2111,
+            "indennitaFisseCents": 1885468,
+            "altreAccessorieCents": 51196
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2024,
+          "averageCents": 15825028,
+          "headcount": 11224,
+          "components": {
+            "stipendioCents": 8576478,
+            "riaCents": 4372037,
+            "tredicesimaCents": 1079435,
+            "straordinarioCents": 2023,
+            "indennitaFisseCents": 1638855,
+            "altreAccessorieCents": 156200
+          },
+          "unweightedCells": 0
+        }
+      ]
+    },
+    {
+      "id": "magistratura-ordinaria",
+      "label": "Magistratura ordinaria",
+      "contracts": [
+        {
+          "code": "MGOR"
+        }
+      ],
+      "years": [
+        {
+          "year": 2007,
+          "averageCents": 10285435,
+          "headcount": 8864,
+          "components": {
+            "stipendioCents": 5313623,
+            "riaCents": 2937223,
+            "tredicesimaCents": 790054,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1206738,
+            "altreAccessorieCents": 37797
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2008,
+          "averageCents": 10846548,
+          "headcount": 9029,
+          "components": {
+            "stipendioCents": 5580443,
+            "riaCents": 3151431,
+            "tredicesimaCents": 833505,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1244894,
+            "altreAccessorieCents": 36275
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2009,
+          "averageCents": 11243684,
+          "headcount": 9085,
+          "components": {
+            "stipendioCents": 5784357,
+            "riaCents": 3256633,
+            "tredicesimaCents": 863372,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1282625,
+            "altreAccessorieCents": 56697
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2010,
+          "averageCents": 12773319,
+          "headcount": 8913,
+          "components": {
+            "stipendioCents": 7153884,
+            "riaCents": 3380907,
+            "tredicesimaCents": 867568,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1312032,
+            "altreAccessorieCents": 58928
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2011,
+          "averageCents": 12587110,
+          "headcount": 8829,
+          "components": {
+            "stipendioCents": 7141302,
+            "riaCents": 3373911,
+            "tredicesimaCents": 877574,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1122064,
+            "altreAccessorieCents": 72259
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2012,
+          "averageCents": 13317583,
+          "headcount": 9016,
+          "components": {
+            "stipendioCents": 7391370,
+            "riaCents": 3580463,
+            "tredicesimaCents": 889884,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1360308,
+            "altreAccessorieCents": 95558
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2013,
+          "averageCents": 13394367,
+          "headcount": 9137,
+          "components": {
+            "stipendioCents": 7427314,
+            "riaCents": 3607256,
+            "tredicesimaCents": 920653,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1354532,
+            "altreAccessorieCents": 84612
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2014,
+          "averageCents": 13514700,
+          "headcount": 9337,
+          "components": {
+            "stipendioCents": 7502100,
+            "riaCents": 3645000,
+            "tredicesimaCents": 929900,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1365900,
+            "altreAccessorieCents": 71800
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2015,
+          "averageCents": 13378900,
+          "headcount": 9096,
+          "components": {
+            "stipendioCents": 7405700,
+            "riaCents": 3598800,
+            "tredicesimaCents": 918400,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1433700,
+            "altreAccessorieCents": 22300
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2016,
+          "averageCents": 13289300,
+          "headcount": 9159,
+          "components": {
+            "stipendioCents": 7373900,
+            "riaCents": 3583900,
+            "tredicesimaCents": 913000,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1396300,
+            "altreAccessorieCents": 22200
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2017,
+          "averageCents": 13181696,
+          "headcount": 9267,
+          "components": {
+            "stipendioCents": 7336919,
+            "riaCents": 3531101,
+            "tredicesimaCents": 908621,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1392911,
+            "altreAccessorieCents": 12144
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2018,
+          "averageCents": 13219082,
+          "headcount": 9414,
+          "components": {
+            "stipendioCents": 7310266,
+            "riaCents": 3543560,
+            "tredicesimaCents": 906194,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1436515,
+            "altreAccessorieCents": 22547
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2019,
+          "averageCents": 13276644,
+          "headcount": 9573,
+          "components": {
+            "stipendioCents": 7343290,
+            "riaCents": 3524195,
+            "tredicesimaCents": 906019,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1440178,
+            "altreAccessorieCents": 62962
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2020,
+          "averageCents": 13082079,
+          "headcount": 9684,
+          "components": {
+            "stipendioCents": 7258947,
+            "riaCents": 3492695,
+            "tredicesimaCents": 895925,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1412512,
+            "altreAccessorieCents": 22000
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2021,
+          "averageCents": 13876409,
+          "headcount": 9657,
+          "components": {
+            "stipendioCents": 7658882,
+            "riaCents": 3734851,
+            "tredicesimaCents": 948348,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1484710,
+            "altreAccessorieCents": 49618
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2022,
+          "averageCents": 14306386,
+          "headcount": 9595,
+          "components": {
+            "stipendioCents": 7897016,
+            "riaCents": 3886034,
+            "tredicesimaCents": 984447,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1516601,
+            "altreAccessorieCents": 22288
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2023,
+          "averageCents": 14643988,
+          "headcount": 9323,
+          "components": {
+            "stipendioCents": 8076709,
+            "riaCents": 4000616,
+            "tredicesimaCents": 1009582,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1531239,
+            "altreAccessorieCents": 25842
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2024,
+          "averageCents": 15440052,
+          "headcount": 9702,
+          "components": {
+            "stipendioCents": 8513850,
+            "riaCents": 4246042,
+            "tredicesimaCents": 1067682,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1588008,
+            "altreAccessorieCents": 24470
+          },
+          "unweightedCells": 0
+        }
+      ]
+    },
+    {
+      "id": "carriera-prefettizia",
+      "label": "Carriera prefettizia",
+      "contracts": [
+        {
+          "code": "CPRE"
+        }
+      ],
+      "years": [
+        {
+          "year": 2007,
+          "averageCents": 7812283,
+          "headcount": 1510,
+          "components": {
+            "stipendioCents": 4907662,
+            "riaCents": 508820,
+            "tredicesimaCents": 451374,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1701977,
+            "altreAccessorieCents": 242450
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2008,
+          "averageCents": 8147231,
+          "headcount": 1478,
+          "components": {
+            "stipendioCents": 5263358,
+            "riaCents": 224906,
+            "tredicesimaCents": 619795,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1731740,
+            "altreAccessorieCents": 307432
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2009,
+          "averageCents": 7622753,
+          "headcount": 1415,
+          "components": {
+            "stipendioCents": 5321219,
+            "riaCents": 206257,
+            "tredicesimaCents": 637499,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1128821,
+            "altreAccessorieCents": 328957
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2010,
+          "averageCents": 8616088,
+          "headcount": 1403,
+          "components": {
+            "stipendioCents": 5311190,
+            "riaCents": 170794,
+            "tredicesimaCents": 636198,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2256485,
+            "altreAccessorieCents": 241421
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2011,
+          "averageCents": 8999412,
+          "headcount": 1356,
+          "components": {
+            "stipendioCents": 5523152,
+            "riaCents": 150311,
+            "tredicesimaCents": 683931,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2618431,
+            "altreAccessorieCents": 23587
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2012,
+          "averageCents": 9258404,
+          "headcount": 1315,
+          "components": {
+            "stipendioCents": 5561145,
+            "riaCents": 134650,
+            "tredicesimaCents": 700431,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2736692,
+            "altreAccessorieCents": 125486
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2013,
+          "averageCents": 9118393,
+          "headcount": 1277,
+          "components": {
+            "stipendioCents": 5549632,
+            "riaCents": 122119,
+            "tredicesimaCents": 696086,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2717069,
+            "altreAccessorieCents": 33487
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2014,
+          "averageCents": 9192200,
+          "headcount": 1232,
+          "components": {
+            "stipendioCents": 5549700,
+            "riaCents": 110000,
+            "tredicesimaCents": 703300,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2570900,
+            "altreAccessorieCents": 258300
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2015,
+          "averageCents": 9411600,
+          "headcount": 1197,
+          "components": {
+            "stipendioCents": 5737100,
+            "riaCents": 98900,
+            "tredicesimaCents": 723500,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2601800,
+            "altreAccessorieCents": 250300
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2016,
+          "averageCents": 9302600,
+          "headcount": 1213,
+          "components": {
+            "stipendioCents": 5678200,
+            "riaCents": 87600,
+            "tredicesimaCents": 718400,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2577600,
+            "altreAccessorieCents": 240800
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2017,
+          "averageCents": 9429340,
+          "headcount": 1197,
+          "components": {
+            "stipendioCents": 5670176,
+            "riaCents": 70454,
+            "tredicesimaCents": 705173,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2978100,
+            "altreAccessorieCents": 5437
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2018,
+          "averageCents": 10033045,
+          "headcount": 1123,
+          "components": {
+            "stipendioCents": 6062633,
+            "riaCents": 57151,
+            "tredicesimaCents": 779029,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 3120489,
+            "altreAccessorieCents": 13743
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2019,
+          "averageCents": 9993117,
+          "headcount": 1144,
+          "components": {
+            "stipendioCents": 6038515,
+            "riaCents": 42312,
+            "tredicesimaCents": 757510,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 3149130,
+            "altreAccessorieCents": 5650
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2020,
+          "averageCents": 10102812,
+          "headcount": 1045,
+          "components": {
+            "stipendioCents": 5947081,
+            "riaCents": 27520,
+            "tredicesimaCents": 735411,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 3381992,
+            "altreAccessorieCents": 10808
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2021,
+          "averageCents": 10067933,
+          "headcount": 967,
+          "components": {
+            "stipendioCents": 6108598,
+            "riaCents": 15112,
+            "tredicesimaCents": 762210,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 3168648,
+            "altreAccessorieCents": 13365
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2022,
+          "averageCents": 12663862,
+          "headcount": 915,
+          "components": {
+            "stipendioCents": 6676185,
+            "riaCents": 9745,
+            "tredicesimaCents": 875620,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 5080088,
+            "altreAccessorieCents": 22224
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2023,
+          "averageCents": 13849291,
+          "headcount": 1058,
+          "components": {
+            "stipendioCents": 6572524,
+            "riaCents": 6281,
+            "tredicesimaCents": 889264,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 6270006,
+            "altreAccessorieCents": 111216
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2024,
+          "averageCents": 10895948,
+          "headcount": 996,
+          "components": {
+            "stipendioCents": 6204401,
+            "riaCents": 3810,
+            "tredicesimaCents": 833620,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 3774520,
+            "altreAccessorieCents": 79597
+          },
+          "unweightedCells": 0
+        }
+      ]
+    },
+    {
+      "id": "carriera-diplomatica",
+      "label": "Carriera diplomatica",
+      "contracts": [
+        {
+          "code": "CDIP"
+        }
+      ],
+      "years": [
+        {
+          "year": 2007,
+          "averageCents": 7537996,
+          "headcount": 970,
+          "components": {
+            "stipendioCents": 5306968,
+            "riaCents": 356733,
+            "tredicesimaCents": 536303,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1239269,
+            "altreAccessorieCents": 98723
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2008,
+          "averageCents": 8556971,
+          "headcount": 935,
+          "components": {
+            "stipendioCents": 5971296,
+            "riaCents": 322881,
+            "tredicesimaCents": 621335,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1538143,
+            "altreAccessorieCents": 103316
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2009,
+          "averageCents": 8101614,
+          "headcount": 919,
+          "components": {
+            "stipendioCents": 5994377,
+            "riaCents": 299834,
+            "tredicesimaCents": 629126,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 1110482,
+            "altreAccessorieCents": 67795
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2010,
+          "averageCents": 9375454,
+          "headcount": 909,
+          "components": {
+            "stipendioCents": 6037036,
+            "riaCents": 271205,
+            "tredicesimaCents": 620526,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2420482,
+            "altreAccessorieCents": 26205
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2011,
+          "averageCents": 9269476,
+          "headcount": 919,
+          "components": {
+            "stipendioCents": 5915654,
+            "riaCents": 231782,
+            "tredicesimaCents": 621756,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2480067,
+            "altreAccessorieCents": 20217
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2012,
+          "averageCents": 9221455,
+          "headcount": 923,
+          "components": {
+            "stipendioCents": 5791988,
+            "riaCents": 209096,
+            "tredicesimaCents": 613640,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2592095,
+            "altreAccessorieCents": 14636
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2013,
+          "averageCents": 8849159,
+          "headcount": 910,
+          "components": {
+            "stipendioCents": 5579460,
+            "riaCents": 178340,
+            "tredicesimaCents": 582765,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2505108,
+            "altreAccessorieCents": 3486
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2014,
+          "averageCents": 8792600,
+          "headcount": 933,
+          "components": {
+            "stipendioCents": 5461300,
+            "riaCents": 159700,
+            "tredicesimaCents": 579000,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2578200,
+            "altreAccessorieCents": 14400
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2015,
+          "averageCents": 9318300,
+          "headcount": 917,
+          "components": {
+            "stipendioCents": 5948800,
+            "riaCents": 143500,
+            "tredicesimaCents": 624500,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2587700,
+            "altreAccessorieCents": 13800
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2016,
+          "averageCents": 9281900,
+          "headcount": 958,
+          "components": {
+            "stipendioCents": 5933100,
+            "riaCents": 132400,
+            "tredicesimaCents": 618100,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2590900,
+            "altreAccessorieCents": 7400
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2017,
+          "averageCents": 8712058,
+          "headcount": 977,
+          "components": {
+            "stipendioCents": 5444208,
+            "riaCents": 122967,
+            "tredicesimaCents": 615265,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2529544,
+            "altreAccessorieCents": 74
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2018,
+          "averageCents": 8946105,
+          "headcount": 996,
+          "components": {
+            "stipendioCents": 5677667,
+            "riaCents": 117418,
+            "tredicesimaCents": 638874,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2508466,
+            "altreAccessorieCents": 3680
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2019,
+          "averageCents": 8918601,
+          "headcount": 1018,
+          "components": {
+            "stipendioCents": 5666753,
+            "riaCents": 111873,
+            "tredicesimaCents": 637807,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2496662,
+            "altreAccessorieCents": 5506
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2020,
+          "averageCents": 8919306,
+          "headcount": 1000,
+          "components": {
+            "stipendioCents": 5645956,
+            "riaCents": 105758,
+            "tredicesimaCents": 632770,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2524602,
+            "altreAccessorieCents": 10220
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2021,
+          "averageCents": 8843841,
+          "headcount": 1016,
+          "components": {
+            "stipendioCents": 5654706,
+            "riaCents": 100078,
+            "tredicesimaCents": 632039,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2453527,
+            "altreAccessorieCents": 3491
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2022,
+          "averageCents": 8874957,
+          "headcount": 1046,
+          "components": {
+            "stipendioCents": 5630587,
+            "riaCents": 91800,
+            "tredicesimaCents": 635602,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2511322,
+            "altreAccessorieCents": 5646
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2023,
+          "averageCents": 10321740,
+          "headcount": 1068,
+          "components": {
+            "stipendioCents": 5879364,
+            "riaCents": 87548,
+            "tredicesimaCents": 681476,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 3574508,
+            "altreAccessorieCents": 98844
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2024,
+          "averageCents": 9296420,
+          "headcount": 1088,
+          "components": {
+            "stipendioCents": 5854882,
+            "riaCents": 81604,
+            "tredicesimaCents": 669406,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 2682788,
+            "altreAccessorieCents": 7740
+          },
+          "unweightedCells": 0
+        }
+      ]
+    },
+    {
+      "id": "carriera-penitenziaria",
+      "label": "Carriera dirigenziale penitenziaria",
+      "contracts": [
+        {
+          "code": "CPEN"
+        }
+      ],
+      "years": [
+        {
+          "year": 2007,
+          "averageCents": 10030522,
+          "headcount": 494,
+          "components": {
+            "stipendioCents": 2444574,
+            "riaCents": 390369,
+            "tredicesimaCents": 286416,
+            "straordinarioCents": 400218,
+            "indennitaFisseCents": 5454545,
+            "altreAccessorieCents": 1054400
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2008,
+          "averageCents": 8662063,
+          "headcount": 473,
+          "components": {
+            "stipendioCents": 2482079,
+            "riaCents": 500355,
+            "tredicesimaCents": 431581,
+            "straordinarioCents": 434925,
+            "indennitaFisseCents": 4813123,
+            "altreAccessorieCents": 0
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2009,
+          "averageCents": 8882309,
+          "headcount": 456,
+          "components": {
+            "stipendioCents": 2509267,
+            "riaCents": 480228,
+            "tredicesimaCents": 434497,
+            "straordinarioCents": 440603,
+            "indennitaFisseCents": 5017714,
+            "altreAccessorieCents": 0
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2010,
+          "averageCents": 7860275,
+          "headcount": 432,
+          "components": {
+            "stipendioCents": 3812458,
+            "riaCents": 264432,
+            "tredicesimaCents": 449805,
+            "straordinarioCents": 424244,
+            "indennitaFisseCents": 2851418,
+            "altreAccessorieCents": 57918
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2011,
+          "averageCents": 7768835,
+          "headcount": 397,
+          "components": {
+            "stipendioCents": 3750909,
+            "riaCents": 420163,
+            "tredicesimaCents": 573432,
+            "straordinarioCents": 351726,
+            "indennitaFisseCents": 2597853,
+            "altreAccessorieCents": 74752
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2012,
+          "averageCents": 7961808,
+          "headcount": 370,
+          "components": {
+            "stipendioCents": 3751423,
+            "riaCents": 435154,
+            "tredicesimaCents": 568103,
+            "straordinarioCents": 421097,
+            "indennitaFisseCents": 2619756,
+            "altreAccessorieCents": 166275
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2013,
+          "averageCents": 7954869,
+          "headcount": 356,
+          "components": {
+            "stipendioCents": 3764602,
+            "riaCents": 311193,
+            "tredicesimaCents": 571140,
+            "straordinarioCents": 391287,
+            "indennitaFisseCents": 2781936,
+            "altreAccessorieCents": 134711
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2014,
+          "averageCents": 7802000,
+          "headcount": 349,
+          "components": {
+            "stipendioCents": 3734100,
+            "riaCents": 288300,
+            "tredicesimaCents": 563300,
+            "straordinarioCents": 426200,
+            "indennitaFisseCents": 2732300,
+            "altreAccessorieCents": 57800
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2015,
+          "averageCents": 7801400,
+          "headcount": 335,
+          "components": {
+            "stipendioCents": 3708400,
+            "riaCents": 329700,
+            "tredicesimaCents": 568200,
+            "straordinarioCents": 434100,
+            "indennitaFisseCents": 2720600,
+            "altreAccessorieCents": 40400
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2016,
+          "averageCents": 7987300,
+          "headcount": 321,
+          "components": {
+            "stipendioCents": 3745000,
+            "riaCents": 390000,
+            "tredicesimaCents": 573100,
+            "straordinarioCents": 442400,
+            "indennitaFisseCents": 2744600,
+            "altreAccessorieCents": 92200
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2017,
+          "averageCents": 8181672,
+          "headcount": 287,
+          "components": {
+            "stipendioCents": 3739232,
+            "riaCents": 580297,
+            "tredicesimaCents": 583718,
+            "straordinarioCents": 482404,
+            "indennitaFisseCents": 2786592,
+            "altreAccessorieCents": 9429
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2018,
+          "averageCents": 8585198,
+          "headcount": 277,
+          "components": {
+            "stipendioCents": 3768711,
+            "riaCents": 856075,
+            "tredicesimaCents": 620380,
+            "straordinarioCents": 463481,
+            "indennitaFisseCents": 2864045,
+            "altreAccessorieCents": 12506
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2019,
+          "averageCents": 8952142,
+          "headcount": 268,
+          "components": {
+            "stipendioCents": 4219515,
+            "riaCents": 678712,
+            "tredicesimaCents": 641309,
+            "straordinarioCents": 479087,
+            "indennitaFisseCents": 2923229,
+            "altreAccessorieCents": 10290
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2020,
+          "averageCents": 9316222,
+          "headcount": 257,
+          "components": {
+            "stipendioCents": 4154631,
+            "riaCents": 834824,
+            "tredicesimaCents": 661335,
+            "straordinarioCents": 698922,
+            "indennitaFisseCents": 2959993,
+            "altreAccessorieCents": 6517
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2021,
+          "averageCents": 9867417,
+          "headcount": 249,
+          "components": {
+            "stipendioCents": 4647103,
+            "riaCents": 512410,
+            "tredicesimaCents": 678676,
+            "straordinarioCents": 821889,
+            "indennitaFisseCents": 3165407,
+            "altreAccessorieCents": 41932
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2022,
+          "averageCents": 9741367,
+          "headcount": 239,
+          "components": {
+            "stipendioCents": 4668599,
+            "riaCents": 603524,
+            "tredicesimaCents": 727250,
+            "straordinarioCents": 604215,
+            "indennitaFisseCents": 3079560,
+            "altreAccessorieCents": 58219
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2023,
+          "averageCents": 9570465,
+          "headcount": 325,
+          "components": {
+            "stipendioCents": 4579857,
+            "riaCents": 637230,
+            "tredicesimaCents": 672107,
+            "straordinarioCents": 612558,
+            "indennitaFisseCents": 3010520,
+            "altreAccessorieCents": 58193
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2024,
+          "averageCents": 10598702,
+          "headcount": 370,
+          "components": {
+            "stipendioCents": 4652311,
+            "riaCents": 580333,
+            "tredicesimaCents": 677809,
+            "straordinarioCents": 555090,
+            "indennitaFisseCents": 4039997,
+            "altreAccessorieCents": 93162
+          },
+          "unweightedCells": 0
+        }
+      ]
+    },
+    {
+      "id": "corpi-di-polizia",
+      "label": "Corpi di polizia",
+      "contracts": [
+        {
+          "code": "PPSS"
+        },
+        {
+          "code": "CCSS"
+        },
+        {
+          "code": "GGFF"
+        },
+        {
+          "code": "PPEN"
+        }
+      ],
+      "years": [
+        {
+          "year": 2007,
+          "averageCents": 3154052,
+          "headcount": 323365,
+          "components": {
+            "stipendioCents": 1852943,
+            "riaCents": 43966,
+            "tredicesimaCents": 235808,
+            "straordinarioCents": 193599,
+            "indennitaFisseCents": 735482,
+            "altreAccessorieCents": 92255
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2008,
+          "averageCents": 3243314,
+          "headcount": 317465,
+          "components": {
+            "stipendioCents": 1908036,
+            "riaCents": 44586,
+            "tredicesimaCents": 237706,
+            "straordinarioCents": 207465,
+            "indennitaFisseCents": 750517,
+            "altreAccessorieCents": 95004
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2009,
+          "averageCents": 3316209,
+          "headcount": 317040,
+          "components": {
+            "stipendioCents": 1912038,
+            "riaCents": 42635,
+            "tredicesimaCents": 240955,
+            "straordinarioCents": 234769,
+            "indennitaFisseCents": 753630,
+            "altreAccessorieCents": 132182
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2010,
+          "averageCents": 3744515,
+          "headcount": 311795,
+          "components": {
+            "stipendioCents": 1968307,
+            "riaCents": 41406,
+            "tredicesimaCents": 250661,
+            "straordinarioCents": 237268,
+            "indennitaFisseCents": 929891,
+            "altreAccessorieCents": 316982
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2011,
+          "averageCents": 3859154,
+          "headcount": 310712,
+          "components": {
+            "stipendioCents": 2036588,
+            "riaCents": 39381,
+            "tredicesimaCents": 249833,
+            "straordinarioCents": 263242,
+            "indennitaFisseCents": 944904,
+            "altreAccessorieCents": 325206
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2012,
+          "averageCents": 3836353,
+          "headcount": 306824,
+          "components": {
+            "stipendioCents": 2032119,
+            "riaCents": 37586,
+            "tredicesimaCents": 248168,
+            "straordinarioCents": 250848,
+            "indennitaFisseCents": 936602,
+            "altreAccessorieCents": 331030
+          },
+          "unweightedCells": 20
+        },
+        {
+          "year": 2013,
+          "averageCents": 3830257,
+          "headcount": 305505,
+          "components": {
+            "stipendioCents": 2029121,
+            "riaCents": 34172,
+            "tredicesimaCents": 247392,
+            "straordinarioCents": 253713,
+            "indennitaFisseCents": 926549,
+            "altreAccessorieCents": 339310
+          },
+          "unweightedCells": 20
+        },
+        {
+          "year": 2014,
+          "averageCents": 3819512,
+          "headcount": 301296,
+          "components": {
+            "stipendioCents": 2026148,
+            "riaCents": 32024,
+            "tredicesimaCents": 246138,
+            "straordinarioCents": 267443,
+            "indennitaFisseCents": 913807,
+            "altreAccessorieCents": 333952
+          },
+          "unweightedCells": 20
+        },
+        {
+          "year": 2015,
+          "averageCents": 3959172,
+          "headcount": 297498,
+          "components": {
+            "stipendioCents": 2060143,
+            "riaCents": 29046,
+            "tredicesimaCents": 251997,
+            "straordinarioCents": 282479,
+            "indennitaFisseCents": 977276,
+            "altreAccessorieCents": 358231
+          },
+          "unweightedCells": 20
+        },
+        {
+          "year": 2016,
+          "averageCents": 4029624,
+          "headcount": 294094,
+          "components": {
+            "stipendioCents": 2063044,
+            "riaCents": 28481,
+            "tredicesimaCents": 257090,
+            "straordinarioCents": 309205,
+            "indennitaFisseCents": 989547,
+            "altreAccessorieCents": 382257
+          },
+          "unweightedCells": 20
+        },
+        {
+          "year": 2017,
+          "averageCents": 4068577,
+          "headcount": 300415,
+          "components": {
+            "stipendioCents": 2070935,
+            "riaCents": 28046,
+            "tredicesimaCents": 255033,
+            "straordinarioCents": 322065,
+            "indennitaFisseCents": 1041181,
+            "altreAccessorieCents": 351318
+          },
+          "unweightedCells": 19
+        },
+        {
+          "year": 2018,
+          "averageCents": 4248708,
+          "headcount": 298704,
+          "components": {
+            "stipendioCents": 2222769,
+            "riaCents": 35412,
+            "tredicesimaCents": 277229,
+            "straordinarioCents": 338120,
+            "indennitaFisseCents": 1047796,
+            "altreAccessorieCents": 327381
+          },
+          "unweightedCells": 17
+        },
+        {
+          "year": 2019,
+          "averageCents": 4276551,
+          "headcount": 297929,
+          "components": {
+            "stipendioCents": 2226375,
+            "riaCents": 33812,
+            "tredicesimaCents": 276315,
+            "straordinarioCents": 347367,
+            "indennitaFisseCents": 1094851,
+            "altreAccessorieCents": 297832
+          },
+          "unweightedCells": 17
+        },
+        {
+          "year": 2020,
+          "averageCents": 4376158,
+          "headcount": 301062,
+          "components": {
+            "stipendioCents": 2227087,
+            "riaCents": 35298,
+            "tredicesimaCents": 279297,
+            "straordinarioCents": 373276,
+            "indennitaFisseCents": 1080904,
+            "altreAccessorieCents": 380296
+          },
+          "unweightedCells": 19
+        },
+        {
+          "year": 2021,
+          "averageCents": 4384805,
+          "headcount": 296617,
+          "components": {
+            "stipendioCents": 2229963,
+            "riaCents": 35368,
+            "tredicesimaCents": 278194,
+            "straordinarioCents": 374259,
+            "indennitaFisseCents": 1088669,
+            "altreAccessorieCents": 378353
+          },
+          "unweightedCells": 19
+        },
+        {
+          "year": 2022,
+          "averageCents": 4548088,
+          "headcount": 296536,
+          "components": {
+            "stipendioCents": 2291762,
+            "riaCents": 30279,
+            "tredicesimaCents": 286798,
+            "straordinarioCents": 376201,
+            "indennitaFisseCents": 1169259,
+            "altreAccessorieCents": 393789
+          },
+          "unweightedCells": 14
+        },
+        {
+          "year": 2023,
+          "averageCents": 4612018,
+          "headcount": 296038,
+          "components": {
+            "stipendioCents": 2285398,
+            "riaCents": 28943,
+            "tredicesimaCents": 290201,
+            "straordinarioCents": 372800,
+            "indennitaFisseCents": 1263685,
+            "altreAccessorieCents": 370992
+          },
+          "unweightedCells": 19
+        },
+        {
+          "year": 2024,
+          "averageCents": 4508437,
+          "headcount": 297553,
+          "components": {
+            "stipendioCents": 2282308,
+            "riaCents": 34327,
+            "tredicesimaCents": 287179,
+            "straordinarioCents": 394599,
+            "indennitaFisseCents": 1149527,
+            "altreAccessorieCents": 360498
+          },
+          "unweightedCells": 21
+        }
+      ]
+    },
+    {
+      "id": "forze-armate",
+      "label": "Forze armate",
+      "contracts": [
+        {
+          "code": "EEII"
+        },
+        {
+          "code": "MMAA"
+        },
+        {
+          "code": "AAMM"
+        },
+        {
+          "code": "CPOR"
+        }
+      ],
+      "years": [
+        {
+          "year": 2007,
+          "averageCents": 3083844,
+          "headcount": 140875,
+          "components": {
+            "stipendioCents": 2031003,
+            "riaCents": 74668,
+            "tredicesimaCents": 250411,
+            "straordinarioCents": 96800,
+            "indennitaFisseCents": 516178,
+            "altreAccessorieCents": 114783
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2008,
+          "averageCents": 3129544,
+          "headcount": 146268,
+          "components": {
+            "stipendioCents": 2099390,
+            "riaCents": 70304,
+            "tredicesimaCents": 248653,
+            "straordinarioCents": 102828,
+            "indennitaFisseCents": 496111,
+            "altreAccessorieCents": 112258
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2009,
+          "averageCents": 3150597,
+          "headcount": 145558,
+          "components": {
+            "stipendioCents": 2097073,
+            "riaCents": 66212,
+            "tredicesimaCents": 263250,
+            "straordinarioCents": 99471,
+            "indennitaFisseCents": 498597,
+            "altreAccessorieCents": 125994
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2010,
+          "averageCents": 3865412,
+          "headcount": 146760,
+          "components": {
+            "stipendioCents": 2252955,
+            "riaCents": 63889,
+            "tredicesimaCents": 278660,
+            "straordinarioCents": 107499,
+            "indennitaFisseCents": 972540,
+            "altreAccessorieCents": 189869
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2011,
+          "averageCents": 3981521,
+          "headcount": 146457,
+          "components": {
+            "stipendioCents": 2323768,
+            "riaCents": 69172,
+            "tredicesimaCents": 274674,
+            "straordinarioCents": 107181,
+            "indennitaFisseCents": 999153,
+            "altreAccessorieCents": 207573
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2012,
+          "averageCents": 3912299,
+          "headcount": 147915,
+          "components": {
+            "stipendioCents": 2293049,
+            "riaCents": 54607,
+            "tredicesimaCents": 269814,
+            "straordinarioCents": 106275,
+            "indennitaFisseCents": 978905,
+            "altreAccessorieCents": 209649
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2013,
+          "averageCents": 3904457,
+          "headcount": 149172,
+          "components": {
+            "stipendioCents": 2277184,
+            "riaCents": 57533,
+            "tredicesimaCents": 271954,
+            "straordinarioCents": 98155,
+            "indennitaFisseCents": 983359,
+            "altreAccessorieCents": 216272
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2014,
+          "averageCents": 3892970,
+          "headcount": 147764,
+          "components": {
+            "stipendioCents": 2272368,
+            "riaCents": 54304,
+            "tredicesimaCents": 269659,
+            "straordinarioCents": 101741,
+            "indennitaFisseCents": 995093,
+            "altreAccessorieCents": 199805
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2015,
+          "averageCents": 3975282,
+          "headcount": 148103,
+          "components": {
+            "stipendioCents": 2297821,
+            "riaCents": 45329,
+            "tredicesimaCents": 226501,
+            "straordinarioCents": 102401,
+            "indennitaFisseCents": 1048563,
+            "altreAccessorieCents": 254666
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2016,
+          "averageCents": 4106711,
+          "headcount": 145976,
+          "components": {
+            "stipendioCents": 2294735,
+            "riaCents": 40396,
+            "tredicesimaCents": 280229,
+            "straordinarioCents": 107807,
+            "indennitaFisseCents": 1082418,
+            "altreAccessorieCents": 301127
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2017,
+          "averageCents": 4231640,
+          "headcount": 144548,
+          "components": {
+            "stipendioCents": 2314837,
+            "riaCents": 43000,
+            "tredicesimaCents": 289076,
+            "straordinarioCents": 119871,
+            "indennitaFisseCents": 1222118,
+            "altreAccessorieCents": 242738
+          },
+          "unweightedCells": 6
+        },
+        {
+          "year": 2018,
+          "averageCents": 3959266,
+          "headcount": 174025,
+          "components": {
+            "stipendioCents": 2280335,
+            "riaCents": 60952,
+            "tredicesimaCents": 256738,
+            "straordinarioCents": 107149,
+            "indennitaFisseCents": 1035842,
+            "altreAccessorieCents": 218249
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2019,
+          "averageCents": 4013084,
+          "headcount": 176310,
+          "components": {
+            "stipendioCents": 2286871,
+            "riaCents": 64070,
+            "tredicesimaCents": 257070,
+            "straordinarioCents": 109349,
+            "indennitaFisseCents": 1115460,
+            "altreAccessorieCents": 180264
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2020,
+          "averageCents": 4059852,
+          "headcount": 173402,
+          "components": {
+            "stipendioCents": 2297362,
+            "riaCents": 67296,
+            "tredicesimaCents": 257696,
+            "straordinarioCents": 104530,
+            "indennitaFisseCents": 1124700,
+            "altreAccessorieCents": 208266
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2021,
+          "averageCents": 4241734,
+          "headcount": 169895,
+          "components": {
+            "stipendioCents": 2358967,
+            "riaCents": 76953,
+            "tredicesimaCents": 276234,
+            "straordinarioCents": 136991,
+            "indennitaFisseCents": 1142793,
+            "altreAccessorieCents": 249795
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2022,
+          "averageCents": 4469463,
+          "headcount": 170069,
+          "components": {
+            "stipendioCents": 2410259,
+            "riaCents": 73728,
+            "tredicesimaCents": 276527,
+            "straordinarioCents": 157674,
+            "indennitaFisseCents": 1253312,
+            "altreAccessorieCents": 297963
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2023,
+          "averageCents": 4437181,
+          "headcount": 172144,
+          "components": {
+            "stipendioCents": 2402678,
+            "riaCents": 74084,
+            "tredicesimaCents": 278161,
+            "straordinarioCents": 161283,
+            "indennitaFisseCents": 1262493,
+            "altreAccessorieCents": 258482
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2024,
+          "averageCents": 4425938,
+          "headcount": 169796,
+          "components": {
+            "stipendioCents": 2420485,
+            "riaCents": 75117,
+            "tredicesimaCents": 275678,
+            "straordinarioCents": 163076,
+            "indennitaFisseCents": 1213329,
+            "altreAccessorieCents": 278253
+          },
+          "unweightedCells": 0
+        }
+      ]
+    },
+    {
+      "id": "vigili-del-fuoco",
+      "label": "Vigili del fuoco",
+      "contracts": [
+        {
+          "code": "VVFF"
+        }
+      ],
+      "years": [
+        {
+          "year": 2007,
+          "averageCents": 2687011,
+          "headcount": 31535,
+          "components": {
+            "stipendioCents": 1796613,
+            "riaCents": 30333,
+            "tredicesimaCents": 191692,
+            "straordinarioCents": 91078,
+            "indennitaFisseCents": 484852,
+            "altreAccessorieCents": 92441
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2008,
+          "averageCents": 2904423,
+          "headcount": 31982,
+          "components": {
+            "stipendioCents": 1892187,
+            "riaCents": 26134,
+            "tredicesimaCents": 203729,
+            "straordinarioCents": 105280,
+            "indennitaFisseCents": 525588,
+            "altreAccessorieCents": 151506
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2009,
+          "averageCents": 3057780,
+          "headcount": 31695,
+          "components": {
+            "stipendioCents": 1886127,
+            "riaCents": 24900,
+            "tredicesimaCents": 203215,
+            "straordinarioCents": 283588,
+            "indennitaFisseCents": 517887,
+            "altreAccessorieCents": 142062
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2010,
+          "averageCents": 3169834,
+          "headcount": 31586,
+          "components": {
+            "stipendioCents": 1882122,
+            "riaCents": 18106,
+            "tredicesimaCents": 203586,
+            "straordinarioCents": 132881,
+            "indennitaFisseCents": 671848,
+            "altreAccessorieCents": 261291
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2011,
+          "averageCents": 3266571,
+          "headcount": 32608,
+          "components": {
+            "stipendioCents": 1953727,
+            "riaCents": 15248,
+            "tredicesimaCents": 209224,
+            "straordinarioCents": 181317,
+            "indennitaFisseCents": 646168,
+            "altreAccessorieCents": 260887
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2012,
+          "averageCents": 3204173,
+          "headcount": 31732,
+          "components": {
+            "stipendioCents": 1949537,
+            "riaCents": 13299,
+            "tredicesimaCents": 208421,
+            "straordinarioCents": 123885,
+            "indennitaFisseCents": 642288,
+            "altreAccessorieCents": 266743
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2013,
+          "averageCents": 3223579,
+          "headcount": 32231,
+          "components": {
+            "stipendioCents": 1946434,
+            "riaCents": 11920,
+            "tredicesimaCents": 207891,
+            "straordinarioCents": 160125,
+            "indennitaFisseCents": 638896,
+            "altreAccessorieCents": 258313
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2014,
+          "averageCents": 3168329,
+          "headcount": 33139,
+          "components": {
+            "stipendioCents": 1944644,
+            "riaCents": 10711,
+            "tredicesimaCents": 207845,
+            "straordinarioCents": 156193,
+            "indennitaFisseCents": 647570,
+            "altreAccessorieCents": 201366
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2015,
+          "averageCents": 3237519,
+          "headcount": 33572,
+          "components": {
+            "stipendioCents": 1966315,
+            "riaCents": 10004,
+            "tredicesimaCents": 211051,
+            "straordinarioCents": 186522,
+            "indennitaFisseCents": 664778,
+            "altreAccessorieCents": 198850
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2016,
+          "averageCents": 3242531,
+          "headcount": 33908,
+          "components": {
+            "stipendioCents": 1961115,
+            "riaCents": 8621,
+            "tredicesimaCents": 210452,
+            "straordinarioCents": 191396,
+            "indennitaFisseCents": 660379,
+            "altreAccessorieCents": 210569
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2017,
+          "averageCents": 3261714,
+          "headcount": 34594,
+          "components": {
+            "stipendioCents": 1964718,
+            "riaCents": 7920,
+            "tredicesimaCents": 210702,
+            "straordinarioCents": 164269,
+            "indennitaFisseCents": 664588,
+            "altreAccessorieCents": 249518
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2018,
+          "averageCents": 3691984,
+          "headcount": 34182,
+          "components": {
+            "stipendioCents": 2052315,
+            "riaCents": 6961,
+            "tredicesimaCents": 230636,
+            "straordinarioCents": 145725,
+            "indennitaFisseCents": 856708,
+            "altreAccessorieCents": 399638
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2019,
+          "averageCents": 3669730,
+          "headcount": 34409,
+          "components": {
+            "stipendioCents": 2061243,
+            "riaCents": 5701,
+            "tredicesimaCents": 240124,
+            "straordinarioCents": 197208,
+            "indennitaFisseCents": 879250,
+            "altreAccessorieCents": 286204
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2020,
+          "averageCents": 3822271,
+          "headcount": 34239,
+          "components": {
+            "stipendioCents": 2140030,
+            "riaCents": 4297,
+            "tredicesimaCents": 250021,
+            "straordinarioCents": 202113,
+            "indennitaFisseCents": 930541,
+            "altreAccessorieCents": 295268
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2021,
+          "averageCents": 3887879,
+          "headcount": 34356,
+          "components": {
+            "stipendioCents": 2143446,
+            "riaCents": 3228,
+            "tredicesimaCents": 256641,
+            "straordinarioCents": 208732,
+            "indennitaFisseCents": 1015353,
+            "altreAccessorieCents": 260479
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2022,
+          "averageCents": 4092537,
+          "headcount": 34381,
+          "components": {
+            "stipendioCents": 2196718,
+            "riaCents": 2366,
+            "tredicesimaCents": 266105,
+            "straordinarioCents": 176405,
+            "indennitaFisseCents": 1076618,
+            "altreAccessorieCents": 374326
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2023,
+          "averageCents": 4241744,
+          "headcount": 34646,
+          "components": {
+            "stipendioCents": 2190251,
+            "riaCents": 1582,
+            "tredicesimaCents": 264694,
+            "straordinarioCents": 224807,
+            "indennitaFisseCents": 1180070,
+            "altreAccessorieCents": 380340
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2024,
+          "averageCents": 4174796,
+          "headcount": 34718,
+          "components": {
+            "stipendioCents": 2193389,
+            "riaCents": 1180,
+            "tredicesimaCents": 264968,
+            "straordinarioCents": 211080,
+            "indennitaFisseCents": 1106775,
+            "altreAccessorieCents": 397403
+          },
+          "unweightedCells": 0
+        }
+      ]
+    },
+    {
+      "id": "autorita-indipendenti",
+      "label": "Autorità indipendenti",
+      "contracts": [
+        {
+          "code": "AUIN"
+        }
+      ],
+      "years": [
+        {
+          "year": 2007,
+          "averageCents": 6854508,
+          "headcount": 1375,
+          "components": {
+            "stipendioCents": 3312975,
+            "riaCents": 347463,
+            "tredicesimaCents": 457998,
+            "straordinarioCents": 267142,
+            "indennitaFisseCents": 1314881,
+            "altreAccessorieCents": 1154050
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2008,
+          "averageCents": 6686189,
+          "headcount": 1428,
+          "components": {
+            "stipendioCents": 3547409,
+            "riaCents": 367785,
+            "tredicesimaCents": 477528,
+            "straordinarioCents": 327764,
+            "indennitaFisseCents": 886845,
+            "altreAccessorieCents": 1078858
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2009,
+          "averageCents": 7130035,
+          "headcount": 1490,
+          "components": {
+            "stipendioCents": 3832823,
+            "riaCents": 399753,
+            "tredicesimaCents": 509198,
+            "straordinarioCents": 316872,
+            "indennitaFisseCents": 935855,
+            "altreAccessorieCents": 1135534
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2010,
+          "averageCents": 7465930,
+          "headcount": 1523,
+          "components": {
+            "stipendioCents": 4078434,
+            "riaCents": 402505,
+            "tredicesimaCents": 512567,
+            "straordinarioCents": 255681,
+            "indennitaFisseCents": 1218521,
+            "altreAccessorieCents": 998222
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2011,
+          "averageCents": 7731302,
+          "headcount": 1598,
+          "components": {
+            "stipendioCents": 4033453,
+            "riaCents": 430896,
+            "tredicesimaCents": 505256,
+            "straordinarioCents": 257453,
+            "indennitaFisseCents": 1348816,
+            "altreAccessorieCents": 1155428
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2012,
+          "averageCents": 8299923,
+          "headcount": 2016,
+          "components": {
+            "stipendioCents": 5005161,
+            "riaCents": 353716,
+            "tredicesimaCents": 546029,
+            "straordinarioCents": 233564,
+            "indennitaFisseCents": 1106145,
+            "altreAccessorieCents": 1055309
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2013,
+          "averageCents": 8352462,
+          "headcount": 2043,
+          "components": {
+            "stipendioCents": 5036114,
+            "riaCents": 366543,
+            "tredicesimaCents": 558032,
+            "straordinarioCents": 223638,
+            "indennitaFisseCents": 1118974,
+            "altreAccessorieCents": 1049161
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2014,
+          "averageCents": 8373837,
+          "headcount": 2083,
+          "components": {
+            "stipendioCents": 5039138,
+            "riaCents": 373014,
+            "tredicesimaCents": 558632,
+            "straordinarioCents": 197519,
+            "indennitaFisseCents": 1129635,
+            "altreAccessorieCents": 1075899
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2015,
+          "averageCents": 8488986,
+          "headcount": 2155,
+          "components": {
+            "stipendioCents": 5696219,
+            "riaCents": 477085,
+            "tredicesimaCents": 522600,
+            "straordinarioCents": 181922,
+            "indennitaFisseCents": 798819,
+            "altreAccessorieCents": 812341
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2016,
+          "averageCents": 9003234,
+          "headcount": 2213,
+          "components": {
+            "stipendioCents": 6163368,
+            "riaCents": 594062,
+            "tredicesimaCents": 586792,
+            "straordinarioCents": 191385,
+            "indennitaFisseCents": 641133,
+            "altreAccessorieCents": 826494
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2017,
+          "averageCents": 9158598,
+          "headcount": 2256,
+          "components": {
+            "stipendioCents": 6742896,
+            "riaCents": 372767,
+            "tredicesimaCents": 598942,
+            "straordinarioCents": 150142,
+            "indennitaFisseCents": 577201,
+            "altreAccessorieCents": 716650
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2018,
+          "averageCents": 9363951,
+          "headcount": 2354,
+          "components": {
+            "stipendioCents": 6875578,
+            "riaCents": 407412,
+            "tredicesimaCents": 613516,
+            "straordinarioCents": 148587,
+            "indennitaFisseCents": 573930,
+            "altreAccessorieCents": 744928
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2019,
+          "averageCents": 9369042,
+          "headcount": 2404,
+          "components": {
+            "stipendioCents": 6914887,
+            "riaCents": 398981,
+            "tredicesimaCents": 616409,
+            "straordinarioCents": 147754,
+            "indennitaFisseCents": 557603,
+            "altreAccessorieCents": 733408
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2020,
+          "averageCents": 9665101,
+          "headcount": 2447,
+          "components": {
+            "stipendioCents": 7288300,
+            "riaCents": 412355,
+            "tredicesimaCents": 656731,
+            "straordinarioCents": 94456,
+            "indennitaFisseCents": 464355,
+            "altreAccessorieCents": 748903
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2021,
+          "averageCents": 10063345,
+          "headcount": 2449,
+          "components": {
+            "stipendioCents": 7478643,
+            "riaCents": 471072,
+            "tredicesimaCents": 665613,
+            "straordinarioCents": 98832,
+            "indennitaFisseCents": 497722,
+            "altreAccessorieCents": 851461
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2022,
+          "averageCents": 11033351,
+          "headcount": 2433,
+          "components": {
+            "stipendioCents": 8265500,
+            "riaCents": 495679,
+            "tredicesimaCents": 733415,
+            "straordinarioCents": 109271,
+            "indennitaFisseCents": 634231,
+            "altreAccessorieCents": 795255
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2023,
+          "averageCents": 11336461,
+          "headcount": 2539,
+          "components": {
+            "stipendioCents": 8514071,
+            "riaCents": 512205,
+            "tredicesimaCents": 755159,
+            "straordinarioCents": 122823,
+            "indennitaFisseCents": 656377,
+            "altreAccessorieCents": 775826
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2024,
+          "averageCents": 11940748,
+          "headcount": 2838,
+          "components": {
+            "stipendioCents": 8825329,
+            "riaCents": 537641,
+            "tredicesimaCents": 782742,
+            "straordinarioCents": 130582,
+            "indennitaFisseCents": 770176,
+            "altreAccessorieCents": 894278
+          },
+          "unweightedCells": 1
+        }
+      ]
+    },
+    {
+      "id": "presidenza-consiglio",
+      "label": "Presidenza del Consiglio dei ministri",
+      "contracts": [
+        {
+          "code": "PCMD"
+        }
+      ],
+      "years": [
+        {
+          "year": 2007,
+          "averageCents": 3998801,
+          "headcount": 2709,
+          "components": {
+            "stipendioCents": 2241371,
+            "riaCents": 118271,
+            "tredicesimaCents": 248357,
+            "straordinarioCents": 136266,
+            "indennitaFisseCents": 571169,
+            "altreAccessorieCents": 683366
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2008,
+          "averageCents": 4238388,
+          "headcount": 2425,
+          "components": {
+            "stipendioCents": 2289120,
+            "riaCents": 111170,
+            "tredicesimaCents": 258077,
+            "straordinarioCents": 206572,
+            "indennitaFisseCents": 674498,
+            "altreAccessorieCents": 698951
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2009,
+          "averageCents": 4427889,
+          "headcount": 2344,
+          "components": {
+            "stipendioCents": 2510217,
+            "riaCents": 103318,
+            "tredicesimaCents": 292805,
+            "straordinarioCents": 193774,
+            "indennitaFisseCents": 549899,
+            "altreAccessorieCents": 777876
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2010,
+          "averageCents": 5555400,
+          "headcount": 2521,
+          "components": {
+            "stipendioCents": 2775017,
+            "riaCents": 81380,
+            "tredicesimaCents": 303490,
+            "straordinarioCents": 177278,
+            "indennitaFisseCents": 1032770,
+            "altreAccessorieCents": 1185465
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2011,
+          "averageCents": 6164944,
+          "headcount": 2438,
+          "components": {
+            "stipendioCents": 2806026,
+            "riaCents": 77836,
+            "tredicesimaCents": 309279,
+            "straordinarioCents": 179672,
+            "indennitaFisseCents": 1617473,
+            "altreAccessorieCents": 1174657
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2012,
+          "averageCents": 5978645,
+          "headcount": 2347,
+          "components": {
+            "stipendioCents": 2769058,
+            "riaCents": 70423,
+            "tredicesimaCents": 306897,
+            "straordinarioCents": 168890,
+            "indennitaFisseCents": 1555440,
+            "altreAccessorieCents": 1107937
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2013,
+          "averageCents": 5927038,
+          "headcount": 2272,
+          "components": {
+            "stipendioCents": 2769893,
+            "riaCents": 67305,
+            "tredicesimaCents": 312944,
+            "straordinarioCents": 137489,
+            "indennitaFisseCents": 1618050,
+            "altreAccessorieCents": 1021357
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2014,
+          "averageCents": 5847888,
+          "headcount": 2209,
+          "components": {
+            "stipendioCents": 2765321,
+            "riaCents": 65358,
+            "tredicesimaCents": 300504,
+            "straordinarioCents": 141966,
+            "indennitaFisseCents": 1499403,
+            "altreAccessorieCents": 1075335
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2015,
+          "averageCents": 5881588,
+          "headcount": 2128,
+          "components": {
+            "stipendioCents": 2753224,
+            "riaCents": 61185,
+            "tredicesimaCents": 296032,
+            "straordinarioCents": 139363,
+            "indennitaFisseCents": 1590400,
+            "altreAccessorieCents": 1041384
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2016,
+          "averageCents": 5907876,
+          "headcount": 2100,
+          "components": {
+            "stipendioCents": 2741479,
+            "riaCents": 57153,
+            "tredicesimaCents": 298086,
+            "straordinarioCents": 134395,
+            "indennitaFisseCents": 1588744,
+            "altreAccessorieCents": 1088020
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2017,
+          "averageCents": 6622961,
+          "headcount": 2091,
+          "components": {
+            "stipendioCents": 2733331,
+            "riaCents": 53697,
+            "tredicesimaCents": 299113,
+            "straordinarioCents": 145824,
+            "indennitaFisseCents": 1783827,
+            "altreAccessorieCents": 1607169
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2018,
+          "averageCents": 6846564,
+          "headcount": 2009,
+          "components": {
+            "stipendioCents": 2837576,
+            "riaCents": 49875,
+            "tredicesimaCents": 309419,
+            "straordinarioCents": 151871,
+            "indennitaFisseCents": 1907123,
+            "altreAccessorieCents": 1590700
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2019,
+          "averageCents": 6883581,
+          "headcount": 1935,
+          "components": {
+            "stipendioCents": 2814388,
+            "riaCents": 43936,
+            "tredicesimaCents": 309895,
+            "straordinarioCents": 145969,
+            "indennitaFisseCents": 1893000,
+            "altreAccessorieCents": 1676394
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2020,
+          "averageCents": 7086404,
+          "headcount": 2003,
+          "components": {
+            "stipendioCents": 2801678,
+            "riaCents": 38067,
+            "tredicesimaCents": 322408,
+            "straordinarioCents": 114534,
+            "indennitaFisseCents": 2010094,
+            "altreAccessorieCents": 1799623
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2021,
+          "averageCents": 7128923,
+          "headcount": 2018,
+          "components": {
+            "stipendioCents": 2799790,
+            "riaCents": 31692,
+            "tredicesimaCents": 320879,
+            "straordinarioCents": 127824,
+            "indennitaFisseCents": 1981311,
+            "altreAccessorieCents": 1867428
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2022,
+          "averageCents": 7682143,
+          "headcount": 2106,
+          "components": {
+            "stipendioCents": 2928739,
+            "riaCents": 23754,
+            "tredicesimaCents": 353350,
+            "straordinarioCents": 137691,
+            "indennitaFisseCents": 2166162,
+            "altreAccessorieCents": 2072447
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2023,
+          "averageCents": 8021083,
+          "headcount": 2264,
+          "components": {
+            "stipendioCents": 3372604,
+            "riaCents": 19270,
+            "tredicesimaCents": 377531,
+            "straordinarioCents": 286617,
+            "indennitaFisseCents": 2058396,
+            "altreAccessorieCents": 1906665
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2024,
+          "averageCents": 8161831,
+          "headcount": 2425,
+          "components": {
+            "stipendioCents": 3391596,
+            "riaCents": 14015,
+            "tredicesimaCents": 378011,
+            "straordinarioCents": 152839,
+            "indennitaFisseCents": 2301060,
+            "altreAccessorieCents": 1924309
+          },
+          "unweightedCells": 0
+        }
+      ]
+    },
+    {
+      "id": "ministeri",
+      "label": "Ministeri",
+      "contracts": [
+        {
+          "code": "MNST"
+        }
+      ],
+      "years": [
+        {
+          "year": 2007,
+          "averageCents": 2734093,
+          "headcount": 182101,
+          "components": {
+            "stipendioCents": 1912049,
+            "riaCents": 70488,
+            "tredicesimaCents": 172595,
+            "straordinarioCents": 38721,
+            "indennitaFisseCents": 337637,
+            "altreAccessorieCents": 202603
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2008,
+          "averageCents": 2767167,
+          "headcount": 181141,
+          "components": {
+            "stipendioCents": 1921849,
+            "riaCents": 63761,
+            "tredicesimaCents": 187775,
+            "straordinarioCents": 34121,
+            "indennitaFisseCents": 363731,
+            "altreAccessorieCents": 195930
+          },
+          "unweightedCells": 3
+        },
+        {
+          "year": 2009,
+          "averageCents": 2785670,
+          "headcount": 176925,
+          "components": {
+            "stipendioCents": 2007999,
+            "riaCents": 59903,
+            "tredicesimaCents": 179426,
+            "straordinarioCents": 36343,
+            "indennitaFisseCents": 343788,
+            "altreAccessorieCents": 158211
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2010,
+          "averageCents": 2848788,
+          "headcount": 172030,
+          "components": {
+            "stipendioCents": 2013563,
+            "riaCents": 48700,
+            "tredicesimaCents": 179689,
+            "straordinarioCents": 35674,
+            "indennitaFisseCents": 407778,
+            "altreAccessorieCents": 163384
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2011,
+          "averageCents": 2944276,
+          "headcount": 165096,
+          "components": {
+            "stipendioCents": 2074883,
+            "riaCents": 52222,
+            "tredicesimaCents": 184655,
+            "straordinarioCents": 44974,
+            "indennitaFisseCents": 422837,
+            "altreAccessorieCents": 164705
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2012,
+          "averageCents": 2965206,
+          "headcount": 160773,
+          "components": {
+            "stipendioCents": 2066127,
+            "riaCents": 42401,
+            "tredicesimaCents": 183285,
+            "straordinarioCents": 51278,
+            "indennitaFisseCents": 434375,
+            "altreAccessorieCents": 187740
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2013,
+          "averageCents": 2998857,
+          "headcount": 158896,
+          "components": {
+            "stipendioCents": 2071348,
+            "riaCents": 46852,
+            "tredicesimaCents": 184019,
+            "straordinarioCents": 53124,
+            "indennitaFisseCents": 444081,
+            "altreAccessorieCents": 199433
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2014,
+          "averageCents": 2956130,
+          "headcount": 155316,
+          "components": {
+            "stipendioCents": 2064372,
+            "riaCents": 42562,
+            "tredicesimaCents": 185036,
+            "straordinarioCents": 59484,
+            "indennitaFisseCents": 426160,
+            "altreAccessorieCents": 178515
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2015,
+          "averageCents": 2987602,
+          "headcount": 150374,
+          "components": {
+            "stipendioCents": 2075813,
+            "riaCents": 40264,
+            "tredicesimaCents": 184607,
+            "straordinarioCents": 48324,
+            "indennitaFisseCents": 448194,
+            "altreAccessorieCents": 190400
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2016,
+          "averageCents": 3000862,
+          "headcount": 147829,
+          "components": {
+            "stipendioCents": 2076809,
+            "riaCents": 37982,
+            "tredicesimaCents": 186443,
+            "straordinarioCents": 51126,
+            "indennitaFisseCents": 439097,
+            "altreAccessorieCents": 209405
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2017,
+          "averageCents": 3030495,
+          "headcount": 145820,
+          "components": {
+            "stipendioCents": 2081676,
+            "riaCents": 36316,
+            "tredicesimaCents": 186651,
+            "straordinarioCents": 49030,
+            "indennitaFisseCents": 475705,
+            "altreAccessorieCents": 201117
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2018,
+          "averageCents": 3163267,
+          "headcount": 142569,
+          "components": {
+            "stipendioCents": 2178318,
+            "riaCents": 31607,
+            "tredicesimaCents": 192965,
+            "straordinarioCents": 53431,
+            "indennitaFisseCents": 456156,
+            "altreAccessorieCents": 250790
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2019,
+          "averageCents": 3237354,
+          "headcount": 137078,
+          "components": {
+            "stipendioCents": 2210274,
+            "riaCents": 30533,
+            "tredicesimaCents": 195121,
+            "straordinarioCents": 54313,
+            "indennitaFisseCents": 491152,
+            "altreAccessorieCents": 255961
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2020,
+          "averageCents": 3281984,
+          "headcount": 127976,
+          "components": {
+            "stipendioCents": 2230342,
+            "riaCents": 23582,
+            "tredicesimaCents": 197443,
+            "straordinarioCents": 48944,
+            "indennitaFisseCents": 523036,
+            "altreAccessorieCents": 258637
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2021,
+          "averageCents": 3316591,
+          "headcount": 122105,
+          "components": {
+            "stipendioCents": 2229475,
+            "riaCents": 19155,
+            "tredicesimaCents": 198497,
+            "straordinarioCents": 56141,
+            "indennitaFisseCents": 548912,
+            "altreAccessorieCents": 264410
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2022,
+          "averageCents": 3565085,
+          "headcount": 117989,
+          "components": {
+            "stipendioCents": 2273598,
+            "riaCents": 15169,
+            "tredicesimaCents": 209033,
+            "straordinarioCents": 64804,
+            "indennitaFisseCents": 636499,
+            "altreAccessorieCents": 365981
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2023,
+          "averageCents": 3556069,
+          "headcount": 119007,
+          "components": {
+            "stipendioCents": 2141755,
+            "riaCents": 11906,
+            "tredicesimaCents": 217416,
+            "straordinarioCents": 65460,
+            "indennitaFisseCents": 706051,
+            "altreAccessorieCents": 413481
+          },
+          "unweightedCells": 4
+        },
+        {
+          "year": 2024,
+          "averageCents": 3461476,
+          "headcount": 121332,
+          "components": {
+            "stipendioCents": 2152932,
+            "riaCents": 20058,
+            "tredicesimaCents": 215348,
+            "straordinarioCents": 64056,
+            "indennitaFisseCents": 616304,
+            "altreAccessorieCents": 392776
+          },
+          "unweightedCells": 2
+        }
+      ]
+    },
+    {
+      "id": "scuola",
+      "label": "Scuola",
+      "contracts": [
+        {
+          "code": "SCLA"
+        }
+      ],
+      "years": [
+        {
+          "year": 2007,
+          "averageCents": 2634727,
+          "headcount": 903752,
+          "components": {
+            "stipendioCents": 1809311,
+            "riaCents": 349086,
+            "tredicesimaCents": 189341,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 200398,
+            "altreAccessorieCents": 86591
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2008,
+          "averageCents": 2832983,
+          "headcount": 908052,
+          "components": {
+            "stipendioCents": 1874733,
+            "riaCents": 439268,
+            "tredicesimaCents": 200814,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 220026,
+            "altreAccessorieCents": 98142
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2009,
+          "averageCents": 2953605,
+          "headcount": 879624,
+          "components": {
+            "stipendioCents": 1954082,
+            "riaCents": 473617,
+            "tredicesimaCents": 207396,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 220506,
+            "altreAccessorieCents": 98004
+          },
+          "unweightedCells": 3
+        },
+        {
+          "year": 2010,
+          "averageCents": 3013560,
+          "headcount": 862376,
+          "components": {
+            "stipendioCents": 1970440,
+            "riaCents": 452797,
+            "tredicesimaCents": 206762,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 248612,
+            "altreAccessorieCents": 134948
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2011,
+          "averageCents": 3016256,
+          "headcount": 882033,
+          "components": {
+            "stipendioCents": 1939881,
+            "riaCents": 459823,
+            "tredicesimaCents": 208937,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 254936,
+            "altreAccessorieCents": 152679
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2012,
+          "averageCents": 2955880,
+          "headcount": 873041,
+          "components": {
+            "stipendioCents": 1939649,
+            "riaCents": 431806,
+            "tredicesimaCents": 203299,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 253116,
+            "altreAccessorieCents": 128010
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2013,
+          "averageCents": 2943715,
+          "headcount": 880267,
+          "components": {
+            "stipendioCents": 1937888,
+            "riaCents": 443842,
+            "tredicesimaCents": 203841,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 255768,
+            "altreAccessorieCents": 102376
+          },
+          "unweightedCells": 2
+        },
+        {
+          "year": 2014,
+          "averageCents": 2912532,
+          "headcount": 887001,
+          "components": {
+            "stipendioCents": 1928962,
+            "riaCents": 450756,
+            "tredicesimaCents": 204358,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 256712,
+            "altreAccessorieCents": 71744
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2015,
+          "averageCents": 2930328,
+          "headcount": 943086,
+          "components": {
+            "stipendioCents": 1956675,
+            "riaCents": 420067,
+            "tredicesimaCents": 196243,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 294805,
+            "altreAccessorieCents": 62538
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2016,
+          "averageCents": 2836539,
+          "headcount": 943452,
+          "components": {
+            "stipendioCents": 1899346,
+            "riaCents": 411815,
+            "tredicesimaCents": 195936,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 260927,
+            "altreAccessorieCents": 68515
+          },
+          "unweightedCells": 2
+        },
+        {
+          "year": 2017,
+          "averageCents": 2922406,
+          "headcount": 947696,
+          "components": {
+            "stipendioCents": 1947869,
+            "riaCents": 434566,
+            "tredicesimaCents": 201784,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 256247,
+            "altreAccessorieCents": 81940
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2018,
+          "averageCents": 3017500,
+          "headcount": 929331,
+          "components": {
+            "stipendioCents": 2023734,
+            "riaCents": 430276,
+            "tredicesimaCents": 209656,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 249115,
+            "altreAccessorieCents": 104720
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2019,
+          "averageCents": 3056759,
+          "headcount": 919878,
+          "components": {
+            "stipendioCents": 2030382,
+            "riaCents": 439876,
+            "tredicesimaCents": 212990,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 279664,
+            "altreAccessorieCents": 93847
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2020,
+          "averageCents": 3024613,
+          "headcount": 907817,
+          "components": {
+            "stipendioCents": 2022442,
+            "riaCents": 430457,
+            "tredicesimaCents": 210624,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 277470,
+            "altreAccessorieCents": 83619
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2021,
+          "averageCents": 3019137,
+          "headcount": 909123,
+          "components": {
+            "stipendioCents": 2062130,
+            "riaCents": 379584,
+            "tredicesimaCents": 212414,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 275260,
+            "altreAccessorieCents": 89750
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2022,
+          "averageCents": 3112653,
+          "headcount": 916193,
+          "components": {
+            "stipendioCents": 2109246,
+            "riaCents": 396025,
+            "tredicesimaCents": 217309,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 286881,
+            "altreAccessorieCents": 103192
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2023,
+          "averageCents": 3266211,
+          "headcount": 935390,
+          "components": {
+            "stipendioCents": 2122909,
+            "riaCents": 411285,
+            "tredicesimaCents": 224258,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 379027,
+            "altreAccessorieCents": 128732
+          },
+          "unweightedCells": 0
+        },
+        {
+          "year": 2024,
+          "averageCents": 3171945,
+          "headcount": 942607,
+          "components": {
+            "stipendioCents": 2126226,
+            "riaCents": 413804,
+            "tredicesimaCents": 220261,
+            "straordinarioCents": 0,
+            "indennitaFisseCents": 317027,
+            "altreAccessorieCents": 94627
+          },
+          "unweightedCells": 0
+        }
+      ]
+    },
+    {
+      "id": "servizio-sanitario",
+      "label": "Servizio sanitario nazionale",
+      "contracts": [
+        {
+          "code": "SSNA"
+        }
+      ],
+      "years": [
+        {
+          "year": 2007,
+          "averageCents": 3224200,
+          "headcount": 680128,
+          "components": {
+            "stipendioCents": 2263468,
+            "riaCents": 244225,
+            "tredicesimaCents": 248098,
+            "straordinarioCents": 76306,
+            "indennitaFisseCents": 180537,
+            "altreAccessorieCents": 211566
+          },
+          "unweightedCells": 2
+        },
+        {
+          "year": 2008,
+          "averageCents": 3379124,
+          "headcount": 687816,
+          "components": {
+            "stipendioCents": 2378030,
+            "riaCents": 248856,
+            "tredicesimaCents": 264909,
+            "straordinarioCents": 77673,
+            "indennitaFisseCents": 190193,
+            "altreAccessorieCents": 219462
+          },
+          "unweightedCells": 19
+        },
+        {
+          "year": 2009,
+          "averageCents": 3446203,
+          "headcount": 685600,
+          "components": {
+            "stipendioCents": 2448164,
+            "riaCents": 254360,
+            "tredicesimaCents": 275298,
+            "straordinarioCents": 76294,
+            "indennitaFisseCents": 174131,
+            "altreAccessorieCents": 217957
+          },
+          "unweightedCells": 97
+        },
+        {
+          "year": 2010,
+          "averageCents": 3863985,
+          "headcount": 686649,
+          "components": {
+            "stipendioCents": 2480864,
+            "riaCents": 250517,
+            "tredicesimaCents": 271891,
+            "straordinarioCents": 73025,
+            "indennitaFisseCents": 403871,
+            "altreAccessorieCents": 383817
+          },
+          "unweightedCells": 3
+        },
+        {
+          "year": 2011,
+          "averageCents": 3872105,
+          "headcount": 680788,
+          "components": {
+            "stipendioCents": 2486600,
+            "riaCents": 247134,
+            "tredicesimaCents": 270379,
+            "straordinarioCents": 73467,
+            "indennitaFisseCents": 415375,
+            "altreAccessorieCents": 379151
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2012,
+          "averageCents": 3876927,
+          "headcount": 671738,
+          "components": {
+            "stipendioCents": 2486696,
+            "riaCents": 240058,
+            "tredicesimaCents": 271586,
+            "straordinarioCents": 74497,
+            "indennitaFisseCents": 446189,
+            "altreAccessorieCents": 357901
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2013,
+          "averageCents": 3854516,
+          "headcount": 668592,
+          "components": {
+            "stipendioCents": 2485470,
+            "riaCents": 233998,
+            "tredicesimaCents": 270635,
+            "straordinarioCents": 71886,
+            "indennitaFisseCents": 442688,
+            "altreAccessorieCents": 349839
+          },
+          "unweightedCells": 3
+        },
+        {
+          "year": 2014,
+          "averageCents": 3843483,
+          "headcount": 662199,
+          "components": {
+            "stipendioCents": 2485334,
+            "riaCents": 228363,
+            "tredicesimaCents": 268878,
+            "straordinarioCents": 73692,
+            "indennitaFisseCents": 440938,
+            "altreAccessorieCents": 346278
+          },
+          "unweightedCells": 2
+        },
+        {
+          "year": 2015,
+          "averageCents": 3851174,
+          "headcount": 652050,
+          "components": {
+            "stipendioCents": 2487295,
+            "riaCents": 229978,
+            "tredicesimaCents": 271460,
+            "straordinarioCents": 70096,
+            "indennitaFisseCents": 445727,
+            "altreAccessorieCents": 346618
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2016,
+          "averageCents": 3847557,
+          "headcount": 647227,
+          "components": {
+            "stipendioCents": 2488389,
+            "riaCents": 232023,
+            "tredicesimaCents": 270463,
+            "straordinarioCents": 60296,
+            "indennitaFisseCents": 450214,
+            "altreAccessorieCents": 346171
+          },
+          "unweightedCells": 4
+        },
+        {
+          "year": 2017,
+          "averageCents": 3865901,
+          "headcount": 645746,
+          "components": {
+            "stipendioCents": 2493490,
+            "riaCents": 234302,
+            "tredicesimaCents": 273369,
+            "straordinarioCents": 61615,
+            "indennitaFisseCents": 457654,
+            "altreAccessorieCents": 345470
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2018,
+          "averageCents": 3925078,
+          "headcount": 647291,
+          "components": {
+            "stipendioCents": 2552943,
+            "riaCents": 229160,
+            "tredicesimaCents": 278600,
+            "straordinarioCents": 65324,
+            "indennitaFisseCents": 443491,
+            "altreAccessorieCents": 355561
+          },
+          "unweightedCells": 2
+        },
+        {
+          "year": 2019,
+          "averageCents": 4179055,
+          "headcount": 647556,
+          "components": {
+            "stipendioCents": 2596479,
+            "riaCents": 223257,
+            "tredicesimaCents": 279652,
+            "straordinarioCents": 64823,
+            "indennitaFisseCents": 653866,
+            "altreAccessorieCents": 360978
+          },
+          "unweightedCells": 2
+        },
+        {
+          "year": 2020,
+          "averageCents": 4249287,
+          "headcount": 663504,
+          "components": {
+            "stipendioCents": 2599045,
+            "riaCents": 213339,
+            "tredicesimaCents": 279458,
+            "straordinarioCents": 72261,
+            "indennitaFisseCents": 648291,
+            "altreAccessorieCents": 436893
+          },
+          "unweightedCells": 1
+        },
+        {
+          "year": 2021,
+          "averageCents": 4222299,
+          "headcount": 669664,
+          "components": {
+            "stipendioCents": 2599674,
+            "riaCents": 199589,
+            "tredicesimaCents": 281239,
+            "straordinarioCents": 70487,
+            "indennitaFisseCents": 671123,
+            "altreAccessorieCents": 400188
+          },
+          "unweightedCells": 8
+        },
+        {
+          "year": 2022,
+          "averageCents": 4332232,
+          "headcount": 680743,
+          "components": {
+            "stipendioCents": 2663796,
+            "riaCents": 200928,
+            "tredicesimaCents": 288956,
+            "straordinarioCents": 64484,
+            "indennitaFisseCents": 706959,
+            "altreAccessorieCents": 407109
+          },
+          "unweightedCells": 7
+        },
+        {
+          "year": 2023,
+          "averageCents": 4245656,
+          "headcount": 701829,
+          "components": {
+            "stipendioCents": 2642909,
+            "riaCents": 30019,
+            "tredicesimaCents": 288207,
+            "straordinarioCents": 64638,
+            "indennitaFisseCents": 800126,
+            "altreAccessorieCents": 419757
+          },
+          "unweightedCells": 5
+        },
+        {
+          "year": 2024,
+          "averageCents": 4286684,
+          "headcount": 713010,
+          "components": {
+            "stipendioCents": 2644514,
+            "riaCents": 40057,
+            "tredicesimaCents": 295426,
+            "straordinarioCents": 61417,
+            "indennitaFisseCents": 852620,
+            "altreAccessorieCents": 392650
+          },
+          "unweightedCells": 10
+        }
+      ]
+    },
+    {
+      "id": "regioni-autonomie-locali",
+      "label": "Regioni e autonomie locali",
+      "contracts": [
+        {
+          "code": "RALN"
+        }
+      ],
+      "years": [
+        {
+          "year": 2007,
+          "averageCents": 2589698,
+          "headcount": 505853,
+          "components": {
+            "stipendioCents": 1941442,
+            "riaCents": 47435,
+            "tredicesimaCents": 176842,
+            "straordinarioCents": 44458,
+            "indennitaFisseCents": 203304,
+            "altreAccessorieCents": 176217
+          },
+          "unweightedCells": 93
+        },
+        {
+          "year": 2008,
+          "averageCents": 2732738,
+          "headcount": 511716,
+          "components": {
+            "stipendioCents": 2042308,
+            "riaCents": 42939,
+            "tredicesimaCents": 186188,
+            "straordinarioCents": 63440,
+            "indennitaFisseCents": 206040,
+            "altreAccessorieCents": 191822
+          },
+          "unweightedCells": 93
+        },
+        {
+          "year": 2009,
+          "averageCents": 2803487,
+          "headcount": 509659,
+          "components": {
+            "stipendioCents": 2112287,
+            "riaCents": 40670,
+            "tredicesimaCents": 192726,
+            "straordinarioCents": 72288,
+            "indennitaFisseCents": 207650,
+            "altreAccessorieCents": 177866
+          },
+          "unweightedCells": 132
+        },
+        {
+          "year": 2010,
+          "averageCents": 2986639,
+          "headcount": 505289,
+          "components": {
+            "stipendioCents": 2153651,
+            "riaCents": 34577,
+            "tredicesimaCents": 192975,
+            "straordinarioCents": 57192,
+            "indennitaFisseCents": 276847,
+            "altreAccessorieCents": 271396
+          },
+          "unweightedCells": 101
+        },
+        {
+          "year": 2011,
+          "averageCents": 2980253,
+          "headcount": 493499,
+          "components": {
+            "stipendioCents": 2153186,
+            "riaCents": 31035,
+            "tredicesimaCents": 192407,
+            "straordinarioCents": 60253,
+            "indennitaFisseCents": 281242,
+            "altreAccessorieCents": 262129
+          },
+          "unweightedCells": 127
+        },
+        {
+          "year": 2012,
+          "averageCents": 2962020,
+          "headcount": 481425,
+          "components": {
+            "stipendioCents": 2150275,
+            "riaCents": 29363,
+            "tredicesimaCents": 191744,
+            "straordinarioCents": 45299,
+            "indennitaFisseCents": 283488,
+            "altreAccessorieCents": 261851
+          },
+          "unweightedCells": 117
+        },
+        {
+          "year": 2013,
+          "averageCents": 2960547,
+          "headcount": 475859,
+          "components": {
+            "stipendioCents": 2148070,
+            "riaCents": 28025,
+            "tredicesimaCents": 192460,
+            "straordinarioCents": 58960,
+            "indennitaFisseCents": 287880,
+            "altreAccessorieCents": 245151
+          },
+          "unweightedCells": 89
+        },
+        {
+          "year": 2014,
+          "averageCents": 2914665,
+          "headcount": 465890,
+          "components": {
+            "stipendioCents": 2147664,
+            "riaCents": 27167,
+            "tredicesimaCents": 192084,
+            "straordinarioCents": 49279,
+            "indennitaFisseCents": 268362,
+            "altreAccessorieCents": 230108
+          },
+          "unweightedCells": 142
+        },
+        {
+          "year": 2015,
+          "averageCents": 2894752,
+          "headcount": 447261,
+          "components": {
+            "stipendioCents": 2144528,
+            "riaCents": 25268,
+            "tredicesimaCents": 191818,
+            "straordinarioCents": 41809,
+            "indennitaFisseCents": 266405,
+            "altreAccessorieCents": 224924
+          },
+          "unweightedCells": 113
+        },
+        {
+          "year": 2016,
+          "averageCents": 2910817,
+          "headcount": 432630,
+          "components": {
+            "stipendioCents": 2147208,
+            "riaCents": 23265,
+            "tredicesimaCents": 192118,
+            "straordinarioCents": 53881,
+            "indennitaFisseCents": 271811,
+            "altreAccessorieCents": 222535
+          },
+          "unweightedCells": 126
+        },
+        {
+          "year": 2017,
+          "averageCents": 2934442,
+          "headcount": 421580,
+          "components": {
+            "stipendioCents": 2145670,
+            "riaCents": 22875,
+            "tredicesimaCents": 192373,
+            "straordinarioCents": 52176,
+            "indennitaFisseCents": 283552,
+            "altreAccessorieCents": 237795
+          },
+          "unweightedCells": 109
+        },
+        {
+          "year": 2018,
+          "averageCents": 3037738,
+          "headcount": 408440,
+          "components": {
+            "stipendioCents": 2231005,
+            "riaCents": 21251,
+            "tredicesimaCents": 199649,
+            "straordinarioCents": 56187,
+            "indennitaFisseCents": 271573,
+            "altreAccessorieCents": 258074
+          },
+          "unweightedCells": 137
+        },
+        {
+          "year": 2019,
+          "averageCents": 3062992,
+          "headcount": 400122,
+          "components": {
+            "stipendioCents": 2238781,
+            "riaCents": 16268,
+            "tredicesimaCents": 200052,
+            "straordinarioCents": 53623,
+            "indennitaFisseCents": 277735,
+            "altreAccessorieCents": 276533
+          },
+          "unweightedCells": 130
+        },
+        {
+          "year": 2020,
+          "averageCents": 3064450,
+          "headcount": 388678,
+          "components": {
+            "stipendioCents": 2236496,
+            "riaCents": 12454,
+            "tredicesimaCents": 200091,
+            "straordinarioCents": 50439,
+            "indennitaFisseCents": 288378,
+            "altreAccessorieCents": 276592
+          },
+          "unweightedCells": 150
+        },
+        {
+          "year": 2021,
+          "averageCents": 3092049,
+          "headcount": 387852,
+          "components": {
+            "stipendioCents": 2238591,
+            "riaCents": 9713,
+            "tredicesimaCents": 201082,
+            "straordinarioCents": 42722,
+            "indennitaFisseCents": 307058,
+            "altreAccessorieCents": 292882
+          },
+          "unweightedCells": 118
+        },
+        {
+          "year": 2022,
+          "averageCents": 3186212,
+          "headcount": 387383,
+          "components": {
+            "stipendioCents": 2292839,
+            "riaCents": 7098,
+            "tredicesimaCents": 207733,
+            "straordinarioCents": 65098,
+            "indennitaFisseCents": 309559,
+            "altreAccessorieCents": 303885
+          },
+          "unweightedCells": 95
+        },
+        {
+          "year": 2023,
+          "averageCents": 3140496,
+          "headcount": 390838,
+          "components": {
+            "stipendioCents": 2197537,
+            "riaCents": 8175,
+            "tredicesimaCents": 212476,
+            "straordinarioCents": 47547,
+            "indennitaFisseCents": 336776,
+            "altreAccessorieCents": 337985
+          },
+          "unweightedCells": 141
+        },
+        {
+          "year": 2024,
+          "averageCents": 3196706,
+          "headcount": 393900,
+          "components": {
+            "stipendioCents": 2177981,
+            "riaCents": 19947,
+            "tredicesimaCents": 216656,
+            "straordinarioCents": 56781,
+            "indennitaFisseCents": 386901,
+            "altreAccessorieCents": 338441
+          },
+          "unweightedCells": 146
+        }
+      ]
+    }
+  ],
+  "semantics": {
+    "soldi": {
+      "applicable": true,
+      "unit": "EUR-cent",
+      "nature": "retribuzione media lorda per persona, non spesa totale dell'amministrazione"
+    },
+    "periodo": {
+      "referencePeriod": "2007-2024",
+      "granularity": "anno di rilevazione del Conto Annuale"
+    },
+    "provenance": {
+      "holder": "MEF – Ragioneria Generale dello Stato, Conto Annuale (IGOP)",
+      "landingUrl": "https://contoannuale.rgs.mef.gov.it/web/sicosito/download",
+      "layoutUrl": "https://contoannuale.rgs.mef.gov.it/ext/Documents/Tracciati.pdf",
+      "methodUrl": "https://contoannuale.rgs.mef.gov.it/ext/Documents/LE%20RETRIBUZIONI%20MEDIE.pdf",
+      "license": "not-declared",
+      "licenseNote": "Il sito del Conto Annuale non dichiara una licenza per i file scaricabili. Si pubblicano solo medie derivate per gruppo di contratti, senza ridistribuire i file; la base di riuso proposta è l'art. 52, comma 2, CAD, da confermare con i maintainer (issue #825).",
+      "acquisitionDate": "2026-11-04",
+      "years": [
+        {
+          "year": 2007,
+          "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2007Tutto.zip",
+          "observedZip": {
+            "bytes": 14802339,
+            "sha256": "068fee967f8b75b6ae9f15c2f1d7d28039882dc7bf65d785db4a32c721e97a96"
+          },
+          "members": {
+            "retribuzione": {
+              "path": [
+                "2007/2007Dati/RETRIBUZIONE_MEDIA_2007.CSV"
+              ],
+              "bytes": 1908176,
+              "sha256": "39c89a30508669fb35ddd901604d8d895d89f185bfe62df72f8eef36919aadf1"
+            },
+            "occupazione": {
+              "path": [
+                "2007/2007Dati/OCCUPAZIONE_2007.CSV"
+              ],
+              "bytes": 3805714,
+              "sha256": "367a32957636974d4b0b8cc970ca2b9d71d24513ba638dd6f55b477d85d2df3b"
+            },
+            "contratti": {
+              "path": [
+                "2007/2007Anagrafiche/CompartoContratto_2007.csv"
+              ],
+              "bytes": 2684,
+              "sha256": "62d37f998123f875d004abf92635bbbbcf23e7312fb2879201ec445e0b6774a7"
+            }
+          }
+        },
+        {
+          "year": 2008,
+          "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2008Tutto.zip",
+          "observedZip": {
+            "bytes": 16119197,
+            "sha256": "e7f0f7624f15d9181556a27342331dab3ed59fe90a894d522d9b2bf076d430b7"
+          },
+          "members": {
+            "retribuzione": {
+              "path": [
+                "2008/2008Dati/RETRIBUZIONE_MEDIA_2008.CSV"
+              ],
+              "bytes": 1917775,
+              "sha256": "bf581fc7ecca3c0e7fa59f428ea665368d261fa96a92e693c526f89f251a00ba"
+            },
+            "occupazione": {
+              "path": [
+                "2008/2008Dati/OCCUPAZIONE_2008.CSV"
+              ],
+              "bytes": 3873407,
+              "sha256": "914f97d98ecf72847ea94919aecb5a3cfcdd29683a054dc269be9dd39f7c88fe"
+            },
+            "contratti": {
+              "path": [
+                "2008/2008Anagrafiche/CompartoContratto_2008.csv"
+              ],
+              "bytes": 2684,
+              "sha256": "32f138866184507daec8005adef28676c9a76d767c1c6593ce591d83b04be1ae"
+            }
+          }
+        },
+        {
+          "year": 2009,
+          "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2009Tutto.zip",
+          "observedZip": {
+            "bytes": 15939838,
+            "sha256": "b7ba9a0669fbe5ad0f2ba7719f25e05fce6f13647a8572becde7775556a8cfcd"
+          },
+          "members": {
+            "retribuzione": {
+              "path": [
+                "2009/2009Dati/RETRIBUZIONE_MEDIA_2009.CSV"
+              ],
+              "bytes": 1891675,
+              "sha256": "edc9182f024dd6fd4731292f8d7f54b9d81643193e7dbc4a8085541e24ccbf68"
+            },
+            "occupazione": {
+              "path": [
+                "2009/2009Dati/OCCUPAZIONE_2009.CSV"
+              ],
+              "bytes": 3866609,
+              "sha256": "bf2b8083eb215ddf0b9ec1bf550819fcb19962e0011fe05f90e321b5577b2cfb"
+            },
+            "contratti": {
+              "path": [
+                "2009/2009Anagrafiche/CompartoContratto_2009.csv"
+              ],
+              "bytes": 2684,
+              "sha256": "74fbf1a116705caaed31fb10a8da69eac90e9d2af4d9d483d607ac4f9c853696"
+            }
+          }
+        },
+        {
+          "year": 2010,
+          "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2010Tutto.zip",
+          "observedZip": {
+            "bytes": 18903621,
+            "sha256": "8e7dae3ab6ae75eba410a49cc0e10e0b1483bd43e0436430d702b364b2a1f20f"
+          },
+          "members": {
+            "retribuzione": {
+              "path": [
+                "2010Dati.zip",
+                "2010Dati/RETRIBUZIONE_MEDIA_2010.CSV"
+              ],
+              "bytes": 1889522,
+              "sha256": "f7c75367d3afb0aecc47213ef37c4c9837407113ee524e249582a34d2d2df24b"
+            },
+            "occupazione": {
+              "path": [
+                "2010Dati.zip",
+                "2010Dati/OCCUPAZIONE_2010.CSV"
+              ],
+              "bytes": 3866879,
+              "sha256": "7eaef708cfe2b231e04804d4b3ba2e568b8f0a5b61fe1563d22fc30b5d3a4c06"
+            },
+            "contratti": {
+              "path": [
+                "2010Anagrafiche.zip",
+                "2010Anagrafiche/CompartoContratto_2010.CSV"
+              ],
+              "bytes": 4457,
+              "sha256": "252c1160d7f313bdc77e312f5ca8bbdcfbf8b6cc7f93de471ece4cb56f5fb590"
+            }
+          }
+        },
+        {
+          "year": 2011,
+          "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2011Tutto.zip",
+          "observedZip": {
+            "bytes": 18997760,
+            "sha256": "063690142dc197ac76b5cf325f6464e32ee3922ab8f4b1f1b6854e69045969f4"
+          },
+          "members": {
+            "retribuzione": {
+              "path": [
+                "2011Dati.zip",
+                "2011Dati/RETRIBUZIONE_MEDIA_2011.CSV"
+              ],
+              "bytes": 1910883,
+              "sha256": "edf60ab5331b784c5955edbb82913a1a77b2439a919eb83fda146a59e574299f"
+            },
+            "occupazione": {
+              "path": [
+                "2011Dati.zip",
+                "2011Dati/OCCUPAZIONE_2011.CSV"
+              ],
+              "bytes": 3863017,
+              "sha256": "d3c6868cb476f84df8cb4cb1331a6695712ad0257215b725a5ca06472be68523"
+            },
+            "contratti": {
+              "path": [
+                "2011Anagrafiche.zip",
+                "2011Anagrafiche/CompartoContratto_2011.CSV"
+              ],
+              "bytes": 4437,
+              "sha256": "cd2483a0702c199c3b30b032b7a2031c933bf3054669c5928940d56cf8a4ef08"
+            }
+          }
+        },
+        {
+          "year": 2012,
+          "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2012Tutto.zip",
+          "observedZip": {
+            "bytes": 18454517,
+            "sha256": "f79cc0927911dbd609216fe243857dced39ddc58dacaf79e96fa7987cadcb508"
+          },
+          "members": {
+            "retribuzione": {
+              "path": [
+                "2012Dati.zip",
+                "2012Dati/RETRIBUZIONE_MEDIA_2012.CSV"
+              ],
+              "bytes": 1876467,
+              "sha256": "f4060a90f5990f32ac91470a984dd7e3f8568c0e8ca0a56210ac72ff02be5130"
+            },
+            "occupazione": {
+              "path": [
+                "2012Dati.zip",
+                "2012Dati/OCCUPAZIONE_2012.CSV"
+              ],
+              "bytes": 4721842,
+              "sha256": "5a1d64149e4de0bc2154781f29c1fac133a5e9865df2cbf35331066610e1c2de"
+            },
+            "contratti": {
+              "path": [
+                "2012Anagrafiche.zip",
+                "2012Anagrafiche/CompartoContratto_2012.CSV"
+              ],
+              "bytes": 4437,
+              "sha256": "1cc440624d683f438bf7df773630991313ac4bea5ffb35e0643adf504b32c92e"
+            }
+          }
+        },
+        {
+          "year": 2013,
+          "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2013Tutto.zip",
+          "observedZip": {
+            "bytes": 18119422,
+            "sha256": "1761552022e9617c278c440db88c95199b6bec955c9772acc65fb3c3931d4f32"
+          },
+          "members": {
+            "retribuzione": {
+              "path": [
+                "2013Dati.zip",
+                "2013Dati/RETRIBUZIONE_MEDIA_2013.CSV"
+              ],
+              "bytes": 1886272,
+              "sha256": "1fc1e17929ca5a112b10d1f3672833442b11f0e2863135998c254e53bf9037b1"
+            },
+            "occupazione": {
+              "path": [
+                "2013Dati.zip",
+                "2013Dati/OCCUPAZIONE_2013.CSV"
+              ],
+              "bytes": 3804426,
+              "sha256": "817ece417a33370d9006dd0feb1a064fa78c76df9fc8c12047883331903803c6"
+            },
+            "contratti": {
+              "path": [
+                "2013Anagrafiche.zip",
+                "2013Anagrafiche/CompartoContratto_2013.CSV"
+              ],
+              "bytes": 4437,
+              "sha256": "8ab26bcb2bc34a09cd1f5e0252b8c8aec0777865b098ae5a96909b1502506893"
+            }
+          }
+        },
+        {
+          "year": 2014,
+          "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2014Tutto.zip",
+          "observedZip": {
+            "bytes": 22393535,
+            "sha256": "05dd80985836bf20e6fe1471ea8a07463d7bb7ff64e5b202c0dcddb8ff84a094"
+          },
+          "members": {
+            "retribuzione": {
+              "path": [
+                "2014Tutto/2014Dati/RETRIBUZIONE_MEDIA_2014.csv"
+              ],
+              "bytes": 2129721,
+              "sha256": "a5931e4c63d3b39a8c48e666cbf049b7af0cbd02b7a9c2259c1059f1404cd785"
+            },
+            "occupazione": {
+              "path": [
+                "2014Tutto/2014Dati/OCCUPAZIONE_2014.csv"
+              ],
+              "bytes": 5947516,
+              "sha256": "be03db3ca613a1a882916d07915cf788956f098111e1b5d5fdcd9de80f385314"
+            },
+            "contratti": {
+              "path": [
+                "2014Tutto/2014Anagrafiche/CompartoContratto_2014.csv"
+              ],
+              "bytes": 2670,
+              "sha256": "4de721f909ccdea231ce3232e771397ce2488c1b95e8c136c151effeca827644"
+            }
+          }
+        },
+        {
+          "year": 2015,
+          "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2015Tutto.zip",
+          "observedZip": {
+            "bytes": 19993822,
+            "sha256": "ae99d6c52a53486051a68f2eb508d9d9e35d6bb39b033a658859ed4966127cf5"
+          },
+          "members": {
+            "retribuzione": {
+              "path": [
+                "2015Tutto/2015Dati/RETRIBUZIONE_MEDIA_2015.csv"
+              ],
+              "bytes": 2089991,
+              "sha256": "bcdf8bd341b407c90f3c3327e499e6b399b9c7435fdbdd2dc0b4ccc41a8ab4da"
+            },
+            "occupazione": {
+              "path": [
+                "2015Tutto/2015Dati/OCCUPAZIONE_2015.csv"
+              ],
+              "bytes": 5847255,
+              "sha256": "b47b85bc725906b2184ecd1646af8854cbbf9aa26dd142293b33c67058acbada"
+            },
+            "contratti": {
+              "path": [
+                "2015Tutto/2015Anagrafiche/CompartoContratto_2015.csv"
+              ],
+              "bytes": 2670,
+              "sha256": "8c1d5255c7015f23797684fa602d802b6eb14444802b85ef2535f36ebcba4d82"
+            }
+          }
+        },
+        {
+          "year": 2016,
+          "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2016Tutto.zip",
+          "observedZip": {
+            "bytes": 19842569,
+            "sha256": "e9c1a689a4800a07ac3871f8e3efcbd6e50313d1198078b5d8579a69cd55e175"
+          },
+          "members": {
+            "retribuzione": {
+              "path": [
+                "2016Tutto/2016Dati/RETRIBUZIONE_MEDIA_2016.csv"
+              ],
+              "bytes": 2031566,
+              "sha256": "2387558222e0db06851b720e329b714a02b0526929a35a53635104561cce90f1"
+            },
+            "occupazione": {
+              "path": [
+                "2016Tutto/2016Dati/OCCUPAZIONE_2016.csv"
+              ],
+              "bytes": 5698218,
+              "sha256": "1902cbae88e842859946947cb48420c02309362e818c1c74c3c57b17c6852f61"
+            },
+            "contratti": {
+              "path": [
+                "2016Tutto/2016Anagrafiche/CompartoContratto_2016.csv"
+              ],
+              "bytes": 2594,
+              "sha256": "fe9cf62e4472aa0895cf68940bef521508c2fe6ef1d74087cf70da195e266e02"
+            }
+          }
+        },
+        {
+          "year": 2017,
+          "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2017Tutto.zip",
+          "observedZip": {
+            "bytes": 17603158,
+            "sha256": "b974731d327f6840df726a07242c0be3f008efa22e4a6820bac090bcf9818573"
+          },
+          "members": {
+            "retribuzione": {
+              "path": [
+                "2017Dati.zip",
+                "2017Dati/RETRIBUZIONE_MEDIA_2017.CSV"
+              ],
+              "bytes": 1753789,
+              "sha256": "2faf167eb070bd4a7f94103d5b8325c59597e4edc7aa846d67af7a7a774213a9"
+            },
+            "occupazione": {
+              "path": [
+                "2017Dati.zip",
+                "2017Dati/OCCUPAZIONE_2017.csv"
+              ],
+              "bytes": 3480574,
+              "sha256": "c6e60fc3be232d0faf1c39d0cc10d9491bc5cc190a1f088b96a6d0bcf0043ce3"
+            },
+            "contratti": {
+              "path": [
+                "2017Anagrafiche.zip",
+                "2017Anagrafiche/CompartoContratto_2017.CSV"
+              ],
+              "bytes": 4397,
+              "sha256": "c830db5734cd5d3bcca9efa005b191b7c98dea8a20fa5240b4d9462d720f3413"
+            }
+          }
+        },
+        {
+          "year": 2018,
+          "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2018Tutto.zip",
+          "observedZip": {
+            "bytes": 17704529,
+            "sha256": "8cad8ed8381f2cec25404b24fd1f032dd5a9e07e31d7525a594cdb9f38e0e519"
+          },
+          "members": {
+            "retribuzione": {
+              "path": [
+                "2018Dati.zip",
+                "2018Dati/RETRIBUZIONE_MEDIA_2018.CSV"
+              ],
+              "bytes": 1736534,
+              "sha256": "074c4a19eebe52a1f34f899a3be1cf775a469a064f8b5e39c255b04502026a9a"
+            },
+            "occupazione": {
+              "path": [
+                "2018Dati.zip",
+                "2018Dati/OCCUPAZIONE_2018.CSV"
+              ],
+              "bytes": 3364685,
+              "sha256": "32915b81360e36e239d75b5dd3c302c539e76fa83c60ba62b0202da5e4cfc943"
+            },
+            "contratti": {
+              "path": [
+                "2018Anagrafiche.zip",
+                "2018Anagrafiche/CompartoContratto_2018.CSV"
+              ],
+              "bytes": 4307,
+              "sha256": "dd108073b1b0257030fb91bbef3d786d51aac5a60b26e32f24b4bf28bfdb29aa"
+            }
+          }
+        },
+        {
+          "year": 2019,
+          "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2019Tutto.zip",
+          "observedZip": {
+            "bytes": 17969417,
+            "sha256": "8708ead04dead24838740f7a45ed8a465a960a7729e26366a5a64cbbbb194dcd"
+          },
+          "members": {
+            "retribuzione": {
+              "path": [
+                "2019Tutto/2019/2019Dati/RETRIBUZIONE_MEDIA_2019.CSV"
+              ],
+              "bytes": 1740677,
+              "sha256": "50a8bb2b77fca7c131e1481bd31b3c2a121e6591723b74a60e8fabdd264c251e"
+            },
+            "occupazione": {
+              "path": [
+                "2019Tutto/2019/2019Dati/OCCUPAZIONE_2019.CSV"
+              ],
+              "bytes": 3510397,
+              "sha256": "83442ea4de9d57a941201dd69bcba9fd3d7c208886934d0349aff2be6c7a140d"
+            },
+            "contratti": {
+              "path": [
+                "2019Tutto/2019/2019Anagrafiche/CompartoContratto_2019.CSV"
+              ],
+              "bytes": 4307,
+              "sha256": "78568ed755edaa3ba7bda96cc3fb1de7d4065bb78b7a16a180216bf19ca0b43a"
+            }
+          }
+        },
+        {
+          "year": 2020,
+          "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2020Tutto.zip",
+          "observedZip": {
+            "bytes": 21579183,
+            "sha256": "adaf9b2d048168e0567ac2dfceb45760443215ea8ecdaad6cd3c2d6ee6c9af91"
+          },
+          "members": {
+            "retribuzione": {
+              "path": [
+                "2020Dati/RETRIBUZIONE_MEDIA_2020.CSV"
+              ],
+              "bytes": 1713775,
+              "sha256": "59887d3b7faaeae7ca1f387538783403267a62c5032a9dcb45f9b964ed9d9288"
+            },
+            "occupazione": {
+              "path": [
+                "2020Dati/OCCUPAZIONE_2020.CSV"
+              ],
+              "bytes": 3507781,
+              "sha256": "2fe1ddb934763d8eebbe8ef24e8cdabd9a49c8889ab949ea9d916fc09404c88e"
+            },
+            "contratti": {
+              "path": [
+                "2020Anagrafiche/CompartoContratto_2020.CSV"
+              ],
+              "bytes": 4390,
+              "sha256": "f3cedf9df98e3c7667430d2063820cf1307fda6d3d40455458003b8efeded875"
+            }
+          }
+        },
+        {
+          "year": 2021,
+          "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2021Tutto.zip",
+          "observedZip": {
+            "bytes": 21661815,
+            "sha256": "55de0ac552d3500afb366929b7f9377488f3d5c474e0dace380a5869e9e43d1d"
+          },
+          "members": {
+            "retribuzione": {
+              "path": [
+                "2021Tutto/2021Dati/RETRIBUZIONE_MEDIA_2021.CSV"
+              ],
+              "bytes": 1727147,
+              "sha256": "dcc5cebc52b9e7a99e39986e795cfad2e2bac67717c5bafce6d38a7868b06b99"
+            },
+            "occupazione": {
+              "path": [
+                "2021Tutto/2021Dati/OCCUPAZIONE_2021.CSV"
+              ],
+              "bytes": 3535987,
+              "sha256": "f19269eb6c22c869f4817a1a11a0299aa19cab7464e73073576ba9118689ee7b"
+            },
+            "contratti": {
+              "path": [
+                "2021Tutto/2021Anagrafiche/CompartoContratto_2021.CSV"
+              ],
+              "bytes": 4406,
+              "sha256": "b976c00797a6b36101052cfe80c15090ce9a08e824f433238ff2b7c1f7eba826"
+            }
+          }
+        },
+        {
+          "year": 2022,
+          "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2022Tutto.zip",
+          "observedZip": {
+            "bytes": 19400929,
+            "sha256": "54ea39d5c86b7df7d3fb7def8872d5d9752fd226cc825024c77d22d8c530413e"
+          },
+          "members": {
+            "retribuzione": {
+              "path": [
+                "2022Dati/RETRIBUZIONE_MEDIA_2022.CSV"
+              ],
+              "bytes": 1735893,
+              "sha256": "f277aea6fdc5ecaa3fb8f9e2de52c7843924c2d85bddcaa78f3a2f89258f5131"
+            },
+            "occupazione": {
+              "path": [
+                "2022Dati/OCCUPAZIONE_2022.CSV"
+              ],
+              "bytes": 3547322,
+              "sha256": "2257f85065b69fa0ee63c3b979fb936e0ee1d666d791f2e30490878f4fb4215f"
+            },
+            "contratti": {
+              "path": [
+                "2022Anagrafiche/CompartoContratto_2022.CSV"
+              ],
+              "bytes": 4406,
+              "sha256": "123e341f55e1534c92476aeca58ca43991f48f0b85c0b3e2afa2180c31e874f9"
+            }
+          }
+        },
+        {
+          "year": 2023,
+          "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2023Tutto.zip",
+          "observedZip": {
+            "bytes": 14092662,
+            "sha256": "af3461d7b4311b3e3310e2f23afb3f3f2fb458bfa453ea9aadf47f2e2d44aad3"
+          },
+          "members": {
+            "retribuzione": {
+              "path": [
+                "2023Dati/RETRIBUZIONE_MEDIA_2023.CSV"
+              ],
+              "bytes": 1784535,
+              "sha256": "6b1921a25ec9745d770d166a5d27cb15f5f3c98516638982bf092afeab1c68a8"
+            },
+            "occupazione": {
+              "path": [
+                "2023Dati/OCCUPAZIONE_2023.CSV"
+              ],
+              "bytes": 1890883,
+              "sha256": "6873a459383308f019ef2dfd7883344cf53c70b4f1bea433781049a57550e2cd"
+            },
+            "contratti": {
+              "path": [
+                "2023Anagrafiche/CompartoContratto_2023.CSV"
+              ],
+              "bytes": 4340,
+              "sha256": "cccf048dbfd2bc32802137d421495c5d53c4c473c06302931d831f9b538a94b3"
+            }
+          }
+        },
+        {
+          "year": 2024,
+          "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2024Tutto.zip",
+          "observedZip": {
+            "bytes": 14057989,
+            "sha256": "5aa376b11644e07238dd0f4f044519a424f4f791cec1fdca3094b14bfb528d07"
+          },
+          "members": {
+            "retribuzione": {
+              "path": [
+                "2024Dati/RETRIBUZIONE_MEDIA_2024.CSV"
+              ],
+              "bytes": 1808327,
+              "sha256": "7313e54acb0d2964852213b61e5abe5454de7b3b9707004fabd588c3f8c2c691"
+            },
+            "occupazione": {
+              "path": [
+                "2024Dati/OCCUPAZIONE_2024.CSV"
+              ],
+              "bytes": 1839800,
+              "sha256": "ba8b526f49bd7fe2474df33148ec7ee8479d89ea36ace1b44693e8fef0a512a8"
+            },
+            "contratti": {
+              "path": [
+                "2024Anagrafiche/CompartoContratto_2024.CSV"
+              ],
+              "bytes": 4434,
+              "sha256": "21928419d43248ebbe0a65af439538557a3cf935d08ba1615ec51351fc0f1c6a"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

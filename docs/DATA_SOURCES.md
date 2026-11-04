@@ -1380,6 +1380,15 @@ tipo (personale identico, lavoro flessibile entro l'arrotondamento fino al
 2020). I 15 CSV originali (148 MB) non sono versionati: il lock ne vincola byte
 e SHA-256. [Fonte, limiti e riproduzione](CONTO_ANNUALE.md#occupazione-per-istituzione-2010-2024).
 
+### Conto Annuale RGS · retribuzioni medie per gruppo di contratti 2007-2024
+
+Retribuzione media annua lorda pro capite di 14 gruppi di contratti
+(magistrature, carriere prefettizia, diplomatica e penitenziaria, forze di
+polizia e armate, vigili del fuoco, e per confronto ministeri, scuola, sanità ed
+enti locali), dai microdati del sito del Conto Annuale. Si pubblicano solo le
+medie derivate; licenza `not-declared`, base di riuso in verifica (#825).
+[Fonte, metodo e limiti](CONTO_ANNUALE.md#retribuzioni-medie-per-gruppo-di-contratti-2007-2024).
+
 ### ISTAT Bes dei territori · Salute
 
 Il dominio completo `BES_01`, edizione 2025, aggiunge sei indicatori e 46.157

@@ -2200,6 +2200,29 @@
       "trustModel": "Source-lock: una risposta SDMX-CSV ISTAT (155_318_DF_DCSC_RETRCONTR1C_4) fissata per URL, byte e SHA-256, con la chiave della serie ricavata dallo spec. Pretende 21 anni senza buchi, solo indice per dipendente, totale economia e dipendenti esclusi i dirigenti, e nessun flag."
     },
     {
+      "id": "rgs-retribuzioni-medie",
+      "owner": "RGS Conto Annuale, retribuzioni medie per gruppo di contratti 2007-2024",
+      "files": [
+        "src/data/generated/rgs-retribuzioni-medie.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/rgs_retribuzioni_medie_snapshot.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_rgs_retribuzioni_medie_snapshot.py"
+      ],
+      "nodeTests": [],
+      "generator": {
+        "command": "python3 scripts/etl/rgs_retribuzioni_medie_snapshot.py --input-dir <cartella con gli zip <anno>Tutto.zip> --write",
+        "requiresNetworkInput": true
+      },
+      "sourceSpec": "scripts/etl/specs/rgs-retribuzioni-medie.source.json",
+      "refreshWorkflow": null,
+      "trustModel": "Source-lock: per ogni anno 2007-2024 percorso nello zip RGS, byte e SHA-256 di RETRIBUZIONE_MEDIA, OCCUPAZIONE e CompartoContratto, con codifica, separatore e formato numerico dichiarati. Medie pesate sul personale al 31 dicembre; ogni contratto dei 14 gruppi deve esistere e avere personale in ogni anno. Le magistrature riconciliano con il grafico RGS 2015-2024 entro mille euro."
+    },
+    {
       "id": "eurostat-hicp-2022-2026",
       "owner": "Eurostat HICP prezzi al consumo armonizzati 2022-2026",
       "files": [

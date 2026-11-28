@@ -11,7 +11,8 @@ try {
     const errors=[],requests=[];
     let hold=false,held;
     page.on('pageerror',error=>errors.push(error.message));
-    await page.setViewport({width,height:width<600?844:900});
+    // Keep the harness input mode: below 1100px the page is a touch screen (no hover), as on CI and real tablets/phones.
+    await page.setViewport({width,height:width<600?844:900,hasTouch:width<1100});
     await page.setRequestInterception(true);
     const answer={ok:true,kind:'ai_answer',provider:'openai',model:'gpt-4.1-mini',text:'## Totale\n\n**Risposta di prova**: <b>testo semplice</b>\n\n**Limiti da considerare:**\n- Periodo 2025\n- Fonte ufficiale\n\nEcco i dati:\n| Anno | Totale |\n|---|---:|\n| 2025 | 4,65 mld |\n\nApri [i Comuni](/comuni), non [pagina non citata](/non-citata) né [sito esterno](https://example.com/).',evidence:[{dataset:'siope_comuni',title:'Pagamenti dei Comuni',href:'/territori',sources:[{name:'SIOPE',url:'https://www.siope.it/',period:'2025'}],caveat:'Pagamenti di cassa: non coincidono con gli impegni di bilancio.'}],siteLinks:[{href:'/spese/panoramica',title:'Spesa pubblica'},{href:'/territori',title:'Territori'},{href:'/comuni',title:'Comuni',description:'Pagamenti, entrate e confronti per ogni Comune'}]};
     const fulfill=request=>request.respond({status:200,contentType:'text/event-stream',body:[{type:'delta',text:answer.text.slice(0,16)},{type:'delta',text:answer.text.slice(16)},{type:'done',response:answer}].map(event=>`data: ${JSON.stringify(event)}\n\n`).join('')});
@@ -169,18 +170,26 @@ try {
     }
     await (await page.$$('button[aria-label="Rigenera risposta"]')).at(-1).click();await complete(2);
     assert.equal(requests.length,3);assert.equal(requests[2].body.messages.at(-1).content,'E nel 2024?');
-    await (await page.$$('button[aria-label="Modifica domanda"]'))[0].click();
+    // With a mouse every question can be edited (actions appear on hover); on touch screens copy and edit
+    // stay only on the latest question, so there the latest one is edited and its old answer is replaced.
+    const touch=await page.evaluate(()=>matchMedia('(hover: none)').matches);
+    const editable=await page.$$eval('button[aria-label="Modifica domanda"]',els=>els.map(el=>el.getClientRects().length>0));
+    assert.deepEqual(editable,touch?[false,true]:[true,true],`${width}: editable questions (touch: ${touch})`);
+    const turns=touch?2:1;
+    await (await page.$$('button[aria-label="Modifica domanda"]'))[turns-1].click();
     await replace('[id^="edit-message-"]','Quanto hanno speso i Comuni nel 2024?');
-    await page.click('button::-p-text(Invia modifica)');await complete(1);
-    assert.equal(requests.length,4);assert.equal(requests[3].body.messages.length,1);
-    assert.equal(await page.$$eval('[data-assistant-reply]',els=>els.length),1,'edit removes downstream conversation');
-    await click('Modifica domanda');await page.click('button::-p-text(Annulla modifica)');
+    await page.click('button::-p-text(Invia modifica)');await complete(turns);
+    assert.equal(requests.length,4);
+    assert.deepEqual(requests[3].body.messages.map(message=>message.role),touch?['user','assistant','user']:['user'],'an edit sends only the conversation before the edited question');
+    assert.equal(requests[3].body.messages.at(-1).content,'Quanto hanno speso i Comuni nel 2024?');
+    assert.equal(await page.$$eval('[data-assistant-reply]',els=>els.length),turns,'edit removes downstream conversation');
+    await (await page.$$('button[aria-label="Modifica domanda"]')).at(-1).click();await page.click('button::-p-text(Annulla modifica)');
     assert.equal(requests.length,4);
     hold=true;await page.type(field,'Domanda da interrompere');await page.keyboard.press('Enter');
     await page.waitForSelector('button[aria-label="Interrompi ricerca"]');await click('Interrompi ricerca');
     hold=false;if(held)await fulfill(held).catch(()=>{});
     await page.waitForFunction(()=>document.body.innerText.includes('Ricerca interrotta.'));
-    assert.equal(await page.$$eval('[data-assistant-reply] a[href="https://www.siope.it/"]',els=>els.length),1);
+    assert.equal(await page.$$eval('[data-assistant-reply] a[href="https://www.siope.it/"]',els=>els.length),turns);
     await page.screenshot({path:`artifacts/browser/assistant-chat-${width}-conversation.png`,fullPage:true});
     const composer=await page.$eval(field,el=>{const r=el.closest('form').getBoundingClientRect();return{bottom:r.bottom,viewport:innerHeight,overflow:document.body.scrollWidth-innerWidth};});
     assert.ok(composer.bottom<=composer.viewport&&composer.viewport-composer.bottom<130,`${width}: composer not docked`);

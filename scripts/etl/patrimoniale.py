@@ -487,7 +487,7 @@ def italy_detail(rows: list[dict[str, str]], year: int, labels: dict[str, str]) 
                 specific = r["CTRY_SPECIFIC_REVENUE"]
                 if specific not in labels:
                     raise PatrimonialeError(f"OCSE Italia: imposta {specific} ({r['Country-specific revenue category']}) senza etichetta")
-                taxes.append({"id": specific, "label": labels[specific], "mn": value(r)})
+                taxes.append({"id": specific, "label": labels[specific], "oecdLabel": r["Country-specific revenue category"], "mn": value(r)})
         if taxes and abs(sum(t["mn"] for t in taxes) - totals[code]) > 1:
             raise PatrimonialeError(f"OCSE Italia {year}: il dettaglio della voce {code} non somma al totale")
         categories.append({"code": code, "mn": totals[code], "taxes": sorted(taxes, key=lambda t: -t["mn"])})
@@ -654,7 +654,11 @@ def build(spec: dict[str, Any]) -> dict[str, Any]:
         "international": {
             "ranking": oecd_ranking(oecd4200, oecd4210, spec["oecdNames"], 2024),
             "composition": oecd_composition(csv_rows(spec, "oecdComposition"), spec["oecdNames"], 2024),
-            "italyDetail": italy_detail(csv_rows(spec, "oecdItalyDetail"), 2024, spec["italyTaxLabels"]),
+            "italyDetail": {
+                **italy_detail(csv_rows(spec, "oecdItalyDetail"), 2024, spec["italyTaxLabels"]),
+                # State budget, accruals: a different perimeter from the OECD general-government figures.
+                "mef": {"year": 2024, "registroMn": facts["registro2024"], "bolloMn": facts["bollo2024"], "ipotecarieMn": facts["ipotecarie2024"], "catastaliMn": facts["catastali2024"]},
+            },
             # OCPI drew the same split for 2021 but put 4200 and 4400 together under "other taxes".
             "ocpiFigure": {"year": int(facts["ocpiEuropaAnno"]), "otherIncludes": int(facts["ocpiEuropaAltre"])},
             "italyExample": {

@@ -150,6 +150,9 @@ try {
         const italyTaxes = await page.$$eval("[data-italy-tax]", (trs) => trs.map((tr) => tr.innerText));
         assert.match(italyTaxes.join(" | "), /IMU.*Imposta su successioni.*Imposta di registro/su);
         assert.equal((await page.$$("[data-italy-category]")).length, 6);
+        // The OECD "Registration tax" is not the MEF registro: the OECD label is shown and the MEF figure sits next to it.
+        assert.match(await page.$eval("[data-italy-tax='L_2771']", (el) => el.innerText), /OCSE: Registration tax/u);
+        assert.match(await page.$eval("#imposte-patrimonio", (el) => el.innerText), /MEF riporta 5\.751 milioni di imposta di registro/u);
 
         // The title names the measure (OECD 4200), not "a wealth tax"; the subtitle says what it includes.
         assert.equal(await page.$eval("#estero-title", (el) => el.textContent), "Quanto incassano i Paesi dalle imposte ricorrenti sul patrimonio netto");

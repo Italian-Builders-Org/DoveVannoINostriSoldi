@@ -262,6 +262,8 @@ class SourceReaderTests(unittest.TestCase):
         self.assertEqual(detail["totalMn"], 24000)
         by_code = {c["code"]: c for c in detail["categories"]}
         self.assertEqual([t["label"] for t in by_code["4100"]["taxes"]], ["IMU", "TASI"])
+        # The OECD label travels with the Italian name: "Registration tax" is not the MEF "Registro".
+        self.assertEqual(by_code["4100"]["taxes"][0]["oecdLabel"], "Municipal real estate tax")
         # A category without named taxes keeps its total and an empty list: the OECD does not publish its detail.
         self.assertEqual((by_code["4200"]["mn"], by_code["4200"]["taxes"]), (232, []))
         with self.assertRaisesRegex(pt.PatrimonialeError, "dettaglio"):

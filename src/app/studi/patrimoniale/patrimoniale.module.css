@@ -135,6 +135,7 @@
 .categoryRow { background: var(--color-surface); }
 .categoryRow th { font-weight: 600; }
 .taxName { padding-left: 1.6rem !important; font-weight: 400; color: var(--color-neutral-700); }
+.taxName small { display: block; font-size: .74rem; color: var(--color-neutral-600); margin-top: .15rem; }
 @media (max-width: 620px) {
   .stackRow { grid-template-columns: 6.6rem minmax(0,1fr) 2.9rem; gap: .4rem; font-size: .74rem; }
   .italyTable th { white-space: normal; }

@@ -613,6 +613,34 @@
       "phrase": "nel 2021 raggiungevano un gettito pari solo allo 0,05 per cento del Pil",
       "valueText": "2021",
       "value": 2021
+    },
+    {
+      "id": "registro2024",
+      "artefact": "bollettino",
+      "phrase": "Registro 5.751 6.025 274 4,8%",
+      "valueText": "5.751",
+      "value": 5751
+    },
+    {
+      "id": "bollo2024",
+      "artefact": "bollettino",
+      "phrase": "Bollo 8.859 10.998 2.139 24,1%",
+      "valueText": "8.859",
+      "value": 8859
+    },
+    {
+      "id": "ipotecarie2024",
+      "artefact": "bollettino",
+      "phrase": "Tasse e imposte ipotecarie 1.866 1.881 15 0,8%",
+      "valueText": "1.866",
+      "value": 1866
+    },
+    {
+      "id": "catastali2024",
+      "artefact": "bollettino",
+      "phrase": "Diritti catastali e di scritturato 723 729 6 0,8%",
+      "valueText": "723",
+      "value": 723
     }
   ],
   "scenarios": {
@@ -847,7 +875,7 @@
     "L_3996": "IMU, imposta municipale sugli immobili",
     "L_3997": "TASI, tributo per i servizi indivisibili",
     "L_3998": "Imposta su successioni e donazioni",
-    "L_2771": "Imposta di registro",
+    "L_2771": "Imposta di registro, nel perimetro OCSE",
     "L_4000": "Imposte ipotecarie e catastali",
     "L_4003": "Imposte di bollo e tributi sugli atti catastali",
     "L_9999": "Altre"

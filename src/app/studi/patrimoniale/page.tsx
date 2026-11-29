@@ -219,7 +219,7 @@ function ItalyPropertyDetail({ data }: { data: PatrimonialeSnapshot }) {
             ...(category.taxes.length
               ? category.taxes.map((tax) => (
                   <tr key={`${category.code}-${tax.id}`} data-italy-tax={tax.id}>
-                    <th scope="row" className={styles.taxName}>{tax.label}</th>
+                    <th scope="row" className={styles.taxName}>{tax.label}<small lang="en">OCSE: {tax.oecdLabel}</small></th>
                     <td className={styles.num}>{integer.format(tax.mn)}</td>
                     <td className={styles.num}>{pct((tax.mn / detail.totalMn) * 100, 1)}</td>
                   </tr>
@@ -604,7 +604,7 @@ export default async function PatrimonialeStudy() {
             «Patrimoniale» si usa per cose molto diverse: l&apos;IMU sulla casa, l&apos;imposta di registro quando si compra un immobile, le
             successioni, un prelievo annuo sul patrimonio netto. Il grafico le separa. In Italia nel {italyComposition.year} queste imposte valgono
             il {pct(italyComposition.pct4000, 2)} del PIL, {italyPropertyRank}° posto su {countryCount} Paesi OCSE. Il {pct(italyMainShare, 0)} viene da due
-            voci: l&apos;IMU (voce 4100) e le imposte sui trasferimenti come registro e bollo (voce 4400). La patrimoniale in senso stretto, la voce
+            voci: l&apos;IMU (voce 4100) e le imposte su atti e transazioni come registro e bollo (voce 4400). La patrimoniale in senso stretto, la voce
             4200, vale lo {pct(italyComposition.parts["4200"], 3)}.
           </p>
         </div>
@@ -620,7 +620,14 @@ export default async function PatrimonialeStudy() {
         <h3 className={styles.subtitle} id="italia-per-imposta">Che cosa c&apos;è dentro ogni voce, in Italia</h3>
         <ItalyPropertyDetail data={data} />
         <p className={styles.note}>
-          Nomi delle imposte tradotti dalle etichette OCSE. Fonte: <a href={source("ocseItaliaDettaglio")} target="_blank" rel="noreferrer">dati OCSE per l&apos;Italia, per imposta</a>.
+          Sotto ogni nome c&apos;è l&apos;etichetta originale dell&apos;OCSE. Queste cifre riguardano tutte le amministrazioni pubbliche e seguono la
+          classificazione OCSE, quindi non coincidono con il bilancio dello Stato: per il {intl.italyDetail.mef.year} il Bollettino delle entrate del
+          MEF riporta {integer.format(intl.italyDetail.mef.registroMn)} milioni di imposta di registro, {integer.format(intl.italyDetail.mef.bolloMn)} di
+          bollo, {integer.format(intl.italyDetail.mef.ipotecarieMn)} di imposte ipotecarie e {integer.format(intl.italyDetail.mef.catastaliMn)} di diritti
+          catastali. La riga OCSE «Registration tax» è quasi il doppio del registro MEF e l&apos;OCSE non pubblica che cosa contenga oltre
+          all&apos;imposta di registro: va letta come voce OCSE, non come gettito del solo registro. Fonti:{" "}
+          <a href={source("ocseItaliaDettaglio")} target="_blank" rel="noreferrer">dati OCSE per l&apos;Italia, per imposta</a>,{" "}
+          <a href={source("mef")} target="_blank" rel="noreferrer">Bollettino delle entrate tributarie, dicembre 2025</a>.
         </p>
       </section>
 

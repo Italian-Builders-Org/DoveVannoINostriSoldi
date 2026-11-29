@@ -70,13 +70,14 @@ function snapshot() {
       italyDetail: {
         year: 2024, totalMn: 49543,
         categories: [
-          { code: "4100", mn: 23096, taxes: [{ id: "L_3996", label: "IMU", mn: 23039 }, { id: "L_3997", label: "TASI", mn: 57 }] },
+          { code: "4100", mn: 23096, taxes: [{ id: "L_3996", label: "IMU", oecdLabel: "Municipal real estate tax", mn: 23039 }, { id: "L_3997", label: "TASI", oecdLabel: "Tax on indivisible services (TASI)", mn: 57 }] },
           { code: "4200", mn: 232, taxes: [] },
-          { code: "4300", mn: 1036, taxes: [{ id: "L_3998", label: "Successioni", mn: 1036 }] },
-          { code: "4400", mn: 23066, taxes: [{ id: "L_2771", label: "Registro", mn: 23066 }] },
+          { code: "4300", mn: 1036, taxes: [{ id: "L_3998", label: "Successioni", oecdLabel: "Inheritance and gift duty", mn: 1036 }] },
+          { code: "4400", mn: 23066, taxes: [{ id: "L_2771", label: "Registro", oecdLabel: "Registration tax", mn: 23066 }] },
           { code: "4500", mn: 553, taxes: [] },
           { code: "4600", mn: 1560, taxes: [] },
         ],
+        mef: { year: 2024, registroMn: 5751, bolloMn: 8859, ipotecarieMn: 1866, catastaliMn: 723 },
       },
       ocpiFigure: { year: 2021, otherIncludes: 4400 },
       italyExample: { oecd: [{ year: 2020, pct4000: 2.426989, pct4200: 0.025569 }, { year: 2024, pct4000: 2.252344, pct4200: 0.010547 }], ocpi: { year: 2020, pctGdp: 2.4, pctTaxRevenue: 5.5 } },
@@ -180,6 +181,12 @@ test("Italian detail: named taxes add up to their category and categories to the
   const detail = snapshot();
   detail.international.italyDetail.categories[0].taxes[1].mn = 500;
   assert.throws(() => assertPatrimonialeSnapshot(detail), /dettaglio/u);
+  const label = snapshot();
+  delete label.international.italyDetail.categories[0].taxes[0].oecdLabel;
+  assert.throws(() => assertPatrimonialeSnapshot(label), /oecdLabel/u);
+  const mef = snapshot();
+  delete mef.international.italyDetail.mef.registroMn;
+  assert.throws(() => assertPatrimonialeSnapshot(mef), /registroMn/u);
   const total = snapshot();
   total.international.italyDetail.totalMn = 60000;
   assert.throws(() => assertPatrimonialeSnapshot(total), /categorie/u);

@@ -87,7 +87,13 @@ export type PatrimonialeSnapshot = {
     /** All taxes on property (4000) split into its six parts, one year per country, sorted by total. */
     composition: { code: string; name: string; year: number; pct4000: number; parts: Record<PropertyPart, number> }[];
     /** Italy, millions of euro: each category with the named taxes the OECD lists in it (empty when unpublished). */
-    italyDetail: { year: number; totalMn: number; categories: { code: PropertyPart; mn: number; taxes: { id: string; label: string; mn: number }[] }[] };
+    italyDetail: {
+      year: number;
+      totalMn: number;
+      categories: { code: PropertyPart; mn: number; taxes: { id: string; label: string; oecdLabel: string; mn: number }[] }[];
+      /** State budget accruals (MEF): a different perimeter, shown to explain why the figures differ. */
+      mef: { year: number; registroMn: number; bolloMn: number; ipotecarieMn: number; catastaliMn: number };
+    };
     ocpiFigure: { year: number; otherIncludes: number };
     italyExample: {
       oecd: { year: number; pct4000: number; pct4200: number }[];
@@ -225,12 +231,13 @@ export function assertPatrimonialeSnapshot(value: unknown): PatrimonialeSnapshot
     const rawTaxes = (item as Record<string, unknown>).taxes;
     if (!Array.isArray(rawTaxes)) fail(`italyDetail.categories[${index}].taxes non è un elenco`);
     const taxes = rawTaxes
-      .map((tax, t) => nums<{ mn: number }>(tax, `italyDetail.categories[${index}].taxes[${t}]`, ["mn"], ["id", "label"]));
+      .map((tax, t) => nums<{ mn: number }>(tax, `italyDetail.categories[${index}].taxes[${t}]`, ["mn"], ["id", "label", "oecdLabel"]));
     if (taxes.length && !close(taxes.reduce((a, t) => a + t.mn, 0), category.mn, 1)) fail(`italyDetail ${category.code}: il dettaglio non somma al totale`);
     return category;
   });
   if (categories.map((c) => c.code).join() !== PROPERTY_PARTS.join()) fail("italyDetail: categorie 4100-4600 incomplete");
   if (!close(categories.reduce((a, c) => a + c.mn, 0), num(detail.totalMn, "italyDetail.totalMn"), 1)) fail("italyDetail: le categorie non sommano alla 4000");
+  nums(detail.mef, "italyDetail.mef", ["year", "registroMn", "bolloMn", "ipotecarieMn", "catastaliMn"]);
   nums(international.ocpiFigure, "international.ocpiFigure", ["year", "otherIncludes"]);
   const example = record(international.italyExample, "international.italyExample");
   list(example.oecd, "italyExample.oecd").forEach((item, index) => {

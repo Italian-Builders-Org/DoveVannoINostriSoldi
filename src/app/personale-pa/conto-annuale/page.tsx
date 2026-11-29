@@ -46,6 +46,7 @@ export default async function ContoAnnualeOccupazioneHubPage({
           <Link href="/incarichi/personale-organi">Contesto personale e organi →</Link>
           <Link href={`/dati/${ENTE_DATASET_ID}`}>Dataset per istituzione →</Link>
           <Link href={`/dati/${TIPOLOGIA_DATASET_ID}`}>Dataset per tipo →</Link>
+          <Link href="/studi/costo-magistratura">Studio: quanto costa la magistratura →</Link>
         </div>
       </header>
 

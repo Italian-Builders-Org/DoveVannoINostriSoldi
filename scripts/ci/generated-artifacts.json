@@ -32,6 +32,10 @@
     {
       "path": "src/data/generated/patrimoniale.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/costo-magistratura.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     }
   ],
   "artifacts": [
@@ -1020,6 +1024,33 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/patrimoniale.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su SHA-256 di ogni documento ufficiale; ogni cifra citata è cercata nel testo; fasce BCE che sommano al totale, modello della coda verificato sulla quota del 5% più ricco, scenari marcati come ipotesi e reader fail-closed.",
+      "publication": null
+    },
+    {
+      "id": "costo-magistratura",
+      "owner": "Studio sul costo della magistratura: Conto annuale e Annuario RGS, Corte dei conti, Ministero della Giustizia, norme sugli organici, disegno di legge di bilancio 2027 e dossier parlamentari",
+      "files": [
+        "src/data/generated/costo-magistratura.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_costo_magistratura_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_costo_magistratura.py",
+        "tests/etl/test_costo_magistratura_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/costo-magistratura.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/costo_magistratura.py --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/magistratura.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su SHA-256 di ogni file ufficiale; ogni cifra citata è cercata nel testo; personale e costo per magistratura riconciliati con i totali del comparto pubblicati dalla Ragioneria; reader fail-closed.",
       "publication": null
     },
     {

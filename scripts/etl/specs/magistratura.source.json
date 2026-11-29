@@ -1,0 +1,691 @@
+{
+  "version": "2026.1",
+  "observedAt": "2026-11-29",
+  "artefacts": {
+    "annuario2026": {
+      "path": ".cache/magistratura/rgs-aran/annuario/Tavole-annuario-2026.zip",
+      "sha256": "b3eb1bee24c514190c917b6bc5bd0abb0f53d0bc35930ff8096b5ab427f23495",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Pubblicazioni/Studi-e-do/annuario_statistico_della_ragioneria_generale_dello_stato/2026/Tavole-annuario-2026.zip"
+    },
+    "annuario2023": {
+      "path": ".cache/magistratura/rgs-aran/annuario/Tavole_Annuario_2023.zip",
+      "sha256": "9a77b1016ae583b77bd380f452cb62e2b02700ffc619529133b4f738535a9100",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Pubblicazioni/Studi-e-do/annuario_statistico_della_ragioneria_generale_dello_stato/2023/Tavole_Annuario_2023.zip"
+    },
+    "annuario2020": {
+      "path": ".cache/magistratura/rgs-aran/annuario/Tavole_Annuario_2020.zip",
+      "sha256": "77d646fe574a5aa62cfacf5369d736298697f0b493d9d1a1942baa08d052c44c",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Pubblicazioni/Studi-e-do/annuario_statistico_della_ragioneria_generale_dello_stato/2020/Tavole_Annuario_2020.zip"
+    },
+    "annuarioPdf": {
+      "path": ".cache/magistratura/rgs-aran/annuario/Annuario_statistico_della_RGS_2026.pdf",
+      "sha256": "da246cbfc288467e283710e573c2f3cb30b6def533b29185089fe5a988fd9667",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Pubblicazioni/Studi-e-do/annuario_statistico_della_ragioneria_generale_dello_stato/2026/Annuario_statistico_della_RGS_2026.pdf",
+      "pages": [
+        223
+      ]
+    },
+    "retribuzioniMedie": {
+      "path": ".cache/magistratura/rgs-aran/le_retribuzioni_medie.pdf",
+      "sha256": "295e11172738a920eaa16082c057045c5ab6f7b7e2757afcca8cb568c5f8b9c0",
+      "url": "https://contoannuale.rgs.mef.gov.it/ext/Documents/LE%20RETRIBUZIONI%20MEDIE.pdf",
+      "pages": [
+        1,
+        2,
+        3
+      ]
+    },
+    "conto2019": {
+      "path": ".cache/magistratura/rgs-aran/csv/2019Tutto.zip",
+      "sha256": "8708ead04dead24838740f7a45ed8a465a960a7729e26366a5a64cbbbb194dcd",
+      "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2019Tutto.zip"
+    },
+    "conto2020": {
+      "path": ".cache/magistratura/rgs-aran/csv/2020Tutto.zip",
+      "sha256": "adaf9b2d048168e0567ac2dfceb45760443215ea8ecdaad6cd3c2d6ee6c9af91",
+      "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2020Tutto.zip"
+    },
+    "conto2021": {
+      "path": ".cache/magistratura/rgs-aran/csv/2021Tutto.zip",
+      "sha256": "55de0ac552d3500afb366929b7f9377488f3d5c474e0dace380a5869e9e43d1d",
+      "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2021Tutto.zip"
+    },
+    "conto2022": {
+      "path": ".cache/magistratura/rgs-aran/csv/2022Tutto.zip",
+      "sha256": "54ea39d5c86b7df7d3fb7def8872d5d9752fd226cc825024c77d22d8c530413e",
+      "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2022Tutto.zip"
+    },
+    "conto2023": {
+      "path": ".cache/magistratura/rgs-aran/csv/2023Tutto.zip",
+      "sha256": "af3461d7b4311b3e3310e2f23afb3f3f2fb458bfa453ea9aadf47f2e2d44aad3",
+      "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2023Tutto.zip"
+    },
+    "conto2024": {
+      "path": ".cache/magistratura/rgs-aran/csv/2024Tutto.zip",
+      "sha256": "5aa376b11644e07238dd0f4f044519a424f4f791cec1fdca3094b14bfb528d07",
+      "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2024Tutto.zip"
+    },
+    "rendiconto2025": {
+      "path": ".cache/magistratura/organici/corteconti_rendiconto2025_vol2_tomo1.pdf",
+      "sha256": "32b748f2337f18624bf2cea6226f3bc37b715b8792f57c93af67e4d5ad7c9f65",
+      "url": "https://www.corteconti.it/Download?id=b3432906-346e-4e22-9749-b2c5704e00dc",
+      "pages": [
+        242,
+        243,
+        244
+      ]
+    },
+    "giustiziaRelazione": {
+      "path": ".cache/magistratura/organici/giustizia_relazione_amministrazione_2025.pdf",
+      "sha256": "119843118da2b9ca3b2683d69508ba7dabe2d6f0469a80d27b48e01d9d6b2d76",
+      "url": "https://www.giustizia.it/cmsresources/cms/documents/anno_giudiziario2026_relazione_amministrazione2025.pdf",
+      "pages": [
+        306
+      ]
+    },
+    "tabellaB": {
+      "path": ".cache/magistratura/organici/normattiva_l71_1991_tabellaB_v23.html",
+      "sha256": "0aba00d9cbfa52634712667418fd3e1e5d01d5bf112cffd3329feebbc7721592",
+      "url": "https://www.normattiva.it/atto/caricaArticolo?art.versione=23&art.idGruppo=0&art.flagTipoArticolo=1&art.codiceRedazionale=091G0110&art.idArticolo=1&art.idSottoArticolo=1&art.idSottoArticolo1=10&art.dataPubblicazioneGazzetta=1991-03-09&art.progressivo=0&"
+    },
+    "corteContiConsuntivo": {
+      "path": ".cache/magistratura/organici/corteconti_conto_consuntivo_2025.pdf",
+      "sha256": "7b0d5bff5d039ebc7001d818490f512495f9325a82885f1c4c562a494136ad58",
+      "url": "https://www.corteconti.it/Download?id=d03b66c9-dd71-412d-89df-e4b8f16bc13f",
+      "pages": [
+        20,
+        21
+      ]
+    },
+    "gaOrganico": {
+      "path": ".cache/magistratura/organici/ga_cpga_dotazione_organica_magistratura.pdf",
+      "sha256": "3cb9b4848df4947eeb24084a774aee9206e226e7bb4612220598da4b5cfd4562",
+      "url": "https://www.giustizia-amministrativa.it/documents/20142/91003055/6.+Dotazione+organica+del+personale+di+magistratura.pdf/1ef59a36-153e-c393-c255-c81952929222?t=1795778032241",
+      "pages": [
+        5
+      ]
+    },
+    "militare": {
+      "path": ".cache/magistratura/organici/normattiva_dlgs66_2010_art59.html",
+      "sha256": "a174e24d05929c941e6771f74f883d66f434994d16b42f69d98d76a9bfbac05e",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2010-03-15;66~art59"
+    },
+    "tributaria": {
+      "path": ".cache/magistratura/organici/normattiva_dlgs175_2024_all_art2_v2.html",
+      "sha256": "8dfa6a46694f0c8573455fb10add72d36f4da548a4c833c3136f7147ff50a395",
+      "url": "https://www.normattiva.it/atto/caricaArticolo?art.versione=2&art.idGruppo=1&art.flagTipoArticolo=1&art.codiceRedazionale=24G00193&art.idArticolo=2&art.dataPubblicazioneGazzetta=2024-11-28"
+    },
+    "dpb2027": {
+      "path": ".cache/magistratura/fondo/rgs-dpb-2027.pdf",
+      "sha256": "2ae2b8fffcce1695620361eaf23631e6dfc8045b3ede5b1475cad32c3cf37a4c",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Contabilit_e_finanza_pubblica/DPB/2027/DPB-2027.pdf",
+      "pages": [
+        19
+      ]
+    },
+    "relazioneTecnica": {
+      "path": ".cache/exit-tax/camera/ac3174-relazione.pdf",
+      "sha256": "7d464a2eb3af4171361b2a7c1276db8d529b333922e4a4bc33b24791f4a5e8ac",
+      "url": "https://documenti.camera.it/leg19/pdl/pdf/leg.19.pdl.camera.3174.19PDL0170900.pdf",
+      "pages": [
+        208
+      ]
+    },
+    "ddlBilancio": {
+      "path": ".cache/exit-tax/camera/ac3174-bis.pdf",
+      "sha256": "4571a1c828797243183d6355a46b08d3a662fe466675af911a5dbb5b97558109",
+      "url": "https://www.camera.it/leg19/126?idDocumento=3174-bis",
+      "pages": [
+        113,
+        395
+      ]
+    },
+    "upb": {
+      "path": ".cache/magistratura/fondo/upb-audizione-ddlb2027.pdf",
+      "sha256": "f4aa78bd514eb1482a535c7cbae193d9ee5d96bc737d35ca3e67e4640b58ff51",
+      "url": "https://documenti.camera.it/leg19/documentiAcquisiti/COM05/Audizioni/leg19.com05.Audizioni.Memoria.PUBBLICO.ideGes.106121.12-11-2026-15-42-59.732.pdf",
+      "pages": [
+        50
+      ]
+    },
+    "dossierGiustizia": {
+      "path": ".cache/magistratura/fondo/camera-dossier-gi0119.pdf",
+      "sha256": "05f4867c94ec319934b5109eda092f274dd17e16e85b48ce89e04dabddc2abf1",
+      "url": "https://documenti.camera.it/leg19/dossier/Pdf/gi0119.pdf",
+      "pages": [
+        15,
+        16,
+        17,
+        41,
+        45
+      ]
+    },
+    "dossierBilancio": {
+      "path": ".cache/magistratura/fondo/camera-dossier-VQ3174_1.pdf",
+      "sha256": "2c7ad9d464f03df0fd6b078587d14cb36ca65c3594c1b516f0521a7578fd77c3",
+      "url": "https://documenti.camera.it/leg19/dossier/pdf/VQ3174_1.pdf",
+      "pages": [
+        366,
+        367
+      ]
+    },
+    "corteContiAudizione": {
+      "path": ".cache/exit-tax/camera/corte-conti-audizione-2027.pdf",
+      "sha256": "e7a6e831605dec626e25fd595b0ca76183df501f746516488a2613aec3ef8321",
+      "url": "https://documenti.camera.it/leg19/documentiAcquisiti/COM05/Audizioni/leg19.com05.Audizioni.Memoria.PUBBLICO.ideGes.106014.09-11-2026-18-38-29.376.pdf",
+      "pages": [
+        64
+      ]
+    },
+    "legge27": {
+      "path": ".cache/magistratura/fondo/normattiva-l27-1981-art2.html",
+      "sha256": "2682a75608118778208824a9e0b1fbc5242ad8f311c51ae953d6ecbb87448bcb",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1981-02-19;27~art2"
+    },
+    "legge448": {
+      "path": ".cache/magistratura/fondo/normattiva-l448-1998-art24.html",
+      "sha256": "dc01c3b956c8be7c5fc2bc49261cf11218becc2fc6bf8ef0dff4f8efc58da849",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1998-12-23;448~art24"
+    },
+    "dpcm2024": {
+      "path": ".cache/magistratura/fondo/gu-dpcm-2024-06-03-adeguamento-magistrati.html",
+      "sha256": "2c9f2501cafe6cac9da810f29289c3ad16db1e0cb67f7755537983a1ed20f34f",
+      "url": "https://www.gazzettaufficiale.it/atto/serie_generale/caricaDettaglioAtto/originario?atto.dataPubblicazioneGazzetta=2024-06-18&atto.codiceRedazionale=24A03221"
+    },
+    "atGiustizia": {
+      "path": ".cache/magistratura/fondo/rgs-dlb2027-AT-050-giustizia.pdf",
+      "sha256": "5f119cc1ee462458199a94297591c36b8d5f5380581000958e0b343e7c8ea511",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2027-2029/DLB/DLB-04-AT-050-GIUSTIZIA.pdf",
+      "pages": [
+        205
+      ]
+    },
+    "atMef": {
+      "path": ".cache/magistratura/fondo/rgs-dlb2027-AT-020-mef.pdf",
+      "sha256": "1e761ba6b471b6e4a78393e9f0768dc599a159afe276a5d5c8d5c00da26cfc44",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2027-2029/DLB/DLB-04-AT-020-MEF.pdf",
+      "pages": [
+        634,
+        1067
+      ]
+    }
+  },
+  "types": [
+    [
+      "MGOR",
+      "Ordinaria"
+    ],
+    [
+      "CSTA",
+      "Amministrativa (Consiglio di Stato e TAR)"
+    ],
+    [
+      "CCON",
+      "Contabile (Corte dei conti)"
+    ],
+    [
+      "MAMI",
+      "Militare"
+    ],
+    [
+      "MTRB",
+      "Tributaria"
+    ],
+    [
+      "AVST",
+      "Avvocatura dello Stato"
+    ]
+  ],
+  "sources": [
+    {
+      "id": "conto",
+      "label": "Conto annuale del personale 2019-2024, dati aperti",
+      "owner": "Ragioneria generale dello Stato",
+      "url": "https://contoannuale.rgs.mef.gov.it/",
+      "license": "Dati pubblici"
+    },
+    {
+      "id": "annuario",
+      "label": "Annuario statistico della Ragioneria generale dello Stato, edizioni 2020, 2023 e 2026, capitolo 5",
+      "owner": "Ragioneria generale dello Stato",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Pubblicazioni/Studi-e-do/annuario_statistico_della_ragioneria_generale_dello_stato/2026/Tavole-annuario-2026.zip",
+      "license": "Dati pubblici"
+    },
+    {
+      "id": "metodo",
+      "label": "Conto annuale, nota metodologica sulle retribuzioni medie",
+      "owner": "Ragioneria generale dello Stato",
+      "url": "https://contoannuale.rgs.mef.gov.it/ext/Documents/LE%20RETRIBUZIONI%20MEDIE.pdf",
+      "license": "Dati pubblici"
+    },
+    {
+      "id": "rendiconto",
+      "label": "Relazione sul rendiconto generale dello Stato 2025, volume II",
+      "owner": "Corte dei conti",
+      "url": "https://www.corteconti.it/Download?id=b3432906-346e-4e22-9749-b2c5704e00dc",
+      "license": "Atto pubblico"
+    },
+    {
+      "id": "giustizia",
+      "label": "Relazione sull'amministrazione della giustizia 2025",
+      "owner": "Ministero della Giustizia",
+      "url": "https://www.giustizia.it/cmsresources/cms/documents/anno_giudiziario2026_relazione_amministrazione2025.pdf",
+      "license": "Atto pubblico"
+    },
+    {
+      "id": "tabellaB",
+      "label": "Legge 71/1991, tabella B: ruolo organico della magistratura ordinaria",
+      "owner": "Normattiva",
+      "url": "https://www.normattiva.it/atto/caricaArticolo?art.versione=23&art.idGruppo=0&art.flagTipoArticolo=1&art.codiceRedazionale=091G0110&art.idArticolo=1&art.idSottoArticolo=1&art.idSottoArticolo1=10&art.dataPubblicazioneGazzetta=1991-03-09&art.progressivo=0&",
+      "license": "Atto pubblico"
+    },
+    {
+      "id": "corteconti",
+      "label": "Corte dei conti, conto consuntivo 2025",
+      "owner": "Corte dei conti",
+      "url": "https://www.corteconti.it/Download?id=d03b66c9-dd71-412d-89df-e4b8f16bc13f",
+      "license": "Atto pubblico"
+    },
+    {
+      "id": "ga",
+      "label": "Dotazione organica del personale di magistratura amministrativa",
+      "owner": "Giustizia amministrativa",
+      "url": "https://www.giustizia-amministrativa.it/documents/20142/91003055/6.+Dotazione+organica+del+personale+di+magistratura.pdf/1ef59a36-153e-c393-c255-c81952929222?t=1795778032241",
+      "license": "Atto pubblico"
+    },
+    {
+      "id": "militare",
+      "label": "D.lgs. 66/2010, art. 59: organico della magistratura militare",
+      "owner": "Normattiva",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2010-03-15;66~art59",
+      "license": "Atto pubblico"
+    },
+    {
+      "id": "tributaria",
+      "label": "D.lgs. 175/2024: organico della magistratura tributaria",
+      "owner": "Normattiva",
+      "url": "https://www.normattiva.it/atto/caricaArticolo?art.versione=2&art.idGruppo=1&art.flagTipoArticolo=1&art.codiceRedazionale=24G00193&art.idArticolo=2&art.dataPubblicazioneGazzetta=2024-11-28",
+      "license": "Atto pubblico"
+    },
+    {
+      "id": "legge27",
+      "label": "Legge 27/1981, art. 2, e legge 448/1998, art. 24: adeguamento triennale",
+      "owner": "Normattiva",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1981-02-19;27~art2",
+      "license": "Atto pubblico"
+    },
+    {
+      "id": "dpcm",
+      "label": "DPCM 3 giugno 2024, adeguamento degli stipendi dei magistrati",
+      "owner": "Gazzetta Ufficiale",
+      "url": "https://www.gazzettaufficiale.it/atto/serie_generale/caricaDettaglioAtto/originario?atto.dataPubblicazioneGazzetta=2024-06-18&atto.codiceRedazionale=24A03221",
+      "license": "Atto pubblico"
+    },
+    {
+      "id": "dossier",
+      "label": "Dossier sul disegno di legge di bilancio 2027, profili della giustizia",
+      "owner": "Camera dei deputati, Servizio Studi",
+      "url": "https://documenti.camera.it/leg19/dossier/Pdf/gi0119.pdf",
+      "license": "Atto pubblico"
+    },
+    {
+      "id": "audizione",
+      "label": "Audizione sul disegno di legge di bilancio 2027",
+      "owner": "Corte dei conti",
+      "url": "https://documenti.camera.it/leg19/documentiAcquisiti/COM05/Audizioni/leg19.com05.Audizioni.Memoria.PUBBLICO.ideGes.106014.09-11-2026-18-38-29.376.pdf",
+      "license": "Atto pubblico"
+    },
+    {
+      "id": "upb",
+      "label": "Audizione sul disegno di legge di bilancio 2027",
+      "owner": "Ufficio parlamentare di bilancio",
+      "url": "https://documenti.camera.it/leg19/documentiAcquisiti/COM05/Audizioni/leg19.com05.Audizioni.Memoria.PUBBLICO.ideGes.106121.12-11-2026-15-42-59.732.pdf",
+      "license": "Atto pubblico"
+    },
+    {
+      "id": "dpb",
+      "label": "Documento programmatico di bilancio 2027",
+      "owner": "MEF",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Contabilit_e_finanza_pubblica/DPB/2027/DPB-2027.pdf",
+      "license": "Atto pubblico"
+    },
+    {
+      "id": "ddl",
+      "label": "Disegno di legge di bilancio 2027 (A.C. 3174-bis), relazione tecnica e allegati tecnici",
+      "owner": "Camera dei deputati e Ragioneria generale dello Stato",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2027-2029/DLB/DLB-04-AT-050-GIUSTIZIA.pdf",
+      "license": "Atto pubblico"
+    }
+  ],
+  "facts": [
+    {
+      "id": "ordinariServizio2025",
+      "artefact": "rendiconto2025",
+      "phrase": "organico di 11.171 unità, risultano in servizio complessivamente 10.173 magist",
+      "valueText": "10.173",
+      "value": 10173
+    },
+    {
+      "id": "ordinariOrganicoRendiconto",
+      "artefact": "rendiconto2025",
+      "phrase": "organico di 11.171 unità",
+      "valueText": "11.171",
+      "value": 11171
+    },
+    {
+      "id": "ordinariServizio2024",
+      "artefact": "rendiconto2025",
+      "phrase": "(9.685 nel 2024), dei quali 716 in tirocinio",
+      "valueText": "9.685",
+      "value": 9685
+    },
+    {
+      "id": "ordinariTirocinio",
+      "artefact": "rendiconto2025",
+      "phrase": "dei quali 716 in tirocinio",
+      "valueText": "716",
+      "value": 716
+    },
+    {
+      "id": "ordinariVacanti",
+      "artefact": "rendiconto2025",
+      "phrase": "per il personale di magistratura 998 unità",
+      "valueText": "998",
+      "value": 998
+    },
+    {
+      "id": "ordinariPrevisti2028",
+      "artefact": "rendiconto2025",
+      "phrase": "potranno essere in servizio 10.725 magistrati",
+      "valueText": "10.725",
+      "value": 10725
+    },
+    {
+      "id": "onorariDotazione",
+      "artefact": "rendiconto2025",
+      "phrase": "8.667 unità, di cui 5.254 in servizio",
+      "valueText": "8.667",
+      "value": 8667
+    },
+    {
+      "id": "onorariServizio",
+      "artefact": "rendiconto2025",
+      "phrase": "8.667 unità, di cui 5.254 in servizio",
+      "valueText": "5.254",
+      "value": 5254
+    },
+    {
+      "id": "ordinariOrganico2026",
+      "artefact": "giustiziaRelazione",
+      "phrase": "Legge 3 ottobre 2025, n. 148 11.171",
+      "valueText": "11.171",
+      "value": 11171
+    },
+    {
+      "id": "ordinariOrganicoLegge",
+      "artefact": "tabellaB",
+      "phrase": "11.196",
+      "valueText": "11.196",
+      "value": 11196
+    },
+    {
+      "id": "ordinariOrganicoDecorrenza",
+      "artefact": "tabellaB",
+      "phrase": "L'incremento di venticinque unità decorre dal 1° luglio 2027",
+      "valueText": "venticinque",
+      "value": 25
+    },
+    {
+      "id": "contabiliOrganico",
+      "artefact": "corteContiConsuntivo",
+      "phrase": "la dotazione organica di diritto è pari a 636",
+      "valueText": "636",
+      "value": 636
+    },
+    {
+      "id": "contabiliServizio",
+      "artefact": "corteContiConsuntivo",
+      "phrase": "ammonta a 506 magistrati",
+      "valueText": "506",
+      "value": 506
+    },
+    {
+      "id": "contabiliVacanti",
+      "artefact": "corteContiConsuntivo",
+      "phrase": "carenza di 130 magistrati",
+      "valueText": "130",
+      "value": 130
+    },
+    {
+      "id": "amministrativiConsiglieri",
+      "artefact": "gaOrganico",
+      "phrase": "Consiglieri di Stato n. 111",
+      "valueText": "111",
+      "value": 111
+    },
+    {
+      "id": "amministrativiTar",
+      "artefact": "gaOrganico",
+      "phrase": "Consiglieri di Tribunale amministrativo regionale, Primi Referendari e Referendari n. 423",
+      "valueText": "423",
+      "value": 423
+    },
+    {
+      "id": "amministrativiPresidente",
+      "artefact": "gaOrganico",
+      "phrase": "Presidente del Consiglio di Stato n. 1",
+      "valueText": "n. 1",
+      "value": 1
+    },
+    {
+      "id": "amministrativiAggiunto",
+      "artefact": "gaOrganico",
+      "phrase": "Presidente aggiunto del Consiglio di Stato n. 1",
+      "valueText": "n. 1",
+      "value": 1
+    },
+    {
+      "id": "amministrativiSezione",
+      "artefact": "gaOrganico",
+      "phrase": "Presidenti di Sezione del Consiglio di Stato n. 23",
+      "valueText": "23",
+      "value": 23
+    },
+    {
+      "id": "amministrativiPresidentiTar",
+      "artefact": "gaOrganico",
+      "phrase": "Presidenti di Tribunale amministrativo regionale n. 24",
+      "valueText": "24",
+      "value": 24
+    },
+    {
+      "id": "sentenzaTarTermine",
+      "artefact": "dossierGiustizia",
+      "phrase": "ad adottare nuove determinazioni entro novanta giorni",
+      "valueText": "novanta giorni",
+      "value": 90
+    },
+    {
+      "id": "sentenzaTarIrripetibili",
+      "artefact": "dossierGiustizia",
+      "phrase": "l'irripetibilità degli emolumenti già corrisposti",
+      "valueText": "irripetibilità",
+      "value": 0
+    },
+    {
+      "id": "sentenzaTarVoci",
+      "artefact": "dossierGiustizia",
+      "phrase": "comprensivo delle voci accessorie e variabili e degli arretrati",
+      "valueText": "arretrati",
+      "value": 0
+    },
+    {
+      "id": "militariOrganico",
+      "artefact": "militare",
+      "phrase": "fissato in cinquantotto unità",
+      "valueText": "cinquantotto",
+      "value": 58
+    },
+    {
+      "id": "tributariPrimo",
+      "artefact": "tributaria",
+      "phrase": "448 unità presso le corti di giustizia tributaria di primo grado e 128 unità",
+      "valueText": "448",
+      "value": 448
+    },
+    {
+      "id": "tributariSecondo",
+      "artefact": "tributaria",
+      "phrase": "448 unità presso le corti di giustizia tributaria di primo grado e 128 unità",
+      "valueText": "128",
+      "value": 128
+    },
+    {
+      "id": "metodoMensilita",
+      "artefact": "retribuzioniMedie",
+      "phrase": "non sono presi a riferimento i dipendenti presenti al 31 dicembre",
+      "valueText": "31 dicembre",
+      "value": 0
+    },
+    {
+      "id": "metodoVoci",
+      "artefact": "retribuzioniMedie",
+      "phrase": "comprendono lo stipendio, la retribuzione individuale di anzianità, la tredicesima mensilità",
+      "valueText": "stipendio",
+      "value": 0
+    },
+    {
+      "id": "metodoArretrati",
+      "artefact": "annuarioPdf",
+      "phrase": "Non sono comprese nella retribuzione complessiva le eventuali competenze arretrate",
+      "valueText": "arretrate",
+      "value": 0
+    },
+    {
+      "id": "fondoSentenzeDpb",
+      "artefact": "dpb2027",
+      "phrase": "Fondo sentenze si s -0,08 0,00 0,00",
+      "valueText": "-0,08",
+      "value": -0.08
+    },
+    {
+      "id": "fondoContenziosi",
+      "artefact": "relazioneTecnica",
+      "phrase": "rifinanzia, con l'importo di 1.900 milioni di euro per l'anno 2027",
+      "valueText": "1.900",
+      "value": 1900
+    },
+    {
+      "id": "fondoDestinazione",
+      "artefact": "upb",
+      "phrase": "la destinazione del Fondo non è ancora specificata",
+      "valueText": "non è ancora specificata",
+      "value": 0
+    },
+    {
+      "id": "sentenzeCds",
+      "artefact": "dossierGiustizia",
+      "phrase": "nn. 6003 e 6004 del 2025",
+      "valueText": "6003",
+      "value": 0
+    },
+    {
+      "id": "sentenzaTar",
+      "artefact": "dossierGiustizia",
+      "phrase": "sentenza n. 14271 del 2026",
+      "valueText": "14271",
+      "value": 0
+    },
+    {
+      "id": "sentenzeCdsCorteConti",
+      "artefact": "corteContiAudizione",
+      "phrase": "nn. 6003 e 6005 del 2025",
+      "valueText": "6005",
+      "value": 0
+    },
+    {
+      "id": "articolo67",
+      "artefact": "dossierBilancio",
+      "phrase": "Il prospetto riepilogativo non considera la norma",
+      "valueText": "non considera",
+      "value": 0
+    },
+    {
+      "id": "adeguamentoTriennale",
+      "artefact": "legge27",
+      "phrase": "adeguati di diritto, ogni triennio",
+      "valueText": "ogni triennio",
+      "value": 0
+    },
+    {
+      "id": "adeguamentoCriterio",
+      "artefact": "legge448",
+      "phrase": "tenendo conto degli incrementi medi pro capite del trattamento economico complessivo",
+      "valueText": "incrementi medi",
+      "value": 0
+    },
+    {
+      "id": "dpcm2024Aumento",
+      "artefact": "dpcm2024",
+      "phrase": "sono incrementate del 6,69 per",
+      "valueText": "6,69",
+      "value": 6.69
+    },
+    {
+      "id": "dpcm2021Aumento",
+      "artefact": "dpcm2024",
+      "phrase": "4,85 per cento complessivo",
+      "valueText": "4,85",
+      "value": 4.85
+    },
+    {
+      "id": "dpcmAcconti",
+      "artefact": "dpcm2024",
+      "phrase": "al 2,01 per cento per ciascuno dei predetti anni",
+      "valueText": "2,01",
+      "value": 2.01
+    },
+    {
+      "id": "bilancioMagistrati2027",
+      "artefact": "ddlBilancio",
+      "phrase": "2.339.817.823",
+      "valueText": "2.339.817.823",
+      "value": 2339817823
+    },
+    {
+      "id": "capitolo1400",
+      "artefact": "atGiustizia",
+      "phrase": "2.193.936.106",
+      "valueText": "2.193.936.106",
+      "value": 2193936106
+    },
+    {
+      "id": "capitolo1400Stipendi",
+      "artefact": "atGiustizia",
+      "phrase": "1.647.593.395",
+      "valueText": "1.647.593.395",
+      "value": 1647593395
+    },
+    {
+      "id": "trasferimentoCorteConti",
+      "artefact": "atMef",
+      "phrase": "370.447.659",
+      "valueText": "370.447.659",
+      "value": 370447659
+    },
+    {
+      "id": "trasferimentoCds",
+      "artefact": "atMef",
+      "phrase": "207.314.285",
+      "valueText": "207.314.285",
+      "value": 207314285
+    },
+    {
+      "id": "missioneGiustizia",
+      "artefact": "dossierGiustizia",
+      "phrase": "11.342,7",
+      "valueText": "11.342,7",
+      "value": 11342.7
+    }
+  ]
+}

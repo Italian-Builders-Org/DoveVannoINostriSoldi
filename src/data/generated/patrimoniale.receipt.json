@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "documentPath": "src/data/generated/patrimoniale.json",
-  "codeSha": "04a380738689497fae9d3643c8276b5c65674d08",
-  "sourceSha256": "3282ce330d6934f670114bb9a6a54ac8606c08b66feff79e8600dcd2ff584a21",
-  "sourceBytes": 31045,
+  "codeSha": "432c261bb4939eaf007d06cdba3b1de062aed232",
+  "sourceSha256": "7e552854a438a515e03db04793a3f3233c4608ec772e36b65682a88c2295b549",
+  "sourceBytes": 31459,
   "version": "2026.1"
 }

@@ -43,12 +43,12 @@ async function assertLayout(page, where) {
 }
 
 
-/** No word inside a table may wrap across lines: a narrow column must scroll, not split "Anno" into "A n n o". */
+/** No word inside a table, a chart legend or a chart label may wrap across lines: a narrow column must scroll, not split "Anno" into "A n n o". */
 async function assertWholeWords(page, where) {
   await page.evaluate(() => document.querySelectorAll("main details").forEach((d) => { d.open = true; }));
   const broken = await page.evaluate(() => {
     const out = [];
-    for (const cell of document.querySelectorAll("main table th, main table td")) {
+    for (const cell of document.querySelectorAll("main table th, main table td, main figure li, main figure [data-stack] > span")) {
       const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
       let node;
       while ((node = walker.nextNode())) {
@@ -82,8 +82,10 @@ try {
         await assertWholeWords(page, "studio patrimoniale");
         const main = await page.$eval("main", (el) => el.innerText);
         assert.doesNotMatch(main, /non disponibil/iu, "la pagina mostra lo stato senza dati");
-        assert.doesNotMatch(main, /\bNaN\b|\bundefined\b|\bnull\b|n\.d\.|Infinity/u, "valore non formattato o scenario mancante");
-        for (const id of ["esistenti", "distribuzione", "chi", "proposte", "scenari", "effetti", "estero", "metodo"]) {
+        assert.doesNotMatch(main, /\bNaN\b|\bundefined\b|\bnull\b|Infinity/u, "valore non formattato");
+        // "n.d." is legitimate in the OECD table (data not published); a scenario cell must never be missing.
+        assert.doesNotMatch(await page.$eval("#scenari", (el) => el.innerText), /n\.d\./u, "scenario mancante");
+        for (const id of ["esistenti", "distribuzione", "chi", "proposte", "scenari", "effetti", "imposte-patrimonio", "estero", "metodo"]) {
           assert.ok(await page.$(`section#${id} h2`), `manca la sezione ${id}`);
         }
         assert.match(main, /Sono ipotesi,\s+non previsioni/u, "gli scenari non sono dichiarati come ipotesi");
@@ -115,6 +117,68 @@ try {
         // OECD ranking from the highest share, with Italy; four systems compared; https sources.
         const oecd = await page.$$eval("[data-oecd]", (trs) => trs.map((tr) => tr.getAttribute("data-oecd")));
         assert.ok(oecd.includes("ITA") && oecd.includes("CHE") && oecd[0] === "LUX", `classifica OCSE inattesa: ${oecd}`);
+
+        // All taxes on property, split by type: one stacked bar per OECD country plus the average, sorted by total,
+        // with a legend naming each part and a table whose parts add up to the total of every row.
+        assert.equal(await page.$eval("#imposte-patrimonio-title", (el) => el.textContent), "Quanto incassano i Paesi da tutte le imposte sul patrimonio");
+        const legend = await page.$$eval("#imposte-patrimonio [aria-label='Legenda'] li", (lis) => lis.map((li) => li.textContent ?? ""));
+        assert.equal(legend.length, 5, "legenda del grafico incompleta");
+        assert.match(legend.join(" | "), /immobili.*IMU.*patrimonio netto.*4200.*successioni.*transazioni.*registro.*Altre/su);
+        const stack = await page.$$eval("[data-stack-row]", (trs) => trs.map((tr) => ({
+          code: tr.getAttribute("data-stack-row"),
+          year: tr.querySelector("td")?.textContent ?? "",
+          parts: [...tr.querySelectorAll("[data-part]")].map((td) => Number(td.getAttribute("data-value"))),
+          total: Number(tr.querySelector("[data-total]")?.getAttribute("data-total")),
+        })));
+        assert.equal(stack.length, 39, `righe del grafico: ${stack.length}`);
+        assert.ok(stack.some((row) => row.code === "ITA") && stack.some((row) => row.code === "OECD_REP"));
+        for (const [index, row] of stack.entries()) {
+          assert.match(row.year, /^20\d\d$/u, `${row.code}: anno non visibile`);
+          assert.ok(Math.abs(row.parts.reduce((a, b) => a + b, 0) - row.total) <= 0.002, `${row.code}: le voci non sommano al totale`);
+          if (index) assert.ok(row.total <= stack[index - 1].total, `${row.code}: ordine non decrescente`);
+        }
+        // Bars: the largest total fills the track, Italy's bar is proportionally shorter.
+        const widths = await page.$$eval("[data-stack]", (rows) => Object.fromEntries(rows.map((row) => {
+          const bar = row.querySelector("span:nth-child(2)");
+          const used = [...bar.children].reduce((sum, seg) => sum + seg.getBoundingClientRect().width, 0);
+          return [row.getAttribute("data-stack"), used / bar.getBoundingClientRect().width];
+        })));
+        assert.ok(widths[stack[0].code] > 0.95, `la barra più lunga non riempie la riga: ${widths[stack[0].code]}`);
+        const italyRow = stack.find((row) => row.code === "ITA");
+        assert.ok(Math.abs(widths.ITA - italyRow.total / stack[0].total) < 0.05, "barra dell'Italia non proporzionale");
+        // Italy, category by category: named taxes inside 4100, 4300 and 4400; the 4000 total closes the table.
+        const italyTaxes = await page.$$eval("[data-italy-tax]", (trs) => trs.map((tr) => tr.innerText));
+        assert.match(italyTaxes.join(" | "), /IMU.*Imposta su successioni.*Imposta di registro/su);
+        assert.equal((await page.$$("[data-italy-category]")).length, 6);
+        // The OECD "Registration tax" is not the MEF registro: the OECD label is shown and the MEF figure sits next to it.
+        assert.match(await page.$eval("[data-italy-tax='L_2771']", (el) => el.innerText), /OCSE: Registration tax/u);
+        assert.match(await page.$eval("#imposte-patrimonio", (el) => el.innerText), /MEF riporta 5\.751 milioni di imposta di registro/u);
+
+        // The title names the measure (OECD 4200), not "a wealth tax"; the subtitle says what it includes.
+        assert.equal(await page.$eval("#estero-title", (el) => el.textContent), "Quanto incassano i Paesi dalle imposte ricorrenti sul patrimonio netto");
+        assert.match(await page.$eval("#estero", (el) => el.innerText), /Gettito in percentuale del PIL · Persone fisiche e società · OCSE, voce 4200/u);
+        // Each row shows its year; individuals (4210) never exceed the total for a country, "n.d." is never a zero.
+        const cells = await page.$$eval("[data-oecd]", (trs) => trs.map((tr) => ({
+          code: tr.getAttribute("data-oecd"),
+          year: tr.querySelector("[data-year-cell]")?.textContent ?? "",
+          total: Number(tr.querySelector("[data-pct4200]")?.getAttribute("data-pct4200")),
+          people: tr.querySelector("[data-pct4210]")?.getAttribute("data-pct4210"),
+          shown: tr.querySelector("[data-pct4210]")?.textContent ?? "",
+        })));
+        for (const row of cells) {
+          assert.match(row.year, /^20\d\d$/u, `${row.code}: anno non visibile`);
+          if (row.people === "nd") assert.equal(row.shown, "n.d.", `${row.code}: dato mancante non indicato come n.d.`);
+          else if (row.code !== "OECD_REP") assert.ok(Number(row.people) <= row.total + 1e-9, `${row.code}: persone fisiche oltre il totale`);
+        }
+        assert.ok(cells.some((row) => row.people === "nd") && cells.some((row) => row.people === "0"), "servono sia n.d. sia zeri veri");
+        assert.match(await page.$eval("#che-cosa-conta", (el) => el.innerText), /Che cosa conta come patrimoniale\?[\s\S]*4000[\s\S]*IMU[\s\S]*4200[\s\S]*4210[\s\S]*4220/u);
+        // Italian example: same OECD database, two categories, two years; the OCPI figures keep their own denominators.
+        const example = await page.$$eval("[data-example]", (trs) => trs.map((tr) => tr.innerText.replace(/\s+/gu, " ")));
+        assert.equal(example.length, 4);
+        assert.match(example[0], /0,026%.*0,011%/u);
+        assert.match(example[1], /2,427%.*2,252%/u);
+        assert.match(example[2], /PIL.*2,4%/u);
+        assert.match(example[3], /Entrate tributarie.*5,5%/u);
         assert.deepEqual(await page.$$eval("[data-country]", (trs) => trs.map((tr) => tr.getAttribute("data-country"))), ["Svizzera", "Norvegia", "Spagna", "Francia"]);
         const links = await page.$$eval("#metodo a", (as) => as.map((a) => a.href));
         assert.ok(links.length >= 10 && links.every((href) => href.startsWith("https://")), "fonti non https");

@@ -57,7 +57,30 @@ function snapshot() {
       s2102: { act: "S.2102", title: "Imposta grandi patrimoni", initiative: "Iniziativa popolare", presented: "2026-11-19", status: "Da assegnare" },
     },
     international: {
-      ranking: [{ code: "CHE", name: "Svizzera", year: 2024, pctGdp: 1.345 }],
+      ranking: [
+        { code: "CHE", name: "Svizzera", year: 2024, pct4200: 1.344924, pct4210: 1.140894 },
+        { code: "GRC", name: "Grecia", year: 2023, pct4200: 0.580825, pct4210: null },
+        { code: "ITA", name: "Italia", year: 2024, pct4200: 0.010547, pct4210: 0 },
+        { code: "OECD_REP", name: "Media OCSE", year: 2023, pct4200: 0.159357, pct4210: 0.181773 },
+      ],
+      composition: [
+        { code: "GBR", name: "Regno Unito", year: 2024, pct4000: 3.737756, parts: { 4100: 2.798538, 4200: 0, 4300: 0.286216, 4400: 0.64532, 4500: 0.007682, 4600: 0 } },
+        { code: "CZE", name: "Cechia", year: 2024, pct4000: 0.286845, parts: { 4100: 0.286779, 4200: 0, 4300: 0, 4400: -0.000322, 4500: 0, 4600: 0.000388 } },
+      ],
+      italyDetail: {
+        year: 2024, totalMn: 49543,
+        categories: [
+          { code: "4100", mn: 23096, taxes: [{ id: "L_3996", label: "IMU", oecdLabel: "Municipal real estate tax", mn: 23039 }, { id: "L_3997", label: "TASI", oecdLabel: "Tax on indivisible services (TASI)", mn: 57 }] },
+          { code: "4200", mn: 232, taxes: [] },
+          { code: "4300", mn: 1036, taxes: [{ id: "L_3998", label: "Successioni", oecdLabel: "Inheritance and gift duty", mn: 1036 }] },
+          { code: "4400", mn: 23066, taxes: [{ id: "L_2771", label: "Registro", oecdLabel: "Registration tax", mn: 23066 }] },
+          { code: "4500", mn: 553, taxes: [] },
+          { code: "4600", mn: 1560, taxes: [] },
+        ],
+        mef: { year: 2024, registroMn: 5751, bolloMn: 8859, ipotecarieMn: 1866, catastaliMn: 723 },
+      },
+      ocpiFigure: { year: 2021, otherIncludes: 4400 },
+      italyExample: { oecd: [{ year: 2020, pct4000: 2.426989, pct4200: 0.025569 }, { year: 2024, pct4000: 2.252344, pct4200: 0.010547 }], ocpi: { year: 2020, pctGdp: 2.4, pctTaxRevenue: 5.5 } },
       series: [{ year: 2024, CHE: 1.141, NOR: 0.598, ESP: 0.201, FRA: 0.092, ITA: 0 }],
       local2024: { CHE: 9.41, NOR: 31.1, ESP: 3.2, FRA: 2.67 },
       spain: { revenue2024Euro: 2177649501, declarants2024: 227424, itsgf2023Mn: 623, itsgf2024Mn: 37, exemptEuro: 700000, mainHomeEuro: 300000, topRatePct: 3.5, itsgfAboveEuro: 3000000 },
@@ -121,4 +144,50 @@ test("scenario and variant tables: one row per threshold", () => {
   assert.deepEqual(variants.columns.map((v) => v.id), ["piena", "catasto"]);
   assert.deepEqual(variants.rows[1].cells.map((c) => c.revenueBn), [24.6, 21.03]);
   assert.equal(pctOfGdp(46.01, parsed.gdp2025Mn), 2.04);
+});
+
+test("OECD table: individuals (4210) never exceed the total (4200) for a country; missing stays null", () => {
+  const parsed = assertPatrimonialeSnapshot(snapshot());
+  assert.equal(parsed.international.ranking[1].pct4210, null);
+  assert.equal(parsed.international.ranking[2].pct4210, 0);
+  const bad = snapshot();
+  bad.international.ranking[0].pct4210 = 2;
+  assert.throws(() => assertPatrimonialeSnapshot(bad), /4210 supera/u);
+  const example = snapshot();
+  example.international.italyExample.oecd[0].pct4200 = 3;
+  assert.throws(() => assertPatrimonialeSnapshot(example), /4200 supera la 4000/u);
+});
+
+test("OECD composition: the six parts add up to the total of each country, in the published order", () => {
+  const parsed = assertPatrimonialeSnapshot(snapshot());
+  assert.deepEqual(Object.keys(parsed.international.composition[0].parts), ["4100", "4200", "4300", "4400", "4500", "4600"]);
+  const sum = snapshot();
+  sum.international.composition[0].parts["4100"] = 1;
+  assert.throws(() => assertPatrimonialeSnapshot(sum), /non sommano/u);
+  const missing = snapshot();
+  delete missing.international.composition[1].parts["4600"];
+  assert.throws(() => assertPatrimonialeSnapshot(missing), /4600/u);
+  // A tiny negative (refunds) is a published value; a large one is a broken source.
+  const negative = snapshot();
+  negative.international.composition[1].parts["4400"] = -0.2;
+  negative.international.composition[1].parts["4100"] = 0.486779;
+  assert.throws(() => assertPatrimonialeSnapshot(negative), /negativ/u);
+  const order = snapshot();
+  order.international.composition.reverse();
+  assert.throws(() => assertPatrimonialeSnapshot(order), /ordin/u);
+});
+
+test("Italian detail: named taxes add up to their category and categories to the total", () => {
+  const detail = snapshot();
+  detail.international.italyDetail.categories[0].taxes[1].mn = 500;
+  assert.throws(() => assertPatrimonialeSnapshot(detail), /dettaglio/u);
+  const label = snapshot();
+  delete label.international.italyDetail.categories[0].taxes[0].oecdLabel;
+  assert.throws(() => assertPatrimonialeSnapshot(label), /oecdLabel/u);
+  const mef = snapshot();
+  delete mef.international.italyDetail.mef.registroMn;
+  assert.throws(() => assertPatrimonialeSnapshot(mef), /registroMn/u);
+  const total = snapshot();
+  total.international.italyDetail.totalMn = 60000;
+  assert.throws(() => assertPatrimonialeSnapshot(total), /categorie/u);
 });

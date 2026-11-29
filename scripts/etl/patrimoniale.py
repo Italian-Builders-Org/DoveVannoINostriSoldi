@@ -376,15 +376,35 @@ def ibf_areas(spec: dict[str, Any]) -> list[dict[str, Any]]:
 # ── OECD ──────────────────────────────────────────────────────────────────
 
 
-def oecd_ranking(rows: list[dict[str, str]], names: dict[str, str], year: int) -> list[dict[str, Any]]:
-    """Recurrent taxes on net wealth (4200) as % of GDP, latest year up to `year`, countries above zero."""
-    latest: dict[str, tuple[int, float]] = {}
+AGGREGATES = {"OECD_REP"}
+
+
+def _oecd_cells(rows: list[dict[str, str]], code: str) -> dict[tuple[str, int], str]:
+    """OECD cells of one revenue category, % of GDP, general government: empty string when published without a value."""
+    cells: dict[tuple[str, int], str] = {}
     for r in rows:
-        if r["SECTOR"] != "S13" or r["STANDARD_REVENUE"] != "T_4200" or r["UNIT_MEASURE"] != "PT_B1GQ" or not r["OBS_VALUE"]:
+        if r["SECTOR"] != "S13" or r["STANDARD_REVENUE"] != code or r["UNIT_MEASURE"] != "PT_B1GQ":
             continue
-        y = int(r["TIME_PERIOD"])
-        if y <= year and (r["REF_AREA"] not in latest or y > latest[r["REF_AREA"]][0]):
-            latest[r["REF_AREA"]] = (y, float(r["OBS_VALUE"]))
+        key = (r["REF_AREA"], int(r["TIME_PERIOD"]))
+        if key in cells:
+            raise PatrimonialeError(f"OCSE {code}: più osservazioni per {key}")
+        cells[key] = r["OBS_VALUE"].strip()
+    return cells
+
+
+def oecd_ranking(rows4200: list[dict[str, str]], rows4210: list[dict[str, str]], names: dict[str, str], year: int) -> list[dict[str, Any]]:
+    """Recurrent taxes on net wealth (4200) as % of GDP, latest year up to `year`, countries above zero,
+    with the share paid by individuals (4210) for the same year.
+
+    A 4210 cell that is empty or absent is not available (None): it is never taken from another year.
+    A published zero stays zero. Values are kept as published; rounding is for display only.
+    """
+    totals = _oecd_cells(rows4200, "T_4200")
+    individuals = _oecd_cells(rows4210, "T_4210")
+    latest: dict[str, tuple[int, float]] = {}
+    for (area, y), value in totals.items():
+        if value and y <= year and (area not in latest or y > latest[area][0]):
+            latest[area] = (y, float(value))
     out = []
     for code, (y, value) in latest.items():
         # Below a thousandth of GDP the share rounds to zero: not a wealth tax worth listing.
@@ -392,8 +412,86 @@ def oecd_ranking(rows: list[dict[str, str]], names: dict[str, str], year: int) -
             continue
         if code not in names:
             raise PatrimonialeError(f"OCSE: paese {code} senza nome")
-        out.append({"code": code, "name": names[code], "year": y, "pctGdp": round(value, 3)})
-    return sorted(out, key=lambda item: -item["pctGdp"])
+        cell = individuals.get((code, y), "")
+        people = float(cell) if cell else None
+        # 4210 is part of 4200 for a country; OECD averages are published separately for each category.
+        if people is not None and code not in AGGREGATES and people > value + 1e-9:
+            raise PatrimonialeError(f"OCSE {code} {y}: la voce 4210 supera la 4200")
+        out.append({"code": code, "name": names[code], "year": y, "pct4200": value, "pct4210": people})
+    return sorted(out, key=lambda item: -item["pct4200"])
+
+
+def italy_property(rows: list[dict[str, str]], years: list[int]) -> list[dict[str, Any]]:
+    """Italy: all taxes on property (4000) and recurrent taxes on net wealth (4200), % of GDP."""
+    t4000 = _oecd_cells(rows, "T_4000")
+    t4200 = _oecd_cells(rows, "T_4200")
+    out = []
+    for year in years:
+        a, b = t4000.get(("ITA", year), ""), t4200.get(("ITA", year), "")
+        if not a or not b:
+            raise PatrimonialeError(f"OCSE Italia {year}: voce 4000 o 4200 assente")
+        if float(b) > float(a):
+            raise PatrimonialeError(f"OCSE Italia {year}: la voce 4200 supera la 4000")
+        out.append({"year": year, "pct4000": float(a), "pct4200": float(b)})
+    return out
+
+
+PROPERTY_PARTS = ["4100", "4200", "4300", "4400", "4500", "4600"]
+# Published values have six decimals: the parts of a total may differ from it by rounding only.
+PARTS_TOLERANCE = 0.002
+
+
+def oecd_composition(rows: list[dict[str, str]], names: dict[str, str], year: int) -> list[dict[str, Any]]:
+    """All taxes on property (4000) split into its six parts, % of GDP, one year per country.
+
+    The year is the latest up to `year` in which the total and all six parts are published, so a
+    country is never drawn with parts from different years. Zeros stay zeros; values are kept raw.
+    """
+    cells = {code: _oecd_cells(rows, f"T_{code}") for code in ["4000", *PROPERTY_PARTS]}
+    areas = sorted({area for area, _ in cells["4000"]})
+    out = []
+    for area in areas:
+        if area not in names:
+            raise PatrimonialeError(f"OCSE: paese {area} senza nome")
+        years = sorted({y for a, y in cells["4000"] if a == area and y <= year}, reverse=True)
+        complete = [y for y in years if all(cells[code].get((area, y), "") for code in ["4000", *PROPERTY_PARTS])]
+        if not complete:
+            raise PatrimonialeError(f"OCSE {area}: nessun anno completo per le voci 4100-4600")
+        y = complete[0]
+        total = float(cells["4000"][(area, y)])
+        parts = {code: float(cells[code][(area, y)]) for code in PROPERTY_PARTS}
+        if abs(sum(parts.values()) - total) > PARTS_TOLERANCE:
+            raise PatrimonialeError(f"OCSE {area} {y}: le voci 4100-4600 non sommano alla 4000")
+        out.append({"code": area, "name": names[area], "year": y, "pct4000": total, "parts": parts})
+    return sorted(out, key=lambda item: -item["pct4000"])
+
+
+def italy_detail(rows: list[dict[str, str]], year: int, labels: dict[str, str]) -> dict[str, Any]:
+    """Italy, taxes on property in millions of euro: each category with the named taxes the OECD lists in it."""
+    def value(r: dict[str, str]) -> float:
+        if r["UNIT_MEASURE"] != "EUR" or r["UNIT_MULT"] != "6":
+            raise PatrimonialeError("OCSE Italia: unità diversa da milioni di euro")
+        return float(r["OBS_VALUE"])
+
+    mine = [r for r in rows if r["REF_AREA"] == "ITA" and r["SECTOR"] == "S13" and r["TIME_PERIOD"] == str(year) and r["OBS_VALUE"]]
+    totals = {r["STANDARD_REVENUE"][2:]: value(r) for r in mine if r["CTRY_SPECIFIC_REVENUE"] == "_T"}
+    if set(totals) != {"4000", *PROPERTY_PARTS}:
+        raise PatrimonialeError(f"OCSE Italia {year}: categorie 4000-4600 incomplete")
+    if abs(sum(totals[c] for c in PROPERTY_PARTS) - totals["4000"]) > 1:
+        raise PatrimonialeError(f"OCSE Italia {year}: le categorie non sommano alla 4000")
+    categories = []
+    for code in PROPERTY_PARTS:
+        taxes = []
+        for r in mine:
+            if r["STANDARD_REVENUE"] == f"T_{code}" and r["CTRY_SPECIFIC_REVENUE"] != "_T" and value(r) != 0:
+                specific = r["CTRY_SPECIFIC_REVENUE"]
+                if specific not in labels:
+                    raise PatrimonialeError(f"OCSE Italia: imposta {specific} ({r['Country-specific revenue category']}) senza etichetta")
+                taxes.append({"id": specific, "label": labels[specific], "oecdLabel": r["Country-specific revenue category"], "mn": value(r)})
+        if taxes and abs(sum(t["mn"] for t in taxes) - totals[code]) > 1:
+            raise PatrimonialeError(f"OCSE Italia {year}: il dettaglio della voce {code} non somma al totale")
+        categories.append({"code": code, "mn": totals[code], "taxes": sorted(taxes, key=lambda t: -t["mn"])})
+    return {"year": year, "totalMn": totals["4000"], "categories": categories}
 
 
 def oecd_series(rows: list[dict[str, str]], countries: list[str], first: int) -> list[dict[str, Any]]:
@@ -493,7 +591,8 @@ def build(spec: dict[str, Any]) -> dict[str, Any]:
         ],
     }
 
-    oecd_rows = csv_rows(spec, "oecdAll")
+    oecd4200 = csv_rows(spec, "oecd4200")
+    oecd4210 = csv_rows(spec, "oecd4210")
     series_rows = csv_rows(spec, "oecdSeries")
     ratios = region_ratios(json.loads(read_locked(spec, "immobiliRapporto")))
     regions = []
@@ -553,7 +652,19 @@ def build(spec: dict[str, Any]) -> dict[str, Any]:
         },
         "proposals": {"avs": avs, "s2102": {"act": "S.2102", "title": "Imposta grandi patrimoni", "initiative": "Iniziativa popolare", "presented": "2026-11-19", "status": "Da assegnare a una commissione; testo non ancora pubblicato"}},
         "international": {
-            "ranking": oecd_ranking(oecd_rows, spec["oecdNames"], 2024),
+            "ranking": oecd_ranking(oecd4200, oecd4210, spec["oecdNames"], 2024),
+            "composition": oecd_composition(csv_rows(spec, "oecdComposition"), spec["oecdNames"], 2024),
+            "italyDetail": {
+                **italy_detail(csv_rows(spec, "oecdItalyDetail"), 2024, spec["italyTaxLabels"]),
+                # State budget, accruals: a different perimeter from the OECD general-government figures.
+                "mef": {"year": 2024, "registroMn": facts["registro2024"], "bolloMn": facts["bollo2024"], "ipotecarieMn": facts["ipotecarie2024"], "catastaliMn": facts["catastali2024"]},
+            },
+            # OCPI drew the same split for 2021 but put 4200 and 4400 together under "other taxes".
+            "ocpiFigure": {"year": int(facts["ocpiEuropaAnno"]), "otherIncludes": int(facts["ocpiEuropaAltre"])},
+            "italyExample": {
+                "oecd": italy_property(csv_rows(spec, "oecdItaly"), [2020, 2024]),
+                "ocpi": {"year": int(facts["ocpiColonne"]), "pctGdp": facts["ocpiItaliaPil"], "pctTaxRevenue": facts["ocpiItalia"]},
+            },
             "series": oecd_series(series_rows, ["CHE", "NOR", "ESP", "FRA", "ITA"], 1995),
             "local2024": {
                 "CHE": round(oecd_local(series_rows, "CHE", "T_4210", 2024), 2),

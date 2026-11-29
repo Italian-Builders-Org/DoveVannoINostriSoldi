@@ -119,6 +119,124 @@ function Composition({ data }: { data: PatrimonialeSnapshot }) {
   );
 }
 
+/** The six OECD parts of taxes on property, in drawing order; 4500 and 4600 share one colour and one legend entry. */
+const PROPERTY_SEGMENTS = [
+  { codes: ["4100"], key: "immobili", label: "Imposte ricorrenti sugli immobili", hint: "voce 4100, in Italia l'IMU" },
+  { codes: ["4200"], key: "netto", label: "Imposte ricorrenti sul patrimonio netto", hint: "voce 4200, la patrimoniale in senso stretto" },
+  { codes: ["4300"], key: "successioni", label: "Imposte su successioni e donazioni", hint: "voce 4300" },
+  { codes: ["4400"], key: "transazioni", label: "Imposte sulle transazioni finanziarie e di capitale", hint: "voce 4400, in Italia registro, bollo, ipotecarie e catastali" },
+  { codes: ["4500", "4600"], key: "altre", label: "Altre imposte sul patrimonio", hint: "voci 4500 e 4600" },
+] as const;
+
+/** Two decimals for display; a published hair below zero (refunds) reads as 0,00, not -0,00. */
+const pct2 = (value: number) => `${two.format(Math.abs(value) < 0.005 ? 0 : value)}%`;
+
+function PropertyTaxes({ data }: { data: PatrimonialeSnapshot }) {
+  const rows = data.international.composition;
+  const max = Math.max(...rows.map((row) => row.pct4000));
+  const segment = (row: (typeof rows)[number], codes: readonly string[]) => codes.reduce((sum, code) => sum + row.parts[code as keyof typeof row.parts], 0);
+  return (
+    <figure className={styles.figure} aria-labelledby="proprieta-caption">
+      <figcaption id="proprieta-caption">
+        <strong>Gettito delle imposte sul patrimonio, per tipo di imposta</strong>
+        <span>percentuale del PIL · ultimo anno disponibile fino al 2024 · OCSE, voci 4100-4600</span>
+      </figcaption>
+      <ul className={styles.stackLegend} aria-label="Legenda">
+        {PROPERTY_SEGMENTS.map((s) => (
+          <li key={s.key}><span className={styles[`seg_${s.key}`]} aria-hidden="true" /><span>{s.label} <small>({s.hint})</small></span></li>
+        ))}
+      </ul>
+      <div className={styles.stackRows} aria-hidden="true">
+        {rows.map((row) => (
+          <div className={`${styles.stackRow} ${row.code === "ITA" || row.code === "OECD_REP" ? styles.stackRowStrong : ""}`} key={row.code} data-stack={row.code}>
+            <span className={styles.stackName}>{row.name}{row.year !== 2024 ? <small> {row.year}</small> : null}</span>
+            <span className={styles.stackBar}>
+              {PROPERTY_SEGMENTS.map((s) => {
+                const value = segment(row, s.codes);
+                return value > 0 ? <span key={s.key} className={styles[`seg_${s.key}`]} style={{ width: `${(value / max) * 100}%` }} title={`${s.label}: ${pct2(value)}`} /> : null;
+              })}
+            </span>
+            <strong className={styles.stackTotal}>{pct2(row.pct4000)}</strong>
+          </div>
+        ))}
+      </div>
+      <details className={styles.details}>
+        <summary>I dati in tabella</summary>
+        <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-labelledby="proprieta-tabella" tabIndex={0}>
+          <table className={`${styles.table} ${styles.stackTable}`}>
+            <caption id="proprieta-tabella">Imposte sul patrimonio per tipo, in percentuale del PIL. Ogni riga usa un solo anno.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Paese</th>
+                <th scope="col">Anno</th>
+                <th scope="col" className={styles.num}>Immobili (4100)</th>
+                <th scope="col" className={styles.num}>Patrimonio netto (4200)</th>
+                <th scope="col" className={styles.num}>Successioni (4300)</th>
+                <th scope="col" className={styles.num}>Transazioni (4400)</th>
+                <th scope="col" className={styles.num}>Altre (4500, 4600)</th>
+                <th scope="col" className={styles.num}>Totale (4000)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.code} className={row.code === "ITA" ? styles.highlight : undefined} data-stack-row={row.code}>
+                  <th scope="row">{row.name}</th>
+                  <td>{row.year}</td>
+                  {PROPERTY_SEGMENTS.map((s) => <td className={styles.num} key={s.key} data-part={s.key} data-value={segment(row, s.codes)}>{pct2(segment(row, s.codes))}</td>)}
+                  <td className={styles.num} data-total={row.pct4000}>{pct2(row.pct4000)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </figure>
+  );
+}
+
+function ItalyPropertyDetail({ data }: { data: PatrimonialeSnapshot }) {
+  const detail = data.international.italyDetail;
+  const names: Record<string, string> = {
+    "4100": "Imposte ricorrenti sugli immobili",
+    "4200": "Imposte ricorrenti sul patrimonio netto",
+    "4300": "Imposte su successioni e donazioni",
+    "4400": "Imposte sulle transazioni finanziarie e di capitale",
+    "4500": "Altre imposte una tantum sul patrimonio",
+    "4600": "Altre imposte ricorrenti sul patrimonio",
+  };
+  return (
+    <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-labelledby="italia-voci" tabIndex={0}>
+      <table className={`${styles.table} ${styles.italyTable}`}>
+        <caption id="italia-voci">Italia, {detail.year}: le imposte dentro ogni voce, in milioni di euro</caption>
+        <thead><tr><th scope="col">Voce OCSE e imposta</th><th scope="col" className={styles.num}>Milioni di euro</th><th scope="col" className={styles.num}>Quota del totale</th></tr></thead>
+        <tbody>
+          {detail.categories.map((category) => [
+            <tr key={category.code} className={styles.categoryRow} data-italy-category={category.code}>
+              <th scope="row">{category.code} · {names[category.code]}</th>
+              <td className={styles.num}>{integer.format(category.mn)}</td>
+              <td className={styles.num}>{pct((category.mn / detail.totalMn) * 100, 1)}</td>
+            </tr>,
+            ...(category.taxes.length
+              ? category.taxes.map((tax) => (
+                  <tr key={`${category.code}-${tax.id}`} data-italy-tax={tax.id}>
+                    <th scope="row" className={styles.taxName}>{tax.label}</th>
+                    <td className={styles.num}>{integer.format(tax.mn)}</td>
+                    <td className={styles.num}>{pct((tax.mn / detail.totalMn) * 100, 1)}</td>
+                  </tr>
+                ))
+              : [<tr key={`${category.code}-nd`}><td className={styles.taxName} colSpan={3}>L&apos;OCSE non pubblica il dettaglio per imposta</td></tr>]),
+          ])}
+          <tr className={styles.categoryRow}>
+            <th scope="row">4000 · Totale imposte sul patrimonio</th>
+            <td className={styles.num} data-italy-total={detail.totalMn}>{integer.format(detail.totalMn)}</td>
+            <td className={styles.num}>100%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export default async function PatrimonialeStudy() {
   let data: PatrimonialeSnapshot;
   try {
@@ -140,6 +258,17 @@ export default async function PatrimonialeStudy() {
   const avsRevenue = Object.fromEntries(avs.revenue.map((r) => [r.variant, r.revenueBn]));
   const swissPersons = intl.series.at(-1)?.CHE ?? 0;
   const norwayPersons = intl.series.at(-1)?.NOR ?? 0;
+  const source = (id: string) => {
+    const found = data.sources.find((s) => s.id === id);
+    if (!found) throw new Error(`patrimoniale: fonte ${id} assente`);
+    return found.url;
+  };
+  const oecdCountries = intl.composition.filter((row) => row.code !== "OECD_REP");
+  const italyComposition = oecdCountries.find((row) => row.code === "ITA")!;
+  const italyPropertyRank = oecdCountries.findIndex((row) => row.code === "ITA") + 1;
+  const countryCount = oecdCountries.length;
+  const olderRows = oecdCountries.filter((row) => row.year !== 2024);
+  const italyMainShare = ((italyComposition.parts["4100"] + italyComposition.parts["4400"]) / italyComposition.pct4000) * 100;
   const seriesYears = [1995, 2000, 2005, 2010, 2015, 2017, 2018, 2020, 2022, 2024];
   const regions = [...data.territory.regions].sort((a, b) => b.ratioMain - a.ratioMain);
   const italy = data.euroArea.find((row) => row.area === "IT")!;
@@ -202,7 +331,7 @@ export default async function PatrimonialeStudy() {
           Fonti: MEF, Bollettino delle entrate tributarie di dicembre 2025, e analisi delle dichiarazioni IRPEF 2024. Le voci non vanno
           sommate: hanno anni e criteri di misura diversi. Il bollo comprende tutte le sue forme, non solo conti e investimenti; nel 2025 è
           cresciuto soprattutto perché la legge di bilancio ha cambiato il modo di versare il bollo sui prodotti assicurativi. Nelle statistiche OCSE l&apos;Italia risulta
-          quasi a zero tra le imposte sul patrimonio netto ({pct(intl.ranking.find((r) => r.code === "ITA")?.pctGdp ?? 0, 2)} del PIL),
+          quasi a zero tra le imposte ricorrenti sul patrimonio netto ({pct(intl.ranking.find((r) => r.code === "ITA")?.pct4200 ?? 0, 3)} del PIL),
           perché IMU e bollo sono classificati come imposte sugli immobili e sulle transazioni.
         </p>
       </section>
@@ -466,25 +595,145 @@ export default async function PatrimonialeStudy() {
         </div>
       </section>
 
-      <section className={styles.section} id="estero" aria-labelledby="estero-title">
+      <section className={styles.section} id="imposte-patrimonio" aria-labelledby="imposte-patrimonio-title">
         <p className={styles.eyebrow}>07 · Negli altri Paesi</p>
-        <h2 id="estero-title">Chi ha una patrimoniale e quanto incassa</h2>
+        <h2 id="imposte-patrimonio-title">Quanto incassano i Paesi da tutte le imposte sul patrimonio</h2>
+        <p className={styles.subhead}>Gettito in percentuale del PIL, diviso per tipo di imposta · OCSE, voci 4100-4600</p>
+        <div className={styles.prose}>
+          <p>
+            «Patrimoniale» si usa per cose molto diverse: l&apos;IMU sulla casa, l&apos;imposta di registro quando si compra un immobile, le
+            successioni, un prelievo annuo sul patrimonio netto. Il grafico le separa. In Italia nel {italyComposition.year} queste imposte valgono
+            il {pct(italyComposition.pct4000, 2)} del PIL, {italyPropertyRank}° posto su {countryCount} Paesi OCSE. Il {pct(italyMainShare, 0)} viene da due
+            voci: l&apos;IMU (voce 4100) e le imposte sui trasferimenti come registro e bollo (voce 4400). La patrimoniale in senso stretto, la voce
+            4200, vale lo {pct(italyComposition.parts["4200"], 3)}.
+          </p>
+        </div>
+        <PropertyTaxes data={data} />
+        <p className={styles.note}>
+          Il grafico segue la figura 4 dell&apos;Osservatorio sui conti pubblici italiani, che usa gli stessi dati OCSE per il {intl.ocpiFigure.year}.
+          Lì la voce «altre tasse» mette insieme il patrimonio netto (4200) e le transazioni ({intl.ocpiFigure.otherIncludes}); qui sono separate, così
+          si vede quanto pesa la patrimoniale vera e propria. Per ogni Paese l&apos;anno è l&apos;ultimo in cui l&apos;OCSE pubblica il totale e tutte le
+          voci{olderRows.length ? `: per ${olderRows.map((row) => `${row.name} (${row.year})`).join(", ")} il dettaglio più recente è precedente al 2024` : ""}. Fonti:{" "}
+          <a href={source("ocseComposizione")} target="_blank" rel="noreferrer">dati OCSE per Paese</a>,{" "}
+          <a href={source("ocpiEuropa")} target="_blank" rel="noreferrer">Osservatorio CPI, Le imposte patrimoniali in Europa</a>.
+        </p>
+        <h3 className={styles.subtitle} id="italia-per-imposta">Che cosa c&apos;è dentro ogni voce, in Italia</h3>
+        <ItalyPropertyDetail data={data} />
+        <p className={styles.note}>
+          Nomi delle imposte tradotti dalle etichette OCSE. Fonte: <a href={source("ocseItaliaDettaglio")} target="_blank" rel="noreferrer">dati OCSE per l&apos;Italia, per imposta</a>.
+        </p>
+      </section>
+
+      <section className={styles.section} id="estero" aria-labelledby="estero-title">
+        <p className={styles.eyebrow}>08 · La patrimoniale in senso stretto</p>
+        <h2 id="estero-title">Quanto incassano i Paesi dalle imposte ricorrenti sul patrimonio netto</h2>
+        <p className={styles.subhead}>Gettito in percentuale del PIL · Persone fisiche e società · OCSE, voce 4200</p>
         <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-labelledby="ocse-tabella" tabIndex={0}>
-          <table className={styles.table}>
-            <caption id="ocse-tabella">Imposte ricorrenti sul patrimonio netto, quota del PIL (OCSE, voce 4200)</caption>
-            <thead><tr><th scope="col">Paese</th><th scope="col">Anno</th><th scope="col" className={styles.num}>Quota del PIL</th></tr></thead>
+          <table className={`${styles.table} ${styles.oecdTable}`}>
+            <caption id="ocse-tabella">Imposte ricorrenti sul patrimonio netto per Paese, in percentuale del PIL. Le due colonne usano lo stesso anno.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Paese</th>
+                <th scope="col">Anno</th>
+                <th scope="col" className={styles.num}>Voce 4200, persone fisiche e società</th>
+                <th scope="col" className={styles.num}>Di cui persone fisiche (voce 4210)</th>
+              </tr>
+            </thead>
             <tbody>
               {intl.ranking.map((row) => (
                 <tr key={row.code} className={row.code === "ITA" ? styles.highlight : undefined} data-oecd={row.code}>
-                  <th scope="row">{row.name}</th><td>{row.year}</td><td className={styles.num}>{pct(row.pctGdp, 3)}</td>
+                  <th scope="row">{row.name}</th>
+                  <td data-year-cell>{row.year}</td>
+                  <td className={styles.num} data-pct4200={row.pct4200}>{pct(row.pct4200, 3)}</td>
+                  <td className={styles.num} data-pct4210={row.pct4210 ?? "nd"}>
+                    {row.pct4210 === null ? <abbr title={`Dato delle persone fisiche non pubblicato dall'OCSE per il ${row.year}`}>n.d.</abbr> : pct(row.pct4210, 3)}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <p className={styles.note}>
-          La voce comprende anche le imposte sul patrimonio delle società: per Lussemburgo, Belgio e Italia è quasi tutto gettito
-          delle imprese. Gli altri Paesi OCSE non hanno gettito in questa voce.
+          Per ogni Paese l&apos;anno è l&apos;ultimo disponibile fino al 2024, uguale per le due colonne. «n.d.» vuol dire che l&apos;OCSE non
+          pubblica il dato delle persone fisiche per quell&apos;anno; uno 0 è invece un valore pubblicato. Dove le persone fisiche sono a 0, come in
+          Lussemburgo, Belgio e Italia, il gettito della voce 4200 viene dalle società (voce 4220). La media OCSE della voce 4210 risulta più
+          alta di quella della 4200: sono due medie pubblicate separatamente, da non leggere come parte e totale. Gli altri Paesi OCSE non hanno
+          gettito in questa voce, o ne hanno meno dello 0,001% del PIL. Dati OCSE: {" "}
+          <a href={data.sources.find((s) => s.id === "ocse")!.url} target="_blank" rel="noreferrer">voce 4200</a>,{" "}
+          <a href={data.sources.find((s) => s.id === "ocse4210")!.url} target="_blank" rel="noreferrer">voce 4210</a>.
+        </p>
+        <div className={styles.callout} id="che-cosa-conta">
+          <h3>Che cosa conta come patrimoniale?</h3>
+          <p>Nelle statistiche dell&apos;OCSE ci sono tre voci diverse, e ognuna risponde a una domanda diversa.</p>
+          <ul>
+            <li>
+              La voce 4000 dice quanto si incassa in tutto dalle imposte sulla proprietà e sui suoi trasferimenti. Comprende, tra le altre, le
+              imposte sugli immobili come l&apos;IMU, quelle sulle successioni e donazioni e quelle su certe transazioni.
+            </li>
+            <li>
+              La voce 4200 dice quanto si incassa dai prelievi ricorrenti sul patrimonio netto, cioè su quello che si possiede meno i debiti. È
+              una parte della 4000 e comprende sia le persone fisiche sia le società. L&apos;IMU non ci rientra, perché colpisce gli immobili senza
+              sottrarre i debiti, e nemmeno l&apos;imposta sulle successioni, che si paga una volta sola, quando il patrimonio passa di mano.
+            </li>
+            <li>
+              La voce 4210 dice quanta parte di quel gettito viene dalle persone fisiche. È la più adatta per discutere di una patrimoniale
+              personale, ma il codice da solo non dice da quale soglia si paga: per parlare di «grandi patrimoni» servono anche le regole di ogni
+              Paese. La voce corrispondente per le società è la 4220.
+            </li>
+          </ul>
+          <p className={styles.note}>
+            Fonte: <a href={data.sources.find((s) => s.id === "ocseGuida")!.url} target="_blank" rel="noreferrer">guida OCSE alla classificazione delle imposte</a>, paragrafi 48-53.
+          </p>
+        </div>
+        <h3 className={styles.subtitle} id="esempio-italiano">Perché sull&apos;Italia circolano cifre tanto diverse</h3>
+        <div className={styles.prose}>
+          <p>
+            Dipende da cosa si conta e rispetto a cosa. Nella stessa banca dati OCSE la voce 4200 vale lo{" "}
+            {pct(intl.italyExample.oecd.at(-1)!.pct4200, 3)} del PIL nel {intl.italyExample.oecd.at(-1)!.year}, mentre la 4000, che comprende
+            anche l&apos;IMU e le successioni, vale il {pct(intl.italyExample.oecd.at(-1)!.pct4000, 3)}. L&apos;Osservatorio sui conti pubblici
+            italiani, con una propria elaborazione su dati Eurostat, stimava per il {intl.italyExample.ocpi.year} il{" "}
+            {pct(intl.italyExample.ocpi.pctGdp, 1)} del PIL e il {pct(intl.italyExample.ocpi.pctTaxRevenue, 1)} delle entrate tributarie.
+          </p>
+        </div>
+        <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-labelledby="esempio-tabella" tabIndex={0}>
+          <table className={`${styles.table} ${styles.exampleTable}`}>
+            <caption id="esempio-tabella">Imposte sul patrimonio in Italia secondo fonti e definizioni diverse</caption>
+            <thead>
+              <tr>
+                <th scope="col">Fonte e voce</th>
+                <th scope="col">In percentuale di</th>
+                {intl.italyExample.oecd.map((row) => <th scope="col" className={styles.num} key={row.year}>{row.year}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-example="4200">
+                <th scope="row">OCSE, voce 4200: prelievi ricorrenti sul patrimonio netto</th>
+                <td>PIL</td>
+                {intl.italyExample.oecd.map((row) => <td className={styles.num} key={row.year}>{pct(row.pct4200, 3)}</td>)}
+              </tr>
+              <tr data-example="4000">
+                <th scope="row">OCSE, voce 4000: tutte le imposte sulla proprietà</th>
+                <td>PIL</td>
+                {intl.italyExample.oecd.map((row) => <td className={styles.num} key={row.year}>{pct(row.pct4000, 3)}</td>)}
+              </tr>
+              <tr data-example="ocpi-pil">
+                <th scope="row">Osservatorio CPI, imposte patrimoniali (elaborazione su dati Eurostat)</th>
+                <td>PIL</td>
+                {intl.italyExample.oecd.map((row) => <td className={styles.num} key={row.year}>{row.year === intl.italyExample.ocpi.year ? pct(intl.italyExample.ocpi.pctGdp, 1) : "non calcolato"}</td>)}
+              </tr>
+              <tr data-example="ocpi-entrate">
+                <th scope="row">Osservatorio CPI, imposte patrimoniali (elaborazione su dati Eurostat)</th>
+                <td>Entrate tributarie (gettito erariale complessivo)</td>
+                {intl.italyExample.oecd.map((row) => <td className={styles.num} key={row.year}>{row.year === intl.italyExample.ocpi.year ? pct(intl.italyExample.ocpi.pctTaxRevenue, 1) : "non calcolato"}</td>)}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p className={styles.note}>
+          Le prime due righe vengono dalla stessa banca dati e misurano cose diverse. Le ultime due sono un&apos;elaborazione distinta, con un
+          proprio perimetro: non vanno lette come la stessa misura delle cifre OCSE, e la percentuale sulle entrate tributarie ha un
+          denominatore diverso dal PIL. Fonti: <a href={data.sources.find((s) => s.id === "ocseItalia")!.url} target="_blank" rel="noreferrer">dati OCSE per l&apos;Italia</a>,{" "}
+          <a href={data.sources.find((s) => s.id === "ocpi")!.url} target="_blank" rel="noreferrer">Osservatorio CPI, tavola 1</a>.
         </p>
         <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-labelledby="paesi-tabella" tabIndex={0}>
           <table className={`${styles.table} ${styles.countryTable}`}>

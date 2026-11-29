@@ -110,11 +110,6 @@
         16
       ]
     },
-    "oecdAll": {
-      "path": ".cache/patrimoniale/estero/oecd_rs_4200_all.csv",
-      "sha256": "31ee99de8f34b4f0ad8a2cab8914b31929647828457ec61ac6a98f068f4a733c",
-      "url": "https://sdmx.oecd.org/public/rest/data/OECD.CTP.TPS,DSD_REV_COMP_OECD@DF_RSOECD,2.0/.TAX_REV..T_4200+_T..+PT_B1GQ+PT_OTR_REV_CUS+XDC.A?startPeriod=2000&dimensionAtObservation=AllDimensions&format=csvfilewithlabels"
-    },
     "oecdSeries": {
       "path": ".cache/patrimoniale/estero/oecd_rs_4200_series_5ctry.csv",
       "sha256": "7b15b8871e81723c4911d5ebed8f823985bba876422054c1a1867a91dcd49653",
@@ -185,6 +180,45 @@
       "pages": [
         1
       ]
+    },
+    "oecd4200": {
+      "path": ".cache/patrimoniale/oecd2/t4200.csv",
+      "sha256": "01b03b5d56752df84b1c004dcca32085011c6a3d3303a735e4bebc3bfadbf0a6",
+      "url": "https://sdmx.oecd.org/public/rest/data/OECD.CTP.TPS,DSD_REV_COMP_OECD@DF_RSOECD,/..S13.T_4200..PT_B1GQ.A?startPeriod=2023&endPeriod=2024&dimensionAtObservation=AllDimensions&format=csvfilewithlabels"
+    },
+    "oecd4210": {
+      "path": ".cache/patrimoniale/oecd2/t4210.csv",
+      "sha256": "247bea71765aa03f8d3c73de381ced33ae5cc177c548ba1d4f14c89b3a39fa4f",
+      "url": "https://sdmx.oecd.org/public/rest/data/OECD.CTP.TPS,DSD_REV_COMP_OECD@DF_RSOECD,/..S13.T_4210..PT_B1GQ.A?startPeriod=2023&endPeriod=2024&dimensionAtObservation=AllDimensions&format=csvfilewithlabels"
+    },
+    "oecdItaly": {
+      "path": ".cache/patrimoniale/oecd2/ita.csv",
+      "sha256": "2c2e3187d0a5a2aa77d1cc0b5c5f7a78c424f1456f3df8fb9391b3cc4b4833e3",
+      "url": "https://sdmx.oecd.org/public/rest/data/OECD.CTP.TPS,DSD_REV_COMP_OECD@DF_RSOECD,/ITA..S13.T_4000+T_4200..PT_B1GQ.A?startPeriod=2020&endPeriod=2024&dimensionAtObservation=AllDimensions&format=csvfilewithlabels"
+    },
+    "ocpi": {
+      "path": ".cache/patrimoniale/oecd2/cpi-patrimoniali.pdf",
+      "sha256": "f3373404f39b47f2aa072cd22bc24f3d6d0e0e3a1ea3621eee8d0ab854c7a68f",
+      "url": "https://osservatoriocpi.unicatt.it/content/dam/siti-web/ricerca/osservatorio_cpi/pubblicazioni/2022/ocpi-OCPI-Patrimoniali.pdf.coredownload.pdf",
+      "pages": [
+        1,
+        5
+      ]
+    },
+    "oecdComposition": {
+      "path": ".cache/patrimoniale/oecd3/composition.csv",
+      "sha256": "f84196096a0e7fd7a65762bd34dd4df867dad877a8cebcbe8ac3bc361ee0fe20",
+      "url": "https://sdmx.oecd.org/public/rest/data/OECD.CTP.TPS,DSD_REV_COMP_OECD@DF_RSOECD,/..S13.T_4000+T_4100+T_4200+T_4300+T_4400+T_4500+T_4600..PT_B1GQ.A?startPeriod=2022&endPeriod=2024&dimensionAtObservation=AllDimensions&format=csvfilewithlabels"
+    },
+    "oecdItalyDetail": {
+      "path": ".cache/patrimoniale/oecd3/ita2024.csv",
+      "sha256": "18dd73dbbeb1ac1fa651bd855048c91586b75400800fa79fcb1d4ee857133be6",
+      "url": "https://sdmx.oecd.org/public/rest/data/OECD.CTP.TPS,DSD_REV_OECD@DF_REVITA,/ITA.TAX_REV.S13.T_4000+T_4100+T_4200+T_4300+T_4400+T_4500+T_4600..EUR.A?startPeriod=2024&endPeriod=2024&dimensionAtObservation=AllDimensions&format=csvfilewithlabels"
+    },
+    "ocpiEuropa": {
+      "path": ".cache/patrimoniale/oecd3/ocpi2023.html",
+      "sha256": "1b56bdfbc35c29212b78ce50a4543c6ece6cc4c67500dfeda79ebc5d30ff56d0",
+      "url": "https://osservatoriocpi.unicatt.it/pubblicazioni/2023/le-imposte-patrimoniali-in-europa.html"
     }
   },
   "facts": [
@@ -530,6 +564,55 @@
       "phrase": "hanno inciso sulle modalità di versamento dell'imposta di bollo sui prodotti assicurativi",
       "valueText": "bollo",
       "value": 0
+    },
+    {
+      "id": "ocpiItalia",
+      "artefact": "ocpi",
+      "phrase": "Italia 5,5% 2,4%",
+      "valueText": "5,5%",
+      "value": 5.5
+    },
+    {
+      "id": "ocpiItaliaPil",
+      "artefact": "ocpi",
+      "phrase": "Italia 5,5% 2,4%",
+      "valueText": "2,4%",
+      "value": 2.4
+    },
+    {
+      "id": "ocpiColonne",
+      "artefact": "ocpi",
+      "phrase": "(anno 2020, valori in percentuale) sul gettito erariale complessivo sul PIL",
+      "valueText": "2020",
+      "value": 2020
+    },
+    {
+      "id": "ocpiFonte",
+      "artefact": "ocpi",
+      "phrase": "Fonte: elaborazioni OCPI su dati Eurostat",
+      "valueText": "Eurostat",
+      "value": 0
+    },
+    {
+      "id": "ocpiTesto",
+      "artefact": "ocpi",
+      "phrase": "5,5 per cento delle entrate tributarie e 2,4 percento del Pil",
+      "valueText": "5,5",
+      "value": 5.5
+    },
+    {
+      "id": "ocpiEuropaAltre",
+      "artefact": "ocpiEuropa",
+      "phrase": "le imposte sulle transazioni finanziarie e di capitale (4400 OCSE)",
+      "valueText": "4400",
+      "value": 4400
+    },
+    {
+      "id": "ocpiEuropaAnno",
+      "artefact": "ocpiEuropa",
+      "phrase": "nel 2021 raggiungevano un gettito pari solo allo 0,05 per cento del Pil",
+      "valueText": "2021",
+      "value": 2021
     }
   ],
   "scenarios": {
@@ -571,23 +654,45 @@
     "SK": "Slovacchia"
   },
   "oecdNames": {
+    "AUS": "Australia",
+    "AUT": "Austria",
     "BEL": "Belgio",
     "CAN": "Canada",
     "CHE": "Svizzera",
+    "CHL": "Cile",
     "COL": "Colombia",
+    "CRI": "Costa Rica",
+    "CZE": "Cechia",
     "DEU": "Germania",
+    "DNK": "Danimarca",
     "ESP": "Spagna",
+    "EST": "Estonia",
+    "FIN": "Finlandia",
     "FRA": "Francia",
+    "GBR": "Regno Unito",
     "GRC": "Grecia",
     "HUN": "Ungheria",
     "IRL": "Irlanda",
     "ISL": "Islanda",
+    "ISR": "Israele",
     "ITA": "Italia",
+    "JPN": "Giappone",
+    "KOR": "Corea del Sud",
+    "LTU": "Lituania",
     "LUX": "Lussemburgo",
+    "LVA": "Lettonia",
+    "MEX": "Messico",
+    "NLD": "Paesi Bassi",
     "NOR": "Norvegia",
+    "NZL": "Nuova Zelanda",
     "OECD_REP": "Media OCSE",
+    "POL": "Polonia",
+    "PRT": "Portogallo",
+    "SVK": "Slovacchia",
     "SVN": "Slovenia",
-    "TUR": "Turchia"
+    "SWE": "Svezia",
+    "TUR": "Turchia",
+    "USA": "Stati Uniti"
   },
   "sources": [
     {
@@ -655,10 +760,38 @@
     },
     {
       "id": "ocse",
-      "label": "Revenue Statistics, voce 4200 (imposte ricorrenti sul patrimonio netto)",
+      "label": "Revenue Statistics, voce 4200 (imposte ricorrenti sul patrimonio netto), 2023-2024",
       "owner": "OCSE",
-      "url": "https://sdmx.oecd.org/public/rest/data/OECD.CTP.TPS,DSD_REV_COMP_OECD@DF_RSOECD,2.0/.TAX_REV..T_4200+_T..+PT_B1GQ+PT_OTR_REV_CUS+XDC.A?startPeriod=2000&dimensionAtObservation=AllDimensions&format=csvfilewithlabels",
+      "url": "https://sdmx.oecd.org/public/rest/data/OECD.CTP.TPS,DSD_REV_COMP_OECD@DF_RSOECD,/..S13.T_4200..PT_B1GQ.A?startPeriod=2023&endPeriod=2024&dimensionAtObservation=AllDimensions",
       "license": "CC BY 4.0"
+    },
+    {
+      "id": "ocse4210",
+      "label": "Revenue Statistics, voce 4210 (patrimonio netto delle persone fisiche), 2023-2024",
+      "owner": "OCSE",
+      "url": "https://sdmx.oecd.org/public/rest/data/OECD.CTP.TPS,DSD_REV_COMP_OECD@DF_RSOECD,/..S13.T_4210..PT_B1GQ.A?startPeriod=2023&endPeriod=2024&dimensionAtObservation=AllDimensions",
+      "license": "CC BY 4.0"
+    },
+    {
+      "id": "ocseItalia",
+      "label": "Revenue Statistics, Italia, voci 4000 e 4200, 2020-2024",
+      "owner": "OCSE",
+      "url": "https://sdmx.oecd.org/public/rest/data/OECD.CTP.TPS,DSD_REV_COMP_OECD@DF_RSOECD,/ITA..S13.T_4000+T_4200..PT_B1GQ.A?startPeriod=2020&endPeriod=2024&dimensionAtObservation=AllDimensions",
+      "license": "CC BY 4.0"
+    },
+    {
+      "id": "ocseGuida",
+      "label": "The OECD classification of taxes and interpretative guide, paragrafi 48-53",
+      "owner": "OCSE",
+      "url": "https://www.oecd.org/en/publications/revenue-statistics-2025_3a264267-en/full-report/the-oecd-classification-of-taxes-and-interpretative-guide_c852c459.html",
+      "license": "Pubblicazione OCSE"
+    },
+    {
+      "id": "ocpi",
+      "label": "Le imposte patrimoniali in Italia (2022), tavola 1",
+      "owner": "Osservatorio sui Conti Pubblici Italiani, Università Cattolica",
+      "url": "https://osservatoriocpi.unicatt.it/content/dam/siti-web/ricerca/osservatorio_cpi/pubblicazioni/2022/ocpi-OCPI-Patrimoniali.pdf.coredownload.pdf",
+      "license": "Elaborazione OCPI su dati Eurostat"
     },
     {
       "id": "aeat",
@@ -687,6 +820,36 @@
       "owner": "Direction générale des Finances publiques (Francia)",
       "url": "https://www.impots.gouv.fr/sites/default/files/media/9_statistiques/0_etudes_et_stats/0_publications/dgfip_statistiques/2026/num45_04/dgfip_stat_45_ifi_2025.pdf",
       "license": "Licence Ouverte"
+    },
+    {
+      "id": "ocseComposizione",
+      "label": "Revenue Statistics, voci 4000-4600 (imposte sulla proprietà) per Paese, 2022-2024",
+      "owner": "OCSE",
+      "url": "https://sdmx.oecd.org/public/rest/data/OECD.CTP.TPS,DSD_REV_COMP_OECD@DF_RSOECD,/..S13.T_4000+T_4100+T_4200+T_4300+T_4400+T_4500+T_4600..PT_B1GQ.A?startPeriod=2022&endPeriod=2024&dimensionAtObservation=AllDimensions",
+      "license": "CC BY 4.0"
+    },
+    {
+      "id": "ocseItaliaDettaglio",
+      "label": "Revenue Statistics, Italia, imposte sulla proprietà per tributo, 2024",
+      "owner": "OCSE",
+      "url": "https://sdmx.oecd.org/public/rest/data/OECD.CTP.TPS,DSD_REV_OECD@DF_REVITA,/ITA.TAX_REV.S13.T_4000+T_4100+T_4200+T_4300+T_4400+T_4500+T_4600..EUR.A?startPeriod=2024&endPeriod=2024&dimensionAtObservation=AllDimensions",
+      "license": "CC BY 4.0"
+    },
+    {
+      "id": "ocpiEuropa",
+      "label": "Osservatorio CPI, Le imposte patrimoniali in Europa (2023), figura 4",
+      "owner": "Osservatorio sui conti pubblici italiani, Università Cattolica",
+      "url": "https://osservatoriocpi.unicatt.it/pubblicazioni/2023/le-imposte-patrimoniali-in-europa.html",
+      "license": "Pubblicazione OCPI"
     }
-  ]
+  ],
+  "italyTaxLabels": {
+    "L_3996": "IMU, imposta municipale sugli immobili",
+    "L_3997": "TASI, tributo per i servizi indivisibili",
+    "L_3998": "Imposta su successioni e donazioni",
+    "L_2771": "Imposta di registro",
+    "L_4000": "Imposte ipotecarie e catastali",
+    "L_4003": "Imposte di bollo e tributi sugli atti catastali",
+    "L_9999": "Altre"
+  }
 }

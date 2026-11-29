@@ -171,14 +171,105 @@ class SourceReaderTests(unittest.TestCase):
         with self.assertRaisesRegex(pt.PatrimonialeError, "regioni"):
             pt.region_values(table)
 
+    @staticmethod
+    def oecd_row(code: str, area: str, year: str, value: str) -> dict[str, str]:
+        return {"REF_AREA": area, "SECTOR": "S13", "STANDARD_REVENUE": code, "UNIT_MEASURE": "PT_B1GQ", "TIME_PERIOD": year, "OBS_VALUE": value}
+
     def test_oecd_ranking_takes_the_latest_year_and_names_every_country(self) -> None:
-        def r(area: str, year: str, value: str) -> dict[str, str]:
-            return {"REF_AREA": area, "SECTOR": "S13", "STANDARD_REVENUE": "T_4200", "UNIT_MEASURE": "PT_B1GQ", "TIME_PERIOD": year, "OBS_VALUE": value}
-        rows = [r("CHE", "2023", "1.3"), r("CHE", "2024", "1.34"), r("GRC", "2023", "0.58"), r("ITA", "2024", "0.01"), r("USA", "2024", "0")]
-        ranking = pt.oecd_ranking(rows, {"CHE": "Svizzera", "GRC": "Grecia", "ITA": "Italia"}, 2024)
+        r = lambda area, year, value: self.oecd_row("T_4200", area, year, value)
+        rows = [r("CHE", "2023", "1.3"), r("CHE", "2024", "1.34"), r("GRC", "2023", "0.58"), r("ITA", "2024", "0.01"), r("USA", "2024", "0"), r("ISL", "2024", "0.0004")]
+        ranking = pt.oecd_ranking(rows, [], {"CHE": "Svizzera", "GRC": "Grecia", "ITA": "Italia"}, 2024)
         self.assertEqual([(x["code"], x["year"]) for x in ranking], [("CHE", 2024), ("GRC", 2023), ("ITA", 2024)])
+        # Values are kept as published: rounding is for display only.
+        self.assertEqual(ranking[0]["pct4200"], 1.34)
         with self.assertRaisesRegex(pt.PatrimonialeError, "nome"):
-            pt.oecd_ranking(rows, {"CHE": "Svizzera"}, 2024)
+            pt.oecd_ranking(rows, [], {"CHE": "Svizzera"}, 2024)
+
+    def test_individuals_share_uses_the_same_year_and_keeps_zero_apart_from_missing(self) -> None:
+        r42 = lambda area, year, value: self.oecd_row("T_4200", area, year, value)
+        r421 = lambda area, year, value: self.oecd_row("T_4210", area, year, value)
+        rows4200 = [r42("CHE", "2024", "1.344924"), r42("GRC", "2023", "0.580825"), r42("ITA", "2024", "0.010547"), r42("HUN", "2024", "0.122078")]
+        # Greece has a 4210 value only for another year; Hungary's 2024 cell is empty; Italy's is a real zero.
+        rows4210 = [r421("CHE", "2023", "1.13557"), r421("CHE", "2024", "1.140894"), r421("GRC", "2022", "0.5"), r421("ITA", "2024", "0"), r421("HUN", "2024", "")]
+        names = {"CHE": "Svizzera", "GRC": "Grecia", "ITA": "Italia", "HUN": "Ungheria"}
+        by_code = {x["code"]: x for x in pt.oecd_ranking(rows4200, rows4210, names, 2024)}
+        self.assertEqual(by_code["CHE"]["pct4210"], 1.140894)
+        self.assertIsNone(by_code["GRC"]["pct4210"], "non si prende il valore di un altro anno")
+        self.assertIsNone(by_code["HUN"]["pct4210"], "una cella vuota è un dato non disponibile")
+        self.assertEqual(by_code["ITA"]["pct4210"], 0.0)
+
+    def test_individuals_cannot_exceed_the_total_for_a_country(self) -> None:
+        rows4200 = [self.oecd_row("T_4200", "CHE", "2024", "1.0")]
+        rows4210 = [self.oecd_row("T_4210", "CHE", "2024", "1.2")]
+        with self.assertRaisesRegex(pt.PatrimonialeError, "4210"):
+            pt.oecd_ranking(rows4200, rows4210, {"CHE": "Svizzera"}, 2024)
+
+    def test_italian_property_taxes_by_year(self) -> None:
+        rows = [self.oecd_row("T_4000", "ITA", "2020", "2.426989"), self.oecd_row("T_4200", "ITA", "2020", "0.025569"),
+                self.oecd_row("T_4000", "ITA", "2024", "2.252344"), self.oecd_row("T_4200", "ITA", "2024", "0.010547")]
+        self.assertEqual(pt.italy_property(rows, [2020, 2024]), [
+            {"year": 2020, "pct4000": 2.426989, "pct4200": 0.025569},
+            {"year": 2024, "pct4000": 2.252344, "pct4200": 0.010547},
+        ])
+        with self.assertRaisesRegex(pt.PatrimonialeError, "2021"):
+            pt.italy_property(rows, [2021])
+
+    def composition_rows(self, area: str, year: str, total: str, parts: dict[str, str]) -> list[dict[str, str]]:
+        rows = [self.oecd_row("T_4000", area, year, total)]
+        rows += [self.oecd_row(f"T_{code}", area, year, value) for code, value in parts.items()]
+        return rows
+
+    def test_composition_splits_4000_into_its_six_parts_for_one_year(self) -> None:
+        full = {"4100": "1.05", "4200": "0.011", "4300": "0.047", "4400": "1.049", "4500": "0.025", "4600": "0.071"}
+        empty = {code: "" for code in full}
+        rows = (
+            self.composition_rows("ITA", "2024", "2.253", full)
+            # Greece publishes the 2024 total without its parts: the whole row falls back to 2023, never mixing years.
+            + self.composition_rows("GRC", "2024", "2.56", empty)
+            + self.composition_rows("GRC", "2023", "2.545", {**full, "4100": "1.342", "4600": "0.071"})
+        )
+        out = pt.oecd_composition(rows, {"ITA": "Italia", "GRC": "Grecia"}, 2024)
+        self.assertEqual([(x["code"], x["year"]) for x in out], [("GRC", 2023), ("ITA", 2024)])
+        italy = out[1]
+        self.assertEqual(italy["pct4000"], 2.253)
+        self.assertEqual(italy["parts"], {"4100": 1.05, "4200": 0.011, "4300": 0.047, "4400": 1.049, "4500": 0.025, "4600": 0.071})
+        # A published zero is a part like any other.
+        zero = self.composition_rows("EST", "2024", "0.146", {**{c: "0" for c in full}, "4100": "0.146"})
+        self.assertEqual(pt.oecd_composition(zero, {"EST": "Estonia"}, 2024)[0]["parts"]["4300"], 0.0)
+
+    def test_composition_refuses_parts_that_do_not_add_up_or_unnamed_or_incomplete_countries(self) -> None:
+        parts = {"4100": "1", "4200": "0", "4300": "0", "4400": "0.5", "4500": "0", "4600": "0"}
+        with self.assertRaisesRegex(pt.PatrimonialeError, "non sommano"):
+            pt.oecd_composition(self.composition_rows("ITA", "2024", "2", parts), {"ITA": "Italia"}, 2024)
+        with self.assertRaisesRegex(pt.PatrimonialeError, "nome"):
+            pt.oecd_composition(self.composition_rows("ITA", "2024", "1.5", parts), {}, 2024)
+        missing = self.composition_rows("ITA", "2024", "1.5", {**parts, "4600": ""})
+        with self.assertRaisesRegex(pt.PatrimonialeError, "nessun anno completo"):
+            pt.oecd_composition(missing, {"ITA": "Italia"}, 2024)
+
+    def test_italian_detail_lists_named_taxes_inside_each_category(self) -> None:
+        def row(code: str, specific: str, label: str, value: str) -> dict[str, str]:
+            return {"REF_AREA": "ITA", "SECTOR": "S13", "STANDARD_REVENUE": code, "CTRY_SPECIFIC_REVENUE": specific,
+                    "Country-specific revenue category": label, "UNIT_MEASURE": "EUR", "UNIT_MULT": "6", "TIME_PERIOD": "2024", "OBS_VALUE": value}
+        rows = [
+            row("T_4000", "_T", "Total", "24000"), row("T_4100", "_T", "Total", "23096"), row("T_4200", "_T", "Total", "232"),
+            row("T_4300", "_T", "Total", "0"), row("T_4400", "_T", "Total", "672"), row("T_4500", "_T", "Total", "0"), row("T_4600", "_T", "Total", "0"),
+            row("T_4100", "L_3996", "Municipal real estate tax", "23039"), row("T_4100", "L_3997", "Tax on indivisible services (TASI)", "57"),
+            row("T_4100", "L_3990", "Old tax", "0"), row("T_4400", "L_9999", "Other", "672"),
+        ]
+        labels = {"L_3996": "IMU", "L_3997": "TASI", "L_9999": "Altre"}
+        detail = pt.italy_detail(rows, 2024, labels)
+        self.assertEqual(detail["totalMn"], 24000)
+        by_code = {c["code"]: c for c in detail["categories"]}
+        self.assertEqual([t["label"] for t in by_code["4100"]["taxes"]], ["IMU", "TASI"])
+        # A category without named taxes keeps its total and an empty list: the OECD does not publish its detail.
+        self.assertEqual((by_code["4200"]["mn"], by_code["4200"]["taxes"]), (232, []))
+        with self.assertRaisesRegex(pt.PatrimonialeError, "dettaglio"):
+            pt.italy_detail(rows[:-1] + [row("T_4400", "L_9999", "Other", "600")], 2024, labels)
+        with self.assertRaisesRegex(pt.PatrimonialeError, "senza etichetta"):
+            pt.italy_detail(rows, 2024, {"L_3996": "IMU", "L_9999": "Altre"})
+        with self.assertRaisesRegex(pt.PatrimonialeError, "categorie"):
+            pt.italy_detail([r for r in rows if r["STANDARD_REVENUE"] != "T_4600"], 2024, labels)
 
     def test_avs_schedule_is_read_from_the_quoted_brackets(self) -> None:
         facts = {"avsSoglia": 5400000, "avsAliquota1": 1.7, "avsAliquota2": 2.1, "avsAliquota3": 3.5}

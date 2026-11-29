@@ -82,7 +82,17 @@ export type PatrimonialeSnapshot = {
   scenarios: Scenarios;
   proposals: { avs: AvsProposal; s2102: { act: string; title: string; initiative: string; presented: string; status: string } };
   international: {
-    ranking: { code: string; name: string; year: number; pctGdp: number }[];
+    /** pct4210 is null when the OECD publishes no individuals' figure for that country and year. */
+    ranking: { code: string; name: string; year: number; pct4200: number; pct4210: number | null }[];
+    /** All taxes on property (4000) split into its six parts, one year per country, sorted by total. */
+    composition: { code: string; name: string; year: number; pct4000: number; parts: Record<PropertyPart, number> }[];
+    /** Italy, millions of euro: each category with the named taxes the OECD lists in it (empty when unpublished). */
+    italyDetail: { year: number; totalMn: number; categories: { code: PropertyPart; mn: number; taxes: { id: string; label: string; mn: number }[] }[] };
+    ocpiFigure: { year: number; otherIncludes: number };
+    italyExample: {
+      oecd: { year: number; pct4000: number; pct4200: number }[];
+      ocpi: { year: number; pctGdp: number; pctTaxRevenue: number };
+    };
     series: ({ year: number } & Record<string, number | null>)[];
     local2024: Record<string, number>;
     spain: { revenue2024Euro: number; declarants2024: number; itsgf2023Mn: number; itsgf2024Mn: number; itsgf2025Mn: number; capPctIncome: number; exemptEuro: number; mainHomeEuro: number; topRatePct: number; itsgfAboveEuro: number };
@@ -92,6 +102,9 @@ export type PatrimonialeSnapshot = {
   };
   sources: Source[];
 };
+
+export const PROPERTY_PARTS = ["4100", "4200", "4300", "4400", "4500", "4600"] as const;
+export type PropertyPart = (typeof PROPERTY_PARTS)[number];
 
 function fail(message: string): never {
   throw new Error(`Snapshot patrimoniale non valido: ${message}`);
@@ -186,7 +199,45 @@ export function assertPatrimonialeSnapshot(value: unknown): PatrimonialeSnapshot
   });
 
   const international = record(root.international, "international");
-  list(international.ranking, "international.ranking").forEach((item, index) => nums(item, `ranking[${index}]`, ["year", "pctGdp"], ["code", "name"]));
+  list(international.ranking, "international.ranking").forEach((item, index) => {
+    const row = nums<{ code: string; pct4200: number; pct4210: unknown }>(item, `ranking[${index}]`, ["year", "pct4200"], ["code", "name"]);
+    if (row.pct4210 !== null) {
+      const people = num(row.pct4210, `ranking[${index}].pct4210`, 0);
+      // For a country 4210 is part of 4200; OECD averages are computed separately for each category.
+      if (row.code !== "OECD_REP" && people > row.pct4200 + 1e-9) fail(`ranking[${index}]: la voce 4210 supera la 4200`);
+    }
+  });
+  let previous = Infinity;
+  list(international.composition, "international.composition").forEach((item, index) => {
+    const row = nums<{ code: string; pct4000: number }>(item, `composition[${index}]`, ["year", "pct4000"], ["code", "name"]);
+    const parts = record((item as Record<string, unknown>).parts, `composition[${index}].parts`);
+    // Refunds can leave a part a hair below zero; anything larger means a broken source.
+    const values = PROPERTY_PARTS.map((code) => num(parts[code], `composition[${index}].parts.${code}`));
+    if (values.some((value) => value < -0.01)) fail(`composition[${index}]: voce negativa`);
+    if (!close(values.reduce((a, b) => a + b, 0), row.pct4000, 0.002)) fail(`composition[${index}]: le voci non sommano alla 4000`);
+    if (row.pct4000 > previous) fail(`composition[${index}]: ordine non decrescente`);
+    previous = row.pct4000;
+  });
+  const detail = record(international.italyDetail, "international.italyDetail");
+  const categories = list(detail.categories, "italyDetail.categories").map((item, index) => {
+    const category = nums<{ code: string; mn: number }>(item, `italyDetail.categories[${index}]`, ["mn"], ["code"]);
+    // An empty list is valid: the OECD publishes no named taxes for some categories.
+    const rawTaxes = (item as Record<string, unknown>).taxes;
+    if (!Array.isArray(rawTaxes)) fail(`italyDetail.categories[${index}].taxes non è un elenco`);
+    const taxes = rawTaxes
+      .map((tax, t) => nums<{ mn: number }>(tax, `italyDetail.categories[${index}].taxes[${t}]`, ["mn"], ["id", "label"]));
+    if (taxes.length && !close(taxes.reduce((a, t) => a + t.mn, 0), category.mn, 1)) fail(`italyDetail ${category.code}: il dettaglio non somma al totale`);
+    return category;
+  });
+  if (categories.map((c) => c.code).join() !== PROPERTY_PARTS.join()) fail("italyDetail: categorie 4100-4600 incomplete");
+  if (!close(categories.reduce((a, c) => a + c.mn, 0), num(detail.totalMn, "italyDetail.totalMn"), 1)) fail("italyDetail: le categorie non sommano alla 4000");
+  nums(international.ocpiFigure, "international.ocpiFigure", ["year", "otherIncludes"]);
+  const example = record(international.italyExample, "international.italyExample");
+  list(example.oecd, "italyExample.oecd").forEach((item, index) => {
+    const row = nums<{ pct4000: number; pct4200: number }>(item, `italyExample.oecd[${index}]`, ["year", "pct4000", "pct4200"]);
+    if (row.pct4200 > row.pct4000) fail(`italyExample.oecd[${index}]: la voce 4200 supera la 4000`);
+  });
+  nums(example.ocpi, "italyExample.ocpi", ["year", "pctGdp", "pctTaxRevenue"]);
   list(international.series, "international.series");
   list(root.sources, "sources").forEach((item, index) => {
     const source = record(item, `sources[${index}]`);

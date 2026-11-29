@@ -96,3 +96,48 @@
 
 /* The page lets long URLs break anywhere; tables must not: a cell narrower than a word scrolls instead of splitting it letter by letter. */
 .table { overflow-wrap: normal; word-break: normal; }
+
+/* OECD wealth-tax table: the subtitle names the measure; "n.d." is not a zero. */
+.subhead { max-width: 70ch; margin: -.4rem 0 1rem; font-size: 1rem; color: var(--color-neutral-600); }
+.oecdTable { min-width: 560px; }
+.oecdTable abbr { text-decoration: underline dotted; cursor: help; }
+.exampleTable { min-width: 640px; }
+.exampleTable td:not(.num) { white-space: normal; }
+.callout ul { padding-left: 1.2rem; }
+.callout li + li { margin-top: .5rem; }
+@media (max-width: 620px) {
+  .oecdTable { min-width: 0; }
+  .oecdTable td, .oecdTable th { white-space: normal; padding-inline: .4rem; }
+}
+
+/* Taxes on property, stacked by OECD category: one colour per part, the same in the legend and the table. */
+.seg_immobili { background: var(--chart-category-amber); }
+.seg_netto { background: var(--chart-category-teal); }
+.seg_successioni { background: var(--chart-category-purple); }
+.seg_transazioni { background: var(--chart-category-blue); }
+.seg_altre { background: var(--chart-quaternary); }
+.stackLegend { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .4rem; font-size: .82rem; }
+.stackLegend li { display: grid; grid-template-columns: .9rem minmax(0,1fr); gap: .5rem; align-items: baseline; }
+.stackLegend li > span:first-child { display: block; width: .9rem; height: .7rem; }
+.stackLegend small { color: var(--color-neutral-600); }
+.stackRows { margin-top: 1.2rem; display: grid; gap: .3rem; }
+.stackRow { display: grid; grid-template-columns: 8.5rem minmax(0,1fr) 3.4rem; gap: .6rem; align-items: center; font-size: .8rem; }
+.stackRowStrong { font-weight: 700; }
+.stackRowStrong .stackName { color: var(--color-text); }
+.stackName { color: var(--color-neutral-700); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stackName small { font-weight: 400; color: var(--color-neutral-600); }
+.stackBar { display: flex; height: 14px; gap: 1px; }
+.stackBar > span { display: block; height: 100%; min-width: 0; }
+.stackTotal { text-align: right; font-variant-numeric: tabular-nums; }
+.stackTable { min-width: 760px; }
+.italyTable { min-width: 0; max-width: 720px; }
+.italyTable td { white-space: nowrap; }
+.categoryRow { background: var(--color-surface); }
+.categoryRow th { font-weight: 600; }
+.taxName { padding-left: 1.6rem !important; font-weight: 400; color: var(--color-neutral-700); }
+@media (max-width: 620px) {
+  .stackRow { grid-template-columns: 6.6rem minmax(0,1fr) 2.9rem; gap: .4rem; font-size: .74rem; }
+  .italyTable th { white-space: normal; }
+  .italyTable td, .italyTable th { padding-inline: .4rem; }
+  .taxName { padding-left: .9rem !important; }
+}

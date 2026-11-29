@@ -124,6 +124,21 @@ export default function StudiesPage() {
             </Link>
           </div>
         </article>
+        <article className={styles.card} id="costo-magistratura">
+          <p className={styles.eyebrow}>Studio · Giustizia e personale pubblico</p>
+          <h3>
+            <Link href="/studi/costo-magistratura">Quanto costa la magistratura: magistrati, stipendi e spesa dello Stato</Link>
+          </h3>
+          <p>
+            Quanti sono i magistrati, quanto guadagnano in media e quanto costano allo Stato, con le cifre circolate online verificate
+            una per una sulle fonti ufficiali.
+          </p>
+          <div className={styles.actions}>
+            <Link href="/studi/costo-magistratura" className="btn btn-primary">
+              Leggi lo studio
+            </Link>
+          </div>
+        </article>
       </section>
 
       <section aria-labelledby="monthly-title">

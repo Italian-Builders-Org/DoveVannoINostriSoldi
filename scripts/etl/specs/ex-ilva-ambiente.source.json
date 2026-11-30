@@ -1,0 +1,746 @@
+{
+  "version": "2026.1",
+  "datasetId": "ex-ilva-ambiente",
+  "observedAt": "2026-11-30",
+  "issue": 919,
+  "acquiredAt": {
+    "arpa": "2026-11-30",
+    "eea": "2026-11-18",
+    "adi2022": "2026-11-30",
+    "dlgs155": "2026-11-30",
+    "altri documenti": "2026-11-18"
+  },
+  "artefacts": {
+    "usbm": {
+      "path": ".cache/ex-ilva-ambiente/locked/usbm-minerals-yearbook-1965.pdf",
+      "sha256": "ea28e402bf307c68bac1ce99539ca94083c16939cdac9a8075239b8d05b5880f",
+      "url": "https://asset.library.wisc.edu/1711.dl/EJ6AFIMPF3MC78F/E/file-21f27.pdf"
+    },
+    "romeo": {
+      "path": ".cache/ex-ilva-ambiente/locked/romeo-2014.pdf",
+      "sha256": "c83c2750b029f870104f2f8c34b3d0bf431aa3009e344b12b60083309db42eb6",
+      "url": "https://iris.univr.it/retrieve/e14ff6e2-f51c-0209-e053-6605fe0ad24c/tesi_Romeo.pdf"
+    },
+    "caiazzo": {
+      "path": ".cache/ex-ilva-ambiente/locked/caiazzo-2025.pdf",
+      "sha256": "e88a67997282fe5ca5aa33c1c649528dcf4a64cc0a3d7c152ac7e7cf858fac7e",
+      "url": "https://flore.unifi.it/retrieve/a72f5be6-2c62-4985-ae79-54963c67b538/TESI%20DI%20DOTTORATO%20FRANCESCO%20CAIAZZO%20(1).pdf"
+    },
+    "aia": {
+      "path": ".cache/ex-ilva-ambiente/locked/ilva-aia-scheda-a-2006.pdf",
+      "sha256": "a3b9f29dada63e0cccb76b17034d47042a095ea7d89adde7b0854b12d41408d8",
+      "url": "https://va.mite.gov.it/File/Documento/259942"
+    },
+    "ilva2011": {
+      "path": ".cache/ex-ilva-ambiente/locked/ilva-rapporto-ambiente-2011.pdf",
+      "sha256": "8d03685f6c1099b28cacb36beb0793121af9abbe134a0dc1b5bde782a0c7e3fb",
+      "url": "https://web.archive.org/web/20240812075826/https://archivio.ecodallecitta.it/docs/news/EDC_dnws2124.pdf"
+    },
+    "cciv3": {
+      "path": ".cache/ex-ilva-ambiente/locked/camera-doc-cciv-3.pdf",
+      "sha256": "e13176d1654c74effa721aacc0720664d52d0eae8531b65aeaab9ef5e3df89f9",
+      "url": "https://documenti.camera.it/_dati/leg17/lavori/documentiparlamentari/indiceetesti/204/003_RS/00000011.pdf"
+    },
+    "cciv4": {
+      "path": ".cache/ex-ilva-ambiente/locked/camera-doc-cciv-4.pdf",
+      "sha256": "e7d204e8768c786a8e9a911acd6b667f61f594f03226e000b608e38f28a56fbb",
+      "url": "https://documenti.camera.it/_dati/leg17/lavori/documentiparlamentari/indiceetesti/204/004v01/00000003.pdf"
+    },
+    "ue2018": {
+      "path": ".cache/ex-ilva-ambiente/locked/ue-decisione-2018-1498.html",
+      "sha256": "37348732637f85ba8d963bf89e792f9f64a67e4f407a00f26c1d76bfc4514ea6",
+      "url": "https://www.legislation.gov.uk/eudn/2018/1498/data.html"
+    },
+    "ispra": {
+      "path": ".cache/ex-ilva-ambiente/locked/ispra-controlli-2025.pdf",
+      "sha256": "f8ef817529e6b2bc8fcf0cffbc8b78355f7a752dfec1890eeb3c596e0aa259c4",
+      "url": "https://www.isprambiente.gov.it/files2026/controlli-ambientali/relazione-ispra-controlli-stabilimento-ilva-anno-2025_31marzo2026.pdf"
+    },
+    "adi2022": {
+      "path": ".cache/ex-ilva-ambiente/locked/adi-sostenibilita-2022.pdf",
+      "sha256": "d33349c959d5b5799e82061bf10554d04c3a6e83dad0ac3ee37f0267819cc52a",
+      "url": "https://www.peacelink.it/editoriale/docs/5866.pdf"
+    },
+    "dlgs155": {
+      "path": ".cache/ex-ilva-ambiente/locked/normattiva-dlgs-155-2010-allegato-xi.html",
+      "sha256": "eed7be90cbd67afc1aeeb7336eb3c7ffcc3d4bbea1593b9f75e2fc4c7276a968",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2010-08-13;155"
+    },
+    "eea-portal-pm10": {
+      "path": ".cache/ex-ilva-ambiente/locked/eea-portale-pm10.csv",
+      "sha256": "4457bb69c9b47ad6bc7dbc4e8a0206ed3706042e69f93c446742ea5c8f5f9b93",
+      "url": "https://industry.eea.europa.eu/industrial-emissions/industrial-site?siteInspireId=IT.CAED%2F741231003.SITE"
+    },
+    "eea-portal-dioxins": {
+      "path": ".cache/ex-ilva-ambiente/locked/eea-portale-diossine.csv",
+      "sha256": "f359d587c0598435aa744d053d279c90dc76f838c27553235bab3c679dd14d0a",
+      "url": "https://industry.eea.europa.eu/industrial-emissions/industrial-site?siteInspireId=IT.CAED%2F741231003.SITE"
+    },
+    "eea-v16": {
+      "path": ".cache/ex-ilva-ambiente/locked/eea-v16-taranto.csv",
+      "sha256": "9d49b9700fb25bc9651397b71247f0d112aec41d8243b18faeae020546649476",
+      "url": "https://doi.org/10.2909/657ac3cb-affa-4295-a4a9-27b4f539adab"
+    },
+    "arpa-machiavelli-2007": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-machiavelli-2007.csv",
+      "sha256": "6cd3a951e75a06bcae1641ab038fb983aed51aae34a2afecfa9a861c7aba2c42",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2007&id_station=20&label_pollutant=PM10"
+    },
+    "arpa-machiavelli-2008": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-machiavelli-2008.csv",
+      "sha256": "7b67edc584695128a641ee24388e915305cc318813e9cb5ba7c094529ec09c74",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2008&id_station=20&label_pollutant=PM10"
+    },
+    "arpa-machiavelli-2009": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-machiavelli-2009.csv",
+      "sha256": "505fcc91efb2c6aefc9cd381050995775ecd772abdd4743f0a1ed27d2b704154",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2009&id_station=20&label_pollutant=PM10"
+    },
+    "arpa-machiavelli-2010": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-machiavelli-2010.csv",
+      "sha256": "f6b2ca6ce119d760004a6eca1b9003d286428f8d1e96d7b1c521701b32e7837a",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2010&id_station=20&label_pollutant=PM10"
+    },
+    "arpa-machiavelli-2011": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-machiavelli-2011.csv",
+      "sha256": "a6931fe13a59961781b2d539ea6ba6d9c7f4b32560d44c7d77d9ecbb529c956d",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2011&id_station=20&label_pollutant=PM10"
+    },
+    "arpa-machiavelli-2012": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-machiavelli-2012.csv",
+      "sha256": "330e5449d37fd9def42359e48f02c71375b0d003f5b2baa328e39de7a58aed96",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2012&id_station=20&label_pollutant=PM10"
+    },
+    "arpa-machiavelli-2013": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-machiavelli-2013.csv",
+      "sha256": "abfb9ac5e58af055ee66d40736ee471b655e5a84a929fab87654d3e51bebd355",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2013&id_station=20&label_pollutant=PM10"
+    },
+    "arpa-machiavelli-2014": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-machiavelli-2014.csv",
+      "sha256": "8a4f01e404e5b7876e47a6397fde088204feb0f841dfd25e2a2ac26d801b8f97",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2014&id_station=20&label_pollutant=PM10"
+    },
+    "arpa-machiavelli-2015": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-machiavelli-2015.csv",
+      "sha256": "6ada3bead1abc4aa8668f5273acb67244911aedd6f2a854a3c31d23077b7f10c",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2015&id_station=20&label_pollutant=PM10"
+    },
+    "arpa-machiavelli-2016": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-machiavelli-2016.csv",
+      "sha256": "70617273ccc0c085406a728233ceeeded4e2993ca233f7438e9a2c3e49b60f8e",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2016&id_station=20&label_pollutant=PM10"
+    },
+    "arpa-machiavelli-2017": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-machiavelli-2017.csv",
+      "sha256": "230cc4ac00b17d8e4b2941bc5bc94a874b66db147dd0ccb3bcfe45e90c23f6e6",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2017&id_station=20&label_pollutant=PM10"
+    },
+    "arpa-machiavelli-2018": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-machiavelli-2018.csv",
+      "sha256": "b2a60598bf5a52b972c7ce65c7bf5591abb152740f3b09d357003e866a8480a3",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2018&id_station=20&label_pollutant=PM10"
+    },
+    "arpa-machiavelli-2019": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-machiavelli-2019.csv",
+      "sha256": "d9408139605c55bfe33193a34ee15d1fad4d3785f0b2ed1d85a638a0ae34bffe",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2019&id_station=20&label_pollutant=PM10"
+    },
+    "arpa-machiavelli-2020": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-machiavelli-2020.csv",
+      "sha256": "e39825856a9aaab66d6f1ccbb1bb8bf17c902852838491396b95c6a365b24fc5",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2020&id_station=20&label_pollutant=PM10"
+    },
+    "arpa-machiavelli-2021": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-machiavelli-2021.csv",
+      "sha256": "1427af2c74da2e3b2ef01c510f25077647087290de38220340e5278fe2111677",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2021&id_station=20&label_pollutant=PM10"
+    },
+    "arpa-machiavelli-2022": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-machiavelli-2022.csv",
+      "sha256": "58f7d779cbaac09c45b70b580162e7260f64899dfe0b9dfb49541f740383d5dd",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2022&id_station=20&label_pollutant=PM10"
+    },
+    "arpa-machiavelli-2023": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-machiavelli-2023.csv",
+      "sha256": "d871368a4c6f2144809230fdf2efee9bae2d6e9fc5afbad56510ab0064695713",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2023&id_station=20&label_pollutant=PM10"
+    },
+    "arpa-machiavelli-2024": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-machiavelli-2024.csv",
+      "sha256": "daff71a2d36d2a750b2229386062466603749f976ed080ae772129ec5021bd07",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2024&id_station=20&label_pollutant=PM10"
+    },
+    "arpa-machiavelli-2025": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-machiavelli-2025.csv",
+      "sha256": "f3e3593cc0be80a0b88b6331e551fdb9fca28d0e8078fe7447301c7f72198cf1",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2025&id_station=20&label_pollutant=PM10"
+    },
+    "arpa-talsano-2007": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-talsano-2007.csv",
+      "sha256": "0e0bf59da196f78a3b406f94a63bf6b27b94e8bac8c6daf892ec5fcc1996edab",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2007&id_station=38&label_pollutant=PM10"
+    },
+    "arpa-talsano-2008": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-talsano-2008.csv",
+      "sha256": "4bef522ecdf9f0b2cd4ec2f44185165ed9386eb8b0e1c029e32d27ddd023d61a",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2008&id_station=38&label_pollutant=PM10"
+    },
+    "arpa-talsano-2009": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-talsano-2009.csv",
+      "sha256": "bb5a33b14b6bfec11808544eb2985982197040aaf2f2890cce512c7ab782354b",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2009&id_station=38&label_pollutant=PM10"
+    },
+    "arpa-talsano-2010": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-talsano-2010.csv",
+      "sha256": "84eda5963d8c9783cb0bc77cf12461eda373c5cc5f3fc2492e2b0be0a8d12ce5",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2010&id_station=38&label_pollutant=PM10"
+    },
+    "arpa-talsano-2011": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-talsano-2011.csv",
+      "sha256": "e728b9a38c445d0836a51749263152018093f5a2b541c66b6266e8a3284688a3",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2011&id_station=38&label_pollutant=PM10"
+    },
+    "arpa-talsano-2012": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-talsano-2012.csv",
+      "sha256": "1b3a6b18c5ff1a60785fa1bbd26100ad5a6a7006fb0b2abe184cce3d00129c30",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2012&id_station=38&label_pollutant=PM10"
+    },
+    "arpa-talsano-2013": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-talsano-2013.csv",
+      "sha256": "4028e49ce3d8652a034bf38a958dd4dc17e2fa3142922864a26a7ab54119e843",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2013&id_station=38&label_pollutant=PM10"
+    },
+    "arpa-talsano-2014": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-talsano-2014.csv",
+      "sha256": "e80b5367cf51cf288dc23a3656c36282f331a062973c6f7e212b36b95fd2336a",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2014&id_station=38&label_pollutant=PM10"
+    },
+    "arpa-talsano-2015": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-talsano-2015.csv",
+      "sha256": "f3371dc2eccea02c04ee912116f9a759932e6349e2dbac2b9920138bb16bfffe",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2015&id_station=38&label_pollutant=PM10"
+    },
+    "arpa-talsano-2016": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-talsano-2016.csv",
+      "sha256": "76c229a446a0ba895fc8c3b7f9d517c848d2f54f948c8ba5038639fc46f3c3f2",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2016&id_station=38&label_pollutant=PM10"
+    },
+    "arpa-talsano-2017": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-talsano-2017.csv",
+      "sha256": "866b90f1e5b6affd51ff932aa167cd5dea97b122cc4b994d907bed6f0342327a",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2017&id_station=38&label_pollutant=PM10"
+    },
+    "arpa-talsano-2018": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-talsano-2018.csv",
+      "sha256": "f6173bd3a5581b0427021410a6deb29b045f0247accd3800c53fe2648e32b4d5",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2018&id_station=38&label_pollutant=PM10"
+    },
+    "arpa-talsano-2019": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-talsano-2019.csv",
+      "sha256": "a95752e0c101d1f881764208477e22814cdf54747a3bcaedd7f1e807de27a8df",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2019&id_station=38&label_pollutant=PM10"
+    },
+    "arpa-talsano-2020": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-talsano-2020.csv",
+      "sha256": "dab438a375f3f67f6383904845d089c7f58896bc3a03e855ff3b2a03277e04c3",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2020&id_station=38&label_pollutant=PM10"
+    },
+    "arpa-talsano-2021": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-talsano-2021.csv",
+      "sha256": "ec3bc926b7b6ae7e2f88369111ad3828e6dac059e9e00849824592b5a9f8ded7",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2021&id_station=38&label_pollutant=PM10"
+    },
+    "arpa-talsano-2022": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-talsano-2022.csv",
+      "sha256": "bb6acce9725e5ba4c0d1c1f104bd3c6b729519f8b2a0759a690327b13f74cd94",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2022&id_station=38&label_pollutant=PM10"
+    },
+    "arpa-talsano-2023": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-talsano-2023.csv",
+      "sha256": "96d37f91ae81854986afa6f8337a03e02595cb144869865508c0f87063a46179",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2023&id_station=38&label_pollutant=PM10"
+    },
+    "arpa-talsano-2024": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-talsano-2024.csv",
+      "sha256": "ce84100fe344fb81623cf26295d3a16440345575453d34029f0dd2c963e7a20d",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2024&id_station=38&label_pollutant=PM10"
+    },
+    "arpa-talsano-2025": {
+      "path": ".cache/ex-ilva-ambiente/locked/arpa-talsano-2025.csv",
+      "sha256": "66b0a575eac1f12521b71c0192bf26d78cfc78bd335dca6b667eeddd0cec2530",
+      "url": "https://cloud.arpa.puglia.it/QualitaAria?year=2025&id_station=38&label_pollutant=PM10"
+    }
+  },
+  "quotes": [
+    {
+      "id": "finsider",
+      "artefact": "romeo",
+      "phrase": "Fonti: Asiri, Finsider, Piani quadriennali"
+    },
+    {
+      "id": "italsider-1985-1987",
+      "artefact": "caiazzo",
+      "phrase": "Piano 1988/1990"
+    },
+    {
+      "id": "ilva-2007-2010",
+      "artefact": "ilva2011",
+      "phrase": "(ton x 1000) 2007 2008 2009 2010"
+    },
+    {
+      "id": "limite-annuale-pm10",
+      "artefact": "dlgs155",
+      "phrase": "Anno |40 μg/m3 |20 % il 19 luglio 1999"
+    },
+    {
+      "id": "copertura-media-annuale",
+      "artefact": "dlgs155",
+      "phrase": "MEDIA annuale 90 %"
+    }
+  ],
+  "steel": {
+    "items": [
+      {
+        "year": 1965,
+        "artefact": "usbm",
+        "page": "p. 518",
+        "basis": "direct",
+        "measure": "acciaio grezzo",
+        "unit": "t",
+        "valueText": "1,500,000",
+        "phrase": "6,307,000 tons, including 1,500,000",
+        "mt": 1.5,
+        "format": "us"
+      },
+      {
+        "year": 1966,
+        "artefact": "romeo",
+        "page": "p. 114",
+        "basis": "cited",
+        "measure": "acciaio grezzo",
+        "unit": "Mt",
+        "valueText": "2,2",
+        "phrase": "esordì nel 1966 con una produzione di 2,2 milioni di t di acciaio",
+        "mt": 2.2
+      },
+      {
+        "year": 1969,
+        "artefact": "romeo",
+        "page": "p. 165, tabella 5.1",
+        "basis": "cited",
+        "measure": "acciaio",
+        "unit": "kt",
+        "valueText": "2725",
+        "phrase": "1969 2328 2258 2725 2900",
+        "mt": 2.725
+      },
+      {
+        "year": 1970,
+        "artefact": "romeo",
+        "page": "p. 165, tabella 5.1",
+        "basis": "cited",
+        "measure": "acciaio",
+        "unit": "kt",
+        "valueText": "3357",
+        "phrase": "1970 3111 3200 3357 3800",
+        "mt": 3.357
+      },
+      {
+        "year": 1971,
+        "artefact": "romeo",
+        "page": "p. 165, tabella 5.1",
+        "basis": "cited",
+        "measure": "acciaio",
+        "unit": "kt",
+        "valueText": "3871",
+        "phrase": "1971 3395 3600 3871 4000",
+        "mt": 3.871
+      },
+      {
+        "year": 1972,
+        "artefact": "romeo",
+        "page": "p. 165, tabella 5.1",
+        "basis": "cited",
+        "measure": "acciaio",
+        "unit": "kt",
+        "valueText": "4382",
+        "phrase": "1972 3927 4350 4382 4900",
+        "mt": 4.382
+      },
+      {
+        "year": 1973,
+        "artefact": "romeo",
+        "page": "p. 165, tabella 5.1",
+        "basis": "cited",
+        "measure": "acciaio",
+        "unit": "kt",
+        "valueText": "5400",
+        "phrase": "1973 4723 5640 5400 6400",
+        "mt": 5.4
+      },
+      {
+        "year": 1974,
+        "artefact": "romeo",
+        "page": "p. 165, tabella 5.1",
+        "basis": "cited",
+        "measure": "acciaio",
+        "unit": "kt",
+        "valueText": "6889",
+        "phrase": "1974 5905 7740 6889 8700",
+        "mt": 6.889
+      },
+      {
+        "year": 1975,
+        "artefact": "romeo",
+        "page": "p. 165, tabella 5.1",
+        "basis": "cited",
+        "measure": "acciaio",
+        "unit": "kt",
+        "valueText": "7010",
+        "phrase": "1975 6365 8500 7010 9600",
+        "mt": 7.01
+      },
+      {
+        "year": 1976,
+        "artefact": "romeo",
+        "page": "p. 165, tabella 5.1",
+        "basis": "cited",
+        "measure": "acciaio",
+        "unit": "kt",
+        "valueText": "7761",
+        "phrase": "1976 6951 7300 7761 8250",
+        "mt": 7.761
+      },
+      {
+        "year": 1977,
+        "artefact": "romeo",
+        "page": "p. 165, tabella 5.1",
+        "basis": "cited",
+        "measure": "acciaio",
+        "unit": "kt",
+        "valueText": "7421",
+        "phrase": "1977 6808 8650 7421 9700",
+        "mt": 7.421
+      },
+      {
+        "year": 1978,
+        "artefact": "romeo",
+        "page": "p. 165, tabella 5.1",
+        "basis": "cited",
+        "measure": "acciaio",
+        "unit": "kt",
+        "valueText": "7739",
+        "phrase": "1978 7211 7350 7739 8150",
+        "mt": 7.739
+      },
+      {
+        "year": 1979,
+        "artefact": "romeo",
+        "page": "p. 165, tabella 5.1",
+        "basis": "cited",
+        "measure": "acciaio",
+        "unit": "kt",
+        "valueText": "7517",
+        "phrase": "1979 7156 7750 7517 8500",
+        "mt": 7.517
+      },
+      {
+        "year": 1985,
+        "artefact": "caiazzo",
+        "page": "p. 84",
+        "basis": "cited",
+        "measure": "acciaio",
+        "unit": "Mt",
+        "valueText": "8,5",
+        "phrase": "gli 8,5 milioni di t del 1985",
+        "mt": 8.5
+      },
+      {
+        "year": 1987,
+        "artefact": "caiazzo",
+        "page": "p. 84",
+        "basis": "cited",
+        "measure": "acciaio",
+        "unit": "Mt",
+        "valueText": "7,8",
+        "phrase": "nel 1987 si attestava a 7,8 milioni di t di acciaio",
+        "mt": 7.8
+      },
+      {
+        "year": 1990,
+        "artefact": "caiazzo",
+        "page": "p. 147",
+        "basis": "cited",
+        "measure": "acciaio",
+        "unit": "Mt",
+        "valueText": "8,8",
+        "phrase": "8,8 milioni di t di acciaio nel 1990",
+        "mt": 8.8
+      },
+      {
+        "year": 1992,
+        "artefact": "caiazzo",
+        "page": "p. 147",
+        "basis": "cited",
+        "measure": "acciaio",
+        "unit": "Mt",
+        "valueText": "7,8",
+        "phrase": "7,8 milioni di t di acciaio nel 1992",
+        "mt": 7.8
+      },
+      {
+        "year": 2005,
+        "artefact": "aia",
+        "page": "p. 2",
+        "basis": "direct",
+        "measure": "acciaio",
+        "unit": "t",
+        "valueText": "9.175.160",
+        "phrase": "15.000.000 t 9.175.160 t 2005",
+        "mt": 9.175
+      },
+      {
+        "year": 2007,
+        "artefact": "ilva2011",
+        "page": "p. 22",
+        "basis": "direct",
+        "measure": "acciaio solido",
+        "unit": "kt",
+        "valueText": "9.368",
+        "phrase": "Acciaio solido 9.368 9.056 4.610 6.964",
+        "mt": 9.368
+      },
+      {
+        "year": 2008,
+        "artefact": "ilva2011",
+        "page": "p. 22",
+        "basis": "direct",
+        "measure": "acciaio solido",
+        "unit": "kt",
+        "valueText": "9.056",
+        "phrase": "Acciaio solido 9.368 9.056 4.610 6.964",
+        "mt": 9.056
+      },
+      {
+        "year": 2009,
+        "artefact": "ilva2011",
+        "page": "p. 22",
+        "basis": "direct",
+        "measure": "acciaio solido",
+        "unit": "kt",
+        "valueText": "4.610",
+        "phrase": "Acciaio solido 9.368 9.056 4.610 6.964",
+        "mt": 4.61
+      },
+      {
+        "year": 2010,
+        "artefact": "ilva2011",
+        "page": "p. 22",
+        "basis": "direct",
+        "measure": "acciaio solido",
+        "unit": "kt",
+        "valueText": "6.964",
+        "phrase": "Acciaio solido 9.368 9.056 4.610 6.964",
+        "mt": 6.964
+      },
+      {
+        "year": 2013,
+        "artefact": "cciv3",
+        "page": "prescrizione 19",
+        "basis": "direct",
+        "measure": "acciaio solido",
+        "unit": "t",
+        "valueText": "5.682.106",
+        "phrase": "Anno 2013 - Produzione acciaio solido: 5.682.106 t",
+        "mt": 5.682
+      },
+      {
+        "year": 2014,
+        "artefact": "cciv4",
+        "page": "prescrizione 19",
+        "basis": "direct",
+        "measure": "acciaio solido",
+        "unit": "t",
+        "valueText": "6.219.019",
+        "phrase": "Anno 2014 - Produzione acciaio solido: 6.219.019 t",
+        "mt": 6.219
+      },
+      {
+        "year": 2016,
+        "artefact": "ue2018",
+        "page": "considerando 10",
+        "basis": "direct",
+        "measure": "acciaio al carbonio",
+        "unit": "Mt",
+        "valueText": "5,8",
+        "phrase": "It produced 5,8 million tonnes of carbon steel in 2016",
+        "mt": 5.8
+      },
+      {
+        "year": 2020,
+        "artefact": "ispra",
+        "page": "p. 9",
+        "basis": "direct",
+        "measure": "acciaio",
+        "unit": "Mt",
+        "valueText": "3,3",
+        "phrase": "minimo storico di 3,3 Mt di acciaio annuo nel 2020",
+        "mt": 3.3
+      },
+      {
+        "year": 2022,
+        "artefact": "adi2022",
+        "page": "p. 29",
+        "basis": "direct",
+        "measure": "bramme grezze",
+        "unit": "Mt",
+        "valueText": "3,47",
+        "phrase": "La produzione di bramme grezze nell’anno 2022 è stata pari a circa 3,47 milioni di tonnellate",
+        "mt": 3.47
+      }
+    ]
+  },
+  "pm10": {
+    "firstYear": 2007,
+    "lastYear": 2025,
+    "limit": {
+      "value": 40,
+      "sourceId": "dlgs155"
+    },
+    "stations": [
+      {
+        "id": "machiavelli",
+        "stationId": "20",
+        "name": "Tamburi, via Machiavelli",
+        "officialName": "Taranto - Machiavelli",
+        "disputed": {
+          "2008": "l'API di ARPA dà 37,7 µg/m³, i suoi archivi orari 31,5: i due rilasci non concordano"
+        }
+      },
+      {
+        "id": "talsano",
+        "stationId": "38",
+        "name": "Talsano",
+        "officialName": "Taranto - Talsano"
+      }
+    ]
+  },
+  "emissions": {
+    "series": [
+      {
+        "id": "pm10",
+        "pollutant": "Particulate matter (PM10)",
+        "label": "Polveri PM10",
+        "unit": "t",
+        "perUnitKg": 1000
+      },
+      {
+        "id": "dioxins",
+        "pollutant": "PCDD + PCDF (dioxins + furans) (as Teq)",
+        "label": "Diossine e furani",
+        "unit": "g TEQ",
+        "perUnitKg": 0.001
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "usbm",
+      "label": "U.S. Bureau of Mines, Minerals Yearbook 1965, vol. IV",
+      "owner": "U.S. Bureau of Mines",
+      "url": "https://asset.library.wisc.edu/1711.dl/EJ6AFIMPF3MC78F/E/file-21f27.pdf",
+      "license": "opera del governo degli Stati Uniti"
+    },
+    {
+      "id": "romeo",
+      "label": "Finsider, piani quadriennali e relazioni, citati in S. Romeo, tesi di dottorato, Università di Verona, 2014",
+      "owner": "Finsider (archivio IRI)",
+      "url": "https://iris.univr.it/retrieve/e14ff6e2-f51c-0209-e053-6605fe0ad24c/tesi_Romeo.pdf",
+      "license": "licenza non dichiarata: si cita il dato"
+    },
+    {
+      "id": "caiazzo",
+      "label": "Documenti Italsider e Ilva nell'archivio IRI, citati in F. Caiazzo, tesi di dottorato, Università di Firenze, 2025",
+      "owner": "Italsider e Ilva (Archivio centrale dello Stato, fondo IRI)",
+      "url": "https://flore.unifi.it/retrieve/a72f5be6-2c62-4985-ae79-54963c67b538/TESI%20DI%20DOTTORATO%20FRANCESCO%20CAIAZZO%20(1).pdf",
+      "license": "licenza non dichiarata: si cita il dato"
+    },
+    {
+      "id": "aia",
+      "label": "Ilva, domanda di autorizzazione integrata ambientale, scheda A, 2006",
+      "owner": "Ilva, pubblicata dal Ministero dell'Ambiente",
+      "url": "https://va.mite.gov.it/File/Documento/259942",
+      "license": "licenza non dichiarata: si cita il dato"
+    },
+    {
+      "id": "ilva2011",
+      "label": "Ilva, Rapporto ambiente e sicurezza 2011 (copia d'archivio)",
+      "owner": "Ilva",
+      "url": "https://web.archive.org/web/20240812075826/https://archivio.ecodallecitta.it/docs/news/EDC_dnws2124.pdf",
+      "license": "licenza non dichiarata: si cita il dato"
+    },
+    {
+      "id": "cciv3",
+      "label": "Ministero dell'Ambiente, relazione al Parlamento, Doc. CCIV n. 3",
+      "owner": "Ministero dell'Ambiente",
+      "url": "https://documenti.camera.it/_dati/leg17/lavori/documentiparlamentari/indiceetesti/204/003_RS/00000011.pdf",
+      "license": "atto parlamentare"
+    },
+    {
+      "id": "cciv4",
+      "label": "Ministero dell'Ambiente, relazione al Parlamento, Doc. CCIV n. 4",
+      "owner": "Ministero dell'Ambiente",
+      "url": "https://documenti.camera.it/_dati/leg17/lavori/documentiparlamentari/indiceetesti/204/004v01/00000003.pdf",
+      "license": "atto parlamentare"
+    },
+    {
+      "id": "ue2018",
+      "label": "Commissione europea, decisione (UE) 2018/1498, considerando 10",
+      "owner": "Commissione europea",
+      "url": "https://www.legislation.gov.uk/eudn/2018/1498/data.html",
+      "license": "riuso con citazione della fonte"
+    },
+    {
+      "id": "ispra",
+      "label": "ISPRA, 13° rapporto sui controlli allo stabilimento, 2026",
+      "owner": "ISPRA",
+      "url": "https://www.isprambiente.gov.it/files2026/controlli-ambientali/relazione-ispra-controlli-stabilimento-ilva-anno-2025_31marzo2026.pdf",
+      "license": "licenza non dichiarata: si cita il dato"
+    },
+    {
+      "id": "adi2022",
+      "label": "Acciaierie d'Italia, bilancio di sostenibilità 2022 (copia su PeaceLink)",
+      "owner": "Acciaierie d'Italia",
+      "url": "https://www.peacelink.it/editoriale/docs/5866.pdf",
+      "license": "licenza non dichiarata: si cita il dato"
+    },
+    {
+      "id": "dlgs155",
+      "label": "D.Lgs. 155/2010, allegato XI",
+      "owner": "Normattiva",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2010-08-13;155",
+      "license": "atto normativo"
+    },
+    {
+      "id": "arpa",
+      "label": "ARPA Puglia, dati giornalieri della qualità dell'aria",
+      "owner": "ARPA Puglia",
+      "url": "https://dati.puglia.it/ckan/dataset/dati-qualita-aria",
+      "license": "CC BY 4.0"
+    },
+    {
+      "id": "eprtr",
+      "label": "Registro europeo E-PRTR, versione 16",
+      "owner": "Agenzia europea dell'ambiente",
+      "url": "https://doi.org/10.2909/657ac3cb-affa-4295-a4a9-27b4f539adab",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "limits": "Anni senza documento vuoti, nessuna interpolazione. Acciaio: misure non del tutto omogenee tra gli anni; «cited» è un documento aziendale letto attraverso una tesi. PM10: due stazioni, non l'esposizione di chi ci vive. Emissioni: dichiarazioni del gestore. Nessun legame di causa tra le serie.",
+  "output": {
+    "path": "src/data/generated/ex-ilva-ambiente.json",
+    "bytes": 9829,
+    "sha256": "aa0be53b8ae8251baafc050a2b760e9330b17ea35549aaccd9daad8b96e9a5a4"
+  }
+}

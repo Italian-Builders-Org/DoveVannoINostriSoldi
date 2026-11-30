@@ -22,11 +22,11 @@ workflow scrive su `main`.
 
 ## Riepilogo
 
-- Artefatti nel registro: 146
+- Artefatti nel registro: 147
 - PR automatica: 11 (data bot, branch `automation/data/*`, PR)
 - solo rilevamento: 3 (controlla l'upstream, non pubblica)
 - invalidazione cache: 3 (invalida tag, non tocca gli snapshot)
-- manuale: 129 (PR umana dopo revisione)
+- manuale: 130 (PR umana dopo revisione)
 
 ## Rollback per modo
 
@@ -188,6 +188,7 @@ La revisione e il merge restano umani.
 | `ade-cinque-per-mille-source` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 scripts/etl/ade_cinque_per_mille.py --check` |
 | `ade-immobili-italia-2026` | 2023 | non dichiarato | https://www.agenziaentrate.gov.it/portale/gli-immobili-in-italia-2026 | nessuno | nessuno | manuale | `python3 scripts/etl/ade_immobili_italia_2026.py --check` |
 | `ex-ilva-stabilimento` | non dichiarato nello snapshot | non dichiarato | https://github.com/LeandroLP23/ilva-timeline | nessuno | nessuno | manuale | `python3 scripts/etl/ex_ilva_stabilimento.py --check` |
+| `ex-ilva-ambiente` | non dichiarato nello snapshot | 2026-11-30 | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 scripts/etl/ex_ilva_ambiente.py --check` |
 | `ex-ilva-costi-pubblici` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_ex_ilva_receipt` |
 
 ## Prossimo passo

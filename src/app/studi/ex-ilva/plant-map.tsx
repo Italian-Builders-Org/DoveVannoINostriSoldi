@@ -8,7 +8,7 @@ import type { PlantProps } from "@/lib/ex-ilva-plant-info";
 import { getTheme, subscribeToTheme, type Theme } from "@/lib/theme";
 
 import { createCards } from "./plant-cards";
-import { createDust, dustCount, type Emitter } from "./plant-dust";
+import { createDust, dustCount, smokeCount, type Emitter, type Yards } from "./plant-dust";
 import styles from "./plant-map.module.css";
 
 const ASSET_URL = "/mappe/ilva/stabilimento.json";
@@ -59,7 +59,8 @@ const LEGEND: LegendEntry[] = [
 /** Only what the map shows in that year. */
 export function plantLegend(year: number, theme: Theme): { color: string; label: string }[] {
   const shown = LEGEND.filter(({ from = 0, to = 9999 }) => from <= year && year <= to);
-  if (dustCount(year) > 0) shown.push({ color: "#964828", label: "Polveri (animazione illustrativa)" }, { color: "#e4e2dc", label: "Fumo dai camini (animazione illustrativa)" });
+  if (dustCount(year) > 0) shown.push({ color: "#964828", label: "Polveri (animazione illustrativa)" });
+  if (smokeCount(year) > 0) shown.push({ color: "#e4e2dc", label: "Fumo dai camini (animazione illustrativa)" });
   return shown.map(({ color, label }) => ({ color: typeof color === "string" ? color : color[theme], label }));
 }
 /** Places near the edge of the view: on a narrow map their label would be cut. */
@@ -113,6 +114,17 @@ function withReliefs(asset: PlantAsset): Collection {
 function centre(geometry: GeoJSON.Geometry): [number, number] {
   const ring = ((geometry.type === "MultiPolygon" ? geometry.coordinates[0] : (geometry as GeoJSON.Polygon).coordinates)[0]).slice(1);
   return [ring.reduce((a, p) => a + p[0], 0) / ring.length, ring.reduce((a, p) => a + p[1], 0) / ring.length];
+}
+
+function yardsOf(asset: PlantAsset): Yards {
+  const { grid, groups } = asset.reliefs;
+  const rows = groups.find((g) => g.yard === "coal")!.rows;
+  const cells = rows.reduce((sum, [i, i2]) => sum + i2 - i, 0);
+  const mean = (at: (row: (typeof rows)[number]) => number) => rows.reduce((sum, row) => sum + at(row) * (row[1] - row[0]), 0) / cells;
+  return {
+    all: centre(asset.yards.features[0].geometry),
+    coal: [grid.lon0 + mean(([i, i2]) => (i + i2) / 2) * grid.dlon, grid.lat1 - mean(([, , j]) => j + 0.5) * grid.dlat],
+  };
 }
 
 function emittersOf(asset: PlantAsset): Emitter[] {
@@ -244,7 +256,7 @@ export function PlantMap({ year }: { year: number }) {
           }
           const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, maxWidth: "260px", className: styles.popup });
           cardsRef.current = createCards(map, popup, mainParts(asset), () => yearRef.current);
-          if (canvasRef.current) dustRef.current = createDust(map, canvasRef.current, centre(asset.yards.features[0].geometry), emittersOf(asset), maplibregl.MercatorCoordinate);
+          if (canvasRef.current) dustRef.current = createDust(map, canvasRef.current, yardsOf(asset), emittersOf(asset), maplibregl.MercatorCoordinate);
           setState("ready");
         });
       } catch (error) {
@@ -308,12 +320,12 @@ export function PlantMap({ year }: { year: number }) {
   return (
     <div className={styles.frame} data-view={view} data-phase={phaseOf(year)} data-doubling={year >= 1975}>
       <div ref={containerRef} className={styles.map} role="region" aria-label={`Modello 3D dello stabilimento di Taranto nel ${year}`} data-plant-map={state} />
-      <canvas ref={canvasRef} className={styles.dust} aria-hidden="true" data-plant-dust={dust ? dustCount(year) : 0} />
+      <canvas ref={canvasRef} className={styles.dust} aria-hidden="true" data-plant-dust={dust ? dustCount(year) : 0} data-plant-smoke={dust ? smokeCount(year) : 0} />
       {state === "ready" ? (
         <div className={styles.controls}>
           <button type="button" onClick={switchView} data-view-toggle>{view === "3d" ? "Vista dall'alto" : "Vista 3D"}</button>
-          {dustCount(year) > 0 ? (
-            <button type="button" className={styles.dustToggle} aria-pressed={dust} onClick={() => setDust(!dust)} data-dust-toggle>Polveri e fumo</button>
+          {dustCount(year) + smokeCount(year) > 0 ? (
+            <button type="button" className={styles.dustToggle} aria-pressed={dust} onClick={() => setDust(!dust)} data-dust-toggle>{dustCount(year) > 0 ? "Polveri e fumo" : "Fumo"}</button>
           ) : null}
         </div>
       ) : null}

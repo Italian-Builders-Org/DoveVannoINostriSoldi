@@ -11,6 +11,7 @@ import { CATEGORY_LABELS, LEVEL_LABELS, money, type Category, type Item, type Le
 import { getTheme, subscribeToTheme, type Theme } from "@/lib/theme";
 
 import styles from "./ex-ilva.module.css";
+import { PlantData } from "./plant-data";
 import { PlantMap, plantLegend } from "./plant-map";
 import mapStyles from "./plant-map.module.css";
 import { PlantTimeline } from "./plant-timeline";
@@ -214,10 +215,12 @@ export function ExIlvaExplorer({
           l&apos;estensione dello stabilimento è quella attuale già dal 1965. Le date di
           coperture e altoforni sono spiegate nel <a href="https://ilva-timeline.vercel.app/methods.html#plants" target="_blank" rel="noreferrer">metodo di ilva-timeline</a>;
           lo spegnimento del 2026, cominciato a novembre, viene dalla <a href="https://www.avvenire.it/ex-ilva-al-via-le-operazioni-di-spegnimento-degli-altoforni_115212" target="_blank" rel="noreferrer">stampa</a>.
-          Polveri e fumo sono un&apos;animazione illustrativa: seguono i venti da nord-ovest e la produzione di acciaio, ma non misurano nulla.
+          Polveri e fumo sono un&apos;animazione illustrativa: seguono i venti da nord-ovest e l&apos;ultima produzione di acciaio documentata, ma non misurano nulla; le polveri escono solo dai parchi ancora scoperti, minerale fino al 2019 e carbone fino al 2021.
           Gli importi non hanno un luogo nello stabilimento, quindi la mappa non li distribuisce sugli impianti.
         </p>
       </figure>
+
+      <PlantData year={mapYear} lastYear={observedYear} onYear={pickYear} />
 
       <figure className={styles.figure} aria-labelledby="anni-caption">
         <figcaption id="anni-caption">

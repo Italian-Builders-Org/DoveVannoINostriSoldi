@@ -347,10 +347,13 @@ function PageSectionView({ section, view }: { section: PageSection; view: Govern
 export function GovernmentScorecardPage({ view }: { view: GovernmentScorecardV6PageView }) {
   const presentation = presentGovernmentScorecardV6View(view);
   return (
-    <main className={styles.page} id="contenuto-principale">
-      <header className={styles.hero}>
-        <span className={styles.kicker}>Pagella politico-economica</span>
+    <main className={`shell ${styles.page}`} id="contenuto-principale">
+      {/* Same page header as every other route; the card below holds only the scorecard. */}
+      <header className="page-intro">
+        <p className="eyebrow">Pagella politico-economica</p>
         <h1>{view.government.name}</h1>
+      </header>
+      <section className={styles.hero} aria-label={`Sintesi della pagella: ${view.government.name}`}>
         <ScoreSummary view={view} presentation={presentation} />
         <div className={styles.periodLine}>
           <span>
@@ -371,7 +374,7 @@ export function GovernmentScorecardPage({ view }: { view: GovernmentScorecardV6P
           <a href="#dati-e-fonti">Scarica i dati</a>
           <Link href="/governi/domande">Domande dal dibattito</Link>
         </nav>
-      </header>
+      </section>
 
       <p className={styles.disclaimer}>{view.causal_disclaimer}</p>
 

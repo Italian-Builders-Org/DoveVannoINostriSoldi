@@ -65,7 +65,7 @@
   display: inline-flex;
   width: max-content;
   padding: 3px 6px;
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   font-size: 9px;
   font-style: normal;
   font-weight: 600;

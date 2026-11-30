@@ -162,7 +162,7 @@
 .liveDot {
   width: 8px;
   height: 8px;
-  border-radius: 0;
+  border-radius: 50%;
   background: #1f8a4c;
   box-shadow: 0 0 0 3px color-mix(in srgb, #1f8a4c 22%, transparent);
 }

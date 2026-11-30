@@ -112,7 +112,7 @@
   right: -3.5px;
   width: 7px;
   height: 7px;
-  border-radius: 0;
+  border-radius: 50%;
   background: var(--atlas-accent);
   box-shadow: 0 0 0 4px var(--atlas-bg);
 }
@@ -327,7 +327,7 @@
 .yearFill {
   display: block;
   height: 100%;
-  border-radius: 0;
+  border-radius: inherit;
   background: color-mix(in srgb, var(--atlas-accent) 70%, white);
 }
 .yearMeta {

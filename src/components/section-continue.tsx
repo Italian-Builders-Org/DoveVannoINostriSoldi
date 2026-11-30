@@ -25,18 +25,19 @@ function SectionContinueWithSearch({ pathname }: Readonly<{ pathname: string }>)
 function SectionContinueContent({ pathname, search }: Readonly<{ pathname: string; search: string }>) {
   const titleId = useId();
   const next = sectionContinuation(pathname, search);
-  if (!next || next.links.length === 0) return null;
+  if (!next) return null;
+  const pages = next.section && next.links.length > 0;
   return (
     <nav className={`shell ${styles.continue}`} aria-labelledby={titleId} data-section-continue="">
-      <h2 id={titleId} className={styles.title}>Altro in {next.section.label}</h2>
+      <h2 id={titleId} className={styles.title}>{pages ? `Altro in ${next.section!.label}` : "Continua a esplorare"}</h2>
       {/* No prefetch: a section can list twenty pages, each with its own data. */}
-      <ul className={styles.links}>
+      {pages ? <ul className={styles.links}>
         {next.links.map((link) => (
           <li key={link.href}><Link prefetch={false} href={link.href}>{link.label}</Link></li>
         ))}
-      </ul>
+      </ul> : null}
       <div className={styles.sections}>
-        <h3 className={styles.sectionsTitle}>Altre sezioni</h3>
+        {pages ? <h3 className={styles.sectionsTitle}>Altre sezioni</h3> : null}
         <ul>
           {next.sections.map((section) => (
             <li key={section.href}><Link prefetch={false} href={section.href}>{section.label}</Link></li>

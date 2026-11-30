@@ -45,7 +45,7 @@
 .table thead th { color: var(--atlas-muted); font-size: var(--text-2xs); }
 
 .block { display: grid; gap: 4px; margin-top: 14px; min-width: 0; }
-.blockTitle { font-family: var(--font-heading); font-size: var(--text-2xl); font-weight: 400; letter-spacing: -.4px; }
+.blockTitle { font-family: var(--font-heading); font-size: var(--text-2xl); font-weight: 600; letter-spacing: var(--tracking-tight); }
 
 .stripAxis { display: flex; justify-content: space-between; padding: 0 15px; font-size: var(--text-2xs); color: var(--atlas-muted); font-variant-numeric: tabular-nums; }
 .groupList { display: grid; gap: 8px; }
@@ -55,7 +55,7 @@
 .groupRow:disabled { opacity: 1 !important; }
 .groupHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; }
 .groupHead strong { font-size: var(--text-md); font-weight: 600; }
-.groupSwatch { width: 10px; height: 10px; border-radius: 0; background: var(--family); align-self: center; }
+.groupSwatch { width: 10px; height: 10px; border-radius: 50%; background: var(--family); align-self: center; }
 .groupCount { font-size: var(--text-2xs); color: var(--atlas-muted); font-variant-numeric: tabular-nums; }
 .groupStats { margin-left: auto; font-size: var(--text-xs); color: var(--atlas-muted); font-variant-numeric: tabular-nums; }
 
@@ -64,7 +64,7 @@
 .stripTrack { left: 0; right: 0; top: 50%; height: 1px; background: var(--atlas-faint); }
 .whisker { top: 50%; height: 2px; margin-top: -1px; background: color-mix(in srgb, var(--family, var(--atlas-muted)) 70%, var(--atlas-ink)); }
 .box { top: 50%; height: 18px; margin-top: -9px; border-radius: 0; background: color-mix(in srgb, var(--family, var(--atlas-muted)) 22%, transparent); border: 1px solid color-mix(in srgb, var(--family, var(--atlas-muted)) 80%, var(--atlas-ink)); }
-.dot { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 0; background: var(--family, var(--atlas-muted)); opacity: .6; }
+.dot { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--family, var(--atlas-muted)); opacity: .6; }
 .boxMedian { top: 50%; width: 2px; height: 22px; margin: -11px 0 0 -1px; border-radius: 0; background: var(--atlas-ink); }
 .boxMean { top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; transform: rotate(45deg); background: var(--atlas-raised); border: 2px solid var(--atlas-ink); }
 

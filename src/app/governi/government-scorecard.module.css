@@ -1,11 +1,11 @@
+/* The site shell sets width and gutters, as on every other page. */
 .page {
-  width: min(1180px, calc(100% - 32px));
-  margin: 0 auto;
-  padding: 24px 0 80px;
+  padding-block: var(--space-6) 80px;
   overflow-wrap: anywhere;
 }
 
 .hero {
+  margin-top: var(--space-4);
   padding: 20px;
   color: var(--color-text);
   background: var(--color-raised);
@@ -948,7 +948,7 @@
   font-size: var(--text-2xs);
   background: var(--color-raised);
   border: 1px solid var(--color-neutral-600);
-  border-radius: 0;
+  border-radius: 50%;
 }
 
 .chartEvents a {

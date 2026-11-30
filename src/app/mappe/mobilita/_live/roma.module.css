@@ -284,7 +284,7 @@
   flex: 0 0 auto;
   width: 9px;
   height: 9px;
-  border-radius: 0;
+  border-radius: 50%;
   background: var(--live-stale);
 }
 
@@ -297,7 +297,7 @@
   content: "";
   position: absolute;
   inset: -4px;
-  border-radius: 0;
+  border-radius: 50%;
   border: 2px solid var(--live-fresh);
   opacity: 0;
   animation: pulse 2s var(--ease-out) infinite;
@@ -580,7 +580,7 @@
   display: inline-block;
   width: 9px;
   height: 9px;
-  border-radius: 0;
+  border-radius: 50%;
   background: var(--live-fresh);
   flex: 0 0 auto;
 }
@@ -783,7 +783,7 @@
   width: 11px;
   height: 11px;
   margin-top: -5.5px;
-  border-radius: 0;
+  border-radius: 50%;
   border: 2.5px solid var(--live-accent);
   background: var(--color-raised);
   box-sizing: border-box;
@@ -959,7 +959,7 @@
 .delayDot {
   width: 9px;
   height: 9px;
-  border-radius: 0;
+  border-radius: 50%;
   flex: 0 0 auto;
 }
 

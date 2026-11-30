@@ -75,7 +75,7 @@
 .pulse {
   width: 0.55rem;
   height: 0.55rem;
-  border-radius: 0;
+  border-radius: 50%;
   background: var(--color-accent-700);
   box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent-700) 55%, transparent);
   animation: pulse 2.4s ease-out infinite;

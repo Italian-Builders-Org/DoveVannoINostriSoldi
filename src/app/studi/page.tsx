@@ -42,7 +42,7 @@ export default function StudiesPage() {
               : paper.pdfUrl;
             return (
               <article className={styles.card} key={paper.slug} id={paper.slug}>
-                <p className={styles.eyebrow}>Paper di ricerca · Versione {paper.version}</p>
+                <p className={styles.eyebrow}>Versione {paper.version}</p>
                 <h3>{paper.webPath ? <Link href={paper.webPath}>{paper.title}</Link> : paper.title}</h3>
                 <p className={styles.meta}>
                   {paper.authors.join(", ")} · Pubblicato il{" "}
@@ -56,7 +56,7 @@ export default function StudiesPage() {
                 </p>
                 <div className={styles.actions}>
                   {paper.webPath && (
-                    <Link href={paper.webPath} className="btn btn-primary">
+                    <Link href={paper.webPath} className="btn btn-secondary">
                       Leggi lo studio
                     </Link>
                   )}
@@ -86,7 +86,7 @@ export default function StudiesPage() {
           </h3>
           <p>{stateBudgetReport.summary}</p>
           <div className={styles.actions}>
-            <Link href={`/studi/${stateBudgetReport.slug}`} className="btn btn-primary">
+            <Link href={`/studi/${stateBudgetReport.slug}`} className="btn btn-secondary">
               Leggi l&apos;analisi
             </Link>
             <a href={stateBudgetReport.pdfPath} download>
@@ -104,7 +104,7 @@ export default function StudiesPage() {
             ipotesi e il confronto con Francia, Germania, Spagna, Stati Uniti e Norvegia.
           </p>
           <div className={styles.actions}>
-            <Link href="/studi/exit-tax" className="btn btn-primary">
+            <Link href="/studi/exit-tax" className="btn btn-secondary">
               Leggi lo studio
             </Link>
           </div>
@@ -119,7 +119,7 @@ export default function StudiesPage() {
             di gettito dichiarati come ipotesi e il confronto con Svizzera, Norvegia, Spagna e Francia.
           </p>
           <div className={styles.actions}>
-            <Link href="/studi/patrimoniale" className="btn btn-primary">
+            <Link href="/studi/patrimoniale" className="btn btn-secondary">
               Leggi lo studio
             </Link>
           </div>
@@ -134,7 +134,7 @@ export default function StudiesPage() {
             una per una sulle fonti ufficiali.
           </p>
           <div className={styles.actions}>
-            <Link href="/studi/costo-magistratura" className="btn btn-primary">
+            <Link href="/studi/costo-magistratura" className="btn btn-secondary">
               Leggi lo studio
             </Link>
           </div>
@@ -156,7 +156,7 @@ export default function StudiesPage() {
               </h3>
               <p>{report.teaser}</p>
               <div className={styles.actions}>
-                <Link href={report.href} className="btn btn-primary">
+                <Link href={report.href} className="btn btn-secondary">
                   Leggi l&apos;edizione
                 </Link>
               </div>

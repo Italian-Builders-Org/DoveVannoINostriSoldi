@@ -276,13 +276,13 @@
 
 .fill {
   height: 100%;
-  border-radius: 0;
+  border-radius: inherit;
   background: var(--color-accent-700);
 }
 
 .fillMuted {
   height: 100%;
-  border-radius: 0;
+  border-radius: inherit;
   background: var(--color-neutral-500);
 }
 

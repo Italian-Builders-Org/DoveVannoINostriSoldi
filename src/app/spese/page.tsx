@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import IntegratedSectionPreview from "@/components/integrated-section-preview";
 import { PeriodSelector } from "@/components/period-selector";
 import { billions, compactEuro, exactEuro, fromJanuaryTo, integer, percent, longDate } from "@/lib/format";
-import { PASS_THROUGH_TITLE_CODE, siopeTitleCopy } from "@/lib/siope-titles";
+import { officialAddsInformation, PASS_THROUGH_TITLE_CODE, siopeTitleCopy } from "@/lib/siope-titles";
 import {
   availableSiopeYears,
   completedMonths,
@@ -153,7 +153,7 @@ export default async function MoneyPage({
                 <div className={styles.titleHead}>
                   <h3>
                     {title.copy.name}
-                    <small> · {title.copy.official}</small>
+                    {officialAddsInformation(title.copy) ? <small> · {title.copy.official}</small> : null}
                   </h3>
                   <b>
                     {compactEuro(title.value)} · {percent(title.share)}

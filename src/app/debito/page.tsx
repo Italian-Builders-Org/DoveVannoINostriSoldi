@@ -289,7 +289,7 @@ export default function PublicDebtPage() {
         <div className={styles.provenanceNotes}>
           <p>{data.measurement.transformation}</p>
           <p>Attribuzioni: {data.sources.bancaditalia.attribution} {data.sources.eurostat.attribution}</p>
-          <p>Quote, variazioni e riconciliazioni sono elaborazioni dichiarate di DoveVannoINostriSoldi; i dati recenti possono essere provvisori e soggetti a revisione.</p>
+          <p>Quote, variazioni e riconciliazioni sono elaborazioni dichiarate di DoveVannoINostriSoldi.</p>
           {data.caveats.map((item) => <p key={item}>{item}</p>)}
         </div>
       </section>

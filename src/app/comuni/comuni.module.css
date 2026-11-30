@@ -61,7 +61,7 @@
 .chromeSearch input {
   min-height: 44px;
   border: 1px solid var(--color-neutral-400);
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   background: var(--color-raised);
   padding: 0 var(--space-3);
   width: 100%;
@@ -69,7 +69,7 @@
 .chromeSearch button {
   min-height: 44px;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   padding: 0 var(--space-4);
   background: var(--color-accent-700);
   color: var(--color-raised);
@@ -131,7 +131,7 @@
   border: 1px solid var(--color-neutral-400);
   background: transparent;
   color: var(--color-text);
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   padding: 0 var(--space-3);
   display: inline-flex; align-items: center; gap: var(--space-2);
   font-size: var(--text-xs); font-weight: 600; text-decoration: none;
@@ -241,7 +241,7 @@
   padding: 0 var(--space-4);
   background: var(--color-accent-700); color: var(--color-raised) !important;
   font-weight: 600; font-size: var(--text-md); text-decoration: none;
-  border-radius: 0;
+  border-radius: var(--radius-sm);
 }
 .compareAction:hover { background: var(--color-accent-800); }
 .changeComune {

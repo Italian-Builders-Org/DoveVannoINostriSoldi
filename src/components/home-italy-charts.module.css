@@ -204,7 +204,7 @@
   position: absolute;
   width: 7px;
   height: 7px;
-  border-radius: 0;
+  border-radius: 50%;
   background: var(--color-raised);
   border: 1.5px solid var(--chart-category-teal);
   transform: translate(-50%, -50%);

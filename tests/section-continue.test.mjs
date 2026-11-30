@@ -5,7 +5,7 @@ import "./helpers/register-ts-alias.mjs";
 // Every page of a section ends with the same "where next" block: the other pages of that
 // section, then the other sections. It is built from PRIMARY_NAV, so it never drifts from
 // the header menu and the breadcrumb picker.
-const { sectionContinuation, PRIMARY_NAV } = await import("../src/lib/site-navigation.ts");
+const { sectionContinuation, standaloneCrumb, PRIMARY_NAV } = await import("../src/lib/site-navigation.ts");
 
 test("a section page lists its siblings, never itself, then the other sections", () => {
   const next = sectionContinuation("/debito", "");
@@ -29,8 +29,24 @@ test("a query-backed sibling is the current page only when its query is selected
   assert.ok(employees.includes("/imprese"));
 });
 
-test("home, immersive surfaces and pages outside every section get no block", () => {
-  for (const path of ["/", "/politici", "/politici/europa", "/comuni", "/comuni/roma", "/mappe/mobilita", "/assistente", "/cerca", "/privacy"]) {
+test("home, search, the assistant and immersive surfaces get no block", () => {
+  for (const path of ["/", "/politici", "/politici/europa", "/comuni", "/comuni/roma", "/mappe/mobilita", "/assistente", "/cerca"]) {
     assert.equal(sectionContinuation(path, ""), null, path);
   }
+});
+
+test("pages outside a section still end with every section to explore", () => {
+  for (const path of ["/studi", "/studi/patrimoniale", "/mcp", "/privacy"]) {
+    const next = sectionContinuation(path, "");
+    assert.ok(next, path);
+    assert.equal(next.section, null, path);
+    assert.deepEqual(next.links, [], path);
+    assert.equal(next.sections.length, PRIMARY_NAV.filter((item) => item.href !== "/" && item.children?.length).length, path);
+  }
+});
+
+test("a menu entry without sub-pages names its own trail instead of the generic fallback", () => {
+  assert.deepEqual(standaloneCrumb("/studi"), { label: "Studi", href: null });
+  assert.deepEqual(standaloneCrumb("/studi/patrimoniale"), { label: "Studi", href: "/studi" });
+  assert.deepEqual(standaloneCrumb("/mcp"), { label: "MCP", href: null });
 });

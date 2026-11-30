@@ -50,7 +50,8 @@ test("every page offers the rest of its section without the header menu", async 
   ]);
   assert.match(layout, /<SectionNav \/>/);
   assert.match(component, /activeNavSection/);
-  assert.match(component, /isNavChildActive/);
+  // The current page comes from the shared helper (behaviour in tests/section-continue.test.mjs).
+  assert.match(component, /currentNavHref/);
   // The home and the assistant keep the viewport free of section chrome.
   assert.match(component, /if \(pathname === "\/"\) return null;/);
   assert.match(component, /pathname === "\/assistente"/);

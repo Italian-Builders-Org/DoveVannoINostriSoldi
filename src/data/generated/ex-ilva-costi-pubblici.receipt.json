@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "documentPath": "src/data/generated/ex-ilva-costi-pubblici.json",
-  "codeSha": "033ddafe5a7210efc79d84d072b744936904e167",
-  "sourceSha256": "93791c8d801474351c180179096d95593b6639c0899baac3b0c698f3a2e0a841",
-  "sourceBytes": 33224,
+  "codeSha": "899641b0b27cd7c4ec77ebcb0e5a7500c0d37063",
+  "sourceSha256": "ddf62c4fe179db42fc329a8b4ff9a1f54312673860a0ca73e92207cfa6ee69d4",
+  "sourceBytes": 34407,
   "version": "2026.1"
 }

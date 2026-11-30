@@ -5,13 +5,13 @@
   padding-block: var(--space-3);
   border-block: 1px solid var(--color-neutral-300);
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
 
 .period strong {
   color: var(--color-text);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .summary {
@@ -33,15 +33,15 @@
 .definitions dt,
 .provenance dt {
   color: var(--color-neutral-600);
-  font-size: 11px;
-  letter-spacing: .07em;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .summary dd {
   margin: 5px 0 0;
   font-family: var(--font-heading);
-  font-size: 21px;
+  font-size: var(--text-2xl);
   font-weight: var(--font-heading-weight);
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
@@ -53,7 +53,7 @@
   display: block;
   margin-top: 4px;
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 .coverageNote,
@@ -63,7 +63,7 @@
   margin: var(--space-3) 0 0;
   max-width: 100ch;
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .levelTabs {
@@ -81,8 +81,8 @@
   border: 1px solid var(--color-neutral-300);
   color: var(--color-neutral-700);
   background: var(--color-raised);
-  font-size: 13px;
-  font-weight: 650;
+  font-size: var(--text-sm);
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -90,9 +90,9 @@
 
 .levelTabs a[aria-current="page"] {
   position: relative;
-  border-color: var(--color-text);
-  color: var(--color-raised);
-  background: var(--color-text);
+  border-color: var(--color-selected-bg);
+  color: var(--color-selected-text);
+  background: var(--color-selected-bg);
 }
 
 .filters {
@@ -111,9 +111,9 @@
 
 .filters label > span {
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
-  letter-spacing: .07em;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
@@ -135,7 +135,7 @@
 .resultsHeader p {
   margin: 0;
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .resultsHeader > span {
@@ -143,7 +143,7 @@
   padding: 3px 9px;
   border: 1px solid var(--color-neutral-300);
   color: var(--color-neutral-700);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -156,7 +156,7 @@
 .scrollHint {
   margin: 0 0 var(--space-2);
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 .table { min-width: 1220px; }
@@ -180,14 +180,14 @@
 }
 
 .metricValue > span {
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .metricValue small {
   margin-top: 2px;
   color: var(--color-neutral-600);
-  font-size: 10px;
+  font-size: var(--text-2xs);
   font-weight: 400;
   white-space: nowrap;
 }
@@ -198,7 +198,7 @@
   border: 1px solid var(--color-warning-border);
   color: var(--color-warning);
   background: var(--color-warning-bg);
-  font-size: 10px;
+  font-size: var(--text-2xs);
   font-style: normal;
   font-weight: 600;
   white-space: nowrap;
@@ -231,7 +231,7 @@
 
 .pagination > span {
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -259,7 +259,7 @@
 .provenance dd {
   margin: 3px 0 0;
   color: var(--color-neutral-800);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .provenance > p { margin: 0 0 var(--space-3); color: var(--color-neutral-800); }

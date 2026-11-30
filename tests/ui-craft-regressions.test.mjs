@@ -334,8 +334,8 @@ test("footer: touch targets reach 44px and social glyphs align with the text edg
 test("home cards share one label style and one footer link style", async () => {
   const [pathways, home] = await Promise.all([source("../src/components/home-pathways.module.css"), source("../src/app/home.module.css")]);
   assert.match(pathways, /\.previewHeader h3 \{ margin: 0; font: inherit; color: inherit; \}/);
-  assert.match(home, /\.anomaliesHeader h3 \{[^}]*font-size: 13px; font-weight: 500;[^}]*color: var\(--color-neutral-600\);/);
-  const link = /font-size: 14px; font-weight: 600; color: var\(--color-accent-700\);/;
+  assert.match(home, /\.anomaliesHeader h3 \{[^}]*font-size: var\(--text-sm\); font-weight: 500;[^}]*color: var\(--color-neutral-600\);/);
+  const link = /font-size: var\(--text-md\); font-weight: 600; color: var\(--color-accent-700\);/;
   assert.match(pathways.match(/\.previewLink \{[^}]*\}/)[0], link);
   assert.match(home.match(/\.anomaliesLink \{[^}]*\}/)[0], link);
   assert.match(pathways.match(/\.institutionLinks a \{[^}]*\}/)[0], /font-weight: 600;/);
@@ -371,6 +371,6 @@ test("the current breadcrumb reads the same on every page and page intros share 
   // /cerca and /dvns-index print the current crumb as a span: it must match
   // the section picker (body colour, 600), not the grey links before it.
   assert.match(nav, /\.breadcrumb \[aria-current="page"\] \{[^}]*color: var\(--color-text\);[^}]*font-weight: 600;/);
-  assert.match(css, /\.page-intro p \{[^}]*margin: 12px 0 0;[^}]*font-size: 16px;/);
+  assert.match(css, /\.page-intro p \{[^}]*margin: 12px 0 0;[^}]*font-size: var\(--text-lg\);/);
   assert.match(css, /\.page > \.page-intro \{[^}]*margin-bottom: var\(--space-2\);/);
 });

@@ -34,29 +34,26 @@
 }
 
 .kicker {
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
   margin: 0;
-  color: var(--boards-muted);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .title {
   margin: 0.25rem 0 0;
-  font-size: 1.35rem;
+  font-size: var(--text-2xl);
   letter-spacing: -0.02em;
 }
 
 .meta {
   margin: 0.35rem 0 0;
   color: var(--boards-muted);
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
 }
 
 .link {
   color: var(--boards-muted);
   text-decoration: none;
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   align-self: start;
 }
 
@@ -82,7 +79,7 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   border: 1px solid var(--boards-line);
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--boards-tile);
   border-inline-start: 2px solid var(--tile-accent, var(--boards-accent));
   overflow: hidden;
@@ -100,14 +97,14 @@
   gap: 0.5rem;
   padding: 0.55rem 0.7rem;
   border-bottom: 1px solid var(--boards-line);
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
 }
 
 .tileHeader span {
   color: var(--boards-muted);
   text-transform: uppercase;
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-caps);
 }
 
 .tileBody {
@@ -118,7 +115,7 @@
 .richText {
   margin: 0;
   padding: 0.55rem 0.7rem;
-  font-size: 1rem;
+  font-size: var(--text-lg);
   line-height: 1.35;
   overflow: visible;
   height: auto;
@@ -142,6 +139,6 @@
 .footer {
   padding: 0.85rem 1.25rem 1.5rem;
   color: var(--boards-muted);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   border-top: 1px solid var(--boards-line);
 }

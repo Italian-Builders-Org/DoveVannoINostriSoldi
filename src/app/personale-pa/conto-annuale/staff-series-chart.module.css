@@ -12,9 +12,9 @@
 .chartTooltip {
   padding: 0.65rem 0.75rem;
   border: 1px solid var(--color-neutral-300);
-  border-radius: 0.5rem;
+  border-radius: 0;
   background: var(--color-raised);
-  font-size: 0.92rem;
+  font-size: var(--text-md);
 }
 
 .chartTooltip dl {
@@ -24,9 +24,9 @@
 }
 
 .chartTooltip dt {
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-caps);
   color: var(--color-neutral-600);
 }
 
@@ -41,7 +41,7 @@
   gap: 0.75rem 1.25rem;
   margin-top: 0.75rem;
   color: var(--text-muted);
-  font-size: 0.92rem;
+  font-size: var(--text-md);
 }
 
 .legendPermanent,
@@ -51,7 +51,7 @@
   height: 0.2rem;
   margin-right: 0.35rem;
   vertical-align: middle;
-  border-radius: 1px;
+  border-radius: 0;
 }
 
 .legendPermanent {

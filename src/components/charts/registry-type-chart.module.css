@@ -24,15 +24,15 @@
   grid-area: label;
   min-width: 0;
   color: var(--color-neutral-800);
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
 .value {
   grid-area: value;
   color: var(--color-text);
-  font-size: 13px;
-  font-weight: 650;
+  font-size: var(--text-sm);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 /* Square ends: a quantity bar, not a pill. */
@@ -52,7 +52,7 @@
   max-width: 760px;
   margin-top: var(--space-3);
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.5;
 }
 
@@ -62,6 +62,6 @@
   place-items: center;
   padding: 30px;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   text-align: center;
 }

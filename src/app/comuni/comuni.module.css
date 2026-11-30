@@ -7,7 +7,7 @@
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.55;
 }
 .immersivePage *, .immersivePage *::before, .immersivePage *::after { box-sizing: border-box; }
@@ -22,7 +22,7 @@
 .skipLink {
   position: fixed; left: var(--space-2); top: -100px; z-index: 100;
   padding: 10px 14px; background: var(--color-accent-800); color: var(--color-raised) !important;
-  font-weight: 700;
+  font-weight: 600;
 }
 .skipLink:focus { top: var(--space-2); }
 
@@ -38,11 +38,12 @@
 }
 .brandLockup { display: flex; align-items: center; gap: var(--space-3); flex: 0 0 auto; }
 .immersiveBrand {
-  font-size: 16px; font-weight: 800; letter-spacing: -.4px; text-decoration: none;
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  font-size: var(--text-lg); font-weight: 600; letter-spacing: -.4px; text-decoration: none;
   color: var(--color-text);
 }
 .brandSeparator { height: 18px; width: 1px; background: var(--color-neutral-300); }
-.brandTitle { font-size: 13px; font-weight: 600; color: var(--color-neutral-600); }
+.brandTitle { font-size: var(--text-sm); font-weight: 600; color: var(--color-neutral-600); }
 
 .searchWrap {
   position: relative;
@@ -60,7 +61,7 @@
 .chromeSearch input {
   min-height: 44px;
   border: 1px solid var(--color-neutral-400);
-  border-radius: var(--radius-sm);
+  border-radius: 0;
   background: var(--color-raised);
   padding: 0 var(--space-3);
   width: 100%;
@@ -68,11 +69,11 @@
 .chromeSearch button {
   min-height: 44px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 0;
   padding: 0 var(--space-4);
-  background: var(--color-accent);
-  color: var(--color-on-strong);
-  font-weight: 700;
+  background: var(--color-accent-700);
+  color: var(--color-raised);
+  font-weight: 600;
   white-space: nowrap;
 }
 .searchWrap:target .chromeSearch input,
@@ -110,12 +111,12 @@
   background: var(--color-surface);
   border-color: var(--color-neutral-200);
 }
-.searchSuggestion strong { font-size: 14px; }
-.searchSuggestion span { color: var(--color-neutral-600); font-size: 12px; }
+.searchSuggestion strong { font-size: var(--text-md); }
+.searchSuggestion span { color: var(--color-neutral-600); font-size: var(--text-xs); }
 .searchEmpty {
   padding: var(--space-3);
   color: var(--color-neutral-600);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .homeLinkLabel { white-space: nowrap; }
 
@@ -130,10 +131,10 @@
   border: 1px solid var(--color-neutral-400);
   background: transparent;
   color: var(--color-text);
-  border-radius: var(--radius-sm);
+  border-radius: 0;
   padding: 0 var(--space-3);
   display: inline-flex; align-items: center; gap: var(--space-2);
-  font-size: 12px; font-weight: 600; text-decoration: none;
+  font-size: var(--text-xs); font-weight: 600; text-decoration: none;
 }
 .immersiveActions :global(.header-action) { width: 44px; padding: 0; justify-content: center; }
 .immersiveActions :global(.theme-toggle) {
@@ -157,9 +158,9 @@
   background: var(--color-raised);
   box-shadow: var(--shadow-md);
   z-index: 80;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
-.sourcesPanel h2 { font-size: 18px; margin-bottom: var(--space-3); }
+.sourcesPanel h2 { font-size: var(--text-xl); margin-bottom: var(--space-3); }
 .sourcesPanel ul { display: grid; gap: var(--space-3); margin: var(--space-4) 0; }
 .sourcesPanel li {
   color: var(--color-neutral-700);
@@ -179,11 +180,11 @@
 }
 
 .sectionLabel {
-  font-size: 11px; font-weight: 700; letter-spacing: .08em;
+  font-size: var(--text-2xs); font-weight: 600; letter-spacing: var(--tracking-caps);
   text-transform: uppercase; color: var(--color-neutral-600);
   margin-bottom: var(--space-2);
 }
-.searchHint { color: var(--color-neutral-600); font-size: 13px; margin-bottom: var(--space-4); }
+.searchHint { color: var(--color-neutral-600); font-size: var(--text-sm); margin-bottom: var(--space-4); }
 .resultList, .featuredGrid { display: grid; gap: var(--space-2); }
 .featuredGrid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); margin-top: var(--space-4); }
 .featuredBlock { margin-top: var(--space-5); }
@@ -198,7 +199,7 @@
 .resultList a:hover, .featuredGrid a:hover {
   border-color: color-mix(in srgb, var(--color-accent-700) 40%, var(--color-neutral-300));
 }
-.resultList span, .featuredGrid span { color: var(--color-neutral-600); font-size: 12px; }
+.resultList span, .featuredGrid span { color: var(--color-neutral-600); font-size: var(--text-xs); }
 
 /* —— Dossier ——
  * Editorial layout: hairlines instead of boxes, one data colour
@@ -217,18 +218,18 @@
   border-bottom: 1px solid var(--color-text);
 }
 .pageHeadText { min-width: 0; flex: 1 1 320px; display: grid; gap: 6px; }
-.pageEyebrow { font-size: 13px; color: var(--color-neutral-600); }
+.pageEyebrow { font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600); }
 .pageTitle {
   font-family: var(--font-heading);
-  font-weight: 700;
+  font-weight: 600;
   font-size: clamp(36px, 6vw, 64px);
   letter-spacing: -.035em;
   line-height: 1;
   overflow-wrap: anywhere;
 }
-.pageMeta { color: var(--color-neutral-700); font-size: 15px; line-height: 1.5; margin-top: 6px; }
+.pageMeta { color: var(--color-neutral-700); font-size: var(--text-lg); line-height: 1.5; margin-top: 6px; }
 .idCodes {
-  font-size: 12px; color: var(--color-neutral-600);
+  font-size: var(--text-xs); color: var(--color-neutral-600);
   font-variant-numeric: tabular-nums; letter-spacing: .01em;
 }
 .headActions {
@@ -238,11 +239,11 @@
 .compareAction {
   display: inline-flex; align-items: center; min-height: 44px;
   padding: 0 var(--space-4);
-  background: var(--color-text); color: var(--color-raised) !important;
-  font-weight: 650; font-size: 14px; text-decoration: none;
-  border-radius: var(--radius-sm);
+  background: var(--color-accent-700); color: var(--color-raised) !important;
+  font-weight: 600; font-size: var(--text-md); text-decoration: none;
+  border-radius: 0;
 }
-.compareAction:hover { background: var(--chart-data-primary); }
+.compareAction:hover { background: var(--color-accent-800); }
 .changeComune {
   white-space: nowrap;
   min-height: 44px;
@@ -253,7 +254,7 @@
 }
 .textLink {
   color: var(--color-text) !important;
-  font-weight: 600; font-size: 14px;
+  font-weight: 600; font-size: var(--text-md);
   text-decoration: underline; text-decoration-color: var(--color-neutral-400);
   text-underline-offset: 4px;
   min-height: 44px; display: inline-flex; align-items: center;
@@ -283,7 +284,7 @@
   align-items: center;
   color: var(--color-neutral-700);
   text-decoration: none;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   white-space: nowrap;
   border-bottom: 2px solid transparent;
@@ -303,11 +304,11 @@
 .heroTitle, .sectionTitle {
   font-family: var(--font-heading);
   font-size: clamp(22px, 2.6vw, 28px);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -.02em;
   line-height: 1.2;
 }
-.heroLead { color: var(--color-neutral-700); font-size: 14px; line-height: 1.6; max-width: 62ch; }
+.heroLead { color: var(--color-neutral-700); font-size: var(--text-md); line-height: 1.6; max-width: 62ch; }
 .heroFacts { display: grid; border-top: 1px solid var(--color-text); }
 .heroFacts > div {
   display: grid;
@@ -317,13 +318,13 @@
   padding: 14px 0;
   border-bottom: 1px solid var(--color-neutral-300);
 }
-.heroFacts dt { grid-area: label; font-size: 14px; font-weight: 600; }
+.heroFacts dt { grid-area: label; font-size: var(--text-md); font-weight: 600; }
 .heroFacts dd {
   grid-area: value; align-self: center; margin: 0;
-  font-size: clamp(20px, 2.2vw, 26px); font-weight: 700; letter-spacing: -.02em;
+  font-size: clamp(20px, 2.2vw, 26px); font-weight: 600; letter-spacing: -.02em;
   font-variant-numeric: tabular-nums; text-align: right;
 }
-.heroFacts small { grid-area: note; font-size: 12px; color: var(--color-neutral-600); }
+.heroFacts small { grid-area: note; font-size: var(--text-xs); color: var(--color-neutral-600); }
 
 /* Radar */
 .radarFigure { display: grid; gap: var(--space-3); justify-items: center; width: 100%; }
@@ -348,15 +349,15 @@
   display: flex; flex-direction: column; justify-content: center;
   text-align: center;
   color: var(--color-text);
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.25;
   pointer-events: none;
 }
 /* Sizes are in viewBox units (840 wide): about 0.8x on desktop. */
-.radarAxisLabel strong { display: block; font-size: 17px; font-weight: 650; margin-bottom: 2px; }
-.radarAxisIndex { color: var(--color-neutral-600); font-weight: 700; }
-.radarAxisLabel span { color: var(--color-neutral-600); font-size: 14px; }
-.radarLegend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; font-size: 13px; color: var(--color-neutral-700); }
+.radarAxisLabel strong { display: block; font-size: var(--text-xl); font-weight: 600; margin-bottom: 2px; }
+.radarAxisIndex { color: var(--color-neutral-600); font-weight: 600; }
+.radarAxisLabel span { color: var(--color-neutral-600); font-size: var(--text-md); }
+.radarLegend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; font-size: var(--text-sm); color: var(--color-neutral-700); }
 .radarLegend span { display: inline-flex; align-items: center; gap: 8px; }
 .legendSelf, .legendPeer { display: inline-block; width: 22px; height: 0; }
 .legendSelf { border-top: 3px solid var(--chart-data-primary); }
@@ -366,7 +367,7 @@
 /* Distance from the median: one row per axis. */
 .distance { display: grid; gap: var(--space-4); scroll-margin-top: 120px; }
 .sectionHead { display: grid; gap: 8px; max-width: 760px; }
-.sectionHead p { color: var(--color-neutral-700); font-size: 14px; line-height: 1.6; }
+.sectionHead p { color: var(--color-neutral-700); font-size: var(--text-md); line-height: 1.6; }
 .indicatorList { display: grid; border-top: 1px solid var(--color-text); }
 .indicatorRow {
   display: grid;
@@ -377,27 +378,27 @@
   border-bottom: 1px solid var(--color-neutral-300);
 }
 .indicatorIndex {
-  font-size: 13px; font-weight: 700; color: var(--color-neutral-600);
+  font-size: var(--text-sm); font-weight: 600; color: var(--color-neutral-600);
   font-variant-numeric: tabular-nums; padding-top: 2px;
 }
-.indicatorText h3 { font-size: 16px; font-weight: 650; line-height: 1.3; }
-.indicatorMeaning { color: var(--color-neutral-700); font-size: 13px; line-height: 1.55; margin-top: 4px; max-width: 62ch; }
-.indicatorNote { color: var(--color-neutral-600); font-size: 12px; line-height: 1.5; margin-top: 4px; }
+.indicatorText h3 { font-size: var(--text-lg); font-weight: 600; line-height: 1.3; }
+.indicatorMeaning { color: var(--color-neutral-700); font-size: var(--text-sm); line-height: 1.55; margin-top: 4px; max-width: 62ch; }
+.indicatorNote { color: var(--color-neutral-600); font-size: var(--text-xs); line-height: 1.5; margin-top: 4px; }
 .indicatorValues { display: grid; gap: 2px; font-variant-numeric: tabular-nums; }
-.indicatorValues strong { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
-.indicatorValues span { font-size: 13px; color: var(--color-neutral-600); }
+.indicatorValues strong { font-size: var(--text-xl); font-weight: 600; letter-spacing: -.01em; }
+.indicatorValues span { font-size: var(--text-sm); color: var(--color-neutral-600); }
 .indexCell { display: grid; gap: 8px; padding-top: 4px; }
 /* Diverging bar: the centre is 100 (median), the scale is capped at 0-200. */
 .indexBar { position: relative; display: block; height: 10px; background: var(--color-neutral-200); }
 .indexMid { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--color-text); }
 .indexFill { position: absolute; top: 0; bottom: 0; background: var(--chart-data-primary); }
-.statusText { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.statusText { font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
 .statusNear { color: var(--color-neutral-700); }
 .statusAway { color: var(--color-text); }
 .statusFar { color: var(--color-text); }
 .statusMissing { color: var(--color-neutral-600); font-weight: 400; }
 .distanceFoot a {
-  font-weight: 650; font-size: 14px; color: var(--color-text);
+  font-weight: 600; font-size: var(--text-md); color: var(--color-text);
   text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--color-neutral-400);
 }
 
@@ -417,11 +418,11 @@
   scroll-margin-top: 120px;
   align-content: start;
 }
-.panel h3 { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.panel h3 { font-size: var(--text-xl); font-weight: 600; letter-spacing: -.01em; }
 .panelHead { display: flex; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; }
-.panelTag { font-size: 13px; color: var(--color-neutral-600); }
-.panelLead { color: var(--color-neutral-700); font-size: 14px; line-height: 1.6; max-width: 70ch; }
-.panelSubhead { font-size: 14px; font-weight: 650; margin-top: var(--space-2); }
+.panelTag { font-size: var(--text-sm); color: var(--color-neutral-600); }
+.panelLead { color: var(--color-neutral-700); font-size: var(--text-md); line-height: 1.6; max-width: 70ch; }
+.panelSubhead { font-size: var(--text-md); font-weight: 600; margin-top: var(--space-2); }
 
 .bandChart { display: grid; gap: 6px; }
 .bandChart li {
@@ -430,19 +431,19 @@
   gap: var(--space-3);
   align-items: center;
   font-variant-numeric: tabular-nums;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .bandChart strong { font-weight: 500; color: var(--color-neutral-700); }
 .bandChart b { text-align: right; font-weight: 600; }
 .bandTrack { display: block; height: 12px; background: var(--color-neutral-100); }
 .bandTrack > span { display: block; height: 100%; width: var(--share); min-width: 2px; background: var(--chart-data-primary); }
-.sourceInline { color: var(--color-neutral-600); font-size: 12px; line-height: 1.5; }
+.sourceInline { color: var(--color-neutral-600); font-size: var(--text-xs); line-height: 1.5; }
 .sourceInline a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-.emptyNote { color: var(--color-neutral-600); font-size: 14px; line-height: 1.55; }
+.emptyNote { color: var(--color-neutral-600); font-size: var(--text-md); line-height: 1.55; }
 
 .mixLayout { display: grid; gap: var(--space-3); }
-.mixTotal { font-size: clamp(26px, 3vw, 34px); font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.mixTotal small { font-size: 13px; font-weight: 500; color: var(--color-neutral-600); letter-spacing: 0; }
+.mixTotal { font-size: clamp(26px, 3vw, 34px); font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.mixTotal small { font-size: var(--text-sm); font-weight: 500; color: var(--color-neutral-600); letter-spacing: 0; }
 .mixBar { display: flex; height: 14px; background: var(--color-neutral-100); overflow: hidden; }
 .mixBar span { display: block; height: 100%; background: var(--chart-data-primary); border-right: 2px solid var(--color-bg); }
 .mixBar span[data-tone="1"], .mixSwatch[data-tone="1"] { background: var(--color-accent-800); }
@@ -458,11 +459,11 @@
 .spendingList li { padding: 12px 0; border-bottom: 1px solid var(--color-divider); }
 .spendingRow {
   display: flex; justify-content: space-between; gap: var(--space-3);
-  font-variant-numeric: tabular-nums; font-size: 14px;
+  font-variant-numeric: tabular-nums; font-size: var(--text-md);
 }
 .spendingRow strong { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
 .spendingRow span { white-space: nowrap; color: var(--color-neutral-700); }
-.spendingList p { color: var(--color-neutral-600); font-size: 12px; line-height: 1.5; margin-top: 4px; padding-left: 20px; }
+.spendingList p { color: var(--color-neutral-600); font-size: var(--text-xs); line-height: 1.5; margin-top: 4px; padding-left: 20px; }
 
 .trendColumns {
   display: grid;
@@ -472,8 +473,8 @@
   border-bottom: 1px solid var(--color-text);
 }
 .trendColumns li { display: grid; gap: 4px; justify-items: start; font-variant-numeric: tabular-nums; }
-.trendColumns strong { font-size: 13px; color: var(--color-neutral-600); font-weight: 600; order: 3; padding-top: 6px; }
-.trendColumns b { font-size: 16px; font-weight: 700; }
+.trendColumns strong { font-size: var(--text-sm); color: var(--color-neutral-600); font-weight: 600; order: 3; padding-top: 6px; }
+.trendColumns b { font-size: var(--text-lg); font-weight: 600; }
 .trendPlot { width: 100%; height: 150px; display: flex; align-items: flex-end; }
 .trendColComplete, .trendColPartial, .trendColEmpty { display: block; width: 100%; height: var(--bar-height); min-height: 2px; }
 .trendColComplete { background: var(--chart-data-primary); }
@@ -481,7 +482,7 @@
   background: repeating-linear-gradient(-45deg, var(--chart-data-primary) 0 3px, color-mix(in srgb, var(--chart-data-primary) 35%, var(--color-bg)) 3px 7px);
 }
 .trendColEmpty { background: var(--color-neutral-200); height: 3px; }
-.trendColumns small { color: var(--color-neutral-600); font-size: 12px; line-height: 1.35; order: 4; padding-bottom: 8px; }
+.trendColumns small { color: var(--color-neutral-600); font-size: var(--text-xs); line-height: 1.35; order: 4; padding-bottom: 8px; }
 
 .benchmarkChart { display: grid; gap: 10px; }
 .benchmarkChart li {
@@ -490,10 +491,10 @@
   gap: var(--space-3);
   align-items: center;
   font-variant-numeric: tabular-nums;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 .benchmarkChart strong { font-weight: 500; color: var(--color-neutral-700); }
-.benchmarkChart b { font-weight: 700; text-align: right; }
+.benchmarkChart b { font-weight: 600; text-align: right; }
 .benchmarkTrack { display: block; height: 14px; background: var(--color-neutral-100); }
 .benchmarkHistorical, .benchmarkStandard { display: block; height: 100%; width: var(--share); min-width: 2px; }
 .benchmarkHistorical { background: var(--chart-data-primary); }
@@ -509,15 +510,15 @@
   padding: 14px var(--space-4) 14px 0;
   border-bottom: 1px solid var(--color-neutral-300);
 }
-.factGrid dt { font-size: 13px; color: var(--color-neutral-600); }
-.factGrid dd { margin: 0; font-size: clamp(20px, 2.2vw, 24px); font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.factGrid small { color: var(--color-neutral-600); font-size: 12px; line-height: 1.4; }
+.factGrid dt { font-size: var(--text-sm); color: var(--color-neutral-600); }
+.factGrid dd { margin: 0; font-size: clamp(20px, 2.2vw, 24px); font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.factGrid small { color: var(--color-neutral-600); font-size: var(--text-xs); line-height: 1.4; }
 
 .levelRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
 .levelCard { display: grid; gap: 8px; }
-.levelHead { display: flex; justify-content: space-between; gap: var(--space-2); font-variant-numeric: tabular-nums; font-size: 14px; }
+.levelHead { display: flex; justify-content: space-between; gap: var(--space-2); font-variant-numeric: tabular-nums; font-size: var(--text-md); }
 .levelHead strong { font-weight: 600; }
-.levelHead span { font-weight: 700; }
+.levelHead span { font-weight: 600; }
 /* Ten steps, as published by OpenCivitas: the mask cuts both track and fill. */
 .levelTrack {
   height: 10px;
@@ -526,25 +527,25 @@
   mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 3px), transparent calc(10% - 3px) 10%);
 }
 .levelTrack > span { display: block; height: 100%; width: var(--share); background: var(--chart-data-primary); }
-.levelCard p { color: var(--color-neutral-600); font-size: 12px; line-height: 1.5; }
+.levelCard p { color: var(--color-neutral-600); font-size: var(--text-xs); line-height: 1.5; }
 
 .projectList { display: grid; border-top: 1px solid var(--color-neutral-300); }
 .projectList li { display: grid; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--color-divider); }
 .projectList a { color: var(--color-text); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .projectList a:hover, .projectList a:focus-visible { text-decoration: underline; }
-.projectList span { color: var(--color-neutral-600); font-size: 12px; line-height: 1.4; }
+.projectList span { color: var(--color-neutral-600); font-size: var(--text-xs); line-height: 1.4; }
 
-.extraValue { font-size: clamp(34px, 4vw, 44px); font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1; }
+.extraValue { font-size: clamp(34px, 4vw, 44px); font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1; }
 
 .sourcesDetails { border-top: 1px solid var(--color-text); border-bottom: 1px solid var(--color-neutral-300); }
 .sourcesDetails summary {
   cursor: pointer; list-style: none;
   min-height: 52px; display: flex; align-items: center; justify-content: space-between;
-  font-weight: 700; font-size: 15px;
+  font-weight: 600; font-size: var(--text-lg);
 }
 .sourcesDetails summary::after { color: var(--color-neutral-600); }
 .sourcesDetails summary::-webkit-details-marker { display: none; }
-.sourcesDetails div { padding: 0 0 var(--space-4); color: var(--color-neutral-700); font-size: 13px; line-height: 1.6; max-width: 80ch; }
+.sourcesDetails div { padding: 0 0 var(--space-4); color: var(--color-neutral-700); font-size: var(--text-sm); line-height: 1.6; max-width: 80ch; }
 .sourcesDetails ul { display: grid; gap: var(--space-2); margin: var(--space-3) 0; }
 .sourcesDetails a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
@@ -591,8 +592,8 @@
   .benchmarkChart .benchmarkTrack { grid-column: 1 / -1; grid-row: 2; }
   .radarSvg { width: 100%; }
   /* Labels live in the 840-unit viewBox: at phone width it renders at ~0.42x. */
-  .radarAxisLabel strong { font-size: 25px; line-height: 1.1; }
-  .radarAxisLabel span { font-size: 20px; line-height: 1.15; }
+  .radarAxisLabel strong { font-size: var(--text-3xl); line-height: 1.1; }
+  .radarAxisLabel span { font-size: var(--text-2xl); line-height: 1.15; }
   .featuredGrid { grid-template-columns: 1fr 1fr; }
 }
 
@@ -602,12 +603,12 @@
 }
 
 /* DVNS Index badge in the dossier head: links to the Comune's explanation on /dvns-index. */
-.indexBadge { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; width: fit-content; max-width: 100%; margin: 10px 0 4px; padding: 8px 14px; color: #f4f4f5; text-decoration: none; background: #0d0e10; border: 1px solid #27272a; font-size: 14px; }
+.indexBadge { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; width: fit-content; max-width: 100%; margin: 10px 0 4px; padding: 8px 14px; color: var(--color-text); text-decoration: none; background: var(--color-raised); border: 1px solid var(--color-neutral-300); font-size: var(--text-md); }
 .indexBadge:hover .indexBadgeDetail { text-decoration: underline; text-underline-offset: 3px; }
 .indexBadge:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-.indexBadgeMark { color: #f4f4f5; font-weight: 700; letter-spacing: -.02em; }
-.indexBadgeMark span { color: #d8f74a; }
-.indexBadge strong { color: #f4f4f5; font-size: 18px; font-variant-numeric: tabular-nums; }
-.indexBadge strong small { margin-left: 2px; color: #a1a1aa; font-size: 12px; font-weight: 500; }
-.indexBadgeDetail { color: #d4d4d8; }
-.indexBadge > span:last-child { color: #d8f74a; }
+.indexBadgeMark { color: var(--color-text); font-weight: 600; letter-spacing: -.02em; }
+.indexBadgeMark span { color: var(--chart-data-primary); }
+.indexBadge strong { color: var(--color-text); font-size: var(--text-xl); font-variant-numeric: tabular-nums; }
+.indexBadge strong small { margin-left: 2px; color: var(--color-neutral-600); font-size: var(--text-xs); font-weight: 500; }
+.indexBadgeDetail { color: var(--color-neutral-700); }
+.indexBadge > span:last-child { color: var(--color-accent-700); }

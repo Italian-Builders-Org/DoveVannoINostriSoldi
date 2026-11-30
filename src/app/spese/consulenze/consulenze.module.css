@@ -3,12 +3,8 @@
 }
 
 .eyebrow {
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
   margin: 0 0 var(--space-2);
-  color: var(--color-accent-700);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
 }
 
 .stats:global(.stat-strip) :global(.stat-value) {
@@ -52,8 +48,8 @@
   gap: var(--space-2);
   min-width: 0;
   color: var(--color-neutral-800);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 .filterForm select {
@@ -72,8 +68,8 @@
 .error {
   margin: var(--space-3) 0 0;
   color: var(--color-negative);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 .dataTable {
@@ -100,7 +96,7 @@
   display: block;
   margin-top: 5px;
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 400;
   line-height: 1.35;
 }
@@ -112,7 +108,7 @@
 
 .observedZero {
   color: var(--color-neutral-700);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .observedZero small {
@@ -145,20 +141,20 @@
 
 .sourceGrid a {
   color: var(--color-accent-700);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .hash {
   margin-top: var(--space-2);
   overflow-wrap: anywhere;
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 .licenseNote {
   margin: var(--space-3) 0 0;
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .caveatPanel ul {

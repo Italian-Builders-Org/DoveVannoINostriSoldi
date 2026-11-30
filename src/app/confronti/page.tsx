@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import IntegratedSectionPreview from "@/components/integrated-section-preview";
 import type { EvidenceObservation } from "@/lib/data/public-spending-evidence-contract";
 import { exactEuro, longDate, percent } from "@/lib/format";
@@ -50,13 +49,6 @@ const highToLowRatio = highestCents / lowestCents;
 export default function ConfrontiPage() {
   return (
     <main className={"shell page " + styles.page}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/controlli">Cosa controllare</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Confronti verificati</span>
-      </nav>
 
       <div className="page-intro">
         <h1>Tre restauri, importi da 280 € a 6.270 €</h1>

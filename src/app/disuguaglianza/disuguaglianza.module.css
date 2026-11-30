@@ -29,7 +29,7 @@
 
 .indicator h2 {
   margin: 0 0 var(--space-2);
-  font-size: 1.25rem;
+  font-size: var(--text-2xl);
 }
 
 .definition {
@@ -47,13 +47,13 @@
 .source,
 .figure figcaption {
   color: var(--color-neutral-700);
-  font-size: 0.875rem;
+  font-size: var(--text-md);
 }
 
 .latest dd {
   margin: 0;
   font-size: clamp(2.25rem, 5vw, 3.5rem);
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
@@ -74,7 +74,7 @@
 
 .figure text {
   fill: var(--color-neutral-700);
-  font-size: 16px;
+  font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
 }
 
@@ -111,7 +111,7 @@
 }
 
 .method h2 {
-  font-size: 1.125rem;
+  font-size: var(--text-xl);
 }
 
 @media (min-width: 64rem) {
@@ -126,7 +126,7 @@
 
 @media (max-width: 30rem) {
   .figure text {
-    font-size: 22px;
+    font-size: var(--text-3xl);
   }
 
   .indicator {

@@ -26,7 +26,7 @@
 
 .figure figcaption strong {
   font-family: var(--font-heading);
-  font-size: 16px;
+  font-size: var(--text-lg);
   font-weight: var(--font-heading-weight);
   letter-spacing: -0.02em;
   color: var(--color-text);
@@ -34,7 +34,7 @@
 
 .figure figcaption span {
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.55;
   max-width: 68ch;
 }
@@ -67,15 +67,15 @@
 .tooltip strong {
   margin-bottom: 6px;
   color: var(--color-on-strong);
-  font-size: 12px;
-  font-weight: 650;
+  font-size: var(--text-xs);
+  font-weight: 600;
   line-height: 1.45;
 }
 
 .tooltip b {
   color: var(--color-on-strong);
-  font-size: 14px;
-  font-weight: 680;
+  font-size: var(--text-md);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -100,7 +100,7 @@
   flex-wrap: wrap;
   gap: var(--space-3);
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .sectorLegend span {
@@ -133,7 +133,7 @@
   margin: 0;
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: var(--font-heading-weight);
   line-height: 1.35;
   letter-spacing: -0.01em;
@@ -144,7 +144,7 @@
 .sectorMeta {
   margin: 0;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -164,7 +164,7 @@
 
 .barLabel {
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 .track {
@@ -192,8 +192,8 @@
   margin: 0;
   min-width: 5.5rem;
   color: var(--color-text);
-  font-size: 12px;
-  font-weight: 650;
+  font-size: var(--text-xs);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;
@@ -221,11 +221,11 @@
   }
 
   .figure figcaption strong {
-    font-size: 15px;
+    font-size: var(--text-lg);
   }
 
   .sectorName {
-    font-size: 12.5px;
+    font-size: var(--text-sm);
   }
 
   .sectorList {
@@ -243,7 +243,7 @@
 
   .barValue {
     min-width: 0;
-    font-size: 11px;
+    font-size: var(--text-2xs);
   }
 
   .track {

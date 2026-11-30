@@ -11,6 +11,22 @@
   /* Smallest text size for shared captions, eyebrows and table heads: 11px
      uppercase grey read as borderline on dark cards. */
   --font-size-caption: 12px;
+  /* One type scale for every page (tests/design-scale.test.mjs). 11px is only
+     for uppercase labels; body copy is 14px, ledes 16px, section titles 20px. */
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 18px;
+  --text-2xl: 20px;
+  --text-3xl: 24px;
+  --text-4xl: 28px;
+  --text-5xl: 32px;
+  /* Page title: 26px on phones, 34px from 1280px; the same on every route. */
+  --text-h1: clamp(26px, 1.25vw + 18px, 34px);
+  --tracking-caps: .08em;
+  --tracking-tight: -.02em;
   --color-announcement-bg: #182b3a;
   --color-announcement-text: #ffffff;
   --color-bg: #f3f5f7;
@@ -176,6 +192,18 @@
   --press-scale: .97;
   --press-duration: 160ms;
   --focus-ring: var(--color-accent);
+  /* A chosen year, view or tab is ink on every page; red stays for actions
+     and evidence, so a selection never reads as a call to act. */
+  --color-selected-bg: var(--color-text);
+  --color-selected-text: var(--color-on-strong);
+  /* DVNS Index bands, from A (best) to E: one good-to-poor ramp, calmer than
+     neon, light enough for ink labels in both themes. */
+  --score-a: #8fc79b;
+  --score-b: #c3e0a8;
+  --score-c: #eedd9c;
+  --score-d: #f1bf8f;
+  --score-e: #e8998b;
+  --score-ink: #182b3a;
 }
 
 [data-theme="dark"] {
@@ -186,29 +214,29 @@
   --color-accent: #ff765f;
   --color-accent-2: #efa0ad;
 
-  --color-bg: #141313;
-  --color-surface: #1c1a1a;
-  --color-raised: #242222;
-  --color-text: #f3eeee;
+  --color-bg: #111416;
+  --color-surface: #171b1f;
+  --color-raised: #1f2328;
+  --color-text: #edf0f2;
 
-  --color-on-strong: #242222;
-  --color-on-strong-muted: #514b4b;
+  --color-on-strong: #1f2328;
+  --color-on-strong-muted: #434e57;
 
-  --color-neutral-100: #1d1b1b;
-  --color-neutral-200: #272424;
+  --color-neutral-100: #181c20;
+  --color-neutral-200: #20262a;
   /* neutral-300 is the row and table divider of most lists (1.27:1 vanished
-     on raised cards); #4d4848 is 1.76:1 there. neutral-200 stays a text
+     on raised cards); #404b53 is 1.76:1 there. neutral-200 stays a text
      surface (AA for neutral-600), so it cannot be raised to divider strength:
      row borders on raised cards use --color-divider or neutral-300. */
-  --color-neutral-300: #4d4848;
+  --color-neutral-300: #404b53;
   /* neutral-200 is 1.03:1 on raised cards here; dividers need 1.5:1. */
-  --color-divider: #474343;
+  --color-divider: #3c454e;
   --color-neutral-400: #7e858d;
   --color-neutral-500: #939ba3;
-  --color-neutral-600: #9f9898;
-  --color-neutral-700: #bdb6b6;
-  --color-neutral-800: #d8d2d2;
-  --color-neutral-900: #f0ecec;
+  --color-neutral-600: #8a9cab;
+  --color-neutral-700: #aeb9c4;
+  --color-neutral-800: #cdd5db;
+  --color-neutral-900: #eaeef0;
 
   --color-accent-100: #321711;
   --color-accent-200: #4b1b13;
@@ -240,7 +268,7 @@
   --chart-data-primary: #65b7bf;
   /* Neutral, lighter than the raised card (1.5:1) and 4.6:1 under the teal
      fill: the old teal-tinted track read as part of the bar. */
-  --chart-data-track: #423e3e;
+  --chart-data-track: #3c3f42;
   --chart-map-1: #324e59;
   --chart-map-2: #416775;
   --chart-map-3: #558797;
@@ -272,14 +300,14 @@
   --party-autonomie: #b3a7c4;
   --party-misto: #a8b3bd;
 
-  --graph-institution: #f3eeee;
-  --graph-institution-soft: #a89f9f;
-  --graph-canvas: #121014;
-  --graph-canvas-inset: #1a171c;
-  --graph-seat-empty: #4a4444;
-  --graph-seat-dim: color-mix(in srgb, #a89f9f 28%, #121014);
-  --graph-link: color-mix(in srgb, #f3eeee 22%, transparent);
-  --graph-link-strong: color-mix(in srgb, #f3eeee 58%, transparent);
+  --graph-institution: #edf0f2;
+  --graph-institution-soft: #94a3b1;
+  --graph-canvas: #0f1114;
+  --graph-canvas-inset: #15191b;
+  --graph-seat-empty: #3d474f;
+  --graph-seat-dim: color-mix(in srgb, #94a3b1 28%, #0f1114);
+  --graph-link: color-mix(in srgb, #edf0f2 22%, transparent);
+  --graph-link-strong: color-mix(in srgb, #edf0f2 58%, transparent);
   --graph-focus-halo: color-mix(in srgb, #ff8897 26%, transparent);
   --graph-executive: #9b8fd4;
   --graph-executive-soft: color-mix(in srgb, #9b8fd4 28%, transparent);
@@ -287,10 +315,10 @@
   --graph-legislative-soft: color-mix(in srgb, #e06b72 26%, transparent);
   --graph-authority: #e0c06a;
   --graph-authority-soft: color-mix(in srgb, #e0c06a 28%, transparent);
-  --graph-ring: color-mix(in srgb, #f3eeee 12%, transparent);
+  --graph-ring: color-mix(in srgb, #edf0f2 12%, transparent);
 
-  --color-announcement-bg: #2b2828;
-  --color-announcement-text: #f5f1f1;
+  --color-announcement-bg: #242a2e;
+  --color-announcement-text: #f0f3f4;
 }
 
 /* — rules — */
@@ -311,7 +339,7 @@
   text-decoration: none;
   font-family: var(--font-heading);
   font-weight: var(--font-heading-weight);
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.2;
   color: var(--color-text);
   background: transparent;
@@ -346,8 +374,8 @@
   width: 100%;
   padding: 11px;
   border: 1px solid var(--color-neutral-400);
-  font-size: 12px;
-  letter-spacing: .06em;
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--color-accent-700);
 }
@@ -359,7 +387,7 @@
   min-height: 44px;
   padding: 9px 12px;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-text);
   caret-color: var(--color-accent);
   background: var(--color-raised);
@@ -391,7 +419,7 @@ textarea.input {
   font-family: var(--font-heading);
   font-size: var(--font-size-caption);
   font-weight: var(--font-heading-weight);
-  letter-spacing: .09em;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--color-neutral-700);
 }
@@ -417,13 +445,13 @@ textarea.input {
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 /* Only column headings shout; a row heading is the row's name, not a label. */
 .table thead th {
   text-align: left;
   font-size: var(--font-size-caption);
-  letter-spacing: .08em;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   font-weight: 600;
   color: var(--color-neutral-600);
@@ -433,7 +461,7 @@ textarea.input {
 .table thead th small {
   display: block;
   margin-top: 2px;
-  font-size: 10px;
+  font-size: var(--text-2xs);
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: none;

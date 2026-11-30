@@ -15,7 +15,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-neutral-600);
 }
 
@@ -44,16 +44,16 @@
 
 .scopeBand span {
   color: var(--color-neutral-600);
-  font-size: 11px;
-  letter-spacing: .07em;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .scopeBand strong {
   margin-top: 4px;
   font-family: var(--font-heading);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -68,11 +68,8 @@
 .sectionHead :global(.panel-title) { margin-bottom: var(--space-3); }
 
 .eyebrow {
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
   margin: 0 0 var(--space-2);
-  color: var(--color-neutral-600);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .visuallyHidden {
@@ -108,14 +105,14 @@
 
 .metricList dt {
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .metricList dd {
   margin: 6px 0 0;
   font-family: var(--font-heading);
-  font-size: 1.35rem;
-  font-weight: 700;
+  font-size: var(--text-2xl);
+  font-weight: 600;
 }
 
 .metricList strong,
@@ -127,14 +124,14 @@
   margin-top: 4px;
   color: var(--color-neutral-600);
   font-family: var(--font-body);
-  font-size: 0.85rem;
+  font-size: var(--text-md);
   font-weight: 400;
 }
 
 .note {
   margin: 0;
   color: var(--color-neutral-700);
-  font-size: 0.95rem;
+  font-size: var(--text-lg);
 }
 
 .readingList {
@@ -157,19 +154,19 @@
 .readingList dt {
   margin: 0;
   color: var(--color-neutral-800);
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: var(--text-lg);
+  font-weight: 600;
 }
 
 .readingList dd {
   margin: 0.35rem 0 0;
   color: var(--color-neutral-700);
-  font-size: 0.95rem;
+  font-size: var(--text-lg);
 }
 
 .linkHint {
   color: var(--color-neutral-600);
-  font-size: 0.9rem;
+  font-size: var(--text-md);
 }
 
 .filterForm {
@@ -182,7 +179,7 @@
 .filterForm label {
   display: grid;
   gap: 6px;
-  font-size: 0.9rem;
+  font-size: var(--text-md);
 }
 
 .filterForm select {
@@ -192,7 +189,7 @@
 .scrollHint {
   margin: 0 0 var(--space-2);
   color: var(--color-neutral-600);
-  font-size: 0.85rem;
+  font-size: var(--text-md);
 }
 
 .tableScroll {
@@ -284,9 +281,9 @@
 
 .sources dt {
   color: var(--color-neutral-600);
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-caps);
 }
 
 .sources dd {

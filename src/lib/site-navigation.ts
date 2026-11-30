@@ -502,6 +502,42 @@ export function isNavChildActive(
   return best.href === childHref;
 }
 
+/** The section page that is the current location: a query-backed sibling wins only when its query is selected. */
+export function currentNavHref(pathname: string, search: string, pages: readonly NavLink[]): string | null {
+  return (
+    pages.find((page) => isNavChildActive(pathname, page.href, pages, search))?.href
+    ?? pages.find((page) => {
+      const pathOnly = page.href.split("?")[0] ?? page.href;
+      return pathname === pathOnly || pathname.startsWith(`${pathOnly}/`);
+    })?.href
+    ?? null
+  );
+}
+
+// Surfaces that are their own product (own chrome or a full-screen tool) and
+// pages outside every section end without the section block.
+const NO_CONTINUATION = ["/politici", "/comuni", "/mappe/mobilita", "/assistente", "/cerca"];
+
+export type SectionContinuation = Readonly<{ section: NavSection; links: NavLink[]; sections: NavSection[] }>;
+
+/** "Where next" at the end of a page: the other pages of its section, then the other sections. */
+export function sectionContinuation(pathname: string, search = ""): SectionContinuation | null {
+  const path = parseNavigationLocation(pathname).pathname;
+  if (NO_CONTINUATION.some((root) => path === root || path.startsWith(`${root}/`))) return null;
+  const section = activeNavSection(pathname);
+  if (!section) return null;
+  const pages = flattenNavLinks(section.children ?? []);
+  const current = currentNavHref(path, search, pages);
+  const seen = new Set<string>();
+  const links = pages.filter((page) => {
+    if (page.href === current || seen.has(page.href)) return false;
+    seen.add(page.href);
+    return true;
+  });
+  const sections = PRIMARY_NAV.filter((item) => item.href !== "/" && (item.children?.length ?? 0) > 0 && item.href !== section.href);
+  return { section, links, sections };
+}
+
 /** True when this link or any nested child matches the current location. */
 export function isNavBranchActive(pathname: string, link: NavLink, search = ""): boolean {
   return navLinkMatchesLocation(parseNavigationLocation(pathname, search), link);

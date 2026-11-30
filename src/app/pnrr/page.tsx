@@ -50,7 +50,6 @@ export default async function PnrrPage({ searchParams }: { searchParams: Promise
   );
   return (
     <main className={`shell page ${styles.page}`}>
-      <nav className={styles.links} aria-label="Percorso"><Link href="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">PNRR</span></nav>
       <header className={styles.intro}>
         <p className={styles.eyebrow}>ITALIA DOMANI · REGIS</p>
         <h1>Dove sono i progetti del PNRR</h1>

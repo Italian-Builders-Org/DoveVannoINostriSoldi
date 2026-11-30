@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: center;
   color: var(--color-neutral-500);
-  font-size: 0.85rem;
+  font-size: var(--text-md);
 }
 
 .trigger {
@@ -27,15 +27,15 @@
   border-radius: 0;
   background: var(--color-accent);
   color: var(--color-on-strong);
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: 600;
 }
 
 .triggerLabel {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.85rem;
+  font-size: var(--text-md);
 }
 
 .menu {
@@ -58,7 +58,7 @@
   padding: 0.35rem 0.55rem 0.55rem;
   border-bottom: 1px solid var(--color-divider);
   color: var(--color-neutral-600);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   word-break: break-all;
 }
 
@@ -72,7 +72,7 @@
   background: transparent;
   color: var(--color-text);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--text-md);
   text-align: left;
   text-decoration: none;
   cursor: pointer;

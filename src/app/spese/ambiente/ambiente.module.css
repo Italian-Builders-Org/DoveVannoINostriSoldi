@@ -2,7 +2,7 @@
 .note,
 .code {
   color: var(--color-neutral-600);
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .filters {
@@ -30,7 +30,7 @@
 }
 
 .summary h2 {
-  font-size: 18px;
+  font-size: var(--text-xl);
 }
 
 .total {

@@ -35,9 +35,9 @@
   padding: var(--space-4) 0 var(--space-1);
   border-bottom: 1px solid var(--color-neutral-400);
   color: var(--color-text);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .06em;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   text-align: left;
   background: transparent;
@@ -51,7 +51,7 @@
   padding: var(--space-4) 0 var(--space-1) 16px;
   border-bottom: 1px solid var(--color-divider);
   color: var(--color-text);
-  font-size: 14px;
+  font-size: var(--text-md);
   font-weight: 600;
   text-align: left;
   background: transparent;
@@ -63,7 +63,7 @@
   display: block;
   margin-top: 2px;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 400;
 }
 /* Jump targets clear the sticky announcement + header. */
@@ -116,7 +116,7 @@
   margin-block: -10px -12px;
   line-height: 20px;
   color: var(--color-accent-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -189,7 +189,7 @@
     border: 1px solid var(--color-neutral-300);
     background: var(--color-raised);
     color: var(--color-text);
-    font-size: 13px;
+    font-size: var(--text-sm);
     text-decoration: none;
   }
   .publisherIndex a span {
@@ -222,7 +222,7 @@
   .sources td.cadence {
     display: inline;
     color: var(--color-neutral-600);
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
   .sources td.cadence:not(:empty)::before {
     content: "\00b7" / "";
@@ -243,7 +243,7 @@
 .scrollHint {
   margin: 0 0 var(--space-2);
   color: var(--color-neutral-700);
-  font-size: 0.85rem;
+  font-size: var(--text-md);
 }
 
 @media (min-width: 621px) {
@@ -258,7 +258,7 @@
 }
 .principles p {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-neutral-800);
 }
 
@@ -278,7 +278,7 @@
   padding: 11px 14px;
   border: 1px solid var(--color-neutral-300);
   color: var(--color-text);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .linkList a:hover {
   color: var(--color-accent-700);

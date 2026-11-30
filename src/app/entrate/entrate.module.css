@@ -24,7 +24,7 @@
   min-height: 44px;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-neutral-400);
-  border-radius: var(--radius-sm);
+  border-radius: 0;
   background: var(--color-surface);
   color: var(--color-neutral-900);
   font: inherit;
@@ -33,7 +33,7 @@
 .note,
 .sources {
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.6;
 }
 
@@ -49,7 +49,7 @@
   display: inline-block;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-neutral-300);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 

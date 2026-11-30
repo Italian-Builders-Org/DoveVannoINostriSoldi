@@ -7,12 +7,8 @@
 }
 
 .eyebrow {
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
   margin: 0 0 var(--space-2);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--color-accent-700);
 }
 
 .domainSection {
@@ -39,7 +35,7 @@
 .sectionHeading > span {
   min-width: 0;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
   text-align: right;
   text-wrap: balance;
@@ -65,7 +61,7 @@
 
 .datasetCard h3 {
   margin: var(--space-3) 0 var(--space-2);
-  font-size: 18px;
+  font-size: var(--text-xl);
 }
 
 .datasetCard h3 a {
@@ -79,7 +75,7 @@
 .datasetCard > p {
   margin: 0 0 var(--space-4);
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .cardTopline {
@@ -88,14 +84,14 @@
   align-items: center;
   justify-content: flex-start;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-neutral-600);
   font-variant-numeric: tabular-nums;
 }
 
 .relatedLink {
   margin: var(--space-2) 0 0;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .relatedLink a {
@@ -109,9 +105,9 @@
 }
 
 .viewSwitch > span {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
-  letter-spacing: .07em;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--color-neutral-600);
 }
@@ -128,7 +124,7 @@
   place-items: center;
   padding-inline: 14px;
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -142,20 +138,20 @@
 }
 
 .viewSwitch a[aria-current="page"] {
-  color: var(--color-raised);
-  background: var(--color-accent-700);
+  color: var(--color-selected-text);
+  background: var(--color-selected-bg);
 }
 
 .viewSwitch a[aria-current="page"]:hover {
-  color: var(--color-on-strong);
-  background: var(--color-accent-800);
+  color: var(--color-selected-text);
+  background: var(--color-selected-bg);
 }
 
 .catalogHint {
   margin: 0;
   max-width: 72ch;
   color: var(--color-neutral-700);
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .filterBar {
@@ -172,9 +168,9 @@
 }
 
 .filterGroup > span {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .07em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--color-neutral-600);
 }
@@ -192,7 +188,7 @@
   padding-inline: 12px;
   border: 1px solid var(--color-neutral-400);
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -202,15 +198,15 @@
 }
 
 .filterGroup a[aria-current="page"] {
-  color: var(--color-raised);
-  background: var(--color-accent-700);
-  border-color: var(--color-accent-700);
+  color: var(--color-selected-text);
+  background: var(--color-selected-bg);
+  border-color: var(--color-selected-bg);
 }
 
 .filterReset {
   margin: 0;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 .emptyFilters p {
@@ -228,9 +224,9 @@
 }
 
 .cardMetadata dt {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .08em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--color-neutral-600);
 }
@@ -238,12 +234,12 @@
 .cardMetadata dd {
   margin: 3px 0 0;
   overflow-wrap: anywhere;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .cardLink {
-  font-weight: 700;
-  font-size: 13px;
+  font-weight: 600;
+  font-size: var(--text-sm);
 }
 
 @media (max-width: 520px) {
@@ -259,7 +255,7 @@
   }
 
   .cardTeaser strong {
-    font-size: 15px;
+    font-size: var(--text-lg);
   }
 }
 
@@ -275,8 +271,8 @@
 }
 
 .cupSearch > label {
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: 600;
 }
 
 .cupSearch > div {
@@ -289,7 +285,7 @@
   min-height: 1.4em;
   margin: 0;
   color: var(--color-warning);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 @media (max-width: 520px) {
@@ -302,14 +298,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .breadcrumbs {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-neutral-600);
 }
 
@@ -317,13 +313,13 @@
   display: block;
   margin-top: 2px;
   font-family: var(--font-heading);
-  font-size: 16px;
+  font-size: var(--text-lg);
   font-weight: 500;
   line-height: 1.4;
 }
 
 .unavailablePanel h2 {
-  font-size: 18px;
+  font-size: var(--text-xl);
 }
 
 .sourceMetadata {
@@ -345,16 +341,16 @@
 
 .sourceMetadata dt {
   color: var(--color-neutral-600);
-  font-size: 10px;
+  font-size: var(--text-2xs);
   font-weight: 600;
-  letter-spacing: .08em;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .sourceMetadata dd {
   margin: 4px 0 0;
   overflow-wrap: anywhere;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .queryPanel {
@@ -366,15 +362,15 @@
 
 .queryPanel p {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-neutral-700);
 }
 
 .searchForm label {
   display: block;
   margin-bottom: 5px;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: 600;
 }
 
 .searchForm > div {
@@ -403,7 +399,7 @@
 .tableHeading p {
   margin: 0;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .tableHeading > div {
@@ -425,7 +421,7 @@
   margin: 0;
   padding: 0 18px var(--space-3);
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .dataTable table {
@@ -493,7 +489,7 @@
 .searchPagination p {
   flex: 1 1 32ch;
   margin: 0;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-neutral-600);
 }
 
@@ -512,7 +508,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 @media (max-width: 980px) {
@@ -569,9 +565,9 @@
 .domainIndex h2 {
   margin: 0 0 var(--space-3);
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: var(--font-heading-weight);
-  letter-spacing: .09em;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--color-neutral-700);
 }
@@ -593,7 +589,7 @@
   padding-inline: var(--space-3);
   border: 1px solid var(--color-neutral-400);
   color: var(--color-text);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -604,7 +600,7 @@
 
 .domainIndex a span {
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -619,14 +615,14 @@
 
 .cardCount strong {
   font-family: var(--font-heading);
-  font-size: 24px;
+  font-size: var(--text-3xl);
   font-weight: var(--font-heading-weight);
   letter-spacing: -.02em;
   font-variant-numeric: tabular-nums;
 }
 
 .cardCount span {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-neutral-600);
 }
 
@@ -640,9 +636,9 @@
 }
 
 .cardTeaserLabel {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .08em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--color-neutral-600);
 }
@@ -650,8 +646,8 @@
 .cardTeaser strong {
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: 600;
   line-height: 1.35;
   color: var(--color-text);
 }
@@ -702,11 +698,11 @@
   align-items: baseline;
   gap: var(--space-1) var(--space-2);
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .valueLegend strong {
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -722,8 +718,8 @@
   min-height: 48px;
   padding: 14px 18px;
   cursor: pointer;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: 600;
   list-style-position: inside;
 }
 
@@ -738,7 +734,7 @@
   margin: 0;
   max-width: 72ch;
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .caveatList {
@@ -761,7 +757,7 @@
 .rowDetails {
   margin-top: 8px;
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .rowDetails summary {

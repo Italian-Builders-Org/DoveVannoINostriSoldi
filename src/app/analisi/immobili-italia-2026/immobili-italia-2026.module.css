@@ -12,31 +12,27 @@
 
 .intro h1 {
   font-family: var(--font-heading);
-  font-size: clamp(2.35rem, 6.5vw, 4.1rem);
+  font-size: var(--text-h1);
   line-height: 1.05;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--tracking-tight);
   margin: 0.55rem 0 1rem;
 }
 
 .lede {
-  font-size: 1.125rem;
+  font-size: var(--text-xl);
   line-height: 1.65;
   margin: 0 0 1.25rem;
   color: var(--color-text);
 }
 
 .eyebrow {
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
   margin: 0;
-  font-size: 0.78rem;
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-neutral-600);
 }
 
 .meta {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: var(--text-md);
   line-height: 1.6;
   color: var(--color-neutral-600);
 }
@@ -46,7 +42,7 @@
   flex-wrap: wrap;
   gap: 0.65rem 1.15rem;
   margin: 1.35rem 0 0;
-  font-size: 0.95rem;
+  font-size: var(--text-lg);
 }
 
 .note {
@@ -79,7 +75,7 @@
 
 .stats dt {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--text-md);
   color: var(--color-neutral-600);
   line-height: 1.35;
 }
@@ -96,7 +92,7 @@
 .stats .hint {
   display: block;
   margin: 0;
-  font-size: 0.84rem;
+  font-size: var(--text-sm);
   line-height: 1.45;
   color: var(--color-neutral-600);
 }
@@ -156,7 +152,7 @@
 .takeaways li {
   padding: 0.95rem 1.1rem;
   background: var(--color-neutral-100);
-  border-radius: 0.35rem;
+  border-radius: 0;
   max-width: none;
 }
 
@@ -179,9 +175,9 @@
 .chartTooltip {
   background: var(--color-raised);
   border: 1px solid var(--color-neutral-300);
-  border-radius: 0.4rem;
+  border-radius: 0;
   padding: 0.55rem 0.8rem;
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   box-shadow: 0 8px 24px color-mix(in srgb, var(--color-text) 8%, transparent);
 }
 
@@ -197,7 +193,7 @@
 
 .chartFigure figcaption {
   margin-top: 0.75rem;
-  font-size: 0.88rem;
+  font-size: var(--text-md);
   line-height: 1.5;
   color: var(--color-neutral-600);
 }
@@ -206,7 +202,7 @@
   display: flex;
   width: 100%;
   height: 1.15rem;
-  border-radius: 999px;
+  border-radius: 0;
   overflow: hidden;
   margin: 1.1rem 0 0.65rem;
   background: var(--color-neutral-100);
@@ -224,7 +220,7 @@
   margin: 0 0 1.35rem;
   padding: 0;
   list-style: none;
-  font-size: 0.84rem;
+  font-size: var(--text-sm);
   color: var(--color-neutral-600);
 }
 
@@ -238,7 +234,7 @@
 .swatch {
   width: 0.65rem;
   height: 0.65rem;
-  border-radius: 999px;
+  border-radius: 0;
   flex: 0 0 auto;
 }
 
@@ -262,37 +258,37 @@
 }
 
 .barLabel strong {
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .barMeta {
   color: var(--color-neutral-600);
-  font-size: 0.92rem;
+  font-size: var(--text-md);
   white-space: nowrap;
 }
 
 .track {
   height: 0.7rem;
   background: var(--color-neutral-100);
-  border-radius: 999px;
+  border-radius: 0;
   overflow: hidden;
 }
 
 .fill {
   height: 100%;
-  border-radius: inherit;
+  border-radius: 0;
   background: var(--color-accent-700);
 }
 
 .fillMuted {
   height: 100%;
-  border-radius: inherit;
+  border-radius: 0;
   background: var(--color-neutral-500);
 }
 
 .barHint {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   color: var(--color-neutral-600);
 }
 
@@ -307,7 +303,7 @@
 .provinceForm label {
   display: grid;
   gap: 0.35rem;
-  font-size: 0.9rem;
+  font-size: var(--text-md);
 }
 
 .provinceForm select {
@@ -331,14 +327,14 @@
 }
 
 .compare h3 {
-  font-size: 1.05rem;
+  font-size: var(--text-lg);
   margin: 0 0 0.35rem;
   letter-spacing: -0.01em;
 }
 
 .compareLead {
   margin: 0 0 1rem;
-  font-size: 0.92rem;
+  font-size: var(--text-md);
   color: var(--color-neutral-600);
   line-height: 1.5;
 }
@@ -347,7 +343,7 @@
   margin: 2.5rem 0;
   padding: 1.25rem 1.35rem;
   border: 1px solid var(--color-neutral-300);
-  border-radius: 0.45rem;
+  border-radius: 0;
   max-width: 44rem;
   background:
     linear-gradient(
@@ -358,7 +354,7 @@
 }
 
 .missing h2 {
-  font-size: 1.2rem;
+  font-size: var(--text-2xl);
   margin: 0 0 0.5rem;
 }
 
@@ -372,7 +368,7 @@
   flex-wrap: wrap;
   gap: 0.65rem 1.25rem;
   margin: 1rem 0 0;
-  font-size: 0.95rem;
+  font-size: var(--text-lg);
 }
 
 .areaGrid {
@@ -390,13 +386,13 @@
 .areaCard {
   padding: 1rem 1.1rem 1.15rem;
   border: 1px solid var(--color-neutral-300);
-  border-radius: 0.45rem;
+  border-radius: 0;
   background: var(--color-neutral-100);
 }
 
 .areaCard h3 {
   margin: 0 0 0.85rem;
-  font-size: 1.15rem;
+  font-size: var(--text-xl);
   letter-spacing: -0.02em;
 }
 
@@ -414,12 +410,12 @@
   gap: 0.75rem;
   align-items: baseline;
   max-width: none;
-  font-size: 0.95rem;
+  font-size: var(--text-lg);
   line-height: 1.35;
 }
 
 .areaCard li.areaUseMuted {
-  font-size: 0.88rem;
+  font-size: var(--text-md);
   color: var(--color-neutral-700);
 }
 
@@ -434,7 +430,7 @@
 
 .areaCount {
   display: block;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   font-weight: 500;
   color: var(--color-neutral-600);
 }
@@ -442,12 +438,12 @@
 .areaSource {
   display: inline-block;
   margin-top: 0.9rem;
-  font-size: 0.85rem;
+  font-size: var(--text-md);
 }
 
 .caption {
   margin: 0.85rem 0 0;
-  font-size: 0.92rem;
+  font-size: var(--text-md);
   line-height: 1.6;
   color: var(--color-neutral-600);
   max-width: 42rem;
@@ -455,7 +451,7 @@
 
 .subhead {
   margin: 1.75rem 0 0.85rem;
-  font-size: 1.05rem;
+  font-size: var(--text-lg);
   letter-spacing: -0.01em;
 }
 
@@ -470,7 +466,7 @@
   min-width: 28rem;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
-  font-size: 0.92rem;
+  font-size: var(--text-md);
 }
 
 .dataTable th,
@@ -488,8 +484,8 @@
 }
 
 .dataTable thead th {
-  font-size: 0.8rem;
-  font-weight: 650;
+  font-size: var(--text-sm);
+  font-weight: 600;
   color: var(--color-neutral-600);
   white-space: nowrap;
 }
@@ -502,7 +498,7 @@
 }
 
 .sources h2 {
-  font-size: 1.25rem;
+  font-size: var(--text-2xl);
   margin: 0 0 0.75rem;
 }
 

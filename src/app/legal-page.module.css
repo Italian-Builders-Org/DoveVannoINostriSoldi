@@ -1,6 +1,6 @@
 .page :global(.panel) p,
 .page :global(.panel) li {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-neutral-800);
   max-width: 78ch;
 }

@@ -30,16 +30,16 @@
 
 .tooltip strong {
   color: var(--color-raised);
-  font-size: 12px;
-  font-weight: 560;
+  font-size: var(--text-xs);
+  font-weight: 600;
   line-height: 1.45;
 }
 
 .tooltip b {
   margin-top: 6px;
   color: var(--color-raised);
-  font-size: 14px;
-  font-weight: 680;
+  font-size: var(--text-md);
+  font-weight: 600;
 }
 
 .empty {
@@ -47,7 +47,7 @@
   min-height: 300px;
   place-items: center;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   text-align: center;
 }
 

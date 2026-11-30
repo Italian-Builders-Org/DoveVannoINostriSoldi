@@ -16,12 +16,8 @@
 }
 
 .kicker {
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
   margin: 0 0 5px;
-  color: var(--color-accent-700);
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: .1em;
-  text-transform: uppercase;
 }
 
 .intro,
@@ -30,7 +26,7 @@
   max-width: 72ch;
   margin: var(--space-2) 0 0;
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .coverage {
@@ -51,15 +47,15 @@
 .coverage dt,
 .quadrantTotals dt {
   color: var(--color-neutral-600);
-  font-size: 10px;
-  letter-spacing: .05em;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .coverage dd {
   margin: 3px 0 0;
-  font-size: 18px;
-  font-weight: 750;
+  font-size: var(--text-xl);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -77,7 +73,7 @@
 .detailHeading h3 {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 16px;
+  font-size: var(--text-lg);
 }
 
 .scaleNote,
@@ -87,7 +83,7 @@
   padding: 5px 8px;
   border: 1px solid var(--color-neutral-300);
   color: var(--color-neutral-700);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -102,9 +98,9 @@
   align-self: center;
   margin: 0;
   color: var(--color-neutral-600);
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: .04em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-align: center;
   text-transform: uppercase;
   writing-mode: vertical-rl;
@@ -158,9 +154,9 @@
 .quadrantBands {
   margin: 0 0 6px;
   color: var(--color-neutral-600);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .05em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
@@ -175,7 +171,7 @@
   max-width: 34ch;
   margin: 7px 0 0;
   color: var(--color-neutral-800);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.4;
 }
 
@@ -192,14 +188,14 @@
 
 .count strong {
   font-size: clamp(24px, 3.8vw, 38px);
-  font-weight: 780;
+  font-weight: 600;
   letter-spacing: -.04em;
   line-height: 1;
 }
 
 .count span {
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .quadrantTotals {
@@ -218,8 +214,8 @@
 .quadrantTotals dd {
   margin: 3px 0 0;
   color: var(--color-text);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -230,14 +226,14 @@
   gap: var(--space-2);
   margin-top: 7px;
   color: var(--color-neutral-600);
-  font-size: 10px;
-  letter-spacing: .04em;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .xAxis span:nth-child(2) {
   color: var(--color-neutral-700);
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
 }
 
@@ -249,7 +245,7 @@
 .excluded,
 .provenance {
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 .caption {
@@ -287,7 +283,7 @@
 .table caption {
   padding: 0 0 8px;
   color: var(--color-neutral-700);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   text-align: left;
 }
 
@@ -299,7 +295,7 @@
 .table tfoot td {
   padding-top: 12px;
   border-top: 2px solid var(--color-neutral-400);
-  font-weight: 750;
+  font-weight: 600;
 }
 
 .table th small {

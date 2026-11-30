@@ -977,6 +977,44 @@ try {
     completed.push(label);
   }
 
+  for (const width of [390, 1280]) {
+    const label = `Fine sezione ${width}px`;
+    await runScenario(browser, {
+      label,
+      pathname: "/debito",
+      width,
+      validate: async (page) => {
+        // Every section page ends with the same block: sibling pages, then the other sections.
+        const block = await page.$eval("[data-section-continue]", (nav) => ({
+          title: nav.querySelector("h2")?.textContent?.trim(),
+          hrefs: [...nav.querySelectorAll("ul a")].map((link) => link.getAttribute("href")),
+          short: [...nav.querySelectorAll("a")].filter((link) => link.getBoundingClientRect().height < 44).length,
+          overflow: document.documentElement.scrollWidth - innerWidth,
+          afterMain: Boolean(document.querySelector("main")?.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING),
+        }));
+        assert.equal(block.title, "Altro in Soldi", `${label}: titolo del blocco`);
+        assert.ok(block.hrefs.includes("/spese/panoramica"), `${label}: manca una pagina della sezione`);
+        assert.ok(!block.hrefs.includes("/debito"), `${label}: la pagina corrente è riproposta`);
+        assert.ok(block.hrefs.includes("/imprese"), `${label}: mancano le altre sezioni`);
+        assert.equal(block.short, 0, `${label}: link sotto i 44px`);
+        assert.ok(block.overflow <= 1, `${label}: overflow orizzontale ${block.overflow}px`);
+        assert.ok(block.afterMain, `${label}: il blocco precede il contenuto`);
+        await Promise.all([
+          page.waitForNavigation({ waitUntil: "domcontentloaded" }),
+          page.click('[data-section-continue] a[href="/spese/panoramica"]'),
+        ]);
+        assert.equal(new URL(page.url()).pathname, "/spese/panoramica", `${label}: link non navigabile`);
+        await page.waitForSelector("[data-section-continue]");
+        assert.ok(!(await page.$('[data-section-continue] a[href="/spese/panoramica"]')), `${label}: la nuova pagina corrente è riproposta`);
+        for (const path of ["/", "/politici"]) {
+          await page.goto(new URL(path, page.url()).href, { waitUntil: "networkidle0" });
+          assert.equal(await page.$("[data-section-continue]"), null, `${label}: blocco presente su ${path}`);
+        }
+      },
+    });
+    completed.push(label);
+  }
+
   for (const width of [390, 768, 1280]) {
     const label = `Domande sui governi ${width}px`;
     await runScenario(browser, {

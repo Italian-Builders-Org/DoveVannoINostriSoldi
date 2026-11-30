@@ -13,14 +13,10 @@
   padding: 22px 0 10px;
   border-bottom: 1px solid var(--color-neutral-300);
 }
-.hero h1 { margin: 3px 0 8px; font-size: clamp(34px, 5vw, 64px); letter-spacing: -.045em; }
-.hero p { max-width: 66ch; margin: 0; color: var(--color-neutral-700); font-size: 16px; }
+.hero h1 { margin: 3px 0 8px; font-size: var(--text-h1); letter-spacing: var(--tracking-tight); }
+.hero p { max-width: 66ch; margin: 0; color: var(--color-neutral-700); font-size: var(--text-lg); }
 .kicker {
-  color: var(--color-accent-700);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .12em;
-  text-transform: uppercase;
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
 }
 .heroMeta {
   display: flex;
@@ -29,7 +25,7 @@
   gap: 8px;
   flex: none;
   color: var(--color-neutral-700);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   text-align: right;
 }
 
@@ -43,7 +39,7 @@
 .column > :global(.panel) { width: 100%; max-width: 100%; min-width: 0; }
 .panelHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .panelHead :global(.panel-title), .panelHead > h2 { margin-bottom: 0; }
-.headNote { color: var(--color-neutral-600); font-size: 11px; }
+.headNote { color: var(--color-neutral-600); font-size: var(--text-2xs); }
 
 .headline {
   display: block;
@@ -56,8 +52,8 @@
   line-height: .98;
   font-variant-numeric: tabular-nums;
 }
-.headlineNote { margin: 8px 0 0; color: var(--color-neutral-700); font-size: 13px; }
-.definition { margin: 14px 0; color: var(--color-neutral-700); font-size: 12px; }
+.headlineNote { margin: 8px 0 0; color: var(--color-neutral-700); font-size: var(--text-sm); }
+.definition { margin: 14px 0; color: var(--color-neutral-700); font-size: var(--text-xs); }
 
 .factRows { margin: var(--space-4) 0 0; }
 .factRows > div {
@@ -67,40 +63,40 @@
   gap: 12px;
   padding: 8px 0;
   border-top: 1px solid var(--color-divider);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .factRows dt { color: var(--color-neutral-700); }
-.factRows dd { max-width: 64%; margin: 0; font-weight: 700; text-align: right; }
+.factRows dd { max-width: 64%; margin: 0; font-weight: 600; text-align: right; }
 
 .pathwayList { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .pathwayList li { min-width: 0; }
-.pathwayLabel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 8px; font-size: 12px; }
+.pathwayLabel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 8px; font-size: var(--text-xs); }
 .pathwayLabel span { overflow: hidden; color: var(--color-neutral-800); text-overflow: ellipsis; white-space: nowrap; }
 .pathwayLabel strong { font-variant-numeric: tabular-nums; }
 .pathwayList i { display: block; height: 7px; margin-top: 5px; background: var(--chart-data-track); }
 .pathwayList i b { display: block; height: 100%; background: var(--chart-data-primary); }
-.pathwayList small { display: block; margin-top: 3px; color: var(--color-neutral-600); font-size: 10px; }
-.emptyState { margin: 14px 0 0; padding: 14px; color: var(--color-neutral-700); background: var(--color-neutral-100); border-left: 2px solid var(--color-neutral-400); font-size: 12px; }
+.pathwayList small { display: block; margin-top: 3px; color: var(--color-neutral-600); font-size: var(--text-2xs); }
+.emptyState { margin: 14px 0 0; padding: 14px; color: var(--color-neutral-700); background: var(--color-neutral-100); border-left: 2px solid var(--color-neutral-400); font-size: var(--text-xs); }
 
 .mapPanel { min-width: 0; }
-.attribution { margin: 14px 0 0; color: var(--color-neutral-600); font-size: 10px; line-height: 1.45; }
-.note { margin: 12px 0 0; color: var(--color-neutral-600); font-size: 11px; line-height: 1.45; }
+.attribution { margin: 14px 0 0; color: var(--color-neutral-600); font-size: var(--text-2xs); line-height: 1.45; }
+.note { margin: 12px 0 0; color: var(--color-neutral-600); font-size: var(--text-2xs); line-height: 1.45; }
 
-.trendDelta { margin: 12px 0 0; color: var(--color-neutral-700); font-size: 12px; }
+.trendDelta { margin: 12px 0 0; color: var(--color-neutral-700); font-size: var(--text-xs); }
 .trendDelta strong { color: var(--color-text); }
 
 .addressTable { max-height: 420px; margin-top: 8px; overflow: auto; }
-.addressTable :global(.table) { font-size: 12px; }
+.addressTable :global(.table) { font-size: var(--text-xs); }
 .addressTable :global(.table th[scope="row"]) { min-width: 170px; max-width: 230px; overflow-wrap: anywhere; }
-.addressTable :global(.table td:nth-child(2)) { color: var(--color-neutral-600); font-size: 11px; }
+.addressTable :global(.table td:nth-child(2)) { color: var(--color-neutral-600); font-size: var(--text-2xs); }
 
 .coveragePanel { background: var(--color-neutral-100); border-color: var(--color-neutral-300); }
 .coverageSignal { display: grid; gap: 3px; margin-top: 14px; padding: 14px; background: var(--color-neutral-100); }
-.coverageSignal strong { color: var(--color-text); font-size: 23px; letter-spacing: -.04em; }
-.coverageSignal span { color: var(--color-neutral-700); font-size: 12px; }
-.sourceTitle { margin: 14px 0 2px; font-size: 16px; }
-.sourcePublisher { margin: 0; color: var(--color-neutral-600); font-size: 10px; letter-spacing: .07em; text-transform: uppercase; }
-.sourceCaveat { margin: 14px 0; color: var(--color-neutral-700); font-size: 12px; line-height: 1.5; }
+.coverageSignal strong { color: var(--color-text); font-size: var(--text-3xl); letter-spacing: -.04em; }
+.coverageSignal span { color: var(--color-neutral-700); font-size: var(--text-xs); }
+.sourceTitle { margin: 14px 0 2px; font-size: var(--text-lg); }
+.sourcePublisher { margin: 0; color: var(--color-neutral-600); font-size: var(--text-2xs); letter-spacing: var(--tracking-caps); text-transform: uppercase; }
+.sourceCaveat { margin: 14px 0; color: var(--color-neutral-700); font-size: var(--text-xs); line-height: 1.5; }
 
 @media (max-width: 1180px) {
   .dashboardGrid { grid-template-columns: minmax(250px, .8fr) minmax(0, 1.3fr); }
@@ -117,8 +113,8 @@
 @media (max-width: 360px) {
   .dashboard { gap: var(--space-3); }
   .hero { padding-top: 14px; }
-  .hero h1 { font-size: 32px; }
-  .hero p { font-size: 14px; }
+  .hero h1 { font-size: var(--text-h1); }
+  .hero p { font-size: var(--text-md); }
   .headline { font-size: 36px; }
   .factRows > div { align-items: flex-start; }
   .factRows dd { max-width: 58%; overflow-wrap: anywhere; }

@@ -6,7 +6,7 @@ import { ShareViewButton } from "./share-view-button";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useId } from "react";
-import { activeNavSection, flattenNavLinks, isNavChildActive, standaloneCrumb } from "@/lib/site-navigation";
+import { activeNavSection, currentNavHref, flattenNavLinks, standaloneCrumb } from "@/lib/site-navigation";
 import styles from "./section-nav.module.css";
 
 export function SectionNav() {
@@ -41,16 +41,7 @@ function SectionNavContent({
   // An empty search page has no view worth sharing.
   const emptySearch = pathname === "/cerca" && !new URLSearchParams(currentSearch ?? "").get("q");
 
-  const currentHref =
-    pages.find((page) =>
-      isNavChildActive(pathname, page.href, pages, currentSearch ?? ""),
-    )?.href
-    ?? pages.find((page) => {
-      const pathOnly = page.href.split("?")[0] ?? page.href;
-      return pathname === pathOnly || pathname.startsWith(`${pathOnly}/`);
-    })?.href
-    ?? pages[0]?.href
-    ?? "";
+  const currentHref = currentNavHref(pathname, currentSearch ?? "", pages) ?? pages[0]?.href ?? "";
 
   const standalone = section ? null : standaloneCrumb(pathname);
   const hasPicker = pages.length > 1;

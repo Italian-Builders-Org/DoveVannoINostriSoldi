@@ -1,6 +1,6 @@
 .page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
 .page .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.eyebrow { color: var(--color-neutral-700); font-size: 0.875rem; }
+.eyebrow { font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600); }
 .requiredInputs {
   margin: var(--space-2) 0 0;
   padding-left: var(--space-5);
@@ -37,7 +37,7 @@
 .summaryLead {
   margin: 0;
   color: var(--color-neutral-700);
-  font-size: 0.9375rem;
+  font-size: var(--text-lg);
   max-width: 52rem;
   line-height: 1.5;
 }
@@ -59,7 +59,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   line-height: 1.35;
 }
 .barMeta > a,
@@ -72,7 +72,7 @@
 .barMeta strong {
   flex: 0 0 auto;
   color: var(--color-text);
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;
@@ -80,27 +80,27 @@
 .barMeta small,
 .barCode {
   color: var(--color-neutral-600);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-weight: 500;
 }
 .barAmount {
   display: block;
   margin-top: 0.15rem;
   color: var(--color-neutral-700);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-weight: 600;
 }
 .barTrack {
   height: 0.7rem;
   background: var(--color-neutral-200);
-  border-radius: 999px;
+  border-radius: 0;
   overflow: hidden;
 }
 .barTrack i {
   display: block;
   height: 100%;
   min-width: 2px;
-  border-radius: inherit;
+  border-radius: 0;
   background: var(--chart-primary);
 }
 .barList li:nth-child(2) .barTrack i { background: var(--chart-secondary); }
@@ -113,9 +113,9 @@
   top: 0.1rem;
   left: 0;
   color: var(--color-neutral-600);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-weight: 600;
 }
 .exactDetails {
   border-top: 1px solid var(--color-neutral-300);
@@ -161,7 +161,7 @@
   padding: 0.35rem 0.85rem;
   border: 1px solid var(--color-neutral-300);
   color: var(--color-neutral-700);
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   font-weight: 600;
 }
 .rankSwitch a:hover { background: var(--color-neutral-200); color: var(--color-text); }
@@ -176,11 +176,11 @@
 .results, .note { color: var(--color-neutral-700); }
 .hits { list-style: none; margin: 0; padding: 0; }
 .hit { padding-block: 1.25rem; border-bottom: 1px solid var(--color-neutral-300); overflow-wrap: anywhere; }
-.hit h3 { margin-block: 0.5rem; font-size: 1.125rem; line-height: 1.5; display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: baseline; }
+.hit h3 { margin-block: 0.5rem; font-size: var(--text-xl); line-height: 1.5; display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: baseline; }
 .rank {
   color: var(--color-neutral-700);
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-weight: 600;
   min-width: 2.75rem;
   margin-inline-end: 0.25rem;
   flex: none;
@@ -211,14 +211,14 @@
   display: grid;
   gap: 0.2rem;
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: var(--text-md);
 }
 .pageJumpHint { font-weight: 400; color: var(--color-neutral-700); }
 .pageJump input {
   width: 7rem;
   font-variant-numeric: tabular-nums;
 }
-.hitMeta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.875rem; color: var(--color-neutral-700); }
+.hitMeta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: var(--text-md); color: var(--color-neutral-700); }
 .hitMeta strong { color: var(--color-text); }
 .links { display: flex; gap: 1rem; flex-wrap: wrap; margin-block: 1rem; }
 @media (min-width: 60rem) {

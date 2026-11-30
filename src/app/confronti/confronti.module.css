@@ -3,22 +3,6 @@
   gap: var(--space-6);
 }
 
-.breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  color: var(--color-neutral-600);
-  font-size: 12px;
-}
-
-.breadcrumb a {
-  color: var(--color-neutral-700);
-}
-
-.breadcrumb a:hover {
-  color: var(--color-accent-800);
-}
-
 .scopeBand {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -44,14 +28,14 @@
 .scopeBand span {
   margin-bottom: 6px;
   color: var(--color-neutral-600);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .07em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .scopeBand strong {
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.45;
 }
 
@@ -67,7 +51,7 @@
 .interpretation h2,
 .sources h2 {
   margin: 0 0 var(--space-2);
-  font-size: 21px;
+  font-size: var(--text-2xl);
 }
 
 .finding p,
@@ -94,9 +78,9 @@
 .finding dt,
 .signalGrid dt {
   color: var(--color-neutral-600);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .06em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
@@ -104,8 +88,8 @@
 .signalGrid dd {
   margin: 4px 0 0;
   font-family: var(--font-heading);
-  font-size: 19px;
-  font-weight: 800;
+  font-size: var(--text-2xl);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -142,19 +126,19 @@
 }
 
 .amountHeading span {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .amountHeading small,
 .amountFoot,
 .legend {
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .amountHeading strong {
   flex: 0 0 auto;
-  font-size: 18px;
+  font-size: var(--text-xl);
   font-variant-numeric: tabular-nums;
 }
 
@@ -204,7 +188,7 @@
 .signalValue {
   font-family: var(--font-heading);
   font-size: 34px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -.03em;
   font-variant-numeric: tabular-nums;
 }
@@ -219,7 +203,7 @@
 
 .signalGrid a {
   justify-self: start;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .interpretation {
@@ -244,7 +228,7 @@
   display: none;
   margin: 0 0 var(--space-2);
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .sources .sectionHead {
@@ -269,7 +253,7 @@
 }
 
 .sources li a {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .sources li span {

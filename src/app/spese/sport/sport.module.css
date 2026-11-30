@@ -12,7 +12,7 @@
 }
 
 .leadLinks a {
-  font-weight: 650;
+  font-weight: 600;
   color: var(--color-accent-800);
 }
 
@@ -31,7 +31,7 @@
   margin: 0;
   max-width: 72ch;
   color: var(--color-neutral-700);
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.55;
 }
 
@@ -43,7 +43,7 @@
 .chart figcaption {
   margin: 0 0 var(--space-2);
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.4;
 }
 
@@ -60,7 +60,7 @@
   justify-content: space-between;
   gap: var(--space-2);
   margin-bottom: 4px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
 }
@@ -81,7 +81,7 @@
 .deltaNote {
   margin: 0;
   color: var(--color-neutral-800);
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.5;
 }
 
@@ -97,12 +97,12 @@
 .metaLine {
   margin: 0;
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.5;
 }
 
 .meta span {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-neutral-800);
 }
 
@@ -137,7 +137,7 @@
 .compareLabel {
   margin: 0;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.4;
 }
 
@@ -157,9 +157,9 @@
 .compareStats dt {
   margin: 0;
   color: var(--color-neutral-600);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .04em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
@@ -175,12 +175,12 @@
 .compareNote {
   margin: 0;
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.45;
 }
 
 .compareNote a {
-  font-weight: 650;
+  font-weight: 600;
   color: var(--color-accent-800);
 }
 
@@ -213,7 +213,7 @@
 .entityList p {
   margin: 0;
   color: var(--color-neutral-800);
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.5;
 }
 
@@ -232,15 +232,15 @@
 .entityMeta dt {
   margin: 0;
   color: var(--color-neutral-600);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .04em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .entityMeta dd {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.4;
 }
 
@@ -252,9 +252,9 @@
 
 .entityLinks a {
   overflow-wrap: anywhere;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--color-accent-800);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .outOfScope,
@@ -262,13 +262,13 @@
   margin: 0;
   padding-left: 1.2rem;
   color: var(--color-neutral-800);
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.55;
 }
 
 .subheading {
   margin: var(--space-2) 0 0;
-  font-size: 15px;
+  font-size: var(--text-lg);
 }
 
 .programList {
@@ -282,7 +282,7 @@
 .chapterTable {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .chapterTable th,
@@ -302,7 +302,7 @@
 
 .chapterNumber {
   display: block;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -310,9 +310,9 @@
   display: inline-block;
   margin-top: 4px;
   color: var(--color-neutral-600);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .04em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
@@ -320,7 +320,7 @@
   display: block;
   margin-top: 4px;
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.45;
   font-weight: 400;
 }
@@ -328,7 +328,7 @@
 .tableNote {
   margin: 0;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.45;
 }
 
@@ -336,7 +336,7 @@
   overflow-wrap: anywhere;
   margin: 0;
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.45;
 }
 
@@ -352,12 +352,12 @@
 .follow {
   margin: 0;
   color: var(--color-neutral-700);
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.55;
 }
 
 .follow a {
-  font-weight: 650;
+  font-weight: 600;
   color: var(--color-accent-800);
 }
 

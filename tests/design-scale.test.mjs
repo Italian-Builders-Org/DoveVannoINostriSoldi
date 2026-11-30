@@ -1,0 +1,133 @@
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+// One type scale, one weight set and one letter-spacing for uppercase labels across every page:
+// pages drifted to 237 font sizes, five weights and six caps trackings, so headings and labels
+// looked different from page to page. Values off the scale must come from design-system.css.
+
+const root = fileURLToPath(new URL("../src/", import.meta.url));
+const tokens = await readFile(new URL("../src/app/design-system.css", import.meta.url), "utf8");
+const globals = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+
+// The assistant keeps its own reviewed scale (PR #894, covered by its E2E measurements).
+const EXEMPT = new Set(["app/assistente/assistant.module.css"]);
+
+async function modules(dir = root) {
+  const found = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...await modules(full));
+    else if (entry.name.endsWith(".module.css")) found.push(full);
+  }
+  return found;
+}
+
+const files = (await modules()).filter((file) => !EXEMPT.has(path.relative(root, file)));
+const sources = await Promise.all(files.map(async (file) => [path.relative(root, file), await readFile(file, "utf8")]));
+
+function rules(css) {
+  return [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((match) => ({ selector: match[1].trim(), body: match[2] }));
+}
+
+const pixels = (value) => value.endsWith("rem") ? Number.parseFloat(value) * 16 : Number.parseFloat(value);
+
+test("design-system.css declares the shared type scale", () => {
+  const expected = { "2xs": "11px", xs: "12px", sm: "13px", md: "14px", lg: "16px", xl: "18px", "2xl": "20px", "3xl": "24px", "4xl": "28px", "5xl": "32px" };
+  for (const [step, value] of Object.entries(expected)) {
+    assert.match(tokens, new RegExp(`--text-${step}:\\s*${value};`), `--text-${step}`);
+  }
+  assert.match(tokens, /--text-h1:\s*clamp\(/);
+  assert.match(tokens, /--tracking-caps:\s*\.08em;/);
+});
+
+test("page modules size text from the scale, not with one-off values", () => {
+  const offScale = [];
+  for (const [file, css] of sources) {
+    for (const match of css.matchAll(/font-size:\s*([\d.]+(?:px|rem))\s*[;}]/g)) {
+      const size = pixels(match[1]);
+      if (size >= 10 && size <= 32) offScale.push(`${file}: ${match[1]}`);
+    }
+  }
+  assert.deepEqual(offScale.slice(0, 20), [], `${offScale.length} literal font sizes between 10 and 32px`);
+});
+
+test("page titles share one size", () => {
+  const titles = [];
+  for (const [file, css] of sources) {
+    for (const { selector, body } of rules(css)) {
+      if (!selector.split(",").some((part) => /(^|\s|>)h1(\s*$|[:.[])/.test(part.trim()))) continue;
+      const size = body.match(/font-size:\s*([^;]+)/)?.[1].trim();
+      if (size && size !== "var(--text-h1)" && size !== "inherit") titles.push(`${file} ${selector}: ${size}`);
+    }
+  }
+  assert.deepEqual(titles, []);
+});
+
+test("text uses three weights and one sans family", () => {
+  const off = [];
+  for (const [file, css] of sources) {
+    for (const match of css.matchAll(/font-weight:\s*([^;}]+)/g)) {
+      if (!/^(400|500|600|normal|inherit|var\(--[a-z-]+\))$/.test(match[1].trim())) off.push(`${file}: ${match[1].trim()}`);
+    }
+    for (const match of css.matchAll(/font-family:\s*([^;}]+)/g)) {
+      if (/serif|Georgia|Times/i.test(match[1]) && !/sans-serif/.test(match[1])) off.push(`${file}: ${match[1].trim()}`);
+    }
+  }
+  assert.deepEqual(off, []);
+});
+
+test("uppercase labels share one letter-spacing", () => {
+  const off = [];
+  for (const [file, css] of sources) {
+    for (const { selector, body } of rules(css)) {
+      if (!/text-transform:\s*uppercase/.test(body)) continue;
+      const tracking = body.match(/letter-spacing:\s*([^;]+)/)?.[1].trim();
+      if (tracking && tracking !== "var(--tracking-caps)") off.push(`${file} ${selector}: ${tracking}`);
+    }
+  }
+  assert.deepEqual(off.slice(0, 20), [], `${off.length} uppercase rules with their own tracking`);
+});
+
+test("a chosen option looks the same everywhere: ink, never the action red", () => {
+  assert.match(tokens, /--color-selected-bg:\s*var\(--color-text\);/);
+  assert.match(tokens, /--color-selected-text:\s*var\(--color-on-strong\);/);
+  const global = [["app/design-system.css", tokens], ["app/globals.css", globals]];
+  const red = [];
+  for (const [file, css] of [...sources, ...global]) {
+    for (const { selector, body } of rules(css)) {
+      if (!/aria-pressed="true"|aria-selected="true"|aria-current|:checked/.test(selector)) continue;
+      const fill = body.match(/background(?:-color)?:\s*([^;]+)/)?.[1] ?? "";
+      if (/--color-(accent|neutral-900)/.test(fill) && !/accent-100/.test(fill)) red.push(`${file} ${selector.replace(/\s+/g, " ")}: ${fill}`);
+    }
+  }
+  assert.deepEqual(red, []);
+});
+
+test("surfaces and controls are square on every page; only true circles stay round", () => {
+  const rounded = [];
+  for (const [file, css] of sources) {
+    for (const match of css.matchAll(/border-radius:\s*([^;}]+)/g)) {
+      const value = match[1].trim();
+      if (/^(0|0px|50%|inherit|var\(--radius-(sm|md|lg)\))$/.test(value) || value.includes("50%")) continue;
+      rounded.push(`${file}: ${value}`);
+    }
+  }
+  assert.deepEqual(rounded.slice(0, 20), [], `${rounded.length} rounded corners`);
+});
+
+test("filled action buttons use the one action red of .btn-primary", () => {
+  const off = [];
+  for (const [file, css] of sources) {
+    for (const { selector, body } of rules(css)) {
+      const clean = selector.replace(/\s+/g, " ");
+      if (/aria-|:checked|:hover|:active|:focus|data-|skipLink/.test(clean)) continue;
+      if (!/(button|btn|cta|action|primary|go\b)/i.test(clean)) continue;
+      const fill = body.match(/background(?:-color)?:\s*var\(--color-(text|accent|accent-800|neutral-900)\)/)?.[1];
+      if (fill) off.push(`${file} ${clean}: ${fill}`);
+    }
+  }
+  assert.deepEqual(off, []);
+});

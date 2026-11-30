@@ -9,13 +9,13 @@
 
 .caveat {
   color: var(--muted-foreground, inherit);
-  font-size: 0.92rem;
+  font-size: var(--text-md);
   line-height: 1.5;
 }
 
 .provenance {
   padding: 1.5rem 0 2rem;
-  font-size: 0.9rem;
+  font-size: var(--text-md);
 }
 
 .searchPanel {
@@ -49,12 +49,12 @@
 .resultStatus {
   margin: var(--space-2) 0 var(--space-4);
   color: var(--color-neutral-600);
-  font-size: 0.88rem;
+  font-size: var(--text-md);
 }
 
 .error {
   color: var(--color-accent-800);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .relationList {
@@ -85,7 +85,7 @@
 .relationRole,
 .relationPeriod,
 .relationAmount {
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   color: var(--color-neutral-600);
 }
 
@@ -93,7 +93,7 @@
 .confidenceNote {
   flex-basis: 100%;
   color: var(--color-neutral-700);
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
 }
 
 .confidenceNote {
@@ -106,7 +106,7 @@
 
 .relationSource {
   margin-left: auto;
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
 }
 
 @media (max-width: 620px) {

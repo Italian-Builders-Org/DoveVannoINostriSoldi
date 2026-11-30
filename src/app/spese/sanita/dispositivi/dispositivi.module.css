@@ -69,7 +69,7 @@
 
 .result h3 {
   margin: 0 0 var(--space-2);
-  font-size: 1.05rem;
+  font-size: var(--text-lg);
 }
 
 .result p {
@@ -79,7 +79,7 @@
 .meta,
 .note {
   color: var(--color-neutral-700);
-  font-size: 0.875rem;
+  font-size: var(--text-md);
 }
 
 .blockMeta {
@@ -107,7 +107,7 @@
 }
 
 .definitionList dt {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .definitionList dd {

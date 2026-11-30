@@ -8,6 +8,7 @@ import { SitePageLink } from "@/components/site-page-link";
 import { readAtlasState, longDate } from "./atlas-model";
 import { RepubblicaGraph } from "./repubblica-graph";
 import styles from "./politici.module.css";
+import { BrandMark } from "@/components/brand-mark";
 
 export const metadata: Metadata = {
   title: "Atlante della politica italiana",
@@ -38,7 +39,7 @@ export default async function PoliticiPage({ searchParams }: PoliticiPageProps) 
       <div className={styles.brandLockup}>
         {/* Hard navigation: soft-nav from the immersive SSR shell used to leave `/` without menu. */}
         <SitePageLink className={styles.immersiveBrand} href="/" aria-label="DoveVannoINostriSoldi, pagina iniziale">
-          DVNS
+          <BrandMark />DVNS
         </SitePageLink>
         <h1 className={styles.srOnly}>Atlante della politica italiana</h1>
       </div>

@@ -14,6 +14,7 @@ import type { IndexEntry } from "@/lib/dvns-index";
 import { ComuniDossier } from "./comuni-dossier";
 import { ComuniSearch } from "./comuni-search";
 import styles from "./comuni.module.css";
+import { BrandMark } from "@/components/brand-mark";
 
 export const metadata: Metadata = {
   title: "Impronta finanziaria dei Comuni",
@@ -62,7 +63,7 @@ export default async function ComuniPage({ searchParams }: ComuniPageProps) {
       <header className={styles.immersiveChrome}>
         <div className={styles.brandLockup}>
           <SitePageLink className={styles.immersiveBrand} href="/" aria-label="DoveVannoINostriSoldi, pagina iniziale">
-            DVNS
+            <BrandMark />DVNS
           </SitePageLink>
           <span className={styles.brandSeparator} aria-hidden="true" />
           <p className={styles.brandTitle}>Comuni</p>

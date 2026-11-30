@@ -5,6 +5,7 @@ import { ROMA_NETWORK_ASSET } from "@/lib/mobilita/roma-network-asset";
 import { MOBILITA_MAP_EXPLORER_PATH } from "@/lib/site";
 import { MobilitaCrumb, MobilitaLiveSwitch, MobilitaSkipLink, MobilitaViewBody } from "./mobilita-views";
 import styles from "./mobilita.module.css";
+import { BrandMark } from "@/components/brand-mark";
 
 export const metadata: Metadata = {
   title: "Mappa della mobilità",
@@ -37,7 +38,7 @@ export default function MobilitaMapPage() {
             href="/"
             aria-label="DoveVannoINostriSoldi, pagina iniziale"
           >
-            DVNS
+            <BrandMark />DVNS
           </Link>
           <span className={styles.brandSeparator} aria-hidden="true" />
           <p className={styles.brandTitle}>

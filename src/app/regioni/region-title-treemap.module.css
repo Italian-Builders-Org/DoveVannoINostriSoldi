@@ -12,16 +12,16 @@
 .tileLabel,
 .tileShare {
   fill: var(--color-text);
-  font-weight: 650;
+  font-weight: 600;
   pointer-events: none;
 }
 
 .tileLabel {
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .tileShare {
-  font-size: 22px;
+  font-size: var(--text-3xl);
 }
 
 .tooltip {
@@ -46,7 +46,7 @@
 .tooltipExplain {
   margin-block: var(--space-1) 0;
   color: var(--color-neutral-200) !important;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   line-height: 1.4;
 }
 
@@ -59,7 +59,7 @@
   max-width: 72ch;
   margin-block-start: var(--space-3);
   color: var(--color-neutral-600);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
 }
 
 @media (max-width: 620px) {

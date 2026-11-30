@@ -27,7 +27,7 @@
 
 .sectionIntro p {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-md);
   color: var(--color-neutral-700);
   line-height: 1.55;
 }
@@ -41,7 +41,7 @@
 .legendLead {
   margin: 0;
   max-width: 78ch;
-  font-size: 14px;
+  font-size: var(--text-md);
   color: var(--color-neutral-700);
   line-height: 1.55;
 }
@@ -60,7 +60,7 @@
   grid-template-columns: 12px minmax(0, 1fr);
   gap: var(--space-3);
   align-items: start;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-neutral-800);
   line-height: 1.45;
 }
@@ -83,9 +83,9 @@
   align-self: flex-start;
   padding: 4px 8px;
   border: 1px solid var(--color-neutral-400);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .05em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   line-height: 1;
   text-transform: uppercase;
   color: var(--color-neutral-700);
@@ -102,7 +102,7 @@
 }
 
 .relatedLinks {
-  font-size: 14px;
+  font-size: var(--text-md);
   font-weight: 600;
 }
 
@@ -117,9 +117,9 @@
   justify-content: space-between;
   gap: var(--space-2);
   margin: 0 0 var(--space-3);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .06em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--color-neutral-600);
 }
@@ -127,9 +127,9 @@
 .signalTone {
   padding: 4px 7px;
   border: 1px solid var(--color-neutral-400);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .05em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   line-height: 1;
   text-transform: uppercase;
   color: var(--color-neutral-700);
@@ -159,9 +159,9 @@
 
 .yearFilter > span {
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
-  letter-spacing: .07em;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
@@ -177,7 +177,7 @@
   place-items: center;
   padding-inline: 10px;
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   transition: color 140ms var(--ease-out), background-color 140ms var(--ease-out);
@@ -193,8 +193,8 @@
 }
 
 .yearFilter a[aria-current="page"] {
-  color: var(--color-raised);
-  background: var(--color-accent-700);
+  color: var(--color-selected-text);
+  background: var(--color-selected-bg);
 }
 
 .signals article {
@@ -205,7 +205,7 @@
 .readingGuide summary,
 .signalDetails summary {
   cursor: pointer;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .signalDetails summary {
@@ -221,7 +221,7 @@
 
 .readingGuide summary {
   font-family: var(--font-heading);
-  font-size: 14px;
+  font-size: var(--text-md);
   font-weight: var(--font-heading-weight);
   min-height: 44px;
   display: flex;
@@ -233,7 +233,7 @@
   max-width: 74ch;
   margin: var(--space-3) 0;
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .readingGuide dl,
@@ -255,15 +255,15 @@
 
 .readingGuide dt,
 .signalDetails dt {
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: 600;
 }
 
 .readingGuide dd,
 .signalDetails dd {
   margin: 4px 0 0;
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.5;
 }
 
@@ -291,7 +291,7 @@
    second, so nobody meets a large number before knowing what it counts. */
 .signals h3 {
   margin: 0 0 var(--space-3);
-  font-size: 15px;
+  font-size: var(--text-lg);
   color: var(--color-neutral-800);
 }
 
@@ -301,7 +301,7 @@
 
 .signals p {
   margin: 0 0 var(--space-3);
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-neutral-800);
 }
 
@@ -310,7 +310,7 @@
   padding: var(--space-2) 0;
   border-top: 1px solid var(--color-divider);
   border-bottom: 1px solid var(--color-divider);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .signalDetails dl {
@@ -331,7 +331,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-neutral-600);
 }
 
@@ -353,17 +353,17 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: var(--space-6);
 }
-.comparison span { font-size: 13px; color: var(--color-neutral-700); }
+.comparison span { font-size: var(--text-sm); color: var(--color-neutral-700); }
 .comparison strong {
   font-family: var(--font-heading);
-  font-size: 21px;
+  font-size: var(--text-2xl);
   font-weight: var(--font-heading-weight);
   color: var(--color-text);
   font-variant-numeric: tabular-nums;
 }
 .comparison p {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-neutral-600);
 }
 
@@ -401,7 +401,7 @@
   display: block;
   margin-top: 3px;
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 400;
   line-height: 1.35;
 }
@@ -416,7 +416,7 @@
   padding-top: var(--space-4);
   border-top: 1px solid var(--color-neutral-300);
   color: var(--color-neutral-800);
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.55;
 }
 
@@ -450,7 +450,7 @@
 .scenarios strong {
   display: block;
   font-family: var(--font-heading);
-  font-size: 28px;
+  font-size: var(--text-4xl);
   font-weight: var(--font-heading-weight);
   letter-spacing: -.03em;
   font-variant-numeric: tabular-nums;
@@ -458,7 +458,7 @@
 .scenarios span {
   display: block;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-neutral-600);
 }
 
@@ -470,8 +470,8 @@
 
 .scenarioMethod summary {
   cursor: pointer;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: 600;
 }
 
 .scenarioMethod > div {
@@ -495,7 +495,7 @@
   grid-template-columns: minmax(0, 1fr) 140px 120px;
   align-items: center;
   gap: var(--space-3);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .breakdown li > span { min-width: 0; }
 .breakdown li > i {
@@ -515,7 +515,7 @@
 
 .note {
   margin: var(--space-3) 0 0;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-neutral-600);
   max-width: 100ch;
 }
@@ -540,13 +540,13 @@
     min-height: 44px;
   }
 
-  .signalValue { font-size: 27px; }
+  .signalValue { font-size: var(--text-4xl); }
 
   .tableHint {
     display: block;
     margin: var(--space-3) 0 var(--space-2);
     color: var(--color-neutral-700);
-    font-size: 11px;
+    font-size: var(--text-2xs);
     line-height: 1.45;
   }
 
@@ -567,9 +567,9 @@
 .pageIndex h2 {
   margin: 0 0 var(--space-3);
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: var(--font-heading-weight);
-  letter-spacing: .09em;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--color-neutral-700);
 }
@@ -590,7 +590,7 @@
   padding-inline: var(--space-3);
   border: 1px solid var(--color-neutral-400);
   color: var(--color-text);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 

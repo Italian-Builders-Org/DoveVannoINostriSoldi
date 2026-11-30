@@ -60,7 +60,7 @@ Nel tema chiaro, `--color-neutral-100…900` usa grigi freddi ordinati per lumin
 
 Il selettore nell'header salva la scelta nel browser. In assenza di una scelta segue il sistema; se lo storage è bloccato, la selezione resta valida durante la navigazione. Lo script costante di `src/lib/theme.ts` imposta `data-theme` su `<html>` prima del primo rendering, senza rendere dinamiche le pagine statiche. Il controllo React osserva lo stesso attributo e sincronizza cambi di sistema e altre schede.
 
-Il blocco `[data-theme="dark"]` ridefinisce superfici, rampe, stati e serie. Le rampe crescono verso il testo chiaro; il testo sulle superfici inverse diventa scuro. Gli annunci hanno una coppia di token propria. Usa questi ruoli anche per selezioni, hover e tooltip: sfondi bianchi fissi o testo bianco su `--color-text` interrompono il cambio di tema. `npm run test:browser:theme` verifica la preferenza iniziale prima dell'idratazione, persistenza, tastiera, navigazione, sincronizzazione e storage bloccato.
+Il blocco `[data-theme="dark"]` ridefinisce superfici, rampe, stati e serie. Le rampe crescono verso il testo chiaro; il testo sulle superfici inverse diventa scuro. I neutri scuri sono ardesia fredda, la stessa temperatura dell'inchiostro blu del tema chiaro: cambiare tema non deve far sembrare un altro sito. Ogni passo ha la stessa luminanza relativa del valore caldo precedente, quindi i contrasti misurati restano validi. Gli annunci hanno una coppia di token propria. Usa questi ruoli anche per selezioni, hover e tooltip: sfondi bianchi fissi o testo bianco su `--color-text` interrompono il cambio di tema. `npm run test:browser:theme` verifica la preferenza iniziale prima dell'idratazione, persistenza, tastiera, navigazione, sincronizzazione e storage bloccato.
 
 ### Significato, confronto e direzione
 
@@ -86,12 +86,16 @@ Un'unica famiglia: **Geist**, caricata con `next/font/google` e self-hosted. `--
 
 ### Ramp
 
-- `h1` di pagina: da 28 a 40px, peso 600, `letter-spacing: -.025em`;
-- numero principale di un pannello: 38px, 600;
-- numero di una banda statistica: 24px, 600;
-- corpo: 14px (13,5px sotto i 620px), `line-height: 1.55`;
-- etichetta di pannello (`.panel-title`): 11px, 600, maiuscolo, `letter-spacing: .09em`;
-- didascalia e nota: 12px, `neutral-600`.
+Una sola scala per tutte le pagine, in `design-system.css` (`--text-*`): 11, 12, 13, 14, 16, 18, 20, 24, 28 e 32px, più `--text-h1`. I moduli CSS non scrivono dimensioni proprie tra 10 e 32px; `tests/design-scale.test.mjs` lo verifica, insieme ai pesi (solo 400, 500 e 600) e alla spaziatura delle etichette maiuscole (`--tracking-caps`, .08em).
+
+- `h1` di pagina: `--text-h1`, da 26px su telefono a 34px da 1280px, peso 600, `--tracking-tight`; uguale su ogni route;
+- titolo di sezione: `--text-2xl` o `--text-3xl`; titolo di scheda: `--text-lg`–`--text-xl`;
+- corpo: `--text-md` (14px), `line-height: 1.55`; attacco della pagina (`.page-intro p`): `--text-lg`;
+- eyebrow sopra un titolo (`.eyebrow`, `.kicker`): `--text-xs`, 600, maiuscolo, `--tracking-caps`, `neutral-600`;
+- etichetta di pannello e intestazione di tabella: `--text-2xs`/`--font-size-caption`, maiuscolo;
+- didascalia e nota: `--text-xs`, `neutral-600`.
+
+I numeri grandi (cifre principali, punteggi) restano fuori dalla scala con `clamp()` propri. Nessun carattere serif: anche l'atlante della politica usa Geist.
 
 La scala spaziale condivisa è 4/8/12/16/20/24/32px (`--space-1/2/3/4/5/6/8`). Le eccezioni ottiche restano locali e motivate; valori ricorrenti non devono essere riscritti pagina per pagina.
 
@@ -127,7 +131,13 @@ La gerarchia si costruisce con il fondo e una linea da 1px, non con l'ombra:
 
 ### Navigation
 
-Header su una riga con marchio, ricerca e azioni. La navigazione completa si apre dal pulsante nell’header, su desktop e mobile, in un dialogo con sottomenu a fisarmonica e sezione corrente aperta. Il contenuto occupa tutta la larghezza disponibile, senza sidebar fissa. Le pagine interne conservano il selettore delle pagine della sezione. Sotto 1100px la ricerca si apre da un pulsante. Escape chiude la ricerca e restituisce il focus.
+Header su una riga con marchio, ricerca e azioni. La navigazione completa si apre dal pulsante nell’header, su desktop e mobile, in un dialogo con sottomenu a fisarmonica e sezione corrente aperta. Il contenuto occupa tutta la larghezza disponibile, senza sidebar fissa. Le pagine interne conservano il selettore delle pagine della sezione. Un percorso più profondo dentro la pagina (`nav[aria-label="Percorso"]`, es. «Appalti pubblici / TED») ha lo stile della traccia del sito ed esiste solo se aggiunge un livello: non ripete «Home / Sezione».
+
+Ogni pagina di una sezione finisce con lo stesso blocco «Altro in <Sezione>» (`SectionContinue`): le altre pagine della sezione, poi le altre sezioni. Viene da `PRIMARY_NAV`, come menu e selettore, e non c'è su home, ricerca, assistente e superfici immersive.
+
+Atlante della politica, Comuni e Mobilità hanno una barra propria ma lo stesso marchio, la stessa carta e gli stessi token del sito.
+
+Una scelta (anno, vista, scheda, pagina) è sempre inchiostro: `--color-selected-bg` e `--color-selected-text`. Il rosso pieno resta per l'azione principale (`.btn-primary`, `accent-700` con `accent-800` all'hover) e per le evidenze: una selezione non deve sembrare un invito ad agire. Sotto 1100px la ricerca si apre da un pulsante. Escape chiude la ricerca e restituisce il focus.
 
 Una banda di pubblicazione presenta una frase e il collegamento al report o allo studio. La rotazione ogni sette secondi si ferma con hover, focus, pausa, pagina nascosta e movimento ridotto. I controlli testuali si mostrano al focus da tastiera.
 

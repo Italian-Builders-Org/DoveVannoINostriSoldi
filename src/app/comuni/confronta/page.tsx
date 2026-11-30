@@ -18,6 +18,7 @@ import { DEFAULT_COMUNI_IPA } from "@/lib/comuni-footprint";
 import { ComuniSearch } from "../comuni-search";
 import chrome from "../comuni.module.css";
 import styles from "./confronta.module.css";
+import { BrandMark } from "@/components/brand-mark";
 
 // Combinations of Comuni and filters are unbounded: none of them is indexed or
 // cached as HTML. The work per request is an in-memory filter over one index.
@@ -446,7 +447,7 @@ export default async function ConfrontaPage({ searchParams }: PageProps) {
       <header className={chrome.immersiveChrome}>
         <div className={chrome.brandLockup}>
           <SitePageLink className={chrome.immersiveBrand} href="/" aria-label="DoveVannoINostriSoldi, pagina iniziale">
-            DVNS
+            <BrandMark />DVNS
           </SitePageLink>
           <span className={chrome.brandSeparator} aria-hidden="true" />
           <Link className={chrome.brandTitle} href="/comuni">Comuni</Link>

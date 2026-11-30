@@ -78,9 +78,14 @@ test("trend axis labels are HTML text, so the viewBox scale cannot shrink them o
   assert.equal(minor.length, 5);
   assert.equal([...html.matchAll(/class="trendTick"/g)].length, 3);
   const css = readFileSync(new URL("../src/components/home-italy-charts.module.css", import.meta.url), "utf8");
-  for (const rule of css.matchAll(/\.trend(?:Tick|Year)[^{]*\{[^}]*font-size:\s*(\d+(?:\.\d+)?)px/g)) {
-    assert.ok(Number(rule[1]) >= 11, `axis label font-size ${rule[1]}px is below 11px`);
-  }
+  const tokens = readFileSync(new URL("../src/app/design-system.css", import.meta.url), "utf8");
+  const sizes = [...css.matchAll(/\.trend(?:Tick|Year)[^{]*\{[^}]*font-size:\s*([^;}]+)/g)].map((rule) => {
+    const value = rule[1].trim();
+    const token = value.match(/^var\(--([a-z0-9-]+)\)$/)?.[1];
+    return Number.parseFloat(token ? tokens.match(new RegExp(`--${token}:\\s*([\\d.]+)px`))?.[1] : value);
+  });
+  assert.ok(sizes.length > 0, "axis labels declare a size");
+  for (const size of sizes) assert.ok(size >= 11, `axis label font-size ${size}px is below 11px`);
 });
 
 test("a trend whose axis does not start at zero is a line without a filled area", () => {

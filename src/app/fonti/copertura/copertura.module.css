@@ -3,12 +3,8 @@
 }
 
 .eyebrow {
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
   margin: 0 0 var(--space-2);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--color-accent-700);
 }
 
 .completeValue {
@@ -16,7 +12,7 @@
   margin-top: 2px;
   font-family: var(--font-heading);
   font-size: clamp(22px, 2vw, 31px);
-  font-weight: 800;
+  font-weight: 600;
   color: var(--color-positive);
 }
 
@@ -45,7 +41,7 @@
 
 .countList dd {
   margin: 0;
-  font-weight: 800;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -53,7 +49,7 @@
 .panelNote {
   margin: var(--space-3) 0;
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .datasetSources {

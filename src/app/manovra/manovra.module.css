@@ -11,7 +11,7 @@
   align-items: center;
   margin: 0 0 0.5rem;
   color: var(--color-neutral-600);
-  font-size: 0.92rem;
+  font-size: var(--text-md);
 }
 
 .breadcrumb a {
@@ -28,23 +28,19 @@
 }
 
 .kicker {
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
   display: inline-flex;
   width: fit-content;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-size: 0.72rem;
-  font-weight: 650;
-  color: var(--color-neutral-600);
 }
 
 .hero h1 {
   margin: 0;
   max-width: 18ch;
   font-family: var(--font-heading);
-  font-weight: var(--font-heading-weight, 650);
-  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  font-weight: var(--font-heading-weight);
+  font-size: var(--text-h1);
   line-height: 0.98;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--tracking-tight);
 }
 
 .answer {
@@ -52,7 +48,7 @@
   max-width: 46rem;
   font-size: clamp(1.15rem, 2.2vw, 1.4rem);
   line-height: 1.4;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
@@ -69,14 +65,14 @@
 }
 
 .note {
-  font-size: 0.95rem;
+  font-size: var(--text-lg);
 }
 
 .heroMeta {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem 1.25rem;
-  font-size: 0.9rem;
+  font-size: var(--text-md);
   color: var(--color-neutral-600);
 }
 
@@ -105,12 +101,12 @@
 }
 
 .controlLabel strong {
-  font-size: 0.95rem;
+  font-size: var(--text-lg);
 }
 
 .controlLabel span {
   color: var(--color-neutral-700);
-  font-size: 0.9rem;
+  font-size: var(--text-md);
   line-height: 1.45;
 }
 
@@ -123,7 +119,7 @@
 .yearChipHint {
   display: block;
   margin-top: 0.1rem;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 500;
   color: var(--color-neutral-600);
 }
@@ -135,12 +131,12 @@
   background: color-mix(in srgb, var(--color-text) 5%, var(--color-raised));
   max-width: 52rem;
   line-height: 1.5;
-  font-size: 0.95rem;
+  font-size: var(--text-lg);
 }
 
 .contextBanner a {
   color: var(--color-text);
-  font-weight: 650;
+  font-weight: 600;
   text-underline-offset: 0.15em;
 }
 
@@ -155,12 +151,12 @@
   background: var(--color-raised);
   color: var(--color-text);
   text-decoration: none;
-  font-size: 0.95rem;
-  font-weight: 650;
+  font-size: var(--text-lg);
+  font-weight: 600;
 }
 
 .chip span {
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 500;
   color: var(--color-neutral-600);
 }
@@ -187,8 +183,8 @@
 }
 
 .pulseCard span {
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--color-neutral-600);
 }
@@ -199,7 +195,7 @@
   text-underline-offset: 0.15em;
   text-transform: none;
   letter-spacing: 0;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .pulseCard strong {
@@ -211,7 +207,7 @@
 
 .pulseCard em {
   font-style: normal;
-  font-size: 0.92rem;
+  font-size: var(--text-md);
   font-weight: 600;
 }
 
@@ -271,7 +267,7 @@
 
 .panelTitle {
   margin: 0 0 0.65rem;
-  font-size: 1.05rem;
+  font-size: var(--text-lg);
 }
 
 .compareBar {
@@ -282,7 +278,7 @@
   padding: 0.75rem 1rem;
   border: 1px solid var(--color-neutral-300);
   background: var(--color-raised);
-  font-size: 0.95rem;
+  font-size: var(--text-lg);
   color: var(--color-neutral-700);
 }
 
@@ -305,8 +301,8 @@
   background: var(--color-surface);
   color: var(--color-text);
   text-decoration: none;
-  font-weight: 650;
-  font-size: 0.9rem;
+  font-weight: 600;
+  font-size: var(--text-md);
   line-height: 1.15;
   text-align: center;
 }
@@ -324,7 +320,7 @@
   width: 100%;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
-  font-size: 0.92rem;
+  font-size: var(--text-md);
 }
 
 .table th,
@@ -336,11 +332,11 @@
 }
 
 .table th {
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--color-neutral-600);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .num {
@@ -365,7 +361,7 @@
 .glossary dt {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 1.05rem;
+  font-size: var(--text-lg);
   letter-spacing: -0.02em;
 }
 
@@ -383,7 +379,7 @@
   padding: 1rem 0 0;
   border-top: 1px solid var(--color-neutral-300);
   color: var(--color-neutral-600);
-  font-size: 0.9rem;
+  font-size: var(--text-md);
   line-height: 1.5;
 }
 

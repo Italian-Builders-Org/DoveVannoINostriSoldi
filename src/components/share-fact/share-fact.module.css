@@ -8,7 +8,7 @@
   background: var(--color-text);
   border: 1px solid var(--color-text);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text-md);
   font-weight: 600;
   letter-spacing: -0.01em;
   cursor: pointer;
@@ -60,7 +60,7 @@
   color: var(--color-neutral-600);
   background: transparent;
   border: 0;
-  font-size: 22px;
+  font-size: var(--text-3xl);
   line-height: 1;
   cursor: pointer;
 }
@@ -73,8 +73,8 @@
 .heading {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 22px;
-  font-weight: 700;
+  font-size: var(--text-3xl);
+  font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
@@ -82,7 +82,7 @@
 .lead {
   margin: 0;
   color: var(--color-neutral-700);
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.45;
 }
 
@@ -115,8 +115,8 @@
   padding: 10px 14px;
   border: 1px solid transparent;
   font: inherit;
-  font-size: 14px;
-  font-weight: 650;
+  font-size: var(--text-md);
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -163,7 +163,7 @@
   background: var(--color-neutral-100);
   border: 1px solid var(--color-neutral-300);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -177,13 +177,13 @@
 .error {
   margin: 0;
   color: var(--color-critical);
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.4;
 }
 
 .hint {
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.45;
 }
 

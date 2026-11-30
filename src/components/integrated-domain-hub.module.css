@@ -79,7 +79,7 @@
 
 .featureMetric span {
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .featureCopy {
@@ -114,7 +114,7 @@
   margin: var(--space-1) 0 0;
   padding: 0;
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
   list-style: none;
 }
 
@@ -131,8 +131,8 @@
   border: 1px solid var(--color-neutral-400);
   background: var(--color-raised);
   color: var(--color-text);
-  font-size: 13px;
-  font-weight: 800;
+  font-size: var(--text-sm);
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
   transition: transform 100ms var(--ease-out);
@@ -203,8 +203,8 @@
   flex-wrap: wrap;
   gap: var(--space-4);
   margin-top: var(--space-3);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 .visuallyHidden {

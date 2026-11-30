@@ -16,12 +16,12 @@
   border-top: 1px solid var(--color-neutral-300);
   border-bottom: 1px solid var(--color-neutral-300);
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .scopeLine strong {
   color: var(--color-text);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .readingNotice {
@@ -65,7 +65,7 @@
   display: block;
   margin-top: 2px;
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
 }
 
@@ -80,7 +80,7 @@
   max-width: 75ch;
   margin: 0;
   color: var(--color-neutral-800);
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.55;
 }
 
@@ -97,10 +97,10 @@
 
 .leadMeasure span {
   color: var(--color-neutral-700);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: .05em;
+  letter-spacing: var(--tracking-caps);
 }
 
 .leadMeasure strong {
@@ -114,7 +114,7 @@
 
 .leadMeasure small {
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .procedurePanel,
@@ -157,7 +157,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-4);
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.35;
 }
 
@@ -169,14 +169,14 @@
 .barMeta strong {
   flex: 0 0 auto;
   color: var(--color-text);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .barMeta small {
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 500;
 }
 
@@ -204,7 +204,7 @@
   top: 1px;
   left: 0;
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -221,7 +221,7 @@
   align-items: center;
   cursor: pointer;
   color: var(--color-accent-700);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .detailTable .table-scroll {
@@ -236,7 +236,7 @@
   display: none;
   margin: 0 0 var(--space-2);
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .threeStats {
@@ -250,7 +250,7 @@
 .note {
   margin: 0;
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.55;
 }
 
@@ -258,7 +258,7 @@
   display: block;
   margin-top: var(--space-2);
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .thresholdPanel table,
@@ -283,7 +283,7 @@
 .exactAmounts h3 {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: var(--text-xl);
 }
 
 .sourcePanel {
@@ -308,14 +308,14 @@
 
 .sourceList dt {
   color: var(--color-neutral-600);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: 600;
 }
 
 .sourceList dd {
   margin: 0;
   color: var(--color-neutral-800);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .methodDetails {
@@ -329,7 +329,7 @@
   margin: 0;
   padding: 0 0 0 18px;
   color: var(--color-neutral-800);
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.55;
 }
 
@@ -338,7 +338,7 @@
   padding-top: var(--space-4);
   border-top: 1px solid var(--color-neutral-300);
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 @media (max-width: 760px) {

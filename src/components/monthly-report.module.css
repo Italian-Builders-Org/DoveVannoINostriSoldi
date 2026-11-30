@@ -24,16 +24,16 @@
 .eyebrow,
 .issueDate {
   color: var(--color-neutral-600);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .articleHeader h1,
 .archive h1 {
-  font-size: clamp(2.5rem, 7vw, 5.5rem);
-  letter-spacing: -0.055em;
+  font-size: var(--text-h1);
+  letter-spacing: var(--tracking-tight);
   line-height: 0.95;
   margin-block: 0.6rem 1rem;
 }
@@ -63,7 +63,7 @@
 
 .publicationMeta dt {
   color: var(--color-neutral-600);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
 }
 
 .publicationMeta dd {
@@ -72,7 +72,7 @@
 
 .brief {
   background: var(--color-neutral-100);
-  border-radius: var(--radius-lg);
+  border-radius: 0;
   margin-block: 3rem;
   padding: clamp(1.25rem, 4vw, 2.5rem);
 }
@@ -100,7 +100,7 @@
 
 .factUnit {
   display: block;
-  font-size: 1rem;
+  font-size: var(--text-lg);
   font-weight: 500;
   line-height: 1.4;
   margin-top: 0.4rem;
@@ -134,7 +134,7 @@
 
 .proseSection p,
 .evidence p {
-  font-size: 1.08rem;
+  font-size: var(--text-xl);
   line-height: 1.75;
 }
 
@@ -147,7 +147,7 @@
 
 .takeaway {
   color: var(--color-neutral-700);
-  font-size: 1.08rem;
+  font-size: var(--text-xl);
 }
 
 .timelineChart {
@@ -184,7 +184,7 @@
 
 .archiveGrid article {
   border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-lg);
+  border-radius: 0;
 }
 
 .issueDate {
@@ -196,7 +196,7 @@
 .readLink {
   align-items: center;
   display: inline-flex;
-  font-weight: 700;
+  font-weight: 600;
   gap: 0.35rem;
   margin-top: 1.25rem;
 }

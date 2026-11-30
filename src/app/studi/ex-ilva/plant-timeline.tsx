@@ -24,7 +24,7 @@ export function PlantTimeline({
   scale: TimeScale;
   eras: Era[];
   ticks: number[];
-  /** Years with events. The marks let clicks through to the slider. */
+  /** Year of each event, one mark apiece. The marks let clicks through to the slider. */
   marks: number[];
   year: number;
   valueText: string;
@@ -77,7 +77,11 @@ export function PlantTimeline({
   return (
     <div className={styles.timeline}>
       <div className={styles.marks} aria-hidden="true">
-        {marks.map((mark) => <span key={mark} style={{ left: percent(scale.centre(mark)) }} />)}
+        {[...new Set(marks)].map((mark) => (
+          <span key={mark} data-selected={mark === year} style={{ left: percent(scale.centre(mark)) }}>
+            {marks.filter((m) => m === mark).map((_, i) => <i key={i} />)}
+          </span>
+        ))}
       </div>
       <input
         type="range"

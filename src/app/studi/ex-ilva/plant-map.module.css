@@ -25,7 +25,7 @@
 .frame:not([data-phase="plant"]) .label[data-since="plant"], .frame:not([data-doubling="true"]) .label[data-since="doubling"] { display: none; }
 /* The track is inset by half a thumb, so it is as long as the scale below. */
 .timeline { margin-top: .9rem; }
-.timeline input { appearance: none; display: block; width: calc(100% + 24px); height: 44px; margin: 0 -12px; background: transparent; cursor: grab; touch-action: pan-y; }
+.timeline input { appearance: none; display: block; box-sizing: border-box; width: calc(100% + 24px); height: 68px; margin: 0 -12px; padding: 24px 0 0; background: transparent; cursor: grab; touch-action: pan-y; }
 .timeline input:active { cursor: grabbing; }
 .timeline input::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(var(--color-neutral-400) 0 0) center / calc(100% - 24px) 100% no-repeat; }
 .timeline input::-moz-range-track { height: 4px; background: linear-gradient(var(--color-neutral-400) 0 0) center / calc(100% - 24px) 100% no-repeat; }
@@ -35,8 +35,10 @@
 .scale { position: relative; }
 .timeline { position: relative; }
 .timeline input { position: relative; }
-.marks { position: absolute; inset: 0 0 auto; height: 44px; pointer-events: none; }
-.marks span { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; background: var(--color-text); transform: translate(-50%, -50%); }
+.marks { position: absolute; z-index: 1; inset: 0 0 auto; height: 28px; pointer-events: none; }
+.marks span { position: absolute; bottom: 0; display: grid; gap: 2px; transform: translateX(-50%); }
+.marks i { display: block; width: clamp(8px, 1vw, 12px); height: 7px; background: var(--color-text); }
+.marks [data-selected="true"] i { background: var(--color-accent); }
 .events { margin-top: 1rem; }
 .eventSteps { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
 .eventSteps button { min-height: 44px; padding: .4rem .9rem; font: 600 .82rem/1.1 var(--font-body); color: var(--color-text); background: transparent; border: 1px solid var(--color-neutral-400); cursor: pointer; }

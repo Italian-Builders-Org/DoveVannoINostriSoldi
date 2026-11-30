@@ -48,7 +48,8 @@ const ERAS = [
 ];
 /** Years in which the model or the study changes: the other years are compressed. */
 const KEY_YEARS = new Set([1955, 1960, 1964, 1965, 1973, 1974, 1975, 1980, 1995, ...Array.from({ length: 15 }, (_, i) => 2012 + i)]);
-const EVENT_YEARS = [...new Set(PLANT_EVENTS.map((e) => e.year))];
+const EVENT_MARKS = PLANT_EVENTS.map((e) => e.year);
+const EVENT_YEARS = [...new Set(EVENT_MARKS)];
 const TICKS = [1955, 1965, 1975, 1995, 2012, 2015, 2018, 2021, 2026];
 /** Who ran the plant, from the year in which the change took effect. */
 const CAMERA_FOCUS = { label: "Servizio studi della Camera", url: "https://temi.camera.it/leg19/temi/la-vicenda-di-ilva-s-p-a.html" };
@@ -179,7 +180,7 @@ export function ExIlvaExplorer({
           </dl>)}
         </div>
         <PlantMap year={mapYear} />
-        <PlantTimeline scale={scale} eras={ERAS} ticks={TICKS} marks={EVENT_YEARS} year={mapYear} valueText={`${mapYear}, ${owner.label}`} onYear={pickYear} />
+        <PlantTimeline scale={scale} eras={ERAS} ticks={TICKS} marks={EVENT_MARKS} year={mapYear} valueText={`${mapYear}, ${owner.label}`} onYear={pickYear} />
         <section className={mapStyles.events} aria-label={`Eventi del ${mapYear}`}>
           <div className={mapStyles.eventSteps}>
             <button type="button" disabled={previousEvent === undefined} onClick={() => pickYear(previousEvent!)} data-event-step="previous">Evento precedente{previousEvent ? ` (${previousEvent})` : ""}</button>

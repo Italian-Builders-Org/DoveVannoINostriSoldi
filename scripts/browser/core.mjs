@@ -1452,7 +1452,7 @@ try {
         const text = await bodyText(page);
         assertTextMatches(text, /Atlante Istruzione/i, label);
         assertTextMatches(text, /Studenti delle scuole superiori/i, label);
-        assertTextMatches(text, /MIM · Anni scolastici 2022\/23–2024\/25/i, label);
+        assertTextMatches(text, /MIM · Anni scolastici dal 2022\/23 al 2024\/25/i, label);
         assertTextMatches(text, /Studenti delle scuole superiori/i, label);
         assertTextMatches(text, /Percorsi più frequentati/i, label);
         assertTextMatches(text, /Studenti osservati per Regione/i, label);

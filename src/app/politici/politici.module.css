@@ -103,7 +103,7 @@
 .topBar { padding: 24px 32px 0; z-index: 20; flex: 0 0 auto; }
 .scopeSwitch { display: flex; gap: 4px; border-bottom: 1px solid var(--atlas-line); align-items: stretch; }
 .scopeSwitch button,
-.europaScopeLink { position: relative; min-height: 47px; border: none; padding: 0 17px 13px; background: transparent; color: var(--atlas-muted); font-size: var(--text-sm); transition: color 140ms ease; text-decoration: none; display: inline-flex; align-items: flex-end; }
+.europaScopeLink { position: relative; min-height: 47px; border: none; padding: 0 17px 13px; background: transparent; color: var(--atlas-muted); font-size: var(--text-sm); font-weight: 400; transition: color 140ms ease; text-decoration: none; display: inline-flex; align-items: flex-end; }
 .scopeSwitch button:first-child { padding-left: 0; padding-right: 22px; }
 .scopeSwitch button[aria-current="page"] { color: var(--atlas-ink); font-weight: 600; }
 .scopeSwitch button[aria-current="page"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; background: var(--atlas-ink); }
@@ -139,7 +139,8 @@
 .chamber { max-width: 1120px; margin: 0 auto; }
 .chamberHeading { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 10px 0 0; }
 .chamberHeading h2 { font-family: var(--font-heading); font-weight: 600; font-size: var(--text-3xl); letter-spacing: var(--tracking-tight); margin-top: 5px; line-height: 1.2; }
-.tag { display: inline-flex; flex: 0 0 auto; font-size: var(--text-2xs); color: var(--atlas-muted); border: 1px solid var(--atlas-line); border-radius: 0; padding: 4px 8px; font-weight: 400; }
+/* Same label as the site's .tag. */
+.tag { display: inline-flex; flex: 0 0 auto; font-size: var(--font-size-caption); color: var(--atlas-muted); border: 1px solid var(--color-neutral-400); border-radius: 0; padding: 4px 8px; font-weight: 600; line-height: 1.2; text-transform: uppercase; letter-spacing: var(--tracking-caps); }
 .countMark {
   display: inline-flex;
   align-items: center;

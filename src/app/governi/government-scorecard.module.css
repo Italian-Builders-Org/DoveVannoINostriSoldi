@@ -1653,9 +1653,14 @@
     font-size: var(--text-2xs);
   }
 
-  /* Five 12px labels do not fit one phone row: three then two. */
+  /* Five 12px labels do not fit one phone row: three then two, the last one
+     spanning the space so no grey filler cell shows. */
   .heroPillars {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .heroPillars li:last-child:nth-child(3n + 2) {
+    grid-column: span 2;
   }
 
   .heroPillars li {
@@ -1848,10 +1853,17 @@
     margin-top: 12px;
   }
 
-  .timeSeriesPlot,
+  /* The drawing keeps its 760:340 shape: a fixed 280px box left it floating in
+     empty space at phone width. */
+  .timeSeriesPlot {
+    min-height: 0;
+    height: auto;
+  }
+
   .timeSeriesPlot svg {
-    min-height: 280px;
-    height: 280px;
+    min-height: 0;
+    height: auto;
+    aspect-ratio: 760 / 340;
   }
 
   .chartTooltip {

@@ -161,8 +161,8 @@ export default async function MoneyPage({
                 <div className={styles.titleHead}>
                   <h3>
                     {title.copy.name}
-                    {/* No-break space: the separator stays with the name, a wrap never opens a line with "·". */}
-                    {officialAddsInformation(title.copy) ? <small>{"\u00a0· "}{title.copy.official}</small> : null}
+                    {/* The official term is a subtitle on its own line (.titleList small): no "·" to open it. */}
+                    {officialAddsInformation(title.copy) ? <small>{title.copy.official}</small> : null}
                   </h3>
                   <b>
                     {compactEuro(title.value)} · {percent(title.share)}

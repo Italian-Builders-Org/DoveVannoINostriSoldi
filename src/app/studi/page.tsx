@@ -22,11 +22,11 @@ export default function StudiesPage() {
   const monthly = monthlyReports.listPublished();
   return (
     <main className={`shell page ${styles.page}`}>
-      <header className={styles.intro}>
+      <header className={`page-intro ${styles.intro}`}>
         <span className={styles.eyebrow}>Ricerca civica · Pubblicazioni</span>
         <h1>Studi</h1>
-        <p>Paper di ricerca, analisi di spesa e edizioni mensili, con fonti e materiali riproducibili.</p>
-        <p className={styles.meta}>
+        <p>
+          Paper di ricerca, analisi di spesa ed edizioni mensili, con fonti e materiali riproducibili.
           Ogni uscita conserva il proprio periodo di osservazione, le versioni e i limiti dichiarati.
         </p>
       </header>

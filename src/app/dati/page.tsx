@@ -69,10 +69,11 @@ function DatasetCard({
   return (
     <li className={styles.datasetCard}>
       <div className={styles.cardTopline}>
-        <span className={`tag ${dataset.queryable ? "tag-accent" : "tag-neutral"}`}>
+        {/* Attributes of the dataset are grey; red is kept for the priority evidence. */}
+        <span className="tag tag-neutral">
           {publicationLabel(dataset.publication)}
         </span>
-        {numbersBadge ? <span className="tag tag-accent">{numbersBadge}</span> : null}
+        {numbersBadge ? <span className="tag tag-neutral">{numbersBadge}</span> : null}
         {!numbersBadge && isPriorityDataset(dataset) ? (
           <span className="tag tag-accent">{evidence}</span>
         ) : null}

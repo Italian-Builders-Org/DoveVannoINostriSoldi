@@ -310,11 +310,14 @@ function indexVsMedian(value: number, medianValue: number | null): number | null
   return Math.round((value / medianValue) * 1000) / 10;
 }
 
-function distanceNote(index: number | null, unitHint: string): string {
+// The section intro already says that 100 is the median of similar municipalities:
+// only a different reference (the OpenCivitas standard) is named in the row.
+function distanceNote(index: number | null, unitHint: string | null): string {
+  const hint = unitHint ? ` (${unitHint})` : "";
   if (index === null) return "Confronto non disponibile.";
-  if (index >= 98 && index <= 102) return `In linea con il riferimento (${unitHint}).`;
+  if (index >= 98 && index <= 102) return `In linea con il riferimento${hint}.`;
   const delta = Math.abs(index - 100);
-  return `${percent(delta)} ${index > 100 ? "sopra" : "sotto"} il riferimento (${unitHint}).`;
+  return `${percent(delta)} ${index > 100 ? "sopra" : "sotto"} il riferimento${hint}.`;
 }
 
 function titleShare(
@@ -458,7 +461,7 @@ function buildIndicators(
     return {
       ...item,
       status: footprintStatusFromIndex(item.index),
-      note: distanceNote(item.index, "mediana dei simili = 100"),
+      note: distanceNote(item.index, null),
     };
   });
 }

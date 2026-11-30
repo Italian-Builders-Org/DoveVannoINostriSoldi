@@ -429,18 +429,26 @@ textarea.input {
 .elev-lg { box-shadow: var(--shadow-lg); }
 
 /* — tags — */
+/* One label shape on every page: thin border, 12px caps. Grey describes
+   (rows available, cohort, source); red only flags what to check first. */
 .tag {
   display: inline-flex;
   align-items: center;
   font-size: var(--font-size-caption);
-  letter-spacing: .02em;
-  padding: 3px 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  padding: 4px 8px;
+  border: 1px solid var(--color-neutral-400);
   border-radius: var(--radius-sm);
+  color: var(--color-neutral-700);
+  background: transparent;
   white-space: nowrap;
 }
-.tag-accent { background: var(--color-accent-100); color: var(--color-accent-800); }
-.tag-neutral { background: var(--color-neutral-200); color: var(--color-neutral-800); }
-.tag-outline { border: 1px solid var(--color-accent); color: var(--color-accent-700); }
+.tag-accent { border-color: var(--color-accent); color: var(--color-accent-700); }
+.tag-neutral { border-color: var(--color-neutral-400); color: var(--color-neutral-700); }
+.tag-outline { border-color: var(--color-accent); color: var(--color-accent-700); }
 
 /* — tables — */
 .table {

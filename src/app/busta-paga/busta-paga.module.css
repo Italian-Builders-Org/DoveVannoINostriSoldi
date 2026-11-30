@@ -65,8 +65,9 @@
   background: var(--chart-data-primary);
 }
 
+/* A series of the shared palette: the country blue is reserved for Italy in comparisons. */
 .swatchCompany {
-  background: var(--chart-country-italy);
+  background: var(--chart-category-slate);
 }
 
 .swatchGross {
@@ -178,22 +179,26 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Five figures on one row; two per row on small screens, the last one spanning
+   the row, so no cell is left alone. Lines are the 1px gap, right at any wrap. */
 .metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1px;
   margin: 0;
   border: 1px solid var(--color-neutral-300);
-  background: var(--color-neutral-100);
+  background: var(--color-neutral-300);
 }
 
 .metrics > div {
   min-width: 0;
   padding: var(--space-4);
-  border-right: 1px solid var(--color-neutral-300);
+  background: var(--color-neutral-100);
 }
 
-.metrics > div:last-child {
-  border-right: 0;
+@media (max-width: 900px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metrics > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 .metrics dt {
@@ -204,7 +209,7 @@
 
 .metrics dd {
   margin: 6px 0 0;
-  font-size: clamp(18px, 2.5vw, 26px);
+  font-size: var(--text-3xl);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -325,14 +330,6 @@
     grid-template-columns: 1fr;
   }
 
-  .metrics > div {
-    border-right: 0;
-    border-bottom: 1px solid var(--color-neutral-300);
-  }
-
-  .metrics > div:last-child {
-    border-bottom: 0;
-  }
 
   .missionHead {
     flex-direction: column;

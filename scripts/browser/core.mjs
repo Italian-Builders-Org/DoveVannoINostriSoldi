@@ -1118,6 +1118,9 @@ try {
     const label = `Fine sezione ${width}px`;
     await runScenario(browser, {
       label,
+      // The scenario ends on the atlas: its lazy data requests are cancelled when the page
+      // closes. A cancelled request is not a page error; a failed one still is.
+      expectedFailure: (failure) => /net::ERR_ABORTED/u.test(failure) && /\/api\/politici\//u.test(failure),
       pathname: "/debito",
       width,
       validate: async (page) => {

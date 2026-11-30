@@ -122,6 +122,16 @@
       "path": ".cache/ex-ilva/locked/camera-temi-ilva.html",
       "sha256": "3e6628a1f14d6e4bde28fca69870d8b702c6ce2f3301252b71891b887dcf191b",
       "url": "https://temi.camera.it/leg19/temi/la-vicenda-di-ilva-s-p-a.html"
+    },
+    "rend2017": {
+      "path": ".cache/ex-ilva/locked/corteconti-rendiconto-2017-mise.pdf",
+      "sha256": "5f9479792af49326d75e69c3205c5cd502e1c3e217b1f5f6d8e9539c07d07e9d",
+      "url": "https://documenti.camera.it/_dati/leg18/lavori/documentiparlamentari/indiceetesti/014/001v02/00000005.pdf"
+    },
+    "rend2018": {
+      "path": ".cache/ex-ilva/locked/corteconti-rendiconto-2018-mise.pdf",
+      "sha256": "61ac51ed5cf7e475ecad98577aa1dd2c12ed50d1a146aa646eb63cd3b0c60b26",
+      "url": "https://documenti.camera.it/_dati/leg18/lavori/documentiparlamentari/indiceetesti/014/002v02_RS/00000006.pdf"
     }
   },
   "items": [
@@ -363,7 +373,7 @@
       "phrase": "è prorogata per l'anno 2018, nel limite di spesa di 24 milioni di euro",
       "label": "Integrazione salariale dei lavoratori di Ilva in amministrazione straordinaria",
       "legalBasis": "D.L. 243/2016, art. 1-bis, prorogato ogni anno",
-      "note": ""
+      "note": "La Corte dei conti registra oltre 17 milioni pagati nel 2018 per questa integrazione (rendiconto 2018, nota 34)."
     },
     {
       "id": "integrazione-ilva-2019",
@@ -889,6 +899,64 @@
       "label": "Fondi Riva ancora disponibili",
       "legalBasis": "",
       "note": "Al netto delle somme vincolate ad altre finalità."
+    },
+    {
+      "id": "prestito-ambientale-2016",
+      "level": "paid",
+      "category": "loans",
+      "year": 2016,
+      "yearLabel": "2016",
+      "euro": 266000000,
+      "valueText": "266 milioni",
+      "artefact": "rend2018",
+      "page": "p. 89",
+      "phrase": "Tale ultimo prestito è stato erogato per 266 milioni nel 2016",
+      "confirm": [
+        {
+          "artefact": "rend2017",
+          "phrase": "Dei primi 800 milioni nel 2016 ne sono stati impegnati 764,8 e pagati circa 266"
+        }
+      ],
+      "label": "Prestito dello Stato a Ilva per il piano ambientale, parte erogata",
+      "legalBasis": "D.L. 191/2015, art. 1, c. 6-bis",
+      "note": "Su un prestito autorizzato fino a 800 milioni. Restituiti allo Stato 236 milioni nel 2017-2018 con le risorse sequestrate ai Riva: vedi «Prestati e restituiti»."
+    },
+    {
+      "id": "lodo-invitalia-2026",
+      "level": "paid",
+      "category": "equity",
+      "year": 2026,
+      "yearLabel": "gennaio 2026",
+      "euro": 3365698.63,
+      "valueText": "3.365.698,63",
+      "artefact": "invitalia",
+      "page": "p. 95",
+      "phrase": "l'ha condannata al pagamento di 3.365.698,63 euro",
+      "confirm": [
+        {
+          "artefact": "invitalia",
+          "phrase": "Invitalia, che nel mese di gennaio 2026 ha provveduto al relativo pagamento"
+        }
+      ],
+      "label": "Interessi di mora pagati da Invitalia ad ArcelorMittal dopo un lodo arbitrale",
+      "legalBasis": "Lodo arbitrale del dicembre 2022, confermato dalla Corte d'appello di Milano (sentenza 3050/2025)",
+      "note": "Per il ritardo nel versamento del capitale del 2021. Invitalia ha pagato e ha fatto ricorso in Cassazione."
+    },
+    {
+      "id": "riva-adi-2024",
+      "level": "riva",
+      "category": "riva",
+      "year": 2024,
+      "yearLabel": "2024",
+      "euro": 150000000,
+      "valueText": "150 milioni",
+      "artefact": "dossier3",
+      "page": "p. 12",
+      "phrase": "sono già al netto del versamento al gruppo Acciaierie d'Italia (ADI) in a.s. dei 150 milioni",
+      "confirm": [],
+      "label": "Fondi Riva girati ad Acciaierie d'Italia per far funzionare l'impianto",
+      "legalBasis": "D.L. 19/2024, art. 39",
+      "note": "Il versamento risulta dalla relazione tecnica citata dalla Camera; la data non è indicata."
     }
   ],
   "excluded": [
@@ -899,28 +967,16 @@
       "reason": "La Camera indica come possibile riferimento l'articolo 23, comma 3-ter, del D.L. 83/2012, inserito però nel dicembre 2017 dal D.L. 148/2017: è un fondo da 300 milioni per il 2018 destinato alle grandi imprese in crisi, che non nomina l'Ilva. Nessun documento che abbiamo trovato ne registra il versamento all'Ilva tra il 2012 e il 2015."
     },
     {
-      "id": "piano-ambientale-266",
-      "label": "Prestito dello Stato da 800 milioni per il piano ambientale (2016-2018): 266 milioni indicati come erogati nel 2016",
-      "euro": 266000000,
-      "reason": "Il prestito è documentato dalla Camera ed è stato restituito con le risorse sequestrate ai Riva: i conti dei commissari mostrano 236 milioni restituiti allo Stato nel dicembre 2017 e nel marzo 2018 e 266 milioni di fondi non utilizzati dello stesso prestito rientrati nel 2020. La relazione della Corte dei conti sul rendiconto dello Stato 2018 riporterebbe 266 milioni erogati nel 2016 e 534 nel 2018: non abbiamo potuto scaricarla e riconciliarla con questi movimenti. Per questo il prestito non entra tra i versati e i 236 milioni restituiti sono mostrati a parte."
-    },
-    {
-      "id": "lodo-invitalia",
-      "label": "Interessi di mora del lodo arbitrale Invitalia-ArcelorMittal",
-      "euro": 3365698.63,
-      "reason": "Invitalia è stata condannata a pagarli e ha fatto ricorso in Cassazione: il pagamento non è documentato."
+      "id": "piano-ambientale-534",
+      "label": "534 milioni del prestito per il piano ambientale che la Corte dei conti indica come erogati nel 2018",
+      "euro": 534000000,
+      "reason": "La Corte dei conti scrive che la parte restante del prestito, 534 milioni, è stata erogata nel 2018. Ma per legge i finanziamenti non erogati cessavano con l'incasso delle somme dei Riva, avvenuto nel giugno 2017; la stessa Corte un anno prima indicava 764,8 milioni impegnati e 266 pagati, che lasciano 498,8 e non 534; e nei conti dei commissari non c'è un incasso di questo importo. Finché i documenti non si riconciliano, restano fuori."
     },
     {
       "id": "cigs-strategiche",
       "label": "Cassa integrazione per le imprese strategiche con almeno 1.000 dipendenti (2021-2026)",
       "euro": null,
       "reason": "Le leggi non nominano l'ex Ilva: attribuirle tutta all'impianto sarebbe una stima."
-    },
-    {
-      "id": "riva-150-2024",
-      "label": "Fondi Riva fino a 150 milioni per Acciaierie d'Italia nel 2024",
-      "euro": 150000000,
-      "reason": "La legge fissa un tetto; i conti dei commissari scaricabili non ne mostrano il pagamento."
     },
     {
       "id": "garanzia-banche",
@@ -1109,6 +1165,20 @@
       "owner": "Camera dei deputati",
       "url": "https://temi.camera.it/leg19/temi/la-vicenda-di-ilva-s-p-a.html",
       "license": "Citazione del valore con la fonte"
+    },
+    {
+      "id": "rend2017",
+      "label": "Corte dei conti, Relazione sul rendiconto generale dello Stato 2017, Ministero dello sviluppo economico (Doc. XIV n. 1, vol. II)",
+      "owner": "Corte dei conti",
+      "url": "https://documenti.camera.it/_dati/leg18/lavori/documentiparlamentari/indiceetesti/014/001v02/00000005.pdf",
+      "license": "Citazione del valore con la fonte"
+    },
+    {
+      "id": "rend2018",
+      "label": "Corte dei conti, Relazione sul rendiconto generale dello Stato 2018, Ministero dello sviluppo economico (Doc. XIV n. 2, vol. II)",
+      "owner": "Corte dei conti",
+      "url": "https://documenti.camera.it/_dati/leg18/lavori/documentiparlamentari/indiceetesti/014/002v02_RS/00000006.pdf",
+      "license": "Citazione del valore con la fonte"
     }
   ],
   "upstream": {
@@ -1138,6 +1208,16 @@
         "id": "garanzie",
         "label": "Garanzie di Invitalia pagate ai creditori, che quelle ricostruzioni non contano",
         "euro": -75300000
+      },
+      {
+        "id": "ambientale-2016",
+        "label": "Prestito per il piano ambientale erogato nel 2016, che quelle ricostruzioni non contano",
+        "euro": -266000000
+      },
+      {
+        "id": "lodo",
+        "label": "Interessi del lodo Invitalia, che quelle ricostruzioni non contano",
+        "euro": -3365698.63
       }
     ],
     "wideClaimEuro": 5000000000,
@@ -1153,7 +1233,7 @@
         "id": "piano-ambientale",
         "label": "Prestito dello Stato per il piano ambientale",
         "euro": 800000000,
-        "why": "Restituito con le risorse sequestrate ai Riva, secondo la Camera e i conti dei commissari."
+        "why": "I 266 milioni erogati nel 2016 sono già nei nostri versati e 236 sono stati restituiti con le risorse sequestrate ai Riva. I 534 milioni indicati per il 2018 non si riconciliano con gli altri documenti."
       },
       {
         "id": "cig-stima",

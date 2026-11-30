@@ -139,6 +139,11 @@ def build(spec: dict[str, Any]) -> dict[str, Any]:
         if key not in texts:
             texts[key] = source_text(spec, key)
         require_phrases(texts[key], [row["phrase"]], f"{key} ({row['id']})")
+        # A second document, or a second sentence, that confirms the payment itself.
+        for extra in row.get("confirm", []):
+            if extra["artefact"] not in texts:
+                texts[extra["artefact"]] = source_text(spec, extra["artefact"])
+            require_phrases(texts[extra["artefact"]], [extra["phrase"]], f"{extra['artefact']} ({row['id']}, conferma)")
     sums = totals(spec["items"])
     sources = {s["id"]: s for s in spec["sources"]}
     for s in sources.values():

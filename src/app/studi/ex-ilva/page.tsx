@@ -55,6 +55,8 @@ export default async function ExIlvaStudy() {
   const territoryFinanced = find("territorio-finanziato");
   const rivaIn = find("riva-incasso");
   const rivaAdi = find("riva-adi-2025");
+  const rivaAdi2024 = find("riva-adi-2024");
+  const envLoan = find("prestito-ambientale-2016");
   const rivaLeft = find("riva-saldo-2026");
   const fintecna = find("fintecna-2015");
   const r = data.reconciliation;
@@ -79,15 +81,15 @@ export default async function ExIlvaStudy() {
         <h1>{title}</h1>
         <p className={styles.dek}>
           Dal 2015 lo Stato e Invitalia hanno versato al gruppo ex Ilva (Ilva, Acciaierie d&apos;Italia e le loro società) {money(t.paidEuro)}, al
-          lordo, secondo i documenti ufficiali che abbiamo verificato uno per uno. Altri {money(t.authorizedThroughEuro)} sono stati stanziati per
+          lordo, secondo i documenti ufficiali che abbiamo verificato uno per uno; {money(t.repaidEuro)} sono stati poi restituiti. Altri {money(t.authorizedThroughEuro)} sono stati stanziati per
           legge fino al {data.observedYear}, soprattutto per prestiti e lavoratori: per queste misure non abbiamo trovato una rendicontazione pubblica
           completa delle somme erogate. Non abbiamo trovato nemmeno un rendiconto pubblico unico e completo: qui le cifre restano divise per livello,
           perché sommarle darebbe un numero senza significato.
         </p>
         <dl className={styles.stats}>
-          <div data-stat="paid"><dt>Versati</dt><dd>{money(t.paidEuro)}</dd><span>2015-2025, erogazioni lorde documentate</span></div>
+          <div data-stat="paid"><dt>Versati</dt><dd>{money(t.paidEuro)}</dd><span>2015-2026, erogazioni lorde documentate</span></div>
           <div data-stat="authorized"><dt>Stanziati per legge</dt><dd>{money(t.authorizedThroughEuro)}</dd><span>fino al {data.observedYear}, erogazioni non rendicontate</span></div>
-          <div data-stat="repaid"><dt>Prestati e restituiti</dt><dd>{money(t.repaidEuro)}</dd><span>restituiti nel 2017-2018</span></div>
+          <div data-stat="repaid"><dt>Prestati e restituiti</dt><dd>{money(t.repaidEuro)}</dd><span>già compresi nei versati, restituiti nel 2017-2018</span></div>
           <div data-stat="riva"><dt>Fondi dei Riva</dt><dd>{money(rivaIn.euro)}</dd><span>risorse di origine privata sequestrate</span></div>
         </dl>
       </header>
@@ -122,9 +124,10 @@ export default async function ExIlvaStudy() {
               il finanziamento soci di Invitalia da 680 milioni del 2023.
             </li>
             <li>
-              Prestati e restituiti: per il prestito da 800 milioni previsto nel 2015 per il piano ambientale, i conti dei commissari registrano
-              {" "}{money(t.repaidEuro)} restituiti allo Stato nel 2017 e nel 2018 con le risorse sequestrate ai Riva ({cite("doc10", "conti dei commissari")}).
-              Quanto sia stato erogato in tutto non è chiaro dai documenti che abbiamo potuto verificare: il prestito resta fuori dai versati.
+              Prestati e restituiti: del prestito fino a 800 milioni per il piano ambientale, la Corte dei conti registra {money(envLoan.euro)} erogati
+              nel 2016 ({cite("rend2018", "rendiconto 2018")}), che sono tra i versati. I conti dei commissari registrano {money(t.repaidEuro)} restituiti
+              allo Stato nel 2017 e nel 2018 con le risorse sequestrate ai Riva ({cite("doc10", "conti dei commissari")}). Al netto di questa
+              restituzione i versati scendono a {money(t.paidEuro - t.repaidEuro)}.
             </li>
             <li>Stanziati per legge: tetti di spesa per prestiti, lavoratori, indotto, bonifiche e indennizzi. Un aumento di un prestito già esistente conta una sola volta.</li>
             <li>
@@ -134,7 +137,7 @@ export default async function ExIlvaStudy() {
             </li>
             <li>Altre società pubbliche: la legge ha fissato in {money(fintecna.euro)} la liquidazione dovuta da Fintecna, erede dell&apos;IRI, per i danni ambientali anteriori alla privatizzazione del 1995. È la liquidazione di un obbligo contrattuale, non un finanziamento, e la teniamo separata.</li>
             <li>
-              Fondi dei Riva: {money(rivaIn.euro)} sequestrati alla famiglia che possedeva l&apos;impianto. Nel 2025 {money(rivaAdi.euro)} sono stati
+              Fondi dei Riva: {money(rivaIn.euro)} sequestrati alla famiglia che possedeva l&apos;impianto. Tra il 2024 e il 2025 {money(rivaAdi.euro + rivaAdi2024.euro)} sono stati
               girati ad Acciaierie d&apos;Italia per farlo funzionare; al 30 giugno 2026 ne restavano {money(rivaLeft.euro)}. Sono risorse di origine privata,
               non dei contribuenti.
             </li>

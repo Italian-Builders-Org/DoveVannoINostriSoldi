@@ -133,7 +133,7 @@ class SpecTests(unittest.TestCase):
             ilva.check_item(row)
             self.assertIn(row["artefact"], spec["artefacts"], row["id"])
         sums = ilva.totals(spec["items"])
-        self.assertEqual(sums["paidEuro"], 2_010_300_000)
+        self.assertEqual(sums["paidEuro"], 2_279_665_698.63)
         self.assertEqual(sums["repaidEuro"], 236_000_000)
         # The published 2,55 billion is rebuilt exactly from our paid total and the named differences.
         self.assertEqual(ilva.reconcile(spec["reconciliation"], spec["items"])["claimEuro"], 2_549_500_000)
@@ -150,7 +150,7 @@ class SpecTests(unittest.TestCase):
         spec = json.loads(SPEC.read_text(encoding="utf-8"))
         data = ilva.build(spec)
         self.assertEqual(data["datasetId"], "ex-ilva-costi-pubblici")
-        self.assertEqual(data["totals"]["paidEuro"], 2_010_300_000)
+        self.assertEqual(data["totals"]["paidEuro"], 2_279_665_698.63)
         self.assertEqual({row["id"] for row in data["items"]}, {row["id"] for row in spec["items"]})
 
     @unittest.skipUnless(_documents_present(), "documenti bloccati assenti (CI senza cache)")

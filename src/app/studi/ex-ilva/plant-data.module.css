@@ -12,3 +12,8 @@
 .hollow[data-selected="true"] { stroke: var(--color-accent); stroke-width: 2.5; }
 .axisLabels { display: flex; justify-content: space-between; margin-top: .3rem; font-size: var(--text-xs); color: var(--color-neutral-600); font-variant-numeric: tabular-nums; }
 .note { margin: 1rem 0 0; max-width: 78ch; font-size: var(--text-xs); color: var(--color-neutral-600); }
+.cases { display: grid; gap: .8rem; margin: 1rem 0 0; padding: 0; list-style: none; font-size: var(--text-md); }
+.cases li { display: grid; gap: .1rem; }
+.cases strong { font-variant-numeric: tabular-nums; }
+.all { margin-top: 1rem; }
+.all summary { min-height: 44px; align-content: center; }

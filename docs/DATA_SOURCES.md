@@ -1570,6 +1570,11 @@ l'anno: nessun legame di causa, nessuna interpolazione, anni senza documento vuo
   16, CC BY 4.0), solo stabilimento siderurgico; portale e dataset devono
   coincidere.
 
+- **Morti sul lavoro:** elenco curato e non esaustivo
+  (`src/lib/ex-ilva-work-deaths.ts`), senza totali, nomi ed età. Un caso entra con
+  un atto pubblico o con due editori indipendenti; le malattie professionali sono
+  fuori.
+
 Rigenerazione: mettere i file della specifica in `.cache/ex-ilva-ambiente/locked`
 ed eseguire `python3 scripts/etl/ex_ilva_ambiente.py --write`; controllo offline
 con `--check`.

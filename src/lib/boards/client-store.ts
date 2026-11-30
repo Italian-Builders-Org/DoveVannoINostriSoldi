@@ -39,10 +39,6 @@ export async function fetchBoardsCapabilities(): Promise<BoardsCapabilities> {
   return data;
 }
 
-export function getCachedBoardsCapabilities(): BoardsCapabilities | null {
-  return cachedCapabilities;
-}
-
 export async function listBoardsClient(userId: string): Promise<{
   storage: BoardsStorageMode;
   boards: BoardMeta[];

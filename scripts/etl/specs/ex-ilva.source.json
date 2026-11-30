@@ -288,7 +288,7 @@
       "phrase": "per un importo massimo di 149 milioni di euro, erogabili nel 2026",
       "label": "Prestito a Ilva in amministrazione straordinaria se la vendita non si chiude",
       "legalBasis": "D.L. 180/2025, art. 3-bis",
-      "note": ""
+      "note": "Un decreto del Ministero delle imprese del 26 marzo 2026, pubblicato in Gazzetta Ufficiale il 24 aprile, gli dà attuazione; non abbiamo trovato un documento che ne registri il versamento."
     },
     {
       "id": "prestito-100-2026",
@@ -841,9 +841,9 @@
       "artefact": "dl1",
       "page": "art. 3, c. 5",
       "phrase": "La liquidazione è determinata nell'importo di 156.000.000 di euro",
-      "label": "Liquidazione dovuta da Fintecna, erede dell'IRI, per gli obblighi della privatizzazione",
+      "label": "Liquidazione dovuta da Fintecna, erede dell'IRI, per i danni ambientali anteriori alla privatizzazione",
       "legalBasis": "D.L. 1/2015, art. 3, c. 5",
-      "note": "Importo fissato dalla legge; nessun documento pubblico ne registra l'incasso."
+      "note": "Liquidazione di un obbligo della privatizzazione per i danni ambientali anteriori al 1995, non un finanziamento; la Commissione europea l'ha ritenuta conforme al mercato."
     },
     {
       "id": "riva-incasso",
@@ -893,10 +893,16 @@
   ],
   "excluded": [
     {
+      "id": "prestito-2012",
+      "label": "300 milioni che il Governo, rispondendo alla Camera nel gennaio 2025, ha indicato come erogati con il decreto-legge 83/2012",
+      "euro": 300000000,
+      "reason": "La Camera indica come possibile riferimento l'articolo 23, comma 3-ter, del D.L. 83/2012, inserito però nel dicembre 2017 dal D.L. 148/2017: è un fondo da 300 milioni per il 2018 destinato alle grandi imprese in crisi, che non nomina l'Ilva. Nessun documento che abbiamo trovato ne registra il versamento all'Ilva tra il 2012 e il 2015."
+    },
+    {
       "id": "piano-ambientale-266",
-      "label": "266 milioni indicati come erogati nel 2016-2017 per il piano ambientale",
+      "label": "Prestito dello Stato da 800 milioni per il piano ambientale (2016-2018): 266 milioni indicati come erogati nel 2016",
       "euro": 266000000,
-      "reason": "La cifra si trova solo in un comunicato riprodotto dal sito di un sindacato. Nei conti dei commissari compare come incasso di fondi non utilizzati nel 2020. Contiamo solo i 236 milioni restituiti, che sono documentati."
+      "reason": "Il prestito è documentato dalla Camera ed è stato restituito con le risorse sequestrate ai Riva: i conti dei commissari mostrano 236 milioni restituiti allo Stato nel dicembre 2017 e nel marzo 2018 e 266 milioni di fondi non utilizzati dello stesso prestito rientrati nel 2020. La relazione della Corte dei conti sul rendiconto dello Stato 2018 riporterebbe 266 milioni erogati nel 2016 e 534 nel 2018: non abbiamo potuto scaricarla e riconciliarla con questi movimenti. Per questo il prestito non entra tra i versati e i 236 milioni restituiti sono mostrati a parte."
     },
     {
       "id": "lodo-invitalia",
@@ -1108,5 +1114,33 @@
   "upstream": {
     "label": "ilva-timeline, tabella dei costi pubblici (CC BY 4.0)",
     "url": "https://github.com/LeandroLP23/ilva-timeline/blob/main/sources/costs/costs.csv"
+  },
+  "reconciliation": {
+    "claimLabel": "Interventi pubblici diretti secondo alcune ricostruzioni giornalistiche (settembre 2026)",
+    "claimEuro": 2549500000,
+    "steps": [
+      {
+        "id": "prestito-2012",
+        "label": "Prestito del 2012 indicato dal Governo, senza riscontro nelle norme e nei conti",
+        "euro": 300000000
+      },
+      {
+        "id": "prestiti-2026",
+        "label": "Prestiti del 2026 autorizzati (149, 100 e 100,5 milioni): per noi sono stanziati, non versati",
+        "euro": 349500000
+      },
+      {
+        "id": "dri",
+        "label": "Capitale di DRI d'Italia, che quelle ricostruzioni non contano",
+        "euro": -35000000
+      },
+      {
+        "id": "garanzie",
+        "label": "Garanzie di Invitalia pagate ai creditori, che quelle ricostruzioni non contano",
+        "euro": -75300000
+      }
+    ],
+    "wideClaimEuro": 5000000000,
+    "wideNote": "Le stime fino a 5 miliardi aggiungono il costo della cassa integrazione stimato su ipotesi (non pubblicato dall'INPS per azienda), garanzie non escusse, finanziamenti SACE e costi delle gestioni commissariali: sono stime, non pagamenti documentati."
   }
 }

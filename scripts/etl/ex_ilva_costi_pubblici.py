@@ -105,6 +105,15 @@ def totals(items: list[dict[str, Any]]) -> dict[str, float]:
     }
 
 
+def reconcile(spec: dict[str, Any], items: list[dict[str, Any]]) -> dict[str, Any]:
+    """Rebuild a published total from our paid total plus named, signed differences; refuse it if it does not add up."""
+    base = _sum(items, "paid")
+    rebuilt = round(base + sum(step["euro"] for step in spec["steps"]), 2)
+    if abs(rebuilt - spec["claimEuro"]) > 0.5:
+        raise ExIlvaError(f"riconciliazione: {rebuilt} invece di {spec['claimEuro']}")
+    return {**spec, "baseEuro": base}
+
+
 def by_year(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Paid and appropriated money by year and category. Repayments are not spending of a year."""
     rows: dict[int, dict[str, dict[str, float]]] = {}
@@ -151,6 +160,7 @@ def build(spec: dict[str, Any]) -> dict[str, Any]:
         "totals": sums,
         "byYear": by_year(spec["items"]),
         "items": items,
+        "reconciliation": reconcile(spec["reconciliation"], spec["items"]),
         "excluded": spec["excluded"],
         "sources": spec["sources"],
         "upstream": spec["upstream"],

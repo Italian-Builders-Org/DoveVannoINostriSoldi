@@ -33,6 +33,8 @@ export type ExIlvaSnapshot = {
   totals: { paidEuro: number; repaidEuro: number; authorizedEuro: number; authorizedThroughEuro: number; otherPublicEuro: number };
   byYear: YearRow[];
   items: Item[];
+  /** A published total rebuilt from our paid total plus named, signed differences. */
+  reconciliation: { claimLabel: string; claimEuro: number; baseEuro: number; steps: { id: string; label: string; euro: number }[]; wideClaimEuro: number; wideNote: string };
   excluded: { id: string; label: string; euro: number | null; reason: string }[];
   sources: Source[];
   upstream: { label: string; url: string };
@@ -172,6 +174,18 @@ export function assertExIlvaSnapshot(value: unknown): ExIlvaSnapshot {
     return row as unknown as YearRow;
   });
   if (byYear.length !== expectedYears.size) fail("serie per anno incompleta");
+
+  const rec = record(root.reconciliation, "reconciliation");
+  text(rec.claimLabel, "reconciliation.claimLabel");
+  text(rec.wideNote, "reconciliation.wideNote");
+  num(rec.wideClaimEuro, "reconciliation.wideClaimEuro");
+  const steps = list(rec.steps, "reconciliation.steps").map((step, i) => {
+    const row = record(step, `reconciliation.steps[${i}]`);
+    text(row.label, `reconciliation.steps[${i}].label`);
+    return num(row.euro, `reconciliation.steps[${i}].euro`);
+  });
+  if (!close(num(rec.baseEuro, "reconciliation.baseEuro"), sum(items, "paid"))) fail("riconciliazione: la base non è il totale versato");
+  if (Math.abs(sum(items, "paid") + steps.reduce((a, b) => a + b, 0) - num(rec.claimEuro, "reconciliation.claimEuro")) > 0.5) fail("riconciliazione: i passaggi non portano al totale citato");
 
   const excluded = Array.isArray(root.excluded) ? root.excluded : fail("excluded non è un elenco");
   const upstream = record(root.upstream, "upstream");

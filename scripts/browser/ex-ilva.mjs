@@ -77,7 +77,7 @@ try {
         const main = await page.$eval("main", (el) => el.innerText);
         assert.doesNotMatch(main, /non disponibil/iu, "la pagina mostra lo stato senza dati");
         assert.doesNotMatch(main, /\bNaN\b|\bundefined\b|\bnull\b|Infinity/u, "valore non formattato");
-        for (const id of ["numeri", "livelli", "esclusi", "metodo"]) assert.ok(await page.$(`section#${id} h2`), `manca la sezione ${id}`);
+        for (const id of ["numeri", "livelli", "cifre", "esclusi", "metodo"]) assert.ok(await page.$(`section#${id} h2`), `manca la sezione ${id}`);
 
         // Totals in the hero are the sums of the rows of their own level, never of the Riva money.
         const all = await rowsOf(page);
@@ -131,6 +131,13 @@ try {
         assert.ok(links.length > 0 && links.every((href) => href.startsWith("https://")), "fonte senza https");
         await page.click("[data-ledger-row] details summary");
         assert.equal(await page.$eval("[data-ledger-row] details", (d) => d.open), true, "il testo citato non si apre");
+
+        // The published 2,55 billion is rebuilt from our paid total and the signed differences.
+        const recon = await page.$$eval("[data-recon]", (trs) => trs.map((tr) => ({ id: tr.getAttribute("data-recon"), text: tr.querySelector("td").textContent ?? "" })));
+        const signed = (t) => (t.includes("−") ? -1 : 1) * euro(t);
+        const rebuilt = signed(recon[0].text) + recon.slice(1, -1).reduce((a, row) => a + signed(row.text), 0);
+        assert.ok(near(rebuilt, euro(recon.at(-1).text), 1e7), `riconciliazione non coerente: ${rebuilt}`);
+        assert.ok(near(signed(recon[0].text), sumLevel("paid"), 5e6), "la riconciliazione non parte dal totale versato");
 
         // What we left out is listed with a reason.
         const excluded = await page.$$eval("[data-excluded]", (trs) => trs.map((tr) => tr.innerText));

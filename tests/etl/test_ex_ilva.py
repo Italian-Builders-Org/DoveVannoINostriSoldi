@@ -96,6 +96,21 @@ class TotalsTests(unittest.TestCase):
             ilva.totals(self.ITEMS + [item(id="a")])
 
 
+class ReconciliationTests(unittest.TestCase):
+    ITEMS = [item(id="a", euro=300_000_000, year=2015), item(id="b", category="equity", euro=400_000_000, year=2021)]
+
+    def test_published_total_is_rebuilt_from_our_paid_total_and_named_differences(self) -> None:
+        spec = {"claimEuro": 1_000_000_000, "steps": [{"id": "x", "label": "Prestito citato dal Governo", "euro": 300_000_000}]}
+        out = ilva.reconcile(spec, self.ITEMS)
+        self.assertEqual(out["baseEuro"], 700_000_000)
+        self.assertEqual(out["claimEuro"], 1_000_000_000)
+
+    def test_a_reconciliation_that_does_not_add_up_is_refused(self) -> None:
+        spec = {"claimEuro": 1_100_000_000, "steps": [{"id": "x", "label": "Prestito", "euro": 300_000_000}]}
+        with self.assertRaisesRegex(ilva.ExIlvaError, "riconciliazione"):
+            ilva.reconcile(spec, self.ITEMS)
+
+
 def _documents_present() -> bool:
     spec = json.loads(SPEC.read_text(encoding="utf-8"))
     return all((ROOT / entry["path"]).exists() for entry in spec["artefacts"].values())
@@ -111,6 +126,8 @@ class SpecTests(unittest.TestCase):
         sums = ilva.totals(spec["items"])
         self.assertEqual(sums["paidEuro"], 2_010_300_000)
         self.assertEqual(sums["repaidEuro"], 236_000_000)
+        # The published 2,55 billion is rebuilt exactly from our paid total and the named differences.
+        self.assertEqual(ilva.reconcile(spec["reconciliation"], spec["items"])["claimEuro"], 2_549_500_000)
         for key, entry in spec["artefacts"].items():
             self.assertRegex(entry["sha256"], r"^[0-9a-f]{64}$", key)
             self.assertTrue(entry["url"].startswith("https://"), key)

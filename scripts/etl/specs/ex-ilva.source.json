@@ -1,0 +1,1258 @@
+{
+  "version": "2026.1",
+  "observedAt": "2026-11-30",
+  "issue": 890,
+  "artefacts": {
+    "dl191": {
+      "path": ".cache/ex-ilva/locked/normattiva-dl-191-2015.html",
+      "sha256": "b81ac7f4713472c45921fd9ee1abf38c510a4aed566b5596e0e330685a1c7498",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2015-12-04;191!vig="
+    },
+    "dossier3": {
+      "path": ".cache/ex-ilva/locked/camera-dossier-D25003b.pdf",
+      "sha256": "a67ab3825aef5d0eca6242ed719c21cba59f34e97cd2bc7d7511a6b9cdb01fa8",
+      "url": "https://documenti.camera.it/leg19/dossier/pdf/D25003b.pdf"
+    },
+    "dossier180": {
+      "path": ".cache/ex-ilva/locked/camera-dossier-D25180b.pdf",
+      "sha256": "85e98aec3f264797088715bb10df45904df0a8939bb3aa36f14b3356ef55bc56",
+      "url": "https://documenti.camera.it/leg19/dossier/Pdf/D25180b.pdf"
+    },
+    "cdc2023": {
+      "path": ".cache/ex-ilva/locked/corteconti-invitalia-2023.pdf",
+      "sha256": "b2e17ccf979014f214cf0aeeacc29d50dc2c98ddeaf19951b5055c8f90979286",
+      "url": "https://www.camera.it/temiap/2025/12/29/OCD177-8709.pdf"
+    },
+    "cdc2022": {
+      "path": ".cache/ex-ilva/locked/corteconti-invitalia-2022.pdf",
+      "sha256": "56aab7d03c1d85abc24dad4351ad59f7b6636eb68ce02caaeba085e74552b817",
+      "url": "https://www.camera.it/temiap/2025/01/16/OCD177-7786.pdf"
+    },
+    "invitalia": {
+      "path": ".cache/ex-ilva/locked/invitalia-rfa-2025.pdf",
+      "sha256": "dfe4705e305dc3a294d51a24eb18cb15cdebdf4da28aee4eca8335d278c26ddc",
+      "url": "https://www.invitalia.it/sites/invitalia.it/files/2026-09/Relazione%20Finanziaria%20Annuale%202025%20Invitalia.pdf"
+    },
+    "doc10": {
+      "path": ".cache/ex-ilva/locked/camera-doc-xxvii-10.pdf",
+      "sha256": "582b918a2982a9c61fae862655ab83c8200aaf828a57ba329c96248c6c72bdd7",
+      "url": "https://documenti.camera.it/_dati/leg18/lavori/documentiparlamentari/indiceetesti/027/010_RS/INTERO_COM.pdf"
+    },
+    "doc24": {
+      "path": ".cache/ex-ilva/locked/camera-doc-xxvii-24.pdf",
+      "sha256": "dc409807e8fb39092361fdf2c3db1fe43b7096114a068c2fc81adc391fe4cd44",
+      "url": "https://documenti.camera.it/_dati/leg19/lavori/documentiparlamentari/indiceetesti/027/024_RS/INTERO_COM.pdf"
+    },
+    "ocd9144": {
+      "path": ".cache/ex-ilva/locked/camera-ocd177-9144.pdf",
+      "sha256": "e14e721fd4b904dc0acc527dbd5026aa576bf552e09af1b33c9e37178b9203a6",
+      "url": "https://www.camera.it/temiap/2026/07/22/OCD177-9144.pdf"
+    },
+    "commissario2018": {
+      "path": ".cache/ex-ilva/locked/commissario-taranto-relazione-2018.pdf",
+      "sha256": "a9a89788ed2a4d8c2842620fb5a83f8976ff1cf276dce881717bcf8c2d253315",
+      "url": "https://www.camera.it/application/xmanager/projects/leg18/attachments/upload_file_doc_acquisiti/pdfs/000/000/520/RELAZIONE_SINTETICA_DICEMBRE_2018.pdf"
+    },
+    "dl202": {
+      "path": ".cache/ex-ilva/locked/normattiva-dl-202-2024-art3.html",
+      "sha256": "067b67f40722cd0ad0574ef33544f98c32311dca44dbbd90ea466669ed056d7a",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-12-27;202~art3!vig="
+    },
+    "dl63": {
+      "path": ".cache/ex-ilva/locked/normattiva-dl-63-2026-art1bis.html",
+      "sha256": "0718489e739ca824343b0dcbf0458bb10340eb044a9c9d183040bdac35970529",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2026;63~art1bis!vig="
+    },
+    "dl185a8": {
+      "path": ".cache/ex-ilva/locked/normattiva-dl-185-2026-art8.html",
+      "sha256": "a744e9485eeaa9668ae422e0f64b989451f814b6facfe03e7184478c00abd4ef",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2026-10-16;185~art8!vig="
+    },
+    "dl4a2ter": {
+      "path": ".cache/ex-ilva/locked/normattiva-dl-4-2024-art2ter.html",
+      "sha256": "5464c6638f667202f5975f23c04d017bf315b8a3ae8f175d222a669d6c495255",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-01-18;4~art2ter!vig="
+    },
+    "dl4a2quinq": {
+      "path": ".cache/ex-ilva/locked/normattiva-dl-4-2024-art2quinquies.html",
+      "sha256": "c24a6d5996391c4701479e95322714ce13951ae47f143cfe5d27e6e15e8937cf",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-01-18;4~art2quinquies!vig="
+    },
+    "dl243": {
+      "path": ".cache/ex-ilva/locked/normattiva-dl-243-2016-art1bis.html",
+      "sha256": "89b999b14684d5ba8cab615d85109953b353447e48525b9043ee8f9b9d11b85f",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2016-12-29;243~art1bis"
+    },
+    "dl180a4": {
+      "path": ".cache/ex-ilva/locked/normattiva-dl-180-2025-art4.html",
+      "sha256": "c81b5913732313607bcdb0d915cd65e04cf2a49b03a60e4d4a83b5c7d508639b",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2025-12-01;180~art4"
+    },
+    "dl185a2": {
+      "path": ".cache/ex-ilva/locked/normattiva-dl-185-2026-art2.html",
+      "sha256": "24b052f369331da4b9793d7ceb6fe634f8c0be45b8a1a45df0b39bc8d5ef23e0",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2026-10-16;185~art2"
+    },
+    "dl185a1": {
+      "path": ".cache/ex-ilva/locked/normattiva-dl-185-2026-art1.html",
+      "sha256": "16d544e3ff83e59edcea42acf7bd5c0e2a56d87321cfbcff6713799fd04eb8d1",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2026-10-16;185~art1"
+    },
+    "dl185a3": {
+      "path": ".cache/ex-ilva/locked/normattiva-dl-185-2026-art3.html",
+      "sha256": "460e59fb2d15b3ee4abb1af819910fd0218724dc58e527225675d7059b004ef4",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2026-10-16;185~art3"
+    },
+    "dl73": {
+      "path": ".cache/ex-ilva/locked/normattiva-dl-73-2021-art77.html",
+      "sha256": "7802bc8e15a198c1a4c56dc4777b25219fddae39dbdbb7c671c7b301a7c05ae4",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2021-05-25;73~art77"
+    },
+    "dl1": {
+      "path": ".cache/ex-ilva/locked/normattiva-dl-1-2015-art3.html",
+      "sha256": "d626f2d95022a0cbc08ab75ed0b1db3eab50aa429a59b259e52de64b40ac7f25",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2015-01-05;1~art3!vig="
+    },
+    "coesione": {
+      "path": ".cache/ex-ilva/locked/commissario-taranto-coesione-2021-2027.html",
+      "sha256": "20e91dae519c4e4f58a8135f973c3e2fea3bbbe5eecb3a3a3d26b6ec2e71e291",
+      "url": "https://commissari.gov.it/commta/comunicazione/comunicati/il-governo-sigla-laccordo-per-la-coesione-2021-2027/"
+    },
+    "temi": {
+      "path": ".cache/ex-ilva/locked/camera-temi-ilva.html",
+      "sha256": "3e6628a1f14d6e4bde28fca69870d8b702c6ce2f3301252b71891b887dcf191b",
+      "url": "https://temi.camera.it/leg19/temi/la-vicenda-di-ilva-s-p-a.html"
+    },
+    "rend2017": {
+      "path": ".cache/ex-ilva/locked/corteconti-rendiconto-2017-mise.pdf",
+      "sha256": "5f9479792af49326d75e69c3205c5cd502e1c3e217b1f5f6d8e9539c07d07e9d",
+      "url": "https://documenti.camera.it/_dati/leg18/lavori/documentiparlamentari/indiceetesti/014/001v02/00000005.pdf"
+    },
+    "rend2018": {
+      "path": ".cache/ex-ilva/locked/corteconti-rendiconto-2018-mise.pdf",
+      "sha256": "61ac51ed5cf7e475ecad98577aa1dd2c12ed50d1a146aa646eb63cd3b0c60b26",
+      "url": "https://documenti.camera.it/_dati/leg18/lavori/documentiparlamentari/indiceetesti/014/002v02_RS/00000006.pdf"
+    }
+  },
+  "items": [
+    {
+      "id": "prestito-2015",
+      "level": "paid",
+      "category": "loans",
+      "year": 2015,
+      "yearLabel": "2015",
+      "euro": 300000000,
+      "valueText": "300 milioni",
+      "artefact": "dl191",
+      "page": "art. 1, c. 3",
+      "phrase": "è disposta in favore dell'amministrazione straordinaria l'erogazione della somma di 300 milioni di euro",
+      "label": "Prestito dello Stato a Ilva in amministrazione straordinaria",
+      "legalBasis": "D.L. 191/2015, art. 1, c. 3",
+      "note": "Erogazione disposta dalla legge; la restituzione era legata alla vendita dell'impianto."
+    },
+    {
+      "id": "capitale-invitalia-2021",
+      "level": "paid",
+      "category": "equity",
+      "year": 2021,
+      "yearLabel": "2021",
+      "euro": 400000000,
+      "valueText": "400 milioni",
+      "artefact": "dossier3",
+      "page": "p. 18",
+      "phrase": "un aumento di capitale sottoscritto e versato, nell'aprile 2021, pari a 400 milioni",
+      "label": "Capitale versato da Invitalia in Acciaierie d'Italia",
+      "legalBasis": "D.L. 142/2019, art. 1",
+      "note": "La Corte dei conti registra l'azzeramento della partecipazione nel bilancio 2023 di Invitalia (402,972 milioni)."
+    },
+    {
+      "id": "dri-italia-2022",
+      "level": "paid",
+      "category": "equity",
+      "year": 2022,
+      "yearLabel": "2022",
+      "euro": 35000000,
+      "valueText": "35 mln",
+      "artefact": "cdc2022",
+      "page": "p. 45",
+      "phrase": "con un capitale sociale iniziale di 35 mln assegnati dal Mef ad Invitalia",
+      "label": "Capitale di DRI d'Italia, la società pubblica per l'impianto del preridotto",
+      "legalBasis": "D.L. 142/2019, art. 1, c. 1-quater",
+      "note": "Società di Invitalia, non di Acciaierie d'Italia: il capitale resta pubblico."
+    },
+    {
+      "id": "finanziamento-soci-2023",
+      "level": "paid",
+      "category": "equity",
+      "year": 2023,
+      "yearLabel": "2023",
+      "euro": 680000000,
+      "valueText": "680 milioni",
+      "artefact": "dossier3",
+      "page": "p. 18",
+      "phrase": "per il finanziamento soci disposto da Invitalia ad ADI nel 2023 per 680 milioni",
+      "label": "Finanziamento soci di Invitalia ad Acciaierie d'Italia",
+      "legalBasis": "D.L. 142/2019, art. 1, c. 1-quinquies",
+      "note": "Credito di Invitalia nella procedura di insolvenza."
+    },
+    {
+      "id": "prestito-ponte-2024",
+      "level": "paid",
+      "category": "loans",
+      "year": 2024,
+      "yearLabel": "2024",
+      "euro": 320000000,
+      "valueText": "320 milioni",
+      "artefact": "dossier3",
+      "page": "p. 18",
+      "phrase": "Con riferimento al finanziamento ponte disposto a favore di ADI nel 2024 per 320 milioni di euro, il Governo specifica che non si tratta di un costo, ma di un finanziamento erogato a condizioni di mercato",
+      "label": "Prestito ponte dello Stato ad Acciaierie d'Italia in amministrazione straordinaria",
+      "legalBasis": "D.L. 4/2024, art. 2",
+      "note": "Prestito a tasso di mercato verso una società insolvente: il rimborso non è documentato."
+    },
+    {
+      "id": "garanzie-2024",
+      "level": "paid",
+      "category": "guarantees",
+      "year": 2024,
+      "yearLabel": "2024",
+      "euro": 75300000,
+      "valueText": "75,3 milioni",
+      "artefact": "invitalia",
+      "page": "p. 372",
+      "phrase": "Nel corso dell'esercizio 2024 sono intervenute escussioni complessive per circa 75,3 milioni di euro",
+      "label": "Garanzie di Invitalia per Acciaierie d'Italia pagate ai creditori",
+      "legalBasis": "Accordo di investimento con ArcelorMittal",
+      "note": "Comprende spese e interessi."
+    },
+    {
+      "id": "prestito-2025",
+      "level": "paid",
+      "category": "loans",
+      "year": 2025,
+      "yearLabel": "2025",
+      "euro": 200000000,
+      "valueText": "200 milioni",
+      "artefact": "dossier180",
+      "page": "p. 8",
+      "phrase": "dalla somma di 200 milioni di euro oggetto di prestito e già trasferita ad ADI",
+      "label": "Prestito dello Stato a Ilva in amministrazione straordinaria, girato ad Acciaierie d'Italia",
+      "legalBasis": "D.L. 92/2025, art. 1",
+      "note": ""
+    },
+    {
+      "id": "rimborso-2017",
+      "level": "repaid",
+      "category": "loans",
+      "year": 2017,
+      "yearLabel": "2017",
+      "euro": 216000000,
+      "valueText": "216.000.000",
+      "artefact": "doc10",
+      "page": "p. 4",
+      "phrase": "Pagamento per restituzione 12/12/2017 Finanziamento art 1 comma 6 bis (216.000.000)",
+      "label": "Restituzione allo Stato del prestito per il piano ambientale",
+      "legalBasis": "D.L. 191/2015, art. 1, c. 6-bis",
+      "note": "Pagata con i fondi sequestrati ai Riva."
+    },
+    {
+      "id": "rimborso-2018",
+      "level": "repaid",
+      "category": "loans",
+      "year": 2018,
+      "yearLabel": "2018",
+      "euro": 20000000,
+      "valueText": "20.000.000",
+      "artefact": "doc10",
+      "page": "p. 4",
+      "phrase": "Pagamento per restituzione 05/03/2018 Finanziamento art 1 comma 6 bis (20.000.000)",
+      "label": "Restituzione allo Stato del prestito per il piano ambientale",
+      "legalBasis": "D.L. 191/2015, art. 1, c. 6-bis",
+      "note": "Pagata con i fondi sequestrati ai Riva."
+    },
+    {
+      "id": "aumento-ponte-2024",
+      "level": "authorized",
+      "category": "loans",
+      "year": 2024,
+      "yearLabel": "2024",
+      "euro": 100000000,
+      "valueText": "100 milioni",
+      "artefact": "dl202",
+      "page": "art. 3, c. 12",
+      "phrase": "Ai maggiori oneri derivanti dal comma 11, pari a 100 milioni di euro per l'anno 2024",
+      "label": "Aumento del prestito ponte ad Acciaierie d'Italia da 320 a 420 milioni",
+      "legalBasis": "D.L. 202/2024, art. 3, c. 11",
+      "note": ""
+    },
+    {
+      "id": "prestito-149-2026",
+      "level": "authorized",
+      "category": "loans",
+      "year": 2026,
+      "yearLabel": "2026",
+      "euro": 149000000,
+      "valueText": "149 milioni",
+      "artefact": "dossier180",
+      "page": "p. 14",
+      "phrase": "per un importo massimo di 149 milioni di euro, erogabili nel 2026",
+      "label": "Prestito a Ilva in amministrazione straordinaria se la vendita non si chiude",
+      "legalBasis": "D.L. 180/2025, art. 3-bis",
+      "note": "Un decreto del Ministero delle imprese del 26 marzo 2026, pubblicato in Gazzetta Ufficiale il 24 aprile, gli dà attuazione; non abbiamo trovato un documento che ne registri il versamento."
+    },
+    {
+      "id": "prestito-100-2026",
+      "level": "authorized",
+      "category": "loans",
+      "year": 2026,
+      "yearLabel": "2026",
+      "euro": 100000000,
+      "valueText": "100 milioni",
+      "artefact": "dl63",
+      "page": "art. 1-bis",
+      "phrase": "sino a ulteriori 100 milioni di euro per l'anno 2026, a titolo di finanziamento oneroso",
+      "label": "Prestito ad Acciaierie d'Italia in amministrazione straordinaria",
+      "legalBasis": "D.L. 63/2026, art. 1-bis",
+      "note": ""
+    },
+    {
+      "id": "prestito-141-2026",
+      "level": "authorized",
+      "category": "loans",
+      "year": 2026,
+      "yearLabel": "2026",
+      "euro": 141000000,
+      "valueText": "141 milioni",
+      "artefact": "dl185a8",
+      "page": "art. 8",
+      "phrase": "le parole: «100,5 milioni di euro» sono sostituite dalle seguenti: «141 milioni di euro»",
+      "label": "Prestito ad Acciaierie d'Italia in amministrazione straordinaria, portato a 141 milioni",
+      "legalBasis": "D.L. 166/2026 e D.L. 185/2026, art. 8",
+      "note": "Un solo prestito: i 100,5 milioni iniziali sono stati alzati a 141."
+    },
+    {
+      "id": "indotto-interessi-2024",
+      "level": "authorized",
+      "category": "suppliers",
+      "year": 2024,
+      "yearLabel": "2024",
+      "euro": 10000000,
+      "valueText": "10 milioni",
+      "artefact": "dl4a2ter",
+      "page": "art. 2-ter, c. 4",
+      "phrase": "pari a 10 milioni di euro per l'anno 2024",
+      "label": "Contributi sugli interessi dei prestiti alle imprese dell'indotto",
+      "legalBasis": "D.L. 4/2024, art. 2-ter",
+      "note": ""
+    },
+    {
+      "id": "integrazione-ilva-2017",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2017,
+      "yearLabel": "2017",
+      "euro": 24000000,
+      "valueText": "24 milioni",
+      "artefact": "dl243",
+      "page": "art. 1-bis e aggiornamenti",
+      "phrase": "la spesa nel limite di 24 milioni di euro per l'anno 2017",
+      "label": "Integrazione salariale dei lavoratori di Ilva in amministrazione straordinaria",
+      "legalBasis": "D.L. 243/2016, art. 1-bis, prorogato ogni anno",
+      "note": ""
+    },
+    {
+      "id": "integrazione-ilva-2018",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2018,
+      "yearLabel": "2018",
+      "euro": 24000000,
+      "valueText": "24 milioni",
+      "artefact": "dl243",
+      "page": "art. 1-bis e aggiornamenti",
+      "phrase": "è prorogata per l'anno 2018, nel limite di spesa di 24 milioni di euro",
+      "label": "Integrazione salariale dei lavoratori di Ilva in amministrazione straordinaria",
+      "legalBasis": "D.L. 243/2016, art. 1-bis, prorogato ogni anno",
+      "note": "La Corte dei conti registra oltre 17 milioni pagati nel 2018 per questa integrazione (rendiconto 2018, nota 34)."
+    },
+    {
+      "id": "integrazione-ilva-2019",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2019,
+      "yearLabel": "2019",
+      "euro": 35000000,
+      "valueText": "35 milioni",
+      "artefact": "dl243",
+      "page": "art. 1-bis e aggiornamenti",
+      "phrase": "sono prorogate nel limite di spesa di 35 milioni",
+      "label": "Integrazione salariale dei lavoratori di Ilva in amministrazione straordinaria",
+      "legalBasis": "D.L. 243/2016, art. 1-bis, prorogato ogni anno",
+      "note": ""
+    },
+    {
+      "id": "integrazione-ilva-2020",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2020,
+      "yearLabel": "2020",
+      "euro": 19000000,
+      "valueText": "19 milioni",
+      "artefact": "dl243",
+      "page": "art. 1-bis e aggiornamenti",
+      "phrase": "è prorogata per l'anno 2020 nel limite di spesa di 19 milioni di euro",
+      "label": "Integrazione salariale dei lavoratori di Ilva in amministrazione straordinaria",
+      "legalBasis": "D.L. 243/2016, art. 1-bis, prorogato ogni anno",
+      "note": ""
+    },
+    {
+      "id": "integrazione-ilva-2021",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2021,
+      "yearLabel": "2021",
+      "euro": 19000000,
+      "valueText": "19 milioni",
+      "artefact": "dl243",
+      "page": "art. 1-bis e aggiornamenti",
+      "phrase": "è prorogata per l'anno 2021 nel limite di spesa di 19 milioni di euro",
+      "label": "Integrazione salariale dei lavoratori di Ilva in amministrazione straordinaria",
+      "legalBasis": "D.L. 243/2016, art. 1-bis, prorogato ogni anno",
+      "note": ""
+    },
+    {
+      "id": "integrazione-ilva-2022",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2022,
+      "yearLabel": "2022",
+      "euro": 19000000,
+      "valueText": "19 milioni",
+      "artefact": "dl243",
+      "page": "art. 1-bis e aggiornamenti",
+      "phrase": "è prorogata per l'anno 2022 nel limite di spesa di 19 milioni di euro",
+      "label": "Integrazione salariale dei lavoratori di Ilva in amministrazione straordinaria",
+      "legalBasis": "D.L. 243/2016, art. 1-bis, prorogato ogni anno",
+      "note": ""
+    },
+    {
+      "id": "integrazione-ilva-2023",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2023,
+      "yearLabel": "2023",
+      "euro": 19000000,
+      "valueText": "19 milioni",
+      "artefact": "dl243",
+      "page": "art. 1-bis e aggiornamenti",
+      "phrase": "è prorogata per l'anno 2023, nel limite di spesa di 19 milioni di euro",
+      "label": "Integrazione salariale dei lavoratori di Ilva in amministrazione straordinaria",
+      "legalBasis": "D.L. 243/2016, art. 1-bis, prorogato ogni anno",
+      "note": ""
+    },
+    {
+      "id": "integrazione-ilva-2024",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2024,
+      "yearLabel": "2024",
+      "euro": 19000000,
+      "valueText": "19 milioni",
+      "artefact": "dl243",
+      "page": "art. 1-bis e aggiornamenti",
+      "phrase": "è prorogata per l'anno 2024, nel limite di spesa di 19 milioni di euro",
+      "label": "Integrazione salariale dei lavoratori di Ilva in amministrazione straordinaria",
+      "legalBasis": "D.L. 243/2016, art. 1-bis, prorogato ogni anno",
+      "note": ""
+    },
+    {
+      "id": "integrazione-ilva-2025",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2025,
+      "yearLabel": "2025",
+      "euro": 19000000,
+      "valueText": "19 milioni",
+      "artefact": "dl243",
+      "page": "art. 1-bis e aggiornamenti",
+      "phrase": "è prorogata per l'anno 2025, nel limite di spesa di 19 milioni di euro",
+      "label": "Integrazione salariale dei lavoratori di Ilva in amministrazione straordinaria",
+      "legalBasis": "D.L. 243/2016, art. 1-bis, prorogato ogni anno",
+      "note": ""
+    },
+    {
+      "id": "integrazione-ilva-2026",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2026,
+      "yearLabel": "2026",
+      "euro": 19000000,
+      "valueText": "19 milioni",
+      "artefact": "dl243",
+      "page": "art. 1-bis e aggiornamenti",
+      "phrase": "è prorogata per l'anno 2026, nel limite di spesa di 19 milioni di euro",
+      "label": "Integrazione salariale dei lavoratori di Ilva in amministrazione straordinaria",
+      "legalBasis": "D.L. 243/2016, art. 1-bis, prorogato ogni anno",
+      "note": ""
+    },
+    {
+      "id": "integrazione-adi-2025",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2025,
+      "yearLabel": "2025",
+      "euro": 8600000,
+      "valueText": "8,6 milioni",
+      "artefact": "dl180a4",
+      "page": "art. 4",
+      "phrase": "nel limite di 8,6 milioni di euro per l'anno 2025 e di 11,4 milioni di euro per l'anno 2026",
+      "label": "Integrazione salariale dei lavoratori di Acciaierie d'Italia in cassa integrazione",
+      "legalBasis": "D.L. 180/2025, art. 4",
+      "note": ""
+    },
+    {
+      "id": "integrazione-adi-2026",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2026,
+      "yearLabel": "2026",
+      "euro": 11400000,
+      "valueText": "11,4 milioni",
+      "artefact": "dl180a4",
+      "page": "art. 4",
+      "phrase": "nel limite di 8,6 milioni di euro per l'anno 2025 e di 11,4 milioni di euro per l'anno 2026",
+      "label": "Integrazione salariale dei lavoratori di Acciaierie d'Italia in cassa integrazione",
+      "legalBasis": "D.L. 180/2025, art. 4",
+      "note": ""
+    },
+    {
+      "id": "integrazione-adi-185-2026",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2026,
+      "yearLabel": "2026",
+      "euro": 15000000,
+      "valueText": "15 milioni",
+      "artefact": "dl185a2",
+      "page": "art. 2",
+      "phrase": "nel limite di 15 milioni di euro per l'anno 2026 e di 30 milioni di euro per l'anno 2027",
+      "label": "Integrazione salariale dei lavoratori di Acciaierie d'Italia in cassa integrazione",
+      "legalBasis": "D.L. 185/2026, art. 2",
+      "note": ""
+    },
+    {
+      "id": "integrazione-adi-185-2027",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2027,
+      "yearLabel": "2027",
+      "euro": 30000000,
+      "valueText": "30 milioni",
+      "artefact": "dl185a2",
+      "page": "art. 2",
+      "phrase": "nel limite di 15 milioni di euro per l'anno 2026 e di 30 milioni di euro per l'anno 2027",
+      "label": "Integrazione salariale dei lavoratori di Acciaierie d'Italia in cassa integrazione",
+      "legalBasis": "D.L. 185/2026, art. 2",
+      "note": ""
+    },
+    {
+      "id": "indotto-reddito-2024",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2024,
+      "yearLabel": "2024",
+      "euro": 16700000,
+      "valueText": "16,7 milioni",
+      "artefact": "dl4a2quinq",
+      "page": "art. 2-quinquies, c. 8",
+      "phrase": "nel limite di spesa di 16,7 milioni di euro per l'anno 2024",
+      "label": "Sostegno al reddito dei lavoratori dell'indotto",
+      "legalBasis": "D.L. 4/2024, art. 2-quinquies",
+      "note": ""
+    },
+    {
+      "id": "indotto-reddito-2026",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2026,
+      "yearLabel": "2026",
+      "euro": 27300000,
+      "valueText": "27,3 milioni",
+      "artefact": "dl185a1",
+      "page": "art. 1, c. 8",
+      "phrase": "nel limite di spesa di 27,3 milioni di euro per l'anno 2026 e di 56,1 milioni di euro per l'anno 2027",
+      "label": "Sostegno al reddito dei lavoratori dell'indotto",
+      "legalBasis": "D.L. 185/2026, art. 1",
+      "note": ""
+    },
+    {
+      "id": "indotto-reddito-2027",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2027,
+      "yearLabel": "2027",
+      "euro": 56100000,
+      "valueText": "56,1 milioni",
+      "artefact": "dl185a1",
+      "page": "art. 1, c. 8",
+      "phrase": "nel limite di spesa di 27,3 milioni di euro per l'anno 2026 e di 56,1 milioni di euro per l'anno 2027",
+      "label": "Sostegno al reddito dei lavoratori dell'indotto",
+      "legalBasis": "D.L. 185/2026, art. 1",
+      "note": ""
+    },
+    {
+      "id": "assunzioni-2026",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2026,
+      "yearLabel": "2026",
+      "euro": 130000,
+      "valueText": "0,13 milioni",
+      "artefact": "dl185a3",
+      "page": "art. 3, c. 8",
+      "phrase": "pari a 0,13 milioni di euro per l'anno 2026, 15,4 milioni di euro per l'anno 2027, 20,83 milioni di euro per l'anno 2028, 17,6 milioni di euro per l'anno 2029, e a 0,03 milioni di euro per l'anno 2030",
+      "label": "Incentivi per assumere lavoratori di Acciaierie d'Italia e di Ilva",
+      "legalBasis": "D.L. 185/2026, art. 3",
+      "note": ""
+    },
+    {
+      "id": "assunzioni-2027",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2027,
+      "yearLabel": "2027",
+      "euro": 15400000,
+      "valueText": "15,4 milioni",
+      "artefact": "dl185a3",
+      "page": "art. 3, c. 8",
+      "phrase": "pari a 0,13 milioni di euro per l'anno 2026, 15,4 milioni di euro per l'anno 2027, 20,83 milioni di euro per l'anno 2028, 17,6 milioni di euro per l'anno 2029, e a 0,03 milioni di euro per l'anno 2030",
+      "label": "Incentivi per assumere lavoratori di Acciaierie d'Italia e di Ilva",
+      "legalBasis": "D.L. 185/2026, art. 3",
+      "note": ""
+    },
+    {
+      "id": "assunzioni-2028",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2028,
+      "yearLabel": "2028",
+      "euro": 20830000,
+      "valueText": "20,83 milioni",
+      "artefact": "dl185a3",
+      "page": "art. 3, c. 8",
+      "phrase": "pari a 0,13 milioni di euro per l'anno 2026, 15,4 milioni di euro per l'anno 2027, 20,83 milioni di euro per l'anno 2028, 17,6 milioni di euro per l'anno 2029, e a 0,03 milioni di euro per l'anno 2030",
+      "label": "Incentivi per assumere lavoratori di Acciaierie d'Italia e di Ilva",
+      "legalBasis": "D.L. 185/2026, art. 3",
+      "note": ""
+    },
+    {
+      "id": "assunzioni-2029",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2029,
+      "yearLabel": "2029",
+      "euro": 17600000,
+      "valueText": "17,6 milioni",
+      "artefact": "dl185a3",
+      "page": "art. 3, c. 8",
+      "phrase": "pari a 0,13 milioni di euro per l'anno 2026, 15,4 milioni di euro per l'anno 2027, 20,83 milioni di euro per l'anno 2028, 17,6 milioni di euro per l'anno 2029, e a 0,03 milioni di euro per l'anno 2030",
+      "label": "Incentivi per assumere lavoratori di Acciaierie d'Italia e di Ilva",
+      "legalBasis": "D.L. 185/2026, art. 3",
+      "note": ""
+    },
+    {
+      "id": "assunzioni-2030",
+      "level": "authorized",
+      "category": "workers",
+      "year": 2030,
+      "yearLabel": "2030",
+      "euro": 30000,
+      "valueText": "0,03 milioni",
+      "artefact": "dl185a3",
+      "page": "art. 3, c. 8",
+      "phrase": "pari a 0,13 milioni di euro per l'anno 2026, 15,4 milioni di euro per l'anno 2027, 20,83 milioni di euro per l'anno 2028, 17,6 milioni di euro per l'anno 2029, e a 0,03 milioni di euro per l'anno 2030",
+      "label": "Incentivi per assumere lavoratori di Acciaierie d'Italia e di Ilva",
+      "legalBasis": "D.L. 185/2026, art. 3",
+      "note": ""
+    },
+    {
+      "id": "bonifiche-ex-ilva-2027",
+      "level": "authorized",
+      "category": "cleanup",
+      "year": 2027,
+      "yearLabel": "2027",
+      "euro": 80000000,
+      "valueText": "80 milioni",
+      "artefact": "dossier3",
+      "page": "p. 31",
+      "phrase": "istituisce un fondo con una dotazione 80 milioni di euro per l'anno 2027 per gli interventi di ripristino e bonifica ambientale",
+      "label": "Fondo per il ripristino e la bonifica delle aree dell'ex Ilva",
+      "legalBasis": "D.L. 3/2025, art. 1-sexies",
+      "note": ""
+    },
+    {
+      "id": "indennizzi-2021",
+      "level": "authorized",
+      "category": "damages",
+      "year": 2021,
+      "yearLabel": "2021",
+      "euro": 5000000,
+      "valueText": "5 milioni",
+      "artefact": "dl73",
+      "page": "",
+      "phrase": "una dotazione di 5 milioni di euro per l'anno 2021 e di 2,5 milioni di euro per l'anno 2022",
+      "label": "Indennizzi ai proprietari di case di Taranto danneggiate dalle polveri dell'impianto",
+      "legalBasis": "D.L. 73/2021, art. 77, c. 2-bis",
+      "note": ""
+    },
+    {
+      "id": "indennizzi-2022",
+      "level": "authorized",
+      "category": "damages",
+      "year": 2022,
+      "yearLabel": "2022",
+      "euro": 2500000,
+      "valueText": "2,5 milioni",
+      "artefact": "dl73",
+      "page": "",
+      "phrase": "una dotazione di 5 milioni di euro per l'anno 2021 e di 2,5 milioni di euro per l'anno 2022",
+      "label": "Indennizzi ai proprietari di case di Taranto danneggiate dalle polveri dell'impianto",
+      "legalBasis": "D.L. 73/2021, art. 77, c. 2-bis",
+      "note": ""
+    },
+    {
+      "id": "indennizzi-2023",
+      "level": "authorized",
+      "category": "damages",
+      "year": 2023,
+      "yearLabel": "2023",
+      "euro": 3500000,
+      "valueText": "3,5 milioni",
+      "artefact": "temi",
+      "page": "",
+      "phrase": "Tale dotazione è stata incrementata di 3,5 milioni di euro per l'anno 2023 e di 4,5 milioni di euro annui a decorrere dall'anno 2024",
+      "label": "Indennizzi ai proprietari di case di Taranto danneggiate dalle polveri dell'impianto",
+      "legalBasis": "L. 197/2022, art. 1, c. 278",
+      "note": ""
+    },
+    {
+      "id": "indennizzi-2024",
+      "level": "authorized",
+      "category": "damages",
+      "year": 2024,
+      "yearLabel": "2024",
+      "euro": 4500000,
+      "valueText": "4,5 milioni",
+      "artefact": "temi",
+      "page": "",
+      "phrase": "Tale dotazione è stata incrementata di 3,5 milioni di euro per l'anno 2023 e di 4,5 milioni di euro annui a decorrere dall'anno 2024",
+      "label": "Indennizzi ai proprietari di case di Taranto danneggiate dalle polveri dell'impianto",
+      "legalBasis": "L. 197/2022, art. 1, c. 278",
+      "note": ""
+    },
+    {
+      "id": "indennizzi-2025",
+      "level": "authorized",
+      "category": "damages",
+      "year": 2025,
+      "yearLabel": "2025",
+      "euro": 4500000,
+      "valueText": "4,5 milioni",
+      "artefact": "temi",
+      "page": "",
+      "phrase": "Tale dotazione è stata incrementata di 3,5 milioni di euro per l'anno 2023 e di 4,5 milioni di euro annui a decorrere dall'anno 2024",
+      "label": "Indennizzi ai proprietari di case di Taranto danneggiate dalle polveri dell'impianto",
+      "legalBasis": "L. 197/2022, art. 1, c. 278",
+      "note": ""
+    },
+    {
+      "id": "indennizzi-2026",
+      "level": "authorized",
+      "category": "damages",
+      "year": 2026,
+      "yearLabel": "2026",
+      "euro": 4500000,
+      "valueText": "4,5 milioni",
+      "artefact": "temi",
+      "page": "",
+      "phrase": "Tale dotazione è stata incrementata di 3,5 milioni di euro per l'anno 2023 e di 4,5 milioni di euro annui a decorrere dall'anno 2024",
+      "label": "Indennizzi ai proprietari di case di Taranto danneggiate dalle polveri dell'impianto",
+      "legalBasis": "L. 197/2022, art. 1, c. 278",
+      "note": ""
+    },
+    {
+      "id": "indennizzi-2025-extra",
+      "level": "authorized",
+      "category": "damages",
+      "year": 2025,
+      "yearLabel": "2025",
+      "euro": 900000,
+      "valueText": "0,9 milioni",
+      "artefact": "temi",
+      "page": "",
+      "phrase": "e di ulteriori 0,9 milioni di euro per l'anno 2025",
+      "label": "Indennizzi ai proprietari di case di Taranto danneggiate dalle polveri dell'impianto",
+      "legalBasis": "L. 207/2024, art. 1, c. 897",
+      "note": ""
+    },
+    {
+      "id": "territorio-finanziato",
+      "level": "territory",
+      "category": "territory",
+      "year": null,
+      "yearLabel": "2012-2018",
+      "euro": 258896436.74,
+      "valueText": "258.896.436,74",
+      "artefact": "commissario2018",
+      "page": "p. 15",
+      "phrase": "€ 258.896.436,74 € 126.850.000,00 € 179.172.321,95 € 45.469.717,63",
+      "label": "Interventi del commissario per le bonifiche di Taranto: importo finanziato",
+      "legalBasis": "D.L. 129/2012; D.L. 1/2015, art. 6",
+      "note": "Situazione a dicembre 2018."
+    },
+    {
+      "id": "territorio-liquidato",
+      "level": "territory",
+      "category": "territory",
+      "year": null,
+      "yearLabel": "2012-2018",
+      "euro": 45469717.63,
+      "valueText": "45.469.717,63",
+      "artefact": "commissario2018",
+      "page": "p. 15",
+      "phrase": "€ 258.896.436,74 € 126.850.000,00 € 179.172.321,95 € 45.469.717,63",
+      "label": "Interventi del commissario per le bonifiche di Taranto: totale liquidato",
+      "legalBasis": "D.L. 129/2012; D.L. 1/2015, art. 6",
+      "note": "Situazione a dicembre 2018."
+    },
+    {
+      "id": "territorio-coesione",
+      "level": "territory",
+      "category": "territory",
+      "year": null,
+      "yearLabel": "2021-2027",
+      "euro": 97041212.3,
+      "valueText": "97.041.212,30",
+      "artefact": "coesione",
+      "page": "",
+      "phrase": "è stato destinato al territorio di Taranto un ammontare pari a € 97.041.212,30",
+      "label": "Fondi di coesione 2021-2027 per le bonifiche dell'area di Taranto",
+      "legalBasis": "Accordo per la coesione del Ministero dell'ambiente",
+      "note": ""
+    },
+    {
+      "id": "fintecna-2015",
+      "level": "otherPublic",
+      "category": "settlement",
+      "year": 2015,
+      "yearLabel": "2015",
+      "euro": 156000000,
+      "valueText": "156.000.000",
+      "artefact": "dl1",
+      "page": "art. 3, c. 5",
+      "phrase": "La liquidazione è determinata nell'importo di 156.000.000 di euro",
+      "label": "Liquidazione dovuta da Fintecna, erede dell'IRI, per i danni ambientali anteriori alla privatizzazione",
+      "legalBasis": "D.L. 1/2015, art. 3, c. 5",
+      "note": "Liquidazione di un obbligo della privatizzazione per i danni ambientali anteriori al 1995, non un finanziamento; la Commissione europea l'ha ritenuta conforme al mercato."
+    },
+    {
+      "id": "riva-incasso",
+      "level": "riva",
+      "category": "riva",
+      "year": null,
+      "yearLabel": "2017-2018",
+      "euro": 1157313270,
+      "valueText": "1.157.313.270",
+      "artefact": "doc10",
+      "page": "p. 3",
+      "phrase": "Importo operazione 1.157.313.270",
+      "label": "Somme dei Riva entrate nel patrimonio destinato con il prestito obbligazionario",
+      "legalBasis": "D.L. 1/2015, art. 3, c. 1",
+      "note": "Voce «Incasso per sottoscrizione del Prestito Obbligazionario ex art 3 comma 1 del D.L. 1/2015»."
+    },
+    {
+      "id": "riva-adi-2025",
+      "level": "riva",
+      "category": "riva",
+      "year": 2025,
+      "yearLabel": "2025",
+      "euro": 250000000,
+      "valueText": "250.000.000",
+      "artefact": "doc24",
+      "page": "p. 3",
+      "phrase": "Pagamento ai sensi del Decreto-Legge 24 gennaio 2025, n.3 in favore di Acciaierie d'Italia S.p.A. in A.S. per assicurare la continuità operativa degli (250.000.000)",
+      "label": "Fondi Riva girati ad Acciaierie d'Italia per far funzionare l'impianto",
+      "legalBasis": "D.L. 3/2025, art. 1",
+      "note": ""
+    },
+    {
+      "id": "riva-saldo-2026",
+      "level": "riva",
+      "category": "riva",
+      "year": 2026,
+      "yearLabel": "30 giugno 2026",
+      "euro": 58086201,
+      "valueText": "58.086.201",
+      "artefact": "ocd9144",
+      "page": "p. 2",
+      "phrase": "ammontano, al 30 giugno 2026, a euro 58.086.201",
+      "label": "Fondi Riva ancora disponibili",
+      "legalBasis": "",
+      "note": "Al netto delle somme vincolate ad altre finalità."
+    },
+    {
+      "id": "prestito-ambientale-2016",
+      "level": "paid",
+      "category": "loans",
+      "year": 2016,
+      "yearLabel": "2016",
+      "euro": 266000000,
+      "valueText": "266 milioni",
+      "artefact": "rend2018",
+      "page": "p. 89",
+      "phrase": "Tale ultimo prestito è stato erogato per 266 milioni nel 2016",
+      "confirm": [
+        {
+          "artefact": "rend2017",
+          "phrase": "Dei primi 800 milioni nel 2016 ne sono stati impegnati 764,8 e pagati circa 266"
+        }
+      ],
+      "label": "Prestito dello Stato a Ilva per il piano ambientale, parte erogata",
+      "legalBasis": "D.L. 191/2015, art. 1, c. 6-bis",
+      "note": "Su un prestito autorizzato fino a 800 milioni. Restituiti allo Stato 236 milioni nel 2017-2018 con le risorse sequestrate ai Riva: vedi «Prestati e restituiti»."
+    },
+    {
+      "id": "lodo-invitalia-2026",
+      "level": "paid",
+      "category": "equity",
+      "year": 2026,
+      "yearLabel": "gennaio 2026",
+      "euro": 3365698.63,
+      "valueText": "3.365.698,63",
+      "artefact": "invitalia",
+      "page": "p. 95",
+      "phrase": "l'ha condannata al pagamento di 3.365.698,63 euro",
+      "confirm": [
+        {
+          "artefact": "invitalia",
+          "phrase": "Invitalia, che nel mese di gennaio 2026 ha provveduto al relativo pagamento"
+        }
+      ],
+      "label": "Interessi di mora pagati da Invitalia ad ArcelorMittal dopo un lodo arbitrale",
+      "legalBasis": "Lodo arbitrale del dicembre 2022, confermato dalla Corte d'appello di Milano (sentenza 3050/2025)",
+      "note": "Per il ritardo nel versamento del capitale del 2021. Invitalia ha pagato e ha fatto ricorso in Cassazione."
+    },
+    {
+      "id": "riva-adi-2024",
+      "level": "riva",
+      "category": "riva",
+      "year": 2024,
+      "yearLabel": "2024",
+      "euro": 150000000,
+      "valueText": "150 milioni",
+      "artefact": "dossier3",
+      "page": "p. 12",
+      "phrase": "sono già al netto del versamento al gruppo Acciaierie d'Italia (ADI) in a.s. dei 150 milioni",
+      "confirm": [],
+      "label": "Fondi Riva girati ad Acciaierie d'Italia per far funzionare l'impianto",
+      "legalBasis": "D.L. 19/2024, art. 39",
+      "note": "Il versamento risulta dalla relazione tecnica citata dalla Camera; la data non è indicata."
+    }
+  ],
+  "excluded": [
+    {
+      "id": "prestito-2012",
+      "label": "300 milioni che il Governo, rispondendo alla Camera nel gennaio 2025, ha indicato come erogati con il decreto-legge 83/2012",
+      "euro": 300000000,
+      "reason": "La Camera indica come possibile riferimento l'articolo 23, comma 3-ter, del D.L. 83/2012, inserito però nel dicembre 2017 dal D.L. 148/2017: è un fondo da 300 milioni per il 2018 destinato alle grandi imprese in crisi, che non nomina l'Ilva. Nessun documento che abbiamo trovato ne registra il versamento all'Ilva tra il 2012 e il 2015."
+    },
+    {
+      "id": "piano-ambientale-534",
+      "label": "534 milioni del prestito per il piano ambientale che la Corte dei conti indica come erogati nel 2018",
+      "euro": 534000000,
+      "reason": "La Corte dei conti scrive che la parte restante del prestito, 534 milioni, è stata erogata nel 2018. Ma per legge i finanziamenti non erogati cessavano con l'incasso delle somme dei Riva, avvenuto nel giugno 2017; la stessa Corte un anno prima indicava 764,8 milioni impegnati e 266 pagati, che lasciano 498,8 e non 534; e nei conti dei commissari non c'è un incasso di questo importo. Finché i documenti non si riconciliano, restano fuori."
+    },
+    {
+      "id": "cigs-strategiche",
+      "label": "Cassa integrazione per le imprese strategiche con almeno 1.000 dipendenti (2021-2026)",
+      "euro": null,
+      "reason": "Le leggi non nominano l'ex Ilva: attribuirle tutta all'impianto sarebbe una stima."
+    },
+    {
+      "id": "garanzia-banche",
+      "label": "Prestiti bancari del 2015 con garanzia dello Stato",
+      "euro": 400000000,
+      "reason": "Sono soldi delle banche; la garanzia non risulta escussa."
+    },
+    {
+      "id": "lire-1988-1995",
+      "label": "Aiuti e disavanzi della gestione pubblica 1988-1995, in lire",
+      "euro": null,
+      "reason": "Le relazioni della Corte dei conti dell'epoca sono scansioni senza testo e le decisioni europee non erano scaricabili: non le abbiamo potute verificare cifra per cifra."
+    },
+    {
+      "id": "pil-svimez",
+      "label": "Perdita di PIL stimata dalla SVIMEZ",
+      "euro": null,
+      "reason": "È una stima economica, non spesa pubblica."
+    }
+  ],
+  "sources": [
+    {
+      "id": "dl191",
+      "label": "Normattiva, D.L. 4 dicembre 2015, n. 191",
+      "owner": "Normattiva",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2015-12-04;191!vig=",
+      "license": "Testo normativo, art. 5 L. 633/1941"
+    },
+    {
+      "id": "dossier3",
+      "label": "Camera dei deputati, dossier sul D.L. 3/2025 (D25003b)",
+      "owner": "Camera dei deputati",
+      "url": "https://documenti.camera.it/leg19/dossier/pdf/D25003b.pdf",
+      "license": "Citazione del valore con la fonte"
+    },
+    {
+      "id": "dossier180",
+      "label": "Camera dei deputati, dossier sul D.L. 180/2025 (D25180b)",
+      "owner": "Camera dei deputati",
+      "url": "https://documenti.camera.it/leg19/dossier/Pdf/D25180b.pdf",
+      "license": "Citazione del valore con la fonte"
+    },
+    {
+      "id": "cdc2023",
+      "label": "Corte dei conti, determinazione su Invitalia, esercizio 2023",
+      "owner": "Corte dei conti",
+      "url": "https://www.camera.it/temiap/2025/12/29/OCD177-8709.pdf",
+      "license": "Citazione del valore con la fonte"
+    },
+    {
+      "id": "cdc2022",
+      "label": "Corte dei conti, determinazione su Invitalia, esercizio 2022",
+      "owner": "Corte dei conti",
+      "url": "https://www.camera.it/temiap/2025/01/16/OCD177-7786.pdf",
+      "license": "Citazione del valore con la fonte"
+    },
+    {
+      "id": "invitalia",
+      "label": "Invitalia, Relazione finanziaria annuale 2025",
+      "owner": "Invitalia",
+      "url": "https://www.invitalia.it/sites/invitalia.it/files/2026-09/Relazione%20Finanziaria%20Annuale%202025%20Invitalia.pdf",
+      "license": "Citazione del valore con la fonte"
+    },
+    {
+      "id": "doc10",
+      "label": "Camera dei deputati, Doc. XXVII n. 10 (relazione dei commissari di Ilva, febbraio 2020)",
+      "owner": "Camera dei deputati",
+      "url": "https://documenti.camera.it/_dati/leg18/lavori/documentiparlamentari/indiceetesti/027/010_RS/INTERO_COM.pdf",
+      "license": "Citazione del valore con la fonte"
+    },
+    {
+      "id": "doc24",
+      "label": "Camera dei deputati, Doc. XXVII n. 24 (relazione dei commissari di Ilva, primo semestre 2025)",
+      "owner": "Camera dei deputati",
+      "url": "https://documenti.camera.it/_dati/leg19/lavori/documentiparlamentari/indiceetesti/027/024_RS/INTERO_COM.pdf",
+      "license": "Citazione del valore con la fonte"
+    },
+    {
+      "id": "ocd9144",
+      "label": "Relazione dei commissari di Ilva sul patrimonio destinato al 30 giugno 2026, depositata alla Camera",
+      "owner": "Relazione dei commissari di Ilva sul patrimonio destinato al 30 giugno 2026",
+      "url": "https://www.camera.it/temiap/2026/07/22/OCD177-9144.pdf",
+      "license": "Citazione del valore con la fonte"
+    },
+    {
+      "id": "commissario2018",
+      "label": "Commissario straordinario per le bonifiche di Taranto, relazione sintetica dicembre 2018 (Camera dei deputati)",
+      "owner": "Commissario straordinario per le bonifiche di Taranto",
+      "url": "https://www.camera.it/application/xmanager/projects/leg18/attachments/upload_file_doc_acquisiti/pdfs/000/000/520/RELAZIONE_SINTETICA_DICEMBRE_2018.pdf",
+      "license": "Citazione del valore con la fonte"
+    },
+    {
+      "id": "dl202",
+      "label": "Normattiva, D.L. 27 dicembre 2024, n. 202, art. 3",
+      "owner": "Normattiva",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-12-27;202~art3!vig=",
+      "license": "Testo normativo, art. 5 L. 633/1941"
+    },
+    {
+      "id": "dl63",
+      "label": "Normattiva, D.L. 63/2026, art. 1-bis",
+      "owner": "Normattiva",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2026;63~art1bis!vig=",
+      "license": "Testo normativo, art. 5 L. 633/1941"
+    },
+    {
+      "id": "dl185a8",
+      "label": "Normattiva, D.L. 16 ottobre 2026, n. 185, art. 8",
+      "owner": "Normattiva",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2026-10-16;185~art8!vig=",
+      "license": "Testo normativo, art. 5 L. 633/1941"
+    },
+    {
+      "id": "dl4a2ter",
+      "label": "Normattiva, D.L. 18 gennaio 2024, n. 4, art. 2-ter",
+      "owner": "Normattiva",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-01-18;4~art2ter!vig=",
+      "license": "Testo normativo, art. 5 L. 633/1941"
+    },
+    {
+      "id": "dl4a2quinq",
+      "label": "Normattiva, D.L. 18 gennaio 2024, n. 4, art. 2-quinquies",
+      "owner": "Normattiva",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-01-18;4~art2quinquies!vig=",
+      "license": "Testo normativo, art. 5 L. 633/1941"
+    },
+    {
+      "id": "dl243",
+      "label": "Normattiva, D.L. 29 dicembre 2016, n. 243, art. 1-bis, con gli aggiornamenti annuali",
+      "owner": "Normattiva",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2016-12-29;243~art1bis",
+      "license": "Testo normativo, art. 5 L. 633/1941"
+    },
+    {
+      "id": "dl180a4",
+      "label": "Normattiva, D.L. 1 dicembre 2025, n. 180, art. 4",
+      "owner": "Normattiva",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2025-12-01;180~art4",
+      "license": "Testo normativo, art. 5 L. 633/1941"
+    },
+    {
+      "id": "dl185a2",
+      "label": "Normattiva, D.L. 16 ottobre 2026, n. 185, art. 2",
+      "owner": "Normattiva",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2026-10-16;185~art2",
+      "license": "Testo normativo, art. 5 L. 633/1941"
+    },
+    {
+      "id": "dl185a1",
+      "label": "Normattiva, D.L. 16 ottobre 2026, n. 185, art. 1",
+      "owner": "Normattiva",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2026-10-16;185~art1",
+      "license": "Testo normativo, art. 5 L. 633/1941"
+    },
+    {
+      "id": "dl185a3",
+      "label": "Normattiva, D.L. 16 ottobre 2026, n. 185, art. 3",
+      "owner": "Normattiva",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2026-10-16;185~art3",
+      "license": "Testo normativo, art. 5 L. 633/1941"
+    },
+    {
+      "id": "dl73",
+      "label": "Normattiva, D.L. 25 maggio 2021, n. 73, art. 77",
+      "owner": "Normattiva",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2021-05-25;73~art77",
+      "license": "Testo normativo, art. 5 L. 633/1941"
+    },
+    {
+      "id": "dl1",
+      "label": "Normattiva, D.L. 5 gennaio 2015, n. 1, art. 3",
+      "owner": "Normattiva",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2015-01-05;1~art3!vig=",
+      "license": "Testo normativo, art. 5 L. 633/1941"
+    },
+    {
+      "id": "coesione",
+      "label": "Commissario straordinario per le bonifiche di Taranto, comunicato sull'Accordo per la coesione 2021-2027",
+      "owner": "Commissario straordinario per le bonifiche di Taranto",
+      "url": "https://commissari.gov.it/commta/comunicazione/comunicati/il-governo-sigla-laccordo-per-la-coesione-2021-2027/",
+      "license": "Citazione del valore con la fonte"
+    },
+    {
+      "id": "temi",
+      "label": "Camera dei deputati, tema «La vicenda di Ilva S.p.A.»",
+      "owner": "Camera dei deputati",
+      "url": "https://temi.camera.it/leg19/temi/la-vicenda-di-ilva-s-p-a.html",
+      "license": "Citazione del valore con la fonte"
+    },
+    {
+      "id": "rend2017",
+      "label": "Corte dei conti, Relazione sul rendiconto generale dello Stato 2017, Ministero dello sviluppo economico (Doc. XIV n. 1, vol. II)",
+      "owner": "Corte dei conti",
+      "url": "https://documenti.camera.it/_dati/leg18/lavori/documentiparlamentari/indiceetesti/014/001v02/00000005.pdf",
+      "license": "Citazione del valore con la fonte"
+    },
+    {
+      "id": "rend2018",
+      "label": "Corte dei conti, Relazione sul rendiconto generale dello Stato 2018, Ministero dello sviluppo economico (Doc. XIV n. 2, vol. II)",
+      "owner": "Corte dei conti",
+      "url": "https://documenti.camera.it/_dati/leg18/lavori/documentiparlamentari/indiceetesti/014/002v02_RS/00000006.pdf",
+      "license": "Citazione del valore con la fonte"
+    }
+  ],
+  "upstream": {
+    "label": "ilva-timeline, tabella dei costi pubblici (CC BY 4.0)",
+    "url": "https://github.com/LeandroLP23/ilva-timeline/blob/main/sources/costs/costs.csv"
+  },
+  "reconciliation": {
+    "claimLabel": "Interventi pubblici diretti secondo alcune ricostruzioni giornalistiche (settembre 2026)",
+    "claimEuro": 2549500000,
+    "steps": [
+      {
+        "id": "prestito-2012",
+        "label": "Prestito del 2012 indicato dal Governo, senza riscontro nelle norme e nei conti",
+        "euro": 300000000
+      },
+      {
+        "id": "prestiti-2026",
+        "label": "Prestiti del 2026 autorizzati (149, 100 e 100,5 milioni): per noi sono stanziati, non versati",
+        "euro": 349500000
+      },
+      {
+        "id": "dri",
+        "label": "Capitale di DRI d'Italia, che quelle ricostruzioni non contano",
+        "euro": -35000000
+      },
+      {
+        "id": "garanzie",
+        "label": "Garanzie di Invitalia pagate ai creditori, che quelle ricostruzioni non contano",
+        "euro": -75300000
+      },
+      {
+        "id": "ambientale-2016",
+        "label": "Prestito per il piano ambientale erogato nel 2016, che quelle ricostruzioni non contano",
+        "euro": -266000000
+      },
+      {
+        "id": "lodo",
+        "label": "Interessi del lodo Invitalia, che quelle ricostruzioni non contano",
+        "euro": -3365698.63
+      }
+    ],
+    "wideClaimEuro": 5000000000,
+    "wideNote": "Chi parla di circa 5 miliardi non pubblica l'elenco delle voci. Questa è una nostra ricostruzione di come ci si può arrivare, sommando alle ricostruzioni dirette le voci che altri conteggi usano: non è un totale che sottoscriviamo. Le cifre riprese dalla stampa non sono verificate su documenti ufficiali.",
+    "wideSteps": [
+      {
+        "id": "banche",
+        "label": "Prestiti bancari del 2015 garantiti dallo Stato",
+        "euro": 400000000,
+        "why": "Sono soldi delle banche; la garanzia non risulta escussa. Il Governo stesso li ha definiti risorse private."
+      },
+      {
+        "id": "piano-ambientale",
+        "label": "Prestito dello Stato per il piano ambientale",
+        "euro": 800000000,
+        "why": "I 266 milioni erogati nel 2016 sono già nei nostri versati e 236 sono stati restituiti con le risorse sequestrate ai Riva. I 534 milioni indicati per il 2018 non si riconciliano con gli altri documenti."
+      },
+      {
+        "id": "cig-stima",
+        "label": "Cassa integrazione, stima attribuita ad Assonime",
+        "euro": 750000000,
+        "why": "È un'ipotesi (3.000 lavoratori per dieci anni), non un dato: l'INPS non pubblica la spesa per azienda. Cifra ripresa dalla stampa, non verificata."
+      },
+      {
+        "id": "sace",
+        "label": "Finanziamenti con garanzia Sace",
+        "euro": 220000000,
+        "why": "Cifra ripresa dalla stampa: non l'abbiamo trovata in un documento ufficiale."
+      },
+      {
+        "id": "lavoratori-tetti",
+        "label": "Integrazioni e sostegni ai lavoratori, tetti di legge fino al 2026",
+        "euro": 295100000,
+        "why": "Sono nel nostro livello «stanziati»: le erogazioni non sono rendicontate. Si sovrappongono in parte alla stima della cassa integrazione."
+      }
+    ]
+  }
+}

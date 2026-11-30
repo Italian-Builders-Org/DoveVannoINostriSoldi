@@ -10,7 +10,7 @@
 .track {
   display: flex;
   width: max-content;
-  animation: announcement-marquee 32s linear infinite;
+  animation: announcement-marquee 64s linear infinite;
   will-change: transform;
 }
 .link {
@@ -74,7 +74,7 @@
   /* Phones keep the one-line ticker: the sticky header stays 44px shorter
      than a stacked two-line headline. The stationary copy may still wrap. */
   .inner { padding-inline: 0; }
-  .track { animation-duration: 26s; }
+  .track { animation-duration: 56s; }
   .link { gap: 10px; padding-inline: 24px; white-space: nowrap; }
   .title, .cta { font-size: var(--text-xs); }
   .cta { padding-left: 10px; }

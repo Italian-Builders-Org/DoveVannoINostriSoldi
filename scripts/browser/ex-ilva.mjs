@@ -1,0 +1,168 @@
+// Ex Ilva public money study end to end at 390, 768 and 1280 px. Needs the receipt-pinned payload
+// (dvns_snapshots or the local ETL output): like the other studies it is not part of the CI gates.
+import assert from "node:assert/strict";
+import { closeBrowser, defaultBaseUrl, launchBrowser, runScenario, waitForServer } from "./harness.mjs";
+
+const baseUrl = defaultBaseUrl();
+await waitForServer(baseUrl, { readyPath: "/studi/ex-ilva" });
+const browser = await launchBrowser();
+// This environment blocks the analytics host: that request failure is not the page's.
+const expectedFailure = (failure) => /googletagmanager|ERR_TUNNEL_CONNECTION_FAILED/u.test(failure);
+// «2,01 mld €» / «236,0 mln €» back to euro, to compare the shown totals with the rows.
+const euro = (text) => {
+  const n = Number(text.replace(/\./gu, "").replace(",", ".").replace(/[^\d.]/gu, ""));
+  return /mld/u.test(text) ? n * 1e9 : n * 1e6;
+};
+const near = (a, b, tolerance) => Math.abs(a - b) <= tolerance;
+
+async function assertLayout(page, where) {
+  for (const fraction of [0, 0.3, 0.6, 1]) {
+    await page.evaluate((f) => window.scrollTo({ top: (document.documentElement.scrollHeight - window.innerHeight) * f, behavior: "instant" }), fraction);
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    const state = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      escaping: [...document.querySelectorAll("main *")].filter((el) => {
+        if (el.closest(".table-scroll")) return false;
+        const box = el.getBoundingClientRect();
+        return box.width && box.height && (box.right > window.innerWidth + 1 || box.left < -1);
+      }).map((el) => `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)}`).slice(0, 5),
+    }));
+    assert.ok(state.overflow <= 1, `${where} ${fraction}: overflow orizzontale di ${state.overflow}px`);
+    assert.deepEqual(state.escaping, [], `${where} ${fraction}: elementi fuori dallo schermo`);
+  }
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+}
+
+/** No word may wrap letter by letter in tables, legends or level bars. */
+async function assertWholeWords(page, where) {
+  await page.evaluate(() => document.querySelectorAll("main details").forEach((d) => { d.open = true; }));
+  const broken = await page.evaluate(() => {
+    const out = [];
+    for (const cell of document.querySelectorAll("main table th, main table td, main figure li, main [data-level-bar] span")) {
+      const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const re = /[^\s\-/]+/gu;
+        let m;
+        while ((m = re.exec(node.data))) {
+          const range = document.createRange();
+          range.setStart(node, m.index);
+          range.setEnd(node, m.index + m[0].length);
+          if (new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size > 1) out.push(m[0]);
+        }
+      }
+    }
+    return out;
+  });
+  await page.evaluate(() => document.querySelectorAll("main details").forEach((d) => { d.open = false; }));
+  assert.deepEqual(broken.slice(0, 10), [], `${where}: parole spezzate`);
+}
+
+const rowsOf = (page, level) => page.$$eval(level ? `[data-ledger-row][data-level="${level}"]` : "[data-ledger-row]", (trs) => trs.map((tr) => ({
+  id: tr.getAttribute("data-ledger-row"), level: tr.getAttribute("data-level"), euro: Number(tr.querySelector("[data-euro]").getAttribute("data-euro")),
+})));
+
+try {
+  for (const width of [390, 768, 1280]) {
+    await runScenario(browser, {
+      suite: "ex-ilva",
+      label: `Ex Ilva ${width}px`,
+      pathname: "/studi/ex-ilva",
+      width,
+      expectedFailure,
+      async validate(page) {
+        await page.waitForSelector("[data-chart='years'] .recharts-bar-rectangle");
+        await assertLayout(page, "studio ex Ilva");
+        await assertWholeWords(page, "studio ex Ilva");
+        const main = await page.$eval("main", (el) => el.innerText);
+        assert.doesNotMatch(main, /non disponibil/iu, "la pagina mostra lo stato senza dati");
+        assert.doesNotMatch(main, /\bNaN\b|\bundefined\b|\bnull\b|Infinity/u, "valore non formattato");
+        for (const id of ["numeri", "livelli", "cifre", "esclusi", "metodo"]) assert.ok(await page.$(`section#${id} h2`), `manca la sezione ${id}`);
+
+        // Totals in the hero are the sums of the rows of their own level, never of the Riva money.
+        const all = await rowsOf(page);
+        assert.ok(all.length >= 40, `voci: ${all.length}`);
+        const sumLevel = (level) => all.filter((r) => r.level === level).reduce((a, r) => a + r.euro, 0);
+        const stat = async (name) => euro(await page.$eval(`[data-stat="${name}"] dd`, (el) => el.textContent ?? ""));
+        assert.ok(near(await stat("paid"), sumLevel("paid"), 5e6), "il totale versato non è la somma delle voci versate");
+        assert.ok(near(await stat("repaid"), sumLevel("repaid"), 1e5), "il totale restituito non è la somma delle restituzioni");
+        assert.ok(!near(await stat("paid"), sumLevel("paid") + sumLevel("riva"), 1e8), "i fondi dei Riva sono finiti nel totale pubblico");
+
+        // Year chart: paid by default, appropriated on request; the legend follows the mode.
+        const legend = () => page.$$eval("#numeri [aria-label='Legenda'] li", (lis) => lis.map((li) => li.textContent));
+        assert.match((await legend()).join("|"), /Prestiti dello Stato/u);
+        assert.doesNotMatch((await legend()).join("|"), /Lavoratori/u, "i lavoratori sono stanziamenti, non versamenti");
+        await page.click("[data-mode='authorized']");
+        await page.waitForFunction(() => [...document.querySelectorAll("#numeri [aria-label='Legenda'] li")].some((li) => /Lavoratori/u.test(li.textContent)));
+        assert.equal(await page.$eval("[data-mode='authorized']", (el) => el.getAttribute("aria-pressed")), "true");
+        // Keyboard: the mode buttons are reachable and work with Enter.
+        await page.focus("[data-mode='paid']");
+        await page.keyboard.press("Enter");
+        await page.waitForFunction(() => document.querySelector("[data-mode='paid']")?.getAttribute("aria-pressed") === "true");
+
+        // Year panel from the select: its items and its sum match the paid rows of that year.
+        await page.select("[data-year-select]", "2024");
+        await page.waitForSelector("[data-year-panel='2024']");
+        const panel = await page.$$eval("[data-year-item]", (lis) => lis.map((li) => li.getAttribute("data-year-item")));
+        const paid2024 = all.filter((r) => r.level === "paid").map((r) => r.id).filter((id) => panel.includes(id));
+        assert.deepEqual(panel.sort(), paid2024.sort(), "il pannello dell'anno non mostra le voci versate di quell'anno");
+        assert.ok(panel.length >= 2, "nel 2024 ci sono almeno il prestito ponte e le garanzie");
+
+        // Click on a bar opens its year.
+        await page.select("[data-year-select]", "");
+        await page.waitForFunction(() => document.querySelector("[data-year-panel]") === null);
+        // A real click on the first bar (its year), as on a phone: no hover before it.
+        await page.click("[data-chart='years'] path.recharts-rectangle");
+        await page.waitForFunction(() => document.querySelector("[data-year-panel]") !== null);
+
+        // Level bars filter the ledger; a second click clears the filter.
+        await page.click("[data-level-bar='riva']");
+        await page.waitForFunction(() => [...document.querySelectorAll("[data-ledger-row]")].every((tr) => tr.getAttribute("data-level") === "riva"));
+        assert.equal((await rowsOf(page)).length, all.filter((r) => r.level === "riva").length);
+        await page.click("[data-level-bar='riva']");
+        await page.waitForFunction((n) => document.querySelectorAll("[data-ledger-row]").length === n, {}, all.length);
+
+        // Search narrows the ledger; every item cites an https source and opens its quote.
+        await page.type("[data-ledger-search]", "Invitalia");
+        await page.waitForFunction((n) => document.querySelectorAll("[data-ledger-row]").length < n, {}, all.length);
+        const found = await page.$$eval("[data-ledger-row]", (trs) => trs.map((tr) => tr.innerText));
+        assert.ok(found.length > 0 && found.every((t) => /Invitalia/iu.test(t)), "la ricerca non filtra");
+        const links = await page.$$eval("[data-ledger-row] a, #metodo a", (as) => as.map((a) => a.href));
+        assert.ok(links.length > 0 && links.every((href) => href.startsWith("https://")), "fonte senza https");
+        await page.click("[data-ledger-row] details summary");
+        assert.equal(await page.$eval("[data-ledger-row] details", (d) => d.open), true, "il testo citato non si apre");
+
+        // The published 2,55 billion is rebuilt from our paid total and the signed differences.
+        const recon = await page.$$eval("[data-recon]", (trs) => trs.map((tr) => ({ id: tr.getAttribute("data-recon"), text: tr.querySelector("td").textContent ?? "" })));
+        const signed = (t) => (t.includes("−") ? -1 : 1) * euro(t);
+        const rebuilt = signed(recon[0].text) + recon.slice(1, -1).reduce((a, row) => a + signed(row.text), 0);
+        assert.ok(near(rebuilt, euro(recon.at(-1).text), 1e7), `riconciliazione non coerente: ${rebuilt}`);
+        assert.ok(near(signed(recon[0].text), sumLevel("paid"), 5e6), "la riconciliazione non parte dal totale versato");
+
+        // "About 5 billion": the published direct total plus named additions, each with the reason we do not count it.
+        const wide = await page.$$eval("[data-wide]", (trs) => trs.map((tr) => ({ value: tr.querySelector("td").textContent ?? "", why: tr.querySelector("td:last-child").textContent ?? "" })));
+        const wideSum = wide.slice(0, -1).reduce((a, row) => a + euro(row.value), 0);
+        assert.ok(near(wideSum, euro(wide.at(-1).value), 2e7), `la somma verso i 5 miliardi non torna: ${wideSum}`);
+        assert.ok(near(euro(wide[0].value), euro(recon.at(-1).text), 1e7), "la seconda tabella non parte dal totale della prima");
+        assert.ok(wide.slice(1, -1).every((row) => row.why.length > 40), "voce aggiunta senza motivo");
+
+        // What we left out is listed with a reason.
+        const excluded = await page.$$eval("[data-excluded]", (trs) => trs.map((tr) => tr.innerText));
+        assert.ok(excluded.length >= 5 && excluded.every((t) => t.length > 60), "esclusioni senza motivo");
+      },
+    });
+  }
+
+  await runScenario(browser, {
+    suite: "ex-ilva",
+    label: "Studi elenca l'ex Ilva",
+    pathname: "/studi",
+    width: 1280,
+    expectedFailure,
+    async validate(page) {
+      assert.ok(await page.$('#ex-ilva a[href="/studi/ex-ilva"]'), "manca la scheda dello studio in /studi");
+    },
+  });
+} finally {
+  await closeBrowser(browser);
+}

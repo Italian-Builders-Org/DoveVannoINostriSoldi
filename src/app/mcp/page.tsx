@@ -14,6 +14,7 @@ export default function McpPage() {
   return (
     <main className="shell page">
       <header className="page-intro">
+        <p className="eyebrow">Accesso per agenti AI · sola lettura</p>
         <h1>Interroga il portale con MCP</h1>
         <p>
           Il server MCP pubblico espone gli stessi dati e le stesse cautele del sito. È in sola

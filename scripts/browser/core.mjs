@@ -977,6 +977,74 @@ try {
     completed.push(label);
   }
 
+  for (const width of [390]) {
+    const label = `Comune: distanza dalla mediana ${width}px`;
+    await runScenario(browser, {
+      label,
+      pathname: "/comuni?ente=c_f205",
+      width,
+      validate: async (page) => {
+        // Indices read like every other number on the site (decimal comma), and the radar
+        // names stay legible once the drawing shrinks on a phone.
+        const indices = await page.$$eval('#comuni-distanza [class*="statusText"]', (items) => items.map((item) => item.textContent ?? ""));
+        assert.ok(indices.length > 0, `${label}: indici assenti`);
+        assert.deepEqual(indices.filter((text) => /\d\.\d/.test(text)), [], `${label}: indice con il punto decimale`);
+        const smallest = await page.$$eval('[class*="radarAxisLabel"] strong', (items) => Math.min(...items.map((item) => item.getBoundingClientRect().height)));
+        assert.ok(smallest >= 12, `${label}: nomi del radar alti ${smallest.toFixed(1)}px`);
+      },
+    });
+    completed.push(label);
+  }
+
+  for (const width of [390]) {
+    const label = `Pagella dei governi ${width}px`;
+    await runScenario(browser, {
+      label,
+      pathname: "/governi",
+      width,
+      validate: async (page) => {
+        // The same page header as every other route: eyebrow and H1 outside the scorecard card.
+        const header = await page.$eval("main .page-intro", (intro) => ({ h1: intro.querySelector("h1")?.textContent?.trim(), inCard: Boolean(intro.closest('[class*="hero"]')) }));
+        assert.ok(header.h1, `${label}: H1 assente nella testata`);
+        assert.equal(header.inCard, false, `${label}: H1 dentro la card`);
+        await page.waitForSelector('[class*="chartAxisLabel"]');
+        const smallest = await page.$$eval('[class*="chartAxisLabel"]', (items) => Math.min(...items.filter((item) => item.getBoundingClientRect().height > 0).map((item) => item.getBoundingClientRect().height)));
+        assert.ok(smallest >= 10, `${label}: etichette degli assi alte ${smallest.toFixed(1)}px`);
+      },
+    });
+    completed.push(label);
+  }
+
+  for (const width of [1280]) {
+    const label = `Eyebrow uguali tra le pagine ${width}px`;
+    await runScenario(browser, {
+      label,
+      pathname: "/dati",
+      width,
+      validate: async (page) => {
+        // The label above the page title looks and sits the same on every route.
+        const measure = () => page.evaluate(() => {
+          const title = document.querySelector("main h1");
+          const eyebrow = title?.previousElementSibling;
+          if (!eyebrow) return null;
+          const style = getComputedStyle(eyebrow);
+          return { size: style.fontSize, weight: style.fontWeight, color: style.color, caps: style.textTransform, gap: Math.round(title.getBoundingClientRect().top - eyebrow.getBoundingClientRect().bottom) };
+        });
+        const seen = { "/dati": await measure() };
+        for (const path of ["/debito", "/economia", "/appalti", "/pnrr", "/studi", "/governi", "/controlli"]) {
+          await page.goto(new URL(path, page.url()).href, { waitUntil: "domcontentloaded" });
+          seen[path] = await measure();
+        }
+        const reference = seen["/debito"];
+        assert.ok(reference, `${label}: eyebrow di riferimento assente`);
+        for (const [path, value] of Object.entries(seen)) {
+          assert.deepEqual(value, reference, `${label}: ${path} diverso da /debito ${JSON.stringify(seen)}`);
+        }
+      },
+    });
+    completed.push(label);
+  }
+
   for (const width of [390, 1280]) {
     const label = `Fine sezione ${width}px`;
     await runScenario(browser, {

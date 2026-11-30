@@ -154,7 +154,6 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-4);
 }
 
 .yearFilter > span {
@@ -172,7 +171,7 @@
 
 .yearFilter a {
   display: grid;
-  min-width: 56px;
+  min-width: 52px;
   min-height: 44px;
   place-items: center;
   padding-inline: 10px;
@@ -220,13 +219,11 @@
 }
 
 .readingGuide summary {
-  font-family: var(--font-heading);
   font-size: var(--text-md);
   font-weight: var(--font-heading-weight);
   min-height: 44px;
   display: flex;
   align-items: center;
-  color: var(--color-accent-700);
 }
 
 .readingGuide > p {
@@ -470,7 +467,7 @@
 
 .scenarioMethod summary {
   cursor: pointer;
-  font-size: var(--text-xs);
+  font-size: var(--text-md);
   font-weight: 600;
 }
 

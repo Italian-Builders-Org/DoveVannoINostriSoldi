@@ -615,8 +615,7 @@
 .paymentHistory > summary {
   width: fit-content;
   cursor: pointer;
-  color: var(--color-accent-800);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: 600;
 }
 
@@ -776,8 +775,7 @@
 .methodDetails summary {
   width: fit-content;
   cursor: pointer;
-  color: var(--color-accent-800);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: 600;
 }
 .schoolNotesSummary {
@@ -871,9 +869,8 @@
 .structureDetails summary {
   width: fit-content;
   cursor: pointer;
-  color: var(--color-accent-800);
   font-weight: 600;
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
 }
 .structureDetails[open] summary { margin-bottom: var(--space-3); }
 

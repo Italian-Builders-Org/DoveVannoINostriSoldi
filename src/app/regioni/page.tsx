@@ -64,6 +64,7 @@ export default async function RegionsPage({
   return (
     <main className="shell page">
       <div className="page-intro">
+        <p className="eyebrow">Istat · Consuntivi delle Regioni</p>
         <h1>Spese delle Regioni</h1>
         <p>
           Composizione degli impegni 2024 di {selected.label}: voci di bilancio, importi e quote

@@ -633,8 +633,7 @@
 .aiWhyDetails > summary {
   min-height: 44px;
   padding: 10px 0;
-  color: var(--color-accent-800);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: 600;
   cursor: pointer;
 }

@@ -197,7 +197,6 @@
   list-style: none;
   font-size: var(--text-md);
   font-weight: 600;
-  color: var(--color-text);
 }
 .typeGroup > summary::-webkit-details-marker { display: none; }
 /* The chevron is the shared summary marker (globals.css). */
@@ -280,7 +279,7 @@
   cursor: pointer;
   list-style: none;
   /* Colour and weight: .disclosure-more (globals.css). */
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
 }
 .moreEntities > summary::-webkit-details-marker { display: none; }
 .moreEntities > summary:active { background: var(--color-neutral-200); }

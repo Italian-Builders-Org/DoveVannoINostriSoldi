@@ -158,7 +158,10 @@ export default async function ControlsPage({ searchParams }: PageProps) {
 
   return (
     <main className="shell page">
+      {/* Title at left, year at right: the same header row as Spese and Territori. */}
+      <div className="page-intro-row">
       <div className="page-intro">
+        <p className="eyebrow">Relazioni ufficiali di controllo</p>
         <h1>Cosa vale la pena controllare</h1>
         <p>
           Numeri presi da relazioni ufficiali, rivisti il {longDate(`${auditReviewedAt}T00:00:00Z`)}.
@@ -171,7 +174,7 @@ export default async function ControlsPage({ searchParams }: PageProps) {
       </div>
 
       <nav className={styles.yearFilter} aria-label="Filtra i controlli per anno">
-        <span>Periodo</span>
+        <span>Anno</span>
         <div>
           <Link href="/controlli" aria-current={selectedYear === null ? "page" : undefined}>
             Tutti
@@ -187,6 +190,7 @@ export default async function ControlsPage({ searchParams }: PageProps) {
           ))}
         </div>
       </nav>
+      </div>
 
       <nav className={styles.pageIndex} aria-labelledby="page-index-title">
         <h2 id="page-index-title" className="sr-only">Indice</h2>

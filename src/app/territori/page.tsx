@@ -299,9 +299,7 @@ export default async function TerritoriesPage({
     <main className="shell page">
       <div className={styles.intro}>
         <div className="page-intro">
-          {isPartialYear ? (
-            <span className={styles.periodBadge}>Dati parziali · gennaio-{monthLabel} {data.year}</span>
-          ) : null}
+          <p className="eyebrow">SIOPE · Pagamenti di cassa dei Comuni</p>
           <h1>Pagamenti dei Comuni per territorio</h1>
           <p>
             Pagamenti di cassa dei Comuni con sede nella regione, {fromJanuaryTo(monthLabel)} {data.year}.
@@ -309,6 +307,9 @@ export default async function TerritoriesPage({
             Per la griglia ufficiale ISTAT 1 km² del Censimento 2021 vedi{" "}
             <Link href="/territori/griglia">/territori/griglia</Link>.
           </p>
+          {isPartialYear ? (
+            <span className="data-status" data-tone="partial">Dati parziali · gennaio-{monthLabel} {data.year}</span>
+          ) : null}
         </div>
         <PeriodSelector activeYear={year} years={availableSiopeYears} pathname="/territori" query={{ misura: metric }} />
       </div>

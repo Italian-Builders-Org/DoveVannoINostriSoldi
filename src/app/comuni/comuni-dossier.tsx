@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import { compactEuro, integer, longDate, percent } from "@/lib/format";
+import { compactEuro, decimal, integer, longDate, percent } from "@/lib/format";
 import { footprintStatusLabel, type ComuniFootprint } from "@/lib/comuni-footprint";
 import type { ReportedMeasure } from "@/lib/mef-irpef-snapshot";
 import { schoolServicesSource } from "@/lib/mim-school-services-source";
@@ -311,7 +311,7 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
                     )}
                   </span>
                   <span className={`${styles.statusText} ${statusClass(item.index)}`}>
-                    {item.index === null ? footprintStatusLabel(item.index) : `${footprintStatusLabel(item.index)} · ${item.index}`}
+                    {item.index === null ? footprintStatusLabel(item.index) : `${footprintStatusLabel(item.index)} · ${decimal(item.index)}`}
                   </span>
                 </div>
               </li>

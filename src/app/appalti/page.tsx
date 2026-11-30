@@ -71,6 +71,7 @@ export default function AppaltiPage() {
     <main className={`shell page ${styles.page}`}>
       <div className={styles.intro}>
         <div className="page-intro">
+          <p className="eyebrow">ANAC · Codici di gara (CIG)</p>
           <h1>Appalti pubblici nel 2025</h1>
           <p>
             Una lettura dei codici di gara pubblicati da ANAC per capire quali procedure ricorrono

@@ -51,6 +51,7 @@ export default function ConfrontiPage() {
     <main className={"shell page " + styles.page}>
 
       <div className="page-intro">
+        <p className="eyebrow">Confronto su atti ufficiali</p>
         <h1>Tre restauri, importi da 280 € a 6.270 €</h1>
         <p>
           Stesso ente, stessa mostra e stesso tipo di affidamento. Il valore più alto è{" "}

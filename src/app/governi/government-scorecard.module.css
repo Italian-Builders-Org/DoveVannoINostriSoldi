@@ -975,6 +975,12 @@
   font-size: var(--text-xs);
 }
 
+/* Axis text is in viewBox units (760 wide): a phone draws the chart at ~0.46x,
+   so 12 units became ~5.5px. Twice the units keep it about 11px on screen. */
+@media (max-width: 600px) {
+  .chartAxisLabel { font-size: var(--text-3xl); }
+}
+
 .countryLine {
   fill: none;
   stroke-linecap: round;
@@ -1156,7 +1162,6 @@
   display: flex;
   align-items: center;
   min-height: 44px;
-  color: inherit;
   font-weight: 600;
   cursor: pointer;
 }

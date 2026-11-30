@@ -638,7 +638,8 @@ main { display: block; }
   margin: 0;
   font-size: var(--text-h1);
 }
-.page-intro p {
+/* Eyebrows and kickers (module classes included) keep their own label style. */
+.page-intro p:not([class*="eyebrow"]):not([class*="kicker"]) {
   margin: 12px 0 0;
   max-width: 68ch;
   font-size: var(--text-lg);
@@ -646,9 +647,33 @@ main { display: block; }
   color: var(--color-neutral-700);
 }
 
+/* Page header with a period control: text at left, the year selector at
+   right on the last baseline, wrapping under the text on narrow screens. */
+.page-intro-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
+.page-intro-row > .page-intro { flex: 1 1 32rem; min-width: 0; }
+
+/* How complete a period is ("Dati parziali · gennaio-settembre 2026"): one chip
+   on every page, amber for partial, neutral when the period is closed. */
+.data-status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-neutral-300);
+  background: var(--color-raised);
+  color: var(--color-neutral-700);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.data-status[data-tone="partial"] { border-color: var(--color-warning-border); background: var(--color-warning-bg); color: var(--color-warning); }
+.page-intro > .data-status { margin-top: var(--space-3); }
+
 /* The label above a page or section title: the same on every route
    (tests/design-scale.test.mjs keeps page modules on this look). */
-.eyebrow {
+/* Doubled class: it must beat page-module rules such as `.hero p` or `.intro p`
+   (one class plus an element), which load after this file. */
+.eyebrow.eyebrow {
   margin: 0 0 var(--space-2);
   font-size: var(--text-xs);
   font-weight: 600;
@@ -657,7 +682,11 @@ main { display: block; }
   letter-spacing: var(--tracking-caps);
   color: var(--color-neutral-600);
 }
-.page-intro .eyebrow + h1 { margin-top: 0; }
+.eyebrow.eyebrow { max-width: none; }
+/* One step between the label and the page title on every route, whatever margins
+   the page module gives its own eyebrow or h1. */
+main :is([class*="eyebrow"], [class*="kicker"]):has(+ h1) { display: block; margin-block: 0 var(--space-2); }
+main :is([class*="eyebrow"], [class*="kicker"]) + h1 { margin-block-start: 0; }
 
 /* Immersive bars (atlas, Comuni, mobilità) carry the same mark as the site header. */
 .immersive-brand-mark { display: block; width: 28px; height: 28px; flex: none; object-fit: contain; }

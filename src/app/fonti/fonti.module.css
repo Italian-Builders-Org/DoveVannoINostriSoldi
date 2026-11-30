@@ -91,7 +91,6 @@
   display: block;
   cursor: pointer;
   list-style: none;
-  color: var(--color-text);
   font-weight: 400;
 }
 .coverage summary::-webkit-details-marker { display: none; }

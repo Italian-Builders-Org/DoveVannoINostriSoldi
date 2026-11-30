@@ -166,7 +166,6 @@
   align-items: center;
   min-height: 48px;
   cursor: pointer;
-  color: var(--color-accent-700);
   font-weight: 600;
 }
 

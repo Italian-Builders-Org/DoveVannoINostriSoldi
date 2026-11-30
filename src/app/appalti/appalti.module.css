@@ -220,7 +220,6 @@
   display: flex;
   align-items: center;
   cursor: pointer;
-  color: var(--color-accent-700);
   font-weight: 600;
 }
 

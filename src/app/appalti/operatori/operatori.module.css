@@ -127,7 +127,6 @@
   align-items: center;
   cursor: pointer;
   font-weight: 600;
-  color: var(--color-neutral-800);
 }
 .exactDetails[open] summary { margin-bottom: 0.75rem; }
 .tableScroll { max-width: 100%; }

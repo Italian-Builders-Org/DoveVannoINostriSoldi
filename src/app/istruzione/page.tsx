@@ -85,6 +85,7 @@ export default async function EducationAtlasPage({
     <main className={`shell ${styles.dashboard}`}>
       <header className={styles.hero}>
         <div>
+          <p className="eyebrow">Ministero dell’Istruzione e del Merito</p>
           <h1>Atlante Istruzione</h1>
           <p>
             Studenti delle scuole superiori per regione, tipo di scuola e indirizzo.

@@ -134,7 +134,7 @@ export default function StudiesPage() {
             documento ufficiale, con i soldi versati separati da quelli solo stanziati.
           </p>
           <div className={styles.actions}>
-            <Link href="/studi/ex-ilva" className="btn btn-primary">
+            <Link href="/studi/ex-ilva" className="btn btn-secondary">
               Leggi lo studio
             </Link>
           </div>

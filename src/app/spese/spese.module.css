@@ -199,14 +199,9 @@
 }
 .method summary {
   cursor: pointer;
-  font-family: var(--font-heading);
-  font-size: var(--text-2xs);
+  font-size: var(--text-md);
   font-weight: var(--font-heading-weight);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--color-neutral-700);
 }
-.method summary:hover { color: var(--color-accent-700); }
 .method p {
   margin: var(--space-3) 0 0;
   font-size: var(--text-sm);

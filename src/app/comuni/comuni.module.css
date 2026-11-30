@@ -591,9 +591,11 @@
   .benchmarkChart li { grid-template-columns: minmax(0, 1fr) 80px; }
   .benchmarkChart .benchmarkTrack { grid-column: 1 / -1; grid-row: 2; }
   .radarSvg { width: 100%; }
-  /* Labels live in the 840-unit viewBox: at phone width it renders at ~0.42x. */
-  .radarAxisLabel strong { font-size: var(--text-3xl); line-height: 1.1; }
-  .radarAxisLabel span { font-size: var(--text-2xl); line-height: 1.15; }
+  /* Labels live in the 840-unit viewBox: at phone width it renders at ~0.42x.
+     Names grow to stay about 13px on screen; the values (listed beside the radar)
+     step aside instead of shrinking to 9px. */
+  .radarAxisLabel strong { font-size: var(--text-5xl); line-height: 1.2; }
+  .radarAxisLabel span { display: none; }
   .featuredGrid { grid-template-columns: 1fr 1fr; }
 }
 

@@ -131,3 +131,23 @@ test("filled action buttons use the one action red of .btn-primary", () => {
   }
   assert.deepEqual(off, []);
 });
+
+test("the completeness of a period uses one shared chip", async () => {
+  assert.match(globals, /\.data-status\[data-tone="partial"\] \{[^}]*--color-warning-bg/);
+  for (const page of ["app/territori/page.tsx", "app/entrate/page.tsx"]) {
+    const source = await readFile(new URL(`../src/${page}`, import.meta.url), "utf8");
+    assert.match(source, /className="data-status"/, page);
+  }
+});
+
+test("disclosures share one summary style: no module recolours or uppercases it", () => {
+  const off = [];
+  for (const [file, css] of sources) {
+    for (const { selector, body } of rules(css)) {
+      const parts = selector.split(",").map((part) => part.trim()).filter(Boolean);
+      if (!parts.length || !parts.every((part) => /(^|[\s>])summary(:hover|:focus-visible)?$/.test(part))) continue;
+      if (/(?:^|;)\s*(color|text-transform|letter-spacing|font-family)\s*:/.test(body)) off.push(`${file} ${selector.replace(/\s+/g, " ")}`);
+    }
+  }
+  assert.deepEqual(off, []);
+});

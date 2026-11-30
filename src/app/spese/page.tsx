@@ -86,6 +86,7 @@ export default async function MoneyPage({
     <main className="shell page" data-spending-page="true">
       <div className={styles.intro}>
         <div className="page-intro">
+          <p className="eyebrow">SIOPE · Pagamenti di cassa dei Comuni</p>
           <h1>Per cosa vengono spesi i soldi</h1>
           <p>
             Pagamenti dei Comuni {fromJanuaryTo(monthLabel)} {data.year}, divisi per tipo di uscita.

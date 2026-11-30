@@ -6,19 +6,6 @@
   flex-wrap: wrap;
 }
 
-.periodBadge {
-  display: inline-block;
-  margin-bottom: var(--space-2);
-  padding: 5px 8px;
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-accent-100);
-  color: var(--color-accent-900);
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-}
-
 .metricSelector {
   display: inline-flex;
   flex-wrap: wrap;
@@ -211,8 +198,7 @@
 
 .methodDetails summary {
   cursor: pointer;
-  color: var(--color-neutral-800);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: 600;
 }
 

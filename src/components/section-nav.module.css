@@ -110,6 +110,11 @@
   .breadcrumb > * { flex: none; }
   /* The current page keeps its whole name while there is room for at least
      "Home / E…" beside it; longer names take the ellipsis themselves. */
-  .pickerNav { flex: 0 0 auto; max-width: calc(100% - 7.5em); }
-  .breadcrumb > .crumbTruncate { display: block; flex: 0 1 auto; min-width: 2.5em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 44px; }
+  /* Phones drop "Home /" (the logo already leads home) so the section name is
+     read whole ("Istituzioni", not "Istit…"); a long current page takes the
+     ellipsis in its picker. The middle-crumb ellipsis stays as a last resort. */
+  .trail:has(.pickerNav) .breadcrumb > a:first-child,
+  .trail:has(.pickerNav) .breadcrumb > a:first-child + span[aria-hidden="true"] { display: none; }
+  .pickerNav { flex: 0 1 auto; min-width: 6em; max-width: none; }
+  .breadcrumb > .crumbTruncate { display: block; flex: 0 0 auto; max-width: 11em; min-width: 2.5em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 44px; }
 }

@@ -86,7 +86,7 @@
   align-items: center;
   min-height: 44px;
   cursor: pointer;
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
 }
 
 .recurrence details ul {

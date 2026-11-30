@@ -371,6 +371,6 @@ test("the current breadcrumb reads the same on every page and page intros share 
   // /cerca and /dvns-index print the current crumb as a span: it must match
   // the section picker (body colour, 600), not the grey links before it.
   assert.match(nav, /\.breadcrumb \[aria-current="page"\] \{[^}]*color: var\(--color-text\);[^}]*font-weight: 600;/);
-  assert.match(css, /\.page-intro p \{[^}]*margin: 12px 0 0;[^}]*font-size: var\(--text-lg\);/);
+  assert.match(css, /\.page-intro p(?::not\([^)]*\))* \{[^}]*margin: 12px 0 0;[^}]*font-size: var\(--text-lg\);/);
   assert.match(css, /\.page > \.page-intro \{[^}]*margin-bottom: var\(--space-2\);/);
 });

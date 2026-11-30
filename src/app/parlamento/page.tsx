@@ -58,6 +58,7 @@ export default function ParliamentPage() {
   return (
     <main className="shell page">
       <div className="page-intro">
+        <p className="eyebrow">Camera · Senato · Quirinale</p>
         <h1>Spese di Camera, Senato e Quirinale</h1>
         <p>
           Tre bilanci autonomi, tre fonti ufficiali. Per la Camera i consuntivi 2020-2025 hanno la

@@ -163,3 +163,10 @@
 /* The page lets long URLs break anywhere; tables must not: a narrow cell scrolls instead of splitting words. */
 .table, .explorer :global(.chart-data) table { overflow-wrap: normal; word-break: normal; }
 .explorer :global(.chart-data) th[scope="row"] { min-width: 11rem; }
+.reconTable { min-width: 0; max-width: 760px; }
+.reconTable th { font-weight: 400; white-space: normal; }
+.reconTotal th, .reconTotal td { font-weight: 700; border-top: 2px solid var(--color-text); }
+.wideTable { min-width: 680px; }
+.wideTable th { font-weight: 400; }
+.wideTable td:last-child, .wideTable th { white-space: normal; }
+@media (max-width: 620px) { .wideTable { min-width: 0; } .wideTable td, .wideTable th { padding-inline: .4rem; } }

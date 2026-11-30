@@ -105,6 +105,19 @@ def totals(items: list[dict[str, Any]]) -> dict[str, float]:
     }
 
 
+def reconcile(spec: dict[str, Any], items: list[dict[str, Any]]) -> dict[str, Any]:
+    """Rebuild a published total from our paid total plus named, signed differences; refuse it if it does not add up."""
+    base = _sum(items, "paid")
+    rebuilt = round(base + sum(step["euro"] for step in spec["steps"]), 2)
+    if abs(rebuilt - spec["claimEuro"]) > 0.5:
+        raise ExIlvaError(f"riconciliazione: {rebuilt} invece di {spec['claimEuro']}")
+    # The widest press figure is "about" a total: rebuilt from the published one plus named additions, within 3%.
+    wide = round(spec["claimEuro"] + sum(step["euro"] for step in spec["wideSteps"]), 2)
+    if abs(wide - spec["wideClaimEuro"]) > 0.03 * spec["wideClaimEuro"]:
+        raise ExIlvaError(f"stima ampia: {wide} lontano da {spec['wideClaimEuro']}")
+    return {**spec, "baseEuro": base, "wideRebuiltEuro": wide}
+
+
 def by_year(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Paid and appropriated money by year and category. Repayments are not spending of a year."""
     rows: dict[int, dict[str, dict[str, float]]] = {}
@@ -126,6 +139,11 @@ def build(spec: dict[str, Any]) -> dict[str, Any]:
         if key not in texts:
             texts[key] = source_text(spec, key)
         require_phrases(texts[key], [row["phrase"]], f"{key} ({row['id']})")
+        # A second document, or a second sentence, that confirms the payment itself.
+        for extra in row.get("confirm", []):
+            if extra["artefact"] not in texts:
+                texts[extra["artefact"]] = source_text(spec, extra["artefact"])
+            require_phrases(texts[extra["artefact"]], [extra["phrase"]], f"{extra['artefact']} ({row['id']}, conferma)")
     sums = totals(spec["items"])
     sources = {s["id"]: s for s in spec["sources"]}
     for s in sources.values():
@@ -151,6 +169,7 @@ def build(spec: dict[str, Any]) -> dict[str, Any]:
         "totals": sums,
         "byYear": by_year(spec["items"]),
         "items": items,
+        "reconciliation": reconcile(spec["reconciliation"], spec["items"]),
         "excluded": spec["excluded"],
         "sources": spec["sources"],
         "upstream": spec["upstream"],

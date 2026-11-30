@@ -29,6 +29,12 @@ function snapshot() {
       row("f", "otherPublic", "settlement", 2015, 156_000_000),
       row("v", "riva", "riva", 2025, 250_000_000),
     ],
+    reconciliation: {
+      claimLabel: "Ricostruzione", claimEuro: 1_000_000_000, baseEuro: 700_000_000,
+      steps: [{ id: "x", label: "Prestito citato", euro: 300_000_000 }],
+      wideClaimEuro: 2_000_000_000, wideRebuiltEuro: 1_950_000_000, wideNote: "Stime",
+      wideSteps: [{ id: "cig", label: "Stima", euro: 950_000_000, why: "È una stima" }],
+    },
     excluded: [{ id: "x", label: "Escluso", euro: null, reason: "Perché" }],
     sources: [{ id: "s", label: "Fonte", owner: "Camera", url: "https://www.camera.it/x.pdf", license: "Citazione" }],
     upstream: { label: "ilva-timeline", url: "https://github.com/LeandroLP23/ilva-timeline" },
@@ -78,4 +84,19 @@ test("unknown levels or categories and paid rows without a year are refused", ()
   const year = snapshot();
   year.items[0].year = null;
   assert.throws(() => assertExIlvaSnapshot(year), /anno/u);
+});
+
+test("a published total is rebuilt from our paid total and named differences", () => {
+  const base = snapshot();
+  base.reconciliation.baseEuro = 950_000_000; // paid plus Riva money
+  assert.throws(() => assertExIlvaSnapshot(base), /riconciliazione/u);
+  const steps = snapshot();
+  steps.reconciliation.steps[0].euro = 200_000_000;
+  assert.throws(() => assertExIlvaSnapshot(steps), /riconciliazione/u);
+  const wide = snapshot();
+  wide.reconciliation.wideSteps[0].euro = 100_000_000;
+  assert.throws(() => assertExIlvaSnapshot(wide), /stima ampia/u);
+  const why = snapshot();
+  why.reconciliation.wideSteps[0].why = "";
+  assert.throws(() => assertExIlvaSnapshot(why), /why/u);
 });

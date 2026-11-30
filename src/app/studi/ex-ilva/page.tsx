@@ -55,16 +55,19 @@ export default async function ExIlvaStudy() {
   const territoryFinanced = find("territorio-finanziato");
   const rivaIn = find("riva-incasso");
   const rivaAdi = find("riva-adi-2025");
+  const rivaAdi2024 = find("riva-adi-2024");
+  const envLoan = find("prestito-ambientale-2016");
   const rivaLeft = find("riva-saldo-2026");
   const fintecna = find("fintecna-2015");
+  const r = data.reconciliation;
 
   const levelBars = [
     { level: "paid" as const, euro: t.paidEuro, caption: "Prestiti, capitale, finanziamenti e garanzie pagati, con un documento che lo conferma" },
-    { level: "repaid" as const, euro: t.repaidEuro, caption: "Prestito per il piano ambientale, restituito nel 2017-2018" },
+    { level: "repaid" as const, euro: t.repaidEuro, caption: "Parte del prestito per il piano ambientale, restituita nel 2017-2018 con risorse dei Riva" },
     { level: "authorized" as const, euro: t.authorizedThroughEuro, caption: `Tetti di spesa fissati dalle leggi fino al ${data.observedYear}; altri ${money(future)} per gli anni successivi` },
     { level: "territory" as const, euro: territoryPaid.euro, caption: `Pagati dal commissario per le bonifiche dell'area di Taranto fino al 2018, su ${money(territoryFinanced.euro)} finanziati` },
     { level: "otherPublic" as const, euro: t.otherPublicEuro, caption: "Liquidazione fissata per legge a carico di Fintecna, erede dell'IRI" },
-    { level: "riva" as const, euro: rivaIn.euro, caption: "Soldi della famiglia Riva, non dei contribuenti" },
+    { level: "riva" as const, euro: rivaIn.euro, caption: "Risorse di origine privata, sequestrate alla famiglia Riva" },
   ];
 
   return (
@@ -77,16 +80,17 @@ export default async function ExIlvaStudy() {
         <p className={styles.eyebrow}>Studio · Imprese e partecipazioni pubbliche · dati al {data.observedAt.split("-").reverse().join("/")}</p>
         <h1>{title}</h1>
         <p className={styles.dek}>
-          Dal 2015 lo Stato e Invitalia hanno versato all&apos;ex Ilva e alle sue società {money(t.paidEuro)}, secondo i documenti ufficiali che
-          abbiamo verificato uno per uno. Altri {money(t.authorizedThroughEuro)} sono stati stanziati per legge fino al {data.observedYear}, soprattutto
-          per prestiti e lavoratori, ma nessun documento pubblico ne registra ancora il pagamento. Nessuna istituzione pubblica un totale: qui le
-          cifre restano divise per livello, perché sommarle darebbe un numero senza significato.
+          Dal 2015 lo Stato e Invitalia hanno versato al gruppo ex Ilva (Ilva, Acciaierie d&apos;Italia e le loro società) {money(t.paidEuro)}, al
+          lordo, secondo i documenti ufficiali che abbiamo verificato uno per uno; {money(t.repaidEuro)} sono stati poi restituiti. Altri {money(t.authorizedThroughEuro)} sono stati stanziati per
+          legge fino al {data.observedYear}, soprattutto per prestiti e lavoratori: per queste misure non abbiamo trovato una rendicontazione pubblica
+          completa delle somme erogate. Non abbiamo trovato nemmeno un rendiconto pubblico unico e completo: qui le cifre restano divise per livello,
+          perché sommarle darebbe un numero senza significato.
         </p>
         <dl className={styles.stats}>
-          <div data-stat="paid"><dt>Versati</dt><dd>{money(t.paidEuro)}</dd><span>2015-2025, pagamenti documentati</span></div>
-          <div data-stat="authorized"><dt>Stanziati per legge</dt><dd>{money(t.authorizedThroughEuro)}</dd><span>fino al {data.observedYear}, pagamento non documentato</span></div>
-          <div data-stat="repaid"><dt>Prestati e restituiti</dt><dd>{money(t.repaidEuro)}</dd><span>restituiti nel 2017-2018</span></div>
-          <div data-stat="riva"><dt>Fondi dei Riva</dt><dd>{money(rivaIn.euro)}</dd><span>soldi privati sequestrati, non pubblici</span></div>
+          <div data-stat="paid"><dt>Versati</dt><dd>{money(t.paidEuro)}</dd><span>2015-2026, erogazioni lorde documentate</span></div>
+          <div data-stat="authorized"><dt>Stanziati per legge</dt><dd>{money(t.authorizedThroughEuro)}</dd><span>fino al {data.observedYear}, erogazioni non rendicontate</span></div>
+          <div data-stat="repaid"><dt>Prestati e restituiti</dt><dd>{money(t.repaidEuro)}</dd><span>già compresi nei versati, restituiti nel 2017-2018</span></div>
+          <div data-stat="riva"><dt>Fondi dei Riva</dt><dd>{money(rivaIn.euro)}</dd><span>risorse di origine privata sequestrate</span></div>
         </dl>
       </header>
 
@@ -120,8 +124,10 @@ export default async function ExIlvaStudy() {
               il finanziamento soci di Invitalia da 680 milioni del 2023.
             </li>
             <li>
-              Prestati e restituiti: il prestito del 2015 per il piano ambientale è stato restituito allo Stato con {money(t.repaidEuro)} nel 2017 e
-              nel 2018, usando i fondi sequestrati ai Riva ({cite("doc10", "conti dei commissari")}). Non pesa sul totale.
+              Prestati e restituiti: del prestito fino a 800 milioni per il piano ambientale, la Corte dei conti registra {money(envLoan.euro)} erogati
+              nel 2016 ({cite("rend2018", "rendiconto 2018")}), che sono tra i versati. I conti dei commissari registrano {money(t.repaidEuro)} restituiti
+              allo Stato nel 2017 e nel 2018 con le risorse sequestrate ai Riva ({cite("doc10", "conti dei commissari")}). Al netto di questa
+              restituzione i versati scendono a {money(t.paidEuro - t.repaidEuro)}.
             </li>
             <li>Stanziati per legge: tetti di spesa per prestiti, lavoratori, indotto, bonifiche e indennizzi. Un aumento di un prestito già esistente conta una sola volta.</li>
             <li>
@@ -129,18 +135,64 @@ export default async function ExIlvaStudy() {
               e quartiere Tamburi, e ne aveva pagati {money(territoryPaid.euro)} a fine 2018 ({cite("commissario2018", "relazione del commissario")}).
               Riguardano la città, non lo stabilimento.
             </li>
-            <li>Altre società pubbliche: la legge ha fissato in {money(fintecna.euro)} la liquidazione dovuta da Fintecna, erede dell&apos;IRI, per gli obblighi della privatizzazione del 1995. Nessun documento pubblico ne registra l&apos;incasso.</li>
+            <li>Altre società pubbliche: la legge ha fissato in {money(fintecna.euro)} la liquidazione dovuta da Fintecna, erede dell&apos;IRI, per i danni ambientali anteriori alla privatizzazione del 1995. È la liquidazione di un obbligo contrattuale, non un finanziamento, e la teniamo separata.</li>
             <li>
-              Fondi dei Riva: {money(rivaIn.euro)} sequestrati alla famiglia che possedeva l&apos;impianto. Nel 2025 {money(rivaAdi.euro)} sono stati
-              girati ad Acciaierie d&apos;Italia per farlo funzionare; al 30 giugno 2026 ne restavano {money(rivaLeft.euro)}. Sono soldi privati, non dei
-              contribuenti.
+              Fondi dei Riva: {money(rivaIn.euro)} sequestrati alla famiglia che possedeva l&apos;impianto. Tra il 2024 e il 2025 {money(rivaAdi.euro + rivaAdi2024.euro)} sono stati
+              girati ad Acciaierie d&apos;Italia per farlo funzionare; al 30 giugno 2026 ne restavano {money(rivaLeft.euro)}. Sono risorse di origine privata,
+              non dei contribuenti.
             </li>
           </ul>
         </div>
       </section>
 
+      <section className={styles.section} id="cifre" aria-labelledby="cifre-title">
+        <p className={styles.eyebrow}>03 · Le cifre che circolano</p>
+        <h2 id="cifre-title">Perché altri arrivano a {(r.claimEuro / 1e9).toLocaleString("it-IT", { maximumFractionDigits: 2 })} o a {(r.wideClaimEuro / 1e9).toLocaleString("it-IT", { maximumFractionDigits: 2 })} miliardi</h2>
+        <div className={styles.prose}>
+          <p>
+            Sui giornali circolano totali più alti. Quello degli interventi pubblici diretti, {money(r.claimEuro)}, si ricostruisce esattamente
+            partendo dai nostri {money(r.baseEuro)} versati: la differenza sta in voci che noi non possiamo considerare pagate e in altre che
+            quelle ricostruzioni non contano.
+          </p>
+        </div>
+        <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-labelledby="cifre-tabella" tabIndex={0}>
+          <table className={`${styles.table} ${styles.reconTable}`}>
+            <caption id="cifre-tabella">{r.claimLabel}: come si passa dal nostro totale al loro</caption>
+            <tbody>
+              <tr data-recon="base"><th scope="row">Versati secondo i documenti ufficiali, in questo studio</th><td className={styles.num}>{money(r.baseEuro)}</td></tr>
+              {r.steps.map((step) => (
+                <tr key={step.id} data-recon={step.id} data-euro={step.euro}>
+                  <th scope="row">{step.label}</th>
+                  <td className={styles.num}>{step.euro > 0 ? "+ " : "− "}{money(Math.abs(step.euro))}</td>
+                </tr>
+              ))}
+              <tr data-recon="claim" className={styles.reconTotal}><th scope="row">Totale delle ricostruzioni giornalistiche</th><td className={styles.num}>{money(r.claimEuro)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 className={styles.subtitle} id="cinque-miliardi">E i 5 miliardi?</h3>
+        <div className={styles.prose}><p>{r.wideNote}</p></div>
+        <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-labelledby="ampia-tabella" tabIndex={0}>
+          <table className={`${styles.table} ${styles.wideTable}`}>
+            <caption id="ampia-tabella">Dalle ricostruzioni dirette a circa 5 miliardi: cosa si aggiunge e perché noi non lo contiamo</caption>
+            <thead><tr><th scope="col">Voce</th><th scope="col" className={styles.num}>Importo</th><th scope="col">Perché non è nei nostri versati</th></tr></thead>
+            <tbody>
+              <tr data-wide="base"><th scope="row">Interventi diretti secondo le ricostruzioni giornalistiche</th><td className={styles.num}>{money(r.claimEuro)}</td><td>Vedi la tabella sopra.</td></tr>
+              {r.wideSteps.map((step) => (
+                <tr key={step.id} data-wide={step.id}>
+                  <th scope="row">{step.label}</th>
+                  <td className={styles.num}>+ {money(step.euro)}</td>
+                  <td>{step.why}</td>
+                </tr>
+              ))}
+              <tr data-wide="total" className={styles.reconTotal}><th scope="row">Somma</th><td className={styles.num}>{money(r.wideRebuiltEuro)}</td><td>Circa i 5 miliardi citati.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <section className={styles.section} id="esclusi" aria-labelledby="esclusi-title">
-        <p className={styles.eyebrow}>03 · Cosa abbiamo lasciato fuori</p>
+        <p className={styles.eyebrow}>04 · Cosa abbiamo lasciato fuori</p>
         <h2 id="esclusi-title">Le cifre che non abbiamo potuto confermare</h2>
         <div className={styles.prose}>
           <p>
@@ -172,6 +224,7 @@ export default async function ExIlvaStudy() {
           <ul>
             <li>Ogni documento è scaricato dal sito ufficiale e bloccato con la sua impronta SHA-256. Per ogni importo il programma cerca nel documento la frase citata e controlla che l&apos;importo scritto nella frase sia quello pubblicato: se un documento cambia, il calcolo si ferma.</li>
             <li>Le somme versate valgono solo se un documento ne conferma il pagamento: una relazione dei commissari, un dossier della Camera, una determinazione della Corte dei conti, il bilancio di Invitalia. Una legge che autorizza un prestito non basta.</li>
+            <li>Perimetro: il gruppo ex Ilva, cioè Ilva in amministrazione straordinaria, Acciaierie d&apos;Italia e le loro holding, non solo lo stabilimento di Taranto. Periodo: 2012-2026, con i tetti di spesa già fissati per gli anni successivi. Dati aggiornati al {data.observedAt.split("-").reverse().join("/")}: nuovi decreti cambiano spesso il quadro.</li>
             <li>Le cifre sono in euro correnti, senza rivalutazione. Gli anni sono quelli del pagamento o, per gli stanziamenti, quelli di competenza indicati dalla legge.</li>
             <li>Non c&apos;è il costo effettivo della cassa integrazione, che l&apos;INPS non pubblica per azienda, né la perdita di prodotto interno lordo, che non è spesa pubblica.</li>
           </ul>

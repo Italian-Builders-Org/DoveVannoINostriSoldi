@@ -3,7 +3,7 @@
 /* Top-aligned copy: a centred column left 150px+ of dead space above the
    heading next to tall previews. */
 .copy { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; min-width: 0; padding-top: 8px; }
-.copy h2 { margin: 0; font-size: clamp(28px, 3vw, 38px); line-height: 1.15; font-weight: 500; letter-spacing: -.025em; text-wrap: balance; }
+.copy h2 { margin: 0; font-size: var(--text-3xl); line-height: 1.15; font-weight: 500; letter-spacing: -.025em; text-wrap: balance; }
 .copy p { margin: 0; max-width: 43ch; font-size: var(--text-lg); line-height: 1.65; color: var(--color-neutral-700); }
 .primaryLink { display: inline-flex; align-items: center; justify-content: space-between; gap: 18px; padding: 13px 18px; min-height: 48px; background: var(--color-accent-700); color: var(--color-raised); text-decoration: none; font-size: var(--text-md); font-weight: 600; transition: transform var(--press-duration) var(--ease-out), background-color 140ms ease; }
 .primaryLink:active { transform: scale(var(--press-scale)); }
@@ -52,12 +52,12 @@
 @media (max-width: 900px) {
   .feature { grid-template-columns: 1fr; gap: 24px; padding-block: 36px; }
   .copy p { max-width: 64ch; }
-  .copy h2 { font-size: var(--text-5xl); }
+  .copy h2 { font-size: var(--text-3xl); }
 }
 @media (max-width: 620px) {
   .feature { padding-block: 32px; }
   .copy { gap: 16px; }
-  .copy h2 { font-size: var(--text-5xl); }
+  .copy h2 { font-size: var(--text-3xl); }
   .copy p { font-size: var(--text-lg); }
   .primaryLink { max-width: 100%; }
   /* Phones: a compact list of 44px rows with a chevron (same rows as the

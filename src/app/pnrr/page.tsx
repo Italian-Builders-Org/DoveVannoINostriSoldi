@@ -5,6 +5,7 @@ import { pnrrProjectMetadata, pnrrFilterNames, type PnrrFilter } from "@/lib/pnr
 import { pnrrFunding, pnrrLocations } from "@/lib/pnrr-projects-view";
 import { integer } from "@/lib/format";
 import styles from "./pnrr.module.css";
+import { readableName, readableTitle } from "@/lib/readable-case";
 
 export const metadata: Metadata = {
   title: "PNRR · cerca i progetti in tutta Italia",
@@ -92,11 +93,11 @@ export default async function PnrrPage({ searchParams }: { searchParams: Promise
           const validCup = /^[A-Z0-9]{15}$/.test(cells.CUP ?? "");
           return <article className={styles.project} key={row.id}>
             <p className={styles.projectMeta}><span>{cells.Missione} · {cells.Componente}</span><span>{cells["Stato Avanzamento Progetto"] || "Stato non disponibile"}</span></p>
-            <h3>{cells["Titolo Progetto"] || "Titolo non disponibile"}</h3>
+            <h3>{cells["Titolo Progetto"] ? readableTitle(cells["Titolo Progetto"]) : "Titolo non disponibile"}</h3>
             <p className={styles.measure}>{cells["Codice Univoco Submisura"]} · {cells["Descrizione Submisura"]}</p>
             <dl className={styles.facts}>
               <div><dt>CUP</dt><dd>{validCup ? <Link href={queryLink({ cup: cells.CUP! })}>{cells.CUP}</Link> : "Non disponibile (segnaposto della fonte)"}</dd></div>
-              <div><dt>Soggetto attuatore</dt><dd>{cells["Soggetto Attuatore"] || "Non disponibile"}</dd></div>
+              <div><dt>Soggetto attuatore</dt><dd>{cells["Soggetto Attuatore"] ? readableName(cells["Soggetto Attuatore"]) : "Non disponibile"}</dd></div>
               <div><dt>Finanziamento PNRR</dt><dd>{pnrrFunding(cells["Finanziamento PNRR"])}</dd></div>
               <div><dt>Localizzazione</dt><dd>{regions.length ? regions.join(" · ") : "Non disponibile"}</dd></div>
             </dl>

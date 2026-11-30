@@ -77,11 +77,10 @@ export function Hemicycle({ map, chamberId, selection, matchingIds, judicialIds,
 
   return <section className={styles.chamber} aria-label={`Emiciclo ${chamberId === "camera" ? "della Camera" : "del Senato"}`} data-chamber={chamberId}>
     <div className={`${styles.chamberHeading} ${extra.heading}`}>
+      {/* The chamber is already the page title in the side column: here the
+          heading says what the drawing shows. */}
       <div>
-        <p className={styles.eyebrow}>La composizione dell’Aula</p>
-        <h2>
-          {chamberId === "camera" ? "Camera dei deputati" : "Senato della Repubblica"}
-        </h2>
+        <h2>La composizione dell’Aula</h2>
       </div>
       <span className={styles.tag}>{composition && historicalDate ? `${historicalTotal} componenti ${atDate(historicalDate)}` : `${scene.members} componenti`}</span>
       {onAsOf ? <button
@@ -126,7 +125,6 @@ export function Hemicycle({ map, chamberId, selection, matchingIds, judicialIds,
           <path d="M382 441h12" className={styles.tricoloreGreen} />
           <path d="M394 441h12" className={styles.tricoloreWhite} />
           <path d="M406 441h12" className={styles.tricoloreRed} />
-          <text x="400" y="467" className={styles.hemicycleCaption} textAnchor="middle">PARLAMENTO ITALIANO</text>
         </g>
         <g aria-hidden="true">
           {/* The bands describe today's seating order: hidden on a past day. */}

@@ -5,7 +5,7 @@
 .lead { margin: 0; max-width: 62ch; color: var(--color-neutral-700); font-size: var(--text-lg); line-height: 1.65; }
 .exploration { display: grid; gap: 24px; padding: 32px; margin-block: 32px; background: var(--color-surface); scroll-margin-top: calc(var(--site-header-height) + 16px); }
 .explorationHeading { display: grid; gap: 12px; }
-.explorationHeading h2 { font-size: clamp(26px, 3vw, 34px); font-weight: 500; line-height: 1.15; letter-spacing: -.025em; margin: 0; }
+.explorationHeading h2 { font-size: var(--text-3xl); font-weight: 500; line-height: 1.15; letter-spacing: -.025em; margin: 0; }
 .explorationHeading p { margin: 0; color: var(--color-neutral-700); }
 .anomaliesPanel { display: grid; gap: 0; min-width: 0; padding: 24px; border: 1px solid var(--color-neutral-300); background: var(--color-raised); }
 .anomaliesHeader { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-bottom: 12px; border-bottom: 1px solid var(--color-neutral-300); }
@@ -58,7 +58,7 @@
 /* Maps: same rhythm as the home pathways, copy on the left and a mosaic of static previews on the right. */
 .mapsFeature { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; gap: clamp(28px, 4vw, 64px); padding-block: 48px; border-bottom: 1px solid var(--color-neutral-300); }
 .mapsCopy { display: grid; gap: 18px; min-width: 0; }
-.mapsCopy h2 { margin: 0; font-size: clamp(28px, 3vw, 38px); line-height: 1.15; font-weight: 500; letter-spacing: -.025em; }
+.mapsCopy h2 { margin: 0; font-size: var(--text-3xl); line-height: 1.15; font-weight: 500; letter-spacing: -.025em; }
 .mapsCopy > p { margin: 0; max-width: 46ch; font-size: var(--text-lg); line-height: 1.65; color: var(--color-neutral-700); }
 .mapsList { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-neutral-300); }
 .mapsList a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 64px; padding-block: 12px; color: var(--color-text); text-decoration: none; border-bottom: 1px solid var(--color-neutral-300); }
@@ -82,7 +82,7 @@
   .askLabel { grid-column: 1 / -1; min-height: 40px; border-right: 0; border-bottom: 1px solid var(--color-neutral-300); padding: 0 14px; }
   .askBar input { min-height: 54px; padding: 0 14px; font-size: var(--text-lg); }
   .askBar button { width: 54px; }
-  .mapsCopy h2 { font-size: var(--text-5xl); }
+  .mapsCopy h2 { font-size: var(--text-3xl); }
   .mapsCopy > p { font-size: var(--text-lg); }
   .mapsMosaic { grid-template-rows: 170px 120px; gap: 8px; }
   .mapsTag { left: 8px; bottom: 8px; padding: 3px 8px; font-size: var(--text-xs); }

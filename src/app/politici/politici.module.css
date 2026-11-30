@@ -59,7 +59,7 @@
 .sourcesDisclosure > summary::-webkit-details-marker { display: none; }
 .sourcesDisclosure[open] > summary { background: var(--atlas-panel); }
 .sourcesPanel { position: absolute; right: 0; top: calc(100% + 14px); padding: 26px; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 120px); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--atlas-line); border-radius: 0; background: var(--atlas-panel); box-shadow: var(--atlas-shadow); z-index: 50; font-size: var(--text-sm); }
-.sourcesPanel h2 { font-family: var(--font-heading); font-size: var(--text-4xl); line-height: 1.15; margin-bottom: 12px; }
+.sourcesPanel h2 { font-family: var(--font-heading); font-size: var(--text-3xl); line-height: 1.15; margin-bottom: 12px; }
 .sourcesPanel h3 { margin: 24px 0 12px; }
 .sourcesPanel ul { display: grid; gap: 14px; margin: 20px 0; }
 .sourcesPanel li { padding-bottom: 14px; border-bottom: 1px solid var(--atlas-line); }
@@ -75,8 +75,9 @@
 .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(82px, 1fr)); gap: 10px; padding: 24px 0 20px; }
 .metrics > div { padding-left: 15px; border-left: 1px solid var(--atlas-line); }
 .metrics > div:first-child { padding-left: 0; border: 0; }
-.metrics dt { color: var(--atlas-muted); font-size: var(--text-2xs); margin-bottom: 4px; }
-.metrics dd { margin: 0; font-size: var(--text-5xl); font-weight: 400; letter-spacing: -1.2px; font-variant-numeric: tabular-nums; }
+/* Same figures as the site's .stat-strip: uppercase grey label, 24px semibold value. */
+.metrics dt { color: var(--atlas-muted); font-size: var(--font-size-caption); text-transform: uppercase; letter-spacing: var(--tracking-caps); margin-bottom: 4px; }
+.metrics dd { margin: 0; font-size: var(--text-3xl); font-weight: 600; letter-spacing: var(--tracking-tight); font-variant-numeric: tabular-nums; }
 .note { color: var(--atlas-muted); font-size: var(--text-xs); line-height: 1.65; margin: 10px 0 !important; }
 .leaderBlock { padding: 22px 0 16px; }
 .leaderBlock > .eyebrow { font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600); margin-bottom: 8px; }
@@ -137,7 +138,7 @@
 .workspaceScroll { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--atlas-line) transparent; padding: 10px 32px 22px; }
 .chamber { max-width: 1120px; margin: 0 auto; }
 .chamberHeading { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 10px 0 0; }
-.chamberHeading h2 { font-family: var(--font-heading); font-weight: 600; font-size: clamp(24px, 2vw, 32px); letter-spacing: var(--tracking-tight); margin-top: 5px; line-height: 1.2; }
+.chamberHeading h2 { font-family: var(--font-heading); font-weight: 600; font-size: var(--text-3xl); letter-spacing: var(--tracking-tight); margin-top: 5px; line-height: 1.2; }
 .tag { display: inline-flex; flex: 0 0 auto; font-size: var(--text-2xs); color: var(--atlas-muted); border: 1px solid var(--atlas-line); border-radius: 0; padding: 4px 8px; font-weight: 400; }
 .countMark {
   display: inline-flex;
@@ -164,7 +165,6 @@
 .architecture .tricoloreGreen { stroke: #33755b; stroke-width: 3; }
 .architecture .tricoloreWhite { stroke: #bebcad; stroke-width: 3; }
 .architecture .tricoloreRed { stroke: #b66b62; stroke-width: 3; }
-.hemicycleCaption { fill: var(--atlas-muted); stroke: none; font-size: 8px; letter-spacing: 3px; font-family: var(--font-geist), sans-serif; }
 .seat, .miniSeat, .swatch, .groupArc { --family: var(--party-misto); }
 .immersivePage [data-family="alleanza-verdi-sinistra"] { --family: var(--party-alleanza-verdi-sinistra); }
 .immersivePage [data-family="azione"] { --family: var(--party-azione); }
@@ -605,7 +605,7 @@
   .topBar { padding: 8px 20px 0; position: sticky; top: 0; background: var(--atlas-bg); border-bottom: 1px solid var(--atlas-line); }
   /* One row that scrolls sideways (fade on the edge), like the Comune section bar:
      labels never break inside a word or jump to a second justified row. */
-  .scopeSwitch { gap: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .scopeSwitch { gap: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent); mask-image: linear-gradient(90deg, #000 72%, transparent); }
   .scopeSwitch::-webkit-scrollbar { display: none; }
   .scopeSwitch button { flex: none; min-height: 46px; padding: 8px 12px 12px; font-size: var(--text-sm); white-space: nowrap; }
   .europaScopeLink {
@@ -635,7 +635,7 @@
   .mobileDetailsButton > span:first-child { font-weight: 600; }
   .mobileDetailsButton > span:last-child { display: inline-flex; align-items: center; flex: 0 0 auto; gap: 7px; font-size: var(--text-2xs); color: var(--atlas-muted); }
   .chamberHeading { gap: 12px; }
-  .chamberHeading h2 { font-size: var(--text-4xl); }
+  .chamberHeading h2 { font-size: var(--text-3xl); }
   .chamberHeading .tag { font-size: 9px; padding: 4px 6px; }
   .diagramViewport { margin-top: 12px; min-height: 0; max-height: 60dvh; }
   .diagramViewport:not([data-zoomed="true"]) .hemicycle { max-height: none; }

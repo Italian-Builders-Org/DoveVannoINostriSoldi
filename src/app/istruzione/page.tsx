@@ -85,7 +85,7 @@ export default async function EducationAtlasPage({
     <main className={`shell ${styles.dashboard}`}>
       <header className={styles.hero}>
         <div>
-          <p className="eyebrow">MIM · Anni scolastici 2022/23–2024/25</p>
+          <p className="eyebrow">MIM · Anni scolastici dal 2022/23 al 2024/25</p>
           <h1>Atlante Istruzione</h1>
           <p>
             Studenti delle scuole superiori per regione, tipo di scuola e indirizzo.

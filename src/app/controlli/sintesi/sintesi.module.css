@@ -149,7 +149,7 @@
 .pathwayHeader h3 {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: clamp(20px, 2.4vw, 26px);
+  font-size: var(--text-2xl);
   font-weight: var(--font-heading-weight);
   line-height: 1.2;
 }
@@ -460,7 +460,7 @@
 .aiCardTop h3 {
   margin: 6px 0 0;
   font-family: var(--font-heading);
-  font-size: clamp(18px, 4.2vw, 24px);
+  font-size: var(--text-2xl);
   font-weight: var(--font-heading-weight);
   line-height: 1.2;
 }

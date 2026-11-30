@@ -35,7 +35,7 @@ function rules(css) {
 const pixels = (value) => value.endsWith("rem") ? Number.parseFloat(value) * 16 : Number.parseFloat(value);
 
 test("design-system.css declares the shared type scale", () => {
-  const expected = { "2xs": "11px", xs: "12px", sm: "13px", md: "14px", lg: "16px", xl: "18px", "2xl": "20px", "3xl": "24px", "4xl": "28px", "5xl": "32px" };
+  const expected = { "2xs": "12px", xs: "12px", sm: "13px", md: "14px", lg: "16px", xl: "18px", "2xl": "20px", "3xl": "24px", "4xl": "28px", "5xl": "32px" };
   for (const [step, value] of Object.entries(expected)) {
     assert.match(tokens, new RegExp(`--text-${step}:\\s*${value};`), `--text-${step}`);
   }
@@ -147,6 +147,32 @@ test("disclosures share one summary style: no module recolours or uppercases it"
       const parts = selector.split(",").map((part) => part.trim()).filter(Boolean);
       if (!parts.length || !parts.every((part) => /(^|[\s>])summary(:hover|:focus-visible)?$/.test(part))) continue;
       if (/(?:^|;)\s*(color|text-transform|letter-spacing|font-family)\s*:/.test(body)) off.push(`${file} ${selector.replace(/\s+/g, " ")}`);
+    }
+  }
+  assert.deepEqual(off, []);
+});
+
+test("section and card headings stay below the page title: h2 and h3 use the scale, never a clamp of their own", () => {
+  const off = [];
+  for (const [file, css] of sources) {
+    for (const { selector, body } of rules(css)) {
+      if (!selector.split(",").some((part) => /(^|[\s>])h[23](\s*$|[:.[])/.test(part.trim()))) continue;
+      const size = body.match(/font-size:\s*([^;]+)/)?.[1].trim();
+      if (size && /clamp|px|rem/.test(size)) off.push(`${file} ${selector.replace(/\s+/g, " ")}: ${size}`);
+    }
+  }
+  assert.deepEqual(off.slice(0, 20), [], `${off.length} headings with their own size`);
+});
+
+test("h2 tops out at 24px and h3 at 20px, at every breakpoint", () => {
+  const order = ["2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl"];
+  const off = [];
+  for (const [file, css] of sources) {
+    for (const { selector, body } of rules(css)) {
+      const parts = selector.split(",").map((part) => part.trim());
+      const level = parts.some((part) => /(^|[\s>])h2(\s*$|[:.[])/.test(part)) ? "3xl" : parts.some((part) => /(^|[\s>])h3(\s*$|[:.[])/.test(part)) ? "2xl" : null;
+      const step = body.match(/font-size:\s*var\(--text-([a-z0-9]+)\)/)?.[1];
+      if (level && step && order.indexOf(step) > order.indexOf(level)) off.push(`${file} ${selector.replace(/\s+/g, " ")}: ${step}`);
     }
   }
   assert.deepEqual(off, []);

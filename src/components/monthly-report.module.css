@@ -128,7 +128,7 @@
 .evidence h2,
 .corrections h2,
 .figure h2 {
-  font-size: clamp(1.7rem, 4vw, 2.5rem);
+  font-size: var(--text-3xl);
   letter-spacing: -0.035em;
 }
 

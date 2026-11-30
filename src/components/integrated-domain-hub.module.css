@@ -40,7 +40,7 @@
 }
 
 .sectionHeading h2 {
-  font-size: clamp(21px, 2.2vw, 28px);
+  font-size: var(--text-3xl);
 }
 
 .sectionHeading p {
@@ -95,7 +95,7 @@
 }
 
 .feature h3 {
-  font-size: clamp(17px, 1.8vw, 21px);
+  font-size: var(--text-2xl);
 }
 
 .feature h3 a {

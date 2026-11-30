@@ -24,7 +24,7 @@
 
 .card h3 {
   margin: var(--space-3) 0 0;
-  font-size: var(--text-3xl);
+  font-size: var(--text-2xl);
 }
 
 .card p {

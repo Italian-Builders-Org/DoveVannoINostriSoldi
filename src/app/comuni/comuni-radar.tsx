@@ -89,11 +89,15 @@ export function ComuniRadar({ indicators, municipalityLabel, hasPeerMedian }: Ra
           const angle = -Math.PI / 2 + (index * 2 * Math.PI) / axes.length;
           const tip = polar(cx, cy, maxRadius * scaled[index]!, angle);
           const label = polar(cx, cy, labelRadius, angle);
+          // Side labels grow outward from their point (narrower, wrapping) so a long name
+          // never reaches back over the polygon; top and bottom labels stay centred.
+          const side = Math.cos(angle) > 0.3 ? "right" : Math.cos(angle) < -0.3 ? "left" : "center";
+          const box = side === "right" ? { x: label.x - 30, width: 160 } : side === "left" ? { x: label.x - 130, width: 160 } : { x: label.x - 120, width: 240 };
           return (
             <g key={axis.id}>
               <circle className={styles.radarPoint} cx={tip.x} cy={tip.y} r={4.5} />
-              <foreignObject x={label.x - 120} y={label.y - 56} width={240} height={112}>
-                <div className={styles.radarAxisLabel}>
+              <foreignObject x={box.x} y={label.y - 65} width={box.width} height={130}>
+                <div className={styles.radarAxisLabel} data-side={side}>
                   <strong>
                     <span className={styles.radarAxisIndex} aria-hidden="true">{index + 1}. </span>
                     {axis.shortLabel}

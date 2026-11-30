@@ -8,7 +8,7 @@
 
 .intro h2 {
   margin: 0 0 var(--space-2);
-  font-size: clamp(18px, 2vw, 24px);
+  font-size: var(--text-3xl);
 }
 
 .headline {

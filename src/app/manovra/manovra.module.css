@@ -238,7 +238,7 @@
 .sectionHeader h2 {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+  font-size: var(--text-3xl);
   letter-spacing: -0.03em;
 }
 

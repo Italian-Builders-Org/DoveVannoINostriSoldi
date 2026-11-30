@@ -29,7 +29,7 @@
 
 .sectionHeading h2 {
   margin: 0;
-  font-size: clamp(18px, 2vw, 24px);
+  font-size: var(--text-3xl);
 }
 
 .sectionHeading > span {

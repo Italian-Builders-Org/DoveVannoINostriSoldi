@@ -159,7 +159,7 @@
 }
 
 .sectionHeading > div { min-width: 0; }
-.sectionHeading h2 { margin: 0; color: var(--color-text); font-size: clamp(20px, 2vw, 26px); font-weight: 600; letter-spacing: -.02em; text-transform: none; }
+.sectionHeading h2 { margin: 0; color: var(--color-text); font-size: var(--text-3xl); font-weight: 600; letter-spacing: -.02em; text-transform: none; }
 .sectionNote { margin: 8px 0 0; color: var(--color-neutral-600); font-size: var(--text-sm); line-height: 1.5; }
 /* Sized to its buttons and pushed to the band's right edge, so both "Anno"
    groups end at the same x as the cards under them. */

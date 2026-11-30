@@ -10,7 +10,7 @@
 .figure figcaption h3 {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: clamp(1.2rem, 2vw, 1.45rem);
+  font-size: var(--text-2xl);
   letter-spacing: -0.02em;
   color: var(--color-text);
 }

@@ -135,7 +135,7 @@
 
 .section h2 {
   margin: 0 0 var(--space-3);
-  font-size: clamp(1.45rem, 3vw, 1.9rem);
+  font-size: var(--text-3xl);
   line-height: 1.25;
   letter-spacing: -0.02em;
 }

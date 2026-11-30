@@ -109,7 +109,7 @@
 
 .sectionWide h2 {
   font-family: var(--font-heading);
-  font-size: clamp(1.55rem, 3vw, 2.05rem);
+  font-size: var(--text-3xl);
   line-height: 1.25;
   letter-spacing: -0.02em;
   margin: 0 0 0.85rem;
@@ -122,7 +122,7 @@
 
 .section h2 {
   font-family: var(--font-heading);
-  font-size: clamp(1.55rem, 3vw, 2.05rem);
+  font-size: var(--text-3xl);
   line-height: 1.25;
   letter-spacing: -0.02em;
   margin: 0 0 0.85rem;

@@ -25,7 +25,7 @@
 .highlights small, .period, .figureNote, .limit { color: var(--color-neutral-600); font-size: var(--text-md); }
 .section { margin-block: 4rem; scroll-margin-top: 7rem; }
 .sectionHeading { margin-bottom: 1.7rem; }
-.sectionHeading h2 { font-size: clamp(1.7rem,3.6vw,2.4rem); line-height: 1.17; letter-spacing: -.025em; max-width: 32ch; }
+.sectionHeading h2 { font-size: var(--text-3xl); line-height: 1.17; letter-spacing: -.025em; max-width: 32ch; }
 .macroLayout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.4fr); gap: 2.5rem; }
 .macroIntro { max-width: 38ch; }
 .total { font-size: clamp(2.2rem,4vw,3.4rem); line-height: 1.12; display: block; letter-spacing: -.03em; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -49,7 +49,7 @@
 .contents a { display: inline-block; padding-block: .2rem; }
 .case { margin-top: 3.5rem; padding-top: 1.5rem; border-top: 2px solid var(--color-neutral-400); scroll-margin-top: 7rem; }
 .case[data-kind="costo"] { border-top-color: var(--color-accent); }
-.caseHeader h3 { font-size: clamp(1.5rem,3vw,2rem); line-height: 1.2; letter-spacing: -.025em; max-width: 40ch; margin: .6rem 0; }
+.caseHeader h3 { font-size: var(--text-2xl); line-height: 1.2; letter-spacing: -.025em; max-width: 40ch; margin: .6rem 0; }
 .caseLayout { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 2.3rem; margin-top: 1.4rem; }
 .lead { font-size: var(--text-xl); font-weight: 600; }
 .caseNumbers { align-self: start; background: var(--color-raised); border: 1px solid var(--color-neutral-300); padding: 1.3rem; }
@@ -128,7 +128,7 @@
 .legend > span:first-child { color: var(--chart-data-primary); font-weight: 600; }
 .chapter { margin-top: 3rem; }
 .chapterHeading { padding: 1.3rem 1.6rem; border-top: 3px solid var(--chart-data-primary); background: var(--color-surface); }
-.chapterHeading h2 { max-width: 32ch; margin: .5rem 0; font-size: clamp(1.6rem,3vw,2.1rem); line-height: 1.2; }
+.chapterHeading h2 { max-width: 32ch; margin: .5rem 0; font-size: var(--text-3xl); line-height: 1.2; }
 .chapterHeading > p:last-child { max-width: 75ch; font-size: var(--text-lg); }
 .creditContext { margin-block: 2rem; }
 .creditContext > .figure, #estero > .figure { max-width: 780px; background: var(--color-raised); padding: 1.4rem; border: 1px solid var(--color-neutral-300); }
@@ -138,7 +138,7 @@
 .caseNumbers { border-left: 0; border-top: 3px solid var(--chart-data-primary); }
 .conclusion { border-top-color: var(--chart-data-primary); }
 .closing { padding: 1.8rem; background: var(--color-text); color: var(--color-bg); }
-.closing h2 { max-width: 35ch; line-height: 1.2; margin-top: .6rem; font-size: clamp(1.6rem,3vw,2.1rem); }
+.closing h2 { max-width: 35ch; line-height: 1.2; margin-top: .6rem; font-size: var(--text-3xl); }
 .closing p { max-width: 78ch; }
 .closing a { display: inline-block; min-height: 44px; padding-block: .6rem; text-decoration: underline; }
 @media (max-width: 800px) { .executionGrid { grid-template-columns: 1fr; } }
@@ -174,7 +174,7 @@
 .reviewTimeline li { border-left: 2px solid var(--chart-data-primary); padding: 0 0 26px 22px; }
 .reviewTimeline h3 { margin: 7px 0; }
 .reviewResult { margin: 32px 0; padding: 24px; background: var(--color-raised); border: 1px solid var(--color-neutral-300); }
-.reviewResult > h3 { font-size: var(--text-3xl); line-height: 1.3; margin-top: 0; }
+.reviewResult > h3 { font-size: var(--text-2xl); line-height: 1.3; margin-top: 0; }
 .reviewTracker { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 24px; }
 .reviewStatus { display: block; color: var(--color-neutral-600); font-weight: 400; font-size: var(--text-md); margin-top: 4px; padding-right: 20px; }
 .reviewConclusion { max-width: 74ch; font-size: var(--text-xl); line-height: 1.65; border-top: 1px solid var(--color-neutral-400); padding-top: 1rem; margin: 30px 0; }

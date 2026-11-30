@@ -239,7 +239,7 @@
 
 .sectionHeader h2 {
   margin: 6px 0 0;
-  font-size: var(--text-4xl);
+  font-size: var(--text-3xl);
   font-weight: 600;
   letter-spacing: -.03em;
 }

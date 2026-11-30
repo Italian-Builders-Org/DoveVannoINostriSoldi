@@ -157,7 +157,8 @@ export default async function MoneyPage({
                 <div className={styles.titleHead}>
                   <h3>
                     {title.copy.name}
-                    {officialAddsInformation(title.copy) ? <small> · {title.copy.official}</small> : null}
+                    {/* No-break space: the separator stays with the name, a wrap never opens a line with "·". */}
+                    {officialAddsInformation(title.copy) ? <small>{"\u00a0· "}{title.copy.official}</small> : null}
                   </h3>
                   <b>
                     {compactEuro(title.value)} · {percent(title.share)}

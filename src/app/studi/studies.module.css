@@ -5,7 +5,7 @@
 /* Entries are separated by the site hairline, across the whole column like every other list. */
 .card { border-top: 1px solid var(--color-neutral-300); padding: 1.8rem 0; }
 .card p { max-width: 78ch; }
-.card h3 { font-size: var(--text-3xl); margin: .4rem 0; }
+.card h3 { font-size: var(--text-2xl); margin: .4rem 0; }
 .card h3 a { color: var(--color-text); text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 4px; }
 @media (hover: hover) and (pointer: fine) { .card h3 a:hover { text-decoration-color: currentColor; } }
 .meta { font-size: var(--text-md); opacity: .8; line-height: 1.7; }

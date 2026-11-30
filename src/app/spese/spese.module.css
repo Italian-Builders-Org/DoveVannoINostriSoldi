@@ -94,7 +94,7 @@
 .analysis h3 {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: clamp(20px, 2.2vw, 28px);
+  font-size: var(--text-2xl);
   line-height: 1.1;
 }
 

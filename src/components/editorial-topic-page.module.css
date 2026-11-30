@@ -73,7 +73,7 @@
 
 .findings h2,
 .sectionHeading h2 {
-  font-size: clamp(20px, 2vw, 26px);
+  font-size: var(--text-3xl);
 }
 
 .findings dl {

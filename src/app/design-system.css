@@ -11,9 +11,10 @@
   /* Smallest text size for shared captions, eyebrows and table heads: 11px
      uppercase grey read as borderline on dark cards. */
   --font-size-caption: 12px;
-  /* One type scale for every page (tests/design-scale.test.mjs). 11px is only
-     for uppercase labels; body copy is 14px, ledes 16px, section titles 20px. */
-  --text-2xs: 11px;
+  /* One type scale for every page (tests/design-scale.test.mjs). Nothing is
+     smaller than 12px: 2xs stays as the name for uppercase labels and notes. Body
+     copy is 14px, ledes 16px, section titles 24px, card titles 20px. */
+  --text-2xs: 12px;
   --text-xs: 12px;
   --text-sm: 13px;
   --text-md: 14px;

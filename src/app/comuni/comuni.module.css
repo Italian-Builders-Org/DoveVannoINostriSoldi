@@ -354,6 +354,8 @@
   pointer-events: none;
 }
 /* Sizes are in viewBox units (840 wide): about 0.8x on desktop. */
+.radarAxisLabel[data-side="right"] { text-align: left; }
+.radarAxisLabel[data-side="left"] { text-align: right; }
 .radarAxisLabel strong { display: block; font-size: var(--text-xl); font-weight: 600; margin-bottom: 2px; }
 .radarAxisIndex { color: var(--color-neutral-600); font-weight: 600; }
 .radarAxisLabel span { color: var(--color-neutral-600); font-size: var(--text-md); }
@@ -560,7 +562,7 @@
 
 /* —— Mobile —— */
 @media (max-width: 720px) {
-  .domainNav { top: 112px; gap: var(--space-4); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .domainNav { top: 112px; gap: var(--space-4); mask-image: linear-gradient(90deg, #000 72%, transparent); }
   .panel, .hero, .distance { scroll-margin-top: 170px; }
   .immersiveChrome {
     flex-wrap: wrap;

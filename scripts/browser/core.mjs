@@ -981,9 +981,11 @@ try {
     const label = `Comune: distanza dalla mediana ${width}px`;
     await runScenario(browser, {
       label,
-      pathname: "/comuni?ente=c_f205",
+      // The Comune dossier is immersive (no site header): start from a section page.
+      pathname: "/territori",
       width,
       validate: async (page) => {
+        await page.goto(new URL("/comuni?ente=c_f205", page.url()).href, { waitUntil: "networkidle0" });
         // Indices read like every other number on the site (decimal comma), and the radar
         // names stay legible once the drawing shrinks on a phone.
         const indices = await page.$$eval('#comuni-distanza [class*="statusText"]', (items) => items.map((item) => item.textContent ?? ""));

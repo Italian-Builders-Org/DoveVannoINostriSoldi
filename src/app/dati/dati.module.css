@@ -556,53 +556,6 @@
 
 /* An index for a page that lists seventy-nine sets: without it the only way to
    reach an area is to scroll past every other one. */
-.domainIndex {
-  padding: 16px 18px;
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
-}
-
-.domainIndex h2 {
-  margin: 0 0 var(--space-3);
-  font-family: var(--font-heading);
-  font-size: var(--text-2xs);
-  font-weight: var(--font-heading-weight);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--color-neutral-700);
-}
-
-.domainIndex ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.domainIndex a {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  padding-inline: var(--space-3);
-  border: 1px solid var(--color-neutral-400);
-  color: var(--color-text);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.domainIndex a:hover {
-  color: var(--color-text);
-  background: var(--color-neutral-200);
-}
-
-.domainIndex a span {
-  color: var(--color-neutral-600);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-}
 
 /* The size of a set is the first thing that tells a reader whether it is worth
    opening, so it gets the weight of a figure rather than a line of metadata. */
@@ -671,14 +624,6 @@
   .viewSwitch a {
     flex: 1;
   }
-
-  .domainIndex ul {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .domainIndex li { display: flex; }
-  .domainIndex a { flex: 1; justify-content: space-between; }
 }
 
 /* The reading conventions belong beside the cells they explain, not in a
@@ -771,3 +716,8 @@
 .rowDetails dl { margin: 0; }
 .rowDetails dt { margin-top: 8px; font-weight: 500; }
 .rowDetails dd { margin: 2px 0 0; }
+
+/* The look comes from the shared .page-index; this only places it. */
+.domainIndex {
+  margin: 0;
+}

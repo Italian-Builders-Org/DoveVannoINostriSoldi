@@ -66,13 +66,15 @@
   padding: 0 var(--space-3);
   width: 100%;
 }
+/* Secondary, like the site's header search: the page's one red action is
+   «Confronta con i comuni simili». */
 .chromeSearch button {
   min-height: 44px;
-  border: 0;
+  border: 1px solid var(--color-neutral-400);
   border-radius: var(--radius-sm);
   padding: 0 var(--space-4);
-  background: var(--color-accent-700);
-  color: var(--color-raised);
+  background: var(--color-raised);
+  color: var(--color-text);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -353,7 +355,9 @@
   line-height: 1.25;
   pointer-events: none;
 }
-/* Sizes are in viewBox units (840 wide): about 0.8x on desktop. */
+/* Sizes are in viewBox units (920 wide): about 0.74x on desktop. */
+/* Whole words only: a narrow label wraps between words, never inside one. */
+.radarAxisLabel { overflow-wrap: normal; word-break: normal; hyphens: none; }
 .radarAxisLabel[data-side="right"] { text-align: left; }
 .radarAxisLabel[data-side="left"] { text-align: right; }
 .radarAxisLabel strong { display: block; font-size: var(--text-xl); font-weight: 600; margin-bottom: 2px; }
@@ -593,7 +597,7 @@
   .benchmarkChart li { grid-template-columns: minmax(0, 1fr) 80px; }
   .benchmarkChart .benchmarkTrack { grid-column: 1 / -1; grid-row: 2; }
   .radarSvg { width: 100%; }
-  /* Labels live in the 840-unit viewBox: at phone width it renders at ~0.42x.
+  /* Labels live in the 920-unit viewBox: at phone width it renders at ~0.39x.
      Names grow to stay about 13px on screen; the values (listed beside the radar)
      step aside instead of shrinking to 9px. */
   .radarAxisLabel strong { font-size: var(--text-5xl); line-height: 1.2; }

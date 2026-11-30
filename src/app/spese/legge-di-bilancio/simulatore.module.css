@@ -264,7 +264,7 @@
   color: var(--color-accent-900);
   background: var(--color-accent-100);
   border: 1px dashed var(--color-accent-600);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;

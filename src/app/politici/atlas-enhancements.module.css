@@ -367,7 +367,7 @@
 
 .partySymbol { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 0; overflow: hidden; background: var(--atlas-faint); border: 1px solid var(--atlas-line); }
 .partySymbol img { display: block; width: 100%; height: 100%; object-fit: contain; background: #fff; }
-.partySymbol > span { font-size: 9px; font-weight: 600; color: var(--atlas-muted); }
+.partySymbol > span { font-size: var(--text-2xs); font-weight: 600; color: var(--atlas-muted); }
 .symbolHeading { display: flex; align-items: center; gap: 12px; margin: 22px 0 12px; }
 .symbolHeading h2 { margin: 0; }
 .legend button > span { min-width: 0; overflow-wrap: anywhere; }

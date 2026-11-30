@@ -3,7 +3,7 @@ import Link from "next/link";
 import { compactEuro, exactEuro, integer } from "@/lib/format";
 import { availableSiopeReceiptsYears, querySiopeMunicipalReceipts } from "@/lib/siope-receipts";
 import { ReceiptsSources } from "./receipts-sources";
-import { receiptsPageFilters, receiptsPageHref, receiptsPeriodLabel } from "./receipts-view";
+import { receiptsPageFilters, receiptsPageHref, receiptsPeriodLabel, receiptsStatusLabel } from "./receipts-view";
 import styles from "./entrate.module.css";
 
 export const metadata: Metadata = {
@@ -44,7 +44,7 @@ export default async function ReceiptsPage({ searchParams }: {
         <h1>Quanto incassano i Comuni</h1>
         <p>Le entrate di cassa registrate da SIOPE: da dove arrivano i soldi incassati dai Comuni italiani.</p>
         <span className="data-status" data-tone={period.completeness === "partial" ? "partial" : "complete"}>
-          {receiptsPeriodLabel(period)}
+          {receiptsStatusLabel(period)}
         </span>
       </div>
 

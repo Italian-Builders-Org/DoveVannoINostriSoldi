@@ -59,7 +59,7 @@ export function ComuniRadar({ indicators, municipalityLabel, hasPeerMedian }: Ra
       <svg
         className={styles.radarSvg}
         // Side margins keep the axis labels inside the box on narrow screens.
-        viewBox={`-100 0 ${size + 200} ${size}`}
+        viewBox={`-140 0 ${size + 280} ${size}`}
         role="img"
         aria-labelledby="comuni-radar-title comuni-radar-desc"
       >
@@ -92,7 +92,7 @@ export function ComuniRadar({ indicators, municipalityLabel, hasPeerMedian }: Ra
           // Side labels grow outward from their point (narrower, wrapping) so a long name
           // never reaches back over the polygon; top and bottom labels stay centred.
           const side = Math.cos(angle) > 0.3 ? "right" : Math.cos(angle) < -0.3 ? "left" : "center";
-          const box = side === "right" ? { x: label.x - 30, width: 160 } : side === "left" ? { x: label.x - 130, width: 160 } : { x: label.x - 120, width: 240 };
+          const box = side === "right" ? { x: label.x - 30, width: 200 } : side === "left" ? { x: label.x - 170, width: 200 } : { x: label.x - 120, width: 240 };
           return (
             <g key={axis.id}>
               <circle className={styles.radarPoint} cx={tip.x} cy={tip.y} r={4.5} />

@@ -3,7 +3,7 @@
   width: max-content;
   padding: 3px 6px;
   border-radius: var(--radius-sm);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   font-style: normal;
   font-weight: 600;
   line-height: 1;

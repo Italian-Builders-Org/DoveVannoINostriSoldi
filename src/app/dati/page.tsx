@@ -322,8 +322,8 @@ export default async function IntegratedDataPage({
       </details>
 
       {view === "priorita" && (prioritySplit.readable.length > 0 || prioritySplit.missing.length > 0) ? (
-        <nav className={styles.domainIndex} aria-labelledby="priority-index-title">
-          <h2 id="priority-index-title">Vai a una sezione</h2>
+        <nav className={`page-index ${styles.domainIndex}`} aria-labelledby="priority-index-title">
+          <h2 id="priority-index-title">In questa pagina</h2>
           <ul>
             {prioritySplit.readable.length > 0 ? (
               <li>
@@ -346,7 +346,7 @@ export default async function IntegratedDataPage({
       ) : null}
 
       {view === "ambito" && domains.length > 0 ? (
-        <nav className={styles.domainIndex} aria-labelledby="domain-index-title">
+        <nav className={`page-index ${styles.domainIndex}`} aria-labelledby="domain-index-title">
           <h2 id="domain-index-title">Vai a un ambito</h2>
           <ul>
             {domains.map((entry) => (

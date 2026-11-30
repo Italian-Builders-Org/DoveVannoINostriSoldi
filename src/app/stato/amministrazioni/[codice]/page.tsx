@@ -7,7 +7,7 @@ import {
   type StateAdministrationSpending,
 } from "@/lib/bdap-payments";
 import { parseReferencePeriod } from "@/lib/data/reference-period";
-import { compactEuro, exactEuro, integer, longDate, percent } from "@/lib/format";
+import { compactEuro, exactEuro, fromJanuaryTo, integer, longDate, percent } from "@/lib/format";
 import localStyles from "./amministrazione.module.css";
 import styles from "../../stato.module.css";
 
@@ -107,7 +107,7 @@ function AdministrationDashboard({ data }: { data: StateAdministrationSpending }
             <i aria-hidden="true" />
             {isConsuntivo
               ? "Pagamenti del consuntivo annuale"
-              : `Pagamenti da gennaio a ${data.period.monthName.toLocaleLowerCase("it-IT")}`}
+              : `Pagamenti ${fromJanuaryTo(data.period.monthName)}`}
           </div>
           <strong>{compactEuro(data.administration.totalPaid)}</strong>
           <span>{exactEuro(data.administration.totalPaid)} esatti</span>

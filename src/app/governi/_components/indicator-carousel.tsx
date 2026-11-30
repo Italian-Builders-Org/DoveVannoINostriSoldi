@@ -242,8 +242,9 @@ function IndicatorChart({
             );
           })}
           <line className={styles.chartAxisLine} x1={VIEWBOX.left} x2={VIEWBOX.width - VIEWBOX.right} y1={VIEWBOX.top + plotHeight} y2={VIEWBOX.top + plotHeight} />
-          {axisPeriods.map((period) => (
-            <text className={styles.chartAxisLabel} key={period} x={x(period)} y={VIEWBOX.height - 14} textAnchor="middle">{formatGovernmentChartPeriod(period)}</text>
+          {/* The first and last dates align to the plot edges, so they never run past it. */}
+          {axisPeriods.map((period, index) => (
+            <text className={styles.chartAxisLabel} key={period} x={x(period)} y={VIEWBOX.height - 14} textAnchor={index === 0 && axisPeriods.length > 1 ? "start" : index === axisPeriods.length - 1 && axisPeriods.length > 1 ? "end" : "middle"}>{formatGovernmentChartPeriod(period)}</text>
           ))}
           {visibleSeries.map((series) => splitGovernmentChartAtMissingPeriods(series.points, periods).map((segment, index) => (
             <path

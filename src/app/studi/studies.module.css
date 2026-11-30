@@ -10,6 +10,8 @@
 @media (hover: hover) and (pointer: fine) { .card h3 a:hover { text-decoration-color: currentColor; } }
 .meta { font-size: var(--text-md); opacity: .8; line-height: 1.7; }
 .actions { display: flex; flex-wrap: wrap; gap: .8rem 1.5rem; margin: 1.5rem 0; align-items: center; }
+/* Secondary links beside the button read as text links, as in running text. */
+.actions a:not(:global(.btn)) { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: .18em; }
 .note { border-left: 3px solid currentColor; padding: .5rem 1.25rem; margin: 1.8rem 0; max-width: 80ch; line-height: 1.7; }
 .section { margin: 3rem 0; }
 .section figure { margin-inline: 0; }

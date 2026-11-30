@@ -560,47 +560,10 @@
 
 /* The page carries five sections of different kinds. Without an index the only
    way to reach the last one is to scroll past everything before it. */
-.pageIndex {
-  padding: 14px 18px;
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
-}
 
-.pageIndex h2 {
-  margin: 0 0 var(--space-3);
-  font-family: var(--font-heading);
-  font-size: var(--text-2xs);
-  font-weight: var(--font-heading-weight);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--color-neutral-700);
-}
 
-.pageIndex ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
 
-.pageIndex a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: var(--space-3);
-  border: 1px solid var(--color-neutral-400);
-  color: var(--color-text);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
 
-.pageIndex a:hover {
-  color: var(--color-text);
-  background: var(--color-neutral-200);
-}
 
 @media (max-width: 620px) {
-  .pageIndex a { flex: 1 1 auto; justify-content: center; }
 }

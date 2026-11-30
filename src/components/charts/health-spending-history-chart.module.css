@@ -207,7 +207,7 @@
 
 .tooltipValue small {
   color: var(--color-on-strong-muted);
-  font-size: 9.5px;
+  font-size: var(--text-2xs);
   font-weight: 400;
 }
 

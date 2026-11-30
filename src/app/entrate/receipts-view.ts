@@ -55,3 +55,16 @@ export function receiptsPeriodLabel(period: {
     ? `Gennaio-${month} ${period.year} · dati parziali`
     : `Anno ${period.year} · completo`;
 }
+
+/** Page chip, same order as Spese and Territori: "Dati parziali · gennaio-settembre 2026". */
+export function receiptsStatusLabel(period: {
+  year: number;
+  endMonth: number;
+  completeness: "complete" | "partial";
+}): string {
+  const month = new Intl.DateTimeFormat("it-IT", { month: "long", timeZone: "UTC" })
+    .format(new Date(Date.UTC(period.year, period.endMonth - 1, 1)));
+  return period.completeness === "partial"
+    ? `Dati parziali · gennaio-${month} ${period.year}`
+    : `Anno ${period.year} · completo`;
+}

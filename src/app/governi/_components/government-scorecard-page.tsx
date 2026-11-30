@@ -367,7 +367,8 @@ export function GovernmentScorecardPage({ view }: { view: GovernmentScorecardV6P
           <span>Calcolo: {displayYear(view.statistical_window.baseline_year)} → {displayYear(view.statistical_window.end_year)}</span>
         </div>
         <HeroPillars view={view} />
-        <nav aria-label="Approfondimenti della pagella">
+        <nav className="page-index" aria-label="Approfondimenti della pagella">
+          <span aria-hidden="true">In questa pagina</span>
           <a href="#grafici">Grafici</a>
           <a href="#contesto">Contesto</a>
           <a href="#metodo">Come viene calcolato</a>

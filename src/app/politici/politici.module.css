@@ -227,9 +227,11 @@
 .factBlock h4 { font-size: var(--text-xs); font-weight: 600; margin: 18px 0 8px; }
 .factBlock p:not(.note) { font-size: var(--text-xs); line-height: 1.6; }
 .sectionHeading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.sectionHeading .tag { font-size: 8px; }
+.sectionHeading .tag { font-size: var(--text-2xs); }
 .educationHighlight, .attendanceHero { display: flex; align-items: center; gap: 14px; margin: 16px 0; }
-.educationHighlight > strong, .attendanceHero > strong { font-size: 35px; font-weight: 400; letter-spacing: -1.2px; }
+/* The figure never shrinks or wraps ("2" over "6"); the text beside it takes the squeeze. */
+.educationHighlight > strong, .attendanceHero > strong { flex: none; white-space: nowrap; font-size: var(--text-5xl); font-weight: 600; letter-spacing: var(--tracking-tight); font-variant-numeric: tabular-nums; }
+.educationHighlight > span, .attendanceHero > span { min-width: 0; }
 .educationHighlight > span, .attendanceHero > span { font-size: var(--text-2xs); }
 .educationHighlight small, .attendanceHero small { color: var(--atlas-muted); font-size: var(--text-2xs); }
 .educationBars { display: grid; gap: 14px; margin: 24px 0 !important; }
@@ -636,12 +638,12 @@
   .mobileDetailsButton > span:last-child { display: inline-flex; align-items: center; flex: 0 0 auto; gap: 7px; font-size: var(--text-2xs); color: var(--atlas-muted); }
   .chamberHeading { gap: 12px; }
   .chamberHeading h2 { font-size: var(--text-3xl); }
-  .chamberHeading .tag { font-size: 9px; padding: 4px 6px; }
+  .chamberHeading .tag { font-size: var(--text-2xs); padding: 4px 6px; }
   .diagramViewport { margin-top: 12px; min-height: 0; max-height: 60dvh; }
   .diagramViewport:not([data-zoomed="true"]) .hemicycle { max-height: none; }
   .diagramFooter { gap: 8px; padding-top: 7px; }
   .seatPreview strong { font-size: var(--text-2xs); }
-  .seatPreview small { font-size: 9px; }
+  .seatPreview small { font-size: var(--text-2xs); }
   .seatPreview .portrait { width: 28px !important; height: 28px !important; }
   .zoomControls { gap: 0; }
   .zoomControls .iconButton { min-width: 36px; min-height: 44px; padding: 3px; }
@@ -678,7 +680,7 @@
   .workspaceScroll { padding: 14px 14px 24px; }
   .chamberHeading h2 { font-size: var(--text-3xl); max-width: 210px; }
   .chamberHeading .eyebrow { font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600); }
-  .tag { font-size: 9px; }
+  .tag { font-size: var(--text-2xs); }
   .seatPreview { gap: 7px; }
   .previewDot { display: none; }
   .seatPreview small { max-width: 160px; }
@@ -732,7 +734,7 @@
 .graphBoard .graphChamberEnterLeader svg { width: min(12px, 1.33cqw); height: min(12px, 1.33cqw); }
 @container (max-width: 450px) {
   .graphHubPortrait, .graphExecutivePortrait, .graphPortraitNode { border-width: 1px; }
-  .graphHubPortrait .portrait, .graphExecutivePortrait .portrait { font-size: 9px; }
+  .graphHubPortrait .portrait, .graphExecutivePortrait .portrait { font-size: var(--text-2xs); }
   .graphBandLabel[data-inline="true"] { margin-bottom: 0; }
 }
 

@@ -126,21 +126,9 @@
   line-height: 1;
 }
 
-.hero nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin-top: 12px;
-}
 
-.hero a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--color-neutral-700);
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
+/* The scorecard index uses the shared .page-index (globals.css). */
+.hero nav { margin-top: 12px; }
 
 .disclaimer {
   margin: 0;
@@ -552,7 +540,7 @@
   padding: clamp(20px, 4vw, 36px);
   background: var(--color-neutral-100);
   border: 1px solid var(--color-neutral-300);
-  border-top: 4px solid var(--color-accent);
+  border-top: 2px solid var(--color-text);
 }
 
 .contextCardHeader,
@@ -828,7 +816,7 @@
   padding: clamp(14px, 3vw, 28px);
   background: var(--color-raised);
   border: 1px solid var(--color-neutral-300);
-  border-top: 6px solid var(--color-accent);
+  border-top: 2px solid var(--color-text);
 }
 
 .timeSeriesHeading {
@@ -983,7 +971,8 @@
   /* Larger tick labels reach past the 62-unit margin: they spill into the card
      padding instead of being clipped ("4,06" for "14,06"). */
   .indicatorCarousel svg,
-  .timeSeriesPlot { overflow: visible; }
+  /* The box follows the drawing (about 150px tall on a phone), not a 400px floor. */
+  .timeSeriesPlot { overflow: visible; min-height: 0; }
 }
 
 .countryLine {
@@ -1336,7 +1325,7 @@
   margin-bottom: 18px;
   padding: clamp(20px, 4vw, 38px);
   background: var(--color-raised);
-  border-top: 6px solid var(--color-accent);
+  border-top: 2px solid var(--color-text);
   border-bottom: 1px solid var(--color-neutral-300);
 }
 
@@ -1373,7 +1362,7 @@
   align-items: end;
   padding: clamp(16px, 3vw, 24px);
   background: var(--color-neutral-100);
-  border-top: 5px solid var(--color-accent);
+  border-top: 2px solid var(--color-text);
 }
 
 .comparisonForm h3,
@@ -1664,26 +1653,23 @@
     font-size: var(--text-2xs);
   }
 
+  /* Five 12px labels do not fit one phone row: three then two. */
+  .heroPillars {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .heroPillars li {
-    padding: 5px 3px;
+    padding: 8px 6px;
   }
 
   .heroPillars span {
-    font-size: 9px;
+    font-size: var(--text-2xs);
   }
 
   .heroPillars strong {
     font-size: var(--text-lg);
   }
 
-  .hero nav {
-    margin-top: 8px;
-  }
-
-  /* On phones keep only the downloads and the debate questions links. */
-  .hero nav a:not([href="#dati-e-fonti"]):not([href="/governi/domande"]) {
-    display: none;
-  }
 
   .disclaimer {
     padding: 10px 12px;

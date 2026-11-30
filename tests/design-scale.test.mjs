@@ -48,10 +48,10 @@ test("page modules size text from the scale, not with one-off values", () => {
   for (const [file, css] of sources) {
     for (const match of css.matchAll(/font-size:\s*([\d.]+(?:px|rem))\s*[;}]/g)) {
       const size = pixels(match[1]);
-      if (size >= 10 && size <= 32) offScale.push(`${file}: ${match[1]}`);
+      if (size <= 32) offScale.push(`${file}: ${match[1]}`);
     }
   }
-  assert.deepEqual(offScale.slice(0, 20), [], `${offScale.length} literal font sizes between 10 and 32px`);
+  assert.deepEqual(offScale.slice(0, 20), [], `${offScale.length} literal font sizes up to 32px (nothing is smaller than the 12px scale floor)`);
 });
 
 test("page titles share one size", () => {
@@ -176,4 +176,13 @@ test("h2 tops out at 24px and h3 at 20px, at every breakpoint", () => {
     }
   }
   assert.deepEqual(off, []);
+});
+
+test("long pages share one «In questa pagina» index", async () => {
+  assert.match(globals, /\.page-index a \{[^}]*min-height: 44px;/);
+  for (const page of ["app/controlli/page.tsx", "app/dati/page.tsx", "app/busta-paga/page.tsx", "app/governi/_components/government-scorecard-page.tsx"]) {
+    const source = await readFile(new URL(`../src/${page}`, import.meta.url), "utf8");
+    assert.match(source, /className=\{?[`"]page-index/, page);
+    assert.match(source, /In questa pagina/, page);
+  }
 });

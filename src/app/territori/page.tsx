@@ -203,7 +203,8 @@ export default async function TerritoriesPage({
     : metric === "totale" ? "Totale Italia" : "Valore nazionale";
   const nationalMetricNote = metric === "per-km2"
     ? `Esclusi ${integer(data.coverage.withoutRegion)} Comuni senza regione e circa ${compactEuro(data.coverage.paymentsWithoutRegion)} di pagamenti.`
-    : METRIC_LABELS[metric];
+    // The unit already sits in the value ("€/abitante"): no note that repeats it.
+    : null;
   const regionalMedian = median(regions.flatMap((region) => {
     const value = metricValue(region);
     return value === null ? [] : [value];
@@ -305,7 +306,7 @@ export default async function TerritoriesPage({
             Pagamenti di cassa dei Comuni con sede nella regione, {fromJanuaryTo(monthLabel)} {data.year}.
             {" "}
             Per la griglia ufficiale ISTAT 1 km² del Censimento 2021 vedi{" "}
-            <Link href="/territori/griglia">/territori/griglia</Link>.
+            <Link href="/territori/griglia">la griglia da 1 km²</Link>.
           </p>
           {isPartialYear ? (
             <span className="data-status" data-tone="partial">Dati parziali · gennaio-{monthLabel} {data.year}</span>
@@ -330,7 +331,7 @@ export default async function TerritoriesPage({
         <div>
           <dt>{nationalMetricLabel}</dt>
           <dd>{formatMetric(nationalMetric)}</dd>
-          <small className="stat-note">{nationalMetricNote}</small>
+          {nationalMetricNote ? <small className="stat-note">{nationalMetricNote}</small> : null}
         </div>
         <div>
           <dt>Mediana regionale</dt>
@@ -344,7 +345,7 @@ export default async function TerritoriesPage({
         </div>
         <div>
           <dt>Periodo osservato</dt>
-          <dd>Gennaio - {monthLabel}</dd>
+          <dd>Gennaio-{monthLabel}</dd>
           <small className="stat-note">{isPartialYear ? "Anno ancora parziale" : "Anno completo"}</small>
         </div>
       </dl>

@@ -993,6 +993,8 @@ try {
         assert.deepEqual(indices.filter((text) => /\d\.\d/.test(text)), [], `${label}: indice con il punto decimale`);
         const smallest = await page.$$eval('[class*="radarAxisLabel"] strong', (items) => Math.min(...items.map((item) => item.getBoundingClientRect().height)));
         assert.ok(smallest >= 12, `${label}: nomi del radar alti ${smallest.toFixed(1)}px`);
+        const cut = await page.$$eval('[class*="radarAxisLabel"]', (items) => items.filter((item) => item.scrollWidth > item.clientWidth + 1).map((item) => item.textContent?.trim()));
+        assert.deepEqual(cut, [], `${label}: etichette del radar tagliate`);
       },
     });
     completed.push(label);

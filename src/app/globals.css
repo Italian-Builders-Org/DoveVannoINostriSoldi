@@ -110,6 +110,14 @@ a { color: var(--color-accent-700); text-decoration: none; }
 /* `.btn` keeps its own hover colors: a global accent-800 here would erase
    white label text on filled primary buttons (same hue as the hover fill). */
 a:where(:not(.btn)):hover { color: var(--color-accent-800); }
+/* A link inside running text is red and underlined on every page. Zero
+   specificity: cards, menus and buttons that style their own links still win. */
+:where(main) :where(p, li, dd, figcaption, td, small) > a:where(:not(.btn)) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: .18em;
+}
 button, input, select, textarea { font: inherit; }
 code { font: 500 .92em var(--font-mono); color: var(--color-neutral-700); }
 img, svg { display: block; max-width: 100%; }
@@ -668,6 +676,19 @@ main { display: block; }
 }
 .data-status[data-tone="partial"] { border-color: var(--color-warning-border); background: var(--color-warning-bg); color: var(--color-warning); }
 .page-intro > .data-status { margin-top: var(--space-3); }
+
+/* "In questa pagina": one index of anchors for every long page (Controlli,
+   Dati, Busta paga, Pagella dei governi). A caption label, then ink links
+   underlined, 44px targets, optional grey counts. Links to other pages do not
+   belong here: they go in the text or in «Altro in …». */
+.page-index { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-6); margin: 0; }
+.page-index > :is(h2, h3, p, span):first-child { margin: 0; font-size: var(--font-size-caption); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600); }
+.page-index ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); margin: 0; padding: 0; list-style: none; }
+.page-index a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--color-text); font-size: var(--text-md); font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: .2em; }
+.page-index a span { color: var(--color-neutral-600); font-weight: 400; font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) {
+  .page-index a:hover { color: var(--color-accent-700); text-decoration-color: currentColor; }
+}
 
 /* The label above a page or section title: the same on every route
    (tests/design-scale.test.mjs keeps page modules on this look). */

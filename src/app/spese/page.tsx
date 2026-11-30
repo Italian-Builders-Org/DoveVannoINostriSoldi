@@ -51,7 +51,11 @@ export default async function MoneyPage({
       : 0;
   const completedRange =
     settledMonths.length > 0
-      ? `da ${settledMonths[0].label.toLocaleLowerCase("it-IT")} a ${settledMonths[settledMonths.length - 1].label.toLocaleLowerCase("it-IT")} ${data.year}`
+      ? (() => {
+          // "ad agosto", "a luglio": the same preposition rule as fromJanuaryTo.
+          const last = settledMonths[settledMonths.length - 1].label.toLocaleLowerCase("it-IT");
+          return `da ${settledMonths[0].label.toLocaleLowerCase("it-IT")} ${last.startsWith("a") ? "ad" : "a"} ${last} ${data.year}`;
+        })()
       : "nessun mese completo";
   const settledTotal = settledTotalPaid(data);
   const settledPerCapita = settledNationalPerCapita(data);
@@ -120,7 +124,7 @@ export default async function MoneyPage({
           <span className="stat-note">
             {runningMonth === null
               ? "totale meno le uscite per conto terzi"
-              : `da gennaio a ${monthLabel} (parziale), meno le uscite per conto terzi`}
+              : `${fromJanuaryTo(monthLabel)}, meno le uscite per conto terzi`}
           </span>
         </div>
         <div>
@@ -135,7 +139,7 @@ export default async function MoneyPage({
               ? exactEuro(settledPerCapita)
               : data.nationalPerCapita === null
                 ? "Non disponibile"
-                : `${exactEuro(data.nationalPerCapita)} (parziale)`}
+                : exactEuro(data.nationalPerCapita)}
           </span>
           <span className="stat-note">
             {runningMonth !== null && settledPerCapita !== null

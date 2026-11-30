@@ -6,7 +6,7 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
-from analyze import metres
+from geo import metres
 from railgraph import RailRouter, load_tracks, parse_tracks
 
 # ~0.009° latitude ≈ 1 km. Two stations 2 km apart on a straight main line,

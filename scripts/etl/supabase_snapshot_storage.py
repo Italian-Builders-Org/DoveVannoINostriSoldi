@@ -26,7 +26,7 @@ BUCKET = "dvns-snapshots"
 
 
 class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
+    def redirect_request(self, req, fp, code, _msg, headers, newurl):
         raise HTTPError(newurl, code, "Redirect refused", headers, fp)
 
 

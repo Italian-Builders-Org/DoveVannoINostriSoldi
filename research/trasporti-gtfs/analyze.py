@@ -16,6 +16,7 @@ from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
 from artifact_io import write_artifact
+from geo import metres
 from source_ids import archive_id
 
 BANDS = {
@@ -149,15 +150,6 @@ def coordinate(row, lat, lon):
     if a is None or b is None or not -90 <= a <= 90 or not -180 <= b <= 180:
         raise ValueError("Invalid geographic coordinate")
     return (b, a)
-
-
-def metres(a, b):
-    lon1, lat1, lon2, lat2 = map(math.radians, (*a, *b))
-    h = (
-        math.sin((lat2 - lat1) / 2) ** 2
-        + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
-    )
-    return 6371008.8 * 2 * math.asin(min(1, math.sqrt(max(0, h))))
 
 
 def interpolate(points, pos):

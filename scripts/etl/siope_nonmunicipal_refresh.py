@@ -31,7 +31,7 @@ class RefreshError(RuntimeError):
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
+    def redirect_request(self, req, fp, code, _msg, headers, newurl):
         raise RefreshError("Official source redirected; review the canonical URL before refresh")
 
 

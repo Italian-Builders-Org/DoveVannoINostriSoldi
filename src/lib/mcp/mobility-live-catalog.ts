@@ -1,3 +1,5 @@
+import { ROMA_VEHICLE_POSITIONS_URL } from "@/lib/mobilita/roma-gtfs-realtime";
+
 export const MOBILITA_ROMA_BUS_LIVE_TOOL = "mobilita_roma_bus_live" as const;
 
 export const MOBILITA_ROMA_BUS_LIVE_UI_URI = "ui://mobilita/roma-bus-live.html";
@@ -44,7 +46,7 @@ export const mobilityLiveToolsCatalog: MobilityLiveToolDescriptor[] = [
         name: "GTFS-Realtime VehiclePositions Roma",
         owner: "Roma Servizi per la Mobilità (ATAC e Roma TPL)",
         url: "https://romamobilita.it/sistemi-e-tecnologie/open-data/",
-        feedUrl: "https://romamobilita.it/sites/default/files/rome_rtgtfs_vehicle_positions_feed.pb",
+        feedUrl: ROMA_VEHICLE_POSITIONS_URL,
         license: "Licenza open data del titolare (Roma Servizi per la Mobilità)",
         cadence: "Aggiornamento del feed circa ogni 30 secondi",
       },

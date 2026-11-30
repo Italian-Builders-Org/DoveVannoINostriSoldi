@@ -22,7 +22,8 @@ async function assertLayout(page, where) {
     const state = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth - window.innerWidth,
       escaping: [...document.querySelectorAll("main *")].filter((el) => {
-        if (el.closest(".table-scroll")) return false;
+        // MapLibre places its labels inside a clipped container.
+        if (el.closest(".table-scroll, [data-plant-map]")) return false;
         const box = el.getBoundingClientRect();
         return box.width && box.height && (box.right > window.innerWidth + 1 || box.left < -1);
       }).map((el) => `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)}`).slice(0, 5),
@@ -56,6 +57,61 @@ async function assertWholeWords(page, where) {
   });
   await page.evaluate(() => document.querySelectorAll("main details").forEach((d) => { d.open = false; }));
   assert.deepEqual(broken.slice(0, 10), [], `${where}: parole spezzate`);
+}
+
+/** Moves the timeline to a year with the keyboard, as a user would. */
+async function goToYear(page, year) {
+  await page.focus("[data-plant-slider]");
+  for (let guard = 0; guard < 160; guard += 1) {
+    const now = Number(await page.$eval("[data-plant-slider]", (el) => el.dataset.plantSlider));
+    if (now === year) break;
+    await page.keyboard.press(Math.abs(year - now) >= 10 ? (year > now ? "PageUp" : "PageDown") : year > now ? "ArrowRight" : "ArrowLeft");
+    await page.waitForFunction((old) => Number(document.querySelector("[data-plant-slider]").dataset.plantSlider) !== old, {}, now);
+  }
+  await page.waitForSelector(`[data-plant-panel='${year}']`);
+}
+
+/** Legend swatches must stand out from the page in both themes, and the place labels must fit in the map. */
+async function assertMapLegend(page, where) {
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const faint = await page.evaluate(() => {
+      const rgb = (value) => {
+        const ctx = document.createElement("canvas").getContext("2d");
+        ctx.fillStyle = value;
+        ctx.fillRect(0, 0, 1, 1);
+        return [...ctx.getImageData(0, 0, 1, 1).data];
+      };
+      const luminance = (c) => c.slice(0, 3).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const contrast = (a, b) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
+      const background = (el) => {
+        for (let node = el; node; node = node.parentElement) {
+          const c = rgb(getComputedStyle(node).backgroundColor);
+          if (c[3] > 250) return c;
+        }
+        return [255, 255, 255, 255];
+      };
+      return [...document.querySelectorAll("[data-plant-legend] li")].filter((li) => {
+        const swatch = getComputedStyle(li.querySelector("span"));
+        const page = background(li);
+        const edge = parseFloat(swatch.borderTopWidth) >= 1 ? contrast(rgb(swatch.borderTopColor), page) : 0;
+        return Math.max(edge, contrast(rgb(swatch.backgroundColor), page)) < 3 || contrast(rgb(getComputedStyle(li).color), page) < 4.5;
+      }).map((li) => li.innerText);
+    });
+    assert.deepEqual(faint, [], `${where}, tema ${theme}: voci di legenda poco visibili`);
+  }
+  await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
+  const swatches = await page.$$eval("[data-plant-legend] li span", (els) => els.map((el) => getComputedStyle(el).backgroundColor));
+  assert.ok(swatches.length >= 6 && new Set(swatches).size === swatches.length, `${where}: colori di legenda assenti o ripetuti`);
+  const cut = await page.evaluate(() => {
+    const map = document.querySelector("[data-plant-map]").getBoundingClientRect();
+    return [...document.querySelectorAll("[data-plant-map] [data-place]")].filter((el) => {
+      const box = el.getBoundingClientRect();
+      return box.width > 0 && (box.left < map.left || box.right > map.right);
+    }).map((el) => el.textContent);
+  });
+  assert.deepEqual(cut, [], `${where}: etichette tagliate dal bordo della mappa`);
 }
 
 const rowsOf = (page, level) => page.$$eval(level ? `[data-ledger-row][data-level="${level}"]` : "[data-ledger-row]", (trs) => trs.map((tr) => ({
@@ -152,6 +208,203 @@ try {
       },
     });
   }
+
+  for (const width of [390, 768, 1280]) {
+    await runScenario(browser, {
+      suite: "ex-ilva",
+      label: `Fabbrica e soldi pubblici ${width}px`,
+      pathname: "/studi/ex-ilva",
+      width,
+      expectedFailure,
+      async validate(page) {
+        await page.waitForSelector("[data-plant-slider]");
+        await page.$eval("[data-plant-panel]", (el) => el.scrollIntoView());
+        await page.waitForSelector("[data-plant-map='ready'] canvas", { timeout: 60_000 });
+        await assertMapLegend(page, `fabbrica ${width}px`);
+        assert.match(await page.$eval("[data-plant-map]", (el) => el.innerText), /OpenStreetMap[\s\S]*LiDAR/u, "attribuzione delle fonti della mappa assente");
+
+        // The panel of each year shows the rows of that year, paid and appropriated apart.
+        const rows = await rowsOf(page);
+        const years = await page.$$eval("[data-ledger-row]", (trs) => trs.map((tr) => [tr.getAttribute("data-ledger-row"), Number(tr.getAttribute("data-year"))]));
+        const yearOf = new Map(years);
+        const sum = (level, year) => rows.filter((r) => r.level === level && yearOf.get(r.id) === year).reduce((a, r) => a + r.euro, 0);
+        await page.focus("[data-plant-slider]");
+        await page.keyboard.press("Home");
+        // From the fields to today: before 2012 the study has no amounts and says so.
+        for (const [year, phase] of [[1955, "fields"], [1962, "site"], [1965, "plant"], [1995, "plant"]]) {
+          await goToYear(page, year);
+          assert.equal(await page.$eval("[data-phase]", (el) => el.dataset.phase), phase, `fase del ${year}`);
+          assert.ok(await page.$("[data-plant-outside]"), `${year}: manca l'avviso fuori dal periodo`);
+          assert.equal(await page.$("[data-plant-amount]"), null, `${year}: importi mostrati fuori dal periodo`);
+        }
+        await page.keyboard.press("End");
+        const last = Number(await page.waitForFunction(() => document.querySelector("[data-plant-slider]").dataset.plantSlider).then((h) => h.jsonValue()));
+        for (let year = 2012; year <= last; year += 1) {
+          await goToYear(page, year);
+          for (const level of ["paid", "authorized"]) {
+            const shown = await page.$eval(`[data-plant-amount='${level}'] dd`, (el) => el.textContent ?? "");
+            const expected = sum(level, year);
+            if (expected === 0) assert.equal(shown, "nessuna voce", `${year} ${level}`);
+            else assert.ok(near(euro(shown), expected, 1e5), `${year} ${level}: ${shown} invece di ${expected}`);
+          }
+          assert.match(await page.$eval("[data-plant-panel] a", (a) => a.href), /^https:/u, `${year}: gestore senza fonte`);
+        }
+
+        // Dragging is continuous: the thumb stops between two years and settles on one when released.
+        await goToYear(page, 2012);
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        const box = await page.$eval("[data-plant-slider]", (el) => { el.scrollIntoView({ block: "center" }); const b = el.getBoundingClientRect(); return { x: b.left, y: b.top + b.height / 2, w: b.width, share: el.value / el.max }; });
+        const thumb = box.x + 12 + (box.w - 24) * box.share;
+        await page.mouse.move(thumb, box.y);
+        await page.mouse.down();
+        const seen = new Set();
+        for (let i = 1; i <= 24; i += 1) {
+          await page.mouse.move(thumb + i * (box.w / 300), box.y);
+          seen.add(await page.$eval("[data-plant-slider]", (el) => el.value));
+        }
+        const yearsCrossed = Number(await page.$eval("[data-plant-slider]", (el) => el.dataset.plantSlider)) - 2012;
+        assert.ok(seen.size >= 12 && seen.size > yearsCrossed * 2, `cursore a scatti: ${seen.size} posizioni, ${yearsCrossed} anni`);
+        const released = Number(await page.$eval("[data-plant-slider]", (el) => el.value));
+        await page.mouse.up();
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        assert.notEqual(Number(await page.$eval("[data-plant-slider]", (el) => el.value)), released, "il cursore non si assesta sull'anno");
+
+        // Illustrative dust: it moves, follows the year, stops in 2026 and can be hidden.
+        const dustAt = async (year) => {
+          await goToYear(page, year);
+          return Number(await page.$eval("[data-plant-dust]", (el) => el.dataset.plantDust));
+        };
+        const frame = () => page.$eval("[data-plant-dust]", (el) => el.toDataURL());
+        await page.$eval("[data-plant-map]", (el) => el.scrollIntoView({ block: "center" }));
+        const open = await dustAt(2015);
+        assert.ok(open > (await dustAt(2023)) && (await dustAt(2023)) > 0, "le polveri non seguono l'anno");
+        assert.equal(await dustAt(2026), 0, "nel 2026 la produzione è ferma");
+        assert.equal(await dustAt(1960), 0, "nessuna polvere prima della fabbrica");
+        await dustAt(2015);
+        const before = await frame();
+        await page.waitForFunction((old) => document.querySelector("[data-plant-dust]").toDataURL() !== old, { timeout: 5_000 }, before);
+        await page.focus("[data-dust-toggle]");
+        await page.keyboard.press("Enter");
+        await page.waitForSelector("[data-dust-toggle][aria-pressed='false']");
+        assert.equal(await page.$eval("[data-plant-dust]", (el) => el.getContext("2d").getImageData(0, 0, el.width, el.height).data.some((v) => v > 0)), false, "le polveri nascoste restano disegnate");
+        await page.keyboard.press("Enter");
+        await page.waitForSelector("[data-dust-toggle][aria-pressed='true']");
+        assert.match(await page.$eval("[data-plant-legend]", (el) => el.innerText), /Polveri \(animazione illustrativa\)[\s\S]*Fumo|Fumo[\s\S]*Polveri \(animazione illustrativa\)/u);
+
+        // The legend lists what is on the map in that year.
+        const legend = () => page.$eval("[data-plant-legend]", (el) => el.innerText);
+        for (const [year, present, absent] of [[1955, "Campagna", "Altoforni"], [1962, "cantiere", "Camini"], [1970, "Altoforni in attività", "Collinette"], [2026, "Altoforni fermi", "Altoforni in attività"]]) {
+          await goToYear(page, year);
+          assert.ok((await legend()).includes(present), `legenda ${year}: manca ${present}`);
+          assert.ok(!(await legend()).includes(absent), `legenda ${year}: ${absent} non è sulla mappa`);
+        }
+
+        // A click explains the structure; the card does not outlive its year.
+        await goToYear(page, 2015);
+        await page.$eval("[data-plant-map]", (el) => el.scrollIntoView({ block: "center" }));
+        await new Promise((resolve) => setTimeout(resolve, 1_500));
+        const area = await page.$eval("[data-plant-map]", (el) => { const b = el.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; });
+        const clickPlant = async () => {
+          for (const fy of [0.5, 0.45, 0.55, 0.4, 0.6]) {
+            for (const fx of [0.5, 0.4, 0.6, 0.45, 0.55]) {
+              await page.mouse.click(area.x + area.w * fx, area.y + area.h * fy);
+              if (await page.$("[data-plant-card]")) return page.$eval("[data-plant-card]", (el) => el.innerText);
+            }
+          }
+          return "";
+        };
+        assert.match(await clickPlant(), /Fonte|Forma|Altezza|Posizione|Tracciato|Numerazione|Ricostruzione/u, "il clic non spiega l'impianto");
+        await goToYear(page, 1955);
+        assert.equal(await page.$("[data-plant-card]"), null, "la scheda resta aperta dopo il cambio d'anno");
+        await goToYear(page, 2015);
+
+        // Events: every year with a mark has sourced cards, the buttons reach the others, the year can be shared.
+        for (const [year, count] of [[2012, 2], [2024, 3], [1970, 0]]) {
+          await goToYear(page, year);
+          assert.equal((await page.$$("[data-plant-event]")).length, count, `eventi del ${year}`);
+        }
+        await page.focus("[data-event-step='next']");
+        await page.keyboard.press("Enter");
+        await page.waitForSelector("[data-plant-panel='1975']");
+        assert.ok(await page.$eval("[data-plant-event] a", (a) => a.href.startsWith("https:")), "evento senza fonte");
+        await page.waitForFunction(() => location.hash === "#anno-1975");
+        assert.ok((await legend()).includes("Parchi minerali"), "legenda 1975: mancano i parchi");
+        await goToYear(page, 2021);
+        assert.ok(!(await legend()).includes("Parchi minerali"), "i parchi scoperti restano in legenda dopo la copertura");
+        await goToYear(page, 2015);
+
+        // Two views, by keyboard.
+        for (const [view, next] of [["top", "Vista 3D"], ["3d", "Vista dall'alto"]]) {
+          await page.focus("[data-view-toggle]");
+          await page.keyboard.press("Enter");
+          await page.waitForFunction((v) => document.querySelector("[data-view]")?.dataset.view === v, { timeout: 10_000 }, view);
+          assert.equal(await page.$eval("[data-view-toggle]", (el) => el.innerText.trim()), next);
+        }
+
+        // Chart, select and slider share one year.
+        await page.select("[data-year-select]", "2021");
+        await page.waitForSelector("[data-plant-panel='2021']");
+        assert.equal(await page.$eval("[data-plant-slider]", (el) => el.dataset.plantSlider), "2021");
+        await page.click("[data-chart='years'] path.recharts-rectangle");
+        await page.waitForFunction(() => document.querySelector("[data-plant-panel]").dataset.plantPanel === document.querySelector("[data-year-panel]")?.dataset.yearPanel);
+        await assertLayout(page, "fabbrica ex Ilva");
+      },
+    });
+  }
+
+  await runScenario(browser, {
+    suite: "ex-ilva",
+    label: "Fabbrica: polveri ferme con meno animazioni",
+    pathname: "/studi/ex-ilva",
+    width: 1280,
+    expectedFailure,
+    async validate(page) {
+      await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.waitForSelector("[data-plant-slider]");
+      await page.$eval("[data-plant-map]", (el) => el.scrollIntoView({ block: "center" }));
+      await page.waitForSelector("[data-plant-map='ready']", { timeout: 60_000 });
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+      const first = await page.$eval("[data-plant-dust]", (el) => el.toDataURL());
+      await new Promise((resolve) => setTimeout(resolve, 1_200));
+      assert.equal(await page.$eval("[data-plant-dust]", (el) => el.toDataURL()), first, "le polveri si muovono con meno animazioni");
+    },
+  });
+
+  await runScenario(browser, {
+    suite: "ex-ilva",
+    label: "Fabbrica: il link a un anno lo riapre",
+    pathname: "/studi/ex-ilva#anno-1995",
+    width: 1280,
+    expectedFailure,
+    async validate(page) {
+      await page.waitForSelector("[data-plant-panel='1995']");
+      await page.evaluate(() => { location.hash = "#anno-3000"; });
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.waitForSelector("[data-plant-panel='2023']");
+    },
+  });
+
+  await runScenario(browser, {
+    suite: "ex-ilva",
+    label: "Fabbrica: senza geometria restano i numeri",
+    pathname: "/studi/ex-ilva",
+    width: 1280,
+    expectedFailure: (failure) => expectedFailure(failure) || /mappa ex Ilva/u.test(failure),
+    async validate(page) {
+      await page.waitForSelector("[data-plant-map='waiting']");
+      await page.evaluate(() => {
+        const original = window.fetch;
+        window.fetch = (input, init) => (String(input).includes("/mappe/ilva/") ? Promise.resolve(new Response("", { status: 503 })) : original(input, init));
+      });
+      await page.$eval("[data-plant-panel]", (el) => el.scrollIntoView());
+      await page.waitForSelector("[data-plant-map='error']");
+      await page.focus("[data-plant-slider]");
+      await page.keyboard.press("ArrowLeft");
+      await page.waitForSelector("[data-plant-panel='2022']");
+      assert.match(await page.$eval("[data-plant-amount='paid'] dd", (el) => el.textContent ?? ""), /35,0 mln/u);
+    },
+  });
 
   await runScenario(browser, {
     suite: "ex-ilva",

@@ -4,6 +4,25 @@ The AGPL-3.0 license in `LICENSE` applies to the project code, with optional
 commercial terms described in `COMMERCIAL.md`. Embedded or linked datasets keep
 their original licenses and attribution requirements.
 
+## Ex Ilva plant model
+
+- **Work:** `public/mappe/ilva/stabilimento.json`, outlines and 3D volumes of the
+  Taranto steelworks and its surroundings;
+- **Publishers:** OpenStreetMap contributors (outlines); Ministero dell'Ambiente
+  e della Sicurezza Energetica, Piano straordinario di telerilevamento (heights,
+  LiDAR survey 2008–2010); prepared by the ilva-timeline project;
+- **Sources:** https://www.openstreetmap.org/copyright,
+  https://gn.mase.gov.it/portale/distribuzione-dati-pst and
+  https://github.com/LeandroLP23/ilva-timeline;
+- **Licenses:** the file is a database derived from OpenStreetMap and is available
+  under the Open Database License 1.0,
+  https://opendatacommons.org/licenses/odbl/1-0/; the LiDAR survey is CC BY 4.0,
+  https://creativecommons.org/licenses/by/4.0/;
+- **Changes:** only the fields drawn or described by the map are kept and coordinates are
+  rounded to five decimals.
+
+Attribution: `© OpenStreetMap contributors (ODbL); LiDAR MASE (CC BY 4.0); ilva-timeline.`
+
 ## Consip participation and awardee data 2024–2026
 
 - **Works:** annual Consip `Partecipazioni` records projected as the three

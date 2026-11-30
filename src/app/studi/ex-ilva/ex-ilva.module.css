@@ -170,3 +170,5 @@
 .wideTable th { font-weight: 400; }
 .wideTable td:last-child, .wideTable th { white-space: normal; }
 @media (max-width: 620px) { .wideTable { min-width: 0; } .wideTable td, .wideTable th { padding-inline: .4rem; } }
+.plantFigure { max-width: none; }
+.plantFigure figcaption { margin-bottom: 1rem; }

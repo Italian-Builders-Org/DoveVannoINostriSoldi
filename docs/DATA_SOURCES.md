@@ -1522,6 +1522,23 @@ Senato. Snapshot `parlamento-giudiziario-xix`, API
 `/api/politici/giudiziario`, UI nella scheda personale di `/politici`, nessun
 dataset MCP. [Perimetro, regole di evidenza e limiti](PARLAMENTO_GIUDIZIARIO.md).
 
+### Ex Ilva · modello 3D dello stabilimento
+
+Contorni da OpenStreetMap (ODbL 1.0) e altezze dal rilievo LiDAR MASE 2008-2010
+(CC BY 4.0), preparati dal progetto
+[ilva-timeline](https://github.com/LeandroLP23/ilva-timeline). Quattro file
+bloccati per byte e SHA-256 a un commit pubblicato
+(`scripts/etl/specs/ex-ilva-stabilimento.source.json`). Asset
+`public/mappe/ilva/stabilimento.json`, UI `/studi/ex-ilva`; nessuna API, nessun
+dataset MCP. `soldi` assente: gli importi dello studio non hanno un luogo nello
+stabilimento e la mappa non li distribuisce sugli impianti. Periodo mostrato
+2012-2026: coperture dei parchi, cumuli e altoforni fermi cambiano per anno; le
+altezze restano quelle del rilievo o sono ricostruite e la città è quella attuale.
+
+Rigenerazione: scaricare i quattro `url` della specifica in una cartella ed
+eseguire `python3 scripts/etl/ex_ilva_stabilimento.py --input-dir CARTELLA --write`;
+controllo offline con `--check`.
+
 ### Documenti declassificati (pilota)
 
 Raccolta curata secondaria di schede su atti e fondi ufficiali italiani

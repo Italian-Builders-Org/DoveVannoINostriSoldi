@@ -22,7 +22,8 @@ async function assertLayout(page, where) {
     const state = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth - window.innerWidth,
       escaping: [...document.querySelectorAll("main *")].filter((el) => {
-        if (el.closest(".table-scroll")) return false;
+        // MapLibre places its labels inside a clipped container.
+        if (el.closest(".table-scroll, [data-plant-map]")) return false;
         const box = el.getBoundingClientRect();
         return box.width && box.height && (box.right > window.innerWidth + 1 || box.left < -1);
       }).map((el) => `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)}`).slice(0, 5),
@@ -152,6 +153,71 @@ try {
       },
     });
   }
+
+  for (const width of [390, 768, 1280]) {
+    await runScenario(browser, {
+      suite: "ex-ilva",
+      label: `Fabbrica e soldi pubblici ${width}px`,
+      pathname: "/studi/ex-ilva",
+      width,
+      expectedFailure,
+      async validate(page) {
+        await page.waitForSelector("[data-plant-slider]");
+        await page.$eval("[data-plant-panel]", (el) => el.scrollIntoView());
+        await page.waitForSelector("[data-plant-map='ready'] canvas", { timeout: 60_000 });
+        assert.match(await page.$eval("[data-plant-map]", (el) => el.innerText), /OpenStreetMap[\s\S]*LiDAR/u, "attribuzione delle fonti della mappa assente");
+
+        // The panel of each year shows the rows of that year, paid and appropriated apart.
+        const rows = await rowsOf(page);
+        const years = await page.$$eval("[data-ledger-row]", (trs) => trs.map((tr) => [tr.getAttribute("data-ledger-row"), Number(tr.getAttribute("data-year"))]));
+        const yearOf = new Map(years);
+        const sum = (level, year) => rows.filter((r) => r.level === level && yearOf.get(r.id) === year).reduce((a, r) => a + r.euro, 0);
+        await page.focus("[data-plant-slider]");
+        await page.keyboard.press("Home");
+        const last = Number(await page.$eval("[data-plant-slider]", (el) => el.max));
+        for (let year = Number(await page.$eval("[data-plant-slider]", (el) => el.min)); year <= last; year += 1) {
+          await page.waitForSelector(`[data-plant-panel='${year}']`);
+          for (const level of ["paid", "authorized"]) {
+            const shown = await page.$eval(`[data-plant-amount='${level}'] dd`, (el) => el.textContent ?? "");
+            const expected = sum(level, year);
+            if (expected === 0) assert.equal(shown, "nessuna voce", `${year} ${level}`);
+            else assert.ok(near(euro(shown), expected, 1e5), `${year} ${level}: ${shown} invece di ${expected}`);
+          }
+          assert.match(await page.$eval("[data-plant-panel] a", (a) => a.href), /^https:/u, `${year}: gestore senza fonte`);
+          await page.keyboard.press("ArrowRight");
+        }
+
+        // Chart, select and slider share one year.
+        await page.select("[data-year-select]", "2021");
+        await page.waitForSelector("[data-plant-panel='2021']");
+        assert.equal(await page.$eval("[data-plant-slider]", (el) => el.value), "2021");
+        await page.click("[data-chart='years'] path.recharts-rectangle");
+        await page.waitForFunction(() => document.querySelector("[data-plant-panel]").dataset.plantPanel === document.querySelector("[data-year-panel]")?.dataset.yearPanel);
+        await assertLayout(page, "fabbrica ex Ilva");
+      },
+    });
+  }
+
+  await runScenario(browser, {
+    suite: "ex-ilva",
+    label: "Fabbrica: senza geometria restano i numeri",
+    pathname: "/studi/ex-ilva",
+    width: 1280,
+    expectedFailure: (failure) => expectedFailure(failure) || /mappa ex Ilva/u.test(failure),
+    async validate(page) {
+      await page.waitForSelector("[data-plant-map='waiting']");
+      await page.evaluate(() => {
+        const original = window.fetch;
+        window.fetch = (input, init) => (String(input).includes("/mappe/ilva/") ? Promise.resolve(new Response("", { status: 503 })) : original(input, init));
+      });
+      await page.$eval("[data-plant-panel]", (el) => el.scrollIntoView());
+      await page.waitForSelector("[data-plant-map='error']");
+      await page.focus("[data-plant-slider]");
+      await page.keyboard.press("ArrowLeft");
+      await page.waitForSelector("[data-plant-panel='2022']");
+      assert.match(await page.$eval("[data-plant-amount='paid'] dd", (el) => el.textContent ?? ""), /35,0 mln/u);
+    },
+  });
 
   await runScenario(browser, {
     suite: "ex-ilva",

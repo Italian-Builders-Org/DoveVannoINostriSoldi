@@ -1,0 +1,21 @@
+.frame { position: relative; }
+.map { width: 100%; height: clamp(320px, 56vh, 560px); background: var(--color-surface); border: 1px solid var(--color-neutral-300); }
+.label { font: 600 .72rem/1 var(--font-body); color: #14181b; background: rgb(255 255 255 / .82); padding: .2rem .35rem; border-radius: 2px; pointer-events: none; white-space: nowrap; }
+.message { position: absolute; inset: auto 1rem 1rem; margin: 0; padding: .6rem .8rem; background: var(--color-raised); }
+.panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem 1.4rem; align-items: end; margin-bottom: 1rem; }
+.year { margin: 0; font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.owner { margin: .35rem 0 0 !important; font-size: .9rem; color: var(--color-neutral-600); }
+.amounts { display: flex; gap: 1.6rem; margin: 0; }
+.amounts dt { font-size: .78rem; color: var(--color-neutral-600); }
+.amounts dd { margin: 0; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.slider { display: grid; gap: .3rem; margin-top: .9rem; font-size: .85rem; }
+.slider input { width: 100%; min-height: 44px; accent-color: var(--color-accent); }
+.ticks { display: flex; justify-content: space-between; font-size: .75rem; color: var(--color-neutral-600); font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; list-style: none; padding: 0; margin: .8rem 0 0; font-size: .8rem; }
+.legend span { display: inline-block; width: .8rem; height: .8rem; margin-right: .4rem; vertical-align: -1px; }
+.note { font-size: .82rem; color: var(--color-neutral-600); max-width: 78ch; }
+@media (max-width: 620px) {
+  .panel { grid-template-columns: minmax(0, 1fr); }
+  .map { height: 60vh; }
+  .label { font-size: .65rem; }
+}

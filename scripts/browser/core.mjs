@@ -1010,6 +1010,20 @@ try {
         await page.waitForSelector('[class*="chartAxisLabel"]');
         const smallest = await page.$$eval('[class*="chartAxisLabel"]', (items) => Math.min(...items.filter((item) => item.getBoundingClientRect().height > 0).map((item) => item.getBoundingClientRect().height)));
         assert.ok(smallest >= 10, `${label}: etichette degli assi alte ${smallest.toFixed(1)}px`);
+        // Tick labels stay whole: none is clipped by the chart box or its card.
+        const clipped = await page.$$eval('[class*="chartAxisLabel"]', (items) => items.filter((item) => {
+          const box = item.getBoundingClientRect();
+          // Any clipping ancestor counts, not only the card.
+          let card = item.parentElement;
+          while (card && card !== document.body && getComputedStyle(card).overflow === "visible") card = card.parentElement;
+          card ??= document.body;
+          const frame = card.getBoundingClientRect();
+          return box.width > 0 && (box.left < frame.left - 1 || box.right > frame.right + 1);
+        }).map((item) => item.textContent));
+        assert.deepEqual(clipped, [], `${label}: etichette degli assi tagliate`);
+        // Chart pages are named on phones too, each a 44px target.
+        const indicators = await page.$$eval('[class*="carouselIndicators"] button', (items) => items.map((item) => ({ text: item.textContent?.trim() ?? "", height: item.getBoundingClientRect().height })));
+        assert.ok(indicators.length > 0 && indicators.every((item) => item.text.length > 1 && item.height >= 44), `${label}: selettori dei grafici ${JSON.stringify(indicators.slice(0, 3))}`);
       },
     });
     completed.push(label);
@@ -1040,6 +1054,57 @@ try {
         for (const [path, value] of Object.entries(seen)) {
           assert.deepEqual(value, reference, `${label}: ${path} diverso da /debito ${JSON.stringify(seen)}`);
         }
+      },
+    });
+    completed.push(label);
+  }
+
+  for (const width of [390]) {
+    const label = `Traccia mobile senza collisioni ${width}px`;
+    await runScenario(browser, {
+      label,
+      pathname: "/pnrr",
+      width,
+      validate: async (page) => {
+        // The section crumb never runs into the separator of the page picker.
+        for (const path of ["/pnrr", "/confronti"]) {
+          if (path !== "/pnrr") await page.goto(new URL(path, page.url()).href, { waitUntil: "domcontentloaded" });
+          const gap = await page.evaluate(() => {
+            const crumb = document.querySelector('[class*="crumbTruncate"]');
+            const separator = document.querySelector('[class*="pickerNav"] [class*="trailSeparator"]');
+            const nav = crumb?.closest("nav");
+            if (!crumb || !separator || !nav) return null;
+            return { toSeparator: Math.round(separator.getBoundingClientRect().left - crumb.getBoundingClientRect().right), spill: Math.round(crumb.getBoundingClientRect().right - nav.getBoundingClientRect().right) };
+          });
+          assert.ok(gap, `${label}: traccia assente su ${path}`);
+          assert.ok(gap.toSeparator >= 4 && gap.spill <= 0, `${label}: ${path} ${JSON.stringify(gap)}`);
+        }
+      },
+    });
+    completed.push(label);
+  }
+
+  for (const width of [1280]) {
+    const label = `Controlli: badge allineati ${width}px`;
+    await runScenario(browser, {
+      label,
+      pathname: "/controlli",
+      width,
+      validate: async (page) => {
+        // Every signal card puts its tone badge below the area line, and no badge covers a title.
+        const layout = await page.evaluate(() => ({
+          cards: [...document.querySelectorAll('[class*="signalMeta"]')].map((meta) => {
+            const [area, badge] = meta.children;
+            return area && badge ? Math.round(badge.getBoundingClientRect().top - area.getBoundingClientRect().bottom) : null;
+          }),
+          screening: (() => {
+            const badge = document.querySelector('[class*="derivedBadge"]');
+            const title = document.getElementById("municipal-screening-title");
+            return badge && title ? Math.round(title.getBoundingClientRect().top - badge.getBoundingClientRect().bottom) : null;
+          })(),
+        }));
+        assert.ok(layout.cards.length > 0 && layout.cards.every((gap) => gap !== null && gap >= 0), `${label}: badge fuori posizione ${JSON.stringify(layout.cards)}`);
+        if (layout.screening !== null) assert.ok(layout.screening >= 4, `${label}: badge sovrapposto al titolo (${layout.screening}px)`);
       },
     });
     completed.push(label);
@@ -1078,6 +1143,12 @@ try {
           await page.goto(new URL(path, page.url()).href, { waitUntil: "networkidle0" });
           assert.equal(await page.$("[data-section-continue]"), null, `${label}: blocco presente su ${path}`);
         }
+        // The atlas keeps a way back to the site at every width, like the Comuni bar.
+        const back = await page.$eval('a[aria-label="Torna al sito DoveVannoINostriSoldi"]', (link) => {
+          const box = link.getBoundingClientRect();
+          return { visible: box.width > 0 && getComputedStyle(link).display !== "none", height: box.height };
+        });
+        assert.ok(back.visible && back.height >= 44, `${label}: ritorno al sito dall'atlante ${JSON.stringify(back)}`);
       },
     });
     completed.push(label);
@@ -1374,7 +1445,7 @@ try {
         const text = await bodyText(page);
         assertTextMatches(text, /Atlante Istruzione/i, label);
         assertTextMatches(text, /Studenti delle scuole superiori/i, label);
-        assertTextMatches(text, /Fonte: MIM/i, label);
+        assertTextMatches(text, /MIM · Anni scolastici 2022\/23–2024\/25/i, label);
         assertTextMatches(text, /Studenti delle scuole superiori/i, label);
         assertTextMatches(text, /Percorsi più frequentati/i, label);
         assertTextMatches(text, /Studenti osservati per Regione/i, label);

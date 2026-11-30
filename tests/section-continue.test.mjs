@@ -36,7 +36,7 @@ test("home, search, the assistant and immersive surfaces get no block", () => {
 });
 
 test("pages outside a section still end with every section to explore", () => {
-  for (const path of ["/studi", "/studi/patrimoniale", "/mcp", "/privacy"]) {
+  for (const path of ["/mcp", "/privacy"]) {
     const next = sectionContinuation(path, "");
     assert.ok(next, path);
     assert.equal(next.section, null, path);
@@ -46,7 +46,14 @@ test("pages outside a section still end with every section to explore", () => {
 });
 
 test("a menu entry without sub-pages names its own trail instead of the generic fallback", () => {
-  assert.deepEqual(standaloneCrumb("/studi"), { label: "Studi", href: null });
-  assert.deepEqual(standaloneCrumb("/studi/patrimoniale"), { label: "Studi", href: "/studi" });
   assert.deepEqual(standaloneCrumb("/mcp"), { label: "MCP", href: null });
+});
+
+test("every published study sits in the Studi section: the trail names it and the page ends with the other studies", () => {
+  const next = sectionContinuation("/studi/patrimoniale", "");
+  assert.equal(next.section.label, "Studi");
+  const hrefs = next.links.map((link) => link.href);
+  for (const href of ["/studi", "/studi/exit-tax", "/studi/ex-ilva", "/studi/costo-magistratura", "/studi/presenze-camera"]) assert.ok(hrefs.includes(href), href);
+  assert.ok(!hrefs.includes("/studi/patrimoniale"), "the current study is not offered again");
+  assert.equal(sectionContinuation("/studi", "").section.label, "Studi");
 });

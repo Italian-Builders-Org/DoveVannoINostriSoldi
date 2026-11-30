@@ -318,8 +318,8 @@ function IndicatorChart({
             <h4><span style={{ backgroundColor: GOVERNMENT_CHART_COLORS[series.id] }} aria-hidden="true" /><b aria-hidden="true">{GOVERNMENT_CHART_MARKERS[series.id]}</b>{series.label}</h4>
             {series.first ? (
               <dl>
-                <div><dt>{chart.frequency === "Trimestrale" ? "Inizio, stesso trimestre" : "Inizio del periodo"} · {formatGovernmentChartPeriod(series.first.period)}</dt><dd>{formatGovernmentChartValue(series.first.value, chart.unit)}{formatGovernmentChartPointStatus(series.first)}</dd></div>
-                <div><dt data-selected-period>Periodo selezionato · {activePeriod === null ? "Non disponibile" : formatGovernmentChartPeriod(activePeriod)}</dt><dd data-selected-value>{series.selected ? `${formatGovernmentChartValue(series.selected.value, chart.unit)}${formatGovernmentChartPointStatus(series.selected)}` : "Non disponibile"}</dd></div>
+                <div><dt>{chart.frequency === "Trimestrale" ? "Inizio, stesso trimestre" : "Inizio del periodo"} · <span className={styles.period}>{formatGovernmentChartPeriod(series.first.period)}</span></dt><dd>{formatGovernmentChartValue(series.first.value, chart.unit)}{formatGovernmentChartPointStatus(series.first)}</dd></div>
+                <div><dt data-selected-period>Periodo selezionato · <span className={styles.period}>{activePeriod === null ? "Non disponibile" : formatGovernmentChartPeriod(activePeriod)}</span></dt><dd data-selected-value>{series.selected ? `${formatGovernmentChartValue(series.selected.value, chart.unit)}${formatGovernmentChartPointStatus(series.selected)}` : "Non disponibile"}</dd></div>
                 <div><dt>Variazione dall’inizio</dt><dd data-selected-change>{series.change === null ? "Non disponibile" : formatChange(series.change, chart.unit)}</dd></div>
               </dl>
             ) : <p>Nessun dato pubblicato nel periodo.</p>}

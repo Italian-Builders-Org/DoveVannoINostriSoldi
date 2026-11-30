@@ -8,8 +8,8 @@
   --atlas-muted: var(--color-neutral-600);
   --atlas-faint: var(--color-neutral-200);
   --atlas-line: var(--color-neutral-300);
-  --atlas-accent: var(--chart-data-primary);
-  --atlas-accent-soft: color-mix(in srgb, var(--chart-data-primary) 12%, var(--color-raised));
+  --atlas-accent: var(--color-text);
+  --atlas-accent-soft: var(--color-neutral-200);
   --atlas-focus: var(--focus-ring);
   --atlas-shadow: var(--shadow-lg);
   --atlas-ease: var(--ease-out);
@@ -593,7 +593,9 @@
   .brandLockup h1 { font-size: var(--text-h1); }
   .brandSeparator { height: 22px; }
   .immersiveActions { gap: 6px; }
-  .immersiveHomeLink { display: none; }
+  .immersiveHomeLink:not(.backLink) { display: none; }
+  .backLink { min-width: 44px; }
+  .homeLinkLabel { display: none; }
   .sourcesDisclosure > summary { font-size: var(--text-md); padding: 8px 10px; }
   .sourcesPanel { right: -50px; }
   .atlasMount { flex: auto; }
@@ -973,3 +975,5 @@
   line-height: 1.4;
   color: var(--color-neutral-600);
 }
+
+.homeLinkLabel { white-space: nowrap; }

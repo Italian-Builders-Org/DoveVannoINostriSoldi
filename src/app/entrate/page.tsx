@@ -43,14 +43,14 @@ export default async function ReceiptsPage({ searchParams }: {
         <p className="eyebrow">SIOPE · Incassi di cassa dei Comuni</p>
         <h1>Quanto incassano i Comuni</h1>
         <p>Le entrate di cassa registrate da SIOPE: da dove arrivano i soldi incassati dai Comuni italiani.</p>
+        <span className="data-status" data-tone={period.completeness === "partial" ? "partial" : "complete"}>
+          {receiptsPeriodLabel(period)}
+        </span>
       </div>
 
       <section className="panel" aria-labelledby="receipts-filters-title">
         <div className={styles.heading}>
           <h2 className="panel-title" id="receipts-filters-title">Scegli anno e Comuni</h2>
-          <span className="data-status" data-tone={period.completeness === "partial" ? "partial" : "complete"}>
-            {receiptsPeriodLabel(period)}
-          </span>
         </div>
         <form action="/entrate" method="get" className={styles.filters}>
           <label htmlFor="receipts-year">Anno

@@ -33,6 +33,7 @@ function Unavailable() {
   return (
     <main className="shell page">
       <div className="page-intro">
+        <p className="eyebrow">Studio · Fisco e residenza</p>
         <h1>Exit tax</h1>
         <p>Dati temporaneamente non disponibili: senza lo snapshot verificato non mostriamo numeri.</p>
       </div>

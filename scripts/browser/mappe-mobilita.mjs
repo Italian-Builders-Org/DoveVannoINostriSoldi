@@ -318,7 +318,7 @@ async function openMobilitaFontiPanel(page) {
       ...document.querySelectorAll('[data-immersive-page="mobilita"] details'),
     ];
     const fonti = details.find(
-      (node) => node.querySelector("summary")?.textContent?.trim() === "Fonti",
+      (node) => node.querySelector("summary")?.textContent?.trim() === "Fonti e limiti",
     );
     if (!fonti) return false;
     fonti.open = true;

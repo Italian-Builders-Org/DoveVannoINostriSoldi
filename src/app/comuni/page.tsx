@@ -71,7 +71,7 @@ export default async function ComuniPage({ searchParams }: ComuniPageProps) {
         <ComuniSearch initialQuery={query} />
         <div className={styles.immersiveActions}>
           <details className={styles.sourcesDisclosure}>
-            <summary>Fonti</summary>
+            <summary>Fonti e limiti</summary>
             <div className={styles.sourcesPanel}>
               <h2>Cosa misura questa pagina</h2>
               <p>

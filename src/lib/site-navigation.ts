@@ -223,7 +223,26 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/metodologia", label: "Metodo" },
     ],
   },
-  { href: "/studi", label: "Studi", icon: "research", aliases: ["/paper", "/report"] },
+  {
+    href: "/studi",
+    label: "Studi",
+    icon: "research",
+    aliases: ["/paper", "/report"],
+    // Every published study is a page of the section: the trail names it and the
+    // page ends with the other studies ("Altro in Studi").
+    children: [
+      { href: "/studi", label: "Archivio degli studi" },
+      { href: "/studi/presenze-camera", label: "Presenze al voto alla Camera" },
+      { href: "/studi/bilancio-stato-2025", label: "Costi evitabili, anomalie ed errori" },
+      { href: "/studi/tre-interventi-sprechi", label: "Tre interventi per ridurre gli sprechi" },
+      { href: "/studi/dai-fondi-ai-posti", label: "Dai fondi ai posti" },
+      { href: "/studi/rendite-inefficienze", label: "Rendite e inefficienze" },
+      { href: "/studi/exit-tax", label: "Exit tax" },
+      { href: "/studi/patrimoniale", label: "Patrimoniale" },
+      { href: "/studi/costo-magistratura", label: "Costo della magistratura" },
+      { href: "/studi/ex-ilva", label: "Soldi pubblici per l’ex Ilva" },
+    ],
+  },
 ] as const;
 
 export const SITE_MAP_GROUPS: readonly { title: string; links: readonly NavLink[] }[] = [
@@ -237,6 +256,11 @@ export const SITE_MAP_GROUPS: readonly { title: string; links: readonly NavLink[
       { href: "/studi/2026-08", label: "Agosto 2026: Imprese e territori" },
       { href: "/studi/tre-interventi-sprechi", label: "Tre interventi per ridurre gli sprechi" },
       { href: "/studi/dai-fondi-ai-posti", label: "Dai fondi ai posti" },
+      { href: "/studi/rendite-inefficienze", label: "Rendite e inefficienze" },
+      { href: "/studi/exit-tax", label: "Exit tax" },
+      { href: "/studi/patrimoniale", label: "Patrimoniale" },
+      { href: "/studi/costo-magistratura", label: "Costo della magistratura" },
+      { href: "/studi/ex-ilva", label: "Soldi pubblici per l’ex Ilva" },
     ],
   },
   {

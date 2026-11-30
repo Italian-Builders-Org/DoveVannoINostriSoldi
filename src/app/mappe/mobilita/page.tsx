@@ -49,7 +49,7 @@ export default function MobilitaMapPage() {
         <div className={styles.immersiveActions}>
           <MobilitaLiveSwitch />
           <details className={styles.sourcesDisclosure}>
-            <summary>Fonti</summary>
+            <summary>Fonti e limiti</summary>
             <div className={styles.sourcesPanel}>
               <h2>Cosa misura questa mappa</h2>
               <h3>Velocità programmate</h3>

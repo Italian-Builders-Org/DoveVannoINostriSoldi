@@ -83,7 +83,11 @@ export default async function PoliticiPage({ searchParams }: PoliticiPageProps) 
         <Link className={styles.immersiveHomeLink} href="/politici/europa" data-europa-entry="">
           Eurodeputati
         </Link>
-        <SitePageLink className={styles.immersiveHomeLink} href="/">Torna al sito</SitePageLink>
+        {/* Same back link as the Comuni bar: arrow and words, the arrow alone on phones. */}
+        <SitePageLink className={`${styles.immersiveHomeLink} ${styles.backLink}`} href="/" aria-label="Torna al sito DoveVannoINostriSoldi">
+          <span aria-hidden="true">←</span>
+          <span className={styles.homeLinkLabel}>Torna al sito</span>
+        </SitePageLink>
         <ThemeToggle />
       </div>
     </header>

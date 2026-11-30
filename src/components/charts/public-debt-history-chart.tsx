@@ -2,6 +2,7 @@
 
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ChartDataTable } from "@/components/charts/chart-data-table";
+import { debtAxisLabel } from "./public-debt-axis";
 import styles from "./public-debt-history-chart.module.css";
 
 type Point = { referenceDate: string; totalCents: number };
@@ -13,10 +14,10 @@ export function PublicDebtHistoryChart({ data }: { data: Point[] }) {
   return <figure className={styles.figure}>
     <div className={styles.chart} role="img" aria-label="Andamento del debito pubblico negli ultimi tredici mesi">
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={points} margin={{ top: 16, right: 16, left: 8, bottom: 4 }} accessibilityLayer>
+        <LineChart data={points} margin={{ top: 16, right: 28, left: 8, bottom: 4 }} accessibilityLayer>
           <CartesianGrid vertical={false} stroke="var(--color-neutral-300)" />
           <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "var(--color-neutral-600)", fontSize: 11 }} />
-          <YAxis domain={["dataMin", "dataMax"]} tickFormatter={(value) => `${(value / 1_000_000_000_000).toLocaleString("it-IT", { maximumFractionDigits: 2 })} mila mld`} width={82} axisLine={false} tickLine={false} tick={{ fill: "var(--color-neutral-600)", fontSize: 11 }} />
+          <YAxis domain={["dataMin", "dataMax"]} tickFormatter={(value) => debtAxisLabel(Number(value))} width={72} axisLine={false} tickLine={false} tick={{ fill: "var(--color-neutral-600)", fontSize: 11 }} />
           <Tooltip isAnimationActive={false} formatter={(value) => [exact.format(Number(value)), "Debito"]} labelFormatter={(label) => String(label)} />
           <Line type="monotone" dataKey="euro" stroke="var(--chart-primary)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
         </LineChart>

@@ -92,6 +92,9 @@ export default async function MoneyPage({
             Pagamenti dei Comuni {fromJanuaryTo(monthLabel)} {data.year}, divisi per tipo di uscita.
             Fonte SIOPE, file del {longDate(data.source.siopeMovementsLastModified)}.
           </p>
+          {runningMonth !== null ? (
+            <span className="data-status" data-tone="partial">Dati parziali · gennaio-{monthLabel} {data.year}</span>
+          ) : null}
         </div>
         <PeriodSelector activeYear={year} years={availableSiopeYears} pathname="/spese" />
       </div>

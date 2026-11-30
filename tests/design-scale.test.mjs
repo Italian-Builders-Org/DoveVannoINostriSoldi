@@ -124,7 +124,7 @@ test("filled action buttons use the one action red of .btn-primary", () => {
     for (const { selector, body } of rules(css)) {
       const clean = selector.replace(/\s+/g, " ");
       if (/aria-|:checked|:hover|:active|:focus|data-|skipLink/.test(clean)) continue;
-      if (!/(button|btn|cta|action|primary|go\b)/i.test(clean)) continue;
+      if (!/(button|btn|cta|action|primary|trigger|go\b)/i.test(clean)) continue;
       const fill = body.match(/background(?:-color)?:\s*var\(--color-(text|accent|accent-800|neutral-900)\)/)?.[1];
       if (fill) off.push(`${file} ${clean}: ${fill}`);
     }
@@ -134,7 +134,7 @@ test("filled action buttons use the one action red of .btn-primary", () => {
 
 test("the completeness of a period uses one shared chip", async () => {
   assert.match(globals, /\.data-status\[data-tone="partial"\] \{[^}]*--color-warning-bg/);
-  for (const page of ["app/territori/page.tsx", "app/entrate/page.tsx"]) {
+  for (const page of ["app/territori/page.tsx", "app/entrate/page.tsx", "app/spese/page.tsx"]) {
     const source = await readFile(new URL(`../src/${page}`, import.meta.url), "utf8");
     assert.match(source, /className="data-status"/, page);
   }

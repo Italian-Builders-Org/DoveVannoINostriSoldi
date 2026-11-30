@@ -106,7 +106,8 @@
   /* One line at every phone width: the middle crumb gives way first
      ("Enti e soc…"), then the picker's own ellipsis. */
   .trail { flex-wrap: nowrap; }
-  .breadcrumb { flex: 0 100 auto; flex-wrap: nowrap; min-width: 0; }
+  /* The section crumb keeps its width (capped below); the page picker gives way. */
+  .breadcrumb { flex: 0 0 auto; flex-wrap: nowrap; min-width: 0; max-width: 60%; }
   .breadcrumb > * { flex: none; }
   /* The current page keeps its whole name while there is room for at least
      "Home / E…" beside it; longer names take the ellipsis themselves. */
@@ -116,5 +117,5 @@
   .trail:has(.pickerNav) .breadcrumb > a:first-child,
   .trail:has(.pickerNav) .breadcrumb > a:first-child + span[aria-hidden="true"] { display: none; }
   .pickerNav { flex: 0 1 auto; min-width: 6em; max-width: none; }
-  .breadcrumb > .crumbTruncate { display: block; flex: 0 0 auto; max-width: 11em; min-width: 2.5em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 44px; }
+  .breadcrumb > .crumbTruncate { display: block; flex: 0 1 auto; max-width: 11em; min-width: 2.5em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 44px; }
 }

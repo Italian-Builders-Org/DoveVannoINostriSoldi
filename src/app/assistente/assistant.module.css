@@ -317,9 +317,8 @@
 .userMessage { max-width: min(80%, 560px); text-wrap: pretty; }
 .assistantMessage { align-self: flex-start; width: 100%; text-align: left; }
 .replyIdentity { justify-content: flex-start; align-items: flex-start; min-height: 32px; margin-bottom: 8px; }
-.replyIdentity > img { flex: none; margin-top: 3px; }
+.replyMark { flex: none; margin-top: 4px; }
 .replyIdentity > .activity { flex: 1; min-width: 0; margin: 0; }
-:global([data-theme="dark"]) .replyIdentity img { filter: drop-shadow(0 0 1px rgb(255 255 255 / .9)); }
 .messageActions { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-top: 4px; }
 .messageActions button { display: inline-flex; justify-content: center; align-items: center; min-width: 36px; min-height: 36px; border: 0; border-radius: var(--assistant-radius-control); color: var(--assistant-muted); background: transparent; transition: transform 140ms cubic-bezier(.23, 1, .32, 1), background-color 140ms ease; }
 .messageActions button:active { transform: scale(.96); }
@@ -532,6 +531,6 @@
      section heading sits the same step above its content. */
   .evidence .replyLabel { margin-bottom: -1.5px; }
   .activitySummary { min-height: 44px; }
-  .replyIdentity > img { margin-top: 9px; }
+  .replyMark { margin-top: 10px; }
   .page[data-conversation="true"] .footer { padding-top: 0; }
 }

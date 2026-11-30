@@ -3,7 +3,7 @@
 import { publicSurfacePath } from "@/lib/snapshot-routing";
 
 import { IntentLink } from "@/components/intent-link";
-import Image from "next/image";
+import { BrandMark } from "@/components/brand-mark";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -257,7 +257,7 @@ function NavigationContent({ pathname, currentSearch, announcements }: Navigatio
             <Icon name="menu" size={22} />
           </button>
           <IntentLink href="/" className="brand" aria-label="Dove vanno i nostri soldi, home">
-            <Image className="brand-mark" src="/brand/dvns-mark-transparent.png" width={44} height={44} alt="" aria-hidden="true" priority />
+            <BrandMark className="brand-mark" size={44} />
             <span className="brand-text"><strong>Dove vanno i nostri soldi?</strong></span>
             <span className="brand-short" aria-hidden="true">DVNS</span>
           </IntentLink>

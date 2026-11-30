@@ -21,7 +21,7 @@ La domanda sceglie la forma: mappa per geografia, linea per trend, barre o dot p
 
 L'ordine di lettura condiviso è: **dato principale → confronto → contesto → dettaglio → fonte**. Su mobile resta lo stesso ordine semantico: non si anticipa un elenco secondario davanti alla visualizzazione o al confronto che spiega la pagina. La gerarchia deve restare leggibile in scala di grigi attraverso posizione, dimensione, peso, spaziatura e linee; il colore non porta mai da solo la priorità.
 
-Il marchio “Confluenza” porta il tricolore nell'header come firma di identità. Nell'interfaccia usa la variante trasparente (`public/brand/dvns-mark-transparent.png`); favicon e icone installabili usano la variante su fondale inchiostro (`public/brand/dvns-mark.png`). Il tricolore non è la palette delle visualizzazioni.
+Il marchio «D a spicchi» è una D: lo stelo sono le entrate, la pancia è un mezzo grafico a ciambella con le quote reali della spesa pubblica italiana per funzione (COFOG 2024: protezione sociale 42,2%, servizi generali 15,4%, sanità 13,2%, altro 29,2%). Il primo spicchio prende l'accento. Geometria e tagli ottici (≥64 px quattro spicchi, 25–63 px tre, ≤24 px due senza tagli) vivono in `src/lib/brand/mark.ts`; nell'interfaccia il marchio è il componente inline `BrandMark`, che segue tema e token (`currentColor`, `--color-accent`). Master SVG e logotipi sono in `public/brand/*.svg`; favicon, icone, avatar e immagine Open Graph si rigenerano con `npm run brand:generate` (`brand:check` in CI). Il marchio non è la palette delle visualizzazioni.
 
 I token vivono in `src/app/design-system.css`; la base e la chrome dell'applicazione in `src/app/globals.css`. Nessun colore va scritto a mano in un componente: se manca un token, si aggiunge lì.
 

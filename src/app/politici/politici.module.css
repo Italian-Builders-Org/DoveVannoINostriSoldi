@@ -103,12 +103,13 @@
 .topBar { padding: 24px 32px 0; z-index: 20; flex: 0 0 auto; }
 .scopeSwitch { display: flex; gap: 4px; border-bottom: 1px solid var(--atlas-line); align-items: stretch; }
 .scopeSwitch button,
-.europaScopeLink { position: relative; min-height: 47px; border: none; padding: 0 17px 13px; background: transparent; color: var(--atlas-muted); font-size: var(--text-sm); font-weight: 400; transition: color 140ms ease; text-decoration: none; display: inline-flex; align-items: flex-end; }
+/* Same weight as `.immersivePage a { color: inherit }`, which otherwise inks this tab. */
+.immersivePage .europaScopeLink { position: relative; min-height: 47px; border: none; padding: 0 17px 13px; background: transparent; color: var(--atlas-muted); font-size: var(--text-sm); font-weight: 400; transition: color 140ms ease; text-decoration: none; display: inline-flex; align-items: flex-end; }
 .scopeSwitch button:first-child { padding-left: 0; padding-right: 22px; }
 .scopeSwitch button[aria-current="page"] { color: var(--atlas-ink); font-weight: 600; }
 .scopeSwitch button[aria-current="page"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; background: var(--atlas-ink); }
 .scopeSwitch button:first-child[aria-current="page"]::after { left: 0; }
-.europaScopeLink:hover { color: var(--atlas-ink); }
+.immersivePage .europaScopeLink:hover { color: var(--atlas-ink); }
 .workspaceTools { display: flex; align-items: center; gap: 10px; padding: 18px 0; }
 .searchWrapper { position: relative; flex: 1; min-width: 130px; }
 .searchField { display: flex; gap: 10px; align-items: center; min-height: 46px; border: 1px solid var(--atlas-line); border-radius: 0; background: var(--atlas-panel); padding: 0 12px; }

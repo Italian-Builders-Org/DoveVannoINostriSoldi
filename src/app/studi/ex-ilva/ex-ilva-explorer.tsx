@@ -37,12 +37,12 @@ const MAP_FIRST_YEAR = 1955;
 const STUDY_FIRST_YEAR = 2012;
 const HISTORY = { label: "Linkiesta, 2012", url: "https://www.linkiesta.it/2012/08/la-barbarica-industrializzazione-dellilva-secondo-cederna/" };
 const ERAS = [
-  { from: 1955, short: "Campagna" },
+  { from: 1955, short: "Campi" },
   { from: 1960, short: "Cantiere" },
   { from: 1965, short: "Italsider, pubblica" },
   { from: 1995, short: "Riva" },
   { from: 2013, short: "Commissari" },
-  { from: 2018, short: "ArcelorMittal" },
+  { from: 2018, short: "Mittal" },
   { from: 2021, short: "Acc. d'Italia" },
   { from: 2024, short: "Commissari" },
 ];
@@ -183,8 +183,8 @@ export function ExIlvaExplorer({
         <PlantTimeline scale={scale} eras={ERAS} ticks={TICKS} marks={EVENT_MARKS} year={mapYear} valueText={`${mapYear}, ${owner.label}`} onYear={pickYear} />
         <section className={mapStyles.events} aria-label={`Eventi del ${mapYear}`}>
           <div className={mapStyles.eventSteps}>
-            <button type="button" disabled={previousEvent === undefined} onClick={() => pickYear(previousEvent!)} data-event-step="previous">Evento precedente{previousEvent ? ` (${previousEvent})` : ""}</button>
-            <button type="button" disabled={nextEvent === undefined} onClick={() => pickYear(nextEvent!)} data-event-step="next">Evento successivo{nextEvent ? ` (${nextEvent})` : ""}</button>
+            <button type="button" disabled={previousEvent === undefined} onClick={() => pickYear(previousEvent!)} data-event-step="previous"><span>Evento </span>precedente{previousEvent ? ` (${previousEvent})` : ""}</button>
+            <button type="button" disabled={nextEvent === undefined} onClick={() => pickYear(nextEvent!)} data-event-step="next"><span>Evento </span>successivo{nextEvent ? ` (${nextEvent})` : ""}</button>
           </div>
           {events.length === 0 ? <p className={mapStyles.owner}>Nessun evento in elenco per il {mapYear}.</p> : (
             <ul>

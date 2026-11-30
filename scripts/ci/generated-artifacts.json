@@ -36,6 +36,10 @@
     {
       "path": "src/data/generated/costo-magistratura.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/ex-ilva-costi-pubblici.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     }
   ],
   "artifacts": [
@@ -3898,6 +3902,33 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/ade-immobili-italia-2026.source.json",
       "trustModel": "Open data ZIP e API get_table dell'edizione 2026 vincolati per hash; tre dataset integrati più snapshot analisi. Fail-closed su licenza CC BY 3.0 IT, celle mancanti (API null) e nature distinte (VSM, rendite, gettito). Nessun dato per-comune IMU finché non pubblicato in formato machine-readable."
+    },
+    {
+      "id": "ex-ilva-costi-pubblici",
+      "owner": "Studio sui soldi pubblici per l'ex Ilva: leggi su Normattiva, dossier e documenti della Camera, Corte dei conti, relazioni dei commissari, Invitalia",
+      "files": [
+        "src/data/generated/ex-ilva-costi-pubblici.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_ex_ilva_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_ex_ilva.py",
+        "tests/etl/test_ex_ilva_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/ex-ilva-costi-pubblici.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/ex_ilva_costi_pubblici.py --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/ex-ilva.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su SHA-256 di ogni documento ufficiale; ogni importo è letto dalla frase citata e cercato nel testo del documento; livelli (versati, restituiti, stanziati, territorio, altre società pubbliche, fondi Riva) mai sommati tra loro; reader fail-closed.",
+      "publication": null
     }
   ]
 }

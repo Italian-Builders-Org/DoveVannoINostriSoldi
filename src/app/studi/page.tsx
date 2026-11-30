@@ -124,6 +124,21 @@ export default function StudiesPage() {
             </Link>
           </div>
         </article>
+        <article className={styles.card} id="ex-ilva">
+          <p className={styles.eyebrow}>Studio · Imprese e partecipazioni pubbliche</p>
+          <h3>
+            <Link href="/studi/ex-ilva">Quanti soldi pubblici sono andati all&apos;ex Ilva di Taranto</Link>
+          </h3>
+          <p>
+            Prestiti dello Stato, Invitalia, garanzie, cassa integrazione e bonifiche dal 2012 al 2026: ogni importo con la legge e il
+            documento ufficiale, con i soldi versati separati da quelli solo stanziati.
+          </p>
+          <div className={styles.actions}>
+            <Link href="/studi/ex-ilva" className="btn btn-primary">
+              Leggi lo studio
+            </Link>
+          </div>
+        </article>
         <article className={styles.card} id="costo-magistratura">
           <p className={styles.eyebrow}>Studio · Giustizia e personale pubblico</p>
           <h3>

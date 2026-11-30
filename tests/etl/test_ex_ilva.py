@@ -100,13 +100,22 @@ class ReconciliationTests(unittest.TestCase):
     ITEMS = [item(id="a", euro=300_000_000, year=2015), item(id="b", category="equity", euro=400_000_000, year=2021)]
 
     def test_published_total_is_rebuilt_from_our_paid_total_and_named_differences(self) -> None:
-        spec = {"claimEuro": 1_000_000_000, "steps": [{"id": "x", "label": "Prestito citato dal Governo", "euro": 300_000_000}]}
+        spec = {"claimEuro": 1_000_000_000, "steps": [{"id": "x", "label": "Prestito citato dal Governo", "euro": 300_000_000}], "wideClaimEuro": 1_000_000_000, "wideSteps": []}
         out = ilva.reconcile(spec, self.ITEMS)
         self.assertEqual(out["baseEuro"], 700_000_000)
         self.assertEqual(out["claimEuro"], 1_000_000_000)
 
+    def test_wide_estimate_is_the_published_total_plus_its_named_additions(self) -> None:
+        spec = {"claimEuro": 1_000_000_000, "steps": [{"id": "x", "label": "Prestito", "euro": 300_000_000}],
+                "wideClaimEuro": 2_000_000_000, "wideSteps": [{"id": "cig", "label": "Stima", "euro": 950_000_000, "why": "È una stima"}]}
+        self.assertEqual(ilva.reconcile(spec, self.ITEMS)["wideRebuiltEuro"], 1_950_000_000)
+        # "About 5 billion" tolerates a rounding, not a missing piece.
+        spec["wideSteps"][0]["euro"] = 500_000_000
+        with self.assertRaisesRegex(ilva.ExIlvaError, "stima ampia"):
+            ilva.reconcile(spec, self.ITEMS)
+
     def test_a_reconciliation_that_does_not_add_up_is_refused(self) -> None:
-        spec = {"claimEuro": 1_100_000_000, "steps": [{"id": "x", "label": "Prestito", "euro": 300_000_000}]}
+        spec = {"claimEuro": 1_100_000_000, "steps": [{"id": "x", "label": "Prestito", "euro": 300_000_000}], "wideClaimEuro": 1_100_000_000, "wideSteps": []}
         with self.assertRaisesRegex(ilva.ExIlvaError, "riconciliazione"):
             ilva.reconcile(spec, self.ITEMS)
 

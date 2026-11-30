@@ -111,7 +111,11 @@ def reconcile(spec: dict[str, Any], items: list[dict[str, Any]]) -> dict[str, An
     rebuilt = round(base + sum(step["euro"] for step in spec["steps"]), 2)
     if abs(rebuilt - spec["claimEuro"]) > 0.5:
         raise ExIlvaError(f"riconciliazione: {rebuilt} invece di {spec['claimEuro']}")
-    return {**spec, "baseEuro": base}
+    # The widest press figure is "about" a total: rebuilt from the published one plus named additions, within 3%.
+    wide = round(spec["claimEuro"] + sum(step["euro"] for step in spec["wideSteps"]), 2)
+    if abs(wide - spec["wideClaimEuro"]) > 0.03 * spec["wideClaimEuro"]:
+        raise ExIlvaError(f"stima ampia: {wide} lontano da {spec['wideClaimEuro']}")
+    return {**spec, "baseEuro": base, "wideRebuiltEuro": wide}
 
 
 def by_year(items: list[dict[str, Any]]) -> list[dict[str, Any]]:

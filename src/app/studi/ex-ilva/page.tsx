@@ -167,7 +167,25 @@ export default async function ExIlvaStudy() {
             </tbody>
           </table>
         </div>
-        <p className={styles.note}>{r.wideNote}</p>
+        <h3 className={styles.subtitle} id="cinque-miliardi">E i 5 miliardi?</h3>
+        <div className={styles.prose}><p>{r.wideNote}</p></div>
+        <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-labelledby="ampia-tabella" tabIndex={0}>
+          <table className={`${styles.table} ${styles.wideTable}`}>
+            <caption id="ampia-tabella">Dalle ricostruzioni dirette a circa 5 miliardi: cosa si aggiunge e perché noi non lo contiamo</caption>
+            <thead><tr><th scope="col">Voce</th><th scope="col" className={styles.num}>Importo</th><th scope="col">Perché non è nei nostri versati</th></tr></thead>
+            <tbody>
+              <tr data-wide="base"><th scope="row">Interventi diretti secondo le ricostruzioni giornalistiche</th><td className={styles.num}>{money(r.claimEuro)}</td><td>Vedi la tabella sopra.</td></tr>
+              {r.wideSteps.map((step) => (
+                <tr key={step.id} data-wide={step.id}>
+                  <th scope="row">{step.label}</th>
+                  <td className={styles.num}>+ {money(step.euro)}</td>
+                  <td>{step.why}</td>
+                </tr>
+              ))}
+              <tr data-wide="total" className={styles.reconTotal}><th scope="row">Somma</th><td className={styles.num}>{money(r.wideRebuiltEuro)}</td><td>Circa i 5 miliardi citati.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section className={styles.section} id="esclusi" aria-labelledby="esclusi-title">

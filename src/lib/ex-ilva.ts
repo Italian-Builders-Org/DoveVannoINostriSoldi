@@ -34,7 +34,7 @@ export type ExIlvaSnapshot = {
   byYear: YearRow[];
   items: Item[];
   /** A published total rebuilt from our paid total plus named, signed differences. */
-  reconciliation: { claimLabel: string; claimEuro: number; baseEuro: number; steps: { id: string; label: string; euro: number }[]; wideClaimEuro: number; wideNote: string };
+  reconciliation: { claimLabel: string; claimEuro: number; baseEuro: number; steps: { id: string; label: string; euro: number }[]; wideClaimEuro: number; wideRebuiltEuro: number; wideSteps: { id: string; label: string; euro: number; why: string }[]; wideNote: string };
   excluded: { id: string; label: string; euro: number | null; reason: string }[];
   sources: Source[];
   upstream: { label: string; url: string };
@@ -186,6 +186,15 @@ export function assertExIlvaSnapshot(value: unknown): ExIlvaSnapshot {
   });
   if (!close(num(rec.baseEuro, "reconciliation.baseEuro"), sum(items, "paid"))) fail("riconciliazione: la base non è il totale versato");
   if (Math.abs(sum(items, "paid") + steps.reduce((a, b) => a + b, 0) - num(rec.claimEuro, "reconciliation.claimEuro")) > 0.5) fail("riconciliazione: i passaggi non portano al totale citato");
+
+  const wideSteps = list(rec.wideSteps, "reconciliation.wideSteps").map((step, i) => {
+    const row = record(step, `reconciliation.wideSteps[${i}]`);
+    text(row.label, `reconciliation.wideSteps[${i}].label`);
+    text(row.why, `reconciliation.wideSteps[${i}].why`);
+    return num(row.euro, `reconciliation.wideSteps[${i}].euro`);
+  });
+  const wideRebuilt = num(rec.claimEuro, "reconciliation.claimEuro") + wideSteps.reduce((a, b) => a + b, 0);
+  if (Math.abs(wideRebuilt - num(rec.wideRebuiltEuro, "reconciliation.wideRebuiltEuro")) > 0.5 || Math.abs(wideRebuilt - (rec.wideClaimEuro as number)) > 0.03 * (rec.wideClaimEuro as number)) fail("stima ampia: le voci non portano al totale citato");
 
   const excluded = Array.isArray(root.excluded) ? root.excluded : fail("excluded non è un elenco");
   const upstream = record(root.upstream, "upstream");

@@ -166,3 +166,7 @@
 .reconTable { min-width: 0; max-width: 760px; }
 .reconTable th { font-weight: 400; white-space: normal; }
 .reconTotal th, .reconTotal td { font-weight: 700; border-top: 2px solid var(--color-text); }
+.wideTable { min-width: 680px; }
+.wideTable th { font-weight: 400; }
+.wideTable td:last-child, .wideTable th { white-space: normal; }
+@media (max-width: 620px) { .wideTable { min-width: 0; } .wideTable td, .wideTable th { padding-inline: .4rem; } }

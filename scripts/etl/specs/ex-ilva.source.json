@@ -1141,6 +1141,38 @@
       }
     ],
     "wideClaimEuro": 5000000000,
-    "wideNote": "Le stime fino a 5 miliardi aggiungono il costo della cassa integrazione stimato su ipotesi (non pubblicato dall'INPS per azienda), garanzie non escusse, finanziamenti SACE e costi delle gestioni commissariali: sono stime, non pagamenti documentati."
+    "wideNote": "Chi parla di circa 5 miliardi non pubblica l'elenco delle voci. Questa è una nostra ricostruzione di come ci si può arrivare, sommando alle ricostruzioni dirette le voci che altri conteggi usano: non è un totale che sottoscriviamo. Le cifre riprese dalla stampa non sono verificate su documenti ufficiali.",
+    "wideSteps": [
+      {
+        "id": "banche",
+        "label": "Prestiti bancari del 2015 garantiti dallo Stato",
+        "euro": 400000000,
+        "why": "Sono soldi delle banche; la garanzia non risulta escussa. Il Governo stesso li ha definiti risorse private."
+      },
+      {
+        "id": "piano-ambientale",
+        "label": "Prestito dello Stato per il piano ambientale",
+        "euro": 800000000,
+        "why": "Restituito con le risorse sequestrate ai Riva, secondo la Camera e i conti dei commissari."
+      },
+      {
+        "id": "cig-stima",
+        "label": "Cassa integrazione, stima attribuita ad Assonime",
+        "euro": 750000000,
+        "why": "È un'ipotesi (3.000 lavoratori per dieci anni), non un dato: l'INPS non pubblica la spesa per azienda. Cifra ripresa dalla stampa, non verificata."
+      },
+      {
+        "id": "sace",
+        "label": "Finanziamenti con garanzia Sace",
+        "euro": 220000000,
+        "why": "Cifra ripresa dalla stampa: non l'abbiamo trovata in un documento ufficiale."
+      },
+      {
+        "id": "lavoratori-tetti",
+        "label": "Integrazioni e sostegni ai lavoratori, tetti di legge fino al 2026",
+        "euro": 295100000,
+        "why": "Sono nel nostro livello «stanziati»: le erogazioni non sono rendicontate. Si sovrappongono in parte alla stima della cassa integrazione."
+      }
+    ]
   }
 }

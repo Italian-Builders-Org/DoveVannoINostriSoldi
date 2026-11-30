@@ -139,6 +139,13 @@ try {
         assert.ok(near(rebuilt, euro(recon.at(-1).text), 1e7), `riconciliazione non coerente: ${rebuilt}`);
         assert.ok(near(signed(recon[0].text), sumLevel("paid"), 5e6), "la riconciliazione non parte dal totale versato");
 
+        // "About 5 billion": the published direct total plus named additions, each with the reason we do not count it.
+        const wide = await page.$$eval("[data-wide]", (trs) => trs.map((tr) => ({ value: tr.querySelector("td").textContent ?? "", why: tr.querySelector("td:last-child").textContent ?? "" })));
+        const wideSum = wide.slice(0, -1).reduce((a, row) => a + euro(row.value), 0);
+        assert.ok(near(wideSum, euro(wide.at(-1).value), 2e7), `la somma verso i 5 miliardi non torna: ${wideSum}`);
+        assert.ok(near(euro(wide[0].value), euro(recon.at(-1).text), 1e7), "la seconda tabella non parte dal totale della prima");
+        assert.ok(wide.slice(1, -1).every((row) => row.why.length > 40), "voce aggiunta senza motivo");
+
         // What we left out is listed with a reason.
         const excluded = await page.$$eval("[data-excluded]", (trs) => trs.map((tr) => tr.innerText));
         assert.ok(excluded.length >= 5 && excluded.every((t) => t.length > 60), "esclusioni senza motivo");

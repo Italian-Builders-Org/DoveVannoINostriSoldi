@@ -32,7 +32,8 @@ function snapshot() {
     reconciliation: {
       claimLabel: "Ricostruzione", claimEuro: 1_000_000_000, baseEuro: 700_000_000,
       steps: [{ id: "x", label: "Prestito citato", euro: 300_000_000 }],
-      wideClaimEuro: 5_000_000_000, wideNote: "Stime",
+      wideClaimEuro: 2_000_000_000, wideRebuiltEuro: 1_950_000_000, wideNote: "Stime",
+      wideSteps: [{ id: "cig", label: "Stima", euro: 950_000_000, why: "È una stima" }],
     },
     excluded: [{ id: "x", label: "Escluso", euro: null, reason: "Perché" }],
     sources: [{ id: "s", label: "Fonte", owner: "Camera", url: "https://www.camera.it/x.pdf", license: "Citazione" }],
@@ -92,4 +93,10 @@ test("a published total is rebuilt from our paid total and named differences", (
   const steps = snapshot();
   steps.reconciliation.steps[0].euro = 200_000_000;
   assert.throws(() => assertExIlvaSnapshot(steps), /riconciliazione/u);
+  const wide = snapshot();
+  wide.reconciliation.wideSteps[0].euro = 100_000_000;
+  assert.throws(() => assertExIlvaSnapshot(wide), /stima ampia/u);
+  const why = snapshot();
+  why.reconciliation.wideSteps[0].why = "";
+  assert.throws(() => assertExIlvaSnapshot(why), /why/u);
 });

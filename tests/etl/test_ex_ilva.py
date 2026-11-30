@@ -96,16 +96,38 @@ class TotalsTests(unittest.TestCase):
             ilva.totals(self.ITEMS + [item(id="a")])
 
 
+def _documents_present() -> bool:
+    spec = json.loads(SPEC.read_text(encoding="utf-8"))
+    return all((ROOT / entry["path"]).exists() for entry in spec["artefacts"].values())
+
+
 class SpecTests(unittest.TestCase):
+    def test_every_item_matches_its_quote_and_the_totals_hold(self) -> None:
+        # Runs without the documents: CI has no cache of the locked files.
+        spec = json.loads(SPEC.read_text(encoding="utf-8"))
+        for row in spec["items"]:
+            ilva.check_item(row)
+            self.assertIn(row["artefact"], spec["artefacts"], row["id"])
+        sums = ilva.totals(spec["items"])
+        self.assertEqual(sums["paidEuro"], 2_010_300_000)
+        self.assertEqual(sums["repaidEuro"], 236_000_000)
+        for key, entry in spec["artefacts"].items():
+            self.assertRegex(entry["sha256"], r"^[0-9a-f]{64}$", key)
+            self.assertTrue(entry["url"].startswith("https://"), key)
+            path = ROOT / entry["path"]
+            if path.exists():
+                self.assertEqual(ilva.sha256(path.read_bytes()), entry["sha256"], key)
+        self.assertTrue(all(source["url"].startswith("https://") for source in spec["sources"]))
+
+    @unittest.skipUnless(_documents_present(), "documenti bloccati assenti (CI senza cache): verifica delle frasi solo in locale")
     def test_real_spec_builds_and_every_quote_is_in_its_document(self) -> None:
         spec = json.loads(SPEC.read_text(encoding="utf-8"))
         data = ilva.build(spec)
         self.assertEqual(data["datasetId"], "ex-ilva-costi-pubblici")
         self.assertEqual(data["totals"]["paidEuro"], 2_010_300_000)
-        self.assertEqual(data["totals"]["repaidEuro"], 236_000_000)
-        self.assertTrue(all(source["url"].startswith("https://") for source in data["sources"]))
         self.assertEqual({row["id"] for row in data["items"]}, {row["id"] for row in spec["items"]})
 
+    @unittest.skipUnless(_documents_present(), "documenti bloccati assenti (CI senza cache)")
     def test_a_changed_document_stops_the_build(self) -> None:
         spec = json.loads(SPEC.read_text(encoding="utf-8"))
         broken = copy.deepcopy(spec)

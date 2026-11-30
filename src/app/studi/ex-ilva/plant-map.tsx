@@ -28,15 +28,29 @@ const PALETTES: Record<Theme, Record<"land" | "sea" | "road" | "ground" | "yard"
   dark: { land: "#23282a", sea: "#15272e", road: "#32383b", ground: "#3b4145", yard: "#50483a", rail: "#6a7176", city: "#3a4042", outline: "#8b9399" },
 };
 
+/** One definition for the buildings and the legend, so the two cannot drift apart. */
+const COLORS = { furnace: "#c2412d", stopped: "#8b9195", stack: "#d9dde0", ore: "#b5673f", coal: "#2f2b28", dome: "#f1efe6", hill: "#7d8752" };
+export const PLANT_LEGEND = [
+  { color: COLORS.furnace, label: "Altoforni in attività" },
+  { color: COLORS.stopped, label: "Altoforni fermi" },
+  { color: COLORS.stack, label: "Camini" },
+  { color: COLORS.ore, label: "Cumuli di minerale e altre materie prime" },
+  { color: COLORS.coal, label: "Cumuli di carbone, scoperti fino al 2021" },
+  { color: COLORS.dome, label: "Coperture dei parchi, dal 2020-2022" },
+  { color: COLORS.hill, label: "Collinette ecologiche" },
+];
+/** Places near the edge of the view: on a narrow map their label would be cut. */
+const OUTER_PLACES = new Set(["Camino E312 (210 m)", "Tamburi"]);
+
 /** Grey for a blast furnace that has stopped: the one state of the plant that changes colour. */
 function plantColor(year: number): ExpressionSpecification {
   return [
     "match", ["get", "kind"],
-    "dome", "#e6e3da",
-    "pile", ["coalesce", ["get", "tint"], "#8a4b2e"],
-    "furnace", ["case", ["<=", ["coalesce", ["get", "stopped"], 9999], year], "#8b9195", "#b3402a"],
-    "casthouse", "#6e4a3a", "cowper", "#9a9a94", "gasholder", "#a9aeb2", "e312", "#d6dde3", "stack", "#8a3b26",
-    "battery", "#3b2f2a", "conveyor", "#8fa6b5", "hill", "#7d8752", "quay", "#6d7276", "#666666",
+    "dome", COLORS.dome,
+    "pile", ["case", ["==", ["get", "tint"], COLORS.coal], COLORS.coal, COLORS.ore],
+    "furnace", ["case", ["<=", ["coalesce", ["get", "stopped"], 9999], year], COLORS.stopped, COLORS.furnace],
+    "casthouse", "#6e4a3a", "cowper", "#9a9a94", "gasholder", "#a9aeb2", "e312", COLORS.stack, "stack", COLORS.stack,
+    "battery", "#3b2f2a", "conveyor", "#8fa6b5", "hill", COLORS.hill, "quay", "#6d7276", "#666666",
   ];
 }
 
@@ -146,6 +160,7 @@ export function PlantMap({ year }: { year: number }) {
           for (const { text, lonlat } of asset.labels) {
             const el = document.createElement("span");
             el.className = styles.label;
+            el.dataset.place = OUTER_PLACES.has(text) ? "outer" : "inner";
             el.textContent = text;
             new maplibregl.Marker({ element: el }).setLngLat(lonlat).addTo(map);
           }

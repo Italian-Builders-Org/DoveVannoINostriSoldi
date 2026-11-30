@@ -1,4 +1,4 @@
-.frame { position: relative; }
+.frame { position: relative; container-type: inline-size; }
 .map { width: 100%; height: clamp(320px, 56vh, 560px); background: var(--color-surface); border: 1px solid var(--color-neutral-300); }
 .label { font: 600 .72rem/1 var(--font-body); color: #14181b; background: rgb(255 255 255 / .82); padding: .2rem .35rem; border-radius: 2px; pointer-events: none; white-space: nowrap; }
 .message { position: absolute; inset: auto 1rem 1rem; margin: 0; padding: .6rem .8rem; background: var(--color-raised); }
@@ -11,11 +11,12 @@
 .slider { display: grid; gap: .3rem; margin-top: .9rem; font-size: .85rem; }
 .slider input { width: 100%; min-height: 44px; accent-color: var(--color-accent); }
 .ticks { display: flex; justify-content: space-between; font-size: .75rem; color: var(--color-neutral-600); font-variant-numeric: tabular-nums; }
-.legend { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; list-style: none; padding: 0; margin: .8rem 0 0; font-size: .8rem; }
-.legend span { display: inline-block; width: .8rem; height: .8rem; margin-right: .4rem; vertical-align: -1px; }
+.legend { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; list-style: none; padding: 0; margin: .8rem 0 0; font-size: .85rem; }
+.legend span { display: inline-block; box-sizing: border-box; width: .95rem; height: .95rem; margin-right: .45rem; vertical-align: -2px; border: 1px solid currentColor; }
 .note { font-size: .82rem; color: var(--color-neutral-600); max-width: 78ch; }
 @media (max-width: 620px) {
   .panel { grid-template-columns: minmax(0, 1fr); }
   .map { height: 60vh; }
-  .label { font-size: .65rem; }
+  .label { font-size: .68rem; }
 }
+@container (max-width: 900px) { .label[data-place="outer"] { display: none; } }

@@ -59,6 +59,49 @@ async function assertWholeWords(page, where) {
   assert.deepEqual(broken.slice(0, 10), [], `${where}: parole spezzate`);
 }
 
+/** Legend swatches must stand out from the page in both themes, and the place labels must fit in the map. */
+async function assertMapLegend(page, where) {
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const faint = await page.evaluate(() => {
+      const rgb = (value) => {
+        const ctx = document.createElement("canvas").getContext("2d");
+        ctx.fillStyle = value;
+        ctx.fillRect(0, 0, 1, 1);
+        return [...ctx.getImageData(0, 0, 1, 1).data];
+      };
+      const luminance = (c) => c.slice(0, 3).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const contrast = (a, b) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
+      const background = (el) => {
+        for (let node = el; node; node = node.parentElement) {
+          const c = rgb(getComputedStyle(node).backgroundColor);
+          if (c[3] > 250) return c;
+        }
+        return [255, 255, 255, 255];
+      };
+      return [...document.querySelectorAll("[data-plant-legend] li")].filter((li) => {
+        const swatch = getComputedStyle(li.querySelector("span"));
+        const page = background(li);
+        const edge = parseFloat(swatch.borderTopWidth) >= 1 ? contrast(rgb(swatch.borderTopColor), page) : 0;
+        return Math.max(edge, contrast(rgb(swatch.backgroundColor), page)) < 3 || contrast(rgb(getComputedStyle(li).color), page) < 4.5;
+      }).map((li) => li.innerText);
+    });
+    assert.deepEqual(faint, [], `${where}, tema ${theme}: voci di legenda poco visibili`);
+  }
+  await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
+  const swatches = await page.$$eval("[data-plant-legend] li span", (els) => els.map((el) => getComputedStyle(el).backgroundColor));
+  assert.ok(swatches.length >= 6 && new Set(swatches).size === swatches.length, `${where}: colori di legenda assenti o ripetuti`);
+  const cut = await page.evaluate(() => {
+    const map = document.querySelector("[data-plant-map]").getBoundingClientRect();
+    return [...document.querySelectorAll("[data-plant-map] [data-place]")].filter((el) => {
+      const box = el.getBoundingClientRect();
+      return box.width > 0 && (box.left < map.left || box.right > map.right);
+    }).map((el) => el.textContent);
+  });
+  assert.deepEqual(cut, [], `${where}: etichette tagliate dal bordo della mappa`);
+}
+
 const rowsOf = (page, level) => page.$$eval(level ? `[data-ledger-row][data-level="${level}"]` : "[data-ledger-row]", (trs) => trs.map((tr) => ({
   id: tr.getAttribute("data-ledger-row"), level: tr.getAttribute("data-level"), euro: Number(tr.querySelector("[data-euro]").getAttribute("data-euro")),
 })));
@@ -165,6 +208,7 @@ try {
         await page.waitForSelector("[data-plant-slider]");
         await page.$eval("[data-plant-panel]", (el) => el.scrollIntoView());
         await page.waitForSelector("[data-plant-map='ready'] canvas", { timeout: 60_000 });
+        await assertMapLegend(page, `fabbrica ${width}px`);
         assert.match(await page.$eval("[data-plant-map]", (el) => el.innerText), /OpenStreetMap[\s\S]*LiDAR/u, "attribuzione delle fonti della mappa assente");
 
         // The panel of each year shows the rows of that year, paid and appropriated apart.

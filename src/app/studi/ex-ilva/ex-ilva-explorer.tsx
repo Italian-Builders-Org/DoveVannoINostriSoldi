@@ -7,7 +7,7 @@ import { ChartDataTable } from "@/components/charts/chart-data-table";
 import { CATEGORY_LABELS, LEVEL_LABELS, money, type Category, type Item, type Level, type Source, type YearRow } from "@/lib/ex-ilva";
 
 import styles from "./ex-ilva.module.css";
-import { PlantMap } from "./plant-map";
+import { PLANT_LEGEND, PlantMap } from "./plant-map";
 import mapStyles from "./plant-map.module.css";
 
 type Mode = "paid" | "authorized" | "both";
@@ -136,11 +136,10 @@ export function ExIlvaExplorer({
           <input type="range" min={MAP_FIRST_YEAR} max={observedYear} step={1} value={mapYear} aria-valuetext={`${mapYear}, ${owner.label}`} onChange={(e) => pickYear(Number(e.target.value))} data-plant-slider />
         </label>
         <div className={mapStyles.ticks} aria-hidden="true"><span>{MAP_FIRST_YEAR}</span><span>2019</span><span>{observedYear}</span></div>
-        <ul className={mapStyles.legend} aria-label="Legenda della mappa">
-          <li><span style={{ background: "#b3402a" }} aria-hidden="true" />Altoforni</li>
-          <li><span style={{ background: "#8b9195" }} aria-hidden="true" />Altoforni fermi</li>
-          <li><span style={{ background: "#8a4b2e" }} aria-hidden="true" />Cumuli di minerale e carbone</li>
-          <li><span style={{ background: "#e6e3da" }} aria-hidden="true" />Parchi coperti dal 2020-2022</li>
+        <ul className={mapStyles.legend} aria-label="Legenda della mappa" data-plant-legend>
+          {PLANT_LEGEND.map((entry) => (
+            <li key={entry.label}><span style={{ background: entry.color }} aria-hidden="true" />{entry.label}</li>
+          ))}
         </ul>
         <p className={mapStyles.note}>
           Modello semplificato: le altezze misurate sono del 2008-2010 e alcune sono ricostruite; la città è quella di oggi in tutti gli anni. Le date di

@@ -3904,6 +3904,28 @@
       "trustModel": "Open data ZIP e API get_table dell'edizione 2026 vincolati per hash; tre dataset integrati più snapshot analisi. Fail-closed su licenza CC BY 3.0 IT, celle mancanti (API null) e nature distinte (VSM, rendite, gettito). Nessun dato per-comune IMU finché non pubblicato in formato machine-readable."
     },
     {
+      "id": "ex-ilva-stabilimento",
+      "owner": "Modello 3D dello stabilimento ex Ilva nello studio /studi/ex-ilva",
+      "files": [
+        "public/mappe/ilva/stabilimento.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/ex_ilva_stabilimento.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_ex_ilva_stabilimento.py"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/ex_ilva_stabilimento.py --input-dir DIR --write",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/ex-ilva-stabilimento.source.json",
+      "trustModel": "Quattro file di ilva-timeline bloccati per byte e SHA-256 a un commit; asset bloccato per byte e SHA-256; tipi, anni e altezze da elenchi chiusi, geometrie dentro i limiti di Taranto, anelli chiusi, licenze ODbL e CC BY presenti. Nessun importo nel modello."
+    },
+    {
       "id": "ex-ilva-costi-pubblici",
       "owner": "Studio sui soldi pubblici per l'ex Ilva: leggi su Normattiva, dossier e documenti della Camera, Corte dei conti, relazioni dei commissari, Invitalia",
       "files": [

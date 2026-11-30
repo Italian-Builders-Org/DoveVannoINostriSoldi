@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "ex-ilva-stabilimento",
+  "observedAt": "2026-11-30",
+  "source": {
+    "owner": "ilva-timeline (LeandroLP23), da OpenStreetMap e dal rilievo LiDAR del Ministero dell'Ambiente",
+    "landingUrl": "https://github.com/LeandroLP23/ilva-timeline",
+    "methodUrl": "https://ilva-timeline.vercel.app/methods.html#plants",
+    "commit": "88e146fd78bf0ea0bbce1a90355b5a8f9a3f72b4",
+    "licenses": [
+      {
+        "scope": "contorni e tracciati",
+        "id": "ODbL-1.0",
+        "url": "https://opendatacommons.org/licenses/odbl/1-0/",
+        "owner": "OpenStreetMap contributors"
+      },
+      {
+        "scope": "altezze e rilievi",
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "owner": "Ministero dell'Ambiente e della Sicurezza Energetica (PST)"
+      }
+    ],
+    "files": [
+      {
+        "name": "map-data.js",
+        "variable": "GEO",
+        "url": "https://raw.githubusercontent.com/LeandroLP23/ilva-timeline/88e146fd78bf0ea0bbce1a90355b5a8f9a3f72b4/map-data.js",
+        "bytes": 2117220,
+        "sha256": "c260a0813a89bc8d785c74ca42a90662b00bd19e4ddc50fd20e8cfe08a86ea4c"
+      },
+      {
+        "name": "plants.js",
+        "variable": "PLANTS",
+        "url": "https://raw.githubusercontent.com/LeandroLP23/ilva-timeline/88e146fd78bf0ea0bbce1a90355b5a8f9a3f72b4/plants.js",
+        "bytes": 73264,
+        "sha256": "7412071d814072a8b2812ec0a10a510b6936d9ccceb680218d9a306bc529d73c"
+      },
+      {
+        "name": "reliefs.js",
+        "variable": "RELIEFS",
+        "url": "https://raw.githubusercontent.com/LeandroLP23/ilva-timeline/88e146fd78bf0ea0bbce1a90355b5a8f9a3f72b4/reliefs.js",
+        "bytes": 752130,
+        "sha256": "89c93211d90420bf063bd21b822e99b422f581bd576786b919f549186bb9eeb6"
+      },
+      {
+        "name": "port.js",
+        "variable": "PORT",
+        "url": "https://raw.githubusercontent.com/LeandroLP23/ilva-timeline/88e146fd78bf0ea0bbce1a90355b5a8f9a3f72b4/port.js",
+        "bytes": 17128,
+        "sha256": "2a6ef854df55376143d67b29c6605a7be228e8c47c96f9cf6180706df51c8cc7"
+      }
+    ]
+  },
+  "limits": "Altezze del rilievo 2008-2010 o ricostruite; edifici della città attuali in tutti gli anni; nessun importo è collocato sugli impianti.",
+  "output": {
+    "path": "public/mappe/ilva/stabilimento.json",
+    "bytes": 2090939,
+    "sha256": "2671a770e3540d28bc7b1c2ad0b2a1f25f36c803ff1a1644759760558b52ceca"
+  }
+}

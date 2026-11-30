@@ -29,6 +29,10 @@ LICENSE = (
 FACTORY_KINDS = {"tank", "industrial", "silo", "canopy", "shed"}
 PLANT_KINDS = {"dome", "furnace", "casthouse", "cowper", "gasholder", "e312", "stack", "battery", "conveyor", "quay"}
 RELIEF_KINDS = {"pile", "hill"}
+YARDS = {"ore", "coal", "other", "open"}
+HEIGHT_SOURCES = {"lidar", "estimate"}
+TEXT_FIELDS = ("name", "code", "process", "group")
+MAX_TEXT = 80
 YEAR_FIELDS = ("since", "stopped", "until")
 FIRST_YEAR, LAST_YEAR = 1955, 2030
 MAX_HEIGHT = 250
@@ -81,7 +85,7 @@ def collection(features: list[dict[str, Any]], keep: tuple[str, ...] = ()) -> di
         "features": [
             {
                 "type": "Feature",
-                "properties": {k: f["properties"][k] for k in keep if f["properties"].get(k) is not None},
+                "properties": {k: f["properties"][k] for k in keep if f["properties"].get(k) not in (None, "")},
                 "geometry": {"type": f["geometry"]["type"], "coordinates": rounded(f["geometry"]["coordinates"])},
             }
             for f in features
@@ -102,13 +106,13 @@ def build(data: dict[str, Any]) -> dict[str, Any]:
         "rail": collection(geo["rail"]["features"]),
         "city": collection(geo["city"]["features"], ("h",)),
         "yards": collection([f for f in geo["zones"]["features"] if f["properties"].get("zone") == "yards"]),
-        "concessions": collection(port["concessions"]["features"], ("since",)),
-        "factory": collection([f for f in geo["factory"]["features"] if f["properties"].get("id") not in batteries], ("kind", "h")),
-        "plants": collection([*plants["features"], *port["volumes"]["features"]], ("kind", "h", "base", "since", "stopped")),
+        "concessions": collection(port["concessions"]["features"], ("since", "name")),
+        "factory": collection([f for f in geo["factory"]["features"] if f["properties"].get("id") not in batteries], ("kind", "h", "name", "area", "hsource")),
+        "plants": collection([*plants["features"], *port["volumes"]["features"]], ("kind", "h", "base", "since", "stopped", "name", "group", "yard", "measured", "official", "code", "process")),
         "reliefs": {
             "grid": reliefs["grid"],
             "groups": [
-                {**{k: g["props"][k] for k in ("kind", "until", "tint") if g["props"].get(k) is not None}, "rows": g["rows"]}
+                {**{k: g["props"][k] for k in ("kind", "until", "tint", "yard", "group") if g["props"].get(k) is not None}, "rows": g["rows"]}
                 for g in reliefs["groups"]
             ],
         },
@@ -145,6 +149,19 @@ def validate_properties(where: str, props: dict[str, Any], kinds: set[str] | Non
         year = props.get(key)
         if year is not None and (type(year) is not int or not FIRST_YEAR <= year <= LAST_YEAR):
             raise PlantError(f"{where}: anno {key} non ammesso ({year!r})")
+    for key in TEXT_FIELDS:
+        text = props.get(key)
+        if text is not None and (type(text) is not str or not 0 < len(text) <= MAX_TEXT or "<" in text):
+            raise PlantError(f"{where}: testo {key} non ammesso ({text!r})")
+    for key, allowed in (("yard", YARDS), ("hsource", HEIGHT_SOURCES)):
+        if key in props and props[key] not in allowed:
+            raise PlantError(f"{where}: {key} non ammesso ({props[key]!r})")
+    for key in ("measured", "official"):
+        if key in props and type(props[key]) is not bool:
+            raise PlantError(f"{where}: {key} non ammesso ({props[key]!r})")
+    area = props.get("area")
+    if area is not None and (type(area) not in (int, float) or area <= 0):
+        raise PlantError(f"{where}: area non ammessa ({area!r})")
     for key in ("h", "base"):
         height = props.get(key)
         if height is not None and not 0 <= height <= MAX_HEIGHT:

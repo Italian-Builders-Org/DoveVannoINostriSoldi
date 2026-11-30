@@ -55,7 +55,7 @@
   "limits": "Altezze del rilievo 2008-2010 o ricostruite; edifici della città attuali in tutti gli anni; nessun importo è collocato sugli impianti.",
   "output": {
     "path": "public/mappe/ilva/stabilimento.json",
-    "bytes": 2036250,
-    "sha256": "05b4819a00b365dcfa4b9054bdfb0020f1d9c1c9d82ae5ce05470314ff69f1c8"
+    "bytes": 2090939,
+    "sha256": "2671a770e3540d28bc7b1c2ad0b2a1f25f36c803ff1a1644759760558b52ceca"
   }
 }

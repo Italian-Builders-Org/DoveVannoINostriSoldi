@@ -37,18 +37,18 @@ def inputs() -> dict:
             "bounds": BOUNDS, "sea": fc(feature()), "islands": fc(feature()), "plant": fc(feature()),
             "roads": fc(feature(line, major=1, name="via")), "rail": fc(feature(line)), "city": fc(feature(h=9, tamburi=1)),
             "zones": fc(feature(zone="yards"), feature(zone="hot")),
-            "factory": fc(feature(kind="shed", h=12, id="1", name="x"), feature(kind="industrial", h=20, id="99")),
+            "factory": fc(feature(kind="shed", h=12, id="1", name="", area=340, hsource="lidar"), feature(kind="industrial", h=20, id="99")),
         },
         "PLANTS": {
             "type": "FeatureCollection", "batteries": ["99"],
-            "features": [feature(kind="furnace", h=84, since=1965, stopped=2026, name="AFO1"), feature(kind="dome", h=40, since=2020)],
+            "features": [feature(kind="furnace", h=84, since=1965, stopped=2026, name="AFO1", group="AFO1", measured=True, internal="x"), feature(kind="dome", h=40, since=2020, yard="ore")],
             "labels": [{"text": "AFO1", "lonlat": [17.2, 40.5], "kind": "unit", "since": 1965}, {"text": "Cokerie", "lonlat": [17.2, 40.5], "kind": "unit"}],
         },
         "RELIEFS": {
             "grid": {"lon0": 17.2, "lat1": 40.515, "dlon": 4.7e-05, "dlat": 3.6e-05},
-            "groups": [{"props": {"kind": "pile", "until": 2019, "tint": "#8a4b2e", "yard": "ore"}, "rows": [[10, 12, 40, 3]]}],
+            "groups": [{"props": {"kind": "pile", "until": 2019, "tint": "#8a4b2e", "yard": "ore", "group": "piles-ore", "measured": True}, "rows": [[10, 12, 40, 3]]}],
         },
-        "PORT": {"concessions": fc(feature(since=1964)), "volumes": fc(feature(kind="conveyor", h=10, base=7))},
+        "PORT": {"concessions": fc(feature(since=1964, name="2° sporgente")), "volumes": fc(feature(kind="conveyor", h=10, base=7))},
     }
 
 
@@ -58,7 +58,10 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(asset["roads"]["features"][0]["properties"], {"major": 1})
         self.assertEqual(len(asset["factory"]["features"]), 1, "coke batteries are drawn once, from the plants")
         self.assertEqual([f["properties"]["kind"] for f in asset["plants"]["features"]], ["furnace", "dome", "conveyor"])
-        self.assertEqual(asset["reliefs"]["groups"], [{"kind": "pile", "until": 2019, "tint": "#8a4b2e", "rows": [[10, 12, 40, 3]]}])
+        self.assertEqual(asset["reliefs"]["groups"], [{"kind": "pile", "until": 2019, "tint": "#8a4b2e", "yard": "ore", "group": "piles-ore", "rows": [[10, 12, 40, 3]]}])
+        self.assertEqual(asset["factory"]["features"][0]["properties"], {"kind": "shed", "h": 12, "area": 340, "hsource": "lidar"}, "an empty name is absent")
+        self.assertEqual(asset["plants"]["features"][0]["properties"], {"kind": "furnace", "h": 84, "since": 1965, "stopped": 2026, "name": "AFO1", "group": "AFO1", "measured": True})
+        self.assertEqual(asset["concessions"]["features"][0]["properties"], {"since": 1964, "name": "2° sporgente"})
         self.assertIn("ODbL", asset["license"])
         self.assertIn("CC BY 4.0", asset["license"])
 
@@ -90,6 +93,18 @@ class BuildTests(unittest.TestCase):
             data = inputs()
             data["PLANTS"]["features"][0]["properties"][key] = value
             with self.subTest(key=key, value=value), self.assertRaises(plant.PlantError):
+                plant.build(data)
+
+    def test_unexpected_text_fails(self) -> None:
+        for key, value in (("name", "<b>AFO1</b>"), ("name", "x" * 81), ("process", 7), ("yard", "gold"), ("measured", "yes"), ("official", 1)):
+            data = inputs()
+            data["PLANTS"]["features"][0]["properties"][key] = value
+            with self.subTest(key=key, value=value), self.assertRaisesRegex(plant.PlantError, key):
+                plant.build(data)
+        for key, value in (("hsource", "guess"), ("area", -1), ("area", "340")):
+            data = inputs()
+            data["GEO"]["factory"]["features"][0]["properties"][key] = value
+            with self.subTest(key=key, value=value), self.assertRaisesRegex(plant.PlantError, key):
                 plant.build(data)
 
     def test_missing_layer_fails(self) -> None:

@@ -18,7 +18,7 @@ their original licenses and attribution requirements.
   under the Open Database License 1.0,
   https://opendatacommons.org/licenses/odbl/1-0/; the LiDAR survey is CC BY 4.0,
   https://creativecommons.org/licenses/by/4.0/;
-- **Changes:** only the fields drawn by the map are kept and coordinates are
+- **Changes:** only the fields drawn or described by the map are kept and coordinates are
   rounded to five decimals.
 
 Attribution: `© OpenStreetMap contributors (ODbL); LiDAR MASE (CC BY 4.0); ilva-timeline.`

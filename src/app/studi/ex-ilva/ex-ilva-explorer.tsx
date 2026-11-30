@@ -1,14 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { ChartDataTable } from "@/components/charts/chart-data-table";
+import { PLANT_EVENTS } from "@/lib/ex-ilva-events";
+import { PLANT_GLOSSARY } from "@/lib/ex-ilva-plant-info";
+import { timeScale } from "@/lib/ex-ilva-timeline";
 import { CATEGORY_LABELS, LEVEL_LABELS, money, type Category, type Item, type Level, type Source, type YearRow } from "@/lib/ex-ilva";
+import { getTheme, subscribeToTheme, type Theme } from "@/lib/theme";
 
 import styles from "./ex-ilva.module.css";
-import { PLANT_LEGEND, PlantMap } from "./plant-map";
+import { PlantMap, plantLegend } from "./plant-map";
 import mapStyles from "./plant-map.module.css";
+import { PlantTimeline } from "./plant-timeline";
 
 type Mode = "paid" | "authorized" | "both";
 type LevelFilter = Level | "all";
@@ -27,11 +32,31 @@ const one = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFr
 const PAID_CATEGORIES: Category[] = ["loans", "equity", "guarantees"];
 const AUTH_CATEGORIES: Category[] = ["loans", "workers", "suppliers", "cleanup", "damages"];
 
-const MAP_FIRST_YEAR = 2012;
+const MAP_FIRST_YEAR = 1955;
+/** The study covers these years: outside them an empty amount means nothing about the money. */
+const STUDY_FIRST_YEAR = 2012;
+const HISTORY = { label: "Linkiesta, 2012", url: "https://www.linkiesta.it/2012/08/la-barbarica-industrializzazione-dellilva-secondo-cederna/" };
+const ERAS = [
+  { from: 1955, short: "Campagna" },
+  { from: 1960, short: "Cantiere" },
+  { from: 1965, short: "Italsider, pubblica" },
+  { from: 1995, short: "Riva" },
+  { from: 2013, short: "Commissari" },
+  { from: 2018, short: "ArcelorMittal" },
+  { from: 2021, short: "Acc. d'Italia" },
+  { from: 2024, short: "Commissari" },
+];
+/** Years in which the model or the study changes: the other years are compressed. */
+const KEY_YEARS = new Set([1955, 1960, 1964, 1965, 1973, 1974, 1975, 1980, 1995, ...Array.from({ length: 15 }, (_, i) => 2012 + i)]);
+const EVENT_YEARS = [...new Set(PLANT_EVENTS.map((e) => e.year))];
+const TICKS = [1955, 1965, 1975, 1995, 2012, 2015, 2018, 2021, 2026];
 /** Who ran the plant, from the year in which the change took effect. */
 const CAMERA_FOCUS = { label: "Servizio studi della Camera", url: "https://temi.camera.it/leg19/temi/la-vicenda-di-ilva-s-p-a.html" };
 const OWNERS: { from: number; label: string; source: { label: string; url: string } }[] = [
-  { from: 2012, label: "Gruppo Riva, dal 1995", source: { label: "Corte dei conti, relazione sull'IRI 1993-1996, p. 56", url: "https://leg13.camera.it/_dati/leg13/lavori/documentiparlamentari/indiceetesti/xv/075t01_RS/00000004.pdf" } },
+  { from: 1955, label: "Prima della fabbrica: uliveti e masserie", source: { label: "M. Gamba, Geotema 72, 2023", url: "https://www.ageiweb.it/geotema/wp-content/uploads/2024/04/72_3_Gamba.pdf" } },
+  { from: 1960, label: "Cantiere dell'IRI-Finsider, dal 9 luglio 1960", source: HISTORY },
+  { from: 1965, label: "Italsider, pubblica, inaugurata il 10 aprile 1965", source: { label: "Archivio Luce", url: "https://patrimonio.archivioluce.com/luce-web/detail/IL5000056140/1/" } },
+  { from: 1995, label: "Gruppo Riva, dal 1995", source: { label: "Corte dei conti, relazione sull'IRI 1993-1996, p. 56", url: "https://leg13.camera.it/_dati/leg13/lavori/documentiparlamentari/indiceetesti/xv/075t01_RS/00000004.pdf" } },
   { from: 2013, label: "Ilva commissariata, da giugno 2013", source: { label: "D.L. 61/2013", url: "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2013-06-04;61" } },
   { from: 2015, label: "Ilva in amministrazione straordinaria, dal 21 gennaio 2015", source: CAMERA_FOCUS },
   { from: 2018, label: "Trasferita ad ArcelorMittal dal 1° novembre 2018", source: { label: "Corte dei conti, rendiconto 2018, p. 88", url: "https://documenti.camera.it/_dati/leg18/lavori/documentiparlamentari/indiceetesti/014/002v02_RS/00000006.pdf" } },
@@ -58,6 +83,7 @@ export function ExIlvaExplorer({
   const [mode, setMode] = useState<Mode>("paid");
   const [year, setYear] = useState<number | null>(null);
   const [mapYear, setMapYear] = useState(2023);
+  const scale = useMemo(() => timeScale(MAP_FIRST_YEAR, observedYear, KEY_YEARS), [observedYear]);
   const [level, setLevel] = useState<LevelFilter>("all");
   const [query, setQuery] = useState("");
   const sourceById = useMemo(() => new Map(sources.map((s) => [s.id, s])), [sources]);
@@ -94,6 +120,23 @@ export function ExIlvaExplorer({
       .sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999) || b.euro - a.euro);
   }, [items, level, query]);
 
+  const theme = useSyncExternalStore<Theme>(subscribeToTheme, getTheme, () => "light");
+  const figureRef = useRef<HTMLElement>(null);
+  const addressTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => {
+    const shared = Number(/^#anno-(\d{4})$/u.exec(window.location.hash)?.[1]);
+    if (!(shared >= MAP_FIRST_YEAR && shared <= observedYear)) return;
+    const frame = requestAnimationFrame(() => {
+      setMapYear(shared);
+      figureRef.current?.scrollIntoView();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [observedYear]);
+  useEffect(() => () => clearTimeout(addressTimer.current), []);
+
+  const events = PLANT_EVENTS.filter((e) => e.year === mapYear);
+  const previousEvent = EVENT_YEARS.findLast((y) => y < mapYear);
+  const nextEvent = EVENT_YEARS.find((y) => y > mapYear);
   const mapRow = byYear.find((r) => r.year === mapYear);
   const sumOf = (row: Partial<Record<Category, number>> | undefined) => Object.values(row ?? {}).reduce((a, v) => a + v, 0);
   const owner = ownerOf(mapYear);
@@ -101,7 +144,11 @@ export function ExIlvaExplorer({
   const mapAuthorized = sumOf(mapRow?.authorized);
   /** The slider, the chart and the list follow one year; the map stops at the last observed one. */
   const pickYear = (next: number) => {
-    setMapYear(Math.min(next, observedYear));
+    const shown = Math.min(next, observedYear);
+    setMapYear(shown);
+    // Browsers limit history changes: the address follows once the year settles.
+    clearTimeout(addressTimer.current);
+    addressTimer.current = setTimeout(() => window.history.replaceState(null, "", `#anno-${shown}`), 400);
     setYear(chartRows.some((r) => Number(r.year) === next) ? next : null);
   };
 
@@ -115,36 +162,58 @@ export function ExIlvaExplorer({
 
   return (
     <div className={styles.explorer}>
-      <figure className={`${styles.figure} ${styles.plantFigure}`} aria-labelledby="fabbrica-caption">
+      <figure ref={figureRef} className={`${styles.figure} ${styles.plantFigure}`} aria-labelledby="fabbrica-caption">
         <figcaption id="fabbrica-caption">
           <strong>Lo stabilimento e i soldi pubblici, anno per anno</strong>
-          <span>sposta il cursore: cambiano la fabbrica, il grafico e le voci</span>
+          <span>trascina il cursore, dal 1955 a oggi: cambia la fabbrica e, dal {STUDY_FIRST_YEAR}, il grafico e le voci · tocca un impianto per sapere che cos&apos;è</span>
         </figcaption>
         <div className={mapStyles.panel} aria-live="polite" data-plant-panel={mapYear}>
           <div>
             <p className={mapStyles.year}>{mapYear}</p>
             <p className={mapStyles.owner}>{owner.label} (<a href={owner.source.url} target="_blank" rel="noreferrer">{owner.source.label}</a>)</p>
           </div>
+          {mapYear < STUDY_FIRST_YEAR ? <p className={mapStyles.owner} data-plant-outside>Lo studio degli importi parte dal {STUDY_FIRST_YEAR}.</p> : (
           <dl className={mapStyles.amounts}>
             <div data-plant-amount="paid"><dt>Versati</dt><dd>{mapPaid ? money(mapPaid) : "nessuna voce"}</dd></div>
             <div data-plant-amount="authorized"><dt>Stanziati per legge</dt><dd>{mapAuthorized ? money(mapAuthorized) : "nessuna voce"}</dd></div>
-          </dl>
+          </dl>)}
         </div>
         <PlantMap year={mapYear} />
-        <label className={mapStyles.slider}>
-          <span>Anno</span>
-          <input type="range" min={MAP_FIRST_YEAR} max={observedYear} step={1} value={mapYear} aria-valuetext={`${mapYear}, ${owner.label}`} onChange={(e) => pickYear(Number(e.target.value))} data-plant-slider />
-        </label>
-        <div className={mapStyles.ticks} aria-hidden="true"><span>{MAP_FIRST_YEAR}</span><span>2019</span><span>{observedYear}</span></div>
+        <PlantTimeline scale={scale} eras={ERAS} ticks={TICKS} marks={EVENT_YEARS} year={mapYear} valueText={`${mapYear}, ${owner.label}`} onYear={pickYear} />
+        <section className={mapStyles.events} aria-label={`Eventi del ${mapYear}`}>
+          <div className={mapStyles.eventSteps}>
+            <button type="button" disabled={previousEvent === undefined} onClick={() => pickYear(previousEvent!)} data-event-step="previous">Evento precedente{previousEvent ? ` (${previousEvent})` : ""}</button>
+            <button type="button" disabled={nextEvent === undefined} onClick={() => pickYear(nextEvent!)} data-event-step="next">Evento successivo{nextEvent ? ` (${nextEvent})` : ""}</button>
+          </div>
+          {events.length === 0 ? <p className={mapStyles.owner}>Nessun evento in elenco per il {mapYear}.</p> : (
+            <ul>
+              {events.map((e) => (
+                <li key={e.title} data-plant-event>
+                  <small>{e.date}</small>
+                  <strong>{e.title}</strong>
+                  <p>{e.text} <a href={e.source.url} target="_blank" rel="noreferrer">{e.source.label}</a></p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
         <ul className={mapStyles.legend} aria-label="Legenda della mappa" data-plant-legend>
-          {PLANT_LEGEND.map((entry) => (
+          {plantLegend(mapYear, theme).map((entry) => (
             <li key={entry.label}><span style={{ background: entry.color }} aria-hidden="true" />{entry.label}</li>
           ))}
         </ul>
+        <details className={mapStyles.glossary}>
+          <summary>Che cosa sono gli impianti</summary>
+          <dl>
+            {Object.entries(PLANT_GLOSSARY).map(([kind, [name, text]]) => <div key={kind}><dt>{name}</dt><dd>{text}</dd></div>)}
+          </dl>
+        </details>
         <p className={mapStyles.note}>
-          Modello semplificato: le altezze misurate sono del 2008-2010 e alcune sono ricostruite; la città è quella di oggi in tutti gli anni. Le date di
+          Modello semplificato: le altezze misurate sono del 2008-2010 e alcune sono ricostruite; la città è quella di oggi in tutti gli anni e
+          l&apos;estensione dello stabilimento è quella attuale già dal 1965. Le date di
           coperture e altoforni sono spiegate nel <a href="https://ilva-timeline.vercel.app/methods.html#plants" target="_blank" rel="noreferrer">metodo di ilva-timeline</a>;
           lo spegnimento del 2026, cominciato a novembre, viene dalla <a href="https://www.avvenire.it/ex-ilva-al-via-le-operazioni-di-spegnimento-degli-altoforni_115212" target="_blank" rel="noreferrer">stampa</a>.
+          Polveri e fumo sono un&apos;animazione illustrativa: seguono i venti da nord-ovest e la produzione di acciaio, ma non misurano nulla.
           Gli importi non hanno un luogo nello stabilimento, quindi la mappa non li distribuisce sugli impianti.
         </p>
       </figure>

@@ -115,6 +115,33 @@ export const ICON_PATHS = {
   "book-open": [openBook, "M12 6.5v14"],
   chat: [bubble, "M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"],
   bus: BUS_PATHS,
+
+  // Actions (assistant, tables, downloads)
+  plus: ["M12 5v14", "M5 12h14"],
+  check: ["M5 12.5 9.5 17 19 7.5"],
+  edit: ["M14.5 5.5 18.5 9.5", "M16.5 3.5 20.5 7.5 9 19H5v-4Z"],
+  copy: [
+    "M9.5 8.5h8A1.5 1.5 0 0 1 19 10v8.5a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 8 18.5V10a1.5 1.5 0 0 1 1.5-1.5Z",
+    "M16 8.5v-3A1.5 1.5 0 0 0 14.5 4h-8A1.5 1.5 0 0 0 5 5.5V14a1.5 1.5 0 0 0 1.5 1.5H8",
+  ],
+  refresh: ["M19.5 12a7.5 7.5 0 0 1-13.2 4.9", "M4.5 12a7.5 7.5 0 0 1 13.2-4.9", "M18 3.5v4h-4", "M6 20.5v-4h4"],
+  download: ["M12 4v11", "M7.5 10.5 12 15l4.5-4.5", "M4.5 19.5h15"],
+  stop: ["M8 6.5h8A1.5 1.5 0 0 1 17.5 8v8a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 16V8A1.5 1.5 0 0 1 8 6.5Z"],
+  // Three quarters of a ring: rotated by CSS while something loads.
+  loader: ["M12 3.5a8.5 8.5 0 1 0 8.5 8.5"],
+  paperclip: ["M19 11.5 11.8 18.7a4.5 4.5 0 0 1-6.4-6.4L13 4.7a3 3 0 0 1 4.25 4.25l-7.4 7.4a1.5 1.5 0 0 1-2.1-2.1l6.8-6.8"],
+  mic: ["M9 6a3 3 0 0 1 6 0v5.5a3 3 0 0 1-6 0Z", "M5.5 11a6.5 6.5 0 0 0 13 0", "M12 17.5V21"],
+  key: [circle(8, 15.5, 4.5), "M11.25 12.25 19.5 4", "M16.5 7l2.5 2.5", "M14 9.5l2 2"],
+  file: [
+    "M14 3.5H7.5A1.5 1.5 0 0 0 6 5v14a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 19V7.5Z",
+    "M14 3.5V7a.5.5 0 0 0 .5.5H18",
+    "M9 12h6M9 15.5h4",
+  ],
+  // A torn-edge receipt: euro amounts listed on a slip.
+  receipt: ["M6 3.5h12v17l-3-1.75-3 1.75-3-1.75-3 1.75Z", "M9 8h6M9 11.5h6M9 15h3.5"],
+  "chart-line": ["M4 4v16h16", "M7.5 15l3.5-4.5 3 2.5 4.5-6"],
+  "chat-plus": [bubble, "M12 7.75v5.5M9.25 10.5h5.5"],
+  alert: ["M10.7 4.75a1.5 1.5 0 0 1 2.6 0l7.4 13A1.5 1.5 0 0 1 19.4 20H4.6a1.5 1.5 0 0 1-1.3-2.25Z", "M12 9.5v4.5", "M12 16.75h.01"],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IconName = keyof typeof ICON_PATHS;

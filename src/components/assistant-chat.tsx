@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Add01Icon, BookOpen01Icon, BubbleChatAddIcon, Building03Icon, Cancel01Icon, ChartLineData01Icon, Coins01Icon, Edit02Icon, Invoice01Icon, Key01Icon, Mic01Icon, StopIcon, Copy01Icon, RefreshIcon, Tick02Icon, ArrowDown01Icon, Attachment01Icon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/icons";
 import { AI_MAX_HISTORY_CHARS, AI_MAX_HISTORY_MESSAGES, AI_MAX_PROMPT_CHARS, AI_PROVIDERS, type AiAnswer, type AiConnection, type AiMessage, type AiResponse } from "@/lib/assistant/byok-contracts";
 import { FREE_MODEL } from "@/lib/assistant/free-contracts";
 import { useAssistantQuota } from "@/components/use-assistant-quota";
@@ -24,10 +23,10 @@ import { useAssistantVoice } from "@/components/use-assistant-voice";
 import styles from "@/app/assistente/assistant.module.css";
 
 const EXAMPLES = [
-  { label: "Pagamenti dei Comuni", source: "SIOPE", detail: "Pagamenti di cassa dei Comuni", command: "pagamenti", icon: Coins01Icon, prompt: "Quanto hanno speso i Comuni nel 2025?" },
-  { label: "Redditi dichiarati", source: "MEF", detail: "Dichiarazioni dei redditi IRPEF", command: "redditi", icon: Invoice01Icon, prompt: "Qual è l’imposta netta dichiarata in Calabria nel 2024?" },
-  { label: "Bilancio dello Stato", source: "RGS", detail: "Pagamenti delle amministrazioni centrali", command: "stato", icon: Building03Icon, prompt: "Quanto ha speso lo Stato nel 2025?" },
-  { label: "Confronta due anni", source: "SIOPE", detail: "Variazione tra annualità complete", command: "confronta", icon: ChartLineData01Icon, prompt: "Come sono cambiati i pagamenti dei Comuni tra il 2024 e il 2025?" },
+  { label: "Pagamenti dei Comuni", source: "SIOPE", detail: "Pagamenti di cassa dei Comuni", command: "pagamenti", icon: "coins", prompt: "Quanto hanno speso i Comuni nel 2025?" },
+  { label: "Redditi dichiarati", source: "MEF", detail: "Dichiarazioni dei redditi IRPEF", command: "redditi", icon: "receipt", prompt: "Qual è l’imposta netta dichiarata in Calabria nel 2024?" },
+  { label: "Bilancio dello Stato", source: "RGS", detail: "Pagamenti delle amministrazioni centrali", command: "stato", icon: "building", prompt: "Quanto ha speso lo Stato nel 2025?" },
+  { label: "Confronta due anni", source: "SIOPE", detail: "Variazione tra annualità complete", command: "confronta", icon: "chart-line", prompt: "Come sono cambiati i pagamenti dei Comuni tra il 2024 e il 2025?" },
 ] as const;
 const MAX_TURNS = 12;
 /** Plain text for the clipboard: Markdown links become their label, site pages and sources absolute URLs. */
@@ -304,9 +303,9 @@ export function AssistantChat() {
         <h1 className={styles.toolbarTitle}>Assistente</h1>
         <div className={styles.toolbarActions}>
           {/* Only a conversation has something to reset: the toolbar does not change while typing a first question. */}
-          {hasConversation ? <button type="button" className={styles.newChat} aria-label="Nuova chat" title="Nuova chat" onClick={reset}><HugeiconsIcon icon={BubbleChatAddIcon} size={18} strokeWidth={1.7} aria-hidden="true" /><span>Nuova chat</span></button> : null}
+          {hasConversation ? <button type="button" className={styles.newChat} aria-label="Nuova chat" title="Nuova chat" onClick={reset}><Icon name="chat-plus" size={18} strokeWidth={1.7} aria-hidden="true" /><span>Nuova chat</span></button> : null}
           <button ref={providerButton} type="button" className={styles.providerButton} data-connected={Boolean(connection)} onClick={() => setSettings(true)} aria-haspopup="dialog" title={connection ? undefined : "Usa la tua chiave AI"} aria-label={connection ? `Impostazioni AI: ${AI_PROVIDERS[connection.provider].label}, ${connection.model}` : "Usa la tua chiave AI"}>
-            <HugeiconsIcon icon={Key01Icon} size={17} aria-hidden="true" /><span>{connection ? AI_PROVIDERS[connection.provider].label : "La tua chiave AI"}</span>
+            <Icon name="key" size={17} aria-hidden="true" /><span>{connection ? AI_PROVIDERS[connection.provider].label : "La tua chiave AI"}</span>
           </button>
         </div>
       </header>
@@ -336,8 +335,8 @@ export function AssistantChat() {
                       <div><button type="button" onClick={() => setEditing(null)}>Annulla modifica</button><button type="submit" disabled={!editing.value.trim() || editing.value.length > AI_MAX_PROMPT_CHARS || loading}>Invia modifica</button></div>
                     </form> : <><div className={styles.userMessage}><span className={styles.srOnly}>Tu: </span>{turn.prompt}</div>
                     <div className={styles.messageActions}>
-                      <button type="button" aria-label="Copia domanda" title={copied === `user-${turn.id}` ? "Copiato" : "Copia domanda"} onClick={() => void copyText(turn.prompt, `user-${turn.id}`)}><HugeiconsIcon icon={copied === `user-${turn.id}` ? Tick02Icon : Copy01Icon} size={17} aria-hidden="true" /></button>
-                      <button type="button" aria-label="Modifica domanda" title="Modifica domanda" disabled={loading} onClick={() => setEditing({ id: turn.id, value: turn.prompt })}><HugeiconsIcon icon={Edit02Icon} size={17} aria-hidden="true" /></button>
+                      <button type="button" aria-label="Copia domanda" title={copied === `user-${turn.id}` ? "Copiato" : "Copia domanda"} onClick={() => void copyText(turn.prompt, `user-${turn.id}`)}><Icon name={copied === `user-${turn.id}` ? "check" : "copy"} size={17} aria-hidden="true" /></button>
+                      <button type="button" aria-label="Modifica domanda" title="Modifica domanda" disabled={loading} onClick={() => setEditing({ id: turn.id, value: turn.prompt })}><Icon name="edit" size={17} aria-hidden="true" /></button>
                     </div></>}
                   </div>
                   <div className={styles.assistantMessage} data-assistant-reply aria-live={loading && !turn.response ? "off" : "polite"} aria-busy={!turn.response && !turn.stopped}>
@@ -347,8 +346,8 @@ export function AssistantChat() {
                     {turn.contextReduced ? <p className={styles.contextNotice}>I nuovi allegati superano il limite del contesto: i file dei messaggi più vecchi non sono inclusi in questa risposta. Per confrontarli, riallega insieme i file utili (massimo 3).</p> : null}
                     {turn.response ? <AssistantAiReply response={turn.response} /> : turn.partial ? <div className={styles.aiText} data-streaming={!turn.stopped}><AssistantMarkdown text={turn.partial} streaming />{turn.stopped ? <p className={styles.status}>Risposta interrotta.</p> : null}</div> : !turn.stopped && turn.activities?.some((item) => item.id === "attachments" || item.id.startsWith("query-")) ? null : <p className={styles.status}>{turn.stopped ? "Ricerca interrotta." : <><span className={styles.workingDot} />Preparo la ricerca…</>}</p>}
                     {turn.response || turn.stopped ? <div className={styles.messageActions}>
-                      {turn.response?.ok ? <button type="button" aria-label="Copia risposta" title={copied === `assistant-${turn.id}` ? "Copiato" : "Copia risposta"} onClick={() => { if (turn.response?.ok) void copyText(copyableAnswer(turn.response), `assistant-${turn.id}`); }}><HugeiconsIcon icon={copied === `assistant-${turn.id}` ? Tick02Icon : Copy01Icon} size={17} aria-hidden="true" /></button> : null}
-                      <button type="button" aria-label="Rigenera risposta" title={`Rigenera risposta; sostituisce anche i messaggi successivi${connection ? "" : " e usa una domanda gratuita"}`} disabled={loading} onClick={() => void ask(turn.prompt, turn.id)}><HugeiconsIcon icon={RefreshIcon} size={17} aria-hidden="true" /></button>
+                      {turn.response?.ok ? <button type="button" aria-label="Copia risposta" title={copied === `assistant-${turn.id}` ? "Copiato" : "Copia risposta"} onClick={() => { if (turn.response?.ok) void copyText(copyableAnswer(turn.response), `assistant-${turn.id}`); }}><Icon name={copied === `assistant-${turn.id}` ? "check" : "copy"} size={17} aria-hidden="true" /></button> : null}
+                      <button type="button" aria-label="Rigenera risposta" title={`Rigenera risposta; sostituisce anche i messaggi successivi${connection ? "" : " e usa una domanda gratuita"}`} disabled={loading} onClick={() => void ask(turn.prompt, turn.id)}><Icon name="refresh" size={17} aria-hidden="true" /></button>
                     </div> : null}
                   </div>
                 </div>
@@ -361,19 +360,19 @@ export function AssistantChat() {
         </div>}
 
         <div className={styles.composerArea} ref={composerArea}>
-          {hasConversation && awayFromBottom ? <button type="button" className={styles.jumpLatest} aria-label="Vai in fondo alla conversazione" title="Vai in fondo alla conversazione" onClick={() => { followBottom.current = true; setAwayFromBottom(false); scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); }}><HugeiconsIcon icon={ArrowDown01Icon} size={16} aria-hidden="true" /><span>Vai in fondo</span></button> : null}
+          {hasConversation && awayFromBottom ? <button type="button" className={styles.jumpLatest} aria-label="Vai in fondo alla conversazione" title="Vai in fondo alla conversazione" onClick={() => { followBottom.current = true; setAwayFromBottom(false); scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); }}><Icon name="chevron-down" size={16} aria-hidden="true" /><span>Vai in fondo</span></button> : null}
           <div className={styles.composerAnchor} ref={composer}>
             {menu && menu !== "add" ? <div className={styles.optionMenu} id="assistant-options" role="listbox" aria-label={menu === "sources" ? "Domande dalle fonti" : "Scorciatoie"}>
               <p>{menu === "sources" ? "Scegli una domanda dalla fonte" : "Inizia da una domanda"}</p>
               {options.length ? options.map((option, index) => <button type="button" role="option" aria-selected={activeOption === index} id={`assistant-option-${index}`} key={option.command} className={styles.option} onMouseEnter={() => setActiveOption(index)} onClick={() => chooseExample(option.prompt)}>
-                <HugeiconsIcon icon={option.icon} size={20} strokeWidth={1.6} aria-hidden="true" />
+                <Icon name={option.icon} size={20} strokeWidth={1.6} aria-hidden="true" />
                 <span><strong>{menu === "sources" ? option.source : `/${option.command}`}</strong><small>{menu === "sources" ? option.detail : option.label}</small></span>
                 <span className={styles.optionArrow} aria-hidden="true">↵</span>
               </button>) : <p className={styles.noOptions}>Nessun esempio per questa ricerca.</p>}
             </div> : null}
             {menu === "add" ? <div className={styles.optionMenu} id="assistant-add-menu" role="group" aria-label="Aggiungi alla domanda">
-              <button type="button" className={styles.option} onClick={() => { setMenu(null); if (attachments.items.length >= ATTACHMENT_MAX_FILES) attachments.notifyLimit(); else fileInput.current?.click(); }}><HugeiconsIcon icon={Attachment01Icon} size={20} aria-hidden="true" /><span><strong>Allega file o immagini</strong><small>PDF, Word, Excel e testo · fino a 8 file, 10 MB ciascuno</small></span></button>
-              <button type="button" className={styles.option} onClick={() => { setMenu("sources"); setQuery(""); setActiveOption(0); input.current?.focus(); }}><HugeiconsIcon icon={BookOpen01Icon} size={20} aria-hidden="true" /><span><strong>Fonti ed esempi</strong><small>Inizia dai dataset del sito</small></span></button>
+              <button type="button" className={styles.option} onClick={() => { setMenu(null); if (attachments.items.length >= ATTACHMENT_MAX_FILES) attachments.notifyLimit(); else fileInput.current?.click(); }}><Icon name="paperclip" size={20} aria-hidden="true" /><span><strong>Allega file o immagini</strong><small>PDF, Word, Excel e testo · fino a 8 file, 10 MB ciascuno</small></span></button>
+              <button type="button" className={styles.option} onClick={() => { setMenu("sources"); setQuery(""); setActiveOption(0); input.current?.focus(); }}><Icon name="book-open" size={20} aria-hidden="true" /><span><strong>Fonti ed esempi</strong><small>Inizia dai dataset del sito</small></span></button>
             </div> : null}
             <input ref={fileInput} type="file" accept={ATTACHMENT_ACCEPT} multiple className={styles.srOnly} tabIndex={-1} aria-label="Scegli gli allegati" onChange={(event) => { attachments.add(Array.from(event.target.files ?? [])); event.target.value = ""; input.current?.focus({ preventScroll: true }); }} />
             <form className={styles.composer} onSubmit={submit} data-dragging={dragging}
@@ -402,15 +401,15 @@ export function AssistantChat() {
                   aria-activedescendant={menu && options[activeOption] ? `assistant-option-${activeOption}` : undefined} aria-haspopup="listbox" />
                 <div className={styles.composerControls}>
                   <button type="button" className={styles.iconButton} disabled={voice.busy || loading} aria-label="Aggiungi allegati e fonti" aria-expanded={menu === "add"} aria-controls="assistant-add-menu" title="Aggiungi allegati e fonti" onClick={() => setMenu(menu === "add" ? null : "add")}>
-                    <HugeiconsIcon icon={Add01Icon} size={23} strokeWidth={1.6} aria-hidden="true" />
+                    <Icon name="plus" size={23} strokeWidth={1.6} aria-hidden="true" />
                   </button>
-                  {attachments.items.length ? <span key={attachments.items.length} className={styles.attachmentCount} data-full={attachments.items.length === ATTACHMENT_MAX_FILES} aria-label={`Allegati: ${attachments.items.length} di ${ATTACHMENT_MAX_FILES}`}><HugeiconsIcon icon={Attachment01Icon} size={13} aria-hidden="true" />{attachments.items.length}/{ATTACHMENT_MAX_FILES}</span> : null}
+                  {attachments.items.length ? <span key={attachments.items.length} className={styles.attachmentCount} data-full={attachments.items.length === ATTACHMENT_MAX_FILES} aria-label={`Allegati: ${attachments.items.length} di ${ATTACHMENT_MAX_FILES}`}><Icon name="paperclip" size={13} aria-hidden="true" />{attachments.items.length}/{ATTACHMENT_MAX_FILES}</span> : null}
                   <span id="assistant-count" className={styles.count} data-overflow={tooLong}>{draft.length >= AI_MAX_PROMPT_CHARS * .8 ? `${draft.length}/${AI_MAX_PROMPT_CHARS}` : ""}</span>
                   <button type="button" className={`${styles.iconButton} ${styles.microphone}`} data-recording={voice.active} disabled={loading || voice.voice?.status === "checking" || voice.voice?.status === "installing" || voice.voice?.status === "stopping"}
                     aria-label={voice.active ? "Termina dettatura" : "Detta la domanda"} aria-pressed={voice.active} title={voice.active ? "Termina dettatura" : "Detta la domanda"} onClick={voice.start}>
-                    <HugeiconsIcon icon={voice.active ? StopIcon : Mic01Icon} size={22} strokeWidth={1.8} aria-hidden="true" />
+                    <Icon name={voice.active ? "stop" : "mic"} size={22} strokeWidth={1.8} aria-hidden="true" />
                   </button>
-                  {loading ? <button type="button" className={styles.send} aria-label="Interrompi ricerca" title="Interrompi ricerca" onClick={stop}><HugeiconsIcon icon={StopIcon} size={21} strokeWidth={1.9} aria-hidden="true" /></button>
+                  {loading ? <button type="button" className={styles.send} aria-label="Interrompi ricerca" title="Interrompi ricerca" onClick={stop}><Icon name="stop" size={21} strokeWidth={1.9} aria-hidden="true" /></button>
                     : <button type="submit" className={styles.send} disabled={!draft.trim() || tooLong || voice.busy || atLimit || attachments.blocked} aria-label="Invia domanda" title="Invia domanda"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="square" strokeLinejoin="miter" /></svg></button>}
                 </div>
               </div>
@@ -422,7 +421,7 @@ export function AssistantChat() {
                   {voice.active ? <small>Dettatura locale · massimo 30 secondi · invio manuale</small> : null}
                 </div>
                 {voice.voice.status === "downloadable" ? <button type="button" className={styles.inlineAction} onClick={async () => { await voice.install(); input.current?.focus(); }}>Scarica italiano</button> : null}
-                <button type="button" className={styles.iconButton} aria-label={voice.active ? "Annulla dettatura" : "Chiudi messaggio voce"} title={voice.active ? "Annulla dettatura" : "Chiudi"} onClick={() => { if (voice.active) voice.cancel(); else voice.close(); input.current?.focus(); }}><HugeiconsIcon icon={Cancel01Icon} size={18} aria-hidden="true" /></button>
+                <button type="button" className={styles.iconButton} aria-label={voice.active ? "Annulla dettatura" : "Chiudi messaggio voce"} title={voice.active ? "Annulla dettatura" : "Chiudi"} onClick={() => { if (voice.active) voice.cancel(); else voice.close(); input.current?.focus(); }}><Icon name="close" size={18} aria-hidden="true" /></button>
               </div> : null}
             </form>
           </div>
@@ -430,7 +429,7 @@ export function AssistantChat() {
           {tooLong ? <p id="assistant-prompt-limit" className={styles.draftError} role="alert">Massimo 8.000 caratteri. Rimuovine {integer(draft.length - AI_MAX_PROMPT_CHARS)} per inviare.</p> : null}
           {atLimit ? <p className={styles.draftError}>Hai raggiunto il limite di questa conversazione. Apri una nuova chat per continuare.</p> : null}
           {!hasConversation ? <div className={styles.suggestions} aria-label="Domande di esempio">
-            {EXAMPLES.map((example) => <button key={example.label} type="button" onClick={() => chooseExample(example.prompt)} disabled={voice.busy}><HugeiconsIcon icon={example.icon} size={17} strokeWidth={1.6} aria-hidden="true" /><span>{example.prompt}</span></button>)}
+            {EXAMPLES.map((example) => <button key={example.label} type="button" onClick={() => chooseExample(example.prompt)} disabled={voice.busy}><Icon name={example.icon} size={17} strokeWidth={1.6} aria-hidden="true" /><span>{example.prompt}</span></button>)}
           </div> : null}
           {hasConversation ? null : quotaLine}
           <p className={voice.active || (!connection && free.quota && !free.quota.available) ? styles.composerHint : styles.srOnly} id="assistant-help">{voice.active ? "Premi il microfono per terminare." : connection ? `${AI_PROVIDERS[connection.provider].label} · L’AI può commettere errori.` : free.quota?.available ? "Anche gli invii interrotti consumano una domanda." : "Le domande gratuite non sono disponibili: usa la tua chiave AI per iniziare."}</p>
@@ -447,7 +446,7 @@ export function AssistantChat() {
       {preview ? <AssistantAttachmentPreview file={preview} onClose={() => { setPreview(null); requestAnimationFrame(() => { if (previewTrigger.current?.isConnected) previewTrigger.current.focus({ preventScroll: true }); else input.current?.focus(); }); }} /> : null}
       <span className={styles.srOnly} role="status">{copied ? "Testo copiato" : copyError ? "Copia non disponibile: seleziona il testo e copialo manualmente." : loading ? "L’assistente sta rispondendo" : ""}</span>
       {info ? <div className={styles.infoPanel} id="assistant-info" role="region" aria-label="Come funziona l’assistente">
-        <button type="button" className={styles.iconButton} aria-label="Chiudi informazioni" onClick={() => setInfo(false)}><HugeiconsIcon icon={Cancel01Icon} size={18} aria-hidden="true" /></button>
+        <button type="button" className={styles.iconButton} aria-label="Chiudi informazioni" onClick={() => setInfo(false)}><Icon name="close" size={18} aria-hidden="true" /></button>
         <h2>Dati e conversazione</h2>
         <p>Usa le domande gratuite con Regolo oppure collega la tua chiave: il modello consulta i dataset del sito attraverso ricerche validate e può commettere errori. Controlla sempre periodo, fonti e limiti.</p>
         <p>La conversazione resta nella memoria di questa pagina. “Nuova chat” la svuota. La voce usa il riconoscimento locale nei browser compatibili: nessun audio viene inviato a DVNS.</p>

@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Cancel01Icon, ArrowDown01Icon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/icons";
 import { AI_KEY_PATTERN, AI_MODEL_PATTERN, AI_PROVIDERS, type AiConnection, type AiProvider, type AiReasoning } from "@/lib/assistant/byok-contracts";
 import styles from "@/app/assistente/assistant.module.css";
 
@@ -41,7 +40,7 @@ export function AssistantProviderSettings({ connection, onSave, onClose }: {
   }
   return <dialog ref={dialog} className={styles.providerDialog} aria-labelledby="assistant-provider-title"
     onCancel={(event) => { event.preventDefault(); onClose(); }}>
-    <button type="button" className={styles.iconButton} aria-label="Chiudi impostazioni AI" onClick={onClose}><HugeiconsIcon icon={Cancel01Icon} size={20} aria-hidden="true" /></button>
+    <button type="button" className={styles.iconButton} aria-label="Chiudi impostazioni AI" onClick={onClose}><Icon name="close" size={20} aria-hidden="true" /></button>
     <h2 id="assistant-provider-title">Servizio AI personale</h2>
     <form onSubmit={save} autoComplete="off">
       <label htmlFor="assistant-provider">Provider</label>
@@ -49,7 +48,7 @@ export function AssistantProviderSettings({ connection, onSave, onClose }: {
       <select id="assistant-provider" value={provider} onChange={(event) => changeProvider(event.target.value as AiProvider)}>
         {Object.entries(AI_PROVIDERS).map(([id, entry]) => <option key={id} value={id}>{entry.label}</option>)}
       </select>
-      <HugeiconsIcon icon={ArrowDown01Icon} size={18} aria-hidden="true" />
+      <Icon name="chevron-down" size={18} aria-hidden="true" />
       </div>
       <label htmlFor="assistant-model">Modello</label>
       <input id="assistant-model" list="assistant-models" value={model} maxLength={120} onChange={(event) => setModel(event.target.value)} autoComplete="off" spellCheck={false} required />
@@ -61,7 +60,7 @@ export function AssistantProviderSettings({ connection, onSave, onClose }: {
           <select id="assistant-reasoning" value={reasoning} onChange={(event) => setReasoning(event.target.value as AiReasoning)}>
             <option value="auto">Automatica</option><option value="none">Rapida</option><option value="medium">Approfondita</option>
           </select>
-          <HugeiconsIcon icon={ArrowDown01Icon} size={18} aria-hidden="true" />
+          <Icon name="chevron-down" size={18} aria-hidden="true" />
         </div>
         <small>Automatica adatta l’analisi alla domanda. Approfondita può richiedere più tempo e consumi.</small>
       </> : null}

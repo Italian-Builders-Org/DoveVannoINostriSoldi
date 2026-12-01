@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowDown01Icon, Tick02Icon, Loading03Icon, File01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/icons";
 import type { AiActivity } from "@/lib/assistant/activity-contracts";
 import styles from "@/app/assistente/assistant.module.css";
 
@@ -21,7 +20,7 @@ function ActivityRow({ item, active }: { item: AiActivity; active: boolean }) {
   }, []);
   return <li ref={row} className={styles.activityRow} data-running={active && item.status === "running"}>
     <div><span className={styles.activityDot} /><span className={styles.activityLabel}>{item.label}</span></div>
-    {item.resources?.length ? <div className={styles.activityResources}>{item.resources.map((resource, index) => <span key={index}><HugeiconsIcon icon={File01Icon} size={12} aria-hidden="true" /><span>{resource}</span></span>)}</div> : null}
+    {item.resources?.length ? <div className={styles.activityResources}>{item.resources.map((resource, index) => <span key={index}><Icon name="file" size={12} aria-hidden="true" /><span>{resource}</span></span>)}</div> : null}
   </li>;
 }
 
@@ -35,9 +34,9 @@ export function AssistantActivity({ activities, active, stopped, startedAt, fini
   const elapsed = SECONDS.format(Math.max(0, ((finishedAt ?? now) - startedAt) / 1000));
   return <div className={styles.activity} data-assistant-activity data-active={active}>
     <button type="button" className={styles.activitySummary} aria-expanded={open} onClick={() => setExpanded(!expanded)} disabled={active}>
-      <HugeiconsIcon icon={active ? Loading03Icon : stopped ? Cancel01Icon : Tick02Icon} size={15} aria-hidden="true" />
+      <Icon name={active ? "loader" : stopped ? "close" : "check"} size={15} aria-hidden="true" />
       {/* The datasets are named once, under "Fonti"; the timer only shows while the search runs or when it stopped. */}
-      <span>{active ? "Consulto i dati" : stopped ? "Ricerca interrotta" : "Dati consultati"}</span>{active || stopped ? <time>{elapsed}</time> : null}<HugeiconsIcon icon={ArrowDown01Icon} size={14} aria-hidden="true" />
+      <span>{active ? "Consulto i dati" : stopped ? "Ricerca interrotta" : "Dati consultati"}</span>{active || stopped ? <time>{elapsed}</time> : null}<Icon name="chevron-down" size={14} aria-hidden="true" />
     </button>
     <div className={styles.activityBody} data-open={open} aria-hidden={!open} inert={!open}><ol>
       {activities.map((item) => <ActivityRow key={item.id} item={item} active={active} />)}

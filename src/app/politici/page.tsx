@@ -9,6 +9,7 @@ import { readAtlasState, longDate } from "./atlas-model";
 import { RepubblicaGraph } from "./repubblica-graph";
 import styles from "./politici.module.css";
 import { BrandMark } from "@/components/brand-mark";
+import { Icon } from "@/components/icons";
 
 export const metadata: Metadata = {
   title: "Atlante della politica italiana",
@@ -83,9 +84,9 @@ export default async function PoliticiPage({ searchParams }: PoliticiPageProps) 
         <Link className={styles.immersiveHomeLink} href="/politici/europa" data-europa-entry="">
           Eurodeputati
         </Link>
-        {/* Same back link as the Comuni bar: arrow and words, the arrow alone on phones. */}
+        {/* Back to the site: the site's chevron and words, the chevron alone on phones. */}
         <SitePageLink className={`${styles.immersiveHomeLink} ${styles.backLink}`} href="/" aria-label="Torna al sito DoveVannoINostriSoldi">
-          <span aria-hidden="true">←</span>
+          <Icon name="chevron-left" size={20} />
           <span className={styles.homeLinkLabel}>Torna al sito</span>
         </SitePageLink>
         <ThemeToggle />

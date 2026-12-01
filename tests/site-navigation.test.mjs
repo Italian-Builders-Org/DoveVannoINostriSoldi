@@ -108,9 +108,8 @@ test("supporters page lists the current acknowledgements", async () => {
     readFile(new URL("../src/lib/site.ts", import.meta.url), "utf8"),
     readFile(new URL("../src/app/globals.css", import.meta.url), "utf8"),
   ]);
-  assert.match(supporters, /regolo\.ai/);
-  assert.match(supporters, /mantoventure\.com/);
-  assert.match(supporters, /italianbuilders\.co/);
+  // Plain substring checks on page source (not URL matching).
+  for (const host of ["regolo.ai", "mantoventure.com", "italianbuilders.co"]) assert.ok(supporters.includes(host), host);
   assert.match(supporters, /modello GLM/);
   assert.match(supporters, /INDIVIDUAL_SUPPORTERS/);
   assert.match(page, /SITE_SUPPORTERS/);
@@ -140,7 +139,7 @@ test("supporters page lists the current acknowledgements", async () => {
   assert.match(globals, /\.footer-social ul \{/);
   assert.match(globals, /\.footer-social \.footer-link \{[\s\S]*?min-height:\s*44px/);
   assert.match(globals, /\.footer-backer \{/);
-  assert.doesNotMatch(footer, /cdnjs\.buymeacoffee\.com/);
+  assert.ok(!footer.includes("cdnjs.buymeacoffee.com"), "no third-party widget script in the footer");
   assert.match(navigationSource, /href: "\/supporter", label: "Chi ci sostiene"/);
 });
 

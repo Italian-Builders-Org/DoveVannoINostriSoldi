@@ -179,39 +179,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Five figures on one row; two per row on small screens, the last one spanning
-   the row, so no cell is left alone. Lines are the 1px gap, right at any wrap. */
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 1px;
-  margin: 0;
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-neutral-300);
-}
-
-.metrics > div {
-  min-width: 0;
-  padding: var(--space-4);
-  background: var(--color-neutral-100);
-}
+/* Five figures on one row; the shared .stat-strip handles labels, values,
+   alignment and the two-column wrap on smaller screens. */
+.metrics:global(.stat-strip) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
 @media (max-width: 900px) {
-  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .metrics > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
-}
-
-.metrics dt {
-  margin: 0;
-  color: var(--color-neutral-700);
-  font-size: var(--text-xs);
-}
-
-.metrics dd {
-  margin: 6px 0 0;
-  font-size: var(--text-3xl);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  .metrics:global(.stat-strip) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .breakdown {
@@ -326,7 +299,7 @@
     height: 260px;
   }
 
-  .metrics {
+  .metrics:global(.stat-strip) {
     grid-template-columns: 1fr;
   }
 

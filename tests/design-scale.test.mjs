@@ -205,3 +205,35 @@ test("every exclusive choice (year, metric, view) is the one global segmented co
     assert.doesNotMatch(css, /(metricSelector|viewSelector|yearFilter)[^{]*\{[^}]*(background|padding|min-height)/, `${file} restyles its own selector`);
   }
 });
+
+test("figures read the same everywhere: caps label, value aligned across the row even when a label wraps", async () => {
+  // Critics: KPI values sat at different heights when one label wrapped to two lines, and
+  // Busta paga and Governi labelled their figures in sentence case unlike every other strip.
+  assert.match(globals, /\.stat-strip > div \{[^}]*grid-template-rows: subgrid;/);
+  const paycheck = await readFile(new URL("../src/app/busta-paga/paycheck-counter.tsx", import.meta.url), "utf8");
+  assert.match(paycheck, /<dl className=\{`stat-strip \$\{styles\.metrics\}`\}>/);
+  const governi = await readFile(new URL("../src/app/governi/government-scorecard.module.css", import.meta.url), "utf8");
+  const label = governi.match(/\n\.heroPillars span \{([^}]*)\}/)?.[1] ?? "";
+  assert.match(label, /text-transform: uppercase;/);
+  assert.match(label, /letter-spacing: var\(--tracking-caps\);/);
+  assert.match(label, /font-size: var\(--font-size-caption\);/);
+});
+
+test("the scorecard index sits outside the score card, like on every other long page", async () => {
+  const page = await readFile(new URL("../src/app/governi/_components/government-scorecard-page.tsx", import.meta.url), "utf8");
+  const hero = page.slice(page.indexOf("<section className={styles.hero}"), page.indexOf("</section>", page.indexOf("<section className={styles.hero}")));
+  assert.doesNotMatch(hero, /page-index/);
+  assert.match(page, /<\/section>[\s\S]*className="page-index" aria-label="Approfondimenti della pagella"/);
+});
+
+test("country comparisons use the data palette, so France is no longer the action red", () => {
+  for (const [country, slot] of [["italy", 1], ["france", 2], ["germany", 7], ["spain", 4]]) {
+    assert.match(tokens, new RegExp(`--chart-country-${country}: var\\(--series-${slot}\\);`), country);
+  }
+});
+
+test("Controlli signal cards share rows, so a short card has no hole above its caveat", async () => {
+  const css = await readFile(new URL("../src/app/controlli/controlli.module.css", import.meta.url), "utf8");
+  assert.match(css, /\.signals article \{[^}]*grid-row: span 6;[^}]*grid-template-rows: subgrid;/);
+  assert.doesNotMatch(css, /\.signals footer \{[^}]*margin-top: auto;/);
+});

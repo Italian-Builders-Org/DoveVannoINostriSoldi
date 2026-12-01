@@ -367,17 +367,18 @@ export function GovernmentScorecardPage({ view }: { view: GovernmentScorecardV6P
           <span>Calcolo: {displayYear(view.statistical_window.baseline_year)} → {displayYear(view.statistical_window.end_year)}</span>
         </div>
         <HeroPillars view={view} />
-        <nav className="page-index" aria-label="Approfondimenti della pagella">
-          <span aria-hidden="true">In questa pagina</span>
-          <a href="#grafici">Grafici</a>
-          <a href="#contesto">Contesto</a>
-          <a href="#metodo">Come viene calcolato</a>
-          <a href="#dati-e-fonti">Scarica i dati</a>
-          <Link href="/governi/domande">Domande dal dibattito</Link>
-        </nav>
       </section>
 
       <p className={styles.disclaimer}>{view.causal_disclaimer}</p>
+
+      <nav className="page-index" aria-label="Approfondimenti della pagella">
+        <span aria-hidden="true">In questa pagina</span>
+        <a href="#grafici">Grafici</a>
+        <a href="#contesto">Contesto</a>
+        <a href="#metodo">Come viene calcolato</a>
+        <a href="#dati-e-fonti">Scarica i dati</a>
+        <Link href="/governi/domande">Domande dal dibattito</Link>
+      </nav>
 
       {view.section_order.map((section) => (
         <PageSectionView key={section} section={section} view={view} />

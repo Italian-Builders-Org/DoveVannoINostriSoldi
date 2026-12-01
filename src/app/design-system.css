@@ -125,10 +125,10 @@
   --chart-negative: var(--color-accent-700);
   /* Country comparison palette. Shape and dash patterns remain redundant so
      the lines stay distinguishable without relying on colour alone. */
-  --chart-country-italy: #0057b8;
-  --chart-country-france: #b4374b;
-  --chart-country-germany: #6847a8;
-  --chart-country-spain: #8a5a00;
+  --chart-country-italy: var(--series-1);
+  --chart-country-france: var(--series-2);
+  --chart-country-germany: var(--series-7);
+  --chart-country-spain: var(--series-4);
   --chart-family-services: #cfc2f2;
   --chart-family-investment: #f2bdc7;
   --chart-family-pass-through: #f2d071;
@@ -310,10 +310,6 @@
   --chart-map-5: #93bae8;
   --chart-progress: #b3c576;
   --chart-progress-track: #333924;
-  --chart-country-italy: #75b4ff;
-  --chart-country-france: #ef91a2;
-  --chart-country-germany: #baa0f2;
-  --chart-country-spain: #e4ba68;
   --chart-category-blue: #88b1f5;
   --chart-category-orange: #eba070;
   --chart-category-teal: #67c9bf;

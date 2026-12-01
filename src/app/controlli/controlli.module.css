@@ -172,9 +172,15 @@
 
 .yearFilter > .segmented { min-width: 0; }
 
+/* Six parts per card (meta, title, figure, meaning, details, caveat) on rows
+   shared by the cards of the same band: figures, details and caveats line up
+   and a shorter card ends with space below, not a hole in the middle. */
 .signals article {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-content: start;
 }
 
 .readingGuide summary,
@@ -299,7 +305,6 @@
 /* The footer sits at the bottom of equal-height cards; without its own rule the
    space above it reads as air, not as an empty box between two lines. */
 .signals footer {
-  margin-top: auto;
   padding-top: var(--space-3);
   display: flex;
   flex-direction: column;

@@ -879,10 +879,18 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 .stat-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
   background: var(--color-raised);
   border: 1px solid var(--color-neutral-300);
 }
+/* Each figure spans label, value and note rows of the strip (subgrid), so
+   values line up across a row even when one label wraps to two lines. */
 .stat-strip > div {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  align-content: start;
+  min-width: 0;
   padding: 16px 18px;
   border-right: 1px solid var(--color-divider);
 }
@@ -1066,7 +1074,11 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 @media (max-width: 900px) {
   .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat-strip > div:nth-child(2n) { border-right: 0; }
-  .stat-strip > div:nth-child(-n + 2) { border-bottom: 1px solid var(--color-divider); }
+  .stat-strip > div { border-bottom: 1px solid var(--color-divider); }
+  .stat-strip > div:last-child,
+  .stat-strip > div:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+  /* An odd last figure takes the whole row instead of leaving an empty cell. */
+  .stat-strip > div:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: 0; }
 }
 
 @media (max-width: 620px) {

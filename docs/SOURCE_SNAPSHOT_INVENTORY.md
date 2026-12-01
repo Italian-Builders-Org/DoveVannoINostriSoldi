@@ -190,6 +190,7 @@ La revisione e il merge restano umani.
 | `ex-ilva-stabilimento` | non dichiarato nello snapshot | non dichiarato | https://github.com/LeandroLP23/ilva-timeline | nessuno | nessuno | manuale | `python3 scripts/etl/ex_ilva_stabilimento.py --check` |
 | `ex-ilva-ambiente` | non dichiarato nello snapshot | 2026-11-30 | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 scripts/etl/ex_ilva_ambiente.py --check` |
 | `ex-ilva-costi-pubblici` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_ex_ilva_receipt` |
+| `manovra-2027-riepilogo` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_manovra_2027_receipt` |
 
 ## Prossimo passo
 

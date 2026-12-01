@@ -10,19 +10,20 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
-import { markGeometry } from "../../src/lib/brand/mark.ts";
+import { BRAND_COLORS, markGeometry } from "../../src/lib/brand/mark.ts";
 
 const root = process.cwd();
 const checkOnly = process.argv.includes("--check");
 const words = JSON.parse(await readFile(path.join(root, "scripts/brand/wordmark-outlines.json"), "utf8"));
 
-// Brand colours. Ink and red match the site tokens --color-text and
-// --color-accent (light); coral is the dark-theme accent, used on ink grounds.
-const COLOR = { ink: "#182b3a", paper: "#f3f5f7", red: "#b42332", coral: "#ff765f", white: "#ffffff", mist: "#c5cfd8" };
-const LIGHT = { fg: COLOR.ink, accent: COLOR.red };
-const DARK = { fg: COLOR.paper, accent: COLOR.coral };
-const ON_INK = { fg: COLOR.white, accent: COLOR.coral };
-const MONO = { fg: COLOR.ink, accent: COLOR.ink };
+// Brand colours. The mark is green and red on every ground (BRAND_COLORS
+// hold above 3:1 on white and on black); only the wordmark text switches
+// between ink and white. Night is the ground of app icons and social cards.
+const COLOR = { ...BRAND_COLORS, ink: "#111418", white: "#ffffff", night: "#0e0e10", slate: "#4d5560", mist: "#a3aab4" };
+const LIGHT = { fg: COLOR.green, accent: COLOR.red, text: COLOR.ink };
+const DARK = { fg: COLOR.green, accent: COLOR.red, text: COLOR.white };
+const MONO = { fg: COLOR.ink, accent: COLOR.ink, text: COLOR.ink };
+const MONO_WHITE = { fg: COLOR.white, accent: COLOR.white, text: COLOR.white };
 
 const n = (value) => String(Math.round(value * 100) / 100);
 const MODULE = 12; // 120-unit mark = 10 modules
@@ -48,7 +49,7 @@ const cap = (size) => (words.name.capHeight * size) / 100;
 /** A wordmark line ending with the question mark in the accent colour. */
 function question(key, x, baseline, size, palette) {
   const after = x + wordWidth(key, size) + (words.questionOffset * size) / 100;
-  return word(key, x, baseline, size, palette.fg) + word("question", after, baseline, size, palette.accent);
+  return word(key, x, baseline, size, palette.text) + word("question", after, baseline, size, palette.accent);
 }
 const questionWidth = (key, size) => wordWidth(key, size) + ((words.questionOffset + words.question.width) * size) / 100;
 
@@ -76,7 +77,7 @@ function vertical(palette, optic = "text") {
     // Optical centre: the D's mass sits on its stem, so the mark moves right
     // by 4% of its width (the same correction as the app icons).
     mark(optic, palette, { x: (width - markW(optic)) / 2 + markW(optic) * 0.04, y: CLEAR }) +
-    word("line1", (width - wordWidth("line1", size)) / 2, first, size, palette.fg) +
+    word("line1", (width - wordWidth("line1", size)) / 2, first, size, palette.text) +
     question("line2", (width - questionWidth("line2", size)) / 2, first + lead, size, palette);
   return svg(width, first + lead + CLEAR, body, NAME);
 }
@@ -84,13 +85,13 @@ function short(palette) {
   const size = 92;
   const x = CLEAR + markW("text") + 3 * MODULE;
   const width = x + wordWidth("short", size) + CLEAR;
-  return svg(width, 120 + 2 * CLEAR, mark("text", palette, { x: CLEAR, y: CLEAR }) + word("short", x, CLEAR + (120 + cap(size)) / 2, size, palette.fg), "DVNS");
+  return svg(width, 120 + 2 * CLEAR, mark("text", palette, { x: CLEAR, y: CLEAR }) + word("short", x, CLEAR + (120 + cap(size)) / 2, size, palette.text), "DVNS");
 }
 function shortVertical(palette) {
   const size = 46;
   const width = Math.max(wordWidth("short", size), markW("text")) + 2 * CLEAR;
   const baseline = CLEAR + 120 + 2 * MODULE + cap(size);
-  const body = mark("text", palette, { x: (width - markW("text")) / 2 + markW("text") * 0.04, y: CLEAR }) + word("short", (width - wordWidth("short", size)) / 2, baseline, size, palette.fg);
+  const body = mark("text", palette, { x: (width - markW("text")) / 2 + markW("text") * 0.04, y: CLEAR }) + word("short", (width - wordWidth("short", size)) / 2, baseline, size, palette.text);
   return svg(width, baseline + CLEAR, body, "DVNS");
 }
 function markOnly(optic, palette, label = "DVNS") {
@@ -148,10 +149,10 @@ const PIXEL_FRAMES = {
   48: { optic: "text", x: 10, y: 6, scale: 0.3, radius: 9, tune: { stem: 80 / 3, gap: 20 / 3, slit: 25 / 3, r: 35 } },
 };
 function pixelTile(size) {
-  const ground = (radius) => `<rect width="${size}" height="${size}" rx="${radius}" fill="${COLOR.ink}"/>`;
-  if (size === 16) return svg(16, 16, ground(3) + pixelArt(PIXELS_16, ON_INK), "DVNS");
+  const ground = (radius) => `<rect width="${size}" height="${size}" rx="${radius}" fill="${COLOR.night}"/>`;
+  if (size === 16) return svg(16, 16, ground(3) + pixelArt(PIXELS_16, DARK), "DVNS");
   const { optic, radius, ...placement } = PIXEL_FRAMES[size];
-  return svg(size, size, ground(radius) + mark(optic, ON_INK, placement), "DVNS");
+  return svg(size, size, ground(radius) + mark(optic, DARK, placement), "DVNS");
 }
 // App icons and avatars follow the size they are shown at, not the file
 // size: home screens and feeds display them at 32–90 px, so they use the
@@ -160,43 +161,46 @@ function pixelTile(size) {
 // safe zone). The bbox is nudged right by 2% because the D's mass sits on
 // its straight stem. `rounded` is for "any" icons; maskable, apple and avatar
 // are full-bleed (the platform masks them).
-function tile(size, { rounded, markShare = 0.54 }) {
+function tile(size, { rounded, markShare = 0.54, ground = COLOR.night }) {
   const height = size * markShare;
   const scale = height / 120;
   const x = (size - markW("text") * scale) / 2 + size * 0.02;
   const y = (size - height) / 2;
-  const ground = `<rect width="${size}" height="${size}"${rounded ? ` rx="${n(size * 0.2237)}"` : ""} fill="${COLOR.ink}"/>`;
-  return svg(size, size, ground + mark("text", ON_INK, { x, y, scale }), "DVNS");
+  const rect = `<rect width="${size}" height="${size}"${rounded ? ` rx="${n(size * 0.2237)}"` : ""} fill="${ground}"/>`;
+  return svg(size, size, rect + mark("text", ground === COLOR.night ? DARK : LIGHT, { x, y, scale }), "DVNS");
 }
 function transparentMark(size) {
   const height = size * 0.8;
   const scale = height / 120;
   return svg(size, size, mark("display", LIGHT, { x: (size - MARK_W * scale) / 2, y: (size - height) / 2, scale }), "DVNS");
 }
-// Open Graph / Twitter card, 1200×630 on ink: mark and title centred as one
-// group; the title block (two lines + tagline) is centred on the mark.
-function openGraph() {
-  const W = 1200;
-  const H = 630;
-  const markHeight = 288;
+// Social cards on a night (or white) ground: mark and title centred as one
+// group; the title block (two lines + tagline) is centred on the mark. The
+// Open Graph card (1200×630, scale 1) adds the site URL at the bottom; the
+// profile covers scale the same group to their height and leave the bottom
+// left free, where the platforms overlap the profile picture.
+function card(W, H, { scale: k = 1, light = false, url = false } = {}) {
+  const palette = light ? LIGHT : DARK;
+  const quiet = light ? COLOR.slate : COLOR.mist;
+  const markHeight = 288 * k;
   const scale = markHeight / 120;
-  const size = 84;
-  const lead = 96;
-  const gapToText = 80;
-  const textWidth = Math.max(questionWidth("line2", size), wordWidth("tagline", 30));
+  const size = 84 * k;
+  const lead = 96 * k;
+  const gapToText = 80 * k;
+  const textWidth = Math.max(questionWidth("line2", size), wordWidth("tagline", 30 * k));
   const left = Math.round((W - (MARK_W * scale + gapToText + textWidth)) / 2);
-  const top = (H - markHeight) / 2 - 16;
+  const top = (H - markHeight) / 2 - (url ? 16 : 0);
   const textX = left + MARK_W * scale + gapToText;
   // Block from the first cap top to the tagline baseline: cap + lead + 66.
-  const block = cap(size) + lead + 66;
+  const block = cap(size) + lead + 66 * k;
   const first = top + (markHeight - block) / 2 + cap(size);
   const body =
-    `<rect width="${W}" height="${H}" fill="${COLOR.ink}"/>` +
-    mark("display", ON_INK, { x: left, y: top, scale }) +
-    word("line1", textX, first, size, COLOR.white) +
-    question("line2", textX, first + lead, size, ON_INK) +
-    word("tagline", textX, first + lead + 66, 30, COLOR.mist) +
-    word("url", textX, H - 52, 22, COLOR.mist);
+    `<rect width="${W}" height="${H}" fill="${light ? COLOR.white : COLOR.night}"/>` +
+    mark("display", palette, { x: left, y: top, scale }) +
+    word("line1", textX, first, size, palette.text) +
+    question("line2", textX, first + lead, size, palette) +
+    word("tagline", textX, first + lead + 66 * k, 30 * k, quiet) +
+    (url ? word("url", textX, H - 52, 22, quiet) : "");
   return svg(W, H, body, `${NAME} Dati pubblici italiani, con la fonte.`);
 }
 
@@ -270,8 +274,8 @@ async function emit(relativePath, content) {
 // SVG masters.
 const masters = {
   "public/brand/dvns-mark.svg": markOnly("display", LIGHT),
-  "public/brand/dvns-mark-dark.svg": markOnly("display", DARK),
   "public/brand/dvns-mark-mono.svg": markOnly("display", MONO),
+  "public/brand/dvns-mark-mono-white.svg": markOnly("display", MONO_WHITE),
   "public/brand/dvns-mark-text.svg": markOnly("text", LIGHT),
   "public/brand/dvns-mark-micro.svg": markOnly("micro", LIGHT),
   "public/brand/dvns-logo-horizontal.svg": horizontal(LIGHT),
@@ -302,9 +306,42 @@ for (const size of [192, 512]) await emit(`public/brand/icon-maskable-${size}.pn
 await emit("src/app/apple-icon.png", await png(tile(180, { rounded: false }), 180));
 await emit("public/brand/dvns-avatar.png", await png(tile(1024, { rounded: false, markShare: 0.62 }), 1024));
 await emit("public/brand/dvns-mark-transparent.png", await png(transparentMark(1024), 1024));
-const card = await png(openGraph(), 1200, 630);
-await emit("src/app/opengraph-image.png", card);
-await emit("src/app/twitter-image.png", card);
+const ogCard = await png(card(1200, 630, { url: true }), 1200, 630);
+await emit("src/app/opengraph-image.png", ogCard);
+await emit("src/app/twitter-image.png", ogCard);
+
+// Brand kit: the files to hand to whoever runs the social profiles, prints
+// or writes about the project, named for what they are for. Logos use the
+// display optic (they are meant to be shown with the mark at 64 px or more).
+const KIT = "brand";
+const kitSvg = {
+  "logo/dvns-logo-orizzontale-fondo-chiaro": horizontal(LIGHT, "display"),
+  "logo/dvns-logo-orizzontale-fondo-scuro": horizontal(DARK, "display"),
+  "logo/dvns-logo-verticale-fondo-chiaro": vertical(LIGHT, "display"),
+  "logo/dvns-logo-verticale-fondo-scuro": vertical(DARK, "display"),
+  "logo/dvns-sigla-orizzontale-fondo-chiaro": short(LIGHT),
+  "logo/dvns-sigla-orizzontale-fondo-scuro": short(DARK),
+  "logo/dvns-sigla-verticale-fondo-chiaro": shortVertical(LIGHT),
+  "logo/dvns-sigla-verticale-fondo-scuro": shortVertical(DARK),
+  "marchio/dvns-marchio-colori": markOnly("display", LIGHT),
+  "marchio/dvns-marchio-nero": markOnly("display", MONO),
+  "marchio/dvns-marchio-bianco": markOnly("display", MONO_WHITE),
+};
+for (const [name, text] of Object.entries(kitSvg)) {
+  await emit(`${KIT}/${name}.svg`, text);
+  // PNG on a transparent ground, mark 480 px tall.
+  const [, w, h] = text.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).map(Number);
+  const k = 480 / 120;
+  await emit(`${KIT}/${name}.png`, await png(text, Math.round(w * k), Math.round(h * k)));
+}
+await emit(`${KIT}/social/avatar-scuro-1024.png`, await png(tile(1024, { rounded: false, markShare: 0.62 }), 1024));
+await emit(`${KIT}/social/avatar-chiaro-1024.png`, await png(tile(1024, { rounded: false, markShare: 0.62, ground: COLOR.white }), 1024));
+await emit(`${KIT}/social/anteprima-link-scura-1200x630.png`, ogCard);
+await emit(`${KIT}/social/anteprima-link-chiara-1200x630.png`, await png(card(1200, 630, { url: true, light: true }), 1200, 630));
+for (const [name, W, H] of [["copertina-x", 1500, 500], ["copertina-linkedin", 1584, 396], ["copertina-facebook", 1640, 624]]) {
+  // The group is 288 px tall at scale 1; covers give it ~58% of their height.
+  await emit(`${KIT}/social/${name}-${W}x${H}.png`, await png(card(W, H, { scale: (H * 0.58) / 288 }), W, H));
+}
 
 if (stale.length) {
   console.error(`Stale brand assets; run npm run brand:generate:\n- ${stale.join("\n- ")}`);

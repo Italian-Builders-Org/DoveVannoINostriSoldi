@@ -149,7 +149,8 @@ test("the 16 px favicon frame is full pixels of the three brand colours", async 
       colours.add(`${frame.data[i]},${frame.data[i + 1]},${frame.data[i + 2]},${frame.data[i + 3]}`);
     }
   }
-  assert.deepEqual([...colours].sort(), ["24,43,58,255", "255,118,95,255", "255,255,255,255"]);
+  // Green stem and wedges, red first wedge, night ground.
+  assert.deepEqual([...colours].sort(), ["11,138,87,255", "14,14,16,255", "230,48,39,255"]);
 });
 
 test("Open Graph and Twitter images are 1200x630 with alt text", async () => {
@@ -188,13 +189,46 @@ test("SVG masters are outlined: no live text, fonts or external references", () 
   }
 });
 
-test("the site header draws the theme-aware vector mark, not a raster with a dark-mode halo", () => {
+test("the brand colours hold at least 3:1 on both white and black", () => {
+  // One pair of colours for every ground is the point of the palette: if a
+  // tweak drops either below 3:1 on one side, a dark variant would be needed.
+  const luminance = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  for (const [name, hex] of Object.entries(brand.BRAND_COLORS)) {
+    const l = luminance(hex);
+    assert.ok(1.05 / (l + 0.05) >= 3, `${name} ${hex} on white`);
+    assert.ok((l + 0.05) / 0.05 >= 3, `${name} ${hex} on black`);
+  }
+});
+
+test("the brand kit folder has every file its README lists, at the declared size, in the current colours", async () => {
+  const readme = read("brand/README.md").toString();
+  for (const hex of Object.values(brand.BRAND_COLORS)) assert.match(readme, new RegExp(hex, "i"), `README documents ${hex}`);
+  const listed = [...readme.matchAll(/`((?:logo|marchio|social)\/[\w.-]+)`/g)].map((match) => match[1]);
+  assert.ok(listed.length >= 18, `README lists ${listed.length} files`);
+  for (const file of listed) {
+    assert.ok(existsSync(path.join(root, "brand", file)), file);
+    const sized = file.match(/-(\d+)x(\d+)\.png$/);
+    if (sized) {
+      const { width, height } = await sharp(read(`brand/${file}`)).metadata();
+      assert.equal(`${width}x${height}`, `${sized[1]}x${sized[2]}`, file);
+    }
+  }
+  // Every file in the kit is documented, so nothing stale is left behind.
+  for (const folder of ["logo", "marchio", "social"]) {
+    for (const file of readdirSync(path.join(root, "brand", folder))) assert.ok(listed.includes(`${folder}/${file}`) || listed.includes(`${folder}/${file.replace(/\.png$/, ".svg")}`), `${folder}/${file} not in README`);
+  }
+});
+
+test("the site header draws the vector mark in the brand colours, not a raster with a dark-mode halo", () => {
   const navigation = read("src/components/navigation.tsx").toString();
   assert.match(navigation, /<BrandMark className="brand-mark" size=\{44\}/);
   assert.doesNotMatch(navigation, /dvns-mark-transparent\.png/);
   const css = read("src/app/globals.css").toString();
   assert.doesNotMatch(css, /\[data-theme="dark"\] \.brand-mark/);
   const component = read("src/components/brand-mark.tsx").toString();
-  assert.match(component, /currentColor/);
-  assert.match(component, /var\(--color-accent\)/);
+  assert.match(component, /BRAND_COLORS\.green/);
+  assert.match(component, /BRAND_COLORS\.red/);
 });

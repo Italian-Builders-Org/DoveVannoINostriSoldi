@@ -1,4 +1,4 @@
-import { markGeometry, opticForSize, type MarkOptic } from "@/lib/brand/mark";
+import { BRAND_COLORS, markGeometry, opticForSize, type MarkOptic } from "@/lib/brand/mark";
 
 const GEOMETRY = {
   display: markGeometry("display"),
@@ -7,9 +7,9 @@ const GEOMETRY = {
 } as const;
 
 /**
- * The DVNS mark drawn inline, so it follows the theme: stem and wedges use
- * the current text colour, the first wedge the site accent. The optical size
- * (wedge count, cut width) is chosen from the rendered height in pixels.
+ * The DVNS mark drawn inline in the brand colours, which hold on both themes
+ * (see BRAND_COLORS): green stem and wedges, red first wedge. The optical
+ * size (wedge count, cut width) is chosen from the rendered height in pixels.
  * Decorative by default: the surrounding link or label names the site.
  */
 export function BrandMark({ size, className, optic }: { size: number; className?: string; optic?: MarkOptic }) {
@@ -23,9 +23,9 @@ export function BrandMark({ size, className, optic }: { size: number; className?
       aria-hidden="true"
       focusable="false"
     >
-      <path d={geometry.stem} fill="currentColor" />
+      <path d={geometry.stem} fill={BRAND_COLORS.green} />
       {geometry.segments.map((segment) => (
-        <path key={segment.code} d={segment.d} fill="currentColor" style={segment.accent ? { fill: "var(--color-accent)" } : undefined} />
+        <path key={segment.code} d={segment.d} fill={segment.accent ? BRAND_COLORS.red : BRAND_COLORS.green} />
       ))}
     </svg>
   );

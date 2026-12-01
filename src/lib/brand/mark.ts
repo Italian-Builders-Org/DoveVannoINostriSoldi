@@ -26,6 +26,20 @@ export const MARK_SOURCE = {
   measure: "Spesa delle amministrazioni pubbliche per funzione (COFOG), quota sul totale",
 } as const;
 
+/**
+ * The mark's two colours, the same on light and dark grounds: each stays
+ * above 3:1 (WCAG non-text contrast) on both white and black, so there is no
+ * dark-theme variant to keep in sync. They belong to the brand, not to the
+ * site palette (`--color-*` tokens), and are shared by <BrandMark> and the
+ * asset generator.
+ */
+export const BRAND_COLORS = {
+  /** Stem and wedges: 4.4:1 on white, 4.8:1 on black. */
+  green: "#0b8a57",
+  /** First wedge (social protection) and the wordmark's question mark: 4.4:1 on white, 4.8:1 on black. */
+  red: "#e63027",
+} as const;
+
 export type MarkSegment = { code: string; label: string; share: number };
 
 /** Largest functions first (pie-chart convention), "altro" last. Shares in % rounded to 0.1. */

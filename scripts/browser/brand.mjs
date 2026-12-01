@@ -63,7 +63,8 @@ try {
       assert.equal(header.paths.length, 4, "text optic: stem + 3 wedges");
       const [stem, accent] = [header.paths[0], header.paths[1]];
       assert.notEqual(stem, accent, "first wedge carries the accent");
-      assert.ok(contrast(stem, header.ground) >= 4.5, `stem contrast ${contrast(stem, header.ground).toFixed(2)} (${theme})`);
+      // Non-text contrast (WCAG 1.4.11): the mark is a graphic, 3:1 on the header ground.
+      assert.ok(contrast(stem, header.ground) >= 3, `stem contrast ${contrast(stem, header.ground).toFixed(2)} (${theme})`);
       assert.ok(contrast(accent, header.ground) >= 3, `accent contrast ${contrast(accent, header.ground).toFixed(2)} (${theme})`);
       assert.ok(header.overflow <= 0, `no horizontal overflow (${header.overflow}px)`);
 

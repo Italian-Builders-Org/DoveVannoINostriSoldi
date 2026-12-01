@@ -27,7 +27,7 @@
   border: 1px solid transparent;
   background: transparent;
   color: inherit;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   cursor: pointer;
 }
 
@@ -75,7 +75,7 @@
   border: 1px solid var(--boards-line, #d5dde6);
   background: transparent;
   color: inherit;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
 }
 
 .doneBtn {
@@ -85,7 +85,7 @@
   border: 1px solid color-mix(in srgb, var(--boards-accent, #b42332) 55%, transparent);
   background: color-mix(in srgb, var(--boards-accent, #b42332) 12%, transparent);
   color: inherit;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0.02em;
   cursor: pointer;
@@ -104,7 +104,7 @@
   overflow: visible;
   padding: 0;
   color: var(--boards-ink);
-  font-size: 1rem;
+  font-size: var(--text-lg);
   line-height: 1.35;
   outline: none;
   cursor: text;

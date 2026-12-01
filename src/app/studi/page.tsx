@@ -22,11 +22,11 @@ export default function StudiesPage() {
   const monthly = monthlyReports.listPublished();
   return (
     <main className={`shell page ${styles.page}`}>
-      <header className={styles.intro}>
+      <header className={`page-intro ${styles.intro}`}>
         <span className={styles.eyebrow}>Ricerca civica · Pubblicazioni</span>
         <h1>Studi</h1>
-        <p>Paper di ricerca, analisi di spesa e edizioni mensili, con fonti e materiali riproducibili.</p>
-        <p className={styles.meta}>
+        <p>
+          Paper di ricerca, analisi di spesa ed edizioni mensili, con fonti e materiali riproducibili.
           Ogni uscita conserva il proprio periodo di osservazione, le versioni e i limiti dichiarati.
         </p>
       </header>
@@ -42,7 +42,7 @@ export default function StudiesPage() {
               : paper.pdfUrl;
             return (
               <article className={styles.card} key={paper.slug} id={paper.slug}>
-                <p className={styles.eyebrow}>Paper di ricerca · Versione {paper.version}</p>
+                <p className={styles.eyebrow}>Versione {paper.version}</p>
                 <h3>{paper.webPath ? <Link href={paper.webPath}>{paper.title}</Link> : paper.title}</h3>
                 <p className={styles.meta}>
                   {paper.authors.join(", ")} · Pubblicato il{" "}
@@ -56,7 +56,7 @@ export default function StudiesPage() {
                 </p>
                 <div className={styles.actions}>
                   {paper.webPath && (
-                    <Link href={paper.webPath} className="btn btn-primary">
+                    <Link href={paper.webPath} className="btn btn-secondary">
                       Leggi lo studio
                     </Link>
                   )}
@@ -86,7 +86,7 @@ export default function StudiesPage() {
           </h3>
           <p>{stateBudgetReport.summary}</p>
           <div className={styles.actions}>
-            <Link href={`/studi/${stateBudgetReport.slug}`} className="btn btn-primary">
+            <Link href={`/studi/${stateBudgetReport.slug}`} className="btn btn-secondary">
               Leggi l&apos;analisi
             </Link>
             <a href={stateBudgetReport.pdfPath} download>
@@ -104,7 +104,7 @@ export default function StudiesPage() {
             ipotesi e il confronto con Francia, Germania, Spagna, Stati Uniti e Norvegia.
           </p>
           <div className={styles.actions}>
-            <Link href="/studi/exit-tax" className="btn btn-primary">
+            <Link href="/studi/exit-tax" className="btn btn-secondary">
               Leggi lo studio
             </Link>
           </div>
@@ -119,7 +119,7 @@ export default function StudiesPage() {
             di gettito dichiarati come ipotesi e il confronto con Svizzera, Norvegia, Spagna e Francia.
           </p>
           <div className={styles.actions}>
-            <Link href="/studi/patrimoniale" className="btn btn-primary">
+            <Link href="/studi/patrimoniale" className="btn btn-secondary">
               Leggi lo studio
             </Link>
           </div>
@@ -134,7 +134,7 @@ export default function StudiesPage() {
             documento ufficiale, con i soldi versati separati da quelli solo stanziati.
           </p>
           <div className={styles.actions}>
-            <Link href="/studi/ex-ilva" className="btn btn-primary">
+            <Link href="/studi/ex-ilva" className="btn btn-secondary">
               Leggi lo studio
             </Link>
           </div>
@@ -149,7 +149,7 @@ export default function StudiesPage() {
             una per una sulle fonti ufficiali.
           </p>
           <div className={styles.actions}>
-            <Link href="/studi/costo-magistratura" className="btn btn-primary">
+            <Link href="/studi/costo-magistratura" className="btn btn-secondary">
               Leggi lo studio
             </Link>
           </div>
@@ -171,7 +171,7 @@ export default function StudiesPage() {
               </h3>
               <p>{report.teaser}</p>
               <div className={styles.actions}>
-                <Link href={report.href} className="btn btn-primary">
+                <Link href={report.href} className="btn btn-secondary">
                   Leggi l&apos;edizione
                 </Link>
               </div>

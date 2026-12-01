@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { SitePageLink } from "@/components/site-page-link";
 import {
   COMPARE_MAX_COMPARED,
   buildComuniComparison,
@@ -17,6 +15,8 @@ import {
 import { DEFAULT_COMUNI_IPA } from "@/lib/comuni-footprint";
 import { ComuniSearch } from "../comuni-search";
 import chrome from "../comuni.module.css";
+import { ComuniSources } from "../comuni-sources";
+import { ImmersiveBar, ImmersiveCrumb } from "@/components/immersive-bar";
 import styles from "./confronta.module.css";
 
 // Combinations of Comuni and filters are unbounded: none of them is indexed or
@@ -46,9 +46,10 @@ const GROUP_INTRO: Readonly<Record<CompareMetricGroup, string>> = {
   "Contesto": "Elementi che aiutano a leggere le differenze di spesa.",
 };
 
-const euroFormat = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
-const numberFormat = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0 });
-const decimalFormat = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+// Thousands always grouped: the Italian CLDR leaves "2144 €" bare, the site never does.
+const euroFormat = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0, useGrouping: "always" });
+const numberFormat = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" });
+const decimalFormat = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 1, minimumFractionDigits: 1, useGrouping: "always" });
 
 function formatValue(metric: CompareMetric, value: number | null): string {
   if (value === null) return "n.d.";
@@ -75,7 +76,7 @@ function formatDelta(metric: CompareMetric, value: number | null, stat: CompareS
   return `${pct > 0 ? "+" : "−"}${numberFormat.format(Math.abs(pct))}% sulla mediana`;
 }
 
-type Marker = Readonly<{ key: string; label: string; value: number; base: boolean; name: string }>;
+type Marker = Readonly<{ key: string; label: string; value: number; base: boolean; name: string; member: number }>;
 
 /**
  * One metric: the group's P10-P90 range, the P25-P75 box, the median and the
@@ -114,6 +115,7 @@ function PositionStrip({ metric, stat, markers }: { metric: CompareMetric; stat:
           <span
             key={marker.key}
             className={marker.base ? styles.markerBase : styles.markerPeer}
+            data-member={marker.member}
             style={{ left: `${x}%`, top: `calc(50% + ${lane * 15}px)` }}
             data-edge={edge}
             title={`${marker.name}: ${formatValue(metric, marker.value)}`}
@@ -127,7 +129,7 @@ function PositionStrip({ metric, stat, markers }: { metric: CompareMetric; stat:
   );
 }
 
-function Composition({ members }: { members: readonly (CompareMember & { label: string })[] }) {
+function Composition({ members }: { members: readonly (CompareMember & { label: string; member: number })[] }) {
   const parts = [
     { key: "correnti", label: "Spese correnti", className: styles.partCorrenti },
     { key: "investimenti", label: "Investimenti", className: styles.partInvestimenti },
@@ -142,14 +144,22 @@ function Composition({ members }: { members: readonly (CompareMember & { label: 
       <ul className={styles.compositionRows}>
         {members.map((member) => (
           <li key={member.codiceIpa}>
-            <span className={styles.compositionName}><Badge label={member.label} />{member.name}</span>
+            <span className={styles.compositionName}><Badge label={member.label} member={member.member} />{member.name}</span>
             {member.composition ? (
               <span className={styles.compositionBar} role="img" aria-label={parts.map((p) => `${p.label} ${decimalFormat.format(member.composition![p.key])}%`).join(", ")}>
-                {parts.map((part) => (
-                  <span key={part.key} className={part.className} style={{ width: `${member.composition![part.key]}%` }}>
-                    {member.composition![part.key] >= 9 ? `${numberFormat.format(member.composition![part.key])}%` : ""}
-                  </span>
-                ))}
+                <span className={styles.compositionFill} aria-hidden="true">
+                  {parts.map((part) => (
+                    <span key={part.key} className={part.className} style={{ width: `${member.composition![part.key]}%` }} />
+                  ))}
+                </span>
+                {/* Shares sit under their segment in text colour: white on orange or teal fails AA. */}
+                <span className={styles.compositionShares} aria-hidden="true">
+                  {parts.map((part) => (
+                    <span key={part.key} style={{ width: `${member.composition![part.key]}%` }}>
+                      {member.composition![part.key] >= 9 ? `${numberFormat.format(member.composition![part.key])}%` : ""}
+                    </span>
+                  ))}
+                </span>
               </span>
             ) : <span className={styles.muted}>Composizione non pubblicata</span>}
           </li>
@@ -175,9 +185,15 @@ function EmptyState({ requested }: { requested: string | null }) {
   );
 }
 
-/** The chosen Comune is a plain dot; compared Comuni carry their number. */
-function Badge({ label }: { label: string }) {
-  return label ? <b className={styles.badge}>{label}</b> : <b className={styles.badge} data-base="" aria-hidden="true" />;
+/**
+ * The chosen Comune is a solid dot in the first series colour; each compared
+ * Comune keeps the next series colour as a ring around its number, the same
+ * colour as its bar and its markers. The number stays in ink for contrast.
+ */
+function Badge({ label, member }: { label: string; member: number }) {
+  return label
+    ? <b className={styles.badge} data-member={member}>{label}</b>
+    : <b className={styles.badge} data-base="" data-member={member} aria-hidden="true" />;
 }
 
 function ComparisonView({ comparison }: { comparison: ComuniComparison }) {
@@ -185,8 +201,8 @@ function ComparisonView({ comparison }: { comparison: ComuniComparison }) {
   const filters = request.filters;
   const codes = compared.map((m) => m.codiceIpa);
   const members = [
-    { ...base, label: "" },
-    ...compared.map((m, i) => ({ ...m, label: String(i + 1) })),
+    { ...base, label: "", member: 0 },
+    ...compared.map((m, i) => ({ ...m, label: String(i + 1), member: i + 1 })),
   ];
   const full = codes.length >= COMPARE_MAX_COMPARED;
   const toggle = (key: "region" | "altitude" | "coast") =>
@@ -246,12 +262,12 @@ function ComparisonView({ comparison }: { comparison: ComuniComparison }) {
           </h2>
           <ol className={styles.selected}>
             <li className={styles.selectedItem}>
-              <Badge label="" />
+              <Badge label="" member={0} />
               <span className={styles.selectedName}><strong>{base.name}</strong><small>comune scelto</small></span>
             </li>
             {compared.map((member, i) => (
               <li key={member.codiceIpa} className={styles.selectedItem}>
-                <Badge label={String(i + 1)} />
+                <Badge label={String(i + 1)} member={i + 1} />
                 <span className={styles.selectedName}>
                   <strong>{member.name}</strong>
                   <small>
@@ -317,8 +333,8 @@ function ComparisonView({ comparison }: { comparison: ComuniComparison }) {
             {spesaRows.map((row) => {
               const delta = formatDelta(spesa, row.value, spesaStat);
               return (
-                <li key={row.codiceIpa} data-base={row.label === "" || undefined}>
-                  <span className={styles.barName}><Badge label={row.label} />{row.name}</span>
+                <li key={row.codiceIpa} data-base={row.label === "" || undefined} data-member={row.member}>
+                  <span className={styles.barName}><Badge label={row.label} member={row.member} />{row.name}</span>
                   <span className={styles.barTrack} aria-hidden="true">
                     <span className={styles.barFill} style={{ width: `${(row.value / spesaMax) * 100}%` }} />
                     <span className={styles.barMedian} style={{ left: `${(spesaStat.median / spesaMax) * 100}%` }} />
@@ -348,8 +364,8 @@ function ComparisonView({ comparison }: { comparison: ComuniComparison }) {
         <span><i className={styles.legendRange} /> 80% centrale del gruppo</span>
         <span><i className={styles.legendBox} /> metà centrale</span>
         <span><i className={styles.legendMedian} /> mediana</span>
-        <span><Badge label="" /> {base.name}</span>
-        {compared.map((m, i) => <span key={m.codiceIpa}><Badge label={String(i + 1)} /> {m.name}</span>)}
+        <span><Badge label="" member={0} /> {base.name}</span>
+        {compared.map((m, i) => <span key={m.codiceIpa}><Badge label={String(i + 1)} member={i + 1} /> {m.name}</span>)}
       </section>
 
       {GROUP_ORDER.map((groupName) => {
@@ -367,7 +383,7 @@ function ComparisonView({ comparison }: { comparison: ComuniComparison }) {
                 const own = base.values[metric.id];
                 const markers: Marker[] = members.flatMap((member) => {
                   const value = member.values[metric.id];
-                  return value === null ? [] : [{ key: member.codiceIpa, label: member.label, value, base: member.label === "", name: member.name }];
+                  return value === null ? [] : [{ key: member.codiceIpa, label: member.label, value, base: member.label === "", name: member.name, member: member.member }];
                 });
                 const delta = formatDelta(metric, own, stat);
                 const percentile = basePercentile[metric.id];
@@ -402,7 +418,7 @@ function ComparisonView({ comparison }: { comparison: ComuniComparison }) {
             <thead>
               <tr>
                 <th scope="col">Indicatore</th>
-                {members.map((m) => <th key={m.codiceIpa} scope="col"><span className={styles.thName}><Badge label={m.label} />{m.name}</span></th>)}
+                {members.map((m) => <th key={m.codiceIpa} scope="col"><span className={styles.thName}><Badge label={m.label} member={m.member} />{m.name}</span></th>)}
                 <th scope="col">Mediana del gruppo</th>
               </tr>
             </thead>
@@ -443,24 +459,12 @@ export default async function ConfrontaPage({ searchParams }: PageProps) {
   return (
     <main className={chrome.immersivePage} data-immersive-page="comuni-confronta">
       <a className={chrome.skipLink} href="#confronta-contenuto">Vai al contenuto</a>
-      <header className={chrome.immersiveChrome}>
-        <div className={chrome.brandLockup}>
-          <SitePageLink className={chrome.immersiveBrand} href="/" aria-label="DoveVannoINostriSoldi, pagina iniziale">
-            DVNS
-          </SitePageLink>
-          <span className={chrome.brandSeparator} aria-hidden="true" />
-          <Link className={chrome.brandTitle} href="/comuni">Comuni</Link>
-          <span className={chrome.brandSeparator} aria-hidden="true" />
-          <p className={chrome.brandTitle}>Confronta</p>
-        </div>
-        <div className={chrome.immersiveActions}>
-          <SitePageLink className={chrome.immersiveHomeLink} href="/" aria-label="Torna al sito DoveVannoINostriSoldi">
-            <span aria-hidden="true">←</span>
-            <span className={chrome.homeLinkLabel}>Torna al sito</span>
-          </SitePageLink>
-          <ThemeToggle />
-        </div>
-      </header>
+      <ImmersiveBar
+        map="comuni"
+        crumb={<ImmersiveCrumb>Confronta</ImmersiveCrumb>}
+        sourcesTitle="Cosa misura questa pagina"
+        sources={<ComuniSources />}
+      />
       <div id="confronta-contenuto" className={styles.page} tabIndex={-1}>
         {comparison ? <ComparisonView comparison={comparison} /> : <EmptyState requested={requested} />}
       </div>

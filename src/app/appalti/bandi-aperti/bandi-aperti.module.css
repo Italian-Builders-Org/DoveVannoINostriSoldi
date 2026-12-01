@@ -50,7 +50,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem 0.75rem;
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   color: var(--text-muted);
 }
 
@@ -59,7 +59,7 @@
 }
 
 .codes {
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   color: var(--text-muted);
 }
 
@@ -76,5 +76,5 @@
 }
 
 .detailLink {
-  font-size: 0.875rem;
+  font-size: var(--text-md);
 }

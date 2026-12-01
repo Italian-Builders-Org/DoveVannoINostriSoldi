@@ -8,7 +8,7 @@
   gap: 8px;
   margin-bottom: 30px;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .breadcrumb a:hover {
@@ -27,9 +27,9 @@
 
 .periodSelector > span {
   color: var(--color-neutral-600);
-  font-size: 11px;
-  font-weight: 720;
-  letter-spacing: .06em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
@@ -48,7 +48,7 @@
   padding: 0 13px;
   border: 1px solid var(--color-neutral-300);
   color: var(--color-text);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   line-height: 1.35;
   transition: background-color 130ms ease, border-color 130ms ease, transform 130ms var(--ease-out);
 }
@@ -62,7 +62,7 @@
 .periodSelector a[aria-current="page"] {
   background: var(--color-neutral-100);
   border-color: var(--color-accent-700);
-  font-weight: 680;
+  font-weight: 600;
 }
 
 .periodSelector a:active,
@@ -71,7 +71,7 @@
 }
 
 .separationLink {
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .header {
@@ -82,16 +82,12 @@
 }
 
 .kicker {
-  color: var(--color-neutral-600);
-  font-size: 11px;
-  font-weight: 760;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
 }
 
 .title {
   margin: 0 0 var(--space-2);
-  font-size: 30px;
+  font-size: var(--text-5xl);
   letter-spacing: -.02em;
 }
 
@@ -99,7 +95,7 @@
   max-width: 78ch;
   margin: 0;
   color: var(--color-neutral-700);
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .sourceSummary {
@@ -123,14 +119,14 @@
 
 .sourceSummaryRow span {
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 .sourceSummaryRow strong,
 .sourceSummaryRow a {
   color: var(--color-text);
-  font-size: 12px;
-  font-weight: 570;
+  font-size: var(--text-xs);
+  font-weight: 600;
   text-align: right;
   overflow-wrap: anywhere;
 }
@@ -157,8 +153,8 @@
   align-items: center;
   gap: 9px;
   color: var(--color-text);
-  font-size: 12px;
-  font-weight: 650;
+  font-size: var(--text-xs);
+  font-weight: 600;
 }
 
 .metricLabel i {
@@ -180,14 +176,14 @@
 
 .primaryMetric > span {
   color: var(--color-text);
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .primaryMetric p {
   max-width: 760px;
   margin: 30px 0 0;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.65;
 }
 
@@ -216,14 +212,14 @@
 
 .fact span {
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.45;
 }
 
 .fact strong {
   color: var(--color-text);
-  font-size: 22px;
-  font-weight: 550;
+  font-size: var(--text-3xl);
+  font-weight: 600;
   letter-spacing: -.025em;
   text-align: right;
 }
@@ -243,8 +239,8 @@
 
 .sectionHeader h2 {
   margin: 6px 0 0;
-  font-size: 27px;
-  font-weight: 560;
+  font-size: var(--text-3xl);
+  font-weight: 600;
   letter-spacing: -.03em;
 }
 
@@ -252,7 +248,7 @@
   max-width: 520px;
   margin: 0;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.6;
   text-align: right;
 }
@@ -280,14 +276,14 @@
 
 .chartTitle h3 {
   margin: 0;
-  font-size: 16px;
-  font-weight: 610;
+  font-size: var(--text-lg);
+  font-weight: 600;
 }
 
 .chartTitle span,
 .chartTitle a {
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 .chartTitle a:hover {
@@ -298,7 +294,7 @@
   max-width: 780px;
   margin: 12px 0 0;
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   line-height: 1.6;
 }
 
@@ -324,7 +320,7 @@
 .administrationTable small {
   margin-top: 3px;
   color: var(--color-neutral-600);
-  font-size: 10px;
+  font-size: var(--text-2xs);
   font-weight: 500;
 }
 
@@ -342,7 +338,7 @@
 
 .methodRow span {
   color: var(--color-text);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.4;
 }
 
@@ -360,8 +356,8 @@
 
 .methodRow strong {
   color: var(--color-text);
-  font-size: 12px;
-  font-weight: 620;
+  font-size: var(--text-xs);
+  font-weight: 600;
   text-align: right;
 }
 
@@ -393,22 +389,22 @@
 
 .qualityItem span {
   color: var(--color-neutral-600);
-  font-size: 11px;
-  font-weight: 720;
-  letter-spacing: .06em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .qualityItem strong {
   margin: 11px 0 5px;
   color: var(--color-text);
-  font-size: 19px;
-  font-weight: 560;
+  font-size: var(--text-2xl);
+  font-weight: 600;
 }
 
 .qualityItem small {
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   line-height: 1.55;
 }
 
@@ -433,12 +429,12 @@
 }
 
 .provenanceRow strong {
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .provenanceRow span {
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   line-height: 1.5;
 }
 
@@ -466,7 +462,7 @@
   padding: 0 11px;
   border: 1px solid var(--color-divider);
   color: var(--color-text);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   transition: background-color 130ms ease, transform 130ms var(--ease-out);
 }
 
@@ -488,14 +484,14 @@
 .errorState strong {
   display: block;
   margin-bottom: 8px;
-  font-size: 17px;
+  font-size: var(--text-xl);
 }
 
 .errorState p {
   max-width: 760px;
   margin: 0;
   color: var(--color-text);
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.65;
 }
 

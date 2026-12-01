@@ -37,8 +37,8 @@ export default async function GeneralPublicServicesPage({
           non è sinonimo di debito e non misura soltanto la burocrazia.
         </p>
         <p className={styles.links}>
-          <Link href={`/spese/panoramica?anno=${year}#pa-split-title`}>Composizione della spesa italiana →</Link>
-          <Link href="/debito">Debito pubblico →</Link>
+          <Link className="link-arrow" href={`/spese/panoramica?anno=${year}#pa-split-title`}>Composizione della spesa italiana</Link>
+          <Link className="link-arrow" href="/debito">Debito pubblico</Link>
           <a href="#gf01-fonti">Dati e fonti ↓</a>
         </p>
       </header>
@@ -149,8 +149,8 @@ export default async function GeneralPublicServicesPage({
             Non è “altra spesa generale” e non viene usata come categoria derivata.
           </p>
         ) : null}
-        <p><Link href="/debito">Apri stock, detentori, scadenze e interessi del debito pubblico →</Link></p>
-        <p><a href={COFOG_MANUAL_URL}>Manuale metodologico COFOG di Eurostat ↗</a></p>
+        <p><Link className="link-arrow" href="/debito">Apri stock, detentori, scadenze e interessi del debito pubblico</Link></p>
+        <p><a className="link-external" href={COFOG_MANUAL_URL}>Manuale metodologico COFOG di Eurostat</a></p>
       </section>
       <section className="panel" aria-labelledby="gf01-history-title">
         <h2 id="gf01-history-title" className="panel-title">Come cambia GF01 nel tempo</h2>

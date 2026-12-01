@@ -65,7 +65,9 @@ export async function inspectPnrrProjects(page) {
   assert.ok(await page.$$eval(records, (rows) => rows.length > 0));
   const territorialApi = await page.evaluate(async () => (await fetch("/api/pnrr/progetti?mission=M1&region=012")).json());
   const titles = await page.$$eval(`${records} h3`, (nodes) => nodes.map((node) => node.textContent));
-  assert.deepEqual(titles, territorialApi.rows.map((row) => row.cells["Titolo Progetto"]));
+  // Same records in the same order; capitals published by ReGiS are shown in readable case.
+  const fold = (text) => (text ?? "").toLocaleLowerCase("it-IT");
+  assert.deepEqual(titles.map(fold), territorialApi.rows.map((row) => fold(row.cells["Titolo Progetto"])));
   await page.screenshot({ path: join(directory, `filters-${width}.png`), fullPage: false });
   await cupSearch(page, "Z99Z99999999999");
   assert.equal(await page.$$eval(records, (rows) => rows.length), 0);

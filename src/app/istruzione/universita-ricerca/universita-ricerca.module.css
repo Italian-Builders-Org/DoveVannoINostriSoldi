@@ -38,7 +38,7 @@
 .chart figcaption {
   margin-bottom: var(--space-4);
   color: var(--color-neutral-600);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .bars {
@@ -79,7 +79,7 @@
 
 .metadata dt {
   color: var(--color-neutral-600);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .limits summary {

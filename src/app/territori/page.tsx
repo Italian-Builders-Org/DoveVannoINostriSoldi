@@ -203,7 +203,8 @@ export default async function TerritoriesPage({
     : metric === "totale" ? "Totale Italia" : "Valore nazionale";
   const nationalMetricNote = metric === "per-km2"
     ? `Esclusi ${integer(data.coverage.withoutRegion)} Comuni senza regione e circa ${compactEuro(data.coverage.paymentsWithoutRegion)} di pagamenti.`
-    : METRIC_LABELS[metric];
+    // The unit already sits in the value ("€/abitante"): no note that repeats it.
+    : null;
   const regionalMedian = median(regions.flatMap((region) => {
     const value = metricValue(region);
     return value === null ? [] : [value];
@@ -299,23 +300,25 @@ export default async function TerritoriesPage({
     <main className="shell page">
       <div className={styles.intro}>
         <div className="page-intro">
-          {isPartialYear ? (
-            <span className={styles.periodBadge}>Dati parziali · gennaio-{monthLabel} {data.year}</span>
-          ) : null}
+          <p className="eyebrow">SIOPE · Pagamenti di cassa dei Comuni</p>
           <h1>Pagamenti dei Comuni per territorio</h1>
           <p>
             Pagamenti di cassa dei Comuni con sede nella regione, {fromJanuaryTo(monthLabel)} {data.year}.
             {" "}
             Per la griglia ufficiale ISTAT 1 km² del Censimento 2021 vedi{" "}
-            <Link href="/territori/griglia">/territori/griglia</Link>.
+            <Link href="/territori/griglia">la griglia da 1 km²</Link>.
           </p>
+          {isPartialYear ? (
+            <span className="data-status" data-tone="partial">Dati parziali · gennaio-{monthLabel} {data.year}</span>
+          ) : null}
         </div>
         <PeriodSelector activeYear={year} years={availableSiopeYears} pathname="/territori" query={{ misura: metric }} />
       </div>
 
-      <nav className={styles.metricSelector} aria-label="Misura territoriale">
+      <nav className={`segmented ${styles.metricSelector}`} aria-label="Misura territoriale">
         {(["per-abitante", "per-km2", "totale"] as const).map((value) => (
           <Link
+            prefetch={false}
             key={value}
             href={`/territori?anno=${year}&misura=${value}`}
             aria-current={metric === value ? "page" : undefined}
@@ -329,7 +332,7 @@ export default async function TerritoriesPage({
         <div>
           <dt>{nationalMetricLabel}</dt>
           <dd>{formatMetric(nationalMetric)}</dd>
-          <small className="stat-note">{nationalMetricNote}</small>
+          {nationalMetricNote ? <small className="stat-note">{nationalMetricNote}</small> : null}
         </div>
         <div>
           <dt>Mediana regionale</dt>
@@ -343,7 +346,7 @@ export default async function TerritoriesPage({
         </div>
         <div>
           <dt>Periodo osservato</dt>
-          <dd>Gennaio - {monthLabel}</dd>
+          <dd>Gennaio-{monthLabel}</dd>
           <small className="stat-note">{isPartialYear ? "Anno ancora parziale" : "Anno completo"}</small>
         </div>
       </dl>
@@ -518,7 +521,7 @@ export default async function TerritoriesPage({
               : "data non disponibile"}. Fonte SIOPE · {data.source.siopeOwner},
             scaricata il{" "}
             {longDate(data.source.observedAt)}.{" "}
-            <Link href="/fonti/stato">Stato di tutte le fonti →</Link>
+            <Link className="link-arrow" href="/fonti/stato">Stato di tutte le fonti</Link>
           </p>
         </div>
       </section>
@@ -532,7 +535,7 @@ export default async function TerritoriesPage({
               Per confronti più omogenei, usa i filtri per popolazione e superficie.
             </p>
           </div>
-          <Link href="/territori/confronto">Confronta Comuni simili →</Link>
+          <Link className="link-arrow" href="/territori/confronto">Confronta Comuni simili</Link>
         </div>
 
         <form action="/territori" method="get" className={styles.municipalityFilters}>
@@ -636,7 +639,7 @@ export default async function TerritoriesPage({
         <strong>Entrate e spese sul territorio</strong>
         <p>
           Confronta entrate e spese della PA sul territorio.{" "}
-          <Link href="/territori/fisco">Apri i Conti Pubblici Territoriali →</Link>
+          <Link className="link-arrow" href="/territori/fisco">Apri i Conti Pubblici Territoriali</Link>
         </p>
       </div>
 
@@ -644,7 +647,7 @@ export default async function TerritoriesPage({
         <strong>Redditi e imposte dichiarate</strong>
         <p>
           Dati MEF su contribuenti, redditi e imposta netta per Comune.{" "}
-          <Link href="/territori/irpef">Apri IRPEF →</Link>
+          <Link className="link-arrow" href="/territori/irpef">Apri IRPEF</Link>
         </p>
       </div>
 
@@ -652,7 +655,7 @@ export default async function TerritoriesPage({
         <strong>Spesa e fabbisogno standard</strong>
         <p>
           Per i Comuni in Regioni a statuto ordinario: spesa storica vs fabbisogno OpenCivitas.{" "}
-          <Link href="/territori/confronto">Apri il confronto →</Link>
+          <Link className="link-arrow" href="/territori/confronto">Apri il confronto</Link>
         </p>
       </div>
 

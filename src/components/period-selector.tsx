@@ -52,6 +52,7 @@ export function PeriodSelector({
         <div className={styles.yearList}>
           {recent.map((year) => (
             <Link
+              prefetch={false}
               key={year}
               href={hrefFor(year)}
               aria-current={year === activeYear ? "page" : undefined}
@@ -128,6 +129,7 @@ function OlderYearsMenu({
           {years.map((year) => (
             <li key={year}>
               <Link
+                prefetch={false}
                 href={hrefFor(year)}
                 aria-current={year === activeYear ? "page" : undefined}
                 onClick={() => setOpen(false)}

@@ -240,8 +240,8 @@ export default async function DocumentoPage({ params }: { params: Params }) {
           <h2 id="fonti" className="panel-title">
             Fonti ufficiali
           </h2>
-          <a className={styles.cta} href={primaryUrl} target="_blank" rel="noreferrer">
-            Leggi sulla fonte ufficiale ↗
+          <a className={`${styles.cta} link-external`} href={primaryUrl} target="_blank" rel="noreferrer">
+            Leggi sulla fonte ufficiale
           </a>
           <ul className={styles.sourceList}>
             {doc.sourceUrls.map((url) => (

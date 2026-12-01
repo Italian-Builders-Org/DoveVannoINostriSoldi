@@ -32,9 +32,9 @@
 
 .fallback {
   color: var(--color-neutral-600);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .04em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
@@ -42,12 +42,12 @@
   max-width: 88ch;
   margin: 0;
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   line-height: 1.45;
 }
 
 .attribution a {
-  font-weight: 700;
+  font-weight: 600;
 }
 .attribution summary { width: fit-content; min-height: 36px; padding-block: 9px; cursor: pointer; }
 .attribution ul { display: grid; gap: 8px; margin: 8px 0 12px; padding-left: 18px; }

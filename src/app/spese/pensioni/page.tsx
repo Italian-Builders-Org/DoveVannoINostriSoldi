@@ -384,13 +384,13 @@ export default function PensionsPage() {
           liquidate in quell’anno.
         </p>
         <p>
-          <a
+          <a className="link-external"
             href={inps.vintageCube.url}
             target="_blank"
             rel="noreferrer"
             aria-label={`${inps.vintageCube.title}, si apre in una nuova scheda`}
           >
-            Apri la tavola INPS per anno di decorrenza ↗
+            Apri la tavola INPS per anno di decorrenza
           </a>
         </p>
         <p className={styles.note}>{inps.vintageCube.warning}</p>
@@ -596,8 +596,8 @@ export default function PensionsPage() {
         <ul className={styles.sourceList}>
           {casellario.sources.map((source) => (
             <li key={source.id}>
-              <a href={source.url} target="_blank" rel="noreferrer" aria-label={`${source.title}, si apre in una nuova scheda`}>
-                {source.title} ↗
+              <a className="link-external" href={source.url} target="_blank" rel="noreferrer" aria-label={`${source.title}, si apre in una nuova scheda`}>
+                {source.title}
               </a>
               <span>
                 Osservatorio{" "}
@@ -609,8 +609,8 @@ export default function PensionsPage() {
           ))}
           {inps.sources.map((source) => (
             <li key={source.id}>
-              <a href={source.url} target="_blank" rel="noreferrer" aria-label={`${source.title}, si apre in una nuova scheda`}>
-                {source.title} ↗
+              <a className="link-external" href={source.url} target="_blank" rel="noreferrer" aria-label={`${source.title}, si apre in una nuova scheda`}>
+                {source.title}
               </a>
               <span>{source.locator} · osservato il {longDate(source.observedAt)}</span>
               <code>sha256:{source.sha256}</code>
@@ -618,8 +618,8 @@ export default function PensionsPage() {
           ))}
           {data.sources.map((source) => (
             <li key={source.id}>
-              <a href={source.url} target="_blank" rel="noreferrer" aria-label={`${source.title}, si apre in una nuova scheda`}>
-                {source.title} ↗
+              <a className="link-external" href={source.url} target="_blank" rel="noreferrer" aria-label={`${source.title}, si apre in una nuova scheda`}>
+                {source.title}
               </a>
               <span>periodo {source.period} · osservato il {longDate(source.observedAt)}</span>
               <code>sha256:{source.sha256}</code>
@@ -628,7 +628,7 @@ export default function PensionsPage() {
         </ul>
         <p className={styles.note}>
           Snapshot condiviso dall’API <code>/api/spese/pensioni</code>. Per interrogare gli stessi
-          perimetri in modo read-only, usa i dataset MCP dalla <Link href="/mcp">pagina MCP →</Link>
+          perimetri in modo read-only, usa i dataset MCP dalla <Link className="link-arrow" href="/mcp">pagina MCP</Link>
         </p>
       </section>
     </main>

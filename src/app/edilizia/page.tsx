@@ -45,8 +45,8 @@ export default function EdiliziaPage() {
           <a href="#serie-residenziale">Residenziale ↓</a>
           <a href="#altre-tavole">Altre tavole ↓</a>
           <a href="#fonti">Fonti ↓</a>
-          <Link href="/economia">Economia →</Link>
-          <Link href="/opere">Opere pubbliche (altro dominio) →</Link>
+          <Link className="link-arrow" href="/economia">Economia</Link>
+          <Link className="link-arrow" href="/opere">Opere pubbliche (altro dominio)</Link>
         </p>
       </header>
 
@@ -163,8 +163,8 @@ export default function EdiliziaPage() {
                 <span>
                   {row.year} · {row.summary}
                 </span>
-                <a href={`/api/edilizia/permessi-costruire?tavola=${row.key}&anno=${row.year}`}>
-                  JSON API →
+                <a className="link-arrow" href={`/api/edilizia/permessi-costruire?tavola=${row.key}&anno=${row.year}`}>
+                  JSON API
                 </a>
               </li>
             ));
@@ -205,7 +205,7 @@ export default function EdiliziaPage() {
           <a href={source.landingUrl}>Landing ISTAT 2025</a>
           <a href={source.url}>Download zip ufficiale</a>
           <a href="/api/edilizia/permessi-costruire">API completa</a>
-          <Link href="/fonti">Registro fonti →</Link>
+          <Link className="link-arrow" href="/fonti">Registro fonti</Link>
         </p>
       </section>
     </main>

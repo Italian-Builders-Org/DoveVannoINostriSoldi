@@ -311,7 +311,7 @@ export default async function MefIrpefPage({
       {queryError ? (
         <div className="notice warning-notice" role="alert">
           <strong>{queryErrorTitle}</strong>
-          <p>{queryError} {queryErrorDetail} <Link href="/territori/irpef">Azzera i filtri →</Link></p>
+          <p>{queryError} {queryErrorDetail} <Link className="link-arrow" href="/territori/irpef">Azzera i filtri</Link></p>
         </div>
       ) : null}
 
@@ -510,7 +510,7 @@ export default async function MefIrpefPage({
             ) : <span aria-hidden="true" />}
             <span>Pagina {integer(Math.floor(result.pagination.offset / result.pagination.limit) + 1)}</span>
             {nextOffset < result.pagination.total ? (
-              <Link className="btn btn-secondary" href={paginationUrl(result, nextOffset)}>Successivi →</Link>
+              <Link className="btn btn-secondary link-arrow" href={paginationUrl(result, nextOffset)}>Successivi</Link>
             ) : <span aria-hidden="true" />}
           </nav>
         ) : null}
@@ -551,7 +551,7 @@ export default async function MefIrpefPage({
           </dl>
           <p className={styles.sourceFooter}>
             Snapshot osservato il {longDate(result.period.observedAt)}. L’hash è un’impronta
-            calcolata dal progetto sul file osservato. <Link href="/fonti/stato">Controlla lo stato delle fonti →</Link>
+            calcolata dal progetto sul file osservato. <Link className="link-arrow" href="/fonti/stato">Controlla lo stato delle fonti</Link>
           </p>
         </div>
       </section>

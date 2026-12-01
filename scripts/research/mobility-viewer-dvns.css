@@ -1,0 +1,108 @@
+/* DVNS layer for the GTFS explorer, injected inline by publish-mobility-viewer.py
+   (the page CSP allows inline styles only). Site tokens, square corners, ink for
+   choices, the site H1, no second trail; dark theme follows the site. */
+:root {
+  --ink: #182b3a;
+  --muted: #536474;
+  --border: #c9d1d8;
+  --paper: #f3f5f7;
+  --map: #e8edf2;
+  --accent: #182b3a;
+  --surface: #e8edf2;
+  --white: #ffffff;
+}
+*, *::before, *::after { border-radius: 0 !important; }
+.speed-value::before, .panel .legend i { border-radius: 50% !important; }
+.mast { display: none; }
+/* The site face: Geist from the explorer folder (publish-mobility-viewer.py copies
+   it and adds font-src 'self' to the page CSP). */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/geist-latin.woff2") format("woff2");
+}
+body { font-family: "Geist", system-ui, -apple-system, sans-serif; }
+/* The site H1 and the site eyebrow above it. */
+.heading h1,
+.panel .heading h1 {
+  font-size: clamp(26px, 1.25vw + 18px, 34px);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+}
+.heading::before {
+  content: "GTFS · Orari pubblicati";
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.headline-stat strong {
+  font-weight: 600;
+  letter-spacing: -.03em;
+  text-decoration: none;
+}
+/* Exclusive choices: the site's segmented control, bordered, ink when chosen. */
+.segmented, .mode-tabs {
+  gap: 0;
+  padding: 0;
+  border: 1px solid #a4b1bd;
+  background: #ffffff;
+  box-shadow: none;
+}
+.mode-tabs { display: inline-flex; flex-wrap: nowrap; width: fit-content; max-width: 100%; overflow-x: auto; }
+.segmented button, .mode-tabs button {
+  min-height: 44px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  box-shadow: none;
+  color: #3c4c5a;
+  font-weight: 600;
+}
+.segmented button:first-child, .mode-tabs button:first-child { border-left: 0; }
+.segmented button[aria-pressed="true"], .mode-tabs button[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+  box-shadow: none;
+}
+/* The 2D / 3D switch on the map: the same segmented control and the same order
+   (2D, then 3D) as the real-time view, ink when chosen. */
+.views { display: inline-flex; padding: 0; gap: 0; border: 1px solid #a4b1bd; background: #ffffff; box-shadow: none; }
+.views button, .views button:hover { min-width: 52px; min-height: 44px; padding: 0 12px; border: 0; border-left: 1px solid var(--border); background: transparent; color: #3c4c5a; font-size: 13px; font-weight: 600; }
+.views #mode2d { order: -1; border-left: 0; }
+.views button[aria-pressed="true"], .views button[aria-pressed="true"]:hover { background: var(--ink); color: #ffffff; }
+/* «Comandi mappa» under the map: on the page gutter with a rule, a 44px label like
+   every other disclosure (the viewer zeroes its padding and set it at 8px from the edge). */
+.map-help { width: auto; max-width: none; margin: 0 !important; padding: 0 24px !important; border-top: 1px solid var(--border) !important; background: var(--white); }
+/* The map fills the frame down to this 45px strip: no strip half cut at the bottom. */
+.workspace { height: calc(100svh - 45px); }
+.map-help summary { display: flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--ink); }
+/* One field size in the side panel (the city picker was 17px bold), 24px from the bar,
+   text on the site gutter (36px on wide screens, 28px below 1100px). */
+.panel { padding-top: 24px; }
+@media (min-width: 1100px) { .panel { padding-left: 36px; padding-right: 36px; } .map-help { padding: 0 36px !important; } }
+@media (min-width: 1001px) and (max-width: 1099px) { .panel { padding-left: 28px; padding-right: 28px; } }
+.panel .select-trigger,
+.panel .city-field .select-trigger,
+.panel input[type="search"] { min-height: 44px; font-size: 14px; font-weight: 400; }
+button, select, input[type="search"] { border-color: #a4b1bd; }
+b, strong, button, summary { font-weight: 600; }
+:focus-visible { outline: 2px solid #182b3a; outline-offset: 2px; }
+/* Dark: the explorer hard-codes a light palette, so the whole page is inverted
+   with hues rotated back (speed colours keep their hue) and the site's dark ink. */
+/* Dark: a choice is the site's dark selection (near-white, dark text). The page is
+   inverted below, so it is drawn here as black on white before the inversion. */
+html[data-theme="dark"] :is(.segmented, .mode-tabs, .views) button[aria-pressed="true"],
+html[data-theme="dark"] .views button[aria-pressed="true"]:hover { background: #000000; color: #f2f2f2; }
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background: #f3f5f7;
+  filter: invert(.92) hue-rotate(180deg);
+}

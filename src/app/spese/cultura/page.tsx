@@ -96,7 +96,7 @@ export default async function CultureSpendingPage({ searchParams }: PageProps<"/
               Il nome breve in homepage, «Cultura e tempo libero», indica questo intero perimetro.</p>
             <p>Il dettaglio ufficiale distingue servizi ricreativi e sportivi, culturali, radiodiffusione ed editoria,
               servizi religiosi e comunità, R&amp;S e residuo. Non ricaviamo beneficiari, pubblico o qualità culturale dagli importi.</p>
-            <p><Link href="/spese/sport">Approfondisci fondi per lo sport e grandi eventi →</Link></p>
+            <p><Link className="link-arrow" href="/spese/sport">Approfondisci fondi per lo sport e grandi eventi</Link></p>
             <p className={styles.note}>La pagina Sport raccoglie missioni, trasferimenti, rendiconti e affidamenti con perimetri propri.
               Quegli importi non sono una scomposizione contabile di GF08 e non si aggiungono a questo totale.</p>
           </section>
@@ -122,7 +122,7 @@ export default async function CultureSpendingPage({ searchParams }: PageProps<"/
                   <tbody>{budget.allocations.map((row) => <tr key={row.year}><th scope="row">{row.year}</th><td className="num">{exactEuro(row.amountEur)}</td></tr>)}</tbody>
                 </table>
               </div>
-              <p><Link href="/spese/legge-di-bilancio">Esplora la Legge di Bilancio →</Link></p>
+              <p><Link className="link-arrow" href="/spese/legge-di-bilancio">Esplora la Legge di Bilancio</Link></p>
             </details>
           </section>
         </div>

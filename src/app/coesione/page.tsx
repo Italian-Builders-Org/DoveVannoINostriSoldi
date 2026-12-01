@@ -70,13 +70,13 @@ function DimensionTable({
               <td className="num">{integer(item.projects)}</td>
               <td>
                 {item.sourceUrl ? (
-                  <a
+                  <a className="link-external"
                     href={item.sourceUrl}
                     target="_blank"
                     rel="noreferrer"
                     aria-label={`Dettaglio OpenCoesione per ${item.label}, si apre in una nuova scheda`}
                   >
-                    Dettaglio ↗
+                    Dettaglio
                   </a>
                 ) : (
                   "Non disponibile"
@@ -172,8 +172,8 @@ export default function CohesionPage() {
         <div className={styles.traceAction}>
           <strong>{compactEuro(pnrrChildcareMeta.totals.pnrrFundingCents / 100)}</strong>
           <span>finanziamento PNRR registrato</span>
-          <Link className="btn btn-primary" href="/coesione/asili">Apri Traccia PNRR →</Link>
-          <Link className="btn btn-secondary" href="/pnrr">Tutti i progetti PNRR →</Link>
+          <Link className="btn btn-primary link-arrow" href="/coesione/asili">Apri Traccia PNRR</Link>
+          <Link className="btn btn-secondary link-arrow" href="/pnrr">Tutti i progetti PNRR</Link>
         </div>
       </section>
 
@@ -189,8 +189,8 @@ export default function CohesionPage() {
         <div className={styles.traceAction}>
           <strong>36 progetti</strong>
           <span>perimetro graduatoria consolidata</span>
-          <Link className="btn btn-primary" href="/coesione/logistica-mercati">Apri logistica mercati →</Link>
-          <Link className="btn btn-secondary" href="/opere">Opere pubbliche →</Link>
+          <Link className="btn btn-primary link-arrow" href="/coesione/logistica-mercati">Apri logistica mercati</Link>
+          <Link className="btn btn-secondary link-arrow" href="/opere">Opere pubbliche</Link>
         </div>
       </section>
 
@@ -314,12 +314,12 @@ export default function CohesionPage() {
         </p>
         <div className={styles.actions}>
           <a
-            className="btn btn-secondary"
+            className="btn btn-secondary link-external"
             href={snapshot.source.endpoint}
             target="_blank"
             rel="noreferrer"
           >
-            API OpenCoesione ↗
+            API OpenCoesione
           </a>
           <Link className="btn btn-secondary" href="/api/coesione">
             Dati pronti per altre applicazioni

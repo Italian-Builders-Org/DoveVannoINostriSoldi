@@ -6,7 +6,7 @@
 
 .note {
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .filters {
@@ -76,7 +76,7 @@
 }
 
 .budgetAmount {
-  font-size: 24px;
+  font-size: var(--text-3xl);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }

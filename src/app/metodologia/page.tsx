@@ -19,6 +19,7 @@ export default function MethodPage() {
   return (
     <main className="shell page">
       <div className="page-intro">
+        <p className="eyebrow">Fonti · Metodo</p>
         <h1>Come leggiamo i dati</h1>
         <p>Sei regole che applichiamo a ogni numero del sito.</p>
       </div>

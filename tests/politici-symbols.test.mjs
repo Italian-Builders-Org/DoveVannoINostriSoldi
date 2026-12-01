@@ -13,6 +13,9 @@ test("symbols have unique identifiers and explicit provenance without inventing 
     assert.ok(s.credit && s.version && s.label);
   }
   for (const id of ["misto", "autonomie", "noi-moderati", "constructor", "__proto__", "https://localhost/"]) assert.equal(partySymbol(id), null);
+  // The only Forza Italia file on the official site is a pale watermark: on the white symbol
+  // ground it rendered as an empty square, so the group shows its initials like Misto.
+  assert.equal(partySymbol("forza-italia"), null);
 });
 test("unknown symbol makes no network request", async () => {
   let calls = 0;

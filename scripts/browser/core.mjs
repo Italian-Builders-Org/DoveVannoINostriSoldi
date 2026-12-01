@@ -776,9 +776,20 @@ try {
         await indicatorButton.click();
         await assertGovernmentChartKeyboard(page, label);
 
-        await page.locator(
-          'main nav[aria-label="Approfondimenti della pagella"] a[href="#dati-e-fonti"]',
-        ).click();
+        // Puppeteer's locator scrolls the link to the top edge, under the sticky header and
+        // announcement band, and clicks the band instead (scroll-padding does not apply to its
+        // scroll). A reader sees the link where it is: centre it, check nothing covers it, click it.
+        const indexLink = 'main nav[aria-label="Approfondimenti della pagella"] a[href="#dati-e-fonti"]';
+        await page.$eval(indexLink, (link) => link.scrollIntoView({ block: "center", behavior: "instant" }));
+        assert.equal(
+          await page.$eval(indexLink, (link) => {
+            const rect = link.getBoundingClientRect();
+            return link.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2));
+          }),
+          true,
+          `${label}: il link «Scarica i dati» dell'indice è coperto`,
+        );
+        await page.click(indexLink);
         await page.waitForFunction(() => window.location.hash === "#dati-e-fonti");
         assert.equal(new URL(page.url()).hash, "#dati-e-fonti", `${label}: il collegamento Scarica i dati non aggiorna l'URL`);
         const downloadsPanel = await page.$("section#dati-e-fonti");
@@ -972,6 +983,190 @@ try {
           page.click('main .page-intro a[href="/parlamento/indennita"]'),
         ]);
         assert.equal(new URL(page.url()).pathname, "/parlamento/indennita", `${label}: link alla pagina dell'indennità errato`);
+      },
+    });
+    completed.push(label);
+  }
+
+  for (const width of [390]) {
+    const label = `Comune: distanza dalla mediana ${width}px`;
+    await runScenario(browser, {
+      label,
+      // The Comune dossier is immersive (no site header): start from a section page.
+      pathname: "/territori",
+      width,
+      validate: async (page) => {
+        await page.goto(new URL("/comuni?ente=c_f205", page.url()).href, { waitUntil: "networkidle0" });
+        // Indices read like every other number on the site (decimal comma), and the radar
+        // names stay legible once the drawing shrinks on a phone.
+        const indices = await page.$$eval('#comuni-distanza [class*="statusText"]', (items) => items.map((item) => item.textContent ?? ""));
+        assert.ok(indices.length > 0, `${label}: indici assenti`);
+        assert.deepEqual(indices.filter((text) => /\d\.\d/.test(text)), [], `${label}: indice con il punto decimale`);
+        const smallest = await page.$$eval('[class*="radarAxisLabel"] strong', (items) => Math.min(...items.map((item) => item.getBoundingClientRect().height)));
+        assert.ok(smallest >= 12, `${label}: nomi del radar alti ${smallest.toFixed(1)}px`);
+        const cut = await page.$$eval('[class*="radarAxisLabel"]', (items) => items.filter((item) => item.scrollWidth > item.clientWidth + 1).map((item) => item.textContent?.trim()));
+        assert.deepEqual(cut, [], `${label}: etichette del radar tagliate`);
+      },
+    });
+    completed.push(label);
+  }
+
+  for (const width of [390]) {
+    const label = `Pagella dei governi ${width}px`;
+    await runScenario(browser, {
+      label,
+      pathname: "/governi",
+      width,
+      validate: async (page) => {
+        // The same page header as every other route: eyebrow and H1 outside the scorecard card.
+        const header = await page.$eval("main .page-intro", (intro) => ({ h1: intro.querySelector("h1")?.textContent?.trim(), inCard: Boolean(intro.closest('[class*="hero"]')) }));
+        assert.ok(header.h1, `${label}: H1 assente nella testata`);
+        assert.equal(header.inCard, false, `${label}: H1 dentro la card`);
+        await page.waitForSelector('[class*="chartAxisLabel"]');
+        const smallest = await page.$$eval('[class*="chartAxisLabel"]', (items) => Math.min(...items.filter((item) => item.getBoundingClientRect().height > 0).map((item) => item.getBoundingClientRect().height)));
+        assert.ok(smallest >= 10, `${label}: etichette degli assi alte ${smallest.toFixed(1)}px`);
+        // Tick labels stay whole: none is clipped by the chart box or its card.
+        const clipped = await page.$$eval('[class*="chartAxisLabel"]', (items) => items.filter((item) => {
+          const box = item.getBoundingClientRect();
+          // Any clipping ancestor counts, not only the card.
+          let card = item.parentElement;
+          while (card && card !== document.body && getComputedStyle(card).overflow === "visible") card = card.parentElement;
+          card ??= document.body;
+          const frame = card.getBoundingClientRect();
+          return box.width > 0 && (box.left < frame.left - 1 || box.right > frame.right + 1);
+        }).map((item) => item.textContent));
+        assert.deepEqual(clipped, [], `${label}: etichette degli assi tagliate`);
+        // Chart pages are named on phones too, each a 44px target.
+        const indicators = await page.$$eval('[class*="carouselIndicators"] button', (items) => items.map((item) => ({ text: item.textContent?.trim() ?? "", height: item.getBoundingClientRect().height })));
+        assert.ok(indicators.length > 0 && indicators.every((item) => item.text.length > 1 && item.height >= 44), `${label}: selettori dei grafici ${JSON.stringify(indicators.slice(0, 3))}`);
+      },
+    });
+    completed.push(label);
+  }
+
+  for (const width of [1280]) {
+    const label = `Eyebrow uguali tra le pagine ${width}px`;
+    await runScenario(browser, {
+      label,
+      pathname: "/dati",
+      width,
+      validate: async (page) => {
+        // The label above the page title looks and sits the same on every route.
+        const measure = () => page.evaluate(() => {
+          const title = document.querySelector("main h1");
+          const eyebrow = title?.previousElementSibling;
+          if (!eyebrow) return null;
+          const style = getComputedStyle(eyebrow);
+          return { size: style.fontSize, weight: style.fontWeight, color: style.color, caps: style.textTransform, gap: Math.round(title.getBoundingClientRect().top - eyebrow.getBoundingClientRect().bottom) };
+        });
+        const seen = { "/dati": await measure() };
+        for (const path of ["/debito", "/economia", "/appalti", "/pnrr", "/studi", "/governi", "/controlli", "/spese/panoramica", "/imprese", "/manovra"]) {
+          await page.goto(new URL(path, page.url()).href, { waitUntil: "domcontentloaded" });
+          seen[path] = await measure();
+        }
+        const reference = seen["/debito"];
+        assert.ok(reference, `${label}: eyebrow di riferimento assente`);
+        for (const [path, value] of Object.entries(seen)) {
+          assert.deepEqual(value, reference, `${label}: ${path} diverso da /debito ${JSON.stringify(seen)}`);
+        }
+      },
+    });
+    completed.push(label);
+  }
+
+  for (const width of [390]) {
+    const label = `Traccia mobile senza collisioni ${width}px`;
+    await runScenario(browser, {
+      label,
+      pathname: "/pnrr",
+      width,
+      validate: async (page) => {
+        // The section crumb never runs into the separator of the page picker.
+        for (const path of ["/pnrr", "/confronti"]) {
+          if (path !== "/pnrr") await page.goto(new URL(path, page.url()).href, { waitUntil: "domcontentloaded" });
+          const gap = await page.evaluate(() => {
+            const crumb = document.querySelector('[class*="crumbTruncate"]');
+            const separator = document.querySelector('[class*="pickerNav"] [class*="trailSeparator"]');
+            const nav = crumb?.closest("nav");
+            if (!crumb || !separator || !nav) return null;
+            return { toSeparator: Math.round(separator.getBoundingClientRect().left - crumb.getBoundingClientRect().right), spill: Math.round(crumb.getBoundingClientRect().right - nav.getBoundingClientRect().right) };
+          });
+          assert.ok(gap, `${label}: traccia assente su ${path}`);
+          assert.ok(gap.toSeparator >= 4 && gap.spill <= 0, `${label}: ${path} ${JSON.stringify(gap)}`);
+        }
+      },
+    });
+    completed.push(label);
+  }
+
+  for (const width of [1280]) {
+    const label = `Controlli: badge allineati ${width}px`;
+    await runScenario(browser, {
+      label,
+      pathname: "/controlli",
+      width,
+      validate: async (page) => {
+        // Every signal card puts its tone badge below the area line, and no badge covers a title.
+        const layout = await page.evaluate(() => ({
+          cards: [...document.querySelectorAll('[class*="signalMeta"]')].map((meta) => {
+            const [area, badge] = meta.children;
+            return area && badge ? Math.round(badge.getBoundingClientRect().top - area.getBoundingClientRect().bottom) : null;
+          }),
+          screening: (() => {
+            const badge = document.querySelector('[class*="derivedBadge"]');
+            const title = document.getElementById("municipal-screening-title");
+            return badge && title ? Math.round(title.getBoundingClientRect().top - badge.getBoundingClientRect().bottom) : null;
+          })(),
+        }));
+        assert.ok(layout.cards.length > 0 && layout.cards.every((gap) => gap !== null && gap >= 0), `${label}: badge fuori posizione ${JSON.stringify(layout.cards)}`);
+        if (layout.screening !== null) assert.ok(layout.screening >= 4, `${label}: badge sovrapposto al titolo (${layout.screening}px)`);
+      },
+    });
+    completed.push(label);
+  }
+
+  for (const width of [390, 1280]) {
+    const label = `Fine sezione ${width}px`;
+    await runScenario(browser, {
+      label,
+      // The scenario ends on the atlas: its lazy data requests are cancelled when the page
+      // closes. A cancelled request is not a page error; a failed one still is.
+      expectedFailure: (failure) => /net::ERR_ABORTED/u.test(failure) && /\/api\/politici\//u.test(failure),
+      pathname: "/debito",
+      width,
+      validate: async (page) => {
+        // Every section page ends with the same block: sibling pages, then the other sections.
+        const block = await page.$eval("[data-section-continue]", (nav) => ({
+          title: nav.querySelector("h2")?.textContent?.trim(),
+          hrefs: [...nav.querySelectorAll("ul a")].map((link) => link.getAttribute("href")),
+          short: [...nav.querySelectorAll("a")].filter((link) => link.getBoundingClientRect().height < 44).length,
+          overflow: document.documentElement.scrollWidth - innerWidth,
+          afterMain: Boolean(document.querySelector("main")?.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING),
+        }));
+        assert.equal(block.title, "Altro in Soldi", `${label}: titolo del blocco`);
+        assert.ok(block.hrefs.includes("/spese/panoramica"), `${label}: manca una pagina della sezione`);
+        assert.ok(!block.hrefs.includes("/debito"), `${label}: la pagina corrente è riproposta`);
+        assert.ok(block.hrefs.includes("/imprese"), `${label}: mancano le altre sezioni`);
+        assert.equal(block.short, 0, `${label}: link sotto i 44px`);
+        assert.ok(block.overflow <= 1, `${label}: overflow orizzontale ${block.overflow}px`);
+        assert.ok(block.afterMain, `${label}: il blocco precede il contenuto`);
+        await Promise.all([
+          page.waitForNavigation({ waitUntil: "domcontentloaded" }),
+          page.click('[data-section-continue] a[href="/spese/panoramica"]'),
+        ]);
+        assert.equal(new URL(page.url()).pathname, "/spese/panoramica", `${label}: link non navigabile`);
+        await page.waitForSelector("[data-section-continue]");
+        assert.ok(!(await page.$('[data-section-continue] a[href="/spese/panoramica"]')), `${label}: la nuova pagina corrente è riproposta`);
+        for (const path of ["/", "/politici"]) {
+          await page.goto(new URL(path, page.url()).href, { waitUntil: "networkidle0" });
+          assert.equal(await page.$("[data-section-continue]"), null, `${label}: blocco presente su ${path}`);
+        }
+        // The atlas keeps a way back to the site at every width, like the Comuni bar.
+        const back = await page.$eval('a[aria-label="Torna al sito DoveVannoINostriSoldi"]', (link) => {
+          const box = link.getBoundingClientRect();
+          return { visible: box.width > 0 && getComputedStyle(link).display !== "none", height: box.height };
+        });
+        assert.ok(back.visible && back.height >= 44, `${label}: ritorno al sito dall'atlante ${JSON.stringify(back)}`);
       },
     });
     completed.push(label);
@@ -1268,7 +1463,7 @@ try {
         const text = await bodyText(page);
         assertTextMatches(text, /Atlante Istruzione/i, label);
         assertTextMatches(text, /Studenti delle scuole superiori/i, label);
-        assertTextMatches(text, /Fonte: MIM/i, label);
+        assertTextMatches(text, /MIM · Anni scolastici dal 2022\/23 al 2024\/25/i, label);
         assertTextMatches(text, /Studenti delle scuole superiori/i, label);
         assertTextMatches(text, /Percorsi più frequentati/i, label);
         assertTextMatches(text, /Studenti osservati per Regione/i, label);
@@ -1286,7 +1481,7 @@ try {
         assertTextMatches(text, /Pubblicato dataset studenti/i, label);
         assertTextMatches(text, /Pubblicata anagrafe scuole/i, label);
         assertTextMatches(text, /Fonti, copertura e metodo/i, label);
-        assertTextMatches(text, /Apri il catalogo MIM ↗/i, label);
+        assertTextMatches(text, /Apri il catalogo MIM/i, label);
 
 
         assert.equal(

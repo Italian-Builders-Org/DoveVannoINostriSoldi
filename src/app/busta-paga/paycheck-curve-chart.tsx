@@ -46,7 +46,7 @@ const SERIES = [
     key: "company" as const,
     label: "Costo azienda annuale",
     detail: "RAL + INPS, INAIL e TFR",
-    fill: "var(--chart-country-italy)",
+    fill: "var(--chart-category-slate)",
   },
 ];
 
@@ -179,7 +179,7 @@ export function PaycheckCurveChart({
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data}
-              margin={{ top: 12, right: 8, bottom: 8, left: 0 }}
+              margin={{ top: 12, right: 32, bottom: 8, left: 0 }}
               barGap={2}
               barCategoryGap="22%"
               accessibilityLayer

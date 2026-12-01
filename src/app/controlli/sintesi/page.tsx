@@ -45,9 +45,9 @@ export default function ControlliSintesiPage() {
           e ai propri limiti; un segnale non dimostra uno spreco o una responsabilità.
         </p>
         <p className={styles.leadLinks}>
-          <Link href="/controlli">Elenco segnali →</Link>
-          <Link href="#agenda-ai">Agenda agenti AI →</Link>
-          <Link href="/metodologia">Come leggiamo i dati →</Link>
+          <Link className="link-arrow" href="/controlli">Elenco segnali</Link>
+          <Link className="link-arrow" href="#agenda-ai">Agenda agenti AI</Link>
+          <Link className="link-arrow" href="/metodologia">Come leggiamo i dati</Link>
         </p>
       </div>
 
@@ -125,8 +125,8 @@ export default function ControlliSintesiPage() {
                   {pathway.sourceUrl.startsWith("/") ? (
                     <Link href={pathway.sourceUrl}>{pathway.sourceLabel}</Link>
                   ) : (
-                    <a href={pathway.sourceUrl} target="_blank" rel="noreferrer">
-                      {pathway.sourceLabel} ↗
+                    <a className="link-external" href={pathway.sourceUrl} target="_blank" rel="noreferrer">
+                      {pathway.sourceLabel}
                     </a>
                   )}
                 </p>
@@ -259,7 +259,7 @@ export default function ControlliSintesiPage() {
                       <p>{move.why}</p>
                     </details>
                     <p className={styles.aiLinks}>
-                      <Link href={move.deepenHref}>{move.deepenLabel} →</Link>
+                      <Link className="link-arrow" href={move.deepenHref}>{move.deepenLabel}</Link>
                     </p>
                   </div>
                 </li>
@@ -325,7 +325,7 @@ export default function ControlliSintesiPage() {
                       <strong>{move.metricDisplay}</strong>
                     </div>
                     <p className={styles.aiLinks}>
-                      <Link href={move.deepenHref}>{move.deepenLabel} →</Link>
+                      <Link className="link-arrow" href={move.deepenHref}>{move.deepenLabel}</Link>
                       <span>{move.sourceNote}</span>
                     </p>
                   </div>

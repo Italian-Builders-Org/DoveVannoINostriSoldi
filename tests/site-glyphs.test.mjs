@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import fs from "node:fs";
+import path from "node:path";
 
 // One arrow vocabulary across the site: the icon module's chevrons for
 // internal navigation and disclosures, arrow-up-right for external links.
@@ -96,4 +98,47 @@ test("stat strip dividers stay visible on dark cards", () => {
   assert.ok((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 1.5, `${divider} on ${raised}`);
   assert.match(globals, /\.stat-strip > div \{[^}]*border-right: 1px solid var\(--color-divider\);/);
   assert.doesNotMatch(globals.match(/@media \(max-width: 900px\) \{[\s\S]*?\n\}/)[0], /neutral-200/);
+});
+
+test("no link on any page ends with a typed arrow: links use the icon glyphs of .link-arrow and .link-external", () => {
+  // Typed ↗ and → render with each font's own arrow (different weight, size and baseline per
+  // platform) and can wrap alone onto the next line; the CSS glyphs are the icon set's paths.
+  const offenders = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith(".tsx") && /[↗→](?:\s|\{" "\})*<\/(?:a|Link)>/.test(fs.readFileSync(full, "utf8"))) offenders.push(path.relative(process.cwd(), full));
+    }
+  };
+  walk(path.join(process.cwd(), "src"));
+  assert.deepEqual(offenders, []);
+});
+
+test("every full-screen tool returns to the site the same way: one shared link, after the tool actions, before the theme", () => {
+  // Critics (rounds 7-8): chevron, arrow or house, bordered or not, before or after the theme toggle.
+  const link = read("src/components/immersive-back-link.tsx");
+  assert.match(link, /<Icon name="chevron-left"/);
+  assert.match(link, /className=\{`header-action immersive-back/);
+  // The maps now share one bar (tests/immersive-bar.test.mjs): the order is set there once.
+  const bar = read("src/components/immersive-bar.tsx");
+  assert.match(bar, /<ImmersiveBackLink \/>\s*<ThemeToggle \/>/);
+  for (const file of ["src/app/politici/page.tsx", "src/app/comuni/page.tsx", "src/app/comuni/confronta/page.tsx", "src/app/mappe/mobilita/page.tsx"]) {
+    const source = read(file);
+    assert.doesNotMatch(source, /aria-label="Torna al sito DoveVannoINostriSoldi"/, file);
+    assert.match(source, /<ImmersiveBar\b/, file);
+  }
+});
+
+test("the political atlas draws no icon set of its own and internal links end with the chevron", () => {
+  const primitives = read("src/app/politici/atlas-primitives.tsx");
+  assert.doesNotMatch(primitives, /<svg\b|<path\b/);
+  assert.match(primitives, /from "@\/components\/icons"/);
+  assert.match(primitives, /arrow: "chevron-right"/);
+});
+
+test("territorial bars wrap long bilingual region names instead of cutting them", () => {
+  const css = read("src/app/territori/territory-metric-chart.module.css");
+  const rule = css.match(/\n\.regionName \{([^}]*)\}/)?.[1] ?? "";
+  assert.doesNotMatch(rule, /text-overflow: ellipsis|white-space: nowrap/);
 });

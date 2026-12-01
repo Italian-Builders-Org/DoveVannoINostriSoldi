@@ -212,8 +212,8 @@ export default async function PublicSourceCatalogPage({ searchParams }: SourceCa
                       {source.publicValue === null ? (
                         <span className={styles.withheld}>Valore non pubblicato</span>
                       ) : (
-                        <a href={source.publicValue} target="_blank" rel="noreferrer">
-                          {source.publicValue} ↗
+                        <a className="link-external" href={source.publicValue} target="_blank" rel="noreferrer">
+                          {source.publicValue}
                         </a>
                       )}
                     </td>
@@ -254,8 +254,8 @@ export default async function PublicSourceCatalogPage({ searchParams }: SourceCa
       </section>
 
       <section className={`panel ${styles.finalLinks}`}>
-        <Link href="/fonti/copertura">Come si chiudono i conteggi →</Link>
-        <Link href="/dati">Dataset collegati →</Link>
+        <Link className="link-arrow" href="/fonti/copertura">Come si chiudono i conteggi</Link>
+        <Link className="link-arrow" href="/dati">Dataset collegati</Link>
       </section>
     </main>
   );

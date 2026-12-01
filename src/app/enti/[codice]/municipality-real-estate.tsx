@@ -172,7 +172,7 @@ export function MunicipalityRealEstate({ realEstate }: { realEstate: Municipalit
         <p className={styles.emptyState}>{realEstate.status !== "available" ? realEstate.message : null}</p>
       )}
       <p className={styles.sourceNote}>
-        Fonte: <a href={realEstateSource.landingUrl} target="_blank" rel="noreferrer">MEF · censimento degli immobili pubblici ↗</a>
+        Fonte: <a className="link-external" href={realEstateSource.landingUrl} target="_blank" rel="noreferrer">MEF · censimento degli immobili pubblici</a>
         {" "}(CC BY 4.0). Dati per ente:{" "}
         <Link href={`/dati/${realEstateSource.beniDatasetId}${query}`}>beni</Link>,{" "}
         <Link href={`/dati/${realEstateSource.contrattiDatasetId}${query}`}>contratti</Link> e{" "}

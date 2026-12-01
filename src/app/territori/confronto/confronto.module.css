@@ -18,9 +18,9 @@
 }
 
 .filters label > span {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
-  letter-spacing: .07em;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--color-neutral-600);
 }
@@ -37,7 +37,7 @@
 
 .territorialFilters summary {
   cursor: pointer;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .territorialFilterGrid {
@@ -66,7 +66,7 @@
 .resultsHeader p {
   margin: 0;
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .resultsHeader > span {
@@ -74,7 +74,7 @@
   padding: 3px 9px;
   border: 1px solid var(--color-neutral-300);
   color: var(--color-neutral-700);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -106,7 +106,7 @@
 }
 
 .difference {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .sourceWarning {
@@ -117,7 +117,7 @@
   border: 1px solid var(--color-warning-border);
   color: var(--color-warning);
   background: var(--color-warning-bg);
-  font-size: 10px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   line-height: 1.3;
 }
@@ -126,7 +126,7 @@
   max-width: 100ch;
   margin: var(--space-3) 0 0;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .emptyState {
@@ -165,21 +165,21 @@
 
 .provenance dt {
   color: var(--color-neutral-600);
-  font-size: 11px;
-  letter-spacing: .06em;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .provenance dd {
   margin: 3px 0 0;
   color: var(--color-text);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .provenance > div > p {
   margin: 0 0 var(--space-3);
   color: var(--color-neutral-800);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 @media (max-width: 980px) {

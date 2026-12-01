@@ -325,9 +325,9 @@ export default function PovertaPage() {
           e l&apos;AROPE Eurostat (Europa 2030): contesti diversi, mai sommati.
         </p>
         <p className={styles.leadLinks}>
-          <Link href="/disuguaglianza">Distribuzione dei redditi →</Link>
-          <Link href="/fonti">Registro delle fonti →</Link>
-          <Link href="/dati">Catalogo dati →</Link>
+          <Link className="link-arrow" href="/disuguaglianza">Distribuzione dei redditi</Link>
+          <Link className="link-arrow" href="/fonti">Registro delle fonti</Link>
+          <Link className="link-arrow" href="/dati">Catalogo dati</Link>
         </p>
       </header>
 

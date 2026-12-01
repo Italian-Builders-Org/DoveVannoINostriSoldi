@@ -5,5 +5,5 @@
   min-height: 240px;
   overflow: hidden;
 }
-.figure figcaption { color: var(--color-neutral-600); font-size: 14px; margin-top: 8px; }
+.figure figcaption { color: var(--color-neutral-600); font-size: var(--text-md); margin-top: 8px; }
 @media (max-width: 520px) { .chart { height: 260px; } }

@@ -28,9 +28,9 @@
 
 .panelCategory {
   font-family: var(--font-heading);
-  font-size: 10.5px;
+  font-size: var(--text-2xs);
   font-weight: var(--font-heading-weight);
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--color-neutral-600);
 }
@@ -38,14 +38,14 @@
 .panelTitle {
   margin: 2px 0 0;
   font-family: var(--font-heading);
-  font-size: 15px;
-  font-weight: 650;
+  font-size: var(--text-lg);
+  font-weight: 600;
   letter-spacing: -0.015em;
   color: var(--color-text);
 }
 
 .panelScaleBadge {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: var(--color-neutral-600);
 }
 
@@ -62,7 +62,7 @@
   margin-top: var(--space-3);
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-divider);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: var(--color-neutral-700);
 }
 
@@ -93,7 +93,7 @@
 }
 
 .legendLabel code {
-  font-size: 10px;
+  font-size: var(--text-2xs);
   color: var(--color-neutral-600);
 }
 
@@ -120,7 +120,7 @@
 .panelCaption {
   margin-top: var(--space-2);
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.5;
 }
 
@@ -128,7 +128,7 @@
   max-width: 90ch;
   margin-top: var(--space-3);
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.55;
 }
 
@@ -154,7 +154,7 @@
 
 .tooltipHeader strong {
   color: var(--color-on-strong);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .tooltipList {
@@ -169,7 +169,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 .tooltipLabel {
@@ -181,7 +181,7 @@
 
 .tooltipLabel code {
   color: var(--color-on-strong-muted);
-  font-size: 10px;
+  font-size: var(--text-2xs);
 }
 
 .swatch {
@@ -201,13 +201,13 @@
 
 .tooltipValue b {
   color: var(--color-on-strong);
-  font-size: 11px;
-  font-weight: 650;
+  font-size: var(--text-2xs);
+  font-weight: 600;
 }
 
 .tooltipValue small {
   color: var(--color-on-strong-muted);
-  font-size: 9.5px;
+  font-size: var(--text-2xs);
   font-weight: 400;
 }
 
@@ -217,7 +217,7 @@
   place-items: center;
   padding: 24px;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   text-align: center;
 }
 

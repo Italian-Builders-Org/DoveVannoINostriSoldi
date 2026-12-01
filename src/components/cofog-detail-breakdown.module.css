@@ -6,7 +6,7 @@
 .note,
 .breakdownValue {
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .breakdown {

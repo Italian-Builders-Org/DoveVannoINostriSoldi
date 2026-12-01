@@ -34,6 +34,7 @@ function Unavailable() {
   return (
     <main className="shell page">
       <div className="page-intro">
+        <p className="eyebrow">Studio · Giustizia e personale pubblico</p>
         <h1>Costo della magistratura</h1>
         <p>Dati temporaneamente non disponibili: senza lo snapshot verificato non mostriamo numeri.</p>
       </div>

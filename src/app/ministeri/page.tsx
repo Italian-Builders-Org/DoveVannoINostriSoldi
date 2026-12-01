@@ -181,8 +181,8 @@ export default function MinistriesPage() {
           licenza {source.licenseName} dichiarata sulla scheda di questo rilascio.
         </p>
         <div className={styles.sourceLinks}>
-          <a href={source.landingUrl} target="_blank" rel="noreferrer">Apri la scheda RGS ↗</a>
-          <a href={source.resourceUrl} target="_blank" rel="noreferrer">Scarica il CSV ufficiale ↗</a>
+          <a className="link-external" href={source.landingUrl} target="_blank" rel="noreferrer">Apri la scheda RGS</a>
+          <a className="link-external" href={source.resourceUrl} target="_blank" rel="noreferrer">Scarica il CSV ufficiale</a>
         </div>
       </section>
       </details>

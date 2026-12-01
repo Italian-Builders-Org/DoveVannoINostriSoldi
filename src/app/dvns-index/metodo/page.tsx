@@ -368,10 +368,10 @@ export default async function DvnsIndexMethodPage() {
           <ul className={styles.criteria}>
             {snapshot.sources.map((source) => (
               <li key={source.id}>
-                <a href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a> · {source.owner} · licenza {source.license}
+                <a className="link-external" href={source.url} target="_blank" rel="noreferrer">{source.label}</a> · {source.owner} · licenza {source.license}
               </li>
             ))}
-            <li><a href="https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi" target="_blank" rel="noreferrer">Codice del sito su GitHub ↗</a></li>
+            <li><a className="link-external" href="https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi" target="_blank" rel="noreferrer">Codice del sito su GitHub</a></li>
           </ul>
         </section>
       </div>

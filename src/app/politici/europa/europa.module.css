@@ -3,16 +3,13 @@
 }
 
 .eyebrow {
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
   margin: 0 0 8px;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-neutral-500);
 }
 
 .trail {
   margin: 12px 0 0;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .stats {
@@ -23,7 +20,7 @@
   margin: 0 0 28px;
   padding: 14px 16px;
   border: 1px solid var(--color-divider);
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--color-neutral-100);
 }
 
@@ -39,7 +36,7 @@
 .sources h2,
 .sources h3 {
   margin: 16px 0 8px;
-  font-size: 1rem;
+  font-size: var(--text-lg);
 }
 
 .sources ul {
@@ -67,18 +64,18 @@
   justify-content: space-between;
   gap: 12px;
   margin: 0 0 10px;
-  font-size: 1.15rem;
+  font-size: var(--text-xl);
 }
 
 .groupCount {
-  font-size: 0.85rem;
+  font-size: var(--text-md);
   font-weight: 500;
   color: var(--color-neutral-500);
 }
 
 .sourceNote {
   margin-top: 28px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-neutral-500);
   line-height: 1.5;
 }

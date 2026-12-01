@@ -120,8 +120,8 @@ function Unavailable() {
       <div className={styles.links}>
         <Link href="/parlamento">Spese di Camera, Senato e Quirinale</Link>
         <Link href="/manovra">Manovra a confronto</Link>
-        <a href="https://www.camera.it/leg19/126?leg=19&idDocumento=3174-bis" target="_blank" rel="noreferrer">
-          Scheda dell&apos;atto sul sito della Camera ↗
+        <a className="link-external" href="https://www.camera.it/leg19/126?leg=19&idDocumento=3174-bis" target="_blank" rel="noreferrer">
+          Scheda dell&apos;atto sul sito della Camera
         </a>
       </div>
     </main>
@@ -411,8 +411,8 @@ export default async function ManovraEmendamentiPage({ searchParams }: { searchP
                     {signatures.widest.map((row) => (
                       <tr key={row.id} data-shared={row.id}>
                         <th scope="row">
-                          <a href={row.url} target="_blank" rel="noreferrer" aria-label={`Proposta ${row.id} sul sito della Camera, in una nuova scheda`}>
-                            {row.id} ↗
+                          <a className="link-external" href={row.url} target="_blank" rel="noreferrer" aria-label={`Proposta ${row.id} sul sito della Camera, in una nuova scheda`}>
+                            {row.id}
                           </a>
                           {row.title ? <span className={styles.cellNote}>{row.title}</span> : null}
                         </th>
@@ -450,8 +450,8 @@ export default async function ManovraEmendamentiPage({ searchParams }: { searchP
                 {identical.largest.map((row) => (
                   <tr key={row.id} data-identical={row.id}>
                     <th scope="row">
-                      <a href={row.url} target="_blank" rel="noreferrer" aria-label={`Proposta ${row.id} sul sito della Camera, in una nuova scheda`}>
-                        {row.id} ↗
+                      <a className="link-external" href={row.url} target="_blank" rel="noreferrer" aria-label={`Proposta ${row.id} sul sito della Camera, in una nuova scheda`}>
+                        {row.id}
                       </a>
                       {row.title ? <span className={styles.cellNote}>{row.title}</span> : null}
                       <span className={styles.cellNote}>Identiche: {row.ids.join(", ")}</span>
@@ -547,8 +547,8 @@ export default async function ManovraEmendamentiPage({ searchParams }: { searchP
                 {municipalities.rows.map((row) => (
                   <tr key={row.id} data-amendment={row.id}>
                     <th scope="row">
-                      <a href={row.url} target="_blank" rel="noreferrer" aria-label={`Proposta ${row.id} sul sito della Camera, in una nuova scheda`}>
-                        {row.id} ↗
+                      <a className="link-external" href={row.url} target="_blank" rel="noreferrer" aria-label={`Proposta ${row.id} sul sito della Camera, in una nuova scheda`}>
+                        {row.id}
                       </a>
                       <span className={styles.cellNote}>{row.section}</span>
                     </th>
@@ -639,8 +639,8 @@ export default async function ManovraEmendamentiPage({ searchParams }: { searchP
                 {spending.largest.map((row) => (
                   <tr key={row.id} data-largest={row.id}>
                     <th scope="row">
-                      <a href={row.url} target="_blank" rel="noreferrer" aria-label={`Proposta ${row.id} sul sito della Camera, in una nuova scheda`}>
-                        {row.id} ↗
+                      <a className="link-external" href={row.url} target="_blank" rel="noreferrer" aria-label={`Proposta ${row.id} sul sito della Camera, in una nuova scheda`}>
+                        {row.id}
                       </a>
                       {row.title ? <span className={styles.cellNote}>{row.title}</span> : null}
                       <span className={styles.evidence}>«{row.spending.evidence}»</span>
@@ -755,8 +755,8 @@ export default async function ManovraEmendamentiPage({ searchParams }: { searchP
                     {result.rows.map((row) => (
                       <tr key={row.id} data-row={row.id}>
                         <th scope="row">
-                          <a href={row.url} target="_blank" rel="noreferrer" aria-label={`Proposta ${row.id} sul sito della Camera, in una nuova scheda`}>
-                            {row.id} ↗
+                          <a className="link-external" href={row.url} target="_blank" rel="noreferrer" aria-label={`Proposta ${row.id} sul sito della Camera, in una nuova scheda`}>
+                            {row.id}
                           </a>
                           <span className={styles.cellNote}>
                             {row.section}
@@ -798,7 +798,7 @@ export default async function ManovraEmendamentiPage({ searchParams }: { searchP
                 <nav className={styles.pager} aria-label="Pagine dell'elenco">
                   {result.page > 1 ? <Link href={explorerHref(query, result.page - 1)} rel="prev" prefetch={false}>← Precedente</Link> : <span aria-hidden="true" />}
                   <span>Pagina {integer.format(result.page)} di {integer.format(result.pages)}</span>
-                  {result.page < result.pages ? <Link href={explorerHref(query, result.page + 1)} rel="next" prefetch={false}>Successiva →</Link> : <span aria-hidden="true" />}
+                  {result.page < result.pages ? <Link className="link-arrow" href={explorerHref(query, result.page + 1)} rel="next" prefetch={false}>Successiva</Link> : <span aria-hidden="true" />}
                 </nav>
               ) : null}
             </>
@@ -853,8 +853,8 @@ export default async function ManovraEmendamentiPage({ searchParams }: { searchP
           <h2 id="fonti" className="panel-title">Fonti</h2>
           <ul className={styles.sources}>
             <li data-source="camera-emendamenti">
-              <a href={source.listUrl} target="_blank" rel="noreferrer" aria-label={`${source.owner}: elenco delle proposte emendative, in una nuova scheda`}>
-                {source.owner}: elenco delle proposte emendative a {act.number}, seduta del {sitting} ↗
+              <a className="link-external" href={source.listUrl} target="_blank" rel="noreferrer" aria-label={`${source.owner}: elenco delle proposte emendative, in una nuova scheda`}>
+                {source.owner}: elenco delle proposte emendative a {act.number}, seduta del {sitting}
               </a>
               <small>
                 {act.committee}, {act.stage} · {integer.format(source.pages)} pagine ufficiali acquisite il {italianDate(source.acquiredAt)} ·{" "}
@@ -862,20 +862,20 @@ export default async function ManovraEmendamentiPage({ searchParams }: { searchP
               </small>
             </li>
             <li data-source="camera-atto">
-              <a href={act.actUrl} target="_blank" rel="noreferrer" aria-label={`${source.owner}: scheda dell'atto ${act.number}, in una nuova scheda`}>
-                {source.owner}: scheda dell&apos;atto {act.number} ↗
+              <a className="link-external" href={act.actUrl} target="_blank" rel="noreferrer" aria-label={`${source.owner}: scheda dell'atto ${act.number}, in una nuova scheda`}>
+                {source.owner}: scheda dell&apos;atto {act.number}
               </a>
               <small>{act.title}</small>
             </li>
             <li data-source="camera-deputati">
-              <a href={deputiesSource.landingUrl} target="_blank" rel="noreferrer" aria-label={`${deputiesSource.owner}: open data dei deputati, in una nuova scheda`}>
-                {deputiesSource.owner}: anagrafica open data di deputati e gruppi ↗
+              <a className="link-external" href={deputiesSource.landingUrl} target="_blank" rel="noreferrer" aria-label={`${deputiesSource.owner}: open data dei deputati, in una nuova scheda`}>
+                {deputiesSource.owner}: anagrafica open data di deputati e gruppi
               </a>
               <small>Acquisita il {italianDate(deputiesSource.acquiredAt)} · {deputiesSource.license}</small>
             </li>
             <li data-source="istat-comuni">
-              <a href={municipalitiesSource.landingUrl} target="_blank" rel="noreferrer" aria-label="ISTAT: elenco dei Comuni, in una nuova scheda">
-                ISTAT: elenco dei Comuni (SITUAS) ↗
+              <a className="link-external" href={municipalitiesSource.landingUrl} target="_blank" rel="noreferrer" aria-label="ISTAT: elenco dei Comuni, in una nuova scheda">
+                ISTAT: elenco dei Comuni (SITUAS)
               </a>
               <small>
                 Situazione al {italianDate(municipalitiesSource.referenceDate)} · usato per riconoscere i nomi dei Comuni, la regione e

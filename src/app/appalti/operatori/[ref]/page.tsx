@@ -314,8 +314,8 @@ export default async function OperatoreDetailPage({
                     <tr key={`${award.cig}-${award.awardId}`}>
                       <th scope="row">
                         {url ? (
-                          <a href={url} target="_blank" rel="noreferrer">
-                            {award.cig} ↗
+                          <a className="link-external" href={url} target="_blank" rel="noreferrer">
+                            {award.cig}
                           </a>
                         ) : (
                           award.cig

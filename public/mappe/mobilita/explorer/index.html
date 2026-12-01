@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; font-src 'self'"
     />
     <title>Atlante mobilità · DVNS</title>
     <style>
@@ -2612,7 +2612,245 @@ main {
 }
 
     </style>
-  </head>
+  <!-- dvns-layer -->
+<style>
+/* Site type scale, restated from the viewer's own rules. */
+.mast { font-size: 12px; }
+.brand { font-weight: 600; }
+.brand span { font-weight: 400; }
+.toolbar label { font-weight: 600; font-size: 12px; }
+.toolbar select { font-weight: 400; }
+.stop-menu small { font-size: 12px; }
+#search-status { font-size: 12px; }
+.selection-bar { font-size: 12px; }
+.text-button { font-size: 12px; }
+.map-context { font-size: 12px; }
+.map-context strong { font-weight: 600; }
+.map-context > span { font-size: 12px; }
+.views button { font-size: 12px; }
+.camera-panel > summary { font-size: 12px; }
+.camera-options label { font-size: 12px; }
+.rotation-buttons button { font-size: 12px; }
+.wide-button { font-size: 12px; }
+.camera-tools button { font-size: 12px; }
+.zoom-tools #north { font-size: 12px; }
+.map-foot { font-size: 12px; }
+.map-foot a { font-size: 12px; }
+.scale-bar { font-size: 12px; }
+.legend { font-size: 12px; }
+.legend-title { font-size: 12px; }
+.legend button { font-size: 12px; }
+.height-note { font-size: 12px; }
+.map-help { font-size: 12px; }
+.map-help summary { font-size: 12px; }
+.map-help p { font-size: 12px; }
+.empty-state button { font-size: 12px; }
+#map-tip { font-size: 12px; }
+.tip-speed small { font-weight: 400; font-size: 12px; }
+.route-badge { font-weight: 600; font-size: 12px; }
+.metric { font-weight: 600; }
+.metric span { font-weight: 400; }
+.metric-label { font-size: 12px; }
+dl > div { font-size: 12px; }
+.detail-note { font-size: 12px; }
+.stop-routes button { font-size: 12px; }
+.section-heading span { font-size: 12px; }
+.export-button { font-size: 12px; }
+table { font-size: 12px; }
+td button { font-size: 12px; }
+.pagination button { font-size: 12px; }
+.source { font-size: 12px; }
+summary { font-size: 12px; }
+details p,
+details li { font-size: 12px; }
+.hash { font-size: 12px; }
+.stop-detail > p { font-size: 12px; }
+#inspector > details p { font-size: 12px; }
+.share-result label { font-size: 12px; }
+.trip-end b { font-size: 12px; }
+.map-help.disclosure > summary { font-size: 12px; }
+#inspector .disclosure > summary { font-size: 12px; }
+.select-trigger { font-weight: 400; }
+.vehicle-field .select-trigger { font-size: 12px; }
+.option-copy small { font-size: 12px; }
+.image-export { font-size: 12px; }
+.export-map-status { font-size: 12px; }
+.map-foot .map-notice[data-context="true"] { font-size: 12px; }
+.panel .heading h1 { font-weight: 600; }
+.panel .city-field select,
+.panel .city-field .select-trigger { font-weight: 600; }
+.segmented button { font-weight: 600; }
+.headline-stat strong { font-weight: 600; }
+.mini-stats dt { font-size: 12px; }
+.mini-stats dd { font-weight: 600; }
+.histogram figcaption,
+.insights h3 { font-weight: 600; }
+.insights .hint,
+.slowest .hint { font-size: 12px; }
+.histogram-axis { font-size: 12px; }
+.band-row[aria-pressed="true"] { font-weight: 600; }
+.route-chip { font-weight: 600; }
+.slow-speed::after { font-size: 12px; }
+.ramp-labels { font-size: 12px; }
+.mode-tabs button { font-weight: 600; }
+.segment-bands small { font-size: 12px; }
+.map-key { font-size: 12px; }
+@media (max-width: 950px) {
+.height-note { font-size: 12px; }
+}
+@media (max-width: 600px) {
+.heading p { font-size: 12px; }
+.toolbar label { font-size: 12px; }
+.selection-bar { font-size: 12px; }
+.map-context { font-size: 12px; }
+.camera-tools button { font-size: 12px; }
+.map-foot .map-notice[data-context="true"] { font-size: 12px; }
+.map-foot a { font-size: 12px; }
+.scale-bar { font-size: 12px; }
+.touch-mode { font-size: 12px; }
+.legend button { font-size: 12px; }
+.legend-title { font-size: 12px; }
+.height-note { font-size: 12px; }
+.route-badge { font-size: 12px; }
+#inspector dl { font-size: 12px; }
+#inspector dl > div { font-size: 12px; }
+#inspector .detail-note { font-size: 12px; }
+.stop-detail p { font-size: 12px; }
+.touch-mode[aria-pressed="true"] { font-size: 12px; }
+.vehicle-field .select-trigger { font-size: 12px; }
+}
+</style>
+<style>
+/* DVNS layer for the GTFS explorer, injected inline by publish-mobility-viewer.py
+   (the page CSP allows inline styles only). Site tokens, square corners, ink for
+   choices, the site H1, no second trail; dark theme follows the site. */
+:root {
+  --ink: #182b3a;
+  --muted: #536474;
+  --border: #c9d1d8;
+  --paper: #f3f5f7;
+  --map: #e8edf2;
+  --accent: #182b3a;
+  --surface: #e8edf2;
+  --white: #ffffff;
+}
+*, *::before, *::after { border-radius: 0 !important; }
+.speed-value::before, .panel .legend i { border-radius: 50% !important; }
+.mast { display: none; }
+/* The site face: Geist from the explorer folder (publish-mobility-viewer.py copies
+   it and adds font-src 'self' to the page CSP). */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/geist-latin.woff2") format("woff2");
+}
+body { font-family: "Geist", system-ui, -apple-system, sans-serif; }
+/* The site H1 and the site eyebrow above it. */
+.heading h1,
+.panel .heading h1 {
+  font-size: clamp(26px, 1.25vw + 18px, 34px);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+}
+.heading::before {
+  content: "GTFS · Orari pubblicati";
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.headline-stat strong {
+  font-weight: 600;
+  letter-spacing: -.03em;
+  text-decoration: none;
+}
+/* Exclusive choices: the site's segmented control, bordered, ink when chosen. */
+.segmented, .mode-tabs {
+  gap: 0;
+  padding: 0;
+  border: 1px solid #a4b1bd;
+  background: #ffffff;
+  box-shadow: none;
+}
+.mode-tabs { display: inline-flex; flex-wrap: nowrap; width: fit-content; max-width: 100%; overflow-x: auto; }
+.segmented button, .mode-tabs button {
+  min-height: 44px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  box-shadow: none;
+  color: #3c4c5a;
+  font-weight: 600;
+}
+.segmented button:first-child, .mode-tabs button:first-child { border-left: 0; }
+.segmented button[aria-pressed="true"], .mode-tabs button[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+  box-shadow: none;
+}
+/* The 2D / 3D switch on the map: the same segmented control and the same order
+   (2D, then 3D) as the real-time view, ink when chosen. */
+.views { display: inline-flex; padding: 0; gap: 0; border: 1px solid #a4b1bd; background: #ffffff; box-shadow: none; }
+.views button, .views button:hover { min-width: 52px; min-height: 44px; padding: 0 12px; border: 0; border-left: 1px solid var(--border); background: transparent; color: #3c4c5a; font-size: 13px; font-weight: 600; }
+.views #mode2d { order: -1; border-left: 0; }
+.views button[aria-pressed="true"], .views button[aria-pressed="true"]:hover { background: var(--ink); color: #ffffff; }
+/* «Comandi mappa» under the map: on the page gutter with a rule, a 44px label like
+   every other disclosure (the viewer zeroes its padding and set it at 8px from the edge). */
+.map-help { width: auto; max-width: none; margin: 0 !important; padding: 0 24px !important; border-top: 1px solid var(--border) !important; background: var(--white); }
+/* The map fills the frame down to this 45px strip: no strip half cut at the bottom. */
+.workspace { height: calc(100svh - 45px); }
+.map-help summary { display: flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--ink); }
+/* One field size in the side panel (the city picker was 17px bold), 24px from the bar,
+   text on the site gutter (36px on wide screens, 28px below 1100px). */
+.panel { padding-top: 24px; }
+@media (min-width: 1100px) { .panel { padding-left: 36px; padding-right: 36px; } .map-help { padding: 0 36px !important; } }
+@media (min-width: 1001px) and (max-width: 1099px) { .panel { padding-left: 28px; padding-right: 28px; } }
+.panel .select-trigger,
+.panel .city-field .select-trigger,
+.panel input[type="search"] { min-height: 44px; font-size: 14px; font-weight: 400; }
+button, select, input[type="search"] { border-color: #a4b1bd; }
+b, strong, button, summary { font-weight: 600; }
+:focus-visible { outline: 2px solid #182b3a; outline-offset: 2px; }
+/* Dark: the explorer hard-codes a light palette, so the whole page is inverted
+   with hues rotated back (speed colours keep their hue) and the site's dark ink. */
+/* Dark: a choice is the site's dark selection (near-white, dark text). The page is
+   inverted below, so it is drawn here as black on white before the inversion. */
+html[data-theme="dark"] :is(.segmented, .mode-tabs, .views) button[aria-pressed="true"],
+html[data-theme="dark"] .views button[aria-pressed="true"]:hover { background: #000000; color: #f2f2f2; }
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background: #f3f5f7;
+  filter: invert(.92) hue-rotate(180deg);
+}
+</style>
+<script>
+(() => {
+  // Follow the DVNS theme: the explorer lives in a same-origin iframe of /mappe/mobilita.
+  const root = document.documentElement;
+  const system = () => (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const apply = (theme) => { root.dataset.theme = theme === "dark" || theme === "light" ? theme : system(); };
+  try {
+    const site = window.parent !== window ? window.parent.document.documentElement : null;
+    if (site) {
+      apply(site.dataset.theme);
+      new MutationObserver(() => apply(site.dataset.theme)).observe(site, { attributes: true, attributeFilter: ["data-theme"] });
+      return;
+    }
+  } catch {
+    // Cross-origin parent: fall back to the system preference.
+  }
+  apply(system());
+})();
+</script>
+<!-- /dvns-layer -->
+</head>
   <body>
     <header class="mast">
       <span class="brand">DVNS <span>/ MOBILITÀ</span></span>

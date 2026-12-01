@@ -30,7 +30,7 @@
 .note,
 .breakdownValue {
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .comparisons {
@@ -108,7 +108,7 @@
 
 .debtGrid article > span {
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .debtGrid article > strong {

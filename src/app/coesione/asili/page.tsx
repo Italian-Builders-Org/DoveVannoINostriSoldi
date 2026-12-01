@@ -112,8 +112,8 @@ export default async function PnrrChildcareCatalog({ searchParams }: { searchPar
         <span aria-hidden="true"> · </span>
         dati al {longDate(pnrrChildcareMeta.referenceDate)}
         <span aria-hidden="true"> · </span>
-        <a href={pnrrChildcareMeta.source.landingUrl} target="_blank" rel="noreferrer">
-          Fonte Italia Domani ↗
+        <a className="link-external" href={pnrrChildcareMeta.source.landingUrl} target="_blank" rel="noreferrer">
+          Fonte Italia Domani
         </a>
       </p>
       <div className={styles.statRail} aria-label="Copertura dell’intero archivio">
@@ -150,7 +150,7 @@ export default async function PnrrChildcareCatalog({ searchParams }: { searchPar
                 </dl>
                 <div className={styles.cardFooter}>
                   <span>{project.implementer.name ?? "Soggetto attuatore non disponibile"}</span>
-                  <Link href={`/progetti/${project.cup}`} aria-label={`Apri la traccia del CUP ${project.cup}`}>Apri la traccia →</Link>
+                  <Link className="link-arrow" href={`/progetti/${project.cup}`} aria-label={`Apri la traccia del CUP ${project.cup}`}>Apri la traccia</Link>
                 </div>
               </article>
             );
@@ -160,7 +160,7 @@ export default async function PnrrChildcareCatalog({ searchParams }: { searchPar
         <nav className={styles.pagination} aria-label="Pagine dei risultati">
           {result.pagination.offset > 0 ? <Link className="btn btn-secondary" href={paginationHref(params, previous)}>← Precedenti</Link> : <span />}
           <span>{result.data.length ? `${integer(result.pagination.offset + 1)} a ${integer(result.pagination.offset + result.data.length)} di ${integer(result.pagination.total)}` : "Nessun progetto in questa pagina"}</span>
-          {next < result.pagination.total ? <Link className="btn btn-secondary" href={paginationHref(params, next)}>Successivi →</Link> : <span />}
+          {next < result.pagination.total ? <Link className="btn btn-secondary link-arrow" href={paginationHref(params, next)}>Successivi</Link> : <span />}
         </nav>
       </section>
 

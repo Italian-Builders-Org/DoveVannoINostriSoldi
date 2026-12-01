@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import IntegratedSectionPreview from "@/components/integrated-section-preview";
 import type { EvidenceObservation } from "@/lib/data/public-spending-evidence-contract";
 import { exactEuro, longDate, percent } from "@/lib/format";
@@ -50,15 +49,9 @@ const highToLowRatio = highestCents / lowestCents;
 export default function ConfrontiPage() {
   return (
     <main className={"shell page " + styles.page}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/controlli">Cosa controllare</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Confronti verificati</span>
-      </nav>
 
       <div className="page-intro">
+        <p className="eyebrow">Confronto su atti ufficiali</p>
         <h1>Tre restauri, importi da 280 € a 6.270 €</h1>
         <p>
           Stesso ente, stessa mostra e stesso tipo di affidamento. Il valore più alto è{" "}
@@ -173,8 +166,8 @@ export default function ConfrontiPage() {
                   <dd>{exactEuro(euros(Math.abs(observation.benchmark!.targetDeltaCents)))}</dd>
                 </div>
               </dl>
-              <a href={source.url} target="_blank" rel="noreferrer">
-                Verifica {source.identifier} ↗
+              <a className="link-external" href={source.url} target="_blank" rel="noreferrer">
+                Verifica {source.identifier}
               </a>
             </article>
           );
@@ -248,14 +241,14 @@ export default function ConfrontiPage() {
               {longDate(restorationComparisonSnapshot.generatedAt + "T00:00:00Z")}.
             </p>
           </div>
-          <a href="https://vive.cultura.gov.it/it/bandi-di-gara-procedura-sotto-soglia" target="_blank" rel="noreferrer">
-            Apri l&apos;indice ufficiale ↗
+          <a className="link-external" href="https://vive.cultura.gov.it/it/bandi-di-gara-procedura-sotto-soglia" target="_blank" rel="noreferrer">
+            Apri l&apos;indice ufficiale
           </a>
         </div>
         <ul>
           {restorationComparisonSnapshot.sources.map((source) => (
             <li key={source.id}>
-              <a href={source.url} target="_blank" rel="noreferrer">{source.identifier} ↗</a>
+              <a className="link-external" href={source.url} target="_blank" rel="noreferrer">{source.identifier}</a>
               <span>{source.title}</span>
             </li>
           ))}

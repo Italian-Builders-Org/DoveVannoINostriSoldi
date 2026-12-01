@@ -16,6 +16,15 @@ export type SiopeTitleCopy = {
   explanation: string;
 };
 
+const SMALL_WORDS = new Set(["di", "del", "della", "dei", "delle", "e", "per", "in", "a"]);
+const words = (text: string) =>
+  text.toLocaleLowerCase("it-IT").normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter((word) => word && !SMALL_WORDS.has(word));
+
+/** False when the official term only repeats the readable name (case and small words aside). */
+export function officialAddsInformation(copy: Pick<SiopeTitleCopy, "name" | "official">): boolean {
+  return words(copy.name).join(" ") !== words(copy.official).join(" ");
+}
+
 type TitleEntry = {
   name: string;
   official: string;

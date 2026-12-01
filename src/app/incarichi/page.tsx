@@ -442,14 +442,14 @@ export default function IncarichiPage() {
           </p>
         </div>
         <div className={styles.actions}>
-          <a className="btn btn-secondary" href={scopedSnapshot.source.landingUrl} target="_blank" rel="noreferrer">
-            Apri il progetto Consulenti Pubblici ↗
+          <a className="btn btn-secondary link-external" href={scopedSnapshot.source.landingUrl} target="_blank" rel="noreferrer">
+            Apri il progetto Consulenti Pubblici
           </a>
-          <a className="btn btn-secondary" href={scopedSnapshot.source.endpoint} target="_blank" rel="noreferrer">
-            Apri l&apos;endpoint ufficiale ↗
+          <a className="btn btn-secondary link-external" href={scopedSnapshot.source.endpoint} target="_blank" rel="noreferrer">
+            Apri l&apos;endpoint ufficiale
           </a>
-          <a className="btn btn-secondary" href={scopedSnapshot.source.licenseUrl} target="_blank" rel="noreferrer">
-            Note legali e licenza ↗
+          <a className="btn btn-secondary link-external" href={scopedSnapshot.source.licenseUrl} target="_blank" rel="noreferrer">
+            Note legali e licenza
           </a>
         </div>
         <p className={styles.note}>

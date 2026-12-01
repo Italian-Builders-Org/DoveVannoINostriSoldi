@@ -41,6 +41,6 @@ export function NonMunicipalEconomics({ entity, year }: { entity: SiopeNonMunici
       </div>
       {isAsl ? <details className="chart-data"><summary>Consulta tutte le {selected.titles.length} voci SIOPE SAN</summary>{categoryTable}</details> : categoryTable}
     </>}
-    <p className={styles.sourceLine}>Fonte: <a href={selected.provenance.siopeMovementsUrl} target="_blank" rel="noreferrer">SIOPE {selected.year} ↗</a>. Acquisizione: <time dateTime={selected.provenance.acquisitionDate}>{acquisitionLabel(selected.provenance.acquisitionDate)}</time>. Codici SIOPE inclusi: {entity.includedCodes.join(", ")}.</p>
+    <p className={styles.sourceLine}>Fonte: <a className="link-external" href={selected.provenance.siopeMovementsUrl} target="_blank" rel="noreferrer">SIOPE {selected.year}</a>. Acquisizione: <time dateTime={selected.provenance.acquisitionDate}>{acquisitionLabel(selected.provenance.acquisitionDate)}</time>. Codici SIOPE inclusi: {entity.includedCodes.join(", ")}.</p>
   </section>;
 }

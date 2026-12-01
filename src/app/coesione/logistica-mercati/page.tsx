@@ -377,17 +377,17 @@ export default async function MasafLogisticaMercatiPage({
                 {project.notaAmmissione ? <p className={styles.meta}>{project.notaAmmissione}</p> : null}
                 <div className={styles.links}>
                   {project.concessione ? (
-                    <a className="btn btn-secondary" href={project.concessione.url} rel="noreferrer" target="_blank">
-                      Decreto di concessione ↗
+                    <a className="btn btn-secondary link-external" href={project.concessione.url} rel="noreferrer" target="_blank">
+                      Decreto di concessione
                     </a>
                   ) : null}
                   <a
-                    className="btn btn-secondary"
+                    className="btn btn-secondary link-external"
                     href={meta.sources.graduatoriaConsolidata.url}
                     rel="noreferrer"
                     target="_blank"
                   >
-                    Graduatoria ufficiale ↗
+                    Graduatoria ufficiale
                   </a>
                 </div>
               </li>
@@ -436,8 +436,8 @@ export default async function MasafLogisticaMercatiPage({
         <ul>
           {sources.map((source) => (
             <li key={source.url}>
-              <a href={source.url} rel="noreferrer" target="_blank">
-                {source.label} ↗
+              <a className="link-external" href={source.url} rel="noreferrer" target="_blank">
+                {source.label}
               </a>
             </li>
           ))}

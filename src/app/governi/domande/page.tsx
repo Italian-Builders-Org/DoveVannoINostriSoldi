@@ -84,7 +84,7 @@ export default function GovernmentDebateQuestionsPage() {
                 {event.sources.map((source, index) => (
                   <span key={source.url}>
                     {index > 0 ? ", " : null}
-                    <a href={source.url} target="_blank" rel="noreferrer" aria-label={`Fonte di ${event.title}: ${source.owner}, in una nuova scheda`}>{source.owner} ↗</a>
+                    <a className="link-external" href={source.url} target="_blank" rel="noreferrer" aria-label={`Fonte di ${event.title}: ${source.owner}, in una nuova scheda`}>{source.owner}</a>
                   </span>
                 ))}
               </span>
@@ -151,7 +151,7 @@ export default function GovernmentDebateQuestionsPage() {
             </table>
           </div>
           <p className={styles.source}>
-            Fonte: <a href={answer.source.url} target="_blank" rel="noreferrer" aria-label={`Apri la fonte ${answer.source.owner} in una nuova scheda`}>{answer.source.owner} ↗</a>
+            Fonte: <a className="link-external" href={answer.source.url} target="_blank" rel="noreferrer" aria-label={`Apri la fonte ${answer.source.owner} in una nuova scheda`}>{answer.source.owner}</a>
             {` · Versione dei dati: ${answer.source.data_version}. Le variazioni di Francia, Germania e Spagna usano gli stessi periodi del mandato italiano.`}
           </p>
         </section>

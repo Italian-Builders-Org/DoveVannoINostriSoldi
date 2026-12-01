@@ -49,14 +49,14 @@ function SourceRow({
       </div>
       <div className={styles.provenanceActions}>
         {actions.map((action) => (
-          <a
+          <a className="link-external"
             href={action.href}
             key={action.href}
             target="_blank"
             rel="noreferrer"
             aria-label={action.ariaLabel}
           >
-            {action.label} ↗
+            {action.label}
           </a>
         ))}
       </div>
@@ -289,7 +289,7 @@ export default function PublicDebtPage() {
         <div className={styles.provenanceNotes}>
           <p>{data.measurement.transformation}</p>
           <p>Attribuzioni: {data.sources.bancaditalia.attribution} {data.sources.eurostat.attribution}</p>
-          <p>Quote, variazioni e riconciliazioni sono elaborazioni dichiarate di DoveVannoINostriSoldi; i dati recenti possono essere provvisori e soggetti a revisione.</p>
+          <p>Quote, variazioni e riconciliazioni sono elaborazioni dichiarate di DoveVannoINostriSoldi.</p>
           {data.caveats.map((item) => <p key={item}>{item}</p>)}
         </div>
       </section>

@@ -14,7 +14,7 @@
   height: 100%;
   padding: 0.75rem;
   color: var(--boards-muted);
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   text-align: center;
   line-height: 1.4;
 }
@@ -26,11 +26,11 @@
 .hint {
   max-width: 18rem;
   color: var(--boards-ink);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 
 .hint code {
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
 }
 
 .kpi {
@@ -44,13 +44,13 @@
 .kpiLabel {
   margin: 0;
   color: var(--boards-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 
 .kpiValue {
   margin: 0;
   font-size: clamp(1.15rem, 2.4vw, 1.55rem);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
@@ -58,7 +58,7 @@
 .kpiPeriod {
   margin: 0;
   color: var(--boards-muted);
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
 }
 
 .chart {
@@ -76,7 +76,7 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
 }
 
 .table th,
@@ -89,7 +89,7 @@
 .table th[scope="row"],
 .table th[scope="col"]:first-child {
   text-align: left;
-  font-weight: 550;
+  font-weight: 600;
 }
 
 .seriesPick {
@@ -97,7 +97,7 @@
   align-items: center;
   gap: 0.4rem;
   color: var(--boards-muted);
-  font-size: 0.7rem;
+  font-size: var(--text-2xs);
 }
 
 .seriesPick select {
@@ -108,13 +108,13 @@
   border-radius: 0;
   background: var(--boards-raised);
   color: var(--boards-ink);
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
 }
 
 .meta {
   margin: 0;
   color: var(--boards-muted);
-  font-size: 0.65rem;
+  font-size: var(--text-2xs);
   line-height: 1.3;
   overflow: hidden;
   display: -webkit-box;

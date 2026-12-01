@@ -137,8 +137,8 @@ function StatementCard({ statement }: { statement: ParliamentStatement }) {
         </div>
       ) : null}
 
-      <a className={styles.documentLink} href={statement.documentUrl} target="_blank" rel="noreferrer">
-        Leggi il documento ufficiale ↗
+      <a className={`${styles.documentLink} link-external`} href={statement.documentUrl} target="_blank" rel="noreferrer">
+        Leggi il documento ufficiale
       </a>
     </article>
   );
@@ -152,8 +152,8 @@ function ChamberSection({ chamber }: { chamber: ParliamentChamber }) {
           <span>Dati ufficiali</span>
           <h2>{chamber.name}</h2>
         </div>
-        <a href={chamber.landingUrl} target="_blank" rel="noreferrer">
-          Apri la pagina ufficiale ↗
+        <a className="link-external" href={chamber.landingUrl} target="_blank" rel="noreferrer">
+          Apri la pagina ufficiale
         </a>
       </header>
       <div className={styles.statementGrid}>

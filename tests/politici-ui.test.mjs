@@ -39,12 +39,13 @@ test("existing shell: europa stays reachable, scrollable and outside immersive c
   assert.match(europa, /shell page/);
   assert.doesNotMatch(europa, /immersivePage/);
   assert.match(europa, /Atlante nazionale/);
-  assert.match(atlasPage, /data-europa-entry/);
+  // One entry, the «Europa» tab (the bar no longer repeats it as «Eurodeputati»).
   assert.match(atlasPage, /href="\/politici\/europa"/);
   assert.match(graph, /data-europa-entry/);
-  assert.match(graph, /europaScopeLink/);
-  // Brand uses a hard <a> so leaving the atlas remounts site chrome.
-  assert.match(atlasPage, /<SitePageLink className=\{styles\.immersiveBrand\} href="\/"/);
+  assert.match(graph, /href="\/politici\/europa"/);
+  // Brand uses a hard <a> so leaving the atlas remounts site chrome (the maps' shared bar).
+  const bar = await read("src/components/immersive-bar.tsx");
+  assert.match(bar, /<SitePageLink className="immersive-bar-home" href="\/"/);
   const siteLink = await read("src/components/site-page-link.tsx");
   assert.match(siteLink, /return <a /);
   assert.doesNotMatch(siteLink, /next\/link/);
@@ -71,7 +72,7 @@ test("existing shell: document scrolling remains unlocked only on mobile", async
 
 test("atlas: server-first page reuses official readers, theme and explicit source dates", () => {
   assert.doesNotMatch(page, /^"use client"/);
-  for (const token of ["getRepubblicaGraph", "getRepubblicaMap", "ThemeToggle", "readAtlasState", "observedDate", "source.license", "source.gap", "graph.caveats"]) assert.ok(page.includes(token), token);
+  for (const token of ["getRepubblicaGraph", "getRepubblicaMap", "ImmersiveBar", "readAtlasState", "observedDate", "source.license", "source.gap", "graph.caveats"]) assert.ok(page.includes(token), token);
   assert.doesNotMatch(page + graph, /CivLab|graph\.civlab|QA_DATA|fixtures\//);
   assert.match(page, /noscript/);
 });

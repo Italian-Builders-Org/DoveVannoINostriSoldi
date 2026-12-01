@@ -238,7 +238,7 @@ export default async function AdeImmobiliItalia2026Page({
         </ul>
         <PrelievoChart series={prelievoSeries} />
         <p className={styles.datasetLinks}>
-          <Link href={`/dati/${ADE_IMMOBILI_PRELIEVO_DATASET}`}>Dataset prelievo 2015-2024 →</Link>
+          <Link className="link-arrow" href={`/dati/${ADE_IMMOBILI_PRELIEVO_DATASET}`}>Dataset prelievo 2015-2024</Link>
         </p>
       </section>
 
@@ -252,8 +252,8 @@ export default async function AdeImmobiliItalia2026Page({
         </p>
         <HousingBars insight={housing.national} showStack />
         <p className={styles.datasetLinks}>
-          <Link href={`/dati/${ADE_IMMOBILI_UTILIZZO_DATASET}`}>Dataset utilizzo per provincia →</Link>
-          <Link href="/territori/irpef">Redditi IRPEF per territorio →</Link>
+          <Link className="link-arrow" href={`/dati/${ADE_IMMOBILI_UTILIZZO_DATASET}`}>Dataset utilizzo per provincia</Link>
+          <Link className="link-arrow" href="/territori/irpef">Redditi IRPEF per territorio</Link>
         </p>
       </section>
 
@@ -279,8 +279,8 @@ export default async function AdeImmobiliItalia2026Page({
                   </li>
                 ))}
               </ul>
-              <a className={styles.areaSource} href={area.sourceUrl} rel="noreferrer" target="_blank">
-                Tabella AdE ↗
+              <a className={`${styles.areaSource} link-external`} href={area.sourceUrl} rel="noreferrer" target="_blank">
+                Tabella AdE
               </a>
             </article>
           ))}
@@ -333,8 +333,8 @@ export default async function AdeImmobiliItalia2026Page({
           </table>
         </div>
         <p className={styles.datasetLinks}>
-          <a href={tables.sources.regions} rel="noreferrer" target="_blank">
-            Fonte tabella 2026_02_01_03 ↗
+          <a className="link-external" href={tables.sources.regions} rel="noreferrer" target="_blank">
+            Fonte tabella 2026_02_01_03
           </a>
         </p>
       </section>
@@ -392,11 +392,11 @@ export default async function AdeImmobiliItalia2026Page({
           ): profilo diverso da dipendenti e pensionati, non un «ricchi vs poveri» automatico.
         </p>
         <p className={styles.datasetLinks}>
-          <a href={tables.sources.incomeClasses} rel="noreferrer" target="_blank">
-            Classi di reddito ↗
+          <a className="link-external" href={tables.sources.incomeClasses} rel="noreferrer" target="_blank">
+            Classi di reddito
           </a>
-          <a href={tables.sources.incomeTypes} rel="noreferrer" target="_blank">
-            Reddito prevalente ↗
+          <a className="link-external" href={tables.sources.incomeTypes} rel="noreferrer" target="_blank">
+            Reddito prevalente
           </a>
         </p>
       </section>

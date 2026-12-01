@@ -68,7 +68,9 @@ test("RegionCrest usa asset locali, label semantiche e fallback accessibile", as
   assert.ok(component.includes("unoptimized"));
   assert.ok(component.includes('loading={loading}'));
   assert.ok(component.includes('loading?: "eager" | "lazy"'));
-  assert.ok(component.includes('loading = "eager"'));
+  // Lazy by default since the 2026-12-01 perf audit (crests up to 591 KB, twenty per table); a lazy
+  // image already in the viewport still loads at once. tests/prefetch-budget.test.mjs owns the default.
+  assert.ok(component.includes('loading = "lazy"'));
   assert.ok(component.includes('alt={decorative ? "" :'));
   assert.ok(component.includes("Bandiera regionale"));
   assert.ok(component.includes("data-region-crest-type"));
@@ -93,7 +95,7 @@ test("la home resta hub verso Comuni e territori; le tabelle regionali restano c
   assert.match(pathways, /href=\{`\/territori\?anno=\$\{siope\.year\}`\}/);
   for (const cssPath of ["src/app/regioni/regioni.module.css", "src/app/territori/territori.module.css"]) {
     const css = await readFile(join(projectRoot, cssPath), "utf8");
-    assert.doesNotMatch(css, /overflow-x:[[:space:]]*visible/i);
+    assert.doesNotMatch(css, /overflow-x:\s*visible/i);
   }
   for (const route of ["src/app/regioni/page.tsx", "src/app/territori/page.tsx"]) {
     const source = await readFile(join(projectRoot, route), "utf8");

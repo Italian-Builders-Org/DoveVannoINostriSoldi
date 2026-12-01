@@ -1,15 +1,15 @@
 .page { display: grid; gap: 2rem; }
 .page .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.eyebrow { color: var(--color-neutral-700); font-size: 0.875rem; }
+.eyebrow { font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600); }
 .search { display: flex; align-items: end; flex-wrap: wrap; gap: 1rem; margin-block: 1rem; }
 .search > div { display: grid; gap: 0.5rem; flex: 1 1 24rem; }
 .search label { font-weight: 600; }
 .results, .codes { color: var(--color-neutral-700); }
 .notices { list-style: none; margin: 0; padding: 0; }
 .notice { padding-block: 1.5rem; border-bottom: 1px solid var(--color-neutral-300); overflow-wrap: anywhere; }
-.notice h3 { margin-block: 0.75rem; font-size: 1.125rem; line-height: 1.5; }
+.notice h3 { margin-block: 0.75rem; font-size: var(--text-xl); line-height: 1.5; }
 .notice p { margin-block: 0.5rem; }
-.noticeMeta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.875rem; color: var(--color-neutral-700); }
+.noticeMeta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: var(--text-md); color: var(--color-neutral-700); }
 .noticeMeta > :first-child { font-weight: 600; color: var(--color-text); }
 .pagination, .links { display: flex; gap: 1rem; flex-wrap: wrap; margin-block: 1rem; }
 @media (max-width: 40rem) {

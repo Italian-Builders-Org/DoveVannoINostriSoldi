@@ -113,8 +113,8 @@ function OperatorPagination({
           {integer(page)} / {integer(pageCount)}
         </span>
         {page < pageCount ? (
-          <Link className="btn btn-secondary" href={href(page + 1)}>
-            Successivi →
+          <Link className="btn btn-secondary link-arrow" href={href(page + 1)}>
+            Successivi
           </Link>
         ) : (
           <span className={`btn btn-secondary ${styles.paginationDisabled}`} aria-disabled="true">
@@ -282,8 +282,8 @@ function SummaryIntro({
             <strong>Sotto soglia storico</strong>: non viene stimata una classificazione unica.
             Le schede operatore mostrano uno screening descrittivo dei servizi e forniture 2025,
             con importo lotto, denominatore e copertura.{" "}
-            <a href={OPERATOR_THRESHOLD_METHODOLOGY_URL} target="_blank" rel="noreferrer">
-              Metodo ↗
+            <a className="link-external" href={OPERATOR_THRESHOLD_METHODOLOGY_URL} target="_blank" rel="noreferrer">
+              Metodo
             </a>
           </li>
         </ul>
@@ -863,11 +863,11 @@ export default async function OperatoriPage({ searchParams }: { searchParams: Pr
           I conteggi descrivono ricorrenze dichiarate in fonte. Le schede permettono di esplorare
           tutte le aggiudicazioni e lo screening dei servizi e forniture 2025. Una classificazione
           normativa <strong>sotto soglia</strong> sull’intero storico non viene stimata.{" "}
-          <a href={OPERATOR_THRESHOLD_METHODOLOGY_URL} target="_blank" rel="noreferrer">
-            Metodo e dati richiesti ↗
+          <a className="link-external" href={OPERATOR_THRESHOLD_METHODOLOGY_URL} target="_blank" rel="noreferrer">
+            Metodo e dati richiesti
           </a>
           {" · "}
-          <Link href="/appalti">Fascia di soglia sui CIG 2025 →</Link>
+          <Link className="link-arrow" href="/appalti">Fascia di soglia sui CIG 2025</Link>
         </p>
         <div className={styles.links}>
           <a href="https://dati.anticorruzione.it/opendata/dataset/aggiudicatari">Aggiudicatari ANAC</a>

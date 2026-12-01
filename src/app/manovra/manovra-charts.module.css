@@ -10,7 +10,7 @@
 .figure figcaption h3 {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: clamp(1.2rem, 2vw, 1.45rem);
+  font-size: var(--text-2xl);
   letter-spacing: -0.02em;
   color: var(--color-text);
 }
@@ -19,7 +19,7 @@
   margin: 0.35rem 0 0;
   max-width: 62ch;
   color: var(--color-neutral-700);
-  font-size: 0.95rem;
+  font-size: var(--text-lg);
   line-height: 1.5;
 }
 
@@ -38,13 +38,13 @@
   background: var(--color-surface);
   color: var(--color-text);
   box-shadow: var(--shadow-md);
-  font-size: 0.88rem;
+  font-size: var(--text-md);
 }
 
 .tooltip strong {
   display: block;
   margin-bottom: 0.15rem;
-  font-size: 0.92rem;
+  font-size: var(--text-md);
 }
 
 .tooltip div {
@@ -88,14 +88,14 @@
 
 .glossary dt {
   margin: 0;
-  font-size: 0.82rem;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: 600;
   color: var(--color-text);
 }
 
 .glossary dd {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: var(--text-md);
   line-height: 1.4;
   color: var(--color-neutral-700);
 }
@@ -112,11 +112,11 @@
   padding: 0;
   list-style: none;
   color: var(--color-neutral-700);
-  font-size: 0.88rem;
+  font-size: var(--text-md);
   line-height: 1.45;
 }
 
 .footnotes strong {
   color: var(--color-text);
-  font-weight: 650;
+  font-weight: 600;
 }

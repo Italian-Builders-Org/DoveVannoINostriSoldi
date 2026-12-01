@@ -61,6 +61,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   return (
     <main className="shell page">
       <div className="page-intro">
+        <p className="eyebrow">Pagine, dataset ed enti</p>
         <h1>Cerca nel sito</h1>
       </div>
 

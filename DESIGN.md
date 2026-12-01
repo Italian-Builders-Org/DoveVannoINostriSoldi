@@ -60,7 +60,7 @@ Nel tema chiaro, `--color-neutral-100…900` usa grigi freddi ordinati per lumin
 
 Il selettore nell'header salva la scelta nel browser. In assenza di una scelta segue il sistema; se lo storage è bloccato, la selezione resta valida durante la navigazione. Lo script costante di `src/lib/theme.ts` imposta `data-theme` su `<html>` prima del primo rendering, senza rendere dinamiche le pagine statiche. Il controllo React osserva lo stesso attributo e sincronizza cambi di sistema e altre schede.
 
-Il blocco `[data-theme="dark"]` ridefinisce superfici, rampe, stati e serie. Le rampe crescono verso il testo chiaro; il testo sulle superfici inverse diventa scuro. Gli annunci hanno una coppia di token propria. Usa questi ruoli anche per selezioni, hover e tooltip: sfondi bianchi fissi o testo bianco su `--color-text` interrompono il cambio di tema. `npm run test:browser:theme` verifica la preferenza iniziale prima dell'idratazione, persistenza, tastiera, navigazione, sincronizzazione e storage bloccato.
+Il blocco `[data-theme="dark"]` ridefinisce superfici, rampe, stati e serie. Le rampe crescono verso il testo chiaro; il testo sulle superfici inverse diventa scuro. I neutri scuri sono ardesia fredda, la stessa temperatura dell'inchiostro blu del tema chiaro: cambiare tema non deve far sembrare un altro sito. Ogni passo ha la stessa luminanza relativa del valore caldo precedente, quindi i contrasti misurati restano validi. Gli annunci hanno una coppia di token propria. Usa questi ruoli anche per selezioni, hover e tooltip: sfondi bianchi fissi o testo bianco su `--color-text` interrompono il cambio di tema. `npm run test:browser:theme` verifica la preferenza iniziale prima dell'idratazione, persistenza, tastiera, navigazione, sincronizzazione e storage bloccato.
 
 ### Significato, confronto e direzione
 
@@ -72,11 +72,25 @@ Il blocco `[data-theme="dark"]` ridefinisce superfici, rampe, stati e serie. Le 
 
 ### Token per le visualizzazioni
 
-`--chart-primary` usa il petrolio `--chart-data-primary`; `--chart-secondary…quaternary` usano la rampa neutra. Una serie principale su contesto neutro, mai un arcobaleno generico.
+I dati hanno una palette propria di otto tinte, `--series-1…8`: blu, arancio, verde acqua, oro, magenta, verde, viola, mattone.
+- L'ordine è fisso e non si cicla: è quello che supera i controlli per daltonismo (coppie adiacenti), banda di luminosità e contrasto ≥ 3:1 su ogni superficie, in chiaro e in scuro (validatore `dataviz`).
+- Una nona serie va in «Altro». Mappe, dispersioni e piccoli multipli usano al massimo i posti 1, 2 e 4.
+- Il mattone è l'ultimo posto: il rosso resta per azioni ed evidenze critiche.
 
-Per le sole composizioni additive istituzionali (treemap Ministeri / Palazzo Chigi / Regioni) esistono `--chart-category-blue|teal|purple|amber|green|slate`: famiglie miscelate al 40% con il bianco, con testo inchiostro leggibile, senza usare il rosso come colore di categoria. Il rosso resta per CTA, evidenza e warning.
+Ruoli derivati:
+- `--chart-data-primary` (quantità singola) è il blu `--series-1`.
+- `--chart-secondary…quinary` sono le serie 2–5.
+- `--chart-context` (grigio) è riservato a riferimenti, mediane, valori parziali e «Altro».
+- Le grandezze con segno usano la coppia divergente `--series-diverging-neg/mid/pos` (arancio, grigio, blu), mai il rosso delle azioni.
+- I confronti tra paesi usano `--chart-country-*`, che sono alias delle serie.
+- Un elenco ordinato di enti diversi resta di una sola tinta: il colore segue l'identità, non la posizione in classifica.
+- Il testo usa sempre i token di testo, mai il colore della serie.
 
-Le coroplete regionali usano cinque passi sequenziali `--chart-map-1…5`, dal petrolio chiaro allo scuro, con contorno `--color-neutral-500` da 1px e valori testuali associati. Il passo più chiaro deve distinguersi dal pannello bianco; i confini restano leggibili anche fra due regioni chiare. Nel tema scuro la quantità crescente usa passi progressivamente più chiari, con la stessa legenda. `--chart-data-primary` e `--chart-data-track` sono i ruoli per serie quantitative senza significato di allarme.
+Ogni sezione del menu ha una tinta della palette (`SECTION_HUES` in `src/lib/section-hues.ts`). La usano l'icona della sezione nel menu e in «Altro in» e, sulla home, i dati di ogni blocco (`sectionHue()`). Sulla home c'è un solo bottone rosso, «Chiedi ai dati»: i collegamenti delle sezioni sono bottoni secondari con bordo d'inchiostro.
+
+Per le composizioni additive (treemap Ministeri / Palazzo Chigi / Regioni) esistono `--chart-category-blue|orange|teal|amber|magenta|green|purple|slate`: stesse famiglie, più scure per reggere testo bianco AA, senza rosso.
+
+Le coroplete regionali usano cinque passi sequenziali `--chart-map-1…5`, dal blu chiaro allo scuro, con contorno `--color-neutral-500` da 1px e valori testuali associati. Il passo più chiaro deve distinguersi dal pannello bianco; i confini restano leggibili anche fra due regioni chiare. Nel tema scuro la quantità crescente usa passi progressivamente più chiari, con la stessa legenda. `--chart-data-primary` e `--chart-data-track` sono i ruoli per serie quantitative senza significato di allarme.
 
 Regione selezionata: contorno `--color-text` da 2px. Regione senza dato: `--color-neutral-200`.
 
@@ -86,12 +100,16 @@ Un'unica famiglia: **Geist**, caricata con `next/font/google` e self-hosted. `--
 
 ### Ramp
 
-- `h1` di pagina: da 28 a 40px, peso 600, `letter-spacing: -.025em`;
-- numero principale di un pannello: 38px, 600;
-- numero di una banda statistica: 24px, 600;
-- corpo: 14px (13,5px sotto i 620px), `line-height: 1.55`;
-- etichetta di pannello (`.panel-title`): 11px, 600, maiuscolo, `letter-spacing: .09em`;
-- didascalia e nota: 12px, `neutral-600`.
+Una sola scala per tutte le pagine, in `design-system.css` (`--text-*`): 12 (`--text-2xs` e `--text-xs`), 13, 14, 16, 18, 20, 24, 28 e 32px, più `--text-h1`. Nessun testo sotto i 12px. I moduli CSS non scrivono dimensioni proprie tra 10 e 32px; `tests/design-scale.test.mjs` lo verifica, insieme ai pesi (solo 400, 500 e 600) e alla spaziatura delle etichette maiuscole (`--tracking-caps`, .08em).
+
+- `h1` di pagina: `--text-h1`, da 26px su telefono a 34px da 1280px, peso 600, `--tracking-tight`; uguale su ogni route;
+- titolo di sezione: `--text-2xl` o `--text-3xl`; titolo di scheda: `--text-lg`–`--text-xl`;
+- corpo: `--text-md` (14px), `line-height: 1.55`; attacco della pagina (`.page-intro p`): `--text-lg`;
+- eyebrow sopra un titolo (`.eyebrow`, `.kicker`): `--text-xs`, 600, maiuscolo, `--tracking-caps`, `neutral-600`;
+- etichetta di pannello e intestazione di tabella: `--text-2xs`/`--font-size-caption`, maiuscolo;
+- didascalia e nota: `--text-xs`, `neutral-600`.
+
+I numeri grandi (cifre principali, punteggi) restano fuori dalla scala con `clamp()` propri. Nessun carattere serif: anche l'atlante della politica usa Geist.
 
 La scala spaziale condivisa è 4/8/12/16/20/24/32px (`--space-1/2/3/4/5/6/8`). Le eccezioni ottiche restano locali e motivate; valori ricorrenti non devono essere riscritti pagina per pagina.
 
@@ -127,7 +145,19 @@ La gerarchia si costruisce con il fondo e una linea da 1px, non con l'ombra:
 
 ### Navigation
 
-Header su una riga con marchio, ricerca e azioni. La navigazione completa si apre dal pulsante nell’header, su desktop e mobile, in un dialogo con sottomenu a fisarmonica e sezione corrente aperta. Il contenuto occupa tutta la larghezza disponibile, senza sidebar fissa. Le pagine interne conservano il selettore delle pagine della sezione. Sotto 1100px la ricerca si apre da un pulsante. Escape chiude la ricerca e restituisce il focus.
+Header su una riga con marchio, ricerca e azioni. La navigazione completa si apre dal pulsante nell’header, su desktop e mobile, in un dialogo con sottomenu a fisarmonica e sezione corrente aperta. Il contenuto occupa tutta la larghezza disponibile, senza sidebar fissa. Le pagine interne conservano il selettore delle pagine della sezione. Un percorso più profondo dentro la pagina (`nav[aria-label="Percorso"]`, es. «Appalti pubblici / TED») ha lo stile della traccia del sito ed esiste solo se aggiunge un livello: non ripete «Home / Sezione».
+
+Ogni pagina di una sezione finisce con lo stesso blocco «Altro in <Sezione>» (`SectionContinue`): le altre pagine della sezione, poi le altre sezioni. Viene da `PRIMARY_NAV`, come menu e selettore, e non c'è su home, ricerca, assistente e superfici immersive.
+
+Le tre mappe a schermo intero (Mappa della mobilità, Mappa della politica, Mappa dei Comuni) non mostrano la testata del sito ma condividono una sola barra, `ImmersiveBar` in `src/components/immersive-bar.tsx`, con gli stili `.immersive-bar` in `globals.css`. La barra ha la carta, il filetto e le azioni con bordo della testata del sito. Da sinistra contiene il marchio con «DVNS», il nome della mappa, gli strumenti propri della mappa, «Fonti e limiti», «Torna al sito» e il tema.
+
+Il nome della mappa apre l'elenco delle tre mappe. I nomi stanno in `src/lib/immersive-maps.ts`, lo stesso registro che usano le anteprime in home. I menu della barra si chiudono con un tocco fuori o con Escape, e se ne apre uno alla volta. Su telefono la prima riga ha il marchio, il nome breve della mappa («Mobilità», «Politica», «Comuni»), «Fonti e limiti» come icona, «Sito» e il tema. La seconda riga c'è solo se la mappa ha un controllo proprio: il selettore «Velocità | Tempo reale» o la ricerca dei Comuni. I margini sono il `--gutter` del sito, anche nei pannelli laterali. Le pagine passano solo contenuti (`map`, `tools`, `actions`, `sources`) e non stilano la barra nei propri moduli.
+
+Le viste o le sezioni di uno strumento, come le istituzioni dell'atlante o le sezioni della scheda Comune, usano `.tab-bar`: etichette grigie su un filetto, con quella corrente in inchiostro e una riga di 2px. I pulsanti secondari delle mappe sono `.btn .btn-secondary`. Le cifre chiave usano `.stat-strip` (`.stat-strip-2` in una colonna stretta) e i link verso altre pagine sono i link rossi del sito. I reset dei moduli delle mappe hanno specificità zero (`:where(.immersivePage)`), così non battono i componenti condivisi.
+
+Il riquadro «Velocità» della mobilità è una pagina generata dal progetto di ricerca. Lo script di pubblicazione le aggiunge lo strato DVNS, che carica Geist dalla cartella del riquadro, porta ogni peso a 400 o 600 e ogni corpo sotto i 12px a 12px.
+
+Una scelta (anno, vista, scheda, pagina) è sempre inchiostro: `--color-selected-bg` e `--color-selected-text`. Le scelte esclusive di una pagina (anno, misura, vista) usano un solo componente, `.segmented` in `globals.css`. È fatto di segmenti con bordo, alti 44px, con la scelta in inchiostro; se non entra in un telefono scorre di lato. I moduli aggiungono solo layout. Il rosso pieno resta per l'azione principale (`.btn-primary`, `accent-700` con `accent-800` all'hover) e per le evidenze: una selezione non deve sembrare un invito ad agire. Sotto 1100px la ricerca si apre da un pulsante. Escape chiude la ricerca e restituisce il focus.
 
 Una banda di pubblicazione presenta una frase e il collegamento al report o allo studio. La rotazione ogni sette secondi si ferma con hover, focus, pausa, pagina nascosta e movimento ridotto. I controlli testuali si mostrano al focus da tastiera.
 
@@ -153,7 +183,7 @@ Use: fotografia additiva dello stesso totale, categorie mutuamente esclusive, co
 
 ### Stat strip
 
-`.stat-strip`: una banda bianca divisa in colonne, ognuna con etichetta maiuscola piccola, valore in Geist 600 e nota esplicativa. Etichetta, valore e nota sono `display: block` e stanno su righe separate — accostati sulla stessa riga il numero si attacca all'etichetta e diventa illeggibile. Quattro colonne su desktop, due sotto i 900px, una sotto i 620px.
+`.stat-strip`: una banda bianca divisa in colonne, ognuna con etichetta maiuscola piccola, valore in Geist 600 e nota esplicativa. Le celle condividono le righe della banda (`subgrid`), così i valori restano allineati anche quando un'etichetta va a capo. Con un numero dispari di celle su due colonne, l'ultima occupa tutta la riga. Etichetta, valore e nota sono `display: block` e stanno su righe separate — accostati sulla stessa riga il numero si attacca all'etichetta e diventa illeggibile. Quattro colonne su desktop, due sotto i 900px, una sotto i 620px.
 
 ### Bar rows
 
@@ -166,6 +196,16 @@ Il pattern ricorrente `etichetta | traccia | valore`: traccia `--chart-data-trac
 Recharts legge i token: assi e griglia in `--color-neutral-300/600`, serie dai `--chart-*`. I tooltip usano una superficie inversa: fondo `--color-text`, testo `--color-on-strong-muted`, valore `--color-on-strong`.
 
 Dove basta, il grafico è HTML e CSS (barre, donut in `conic-gradient`) invece di una libreria: meno JavaScript e stessa leggibilità.
+
+### Icone
+
+Un solo set, `src/components/icon-paths.ts`, disegnato su griglia 24px con tratto 1.75 e terminali tondi, e reso da `<Icon>`. Lo usa anche l'assistente. Restano esterni solo i loghi di terze parti (`brand-icons.tsx`).
+
+Nei link le frecce non si scrivono nel testo:
+- un link interno con freccia usa `.link-arrow`;
+- un link esterno usa `.link-external`.
+
+Il glifo è la stessa icona del set, disegnata in CSS, e non va mai a capo da solo.
 
 ### Source provenance
 

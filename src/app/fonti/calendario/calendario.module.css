@@ -8,7 +8,7 @@
   gap: 8px;
   margin-bottom: 36px;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .breadcrumb a:hover {
@@ -25,17 +25,13 @@
 }
 
 .kicker {
-  color: var(--color-neutral-600);
-  font-size: 11px;
-  font-weight: 760;
-  letter-spacing: .12em;
-  text-transform: uppercase;
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
 }
 
 .title {
   max-width: 820px;
   margin: 0 0 var(--space-2);
-  font-size: 30px;
+  font-size: var(--text-5xl);
   letter-spacing: -.02em;
 }
 
@@ -43,7 +39,7 @@
   max-width: 76ch;
   margin: 0;
   color: var(--color-neutral-700);
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .summary {
@@ -70,19 +66,19 @@
 
 .summary dt {
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 .summary dd {
   margin: 4px 0 0;
   color: var(--color-text);
-  font-size: 22px;
-  font-weight: 550;
+  font-size: var(--text-3xl);
+  font-weight: 600;
   line-height: 1.15;
 }
 
 .summary div:last-child dd {
-  font-size: 15px;
+  font-size: var(--text-lg);
   line-height: 1.45;
 }
 
@@ -96,15 +92,15 @@
 
 .explainer h2 {
   margin: 0 0 8px;
-  font-size: 18px;
-  font-weight: 590;
+  font-size: var(--text-xl);
+  font-weight: 600;
   letter-spacing: -.02em;
 }
 
 .explainer p {
   margin: 0;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.65;
 }
 
@@ -122,14 +118,14 @@
 
 .sectionHeading h2 {
   margin: 3px 0 0;
-  font-size: 22px;
+  font-size: var(--text-3xl);
   letter-spacing: -.02em;
 }
 
 .sectionHeading p {
   margin: 0;
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 .timeline {
@@ -156,17 +152,17 @@
 
 .date span {
   color: var(--color-neutral-600);
-  font-size: 11px;
-  font-weight: 720;
-  letter-spacing: .08em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .date strong {
   max-width: 18ch;
   margin-top: 8px;
-  font-size: 13px;
-  font-weight: 590;
+  font-size: var(--text-sm);
+  font-weight: 600;
   line-height: 1.45;
 }
 
@@ -179,8 +175,8 @@
 
 .document h3 {
   margin: 0;
-  font-size: 17px;
-  font-weight: 620;
+  font-size: var(--text-xl);
+  font-weight: 600;
   letter-spacing: -.015em;
 }
 
@@ -188,7 +184,7 @@
   max-width: 72ch;
   margin: 8px 0 15px;
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.6;
 }
 
@@ -196,9 +192,9 @@
   flex: 0 0 auto;
   padding: 4px 8px;
   border: 1px solid;
-  font-size: 10px;
-  font-weight: 720;
-  letter-spacing: .04em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
@@ -223,16 +219,16 @@
 
 .meta dt {
   color: var(--color-neutral-600);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .06em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .meta dd {
   margin: 4px 0 0;
   color: var(--color-neutral-800);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   line-height: 1.45;
 }
 
@@ -249,8 +245,8 @@
   padding: 10px 13px;
   border: 1px solid var(--color-neutral-400);
   color: var(--color-text);
-  font-size: 11px;
-  font-weight: 650;
+  font-size: var(--text-2xs);
+  font-weight: 600;
 }
 
 .action a:hover {
@@ -263,7 +259,7 @@
   display: block;
   margin-top: 7px;
   color: var(--color-neutral-600);
-  font-size: 10px;
+  font-size: var(--text-2xs);
 }
 
 .boundary {
@@ -274,14 +270,14 @@
 }
 
 .boundary strong {
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .boundary p {
   max-width: 92ch;
   margin: 7px 0 0;
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.65;
 }
 

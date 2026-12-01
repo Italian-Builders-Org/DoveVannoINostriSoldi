@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import { compactEuro, integer, longDate, percent } from "@/lib/format";
+import { compactEuro, decimal, integer, longDate, percent } from "@/lib/format";
 import { footprintStatusLabel, type ComuniFootprint } from "@/lib/comuni-footprint";
 import type { ReportedMeasure } from "@/lib/mef-irpef-snapshot";
 import { schoolServicesSource } from "@/lib/mim-school-services-source";
@@ -8,6 +8,7 @@ import { SitePageLink } from "@/components/site-page-link";
 import { MefIrpefSwissBorderNote } from "@/components/mef-irpef-swiss-border-note";
 import { ChangeComuneButton } from "./change-comune-button";
 import { ComuniRadar } from "./comuni-radar";
+import { ComuniSectionNav } from "./comuni-section-nav";
 import type { IndexEntry } from "@/lib/dvns-index";
 import styles from "./comuni.module.css";
 
@@ -64,14 +65,22 @@ function servicesComparison(basisPoints: number): string {
   return `${percent(Math.abs(basisPoints) / 100)} ${basisPoints > 0 ? "in più" : "in meno"}`;
 }
 
-const DOMAIN_LINKS = [
+// Same order as the sections on the page, so the marker never jumps back.
+const SECTION_LINKS = [
+  { href: "#comuni-sintesi", label: "Sintesi" },
+  { href: "#comuni-distanza", label: "Distanza dalla mediana" },
   { href: "#dossier-pagamenti", label: "Pagamenti" },
   { href: "#dossier-opencivitas", label: "OpenCivitas" },
   { href: "#dossier-irpef", label: "IRPEF" },
-  { href: "#dossier-anac", label: "Appalti" },
   { href: "#dossier-scuole", label: "Scuole" },
+  { href: "#dossier-anac", label: "Appalti" },
   { href: "#dossier-pnrr", label: "PNRR" },
 ] as const;
+
+/** Series position of a payment item; the remainder is context, not a fifth series. */
+function toneOf(key: string, index: number): string {
+  return key === "other" ? "other" : String(index);
+}
 
 function DvnsIndexBadge({ entry, ranked }: { entry: IndexEntry; ranked: number }) {
   const href = `/dvns-index?comune=${entry.istat}#scheda`;
@@ -162,24 +171,17 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
           </p>
         </div>
         <div className={styles.headActions}>
-          <Link className={styles.compareAction} href={compareHref} prefetch={false}>
+          <Link className={`btn btn-primary ${styles.compareAction}`} href={compareHref} prefetch={false}>
             Confronta con i comuni simili
           </Link>
           <ChangeComuneButton />
-          <SitePageLink className={styles.textLink} href={footprint.entityHref}>
+          <SitePageLink className={`${styles.textLink} link-arrow`} href={footprint.entityHref}>
             Scheda ente
           </SitePageLink>
         </div>
       </header>
 
-      <nav className={styles.domainNav} aria-label="Sezioni della scheda">
-        <a href="#comuni-sintesi">Sintesi</a>
-        <a href="#comuni-distanza">Distanza dalla mediana</a>
-        {DOMAIN_LINKS.map((link) => (
-          <a key={link.href} href={link.href}>{link.label}</a>
-        ))}
-        <Link href={compareHref} prefetch={false}>Confronta</Link>
-      </nav>
+      <ComuniSectionNav links={SECTION_LINKS} compareHref={compareHref} />
 
       <section className={styles.hero} id="comuni-sintesi" aria-labelledby="comuni-sintesi-title">
         <div className={styles.heroChart}>
@@ -198,11 +200,11 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
           />
         </div>
 
-        <dl className={styles.heroFacts} aria-label="Sintesi dei flussi">
+        <dl className={`stat-strip stat-strip-2 ${styles.heroFacts}`} aria-label="Sintesi dei flussi">
           <div>
             <dt>Pagato</dt>
             <dd>{footprint.totalCents === null ? "n.d." : compactEuro(footprint.totalCents / 100)}</dd>
-            <small>{periodLabel(footprint)}</small>
+            <small className="stat-note">{periodLabel(footprint)}</small>
           </div>
           <div>
             <dt>Per abitante</dt>
@@ -211,7 +213,7 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
                 ? "n.d."
                 : `${integer(Math.round(footprint.perCapitaCents / 100))} €`}
             </dd>
-            <small>pagamenti di cassa</small>
+            <small className="stat-note">pagamenti di cassa</small>
           </div>
           <div>
             <dt>Incassato</dt>
@@ -220,7 +222,7 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
                 ? "n.d."
                 : compactEuro(footprint.receiptsTotalCents / 100)}
             </dd>
-            <small>
+            <small className="stat-note">
               {footprint.receiptsPerCapitaCents === null
                 ? "incassi SIOPE"
                 : `${integer(Math.round(footprint.receiptsPerCapitaCents / 100))} € per abitante`}
@@ -233,20 +235,20 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
                 ? "n.d."
                 : compactEuro(footprint.perSquareKmCents / 100)}
             </dd>
-            <small>superficie ISTAT</small>
+            <small className="stat-note">superficie ISTAT</small>
           </div>
           {openCivitas ? (
             <div>
               <dt>Rispetto al fabbisogno standard</dt>
               <dd>{signedEuro(openCivitas.record.differenceCents)}</dd>
-              <small>OpenCivitas {openCivitas.referenceYear}</small>
+              <small className="stat-note">OpenCivitas {openCivitas.referenceYear}</small>
             </div>
           ) : null}
           {schools ? (
             <div>
               <dt>Sedi scolastiche statali</dt>
               <dd>{integer(schools.schoolSites)}</dd>
-              <small>MIM, a.s. {schools.schoolYear}</small>
+              <small className="stat-note">MIM, a.s. {schools.schoolYear}</small>
             </div>
           ) : null}
           <div>
@@ -256,13 +258,13 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
                 ? "n.d."
                 : integer(pnrr.localizedRegistrations)}
             </dd>
-            <small>registrazioni ReGiS localizzate</small>
+            <small className="stat-note">registrazioni ReGiS localizzate</small>
           </div>
           {anac.status === "available" ? (
             <div>
               <dt>Appalti aggiudicati</dt>
               <dd>{integer(anac.awardCount)}</dd>
-              <small>{anac.awardValueLabel}</small>
+              <small className="stat-note">{anac.awardValueLabel}</small>
             </div>
           ) : null}
         </dl>
@@ -311,7 +313,7 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
                     )}
                   </span>
                   <span className={`${styles.statusText} ${statusClass(item.index)}`}>
-                    {item.index === null ? footprintStatusLabel(item.index) : `${footprintStatusLabel(item.index)} · ${item.index}`}
+                    {item.index === null ? footprintStatusLabel(item.index) : `${footprintStatusLabel(item.index)} · ${decimal(item.index)}`}
                   </span>
                 </div>
               </li>
@@ -319,7 +321,7 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
           })}
         </ol>
         <p className={styles.distanceFoot}>
-          <Link href={compareHref} prefetch={false}>
+          <Link className="link-arrow" href={compareHref} prefetch={false}>
             Metti {footprint.displayName} accanto ad altri comuni, voce per voce
           </Link>
         </p>
@@ -338,7 +340,7 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
               </p>
               <div className={styles.mixBar} aria-hidden="true">
                 {spendingShares.map((share, index) => share > 0 ? (
-                  <span key={index} data-tone={index % 6} style={{ width: `${Math.min(100, share)}%` }} />
+                  <span key={index} data-tone={toneOf(footprint.spendingRows[index]!.key, index)} style={{ width: `${Math.min(100, share)}%` }} />
                 ) : null)}
               </div>
               <ul className={styles.spendingList}>
@@ -348,7 +350,7 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
                     <li key={row.key}>
                       <div className={styles.spendingRow}>
                         <strong>
-                          <span className={styles.mixSwatch} data-tone={index % 6} aria-hidden="true" />
+                          <span className={styles.mixSwatch} data-tone={toneOf(row.key, index)} aria-hidden="true" />
                           {row.label}
                         </strong>
                         <span>
@@ -526,8 +528,8 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
               </div>
               <p className={styles.sourceInline}>
                 Fonte:{" "}
-                <a href={openCivitas.source.datasetUrl} target="_blank" rel="noopener noreferrer">
-                  OpenCivitas ↗
+                <a className="link-external" href={openCivitas.source.datasetUrl} target="_blank" rel="noopener noreferrer">
+                  OpenCivitas
                 </a>
                 . {openCivitas.methodology.rankingWarning}
               </p>
@@ -621,8 +623,8 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
                 ) : null}
                 <p className={styles.sourceInline}>
                   Fonte:{" "}
-                  <a href={irpef.source.landingUrl} target="_blank" rel="noopener noreferrer">
-                    Dipartimento delle Finanze ↗
+                  <a className="link-external" href={irpef.source.landingUrl} target="_blank" rel="noopener noreferrer">
+                    Dipartimento delle Finanze
                   </a>
                   .
                 </p>
@@ -654,8 +656,8 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
                 </p>
                 <p className={styles.sourceInline}>
                   Fonte:{" "}
-                  <a href={schoolServicesSource.landingUrl} target="_blank" rel="noopener noreferrer">
-                    MIM · anagrafe scuole statali ↗
+                  <a className="link-external" href={schoolServicesSource.landingUrl} target="_blank" rel="noopener noreferrer">
+                    MIM · anagrafe scuole statali
                   </a>
                   {" · "}
                   <SitePageLink href={schoolsDatasetHref}>Tabella</SitePageLink>
@@ -797,8 +799,8 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
             {pnrrChildcare.source.landingUrl ? (
               <>
                 {" · "}
-                <a href={pnrrChildcare.source.landingUrl} target="_blank" rel="noopener noreferrer">
-                  verticale asili ↗
+                <a className="link-external" href={pnrrChildcare.source.landingUrl} target="_blank" rel="noopener noreferrer">
+                  verticale asili
                 </a>
               </>
             ) : null}

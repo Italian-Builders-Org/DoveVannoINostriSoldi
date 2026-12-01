@@ -7,14 +7,16 @@
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.55;
 }
 .immersivePage *, .immersivePage *::before, .immersivePage *::after { box-sizing: border-box; }
-.immersivePage :where(button, input) { font: inherit; color: inherit; }
+/* Zero specificity: shared classes (.btn, .tab-bar) keep their type. */
+:where(.immersivePage) :where(button, input) { font: inherit; color: inherit; }
 .immersivePage :where(h1, h2, h3, p, ul, ol, dl, figure) { margin: 0; }
 .immersivePage :where(ul, ol) { padding: 0; list-style: none; }
-.immersivePage a { color: inherit; }
+/* Shared buttons keep their own colours (white on the red action). */
+:where(.immersivePage) a:where(:not(:global(.btn))) { color: inherit; }
 .srOnly {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
@@ -22,27 +24,9 @@
 .skipLink {
   position: fixed; left: var(--space-2); top: -100px; z-index: 100;
   padding: 10px 14px; background: var(--color-accent-800); color: var(--color-raised) !important;
-  font-weight: 700;
+  font-weight: 600;
 }
 .skipLink:focus { top: var(--space-2); }
-
-/* —— Chrome —— */
-.immersiveChrome {
-  position: sticky; top: 0; z-index: 50;
-  display: flex; align-items: center; gap: var(--space-3);
-  min-height: 64px;
-  padding: var(--space-3) clamp(12px, 3vw, 28px);
-  border-bottom: 1px solid var(--color-neutral-300);
-  background: var(--color-raised);
-  overflow: visible;
-}
-.brandLockup { display: flex; align-items: center; gap: var(--space-3); flex: 0 0 auto; }
-.immersiveBrand {
-  font-size: 16px; font-weight: 800; letter-spacing: -.4px; text-decoration: none;
-  color: var(--color-text);
-}
-.brandSeparator { height: 18px; width: 1px; background: var(--color-neutral-300); }
-.brandTitle { font-size: 13px; font-weight: 600; color: var(--color-neutral-600); }
 
 .searchWrap {
   position: relative;
@@ -65,15 +49,15 @@
   padding: 0 var(--space-3);
   width: 100%;
 }
-.chromeSearch button {
-  min-height: 44px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  padding: 0 var(--space-4);
-  background: var(--color-accent);
-  color: var(--color-on-strong);
-  font-weight: 700;
-  white-space: nowrap;
+/* Secondary (.btn-secondary), like the site's header search: the page's one
+   red action is «Confronta con i comuni simili». */
+.chromeSearch button { padding-inline: var(--space-4); white-space: nowrap; }
+/* Glyph and label, like the site's icon actions. In the map bar on a phone the
+   field needs the room: the glyph alone (its name stays «Cerca» through aria-label). */
+@media (max-width: 720px) {
+  :global(.immersive-bar) .chromeSearch button { width: 44px; padding: 0; }
+  :global(.immersive-bar) .chromeSearch input { padding-inline: var(--space-2); }
+  :global(.immersive-bar) .submitText { display: none; }
 }
 .searchWrap:target .chromeSearch input,
 .searchWrap:focus-within .chromeSearch input {
@@ -110,63 +94,14 @@
   background: var(--color-surface);
   border-color: var(--color-neutral-200);
 }
-.searchSuggestion strong { font-size: 14px; }
-.searchSuggestion span { color: var(--color-neutral-600); font-size: 12px; }
+.searchSuggestion strong { font-size: var(--text-md); }
+.searchSuggestion span { color: var(--color-neutral-600); font-size: var(--text-xs); }
 .searchEmpty {
   padding: var(--space-3);
   color: var(--color-neutral-600);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .homeLinkLabel { white-space: nowrap; }
-
-.immersiveActions {
-  display: flex; align-items: center; gap: var(--space-2);
-  flex: 0 0 auto; margin-left: auto;
-}
-.immersiveActions :global(.header-action),
-.immersiveHomeLink,
-.sourcesDisclosure > summary {
-  min-height: 44px;
-  border: 1px solid var(--color-neutral-400);
-  background: transparent;
-  color: var(--color-text);
-  border-radius: var(--radius-sm);
-  padding: 0 var(--space-3);
-  display: inline-flex; align-items: center; gap: var(--space-2);
-  font-size: 12px; font-weight: 600; text-decoration: none;
-}
-.immersiveActions :global(.header-action) { width: 44px; padding: 0; justify-content: center; }
-.immersiveActions :global(.theme-toggle) {
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 0;
-  background: transparent;
-  color: inherit;
-}
-.sourcesDisclosure { position: relative; }
-.sourcesDisclosure > summary { cursor: pointer; list-style: none; }
-.sourcesDisclosure > summary::-webkit-details-marker { display: none; }
-.sourcesDisclosure[open] > summary { background: var(--color-surface); }
-.sourcesPanel {
-  position: absolute; right: 0; top: calc(100% + 8px);
-  width: min(480px, calc(100vw - 24px));
-  max-height: calc(100dvh - 100px);
-  overflow-y: auto;
-  padding: var(--space-5);
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-raised);
-  box-shadow: var(--shadow-md);
-  z-index: 80;
-  font-size: 13px;
-}
-.sourcesPanel h2 { font-size: 18px; margin-bottom: var(--space-3); }
-.sourcesPanel ul { display: grid; gap: var(--space-3); margin: var(--space-4) 0; }
-.sourcesPanel li {
-  color: var(--color-neutral-700);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--color-divider);
-}
-.sourcesPanel p { color: var(--color-neutral-600); margin-top: var(--space-2); }
 
 /* —— Stage —— */
 .stage {
@@ -174,16 +109,17 @@
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
-  padding: var(--space-5) clamp(12px, 2.5vw, 32px) var(--space-8);
+  /* Same gutter and top as the map bar and the other maps' side panels. */
+  padding: var(--space-6) var(--gutter) var(--space-8);
   overflow-x: clip;
 }
 
 .sectionLabel {
-  font-size: 11px; font-weight: 700; letter-spacing: .08em;
+  font-size: var(--text-2xs); font-weight: 600; letter-spacing: var(--tracking-caps);
   text-transform: uppercase; color: var(--color-neutral-600);
   margin-bottom: var(--space-2);
 }
-.searchHint { color: var(--color-neutral-600); font-size: 13px; margin-bottom: var(--space-4); }
+.searchHint { color: var(--color-neutral-600); font-size: var(--text-sm); margin-bottom: var(--space-4); }
 .resultList, .featuredGrid { display: grid; gap: var(--space-2); }
 .featuredGrid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); margin-top: var(--space-4); }
 .featuredBlock { margin-top: var(--space-5); }
@@ -198,7 +134,7 @@
 .resultList a:hover, .featuredGrid a:hover {
   border-color: color-mix(in srgb, var(--color-accent-700) 40%, var(--color-neutral-300));
 }
-.resultList span, .featuredGrid span { color: var(--color-neutral-600); font-size: 12px; }
+.resultList span, .featuredGrid span { color: var(--color-neutral-600); font-size: var(--text-xs); }
 
 /* —— Dossier ——
  * Editorial layout: hairlines instead of boxes, one data colour
@@ -217,79 +153,46 @@
   border-bottom: 1px solid var(--color-text);
 }
 .pageHeadText { min-width: 0; flex: 1 1 320px; display: grid; gap: 6px; }
-.pageEyebrow { font-size: 13px; color: var(--color-neutral-600); }
+.pageEyebrow { font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600); }
 .pageTitle {
   font-family: var(--font-heading);
-  font-weight: 700;
+  font-weight: 600;
   font-size: clamp(36px, 6vw, 64px);
   letter-spacing: -.035em;
   line-height: 1;
   overflow-wrap: anywhere;
 }
-.pageMeta { color: var(--color-neutral-700); font-size: 15px; line-height: 1.5; margin-top: 6px; }
+.pageMeta { color: var(--color-neutral-700); font-size: var(--text-lg); line-height: 1.5; margin-top: 6px; }
 .idCodes {
-  font-size: 12px; color: var(--color-neutral-600);
+  font-size: var(--text-xs); color: var(--color-neutral-600);
   font-variant-numeric: tabular-nums; letter-spacing: .01em;
 }
 .headActions {
   display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center;
   flex: 0 0 auto;
 }
-.compareAction {
-  display: inline-flex; align-items: center; min-height: 44px;
-  padding: 0 var(--space-4);
-  background: var(--color-text); color: var(--color-raised) !important;
-  font-weight: 650; font-size: 14px; text-decoration: none;
-  border-radius: var(--radius-sm);
-}
-.compareAction:hover { background: var(--chart-data-primary); }
-.changeComune {
-  white-space: nowrap;
-  min-height: 44px;
-  background: transparent !important;
-  border: 1px solid var(--color-neutral-400) !important;
-  color: var(--color-text) !important;
-  font-weight: 600;
-}
+.compareAction, .changeComune { padding-inline: var(--space-4); white-space: nowrap; }
+/* The site's onward link: red, chevron, 44px target. */
 .textLink {
-  color: var(--color-text) !important;
-  font-weight: 600; font-size: 14px;
-  text-decoration: underline; text-decoration-color: var(--color-neutral-400);
-  text-underline-offset: 4px;
+  color: var(--color-accent-700) !important;
+  font-weight: 600; font-size: var(--text-sm);
   min-height: 44px; display: inline-flex; align-items: center;
 }
-.textLink:hover { text-decoration-color: currentColor; }
+.textLink:hover { color: var(--color-accent-800) !important; }
 
-/* Section navigation: plain links on a rule, no pills. */
+/* Section navigation: plain links on a rule, no pills. It stays pinned right
+   under the immersive bar, whose height the nav publishes as
+   --comuni-chrome-height (the bar wraps to two rows on phones). The paper is
+   opaque: the site has no translucent panels. */
 .domainNav {
   position: sticky;
-  top: 64px;
+  top: var(--comuni-chrome-height, 64px);
   z-index: 40;
-  display: flex;
-  gap: var(--space-5);
-  overflow-x: auto;
   margin: calc(-1 * var(--space-5)) 0 0;
-  padding: 0;
-  background: color-mix(in srgb, var(--color-bg) 94%, transparent);
-  border-bottom: 1px solid var(--color-neutral-300);
-  backdrop-filter: blur(8px);
-  scrollbar-width: none;
+  background: var(--color-bg);
 }
-.domainNav::-webkit-scrollbar { display: none; }
-.domainNav a {
-  flex: 0 0 auto;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  color: var(--color-neutral-700);
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  border-bottom: 2px solid transparent;
-}
-.domainNav a:hover,
-.domainNav a:focus-visible { color: var(--color-text); border-bottom-color: var(--color-text); }
+/* The look is the shared .tab-bar. «Confronta» leaves the page: set apart from the in-page sections. */
+.domainNavExit { margin-left: auto; }
 
 /* Hero: chart and the key figures side by side. */
 .hero {
@@ -297,42 +200,30 @@
   grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
   gap: clamp(24px, 4vw, 56px);
   align-items: start;
-  scroll-margin-top: 120px;
+  scroll-margin-top: calc(var(--comuni-chrome-height, 64px) + 45px + var(--space-4));
 }
 .heroChart { display: grid; gap: var(--space-3); min-width: 0; }
 .heroTitle, .sectionTitle {
   font-family: var(--font-heading);
   font-size: clamp(22px, 2.6vw, 28px);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -.02em;
   line-height: 1.2;
 }
-.heroLead { color: var(--color-neutral-700); font-size: 14px; line-height: 1.6; max-width: 62ch; }
-.heroFacts { display: grid; border-top: 1px solid var(--color-text); }
-.heroFacts > div {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "label value" "note value";
-  column-gap: var(--space-4);
-  padding: 14px 0;
-  border-bottom: 1px solid var(--color-neutral-300);
-}
-.heroFacts dt { grid-area: label; font-size: 14px; font-weight: 600; }
-.heroFacts dd {
-  grid-area: value; align-self: center; margin: 0;
-  font-size: clamp(20px, 2.2vw, 26px); font-weight: 700; letter-spacing: -.02em;
-  font-variant-numeric: tabular-nums; text-align: right;
-}
-.heroFacts small { grid-area: note; font-size: 12px; color: var(--color-neutral-600); }
+.heroLead { color: var(--color-neutral-700); font-size: var(--text-md); line-height: 1.6; max-width: 62ch; }
+/* The site's figure strip (.stat-strip .stat-strip-2), two figures a row in this column. */
+.heroFacts { align-self: start; }
+.heroFacts dd { font-size: var(--text-2xl); }
 
 /* Radar */
-.radarFigure { display: grid; gap: var(--space-3); justify-items: center; width: 100%; }
+/* The figure is a size container: label sizes follow the drawn width, not the viewport. */
+.radarFigure { display: grid; gap: var(--space-3); justify-items: center; width: 100%; container-type: inline-size; }
 .radarSvg { width: min(100%, 680px); height: auto; overflow: visible; }
 .radarRing { fill: none; stroke: var(--color-neutral-200); stroke-width: 1.25; }
 .radarSpoke { stroke: var(--color-neutral-200); stroke-width: 1.25; }
 .radarPeer {
   fill: none;
-  stroke: var(--color-neutral-600);
+  stroke: var(--chart-context);
   stroke-width: 2;
   stroke-dasharray: 6 5;
 }
@@ -348,15 +239,48 @@
   display: flex; flex-direction: column; justify-content: center;
   text-align: center;
   color: var(--color-text);
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.25;
   pointer-events: none;
 }
-/* Sizes are in viewBox units (840 wide): about 0.8x on desktop. */
-.radarAxisLabel strong { display: block; font-size: 17px; font-weight: 650; margin-bottom: 2px; }
-.radarAxisIndex { color: var(--color-neutral-600); font-weight: 700; }
-.radarAxisLabel span { color: var(--color-neutral-600); font-size: 14px; }
-.radarLegend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; font-size: 13px; color: var(--color-neutral-700); }
+/* Sizes are in viewBox units (920 wide): the drawing is at most 680px, so a
+   unit renders at 0.74px or less. Each step below keeps the rendered text at
+   12px or more: size >= 12 * 920 / drawn width. */
+/* Whole words only: a narrow label wraps between words, never inside one. */
+.radarAxisLabel { overflow-wrap: normal; word-break: normal; hyphens: none; }
+.radarAxisLabel[data-side="right"] { text-align: left; }
+.radarAxisLabel[data-side="left"] { text-align: right; }
+.radarAxisLabel strong { display: block; font-size: var(--text-2xl); font-weight: 600; line-height: 1.2; margin-bottom: 2px; }
+.radarAxisIndex { color: var(--color-neutral-600); font-weight: 600; }
+.radarAxisValue { display: block; color: var(--color-neutral-700); font-size: var(--text-xl); font-variant-numeric: tabular-nums; }
+/* Key under the radar: only when the drawing is too narrow for names. */
+/* Values wrap only between the two figures, never inside one. */
+.radarAxisValue > span { white-space: nowrap; }
+.radarKey { display: none; }
+/* The value (18 units) stays at 12px down to 18 * 920 / 12 = 613px of drawing. */
+@container (max-width: 620px) {
+  .radarAxisLabel strong { font-size: var(--text-3xl); }
+  .radarAxisValue { font-size: var(--text-2xl); }
+}
+/* Phones (below 552px): the axes keep only their number, large, and the names
+   move to the key under the drawing; values are in «Distanza dalla mediana».
+   Names wrapped mid-label around a radar shrunk to half the width. */
+@container (max-width: 552px) {
+  .radarAxisLabel strong { font-size: var(--text-5xl); }
+  .radarAxisValue { display: none; }
+  .radarAxisName { display: none; }
+  .radarAxisIndex { color: var(--color-text); }
+  .radarKey {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1) var(--space-4);
+    width: 100%; font-size: var(--text-sm); color: var(--color-neutral-700);
+  }
+  .radarKey b { font-weight: 600; color: var(--color-text); font-variant-numeric: tabular-nums; }
+}
+/* Below 345px even 32 units fall under 12px: larger numbers. */
+@container (max-width: 345px) {
+  .radarAxisLabel strong { font-size: 44px; }
+}
+.radarLegend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; font-size: var(--text-sm); color: var(--color-neutral-700); }
 .radarLegend span { display: inline-flex; align-items: center; gap: 8px; }
 .legendSelf, .legendPeer { display: inline-block; width: 22px; height: 0; }
 .legendSelf { border-top: 3px solid var(--chart-data-primary); }
@@ -364,9 +288,9 @@
 .radarEmpty { color: var(--color-neutral-600); text-align: center; padding: var(--space-5); }
 
 /* Distance from the median: one row per axis. */
-.distance { display: grid; gap: var(--space-4); scroll-margin-top: 120px; }
+.distance { display: grid; gap: var(--space-4); scroll-margin-top: calc(var(--comuni-chrome-height, 64px) + 45px + var(--space-4)); }
 .sectionHead { display: grid; gap: 8px; max-width: 760px; }
-.sectionHead p { color: var(--color-neutral-700); font-size: 14px; line-height: 1.6; }
+.sectionHead p { color: var(--color-neutral-700); font-size: var(--text-md); line-height: 1.6; }
 .indicatorList { display: grid; border-top: 1px solid var(--color-text); }
 .indicatorRow {
   display: grid;
@@ -377,28 +301,28 @@
   border-bottom: 1px solid var(--color-neutral-300);
 }
 .indicatorIndex {
-  font-size: 13px; font-weight: 700; color: var(--color-neutral-600);
+  font-size: var(--text-sm); font-weight: 600; color: var(--color-neutral-600);
   font-variant-numeric: tabular-nums; padding-top: 2px;
 }
-.indicatorText h3 { font-size: 16px; font-weight: 650; line-height: 1.3; }
-.indicatorMeaning { color: var(--color-neutral-700); font-size: 13px; line-height: 1.55; margin-top: 4px; max-width: 62ch; }
-.indicatorNote { color: var(--color-neutral-600); font-size: 12px; line-height: 1.5; margin-top: 4px; }
+.indicatorText h3 { font-size: var(--text-lg); font-weight: 600; line-height: 1.3; }
+.indicatorMeaning { color: var(--color-neutral-700); font-size: var(--text-sm); line-height: 1.55; margin-top: 4px; max-width: 62ch; }
+.indicatorNote { color: var(--color-neutral-600); font-size: var(--text-xs); line-height: 1.5; margin-top: 4px; }
 .indicatorValues { display: grid; gap: 2px; font-variant-numeric: tabular-nums; }
-.indicatorValues strong { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
-.indicatorValues span { font-size: 13px; color: var(--color-neutral-600); }
+.indicatorValues strong { font-size: var(--text-xl); font-weight: 600; letter-spacing: -.01em; }
+.indicatorValues span { font-size: var(--text-sm); color: var(--color-neutral-600); }
 .indexCell { display: grid; gap: 8px; padding-top: 4px; }
 /* Diverging bar: the centre is 100 (median), the scale is capped at 0-200. */
 .indexBar { position: relative; display: block; height: 10px; background: var(--color-neutral-200); }
 .indexMid { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--color-text); }
 .indexFill { position: absolute; top: 0; bottom: 0; background: var(--chart-data-primary); }
-.statusText { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.statusText { font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
 .statusNear { color: var(--color-neutral-700); }
 .statusAway { color: var(--color-text); }
 .statusFar { color: var(--color-text); }
 .statusMissing { color: var(--color-neutral-600); font-weight: 400; }
 .distanceFoot a {
-  font-weight: 650; font-size: 14px; color: var(--color-text);
-  text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--color-neutral-400);
+  font-weight: 600; font-size: var(--text-md); color: var(--color-accent-700);
+  text-decoration: none;
 }
 
 /* —— Detail by source —— */
@@ -409,19 +333,20 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(32px, 4vw, 56px);
   align-items: start;
+  scroll-margin-top: calc(var(--comuni-chrome-height, 64px) + 45px + var(--space-4));
 }
 .panel {
   display: grid;
   gap: var(--space-4);
   min-width: 0;
-  scroll-margin-top: 120px;
+  scroll-margin-top: calc(var(--comuni-chrome-height, 64px) + 45px + var(--space-4));
   align-content: start;
 }
-.panel h3 { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.panel h3 { font-size: var(--text-xl); font-weight: 600; letter-spacing: -.01em; }
 .panelHead { display: flex; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; }
-.panelTag { font-size: 13px; color: var(--color-neutral-600); }
-.panelLead { color: var(--color-neutral-700); font-size: 14px; line-height: 1.6; max-width: 70ch; }
-.panelSubhead { font-size: 14px; font-weight: 650; margin-top: var(--space-2); }
+.panelTag { font-size: var(--text-sm); color: var(--color-neutral-600); }
+.panelLead { color: var(--color-neutral-700); font-size: var(--text-md); line-height: 1.6; max-width: 70ch; }
+.panelSubhead { font-size: var(--text-md); font-weight: 600; margin-top: var(--space-2); }
 
 .bandChart { display: grid; gap: 6px; }
 .bandChart li {
@@ -430,39 +355,42 @@
   gap: var(--space-3);
   align-items: center;
   font-variant-numeric: tabular-nums;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .bandChart strong { font-weight: 500; color: var(--color-neutral-700); }
 .bandChart b { text-align: right; font-weight: 600; }
 .bandTrack { display: block; height: 12px; background: var(--color-neutral-100); }
 .bandTrack > span { display: block; height: 100%; width: var(--share); min-width: 2px; background: var(--chart-data-primary); }
-.sourceInline { color: var(--color-neutral-600); font-size: 12px; line-height: 1.5; }
+.sourceInline { color: var(--color-neutral-600); font-size: var(--text-xs); line-height: 1.5; }
 .sourceInline a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-.emptyNote { color: var(--color-neutral-600); font-size: 14px; line-height: 1.55; }
+.emptyNote { color: var(--color-neutral-600); font-size: var(--text-md); line-height: 1.55; }
 
 .mixLayout { display: grid; gap: var(--space-3); }
-.mixTotal { font-size: clamp(26px, 3vw, 34px); font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.mixTotal small { font-size: 13px; font-weight: 500; color: var(--color-neutral-600); letter-spacing: 0; }
+.mixTotal { font-size: clamp(26px, 3vw, 34px); font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.mixTotal small { font-size: var(--text-sm); font-weight: 500; color: var(--color-neutral-600); letter-spacing: 0; }
 .mixBar { display: flex; height: 14px; background: var(--color-neutral-100); overflow: hidden; }
-.mixBar span { display: block; height: 100%; background: var(--chart-data-primary); border-right: 2px solid var(--color-bg); }
-.mixBar span[data-tone="1"], .mixSwatch[data-tone="1"] { background: var(--color-accent-800); }
-.mixBar span[data-tone="2"], .mixSwatch[data-tone="2"] { background: var(--color-neutral-700); }
-.mixBar span[data-tone="3"], .mixSwatch[data-tone="3"] { background: var(--color-neutral-500); }
-.mixBar span[data-tone="4"], .mixSwatch[data-tone="4"] { background: var(--color-neutral-400); }
-.mixBar span[data-tone="5"], .mixSwatch[data-tone="5"] { background: var(--color-neutral-300); }
+.mixBar span { display: block; height: 100%; background: var(--series-1); border-right: 2px solid var(--color-bg); }
+.mixBar span:last-child { border-right: 0; }
+/* Parts of one total: the series in their fixed order (at most four main
+   items), the remainder «Altre categorie» in the context grey. */
+.mixBar span[data-tone="0"], .mixSwatch[data-tone="0"] { background: var(--series-1); }
+.mixBar span[data-tone="1"], .mixSwatch[data-tone="1"] { background: var(--series-2); }
+.mixBar span[data-tone="2"], .mixSwatch[data-tone="2"] { background: var(--series-3); }
+.mixBar span[data-tone="3"], .mixSwatch[data-tone="3"] { background: var(--series-4); }
+.mixBar span[data-tone="other"], .mixSwatch[data-tone="other"] { background: var(--chart-context); }
 .mixSwatch {
-  display: inline-block; width: 10px; height: 10px; margin-right: 10px;
-  vertical-align: baseline; background: var(--chart-data-primary);
+  display: inline-block; flex: none; width: 10px; height: 10px; margin-right: 10px;
+  background: var(--series-1);
 }
 .spendingList { display: grid; }
 .spendingList li { padding: 12px 0; border-bottom: 1px solid var(--color-divider); }
 .spendingRow {
   display: flex; justify-content: space-between; gap: var(--space-3);
-  font-variant-numeric: tabular-nums; font-size: 14px;
+  font-variant-numeric: tabular-nums; font-size: var(--text-md);
 }
-.spendingRow strong { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.spendingRow strong { display: inline-flex; align-items: baseline; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
 .spendingRow span { white-space: nowrap; color: var(--color-neutral-700); }
-.spendingList p { color: var(--color-neutral-600); font-size: 12px; line-height: 1.5; margin-top: 4px; padding-left: 20px; }
+.spendingList p { color: var(--color-neutral-600); font-size: var(--text-xs); line-height: 1.5; margin-top: 4px; padding-left: 20px; }
 
 .trendColumns {
   display: grid;
@@ -472,8 +400,8 @@
   border-bottom: 1px solid var(--color-text);
 }
 .trendColumns li { display: grid; gap: 4px; justify-items: start; font-variant-numeric: tabular-nums; }
-.trendColumns strong { font-size: 13px; color: var(--color-neutral-600); font-weight: 600; order: 3; padding-top: 6px; }
-.trendColumns b { font-size: 16px; font-weight: 700; }
+.trendColumns strong { font-size: var(--text-sm); color: var(--color-neutral-600); font-weight: 600; order: 3; padding-top: 6px; }
+.trendColumns b { font-size: var(--text-lg); font-weight: 600; }
 .trendPlot { width: 100%; height: 150px; display: flex; align-items: flex-end; }
 .trendColComplete, .trendColPartial, .trendColEmpty { display: block; width: 100%; height: var(--bar-height); min-height: 2px; }
 .trendColComplete { background: var(--chart-data-primary); }
@@ -481,7 +409,7 @@
   background: repeating-linear-gradient(-45deg, var(--chart-data-primary) 0 3px, color-mix(in srgb, var(--chart-data-primary) 35%, var(--color-bg)) 3px 7px);
 }
 .trendColEmpty { background: var(--color-neutral-200); height: 3px; }
-.trendColumns small { color: var(--color-neutral-600); font-size: 12px; line-height: 1.35; order: 4; padding-bottom: 8px; }
+.trendColumns small { color: var(--color-neutral-600); font-size: var(--text-xs); line-height: 1.35; order: 4; padding-bottom: 8px; }
 
 .benchmarkChart { display: grid; gap: 10px; }
 .benchmarkChart li {
@@ -490,14 +418,14 @@
   gap: var(--space-3);
   align-items: center;
   font-variant-numeric: tabular-nums;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 .benchmarkChart strong { font-weight: 500; color: var(--color-neutral-700); }
-.benchmarkChart b { font-weight: 700; text-align: right; }
+.benchmarkChart b { font-weight: 600; text-align: right; }
 .benchmarkTrack { display: block; height: 14px; background: var(--color-neutral-100); }
 .benchmarkHistorical, .benchmarkStandard { display: block; height: 100%; width: var(--share); min-width: 2px; }
 .benchmarkHistorical { background: var(--chart-data-primary); }
-.benchmarkStandard { background: var(--color-neutral-400); }
+.benchmarkStandard { background: var(--chart-context); }
 
 .factGrid {
   display: grid;
@@ -509,15 +437,15 @@
   padding: 14px var(--space-4) 14px 0;
   border-bottom: 1px solid var(--color-neutral-300);
 }
-.factGrid dt { font-size: 13px; color: var(--color-neutral-600); }
-.factGrid dd { margin: 0; font-size: clamp(20px, 2.2vw, 24px); font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.factGrid small { color: var(--color-neutral-600); font-size: 12px; line-height: 1.4; }
+.factGrid dt { font-size: var(--text-sm); color: var(--color-neutral-600); }
+.factGrid dd { margin: 0; font-size: clamp(20px, 2.2vw, 24px); font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.factGrid small { color: var(--color-neutral-600); font-size: var(--text-xs); line-height: 1.4; }
 
 .levelRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
 .levelCard { display: grid; gap: 8px; }
-.levelHead { display: flex; justify-content: space-between; gap: var(--space-2); font-variant-numeric: tabular-nums; font-size: 14px; }
+.levelHead { display: flex; justify-content: space-between; gap: var(--space-2); font-variant-numeric: tabular-nums; font-size: var(--text-md); }
 .levelHead strong { font-weight: 600; }
-.levelHead span { font-weight: 700; }
+.levelHead span { font-weight: 600; }
 /* Ten steps, as published by OpenCivitas: the mask cuts both track and fill. */
 .levelTrack {
   height: 10px;
@@ -526,25 +454,25 @@
   mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 3px), transparent calc(10% - 3px) 10%);
 }
 .levelTrack > span { display: block; height: 100%; width: var(--share); background: var(--chart-data-primary); }
-.levelCard p { color: var(--color-neutral-600); font-size: 12px; line-height: 1.5; }
+.levelCard p { color: var(--color-neutral-600); font-size: var(--text-xs); line-height: 1.5; }
 
 .projectList { display: grid; border-top: 1px solid var(--color-neutral-300); }
 .projectList li { display: grid; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--color-divider); }
 .projectList a { color: var(--color-text); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .projectList a:hover, .projectList a:focus-visible { text-decoration: underline; }
-.projectList span { color: var(--color-neutral-600); font-size: 12px; line-height: 1.4; }
+.projectList span { color: var(--color-neutral-600); font-size: var(--text-xs); line-height: 1.4; }
 
-.extraValue { font-size: clamp(34px, 4vw, 44px); font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1; }
+.extraValue { font-size: clamp(34px, 4vw, 44px); font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1; }
 
 .sourcesDetails { border-top: 1px solid var(--color-text); border-bottom: 1px solid var(--color-neutral-300); }
 .sourcesDetails summary {
   cursor: pointer; list-style: none;
   min-height: 52px; display: flex; align-items: center; justify-content: space-between;
-  font-weight: 700; font-size: 15px;
+  font-weight: 600; font-size: var(--text-lg);
 }
 .sourcesDetails summary::after { color: var(--color-neutral-600); }
 .sourcesDetails summary::-webkit-details-marker { display: none; }
-.sourcesDetails div { padding: 0 0 var(--space-4); color: var(--color-neutral-700); font-size: 13px; line-height: 1.6; max-width: 80ch; }
+.sourcesDetails div { padding: 0 0 var(--space-4); color: var(--color-neutral-700); font-size: var(--text-sm); line-height: 1.6; max-width: 80ch; }
 .sourcesDetails ul { display: grid; gap: var(--space-2); margin: var(--space-3) 0; }
 .sourcesDetails a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
@@ -559,26 +487,13 @@
 
 /* —— Mobile —— */
 @media (max-width: 720px) {
-  .domainNav { top: 112px; gap: var(--space-4); mask-image: linear-gradient(90deg, #000 85%, transparent); }
-  .panel, .hero, .distance { scroll-margin-top: 170px; }
-  .immersiveChrome {
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    min-height: 0;
-  }
-  .brandLockup { gap: var(--space-2); }
-  .brandTitle { display: none; }
-  .brandSeparator { display: none; }
+  .domainNav { gap: var(--space-4); }
+  .domainNavExit { margin-left: 0; }
+
   .searchWrap { order: 3; flex: 1 1 100%; max-width: none; }
-  .immersiveActions { gap: var(--space-1); }
-  .immersiveHomeLink { padding: 0 12px; }
+
   .homeLinkLabel { display: none; }
-  .sourcesDisclosure > summary { padding: 0 10px; }
-  .sourcesPanel {
-    position: fixed; left: 12px; right: 12px; top: 72px;
-    width: auto; max-height: calc(100dvh - 88px);
-  }
+
   .stage { padding: var(--space-4) var(--space-4) var(--space-8); }
   .pageTitle { font-size: 40px; }
   .headActions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
@@ -590,24 +505,29 @@
   .benchmarkChart li { grid-template-columns: minmax(0, 1fr) 80px; }
   .benchmarkChart .benchmarkTrack { grid-column: 1 / -1; grid-row: 2; }
   .radarSvg { width: 100%; }
-  /* Labels live in the 840-unit viewBox: at phone width it renders at ~0.42x. */
-  .radarAxisLabel strong { font-size: 25px; line-height: 1.1; }
-  .radarAxisLabel span { font-size: 20px; line-height: 1.15; }
   .featuredGrid { grid-template-columns: 1fr 1fr; }
 }
 
 @media (max-width: 420px) {
   .featuredGrid { grid-template-columns: 1fr; }
+}
+/* At 320px the wordmark would push the actions to a row of their own: the
+   mark alone keeps brand and actions on one row (the link keeps its label). */
+@media (max-width: 359px) {
+
   .chromeSearch button { padding: 0 var(--space-3); }
 }
 
 /* DVNS Index badge in the dossier head: links to the Comune's explanation on /dvns-index. */
-.indexBadge { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; width: fit-content; max-width: 100%; margin: 10px 0 4px; padding: 8px 14px; color: #f4f4f5; text-decoration: none; background: #0d0e10; border: 1px solid #27272a; font-size: 14px; }
+/* A quiet bordered link: the value is the only strong element, no data or
+   accent colour on the text. */
+.indexBadge { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); width: fit-content; max-width: 100%; min-height: 44px; margin: var(--space-2) 0 var(--space-1); padding: var(--space-2) var(--space-3); color: var(--color-text); text-decoration: none; background: var(--color-raised); border: 1px solid var(--color-neutral-300); font-size: var(--text-sm); transition: border-color 140ms var(--ease-out); }
 .indexBadge:hover .indexBadgeDetail { text-decoration: underline; text-underline-offset: 3px; }
 .indexBadge:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-.indexBadgeMark { color: #f4f4f5; font-weight: 700; letter-spacing: -.02em; }
-.indexBadgeMark span { color: #d8f74a; }
-.indexBadge strong { color: #f4f4f5; font-size: 18px; font-variant-numeric: tabular-nums; }
-.indexBadge strong small { margin-left: 2px; color: #a1a1aa; font-size: 12px; font-weight: 500; }
-.indexBadgeDetail { color: #d4d4d8; }
-.indexBadge > span:last-child { color: #d8f74a; }
+.indexBadgeMark { color: var(--color-text); font-weight: 600; text-transform: uppercase; letter-spacing: var(--tracking-caps); font-size: var(--text-2xs); }
+.indexBadgeMark span { color: var(--color-neutral-600); font-weight: 500; }
+.indexBadge strong { color: var(--color-text); font-size: var(--text-xl); font-variant-numeric: tabular-nums; }
+.indexBadge strong small { margin-left: 2px; color: var(--color-neutral-600); font-size: var(--text-xs); font-weight: 500; }
+.indexBadgeDetail { color: var(--color-neutral-700); }
+.indexBadge > span:last-child { color: var(--color-neutral-600); }
+.indexBadge:hover { border-color: var(--color-neutral-400); }

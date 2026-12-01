@@ -175,7 +175,7 @@ export function TerritoryMetricChart({
             <div><dt>Per km²</dt><dd>{selected.perSquareKm}</dd></div>
             <div><dt>Territorio</dt><dd>{selected.population} · {selected.surface}</dd></div>
           </dl>
-          {selected.detailHref ? <a href={selected.detailHref}>Apri entrate, spese e saldo della regione →</a> : null}
+          {selected.detailHref ? <a className="link-arrow" href={selected.detailHref}>Apri entrate, spese e saldo della regione</a> : null}
           <Trend point={selected} />
         </div>
       ) : (

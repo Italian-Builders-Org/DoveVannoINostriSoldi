@@ -88,7 +88,7 @@ const PILLAR_LABELS = {
   labour: "Lavoro",
   growth: "Crescita",
   public_finance: "Finanza pubblica",
-  future_capacity: "Capacita' futura",
+  future_capacity: "Capacità futura",
 } as const;
 
 const INDICATOR_LABELS = {

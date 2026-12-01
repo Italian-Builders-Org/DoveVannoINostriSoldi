@@ -211,8 +211,8 @@ export default function DeputiesIndemnityPage() {
           <ul className={styles.sources}>
             {data.sources.map((source) => (
               <li key={source.id} data-source={source.id}>
-                <a href={source.url} target="_blank" rel="noreferrer" aria-label={`${source.owner}: ${source.title}, in una nuova scheda`}>
-                  {source.owner}: {source.title} ↗
+                <a className="link-external" href={source.url} target="_blank" rel="noreferrer" aria-label={`${source.owner}: ${source.title}, in una nuova scheda`}>
+                  {source.owner}: {source.title}
                 </a>
                 <small>
                   Periodo {source.period} · acquisita il {source.acquiredOn.split("-").reverse().join("/")} · licenza:{" "}
@@ -240,8 +240,8 @@ export default function DeputiesIndemnityPage() {
           </ul>
           <div className={styles.links}>
             <Link href="/parlamento">Spese di Camera, Senato e Quirinale</Link>
-            <a href="https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/825" target="_blank" rel="noreferrer">
-              Lavori in corso su questi dati ↗
+            <a className="link-external" href="https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/825" target="_blank" rel="noreferrer">
+              Lavori in corso su questi dati
             </a>
           </div>
         </section>

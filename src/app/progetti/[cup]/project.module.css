@@ -5,7 +5,7 @@
   align-items: center;
   padding-top: var(--space-4);
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .breadcrumb strong {
@@ -24,18 +24,18 @@
   flex-wrap: wrap;
   gap: 10px;
   align-items: center;
-  font-size: 11px;
-  font-weight: 750;
-  letter-spacing: 0.06em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .hero h1 {
   max-width: 36ch;
   margin: 12px 0;
-  font-size: clamp(38px, 5vw, 64px);
+  font-size: var(--text-h1);
   line-height: 0.98;
-  letter-spacing: -0.04em;
+  letter-spacing: var(--tracking-tight);
   overflow-wrap: anywhere;
 }
 
@@ -52,7 +52,7 @@
   margin: var(--space-4) 0 var(--space-6);
   padding: 12px 0;
   border-bottom: 1px solid var(--color-neutral-300);
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 .legend > span {
@@ -66,11 +66,11 @@
   width: max-content;
   padding: 3px 6px;
   border-radius: var(--radius-sm);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   font-style: normal;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: 0.07em;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
@@ -100,7 +100,7 @@
 
 .sectionHeading h2 {
   margin: 0;
-  font-size: 24px;
+  font-size: var(--text-3xl);
   letter-spacing: -0.04em;
 }
 
@@ -130,7 +130,7 @@
 
 .flowGrid > div > span:first-child {
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 .flowGrid strong {
@@ -144,7 +144,7 @@
 .caveat {
   max-width: 100ch;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .twoColumns {
@@ -168,21 +168,21 @@
 
 .definitionGrid dt {
   color: var(--color-neutral-600);
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .definitionGrid dd {
   margin: 4px 0 0;
   overflow-wrap: anywhere;
-  font-size: 13px;
-  font-weight: 650;
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 .subheading {
   margin: var(--space-5) 0 var(--space-3);
-  font-size: 15px;
+  font-size: var(--text-lg);
 }
 
 .locationList,
@@ -201,7 +201,7 @@
   gap: 3px;
   padding: 10px 0;
   border-top: 1px solid var(--color-neutral-300);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .locationList span,
@@ -251,7 +251,7 @@
 }
 
 .mopWorkHead strong {
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .mopWorkHead span,
@@ -261,7 +261,7 @@
 }
 
 .mopWorkHead small {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-neutral-600);
 }
 
@@ -282,15 +282,15 @@
 
 .mopCostFacts dt {
   color: var(--color-neutral-600);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .mopCostFacts dd {
   margin: 0;
-  font-size: 18px;
-  font-weight: 650;
+  font-size: var(--text-xl);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -298,7 +298,7 @@
   display: block;
   margin-top: 4px;
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 500;
   text-transform: none;
   letter-spacing: 0;
@@ -308,7 +308,7 @@
 .mopProvenance {
   margin: 0;
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .mopProvenanceGrid {
@@ -327,14 +327,14 @@
 
 .mopProvenanceGrid dt {
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-caps);
 }
 
 .mopProvenanceGrid dd {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }
 
@@ -363,14 +363,14 @@
 .timeline dt {
   grid-column: 1 / -1;
   color: var(--color-neutral-600);
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .timeline dd {
   margin: 0;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .procurement {
@@ -397,13 +397,13 @@
 }
 
 .tenderList summary span {
-  font-size: 11px;
-  font-weight: 850;
+  font-size: var(--text-2xs);
+  font-weight: 600;
 }
 
 .tenderList summary strong {
   overflow-wrap: anywhere;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .tenderList summary small {
@@ -421,7 +421,7 @@
   gap: 8px;
   align-items: center;
   margin: var(--space-5) 0 var(--space-2);
-  font-size: 15px;
+  font-size: var(--text-lg);
 }
 
 .unmatched {
@@ -437,7 +437,7 @@
 
 .unmatched p {
   margin: 6px 0 0;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .mopList {
@@ -459,7 +459,7 @@
 .openCupPanel > .sectionHeading p {
   margin: 8px 0 0;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .openCupList {
@@ -484,12 +484,12 @@
 .openCupRecord summary span,
 .openCupRecord summary small {
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 .openCupRecord summary strong {
   overflow-wrap: anywhere;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .openCupRecord summary small {
@@ -505,7 +505,7 @@
   min-height: 1.4em;
   margin: var(--space-2) 0 0;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .openCupProvenance {
@@ -513,7 +513,7 @@
   padding: var(--space-3);
   background: var(--color-neutral-100);
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .openCupProvenance p {
@@ -587,6 +587,6 @@
   }
 
   .hero h1 {
-    font-size: 40px;
+    font-size: var(--text-h1);
   }
 }

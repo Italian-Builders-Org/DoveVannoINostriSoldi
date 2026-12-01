@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-neutral-600);
 }
 
@@ -31,16 +31,16 @@
 
 .scopeBand span {
   color: var(--color-neutral-600);
-  font-size: 11px;
-  letter-spacing: .07em;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .scopeBand strong {
   margin-top: 4px;
   font-family: var(--font-heading);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: 600;
 }
 
 .latestGrid,
@@ -80,7 +80,7 @@
 
 .sectionHead > span {
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .metricList {
@@ -102,7 +102,7 @@
 .metricList dd {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 21px;
+  font-size: var(--text-2xl);
   font-weight: var(--font-heading-weight);
   letter-spacing: -.02em;
   text-align: right;
@@ -115,7 +115,7 @@
   margin-top: 2px;
   color: var(--color-neutral-600);
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 400;
   letter-spacing: 0;
 }
@@ -127,21 +127,21 @@
 .noteIntro {
   margin: var(--space-3) 0 0;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   max-width: 100ch;
 }
 
 .noteIntro {
   margin-top: -4px;
   color: var(--color-neutral-800);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .tableHint {
   display: none;
   margin: 0 0 var(--space-2);
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .trend {
@@ -151,7 +151,7 @@
 .trend figcaption {
   max-width: 88ch;
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .trendRows {
@@ -169,7 +169,7 @@
 
 .trendYear > strong {
   font-family: var(--font-heading);
-  font-size: 14px;
+  font-size: var(--text-md);
   font-variant-numeric: tabular-nums;
 }
 
@@ -183,7 +183,7 @@
 
 .trendLabel {
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .track,
@@ -205,7 +205,7 @@
 .trendValue {
   min-width: 70px;
   color: var(--color-neutral-800);
-  font-size: 12px;
+  font-size: var(--text-xs);
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -229,19 +229,19 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-2);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .compositionLabel strong {
   font-family: var(--font-heading);
-  font-size: 15px;
+  font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
 }
 
 .compositionRow small {
   min-width: 0;
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   text-align: right;
 }
 
@@ -260,15 +260,15 @@
 
 .sourceGrid dt {
   color: var(--color-neutral-600);
-  font-size: 11px;
-  letter-spacing: .06em;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .sourceGrid dd {
   margin: 4px 0 0;
   color: var(--color-neutral-800);
-  font-size: 13px;
+  font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }
 
@@ -284,10 +284,10 @@
   margin: 0;
   max-width: 90ch;
   color: var(--color-neutral-800);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
-.methodNotes strong { font-weight: 700; }
+.methodNotes strong { font-weight: 600; }
 
 .actions {
   display: flex;
@@ -298,7 +298,7 @@
 
 .backLink {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 @media (max-width: 900px) {

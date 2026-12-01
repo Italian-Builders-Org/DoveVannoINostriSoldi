@@ -359,7 +359,7 @@ export function MunicipalityEconomics({ profile }: { profile: MunicipalityProfil
                   <div><dt>Insularità</dt><dd>{geography.island ? "Comune isolano" : "Non isolano"}</dd></div>
                 </dl>
                 <p className={styles.sourceNote}>
-                  Fonte: <a href="https://situas.istat.it/web/#/territorio" target="_blank" rel="noreferrer">ISTAT SITUAS ↗</a>, quadro territoriale al {geography.referenceDate}.
+                  Fonte: <a className="link-external" href="https://situas.istat.it/web/#/territorio" target="_blank" rel="noreferrer">ISTAT SITUAS</a>, quadro territoriale al {geography.referenceDate}.
                 </p>
               </>
             ) : null}
@@ -395,7 +395,7 @@ export function MunicipalityEconomics({ profile }: { profile: MunicipalityProfil
         </details>
 
         <p className={styles.sourceNote}>
-          Fonte: <a href={profile.siope.sources[0].url} target="_blank" rel="noreferrer">SIOPE · Ragioneria Generale dello Stato e Banca d’Italia ↗</a>.
+          Fonte: <a className="link-external" href={profile.siope.sources[0].url} target="_blank" rel="noreferrer">SIOPE · Ragioneria Generale dello Stato e Banca d’Italia</a>.
           Questi dati mostrano quanto il Comune ha pagato, non necessariamente il territorio o il servizio che ne ha beneficiato.
         </p>
       </section>
@@ -531,7 +531,7 @@ export function MunicipalityEconomics({ profile }: { profile: MunicipalityProfil
               </li>
             </ul>
             <p className={styles.sourceNote}>
-              Fonte: <a href={openCivitas.source.datasetUrl} target="_blank" rel="noreferrer">OpenCivitas ↗</a>.
+              Fonte: <a className="link-external" href={openCivitas.source.datasetUrl} target="_blank" rel="noreferrer">OpenCivitas</a>.
               La differenza dalla spesa standard non dimostra uno spreco: va letta con servizi, costi e caratteristiche locali.
             </p>
           </>
@@ -588,7 +588,7 @@ export function MunicipalityEconomics({ profile }: { profile: MunicipalityProfil
           </p>
         )}
         <p className={styles.sourceNote}>
-          Fonte: <a href={pnrr.source.landingUrl} target="_blank" rel="noreferrer">Italia Domani ↗</a>.
+          Fonte: <a className="link-external" href={pnrr.source.landingUrl} target="_blank" rel="noreferrer">Italia Domani</a>.
           L’importo finanziato non corrisponde necessariamente a somme già pagate. Questa sezione copre soltanto
           asili e prima infanzia.
         </p>
@@ -643,7 +643,7 @@ export function MunicipalityEconomics({ profile }: { profile: MunicipalityProfil
                 </div>
               </dl>
               <p className={styles.sourceNote}>
-                Fonte: <a href={irpef.source.landingUrl} target="_blank" rel="noreferrer">Dipartimento delle Finanze ↗</a>.
+                Fonte: <a className="link-external" href={irpef.source.landingUrl} target="_blank" rel="noreferrer">Dipartimento delle Finanze</a>.
                 Sono dichiarazioni fiscali dei residenti e non una stima dell’evasione.
               </p>
             </>

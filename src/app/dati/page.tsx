@@ -69,10 +69,11 @@ function DatasetCard({
   return (
     <li className={styles.datasetCard}>
       <div className={styles.cardTopline}>
-        <span className={`tag ${dataset.queryable ? "tag-accent" : "tag-neutral"}`}>
+        {/* Attributes of the dataset are grey; red is kept for the priority evidence. */}
+        <span className="tag tag-neutral">
           {publicationLabel(dataset.publication)}
         </span>
-        {numbersBadge ? <span className="tag tag-accent">{numbersBadge}</span> : null}
+        {numbersBadge ? <span className="tag tag-neutral">{numbersBadge}</span> : null}
         {!numbersBadge && isPriorityDataset(dataset) ? (
           <span className="tag tag-accent">{evidence}</span>
         ) : null}
@@ -122,7 +123,7 @@ function DatasetCard({
       </Link>
       {related ? (
         <p className={styles.relatedLink}>
-          <Link href={related.href}>{related.label} →</Link>
+          <Link className="link-arrow" href={related.href}>{related.label}</Link>
         </p>
       ) : null}
     </li>
@@ -322,8 +323,8 @@ export default async function IntegratedDataPage({
       </details>
 
       {view === "priorita" && (prioritySplit.readable.length > 0 || prioritySplit.missing.length > 0) ? (
-        <nav className={styles.domainIndex} aria-labelledby="priority-index-title">
-          <h2 id="priority-index-title">Vai a una sezione</h2>
+        <nav className={`page-index ${styles.domainIndex}`} aria-labelledby="priority-index-title">
+          <h2 id="priority-index-title">In questa pagina</h2>
           <ul>
             {prioritySplit.readable.length > 0 ? (
               <li>
@@ -346,7 +347,7 @@ export default async function IntegratedDataPage({
       ) : null}
 
       {view === "ambito" && domains.length > 0 ? (
-        <nav className={styles.domainIndex} aria-labelledby="domain-index-title">
+        <nav className={`page-index ${styles.domainIndex}`} aria-labelledby="domain-index-title">
           <h2 id="domain-index-title">Vai a un ambito</h2>
           <ul>
             {domains.map((entry) => (
@@ -464,8 +465,8 @@ export default async function IntegratedDataPage({
           Consulta la copertura dei dataset e le fonti originali.
         </p>
         <div>
-          <Link href="/fonti/copertura">Copertura elemento per elemento →</Link>
-          <Link href="/fonti/catalogo">Catalogo delle fonti →</Link>
+          <Link className="link-arrow" href="/fonti/copertura">Copertura elemento per elemento</Link>
+          <Link className="link-arrow" href="/fonti/catalogo">Catalogo delle fonti</Link>
         </div>
       </section>
     </main>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
   Area,
   AreaChart,
@@ -86,49 +86,24 @@ type Palette = {
   area: string;
 };
 
-const LIGHT: Palette = {
-  spese: "#176575",
-  entrate: "#386848",
-  up: "#1f6b46",
-  down: "#ec3013",
-  axis: "#605d5d",
-  grid: "#d5d0d0",
-  cursor: "#eeeaea",
-  label: "#444141",
-  lineDebt: "#176575",
-  linePrimary: "#386848",
-  lineDeficit: "#ec3013",
-  area: "#176575",
-};
-
-const DARK: Palette = {
-  spese: "#65b7bf",
-  entrate: "#87c89a",
-  up: "#84cda5",
-  down: "#ff765f",
-  axis: "#bdb6b6",
-  grid: "#373333",
-  cursor: "#272424",
-  label: "#f0ecec",
-  lineDebt: "#65b7bf",
-  linePrimary: "#87c89a",
-  lineDeficit: "#ff765f",
-  area: "#65b7bf",
+/** Chart colours are tokens: they follow the theme without JavaScript. */
+const PALETTE: Palette = {
+  spese: "var(--series-1)",
+  entrate: "var(--series-2)",
+  up: "var(--series-diverging-pos)",
+  down: "var(--series-diverging-neg)",
+  axis: "var(--color-neutral-600)",
+  grid: "var(--color-neutral-300)",
+  cursor: "var(--color-neutral-100)",
+  label: "var(--color-text)",
+  lineDebt: "var(--series-1)",
+  linePrimary: "var(--series-3)",
+  lineDeficit: "var(--series-2)",
+  area: "var(--series-1)",
 };
 
 function usePalette(): Palette {
-  const [palette, setPalette] = useState<Palette>(LIGHT);
-  useEffect(() => {
-    const root = document.documentElement;
-    const sync = () => {
-      setPalette(root.getAttribute("data-theme") === "dark" ? DARK : LIGHT);
-    };
-    sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => observer.disconnect();
-  }, []);
-  return palette;
+  return PALETTE;
 }
 
 const mld = (value: number, digits = 1) =>
@@ -839,14 +814,14 @@ export function CompositionChart({ data }: { data: CompositionPoint[] }) {
           dataKey="extraMld"
           name="Altre entrate"
           stackId="e"
-          fill="#9db7ca"
+          fill="var(--series-4)"
           isAnimationActive={false}
         />
         <Bar
           dataKey="alienazioniMld"
           name="Vendite e dismissioni"
           stackId="e"
-          fill="#bca0ed"
+          fill="var(--series-7)"
           isAnimationActive={false}
         />
         <Bar
@@ -860,7 +835,7 @@ export function CompositionChart({ data }: { data: CompositionPoint[] }) {
           dataKey="capitaleMld"
           name="Spese in conto capitale"
           stackId="s"
-          fill={palette.lineDeficit}
+          fill="var(--series-3)"
           isAnimationActive={false}
         />
       </BarChart>

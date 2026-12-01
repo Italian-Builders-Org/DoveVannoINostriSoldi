@@ -12,7 +12,7 @@
 
 .links a {
   color: var(--color-accent-700);
-  font-size: 0.95rem;
+  font-size: var(--text-lg);
   font-weight: 600;
 }
 
@@ -35,7 +35,7 @@
 .heroLabel {
   margin: var(--space-2) 0 0;
   color: var(--color-neutral-700);
-  font-size: 0.95rem;
+  font-size: var(--text-lg);
 }
 
 .heroMetrics {
@@ -55,23 +55,23 @@
 .heroMetrics dt,
 .stats dt {
   color: var(--color-neutral-600);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .heroMetrics dd,
 .stats dd {
   margin: 0;
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: var(--text-xl);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .heroMetrics small {
   color: var(--color-neutral-600);
-  font-size: 0.85rem;
+  font-size: var(--text-md);
 }
 
 .stats {
@@ -97,14 +97,14 @@
 
 .joinList a {
   color: var(--color-accent-700);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .joinList small,
 .sourceList,
 .caveatList {
   color: var(--color-neutral-700);
-  font-size: 0.92rem;
+  font-size: var(--text-md);
   line-height: 1.55;
 }
 

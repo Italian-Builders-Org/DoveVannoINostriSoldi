@@ -40,12 +40,12 @@ export default async function SportSpendingPage() {
           fonti in un totale unico.
         </p>
         <p className={styles.leadLinks}>
-          <Link href="/spese/cultura">Cultura e tempo libero: totale COFOG →</Link>
-          <Link href="/spese/legge-di-bilancio">Legge di Bilancio →</Link>
-          <Link href="/palazzo-chigi">Palazzo Chigi →</Link>
-          <Link href="/partecipazioni">Partecipazioni →</Link>
-          <Link href="/ministeri">Ministeri →</Link>
-          <Link href="/dati/openbdap-capitoli-2024-2026">Capitoli OpenBDAP →</Link>
+          <Link className="link-arrow" href="/spese/cultura">Cultura e tempo libero: totale COFOG</Link>
+          <Link className="link-arrow" href="/spese/legge-di-bilancio">Legge di Bilancio</Link>
+          <Link className="link-arrow" href="/palazzo-chigi">Palazzo Chigi</Link>
+          <Link className="link-arrow" href="/partecipazioni">Partecipazioni</Link>
+          <Link className="link-arrow" href="/ministeri">Ministeri</Link>
+          <Link className="link-arrow" href="/dati/openbdap-capitoli-2024-2026">Capitoli OpenBDAP</Link>
         </p>
       </header>
 
@@ -132,8 +132,8 @@ export default async function SportSpendingPage() {
         <footer className={styles.meta}>
           <p>
             <span>Fonte</span>{" "}
-            <a href={budgetLaw.datasetUrl} target="_blank" rel="noreferrer">
-              {budgetLaw.sourceTitle} ↗
+            <a className="link-external" href={budgetLaw.datasetUrl} target="_blank" rel="noreferrer">
+              {budgetLaw.sourceTitle}
             </a>
           </p>
           <p>
@@ -279,8 +279,8 @@ export default async function SportSpendingPage() {
             </p>
             <p className={styles.metaLine}>
               Fonte:{" "}
-              <a href={pcm.sourceUrl} target="_blank" rel="noreferrer">
-                {pcm.sourceTitle} ↗
+              <a className="link-external" href={pcm.sourceUrl} target="_blank" rel="noreferrer">
+                {pcm.sourceTitle}
               </a>{" "}
               · acquisito {longDate(pcm.acquiredAt)}
             </p>
@@ -311,8 +311,8 @@ export default async function SportSpendingPage() {
             </p>
             <p className={styles.metaLine}>
               Fonte:{" "}
-              <a href={rgs.sourceUrl} target="_blank" rel="noreferrer">
-                {rgs.sourceTitle} ↗
+              <a className="link-external" href={rgs.sourceUrl} target="_blank" rel="noreferrer">
+                {rgs.sourceTitle}
               </a>{" "}
               · acquisito {longDate(rgs.acquiredAt)}
             </p>
@@ -349,25 +349,25 @@ export default async function SportSpendingPage() {
                 </div>
               </dl>
               <p className={styles.entityLinks}>
-                <a href={entity.siteUrl} target="_blank" rel="noreferrer">
-                  Sito ufficiale ↗
+                <a className="link-external" href={entity.siteUrl} target="_blank" rel="noreferrer">
+                  Sito ufficiale
                 </a>
-                <a href={entity.sourceUrl} target="_blank" rel="noreferrer">
-                  Fonte MEF partecipazioni ↗
+                <a className="link-external" href={entity.sourceUrl} target="_blank" rel="noreferrer">
+                  Fonte MEF partecipazioni
                 </a>
                 {entity.at.hubUrl ? (
-                  <a href={entity.at.hubUrl} target="_blank" rel="noreferrer">
-                    Amministrazione Trasparente ↗
+                  <a className="link-external" href={entity.at.hubUrl} target="_blank" rel="noreferrer">
+                    Amministrazione Trasparente
                   </a>
                 ) : null}
                 {entity.at.bandiUrl ? (
-                  <a href={entity.at.bandiUrl} target="_blank" rel="noreferrer">
-                    Bandi ↗
+                  <a className="link-external" href={entity.at.bandiUrl} target="_blank" rel="noreferrer">
+                    Bandi
                   </a>
                 ) : null}
                 {entity.at.affidamentiUrl ? (
-                  <a href={entity.at.affidamentiUrl} target="_blank" rel="noreferrer">
-                    Affidamenti diretti ↗
+                  <a className="link-external" href={entity.at.affidamentiUrl} target="_blank" rel="noreferrer">
+                    Affidamenti diretti
                   </a>
                 ) : null}
               </p>
@@ -453,12 +453,12 @@ export default async function SportSpendingPage() {
         <p className={styles.follow}>
           Prossimi passi possibili: riparti strutturati del Fondo unico, CUP OpenCoesione /
           OpenBDAP per le opere degli eventi, bilanci hashati di Sport e Salute. Discussione su{" "}
-          <a
+          <a className="link-external"
             href="https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/83"
             target="_blank"
             rel="noreferrer"
           >
-            issue #83 ↗
+            issue #83
           </a>
           .
         </p>

@@ -228,12 +228,12 @@ export default async function OperePage({
         </div>
         <div className={styles.heroActions}>
           <a
-            className="btn btn-secondary"
+            className="btn btn-secondary link-external"
             href="https://bdap-opendata.rgs.mef.gov.it/content/progetti-opere-pubbliche-mop-totale"
             target="_blank"
             rel="noreferrer"
           >
-            Fonte ufficiale ↗
+            Fonte ufficiale
           </a>
         </div>
       </header>

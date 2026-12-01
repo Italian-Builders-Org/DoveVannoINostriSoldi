@@ -71,7 +71,7 @@ export default function ChildcareStudyPage() {
       <h2>Cosa serve per verificare il risultato</h2>
       <p>Un registro pubblico che colleghi ogni CUP ai posti previsti, completati, certificati e attivati, con date, autorizzazioni e capacità operativa. Lo storico delle fasi dovrebbe conservare anche correzioni e revoche. Solo così si passa dal monitoraggio amministrativo alla valutazione dell’efficacia.</p>
       <p>Il paper include modelli descrittivi, curve dei tempi, controlli di sensibilità e una proposta di monitoraggio. Non identifica sprechi, responsabilità individuali o effetti causali; non è una graduatoria delle amministrazioni.</p>
-      <Link href="/coesione/asili">Esplora i progetti e le fonti aggiornate →</Link>
+      <Link className="link-arrow" href="/coesione/asili">Esplora i progetti e le fonti aggiornate</Link>
     </section>
     <section className={styles.section} id="materiali">
       <h2>Materiali, versione e verificabilità</h2>

@@ -22,7 +22,7 @@
 .controlGrid label > span,
 .periodFieldset legend {
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -45,16 +45,16 @@
   color: var(--color-neutral-700);
   background: var(--color-raised);
   border: 0;
-  font-size: 12px;
-  font-weight: 650;
+  font-size: var(--text-xs);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 .periodOptions button + button { border-left: 1px solid var(--color-neutral-300); }
 .periodOptions button:hover { color: var(--color-text); background: var(--color-neutral-100); }
 .periodOptions button[aria-pressed="true"] {
-  color: var(--color-raised);
-  background: var(--color-text);
+  color: var(--color-selected-text);
+  background: var(--color-selected-bg);
 }
 .periodOptions button:focus-visible {
   position: relative;
@@ -87,4 +87,4 @@
 }
 
 .controlGrid select:disabled, .controlGrid button:disabled { opacity: .65; cursor: wait; }
-@media (max-width: 620px) { .controlGrid select { font-size: 16px; } }
+@media (max-width: 620px) { .controlGrid select { font-size: var(--text-lg); } }

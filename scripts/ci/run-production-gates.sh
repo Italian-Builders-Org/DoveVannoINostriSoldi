@@ -259,6 +259,10 @@ echo "::group::Browser GTFS mobility map"
 node scripts/browser/mappe-mobilita.mjs
 echo "::endgroup::"
 
+echo "::group::Browser scheda del Comune"
+node scripts/browser/comuni.mjs
+echo "::endgroup::"
+
 echo "::group::Browser chart interactions"
 npm run test:browser:charts
 echo "::endgroup::"

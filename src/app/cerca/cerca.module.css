@@ -30,9 +30,9 @@
 
 .resultGroup h2 {
   margin: 0 0 var(--space-3);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: .06em;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
@@ -58,7 +58,7 @@
 .resultItem a {
   min-width: 0;
   color: var(--color-text);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .resultItem a:hover {
@@ -75,13 +75,13 @@
 .resultContext {
   margin-top: 2px;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .resultDescription {
   grid-column: 1 / -1;
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .resultReason {
@@ -89,8 +89,8 @@
   padding: 3px 6px;
   border: 1px solid var(--color-neutral-400);
   color: var(--color-neutral-700);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-2xs);
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -127,7 +127,7 @@
 
 .suggestions h3 {
   margin: 0 0 var(--space-2);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-neutral-700);
 }
@@ -151,7 +151,7 @@
   min-height: 48px;
   padding-block: 10px;
   color: var(--color-text);
-  font-size: 14px;
+  font-size: var(--text-md);
   text-decoration: none;
   transition: color 140ms ease;
 }

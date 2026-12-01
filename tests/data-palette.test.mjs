@@ -91,3 +91,13 @@ test("a signed quantity uses the diverging pair, not the action red", () => {
   assert.match(fisco, /\.positiveSwatch, \.positiveBar \{ background: var\(--series-diverging-pos\); \}/);
   assert.match(fisco, /\.negativeSwatch, \.negativeBar \{ background: var\(--series-diverging-neg\); \}/);
 });
+
+test("charts take their colours from the tokens, not from per-theme hex tables", () => {
+  // The Manovra charts kept a light and a dark hex table synced by a MutationObserver: petrol,
+  // green and the action red, out of step with every other chart.
+  const manovra = fs.readFileSync(new URL("../src/app/manovra/manovra-charts.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(manovra, /#[0-9a-f]{6}/i);
+  assert.doesNotMatch(manovra, /MutationObserver/);
+  assert.match(manovra, /spese: "var\(--series-1\)"/);
+  assert.match(manovra, /down: "var\(--series-diverging-neg\)"/);
+});

@@ -100,11 +100,11 @@ export function ComuniRadar({ indicators, municipalityLabel, hasPeerMedian }: Ra
                 <div className={styles.radarAxisLabel} data-side={side}>
                   <strong>
                     <span className={styles.radarAxisIndex} aria-hidden="true">{index + 1}. </span>
-                    {axis.shortLabel}
+                    <span className={styles.radarAxisName}>{axis.shortLabel}</span>
                   </strong>
-                  <span>
-                    {axis.valueLabel}
-                    {axis.medianLabel ? ` · ${axis.medianLabel}` : ""}
+                  <span className={styles.radarAxisValue}>
+                    <span>{axis.valueLabel}</span>
+                    {axis.medianLabel ? <> · <span>{axis.medianLabel}</span></> : null}
                   </span>
                 </div>
               </foreignObject>
@@ -112,6 +112,12 @@ export function ComuniRadar({ indicators, municipalityLabel, hasPeerMedian }: Ra
           );
         })}
       </svg>
+      {/* Shown only when the drawing is too narrow for names (see the CSS). */}
+      <ol className={styles.radarKey} aria-hidden="true">
+        {axes.map((axis, index) => (
+          <li key={axis.id}><b>{index + 1}.</b> {axis.shortLabel}</li>
+        ))}
+      </ol>
       <figcaption className={styles.radarLegend}>
         <span><i className={styles.legendSelf} aria-hidden="true" />{municipalityLabel}</span>
         {hasPeerMedian ? (

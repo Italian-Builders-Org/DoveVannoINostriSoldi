@@ -207,7 +207,7 @@ export function ComuniSearch({
           }}
           onKeyDown={onKeyDown}
         />
-        <button type="submit">{visibleLoading ? "…" : submitLabel}</button>
+        <button className="btn btn-secondary" type="submit">{visibleLoading ? "…" : submitLabel}</button>
       </form>
 
       {showDropdown ? (

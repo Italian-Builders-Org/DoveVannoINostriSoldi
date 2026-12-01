@@ -40,6 +40,10 @@
     {
       "path": "src/data/generated/ex-ilva-costi-pubblici.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/manovra-2027-riepilogo.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     }
   ],
   "artifacts": [
@@ -3950,6 +3954,33 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/ex-ilva.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su SHA-256 di ogni documento ufficiale; ogni importo è letto dalla frase citata e cercato nel testo del documento; livelli (versati, restituiti, stanziati, territorio, altre società pubbliche, fondi Riva) mai sommati tra loro; reader fail-closed.",
+      "publication": null
+    },
+    {
+      "id": "manovra-2027-riepilogo",
+      "owner": "La manovra 2027 in numeri (/manovra/2027): dossier del Servizio Studi della Camera sul disegno di legge di bilancio A.C. 3174-bis e scheda dell'atto",
+      "files": [
+        "src/data/generated/manovra-2027-riepilogo.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_manovra_2027_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_manovra_2027.py",
+        "tests/etl/test_manovra_2027_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/manovra-2027-riepilogo.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/manovra_2027_riepilogo.py --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/manovra-2027.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su SHA-256 dei due dossier della Camera e della scheda dell'atto; ogni valore è letto dal testo citato e cercato nel documento; le tabelle (entrate, 34 missioni, Ministeri) devono ricostruire i totali pubblicati; anni non indicati restano null; misure su saldi diversi mai sommate; reader fail-closed.",
       "publication": null
     }
   ]

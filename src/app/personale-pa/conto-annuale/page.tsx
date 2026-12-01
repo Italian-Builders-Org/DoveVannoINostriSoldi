@@ -136,7 +136,7 @@ export default async function ContoAnnualeOccupazioneHubPage({
 
       <section className={styles.panel} aria-labelledby="tipi-2024">
         <h2 id="tipi-2024">Personale per tipo di istituzione · {index.latestYear}</h2>
-        <div className={styles.tableScroll} role="region" aria-label={`Personale per tipo ${index.latestYear}`} tabIndex={0}>
+        <div className="table-scroll" role="region" aria-label={`Personale per tipo ${index.latestYear}`} tabIndex={0}>
           <table>
             <thead>
               <tr>

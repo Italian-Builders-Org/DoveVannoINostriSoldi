@@ -77,9 +77,13 @@
 
 html {
   scroll-behavior: smooth;
+  /* Anchors and focused controls stop below the sticky header (68px) and,
+     when present, the announcement band (44px). */
+  scroll-padding-top: 84px;
   background: var(--color-bg);
   -webkit-text-size-adjust: 100%;
 }
+html:has([data-announcement]) { scroll-padding-top: 128px; }
 
 body {
   --site-header-height: 68px;

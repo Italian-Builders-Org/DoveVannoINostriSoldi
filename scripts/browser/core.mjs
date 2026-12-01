@@ -776,9 +776,20 @@ try {
         await indicatorButton.click();
         await assertGovernmentChartKeyboard(page, label);
 
-        await page.locator(
-          'main nav[aria-label="Approfondimenti della pagella"] a[href="#dati-e-fonti"]',
-        ).click();
+        // Puppeteer's locator scrolls the link to the top edge, under the sticky header and
+        // announcement band, and clicks the band instead (scroll-padding does not apply to its
+        // scroll). A reader sees the link where it is: centre it, check nothing covers it, click it.
+        const indexLink = 'main nav[aria-label="Approfondimenti della pagella"] a[href="#dati-e-fonti"]';
+        await page.$eval(indexLink, (link) => link.scrollIntoView({ block: "center", behavior: "instant" }));
+        assert.equal(
+          await page.$eval(indexLink, (link) => {
+            const rect = link.getBoundingClientRect();
+            return link.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2));
+          }),
+          true,
+          `${label}: il link «Scarica i dati» dell'indice è coperto`,
+        );
+        await page.click(indexLink);
         await page.waitForFunction(() => window.location.hash === "#dati-e-fonti");
         assert.equal(new URL(page.url()).hash, "#dati-e-fonti", `${label}: il collegamento Scarica i dati non aggiorna l'URL`);
         const downloadsPanel = await page.$("section#dati-e-fonti");

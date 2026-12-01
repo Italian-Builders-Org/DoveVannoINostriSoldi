@@ -267,3 +267,16 @@ test("Territori's view switch is a compact segmented control like the metric one
   assert.match(css, /\n\.viewSelector \{ justify-self: start; \}/);
   assert.doesNotMatch(css, /\.viewSelector \{ align-self: stretch; \}|\.viewSelector > button \{ flex: 1; \}/);
 });
+
+test("anchors and keyboard focus never land under the sticky header and announcement band", () => {
+  // «Scarica i dati» in the scorecard index scrolled under the sticky announcement band, so the
+  // click landed on the band's link (core «Pagella governi 390px»); the same hides focused controls.
+  assert.match(globals, /\nhtml \{[^}]*scroll-padding-top: 84px;/);
+  assert.match(globals, /html:has\(\[data-announcement\]\) \{ scroll-padding-top: 128px; \}/);
+});
+
+test("the Conto annuale hub table scrolls inside its own region on a phone", async () => {
+  // styles.tableScroll had no rule in conto-annuale.module.css, so a 366px table widened /personale-pa/conto-annuale to 400px at 390.
+  const page = await readFile(new URL("../src/app/personale-pa/conto-annuale/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /<div className="table-scroll" role="region" aria-label=\{`Personale per tipo/);
+});

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Icon } from "@/components/icons";
+import { ImmersiveBackLink } from "@/components/immersive-back-link";
 import {
   DEFAULT_COMUNI_IPA,
   displayMunicipalityName,
@@ -95,14 +95,7 @@ export default async function ComuniPage({ searchParams }: ComuniPageProps) {
               </p>
             </div>
           </details>
-          <SitePageLink
-            className={styles.immersiveHomeLink}
-            href="/"
-            aria-label="Torna al sito DoveVannoINostriSoldi"
-          >
-            <Icon name="chevron-left" size={20} />
-            <span className={styles.homeLinkLabel}>Torna al sito</span>
-          </SitePageLink>
+          <ImmersiveBackLink />
           <ThemeToggle />
         </div>
       </header>

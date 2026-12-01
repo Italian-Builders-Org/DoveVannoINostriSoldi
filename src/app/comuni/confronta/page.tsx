@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { ImmersiveBackLink } from "@/components/immersive-back-link";
 import { SitePageLink } from "@/components/site-page-link";
-import { Icon } from "@/components/icons";
 import {
   COMPARE_MAX_COMPARED,
   buildComuniComparison,
@@ -472,10 +472,7 @@ export default async function ConfrontaPage({ searchParams }: PageProps) {
           <p className={chrome.brandTitle}>Confronta</p>
         </div>
         <div className={chrome.immersiveActions}>
-          <SitePageLink className={chrome.immersiveHomeLink} href="/" aria-label="Torna al sito DoveVannoINostriSoldi">
-            <Icon name="chevron-left" size={20} />
-            <span className={chrome.homeLinkLabel}>Torna al sito</span>
-          </SitePageLink>
+          <ImmersiveBackLink />
           <ThemeToggle />
         </div>
       </header>

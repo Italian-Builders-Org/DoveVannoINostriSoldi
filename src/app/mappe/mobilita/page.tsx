@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { ImmersiveBackLink } from "@/components/immersive-back-link";
 import { ROMA_NETWORK_ASSET } from "@/lib/mobilita/roma-network-asset";
 import { MOBILITA_MAP_EXPLORER_PATH } from "@/lib/site";
 import { MobilitaCrumb, MobilitaLiveSwitch, MobilitaSkipLink, MobilitaViewBody } from "./mobilita-views";
 import styles from "./mobilita.module.css";
 import { BrandMark } from "@/components/brand-mark";
-import { Icon } from "@/components/icons";
 
 export const metadata: Metadata = {
   title: "Mappa della mobilità",
@@ -87,18 +87,11 @@ export default function MobilitaMapPage() {
         {/* Theme and exits: on phones they share the brand row, so the two
             text actions below get the full width without overflowing. */}
         <div className={styles.immersiveUtilities}>
-          <ThemeToggle />
           <Link className={`header-action ${styles.immersiveLink} ${styles.hideOnPhone}`} href="/#maps-title" scroll>
             Mappe
           </Link>
-          <Link
-            className={`header-action ${styles.immersiveLink} ${styles.homeLink}`}
-            href="/"
-            aria-label="Torna al sito DoveVannoINostriSoldi"
-          >
-            <Icon name="chevron-left" size={20} className={styles.homeIcon} />
-            <span className={styles.homeLinkLabel}>Torna al sito</span>
-          </Link>
+          <ImmersiveBackLink />
+          <ThemeToggle />
         </div>
       </header>
       <MobilitaViewBody explorerSrc={MOBILITA_MAP_EXPLORER_PATH} />

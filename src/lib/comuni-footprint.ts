@@ -1,6 +1,6 @@
 import "server-only";
 
-import { compactEuro, exactEuro, integer, percent } from "@/lib/format";
+import { compactEuro, integer, percent } from "@/lib/format";
 import {
   displayMunicipalityName,
   searchComuni,
@@ -165,10 +165,10 @@ function measureAmountCents(measure: ReportedMeasure): number | null {
   return measure.knownAmountCents;
 }
 
+/** ANAC amounts arrive as decimal strings; the page shows them like every other amount (mln/mld). */
 function decimalEuroLabel(value: string): string {
   if (!/^[0-9]+(?:\.[0-9]+)?$/.test(value)) return "n.d.";
-  const [euros, fraction = ""] = value.split(".");
-  return `${euros.replace(/\B(?=(\d{3})+(?!\d))/g, ".")},${fraction.padEnd(2, "0").slice(0, 2)} €`;
+  return compactEuro(Number(value));
 }
 
 function irpefIncomeBandsFromProfile(
@@ -362,8 +362,8 @@ function buildIndicators(
       shortLabel: "Pagamenti / km²",
       meaning:
         "Stesso totale pagato, ma diviso i km² del territorio (ISTAT). Serve nei comuni grandi e poco abitati; va letto insieme al pro capite.",
-      valueLabel: latest.perSquareKmCents === null ? "n.d." : exactEuro(latest.perSquareKmCents / 100),
-      medianLabel: peer ? exactEuro(peer.perSquareKmCents.median / 100) : null,
+      valueLabel: latest.perSquareKmCents === null ? "n.d." : compactEuro(latest.perSquareKmCents / 100),
+      medianLabel: peer ? compactEuro(peer.perSquareKmCents.median / 100) : null,
       index: indexVsMedian(latest.perSquareKmCents ?? NaN, peer?.perSquareKmCents.median ?? null),
       status: "non_disponibile",
       note: "",

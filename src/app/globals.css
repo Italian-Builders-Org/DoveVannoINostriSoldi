@@ -698,6 +698,16 @@ main { display: block; }
 }
 .segmented > :is(a, button):focus-visible { outline-offset: -3px; }
 
+/* Full-screen tools (Atlante, Comuni, Mobilità) share one way back to the site
+   (ImmersiveBackLink): chevron and «Torna al sito», «Sito» on phones. */
+.immersive-back { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: 44px; min-height: 44px; padding-block: 0; padding-inline: var(--space-3); text-decoration: none; }
+.immersive-back > svg { flex: none; }
+.immersive-back-short { display: none; }
+@media (max-width: 620px) {
+  .immersive-back-label { display: none; }
+  .immersive-back-short { display: inline; }
+}
+
 .page-intro-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
 .page-intro-row > .page-intro { flex: 1 1 32rem; min-width: 0; }
 

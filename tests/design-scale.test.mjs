@@ -253,3 +253,17 @@ test("on a phone the Comune radar keeps numbered axes and lists the names undern
   const footprint = await readFile(new URL("../src/lib/comuni-footprint.ts", import.meta.url), "utf8");
   assert.doesNotMatch(footprint, /shortLabel: "Vs /);
 });
+
+test("the Comune page writes the same amount the same way: millions and billions, not cents", async () => {
+  // Critics: «Per km² 9,4 mln €» in the summary but «9.397.409,49 €» on the radar and in the
+  // distance list, and «106.521.215,12 €» under the tender count.
+  const footprint = await readFile(new URL("../src/lib/comuni-footprint.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(footprint, /exactEuro\((latest|peer)\.perSquareKmCents/);
+  assert.match(footprint, /function decimalEuroLabel\(value: string\): string \{[^}]*compactEuro\(/);
+});
+
+test("Territori's view switch is a compact segmented control like the metric one, at every width", async () => {
+  const css = await readFile(new URL("../src/app/territori/territori.module.css", import.meta.url), "utf8");
+  assert.match(css, /\n\.viewSelector \{ justify-self: start; \}/);
+  assert.doesNotMatch(css, /\.viewSelector \{ align-self: stretch; \}|\.viewSelector > button \{ flex: 1; \}/);
+});

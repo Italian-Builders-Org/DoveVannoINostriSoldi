@@ -6,7 +6,7 @@
   flex-wrap: wrap;
 }
 
-.metricSelector { align-self: flex-start; }
+.metricSelector { align-self: flex-start; justify-self: start; }
 
 .viewBlock {
   display: grid;
@@ -15,7 +15,7 @@
   min-width: 0;
 }
 
-.viewSelector { align-self: flex-start; }
+.viewSelector { justify-self: start; }
 
 .municipalityPanel {
   display: grid;
@@ -205,8 +205,6 @@
 @media (max-width: 620px) {
   .intro { align-items: stretch; }
   .coverageList dd { font-size: var(--text-xl); }
-  .viewSelector { align-self: stretch; }
-  .viewSelector > button { flex: 1; }
   .municipalityFilters { grid-template-columns: minmax(0, 1fr); }
   .filterActions { justify-content: space-between; }
   .resultsSummary { display: grid; }

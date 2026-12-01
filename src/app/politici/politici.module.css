@@ -38,15 +38,15 @@
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .skipLink { position: fixed; left: 16px; top: -100px; z-index: 100; padding: var(--space-3) var(--space-5); border-radius: 0; background: var(--atlas-ink); color: var(--atlas-panel) !important; }
 .skipLink:focus { top: 12px; }
-.immersiveChrome { min-height: 76px; flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); padding: var(--space-3) var(--space-6); border-bottom: 1px solid var(--atlas-line); z-index: 30; }
+.immersiveChrome { min-height: 64px; flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); padding: var(--space-2) var(--space-6); border-bottom: 1px solid var(--atlas-line); z-index: 30; }
 .brandLockup { display: flex; align-items: center; gap: var(--space-6); min-width: 0; }
 .immersiveBrand { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: var(--text-lg); font-weight: 600; letter-spacing: var(--tracking-tight); text-decoration: none; }
 .brandDot { width: 6px; height: 6px; background: var(--atlas-accent); border-radius: 50%; margin-top: var(--space-3); }
 .brandSeparator { height: 25px; width: 1px; background: var(--atlas-line); }
 .brandLockup h1 { font-size: var(--text-h1); font-weight: 600; letter-spacing: -.3px; }
 .immersiveActions { display: flex; align-items: center; gap: var(--space-3); flex: 0 0 auto; }
-.immersiveActions :global(.header-action), .immersiveHomeLink, .sourcesDisclosure > summary { min-height: 44px; border: 1px solid var(--atlas-line); background: transparent; color: var(--atlas-ink); border-radius: 0; padding: var(--space-3) var(--space-3); display: flex; align-items: center; justify-content: center; gap: var(--space-3); font-size: var(--text-xs); text-decoration: none; font-weight: 600; }
-.immersiveActions :global(.header-action) { width: 44px; height: 44px; padding: 0; }
+.immersiveActions :global(.header-action), .immersiveHomeLink, .sourcesDisclosure > summary { min-height: 44px; border: 1px solid var(--atlas-line); background: transparent; color: var(--atlas-ink); border-radius: 0; padding: var(--space-3) var(--space-3); display: flex; align-items: center; justify-content: center; gap: var(--space-2); font-size: var(--text-sm); text-decoration: none; font-weight: 600; }
+.immersiveActions :global(.header-action):not(:global(.immersive-back)) { width: 44px; height: 44px; padding: 0; }
 /* The site's quiet 44px icon target (globals .theme-toggle); only the colour follows the bar. */
 .immersiveActions :global(.theme-toggle) { color: inherit; }
 .sourcesDisclosure { position: relative; }

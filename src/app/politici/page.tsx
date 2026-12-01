@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { ImmersiveBackLink } from "@/components/immersive-back-link";
 import { getParlamentoGiudiziario, documentedConvictions, graphPeopleWithDocumentedCases, judicialCoverageNote } from "@/lib/parlamento-giudiziario";
 import { getRepubblicaGraph, getRepubblicaMap } from "@/lib/politici-repubblica";
 import { getPresenceDistribution } from "@/lib/politici-presenze";
@@ -9,7 +10,6 @@ import { readAtlasState, longDate } from "./atlas-model";
 import { RepubblicaGraph } from "./repubblica-graph";
 import styles from "./politici.module.css";
 import { BrandMark } from "@/components/brand-mark";
-import { Icon } from "@/components/icons";
 
 export const metadata: Metadata = {
   title: "Atlante della politica italiana",
@@ -84,11 +84,7 @@ export default async function PoliticiPage({ searchParams }: PoliticiPageProps) 
         <Link className={styles.immersiveHomeLink} href="/politici/europa" data-europa-entry="">
           Eurodeputati
         </Link>
-        {/* Back to the site: the site's chevron and words, the chevron alone on phones. */}
-        <SitePageLink className={`${styles.immersiveHomeLink} ${styles.backLink}`} href="/" aria-label="Torna al sito DoveVannoINostriSoldi">
-          <Icon name="chevron-left" size={20} />
-          <span className={styles.homeLinkLabel}>Torna al sito</span>
-        </SitePageLink>
+        <ImmersiveBackLink />
         <ThemeToggle />
       </div>
     </header>

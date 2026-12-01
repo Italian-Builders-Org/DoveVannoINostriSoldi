@@ -58,7 +58,8 @@ test("the bar uses tokens for the brand, the site chevron and 44px icon targets"
   assert.match(brand, /font-size:\s*var\(--text-[a-z0-9]+\)/);
   assert.doesNotMatch(clean, /\.immersiveBrand\s*\{[^}]*font-size:\s*var\(--text-xl\)/, "no phone-only brand size");
   assert.doesNotMatch(page, /aria-hidden="true">←</, "no text arrow");
-  assert.match(page, /<Icon name="chevron-left"/);
+  // The chevron lives in the shared ImmersiveBackLink (tests/site-glyphs.test.mjs).
+  assert.match(page, /<ImmersiveBackLink \/>/);
   assert.doesNotMatch(clean, /theme-toggle\)\s*\{[^}]*(width|height):\s*1\.75rem/, "theme toggle keeps the 44px site target");
   assert.doesNotMatch(media("(max-width: 520px)"), /header-action\)\s*\{[^}]*width:\s*40px/);
 });

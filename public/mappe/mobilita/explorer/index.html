@@ -2630,11 +2630,23 @@ main {
 *, *::before, *::after { border-radius: 0 !important; }
 .speed-value::before, .panel .legend i { border-radius: 50% !important; }
 .mast { display: none; }
+/* The site H1 (Geist cannot load under this page's CSP, so the system face
+   keeps normal tracking to match its colour) and the site eyebrow above it. */
 .heading h1 {
   font-size: clamp(26px, 1.25vw + 18px, 34px);
   font-weight: 600;
-  letter-spacing: -.02em;
+  letter-spacing: normal;
   line-height: 1.15;
+}
+.heading::before {
+  content: "GTFS · Orari pubblicati";
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
 }
 .headline-stat strong {
   font-weight: 600;

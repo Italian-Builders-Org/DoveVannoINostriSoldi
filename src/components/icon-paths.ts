@@ -141,6 +141,12 @@ export const ICON_PATHS = {
   receipt: ["M6 3.5h12v17l-3-1.75-3 1.75-3-1.75-3 1.75Z", "M9 8h6M9 11.5h6M9 15h3.5"],
   "chart-line": ["M4 4v16h16", "M7.5 15l3.5-4.5 3 2.5 4.5-6"],
   "chat-plus": [bubble, "M12 7.75v5.5M9.25 10.5h5.5"],
+  minus: ["M5 12h14"],
+  filter: ["M4 7h16", "M7 12h10", "M10 17h4"],
+  list: ["M9 6.5h11M9 12h11M9 17.5h11", "M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"],
+  // Parliament seats seen from above: two rows of the hemicycle on the floor.
+  hemicycle: ["M3 17a9 9 0 0 1 18 0", "M7 17a5 5 0 0 1 10 0", "M3 20.5h18"],
+
   // Map controls
   locate: [circle(12, 12, 3), circle(12, 12, 7.5), "M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"],
   navigation: ["M12 3.5 18.5 20 12 16.25 5.5 20Z"],

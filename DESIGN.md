@@ -72,11 +72,25 @@ Il blocco `[data-theme="dark"]` ridefinisce superfici, rampe, stati e serie. Le 
 
 ### Token per le visualizzazioni
 
-`--chart-primary` usa il petrolio `--chart-data-primary`; `--chart-secondary…quaternary` usano la rampa neutra. Una serie principale su contesto neutro, mai un arcobaleno generico.
+I dati hanno una palette propria di otto tinte, `--series-1…8`: blu, arancio, verde acqua, oro, magenta, verde, viola, mattone.
+- L'ordine è fisso e non si cicla: è quello che supera i controlli per daltonismo (coppie adiacenti), banda di luminosità e contrasto ≥ 3:1 su ogni superficie, in chiaro e in scuro (validatore `dataviz`).
+- Una nona serie va in «Altro». Mappe, dispersioni e piccoli multipli usano al massimo i posti 1, 2 e 4.
+- Il mattone è l'ultimo posto: il rosso resta per azioni ed evidenze critiche.
 
-Per le sole composizioni additive istituzionali (treemap Ministeri / Palazzo Chigi / Regioni) esistono `--chart-category-blue|teal|purple|amber|green|slate`: famiglie miscelate al 40% con il bianco, con testo inchiostro leggibile, senza usare il rosso come colore di categoria. Il rosso resta per CTA, evidenza e warning.
+Ruoli derivati:
+- `--chart-data-primary` (quantità singola) è il blu `--series-1`.
+- `--chart-secondary…quinary` sono le serie 2–5.
+- `--chart-context` (grigio) è riservato a riferimenti, mediane, valori parziali e «Altro».
+- Le grandezze con segno usano la coppia divergente `--series-diverging-neg/mid/pos` (arancio, grigio, blu), mai il rosso delle azioni.
+- I confronti tra paesi usano `--chart-country-*`, che sono alias delle serie.
+- Un elenco ordinato di enti diversi resta di una sola tinta: il colore segue l'identità, non la posizione in classifica.
+- Il testo usa sempre i token di testo, mai il colore della serie.
 
-Le coroplete regionali usano cinque passi sequenziali `--chart-map-1…5`, dal petrolio chiaro allo scuro, con contorno `--color-neutral-500` da 1px e valori testuali associati. Il passo più chiaro deve distinguersi dal pannello bianco; i confini restano leggibili anche fra due regioni chiare. Nel tema scuro la quantità crescente usa passi progressivamente più chiari, con la stessa legenda. `--chart-data-primary` e `--chart-data-track` sono i ruoli per serie quantitative senza significato di allarme.
+Ogni sezione del menu ha una tinta della palette (`SECTION_HUES` in `src/lib/section-hues.ts`). La usano l'icona della sezione nel menu e in «Altro in» e, sulla home, i dati di ogni blocco (`sectionHue()`). Sulla home c'è un solo bottone rosso, «Chiedi ai dati»: i collegamenti delle sezioni sono bottoni secondari con bordo d'inchiostro.
+
+Per le composizioni additive (treemap Ministeri / Palazzo Chigi / Regioni) esistono `--chart-category-blue|orange|teal|amber|magenta|green|purple|slate`: stesse famiglie, più scure per reggere testo bianco AA, senza rosso.
+
+Le coroplete regionali usano cinque passi sequenziali `--chart-map-1…5`, dal blu chiaro allo scuro, con contorno `--color-neutral-500` da 1px e valori testuali associati. Il passo più chiaro deve distinguersi dal pannello bianco; i confini restano leggibili anche fra due regioni chiare. Nel tema scuro la quantità crescente usa passi progressivamente più chiari, con la stessa legenda. `--chart-data-primary` e `--chart-data-track` sono i ruoli per serie quantitative senza significato di allarme.
 
 Regione selezionata: contorno `--color-text` da 2px. Regione senza dato: `--color-neutral-200`.
 
@@ -137,7 +151,7 @@ Ogni pagina di una sezione finisce con lo stesso blocco «Altro in <Sezione>» (
 
 Atlante della politica, Comuni e Mobilità hanno una barra propria ma lo stesso marchio, la stessa carta e gli stessi token del sito.
 
-Una scelta (anno, vista, scheda, pagina) è sempre inchiostro: `--color-selected-bg` e `--color-selected-text`. Il rosso pieno resta per l'azione principale (`.btn-primary`, `accent-700` con `accent-800` all'hover) e per le evidenze: una selezione non deve sembrare un invito ad agire. Sotto 1100px la ricerca si apre da un pulsante. Escape chiude la ricerca e restituisce il focus.
+Una scelta (anno, vista, scheda, pagina) è sempre inchiostro: `--color-selected-bg` e `--color-selected-text`. Le scelte esclusive di una pagina (anno, misura, vista) usano un solo componente, `.segmented` in `globals.css`. È fatto di segmenti con bordo, alti 44px, con la scelta in inchiostro; se non entra in un telefono scorre di lato. I moduli aggiungono solo layout. Il rosso pieno resta per l'azione principale (`.btn-primary`, `accent-700` con `accent-800` all'hover) e per le evidenze: una selezione non deve sembrare un invito ad agire. Sotto 1100px la ricerca si apre da un pulsante. Escape chiude la ricerca e restituisce il focus.
 
 Una banda di pubblicazione presenta una frase e il collegamento al report o allo studio. La rotazione ogni sette secondi si ferma con hover, focus, pausa, pagina nascosta e movimento ridotto. I controlli testuali si mostrano al focus da tastiera.
 
@@ -163,7 +177,7 @@ Use: fotografia additiva dello stesso totale, categorie mutuamente esclusive, co
 
 ### Stat strip
 
-`.stat-strip`: una banda bianca divisa in colonne, ognuna con etichetta maiuscola piccola, valore in Geist 600 e nota esplicativa. Etichetta, valore e nota sono `display: block` e stanno su righe separate — accostati sulla stessa riga il numero si attacca all'etichetta e diventa illeggibile. Quattro colonne su desktop, due sotto i 900px, una sotto i 620px.
+`.stat-strip`: una banda bianca divisa in colonne, ognuna con etichetta maiuscola piccola, valore in Geist 600 e nota esplicativa. Le celle condividono le righe della banda (`subgrid`), così i valori restano allineati anche quando un'etichetta va a capo. Con un numero dispari di celle su due colonne, l'ultima occupa tutta la riga. Etichetta, valore e nota sono `display: block` e stanno su righe separate — accostati sulla stessa riga il numero si attacca all'etichetta e diventa illeggibile. Quattro colonne su desktop, due sotto i 900px, una sotto i 620px.
 
 ### Bar rows
 
@@ -176,6 +190,16 @@ Il pattern ricorrente `etichetta | traccia | valore`: traccia `--chart-data-trac
 Recharts legge i token: assi e griglia in `--color-neutral-300/600`, serie dai `--chart-*`. I tooltip usano una superficie inversa: fondo `--color-text`, testo `--color-on-strong-muted`, valore `--color-on-strong`.
 
 Dove basta, il grafico è HTML e CSS (barre, donut in `conic-gradient`) invece di una libreria: meno JavaScript e stessa leggibilità.
+
+### Icone
+
+Un solo set, `src/components/icon-paths.ts`, disegnato su griglia 24px con tratto 1.75 e terminali tondi, e reso da `<Icon>`. Lo usa anche l'assistente. Restano esterni solo i loghi di terze parti (`brand-icons.tsx`).
+
+Nei link le frecce non si scrivono nel testo:
+- un link interno con freccia usa `.link-arrow`;
+- un link esterno usa `.link-external`.
+
+Il glifo è la stessa icona del set, disegnata in CSS, e non va mai a capo da solo.
 
 ### Source provenance
 

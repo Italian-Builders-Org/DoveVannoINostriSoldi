@@ -50,8 +50,8 @@ function SourceRow({ dataset }: { dataset: BdapDataset }) {
         <small>Identificativo <code>{dataset.packageId}</code></small>
       </div>
       <div className={styles.provenanceActions}>
-        <a href={dataset.csvUrl} target="_blank" rel="noreferrer" aria-label={`Scarica il CSV RGS ${datasetLabel(dataset)} (si apre in una nuova scheda)`}>CSV RGS ↗</a>
-        <a href={dataset.apiUrl} target="_blank" rel="noreferrer" aria-label={`Apri l’API OpenBDAP ${datasetLabel(dataset)} (si apre in una nuova scheda)`}>API ↗</a>
+        <a className="link-external" href={dataset.csvUrl} target="_blank" rel="noreferrer" aria-label={`Scarica il CSV RGS ${datasetLabel(dataset)} (si apre in una nuova scheda)`}>CSV RGS</a>
+        <a className="link-external" href={dataset.apiUrl} target="_blank" rel="noreferrer" aria-label={`Apri l’API OpenBDAP ${datasetLabel(dataset)} (si apre in una nuova scheda)`}>API</a>
       </div>
     </div>
   );
@@ -143,7 +143,7 @@ function AdministrationDashboard({ data }: { data: StateAdministrationSpending }
           <strong>Anagrafica ufficiale collegata</strong>
           <p>
             Il codice e il nome OpenBDAP corrispondono esattamente al Codice IPA {identity.ipaCode}.{" "}
-            <Link href={`/enti/${encodeURIComponent(identity.ipaCode)}`}>Apri la scheda dell&apos;ente →</Link>
+            <Link className="link-arrow" href={`/enti/${encodeURIComponent(identity.ipaCode)}`}>Apri la scheda dell&apos;ente</Link>
           </p>
         </div>
       )}
@@ -168,7 +168,7 @@ function AdministrationDashboard({ data }: { data: StateAdministrationSpending }
           <div className={styles.chartBlock}>
             <div className={styles.chartTitle}>
               <h3>Missioni principali</h3>
-              <a href={data.sources.missionAdministration.csvUrl} target="_blank" rel="noreferrer" aria-label="Scarica il CSV RGS delle missioni dell’amministrazione (si apre in una nuova scheda)">CSV ↗</a>
+              <a className="link-external" href={data.sources.missionAdministration.csvUrl} target="_blank" rel="noreferrer" aria-label="Scarica il CSV RGS delle missioni dell’amministrazione (si apre in una nuova scheda)">CSV</a>
             </div>
             <SpendingBarChart
               data={data.missions}
@@ -181,7 +181,7 @@ function AdministrationDashboard({ data }: { data: StateAdministrationSpending }
             <div className={styles.chartTitle}>
               <h3>Tipi di spesa</h3>
               {data.sources.administrationEconomic && (
-                <a href={data.sources.administrationEconomic.csvUrl} target="_blank" rel="noreferrer" aria-label="Scarica il CSV RGS delle categorie economiche dell’amministrazione (si apre in una nuova scheda)">CSV ↗</a>
+                <a className="link-external" href={data.sources.administrationEconomic.csvUrl} target="_blank" rel="noreferrer" aria-label="Scarica il CSV RGS delle categorie economiche dell’amministrazione (si apre in una nuova scheda)">CSV</a>
               )}
             </div>
             {data.economicCategories.length > 0 ? (

@@ -44,7 +44,7 @@ export function EntityPersonnelSection({
         </div>
       </dl>
       <p>
-        <Link href={`/personale-pa/conto-annuale/${summary.code}`}>Serie completa 2010-2024 →</Link>
+        <Link className="link-arrow" href={`/personale-pa/conto-annuale/${summary.code}`}>Serie completa 2010-2024</Link>
       </p>
     </section>
   );

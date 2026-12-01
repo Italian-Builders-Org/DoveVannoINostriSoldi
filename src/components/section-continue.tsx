@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useId } from "react";
+import { Icon } from "@/components/icons";
+import { SECTION_HUES } from "@/lib/section-hues";
 import { sectionContinuation } from "@/lib/site-navigation";
 import { publicSurfacePath } from "@/lib/snapshot-routing";
 import styles from "./section-continue.module.css";
@@ -29,7 +31,10 @@ function SectionContinueContent({ pathname, search }: Readonly<{ pathname: strin
   const pages = next.section && next.links.length > 0;
   return (
     <nav className={`shell ${styles.continue}`} aria-labelledby={titleId} data-section-continue="">
-      <h2 id={titleId} className={styles.title}>{pages ? `Altro in ${next.section!.label}` : "Continua a esplorare"}</h2>
+      <h2 id={titleId} className={styles.title}>
+        {pages ? <Icon name={next.section!.icon} size={20} style={{ color: SECTION_HUES[next.section!.icon] }} /> : null}
+        {pages ? `Altro in ${next.section!.label}` : "Continua a esplorare"}
+      </h2>
       {/* No prefetch: a section can list twenty pages, each with its own data. */}
       {pages ? <ul className={styles.links}>
         {next.links.map((link) => (
@@ -40,7 +45,12 @@ function SectionContinueContent({ pathname, search }: Readonly<{ pathname: strin
         {pages ? <h3 className={styles.sectionsTitle}>Altre sezioni</h3> : null}
         <ul>
           {next.sections.map((section) => (
-            <li key={section.href}><Link prefetch={false} href={section.href}>{section.label}</Link></li>
+            <li key={section.href}>
+              <Link prefetch={false} href={section.href}>
+                <Icon name={section.icon} size={18} style={{ color: SECTION_HUES[section.icon] }} />
+                {section.label}
+              </Link>
+            </li>
           ))}
         </ul>
       </div>

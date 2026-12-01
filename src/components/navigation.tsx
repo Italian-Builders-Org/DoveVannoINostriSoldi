@@ -13,6 +13,7 @@ import { ReportProblemButton } from "@/components/report-problem/report-problem-
 import { PublicationAnnouncement, type PublicationAnnouncementItem } from "@/components/publication-announcement";
 import { Icon, type IconName } from "@/components/icons";
 import { BrandIcon } from "@/components/brand-icons";
+import { SECTION_HUES } from "@/lib/section-hues";
 import {
   PRIMARY_NAV,
   isNavBranchActive,
@@ -160,7 +161,7 @@ function NavigationLinks({ pathname, currentSearch, id, onNavigate }:
               <IntentLink href={item.href}
                 aria-current={pathname === item.href && currentSearch === "" && (!hasChildren || !open) ? "page" : undefined}
                 data-section-active={active ? "true" : undefined} onNavigate={onNavigate}>
-                <Icon name={NAV_ICONS[item.icon]} size={19} />
+                <Icon name={NAV_ICONS[item.icon]} size={19} style={{ color: SECTION_HUES[item.icon] }} />
                 <span className="nav-label">{item.label}</span>
               </IntentLink>
               {hasChildren ? (

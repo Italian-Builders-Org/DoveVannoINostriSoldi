@@ -105,7 +105,7 @@ export default async function ProcurementPeersPage({ params, searchParams }: Pro
             </tr>)}</tbody>
           </table>
         </div>
-        {pageCount > 1 ? <nav className={styles.tabs} aria-label="Pagine del gruppo">{page > 1 ? <Link href={comparisonHref(dimension, page - 1)}>← Precedente</Link> : null}<span>Pagina {page} di {pageCount}</span>{page < pageCount ? <Link href={comparisonHref(dimension, page + 1)}>Successiva →</Link> : null}</nav> : null}
+        {pageCount > 1 ? <nav className={styles.tabs} aria-label="Pagine del gruppo">{page > 1 ? <Link href={comparisonHref(dimension, page - 1)}>← Precedente</Link> : null}<span>Pagina {page} di {pageCount}</span>{page < pageCount ? <Link className="link-arrow" href={comparisonHref(dimension, page + 1)}>Successiva</Link> : null}</nav> : null}
       </section> : null}
       <section className="panel" aria-labelledby="sources-title">
         <h2 className="panel-title" id="sources-title">Fonti e periodo</h2>

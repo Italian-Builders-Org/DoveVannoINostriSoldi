@@ -289,7 +289,7 @@ function IndicatorChart({
                   {event.sources.map((source, index) => (
                     <span key={source.url}>
                       {index > 0 ? ", " : null}
-                      <a href={source.url} target="_blank" rel="noreferrer" aria-label={`Fonte di ${event.title}: ${source.owner}, in una nuova scheda`}>{source.owner} ↗</a>
+                      <a className="link-external" href={source.url} target="_blank" rel="noreferrer" aria-label={`Fonte di ${event.title}: ${source.owner}, in una nuova scheda`}>{source.owner}</a>
                     </span>
                   ))}
                 </span>
@@ -358,7 +358,7 @@ function IndicatorChart({
 
       <p className={styles.chartNote}>{chart.note}</p>
       <p className={styles.chartSource}>
-        Fonte: <a href={chart.source.url} target="_blank" rel="noreferrer" aria-label={`Apri la fonte ${chart.source.owner} in una nuova scheda`}>{chart.source.owner} ↗</a>
+        Fonte: <a className="link-external" href={chart.source.url} target="_blank" rel="noreferrer" aria-label={`Apri la fonte ${chart.source.owner} in una nuova scheda`}>{chart.source.owner}</a>
         {` · Versione dei dati: ${chart.source.data_version} · recuperato il ${chart.source.retrieved_at.slice(0, 10)}`}
       </p>
     </article>

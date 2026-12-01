@@ -526,8 +526,8 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
               </div>
               <p className={styles.sourceInline}>
                 Fonte:{" "}
-                <a href={openCivitas.source.datasetUrl} target="_blank" rel="noopener noreferrer">
-                  OpenCivitas ↗
+                <a className="link-external" href={openCivitas.source.datasetUrl} target="_blank" rel="noopener noreferrer">
+                  OpenCivitas
                 </a>
                 . {openCivitas.methodology.rankingWarning}
               </p>
@@ -621,8 +621,8 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
                 ) : null}
                 <p className={styles.sourceInline}>
                   Fonte:{" "}
-                  <a href={irpef.source.landingUrl} target="_blank" rel="noopener noreferrer">
-                    Dipartimento delle Finanze ↗
+                  <a className="link-external" href={irpef.source.landingUrl} target="_blank" rel="noopener noreferrer">
+                    Dipartimento delle Finanze
                   </a>
                   .
                 </p>
@@ -654,8 +654,8 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
                 </p>
                 <p className={styles.sourceInline}>
                   Fonte:{" "}
-                  <a href={schoolServicesSource.landingUrl} target="_blank" rel="noopener noreferrer">
-                    MIM · anagrafe scuole statali ↗
+                  <a className="link-external" href={schoolServicesSource.landingUrl} target="_blank" rel="noopener noreferrer">
+                    MIM · anagrafe scuole statali
                   </a>
                   {" · "}
                   <SitePageLink href={schoolsDatasetHref}>Tabella</SitePageLink>
@@ -797,8 +797,8 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
             {pnrrChildcare.source.landingUrl ? (
               <>
                 {" · "}
-                <a href={pnrrChildcare.source.landingUrl} target="_blank" rel="noopener noreferrer">
-                  verticale asili ↗
+                <a className="link-external" href={pnrrChildcare.source.landingUrl} target="_blank" rel="noopener noreferrer">
+                  verticale asili
                 </a>
               </>
             ) : null}

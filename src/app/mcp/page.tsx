@@ -98,13 +98,13 @@ export default function McpPage() {
                       ? dataset.sources.map((source, index) => (
                           <span className={styles.source} key={source.id}>
                             {index > 0 ? " · " : ""}
-                            <a
+                            <a className="link-external"
                               href={source.url}
                               target="_blank"
                               rel="noreferrer"
                               aria-label={`${source.name}, fonte ufficiale, si apre in una nuova scheda`}
                             >
-                              {source.name} ↗
+                              {source.name}
                             </a>
                             <small>{source.owner}</small>
                           </span>
@@ -169,22 +169,22 @@ export default function McpPage() {
             <p className={styles.externalCaveat}>{service.caveats.join(" ")}</p>
             <div className={styles.serviceLinks}>
               <a
-                className="btn btn-secondary"
+                className="btn btn-secondary link-external"
                 href={service.aboutUrl}
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`Istruzioni MCP di ${service.name}, si apre in una nuova scheda`}
               >
-                Istruzioni ufficiali ↗
+                Istruzioni ufficiali
               </a>
               <a
-                className="btn btn-secondary"
+                className="btn btn-secondary link-external"
                 href={service.repositoryUrl}
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`Codice sorgente di ${service.name} su GitHub, si apre in una nuova scheda`}
               >
-                Codice AgID ↗
+                Codice AgID
               </a>
             </div>
           </article>

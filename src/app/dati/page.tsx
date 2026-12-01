@@ -123,7 +123,7 @@ function DatasetCard({
       </Link>
       {related ? (
         <p className={styles.relatedLink}>
-          <Link href={related.href}>{related.label} →</Link>
+          <Link className="link-arrow" href={related.href}>{related.label}</Link>
         </p>
       ) : null}
     </li>
@@ -465,8 +465,8 @@ export default async function IntegratedDataPage({
           Consulta la copertura dei dataset e le fonti originali.
         </p>
         <div>
-          <Link href="/fonti/copertura">Copertura elemento per elemento →</Link>
-          <Link href="/fonti/catalogo">Catalogo delle fonti →</Link>
+          <Link className="link-arrow" href="/fonti/copertura">Copertura elemento per elemento</Link>
+          <Link className="link-arrow" href="/fonti/catalogo">Catalogo delle fonti</Link>
         </div>
       </section>
     </main>

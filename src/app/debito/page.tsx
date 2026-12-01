@@ -49,14 +49,14 @@ function SourceRow({
       </div>
       <div className={styles.provenanceActions}>
         {actions.map((action) => (
-          <a
+          <a className="link-external"
             href={action.href}
             key={action.href}
             target="_blank"
             rel="noreferrer"
             aria-label={action.ariaLabel}
           >
-            {action.label} ↗
+            {action.label}
           </a>
         ))}
       </div>

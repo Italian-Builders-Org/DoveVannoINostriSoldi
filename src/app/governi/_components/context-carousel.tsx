@@ -101,14 +101,14 @@ function ContextCard({
                 </dl>
                 <div className={styles.contextSources}>
                   {dedupeContextSources(item.sources).map((source) => (
-                    <a
+                    <a className="link-external"
                       href={source.url}
                       key={source.url}
                       target="_blank"
                       rel="noreferrer"
                       aria-label={`Apri la fonte ${source.owner} in una nuova scheda`}
                     >
-                      Fonte: {source.owner} ↗
+                      Fonte: {source.owner}
                     </a>
                   ))}
                 </div>

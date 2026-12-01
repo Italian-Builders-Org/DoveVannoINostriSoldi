@@ -124,13 +124,13 @@ export default function BudgetDocumentCalendarPage() {
               </div>
 
               <div className={styles.action}>
-                <a
+                <a className="link-external"
                   href={document.sourceUrl}
                   target="_blank"
                   rel="noreferrer"
                   aria-label={`${document.title}: apri la fonte ufficiale in una nuova scheda`}
                 >
-                  {document.status === "published" ? "Apri il documento" : "Controlla la fonte"} ↗
+                  {document.status === "published" ? "Apri il documento" : "Controlla la fonte"}
                 </a>
                 <small>verificato il {longDate(document.observedAt)}</small>
               </div>
@@ -147,7 +147,7 @@ export default function BudgetDocumentCalendarPage() {
           legale né un ritardo accertato.
         </p>
         <p>
-          <Link href="/fonti/stato">Controlla lo stato delle fonti dati →</Link>
+          <Link className="link-arrow" href="/fonti/stato">Controlla lo stato delle fonti dati</Link>
         </p>
       </aside>
     </main>

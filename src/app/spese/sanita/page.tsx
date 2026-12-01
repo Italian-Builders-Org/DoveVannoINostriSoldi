@@ -82,10 +82,10 @@ export default async function HealthSpendingPage({ searchParams }: PageProps<"/s
         <p className={styles.links}>
           <a href="#health-history-title">Andamento della spesa PA ↓</a>
           <a href="#sha-health-title">Chi paga (SHA Eurostat) ↓</a>
-          <Link href="/spese/sanita/storico">Serie storica dei costi SSN · 2012-2024 →</Link>
-          <Link href="/spese/sanita/dispositivi">Spesa per dispositivi medici · 2018-2021 →</Link>
+          <Link className="link-arrow" href="/spese/sanita/storico">Serie storica dei costi SSN · 2012-2024</Link>
+          <Link className="link-arrow" href="/spese/sanita/dispositivi">Spesa per dispositivi medici · 2018-2021</Link>
           <a href="#ssn-accounting-title">Dettaglio SSN · 2024 ↓</a>
-          <Link href={`/spese/panoramica?anno=${year}#pa-split-title`}>Quadro della spesa italiana →</Link>
+          <Link className="link-arrow" href={`/spese/panoramica?anno=${year}#pa-split-title`}>Quadro della spesa italiana</Link>
         </p>
       </header>
 
@@ -99,7 +99,7 @@ export default async function HealthSpendingPage({ searchParams }: PageProps<"/s
           Il dataset misura costi di competenza economica. Il dettaglio seguente resta riferito al 2024,
           indipendentemente dall’anno selezionato per la spesa PA COFOG.</p>
         <p>Perimetro e classificazione differiscono dalla serie Eurostat: non sommare gli importi.
-          {" "}<Link href="/spese/sanita/storico">Consulta l’andamento dei costi SSN dal 2012 al 2024 →</Link></p>
+          {" "}<Link className="link-arrow" href="/spese/sanita/storico">Consulta l’andamento dei costi SSN dal 2012 al 2024</Link></p>
       </section>
 
       <div className={`stat-strip ${styles.stats}`}>
@@ -289,7 +289,7 @@ export default async function HealthSpendingPage({ searchParams }: PageProps<"/s
             {data.source.title} · osservazione {longDate(data.source.dataObservedAt)} · pubblicazione
             {" "}{longDate(data.observation.publishedAt)}.
           </p>
-          <p className={styles.bodyCopy}><a href={data.source.datasets.entities.landingUrl} target="_blank" rel="noreferrer">Apri la scheda OpenBDAP enti ↗</a><br /><a href={data.source.datasets.national.landingUrl} target="_blank" rel="noreferrer">Scheda aggregato nazionale ↗</a><br /><a href={data.source.datasets.regional.landingUrl} target="_blank" rel="noreferrer">Scheda aggregato regionale ↗</a></p>
+          <p className={styles.bodyCopy}><a className="link-external" href={data.source.datasets.entities.landingUrl} target="_blank" rel="noreferrer">Apri la scheda OpenBDAP enti</a><br /><a className="link-external" href={data.source.datasets.national.landingUrl} target="_blank" rel="noreferrer">Scheda aggregato nazionale</a><br /><a className="link-external" href={data.source.datasets.regional.landingUrl} target="_blank" rel="noreferrer">Scheda aggregato regionale</a></p>
           <code className={styles.hash}>enti sha256:{data.source.datasets.entities.sourceSha256}<br />nazionale sha256:{data.source.datasets.national.sourceSha256}<br />regionale sha256:{data.source.datasets.regional.sourceSha256}</code>
         </section>
       </div>

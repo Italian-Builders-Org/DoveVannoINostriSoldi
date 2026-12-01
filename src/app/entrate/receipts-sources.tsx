@@ -8,9 +8,9 @@ export function ReceiptsSources({ data }: { data: SiopeMunicipalReceiptsSnapshot
     <div className={styles.sources}>
       <p>
         <strong>Fonti degli incassi {data.year}:</strong> {source.siopeOwner}.{" "}
-        <a href={source.siopeMovementsUrl} target="_blank" rel="noreferrer">Movimenti SIOPE ↗</a>,{" "}
-        <a href={source.siopeRegistryUrl} target="_blank" rel="noreferrer">anagrafica SIOPE ↗</a>,{" "}
-        <a href={source.ipaUrl} target="_blank" rel="noreferrer">Indice PA ↗</a>.
+        <a className="link-external" href={source.siopeMovementsUrl} target="_blank" rel="noreferrer">Movimenti SIOPE</a>,{" "}
+        <a className="link-external" href={source.siopeRegistryUrl} target="_blank" rel="noreferrer">anagrafica SIOPE</a>,{" "}
+        <a className="link-external" href={source.ipaUrl} target="_blank" rel="noreferrer">Indice PA</a>.
       </p>
       <p>
         File movimenti aggiornato il {longDate(source.siopeMovementsLastModified)} (metadato HTTP).

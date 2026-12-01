@@ -137,8 +137,8 @@ export default async function LeggeDiBilancioPage({
             <div>
               <dt>Licenza</dt>
               <dd>
-                <a href={series.dataset.licenseUrl} target="_blank" rel="noreferrer">
-                  {series.dataset.license} ↗
+                <a className="link-external" href={series.dataset.licenseUrl} target="_blank" rel="noreferrer">
+                  {series.dataset.license}
                 </a>
               </dd>
             </div>
@@ -159,12 +159,12 @@ export default async function LeggeDiBilancioPage({
             </div>
           </dl>
           <p className={styles.provenanceLinks}>
-            <a href={series.dataset.csvUrl} target="_blank" rel="noreferrer">
-              Scarica il CSV RGS ↗
+            <a className="link-external" href={series.dataset.csvUrl} target="_blank" rel="noreferrer">
+              Scarica il CSV RGS
             </a>
             {" · "}
-            <a href={series.dataset.apiUrl} target="_blank" rel="noreferrer">
-              Apri il pacchetto sul catalogo OpenBDAP ↗
+            <a className="link-external" href={series.dataset.apiUrl} target="_blank" rel="noreferrer">
+              Apri il pacchetto sul catalogo OpenBDAP
             </a>
           </p>
         </div>

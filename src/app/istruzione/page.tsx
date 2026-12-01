@@ -277,7 +277,7 @@ export default async function EducationAtlasPage({
             <h3 className={styles.sourceTitle}>{studentSource.label}</h3>
             <p className={styles.sourcePublisher}>{studentSource.publisher}</p>
             <p className={styles.sourceCaveat}>{studentSource.caveat}</p>
-            <a className="btn btn-block" href={studentSource.landingUrl} target="_blank" rel="noreferrer">Apri il catalogo MIM ↗</a>
+            <a className="btn btn-block link-external" href={studentSource.landingUrl} target="_blank" rel="noreferrer">Apri il catalogo MIM</a>
           </section>
         </div>
       </details>

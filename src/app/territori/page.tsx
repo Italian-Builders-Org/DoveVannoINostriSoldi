@@ -520,7 +520,7 @@ export default async function TerritoriesPage({
               : "data non disponibile"}. Fonte SIOPE · {data.source.siopeOwner},
             scaricata il{" "}
             {longDate(data.source.observedAt)}.{" "}
-            <Link href="/fonti/stato">Stato di tutte le fonti →</Link>
+            <Link className="link-arrow" href="/fonti/stato">Stato di tutte le fonti</Link>
           </p>
         </div>
       </section>
@@ -534,7 +534,7 @@ export default async function TerritoriesPage({
               Per confronti più omogenei, usa i filtri per popolazione e superficie.
             </p>
           </div>
-          <Link href="/territori/confronto">Confronta Comuni simili →</Link>
+          <Link className="link-arrow" href="/territori/confronto">Confronta Comuni simili</Link>
         </div>
 
         <form action="/territori" method="get" className={styles.municipalityFilters}>
@@ -638,7 +638,7 @@ export default async function TerritoriesPage({
         <strong>Entrate e spese sul territorio</strong>
         <p>
           Confronta entrate e spese della PA sul territorio.{" "}
-          <Link href="/territori/fisco">Apri i Conti Pubblici Territoriali →</Link>
+          <Link className="link-arrow" href="/territori/fisco">Apri i Conti Pubblici Territoriali</Link>
         </p>
       </div>
 
@@ -646,7 +646,7 @@ export default async function TerritoriesPage({
         <strong>Redditi e imposte dichiarate</strong>
         <p>
           Dati MEF su contribuenti, redditi e imposta netta per Comune.{" "}
-          <Link href="/territori/irpef">Apri IRPEF →</Link>
+          <Link className="link-arrow" href="/territori/irpef">Apri IRPEF</Link>
         </p>
       </div>
 
@@ -654,7 +654,7 @@ export default async function TerritoriesPage({
         <strong>Spesa e fabbisogno standard</strong>
         <p>
           Per i Comuni in Regioni a statuto ordinario: spesa storica vs fabbisogno OpenCivitas.{" "}
-          <Link href="/territori/confronto">Apri il confronto →</Link>
+          <Link className="link-arrow" href="/territori/confronto">Apri il confronto</Link>
         </p>
       </div>
 

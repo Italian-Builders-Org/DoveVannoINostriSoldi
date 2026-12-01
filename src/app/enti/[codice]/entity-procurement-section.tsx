@@ -247,7 +247,7 @@ function ConcentrationMetric({
       <div className={styles.concentrationMetric}>
         <Heading>{title}</Heading>
         <p className={styles.note}>{withheldReason(metric)}</p>
-        <Link className="btn btn-secondary" href={rankingHref}>Apri la classifica →</Link>
+        <Link className="btn btn-secondary link-arrow" href={rankingHref}>Apri la classifica</Link>
       </div>
     );
   }
@@ -342,8 +342,8 @@ function RankingTable({
               : "Ogni aggiudicazione distinta conta una volta; il valore non viene replicato nei multipartiti."}
           </p>
         </div>
-        <Link className="btn btn-secondary" href={appaltiHref(profile.codiceIpa, byValue ? "view=operators&metric=value" : "view=operators&metric=count")}>
-          Vedi classifica completa →
+        <Link className="btn btn-secondary link-arrow" href={appaltiHref(profile.codiceIpa, byValue ? "view=operators&metric=value" : "view=operators&metric=count")}>
+          Vedi classifica completa
         </Link>
       </div>
       {rows.length > 0 ? (

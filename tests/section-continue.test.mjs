@@ -57,3 +57,17 @@ test("every published study sits in the Studi section: the trail names it and th
   assert.ok(!hrefs.includes("/studi/patrimoniale"), "the current study is not offered again");
   assert.equal(sectionContinuation("/studi", "").section.label, "Studi");
 });
+
+test("every section has its own hue from the data palette, never the action red", async () => {
+  const { SECTION_HUES } = await import("../src/lib/section-hues.ts");
+  const icons = PRIMARY_NAV.map((item) => item.icon);
+  for (const icon of icons) {
+    assert.match(SECTION_HUES[icon] ?? "", /^var\(--(series-\d|chart-category-[a-z]+|color-neutral-\d00)\)$/, icon);
+  }
+  const fs = await import("node:fs");
+  const component = fs.readFileSync(new URL("../src/components/section-continue.tsx", import.meta.url), "utf8");
+  assert.match(component, /SECTION_HUES\[/, "the closing block shows each section with its hue");
+  assert.match(component, /<Icon /, "and with its icon");
+  const nav = fs.readFileSync(new URL("../src/components/navigation.tsx", import.meta.url), "utf8");
+  assert.match(nav, /SECTION_HUES\[item\.icon\]/, "the menu uses the same hue");
+});

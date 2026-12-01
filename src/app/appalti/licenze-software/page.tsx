@@ -88,7 +88,7 @@ function Unavailable() {
       <div className={styles.links}>
         <Link href="/appalti">Appalti pubblici</Link>
         <Link href="/appalti/mepa">MePA e bandi Consip</Link>
-        <a href="https://dati.consip.it/" target="_blank" rel="noreferrer">Open data Consip ↗</a>
+        <a className="link-external" href="https://dati.consip.it/" target="_blank" rel="noreferrer">Open data Consip</a>
       </div>
     </main>
   );
@@ -326,7 +326,7 @@ export default async function LicenzeSoftwarePage() {
                 {anac.largestAwards.map((award) => (
                   <tr key={award.cig} data-cig={award.cig}>
                     <th scope="row">
-                      <a href={anacCigUrl(award.cig)} target="_blank" rel="noreferrer">{award.cig} ↗</a>
+                      <a className="link-external" href={anacCigUrl(award.cig)} target="_blank" rel="noreferrer">{award.cig}</a>
                       <span className={styles.cellNote}>CPV {award.cpv}</span>
                     </th>
                     <td>
@@ -419,18 +419,18 @@ export default async function LicenzeSoftwarePage() {
           <h2 id="fonti" className="panel-title">Fonti</h2>
           <ul className={styles.sources}>
             <li>
-              <a href={sources.consip.landingUrl} target="_blank" rel="noreferrer">{sources.consip.owner}, open data ordini in convenzione e sul MePA ↗</a>{" "}
+              <a className="link-external" href={sources.consip.landingUrl} target="_blank" rel="noreferrer">{sources.consip.owner}, open data ordini in convenzione e sul MePA</a>{" "}
               · licenza <a href={sources.consip.licenseUrl} target="_blank" rel="noreferrer">{sources.consip.license}</a> · file acquisiti il{" "}
               {italianDate(sources.consip.acquiredAt)} e verificati con SHA-256.
             </li>
             <li>
-              <a href={sources.anac.landingUrl} target="_blank" rel="noreferrer">{sources.anac.owner}, open data CIG e aggiudicazioni ↗</a>{" "}
+              <a className="link-external" href={sources.anac.landingUrl} target="_blank" rel="noreferrer">{sources.anac.owner}, open data CIG e aggiudicazioni</a>{" "}
               · {sources.anac.cohort} · licenza <a href={sources.anac.licenseUrl} target="_blank" rel="noreferrer">{sources.anac.license}</a>.
               Denominazioni degli enti dall&apos;
-              <a href={sources.ipa.url} target="_blank" rel="noreferrer">Indice dei domicili digitali della PA (IPA) ↗</a>.
+              <a className="link-external" href={sources.ipa.url} target="_blank" rel="noreferrer">Indice dei domicili digitali della PA (IPA)</a>.
             </li>
             <li>
-              <a href={sources.siope.landingUrl} target="_blank" rel="noreferrer">SIOPE, {sources.siope.owner} ↗</a> · licenza {sources.siope.license}.
+              <a className="link-external" href={sources.siope.landingUrl} target="_blank" rel="noreferrer">SIOPE, {sources.siope.owner}</a> · licenza {sources.siope.license}.
             </li>
           </ul>
           <div className={styles.links} style={{ marginTop: 12 }}>

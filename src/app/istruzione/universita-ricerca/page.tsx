@@ -27,8 +27,8 @@ export default function UniversityResearchPage() {
           Gli importi sono autorizzazioni di spesa, non pagamenti effettuati.
         </p>
         <p className={styles.links}>
-          <Link href="/istruzione">Atlante della scuola →</Link>
-          <Link href="/spese/legge-di-bilancio">Tutte le missioni di bilancio →</Link>
+          <Link className="link-arrow" href="/istruzione">Atlante della scuola</Link>
+          <Link className="link-arrow" href="/spese/legge-di-bilancio">Tutte le missioni di bilancio</Link>
           <a href="#fonti">Dati e fonti ↓</a>
         </p>
       </header>

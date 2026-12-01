@@ -393,7 +393,7 @@ export default async function MoneyPage({
             SIOPE
           </a>{" "}
           · {data.source.siopeOwner} · scaricato il {longDate(data.source.observedAt)}.{" "}
-          <Link href="/metodologia">Come leggiamo i dati →</Link>
+          <Link className="link-arrow" href="/metodologia">Come leggiamo i dati</Link>
         </p>
       </details>
     </main>

@@ -153,7 +153,7 @@ export default async function ReceiptsPage({ searchParams }: {
           {/* Native navigation reapplies the anchor when only query parameters change. */}
           {currentPage > 1 ? <a href={`${pageHref(currentPage - 1)}#comuni-incassi`} rel="prev">← Pagina precedente</a> : <span />}
           <span>Pagina {integer(currentPage)} di {integer(totalPages)} · {integer(pagination.returned)} Comuni mostrati</span>
-          {pagination.offset + pagination.returned < pagination.total ? <a href={`${pageHref(currentPage + 1)}#comuni-incassi`} rel="next">Pagina successiva →</a> : <span />}
+          {pagination.offset + pagination.returned < pagination.total ? <a className="link-arrow" href={`${pageHref(currentPage + 1)}#comuni-incassi`} rel="next">Pagina successiva</a> : <span />}
         </nav>
         <p className={styles.note}>Per abitante: popolazione dell’anagrafica SIOPE, senza anno di riferimento dichiarato. Per km²: superficie ISTAT abbinata al Comune. La scheda è collegata solo quando è disponibile un identificativo IPA.</p>
       </section>

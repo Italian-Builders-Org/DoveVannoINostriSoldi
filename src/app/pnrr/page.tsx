@@ -114,7 +114,7 @@ export default async function PnrrPage({ searchParams }: { searchParams: Promise
             </details>
           </article>;
         })}</div>
-        {result.pagination.nextCursor && <nav className={styles.pagination} aria-label="Pagine risultati PNRR"><Link href={queryLink(result.filters, result.pagination.nextCursor)}>Registrazioni successive →</Link><span>La ricerca prosegue con gli stessi filtri.</span></nav>}
+        {result.pagination.nextCursor && <nav className={styles.pagination} aria-label="Pagine risultati PNRR"><Link className="link-arrow" href={queryLink(result.filters, result.pagination.nextCursor)}>Registrazioni successive</Link><span>La ricerca prosegue con gli stessi filtri.</span></nav>}
       </section>}
       <section className={`panel ${styles.sources}`} aria-labelledby="sources-title">
         <h2 id="sources-title">Fonte, copertura e limiti</h2>

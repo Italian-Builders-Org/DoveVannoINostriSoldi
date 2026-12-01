@@ -73,8 +73,8 @@ function SourceRow({ dataset }: { dataset: BdapDataset }) {
         <small>Identificativo <code>{dataset.packageId}</code></small>
       </div>
       <div className={styles.provenanceActions}>
-        <a href={dataset.csvUrl} target="_blank" rel="noreferrer" aria-label={`Scarica il CSV RGS ${datasetLabel(dataset)} (si apre in una nuova scheda)`}>CSV RGS ↗</a>
-        <a href={dataset.apiUrl} target="_blank" rel="noreferrer" aria-label={`Apri l’API OpenBDAP ${datasetLabel(dataset)} (si apre in una nuova scheda)`}>API ↗</a>
+        <a className="link-external" href={dataset.csvUrl} target="_blank" rel="noreferrer" aria-label={`Scarica il CSV RGS ${datasetLabel(dataset)} (si apre in una nuova scheda)`}>CSV RGS</a>
+        <a className="link-external" href={dataset.apiUrl} target="_blank" rel="noreferrer" aria-label={`Apri l’API OpenBDAP ${datasetLabel(dataset)} (si apre in una nuova scheda)`}>API</a>
       </div>
     </div>
   );
@@ -146,7 +146,7 @@ function SpendingDashboard({ snapshot }: { snapshot: StateSpendingSnapshot }) {
           </div>
           <div className={styles.sourceSummaryRow}>
             <span>File originale</span>
-            <a href={snapshot.sources.mission.csvUrl} target="_blank" rel="noreferrer" aria-label="Scarica il CSV RGS delle missioni (si apre in una nuova scheda)">apri CSV ufficiale ↗</a>
+            <a className="link-external" href={snapshot.sources.mission.csvUrl} target="_blank" rel="noreferrer" aria-label="Scarica il CSV RGS delle missioni (si apre in una nuova scheda)">apri CSV ufficiale</a>
           </div>
         </aside>
       </header>
@@ -207,8 +207,8 @@ function SpendingDashboard({ snapshot }: { snapshot: StateSpendingSnapshot }) {
               confrontare livelli diversi.
             </p>
           </div>
-          <Link className={styles.separationLink} href="/stato">
-            Apri l&apos;ultimo rilascio mensile cumulativo →
+          <Link className={`${styles.separationLink} link-arrow`} href="/stato">
+            Apri l&apos;ultimo rilascio mensile cumulativo
           </Link>
         </section>
       ) : (
@@ -232,7 +232,7 @@ function SpendingDashboard({ snapshot }: { snapshot: StateSpendingSnapshot }) {
         <div className={styles.chartBlock}>
           <div className={styles.chartTitle}>
             <h3>Missioni principali, {snapshot.period.label}</h3>
-            <a href={snapshot.sources.mission.csvUrl} target="_blank" rel="noreferrer" aria-label="Scarica il CSV RGS delle missioni (si apre in una nuova scheda)">fonte CSV ↗</a>
+            <a className="link-external" href={snapshot.sources.mission.csvUrl} target="_blank" rel="noreferrer" aria-label="Scarica il CSV RGS delle missioni (si apre in una nuova scheda)">fonte CSV</a>
           </div>
           <SpendingBarChart
             data={snapshot.missions}
@@ -265,7 +265,7 @@ function SpendingDashboard({ snapshot }: { snapshot: StateSpendingSnapshot }) {
             <div className={styles.chartTitle}>
               <h3>Amministrazioni</h3>
               {snapshot.sources.missionAdministration && (
-                <a href={snapshot.sources.missionAdministration.csvUrl} target="_blank" rel="noreferrer" aria-label="Scarica il CSV RGS delle amministrazioni (si apre in una nuova scheda)">CSV ↗</a>
+                <a className="link-external" href={snapshot.sources.missionAdministration.csvUrl} target="_blank" rel="noreferrer" aria-label="Scarica il CSV RGS delle amministrazioni (si apre in una nuova scheda)">CSV</a>
               )}
             </div>
             <SpendingBarChart
@@ -316,7 +316,7 @@ function SpendingDashboard({ snapshot }: { snapshot: StateSpendingSnapshot }) {
             <div className={styles.chartTitle}>
               <h3>Categorie economiche</h3>
               {snapshot.sources.administrationEconomic && (
-                <a href={snapshot.sources.administrationEconomic.csvUrl} target="_blank" rel="noreferrer" aria-label="Scarica il CSV RGS delle categorie economiche (si apre in una nuova scheda)">CSV ↗</a>
+                <a className="link-external" href={snapshot.sources.administrationEconomic.csvUrl} target="_blank" rel="noreferrer" aria-label="Scarica il CSV RGS delle categorie economiche (si apre in una nuova scheda)">CSV</a>
               )}
             </div>
             <SpendingBarChart
@@ -410,7 +410,7 @@ function SpendingDashboard({ snapshot }: { snapshot: StateSpendingSnapshot }) {
         <p>
           Confronto descrittivo, anno per anno dal 2014, tra la spesa statale dell&apos;anno
           pre-elettorale e la media degli altri anni della stessa legislatura.{" "}
-          <Link href="/stato/legislature">Apri il confronto →</Link>
+          <Link className="link-arrow" href="/stato/legislature">Apri il confronto</Link>
         </p>
       </div>
 
@@ -420,7 +420,7 @@ function SpendingDashboard({ snapshot }: { snapshot: StateSpendingSnapshot }) {
           Variazione anno su anno dello stanziamento pubblicato per missione nelle ultime Leggi
           di Bilancio, con uno scenario ipotetico che puoi costruire tu, sempre distinto dal dato
           reale.{" "}
-          <Link href="/spese/legge-di-bilancio">Scrivi la tua Legge di Bilancio →</Link>
+          <Link className="link-arrow" href="/spese/legge-di-bilancio">Scrivi la tua Legge di Bilancio</Link>
         </p>
       </div>
     </>

@@ -244,12 +244,12 @@ export default async function EntityPage({ params, searchParams }: PageProps) {
 
         {entity.sitoIstituzionale ? (
           <a
-            className={styles.institutionalLink}
+            className={`${styles.institutionalLink} link-external`}
             href={entity.sitoIstituzionale}
             target="_blank"
             rel="noreferrer"
           >
-            Sito istituzionale ↗
+            Sito istituzionale
           </a>
         ) : null}
       </div>

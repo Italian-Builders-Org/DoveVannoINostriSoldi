@@ -72,8 +72,8 @@ export default function SupportersPage() {
           <p>{supporter.contribution}</p>
           {supporter.href ? (
             <p>
-              <a href={supporter.href} target="_blank" rel="noreferrer">
-                {new URL(supporter.href).hostname} ↗
+              <a className="link-external" href={supporter.href} target="_blank" rel="noreferrer">
+                {new URL(supporter.href).hostname}
               </a>
             </p>
           ) : null}

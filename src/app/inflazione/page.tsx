@@ -166,7 +166,7 @@ export default function InflationPage() {
           Gli aggregati UE27 e area euro contengono già gli Stati membri e non vanno sommati ai paesi.
           Una differenza di tasso non attribuisce cause o responsabilità a un governo.
         </p>
-        <p><Link href="/governi">Vai alla pagella dei governi, dove l’IPCA è solo uno degli indicatori macro →</Link></p>
+        <p><Link className="link-arrow" href="/governi">Vai alla pagella dei governi, dove l’IPCA è solo uno degli indicatori macro</Link></p>
       </section>
 
       <section className="panel" aria-labelledby="ipca-glossario-title">
@@ -188,7 +188,7 @@ export default function InflationPage() {
             <dt>IPCA, NIC e FOI</dt>
             <dd>
               L’IPCA segue la metodologia armonizzata europea. NIC e FOI sono indici nazionali ISTAT con popolazioni, pesi e usi differenti:
-              non sostituiamo uno con l’altro. <a href={ISTAT_CONSUMER_PRICE_2026_URL}>Vedi la nota ISTAT 2026 ↗</a>
+              non sostituiamo uno con l’altro. <a className="link-external" href={ISTAT_CONSUMER_PRICE_2026_URL}>Vedi la nota ISTAT 2026</a>
             </dd>
           </div>
         </dl>
@@ -211,8 +211,8 @@ export default function InflationPage() {
             <div><dt>Riconciliazione pesi</dt><dd>13 divisioni → 1000‰, solo tolleranza di arrotondamento</dd></div>
           </dl>
           <p>
-            <a href={view.metadata.source.informationUrl}>Metodo HICP di Eurostat ↗</a> · {" "}
-            <a href={view.metadata.source.weightsLandingUrl}>Pesi del paniere ↗</a>
+            <a className="link-external" href={view.metadata.source.informationUrl}>Metodo HICP di Eurostat</a> · {" "}
+            <a className="link-external" href={view.metadata.source.weightsLandingUrl}>Pesi del paniere</a>
           </p>
           <ul>{view.data.caveats.map((note) => <li key={note}>{note}</li>)}</ul>
           <details>

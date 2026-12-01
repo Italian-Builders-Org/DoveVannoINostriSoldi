@@ -6,7 +6,8 @@
   padding-block: var(--space-8) var(--space-6);
   border-top: 1px solid var(--color-neutral-300);
 }
-.title { margin: 0; font-size: var(--text-xl); font-weight: 600; line-height: 1.3; }
+.title { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--text-xl); font-weight: 600; line-height: 1.3; }
+.title > svg { flex: none; }
 .links {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
@@ -51,6 +52,7 @@
 .sections a {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 44px;
   color: var(--color-neutral-700);
   font-size: var(--text-sm);

@@ -93,7 +93,7 @@ export function EntityInformation({
           <dl className={styles.definitions}>
             <div>
               <dt>Fonte</dt>
-              <dd><a href={IPA_ENTI_DATASET_URL} target="_blank" rel="noreferrer">Indice PA · Enti ↗</a></dd>
+              <dd><a className="link-external" href={IPA_ENTI_DATASET_URL} target="_blank" rel="noreferrer">Indice PA · Enti</a></dd>
             </div>
             <div><dt>Licenza</dt><dd>{IPA_LICENSE}</dd></div>
             {snapshotOnly ? (
@@ -107,8 +107,8 @@ export function EntityInformation({
                 <div>
                   <dt>Formato JSON</dt>
                   <dd>
-                    <Link href={`/api/enti/${encodeURIComponent(entity.codiceIpa)}`}>
-                      Apri API →
+                    <Link className="link-arrow" href={`/api/enti/${encodeURIComponent(entity.codiceIpa)}`}>
+                      Apri API
                     </Link>
                   </dd>
                 </div>
@@ -166,17 +166,17 @@ export function EntityInformation({
                 <p className={styles.note}>IPA non pubblica unità organizzative per questo ente.</p>
               )}
               <div className={styles.actions}>
-                <a className="btn btn-secondary" href={IPA_UO_DATASET_URL} target="_blank" rel="noreferrer">
-                  Dataset UO ↗
+                <a className="btn btn-secondary link-external" href={IPA_UO_DATASET_URL} target="_blank" rel="noreferrer">
+                  Dataset UO
                 </a>
-                <a className="btn btn-secondary" href={IPA_AOO_DATASET_URL} target="_blank" rel="noreferrer">
-                  Dataset AOO ↗
+                <a className="btn btn-secondary link-external" href={IPA_AOO_DATASET_URL} target="_blank" rel="noreferrer">
+                  Dataset AOO
                 </a>
                 <Link
-                  className="btn btn-secondary"
+                  className="btn btn-secondary link-arrow"
                   href={`/api/enti/${encodeURIComponent(entity.codiceIpa)}/struttura`}
                 >
-                  API struttura →
+                  API struttura
                 </Link>
               </div>
               <p className={styles.note}>

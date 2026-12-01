@@ -1470,7 +1470,7 @@ try {
         assertTextMatches(text, /Pubblicato dataset studenti/i, label);
         assertTextMatches(text, /Pubblicata anagrafe scuole/i, label);
         assertTextMatches(text, /Fonti, copertura e metodo/i, label);
-        assertTextMatches(text, /Apri il catalogo MIM ↗/i, label);
+        assertTextMatches(text, /Apri il catalogo MIM/i, label);
 
 
         assert.equal(

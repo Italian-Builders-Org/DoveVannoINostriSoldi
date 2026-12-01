@@ -165,7 +165,7 @@ export default async function ImpresePage({
           <div className={styles.heroMeta}>
 
             <span>ATECO 2007 agg. 2022 · 20 regioni</span>
-            <Link href="/metodologia">Come leggiamo i numeri →</Link>
+            <Link className="link-arrow" href="/metodologia">Come leggiamo i numeri</Link>
           </div>
         </header>
 
@@ -314,7 +314,7 @@ export default async function ImpresePage({
               {turnoverView.caveats.map((caveat) => (
                 <p className={styles.sourceCaveat} key={caveat}>{caveat}</p>
               ))}
-              <a className="btn btn-block" href={source.url} target="_blank" rel="noreferrer">Scarica le tavole ufficiali ISTAT ↗</a>
+              <a className="btn btn-block link-external" href={source.url} target="_blank" rel="noreferrer">Scarica le tavole ufficiali ISTAT</a>
             </section>
 
             <aside className={`notice ${styles.boundaryNotice}`}>
@@ -325,7 +325,7 @@ export default async function ImpresePage({
                 proveniente dalla stima anticipata ISTAT (Registro Frame Territoriale Anticipato 2024, ATECO 2007 agg. 2022),
                 riferito alle unità locali con almeno un dipendente.
               </p>
-              <Link href="/fonti">Vedi tutte le fonti e le licenze →</Link>
+              <Link className="link-arrow" href="/fonti">Vedi tutte le fonti e le licenze</Link>
             </aside>
             </div>
           </details>
@@ -369,7 +369,7 @@ export default async function ImpresePage({
         <div className={styles.heroMeta}>
 
           <span>ATECO 2025 · 20 regioni</span>
-          <Link href="/metodologia">Come leggiamo i numeri →</Link>
+          <Link className="link-arrow" href="/metodologia">Come leggiamo i numeri</Link>
         </div>
       </header>
 
@@ -488,7 +488,7 @@ export default async function ImpresePage({
             <h3 className={styles.sourceTitle}>{source.label}</h3>
             <p className={styles.sourcePublisher}>{source.publisher}</p>
             <p className={styles.sourceCaveat}>{source.caveat}</p>
-            <a className="btn btn-block" href={source.url} target="_blank" rel="noreferrer">Apri il dataset ufficiale ↗</a>
+            <a className="btn btn-block link-external" href={source.url} target="_blank" rel="noreferrer">Apri il dataset ufficiale</a>
           </section>
 
           <aside className={`notice ${styles.boundaryNotice}`}>
@@ -498,7 +498,7 @@ export default async function ImpresePage({
               più vicino è una fascia di valore della produzione derivata dai bilanci, quindi resta
               una distribuzione aggregata e non una classifica di società.
             </p>
-            <Link href="/fonti">Vedi tutte le fonti e le licenze →</Link>
+            <Link className="link-arrow" href="/fonti">Vedi tutte le fonti e le licenze</Link>
           </aside>
             </div>
           </details>

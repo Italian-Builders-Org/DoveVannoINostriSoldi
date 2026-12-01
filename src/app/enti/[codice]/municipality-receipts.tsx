@@ -54,7 +54,7 @@ export function MunicipalityReceipts({ taxCode }: { taxCode: string }) {
             <th scope="row">{receiptsPeriodLabel(row.period)}</th>
             <td className="num">{row.receipts?.totalCents == null ? "Nessun movimento osservato" : exactEuro(row.receipts.totalCents / 100)}</td>
             <td className="num">{row.comparable && row.paymentsCents !== null ? exactEuro(row.paymentsCents / 100) : <>Non confrontabile<small>{row.reason ?? "Copertura omogenea non verificata."}</small></>}</td>
-            <td><a href={row.snapshot.source.siopeMovementsUrl} target="_blank" rel="noreferrer">SIOPE {row.period.year} ↗</a><small>Aggiornamento HTTP (Last-Modified): {longDate(row.snapshot.source.siopeMovementsLastModified)}</small></td>
+            <td><a className="link-external" href={row.snapshot.source.siopeMovementsUrl} target="_blank" rel="noreferrer">SIOPE {row.period.year}</a><small>Aggiornamento HTTP (Last-Modified): {longDate(row.snapshot.source.siopeMovementsLastModified)}</small></td>
           </tr>)}</tbody>
         </table>
       </div>

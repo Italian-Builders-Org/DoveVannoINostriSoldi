@@ -226,11 +226,11 @@ export default function AppaltiPage() {
           </p>
           <p className={styles.note}>
             {marketComparison.caveat}{" "}
-            <a href={marketComparison.sourceUrl} target="_blank" rel="noreferrer">
-              {marketComparison.sourceTitle} ↗
+            <a className="link-external" href={marketComparison.sourceUrl} target="_blank" rel="noreferrer">
+              {marketComparison.sourceTitle}
             </a>
             {" · "}
-            <Link href="/controlli">Serie e confronti in Controlli →</Link>
+            <Link className="link-arrow" href="/controlli">Serie e confronti in Controlli</Link>
           </p>
         </section>
       ) : null}
@@ -448,16 +448,16 @@ export default function AppaltiPage() {
           <div>
             <dt>Dataset ufficiale</dt>
             <dd>
-              <a href={data.provenance.datasetUrl} target="_blank" rel="noreferrer">
-                ANAC · CIG 2025 ↗
+              <a className="link-external" href={data.provenance.datasetUrl} target="_blank" rel="noreferrer">
+                ANAC · CIG 2025
               </a>
             </dd>
           </div>
           <div>
             <dt>Licenza</dt>
             <dd>
-              <a href={data.provenance.licenseUrl} target="_blank" rel="noreferrer">
-                {data.provenance.license} ↗
+              <a className="link-external" href={data.provenance.licenseUrl} target="_blank" rel="noreferrer">
+                {data.provenance.license}
               </a>
             </dd>
           </div>
@@ -496,7 +496,7 @@ export default function AppaltiPage() {
           </ul>
         </details>
         <p className={styles.nextStep}>
-          Vuoi passare dal quadro ai controlli? Apri la pagina <Link href="/controlli">Cosa vale la pena controllare →</Link>.
+          Vuoi passare dal quadro ai controlli? Apri la pagina <Link className="link-arrow" href="/controlli">Cosa vale la pena controllare</Link>.
         </p>
       </section>
       </details>

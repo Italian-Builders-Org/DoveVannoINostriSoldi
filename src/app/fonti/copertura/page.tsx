@@ -108,7 +108,7 @@ export default async function SourceCoveragePage() {
           <p className={styles.panelNote}>
             Le {integer(coverage.sources.quarantined)} fonti non pubblicabili conservano identificativo e stato, senza esporre il contenuto.
           </p>
-          <Link href="/fonti/catalogo">Apri il catalogo completo →</Link>
+          <Link className="link-arrow" href="/fonti/catalogo">Apri il catalogo completo</Link>
         </div>
       </section>
 
@@ -240,11 +240,11 @@ export default async function SourceCoveragePage() {
 
       <section className={`panel ${styles.nextLinks}`}>
         <h2 className="panel-title">Dal registro ai dati</h2>
-        <Link href="/dati">
-          Apri tutti i {integer(coverage.datasets.datasets)} dataset →
+        <Link className="link-arrow" href="/dati">
+          Apri tutti i {integer(coverage.datasets.datasets)} dataset
         </Link>
-        <Link href="/fonti/catalogo">
-          Controlla tutte le {integer(coverage.sources.observedIdentities)} identità →
+        <Link className="link-arrow" href="/fonti/catalogo">
+          Controlla tutte le {integer(coverage.sources.observedIdentities)} identità
         </Link>
       </section>
     </main>

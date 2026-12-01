@@ -34,10 +34,10 @@ export default function TerritorialGridPage() {
           runtime.
         </p>
         <p className={styles.links}>
-          <Link href="/territori">Territori (comuni) →</Link>
-          <Link href="/dati/istat-misura-comune-vecchiaia">A misura di Comune →</Link>
-          <a href={source.landingUrl} target="_blank" rel="noreferrer">
-            Fonte ISTAT ↗
+          <Link className="link-arrow" href="/territori">Territori (comuni)</Link>
+          <Link className="link-arrow" href="/dati/istat-misura-comune-vecchiaia">A misura di Comune</Link>
+          <a className="link-external" href={source.landingUrl} target="_blank" rel="noreferrer">
+            Fonte ISTAT
           </a>
         </p>
       </header>
@@ -166,18 +166,18 @@ export default function TerritorialGridPage() {
               <code>{source.asset.sha256.slice(0, 12)}…</code>
             </li>
             <li>
-              <a href={source.landingUrl} target="_blank" rel="noreferrer">
-                Landing ufficiale ↗
+              <a className="link-external" href={source.landingUrl} target="_blank" rel="noreferrer">
+                Landing ufficiale
               </a>
             </li>
             <li>
-              <a href={source.assetUrl} target="_blank" rel="noreferrer">
-                CSV zip ufficiale ↗
+              <a className="link-external" href={source.assetUrl} target="_blank" rel="noreferrer">
+                CSV zip ufficiale
               </a>
             </li>
             <li>
-              <a href={source.methodologyUrl} target="_blank" rel="noreferrer">
-                Nota metodologica ↗
+              <a className="link-external" href={source.methodologyUrl} target="_blank" rel="noreferrer">
+                Nota metodologica
               </a>
             </li>
             <li>Licenza sul payload: non dichiarata (note legali ISTAT).</li>

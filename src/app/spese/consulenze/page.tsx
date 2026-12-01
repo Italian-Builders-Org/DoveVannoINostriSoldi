@@ -215,21 +215,21 @@ export default async function RgsConsultingPage({ searchParams }: ConsultingPage
             <h2 className="panel-title" id="consulting-sources-title">Fonti ufficiali e perimetro</h2>
             <p>Rendiconti pubblicati elaborabili RGS, dettaglio per piano di gestione.</p>
           </div>
-          <a href={rgsConsultingSnapshot.source.catalogUrl} target="_blank" rel="noreferrer">Catalogo RGS ↗</a>
+          <a className="link-external" href={rgsConsultingSnapshot.source.catalogUrl} target="_blank" rel="noreferrer">Catalogo RGS</a>
         </div>
         <div className={styles.sourceGrid}>
           {rgsConsultingSnapshot.source.resources.map((resource) => (
             <article key={resource.datasetId}>
               <h3>Rendiconto {resource.year}</h3>
               <p>{integer(rgsConsultingSnapshot.coverage.annual.find((annual) => annual.year === resource.year)?.selectedRows ?? 0)} righe selezionate</p>
-              <a href={resource.landingUrl} target="_blank" rel="noreferrer">Scheda ufficiale ↗</a>
-              <a href={resource.schemaUrl} target="_blank" rel="noreferrer">Schema RGS ↗</a>
+              <a className="link-external" href={resource.landingUrl} target="_blank" rel="noreferrer">Scheda ufficiale</a>
+              <a className="link-external" href={resource.schemaUrl} target="_blank" rel="noreferrer">Schema RGS</a>
               <code className={styles.hash}>SHA-256 sorgente: {resource.sourceSha256}</code>
             </article>
           ))}
         </div>
         <p className={styles.licenseNote}>
-          Licenza osservata nelle schede: <a href={rgsConsultingSnapshot.source.licenseUrl} target="_blank" rel="noreferrer">CC BY 3.0 ↗</a>.
+          Licenza osservata nelle schede: <a className="link-external" href={rgsConsultingSnapshot.source.licenseUrl} target="_blank" rel="noreferrer">CC BY 3.0</a>.
         </p>
       </section>
 

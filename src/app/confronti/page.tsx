@@ -166,8 +166,8 @@ export default function ConfrontiPage() {
                   <dd>{exactEuro(euros(Math.abs(observation.benchmark!.targetDeltaCents)))}</dd>
                 </div>
               </dl>
-              <a href={source.url} target="_blank" rel="noreferrer">
-                Verifica {source.identifier} ↗
+              <a className="link-external" href={source.url} target="_blank" rel="noreferrer">
+                Verifica {source.identifier}
               </a>
             </article>
           );
@@ -241,14 +241,14 @@ export default function ConfrontiPage() {
               {longDate(restorationComparisonSnapshot.generatedAt + "T00:00:00Z")}.
             </p>
           </div>
-          <a href="https://vive.cultura.gov.it/it/bandi-di-gara-procedura-sotto-soglia" target="_blank" rel="noreferrer">
-            Apri l&apos;indice ufficiale ↗
+          <a className="link-external" href="https://vive.cultura.gov.it/it/bandi-di-gara-procedura-sotto-soglia" target="_blank" rel="noreferrer">
+            Apri l&apos;indice ufficiale
           </a>
         </div>
         <ul>
           {restorationComparisonSnapshot.sources.map((source) => (
             <li key={source.id}>
-              <a href={source.url} target="_blank" rel="noreferrer">{source.identifier} ↗</a>
+              <a className="link-external" href={source.url} target="_blank" rel="noreferrer">{source.identifier}</a>
               <span>{source.title}</span>
             </li>
           ))}

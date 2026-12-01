@@ -261,13 +261,13 @@ export default function ParliamentPage() {
                       )}
                     </td>
                     <td>
-                      <a href={source.sourceUrl} target="_blank" rel="noreferrer">
-                        Procedura ↗
+                      <a className="link-external" href={source.sourceUrl} target="_blank" rel="noreferrer">
+                        Procedura
                       </a>
                       {source.downloadUrl ? (
                         <small>
-                          <a href={source.downloadUrl} target="_blank" rel="noreferrer">
-                            PDF ufficiale ↗
+                          <a className="link-external" href={source.downloadUrl} target="_blank" rel="noreferrer">
+                            PDF ufficiale
                           </a>
                         </small>
                       ) : null}

@@ -222,8 +222,8 @@ export default async function RegionsPage({
           somma delle voci coincide con il totale ufficiale. Licenza non dichiarata nella pagina Istat.
         </p>
         <div className={styles.sourceLinks}>
-          <a href={source.landingUrl} target="_blank" rel="noreferrer">Apri la pagina Istat ↗</a>
-          <a href={source.resourceUrl} target="_blank" rel="noreferrer">Scarica le tavole ufficiali ↗</a>
+          <a className="link-external" href={source.landingUrl} target="_blank" rel="noreferrer">Apri la pagina Istat</a>
+          <a className="link-external" href={source.resourceUrl} target="_blank" rel="noreferrer">Scarica le tavole ufficiali</a>
         </div>
       </section>
       </details>

@@ -794,7 +794,7 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   align-items: flex-start;
   gap: 14px;
   width: 100%;
-  padding: 16px 18px;
+  padding: var(--space-4);
   border: 1px solid var(--color-neutral-300);
   border-radius: var(--radius-md);
   background: var(--color-raised);
@@ -891,7 +891,7 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   grid-template-rows: subgrid;
   align-content: start;
   min-width: 0;
-  padding: 16px 18px;
+  padding: var(--space-4);
   border-right: 1px solid var(--color-divider);
 }
 .stat-strip > div:last-child { border-right: 0; }
@@ -944,7 +944,7 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 }
 
 .notice {
-  padding: 16px 18px;
+  padding: var(--space-4);
   background: var(--color-neutral-100);
   border: 1px solid var(--color-neutral-300);
 }

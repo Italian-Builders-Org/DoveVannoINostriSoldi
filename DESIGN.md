@@ -100,7 +100,7 @@ Un'unica famiglia: **Geist**, caricata con `next/font/google` e self-hosted. `--
 
 ### Ramp
 
-Una sola scala per tutte le pagine, in `design-system.css` (`--text-*`): 11, 12, 13, 14, 16, 18, 20, 24, 28 e 32px, più `--text-h1`. I moduli CSS non scrivono dimensioni proprie tra 10 e 32px; `tests/design-scale.test.mjs` lo verifica, insieme ai pesi (solo 400, 500 e 600) e alla spaziatura delle etichette maiuscole (`--tracking-caps`, .08em).
+Una sola scala per tutte le pagine, in `design-system.css` (`--text-*`): 12 (`--text-2xs` e `--text-xs`), 13, 14, 16, 18, 20, 24, 28 e 32px, più `--text-h1`. Nessun testo sotto i 12px. I moduli CSS non scrivono dimensioni proprie tra 10 e 32px; `tests/design-scale.test.mjs` lo verifica, insieme ai pesi (solo 400, 500 e 600) e alla spaziatura delle etichette maiuscole (`--tracking-caps`, .08em).
 
 - `h1` di pagina: `--text-h1`, da 26px su telefono a 34px da 1280px, peso 600, `--tracking-tight`; uguale su ogni route;
 - titolo di sezione: `--text-2xl` o `--text-3xl`; titolo di scheda: `--text-lg`–`--text-xl`;

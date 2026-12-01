@@ -7,7 +7,7 @@ import local from "./europa.module.css";
 export const metadata: Metadata = {
   title: "Eurodeputati eletti in Italia",
   description:
-    "Elenco ufficiale degli eurodeputati con country-of-representation Italia, dal portale Open Data del Parlamento europeo. Vista separata dall’atlante nazionale.",
+    "Elenco ufficiale degli eurodeputati che rappresentano l’Italia, dal portale Open Data del Parlamento europeo. Vista separata dall’atlante nazionale.",
 };
 
 export default function PoliticiEuropaPage() {
@@ -19,7 +19,7 @@ export default function PoliticiEuropaPage() {
         <p className={local.eyebrow}>Parlamento europeo</p>
         <h1>{view.institution.chamberLabel}</h1>
         <p>
-          {view.coverage.memberCount} persone con country-of-representation Italia, in{" "}
+          {view.coverage.memberCount} persone che rappresentano l’Italia, in{" "}
           {view.coverage.groupCount} gruppi politici europei, rilevati il{" "}
           {longDate(view.period.observedDate)}. Non fanno parte dell’atlante Camera/Senato/Governo.
         </p>

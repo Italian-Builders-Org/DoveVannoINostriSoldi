@@ -114,3 +114,12 @@ test("no link on any page ends with a typed arrow: links use the icon glyphs of 
   walk(path.join(process.cwd(), "src"));
   assert.deepEqual(offenders, []);
 });
+
+test("every full-screen tool returns to the site the same way: chevron-left icon and «Torna al sito»", () => {
+  for (const file of ["src/app/politici/page.tsx", "src/app/comuni/page.tsx", "src/app/comuni/confronta/page.tsx", "src/app/mappe/mobilita/page.tsx"]) {
+    const source = read(file);
+    const link = source.slice(source.indexOf('aria-label="Torna al sito DoveVannoINostriSoldi"'), source.indexOf("Torna al sito</span>"));
+    assert.match(link, /<Icon name="chevron-left" size=\{20\}/, file);
+    assert.doesNotMatch(link, /←|name="home"/, file);
+  }
+});

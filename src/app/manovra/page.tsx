@@ -139,12 +139,8 @@ export default async function ManovraPage({
     if (error instanceof ManovraSnapshotUnavailableError) {
       return (
         <main className={`shell page ${styles.page}`}>
-          <nav className={styles.breadcrumb} aria-label="Percorso">
-            <Link href="/">Home</Link>
-            <span aria-hidden="true">/</span>
-            <span>Manovra a confronto</span>
-          </nav>
           <header className={styles.hero}>
+            <span className={styles.kicker}>Bilancio in Breve · RGS</span>
             <h1>Manovra a confronto</h1>
             <p className={styles.lede}>
               Dati temporaneamente non disponibili. In produzione leggiamo lo
@@ -335,11 +331,6 @@ export default async function ManovraPage({
 
   return (
     <main className={`shell page ${styles.page}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span>Manovra a confronto</span>
-      </nav>
 
       <header className={styles.hero}>
         <span className={styles.kicker}>

@@ -4,29 +4,6 @@
   padding-block: var(--gutter) 0;
 }
 
-.intro {
-  display: grid;
-  gap: var(--space-3);
-  max-width: 40rem;
-  padding-block: var(--space-2) 0;
-}
-
-.pageTitle {
-  margin: 0;
-  color: var(--color-text);
-  font-family: var(--font-heading);
-  font-size: clamp(1.75rem, 2.4vw + 1rem, 2.5rem);
-  font-weight: var(--font-heading-weight);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-
-.lead {
-  margin: 0;
-  color: var(--color-neutral-700);
-  font-size: var(--text-lg);
-  line-height: 1.5;
-}
 
 .italyBand {
   display: grid;

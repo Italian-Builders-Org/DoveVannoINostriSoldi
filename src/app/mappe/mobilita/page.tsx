@@ -96,7 +96,7 @@ export default function MobilitaMapPage() {
             href="/"
             aria-label="Torna al sito DoveVannoINostriSoldi"
           >
-            <Icon name="home" size={20} className={styles.homeIcon} />
+            <Icon name="chevron-left" size={20} className={styles.homeIcon} />
             <span className={styles.homeLinkLabel}>Torna al sito</span>
           </Link>
         </div>

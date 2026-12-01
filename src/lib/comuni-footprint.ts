@@ -423,7 +423,7 @@ function buildIndicators(
     items.push({
       id: "opencivitas-vs-standard",
       label: "Spesa storica rispetto allo standard",
-      shortLabel: "Vs standard",
+      shortLabel: "Spesa / fabbisogno",
       meaning:
         `OpenCivitas ${openCivitas.referenceYear}: spesa storica del Comune confrontata con il «fabbisogno standard» ufficiale per enti simili. Indice 100 = in linea con lo standard. Non è un voto di efficienza né di spreco.`,
       valueLabel: compactEuro(openCivitas.record.historicalSpendingCents / 100),
@@ -436,7 +436,7 @@ function buildIndicators(
     items.push({
       id: "opencivitas-vs-standard",
       label: "Spesa storica rispetto allo standard",
-      shortLabel: "Vs standard",
+      shortLabel: "Spesa / fabbisogno",
       meaning:
         "OpenCivitas confronta spesa storica e fabbisogno standard. Qui il collegamento non è disponibile (fuori perimetro o identificativi non riconciliati).",
       valueLabel: "n.d.",

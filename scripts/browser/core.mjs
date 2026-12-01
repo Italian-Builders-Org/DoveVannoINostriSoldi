@@ -1049,7 +1049,7 @@ try {
           return { size: style.fontSize, weight: style.fontWeight, color: style.color, caps: style.textTransform, gap: Math.round(title.getBoundingClientRect().top - eyebrow.getBoundingClientRect().bottom) };
         });
         const seen = { "/dati": await measure() };
-        for (const path of ["/debito", "/economia", "/appalti", "/pnrr", "/studi", "/governi", "/controlli"]) {
+        for (const path of ["/debito", "/economia", "/appalti", "/pnrr", "/studi", "/governi", "/controlli", "/spese/panoramica", "/imprese", "/manovra"]) {
           await page.goto(new URL(path, page.url()).href, { waitUntil: "domcontentloaded" });
           seen[path] = await measure();
         }

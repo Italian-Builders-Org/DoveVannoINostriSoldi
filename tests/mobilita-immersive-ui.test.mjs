@@ -40,3 +40,22 @@ test("the live map draws no icons of its own: locate, follow, favourite and stop
   assert.doesNotMatch(map, /<svg\b/);
   for (const name of ["locate", "navigation", "star", "bus-stop"]) assert.match(map, new RegExp(`name="${name}"|name=\\{[^}]*"${name}"`), name);
 });
+
+test("the scheduled-speed explorer wears the DVNS layer: site tokens, square corners, ink choices, site theme", () => {
+  // The explorer is a generated static page in an iframe; critics saw rounded fields, pills, a
+  // grey segmented control, its own «DVNS / MOBILITÀ» trail and a light page under a dark bar.
+  // The publish script injects one inline layer (the page CSP allows inline styles and scripts only).
+  const page = readFileSync(new URL("../public/mappe/mobilita/explorer/index.html", import.meta.url), "utf8");
+  const layer = readFileSync(new URL("../scripts/research/mobility-viewer-dvns.css", import.meta.url), "utf8");
+  const theme = readFileSync(new URL("../scripts/research/mobility-viewer-theme.js", import.meta.url), "utf8");
+  const publish = readFileSync(new URL("../scripts/research/publish-mobility-viewer.py", import.meta.url), "utf8");
+  assert.match(publish, /mobility-viewer-dvns\.css/);
+  assert.match(publish, /mobility-viewer-theme\.js/);
+  assert.ok(page.includes(layer.trim()), "the published page carries the current layer");
+  assert.ok(page.includes(theme.trim()), "the published page follows the site theme");
+  assert.match(layer, /\.mast \{ display: none; \}/);
+  assert.match(layer, /border-radius: 0 !important/);
+  assert.match(layer, /\[aria-pressed="true"\] \{[^}]*background: var\(--ink\)/);
+  assert.match(layer, /html\[data-theme="dark"\]/);
+  assert.match(theme, /parent\.document\.documentElement/);
+});

@@ -111,3 +111,11 @@ test("the home shows each block's data in its section colour and keeps red for t
   const cta = css.match(/\n\.primaryLink \{([^}]*)\}/)[1];
   assert.doesNotMatch(cta, /accent/, "section links are not a second, third and fourth red call to action");
 });
+
+test("the annual public-spending trend is a single quantity, so it is the data blue like the bars beside it", () => {
+  const css = fs.readFileSync(new URL("../src/components/home-italy-charts.module.css", import.meta.url), "utf8");
+  for (const rule of ["trendArea", "trendLine", "trendPoint,\n.trendPointSelected", "trendPointSelected"]) {
+    const body = css.match(new RegExp(`\\n\\.${rule.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+    assert.doesNotMatch(body, /chart-category-teal/, rule);
+  }
+});

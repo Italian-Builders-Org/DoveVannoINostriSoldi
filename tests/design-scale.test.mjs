@@ -237,3 +237,19 @@ test("Controlli signal cards share rows, so a short card has no hole above its c
   assert.match(css, /\.signals article \{[^}]*grid-row: span 6;[^}]*grid-template-rows: subgrid;/);
   assert.doesNotMatch(css, /\.signals footer \{[^}]*margin-top: auto;/);
 });
+
+test("Manovra has the site trail only, not a second «Home / Manovra» trail", async () => {
+  const page = await readFile(new URL("../src/app/manovra/page.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(page, /aria-label="Percorso"/);
+});
+
+test("on a phone the Comune radar keeps numbered axes and lists the names underneath", async () => {
+  // Critics: «1. Pagamenti / ab.» broke mid-label around a radar shrunk to half the width, and
+  // «Vs standard» was an English shorthand for «Spesa storica rispetto allo standard».
+  const css = await readFile(new URL("../src/app/comuni/comuni.module.css", import.meta.url), "utf8");
+  const phone = css.match(/@container \(max-width: 552px\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
+  assert.match(phone, /\.radarAxisName \{ display: none; \}/);
+  assert.match(phone, /\.radarKey \{/);
+  const footprint = await readFile(new URL("../src/lib/comuni-footprint.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(footprint, /shortLabel: "Vs /);
+});

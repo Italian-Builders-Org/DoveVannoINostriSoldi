@@ -189,11 +189,11 @@
 }
 /* Only drawn when the axis starts at zero (see HomeItalyTrendChart). */
 .trendArea {
-  fill: color-mix(in srgb, var(--chart-category-teal) 22%, transparent);
+  fill: color-mix(in srgb, var(--chart-data-primary) 22%, transparent);
 }
 .trendLine {
   fill: none;
-  stroke: var(--chart-category-teal);
+  stroke: var(--chart-data-primary);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -206,13 +206,13 @@
   height: 7px;
   border-radius: 50%;
   background: var(--color-raised);
-  border: 1.5px solid var(--chart-category-teal);
+  border: 1.5px solid var(--chart-data-primary);
   transform: translate(-50%, -50%);
 }
 .trendPointSelected {
   width: 10px;
   height: 10px;
-  background: var(--chart-category-teal);
+  background: var(--chart-data-primary);
   border: 2px solid var(--color-text);
 }
 .trendCaption {

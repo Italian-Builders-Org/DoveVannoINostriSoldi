@@ -357,15 +357,12 @@ a.brandTitle:hover { color: var(--color-text); }
   .radarAxisLabel strong { font-size: var(--text-3xl); }
   .radarAxisValue { font-size: var(--text-2xl); }
 }
-/* Below 552px the values step aside (the list «Distanza dalla mediana» has them). */
+/* Phones (below 552px): the axes keep only their number, large, and the names
+   move to the key under the drawing; values are in «Distanza dalla mediana».
+   Names wrapped mid-label around a radar shrunk to half the width. */
 @container (max-width: 552px) {
   .radarAxisLabel strong { font-size: var(--text-5xl); }
   .radarAxisValue { display: none; }
-}
-/* Below 345px even 32 units fall under 12px: the axes keep their number, large,
-   and the names move to the key under the drawing. */
-@container (max-width: 345px) {
-  .radarAxisLabel strong { font-size: 44px; }
   .radarAxisName { display: none; }
   .radarAxisIndex { color: var(--color-text); }
   .radarKey {
@@ -373,6 +370,10 @@ a.brandTitle:hover { color: var(--color-text); }
     width: 100%; font-size: var(--text-sm); color: var(--color-neutral-700);
   }
   .radarKey b { font-weight: 600; color: var(--color-text); font-variant-numeric: tabular-nums; }
+}
+/* Below 345px even 32 units fall under 12px: larger numbers. */
+@container (max-width: 345px) {
+  .radarAxisLabel strong { font-size: 44px; }
 }
 .radarLegend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; font-size: var(--text-sm); color: var(--color-neutral-700); }
 .radarLegend span { display: inline-flex; align-items: center; gap: 8px; }

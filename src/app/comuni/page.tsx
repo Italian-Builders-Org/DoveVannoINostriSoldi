@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Icon } from "@/components/icons";
 import {
   DEFAULT_COMUNI_IPA,
   displayMunicipalityName,
@@ -99,7 +100,7 @@ export default async function ComuniPage({ searchParams }: ComuniPageProps) {
             href="/"
             aria-label="Torna al sito DoveVannoINostriSoldi"
           >
-            <span aria-hidden="true">←</span>
+            <Icon name="chevron-left" size={20} />
             <span className={styles.homeLinkLabel}>Torna al sito</span>
           </SitePageLink>
           <ThemeToggle />

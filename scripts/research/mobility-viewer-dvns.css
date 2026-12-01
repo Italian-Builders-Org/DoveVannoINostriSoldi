@@ -1,0 +1,62 @@
+/* DVNS layer for the GTFS explorer, injected inline by publish-mobility-viewer.py
+   (the page CSP allows inline styles only). Site tokens, square corners, ink for
+   choices, the site H1, no second trail; dark theme follows the site. */
+:root {
+  --ink: #182b3a;
+  --muted: #536474;
+  --border: #c9d1d8;
+  --paper: #f3f5f7;
+  --map: #e8edf2;
+  --accent: #182b3a;
+  --surface: #e8edf2;
+  --white: #ffffff;
+}
+*, *::before, *::after { border-radius: 0 !important; }
+.speed-value::before, .panel .legend i { border-radius: 50% !important; }
+.mast { display: none; }
+.heading h1 {
+  font-size: clamp(26px, 1.25vw + 18px, 34px);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+}
+.headline-stat strong {
+  font-weight: 600;
+  letter-spacing: -.03em;
+  text-decoration: none;
+}
+/* Exclusive choices: the site's segmented control, bordered, ink when chosen. */
+.segmented, .mode-tabs {
+  gap: 0;
+  padding: 0;
+  border: 1px solid #a4b1bd;
+  background: #ffffff;
+  box-shadow: none;
+}
+.mode-tabs { display: inline-flex; flex-wrap: nowrap; width: fit-content; max-width: 100%; overflow-x: auto; }
+.segmented button, .mode-tabs button {
+  min-height: 44px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  box-shadow: none;
+  color: #3c4c5a;
+  font-weight: 600;
+}
+.segmented button:first-child, .mode-tabs button:first-child { border-left: 0; }
+.segmented button[aria-pressed="true"], .mode-tabs button[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+  box-shadow: none;
+}
+button, select, input[type="search"] { border-color: #a4b1bd; }
+b, strong, button, summary { font-weight: 600; }
+:focus-visible { outline: 2px solid #182b3a; outline-offset: 2px; }
+/* Dark: the explorer hard-codes a light palette, so the whole page is inverted
+   with hues rotated back (speed colours keep their hue) and the site's dark ink. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background: #f3f5f7;
+  filter: invert(.92) hue-rotate(180deg);
+}

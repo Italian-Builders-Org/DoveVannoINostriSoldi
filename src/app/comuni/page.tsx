@@ -63,7 +63,7 @@ export default async function ComuniPage({ searchParams }: ComuniPageProps) {
       <header className={styles.immersiveChrome}>
         <div className={styles.brandLockup}>
           <SitePageLink className={styles.immersiveBrand} href="/" aria-label="DoveVannoINostriSoldi, pagina iniziale">
-            <BrandMark />DVNS
+            <BrandMark /><span className={styles.brandWord}>DVNS</span>
           </SitePageLink>
           <span className={styles.brandSeparator} aria-hidden="true" />
           <p className={styles.brandTitle}>Comuni</p>

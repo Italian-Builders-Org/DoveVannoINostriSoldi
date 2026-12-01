@@ -8,6 +8,7 @@ import { SitePageLink } from "@/components/site-page-link";
 import { MefIrpefSwissBorderNote } from "@/components/mef-irpef-swiss-border-note";
 import { ChangeComuneButton } from "./change-comune-button";
 import { ComuniRadar } from "./comuni-radar";
+import { ComuniSectionNav } from "./comuni-section-nav";
 import type { IndexEntry } from "@/lib/dvns-index";
 import styles from "./comuni.module.css";
 
@@ -64,14 +65,22 @@ function servicesComparison(basisPoints: number): string {
   return `${percent(Math.abs(basisPoints) / 100)} ${basisPoints > 0 ? "in più" : "in meno"}`;
 }
 
-const DOMAIN_LINKS = [
+// Same order as the sections on the page, so the marker never jumps back.
+const SECTION_LINKS = [
+  { href: "#comuni-sintesi", label: "Sintesi" },
+  { href: "#comuni-distanza", label: "Distanza dalla mediana" },
   { href: "#dossier-pagamenti", label: "Pagamenti" },
   { href: "#dossier-opencivitas", label: "OpenCivitas" },
   { href: "#dossier-irpef", label: "IRPEF" },
-  { href: "#dossier-anac", label: "Appalti" },
   { href: "#dossier-scuole", label: "Scuole" },
+  { href: "#dossier-anac", label: "Appalti" },
   { href: "#dossier-pnrr", label: "PNRR" },
 ] as const;
+
+/** Series position of a payment item; the remainder is context, not a fifth series. */
+function toneOf(key: string, index: number): string {
+  return key === "other" ? "other" : String(index);
+}
 
 function DvnsIndexBadge({ entry, ranked }: { entry: IndexEntry; ranked: number }) {
   const href = `/dvns-index?comune=${entry.istat}#scheda`;
@@ -162,7 +171,7 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
           </p>
         </div>
         <div className={styles.headActions}>
-          <Link className={styles.compareAction} href={compareHref} prefetch={false}>
+          <Link className={`btn btn-primary ${styles.compareAction}`} href={compareHref} prefetch={false}>
             Confronta con i comuni simili
           </Link>
           <ChangeComuneButton />
@@ -172,14 +181,7 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
         </div>
       </header>
 
-      <nav className={styles.domainNav} aria-label="Sezioni della scheda">
-        <a href="#comuni-sintesi">Sintesi</a>
-        <a href="#comuni-distanza">Distanza dalla mediana</a>
-        {DOMAIN_LINKS.map((link) => (
-          <a key={link.href} href={link.href}>{link.label}</a>
-        ))}
-        <Link href={compareHref} prefetch={false}>Confronta</Link>
-      </nav>
+      <ComuniSectionNav links={SECTION_LINKS} compareHref={compareHref} />
 
       <section className={styles.hero} id="comuni-sintesi" aria-labelledby="comuni-sintesi-title">
         <div className={styles.heroChart}>
@@ -338,7 +340,7 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
               </p>
               <div className={styles.mixBar} aria-hidden="true">
                 {spendingShares.map((share, index) => share > 0 ? (
-                  <span key={index} data-tone={index % 6} style={{ width: `${Math.min(100, share)}%` }} />
+                  <span key={index} data-tone={toneOf(footprint.spendingRows[index]!.key, index)} style={{ width: `${Math.min(100, share)}%` }} />
                 ) : null)}
               </div>
               <ul className={styles.spendingList}>
@@ -348,7 +350,7 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
                     <li key={row.key}>
                       <div className={styles.spendingRow}>
                         <strong>
-                          <span className={styles.mixSwatch} data-tone={index % 6} aria-hidden="true" />
+                          <span className={styles.mixSwatch} data-tone={toneOf(row.key, index)} aria-hidden="true" />
                           {row.label}
                         </strong>
                         <span>

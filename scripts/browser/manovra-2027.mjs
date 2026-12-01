@@ -132,6 +132,19 @@ try {
         const rows = await page.$$eval("[data-table='ministeri'] tbody tr", (trs) => trs.map((tr) => [...tr.querySelectorAll("td")].slice(0, 3).map((td) => td.textContent)));
         for (const [blv, ddl, total] of rows.slice(0, -1)) assert.equal(millions(blv) + millions(ddl), millions(total), `${where}: ${blv} ${ddl} ${total}`);
 
+        // Buttons keep the site's own colours: the page's link rule must not repaint them (dark text on the red primary).
+        const buttons = await page.evaluate(() => [...document.querySelectorAll("main a.btn")].map((a) => {
+          const probe = document.createElement("a");
+          probe.className = a.className;
+          probe.href = "#";
+          document.body.append(probe);
+          const expected = getComputedStyle(probe).color;
+          probe.remove();
+          return { text: a.textContent, actual: getComputedStyle(a).color, expected };
+        }));
+        assert.ok(buttons.length >= 2, `${where}: pulsanti assenti`);
+        for (const b of buttons) assert.equal(b.actual, b.expected, `${where}: colore del pulsante «${b.text}»`);
+
         await page.evaluate(() => document.querySelectorAll("main details").forEach((d) => { d.open = true; }));
         await assertWholeWords(page, where);
         await assertLayout(page, where);

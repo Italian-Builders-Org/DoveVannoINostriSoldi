@@ -51,6 +51,7 @@ import { getTheme, subscribeToTheme, type Theme } from "@/lib/theme";
 import { basemapStyle } from "./map-style";
 import { getFavorites, getServerFavorites, subscribeFavorites, toggleFavorite } from "./live-store";
 import { VehicleLayer, type DisplayVehicle, type LayerPalette } from "./vehicle-layer";
+import { Icon } from "@/components/icons";
 import styles from "./roma.module.css";
 
 const VEHICLES_URL = "/api/mobilita/roma/vehicles";
@@ -88,24 +89,22 @@ type ArrivalsState =
 
 type StopArrival = { trip: CompactTrip; eta: number; delay: number | null };
 
-const DELAY_COLORS: Record<Theme, Record<DelayBucket, string>> = {
-  light: {
-    early: "#2563eb",
-    ontime: "#1f8a4c",
-    late: "#e07a00",
-    verylate: "#d62828",
-    severe: "#7a1020",
-    unknown: "#8f9ba6",
-  },
-  dark: {
-    early: "#60a5fa",
-    ontime: "#5fd18f",
-    late: "#f5a524",
-    verylate: "#ff6b5e",
-    severe: "#ff9fb0",
-    unknown: "#59636e",
-  },
+/**
+ * Delay bands are an ordered scale, from early to very late, drawn with the
+ * site data palette: blue early, green on time, then gold, orange and brick
+ * as the delay grows; grey when the feed gives no estimate. The DOM uses the
+ * tokens directly; canvas markers resolve them (see `resolveColors`).
+ */
+const DELAY_TOKENS: Record<DelayBucket, string> = {
+  early: "--series-1",
+  ontime: "--series-6",
+  late: "--series-4",
+  verylate: "--series-2",
+  severe: "--series-8",
+  unknown: "--chart-context",
 };
+
+const delayColor = (bucket: DelayBucket) => `var(${DELAY_TOKENS[bucket]})`;
 
 const DELAY_LABELS: Record<DelayBucket, string> = {
   early: "in anticipo",
@@ -133,32 +132,36 @@ function percent(part: number, total: number) {
   return value > 0 && value < 1 ? "<1%" : `${Math.round(value)}%`;
 }
 
-const PALETTES: Record<Theme, LayerPalette & { accent: string; network: string; casing: string }> = {
-  light: {
-    vehicle: "#0e6b78",
-    vehicleText: "#ffffff",
-    labelText: "#1d3040",
-    muted: "#8f9ba6",
-    halo: "#ffffff",
-    stale: "#6b7785",
-    user: "#2563eb",
-    accent: "#b42332",
-    network: "#7f93a3",
-    casing: "#ffffff",
-  },
-  dark: {
-    vehicle: "#4cb8c4",
-    vehicleText: "#0b1a1e",
-    labelText: "#e6ebf0",
-    muted: "#59636e",
-    halo: "#16191d",
-    stale: "#8a949e",
-    user: "#60a5fa",
-    accent: "#ff7a6b",
-    network: "#5d6b78",
-    casing: "#16191d",
-  },
-};
+type MapPalette = LayerPalette & { accent: string; network: string; casing: string };
+
+/**
+ * Canvas and MapLibre paint need concrete colours: read the design tokens of
+ * the active theme. Vehicles are the single data quantity (data blue); a
+ * selected line, its stops and the user position are the selection ink.
+ */
+function resolveColors(theme: Theme = getTheme()): { theme: Theme; palette: MapPalette; delay: Record<DelayBucket, string> } {
+  const style = getComputedStyle(document.documentElement);
+  const token = (name: string) => style.getPropertyValue(name).trim();
+  const delay = Object.fromEntries(
+    (Object.keys(DELAY_TOKENS) as DelayBucket[]).map((bucket) => [bucket, token(DELAY_TOKENS[bucket])]),
+  ) as Record<DelayBucket, string>;
+  return {
+    theme,
+    palette: {
+      vehicle: token("--chart-data-primary"),
+      vehicleText: token("--color-on-strong"),
+      labelText: token("--color-text"),
+      muted: token("--chart-context"),
+      halo: token("--color-raised"),
+      stale: token("--color-neutral-500"),
+      user: token("--color-text"),
+      accent: token("--color-text"),
+      network: token("--chart-context"),
+      casing: token("--color-raised"),
+    },
+    delay,
+  };
+}
 
 const subscribeNoop = () => () => {};
 const serverTheme = (): Theme => "light";
@@ -348,32 +351,8 @@ function StarIcon({ filled }: { filled: boolean }) {
   );
 }
 
-function Icon({ name }: { name: "close" | "locate" | "search" | "follow" | "link" | "chevron" | "back" }) {
-  const paths: Record<string, ReactNode> = {
-    close: <path d="M6 6l12 12M18 6L6 18" />,
-    search: (
-      <>
-        <circle cx="11" cy="11" r="6.5" />
-        <path d="M16 16l4.5 4.5" />
-      </>
-    ),
-    locate: (
-      <>
-        <circle cx="12" cy="12" r="3.2" />
-        <circle cx="12" cy="12" r="7.5" />
-        <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
-      </>
-    ),
-    follow: <path d="M12 3l7 17-7-4-7 4z" />,
-    link: (
-      <>
-        <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2" />
-        <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2" />
-      </>
-    ),
-    chevron: <path d="M9 6l6 6-6 6" />,
-    back: <path d="M15 6l-6 6 6 6" />,
-  };
+/** Glyphs the site icon set does not have yet (locate, follow). */
+function LocalGlyph({ name }: { name: "locate" | "follow" }) {
   return (
     <svg
       width="18"
@@ -381,12 +360,20 @@ function Icon({ name }: { name: "close" | "locate" | "search" | "follow" | "link
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      {paths[name]}
+      {name === "locate" ? (
+        <>
+          <circle cx="12" cy="12" r="3.2" />
+          <circle cx="12" cy="12" r="7.5" />
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+        </>
+      ) : (
+        <path d="M12 3l7 17-7-4-7 4z" />
+      )}
     </svg>
   );
 }
@@ -420,7 +407,9 @@ export function RomaLiveMap() {
   const favorites = useSyncExternalStore(subscribeFavorites, getFavorites, getServerFavorites);
   const hydrated = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const now = useNow(1000);
-  const palette = PALETTES[theme];
+  // Recomputed when the theme flips: the tokens change with data-theme.
+  const colors = useMemo(() => resolveColors(theme), [theme]);
+  const palette = colors.palette;
 
   // ---- Data: static network (once) and live feed (polling while visible) ----
   useEffect(() => {
@@ -712,7 +701,7 @@ export function RomaLiveMap() {
         instance.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), "bottom-right");
         instance.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
         mapRef.current = instance;
-        layerRef.current = new VehicleLayer(instance, canvasRef.current, PALETTES[getTheme()]);
+        layerRef.current = new VehicleLayer(instance, canvasRef.current, resolveColors().palette);
         let loaded = false;
         instance.on("load", () => {
           loaded = true;
@@ -868,7 +857,7 @@ export function RomaLiveMap() {
     map.setPaintProperty("route-arrows", "text-color", palette.casing);
     map.setPaintProperty("stops-circle", "circle-color", palette.casing);
     map.setPaintProperty("stops-circle", "circle-stroke-color", palette.accent);
-    map.setPaintProperty("stops-label", "text-color", theme === "dark" ? "#e6ebf0" : "#1d3040");
+    map.setPaintProperty("stops-label", "text-color", palette.labelText);
     map.setPaintProperty("stops-label", "text-halo-color", palette.casing);
     map.setPaintProperty("stops-label", "text-halo-width", 1.6);
     layerRef.current?.setPalette(palette);
@@ -1020,7 +1009,7 @@ export function RomaLiveMap() {
     if (!layer || !mapReady) return;
     const display: DisplayVehicle[] = [];
     const seconds = Date.now() / 1000;
-    const delayColors = DELAY_COLORS[theme];
+    const delayColors = colors.delay;
     for (const { vehicle, route, heading } of enriched.values()) {
       const isFollowed = vehicle.id === selection.vehicleId;
       const onRoute = selection.routeId !== null && vehicle.routeId === selection.routeId;
@@ -1055,7 +1044,7 @@ export function RomaLiveMap() {
     }
     layer.setVehicles(display, true);
     // Freshness is recomputed with each feed; the 1 s clock only updates text.
-  }, [enriched, selection, mapReady, palette, lastFeedAt, colorMode, tripFor, theme, approaching]);
+  }, [enriched, selection, mapReady, palette, lastFeedAt, colorMode, tripFor, colors, approaching]);
 
   useEffect(() => {
     layerRef.current?.setUser(userPosition);
@@ -1406,7 +1395,7 @@ export function RomaLiveMap() {
                               : "Tram/metro: posizioni non pubblicate"}
                           </span>
                         </span>
-                        <Icon name="chevron" />
+                        <Icon name="chevron-right" size={18} />
                       </button>
                     </li>
                   ) : (
@@ -1417,7 +1406,7 @@ export function RomaLiveMap() {
                           <span className={styles.resultTitle}>Vettura {vehicleKey(result.vehicle)}</span>
                           <span className={styles.resultMeta}>Segui questo mezzo</span>
                         </span>
-                        <Icon name="chevron" />
+                        <Icon name="chevron-right" size={18} />
                       </button>
                     </li>
                   ),
@@ -1436,7 +1425,7 @@ export function RomaLiveMap() {
                           <span className={styles.resultTitle}>{displayName(stop.name)}</span>
                           <span className={styles.resultMeta}>Fermata {stop.id} · prossimi arrivi</span>
                         </span>
-                        <Icon name="chevron" />
+                        <Icon name="chevron-right" size={18} />
                       </button>
                     </li>
                   ))}
@@ -1458,7 +1447,7 @@ export function RomaLiveMap() {
                               {result.route.type === 3 ? `${result.active} autobus ora` : "Tram/metro"}
                             </span>
                           </span>
-                          <Icon name="chevron" />
+                          <Icon name="chevron-right" size={18} />
                         </button>
                       </li>
                     ) : null,
@@ -1556,8 +1545,8 @@ export function RomaLiveMap() {
             <h2 id="near-title" className={styles.sectionTitle}>
               Vicino a te
             </h2>
-            <button type="button" className={styles.ghostButton} onClick={locate} disabled={locating === "pending"}>
-              <Icon name="locate" />
+            <button type="button" className="btn btn-secondary" onClick={locate} disabled={locating === "pending"}>
+              <LocalGlyph name="locate" />
               {locating === "pending" ? "Ricerca…" : userPosition ? "Aggiorna" : "Usa la mia posizione"}
             </button>
           </div>
@@ -1629,7 +1618,7 @@ export function RomaLiveMap() {
                     key={bucket}
                     style={{
                       width: `${(punctuality.buckets[bucket] / punctuality.total) * 100}%`,
-                      background: DELAY_COLORS[theme][bucket],
+                      background: delayColor(bucket),
                     }}
                   />
                 ) : null,
@@ -1638,7 +1627,7 @@ export function RomaLiveMap() {
             <ul className={styles.punctualityList}>
               {DELAY_BUCKETS.filter((bucket) => bucket !== "unknown" || punctuality.buckets.unknown > 0).map((bucket) => (
                 <li key={bucket}>
-                  <span className={styles.delayDot} style={{ background: DELAY_COLORS[theme][bucket] }} aria-hidden="true" />
+                  <span className={styles.delayDot} style={{ background: delayColor(bucket) }} aria-hidden="true" />
                   <span className={styles.punctualityLabel}>{DELAY_LABELS[bucket]}</span>
                   <strong>{percent(punctuality.buckets[bucket], punctuality.total)}</strong>
                   <span className={styles.punctualityCount}>{punctuality.buckets[bucket].toLocaleString("it-IT")}</span>
@@ -1743,7 +1732,7 @@ export function RomaLiveMap() {
         ) : null}
         {/* Controls stay put; the legend below may grow as data arrives. */}
         <div className={styles.mapControls}>
-          <div className={styles.colorToggle} role="group" aria-label="Prospettiva della mappa">
+          <div className="segmented" role="group" aria-label="Prospettiva della mappa">
             <button type="button" aria-pressed={perspective === "2d"} onClick={() => setPerspective("2d")}>
               2D
             </button>
@@ -1751,7 +1740,7 @@ export function RomaLiveMap() {
               3D
             </button>
           </div>
-          <div className={styles.colorToggle} role="group" aria-label="Colore dei mezzi">
+          <div className="segmented" role="group" aria-label="Colore dei mezzi">
             <button type="button" aria-pressed={colorMode === "line"} onClick={() => setColorMode("line")}>
               Aggiornamento
             </button>
@@ -1767,7 +1756,7 @@ export function RomaLiveMap() {
                 (bucket) => bucket !== "unknown" || !punctuality || punctuality.buckets.unknown > 0,
               ).map((bucket) => (
                 <span key={bucket}>
-                  <span className={styles.delayDot} style={{ background: DELAY_COLORS[theme][bucket] }} aria-hidden="true" />
+                  <span className={styles.delayDot} style={{ background: delayColor(bucket) }} aria-hidden="true" />
                   {DELAY_LABELS[bucket]}
                   {punctuality && punctuality.total > 0 ? (
                     <strong className={styles.legendPercent}>
@@ -1851,7 +1840,7 @@ export function RomaLiveMap() {
               (document.activeElement as HTMLElement | null)?.blur?.();
             }}
           >
-            <Icon name="search" />
+            <Icon name="search" size={18} />
             <label className={styles.visuallyHidden} htmlFor="roma-live-search">
               Cerca una linea, una fermata o una vettura
             </label>
@@ -1873,7 +1862,7 @@ export function RomaLiveMap() {
             />
             {query ? (
               <button type="button" className={styles.iconButton} onClick={() => setQuery("")} aria-label="Cancella ricerca">
-                <Icon name="close" />
+                <Icon name="close" size={18} />
               </button>
             ) : null}
           </form>
@@ -1961,7 +1950,7 @@ function StopPanel({
           <p className={styles.resultMeta}>Fermata {stop.id}</p>
         </div>
         <button type="button" className={styles.iconButton} onClick={onClose} aria-label="Chiudi la fermata">
-          <Icon name="close" />
+          <Icon name="close" size={18} />
         </button>
       </div>
       <h3 className={styles.sectionTitle}>Prossimi arrivi previsti</h3>
@@ -2039,8 +2028,8 @@ function StopPanel({
         </>
       ) : null}
       <div className={styles.actionsRow}>
-        <button type="button" className={styles.ghostButton} onClick={onCopy}>
-          <Icon name="link" />
+        <button type="button" className="btn btn-secondary" onClick={onCopy}>
+          <Icon name="copy" size={18} />
           {copied ? "Link copiato" : "Copia link della fermata"}
         </button>
       </div>
@@ -2111,7 +2100,7 @@ function RoutePanel({
           <StarIcon filled={favorite} />
         </button>
         <button type="button" className={styles.iconButton} onClick={onClose} aria-label="Chiudi la linea">
-          <Icon name="close" />
+          <Icon name="close" size={18} />
         </button>
       </div>
       {directions.length > 1 ? (
@@ -2127,11 +2116,11 @@ function RoutePanel({
         </div>
       ) : null}
       <div className={styles.actionsRow}>
-        <button type="button" className={styles.ghostButton} onClick={onFit}>
+        <button type="button" className="btn btn-secondary" onClick={onFit}>
           Inquadra il percorso
         </button>
-        <button type="button" className={styles.ghostButton} onClick={onCopy}>
-          <Icon name="link" />
+        <button type="button" className="btn btn-secondary" onClick={onCopy}>
+          <Icon name="copy" size={18} />
           {copied ? "Link copiato" : "Copia link"}
         </button>
       </div>
@@ -2250,7 +2239,7 @@ function VehiclePanel({
       <section className={styles.section}>
         <div className={styles.cardHead}>
           <button type="button" className={styles.iconButton} onClick={onBack} aria-label="Indietro">
-            <Icon name="back" />
+            <Icon name="chevron-left" size={18} />
           </button>
           <h2 className={styles.cardTitle}>{missing ? "Mezzo non più visibile" : "Caricamento…"}</h2>
         </div>
@@ -2282,7 +2271,7 @@ function VehiclePanel({
           onClick={onBack}
           aria-label={fromStop ? "Torna alla fermata" : "Torna alla linea"}
         >
-          <Icon name="back" />
+          <Icon name="chevron-left" size={18} />
         </button>
         <LineBadge route={route} routeId={vehicle.routeId} size="lg" />
         <div className={styles.cardTitleBlock}>
@@ -2295,7 +2284,7 @@ function VehiclePanel({
           </p>
         </div>
         <button type="button" className={styles.iconButton} onClick={onClose} aria-label="Chiudi">
-          <Icon name="close" />
+          <Icon name="close" size={18} />
         </button>
       </div>
 
@@ -2334,12 +2323,12 @@ function VehiclePanel({
       </div>
 
       <div className={styles.actionsRow}>
-        <button type="button" className={styles.primaryButton} aria-pressed={follow} onClick={onFollow}>
-          <Icon name="follow" />
+        <button type="button" className={`btn btn-secondary ${styles.toggleButton}`} aria-pressed={follow} onClick={onFollow}>
+          <LocalGlyph name="follow" />
           {follow ? "Lo stai seguendo" : "Segui sulla mappa"}
         </button>
-        <button type="button" className={styles.ghostButton} onClick={onCopy}>
-          <Icon name="link" />
+        <button type="button" className="btn btn-secondary" onClick={onCopy}>
+          <Icon name="copy" size={18} />
           {copied ? "Link copiato" : "Copia link"}
         </button>
       </div>
@@ -2410,7 +2399,8 @@ function Explainer() {
       </h2>
       <ul>
         <li>
-          Ogni segno è un autobus ATAC o Roma TPL che trasmette la sua posizione. La punta indica la direzione di marcia.
+          Ogni segno blu è un autobus ATAC o Roma TPL che trasmette la sua posizione. La punta indica la direzione
+          di marcia; la linea scelta e le sue fermate sono in inchiostro.
         </li>
         <li>
           Avvicinandoti compare il numero di linea. Tocca un mezzo per seguirlo con gli orari previsti alle prossime
@@ -2420,8 +2410,8 @@ function Explainer() {
           Le posizioni arrivano con 30-60 secondi di ritardo. Un mezzo tratteggiato non si aggiorna da oltre 5 minuti.
         </li>
         <li>
-          Con «Ritardo» i mezzi si colorano secondo la stima dell’operatore: verde in orario (±2 min), arancione
-          2-5 min, rosso 5-10 min, bordeaux oltre 10 min, blu in anticipo, grigio non indicato.
+          Con «Ritardo» i mezzi si colorano secondo la stima dell’operatore: blu in anticipo, verde in orario
+          (±2 min), oro 2-5 min, arancione 5-10 min, mattone oltre 10 min, grigio non indicato.
         </li>
         <li>Tram e metro non sono nel feed delle posizioni né in quello degli arrivi.</li>
       </ul>

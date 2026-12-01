@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useRef, useSyncExternalStore } from "react";
+import { Icon } from "@/components/icons";
 import styles from "./mobilita.module.css";
 
 /**
@@ -89,7 +90,7 @@ export function MobilitaCrumb() {
   if (view !== "bus-live") return null;
   return (
     <span className={styles.crumb}>
-      <span aria-hidden="true">›</span> Tempo reale · Roma
+      <Icon name="chevron-right" size={14} /> Tempo reale · Roma
     </span>
   );
 }
@@ -105,8 +106,8 @@ export function MobilitaLiveSwitch() {
 
   if (view === "bus-live") {
     return (
-      <button type="button" className={styles.backToSpeeds} onClick={() => setView("velocita")}>
-        <span aria-hidden="true">←</span>
+      <button type="button" className={`header-action ${styles.backToSpeeds}`} onClick={() => setView("velocita")}>
+        <Icon name="chevron-left" size={18} />
         <span className={styles.labelLong}>Velocità programmate</span>
         <span className={styles.labelShort}>Velocità</span>
       </button>
@@ -115,7 +116,7 @@ export function MobilitaLiveSwitch() {
 
   return (
     <details ref={details} className={`${styles.sourcesDisclosure} ${styles.liveDisclosure}`}>
-      <summary>
+      <summary className="header-action">
         <span className={styles.liveDot} aria-hidden="true" />
         Tempo reale
       </summary>
@@ -143,7 +144,7 @@ export function MobilitaLiveSwitch() {
                   <strong>{city.name}</strong>
                   <small>{city.detail}</small>
                 </span>
-                <span aria-hidden="true">→</span>
+                <Icon name="chevron-right" size={18} />
               </a>
             </li>
           ))}

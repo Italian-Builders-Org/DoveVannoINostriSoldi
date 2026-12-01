@@ -58,6 +58,7 @@ export function RepubblicaGraph({ map, initialState, invalidSelection = false, i
   const scopeLabel = SCOPES.find((item) => item.id === state.scope)!.label;
   // Condanne (scope === "condanne"), Presenze and Storico voti (scope === "storico-voti") draw their own directories.
   const showMapListMode = !isDirectoryScope(state.scope);
+  const scopeTabsRef = useScopeTabs(state.scope);
 
   const update = useCallback((next: AtlasState, history: "push" | "replace" = "replace") => {
     stateRef.current = next;
@@ -188,7 +189,7 @@ export function RepubblicaGraph({ map, initialState, invalidSelection = false, i
     <AtlasRailResizer rail={rail} />
     <section className={`${styles.workspace} ${extra.workspace}`} aria-label="Esplora la politica italiana">
       <div className={styles.topBar}>
-        <nav className={styles.scopeSwitch} aria-label="Istituzione">
+        <nav ref={scopeTabsRef} className={styles.scopeSwitch} aria-label="Istituzione" data-fade="">
           {SCOPES.map((scope) => <button
             key={scope.id}
             type="button"
@@ -520,4 +521,42 @@ function RepublicOverview({ map, people, onSelect, filtered }: { map: RepublicMa
       </div>
     </div>
   </section>;
+}
+
+/**
+ * On phones the scope tabs are one sideways-scrolling row. The edge fade must say where tabs are
+ * still hidden (not stay on at the end of the row), and the active tab must be in view, also when
+ * the page opens on a scope at the far end such as «Condanne». Writes `data-fade` on the element
+ * directly: scrolling must not re-render the atlas.
+ */
+function useScopeTabs(scope: AtlasScope) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = ref.current;
+    if (!nav) return;
+    const sync = () => {
+      const hidden = nav.scrollWidth - nav.clientWidth;
+      const edges = [];
+      if (hidden > 1 && nav.scrollLeft > 1) edges.push("start");
+      if (hidden > 1 && nav.scrollLeft < hidden - 1) edges.push("end");
+      nav.dataset.fade = edges.join(" ");
+    };
+    const active = nav.querySelector<HTMLElement>('[aria-current="page"]');
+    if (active && nav.scrollWidth > nav.clientWidth) {
+      const margin = 32;
+      const left = active.offsetLeft - nav.offsetLeft;
+      const right = left + active.offsetWidth;
+      if (left < nav.scrollLeft + margin) nav.scrollLeft = Math.max(0, left - margin);
+      else if (right > nav.scrollLeft + nav.clientWidth - margin) nav.scrollLeft = right - nav.clientWidth + margin;
+    }
+    sync();
+    nav.addEventListener("scroll", sync, { passive: true });
+    const observer = new ResizeObserver(sync);
+    observer.observe(nav);
+    return () => {
+      nav.removeEventListener("scroll", sync);
+      observer.disconnect();
+    };
+  }, [scope]);
+  return ref;
 }

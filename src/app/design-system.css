@@ -116,10 +116,12 @@
   /* Default series are quantitative, not warnings.  Components that encode
      a negative value opt into --chart-negative explicitly. */
   --chart-primary: var(--chart-data-primary);
-  --chart-secondary: var(--color-neutral-800);
-  --chart-tertiary: var(--color-neutral-500);
-  --chart-quaternary: var(--color-neutral-400);
-  --chart-quinary: var(--chart-category-slate);
+  --chart-secondary: var(--series-2);
+  --chart-tertiary: var(--series-3);
+  --chart-quaternary: var(--series-4);
+  --chart-quinary: var(--series-5);
+  /* Benchmarks, remainders ("Altro") and partial values stay grey. */
+  --chart-context: var(--color-neutral-400);
   --chart-negative: var(--color-accent-700);
   /* Country comparison palette. Shape and dash patterns remain redundant so
      the lines stay distinguishable without relying on colour alone. */
@@ -133,24 +135,43 @@
   --chart-family-financing: #efb36d;
   --chart-family-other: #bdd8e5;
 
-  /* Neutral quantities and completion use their own roles. Red is reserved
-     for actions, warnings and genuinely critical states. */
-  --chart-data-primary: #176575;
+  /* Data palette: eight categorical hues in a fixed order (validated with the
+     dataviz checks: CVD-separated adjacent pairs, lightness band, >= 3:1 on
+     every surface). Assign in order, never cycle; a ninth series folds into
+     "Altro". Red stays for actions and critical states, so the brick slot is
+     last. Maps, scatter and small multiples use at most slots 1, 2 and 4. */
+  --series-1: #2f6fb5;
+  --series-2: #cc6020;
+  --series-3: #13968a;
+  --series-4: #ad8200;
+  --series-5: #c54b8c;
+  --series-6: #3e8a3a;
+  --series-7: #6d55c9;
+  --series-8: #c4453d;
+  --series-diverging-neg: #cc6020;
+  --series-diverging-mid: #c9d1d8;
+  --series-diverging-pos: #2f6fb5;
+
+  /* A single quantity is blue (series 1); maps are a blue sequential ramp.
+     Red is reserved for actions, warnings and genuinely critical states. */
+  --chart-data-primary: var(--series-1);
   --chart-data-track: #dce7ec;
-  --chart-map-1: #dbe8ed;
-  --chart-map-2: #b4ced8;
-  --chart-map-3: #7eabbc;
-  --chart-map-4: #477f94;
-  --chart-map-5: #176575;
+  --chart-map-1: #dde8f5;
+  --chart-map-2: #b3cbea;
+  --chart-map-3: #7fa6d8;
+  --chart-map-4: #4c7fc0;
+  --chart-map-5: #2a5c9c;
   --chart-progress: #526b36;
   --chart-progress-track: #e1e8d9;
 
   /* Additive part-to-whole charts only. Red stays for CTA and warnings. */
-  --chart-category-blue: #285a80;
-  --chart-category-teal: #176b65;
-  --chart-category-purple: #625675;
-  --chart-category-amber: #805b22;
-  --chart-category-green: #386848;
+  --chart-category-blue: #2a62a8;
+  --chart-category-orange: #b04a14;
+  --chart-category-teal: #0f766e;
+  --chart-category-amber: #8a6200;
+  --chart-category-magenta: #a8327a;
+  --chart-category-green: #2f7a36;
+  --chart-category-purple: #6a4fc0;
   --chart-category-slate: #405b70;
 
   /* Parliamentary groups. Hues recall the official identity of each family but
@@ -266,15 +287,27 @@
   --color-warning-bg: #302619;
   --color-warning-border: #695333;
 
-  --chart-data-primary: #65b7bf;
-  /* Neutral, lighter than the raised card (1.5:1) and 4.6:1 under the teal
-     fill: the old teal-tinted track read as part of the bar. */
+  --series-1: #5b9be6;
+  --series-2: #dd7a40;
+  --series-3: #2fb3a5;
+  --series-4: #c09620;
+  --series-5: #e070ad;
+  --series-6: #58b04f;
+  --series-7: #9a86ee;
+  --series-8: #e5675e;
+  --series-diverging-neg: #dd7a40;
+  --series-diverging-mid: #4a4f55;
+  --series-diverging-pos: #5b9be6;
+
+  --chart-data-primary: var(--series-1);
+  /* Neutral, lighter than the raised card (1.5:1) and 3.6:1 under the blue
+     fill: a tinted track read as part of the bar. */
   --chart-data-track: #3c3f42;
-  --chart-map-1: #324e59;
-  --chart-map-2: #416775;
-  --chart-map-3: #558797;
-  --chart-map-4: #70a7b6;
-  --chart-map-5: #a1cbd4;
+  --chart-map-1: #22344a;
+  --chart-map-2: #2c4a70;
+  --chart-map-3: #3b6699;
+  --chart-map-4: #5a8cc8;
+  --chart-map-5: #93bae8;
   --chart-progress: #b3c576;
   --chart-progress-track: #333924;
   --chart-country-italy: #75b4ff;
@@ -282,10 +315,12 @@
   --chart-country-germany: #baa0f2;
   --chart-country-spain: #e4ba68;
   --chart-category-blue: #88b1f5;
+  --chart-category-orange: #eba070;
   --chart-category-teal: #67c9bf;
-  --chart-category-purple: #bca0ed;
   --chart-category-amber: #e2b672;
+  --chart-category-magenta: #e58cc0;
   --chart-category-green: #87c89a;
+  --chart-category-purple: #bca0ed;
   --chart-category-slate: #9db7ca;
 
   /* Same families, raised luminance for the ink background. */

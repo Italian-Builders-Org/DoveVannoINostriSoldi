@@ -39,8 +39,8 @@
 
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend i { width: 14px; height: 8px; display: inline-block; }
-.positiveSwatch, .positiveBar { background: var(--chart-secondary); }
-.negativeSwatch, .negativeBar { background: var(--color-accent-700); }
+.positiveSwatch, .positiveBar { background: var(--series-diverging-pos); }
+.negativeSwatch, .negativeBar { background: var(--series-diverging-neg); }
 
 .balanceChart {
   list-style: none;

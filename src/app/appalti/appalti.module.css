@@ -192,12 +192,6 @@
   background: var(--chart-primary);
 }
 
-.barList li:nth-child(2) .barTrack i { background: var(--chart-secondary); }
-.barList li:nth-child(3) .barTrack i { background: var(--chart-tertiary); }
-.barList li:nth-child(4) .barTrack i { background: var(--chart-quaternary); }
-.barList li:nth-child(5) .barTrack i { background: var(--chart-quinary); }
-.barList li:nth-child(6) .barTrack i { background: var(--color-neutral-700); }
-.barList li:nth-child(7) .barTrack i { background: var(--color-neutral-400); }
 
 .barRank {
   position: absolute;

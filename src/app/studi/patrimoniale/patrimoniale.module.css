@@ -115,7 +115,7 @@
 .seg_netto { background: var(--chart-category-teal); }
 .seg_successioni { background: var(--chart-category-purple); }
 .seg_transazioni { background: var(--chart-category-blue); }
-.seg_altre { background: var(--chart-quaternary); }
+.seg_altre { background: var(--chart-context); }
 .stackLegend { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .4rem; font-size: var(--text-sm); }
 .stackLegend li { display: grid; grid-template-columns: .9rem minmax(0,1fr); gap: .5rem; align-items: baseline; }
 .stackLegend li > span:first-child { display: block; width: .9rem; height: .7rem; }

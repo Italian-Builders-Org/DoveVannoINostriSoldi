@@ -71,7 +71,7 @@
 .stack [data-tone="partial"],
 .swatch[data-tone="partial"],
 .barFill [data-tone="partial"] {
-  background: var(--chart-quaternary);
+  background: var(--chart-context);
 }
 
 .stack [data-tone="coverage"],

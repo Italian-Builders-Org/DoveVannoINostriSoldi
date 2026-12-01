@@ -271,8 +271,11 @@ test("Territori's view switch is a compact segmented control like the metric one
 test("anchors and keyboard focus never land under the sticky header and announcement band", () => {
   // «Scarica i dati» in the scorecard index scrolled under the sticky announcement band, so the
   // click landed on the band's link (core «Pagella governi 390px»); the same hides focused controls.
-  assert.match(globals, /\nhtml \{[^}]*scroll-padding-top: 84px;/);
-  assert.match(globals, /html:has\(\[data-announcement\]\) \{ scroll-padding-top: 128px; \}/);
+  // Only pages with the site header: full-screen tools size their own sticky bars and the Comune
+  // dossier tracks its sections from the top of the scroll (scripts/browser/comuni.mjs).
+  assert.match(globals, /html:has\(\.site-header\) \{ scroll-padding-top: 84px; \}/);
+  assert.match(globals, /html:has\(\.site-header\):has\(\[data-announcement\]\) \{ scroll-padding-top: 128px; \}/);
+  assert.match(globals, /@media \(max-width: 360px\) \{ \.immersive-back-short \{ display: none; \} \}/, "a 320px tool bar keeps two rows");
 });
 
 test("the Conto annuale hub table scrolls inside its own region on a phone", async () => {

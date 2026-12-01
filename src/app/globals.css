@@ -77,13 +77,14 @@
 
 html {
   scroll-behavior: smooth;
-  /* Anchors and focused controls stop below the sticky header (68px) and,
-     when present, the announcement band (44px). */
-  scroll-padding-top: 84px;
   background: var(--color-bg);
   -webkit-text-size-adjust: 100%;
 }
-html:has([data-announcement]) { scroll-padding-top: 128px; }
+/* Anchors and focused controls stop below the sticky site header (68px) and,
+   when present, the announcement band (44px). Full-screen tools have no site
+   header and size their own bars. */
+html:has(.site-header) { scroll-padding-top: 84px; }
+html:has(.site-header):has([data-announcement]) { scroll-padding-top: 128px; }
 
 body {
   --site-header-height: 68px;
@@ -711,6 +712,7 @@ main { display: block; }
   .immersive-back-label { display: none; }
   .immersive-back-short { display: inline; }
 }
+@media (max-width: 360px) { .immersive-back-short { display: none; } }
 
 .page-intro-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
 .page-intro-row > .page-intro { flex: 1 1 32rem; min-width: 0; }

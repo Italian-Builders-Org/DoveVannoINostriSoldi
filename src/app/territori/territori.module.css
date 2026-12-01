@@ -6,26 +6,7 @@
   flex-wrap: wrap;
 }
 
-.metricSelector {
-  display: inline-flex;
-  flex-wrap: wrap;
-  width: fit-content;
-  padding: 3px;
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-neutral-100);
-}
-.metricSelector a {
-  min-height: 40px;
-  padding: 10px 15px;
-  color: var(--color-neutral-700);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  text-decoration: none;
-}
-.metricSelector a[aria-current="page"] {
-  color: var(--color-selected-text);
-  background: var(--color-selected-bg);
-}
+.metricSelector { align-self: flex-start; }
 
 .viewBlock {
   display: grid;
@@ -34,30 +15,7 @@
   min-width: 0;
 }
 
-.viewSelector {
-  display: inline-flex;
-  width: fit-content;
-  padding: 3px;
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-raised);
-}
-
-.viewSelector button {
-  min-width: 96px;
-  min-height: 36px;
-  padding: 7px 14px;
-  border: 0;
-  background: transparent;
-  color: var(--color-neutral-700);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.viewSelector button[aria-selected="true"] {
-  background: var(--color-selected-bg);
-  color: var(--color-selected-text);
-}
+.viewSelector { align-self: flex-start; }
 
 .municipalityPanel {
   display: grid;
@@ -247,8 +205,8 @@
 @media (max-width: 620px) {
   .intro { align-items: stretch; }
   .coverageList dd { font-size: var(--text-xl); }
-  .viewSelector { width: 100%; }
-  .viewSelector button { flex: 1; }
+  .viewSelector { align-self: stretch; }
+  .viewSelector > button { flex: 1; }
   .municipalityFilters { grid-template-columns: minmax(0, 1fr); }
   .filterActions { justify-content: space-between; }
   .resultsSummary { display: grid; }

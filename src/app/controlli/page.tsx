@@ -175,7 +175,7 @@ export default async function ControlsPage({ searchParams }: PageProps) {
 
       <nav className={styles.yearFilter} aria-label="Filtra i controlli per anno">
         <span>Anno</span>
-        <div>
+        <div className="segmented">
           <Link href="/controlli" aria-current={selectedYear === null ? "page" : undefined}>
             Tutti
           </Link>

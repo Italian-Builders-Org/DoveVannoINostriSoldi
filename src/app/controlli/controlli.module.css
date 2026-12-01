@@ -158,6 +158,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .yearFilter > span {
@@ -168,37 +170,7 @@
   text-transform: uppercase;
 }
 
-.yearFilter > div {
-  display: inline-flex;
-  border: 1px solid var(--color-neutral-400);
-}
-
-.yearFilter a {
-  display: grid;
-  min-width: 52px;
-  min-height: 44px;
-  place-items: center;
-  padding-inline: 10px;
-  color: var(--color-neutral-700);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  transition: color 140ms var(--ease-out), background-color 140ms var(--ease-out);
-}
-
-.yearFilter a + a {
-  border-left: 1px solid var(--color-neutral-300);
-}
-
-.yearFilter a:hover {
-  color: var(--color-text);
-  background: var(--color-neutral-200);
-}
-
-.yearFilter a[aria-current="page"] {
-  color: var(--color-selected-text);
-  background: var(--color-selected-bg);
-}
+.yearFilter > .segmented { min-width: 0; }
 
 .signals article {
   display: flex;
@@ -532,15 +504,8 @@
     flex-direction: column;
   }
 
-  .yearFilter > div {
-    width: 100%;
-    overflow-x: auto;
-  }
-
-  .yearFilter a {
-    flex: 1 0 58px;
-    min-height: 44px;
-  }
+  .yearFilter > .segmented { width: 100%; }
+  .yearFilter > .segmented > a { flex: 1 0 auto; }
 
   .signalValue { font-size: var(--text-4xl); }
 

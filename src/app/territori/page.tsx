@@ -315,7 +315,7 @@ export default async function TerritoriesPage({
         <PeriodSelector activeYear={year} years={availableSiopeYears} pathname="/territori" query={{ misura: metric }} />
       </div>
 
-      <nav className={styles.metricSelector} aria-label="Misura territoriale">
+      <nav className={`segmented ${styles.metricSelector}`} aria-label="Misura territoriale">
         {(["per-abitante", "per-km2", "totale"] as const).map((value) => (
           <Link
             key={value}

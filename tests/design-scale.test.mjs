@@ -186,3 +186,22 @@ test("long pages share one «In questa pagina» index", async () => {
     assert.match(source, /In questa pagina/, page);
   }
 });
+
+test("every exclusive choice (year, metric, view) is the one global segmented control", async () => {
+  // Territori had two selector styles side by side (padded pill group and bordered tabs), and the
+  // Controlli year filter had a third copy that overflowed a 320px screen.
+  assert.match(globals, /\n\.segmented \{[^}]*overflow-x: auto;[^}]*\}/);
+  assert.match(globals, /\.segmented > :is\(\[aria-current="page"\], \[aria-selected="true"\], \[aria-pressed="true"\]\) \{[^}]*--color-selected-bg/);
+  for (const [file, marker] of [
+    ["app/territori/page.tsx", /<nav className=\{`segmented/],
+    ["app/territori/territory-view-switcher.tsx", /className=\{`segmented/],
+    ["app/controlli/page.tsx", /className="segmented"/],
+  ]) {
+    const source = await readFile(new URL(`../src/${file}`, import.meta.url), "utf8");
+    assert.match(source, marker, file);
+  }
+  for (const file of ["app/territori/territori.module.css", "app/controlli/controlli.module.css"]) {
+    const css = await readFile(new URL(`../src/${file}`, import.meta.url), "utf8");
+    assert.doesNotMatch(css, /(metricSelector|viewSelector|yearFilter)[^{]*\{[^}]*(background|padding|min-height)/, `${file} restyles its own selector`);
+  }
+});

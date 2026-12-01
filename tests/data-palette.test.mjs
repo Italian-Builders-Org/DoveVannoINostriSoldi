@@ -101,3 +101,13 @@ test("charts take their colours from the tokens, not from per-theme hex tables",
   assert.match(manovra, /spese: "var\(--series-1\)"/);
   assert.match(manovra, /down: "var\(--series-diverging-neg\)"/);
 });
+
+test("the home shows each block's data in its section colour and keeps red for the one main action", () => {
+  const pathways = fs.readFileSync(new URL("../src/components/home-pathways.tsx", import.meta.url), "utf8");
+  for (const icon of ["money", "map", "institutions"]) assert.match(pathways, new RegExp(`sectionHue\\("${icon}"\\)`), icon);
+  const previews = fs.readFileSync(new URL("../src/components/home-data-previews.tsx", import.meta.url), "utf8");
+  for (const icon of ["business", "education"]) assert.match(previews, new RegExp(`sectionHue\\("${icon}"\\)`), icon);
+  const css = fs.readFileSync(new URL("../src/components/home-pathways.module.css", import.meta.url), "utf8");
+  const cta = css.match(/\n\.primaryLink \{([^}]*)\}/)[1];
+  assert.doesNotMatch(cta, /accent/, "section links are not a second, third and fourth red call to action");
+});

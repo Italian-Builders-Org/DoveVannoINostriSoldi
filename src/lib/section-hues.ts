@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { NavIcon } from "@/lib/site-navigation";
 
 /**
@@ -14,9 +15,9 @@ export const SECTION_HUES: Record<NavIcon, string> = {
   society: "var(--series-5)",
   economy: "var(--series-4)",
   map: "var(--series-6)",
-  projects: "var(--series-7)",
-  institutions: "var(--chart-category-slate)",
-  entities: "var(--chart-category-blue)",
+  projects: "var(--chart-category-amber)",
+  institutions: "var(--series-7)",
+  entities: "var(--chart-category-slate)",
   checks: "var(--series-8)",
   assistant: "var(--series-7)",
   boards: "var(--color-neutral-700)",
@@ -24,3 +25,8 @@ export const SECTION_HUES: Record<NavIcon, string> = {
   research: "var(--chart-category-magenta)",
   news: "var(--series-2)",
 };
+
+/** Inline style that tints a block's data marks (bars, map) with a section hue. */
+export function sectionHue(icon: NavIcon): CSSProperties {
+  return { "--chart-data-primary": SECTION_HUES[icon] } as CSSProperties;
+}

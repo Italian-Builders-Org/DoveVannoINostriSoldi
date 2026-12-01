@@ -13,7 +13,7 @@ const FIRST = 1965;
 const HEIGHT = 40;
 
 function formatter(digits: number): (value: number) => string {
-  const format = new Intl.NumberFormat("it-IT", { maximumFractionDigits: digits });
+  const format = new Intl.NumberFormat("it-IT", { maximumFractionDigits: digits, useGrouping: "always" });
   return (value) => format.format(value);
 }
 const two = formatter(2);

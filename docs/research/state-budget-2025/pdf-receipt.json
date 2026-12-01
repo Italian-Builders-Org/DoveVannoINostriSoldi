@@ -7,7 +7,7 @@
   "readerPath": "src/content/reports/state-budget-reader.json",
   "pdfPath": "public/studi/bilancio-stato-2025.pdf",
   "rendering": {
-    "logoPath": "public/brand/icon-48.png",
+    "logoPath": "docs/research/state-budget-2025/pdf-logo-48.png",
     "logoSha256": "4c30c44314fd8670788b448b62fb5e650b9b75124584c85c8de26838fddee151",
     "font": "Helvetica (PDF); token del progetto sul sito",
     "layout": "continuous-flow; vector data charts; no forced case page breaks",

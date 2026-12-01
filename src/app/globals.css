@@ -188,13 +188,6 @@ nav li a { text-decoration: none; }
   object-fit: contain;
   flex: none;
 }
-/* The mark's black contour and stem vanish on the dark ground: redraw the
-   contour as a light hairline so the silhouette (and the stem) stay legible. */
-[data-theme="dark"] .brand-mark {
-  --brand-contour: color-mix(in srgb, var(--color-text) 72%, transparent);
-  filter: drop-shadow(1px 0 0 var(--brand-contour)) drop-shadow(-1px 0 0 var(--brand-contour))
-    drop-shadow(0 1px 0 var(--brand-contour)) drop-shadow(0 -1px 0 var(--brand-contour));
-}
 .brand-text { display: block; min-width: 0; overflow: hidden; }
 .brand-text strong {
   display: block;

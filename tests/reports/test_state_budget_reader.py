@@ -81,7 +81,7 @@ class ReaderTests(unittest.TestCase):
             self.assertIn(tuple(round(v,3) for v in rgb),colours)
         self.assertTrue(images);self.assertEqual(set(images),{(48,48)})
         receipt=json.loads((ROOT/builder.RECEIPT).read_text())
-        self.assertEqual(receipt['rendering']['logoSha256'],hashlib.sha256((ROOT/'public/brand/icon-48.png').read_bytes()).hexdigest())
+        self.assertEqual(receipt['rendering']['logoSha256'],hashlib.sha256((ROOT/'docs/research/state-budget-2025/pdf-logo-48.png').read_bytes()).hexdigest())
     def test_receipt_binds_reader_and_pdf(self):
         receipt=json.loads((ROOT/builder.RECEIPT).read_text())
         self.assertEqual(receipt['readerManuscriptSha256'],hashlib.sha256((ROOT/builder.CONTENT).read_bytes()).hexdigest())

@@ -71,7 +71,7 @@ class StateBudgetReportTests(unittest.TestCase):
             self.assertIn(tuple(round(value, 3) for value in rgb), colours)
         self.assertTrue(images)
         self.assertEqual(set(images), {(48, 48)})
-        logo = (ROOT / "public/brand/icon-48.png").read_bytes()
+        logo = (ROOT / "docs/research/state-budget-2025/pdf-logo-48.png").read_bytes()
         receipt = json.loads((PROOF / "pdf-receipt.json").read_text(encoding="utf-8"))
         self.assertEqual(receipt["rendering"]["logoSha256"], hashlib.sha256(logo).hexdigest())
 

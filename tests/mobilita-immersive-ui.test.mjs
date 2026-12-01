@@ -34,3 +34,9 @@ test("scelte esclusive e frecce usano i componenti del sito", () => {
     assert.doesNotMatch(source, />\s*[←→]\s*</, name);
   }
 });
+
+test("the live map draws no icons of its own: locate, follow, favourite and stop come from the site set", () => {
+  const map = readFileSync(new URL("../src/app/mappe/mobilita/_live/roma-live-map.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(map, /<svg\b/);
+  for (const name of ["locate", "navigation", "star", "bus-stop"]) assert.match(map, new RegExp(`name="${name}"|name=\\{[^}]*"${name}"`), name);
+});

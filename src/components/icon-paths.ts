@@ -141,6 +141,17 @@ export const ICON_PATHS = {
   receipt: ["M6 3.5h12v17l-3-1.75-3 1.75-3-1.75-3 1.75Z", "M9 8h6M9 11.5h6M9 15h3.5"],
   "chart-line": ["M4 4v16h16", "M7.5 15l3.5-4.5 3 2.5 4.5-6"],
   "chat-plus": [bubble, "M12 7.75v5.5M9.25 10.5h5.5"],
+  // Map controls
+  locate: [circle(12, 12, 3), circle(12, 12, 7.5), "M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"],
+  navigation: ["M12 3.5 18.5 20 12 16.25 5.5 20Z"],
+  star: ["M12 3.75l2.45 5.05 5.55.8-4 3.9.95 5.5L12 16.4 7.05 19l.95-5.5-4-3.9 5.55-.8Z"],
+  // A stop sign on its pole.
+  "bus-stop": [
+    "M7.5 3.5h9A1.5 1.5 0 0 1 18 5v7.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 12.5V5a1.5 1.5 0 0 1 1.5-1.5Z",
+    "M12 14v6.5",
+    "M9 7.5h6",
+    "M9 20.5h6",
+  ],
   alert: ["M10.7 4.75a1.5 1.5 0 0 1 2.6 0l7.4 13A1.5 1.5 0 0 1 19.4 20H4.6a1.5 1.5 0 0 1-1.3-2.25Z", "M12 9.5v4.5", "M12 16.75h.01"],
 } as const satisfies Record<string, readonly string[]>;
 

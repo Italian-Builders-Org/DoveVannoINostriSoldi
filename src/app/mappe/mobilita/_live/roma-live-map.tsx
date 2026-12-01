@@ -338,44 +338,7 @@ function FreshDot({ value }: { value: Freshness }) {
 }
 
 function StarIcon({ filled }: { filled: boolean }) {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.6l-5.1 2.7 1-5.7-4.1-4 5.7-.8z"
-        fill={filled ? "currentColor" : "none"}
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-/** Glyphs the site icon set does not have yet (locate, follow). */
-function LocalGlyph({ name }: { name: "locate" | "follow" }) {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {name === "locate" ? (
-        <>
-          <circle cx="12" cy="12" r="3.2" />
-          <circle cx="12" cy="12" r="7.5" />
-          <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
-        </>
-      ) : (
-        <path d="M12 3l7 17-7-4-7 4z" />
-      )}
-    </svg>
-  );
+  return <Icon name="star" size={18} fill={filled ? "currentColor" : "none"} />;
 }
 
 export function RomaLiveMap() {
@@ -1546,7 +1509,7 @@ export function RomaLiveMap() {
               Vicino a te
             </h2>
             <button type="button" className="btn btn-secondary" onClick={locate} disabled={locating === "pending"}>
-              <LocalGlyph name="locate" />
+              <Icon name="locate" size={18} />
               {locating === "pending" ? "Ricerca…" : userPosition ? "Aggiorna" : "Usa la mia posizione"}
             </button>
           </div>
@@ -2192,10 +2155,7 @@ function DelayChip({ delay }: { delay: number | null | undefined }) {
 function StopGlyph() {
   return (
     <span className={styles.stopGlyph} aria-hidden="true">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-        <rect x="6" y="3" width="12" height="11" rx="2" />
-        <path d="M12 14v7M9 7h6" />
-      </svg>
+      <Icon name="bus-stop" size={16} />
     </span>
   );
 }
@@ -2324,7 +2284,7 @@ function VehiclePanel({
 
       <div className={styles.actionsRow}>
         <button type="button" className={`btn btn-secondary ${styles.toggleButton}`} aria-pressed={follow} onClick={onFollow}>
-          <LocalGlyph name="follow" />
+          <Icon name="navigation" size={18} />
           {follow ? "Lo stai seguendo" : "Segui sulla mappa"}
         </button>
         <button type="button" className="btn btn-secondary" onClick={onCopy}>

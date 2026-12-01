@@ -4,18 +4,12 @@
   align-self: stretch;
   min-height: 0;
   overflow: hidden;
-  --live-fresh: #1f8a4c;
-  --live-aging: #c58a12;
-  --live-stale: #8a949e;
-  --live-accent: #b42332;
+  /* Same colours as the canvas markers (see resolveColors): vehicles are the
+     data blue, the selected line is the selection ink. */
+  --live-vehicle: var(--chart-data-primary);
+  --live-stale: var(--color-neutral-500);
+  --live-accent: var(--color-text);
   --live-panel-bg: color-mix(in srgb, var(--color-raised) 96%, transparent);
-}
-
-:global([data-theme="dark"]) .shell {
-  --live-fresh: #5fd18f;
-  --live-aging: #e9bc68;
-  --live-stale: #8a949e;
-  --live-accent: #ff7a6b;
 }
 
 .mapArea {
@@ -42,9 +36,10 @@
 }
 
 .mapArea :global(.maplibregl-ctrl-group) {
+  border: 1px solid var(--color-neutral-400);
   border-radius: 0;
   overflow: hidden;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-sm);
   background: var(--color-raised);
 }
 
@@ -53,17 +48,31 @@
   height: 36px;
 }
 
+.mapArea :global(.maplibregl-ctrl-attrib-button:focus-visible),
+.mapArea :global(.maplibregl-ctrl-group button:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+
+/* Touch screens: map buttons are 44px targets like every other control. */
+@media (max-width: 899px), (pointer: coarse) {
+  .mapArea :global(.maplibregl-ctrl-group button) {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 :global([data-theme="dark"]) .mapArea :global(.maplibregl-ctrl-group button .maplibregl-ctrl-icon) {
   filter: invert(1);
 }
 
 :global([data-theme="dark"]) .mapArea :global(.maplibregl-ctrl-attrib) {
-  background: color-mix(in srgb, #16191d 80%, transparent);
-  color: #c9d0d8;
+  background: color-mix(in srgb, var(--color-raised) 85%, transparent);
+  color: var(--color-neutral-700);
 }
 
 :global([data-theme="dark"]) .mapArea :global(.maplibregl-ctrl-attrib a) {
-  color: #c9d0d8;
+  color: var(--color-neutral-700);
 }
 
 .mapArea :global(.maplibregl-ctrl-scale) {
@@ -173,7 +182,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    max-height: 168px;
+    max-height: 184px;
     border-radius: 0;
     border-bottom: 0;
   }
@@ -216,7 +225,7 @@
 
   .mapArea :global(.maplibregl-ctrl-bottom-right),
   .mapArea :global(.maplibregl-ctrl-bottom-left) {
-    bottom: 168px;
+    bottom: 184px;
   }
 
   .shell:has(.panel[data-selected="true"]) .mapArea :global(.maplibregl-ctrl-bottom-right),
@@ -234,7 +243,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 22px;
+  height: 44px;
   border: 0;
   background: transparent;
   cursor: pointer;
@@ -257,7 +266,7 @@
 
 @media (max-width: 899px) {
   .panelHeader {
-    padding-top: 2px;
+    padding-top: 0;
   }
 }
 
@@ -288,9 +297,10 @@
   background: var(--live-stale);
 }
 
+/* The feed status is a system state (live, late, stopped), not data. */
 .status[data-freshness="fresh"] .pulse,
 .status[data-freshness="unknown"] .pulse {
-  background: var(--live-fresh);
+  background: var(--color-positive);
 }
 
 .status[data-freshness="fresh"] .pulse::after {
@@ -298,13 +308,13 @@
   position: absolute;
   inset: -4px;
   border-radius: 50%;
-  border: 2px solid var(--live-fresh);
+  border: 2px solid var(--color-positive);
   opacity: 0;
   animation: pulse 2s var(--ease-out) infinite;
 }
 
 .status[data-freshness="aging"] .pulse {
-  background: var(--live-aging);
+  background: var(--color-warning);
 }
 
 @keyframes pulse {
@@ -338,9 +348,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 46px;
-  padding: 0 6px 0 12px;
-  border: 1.5px solid var(--color-neutral-300);
+  min-height: 48px;
+  padding: 0 0 0 var(--space-3);
+  border: 1px solid var(--color-neutral-400);
   border-radius: 0;
   background: var(--color-raised);
   color: var(--color-neutral-600);
@@ -354,7 +364,7 @@
 .searchBox input {
   flex: 1 1 auto;
   min-width: 0;
-  height: 42px;
+  height: 46px;
   border: 0;
   outline: none;
   background: transparent;
@@ -431,17 +441,13 @@
   height: 26px;
   padding: 0 8px;
   border-radius: 0;
-  border: 1.5px solid var(--live-accent);
-  background: var(--live-accent);
-  color: #fff;
+  border: 1.5px solid var(--color-selected-bg);
+  background: var(--color-selected-bg);
+  color: var(--color-selected-text);
   font-weight: 600;
   font-size: var(--text-sm);
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
-}
-
-:global([data-theme="dark"]) .lineBadge {
-  color: #1a0d0b;
 }
 
 .lineBadge[data-size="sm"] {
@@ -482,9 +488,9 @@
 .lineChip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 4px 10px 4px 5px;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
   border: 1px solid var(--color-neutral-300);
   border-radius: 0;
   background: var(--color-raised);
@@ -494,8 +500,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-.lineChip:hover {
-  border-color: var(--color-neutral-500);
+@media (hover: hover) and (pointer: fine) {
+  .lineChip:hover {
+    border-color: var(--color-neutral-500);
+    background: var(--color-neutral-100);
+  }
 }
 
 .resultList,
@@ -581,13 +590,15 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: var(--live-fresh);
+  background: var(--live-vehicle);
   flex: 0 0 auto;
 }
 
+/* Same fill as the markers: older positions are drawn lighter (alpha 0.72),
+   stale ones as a dashed outline. */
 .freshDot[data-freshness="aging"],
 .freshDot[data-freshness="unknown"] {
-  background: var(--live-aging);
+  opacity: 0.72;
 }
 
 .freshDot[data-freshness="stale"] {
@@ -619,8 +630,8 @@
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -628,28 +639,30 @@
   cursor: pointer;
 }
 
-.iconButton:hover {
-  background: var(--color-neutral-100);
+@media (hover: hover) and (pointer: fine) {
+  .iconButton:hover {
+    color: var(--color-text);
+    background: var(--color-neutral-200);
+  }
 }
 
 .iconButton[data-active="true"] {
-  color: #c58a12;
+  color: var(--color-text);
 }
 
+/* Direction choice: the global segmented look, but equal segments that
+   ellipsise long headsigns instead of scrolling. */
 .segmented {
   display: flex;
-  gap: 4px;
-  padding: 3px;
-  border-radius: 0;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-divider);
+  border: 1px solid var(--color-neutral-400);
+  background: var(--color-raised);
 }
 
 .segmented button {
   flex: 1 1 0;
   min-width: 0;
-  min-height: 36px;
-  padding: 4px 8px;
+  min-height: 44px;
+  padding: 0 var(--space-2);
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -662,10 +675,17 @@
   white-space: nowrap;
 }
 
+.segmented button + button {
+  border-left: 1px solid var(--color-neutral-300);
+}
+
 .segmented button[aria-pressed="true"] {
-  background: var(--color-raised);
-  color: var(--color-text);
-  box-shadow: var(--shadow-sm);
+  background: var(--color-selected-bg);
+  color: var(--color-selected-text);
+}
+
+.segmented button:focus-visible {
+  outline-offset: -3px;
 }
 
 .actionsRow {
@@ -674,37 +694,8 @@
   gap: 8px;
 }
 
-.ghostButton,
-.primaryButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 6px 12px;
-  border-radius: 0;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.ghostButton {
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-raised);
-  color: var(--color-text);
-}
-
-.ghostButton:disabled {
-  opacity: 0.6;
-  cursor: progress;
-}
-
-.primaryButton {
-  border: 1.5px solid var(--color-text);
-  background: var(--color-raised);
-  color: var(--color-text);
-}
-
-.primaryButton[aria-pressed="true"] {
+.toggleButton[aria-pressed="true"] {
+  border-color: var(--color-selected-bg);
   background: var(--color-selected-bg);
   color: var(--color-selected-text);
 }
@@ -736,9 +727,10 @@
 
 .passedToggle {
   justify-self: start;
+  min-height: 44px;
   border: 0;
   background: transparent;
-  padding: 2px 0;
+  padding: 0;
   color: var(--color-neutral-600);
   font-size: var(--text-sm);
   text-decoration: underline;
@@ -811,8 +803,8 @@
 .timeline button {
   display: block;
   width: 100%;
-  min-height: 34px;
-  padding: 6px 4px;
+  min-height: 44px;
+  padding: var(--space-1);
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -908,37 +900,6 @@
 
 /* ---- Realtime extras: delays, ETAs, coverage, stop board ---- */
 
-.colorToggle {
-  display: inline-flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 0;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-divider);
-}
-
-.colorToggle button {
-  min-height: 28px;
-  padding: 2px 10px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-neutral-700);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.colorToggle button[aria-pressed="true"] {
-  background: var(--color-selected-bg);
-  color: var(--color-selected-text);
-}
-
-.colorToggle button:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 1px;
-}
-
 .legend {
   align-items: center;
 }
@@ -977,9 +938,9 @@
 }
 
 .delayChip[data-bucket="ontime"] {
-  color: var(--live-fresh);
-  border-color: color-mix(in srgb, var(--live-fresh) 40%, transparent);
-  background: color-mix(in srgb, var(--live-fresh) 10%, transparent);
+  color: var(--color-positive);
+  border-color: var(--color-positive-border);
+  background: var(--color-positive-bg);
 }
 
 .delayChip[data-bucket="late"] {
@@ -995,14 +956,11 @@
   background: var(--color-critical-bg);
 }
 
+/* Text stays in a text colour; the band colour only tints border and fill. */
 .delayChip[data-bucket="early"] {
-  color: #2563eb;
-  border-color: color-mix(in srgb, #2563eb 35%, transparent);
-  background: color-mix(in srgb, #2563eb 8%, transparent);
-}
-
-:global([data-theme="dark"]) .delayChip[data-bucket="early"] {
-  color: #93c5fd;
+  color: var(--color-text);
+  border-color: color-mix(in srgb, var(--series-1) 50%, transparent);
+  background: color-mix(in srgb, var(--series-1) 12%, transparent);
 }
 
 .delayLine {
@@ -1078,6 +1036,9 @@
 
 .badgeButton {
   display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
   padding: 2px;
   border: 0;
   border-radius: 0;
@@ -1116,8 +1077,8 @@
 }
 
 .linkButton {
-  min-height: 32px;
-  padding: 4px 6px;
+  min-height: 44px;
+  padding: 0 var(--space-1);
   border: 0;
   background: transparent;
   color: var(--color-text);
@@ -1195,22 +1156,26 @@
   }
 }
 
+/* Two global segmented controls, side by side; they wrap under each other
+   when a phone is too narrow for both. */
 .mapControls {
   position: absolute;
   z-index: 4;
   top: 14px;
   right: 14px;
   display: flex;
-  gap: 6px;
-  padding: 5px;
-  border-radius: 0;
-  background: var(--live-panel-bg);
-  border: 1px solid var(--color-neutral-300);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  max-width: calc(100% - 28px);
+}
+
+.mapControls > :global(.segmented) {
   box-shadow: var(--shadow-sm);
 }
 
 .legend {
-  top: 62px;
+  top: 66px;
 }
 
 .legend:not(:has(> span > span)) {
@@ -1219,10 +1184,10 @@
 
 @media (max-width: 899px) {
   .mapControls {
-    top: 10px;
-    right: 10px;
+    top: var(--space-2);
+    right: var(--space-2);
     left: auto;
-    padding: 4px;
+    max-width: calc(100% - 16px);
   }
 
   .legend {
@@ -1230,8 +1195,7 @@
   }
 }
 
-/* Solid surfaces: markers must not show through the controls or legend. */
-.mapControls,
+/* Solid surfaces: markers must not show through the legend. */
 .legend {
   background: var(--color-raised);
   backdrop-filter: none;

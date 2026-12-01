@@ -6,6 +6,7 @@ import { MOBILITA_MAP_EXPLORER_PATH } from "@/lib/site";
 import { MobilitaCrumb, MobilitaLiveSwitch, MobilitaSkipLink, MobilitaViewBody } from "./mobilita-views";
 import styles from "./mobilita.module.css";
 import { BrandMark } from "@/components/brand-mark";
+import { Icon } from "@/components/icons";
 
 export const metadata: Metadata = {
   title: "Mappa della mobilità",
@@ -38,18 +39,19 @@ export default function MobilitaMapPage() {
             href="/"
             aria-label="DoveVannoINostriSoldi, pagina iniziale"
           >
-            <BrandMark />DVNS
+            <BrandMark />
+            <span className={styles.brandWord}>DVNS</span>
           </Link>
           <span className={styles.brandSeparator} aria-hidden="true" />
           <p className={styles.brandTitle}>
-            Mobilità
+            <span className={styles.brandSection}>Mobilità</span>
             <MobilitaCrumb />
           </p>
         </div>
         <div className={styles.immersiveActions}>
           <MobilitaLiveSwitch />
           <details className={styles.sourcesDisclosure}>
-            <summary>Fonti e limiti</summary>
+            <summary className="header-action">Fonti e limiti</summary>
             <div className={styles.sourcesPanel}>
               <h2>Cosa misura questa mappa</h2>
               <h3>Velocità programmate</h3>
@@ -81,15 +83,20 @@ export default function MobilitaMapPage() {
               <p>Cartografia live © OpenStreetMap, tile OpenFreeMap.</p>
             </div>
           </details>
+        </div>
+        {/* Theme and exits: on phones they share the brand row, so the two
+            text actions below get the full width without overflowing. */}
+        <div className={styles.immersiveUtilities}>
           <ThemeToggle />
-          <Link className={`${styles.immersiveHomeLink} ${styles.hideOnPhone}`} href="/#maps-title" scroll>
+          <Link className={`header-action ${styles.immersiveLink} ${styles.hideOnPhone}`} href="/#maps-title" scroll>
             Mappe
           </Link>
           <Link
-            className={styles.immersiveHomeLink}
+            className={`header-action ${styles.immersiveLink} ${styles.homeLink}`}
             href="/"
             aria-label="Torna al sito DoveVannoINostriSoldi"
           >
+            <Icon name="home" size={20} className={styles.homeIcon} />
             <span className={styles.homeLinkLabel}>Torna al sito</span>
           </Link>
         </div>

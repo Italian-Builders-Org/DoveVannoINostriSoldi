@@ -333,6 +333,64 @@ async function openMobilitaFontiPanel(page) {
   });
 }
 
+// Phone layout of the immersive tool: every control in the bar, on the map
+// and in the visible part of the sheet is a 44px target inside the viewport,
+// and map controls never cover each other or the sheet.
+async function assertTouchLayout(page, { live }) {
+  const report = await page.evaluate((isLive) => {
+    const visible = (el) => {
+      const r = el.getBoundingClientRect();
+      const s = getComputedStyle(el);
+      return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none";
+    };
+    const box = (el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+    };
+    const name = (el) => (el.getAttribute("aria-label") || el.textContent || el.className || el.tagName).trim().slice(0, 40);
+    const problems = [];
+    const header = document.querySelector('[data-immersive-page="mobilita"] > header');
+    for (const el of header.querySelectorAll("a, summary, button")) {
+      if (!visible(el) || el.closest("details:not([open]) > div")) continue;
+      const r = box(el);
+      if (r.left < -1 || r.right > innerWidth + 1) problems.push(`fuori schermo: ${name(el)} ${Math.round(r.left)}-${Math.round(r.right)}`);
+      if (r.height < 44 || r.width < 44) problems.push(`bersaglio piccolo: ${name(el)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+    }
+    if (isLive) {
+      const aside = document.querySelector("aside");
+      const sheet = box(aside);
+      const groups = [...document.querySelectorAll('[aria-label="Prospettiva della mappa"], [aria-label="Colore dei mezzi"]')];
+      for (const group of groups) {
+        if (!group.classList.contains("segmented")) problems.push(`controllo non .segmented: ${name(group)}`);
+      }
+      const mapControls = [...groups, ...document.querySelectorAll(".maplibregl-ctrl-group")].filter(visible);
+      const targets = [
+        ...groups.flatMap((g) => [...g.querySelectorAll("button")]),
+        ...document.querySelectorAll(".maplibregl-ctrl-group button"),
+        ...[...aside.querySelectorAll("button, input, a")].filter((el) => {
+          const r = box(el);
+          return r.top >= sheet.top && r.bottom <= Math.min(sheet.bottom, innerHeight);
+        }),
+      ].filter(visible);
+      for (const el of targets) {
+        const r = box(el);
+        if (r.height < 44) problems.push(`bersaglio piccolo: ${name(el)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+      }
+      const overlaps = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+      for (let i = 0; i < mapControls.length; i += 1) {
+        const a = box(mapControls[i]);
+        if (overlaps(a, sheet)) problems.push(`controllo sopra il pannello: ${name(mapControls[i])}`);
+        for (let j = i + 1; j < mapControls.length; j += 1) {
+          if (overlaps(a, box(mapControls[j]))) problems.push(`controlli sovrapposti: ${name(mapControls[i])} / ${name(mapControls[j])}`);
+        }
+        if (a.left < 0 || a.right > innerWidth + 1) problems.push(`controllo fuori schermo: ${name(mapControls[i])}`);
+      }
+    }
+    return problems;
+  }, live);
+  assert.deepEqual(report, [], `layout touch: ${report.join(" | ")}`);
+}
+
 async function waitForViewerFrame(page) {
   const frame = await page.waitForFrame(
     (candidate) => candidate.url().includes("/mappe/mobilita/explorer/"),
@@ -456,6 +514,30 @@ try {
       );
     },
   });
+
+  for (const width of [390, 320]) {
+    await runScenario(browser, {
+      suite: "mappe-mobilita",
+      label: `Barra e controlli touch ${width}px`,
+      pathname: "/mappe/mobilita",
+      width,
+      readySelector: "header details > summary",
+      requestMocks: [romaLiveMock(), romaArrivalsMock(), romaPunctualityMock(), OFFLINE_TILEJSON, OFFLINE_TILES],
+      expectedFailure: expectedLiveAbort,
+      async validate(page) {
+        await page.waitForFunction(() => document.querySelector("header details > summary")?.offsetParent !== null);
+        await assertTouchLayout(page, { live: false });
+        await openRomaLive(page);
+        await page.waitForFunction(
+          () => /In diretta · 1 autobus/.test(document.querySelector("aside")?.textContent ?? ""),
+          { timeout: 30_000 },
+        );
+        await page.waitForSelector(".maplibregl-ctrl-group button", { timeout: 30_000 });
+        await assertTouchLayout(page, { live: true });
+        await page.screenshot({ path: path.join(output, `mobilita-touch-${width}.png`), fullPage: false });
+      },
+    });
+  }
 
   for (const width of [390, 1280]) {
     const mock = romaLiveMock();

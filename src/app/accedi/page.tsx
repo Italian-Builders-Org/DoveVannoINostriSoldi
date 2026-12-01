@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { BrandMark } from "@/components/brand-mark";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -45,13 +45,7 @@ export default async function AccediPage() {
         <div className={styles.chromeRight}>
           <ThemeToggle />
           <strong className={styles.product}>
-            <Image
-              className={styles.mark}
-              src="/brand/dvns-mark-transparent.png"
-              alt=""
-              width={22}
-              height={22}
-            />
+            <BrandMark className={styles.mark} size={24} />
             DVNS Boards
           </strong>
         </div>

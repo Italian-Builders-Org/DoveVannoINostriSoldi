@@ -216,7 +216,7 @@ def make_pdf(report: dict, target: Path) -> dict:
     def markup(text, style='body'): return Paragraph(text,styles[style])
     source_numbers={s['id']:i+1 for i,s in enumerate(report['sources'])}
     def refs(ids): return markup('Fonti: '+', '.join(f'<link href="#source-{s}">[{source_numbers[s]}]</link>' for s in ids)+'.','small')
-    logo=ROOT/'public/brand/icon-48.png'
+    logo=ROOT/'docs/research/state-budget-2025/pdf-logo-48.png'
     if not logo.is_file(): raise ValueError('Missing original DVNS logo')
     class ReportCanvas(Canvas):
         def __init__(self,*args,**kwargs):
@@ -417,7 +417,7 @@ def make_pdf(report: dict, target: Path) -> dict:
     story.extend([p('Prove della prima analisi','h3'),markup(f'<link href="{report["legacyEvidenceUrl"]}">Archivio congelato: input, estratti, ricevute e calcoli della prima analisi.</link>','small')])
     def page(canvas, document):canvas.header(document)
     doc.build(story,onFirstPage=page,onLaterPages=page,canvasmaker=ReportCanvas)
-    return {'logoPath':'public/brand/icon-48.png','logoSha256':hashlib.sha256(logo.read_bytes()).hexdigest(),
+    return {'logoPath':'docs/research/state-budget-2025/pdf-logo-48.png','logoSha256':hashlib.sha256(logo.read_bytes()).hexdigest(),
             'font':'Helvetica (PDF); token del progetto sul sito','layout':'continuous-flow; vector data charts; no forced case page breaks',
             'palette':{'ink':'#182b3a','teal':'#176575','accent':'#b42332','paper':'#f3f5f7'}}
 

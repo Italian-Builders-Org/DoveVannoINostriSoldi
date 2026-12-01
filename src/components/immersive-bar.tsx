@@ -34,7 +34,7 @@ export function ImmersiveBar({ map, crumb, tools, actions, sourcesTitle, sources
       <div className="immersive-bar-brand">
         {/* Hard navigation: a soft one from an immersive shell can leave the site without its menu. */}
         <SitePageLink className="immersive-bar-home" href="/" aria-label="DoveVannoINostriSoldi, pagina iniziale">
-          <BrandMark />
+          <BrandMark className="immersive-brand-mark" size={36} />
           <span className="immersive-bar-word" aria-hidden="true">DVNS</span>
         </SitePageLink>
         <span className="immersive-bar-rule" aria-hidden="true" />

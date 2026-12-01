@@ -43,6 +43,7 @@ function explorerHref(query: ExplorerQuery, page: number): string {
   if (query.group) params.set("gruppo", query.group);
   if (query.outcome) params.set("esito", query.outcome);
   if (query.municipality) params.set("comune", "1");
+  if (query.article !== null) params.set("articolo", String(query.article));
   if (page > 1) params.set("pagina", String(page));
   const search = params.toString();
   return `${PAGE_PATH}${search ? `?${search}` : ""}#elenco`;
@@ -138,7 +139,7 @@ export default async function ManovraEmendamentiPage({ searchParams }: { searchP
   }
   const { act, source, deputiesSource, municipalitiesSource, view } = data;
   const { totals, municipalities, spending, signatures, identical } = view;
-  const query = parseExplorerQuery(params, new Set(data.groups.map((group) => group.id)));
+  const query = parseExplorerQuery(params, new Set(data.groups.map((group) => group.id)), new Set(data.articles));
   const result = queryAmendments(data.rows, query);
   const filtering = isExplorerQueryActive(query);
   const coverageBy = Object.fromEntries(view.coverage.map((row) => [row.key, row.amendments]));
@@ -711,6 +712,15 @@ export default async function ManovraEmendamentiPage({ searchParams }: { searchP
                 <option value="">Tutti gli esiti</option>
                 {Object.entries(EXPLORER_OUTCOMES).map(([value, label]) => (
                   <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Articolo del disegno di legge</span>
+              <select name="articolo" defaultValue={query.article === null ? "" : String(query.article)}>
+                <option value="">Tutti gli articoli</option>
+                {data.articles.map((article) => (
+                  <option key={article} value={String(article)}>Art. {article}</option>
                 ))}
               </select>
             </label>

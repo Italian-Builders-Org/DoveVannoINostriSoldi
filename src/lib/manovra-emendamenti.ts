@@ -727,6 +727,8 @@ export type ExplorerRow = {
   id: string;
   url: string;
   section: string;
+  /** Articolo aggiuntivo: propone una norma nuova dopo l'articolo, non lo modifica. */
+  additional: boolean;
   title: string | null;
   proponentName: string;
   groupId: string | null;
@@ -765,6 +767,7 @@ export function buildExplorerRows(snapshot: EmendamentiSnapshot): ExplorerRow[] 
       id: amendment.id,
       url: amendmentUrl(snapshot, amendment.id),
       section: amendment.section,
+      additional: amendment.additionalArticle,
       title: amendment.title,
       proponentName: proponent.name,
       groupId: proponent.groupId,
@@ -780,12 +783,53 @@ export function buildExplorerRows(snapshot: EmendamentiSnapshot): ExplorerRow[] 
   });
 }
 
-export type ExplorerQuery = { q: string; group: string; outcome: ExplorerOutcome | ""; municipality: boolean; page: number };
+export type ExplorerQuery = { q: string; group: string; outcome: ExplorerOutcome | ""; municipality: boolean; article: number | null; page: number };
+
+const ARTICLE_SECTION = /^Art\. (\d{1,3})$/u;
+
+/** Numero dell'articolo del ddl per le sezioni «Art. N»; null per le tabelle. */
+export function sectionArticle(section: string): number | null {
+  const match = ARTICLE_SECTION.exec(section);
+  return match ? Number(match[1]) : null;
+}
+
+/** Articoli che hanno almeno una proposta: il filtro dell'URL accetta solo questi. */
+export function explorerArticles(rows: readonly ExplorerRow[]): ReadonlySet<number> {
+  const out = new Set<number>();
+  for (const row of rows) {
+    const article = sectionArticle(row.section);
+    if (article !== null) out.add(article);
+  }
+  return new Set([...out].sort((a, b) => a - b));
+}
+
+export type ArticleCount = { total: number; modifying: number; additional: number; inadmissible: number };
+
+/**
+ * Proposte per articolo. Gli articoli aggiuntivi sono contati con l'articolo dopo il
+ * quale chiedono di essere inseriti, come nel fascicolo, ma restano separati da quelle
+ * che modificano l'articolo. Un articolo senza proposte non ha riga: non diventa zero.
+ */
+export function amendmentsByArticle(rows: readonly ExplorerRow[]): Map<number, ArticleCount> {
+  const out = new Map<number, ArticleCount>();
+  for (const row of rows) {
+    const article = sectionArticle(row.section);
+    if (article === null) continue;
+    const count = out.get(article) ?? { total: 0, modifying: 0, additional: 0, inadmissible: 0 };
+    count.total += 1;
+    if (row.additional) count.additional += 1;
+    else count.modifying += 1;
+    if (row.outcome === "inammissibile") count.inadmissible += 1;
+    out.set(article, count);
+  }
+  return out;
+}
 
 /** Legge i parametri dell'URL: valori sconosciuti o fuori misura tornano al default, mai un errore. */
 export function parseExplorerQuery(
   params: Record<string, string | string[] | undefined>,
   groupIds: ReadonlySet<string>,
+  articles: ReadonlySet<number> = new Set(),
 ): ExplorerQuery {
   const one = (key: string) => {
     const value = params[key];
@@ -798,12 +842,13 @@ export function parseExplorerQuery(
     group: groupIds.has(one("gruppo")) ? one("gruppo") : "",
     outcome: outcome in EXPLORER_OUTCOMES ? (outcome as ExplorerOutcome) : "",
     municipality: one("comune") === "1",
+    article: /^\d{1,3}$/u.test(one("articolo")) && articles.has(Number(one("articolo"))) ? Number(one("articolo")) : null,
     page: Number.isSafeInteger(page) && page >= 1 && page <= 10_000 ? page : 1,
   };
 }
 
 export function isExplorerQueryActive(query: ExplorerQuery): boolean {
-  return query.q !== "" || query.group !== "" || query.outcome !== "" || query.municipality || query.page > 1;
+  return query.q !== "" || query.group !== "" || query.outcome !== "" || query.municipality || query.article !== null || query.page > 1;
 }
 
 export function queryAmendments(rows: readonly ExplorerRow[], query: ExplorerQuery) {
@@ -811,6 +856,7 @@ export function queryAmendments(rows: readonly ExplorerRow[], query: ExplorerQue
   const matches = rows.filter((row) => {
     if (query.group !== "" && row.groupId !== query.group) return false;
     if (query.municipality && row.municipalities.length === 0) return false;
+    if (query.article !== null && row.section !== `Art. ${query.article}`) return false;
     if (query.outcome === "copertura" && !(row.outcome === "inammissibile" && row.reason !== "estraneita_materia")) return false;
     if (query.outcome === "materia" && row.reason !== "estraneita_materia") return false;
     if (query.outcome !== "" && query.outcome !== "copertura" && query.outcome !== "materia" && row.outcome !== query.outcome) return false;

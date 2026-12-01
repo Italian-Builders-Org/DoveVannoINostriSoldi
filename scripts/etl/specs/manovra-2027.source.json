@@ -1,0 +1,2653 @@
+{
+  "version": "manovra-2027-ac3174bis-2026-12-01",
+  "observedAt": "2026-12-01",
+  "act": {
+    "id": "A.C. 3174-bis",
+    "title": "Bilancio di previsione dello Stato per l'anno finanziario 2027 e bilancio pluriennale per il triennio 2027-2029",
+    "url": "https://www.camera.it/leg19/126?leg=19&idDocumento=3174-bis",
+    "articles": 157,
+    "articlesPhrase": "si compone di 157 articoli",
+    "articlesArtefact": "misure"
+  },
+  "artefacts": {
+    "sintesi": {
+      "path": ".cache/manovra-2027/locked/camera-dossier-ID0016b.pdf",
+      "sha256": "7995ef15d77fae97ff66faaaa02fe67dcf786a1569bac4142816ea818f6e3106",
+      "url": "https://documenti.camera.it/leg19/dossier/Pdf/ID0016b.pdf",
+      "pages": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "misure": {
+      "path": ".cache/manovra-2027/locked/camera-dossier-ID0016a.pdf",
+      "sha256": "b28694c677da58504a8e0e9110113d54c129a5f5513e1e24d8e3b970c6ad5ea5",
+      "url": "https://documenti.camera.it/leg19/dossier/Pdf/ID0016a.pdf"
+    },
+    "atto": {
+      "path": ".cache/manovra-2027/locked/camera-ac-3174-bis.html",
+      "sha256": "e62af62dfb7bf428484c99d001cb0166bac0e66fe1ab7d0766042313419bf00a",
+      "url": "https://www.camera.it/leg19/126?leg=19&idDocumento=3174-bis"
+    }
+  },
+  "sources": [
+    {
+      "id": "sintesi",
+      "label": "Camera dei deputati, Servizio Studi: «Il disegno di legge di bilancio 2027 (A.C. 3174-bis)», dossier di sintesi",
+      "owner": "Camera dei deputati",
+      "url": "https://documenti.camera.it/leg19/dossier/Pdf/ID0016b.pdf",
+      "license": "Riproducibile citando la fonte (nota del dossier)"
+    },
+    {
+      "id": "misure",
+      "label": "Camera dei deputati, Servizio Studi: «Legge di bilancio 2027 - Le principali misure per politiche pubbliche» (9 novembre 2026)",
+      "owner": "Camera dei deputati",
+      "url": "https://documenti.camera.it/leg19/dossier/Pdf/ID0016a.pdf",
+      "license": "Riproducibile citando la fonte (nota del dossier)"
+    },
+    {
+      "id": "atto",
+      "label": "Camera dei deputati, scheda dell'atto A.C. 3174-bis (iter)",
+      "owner": "Camera dei deputati",
+      "url": "https://www.camera.it/leg19/126?leg=19&idDocumento=3174-bis",
+      "license": "Dati pubblici della Camera dei deputati"
+    }
+  ],
+  "series": [
+    {
+      "id": "pilNominale",
+      "group": "macro",
+      "label": "PIL nominale tendenziale",
+      "unit": "mld",
+      "artefact": "sintesi",
+      "page": "p. 6",
+      "phrase": "PIL nominale tendenziale 2.393,6 mld €",
+      "points": [
+        {
+          "year": 2027,
+          "value": 2393.6,
+          "text": "2.393,6"
+        }
+      ]
+    },
+    {
+      "id": "crescitaProgrammatica",
+      "group": "macro",
+      "label": "Crescita del PIL reale con la manovra (programmatica)",
+      "unit": "pct",
+      "artefact": "sintesi",
+      "page": "p. 6",
+      "phrase": "programmatico dell’1% nel 2026, dello 0,8% nel 2027, dello 0,9% nel 2028 e dello 0,8% nel 2029",
+      "points": [
+        {
+          "year": 2026,
+          "value": 1.0,
+          "text": "1%"
+        },
+        {
+          "year": 2027,
+          "value": 0.8,
+          "text": "0,8%"
+        },
+        {
+          "year": 2028,
+          "value": 0.9,
+          "text": "0,9%"
+        },
+        {
+          "year": 2029,
+          "value": 0.8,
+          "text": "0,8%"
+        }
+      ]
+    },
+    {
+      "id": "crescitaTendenziale",
+      "group": "macro",
+      "label": "Crescita del PIL reale senza la manovra (tendenziale)",
+      "unit": "pct",
+      "artefact": "sintesi",
+      "page": "p. 6",
+      "phrase": "+0,6% PIL reale a legislazione vigente; +0,8% nel 2028 e nel 2029",
+      "points": [
+        {
+          "year": 2027,
+          "value": 0.6,
+          "text": "+0,6%"
+        },
+        {
+          "year": 2028,
+          "value": 0.8,
+          "text": "+0,8%"
+        },
+        {
+          "year": 2029,
+          "value": 0.8,
+          "text": "+0,8%"
+        }
+      ]
+    },
+    {
+      "id": "impattoPil",
+      "group": "macro",
+      "label": "Effetto della manovra sul PIL reale",
+      "unit": "pct",
+      "artefact": "sintesi",
+      "page": "p. 6",
+      "phrase": "è pari al +0,28% nel 2027, al +0,12% nel 2028 e al +0,05% nel 2029",
+      "points": [
+        {
+          "year": 2027,
+          "value": 0.28,
+          "text": "+0,28%"
+        },
+        {
+          "year": 2028,
+          "value": 0.12,
+          "text": "+0,12%"
+        },
+        {
+          "year": 2029,
+          "value": 0.05,
+          "text": "+0,05%"
+        }
+      ]
+    },
+    {
+      "id": "inflazione",
+      "group": "macro",
+      "label": "Inflazione IPCA",
+      "unit": "pct",
+      "artefact": "misure",
+      "page": "p. 1",
+      "phrase": "dopo il +3,0% previsto per il 2026, la crescita dei prezzi al consumo scenderà al +2,3% nel 2027, al +1,6% nel 2028 e si assesterà al +1,8% nel 2029",
+      "points": [
+        {
+          "year": 2026,
+          "value": 3.0,
+          "text": "+3,0%"
+        },
+        {
+          "year": 2027,
+          "value": 2.3,
+          "text": "+2,3%"
+        },
+        {
+          "year": 2028,
+          "value": 1.6,
+          "text": "+1,6%"
+        },
+        {
+          "year": 2029,
+          "value": 1.8,
+          "text": "+1,8%"
+        }
+      ]
+    },
+    {
+      "id": "disoccupazione",
+      "group": "macro",
+      "label": "Tasso di disoccupazione",
+      "unit": "pct",
+      "artefact": "misure",
+      "page": "p. 1",
+      "phrase": "passando dal 5,7% del 2026 al 5,6% nel 2027, per raggiungere il 5,5% nel 2029",
+      "points": [
+        {
+          "year": 2026,
+          "value": 5.7,
+          "text": "5,7%"
+        },
+        {
+          "year": 2027,
+          "value": 5.6,
+          "text": "5,6%"
+        },
+        {
+          "year": 2029,
+          "value": 5.5,
+          "text": "5,5%"
+        }
+      ]
+    },
+    {
+      "id": "deficit",
+      "group": "conti",
+      "label": "Indebitamento netto (deficit) in % del PIL",
+      "unit": "pct",
+      "artefact": "sintesi",
+      "page": "p. 7",
+      "phrase": "dal −2,9% del PIL nel 2026, al −3,4% nel 2027 e al −3,2% nel 2028 e al −2,3% nel 2029",
+      "points": [
+        {
+          "year": 2026,
+          "value": -2.9,
+          "text": "−2,9%"
+        },
+        {
+          "year": 2027,
+          "value": -3.4,
+          "text": "−3,4%"
+        },
+        {
+          "year": 2028,
+          "value": -3.2,
+          "text": "−3,2%"
+        },
+        {
+          "year": 2029,
+          "value": -2.3,
+          "text": "−2,3%"
+        }
+      ]
+    },
+    {
+      "id": "deficitSenzaClausola",
+      "group": "conti",
+      "label": "Deficit 2027 senza la clausola per difesa ed energia",
+      "unit": "pct",
+      "artefact": "sintesi",
+      "page": "p. 7",
+      "phrase": "Pari a −2,9% al netto dell’attivazione della clausola nazionale di salvaguardia per difesa ed energia",
+      "points": [
+        {
+          "year": 2027,
+          "value": -2.9,
+          "text": "−2,9%"
+        }
+      ]
+    },
+    {
+      "id": "avanzoPrimario",
+      "group": "conti",
+      "label": "Avanzo primario programmatico in % del PIL",
+      "unit": "pct",
+      "artefact": "sintesi",
+      "page": "p. 7",
+      "phrase": "previsto al +1,2% nel 2026, +0,9% nel 2027 (in luogo del +1,4% tendenziale), +1,4% nel 2028",
+      "points": [
+        {
+          "year": 2026,
+          "value": 1.2,
+          "text": "+1,2%"
+        },
+        {
+          "year": 2027,
+          "value": 0.9,
+          "text": "+0,9%"
+        },
+        {
+          "year": 2028,
+          "value": 1.4,
+          "text": "+1,4% nel 2028"
+        },
+        {
+          "year": 2029,
+          "value": 2.4,
+          "text": "+2,4%",
+          "phrase": "e +2,4% nel 2029 (in luogo del +2,5% tendenziale)"
+        }
+      ]
+    },
+    {
+      "id": "debitoPil",
+      "group": "conti",
+      "label": "Debito pubblico in % del PIL",
+      "unit": "pct",
+      "artefact": "misure",
+      "page": "p. 1",
+      "phrase": "si attesterà al 138,1% nel 2026 per poi salire leggermente al 138,5% nel 2027, iniziando una traiettoria discendente nel biennio successivo (137,9% nel 2028 e 136,6% nel 2029)",
+      "points": [
+        {
+          "year": 2026,
+          "value": 138.1,
+          "text": "138,1%"
+        },
+        {
+          "year": 2027,
+          "value": 138.5,
+          "text": "138,5%"
+        },
+        {
+          "year": 2028,
+          "value": 137.9,
+          "text": "137,9%"
+        },
+        {
+          "year": 2029,
+          "value": 136.6,
+          "text": "136,6%"
+        }
+      ]
+    },
+    {
+      "id": "interessi",
+      "group": "conti",
+      "label": "Interessi sul debito (tendenziale)",
+      "unit": "mld",
+      "artefact": "sintesi",
+      "page": "p. 7",
+      "phrase": "Interessi sul debito, 2027 103,7 mld € 4,3% del PIL; 112,3 mld nel 2028, 117,2 mld nel 2029",
+      "points": [
+        {
+          "year": 2027,
+          "value": 103.7,
+          "text": "103,7 mld"
+        },
+        {
+          "year": 2028,
+          "value": 112.3,
+          "text": "112,3 mld"
+        },
+        {
+          "year": 2029,
+          "value": 117.2,
+          "text": "117,2 mld"
+        }
+      ]
+    },
+    {
+      "id": "debito",
+      "group": "conti",
+      "label": "Debito pubblico a fine agosto 2026",
+      "unit": "mld",
+      "artefact": "sintesi",
+      "page": "p. 7",
+      "phrase": "Debito pubblico, 2026 3.200,8 mld € Consistenza a fine agosto 2026",
+      "points": [
+        {
+          "year": 2026,
+          "value": 3200.8,
+          "text": "3.200,8 mld"
+        }
+      ]
+    },
+    {
+      "id": "spesaNetta",
+      "group": "conti",
+      "label": "Crescita della spesa netta (regole UE), senza clausola",
+      "unit": "pct",
+      "artefact": "sintesi",
+      "page": "p. 12",
+      "phrase": "2025 +1,5% +0,2 p.p. rispetto all’obiettivo (1,3%)",
+      "points": [
+        {
+          "year": 2025,
+          "value": 1.5,
+          "text": "+1,5%"
+        },
+        {
+          "year": 2026,
+          "value": 1.6,
+          "text": "+1,6%",
+          "phrase": "2026 +1,6% in linea con l’obiettivo"
+        },
+        {
+          "year": 2027,
+          "value": 1.9,
+          "text": "+1,9%",
+          "phrase": "2027 +1,9% in linea con l’obiettivo senza NEC"
+        },
+        {
+          "year": 2028,
+          "value": 1.7,
+          "text": "+1,7%",
+          "phrase": "2028 +1,7% in linea con l’obiettivo senza NEC"
+        },
+        {
+          "year": 2029,
+          "value": 1.5,
+          "text": "+1,5%",
+          "phrase": "2029 +1,5% in linea con l’obiettivo senza NEC"
+        }
+      ]
+    },
+    {
+      "id": "spesaNettaConClausola",
+      "group": "conti",
+      "label": "Crescita della spesa netta 2027 con la clausola",
+      "unit": "pct",
+      "artefact": "misure",
+      "page": "p. 1",
+      "phrase": "Nel 2027 si registrerà invece un aumento al +3,3% (+1,2 punti percentuali rispetto al tendenziale)",
+      "points": [
+        {
+          "year": 2027,
+          "value": 3.3,
+          "text": "+3,3%"
+        }
+      ]
+    },
+    {
+      "id": "saldoNetto",
+      "group": "bilancio",
+      "label": "Saldo netto da finanziare del bilancio dello Stato (art. 1)",
+      "unit": "mld",
+      "artefact": "misure",
+      "page": "p. 2",
+      "phrase": "si attesta a circa 132 miliardi nel 2027, 108 miliardi nel 2028 e 71 miliardi nel 2029",
+      "points": [
+        {
+          "year": 2027,
+          "value": -132,
+          "text": "132 miliardi"
+        },
+        {
+          "year": 2028,
+          "value": -108,
+          "text": "108 miliardi"
+        },
+        {
+          "year": 2029,
+          "value": -71,
+          "text": "71 miliardi"
+        }
+      ]
+    },
+    {
+      "id": "sezione2",
+      "group": "bilancio",
+      "label": "Seconda sezione: maggiori spese nette",
+      "unit": "mld",
+      "artefact": "misure",
+      "page": "p. 10",
+      "phrase": "maggiori spese per 5,3 miliardi nel 2027 (5,4 miliardi nel 2028 e 2,2 miliardi nel 2029)",
+      "points": [
+        {
+          "year": 2027,
+          "value": 5.3,
+          "text": "5,3 miliardi"
+        },
+        {
+          "year": 2028,
+          "value": 5.4,
+          "text": "5,4 miliardi"
+        },
+        {
+          "year": 2029,
+          "value": 2.2,
+          "text": "2,2 miliardi"
+        }
+      ]
+    },
+    {
+      "id": "rifinanziamenti",
+      "group": "bilancio",
+      "label": "Seconda sezione: rifinanziamenti",
+      "unit": "mld",
+      "artefact": "misure",
+      "page": "p. 10",
+      "phrase": "a 6,4 miliardi per il 2027 (6,4 miliardi anche per il 2028 e 3 miliardi per il 2029)",
+      "points": [
+        {
+          "year": 2027,
+          "value": 6.4,
+          "text": "6,4 miliardi per il 2027"
+        },
+        {
+          "year": 2028,
+          "value": 6.4,
+          "text": "6,4 miliardi anche"
+        },
+        {
+          "year": 2029,
+          "value": 3,
+          "text": "3 miliardi"
+        }
+      ]
+    },
+    {
+      "id": "definanziamenti",
+      "group": "bilancio",
+      "label": "Seconda sezione: definanziamenti",
+      "unit": "mld",
+      "artefact": "misure",
+      "page": "p. 10",
+      "phrase": "pari a 1,1 miliardi per il 2027 (1 miliardo per il 2028 e 0,8 miliardi per il 2029)",
+      "points": [
+        {
+          "year": 2027,
+          "value": 1.1,
+          "text": "1,1 miliardi"
+        },
+        {
+          "year": 2028,
+          "value": 1,
+          "text": "1 miliardo"
+        },
+        {
+          "year": 2029,
+          "value": 0.8,
+          "text": "0,8 miliardi"
+        }
+      ]
+    },
+    {
+      "id": "retroazione",
+      "group": "bilancio",
+      "label": "Retroazione fiscale: maggiori entrate indotte dalla crescita",
+      "unit": "mln",
+      "artefact": "misure",
+      "page": "p. 11",
+      "phrase": "pari a 964 milioni nel 2027, circa 2,4 miliardi nel 2028 e circa 2,9 miliardi nel 2029",
+      "points": [
+        {
+          "year": 2027,
+          "value": 964,
+          "text": "964 milioni"
+        },
+        {
+          "year": 2028,
+          "value": 2400,
+          "text": "2,4 miliardi"
+        },
+        {
+          "year": 2029,
+          "value": 2900,
+          "text": "2,9 miliardi"
+        }
+      ]
+    },
+    {
+      "id": "interessiManovra",
+      "group": "bilancio",
+      "label": "Maggiore spesa per interessi dovuta alla manovra",
+      "unit": "mln",
+      "artefact": "misure",
+      "page": "p. 11",
+      "phrase": "pari a 98 milioni per il 2027, 559 milioni per il 2028 e 1097 milioni per il 2029",
+      "points": [
+        {
+          "year": 2027,
+          "value": 98,
+          "text": "98 milioni"
+        },
+        {
+          "year": 2028,
+          "value": 559,
+          "text": "559 milioni"
+        },
+        {
+          "year": 2029,
+          "value": 1097,
+          "text": "1097 milioni"
+        }
+      ]
+    }
+  ],
+  "state": {
+    "artefact": "sintesi",
+    "page": "pp. 8 e 10",
+    "rows": [
+      {
+        "id": "entrateFinali",
+        "label": "Entrate finali",
+        "mln": 797275,
+        "text": "797.275",
+        "phrase": "Entrate finali 797.275 mln €"
+      },
+      {
+        "id": "entrateDdl",
+        "label": "di cui effetto del disegno di legge",
+        "mln": 708,
+        "text": "+708",
+        "phrase": "Di cui +708 mln per effetto del disegno di legge di bilancio"
+      },
+      {
+        "id": "speseFinali",
+        "label": "Spese finali",
+        "mln": 929655,
+        "text": "929.655",
+        "phrase": "Spese finali 929.655 mln €"
+      },
+      {
+        "id": "saldoNetto2027",
+        "label": "Saldo netto da finanziare",
+        "mln": -132380,
+        "text": "−132.380",
+        "phrase": "Saldo netto da finanziare −132.380 mln €"
+      },
+      {
+        "id": "sezione1",
+        "label": "Prima sezione (articolato)",
+        "mln": 7596.7,
+        "text": "+7.596,7",
+        "phrase": "Sezione I +7.596,7 mln"
+      },
+      {
+        "id": "sezione2",
+        "label": "Seconda sezione (tabelle)",
+        "mln": -5299.1,
+        "text": "−5.299,1",
+        "phrase": "Sezione II −5.299,1 mln"
+      },
+      {
+        "id": "retroazione",
+        "label": "Retroazione fiscale",
+        "mln": 964,
+        "text": "964",
+        "phrase": "Retroazione fiscale 964 mln"
+      },
+      {
+        "id": "interessi",
+        "label": "Maggiore spesa per interessi",
+        "mln": -98,
+        "text": "98",
+        "phrase": "per interessi passivi 98 mln"
+      },
+      {
+        "id": "clausolaEnergia",
+        "label": "Clausola energia: interventi già previsti (indebitamento netto)",
+        "mln": 3385,
+        "text": "3.385",
+        "phrase": "Clausola di salvaguardia per l’energia 3.385 mln"
+      }
+    ]
+  },
+  "entrate": {
+    "artefact": "sintesi",
+    "page": "p. 8",
+    "rows": [
+      {
+        "id": "tributarie",
+        "label": "Entrate tributarie",
+        "parent": null,
+        "blv": 702791,
+        "ddl": 527,
+        "text": "702.791 +527"
+      },
+      {
+        "id": "extratributarie",
+        "label": "Entrate extratributarie",
+        "parent": null,
+        "blv": 93645,
+        "ddl": 182,
+        "text": "93.645 +182"
+      },
+      {
+        "id": "alienazione",
+        "label": "Alienazione, ammortamento e riscossione",
+        "parent": null,
+        "blv": 130,
+        "ddl": 0,
+        "text": "130 0"
+      },
+      {
+        "id": "irpef",
+        "label": "IRPEF",
+        "parent": "tributarie",
+        "blv": 262597,
+        "ddl": -4327,
+        "text": "262.597 −4.327"
+      },
+      {
+        "id": "iva",
+        "label": "IVA",
+        "parent": "tributarie",
+        "blv": 223960,
+        "ddl": 79,
+        "text": "223.960 +79"
+      },
+      {
+        "id": "ires",
+        "label": "IRES",
+        "parent": "tributarie",
+        "blv": 67566,
+        "ddl": 2815,
+        "text": "67.566 +2.815"
+      },
+      {
+        "id": "sostitutive",
+        "label": "Sostitutive sui redditi",
+        "parent": "tributarie",
+        "blv": 47684,
+        "ddl": 165,
+        "text": "47.684 +165"
+      },
+      {
+        "id": "accise",
+        "label": "Accise sui prodotti energetici",
+        "parent": "tributarie",
+        "blv": 32887,
+        "ddl": 0,
+        "text": "32.887 0"
+      },
+      {
+        "id": "registro",
+        "label": "Registro e bollo",
+        "parent": "tributarie",
+        "blv": 17852,
+        "ddl": 3,
+        "text": "17.852 +3"
+      },
+      {
+        "id": "monopolio",
+        "label": "Monopolio",
+        "parent": "tributarie",
+        "blv": 12366,
+        "ddl": 112,
+        "text": "12.366 +112"
+      },
+      {
+        "id": "gioco",
+        "label": "Gioco",
+        "parent": "tributarie",
+        "blv": 6258,
+        "ddl": 349,
+        "text": "6.258 +349"
+      },
+      {
+        "id": "altreTributarie",
+        "label": "Altre entrate tributarie",
+        "parent": "tributarie",
+        "blv": 31621,
+        "ddl": 1329,
+        "text": "31.621 +1.329"
+      },
+      {
+        "id": "lotto",
+        "label": "Lotto, lotterie e scommesse",
+        "parent": "extratributarie",
+        "blv": 24345,
+        "ddl": 16,
+        "text": "24.345 +16"
+      },
+      {
+        "id": "sanzioni",
+        "label": "Sanzioni da riscossione",
+        "parent": "extratributarie",
+        "blv": 16059,
+        "ddl": 0,
+        "text": "16.059 0"
+      },
+      {
+        "id": "recuperi",
+        "label": "Recuperi e rimborsi",
+        "parent": "extratributarie",
+        "blv": 11100,
+        "ddl": -296,
+        "text": "11.100 −296"
+      },
+      {
+        "id": "utili",
+        "label": "Utili e dividendi",
+        "parent": "extratributarie",
+        "blv": 8642,
+        "ddl": 0,
+        "text": "8.642 0"
+      },
+      {
+        "id": "contributiPa",
+        "label": "Contributi da amministrazioni pubbliche",
+        "parent": "extratributarie",
+        "blv": 7443,
+        "ddl": 0,
+        "text": "7.443 0"
+      },
+      {
+        "id": "altreExtratributarie",
+        "label": "Altre entrate extratributarie",
+        "parent": "extratributarie",
+        "blv": 26055,
+        "ddl": 462,
+        "text": "26.055 +462"
+      }
+    ],
+    "finali": 797275
+  },
+  "missioni": {
+    "artefact": "sintesi",
+    "page": "p. 9",
+    "rows": [
+      {
+        "id": "M34",
+        "code": "M34",
+        "parent": null,
+        "label": "Debito pubblico",
+        "lv": 399743,
+        "ddl": 99,
+        "text": "399.743 +99 (0,0%)"
+      },
+      {
+        "id": "M3",
+        "code": "M3",
+        "parent": null,
+        "label": "Relazioni finanziarie con le autonomie territoriali",
+        "lv": 166151,
+        "ddl": 625,
+        "text": "166.151 +625 (+0,4%)"
+      },
+      {
+        "id": "M3-dc1",
+        "code": null,
+        "parent": "M3",
+        "label": "di cui: concorso dello Stato alla spesa sanitaria",
+        "lv": 91567,
+        "ddl": 366,
+        "text": "91.567 +366 (+0,4%)"
+      },
+      {
+        "id": "M29",
+        "code": "M29",
+        "parent": null,
+        "label": "Politiche economico-finanziarie e di bilancio",
+        "lv": 129457,
+        "ddl": -280,
+        "text": "129.457 −280 (−0,2%)"
+      },
+      {
+        "id": "M29-dc1",
+        "code": null,
+        "parent": "M29",
+        "label": "di cui: rimborsi di imposte e restituzioni",
+        "lv": 84206,
+        "ddl": -100,
+        "text": "84.206 −100 (−0,1%)"
+      },
+      {
+        "id": "M25",
+        "code": "M25",
+        "parent": null,
+        "label": "Politiche previdenziali",
+        "lv": 113946,
+        "ddl": 1049,
+        "text": "113.946 +1.049 (+0,9%)"
+      },
+      {
+        "id": "M24",
+        "code": "M24",
+        "parent": null,
+        "label": "Diritti sociali, politiche sociali e famiglia",
+        "lv": 71985,
+        "ddl": 2949,
+        "text": "71.985 +2.949 (+4,1%)"
+      },
+      {
+        "id": "M24-dc1",
+        "code": null,
+        "parent": "M24",
+        "label": "di cui: invalidi civili, non autosufficienti, persone con disabilità",
+        "lv": 24939,
+        "ddl": 136,
+        "text": "24.939 +136 (+0,5%)"
+      },
+      {
+        "id": "M24-dc2",
+        "code": null,
+        "parent": "M24",
+        "label": "di cui: politiche per l’infanzia e la famiglia",
+        "lv": 27450,
+        "ddl": 1173,
+        "text": "27.450 +1.173 (+4,3%)"
+      },
+      {
+        "id": "M22",
+        "code": "M22",
+        "parent": null,
+        "label": "Istruzione scolastica",
+        "lv": 64242,
+        "ddl": 12,
+        "text": "64.242 +12 (0,0%)"
+      },
+      {
+        "id": "M11",
+        "code": "M11",
+        "parent": null,
+        "label": "Competitività e sviluppo delle imprese",
+        "lv": 55238,
+        "ddl": -17154,
+        "text": "55.238 −17.154 (−31,1%)"
+      },
+      {
+        "id": "M11-dc1",
+        "code": null,
+        "parent": "M11",
+        "label": "di cui: incentivi fiscali per efficienza energetica e rischio sismico",
+        "lv": 27878,
+        "ddl": -18483,
+        "text": "27.878 −18.483 (−66,3%)"
+      },
+      {
+        "id": "M4",
+        "code": "M4",
+        "parent": null,
+        "label": "L’Italia in Europa e nel mondo",
+        "lv": 43579,
+        "ddl": -190,
+        "text": "43.579 −190 (−0,4%)"
+      },
+      {
+        "id": "M5",
+        "code": "M5",
+        "parent": null,
+        "label": "Difesa e sicurezza del territorio",
+        "lv": 33361,
+        "ddl": 4058,
+        "text": "33.361 +4.058 (+12,2%)"
+      },
+      {
+        "id": "M13",
+        "code": "M13",
+        "parent": null,
+        "label": "Diritto alla mobilità e sistemi di trasporto",
+        "lv": 19149,
+        "ddl": 2702,
+        "text": "19.149 +2.702 (+14,1%)"
+      },
+      {
+        "id": "M26",
+        "code": "M26",
+        "parent": null,
+        "label": "Politiche per il lavoro",
+        "lv": 14707,
+        "ddl": 251,
+        "text": "14.707 +251 (+1,7%)"
+      },
+      {
+        "id": "M33",
+        "code": "M33",
+        "parent": null,
+        "label": "Fondi da ripartire",
+        "lv": 14141,
+        "ddl": 3591,
+        "text": "14.141 +3.591 (+25,4%)"
+      },
+      {
+        "id": "M7",
+        "code": "M7",
+        "parent": null,
+        "label": "Ordine pubblico e sicurezza",
+        "lv": 13983,
+        "ddl": -60,
+        "text": "13.983 −60 (−0,4%)"
+      },
+      {
+        "id": "M6",
+        "code": "M6",
+        "parent": null,
+        "label": "Giustizia",
+        "lv": 11933,
+        "ddl": -63,
+        "text": "11.933 −63 (−0,5%)"
+      },
+      {
+        "id": "M23",
+        "code": "M23",
+        "parent": null,
+        "label": "Istruzione universitaria e post-universitaria",
+        "lv": 11784,
+        "ddl": -19,
+        "text": "11.784 −19 (−0,2%)"
+      },
+      {
+        "id": "M28",
+        "code": "M28",
+        "parent": null,
+        "label": "Sviluppo e riequilibrio territoriale",
+        "lv": 11102,
+        "ddl": 0,
+        "text": "11.102 0 (0,0%)"
+      },
+      {
+        "id": "M14",
+        "code": "M14",
+        "parent": null,
+        "label": "Infrastrutture pubbliche e logistica",
+        "lv": 10799,
+        "ddl": -456,
+        "text": "10.799 −456 (−4,2%)"
+      },
+      {
+        "id": "M8",
+        "code": "M8",
+        "parent": null,
+        "label": "Soccorso civile",
+        "lv": 7827,
+        "ddl": -537,
+        "text": "7.827 −537 (−6,9%)"
+      },
+      {
+        "id": "M32",
+        "code": "M32",
+        "parent": null,
+        "label": "Servizi istituzionali e generali delle P.A.",
+        "lv": 4715,
+        "ddl": 1029,
+        "text": "4.715 +1.029 (+21,8%)"
+      },
+      {
+        "id": "M17",
+        "code": "M17",
+        "parent": null,
+        "label": "Ricerca e innovazione",
+        "lv": 4167,
+        "ddl": -62,
+        "text": "4.167 −62 (−1,5%)"
+      },
+      {
+        "id": "M27",
+        "code": "M27",
+        "parent": null,
+        "label": "Immigrazione, accoglienza e garanzia dei diritti",
+        "lv": 3413,
+        "ddl": -27,
+        "text": "3.413 −27 (−0,8%)"
+      },
+      {
+        "id": "M21",
+        "code": "M21",
+        "parent": null,
+        "label": "Beni e attività culturali e paesaggistici",
+        "lv": 3296,
+        "ddl": -74,
+        "text": "3.296 −74 (−2,2%)"
+      },
+      {
+        "id": "M1",
+        "code": "M1",
+        "parent": null,
+        "label": "Organi costituzionali e Presidenza del Consiglio",
+        "lv": 2921,
+        "ddl": 31,
+        "text": "2.921 +31 (+1,1%)"
+      },
+      {
+        "id": "M18",
+        "code": "M18",
+        "parent": null,
+        "label": "Sviluppo sostenibile e tutela dell’ambiente",
+        "lv": 2597,
+        "ddl": -64,
+        "text": "2.597 −64 (−2,5%)"
+      },
+      {
+        "id": "M20",
+        "code": "M20",
+        "parent": null,
+        "label": "Tutela della salute",
+        "lv": 1953,
+        "ddl": 21,
+        "text": "1.953 +21 (+1,1%)"
+      },
+      {
+        "id": "M10",
+        "code": "M10",
+        "parent": null,
+        "label": "Energia e diversificazione delle fonti energetiche",
+        "lv": 1736,
+        "ddl": 970,
+        "text": "1.736 +970 (+55,9%)"
+      },
+      {
+        "id": "M9",
+        "code": "M9",
+        "parent": null,
+        "label": "Agricoltura, politiche agroalimentari e pesca",
+        "lv": 1579,
+        "ddl": 120,
+        "text": "1.579 +120 (+7,6%)"
+      },
+      {
+        "id": "M30",
+        "code": "M30",
+        "parent": null,
+        "label": "Giovani e sport",
+        "lv": 1200,
+        "ddl": 0,
+        "text": "1.200 0 (0,0%)"
+      },
+      {
+        "id": "M2",
+        "code": "M2",
+        "parent": null,
+        "label": "Amministrazione generale e rappresentanza del Governo",
+        "lv": 849,
+        "ddl": -2,
+        "text": "849 −2 (−0,2%)"
+      },
+      {
+        "id": "M15",
+        "code": "M15",
+        "parent": null,
+        "label": "Comunicazioni",
+        "lv": 771,
+        "ddl": 48,
+        "text": "771 +48 (+6,2%)"
+      },
+      {
+        "id": "M19",
+        "code": "M19",
+        "parent": null,
+        "label": "Casa e assetto urbanistico",
+        "lv": 576,
+        "ddl": 0,
+        "text": "576 0 (0,0%)"
+      },
+      {
+        "id": "M16",
+        "code": "M16",
+        "parent": null,
+        "label": "Commercio internazionale e internazionalizzazione",
+        "lv": 514,
+        "ddl": -14,
+        "text": "514 −14 (−2,7%)"
+      },
+      {
+        "id": "M31",
+        "code": "M31",
+        "parent": null,
+        "label": "Turismo",
+        "lv": 315,
+        "ddl": -46,
+        "text": "315 −46 (−14,6%)"
+      },
+      {
+        "id": "M12",
+        "code": "M12",
+        "parent": null,
+        "label": "Regolazione dei mercati",
+        "lv": 39,
+        "ddl": 0,
+        "text": "39 0 (0,0%)"
+      }
+    ],
+    "totalPublished": 1222274,
+    "totalPhrase": "pari a 1.222.274 milioni"
+  },
+  "misure": {
+    "artefact": "sintesi",
+    "page": "p. 10",
+    "rows": [
+      {
+        "id": "bonusEdilizi",
+        "label": "Ripartizione in 10 anni quote bonus edilizi",
+        "ref": "art. 37",
+        "section": "I",
+        "mln": 18483,
+        "text": "18.483",
+        "phrase": "Ripartizione in 10 anni quote bonus edilizi art. 37 18.483"
+      },
+      {
+        "id": "bancheDeducibili",
+        "label": "Riduzione quote neg. deducibili banche/intermediari",
+        "ref": "art. 20",
+        "section": "I",
+        "mln": 1978.5,
+        "text": "1.978,5",
+        "phrase": "Riduzione quote neg. deducibili banche/intermediari art. 20 1.978,5"
+      },
+      {
+        "id": "ftt",
+        "label": "Aumento aliquota FTT (transazioni finanziarie)",
+        "ref": "art. 15",
+        "section": "I",
+        "mln": 1380,
+        "text": "1.380",
+        "phrase": "Aumento aliquota FTT (transazioni finanziarie) art. 15 1.380"
+      },
+      {
+        "id": "irapBanche",
+        "label": "IRAP – riduzione deducibilità per banche e assicurazioni",
+        "ref": "art. 19, cc. 1-2",
+        "section": "I",
+        "mln": 1329.4,
+        "text": "1.329,4",
+        "phrase": "IRAP – riduzione deducibilità per banche e assicurazioni art. 19, cc. 1-2 1.329,4"
+      },
+      {
+        "id": "iresAssicurazioni",
+        "label": "Maggiorazione aliquota IRES Assicurazioni",
+        "ref": "art. 18, c. 1",
+        "section": "I",
+        "mln": 783.7,
+        "text": "783,7",
+        "phrase": "Maggiorazione aliquota IRES Assicurazioni art. 18, c. 1 783,7"
+      },
+      {
+        "id": "assegnazioneSoci",
+        "label": "Riapertura assegnazione agevolata di beni ai soci",
+        "ref": "art. 13",
+        "section": "I",
+        "mln": 146.4,
+        "text": "146,4",
+        "phrase": "Riapertura assegnazione agevolata di beni ai soci art. 13 146,4"
+      },
+      {
+        "id": "incentiviPiu",
+        "label": "Attuazione della riforma del codice degli incentivi",
+        "ref": "MIMIT",
+        "section": "II",
+        "mln": 468.4,
+        "text": "468,4",
+        "phrase": "Attuazione della riforma del codice degli incentivi MIMIT 468,4"
+      },
+      {
+        "id": "contributoUe",
+        "label": "Riduzione del contributo al bilancio UE",
+        "ref": "MEF",
+        "section": "II",
+        "mln": 150,
+        "text": "150",
+        "phrase": "Riduzione del contributo al bilancio UE MEF 150"
+      },
+      {
+        "id": "a24a25",
+        "label": "Messa in sicurezza autostrade A24-A25",
+        "ref": "MIT",
+        "section": "II",
+        "mln": 50,
+        "text": "50",
+        "phrase": "Messa in sicurezza autostrade A24-A25 MIT 50"
+      },
+      {
+        "id": "tirrenica",
+        "label": "Contributo pubblico alla società Autostrada tirrenica S.p.A.",
+        "ref": "MIT",
+        "section": "II",
+        "mln": 40,
+        "text": "40",
+        "phrase": "Contributo pubblico alla società Autostrada tirrenica S.p.A. MIT 40"
+      },
+      {
+        "id": "porti",
+        "label": "Somme per l’accesso agli impianti portuali",
+        "ref": "MIT",
+        "section": "II",
+        "mln": 36.2,
+        "text": "36,2",
+        "phrase": "Somme per l’accesso agli impianti portuali MIT 36,2"
+      },
+      {
+        "id": "turismo",
+        "label": "Fondo unico nazionale per il turismo di conto capitale",
+        "ref": "MITUR",
+        "section": "II",
+        "mln": 19.8,
+        "text": "19,8",
+        "phrase": "Fondo unico nazionale per il turismo di conto capitale MITUR 19,8"
+      },
+      {
+        "id": "rfi",
+        "label": "Contratto di programma con Rete ferroviaria italiana",
+        "ref": "art. 77",
+        "section": "I",
+        "mln": -2790,
+        "text": "2.790",
+        "phrase": "Contratto di programma con Rete ferroviaria italiana art. 77 2.790"
+      },
+      {
+        "id": "ssn",
+        "label": "Incremento del finanziamento del SSN",
+        "ref": "art. 69",
+        "section": "I",
+        "mln": -2365,
+        "text": "2.365",
+        "phrase": "Incremento del finanziamento del SSN art. 69 2.365"
+      },
+      {
+        "id": "contenziosi",
+        "label": "Fondo per contenziosi nazionali ed europei",
+        "ref": "art. 137, c. 2",
+        "section": "I",
+        "mln": -1900,
+        "text": "1.900",
+        "phrase": "Fondo per contenziosi nazionali ed europei art. 137, c. 2 1.900"
+      },
+      {
+        "id": "cartaAnziani",
+        "label": "Carta prestazioni sanitarie anziani",
+        "ref": "art. 53",
+        "section": "I",
+        "mln": -1637,
+        "text": "1.637",
+        "phrase": "Carta prestazioni sanitarie anziani art. 53 1.637"
+      },
+      {
+        "id": "zes",
+        "label": "Ulteriori risorse ZES unica Mezzogiorno",
+        "ref": "art. 85",
+        "section": "I",
+        "mln": -1400,
+        "text": "1.400",
+        "phrase": "Ulteriori risorse ZES unica Mezzogiorno art. 85 1.400"
+      },
+      {
+        "id": "irpef",
+        "label": "Secondo scaglione IRPEF ampliato",
+        "ref": "art. 9, c. 1",
+        "section": "I",
+        "mln": -1166,
+        "text": "1.166",
+        "phrase": "Secondo scaglione IRPEF ampliato art. 9, c. 1 1.166"
+      },
+      {
+        "id": "madri",
+        "label": "Bonus lavoratrici madri",
+        "ref": "art. 57, cc. 1-4",
+        "section": "I",
+        "mln": -842.7,
+        "text": "842,7",
+        "phrase": "Bonus lavoratrici madri art. 57, cc. 1-4 842,7"
+      },
+      {
+        "id": "difesaInvestimenti",
+        "label": "Fondo investimenti pluriennali per la difesa",
+        "ref": "MD",
+        "section": "II",
+        "mln": -2630,
+        "text": "2.630",
+        "phrase": "Fondo investimenti pluriennali per la difesa MD 2.630"
+      },
+      {
+        "id": "difesaFunzionamento",
+        "label": "Spese di funzionamento",
+        "ref": "MD",
+        "section": "II",
+        "mln": -1008,
+        "text": "1.008",
+        "phrase": "Spese di funzionamento MD 1.008"
+      },
+      {
+        "id": "contoSospeso",
+        "label": "Fondo per le partite iscritte al conto sospeso",
+        "ref": "MEF",
+        "section": "II",
+        "mln": -1000,
+        "text": "1.000",
+        "phrase": "Fondo per le partite iscritte al conto sospeso MEF 1.000"
+      },
+      {
+        "id": "incentiviMeno",
+        "label": "Attuazione della riforma del codice degli incentivi",
+        "ref": "MIMIT",
+        "section": "II",
+        "mln": -393.4,
+        "text": "393,4",
+        "phrase": "Attuazione della riforma del codice degli incentivi MIMIT 393,4"
+      },
+      {
+        "id": "jrrf",
+        "label": "Joint Rapid Response Force",
+        "ref": "MD",
+        "section": "II",
+        "mln": -267,
+        "text": "267",
+        "phrase": "Joint Rapid Response Force MD 267"
+      },
+      {
+        "id": "fso",
+        "label": "Fondo sociale per occupazione e formazione",
+        "ref": "MLPS",
+        "section": "II",
+        "mln": -200,
+        "text": "200",
+        "phrase": "Fondo sociale per occupazione e formazione MLPS 200"
+      },
+      {
+        "id": "nsip",
+        "label": "Investimenti per la difesa: NATO security investment program",
+        "ref": "MD",
+        "section": "II",
+        "mln": -135,
+        "text": "135",
+        "phrase": "Investimenti per la difesa: NATO security investment program MD 135"
+      }
+    ],
+    "sectionI": 7596.7,
+    "sectionII": -5299.1
+  },
+  "ministeri": {
+    "artefact": "sintesi",
+    "page": "p. 11",
+    "rows": [
+      {
+        "id": "mef",
+        "label": "Economia e finanze",
+        "blv": 544804,
+        "ddl": -10401,
+        "total": 534403,
+        "text": "544.804 −10.401 (−1,9%) 534.403",
+        "phrase": "Economia e finanze 544.804 −10.401 (−1,9%) 534.403"
+      },
+      {
+        "id": "lavoro",
+        "label": "Lavoro e politiche sociali",
+        "blv": 187711,
+        "ddl": 4167,
+        "total": 191878,
+        "text": "187.711 +4.167 (+2,2%) 191.878",
+        "phrase": "Lavoro e politiche sociali 187.711 +4.167 (+2,2%) 191.878"
+      },
+      {
+        "id": "istruzione",
+        "label": "Istruzione e merito",
+        "blv": 64418,
+        "ddl": 12,
+        "total": 64430,
+        "text": "64.418 +12 (+0,0%) 64.430",
+        "phrase": "Istruzione e merito 64.418 +12 (+0,0%) 64.430"
+      },
+      {
+        "id": "difesa",
+        "label": "Difesa",
+        "blv": 34298,
+        "ddl": 4525,
+        "total": 38823,
+        "text": "34.298 +4.525 (+13,2%) 38.823",
+        "phrase": "Difesa 34.298 +4.525 (+13,2%) 38.823"
+      },
+      {
+        "id": "interno",
+        "label": "Interno",
+        "blv": 32898,
+        "ddl": 109,
+        "total": 33007,
+        "text": "32.898 +109 (+0,3%) 33.007",
+        "phrase": "Interno 32.898 +109 (+0,3%) 33.007"
+      },
+      {
+        "id": "mit",
+        "label": "Infrastrutture e trasporti",
+        "blv": 16788,
+        "ddl": -609,
+        "total": 16179,
+        "text": "16.788 −609 (−3,6%) 16.179",
+        "phrase": "Infrastrutture e trasporti 16.788 −609 (−3,6%) 16.179"
+      },
+      {
+        "id": "universita",
+        "label": "Università e ricerca",
+        "blv": 14396,
+        "ddl": -182,
+        "total": 14214,
+        "text": "14.396 −182 (−1,3%) 14.214",
+        "phrase": "Università e ricerca 14.396 −182 (−1,3%) 14.214"
+      },
+      {
+        "id": "giustizia",
+        "label": "Giustizia",
+        "blv": 11683,
+        "ddl": -60,
+        "total": 11623,
+        "text": "11.683 −60 (−0,5%) 11.623",
+        "phrase": "Giustizia 11.683 −60 (−0,5%) 11.623"
+      },
+      {
+        "id": "mimit",
+        "label": "Imprese e made in Italy",
+        "blv": 9014,
+        "ddl": -86,
+        "total": 8928,
+        "text": "9.014 −86 (−1,0%) 8.928",
+        "phrase": "Imprese e made in Italy 9.014 −86 (−1,0%) 8.928"
+      },
+      {
+        "id": "ambiente",
+        "label": "Ambiente e sicurezza energetica",
+        "blv": 3846,
+        "ddl": 868,
+        "total": 4714,
+        "text": "3.846 +868 (+22,6%) 4.714",
+        "phrase": "Ambiente e sicurezza energetica 3.846 +868 (+22,6%) 4.714"
+      },
+      {
+        "id": "esteri",
+        "label": "Affari esteri e coop. internaz.",
+        "blv": 3520,
+        "ddl": -61,
+        "total": 3459,
+        "text": "3.520 −61 (−1,7%) 3.459",
+        "phrase": "Affari esteri e coop. internaz. 3.520 −61 (−1,7%) 3.459"
+      },
+      {
+        "id": "cultura",
+        "label": "Cultura",
+        "blv": 3485,
+        "ddl": -82,
+        "total": 3403,
+        "text": "3.485 −82 (−2,4%) 3.403",
+        "phrase": "Cultura 3.485 −82 (−2,4%) 3.403"
+      },
+      {
+        "id": "salute",
+        "label": "Salute",
+        "blv": 2576,
+        "ddl": -89,
+        "total": 2487,
+        "text": "2.576 −89 (−3,5%) 2.487",
+        "phrase": "Salute 2.576 −89 (−3,5%) 2.487"
+      },
+      {
+        "id": "agricoltura",
+        "label": "Agricoltura e sovr. alimentare",
+        "blv": 1697,
+        "ddl": 118,
+        "total": 1815,
+        "text": "1.697 +118 (+7,0%) 1.815",
+        "phrase": "Agricoltura e sovr. alimentare 1.697 +118 (+7,0%) 1.815"
+      },
+      {
+        "id": "turismo",
+        "label": "Turismo",
+        "blv": 335,
+        "ddl": -46,
+        "total": 289,
+        "text": "335 −46 (−13,7%) 289",
+        "phrase": "Turismo 335 −46 (−13,7%) 289"
+      }
+    ],
+    "total": {
+      "blv": 931469,
+      "ddl": -1817,
+      "total": 929655,
+      "phrase": "Spese finali 931.469 −1.817 (−0,2%) 929.655"
+    },
+    "note": "−1.817 = riprogrammazioni (−325) + rifinanziamenti, definanziamenti e riprogrammazioni (−1.492)",
+    "notePhrase": "dalla somma tra gli effetti delle riprogrammazioni (−325 milioni) e gli effetti di rifinanziamenti, definanziamenti e riprogrammazioni (−1.492 milioni)"
+  },
+  "pluriennali": {
+    "artefact": "misure",
+    "rows": [
+      {
+        "id": "ftt",
+        "area": "fisco",
+        "label": "Aumento dell'imposta sulle transazioni finanziarie (Tobin tax)",
+        "ref": "art. 15",
+        "years": [
+          {
+            "year": 2027,
+            "mln": 1380,
+            "text": "1.380 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": 1380,
+            "text": "1.380 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": 1380,
+            "text": "1.380 milioni"
+          }
+        ],
+        "phrase": "si stima un maggior gettito pari a 1.380 milioni di euro annui a decorrere dall'anno 2027",
+        "page": "p. 2",
+        "note": "Importo annuo a regime."
+      },
+      {
+        "id": "iresFinanza",
+        "area": "fisco",
+        "label": "IRES +3 punti per il settore finanziario",
+        "ref": "art. 18, c. 1",
+        "years": [
+          {
+            "year": 2027,
+            "mln": 783.7,
+            "text": "783,7 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": 694.6,
+            "text": "694,6 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": null,
+            "text": null
+          }
+        ],
+        "phrase": "pari a 783,7 milioni di euro per l'anno 2027 e 694,6 milioni di euro per l'anno 2028",
+        "page": "p. 2",
+        "note": "Vale per due periodi d'imposta."
+      },
+      {
+        "id": "deduzioni",
+        "area": "fisco",
+        "label": "Meno deduzioni per spese amministrative, pubblicità e interessi (finanza ed energia)",
+        "ref": "art. 19",
+        "years": [
+          {
+            "year": 2027,
+            "mln": 1368,
+            "text": "1.368 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": 1832.3,
+            "text": "1.832,3 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": 1198.2,
+            "text": "1198,2 milioni"
+          }
+        ],
+        "phrase": "pari a 1.368 milioni per il 2027, 1.832,3 milioni per il 2028 e 1198,2 milioni per il 2029",
+        "page": "p. 3",
+        "note": ""
+      },
+      {
+        "id": "differimento",
+        "area": "fisco",
+        "label": "Rinvio delle deduzioni di banche e assicurazioni (IRES e IRAP)",
+        "ref": "art. 20",
+        "years": [
+          {
+            "year": 2027,
+            "mln": 2073,
+            "text": "2.073 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": null,
+            "text": null
+          },
+          {
+            "year": 2029,
+            "mln": -434,
+            "text": "434 milioni"
+          }
+        ],
+        "phrase": "effetti finanziari positivi pari a 2.073 milioni di euro per l'anno 2027, nonché effetti finanziari negativi pari a 434 milioni di euro per l'anno 2029",
+        "page": "p. 3",
+        "note": "Gettito anticipato: nel 2029 l'effetto si inverte."
+      },
+      {
+        "id": "irapEnergia",
+        "area": "fisco",
+        "label": "IRAP più alta per il comparto energetico",
+        "ref": "art. 21",
+        "years": [
+          {
+            "year": 2027,
+            "mln": 734.2,
+            "text": "734,2 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": 873.8,
+            "text": "873,8 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": 895.5,
+            "text": "895,5 milioni"
+          }
+        ],
+        "phrase": "pari a 734,2 milioni di euro per l'anno 2027, 873,8 milioni di euro per l'anno 2028 e 895,5 milioni di euro per l'anno 2029",
+        "page": "p. 3",
+        "note": ""
+      },
+      {
+        "id": "superbonus",
+        "area": "fisco",
+        "label": "Crediti superbonus 2023 ripartiti in dieci anni",
+        "ref": "art. 37, c. 1",
+        "years": [
+          {
+            "year": 2027,
+            "mln": 18483,
+            "text": "18,483 miliardi"
+          },
+          {
+            "year": 2028,
+            "mln": -2054,
+            "text": "2,054 miliardi"
+          },
+          {
+            "year": 2029,
+            "mln": -2054,
+            "text": "2,054 miliardi"
+          }
+        ],
+        "phrase": "minori spese per 18,483 miliardi di euro nel 2027 e maggiori spese per 2,054 miliardi di euro per gli anni dal 2028 al 2036",
+        "page": "p. 3",
+        "note": "Solo saldo netto da finanziare e fabbisogno: lo spostamento in avanti costa 2,054 miliardi l'anno fino al 2036."
+      },
+      {
+        "id": "irpef",
+        "area": "famiglie",
+        "label": "Secondo scaglione IRPEF fino a 55.000 euro (da 50.000)",
+        "ref": "art. 9, c. 1",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -1166,
+            "text": "1.166 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": -495.7,
+            "text": "495,7 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": -212,
+            "text": "212 milioni"
+          }
+        ],
+        "phrase": "riduzione di entrate pari a 1.166 milioni di euro per l'anno 2027, 495,7 milioni di euro nel 2028 e 212 milioni di euro nel 2029",
+        "page": "p. 3",
+        "note": ""
+      },
+      {
+        "id": "forfettario",
+        "area": "famiglie",
+        "label": "Regime forfetario fino a 100.000 euro (da 85.000)",
+        "ref": "art. 9, cc. 2-3",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -340.3,
+            "text": "340,3 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": -467.3,
+            "text": "467,3 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": -238.7,
+            "text": "238,7 milioni"
+          }
+        ],
+        "phrase": "-340,3 milioni di euro nel 2027, -467,3 milioni di euro nel 2028, -238,7 milioni di euro nel 2029",
+        "page": "p. 3",
+        "note": ""
+      },
+      {
+        "id": "aumentiSalariali",
+        "area": "famiglie",
+        "label": "Imposta del 5% sugli aumenti in busta paga (redditi fino a 33.000 euro)",
+        "ref": "art. 6",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -873.3,
+            "text": "873,3 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": -120.1,
+            "text": "120,1 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": 9.1,
+            "text": "9,1 milioni"
+          }
+        ],
+        "phrase": "effetto negativo pari a 873,3 milioni di euro per l'anno 2027 e 120,1 milioni per l'anno 2028; per l'anno 2029, è stimato un effetto positivo, pari a 9,1 milioni",
+        "page": "p. 3",
+        "note": ""
+      },
+      {
+        "id": "bolloAuto",
+        "area": "famiglie",
+        "label": "Esenzione dal bollo auto per un veicolo fino a 80 kW",
+        "ref": "art. 3, cc. 1-9",
+        "years": [
+          {
+            "year": 2027,
+            "mln": null,
+            "text": null
+          },
+          {
+            "year": 2028,
+            "mln": -2385.3,
+            "text": "2.385,3 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": -2408.7,
+            "text": "2.408,7 milioni"
+          }
+        ],
+        "phrase": "importo di 2.385,3 milioni di euro nel 2028, di 2.408,7 milioni di euro nel 2029",
+        "page": "p. 3",
+        "note": "Dal 2028; 2.432 milioni a regime dal 2030."
+      },
+      {
+        "id": "detrazioniCasa",
+        "area": "famiglie",
+        "label": "Proroga delle detrazioni per casa, efficienza energetica ed elettrodomestici",
+        "ref": "art. 4, c. 1",
+        "years": [
+          {
+            "year": 2027,
+            "mln": 14,
+            "text": "14 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": -614.8,
+            "text": "614,8 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": -946.2,
+            "text": "946,2 milioni"
+          }
+        ],
+        "phrase": "maggiori entrate per 14 milioni di euro nel 2027 e minori entrate per 614,8 milioni di euro nel 2028 e per 946,2 milioni di euro nel 2029",
+        "page": "p. 3",
+        "note": ""
+      },
+      {
+        "id": "giovani",
+        "area": "lavoro",
+        "label": "Imposta dell'1% per i giovani neoassunti (redditi fino a 28.000 euro)",
+        "ref": "art. 44",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -378.2,
+            "text": "378,2 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": -74.3,
+            "text": "74,3 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": 6.6,
+            "text": "6,6 milioni"
+          }
+        ],
+        "phrase": "-378,2 milioni di euro per il 2027, -74,3 milioni di euro per il 2028 e 6,6 milioni di euro per il 2029",
+        "page": "p. 4",
+        "note": ""
+      },
+      {
+        "id": "uscitaLavoro",
+        "area": "lavoro",
+        "label": "Fondo per l'uscita dal mercato del lavoro",
+        "ref": "art. 52",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -850,
+            "text": "850 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": -850,
+            "text": "850 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": -850,
+            "text": "850 milioni"
+          }
+        ],
+        "phrase": "una dotazione di 850 milioni di euro per ciascuno degli anni 2027, 2028 e 2029",
+        "page": "p. 4",
+        "note": ""
+      },
+      {
+        "id": "pesca",
+        "area": "lavoro",
+        "label": "Nuovo sostegno al reddito per i lavoratori della pesca",
+        "ref": "ex FIS pesca",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -68.1,
+            "text": "68,1 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": null,
+            "text": null
+          },
+          {
+            "year": 2029,
+            "mln": null,
+            "text": null
+          }
+        ],
+        "phrase": "L'onere stimato è di 68,1 milioni di euro nel 2027",
+        "page": "p. 7",
+        "note": "Cresce fino a 81,6 milioni nel 2036."
+      },
+      {
+        "id": "ssn",
+        "area": "sanita",
+        "label": "Più fondi al Servizio sanitario nazionale",
+        "ref": "art. 69",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -2365,
+            "text": "2.365 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": -2352,
+            "text": "2.352 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": -2399,
+            "text": "2.399 milioni"
+          }
+        ],
+        "phrase": "pari a 2.365 milioni di euro per l'anno 2027, 2.352 milioni di euro per l'anno 2028 e di 2.399 milioni di euro annui",
+        "page": "p. 5",
+        "note": ""
+      },
+      {
+        "id": "cartaAnziani",
+        "area": "sanita",
+        "label": "Carta da 300 euro per beni e prestazioni sanitarie (over 75)",
+        "ref": "art. 53, cc. 1-2",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -1645,
+            "text": "1.645 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": null,
+            "text": null
+          },
+          {
+            "year": 2029,
+            "mln": null,
+            "text": null
+          }
+        ],
+        "phrase": "un Fondo con una dotazione di 1.645 milioni di euro per l'anno 2027",
+        "page": "p. 6",
+        "note": "Pensionati con 75 anni compiuti e trattamenti fino a 28.000 euro."
+      },
+      {
+        "id": "dispositivi",
+        "area": "sanita",
+        "label": "Contributo statale sul payback dei dispositivi medici",
+        "ref": "art. 73",
+        "years": [
+          {
+            "year": 2027,
+            "mln": null,
+            "text": null
+          },
+          {
+            "year": 2028,
+            "mln": -350,
+            "text": "350 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": -350,
+            "text": "350 milioni"
+          }
+        ],
+        "phrase": "un contributo statale pari a 350 milioni di euro per ciascuno degli anni dal 2028 al 2031",
+        "page": "p. 6",
+        "note": ""
+      },
+      {
+        "id": "zes",
+        "area": "imprese",
+        "label": "Credito d'imposta ZES Unica",
+        "ref": "art. 85",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -1400,
+            "text": "1.400 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": -500,
+            "text": "500 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": null,
+            "text": null
+          }
+        ],
+        "phrase": "si incrementa di 1.400 milioni per il 2027 e di 500 milioni per il 2028",
+        "page": "p. 7",
+        "note": ""
+      },
+      {
+        "id": "fotovoltaico",
+        "area": "imprese",
+        "label": "Contributi per impianti fotovoltaici fino a 1 MW",
+        "ref": "art. 79",
+        "years": [
+          {
+            "year": 2027,
+            "mln": null,
+            "text": null
+          },
+          {
+            "year": 2028,
+            "mln": -800,
+            "text": "800 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": -200,
+            "text": "200 milioni"
+          }
+        ],
+        "phrase": "limite di 800 milioni di euro per il 2028 e di 200 milioni per ciascuno degli anni 2029 e 2030",
+        "page": "p. 6-7",
+        "note": ""
+      },
+      {
+        "id": "agricoltura40",
+        "area": "imprese",
+        "label": "Credito d'imposta Agricoltura 4.0",
+        "ref": "Agricoltura 4.0",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -80,
+            "text": "80 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": -80,
+            "text": "80 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": null,
+            "text": null
+          }
+        ],
+        "phrase": "Le risorse sono incrementate di 80 milioni di euro per ciascuno degli anni 2027 e 2028",
+        "page": "p. 8",
+        "note": ""
+      },
+      {
+        "id": "flottaPesca",
+        "area": "imprese",
+        "label": "Fondo per l'ammodernamento della flotta da pesca",
+        "ref": "MASAF",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -60,
+            "text": "60 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": -40,
+            "text": "40 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": null,
+            "text": null
+          }
+        ],
+        "phrase": "con 60 milioni di euro nel 2027 e 40 milioni nel 2028",
+        "page": "p. 8",
+        "note": ""
+      },
+      {
+        "id": "difesaNormativi",
+        "area": "difesa",
+        "label": "Fondo per interventi normativi in materia di difesa",
+        "ref": "artt. 91-95",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -232.52,
+            "text": "232,52 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": -629.33,
+            "text": "629,33 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": -605.99,
+            "text": "605,99 milioni"
+          }
+        ],
+        "phrase": "232,52 milioni di euro per il 2027, 629,33 milioni di euro per il 2028 e 605,99 milioni di euro per il 2029",
+        "page": "p. 8",
+        "note": ""
+      },
+      {
+        "id": "missioniInt",
+        "area": "difesa",
+        "label": "Fondo per le missioni internazionali",
+        "ref": "Titolo VII",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -520,
+            "text": "520 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": -803.6,
+            "text": "803,6 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": null,
+            "text": null
+          }
+        ],
+        "phrase": "di 520 milioni di euro nel 2027 e di circa 803,6 milioni nel 2028",
+        "page": "p. 8",
+        "note": ""
+      },
+      {
+        "id": "carabinieri",
+        "area": "difesa",
+        "label": "Carabiniere ausiliario della riserva volontaria",
+        "ref": "Titolo VII",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -41.8,
+            "text": "41,8 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": -82.8,
+            "text": "82,8 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": -118.4,
+            "text": "118,4 milioni"
+          }
+        ],
+        "phrase": "una spesa di 41,8 milioni di euro nel 2027, 82,8 milioni nel 2028 e 118,4 milioni nel 2029",
+        "page": "p. 8",
+        "note": ""
+      },
+      {
+        "id": "gcap",
+        "area": "difesa",
+        "label": "Programma Global Combat Air Programme (GCAP)",
+        "ref": "Titolo VII",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -32.3,
+            "text": "32,3 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": -15.6,
+            "text": "15,6 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": null,
+            "text": null
+          }
+        ],
+        "phrase": "pari a circa 32,3 milioni nel 2027 e 15,6 milioni nel 2028",
+        "page": "p. 8",
+        "note": ""
+      },
+      {
+        "id": "organiciScuola",
+        "area": "pa",
+        "label": "Meno posti: 4.925 docenti e 2.049 ATA",
+        "ref": "art. 66, c. 5",
+        "years": [
+          {
+            "year": 2027,
+            "mln": 83.9,
+            "text": "83,9 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": 251.7,
+            "text": "251,7 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": 251.7,
+            "text": "251,7 milioni"
+          }
+        ],
+        "phrase": "risparmi pari a 83,9 milioni per il 2027 e a 251,7 milioni annui a decorrere dal 2028",
+        "page": "p. 8",
+        "note": ""
+      },
+      {
+        "id": "turnoverUniversita",
+        "area": "pa",
+        "label": "Turn over al 75% per università, enti di ricerca e AFAM",
+        "ref": "art. 66, cc. 2-4",
+        "years": [
+          {
+            "year": 2027,
+            "mln": 46.9,
+            "text": "46,9 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": 50.1,
+            "text": "50,1 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": 50.1,
+            "text": "50,1 milioni"
+          }
+        ],
+        "phrase": "risparmi pari a 46,9 milioni per il 2027 e a 50,1 milioni annui a decorrere dal 2028",
+        "page": "p. 9",
+        "note": ""
+      },
+      {
+        "id": "tagliCapitale",
+        "area": "pa",
+        "label": "Spending review: spese in conto capitale rinviate al 2030-2032",
+        "ref": "art. 135, c. 1",
+        "years": [
+          {
+            "year": 2027,
+            "mln": 1627.1,
+            "text": "1.627,1 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": 1237.9,
+            "text": "1.237,9 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": 1833.7,
+            "text": "1.833,7 milioni"
+          }
+        ],
+        "phrase": "per importi pari a 1.627,1 milioni di euro per il 2027, 1.237,9 milioni di euro per il 2028 e 1.833,7 milioni di euro per il 2029",
+        "page": "p. 10",
+        "note": "Riprogrammazione: le somme tornano negli anni 2030-2032."
+      },
+      {
+        "id": "tagliCorrente",
+        "area": "pa",
+        "label": "Spending review: tagli alla spesa corrente dei Ministeri",
+        "ref": "art. 135, c. 2",
+        "years": [
+          {
+            "year": 2027,
+            "mln": 234.1,
+            "text": "234,1 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": 241.5,
+            "text": "241,5 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": 264.8,
+            "text": "264,8 milioni"
+          }
+        ],
+        "phrase": "pari a 234,1 milioni di euro per il 2027, 241,5 milioni di euro per il 2028 e 264,8 milioni di euro a decorrere dal 2029",
+        "page": "p. 10",
+        "note": ""
+      },
+      {
+        "id": "emergenze",
+        "area": "territorio",
+        "label": "Fondo emergenze nazionali: uso delle risorse non assegnate",
+        "ref": "art. 118",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -50,
+            "text": "50 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": -100,
+            "text": "100 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": -150,
+            "text": "150 milioni"
+          }
+        ],
+        "phrase": "nel limite di 50 milioni di euro per l'anno 2027, 100 milioni di euro per l'anno 2028 e 150 milioni di euro per l'anno 2029",
+        "page": "p. 10",
+        "note": ""
+      },
+      {
+        "id": "sisma2016",
+        "area": "territorio",
+        "label": "Ricostruzione post sisma 2016",
+        "ref": "art. 113, c. 6",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -91,
+            "text": "91 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": -86.07,
+            "text": "86,07 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": -78.27,
+            "text": "78,27 milioni"
+          }
+        ],
+        "phrase": "pari a 91 milioni di euro per il 2027, 86,07 milioni di euro per il 2028 e 78,27 milioni di euro per il 2029",
+        "page": "p. 9",
+        "note": "A valere su risorse già assegnate al Fondo per la ricostruzione."
+      },
+      {
+        "id": "difesaFunz",
+        "area": "sezione2",
+        "label": "Funzionamento del Ministero della difesa",
+        "ref": "Sezione II",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -1000,
+            "text": "1 miliardo"
+          },
+          {
+            "year": 2028,
+            "mln": -844,
+            "text": "844 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": -69,
+            "text": "69 milioni"
+          }
+        ],
+        "phrase": "1 miliardo nel 2027, 844 milioni nel 2028 e 69 milioni nel 2029",
+        "page": "p. 10",
+        "note": ""
+      },
+      {
+        "id": "difesaInvest",
+        "area": "sezione2",
+        "label": "Programmi di investimento pluriennale della difesa",
+        "ref": "Sezione II",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -2600,
+            "text": "2,6 miliardi"
+          },
+          {
+            "year": 2028,
+            "mln": -2600,
+            "text": "2,6 miliardi"
+          },
+          {
+            "year": 2029,
+            "mln": null,
+            "text": null
+          }
+        ],
+        "phrase": "2,6 miliardi per ciascuno degli anni 2027 e 2028",
+        "page": "p. 10",
+        "note": ""
+      },
+      {
+        "id": "fispe",
+        "area": "sezione2",
+        "label": "Fondo per gli interventi strutturali di politica economica",
+        "ref": "Sezione II",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -223,
+            "text": "223 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": 215,
+            "text": "215 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": -395,
+            "text": "395 milioni"
+          }
+        ],
+        "phrase": "223 milioni nel 2027 e 395 milioni nel 2029",
+        "page": "p. 10",
+        "note": "Nel 2028 un definanziamento di 215 milioni (p. 11).",
+        "extraPhrases": [
+          "Fondo per gli interventi strutturali di politica economica (FISPE) (MEF): -215 milioni nel 2028"
+        ]
+      },
+      {
+        "id": "contoSospeso",
+        "area": "sezione2",
+        "label": "Fondo per le partite iscritte al conto sospeso",
+        "ref": "Sezione II",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -1000,
+            "text": "1 miliardo"
+          },
+          {
+            "year": 2028,
+            "mln": null,
+            "text": null
+          },
+          {
+            "year": 2029,
+            "mln": null,
+            "text": null
+          }
+        ],
+        "phrase": "Fondo per la sistemazione contabile delle partite iscritte al conto sospeso (MEF), per 1 miliardo nel 2027",
+        "page": "p. 10",
+        "note": ""
+      },
+      {
+        "id": "fso",
+        "area": "sezione2",
+        "label": "Fondo sociale per l'occupazione e la formazione",
+        "ref": "Sezione II",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -200,
+            "text": "200 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": null,
+            "text": null
+          },
+          {
+            "year": 2029,
+            "mln": null,
+            "text": null
+          }
+        ],
+        "phrase": "Fondo sociale per l'occupazione e la formazione (MLPS): 200 milioni nel 2027",
+        "page": "p. 10",
+        "note": ""
+      },
+      {
+        "id": "arma",
+        "area": "sezione2",
+        "label": "Ammodernamento dell'Arma dei Carabinieri",
+        "ref": "Sezione II",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -100.6,
+            "text": "100,6 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": -63.7,
+            "text": "63,7 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": null,
+            "text": null
+          }
+        ],
+        "phrase": "100,6 milioni nel 2027 e 63,7 milioni nel 2028",
+        "page": "p. 11",
+        "note": ""
+      },
+      {
+        "id": "nsip",
+        "area": "sezione2",
+        "label": "NATO security investment program",
+        "ref": "Sezione II",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -134.8,
+            "text": "134,8 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": -196.7,
+            "text": "196,7"
+          },
+          {
+            "year": 2029,
+            "mln": null,
+            "text": null
+          }
+        ],
+        "phrase": "134,8 milioni nel 2027 e 196,7 nel 2028",
+        "page": "p. 11",
+        "note": ""
+      },
+      {
+        "id": "jrrf",
+        "area": "sezione2",
+        "label": "Joint Rapid Response Force",
+        "ref": "Sezione II",
+        "years": [
+          {
+            "year": 2027,
+            "mln": -267,
+            "text": "267 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": -267,
+            "text": "267 milioni"
+          },
+          {
+            "year": 2029,
+            "mln": null,
+            "text": null
+          }
+        ],
+        "phrase": "267 milioni per ciascuno degli anni 2027 e 2028",
+        "page": "p. 11",
+        "note": ""
+      },
+      {
+        "id": "ue",
+        "area": "sezione2",
+        "label": "Riduzione del contributo al bilancio UE",
+        "ref": "Sezione II",
+        "years": [
+          {
+            "year": 2027,
+            "mln": 150,
+            "text": "150 milioni"
+          },
+          {
+            "year": 2028,
+            "mln": null,
+            "text": null
+          },
+          {
+            "year": 2029,
+            "mln": null,
+            "text": null
+          }
+        ],
+        "phrase": "Contributo al Bilancio UE (MEF): -150 milioni nel 2027",
+        "page": "p. 11",
+        "note": ""
+      }
+    ]
+  },
+  "iter": {
+    "artefact": "atto",
+    "steps": [
+      {
+        "id": "stralcio",
+        "label": "Stralcio e assegnazione alla Commissione Bilancio",
+        "date": "2026-11-04",
+        "status": "done",
+        "phrase": "Assegnazione alla Commissione V Bilancio e Tesoro in sede Referente il 4 novembre 2026"
+      },
+      {
+        "id": "commissione",
+        "label": "Esame in Commissione Bilancio (sede referente)",
+        "date": "2026-11-12",
+        "status": "current",
+        "phrase": "Esame in Commissione (iniziato il 12 novembre 2026)"
+      },
+      {
+        "id": "emendamenti",
+        "label": "Fascicolo degli emendamenti in Commissione",
+        "date": "2026-11-23",
+        "status": "done",
+        "phrase": "in sede referente in V Commissione riferite al C. 3174-bis in ordine di pubblicazione (*) seduta del 23/11/2026"
+      },
+      {
+        "id": "aula",
+        "label": "Voto dell'Aula della Camera",
+        "date": null,
+        "status": "next",
+        "phrase": null
+      },
+      {
+        "id": "senato",
+        "label": "Esame e voto del Senato",
+        "date": null,
+        "status": "next",
+        "phrase": null
+      },
+      {
+        "id": "approvazione",
+        "label": "Approvazione definitiva entro il 31 dicembre",
+        "date": "2026-12-31",
+        "status": "next",
+        "phrase": null
+      }
+    ]
+  },
+  "notes": [
+    "La scheda di sintesi (p. 8) indica per il saldo netto da finanziare un effetto del DDL di +2.200 milioni, mentre le tabelle di p. 10 portano a +2.297,6 (Sezione I + II): mostriamo il secondo valore, che si ricostruisce dalle due sezioni.",
+    "Le misure di p. 10 sono misurate sul saldo netto da finanziare 2027; le misure pluriennali del dossier ID0016a riportano gli effetti finanziari indicati dalla relazione tecnica: i due elenchi non vanno sommati tra loro.",
+    "Per le missioni, 1.222.274 − 290.541 − 3.081 dà 928.652 milioni, non i 929.655 delle spese finali citati nel testo: la differenza (1.003 milioni) non è spiegata nel dossier e non entra nei nostri calcoli."
+  ]
+}

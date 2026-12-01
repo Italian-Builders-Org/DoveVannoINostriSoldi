@@ -1,34 +1,36 @@
 import type { Map as MapLibreMap, MercatorCoordinate } from "maplibre-gl";
 
-/**
- * Crude steel at Taranto, Mt, from the sources listed by ilva-timeline; years
- * without a documented value are interpolated. It only sets how much dust is
- * drawn: the animation is illustrative and measures nothing.
- */
-const STEEL: [number, number][] = [
-  [1964, 0], [1965, 1.5], [1966, 2.2], [1969, 2.7], [1970, 3.4], [1971, 3.9], [1972, 4.4], [1973, 5.4], [1974, 6.9], [1975, 7], [1976, 7.8],
-  [1977, 7.4], [1978, 7.7], [1979, 7.5], [1980, 8.5], [1981, 8.2], [1982, 7.4], [1983, 8.2], [1984, 8.8], [1985, 8.5], [1987, 7.8], [1990, 8.8],
-  [1992, 7.8], [1993, 7.8], [1994, 8.4], [2001, 6.8], [2005, 9.2], [2007, 9.4], [2008, 9.1], [2009, 4.6], [2010, 7], [2013, 5.7], [2014, 6.2], [2015, 4.7], [2016, 5.8], [2020, 3.4], [2021, 4.1], [2022, 3.5], [2023, 3], [2024, 2], [2025, 2],
-];
-/** Visual choice, as in ilva-timeline: less dust once the main yard is covered. */
-const COVERED_FROM = 2020;
-const COVERED_FACTOR = 0.35;
+import { EX_ILVA_AMBIENTE, lastDocumentedSteel } from "@/lib/ex-ilva-ambiente";
+
+/** The ore yard is covered from 2020, the coal yard from 2022: dust rises only from an open yard. */
+const ORE_COVERED = 2020;
+const COAL_COVERED = 2022;
+/** Share of the two yards' piles that stand in the coal yard, from the LiDAR relief. */
+const COAL_SHARE = 0.54;
+const STOPPED_FROM = 2026;
 const METRE_LAT = 1 / 111_320;
 const METRE_LON = METRE_LAT / Math.cos((40.49 * Math.PI) / 180);
 const CYCLE_MS = 5_500;
 /** Grains at 10 Mt of steel a year. */
 const MAX_DUST = 260;
 
+/** Illustrative: last documented steel output over 10 Mt, nothing in between; the plant stops in 2026. */
+function activity(year: number): number {
+  return year >= STOPPED_FROM ? 0 : lastDocumentedSteel(EX_ILVA_AMBIENTE.steel.values, year) / 10;
+}
+
 export function dustCount(year: number): number {
-  const next = STEEL.findIndex(([y]) => y >= year);
-  if (next < 0) return 0;
-  const [y1, v1] = STEEL[next];
-  const [y0, v0] = STEEL[Math.max(0, next - 1)];
-  const steel = y1 === y0 ? v1 : v0 + ((v1 - v0) * (year - y0)) / (y1 - y0);
-  return Math.round((steel / 10) * (year >= COVERED_FROM ? COVERED_FACTOR : 1) * MAX_DUST);
+  const open = year < ORE_COVERED ? 1 : year < COAL_COVERED ? COAL_SHARE : 0;
+  return Math.round(activity(year) * open * MAX_DUST);
+}
+
+/** Puffs of each smoking structure: the covers of the yards do not change them. */
+export function smokeCount(year: number): number {
+  return Math.round(activity(year) * MAX_PUFFS);
 }
 
 /** Structures that smoke: the sinter stack, the coke oven stacks and the blast furnaces. */
+export type Yards = { all: [number, number]; coal: [number, number] };
 export type Emitter = { at: [number, number]; top: number; since: number; stopped: number };
 type Mercator = typeof MercatorCoordinate;
 const MAX_PUFFS = 22;
@@ -58,13 +60,15 @@ function sprite([centre, middle, edge]: [string, string, string]): HTMLCanvasEle
 type Particle = { t: number; dx: number; dy: number };
 
 /** Dust from the yards and smoke from the stacks, carried towards the south-east. Returns the controls and stops on `destroy`. */
-export function createDust(map: MapLibreMap, canvas: HTMLCanvasElement, origin: [number, number], emitters: Emitter[], mercator: Mercator) {
+export function createDust(map: MapLibreMap, canvas: HTMLCanvasElement, yards: Yards, emitters: Emitter[], mercator: Mercator) {
   const ctx = canvas.getContext("2d")!;
   const grainSprite = grain();
   const puffSprite = puff();
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let particles: Particle[] = [];
   let count = 0;
+  let origin = yards.all;
+  let smoke = 0;
   let active: { emitter: Emitter; puffs: Particle[] }[] = [];
   // MapLibre projects only ground points: a layer that draws nothing hands over the 3D matrix.
   let matrix: ArrayLike<number> | null = null;
@@ -122,7 +126,7 @@ export function createDust(map: MapLibreMap, canvas: HTMLCanvasElement, origin: 
     drawSmoke();
     ctx.globalAlpha = 1;
   };
-  const running = () => shown && onScreen && count > 0 && !motion.matches;
+  const running = () => shown && onScreen && count + smoke > 0 && !motion.matches;
   const step = (now: number) => {
     // A long gap (hidden tab) must not make every grain jump.
     const elapsed = Math.min(100, now - last);
@@ -157,10 +161,11 @@ export function createDust(map: MapLibreMap, canvas: HTMLCanvasElement, origin: 
   return {
     setYear(year: number) {
       count = dustCount(year);
-      const puffCount = Math.round((count / MAX_DUST) * MAX_PUFFS);
+      smoke = smokeCount(year);
+      origin = year < ORE_COVERED ? yards.all : yards.coal;
       active = emitters.filter((e) => e.since <= year && year < e.stopped).map((emitter) => ({
         emitter,
-        puffs: Array.from({ length: puffCount }, () => ({ t: Math.random(), dx: Math.random() * 40 - 20, dy: Math.random() * 40 - 20 })),
+        puffs: Array.from({ length: smoke }, () => ({ t: Math.random(), dx: Math.random() * 40 - 20, dy: Math.random() * 40 - 20 })),
       }));
       while (particles.length < count) particles.push({ t: Math.random(), dx: Math.random() * 400 - 200, dy: Math.random() * 300 - 150 });
       particles = particles.slice(0, count);

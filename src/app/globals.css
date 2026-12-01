@@ -201,13 +201,6 @@ nav li a { text-decoration: none; }
   object-fit: contain;
   flex: none;
 }
-/* The mark's black contour and stem vanish on the dark ground: redraw the
-   contour as a light hairline so the silhouette (and the stem) stay legible. */
-[data-theme="dark"] .brand-mark {
-  --brand-contour: color-mix(in srgb, var(--color-text) 72%, transparent);
-  filter: drop-shadow(1px 0 0 var(--brand-contour)) drop-shadow(-1px 0 0 var(--brand-contour))
-    drop-shadow(0 1px 0 var(--brand-contour)) drop-shadow(0 -1px 0 var(--brand-contour));
-}
 .brand-text { display: block; min-width: 0; overflow: hidden; }
 .brand-text strong {
   display: block;
@@ -827,12 +820,8 @@ main :is([class*="eyebrow"], [class*="kicker"]) + h1 { margin-block-start: 0; }
 .immersive-bar-brand { display: flex; align-items: center; gap: var(--space-3); min-width: 0; flex: 0 1 auto; margin-right: var(--space-4); }
 .immersive-bar-home { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 44px; min-height: 44px; flex: none; color: var(--color-text); text-decoration: none; }
 .immersive-bar-home:hover { color: var(--color-text); }
-.immersive-brand-mark { display: block; width: 36px; height: 36px; flex: none; object-fit: contain; }
-[data-theme="dark"] .immersive-brand-mark {
-  --brand-contour: color-mix(in srgb, var(--color-text) 72%, transparent);
-  filter: drop-shadow(1px 0 0 var(--brand-contour)) drop-shadow(-1px 0 0 var(--brand-contour))
-    drop-shadow(0 1px 0 var(--brand-contour)) drop-shadow(0 -1px 0 var(--brand-contour));
-}
+/* The site mark (BrandMark, inline SVG in the brand colours on both themes). */
+.immersive-brand-mark { display: block; flex: none; width: auto; height: 36px; }
 .immersive-bar-word { font-family: var(--font-heading); font-size: var(--text-lg); font-weight: 600; letter-spacing: .02em; line-height: 1; }
 .immersive-bar-rule { width: 1px; height: 24px; flex: none; background: var(--color-neutral-300); }
 /* The map's name opens the list of maps. */
@@ -972,7 +961,7 @@ details[open] > .immersive-bar-summary::after { transform: rotate(180deg); }
 @media (max-width: 360px) {
   .immersive-bar .header-action { padding-inline: var(--space-2); }
   .immersive-bar-brand { gap: var(--space-1); }
-  .immersive-brand-mark { width: 32px; height: 32px; }
+  .immersive-brand-mark { height: 32px; }
   .immersive-bar-title { font-size: var(--text-md); }
 }
 

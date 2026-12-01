@@ -4,10 +4,12 @@ import "./helpers/register-ts-alias.mjs";
 
 const {
   amendmentUrl,
+  amendmentsByArticle,
   assertEmendamentiSnapshot,
   buildEmendamentiView,
   buildExplorerRows,
   buildMoneyMap,
+  explorerArticles,
   isExplorerQueryActive,
   parseExplorerQuery,
   queryAmendments,
@@ -240,6 +242,29 @@ test("elenco: ricerca senza accenti, filtri combinati e pagine entro i limiti", 
   assert.equal(isExplorerQueryActive(parseExplorerQuery({}, groupIds)), false);
   assert.equal(isExplorerQueryActive(parseExplorerQuery({ comune: "1" }, groupIds)), true);
   assert.equal(run({ q: "nessunrisultato" }).total, 0);
+});
+
+test("articoli: proposte che modificano l'articolo e articoli aggiuntivi restano distinti; il filtro per articolo è chiuso", () => {
+  const snapshot = assertEmendamentiSnapshot(payload((data) => {
+    data.amendments[5].additionalArticle = true;
+  }));
+  const rows = buildExplorerRows(snapshot);
+  const byArticle = amendmentsByArticle(rows);
+  assert.deepEqual(byArticle.get(2), { total: 5, modifying: 4, additional: 1, inadmissible: 1 });
+  assert.deepEqual(byArticle.get(3), { total: 1, modifying: 1, additional: 0, inadmissible: 0 });
+  // An article without proposals has no row: it is never read as zero by mistake.
+  assert.equal(byArticle.has(9), false);
+  const articles = explorerArticles(rows);
+  assert.deepEqual([...articles], [2, 3]);
+  const groupIds = new Set(snapshot.groups.map((group) => group.id));
+  const run = (params) => queryAmendments(rows, parseExplorerQuery(params, groupIds, articles));
+  assert.deepEqual(run({ articolo: "3" }).rows.map((row) => row.id), ["2.4"]);
+  assert.equal(run({ articolo: "2" }).total, 5);
+  assert.equal(run({ articolo: "2", q: "valdinievole" }).total, 1);
+  // Unknown, malformed or absent articles fall back to the whole list.
+  for (const articolo of ["9", "abc", "2.1", "-2", ""]) assert.equal(run({ articolo }).total, 6, articolo);
+  assert.equal(isExplorerQueryActive(parseExplorerQuery({ articolo: "2" }, groupIds, articles)), true);
+  assert.equal(isExplorerQueryActive(parseExplorerQuery({ articolo: "9" }, groupIds, articles)), false);
 });
 
 test("mappa dei soldi: solo un Comune con importo 2027-2029, copie identiche contate una volta, opzioni per schieramento e gruppo", () => {

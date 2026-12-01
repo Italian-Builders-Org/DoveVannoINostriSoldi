@@ -2,9 +2,9 @@
 .map { width: 100%; height: clamp(320px, 56vh, 560px); background: var(--color-surface); border: 1px solid var(--color-neutral-300); }
 .dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .controls { position: absolute; z-index: 2; top: .7rem; left: .7rem; display: flex; flex-wrap: wrap; gap: .5rem; max-width: calc(100% - 4.5rem); }
-.controls button { min-height: 44px; padding: .4rem .9rem; font: 600 .82rem/1 var(--font-body); color: #14181b; background: rgb(255 255 255 / .92); border: 1px solid #59606a; cursor: pointer; }
+.controls button { min-height: 44px; padding: .4rem .9rem; font: 600 .82rem/1 var(--font-body); color: var(--color-text); background: var(--color-raised); border: 1px solid var(--color-neutral-500); cursor: pointer; }
 .controls button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
-.dustToggle::before { content: ""; display: inline-block; width: .7rem; height: .7rem; margin-right: .5rem; border: 1px solid #14181b; vertical-align: -1px; }
+.dustToggle::before { content: ""; display: inline-block; width: .7rem; height: .7rem; margin-right: .5rem; border: 1px solid currentColor; vertical-align: -1px; }
 .dustToggle[aria-pressed="true"]::before { background: #964828; }
 .popup { z-index: 3; pointer-events: none; }
 .card { display: grid; gap: .25rem; font: .82rem/1.35 var(--font-body); color: #14181b; }
@@ -13,6 +13,7 @@
 .glossary summary { min-height: 44px; align-content: center; }
 .glossary dl { display: grid; gap: .4rem; margin: 0; max-width: 78ch; }
 .glossary dt { font-weight: 600; }
+.glossary dd::first-letter { text-transform: uppercase; }
 .glossary dd { margin: 0; color: var(--color-neutral-600); }
 .label { font: 600 .72rem/1 var(--font-body); color: #14181b; background: rgb(255 255 255 / .82); padding: .2rem .35rem; border-radius: 0; pointer-events: none; white-space: nowrap; }
 .message { position: absolute; inset: auto 1rem 1rem; margin: 0; padding: .6rem .8rem; background: var(--color-raised); }
@@ -25,7 +26,7 @@
 .frame:not([data-phase="plant"]) .label[data-since="plant"], .frame:not([data-doubling="true"]) .label[data-since="doubling"] { display: none; }
 /* The track is inset by half a thumb, so it is as long as the scale below. */
 .timeline { margin-top: .9rem; }
-.timeline input { appearance: none; display: block; width: calc(100% + 24px); height: 44px; margin: 0 -12px; background: transparent; cursor: grab; touch-action: pan-y; }
+.timeline input { appearance: none; display: block; box-sizing: border-box; width: calc(100% + 24px); height: 68px; margin: 0 -12px; padding: 24px 0 0; background: transparent; cursor: grab; touch-action: pan-y; }
 .timeline input:active { cursor: grabbing; }
 .timeline input::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(var(--color-neutral-400) 0 0) center / calc(100% - 24px) 100% no-repeat; }
 .timeline input::-moz-range-track { height: 4px; background: linear-gradient(var(--color-neutral-400) 0 0) center / calc(100% - 24px) 100% no-repeat; }
@@ -35,8 +36,10 @@
 .scale { position: relative; }
 .timeline { position: relative; }
 .timeline input { position: relative; }
-.marks { position: absolute; inset: 0 0 auto; height: 44px; pointer-events: none; }
-.marks span { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; background: var(--color-text); transform: translate(-50%, -50%); }
+.marks { position: absolute; z-index: 1; inset: 0 0 auto; height: 28px; pointer-events: none; }
+.marks span { position: absolute; bottom: 0; display: grid; gap: 2px; transform: translateX(-50%); }
+.marks i { display: block; width: clamp(8px, 1vw, 12px); height: 7px; background: var(--color-text); }
+.marks [data-selected="true"] i { background: var(--color-accent); }
 .events { margin-top: 1rem; }
 .eventSteps { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
 .eventSteps button { min-height: 44px; padding: .4rem .9rem; font: 600 .82rem/1.1 var(--font-body); color: var(--color-text); background: transparent; border: 1px solid var(--color-neutral-400); cursor: pointer; }
@@ -52,17 +55,27 @@
 .ticks span { position: absolute; top: .25rem; transform: translateX(-50%); white-space: nowrap; }
 .ticks span:first-child { transform: none; }
 .ticks span:last-child { transform: translateX(-100%); }
-.legend { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; list-style: none; padding: 0; margin: .8rem 0 0; font-size: var(--text-md); }
+.legend { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; list-style: none; padding: 1rem 0 0; margin: 1.2rem 0 0; border-top: 1px solid var(--color-neutral-300); font-size: var(--text-sm); }
 .legend span { display: inline-block; box-sizing: border-box; width: .95rem; height: .95rem; margin-right: .45rem; vertical-align: -2px; border: 1px solid currentColor; }
 .note { font-size: var(--text-sm); color: var(--color-neutral-600); max-width: 78ch; }
 @media (max-width: 620px) {
-  .eras span { padding-inline: 0; font-size: 0; }
+  .eventSteps { display: grid; grid-template-columns: 1fr 1fr; }
+  .eventSteps button { padding-inline: .4rem; }
+  .eventSteps button::first-letter { text-transform: uppercase; }
+  .eventSteps button span { display: none; }
   .ticks span:nth-child(even):not(:last-child) { display: none; }
   .panel { grid-template-columns: minmax(0, 1fr); }
-  .map { height: 60vh; }
+  .map { height: min(60vh, 520px); }
   .label { font-size: var(--text-2xs); }
 }
+@media (max-width: 1100px) { .eras span { padding-inline: .15rem 0; font-size: .66rem; letter-spacing: -.02em; } }
 @container (max-width: 900px) { .label[data-place="outer"] { display: none; } }
 /* MapLibre's attribution button is a summary: it must not get the site's chevron. */
 .frame :global(.maplibregl-ctrl-attrib-button)::after { content: none; }
 @container (max-width: 620px) { .frame[data-view="top"] .label { display: none; } }
+:global([data-theme="dark"]) .frame :global(.maplibregl-ctrl-attrib) { background: color-mix(in srgb, #16191d 80%, transparent); color: #c9d0d8; }
+:global([data-theme="dark"]) .frame :global(.maplibregl-ctrl-attrib a) { color: #c9d0d8; }
+:global([data-theme="dark"]) .frame :global(.maplibregl-ctrl-group) { background: var(--color-raised); }
+:global([data-theme="dark"]) .frame :global(.maplibregl-ctrl-group button .maplibregl-ctrl-icon), :global([data-theme="dark"]) .frame :global(.maplibregl-ctrl-attrib-button) { filter: invert(1); }
+:global([data-theme="dark"]) .frame :global(.maplibregl-ctrl-group button + button) { border-top-color: var(--color-neutral-400); }
+@media (max-width: 699px) { .eras { display: none; } }

@@ -8,7 +8,7 @@ import type { PlantProps } from "@/lib/ex-ilva-plant-info";
 import { getTheme, subscribeToTheme, type Theme } from "@/lib/theme";
 
 import { createCards } from "./plant-cards";
-import { createDust, dustCount, type Emitter } from "./plant-dust";
+import { createDust, dustCount, smokeCount, type Emitter, type Yards } from "./plant-dust";
 import styles from "./plant-map.module.css";
 
 const ASSET_URL = "/mappe/ilva/stabilimento.json";
@@ -30,24 +30,22 @@ type PlantAsset = {
   labels: { text: string; lonlat: [number, number] }[];
 } & Record<"sea" | "islands" | "plant" | "roads" | "rail" | "city" | "yards" | "concessions" | "factory" | "plants", Collection>;
 
-const PALETTES: Record<Theme, Record<"land" | "sea" | "road" | "ground" | "yard" | "rail" | "city" | "outline", string>> = {
-  light: { land: "#dfe0d8", sea: "#a9c3cc", road: "#f4f4ef", ground: "#b4b9bc", yard: "#cdbf9f", rail: "#878d92", city: "#c3c6bb", outline: "#3a4046" },
-  dark: { land: "#23282a", sea: "#15272e", road: "#32383b", ground: "#3b4145", yard: "#50483a", rail: "#6a7176", city: "#3a4042", outline: "#8b9399" },
+const PALETTES: Record<Theme, Record<"land" | "sea" | "road" | "ground" | "yard" | "rail" | "city" | "outline" | "fields" | "site", string>> = {
+  light: { land: "#dfe0d8", sea: "#a9c3cc", road: "#f4f4ef", ground: "#b4b9bc", yard: "#cdbf9f", rail: "#878d92", city: "#c3c6bb", outline: "#3a4046", fields: "#b5bb8c", site: "#c9c1aa" },
+  dark: { land: "#23282a", sea: "#15272e", road: "#32383b", ground: "#2e3438", yard: "#50483a", rail: "#6a7176", city: "#3a4042", outline: "#8b9399", fields: "#4b5433", site: "#574f3f" },
 };
 
 /** One definition for the buildings and the legend, so the two cannot drift apart. */
-const COLORS = { furnace: "#c2412d", stopped: "#8b9195", stack: "#d9dde0", ore: "#b5673f", coal: "#2f2b28", dome: "#f1efe6", hill: "#7d8752", fields: "#98a36a", site: "#a1977d", shed: "#4a5056", canopy: "#9aa1a7", silo: "#c3c8cb", cowper: "#9a9a94", battery: "#5b3b30", conveyor: "#8fa6b5" };
+const COLORS = { furnace: "#c2412d", stopped: "#54809c", stack: "#d9dde0", ore: "#b5673f", coal: "#2f2b28", dome: "#f1efe6", hill: "#7d8752", shed: "#4a5056", light: "#9aa1a7", battery: "#5b3b30", conveyor: "#8fa6b5" };
 type LegendEntry = { color: string | Record<Theme, string>; label: string; from?: number; to?: number };
-const bothThemes = (key: "ground" | "yard" | "city") => ({ light: PALETTES.light[key], dark: PALETTES.dark[key] });
+const bothThemes = (key: "ground" | "yard" | "fields" | "site") => ({ light: PALETTES.light[key], dark: PALETTES.dark[key] });
 const LEGEND: LegendEntry[] = [
-  { color: COLORS.fields, label: "Campagna", to: 1959 },
-  { color: COLORS.site, label: "Area del cantiere; edifici in trasparenza", from: 1960, to: 1964 },
+  { color: bothThemes("fields"), label: "Campagna", to: 1959 },
+  { color: bothThemes("site"), label: "Area del cantiere; edifici in trasparenza", from: 1960, to: 1964 },
   { color: bothThemes("ground"), label: "Area dello stabilimento e moli in concessione", from: 1965 },
   { color: COLORS.shed, label: "Capannoni e impianti", from: 1965 },
-  { color: COLORS.canopy, label: "Tettoie", from: 1965 },
-  { color: COLORS.silo, label: "Silos e serbatoi", from: 1965 },
+  { color: COLORS.light, label: "Tettoie, silos, serbatoi, cowper e gasometri", from: 1965 },
   { color: COLORS.battery, label: "Batterie delle cokerie", from: 1965 },
-  { color: COLORS.cowper, label: "Cowper e gasometri", from: 1965 },
   { color: COLORS.conveyor, label: "Nastri trasportatori del porto", from: 1965 },
   { color: bothThemes("yard"), label: "Parchi minerali", from: 1965, to: 2019 },
   { color: COLORS.furnace, label: "Altoforni in attività", from: 1965, to: 2025 },
@@ -61,8 +59,8 @@ const LEGEND: LegendEntry[] = [
 /** Only what the map shows in that year. */
 export function plantLegend(year: number, theme: Theme): { color: string; label: string }[] {
   const shown = LEGEND.filter(({ from = 0, to = 9999 }) => from <= year && year <= to);
-  shown.push({ color: bothThemes("city"), label: "Città" });
-  if (dustCount(year) > 0) shown.push({ color: "#964828", label: "Polveri (animazione illustrativa)" }, { color: "#e4e2dc", label: "Fumo dai camini (animazione illustrativa)" });
+  if (dustCount(year) > 0) shown.push({ color: "#964828", label: "Polveri (animazione illustrativa)" });
+  if (smokeCount(year) > 0) shown.push({ color: "#e4e2dc", label: "Fumo dai camini (animazione illustrativa)" });
   return shown.map(({ color, label }) => ({ color: typeof color === "string" ? color : color[theme], label }));
 }
 /** Places near the edge of the view: on a narrow map their label would be cut. */
@@ -75,12 +73,12 @@ function plantColor(year: number): ExpressionSpecification {
     "dome", COLORS.dome,
     "pile", ["case", ["==", ["get", "tint"], COLORS.coal], COLORS.coal, COLORS.ore],
     "furnace", ["case", ["<=", ["coalesce", ["get", "stopped"], 9999], year], COLORS.stopped, COLORS.furnace],
-    "casthouse", "#6e4a3a", "cowper", COLORS.cowper, "gasholder", COLORS.cowper, "e312", COLORS.stack, "stack", COLORS.stack,
+    "casthouse", "#6e4a3a", "cowper", COLORS.light, "gasholder", COLORS.light, "e312", COLORS.stack, "stack", COLORS.stack,
     "battery", COLORS.battery, "conveyor", COLORS.conveyor, "hill", COLORS.hill, "quay", "#6d7276", "#666666",
   ];
 }
 
-const FACTORY_COLOR: ExpressionSpecification = ["match", ["get", "kind"], "canopy", COLORS.canopy, "silo", COLORS.silo, "tank", COLORS.silo, COLORS.shed];
+const FACTORY_COLOR: ExpressionSpecification = ["match", ["get", "kind"], ["canopy", "silo", "tank"], COLORS.light, COLORS.shed];
 
 const lit = (color: string | ExpressionSpecification) => ["case", ["boolean", ["feature-state", "hover"], false], HOVER, color] as ExpressionSpecification;
 
@@ -118,6 +116,17 @@ function centre(geometry: GeoJSON.Geometry): [number, number] {
   return [ring.reduce((a, p) => a + p[0], 0) / ring.length, ring.reduce((a, p) => a + p[1], 0) / ring.length];
 }
 
+function yardsOf(asset: PlantAsset): Yards {
+  const { grid, groups } = asset.reliefs;
+  const rows = groups.find((g) => g.yard === "coal")!.rows;
+  const cells = rows.reduce((sum, [i, i2]) => sum + i2 - i, 0);
+  const mean = (at: (row: (typeof rows)[number]) => number) => rows.reduce((sum, row) => sum + at(row) * (row[1] - row[0]), 0) / cells;
+  return {
+    all: centre(asset.yards.features[0].geometry),
+    coal: [grid.lon0 + mean(([i, i2]) => (i + i2) / 2) * grid.dlon, grid.lat1 - mean(([, , j]) => j + 0.5) * grid.dlat],
+  };
+}
+
 function emittersOf(asset: PlantAsset): Emitter[] {
   return asset.plants.features
     .filter(({ properties: p }) => p?.kind === "e312" || p?.kind === "furnace" || /^E42[2-5]$/u.test(p?.code ?? ""))
@@ -145,7 +154,7 @@ function applyYear(map: MapLibreMap, year: number, theme: Theme) {
   // From 2020 the yards are under their covers.
   show("yards", phase === "plant" && year < 2020);
   show("concessions", phase !== "fields");
-  map.setPaintProperty("ground", "fill-color", phase === "fields" ? COLORS.fields : phase === "site" ? COLORS.site : PALETTES[theme].ground);
+  map.setPaintProperty("ground", "fill-color", PALETTES[theme][phase === "plant" ? "ground" : phase]);
   map.setPaintProperty("factory", "fill-extrusion-opacity", phase === "site" ? 0.3 : 1);
   map.setPaintProperty("outline", "line-dasharray", phase === "plant" ? [1, 0] : [3, 2]);
   map.setFilter("plants", visibleIn(year));
@@ -247,7 +256,7 @@ export function PlantMap({ year }: { year: number }) {
           }
           const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, maxWidth: "260px", className: styles.popup });
           cardsRef.current = createCards(map, popup, mainParts(asset), () => yearRef.current);
-          if (canvasRef.current) dustRef.current = createDust(map, canvasRef.current, centre(asset.yards.features[0].geometry), emittersOf(asset), maplibregl.MercatorCoordinate);
+          if (canvasRef.current) dustRef.current = createDust(map, canvasRef.current, yardsOf(asset), emittersOf(asset), maplibregl.MercatorCoordinate);
           setState("ready");
         });
       } catch (error) {
@@ -311,12 +320,12 @@ export function PlantMap({ year }: { year: number }) {
   return (
     <div className={styles.frame} data-view={view} data-phase={phaseOf(year)} data-doubling={year >= 1975}>
       <div ref={containerRef} className={styles.map} role="region" aria-label={`Modello 3D dello stabilimento di Taranto nel ${year}`} data-plant-map={state} />
-      <canvas ref={canvasRef} className={styles.dust} aria-hidden="true" data-plant-dust={dust ? dustCount(year) : 0} />
+      <canvas ref={canvasRef} className={styles.dust} aria-hidden="true" data-plant-dust={dust ? dustCount(year) : 0} data-plant-smoke={dust ? smokeCount(year) : 0} />
       {state === "ready" ? (
         <div className={styles.controls}>
           <button type="button" onClick={switchView} data-view-toggle>{view === "3d" ? "Vista dall'alto" : "Vista 3D"}</button>
-          {dustCount(year) > 0 ? (
-            <button type="button" className={styles.dustToggle} aria-pressed={dust} onClick={() => setDust(!dust)} data-dust-toggle>Polveri e fumo</button>
+          {dustCount(year) + smokeCount(year) > 0 ? (
+            <button type="button" className={styles.dustToggle} aria-pressed={dust} onClick={() => setDust(!dust)} data-dust-toggle>{dustCount(year) > 0 ? "Polveri e fumo" : "Fumo"}</button>
           ) : null}
         </div>
       ) : null}

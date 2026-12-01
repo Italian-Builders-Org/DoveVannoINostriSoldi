@@ -58,6 +58,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
         href: "/stato",
         label: "Amministrazioni centrali",
         children: [
+          { href: "/manovra/2027", label: "Manovra 2027 in numeri" },
           { href: "/manovra", label: "Manovra a confronto" },
           { href: "/spese/legge-di-bilancio", label: "Legge di Bilancio" },
           { href: "/stato/legislature", label: "Spesa per legislatura" },
@@ -286,6 +287,7 @@ export const SITE_MAP_GROUPS: readonly { title: string; links: readonly NavLink[
       { href: "/spese/operative", label: "Spese operative" },
       { href: "/stato", label: "Amministrazioni centrali" },
       { href: "/debito", label: "Debito pubblico" },
+      { href: "/manovra/2027", label: "Manovra 2027 in numeri" },
       { href: "/manovra", label: "Manovra a confronto" },
       { href: "/spese/legge-di-bilancio", label: "Legge di Bilancio" },
       { href: "/stato/legislature", label: "Spesa per legislatura" },

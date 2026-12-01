@@ -1,6 +1,7 @@
 .report { color: var(--color-text); font-family: var(--font-body); max-width: 1180px; padding-block: var(--space-6) var(--space-8); overflow-wrap: anywhere; }
-.report a { color: inherit; text-underline-offset: .22em; }
-.report a:hover { color: var(--color-accent); }
+/* Text links only: a .btn keeps the colours of the design system (white on the red primary). */
+.report a:not(:global(.btn)) { color: inherit; text-underline-offset: .22em; }
+.report a:not(:global(.btn)):hover { color: var(--color-accent); }
 .report a:focus-visible, .report summary:focus-visible, .tableScroll:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
 .report p, .report li { line-height: 1.65; }
 .report p { margin-block: .7rem; }

@@ -318,6 +318,7 @@ export default async function TerritoriesPage({
       <nav className={`segmented ${styles.metricSelector}`} aria-label="Misura territoriale">
         {(["per-abitante", "per-km2", "totale"] as const).map((value) => (
           <Link
+            prefetch={false}
             key={value}
             href={`/territori?anno=${year}&misura=${value}`}
             aria-current={metric === value ? "page" : undefined}

@@ -68,7 +68,9 @@ test("RegionCrest usa asset locali, label semantiche e fallback accessibile", as
   assert.ok(component.includes("unoptimized"));
   assert.ok(component.includes('loading={loading}'));
   assert.ok(component.includes('loading?: "eager" | "lazy"'));
-  assert.ok(component.includes('loading = "eager"'));
+  // Lazy by default since the 2026-12-01 perf audit (crests up to 591 KB, twenty per table); a lazy
+  // image already in the viewport still loads at once. tests/prefetch-budget.test.mjs owns the default.
+  assert.ok(component.includes('loading = "lazy"'));
   assert.ok(component.includes('alt={decorative ? "" :'));
   assert.ok(component.includes("Bandiera regionale"));
   assert.ok(component.includes("data-region-crest-type"));

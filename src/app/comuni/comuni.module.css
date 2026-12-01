@@ -257,7 +257,8 @@
 /* Values wrap only between the two figures, never inside one. */
 .radarAxisValue > span { white-space: nowrap; }
 .radarKey { display: none; }
-@container (max-width: 600px) {
+/* The value (18 units) stays at 12px down to 18 * 920 / 12 = 613px of drawing. */
+@container (max-width: 620px) {
   .radarAxisLabel strong { font-size: var(--text-3xl); }
   .radarAxisValue { font-size: var(--text-2xl); }
 }

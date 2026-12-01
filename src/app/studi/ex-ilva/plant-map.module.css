@@ -68,7 +68,7 @@
   .map { height: min(60vh, 520px); }
   .label { font-size: var(--text-2xs); }
 }
-@media (max-width: 1100px) { .eras span { padding-inline: .15rem 0; font-size: .66rem; letter-spacing: -.02em; } }
+@media (max-width: 1100px) { .eras span { padding-inline: .15rem 0; font-size: var(--text-2xs); letter-spacing: -.02em; } }
 @container (max-width: 900px) { .label[data-place="outer"] { display: none; } }
 /* MapLibre's attribution button is a summary: it must not get the site's chevron. */
 .frame :global(.maplibregl-ctrl-attrib-button)::after { content: none; }

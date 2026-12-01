@@ -88,4 +88,3 @@ export function ImmersiveBar({ map, crumb, tools, actions, sourcesTitle, sources
     </header>
   );
 }
-

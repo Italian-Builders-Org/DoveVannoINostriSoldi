@@ -773,26 +773,37 @@ try {
     },
   });
 
+  // The map's name in the shared bar opens the list of the three maps: the
+  // current one is marked, Escape closes the menu and gives focus back, and a
+  // pick leads to the other map with the same bar.
   await runScenario(browser, {
     suite: "mappe-mobilita",
-    label: "Ritorno alla sezione Mappe",
+    label: "Elenco delle mappe nella barra",
     pathname: "/mappe/mobilita",
     width: 1280,
     readySelector: "#mobilita-viewer",
     async validate(page) {
-      await page.waitForSelector('a[href="/#maps-title"]');
-      await page.click('a[href="/#maps-title"]');
-      await page.waitForFunction(() => location.pathname === "/" && location.hash === "#maps-title");
-      await ensureMapsOpen(page);
-      await page.evaluate(() => {
-        document.getElementById("maps-title")?.scrollIntoView({ block: "start" });
-      });
-      await page.waitForFunction(() => {
-        const heading = document.getElementById("maps-title");
-        if (!heading) return false;
-        const rect = heading.getBoundingClientRect();
-        return rect.bottom > 0 && rect.top < innerHeight * 0.75;
-      }, { timeout: 5_000 });
+      const title = "header .immersive-bar-title";
+      await page.click(title);
+      const maps = await page.$$eval("header .immersive-map-list a", (items) =>
+        items.map((item) => [item.querySelector("strong")?.textContent.trim(), item.getAttribute("aria-current")]),
+      );
+      assert.deepEqual(maps.map(([name]) => name), [
+        "Mappa della mobilità",
+        "Mappa della politica",
+        "Mappa dei Comuni",
+      ]);
+      assert.deepEqual(maps.map(([, current]) => current), ["page", null, null], "mappa corrente non segnata");
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(() => !document.querySelector("details[data-immersive-menu][open]"));
+      assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("immersive-bar-title")), true, "il focus non torna al nome della mappa");
+      await page.click(title);
+      await Promise.all([
+        page.waitForNavigation({ waitUntil: "domcontentloaded" }),
+        page.click('header .immersive-map-list a[href="/comuni"]'),
+      ]);
+      assert.equal(new URL(page.url()).pathname, "/comuni");
+      await page.waitForSelector('header .immersive-map-list a[href="/comuni"][aria-current="page"]');
     },
   });
 

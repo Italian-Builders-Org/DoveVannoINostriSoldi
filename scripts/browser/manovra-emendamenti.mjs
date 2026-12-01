@@ -161,6 +161,10 @@ try {
     ["?esito=parzialmente_inammissibile", (value) => value === 36, /In parte inammissibile/],
     ["?q=PESCIA&comune=1", (value) => value >= 3, /Pescia/],
     ["?q=85.0100", (value) => value === 1, /Il Governo/],
+    // By article: every row of the article, modifying or additional; an article without proposals is ignored.
+    ["?articolo=69", (value) => value === 527, /\b69\.\d/],
+    ["?articolo=9&esito=inammissibile", (value) => value === 18, /\b9\.\d/],
+    ["?articolo=999", (value) => value === 6558, /./],
     // Unknown values fall back to the full list instead of failing.
     ["?gruppo=inesistente&esito=approvato&pagina=abc", (value) => value === 6558, /./],
     ["?pagina=99999", (value) => value === 6558, /./],

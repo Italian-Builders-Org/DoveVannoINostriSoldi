@@ -8,7 +8,10 @@ import { database, databaseConnectionUrl } from "@/lib/integrated-supabase-reade
 import {
   assertEmendamentiSnapshot,
   buildEmendamentiView,
+  amendmentsByArticle,
   buildExplorerRows,
+  explorerArticles,
+  type ArticleCount,
   buildMoneyMap,
   shortGroupLabel,
   type ExplorerRow,
@@ -111,6 +114,9 @@ export type EmendamentiPageData = Pick<EmendamentiSnapshot, "act" | "source" | "
   rows: ExplorerRow[];
   moneyMap: MoneyMap;
   groups: { id: string; label: string }[];
+  /** Articoli con almeno una proposta, in ordine, e i conteggi per articolo. */
+  articles: number[];
+  byArticle: Record<number, ArticleCount>;
 };
 
 async function resolveView(): Promise<EmendamentiPageData> {
@@ -135,13 +141,16 @@ async function resolveView(): Promise<EmendamentiPageData> {
   }
   // Aggregates and compact list rows stay in memory; texts and evidence of the full payload do not.
   const view = buildEmendamentiView(snapshot);
+  const rows = buildExplorerRows(snapshot);
   return {
     act: snapshot.act,
     source: snapshot.source,
     deputiesSource: snapshot.deputiesSource,
     municipalitiesSource: snapshot.municipalitiesSource,
     view,
-    rows: buildExplorerRows(snapshot),
+    rows,
+    articles: [...explorerArticles(rows)],
+    byArticle: Object.fromEntries(amendmentsByArticle(rows)),
     moneyMap: buildMoneyMap(snapshot),
     groups: view.groups.map((group) => ({ id: group.id, label: shortGroupLabel(group.label) })),
   };

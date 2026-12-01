@@ -113,3 +113,12 @@ test("mission movers rank the top-level missions by the change, without the «di
   const movers = missionMovers(data);
   assert.deepEqual(movers.map((m) => m.id), ["M2", "M1"]);
 });
+
+test("a measure is linked to its article only when the reference names one article of the bill", async () => {
+  const { articleOf } = await import("../src/lib/manovra-2027.ts");
+  assert.equal(articleOf("art. 9, c. 1"), 9);
+  assert.equal(articleOf("art. 137, c. 2"), 137);
+  assert.equal(articleOf("art. 57, cc. 1-4"), 57);
+  // Ranges, Ministries, sections and titles name no single article.
+  for (const ref of ["artt. 91-95", "MD", "Sezione II", "Titolo VII", "Agricoltura 4.0", "ex FIS pesca"]) assert.equal(articleOf(ref), null, ref);
+});

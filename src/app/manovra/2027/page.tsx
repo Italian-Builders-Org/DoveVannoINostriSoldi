@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { mln, money, pct, stateValue, type Manovra2027Snapshot, type Series } from "@/lib/manovra-2027";
+import { amendmentsHref, amendmentsLabel, articleOf, mln, money, pct, stateValue, type Manovra2027Snapshot, type Series } from "@/lib/manovra-2027";
 import { loadManovra2027, Manovra2027UnavailableError } from "@/lib/manovra-2027-store";
+import type { ArticleCount } from "@/lib/manovra-emendamenti";
+import { EmendamentiSnapshotUnavailableError, loadEmendamentiView } from "@/lib/manovra-emendamenti-store";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import { Diverge, MacroChart, MissionsExplorer, MultiYearExplorer } from "./manovra-2027-explorer";
@@ -38,6 +40,21 @@ function Unavailable() {
   );
 }
 
+type AmendmentLinks = { byArticle: Record<string, ArticleCount>; sittingDate: string };
+
+/** The amendments snapshot is optional here: without it the page shows the bill, not the proposals. */
+async function loadAmendmentLinks(articles: Set<number>): Promise<AmendmentLinks | null> {
+  try {
+    const view = await loadEmendamentiView();
+    const byArticle: Record<string, ArticleCount> = {};
+    for (const article of articles) if (view.byArticle[article]) byArticle[String(article)] = view.byArticle[article];
+    return { byArticle, sittingDate: view.act.sittingDate };
+  } catch (error) {
+    if (error instanceof EmendamentiSnapshotUnavailableError) return null;
+    throw error;
+  }
+}
+
 function point(series: Series[], id: string, year: number): number {
   const value = series.find((s) => s.id === id)?.points.find((p) => p.year === year)?.value;
   if (value === undefined) throw new Error(`manovra 2027: ${id} ${year} assente`);
@@ -53,6 +70,21 @@ export default async function Manovra2027Page() {
     throw error;
   }
   const s = data.series;
+  const referenced = new Set([...data.misure, ...data.pluriennali].map((m) => articleOf(m.ref)).filter((a): a is number => a !== null));
+  const amendments = await loadAmendmentLinks(referenced);
+  const amendmentNote = (ref: string) => {
+    const article = articleOf(ref);
+    const count = article === null ? undefined : amendments?.byArticle[String(article)];
+    return article !== null && count ? <> · <Link href={amendmentsHref(article)} prefetch={false} data-amendments-link={article}>{amendmentsLabel(count)}</Link></> : null;
+  };
+  const mostAmended = amendments
+    ? [...data.misure, ...data.pluriennali]
+        .map((m) => ({ label: m.label, ref: m.ref, article: articleOf(m.ref) }))
+        .filter((m): m is { label: string; ref: string; article: number } => m.article !== null && Boolean(amendments.byArticle[String(m.article)]))
+        .filter((m, i, all) => all.findIndex((x) => x.article === m.article) === i)
+        .sort((a, b) => amendments.byArticle[String(b.article)].modifying - amendments.byArticle[String(a.article)].modifying)
+        .slice(0, 8)
+    : [];
   const rec = data.reconciliation;
   const source = (id: string) => data.sources.find((x) => x.id === id)!;
   const cite = (id: string, page: string) => <a href={source(id).url} target="_blank" rel="noreferrer">{id === "sintesi" ? "dossier di sintesi" : "dossier sulle misure"}, {page}</a>;
@@ -217,7 +249,7 @@ export default async function Manovra2027Page() {
                 <li key={m.id} data-measure-2027={m.id}>
                   <span>{m.label}</span><strong>{money(m.mln, true)}</strong>
                   <Diverge value={Math.min(m.mln, measureMax)} max={measureMax} />
-                  <small>{m.ref} · {m.section === "I" ? "prima sezione" : "seconda sezione"}{m.id === "bonusEdilizi" ? " · barra tagliata: fuori scala" : ""}</small>
+                  <small>{m.ref} · {m.section === "I" ? "prima sezione" : "seconda sezione"}{m.id === "bonusEdilizi" ? " · barra tagliata: fuori scala" : ""}{amendmentNote(m.ref)}</small>
                 </li>
               ))}
             </ul>
@@ -229,7 +261,7 @@ export default async function Manovra2027Page() {
                 <li key={m.id} data-measure-2027={m.id}>
                   <span>{m.label}</span><strong>{money(m.mln, true)}</strong>
                   <Diverge value={m.mln} max={measureMax} />
-                  <small>{m.ref} · {m.section === "I" ? "prima sezione" : "seconda sezione"}</small>
+                  <small>{m.ref} · {m.section === "I" ? "prima sezione" : "seconda sezione"}{amendmentNote(m.ref)}</small>
                 </li>
               ))}
             </ul>
@@ -247,11 +279,46 @@ export default async function Manovra2027Page() {
             nel 2027 ma costa {money(Math.abs(superbonusLater))} l&apos;anno dal 2028 al 2036; il gettito anticipato dalle banche nel 2027 si restituisce in parte nel 2029. Filtra per ambito e scegli l&apos;anno.
           </p>
         </div>
-        <MultiYearExplorer rows={data.pluriennali} />
+        <MultiYearExplorer rows={data.pluriennali} amendments={amendments?.byArticle ?? null} />
         <p className={styles.note}>
           Fonte: {cite("misure", "pp. 2-11")}, che riporta gli effetti indicati dalla relazione tecnica. Questi importi non si sommano con quelli della sezione precedente: misurano saldi diversi.
         </p>
       </section>
+
+      {mostAmended.length ? (
+        <section className={styles.section} aria-labelledby="emendate">
+          <p className={styles.eyebrow}>In Commissione</p>
+          <h2 id="emendate">Le misure su cui si concentrano gli emendamenti</h2>
+          <p className={styles.prose}>
+            Proposte di modifica depositate in Commissione Bilancio (fascicolo del {day(amendments!.sittingDate)}) sugli articoli delle misure di questa pagina.
+            Separiamo le proposte che modificano l&apos;articolo da quelle che chiedono di inserire un articolo nuovo dopo di esso, spesso su temi diversi.
+          </p>
+          <div className={styles.tableScroll} role="region" aria-label="Emendamenti per misura" tabIndex={0}>
+            <table className={styles.table} data-table="emendate">
+              <caption>Proposte di modifica per articolo, ordinate per quelle che modificano l&apos;articolo</caption>
+              <thead><tr><th scope="col">Misura</th><th scope="col">Articolo</th><th scope="col" className={styles.num}>Lo modificano</th><th scope="col" className={styles.num}>Articoli aggiuntivi</th><th scope="col" className={styles.num}>Inammissibili</th></tr></thead>
+              <tbody>
+                {mostAmended.map((m) => {
+                  const c = amendments!.byArticle[String(m.article)];
+                  return (
+                    <tr key={m.article} data-amended-article={m.article}>
+                      <th scope="row">{m.label}</th>
+                      <td><Link href={amendmentsHref(m.article)} prefetch={false}>art. {m.article}</Link></td>
+                      <td className={styles.num}>{mln(c.modifying)}</td>
+                      <td className={styles.num}>{mln(c.additional)}</td>
+                      <td className={styles.num}>{mln(c.inadmissible)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className={styles.note}>
+            Fonte: fascicolo delle proposte emendative della V Commissione, Camera dei deputati. Un articolo contiene spesso più misure: i conteggi sono per articolo, non per singola misura.
+            Tutte le proposte, con firmatari ed esiti, nella pagina <Link href="/parlamento/emendamenti">emendamenti alla manovra</Link>.
+          </p>
+        </section>
+      ) : null}
 
       <section className={styles.section} aria-labelledby="ministeri">
         <p className={styles.eyebrow}>I Ministeri</p>

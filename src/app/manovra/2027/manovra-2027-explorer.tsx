@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Legend, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { ChartDataTable } from "@/components/charts/chart-data-table";
-import { AREA_LABELS, mln, money, pct, yearValue, type Area, type Mission, type MultiYear, type Series } from "@/lib/manovra-2027";
+import { AREA_LABELS, amendmentsHref, amendmentsLabel, articleOf, mln, money, pct, yearValue, type Area, type Mission, type MultiYear, type Series } from "@/lib/manovra-2027";
+import type { ArticleCount } from "@/lib/manovra-emendamenti";
 
 import styles from "./manovra-2027.module.css";
 
@@ -12,6 +13,8 @@ const YEARS = [2025, 2026, 2027, 2028, 2029];
 const PALETTE = ["var(--chart-primary)", "var(--chart-secondary)", "var(--chart-tertiary)"];
 
 /** A bar that grows right for an increase and left for a decrease, scaled on the largest change shown. */
+const integer = new Intl.NumberFormat("it-IT", { useGrouping: "always" });
+
 export function Diverge({ value, max, label }: { value: number; max: number; label?: string }) {
   const width = max > 0 ? Math.min(50, (Math.abs(value) / max) * 50) : 0;
   return (
@@ -155,7 +158,7 @@ export function MissionsExplorer({ missions }: { missions: Mission[] }) {
 
 const PLUR_YEARS = [2027, 2028, 2029] as const;
 
-export function MultiYearExplorer({ rows }: { rows: MultiYear[] }) {
+export function MultiYearExplorer({ rows, amendments }: { rows: MultiYear[]; amendments: Record<string, ArticleCount> | null }) {
   const [area, setArea] = useState<Area | "all">("all");
   const [year, setYear] = useState<(typeof PLUR_YEARS)[number]>(2027);
   const [picked, setPicked] = useState<string>("superbonus");
@@ -195,7 +198,14 @@ export function MultiYearExplorer({ rows }: { rows: MultiYear[] }) {
                 <button type="button" className={styles.rowButton} onClick={() => setPicked(r.id)} aria-pressed={detail?.id === r.id}>{r.label}</button>
                 <strong>{v === null ? <span className={styles.missing}>non indicato</span> : `${mln(v, true)} mln €`}</strong>
                 {v !== null ? <Diverge value={v} max={max} /> : null}
-                <small>{AREA_LABELS[r.area]} · {r.ref}</small>
+                <small>
+                  {AREA_LABELS[r.area]} · {r.ref}
+                  {(() => {
+                    const article = articleOf(r.ref);
+                    const count = article === null ? undefined : amendments?.[String(article)];
+                    return article !== null && count ? <> · <a href={amendmentsHref(article)} data-amendments-link={article}>{amendmentsLabel(count)}</a></> : null;
+                  })()}
+                </small>
               </li>
             );
           })}
@@ -228,6 +238,18 @@ export function MultiYearExplorer({ rows }: { rows: MultiYear[] }) {
             </ul>
             <blockquote className={styles.note}>«{detail.phrase}»</blockquote>
             {detail.note ? <p className={styles.note}>{detail.note}</p> : null}
+            {(() => {
+              const article = articleOf(detail.ref);
+              if (article === null || amendments === null) return null;
+              const count = amendments[String(article)];
+              if (!count) return <p className={styles.note} data-measure-amendments="none">Nessuna proposta di modifica depositata in Commissione sull&apos;articolo {article}.</p>;
+              return (
+                <p className={styles.note} data-measure-amendments={count.total}>
+                  In Commissione Bilancio: <a href={amendmentsHref(article)}>{amendmentsLabel(count)} sull&apos;articolo {article}</a>.{" "}
+                  {integer.format(count.modifying)} lo modificano, {integer.format(count.additional)} propongono articoli aggiuntivi dopo di esso; {integer.format(count.inadmissible)} dichiarati inammissibili.
+                </p>
+              );
+            })()}
             {detail.years.some((y) => y.mln === null) ? <p className={styles.note}>Non indicato: il dossier non indica un importo per quell&apos;anno; non è uno zero.</p> : null}
           </figure>
         ) : null}

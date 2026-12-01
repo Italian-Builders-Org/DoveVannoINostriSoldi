@@ -76,6 +76,21 @@ export function yearValue(row: MultiYear, year: number): number | null {
   return row.years.find((y) => y.year === year)?.mln ?? null;
 }
 
+/** The bill's article named by a reference such as «art. 9, c. 1»; null for ranges, Ministries and sections. */
+export function articleOf(ref: string): number | null {
+  const match = /^art\. (\d{1,3})(?:,|$)/u.exec(ref.trim());
+  return match ? Number(match[1]) : null;
+}
+
+/** Link to the amendments filed on the measure's article, with what the count means. */
+export function amendmentsHref(article: number): string {
+  return `/parlamento/emendamenti?articolo=${article}#elenco`;
+}
+
+export function amendmentsLabel(count: { total: number }): string {
+  return `${new Intl.NumberFormat("it-IT", { useGrouping: "always" }).format(count.total)} ${count.total === 1 ? "emendamento" : "emendamenti"}`;
+}
+
 export function missionMovers(data: Manovra2027Snapshot): Mission[] {
   return data.missioni.filter((m) => m.parent === null && m.ddl !== 0).sort((a, b) => Math.abs(b.ddl) - Math.abs(a.ddl));
 }

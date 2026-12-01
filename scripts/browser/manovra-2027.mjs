@@ -120,6 +120,14 @@ try {
         await page.select("[data-area-select]", "all");
         assert.equal(await page.$$eval("[data-measure-list] li", (l) => l.length), 40);
 
+        // Amendments per article: the IRPEF panel and the 2027 list link to the filtered list; the table splits modifying and additional proposals.
+        assert.match(await page.$eval("[data-measure-panel='irpef'] [data-measure-amendments]", (p) => p.textContent), /57 emendamenti sull'articolo 9\..*38 lo modificano, 19 propongono articoli aggiuntivi.*18 dichiarati inammissibili/su);
+        assert.equal(await page.$eval("[data-measure-2027='ssn'] [data-amendments-link]", (a) => a.getAttribute("href")), "/parlamento/emendamenti?articolo=69#elenco");
+        const amended = await page.$$eval("[data-table='emendate'] tbody tr", (trs) => trs.map((tr) => [tr.dataset.amendedArticle, ...[...tr.querySelectorAll("td.num, td[class*='num']")].map((td) => td.textContent)]));
+        assert.ok(amended.length >= 5, `${where}: tabella emendamenti vuota`);
+        assert.deepEqual(amended[0], ["69", "245", "282", "87"], `${where}: art. 69 (${amended[0]})`);
+        for (let i = 1; i < amended.length; i += 1) assert.ok(Number(amended[i - 1][1].replace(/\./gu, "")) >= Number(amended[i][1].replace(/\./gu, "")), `${where}: ordine`);
+
         // Ministries: each row adds up on screen.
         const rows = await page.$$eval("[data-table='ministeri'] tbody tr", (trs) => trs.map((tr) => [...tr.querySelectorAll("td")].slice(0, 3).map((td) => td.textContent)));
         for (const [blv, ddl, total] of rows.slice(0, -1)) assert.equal(millions(blv) + millions(ddl), millions(total), `${where}: ${blv} ${ddl} ${total}`);

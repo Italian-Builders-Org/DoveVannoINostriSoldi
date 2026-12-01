@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { ImmersiveBackLink } from "@/components/immersive-back-link";
 import {
   DEFAULT_COMUNI_IPA,
   displayMunicipalityName,
@@ -9,13 +7,13 @@ import {
   getComuniFootprintByIpaCode,
   searchComuni,
 } from "@/lib/comuni-footprint";
-import { SitePageLink } from "@/components/site-page-link";
 import { loadDvnsIndex } from "@/lib/dvns-index-store";
 import type { IndexEntry } from "@/lib/dvns-index";
 import { ComuniDossier } from "./comuni-dossier";
 import { ComuniSearch } from "./comuni-search";
+import { ComuniSources } from "./comuni-sources";
+import { ImmersiveBar } from "@/components/immersive-bar";
 import styles from "./comuni.module.css";
-import { BrandMark } from "@/components/brand-mark";
 
 export const metadata: Metadata = {
   title: "Impronta finanziaria dei Comuni",
@@ -61,44 +59,12 @@ export default async function ComuniPage({ searchParams }: ComuniPageProps) {
   return (
     <main className={styles.immersivePage} data-immersive-page="comuni">
       <a className={styles.skipLink} href="#comuni-contenuto">Vai al contenuto</a>
-      <header className={styles.immersiveChrome}>
-        <div className={styles.brandLockup}>
-          <SitePageLink className={styles.immersiveBrand} href="/" aria-label="DoveVannoINostriSoldi, pagina iniziale">
-            <BrandMark /><span className={styles.brandWord}>DVNS</span>
-          </SitePageLink>
-          <span className={styles.brandSeparator} aria-hidden="true" />
-          <p className={styles.brandTitle}>Comuni</p>
-        </div>
-        <ComuniSearch initialQuery={query} />
-        <div className={styles.immersiveActions}>
-          <details className={styles.sourcesDisclosure}>
-            <summary>Fonti e limiti</summary>
-            <div className={styles.sourcesPanel}>
-              <h2>Cosa misura questa pagina</h2>
-              <p>
-                Ogni asse del grafico è un indicatore ufficiale. La mediana dei comuni
-                confrontabili vale 100. Contiamo solo la distanza dal gruppo di pari: non
-                assegniamo un punteggio di rischio.
-              </p>
-              <ul>
-                <li>SIOPE · pagamenti e incassi di cassa.</li>
-                <li>Geografia ISTAT · definizione del gruppo di pari.</li>
-                <li>OpenCivitas · spesa storica rispetto allo standard, se collegabile.</li>
-                <li>IRPEF MEF · contribuenti, misure e fasce di reddito, se collegabili.</li>
-                <li>ANAC · profilo appalti dell’ente, se pubblicato.</li>
-                <li>MIM · sedi scolastiche; PNRR ReGiS localizzato + slice asili.</li>
-                <li>BDAP · autonomia finanziaria, fondo crediti e rigidità di bilancio: non ancora disponibili.</li>
-              </ul>
-              <p>
-                Zero, dato mancante e fuori perimetro restano distinti. La scheda completa dell’ente
-                è disponibile nella sezione Enti e società.
-              </p>
-            </div>
-          </details>
-          <ImmersiveBackLink />
-          <ThemeToggle />
-        </div>
-      </header>
+      <ImmersiveBar
+        map="comuni"
+        tools={<ComuniSearch initialQuery={query} />}
+        sourcesTitle="Cosa misura questa pagina"
+        sources={<ComuniSources />}
+      />
 
       <div id="comuni-contenuto" className={styles.stage} tabIndex={-1}>
         {missingRequested ? (

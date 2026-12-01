@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { ImmersiveBackLink } from "@/components/immersive-back-link";
-import { SitePageLink } from "@/components/site-page-link";
 import {
   COMPARE_MAX_COMPARED,
   buildComuniComparison,
@@ -18,8 +15,9 @@ import {
 import { DEFAULT_COMUNI_IPA } from "@/lib/comuni-footprint";
 import { ComuniSearch } from "../comuni-search";
 import chrome from "../comuni.module.css";
+import { ComuniSources } from "../comuni-sources";
+import { ImmersiveBar, ImmersiveCrumb } from "@/components/immersive-bar";
 import styles from "./confronta.module.css";
-import { BrandMark } from "@/components/brand-mark";
 
 // Combinations of Comuni and filters are unbounded: none of them is indexed or
 // cached as HTML. The work per request is an in-memory filter over one index.
@@ -461,21 +459,12 @@ export default async function ConfrontaPage({ searchParams }: PageProps) {
   return (
     <main className={chrome.immersivePage} data-immersive-page="comuni-confronta">
       <a className={chrome.skipLink} href="#confronta-contenuto">Vai al contenuto</a>
-      <header className={chrome.immersiveChrome}>
-        <div className={chrome.brandLockup}>
-          <SitePageLink className={chrome.immersiveBrand} href="/" aria-label="DoveVannoINostriSoldi, pagina iniziale">
-            <BrandMark /><span className={chrome.brandWord}>DVNS</span>
-          </SitePageLink>
-          <span className={chrome.brandSeparator} aria-hidden="true" />
-          <Link className={chrome.brandTitle} href="/comuni">Comuni</Link>
-          <span className={chrome.brandSeparator} aria-hidden="true" />
-          <p className={chrome.brandTitle}>Confronta</p>
-        </div>
-        <div className={chrome.immersiveActions}>
-          <ImmersiveBackLink />
-          <ThemeToggle />
-        </div>
-      </header>
+      <ImmersiveBar
+        map="comuni"
+        crumb={<ImmersiveCrumb>Confronta</ImmersiveCrumb>}
+        sourcesTitle="Cosa misura questa pagina"
+        sources={<ComuniSources />}
+      />
       <div id="confronta-contenuto" className={styles.page} tabIndex={-1}>
         {comparison ? <ComparisonView comparison={comparison} /> : <EmptyState requested={requested} />}
       </div>

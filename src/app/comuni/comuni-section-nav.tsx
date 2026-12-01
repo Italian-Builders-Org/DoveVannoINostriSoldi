@@ -57,6 +57,9 @@ export function ComuniSectionNav({ links, compareHref }: ComuniSectionNavProps) 
       if (current && picked && Math.abs(picked.getBoundingClientRect().top - current.getBoundingClientRect().top) < 2) {
         current = picked;
       }
+      // Above the first section (the dossier head) the reader is about to read it: mark it, so the
+      // bar always shows where you are, like the atlas tabs.
+      current ??= targets[0] ?? null;
       setActive(current ? `#${current.id}` : null);
     };
     const schedule = () => {
@@ -86,7 +89,7 @@ export function ComuniSectionNav({ links, compareHref }: ComuniSectionNavProps) 
   }, [active]);
 
   return (
-    <nav ref={navRef} className={styles.domainNav} aria-label="Sezioni della scheda">
+    <nav ref={navRef} className={`tab-bar ${styles.domainNav}`} aria-label="Sezioni della scheda">
       {links.map((link) => (
         <a
           key={link.href}

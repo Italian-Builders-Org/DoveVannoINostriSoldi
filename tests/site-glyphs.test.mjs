@@ -120,14 +120,13 @@ test("every full-screen tool returns to the site the same way: one shared link, 
   const link = read("src/components/immersive-back-link.tsx");
   assert.match(link, /<Icon name="chevron-left"/);
   assert.match(link, /className=\{`header-action immersive-back/);
+  // The maps now share one bar (tests/immersive-bar.test.mjs): the order is set there once.
+  const bar = read("src/components/immersive-bar.tsx");
+  assert.match(bar, /<ImmersiveBackLink \/>\s*<ThemeToggle \/>/);
   for (const file of ["src/app/politici/page.tsx", "src/app/comuni/page.tsx", "src/app/comuni/confronta/page.tsx", "src/app/mappe/mobilita/page.tsx"]) {
     const source = read(file);
     assert.doesNotMatch(source, /aria-label="Torna al sito DoveVannoINostriSoldi"/, file);
-    assert.match(source, /<ImmersiveBackLink \/>\s*<ThemeToggle \/>/, file);
-  }
-  for (const file of ["src/app/politici/politici.module.css", "src/app/comuni/comuni.module.css", "src/app/mappe/mobilita/mobilita.module.css"]) {
-    const chrome = read(file).match(/\n\.immersiveChrome \{([^}]*)\}/)?.[1] ?? "";
-    assert.match(chrome, /min-height: 64px;/, file);
+    assert.match(source, /<ImmersiveBar\b/, file);
   }
 });
 

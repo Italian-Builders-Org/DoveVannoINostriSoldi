@@ -189,7 +189,7 @@ export function RepubblicaGraph({ map, initialState, invalidSelection = false, i
     <AtlasRailResizer rail={rail} />
     <section className={`${styles.workspace} ${extra.workspace}`} aria-label="Esplora la politica italiana">
       <div className={styles.topBar}>
-        <nav ref={scopeTabsRef} className={styles.scopeSwitch} aria-label="Istituzione" data-fade="">
+        <nav ref={scopeTabsRef} className={`tab-bar ${styles.scopeSwitch}`} aria-label="Istituzione" data-fade="">
           {SCOPES.map((scope) => <button
             key={scope.id}
             type="button"
@@ -200,7 +200,6 @@ export function RepubblicaGraph({ map, initialState, invalidSelection = false, i
           </button>)}
           <Link
             href="/politici/europa"
-            className={styles.europaScopeLink}
             data-europa-entry=""
             title="Vista separata: eurodeputati eletti in Italia">
             Europa
@@ -215,7 +214,7 @@ export function RepubblicaGraph({ map, initialState, invalidSelection = false, i
             onResults={() => update({ ...state, mode: "elenco" })} />
           <button
             type="button"
-            className={styles.filterButton}
+            className={`btn btn-secondary ${styles.filterButton}`}
             aria-expanded={filtersOpen}
             aria-controls="politici-filters"
             onClick={() => setFiltersOpen((value) => !value)}>
@@ -226,7 +225,7 @@ export function RepubblicaGraph({ map, initialState, invalidSelection = false, i
             </span> : null}
           </button>
           {showMapListMode ? (
-            <div className={styles.modeSwitch} role="group" aria-label="Vista mappa o elenco">
+            <div className={`segmented ${styles.modeSwitch}`} role="group" aria-label="Vista mappa o elenco">
               <button type="button" aria-pressed={state.mode === "mappa"} onClick={() => update({ ...state, mode: "mappa" })}>
                 <Icon name="map" size={18} />
                 <span>Mappa</span>

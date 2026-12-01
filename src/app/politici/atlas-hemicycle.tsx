@@ -85,7 +85,7 @@ export function Hemicycle({ map, chamberId, selection, matchingIds, judicialIds,
       <span className={styles.tag}>{composition && historicalDate ? `${historicalTotal} componenti ${atDate(historicalDate)}` : `${scene.members} componenti`}</span>
       {onAsOf ? <button
         type="button"
-        className={timelineStyles.toggle}
+        className={`btn btn-secondary ${timelineStyles.toggle}`}
         aria-expanded={timelineOpen}
         aria-controls={`${id}-timeline`}
         onClick={toggleTimeline}>

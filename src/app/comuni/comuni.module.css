@@ -11,11 +11,12 @@
   line-height: 1.55;
 }
 .immersivePage *, .immersivePage *::before, .immersivePage *::after { box-sizing: border-box; }
-.immersivePage :where(button, input) { font: inherit; color: inherit; }
+/* Zero specificity: shared classes (.btn, .tab-bar) keep their type. */
+:where(.immersivePage) :where(button, input) { font: inherit; color: inherit; }
 .immersivePage :where(h1, h2, h3, p, ul, ol, dl, figure) { margin: 0; }
 .immersivePage :where(ul, ol) { padding: 0; list-style: none; }
 /* Shared buttons keep their own colours (white on the red action). */
-.immersivePage a:where(:not(:global(.btn))) { color: inherit; }
+:where(.immersivePage) a:where(:not(:global(.btn))) { color: inherit; }
 .srOnly {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
@@ -26,28 +27,6 @@
   font-weight: 600;
 }
 .skipLink:focus { top: var(--space-2); }
-
-/* —— Chrome —— */
-.immersiveChrome {
-  position: sticky; top: 0; z-index: 50;
-  display: flex; align-items: center; gap: var(--space-3);
-  min-height: 64px;
-  padding: var(--space-2) clamp(12px, 3vw, 28px);
-  border-bottom: 1px solid var(--color-neutral-300);
-  background: var(--color-raised);
-  overflow: visible;
-}
-.brandLockup { display: flex; align-items: center; gap: var(--space-3); flex: 0 0 auto; }
-.immersiveBrand {
-  display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; min-width: 44px;
-  font-size: var(--text-lg); font-weight: 600; letter-spacing: -.4px; text-decoration: none;
-  color: var(--color-text);
-}
-.brandSeparator { height: 18px; width: 1px; background: var(--color-neutral-300); }
-.brandTitle { font-size: var(--text-sm); font-weight: 600; color: var(--color-neutral-600); }
-/* «Comuni» is a link on the compare page: same text, a full target. */
-a.brandTitle { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-a.brandTitle:hover { color: var(--color-text); }
 
 .searchWrap {
   position: relative;
@@ -73,6 +52,13 @@ a.brandTitle:hover { color: var(--color-text); }
 /* Secondary (.btn-secondary), like the site's header search: the page's one
    red action is «Confronta con i comuni simili». */
 .chromeSearch button { padding-inline: var(--space-4); white-space: nowrap; }
+/* Glyph and label, like the site's icon actions. In the map bar on a phone the
+   field needs the room: the glyph alone (its name stays «Cerca» through aria-label). */
+@media (max-width: 720px) {
+  :global(.immersive-bar) .chromeSearch button { width: 44px; padding: 0; }
+  :global(.immersive-bar) .chromeSearch input { padding-inline: var(--space-2); }
+  :global(.immersive-bar) .submitText { display: none; }
+}
 .searchWrap:target .chromeSearch input,
 .searchWrap:focus-within .chromeSearch input {
   outline: 2px solid var(--focus-ring);
@@ -117,55 +103,14 @@ a.brandTitle:hover { color: var(--color-text); }
 }
 .homeLinkLabel { white-space: nowrap; }
 
-.immersiveActions {
-  display: flex; align-items: center; gap: var(--space-2);
-  flex: 0 0 auto; margin-left: auto;
-}
-.immersiveActions :global(.header-action),
-.immersiveHomeLink,
-.sourcesDisclosure > summary {
-  min-height: 44px;
-  border: 1px solid var(--color-neutral-400);
-  background: transparent;
-  color: var(--color-text);
-  border-radius: var(--radius-sm);
-  padding: 0 var(--space-3);
-  display: inline-flex; align-items: center; gap: var(--space-2);
-  font-size: var(--text-sm); font-weight: 600; text-decoration: none;
-}
-.immersiveActions :global(.header-action):not(:global(.immersive-back)) { width: 44px; padding: 0; justify-content: center; }
-.sourcesDisclosure { position: relative; }
-.sourcesDisclosure > summary { cursor: pointer; list-style: none; }
-.sourcesDisclosure > summary::-webkit-details-marker { display: none; }
-.sourcesDisclosure[open] > summary { background: var(--color-surface); }
-.sourcesPanel {
-  position: absolute; right: 0; top: calc(100% + 8px);
-  width: min(480px, calc(100vw - 24px));
-  max-height: calc(100dvh - 100px);
-  overflow-y: auto;
-  padding: var(--space-5);
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-raised);
-  box-shadow: var(--shadow-md);
-  z-index: 80;
-  font-size: var(--text-sm);
-}
-.sourcesPanel h2 { font-size: var(--text-xl); margin-bottom: var(--space-3); }
-.sourcesPanel ul { display: grid; gap: var(--space-3); margin: var(--space-4) 0; }
-.sourcesPanel li {
-  color: var(--color-neutral-700);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--color-divider);
-}
-.sourcesPanel p { color: var(--color-neutral-600); margin-top: var(--space-2); }
-
 /* —— Stage —— */
 .stage {
   flex: 1;
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
-  padding: var(--space-5) clamp(12px, 2.5vw, 32px) var(--space-8);
+  /* Same gutter and top as the map bar and the other maps' side panels. */
+  padding: var(--space-6) var(--gutter) var(--space-8);
   overflow-x: clip;
 }
 
@@ -227,14 +172,13 @@ a.brandTitle:hover { color: var(--color-text); }
   flex: 0 0 auto;
 }
 .compareAction, .changeComune { padding-inline: var(--space-4); white-space: nowrap; }
+/* The site's onward link: red, chevron, 44px target. */
 .textLink {
-  color: var(--color-text) !important;
+  color: var(--color-accent-700) !important;
   font-weight: 600; font-size: var(--text-sm);
-  text-decoration: underline; text-decoration-color: var(--color-neutral-400);
-  text-underline-offset: 4px;
   min-height: 44px; display: inline-flex; align-items: center;
 }
-.textLink:hover { text-decoration-color: currentColor; }
+.textLink:hover { color: var(--color-accent-800) !important; }
 
 /* Section navigation: plain links on a rule, no pills. It stays pinned right
    under the immersive bar, whose height the nav publishes as
@@ -244,37 +188,10 @@ a.brandTitle:hover { color: var(--color-text); }
   position: sticky;
   top: var(--comuni-chrome-height, 64px);
   z-index: 40;
-  display: flex;
-  gap: var(--space-5);
-  overflow-x: auto;
   margin: calc(-1 * var(--space-5)) 0 0;
-  padding: 0;
   background: var(--color-bg);
-  border-bottom: 1px solid var(--color-neutral-300);
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
 }
-.domainNav::-webkit-scrollbar { display: none; }
-.domainNav a {
-  flex: 0 0 auto;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  /* The 2px marker sits on the bar's own rule. */
-  margin-bottom: -1px;
-  color: var(--color-neutral-700);
-  text-decoration: none;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  white-space: nowrap;
-  border-bottom: 2px solid transparent;
-  transition: color 140ms var(--ease-out), border-color 140ms var(--ease-out);
-}
-.domainNav a:hover { color: var(--color-text); border-bottom-color: var(--color-neutral-400); }
-.domainNav a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
-/* The section in view: ink, like every other selection on the site. */
-.domainNav a[aria-current="true"] { color: var(--color-text); border-bottom-color: var(--color-text); }
-/* «Confronta» leaves the page: set apart from the in-page sections. */
+/* The look is the shared .tab-bar. «Confronta» leaves the page: set apart from the in-page sections. */
 .domainNavExit { margin-left: auto; }
 
 /* Hero: chart and the key figures side by side. */
@@ -294,22 +211,9 @@ a.brandTitle:hover { color: var(--color-text); }
   line-height: 1.2;
 }
 .heroLead { color: var(--color-neutral-700); font-size: var(--text-md); line-height: 1.6; max-width: 62ch; }
-.heroFacts { display: grid; border-top: 1px solid var(--color-text); }
-.heroFacts > div {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "label value" "note value";
-  column-gap: var(--space-4);
-  padding: 14px 0;
-  border-bottom: 1px solid var(--color-neutral-300);
-}
-.heroFacts dt { grid-area: label; font-size: var(--text-md); font-weight: 600; }
-.heroFacts dd {
-  grid-area: value; align-self: center; margin: 0;
-  font-size: clamp(20px, 2.2vw, 26px); font-weight: 600; letter-spacing: -.02em;
-  font-variant-numeric: tabular-nums; text-align: right;
-}
-.heroFacts small { grid-area: note; font-size: var(--text-xs); color: var(--color-neutral-600); }
+/* The site's figure strip (.stat-strip .stat-strip-2), two figures a row in this column. */
+.heroFacts { align-self: start; }
+.heroFacts dd { font-size: var(--text-2xl); }
 
 /* Radar */
 /* The figure is a size container: label sizes follow the drawn width, not the viewport. */
@@ -416,8 +320,8 @@ a.brandTitle:hover { color: var(--color-text); }
 .statusFar { color: var(--color-text); }
 .statusMissing { color: var(--color-neutral-600); font-weight: 400; }
 .distanceFoot a {
-  font-weight: 600; font-size: var(--text-md); color: var(--color-text);
-  text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--color-neutral-400);
+  font-weight: 600; font-size: var(--text-md); color: var(--color-accent-700);
+  text-decoration: none;
 }
 
 /* —— Detail by source —— */
@@ -584,24 +488,11 @@ a.brandTitle:hover { color: var(--color-text); }
 @media (max-width: 720px) {
   .domainNav { gap: var(--space-4); }
   .domainNavExit { margin-left: 0; }
-  .immersiveChrome {
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    min-height: 0;
-  }
-  .brandLockup { gap: var(--space-2); }
-  .brandTitle { display: none; }
-  .brandSeparator { display: none; }
+
   .searchWrap { order: 3; flex: 1 1 100%; max-width: none; }
-  .immersiveActions { gap: var(--space-1); }
-  .immersiveHomeLink { min-width: 44px; justify-content: center; padding: 0 var(--space-3); }
+
   .homeLinkLabel { display: none; }
-  .sourcesDisclosure > summary { padding: 0 10px; }
-  .sourcesPanel {
-    position: fixed; left: 12px; right: 12px; top: 72px;
-    width: auto; max-height: calc(100dvh - 88px);
-  }
+
   .stage { padding: var(--space-4) var(--space-4) var(--space-8); }
   .pageTitle { font-size: 40px; }
   .headActions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
@@ -622,7 +513,7 @@ a.brandTitle:hover { color: var(--color-text); }
 /* At 320px the wordmark would push the actions to a row of their own: the
    mark alone keeps brand and actions on one row (the link keeps its label). */
 @media (max-width: 359px) {
-  .brandWord { display: none; }
+
   .chromeSearch button { padding: 0 var(--space-3); }
 }
 

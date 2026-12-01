@@ -7,8 +7,9 @@
 .portrait[data-loaded="true"] img { opacity: 1; }
 .portrait[data-loaded="true"] > span { visibility: hidden; }
 
-.railResizer { position: relative; cursor: col-resize; touch-action: none; background: var(--atlas-panel); border-right: 1px solid var(--atlas-line); }
-.railResizer::after { content: ""; position: absolute; width: 3px; height: 36px; border-radius: 0; background: var(--atlas-line); left: 2px; top: calc(50% - 18px); transition: background-color 120ms ease; }
+/* The rail keeps its one 1px rule; the handle beside it is invisible until hover or focus. */
+.railResizer { position: relative; cursor: col-resize; touch-action: none; background: transparent; }
+.railResizer::after { content: ""; position: absolute; width: 3px; height: 36px; border-radius: 0; background: transparent; left: 2px; top: calc(50% - 18px); transition: background-color 120ms ease; }
 .railResizer:focus-visible::after, .railResizer[data-resizing="true"]::after { background: var(--atlas-accent); }
 .resizing { cursor: col-resize; user-select: none; }
 @media (hover: hover) { .railResizer:hover::after { background: var(--atlas-accent); } }

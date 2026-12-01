@@ -208,7 +208,7 @@ function romaLiveMock({ unavailable = false } = {}) {
   };
 }
 
-// Real-time entry point: header disclosure "Tempo reale" → city "Roma".
+// Real-time entry point: the bar's view switch «Velocità | Tempo reale».
 async function clickByText(page, selector, text) {
   const handle = await page.waitForFunction(
     (sel, needle) => [...document.querySelectorAll(sel)].find((el) => el.textContent?.includes(needle)) ?? null,
@@ -219,16 +219,19 @@ async function clickByText(page, selector, text) {
   await handle.asElement().click();
 }
 
+const VIEW_SWITCH = '[data-immersive-page="mobilita"] header nav[aria-label="Vista della mappa"] a';
+
 async function openRomaLive(page) {
-  await clickByText(page, '[data-immersive-page="mobilita"] header details > summary', "Tempo reale");
-  // The city panel must open inside the viewport (it overflowed left on phones).
-  const box = await page.$eval('[data-immersive-page="mobilita"] header details[open] > div', (node) => {
+  // The switch sits inside the viewport on phones too (the old city panel overflowed left).
+  const box = await page.$eval('[data-immersive-page="mobilita"] header nav[aria-label="Vista della mappa"]', (node) => {
     const rect = node.getBoundingClientRect();
     return { left: rect.left, right: rect.right, width: innerWidth };
   });
-  assert.ok(box.left >= 0 && box.right <= box.width + 1, `pannello tempo reale fuori schermo: ${JSON.stringify(box)}`);
-  await clickByText(page, '[data-immersive-page="mobilita"] header details[open] a', "Roma");
+  assert.ok(box.left >= 0 && box.right <= box.width + 1, `selettore della vista fuori schermo: ${JSON.stringify(box)}`);
+  await clickByText(page, VIEW_SWITCH, "Tempo reale");
   await page.waitForFunction(() => new URL(location.href).searchParams.get("vista") === "bus-live");
+  const current = await page.$eval(`${VIEW_SWITCH}[aria-current="page"]`, (node) => node.textContent.trim());
+  assert.equal(current, "Tempo reale", "la vista in tempo reale non risulta scelta");
 }
 
 // The explorer must stay laid out under the live view: if it is collapsed
@@ -521,7 +524,7 @@ try {
       label: `Barra e controlli touch ${width}px`,
       pathname: "/mappe/mobilita",
       width,
-      readySelector: "header details > summary",
+      readySelector: 'header nav[aria-label="Vista della mappa"] a',
       requestMocks: [romaLiveMock(), romaArrivalsMock(), romaPunctualityMock(), OFFLINE_TILEJSON, OFFLINE_TILES],
       expectedFailure: expectedLiveAbort,
       async validate(page) {
@@ -690,8 +693,8 @@ try {
         await openRomaLive(page);
         await page.waitForSelector("aside", { timeout: 30_000 });
         await assertExplorerCovered(page, true);
-        // Back with the header button (the reported bug), then again via history.
-        await clickByText(page, '[data-immersive-page="mobilita"] header button', "Velocità");
+        // Back with the bar's view switch (the reported bug), then again via history.
+        await clickByText(page, VIEW_SWITCH, "Velocità");
         await page.waitForFunction(() => !new URL(location.href).searchParams.has("vista"));
         await assertExplorerCovered(page, false);
         await frame.waitForFunction(
@@ -712,21 +715,20 @@ try {
     });
   }
 
-  // A tap on «Roma» before hydration (≈4 s on a phone) must still open the
-  // live view: the entry is a real link, not a handler-only button.
+  // A tap on «Tempo reale» before hydration (≈4 s on a phone) must still open
+  // the live view: the entry is a real link, not a handler-only button.
   await runScenario(browser, {
     suite: "mappe-mobilita",
     label: "Tempo reale prima dell'idratazione",
     pathname: "/mappe/mobilita",
     width: 390,
-    readySelector: "header details > summary",
+    readySelector: 'header nav[aria-label="Vista della mappa"] a',
     requestMocks: [romaLiveMock(), romaArrivalsMock(), romaPunctualityMock(), OFFLINE_TILEJSON, OFFLINE_TILES],
     expectedFailure: expectedLiveAbort,
     async validate(page) {
       await page.setJavaScriptEnabled(false);
       await page.reload({ waitUntil: "domcontentloaded" });
-      await clickByText(page, '[data-immersive-page="mobilita"] header details > summary', "Tempo reale");
-      await clickByText(page, '[data-immersive-page="mobilita"] header details[open] a', "Roma");
+      await clickByText(page, VIEW_SWITCH, "Tempo reale");
       await page.waitForFunction(() => new URL(location.href).searchParams.get("vista") === "bus-live", {
         timeout: 15_000,
       });

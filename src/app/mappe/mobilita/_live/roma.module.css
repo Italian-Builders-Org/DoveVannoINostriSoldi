@@ -35,11 +35,16 @@
   z-index: 3;
 }
 
+/* Flat, square map controls, as in the speed view: no shadow, no pill. */
+.mapArea :global(.maplibregl-ctrl-group),
+.mapArea :global(.maplibregl-ctrl-attrib.maplibregl-compact),
+.mapArea :global(.maplibregl-ctrl-attrib-button) {
+  border-radius: 0;
+  box-shadow: none;
+}
 .mapArea :global(.maplibregl-ctrl-group) {
   border: 1px solid var(--color-neutral-400);
-  border-radius: 0;
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
   background: var(--color-raised);
 }
 
@@ -136,7 +141,7 @@
   border-radius: 0;
   background: var(--live-panel-bg);
   border: 1px solid var(--color-neutral-300);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
   font-size: var(--text-xs);
   color: var(--color-neutral-700);
 }
@@ -166,13 +171,20 @@
   color: var(--color-text);
 }
 
+/* Wide screens: docked full height on the left with one rule, like the
+   speed view's side panel and the atlas rail; no floating card. */
 @media (min-width: 900px) {
   .panel {
-    top: 14px;
-    left: 14px;
-    bottom: 14px;
-    width: 380px;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 370px;
+    border: 0;
+    border-right: 1px solid var(--color-neutral-300);
     border-radius: 0;
+    background: var(--color-raised);
+    backdrop-filter: none;
+    box-shadow: none;
   }
 
 }
@@ -382,6 +394,37 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 4px 16px 20px;
+}
+
+/* The eyebrow sits on the header grid's own gap; on the phone sheet the title alone. */
+.panelHeader > :global(.eyebrow) {
+  margin: 0;
+}
+
+@media (max-width: 899px) {
+  .panelHeader > :global(.eyebrow) {
+    display: none;
+  }
+}
+
+/* Wide screens: the docked panel speaks like the speed view's side panel,
+   site gutter, eyebrow and the site H1. */
+@media (min-width: 900px) {
+  .panelHeader {
+    padding: var(--space-6) var(--gutter) var(--space-4);
+  }
+
+  .panelBody {
+    padding: var(--space-1) var(--gutter) var(--space-6);
+  }
+
+  .title,
+  :global(#contenuto-principale) .title {
+    font-family: var(--font-heading);
+    font-size: var(--text-h1);
+    letter-spacing: var(--tracking-tight);
+    line-height: 1.15;
+  }
 }
 
 .section {
@@ -1171,7 +1214,7 @@
 }
 
 .mapControls > :global(.segmented) {
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 
 .legend {

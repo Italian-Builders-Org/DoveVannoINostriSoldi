@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { Icon } from "@/components/icons";
 import styles from "./comuni.module.css";
 
 const DEBOUNCE_MS = 180;
@@ -38,7 +39,7 @@ export function ComuniSearch({
   initialQuery = "",
   hrefPrefix = "/comuni?ente=",
   label = "Cerca un Comune",
-  placeholder = "Inizia a scrivere un Comune…",
+  placeholder = "Cerca un Comune",
   submitLabel = "Cerca",
   pickOnly = false,
   inputId = "comuni-search",
@@ -207,7 +208,14 @@ export function ComuniSearch({
           }}
           onKeyDown={onKeyDown}
         />
-        <button className="btn btn-secondary" type="submit">{visibleLoading ? "…" : submitLabel}</button>
+        <button className="btn btn-secondary" type="submit" aria-label={submitLabel}>
+          {visibleLoading ? "…" : (
+            <>
+              <Icon name="search" size={18} />
+              <span className={styles.submitText}>{submitLabel}</span>
+            </>
+          )}
+        </button>
       </form>
 
       {showDropdown ? (

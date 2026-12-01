@@ -139,7 +139,8 @@ test("supporters page lists the current acknowledgements", async () => {
   assert.match(globals, /\.footer-social ul \{/);
   assert.match(globals, /\.footer-social \.footer-link \{[\s\S]*?min-height:\s*44px/);
   assert.match(globals, /\.footer-backer \{/);
-  assert.ok(!footer.includes("cdnjs.buymeacoffee.com"), "no third-party widget script in the footer");
+  // No third-party widget script in the footer (the Buy Me a Coffee host is already excluded above).
+  assert.doesNotMatch(footer, /<script\b|next\/script/, "no widget script in the footer");
   assert.match(navigationSource, /href: "\/supporter", label: "Chi ci sostiene"/);
 });
 

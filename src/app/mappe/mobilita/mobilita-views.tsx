@@ -1,8 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useRef, useSyncExternalStore } from "react";
-import { Icon } from "@/components/icons";
+import { useCallback, useSyncExternalStore, type MouseEvent } from "react";
 import styles from "./mobilita.module.css";
 
 /**
@@ -17,9 +16,6 @@ export type MobilitaView = "velocita" | "bus-live";
 export const LIVE_VIEW_PARAM = "vista";
 export const LIVE_VIEW_VALUE = "bus-live";
 const EVENT = "dvns:mobilita-view";
-
-/** Cities with a public vehicle-positions feed wired to the live view. */
-const LIVE_CITIES = [{ id: "roma", name: "Roma", detail: "Autobus ATAC e Roma TPL" }] as const;
 
 const RomaLiveMap = dynamic(() => import("./_live/roma-live-map").then((m) => m.RomaLiveMap), {
   ssr: false,
@@ -84,76 +80,32 @@ export function MobilitaSkipLink({ className }: { className: string }) {
   );
 }
 
-/** "Mobilità › Tempo reale · Roma" while the live view is open. */
-export function MobilitaCrumb() {
-  const [view] = useMobilitaView();
-  if (view !== "bus-live") return null;
-  return (
-    <span className={styles.crumb}>
-      <Icon name="chevron-right" size={14} /> Tempo reale · Roma
-    </span>
-  );
-}
+const SPEED_HREF = "/mappe/mobilita";
+const LIVE_HREF = `/mappe/mobilita?${LIVE_VIEW_PARAM}=${LIVE_VIEW_VALUE}`;
 
 /**
- * Entry point to real-time data, kept out of the way of the speeds explorer:
- * a header disclosure listing the cities with a live feed. In the live view
- * it becomes the way back to scheduled speeds.
+ * The two views of the map as one switch, the site's segmented control, in
+ * both views. Real links: a tap before hydration (seconds on a phone) still
+ * changes view by navigation; once hydrated, the switch happens in place.
  */
-export function MobilitaLiveSwitch() {
+export function MobilitaViewSwitch() {
   const [view, setView] = useMobilitaView();
-  const details = useRef<HTMLDetailsElement>(null);
-
-  if (view === "bus-live") {
-    return (
-      <button type="button" className={`header-action ${styles.backToSpeeds}`} onClick={() => setView("velocita")}>
-        <Icon name="chevron-left" size={18} />
-        <span className={styles.labelLong}>Velocità programmate</span>
-        <span className={styles.labelShort}>Velocità</span>
-      </button>
-    );
-  }
-
+  const live = view === "bus-live";
+  const go = (next: MobilitaView) => (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    setView(next);
+  };
   return (
-    <details ref={details} className={`${styles.sourcesDisclosure} ${styles.liveDisclosure}`}>
-      <summary className="header-action">
+    <nav className="segmented" aria-label="Vista della mappa">
+      <a href={SPEED_HREF} aria-current={live ? undefined : "page"} onClick={go("velocita")}>
+        Velocità
+      </a>
+      <a href={LIVE_HREF} aria-current={live ? "page" : undefined} onClick={go("bus-live")}>
         <span className={styles.liveDot} aria-hidden="true" />
         Tempo reale
-      </summary>
-      <div className={styles.livePanel}>
-        <h2>Trasporto pubblico in tempo reale</h2>
-        <p>Dove sono adesso i mezzi, dai feed ufficiali delle posizioni.</p>
-        <ul className={styles.liveCities}>
-          {LIVE_CITIES.map((city) => (
-            <li key={city.id}>
-              {/*
-                A real link: a tap before hydration (seconds on a phone) still
-                opens the live view by navigation; once hydrated, the switch is
-                in place with no reload.
-              */}
-              <a
-                href={`/mappe/mobilita?${LIVE_VIEW_PARAM}=${LIVE_VIEW_VALUE}`}
-                onClick={(event) => {
-                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-                  event.preventDefault();
-                  if (details.current) details.current.open = false;
-                  setView("bus-live");
-                }}
-              >
-                <span>
-                  <strong>{city.name}</strong>
-                  <small>{city.detail}</small>
-                </span>
-                <Icon name="chevron-right" size={18} />
-              </a>
-            </li>
-          ))}
-        </ul>
-        <p className={styles.liveNote}>
-          Altre città si aggiungeranno quando pubblicheranno un feed aperto delle posizioni dei mezzi.
-        </p>
-      </div>
-    </details>
+      </a>
+    </nav>
   );
 }
 

@@ -1764,6 +1764,7 @@ export function RomaLiveMap() {
           <span className={styles.visuallyHidden}>{sheetOpen ? "Riduci il pannello" : "Espandi il pannello"}</span>
         </button>
         <header className={styles.panelHeader}>
+          <p className="eyebrow">GTFS-Realtime · Roma</p>
           <h1 className={styles.title}>Autobus di Roma, ora</h1>
           <p className={styles.status} data-freshness={statusFreshness}>
             <span className={styles.pulse} aria-hidden="true" />

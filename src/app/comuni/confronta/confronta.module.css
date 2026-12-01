@@ -5,11 +5,11 @@
 
 /* Same measure and gutters as the dossier stage, so the two pages share a left edge. */
 .page {
-  --page-gutter: clamp(12px, 2.5vw, 32px);
+  --page-gutter: var(--gutter);
   width: 100%;
   max-width: calc(1240px + 2 * var(--page-gutter));
   margin: 0 auto;
-  padding: var(--space-5) var(--page-gutter) var(--space-8);
+  padding: var(--space-6) var(--page-gutter) var(--space-8);
   display: grid;
   gap: clamp(40px, 5vw, 64px);
 }
@@ -33,14 +33,16 @@
 /* —— Setup: group and selection —— */
 .setup { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
 .setupColumn { display: grid; gap: 14px; align-content: start; min-width: 0; }
+/* Column labels are the site eyebrow (caps caption), on a rule. */
 .setupTitle {
-  font-size: var(--text-sm); font-weight: 600; color: var(--color-neutral-600);
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase;
+  letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
   padding-bottom: 10px; border-bottom: 1px solid var(--color-neutral-300);
 }
-.setupTitle .muted { font-weight: 500; font-size: var(--text-sm); margin-left: 6px; }
+.setupTitle .muted { font-weight: 600; margin-left: 6px; font-variant-numeric: tabular-nums; }
 .groupSize { font-size: var(--text-lg); color: var(--color-neutral-700); }
 .groupSize strong { font-size: clamp(34px, 4vw, 44px); font-weight: 600; letter-spacing: -.03em; color: var(--color-text); font-variant-numeric: tabular-nums; margin-right: 4px; }
-.subTitle { font-size: var(--text-sm); font-weight: 600; color: var(--color-neutral-600); margin-top: 10px; }
+.subTitle { font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600); margin-top: 10px; }
 
 .filterList { display: grid; }
 .filterOption {

@@ -175,7 +175,7 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
             Confronta con i comuni simili
           </Link>
           <ChangeComuneButton />
-          <SitePageLink className={styles.textLink} href={footprint.entityHref}>
+          <SitePageLink className={`${styles.textLink} link-arrow`} href={footprint.entityHref}>
             Scheda ente
           </SitePageLink>
         </div>
@@ -200,11 +200,11 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
           />
         </div>
 
-        <dl className={styles.heroFacts} aria-label="Sintesi dei flussi">
+        <dl className={`stat-strip stat-strip-2 ${styles.heroFacts}`} aria-label="Sintesi dei flussi">
           <div>
             <dt>Pagato</dt>
             <dd>{footprint.totalCents === null ? "n.d." : compactEuro(footprint.totalCents / 100)}</dd>
-            <small>{periodLabel(footprint)}</small>
+            <small className="stat-note">{periodLabel(footprint)}</small>
           </div>
           <div>
             <dt>Per abitante</dt>
@@ -213,7 +213,7 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
                 ? "n.d."
                 : `${integer(Math.round(footprint.perCapitaCents / 100))} €`}
             </dd>
-            <small>pagamenti di cassa</small>
+            <small className="stat-note">pagamenti di cassa</small>
           </div>
           <div>
             <dt>Incassato</dt>
@@ -222,7 +222,7 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
                 ? "n.d."
                 : compactEuro(footprint.receiptsTotalCents / 100)}
             </dd>
-            <small>
+            <small className="stat-note">
               {footprint.receiptsPerCapitaCents === null
                 ? "incassi SIOPE"
                 : `${integer(Math.round(footprint.receiptsPerCapitaCents / 100))} € per abitante`}
@@ -235,20 +235,20 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
                 ? "n.d."
                 : compactEuro(footprint.perSquareKmCents / 100)}
             </dd>
-            <small>superficie ISTAT</small>
+            <small className="stat-note">superficie ISTAT</small>
           </div>
           {openCivitas ? (
             <div>
               <dt>Rispetto al fabbisogno standard</dt>
               <dd>{signedEuro(openCivitas.record.differenceCents)}</dd>
-              <small>OpenCivitas {openCivitas.referenceYear}</small>
+              <small className="stat-note">OpenCivitas {openCivitas.referenceYear}</small>
             </div>
           ) : null}
           {schools ? (
             <div>
               <dt>Sedi scolastiche statali</dt>
               <dd>{integer(schools.schoolSites)}</dd>
-              <small>MIM, a.s. {schools.schoolYear}</small>
+              <small className="stat-note">MIM, a.s. {schools.schoolYear}</small>
             </div>
           ) : null}
           <div>
@@ -258,13 +258,13 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
                 ? "n.d."
                 : integer(pnrr.localizedRegistrations)}
             </dd>
-            <small>registrazioni ReGiS localizzate</small>
+            <small className="stat-note">registrazioni ReGiS localizzate</small>
           </div>
           {anac.status === "available" ? (
             <div>
               <dt>Appalti aggiudicati</dt>
               <dd>{integer(anac.awardCount)}</dd>
-              <small>{anac.awardValueLabel}</small>
+              <small className="stat-note">{anac.awardValueLabel}</small>
             </div>
           ) : null}
         </dl>
@@ -321,7 +321,7 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
           })}
         </ol>
         <p className={styles.distanceFoot}>
-          <Link href={compareHref} prefetch={false}>
+          <Link className="link-arrow" href={compareHref} prefetch={false}>
             Metti {footprint.displayName} accanto ad altri comuni, voce per voce
           </Link>
         </p>

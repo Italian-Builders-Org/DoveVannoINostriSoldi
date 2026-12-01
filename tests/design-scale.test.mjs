@@ -275,7 +275,9 @@ test("anchors and keyboard focus never land under the sticky header and announce
   // dossier tracks its sections from the top of the scroll (scripts/browser/comuni.mjs).
   assert.match(globals, /html:has\(\.site-header\) \{ scroll-padding-top: 84px; \}/);
   assert.match(globals, /html:has\(\.site-header\):has\(\[data-announcement\]\) \{ scroll-padding-top: 128px; \}/);
-  assert.match(globals, /@media \(max-width: 360px\) \{ \.immersive-back-short \{ display: none; \} \}/, "a 320px tool bar keeps two rows");
+  // A 320px tool bar keeps two rows by naming the map in one word on phones, not by dropping
+  // «Sito» (tests/immersive-bar.test.mjs; the height is measured in scripts/browser/comuni.mjs).
+  assert.match(globals, /\.immersive-bar-title-short \{ display: inline; \}/, "a 320px tool bar keeps two rows");
 });
 
 test("the Conto annuale hub table scrolls inside its own region on a phone", async () => {

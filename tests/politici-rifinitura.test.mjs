@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
@@ -52,14 +53,14 @@ test("metrics read like the site's .stat-strip: raised surface, border, divider 
 });
 
 test("the bar uses tokens for the brand, the site chevron and 44px icon targets", () => {
-  const brand = base(".immersiveBrand");
-  assert.match(brand, /letter-spacing:\s*var\(--tracking-tight\)/);
+  // The brand now lives in the maps' shared bar (globals .immersive-bar-home / -word).
+  const globals = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const brand = globals.match(/\n\.immersive-bar-home \{([^}]*)\}/)?.[1] ?? "";
   assert.match(brand, /min-height:\s*44px/, "the brand link is a 44px touch target");
-  assert.match(brand, /font-size:\s*var\(--text-[a-z0-9]+\)/);
-  assert.doesNotMatch(clean, /\.immersiveBrand\s*\{[^}]*font-size:\s*var\(--text-xl\)/, "no phone-only brand size");
+  assert.match(globals, /\n\.immersive-bar-word \{[^}]*font-size:\s*var\(--text-[a-z0-9]+\)/);
   assert.doesNotMatch(page, /aria-hidden="true">←</, "no text arrow");
-  // The chevron lives in the shared ImmersiveBackLink (tests/site-glyphs.test.mjs).
-  assert.match(page, /<ImmersiveBackLink \/>/);
+  // The chevron lives in the shared ImmersiveBackLink (tests/site-glyphs.test.mjs), rendered by the bar.
+  assert.match(page, /<ImmersiveBar\b/);
   assert.doesNotMatch(clean, /theme-toggle\)\s*\{[^}]*(width|height):\s*1\.75rem/, "theme toggle keeps the 44px site target");
   assert.doesNotMatch(media("(max-width: 520px)"), /header-action\)\s*\{[^}]*width:\s*40px/);
 });

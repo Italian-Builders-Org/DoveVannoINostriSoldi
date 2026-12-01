@@ -277,7 +277,10 @@ try {
         const frame = () => page.$eval("[data-plant-dust]", (el) => el.toDataURL());
         await page.$eval("[data-plant-map]", (el) => el.scrollIntoView({ block: "center" }));
         const open = await dustAt(2015);
-        assert.ok(open > (await dustAt(2023)) && (await dustAt(2023)) > 0, "le polveri non seguono l'anno");
+        assert.ok(open > (await dustAt(2021)) && (await dustAt(2021)) > 0, "nel 2021 il parco del carbone è ancora scoperto");
+        assert.equal(await dustAt(2022), 0, "polveri da parchi coperti");
+        assert.ok(Number(await page.$eval("[data-plant-dust]", (el) => el.dataset.plantSmoke)) > 0, "le coperture non fermano il fumo");
+        assert.doesNotMatch(await page.$eval("[data-plant-legend]", (el) => el.innerText), /Polveri/u);
         assert.equal(await dustAt(2026), 0, "nel 2026 la produzione è ferma");
         assert.equal(await dustAt(1960), 0, "nessuna polvere prima della fabbrica");
         await dustAt(2015);
@@ -331,6 +334,31 @@ try {
         assert.ok((await legend()).includes("Parchi minerali"), "legenda 1975: mancano i parchi");
         await goToYear(page, 2021);
         assert.ok(!(await legend()).includes("Parchi minerali"), "i parchi scoperti restano in legenda dopo la copertura");
+        await goToYear(page, 2015);
+
+        // Steel, air and emissions follow the year, apart from the amounts; a year without a document is empty.
+        const row = (id) => page.$eval(`[data-plant-row='${id}']`, (el) => ({ text: el.innerText, link: el.querySelector("[data-plant-value] a")?.href ?? "" }));
+        await goToYear(page, 2013);
+        await page.waitForSelector("[data-plant-data='2013']");
+        const steel = await row("steel");
+        assert.match(steel.text, /5,68 Mt \(acciaio solido\)/u);
+        assert.match(steel.link, /^https:\/\/documenti\.camera\.it/u);
+        assert.match((await row("pm10-machiavelli")).text, /limite 40/u, "PM10 senza limite di legge accanto");
+        assert.match((await row("emission-pm10")).text, /dichiarate dal gestore/u, "emissioni senza chi le dichiara");
+        await goToYear(page, 1975);
+        assert.match((await row("steel")).text, /citato in una tesi/u, "fonte indiretta non dichiarata");
+        for (const [year, id] of [[2015, "steel"], [2021, "steel"], [1980, "steel"], [1995, "pm10-talsano"], [2025, "emission-dioxins"]]) {
+          await goToYear(page, year);
+          const empty = await row(id);
+          assert.match(empty.text, /nessun dato/u, `${id} ${year}: un anno senza documento deve restare vuoto`);
+          assert.equal(empty.link, "");
+        }
+        await goToYear(page, 2014);
+        assert.match((await row("pm10-machiavelli")).text, /nessun dato: 319 giorni/u, "il buco non dice perché");
+        assert.doesNotMatch(await page.$eval("[data-plant-data]", (el) => el.innerText), /€|mln|mld/u, "importi mescolati alle misure");
+        await page.$eval("[data-plant-row='steel']", (el) => el.scrollIntoView({ block: "center" }));
+        await page.$eval("[data-plant-row='steel'] rect", (el) => el.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+        await page.waitForSelector("[data-plant-panel='1965']");
         await goToYear(page, 2015);
 
         // Two views, by keyboard.

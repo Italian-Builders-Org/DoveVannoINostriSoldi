@@ -1537,14 +1537,42 @@ altoforni fermi cambiano per anno; le altezze restano quelle del rilievo o sono
 ricostruite, la città è quella attuale e l'estensione dello stabilimento è quella
 attuale già dal 1965. Nomi, codici dei camini (planimetria e scheda B.6 dell'AIA
 2011) e aree servono alle schede degli impianti. Polveri e fumo sono un'animazione
-illustrativa, proporzionale alla produzione di acciaio riportata da ilva-timeline,
-ridotta dal 2020 per scelta grafica: non sono una misura. Gli eventi sono una
+illustrativa, proporzionale all'ultima produzione di acciaio documentata: non sono
+una misura. Le polveri escono solo dai parchi scoperti (minerale fino al 2019,
+carbone fino al 2021). Gli eventi sono una
 raccolta curata (`src/lib/ex-ilva-events.ts`), ognuno con la sua fonte: non è una
 cronologia completa.
 
 Rigenerazione: scaricare i quattro `url` della specifica in una cartella ed
 eseguire `python3 scripts/etl/ex_ilva_stabilimento.py --input-dir CARTELLA --write`;
 controllo offline con `--check`.
+
+### Ex Ilva · acciaio, PM10 ed emissioni dichiarate
+
+Snapshot tipizzato `src/data/generated/ex-ilva-ambiente.json` (issue #919),
+specifica `scripts/etl/specs/ex-ilva-ambiente.source.json`, UI `/studi/ex-ilva`;
+nessuna API, nessun dataset MCP. `soldi` assente. Le tre misure condividono solo
+l'anno: nessun legame di causa, nessuna interpolazione, anni senza documento vuoti.
+
+- **Acciaio:** valori letti nella frase citata di documenti istituzionali o
+  aziendali bloccati per SHA-256. `basis: cited` indica un documento Finsider,
+  Italsider o Ilva letto attraverso una tesi che lo cita; i valori che le tesi
+  riprendono da libri o giornali, e quelli leggibili solo in un'immagine, sono
+  esclusi. Esclusi anche il 2015 (la cifra ISPRA coincide con lo spedito) e il
+  2021 (nessuna cifra precisa). Le misure non sono del tutto omogenee.
+- **PM10:** medie dei valori giornalieri dell'API aperta di ARPA Puglia (CC BY
+  4.0, dataset su dati.puglia.it), stazioni di via Machiavelli e Talsano, con
+  almeno il 90% dei giorni (D.Lgs. 155/2010, allegato XI). La guida dell'API
+  documenta gli anni dal 2021; il servizio risponde dal 2007. Le righe ripetute
+  contano una volta. Il 2008 di via Machiavelli è vuoto: API e archivi orari di
+  ARPA non concordano (37,7 e 31,5). Limite annuale 40 µg/m³, stesso allegato.
+- **Emissioni:** dichiarazioni del gestore al registro europeo E-PRTR (versione
+  16, CC BY 4.0), solo stabilimento siderurgico; portale e dataset devono
+  coincidere.
+
+Rigenerazione: mettere i file della specifica in `.cache/ex-ilva-ambiente/locked`
+ed eseguire `python3 scripts/etl/ex_ilva_ambiente.py --write`; controllo offline
+con `--check`.
 
 ### Documenti declassificati (pilota)
 

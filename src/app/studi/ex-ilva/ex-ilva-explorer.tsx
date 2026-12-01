@@ -11,6 +11,7 @@ import { CATEGORY_LABELS, LEVEL_LABELS, money, type Category, type Item, type Le
 import { getTheme, subscribeToTheme, type Theme } from "@/lib/theme";
 
 import styles from "./ex-ilva.module.css";
+import { PlantData } from "./plant-data";
 import { PlantMap, plantLegend } from "./plant-map";
 import mapStyles from "./plant-map.module.css";
 import { PlantTimeline } from "./plant-timeline";
@@ -37,18 +38,19 @@ const MAP_FIRST_YEAR = 1955;
 const STUDY_FIRST_YEAR = 2012;
 const HISTORY = { label: "Linkiesta, 2012", url: "https://www.linkiesta.it/2012/08/la-barbarica-industrializzazione-dellilva-secondo-cederna/" };
 const ERAS = [
-  { from: 1955, short: "Campagna" },
+  { from: 1955, short: "Campi" },
   { from: 1960, short: "Cantiere" },
   { from: 1965, short: "Italsider, pubblica" },
   { from: 1995, short: "Riva" },
   { from: 2013, short: "Commissari" },
-  { from: 2018, short: "ArcelorMittal" },
+  { from: 2018, short: "Mittal" },
   { from: 2021, short: "Acc. d'Italia" },
   { from: 2024, short: "Commissari" },
 ];
 /** Years in which the model or the study changes: the other years are compressed. */
 const KEY_YEARS = new Set([1955, 1960, 1964, 1965, 1973, 1974, 1975, 1980, 1995, ...Array.from({ length: 15 }, (_, i) => 2012 + i)]);
-const EVENT_YEARS = [...new Set(PLANT_EVENTS.map((e) => e.year))];
+const EVENT_MARKS = PLANT_EVENTS.map((e) => e.year);
+const EVENT_YEARS = [...new Set(EVENT_MARKS)];
 const TICKS = [1955, 1965, 1975, 1995, 2012, 2015, 2018, 2021, 2026];
 /** Who ran the plant, from the year in which the change took effect. */
 const CAMERA_FOCUS = { label: "Servizio studi della Camera", url: "https://temi.camera.it/leg19/temi/la-vicenda-di-ilva-s-p-a.html" };
@@ -179,11 +181,11 @@ export function ExIlvaExplorer({
           </dl>)}
         </div>
         <PlantMap year={mapYear} />
-        <PlantTimeline scale={scale} eras={ERAS} ticks={TICKS} marks={EVENT_YEARS} year={mapYear} valueText={`${mapYear}, ${owner.label}`} onYear={pickYear} />
+        <PlantTimeline scale={scale} eras={ERAS} ticks={TICKS} marks={EVENT_MARKS} year={mapYear} valueText={`${mapYear}, ${owner.label}`} onYear={pickYear} />
         <section className={mapStyles.events} aria-label={`Eventi del ${mapYear}`}>
           <div className={mapStyles.eventSteps}>
-            <button type="button" disabled={previousEvent === undefined} onClick={() => pickYear(previousEvent!)} data-event-step="previous">Evento precedente{previousEvent ? ` (${previousEvent})` : ""}</button>
-            <button type="button" disabled={nextEvent === undefined} onClick={() => pickYear(nextEvent!)} data-event-step="next">Evento successivo{nextEvent ? ` (${nextEvent})` : ""}</button>
+            <button type="button" disabled={previousEvent === undefined} onClick={() => pickYear(previousEvent!)} data-event-step="previous"><span>Evento </span>precedente{previousEvent ? ` (${previousEvent})` : ""}</button>
+            <button type="button" disabled={nextEvent === undefined} onClick={() => pickYear(nextEvent!)} data-event-step="next"><span>Evento </span>successivo{nextEvent ? ` (${nextEvent})` : ""}</button>
           </div>
           {events.length === 0 ? <p className={mapStyles.owner}>Nessun evento in elenco per il {mapYear}.</p> : (
             <ul>
@@ -213,10 +215,12 @@ export function ExIlvaExplorer({
           l&apos;estensione dello stabilimento è quella attuale già dal 1965. Le date di
           coperture e altoforni sono spiegate nel <a href="https://ilva-timeline.vercel.app/methods.html#plants" target="_blank" rel="noreferrer">metodo di ilva-timeline</a>;
           lo spegnimento del 2026, cominciato a novembre, viene dalla <a href="https://www.avvenire.it/ex-ilva-al-via-le-operazioni-di-spegnimento-degli-altoforni_115212" target="_blank" rel="noreferrer">stampa</a>.
-          Polveri e fumo sono un&apos;animazione illustrativa: seguono i venti da nord-ovest e la produzione di acciaio, ma non misurano nulla.
+          Polveri e fumo sono un&apos;animazione illustrativa: seguono i venti da nord-ovest e l&apos;ultima produzione di acciaio documentata, ma non misurano nulla; le polveri escono solo dai parchi ancora scoperti, minerale fino al 2019 e carbone fino al 2021.
           Gli importi non hanno un luogo nello stabilimento, quindi la mappa non li distribuisce sugli impianti.
         </p>
       </figure>
+
+      <PlantData year={mapYear} lastYear={observedYear} onYear={pickYear} />
 
       <figure className={styles.figure} aria-labelledby="anni-caption">
         <figcaption id="anni-caption">

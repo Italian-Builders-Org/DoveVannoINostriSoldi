@@ -3930,6 +3930,31 @@
       "trustModel": "Quattro file di ilva-timeline bloccati per byte e SHA-256 a un commit; asset bloccato per byte e SHA-256; tipi, anni e altezze da elenchi chiusi, geometrie dentro i limiti di Taranto, anelli chiusi, licenze ODbL e CC BY presenti. Nessun importo nel modello."
     },
     {
+      "id": "ex-ilva-ambiente",
+      "owner": "Acciaio, PM10 ed emissioni dichiarate nello studio /studi/ex-ilva",
+      "files": [
+        "src/data/generated/ex-ilva-ambiente.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/ex_ilva_ambiente.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_ex_ilva_ambiente.py"
+      ],
+      "nodeTests": [
+        "tests/ex-ilva-ambiente.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/ex_ilva_ambiente.py --write",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/ex-ilva-ambiente.source.json",
+      "trustModel": "Documenti e risposte delle API bloccati per SHA-256; ogni valore dell'acciaio letto nella frase citata del suo documento; PM10 con almeno il 90% dei giorni e righe ripetute contate una volta; emissioni del solo stabilimento, portale e dataset riconciliati. Anni senza documento vuoti, nessuna interpolazione, nessun importo."
+    },
+    {
       "id": "ex-ilva-costi-pubblici",
       "owner": "Studio sui soldi pubblici per l'ex Ilva: leggi su Normattiva, dossier e documenti della Camera, Corte dei conti, relazioni dei commissari, Invitalia",
       "files": [

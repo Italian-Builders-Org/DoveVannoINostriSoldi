@@ -227,6 +227,9 @@ def normalized_vendor(name: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+CPV_WITHOUT_LABEL = "DESCRIZIONE NON INDICATA DA ANAC"
+
+
 def canonical_cpv(entries: dict[str, tuple[str, str]]) -> dict[str, tuple[str, str]]:
     """Give every CIG the full CPV code (with check digit) and its official label.
 
@@ -250,11 +253,9 @@ def canonical_cpv(entries: dict[str, tuple[str, str]]) -> dict[str, tuple[str, s
             labels[code][label] += 1
     result: dict[str, tuple[str, str]] = {}
     for cig, (code, _label) in entries.items():
-        canonical = full.get(code[:8])
-        if canonical is None:
-            raise LicenceError(f"ANAC: CPV {code} senza forma completa nella fonte")
+        canonical = full.get(code[:8], code)
         names = labels.get(canonical)
-        label = sorted(names.items(), key=lambda item: (-item[1], item[0]))[0][0] if names else ""
+        label = sorted(names.items(), key=lambda item: (-item[1], item[0]))[0][0] if names else CPV_WITHOUT_LABEL
         result[cig] = (canonical, label)
     return result
 

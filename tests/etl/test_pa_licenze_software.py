@@ -199,9 +199,10 @@ class CpvCodeTests(unittest.TestCase):
         self.assertEqual(found["C"], ("48000000-8", "PACCHETTI SOFTWARE E SISTEMI DI INFORMAZIONE"))
         self.assertEqual(found["A"], ("48218000-9", "PACCHETTI SOFTWARE PER LA GESTIONE DI LICENZE"))
 
-    def test_a_code_without_any_full_form_blocks_publication(self) -> None:
-        with self.assertRaises(etl.LicenceError):
-            etl.canonical_cpv({"A": ("48611000", "")})
+    def test_a_code_without_any_full_form_stays_as_published_and_says_so(self) -> None:
+        found = etl.canonical_cpv({"A": ("48611000", ""), "B": ("48611000", "")})
+        self.assertEqual(found["A"], ("48611000", etl.CPV_WITHOUT_LABEL))
+        self.assertEqual(found["B"], ("48611000", etl.CPV_WITHOUT_LABEL))
 
     def test_conflicting_check_digits_block_publication(self) -> None:
         with self.assertRaises(etl.LicenceError):

@@ -10,7 +10,7 @@ import extra from "./atlas-enhancements.module.css";
 export function PartySymbol({ family, label, size = 28 }: { family: string | null; label: string; size?: number }) {
   const symbol = partySymbol(family);
   return <AtlasImage
-    src={symbol ? `/politici/simboli/${encodeURIComponent(symbol.family)}` : null}
+    src={symbol ? symbol.localPath : null}
     fallback={initialsOf(label)}
     size={size}
     family={family}

@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import "./helpers/register-ts-alias.mjs";
 const { PARTY_SYMBOLS, partySymbol } = await import("../src/lib/politici-symbols.ts");
-const { symbolResponse, SYMBOL_MAX_BYTES } = await import("../src/lib/politici-symbol-response.ts");
-const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 0]);
-const signal = () => new AbortController().signal;
+const { symbolResponse } = await import("../src/lib/politici-symbol-response.ts");
+
+const png = [137, 80, 78, 71, 13, 10, 26, 10];
+const pngSize = (bytes) => ({ width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) });
+
 test("symbols have unique identifiers and explicit provenance without inventing mixed-group membership", () => {
   assert.equal(new Set(PARTY_SYMBOLS.map(s => s.family)).size, PARTY_SYMBOLS.length);
   for (const s of PARTY_SYMBOLS) {
@@ -17,38 +21,46 @@ test("symbols have unique identifiers and explicit provenance without inventing 
   // ground it rendered as an empty square, so the group shows its initials like Misto.
   assert.equal(partySymbol("forza-italia"), null);
 });
-test("unknown symbol makes no network request", async () => {
-  let calls = 0;
-  const result = await symbolResponse("misto", signal(), async () => { calls++; });
-  assert.equal(result.status, 404); assert.equal(calls, 0);
-});
-test("symbol proxy sends only fixed URL and anonymous headers; rejects redirects; sets cache and content type", async () => {
-  const result = await symbolResponse("lega", signal(), async (url, options) => {
-    assert.equal(url, partySymbol("lega").assetUrl);
-    assert.equal(options.redirect, "error"); assert.equal(options.credentials, "omit");
-    assert.equal(options.referrerPolicy, "no-referrer");
-    assert.equal(options.headers.Cookie, undefined);
-    return new Response(png);
-  });
-  assert.equal(result.status, 200); assert.equal(result.headers.get("content-type"), "image/png");
-  assert.match(result.headers.get("cache-control"), /s-maxage/);
-  assert.equal(result.headers.get("x-content-type-options"), "nosniff");
-});
-test("HTML, SVG, empty and failed source responses never become successful images", async () => {
-  for (const body of ["<svg></svg>", "<html>error</html>", ""]) {
-    const result = await symbolResponse("lega", signal(), async () => new Response(body));
-    assert.equal(result.status, 502); assert.equal(result.headers.get("cache-control"), "no-store");
+
+test("every symbol is a committed PNG locked by SHA-256, small enough for a 28px badge", () => {
+  for (const s of PARTY_SYMBOLS) {
+    assert.match(s.localPath, /^\/politici-simboli\/[a-z0-9-]+\.png$/);
+    const bytes = readFileSync(new URL(`../public${s.localPath}`, import.meta.url));
+    assert.deepEqual([...bytes.subarray(0, 8)], png, s.family);
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), s.sha256, s.family);
+    assert.equal(bytes.length, s.bytes, s.family);
+    const { width, height } = pngSize(bytes);
+    assert.ok(Math.max(width, height) <= 256 && Math.min(width, height) > 0, `${s.family}: ${width}x${height}`);
+    // The file downloaded from the official asset stays traceable.
+    assert.match(s.original.sha256, /^[0-9a-f]{64}$/);
+    assert.ok(s.original.bytes > 0);
   }
-  assert.equal((await symbolResponse("lega", signal(), async () => new Response(null, { status: 404 }))).status, 502);
-  assert.equal((await symbolResponse("lega", signal(), async () => { throw new TypeError("redirect"); })).status, 502);
 });
-test("oversized body is cancelled during streaming, not after an unbounded arrayBuffer", async () => {
-  let cancelled = false;
-  const body = new ReadableStream({ pull(c) { c.enqueue(new Uint8Array(SYMBOL_MAX_BYTES + 1)); }, cancel() { cancelled = true; } });
-  assert.equal((await symbolResponse("lega", signal(), async () => new Response(body))).status, 502);
-  assert.equal(cancelled, true);
+
+test("the symbol route serves the committed copy and never calls the party site", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; throw new Error("no network"); };
+  try {
+    const known = await symbolResponse("fratelli-italia");
+    assert.equal(known.status, 308);
+    assert.equal(known.headers.get("location"), partySymbol("fratelli-italia").localPath);
+    assert.match(known.headers.get("cache-control"), /max-age/);
+    const unknown = await symbolResponse("misto");
+    assert.equal(unknown.status, 404);
+    assert.equal((await symbolResponse("https://evil.example/x.png")).status, 404);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+  assert.equal(calls, 0);
 });
-test("cancelled caller is not converted to a cached upstream failure", async () => {
-  const controller = new AbortController(); controller.abort();
-  await assert.rejects(symbolResponse("lega", controller.signal, async () => { throw controller.signal.reason; }));
+
+test("the symbol folder declares the logos as third-party marks outside the AGPL licence", () => {
+  const notice = readFileSync(new URL("../public/politici-simboli/NOTICE.md", import.meta.url), "utf8");
+  assert.match(notice, /Non sono coperti dalla licenza AGPL-3\.0/);
+  for (const s of PARTY_SYMBOLS) {
+    assert.ok(notice.includes(s.localPath.split("/").pop()), s.family);
+    assert.ok(notice.includes(s.sourceUrl), s.family);
+    assert.ok(notice.includes(s.original.sha256.slice(0, 12)), s.family);
+  }
 });

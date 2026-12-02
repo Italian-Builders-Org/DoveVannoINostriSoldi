@@ -254,5 +254,6 @@ dell'elenco del Senato, per esempio una vista sugli ex senatori, sarebbe una
 funzione diversa da proporre a parte.
 
 La rappresentanza al Parlamento europeo resta fuori da questo atlante nazionale:
-vedi issue #566. Ritratti e simboli di partito passano dai proxy
-`/politici/foto` e `/politici/simboli` senza l’optimizer `/_next/image`.
+vedi issue #566. I ritratti passano dal proxy `/politici/foto`; i simboli di partito sono
+copie ridimensionate dei file ufficiali in `public/politici-simboli/` (marchi di terzi esclusi
+dall’AGPL, vedi `NOTICE.md` nella cartella). Entrambi senza l’optimizer `/_next/image`.

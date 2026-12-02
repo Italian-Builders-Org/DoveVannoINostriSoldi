@@ -705,9 +705,11 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
                 <ul className={styles.projectList} aria-label="Operatori più frequenti">
                   {anac.topOperators.map((operator) => (
                     <li key={operator.ref}>
-                      <SitePageLink href={`/appalti/operatori/${encodeURIComponent(operator.ref)}`}>
-                        {operator.name}
-                      </SitePageLink>
+                      {operator.href ? (
+                        <SitePageLink href={operator.href}>{operator.name}</SitePageLink>
+                      ) : (
+                        <strong>{operator.name}</strong>
+                      )}
                       <span>
                         {integer(operator.awardCount)}{" "}
                         {operator.awardCount === 1 ? "aggiudicazione" : "aggiudicazioni"}

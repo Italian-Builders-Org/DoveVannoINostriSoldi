@@ -25,6 +25,7 @@ import {
   getMunicipalitySchoolServicesFromIndex,
   type ComuniSchoolServices,
 } from "@/lib/mim-school-services-municipal";
+import { anacOperatorPageHref, comuniTopOperators } from "@/lib/anac-operator-link";
 import { municipalitySnapshotEntity } from "@/lib/municipality-snapshot-entity";
 import {
   getSiopeMunicipalityDetailByIpaCode,
@@ -123,6 +124,8 @@ export type ComuniAnacOverview =
       topOperators: readonly Readonly<{
         ref: string;
         name: string;
+        /** National operator page; null when the entity page only has a ref local to the entity. */
+        href: `/appalti/operatori/${string}` | null;
         awardCount: number;
         attributedValueLabel: string;
       }>[];
@@ -215,9 +218,10 @@ async function loadAnacOverview(profile: MunicipalityFinancialProfile): Promise<
     awardCount: summary.awardCount,
     awardValueLabel: decimalEuroLabel(summary.awardValue),
     awardeeCount: summary.awardeeCount,
-    topOperators: operators.slice(0, 5).map((operator) => ({
+    topOperators: comuniTopOperators(operators, 5).map((operator) => ({
       ref: operator.ref,
       name: operator.name,
+      href: anacOperatorPageHref(operator.ref),
       awardCount: operator.awardCount,
       attributedValueLabel: decimalEuroLabel(operator.attributedValue),
     })),

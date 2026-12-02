@@ -643,12 +643,12 @@ const datasetDescriptors: DatasetDescriptorInput[] = [
   {
     id: "siope_comuni",
     title: "Pagamenti dei Comuni",
-    summary: "Pagamenti di cassa SIOPE, serie mensile, titoli, regioni e principali Comuni, con normalizzazione territoriale ISTAT.",
+    summary: "Pagamenti di cassa SIOPE, serie mensile, titoli, regioni e principali Comuni, con normalizzazione territoriale ISTAT; con query o code, i pagamenti di un singolo Comune nell'anno.",
     sourceIds: ["siope", "ipa", "istat"],
     freshness: "snapshot",
-    filters: ["year", "region"],
+    filters: ["year", "region", "code", "query"],
     caveat:
-      "I totali nazionali includono gli enti riconosciuti come Comuni in SIOPE; gli aggregati regionali coprono soltanto quelli abbinati tramite IPA e dichiarano conteggi e importi non regionalizzabili. Il campo distribution completo è disponibile solo nella risposta nazionale; le liste comunali contengono i primi 100 nazionali per totale, pro capite o km². Le normalizzazioni sono descrittive e non misurano efficienza, qualità o fabbisogno. Il dataset MCP non isola un singolo Comune: per il dettaglio comunale cerca il Codice IPA nel registro /enti e usa GET /api/enti/{CodiceIPA}, disponibile per i Comuni con join esatto Codice IPA↔codice fiscale nello snapshot; resta un pagamento di cassa, distinto dal bilancio e dal servizio ricevuto.",
+      "I totali nazionali includono gli enti riconosciuti come Comuni in SIOPE; gli aggregati regionali coprono soltanto quelli abbinati tramite IPA e dichiarano conteggi e importi non regionalizzabili. Il campo distribution completo è disponibile solo nella risposta nazionale; le liste comunali contengono i primi 100 nazionali per totale, pro capite o km². Le normalizzazioni sono descrittive e non misurano efficienza, qualità o fabbisogno. Con query (nome del Comune) o code (codice fiscale o Codice IPA) la risposta contiene solo municipalities e selection: pagamenti dell'anno di ciascun Comune trovato, nome esatto per primo, al massimo 10; nessun risultato significa nessun Comune trovato, non spesa zero. Resta un pagamento di cassa, distinto dal bilancio e dal servizio ricevuto.",
     publicMetadata: {
       period: [
         "2024 e 2025 sono anni completi; il 2026 è aggiornato fino al mese presente nello snapshot ed è quindi potenzialmente parziale.",
@@ -661,8 +661,8 @@ const datasetDescriptors: DatasetDescriptorInput[] = [
       coverage:
         "Il dettaglio per Comune copre solo gli enti con join esatto Codice IPA↔codice fiscale nello snapshot; i record senza IPA non sono raggiungibili per la scheda comunale. È un pagamento di cassa, distinto dal bilancio e dal servizio ricevuto. Gli aggregati MCP restano nazionali/regionali e top-100; completezza e dettaglio per anno dipendono dalla risposta del dataset.",
       queryNotes: [
-        "Il dataset MCP siope_comuni accetta soltanto year e region.",
-        "Per un Comune cerca il Codice IPA nel registro /enti e poi usa GET /api/enti/{CodiceIPA}; non inventare code o q per siope_comuni.",
+        "Il dataset MCP siope_comuni accetta year, region, code e query.",
+        "Per un Comune usa query con il nome (per esempio «Macerata Campania») o code con codice fiscale o Codice IPA; region restringe i nomi uguali in regioni diverse.",
       ],
       references: [
         {

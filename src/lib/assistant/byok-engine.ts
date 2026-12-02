@@ -3,7 +3,7 @@ import * as z from "zod/v4";
 import { datasetCatalog, type DatasetId, type DatasetQuery } from "@/lib/mcp/catalog";
 import { datasetQuerySchema } from "@/lib/mcp/query-schema";
 import { queryPublicDataset } from "@/lib/mcp/datasets";
-import { AI_MAX_EVIDENCE_CHARS, AI_MAX_QUERIES, type AiAnswer, type AiConnection, type AiEvidence, type AiMessage, type AiSiteLink } from "@/lib/assistant/byok-contracts";
+import { AI_MAX_EVIDENCE_CHARS, AI_MAX_QUERIES, AI_MAX_SITE_LINKS, type AiAnswer, type AiConnection, type AiEvidence, type AiMessage, type AiSiteLink } from "@/lib/assistant/byok-contracts";
 import { projectChatEvidence } from "@/lib/assistant/evidence-projection";
 import { AiProviderError, completeProviderText } from "@/lib/assistant/provider-client";
 import { humanizeAssistantCaveat } from "@/lib/assistant/public-caveat";
@@ -53,13 +53,61 @@ function forPeople({ caveat, ...entry }: AiEvidence): AiEvidence {
   return readable ? { ...entry, caveat: readable } : entry;
 }
 
+/** A plan the application refuses, with a reason the planner can act on (no data, no secrets). */
+class PlanRejection extends Error {}
+
+function planRejectionReason(error: unknown): string {
+  if (error instanceof PlanRejection) return error.message;
+  if (error instanceof z.ZodError) {
+    return error.issues.slice(0, 4).map((issue) => {
+      const keys = issue.code === "unrecognized_keys" ? ` ${JSON.stringify(issue.keys)}` : "";
+      return `${issue.path.join(".") || "piano"}: ${issue.message}${keys}`;
+    }).join("; ");
+  }
+  return "risposta non leggibile come piano";
+}
+
+/** Name the refused keys and the allowed filters before the schema strips the context of the error. */
+function assertDeclaredFilters(raw: unknown) {
+  const queries = raw && typeof raw === "object" && Array.isArray((raw as { queries?: unknown }).queries) ? (raw as { queries: unknown[] }).queries : [];
+  for (const query of queries) {
+    if (!query || typeof query !== "object") continue;
+    const descriptor = datasetCatalog.find((entry) => entry.id === (query as { dataset?: unknown }).dataset);
+    if (!descriptor) continue;
+    const refused = Object.keys(query).filter((key) => key !== "dataset" && !descriptor.filters.includes(key));
+    if (refused.length) throw new PlanRejection(`${descriptor.id}: filtri non ammessi ${JSON.stringify(refused)}; filtri ammessi ${JSON.stringify(descriptor.filters)}`);
+  }
+}
+
+/** The site search for the question, as an internal link the answer may cite. */
+function siteSearchLink(question: string): AiSiteLink | null {
+  const q = question.trim().replace(/\s+/gu, " ").slice(0, 120);
+  return q ? { href: `/cerca?q=${encodeURIComponent(q)}`, title: "Cerca nel sito", description: "Tutte le pagine e i dati del sito che parlano di questo tema" } : null;
+}
+
+/** Pages chosen by the server plus the site search, which always fits in the list. */
+function withSiteSearch(links: AiSiteLink[], question: string): AiSiteLink[] {
+  const search = siteSearchLink(question);
+  return search ? [...links.slice(0, AI_MAX_SITE_LINKS - 1), search] : links;
+}
+
+/** For data the chat does not read: the page that shows it, or the site search. */
+function notCoveredText(links: readonly AiSiteLink[]): string {
+  const search = links.find((link) => link.href.startsWith("/cerca?q="));
+  const pages = links.filter((link) => link !== search);
+  const searchText = search ? `la [ricerca del sito](${search.href})` : "la ricerca del sito";
+  const where = pages.length > 1 ? `Apri le pagine del sito indicate qui sotto oppure usa ${searchText}` : pages.length ? `Apri la pagina del sito indicata qui sotto oppure usa ${searchText}` : `Usa ${searchText} per trovare la pagina che li mostra`;
+  return `La chat non consulta ancora questi dati. ${where}: lì trovi i numeri, le fonti e la data di aggiornamento.`;
+}
+
 function boundedQuery(value: DatasetQuery): DatasetQuery {
   const descriptor = datasetCatalog.find((entry) => entry.id === value.dataset)!;
   // Never silently drop an unsupported filter or widen an over-large result request.
   const provided = Object.keys(value).filter((key) => key !== "dataset");
-  if (provided.some((key) => !descriptor.filters.includes(key))) throw new Error("query_filters");
-  if ((value.limit ?? 5) > 5 || (value.offset ?? 0) > 100 || value.cursor !== undefined) throw new Error("query_budget");
-  if (value.month !== undefined && value.year === undefined) throw new Error("query_period");
+  const refused = provided.filter((key) => !descriptor.filters.includes(key));
+  if (refused.length) throw new PlanRejection(`${value.dataset}: filtri non ammessi ${JSON.stringify(refused)}; filtri ammessi ${JSON.stringify(descriptor.filters)}`);
+  if ((value.limit ?? 5) > 5 || (value.offset ?? 0) > 100 || value.cursor !== undefined) throw new PlanRejection(`${value.dataset}: massimo 5 righe, offset massimo 100, nessun cursore`);
+  if (value.month !== undefined && value.year === undefined) throw new PlanRejection(`${value.dataset}: il mese richiede anche l'anno`);
   return { ...value, ...(descriptor.filters.includes("limit") ? { limit: value.limit ?? 5 } : {}) };
 }
 
@@ -117,32 +165,57 @@ Scegli fino a ${AI_MAX_QUERIES} query utili. Nei confronti mantieni coerenti sco
 Chiama query_dvns con queries, clarification e needsReasoning.
 needsReasoning è true solo per calcoli a più passaggi, incongruenze o confronti complessi; altrimenti false.
 Usa solo i filtri del dataset: massimo 5 righe, nessun cursore, offset massimo 100.
+Singolo Comune: siope_comuni (incassi: siope_entrate_comuni) con query nome o code. Singola ASL, Provincia, Regione o Città metropolitana: siope_asl, siope_province, siope_regioni o siope_citta_metropolitane con query o code; il totale annuo è in entityTotals.
 Per contribuenti, reddito complessivo e totali IRPEF territoriali usa mef_irpef_comunale, detail: "summary", level coerente e filtro region, province o code. mef_irpef_dettaglio serve agli incroci per classi di reddito, età o sesso e non offre un filtro per una specifica regione: le prime righe non rappresentano un totale territoriale.
 Se il catalogo non offre un filtro per il territorio richiesto, non interpretare le prime righe come risposta territoriale.
 Per identità, progetto o capacità: queries: [] e una breve clarification basata sulla descrizione DVNS, senza inventare funzioni o interrogare dati.
 Se bastano gli allegati: queries: [] e clarification: ""; la fase successiva leggerà i file.
 Non sostituire un anno richiesto non disponibile con quello più recente: chiedi conferma. Se la domanda contiene riferimenti come 'stesso anno' o 'e in Calabria' ma manca una conversazione che chiarisca anno e comparto, chiedi un chiarimento e non scegliere tu il perimetro.
-Se la domanda non è coperta e non ci sono allegati utili, o richiede un chiarimento, restituisci queries: [] e una domanda di chiarimento in una o due frasi semplici, senza parlare di richieste interne e senza cifre inventate.
+Se nessun dataset copre la domanda e non ci sono allegati utili: queries: [] e clarification: "" (l'app indica pagina e ricerca del sito). Per un chiarimento: queries: [] e una o due frasi semplici, senza richieste interne né cifre inventate.
 Ogni riga del catalogo contiene [dataset, titolo, filtri ammessi, filtri di esempio], in questo ordine.
 Catalogo verificato dall'applicazione: ${JSON.stringify(catalogForModel)}.
 Compila gli argomenti dello strumento: queries è un array, clarification una stringa anche vuota. Non rispondere con testo libero in questa fase.`;
   const activity = (value: AiActivity) => { options.signal.throwIfAborted(); options.onActivity?.(value); };
   if (hasAttachments) activity({ id: "attachments", label: "Allegati disponibili", status: "done", resources: safeMessages.flatMap((message) => message.attachments?.map((file) => file.name) ?? []) });
   activity({ id: "planning", label: "Scelta delle fonti", status: "running" });
-  const planText = await complete(planningPrompt, safeMessages, { ...options, toolSchema: planContract, reasoning: "none" });
+  // The plan is validated by the application. A refused plan gets one corrected attempt, told exactly
+  // which filters were refused and which the dataset allows; a second refusal ends the search.
+  let plan: z.infer<typeof PLAN> | null = null;
+  let queries: DatasetQuery[] = [];
+  let rejection = "";
+  for (let attempt = 0; attempt < 2 && !plan; attempt += 1) {
+    const system = attempt === 0 ? planningPrompt : `${planningPrompt}
+Il piano precedente è stato rifiutato dall'applicazione: ${rejection}. Correggilo usando soltanto i filtri ammessi per ciascun dataset; se nessun dataset copre la domanda, restituisci queries: [] e una domanda di chiarimento.`;
+    const planText = await complete(system, safeMessages, { ...options, toolSchema: planContract, reasoning: "none" });
+    options.signal.throwIfAborted();
+    try {
+      const raw: unknown = JSON.parse(planText.trim().replace(/^```(?:json)?\s*\n?/iu, "").replace(/\n?```$/u, ""));
+      assertDeclaredFilters(raw);
+      const candidate = PLAN.parse(raw);
+      queries = candidate.queries.map(boundedQuery);
+      plan = candidate;
+    } catch (error) {
+      rejection = planRejectionReason(error);
+    }
+  }
   activity({ id: "planning", label: "Fonti selezionate", status: "done" });
-  options.signal.throwIfAborted();
-  let plan: z.infer<typeof PLAN>;
-  try { plan = PLAN.parse(JSON.parse(planText.trim().replace(/^```(?:json)?\s*\n?/iu, "").replace(/\n?```$/u, ""))); }
-  catch { return answer("Non riesco a completare questa ricerca con i filtri disponibili. Prova a specificare tema, territorio e anno.", [], selectAssistantSiteLinks([], prompt)); }
+  if (!plan) {
+    const links = withSiteSearch(selectAssistantSiteLinks([], prompt), prompt);
+    return answer(notCoveredText(links), [], links);
+  }
 
   if (!plan.queries.length && !hasAttachments) {
-    const fallbackLinks = selectAssistantSiteLinks([], prompt);
-    return answer(plan.clarification.trim() || "Indica il tema, il territorio e l’anno che vuoi cercare nei dati del sito.", [], fallbackLinks);
+    const clarification = plan.clarification.trim();
+    const pages = selectAssistantSiteLinks([], prompt);
+    if (clarification) return answer(clarification, [], pages);
+    // No dataset for a real question: send the reader to the pages on the topic and to the search.
+    // A greeting or a single word gets the usual prompt, without links.
+    if (pages.length || prompt.trim().split(/\s+/u).length >= 3) {
+      const links = withSiteSearch(pages, prompt);
+      return answer(notCoveredText(links), [], links);
+    }
+    return answer("Indica il tema, il territorio e l’anno che vuoi cercare nei dati del sito.", [], pages);
   }
-  let queries: DatasetQuery[];
-  try { queries = plan.queries.map(boundedQuery); }
-  catch { return answer("La ricerca proposta non rispetta i filtri disponibili. Prova una domanda più precisa, con tema, territorio e anno.", [], selectAssistantSiteLinks([], prompt)); }
   const results: { query: DatasetQuery; data: unknown; source: AiEvidence }[] = [];
   for (const [index, query] of queries.entries()) {
     if (query.dataset === "siope_comuni" && query.year !== undefined) {
@@ -160,7 +233,9 @@ Compila gli argomenti dello strumento: queries è un array, clarification una st
       activity({ id: taskId, label: "Dataset consultato", status: "done", resources: [label] });
     } catch {
       options.signal.throwIfAborted();
-      return answer("Non riesco a ottenere dati verificabili per questa ricerca. Il filtro potrebbe non essere disponibile o la fonte potrebbe essere temporaneamente irraggiungibile. Prova un esempio o specifica meglio la domanda.", [], selectAssistantSiteLinks(queries, prompt));
+      const links = withSiteSearch(selectAssistantSiteLinks(queries, prompt), prompt);
+      const search = links.find((link) => link.href.startsWith("/cerca?q="));
+      return answer(`Non riesco a ottenere dati verificabili per questa ricerca: il filtro potrebbe non essere disponibile o la fonte temporaneamente irraggiungibile. Prova la pagina del sito qui sotto${search ? ` oppure la [ricerca del sito](${search.href})` : ""}.`, [], links);
     }
   }
   const siteLinks = selectAssistantSiteLinks(queries, prompt);

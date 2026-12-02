@@ -269,6 +269,63 @@ export function getSiopeMunicipalityDetail(rawTaxCode: string): SiopeMunicipalit
   };
 }
 
+/** Name without accents, case or the «Comune di» prefix the registry prepends. */
+function municipalityNameKey(value: string): string {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("it-IT")
+    .replace(/^comune\s+di\s+/u, "").replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+export const SIOPE_MUNICIPALITY_MATCH_LIMIT = 10;
+
+export type SiopeMunicipalityMatch = Readonly<{
+  taxCode: string;
+  codiceIpa: string | null;
+  name: string;
+  province: string;
+  region: string | null;
+  page: `/enti/${string}` | null;
+} & Omit<SiopeMunicipalityYear, "geography">>;
+
+/**
+ * One year of payments for the Comuni matching a name, a tax code or an IPA code,
+ * read from the committed detail artifacts. An exact name comes before partial ones;
+ * an empty result means no Comune matched, never a zero.
+ */
+export function findSiopeMunicipalityPayments(year: number, filters: { code?: string | null; name?: string | null; region?: string | null }) {
+  const artifact = artifacts.find((item) => item.year === year);
+  if (!artifact) throw new Error(`Anno SIOPE non disponibile. Anni validi: ${artifacts.map((item) => item.year).join(", ")}.`);
+  const code = filters.code?.trim() || null;
+  if (code !== null && !CANONICAL_IPA_CODE.test(code)) throw new Error("code: codice fiscale o Codice IPA non valido.");
+  const name = filters.name?.trim() ? municipalityNameKey(filters.name) : null;
+  if (filters.name?.trim() && !name) throw new Error("query: nome del Comune non valido.");
+  const region = filters.region ?? null;
+  const matches = artifact.rows
+    .filter((row) => (region === null || row[4] === region) &&
+      (code === null || row[0] === code || row[1] === code) &&
+      (name === null || municipalityNameKey(row[2]).includes(name)))
+    .map((row) => ({ row, exact: name !== null && municipalityNameKey(row[2]) === name }))
+    .sort((left, right) => Number(right.exact) - Number(left.exact) || left.row[2].localeCompare(right.row[2], "it"));
+  const municipalities = matches.slice(0, SIOPE_MUNICIPALITY_MATCH_LIMIT).map(({ row }): SiopeMunicipalityMatch => {
+    const yearData: Omit<SiopeMunicipalityYear, "geography"> & { geography?: unknown } = { ...getSiopeMunicipalityDetail(row[0])!.years.find((item) => item.year === year)! };
+    // Surface and boundaries stay on the /enti page: the chat needs the payments.
+    delete yearData.geography;
+    return {
+      taxCode: row[0], codiceIpa: row[1], name: row[2], province: row[3], region: row[4],
+      page: row[1] ? `/enti/${row[1]}` : null,
+      ...yearData,
+    };
+  });
+  return {
+    municipalities,
+    selection: {
+      total: matches.length,
+      returned: municipalities.length,
+      exactName: matches.some((item) => item.exact),
+      truncated: matches.length > municipalities.length,
+    },
+  };
+}
+
 /** Resolve the latest committed municipal identity without request-time I/O. */
 export function getSiopeMunicipalityDetailByIpaCode(rawCode: string): SiopeMunicipalityDetail | null {
   const code = rawCode.trim();

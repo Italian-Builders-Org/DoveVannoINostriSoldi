@@ -121,3 +121,27 @@ test('a real SSN and COFOG comparison fits the evidence budget without removing 
   assert.equal(calls, 2);
   assert.equal(answer.evidence.length, 2);
 });
+
+test('a single Comune and a named ASL reach the model in euros, within budget, without the national extract note', async () => {
+  const query = { dataset: 'siope_comuni', year: 2025, query: 'Macerata Campania' };
+  const projected = projectChatEvidence(query, await queryPublicDataset(query));
+  const [comune] = projected.municipalities;
+  assert.equal(comune.totalEuros, '7463403.64');
+  assert.equal(comune.perCapitaEuros, centsToEuroEvidence(Math.round(746_340_364 / 10_029)));
+  assert.equal(Object.hasOwn(comune, 'totalCents'), false);
+  assert.ok(comune.titles.every((title) => typeof title.amountEuros === 'string' && !Object.hasOwn(title, 'amountCents')));
+  assert.doesNotMatch(JSON.stringify(projected), /Estratto degli aggregati/);
+  assert.ok(JSON.stringify(projected).length < AI_MAX_EVIDENCE_CHARS);
+  // An unknown name keeps null and an empty list: never a zero.
+  const none = projectChatEvidence({ dataset: 'siope_comuni', year: 2025, query: 'Atlantide sul Mare' }, await queryPublicDataset({ dataset: 'siope_comuni', year: 2025, query: 'Atlantide sul Mare' }));
+  assert.deepEqual(none.municipalities, []);
+
+  const aslQuery = { dataset: 'siope_asl', year: 2025, query: 'Caserta', limit: 5 };
+  const asl = projectChatEvidence(aslQuery, await queryPublicDataset(aslQuery));
+  const [entity] = asl.entityTotals.entities;
+  assert.match(entity.amountEuros, /^\d+\.\d\d$/);
+  assert.equal(Object.hasOwn(entity, 'amountCents'), false);
+  // The monthly rows are not handed to the model next to the yearly total.
+  assert.equal(Object.hasOwn(asl, 'rows'), false);
+  assert.ok(JSON.stringify(asl).length < AI_MAX_EVIDENCE_CHARS);
+});

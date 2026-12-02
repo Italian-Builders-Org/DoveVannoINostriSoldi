@@ -41,12 +41,14 @@ sei fonti ufficiali, Azione da Commons e PD da Wikipedia con attribuzione.
 Non si inventano simboli per Misto, Autonomie o famiglie composite senza univocità.
 Il logo identifica la famiglia associata al gruppo, non l’iscrizione individuale.
 
-Le immagini non sono incorporate o ridistribuite nella licenza AGPL del codice.
-Il proxy `/politici/simboli/{id}` accetta solo identificativi catalogati, rifiuta
-redirect/SVG/HTML, limita tempo e byte durante lo streaming, non inoltra cookie e
-riferimenti della navigazione. Se una fonte cambia URL o risponde con errore,
-appaiono le iniziali. La disponibilità dal server di deployment deve essere
-verificata nella preview: l’ispezione via web non sostituisce tale controllo.
+Dal 2 dicembre 2026 i simboli sono copie dei file ufficiali, ridimensionate a 256 px e
+salvate in `public/politici-simboli/`: i siti dei partiti rispondevano a intermittenza
+(`fratelli-italia.it` restituiva 502) e la pagina e i controlli dipendevano da loro. Sono marchi
+di terzi, **esclusi dalla licenza AGPL del codice**: `public/politici-simboli/NOTICE.md` riporta
+titolari, fonti e impronte; `src/lib/politici-symbols.ts` fissa SHA-256 e byte di originale e
+copia, verificati da `tests/politici-symbols.test.mjs`. Il vecchio indirizzo
+`/politici/simboli/{id}` rimanda con 308 alla copia e non contatta più il sito del partito; un
+identificativo non catalogato riceve 404 e la pagina mostra le iniziali.
 
 ## Interazioni e verifiche
 

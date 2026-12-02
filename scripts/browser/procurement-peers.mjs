@@ -19,7 +19,7 @@ try {
     await runScenario(browser, {
       label: `procurement peers ${width}`, pathname: `${root}/confronti`, width, baseUrl, suite: "procurement-peers", readySelector: "#comparison-title",
       validate: async (page) => {
-        assert.equal(await page.$eval("#comparison-title", (el) => el.textContent), "Il confronto con 221 altri Comuni");
+        assert.equal(await page.$eval("#comparison-title", (el) => el.textContent), "Il confronto con 288 altri Comuni");
         assert.equal(await page.$$eval("main article", (els) => els.length), 3);
         assert.equal(await page.$$eval("main tbody tr", (els) => els.length), 25);
         assert.equal(await page.$eval("main", (el) => el.textContent.includes("70%") && el.textContent.includes("2024")), true);

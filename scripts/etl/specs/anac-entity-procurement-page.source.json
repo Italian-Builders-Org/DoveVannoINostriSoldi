@@ -11,7 +11,7 @@
   },
   "parent": {
     "path": "scripts/etl/specs/anac-entity-procurement.source.json",
-    "sha256": "83ad261f83e7b4ff50bdfe95581cc99f4a07f2a4e43708f4f079aceaf218825d"
+    "sha256": "e57cf98397f5dfc217ea9a952877f6163b350a3cd2ba5bc843d7fc00acdd2f74"
   },
   "ipa": {
     "datasetPageUrl": "https://www.indicepa.gov.it/ipa-dati/dataset/enti",

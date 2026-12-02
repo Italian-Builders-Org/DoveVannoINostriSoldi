@@ -18,13 +18,13 @@
   },
   "coverage": {
     "awardeeRows": {
-      "eligibleKeyRows": 827347,
+      "eligibleKeyRows": 1165729,
       "ineligibleKeyRows": 0,
       "knownKeyRows": 5437334,
-      "outOfCohortRows": 4609987,
+      "outOfCohortRows": 4271605,
       "rawRows": 5437334,
-      "resolvedRows": 810867,
-      "unresolvedRows": 16480
+      "resolvedRows": 1139480,
+      "unresolvedRows": 26249
     },
     "ipaAmbiguousTaxCodes": 0,
     "ipaCodes": 23738,
@@ -32,12 +32,12 @@
     "ipaRowsWithMissingOrInvalidTaxCode": 1,
     "ipaRowsWithUniqueValidTaxCode": 23737,
     "linkedEntityProfiles": 23737,
-    "resolvedAnacEntityTaxCodes": 22527,
-    "resolvedAnacEntityTaxCodesWithoutIpa": 3465
+    "resolvedAnacEntityTaxCodes": 23974,
+    "resolvedAnacEntityTaxCodesWithoutIpa": 3773
   },
   "dataset": "anac-entity-procurement-page",
   "distributionKind": "sharded-public-profile",
-  "generatedAt": "2026-08-31T15:30:00Z",
+  "generatedAt": "2026-12-02T22:00:00Z",
   "limitations": [
     "CIG, aggiudicazioni, aggiudicatari, stazioni e IPA sono snapshot cross-temporali",
     "la copertura nazionale corrente non e dichiarata",
@@ -71,7 +71,7 @@
         "2026-08-30T21:30:00Z",
         "2026-08-30T21:30:00Z"
       ],
-      "stations": "2026-08-30T21:30:00Z"
+      "stations": "2026-12-02T21:30:00Z"
     },
     "anacCatalogMetadataModifiedAt": null,
     "anacCatalogObservedAt": "2026-08-30T21:30:00Z",
@@ -220,11 +220,11 @@
     },
     "parentSourceSpec": {
       "path": "scripts/etl/specs/anac-entity-procurement.source.json",
-      "sha256": "83ad261f83e7b4ff50bdfe95581cc99f4a07f2a4e43708f4f079aceaf218825d"
+      "sha256": "e57cf98397f5dfc217ea9a952877f6163b350a3cd2ba5bc843d7fc00acdd2f74"
     },
     "sourceSpec": {
       "path": "scripts/etl/specs/anac-entity-procurement-page.source.json",
-      "sha256": "a87ab335ed1d4c2764633495bc3d06be377bdb1173a46a78b4d6e39439211001"
+      "sha256": "afefd7ca65fedc448c5c3bc44c1070dd60fe47fb0ad6f7275467e7eb49dede12"
     }
   },
   "schemaVersion": 1,
@@ -249,1808 +249,1808 @@
   },
   "shards": [
     {
-      "bytes": 270328,
+      "bytes": 316271,
       "entities": 101,
       "id": "00",
       "path": "src/data/generated/anac-entity-procurement-page/entities/00.jsonl.gz",
-      "sha256": "4b6e461aa133ea7ba311337929fbf96b39541db36f8e0ff88ffb411dce8a7865"
+      "sha256": "4bb23c19c13cafec137cb26c59daa121a500e969bd3ad13c866b6e88939d92cd"
     },
     {
-      "bytes": 239481,
+      "bytes": 286556,
       "entities": 98,
       "id": "01",
       "path": "src/data/generated/anac-entity-procurement-page/entities/01.jsonl.gz",
-      "sha256": "18655df941ec8a46363e0d5e029f06c1023d35b6978d8a92f2674a51570f8576"
+      "sha256": "1a335e429dcfdb1ebdc6d5fa1fb319d28d849f2867a9b44896bf4c6fb1bd2a10"
     },
     {
-      "bytes": 140696,
+      "bytes": 172556,
       "entities": 94,
       "id": "02",
       "path": "src/data/generated/anac-entity-procurement-page/entities/02.jsonl.gz",
-      "sha256": "7acd9a50a39dbce6cdc5002f882c7f5d6295e2178ed0a3a1217863864f84c07f"
+      "sha256": "65b3bfccf614f272442fb227f2133d3540b983d5796e8fe8535b80178c06d66b"
     },
     {
-      "bytes": 96370,
+      "bytes": 198760,
       "entities": 94,
       "id": "03",
       "path": "src/data/generated/anac-entity-procurement-page/entities/03.jsonl.gz",
-      "sha256": "d8513bdad6c470f2146cdcb1e34908dfd1750af4ad0e105bca0034da3b5b46bf"
+      "sha256": "028c73d870dbf27f8315d24da415ef6b58c87c64081e58628f4e7acbc289b199"
     },
     {
-      "bytes": 181124,
+      "bytes": 196337,
       "entities": 86,
       "id": "04",
       "path": "src/data/generated/anac-entity-procurement-page/entities/04.jsonl.gz",
-      "sha256": "e026f2513b952c7be35ff6d81d603f6775f422e06d0f4dc6bab250d57d751f4b"
+      "sha256": "3e874657ff84d4287371fb56b871daf7e59fddd7c3092bdf4cade728bb3f7b9e"
     },
     {
-      "bytes": 121727,
+      "bytes": 221325,
       "entities": 102,
       "id": "05",
       "path": "src/data/generated/anac-entity-procurement-page/entities/05.jsonl.gz",
-      "sha256": "c232633b61a950647437225d3da71938ae65ac85bc6ad8af18d62a3c7077ce47"
+      "sha256": "e5c3626723229e23de57daa37edb8f8a12c18479d369b38b8f96c13203958ce4"
     },
     {
-      "bytes": 79017,
+      "bytes": 120673,
       "entities": 84,
       "id": "06",
       "path": "src/data/generated/anac-entity-procurement-page/entities/06.jsonl.gz",
-      "sha256": "dd6021da7a3b31e8602f9784e56671a942234c03750ae0d504fe5d5ec4fadb5f"
+      "sha256": "f92ea398e4f6d7b4c7f4fa947750ac87d24ae22ae699b373c013c82f6bb65487"
     },
     {
-      "bytes": 94383,
+      "bytes": 110011,
       "entities": 95,
       "id": "07",
       "path": "src/data/generated/anac-entity-procurement-page/entities/07.jsonl.gz",
-      "sha256": "f600f911f2a2a71b0d8f77267195c292ff1e496af4e8734f7f69ecd2f5da0804"
+      "sha256": "4e817f193c9200e6d17eb76f1b455ea2f946adee923d58193df20e07ea2a6c84"
     },
     {
-      "bytes": 188817,
+      "bytes": 240222,
       "entities": 85,
       "id": "08",
       "path": "src/data/generated/anac-entity-procurement-page/entities/08.jsonl.gz",
-      "sha256": "e5f1082acc796f78273801c529689a738daba98c5b145356edc40e00c36f035e"
+      "sha256": "81a6213e5e8c4e9f5c0bcc8160c9243e1c83e8f9d36fd78aafcb4819afdc3c42"
     },
     {
-      "bytes": 128411,
+      "bytes": 165380,
       "entities": 102,
       "id": "09",
       "path": "src/data/generated/anac-entity-procurement-page/entities/09.jsonl.gz",
-      "sha256": "2f2d07ef8cb2b7ccaad6c81c37b4adf5c34c447abd70cc48b6da6077e3916289"
+      "sha256": "8d9093062f9d336abf6506e9de80db058a7a71a0dce08a1857d1df41e9ffec9a"
     },
     {
-      "bytes": 111225,
+      "bytes": 117434,
       "entities": 92,
       "id": "0a",
       "path": "src/data/generated/anac-entity-procurement-page/entities/0a.jsonl.gz",
-      "sha256": "8cd9192016e6555a334349f9bf13e615a3c5b67b842e0fb7d6e4888d958a68eb"
+      "sha256": "9ce10ca369c561c443e517007809ad9f0f13b434644e9c71356334fa6c399d9b"
     },
     {
-      "bytes": 158409,
+      "bytes": 210748,
       "entities": 99,
       "id": "0b",
       "path": "src/data/generated/anac-entity-procurement-page/entities/0b.jsonl.gz",
-      "sha256": "b2cea41f2e7078fb28ff11542a277e968c3fe94b4f201d49700cdf82c3c5f86f"
+      "sha256": "8a5358f67c09472b67d637bbaf61fe19b4d06906072066f8a5ae519fab867e73"
     },
     {
-      "bytes": 107667,
+      "bytes": 132880,
       "entities": 84,
       "id": "0c",
       "path": "src/data/generated/anac-entity-procurement-page/entities/0c.jsonl.gz",
-      "sha256": "daa7065a8eed5b5180e466bbaa667a7c088dfe4832cd4e24f7a7c3e1a1ba58df"
+      "sha256": "616860d526cbff8c778d38e0f9a51ad8a862a5eac8ef5aa72a13ec60e4c385c7"
     },
     {
-      "bytes": 109962,
+      "bytes": 195044,
       "entities": 87,
       "id": "0d",
       "path": "src/data/generated/anac-entity-procurement-page/entities/0d.jsonl.gz",
-      "sha256": "0b81cdc1db18db597276aaee88c711b68a75d1bd040a72b90b63e69d504c2f1e"
+      "sha256": "be3c8557d0ce9ff6154e236b4a5ee84d75848715aa1cb0b0b8d4161014ba23d1"
     },
     {
-      "bytes": 212559,
+      "bytes": 241490,
       "entities": 97,
       "id": "0e",
       "path": "src/data/generated/anac-entity-procurement-page/entities/0e.jsonl.gz",
-      "sha256": "bf9efc7dd469d47589ebf13711ff034d6ca5f4e0cced26043c9ef2fb421be355"
+      "sha256": "1f0877ac3a875511254fa908d576fa9d4c896f0fca40860dc1cca668080c0ad0"
     },
     {
-      "bytes": 184098,
+      "bytes": 297423,
       "entities": 99,
       "id": "0f",
       "path": "src/data/generated/anac-entity-procurement-page/entities/0f.jsonl.gz",
-      "sha256": "f72f7bad63c162e71f0728a50a350d7b3ee72dcc66a6c1f817b081dee500af76"
+      "sha256": "987fa34b6aca4c25b12f6a859d7b980cf23cea240909bf7cdea6ad8ed044e865"
     },
     {
-      "bytes": 225153,
+      "bytes": 381996,
       "entities": 92,
       "id": "10",
       "path": "src/data/generated/anac-entity-procurement-page/entities/10.jsonl.gz",
-      "sha256": "cd1ea09fc53e7b6f1ce42f446732ffd32c9a2b135b725dbfea7e2a02f17fb6ff"
+      "sha256": "6c052a112c11ea46789e9ff8978ddde56255f1eed9257fd8f5a0ccf3ea0f4dc0"
     },
     {
-      "bytes": 101046,
+      "bytes": 119291,
       "entities": 86,
       "id": "11",
       "path": "src/data/generated/anac-entity-procurement-page/entities/11.jsonl.gz",
-      "sha256": "edf37eaed5822f6d884885498fc1ab50df9a2c4e8dd1979404a3a2c2c78f1bfe"
+      "sha256": "fcc1b4cf48971504d690e33ad29d50cc18fca765644053e370c25e829f5becb8"
     },
     {
-      "bytes": 246762,
+      "bytes": 351238,
       "entities": 98,
       "id": "12",
       "path": "src/data/generated/anac-entity-procurement-page/entities/12.jsonl.gz",
-      "sha256": "1f1afc990dbc0239a1da78515381421a769050c2b1b26f3d7820dd4976e4f806"
+      "sha256": "148ba27ff4d3743cbe64df4f08123cc0d86d3a3757078e16400a98fce2ac3470"
     },
     {
-      "bytes": 102077,
+      "bytes": 116427,
       "entities": 92,
       "id": "13",
       "path": "src/data/generated/anac-entity-procurement-page/entities/13.jsonl.gz",
-      "sha256": "9c63b5e3bceaab58c33ff360f0ce426a7a37322500026204e43279cd3f093a62"
+      "sha256": "866b74fe77d96d9b52bbd39f00ce7b824ffefcb16287781b080e2194fcaf3199"
     },
     {
-      "bytes": 187820,
+      "bytes": 200423,
       "entities": 112,
       "id": "14",
       "path": "src/data/generated/anac-entity-procurement-page/entities/14.jsonl.gz",
-      "sha256": "0de2d006795c0c59edbc48d11c099840e47efaa2d829f023c9a10cfd5ab179ab"
+      "sha256": "16f765764112c63da57fc4325a1e44b4ea51b9fad7bc8118678e5d9cc22b5e28"
     },
     {
-      "bytes": 124867,
+      "bytes": 154927,
       "entities": 107,
       "id": "15",
       "path": "src/data/generated/anac-entity-procurement-page/entities/15.jsonl.gz",
-      "sha256": "bef0e27a7f5ff7bfe52acabf7d7dc80ecf87b0e68c2c5c16d3f8ecfa02d668aa"
+      "sha256": "64354f4e56897a1457d3062df77da08556b7f1d9010fce6c193067b2b051fa25"
     },
     {
-      "bytes": 126299,
+      "bytes": 217483,
       "entities": 92,
       "id": "16",
       "path": "src/data/generated/anac-entity-procurement-page/entities/16.jsonl.gz",
-      "sha256": "cd812e3dd6de609003d82266ffd77f084141b788570976b6b664e468fce6ff79"
+      "sha256": "cb61b6ea33227d41c073e4edc4191791686472e982ee5bd3b0bd4d947178c931"
     },
     {
-      "bytes": 213389,
+      "bytes": 221960,
       "entities": 99,
       "id": "17",
       "path": "src/data/generated/anac-entity-procurement-page/entities/17.jsonl.gz",
-      "sha256": "12a68541c572115b0e628310e2e59d1067517063a20d238885683f0f0787e1c7"
+      "sha256": "37eff2039f556b6fe6f264a5ae222d596c695cddc25ba06120d5ccc9571819a0"
     },
     {
-      "bytes": 169250,
+      "bytes": 247237,
       "entities": 99,
       "id": "18",
       "path": "src/data/generated/anac-entity-procurement-page/entities/18.jsonl.gz",
-      "sha256": "eb0224ab5d65a94542f78fa35408a31b87a9dc1320332f3c5d73cd00b2c8c8b6"
+      "sha256": "ff8fdd817770002e13ad57b1b50cf4c392925466a998b34e1cd79a8723cd6cd0"
     },
     {
-      "bytes": 171313,
+      "bytes": 232983,
       "entities": 87,
       "id": "19",
       "path": "src/data/generated/anac-entity-procurement-page/entities/19.jsonl.gz",
-      "sha256": "b32d7ddab9701c7d0af3aebdf54657942b89ce3c07bf57a7ef3fd61b6795e0c6"
+      "sha256": "ec95a08f0f21988d3e63b447b4b80d620ae285d48d05eaea7b38475cea5c6771"
     },
     {
-      "bytes": 179530,
+      "bytes": 229655,
       "entities": 103,
       "id": "1a",
       "path": "src/data/generated/anac-entity-procurement-page/entities/1a.jsonl.gz",
-      "sha256": "fbe593fe0b42119078c6e50cfee24c0aca95e04585fd2b18655fa420b8908590"
+      "sha256": "78604beccdc914d2c7e45d1e4e2768d40b7b12a51f26a86e98db5d863f0dd596"
     },
     {
-      "bytes": 109752,
+      "bytes": 285590,
       "entities": 102,
       "id": "1b",
       "path": "src/data/generated/anac-entity-procurement-page/entities/1b.jsonl.gz",
-      "sha256": "c1c544025a0a3a6e20c065078a03d9bbeab0ca2d25572abbfce7dcba2acf702f"
+      "sha256": "ec8ff6d7818f0d8546e009bbb4d8f1c90e3b6a140e242ff57bb06f85efc8d412"
     },
     {
-      "bytes": 77125,
+      "bytes": 109417,
       "entities": 103,
       "id": "1c",
       "path": "src/data/generated/anac-entity-procurement-page/entities/1c.jsonl.gz",
-      "sha256": "e6f4abe3630c8345e4bcd6ad2478d464d094ac2f58a0ef4fe864ab76c0c25291"
+      "sha256": "91560753c06db87fc6e763b942173739f7ccbced5339202c8a1b0d5cd2a49969"
     },
     {
-      "bytes": 187574,
+      "bytes": 278449,
       "entities": 111,
       "id": "1d",
       "path": "src/data/generated/anac-entity-procurement-page/entities/1d.jsonl.gz",
-      "sha256": "64acd9e1904b76f9412b5723034e14de67ea27ccf07d20225b696e38249c8fd7"
+      "sha256": "f8b0b4f4add0150f87d5b89044a592bfe221a32d5dc24cd17764f14985441e68"
     },
     {
-      "bytes": 152853,
+      "bytes": 189965,
       "entities": 98,
       "id": "1e",
       "path": "src/data/generated/anac-entity-procurement-page/entities/1e.jsonl.gz",
-      "sha256": "f266cb2d0fd761053a6b68fdd22e95e3e1e0aa1f4e54a2c051bc64b6ba4c3171"
+      "sha256": "741e4fb37951b49305c96e550df749a401f297fdf386bc6b1b43d46aa98cc78f"
     },
     {
-      "bytes": 114372,
+      "bytes": 123791,
       "entities": 79,
       "id": "1f",
       "path": "src/data/generated/anac-entity-procurement-page/entities/1f.jsonl.gz",
-      "sha256": "a5a60f9531887de31cc721da8dcaa605ae83b59e71e12552ff9a56de7931f658"
+      "sha256": "8313ada1e53bad74d92889f51967c78d0b611b69b0df39ba65dd74612930e4c9"
     },
     {
-      "bytes": 181822,
+      "bytes": 238006,
       "entities": 75,
       "id": "20",
       "path": "src/data/generated/anac-entity-procurement-page/entities/20.jsonl.gz",
-      "sha256": "3442ae14776e1f35f8e92c01e0e35f4b9f33d5faf444e8c3c26ca789dbda3ded"
+      "sha256": "6188b433e6a4f2c55f7d470b0ec27b9bb1482a01f54f9f2c63d55fa3a6009565"
     },
     {
-      "bytes": 217615,
+      "bytes": 273455,
       "entities": 88,
       "id": "21",
       "path": "src/data/generated/anac-entity-procurement-page/entities/21.jsonl.gz",
-      "sha256": "4c7d0d5d34ddea95cb55129bbfa75fdeb28c473cd706cdcd70a1015bb0e411cd"
+      "sha256": "93e0d501c436571193bc0e68a65176690c9c9f0d688818c7c8cb31c1626b24e7"
     },
     {
-      "bytes": 121883,
+      "bytes": 155200,
       "entities": 85,
       "id": "22",
       "path": "src/data/generated/anac-entity-procurement-page/entities/22.jsonl.gz",
-      "sha256": "e62f10562d5ea0d3865b3a618bd5242fc84c162d86ecc938d55c4309f71b59ed"
+      "sha256": "5a2c4e8210943a757532e2bd13ee74cfa6688e696eff63b9fbcffd7dfa00fdc2"
     },
     {
-      "bytes": 205085,
+      "bytes": 214077,
       "entities": 102,
       "id": "23",
       "path": "src/data/generated/anac-entity-procurement-page/entities/23.jsonl.gz",
-      "sha256": "11d6dcfae582a661e640f9491e187b2aad3175463870bec0642ba7b251fdc43f"
+      "sha256": "f1408374437e3209f63de6af3682223290d3460fa91d1c7de7e44bcd92a0758b"
     },
     {
-      "bytes": 118324,
+      "bytes": 231457,
       "entities": 90,
       "id": "24",
       "path": "src/data/generated/anac-entity-procurement-page/entities/24.jsonl.gz",
-      "sha256": "bde020849155b1c1a8aa33a37e52af66c5639a767951b0ad17f0da2ae074e1ed"
+      "sha256": "da7e55fee40641b9da72936c45fda4487da9e1ac6638dbde527d2a1dcd0e0d56"
     },
     {
-      "bytes": 106907,
+      "bytes": 185911,
       "entities": 88,
       "id": "25",
       "path": "src/data/generated/anac-entity-procurement-page/entities/25.jsonl.gz",
-      "sha256": "f04eca13ff6a60900d4f527a9c51d5fc450915f7d38fd9930fee3740e2685e6d"
+      "sha256": "6421c343ced8a168965fa6d54a1f2375a977a2efe02ec68ba8eb12475f64bc6b"
     },
     {
-      "bytes": 309858,
+      "bytes": 337785,
       "entities": 100,
       "id": "26",
       "path": "src/data/generated/anac-entity-procurement-page/entities/26.jsonl.gz",
-      "sha256": "46d90ae267a83cf11817c7b1fc4d27e83ebcc884b2fcd80854e6020da51c8e24"
+      "sha256": "1c61d950511483efbb2bff0d24a4065ed06ea3cc50534c4e01f7b5131816945a"
     },
     {
-      "bytes": 140305,
+      "bytes": 154532,
       "entities": 95,
       "id": "27",
       "path": "src/data/generated/anac-entity-procurement-page/entities/27.jsonl.gz",
-      "sha256": "2391634d336a76892ecef4a43565a8b136fa4f63826fff104b1cede6a2e4dad7"
+      "sha256": "e4c011c024aea67bdf9753ab4cd9fb6f5cb42c0f1ef38832e4b618e6d4a2ac64"
     },
     {
-      "bytes": 223601,
+      "bytes": 255895,
       "entities": 82,
       "id": "28",
       "path": "src/data/generated/anac-entity-procurement-page/entities/28.jsonl.gz",
-      "sha256": "0bdb195a128a86df992f98f275c7a2b4affcc5c9e59bd24cf8cdc7360020e0ec"
+      "sha256": "1bb52149e23f1247e897c885af64199bcc6e4ae138fc69e67fdf89bc5d26f837"
     },
     {
-      "bytes": 119465,
+      "bytes": 164646,
       "entities": 94,
       "id": "29",
       "path": "src/data/generated/anac-entity-procurement-page/entities/29.jsonl.gz",
-      "sha256": "72479517176c6a30027202dbae1bdaa5a69bb19a4cacda38a5f9bb7ac7344e5b"
+      "sha256": "93e0cb5cbf39a38f6f90ba8a95474e3217e7b20a0aa960ae09c6826d901658ee"
     },
     {
-      "bytes": 111234,
+      "bytes": 139979,
       "entities": 100,
       "id": "2a",
       "path": "src/data/generated/anac-entity-procurement-page/entities/2a.jsonl.gz",
-      "sha256": "1aeae49c3cca86c829bd164a8ba81bb4c2658817a538a7541d4650018da426f2"
+      "sha256": "215bcd52fb05ddd6824b340b2c01ce5e9763bb5bc09de814c03573c714305c9e"
     },
     {
-      "bytes": 193371,
+      "bytes": 228091,
       "entities": 101,
       "id": "2b",
       "path": "src/data/generated/anac-entity-procurement-page/entities/2b.jsonl.gz",
-      "sha256": "0e3e9fc6744d4d412cfa9d608d03c731f736274345a21a5f900b252f1c7cf8d9"
+      "sha256": "cc5b7cf0f615efe7ef97a13c5e94dede0734724c6368a4035e156ad37817da1d"
     },
     {
-      "bytes": 146861,
+      "bytes": 215051,
       "entities": 113,
       "id": "2c",
       "path": "src/data/generated/anac-entity-procurement-page/entities/2c.jsonl.gz",
-      "sha256": "4778dcf1fd23158fbbadd771b220e69807b1b6d8657533b5b85fd3ce945e59f6"
+      "sha256": "6f5b8d352f7a064b527f8e0093900e92329d74ceb24eaae115d42f980e5a3a79"
     },
     {
-      "bytes": 164784,
+      "bytes": 194546,
       "entities": 95,
       "id": "2d",
       "path": "src/data/generated/anac-entity-procurement-page/entities/2d.jsonl.gz",
-      "sha256": "d7ff36b8d51ac7dbea142717e88faa3d53b727e5d7e1ac96c7ed5aa38312168e"
+      "sha256": "4fbab654ecea002435827d8e54f4033bd2ae4a785ec6cd2214b53a3edb661ac4"
     },
     {
-      "bytes": 105776,
+      "bytes": 148016,
       "entities": 97,
       "id": "2e",
       "path": "src/data/generated/anac-entity-procurement-page/entities/2e.jsonl.gz",
-      "sha256": "0f448f2c292964d2d4a8db7c2665abe51cd1414b894ff10d836ab6015d700fc2"
+      "sha256": "cfa47832bc708d8e604f24c46247df919f2526a2dffa6612675533e9f5d947d2"
     },
     {
-      "bytes": 111684,
+      "bytes": 163682,
       "entities": 70,
       "id": "2f",
       "path": "src/data/generated/anac-entity-procurement-page/entities/2f.jsonl.gz",
-      "sha256": "e26adcfa5b21b59dfbba2ee14dfd1dec998e87e6b6acdae4547ee2c40e8069fb"
+      "sha256": "f0c86d833bb580474581db1326044c4f9e4adc27e4db2073b436bab4ea3b90f0"
     },
     {
-      "bytes": 198547,
+      "bytes": 257694,
       "entities": 96,
       "id": "30",
       "path": "src/data/generated/anac-entity-procurement-page/entities/30.jsonl.gz",
-      "sha256": "777016954d1b981a14f426290ab614a755fe4cb97cebfbb447cac0ffa9dea735"
+      "sha256": "8a485e6043217f9a434525df807eaaee4aef4c66ad4943584b539ae504348c8c"
     },
     {
-      "bytes": 120691,
+      "bytes": 167792,
       "entities": 101,
       "id": "31",
       "path": "src/data/generated/anac-entity-procurement-page/entities/31.jsonl.gz",
-      "sha256": "0665ef39c1d7a934b0666cf7c93fa2dfb62f008e945082bd178aa5671865987f"
+      "sha256": "7fdc70ade9ea67ab188775e6c51476a1d863a95642f730fc739d0502f41b2309"
     },
     {
-      "bytes": 139366,
+      "bytes": 178469,
       "entities": 97,
       "id": "32",
       "path": "src/data/generated/anac-entity-procurement-page/entities/32.jsonl.gz",
-      "sha256": "b271ef296b471c536273b6182e57ddeb706c917aa42c434595c6220a5e970fd1"
+      "sha256": "817eef9a5ab12df9c1892f78e153e5cd6f2ba7a7df5585603d2c7c64d4a95083"
     },
     {
-      "bytes": 164758,
+      "bytes": 205936,
       "entities": 101,
       "id": "33",
       "path": "src/data/generated/anac-entity-procurement-page/entities/33.jsonl.gz",
-      "sha256": "bd164f7a4b22baf3c38ef07b742541da5d5f6b10f22a526b0249d90272425ab0"
+      "sha256": "7985123ed7b3f7add0c2222f8378288fcbb2a00fa295bf9b426798bce10ffcc7"
     },
     {
-      "bytes": 92641,
+      "bytes": 118043,
       "entities": 82,
       "id": "34",
       "path": "src/data/generated/anac-entity-procurement-page/entities/34.jsonl.gz",
-      "sha256": "00c7457e89afdf294336bd121c189c1ccf12039a229d03beb044e5e1806490bf"
+      "sha256": "de18617ed422fd014a578b9e290fb5b3bc6539c7d72c1f7e0c2e01a91c2fa6e5"
     },
     {
-      "bytes": 172403,
+      "bytes": 238995,
       "entities": 95,
       "id": "35",
       "path": "src/data/generated/anac-entity-procurement-page/entities/35.jsonl.gz",
-      "sha256": "2fe970abccbdbd8aa6abf12e81dc0165e946fe6951906ac85a7baa4e30c162a7"
+      "sha256": "b95bcab5dc72ddd54e13a813df1498b2b7386a03ac93306562dfff4c23fe1bbe"
     },
     {
-      "bytes": 155496,
+      "bytes": 178413,
       "entities": 99,
       "id": "36",
       "path": "src/data/generated/anac-entity-procurement-page/entities/36.jsonl.gz",
-      "sha256": "836289e6f78a8ddc3b80bbc220e70a7e09f84cff02d012f2337f567c51d8089c"
+      "sha256": "df0a5c3c4242add0453680f1dec03043a137123ed85bde8b895a21e28f9b8618"
     },
     {
-      "bytes": 121394,
+      "bytes": 192695,
       "entities": 85,
       "id": "37",
       "path": "src/data/generated/anac-entity-procurement-page/entities/37.jsonl.gz",
-      "sha256": "04b7573818aca3d67b2dd980332f5a42f4aeddb69ebf18e813320f62103a68a4"
+      "sha256": "3c671929091ea73182851582530c8cb55993124f6a9db673b5cb9d82c4bb192f"
     },
     {
-      "bytes": 80230,
+      "bytes": 99665,
       "entities": 91,
       "id": "38",
       "path": "src/data/generated/anac-entity-procurement-page/entities/38.jsonl.gz",
-      "sha256": "2f3a15d9e304e2494917fd3adbad5badb0ec3ac8b9d0bc1ae369d43e7976916b"
+      "sha256": "eb646b21a8ff82d0959253167742fc8ed81f17c052640a3471eb470cc4d62476"
     },
     {
-      "bytes": 145743,
+      "bytes": 174400,
       "entities": 76,
       "id": "39",
       "path": "src/data/generated/anac-entity-procurement-page/entities/39.jsonl.gz",
-      "sha256": "b9c3dc62ba3697f02444b679ae2cf4832e7846c4b6eef37ed5065988bb3db31c"
+      "sha256": "e954ce0b8632939df324fc764685dc59c3a55c7f20bdf2e4474bf428842341c4"
     },
     {
-      "bytes": 223383,
+      "bytes": 363742,
       "entities": 108,
       "id": "3a",
       "path": "src/data/generated/anac-entity-procurement-page/entities/3a.jsonl.gz",
-      "sha256": "28aa0311bc1b1a0931c48147d5a82e5f26eee5028f47550d66eaf2e846319bc9"
+      "sha256": "ed5d8c2461ee6a495082f92b63ac446176118f652eed1b9920b94da5fbb23858"
     },
     {
-      "bytes": 95398,
+      "bytes": 184789,
       "entities": 91,
       "id": "3b",
       "path": "src/data/generated/anac-entity-procurement-page/entities/3b.jsonl.gz",
-      "sha256": "6ca9e4a422b43ea4fb0b34a10052e32817dc709d023dc97d5e953eef4b703dc3"
+      "sha256": "3a0aac624d765e804d88cfa6b6fce5b1d0f7377133421001b8cd63b0345de2ee"
     },
     {
-      "bytes": 150850,
+      "bytes": 179367,
       "entities": 110,
       "id": "3c",
       "path": "src/data/generated/anac-entity-procurement-page/entities/3c.jsonl.gz",
-      "sha256": "da547a3f717c439e4a00c883a725f95c96d5712c6d73095cb5576f3c5c3daca0"
+      "sha256": "73d9a6f8251ab972b4f78ead7262896c53b88b5dfce21c75beb5dc2320b6800b"
     },
     {
-      "bytes": 178526,
+      "bytes": 257733,
       "entities": 104,
       "id": "3d",
       "path": "src/data/generated/anac-entity-procurement-page/entities/3d.jsonl.gz",
-      "sha256": "e205981e5c5d2906c3f11da2d53c722b67ec94fe9b11aa3ee3d3391b33b728ee"
+      "sha256": "326334ba9a530d87f68c6174bc704e2b7c7d2462589ddca9a1135f75448a87f3"
     },
     {
-      "bytes": 109633,
+      "bytes": 153573,
       "entities": 102,
       "id": "3e",
       "path": "src/data/generated/anac-entity-procurement-page/entities/3e.jsonl.gz",
-      "sha256": "291483df2d3f17e16caa9780283a8c864537e33c41b3db80dd49e84444295250"
+      "sha256": "8b3210aa1337f9eb539ab18b08f7f8e419cec358c093895711b574409c9992ad"
     },
     {
-      "bytes": 169099,
+      "bytes": 180693,
       "entities": 96,
       "id": "3f",
       "path": "src/data/generated/anac-entity-procurement-page/entities/3f.jsonl.gz",
-      "sha256": "3f816772aeee09347be76fffd18d201c7e6e8145dcf3650b64ac2ef001a8d459"
+      "sha256": "a684091e047e520f3b412a6b8df7d371353f4e1488726d54fd81f3a26a7cb161"
     },
     {
-      "bytes": 115377,
+      "bytes": 160330,
       "entities": 88,
       "id": "40",
       "path": "src/data/generated/anac-entity-procurement-page/entities/40.jsonl.gz",
-      "sha256": "c4dc2dcae5566a79a26550706eef6469ff42c33ba4e622923eb15d71d63e30f1"
+      "sha256": "87817938ea551f11c212c55c4554535f9066aecaa6b226eba7b40ebf1d4a1d7e"
     },
     {
-      "bytes": 221963,
+      "bytes": 262421,
       "entities": 77,
       "id": "41",
       "path": "src/data/generated/anac-entity-procurement-page/entities/41.jsonl.gz",
-      "sha256": "74538b76e396245779c8cb0c4769a74c57c87b08a849afdf05f2b645ca1109e6"
+      "sha256": "63769d38e523637ab786a490c0f13f5cefce1bb0a999aaff6758235238f1e2a0"
     },
     {
-      "bytes": 119411,
+      "bytes": 181512,
       "entities": 92,
       "id": "42",
       "path": "src/data/generated/anac-entity-procurement-page/entities/42.jsonl.gz",
-      "sha256": "7b1061acc4f47315ed89b5146e6d36f293d2b0774b3213bf132022771c064cdd"
+      "sha256": "683ca852a30df047ef6bbd80a27cbfb476d10bc1cce9d1c93d1aea4e48d90e05"
     },
     {
-      "bytes": 306278,
+      "bytes": 334942,
       "entities": 91,
       "id": "43",
       "path": "src/data/generated/anac-entity-procurement-page/entities/43.jsonl.gz",
-      "sha256": "2cc8b7a028ac84cc15a7f6974d062c47ee58142e584229a5c6e25b4cb99931b7"
+      "sha256": "552e3e270c3e303d9714c0d72fdd45bb47a29e074f5fe4b4152e8e65b605e60f"
     },
     {
-      "bytes": 170113,
+      "bytes": 224896,
       "entities": 100,
       "id": "44",
       "path": "src/data/generated/anac-entity-procurement-page/entities/44.jsonl.gz",
-      "sha256": "a0f8348634c38ed0625378ccf4cbe6a957484bd31bf69c8651d111fd8f1e5283"
+      "sha256": "7702c717ac52ac9839bcdd2239aa2e53e2f8b906e6f3ffc86b309f122b947916"
     },
     {
-      "bytes": 101901,
+      "bytes": 170020,
       "entities": 76,
       "id": "45",
       "path": "src/data/generated/anac-entity-procurement-page/entities/45.jsonl.gz",
-      "sha256": "a19a7beb8cd5d2a48bc936109cb6c42e0d28a6f5f936162d66afb9ea3f639b54"
+      "sha256": "d592866e9d18d59b23918fccad57b80d6ca0fdf95ecb1831be0b1a4aa28abd1f"
     },
     {
-      "bytes": 106435,
+      "bytes": 150593,
       "entities": 75,
       "id": "46",
       "path": "src/data/generated/anac-entity-procurement-page/entities/46.jsonl.gz",
-      "sha256": "ecc13006ded106a5f8d8ad7cd19a7393d9ecbbabd97eae5c573c231dbca57467"
+      "sha256": "8581ba3d892a2085f7837f91ce00ea04498d559845856cb66e72a316fa8dad70"
     },
     {
-      "bytes": 180494,
+      "bytes": 268265,
       "entities": 107,
       "id": "47",
       "path": "src/data/generated/anac-entity-procurement-page/entities/47.jsonl.gz",
-      "sha256": "603457294535e269a23d65410c090851acf41af140cb5eed82eac695ef94b8af"
+      "sha256": "19452decf1a5c804c5006790e6689ba186487da4482da21e0aa274f9f7efba13"
     },
     {
-      "bytes": 163328,
+      "bytes": 327067,
       "entities": 102,
       "id": "48",
       "path": "src/data/generated/anac-entity-procurement-page/entities/48.jsonl.gz",
-      "sha256": "c71d9f9b97f789b8322981e9cb69b29857bde2eeba91796aa17d9f9028880a2d"
+      "sha256": "90f1999d7ff6d8492c96f8a5b8aa75575b390197543297e0b45d98812be7dcf0"
     },
     {
-      "bytes": 138644,
+      "bytes": 243130,
       "entities": 78,
       "id": "49",
       "path": "src/data/generated/anac-entity-procurement-page/entities/49.jsonl.gz",
-      "sha256": "65ed17474863751575f1d528f6582ef41094e2f3a3ffa588a3518fd837dcfc99"
+      "sha256": "0d1f6115be1f904ee9146bda5a2f633591e84b943a39f48efe0aceba4c6bf76e"
     },
     {
-      "bytes": 97374,
+      "bytes": 159407,
       "entities": 101,
       "id": "4a",
       "path": "src/data/generated/anac-entity-procurement-page/entities/4a.jsonl.gz",
-      "sha256": "b58e502e7e98c68788f00284678e212a25ac428f4a238bbf3bb0d851e1bdf7e2"
+      "sha256": "95409fd143d9579f5b914396b7626251ebc2a10d145bc3b19aacf20a25cfce7a"
     },
     {
-      "bytes": 117261,
+      "bytes": 175015,
       "entities": 100,
       "id": "4b",
       "path": "src/data/generated/anac-entity-procurement-page/entities/4b.jsonl.gz",
-      "sha256": "dc971915a597f5d571a695c95fa9c7dd4b11137b1e955caa2a21ba60032ec654"
+      "sha256": "a534807ba97760e0f41c30367654f264543054ccfa75e007320cd71311347687"
     },
     {
-      "bytes": 124798,
+      "bytes": 146828,
       "entities": 85,
       "id": "4c",
       "path": "src/data/generated/anac-entity-procurement-page/entities/4c.jsonl.gz",
-      "sha256": "3235d58db232cf7678f0282e5ec9faf304e024c3edaac3e17301f898caeee2d9"
+      "sha256": "c3633778848f2122faea70d992c2aa7e94025fbf1dfef68e491d2b1e833bcf36"
     },
     {
-      "bytes": 145005,
+      "bytes": 222038,
       "entities": 90,
       "id": "4d",
       "path": "src/data/generated/anac-entity-procurement-page/entities/4d.jsonl.gz",
-      "sha256": "ab84669bdb0326d8ee7a733bdf32e2dac865949fde81636ff0fb278119a6f66e"
+      "sha256": "6eccbf1176746c35c79264536170b554c1fa441937c89c5e3ec1a26fd83a8907"
     },
     {
-      "bytes": 92925,
+      "bytes": 168898,
       "entities": 87,
       "id": "4e",
       "path": "src/data/generated/anac-entity-procurement-page/entities/4e.jsonl.gz",
-      "sha256": "91ab9858386264e652485b163c55218d20b5ed7eb36e281d0963e83a2e6c22d0"
+      "sha256": "6416361ca5dc366b7c6bf90e6bbddb6551be43840fda6b64cdd0dd37d0128eb4"
     },
     {
-      "bytes": 171923,
+      "bytes": 336889,
       "entities": 86,
       "id": "4f",
       "path": "src/data/generated/anac-entity-procurement-page/entities/4f.jsonl.gz",
-      "sha256": "93be2acd53d674942f511b2c69f84945557b011388778a5eb9a1d32a5b1cce0d"
+      "sha256": "f963034b476ca528e043ee9955be901899baf8740a2ff10598064ad538b96c9c"
     },
     {
-      "bytes": 117431,
+      "bytes": 200759,
       "entities": 92,
       "id": "50",
       "path": "src/data/generated/anac-entity-procurement-page/entities/50.jsonl.gz",
-      "sha256": "1c06556bdd571f95b229a4e73ff283b9f86c80ff8018ec2ece661ee5a0805126"
+      "sha256": "46cf0ee02666a0d49d2f48069d4b2bee971459ac68dcbd62d01c93611315180e"
     },
     {
-      "bytes": 203888,
+      "bytes": 219703,
       "entities": 104,
       "id": "51",
       "path": "src/data/generated/anac-entity-procurement-page/entities/51.jsonl.gz",
-      "sha256": "90b61fb88f30007d502669eaa3cf120b9bdaf3a2eda2ef7668a014194f7c0b33"
+      "sha256": "f477cd68e90149db9f286db36d0e2ae054b2410e9eedd6cddddafed251e6cd08"
     },
     {
-      "bytes": 249793,
+      "bytes": 319342,
       "entities": 117,
       "id": "52",
       "path": "src/data/generated/anac-entity-procurement-page/entities/52.jsonl.gz",
-      "sha256": "5d38c420beb441407ae8d95e693331143086d890b9317376816205f23a9f30cf"
+      "sha256": "d01ddec7934095447653e34c1c4235b4d629d4550ec9d96ec58491f24ed74eda"
     },
     {
-      "bytes": 167721,
+      "bytes": 202194,
       "entities": 101,
       "id": "53",
       "path": "src/data/generated/anac-entity-procurement-page/entities/53.jsonl.gz",
-      "sha256": "95c7402054178b3734ee3a59ff7e8c4aa15644865bb051b6fcad43625d6ac420"
+      "sha256": "8ef24f191aff2f4c231269edaa1e4e7d318b4d7886fde6caa7b14ee5550292da"
     },
     {
-      "bytes": 113502,
+      "bytes": 120584,
       "entities": 82,
       "id": "54",
       "path": "src/data/generated/anac-entity-procurement-page/entities/54.jsonl.gz",
-      "sha256": "3df3d2b54b24c173eb36d272de8926f8c36716ec0c3d27b38dc2164181f9b0a3"
+      "sha256": "1f20f280ce1a363ada4d1cc7572e0105fb406b1a8ad2bb46add58912a0c1fa7e"
     },
     {
-      "bytes": 111669,
+      "bytes": 207243,
       "entities": 85,
       "id": "55",
       "path": "src/data/generated/anac-entity-procurement-page/entities/55.jsonl.gz",
-      "sha256": "10c1011bf6dc14f296b3e90850ac54ce08ebd6c51ef6f7128d52d759a5316473"
+      "sha256": "7ba3616dbdb299eabd7fda08c98186401e45934d59889424613a2ab1dd8eab6d"
     },
     {
-      "bytes": 100712,
+      "bytes": 184228,
       "entities": 105,
       "id": "56",
       "path": "src/data/generated/anac-entity-procurement-page/entities/56.jsonl.gz",
-      "sha256": "7df9447721eaf78a31a81e0b429bef5fb544adf4174089c0dfcb0d09870e1b11"
+      "sha256": "5b0c5f478f49a50ed42fb39e62166b43e62a794f95c272defb77b90d71b349db"
     },
     {
-      "bytes": 111453,
+      "bytes": 163512,
       "entities": 90,
       "id": "57",
       "path": "src/data/generated/anac-entity-procurement-page/entities/57.jsonl.gz",
-      "sha256": "971933961c15f1f4eccc109070a9f28c8099d6f7e1a5fdfde998f5b542841855"
+      "sha256": "ea23bbf77d4fed0e63ccfb082692e3b1de578ae16c40b588c97c16445f314cbb"
     },
     {
-      "bytes": 139615,
+      "bytes": 172652,
       "entities": 95,
       "id": "58",
       "path": "src/data/generated/anac-entity-procurement-page/entities/58.jsonl.gz",
-      "sha256": "37be4124d0bc8a928530c9426da30fb0f9c33b6671e8b64a9ebb03c9a15e45bd"
+      "sha256": "b2a3bd5ed6aa30efdc8d942645a49ad1512b6dae1cddca2bcdc4724a4776f7bb"
     },
     {
-      "bytes": 116315,
+      "bytes": 146202,
       "entities": 99,
       "id": "59",
       "path": "src/data/generated/anac-entity-procurement-page/entities/59.jsonl.gz",
-      "sha256": "5d78609a4e11bc89b4c64b4fd56451bc3ec05ab6f390aed8cb4e02094a743f27"
+      "sha256": "c3645e04aa252c8a8bd40bab1879bce9e2b243aff2642ae2d140905d5cddc856"
     },
     {
-      "bytes": 124261,
+      "bytes": 137682,
       "entities": 88,
       "id": "5a",
       "path": "src/data/generated/anac-entity-procurement-page/entities/5a.jsonl.gz",
-      "sha256": "dcf730fafe5f52c405125dadbc6c86246550ee71457ae12da59d637c666cfb90"
+      "sha256": "e4aedbf73922b786dbe55bdab3cfbb1cfdba9ab09cf44dac4e514f1469004a9a"
     },
     {
-      "bytes": 96803,
+      "bytes": 183933,
       "entities": 76,
       "id": "5b",
       "path": "src/data/generated/anac-entity-procurement-page/entities/5b.jsonl.gz",
-      "sha256": "ec8f570309cf44b6188fd41bb64cac75beeff2a7af7463822611044df7d1791d"
+      "sha256": "4d860ecf36cf2f5bcd7a7c61384614f61059d0ce9de7eeb2fdd50813f5a0e86e"
     },
     {
-      "bytes": 146561,
+      "bytes": 189422,
       "entities": 82,
       "id": "5c",
       "path": "src/data/generated/anac-entity-procurement-page/entities/5c.jsonl.gz",
-      "sha256": "ba6daafb0ffbe9a71e0dfad81c3b1a527e2bcfee13e0fd562468bbfdc9c6e7cd"
+      "sha256": "b6a4819cfcc335ebaabc40be5d3a7c6a3012d029aadfb21cca799526593ba218"
     },
     {
-      "bytes": 134085,
+      "bytes": 155971,
       "entities": 92,
       "id": "5d",
       "path": "src/data/generated/anac-entity-procurement-page/entities/5d.jsonl.gz",
-      "sha256": "e9c89a30b88a272eaaed09490e238d01b5f7d73ebb777167f0b586ab2fdf125e"
+      "sha256": "20df526bb3da03443f58f94c823df30cd8c7d5cc287701ba88ef5d2618a555c1"
     },
     {
-      "bytes": 162933,
+      "bytes": 186051,
       "entities": 89,
       "id": "5e",
       "path": "src/data/generated/anac-entity-procurement-page/entities/5e.jsonl.gz",
-      "sha256": "406cfa26da7ee77143f5493ea7adb9c05b9ed8b9aa1f6868134a8d8425092cd9"
+      "sha256": "8d73af7f843c0a198c2d872c94b28d099b9b48656afc89f75ebd6ca71deffb27"
     },
     {
-      "bytes": 194894,
+      "bytes": 337400,
       "entities": 86,
       "id": "5f",
       "path": "src/data/generated/anac-entity-procurement-page/entities/5f.jsonl.gz",
-      "sha256": "5c9976bf2cacc06ea8bd3ff495f0d263cb18f9b9a6d3793c772664aa78cce9cc"
+      "sha256": "df3d6af4a97fe59b9b7904da206da9a160dc26e20525413a469a2c4d1b68b251"
     },
     {
-      "bytes": 279214,
+      "bytes": 330095,
       "entities": 94,
       "id": "60",
       "path": "src/data/generated/anac-entity-procurement-page/entities/60.jsonl.gz",
-      "sha256": "35d890603b9b4508015982a1fd4fb43a54c9a669a8d944e3a5109ee98e58dd87"
+      "sha256": "bccc9bc21fd299e5932ac094985918eb72a7999dfac52a6497a70849ceffece8"
     },
     {
-      "bytes": 121551,
+      "bytes": 140663,
       "entities": 77,
       "id": "61",
       "path": "src/data/generated/anac-entity-procurement-page/entities/61.jsonl.gz",
-      "sha256": "8a68ff77e15f6f1b90c8ed1e519e88a42ca64af4ecede543ca20471f8d539735"
+      "sha256": "25ff282f6d91d58ce27d4440b0b8c9eb4f4afa4678d0257937d7eeeb1e19b2d0"
     },
     {
-      "bytes": 180544,
+      "bytes": 348228,
       "entities": 94,
       "id": "62",
       "path": "src/data/generated/anac-entity-procurement-page/entities/62.jsonl.gz",
-      "sha256": "f14c03c285c9f98b2119cc7295156f1039c099e3bea7ffb248b9b64658d7b460"
+      "sha256": "2669ade0d0b942de88af0dba17294b507a0ec60767e97052a64e68b0311eafc8"
     },
     {
-      "bytes": 96150,
+      "bytes": 107373,
       "entities": 99,
       "id": "63",
       "path": "src/data/generated/anac-entity-procurement-page/entities/63.jsonl.gz",
-      "sha256": "b44a7b2cc710df6a0007eb1d5760a98cfe5d0b59586e54bf8978091cd684709d"
+      "sha256": "a595554d995538f38b90a6f5ac92fa62b8fdbbbc561362a75a85e71d9d407b54"
     },
     {
-      "bytes": 111615,
+      "bytes": 148038,
       "entities": 92,
       "id": "64",
       "path": "src/data/generated/anac-entity-procurement-page/entities/64.jsonl.gz",
-      "sha256": "fe2a73aac4da26d60b708ab38d3332ae7dfb4e64aa4f6e5cc2a4aed8145270bb"
+      "sha256": "cf5277c0e037c269ac552142389d7545add0903439da41a03d7437d656180e02"
     },
     {
-      "bytes": 161593,
+      "bytes": 169953,
       "entities": 100,
       "id": "65",
       "path": "src/data/generated/anac-entity-procurement-page/entities/65.jsonl.gz",
-      "sha256": "b690dec300c7cba4a0600a658cfedac297c0cc26ff6cd59d15c27663c0b8cd15"
+      "sha256": "d359b3f3d2d2e60e64c7c9e373f67b99efa83d6ef8267ea68aff6fe1f28cece0"
     },
     {
-      "bytes": 150215,
+      "bytes": 177400,
       "entities": 104,
       "id": "66",
       "path": "src/data/generated/anac-entity-procurement-page/entities/66.jsonl.gz",
-      "sha256": "ff158c2571babd3e05a915aea97ad594321e27c35cd66d617f91f44539187b28"
+      "sha256": "d32cf5401e3e018987dbdc85f81fb67a717329657cdf85a41bd62903b5d6a3be"
     },
     {
-      "bytes": 96384,
+      "bytes": 130985,
       "entities": 95,
       "id": "67",
       "path": "src/data/generated/anac-entity-procurement-page/entities/67.jsonl.gz",
-      "sha256": "115c94e974c96d961d9511d55b107cb679c48b156034c0b762c59ba014ce8d56"
+      "sha256": "096503bb52acb900e94c755b72b8bd46fccfe1b3532a75dd2a0e50ad04ca5f5b"
     },
     {
-      "bytes": 83231,
+      "bytes": 126840,
       "entities": 76,
       "id": "68",
       "path": "src/data/generated/anac-entity-procurement-page/entities/68.jsonl.gz",
-      "sha256": "5af00e5697b27412db1f5d5c4272396d656bc62c62b01d0401f81ecbbacfd0d5"
+      "sha256": "8a05007a003cf5f2aaab25e12cecccc6c8832402e5d52c7ee6f8e8abfa903e63"
     },
     {
-      "bytes": 91575,
+      "bytes": 110680,
       "entities": 77,
       "id": "69",
       "path": "src/data/generated/anac-entity-procurement-page/entities/69.jsonl.gz",
-      "sha256": "07caf9e3173b7ee61a453bc7922ab278b965eb582e97ef2abbdc7cb57e943bb1"
+      "sha256": "8605d9c02d6543484e5cdde8ef346ee848fa4458aa32316453e6a9665cce555f"
     },
     {
-      "bytes": 243307,
+      "bytes": 303518,
       "entities": 101,
       "id": "6a",
       "path": "src/data/generated/anac-entity-procurement-page/entities/6a.jsonl.gz",
-      "sha256": "d4a8abc1866893f06294fd7b5c9c50a2fedddb100b2076d13d72a90d898272b7"
+      "sha256": "e5b083f0f98b1b9049e0cb49679deb7a7f3e0dc657be81f32fba7892d15187dd"
     },
     {
-      "bytes": 111729,
+      "bytes": 237302,
       "entities": 82,
       "id": "6b",
       "path": "src/data/generated/anac-entity-procurement-page/entities/6b.jsonl.gz",
-      "sha256": "7dd8d94b49177154852a01704bc7929ba0fc674dde55c84946bee3c1af5169dc"
+      "sha256": "009f69b1394b4b4bfa6de4ae2bc04eeae07fcadcfd2d871408b263b5e4674d97"
     },
     {
-      "bytes": 171871,
+      "bytes": 222311,
       "entities": 89,
       "id": "6c",
       "path": "src/data/generated/anac-entity-procurement-page/entities/6c.jsonl.gz",
-      "sha256": "c3244c19377155a0e9731fbf4eaeafb51dbc247c0b6db23f4430ba0c82eb5438"
+      "sha256": "e64f761ecbd5128fc70e5ada11b3ae3b5deb1d17d8a754e3c35de287f3671bb2"
     },
     {
-      "bytes": 110281,
+      "bytes": 182311,
       "entities": 83,
       "id": "6d",
       "path": "src/data/generated/anac-entity-procurement-page/entities/6d.jsonl.gz",
-      "sha256": "b03cc15a6cc71ce93bdfe637787080ccfb46edac9e7299187d61e02beb8988f7"
+      "sha256": "fb55d37a945c2af29f26d47dc69de85cbafb9aa96a94ab6b51a56239302776d6"
     },
     {
-      "bytes": 163837,
+      "bytes": 199027,
       "entities": 89,
       "id": "6e",
       "path": "src/data/generated/anac-entity-procurement-page/entities/6e.jsonl.gz",
-      "sha256": "e8401a070e48a1a2404148a03cbe925b9e8b461f1d64b6b47f3e9bfa809144a7"
+      "sha256": "6715b54c6f530e7ebd0dcef0c2b4468235b70ef5fb6abbe0bd4659e8dd2c7adc"
     },
     {
-      "bytes": 123741,
+      "bytes": 150092,
       "entities": 87,
       "id": "6f",
       "path": "src/data/generated/anac-entity-procurement-page/entities/6f.jsonl.gz",
-      "sha256": "5fadcd506e7fffef5fabc463cf8a8cbbd99dd7e0e00bded0ba3fee54d30f512f"
+      "sha256": "d4214f581715aca883195eb9dc1e573adc0e0738224c98cda85b5fe5b47bffa7"
     },
     {
-      "bytes": 85474,
+      "bytes": 106489,
       "entities": 78,
       "id": "70",
       "path": "src/data/generated/anac-entity-procurement-page/entities/70.jsonl.gz",
-      "sha256": "bd3e56dc1fcd65d64c87db75db88048fe6ca54446a77c5783b0072ac31d87803"
+      "sha256": "0377c6ea6a45041bd662092378af1222a2be8f8a9d94e727add4f27b9693f5d6"
     },
     {
-      "bytes": 160998,
+      "bytes": 262880,
       "entities": 100,
       "id": "71",
       "path": "src/data/generated/anac-entity-procurement-page/entities/71.jsonl.gz",
-      "sha256": "ef277bdfa8a389e0a49a275e5d76844cdde463a1653d1a100d5f9409211db4e9"
+      "sha256": "d14d39c100a9e08e0c494075577333b9a96f311992aff15f1ba70c71f8f69278"
     },
     {
-      "bytes": 131524,
+      "bytes": 163579,
       "entities": 100,
       "id": "72",
       "path": "src/data/generated/anac-entity-procurement-page/entities/72.jsonl.gz",
-      "sha256": "2dcf5531958ffe28029ca996b905cd09b409ea246bd13c971c25da5e91fb29ec"
+      "sha256": "233aab80889582071e143a9500ffdf14cd044f3df07b1f7b06a59a99861729c3"
     },
     {
-      "bytes": 84632,
+      "bytes": 142312,
       "entities": 63,
       "id": "73",
       "path": "src/data/generated/anac-entity-procurement-page/entities/73.jsonl.gz",
-      "sha256": "503ecaff8a7b7b850e22873cce5d8a57d3f44a4f5abfa874d9e51c5d6f3e148a"
+      "sha256": "64e3bd3f49ea5d5aed50c4a335c3a6f78c3b4e225faee228c841085c9170e448"
     },
     {
-      "bytes": 166635,
+      "bytes": 241839,
       "entities": 92,
       "id": "74",
       "path": "src/data/generated/anac-entity-procurement-page/entities/74.jsonl.gz",
-      "sha256": "485f2a4b2f48077486bfdf071780899dc54c3b336312e620aa590a8dc848ffc4"
+      "sha256": "30a06adb35c7a2256b82be5cdf3af21828917da88dea65baec0526e9cc2029a1"
     },
     {
-      "bytes": 144750,
+      "bytes": 186141,
       "entities": 105,
       "id": "75",
       "path": "src/data/generated/anac-entity-procurement-page/entities/75.jsonl.gz",
-      "sha256": "ffbe85b9994eb6154ca1bb71b70a292ae599d1334148edb56ab9a830ed73db9e"
+      "sha256": "ca10f7c85b46ccfaa87f3ef9ca75ed7e150260fa9458e7ed8a1fefe7cc034826"
     },
     {
-      "bytes": 100485,
+      "bytes": 169424,
       "entities": 113,
       "id": "76",
       "path": "src/data/generated/anac-entity-procurement-page/entities/76.jsonl.gz",
-      "sha256": "9774e3c455bc81742061615bc1c79bdff776107f91650a5ebe00748c52800c90"
+      "sha256": "55bfbf8b66007487721afe1b63fcd8dea6bbca050b43035910336f854f7a109c"
     },
     {
-      "bytes": 128063,
+      "bytes": 141233,
       "entities": 76,
       "id": "77",
       "path": "src/data/generated/anac-entity-procurement-page/entities/77.jsonl.gz",
-      "sha256": "1284ff674018f73dd5f4fed63a0d85d82bc5bef689ac6b039a259cca4a510ade"
+      "sha256": "4ba58a5ac3b99482b958d5ba0a1d0a917927f56a1c9f0206c7c9266f0b738beb"
     },
     {
-      "bytes": 181572,
+      "bytes": 276973,
       "entities": 101,
       "id": "78",
       "path": "src/data/generated/anac-entity-procurement-page/entities/78.jsonl.gz",
-      "sha256": "60deb6b5bb1faf6b5895ff48cb87e69d294b7420c36a511911902bb96b933bcf"
+      "sha256": "ffa5a251efff861446348e2f65994ccfa02276f14647f978256f5d4c6159effd"
     },
     {
-      "bytes": 133119,
+      "bytes": 140099,
       "entities": 88,
       "id": "79",
       "path": "src/data/generated/anac-entity-procurement-page/entities/79.jsonl.gz",
-      "sha256": "719b9d2a80b38d1746424124bba698f6f8a2894e6dce2bc3efb60b380b30cbdf"
+      "sha256": "75782242ba372e70bc6b34e8bbcead8fe1d3fb699e152b62c0715206c7517e05"
     },
     {
-      "bytes": 177329,
+      "bytes": 299823,
       "entities": 84,
       "id": "7a",
       "path": "src/data/generated/anac-entity-procurement-page/entities/7a.jsonl.gz",
-      "sha256": "ce7a26deb058b72cd569afe4465d70b6be2031fa9385a89b409f8440e24545df"
+      "sha256": "624fc0dbad94020731d634f67b2de66cc064352348c6bcf9fd46868381fe7e3d"
     },
     {
-      "bytes": 169683,
+      "bytes": 311021,
       "entities": 114,
       "id": "7b",
       "path": "src/data/generated/anac-entity-procurement-page/entities/7b.jsonl.gz",
-      "sha256": "03907914bc55a4c4ef127fd8d5544aa0aa8225940dba5f5833e25aeb93fcf82c"
+      "sha256": "bae4d5ac0620051351d1823f5f61e3a60561600e841b6597c142bfe2adee79bb"
     },
     {
-      "bytes": 253651,
+      "bytes": 281294,
       "entities": 97,
       "id": "7c",
       "path": "src/data/generated/anac-entity-procurement-page/entities/7c.jsonl.gz",
-      "sha256": "7add5540bc38f088f573e10839e23e68f3713e1f6f2d33664a0fa2947964208c"
+      "sha256": "c1d1f02d4ed8eaed7061b6b03e32534f55e6fde17072cc22d672274abbacf12f"
     },
     {
-      "bytes": 204532,
+      "bytes": 217243,
       "entities": 110,
       "id": "7d",
       "path": "src/data/generated/anac-entity-procurement-page/entities/7d.jsonl.gz",
-      "sha256": "43574baf81e91220bc9dba8956be85a97de5744866c8920b354b103806cd65d4"
+      "sha256": "7bef8d5004a396a6a0d254c088f31b5d13574453553e2be56139bdf0a2f9badf"
     },
     {
-      "bytes": 274738,
+      "bytes": 306247,
       "entities": 103,
       "id": "7e",
       "path": "src/data/generated/anac-entity-procurement-page/entities/7e.jsonl.gz",
-      "sha256": "fadfaab2da3695d067ce2ed628aeed186c3f2ea16d384bab79f21ecc47ba236c"
+      "sha256": "c662eed45f5fc87d6bd56c08a9c64149eb95c5d9bc8322c6a3348064ed77110d"
     },
     {
-      "bytes": 143806,
+      "bytes": 154670,
       "entities": 96,
       "id": "7f",
       "path": "src/data/generated/anac-entity-procurement-page/entities/7f.jsonl.gz",
-      "sha256": "8236d5628c4688d02a146d5ebed2777ee211a79665714cff3b802c16290f230e"
+      "sha256": "e52f41c7cd5c755427709536076696dc3f6f574d9ce31842ba6099ba64a2ba31"
     },
     {
-      "bytes": 118951,
+      "bytes": 151433,
       "entities": 89,
       "id": "80",
       "path": "src/data/generated/anac-entity-procurement-page/entities/80.jsonl.gz",
-      "sha256": "418978c4a3fc7fdf839b886da3daaf296a627921f4357db93c80fddb37aebdc9"
+      "sha256": "d85c1d3ba05a67ca448513038255e14bf1d2bd0890e7a65ed5b2dbf51b42b925"
     },
     {
-      "bytes": 107206,
+      "bytes": 126509,
       "entities": 88,
       "id": "81",
       "path": "src/data/generated/anac-entity-procurement-page/entities/81.jsonl.gz",
-      "sha256": "f98f237374f489326074e5f7dcc6af12691db3b5b03c429b7b4ec3b2d01151ac"
+      "sha256": "1b7a78e45ca0e39d63a30707ccc2ca7eb6cd22cfc80045a932ca149c7db6eb2f"
     },
     {
-      "bytes": 194576,
+      "bytes": 246479,
       "entities": 103,
       "id": "82",
       "path": "src/data/generated/anac-entity-procurement-page/entities/82.jsonl.gz",
-      "sha256": "05a7610d4fba9f4411ea624c642473a32c0f92aec8740043a5756b8e5a733a01"
+      "sha256": "eef0e136a4b41e8fc06191a3cb45d12697b558eae9ae8e47caa458472519b334"
     },
     {
-      "bytes": 150436,
+      "bytes": 283627,
       "entities": 88,
       "id": "83",
       "path": "src/data/generated/anac-entity-procurement-page/entities/83.jsonl.gz",
-      "sha256": "1b74531e2ffed7e7edab0b423fd85c72b248cd8a86c0b0f04ce09d6bd3faae34"
+      "sha256": "60f3e7ef0d573ac666afbc010e857ce442a92524832b463438c895ae6586dc86"
     },
     {
-      "bytes": 156747,
+      "bytes": 159939,
       "entities": 93,
       "id": "84",
       "path": "src/data/generated/anac-entity-procurement-page/entities/84.jsonl.gz",
-      "sha256": "81602a5c162ed265e3721d752a091a1736bc4890dfeee989b6cb21af2f6ae94f"
+      "sha256": "05a3a4ed0ff4e00142c867e9028e9dd6d9deeaa67364edfb336641dddc86d29d"
     },
     {
-      "bytes": 84806,
+      "bytes": 92529,
       "entities": 87,
       "id": "85",
       "path": "src/data/generated/anac-entity-procurement-page/entities/85.jsonl.gz",
-      "sha256": "95267bd37efe121ac4ba0187c8526be26cc42c6c329c77427841c04a8eb121c3"
+      "sha256": "a7256ac2d0c26a09981f182e4b7e47bb658f325d576848305cb6d8cd2e04198c"
     },
     {
-      "bytes": 227467,
+      "bytes": 245322,
       "entities": 85,
       "id": "86",
       "path": "src/data/generated/anac-entity-procurement-page/entities/86.jsonl.gz",
-      "sha256": "3cee09ea79f3c7c513051c5efca10bc1e4bbe115899792459bb5624a30868590"
+      "sha256": "7739abeadf527ef0409a1daab625aad28ed0487203b3c82f62d594eeebe6bc6b"
     },
     {
-      "bytes": 98599,
+      "bytes": 144480,
       "entities": 75,
       "id": "87",
       "path": "src/data/generated/anac-entity-procurement-page/entities/87.jsonl.gz",
-      "sha256": "71ac0067c7f5f1da467615e7baec6df26597b77659fd668bc5bac6efdf2b8f22"
+      "sha256": "ec8f441888abeaf1c55a7eab142b322bcc3a603cb17aa20e57b3e76108db748b"
     },
     {
-      "bytes": 235054,
+      "bytes": 334143,
       "entities": 106,
       "id": "88",
       "path": "src/data/generated/anac-entity-procurement-page/entities/88.jsonl.gz",
-      "sha256": "e11a4c8de5a1010a39e84c4a3233ecedcf1e6c62719eba29cda813ed4c4317d4"
+      "sha256": "86a9a73f2b366924f8f11bb04c2408ded4da21302fe1bb4669f38e09a8fb5c7c"
     },
     {
-      "bytes": 183515,
+      "bytes": 229100,
       "entities": 87,
       "id": "89",
       "path": "src/data/generated/anac-entity-procurement-page/entities/89.jsonl.gz",
-      "sha256": "413defb110c6b2853cbcd6c30331c8b819f2a706671aef616f99331c3f9d31c2"
+      "sha256": "a2d4e0be74da4abb9d54f295a3536169f2fc19f9509d2b79c4383132ad9b6a58"
     },
     {
-      "bytes": 151466,
+      "bytes": 183136,
       "entities": 90,
       "id": "8a",
       "path": "src/data/generated/anac-entity-procurement-page/entities/8a.jsonl.gz",
-      "sha256": "e97a815abbd16ce704d97e6c5908098b1ec9dc83a009885ab0926af291aba04b"
+      "sha256": "35cc2442e288922e1bddd79bcf5e618dd2e4a5170ce60b155227cdd37762bfc4"
     },
     {
-      "bytes": 120355,
+      "bytes": 254387,
       "entities": 94,
       "id": "8b",
       "path": "src/data/generated/anac-entity-procurement-page/entities/8b.jsonl.gz",
-      "sha256": "b8c6d1f435142cc651d6fbb1a07e377eb3530b4e34ff0d444a8f6356e2c5b4ce"
+      "sha256": "2ccc09d5a1ab0a3389e3d9295a1aa8262a3706df8ebccfe85710ee3d8e6fcae8"
     },
     {
-      "bytes": 101364,
+      "bytes": 131645,
       "entities": 84,
       "id": "8c",
       "path": "src/data/generated/anac-entity-procurement-page/entities/8c.jsonl.gz",
-      "sha256": "ca941a5bd5c2249bc1e7b4e44c25811855e408e4861e7c25199c9d96f776bf85"
+      "sha256": "5c55fb48a8e0cc5be4b347240e1a2603cc0a4ebf88bfe70694128380b20cd1ec"
     },
     {
-      "bytes": 168715,
+      "bytes": 273224,
       "entities": 77,
       "id": "8d",
       "path": "src/data/generated/anac-entity-procurement-page/entities/8d.jsonl.gz",
-      "sha256": "52111f2ffb4277345da2cc2a98b1220bf68905035d9263a38e59a29eba867953"
+      "sha256": "024d9a682e9869113363de1ef79bedf9707db9c2dc47da61397f1accb90705c9"
     },
     {
-      "bytes": 94760,
+      "bytes": 134123,
       "entities": 100,
       "id": "8e",
       "path": "src/data/generated/anac-entity-procurement-page/entities/8e.jsonl.gz",
-      "sha256": "b723527c22642ae19336ec624c6a8263a437b6ee01982bfbc2606a5920f00159"
+      "sha256": "d264976413768f0f799098a37553791416c4916cc503bd37b3e019ce9fff73a9"
     },
     {
-      "bytes": 95698,
+      "bytes": 186452,
       "entities": 90,
       "id": "8f",
       "path": "src/data/generated/anac-entity-procurement-page/entities/8f.jsonl.gz",
-      "sha256": "efd06b9b1f86e1333008b222d46db6bd90984f4e71169a6e6b2f081ae58f544d"
+      "sha256": "c67b6f6718c2692ddc5c5bcb9446f6787f2236b73188ef65381eb4c38f0c7264"
     },
     {
-      "bytes": 210201,
+      "bytes": 374278,
       "entities": 109,
       "id": "90",
       "path": "src/data/generated/anac-entity-procurement-page/entities/90.jsonl.gz",
-      "sha256": "fe91ce913d03c4b46e10522393f78fcb4bc7e530df010d9013857e3e8a089a15"
+      "sha256": "52d543638569faf5a4e817207805cc10648cb05a6072dcc64aabad3cf2c5c8d0"
     },
     {
-      "bytes": 177382,
+      "bytes": 193163,
       "entities": 99,
       "id": "91",
       "path": "src/data/generated/anac-entity-procurement-page/entities/91.jsonl.gz",
-      "sha256": "be53e4c376588ac132f7f16989b455aeb98303d5585db88493acf4503a6d37ae"
+      "sha256": "55e0d125abf2263a8e7f3a855e7e4f7418ff846a3dccffc599f235b6d7c78b6a"
     },
     {
-      "bytes": 159616,
+      "bytes": 216909,
       "entities": 97,
       "id": "92",
       "path": "src/data/generated/anac-entity-procurement-page/entities/92.jsonl.gz",
-      "sha256": "49745f7f4b3db0e6507c1dc8a9aff4ecd9b5bb6a8f7ddef1b6e3bf9f9283ad24"
+      "sha256": "f5e5acbd912ba7703807cbdd4690dabc705cf06b844afeead847e15d2c6c87b1"
     },
     {
-      "bytes": 224819,
+      "bytes": 252828,
       "entities": 100,
       "id": "93",
       "path": "src/data/generated/anac-entity-procurement-page/entities/93.jsonl.gz",
-      "sha256": "3819b561902dc33986e01463b02555f4f6204bc41cbfcf9db5a8986f8988c866"
+      "sha256": "1963f53b2350b9ac7bdb616c49e5e48fc2a226690030bd19eb62a4e4919727de"
     },
     {
-      "bytes": 80851,
+      "bytes": 103265,
       "entities": 92,
       "id": "94",
       "path": "src/data/generated/anac-entity-procurement-page/entities/94.jsonl.gz",
-      "sha256": "a32f29f17f885f8d1d77a31c236f1cc138adb365df376c726f75b6016380ae9c"
+      "sha256": "3d5e1f1ceddb83288c8ffaee9af7d67ef773988d6d141180e691b811f8bf821f"
     },
     {
-      "bytes": 286119,
+      "bytes": 319620,
       "entities": 102,
       "id": "95",
       "path": "src/data/generated/anac-entity-procurement-page/entities/95.jsonl.gz",
-      "sha256": "5be7ab89a71852b217bd01b603137acea7c6ff8aa7c7daa5d17c0c07c952190c"
+      "sha256": "8a94cfb2824b47d04266cd34d2fac1242752d48ba9e686c61dce59391ec5c130"
     },
     {
-      "bytes": 158564,
+      "bytes": 175778,
       "entities": 92,
       "id": "96",
       "path": "src/data/generated/anac-entity-procurement-page/entities/96.jsonl.gz",
-      "sha256": "363dcd618aa361053f64b24ae47e5088fa3f6c0b06c3a5284bf61cb017aaf9d8"
+      "sha256": "c56e97aa1c6ec8cec3d8953ff1bb5df50f7ec4e946d1ad0b3f5fc2aa16811721"
     },
     {
-      "bytes": 211593,
+      "bytes": 235406,
       "entities": 90,
       "id": "97",
       "path": "src/data/generated/anac-entity-procurement-page/entities/97.jsonl.gz",
-      "sha256": "d98f29ff4656862628a249c34b87a7a5b39abcf6d3e7ccc7857966e6be116d7f"
+      "sha256": "e50724f3bc2e106e43115e7d272c905196f2d1c48f63f14506a8fd920f14403b"
     },
     {
-      "bytes": 155067,
+      "bytes": 294625,
       "entities": 97,
       "id": "98",
       "path": "src/data/generated/anac-entity-procurement-page/entities/98.jsonl.gz",
-      "sha256": "a79202c4e02063d8464cf39fada3a6f8ed6642903c285c0ad2ff707bc5282a84"
+      "sha256": "c70a9ae4a48928471511a2c0acbcd1eea2bbda5790f7cc0498ffd99e6b1ce9db"
     },
     {
-      "bytes": 82922,
+      "bytes": 140668,
       "entities": 94,
       "id": "99",
       "path": "src/data/generated/anac-entity-procurement-page/entities/99.jsonl.gz",
-      "sha256": "2f75bc9fb2e4facb78a5963cacd593492e77fe6474deb403d67a69607f1f940b"
+      "sha256": "507e52b97b82ca8735e83171084cd5739fef801ffa2483da7e2efe8094f970de"
     },
     {
-      "bytes": 214429,
+      "bytes": 241275,
       "entities": 92,
       "id": "9a",
       "path": "src/data/generated/anac-entity-procurement-page/entities/9a.jsonl.gz",
-      "sha256": "7e0db7994cdfb34b149820179e836d560384a72701f17f085f2004b5cfcc40e3"
+      "sha256": "59d22f01f8aef78c49e157524b81eb316d83286e06e842a30f2e7337ed11d5a3"
     },
     {
-      "bytes": 91114,
+      "bytes": 106423,
       "entities": 82,
       "id": "9b",
       "path": "src/data/generated/anac-entity-procurement-page/entities/9b.jsonl.gz",
-      "sha256": "3ffa5e4e2a2e38b5338bc148f592c5beef88e25b03118f7020b8e8d2fa6e2879"
+      "sha256": "93e38e518a72fcfe36296174ea5563cb06ebe4cc3fb9da970693b36a73cb8499"
     },
     {
-      "bytes": 86097,
+      "bytes": 104441,
       "entities": 88,
       "id": "9c",
       "path": "src/data/generated/anac-entity-procurement-page/entities/9c.jsonl.gz",
-      "sha256": "def98a6abda5616a85a8fb19635ce70907da3ceeebb0a35f996cf2e5cf76c0e4"
+      "sha256": "a4e52f1d424ce8cfa225d0b7004f0f22c9c9cfa0d0935741e452a81cf8b27f86"
     },
     {
-      "bytes": 161456,
+      "bytes": 185689,
       "entities": 91,
       "id": "9d",
       "path": "src/data/generated/anac-entity-procurement-page/entities/9d.jsonl.gz",
-      "sha256": "d64c64e91e7038c244dda8d920bb63248da2d6470996155bcc5cac3f7379c4bf"
+      "sha256": "72611f05c65ef374d0bc761c30a4c6768c9fd9d707dddbe562b7dcf864c032a7"
     },
     {
-      "bytes": 169100,
+      "bytes": 198524,
       "entities": 76,
       "id": "9e",
       "path": "src/data/generated/anac-entity-procurement-page/entities/9e.jsonl.gz",
-      "sha256": "163b3fcda670cc422ae6956a70fa19ad1de6bf08b97c1a83d52b406027eee644"
+      "sha256": "330256d7b1242aae30885de7585c37741b3c7cee917853dc3756b1f434547189"
     },
     {
-      "bytes": 119153,
+      "bytes": 150086,
       "entities": 105,
       "id": "9f",
       "path": "src/data/generated/anac-entity-procurement-page/entities/9f.jsonl.gz",
-      "sha256": "5eeb31381491c1a8a3666a4441f0ee245bb69c44ad4eaa5ef7a1142602d03eb3"
+      "sha256": "0cc89d555692f3429aa39abe7f7870cd25a871f26f02db5d3c22d7399ea79e17"
     },
     {
-      "bytes": 65461,
+      "bytes": 92682,
       "entities": 78,
       "id": "a0",
       "path": "src/data/generated/anac-entity-procurement-page/entities/a0.jsonl.gz",
-      "sha256": "e8413d8c76d37b8df08d41d030c5a32ef39248f43836363c047b8b8ab26a685a"
+      "sha256": "bda4affe6fcdf0c3ddbd4192136ec7b206a487ca4bafd4c2344fccd85ebd32c8"
     },
     {
-      "bytes": 128777,
+      "bytes": 158163,
       "entities": 95,
       "id": "a1",
       "path": "src/data/generated/anac-entity-procurement-page/entities/a1.jsonl.gz",
-      "sha256": "29e95c201289d9b69a747248507b9bb87a9c0c8a51855bec6837dc0c0dd8d93a"
+      "sha256": "42c314a4aa159ac23254c60f6da6022d39096086474a6ad7b57fe8ab6f27cb68"
     },
     {
-      "bytes": 128946,
+      "bytes": 155891,
       "entities": 90,
       "id": "a2",
       "path": "src/data/generated/anac-entity-procurement-page/entities/a2.jsonl.gz",
-      "sha256": "51aa647cec889fcb58f33e09f0a177450b16a35efb79fc50ceb8baa6353709f1"
+      "sha256": "547aa55e909e66192439bd7c7066b4f89676ef02da93803648a77760d3363e70"
     },
     {
-      "bytes": 101824,
+      "bytes": 189635,
       "entities": 89,
       "id": "a3",
       "path": "src/data/generated/anac-entity-procurement-page/entities/a3.jsonl.gz",
-      "sha256": "2e46639e5b047031ef5b097481f7b1cec365bf0427f5e92f0e4ad10dded23acd"
+      "sha256": "f007ac954969316f345466f5b58691a89304eab294b665f6a3619794f6bead69"
     },
     {
-      "bytes": 141297,
+      "bytes": 200711,
       "entities": 103,
       "id": "a4",
       "path": "src/data/generated/anac-entity-procurement-page/entities/a4.jsonl.gz",
-      "sha256": "260b0dcbec5a63fc19567e71d9ca9842ebf373bf2b9dba62e3901f5fed0fbaf7"
+      "sha256": "2bce49ebdfe95efbc47bd5892b7726a8b118f790ec2a9917954b86b7386ab0fa"
     },
     {
-      "bytes": 90748,
+      "bytes": 132498,
       "entities": 96,
       "id": "a5",
       "path": "src/data/generated/anac-entity-procurement-page/entities/a5.jsonl.gz",
-      "sha256": "8c82b58b30d42d4565e872fa30b8718f94863c93a2d044b9db1060592c8c947e"
+      "sha256": "cc2498ac2bbe4b4683b1a635da121d23c56ac8e3ba3e8f19843aee2cc4f38705"
     },
     {
-      "bytes": 112214,
+      "bytes": 201961,
       "entities": 80,
       "id": "a6",
       "path": "src/data/generated/anac-entity-procurement-page/entities/a6.jsonl.gz",
-      "sha256": "a79ca9c7e2a542717d3a90778bd63388af1d6434458b7812178afef2d2400687"
+      "sha256": "2f73e011ac0afab6f0febddaa925e2c78a9811ca13d5e568e48fb7a806c0e026"
     },
     {
-      "bytes": 109707,
+      "bytes": 149576,
       "entities": 100,
       "id": "a7",
       "path": "src/data/generated/anac-entity-procurement-page/entities/a7.jsonl.gz",
-      "sha256": "173cdc1f7e41651e24a614ceaa8dca0ae7d3eb05e45141894de1d6800b17d77b"
+      "sha256": "7de84b7f8a9c96557f0f44e2cf10da3f919f71e5b842079aace99d9e2d5d5c45"
     },
     {
-      "bytes": 97551,
+      "bytes": 168776,
       "entities": 86,
       "id": "a8",
       "path": "src/data/generated/anac-entity-procurement-page/entities/a8.jsonl.gz",
-      "sha256": "f8f88d00e8db6eb10a60543e562b9873577913fdcccb50578d4858c58eda44e3"
+      "sha256": "1fcc3e6c7f1296e9c625e01526db12c39ea5fd48e41e8adf777ca89975522b1b"
     },
     {
-      "bytes": 135331,
+      "bytes": 231456,
       "entities": 87,
       "id": "a9",
       "path": "src/data/generated/anac-entity-procurement-page/entities/a9.jsonl.gz",
-      "sha256": "3e33453c8e3ab7af83adcaa022c58b91dd778b65bab209978362bcf97578fb3b"
+      "sha256": "8b6ca2bebaf3f0a2fe61c09e7f2e9810c26700dfb03b41d449c6c3216fd35d0c"
     },
     {
-      "bytes": 112708,
+      "bytes": 151038,
       "entities": 97,
       "id": "aa",
       "path": "src/data/generated/anac-entity-procurement-page/entities/aa.jsonl.gz",
-      "sha256": "3265e8af3d397bf4d1cb48bdce46a286a63d6f46bd9feeb5c6eb2a81386de2fe"
+      "sha256": "b2b1ef74145fc6cd334cdc1b1816cb85248049c7ab0974445824a7aa7cdaa218"
     },
     {
-      "bytes": 108337,
+      "bytes": 127718,
       "entities": 105,
       "id": "ab",
       "path": "src/data/generated/anac-entity-procurement-page/entities/ab.jsonl.gz",
-      "sha256": "d7043fc7387511b82c6a93e1b61c3247298bdeb8410e2e154583add0c35b7ffc"
+      "sha256": "16f8453434797f45abe175213256fa24002801715bc69620f87f710f132a375a"
     },
     {
-      "bytes": 119880,
+      "bytes": 140970,
       "entities": 90,
       "id": "ac",
       "path": "src/data/generated/anac-entity-procurement-page/entities/ac.jsonl.gz",
-      "sha256": "e397e47315f31b47e6f93448cffa7f0c0e180ec9b2891fe7273c31055fdf27eb"
+      "sha256": "d0c00e007ec518a9b1155536b77b2ea43990ddffe6689b612d8eef8a55e24af6"
     },
     {
-      "bytes": 159472,
+      "bytes": 281874,
       "entities": 80,
       "id": "ad",
       "path": "src/data/generated/anac-entity-procurement-page/entities/ad.jsonl.gz",
-      "sha256": "a87e55bc215ce807a7eafa2dbd03090d437e0cd2cc4d660e5137c06e904efd70"
+      "sha256": "7387d7f258f7f9d0bc43f3ff23a990f26e2abf83aff8e72d80ee26b163d43436"
     },
     {
-      "bytes": 144553,
+      "bytes": 167678,
       "entities": 104,
       "id": "ae",
       "path": "src/data/generated/anac-entity-procurement-page/entities/ae.jsonl.gz",
-      "sha256": "6371f9e7d699fe831707bae25310915f113f4af10dd0f7a2e5da0b0808c92a89"
+      "sha256": "168eced93a4e339fa44ca80760fe07e7343fbf723e5e377df1a8dfc8bee93a33"
     },
     {
-      "bytes": 80734,
+      "bytes": 101809,
       "entities": 73,
       "id": "af",
       "path": "src/data/generated/anac-entity-procurement-page/entities/af.jsonl.gz",
-      "sha256": "cc7597cf15301cb318748bbadba25e2a7af42b7bef92fccdd91e88a3f1ee4ad0"
+      "sha256": "b18ca30e7fc2e21396fb529aff1dd0553176d1add038620ab66e74cbb0cb9ebd"
     },
     {
-      "bytes": 138842,
+      "bytes": 312128,
       "entities": 97,
       "id": "b0",
       "path": "src/data/generated/anac-entity-procurement-page/entities/b0.jsonl.gz",
-      "sha256": "e4efc9559134ac877f20dc68c85315b21ac2b9a164ad74b7d952c09e328e298e"
+      "sha256": "275167280fc067303c813c225c2a998cbe9b199d1caa3cdd820fb1e3a75a4676"
     },
     {
-      "bytes": 107128,
+      "bytes": 128216,
       "entities": 85,
       "id": "b1",
       "path": "src/data/generated/anac-entity-procurement-page/entities/b1.jsonl.gz",
-      "sha256": "05fa5a3406e2c1854d9c2884ac9974e131d67d0585e0debc672608f6e2069072"
+      "sha256": "ccc7b466c507532609c85b4baaba7b5273d39560c97dd70b90c96e15a750da82"
     },
     {
-      "bytes": 293598,
+      "bytes": 324597,
       "entities": 85,
       "id": "b2",
       "path": "src/data/generated/anac-entity-procurement-page/entities/b2.jsonl.gz",
-      "sha256": "a46d0f528872e13f26e310f4666e4ede84c09fb6407a6a9f39150ac9731001e9"
+      "sha256": "bd36c32e7a7027478306a3363a16ef780016ae2d85d275850df4c2bf3f330d48"
     },
     {
-      "bytes": 165062,
+      "bytes": 216024,
       "entities": 101,
       "id": "b3",
       "path": "src/data/generated/anac-entity-procurement-page/entities/b3.jsonl.gz",
-      "sha256": "0dfd0cbb8385c2faefaf7b69dea06c6c8c2a99a85f65fb1f9a9eff8e89fe1cad"
+      "sha256": "bf457a80d356516d2796c2a8573471aa2bdce9f7c62869299dbd9fc81eeee3a3"
     },
     {
-      "bytes": 181966,
+      "bytes": 394958,
       "entities": 106,
       "id": "b4",
       "path": "src/data/generated/anac-entity-procurement-page/entities/b4.jsonl.gz",
-      "sha256": "9016b0ca3b399d512b65605e3d41a6fb1cb5a2320bee9f63deedd5a313f4b0be"
+      "sha256": "86b6057e5262c6177700bfebf98aba10e5ec9123b02a8476fbe6653462fa681d"
     },
     {
-      "bytes": 109066,
+      "bytes": 132646,
       "entities": 83,
       "id": "b5",
       "path": "src/data/generated/anac-entity-procurement-page/entities/b5.jsonl.gz",
-      "sha256": "2237327fcfaeea318a61526fc1c5edd96c6237b86ed0a848155e658f7ec0e85d"
+      "sha256": "e21bc74681e5b8f0a9aefdbe46d20fc1d2b79eeff5eb2eecaa50c681d3277249"
     },
     {
-      "bytes": 97786,
+      "bytes": 125355,
       "entities": 88,
       "id": "b6",
       "path": "src/data/generated/anac-entity-procurement-page/entities/b6.jsonl.gz",
-      "sha256": "c76b4bd860c6650876e7d0f977f74777ed07b1a419b7f57f9598ded676855a02"
+      "sha256": "0b8b71c8c6eb530412eba89c2765d3588bf2425db4a3954df864ee869c49cee9"
     },
     {
-      "bytes": 87815,
+      "bytes": 111193,
       "entities": 87,
       "id": "b7",
       "path": "src/data/generated/anac-entity-procurement-page/entities/b7.jsonl.gz",
-      "sha256": "ce9565354e5264b847b1b827fdb2f345f491f50ae2d855922c16a6248c1c32e9"
+      "sha256": "275b76294010103360e5d931dc97eec93993879a4e9cab7a1ac53cef4ac133fe"
     },
     {
-      "bytes": 156498,
+      "bytes": 207569,
       "entities": 95,
       "id": "b8",
       "path": "src/data/generated/anac-entity-procurement-page/entities/b8.jsonl.gz",
-      "sha256": "9f5d7391b393e1f8375753dc8419f514fca1634d407e4b7dcf6bc15e8dd0220f"
+      "sha256": "4d3ef1fb70f0301e89cb8d28f11e39fd2c5ca55c9f870a6cd646fb1d8dab9beb"
     },
     {
-      "bytes": 80474,
+      "bytes": 90319,
       "entities": 86,
       "id": "b9",
       "path": "src/data/generated/anac-entity-procurement-page/entities/b9.jsonl.gz",
-      "sha256": "b4a10e992b62a637bf70415d449e6845ee897a8ad26c8befa56ec906302035ae"
+      "sha256": "34d01614f9c999c61a32a780cca83edb2a715ec7d3e7504b1e0461cf3ae51554"
     },
     {
-      "bytes": 156187,
+      "bytes": 186029,
       "entities": 101,
       "id": "ba",
       "path": "src/data/generated/anac-entity-procurement-page/entities/ba.jsonl.gz",
-      "sha256": "a2e952673d4b22b53062b381907b0f14e3adfe0687193f0d5004f0ce587b129e"
+      "sha256": "99c67c6d5d49285c40e7e8a5f90dfa7f97eea1fb73a068b548f089d99926dd4b"
     },
     {
-      "bytes": 282259,
+      "bytes": 297549,
       "entities": 98,
       "id": "bb",
       "path": "src/data/generated/anac-entity-procurement-page/entities/bb.jsonl.gz",
-      "sha256": "9456e985e97d097fac67c959f7ea036065646c47bdb640b2754a7afeb0a70531"
+      "sha256": "37f71f236d3e9f340f0abe21194aab79ce98c1ae6fa0efa7db1d435ae5491cd3"
     },
     {
-      "bytes": 120806,
+      "bytes": 186735,
       "entities": 99,
       "id": "bc",
       "path": "src/data/generated/anac-entity-procurement-page/entities/bc.jsonl.gz",
-      "sha256": "305f7a6a7abdfe167522fad519c1624a2adbafc777b0f26522fe63570bb8b794"
+      "sha256": "13ee9925b310d156f5ed81a05de796cbbd886103a13ad2ff0d39c7929bf0b4dd"
     },
     {
-      "bytes": 204411,
+      "bytes": 248683,
       "entities": 82,
       "id": "bd",
       "path": "src/data/generated/anac-entity-procurement-page/entities/bd.jsonl.gz",
-      "sha256": "d0155f7861e61aa831782f0bff76a17b8e2f4f484c3d3049c61e33f009dfe475"
+      "sha256": "a1bcf20151f02b6b97a6a855a7f08d15eabac8fab3dadb067bc87c57e30562e9"
     },
     {
-      "bytes": 136656,
+      "bytes": 235985,
       "entities": 86,
       "id": "be",
       "path": "src/data/generated/anac-entity-procurement-page/entities/be.jsonl.gz",
-      "sha256": "a5101dd30575beb624f5cc7a3a318aa1463fb2c1b8f57ec6d15a160f4a19681e"
+      "sha256": "4707c3c0c209c76575d149c54138710f7d9ef9bf787fcb1c8e0ff96cb4924656"
     },
     {
-      "bytes": 110858,
+      "bytes": 117872,
       "entities": 89,
       "id": "bf",
       "path": "src/data/generated/anac-entity-procurement-page/entities/bf.jsonl.gz",
-      "sha256": "bc15cca08c118b4d30fe32f269427bf66310126086eb66ce37aa415a65658903"
+      "sha256": "05b6696365184fbf0b623b34a3742f09898da910e4b20e4c82a982cf619bdcb0"
     },
     {
-      "bytes": 107230,
+      "bytes": 151098,
       "entities": 84,
       "id": "c0",
       "path": "src/data/generated/anac-entity-procurement-page/entities/c0.jsonl.gz",
-      "sha256": "e429eb3d5e80e6e85c6dc2840e5e497abfec55f5af0070d21629f96d5efe8a36"
+      "sha256": "74a131d6e006e4fbec300f69ca0ee395f459ca5eada65515e68d36150e7032c4"
     },
     {
-      "bytes": 129682,
+      "bytes": 170909,
       "entities": 87,
       "id": "c1",
       "path": "src/data/generated/anac-entity-procurement-page/entities/c1.jsonl.gz",
-      "sha256": "6d07cfabf3045bb09e7e1d10874dee5372afd49f64ca455af61b8cef0aa6921f"
+      "sha256": "ffe9f490abcd912c13dc520d73d42089b832429b39fa0b8c99f489a67f7622a7"
     },
     {
-      "bytes": 134237,
+      "bytes": 142027,
       "entities": 81,
       "id": "c2",
       "path": "src/data/generated/anac-entity-procurement-page/entities/c2.jsonl.gz",
-      "sha256": "476f9d11c562a752caad3741f9976428f28dcd509e2c273cf8d53298e22b5897"
+      "sha256": "760a19fc79f4182cfd882327481a0080088bde790b26173ea769793128fce418"
     },
     {
-      "bytes": 97465,
+      "bytes": 119758,
       "entities": 83,
       "id": "c3",
       "path": "src/data/generated/anac-entity-procurement-page/entities/c3.jsonl.gz",
-      "sha256": "4b3f3e8513c8c5911a07b6e422fddb963f378f064df5a2b203da6cdaa77f2a64"
+      "sha256": "c842c03c941eaa094cc666e830caf4ccc7054a6b9303dff9e8c551103d05b2f9"
     },
     {
-      "bytes": 210199,
+      "bytes": 265684,
       "entities": 98,
       "id": "c4",
       "path": "src/data/generated/anac-entity-procurement-page/entities/c4.jsonl.gz",
-      "sha256": "dcf6bb61e0025353a77f490ade83d9049d700f3e763c3153872bac0f60accd4b"
+      "sha256": "312a224d9ea37945c180235c86804d290637d35cda375e9c9ea7b089075028d0"
     },
     {
-      "bytes": 116752,
+      "bytes": 168176,
       "entities": 88,
       "id": "c5",
       "path": "src/data/generated/anac-entity-procurement-page/entities/c5.jsonl.gz",
-      "sha256": "e34be4bfb220542e3b709f2c463cf3aa6fd39ed7541c495928a80b1f7717929d"
+      "sha256": "d6a2fecc644d45444cab0682f92838d37b890ea181f34b9f5043da6f9cc1feca"
     },
     {
-      "bytes": 141800,
+      "bytes": 166368,
       "entities": 117,
       "id": "c6",
       "path": "src/data/generated/anac-entity-procurement-page/entities/c6.jsonl.gz",
-      "sha256": "fd367bd98d7c3d3b156cf5e05b8643b2df24343ce17dbaca2af632f7dcc25ae3"
+      "sha256": "d3c7a510d86de147619b8b34381703e1651450132d08a47b72e98b406fc4142f"
     },
     {
-      "bytes": 87316,
+      "bytes": 91203,
       "entities": 77,
       "id": "c7",
       "path": "src/data/generated/anac-entity-procurement-page/entities/c7.jsonl.gz",
-      "sha256": "e9048205ccd81c052991f4a3dd098f14bf0c8c8fa580e7f27259c43391b9594c"
+      "sha256": "4e532b7fd2c238ad523de19eb27b51125c10df1479d51885233f2e6f8eea976e"
     },
     {
-      "bytes": 147073,
+      "bytes": 183352,
       "entities": 87,
       "id": "c8",
       "path": "src/data/generated/anac-entity-procurement-page/entities/c8.jsonl.gz",
-      "sha256": "bf115851df5e476cc524803ae5cc05d2fe6a34b279238bd7df5c26267a8eb8c3"
+      "sha256": "9497b9498cd5530f7ff80de064e8c3deec05b51b2348d497b0ab6709cddfca5d"
     },
     {
-      "bytes": 128656,
+      "bytes": 206622,
       "entities": 94,
       "id": "c9",
       "path": "src/data/generated/anac-entity-procurement-page/entities/c9.jsonl.gz",
-      "sha256": "786f366be1c903351135e94a7bc6d3616881a95785baeb84558af21a139c01c8"
+      "sha256": "7c7bb6e40fcb28425977f7ae9550ed9b16fd8b6d91ac77d85433ae2cd79c6138"
     },
     {
-      "bytes": 275733,
+      "bytes": 317736,
       "entities": 102,
       "id": "ca",
       "path": "src/data/generated/anac-entity-procurement-page/entities/ca.jsonl.gz",
-      "sha256": "14b6b6e69d2cb66c5be884b3a4cf9445a773c3603997bd06ef0485e70231c550"
+      "sha256": "4386f7303403b5de7bf00c9b44500cdb8216d91fab36a957bfd21684aac254b3"
     },
     {
-      "bytes": 164968,
+      "bytes": 177421,
       "entities": 95,
       "id": "cb",
       "path": "src/data/generated/anac-entity-procurement-page/entities/cb.jsonl.gz",
-      "sha256": "8df25910ed674f2c272591ec95f2a23e4f025f80565a470df3f8dd1970dba504"
+      "sha256": "7eaa237094e8b834fabb3ef4a7cc8af753b08e54bcde26def8184e5956a7cfbe"
     },
     {
-      "bytes": 264831,
+      "bytes": 309070,
       "entities": 94,
       "id": "cc",
       "path": "src/data/generated/anac-entity-procurement-page/entities/cc.jsonl.gz",
-      "sha256": "313a0db047d04a3215c17160b2909409b20e215b49d85375ac14feefd9d8799e"
+      "sha256": "59dd0e54dcb33f077bed15105baae29068c6084de9216b6161656e9650859549"
     },
     {
-      "bytes": 119210,
+      "bytes": 183696,
       "entities": 99,
       "id": "cd",
       "path": "src/data/generated/anac-entity-procurement-page/entities/cd.jsonl.gz",
-      "sha256": "6c3f084f273841630dd9c2bf84d5f2201797d993bed8680142db2d59895edcf7"
+      "sha256": "c197e94b5df4a92d42574807366cfa73a013bddc2e9ed92bf1627b7654949433"
     },
     {
-      "bytes": 120409,
+      "bytes": 151247,
       "entities": 81,
       "id": "ce",
       "path": "src/data/generated/anac-entity-procurement-page/entities/ce.jsonl.gz",
-      "sha256": "d7530108f2c6d281b55f3bbd200083d66950da113bf3f0ac64e3faa9d126d956"
+      "sha256": "48abea44e8411dd627831349c5bbd3a8b799209135982c3368f388e53bd4d428"
     },
     {
-      "bytes": 173667,
+      "bytes": 261680,
       "entities": 96,
       "id": "cf",
       "path": "src/data/generated/anac-entity-procurement-page/entities/cf.jsonl.gz",
-      "sha256": "3ed763ec23ebe6958ebfd72879959e105aac06f4414cd3a6626ee52df1382649"
+      "sha256": "bff59ef8ebdf627b4ac0411011059d79e7a29d5387cdfc57227c57dacfc5c689"
     },
     {
-      "bytes": 108523,
+      "bytes": 121192,
       "entities": 89,
       "id": "d0",
       "path": "src/data/generated/anac-entity-procurement-page/entities/d0.jsonl.gz",
-      "sha256": "0ea32f366f1922cef8748c70552ff2d19d1d1a24eee8789c19de7611d5750650"
+      "sha256": "e440ebe5d7e4f0776b03b3c4802f25d24cb33b9807d20e6efea1047c548a1832"
     },
     {
-      "bytes": 162012,
+      "bytes": 216123,
       "entities": 90,
       "id": "d1",
       "path": "src/data/generated/anac-entity-procurement-page/entities/d1.jsonl.gz",
-      "sha256": "fe6dcfb6496f580849fedaa31d2ee18698d6524d8b3ba50c160ff1b3d2ee9fc2"
+      "sha256": "67b8fe2eeb65a07f947d26f21fe4bdb1dd42f03d95c7978670d52b21232c3d5f"
     },
     {
-      "bytes": 123559,
+      "bytes": 130490,
       "entities": 81,
       "id": "d2",
       "path": "src/data/generated/anac-entity-procurement-page/entities/d2.jsonl.gz",
-      "sha256": "8f8aea6529948389c642a0e95765ec09b28cf188887c0c45e11a41da84727800"
+      "sha256": "47d56a4f088ebdfa13f24746c81ed6f20536f134218435e964b454ea74e182cb"
     },
     {
-      "bytes": 150219,
+      "bytes": 171266,
       "entities": 104,
       "id": "d3",
       "path": "src/data/generated/anac-entity-procurement-page/entities/d3.jsonl.gz",
-      "sha256": "2ac1a1f5f76b6ebc204453ce8f1585d1cb2753dcf3b80a973e12e949e9943156"
+      "sha256": "6cc63e69f3c7da50f65a6f6d99795420efc43e482b733c0c84108e29bdb5801c"
     },
     {
-      "bytes": 191387,
+      "bytes": 244470,
       "entities": 96,
       "id": "d4",
       "path": "src/data/generated/anac-entity-procurement-page/entities/d4.jsonl.gz",
-      "sha256": "68d622c6bed1d7cdc67ef7ace851363b998b5bafe115e7172140fdf4a279c470"
+      "sha256": "d27296d22796897d0d223cafd3b368de2f64ba3dbd969a4d9a37e4ba26d5a5a1"
     },
     {
-      "bytes": 272855,
+      "bytes": 474793,
       "entities": 107,
       "id": "d5",
       "path": "src/data/generated/anac-entity-procurement-page/entities/d5.jsonl.gz",
-      "sha256": "bcd7038703860ea1006b1830a62f418795d6223cde688af03cc40203e0182c03"
+      "sha256": "a882a1364e65ff03b859445b021221bc417df60abf617cfdd00d7f551b7e919c"
     },
     {
-      "bytes": 144830,
+      "bytes": 241823,
       "entities": 100,
       "id": "d6",
       "path": "src/data/generated/anac-entity-procurement-page/entities/d6.jsonl.gz",
-      "sha256": "fe2fd1c58cab0b233ac6f86a4198c220f58cc118d86df4304f36939658459010"
+      "sha256": "b0bd4e5733454aa90f478982e95fb7c6e005ef06aa421b39a7f2465f63391659"
     },
     {
-      "bytes": 96462,
+      "bytes": 120958,
       "entities": 97,
       "id": "d7",
       "path": "src/data/generated/anac-entity-procurement-page/entities/d7.jsonl.gz",
-      "sha256": "c3a7958972958d831e2dcb93523dc93b8b0d2ac91d18672d04f0969b743ec293"
+      "sha256": "c8100bb0f4f8e597f3e17f686364e515ce7387520247fb59447a035ca1961078"
     },
     {
-      "bytes": 195270,
+      "bytes": 223116,
       "entities": 88,
       "id": "d8",
       "path": "src/data/generated/anac-entity-procurement-page/entities/d8.jsonl.gz",
-      "sha256": "c1a3744c58d5335372bc7a8f201783b5f24f984b7d4d00e1c0c4f99597b363ad"
+      "sha256": "d03d166fb153c8a577bda981864e7ff8a9e15732ee7524765ea73891b1f7c326"
     },
     {
-      "bytes": 152819,
+      "bytes": 196795,
       "entities": 102,
       "id": "d9",
       "path": "src/data/generated/anac-entity-procurement-page/entities/d9.jsonl.gz",
-      "sha256": "ccf7fc67fe10ca2f9ac3162b7fea46051712548c32f354f88e8bf57d5087a836"
+      "sha256": "46e2fbd812d04cd7055971b1455c5dd6672a611f433a15fbc32ea2555e299885"
     },
     {
-      "bytes": 234535,
+      "bytes": 364704,
       "entities": 113,
       "id": "da",
       "path": "src/data/generated/anac-entity-procurement-page/entities/da.jsonl.gz",
-      "sha256": "576eeb20e173f2441638fecdfc105c455febce3f21c1c1ab92be1200210ba04f"
+      "sha256": "e59394d0010c373b16b089dd0cdbfaca3c384a13d9e59cf7c20bedc6e38c10fa"
     },
     {
-      "bytes": 146470,
+      "bytes": 179927,
       "entities": 91,
       "id": "db",
       "path": "src/data/generated/anac-entity-procurement-page/entities/db.jsonl.gz",
-      "sha256": "a71b4c0a1303f6e3b341b1821249622e188308b7a0c9d0e4be9d30c12ae86cda"
+      "sha256": "7e5d8da1bf4afa2fdd4340e55bce6586ac08ac562fd3402bbd67d3aebfab33d3"
     },
     {
-      "bytes": 136584,
+      "bytes": 186016,
       "entities": 102,
       "id": "dc",
       "path": "src/data/generated/anac-entity-procurement-page/entities/dc.jsonl.gz",
-      "sha256": "b90d224e556b788a90595cde3d03f2cf6f2f3f199c06194436a209d5d756055a"
+      "sha256": "0ec31f2d1eed76bb65c84bcc7e2ee143da68f5664289ebffc415ca8ab702b67b"
     },
     {
-      "bytes": 177848,
+      "bytes": 227065,
       "entities": 99,
       "id": "dd",
       "path": "src/data/generated/anac-entity-procurement-page/entities/dd.jsonl.gz",
-      "sha256": "ec913e0005178115808847776874da4ddfceff96a81ea551dbe3f6a473e2e896"
+      "sha256": "e4af0a127f1be84e005ef45dfa2c97610a148226159bd1585be75c78738051cf"
     },
     {
-      "bytes": 153447,
+      "bytes": 226749,
       "entities": 89,
       "id": "de",
       "path": "src/data/generated/anac-entity-procurement-page/entities/de.jsonl.gz",
-      "sha256": "e4b20b0d905946b30a02738ce4b13d2d5685072fd8378d54ddc272b85a63fb80"
+      "sha256": "53098ad773a82a307c1ef1fdeb8572e7d6ece037e6b5b1f68685fcf43cfef0a8"
     },
     {
-      "bytes": 257737,
+      "bytes": 263951,
       "entities": 105,
       "id": "df",
       "path": "src/data/generated/anac-entity-procurement-page/entities/df.jsonl.gz",
-      "sha256": "bfd84d1aed4d836295e80f2b76c3b67e1df4ce27a1fd70ed025ad1cdef0146a2"
+      "sha256": "b7f2d9ea729bdc87f558f6e5dbf21bdf51a4b558a14c6289792daf9ef8eb8373"
     },
     {
-      "bytes": 159262,
+      "bytes": 186677,
       "entities": 99,
       "id": "e0",
       "path": "src/data/generated/anac-entity-procurement-page/entities/e0.jsonl.gz",
-      "sha256": "ad1dfb9b8f54fce9f68d73e902b2c5a76ea216881405ba2031d1aa5d0ea004d8"
+      "sha256": "48ed5b2bf261223b5fc9129cebb4edc86aa23b50339af0bad74efed9f1af8460"
     },
     {
-      "bytes": 128064,
+      "bytes": 166723,
       "entities": 83,
       "id": "e1",
       "path": "src/data/generated/anac-entity-procurement-page/entities/e1.jsonl.gz",
-      "sha256": "e8d8856a8c377bde1db0504fd706d53c568178957c9510589a0bf05f571ce8d0"
+      "sha256": "252ab5c6d0a6c5a545808ed601302b788378ecff4ff6498671488ea6afba13ab"
     },
     {
-      "bytes": 162297,
+      "bytes": 176342,
       "entities": 93,
       "id": "e2",
       "path": "src/data/generated/anac-entity-procurement-page/entities/e2.jsonl.gz",
-      "sha256": "bc41dcb8518a679f9517df59ad3db310a28564931ca494eca61a55a5eb843f4f"
+      "sha256": "33dd354515bb8fd248d5a3bd5cfd8df600ce87991d39acecead2549702c3f784"
     },
     {
-      "bytes": 167767,
+      "bytes": 237275,
       "entities": 98,
       "id": "e3",
       "path": "src/data/generated/anac-entity-procurement-page/entities/e3.jsonl.gz",
-      "sha256": "aecefc95c840a86d4326ae250e82fbfa479c93d10f693e26bd0db082ce58c662"
+      "sha256": "98f56d37ab535ff8f1659ce19d47be801815efffd1820a6bd47c3325d5a48c20"
     },
     {
-      "bytes": 138727,
+      "bytes": 150348,
       "entities": 95,
       "id": "e4",
       "path": "src/data/generated/anac-entity-procurement-page/entities/e4.jsonl.gz",
-      "sha256": "c87f3c58a2d821b79f1b50fd31aecebad95997efb3da07de9433f1620e5f7cb6"
+      "sha256": "238961ab4fdf6ea8edc80e2967c144582241b0b9287a277bea8bcd5845891f1a"
     },
     {
-      "bytes": 124006,
+      "bytes": 204546,
       "entities": 93,
       "id": "e5",
       "path": "src/data/generated/anac-entity-procurement-page/entities/e5.jsonl.gz",
-      "sha256": "e46f0713de727ec9cc7dbe9d7852b03a07e47cbf7c758c94df7d3c683e311ae5"
+      "sha256": "1078251b266a424cf75bdb6921a02071798482c6c2c3989a77d70f64de5e056d"
     },
     {
-      "bytes": 173564,
+      "bytes": 182967,
       "entities": 101,
       "id": "e6",
       "path": "src/data/generated/anac-entity-procurement-page/entities/e6.jsonl.gz",
-      "sha256": "61d946455423b74f099cc9a616cc640b1bf4d53265e8bba61e2284b390be2fc2"
+      "sha256": "eacc7f6052d6908b96b473434fb60df6f4531ab44dc3c0868202d1fa71823371"
     },
     {
-      "bytes": 120725,
+      "bytes": 146946,
       "entities": 84,
       "id": "e7",
       "path": "src/data/generated/anac-entity-procurement-page/entities/e7.jsonl.gz",
-      "sha256": "d01ef75877f1dfac9db9fc31af3f90d4eb6f892655bdc840d948ad32d2040616"
+      "sha256": "80859fd0c0b38bd4c83a782a671ff733beba51d2ddc77260dc205768fa91e9c2"
     },
     {
-      "bytes": 123080,
+      "bytes": 151297,
       "entities": 93,
       "id": "e8",
       "path": "src/data/generated/anac-entity-procurement-page/entities/e8.jsonl.gz",
-      "sha256": "8b84cbbcc47bb4211f4c7507d27eb8cafb79feedbb13d7c35340463c8977ba92"
+      "sha256": "6e0f17ea7590c133ad2bc58fcabcf8618e5fa40754b2f35bb503628358ba67df"
     },
     {
-      "bytes": 123049,
+      "bytes": 201541,
       "entities": 87,
       "id": "e9",
       "path": "src/data/generated/anac-entity-procurement-page/entities/e9.jsonl.gz",
-      "sha256": "59f48e5d0eb1b343cc33a8cf6a90c010b74110de04ddec9926573b953bc24b64"
+      "sha256": "c7d1393ca7cba9b7159bf1c13c11a015bef3c96b1d90aba6ed745f3b287c23b7"
     },
     {
-      "bytes": 227761,
+      "bytes": 254063,
       "entities": 77,
       "id": "ea",
       "path": "src/data/generated/anac-entity-procurement-page/entities/ea.jsonl.gz",
-      "sha256": "bcfc9fe83ae6b817b0918aae00c5f42b30bf187d8866e5849beb3be0d185cafc"
+      "sha256": "c75ea70a9768eabc606de6dc54199c1b1753abea03c5f56ddece6a313116cede"
     },
     {
-      "bytes": 105148,
+      "bytes": 127386,
       "entities": 76,
       "id": "eb",
       "path": "src/data/generated/anac-entity-procurement-page/entities/eb.jsonl.gz",
-      "sha256": "d235c1b4f23fbf15b5c09fae64dec307640f541b0b461cfdbba42ed0f78a1b39"
+      "sha256": "e631b3828a12488995557ba3c02c65363e6bea11c8c7ab0e72a6c9d07191fd20"
     },
     {
-      "bytes": 98612,
+      "bytes": 146304,
       "entities": 84,
       "id": "ec",
       "path": "src/data/generated/anac-entity-procurement-page/entities/ec.jsonl.gz",
-      "sha256": "7ad12bda0c2db6377dddd7eeb160ef707016c3e226078ba67bc88f757a940bdb"
+      "sha256": "d2c9346f7c1d6ce6d4d5e7d7175e81e0097364211c1246f5e3058b4c2f9e0e3e"
     },
     {
-      "bytes": 141293,
+      "bytes": 282479,
       "entities": 83,
       "id": "ed",
       "path": "src/data/generated/anac-entity-procurement-page/entities/ed.jsonl.gz",
-      "sha256": "d23ff0eb03f29a46797b8c69cbfea6965bc2b2f0bebb8ae4b1a651907449bc29"
+      "sha256": "6f6b755aa0e146acc17440ea0be0fb37d45ac1faa7a6999d719660fa09585a77"
     },
     {
-      "bytes": 200832,
+      "bytes": 229114,
       "entities": 97,
       "id": "ee",
       "path": "src/data/generated/anac-entity-procurement-page/entities/ee.jsonl.gz",
-      "sha256": "44934f19566173849dc1e56c278b1feebc4b0a0175ec866a557b759c7d26d269"
+      "sha256": "b8eb8cd2936da69a001cd08d736f4c366eac295973a3d079bc44195869bfe9bb"
     },
     {
-      "bytes": 128331,
+      "bytes": 178648,
       "entities": 98,
       "id": "ef",
       "path": "src/data/generated/anac-entity-procurement-page/entities/ef.jsonl.gz",
-      "sha256": "7db1a8111b685d6a609efc048ab857841be5633e64b3df3404694806ff150d45"
+      "sha256": "16bf7bac3f787ea6da357eeb74d733aa2374e0adb24a2dc9ef1d60f09226bee3"
     },
     {
-      "bytes": 142748,
+      "bytes": 241246,
       "entities": 89,
       "id": "f0",
       "path": "src/data/generated/anac-entity-procurement-page/entities/f0.jsonl.gz",
-      "sha256": "f8c2adb12feb73c8288ed09d21cd2fd62df6327066eeb891ff93e5616597e97d"
+      "sha256": "c3020f1da887c9da37bef5c7ffc8a4425e5bb135f1a6fa4ff754c488ba6ba14c"
     },
     {
-      "bytes": 87288,
+      "bytes": 149964,
       "entities": 81,
       "id": "f1",
       "path": "src/data/generated/anac-entity-procurement-page/entities/f1.jsonl.gz",
-      "sha256": "f149393b45b201a0fa1027137a34543170c225e698284a8332acaaba25558a90"
+      "sha256": "fd7cadcd73442f5d8d69e5c8de3367bdf5baa07f6390c2008f2c2e15b26f4c89"
     },
     {
-      "bytes": 144272,
+      "bytes": 190608,
       "entities": 86,
       "id": "f2",
       "path": "src/data/generated/anac-entity-procurement-page/entities/f2.jsonl.gz",
-      "sha256": "76d17cbba62b9615fdbf5c283777db450b5cbd3ae1b5973f49c3721b87b22764"
+      "sha256": "ebd7406cc2ba067ace82bbb842715557ec92ab0f005fde441a7be2162a1a74db"
     },
     {
-      "bytes": 93847,
+      "bytes": 118789,
       "entities": 85,
       "id": "f3",
       "path": "src/data/generated/anac-entity-procurement-page/entities/f3.jsonl.gz",
-      "sha256": "e03e16cf9edb75da1b97074fed990a0ca4bead063bc71b84aa3ec12b8a9f9a1e"
+      "sha256": "fdae969fbf38b7ef55d4f74e3ea1f02b1a25c613aae5eb1b4b76ae75792f73d1"
     },
     {
-      "bytes": 121606,
+      "bytes": 336459,
       "entities": 83,
       "id": "f4",
       "path": "src/data/generated/anac-entity-procurement-page/entities/f4.jsonl.gz",
-      "sha256": "235e1897cf5ad6bac83d576ba0e4605eaa76a8194ed18ebe34237d3d3c060f11"
+      "sha256": "2de93c233501020003529a2b7d37d59018d084a3b9579df9a30f921c5d38c2e5"
     },
     {
-      "bytes": 120493,
+      "bytes": 134159,
       "entities": 84,
       "id": "f5",
       "path": "src/data/generated/anac-entity-procurement-page/entities/f5.jsonl.gz",
-      "sha256": "387fbd708583dc811d14f677f50902ce07fce089383e5e6928bcb924056e3487"
+      "sha256": "7b04cbdc1edf6f36b33b7d3e091a2f371227d3c4178023567f4b1f55acca3aae"
     },
     {
-      "bytes": 218824,
+      "bytes": 250442,
       "entities": 97,
       "id": "f6",
       "path": "src/data/generated/anac-entity-procurement-page/entities/f6.jsonl.gz",
-      "sha256": "7e7ee8529e24f1c043bde420f44280c4aef0cddc593cc4f1706da21dc308dd2f"
+      "sha256": "bf94269cbe678ae004a2913e45da8cc7c5d807d6d2ed995d346cf1834a63d50a"
     },
     {
-      "bytes": 168077,
+      "bytes": 214149,
       "entities": 100,
       "id": "f7",
       "path": "src/data/generated/anac-entity-procurement-page/entities/f7.jsonl.gz",
-      "sha256": "866d4e4a1ac92768fba1e8b576797e705ee41a41c548a0b1854616e36af19aa5"
+      "sha256": "defb54f26cac09d258a3f766196c70a351c4fc45034c3c39e318dfe747178388"
     },
     {
-      "bytes": 262751,
+      "bytes": 335186,
       "entities": 104,
       "id": "f8",
       "path": "src/data/generated/anac-entity-procurement-page/entities/f8.jsonl.gz",
-      "sha256": "141b5ae879e946f6745e8ffea8b3ff184cc63439ab4183d79999035ec74fd563"
+      "sha256": "bbb9815d69aeaa990262ce5c67e270619ba4118160e624b60318b40e32eb6ebe"
     },
     {
-      "bytes": 153257,
+      "bytes": 164785,
       "entities": 100,
       "id": "f9",
       "path": "src/data/generated/anac-entity-procurement-page/entities/f9.jsonl.gz",
-      "sha256": "6c47a359ae7547f5cdf2c98c4cf4528aab8144df47bf37c4c25bfc7b527ad070"
+      "sha256": "9e37d6b6c19698030819704372b1a192466da29074c1a81d916ade286d936c4d"
     },
     {
-      "bytes": 95971,
+      "bytes": 112508,
       "entities": 79,
       "id": "fa",
       "path": "src/data/generated/anac-entity-procurement-page/entities/fa.jsonl.gz",
-      "sha256": "740d3699c08eea9f7777ef7e978147dcb1116a1d58b790420a328d68d145fd2a"
+      "sha256": "cc010a5e071e8055ed835b5455ab7bbcd462146be1afbef106d87c29e40ef4d4"
     },
     {
-      "bytes": 204448,
+      "bytes": 236249,
       "entities": 94,
       "id": "fb",
       "path": "src/data/generated/anac-entity-procurement-page/entities/fb.jsonl.gz",
-      "sha256": "5021393bc50d8936742b0b5e5eb798913e7a4a658929ac3c09efa028f9422e29"
+      "sha256": "1cf90751b63fecad05c18d0c5a940a9d61e9f9ef284bd57ef4eb8507f40b787d"
     },
     {
-      "bytes": 96684,
+      "bytes": 110024,
       "entities": 92,
       "id": "fc",
       "path": "src/data/generated/anac-entity-procurement-page/entities/fc.jsonl.gz",
-      "sha256": "1a794ade60f2153f3a51d6c1f71a869e5a5ccf3c02f10aa300f344a05a9a9442"
+      "sha256": "779fa0493a1074665004370ee1e556aa7c2a48ecdf95354ae9d294c2323d0529"
     },
     {
-      "bytes": 152966,
+      "bytes": 211408,
       "entities": 82,
       "id": "fd",
       "path": "src/data/generated/anac-entity-procurement-page/entities/fd.jsonl.gz",
-      "sha256": "79933defd6dfd0a11a2590784192a8a82b56001775ad9b447f2b0871b6d08eb0"
+      "sha256": "2ddec926797941d803e4c367c7c1209bc2a60cfc79193f0aee52439e098d4273"
     },
     {
-      "bytes": 91169,
+      "bytes": 207714,
       "entities": 108,
       "id": "fe",
       "path": "src/data/generated/anac-entity-procurement-page/entities/fe.jsonl.gz",
-      "sha256": "4339c9bfa6cab7b366ca30e3c6719ab20c19e1d650a152e170c013d1ee6a966d"
+      "sha256": "a8f85cebac79bdcd7fd178100ee33f6295c5f69d40afe76a02a7a83aafb32bcc"
     },
     {
-      "bytes": 164303,
+      "bytes": 204372,
       "entities": 108,
       "id": "ff",
       "path": "src/data/generated/anac-entity-procurement-page/entities/ff.jsonl.gz",
-      "sha256": "af794a900d7d6db0866cfb13ee93c6e0bbaf99ec7221a92e8b0aaf5a7ce1f65e"
+      "sha256": "43c68ba6aa90219c5093350d6538af66fe7976ff7d1f31d6aa38e62fd6e76f9b"
     }
   ],
-  "sourceSpecSha256": "a87ab335ed1d4c2764633495bc3d06be377bdb1173a46a78b4d6e39439211001",
+  "sourceSpecSha256": "afefd7ca65fedc448c5c3bc44c1070dd60fe47fb0ad6f7275467e7eb49dede12",
   "totals": {
-    "attributedAwardValue": "182050736243.1476130538116207",
-    "awardValue": "199626031564.0317361911135957",
-    "awardeeRelations": 809673,
-    "awards": 816018,
+    "attributedAwardValue": "297081565986.1433898899487087",
+    "awardValue": "328087058538.9042958975605637",
+    "awardeeRelations": 1137780,
+    "awards": 1138803,
     "entities": 23737,
-    "operators": 507336,
-    "positiveAwards": 805299,
-    "procedures": 911558,
-    "unattributedAwardValue": "17575295320.884123137301975"
+    "operators": 660487,
+    "positiveAwards": 1123580,
+    "procedures": 1286338,
+    "unattributedAwardValue": "31005492552.760906007611855"
   }
 }

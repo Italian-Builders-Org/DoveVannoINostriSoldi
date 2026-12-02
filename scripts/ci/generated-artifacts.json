@@ -350,6 +350,31 @@
       "trustModel": "Public per-entity profiles derived from the existing hash-pinned ANAC contract plus a complete hash-pinned IPA snapshot. Entity joins require one checksum-valid tax code and one Codice IPA. Award values are exact decimals counted once per award; multi-operator or unresolved awards remain unattributed. Public shards contain entity tax codes and official awardee denominations, but no operator tax code, operator-tax-code hash, AUSA, role, or raw source row."
     },
     {
+      "id": "anac-entity-operator-refs",
+      "owner": "ANAC crosswalk from entity-local operator refs to national operator pages",
+      "files": [
+        "src/data/generated/anac-entity-operator-refs"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/anac_entity_operator_refs.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_anac_entity_operator_refs.py"
+      ],
+      "nodeTests": [
+        "tests/anac-entity-operator-refs.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/anac_entity_operator_refs.py --awards ... --awardees ... --generated-at ...",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/anac-entity-operator-refs.source.json",
+      "trustModel": "Crosswalk rebuilt from the hash-pinned national ANAC awards/awardees snapshots. Every rebuilt national operator must equal the published search row, and every entity's rebuilt local numbering must reproduce each published award's operatorRefs; any mismatch aborts. Pins the profile and national index metas so a regenerated profile cannot reuse a stale crosswalk. Public shards contain only Codice IPA and the two refs, no tax code or name."
+    },
+    {
       "id": "consulenti-pubblici",
       "owner": "Consulenti Pubblici national snapshot",
       "files": [

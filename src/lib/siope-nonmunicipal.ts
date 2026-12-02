@@ -144,6 +144,39 @@ export function findSiopeNonMunicipalEntities(query = ""): readonly SiopeNonMuni
     .some((value) => value.toLocaleLowerCase("it-IT").includes(term)));
 }
 
+/**
+ * Yearly totals of the entities a chat or MCP query names, from the committed detail.
+ * Monthly rows stay available in the same answer; these totals are what the page /enti shows.
+ */
+export function entityTotalsForQuery(filters: { type: SiopeNonMunicipalEntity["entityType"]; code?: string; query?: string; year?: number }) {
+  const code = filters.code?.trim();
+  const candidates = code
+    ? detail.entities.filter((entity) => entity.codiceIpa === code || entity.taxCode === code)
+    : findSiopeNonMunicipalEntities(filters.query ?? "");
+  const matches = candidates.filter((entity) => entity.entityType === filters.type);
+  const entities = matches.slice(0, 5).map((entity) => {
+    const year = filters.year === undefined ? entity.years.find((item) => item.status === "available") ?? entity.years[0] : entity.years.find((item) => item.year === filters.year);
+    const period = year ? getSiopeNonMunicipalPeriodStatus(year) : null;
+    return {
+      entityName: entity.entityName,
+      codiceIpa: entity.codiceIpa,
+      entityType: entity.entityType,
+      page: `/enti/${entity.codiceIpa}` as const,
+      year: year?.year ?? filters.year ?? null,
+      status: year?.status ?? "outside_period",
+      amountCents: year?.amountCents ?? null,
+      monthsObserved: year?.monthsObserved ?? [],
+      periodStatus: period?.status ?? null,
+      topTitles: year ? [...year.titles].sort((left, right) => right.amountCents - left.amountCents).slice(0, 5) : [],
+    };
+  });
+  return {
+    matched: matches.length,
+    entities,
+    caveat: "Totale annuo dei pagamenti di cassa SIOPE dell'ente (amountCents, in centesimi): è la cifra da usare per «quanto spende», non la somma delle righe mensili restituite. Con periodStatus parziale l'anno non è completo; amountCents null significa nessun movimento o anno fuori periodo, non zero.",
+  };
+}
+
 export function selectSiopeNonMunicipalYear(entity: SiopeNonMunicipalEntity, requestedYear: string | string[] | undefined): { selected: NonMunicipalYear; invalidYear: boolean } {
   const selected = typeof requestedYear === "string"
     ? entity.years.find((item) => String(item.year) === requestedYear)

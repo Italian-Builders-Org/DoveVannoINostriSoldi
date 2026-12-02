@@ -85,9 +85,33 @@ for(const query of [{dataset:'unknown'}, {dataset:'siope_comuni',endpoint:'https
   test(`BYOK rejects invalid plans before reading data: ${JSON.stringify(query)}`,async()=>{
     let calls=0,reads=0;
     const result=await executeByokChat(connection,messages,{signal:signal(),fetcher:async()=>{calls++;return textResponse(JSON.stringify({queries:[query],clarification:''}));},queryDataset:async()=>{reads++;return {};}});
-    assert.equal(calls,1);assert.equal(reads,0);assert.deepEqual(result.evidence,[]);
+    // A plan that names a known dataset with filters it does not declare gets one corrected plan, never a read.
+    assert.equal(calls,2);assert.equal(reads,0);assert.deepEqual(result.evidence,[]);
   });
 }
+
+test('BYOK asks once for a corrected plan when a filter is not declared, then reads the corrected query',async()=>{
+  const bodies=[];const reads=[];
+  const plans=[
+    {queries:[{dataset:'siope_comuni',year:2025,municipality:'Macerata Campania'}],clarification:''},
+    {queries:[{dataset:'siope_comuni',year:2025,query:'Macerata Campania'}],clarification:''},
+  ];
+  const result=await executeByokChat(connection,[{role:'user',content:'Quanto spende il comune di Macerata Campania?'}],{signal:signal(),
+    queryDataset:async(query)=>{reads.push(query);return {dataset:'siope_comuni',municipalities:[{name:'COMUNE DI MACERATA CAMPANIA',year:2025,totalCents:746340364,perCapitaCents:74418,perSquareKmCents:null,titles:[{code:'1',label:'Spese correnti',amountCents:746340364}]}],selection:{total:1}};},
+    fetcher:async(url,init)=>{const body=JSON.parse(init.body);bodies.push(body);return textResponse(bodies.length<=2?JSON.stringify(plans[bodies.length-1]):'Nel 2025 il Comune ha pagato 7,46 milioni di euro.');}});
+  assert.equal(bodies.length,3);
+  assert.deepEqual(reads,[{dataset:'siope_comuni',year:2025,query:'Macerata Campania'}]);
+  // The second planning call is told which filter was refused and which are allowed.
+  assert.match(bodies[1].instructions,/rifiutato[^\n]*siope_comuni[^\n]*"municipality"[^\n]*filtri ammessi[^\n]*"query"/);
+  assert.match(result.text,/7,46 milioni/);
+});
+
+test('BYOK planning names the single-entity filters for Comuni and ASL',async()=>{
+  let instructions='';
+  await executeByokChat(connection,messages,{signal:signal(),queryDataset:async()=>({}),fetcher:async(url,init)=>{instructions||=JSON.parse(init.body).instructions;return textResponse(JSON.stringify({queries:[],clarification:'Quale Comune?'}));}});
+  assert.match(instructions,/singolo Comune[^.]*siope_comuni[^.]*query/i);
+  assert.match(instructions,/ASL[^.]*siope_asl[^.]*query/i);
+});
 
 test('BYOK stops if evidence is unavailable or exceeds its context budget',async()=>{
   for(const read of [async()=>{throw new Error('private exception');},async()=>({rows:['a'.repeat(25000)]})]) {
@@ -141,7 +165,7 @@ test('BYOK planner receives all registered datasets within a compact metadata bu
       const compact=[dataset.id,dataset.title,dataset.filters,Object.fromEntries(Object.entries(dataset.exampleQuery).filter(([key])=>key!=="dataset"))];
       assert.ok(body.instructions.includes(JSON.stringify(compact)),`planner metadata missing for ${dataset.id}`);
     }
-    assert.ok(body.instructions.length<18700,`catalog and query contract should remain compact: ${body.instructions.length} characters`);
+    assert.ok(body.instructions.length<19000,`catalog and query contract should remain compact: ${body.instructions.length} characters`);
     return textResponse(JSON.stringify({queries:[],clarification:'Indica un tema.'}));
   }});
   assert.equal(calls,1);

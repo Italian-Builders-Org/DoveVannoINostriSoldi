@@ -1,6 +1,6 @@
 import type { queryAnacOperatorAwards } from "@/lib/anac-operator-public-view";
 import type { DatasetQuery } from "@/lib/mcp/catalog";
-import { EURO_EVIDENCE_NOTE, projectCentFields, projectEurostatCofogEvidence, projectIstatCofogEvidence, projectSsnEvidence, projectSsnHistoryEvidence } from "@/lib/assistant/monetary-evidence";
+import { centsToEuroEvidence, EURO_EVIDENCE_NOTE, projectCentFields, projectEurostatCofogEvidence, projectIstatCofogEvidence, projectSsnEvidence, projectSsnHistoryEvidence } from "@/lib/assistant/monetary-evidence";
 
 /** Adapt validated public responses to a bounded, unit-explicit model context. */
 export function projectChatEvidence(query: DatasetQuery, data: unknown): unknown {
@@ -39,7 +39,45 @@ export function projectChatEvidence(query: DatasetQuery, data: unknown): unknown
       },
     };
   }
+  if (query.dataset === "siope_asl" || query.dataset === "siope_province" || query.dataset === "siope_regioni" || query.dataset === "siope_citta_metropolitane") {
+    const result = data as { entityTotals?: { matched: number; entities: { amountCents: number | null; topTitles: { amountCents: number }[] }[]; caveat: string }; matchedRows?: number };
+    if (!result.entityTotals) return data;
+    // The yearly total answers «quanto spende»; monthly rows next to it invite a wrong partial sum.
+    const { rows: _rows, ...rest } = data as Record<string, unknown>;
+    void _rows;
+    return {
+      ...rest,
+      entityTotals: {
+        ...result.entityTotals,
+        entities: result.entityTotals.entities.map(({ amountCents, topTitles, ...entity }) => ({
+          ...entity,
+          amountEuros: amountCents === null ? null : centsToEuroEvidence(amountCents),
+          topTitles: topTitles.map(({ amountCents: titleCents, ...title }) => ({ ...title, amountEuros: centsToEuroEvidence(titleCents) })),
+        })),
+      },
+      chatProjection: {
+        monetaryUnit: "EUR",
+        omittedSections: ["rows"],
+        caveat: `${EURO_EVIDENCE_NOTE} Le righe mensili sono omesse: usa amountEuros di entityTotals per il totale annuo.`,
+      },
+    };
+  }
   if (query.dataset !== "siope_comuni") return data;
+  if (Object.hasOwn(data, "municipalities")) {
+    const result = data as { municipalities: { totalCents: number | null; perCapitaCents: number | null; perSquareKmCents: number | null; titles: { amountCents: number }[] }[] };
+    const euros = (value: number | null) => value === null ? null : centsToEuroEvidence(value);
+    return {
+      ...data,
+      municipalities: result.municipalities.map(({ totalCents, perCapitaCents, perSquareKmCents, titles, ...municipality }) => ({
+        ...municipality,
+        totalEuros: euros(totalCents),
+        perCapitaEuros: euros(perCapitaCents),
+        perSquareKmEuros: euros(perSquareKmCents),
+        titles: titles.map(({ amountCents, ...title }) => ({ ...title, amountEuros: centsToEuroEvidence(amountCents) })),
+      })),
+      chatProjection: { monetaryUnit: "EUR", caveat: EURO_EVIDENCE_NOTE },
+    };
+  }
   const omitted = new Set(["topMunicipalities", "topMunicipalitiesByValue", "topMunicipalitiesByPerCapita", "distribution", "territorialNormalization"]);
   const entries = Object.entries(data);
   return {

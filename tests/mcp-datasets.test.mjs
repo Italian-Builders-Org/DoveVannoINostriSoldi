@@ -174,6 +174,50 @@ test("SIOPE query validates years and can filter a region", async () => {
   assert.match(result.queryLimitations.distribution, /non è pubblicata|risposta nazionale/i);
 });
 
+test("SIOPE municipal payments answer for one named Comune, exact name first", async () => {
+  const one = await queryPublicDataset({ dataset: "siope_comuni", year: 2025, query: "Macerata Campania" });
+  assert.equal(one.dataset, "siope_comuni");
+  assert.equal(one.selection.total, 1);
+  const [row] = one.municipalities;
+  assert.equal(row.name, "COMUNE DI MACERATA CAMPANIA");
+  assert.equal(row.region, "Campania");
+  assert.equal(row.codiceIpa, "c_e784");
+  assert.equal(row.year, 2025);
+  assert.equal(row.totalCents, 746_340_364);
+  assert.equal(row.perCapitaCents, Math.round(746_340_364 / 10_029));
+  assert.equal(row.titles.reduce((sum, title) => sum + title.amountCents, 0), row.totalCents);
+  assert.equal(row.page, "/enti/c_e784");
+  // A short name matches several Comuni: the exact one comes first and the others stay listed.
+  const many = await queryPublicDataset({ dataset: "siope_comuni", year: 2025, query: "macerata" });
+  assert.deepEqual(many.municipalities.map((item) => item.name).slice(0, 1), ["COMUNE DI MACERATA"]);
+  assert.ok(many.municipalities.some((item) => item.name === "COMUNE DI MACERATA CAMPANIA"));
+  assert.equal(many.selection.total, many.municipalities.length);
+  // Tax code and IPA code reach the same Comune; region narrows a name.
+  assert.equal((await queryPublicDataset({ dataset: "siope_comuni", year: 2025, code: "80011970615" })).municipalities[0].codiceIpa, "c_e784");
+  assert.equal((await queryPublicDataset({ dataset: "siope_comuni", year: 2025, code: "c_e784" })).municipalities[0].name, "COMUNE DI MACERATA CAMPANIA");
+  assert.deepEqual((await queryPublicDataset({ dataset: "siope_comuni", year: 2025, query: "macerata", region: "Campania" })).municipalities.map((item) => item.name), ["COMUNE DI MACERATA CAMPANIA"]);
+  // No match is an empty selection, not a national answer and not a zero.
+  const none = await queryPublicDataset({ dataset: "siope_comuni", year: 2025, query: "Atlantide sul Mare" });
+  assert.equal(none.selection.total, 0);
+  assert.deepEqual(none.municipalities, []);
+  assert.equal(Object.hasOwn(none, "regions"), false);
+  await assert.rejects(queryPublicDataset({ dataset: "siope_comuni", year: 2025, code: "c_e784; drop" }), /code/);
+});
+
+test("SIOPE ASL answer with the yearly total of the matching entity, not only raw monthly rows", async () => {
+  const result = await queryPublicDataset({ dataset: "siope_asl", year: 2025, query: "Caserta", limit: 2 });
+  assert.ok(result.rows.length <= 2);
+  const [entity] = result.entityTotals.entities;
+  assert.match(entity.entityName, /CASERTA/);
+  assert.equal(entity.codiceIpa, "as_CE");
+  assert.equal(entity.entityType, "ASL");
+  assert.equal(entity.year, 2025);
+  assert.ok(Number.isSafeInteger(entity.amountCents) && entity.amountCents > 0);
+  assert.equal(entity.page, "/enti/as_CE");
+  assert.ok(entity.topTitles.length <= 5);
+  assert.match(result.entityTotals.caveat, /totale annuo/i);
+});
+
 test("SIOPE query resolves common region aliases and rejects unknown regions", async () => {
   const aliased = await queryPublicDataset({
     dataset: "siope_comuni",

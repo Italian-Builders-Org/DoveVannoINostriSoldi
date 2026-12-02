@@ -139,6 +139,14 @@ Non riceve tutti gli snapshot o i testi delle fonti. Il modello chiama lo strume
 `query_dvns`, con al massimo due ricerche, oppure restituisce un chiarimento.
 Gli argomenti devono rispettare lo schema MCP condiviso e i filtri del dataset;
 solo dopo la validazione il server richiama `queryPublicDataset`.
+Se il piano usa un filtro che il dataset non dichiara, il server lo rifiuta senza leggere dati e
+chiede al modello un solo piano corretto, indicando i filtri rifiutati e quelli ammessi; un secondo
+rifiuto chiude la ricerca con un messaggio di aiuto.
+
+Per un singolo ente il modello usa i filtri `query` (nome) o `code`: `siope_comuni` restituisce i
+pagamenti dell'anno del Comune trovato (nome esatto per primo, al massimo 10), mentre
+`siope_asl`, `siope_province`, `siope_regioni` e `siope_citta_metropolitane` aggiungono
+`entityTotals` con il totale annuo dell'ente. Alla chat arrivano in euro, senza le righe mensili.
 
 Il catalogo e gli adapter sono gli stessi usati dal sito/MCP. Nuovi dataset registrati
 in quel percorso diventano disponibili alla chat senza un catalogo AI separato.

@@ -3,7 +3,7 @@ import * as z from "zod/v4";
 import { datasetCatalog, type DatasetId, type DatasetQuery } from "@/lib/mcp/catalog";
 import { datasetQuerySchema } from "@/lib/mcp/query-schema";
 import { queryPublicDataset } from "@/lib/mcp/datasets";
-import { AI_MAX_EVIDENCE_CHARS, AI_MAX_QUERIES, type AiAnswer, type AiConnection, type AiEvidence, type AiMessage, type AiSiteLink } from "@/lib/assistant/byok-contracts";
+import { AI_MAX_EVIDENCE_CHARS, AI_MAX_QUERIES, AI_MAX_SITE_LINKS, type AiAnswer, type AiConnection, type AiEvidence, type AiMessage, type AiSiteLink } from "@/lib/assistant/byok-contracts";
 import { projectChatEvidence } from "@/lib/assistant/evidence-projection";
 import { AiProviderError, completeProviderText } from "@/lib/assistant/provider-client";
 import { humanizeAssistantCaveat } from "@/lib/assistant/public-caveat";
@@ -79,6 +79,27 @@ function assertDeclaredFilters(raw: unknown) {
   }
 }
 
+/** The site search for the question, as an internal link the answer may cite. */
+function siteSearchLink(question: string): AiSiteLink | null {
+  const q = question.trim().replace(/\s+/gu, " ").slice(0, 120);
+  return q ? { href: `/cerca?q=${encodeURIComponent(q)}`, title: "Cerca nel sito", description: "Tutte le pagine e i dati del sito che parlano di questo tema" } : null;
+}
+
+/** Pages chosen by the server plus the site search, which always fits in the list. */
+function withSiteSearch(links: AiSiteLink[], question: string): AiSiteLink[] {
+  const search = siteSearchLink(question);
+  return search ? [...links.slice(0, AI_MAX_SITE_LINKS - 1), search] : links;
+}
+
+/** For data the chat does not read: the page that shows it, or the site search. */
+function notCoveredText(links: readonly AiSiteLink[]): string {
+  const search = links.find((link) => link.href.startsWith("/cerca?q="));
+  const pages = links.filter((link) => link !== search);
+  const searchText = search ? `la [ricerca del sito](${search.href})` : "la ricerca del sito";
+  const where = pages.length > 1 ? `Apri le pagine del sito indicate qui sotto oppure usa ${searchText}` : pages.length ? `Apri la pagina del sito indicata qui sotto oppure usa ${searchText}` : `Usa ${searchText} per trovare la pagina che li mostra`;
+  return `La chat non consulta ancora questi dati. ${where}: lì trovi i numeri, le fonti e la data di aggiornamento.`;
+}
+
 function boundedQuery(value: DatasetQuery): DatasetQuery {
   const descriptor = datasetCatalog.find((entry) => entry.id === value.dataset)!;
   // Never silently drop an unsupported filter or widen an over-large result request.
@@ -150,7 +171,7 @@ Se il catalogo non offre un filtro per il territorio richiesto, non interpretare
 Per identità, progetto o capacità: queries: [] e una breve clarification basata sulla descrizione DVNS, senza inventare funzioni o interrogare dati.
 Se bastano gli allegati: queries: [] e clarification: ""; la fase successiva leggerà i file.
 Non sostituire un anno richiesto non disponibile con quello più recente: chiedi conferma. Se la domanda contiene riferimenti come 'stesso anno' o 'e in Calabria' ma manca una conversazione che chiarisca anno e comparto, chiedi un chiarimento e non scegliere tu il perimetro.
-Se la domanda non è coperta e non ci sono allegati utili, o richiede un chiarimento, restituisci queries: [] e una domanda di chiarimento in una o due frasi semplici, senza parlare di richieste interne e senza cifre inventate.
+Se nessun dataset copre la domanda e non ci sono allegati utili: queries: [] e clarification: "" (l'app indica pagina e ricerca del sito). Per un chiarimento: queries: [] e una o due frasi semplici, senza richieste interne né cifre inventate.
 Ogni riga del catalogo contiene [dataset, titolo, filtri ammessi, filtri di esempio], in questo ordine.
 Catalogo verificato dall'applicazione: ${JSON.stringify(catalogForModel)}.
 Compila gli argomenti dello strumento: queries è un array, clarification una stringa anche vuota. Non rispondere con testo libero in questa fase.`;
@@ -178,11 +199,22 @@ Il piano precedente è stato rifiutato dall'applicazione: ${rejection}. Correggi
     }
   }
   activity({ id: "planning", label: "Fonti selezionate", status: "done" });
-  if (!plan) return answer("Non riesco a completare questa ricerca con i filtri disponibili. Prova a specificare tema, territorio e anno.", [], selectAssistantSiteLinks([], prompt));
+  if (!plan) {
+    const links = withSiteSearch(selectAssistantSiteLinks([], prompt), prompt);
+    return answer(notCoveredText(links), [], links);
+  }
 
   if (!plan.queries.length && !hasAttachments) {
-    const fallbackLinks = selectAssistantSiteLinks([], prompt);
-    return answer(plan.clarification.trim() || "Indica il tema, il territorio e l’anno che vuoi cercare nei dati del sito.", [], fallbackLinks);
+    const clarification = plan.clarification.trim();
+    const pages = selectAssistantSiteLinks([], prompt);
+    if (clarification) return answer(clarification, [], pages);
+    // No dataset for a real question: send the reader to the pages on the topic and to the search.
+    // A greeting or a single word gets the usual prompt, without links.
+    if (pages.length || prompt.trim().split(/\s+/u).length >= 3) {
+      const links = withSiteSearch(pages, prompt);
+      return answer(notCoveredText(links), [], links);
+    }
+    return answer("Indica il tema, il territorio e l’anno che vuoi cercare nei dati del sito.", [], pages);
   }
   const results: { query: DatasetQuery; data: unknown; source: AiEvidence }[] = [];
   for (const [index, query] of queries.entries()) {
@@ -201,7 +233,9 @@ Il piano precedente è stato rifiutato dall'applicazione: ${rejection}. Correggi
       activity({ id: taskId, label: "Dataset consultato", status: "done", resources: [label] });
     } catch {
       options.signal.throwIfAborted();
-      return answer("Non riesco a ottenere dati verificabili per questa ricerca. Il filtro potrebbe non essere disponibile o la fonte potrebbe essere temporaneamente irraggiungibile. Prova un esempio o specifica meglio la domanda.", [], selectAssistantSiteLinks(queries, prompt));
+      const links = withSiteSearch(selectAssistantSiteLinks(queries, prompt), prompt);
+      const search = links.find((link) => link.href.startsWith("/cerca?q="));
+      return answer(`Non riesco a ottenere dati verificabili per questa ricerca: il filtro potrebbe non essere disponibile o la fonte temporaneamente irraggiungibile. Prova la pagina del sito qui sotto${search ? ` oppure la [ricerca del sito](${search.href})` : ""}.`, [], links);
     }
   }
   const siteLinks = selectAssistantSiteLinks(queries, prompt);

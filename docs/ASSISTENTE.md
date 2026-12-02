@@ -148,6 +148,12 @@ pagamenti dell'anno del Comune trovato (nome esatto per primo, al massimo 10), m
 `siope_asl`, `siope_province`, `siope_regioni` e `siope_citta_metropolitane` aggiungono
 `entityTotals` con il totale annuo dell'ente. Alla chat arrivano in euro, senza le righe mensili.
 
+Quando nessun dataset copre la domanda, il modello restituisce un piano vuoto senza chiarimento e il
+server risponde in modo deterministico: «La chat non consulta ancora questi dati», con le pagine del
+sito trovate dalla ricerca interna e il link alla ricerca del sito sulla domanda (`/cerca?q=…`),
+sempre tra i link offerti. Lo stesso link compare dopo un secondo piano rifiutato o una fonte non
+raggiungibile. Un saluto o una sola parola ricevono invece l'invito a indicare tema, territorio e anno.
+
 Il catalogo e gli adapter sono gli stessi usati dal sito/MCP. Nuovi dataset registrati
 in quel percorso diventano disponibili alla chat senza un catalogo AI separato.
 Licenza, validazione, source lock e provenienza restano al confine dei dati pubblici.

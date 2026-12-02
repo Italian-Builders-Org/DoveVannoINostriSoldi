@@ -245,3 +245,23 @@ test('BYOK evidence links each dataset to its DVNS page and keeps an update date
   const device=byId.salute_dispositivi_medici.sources.find(source=>source.name.startsWith('Banca dati'));
   assert.equal(device.period,undefined);assert.equal(device.asOf,'2026-09-14');
 });
+
+test('BYOK sends questions on data the chat does not read to the matching page and to the site search',async()=>{
+  const prompt='Quanto costa la magistratura in Italia?';
+  const result=await executeByokChat(connection,[{role:'user',content:prompt}],{signal:signal(),queryDataset:async()=>{throw new Error('no read expected');},
+    fetcher:async()=>textResponse(JSON.stringify({queries:[],clarification:''}))});
+  assert.match(result.text,/non (?:consulta|legge) ancora/i);
+  assert.match(result.text,/\[ricerca del sito\]\(\/cerca\?q=/);
+  const search=result.siteLinks.find(link=>link.href.startsWith('/cerca?q='));
+  assert.equal(search.href,`/cerca?q=${encodeURIComponent(prompt)}`);
+  assert.ok(result.siteLinks.length<=4);
+  assert.deepEqual(result.evidence,[]);
+});
+
+test('BYOK keeps a real clarification and still offers the site search when two plans are refused',async()=>{
+  const asked=await executeByokChat(connection,messages,{signal:signal(),queryDataset:async()=>({}),fetcher:async()=>textResponse(JSON.stringify({queries:[],clarification:'Per quale Comune?'}))});
+  assert.equal(asked.text,'Per quale Comune?');
+  const refused=await executeByokChat(connection,[{role:'user',content:'Spesa del comune di Atlantide'}],{signal:signal(),queryDataset:async()=>({}),fetcher:async()=>textResponse(JSON.stringify({queries:[{dataset:'siope_comuni',municipality:'Atlantide'}],clarification:''}))});
+  assert.match(refused.text,/\[ricerca del sito\]\(\/cerca\?q=/);
+  assert.ok(refused.siteLinks.some(link=>link.href.startsWith('/cerca?q=')));
+});

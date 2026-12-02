@@ -62,12 +62,16 @@ export function projectChatEvidence(query: DatasetQuery, data: unknown): unknown
       },
     };
   }
-  if (query.dataset !== "siope_comuni") return data;
+  const namedReceipts = query.dataset === "siope_entrate_comuni" && Boolean(query.query?.trim() || query.code?.trim());
+  if (query.dataset !== "siope_comuni" && !namedReceipts) return data;
   if (Object.hasOwn(data, "municipalities")) {
     const result = data as { municipalities: { totalCents: number | null; perCapitaCents: number | null; perSquareKmCents: number | null; titles: { amountCents: number }[] }[] };
     const euros = (value: number | null) => value === null ? null : centsToEuroEvidence(value);
+    // A named Comune needs its own receipts: the national block would only crowd the context.
+    const { national: _national, ...rest } = data as Record<string, unknown>;
+    void _national;
     return {
-      ...data,
+      ...(namedReceipts ? rest : data),
       municipalities: result.municipalities.map(({ totalCents, perCapitaCents, perSquareKmCents, titles, ...municipality }) => ({
         ...municipality,
         totalEuros: euros(totalCents),
@@ -75,7 +79,9 @@ export function projectChatEvidence(query: DatasetQuery, data: unknown): unknown
         perSquareKmEuros: euros(perSquareKmCents),
         titles: titles.map(({ amountCents, ...title }) => ({ ...title, amountEuros: centsToEuroEvidence(amountCents) })),
       })),
-      chatProjection: { monetaryUnit: "EUR", caveat: EURO_EVIDENCE_NOTE },
+      chatProjection: namedReceipts
+        ? { monetaryUnit: "EUR", omittedSections: ["national"], caveat: `${EURO_EVIDENCE_NOTE} Sono gli incassi dei Comuni elencati: il totale nazionale è omesso.` }
+        : { monetaryUnit: "EUR", caveat: EURO_EVIDENCE_NOTE },
     };
   }
   const omitted = new Set(["topMunicipalities", "topMunicipalitiesByValue", "topMunicipalitiesByPerCapita", "distribution", "territorialNormalization"]);

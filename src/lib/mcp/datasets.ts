@@ -58,7 +58,12 @@ function jsonSafe<T>(value: T): T {
 
 export async function queryPublicDataset(
   query: DatasetQuery,
-  options: { signal?: AbortSignal } = {},
+  /**
+   * entitySummary: for a named non-municipal SIOPE entity, answer from the committed yearly
+   * totals and skip the monthly row search (seconds on a cold function). Used by the chat,
+   * which discards those rows; MCP clients keep the full answer.
+   */
+  options: { signal?: AbortSignal; entitySummary?: boolean } = {},
 ): Promise<unknown> {
   rejectUnsupportedFilters(query);
   rejectAmbiguousFilters(query);
@@ -183,6 +188,15 @@ export async function queryPublicDataset(
           matchAnyEquals.push({ codiceIpa: code }, { taxCode: code });
         }
       }
+      const named = query.dataset !== "siope_inventario_enti" && Boolean(query.code?.trim() || query.query?.trim());
+      const entityType = ({ siope_asl: "ASL", siope_province: "PROVINCIA", siope_regioni: "REGIONE", siope_citta_metropolitane: "CITTA_METROP", siope_inventario_enti: null } as const)[query.dataset];
+      if (named && entityType && options.entitySummary) {
+        const { entityTotalsForQuery } = await import("@/lib/siope-nonmunicipal");
+        const entityTotals = entityTotalsForQuery({ type: entityType, code: query.code, query: query.query, year: query.year });
+        if (entityTotals.matched > 0) {
+          return jsonSafe({ dataset: { id: canonicalDatasetId[query.dataset] }, query: { year: query.year ?? null, region: equals.region ?? null, code: query.code ?? null, q: query.query ?? null }, entityTotals });
+        }
+      }
       const { selectIntegratedDataset } = await import("@/lib/integrated-public-view");
       const selected = await selectIntegratedDataset({
         datasetId: canonicalDatasetId[query.dataset],
@@ -194,14 +208,14 @@ export async function queryPublicDataset(
         cursor: query.cursor,
         signal: options.signal,
       });
-      if (query.dataset === "siope_inventario_enti" || !(query.code?.trim() || query.query?.trim())) return jsonSafe(selected);
+      if (!named || !entityType) return jsonSafe(selected);
       // A named entity: its yearly total from the committed detail, so a question like
       // «quanto spende l'ASL di Caserta» is not answered from a handful of monthly rows.
       const { entityTotalsForQuery } = await import("@/lib/siope-nonmunicipal");
       return jsonSafe({
         ...selected,
         entityTotals: entityTotalsForQuery({
-          type: ({ siope_asl: "ASL", siope_province: "PROVINCIA", siope_regioni: "REGIONE", siope_citta_metropolitane: "CITTA_METROP" } as const)[query.dataset],
+          type: entityType,
           code: query.code,
           query: query.query,
           year: query.year,

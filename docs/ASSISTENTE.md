@@ -144,7 +144,7 @@ chiede al modello un solo piano corretto, indicando i filtri rifiutati e quelli 
 rifiuto chiude la ricerca con un messaggio di aiuto.
 
 Per un singolo ente il modello usa i filtri `query` (nome) o `code`: `siope_comuni` restituisce i
-pagamenti dell'anno del Comune trovato (nome esatto per primo, al massimo 10), mentre
+pagamenti dell'anno del Comune trovato (un nome esatto risponde da solo, "Roma" è Roma Capitale; altrimenti al massimo 10, prima i nomi che iniziano con la parola e i più popolosi), mentre
 `siope_asl`, `siope_province`, `siope_regioni` e `siope_citta_metropolitane` aggiungono
 `entityTotals` con il totale annuo dell'ente. Alla chat arrivano in euro, senza le righe mensili.
 

@@ -7,6 +7,7 @@ import detail2025 from "@/data/generated/siope-municipal-detail-2025.json";
 import detail2026 from "@/data/generated/siope-municipal-detail.json";
 import { partialMonthOf } from "@/lib/siope-calendar";
 import { getSiopeMunicipalSnapshot } from "@/lib/siope-snapshot";
+import { municipalityNameKey, rankMunicipalityMatches } from "@/lib/municipality-name-match";
 import {
   eurosPerSquareKilometreCents,
   getMunicipalityGeographyByTaxCodeIfNameAgrees,
@@ -270,12 +271,9 @@ export function getSiopeMunicipalityDetail(rawTaxCode: string): SiopeMunicipalit
 }
 
 /** Name without accents, case or the «Comune di» prefix the registry prepends. */
-function municipalityNameKey(value: string): string {
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("it-IT")
-    .replace(/^comune\s+di\s+/u, "").replace(/[^a-z0-9]+/g, " ").trim();
-}
-
 export const SIOPE_MUNICIPALITY_MATCH_LIMIT = 10;
+/** Names of the other matches shown next to an exact Comune, so the reader can ask for one of them. */
+export const SIOPE_MUNICIPALITY_OTHER_NAMES_LIMIT = 20;
 
 export type SiopeMunicipalityMatch = Readonly<{
   taxCode: string;
@@ -288,8 +286,10 @@ export type SiopeMunicipalityMatch = Readonly<{
 
 /**
  * One year of payments for the Comuni matching a name, a tax code or an IPA code,
- * read from the committed detail artifacts. An exact name comes before partial ones;
- * an empty result means no Comune matched, never a zero.
+ * read from the committed detail artifacts. An exact name («Roma» for Roma Capitale)
+ * answers alone and the other matches are only named; without one, names starting
+ * with the words come first and larger Comuni before smaller ones. An empty result
+ * means no Comune matched, never a zero.
  */
 export function findSiopeMunicipalityPayments(year: number, filters: { code?: string | null; name?: string | null; region?: string | null }) {
   const artifact = artifacts.find((item) => item.year === year);
@@ -299,13 +299,15 @@ export function findSiopeMunicipalityPayments(year: number, filters: { code?: st
   const name = filters.name?.trim() ? municipalityNameKey(filters.name) : null;
   if (filters.name?.trim() && !name) throw new Error("query: nome del Comune non valido.");
   const region = filters.region ?? null;
-  const matches = artifact.rows
-    .filter((row) => (region === null || row[4] === region) &&
-      (code === null || row[0] === code || row[1] === code) &&
-      (name === null || municipalityNameKey(row[2]).includes(name)))
-    .map((row) => ({ row, exact: name !== null && municipalityNameKey(row[2]) === name }))
-    .sort((left, right) => Number(right.exact) - Number(left.exact) || left.row[2].localeCompare(right.row[2], "it"));
-  const municipalities = matches.slice(0, SIOPE_MUNICIPALITY_MATCH_LIMIT).map(({ row }): SiopeMunicipalityMatch => {
+  const filtered = artifact.rows.filter((row) => (region === null || row[4] === region) &&
+    (code === null || row[0] === code || row[1] === code));
+  const matches = name === null
+    ? filtered.map((row) => ({ row, rank: 1 }))
+    : rankMunicipalityMatches(filtered, name, (row) => row[2], (row) => row[5]);
+  const exactName = matches.some((item) => item.rank === 0);
+  const shown = exactName ? matches.filter((item) => item.rank === 0) : matches.slice(0, SIOPE_MUNICIPALITY_MATCH_LIMIT);
+  const others = matches.slice(shown.length);
+  const municipalities = shown.map(({ row }): SiopeMunicipalityMatch => {
     const yearData: Omit<SiopeMunicipalityYear, "geography"> & { geography?: unknown } = { ...getSiopeMunicipalityDetail(row[0])!.years.find((item) => item.year === year)! };
     // Surface and boundaries stay on the /enti page: the chat needs the payments.
     delete yearData.geography;
@@ -320,8 +322,9 @@ export function findSiopeMunicipalityPayments(year: number, filters: { code?: st
     selection: {
       total: matches.length,
       returned: municipalities.length,
-      exactName: matches.some((item) => item.exact),
+      exactName,
       truncated: matches.length > municipalities.length,
+      otherMatches: others.slice(0, SIOPE_MUNICIPALITY_OTHER_NAMES_LIMIT).map((item) => item.row[2]),
     },
   };
 }

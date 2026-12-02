@@ -188,10 +188,11 @@ test("SIOPE municipal payments answer for one named Comune, exact name first", a
   assert.equal(row.titles.reduce((sum, title) => sum + title.amountCents, 0), row.totalCents);
   assert.equal(row.page, "/enti/c_e784");
   // A short name matches several Comuni: the exact one comes first and the others stay listed.
+  // An exact name answers alone; the other Comuni that contain the word are only named.
   const many = await queryPublicDataset({ dataset: "siope_comuni", year: 2025, query: "macerata" });
-  assert.deepEqual(many.municipalities.map((item) => item.name).slice(0, 1), ["COMUNE DI MACERATA"]);
-  assert.ok(many.municipalities.some((item) => item.name === "COMUNE DI MACERATA CAMPANIA"));
-  assert.equal(many.selection.total, many.municipalities.length);
+  assert.deepEqual(many.municipalities.map((item) => item.name), ["COMUNE DI MACERATA"]);
+  assert.ok(many.selection.otherMatches.includes("COMUNE DI MACERATA CAMPANIA"));
+  assert.equal(many.selection.total, 1 + many.selection.otherMatches.length);
   // Tax code and IPA code reach the same Comune; region narrows a name.
   assert.equal((await queryPublicDataset({ dataset: "siope_comuni", year: 2025, code: "80011970615" })).municipalities[0].codiceIpa, "c_e784");
   assert.equal((await queryPublicDataset({ dataset: "siope_comuni", year: 2025, code: "c_e784" })).municipalities[0].name, "COMUNE DI MACERATA CAMPANIA");
@@ -202,6 +203,20 @@ test("SIOPE municipal payments answer for one named Comune, exact name first", a
   assert.deepEqual(none.municipalities, []);
   assert.equal(Object.hasOwn(none, "regions"), false);
   await assert.rejects(queryPublicDataset({ dataset: "siope_comuni", year: 2025, code: "c_e784; drop" }), /code/);
+});
+
+test("a city named in everyday words finds its Comune first: «Roma» is Roma Capitale, before the 42 names that contain the word", async () => {
+  const payments = await queryPublicDataset({ dataset: "siope_comuni", year: 2025, query: "Roma" });
+  assert.deepEqual(payments.municipalities.map((item) => item.name), ["ROMA CAPITALE"]);
+  assert.equal(payments.municipalities[0].codiceIpa, "c_h501");
+  assert.ok(payments.selection.otherMatches.length > 10);
+  const receipts = await queryPublicDataset({ dataset: "siope_entrate_comuni", year: 2025, query: "Roma", limit: 5 });
+  assert.equal(receipts.municipalities[0].name, "ROMA CAPITALE");
+  // Without an exact name, names that start with the word come first, larger Comuni before smaller.
+  const partial = await queryPublicDataset({ dataset: "siope_comuni", year: 2025, query: "reggio" });
+  assert.ok(partial.municipalities.length <= 10);
+  assert.ok(partial.municipalities.slice(0, 2).every((item) => /^COMUNE DI REGGIO/u.test(item.name)), JSON.stringify(partial.municipalities.map((item) => item.name)));
+  assert.ok(partial.municipalities[0].population >= partial.municipalities[1].population);
 });
 
 test("SIOPE ASL answer with the yearly total of the matching entity, not only raw monthly rows", async () => {

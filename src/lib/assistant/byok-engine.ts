@@ -227,7 +227,8 @@ Il piano precedente è stato rifiutato dall'applicazione: ${rejection}. Correggi
     const taskId = index === 0 ? "query-0" : "query-1";
     activity({ id: taskId, label: "Consulto il dataset", status: "running", resources: [label] });
     try {
-      const data = await (options.queryDataset ?? queryPublicDataset)(query, { signal: options.signal });
+      // The chat reads the yearly totals of a named entity, not its monthly rows.
+      const data = await (options.queryDataset ?? queryPublicDataset)(query, { signal: options.signal, entitySummary: true });
       options.signal.throwIfAborted();
       results.push({ query, data: projectChatEvidence(query, data), source: evidenceFor(query) });
       activity({ id: taskId, label: "Dataset consultato", status: "done", resources: [label] });

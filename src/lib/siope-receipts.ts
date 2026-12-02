@@ -16,6 +16,7 @@ import { getSiopeMunicipalSnapshot } from "@/lib/siope-snapshot";
 import { getSiopeMunicipalityDetail } from "@/lib/siope-municipality-detail";
 import { eurosPerSquareKilometreCents, getMunicipalityGeographyByTaxCodeIfNameAgrees } from "@/lib/municipality-geography";
 import { formatRegionNotFoundError, resolveCanonicalRegionName } from "@/lib/region-query";
+import { municipalityNameKey, rankMunicipalityMatches } from "@/lib/municipality-name-match";
 
 export type { SiopeMunicipalReceiptsSnapshot, SiopeReceiptsPeriod } from "@/lib/data/siope-receipts-contract";
 export const availableSiopeReceiptsYears: readonly number[] = [2026, 2025, 2024];
@@ -101,9 +102,6 @@ function filterText(value: string | undefined, field: string): string | null {
   }
   return value.trim();
 }
-function nameKey(value: string) {
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("it-IT");
-}
 
 export function querySiopeMunicipalReceipts(query: SiopeReceiptsQuery = {}) {
   const { snapshot: national, detail } = artifactFor(query.year ?? availableSiopeReceiptsYears[0]);
@@ -115,10 +113,13 @@ export function querySiopeMunicipalReceipts(query: SiopeReceiptsQuery = {}) {
   const code = filterText(query.code, "code");
   if (code !== null && !/^[A-Za-z0-9_]+$/.test(code)) throw new Error("code: codice fiscale o Codice IPA non valido.");
   const name = filterText(query.query, "query");
-  const selected = detail.municipalities.filter((row) =>
+  const filtered = detail.municipalities.filter((row) =>
     (region === null || row[4] === region) &&
-    (code === null || row[0] === code || row[1] === code) &&
-    (name === null || nameKey(row[2]).includes(nameKey(name))));
+    (code === null || row[0] === code || row[1] === code));
+  const nameQuery = name === null ? "" : municipalityNameKey(name);
+  if (name !== null && !nameQuery) throw new Error("query: nome del Comune non valido.");
+  // Same order as the payments: the exact Comune («Roma» is Roma Capitale) before partial names.
+  const selected = name === null ? filtered : rankMunicipalityMatches(filtered, nameQuery, (row) => row[2], (row) => row[5]).map((item) => item.row);
   const observed = selected.filter((row) => row[6] !== null);
   const municipalities = selected.slice(offset, offset + limit).map((row) => municipality(row, detail));
   return {

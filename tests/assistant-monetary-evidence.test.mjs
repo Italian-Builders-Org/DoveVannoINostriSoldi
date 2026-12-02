@@ -145,3 +145,49 @@ test('a single Comune and a named ASL reach the model in euros, within budget, w
   assert.equal(Object.hasOwn(asl, 'rows'), false);
   assert.ok(JSON.stringify(asl).length < AI_MAX_EVIDENCE_CHARS);
 });
+
+test('a named ASL is answered from the yearly totals alone, without scanning the monthly rows', async () => {
+  const query = { dataset: 'siope_asl', year: 2025, query: 'Caserta' };
+  const started = performance.now();
+  const data = await queryPublicDataset(query, { entitySummary: true });
+  const elapsed = performance.now() - started;
+  assert.equal(Object.hasOwn(data, 'rows'), false);
+  assert.equal(data.entityTotals.entities[0].codiceIpa, 'as_CE');
+  // The monthly row search takes seconds on a cold function; the committed totals do not.
+  assert.ok(elapsed < 1000, `entity summary took ${Math.round(elapsed)} ms`);
+  // No entity matched: fall back to the full search instead of an empty answer.
+  const fallback = await queryPublicDataset({ dataset: 'siope_asl', year: 2025, query: 'Atlantide', limit: 2 }, { entitySummary: true });
+  assert.ok(Object.hasOwn(fallback, 'rows'));
+});
+
+test('the chat asks for the entity summary when it reads a named ASL', async () => {
+  const seen = [];
+  await executeByokChat({ provider: 'openai', model: 'gpt-4.1-mini', apiKey: 'test-only-personal-key-123' }, [{ role: 'user', content: "Quanto spende l'ASL di Caserta?" }], {
+    signal: new AbortController().signal,
+    queryDataset: async (query, options) => { seen.push(options); return { entityTotals: { matched: 0, entities: [], caveat: '' } }; },
+    fetcher: async (url, init) => {
+      const planning = JSON.parse(init.body).tool_choice;
+      return Response.json({ status: 'completed', output: planning
+        ? [{ type: 'function_call', name: 'query_dvns', arguments: JSON.stringify({ queries: [{ dataset: 'siope_asl', year: 2025, query: 'Caserta' }], clarification: '' }) }]
+        : [{ type: 'message', content: [{ type: 'output_text', text: 'Risposta.' }] }] });
+    },
+  });
+  assert.equal(seen[0].entitySummary, true);
+});
+
+test('payments and receipts of one city fit together in the chat evidence budget', async () => {
+  const payments = { dataset: 'siope_comuni', year: 2025, query: 'Roma' };
+  const receipts = { dataset: 'siope_entrate_comuni', year: 2025, query: 'Roma', limit: 5 };
+  const size = JSON.stringify([
+    projectChatEvidence(payments, await queryPublicDataset(payments)),
+    projectChatEvidence(receipts, await queryPublicDataset(receipts)),
+  ]).length;
+  assert.ok(size < AI_MAX_EVIDENCE_CHARS * 0.5, `evidence ${size} characters`);
+  // Receipts of a named Comune speak euros like the payments, without the national block.
+  const projected = projectChatEvidence(receipts, await queryPublicDataset(receipts));
+  assert.equal(projected.national, undefined);
+  assert.equal(projected.municipalities[0].name, 'ROMA CAPITALE');
+  assert.equal(projected.municipalities[0].totalCents, undefined);
+  assert.equal(typeof projected.municipalities[0].totalEuros, 'string');
+  assert.ok(projected.municipalities[0].titles.every((title) => title.amountCents === undefined && typeof title.amountEuros === 'string'));
+});

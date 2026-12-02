@@ -2,6 +2,17 @@ import type { queryAnacOperatorAwards } from "@/lib/anac-operator-public-view";
 import type { DatasetQuery } from "@/lib/mcp/catalog";
 import { centsToEuroEvidence, EURO_EVIDENCE_NOTE, projectCentFields, projectEurostatCofogEvidence, projectIstatCofogEvidence, projectSsnEvidence, projectSsnHistoryEvidence } from "@/lib/assistant/monetary-evidence";
 
+type CentralPaymentsCents = { attributedCents: number | null; attributedMonths: number[]; payer: string | null; knownTotalCents: number | null; pooled: { name: string; region: string | null; amountCents: number | null; note: string }[] };
+const eurosOrNull = (value: number | null) => value === null ? null : centsToEuroEvidence(value);
+function centralPaymentsInEuros({ attributedCents, knownTotalCents, pooled, ...rest }: CentralPaymentsCents) {
+  return {
+    ...rest,
+    attributedEuros: eurosOrNull(attributedCents),
+    knownTotalEuros: eurosOrNull(knownTotalCents),
+    pooled: pooled.map(({ amountCents, ...pool }) => ({ ...pool, amountEuros: eurosOrNull(amountCents) })),
+  };
+}
+
 /** Adapt validated public responses to a bounded, unit-explicit model context. */
 export function projectChatEvidence(query: DatasetQuery, data: unknown): unknown {
   if (!data || typeof data !== "object" || Array.isArray(data)) return data;
@@ -49,8 +60,11 @@ export function projectChatEvidence(query: DatasetQuery, data: unknown): unknown
       ...rest,
       entityTotals: {
         ...result.entityTotals,
-        entities: result.entityTotals.entities.map(({ amountCents, topTitles, ...entity }) => ({
+        // The caveat names the fields of the projected evidence, which speaks euros.
+        caveat: result.entityTotals.caveat.replaceAll("Cents", "Euros").replaceAll("in centesimi", "in euro"),
+        entities: result.entityTotals.entities.map(({ amountCents, topTitles, centralPayments, ...entity }: { amountCents: number | null; topTitles: { amountCents: number }[]; centralPayments?: CentralPaymentsCents }) => ({
           ...entity,
+          ...(centralPayments ? { centralPayments: centralPaymentsInEuros(centralPayments) } : {}),
           amountEuros: amountCents === null ? null : centsToEuroEvidence(amountCents),
           topTitles: topTitles.map(({ amountCents: titleCents, ...title }) => ({ ...title, amountEuros: centsToEuroEvidence(titleCents) })),
         })),
@@ -58,7 +72,7 @@ export function projectChatEvidence(query: DatasetQuery, data: unknown): unknown
       chatProjection: {
         monetaryUnit: "EUR",
         omittedSections: ["rows"],
-        caveat: `${EURO_EVIDENCE_NOTE} Le righe mensili sono omesse: usa amountEuros di entityTotals per il totale annuo.`,
+        caveat: `${EURO_EVIDENCE_NOTE} Le righe mensili sono omesse: usa amountEuros di entityTotals per il totale annuo. Se c'è centralPayments, per «quanto spende» usa knownTotalEuros e spiega che comprende i pagamenti della centrale regionale; pooled è una gestione unica regionale da citare come avviso, mai da attribuire o sommare all'ASL.`,
       },
     };
   }

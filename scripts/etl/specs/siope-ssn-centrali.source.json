@@ -1,0 +1,192 @@
+{
+  "version": "siope-ssn-centrali-2026-11-26",
+  "observedAt": "2026-12-02",
+  "years": [
+    2024,
+    2025,
+    2026
+  ],
+  "entityType": "GEST_PAGAM_SSN",
+  "artefacts": {
+    "anagrafiche": {
+      "path": ".cache/siope-ssn-centrali/SIOPE_ANAGRAFICHE.zip",
+      "url": "https://www.siope.it/documenti/siope2/open/last/SIOPE_ANAGRAFICHE.zip",
+      "sha256": "3889fd7c0945202d6ca4530c7619587b17851ac12380152e7f464331123ebe1e",
+      "bytes": 862260,
+      "lastModified": "2026-11-26"
+    },
+    "uscite2024": {
+      "path": ".cache/siope-ssn-centrali/SIOPE_USCITE.2024.zip",
+      "url": "https://www.siope.it/documenti/siope2/open/last/SIOPE_USCITE.2024.zip",
+      "sha256": "56aa8e4ab920257d3273ccbbc133e034b21a4df2996e8d6cb8fc039d65cdfa3e",
+      "bytes": 76192398,
+      "lastModified": "2026-11-26"
+    },
+    "uscite2025": {
+      "path": ".cache/siope-ssn-centrali/SIOPE_USCITE.2025.zip",
+      "url": "https://www.siope.it/documenti/siope2/open/last/SIOPE_USCITE.2025.zip",
+      "sha256": "4ceffe8444cf28197966312e74d023720607ccc33be269c0043e2cd844ee2dca",
+      "bytes": 78276462,
+      "lastModified": "2026-11-26"
+    },
+    "uscite2026": {
+      "path": ".cache/siope-ssn-centrali/SIOPE_USCITE.2026.zip",
+      "url": "https://www.siope.it/documenti/siope2/open/last/SIOPE_USCITE.2026.zip",
+      "sha256": "957a18fa0aa71d6a80cf6302eff3632b562c6b4a6c39dba09e89ec9643447879",
+      "bytes": 75640828,
+      "lastModified": "2026-11-26"
+    }
+  },
+  "attributed": [
+    {
+      "centralCode": "030452265000002",
+      "registryName": "LAZIO CREA SPA CENTRALE PAGAMENTI PER ASL ROMA 1 - EX SAN FILIPPO NERI",
+      "codiceIpa": "aslrm",
+      "basis": "La denominazione SIOPE della centrale nomina l'ASL."
+    },
+    {
+      "centralCode": "030452265000011",
+      "registryName": "LAZIO CREA SPA CENTRALE PAGAMENTI PER ASL ROMA 1",
+      "codiceIpa": "aslrm",
+      "basis": "La denominazione SIOPE della centrale nomina l'ASL."
+    },
+    {
+      "centralCode": "030452265000012",
+      "registryName": "LAZIO CREA SPA CENTRALE PAGAMENTI PER ASL ROMA 2",
+      "codiceIpa": "aslrm2",
+      "basis": "La denominazione SIOPE della centrale nomina l'ASL."
+    },
+    {
+      "centralCode": "030452265000013",
+      "registryName": "LAZIO CREA SPA CENTRALE PAGAMENTI PER ASL ROMA/D",
+      "codiceIpa": "usld_rm",
+      "basis": "La denominazione SIOPE usa la vecchia sigla ASL RM/D. L'ente SIOPE dell'ASL Roma 3 è attivo dal 2008 (stesso ente rinominato) e il suo Codice IPA «usld_rm» conserva la lettera D; le ASL RM/A, RM/B, RM/C e RM/E sono chiuse nel registro SIOPE."
+    },
+    {
+      "centralCode": "030452265000020",
+      "registryName": "LAZIO CREA SPA CENTRALE PAGAMENTI PER ASLROMA/F",
+      "codiceIpa": "aslrmfcv",
+      "basis": "La denominazione SIOPE usa la vecchia sigla ASL RM/F. L'ente SIOPE dell'ASL Roma 4 è attivo dal 2008 (stesso ente rinominato) e il suo Codice IPA «aslrmfcv» conserva la lettera F; le ASL RM/A, RM/B, RM/C e RM/E sono chiuse nel registro SIOPE."
+    },
+    {
+      "centralCode": "030452265000017",
+      "registryName": "LAZIO CREA SPA CENTRALE PAGAMENTI PER ASL ROMA/G",
+      "codiceIpa": "058",
+      "basis": "La denominazione SIOPE usa la vecchia sigla ASL RM/G. Tra le ASL di Roma attive dal 2008 nel registro SIOPE, Roma 5 è l'unica non abbinata a un'altra sigla: RM/D è Roma 3 (Codice IPA usld_rm), RM/F è Roma 4 (aslrmfcv), RM/H è Roma 6 (ausl_rmh); RM/A, RM/B, RM/C e RM/E sono chiuse."
+    },
+    {
+      "centralCode": "030452265000015",
+      "registryName": "LAZIO CREA SPA CENTRALE PAGAMENTI PER ASLROMA/H",
+      "codiceIpa": "ausl_rmh",
+      "basis": "La denominazione SIOPE usa la vecchia sigla ASL RM/H. L'ente SIOPE dell'ASL Roma 6 è attivo dal 2008 (stesso ente rinominato) e il suo Codice IPA «ausl_rmh» conserva la lettera H; le ASL RM/A, RM/B, RM/C e RM/E sono chiuse nel registro SIOPE."
+    },
+    {
+      "centralCode": "030452265000009",
+      "registryName": "LAZIO CREA SPA CENTRALE PAGAMENTI PER AZIENDA SANITARIA LOCALE VITERBO",
+      "codiceIpa": "056",
+      "basis": "La denominazione SIOPE della centrale nomina l'ASL."
+    },
+    {
+      "centralCode": "030452265000010",
+      "registryName": "LAZIO CREA SPA CENTRALE PAGAMENTI PER AZIENDA UNITA' SANITARIA LOCALE RIETI",
+      "codiceIpa": "as_ri",
+      "basis": "La denominazione SIOPE della centrale nomina l'ASL."
+    },
+    {
+      "centralCode": "030452265000022",
+      "registryName": "LAZIO CREA SPA CENTRALE PAGAMENTI PER ASL DI LATINA",
+      "codiceIpa": "asl_lt",
+      "basis": "La denominazione SIOPE della centrale nomina l'ASL."
+    },
+    {
+      "centralCode": "030452265000023",
+      "registryName": "LAZIO CREA SPA CENTRALE PAGAMENTI PER ASL DI FROSINONE",
+      "codiceIpa": "ausl_fr",
+      "basis": "La denominazione SIOPE della centrale nomina l'ASL."
+    },
+    {
+      "centralCode": "030452265000021",
+      "registryName": "LAZIO CREA SPA CENTRALE PAGAMENTI PER ARES 118 AZIENDA REGIONALE EMERGENZA SANITARIA",
+      "codiceIpa": "ares_058",
+      "basis": "La denominazione SIOPE della centrale nomina l'ASL."
+    }
+  ],
+  "pooled": [
+    {
+      "centralCode": "021546705000001",
+      "registryName": "SOCIETA' REGIONALE PER LA SANITA' S.P.A. - SO.RE.SA. S.P.A.GESTIONE INCASSI PER CENTRALE PAGAMENTI SANITA'",
+      "region": "Campania",
+      "appliesTo": [
+        "a1_na",
+        "asl_na2n",
+        "asl_na3s",
+        "as_CE",
+        "asl_sa",
+        "asl_av",
+        "asl1_bn"
+      ],
+      "note": "In Campania la centrale SO.RE.SA. esegue i pagamenti delle aziende sanitarie regionali, compresi stipendi e fornitori, da un'unica gestione. SIOPE non la ripartisce per azienda: le centrali intestate alle singole ASL non hanno movimenti nel periodo."
+    },
+    {
+      "centralCode": "030452265000001",
+      "registryName": "LAZIO CREA SPA GESTIONE INCASSI PER CENTRALE PAGAMENTI SANITA' LAZIO",
+      "region": "Lazio",
+      "appliesTo": [
+        "aslrm",
+        "aslrm2",
+        "usld_rm",
+        "aslrmfcv",
+        "058",
+        "ausl_rmh",
+        "056",
+        "as_ri",
+        "asl_lt",
+        "ausl_fr",
+        "ares_058"
+      ],
+      "note": "Gestione comune della centrale LAZIOcrea, non intestata a una singola azienda: SIOPE non la ripartisce."
+    }
+  ],
+  "excluded": [
+    {
+      "centralCode": "030452265000003",
+      "registryName": "LAZIO CREA SPA CENTRALE PAGAMENTI PER AZIENDA UNIVERSITARIA POLICLINICO S.ANDREA",
+      "reason": "Azienda ospedaliera, universitaria o IRCCS: fuori dal perimetro delle ASL."
+    },
+    {
+      "centralCode": "030452265000004",
+      "registryName": "LAZIO CREA SPA CENTRALE PAGAMENTI PER AZIENDA OSPEDALIERA S. GIOVANNI ADDOLORATA",
+      "reason": "Azienda ospedaliera, universitaria o IRCCS: fuori dal perimetro delle ASL."
+    },
+    {
+      "centralCode": "030452265000005",
+      "registryName": "LAZIO CREA SPA CENTRALE PAGAMENTI PER FONDAZIONE PTV POLICLINICO TOR VERGATA",
+      "reason": "Azienda ospedaliera, universitaria o IRCCS: fuori dal perimetro delle ASL."
+    },
+    {
+      "centralCode": "030452265000006",
+      "registryName": "LAZIO CREA SPA CENTRALE PAGAMENTI PER AZIENDA OSPEDALIERA UNIVERSITARIA POLICLINICO TOR VERGATA",
+      "reason": "Azienda ospedaliera, universitaria o IRCCS: fuori dal perimetro delle ASL."
+    },
+    {
+      "centralCode": "030452265000007",
+      "registryName": "LAZIO CREA SPA CENTRALE PAGAMENTI PER AZIENDA OSPEDALIERA SAN CAMILLO - FORLANINI",
+      "reason": "Azienda ospedaliera, universitaria o IRCCS: fuori dal perimetro delle ASL."
+    },
+    {
+      "centralCode": "030452265000008",
+      "registryName": "LAZIO CREA SPA CENTRALE PAGAMENTI PER AZIENDA POLICLINICO UMBERTO PRIMO",
+      "reason": "Azienda ospedaliera, universitaria o IRCCS: fuori dal perimetro delle ASL."
+    },
+    {
+      "centralCode": "030452265000024",
+      "registryName": "LAZIO CREA SPA CENTRALE PAGAMENTI PER IRCCS - ISTITUTI FISIOTERAPICI OSPITALIERI",
+      "reason": "Azienda ospedaliera, universitaria o IRCCS: fuori dal perimetro delle ASL."
+    },
+    {
+      "centralCode": "030452265000025",
+      "registryName": "LAZIO CREA SPA CENTRALE PAGAMENTI PER I.R.C.C.S. L. SPALLANZANI",
+      "reason": "Azienda ospedaliera, universitaria o IRCCS: fuori dal perimetro delle ASL."
+    }
+  ]
+}

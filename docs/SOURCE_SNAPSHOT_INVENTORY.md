@@ -22,11 +22,11 @@ workflow scrive su `main`.
 
 ## Riepilogo
 
-- Artefatti nel registro: 148
+- Artefatti nel registro: 149
 - PR automatica: 11 (data bot, branch `automation/data/*`, PR)
 - solo rilevamento: 3 (controlla l'upstream, non pubblica)
 - invalidazione cache: 3 (invalida tag, non tocca gli snapshot)
-- manuale: 131 (PR umana dopo revisione)
+- manuale: 132 (PR umana dopo revisione)
 
 ## Rollback per modo
 
@@ -191,6 +191,7 @@ La revisione e il merge restano umani.
 | `ex-ilva-ambiente` | non dichiarato nello snapshot | 2026-11-30 | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 scripts/etl/ex_ilva_ambiente.py --check` |
 | `ex-ilva-costi-pubblici` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_ex_ilva_receipt` |
 | `manovra-2027-riepilogo` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_manovra_2027_receipt` |
+| `siope-ssn-centrali` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_siope_ssn_centrali_receipt` |
 
 ## Prossimo passo
 

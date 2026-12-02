@@ -147,6 +147,9 @@ Per un singolo ente il modello usa i filtri `query` (nome) o `code`: `siope_comu
 pagamenti dell'anno del Comune trovato (un nome esatto risponde da solo, "Roma" è Roma Capitale; altrimenti al massimo 10, prima i nomi che iniziano con la parola e i più popolosi), mentre
 `siope_asl`, `siope_province`, `siope_regioni` e `siope_citta_metropolitane` aggiungono
 `entityTotals` con il totale annuo dell'ente. Alla chat arrivano in euro, senza le righe mensili.
+Per le ASL di Lazio e Campania arrivano anche i pagamenti della centrale regionale
+(`centralPayments`, dal payload `siope-ssn-centrali` in `dvns_snapshots`): la quota attribuita
+all'ASL e, negli anni chiusi, il totale noto; la gestione unica non ripartita resta un avviso.
 
 Quando nessun dataset copre la domanda, il modello restituisce un piano vuoto senza chiarimento e il
 server risponde in modo deterministico: «La chat non consulta ancora questi dati», con le pagine del

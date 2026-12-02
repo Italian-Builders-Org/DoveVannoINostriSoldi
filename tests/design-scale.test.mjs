@@ -25,8 +25,10 @@ async function modules(dir = root) {
   return found;
 }
 
-const files = (await modules()).filter((file) => !EXEMPT.has(path.relative(root, file)));
-const sources = await Promise.all(files.map(async (file) => [path.relative(root, file), await readFile(file, "utf8")]));
+// Relative paths with "/" on every system, as EXEMPT and the failure messages write them.
+const relative = (file) => path.relative(root, file).split(path.sep).join("/");
+const files = (await modules()).filter((file) => !EXEMPT.has(relative(file)));
+const sources = await Promise.all(files.map(async (file) => [relative(file), await readFile(file, "utf8")]));
 
 function rules(css) {
   return [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((match) => ({ selector: match[1].trim(), body: match[2] }));

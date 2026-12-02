@@ -227,6 +227,38 @@ def normalized_vendor(name: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def canonical_cpv(entries: dict[str, tuple[str, str]]) -> dict[str, tuple[str, str]]:
+    """Give every CIG the full CPV code (with check digit) and its official label.
+
+    Some ANAC rows carry the bare eight digits and no description ("48218000",
+    ""), others the full form ("48218000-9", "PACCHETTI ..."). Both are the same
+    code: the bare form joins the full one seen in the same source. A bare code
+    with no full form, two different check digits, or a malformed code stop the
+    run instead of publishing a code the contract cannot verify.
+    """
+    full: dict[str, str] = {}
+    labels: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    for code, label in entries.values():
+        match = re.fullmatch(r"(\d{8})(?:-(\d))?", code)
+        if match is None:
+            raise LicenceError(f"ANAC: codice CPV non valido {code!r}")
+        if match.group(2) is None:
+            continue
+        if full.setdefault(match.group(1), code) != code:
+            raise LicenceError(f"ANAC: cifre di controllo diverse per il CPV {match.group(1)}")
+        if label:
+            labels[code][label] += 1
+    result: dict[str, tuple[str, str]] = {}
+    for cig, (code, _label) in entries.items():
+        canonical = full.get(code[:8])
+        if canonical is None:
+            raise LicenceError(f"ANAC: CPV {code} senza forma completa nella fonte")
+        names = labels.get(canonical)
+        label = sorted(names.items(), key=lambda item: (-item[1], item[0]))[0][0] if names else ""
+        result[cig] = (canonical, label)
+    return result
+
+
 def anac_division(spec: dict[str, Any], ipa_names: dict[str, str]) -> dict[str, Any]:
     division = spec["anac"]["cpvDivision"]
     cpv_meta = verify_shards(CPV_DIR)
@@ -238,6 +270,7 @@ def anac_division(spec: dict[str, Any], ipa_names: dict[str, str]) -> dict[str, 
                 code = procedure["rawCode"]
                 if code.startswith(division):
                     cpv_by_cig[procedure["cig"]] = (code, procedure["description"])
+    cpv_by_cig = canonical_cpv(cpv_by_cig)
     by_code: dict[str, dict[str, Any]] = {}
     by_entity: dict[str, dict[str, int]] = {}
     vendor_totals: dict[str, dict[str, int]] = {}

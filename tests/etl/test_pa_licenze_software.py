@@ -183,3 +183,30 @@ class SourceLockTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CpvCodeTests(unittest.TestCase):
+    """ANAC rows may carry the CPV without its check digit and without a label."""
+
+    def test_a_code_without_check_digit_joins_its_full_code_and_label(self) -> None:
+        found = etl.canonical_cpv({
+            "A": ("48218000-9", "PACCHETTI SOFTWARE PER LA GESTIONE DI LICENZE"),
+            "B": ("48218000", ""),
+            "C": ("48000000", ""),
+            "D": ("48000000-8", "PACCHETTI SOFTWARE E SISTEMI DI INFORMAZIONE"),
+        })
+        self.assertEqual(found["B"], ("48218000-9", "PACCHETTI SOFTWARE PER LA GESTIONE DI LICENZE"))
+        self.assertEqual(found["C"], ("48000000-8", "PACCHETTI SOFTWARE E SISTEMI DI INFORMAZIONE"))
+        self.assertEqual(found["A"], ("48218000-9", "PACCHETTI SOFTWARE PER LA GESTIONE DI LICENZE"))
+
+    def test_a_code_without_any_full_form_blocks_publication(self) -> None:
+        with self.assertRaises(etl.LicenceError):
+            etl.canonical_cpv({"A": ("48611000", "")})
+
+    def test_conflicting_check_digits_block_publication(self) -> None:
+        with self.assertRaises(etl.LicenceError):
+            etl.canonical_cpv({"A": ("48218000-9", "X"), "B": ("48218000-1", "X")})
+
+    def test_a_malformed_code_blocks_publication(self) -> None:
+        with self.assertRaises(etl.LicenceError):
+            etl.canonical_cpv({"A": ("4821A000-9", "X")})

@@ -150,10 +150,8 @@ test("site.ts exports the expected social and coffee URLs", async () => {
   assert.deepEqual(
     SOCIAL_LINKS.map((link) => [link.id, link.href]),
     [
-      ["threads", "https://www.threads.com/@dovevannoinostrisoldi"],
       ["facebook", "https://www.facebook.com/profile.php?id=61593922084084"],
       ["instagram", "https://www.instagram.com/dovevannoinostrisoldi/"],
-      ["tiktok", "https://www.tiktok.com/@dvn_soldi"],
       ["x", "https://x.com/DVNSoldi"],
     ],
   );

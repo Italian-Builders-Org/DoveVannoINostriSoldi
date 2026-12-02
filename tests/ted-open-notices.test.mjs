@@ -11,8 +11,15 @@ const {
 } = await import("../src/lib/ted-open-notices.ts");
 
 test("open status requires a published deadline on or after today", () => {
-  assert.equal(isTedOpenDeadlineStillValid("2026-12-01"), true);
+  // A fixed reference day: a literal date read against the real clock expires and breaks the suite.
+  const asOf = new Date("2026-12-01T10:00:00Z");
+  assert.equal(isTedOpenDeadlineStillValid("2026-12-01", asOf), true, "the deadline day itself is still open");
+  assert.equal(isTedOpenDeadlineStillValid("2026-12-02", asOf), true);
+  assert.equal(isTedOpenDeadlineStillValid("2026-11-30", asOf), false);
   assert.equal(isTedOpenDeadlineStillValid("2020-01-01"), false);
+  // Without a reference day the function reads today's date.
+  const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+  assert.equal(isTedOpenDeadlineStillValid(tomorrow), true);
 });
 
 test("TED open notices expose nature, deadline and official URL", async () => {

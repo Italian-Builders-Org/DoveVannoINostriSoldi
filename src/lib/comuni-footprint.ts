@@ -26,6 +26,7 @@ import {
   type ComuniSchoolServices,
 } from "@/lib/mim-school-services-municipal";
 import { anacOperatorPageHref, comuniTopOperators } from "@/lib/anac-operator-link";
+import { loadAnacEntityNationalRefs } from "@/lib/data/anac-entity-operator-refs";
 import { municipalitySnapshotEntity } from "@/lib/municipality-snapshot-entity";
 import {
   getSiopeMunicipalityDetailByIpaCode,
@@ -203,11 +204,16 @@ async function loadAnacOverview(profile: MunicipalityFinancialProfile): Promise<
   const appaltiHref = `/enti/${encodeURIComponent(profile.identifiers.codiceIpa)}/appalti` as const;
   // Offline shard read only: live IPA verification is unnecessary here and would
   // hide missing NFT shards behind unrelated network errors.
-  const state = await loadAnacEntityProcurementPage({
-    codiceIpa: profile.identifiers.codiceIpa,
-    currentEntityCf: profile.identifiers.taxCode,
-    verifyLiveFiscalCode: false,
-  });
+  const [state, nationalRefs] = await Promise.all([
+    loadAnacEntityProcurementPage({
+      codiceIpa: profile.identifiers.codiceIpa,
+      currentEntityCf: profile.identifiers.taxCode,
+      verifyLiveFiscalCode: false,
+    }),
+    // Operators carry refs numbered inside this entity; only the verified
+    // crosswalk turns them into national refs for /appalti/operatori links.
+    loadAnacEntityNationalRefs(profile.identifiers.codiceIpa),
+  ]);
   if (state.status !== "available") {
     return { status: "unavailable", message: state.message };
   }
@@ -221,7 +227,7 @@ async function loadAnacOverview(profile: MunicipalityFinancialProfile): Promise<
     topOperators: comuniTopOperators(operators, 5).map((operator) => ({
       ref: operator.ref,
       name: operator.name,
-      href: anacOperatorPageHref(operator.ref),
+      href: anacOperatorPageHref(nationalRefs.get(operator.ref) ?? ""),
       awardCount: operator.awardCount,
       attributedValueLabel: decimalEuroLabel(operator.attributedValue),
     })),

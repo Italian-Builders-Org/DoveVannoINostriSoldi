@@ -15,4 +15,3 @@ Ogni file è una copia ridimensionata (al massimo 256 px) del file ufficiale sca
 | Lega | `lega.png` | Lega per Salvini Premier | File 2022, pubblicato nel sito ufficiale | [legaonline.it](https://legaonline.it/) | `af363325e38b…` |
 | MoVimento 5 Stelle | `movimento-5-stelle.png` | MoVimento 5 Stelle | Simbolo 2050, file 2021 | [www.movimento5stelle.eu](https://www.movimento5stelle.eu/) | `31eaf8686b8e…` |
 | Partito Democratico | `partito-democratico.png` | Nicola Storto / Associazione Partito Democratico; archivio Wikipedia | Simbolo elettorale 2007 | [it.wikipedia.org](https://it.wikipedia.org/wiki/File:Partito_Democratico_-_Logo_elettorale.svg) | `2206f4f3852a…` |
-

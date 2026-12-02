@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "documentPath": "src/data/generated/dvns-index.json",
-  "codeSha": "a30671bf5389faa97d476c3edc4a51db7c30c0e5",
-  "sourceSha256": "21920ceaefcc5cf88f33c51459f9f23daff735b57de10f0ada479d7e2f3298ba",
-  "sourceBytes": 1998743,
+  "codeSha": "5c083c16188b0375bad23f656b5f5b2b5a36ad05",
+  "sourceSha256": "dccbb9dd2f9800b101de0b97ad2921a7578fa28b6d27bc591b32e7555b7be61c",
+  "sourceBytes": 1997937,
   "version": "2026.3",
   "ranked": 6390
 }

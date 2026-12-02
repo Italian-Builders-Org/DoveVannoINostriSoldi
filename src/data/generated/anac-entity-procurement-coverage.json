@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "dataset": "anac-entity-procurement-coverage",
   "distributionKind": "full-snapshot",
-  "observedAt": "2026-08-30T00:00:00Z",
+  "observedAt": "2026-08-30T21:30:00Z",
   "generatedAt": "2026-12-02T22:00:00Z",
   "scope": {
     "cohort": "cig-2025-full",

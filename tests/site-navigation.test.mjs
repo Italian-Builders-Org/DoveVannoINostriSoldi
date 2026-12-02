@@ -317,12 +317,16 @@ test("the header does not stack a second search box above the /cerca form", asyn
   assert.match(navigation, /pathname === "\/cerca" \? null : <HeaderSearch \/>/);
 });
 
-test("phones keep a compact wordmark next to the mark when the full name is hidden", async () => {
+test("the header shows the DVNS acronym next to a smaller mark at every width", async () => {
   const navigation = await readFile(new URL("../src/components/navigation.tsx", import.meta.url), "utf8");
-  assert.match(navigation, /className="brand-short" aria-hidden="true">DVNS</);
-  // Full name hidden at ≤460px, short wordmark shown only there.
-  assert.match(globalsCss, /@media \(max-width: 460px\) \{[\s\S]*?\.brand-text \{ display: none; \}[\s\S]*?\.brand-short \{ display: block;/);
-  assert.match(globalsCss, /\.brand-short \{[^}]*display: none;/);
+  // One wordmark: the acronym, while the link keeps the full name for screen readers.
+  assert.match(navigation, /<span className="brand-text"><strong>DVNS<\/strong><\/span>/);
+  assert.match(navigation, /aria-label="Dove vanno i nostri soldi, home"/);
+  assert.doesNotMatch(navigation, /brand-short|<strong>Dove vanno i nostri soldi\?<\/strong>/);
+  assert.doesNotMatch(globalsCss, /\.brand-short/);
+  assert.match(navigation, /<BrandMark className="brand-mark" size=\{38\} \/>/);
+  assert.match(globalsCss, /\.brand-mark \{[^}]*width: 38px;[^}]*height: 38px;/);
+  assert.match(globalsCss, /@media \(max-width: 620px\) \{[\s\S]*?\.brand-mark \{ width: 34px; height: 34px; \}/);
 });
 
 test("the footer lists GitHub once, as a plain service link", async () => {

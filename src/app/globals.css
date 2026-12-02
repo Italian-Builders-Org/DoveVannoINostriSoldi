@@ -195,8 +195,8 @@ nav li a { text-decoration: none; }
 .brand:hover { color: inherit; }
 .brand-mark {
   display: block;
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   aspect-ratio: 1 / 1;
   object-fit: contain;
   flex: none;
@@ -210,12 +210,9 @@ nav li a { text-decoration: none; }
   font-family: var(--font-heading);
   font-size: var(--text-2xl);
   font-weight: 600;
-  letter-spacing: -.02em;
+  letter-spacing: .02em;
   line-height: 1.1;
 }
-
-/* Phones only (see the 460px query): the full name does not fit. */
-.brand-short { display: none; font-family: var(--font-heading); font-size: var(--text-lg); font-weight: 600; letter-spacing: .02em; line-height: 1; white-space: nowrap; }
 
 .header-spacer { flex: 1 1 0; min-width: 0; }
 
@@ -1305,7 +1302,7 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 @media (max-width: 620px) {
   :root { --gutter: 14px; }
   body { font-size: var(--text-md); }
-  .brand-mark { width: 38px; height: 38px; }
+  .brand-mark { width: 34px; height: 34px; }
   .brand-text strong { font-size: var(--text-xl); }
   .header-action { padding-inline: 12px; }
   /* GitHub moves into the menu (navigation-tools) to free a header slot. */
@@ -1316,11 +1313,6 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   .stat-strip > div:last-child { border-bottom: 0; }
   .stat-strip dd,
   .stat-strip .stat-value { font-size: var(--text-2xl); }
-}
-
-@media (max-width: 460px) {
-  .brand-text { display: none; }
-  .brand-short { display: block; }
 }
 
 /* The publication ticker stays one 44px line at every width, so the sticky

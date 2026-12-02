@@ -258,9 +258,8 @@ function NavigationContent({ pathname, currentSearch, announcements }: Navigatio
             <Icon name="menu" size={22} />
           </button>
           <IntentLink href="/" className="brand" aria-label="Dove vanno i nostri soldi, home">
-            <BrandMark className="brand-mark" size={44} />
-            <span className="brand-text"><strong>Dove vanno i nostri soldi?</strong></span>
-            <span className="brand-short" aria-hidden="true">DVNS</span>
+            <BrandMark className="brand-mark" size={38} />
+            <span className="brand-text"><strong>DVNS</strong></span>
           </IntentLink>
           <span className="header-spacer" />
           <nav className="home-header-links" aria-label="Sezioni del sito">

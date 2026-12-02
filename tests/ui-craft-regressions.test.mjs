@@ -239,10 +239,8 @@ test("the narrow mobile header never collapses the wordmark into a text column",
     source("../src/components/navigation.tsx"),
   ]);
 
-  assert.match(
-    globalsCss,
-    /@media \(max-width: 460px\) \{[\s\S]*?\.brand-text \{ display: none; \}[\s\S]*?\}/,
-  );
+  // The acronym is short enough for every width: it is never hidden on phones.
+  assert.doesNotMatch(globalsCss, /\.brand-text \{ display: none; \}/);
   assert.match(navigation, /className="brand" aria-label="Dove vanno i nostri soldi, home"/);
 });
 

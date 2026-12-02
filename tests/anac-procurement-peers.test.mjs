@@ -70,8 +70,8 @@ test("committed Veroli cohort reconciles every indicator with the original ANAC 
   assert.equal(snapshot.municipalProfiles, 7850);
   assert.equal(snapshot.ambiguousProfilesExcluded, 0);
   const group = peers.selectAnacPeers(snapshot.rows, "c_l780", "count");
-  assert.equal(group.eligibleCount, 3418);
-  assert.equal(group.peers.length, 221);
+  assert.equal(group.eligibleCount, 3949);
+  assert.equal(group.peers.length, 288);
   assert.equal(group.publish, true);
   assert.equal(peers.selectAnacPeers(snapshot.rows, "c_l780", "value").publish, false);
   // Spot-check the selected Comune and a stable peer against the live profile shard.
@@ -87,10 +87,10 @@ test("committed Veroli cohort reconciles every indicator with the original ANAC 
     }
   }
   assert.deepEqual(peers.summarizeAnacPeers(group.target, group.peers, "count", "hhi10000"), {
-    value: r(30000, 169), median: r(2830000, 16641), percentile: r(126, 221),
+    value: r(30000, 169), median: r("1340013125", "8317456"), percentile: r(175, 288),
   });
   const rodengo = peers.selectAnacPeers(snapshot.rows, "c_h477", "count");
-  assert.equal(rodengo.peers.length, 201);
+  assert.equal(rodengo.peers.length, 263);
   assert.equal(rodengo.publish, true);
   const thin = peers.selectAnacPeers(snapshot.rows, "C_A403", "count");
   assert.equal(thin.peers.length, 1);

@@ -17,8 +17,6 @@ import { ArtifactCache, artifactFingerprint } from "@/lib/data/artifact-cache";
 // A missing link is acceptable; a link to another company is not.
 
 const ARTIFACT = "src/data/generated/anac-entity-operator-refs";
-const PROFILES_META = "src/data/generated/anac-entity-procurement-page/meta.json";
-const INDEX_META = "src/data/generated/anac-operator-awards-index/meta.json";
 const SHA256 = /^[a-f0-9]{64}$/;
 const PREFIX = /^[a-f0-9]{2}$/;
 const CODE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/;
@@ -124,9 +122,16 @@ export async function loadAnacEntityNationalRefs(
 ): Promise<ReadonlyMap<string, string>> {
   const code = codiceIpa.trim();
   if (!CODE.test(code)) return EMPTY;
-  const root = resolve(options.rootDirectory ?? process.cwd());
+  // Literal path segments let the bundler trace exactly these files; a
+  // computed root (resolve(x) then join(root, constant)) traces the repository.
+  const base = options.rootDirectory ?? process.cwd();
+  const refsRoot = resolve(base, "src/data/generated/anac-entity-operator-refs");
   try {
-    const metaPaths = [join(root, ARTIFACT, "meta.json"), join(root, PROFILES_META), join(root, INDEX_META)];
+    const metaPaths = [
+      resolve(base, "src/data/generated/anac-entity-operator-refs/meta.json"),
+      resolve(base, "src/data/generated/anac-entity-procurement-page/meta.json"),
+      resolve(base, "src/data/generated/anac-operator-awards-index/meta.json"),
+    ];
     const metaKey = artifactFingerprint(metaPaths);
     let meta = metaCache.get(metaKey);
     if (!meta) {
@@ -139,7 +144,7 @@ export async function loadAnacEntityNationalRefs(
     if (!PREFIX.test(prefix)) return EMPTY;
     const entry = meta.shards[Number.parseInt(prefix, 16)];
     if (!entry.entities) return EMPTY;
-    const shardPath = join(root, entry.path);
+    const shardPath = join(refsRoot, "entities", `${entry.id}.jsonl.gz`);
     const shardKey = `${artifactFingerprint([shardPath])}\u001f${entry.sha256}`;
     let shard = shardCache.get(shardKey);
     if (!shard) {

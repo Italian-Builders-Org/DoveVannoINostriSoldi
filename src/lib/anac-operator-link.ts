@@ -1,5 +1,9 @@
-import { isAnacOperatorRef } from "@/lib/data/anac-operator-awards-index";
 import { sortOperatorsForConcentration, type AnacEntityProcurementPageRecord } from "@/lib/data/anac-entity-procurement-page";
+
+// Same rule as isAnacOperatorRef in anac-operator-awards-index. Not imported:
+// that module traces the 24 MB national search index into every page that
+// renders a link (entity and Comune pages must stay without it).
+const NATIONAL_OPERATOR_REF = /^op-[0-9]{8}$/;
 
 /**
  * Link to the national operator page, only for a national ref (op-00000001).
@@ -8,7 +12,7 @@ import { sortOperatorsForConcentration, type AnacEntityProcurementPageRecord } f
  * link instead of one that always ends on «Operatore non trovato».
  */
 export function anacOperatorPageHref(ref: string): `/appalti/operatori/${string}` | null {
-  return isAnacOperatorRef(ref) ? `/appalti/operatori/${ref}` : null;
+  return NATIONAL_OPERATOR_REF.test(ref) ? `/appalti/operatori/${ref}` : null;
 }
 
 /**

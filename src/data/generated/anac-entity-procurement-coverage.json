@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "dataset": "anac-entity-procurement-coverage",
   "distributionKind": "full-snapshot",
-  "observedAt": "2026-08-30T21:30:00Z",
-  "generatedAt": "2026-08-30T22:03:55Z",
+  "observedAt": "2026-08-30T00:00:00Z",
+  "generatedAt": "2026-12-02T22:00:00Z",
   "scope": {
     "cohort": "cig-2025-full",
     "publicationMonths": [
@@ -321,11 +321,11 @@
       "datasetPageUrl": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
       "datasetLegacyUuid": "d7ae6177-907f-4f3a-9773-20eafeccbd37",
       "resourceUrl": "https://dati.anticorruzione.it/opendata/download/dataset/stazioni-appaltanti/filesystem/stazioni-appaltanti_csv.zip",
-      "sourceLastModified": "2026-08-06T07:31:40Z",
-      "assetObservedAt": "2026-08-30T21:30:00Z",
+      "sourceLastModified": "2026-11-03T14:08:05Z",
+      "assetObservedAt": "2026-12-02T21:30:00Z",
       "archiveBytes": 3131101,
       "catalogMetadataModifiedAt": "2020-07-20",
-      "archiveSha256": "b6cc397086747d7ec093df95b4a50cda7cffed6c4f6b698a9d17f6e33cd38240",
+      "archiveSha256": "50a3ac9f77d74620313f35294ee70c9a516ef26f9c8a1eacee4a655c8a7154a6",
       "member": {
         "name": "stazioni-appaltanti_csv.csv",
         "bytes": 12945255,
@@ -442,11 +442,11 @@
         "2026-08-30T21:30:00Z",
         "2026-08-30T21:30:00Z"
       ],
-      "stations": "2026-08-30T21:30:00Z"
+      "stations": "2026-12-02T21:30:00Z"
     },
     "sourceSpec": {
       "path": "scripts/etl/specs/anac-entity-procurement.source.json",
-      "sha256": "83ad261f83e7b4ff50bdfe95581cc99f4a07f2a4e43708f4f079aceaf218825d"
+      "sha256": "e57cf98397f5dfc217ea9a952877f6163b350a3cd2ba5bc843d7fc00acdd2f74"
     },
     "parentSpec": {
       "path": "scripts/etl/specs/anac-awardees.source.json",
@@ -491,15 +491,15 @@
       "lotAmount:positive-exact-cent": 1424141,
       "lotAmount:positive-subcent": 21527,
       "lotAmount:conflicting": 0,
-      "identity:resolved": 1038129,
-      "identity:unresolved": 415789,
+      "identity:resolved": 1451871,
+      "identity:unresolved": 2047,
       "identity:conflict": 0
     },
     "identity": {
-      "resolved": 1038129,
-      "unresolved": 415789,
+      "resolved": 1451871,
+      "unresolved": 2047,
       "conflict": 0,
-      "via:ausa-and-cf": 1038128,
+      "via:ausa-and-cf": 1451870,
       "via:ausa-only": 0,
       "via:cf-fallback": 1,
       "via:missing-both": 224,
@@ -513,7 +513,7 @@
       "via:registry-cf-nonstandard": 1141,
       "via:ausa-without-entity-cf": 0,
       "via:publication-date-unusable": 0,
-      "via:ausa-outside-registry-interval": 414423,
+      "via:ausa-outside-registry-interval": 681,
       "via:cf-no-active-station": 1
     },
     "awards": {
@@ -622,7 +622,7 @@
     "awardeePairsOutOfCohort": 3549711,
     "awardeePairsWithoutAward": 156
   },
-  "sourceSpecSha256": "83ad261f83e7b4ff50bdfe95581cc99f4a07f2a4e43708f4f079aceaf218825d",
+  "sourceSpecSha256": "e57cf98397f5dfc217ea9a952877f6163b350a3cd2ba5bc843d7fc00acdd2f74",
   "limitations": [
     "full-snapshot cross-temporal: CIG, aggiudicazioni e aggiudicatari non sono una fotografia sincronizzata",
     "nationalPopulationClaim non-asserted: il risultato non è una copertura nazionale corrente",

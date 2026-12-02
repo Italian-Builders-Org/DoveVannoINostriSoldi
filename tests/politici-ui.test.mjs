@@ -122,8 +122,9 @@ test("atlas: legislative acts define «arrivate in fondo» from the official leg
 test("atlas: local foto and simboli proxies skip the next/image optimizer", async () => {
   const image = await read("src/app/politici/atlas-image.tsx");
   const symbol = await read("src/app/politici/atlas-symbol.tsx");
-  assert.match(image, /unoptimized=\{src\.startsWith\("\/politici\/foto\/"\) \|\| src\.startsWith\("\/politici\/simboli\/"\)\}/);
-  assert.match(symbol, /\/politici\/simboli\//);
+  assert.match(image, /unoptimized=\{src\.startsWith\("\/politici\/foto\/"\) \|\| src\.startsWith\("\/politici\/simboli\/"\) \|\| src\.startsWith\("\/politici-simboli\/"\)\}/);
+  // Symbols are committed copies served as static files, not fetched from party sites.
+  assert.match(symbol, /src=\{symbol \? symbol\.localPath : null\}/);
   assert.match(graph, /Apri la vista eurodeputati/);
 });
 

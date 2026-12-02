@@ -534,7 +534,7 @@ const datasetDescriptors: DatasetDescriptorInput[] = [
       references: [],
     },
   },
-  { id: "siope_asl", title: "SIOPE · pagamenti delle ASL", summary: "Movimenti mensili di cassa SIOPE delle aziende sanitarie locali 2024–2026, con voci del comparto SAN e join IPA esatto.", sourceIds: ["siope", "ipa"], customSources: nonMunicipalSiopeSources, freshness: "snapshot", publicationCadence: "manuale", filters: ["year", "region", "code", "query", "limit", "offset", "cursor"], caveat: "Solo enti di tipo ASL nel registro SIOPE, non tutti gli enti del SSN. Pagamenti di cassa, distinti dal conto economico OpenBDAP; nessuna somma tra i due perimetri. Il 2026 è parziale.",
+  { id: "siope_asl", title: "SIOPE · pagamenti delle ASL", summary: "Movimenti mensili di cassa SIOPE delle aziende sanitarie locali 2024–2026, con voci del comparto SAN e join IPA esatto.", sourceIds: ["siope", "ipa"], customSources: nonMunicipalSiopeSources, freshness: "snapshot", publicationCadence: "manuale", filters: ["year", "region", "code", "query", "limit", "offset", "cursor"], caveat: "Solo enti di tipo ASL nel registro SIOPE, non tutti gli enti del SSN. Pagamenti di cassa, distinti dal conto economico OpenBDAP; nessuna somma tra i due perimetri. Il 2026 è parziale. In Lazio la centrale LAZIOcrea paga gran parte dei fornitori delle ASL da enti SIOPE propri e in Campania SO.RE.SA. paga le aziende sanitarie da un’unica gestione regionale: con query o code, entityTotals aggiunge centralPayments (quota attribuita all’ASL e gestione unica non ripartita).",
     publicMetadata: {
       period: [
         "Snapshot acquisito il 2026-09-07: anni serviti 2024, 2025 e 2026.",

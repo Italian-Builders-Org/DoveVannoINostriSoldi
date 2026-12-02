@@ -293,6 +293,9 @@
   padding: var(--space-4);
 }
 .singlePaymentSummary { grid-template-columns: minmax(0, 1fr); }
+.centralPayments { margin-top: var(--space-5); }
+.centralPayments h3 { margin: 0 0 var(--space-2); }
+.centralSummary { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 .paymentSummary > div + div { border-left: 1px solid var(--color-divider); }
 
 .paymentSummary dt {

@@ -56,6 +56,18 @@ function jsonSafe<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
+/**
+ * ASL paid in part by a regional payment centre (LAZIOcrea, SO.RE.SA.): the
+ * yearly total gains what the centre paid for it. Without the snapshot the
+ * answer keeps the ASL total alone, as before.
+ */
+async function withCentralPayments<T extends { entities: readonly { codiceIpa: string; year: number | null; status: string; amountCents: number | null }[]; caveat: string }>(entityType: string, totals: T): Promise<T> {
+  if (entityType !== "ASL" || totals.entities.length === 0) return totals;
+  const [{ loadSsnCentrali }, { withAslCentralPayments }] = await Promise.all([import("@/lib/siope-ssn-centrali-store"), import("@/lib/siope-ssn-centrali")]);
+  const snapshot = await loadSsnCentrali().catch(() => null);
+  return snapshot ? { ...totals, ...withAslCentralPayments(totals, snapshot) } as T : totals;
+}
+
 export async function queryPublicDataset(
   query: DatasetQuery,
   /**
@@ -192,7 +204,7 @@ export async function queryPublicDataset(
       const entityType = ({ siope_asl: "ASL", siope_province: "PROVINCIA", siope_regioni: "REGIONE", siope_citta_metropolitane: "CITTA_METROP", siope_inventario_enti: null } as const)[query.dataset];
       if (named && entityType && options.entitySummary) {
         const { entityTotalsForQuery } = await import("@/lib/siope-nonmunicipal");
-        const entityTotals = entityTotalsForQuery({ type: entityType, code: query.code, query: query.query, year: query.year });
+        const entityTotals = await withCentralPayments(entityType, entityTotalsForQuery({ type: entityType, code: query.code, query: query.query, year: query.year }));
         if (entityTotals.matched > 0) {
           return jsonSafe({ dataset: { id: canonicalDatasetId[query.dataset] }, query: { year: query.year ?? null, region: equals.region ?? null, code: query.code ?? null, q: query.query ?? null }, entityTotals });
         }
@@ -214,12 +226,12 @@ export async function queryPublicDataset(
       const { entityTotalsForQuery } = await import("@/lib/siope-nonmunicipal");
       return jsonSafe({
         ...selected,
-        entityTotals: entityTotalsForQuery({
+        entityTotals: await withCentralPayments(entityType, entityTotalsForQuery({
           type: entityType,
           code: query.code,
           query: query.query,
           year: query.year,
-        }),
+        })),
       });
     }
     case "siope_entrate_comuni": {

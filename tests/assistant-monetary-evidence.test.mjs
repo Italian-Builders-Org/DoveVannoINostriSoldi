@@ -191,3 +191,18 @@ test('payments and receipts of one city fit together in the chat evidence budget
   assert.equal(typeof projected.municipalities[0].totalEuros, 'string');
   assert.ok(projected.municipalities[0].titles.every((title) => title.amountCents === undefined && typeof title.amountEuros === 'string'));
 });
+
+test('ASL centre payments reach the chat in euros, never as cents', () => {
+  const projected = projectChatEvidence({ dataset: 'siope_asl', query: 'Roma 1', year: 2024 }, {
+    rows: [{ x: 1 }],
+    entityTotals: { matched: 1, caveat: 'Totale annuo (amountCents, in centesimi). centralPayments: attributedCents e knownTotalCents.', entities: [{
+      entityName: 'AZIENDA SANITARIA LOCALE ROMA 1', codiceIpa: 'aslrm', year: 2024, status: 'available', amountCents: 71074367700, topTitles: [],
+      centralPayments: { attributedCents: 176527959354, attributedMonths: [2, 3], payer: 'LAZIO CREA', knownTotalCents: 247602327054, pooled: [{ name: 'GESTIONE', region: 'Lazio', amountCents: 57010967419, note: 'n' }] },
+    }] },
+  });
+  const central = projected.entityTotals.entities[0].centralPayments;
+  assert.equal(central.attributedEuros, '1765279593.54');
+  assert.equal(central.knownTotalEuros, '2476023270.54');
+  assert.equal(central.pooled[0].amountEuros, '570109674.19');
+  assert.ok(!JSON.stringify(projected.entityTotals).includes('Cents'), JSON.stringify(projected.entityTotals));
+});

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "documentPath": "src/data/generated/pa-licenze-software.json",
-  "codeSha": "e53aa3eccde57b81574458a1dc005f7503462698",
-  "sourceSha256": "0de0841cddcef0c6006cdcffcdfd9d43ac57483adc73eabe88a768a1031c85d8",
-  "sourceBytes": 23232,
+  "codeSha": "f9ded99f2f8e6d7f0fb834658c35e2f9a966e6fd",
+  "sourceSha256": "4986ab2352dcc32a6541d7a754de3552be751e8c82659a0b6c91f116874977fd",
+  "sourceBytes": 23317,
   "consipYears": [
     2024,
     2025,

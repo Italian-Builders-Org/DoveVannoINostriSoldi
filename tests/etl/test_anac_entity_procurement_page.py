@@ -316,10 +316,10 @@ class AnacEntityProcurementPageTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             specification = self._ipa_artifact(root, [{"codiceIpa": "c_f205", "codiceFiscaleEnte": "01199250158"}])
-            meta = json.loads((root / "meta.json").read_text())
+            meta = json.loads((root / "meta.json").read_text(encoding="utf-8"))
             meta["coverage"]["linkedEntityProfiles"] = 2
             meta["coverage"]["ipaRowsWithUniqueValidTaxCode"] = 2
-            (root / "meta.json").write_text(json.dumps(meta))
+            (root / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
             with self.assertRaisesRegex(MODULE.ContractError, "crosswalk"):
                 MODULE.ipa_from_artifact(root, specification)
 

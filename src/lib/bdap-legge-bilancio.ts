@@ -72,6 +72,7 @@ type CkanResource = {
 
 type PackageSearchResponse = {
   success?: boolean;
+  error?: { message?: unknown };
   result?: {
     results?: CkanPackage[];
   };
@@ -307,7 +308,18 @@ export async function discoverBudgetLawMissionDataset(
     }
     throw error;
   }
-  if (!payload.success || !Array.isArray(payload.result?.results)) {
+  // A CKAN action error ({success:false, error:{message}}) means the search
+  // service itself failed: on 3 Dec 2026 OpenBDAP answered "Dato non trovato"
+  // to every query. Serve the verified snapshot then. A dataset really
+  // withdrawn answers success:true with no results and stays fail-closed below,
+  // as does any other malformed payload.
+  const actionError = payload.error?.message;
+  if (payload.success === false && typeof actionError === "string" && actionError.trim()) {
+    throw new BudgetLawSourceTemporarilyUnavailableError(
+      `OpenBDAP package_search temporaneamente non disponibile: ${actionError.trim()}`,
+    );
+  }
+  if (payload.success !== true || !Array.isArray(payload.result?.results)) {
     throw new Error("Risposta package_search OpenBDAP non valida");
   }
 

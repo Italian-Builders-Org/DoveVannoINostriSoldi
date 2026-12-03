@@ -11,7 +11,7 @@ async function search(page, query) {
     page.keyboard.press("Enter"),
   ]);
   assert.equal(new URL(page.url()).searchParams.get("q"), query);
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
 }
 
 export async function inspectTedNotices(page) {
@@ -62,5 +62,5 @@ export async function inspectTedNotices(page) {
   await page.goto(new URL("/appalti/ted?cursor=invalid", page.url()).href, { waitUntil: "networkidle0" });
   assert.match(await page.$eval('main [role="alert"]', (node) => node.textContent), /primi avvisi/);
   assert.equal(await page.$$eval(notices, (rows) => rows.length), 25);
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
 }

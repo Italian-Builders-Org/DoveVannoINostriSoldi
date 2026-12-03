@@ -20,7 +20,7 @@ try {
         assert.equal(await page.$eval("#anac-award-year", (el) => el.value), "2025");
         assert.match(await page.$eval("#award-year-coverage", (el) => el.textContent), /2.516.*2.891/);
         assert.match(await page.$eval("#cpv-scope", (el) => el.textContent), /prima del filtro anno/);
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
         const targets = await page.$$eval("main select, main button", (els) => els.map((el) => { const r = el.getBoundingClientRect(); return { height: r.height, width: r.width, right: r.right }; }));
         assert.ok(targets.every((r) => r.height >= 44 && r.width > 0 && r.right <= width));
         assert.equal(await page.$(`a[href="${root}/confronti"]`), null);

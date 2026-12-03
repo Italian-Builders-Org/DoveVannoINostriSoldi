@@ -20,7 +20,7 @@ async function assertLayout(page, where) {
     await page.evaluate((f) => window.scrollTo({ top: (document.documentElement.scrollHeight - window.innerHeight) * f, behavior: "instant" }), fraction);
     await new Promise((resolve) => setTimeout(resolve, 120));
     const state = await page.evaluate(() => ({
-      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       escaping: [...document.querySelectorAll("main *")].filter((el) => {
         // MapLibre places its labels inside a clipped container.
         if (el.closest(".table-scroll, [data-plant-map]")) return false;

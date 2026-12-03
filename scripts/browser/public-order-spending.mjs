@@ -53,7 +53,7 @@ export async function inspectPublicOrderSpending(page) {
   assert.equal(api.data.observations[0].geo, "IT");
   assert.equal(api.data.observations[0].function, "GF03");
   assert.equal(api.data.observations[0].amountCents, 3_909_400_000_000);
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
   const artifactDirectory = path.join(defaultArtifactsDir(), "public-order", `${page.viewport().width}px`);
   mkdirSync(artifactDirectory, { recursive: true });
   await page.screenshot({ path: path.join(artifactDirectory, "sicurezza-2024-fonti.png"), fullPage: true });
@@ -65,7 +65,7 @@ export async function inspectPublicOrderSpending(page) {
   assert.equal(new URL(page.url()).searchParams.get("anno"), "2014");
   assert.match(await page.$eval('[data-testid="sicurezza-total"]', (element) => element.innerText), /30,32 mld €/);
   assert.ok(await page.$('main a[href="/spese/panoramica?anno=2014#pa-split-title"]'));
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
   await page.screenshot({ path: path.join(artifactDirectory, "sicurezza-2014.png"), fullPage: true });
 
   if (page.viewport().width === 390 || page.viewport().width === 1280) {

@@ -42,7 +42,7 @@ try {
         assert.match(main, /Gasolio €2,369\/L/);
         assert.match(main, /posti-km/);
         assert.equal(
-          await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+          await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
           true,
           "overflow orizzontale",
         );

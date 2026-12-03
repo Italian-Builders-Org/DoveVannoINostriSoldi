@@ -27,7 +27,7 @@ export async function inspectPnrrProjects(page) {
   assert.match(await page.$eval("main", (node) => node.innerText), /285\.992/);
   assert.match(await page.$eval("main", (node) => node.innerText), /Finanziamento non significa pagamento/);
   assert.equal(await page.$$eval(records, (rows) => rows.length), 25);
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
   await page.screenshot({ path: join(directory, `catalog-${width}.png`), fullPage: false });
   const firstCups = await page.$$eval(`${records} dd a`, (links) => links.map((link) => link.href));
   const next = 'nav[aria-label="Pagine risultati PNRR"] a';
@@ -74,6 +74,6 @@ export async function inspectPnrrProjects(page) {
   assert.match(await page.$eval("#results-title + p", (node) => node.textContent), /Nessuna registrazione/);
   await page.goto(new URL("/pnrr?cursor=invalid", page.url()).href, { waitUntil: "networkidle0" });
   assert.match(await page.$eval('[role="alert"]', (node) => node.textContent), /Cursor PNRR/);
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
   assert.ok(await page.$('main a[href="/coesione/asili"]'));
 }

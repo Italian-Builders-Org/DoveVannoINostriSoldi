@@ -107,7 +107,7 @@ try {
         );
 
         assert.equal(
-          await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+          await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
           true,
           "overflow orizzontale",
         );

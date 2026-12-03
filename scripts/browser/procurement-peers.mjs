@@ -25,7 +25,7 @@ try {
         assert.equal(await page.$eval("main", (el) => el.textContent.includes("70%") && el.textContent.includes("2024")), true);
         const links = await page.$$eval("main article a", (els) => els.map((el) => el.getAttribute("href")));
         assert.deepEqual(links, ["top1", "top10", "all"].map((selection) => `${root}?view=concentration&metric=count&selection=${selection}`));
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, `page overflow at ${width}px`);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true, `page overflow at ${width}px`);
         const boxes = await page.$$eval("main article", (els) => els.map((el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, right: r.right, bottom: r.bottom }; }));
         for (let i = 1; i < boxes.length; i++) assert.ok(boxes[i].x >= boxes[i - 1].right - 1 || boxes[i].y >= boxes[i - 1].bottom - 1, "overlapping indicators");
         if (width === 390) {
@@ -53,7 +53,7 @@ try {
         assert.ok(await page.$eval("main", (el, text) => el.textContent.includes(text), message));
         assert.equal(await page.$$eval("main article", (els) => els.length), 0, "withheld values shown as indicators");
         if (pathname === `${root}/confronti?metric=value`) await captureMain(page, "veroli-value-390.png");
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
       },
     });
   }

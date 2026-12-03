@@ -51,7 +51,7 @@ try {
         await page.keyboard.press("Enter");
         assert.equal(await page.$eval("main details", (node) => node.open), true);
         assert.match(await page.$eval("main details code", (node) => node.textContent), /^[a-f0-9]{64}$/);
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1), false);
         await page.screenshot({ path: `artifacts/browser/papers-${width}.png`, fullPage: true });
       },
     });

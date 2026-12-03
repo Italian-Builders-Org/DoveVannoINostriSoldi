@@ -102,7 +102,7 @@ export async function inspectDefence(page) {
   });
   assert.equal(visibleHistory.list, visibleHistory.width <= 620);
   assert.equal(visibleHistory.svg, visibleHistory.width > 620);
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Difesa: overflow orizzontale globale");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "Difesa: overflow orizzontale globale");
 
   const earliest = payload.observations.reduce((left, right) => left.year < right.year ? left : right);
   await page.select("#defence-year", String(earliest.year));
@@ -125,5 +125,5 @@ export async function inspectDefence(page) {
   await page.waitForSelector('[data-testid="defence-total"]');
   assert.equal(new URL(page.url()).searchParams.get("anno"), String(earliest.year));
   assert.equal(await page.$eval('[data-testid="defence-total"]', (element) => element.textContent), compactEuro(earliest.amountCents / 100));
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Difesa storica: overflow orizzontale globale");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "Difesa storica: overflow orizzontale globale");
 }

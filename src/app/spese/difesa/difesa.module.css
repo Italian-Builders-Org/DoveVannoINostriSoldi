@@ -47,6 +47,12 @@
   color: var(--color-neutral-600);
 }
 
+/* The 64-character SHA-256 of the OpenBDAP CSV has no break opportunity and
+   pushed the investments section to 460px at a 390px viewport. */
+.note code {
+  overflow-wrap: anywhere;
+}
+
 .comparison {
   margin-block: var(--space-4);
   grid-template-columns: repeat(2, minmax(0, 1fr));

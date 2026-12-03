@@ -77,6 +77,7 @@ try {
       await page.$eval(sel,el=>el.scrollIntoView({block:'nearest',inline:'nearest'}));
       await page.click(sel);
     };
+    const settled=()=>page.waitForFunction(()=>!document.getAnimations().some(animation=>animation.playState==='running' && animation.effect?.getComputedTiming?.().iterations!==Infinity));
     const complete=number=>page.waitForFunction(number=>!!document.querySelector('[data-assistant-reply] table')&&document.querySelector('[data-assistant-reply]')?.textContent.includes(`Risposta di prova ${number}.`)&&!document.querySelector('button[aria-label="Interrompi ricerca"]'),{},number);
     await upload(['riepilogo.pdf','relazione.docx','pagamenti.xlsx','nota.txt','criteri.md','nota.txt','criteri.md','nota.txt'].map(fixture));await ready(8);
     assert.equal(requests.length,0,'preparation must not call the provider');
@@ -97,8 +98,10 @@ try {
     await click('Invia domanda');await complete(1);
     assert.equal(requests[0].reasoning,"medium");assert.equal(requests[0].messages[0].attachments.length,8);assert.ok(requests[0].messages[0].attachments.every(f=>f.kind==='text'));assert.equal(await page.$$eval('[aria-label="Allegati da inviare"]',els=>els.length),0);
     assert.ok(await page.$eval('[aria-label="Allegati del messaggio"]',el=>el.firstElementChild.getBoundingClientRect().left>=el.getBoundingClientRect().left), 'the first sent attachment remains reachable when the strip overflows');
+    // The composer slides over the reply for 240 ms after the first question: a click would land on it.
+    await settled();
     const activity=await page.$('[data-assistant-activity] > button');assert.equal(await activity.evaluate(el=>el.getAttribute('aria-expanded')),'false');await activity.click();
-    await page.waitForFunction(()=>!!document.querySelector('[aria-label="Conversazione di questa pagina"] [aria-expanded="true"]'));await page.waitForFunction(()=>!document.getAnimations().some(animation=>animation.playState==='running' && animation.effect?.getComputedTiming?.().iterations!==Infinity));
+    await page.waitForFunction(()=>!!document.querySelector('[aria-label="Conversazione di questa pagina"] [aria-expanded="true"]'));await settled();
     await page.screenshot({path:`artifacts/browser/assistant-attachments-${width}-answer.png`,fullPage:true});
     assert.ok(await page.$eval('body',el=>el.scrollWidth<=innerWidth));
     await click('Rigenera risposta');await complete(2);assert.deepEqual(requests[1].messages[0].attachments,requests[0].messages[0].attachments);

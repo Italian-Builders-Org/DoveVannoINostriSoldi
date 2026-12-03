@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { logSafeErrorMessage } from "@/lib/data/openbdap-response";
 import {
   getStateAdministrationSpending,
   StateAdministrationNotFoundError,
@@ -87,7 +88,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
       error instanceof StatePaymentPeriodUnavailableError;
     // Only not-found errors are written for readers; any other failure stays
     // in the server log instead of leaking parse or network details.
-    if (!notFound) console.warn("api/spese/stato/amministrazioni:", error instanceof Error ? error.message : error);
+    if (!notFound) console.warn("api/spese/stato/amministrazioni:", logSafeErrorMessage(error));
 
     return NextResponse.json(
       {

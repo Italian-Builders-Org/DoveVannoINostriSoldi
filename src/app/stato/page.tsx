@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { logSafeErrorMessage } from "@/lib/data/openbdap-response";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -463,12 +464,11 @@ export default async function StateSpendingPage({ searchParams }: PageProps) {
       signal: AbortSignal.timeout(PAGE_DATA_BUDGET_MS),
     });
   } catch (error) {
-    // The cause stays in the server log: readers get the outage explanation
-    // below, not a JSON parse message from OpenBDAP's maintenance page.
-    console.warn("stato:", error instanceof Error ? error.message : error);
     // A period OpenBDAP never published stays absent; any other failure is an
-    // outage, served from the receipt-pinned copy when one exists.
+    // outage, logged for operators (readers get the explanation below, not a
+    // JSON parse message) and served from the receipt-pinned copy when one exists.
     if (!(error instanceof StatePaymentPeriodUnavailableError)) {
+      console.warn("stato:", logSafeErrorMessage(error));
       const fallback = await loadStateSpendingFallback(
         selection.kind === "year" ? { year: selection.year } : {},
       );

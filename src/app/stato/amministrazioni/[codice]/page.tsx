@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { logSafeErrorMessage } from "@/lib/data/openbdap-response";
 import Link from "next/link";
 import { SpendingBarChart } from "@/components/charts/spending-bar-chart";
 import {
@@ -312,7 +313,7 @@ export default async function AdministrationPage({ params, searchParams }: PageP
       if (error instanceof StateAdministrationNotFoundError || error instanceof StatePaymentPeriodUnavailableError) {
         errorMessage = error.message;
       } else {
-        console.warn("stato/amministrazioni:", error instanceof Error ? error.message : error);
+        console.warn("stato/amministrazioni:", logSafeErrorMessage(error));
         errorMessage = OPENBDAP_UNAVAILABLE_MESSAGE;
       }
     }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { logSafeErrorMessage } from "@/lib/data/openbdap-response";
 import {
   getStateSpendingSnapshot,
   StatePaymentPeriodUnavailableError,
@@ -73,7 +74,7 @@ export async function GET(request: NextRequest) {
     const unavailable = error instanceof StatePaymentPeriodUnavailableError;
     // Only the period error is written for readers; any other failure (HTML
     // maintenance page, parse or network error) stays in the server log.
-    if (!unavailable) console.warn("api/spese/stato:", error instanceof Error ? error.message : error);
+    if (!unavailable) console.warn("api/spese/stato:", logSafeErrorMessage(error));
     return NextResponse.json(
       {
         ok: false,

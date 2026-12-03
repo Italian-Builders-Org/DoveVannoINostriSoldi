@@ -280,7 +280,7 @@ try {
         assert.ok(open > (await dustAt(2021)) && (await dustAt(2021)) > 0, "nel 2021 il parco del carbone è ancora scoperto");
         assert.equal(await dustAt(2022), 0, "polveri da parchi coperti");
         assert.ok(Number(await page.$eval("[data-plant-dust]", (el) => el.dataset.plantSmoke)) > 0, "le coperture non fermano il fumo");
-        assert.doesNotMatch(await page.$eval("[data-plant-legend]", (el) => el.innerText), /Polveri/u);
+        assert.doesNotMatch(await page.$eval("[data-plant-legend]", (el) => el.innerText), /Polveri|Cumuli/u, "dal 2022 i parchi sono coperti");
         assert.equal(await dustAt(2026), 0, "nel 2026 la produzione è ferma");
         assert.equal(await dustAt(1960), 0, "nessuna polvere prima della fabbrica");
         await dustAt(2015);

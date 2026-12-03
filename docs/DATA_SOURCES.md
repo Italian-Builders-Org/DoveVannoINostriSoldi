@@ -1539,7 +1539,9 @@ attuale già dal 1965. Nomi, codici dei camini (planimetria e scheda B.6 dell'AI
 2011) e aree servono alle schede degli impianti. Polveri e fumo sono un'animazione
 illustrativa, proporzionale all'ultima produzione di acciaio documentata: non sono
 una misura. Le polveri escono solo dai parchi scoperti (minerale fino al 2019,
-carbone fino al 2021). Gli eventi sono una
+carbone fino al 2021). I cumuli del rilievo fuori dalle coperture dei parchi
+primari si fermano al 2021: dal 2022 sono coperti anche i parchi secondari
+(ISPRA, 13° rapporto sui controlli, 2026, pp. 14 e 69). Gli eventi sono una
 raccolta curata (`src/lib/ex-ilva-events.ts`), ognuno con la sua fonte: non è una
 cronologia completa.
 

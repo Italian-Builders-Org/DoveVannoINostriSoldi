@@ -100,5 +100,5 @@ test("logged OpenBDAP failures cannot inject log lines", async () => {
   assert.doesNotMatch(message, /[\r\n]/u);
   assert.match(message, /OpenBDAP 2025/u);
   assert.equal(logSafeErrorMessage("x".repeat(1000)).length, 300);
-  assert.equal(logSafeErrorMessage({ toString: () => "a\nb" }), "a b");
+  assert.equal(logSafeErrorMessage({ toString: () => "a\nb" }), "ab");
 });

@@ -39,7 +39,7 @@ async function assertMapGrid(page, width) {
   assert.deepEqual(links.map((link) => link.title), ['Mappa dei Comuni', 'Mappa della politica', 'Mappa della mobilità']);
   assert.ok(links.every((link) => link.height >= 44 && link.left >= 0 && link.right <= width + 1), 'Mappe: collegamenti accessibili senza overflow');
   assert.equal(
-    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+    await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
     true,
     "overflow orizzontale homepage",
   );
@@ -511,7 +511,7 @@ try {
       const exitLink = await page.$('a[aria-label="Torna al sito DoveVannoINostriSoldi"]');
       assert.ok(exitLink, "Torna al sito visibile a 320px");
       assert.equal(
-        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+        await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
         true,
         "overflow orizzontale header mobilità",
       );
@@ -580,7 +580,7 @@ try {
         assert.match(panel, /Prossime fermate/, "fermate successive assenti");
         assert.match(page.url(), /vettura=9999/, "vettura non condivisibile nell'URL");
         assert.equal(
-          await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+          await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
           true,
           `overflow orizzontale vista live ${width}px`,
         );
@@ -667,7 +667,7 @@ try {
         await page.click('[aria-label="Prospettiva della mappa"] button:nth-child(1)');
         await page.waitForFunction(() => Math.abs((() => Number(/rotateX\(([-\d.e]+)deg\)/.exec(document.querySelector(".maplibregl-ctrl-compass .maplibregl-ctrl-icon")?.getAttribute("style") ?? "")?.[1] ?? NaN))()) < 0.5, { timeout: 10_000 });
         assert.equal(
-          await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+          await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
           true,
           `overflow orizzontale fermata ${width}px`,
         );

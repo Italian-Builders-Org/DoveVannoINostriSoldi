@@ -37,6 +37,6 @@ export async function inspectInflation(page) {
   await page.keyboard.press("Enter");
   await page.waitForSelector("#ipca-fonti details[open] code", { visible: true });
   assert.equal(await page.$$eval("#ipca-fonti details code", (nodes) => nodes.filter((node) => /^[a-f0-9]{64}$/.test(node.textContent)).length), 5);
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, "Inflazione: overflow con tabelle e provenance aperte");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true, "Inflazione: overflow con tabelle e provenance aperte");
   console.log(`PASS Inflazione IPCA ${page.viewport().width}px: chart, 56 months, 13 divisions, common period, keyboard, provenance, overflow`);
 }

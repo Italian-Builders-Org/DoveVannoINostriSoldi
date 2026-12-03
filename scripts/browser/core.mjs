@@ -1140,7 +1140,7 @@ try {
           title: nav.querySelector("h2")?.textContent?.trim(),
           hrefs: [...nav.querySelectorAll("ul a")].map((link) => link.getAttribute("href")),
           short: [...nav.querySelectorAll("a")].filter((link) => link.getBoundingClientRect().height < 44).length,
-          overflow: document.documentElement.scrollWidth - innerWidth,
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           afterMain: Boolean(document.querySelector("main")?.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING),
         }));
         assert.equal(block.title, "Altro in Soldi", `${label}: titolo del blocco`);

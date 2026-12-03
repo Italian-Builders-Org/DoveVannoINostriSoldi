@@ -57,6 +57,6 @@ export async function inspectImmobiliItalia2026(page) {
     (node) => node.href,
   );
   assert.equal(landing, "https://www.agenziaentrate.gov.it/portale/gli-immobili-in-italia-2026");
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
   console.log(`PASS Immobili Italia 2026 ${page.viewport().width}px: narrative, aree, VSM, proprietari, AG`);
 }

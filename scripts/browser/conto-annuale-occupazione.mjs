@@ -13,5 +13,5 @@ export async function inspectContoAnnualeOccupazione(page) {
   const provenance = await page.$eval("section[aria-labelledby='provenienza']", (node) => node.textContent);
   assert.doesNotMatch(provenance, /NaN/);
   assert.match(provenance, /153\.121/);
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, "Conto Annuale occupazione: overflow");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true, "Conto Annuale occupazione: overflow");
 }

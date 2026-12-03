@@ -72,7 +72,7 @@ if (process.argv.includes("--inventory")) {
                 const footer = document.querySelector(".site-footer");
                 const box = node => node?.getBoundingClientRect().toJSON();
                 const internal = [...document.querySelectorAll("a[href]")].map(link => ({ href: link.href, target: link.target, label: link.textContent.trim() }));
-                return { immersive, width: innerWidth, scrollWidth: document.documentElement.scrollWidth, header: box(header), main: box(main), footer: box(footer), links: internal, oldSidebar: Boolean(document.querySelector(".desktop-sidebar")), duplicateDirectory: Boolean(document.querySelector(".footer-sitemap")), github: document.querySelectorAll('.header-inner a[href="https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi"]').length };
+                return { immersive, width: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth, header: box(header), main: box(main), footer: box(footer), links: internal, oldSidebar: Boolean(document.querySelector(".desktop-sidebar")), duplicateDirectory: Boolean(document.querySelector(".footer-sitemap")), github: document.querySelectorAll('.header-inner a[href="https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi"]').length };
               });
               assert.ok(state.scrollWidth <= state.width + 1, "Horizontal page overflow");
               assert.equal(state.oldSidebar, false, "Old fixed sidebar remains");

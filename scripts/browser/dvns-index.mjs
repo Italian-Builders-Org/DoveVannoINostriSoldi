@@ -30,7 +30,7 @@ async function assertLayout(page, where) {
         return box.right > window.innerWidth + 1 || box.left < -1;
       }).map((el) => `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)}`).slice(0, 5);
       return {
-        overflow: document.documentElement.scrollWidth - window.innerWidth,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         skipVisible: skip ? skip.getBoundingClientRect().bottom > 0 && document.activeElement !== skip : false,
         headerTop: header ? Math.round(header.top) : null,
         escaping,

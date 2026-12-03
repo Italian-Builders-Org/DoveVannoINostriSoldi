@@ -102,7 +102,7 @@ try {
           await page.evaluate((text) => [...document.querySelectorAll('button')].find((button) => button.textContent === text).click(), scope);
           for (const card of await page.$$('[data-slide-id]')) await inspectGovernmentChart(page, card);
         }
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, "overflow della pagina");
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true, "overflow della pagina");
       },
     });
     console.log(`PASS government chart interactions ${id} ${width}px`);

@@ -23,7 +23,7 @@ export async function inspectAnacCpv(page) {
   assert.match(summary, /Aggiudicazioni\s+114/i);
   assert.match(summary, /12\.082\.249,58/);
   assert.match(summary, /Operatori economici identificati\s+62/i);
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
   await page.screenshot({ path: `${directory}/filtered-${width}.png`, fullPage: true });
 
   const localLinks = await page.$$eval('main a[href*="/appalti?"]', (nodes) => nodes.filter((node) => node.textContent.trim() !== "Rimuovi filtro").map((node) => node.href));
@@ -36,7 +36,7 @@ export async function inspectAnacCpv(page) {
     assert.ok(await page.$("tbody tr"));
     const links = await page.$$eval('main a[href*="view=operator"], nav[aria-label="Paginazione"] a', (nodes) => nodes.map((node) => node.href));
     for (const link of links) assert.equal(new URL(link).searchParams.get("cpv"), "85300000");
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
   }
   const procedures = new URL("/enti/c_h501/appalti?view=procedures&cpv=85300000", base);
   await navigate(page, { waitUntil: "networkidle0", url: procedures.href });

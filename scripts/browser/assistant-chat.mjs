@@ -30,7 +30,7 @@ try {
     const replace=async(selector,value)=>{await page.$eval(selector,el=>{el.focus();el.select();});await page.keyboard.press('Backspace');await page.type(selector,value);};
     const complete=async count=>{await page.waitForFunction(count=>document.querySelectorAll('[data-assistant-reply] a[href="https://www.siope.it/"]').length===count && !document.querySelector('button[aria-label="Interrompi ricerca"]'),{},count);await page.waitForFunction(()=>!document.getAnimations().some(animation=>animation.playState==='running' && animation.effect?.getComputedTiming?.().iterations!==Infinity));await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));};
     await page.waitForSelector(field);
-    assert.ok(await page.$eval('body',el=>el.scrollWidth<=innerWidth),`${width}: overflow`);
+    assert.ok(await page.$eval('body',el=>el.scrollWidth<=document.documentElement.clientWidth),`${width}: overflow`);
     // The send button keeps one inset from the composer edge in both composer shapes (empty and docked).
     const sendInset=()=>page.$eval('button[aria-label="Invia domanda"]',button=>{const send=button.getBoundingClientRect(),box=button.closest('[class*="inputSurface"]').getBoundingClientRect();return{right:Math.round(box.right-send.right),top:Math.round(send.top-box.top),bottom:Math.round(box.bottom-send.bottom)};});
     const emptyInset=await sendInset();
@@ -89,7 +89,7 @@ try {
       table:[...el.querySelectorAll('table th')].map(th=>th.textContent),
       pipes:/\|/.test(el.innerText),
       hints:el.querySelectorAll('[data-site-links] p').length,
-      overflow:document.body.scrollWidth-innerWidth,
+      overflow:document.body.scrollWidth-document.documentElement.clientWidth,
     }));
     assert.ok(reply.list&&!reply.dash,'label + list lines render a real list');
     assert.deepEqual(reply.inline,[{href:'/comuni',target:'_blank',text:'i Comuni'}],'only allow-listed internal links are anchors');
@@ -191,7 +191,7 @@ try {
     await page.waitForFunction(()=>document.body.innerText.includes('Ricerca interrotta.'));
     assert.equal(await page.$$eval('[data-assistant-reply] a[href="https://www.siope.it/"]',els=>els.length),turns);
     await page.screenshot({path:`artifacts/browser/assistant-chat-${width}-conversation.png`,fullPage:true});
-    const composer=await page.$eval(field,el=>{const r=el.closest('form').getBoundingClientRect();return{bottom:r.bottom,viewport:innerHeight,overflow:document.body.scrollWidth-innerWidth};});
+    const composer=await page.$eval(field,el=>{const r=el.closest('form').getBoundingClientRect();return{bottom:r.bottom,viewport:innerHeight,overflow:document.body.scrollWidth-document.documentElement.clientWidth};});
     assert.ok(composer.bottom<=composer.viewport&&composer.viewport-composer.bottom<130,`${width}: composer not docked`);
     assert.ok(composer.overflow<=1);
     await click('Nuova chat');assert.equal(await page.$$eval('[data-assistant-reply]',els=>els.length),0);

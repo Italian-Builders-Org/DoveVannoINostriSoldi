@@ -93,7 +93,7 @@ try {
         assert.equal(await page.$eval("main details.chart-data", (el) => el.open), true, "la tabella del grafico non si apre da tastiera");
 
         assert.equal(await page.$eval('main nav[aria-label="Percorso"] a', (el) => el.getAttribute("href")), "/appalti");
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         assert.ok(overflow <= 1, `overflow orizzontale di ${overflow}px`);
         assert.deepEqual(errors.filter((text) => !/googletagmanager|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED/u.test(text)), []);
       },

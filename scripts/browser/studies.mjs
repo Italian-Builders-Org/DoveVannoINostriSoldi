@@ -40,7 +40,7 @@ try {
         const state = await page.evaluate(() => ({
           headings: document.querySelectorAll("main h1").length,
           body: document.querySelector("main").textContent,
-          overflow: document.documentElement.scrollWidth > innerWidth + 1,
+          overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
           canonical: document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
           rows: document.querySelectorAll("main tbody tr").length,
           figureWidth: document.querySelector("main figure").getBoundingClientRect().width,

@@ -88,7 +88,7 @@ try {
     const bounds=await page.evaluate(()=>{
       const main=document.querySelector('main[aria-label="Assistente sui dati pubblici"]');
       const footer=main.querySelector('footer').getBoundingClientRect(),suggestions=main.querySelector('[aria-label="Domande di esempio"]').getBoundingClientRect(),composer=main.querySelector('form').getBoundingClientRect();
-      return{footerTop:footer.top,suggestionsBottom:suggestions.bottom,composerBottom:composer.bottom,overflow:document.documentElement.scrollWidth-innerWidth};
+      return{footerTop:footer.top,suggestionsBottom:suggestions.bottom,composerBottom:composer.bottom,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
     });
     assert.ok(bounds.footerTop>=bounds.suggestionsBottom,`${width}: footer overlaps suggestions`);assert.ok(bounds.footerTop>=bounds.composerBottom);assert.ok(bounds.overflow<=1);
     assert.deepEqual(await page.$$eval('[aria-label="Allegati da inviare"] li',els=>els.map(el=>el.dataset.format)),['pdf','word','sheet','text','code','text','code','text']);
@@ -103,9 +103,10 @@ try {
     const activity=await page.$('[data-assistant-activity] > button');assert.equal(await activity.evaluate(el=>el.getAttribute('aria-expanded')),'false');await activity.click();
     await page.waitForFunction(()=>!!document.querySelector('[aria-label="Conversazione di questa pagina"] [aria-expanded="true"]'));await settled();
     await page.screenshot({path:`artifacts/browser/assistant-attachments-${width}-answer.png`,fullPage:true});
-    assert.ok(await page.$eval('body',el=>el.scrollWidth<=innerWidth));
+    assert.ok(await page.$eval('body',el=>el.scrollWidth<=document.documentElement.clientWidth));
     await click('Rigenera risposta');await complete(2);assert.deepEqual(requests[1].messages[0].attachments,requests[0].messages[0].attachments);
-    await click('Modifica domanda');await page.waitForSelector('[id^="edit-message-"]');await page.$eval('[id^="edit-message-"]',el=>{el.focus();el.select();});await page.keyboard.press('Backspace');await page.type('[id^="edit-message-"]','Confronta soltanto la biblioteca nei file.');await page.click('button::-p-text(Invia modifica)');await complete(3);assert.deepEqual(requests[2].messages[0].attachments,requests[0].messages[0].attachments);
+    // The regenerated reply animates in like the first one: wait before clicking.
+    await settled();await click('Modifica domanda');await page.waitForSelector('[id^="edit-message-"]');await page.$eval('[id^="edit-message-"]',el=>{el.focus();el.select();});await page.keyboard.press('Backspace');await page.type('[id^="edit-message-"]','Confronta soltanto la biblioteca nei file.');await page.click('button::-p-text(Invia modifica)');await complete(3);assert.deepEqual(requests[2].messages[0].attachments,requests[0].messages[0].attachments);
     await upload(['grafico.png','nota.txt','criteri.md'].map(fixture));await ready(3);
     await click('Anteprima grafico.png');await page.waitForSelector('dialog[open] img',{timeout:dialogTimeout});assert.equal(await page.$eval('dialog img',el=>el.naturalWidth),1000);await click('Chiudi anteprima allegato');
     await page.screenshot({path:`artifacts/browser/assistant-attachments-${width}-image-text.png`,fullPage:true});
@@ -129,7 +130,7 @@ try {
     const longDraft=await page.$eval('#assistant-prompt',el=>({length:el.value.length,height:el.getBoundingClientRect().height,scroll:el.scrollHeight,invalid:el.getAttribute('aria-invalid')}));
     assert.equal(longDraft.length,9100);assert.ok(longDraft.height<=181);assert.ok(longDraft.scroll>longDraft.height);assert.equal(longDraft.invalid,'true');
     assert.equal(await page.$eval('button[aria-label="Invia domanda"]',el=>el.disabled),true);
-    assert.ok(await page.$eval('body',el=>el.scrollWidth<=innerWidth));
+    assert.ok(await page.$eval('body',el=>el.scrollWidth<=document.documentElement.clientWidth));
     await page.screenshot({path:`artifacts/browser/assistant-attachments-${width}-long-text.png`,fullPage:true});
     assert.equal(await page.$('button[aria-label="Nuova chat"]'),null,'without a conversation there is nothing to reset');
     await upload([fixture('riepilogo.pdf')]);await ready(1);await click('Rimuovi riepilogo.pdf');await page.waitForFunction(()=>!document.querySelector('[aria-label="Allegati da inviare"]'));

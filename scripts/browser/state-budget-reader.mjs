@@ -27,7 +27,7 @@ export async function inspectStateBudgetReader(page,width){
   const rti=await page.$('main #rti details > summary');await rti.focus();await page.keyboard.press('Enter');
   const table=await page.$eval('#rti table',n=>n.textContent);
   for(const value of ['59.279.167,72','186.277.425,17','11.087.847,72','138.086.105,17','8,03'])assert.ok(table.includes(value));
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`Report ${width}px: open data cause horizontal overflow`);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),`Report ${width}px: open data cause horizontal overflow`);
   assert.ok(await page.$$eval('main figure',nodes=>nodes.every(n=>n.querySelector('figcaption')?.textContent?.trim())));
   // The compatibility entry is a redirect, not another edition. Tested by the runner.
 }

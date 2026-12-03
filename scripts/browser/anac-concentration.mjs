@@ -21,7 +21,7 @@ export async function inspectAnacConcentration(page) {
       assert.ok(values.every((row) => /aggiudicatario singolo.*importo positivo/.test(row)), "Value cohort excludes unallocated and non-positive amounts");
       assert.match(text, /Importi esatti in euro/);
     }
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, url);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true, url);
     const summary = await page.$('main details:has(a[href*="view=operator"]) > summary');
     if (summary) {
       assert.ok((await summary.boundingBox()).height >= 44);

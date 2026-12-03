@@ -38,7 +38,7 @@ try{
   assert.equal(await page.$$eval('[data-assistant-reply]',es=>es.length),2,'key handoff retains conversation');
   await page.focus('#assistant-prompt');await page.keyboard.press('Enter');await page.waitForFunction(()=>document.querySelectorAll('button[aria-label="Copia risposta"]').length===3);
   assert.equal(requests[2].headers.authorization,'Bearer test-only-regolo-personal-key');assert.equal(requests[2].body.messages.length,5);assert.ok(!JSON.stringify(requests[2].body).includes('test-only-regolo-personal-key'));
-  assert.ok(await page.$eval('body',e=>e.scrollWidth<=innerWidth));await page.screenshot({path:`artifacts/browser/assistant-free-handoff-${width}-${process.env.DVNS_COLOR_SCHEME??"light"}.png`});assert.deepEqual(errors,[]);await page.close();
+  assert.ok(await page.$eval('body',e=>e.scrollWidth<=document.documentElement.clientWidth));await page.screenshot({path:`artifacts/browser/assistant-free-handoff-${width}-${process.env.DVNS_COLOR_SCHEME??"light"}.png`});assert.deepEqual(errors,[]);await page.close();
  }
  console.log('PASS free assistant: consent, quota, history, Regolo BYOK handoff, 390/768/1280px');
 }finally{await closeBrowser(browser);}

@@ -64,7 +64,7 @@ try {
         );
         assert.equal(
           await page.evaluate(
-            () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+            () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
           ),
           true,
         );
@@ -137,7 +137,7 @@ try {
         );
         assert.equal(
           await page.evaluate(
-            () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+            () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
           ),
           true,
         );
@@ -193,7 +193,7 @@ try {
         );
         assert.equal(
           await page.evaluate(
-            () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+            () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
           ),
           true,
         );
@@ -312,7 +312,7 @@ try {
         );
         assert.equal(
           await page.evaluate(
-            () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+            () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
           ),
           true,
         );

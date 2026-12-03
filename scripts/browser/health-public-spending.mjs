@@ -112,7 +112,7 @@ export async function inspectHealthHistory(page) {
       useGrouping: "always",
     }).format(shaYear.observations[0].amountCents / 100 / 1_000_000_000)} mld €`;
     assert.equal(await page.$eval('[data-testid="sha-TOT_HF"]', (element) => element.textContent), shaYearCompact);
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `Sanità ${year}: overflow`);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `Sanità ${year}: overflow`);
   }
   await page.reload({ waitUntil: "networkidle0" });
   assert.equal(await page.$eval("#health-year", (element) => element.value), "2024");
@@ -131,7 +131,7 @@ export async function inspectHealthHistory(page) {
       page.keyboard.press("Enter"),
     ]);
     await assertSsnHistoryStoricoContent(page);
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "SSN history: overflow");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "SSN history: overflow");
   }
   console.log(`PASS Sanità history ${theme} ${hierarchy.width}px: home year, source values, keyboard, scope, reload, layout`);
 }

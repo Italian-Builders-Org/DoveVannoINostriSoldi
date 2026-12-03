@@ -30,5 +30,5 @@ export async function inspectUniversityResearch(page) {
   await page.waitForSelector("#fonti details[open]");
   assert.match(await page.$eval("#fonti details", (details) => details.innerText), /FFO.*PRIN.*PNRR/s);
   assert.ok(await page.$('#fonti a[href^="https://bdap-opendata.rgs.mef.gov.it/"]'));
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
 }

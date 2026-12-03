@@ -27,5 +27,5 @@ export async function inspectEpea(page) {
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => document.querySelector("main details")?.open === true);
   assert.match(await page.$eval("main details", (element) => element.textContent), /07a30ae5d9abe9956bbfc00eafb1c01a12dbd7e1d6e1ebaa8fa32ca373748dcb/);
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "overflow EPEA");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "overflow EPEA");
 }

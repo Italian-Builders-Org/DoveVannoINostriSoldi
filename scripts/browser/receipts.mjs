@@ -42,5 +42,5 @@ export async function inspectReceipts(page) {
   await page.goto(invalid.href, { waitUntil: "networkidle0" });
   assert.match(await page.$eval('[role="alert"]', (element) => element.textContent), /Impossibile mostrare/);
   assert.ok(await page.$('[role="alert"] a[href="/entrate"]'));
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "overflow incassi");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "overflow incassi");
 }

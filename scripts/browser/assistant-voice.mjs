@@ -35,7 +35,9 @@ async function open(page, mode) {
 }
 async function inspectVoice(page, width) {
   const requests = [];
-  page.on("request", request => { if (request.method() === "POST") requests.push(request); });
+  // Only question submissions count: the page also posts to /api/assistant/quota after hydration,
+  // which can land after this listener on a slow machine.
+  page.on("request", request => { if (request.method() === "POST" && new URL(request.url()).pathname === "/api/assistant/chat") requests.push(request); });
   const field = "#assistant-prompt";
   const draft = () => page.$eval(field, el=>el.value);
   await page.type(field, "Domanda precedente");

@@ -508,6 +508,48 @@ test("the committed fallback snapshot is complete, consecutive and reconciled", 
   );
 });
 
+test("a catalog search that fails as a whole serves the committed snapshot", async () => {
+  // Regression (3 Dec 2026): package_search answered {success:false, "Dato non
+  // trovato"} to every query, so the page lost its treemap although a verified
+  // snapshot exists. A CKAN action failure is an outage of the search service;
+  // a dataset really withdrawn answers success:true with no results instead.
+  resetBudgetLawMissionSeriesCacheForTests();
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () =>
+    new Response(
+      JSON.stringify({
+        help: "https://demo.ckan.org/api/3/action/help_show?name=package_search",
+        success: false,
+        error: { message: "Dato non trovato", __type: "Data not found error" },
+      }),
+      { headers: { "content-type": "application/json;charset=UTF-8" } },
+    );
+  try {
+    const series = await getBudgetLawMissionSeries();
+    assert.equal(series.dataMode, "snapshot");
+    assert.deepEqual(series.years, [2021, 2022, 2023, 2024, 2025, 2026]);
+    await assert.rejects(getBudgetLawMissionSeries({ allowSnapshot: false }), /temporaneamente non disponibile/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    resetBudgetLawMissionSeriesCacheForTests();
+  }
+});
+
+test("a successful but malformed catalog search still fails closed", async () => {
+  resetBudgetLawMissionSeriesCacheForTests();
+  const originalFetch = globalThis.fetch;
+  for (const body of [{ success: true, result: {} }, { success: true }, { result: { results: [] } }, { success: false }]) {
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
+    try {
+      await assert.rejects(getBudgetLawMissionSeries(), /non valida/, JSON.stringify(body));
+    } finally {
+      globalThis.fetch = originalFetch;
+      resetBudgetLawMissionSeriesCacheForTests();
+    }
+  }
+});
+
 test("source-contract drift fails closed instead of being hidden by the snapshot", async () => {
   resetBudgetLawMissionSeriesCacheForTests();
   const originalFetch = globalThis.fetch;

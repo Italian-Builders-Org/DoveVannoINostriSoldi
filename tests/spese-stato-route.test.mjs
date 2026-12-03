@@ -10,6 +10,7 @@ const adapterUrl = `data:text/javascript,${encodeURIComponent(`
   export class StatePaymentPeriodUnavailableError extends Error {}
   export async function getStateSpendingSnapshot(options) {
     calls.push(options);
+    if (globalThis.__stateSpendingFailure) throw globalThis.__stateSpendingFailure;
     return { period: { year: options.year ?? 2026, month: options.month ?? 7 } };
   }
 `)}`;
@@ -54,4 +55,20 @@ test("state spending route rejects invalid periods before contacting the source"
     assert.equal((await response.json()).ok, false);
   }
   assert.equal(calls.length, before);
+});
+
+test("state spending route does not expose raw upstream parse errors", async () => {
+  globalThis.__stateSpendingFailure = new SyntaxError(
+    "Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON",
+  );
+  try {
+    const response = await GET(request());
+    assert.equal(response.status, 503);
+    const body = await response.json();
+    assert.equal(body.ok, false);
+    assert.doesNotMatch(body.error, /Unexpected token|DOCTYPE|JSON/u);
+    assert.match(body.error, /OpenBDAP/u);
+  } finally {
+    delete globalThis.__stateSpendingFailure;
+  }
 });

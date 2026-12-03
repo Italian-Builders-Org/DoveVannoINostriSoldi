@@ -97,7 +97,9 @@ class AnacEntityProcurementCoverageTest(unittest.TestCase):
             "conflict",
         )
 
-    def test_identity_does_not_resolve_outside_station_interval(self) -> None:
+    def test_identity_from_registry_alone_does_not_resolve_outside_station_interval(self) -> None:
+        # Without a tax code on the CIG row the entity comes only from the
+        # registry record, so its validity interval still bounds the match.
         registry = {
             "0000000001": {
                 "cf": "12345678903",
@@ -107,7 +109,7 @@ class AnacEntityProcurementCoverageTest(unittest.TestCase):
         }
         result = MODULE.resolve_identity(
             "0000000001",
-            "12345678903",
+            "",
             registry,
             {"12345678903": ("0000000001",)},
             publication_date=date(2024, 12, 31),
@@ -115,6 +117,49 @@ class AnacEntityProcurementCoverageTest(unittest.TestCase):
         )
         self.assertEqual(result["status"], "unresolved")
         self.assertEqual(result["reason"], "ausa-outside-registry-interval")
+
+    def test_identity_confirmed_by_row_resolves_before_registry_start(self) -> None:
+        # ANAC's registry start date is the latest registration of the station,
+        # not its creation: Comune di Milano (AUSA 0000174139) starts on
+        # 2026-01-08 while its 2025 CIG rows carry the same AUSA and tax code.
+        # Rejecting them emptied the 2025 profiles of Milano, Firenze, Palermo
+        # and about a third of all CIG rows.
+        registry = {
+            "0000174139": {
+                "cf": "01199250158",
+                "start_date": date(2026, 1, 8),
+                "end_date": date(2099, 12, 31),
+            }
+        }
+        result = MODULE.resolve_identity(
+            "0000174139",
+            "01199250158",
+            registry,
+            {"01199250158": ("0000174139",)},
+            publication_date=date(2025, 1, 15),
+            publication_date_status="valid",
+        )
+        self.assertEqual(result["status"], "resolved")
+        self.assertEqual(result["reason"], "ausa-and-cf")
+        self.assertEqual(result["entityKey"], "cf:01199250158")
+
+    def test_identity_with_different_row_tax_code_stays_conflict_outside_interval(self) -> None:
+        registry = {
+            "0000000001": {
+                "cf": "12345678903",
+                "start_date": date(2026, 1, 1),
+                "end_date": None,
+            }
+        }
+        result = MODULE.resolve_identity(
+            "0000000001",
+            "01199250158",
+            registry,
+            {"12345678903": ("0000000001",)},
+            publication_date=date(2025, 6, 1),
+            publication_date_status="valid",
+        )
+        self.assertNotEqual(result["status"], "resolved")
 
     def test_check_artifact_compares_nested_source_contract_and_rejects_leak(self) -> None:
         specification, spec_hash = MODULE.load_source_spec(SPEC_PATH)

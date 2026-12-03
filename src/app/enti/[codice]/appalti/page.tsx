@@ -20,6 +20,8 @@ import {
 } from "@/lib/data/anac-concentration-drilldown";
 import { anacCpvOptions, anacCpvSource, filterAnacProcurementByCpv, loadAnacCpvRecord, normalizeAnacCpv, parseAnacCpvFilter, type AnacCpvRecord } from "@/lib/data/anac-procurement-cpv";
 import { getSiopeMunicipalityDetailByIpaCode } from "@/lib/siope-municipality-detail";
+import { anacOperatorPageHref } from "@/lib/anac-operator-link";
+import { loadAnacEntityNationalRefs } from "@/lib/data/anac-entity-operator-refs";
 import { EntityProcurementSection, EntityProcurementSourceDetails, EntityProcurementConcentration } from "../entity-procurement-section";
 import styles from "./appalti.module.css";
 import { EntityProcurementCoverage } from "../entity-procurement-coverage";
@@ -211,7 +213,7 @@ function Pager({
     <nav className={styles.pager} aria-label="Paginazione">
       {currentPage > 1 ? <Link prefetch={false} href={href(codice, { ...values, page: currentPage - 1, pageSize: size })}>← Precedente</Link> : <span aria-disabled="true">← Precedente</span>}
       <span>Pagina {currentPage} di {pages}</span>
-      {currentPage < pages ? <Link prefetch={false} href={href(codice, { ...values, page: currentPage + 1, pageSize: size })}>Successiva →</Link> : <span aria-disabled="true">Successiva →</span>}
+      {currentPage < pages ? <Link className="link-arrow" prefetch={false} href={href(codice, { ...values, page: currentPage + 1, pageSize: size })}>Successiva</Link> : <span aria-disabled="true">Successiva →</span>}
     </nav>
   );
 }
@@ -363,7 +365,7 @@ function Procedures({
               const code = classification ? normalizeAnacCpv(classification.rawCode) : null;
               return (
               <tr key={procedure.cig}>
-                <th scope="row"><a href={"https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=" + encodeURIComponent(procedure.cig)} target="_blank" rel="noreferrer">{procedure.cig} ↗</a></th>
+                <th scope="row"><a className="link-external" href={"https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=" + encodeURIComponent(procedure.cig)} target="_blank" rel="noreferrer">{procedure.cig}</a></th>
                 <td>{procedure.publishedAt ?? "non disponibile"}</td>
                 <td>{code ? <Link prefetch={false} href={href(codice, { view: "procedures", cpv: code, awardYear })}>{classification!.rawCode}</Link> : classification?.rawCode || (cpvRecord ? "mancante" : "non verificabile")}</td>
                 <td>{classification?.description || "non disponibile"}</td>
@@ -412,7 +414,7 @@ function Awards({
           <tbody>
             {pageRows.map((award) => (
               <tr key={award.cig + ":" + award.awardId}>
-                <th scope="row"><a href={"https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=" + encodeURIComponent(award.cig)} target="_blank" rel="noreferrer">{award.cig} ↗</a><details className="table-details"><summary>ID aggiudicazione</summary>{award.awardId}</details></th>
+                <th scope="row"><a className="link-external" href={"https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=" + encodeURIComponent(award.cig)} target="_blank" rel="noreferrer">{award.cig}</a><details className="table-details"><summary>ID aggiudicazione</summary>{award.awardId}</details></th>
                 <td>{award.awardedAt ?? "non disponibile"}</td>
                 <td className="num">{formatDecimalEuro(award.amount)}</td>
                 <td>{awardStatusLabel(award)}</td>
@@ -453,7 +455,7 @@ function ConcentrationDetail({ detail, codice, currentPage, size, cpv, awardYear
             <summary>Operatori nella selezione ({detail.operators.length})</summary>
             <ul>{detail.operators.map((operator) => <li key={operator.ref}><Link prefetch={false} href={href(codice, { cpv, awardYear, view: "operator", operator: operator.ref })}>{operator.name}</Link></li>)}</ul>
           </details>
-        ) : <p><Link prefetch={false} href={href(codice, { cpv, awardYear, view: "operators", metric: detail.metric.dimension })}>Consulta tutti gli operatori del perimetro →</Link></p>}
+        ) : <p><Link className="link-arrow" prefetch={false} href={href(codice, { cpv, awardYear, view: "operators", metric: detail.metric.dimension })}>Consulta tutti gli operatori del perimetro</Link></p>}
         <Link prefetch={false} className="btn btn-secondary" href={href(codice, { cpv, awardYear, view: "summary" })}>← Torna agli indicatori</Link>
       </section>
       <Awards profile={{ awards: detail.awards, cpvFilter: cpv, awardYearFilter: awardYear }} codice={codice} currentPage={currentPage} size={size} concentration={detail} />
@@ -461,10 +463,11 @@ function ConcentrationDetail({ detail, codice, currentPage, size, cpv, awardYear
   );
 }
 
-function OperatorDetail({ profile, codice, operatorRef, currentPage, size }: {
+function OperatorDetail({ profile, codice, operatorRef, nationalHref, currentPage, size }: {
   profile: AnacEntityProcurementPageView;
   codice: string;
   operatorRef: string;
+  nationalHref: `/appalti/operatori/${string}` | null;
   currentPage: number;
   size: 25 | 50;
 }) {
@@ -482,6 +485,7 @@ function OperatorDetail({ profile, codice, operatorRef, currentPage, size }: {
           <div><span>Valore attribuibile</span><Link prefetch={false} href={href(codice, { cpv, awardYear, view: "operator", operator: operatorRef })}><strong>{formatDecimalEuro(operator.attributedValue)}</strong></Link></div>
         </div>
         {operator.nameVariants > 1 ? <p className={styles.note}>Il dataset segnala {operator.nameVariants} denominazioni osservate; una canonica è pubblicata, senza elencare le varianti né usarle come identificativi.</p> : null}
+        {nationalHref ? <p className={styles.note}><Link prefetch={false} href={nationalHref}>Tutte le aggiudicazioni dell’operatore in Italia</Link></p> : null}
       </section>
       <Awards profile={profile} codice={codice} currentPage={currentPage} size={size} operator={operatorRef} />
     </>
@@ -589,7 +593,7 @@ export default async function EntityProcurementPage({ params, searchParams, snap
         <>
           <Summary profile={profile} codice={normalizedCode} />
           <EntityProcurementConcentration profile={profile} className="panel" />
-          {!cpv && !awardYear ? <p><Link prefetch={false} href={href(normalizedCode, {}) + "/confronti"}>Confronta con Comuni simili →</Link></p> : null}
+          {!cpv && !awardYear ? <p><Link className="link-arrow" prefetch={false} href={href(normalizedCode, {}) + "/confronti"}>Confronta con Comuni simili</Link></p> : null}
         </>
       ) : null}
       {selectedView === "operators" ? <Operators profile={profile} codice={normalizedCode} currentPage={currentPage} size={size} metric={metric} /> : null}
@@ -599,7 +603,7 @@ export default async function EntityProcurementPage({ params, searchParams, snap
         ? <ConcentrationDetail detail={concentration} cpv={cpv} awardYear={awardYear} codice={normalizedCode} currentPage={currentPage} size={size} />
         : <div className="notice"><strong>Indicatore non pubblicato</strong><p>Il perimetro non soddisfa i requisiti di pubblicazione. Nessun valore viene trasformato in zero.</p></div>
         : null}
-      {selectedView === "operator" && operatorRef ? <OperatorDetail profile={profile} codice={normalizedCode} operatorRef={operatorRef} currentPage={currentPage} size={size} /> : null}
+      {selectedView === "operator" && operatorRef ? <OperatorDetail profile={profile} codice={normalizedCode} operatorRef={operatorRef} nationalHref={anacOperatorPageHref((await loadAnacEntityNationalRefs(normalizedCode)).get(operatorRef) ?? "")} currentPage={currentPage} size={size} /> : null}
       <section className="panel" aria-labelledby="method-title">
         <h2 className="panel-title" id="method-title">Fonte e limiti</h2>
         <p className={styles.note}>Snapshot CIG pubblicati 2025, cross-temporale: non è copertura nazionale corrente. L&apos;importo di aggiudicazione è dichiarato e non è un pagamento. L’identità dell’ente è verificata nel registro IPA. I codici fiscali degli aggiudicatari/operatori non sono pubblicati.</p>

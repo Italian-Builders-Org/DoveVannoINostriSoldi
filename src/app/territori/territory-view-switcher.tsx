@@ -29,7 +29,7 @@ export function TerritoryViewSwitcher({
 
   return (
     <div className={styles.viewBlock}>
-      <div className={styles.viewSelector} role="tablist" aria-label="Vista dei dati regionali">
+      <div className={`segmented ${styles.viewSelector}`} role="tablist" aria-label="Vista dei dati regionali">
         <button type="button" role="tab" aria-selected={view === "grafico"} onClick={() => choose("grafico")}>Grafico</button>
         <button type="button" role="tab" aria-selected={view === "tabella"} onClick={() => choose("tabella")}>Tabella</button>
       </div>

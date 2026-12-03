@@ -158,7 +158,10 @@ export default async function ControlsPage({ searchParams }: PageProps) {
 
   return (
     <main className="shell page">
+      {/* Title at left, year at right: the same header row as Spese and Territori. */}
+      <div className="page-intro-row">
       <div className="page-intro">
+        <p className="eyebrow">Relazioni ufficiali di controllo</p>
         <h1>Cosa vale la pena controllare</h1>
         <p>
           Numeri presi da relazioni ufficiali, rivisti il {longDate(`${auditReviewedAt}T00:00:00Z`)}.
@@ -171,8 +174,8 @@ export default async function ControlsPage({ searchParams }: PageProps) {
       </div>
 
       <nav className={styles.yearFilter} aria-label="Filtra i controlli per anno">
-        <span>Periodo</span>
-        <div>
+        <span>Anno</span>
+        <div className="segmented">
           <Link href="/controlli" aria-current={selectedYear === null ? "page" : undefined}>
             Tutti
           </Link>
@@ -187,9 +190,10 @@ export default async function ControlsPage({ searchParams }: PageProps) {
           ))}
         </div>
       </nav>
+      </div>
 
-      <nav className={styles.pageIndex} aria-labelledby="page-index-title">
-        <h2 id="page-index-title" className="sr-only">Indice</h2>
+      <nav className="page-index" aria-labelledby="page-index-title">
+        <h2 id="page-index-title">In questa pagina</h2>
         <ul>
           {pageSections.map((section) => (
             <li key={section.id}>
@@ -211,13 +215,13 @@ export default async function ControlsPage({ searchParams }: PageProps) {
           Pagamenti, debiti e costi non si mescolano. Un segnale indica cosa approfondire; non sostituisce Guardia di finanza, ANAC, Corte dei conti o il controllo umano. Vedi le{" "}
           <Link href="/fonti">fonti</Link>, il <Link href="/metodologia">metodo</Link>, gli{" "}
           <Link href="/appalti">appalti</Link>, il <Link href="/mcp">dataset MCP ANAC</Link> e il{" "}
-          <a
+          <a className="link-external"
             href="https://dati.anticorruzione.it/opendata/dataset"
             target="_blank"
             rel="noreferrer"
             aria-label="Apri il catalogo open data ANAC in una nuova scheda"
           >
-            catalogo ANAC ↗
+            catalogo ANAC
           </a>
           .
         </p>
@@ -306,8 +310,8 @@ export default async function ControlsPage({ searchParams }: PageProps) {
               </details>
               <footer>
                 <span>{signal.caveat}</span>
-                <a href={signal.source.url} target="_blank" rel="noreferrer">
-                  {signal.source.institution} ↗
+                <a className="link-external" href={signal.source.url} target="_blank" rel="noreferrer">
+                  {signal.source.institution}
                 </a>
               </footer>
             </article>
@@ -462,8 +466,8 @@ export default async function ControlsPage({ searchParams }: PageProps) {
               Snapshot OpenCivitas pubblicato il {longDate(openCivitasSnapshot.publishedAt)}, osservato
               il {longDate(openCivitasSnapshot.source.observedAt)} · {openCivitasSnapshot.coverage.territorialScope}.
               {" "}{spendingOutliers.methodologyWarning}{" "}{spendingOutliers.populationMethodWarning}{" "}
-              <a href={openCivitasSnapshot.source.datasetUrl} target="_blank" rel="noreferrer">
-                Apri il dataset ufficiale ↗
+              <a className="link-external" href={openCivitasSnapshot.source.datasetUrl} target="_blank" rel="noreferrer">
+                Apri il dataset ufficiale
               </a>
             </p>
           </div>
@@ -472,7 +476,7 @@ export default async function ControlsPage({ searchParams }: PageProps) {
           </p>
           <p className={styles.note}>
             Per il dettaglio di spesa storica, spesa standard e servizi consulta il{" "}
-            <Link href="/territori/confronto">confronto tra Comuni →</Link>.
+            <Link className="link-arrow" href="/territori/confronto">confronto tra Comuni</Link>.
           </p>
         </section>
       )}
@@ -485,9 +489,9 @@ export default async function ControlsPage({ searchParams }: PageProps) {
             concentrazioni vicino alle soglie consulta la pagina dedicata.
           </p>
           <p className={styles.relatedLinks}>
-            <Link href="/appalti">Apri Appalti 2025 →</Link>
+            <Link className="link-arrow" href="/appalti">Apri Appalti 2025</Link>
             {" · "}
-            <Link href="/incarichi">Incarichi pubblici →</Link>
+            <Link className="link-arrow" href="/incarichi">Incarichi pubblici</Link>
           </p>
         </header>
         {comparison && comparisonValue !== null ? (
@@ -552,8 +556,8 @@ export default async function ControlsPage({ searchParams }: PageProps) {
                   <td className="num">{percent(row.byNumber)}</td>
                   <td className="num">{percent(row.byValue)}</td>
                   <td>
-                    <a href={row.sourceUrl} target="_blank" rel="noreferrer">
-                      Pubblicata il {longDate(row.sourcePublishedAt)} ↗
+                    <a className="link-external" href={row.sourceUrl} target="_blank" rel="noreferrer">
+                      Pubblicata il {longDate(row.sourcePublishedAt)}
                     </a>
                   </td>
                 </tr>
@@ -606,8 +610,8 @@ export default async function ControlsPage({ searchParams }: PageProps) {
             40.000 euro in su. Il quasi {percent(procurementServicesAndSupplies2025.directAwardShare)}
             viene da uno studio diverso di ANAC su servizi e forniture, con un perimetro più stretto.
             La concentrazione vicino alla soglia indica casi da approfondire.{" "}
-            <a href={procurementServicesAndSupplies2025.sourceUrl} target="_blank" rel="noreferrer">
-              Leggi la fonte ANAC ↗
+            <a className="link-external" href={procurementServicesAndSupplies2025.sourceUrl} target="_blank" rel="noreferrer">
+              Leggi la fonte ANAC
             </a>
           </p>
           <details className={styles.signalDetails}>
@@ -634,12 +638,12 @@ export default async function ControlsPage({ searchParams }: PageProps) {
                 <dd>
                   Manteniamo il dato ufficiale e mostriamo separatamente il nostro controllo. Non
                   correggiamo i dati per farli coincidere.{" "}
-                  <a
+                  <a className="link-external"
                     href={procurementServicesAndSupplies2025.replicationUrl}
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Vedi metodo e risultati ↗
+                    Vedi metodo e risultati
                   </a>
                 </dd>
               </div>

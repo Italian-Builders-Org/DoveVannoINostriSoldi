@@ -23,7 +23,7 @@
 }
 
 .heading h2 {
-  font-size: clamp(20px, 2.2vw, 27px);
+  font-size: var(--text-3xl);
 }
 
 .heading p {
@@ -34,8 +34,8 @@
 
 .heading > a {
   flex: 0 0 auto;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 .rows {
@@ -57,17 +57,17 @@
 }
 
 .rows article > div:first-child strong {
-  font-size: 22px;
+  font-size: var(--text-3xl);
   font-variant-numeric: tabular-nums;
 }
 
 .rows article > div:first-child span {
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 .rows h3 {
-  font-size: 16px;
+  font-size: var(--text-lg);
 }
 
 .rows h3 a {
@@ -78,7 +78,7 @@
   max-width: 70ch;
   margin-top: 3px;
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 @media (max-width: 720px) {

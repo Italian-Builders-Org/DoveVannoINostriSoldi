@@ -11,7 +11,7 @@
 .figure figcaption {
   margin-top: 8px;
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   line-height: 1.45;
 }
 
@@ -27,7 +27,7 @@
 .tooltip > strong {
   display: block;
   color: var(--color-on-strong);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .tooltip dl {
@@ -44,14 +44,14 @@
 
 .tooltip dt {
   color: var(--color-on-strong-muted);
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 .tooltip dd {
   margin: 0;
   color: var(--color-on-strong);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-2xs);
+  font-weight: 600;
   text-align: right;
 }
 
@@ -60,7 +60,7 @@
   min-height: 220px;
   place-items: center;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   text-align: center;
 }
 

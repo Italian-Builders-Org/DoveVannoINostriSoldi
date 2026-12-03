@@ -4,7 +4,7 @@
   gap: 8px;
   margin-bottom: var(--space-6);
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .breadcrumb a:hover {
@@ -14,13 +14,13 @@
 .summary {
   margin: var(--space-4) 0 0;
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .note {
   margin: var(--space-4) 0;
   color: var(--color-neutral-600);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .provenance {
@@ -30,7 +30,7 @@
 .provenanceIntro {
   margin: var(--space-3) 0 0;
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .provenanceList {
@@ -48,13 +48,13 @@
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-divider);
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .provenanceRow strong {
   grid-row: span 2;
   color: var(--color-text);
-  font-size: 16px;
+  font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
 }
 

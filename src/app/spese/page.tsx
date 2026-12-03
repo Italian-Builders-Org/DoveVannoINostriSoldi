@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import IntegratedSectionPreview from "@/components/integrated-section-preview";
 import { PeriodSelector } from "@/components/period-selector";
 import { billions, compactEuro, exactEuro, fromJanuaryTo, integer, percent, longDate } from "@/lib/format";
-import { PASS_THROUGH_TITLE_CODE, siopeTitleCopy } from "@/lib/siope-titles";
+import { officialAddsInformation, PASS_THROUGH_TITLE_CODE, siopeTitleCopy } from "@/lib/siope-titles";
 import {
   availableSiopeYears,
   completedMonths,
@@ -51,7 +51,11 @@ export default async function MoneyPage({
       : 0;
   const completedRange =
     settledMonths.length > 0
-      ? `da ${settledMonths[0].label.toLocaleLowerCase("it-IT")} a ${settledMonths[settledMonths.length - 1].label.toLocaleLowerCase("it-IT")} ${data.year}`
+      ? (() => {
+          // "ad agosto", "a luglio": the same preposition rule as fromJanuaryTo.
+          const last = settledMonths[settledMonths.length - 1].label.toLocaleLowerCase("it-IT");
+          return `da ${settledMonths[0].label.toLocaleLowerCase("it-IT")} ${last.startsWith("a") ? "ad" : "a"} ${last} ${data.year}`;
+        })()
       : "nessun mese completo";
   const settledTotal = settledTotalPaid(data);
   const settledPerCapita = settledNationalPerCapita(data);
@@ -86,11 +90,15 @@ export default async function MoneyPage({
     <main className="shell page" data-spending-page="true">
       <div className={styles.intro}>
         <div className="page-intro">
+          <p className="eyebrow">SIOPE · Pagamenti di cassa dei Comuni</p>
           <h1>Per cosa vengono spesi i soldi</h1>
           <p>
             Pagamenti dei Comuni {fromJanuaryTo(monthLabel)} {data.year}, divisi per tipo di uscita.
             Fonte SIOPE, file del {longDate(data.source.siopeMovementsLastModified)}.
           </p>
+          {runningMonth !== null ? (
+            <span className="data-status" data-tone="partial">Dati parziali · gennaio-{monthLabel} {data.year}</span>
+          ) : null}
         </div>
         <PeriodSelector activeYear={year} years={availableSiopeYears} pathname="/spese" />
       </div>
@@ -116,7 +124,7 @@ export default async function MoneyPage({
           <span className="stat-note">
             {runningMonth === null
               ? "totale meno le uscite per conto terzi"
-              : `da gennaio a ${monthLabel} (parziale), meno le uscite per conto terzi`}
+              : `${fromJanuaryTo(monthLabel)}, meno le uscite per conto terzi`}
           </span>
         </div>
         <div>
@@ -131,7 +139,7 @@ export default async function MoneyPage({
               ? exactEuro(settledPerCapita)
               : data.nationalPerCapita === null
                 ? "Non disponibile"
-                : `${exactEuro(data.nationalPerCapita)} (parziale)`}
+                : exactEuro(data.nationalPerCapita)}
           </span>
           <span className="stat-note">
             {runningMonth !== null && settledPerCapita !== null
@@ -153,7 +161,8 @@ export default async function MoneyPage({
                 <div className={styles.titleHead}>
                   <h3>
                     {title.copy.name}
-                    <small> · {title.copy.official}</small>
+                    {/* The official term is a subtitle on its own line (.titleList small): no "·" to open it. */}
+                    {officialAddsInformation(title.copy) ? <small>{title.copy.official}</small> : null}
                   </h3>
                   <b>
                     {compactEuro(title.value)} · {percent(title.share)}
@@ -384,7 +393,7 @@ export default async function MoneyPage({
             SIOPE
           </a>{" "}
           · {data.source.siopeOwner} · scaricato il {longDate(data.source.observedAt)}.{" "}
-          <Link href="/metodologia">Come leggiamo i dati →</Link>
+          <Link className="link-arrow" href="/metodologia">Come leggiamo i dati</Link>
         </p>
       </details>
     </main>

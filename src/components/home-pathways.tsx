@@ -7,6 +7,7 @@ import { partialMonth, type SiopeMunicipalSnapshot } from "@/lib/siope-snapshot"
 import { compactEuro, exactEuro, fromJanuaryTo, integer, longDate, percent } from "@/lib/format";
 import { EconomyPreviews, InstitutionsPreview } from "./home-data-previews";
 import styles from "./home-pathways.module.css";
+import { sectionHue } from "@/lib/section-hues";
 
 function sentenceCase(text: string): string {
   return text.charAt(0).toLocaleUpperCase("it-IT") + text.slice(1);
@@ -23,7 +24,7 @@ export function HomePathways({ funnel, siope, children }: Readonly<{
 }>) {
   return (
     <div id="analisi" className={styles.pathways}>
-      <section id="spesa-pubblica" className={styles.feature} aria-labelledby="spesa-pubblica-title">
+      <section id="spesa-pubblica" className={styles.feature} style={sectionHue("money")} aria-labelledby="spesa-pubblica-title">
         <div className={styles.copy}>
           <h2 id="spesa-pubblica-title">Spesa pubblica</h2>
           <p>La spesa delle amministrazioni pubbliche per sanità, istruzione, pensioni e altri servizi.</p>
@@ -52,7 +53,7 @@ export function HomePathways({ funnel, siope, children }: Readonly<{
         </div>
       </section>
 
-      <section id="comuni-territori" className={styles.feature} aria-labelledby="comuni-territori-title">
+      <section id="comuni-territori" className={styles.feature} style={sectionHue("map")} aria-labelledby="comuni-territori-title">
         <div className={styles.copy}>
           <h2 id="comuni-territori-title">Comuni e territori</h2>
           <p>Pagamenti e redditi dei Comuni italiani, in totale e per abitante.</p>
@@ -81,7 +82,7 @@ export function HomePathways({ funnel, siope, children }: Readonly<{
         </div>
       </section>
 
-      <section id="politica-istituzioni" className={styles.feature} aria-labelledby="politica-istituzioni-title">
+      <section id="politica-istituzioni" className={styles.feature} style={sectionHue("institutions")} aria-labelledby="politica-istituzioni-title">
         <div className={styles.copy}>
           <h2 id="politica-istituzioni-title">Politica e istituzioni</h2>
           <p>Composizione delle istituzioni, incarichi e attività parlamentari.</p>

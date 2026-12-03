@@ -176,11 +176,11 @@ export default function ParticipationsPage() {
           </div>
         </dl>
         <div className={styles.actions}>
-          <a className="btn btn-secondary" href={snapshot.source.assetUrl} target="_blank" rel="noreferrer">
-            Scarica il CSV originale ↗
+          <a className="btn btn-secondary link-external" href={snapshot.source.assetUrl} target="_blank" rel="noreferrer">
+            Scarica il CSV originale
           </a>
-          <a className="btn btn-secondary" href={snapshot.source.landingUrl} target="_blank" rel="noreferrer">
-            Apri la rilevazione MEF ↗
+          <a className="btn btn-secondary link-external" href={snapshot.source.landingUrl} target="_blank" rel="noreferrer">
+            Apri la rilevazione MEF
           </a>
         </div>
       </section>

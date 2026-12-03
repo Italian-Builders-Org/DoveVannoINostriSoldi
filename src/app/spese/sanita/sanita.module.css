@@ -37,7 +37,7 @@
 .totalRow th,
 .totalRow td {
   border-top: 1px solid var(--color-neutral-400);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .bodyCopy {
@@ -54,14 +54,14 @@
   display: block;
   overflow-wrap: anywhere;
   color: var(--color-neutral-700);
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 .note {
   max-width: 100ch;
   margin: var(--space-3) 0 0;
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .visuallyHidden {

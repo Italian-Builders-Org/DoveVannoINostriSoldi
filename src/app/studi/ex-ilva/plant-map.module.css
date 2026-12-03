@@ -9,20 +9,20 @@
 .popup { z-index: 3; pointer-events: none; }
 .card { display: grid; gap: .25rem; font: .82rem/1.35 var(--font-body); color: #14181b; }
 .card small { color: #4a5056; }
-.glossary { margin-top: .8rem; font-size: .85rem; }
+.glossary { margin-top: .8rem; font-size: var(--text-md); }
 .glossary summary { min-height: 44px; align-content: center; }
 .glossary dl { display: grid; gap: .4rem; margin: 0; max-width: 78ch; }
 .glossary dt { font-weight: 600; }
 .glossary dd::first-letter { text-transform: uppercase; }
 .glossary dd { margin: 0; color: var(--color-neutral-600); }
-.label { font: 600 .72rem/1 var(--font-body); color: #14181b; background: rgb(255 255 255 / .82); padding: .2rem .35rem; border-radius: 2px; pointer-events: none; white-space: nowrap; }
+.label { font: 600 .72rem/1 var(--font-body); color: #14181b; background: rgb(255 255 255 / .82); padding: .2rem .35rem; border-radius: 0; pointer-events: none; white-space: nowrap; }
 .message { position: absolute; inset: auto 1rem 1rem; margin: 0; padding: .6rem .8rem; background: var(--color-raised); }
 .panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem 1.4rem; align-items: end; margin-bottom: 1rem; }
 .year { margin: 0; font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
-.owner { margin: .35rem 0 0 !important; font-size: .9rem; color: var(--color-neutral-600); }
+.owner { margin: .35rem 0 0 !important; font-size: var(--text-md); color: var(--color-neutral-600); }
 .amounts { display: flex; gap: 1.6rem; margin: 0; }
-.amounts dt { font-size: .78rem; color: var(--color-neutral-600); }
-.amounts dd { margin: 0; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.amounts dt { font-size: var(--text-xs); color: var(--color-neutral-600); }
+.amounts dd { margin: 0; font-size: var(--text-2xl); font-weight: 600; font-variant-numeric: tabular-nums; }
 .frame:not([data-phase="plant"]) .label[data-since="plant"], .frame:not([data-doubling="true"]) .label[data-since="doubling"] { display: none; }
 /* The track is inset by half a thumb, so it is as long as the scale below. */
 .timeline { margin-top: .9rem; }
@@ -46,18 +46,18 @@
 .eventSteps button:disabled { opacity: .5; cursor: default; }
 .eventSteps button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .events ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem 1.6rem; margin: .9rem 0 0; padding: 0; list-style: none; }
-.events li { display: grid; align-content: start; gap: .15rem; font-size: .9rem; }
+.events li { display: grid; align-content: start; gap: .15rem; font-size: var(--text-md); }
 .events li small { color: var(--color-neutral-600); }
 .events li p { margin: 0; }
 .eras { position: relative; height: 26px; }
-.eras span { position: absolute; box-sizing: border-box; height: 100%; padding: .3rem .35rem; overflow: hidden; border-left: 1px solid var(--color-neutral-400); background: var(--color-surface); font-size: .74rem; line-height: 1.1; white-space: nowrap; text-overflow: ellipsis; }
-.ticks { position: relative; height: 1.5rem; font-size: .75rem; color: var(--color-neutral-600); font-variant-numeric: tabular-nums; }
+.eras span { position: absolute; box-sizing: border-box; height: 100%; padding: .3rem .35rem; overflow: hidden; border-left: 1px solid var(--color-neutral-400); background: var(--color-surface); font-size: var(--text-xs); line-height: 1.1; white-space: nowrap; text-overflow: ellipsis; }
+.ticks { position: relative; height: 1.5rem; font-size: var(--text-xs); color: var(--color-neutral-600); font-variant-numeric: tabular-nums; }
 .ticks span { position: absolute; top: .25rem; transform: translateX(-50%); white-space: nowrap; }
 .ticks span:first-child { transform: none; }
 .ticks span:last-child { transform: translateX(-100%); }
-.legend { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; list-style: none; padding: 1rem 0 0; margin: 1.2rem 0 0; border-top: 1px solid var(--color-neutral-300); font-size: .85rem; }
+.legend { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; list-style: none; padding: 1rem 0 0; margin: 1.2rem 0 0; border-top: 1px solid var(--color-neutral-300); font-size: var(--text-sm); }
 .legend span { display: inline-block; box-sizing: border-box; width: .95rem; height: .95rem; margin-right: .45rem; vertical-align: -2px; border: 1px solid currentColor; }
-.note { font-size: .82rem; color: var(--color-neutral-600); max-width: 78ch; }
+.note { font-size: var(--text-sm); color: var(--color-neutral-600); max-width: 78ch; }
 @media (max-width: 620px) {
   .eventSteps { display: grid; grid-template-columns: 1fr 1fr; }
   .eventSteps button { padding-inline: .4rem; }
@@ -66,9 +66,9 @@
   .ticks span:nth-child(even):not(:last-child) { display: none; }
   .panel { grid-template-columns: minmax(0, 1fr); }
   .map { height: min(60vh, 520px); }
-  .label { font-size: .68rem; }
+  .label { font-size: var(--text-2xs); }
 }
-@media (max-width: 1100px) { .eras span { padding-inline: .15rem 0; font-size: .66rem; letter-spacing: -.02em; } }
+@media (max-width: 1100px) { .eras span { padding-inline: .15rem 0; font-size: var(--text-2xs); letter-spacing: -.02em; } }
 @container (max-width: 900px) { .label[data-place="outer"] { display: none; } }
 /* MapLibre's attribution button is a summary: it must not get the site's chevron. */
 .frame :global(.maplibregl-ctrl-attrib-button)::after { content: none; }

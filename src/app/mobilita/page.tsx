@@ -76,8 +76,8 @@ export default function MobilitaPage() {
             L’indicatore conta le auto registrate rispetto alla popolazione: non dice quante
             persone ne possiedono una. Include veicoli di famiglie, imprese e amministrazioni.
           </p>
-          <a className={styles.sourceLink} href={EUROSTAT_CARS_URL} target="_blank" rel="noreferrer">
-            Fonte: Eurostat, dati 2025 ↗
+          <a className={`${styles.sourceLink} link-external`} href={EUROSTAT_CARS_URL} target="_blank" rel="noreferrer">
+            Fonte: Eurostat, dati 2025
           </a>
         </section>
       </header>
@@ -117,8 +117,8 @@ export default function MobilitaPage() {
             al 2019. Posti-km e passeggeri descrivono offerta e uso: da soli non misurano la
             qualità del servizio né provano che una causi l’altra.
           </p>
-          <a className={styles.sourceLink} href={ISTAT_VEHICLES_URL} target="_blank" rel="noreferrer">
-            Fonte: Istat, Ambiente urbano 2024 ↗
+          <a className={`${styles.sourceLink} link-external`} href={ISTAT_VEHICLES_URL} target="_blank" rel="noreferrer">
+            Fonte: Istat, Ambiente urbano 2024
           </a>
         </section>
 
@@ -140,8 +140,8 @@ export default function MobilitaPage() {
             Il 10,8% riguarda tutti i trasporti. Il 25,9% descrive famiglie che hanno dichiarato
             di aver ridotto la spesa: non è una misura dell’importo medio in euro.
           </p>
-          <a className={styles.sourceLink} href={ISTAT_HOUSEHOLD_SPENDING_URL} target="_blank" rel="noreferrer">
-            Fonte: Istat, spese per consumi 2024 ↗
+          <a className={`${styles.sourceLink} link-external`} href={ISTAT_HOUSEHOLD_SPENDING_URL} target="_blank" rel="noreferrer">
+            Fonte: Istat, spese per consumi 2024
           </a>
         </section>
       </section>
@@ -161,7 +161,7 @@ export default function MobilitaPage() {
             <strong>Benzina €2,152/L</strong>
             <strong>Gasolio €2,369/L</strong>
             <small>Dato di riferimento: 28 settembre 2026</small>
-            <a href={MIMIT_PRICES_URL} target="_blank" rel="noreferrer">Fonte: MIMIT ↗</a>
+            <a className="link-external" href={MIMIT_PRICES_URL} target="_blank" rel="noreferrer">Fonte: MIMIT</a>
           </div>
         </div>
 
@@ -199,7 +199,7 @@ export default function MobilitaPage() {
           pubblici sono misure diverse. Periodo, unità e fonte restano accanto a ogni dato; una
           relazione tra indicatori non prova da sola una causa.
         </p>
-        <Link href="/metodologia">Metodo e limiti dei dati →</Link>
+        <Link className="link-arrow" href="/metodologia">Metodo e limiti dei dati</Link>
       </footer>
     </main>
   );

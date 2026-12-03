@@ -11,7 +11,7 @@
   border-top: 1px solid var(--color-neutral-300);
   border-bottom: 1px solid var(--color-neutral-300);
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .scopeLine strong { color: var(--color-text); }
@@ -50,7 +50,7 @@
   flex-wrap: wrap;
   gap: 6px;
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .pageSize a {
@@ -76,9 +76,9 @@
 
 .summaryGrid span {
   color: var(--color-neutral-700);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .05em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
@@ -86,7 +86,7 @@
 .operatorFacts strong {
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: 24px;
+  font-size: var(--text-3xl);
   font-weight: var(--font-heading-weight);
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -101,7 +101,7 @@
   max-width: 90ch;
   margin: var(--space-4) 0 0;
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.55;
 }
 
@@ -109,7 +109,7 @@
   display: none;
   margin: 0 0 var(--space-2);
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .table-scroll table { min-width: 660px; }
@@ -132,7 +132,7 @@
   gap: 8px;
   margin-top: var(--space-4);
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .pager span {
@@ -159,9 +159,9 @@
 
 .operatorFacts span {
   color: var(--color-neutral-700);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .05em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
@@ -179,8 +179,8 @@
   border-top: 1px solid var(--color-divider);
 }
 
-.sourceList dt { color: var(--color-neutral-600); font-size: 12px; font-weight: 650; }
-.sourceList dd { margin: 0; color: var(--color-neutral-700); font-size: 12px; overflow-wrap: anywhere; }
+.sourceList dt { color: var(--color-neutral-600); font-size: var(--text-xs); font-weight: 600; }
+.sourceList dd { margin: 0; color: var(--color-neutral-700); font-size: var(--text-xs); overflow-wrap: anywhere; }
 
 @media (max-width: 760px) {
   .summaryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -191,7 +191,7 @@
 
 @media (max-width: 390px) {
   .summaryGrid { grid-template-columns: minmax(0, 1fr); }
-  .summaryGrid strong { font-size: 21px; }
+  .summaryGrid strong { font-size: var(--text-2xl); }
 }
 
 .selection {
@@ -221,7 +221,7 @@
   min-width: 0;
 }
 
-.cpvForm label { font-weight: 650; }
+.cpvForm label { font-weight: 600; }
 
 .cpvForm select {
   min-width: 0;

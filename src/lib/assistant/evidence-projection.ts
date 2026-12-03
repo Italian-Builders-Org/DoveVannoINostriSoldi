@@ -1,6 +1,17 @@
 import type { queryAnacOperatorAwards } from "@/lib/anac-operator-public-view";
 import type { DatasetQuery } from "@/lib/mcp/catalog";
-import { EURO_EVIDENCE_NOTE, projectCentFields, projectEurostatCofogEvidence, projectIstatCofogEvidence, projectSsnEvidence, projectSsnHistoryEvidence } from "@/lib/assistant/monetary-evidence";
+import { centsToEuroEvidence, EURO_EVIDENCE_NOTE, projectCentFields, projectEurostatCofogEvidence, projectIstatCofogEvidence, projectSsnEvidence, projectSsnHistoryEvidence } from "@/lib/assistant/monetary-evidence";
+
+type CentralPaymentsCents = { attributedCents: number | null; attributedMonths: number[]; payer: string | null; knownTotalCents: number | null; pooled: { name: string; region: string | null; amountCents: number | null; note: string }[] };
+const eurosOrNull = (value: number | null) => value === null ? null : centsToEuroEvidence(value);
+function centralPaymentsInEuros({ attributedCents, knownTotalCents, pooled, ...rest }: CentralPaymentsCents) {
+  return {
+    ...rest,
+    attributedEuros: eurosOrNull(attributedCents),
+    knownTotalEuros: eurosOrNull(knownTotalCents),
+    pooled: pooled.map(({ amountCents, ...pool }) => ({ ...pool, amountEuros: eurosOrNull(amountCents) })),
+  };
+}
 
 /** Adapt validated public responses to a bounded, unit-explicit model context. */
 export function projectChatEvidence(query: DatasetQuery, data: unknown): unknown {
@@ -39,7 +50,54 @@ export function projectChatEvidence(query: DatasetQuery, data: unknown): unknown
       },
     };
   }
-  if (query.dataset !== "siope_comuni") return data;
+  if (query.dataset === "siope_asl" || query.dataset === "siope_province" || query.dataset === "siope_regioni" || query.dataset === "siope_citta_metropolitane") {
+    const result = data as { entityTotals?: { matched: number; entities: { amountCents: number | null; topTitles: { amountCents: number }[] }[]; caveat: string }; matchedRows?: number };
+    if (!result.entityTotals) return data;
+    // The yearly total answers «quanto spende»; monthly rows next to it invite a wrong partial sum.
+    const { rows: _rows, ...rest } = data as Record<string, unknown>;
+    void _rows;
+    return {
+      ...rest,
+      entityTotals: {
+        ...result.entityTotals,
+        // The caveat names the fields of the projected evidence, which speaks euros.
+        caveat: result.entityTotals.caveat.replaceAll("Cents", "Euros").replaceAll("in centesimi", "in euro"),
+        entities: result.entityTotals.entities.map(({ amountCents, topTitles, centralPayments, ...entity }: { amountCents: number | null; topTitles: { amountCents: number }[]; centralPayments?: CentralPaymentsCents }) => ({
+          ...entity,
+          ...(centralPayments ? { centralPayments: centralPaymentsInEuros(centralPayments) } : {}),
+          amountEuros: amountCents === null ? null : centsToEuroEvidence(amountCents),
+          topTitles: topTitles.map(({ amountCents: titleCents, ...title }) => ({ ...title, amountEuros: centsToEuroEvidence(titleCents) })),
+        })),
+      },
+      chatProjection: {
+        monetaryUnit: "EUR",
+        omittedSections: ["rows"],
+        caveat: `${EURO_EVIDENCE_NOTE} Le righe mensili sono omesse: usa amountEuros di entityTotals per il totale annuo. Se c'è centralPayments, per «quanto spende» usa knownTotalEuros e spiega che comprende i pagamenti della centrale regionale; pooled è una gestione unica regionale da citare come avviso, mai da attribuire o sommare all'ASL.`,
+      },
+    };
+  }
+  const namedReceipts = query.dataset === "siope_entrate_comuni" && Boolean(query.query?.trim() || query.code?.trim());
+  if (query.dataset !== "siope_comuni" && !namedReceipts) return data;
+  if (Object.hasOwn(data, "municipalities")) {
+    const result = data as { municipalities: { totalCents: number | null; perCapitaCents: number | null; perSquareKmCents: number | null; titles: { amountCents: number }[] }[] };
+    const euros = (value: number | null) => value === null ? null : centsToEuroEvidence(value);
+    // A named Comune needs its own receipts: the national block would only crowd the context.
+    const { national: _national, ...rest } = data as Record<string, unknown>;
+    void _national;
+    return {
+      ...(namedReceipts ? rest : data),
+      municipalities: result.municipalities.map(({ totalCents, perCapitaCents, perSquareKmCents, titles, ...municipality }) => ({
+        ...municipality,
+        totalEuros: euros(totalCents),
+        perCapitaEuros: euros(perCapitaCents),
+        perSquareKmEuros: euros(perSquareKmCents),
+        titles: titles.map(({ amountCents, ...title }) => ({ ...title, amountEuros: centsToEuroEvidence(amountCents) })),
+      })),
+      chatProjection: namedReceipts
+        ? { monetaryUnit: "EUR", omittedSections: ["national"], caveat: `${EURO_EVIDENCE_NOTE} Sono gli incassi dei Comuni elencati: il totale nazionale è omesso.` }
+        : { monetaryUnit: "EUR", caveat: EURO_EVIDENCE_NOTE },
+    };
+  }
   const omitted = new Set(["topMunicipalities", "topMunicipalitiesByValue", "topMunicipalitiesByPerCapita", "distribution", "territorialNormalization"]);
   const entries = Object.entries(data);
   return {

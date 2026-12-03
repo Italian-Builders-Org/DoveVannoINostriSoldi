@@ -1,11 +1,7 @@
 .kicker {
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
   display: block;
   margin-bottom: 4px;
-  color: var(--color-accent-800);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
 }
 
 .sectionHeading {
@@ -36,7 +32,7 @@
   border-top: 1px solid var(--color-neutral-300);
   border-bottom: 1px solid var(--color-neutral-300);
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .scopeLine strong { color: var(--color-text); }
@@ -57,7 +53,7 @@
   margin-top: 6px;
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: 24px;
+  font-size: var(--text-3xl);
   font-weight: var(--font-heading-weight);
   letter-spacing: -.02em;
   line-height: 1.1;
@@ -70,7 +66,7 @@
 .note {
   margin: var(--space-4) 0 0;
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.55;
 }
 
@@ -91,21 +87,21 @@
 
 .sectionHeading h3 {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--text-lg);
 }
 
 .sectionHeading p {
   max-width: 68ch;
   margin: 4px 0 0;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .tableHint {
   display: none;
   margin: 0 0 var(--space-2);
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .ranking table { min-width: 620px; }
@@ -122,7 +118,7 @@
 .ranking tbody th small {
   display: block;
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 400;
 }
 
@@ -149,7 +145,7 @@
 .concentrationMetric h3,
 .concentrationMetric h4 {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-lg);
 }
 
 .concentrationMetric .btn {
@@ -172,9 +168,9 @@
 
 .concentrationStats dt {
   color: var(--color-neutral-700);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .05em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
@@ -189,14 +185,14 @@
 .concentrationStats dd:first-of-type {
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: 22px;
+  font-size: var(--text-3xl);
   font-weight: var(--font-heading-weight);
   line-height: 1.15;
 }
 
 .concentrationExact {
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .concentrationStats dd a {
@@ -226,9 +222,8 @@
   display: flex;
   align-items: center;
   cursor: pointer;
-  color: var(--color-accent-800);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: 600;
 }
 
 .provenance dl {
@@ -244,7 +239,7 @@
   gap: var(--space-3);
   padding: 9px 0;
   border-bottom: 1px solid var(--color-divider);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .provenance dt { color: var(--color-neutral-600); }
@@ -253,9 +248,9 @@
 @media (max-width: 640px) {
   .sectionHeading { align-items: stretch; flex-direction: column; }
   .sectionHeading .btn { width: fit-content; }
-  .summary :global(.stat-value) { font-size: 21px; }
+  .summary :global(.stat-value) { font-size: var(--text-2xl); }
   .tableHint { display: block; }
   .concentrationGrid { grid-template-columns: minmax(0, 1fr); }
-  .concentrationStats dd:first-of-type { font-size: 20px; }
+  .concentrationStats dd:first-of-type { font-size: var(--text-2xl); }
   .provenance dl > div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
 }

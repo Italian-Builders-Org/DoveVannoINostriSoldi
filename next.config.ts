@@ -172,6 +172,11 @@ const entityProcurementRuntimeFiles = [
   "scripts/etl/specs/anac-entity-procurement-page.source.json",
   "scripts/etl/specs/anac-entity-procurement.source.json",
   "scripts/etl/specs/anac-awardees.source.json",
+  // Local -> national operator ref crosswalk; the loader re-hashes both metas
+  // it was built from before turning an operator name into a link.
+  "src/data/generated/anac-entity-operator-refs/meta.json",
+  "src/data/generated/anac-entity-operator-refs/entities/*.jsonl.gz",
+  "src/data/generated/anac-operator-awards-index/meta.json",
 ];
 
 const istatBesLavoroRuntimeFiles = [

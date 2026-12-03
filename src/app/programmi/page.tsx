@@ -55,7 +55,7 @@ export default function ProgrammiElettoraliPage() {
           <Link href="/governi" className="btn">
             Pagella dei governi
           </Link>
-          <Link href="/assistente">Prova l’assistente sui dati →</Link>
+          <Link className="link-arrow" href="/assistente">Prova l’assistente sui dati</Link>
         </div>
       </section>
 

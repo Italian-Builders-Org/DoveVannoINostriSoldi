@@ -58,6 +58,7 @@ export default function ParliamentPage() {
   return (
     <main className="shell page">
       <div className="page-intro">
+        <p className="eyebrow">Camera · Senato · Quirinale</p>
         <h1>Spese di Camera, Senato e Quirinale</h1>
         <p>
           Tre bilanci autonomi, tre fonti ufficiali. Per la Camera i consuntivi 2020-2025 hanno la
@@ -260,13 +261,13 @@ export default function ParliamentPage() {
                       )}
                     </td>
                     <td>
-                      <a href={source.sourceUrl} target="_blank" rel="noreferrer">
-                        Procedura ↗
+                      <a className="link-external" href={source.sourceUrl} target="_blank" rel="noreferrer">
+                        Procedura
                       </a>
                       {source.downloadUrl ? (
                         <small>
-                          <a href={source.downloadUrl} target="_blank" rel="noreferrer">
-                            PDF ufficiale ↗
+                          <a className="link-external" href={source.downloadUrl} target="_blank" rel="noreferrer">
+                            PDF ufficiale
                           </a>
                         </small>
                       ) : null}

@@ -44,6 +44,10 @@
     {
       "path": "src/data/generated/manovra-2027-riepilogo.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato.",
+      "path": "src/data/generated/siope-ssn-centrali.json"
     }
   ],
   "artifacts": [
@@ -344,6 +348,31 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/anac-entity-procurement-page.source.json",
       "trustModel": "Public per-entity profiles derived from the existing hash-pinned ANAC contract plus a complete hash-pinned IPA snapshot. Entity joins require one checksum-valid tax code and one Codice IPA. Award values are exact decimals counted once per award; multi-operator or unresolved awards remain unattributed. Public shards contain entity tax codes and official awardee denominations, but no operator tax code, operator-tax-code hash, AUSA, role, or raw source row."
+    },
+    {
+      "id": "anac-entity-operator-refs",
+      "owner": "ANAC crosswalk from entity-local operator refs to national operator pages",
+      "files": [
+        "src/data/generated/anac-entity-operator-refs"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/anac_entity_operator_refs.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_anac_entity_operator_refs.py"
+      ],
+      "nodeTests": [
+        "tests/anac-entity-operator-refs.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/anac_entity_operator_refs.py --awards ... --awardees ... --generated-at ...",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/anac-entity-operator-refs.source.json",
+      "trustModel": "Crosswalk rebuilt from the hash-pinned national ANAC awards/awardees snapshots. Every rebuilt national operator must equal the published search row, and every entity's rebuilt local numbering must reproduce each published award's operatorRefs; any mismatch aborts. Pins the profile and national index metas so a regenerated profile cannot reuse a stale crosswalk. Public shards contain only Codice IPA and the two refs, no tax code or name."
     },
     {
       "id": "consulenti-pubblici",
@@ -4006,6 +4035,33 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/manovra-2027.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su SHA-256 dei due dossier della Camera e della scheda dell'atto; ogni valore è letto dal testo citato e cercato nel documento; le tabelle (entrate, 34 missioni, Ministeri) devono ricostruire i totali pubblicati; anni non indicati restano null; misure su saldi diversi mai sommate; reader fail-closed.",
+      "publication": null
+    },
+    {
+      "id": "siope-ssn-centrali",
+      "owner": "Pagamenti delle centrali regionali per conto delle ASL nella scheda /enti e nella chat (SIOPE, enti GEST_PAGAM_SSN: LAZIOcrea, SO.RE.SA.)",
+      "files": [
+        "src/data/generated/siope-ssn-centrali.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_siope_ssn_centrali_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_siope_ssn_centrali.py",
+        "tests/etl/test_siope_ssn_centrali_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/siope-ssn-centrali.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/siope_ssn_centrali.py --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/siope-ssn-centrali.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su byte e SHA-256 di anagrafica e movimenti SIOPE; ogni centrale con movimenti è classificata nello spec (attribuita a un'ASL, gestione unica, fuori perimetro) con nome e tipo verificati nel registro; i totali classificati ricostruiscono tutti i movimenti GEST_PAGAM_SSN dell'anno; anni senza movimenti null; reader fail-closed.",
       "publication": null
     }
   ]

@@ -23,12 +23,12 @@
 
 .tooltip strong {
   margin-bottom: 6px;
-  font-size: 12px;
-  font-weight: 650;
+  font-size: var(--text-xs);
+  font-weight: 600;
 }
 
 .tooltip span {
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -45,7 +45,7 @@
   border: 1px solid var(--color-neutral-300);
   background: var(--color-neutral-100);
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
   text-align: center;
 }
 

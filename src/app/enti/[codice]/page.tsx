@@ -24,6 +24,7 @@ import { getSiopeNonMunicipalEntityByIpaCode, getSiopeNonMunicipalTypeLabel } fr
 import { MunicipalityEconomics } from "./municipality-economics";
 import { MunicipalityOffices } from "./municipality-offices";
 import { NonMunicipalEconomics } from "./nonmunicipal-economics";
+import { loadSsnCentrali } from "@/lib/siope-ssn-centrali-store";
 import { EntityInformation } from "./entity-information";
 import { EntityPersonnelSection } from "./entity-personnel-section";
 import { EntityProcurementSection } from "./entity-procurement-section";
@@ -133,6 +134,8 @@ export default async function EntityPage({ params, searchParams }: PageProps) {
       ? { ...anacFallbackEntity(normalizedCode, nonMunicipalSnapshot.taxCode), denominazione: nonMunicipalSnapshot.entityName, tipologia: getSiopeNonMunicipalTypeLabel(nonMunicipalSnapshot) }
       : null;
   let snapshotOnly = entity !== null;
+  // Regional payment centres pay part of some ASL; without the snapshot the page keeps the ASL total alone.
+  const ssnCentrali = nonMunicipalSnapshot?.entityType === "ASL" ? await loadSsnCentrali().catch(() => null) : null;
   let ipaUnavailable = false;
   let structure: IpaOrganizationStructure | null = null;
   if (!entity) {
@@ -244,12 +247,12 @@ export default async function EntityPage({ params, searchParams }: PageProps) {
 
         {entity.sitoIstituzionale ? (
           <a
-            className={styles.institutionalLink}
+            className={`${styles.institutionalLink} link-external`}
             href={entity.sitoIstituzionale}
             target="_blank"
             rel="noreferrer"
           >
-            Sito istituzionale ↗
+            Sito istituzionale
           </a>
         ) : null}
       </div>
@@ -312,7 +315,7 @@ export default async function EntityPage({ params, searchParams }: PageProps) {
         {isMunicipality ? (
           <MunicipalityOffices state={getMunicipalOfficesForEntity(entity.codiceIpa, municipalityProfile.identifiers.taxCode)} />
         ) : null}
-        {nonMunicipalSnapshot ? <NonMunicipalEconomics entity={nonMunicipalSnapshot} year={search.siopeAnno} /> : null}
+        {nonMunicipalSnapshot ? <NonMunicipalEconomics entity={nonMunicipalSnapshot} year={search.siopeAnno} central={ssnCentrali} /> : null}
         <EntityProcurementSection state={procurementState} />
         <EntityPersonnelSection denominazione={displayName} />
         <EntityInformation

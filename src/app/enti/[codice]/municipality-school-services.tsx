@@ -51,7 +51,7 @@ export function MunicipalitySchools({ services }: { services: MunicipalitySchool
         <p className={styles.emptyState}>{services.status !== "available" ? services.message : null}</p>
       )}
       <p className={styles.sourceNote}>
-        Fonte: <a href={schoolServicesSource.landingUrl} target="_blank" rel="noreferrer">MIM · anagrafe delle scuole statali ↗</a>
+        Fonte: <a className="link-external" href={schoolServicesSource.landingUrl} target="_blank" rel="noreferrer">MIM · anagrafe delle scuole statali</a>
         {" "}(IODL 2.0). <Link href={datasetHref}>Dati, raccordo territoriale e limiti della fonte</Link>.
       </p>
     </section>

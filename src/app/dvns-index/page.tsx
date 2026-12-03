@@ -265,7 +265,7 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
             </p>
             <p className={styles.heroLinks}>
               <a href="#regioni" className={styles.heroPrimary} data-ranking-link="hero">Vai alla classifica ↓</a>
-              <Link href="/dvns-index/metodo" prefetch={false} data-method-link="hero">Come si calcola l&apos;indice →</Link>
+              <Link className="link-arrow" href="/dvns-index/metodo" prefetch={false} data-method-link="hero">Come si calcola l&apos;indice</Link>
             </p>
           </div>
           <div className={styles.heroChart}>
@@ -413,7 +413,7 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
           {result.pages > 1 ? (
             <nav className={styles.pager} aria-label="Pagine della classifica">
               {result.page > 1 ? <Link href={rankingHref(ranking, result.page - 1)} prefetch={false}>← Precedenti {RANKING_PAGE_SIZE}</Link> : <span />}
-              {result.page < result.pages ? <Link href={rankingHref(ranking, result.page + 1)} prefetch={false}>Successivi {RANKING_PAGE_SIZE} →</Link> : null}
+              {result.page < result.pages ? <Link className="link-arrow" href={rankingHref(ranking, result.page + 1)} prefetch={false}>Successivi {RANKING_PAGE_SIZE}</Link> : null}
             </nav>
           ) : null}
         </section>
@@ -490,7 +490,7 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
           <ul className={styles.criteria}>
             {snapshot.sources.map((source) => (
               <li key={source.id} data-source={source.id}>
-                <a href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a> · {source.owner} · licenza {source.license}
+                <a className="link-external" href={source.url} target="_blank" rel="noreferrer">{source.label}</a> · {source.owner} · licenza {source.license}
               </li>
             ))}
           </ul>

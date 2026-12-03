@@ -83,7 +83,7 @@ export default async function TedPage({ searchParams }: { searchParams: Promise<
         </ol>
         <nav className={styles.pagination} aria-label="Scorrimento degli avvisi">
           {search.cursor ? <Link className="btn btn-secondary" href={result.query ? `/appalti/ted?q=${encodeURIComponent(result.query)}` : "/appalti/ted"}>Primi avvisi</Link> : null}
-          {result.pagination.nextCursor ? <Link className="btn btn-secondary" href={`/appalti/ted?${next}`}>Avvisi successivi →</Link> : null}
+          {result.pagination.nextCursor ? <Link className="btn btn-secondary link-arrow" href={`/appalti/ted?${next}`}>Avvisi successivi</Link> : null}
         </nav>
       </section>
       <section className="panel" aria-labelledby="ted-source-title">

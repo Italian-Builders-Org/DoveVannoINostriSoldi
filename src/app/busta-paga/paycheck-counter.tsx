@@ -387,7 +387,7 @@ export function PaycheckCounter({
             Netto annuo {formatPaycheckEuro(computation.monthlyNetCents * computation.payMonths)}
           </p>
         </div>
-        <dl className={styles.metrics}>
+        <dl className={`stat-strip ${styles.metrics}`}>
           <div>
             <dt>Lordo mensile</dt>
             <dd data-testid="paycheck-monthly-gross">
@@ -399,7 +399,7 @@ export function PaycheckCounter({
             <dd>{formatPaycheckEuro(computation.totalDeductionsCents)}</dd>
           </div>
           <div>
-            <dt>Tasse (IRPEF + addizionali)</dt>
+            <dt>IRPEF e addizionali</dt>
             <dd>{formatPaycheckEuro(computation.monthlyTaxCents)}</dd>
           </div>
           <div>

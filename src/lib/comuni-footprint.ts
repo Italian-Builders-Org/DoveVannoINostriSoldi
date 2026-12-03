@@ -1,6 +1,6 @@
 import "server-only";
 
-import { compactEuro, exactEuro, integer, percent } from "@/lib/format";
+import { compactEuro, integer, percent } from "@/lib/format";
 import {
   displayMunicipalityName,
   searchComuni,
@@ -25,6 +25,8 @@ import {
   getMunicipalitySchoolServicesFromIndex,
   type ComuniSchoolServices,
 } from "@/lib/mim-school-services-municipal";
+import { anacOperatorPageHref, comuniTopOperators } from "@/lib/anac-operator-link";
+import { loadAnacEntityNationalRefs } from "@/lib/data/anac-entity-operator-refs";
 import { municipalitySnapshotEntity } from "@/lib/municipality-snapshot-entity";
 import {
   getSiopeMunicipalityDetailByIpaCode,
@@ -123,6 +125,8 @@ export type ComuniAnacOverview =
       topOperators: readonly Readonly<{
         ref: string;
         name: string;
+        /** National operator page; null when the entity page only has a ref local to the entity. */
+        href: `/appalti/operatori/${string}` | null;
         awardCount: number;
         attributedValueLabel: string;
       }>[];
@@ -165,10 +169,10 @@ function measureAmountCents(measure: ReportedMeasure): number | null {
   return measure.knownAmountCents;
 }
 
+/** ANAC amounts arrive as decimal strings; the page shows them like every other amount (mln/mld). */
 function decimalEuroLabel(value: string): string {
   if (!/^[0-9]+(?:\.[0-9]+)?$/.test(value)) return "n.d.";
-  const [euros, fraction = ""] = value.split(".");
-  return `${euros.replace(/\B(?=(\d{3})+(?!\d))/g, ".")},${fraction.padEnd(2, "0").slice(0, 2)} €`;
+  return compactEuro(Number(value));
 }
 
 function irpefIncomeBandsFromProfile(
@@ -200,11 +204,16 @@ async function loadAnacOverview(profile: MunicipalityFinancialProfile): Promise<
   const appaltiHref = `/enti/${encodeURIComponent(profile.identifiers.codiceIpa)}/appalti` as const;
   // Offline shard read only: live IPA verification is unnecessary here and would
   // hide missing NFT shards behind unrelated network errors.
-  const state = await loadAnacEntityProcurementPage({
-    codiceIpa: profile.identifiers.codiceIpa,
-    currentEntityCf: profile.identifiers.taxCode,
-    verifyLiveFiscalCode: false,
-  });
+  const [state, nationalRefs] = await Promise.all([
+    loadAnacEntityProcurementPage({
+      codiceIpa: profile.identifiers.codiceIpa,
+      currentEntityCf: profile.identifiers.taxCode,
+      verifyLiveFiscalCode: false,
+    }),
+    // Operators carry refs numbered inside this entity; only the verified
+    // crosswalk turns them into national refs for /appalti/operatori links.
+    loadAnacEntityNationalRefs(profile.identifiers.codiceIpa),
+  ]);
   if (state.status !== "available") {
     return { status: "unavailable", message: state.message };
   }
@@ -215,9 +224,10 @@ async function loadAnacOverview(profile: MunicipalityFinancialProfile): Promise<
     awardCount: summary.awardCount,
     awardValueLabel: decimalEuroLabel(summary.awardValue),
     awardeeCount: summary.awardeeCount,
-    topOperators: operators.slice(0, 5).map((operator) => ({
+    topOperators: comuniTopOperators(operators, 5).map((operator) => ({
       ref: operator.ref,
       name: operator.name,
+      href: anacOperatorPageHref(nationalRefs.get(operator.ref) ?? ""),
       awardCount: operator.awardCount,
       attributedValueLabel: decimalEuroLabel(operator.attributedValue),
     })),
@@ -310,11 +320,14 @@ function indexVsMedian(value: number, medianValue: number | null): number | null
   return Math.round((value / medianValue) * 1000) / 10;
 }
 
-function distanceNote(index: number | null, unitHint: string): string {
+// The section intro already says that 100 is the median of similar municipalities:
+// only a different reference (the OpenCivitas standard) is named in the row.
+function distanceNote(index: number | null, unitHint: string | null): string {
+  const hint = unitHint ? ` (${unitHint})` : "";
   if (index === null) return "Confronto non disponibile.";
-  if (index >= 98 && index <= 102) return `In linea con il riferimento (${unitHint}).`;
+  if (index >= 98 && index <= 102) return `In linea con il riferimento${hint}.`;
   const delta = Math.abs(index - 100);
-  return `${percent(delta)} ${index > 100 ? "sopra" : "sotto"} il riferimento (${unitHint}).`;
+  return `${percent(delta)} ${index > 100 ? "sopra" : "sotto"} il riferimento${hint}.`;
 }
 
 function titleShare(
@@ -359,8 +372,8 @@ function buildIndicators(
       shortLabel: "Pagamenti / km²",
       meaning:
         "Stesso totale pagato, ma diviso i km² del territorio (ISTAT). Serve nei comuni grandi e poco abitati; va letto insieme al pro capite.",
-      valueLabel: latest.perSquareKmCents === null ? "n.d." : exactEuro(latest.perSquareKmCents / 100),
-      medianLabel: peer ? exactEuro(peer.perSquareKmCents.median / 100) : null,
+      valueLabel: latest.perSquareKmCents === null ? "n.d." : compactEuro(latest.perSquareKmCents / 100),
+      medianLabel: peer ? compactEuro(peer.perSquareKmCents.median / 100) : null,
       index: indexVsMedian(latest.perSquareKmCents ?? NaN, peer?.perSquareKmCents.median ?? null),
       status: "non_disponibile",
       note: "",
@@ -420,7 +433,7 @@ function buildIndicators(
     items.push({
       id: "opencivitas-vs-standard",
       label: "Spesa storica rispetto allo standard",
-      shortLabel: "Vs standard",
+      shortLabel: "Spesa / fabbisogno",
       meaning:
         `OpenCivitas ${openCivitas.referenceYear}: spesa storica del Comune confrontata con il «fabbisogno standard» ufficiale per enti simili. Indice 100 = in linea con lo standard. Non è un voto di efficienza né di spreco.`,
       valueLabel: compactEuro(openCivitas.record.historicalSpendingCents / 100),
@@ -433,7 +446,7 @@ function buildIndicators(
     items.push({
       id: "opencivitas-vs-standard",
       label: "Spesa storica rispetto allo standard",
-      shortLabel: "Vs standard",
+      shortLabel: "Spesa / fabbisogno",
       meaning:
         "OpenCivitas confronta spesa storica e fabbisogno standard. Qui il collegamento non è disponibile (fuori perimetro o identificativi non riconciliati).",
       valueLabel: "n.d.",
@@ -458,7 +471,7 @@ function buildIndicators(
     return {
       ...item,
       status: footprintStatusFromIndex(item.index),
-      note: distanceNote(item.index, "mediana dei simili = 100"),
+      note: distanceNote(item.index, null),
     };
   });
 }

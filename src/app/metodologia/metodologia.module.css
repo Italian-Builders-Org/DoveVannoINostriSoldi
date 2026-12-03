@@ -7,11 +7,11 @@
 
 .rules h2 {
   margin: 0 0 var(--space-2);
-  font-size: 18px;
+  font-size: var(--text-xl);
 }
 
 .rules p {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-neutral-800);
 }

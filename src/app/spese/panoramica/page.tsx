@@ -110,9 +110,10 @@ export default async function SpendingOverviewPage({
 
   return (
     <main className={`shell ${styles.hub}`} data-spending-page="true">
-      <header className={styles.intro}>
-        <h1 className={styles.pageTitle}>Spesa pubblica</h1>
-        <p className={styles.lead}>La spesa della pubblica amministrazione e i pagamenti dei Comuni, con i rispettivi periodi e criteri di misura.</p>
+      <header className="page-intro">
+        <p className="eyebrow">Eurostat COFOG · SIOPE</p>
+        <h1>Spesa pubblica</h1>
+        <p>La spesa della pubblica amministrazione e i pagamenti dei Comuni, con i rispettivi periodi e criteri di misura.</p>
       </header>
       <SpendingReadingGuide />
       <section className={styles.italyBand} aria-labelledby="italy-band-title">

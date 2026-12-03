@@ -17,8 +17,8 @@ export default async function InequalityPage() {
         <h1>Disuguaglianza dei redditi</h1>
         <p>Come si distribuisce il reddito disponibile in Italia, dopo imposte e trasferimenti e tenendo conto della composizione familiare.</p>
         <div className={styles.links}>
-          <Link href="/poverta">Povertà assoluta e relativa →</Link>
-          <Link href={`/dati/${INEQUALITY_DATASET_ID}`}>Esplora i dati →</Link>
+          <Link className="link-arrow" href="/poverta">Povertà assoluta e relativa</Link>
+          <Link className="link-arrow" href={`/dati/${INEQUALITY_DATASET_ID}`}>Esplora i dati</Link>
         </div>
       </header>
       <div className={styles.indicators}>

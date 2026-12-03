@@ -14,7 +14,7 @@ test("/fonti: a theme sub-heading outranks the source names under it", async () 
   const css = await read("../src/app/fonti/fonti.module.css");
   const heading = rule(css, ".sources .clusterRow th");
   assert.match(heading, /color: var\(--color-text\);/, "grey sub-heading read weaker than its rows");
-  assert.match(heading, /font-size: 14px;/, "one pixel above the 13px source names");
+  assert.match(heading, /font-size: var\(--text-md\);/, "one pixel above the 13px source names");
   assert.match(heading, /font-weight: 600;/);
 });
 
@@ -133,7 +133,7 @@ test("/spese/panoramica: year labels clear the lowest axis value; the map box fi
     read("../src/components/italy-regions-map.module.css"),
   ]);
   assert.match(rule(charts, ".trendPlot"), /row-gap: 12px;/, "'820' overlapped '2014' with a 6px gap");
-  assert.match(rule(charts, ".trendTick,\n.trendYear"), /font-size: 11px;/);
+  assert.match(rule(charts, ".trendTick,\n.trendYear"), /font-size: var\(--text-2xs\);/);
   assert.match(rule(map, ".layout"), /grid-template-columns: minmax\(0, 1fr\) 260px;/);
 });
 
@@ -193,7 +193,7 @@ test("/spese/panoramica: paired columns end on one line, like /enti", async () =
 
 test("/spese/panoramica: the region map legend reads at the page's 12px note size", async () => {
   const css = await read("../src/components/italy-regions-map.module.css");
-  assert.match(rule(css, ".legend"), /font-size: 12px;/);
+  assert.match(rule(css, ".legend"), /font-size: var\(--text-xs\);/);
   // At 12px the ranges overflowed their column by up to 18px at 320px wide.
   assert.match(css, /@media \(max-width: 480px\) \{\s*\.legendClasses span \{ white-space: normal; \}/);
 });

@@ -24,14 +24,14 @@
   border: 0;
   color: var(--color-neutral-700);
   background: transparent;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: 600;
   cursor: pointer;
 }
 
 .viewSelector button[aria-selected="true"] {
-  color: var(--color-raised);
-  background: var(--color-neutral-900);
+  color: var(--color-selected-text);
+  background: var(--color-selected-bg);
 }
 
 .figure {
@@ -48,7 +48,7 @@
 .caption {
   margin: 8px 0 0;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.45;
 }
 
@@ -77,16 +77,16 @@
 
 .tooltip strong {
   color: var(--color-on-strong);
-  font-size: 12px;
-  font-weight: 560;
+  font-size: var(--text-xs);
+  font-weight: 600;
   line-height: 1.45;
 }
 
 .tooltip b {
   margin-top: 6px;
   color: var(--color-on-strong);
-  font-size: 14px;
-  font-weight: 680;
+  font-size: var(--text-md);
+  font-weight: 600;
 }
 
 .metricName {

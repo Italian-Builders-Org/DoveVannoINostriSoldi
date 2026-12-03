@@ -33,15 +33,15 @@
 .siteLink {
   color: var(--boards-muted);
   text-decoration: none;
-  font-size: 0.85rem;
-  font-weight: 550;
+  font-size: var(--text-md);
+  font-weight: 600;
 }
 
 .nav {
   display: flex;
   gap: 0.85rem;
   align-items: center;
-  font-size: 0.88rem;
+  font-size: var(--text-md);
 }
 
 .nav a {
@@ -62,7 +62,7 @@
 
 .stage h1 {
   margin: 0;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--tracking-tight);
 }
 
 .lead {
@@ -82,7 +82,7 @@
 
 .card h2 {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--text-lg);
 }
 
 .form {
@@ -93,7 +93,7 @@
 .label {
   display: grid;
   gap: 0.35rem;
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   color: var(--boards-muted);
 }
 
@@ -105,7 +105,7 @@
   border-radius: 0;
   background: var(--boards-raised);
   color: var(--boards-ink);
-  font-size: 1rem;
+  font-size: var(--text-lg);
 }
 
 .consent {
@@ -113,7 +113,7 @@
   gap: 0.65rem;
   align-items: flex-start;
   color: var(--boards-muted);
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
 }
 
 .primary,
@@ -122,7 +122,7 @@
   min-height: 2.5rem;
   padding: 0.55rem 1rem;
   border-radius: 0;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -172,7 +172,7 @@
 .hint {
   margin: 0;
   color: var(--boards-muted);
-  font-size: 0.88rem;
+  font-size: var(--text-md);
 }
 
 .preview {
@@ -180,17 +180,17 @@
   border-radius: 0;
   border: 1px solid color-mix(in srgb, #c9a227 40%, var(--boards-line));
   background: color-mix(in srgb, #c9a227 12%, var(--boards-panel));
-  font-size: 0.85rem;
+  font-size: var(--text-md);
 }
 
 .message {
   margin: 0;
   color: var(--boards-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-md);
 }
 
 .error {
   margin: 0;
   color: #f0b4b4;
-  font-size: 0.88rem;
+  font-size: var(--text-md);
 }

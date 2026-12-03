@@ -127,8 +127,8 @@ export function PrelievoChart({ series }: { series: readonly PrelievoSeries[] })
       </div>
       <figcaption id="prelievo-chart-caption">
         Tabella 4.4 AdE · gettito nazionale in miliardi di euro (non cassa del singolo Comune).{" "}
-        <a href="https://www1.finanze.gov.it/finanze/immobili/public/api/api.php/get_table?id=2026_04_01_05&amp;cq=1">
-          Fonte ufficiale ↗
+        <a className="link-external" href="https://www1.finanze.gov.it/finanze/immobili/public/api/api.php/get_table?id=2026_04_01_05&amp;cq=1">
+          Fonte ufficiale
         </a>
       </figcaption>
       <ChartDataTable

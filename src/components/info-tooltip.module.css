@@ -20,7 +20,7 @@
   border: 0;
   background: transparent;
   color: var(--color-neutral-700);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   line-height: 1;
   cursor: help;
@@ -42,7 +42,7 @@
   padding: 12px 14px;
   background: var(--color-text);
   color: var(--color-neutral-100);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 400;
   line-height: 1.5;
   text-transform: none;

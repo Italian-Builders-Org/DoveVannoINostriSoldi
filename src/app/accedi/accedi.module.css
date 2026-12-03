@@ -69,8 +69,8 @@
 .siteLink {
   color: var(--boards-muted);
   text-decoration: none;
-  font-size: 0.85rem;
-  font-weight: 550;
+  font-size: var(--text-md);
+  font-weight: 600;
 }
 
 .siteLink:hover {
@@ -100,9 +100,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  font-size: 0.92rem;
+  font-size: var(--text-md);
   letter-spacing: -0.02em;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .mark {
@@ -127,9 +127,9 @@
 
 .copy h1 {
   margin: 0;
-  font-size: clamp(1.75rem, 3.2vw, 2.15rem);
-  font-weight: 650;
-  letter-spacing: -0.03em;
+  font-size: var(--text-h1);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
   line-height: 1.12;
   color: var(--boards-ink);
 }
@@ -138,7 +138,7 @@
   margin: 0;
   color: var(--color-neutral-700);
   line-height: 1.5;
-  font-size: 0.95rem;
+  font-size: var(--text-lg);
   max-width: 42ch;
   background: none;
 }
@@ -148,7 +148,7 @@
   padding: 0 0 0 1.1rem;
   max-width: 42ch;
   color: var(--color-neutral-700);
-  font-size: 0.9rem;
+  font-size: var(--text-md);
   line-height: 1.45;
   display: grid;
   gap: 0.35rem;
@@ -163,22 +163,18 @@
   padding: 0.7rem 0.8rem;
   border: 1px solid color-mix(in srgb, var(--boards-line) 85%, transparent);
   background: color-mix(in srgb, var(--boards-panel) 88%, transparent);
-  font-size: 0.86rem !important;
+  font-size: var(--text-md) !important;
   max-width: 42ch;
 }
 
 .webOnly strong {
   color: var(--boards-ink);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .eyebrow {
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
   margin: 0;
-  color: var(--boards-accent);
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  font-weight: 650;
 }
 
 .alert {
@@ -188,7 +184,7 @@
   border: 1px solid var(--color-warning-border, var(--boards-line));
   border-radius: 0;
   background: var(--color-warning-bg, var(--boards-raised));
-  font-size: 0.88rem;
+  font-size: var(--text-md);
 }
 
 .alert p {
@@ -215,9 +211,9 @@
 }
 
 .tabActive {
-  font-size: 0.72rem;
-  font-weight: 650;
-  letter-spacing: 0.08em;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--boards-accent);
 }
@@ -225,7 +221,7 @@
 .lead {
   margin: 0;
   color: var(--boards-muted);
-  font-size: 0.88rem;
+  font-size: var(--text-md);
   line-height: 1.45;
 }
 
@@ -237,9 +233,9 @@
 .label {
   display: grid;
   gap: 0.35rem;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--color-neutral-700);
 }
@@ -252,7 +248,7 @@
   border-radius: 0;
   background: var(--boards-panel);
   color: var(--boards-ink);
-  font-size: 1rem;
+  font-size: var(--text-lg);
 }
 
 .input:focus {
@@ -266,7 +262,7 @@
   gap: 0.65rem;
   align-items: flex-start;
   color: var(--boards-muted);
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   line-height: 1.4;
 }
 
@@ -290,20 +286,20 @@
   min-height: 2.6rem;
   padding: 0.55rem 1.05rem;
   border-radius: 0;
-  font-weight: 650;
-  font-size: 0.92rem;
+  font-weight: 600;
+  font-size: var(--text-md);
   text-decoration: none;
   cursor: pointer;
 }
 
 .primaryBtn {
   border: 0;
-  background: var(--color-accent);
+  background: var(--color-accent-700);
   color: #ffffff;
 }
 
 .primaryBtn:hover {
-  background: var(--color-accent-700);
+  background: var(--color-accent-800);
   color: #ffffff;
 }
 
@@ -340,7 +336,7 @@
   border: 1px solid var(--boards-line);
   border-radius: 0;
   background: var(--boards-raised);
-  font-size: 0.88rem;
+  font-size: var(--text-md);
 }
 
 .previewOtp p {
@@ -350,32 +346,32 @@
 
 .emailHint {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: var(--text-md);
   color: var(--boards-muted);
 }
 
 .help {
   margin: 0;
   color: var(--boards-muted);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
 }
 
 .message {
   margin: 0;
   color: var(--boards-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-md);
 }
 
 .error {
   margin: 0;
   color: var(--boards-danger);
-  font-size: 0.88rem;
+  font-size: var(--text-md);
 }
 
 .footerLinks {
   margin: 0.35rem 0 0;
   color: var(--boards-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-md);
 }
 
 .footerLinks a {

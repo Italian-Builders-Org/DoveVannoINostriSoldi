@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Cancel01Icon, ArrowDown01Icon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/icons";
 import { AI_KEY_PATTERN, AI_MODEL_PATTERN, AI_PROVIDERS, type AiConnection, type AiProvider, type AiReasoning } from "@/lib/assistant/byok-contracts";
 import styles from "@/app/assistente/assistant.module.css";
 
@@ -41,7 +40,7 @@ export function AssistantProviderSettings({ connection, onSave, onClose }: {
   }
   return <dialog ref={dialog} className={styles.providerDialog} aria-labelledby="assistant-provider-title"
     onCancel={(event) => { event.preventDefault(); onClose(); }}>
-    <button type="button" className={styles.iconButton} aria-label="Chiudi impostazioni AI" onClick={onClose}><HugeiconsIcon icon={Cancel01Icon} size={20} aria-hidden="true" /></button>
+    <button type="button" className={styles.iconButton} aria-label="Chiudi impostazioni AI" onClick={onClose}><Icon name="close" size={20} aria-hidden="true" /></button>
     <h2 id="assistant-provider-title">Servizio AI personale</h2>
     <form onSubmit={save} autoComplete="off">
       <label htmlFor="assistant-provider">Provider</label>
@@ -49,7 +48,7 @@ export function AssistantProviderSettings({ connection, onSave, onClose }: {
       <select id="assistant-provider" value={provider} onChange={(event) => changeProvider(event.target.value as AiProvider)}>
         {Object.entries(AI_PROVIDERS).map(([id, entry]) => <option key={id} value={id}>{entry.label}</option>)}
       </select>
-      <HugeiconsIcon icon={ArrowDown01Icon} size={18} aria-hidden="true" />
+      <Icon name="chevron-down" size={18} aria-hidden="true" />
       </div>
       <label htmlFor="assistant-model">Modello</label>
       <input id="assistant-model" list="assistant-models" value={model} maxLength={120} onChange={(event) => setModel(event.target.value)} autoComplete="off" spellCheck={false} required />
@@ -61,17 +60,17 @@ export function AssistantProviderSettings({ connection, onSave, onClose }: {
           <select id="assistant-reasoning" value={reasoning} onChange={(event) => setReasoning(event.target.value as AiReasoning)}>
             <option value="auto">Automatica</option><option value="none">Rapida</option><option value="medium">Approfondita</option>
           </select>
-          <HugeiconsIcon icon={ArrowDown01Icon} size={18} aria-hidden="true" />
+          <Icon name="chevron-down" size={18} aria-hidden="true" />
         </div>
         <small>Automatica adatta l’analisi alla domanda. Approfondita può richiedere più tempo e consumi.</small>
       </> : null}
       <label htmlFor="assistant-api-key">API key personale</label>
       <input ref={keyField} id="assistant-api-key" name="personal-api-credential" type="password" value={apiKey} onChange={(event) => setApiKey(event.target.value)} maxLength={512} autoComplete="off" autoCapitalize="none" spellCheck={false} required aria-describedby="assistant-key-help" />
-      <small id="assistant-key-help"><a href={description.keysUrl} target="_blank" rel="noreferrer">Crea una chiave su {description.label} ↗</a>. Usa una chiave dedicata con limiti di spesa.</small>
+      <small id="assistant-key-help"><a className="link-external" href={description.keysUrl} target="_blank" rel="noreferrer">Crea una chiave su {description.label}</a>. Usa una chiave dedicata con limiti di spesa.</small>
       {provider === "openai" ? <p className={styles.providerNote}>La chiave API OpenAI è distinta dall’abbonamento ChatGPT; i consumi API sono fatturati separatamente.</p> : null}
       <div className={styles.providerPrivacy}>
         <p>La chiave resta nella memoria di questa scheda. Per rispondere, chiave, domanda, allegati e contesto passano attraverso DVNS e raggiungono il servizio scelto. L’applicazione non li archivia né li scrive nei propri log.</p>
-        <p>{provider === "openrouter" ? "OpenRouter inoltra la richiesta al fornitore del modello. La conservazione dipende anche dalle impostazioni del tuo conto. " : "Il provider può conservare dati secondo le proprie condizioni. "}<a href={description.privacyUrl} target="_blank" rel="noreferrer">Condizioni sui dati ↗</a> · <a href="/privacy" target="_blank" rel="noreferrer">Privacy DVNS ↗</a></p>
+        <p>{provider === "openrouter" ? "OpenRouter inoltra la richiesta al fornitore del modello. La conservazione dipende anche dalle impostazioni del tuo conto. " : "Il provider può conservare dati secondo le proprie condizioni. "}<a className="link-external" href={description.privacyUrl} target="_blank" rel="noreferrer">Condizioni sui dati</a> · <a className="link-external" href="/privacy" target="_blank" rel="noreferrer">Privacy DVNS</a></p>
       </div>
       <label className={styles.providerConsent}><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
         <span>Autorizzo l’invio al provider selezionato e gli eventuali costi sul mio conto.</span>

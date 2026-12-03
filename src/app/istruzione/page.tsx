@@ -85,13 +85,11 @@ export default async function EducationAtlasPage({
     <main className={`shell ${styles.dashboard}`}>
       <header className={styles.hero}>
         <div>
+          <p className="eyebrow">MIM · Anni scolastici dal 2022/23 al 2024/25</p>
           <h1>Atlante Istruzione</h1>
           <p>
             Studenti delle scuole superiori per regione, tipo di scuola e indirizzo.
           </p>
-        </div>
-        <div className={styles.heroMeta}>
-          <span>Fonte: MIM · 2022/23 al 2024/25</span>
         </div>
       </header>
 
@@ -279,7 +277,7 @@ export default async function EducationAtlasPage({
             <h3 className={styles.sourceTitle}>{studentSource.label}</h3>
             <p className={styles.sourcePublisher}>{studentSource.publisher}</p>
             <p className={styles.sourceCaveat}>{studentSource.caveat}</p>
-            <a className="btn btn-block" href={studentSource.landingUrl} target="_blank" rel="noreferrer">Apri il catalogo MIM ↗</a>
+            <a className="btn btn-block link-external" href={studentSource.landingUrl} target="_blank" rel="noreferrer">Apri il catalogo MIM</a>
           </section>
         </div>
       </details>

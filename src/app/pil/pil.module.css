@@ -32,14 +32,14 @@
 }
 
 .heroMetrics dt {
-  font-size: 0.85rem;
+  font-size: var(--text-md);
   color: var(--muted, #5b6472);
 }
 
 .heroMetrics dd {
   margin: 0.2rem 0;
-  font-size: 1.35rem;
-  font-weight: 650;
+  font-size: var(--text-2xl);
+  font-weight: 600;
 }
 
 .heroMetrics small {
@@ -70,7 +70,7 @@
 .bar {
   display: block;
   height: 0.65rem;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--accent, #0f6a4d);
   min-width: 0.35rem;
 }
@@ -92,7 +92,7 @@
 }
 
 .peerList li[data-italy="true"] strong {
-  font-weight: 750;
+  font-weight: 600;
 }
 
 @media (min-width: 900px) {

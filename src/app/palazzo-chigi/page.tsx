@@ -178,8 +178,8 @@ export default function PalazzoChigiPage() {
           pagare. La pagina ufficiale non dichiara una licenza per il workbook.
         </p>
         <div className={styles.sourceLinks}>
-          <a href={source.resourceUrl} target="_blank" rel="noreferrer">Scarica il file ufficiale XLSX ↗</a>
-          <a href={source.landingUrl} target="_blank" rel="noreferrer">Apri il rendiconto PCM ↗</a>
+          <a className="link-external" href={source.resourceUrl} target="_blank" rel="noreferrer">Scarica il file ufficiale XLSX</a>
+          <a className="link-external" href={source.landingUrl} target="_blank" rel="noreferrer">Apri il rendiconto PCM</a>
         </div>
       </section>
     </main>

@@ -145,8 +145,8 @@ export default async function SourceStatusPage() {
             <div className={styles.source}>
               <strong>{source.label}</strong>
               <span>{source.owner}</span>
-              <a href={source.policy.sourceUrl} target="_blank" rel="noreferrer">
-                apri fonte ufficiale ↗
+              <a className="link-external" href={source.policy.sourceUrl} target="_blank" rel="noreferrer">
+                apri fonte ufficiale
               </a>
             </div>
 

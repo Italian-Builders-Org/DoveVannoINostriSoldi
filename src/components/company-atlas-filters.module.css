@@ -17,7 +17,7 @@
 .controlGrid label { display: grid; gap: 5px; min-width: 0; }
 .controlGrid label > span {
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -43,4 +43,4 @@
 }
 
 .controlGrid select:disabled, .controlGrid button:disabled { opacity: .65; cursor: wait; }
-@media (max-width: 620px) { .controlGrid select { font-size: 16px; } }
+@media (max-width: 620px) { .controlGrid select { font-size: var(--text-lg); } }

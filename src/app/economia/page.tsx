@@ -89,8 +89,8 @@ export default function EconomiaPage() {
           Qui si leggono solo serie ufficiali di contesto economico.
         </p>
         <p className={styles.links}>
-          <Link href="/spese">Soldi →</Link>
-          <Link href="/territori/irpef">IRPEF territoriale →</Link>
+          <Link className="link-arrow" href="/spese">Soldi</Link>
+          <Link className="link-arrow" href="/territori/irpef">IRPEF territoriale</Link>
         </p>
       </div>
     </main>

@@ -139,6 +139,23 @@ Non riceve tutti gli snapshot o i testi delle fonti. Il modello chiama lo strume
 `query_dvns`, con al massimo due ricerche, oppure restituisce un chiarimento.
 Gli argomenti devono rispettare lo schema MCP condiviso e i filtri del dataset;
 solo dopo la validazione il server richiama `queryPublicDataset`.
+Se il piano usa un filtro che il dataset non dichiara, il server lo rifiuta senza leggere dati e
+chiede al modello un solo piano corretto, indicando i filtri rifiutati e quelli ammessi; un secondo
+rifiuto chiude la ricerca con un messaggio di aiuto.
+
+Per un singolo ente il modello usa i filtri `query` (nome) o `code`: `siope_comuni` restituisce i
+pagamenti dell'anno del Comune trovato (un nome esatto risponde da solo, "Roma" è Roma Capitale; altrimenti al massimo 10, prima i nomi che iniziano con la parola e i più popolosi), mentre
+`siope_asl`, `siope_province`, `siope_regioni` e `siope_citta_metropolitane` aggiungono
+`entityTotals` con il totale annuo dell'ente. Alla chat arrivano in euro, senza le righe mensili.
+Per le ASL di Lazio e Campania arrivano anche i pagamenti della centrale regionale
+(`centralPayments`, dal payload `siope-ssn-centrali` in `dvns_snapshots`): la quota attribuita
+all'ASL e, negli anni chiusi, il totale noto; la gestione unica non ripartita resta un avviso.
+
+Quando nessun dataset copre la domanda, il modello restituisce un piano vuoto senza chiarimento e il
+server risponde in modo deterministico: «La chat non consulta ancora questi dati», con le pagine del
+sito trovate dalla ricerca interna e il link alla ricerca del sito sulla domanda (`/cerca?q=…`),
+sempre tra i link offerti. Lo stesso link compare dopo un secondo piano rifiutato o una fonte non
+raggiungibile. Un saluto o una sola parola ricevono invece l'invito a indicare tema, territorio e anno.
 
 Il catalogo e gli adapter sono gli stessi usati dal sito/MCP. Nuovi dataset registrati
 in quel percorso diventano disponibili alla chat senza un catalogo AI separato.

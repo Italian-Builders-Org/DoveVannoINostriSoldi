@@ -238,16 +238,16 @@ export default function CivilInvalidityPage() {
             <div>
               <dt>Provincia</dt>
               <dd>
-                <a href="https://www.inps.it/it/it/dati-e-bilanci/rendiconti-sociali/rendiconti-sociali-2017-2024/rendiconti-sociali-2024/rendiconti-provinciali-2024.html" target="_blank" rel="noreferrer" aria-label="Rendiconti sociali provinciali INPS, si apre in una nuova scheda">
-                  Rendiconti PDF ↗
+                <a className="link-external" href="https://www.inps.it/it/it/dati-e-bilanci/rendiconti-sociali/rendiconti-sociali-2017-2024/rendiconti-sociali-2024/rendiconti-provinciali-2024.html" target="_blank" rel="noreferrer" aria-label="Rendiconti sociali provinciali INPS, si apre in una nuova scheda">
+                  Rendiconti PDF
                 </a>, non ancora normalizzati
               </dd>
             </div>
             <div>
               <dt>Comune</dt>
               <dd>
-                <a href="https://www.inps.it/it/it/dati-e-bilanci/welfare-as-a-service/welfare-analytics-gate.html" target="_blank" rel="noreferrer" aria-label="Welfare Analytics Gate INPS, si apre in una nuova scheda">
-                  Welfare Analytics Gate ↗
+                <a className="link-external" href="https://www.inps.it/it/it/dati-e-bilanci/welfare-as-a-service/welfare-analytics-gate.html" target="_blank" rel="noreferrer" aria-label="Welfare Analytics Gate INPS, si apre in una nuova scheda">
+                  Welfare Analytics Gate
                 </a>, accesso autorizzato e non open data anonimo
               </dd>
             </div>
@@ -270,13 +270,13 @@ export default function CivilInvalidityPage() {
         <ul className={styles.sourceList}>
           {data.sources.map((source) => (
             <li key={source.id}>
-              <a
+              <a className="link-external"
                 href={source.url}
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`${source.title}, si apre in una nuova scheda`}
               >
-                {source.title} ↗
+                {source.title}
               </a>
               <span>
                 {source.owner} · documento {longDate(source.documentDate)} · controllato il{" "}
@@ -288,7 +288,7 @@ export default function CivilInvalidityPage() {
         </ul>
         <p className={styles.note}>
           Lo stesso snapshot è disponibile tramite l’API <code>/api/spese/invalidita</code> e il
-          dataset MCP <code>inps_invalidita_civile</code>. <Link href="/mcp">Apri la pagina MCP →</Link>
+          dataset MCP <code>inps_invalidita_civile</code>. <Link className="link-arrow" href="/mcp">Apri la pagina MCP</Link>
         </p>
       </section>
     </main>

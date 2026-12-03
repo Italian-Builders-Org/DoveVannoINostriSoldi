@@ -256,17 +256,17 @@ function MasafMercatiPanel({ project }: { project: MasafMercatiProject }) {
             Elenco logistica mercati
           </Link>
           {project.concessione ? (
-            <a className="btn btn-secondary" href={project.concessione.url} rel="noreferrer" target="_blank">
-              Decreto di concessione ↗
+            <a className="btn btn-secondary link-external" href={project.concessione.url} rel="noreferrer" target="_blank">
+              Decreto di concessione
             </a>
           ) : null}
           <a
-            className="btn btn-secondary"
+            className="btn btn-secondary link-external"
             href={masafMercatiMeta.sources.graduatoriaConsolidata.url}
             rel="noreferrer"
             target="_blank"
           >
-            Graduatoria ufficiale ↗
+            Graduatoria ufficiale
           </a>
         </div>
       </section>
@@ -519,7 +519,7 @@ export default async function ProjectPage({
             effettivo» MOP: restano in sezioni separate.
           </p>
           <div className={styles.actions}>
-            <a className="btn btn-secondary" href={pnrrChildcareMeta.source.landingUrl} target="_blank" rel="noreferrer">Catalogo Italia Domani ↗</a>
+            <a className="btn btn-secondary link-external" href={pnrrChildcareMeta.source.landingUrl} target="_blank" rel="noreferrer">Catalogo Italia Domani</a>
             <a className="btn btn-secondary" href={`/api/pnrr/asili?cup=${project.cup}`}>JSON della scheda</a>
             <Link className="btn btn-secondary" href="/metodologia">Metodologia</Link>
           </div>

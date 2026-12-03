@@ -3,7 +3,7 @@ import Link from "next/link";
 import { compactEuro, exactEuro, integer } from "@/lib/format";
 import { availableSiopeReceiptsYears, querySiopeMunicipalReceipts } from "@/lib/siope-receipts";
 import { ReceiptsSources } from "./receipts-sources";
-import { receiptsPageFilters, receiptsPageHref, receiptsPeriodLabel } from "./receipts-view";
+import { receiptsPageFilters, receiptsPageHref, receiptsPeriodLabel, receiptsStatusLabel } from "./receipts-view";
 import styles from "./entrate.module.css";
 
 export const metadata: Metadata = {
@@ -40,16 +40,17 @@ export default async function ReceiptsPage({ searchParams }: {
   return (
     <main className="shell page">
       <div className="page-intro">
+        <p className="eyebrow">SIOPE · Incassi di cassa dei Comuni</p>
         <h1>Quanto incassano i Comuni</h1>
         <p>Le entrate di cassa registrate da SIOPE: da dove arrivano i soldi incassati dai Comuni italiani.</p>
+        <span className="data-status" data-tone={period.completeness === "partial" ? "partial" : "complete"}>
+          {receiptsStatusLabel(period)}
+        </span>
       </div>
 
       <section className="panel" aria-labelledby="receipts-filters-title">
         <div className={styles.heading}>
           <h2 className="panel-title" id="receipts-filters-title">Scegli anno e Comuni</h2>
-          <span className={period.completeness === "partial" ? styles.partial : styles.complete}>
-            {receiptsPeriodLabel(period)}
-          </span>
         </div>
         <form action="/entrate" method="get" className={styles.filters}>
           <label htmlFor="receipts-year">Anno
@@ -152,7 +153,7 @@ export default async function ReceiptsPage({ searchParams }: {
           {/* Native navigation reapplies the anchor when only query parameters change. */}
           {currentPage > 1 ? <a href={`${pageHref(currentPage - 1)}#comuni-incassi`} rel="prev">← Pagina precedente</a> : <span />}
           <span>Pagina {integer(currentPage)} di {integer(totalPages)} · {integer(pagination.returned)} Comuni mostrati</span>
-          {pagination.offset + pagination.returned < pagination.total ? <a href={`${pageHref(currentPage + 1)}#comuni-incassi`} rel="next">Pagina successiva →</a> : <span />}
+          {pagination.offset + pagination.returned < pagination.total ? <a className="link-arrow" href={`${pageHref(currentPage + 1)}#comuni-incassi`} rel="next">Pagina successiva</a> : <span />}
         </nav>
         <p className={styles.note}>Per abitante: popolazione dell’anagrafica SIOPE, senza anno di riferimento dichiarato. Per km²: superficie ISTAT abbinata al Comune. La scheda è collegata solo quando è disponibile un identificativo IPA.</p>
       </section>

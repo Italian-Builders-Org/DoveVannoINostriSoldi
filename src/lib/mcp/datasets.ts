@@ -56,9 +56,26 @@ function jsonSafe<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
+/**
+ * ASL paid in part by a regional payment centre (LAZIOcrea, SO.RE.SA.): the
+ * yearly total gains what the centre paid for it. Without the snapshot the
+ * answer keeps the ASL total alone, as before.
+ */
+async function withCentralPayments<T extends { entities: readonly { codiceIpa: string; year: number | null; status: string; amountCents: number | null }[]; caveat: string }>(entityType: string, totals: T): Promise<T> {
+  if (entityType !== "ASL" || totals.entities.length === 0) return totals;
+  const [{ loadSsnCentrali }, { withAslCentralPayments }] = await Promise.all([import("@/lib/siope-ssn-centrali-store"), import("@/lib/siope-ssn-centrali")]);
+  const snapshot = await loadSsnCentrali().catch(() => null);
+  return snapshot ? { ...totals, ...withAslCentralPayments(totals, snapshot) } as T : totals;
+}
+
 export async function queryPublicDataset(
   query: DatasetQuery,
-  options: { signal?: AbortSignal } = {},
+  /**
+   * entitySummary: for a named non-municipal SIOPE entity, answer from the committed yearly
+   * totals and skip the monthly row search (seconds on a cold function). Used by the chat,
+   * which discards those rows; MCP clients keep the full answer.
+   */
+  options: { signal?: AbortSignal; entitySummary?: boolean } = {},
 ): Promise<unknown> {
   rejectUnsupportedFilters(query);
   rejectAmbiguousFilters(query);
@@ -183,8 +200,17 @@ export async function queryPublicDataset(
           matchAnyEquals.push({ codiceIpa: code }, { taxCode: code });
         }
       }
+      const named = query.dataset !== "siope_inventario_enti" && Boolean(query.code?.trim() || query.query?.trim());
+      const entityType = ({ siope_asl: "ASL", siope_province: "PROVINCIA", siope_regioni: "REGIONE", siope_citta_metropolitane: "CITTA_METROP", siope_inventario_enti: null } as const)[query.dataset];
+      if (named && entityType && options.entitySummary) {
+        const { entityTotalsForQuery } = await import("@/lib/siope-nonmunicipal");
+        const entityTotals = await withCentralPayments(entityType, entityTotalsForQuery({ type: entityType, code: query.code, query: query.query, year: query.year }));
+        if (entityTotals.matched > 0) {
+          return jsonSafe({ dataset: { id: canonicalDatasetId[query.dataset] }, query: { year: query.year ?? null, region: equals.region ?? null, code: query.code ?? null, q: query.query ?? null }, entityTotals });
+        }
+      }
       const { selectIntegratedDataset } = await import("@/lib/integrated-public-view");
-      return jsonSafe(await selectIntegratedDataset({
+      const selected = await selectIntegratedDataset({
         datasetId: canonicalDatasetId[query.dataset],
         q: query.query,
         equals,
@@ -193,7 +219,20 @@ export async function queryPublicDataset(
         offset: query.offset,
         cursor: query.cursor,
         signal: options.signal,
-      }));
+      });
+      if (!named || !entityType) return jsonSafe(selected);
+      // A named entity: its yearly total from the committed detail, so a question like
+      // «quanto spende l'ASL di Caserta» is not answered from a handful of monthly rows.
+      const { entityTotalsForQuery } = await import("@/lib/siope-nonmunicipal");
+      return jsonSafe({
+        ...selected,
+        entityTotals: await withCentralPayments(entityType, entityTotalsForQuery({
+          type: entityType,
+          code: query.code,
+          query: query.query,
+          year: query.year,
+        })),
+      });
     }
     case "siope_entrate_comuni": {
       const { querySiopeMunicipalReceipts } = await import("@/lib/siope-receipts");
@@ -210,6 +249,23 @@ export async function queryPublicDataset(
       const year = query.year ?? availableSiopeYears[0];
       if (!availableSiopeYears.includes(year)) {
         throw new Error(`Anno SIOPE non disponibile. Anni validi: ${availableSiopeYears.join(", ")}.`);
+      }
+      const code = query.code?.trim();
+      const name = query.query?.trim();
+      if (code || name) {
+        // One or a few named Comuni: their own year of payments, not the national aggregate.
+        const { findSiopeMunicipalityPayments } = await import("@/lib/siope-municipality-detail");
+        const regionInput = query.region?.trim();
+        const region = regionInput ? resolveCanonicalRegionName(regionInput) : null;
+        if (regionInput && !region) throw new Error(formatRegionNotFoundError(regionInput));
+        const found = findSiopeMunicipalityPayments(year, { code, name, region });
+        return jsonSafe({
+          dataset: "siope_comuni",
+          year,
+          filters: { code: code ?? null, query: name ?? null, region },
+          ...found,
+          caveat: "Pagamenti di cassa SIOPE del Comune nell'anno: non sono il bilancio, gli impegni né la qualità dei servizi. Con completeness \"partial\" l'anno è aggiornato fino a latestMonth. Un nome breve può corrispondere a più Comuni: verifica provincia e regione. Nessun risultato significa nessun Comune trovato, non spesa zero.",
+        });
       }
       const snapshot = getSiopeMunicipalSnapshot(year);
       const territorialNormalization = {

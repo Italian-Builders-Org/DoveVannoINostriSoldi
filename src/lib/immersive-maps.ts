@@ -1,0 +1,32 @@
+import { MOBILITA_MAP_PATH } from "@/lib/site";
+
+export type ImmersiveMapId = "mobilita" | "politica" | "comuni";
+
+/**
+ * The three full-screen maps, named once: the home tiles and every map's own
+ * bar (title and list of maps) read these, so the names cannot drift apart.
+ * `short` names the map on phones, where the full name would wrap.
+ */
+export const IMMERSIVE_MAPS: ReadonlyArray<{ id: ImmersiveMapId; href: string; title: string; short: string; text: string }> = [
+  {
+    id: "mobilita",
+    href: MOBILITA_MAP_PATH,
+    title: "Mappa della mobilità",
+    short: "Mobilità",
+    text: "Dove tram, metro e bus rallentano, dagli orari ufficiali.",
+  },
+  {
+    id: "politica",
+    href: "/politici",
+    title: "Mappa della politica",
+    short: "Politica",
+    text: "Camera, Senato e Governo: gruppi, incarichi, presenze e voti.",
+  },
+  {
+    id: "comuni",
+    href: "/comuni",
+    title: "Mappa dei Comuni",
+    short: "Comuni",
+    text: "Il tuo Comune confrontato con quelli simili.",
+  },
+];

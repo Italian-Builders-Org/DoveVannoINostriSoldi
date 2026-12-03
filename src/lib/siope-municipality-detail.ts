@@ -7,6 +7,7 @@ import detail2025 from "@/data/generated/siope-municipal-detail-2025.json";
 import detail2026 from "@/data/generated/siope-municipal-detail.json";
 import { partialMonthOf } from "@/lib/siope-calendar";
 import { getSiopeMunicipalSnapshot } from "@/lib/siope-snapshot";
+import { municipalityNameKey, rankMunicipalityMatches } from "@/lib/municipality-name-match";
 import {
   eurosPerSquareKilometreCents,
   getMunicipalityGeographyByTaxCodeIfNameAgrees,
@@ -266,6 +267,65 @@ export function getSiopeMunicipalityDetail(rawTaxCode: string): SiopeMunicipalit
         titles,
       };
     }),
+  };
+}
+
+/** Name without accents, case or the «Comune di» prefix the registry prepends. */
+export const SIOPE_MUNICIPALITY_MATCH_LIMIT = 10;
+/** Names of the other matches shown next to an exact Comune, so the reader can ask for one of them. */
+export const SIOPE_MUNICIPALITY_OTHER_NAMES_LIMIT = 20;
+
+export type SiopeMunicipalityMatch = Readonly<{
+  taxCode: string;
+  codiceIpa: string | null;
+  name: string;
+  province: string;
+  region: string | null;
+  page: `/enti/${string}` | null;
+} & Omit<SiopeMunicipalityYear, "geography">>;
+
+/**
+ * One year of payments for the Comuni matching a name, a tax code or an IPA code,
+ * read from the committed detail artifacts. An exact name («Roma» for Roma Capitale)
+ * answers alone and the other matches are only named; without one, names starting
+ * with the words come first and larger Comuni before smaller ones. An empty result
+ * means no Comune matched, never a zero.
+ */
+export function findSiopeMunicipalityPayments(year: number, filters: { code?: string | null; name?: string | null; region?: string | null }) {
+  const artifact = artifacts.find((item) => item.year === year);
+  if (!artifact) throw new Error(`Anno SIOPE non disponibile. Anni validi: ${artifacts.map((item) => item.year).join(", ")}.`);
+  const code = filters.code?.trim() || null;
+  if (code !== null && !CANONICAL_IPA_CODE.test(code)) throw new Error("code: codice fiscale o Codice IPA non valido.");
+  const name = filters.name?.trim() ? municipalityNameKey(filters.name) : null;
+  if (filters.name?.trim() && !name) throw new Error("query: nome del Comune non valido.");
+  const region = filters.region ?? null;
+  const filtered = artifact.rows.filter((row) => (region === null || row[4] === region) &&
+    (code === null || row[0] === code || row[1] === code));
+  const matches = name === null
+    ? filtered.map((row) => ({ row, rank: 1 }))
+    : rankMunicipalityMatches(filtered, name, (row) => row[2], (row) => row[5]);
+  const exactName = matches.some((item) => item.rank === 0);
+  const shown = exactName ? matches.filter((item) => item.rank === 0) : matches.slice(0, SIOPE_MUNICIPALITY_MATCH_LIMIT);
+  const others = matches.slice(shown.length);
+  const municipalities = shown.map(({ row }): SiopeMunicipalityMatch => {
+    const yearData: Omit<SiopeMunicipalityYear, "geography"> & { geography?: unknown } = { ...getSiopeMunicipalityDetail(row[0])!.years.find((item) => item.year === year)! };
+    // Surface and boundaries stay on the /enti page: the chat needs the payments.
+    delete yearData.geography;
+    return {
+      taxCode: row[0], codiceIpa: row[1], name: row[2], province: row[3], region: row[4],
+      page: row[1] ? `/enti/${row[1]}` : null,
+      ...yearData,
+    };
+  });
+  return {
+    municipalities,
+    selection: {
+      total: matches.length,
+      returned: municipalities.length,
+      exactName,
+      truncated: matches.length > municipalities.length,
+      otherMatches: others.slice(0, SIOPE_MUNICIPALITY_OTHER_NAMES_LIMIT).map((item) => item.row[2]),
+    },
   };
 }
 

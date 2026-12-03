@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 const ENTITY = "src/data/generated/anac-entity-procurement-page";
 const CPV = "src/data/generated/anac-procurement-cpv";
 const OPERATOR = "src/data/generated/anac-operator-awards-index";
+const REFS = "src/data/generated/anac-entity-operator-refs";
 const SPEC = "scripts/etl/specs";
 const MEDICAL_DEVICE_ROW_PREFIXES = [
   "src/data/generated/integrated/rows/salute-spesa-dispositivi-2018.",
@@ -144,8 +145,11 @@ export function checkRuntimeTraces(root = process.cwd()) {
   const occupationSearchFile = `${occupationIndexRoot}/search.json`;
   const occupationSummaryFile = `${occupationIndexRoot}/summary.json`;
   const occupationShardsPrefix = `${occupationIndexRoot}/shards/`;
+  const refsMeta = json(`${REFS}/meta.json`);
+  const operatorRefsFiles = [`${REFS}/meta.json`, ...refsMeta.shards.map((shard) => shard.path), `${OPERATOR}/meta.json`];
   const comuniRuntimeFiles = [
     ...entityFiles,
+    ...operatorRefsFiles,
     "src/data/generated/mim-school-services-municipal.json",
     "src/data/generated/pnrr-childcare.data.json",
   ];
@@ -159,7 +163,7 @@ export function checkRuntimeTraces(root = process.cwd()) {
     ["personale-pa/conto-annuale/[codice]/page.js.nft.json", occupationDetailFiles],
     ["snapshot-pages/personale-pa/conto-annuale/page.js.nft.json", occupationHubFiles],
     ["snapshot-pages/personale-pa/conto-annuale/[codice]/page.js.nft.json", occupationDetailFiles],
-    ["enti/[codice]/appalti/page.js.nft.json", [...entityFiles, ...cpvFiles]],
+    ["enti/[codice]/appalti/page.js.nft.json", [...entityFiles, ...cpvFiles, ...operatorRefsFiles]],
     ["enti/[codice]/appalti/confronti/page.js.nft.json", peerFiles],
     ["appalti/operatori/page.js.nft.json", operatorBrowseFiles],
     ["appalti/operatori/[ref]/page.js.nft.json", operatorDetailFiles],
@@ -264,8 +268,9 @@ export function checkRuntimeTraces(root = process.cwd()) {
   const results = [];
   for (const manifest of walk(appRoot).filter((path) => path.endsWith(".nft.json"))) {
     const route = relative(appRoot, manifest).replaceAll("\\", "/");
-    const forbidden = route.startsWith("appalti/operatori/") ? [ENTITY, CPV]
-      : route.startsWith("enti/") || route.startsWith("api/enti/") ? [OPERATOR] : [];
+    const entityRoute = route.startsWith("enti/") || route.startsWith("api/enti/")
+      || route.startsWith("comuni/") || route.startsWith("snapshot-pages/comuni/");
+    const forbidden = route.startsWith("appalti/operatori/") ? [ENTITY, CPV] : [];
     if (!municipalityProfileRoutes.includes(route)) forbidden.push(municipalityProfileRoot);
     if (!["appalti/operatori/[ref]/page.js.nft.json", "snapshot-pages/operatori/[ref]/page.js.nft.json"].includes(route)) forbidden.push(history);
     if (["comuni/page.js.nft.json", "snapshot-pages/comuni/[codice]/page.js.nft.json"].includes(route)) {
@@ -294,6 +299,9 @@ export function checkRuntimeTraces(root = process.cwd()) {
     }
     // Medical row shards are forbidden on every route, including corpus homes.
     const forbiddenFilePrefixes = [...MEDICAL_DEVICE_ROW_PREFIXES];
+    // Entity routes may read only the national index meta.json, to verify the
+    // crosswalk pin; operator payloads, search and summaries stay out.
+    if (entityRoute) forbiddenFilePrefixes.push(`${OPERATOR}/operators`, `${OPERATOR}/search.jsonl.gz`, `${OPERATOR}/summaries.json`);
     if (["appalti/operatori/[ref]/page.js.nft.json", "snapshot-pages/operatori/[ref]/page.js.nft.json"].includes(route)) {
       forbidden.push(browse);
       forbiddenFilePrefixes.push(`${OPERATOR}/search.jsonl.gz`, `${OPERATOR}/summaries.json`);

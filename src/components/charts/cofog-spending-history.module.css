@@ -12,7 +12,7 @@
 
 .chart text {
   fill: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -35,7 +35,7 @@
 }
 
 .chart figcaption {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-neutral-600);
 }
 

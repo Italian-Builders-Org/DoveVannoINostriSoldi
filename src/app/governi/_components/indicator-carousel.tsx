@@ -242,8 +242,9 @@ function IndicatorChart({
             );
           })}
           <line className={styles.chartAxisLine} x1={VIEWBOX.left} x2={VIEWBOX.width - VIEWBOX.right} y1={VIEWBOX.top + plotHeight} y2={VIEWBOX.top + plotHeight} />
-          {axisPeriods.map((period) => (
-            <text className={styles.chartAxisLabel} key={period} x={x(period)} y={VIEWBOX.height - 14} textAnchor="middle">{formatGovernmentChartPeriod(period)}</text>
+          {/* The first and last dates align to the plot edges, so they never run past it. */}
+          {axisPeriods.map((period, index) => (
+            <text className={styles.chartAxisLabel} key={period} x={x(period)} y={VIEWBOX.height - 14} textAnchor={index === 0 && axisPeriods.length > 1 ? "start" : index === axisPeriods.length - 1 && axisPeriods.length > 1 ? "end" : "middle"}>{formatGovernmentChartPeriod(period)}</text>
           ))}
           {visibleSeries.map((series) => splitGovernmentChartAtMissingPeriods(series.points, periods).map((segment, index) => (
             <path
@@ -288,7 +289,7 @@ function IndicatorChart({
                   {event.sources.map((source, index) => (
                     <span key={source.url}>
                       {index > 0 ? ", " : null}
-                      <a href={source.url} target="_blank" rel="noreferrer" aria-label={`Fonte di ${event.title}: ${source.owner}, in una nuova scheda`}>{source.owner} ↗</a>
+                      <a className="link-external" href={source.url} target="_blank" rel="noreferrer" aria-label={`Fonte di ${event.title}: ${source.owner}, in una nuova scheda`}>{source.owner}</a>
                     </span>
                   ))}
                 </span>
@@ -318,8 +319,8 @@ function IndicatorChart({
             <h4><span style={{ backgroundColor: GOVERNMENT_CHART_COLORS[series.id] }} aria-hidden="true" /><b aria-hidden="true">{GOVERNMENT_CHART_MARKERS[series.id]}</b>{series.label}</h4>
             {series.first ? (
               <dl>
-                <div><dt>{chart.frequency === "Trimestrale" ? "Inizio, stesso trimestre" : "Inizio del periodo"} · {formatGovernmentChartPeriod(series.first.period)}</dt><dd>{formatGovernmentChartValue(series.first.value, chart.unit)}{formatGovernmentChartPointStatus(series.first)}</dd></div>
-                <div><dt data-selected-period>Periodo selezionato · {activePeriod === null ? "Non disponibile" : formatGovernmentChartPeriod(activePeriod)}</dt><dd data-selected-value>{series.selected ? `${formatGovernmentChartValue(series.selected.value, chart.unit)}${formatGovernmentChartPointStatus(series.selected)}` : "Non disponibile"}</dd></div>
+                <div><dt>{chart.frequency === "Trimestrale" ? "Inizio, stesso trimestre" : "Inizio del periodo"} · <span className={styles.period}>{formatGovernmentChartPeriod(series.first.period)}</span></dt><dd>{formatGovernmentChartValue(series.first.value, chart.unit)}{formatGovernmentChartPointStatus(series.first)}</dd></div>
+                <div><dt data-selected-period>Periodo selezionato · <span className={styles.period}>{activePeriod === null ? "Non disponibile" : formatGovernmentChartPeriod(activePeriod)}</span></dt><dd data-selected-value>{series.selected ? `${formatGovernmentChartValue(series.selected.value, chart.unit)}${formatGovernmentChartPointStatus(series.selected)}` : "Non disponibile"}</dd></div>
                 <div><dt>Variazione dall’inizio</dt><dd data-selected-change>{series.change === null ? "Non disponibile" : formatChange(series.change, chart.unit)}</dd></div>
               </dl>
             ) : <p>Nessun dato pubblicato nel periodo.</p>}
@@ -357,7 +358,7 @@ function IndicatorChart({
 
       <p className={styles.chartNote}>{chart.note}</p>
       <p className={styles.chartSource}>
-        Fonte: <a href={chart.source.url} target="_blank" rel="noreferrer" aria-label={`Apri la fonte ${chart.source.owner} in una nuova scheda`}>{chart.source.owner} ↗</a>
+        Fonte: <a className="link-external" href={chart.source.url} target="_blank" rel="noreferrer" aria-label={`Apri la fonte ${chart.source.owner} in una nuova scheda`}>{chart.source.owner}</a>
         {` · Versione dei dati: ${chart.source.data_version} · recuperato il ${chart.source.retrieved_at.slice(0, 10)}`}
       </p>
     </article>

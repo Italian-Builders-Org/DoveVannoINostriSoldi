@@ -6,6 +6,7 @@ import { istatRegionsMetadata, istatRegionsSnapshot } from "@/lib/istat-regions-
 import { siopeTitleCopy } from "@/lib/siope-titles";
 import { RegionTitleTreemap } from "./region-title-treemap";
 import styles from "./regioni.module.css";
+import { ofRegion } from "@/lib/region-preposition";
 
 export const metadata: Metadata = {
   title: "Spese delle Regioni, consuntivi 2024",
@@ -64,9 +65,10 @@ export default async function RegionsPage({
   return (
     <main className="shell page">
       <div className="page-intro">
+        <p className="eyebrow">Istat · Consuntivi delle Regioni</p>
         <h1>Spese delle Regioni</h1>
         <p>
-          Composizione degli impegni 2024 di {selected.label}: voci di bilancio, importi e quote
+          Composizione degli impegni 2024 {ofRegion(selected.label)}: voci di bilancio, importi e quote
           sul totale ufficiale. La fonte è il consuntivo Istat delle amministrazioni regionali.
         </p>
       </div>
@@ -105,7 +107,7 @@ export default async function RegionsPage({
           <div>
             <h2 id="composizione-regionale">Composizione degli impegni</h2>
             <p>
-              Voci del bilancio 2024 di {selected.label}.
+              Voci del bilancio 2024 {ofRegion(selected.label)}.
             </p>
           </div>
           <span>Consuntivo definitivo</span>
@@ -201,7 +203,7 @@ export default async function RegionsPage({
       <div className="notice">
         <strong>Perimetro di lettura</strong>
         <p>
-          Sono gli impegni assoluti di {selected.label}. Senza popolazione Istat dello stesso anno
+          Sono gli impegni assoluti {ofRegion(selected.label)}. Senza popolazione Istat dello stesso anno
           non calcoliamo il pro capite e non usiamo la mappa.
         </p>
       </div>
@@ -220,8 +222,8 @@ export default async function RegionsPage({
           somma delle voci coincide con il totale ufficiale. Licenza non dichiarata nella pagina Istat.
         </p>
         <div className={styles.sourceLinks}>
-          <a href={source.landingUrl} target="_blank" rel="noreferrer">Apri la pagina Istat ↗</a>
-          <a href={source.resourceUrl} target="_blank" rel="noreferrer">Scarica le tavole ufficiali ↗</a>
+          <a className="link-external" href={source.landingUrl} target="_blank" rel="noreferrer">Apri la pagina Istat</a>
+          <a className="link-external" href={source.resourceUrl} target="_blank" rel="noreferrer">Scarica le tavole ufficiali</a>
         </div>
       </section>
       </details>

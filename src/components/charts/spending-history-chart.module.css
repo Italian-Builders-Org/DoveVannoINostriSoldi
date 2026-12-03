@@ -23,8 +23,8 @@
 .figureHeader span,
 .figureHeader b {
   color: var(--color-neutral-600);
-  font-size: 11px;
-  font-weight: 730;
+  font-size: var(--text-2xs);
+  font-weight: 600;
   letter-spacing: .07em;
 }
 
@@ -35,8 +35,8 @@
 .figureHeader h3 {
   margin: 5px 0 0;
   color: var(--color-text);
-  font-size: 17px;
-  font-weight: 610;
+  font-size: var(--text-xl);
+  font-weight: 600;
   letter-spacing: -.018em;
 }
 
@@ -54,7 +54,7 @@
   max-width: 660px;
   margin-top: 12px;
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   line-height: 1.58;
 }
 
@@ -75,22 +75,22 @@
 
 .tooltip span {
   color: var(--color-neutral-400);
-  font-size: 11px;
-  font-weight: 690;
+  font-size: var(--text-2xs);
+  font-weight: 600;
 }
 
 .tooltip strong {
   margin-top: 4px;
   color: var(--color-raised);
-  font-size: 12px;
-  font-weight: 560;
+  font-size: var(--text-xs);
+  font-weight: 600;
 }
 
 .tooltip b {
   margin-top: 6px;
   color: var(--color-raised);
-  font-size: 14px;
-  font-weight: 680;
+  font-size: var(--text-md);
+  font-weight: 600;
 }
 
 .empty {
@@ -99,7 +99,7 @@
   place-items: center;
   padding: 24px;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   text-align: center;
 }
 

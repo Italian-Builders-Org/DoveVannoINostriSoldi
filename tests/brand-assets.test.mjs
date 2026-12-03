@@ -225,7 +225,7 @@ test("the brand kit folder has every file its README lists, at the declared size
 
 test("the site header draws the vector mark in the brand colours, not a raster with a dark-mode halo", () => {
   const navigation = read("src/components/navigation.tsx").toString();
-  assert.match(navigation, /<BrandMark className="brand-mark" size=\{44\}/);
+  assert.match(navigation, /<BrandMark className="brand-mark" size=\{38\}/);
   assert.doesNotMatch(navigation, /dvns-mark-transparent\.png/);
   const css = read("src/app/globals.css").toString();
   assert.doesNotMatch(css, /\[data-theme="dark"\] \.brand-mark/);

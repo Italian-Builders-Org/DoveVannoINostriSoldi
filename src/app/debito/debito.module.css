@@ -1,11 +1,7 @@
 .kicker {
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
   display: block;
   margin-bottom: 6px;
-  color: var(--color-neutral-600);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .09em;
-  text-transform: uppercase;
 }
 
 .periodStrip:global(.stat-strip) {
@@ -17,7 +13,7 @@
 }
 
 .periodStrip:global(.stat-strip) :global(.stat-value) {
-  font-size: 20px;
+  font-size: var(--text-2xl);
 }
 
 .section {
@@ -27,8 +23,8 @@
 
 .sectionTitle {
   margin: 0;
-  font-size: 22px;
-  font-weight: 700;
+  font-size: var(--text-3xl);
+  font-weight: 600;
   letter-spacing: -.025em;
 }
 
@@ -69,17 +65,17 @@
 .exact {
   margin-top: 8px;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
 
 .change {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .meta {
   color: var(--color-neutral-600) !important;
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.55;
 }
 
@@ -98,21 +94,21 @@
 
 .card h3 {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-lg);
 }
 
 .card strong {
   display: block;
   margin-top: var(--space-3);
   font-family: var(--font-heading);
-  font-size: 24px;
+  font-size: var(--text-3xl);
   font-variant-numeric: tabular-nums;
 }
 
 .card p {
   margin: 4px 0 0;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .sequence {
@@ -176,7 +172,7 @@
   padding: 14px 16px;
   background: var(--color-neutral-100);
   border: 1px solid var(--color-accent-300);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .impact {
@@ -193,12 +189,12 @@
 
 .impact h3 {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--text-xl);
 }
 
 .impact h4 {
   margin: 16px 0 4px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .impact p {
@@ -239,8 +235,8 @@
 
 .provenanceHeader h2 {
   margin: 0;
-  font-size: 25px;
-  font-weight: 650;
+  font-size: var(--text-3xl);
+  font-weight: 600;
   letter-spacing: -.03em;
 }
 
@@ -248,7 +244,7 @@
   max-width: 520px;
   margin: 0;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.6;
   text-align: right;
 }
@@ -274,12 +270,12 @@
 }
 
 .provenanceRow strong {
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .provenanceRow span {
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   line-height: 1.5;
 }
 
@@ -304,7 +300,7 @@
   padding: 0 11px;
   border: 1px solid var(--color-neutral-300);
   color: var(--color-text);
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 .provenanceActions a:hover {
@@ -319,7 +315,7 @@
   max-width: 100ch;
   margin: 5px 0 0;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 @media (max-width: 1000px) {
@@ -368,7 +364,7 @@
   }
 
   .sectionTitle {
-    font-size: 19px;
+    font-size: var(--text-2xl);
   }
 
   .hero,

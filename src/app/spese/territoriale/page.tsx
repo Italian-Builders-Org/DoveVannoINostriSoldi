@@ -318,11 +318,11 @@ export default async function RgsTerritorialPage({ searchParams }: TerritorialPa
             <h2 className="panel-title" id="territorial-source-title">Fonte ufficiale</h2>
             <p>Ragioneria Generale dello Stato, record {rgsTerritorialSnapshot.source.recordId}.</p>
           </div>
-          <a href={rgsTerritorialSnapshot.source.landingUrl} target="_blank" rel="noreferrer">Scheda RGS ↗</a>
+          <a className="link-external" href={rgsTerritorialSnapshot.source.landingUrl} target="_blank" rel="noreferrer">Scheda RGS</a>
         </div>
         <div className={styles.sourceLinks}>
-          <a href={rgsTerritorialSnapshot.source.csvUrl} target="_blank" rel="noreferrer">CSV ufficiale ↗</a>
-          <a href={rgsTerritorialSnapshot.source.schemaUrl} target="_blank" rel="noreferrer">Schema RGS ↗</a>
+          <a className="link-external" href={rgsTerritorialSnapshot.source.csvUrl} target="_blank" rel="noreferrer">CSV ufficiale</a>
+          <a className="link-external" href={rgsTerritorialSnapshot.source.schemaUrl} target="_blank" rel="noreferrer">Schema RGS</a>
         </div>
         <dl className={styles.sourceDetails}>
           <div><dt>Osservazione dati</dt><dd>{rgsTerritorialSnapshot.source.dataObservedAt}</dd></div>

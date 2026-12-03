@@ -3,7 +3,7 @@
 
 .endpointPanel h2,
 .promptPanel h2,
-.columns h2 { margin: 0 0 var(--space-3); font-size: 18px; }
+.columns h2 { margin: 0 0 var(--space-3); font-size: var(--text-xl); }
 .endpointPanel p,
 .promptPanel p,
 .columns p { margin: var(--space-3) 0 0; max-width: 80ch; color: var(--color-neutral-700); }
@@ -60,8 +60,8 @@
 .datasetTable { width: 100%; border-collapse: collapse; text-align: left; }
 .datasetTable th,
 .datasetTable td { padding: 11px 12px; border-bottom: 1px solid var(--color-divider); vertical-align: top; }
-.datasetTable thead th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--color-neutral-600); }
-.datasetTable td { font-size: 13px; }
+.datasetTable thead th { font-size: var(--text-2xs); text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600); }
+.datasetTable td { font-size: var(--text-sm); }
 .datasetTable strong,
 .datasetTable small { display: block; }
 .datasetId {
@@ -73,7 +73,7 @@
   color: var(--color-neutral-700);
 }
 .datasetTable small { margin-top: 3px; max-width: 70ch; color: var(--color-neutral-600); }
-.datasetTable tbody th { min-width: 220px; font-size: 13px; text-align: left; }
+.datasetTable tbody th { min-width: 220px; font-size: var(--text-sm); text-align: left; }
 .source { display: block; min-width: 180px; }
 .source + .source { margin-top: var(--space-2); }
 .visuallyHidden {
@@ -105,7 +105,7 @@
   justify-content: space-between;
   gap: var(--space-4);
 }
-.relatedServiceHead h3 { margin: 0; font-size: 18px; }
+.relatedServiceHead h3 { margin: 0; font-size: var(--text-xl); }
 .relatedServiceHead p { margin: 3px 0 0; color: var(--color-neutral-700); }
 .externalEndpoint {
   display: block;
@@ -125,9 +125,9 @@
 .serviceFacts > div { padding: 11px 0; border-bottom: 1px solid var(--color-divider); }
 .serviceFacts > div:nth-child(odd) { padding-right: var(--space-4); }
 .serviceFacts > div:nth-child(even) { padding-left: var(--space-4); border-left: 1px solid var(--color-divider); }
-.serviceFacts dt { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--color-neutral-600); }
+.serviceFacts dt { font-size: var(--text-2xs); font-weight: 600; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600); }
 .serviceFacts dd { margin: 4px 0 0; color: var(--color-neutral-800); }
-.externalCaveat { margin: var(--space-3) 0 0; font-size: 12px; }
+.externalCaveat { margin: var(--space-3) 0 0; font-size: var(--text-xs); }
 .serviceLinks { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
 
 @media (max-width: 760px) {

@@ -48,8 +48,8 @@ export default function GdpPage() {
           <a href="#pil-componenti">Domanda ↓</a>
           <a href="#pil-confronto">Confronto UE ↓</a>
           <a href="#pil-fonti">Fonti ↓</a>
-          <Link href="/economia">Economia →</Link>
-          <Link href="/governi">Pagella governi →</Link>
+          <Link className="link-arrow" href="/economia">Economia</Link>
+          <Link className="link-arrow" href="/governi">Pagella governi</Link>
         </p>
       </header>
 

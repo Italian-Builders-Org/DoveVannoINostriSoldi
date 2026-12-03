@@ -3,12 +3,8 @@
 }
 
 .eyebrow {
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
   margin: 0 0 var(--space-2);
-  color: var(--color-accent-700);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
 }
 
 .sectionHead {
@@ -49,8 +45,8 @@
   gap: var(--space-2);
   min-width: 0;
   color: var(--color-neutral-800);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 .filterForm select {
@@ -69,8 +65,8 @@
 .error {
   margin: var(--space-3) 0 0;
   color: var(--color-negative);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 .dataTable,
@@ -107,7 +103,7 @@
   display: block;
   margin-top: 4px;
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 400;
 }
 
@@ -119,14 +115,14 @@
 .debtNotice h2 {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: var(--text-xl);
 }
 
 .debtNotice p {
   margin: 0;
   max-width: 100ch;
   color: var(--color-neutral-800);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .sourceLinks {
@@ -139,7 +135,7 @@
 .sourceLinks a,
 .sourcePanel .sectionHead a {
   color: var(--color-accent-700);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .sourceDetails {
@@ -160,14 +156,14 @@
 
 .sourceDetails dt {
   color: var(--color-neutral-600);
-  font-size: 11px;
-  letter-spacing: .06em;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .sourceDetails dd {
   margin: 5px 0 0;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .hash {
@@ -175,7 +171,7 @@
   margin-top: var(--space-3);
   overflow-wrap: anywhere;
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 .caveatPanel ul {
@@ -235,8 +231,8 @@
   min-height: 40px;
   padding: 10px 14px;
   color: var(--color-neutral-700);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: 600;
   text-decoration: none;
 }
-.quickMeasures a[aria-current="page"] { color: var(--color-on-strong); background: var(--color-accent-800); }
+.quickMeasures a[aria-current="page"] { color: var(--color-selected-text); background: var(--color-selected-bg); }

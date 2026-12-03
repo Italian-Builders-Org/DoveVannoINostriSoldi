@@ -9,7 +9,7 @@
   gap: 8px;
   align-items: center;
   color: var(--color-neutral-600);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .breadcrumb a {
@@ -24,18 +24,14 @@
 }
 
 .eyebrow {
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
   margin: 0 0 var(--space-2);
-  color: var(--color-neutral-600);
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .hero h1 {
   margin: 0 0 var(--space-3);
-  font-size: clamp(1.8rem, 3vw, 2.4rem);
-  letter-spacing: -0.04em;
+  font-size: var(--text-h1);
+  letter-spacing: var(--tracking-tight);
 }
 
 .hero p {
@@ -58,7 +54,7 @@
 
 .sectionHeading h2 {
   margin: 0;
-  font-size: 1.35rem;
+  font-size: var(--text-2xl);
   letter-spacing: -0.03em;
 }
 
@@ -94,7 +90,7 @@
 
 .featuredCard h3 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: var(--text-lg);
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
@@ -102,15 +98,15 @@
 .featuredCard header p {
   margin: 4px 0 0;
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .featuredCup {
   margin: 0 0 6px !important;
   color: var(--color-neutral-600);
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.04em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
@@ -129,21 +125,21 @@
 
 .featuredFacts dt {
   color: var(--color-neutral-600);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .featuredFacts dd {
   margin: 0;
-  font-size: 1.05rem;
-  font-weight: 650;
+  font-size: var(--text-lg);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .featuredFacts small {
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .featuredActions {
@@ -168,20 +164,20 @@
 
 .factGrid span {
   color: var(--color-neutral-600);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .factGrid strong {
-  font-size: 1.35rem;
+  font-size: var(--text-2xl);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
 }
 
 .factGrid small {
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .rules ul {
@@ -210,13 +206,13 @@
 
 .searchHeading h2 {
   margin: 0 0 4px;
-  font-size: 1.2rem;
+  font-size: var(--text-2xl);
 }
 
 .searchHeading p {
   margin: 0;
   color: var(--color-neutral-700);
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .form {
@@ -232,7 +228,7 @@
 }
 
 .queryField span {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-neutral-600);
 }
 
@@ -249,7 +245,7 @@
 .bridge {
   margin: 0 0 var(--space-3);
   color: var(--color-neutral-700);
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .emptyHint {
@@ -261,7 +257,7 @@
 
 .emptyHint h2 {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: var(--text-xl);
 }
 
 .emptyHint p {
@@ -313,7 +309,7 @@
 }
 
 .browseForm span {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-neutral-600);
 }
 
@@ -342,7 +338,7 @@
 .browseStatus {
   margin: 0;
   color: var(--color-neutral-700);
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .browseList {
@@ -364,7 +360,7 @@
   min-width: 2.2rem;
   color: var(--color-neutral-600);
   font-variant-numeric: tabular-nums;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .browseMeta {
@@ -377,7 +373,7 @@
 
 .browseBody h3 {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--text-lg);
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
@@ -385,7 +381,7 @@
 .browseBody p {
   margin: 4px 0 0;
   color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .browseHolder {
@@ -405,22 +401,22 @@
 
 .schedule dt {
   color: var(--color-neutral-600);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .schedule dd {
   margin: 0;
   color: var(--color-neutral-800);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
 
 .ongoingNote {
   margin: 8px 0 0 !important;
   color: var(--color-neutral-800) !important;
-  font-size: 12px !important;
+  font-size: var(--text-xs) !important;
 }
 
 .browseMoney {
@@ -436,20 +432,20 @@
 
 .browseMoney dt {
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-caps);
 }
 
 .browseMoney dd {
   margin: 0;
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .browseMoney small {
   color: var(--color-neutral-700);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .pagination {
@@ -515,7 +511,7 @@
   }
 
   .browseBody h3 {
-    font-size: 0.98rem;
+    font-size: var(--text-lg);
   }
 
   .browseMoney {
@@ -526,7 +522,7 @@
   }
 
   .browseMoney dd {
-    font-size: 0.95rem;
+    font-size: var(--text-lg);
   }
 
   .schedule {
@@ -548,7 +544,7 @@
   }
 
   .hero h1 {
-    font-size: 1.55rem;
+    font-size: var(--text-h1);
   }
 
   .factGrid {

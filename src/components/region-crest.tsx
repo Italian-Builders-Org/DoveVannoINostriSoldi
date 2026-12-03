@@ -28,9 +28,9 @@ export type RegionCrestProps = {
   decorative?: boolean;
   className?: string;
   /**
-   * Image loading strategy. "eager" keeps the symbol visible immediately;
-   * "lazy" defers it until near the viewport. Tables with many crests should
-   * use "lazy" to avoid preloading dozens of SVGs ahead of critical text.
+   * Image loading strategy. Lazy by default: some crests weigh hundreds of KB
+   * and tables list twenty of them. A crest in the page header can ask for
+   * "eager" so it shows with the title.
    */
   loading?: "eager" | "lazy";
 };
@@ -41,7 +41,7 @@ export function RegionCrest({
   size = "sm",
   decorative = false,
   className,
-  loading = "eager",
+  loading = "lazy",
 }: RegionCrestProps) {
   const entry = regionCode ? entries[regionCode] : undefined;
   const name = regionName ?? entry?.name ?? "regione";

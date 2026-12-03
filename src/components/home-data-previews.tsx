@@ -5,6 +5,7 @@ import { getEducationAtlasView } from "@/lib/education-atlas";
 import { parliamentSnapshot } from "@/lib/parliament-snapshot";
 import { integer, longDate, periodDateLabel } from "@/lib/format";
 import styles from "./home-pathways.module.css";
+import { sectionHue } from "@/lib/section-hues";
 
 function PreviewBars({ points, format = integer }: Readonly<{
   points: readonly { label: string; value: number | null }[];
@@ -46,7 +47,7 @@ export function EconomyPreviews() {
   const companySource = companies.sources.find((source) => source.id === "active-stock");
   const educationSource = education.sources.find((source) => source.id === "students");
   return <div className={styles.atlasPreview}>
-    <section className={styles.preview} aria-labelledby="home-company-title">
+    <section className={styles.preview} style={sectionHue("business")} aria-labelledby="home-company-title">
       <div className={styles.previewHeader}><h3 id="home-company-title">Imprese attive</h3><span>{periodDateLabel(companies.periodLabel)}</span></div>
       <strong className={styles.mediumNumber}>{companies.nationalValue === null ? "Non disponibile" : integer(companies.nationalValue)}</strong>
       <p className={styles.metricNote}>Sedi di impresa in Italia · le tre regioni con più sedi</p>
@@ -54,7 +55,7 @@ export function EconomyPreviews() {
       <p className={styles.source}>{companySource ? <><a href={companySource.url} target="_blank" rel="noreferrer">{companySource.publisher}</a> · verificato {longDate(companySource.observedAt)}</> : "Fonte non disponibile"}</p>
       <Link prefetch={false} href="/imprese" className={styles.previewLink}>Confronta le regioni<Icon name="chevron-right" size={16} /></Link>
     </section>
-    <section className={styles.preview} aria-labelledby="home-education-title">
+    <section className={styles.preview} style={sectionHue("education")} aria-labelledby="home-education-title">
       <div className={styles.previewHeader}><h3 id="home-education-title">Studenti delle superiori</h3><span>{education.periodLabel}</span></div>
       <strong className={styles.mediumNumber}>{education.perimeterValue === null ? "Non disponibile" : integer(education.perimeterValue)}</strong>
       <p className={styles.metricNote}>Scuole statali e paritarie · i tre percorsi con più studenti</p>

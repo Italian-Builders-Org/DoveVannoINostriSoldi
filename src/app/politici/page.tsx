@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { ImmersiveBar } from "@/components/immersive-bar";
 import { getParlamentoGiudiziario, documentedConvictions, graphPeopleWithDocumentedCases, judicialCoverageNote } from "@/lib/parlamento-giudiziario";
 import { getRepubblicaGraph, getRepubblicaMap } from "@/lib/politici-repubblica";
 import { getPresenceDistribution } from "@/lib/politici-presenze";
@@ -34,58 +34,42 @@ export default async function PoliticiPage({ searchParams }: PoliticiPageProps) 
   const presences = parsed.state.scope === "presenze" ? getPresenceDistribution() : null;
   return <main className={styles.immersivePage} data-immersive-page="politici">
     <a className={styles.skipLink} href="#atlante-politica">Vai all’atlante</a>
-    <header className={styles.immersiveChrome}>
-      <div className={styles.brandLockup}>
-        {/* Hard navigation: soft-nav from the immersive SSR shell used to leave `/` without menu. */}
-        <SitePageLink className={styles.immersiveBrand} href="/" aria-label="DoveVannoINostriSoldi, pagina iniziale">
-          DVNS
-        </SitePageLink>
-        <h1 className={styles.srOnly}>Atlante della politica italiana</h1>
-      </div>
-      <div className={styles.immersiveActions}>
-        <details className={styles.sourcesDisclosure}>
-          <summary>Fonti e limiti</summary>
-          <div className={styles.sourcesPanel}>
-            <h2>Da dove arrivano i dati</h2>
-            <p>Le rilevazioni non sono simultanee. La data dell’ultimo aggiornamento di una fonte non rende attuali tutte le altre.</p>
-            <ul>
-              {graph.sources.map((source, index) => <li key={`${source.url}#${index}`}>
-                <a href={source.url} target="_blank" rel="noopener noreferrer">
-                  {source.label}
-                  <span className={styles.srOnly}> (nuova scheda)</span>
-                </a>
-                <p>{source.license} · osservata il {longDate(source.observedDate)}.</p>
-                {source.gap ? <p>
-                  {source.gap}
-                </p> : null}
-              </li>)}
-              <li>
-                Procedimenti giudiziari: raccolta curata su {judicial.coverage.membersExamined} parlamentari, verificata al{" "}
-                {judicial.coverage.checkedAt}. Ogni caso ha un atto pubblicato dell&apos;autorità competente oppure almeno due
-                editori indipendenti. {judicial.caveats[0]} {judicial.caveats[2]}
-              </li>
-            </ul>
-            <h3>Metodo e limiti</h3>
-            <ul>
-              {graph.caveats.map((caveat) => <li key={caveat}>
-                {caveat}
-              </li>)}
-            </ul>
-            <p>Gli emicicli sono rappresentazioni stilizzate: i gruppi sono disposti in ordine alfabetico, non secondo i posti reali o una misura di orientamento politico. Le co-citazioni nelle notizie non dimostrano relazioni personali.</p>
-            <nav aria-label="Altri approfondimenti">
-              <Link href="/politici/europa">Eurodeputati</Link>
-              <SitePageLink href="/parlamento">Parlamento</SitePageLink>
-              <SitePageLink href="/governi">Governi</SitePageLink>
-            </nav>
-          </div>
-        </details>
-        <Link className={styles.immersiveHomeLink} href="/politici/europa" data-europa-entry="">
-          Eurodeputati
-        </Link>
-        <SitePageLink className={styles.immersiveHomeLink} href="/">Torna al sito</SitePageLink>
-        <ThemeToggle />
-      </div>
-    </header>
+    <h1 className={styles.srOnly}>Atlante della politica italiana</h1>
+    <ImmersiveBar
+      map="politica"
+      sourcesTitle="Da dove arrivano i dati"
+      sources={<>
+          <p>Le rilevazioni non sono simultanee. La data dell’ultimo aggiornamento di una fonte non rende attuali tutte le altre.</p>
+          <ul>
+            {graph.sources.map((source, index) => <li key={`${source.url}#${index}`}>
+              <a href={source.url} target="_blank" rel="noopener noreferrer">
+                {source.label}
+                <span className={styles.srOnly}> (nuova scheda)</span>
+              </a>
+              <p>{source.license} · osservata il {longDate(source.observedDate)}.</p>
+              {source.gap ? <p>
+                {source.gap}
+              </p> : null}
+            </li>)}
+            <li>
+              Procedimenti giudiziari: raccolta curata su {judicial.coverage.membersExamined} parlamentari, verificata al{" "}
+              {judicial.coverage.checkedAt}. Ogni caso ha un atto pubblicato dell&apos;autorità competente oppure almeno due
+              editori indipendenti. {judicial.caveats[0]} {judicial.caveats[2]}
+            </li>
+          </ul>
+          <h3>Metodo e limiti</h3>
+          <ul>
+            {graph.caveats.map((caveat) => <li key={caveat}>
+              {caveat}
+            </li>)}
+          </ul>
+          <p>Gli emicicli sono rappresentazioni stilizzate: i gruppi sono disposti in ordine alfabetico, non secondo i posti reali o una misura di orientamento politico. Le co-citazioni nelle notizie non dimostrano relazioni personali.</p>
+          <nav aria-label="Altri approfondimenti">
+            <Link href="/politici/europa">Eurodeputati</Link>
+            <SitePageLink href="/parlamento">Parlamento</SitePageLink>
+            <SitePageLink href="/governi">Governi</SitePageLink>
+          </nav>
+      </>} />
     <div id="atlante-politica" className={styles.atlasMount} tabIndex={-1}>
       <RepubblicaGraph
         map={map}

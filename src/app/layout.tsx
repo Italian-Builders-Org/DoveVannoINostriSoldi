@@ -5,6 +5,7 @@ import { ChromeUnlessImmersive, ImmersiveDocumentFlag } from "@/components/immer
 import { IMMERSIVE_INIT_SCRIPT } from "@/lib/politici-immersive";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { Navigation } from "@/components/navigation";
+import { SectionContinue } from "@/components/section-continue";
 import { SectionNav } from "@/components/section-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { monthlyReports } from "@/lib/monthly-reports";
@@ -86,6 +87,7 @@ export default function RootLayout({
           </ChromeUnlessImmersive>
           <div id="contenuto-principale" tabIndex={-1}>{children}</div>
           <ChromeUnlessImmersive>
+            <SectionContinue />
             <SiteFooter />
           </ChromeUnlessImmersive>
         </div>

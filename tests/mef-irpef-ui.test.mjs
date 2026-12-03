@@ -35,7 +35,8 @@ test("the IRPEF regional table defers crest images to avoid blocking critical te
   const component = await source("../src/components/region-crest.tsx");
 
   assert.match(component, /loading\?: "eager" \| "lazy"/);
-  assert.match(component, /loading = "eager"/);
+  // Lazy is the default since the 2026-12-01 perf audit (tests/prefetch-budget.test.mjs).
+  assert.match(component, /loading = "lazy"/);
   assert.match(component, /loading=\{loading\}/);
 
   // The table renders 20 region crests at once; only the first few are in the

@@ -7,7 +7,7 @@ import ts from "typescript";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import "./helpers/register-ts-alias.mjs";
-import { receiptsPageFilters, receiptsPageHref, receiptsPeriodLabel } from "../src/app/entrate/receipts-view.ts";
+import { receiptsPageFilters, receiptsPageHref, receiptsPeriodLabel, receiptsStatusLabel } from "../src/app/entrate/receipts-view.ts";
 import { activeNavSection, SITE_MAP_GROUPS } from "../src/lib/site-navigation.ts";
 import { LLMS_DISCOVERY_PATHS, PUBLIC_INDEXABLE_PATHS } from "../src/lib/public-discovery.ts";
 
@@ -99,6 +99,9 @@ test("pagination retains all filters and the observed period stays explicit", ()
   assert.deepEqual(receiptsPageFilters(Object.fromEntries(new URL(href, "https://example.test").searchParams)), { year: 2026, region: "Valle d'Aosta", query: "Saint & Pierre", code: "c_test", limit: 25, offset: 25 });
   assert.equal(receiptsPeriodLabel({ year: 2026, endMonth: 9, completeness: "partial" }), "Gennaio-settembre 2026 · dati parziali");
   assert.equal(receiptsPeriodLabel({ year: 2024, endMonth: 12, completeness: "complete" }), "Anno 2024 · completo");
+  // The page chip reads like Spese and Territori: status first, then the period.
+  assert.equal(receiptsStatusLabel({ year: 2026, endMonth: 9, completeness: "partial" }), "Dati parziali · gennaio-settembre 2026");
+  assert.equal(receiptsStatusLabel({ year: 2024, endMonth: 12, completeness: "complete" }), "Anno 2024 · completo");
 });
 
 test("receipts page renders server-filtered rows, a national context and canonical IPA links", async () => {

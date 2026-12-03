@@ -234,8 +234,8 @@ export default async function IntegratedDatasetPage({ params, searchParams }: Da
             <OpenCupSearchForm className={styles.cupSearch} />
           ) : null}
           <div>
-            {related ? <Link href={related.href}>Vai a {related.label} →</Link> : null}
-            <Link href="/dati?vista=priorita">Torna al catalogo →</Link>
+            {related ? <Link className="link-arrow" href={related.href}>Vai a {related.label}</Link> : null}
+            <Link className="link-arrow" href="/dati?vista=priorita">Torna al catalogo</Link>
           </div>
         </section>
       ) : (
@@ -329,8 +329,8 @@ export default async function IntegratedDatasetPage({ params, searchParams }: Da
                               <ul className={styles.sourceLinks}>
                                 {dataset.sourceMetadata.canonicalUrls.map((url, index) => (
                                   <li key={url}>
-                                    <a href={url} target="_blank" rel="noreferrer">
-                                      Fonte dataset {index + 1} ↗
+                                    <a className="link-external" href={url} target="_blank" rel="noreferrer">
+                                      Fonte dataset {index + 1}
                                     </a>
                                   </li>
                                 ))}
@@ -342,8 +342,8 @@ export default async function IntegratedDatasetPage({ params, searchParams }: Da
                             <ul className={styles.sourceLinks}>
                               {row.sourceUrls.map((url, index) => (
                                 <li key={url}>
-                                  <a href={url} target="_blank" rel="noreferrer">
-                                    Fonte {index + 1} ↗
+                                  <a className="link-external" href={url} target="_blank" rel="noreferrer">
+                                    Fonte {index + 1}
                                   </a>
                                 </li>
                               ))}
@@ -442,7 +442,7 @@ export default async function IntegratedDatasetPage({ params, searchParams }: Da
           ) : null}
           {related ? (
             <p className={styles.relatedLink}>
-              <Link href={related.href}>{related.label} →</Link>
+              <Link className="link-arrow" href={related.href}>{related.label}</Link>
             </p>
           ) : null}
         </div>

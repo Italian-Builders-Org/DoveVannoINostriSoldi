@@ -4,7 +4,7 @@
   gap: 8px;
   align-items: center;
   margin-bottom: 16px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .breadcrumb a {
@@ -12,7 +12,7 @@
   align-items: center;
   min-height: 44px;
   color: var(--color-text);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .intro {
@@ -23,7 +23,7 @@
 
 .intro h1 {
   margin: 4px 0 12px;
-  font-size: clamp(30px, 5vw, 48px);
+  font-size: var(--text-h1);
   line-height: 1.05;
 }
 
@@ -34,7 +34,7 @@
 
 .disclaimer {
   color: var(--color-neutral-700);
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .toc ol {
@@ -49,7 +49,7 @@
   align-items: center;
   min-height: 44px;
   color: var(--color-text);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .events,
@@ -64,7 +64,7 @@
 .question h2,
 .limits h2 {
   margin: 0 0 10px;
-  font-size: clamp(22px, 3vw, 28px);
+  font-size: var(--text-3xl);
   line-height: 1.2;
 }
 
@@ -98,7 +98,7 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   background: var(--color-raised);
   border: 1px solid var(--color-neutral-600);
   border-radius: 50%;
@@ -107,7 +107,7 @@
 .events a,
 .source a {
   color: var(--color-text);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .tableScroll {
@@ -125,13 +125,13 @@
   width: 100%;
   min-width: 760px;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
 
 .tableScroll caption {
   padding: 0 0 8px;
-  font-weight: 800;
+  font-weight: 600;
   text-align: left;
 }
 
@@ -145,7 +145,7 @@
 
 .tableScroll thead th {
   border-bottom: 1px solid var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .tableScroll th:first-child {
@@ -154,7 +154,7 @@
 
 .tableScroll tbody th a {
   color: var(--color-text);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .tableScroll tbody th small {
@@ -170,11 +170,11 @@
   min-width: 24px;
   min-height: 24px;
   color: var(--color-text);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .change {
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .missing {
@@ -185,7 +185,7 @@
 .source {
   margin: 10px 0 0;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 /* Narrow screens: one card per government instead of a nine-column scroll. */
@@ -226,7 +226,7 @@
     content: attr(data-label);
     display: block;
     color: var(--color-neutral-700);
-    font-size: 11px;
+    font-size: var(--text-2xs);
   }
 
   .tableScroll td[data-label="Periodi confrontati"] {

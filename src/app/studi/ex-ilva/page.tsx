@@ -27,6 +27,7 @@ function Unavailable() {
   return (
     <main className="shell page">
       <div className="page-intro">
+        <p className="eyebrow">Studio · Imprese e partecipazioni pubbliche</p>
         <h1>Soldi pubblici per l&apos;ex Ilva</h1>
         <p>Dati temporaneamente non disponibili: senza lo snapshot verificato non mostriamo numeri.</p>
       </div>

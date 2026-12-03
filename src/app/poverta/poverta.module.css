@@ -42,7 +42,7 @@
 
 .latestValue {
   margin: 0;
-  font-size: 28px;
+  font-size: var(--text-4xl);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }

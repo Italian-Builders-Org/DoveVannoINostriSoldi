@@ -482,3 +482,9 @@ test("busta-paga page is wired in nav, sitemap, search and docs", () => {
     assert.ok(searchSiteDocuments(query).some((result) => result.href === "/busta-paga"), query);
   }
 });
+
+test("paycheck amounts group thousands like every other amount on the site", () => {
+  // CLDR Italian leaves four digits ungrouped ("1872 €"); DESIGN.md asks for the separator always.
+  assert.match(formatPaycheckEuro(187_200), /^1\.872\s€$/u);
+  assert.match(formatPaycheckEuro(342_000), /^3\.420\s€$/u);
+});

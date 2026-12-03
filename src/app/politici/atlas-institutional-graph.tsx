@@ -149,7 +149,7 @@ export function InstitutionalGraph({
       <span className={styles.countMark}>{map.coverage.people}</span>
       {onAsOf ? <button
         type="button"
-        className={timelineStyles.toggle}
+        className={`btn btn-secondary ${timelineStyles.toggle}`}
         aria-expanded={timelineOpen}
         aria-controls={`${id}-timeline`}
         onClick={toggleTimeline}>

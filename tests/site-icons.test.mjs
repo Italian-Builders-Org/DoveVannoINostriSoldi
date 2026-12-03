@@ -38,17 +38,15 @@ function sourceFiles(dir) {
   });
 }
 
-// The assistant UI is owned by a separate change and keeps @hugeicons; the
-// only other importer allowed is the brand-mark wrapper (GitHub and social
-// logos must stay recognisable, so they are not redrawn).
+// One icon family everywhere, the assistant included: the only importer left is
+// the brand-mark wrapper (GitHub and social logos must stay recognisable, so
+// they are not redrawn).
 function hugeiconsAllowed(file) {
   const rel = relative(srcRoot, file).split(sep).join("/");
-  return rel.startsWith("app/assistente/")
-    || /^components\/assistant-/.test(rel)
-    || rel === "components/brand-icons.tsx";
+  return rel === "components/brand-icons.tsx";
 }
 
-test("site UI no longer imports @hugeicons outside the assistant and brand marks", () => {
+test("site UI, assistant included, no longer imports @hugeicons outside the brand marks", () => {
   const offenders = sourceFiles(srcRoot)
     .filter((file) => !hugeiconsAllowed(file))
     .filter((file) => /from\s+["']@hugeicons\//.test(readFileSync(file, "utf8")))

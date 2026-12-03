@@ -136,6 +136,37 @@ try {
     }
   }
 
+  // Phone bar and tabs: 44px icon targets, the seat key visible, the active scope in view and
+  // the edge fade only where tabs are still hidden (it used to stay on at the end of the row).
+  for (const width of [320, 390]) {
+    await scenario(`phone-bar-and-scope-tabs-${width}`, `${urls[0]}?vista=condanne`, width, async (page) => {
+      const tabs = 'nav[aria-label="Istituzione"]';
+      const geometry = () => page.$eval(tabs, (nav) => {
+        const active = nav.querySelector('[aria-current="page"]').getBoundingClientRect();
+        const box = nav.getBoundingClientRect();
+        return { fade: nav.dataset.fade, inView: active.left >= box.left - 1 && active.right <= box.right + 1, atEnd: nav.scrollLeft >= nav.scrollWidth - nav.clientWidth - 1 };
+      });
+      const deep = await geometry();
+      assert.equal(deep.inView, true, "La scheda attiva aperta da link resta fuori vista");
+      await page.$eval(tabs, (nav) => { nav.scrollLeft = nav.scrollWidth; });
+      await page.waitForFunction((selector) => !document.querySelector(selector).dataset.fade.includes("end"), {}, tabs);
+      assert.match((await geometry()).fade, /start/);
+      await page.$eval(tabs, (nav) => { nav.scrollLeft = 0; });
+      await page.waitForFunction((selector) => document.querySelector(selector).dataset.fade === "end", {}, tabs);
+      await page.click('[data-scope-button="camera"]');
+      await page.waitForSelector('[data-chamber="camera"]');
+      assert.equal((await geometry()).inView, true);
+      const sizes = await page.$$eval('[data-immersive-page="politici"] header :is(a, button, summary)', (items) => items
+        .filter((item) => item.checkVisibility() && !item.closest("details:not([open]) > :not(summary)"))
+        .map((item) => `${item.textContent.trim() || item.getAttribute("aria-label")}:${Math.round(Math.min(item.getBoundingClientRect().width, item.getBoundingClientRect().height))}`));
+      assert.ok(sizes.length >= 3, "Controlli della barra non trovati");
+      assert.ok(sizes.every((size) => Number(size.split(":").at(-1)) >= 44), `Bersagli sotto 44px nella barra: ${sizes}`);
+      const dot = await page.$eval('[class*="previewDot"]', (element) => ({ display: getComputedStyle(element).display, radius: getComputedStyle(element).borderRadius }));
+      assert.notEqual(dot.display, "none", "La legenda del seggio sparisce su telefono");
+      assert.equal(dot.radius, "50%");
+    });
+  }
+
   const legislators = ["camera", "senato"].map((chamberId) => map.people.find((item) => {
     if (item.chamberId !== chamberId) return false;
     const acts = getRepubblicaLegislativeActs(item.id);

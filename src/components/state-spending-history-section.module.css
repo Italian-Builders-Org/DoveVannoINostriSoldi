@@ -14,16 +14,16 @@
 
 .header span {
   color: var(--color-neutral-600);
-  font-size: 11px;
-  font-weight: 760;
+  font-size: var(--text-2xs);
+  font-weight: 600;
   letter-spacing: .1em;
 }
 
 .header h2 {
   margin: 6px 0 0;
   color: var(--color-text);
-  font-size: 27px;
-  font-weight: 560;
+  font-size: var(--text-3xl);
+  font-weight: 600;
   letter-spacing: -.03em;
 }
 
@@ -31,7 +31,7 @@
   max-width: 590px;
   margin: 0;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.62;
   text-align: right;
 }
@@ -65,23 +65,23 @@
 
 .metrics span {
   color: var(--color-neutral-600);
-  font-size: 11px;
-  font-weight: 710;
-  letter-spacing: .05em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .metrics strong {
   margin: 9px 0 4px;
   color: var(--color-text);
-  font-size: 23px;
-  font-weight: 550;
+  font-size: var(--text-3xl);
+  font-weight: 600;
   letter-spacing: -.025em;
 }
 
 .metrics small {
   color: var(--color-neutral-600);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   line-height: 1.45;
 }
 
@@ -100,7 +100,7 @@
   border-left: 2px solid var(--color-warning);
   color: var(--color-text);
   background: var(--color-warning-bg);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.55;
 }
 
@@ -117,17 +117,17 @@
 .methodology span {
   margin-bottom: 5px;
   color: var(--color-neutral-600);
-  font-size: 11px;
-  font-weight: 710;
-  letter-spacing: .06em;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
 .methodology strong,
 .methodology a {
   color: var(--color-text);
-  font-size: 11px;
-  font-weight: 560;
+  font-size: var(--text-2xs);
+  font-weight: 600;
   line-height: 1.55;
 }
 
@@ -157,14 +157,14 @@
   display: block;
   margin-bottom: 7px;
   color: var(--color-text);
-  font-size: 15px;
+  font-size: var(--text-lg);
 }
 
 .error p {
   max-width: 760px;
   margin: 0;
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.6;
 }
 

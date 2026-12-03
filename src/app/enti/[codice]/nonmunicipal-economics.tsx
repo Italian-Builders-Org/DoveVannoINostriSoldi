@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { compactEuroFromCents } from "@/lib/format";
+import { aslCentralSummary, type SsnCentraliSnapshot } from "@/lib/siope-ssn-centrali";
 import { getSiopeNonMunicipalPeriodStatus, getSiopeNonMunicipalTypeLabel, selectSiopeNonMunicipalYear, type SiopeNonMunicipalEntity } from "@/lib/siope-nonmunicipal";
 import styles from "./scheda.module.css";
 
@@ -13,7 +14,27 @@ function acquisitionLabel(value: string): string {
   return new Intl.DateTimeFormat("it-IT", { dateStyle: "long", timeZone: "UTC" }).format(new Date(value));
 }
 
-export function NonMunicipalEconomics({ entity, year }: { entity: SiopeNonMunicipalEntity; year: string | string[] | undefined }) {
+/** Payments made for the ASL by the regional centre (Lazio) or by a regional pool not split by ASL (Campania). */
+function CentralPayments({ central, entity, year, ownCents }: { central: SsnCentraliSnapshot; entity: SiopeNonMunicipalEntity; year: number; ownCents: number | null }) {
+  const summary = aslCentralSummary(central, entity.codiceIpa, year, ownCents);
+  if (!summary) return null;
+  const source = central.sources[`uscite${year}`];
+  return <div className={styles.centralPayments} data-central-payments>
+    <h3>Pagamenti della centrale regionale</h3>
+    {summary.attributedCents !== null ? <>
+      <p className={styles.readingGuide}>Una parte dei fornitori di questa ASL è pagata dalla centrale pagamenti della Regione, registrata in SIOPE come ente a sé ({summary.payer}). Quei pagamenti non compaiono nel totale qui sopra.</p>
+      <dl className={`${styles.paymentSummary} ${styles.centralSummary}`}>
+        {summary.knownTotalCents !== null ? <div className={styles.paymentTotal} data-known-total><dt>Totale noto</dt><dd>{compactEuroFromCents(summary.knownTotalCents)}</dd><small>Pagamenti dell&apos;ASL più quelli della centrale</small></div> : null}
+        <div data-central-amount><dt>Pagato dalla centrale per conto dell&apos;ASL</dt><dd>{compactEuroFromCents(summary.attributedCents)}</dd><small>Mesi osservati: {monthLabel(summary.attributedMonths)}</small></div>
+      </dl>
+      {summary.knownTotalCents === null ? <p className={styles.readingGuide}>Anno in corso: le due rilevazioni SIOPE hanno date diverse, quindi non le sommiamo.</p> : null}
+    </> : null}
+    {summary.pooled.map((pool) => <p className="notice" key={pool.name} data-central-pooled>{pool.note} Nel {year} la gestione unica{pool.region ? ` della Regione ${pool.region}` : ""} ha pagato {compactEuroFromCents(pool.amountCents ?? 0)} per tutte le aziende interessate: non si può attribuire a questa ASL e non è compresa nei totali della scheda.</p>)}
+    <p className={styles.sourceLine}>Fonte: {source ? <a className="link-external" href={source.url} target="_blank" rel="noreferrer">SIOPE {year}</a> : `SIOPE ${year}`}, enti di tipo «gestione pagamenti SSN». Rilevazione del {new Intl.DateTimeFormat("it-IT", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${source?.lastModified ?? central.observedAt}T00:00:00Z`))}.</p>
+  </div>;
+}
+
+export function NonMunicipalEconomics({ entity, year, central = null }: { entity: SiopeNonMunicipalEntity; year: string | string[] | undefined; central?: SsnCentraliSnapshot | null }) {
   const { selected, invalidYear } = selectSiopeNonMunicipalYear(entity, year);
   const label = getSiopeNonMunicipalTypeLabel(entity);
   const period = getSiopeNonMunicipalPeriodStatus(selected);
@@ -41,6 +62,7 @@ export function NonMunicipalEconomics({ entity, year }: { entity: SiopeNonMunici
       </div>
       {isAsl ? <details className="chart-data"><summary>Consulta tutte le {selected.titles.length} voci SIOPE SAN</summary>{categoryTable}</details> : categoryTable}
     </>}
-    <p className={styles.sourceLine}>Fonte: <a href={selected.provenance.siopeMovementsUrl} target="_blank" rel="noreferrer">SIOPE {selected.year} ↗</a>. Acquisizione: <time dateTime={selected.provenance.acquisitionDate}>{acquisitionLabel(selected.provenance.acquisitionDate)}</time>. Codici SIOPE inclusi: {entity.includedCodes.join(", ")}.</p>
+    {isAsl && central ? <CentralPayments central={central} entity={entity} year={selected.year} ownCents={selected.status === "available" ? selected.amountCents : null} /> : null}
+    <p className={styles.sourceLine}>Fonte: <a className="link-external" href={selected.provenance.siopeMovementsUrl} target="_blank" rel="noreferrer">SIOPE {selected.year}</a>. Acquisizione: <time dateTime={selected.provenance.acquisitionDate}>{acquisitionLabel(selected.provenance.acquisitionDate)}</time>. Codici SIOPE inclusi: {entity.includedCodes.join(", ")}.</p>
   </section>;
 }

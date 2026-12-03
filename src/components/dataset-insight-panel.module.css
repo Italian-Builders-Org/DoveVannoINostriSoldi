@@ -8,14 +8,14 @@
 
 .intro h2 {
   margin: 0 0 var(--space-2);
-  font-size: clamp(18px, 2vw, 24px);
+  font-size: var(--text-3xl);
 }
 
 .headline {
   margin: 0 0 var(--space-2);
   max-width: 72ch;
   font-size: clamp(16px, 1.6vw, 20px);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.35;
   color: var(--color-text);
 }
@@ -24,7 +24,7 @@
   margin: 0;
   max-width: 72ch;
   color: var(--color-neutral-600);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .chartBlock {
@@ -33,8 +33,8 @@
 
 .recurrence h3 {
   margin: 0 0 var(--space-3);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: 600;
 }
 
 .recurrence ul {
@@ -58,18 +58,18 @@
 }
 
 .recurrence strong {
-  font-size: 15px;
+  font-size: var(--text-lg);
 }
 
 .recurrence span {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   color: var(--color-neutral-700);
 }
 
 .recurrence small {
   color: var(--color-neutral-600);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .recurrence {
@@ -86,11 +86,11 @@
   align-items: center;
   min-height: 44px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--text-md);
 }
 
 .recurrence details ul {
-  font-size: 12px;
+  font-size: var(--text-xs);
   overflow-wrap: anywhere;
   color: var(--color-neutral-700);
 }

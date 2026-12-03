@@ -5,6 +5,7 @@ import { pnrrProjectMetadata, pnrrFilterNames, type PnrrFilter } from "@/lib/pnr
 import { pnrrFunding, pnrrLocations } from "@/lib/pnrr-projects-view";
 import { integer } from "@/lib/format";
 import styles from "./pnrr.module.css";
+import { readableName, readableTitle } from "@/lib/readable-case";
 
 export const metadata: Metadata = {
   title: "PNRR · cerca i progetti in tutta Italia",
@@ -50,7 +51,6 @@ export default async function PnrrPage({ searchParams }: { searchParams: Promise
   );
   return (
     <main className={`shell page ${styles.page}`}>
-      <nav className={styles.links} aria-label="Percorso"><Link href="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">PNRR</span></nav>
       <header className={styles.intro}>
         <p className={styles.eyebrow}>ITALIA DOMANI · REGIS</p>
         <h1>Dove sono i progetti del PNRR</h1>
@@ -93,11 +93,11 @@ export default async function PnrrPage({ searchParams }: { searchParams: Promise
           const validCup = /^[A-Z0-9]{15}$/.test(cells.CUP ?? "");
           return <article className={styles.project} key={row.id}>
             <p className={styles.projectMeta}><span>{cells.Missione} · {cells.Componente}</span><span>{cells["Stato Avanzamento Progetto"] || "Stato non disponibile"}</span></p>
-            <h3>{cells["Titolo Progetto"] || "Titolo non disponibile"}</h3>
+            <h3>{cells["Titolo Progetto"] ? readableTitle(cells["Titolo Progetto"]) : "Titolo non disponibile"}</h3>
             <p className={styles.measure}>{cells["Codice Univoco Submisura"]} · {cells["Descrizione Submisura"]}</p>
             <dl className={styles.facts}>
               <div><dt>CUP</dt><dd>{validCup ? <Link href={queryLink({ cup: cells.CUP! })}>{cells.CUP}</Link> : "Non disponibile (segnaposto della fonte)"}</dd></div>
-              <div><dt>Soggetto attuatore</dt><dd>{cells["Soggetto Attuatore"] || "Non disponibile"}</dd></div>
+              <div><dt>Soggetto attuatore</dt><dd>{cells["Soggetto Attuatore"] ? readableName(cells["Soggetto Attuatore"]) : "Non disponibile"}</dd></div>
               <div><dt>Finanziamento PNRR</dt><dd>{pnrrFunding(cells["Finanziamento PNRR"])}</dd></div>
               <div><dt>Localizzazione</dt><dd>{regions.length ? regions.join(" · ") : "Non disponibile"}</dd></div>
             </dl>
@@ -114,7 +114,7 @@ export default async function PnrrPage({ searchParams }: { searchParams: Promise
             </details>
           </article>;
         })}</div>
-        {result.pagination.nextCursor && <nav className={styles.pagination} aria-label="Pagine risultati PNRR"><Link href={queryLink(result.filters, result.pagination.nextCursor)}>Registrazioni successive →</Link><span>La ricerca prosegue con gli stessi filtri.</span></nav>}
+        {result.pagination.nextCursor && <nav className={styles.pagination} aria-label="Pagine risultati PNRR"><Link className="link-arrow" href={queryLink(result.filters, result.pagination.nextCursor)}>Registrazioni successive</Link><span>La ricerca prosegue con gli stessi filtri.</span></nav>}
       </section>}
       <section className={`panel ${styles.sources}`} aria-labelledby="sources-title">
         <h2 id="sources-title">Fonte, copertura e limiti</h2>

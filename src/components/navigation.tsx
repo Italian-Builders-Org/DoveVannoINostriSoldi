@@ -13,6 +13,7 @@ import { ReportProblemButton } from "@/components/report-problem/report-problem-
 import { PublicationAnnouncement, type PublicationAnnouncementItem } from "@/components/publication-announcement";
 import { Icon, type IconName } from "@/components/icons";
 import { BrandIcon } from "@/components/brand-icons";
+import { SECTION_HUES } from "@/lib/section-hues";
 import {
   PRIMARY_NAV,
   isNavBranchActive,
@@ -160,7 +161,7 @@ function NavigationLinks({ pathname, currentSearch, id, onNavigate }:
               <IntentLink href={item.href}
                 aria-current={pathname === item.href && currentSearch === "" && (!hasChildren || !open) ? "page" : undefined}
                 data-section-active={active ? "true" : undefined} onNavigate={onNavigate}>
-                <Icon name={NAV_ICONS[item.icon]} size={19} />
+                <Icon name={NAV_ICONS[item.icon]} size={19} style={{ color: SECTION_HUES[item.icon] }} />
                 <span className="nav-label">{item.label}</span>
               </IntentLink>
               {hasChildren ? (
@@ -257,9 +258,8 @@ function NavigationContent({ pathname, currentSearch, announcements }: Navigatio
             <Icon name="menu" size={22} />
           </button>
           <IntentLink href="/" className="brand" aria-label="Dove vanno i nostri soldi, home">
-            <BrandMark className="brand-mark" size={44} />
-            <span className="brand-text"><strong>Dove vanno i nostri soldi?</strong></span>
-            <span className="brand-short" aria-hidden="true">DVNS</span>
+            <BrandMark className="brand-mark" size={38} />
+            <span className="brand-text"><strong>DVNS</strong></span>
           </IntentLink>
           <span className="header-spacer" />
           <nav className="home-header-links" aria-label="Sezioni del sito">

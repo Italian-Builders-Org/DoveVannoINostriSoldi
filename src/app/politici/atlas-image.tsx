@@ -41,7 +41,7 @@ function SourceImage({ src, fallback, size, className, family, eager = false }: 
       // Local politici proxies already serve bounded bytes: skipping the image
       // optimizer avoids a broken `/_next/image` hop (MODULE_NOT_FOUND on the
       // serverless image entry) and a second function invocation per asset.
-      unoptimized={src.startsWith("/politici/foto/") || src.startsWith("/politici/simboli/")}
+      unoptimized={src.startsWith("/politici/foto/") || src.startsWith("/politici/simboli/") || src.startsWith("/politici-simboli/")}
       loading={eager ? "eager" : "lazy"}
       onLoad={() => setStatus("loaded")}
       onError={() => setStatus("error")} /> : null}

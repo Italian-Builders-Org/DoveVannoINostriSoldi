@@ -16,7 +16,8 @@ import {
 } from "@/lib/siope-snapshot";
 import { SiteDirectory } from "@/components/site-directory";
 import { HOME_ASSISTANT_EXAMPLES, HOME_QUESTION_MAX, assistantHref } from "@/lib/assistant-home";
-import { CHATGPT_PLUGIN_URL, MOBILITA_MAP_PATH } from "@/lib/site";
+import { CHATGPT_PLUGIN_URL } from "@/lib/site";
+import { IMMERSIVE_MAPS } from "@/lib/immersive-maps";
 import Image from "next/image";
 import styles from "./home.module.css";
 
@@ -29,35 +30,13 @@ export const metadata: Metadata = {
 };
 
 /** Static previews captured from the live maps: no map code or data is loaded on the home page. */
-const HOME_MAPS = [
-  {
-    href: MOBILITA_MAP_PATH,
-    title: "Mappa della mobilità",
-    text: "Dove tram, metro e bus rallentano, dagli orari ufficiali.",
-    image: "/home/mappa-mobilita.webp",
-    width: 1200,
-    height: 652,
-    tile: "large",
-  },
-  {
-    href: "/politici",
-    title: "Mappa della politica",
-    text: "Camera, Senato e Governo: gruppi, incarichi, presenze e voti.",
-    image: "/home/mappa-politica.webp",
-    width: 900,
-    height: 528,
-    tile: "small",
-  },
-  {
-    href: "/comuni",
-    title: "Mappa dei Comuni",
-    text: "Il tuo Comune confrontato con quelli simili.",
-    image: "/home/mappa-comuni.webp",
-    width: 900,
-    height: 726,
-    tile: "small",
-  },
-] as const;
+const HOME_MAP_PREVIEWS = {
+  mobilita: { image: "/home/mappa-mobilita.webp", width: 1200, height: 652, tile: "large" },
+  politica: { image: "/home/mappa-politica.webp", width: 900, height: 528, tile: "small" },
+  comuni: { image: "/home/mappa-comuni.webp", width: 900, height: 726, tile: "small" },
+} as const;
+/** Names and lines come from the maps' own registry, the same the map bars read. */
+const HOME_MAPS = IMMERSIVE_MAPS.map((map) => ({ ...map, ...HOME_MAP_PREVIEWS[map.id] }));
 
 const HOME_ANOMALY_PRESENTATION = {
   "procurement-direct-awards-2025": {

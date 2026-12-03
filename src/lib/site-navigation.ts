@@ -224,7 +224,26 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/metodologia", label: "Metodo" },
     ],
   },
-  { href: "/studi", label: "Studi", icon: "research", aliases: ["/paper", "/report"] },
+  {
+    href: "/studi",
+    label: "Studi",
+    icon: "research",
+    aliases: ["/paper", "/report"],
+    // Every published study is a page of the section: the trail names it and the
+    // page ends with the other studies ("Altro in Studi").
+    children: [
+      { href: "/studi", label: "Archivio degli studi" },
+      { href: "/studi/presenze-camera", label: "Presenze al voto alla Camera" },
+      { href: "/studi/bilancio-stato-2025", label: "Costi evitabili, anomalie ed errori" },
+      { href: "/studi/tre-interventi-sprechi", label: "Tre interventi per ridurre gli sprechi" },
+      { href: "/studi/dai-fondi-ai-posti", label: "Dai fondi ai posti" },
+      { href: "/studi/rendite-inefficienze", label: "Rendite e inefficienze" },
+      { href: "/studi/exit-tax", label: "Exit tax" },
+      { href: "/studi/patrimoniale", label: "Patrimoniale" },
+      { href: "/studi/costo-magistratura", label: "Costo della magistratura" },
+      { href: "/studi/ex-ilva", label: "Soldi pubblici per l’ex Ilva" },
+    ],
+  },
 ] as const;
 
 export const SITE_MAP_GROUPS: readonly { title: string; links: readonly NavLink[] }[] = [
@@ -238,6 +257,11 @@ export const SITE_MAP_GROUPS: readonly { title: string; links: readonly NavLink[
       { href: "/studi/2026-08", label: "Agosto 2026: Imprese e territori" },
       { href: "/studi/tre-interventi-sprechi", label: "Tre interventi per ridurre gli sprechi" },
       { href: "/studi/dai-fondi-ai-posti", label: "Dai fondi ai posti" },
+      { href: "/studi/rendite-inefficienze", label: "Rendite e inefficienze" },
+      { href: "/studi/exit-tax", label: "Exit tax" },
+      { href: "/studi/patrimoniale", label: "Patrimoniale" },
+      { href: "/studi/costo-magistratura", label: "Costo della magistratura" },
+      { href: "/studi/ex-ilva", label: "Soldi pubblici per l’ex Ilva" },
     ],
   },
   {
@@ -504,6 +528,43 @@ export function isNavChildActive(
   return best.href === childHref;
 }
 
+/** The section page that is the current location: a query-backed sibling wins only when its query is selected. */
+export function currentNavHref(pathname: string, search: string, pages: readonly NavLink[]): string | null {
+  return (
+    pages.find((page) => isNavChildActive(pathname, page.href, pages, search))?.href
+    ?? pages.find((page) => {
+      const pathOnly = page.href.split("?")[0] ?? page.href;
+      return pathname === pathOnly || pathname.startsWith(`${pathOnly}/`);
+    })?.href
+    ?? null
+  );
+}
+
+// Surfaces that are their own product (own chrome or a full-screen tool) and
+// pages outside every section end without the section block.
+const NO_CONTINUATION = ["/politici", "/comuni", "/mappe/mobilita", "/assistente", "/cerca"];
+
+export type SectionContinuation = Readonly<{ section: NavSection | null; links: NavLink[]; sections: NavSection[] }>;
+
+/** "Where next" at the end of a page: the other pages of its section, then the other sections. */
+export function sectionContinuation(pathname: string, search = ""): SectionContinuation | null {
+  const path = parseNavigationLocation(pathname).pathname;
+  if (NO_CONTINUATION.some((root) => path === root || path.startsWith(`${root}/`))) return null;
+  const section = activeNavSection(pathname);
+  const sectionsWithPages = PRIMARY_NAV.filter((item) => item.href !== "/" && (item.children?.length ?? 0) > 0);
+  // Outside every section (studies, MCP, legal pages) the page still ends with the map of sections.
+  if (!section) return path === "/" ? null : { section: null, links: [], sections: sectionsWithPages };
+  const pages = flattenNavLinks(section.children ?? []);
+  const current = currentNavHref(path, search, pages);
+  const seen = new Set<string>();
+  const links = pages.filter((page) => {
+    if (page.href === current || seen.has(page.href)) return false;
+    seen.add(page.href);
+    return true;
+  });
+  return { section, links, sections: sectionsWithPages.filter((item) => item.href !== section.href) };
+}
+
 /** True when this link or any nested child matches the current location. */
 export function isNavBranchActive(pathname: string, link: NavLink, search = ""): boolean {
   return navLinkMatchesLocation(parseNavigationLocation(pathname, search), link);
@@ -517,6 +578,9 @@ export type StandaloneCrumb = Readonly<{ label: string; href: string | null }>;
 const STANDALONE_PAGES: readonly Readonly<{ path: string; label: string }>[] = [
   { path: "/cerca", label: "Cerca" },
   { path: "/dvns-index", label: "DVNS Index" },
+  { path: "/mcp", label: "MCP" },
+  // Menu entries without sub-pages (Studi, …) name their own trail.
+  ...PRIMARY_NAV.filter((item) => item.href !== "/" && !item.children?.length).map((item) => ({ path: item.href, label: item.label })),
 ];
 
 export function standaloneCrumb(pathname: string): StandaloneCrumb {

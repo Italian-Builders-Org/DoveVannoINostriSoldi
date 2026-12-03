@@ -9,6 +9,7 @@ import {
 } from "@/components/state-spending-history-section";
 import {
   getStateSpendingSnapshot,
+  StatePaymentPeriodUnavailableError,
   type BdapDataset,
   type StateSpendingSnapshot,
 } from "@/lib/bdap-payments";
@@ -17,6 +18,7 @@ import {
   STATE_CONSUNTIVO_YEAR,
 } from "@/lib/data/state-overview-period";
 import { compactEuro, integer } from "@/lib/format";
+import { loadStateSpendingFallback } from "@/lib/state-spending-snapshot-store";
 import styles from "./stato.module.css";
 
 export const dynamic = "force-dynamic";
@@ -102,7 +104,13 @@ function StatePeriodSelector({ isConsuntivo }: { isConsuntivo: boolean }) {
   );
 }
 
-function SpendingDashboard({ snapshot }: { snapshot: StateSpendingSnapshot }) {
+function SpendingDashboard({
+  snapshot,
+  fallbackAcquiredAt = null,
+}: {
+  snapshot: StateSpendingSnapshot;
+  fallbackAcquiredAt?: string | null;
+}) {
   const maxPaymentMethod = Math.max(...snapshot.paymentMethods.map((method) => method.value), 0);
   const sourceUpdatedAt = snapshot.sources.mission.metadataModified;
   const isConsuntivo = snapshot.period.releaseKind === "consuntivo";
@@ -114,6 +122,16 @@ function SpendingDashboard({ snapshot }: { snapshot: StateSpendingSnapshot }) {
 
   return (
     <>
+      {fallbackAcquiredAt && (
+        <div className={`notice ${styles.fallbackNotice}`} role="status">
+          <strong>OpenBDAP non risponde in questo momento.</strong>
+          <p>
+            Mostriamo la copia verificata dei dati RGS acquisita il {formatDateTime(fallbackAcquiredAt)}.
+            I valori sono quelli pubblicati dalla fonte a quella data: un rilascio più recente
+            comparirà appena OpenBDAP tornerà raggiungibile.
+          </p>
+        </div>
+      )}
       <header className={styles.header}>
         <div>
           <span className={styles.kicker}>RGS / OPENBDAP · PAGAMENTI DEL BILANCIO DELLO STATO</span>
@@ -437,7 +455,7 @@ export default async function StateSpendingPage({ searchParams }: PageProps) {
   if (selection.kind === "invalid") notFound();
 
   let snapshot: StateSpendingSnapshot | null = null;
-  let errorMessage: string | null = null;
+  let fallbackAcquiredAt: string | null = null;
 
   try {
     snapshot = await getStateSpendingSnapshot({
@@ -445,7 +463,20 @@ export default async function StateSpendingPage({ searchParams }: PageProps) {
       signal: AbortSignal.timeout(PAGE_DATA_BUDGET_MS),
     });
   } catch (error) {
-    errorMessage = error instanceof Error ? error.message : "Errore sconosciuto";
+    // The cause stays in the server log: readers get the outage explanation
+    // below, not a JSON parse message from OpenBDAP's maintenance page.
+    console.warn("stato:", error instanceof Error ? error.message : error);
+    // A period OpenBDAP never published stays absent; any other failure is an
+    // outage, served from the receipt-pinned copy when one exists.
+    if (!(error instanceof StatePaymentPeriodUnavailableError)) {
+      const fallback = await loadStateSpendingFallback(
+        selection.kind === "year" ? { year: selection.year } : {},
+      );
+      if (fallback) {
+        snapshot = fallback.snapshot;
+        fallbackAcquiredAt = fallback.acquiredAt;
+      }
+    }
   }
 
   return (
@@ -463,7 +494,7 @@ export default async function StateSpendingPage({ searchParams }: PageProps) {
       />
 
       {snapshot ? (
-        <SpendingDashboard snapshot={snapshot} />
+        <SpendingDashboard snapshot={snapshot} fallbackAcquiredAt={fallbackAcquiredAt} />
       ) : (
         <>
           <header className={styles.header}>
@@ -478,12 +509,8 @@ export default async function StateSpendingPage({ searchParams }: PageProps) {
           <div className={styles.errorState}>
             <strong>Dati temporaneamente non disponibili.</strong>
             <p>
-              Non siamo riusciti a leggere OpenBDAP. Puoi riprovare più tardi oppure consultare il consuntivo 2025 dal selettore del periodo.
+              OpenBDAP non risponde in questo momento (manutenzione o interruzione temporanea della fonte). Puoi riprovare più tardi oppure consultare il consuntivo 2025 dal selettore del periodo.
             </p>
-            <details className="data-details">
-              <summary>Dettaglio tecnico</summary>
-              <p>{errorMessage ?? "non disponibile"}</p>
-            </details>
           </div>
         </>
       )}

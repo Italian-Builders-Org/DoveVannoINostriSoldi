@@ -7,6 +7,9 @@ import { parseReferencePeriod } from "@/lib/data/reference-period";
 import { ConcurrencyLimiter } from "@/lib/report/rate-limit";
 import { runWithRequestBudget } from "@/lib/search/request-budget";
 
+const OPENBDAP_UNAVAILABLE_MESSAGE =
+  "OpenBDAP non risponde in questo momento (manutenzione o interruzione temporanea della fonte). Riprova più tardi.";
+
 export const dynamic = "force-dynamic";
 export const maxDuration = 15;
 
@@ -68,12 +71,15 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     if (request.signal.aborted) throw error;
     const unavailable = error instanceof StatePaymentPeriodUnavailableError;
+    // Only the period error is written for readers; any other failure (HTML
+    // maintenance page, parse or network error) stays in the server log.
+    if (!unavailable) console.warn("api/spese/stato:", error instanceof Error ? error.message : error);
     return NextResponse.json(
       {
         ok: false,
         source: "RGS / OpenBDAP",
         observedAt: new Date().toISOString(),
-        error: error instanceof Error ? error.message : "Errore sconosciuto",
+        error: unavailable ? error.message : OPENBDAP_UNAVAILABLE_MESSAGE,
       },
       { status: unavailable ? 404 : 503 },
     );

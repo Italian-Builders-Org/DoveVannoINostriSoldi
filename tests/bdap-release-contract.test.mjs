@@ -279,3 +279,56 @@ test("OpenBDAP payments classify the known conversion outage and preserve the do
     globalThis.fetch = originalFetch;
   }
 });
+
+// OpenBDAP serves its "manutenzione straordinaria" page with HTTP 200 and
+// text/html on both CKAN actions and datastore dumps. Parsing it as JSON leaked
+// "Unexpected token '<'" to /stato and /api/spese/stato instead of classifying
+// the outage as a temporary source failure.
+const maintenancePage = "<!DOCTYPE html><html lang=\"it\"><body>Il catalogo Open Data non è disponibile per attività di manutenzione straordinaria</body></html>";
+
+test("OpenBDAP maintenance HTML on package_search is a temporary outage, not a parse error", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(maintenancePage, {
+    status: 200,
+    headers: { "content-type": "text/html" },
+  });
+  try {
+    await assert.rejects(
+      getStateSpendingSnapshot({ year: 2025 }),
+      (error) => error?.name === "OpenBdapUnavailableError" && !/Unexpected token|JSON\.parse/u.test(error.message),
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("OpenBDAP maintenance HTML on a datastore dump is a temporary outage", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (input) => {
+    const url = new URL(input.toString());
+    if (url.pathname.endsWith("/package_search")) {
+      const code = url.searchParams.get("q");
+      return new Response(JSON.stringify({
+        success: true,
+        result: {
+          results: code === "PBS_SPE_RND_MISS_001"
+            ? [fixture({
+              title: "2025 - Pagamenti Bilancio dello Stato per Missione Consuntivo",
+              code,
+              scope: "pagamenti Bilancio dello Stato per l'esercizio finanziario di riferimento",
+            })]
+            : [],
+        },
+      }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    return new Response(maintenancePage, { status: 200, headers: { "content-type": "text/html" } });
+  };
+  try {
+    await assert.rejects(
+      getStateSpendingSnapshot({ year: 2025 }),
+      (error) => error?.name === "OpenBdapUnavailableError",
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

@@ -614,7 +614,13 @@ def resolve_identity(
             publication_date_status != "valid" or publication_date is None
         ):
             return result("unresolved", "publication-date-unusable", station_key)
-        if not _station_active(registry_by_ausa[ausa], publication_date):
+        # ANAC's data_inizio is the latest registration of the station, not
+        # its creation (Comune di Milano: 2026-01-08). When the CIG row itself
+        # carries the registry's valid tax code, the identity is confirmed by
+        # the source row and the interval cannot invalidate it. The interval
+        # still bounds matches that rely on the registry record alone.
+        confirmed_by_row = cf_valid and registry_cf == cf and registry_cf_class == "valid"
+        if not confirmed_by_row and not _station_active(registry_by_ausa[ausa], publication_date):
             return result("unresolved", "ausa-outside-registry-interval", station_key)
         if cf_class == "placeholder":
             return result("unresolved", "cf-placeholder", station_key)

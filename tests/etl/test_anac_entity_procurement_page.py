@@ -245,6 +245,84 @@ class AnacEntityProcurementPageTest(unittest.TestCase):
             with self.assertRaisesRegex(MODULE.ContractError, "confliggenti"):
                 MODULE.verify_ipa(path, specification)
 
+    def _ipa_artifact(self, root: Path, records: list[dict[str, object]], *, ipa: dict[str, object] | None = None) -> dict[str, object]:
+        # The locked IPA CSV is no longer downloadable. A published artifact
+        # built from that exact lock carries every linked (Codice IPA, CF)
+        # pair, so a rebuild can reuse it only when the lock is identical and
+        # every shard still matches its pinned hash.
+        specification = {"ipa": {"sha256": "a" * 64, "bytes": 10, "rows": len(records) + 1}}
+        shard_dir = root / "entities"
+        shard_dir.mkdir(parents=True)
+        shards = []
+        for code in (f"{value:02x}" for value in range(256)):
+            rows = [r for r in records if MODULE.hashlib.sha256(str(r["codiceIpa"]).encode()).hexdigest()[:2] == code]
+            path = shard_dir / f"{code}.jsonl.gz"
+            with path.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as stream:
+                for row in rows:
+                    stream.write(MODULE.canonical_line(row))
+            shards.append({"id": code, "path": f"src/data/generated/anac-entity-procurement-page/entities/{code}.jsonl.gz",
+                           "bytes": path.stat().st_size, "sha256": MODULE.sha256_path(path), "entities": len(rows)})
+        meta = {
+            "provenance": {"ipa": dict(ipa if ipa is not None else specification["ipa"])},
+            "coverage": {
+                "ipaRows": len(records) + 1, "ipaRowsWithUniqueValidTaxCode": len(records),
+                "ipaAmbiguousTaxCodes": 0, "ipaCodes": len(records) + 1,
+                "ipaRowsWithMissingOrInvalidTaxCode": 1, "linkedEntityProfiles": len(records),
+            },
+            "shards": shards,
+        }
+        (root / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+        return specification
+
+    def test_ipa_crosswalk_from_artifact_reuses_locked_pairs(self) -> None:
+        records = [{"codiceIpa": "c_f205", "codiceFiscaleEnte": "01199250158"},
+                   {"codiceIpa": "c_d612", "codiceFiscaleEnte": "01307110484"}]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            specification = self._ipa_artifact(root, records)
+            crosswalk, coverage = MODULE.ipa_from_artifact(root, specification)
+        self.assertEqual(crosswalk, {"01199250158": "c_f205", "01307110484": "c_d612"})
+        self.assertEqual(coverage, {"ipaRows": 3, "ipaRowsWithUniqueValidTaxCode": 2, "ipaAmbiguousTaxCodes": 0,
+                                    "ipaCodes": 3, "ipaRowsWithMissingOrInvalidTaxCode": 1})
+
+    def test_ipa_crosswalk_from_artifact_rejects_other_ipa_lock(self) -> None:
+        records = [{"codiceIpa": "c_f205", "codiceFiscaleEnte": "01199250158"}]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            specification = self._ipa_artifact(root, records, ipa={"sha256": "b" * 64, "bytes": 10, "rows": 2})
+            with self.assertRaisesRegex(MODULE.ContractError, "lock IPA"):
+                MODULE.ipa_from_artifact(root, specification)
+
+    def test_ipa_crosswalk_from_artifact_rejects_tampered_shard(self) -> None:
+        records = [{"codiceIpa": "c_f205", "codiceFiscaleEnte": "01199250158"}]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            specification = self._ipa_artifact(root, records)
+            shard = next(p for p in (root / "entities").iterdir() if p.stat().st_size > 20)
+            shard.write_bytes(shard.read_bytes() + b"\0")
+            with self.assertRaisesRegex(MODULE.ContractError, "shard"):
+                MODULE.ipa_from_artifact(root, specification)
+
+    def test_ipa_crosswalk_from_artifact_rejects_partial_or_duplicate_pairs(self) -> None:
+        for records in (
+            [{"codiceIpa": "c_f205", "codiceFiscaleEnte": "01199250158"},
+             {"codiceIpa": "c_d612", "codiceFiscaleEnte": "01199250158"}],
+        ):
+            with tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                specification = self._ipa_artifact(root, records)
+                with self.assertRaisesRegex(MODULE.ContractError, "crosswalk"):
+                    MODULE.ipa_from_artifact(root, specification)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            specification = self._ipa_artifact(root, [{"codiceIpa": "c_f205", "codiceFiscaleEnte": "01199250158"}])
+            meta = json.loads((root / "meta.json").read_text(encoding="utf-8"))
+            meta["coverage"]["linkedEntityProfiles"] = 2
+            meta["coverage"]["ipaRowsWithUniqueValidTaxCode"] = 2
+            (root / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+            with self.assertRaisesRegex(MODULE.ContractError, "crosswalk"):
+                MODULE.ipa_from_artifact(root, specification)
+
     def test_check_artifact_reads_isolated_output_directory(self) -> None:
         specification, spec_hash = MODULE.load_spec(MODULE.DEFAULT_SPEC)
         parent_spec, _ = MODULE.base.load_source_spec(MODULE.PARENT_SPEC)

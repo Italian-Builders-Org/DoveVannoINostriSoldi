@@ -279,6 +279,66 @@ def verify_ipa(path: Path, specification: Mapping[str, object]) -> tuple[dict[st
     }
 
 
+IPA_COVERAGE_KEYS = (
+    "ipaRows", "ipaRowsWithUniqueValidTaxCode", "ipaAmbiguousTaxCodes", "ipaCodes",
+    "ipaRowsWithMissingOrInvalidTaxCode",
+)
+
+
+def ipa_from_artifact(artifact: Path, specification: Mapping[str, object]) -> tuple[dict[str, str], dict[str, int]]:
+    """Rebuild the IPA crosswalk from a profile artifact built on the same lock.
+
+    The locked IPA CSV is a point-in-time download that the publisher no
+    longer serves. Every uniquely crosswalked IPA entity is emitted as a
+    profile carrying both its Codice IPA and its tax code, so the artifact
+    holds the whole crosswalk. It is reused only if its provenance names the
+    exact IPA lock of the spec, every shard matches its pinned hash and the
+    recovered pairs reconcile with the counts recorded at build time.
+    """
+    meta = load_json(artifact / "meta.json")
+    provenance = meta.get("provenance")
+    if not isinstance(provenance, Mapping) or provenance.get("ipa") != specification.get("ipa"):
+        raise ContractError("artifact costruito su un altro lock IPA")
+    coverage = meta.get("coverage")
+    shards = meta.get("shards")
+    if not isinstance(coverage, Mapping) or not isinstance(shards, list) or len(shards) != 256:
+        raise ContractError("meta artifact IPA incompleta")
+    crosswalk: dict[str, str] = {}
+    codes: set[str] = set()
+    pairs = 0
+    for index, entry in enumerate(shards):
+        code = f"{index:02x}"
+        if not isinstance(entry, Mapping) or entry.get("id") != code:
+            raise ContractError("descrittore shard artifact IPA non valido")
+        path = artifact / "entities" / f"{code}.jsonl.gz"
+        if path.stat().st_size != entry.get("bytes") or sha256_path(path) != entry.get("sha256"):
+            raise ContractError(f"shard {code} diverso dal meta dell'artifact")
+        with gzip.open(path, "rt", encoding="utf-8") as stream:
+            for line in stream:
+                record = json.loads(line)
+                codice_ipa = record.get("codiceIpa")
+                cf = record.get("codiceFiscaleEnte")
+                if not isinstance(codice_ipa, str) or not isinstance(cf, str) or not base.valid_entity_cf(cf):
+                    raise ContractError("record artifact IPA senza coppia valida")
+                if hashlib.sha256(codice_ipa.encode("utf-8")).hexdigest()[:2] != code:
+                    raise ContractError("record artifact IPA nello shard errato")
+                pairs += 1
+                codes.add(codice_ipa)
+                crosswalk.setdefault(cf, codice_ipa)
+    recovered = {key: coverage.get(key) for key in IPA_COVERAGE_KEYS}
+    if not all(isinstance(value, int) and not isinstance(value, bool) for value in recovered.values()):
+        raise ContractError("coverage IPA dell'artifact non valida")
+    if (
+        len(crosswalk) != pairs or len(codes) != pairs
+        or pairs != coverage.get("linkedEntityProfiles")
+        or pairs != recovered["ipaRowsWithUniqueValidTaxCode"]
+        or recovered["ipaAmbiguousTaxCodes"] != 0
+        or recovered["ipaRows"] != (specification.get("ipa") or {}).get("rows")  # type: ignore[union-attr]
+    ):
+        raise ContractError("crosswalk IPA dell'artifact non riconciliato")
+    return crosswalk, recovered  # type: ignore[return-value]
+
+
 def verify_anac_inputs(
     cig_paths: list[Path], stations: Path, awards: Path, awardees: Path,
 ) -> tuple[dict[str, object], dict[str, object]]:
@@ -965,12 +1025,18 @@ def atomic_publish(staging: Path, output: Path) -> Path | None:
 
 def build(
     cig_paths: list[Path], stations: Path, awards_path: Path, awardees_path: Path,
-    ipa_path: Path, output: Path, *, specification_path: Path = DEFAULT_SPEC,
-    generated_at: str | None = None,
+    ipa_path: Path | None, output: Path, *, specification_path: Path = DEFAULT_SPEC,
+    generated_at: str | None = None, ipa_artifact: Path | None = None,
 ) -> dict[str, object]:
     specification, spec_hash = load_spec(specification_path)
     parent_spec, parent_parent = verify_anac_inputs(cig_paths, stations, awards_path, awardees_path)
-    crosswalk, ipa_coverage = verify_ipa(ipa_path, specification)
+    if (ipa_path is None) == (ipa_artifact is None):
+        raise ContractError("serve esattamente una fonte IPA: --ipa oppure --ipa-from-artifact")
+    if ipa_artifact is not None:
+        crosswalk, ipa_coverage = ipa_from_artifact(ipa_artifact, specification)
+    else:
+        assert ipa_path is not None
+        crosswalk, ipa_coverage = verify_ipa(ipa_path, specification)
     observed_at = specification["observedAt"]
     generated = generated_at or datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     try:
@@ -1426,6 +1492,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--awards", type=Path)
     parser.add_argument("--awardees", type=Path)
     parser.add_argument("--ipa", type=Path)
+    parser.add_argument(
+        "--ipa-from-artifact", type=Path,
+        help="artifact pubblicato costruito sullo stesso lock IPA, quando il CSV bloccato non e piu scaricabile",
+    )
     parser.add_argument("--spec", type=Path, default=DEFAULT_SPEC)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--generated-at")
@@ -1435,11 +1505,12 @@ def main(argv: list[str] | None = None) -> int:
         if args.check:
             check_artifact(args.output, args.spec)
         else:
-            if not all((args.cig, args.stations, args.awards, args.awardees, args.ipa)):
-                parser.error("senza --check servono --cig, --stations, --awards, --awardees e --ipa")
+            if not all((args.cig, args.stations, args.awards, args.awardees)) or not (args.ipa or args.ipa_from_artifact):
+                parser.error("senza --check servono --cig, --stations, --awards, --awardees e --ipa o --ipa-from-artifact")
             build(
                 args.cig, args.stations, args.awards, args.awardees, args.ipa, args.output,
                 specification_path=args.spec, generated_at=args.generated_at,
+                ipa_artifact=args.ipa_from_artifact,
             )
     except (ContractError, base.ContractError, OSError, sqlite3.Error) as exc:
         parser.exit(1, f"errore: {exc}\n")

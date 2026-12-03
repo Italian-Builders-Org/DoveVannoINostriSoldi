@@ -194,7 +194,9 @@ export function assertLicenzeSnapshot(value: unknown): LicenzeSnapshot {
   if (attributedCents > anacCents) fail("anac: importo attribuito superiore al totale");
   const cpvCode = (value: unknown, path: string) => {
     const code = text(value, path);
-    if (!/^\d{8}-\d$/u.test(code) || !code.startsWith(division)) fail(`${path}: codice fuori dalla divisione CPV ${division}`);
+    // ANAC sometimes publishes the bare eight digits without check digit; the
+    // ETL keeps that form only when the source never gives the full code.
+    if (!/^\d{8}(?:-\d)?$/u.test(code) || !code.startsWith(division)) fail(`${path}: codice fuori dalla divisione CPV ${division}`);
     return code;
   };
   const byCpv = list(anac.byCpv, "anac.byCpv").map((entry, index) => {

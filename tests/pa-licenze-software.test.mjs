@@ -88,6 +88,18 @@ test("refuses attributed ANAC amounts above the total and a wrong CPV division",
   assert.throws(() => assertLicenzeSnapshot(division), /divisione/);
 });
 
+test("accepts the bare CPV form ANAC publishes, refuses anything else", () => {
+  // Regression: the whole snapshot was refused because ANAC published "48218000".
+  const bare = snapshot();
+  bare.anac.byCpv[0].code = "48218000";
+  assert.equal(assertLicenzeSnapshot(bare).anac.byCpv[0].code, "48218000");
+  for (const code of ["4821800", "48218000-", "48218000-12", "48218000 9"]) {
+    const broken = snapshot();
+    broken.anac.byCpv[0].code = code;
+    assert.throws(() => assertLicenzeSnapshot(broken), /divisione/, code);
+  }
+});
+
 test("refuses a malformed CIG, which would break the verification link", () => {
   const broken = snapshot();
   broken.anac.largestAwards[0].cig = "javascript:alert(1)";

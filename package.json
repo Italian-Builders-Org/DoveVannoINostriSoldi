@@ -111,5 +111,10 @@
     "sharp": "0.35.5",
     "typescript": "^5.9.0",
     "yaml": "2.9.1"
+  },
+  "overrides": {
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.8"
+    }
   }
 }

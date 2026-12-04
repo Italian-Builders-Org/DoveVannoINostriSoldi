@@ -76,3 +76,4 @@ __pycache__/
 /src/data/generated/manovra-2027-riepilogo.json
 /src/data/generated/siope-ssn-centrali.json
 /src/data/generated/openbdap-state-payments.json
+/src/data/generated/rapporti-mobilita.json

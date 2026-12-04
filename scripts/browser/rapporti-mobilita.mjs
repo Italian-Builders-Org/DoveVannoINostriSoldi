@@ -5,6 +5,7 @@ import { closeBrowser, defaultBaseUrl, launchBrowser, runScenario, waitForServer
 
 const PATH = "/mobilita/rapporti/roma-2025";
 const PDF = "https://romamobilita.it/wp-content/uploads/2025/10/Rapporto_Mobilita_0310_Web_Compresso.pdf";
+const REPORT_PAGE = "https://romamobilita.it/rapporto-annuale-mobilita-ram-2025/";
 const baseUrl = defaultBaseUrl();
 await waitForServer(baseUrl, { readyPath: PATH });
 const browser = await launchBrowser();
@@ -90,10 +91,12 @@ try {
         assert.match(main, /Aggiornato il 03\/10\/2025/u);
 
         // The official PDF and the presentation page are linked; external links are https.
+        // Exact URL equality through a Set, not a substring check.
         const hrefs = await page.$$eval("main a[href^='http']", (as) => as.map((a) => a.href));
-        assert.ok(hrefs.every((href) => href.startsWith("https://")), "collegamenti non https");
-        assert.ok(hrefs.includes(PDF), "manca il PDF ufficiale");
-        assert.ok(hrefs.includes("https://romamobilita.it/rapporto-annuale-mobilita-ram-2025/"), "manca la pagina del rapporto");
+        assert.ok(hrefs.every((href) => new URL(href).protocol === "https:"), "collegamenti non https");
+        const linked = new Set(hrefs);
+        assert.ok(linked.has(PDF), "manca il PDF ufficiale");
+        assert.ok(linked.has(REPORT_PAGE), "manca la pagina del rapporto");
 
         // Indicators asked by the issue: post-pandemic recovery, TPL and Metrebus, sharing, deaths, gender.
         for (const id of ["spostamenti", "produzione-tpl", "metrebus", "sharing-noleggi", "morti", "abbonate-metrebus", "conducenti-deceduti-uomini"]) {

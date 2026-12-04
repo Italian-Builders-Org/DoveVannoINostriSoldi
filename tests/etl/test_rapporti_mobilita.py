@@ -119,7 +119,7 @@ class SpecTests(unittest.TestCase):
         spec = json.loads(SPEC.read_text(encoding="utf-8"))
         report = spec["reports"][0]
         self.assertEqual([s["id"] for s in report["sections"]], ["01", "02", "03", "04", "05", "06"])
-        self.assertTrue({t["section"] for t in report["tables"]} <= {s["id"] for s in report["sections"]})
+        self.assertLessEqual({t["section"] for t in report["tables"]}, {s["id"] for s in report["sections"]})
         for source in spec["sources"]:
             self.assertTrue(source["url"].startswith("https://"))
         self.assertTrue(spec["artefacts"][report["artefact"]]["url"].startswith("https://"))

@@ -38,6 +38,10 @@
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
     {
+      "path": "src/data/generated/rapporti-mobilita.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
       "path": "src/data/generated/ex-ilva-costi-pubblici.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
@@ -1088,6 +1092,33 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/magistratura.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su SHA-256 di ogni file ufficiale; ogni cifra citata è cercata nel testo; personale e costo per magistratura riconciliati con i totali del comparto pubblicati dalla Ragioneria; reader fail-closed.",
+      "publication": null
+    },
+    {
+      "id": "rapporti-mobilita",
+      "owner": "Rapporti ufficiali sulla mobilità urbana: Rapporto Mobilità Roma 2025 di Roma Servizi per la Mobilità",
+      "files": [
+        "src/data/generated/rapporti-mobilita.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_rapporti_mobilita_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_rapporti_mobilita.py",
+        "tests/etl/test_rapporti_mobilita_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/rapporti-mobilita.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/rapporti_mobilita.py --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/rapporti-mobilita.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato e il PDF non è ripubblicato: ETL locale + import Supabase. Source lock su SHA-256, byte e pagine del PDF ufficiale; ogni riga di tabella e ogni frase citata è cercata nel testo della pagina dichiarata; variazioni pubblicate confrontate con quelle ricalcolate entro l'arrotondamento, discrepanze dichiarate e mostrate; reader fail-closed.",
       "publication": null
     },
     {

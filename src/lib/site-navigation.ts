@@ -336,6 +336,7 @@ export const SITE_MAP_GROUPS: readonly { title: string; links: readonly NavLink[
       { href: "/territori/confronto", label: "Confronto Comuni" },
       { href: "/territori/griglia", label: "Griglia ISTAT 1 km" },
       { href: "/mobilita", label: "Mobilità" },
+      { href: "/mobilita/rapporti/roma-2025", label: "Rapporto Mobilità Roma 2025" },
     ],
   },
   {

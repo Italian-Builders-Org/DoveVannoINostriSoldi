@@ -52,6 +52,10 @@
     {
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato.",
       "path": "src/data/generated/siope-ssn-centrali.json"
+    },
+    {
+      "path": "src/data/generated/per-mille.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     }
   ],
   "artifacts": [
@@ -4119,6 +4123,33 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/siope-ssn-centrali.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su byte e SHA-256 di anagrafica e movimenti SIOPE; ogni centrale con movimenti è classificata nello spec (attribuita a un'ASL, gestione unica, fuori perimetro) con nome e tipo verificati nel registro; i totali classificati ricostruiscono tutti i movimenti GEST_PAGAM_SSN dell'anno; anni senza movimenti null; reader fail-closed.",
+      "publication": null
+    },
+    {
+      "id": "per-mille",
+      "owner": "Studio 8 e 2 per mille: serie storiche del Dipartimento delle Finanze (CC BY 3.0)",
+      "files": [
+        "src/data/generated/per-mille.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_per_mille_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_per_mille.py",
+        "tests/etl/test_per_mille_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/per-mille.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/per_mille.py --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/per-mille.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su byte e SHA-256 di ogni export ufficiale; frasi della licenza e delle note cercate nel testo; beneficiari e partiti riconciliati con i TOTALE pubblicati per ogni anno; reader fail-closed.",
       "publication": null
     }
   ]

@@ -72,6 +72,7 @@ __pycache__/
 /src/data/generated/exit-tax.json
 /src/data/generated/patrimoniale.json
 /src/data/generated/costo-magistratura.json
+/src/data/generated/per-mille.json
 /src/data/generated/ex-ilva-costi-pubblici.json
 /src/data/generated/manovra-2027-riepilogo.json
 /src/data/generated/siope-ssn-centrali.json

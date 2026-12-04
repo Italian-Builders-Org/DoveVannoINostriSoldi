@@ -164,6 +164,8 @@ Regole:
 - Le 175 righe senza progetto non vengono attribuite a nessuna registrazione:
   restano contate e totalizzate nel lock e citate in pagina.
 - Importi in centesimi interi, senza floating point; le somme sono esatte.
+- Se nessuna registrazione trovata compare nel file pagamenti, i totali
+  pagati di `paymentSummary` sono `null`, non zero.
 - `paymentSummary` somma le registrazioni trovate solo senza filtri
   territoriali. Con `region`, `province` o `territory` è `null`: un progetto
   con più localizzazioni verrebbe contato per intero in ciascun luogo.

@@ -90,8 +90,8 @@ export default async function PnrrPage({ searchParams }: { searchParams: Promise
         <div className={styles.resultHeading}><div><h2 id="results-title">{integer(result.matchedRows)} registrazioni trovate</h2><p>{result.rows.length > 0 ? `Mostrate ${integer(result.pagination.start + 1)} a ${integer(result.pagination.start + result.rows.length)}. Ordine per CUP, codice locale e submisura.` : "Nessuna registrazione corrisponde a tutti i filtri. Prova ad azzerarne uno."}</p></div><a href={`/api/pnrr/progetti?${new URLSearchParams({ ...result.filters, limit: "25", ...(typeof params.cursor === "string" ? { cursor: params.cursor } : {}) })}`}>Dati JSON</a></div>
         {result.matchedRows > 0 && (result.paymentSummary ? <dl className={styles.summary} aria-label="Totali delle registrazioni trovate">
           <div><dt>Finanziamento PNRR</dt><dd>{pnrrFunding(result.paymentSummary.fundingPnrr)}</dd></div>
-          <div><dt>Pagato PNRR</dt><dd>{pnrrFunding(result.paymentSummary.paymentPnrr)}</dd></div>
-          <div><dt>Pagato da tutte le fonti</dt><dd>{pnrrFunding(result.paymentSummary.paymentTotal)}</dd></div>
+          <div><dt>Pagato PNRR</dt><dd>{result.paymentSummary.paymentPnrr === null ? "Nessuna nel file pagamenti" : pnrrFunding(result.paymentSummary.paymentPnrr)}</dd></div>
+          <div><dt>Pagato da tutte le fonti</dt><dd>{result.paymentSummary.paymentTotal === null ? "Nessuna nel file pagamenti" : pnrrFunding(result.paymentSummary.paymentTotal)}</dd></div>
           <p>Somma esatta su {integer(result.paymentSummary.registrations)} registrazioni; {integer(result.paymentSummary.withPaymentRow)} hanno una riga nel file pagamenti. Le altre non sono contate come zero.</p>
         </dl> : <p className={styles.summaryNote}>Con un filtro territoriale non sommiamo gli importi: un progetto con più localizzazioni verrebbe attribuito per intero a ciascun luogo.</p>)}
         <div className={styles.projectList}>{result.rows.map((row, rowIndex) => {

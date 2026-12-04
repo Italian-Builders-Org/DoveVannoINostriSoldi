@@ -118,6 +118,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/studi/exit-tax",
   "/studi/patrimoniale",
   "/studi/costo-magistratura",
+  "/studi/otto-e-due-per-mille",
   "/studi/ex-ilva",
   "/supporter",
   "/supporto",

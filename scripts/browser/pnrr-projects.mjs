@@ -51,6 +51,7 @@ export async function inspectPnrrProjects(page) {
   assert.match(await page.$eval(records, (node) => node.innerText), /2\.299\.193,71 €/);
   // This registration is absent from the payments file: shown as such, never as zero.
   assert.match(await page.$eval(records, (node) => node.innerText), /Pagato PNRR\s*Non presente nel file pagamenti/);
+  assert.match(await page.$eval('dl[aria-label="Totali delle registrazioni trovate"]', (node) => node.innerText), /Pagato PNRR\s*Nessuna nel file pagamenti/i);
   await page.click(`${records} summary`);
   assert.ok(await page.$eval(`${records} details`, (node) => node.open));
   assert.match(await page.$eval(records, (node) => node.innerText), /97832870584/);

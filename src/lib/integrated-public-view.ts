@@ -894,7 +894,9 @@ export async function selectPnrrProjects(input: PnrrProjectSelectorInput) {
       if (entry[2] !== null) { withPaymentRow += 1; paymentPnrr += entry[2]; paymentTotal += entry[3] ?? 0; }
     }
     if (!Number.isSafeInteger(fundingPnrr) || !Number.isSafeInteger(paymentTotal)) throw new Error("Somma pagamenti PNRR fuori intervallo.");
-    paymentSummary = { registrations: matchedRows, withPaymentRow, fundingPnrr: centsToDecimal(fundingPnrr), paymentPnrr: centsToDecimal(paymentPnrr), paymentTotal: centsToDecimal(paymentTotal) };
+    // No matched registration in the payments file: the paid total is unknown, not zero.
+    const paid = withPaymentRow > 0;
+    paymentSummary = { registrations: matchedRows, withPaymentRow, fundingPnrr: centsToDecimal(fundingPnrr), paymentPnrr: paid ? centsToDecimal(paymentPnrr) : null, paymentTotal: paid ? centsToDecimal(paymentTotal) : null };
   }
   return {
     dataset: publicMetadata(dataset), referenceDate: pnrrProjectMetadata.referenceDate, filters,

@@ -126,6 +126,11 @@ test("payments join by exact key: paid amounts per registration, missing stays n
   // No row in the payments file: not zero, not available.
   const missing = await selectPnrrProjects({ cup: "F81C23001370006" });
   assert.ok(missing.payments.every((payment) => payment.paymentPnrr === null && payment.paymentTotal === null));
+  // A filter whose registrations are all absent from the payments file has no paid total, not zero.
+  assert.equal(missing.paymentSummary.withPaymentRow, 0);
+  assert.equal(missing.paymentSummary.paymentPnrr, null);
+  assert.equal(missing.paymentSummary.paymentTotal, null);
+  assert.notEqual(missing.paymentSummary.fundingPnrr, null);
   assert.equal(missing.paymentSource.csvUrl, "https://www.italiadomani.gov.it/content/dam/sogei-ng/opendata/PNRR_Pagamenti_di_Progetto.csv");
 });
 

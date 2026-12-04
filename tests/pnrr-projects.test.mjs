@@ -8,7 +8,7 @@ import { promisify } from "node:util";
 import { NextRequest } from "next/server.js";
 import "./helpers/register-ts-alias.mjs";
 const { selectPnrrProjects, selectIntegratedDataset } = await import("../src/lib/integrated-public-view.ts");
-const { pnrrProjectMetadata, pnrrMatchingRows } = await import("../src/lib/pnrr-projects-index.ts");
+const { pnrrProjectMetadata, pnrrPaymentsMetadata, pnrrMatchingRows, centsToDecimal } = await import("../src/lib/pnrr-projects-index.ts");
 const { pnrrFunding, pnrrLocations } = await import("../src/lib/pnrr-projects-view.ts");
 const { queryPublicDataset } = await import("../src/lib/mcp/datasets.ts");
 const { GET } = await import("../src/app/api/pnrr/progetti/route.ts");
@@ -107,5 +107,67 @@ test("index bytes are hash-checked before serving any row references", async () 
     await writeFile(join(target, "cup.json.gz"), bytes);
     const code = `import ${JSON.stringify(new URL("./helpers/register-ts-alias.mjs", import.meta.url).href)}; const {pnrrMatchingRows}=await import(${JSON.stringify(new URL("../src/lib/pnrr-projects-index.ts", import.meta.url).href)}); await pnrrMatchingRows({cup:"F81C23001370006"});`;
     await assert.rejects(exec(process.execPath, ["--experimental-strip-types", "--input-type=module", "-e", code], { cwd: root }), (error) => /Hash indice PNRR divergente/.test(error.stderr));
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test("payments join by exact key: paid amounts per registration, missing stays null", async () => {
+  assert.equal(pnrrPaymentsMetadata.referenceDate, pnrrProjectMetadata.referenceDate);
+  assert.equal(pnrrPaymentsMetadata.projectsReceiptSha256, pnrrProjectMetadata.receiptSha256);
+  assert.deepEqual(pnrrPaymentsMetadata.coverage, { paymentRows: 211_901, matchedRows: 211_726, orphanRows: 175, projectRows: 291_398, projectsWithoutPaymentRow: 79_672 });
+  const paid = await selectPnrrProjects({ cup: "B56E23004900006" });
+  const index = paid.rows.findIndex((row) => row.cells["Codice Locale Progetto"] === "M4C1I3.1-2024-001-P-0001");
+  assert.ok(index >= 0);
+  assert.equal(paid.payments.length, paid.rows.length);
+  assert.deepEqual(paid.payments[index], { sourceRow: paid.rows[index].sourceRow, paymentPnrr: "72828473,98", paymentTotal: "72828473,98" });
+  // Zero is an observed zero: the PNRR share is 0 while other sources paid.
+  const zero = await selectPnrrProjects({ cup: "J11H02000070008", submeasure: "M3C1I1.01.02" });
+  const zeroRow = zero.rows.findIndex((row) => row.cells["Codice Locale Progetto"] === "M3C1-1.1 (PA-ME)_J11H02000070008");
+  assert.deepEqual([zero.payments[zeroRow].paymentPnrr, zero.payments[zeroRow].paymentTotal], ["0,00", "316499122,60"]);
+  // No row in the payments file: not zero, not available.
+  const missing = await selectPnrrProjects({ cup: "F81C23001370006" });
+  assert.ok(missing.payments.every((payment) => payment.paymentPnrr === null && payment.paymentTotal === null));
+  assert.equal(missing.paymentSource.csvUrl, "https://www.italiadomani.gov.it/content/dam/sogei-ng/opendata/PNRR_Pagamenti_di_Progetto.csv");
+});
+
+test("payment totals are exact sums of the matched registrations and add up across missions", async () => {
+  const all = await selectPnrrProjects({ limit: 1 });
+  assert.deepEqual(all.paymentSummary, {
+    registrations: 291_398, withPaymentRow: 211_726,
+    fundingPnrr: "171315490777,86", paymentPnrr: "101355085024,39", paymentTotal: "114073713675,50",
+  });
+  assert.equal(all.paymentSummary.paymentPnrr, centsToDecimal(pnrrPaymentsMetadata.totals.matchedPaymentPnrrCents));
+  let paidCents = 0;
+  let registrations = 0;
+  for (const { code } of pnrrProjectMetadata.options.mission) {
+    const mission = await selectPnrrProjects({ mission: code, limit: 1 });
+    registrations += mission.paymentSummary.registrations;
+    paidCents += Number(mission.paymentSummary.paymentPnrr.replace(",", ""));
+  }
+  assert.equal(registrations, 291_398);
+  assert.equal(paidCents, pnrrPaymentsMetadata.totals.matchedPaymentPnrrCents);
+  // Territorial matches are registrations with at least one location there: never summed.
+  assert.equal((await selectPnrrProjects({ region: "012", limit: 1 })).paymentSummary, null);
+  assert.equal((await selectPnrrProjects({ territory: "058091", mission: "M1", limit: 1 })).paymentSummary, null);
+});
+
+test("cents keep exact decimals and reject invalid values", () => {
+  assert.equal(centsToDecimal(0), "0,00");
+  assert.equal(centsToDecimal(5), "0,05");
+  assert.equal(centsToDecimal(10135508502439), "101355085024,39");
+  assert.equal(centsToDecimal(null), null);
+  assert.throws(() => centsToDecimal(-1), /invalido/);
+  assert.throws(() => centsToDecimal(1.5), /invalido/);
+});
+
+test("payment bytes are hash-checked before any amount is served", async () => {
+  const root = await mkdtemp(join(tmpdir(), "pnrr-payments-check-"));
+  try {
+    const target = join(root, "src/data/generated/pnrr-projects-index");
+    await mkdir(target, { recursive: true });
+    const bytes = await readFile(new URL("../src/data/generated/pnrr-projects-index/payments.json.gz", import.meta.url));
+    bytes[bytes.length - 1] ^= 1;
+    await writeFile(join(target, "payments.json.gz"), bytes);
+    const code = `import ${JSON.stringify(new URL("./helpers/register-ts-alias.mjs", import.meta.url).href)}; const {loadPnrrPayments}=await import(${JSON.stringify(new URL("../src/lib/pnrr-projects-index.ts", import.meta.url).href)}); await loadPnrrPayments();`;
+    await assert.rejects(exec(process.execPath, ["--experimental-strip-types", "--input-type=module", "-e", code], { cwd: root }), (error) => /Hash pagamenti PNRR divergente/.test(error.stderr));
   } finally { await rm(root, { recursive: true, force: true }); }
 });

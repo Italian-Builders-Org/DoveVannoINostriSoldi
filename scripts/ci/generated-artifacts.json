@@ -179,6 +179,32 @@
       "trustModel": "Exact row-reference indexes derived from validated integrated public rows; --check reconstructs every index and binds the source lock and dataset receipt. Reproducing the raw CSV projection additionally requires --input-dir with all four pinned Italia Domani assets. No upstream request occurs at runtime."
     },
     {
+      "id": "pnrr-project-payments",
+      "owner": "Italia Domani PNRR project payments joined to the national catalog",
+      "files": [
+        "src/data/generated/pnrr-projects-index/payments.json.gz",
+        "src/data/generated/pnrr-projects-index/payments-meta.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/pnrr_payments.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_pnrr_payments.py"
+      ],
+      "nodeTests": [
+        "tests/pnrr-projects.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/pnrr_payments.py --input-dir /path/to/pinned-payments",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/pnrr-payments.source.json",
+      "trustModel": "Per-registration financing and payment cents in pnrr-progetti corpus order, joined on the exact CUP/CLP/submisura key from the pinned Italia Domani payments CSV (bytes and SHA-256 locked). Missing payment rows stay null; orphan payment rows are counted and totalled in the lock. --check without originals verifies hashes, alignment of financing with the committed corpus rows and receipt, coverage and matched totals; reproducing payments requires --input-dir. No upstream request occurs at runtime."
+    },
+    {
       "id": "anac-awardees-coverage",
       "owner": "ANAC awardees and awards coverage contract",
       "files": [

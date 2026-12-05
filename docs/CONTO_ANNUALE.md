@@ -15,7 +15,9 @@ La frequenza dichiarata dal catalogo è annuale; l'aggiornamento DVNS è manuale
 Il download diretto dal sito del Conto Annuale RGS (export 2024), pur
 accessibile, non è incluso: non è stata trovata una licenza esplicita
 applicabile a quella distribuzione. La licenza DFP non viene estesa ad altri
-export. È un canale diverso dal catalogo RGS OpenBDAP, le cui pagine dichiarano
+export. Da quei file vengono solo le medie per gruppo di contratti descritte
+[più sotto](#retribuzioni-medie-per-gruppo-di-contratti-2007-2024), senza
+ridistribuirli. È un canale diverso dal catalogo RGS OpenBDAP, le cui pagine dichiarano
 CC BY 3.0: da lì vengono la serie per tipo di istituzione 2010–2024 e quella
 per singola istituzione descritte più sotto
 ([per tipo](#occupazione-per-tipo-di-istituzione-2010-2024),
@@ -274,3 +276,56 @@ DVNS_OFFLINE_GUARD=1 PYTHONPATH=scripts/etl:scripts/ci .venv/bin/python -m unitt
 `--input-dir` accetta i CSV con il nome del pacchetto CKAN
 (`spd_pca_occ_dip_ente_01_<anno>.csv`); `--publish` e `--output-dir` lo
 richiedono.
+
+## Retribuzioni medie per gruppo di contratti 2007-2024
+
+`rgs-retribuzioni-medie` riporta, per 14 gruppi di contratti e per ogni anno dal
+2007 al 2024, la retribuzione media annua lorda pro capite, il personale usato
+come peso e le sei componenti (stipendio, RIA, tredicesima, straordinario,
+indennità fisse, altre accessorie). Serve a confrontare l'andamento delle
+retribuzioni pubbliche con l'indennità dei parlamentari (#825).
+
+**Fonte e licenza.** Le uniche serie che coprono il periodo sono gli zip annuali
+del sito del Conto Annuale (`https://contoannuale.rgs.mef.gov.it/ext/CSV/<anno>Tutto.zip`),
+che non dichiarano una licenza: per questo lo stato è `not-declared`. Non si
+ridistribuiscono i file: entrano nel repository solo le medie per gruppo. La base
+di riuso è l'art. 52, comma 2, CAD, come in
+[CONTRIBUTI_E_DESTINAZIONI_IRPEF.md](CONTRIBUTI_E_DESTINAZIONI_IRPEF.md): la
+scelta è stata presa su #825 il 5 dicembre 2026. Se la RGS dichiarerà una
+licenza, si potranno valutare anche i microdati. OpenBDAP non pubblica serie retributive, e la
+distribuzione DFP `retribuzione` (CC BY 4.0) copre solo il 2017-2020.
+
+**Metodo.** Il file `RETRIBUZIONE_MEDIA` dà, per ente, contratto e categoria, le
+voci medie pro capite del personale a tempo indeterminato. La media di un gruppo
+le pesa sul personale al 31 dicembre di `OCCUPAZIONE`, sommato sulle qualifiche.
+Il peso conta solo le categorie che hanno una riga in `RETRIBUZIONE_MEDIA`: restano
+fuori, per esempio, i supplenti della scuola, gli allievi e i volontari in ferma
+delle forze armate e di polizia (nel 2024 circa il 25% del personale della
+scuola e meno del 5% negli altri gruppi).
+RGS pesa invece sulle unità annue (mensilità/12), che i file non riportano. Per
+le magistrature, dove il personale è stabile, il risultato coincide con il
+grafico RGS 2015-2024: entro mille euro in ogni anno, e con valori di 138.423 €
+nel 2015, 135.851 € nel 2020 e 158.250 € nel 2024. Per i comparti con molto
+turnover lo scarto rispetto alla Tabella 6.1 di
+[«Le retribuzioni medie»](https://contoannuale.rgs.mef.gov.it/ext/Documents/LE%20RETRIBUZIONI%20MEDIE.pdf)
+arriva a qualche punto percentuale: quei comparti non sono pubblicati come
+totali.
+
+**Controlli fail-closed.** Per ogni anno il lock vincola il percorso dentro lo
+zip (anche annidato, come nel 2010-2013 e nel 2017-2018), i byte e lo SHA-256
+dei tre CSV usati, la codifica, il separatore e il formato dei numeri (interi nel
+2014-2016, decimali con la virgola negli altri anni). L'ETL si ferma se:
+- un'intestazione non è quella attesa;
+- un valore esce dal formato dichiarato;
+- un contratto del gruppo manca dall'anagrafica dell'anno, oppure non ha personale da pesare.
+
+La magistratura tributaria (`MTRB`, 22 persone) entra nel gruppo delle magistrature dal 2024, anno in cui
+compare. I professori universitari restano fuori: `PRUN` manca nel 2007-2009 e
+nel 2014-2016. Gli zip (circa 320 MB) non sono versionati; con
+`DVNS_RGS_CONTO_ANNUALE_ZIP_DIR` il test ricostruisce l'artefatto byte per byte.
+
+**Limiti.** Una media sale anche quando cambia la composizione del personale
+(anzianità, qualifiche, blocco delle assunzioni). Per Autorità indipendenti e
+Presidenza del Consiglio il perimetro è cambiato nel tempo. RGS rivede ogni anno
+anche le annualità precedenti: un CSV diverso ferma l'ETL e richiede di
+aggiornare il lock.

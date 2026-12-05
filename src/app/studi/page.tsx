@@ -139,6 +139,36 @@ export default function StudiesPage() {
             </Link>
           </div>
         </article>
+        <article className={styles.card} id="leggi-alla-prova">
+          <p className={styles.eyebrow}>Studio · Leggi e conti pubblici</p>
+          <h3>
+            <Link href="/studi/leggi-alla-prova">Le leggi alla prova dei numeri</Link>
+          </h3>
+          <p>
+            Superbonus, reddito di cittadinanza, assegno di inclusione, decontribuzioni, cuneo fiscale, flat tax e assegno unico: costo previsto,
+            costo osservato, beneficiari e valutazioni, ogni cifra con la frase del documento ufficiale.
+          </p>
+          <div className={styles.actions}>
+            <Link href="/studi/leggi-alla-prova" className="btn btn-primary">
+              Leggi lo studio
+            </Link>
+          </div>
+        </article>
+        <article className={styles.card} id="otto-e-due-per-mille">
+          <p className={styles.eyebrow}>Studio · Fisco e destinazioni IRPEF</p>
+          <h3>
+            <Link href="/studi/otto-e-due-per-mille">8 e 2 per mille: dove vanno le scelte sulla dichiarazione dei redditi</Link>
+          </h3>
+          <p>
+            Quanto ricevono lo Stato, la Chiesa cattolica e le altre confessioni dall&apos;8 per mille dal 2008, e quanto ricevono i partiti dal
+            2 per mille, con le serie ufficiali del Dipartimento delle Finanze.
+          </p>
+          <div className={styles.actions}>
+            <Link href="/studi/otto-e-due-per-mille" className="btn btn-primary">
+              Leggi lo studio
+            </Link>
+          </div>
+        </article>
         <article className={styles.card} id="costo-magistratura">
           <p className={styles.eyebrow}>Studio · Giustizia e personale pubblico</p>
           <h3>

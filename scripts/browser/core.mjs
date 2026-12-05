@@ -1131,7 +1131,13 @@ try {
       label,
       // The scenario ends on the atlas: its lazy data requests are cancelled when the page
       // closes. A cancelled request is not a page error; a failed one still is.
-      expectedFailure: (failure) => /net::ERR_ABORTED/u.test(failure) && /\/api\/politici\//u.test(failure),
+      // Official portraits are proxied live from Camera/Senato: when the upstream is not
+      // reachable from the runner the proxy answers its documented soft-miss 404 and the
+      // atlas shows a monogram. This scenario checks the section block, not portraits, so
+      // only that 404 is tolerated; a 5xx or any other error still fails.
+      expectedFailure: (failure) =>
+        (/net::ERR_ABORTED/u.test(failure) && /\/api\/politici\//u.test(failure))
+        || /^(?:HTTP 404: \S+\/politici\/foto\/[\w-]+|console\.error: Failed to load resource: the server responded with a status of 404 \(Not Found\) \(\S+\/politici\/foto\/[\w-]+:\d+\))$/u.test(failure),
       pathname: "/debito",
       width,
       validate: async (page) => {

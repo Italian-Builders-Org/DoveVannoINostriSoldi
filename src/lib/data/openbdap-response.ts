@@ -53,3 +53,14 @@ export function isOpenBdapCsvConversionError(payload: string): boolean {
     return false;
   }
 }
+
+/**
+ * One-line, bounded message for server logs. Failure messages can include the
+ * period requested in the query string: line breaks would let a visitor forge
+ * extra log entries.
+ */
+export function logSafeErrorMessage(error: unknown): string {
+  const raw = error instanceof Error ? error.message : String(error);
+  // Empty replacement: the form CodeQL js/log-injection recognises as a sanitiser.
+  return raw.replace(/\n|\r/g, "").slice(0, 300);
+}

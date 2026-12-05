@@ -1,0 +1,211 @@
+{
+  "version": "2026.1",
+  "observedAt": "2026-12-04",
+  "license": {
+    "id": "CC-BY-3.0-IT",
+    "url": "https://creativecommons.org/licenses/by/3.0/it/",
+    "attribution": "MEF - Dipartimento delle Finanze",
+    "artefact": "licenza"
+  },
+  "artefacts": {
+    "licenza": {
+      "path": ".cache/per-mille/dichiarazioni-fiscali.html",
+      "url": "https://www1.finanze.gov.it/finanze/pagina_dichiarazioni/public/dichiarazioni.php",
+      "sha256": "9537c024a69b7bfe83b4eb2350623943e43f98637a913e32680efd408a7c9128",
+      "bytes": 190222
+    },
+    "ottoPagina": {
+      "path": ".cache/per-mille/otto-per-mille.html",
+      "url": "https://www1.finanze.gov.it/finanze/pagina_dichiarazioni/public/ottoxmille.php",
+      "sha256": "e031758fc2ddcd9569545bd6fa4bb1e348925a92c8ecaf199efbdfd3250360ff",
+      "bytes": 157594
+    },
+    "ottoContribuenti": {
+      "path": ".cache/per-mille/otto-per-mille-contribuenti.csv",
+      "url": "https://www1.finanze.gov.it/finanze/stat_8xMilleSerie/public/report_d_csv.php?req_block_column=1&req_sub_tema=NO&req_anno=SERI&req_contrib=OTTOX&req_tema=01&req_classe=01&req_pag=1&req_media=no&req_tree=ia_18&req_screen=1001&req_mocode=A250&req_teme=yes",
+      "sha256": "560204a06643d3257c2241d6f6451cf05a146c12a1b51c9d7312664efad6fe2c",
+      "bytes": 2566
+    },
+    "ottoBeneficiari": {
+      "path": ".cache/per-mille/otto-per-mille-beneficiari.csv",
+      "url": "https://www1.finanze.gov.it/finanze/stat_8xMilleSerie/public/report_d_csv.php?req_block_column=1&req_sub_tema=NO&req_anno=SERI&req_contrib=OTTOX&req_tema=01&req_classe=02&req_pag=1&req_media=no&req_tree=ia_18&req_screen=1001&req_mocode=A250&req_teme=yes&colonneCsv=1",
+      "sha256": "645ade2f49d5ba006889451f49e004e13f3280b063f11d36ef4ef4b25c76ddb3",
+      "bytes": 16130
+    },
+    "duePagina": {
+      "path": ".cache/per-mille/due-per-mille-2025.html",
+      "url": "https://www1.finanze.gov.it/finanze/2xmille/public/index.php?tree=2025AADUEXM0101",
+      "sha256": "dcd90037bb553838f5d7742890769fb30dbb77e34b82f1716219ced37ad82923",
+      "bytes": 159907
+    },
+    "due2015": {
+      "path": ".cache/per-mille/due-per-mille-2015.csv",
+      "url": "https://www1.finanze.gov.it/finanze/2xmille/public/index.php?tree=2015AADUEXM0101&&&page=1&aggiornato=1522252800&export=3",
+      "sha256": "3cdc2799904e681e3ae0e67252dce0fc8707e71c28f0e80a85abe6742e4dfb5e",
+      "bytes": 1921
+    },
+    "due2016": {
+      "path": ".cache/per-mille/due-per-mille-2016.csv",
+      "url": "https://www1.finanze.gov.it/finanze/2xmille/public/index.php?tree=2016AADUEXM0101&&&page=1&aggiornato=1522252800&export=3",
+      "sha256": "d63baaa169b01155b3e2bee0738557a3d05670cdcfd313a7e68e48d4def8f2c9",
+      "bytes": 1597
+    },
+    "due2017": {
+      "path": ".cache/per-mille/due-per-mille-2017.csv",
+      "url": "https://www1.finanze.gov.it/finanze/2xmille/public/index.php?tree=2017AADUEXM0101&&&page=1&aggiornato=1522252800&export=3",
+      "sha256": "24862623f33880fef650333db4725109c62f5e7ae1ee4d3e4ae73713fcb152da",
+      "bytes": 1875
+    },
+    "due2018": {
+      "path": ".cache/per-mille/due-per-mille-2018.csv",
+      "url": "https://www1.finanze.gov.it/finanze/2xmille/public/index.php?tree=2018AADUEXM0101&&&page=1&aggiornato=1522252800&export=3",
+      "sha256": "f018c540b7aaf613c27b12279fe2e685f7472082165b0fed6d3b22f4abb113d0",
+      "bytes": 1858
+    },
+    "due2019": {
+      "path": ".cache/per-mille/due-per-mille-2019.csv",
+      "url": "https://www1.finanze.gov.it/finanze/2xmille/public/index.php?tree=2019AADUEXM0101&&&page=1&aggiornato=1522252800&export=3",
+      "sha256": "57855fbd47600351ccf35c384cf279b96886a311f500503c46ebe9a9ae592152",
+      "bytes": 1667
+    },
+    "due2020": {
+      "path": ".cache/per-mille/due-per-mille-2020.csv",
+      "url": "https://www1.finanze.gov.it/finanze/2xmille/public/index.php?tree=2020AADUEXM0101&&&page=1&aggiornato=1522252800&export=3",
+      "sha256": "bab6750b96fdceb53219a8804751b175020897a6309efeaee0f30f293492d9be",
+      "bytes": 1932
+    },
+    "due2021": {
+      "path": ".cache/per-mille/due-per-mille-2021.csv",
+      "url": "https://www1.finanze.gov.it/finanze/2xmille/public/index.php?tree=2021AADUEXM0101&&&page=1&aggiornato=1522252800&export=3",
+      "sha256": "6a5af2d18fbd825bda6f9391d8a07b48673c1b8bd2e0a98dbd7afd0a8b52927a",
+      "bytes": 2041
+    },
+    "due2022": {
+      "path": ".cache/per-mille/due-per-mille-2022.csv",
+      "url": "https://www1.finanze.gov.it/finanze/2xmille/public/index.php?tree=2022AADUEXM0101&&&page=1&aggiornato=1522252800&export=3",
+      "sha256": "bb2341fdeeef6fc1e6e59c783afe9c048cd764c0a74da2fb34e1d6ffc96c32bf",
+      "bytes": 1979
+    },
+    "due2023": {
+      "path": ".cache/per-mille/due-per-mille-2023.csv",
+      "url": "https://www1.finanze.gov.it/finanze/2xmille/public/index.php?tree=2023AADUEXM0101&&&page=1&aggiornato=1522252800&export=3",
+      "sha256": "a9d7038ce38f6bdd728fbd7d0ad88c1af69b860eff7955f0131386d6c13919d6",
+      "bytes": 1947
+    },
+    "due2024": {
+      "path": ".cache/per-mille/due-per-mille-2024.csv",
+      "url": "https://www1.finanze.gov.it/finanze/2xmille/public/index.php?tree=2024AADUEXM0101&&&page=1&aggiornato=1522252800&export=3",
+      "sha256": "91c235c67bf3e0dfab094c0b97fa66ceb07aabc402e76a41f35a8b1c1bd43172",
+      "bytes": 2334
+    },
+    "due2025": {
+      "path": ".cache/per-mille/due-per-mille-2025.csv",
+      "url": "https://www1.finanze.gov.it/finanze/2xmille/public/index.php?tree=2025AADUEXM0101&&&page=1&aggiornato=1522252800&export=3",
+      "sha256": "f12a0bc610ff90c9a92ced815352f3bfebb01cfd3fb762d15094395063cc0fe3",
+      "bytes": 2018
+    }
+  },
+  "quotes": [
+    {
+      "id": "licenza",
+      "artefact": "licenza",
+      "phrase": "I dati sono aperti con licenza d’uso Creative Commons 3.0"
+    },
+    {
+      "id": "attribuzione",
+      "artefact": "licenza",
+      "phrase": "La dicitura da utilizzare nella citazione della fonte dei dati è \"MEF - Dipartimento delle Finanze\""
+    },
+    {
+      "id": "elencoOtto",
+      "artefact": "licenza",
+      "phrase": "Otto per mille Scelte ed importi erogati."
+    },
+    {
+      "id": "elencoDue",
+      "artefact": "licenza",
+      "phrase": "Due per mille Dichiarazioni 2025 – redditi 2024."
+    },
+    {
+      "id": "ceiConguaglio",
+      "artefact": "ottoPagina",
+      "phrase": "per la Chiesa Cattolica, a differenza delle altre Confessioni, il meccanismo prevede l'erogazione di un acconto e di un conguaglio (riferito al terzo anno precedente)."
+    },
+    {
+      "id": "nonEspresse",
+      "artefact": "ottoPagina",
+      "phrase": "Nel caso di scelte non espresse il riparto è effettuato nella stessa proporzione delle scelte espresse, con l'eccezione di alcune Confessioni che hanno deciso di rinunciare alla quota loro spettante delle scelte non espresse."
+    },
+    {
+      "id": "anomalie",
+      "artefact": "ottoPagina",
+      "phrase": "La voce anomalie si riferisce a scelte espresse che presentano irregolarità."
+    },
+    {
+      "id": "dueNorma",
+      "artefact": "duePagina",
+      "phrase": "(Ai sensi del D.P.C.M. 28/05/2014, in attuazione del DL 149/2013, art. 12)."
+    },
+    {
+      "id": "duePartiti",
+      "artefact": "duePagina",
+      "phrase": "partecipano alla destinazione del 2‰ i partiti che hanno trasmesso il proprio statuto alla Commissione di garanzia degli statuti e per la trasparenza e il controllo dei rendiconti dei partiti politici"
+    },
+    {
+      "id": "dueCalcolo",
+      "artefact": "duePagina",
+      "phrase": "calcolati in proporzione alla base imponibile dei contribuenti che hanno effettuato la scelta."
+    }
+  ],
+  "otto": {
+    "firstTaxYear": 2004,
+    "lastTaxYear": 2024,
+    "lag": 4,
+    "provisionalTaxYears": [
+      2023,
+      2024
+    ],
+    "knownDiscrepancies": [
+      {
+        "taxYear": 2011,
+        "beneficiariesChoices": 18929945,
+        "contributorsValidChoices": 18929936,
+        "note": "Le due tabelle MEF della stessa serie differiscono di 9 scelte per i redditi 2011: la somma dei beneficiari coincide con il TOTALE della tabella beneficiari, mentre scelte valide, non espresse e anomalie del riepilogo sommano al totale dei contribuenti. Mostriamo entrambi i valori, senza correggerne uno."
+      }
+    ]
+  },
+  "due": {
+    "firstYear": 2015,
+    "lastYear": 2025
+  },
+  "sources": [
+    {
+      "id": "licenza",
+      "label": "Statistiche sulle dichiarazioni fiscali: dati aperti con licenza Creative Commons 3.0",
+      "owner": "MEF - Dipartimento delle Finanze",
+      "url": "https://www1.finanze.gov.it/finanze/pagina_dichiarazioni/public/dichiarazioni.php",
+      "license": "CC BY 3.0 IT"
+    },
+    {
+      "id": "otto",
+      "label": "Otto per mille: scelte e importi erogati, serie storica 2008-2028",
+      "owner": "MEF - Dipartimento delle Finanze",
+      "url": "https://www1.finanze.gov.it/finanze/pagina_dichiarazioni/public/ottoxmille.php",
+      "license": "CC BY 3.0 IT"
+    },
+    {
+      "id": "due",
+      "label": "Due per mille ai partiti politici, dichiarazioni 2015-2025",
+      "owner": "MEF - Dipartimento delle Finanze",
+      "url": "https://www1.finanze.gov.it/finanze/2xmille/public/index.php?tree=2025AADUEXM0101",
+      "license": "CC BY 3.0 IT"
+    },
+    {
+      "id": "cinque",
+      "label": "Cinque per mille, elenco complessivo dei beneficiari",
+      "owner": "Agenzia delle Entrate",
+      "url": "https://www.agenziaentrate.gov.it/portale/elenco-complessivo-dei-beneficiari",
+      "license": "CC BY 4.0 (art. 52 CAD)"
+    }
+  ]
+}

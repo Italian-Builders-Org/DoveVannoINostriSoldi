@@ -169,6 +169,40 @@ la restrizione a main. Non cancellare credenziali, artifact o branch del bot.
 Un run fallito lascia disponibile lo snapshot già pubblicato e va diagnosticato
 prima di un nuovo tentativo.
 
+### Watchdog dei refresh
+
+`.github/workflows/refresh-watchdog.yml` gira ogni giorno su `main` (#803, punto
+A.2) ed esegue `scripts/ci/refresh-watchdog.mjs`. Per ogni `*-refresh.yml` con
+una pianificazione legge lo stato del workflow e l'ultimo run riuscito su `main`,
+di qualunque evento.
+
+| Stato | Quando | Allarme |
+| --- | --- | --- |
+| `ok` | ultimo successo entro la soglia | no |
+| `fermo` | workflow attivo senza successi oltre la soglia, oppure disattivato da GitHub (per inattività o fork) | sì |
+| `mai-riuscito` | workflow attivo senza alcun run riuscito su `main` | sì |
+| `sospeso` | workflow disattivato a mano: è la sospensione descritta sopra | no |
+
+La soglia è di tre intervalli del cron più frequente, mai meno di 7 giorni:
+7 giorni per i refresh ogni 6 ore e giornalieri, 21 per i settimanali, 93 per i
+mensili. Con almeno un allarme il watchdog apre una sola issue, la aggiorna
+quando cambia il quadro e la chiude con un commento quando tutti i refresh
+attivi tornano a riuscire. Riconosce la propria issue dall'autore
+`github-actions[bot]` e dal marcatore `<!-- refresh-watchdog -->`.
+
+Il job usa soltanto il proprio `GITHUB_TOKEN` con `actions: read` e
+`issues: write`: niente ambiente `source-operations` né credenziali del Data Bot.
+Un cron di forma non prevista, un workflow assente dall'API o un errore HTTP
+fanno fallire il run invece di produrre un quadro incompleto. Il riepilogo
+compare anche nel summary del run.
+
+Prova in sola lettura, senza scritture su GitHub (in locale dietro un proxy serve
+`NODE_USE_ENV_PROXY=1`):
+
+```bash
+GITHUB_REPOSITORY=Italian-Builders-Org/DoveVannoINostriSoldi node scripts/ci/refresh-watchdog.mjs --dry-run
+```
+
 ### OpenCoesione snapshot versionato
 
 OpenCoesione usa un flusso dedicato perché la dashboard deve rimanere disponibile anche durante un disservizio dell’upstream:

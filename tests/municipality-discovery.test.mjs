@@ -4,6 +4,7 @@ import test from "node:test";
 import "./helpers/register-ts-alias.mjs";
 import { publicSitemap } from "../src/lib/public-discovery.ts";
 import { PUBLIC_SITE_URL } from "../src/lib/site.ts";
+import { PUBLISHED_REPORT_PATHS } from "../src/lib/rapporti-mobilita.ts";
 
 const [{ getGovernmentScorecardPublicPaths }, { getMunicipalityEntityPublicPaths }, { default: sitemap }] =
   await Promise.all([
@@ -66,7 +67,10 @@ test("municipal profile pages stay enumerable but are excluded from crawler disc
     assert.equal(sitemapUrls.has(url.href), false);
   }
 
-  const expectedSitemap = publicSitemap(PUBLIC_SITE_URL, getGovernmentScorecardPublicPaths());
+  const expectedSitemap = publicSitemap(PUBLIC_SITE_URL, [
+    ...getGovernmentScorecardPublicPaths(),
+    ...PUBLISHED_REPORT_PATHS,
+  ]);
   assert.deepEqual(sitemap(), expectedSitemap);
 
   const sitemapSource = await readFile(sitemapPath, "utf8");

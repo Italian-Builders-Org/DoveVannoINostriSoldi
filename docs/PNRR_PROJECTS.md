@@ -76,7 +76,8 @@ Il formatter aggiunge separatori e centesimi senza conversione in floating point
 Vuoto resta mancante, `0` resta uno zero osservato. Token sconosciuti e
 precisioni maggiori bloccano l'acquisizione: nessun arrotondamento implicito.
 
-Non sono pagamenti, somme erogate o costi effettivamente sostenuti. Non
+Non sono pagamenti, somme erogate o costi effettivamente sostenuti: il pagato
+viene dal file distinto descritto in [Pagamenti dei progetti](#pagamenti-dei-progetti-957-fetta-1). Non
 sommiamo finanziamento totale e PNRR, non ripartiamo gli importi per
 localizzazione e non ricaviamo classifiche di ritardo, spreco o efficacia.
 Le percentuali territoriali sono esposte come dichiarate, senza correzioni o
@@ -125,6 +126,72 @@ I 94 CF oscurati restano asterischi e non sono indicizzati; i due CF vuoti non
 sono ricostruiti. La fonte espone anche tre codici esteri `FR` seguiti da 11
 cifre. Nuovi formati, inclusi CF personali non oscurati, richiedono revisione
 esplicita prima della pubblicazione.
+
+## Pagamenti dei progetti (#957, fetta 1)
+
+`/pnrr`, `/api/pnrr/progetti` e MCP `pnrr_progetti` affiancano al finanziamento
+il **pagato** dal file ufficiale [Pagamenti dei progetti del PNRR](https://www.italiadomani.gov.it/content/sogei-ng/it/it/catalogo-open-data/pagamenti-dei-progetti-del-pnrr.html)
+(`PNRR_Pagamenti_di_Progetto.csv`, MEF-RGS, CC BY 4.0), estratto da ReGiS il
+**13 giugno 2026** come il catalogo. Il dizionario dei metadati definisce
+`Pagamento PNRR` come la somma dei pagamenti sulla quota PNRR registrati dal
+soggetto attuatore o trasmessi in interoperabilità; la ripartizione fra fonti
+segue il piano finanziario del progetto.
+
+Acquisizione: 4 dicembre 2026, download manuale del maintainer perché la CDN
+di Italia Domani rifiuta le richieste automatiche dall'ambiente di sviluppo.
+CSV e archivio metadati sono vincolati da byte e SHA-256 in
+`scripts/etl/specs/pnrr-payments.source.json`. Progetti e Localizzazione
+scaricati nella stessa occasione coincidono al byte con il lock della 13.0.
+
+| Misura | Conteggio |
+| --- | ---: |
+| Righe del file pagamenti | 211.901 |
+| Collegate a una registrazione del catalogo | 211.726 |
+| Righe senza registrazione nel catalogo | 175 |
+| Registrazioni assenti dal file pagamenti | 79.672 |
+| Pagato PNRR delle righe collegate | 101.355.085.024,39 € |
+| Pagato da tutte le fonti delle righe collegate | 114.073.713.675,50 € |
+| Pagato PNRR / totale delle 175 righe senza progetto | 542.265.123,39 € / 550.849.468,86 € |
+
+Regole:
+
+- Unione esatta sulla tripla `(CUP, Codice Locale Progetto, Codice Univoco
+  Submisura)`; chiavi duplicate bloccano l'ETL. Per ogni riga collegata,
+  `Finanziamento PNRR` e `Finanziamento Totale` devono coincidere con il
+  catalogo, altrimenti l'ETL si ferma.
+- Una registrazione assente dal file pagamenti ha pagato `null`
+  («non presente nel file pagamenti»), mai zero. Lo zero della fonte resta zero.
+- Le 175 righe senza progetto non vengono attribuite a nessuna registrazione:
+  restano contate e totalizzate nel lock e citate in pagina.
+- Importi in centesimi interi, senza floating point; le somme sono esatte.
+- Se nessuna registrazione trovata compare nel file pagamenti, i totali
+  pagati di `paymentSummary` sono `null`, non zero.
+- `paymentSummary` somma le registrazioni trovate solo senza filtri
+  territoriali. Con `region`, `province` o `territory` è `null`: un progetto
+  con più localizzazioni verrebbe contato per intero in ciascun luogo.
+- Nessuna percentuale di avanzamento o classifica: un pagamento non dice che
+  l'opera è conclusa.
+
+Artefatti: `src/data/generated/pnrr-projects-index/payments.json.gz` (un
+elemento per registrazione, in ordine di corpus:
+`[finanziamento PNRR, finanziamento totale, pagato PNRR, pagato totale]` in
+centesimi) e `payments-meta.json` (lock, copertura, totali, hash). Il runtime
+verifica byte, hash, dimensione decompressa e copertura prima di servire
+importi, e tiene i valori in un `Float64Array` (circa 9 MB per istanza). La
+tabella generica `/dati/pnrr-progetti` resta la proiezione del catalogo, senza
+colonne di pagamento.
+
+```bash
+python3 scripts/etl/pnrr_payments.py --input-dir "$INPUT_DIR"   # rigenera
+python3 scripts/etl/pnrr_payments.py --check                    # offline
+```
+
+Il `--check` offline verifica hash, allineamento dei finanziamenti con le righe
+pubbliche e la ricevuta del catalogo, copertura e totali collegati. Per
+riprodurre i pagamenti servono i file originali.
+
+Fuori da questa fetta: schede `/progetti/[CUP]` e sezione PNRR dei Comuni
+(fetta successiva), spesa dichiarata per misura (fetta 2), effetto sul PIL.
 
 ## Riproduzione, promozione e conservazione
 

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { logSafeErrorMessage } from "@/lib/data/openbdap-response";
 import Link from "next/link";
 import { SpendingBarChart } from "@/components/charts/spending-bar-chart";
 import {
   getStateAdministrationSpending,
+  StateAdministrationNotFoundError,
+  StatePaymentPeriodUnavailableError,
   type BdapDataset,
   type StateAdministrationSpending,
 } from "@/lib/bdap-payments";
@@ -10,6 +13,9 @@ import { parseReferencePeriod } from "@/lib/data/reference-period";
 import { compactEuro, exactEuro, fromJanuaryTo, integer, longDate, percent } from "@/lib/format";
 import localStyles from "./amministrazione.module.css";
 import styles from "../../stato.module.css";
+
+const OPENBDAP_UNAVAILABLE_MESSAGE =
+  "OpenBDAP non risponde in questo momento (manutenzione o interruzione temporanea della fonte). Riprova più tardi.";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 15;
@@ -302,7 +308,14 @@ export default async function AdministrationPage({ params, searchParams }: PageP
         signal: AbortSignal.timeout(10_000),
       });
     } catch (error) {
-      errorMessage = error instanceof Error ? error.message : "Errore sconosciuto";
+      // Not-found and missing-period errors are written for readers; any other
+      // failure (maintenance HTML, parse or network error) stays in the log.
+      if (error instanceof StateAdministrationNotFoundError || error instanceof StatePaymentPeriodUnavailableError) {
+        errorMessage = error.message;
+      } else {
+        console.warn("stato/amministrazioni:", logSafeErrorMessage(error));
+        errorMessage = OPENBDAP_UNAVAILABLE_MESSAGE;
+      }
     }
   }
 

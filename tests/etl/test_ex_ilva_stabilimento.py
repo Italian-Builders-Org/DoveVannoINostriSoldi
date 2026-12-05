@@ -151,6 +151,12 @@ class CommittedAssetTests(unittest.TestCase):
         stops = sorted(f["properties"]["stopped"] for f in asset["plants"]["features"] if f["properties"]["kind"] == "furnace")
         self.assertEqual(stops, [2015, 2026, 2026, 2026])
 
+    def test_no_open_air_pile_after_the_yards_are_covered(self) -> None:
+        # ISPRA, 13th inspection report (2026), pp. 14 and 69: primary and secondary yards covered, checked in June 2022.
+        asset = json.loads((ROOT / self.spec["output"]["path"]).read_text(encoding="utf-8"))
+        piles = {g["group"]: g["until"] for g in asset["reliefs"]["groups"] if g["kind"] == "pile"}
+        self.assertEqual(piles, {"piles-coal": 2021, "piles-ore": 2019, "piles-other": 2021, "piles-open": 2021})
+
 
 if __name__ == "__main__":
     unittest.main()

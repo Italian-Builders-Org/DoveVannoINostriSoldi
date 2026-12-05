@@ -41,7 +41,7 @@ export function describePlant(p: PlantProps, year: number): PlantInfo {
     const lidar = p.hsource === "lidar";
     return {
       title: p.name ? `${p.name} (${BUILDINGS[p.kind].toLowerCase()})` : BUILDINGS[p.kind],
-      detail: `${(p.area ?? 0).toLocaleString("it-IT")} m² di pianta, ${lidar ? "" : "circa "}${metres(height)} di altezza`,
+      detail: `${(p.area ?? 0).toLocaleString("it-IT", { useGrouping: "always" })} m² di pianta, ${lidar ? "" : "circa "}${metres(height)} di altezza`,
       credit: `Forma: OpenStreetMap; ${heightFrom(lidar)}`,
     };
   }

@@ -90,3 +90,15 @@ test("live checks do not hide source configuration or data-contract failures", (
   assert.equal(isTransientSourceError(new Error("Header CSV divergente")), false);
   assert.equal(isTransientSourceError(new Error("Anno incoerente")), false);
 });
+
+// /stato and its APIs log the cause of a failure; messages can carry the
+// requested period from the query string, so a forged line break must not
+// start a fake log entry (CodeQL js/log-injection).
+test("logged OpenBDAP failures cannot inject log lines", async () => {
+  const { logSafeErrorMessage } = await import("../src/lib/data/openbdap-response.ts");
+  const message = logSafeErrorMessage(new Error("OpenBDAP 2025\r\n[ok] fake entry"));
+  assert.doesNotMatch(message, /[\r\n]/u);
+  assert.match(message, /OpenBDAP 2025/u);
+  assert.equal(logSafeErrorMessage("x".repeat(1000)).length, 300);
+  assert.equal(logSafeErrorMessage({ toString: () => "a\nb" }), "ab");
+});

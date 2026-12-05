@@ -1,0 +1,646 @@
+{
+  "version": "2026.1",
+  "observedAt": "2026-12-04",
+  "artefacts": {
+    "roma2025": {
+      "path": ".cache/rapporti-mobilita/Rapporto_Mobilita_0310_Web_Compresso.pdf",
+      "sha256": "c17a074bb76c66ee3b1de283f47d8d4da4616bd5b637d44b339c8f1532f359a6",
+      "bytes": 19126900,
+      "pages": 184,
+      "url": "https://romamobilita.it/wp-content/uploads/2025/10/Rapporto_Mobilita_0310_Web_Compresso.pdf"
+    }
+  },
+  "reports": [
+    {
+      "id": "roma-2025",
+      "city": "Roma",
+      "title": "Rapporto Mobilità Roma 2025",
+      "editionNumber": 7,
+      "dataYear": 2024,
+      "publisher": "Roma Servizi per la Mobilità per Roma Capitale",
+      "publishedAt": "2025-09-23",
+      "updatedAt": "2025-10-03",
+      "pageUrl": "https://romamobilita.it/rapporto-annuale-mobilita-ram-2025/",
+      "artefact": "roma2025",
+      "identity": [
+        {
+          "page": 9,
+          "phrase": "Il Rapporto 2025 sulla mobilità di Roma è alla sua settima edizione"
+        }
+      ],
+      "rights": "Contenuti riservati a Roma Servizi per la Mobilità (note legali del sito): qui riportiamo singoli indicatori con citazione e pagina, non il documento.",
+      "sections": [
+        {
+          "id": "01",
+          "title": "La struttura socio-economica",
+          "anchorPage": 23,
+          "anchorPhrase": "LA STRUTTURA SOCIO - ECONOMICA"
+        },
+        {
+          "id": "02",
+          "title": "L'offerta di mobilità",
+          "anchorPage": 58,
+          "anchorPhrase": "L'OFFERTA DI MOBILITÀ"
+        },
+        {
+          "id": "03",
+          "title": "Le regole",
+          "anchorPage": 79,
+          "anchorPhrase": "LE REGOLE"
+        },
+        {
+          "id": "04",
+          "title": "La mobilità a Roma",
+          "anchorPage": 118,
+          "anchorPhrase": "LA MOBILITÀ A ROMA"
+        },
+        {
+          "id": "05",
+          "title": "Gli effetti del traffico",
+          "anchorPage": 142,
+          "anchorPhrase": "GLI EFFETTI DEL TRAFFICO"
+        },
+        {
+          "id": "06",
+          "title": "Il confronto tra i Municipi",
+          "anchorPage": 146,
+          "anchorPhrase": "IL CONFRONTO TRA I MUNICIPI"
+        }
+      ],
+      "highlights": [
+        {
+          "id": "spostamenti",
+          "group": "sintesi",
+          "section": "04",
+          "label": "Spostamenti dei romani in un giorno feriale tipo, +40% rispetto all'indagine 2021",
+          "value": 6,
+          "unit": "milioni",
+          "valueText": "6 milioni",
+          "phrase": "(6 milioni di spostamenti in un giorno feriale tipo, + 40% rispetto all'indagine 2021)",
+          "page": 10
+        },
+        {
+          "id": "smart-working",
+          "group": "sintesi",
+          "section": "04",
+          "label": "Residenti che lavorano in smart working",
+          "value": 31.4,
+          "unit": "%",
+          "valueText": "31,4%",
+          "phrase": "opera in smart working il 31,4% circa dei residenti",
+          "page": 9
+        },
+        {
+          "id": "presenze-turistiche",
+          "group": "sintesi",
+          "section": "01",
+          "label": "Presenze turistiche a Roma nel 2024",
+          "value": 51.4,
+          "unit": "milioni",
+          "valueText": "51,4 milioni",
+          "phrase": "che porta a 51,4 milioni le presenze 2024 nella Capitale",
+          "page": 9
+        },
+        {
+          "id": "motorizzazione",
+          "group": "sintesi",
+          "section": "02",
+          "label": "Autovetture ogni 1.000 abitanti, +2,3% sul 2023",
+          "value": 676.8,
+          "unit": "per 1.000 ab.",
+          "valueText": "676,8",
+          "phrase": "+2,3% (676,8 autovetture/1000 ab.)",
+          "page": 9
+        },
+        {
+          "id": "produzione-tpl",
+          "group": "sintesi",
+          "section": "02",
+          "label": "Produzione complessiva di trasporto pubblico locale rispetto al 2023",
+          "value": 1.8,
+          "unit": "%",
+          "valueText": "+1,8%",
+          "phrase": "trasporto pubblico locale (+1,8%)",
+          "page": 9
+        },
+        {
+          "id": "metrebus",
+          "group": "sintesi",
+          "section": "04",
+          "label": "Vendite dei titoli di viaggio Metrebus rispetto al 2023",
+          "value": 5,
+          "unit": "%",
+          "valueText": "+5%",
+          "phrase": "Metrebus (+5%)",
+          "page": 9
+        },
+        {
+          "id": "flotta-bassa-emissione",
+          "group": "sintesi",
+          "section": "02",
+          "label": "Flotta di superficie (bus e tram) a bassa emissione",
+          "value": 39,
+          "unit": "%",
+          "valueText": "39%",
+          "phrase": "per il 39% è a bassa emissione di inquinanti",
+          "page": 9
+        },
+        {
+          "id": "sharing-iscrizioni",
+          "group": "sintesi",
+          "section": "02",
+          "label": "Iscrizioni ai servizi di sharing (car, bike, monopattini)",
+          "value": 2,
+          "unit": "milioni",
+          "valueText": "2 milioni",
+          "phrase": "a circa 2 milioni le iscrizioni ai servizi",
+          "page": 9
+        },
+        {
+          "id": "sharing-noleggi",
+          "group": "sintesi",
+          "section": "02",
+          "label": "Noleggi complessivi in sharing nel 2024",
+          "value": 13.6,
+          "unit": "milioni",
+          "valueText": "13,6 milioni",
+          "phrase": "a 13,6 milioni i noleggi complessivi nel 2024",
+          "page": 9
+        },
+        {
+          "id": "auto-uomini",
+          "group": "genere",
+          "section": "04",
+          "label": "Uomini che si spostano in auto come conducente",
+          "value": 50,
+          "unit": "%",
+          "valueText": "50%",
+          "phrase": "(50% uomini contro il 46% donne)",
+          "page": 10
+        },
+        {
+          "id": "auto-donne",
+          "group": "genere",
+          "section": "04",
+          "label": "Donne che si spostano in auto come conducente",
+          "value": 46,
+          "unit": "%",
+          "valueText": "46%",
+          "phrase": "(50% uomini contro il 46% donne)",
+          "page": 10
+        },
+        {
+          "id": "abbonate-metrebus",
+          "group": "genere",
+          "section": "04",
+          "label": "Donne tra gli abbonati Metrebus",
+          "value": 59,
+          "unit": "%",
+          "valueText": "59%",
+          "phrase": "il 59% degli abbonati Metrebus e il 27,4% degli spostamenti pedonali sono di genere femminile",
+          "page": 10
+        },
+        {
+          "id": "pedonali-donne",
+          "group": "genere",
+          "section": "04",
+          "label": "Spostamenti pedonali fatti da donne",
+          "value": 27.4,
+          "unit": "%",
+          "valueText": "27,4%",
+          "phrase": "il 59% degli abbonati Metrebus e il 27,4% degli spostamenti pedonali sono di genere femminile",
+          "page": 10
+        },
+        {
+          "id": "conducenti-deceduti-uomini",
+          "group": "genere",
+          "section": "05",
+          "label": "Uomini tra i conducenti di auto morti in incidente",
+          "value": 93,
+          "unit": "%",
+          "valueText": "93%",
+          "phrase": "sono uomini il 93% dei conducenti di auto deceduti in un incidente stradale",
+          "page": 10
+        },
+        {
+          "id": "pedoni-morti-uomini",
+          "group": "genere",
+          "section": "05",
+          "label": "Uomini tra i pedoni morti",
+          "value": 77,
+          "unit": "%",
+          "valueText": "77%",
+          "phrase": "sempre uomini il 77% i pedoni morti",
+          "page": 10
+        },
+        {
+          "id": "pedoni-feriti-donne",
+          "group": "genere",
+          "section": "05",
+          "label": "Donne tra i pedoni feriti",
+          "value": 58,
+          "unit": "%",
+          "valueText": "58%",
+          "phrase": "mentre le donne sono il 58% di quelli feriti",
+          "page": 10
+        }
+      ],
+      "tables": [
+        {
+          "id": "socio-economica",
+          "section": "01",
+          "title": "Indicatori socio-economici",
+          "pdfPage": 23,
+          "currentYear": 2024,
+          "baseYear": 2023,
+          "heading": "IL CONFRONTO TRA IL 2023 E IL 2024 DEI PRINCIPALI INDICATORI",
+          "rows": [
+            {
+              "label": "Popolazione Comune Roma (residenti)",
+              "cells": "2.746.984 2.754.719 -0,17%",
+              "publishedChangeMismatch": true
+            },
+            {
+              "label": "Popolazione Cintura metropolitana (residenti)",
+              "cells": "1.476.901 1.475.573 0,2%",
+              "publishedChangeMismatch": true
+            },
+            {
+              "label": "Popolazione Area metropolitana (residenti)",
+              "cells": "4.223.885 4.230.292 0,0%",
+              "publishedChangeMismatch": true
+            },
+            {
+              "label": "Indice Vecchiaia Roma",
+              "cells": "203,7 196,8 3,5%"
+            },
+            {
+              "label": "Indice Vecchiaia Cintura metropolitana",
+              "cells": "176,6 167,6 5,4%"
+            },
+            {
+              "label": "Indice Vecchiaia Area metropolitana",
+              "cells": "193,9 186,2 4,1%"
+            },
+            {
+              "label": "Tasso occ.ne Roma Area metropolitana (%)",
+              "cells": "65,8 65,3 0,8%"
+            },
+            {
+              "label": "Tasso occupazione Centro Italia (%)",
+              "cells": "66,8 65,9 1,4%"
+            },
+            {
+              "label": "Arrivi di turisti a Roma (mln)",
+              "cells": "22,2 21,0 5,7%"
+            },
+            {
+              "label": "Presenze di turisti a Roma (mln)",
+              "cells": "51,4 49,2 4,5%"
+            }
+          ]
+        },
+        {
+          "id": "offerta",
+          "section": "02",
+          "title": "Parco circolante, sosta di scambio e rete TPL",
+          "pdfPage": 58,
+          "currentYear": 2024,
+          "baseYear": 2023,
+          "heading": "IL CONFRONTO TRA IL 2023 E IL 2024 DEI PRINCIPALI INDICATORI",
+          "rows": [
+            {
+              "label": "Tasso motorizzazione autovetture (x 1.000 abitanti totali)",
+              "cells": "676,8 661,8 2,3%"
+            },
+            {
+              "label": "Tasso motorizzazione motocicli (x 1.000 abitanti totali)",
+              "cells": "143,7 141,3 1,7%"
+            },
+            {
+              "label": "Tasso di motorizzazione totale (x 1.000 abitanti con età > 14 anni & età < 85 anni)",
+              "cells": "979 948,8 3,2%"
+            },
+            {
+              "label": "Numero autovetture EURO 5 e EURO 6 (Roma)",
+              "cells": "1.122.736 1.034.900 8,5%"
+            },
+            {
+              "label": "Numero motocicli EURO 5 (Roma)",
+              "cells": "67.919 45.571 49,0%"
+            },
+            {
+              "label": "Numero autovetture EURO 0, 1, 2, 3 e 4 (Roma)",
+              "cells": "709.560 769.309 -7,8%"
+            },
+            {
+              "label": "Numero motocicli EURO 0, 1, 2 e 3 (Roma)",
+              "cells": "270.334 284.328 -4,9%"
+            },
+            {
+              "label": "Numero di parcheggi di interscambio",
+              "cells": "37 35 5,7%"
+            },
+            {
+              "label": "Capacità totale di sosta nei parcheggi di interscambio",
+              "cells": "15.373 14.907 3,1%"
+            },
+            {
+              "label": "Numero linee TPL (solo servizi base)*",
+              "cells": "388 384 1,0%"
+            },
+            {
+              "label": "Sviluppo complessivo delle linee - con andate e ritorno distinte - in km*",
+              "cells": "9.369 9.319 0,5%"
+            },
+            {
+              "label": "Densità linee su rete (in km linee/km rete)*",
+              "cells": "3,95 4,05 -2,4%"
+            },
+            {
+              "label": "Flotta bus/tram superficie (ATAC + Roma TPL) in vetture",
+              "cells": "3.078 2.592 18,8%"
+            },
+            {
+              "label": "Fermate TPL di superficie",
+              "cells": "8.148 8.165 -0,2%"
+            }
+          ],
+          "note": "(*) L'ottimizzazione della rete attuata negli anni comporta l'eliminazione di alcune linee a fronte dell'istituzione di altre, con l'effetto netto di un disegno di rete più razionale con collegamenti più efficienti."
+        },
+        {
+          "id": "offerta-tpl",
+          "section": "02",
+          "title": "Produzione TPL e mobility management",
+          "pdfPage": 59,
+          "currentYear": 2024,
+          "baseYear": 2023,
+          "heading": "IL CONFRONTO TRA IL 2023 E IL 2024 DEI PRINCIPALI INDICATORI",
+          "rows": [
+            {
+              "label": "Produzione servizi TPL superficie -bus + filobus + elettrico - programmato (in mln di vetture x km)",
+              "cells": "119,6 119,9 -0,3%"
+            },
+            {
+              "label": "Produzione servizi TPL superficie -bus + filobus + elettrico - consuntivo (in mln di vetture x km)",
+              "cells": "113 112 0,9%"
+            },
+            {
+              "label": "Produzione servizi TPL Tram programmato (in mln di convogli x km)",
+              "cells": "3,59 3,33 7,8%"
+            },
+            {
+              "label": "Produzione servizi TPL Tram consuntivo (in mln di convogli x km)",
+              "cells": "1,62 2,28 -28,9%"
+            },
+            {
+              "label": "Produzione servizi TPL metropolitana programmato (in mln di carrozze x km)",
+              "cells": "47,09 44,42 6,0%"
+            },
+            {
+              "label": "Produzione servizi TPL metropolitana consuntivo (in mln di carrozze x km)",
+              "cells": "43,43 40,97 6,0%"
+            },
+            {
+              "label": "Produzione totale servizi TPL - bus + filobus + elettrico + tram + metro - programmato (in mln di unità di trasporto x km)",
+              "cells": "170,2 167,6 1,6%"
+            },
+            {
+              "label": "Produzione totale servizi TPL - bus + filobus + elettrico + tram + metro - consuntivo (in mln di unità di trasporto x km)",
+              "cells": "158 155,2 1,8%"
+            },
+            {
+              "label": "Produzione Ferrovie concesse - Programmato - entro confini comunali (in mln di convogli x km)",
+              "cells": "2,89 3,09 -6,5%"
+            },
+            {
+              "label": "Aziende con Mobility Manager attivo",
+              "cells": "494 429 15,2%"
+            },
+            {
+              "label": "Dipendenti di aziende con Mobility Manager attivo",
+              "cells": "446.140 439.300 1,6%"
+            },
+            {
+              "label": "Scuole/Istituti con Mobility Managment attivato",
+              "cells": "56 59 -5,1%"
+            },
+            {
+              "label": "Studenti e personale scolastico interessato",
+              "cells": "73.191 70.265 4,2%"
+            }
+          ]
+        },
+        {
+          "id": "regole",
+          "section": "03",
+          "title": "Sosta tariffata, merci, ZTL e bus turistici",
+          "pdfPage": 79,
+          "currentYear": 2024,
+          "baseYear": 2023,
+          "heading": "IL CONFRONTO TRA IL 2023 E IL 2024 DEI PRINCIPALI INDICATORI",
+          "rows": [
+            {
+              "label": "Posti auto tariffati attivi",
+              "cells": "72.568 72.947 -0,5%"
+            },
+            {
+              "label": "Posti auto tariffati x 1.000 abitanti",
+              "cells": "26,4 26,5 -0,3%"
+            },
+            {
+              "label": "N° stalli merci",
+              "cells": "1.452 1.469 -1,2%"
+            },
+            {
+              "label": "N° permessi Merci validi al 31/12",
+              "cells": "2.474 2.345 5,5%"
+            },
+            {
+              "label": "N° permessi ZTL validi al 31/12",
+              "cells": "31.159 29.360 6,1%"
+            },
+            {
+              "label": "N° permessi Bus Turistici rilasciati al 31/12",
+              "cells": "144.972 135.627 6,9%"
+            },
+            {
+              "label": "N° bus (distinti per targa) corrispondenti ai permessi giornalieri rilasciati al 31/12",
+              "cells": "12.573 11.468 9,6%"
+            }
+          ]
+        },
+        {
+          "id": "indagini",
+          "section": "04",
+          "title": "Indagini sulla mobilità: 2024 rispetto al 2021",
+          "pdfPage": 117,
+          "currentYear": 2024,
+          "baseYear": 2021,
+          "heading": "IL CONFRONTO TRA IL 2021 E IL 2024 DEI PRINCIPALI INDICATORI DELLE SCELTE DI MOBILITÀ",
+          "rows": [
+            {
+              "label": "Usciti da casa (in mln - area metropolitana)*",
+              "cells": "3,14 2,59 21,2%"
+            },
+            {
+              "label": "Usciti da casa (in mln - Roma)*",
+              "cells": "2,11 1,71 23,4%"
+            },
+            {
+              "label": "N° spostamenti (in mln - area metropolitana)*",
+              "cells": "9,11 6,71 35,7%"
+            },
+            {
+              "label": "N° spostamenti (in mln - Roma)*",
+              "cells": "6.05 4.32 40,0%"
+            },
+            {
+              "label": "Durata dello spostamento (in min. area metropolitana)*",
+              "cells": "40,1 31,3 28,1%"
+            },
+            {
+              "label": "Durata dello spostamento (in min. Roma)*",
+              "cells": "37,7 29,4 28,2%"
+            },
+            {
+              "label": "Numero di biciclette in famiglia (in migliaia - Roma)*",
+              "cells": "918 561 63,6%"
+            },
+            {
+              "label": "Numero di monopattini in famiglia (in migliaia - Roma)*",
+              "cells": "89 36 147,2%"
+            }
+          ],
+          "note": "(*) Si riportano, a confronto, i risultati delle indagini sulla mobilità svolte negli ultimi 5 anni"
+        },
+        {
+          "id": "domanda",
+          "section": "04",
+          "title": "ZTL e titoli di viaggio Metrebus",
+          "pdfPage": 118,
+          "currentYear": 2024,
+          "baseYear": 2023,
+          "heading": "IL CONFRONTO TRA IL 2023 E IL 2024 DEI PRINCIPALI INDICATORI",
+          "rows": [
+            {
+              "label": "Flusso medio totale in ingresso nelle ZTL Centro, Trastevere e San Lorenzo nelle giornate di maggior traffico (19/12/2024 e 20/06/2023) - migliaia di veicoli/giorno",
+              "cells": "130,4 143,3 -9,0%"
+            },
+            {
+              "label": "Biglietti Roma (in mln)",
+              "cells": "80,86 76,64 5,5%"
+            },
+            {
+              "label": "Abbonamenti mensili Roma",
+              "cells": "1.260.960 1.307.798 -3,6%"
+            },
+            {
+              "label": "Abbonamenti annuali Roma",
+              "cells": "337.295 325.004 3,8%"
+            },
+            {
+              "label": "Biglietti Lazio",
+              "cells": "1.289.780 1.262.522 2,2%"
+            },
+            {
+              "label": "Abbonamenti mensili Lazio",
+              "cells": "571.180 607.595 -6,0%"
+            },
+            {
+              "label": "Abbonamenti annuali Lazio",
+              "cells": "101.096 94.933 6,5%"
+            },
+            {
+              "label": "Totale titoli Metrebus (in mln)",
+              "cells": "84,42 80,24 5,2%"
+            }
+          ]
+        },
+        {
+          "id": "effetti",
+          "section": "05",
+          "title": "Metropolitana e incidentalità stradale",
+          "pdfPage": 142,
+          "currentYear": 2024,
+          "baseYear": 2023,
+          "heading": "IL CONFRONTO TRA IL 2023 E IL 2024 DEI PRINCIPALI INDICATORI",
+          "rows": [
+            {
+              "label": "Vidimazioni annue sistema metro (in milioni di pezzi)",
+              "cells": "164,7 147,3 11,8%"
+            },
+            {
+              "label": "Vidimazioni annue Linea A (in milioni di pezzi)",
+              "cells": "90,1 82,4 9,4%"
+            },
+            {
+              "label": "Vidimazioni annue Linea B/B1 (in milioni di pezzi)",
+              "cells": "58,8 51,5 14,1%"
+            },
+            {
+              "label": "Vidimazioni annue Linea C (in milioni di pezzi)",
+              "cells": "15,8 13,5 16,9%"
+            },
+            {
+              "label": "N° morti (totali)",
+              "cells": "134 154 -13,0%"
+            },
+            {
+              "label": "N° feriti (totali)",
+              "cells": "17.195 16.023 7,3%"
+            },
+            {
+              "label": "N° morti (pedoni)",
+              "cells": "49 55 -10,9%"
+            },
+            {
+              "label": "N° feriti (pedoni)",
+              "cells": "2.161 2.106 2,6%"
+            },
+            {
+              "label": "Tasso di mortalità (morti/100.000 ab.)",
+              "cells": "4,9 5,6 -12,5%"
+            },
+            {
+              "label": "Tasso di ferimento (feriti/100.000 ab.)",
+              "cells": "626,0 581,7 7,6%"
+            },
+            {
+              "label": "Indice gravità incidenti",
+              "cells": "0,773 0,952 -18,8%"
+            },
+            {
+              "label": "Costo sociale incidentalità (in mil.)",
+              "cells": "1.193 1.162 2,7%"
+            }
+          ],
+          "note": "Fonte ISTAT - ed. luglio 2025"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "ram-2025",
+      "label": "Rapporto Mobilità Roma 2025 (PDF)",
+      "owner": "Roma Servizi per la Mobilità",
+      "url": "https://romamobilita.it/wp-content/uploads/2025/10/Rapporto_Mobilita_0310_Web_Compresso.pdf",
+      "license": "Tutti i diritti riservati; citazione con fonte"
+    },
+    {
+      "id": "ram-2025-pagina",
+      "label": "Pagina di presentazione del rapporto",
+      "owner": "Roma Servizi per la Mobilità",
+      "url": "https://romamobilita.it/rapporto-annuale-mobilita-ram-2025/",
+      "license": "Tutti i diritti riservati; citazione con fonte"
+    },
+    {
+      "id": "note-legali",
+      "label": "Note legali del sito romamobilita.it",
+      "owner": "Roma Servizi per la Mobilità",
+      "url": "https://romamobilita.it/azienda/note-legali/",
+      "license": "Condizioni d'uso dei contenuti"
+    }
+  ]
+}

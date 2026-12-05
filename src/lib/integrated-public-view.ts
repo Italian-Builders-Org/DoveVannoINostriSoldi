@@ -820,7 +820,7 @@ export type OpenCupProjectSelection = Awaited<ReturnType<typeof selectOpenCupPro
 
 /** Indexed PNRR view, sharing the validated corpus rows with the generic data API. */
 export async function selectPnrrProjects(input: PnrrProjectSelectorInput) {
-  const { PNRR_PROJECT_DATASET, pnrrProjectMetadata, pnrrFilterNames, pnrrFilterPatterns, pnrrMatchingRows } = await import("@/lib/pnrr-projects-index");
+  const { PNRR_PROJECT_DATASET, pnrrProjectMetadata, pnrrPaymentsMetadata, pnrrFilterNames, pnrrFilterPatterns, pnrrMatchingRows, loadPnrrPayments, centsToDecimal } = await import("@/lib/pnrr-projects-index");
   const filters: import("@/lib/pnrr-projects-index").PnrrFilters = {};
   for (const field of pnrrFilterNames) {
     const value = singleString(input[field], field)?.trim().toUpperCase();
@@ -872,9 +872,42 @@ export async function selectPnrrProjects(input: PnrrProjectSelectorInput) {
     position += 1;
   }
   const nextCursor = position < matchedRows ? Buffer.from(canonicalJson({ v: 1, next: position, query: queryHash, release: bundle.release.releaseSetSha256 })).toString("base64url") : null;
+  // Payments are a separate Italia Domani file joined on the same CUP/CLP/submisura key.
+  // A registration without a payment row stays null: missing is not zero.
+  const entries = await loadPnrrPayments();
+  const payments = rows.map((row) => {
+    const entry = entries.entry(row.sourceRow);
+    return { sourceRow: row.sourceRow, paymentPnrr: centsToDecimal(entry[2]), paymentTotal: centsToDecimal(entry[3]) };
+  });
+  // Territorial filters match registrations with at least one location there: summing their
+  // whole amounts would attribute multi-territory projects to one place, so no total is given.
+  const territorial = Boolean(filters.region || filters.province || filters.territory);
+  let paymentSummary: { registrations: number; withPaymentRow: number; fundingPnrr: string | null; paymentPnrr: string | null; paymentTotal: string | null } | null = null;
+  if (!territorial) {
+    let withPaymentRow = 0;
+    let fundingPnrr = 0;
+    let paymentPnrr = 0;
+    let paymentTotal = 0;
+    for (let index = 0; index < matchedRows; index += 1) {
+      const entry = entries.entry(refs?.[index] ?? index + 1);
+      fundingPnrr += entry[0] ?? 0;
+      if (entry[2] !== null) { withPaymentRow += 1; paymentPnrr += entry[2]; paymentTotal += entry[3] ?? 0; }
+    }
+    if (!Number.isSafeInteger(fundingPnrr) || !Number.isSafeInteger(paymentTotal)) throw new Error("Somma pagamenti PNRR fuori intervallo.");
+    // No matched registration in the payments file: the paid total is unknown, not zero.
+    const paid = withPaymentRow > 0;
+    paymentSummary = { registrations: matchedRows, withPaymentRow, fundingPnrr: centsToDecimal(fundingPnrr), paymentPnrr: paid ? centsToDecimal(paymentPnrr) : null, paymentTotal: paid ? centsToDecimal(paymentTotal) : null };
+  }
   return {
     dataset: publicMetadata(dataset), referenceDate: pnrrProjectMetadata.referenceDate, filters,
     coverage: pnrrProjectMetadata.coverage, matchedRows, rows,
+    payments,
+    paymentSource: {
+      datasetId: pnrrPaymentsMetadata.datasetId, referenceDate: pnrrPaymentsMetadata.referenceDate,
+      acquisitionDate: pnrrPaymentsMetadata.acquisitionDate, catalogUrl: pnrrPaymentsMetadata.catalogUrl,
+      csvUrl: pnrrPaymentsMetadata.csvUrl, coverage: pnrrPaymentsMetadata.coverage,
+    },
+    paymentSummary,
     pagination: { limit, returned: rows.length, start, nextCursor, exhausted: nextCursor === null, loadedChunks: chunks },
   };
 }

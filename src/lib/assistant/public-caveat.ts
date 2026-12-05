@@ -15,7 +15,7 @@ const CURATED_PUBLIC_CAVEATS: Partial<Record<DatasetId, string>> = {
   openbdap_legge_bilancio_storico:
     "Stanziamenti di competenza del primo anno pubblicati dalla Legge di Bilancio, non pagamenti effettivi né misure della manovra. Gli importi sono in euro correnti, non corretti per l’inflazione. Ricerca e innovazione comprende anche enti non universitari ed è distinta da Istruzione universitaria; il dataset completo include il rimborso lordo del debito pubblico.",
   pnrr_progetti:
-    "Il finanziamento assegnato non è un pagamento osservato; il soggetto attuatore può avere sede diversa dal territorio in cui si realizza l’intervento. Il catalogo include anche progetti non ancora validati e uno stesso codice CUP può comparire in più registrazioni.",
+    "Il finanziamento assegnato non è un pagamento osservato: il pagato PNRR viene da un file distinto di Italia Domani, unito per CUP, codice locale e submisura alla stessa data; un progetto assente da quel file non è uno zero e un pagamento non indica che l’opera è conclusa. Il soggetto attuatore può avere sede diversa dal territorio in cui si realizza l’intervento. Il catalogo include anche progetti non ancora validati e uno stesso codice CUP può comparire in più registrazioni.",
   spesa_pa_dettaglio:
     "Importi mancanti e zeri osservati restano distinti. Segnali, confronti e documenti mancanti sono piste di verifica e non dimostrano automaticamente spreco o illecito.",
   consulenti_incarichi_territori:

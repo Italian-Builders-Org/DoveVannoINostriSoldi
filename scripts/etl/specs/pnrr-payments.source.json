@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "pnrr-pagamenti-progetto",
+  "joinedDatasetId": "pnrr-progetti",
+  "holder": "Ministero dell’Economia e delle Finanze · Ragioneria Generale dello Stato · Italia Domani / ReGiS",
+  "referenceDate": "2026-06-13",
+  "publicationDate": null,
+  "acquisitionDate": "2026-12-04",
+  "acquisitionMethod": "Download manuale dal catalogo Italia Domani da parte del maintainer: la CDN del sito rifiuta le richieste automatiche dall'ambiente di sviluppo. Il file è vincolato da byte e SHA-256; Progetti e Localizzazione scaricati nella stessa occasione coincidono al byte con il lock della versione 13.0.",
+  "license": "CC-BY-4.0",
+  "catalogUrl": "https://www.italiadomani.gov.it/content/sogei-ng/it/it/catalogo-open-data/pagamenti-dei-progetti-del-pnrr.html",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode.it",
+  "assets": {
+    "PNRR_Pagamenti_di_Progetto.csv": {
+      "url": "https://www.italiadomani.gov.it/content/dam/sogei-ng/opendata/PNRR_Pagamenti_di_Progetto.csv",
+      "bytes": 40484686,
+      "sha256": "526ec2cd061c89bfc74e377ac42b8d24f46b12b8b5ce997cb5aad2f90c36237f",
+      "headers": [
+        "Codice Univoco Submisura",
+        "Descrizione Submisura",
+        "CUP",
+        "Codice Locale Progetto",
+        "Finanziamento Totale",
+        "Finanziamento PNRR",
+        "Pagamento Totale",
+        "Pagamento PNRR",
+        "Pagamento - Stato",
+        "Pagamento Stato - Bilancio",
+        "Pagamento Stato - FOI",
+        "Pagamento Prosecuzione Opere Pubbliche - FPOP",
+        "Pagamento UE (Diverso da PNRR)",
+        "Pagamento Regione",
+        "Pagamento Provincia",
+        "Pagamento Comune",
+        "Pagamento Altro Pubblico",
+        "Pagamento Privato",
+        "Pagamento da Reperire",
+        "Pagamento PNC",
+        "Pagamento Altri Fondi",
+        "Data di Estrazione"
+      ]
+    },
+    "PNRR_Pagamenti_di_Progetto_Metadati.zip": {
+      "url": "https://www.italiadomani.gov.it/content/dam/sogei-ng/opendata/PNRR_Pagamenti_di_Progetto_Metadati.zip",
+      "bytes": 132160,
+      "sha256": "c56af3fd56d9b7a306c6146e51624c33b37ffa7439891da3c409911db680b4e7"
+    }
+  },
+  "coverage": {
+    "paymentRows": 211901,
+    "matchedRows": 211726,
+    "orphanRows": 175,
+    "projectRows": 291398,
+    "projectsWithoutPaymentRow": 79672
+  },
+  "totals": {
+    "matchedPaymentPnrrCents": 10135508502439,
+    "matchedPaymentTotalCents": 11407371367550,
+    "orphanPaymentPnrrCents": 54226512339,
+    "orphanPaymentTotalCents": 55084946886
+  }
+}

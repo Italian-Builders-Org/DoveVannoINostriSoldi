@@ -1,5 +1,5 @@
 {
-  "version": "2026.1",
+  "version": "2026.2",
   "observedAt": "2026-12-05",
   "method": null,
   "measures": [
@@ -1176,7 +1176,25 @@
         "Nessuna verifica d'impatto ex post del governo rispetto agli obiettivi dichiarati di efficienza energetica e sicurezza sismica.",
         "Da maggio 2026 ENEA ha ripulito la propria banca dati: i bollettini precedenti non sono confrontabili con quelli recenti."
       ],
-      "votes": []
+      "votes": [],
+      "charts": [
+        {
+          "id": "sb-previsione-detrazione",
+          "type": "bars",
+          "title": "Quanto si prevedeva e quanto è maturato",
+          "caveat": "La previsione è la somma delle relazioni tecniche ricostruita dall'UPB per l'intero periodo; la detrazione ENEA riguarda il solo Super Ecobonus per i lavori conclusi entro il 2025. Le due cifre non hanno lo stesso perimetro: il confronto mostra un ordine di grandezza.",
+          "bars": [
+            {
+              "label": "Previsione iniziale (UPB sulle relazioni tecniche)",
+              "fact": "upb-previsione-iniziale-35"
+            },
+            {
+              "label": "Detrazione maturata, lavori conclusi entro il 2025 (ENEA)",
+              "fact": "enea-ra-detrazione-2025"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "reddito-cittadinanza",
@@ -2192,7 +2210,57 @@
         "Nessuna valutazione controfattuale pubblicata dell'effetto sul lavoro: i dati disponibili descrivono i percorsi, non l'effetto causale.",
         "INPS pubblica per regione i nuclei e gli importi medi, non la spesa totale."
       ],
-      "votes": []
+      "votes": [],
+      "charts": [
+        {
+          "id": "rdc-previsto-osservato",
+          "type": "years",
+          "title": "Limite di spesa e uscite INPS, anno per anno",
+          "caveat": "Il previsto è il limite di spesa del testo iniziale del DL 4/2019 (dal 2022 il valore a regime); l'osservato sono le uscite INPS per reddito e pensione di cittadinanza. Il limite fu poi rideterminato da leggi successive.",
+          "series": [
+            {
+              "name": "Previsto",
+              "role": "previsto",
+              "points": [
+                {
+                  "year": 2019,
+                  "fact": "rdc-previsto-2019"
+                },
+                {
+                  "year": 2020,
+                  "fact": "rdc-previsto-2020"
+                },
+                {
+                  "year": 2021,
+                  "fact": "rdc-previsto-2021"
+                },
+                {
+                  "year": 2022,
+                  "fact": "rdc-previsto-2022"
+                }
+              ]
+            },
+            {
+              "name": "Osservato",
+              "role": "osservato",
+              "points": [
+                {
+                  "year": 2021,
+                  "fact": "rdc-osservato-uscite-2021"
+                },
+                {
+                  "year": 2022,
+                  "fact": "rdc-osservato-uscite-2022"
+                },
+                {
+                  "year": 2023,
+                  "fact": "rdc-osservato-uscite-2023"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "assegno-inclusione",
@@ -3221,7 +3289,45 @@
         "Nel 2025 le uscite INPS per l'Assegno (5.612 milioni) e i trasferimenti dello Stato (4.802 milioni) differiscono perché nel 2024 c'è stato un anticipo: sono grandezze diverse.",
         "Il rapporto annuale sull'attuazione previsto dalla legge non è disponibile come documento pubblico."
       ],
-      "votes": []
+      "votes": [],
+      "charts": [
+        {
+          "id": "adi-previsto-osservato",
+          "type": "years",
+          "title": "Autorizzazione di spesa e uscite INPS",
+          "caveat": "Il previsto è l'autorizzazione complessiva di spesa per ADI e incentivi (art. 13, comma 8, DL 48/2023); l'osservato sono le uscite INPS per il solo Assegno di inclusione, senza il Supporto per la formazione e il lavoro.",
+          "series": [
+            {
+              "name": "Previsto",
+              "role": "previsto",
+              "points": [
+                {
+                  "year": 2024,
+                  "fact": "adi-previsto-autorizzazione-2024"
+                },
+                {
+                  "year": 2025,
+                  "fact": "adi-previsto-autorizzazione-2025"
+                }
+              ]
+            },
+            {
+              "name": "Osservato",
+              "role": "osservato",
+              "points": [
+                {
+                  "year": 2024,
+                  "fact": "adi-osservato-uscite-2024"
+                },
+                {
+                  "year": 2025,
+                  "fact": "adi-osservato-uscite-2025"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "decontribuzione-sud",
@@ -4066,7 +4172,61 @@
         "La valutazione d'impatto delle nuove misure prevista dalla legge di bilancio 2026 non è ancora pubblicata.",
         "Per il bonus ZES e il nuovo esonero per le assunzioni del 2026 esistono solo limiti di spesa, non costi osservati."
       ],
-      "votes": []
+      "votes": [],
+      "charts": [
+        {
+          "id": "ds-previsto-osservato",
+          "type": "years",
+          "title": "Oneri valutati dalla legge e sgravi contabilizzati da INPS",
+          "caveat": "Il previsto sono gli oneri valutati dalla L. 178/2020 (comma 167); l'osservato sono gli sgravi Decontribuzione Sud contabilizzati da INPS. Il 2025 è escluso: la misura è stata definanziata e INPS registra solo le code.",
+          "series": [
+            {
+              "name": "Previsto",
+              "role": "previsto",
+              "points": [
+                {
+                  "year": 2021,
+                  "fact": "ds-cp-l178-2021"
+                },
+                {
+                  "year": 2022,
+                  "fact": "ds-cp-l178-2022"
+                },
+                {
+                  "year": 2023,
+                  "fact": "ds-cp-l178-2023"
+                },
+                {
+                  "year": 2024,
+                  "fact": "ds-cp-l178-2024"
+                }
+              ]
+            },
+            {
+              "name": "Osservato",
+              "role": "osservato",
+              "points": [
+                {
+                  "year": 2021,
+                  "fact": "ds-co-2021"
+                },
+                {
+                  "year": 2022,
+                  "fact": "ds-co-2022"
+                },
+                {
+                  "year": 2023,
+                  "fact": "ds-co-2023"
+                },
+                {
+                  "year": 2024,
+                  "fact": "ds-co-2024"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "taglio-cuneo",
@@ -5036,7 +5196,35 @@
         "Nessuna valutazione controfattuale degli effetti dello sgravio 2022-2024 su occupazione e salari.",
         "Le leggi di bilancio per il 2022 e il 2023 non indicano un costo previsto separato per lo sgravio."
       ],
-      "votes": []
+      "votes": [],
+      "charts": [
+        {
+          "id": "tc-osservato",
+          "type": "years",
+          "title": "Sgravi INPS per la riduzione dei contributi a carico dei lavoratori",
+          "caveat": "Solo dati osservati: le previsioni sono state approvate da provvedimenti diversi, anno per anno, e non formano una serie confrontabile. Il 2025 è escluso: da quell'anno la misura è diventata fiscale e INPS registra solo le code.",
+          "series": [
+            {
+              "name": "Osservato",
+              "role": "osservato",
+              "points": [
+                {
+                  "year": 2022,
+                  "fact": "tc-co-2022"
+                },
+                {
+                  "year": 2023,
+                  "fact": "tc-co-2023"
+                },
+                {
+                  "year": 2024,
+                  "fact": "tc-co-2024"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "flat-tax-incrementale",
@@ -5382,7 +5570,37 @@
         "Nessuna valutazione ex post ufficiale.",
         "Nessuna distribuzione dei benefici per reddito, regione o tipo di contribuente."
       ],
-      "votes": []
+      "votes": [],
+      "charts": [
+        {
+          "id": "ft-componenti-2024",
+          "type": "bars",
+          "title": "Da dove viene il minor gettito stimato per il 2024",
+          "caveat": "Stima ex ante della relazione tecnica, non un consuntivo: nessuna fonte ufficiale pubblica quanto è costata davvero. Segno negativo: minori entrate; positivo: maggiori entrate.",
+          "bars": [
+            {
+              "label": "IRPEF",
+              "fact": "rt-irpef"
+            },
+            {
+              "label": "Imposta sostitutiva del 15%",
+              "fact": "rt-sostitutiva"
+            },
+            {
+              "label": "Addizionale regionale",
+              "fact": "rt-add-reg"
+            },
+            {
+              "label": "Addizionale comunale",
+              "fact": "rt-add-com"
+            }
+          ],
+          "total": {
+            "label": "Effetto totale",
+            "fact": "rt-totale-2024"
+          }
+        }
+      ]
     },
     {
       "id": "regime-forfettario",
@@ -6056,7 +6274,8 @@
         "Nessuna distribuzione ufficiale per classe di ricavi.",
         "Relazione tecnica e UPB stimano in modo leggermente diverso l'imposta sostitutiva a regime: 387,3 e 378 milioni."
       ],
-      "votes": []
+      "votes": [],
+      "charts": []
     },
     {
       "id": "assegno-unico",
@@ -6744,7 +6963,35 @@
         "Il decreto legislativo non è stato votato in Aula: il Parlamento ha votato la legge delega.",
         "L'esito della causa davanti alla Corte di giustizia UE sul requisito di residenza non è verificato su fonte primaria."
       ],
-      "votes": []
+      "votes": [],
+      "charts": [
+        {
+          "id": "auu-osservato",
+          "type": "years",
+          "title": "Importi erogati da INPS per anno di competenza",
+          "caveat": "Solo anni interi: il 2022 (marzo-dicembre) e il 2026 (parziale) sono esclusi. Dati amministrativi INPS soggetti a revisione; il 2025 è il dato di ottobre 2026.",
+          "series": [
+            {
+              "name": "Osservato",
+              "role": "osservato",
+              "points": [
+                {
+                  "year": 2023,
+                  "fact": "inps-2023"
+                },
+                {
+                  "year": 2024,
+                  "fact": "inps-2024"
+                },
+                {
+                  "year": 2025,
+                  "fact": "inps-2025-ott26"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

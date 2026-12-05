@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { coverage, KIND_LABEL, STATUS_LABEL, type FactKind, type LeggiFact, type LeggiIndicator, type LeggiMeasure, type LeggiSnapshot } from "@/lib/leggi";
+import { coverage, KIND_LABEL, STATUS_LABEL, type FactKind, type LeggiChart, type LeggiFact, type LeggiIndicator, type LeggiMeasure, type LeggiSnapshot } from "@/lib/leggi";
 import { loadLeggi, LeggiUnavailableError } from "@/lib/leggi-store";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
+import { LeggiChartView } from "./leggi-chart";
 import styles from "./leggi.module.css";
 
 const PATH = "/studi/leggi-alla-prova";
@@ -157,6 +158,33 @@ function Indicator({ ind, facts, measure }: { ind: LeggiIndicator; facts: Map<st
   );
 }
 
+/** The chart is drawn in the browser; what it shows and where each bar comes from is rendered here, on the server. */
+function ChartBlock({ chart, facts, measure }: { chart: LeggiChart; facts: Map<string, LeggiFact>; measure: string }) {
+  const refs = chart.type === "years" ? chart.series.flatMap((s) => s.points.map((p) => p.fact)) : [...chart.bars.map((b) => b.fact), ...(chart.total ? [chart.total.fact] : [])];
+  return (
+    <div className={styles.chartBlock}>
+      <LeggiChartView chart={chart} />
+      <p className={styles.caveat}>
+        <strong>Attenzione:</strong> {chart.caveat}
+      </p>
+      {chart.note ? <p className={styles.note}>{chart.note}</p> : null}
+      <details className={styles.details}>
+        <summary>Da dove viene ogni barra ({refs.length})</summary>
+        <ul className={styles.chartSources}>
+          {[...new Set(refs)].map((ref) => {
+            const f = facts.get(ref)!;
+            return (
+              <li key={ref}>
+                <a href={`#${anchor(measure, ref)}`}>{f.label}</a> ({f.period}): {f.source.owner}
+              </li>
+            );
+          })}
+        </ul>
+      </details>
+    </div>
+  );
+}
+
 function Measure({ m, index }: { m: LeggiMeasure; index: number }) {
   const facts = new Map(m.facts.map((f) => [f.id, f]));
   const cov = coverage(m);
@@ -196,6 +224,15 @@ function Measure({ m, index }: { m: LeggiMeasure; index: number }) {
           </li>
         ))}
       </ul>
+
+      {m.charts.length ? (
+        <div className={styles.group}>
+          <h3>In un grafico</h3>
+          {m.charts.map((c) => (
+            <ChartBlock key={c.id} chart={c} facts={facts} measure={m.id} />
+          ))}
+        </div>
+      ) : null}
 
       {GROUPS.map((g) => {
         const rows = m.facts.filter((f) => g.kinds.includes(f.kind));
@@ -438,6 +475,11 @@ export default async function LeggiStudy() {
             Non diamo un punteggio sintetico. Un punteggio dovrebbe pesare cose che non si possono pesare insieme, come il costo per lo Stato e la
             riduzione della povertà, e nasconderebbe le scelte di chi lo costruisce. Quando calcoliamo un indicatore, per esempio il costo per
             beneficiario o lo scarto fra previsto e osservato, mostriamo le due cifre di partenza e un&apos;avvertenza sui loro perimetri.
+          </p>
+          <p>
+            I grafici non aggiungono numeri: ogni barra è una cifra già citata nella pagina, con il link alla sua frase. In grigio le
+            previsioni, in blu i dati osservati; un anno senza dato resta vuoto, non diventa zero. Quando le componenti di una stima sono mostrate
+            come parti di un totale, il controllo verifica che sommino a quel totale.
           </p>
           <p>
             Un valore zero, un valore mancante e una domanda «non valutata» sono tre cose diverse e restano distinte. Le misure non sono confrontabili

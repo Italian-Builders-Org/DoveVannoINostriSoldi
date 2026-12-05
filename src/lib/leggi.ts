@@ -48,6 +48,18 @@ export type LeggiIndicator = {
   caveat: string;
   note: string | null;
 };
+export type LeggiChartPoint = { value: number; fact: string };
+export type LeggiChartBar = LeggiChartPoint & { label: string; role: "previsto" | "osservato" };
+export type LeggiChart = {
+  id: string;
+  title: string;
+  caveat: string;
+  note: string | null;
+  unit: string;
+} & (
+  | { type: "years"; series: { name: string; role: "previsto" | "osservato"; points: (LeggiChartPoint & { year: number })[] }[] }
+  | { type: "bars"; bars: LeggiChartBar[]; total: LeggiChartBar | null }
+);
 export type LeggiVote = { chamber: string; date: string; act: string; favour: number | null; against: number | null; abstained: number | null; url: string; note: string | null };
 export type LeggiMeasure = {
   id: string;
@@ -57,6 +69,7 @@ export type LeggiMeasure = {
   law: { act: string; normattivaUrl: string | null; conversion?: string | null; government?: string | null; status: LawStatus; statusAsOf: string; statusNote: string };
   facts: LeggiFact[];
   indicators: LeggiIndicator[];
+  charts: LeggiChart[];
   rejected: { claim: string; source: string; why: string }[];
   gaps: string[];
   votes: LeggiVote[];
@@ -207,6 +220,68 @@ function parseIndicator(value: unknown, path: string, facts: Map<string, LeggiFa
   };
 }
 
+const ROLE_KINDS: Record<"previsto" | "osservato", FactKind[]> = { previsto: ["costo-previsto", "costo-aggiornato"], osservato: ["costo-osservato"] };
+
+/** Every point must be the fact it names, scaled to the base unit: a chart never carries a number of its own. */
+function parseChart(value: unknown, path: string, facts: Map<string, LeggiFact>): LeggiChart {
+  const row = record(value, path);
+  const id = text(row.id, `${path}.id`);
+  const where = `${path} (${id})`;
+  const unit = text(row.unit, `${where}.unit`);
+  const point = (raw: unknown, p: string, kinds?: FactKind[]): LeggiChartPoint => {
+    const item = record(raw, p);
+    const ref = text(item.fact, `${p}.fact`);
+    const found = facts.get(ref);
+    if (!found || found.value === null) fail(`${p}: fatto ${ref} assente o senza valore`);
+    if (kinds && !kinds.includes(found.kind)) fail(`${p}: ${ref} (${found.kind}) fuori dalla serie`);
+    const [factor, base] = unitScale(found.unit);
+    if (base !== unit) fail(`${p}: ${ref} in ${base}, il grafico è in ${unit}`);
+    const stored = finite(item.value, `${p}.value`);
+    const expected = found.value * factor;
+    if (Math.abs(expected - stored) > Math.max(1e-6, Math.abs(expected) * 1e-9)) fail(`${p}: ${ref} vale ${expected}, non ${stored}`);
+    return { value: stored, fact: ref };
+  };
+  const base = { id, title: text(row.title, `${where}.title`), caveat: text(row.caveat, `${where}.caveat`), note: optionalText(row.note, `${where}.note`), unit };
+  if (row.type === "years") {
+    const series = list(row.series, `${where}.series`, true).map((raw, i) => {
+      const s = record(raw, `${where}.series[${i}]`);
+      if (s.role !== "previsto" && s.role !== "osservato") fail(`${where}.series[${i}]: ruolo non ammesso`);
+      const role: "previsto" | "osservato" = s.role;
+      const years = new Set<number>();
+      const points = list(s.points, `${where}.series[${i}].points`, true).map((pt, j) => {
+        const p = `${where}.series[${i}].points[${j}]`;
+        const year = finite(record(pt, p).year, `${p}.year`);
+        if (!Number.isInteger(year) || years.has(year)) fail(`${p}: anno ${year} non valido o ripetuto`);
+        years.add(year);
+        return { year, ...point(pt, p, ROLE_KINDS[role]) };
+      });
+      return { name: text(s.name, `${where}.series[${i}].name`), role, points };
+    });
+    return { ...base, type: "years", series };
+  }
+  if (row.type === "bars") {
+    // The role (forecast or observed) must follow from the kind of the fact, as in role_of() of the ETL.
+    const bar = (raw: unknown, p: string): LeggiChartBar => {
+      const item = record(raw, p);
+      const pt = point(item, p);
+      const expected = ROLE_KINDS.previsto.includes(facts.get(pt.fact)!.kind) ? "previsto" : "osservato";
+      if (item.role !== expected) fail(`${p}: ruolo ${String(item.role)} diverso da ${expected}`);
+      return { label: text(item.label, `${p}.label`), ...pt, role: expected };
+    };
+    const bars = list(row.bars, `${where}.bars`, true).map((raw, i) => bar(raw, `${where}.bars[${i}]`));
+    let total: LeggiChartBar | null = null;
+    if (row.total != null) {
+      total = bar(row.total, `${where}.total`);
+      const sum = bars.reduce((acc, b) => acc + b.value, 0);
+      // Same tolerance as the ETL: half of the last decimal the source writes (0,05 of its unit).
+      const factor = unitScale(facts.get(total.fact)?.unit ?? null)[0];
+      if (Math.abs(sum - total.value) > 0.05 * factor + 1e-6) fail(`${where}: le componenti non tornano col totale ${total.fact}`);
+    }
+    return { ...base, type: "bars", bars, total };
+  }
+  return fail(`${where}: tipo di grafico non ammesso`);
+}
+
 function parseMeasure(value: unknown, path: string): LeggiMeasure {
   const row = record(value, path);
   const id = text(row.id, `${path}.id`);
@@ -235,6 +310,7 @@ function parseMeasure(value: unknown, path: string): LeggiMeasure {
     },
     facts,
     indicators: list(row.indicators ?? [], `${where}.indicators`).map((ind, i) => parseIndicator(ind, `${where}.indicators[${i}]`, byId)),
+    charts: list(row.charts ?? [], `${where}.charts`).map((c, i) => parseChart(c, `${where}.charts[${i}]`, byId)),
     rejected: list(row.rejected ?? [], `${where}.rejected`).map((r, i) => {
       const item = record(r, `${where}.rejected[${i}]`);
       return { claim: text(item.claim, `${where}.rejected[${i}].claim`), source: text(item.source, `${where}.rejected[${i}].source`), why: text(item.why, `${where}.rejected[${i}].why`) };
@@ -282,4 +358,23 @@ export function coverage(measure: LeggiMeasure): CoverageRow[] {
     const present = d.id === "stato" ? true : facts > 0;
     return { id: d.id, label: d.label, status: present ? "presente" : "non-valutato", facts };
   });
+}
+
+export type ChartScale = "mld" | "mln" | "unit";
+
+/** One scale for every value of a chart: billions only if two decimals keep every digit the sources wrote. */
+export function chartScale(values: number[], unit: string): ChartScale {
+  if (unit !== "euro") return "unit";
+  const nonZero = values.filter((v) => v !== 0).map(Math.abs);
+  if (nonZero.length && nonZero.every((v) => v >= 1e9 && Math.abs(Math.round(v / 1e7) - v / 1e7) < 1e-6)) return "mld";
+  return nonZero.length && nonZero.every((v) => v >= 1e6) ? "mln" : "unit";
+}
+
+/** Amount for chart labels, tooltips and tables: short, but never fewer digits than the source wrote. */
+export function chartAmount(value: number, unit: string, scale: ChartScale = chartScale([value], unit)): string {
+  const format = (n: number) => n.toLocaleString("it-IT", { maximumFractionDigits: 2, useGrouping: "always" });
+  if (unit !== "euro") return `${format(value)} ${unit}`;
+  if (scale === "mld") return `${format(value / 1e9)} mld €`;
+  if (scale === "mln") return `${format(value / 1e6)} mln €`;
+  return `${format(value)} €`;
 }

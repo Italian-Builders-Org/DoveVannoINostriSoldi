@@ -109,6 +109,34 @@ try {
         const inputLinks = await page.$$eval("#superbonus a[href^='#']", (as) => as.map((a) => a.getAttribute("href").slice(1)));
         for (const target of inputLinks) assert.ok(await page.$(`[id="${target}"]`), `ancora rotta ${target}`);
 
+        // Charts: every point is a verified fact of the page, missing stays missing, a forecast never looks observed.
+        await page.waitForSelector('[data-chart="rdc-previsto-osservato"] svg.recharts-surface');
+        assert.deepEqual(await page.$$eval("[data-chart]", (els) => els.map((el) => el.getAttribute("data-chart"))), [
+          "sb-previsione-detrazione", "rdc-previsto-osservato", "adi-previsto-osservato", "ds-previsto-osservato", "tc-osservato", "ft-componenti-2024", "auu-osservato",
+        ]);
+        const chartRows = (id) => page.$$eval(`[data-chart="${id}"] .chart-data tbody tr`, (trs) => trs.map((tr) => [...tr.children].map((c) => c.textContent.trim())));
+        assert.deepEqual(await chartRows("rdc-previsto-osservato"), [
+          ["2019", "5.894 mln €", "non disponibile"], ["2020", "7.131 mln €", "non disponibile"], ["2021", "7.355 mln €", "8.871 mln €"],
+          ["2022", "7.210 mln €", "8.039 mln €"], ["2023", "non disponibile", "6.688 mln €"],
+        ]);
+        assert.deepEqual(await chartRows("ds-previsto-osservato"), [
+          ["2021", "4.836,5 mln €", "2.994,6 mln €"], ["2022", "5.633,1 mln €", "3.272,3 mln €"], ["2023", "5.719,8 mln €", "3.633,7 mln €"], ["2024", "5.805,5 mln €", "3.748,1 mln €"],
+        ]);
+        const ft = await page.$$eval('[data-chart="ft-componenti-2024"] ol li', (lis) => lis.map((li) => li.textContent));
+        assert.deepEqual(ft, ["IRPEF-1.193,9 mln €", "Imposta sostitutiva del 15%478,8 mln €", "Addizionale regionale-63,7 mln €", "Addizionale comunale-31,5 mln €", "Effetto totale-810,3 mln €"]);
+        const fills = await page.$$eval('[data-chart="sb-previsione-detrazione"] ol li [style]', (els) => els.map((el) => getComputedStyle(el).backgroundColor));
+        assert.notEqual(fills[0], fills[1], "previsione e dato osservato hanno lo stesso colore");
+        const chartLinks = await page.$$eval("#superbonus details a[href^='#'], #reddito-cittadinanza details a[href^='#']", (as) => as.map((a) => a.getAttribute("href").slice(1)));
+        for (const target of chartLinks) assert.ok(await page.$(`[id="${target}"]`), `ancora del grafico rotta ${target}`);
+
+        // Hover on the 2021 bars shows both figures of that year.
+        const bars = await page.$$('[data-chart="rdc-previsto-osservato"] .recharts-bar-rectangle');
+        const first = await bars[2].boundingBox();
+        await page.evaluate((y) => window.scrollBy(0, y - window.innerHeight / 2), first.y);
+        const live = await bars[2].boundingBox();
+        await page.mouse.move(live.x + live.width / 2, live.y + live.height / 2);
+        await page.waitForFunction(() => /2021[\s\S]*Previsto: 7\.355 mln €[\s\S]*Osservato: 8\.871 mln €/u.test(document.querySelector('[data-chart="rdc-previsto-osservato"]').textContent));
+
         // Unique ids across the page.
         const dupes = await page.$$eval("[id]", (els) => {
           const seen = new Map();

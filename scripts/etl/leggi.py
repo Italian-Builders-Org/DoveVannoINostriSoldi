@@ -235,6 +235,83 @@ def indicator(label: str, spec: dict[str, Any], facts: dict[str, dict[str, Any]]
             "caveat": spec["caveat"], "note": spec.get("note")}
 
 
+ROLE_KINDS = {"previsto": ("costo-previsto", "costo-aggiornato"), "osservato": ("costo-osservato",)}
+
+
+def role_of(fact: dict[str, Any]) -> str:
+    """A bar is drawn as a forecast or as an observed figure according to the kind of its fact, never by choice."""
+    return "previsto" if fact["kind"] in ROLE_KINDS["previsto"] else "osservato"
+
+
+def chart(label: str, spec: dict[str, Any], facts: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """A chart draws verified facts of its own measure on one base unit; it never computes new figures."""
+    cid = spec.get("id") or "?"
+    where = f"{label}/grafico {cid}"
+    if not spec.get("title"):
+        raise LeggiError(f"{where}: titolo mancante")
+    if not spec.get("caveat"):
+        raise LeggiError(f"{where}: ogni grafico deve dichiarare un'avvertenza")
+    units: set[str | None] = set()
+
+    def point(ref: str | None) -> tuple[float, dict[str, Any]]:
+        if ref not in facts:
+            raise LeggiError(f"{where}: fatto {ref} inesistente")
+        f = facts[ref]
+        if f["value"] is None:
+            raise LeggiError(f"{where}: fatto {ref} senza valore")
+        factor, base = unit_scale(f["unit"])
+        units.add(base)
+        if len(units) > 1:
+            raise LeggiError(f"{where}: unità diverse nello stesso grafico ({sorted(map(str, units))})")
+        return f["value"] * factor, f
+
+    out: dict[str, Any] = {"id": cid, "type": spec.get("type"), "title": spec["title"], "caveat": spec["caveat"], "note": spec.get("note")}
+    if spec.get("type") == "years":
+        series = []
+        for s in spec.get("series") or []:
+            role = s.get("role")
+            if role not in ROLE_KINDS or not s.get("name"):
+                raise LeggiError(f"{where}: serie senza nome o con ruolo {role!r}")
+            points, years = [], set()
+            for p in s.get("points") or []:
+                year = p.get("year")
+                if not isinstance(year, int) or not 1990 <= year <= 2100 or year in years:
+                    raise LeggiError(f"{where}: anno {year} non valido o ripetuto nella serie {s['name']}")
+                years.add(year)
+                value, f = point(p.get("fact"))
+                if f["kind"] not in ROLE_KINDS[role]:
+                    raise LeggiError(f"{where}: {f['id']} ({f['kind']}) non può stare nella serie {role}")
+                points.append({"year": year, "value": value, "fact": f["id"]})
+            if not points:
+                raise LeggiError(f"{where}: serie {s['name']} vuota")
+            series.append({"name": s["name"], "role": role, "points": sorted(points, key=lambda x: x["year"])})
+        if not series or sum(len(s["points"]) for s in series) < 2:
+            raise LeggiError(f"{where}: servono almeno due punti")
+        out["series"] = series
+    elif spec.get("type") == "bars":
+        bars = []
+        for b in spec.get("bars") or []:
+            if not b.get("label"):
+                raise LeggiError(f"{where}: barra senza etichetta")
+            value, f = point(b.get("fact"))
+            bars.append({"label": b["label"], "value": value, "fact": f["id"], "role": role_of(f)})
+        if len(bars) < 2:
+            raise LeggiError(f"{where}: servono almeno due barre")
+        total = None
+        if spec.get("total"):
+            value, f = point(spec["total"].get("fact"))
+            # Components shown as the parts of a total must add up to it, within the rounding of the source (0,05 units).
+            factor = unit_scale(f["unit"])[0]
+            if abs(sum(b["value"] for b in bars) - value) > 0.05 * factor + 1e-6:
+                raise LeggiError(f"{where}: le componenti non tornano col totale {f['id']}")
+            total = {"label": spec["total"].get("label") or f["label"], "value": value, "fact": f["id"], "role": role_of(f)}
+        out["bars"], out["total"] = bars, total
+    else:
+        raise LeggiError(f"{where}: tipo {spec.get('type')!r} non ammesso")
+    out["unit"] = units.pop()
+    return out
+
+
 def check_summary(label: str, summary: str | None, facts: list[dict[str, Any]]) -> None:
     """The prose may only repeat numbers that a verified fact of the same measure carries (years excepted)."""
     if not summary:
@@ -284,12 +361,15 @@ def measure(spec: dict[str, Any], root: Path) -> dict[str, Any]:
     indicators = [indicator(label, i, facts) for i in spec.get("indicators", [])]
     if len({i["id"] for i in indicators}) != len(indicators):
         raise LeggiError(f"{label}: indicatore duplicato")
+    charts = [chart(label, c, facts) for c in spec.get("charts", [])]
+    if len({c["id"] for c in charts}) != len(charts):
+        raise LeggiError(f"{label}: grafico duplicato")
     for item in spec.get("rejected", []):
         if not all(item.get(k) for k in ("claim", "source", "why")):
             raise LeggiError(f"{label}: fonte scartata senza motivazione")
     return {
         "id": label, "name": spec["name"], "theme": spec.get("theme"), "summary": spec.get("summary"), "law": law,
-        "facts": list(facts.values()), "indicators": indicators, "rejected": spec.get("rejected", []),
+        "facts": list(facts.values()), "indicators": indicators, "charts": charts, "rejected": spec.get("rejected", []),
         "gaps": spec.get("gaps", []), "votes": spec.get("votes", []),
         "sources": [{"id": k, **v} for k, v in sources.items()],
     }

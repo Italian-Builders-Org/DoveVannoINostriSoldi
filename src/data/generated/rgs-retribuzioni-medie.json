@@ -3747,7 +3747,7 @@
       "layoutUrl": "https://contoannuale.rgs.mef.gov.it/ext/Documents/Tracciati.pdf",
       "methodUrl": "https://contoannuale.rgs.mef.gov.it/ext/Documents/LE%20RETRIBUZIONI%20MEDIE.pdf",
       "license": "not-declared",
-      "licenseNote": "Il sito del Conto Annuale non dichiara una licenza per i file scaricabili. Si pubblicano solo medie derivate per gruppo di contratti, senza ridistribuire i file; la base di riuso proposta è l'art. 52, comma 2, CAD, da confermare con i maintainer (issue #825).",
+      "licenseNote": "Il sito del Conto Annuale non dichiara una licenza per i file scaricabili. Si pubblicano solo medie derivate per gruppo di contratti, senza ridistribuire i file; la base di riuso è l'art. 52, comma 2, CAD, scelta con i maintainer nella issue #825.",
       "acquisitionDate": "2026-11-04",
       "years": [
         {

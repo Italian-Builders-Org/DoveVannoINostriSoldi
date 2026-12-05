@@ -1386,7 +1386,7 @@ Retribuzione media annua lorda pro capite di 14 gruppi di contratti
 (magistrature, carriere prefettizia, diplomatica e penitenziaria, forze di
 polizia e armate, vigili del fuoco, e per confronto ministeri, scuola, sanità ed
 enti locali), dai microdati del sito del Conto Annuale. Si pubblicano solo le
-medie derivate; licenza `not-declared`, base di riuso in verifica (#825).
+medie derivate; licenza `not-declared`, base di riuso l'art. 52, comma 2, CAD (#825).
 [Fonte, metodo e limiti](CONTO_ANNUALE.md#retribuzioni-medie-per-gruppo-di-contratti-2007-2024).
 
 ### ISTAT Bes dei territori · Salute

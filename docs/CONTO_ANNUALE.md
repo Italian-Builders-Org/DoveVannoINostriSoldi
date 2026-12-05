@@ -298,6 +298,10 @@ distribuzione DFP `retribuzione` (CC BY 4.0) copre solo il 2017-2020.
 **Metodo.** Il file `RETRIBUZIONE_MEDIA` dà, per ente, contratto e categoria, le
 voci medie pro capite del personale a tempo indeterminato. La media di un gruppo
 le pesa sul personale al 31 dicembre di `OCCUPAZIONE`, sommato sulle qualifiche.
+Il peso conta solo le categorie che hanno una riga in `RETRIBUZIONE_MEDIA`: restano
+fuori, per esempio, i supplenti della scuola, gli allievi e i volontari in ferma
+delle forze armate e di polizia (nel 2024 circa il 25% del personale della
+scuola e meno del 5% negli altri gruppi).
 RGS pesa invece sulle unità annue (mensilità/12), che i file non riportano. Per
 le magistrature, dove il personale è stabile, il risultato coincide con il
 grafico RGS 2015-2024: entro mille euro in ogni anno, e con valori di 138.423 €

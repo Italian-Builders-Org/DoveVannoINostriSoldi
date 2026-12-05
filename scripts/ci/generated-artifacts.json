@@ -56,6 +56,10 @@
     {
       "path": "src/data/generated/per-mille.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/leggi.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     }
   ],
   "artifacts": [
@@ -4150,6 +4154,33 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/per-mille.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su byte e SHA-256 di ogni export ufficiale; frasi della licenza e delle note cercate nel testo; beneficiari e partiti riconciliati con i TOTALE pubblicati per ogni anno; reader fail-closed.",
+      "publication": null
+    },
+    {
+      "id": "leggi",
+      "owner": "Studio Le leggi alla prova dei numeri (issue #945): cifre citate da documenti ufficiali",
+      "files": [
+        "src/data/generated/leggi.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_leggi_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_leggi.py",
+        "tests/etl/test_leggi_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/leggi.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/leggi.py --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/leggi.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Ogni documento è bloccato su byte e SHA-256 e servito da un host istituzionale https; ogni cifra porta la frase esatta del documento (alla pagina indicata) e il numero scritto deve coincidere con il valore salvato; indicatori ricalcolati dai fatti dichiarati con avvertenza obbligatoria; nessun punteggio sintetico; reader fail-closed.",
       "publication": null
     }
   ]

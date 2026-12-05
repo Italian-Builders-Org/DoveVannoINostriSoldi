@@ -72,6 +72,7 @@
     "test:browser:patrimoniale": "node scripts/browser/patrimoniale.mjs",
     "test:browser:costo-magistratura": "node scripts/browser/costo-magistratura.mjs",
     "test:browser:per-mille": "node scripts/browser/per-mille.mjs",
+    "test:browser:leggi": "node scripts/browser/leggi.mjs",
     "test:browser:rapporti-mobilita": "node scripts/browser/rapporti-mobilita.mjs",
     "test:browser:ex-ilva": "node scripts/browser/ex-ilva.mjs",
     "test:browser:manovra-2027": "node scripts/browser/manovra-2027.mjs",

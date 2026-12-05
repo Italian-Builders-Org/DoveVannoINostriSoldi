@@ -1,0 +1,905 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "rgs-retribuzioni-medie",
+  "period": {
+    "from": 2007,
+    "to": 2024
+  },
+  "source": {
+    "owner": "MEF – Ragioneria Generale dello Stato, Conto Annuale (IGOP)",
+    "landingUrl": "https://contoannuale.rgs.mef.gov.it/web/sicosito/download",
+    "layoutUrl": "https://contoannuale.rgs.mef.gov.it/ext/Documents/Tracciati.pdf",
+    "methodUrl": "https://contoannuale.rgs.mef.gov.it/ext/Documents/LE%20RETRIBUZIONI%20MEDIE.pdf",
+    "licenseId": "not-declared",
+    "licenseNote": "Il sito del Conto Annuale non dichiara una licenza per i file scaricabili. Si pubblicano solo medie derivate per gruppo di contratti, senza ridistribuire i file; la base di riuso è l'art. 52, comma 2, CAD, scelta con i maintainer nella issue #825.",
+    "acquisition": {
+      "acquiredAt": "2026-11-04",
+      "checkedAt": "2026-11-04",
+      "note": "Gli zip 2010-2013 e 2017-2018 contengono a loro volta Dati.zip e Anagrafiche.zip; nel 2017 OCCUPAZIONE compare due volte con byte identici e si usa la copia nella cartella 2017Dati/. RGS rivede ogni anno anche le annualità precedenti: un CSV cambiato ferma l'ETL."
+    },
+    "years": [
+      {
+        "year": 2007,
+        "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2007Tutto.zip",
+        "filename": "2007Tutto.zip",
+        "observedZip": {
+          "bytes": 14802339,
+          "sha256": "068fee967f8b75b6ae9f15c2f1d7d28039882dc7bf65d785db4a32c721e97a96"
+        },
+        "numberFormat": "decimal-comma",
+        "members": {
+          "retribuzione": {
+            "path": [
+              "2007/2007Dati/RETRIBUZIONE_MEDIA_2007.CSV"
+            ],
+            "bytes": 1908176,
+            "sha256": "39c89a30508669fb35ddd901604d8d895d89f185bfe62df72f8eef36919aadf1",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "occupazione": {
+            "path": [
+              "2007/2007Dati/OCCUPAZIONE_2007.CSV"
+            ],
+            "bytes": 3805714,
+            "sha256": "367a32957636974d4b0b8cc970ca2b9d71d24513ba638dd6f55b477d85d2df3b",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "contratti": {
+            "path": [
+              "2007/2007Anagrafiche/CompartoContratto_2007.csv"
+            ],
+            "bytes": 2684,
+            "sha256": "62d37f998123f875d004abf92635bbbbcf23e7312fb2879201ec445e0b6774a7",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          }
+        }
+      },
+      {
+        "year": 2008,
+        "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2008Tutto.zip",
+        "filename": "2008Tutto.zip",
+        "observedZip": {
+          "bytes": 16119197,
+          "sha256": "e7f0f7624f15d9181556a27342331dab3ed59fe90a894d522d9b2bf076d430b7"
+        },
+        "numberFormat": "decimal-comma",
+        "members": {
+          "retribuzione": {
+            "path": [
+              "2008/2008Dati/RETRIBUZIONE_MEDIA_2008.CSV"
+            ],
+            "bytes": 1917775,
+            "sha256": "bf581fc7ecca3c0e7fa59f428ea665368d261fa96a92e693c526f89f251a00ba",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "occupazione": {
+            "path": [
+              "2008/2008Dati/OCCUPAZIONE_2008.CSV"
+            ],
+            "bytes": 3873407,
+            "sha256": "914f97d98ecf72847ea94919aecb5a3cfcdd29683a054dc269be9dd39f7c88fe",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "contratti": {
+            "path": [
+              "2008/2008Anagrafiche/CompartoContratto_2008.csv"
+            ],
+            "bytes": 2684,
+            "sha256": "32f138866184507daec8005adef28676c9a76d767c1c6593ce591d83b04be1ae",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          }
+        }
+      },
+      {
+        "year": 2009,
+        "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2009Tutto.zip",
+        "filename": "2009Tutto.zip",
+        "observedZip": {
+          "bytes": 15939838,
+          "sha256": "b7ba9a0669fbe5ad0f2ba7719f25e05fce6f13647a8572becde7775556a8cfcd"
+        },
+        "numberFormat": "decimal-comma",
+        "members": {
+          "retribuzione": {
+            "path": [
+              "2009/2009Dati/RETRIBUZIONE_MEDIA_2009.CSV"
+            ],
+            "bytes": 1891675,
+            "sha256": "edc9182f024dd6fd4731292f8d7f54b9d81643193e7dbc4a8085541e24ccbf68",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "occupazione": {
+            "path": [
+              "2009/2009Dati/OCCUPAZIONE_2009.CSV"
+            ],
+            "bytes": 3866609,
+            "sha256": "bf2b8083eb215ddf0b9ec1bf550819fcb19962e0011fe05f90e321b5577b2cfb",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "contratti": {
+            "path": [
+              "2009/2009Anagrafiche/CompartoContratto_2009.csv"
+            ],
+            "bytes": 2684,
+            "sha256": "74fbf1a116705caaed31fb10a8da69eac90e9d2af4d9d483d607ac4f9c853696",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          }
+        }
+      },
+      {
+        "year": 2010,
+        "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2010Tutto.zip",
+        "filename": "2010Tutto.zip",
+        "observedZip": {
+          "bytes": 18903621,
+          "sha256": "8e7dae3ab6ae75eba410a49cc0e10e0b1483bd43e0436430d702b364b2a1f20f"
+        },
+        "numberFormat": "decimal-comma",
+        "members": {
+          "retribuzione": {
+            "path": [
+              "2010Dati.zip",
+              "2010Dati/RETRIBUZIONE_MEDIA_2010.CSV"
+            ],
+            "bytes": 1889522,
+            "sha256": "f7c75367d3afb0aecc47213ef37c4c9837407113ee524e249582a34d2d2df24b",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "occupazione": {
+            "path": [
+              "2010Dati.zip",
+              "2010Dati/OCCUPAZIONE_2010.CSV"
+            ],
+            "bytes": 3866879,
+            "sha256": "7eaef708cfe2b231e04804d4b3ba2e568b8f0a5b61fe1563d22fc30b5d3a4c06",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "contratti": {
+            "path": [
+              "2010Anagrafiche.zip",
+              "2010Anagrafiche/CompartoContratto_2010.CSV"
+            ],
+            "bytes": 4457,
+            "sha256": "252c1160d7f313bdc77e312f5ca8bbdcfbf8b6cc7f93de471ece4cb56f5fb590",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          }
+        }
+      },
+      {
+        "year": 2011,
+        "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2011Tutto.zip",
+        "filename": "2011Tutto.zip",
+        "observedZip": {
+          "bytes": 18997760,
+          "sha256": "063690142dc197ac76b5cf325f6464e32ee3922ab8f4b1f1b6854e69045969f4"
+        },
+        "numberFormat": "decimal-comma",
+        "members": {
+          "retribuzione": {
+            "path": [
+              "2011Dati.zip",
+              "2011Dati/RETRIBUZIONE_MEDIA_2011.CSV"
+            ],
+            "bytes": 1910883,
+            "sha256": "edf60ab5331b784c5955edbb82913a1a77b2439a919eb83fda146a59e574299f",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "occupazione": {
+            "path": [
+              "2011Dati.zip",
+              "2011Dati/OCCUPAZIONE_2011.CSV"
+            ],
+            "bytes": 3863017,
+            "sha256": "d3c6868cb476f84df8cb4cb1331a6695712ad0257215b725a5ca06472be68523",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "contratti": {
+            "path": [
+              "2011Anagrafiche.zip",
+              "2011Anagrafiche/CompartoContratto_2011.CSV"
+            ],
+            "bytes": 4437,
+            "sha256": "cd2483a0702c199c3b30b032b7a2031c933bf3054669c5928940d56cf8a4ef08",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          }
+        }
+      },
+      {
+        "year": 2012,
+        "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2012Tutto.zip",
+        "filename": "2012Tutto.zip",
+        "observedZip": {
+          "bytes": 18454517,
+          "sha256": "f79cc0927911dbd609216fe243857dced39ddc58dacaf79e96fa7987cadcb508"
+        },
+        "numberFormat": "decimal-comma",
+        "members": {
+          "retribuzione": {
+            "path": [
+              "2012Dati.zip",
+              "2012Dati/RETRIBUZIONE_MEDIA_2012.CSV"
+            ],
+            "bytes": 1876467,
+            "sha256": "f4060a90f5990f32ac91470a984dd7e3f8568c0e8ca0a56210ac72ff02be5130",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "occupazione": {
+            "path": [
+              "2012Dati.zip",
+              "2012Dati/OCCUPAZIONE_2012.CSV"
+            ],
+            "bytes": 4721842,
+            "sha256": "5a1d64149e4de0bc2154781f29c1fac133a5e9865df2cbf35331066610e1c2de",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "contratti": {
+            "path": [
+              "2012Anagrafiche.zip",
+              "2012Anagrafiche/CompartoContratto_2012.CSV"
+            ],
+            "bytes": 4437,
+            "sha256": "1cc440624d683f438bf7df773630991313ac4bea5ffb35e0643adf504b32c92e",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          }
+        }
+      },
+      {
+        "year": 2013,
+        "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2013Tutto.zip",
+        "filename": "2013Tutto.zip",
+        "observedZip": {
+          "bytes": 18119422,
+          "sha256": "1761552022e9617c278c440db88c95199b6bec955c9772acc65fb3c3931d4f32"
+        },
+        "numberFormat": "decimal-comma",
+        "members": {
+          "retribuzione": {
+            "path": [
+              "2013Dati.zip",
+              "2013Dati/RETRIBUZIONE_MEDIA_2013.CSV"
+            ],
+            "bytes": 1886272,
+            "sha256": "1fc1e17929ca5a112b10d1f3672833442b11f0e2863135998c254e53bf9037b1",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "occupazione": {
+            "path": [
+              "2013Dati.zip",
+              "2013Dati/OCCUPAZIONE_2013.CSV"
+            ],
+            "bytes": 3804426,
+            "sha256": "817ece417a33370d9006dd0feb1a064fa78c76df9fc8c12047883331903803c6",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "contratti": {
+            "path": [
+              "2013Anagrafiche.zip",
+              "2013Anagrafiche/CompartoContratto_2013.CSV"
+            ],
+            "bytes": 4437,
+            "sha256": "8ab26bcb2bc34a09cd1f5e0252b8c8aec0777865b098ae5a96909b1502506893",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          }
+        }
+      },
+      {
+        "year": 2014,
+        "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2014Tutto.zip",
+        "filename": "2014Tutto.zip",
+        "observedZip": {
+          "bytes": 22393535,
+          "sha256": "05dd80985836bf20e6fe1471ea8a07463d7bb7ff64e5b202c0dcddb8ff84a094"
+        },
+        "numberFormat": "integer",
+        "members": {
+          "retribuzione": {
+            "path": [
+              "2014Tutto/2014Dati/RETRIBUZIONE_MEDIA_2014.csv"
+            ],
+            "bytes": 2129721,
+            "sha256": "a5931e4c63d3b39a8c48e666cbf049b7af0cbd02b7a9c2259c1059f1404cd785",
+            "encoding": "cp1252",
+            "delimiter": ","
+          },
+          "occupazione": {
+            "path": [
+              "2014Tutto/2014Dati/OCCUPAZIONE_2014.csv"
+            ],
+            "bytes": 5947516,
+            "sha256": "be03db3ca613a1a882916d07915cf788956f098111e1b5d5fdcd9de80f385314",
+            "encoding": "utf-8",
+            "delimiter": ","
+          },
+          "contratti": {
+            "path": [
+              "2014Tutto/2014Anagrafiche/CompartoContratto_2014.csv"
+            ],
+            "bytes": 2670,
+            "sha256": "4de721f909ccdea231ce3232e771397ce2488c1b95e8c136c151effeca827644",
+            "encoding": "utf-8",
+            "delimiter": "|"
+          }
+        }
+      },
+      {
+        "year": 2015,
+        "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2015Tutto.zip",
+        "filename": "2015Tutto.zip",
+        "observedZip": {
+          "bytes": 19993822,
+          "sha256": "ae99d6c52a53486051a68f2eb508d9d9e35d6bb39b033a658859ed4966127cf5"
+        },
+        "numberFormat": "integer",
+        "members": {
+          "retribuzione": {
+            "path": [
+              "2015Tutto/2015Dati/RETRIBUZIONE_MEDIA_2015.csv"
+            ],
+            "bytes": 2089991,
+            "sha256": "bcdf8bd341b407c90f3c3327e499e6b399b9c7435fdbdd2dc0b4ccc41a8ab4da",
+            "encoding": "cp1252",
+            "delimiter": ","
+          },
+          "occupazione": {
+            "path": [
+              "2015Tutto/2015Dati/OCCUPAZIONE_2015.csv"
+            ],
+            "bytes": 5847255,
+            "sha256": "b47b85bc725906b2184ecd1646af8854cbbf9aa26dd142293b33c67058acbada",
+            "encoding": "utf-8",
+            "delimiter": ","
+          },
+          "contratti": {
+            "path": [
+              "2015Tutto/2015Anagrafiche/CompartoContratto_2015.csv"
+            ],
+            "bytes": 2670,
+            "sha256": "8c1d5255c7015f23797684fa602d802b6eb14444802b85ef2535f36ebcba4d82",
+            "encoding": "utf-8",
+            "delimiter": "|"
+          }
+        }
+      },
+      {
+        "year": 2016,
+        "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2016Tutto.zip",
+        "filename": "2016Tutto.zip",
+        "observedZip": {
+          "bytes": 19842569,
+          "sha256": "e9c1a689a4800a07ac3871f8e3efcbd6e50313d1198078b5d8579a69cd55e175"
+        },
+        "numberFormat": "integer",
+        "members": {
+          "retribuzione": {
+            "path": [
+              "2016Tutto/2016Dati/RETRIBUZIONE_MEDIA_2016.csv"
+            ],
+            "bytes": 2031566,
+            "sha256": "2387558222e0db06851b720e329b714a02b0526929a35a53635104561cce90f1",
+            "encoding": "cp1252",
+            "delimiter": ","
+          },
+          "occupazione": {
+            "path": [
+              "2016Tutto/2016Dati/OCCUPAZIONE_2016.csv"
+            ],
+            "bytes": 5698218,
+            "sha256": "1902cbae88e842859946947cb48420c02309362e818c1c74c3c57b17c6852f61",
+            "encoding": "utf-8",
+            "delimiter": ","
+          },
+          "contratti": {
+            "path": [
+              "2016Tutto/2016Anagrafiche/CompartoContratto_2016.csv"
+            ],
+            "bytes": 2594,
+            "sha256": "fe9cf62e4472aa0895cf68940bef521508c2fe6ef1d74087cf70da195e266e02",
+            "encoding": "utf-8",
+            "delimiter": ","
+          }
+        }
+      },
+      {
+        "year": 2017,
+        "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2017Tutto.zip",
+        "filename": "2017Tutto.zip",
+        "observedZip": {
+          "bytes": 17603158,
+          "sha256": "b974731d327f6840df726a07242c0be3f008efa22e4a6820bac090bcf9818573"
+        },
+        "numberFormat": "decimal-comma",
+        "members": {
+          "retribuzione": {
+            "path": [
+              "2017Dati.zip",
+              "2017Dati/RETRIBUZIONE_MEDIA_2017.CSV"
+            ],
+            "bytes": 1753789,
+            "sha256": "2faf167eb070bd4a7f94103d5b8325c59597e4edc7aa846d67af7a7a774213a9",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "occupazione": {
+            "path": [
+              "2017Dati.zip",
+              "2017Dati/OCCUPAZIONE_2017.csv"
+            ],
+            "bytes": 3480574,
+            "sha256": "c6e60fc3be232d0faf1c39d0cc10d9491bc5cc190a1f088b96a6d0bcf0043ce3",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "contratti": {
+            "path": [
+              "2017Anagrafiche.zip",
+              "2017Anagrafiche/CompartoContratto_2017.CSV"
+            ],
+            "bytes": 4397,
+            "sha256": "c830db5734cd5d3bcca9efa005b191b7c98dea8a20fa5240b4d9462d720f3413",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          }
+        }
+      },
+      {
+        "year": 2018,
+        "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2018Tutto.zip",
+        "filename": "2018Tutto.zip",
+        "observedZip": {
+          "bytes": 17704529,
+          "sha256": "8cad8ed8381f2cec25404b24fd1f032dd5a9e07e31d7525a594cdb9f38e0e519"
+        },
+        "numberFormat": "decimal-comma",
+        "members": {
+          "retribuzione": {
+            "path": [
+              "2018Dati.zip",
+              "2018Dati/RETRIBUZIONE_MEDIA_2018.CSV"
+            ],
+            "bytes": 1736534,
+            "sha256": "074c4a19eebe52a1f34f899a3be1cf775a469a064f8b5e39c255b04502026a9a",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "occupazione": {
+            "path": [
+              "2018Dati.zip",
+              "2018Dati/OCCUPAZIONE_2018.CSV"
+            ],
+            "bytes": 3364685,
+            "sha256": "32915b81360e36e239d75b5dd3c302c539e76fa83c60ba62b0202da5e4cfc943",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "contratti": {
+            "path": [
+              "2018Anagrafiche.zip",
+              "2018Anagrafiche/CompartoContratto_2018.CSV"
+            ],
+            "bytes": 4307,
+            "sha256": "dd108073b1b0257030fb91bbef3d786d51aac5a60b26e32f24b4bf28bfdb29aa",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          }
+        }
+      },
+      {
+        "year": 2019,
+        "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2019Tutto.zip",
+        "filename": "2019Tutto.zip",
+        "observedZip": {
+          "bytes": 17969417,
+          "sha256": "8708ead04dead24838740f7a45ed8a465a960a7729e26366a5a64cbbbb194dcd"
+        },
+        "numberFormat": "decimal-comma",
+        "members": {
+          "retribuzione": {
+            "path": [
+              "2019Tutto/2019/2019Dati/RETRIBUZIONE_MEDIA_2019.CSV"
+            ],
+            "bytes": 1740677,
+            "sha256": "50a8bb2b77fca7c131e1481bd31b3c2a121e6591723b74a60e8fabdd264c251e",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "occupazione": {
+            "path": [
+              "2019Tutto/2019/2019Dati/OCCUPAZIONE_2019.CSV"
+            ],
+            "bytes": 3510397,
+            "sha256": "83442ea4de9d57a941201dd69bcba9fd3d7c208886934d0349aff2be6c7a140d",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "contratti": {
+            "path": [
+              "2019Tutto/2019/2019Anagrafiche/CompartoContratto_2019.CSV"
+            ],
+            "bytes": 4307,
+            "sha256": "78568ed755edaa3ba7bda96cc3fb1de7d4065bb78b7a16a180216bf19ca0b43a",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          }
+        }
+      },
+      {
+        "year": 2020,
+        "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2020Tutto.zip",
+        "filename": "2020Tutto.zip",
+        "observedZip": {
+          "bytes": 21579183,
+          "sha256": "adaf9b2d048168e0567ac2dfceb45760443215ea8ecdaad6cd3c2d6ee6c9af91"
+        },
+        "numberFormat": "decimal-comma",
+        "members": {
+          "retribuzione": {
+            "path": [
+              "2020Dati/RETRIBUZIONE_MEDIA_2020.CSV"
+            ],
+            "bytes": 1713775,
+            "sha256": "59887d3b7faaeae7ca1f387538783403267a62c5032a9dcb45f9b964ed9d9288",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "occupazione": {
+            "path": [
+              "2020Dati/OCCUPAZIONE_2020.CSV"
+            ],
+            "bytes": 3507781,
+            "sha256": "2fe1ddb934763d8eebbe8ef24e8cdabd9a49c8889ab949ea9d916fc09404c88e",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "contratti": {
+            "path": [
+              "2020Anagrafiche/CompartoContratto_2020.CSV"
+            ],
+            "bytes": 4390,
+            "sha256": "f3cedf9df98e3c7667430d2063820cf1307fda6d3d40455458003b8efeded875",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          }
+        }
+      },
+      {
+        "year": 2021,
+        "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2021Tutto.zip",
+        "filename": "2021Tutto.zip",
+        "observedZip": {
+          "bytes": 21661815,
+          "sha256": "55de0ac552d3500afb366929b7f9377488f3d5c474e0dace380a5869e9e43d1d"
+        },
+        "numberFormat": "decimal-comma",
+        "members": {
+          "retribuzione": {
+            "path": [
+              "2021Tutto/2021Dati/RETRIBUZIONE_MEDIA_2021.CSV"
+            ],
+            "bytes": 1727147,
+            "sha256": "dcc5cebc52b9e7a99e39986e795cfad2e2bac67717c5bafce6d38a7868b06b99",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "occupazione": {
+            "path": [
+              "2021Tutto/2021Dati/OCCUPAZIONE_2021.CSV"
+            ],
+            "bytes": 3535987,
+            "sha256": "f19269eb6c22c869f4817a1a11a0299aa19cab7464e73073576ba9118689ee7b",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "contratti": {
+            "path": [
+              "2021Tutto/2021Anagrafiche/CompartoContratto_2021.CSV"
+            ],
+            "bytes": 4406,
+            "sha256": "b976c00797a6b36101052cfe80c15090ce9a08e824f433238ff2b7c1f7eba826",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          }
+        }
+      },
+      {
+        "year": 2022,
+        "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2022Tutto.zip",
+        "filename": "2022Tutto.zip",
+        "observedZip": {
+          "bytes": 19400929,
+          "sha256": "54ea39d5c86b7df7d3fb7def8872d5d9752fd226cc825024c77d22d8c530413e"
+        },
+        "numberFormat": "decimal-comma",
+        "members": {
+          "retribuzione": {
+            "path": [
+              "2022Dati/RETRIBUZIONE_MEDIA_2022.CSV"
+            ],
+            "bytes": 1735893,
+            "sha256": "f277aea6fdc5ecaa3fb8f9e2de52c7843924c2d85bddcaa78f3a2f89258f5131",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "occupazione": {
+            "path": [
+              "2022Dati/OCCUPAZIONE_2022.CSV"
+            ],
+            "bytes": 3547322,
+            "sha256": "2257f85065b69fa0ee63c3b979fb936e0ee1d666d791f2e30490878f4fb4215f",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "contratti": {
+            "path": [
+              "2022Anagrafiche/CompartoContratto_2022.CSV"
+            ],
+            "bytes": 4406,
+            "sha256": "123e341f55e1534c92476aeca58ca43991f48f0b85c0b3e2afa2180c31e874f9",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          }
+        }
+      },
+      {
+        "year": 2023,
+        "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2023Tutto.zip",
+        "filename": "2023Tutto.zip",
+        "observedZip": {
+          "bytes": 14092662,
+          "sha256": "af3461d7b4311b3e3310e2f23afb3f3f2fb458bfa453ea9aadf47f2e2d44aad3"
+        },
+        "numberFormat": "decimal-comma",
+        "members": {
+          "retribuzione": {
+            "path": [
+              "2023Dati/RETRIBUZIONE_MEDIA_2023.CSV"
+            ],
+            "bytes": 1784535,
+            "sha256": "6b1921a25ec9745d770d166a5d27cb15f5f3c98516638982bf092afeab1c68a8",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "occupazione": {
+            "path": [
+              "2023Dati/OCCUPAZIONE_2023.CSV"
+            ],
+            "bytes": 1890883,
+            "sha256": "6873a459383308f019ef2dfd7883344cf53c70b4f1bea433781049a57550e2cd",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "contratti": {
+            "path": [
+              "2023Anagrafiche/CompartoContratto_2023.CSV"
+            ],
+            "bytes": 4340,
+            "sha256": "cccf048dbfd2bc32802137d421495c5d53c4c473c06302931d831f9b538a94b3",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          }
+        }
+      },
+      {
+        "year": 2024,
+        "url": "https://contoannuale.rgs.mef.gov.it/ext/CSV/2024Tutto.zip",
+        "filename": "2024Tutto.zip",
+        "observedZip": {
+          "bytes": 14057989,
+          "sha256": "5aa376b11644e07238dd0f4f044519a424f4f791cec1fdca3094b14bfb528d07"
+        },
+        "numberFormat": "decimal-comma",
+        "members": {
+          "retribuzione": {
+            "path": [
+              "2024Dati/RETRIBUZIONE_MEDIA_2024.CSV"
+            ],
+            "bytes": 1808327,
+            "sha256": "7313e54acb0d2964852213b61e5abe5454de7b3b9707004fabd588c3f8c2c691",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "occupazione": {
+            "path": [
+              "2024Dati/OCCUPAZIONE_2024.CSV"
+            ],
+            "bytes": 1839800,
+            "sha256": "ba8b526f49bd7fe2474df33148ec7ee8479d89ea36ace1b44693e8fef0a512a8",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          },
+          "contratti": {
+            "path": [
+              "2024Anagrafiche/CompartoContratto_2024.CSV"
+            ],
+            "bytes": 4434,
+            "sha256": "21928419d43248ebbe0a65af439538557a3cf935d08ba1615ec51351fc0f1c6a",
+            "encoding": "utf-8",
+            "delimiter": ";"
+          }
+        }
+      }
+    ]
+  },
+  "groups": [
+    {
+      "id": "magistratura",
+      "label": "Magistrature e Avvocatura dello Stato",
+      "contracts": [
+        {
+          "code": "MGOR"
+        },
+        {
+          "code": "CSTA"
+        },
+        {
+          "code": "CCON"
+        },
+        {
+          "code": "MAMI"
+        },
+        {
+          "code": "AVST"
+        },
+        {
+          "code": "MTRB",
+          "from": 2024
+        }
+      ]
+    },
+    {
+      "id": "magistratura-ordinaria",
+      "label": "Magistratura ordinaria",
+      "contracts": [
+        {
+          "code": "MGOR"
+        }
+      ]
+    },
+    {
+      "id": "carriera-prefettizia",
+      "label": "Carriera prefettizia",
+      "contracts": [
+        {
+          "code": "CPRE"
+        }
+      ]
+    },
+    {
+      "id": "carriera-diplomatica",
+      "label": "Carriera diplomatica",
+      "contracts": [
+        {
+          "code": "CDIP"
+        }
+      ]
+    },
+    {
+      "id": "carriera-penitenziaria",
+      "label": "Carriera dirigenziale penitenziaria",
+      "contracts": [
+        {
+          "code": "CPEN"
+        }
+      ]
+    },
+    {
+      "id": "corpi-di-polizia",
+      "label": "Corpi di polizia",
+      "contracts": [
+        {
+          "code": "PPSS"
+        },
+        {
+          "code": "CCSS"
+        },
+        {
+          "code": "GGFF"
+        },
+        {
+          "code": "PPEN"
+        }
+      ]
+    },
+    {
+      "id": "forze-armate",
+      "label": "Forze armate",
+      "contracts": [
+        {
+          "code": "EEII"
+        },
+        {
+          "code": "MMAA"
+        },
+        {
+          "code": "AAMM"
+        },
+        {
+          "code": "CPOR"
+        }
+      ]
+    },
+    {
+      "id": "vigili-del-fuoco",
+      "label": "Vigili del fuoco",
+      "contracts": [
+        {
+          "code": "VVFF"
+        }
+      ]
+    },
+    {
+      "id": "autorita-indipendenti",
+      "label": "Autorità indipendenti",
+      "contracts": [
+        {
+          "code": "AUIN"
+        }
+      ]
+    },
+    {
+      "id": "presidenza-consiglio",
+      "label": "Presidenza del Consiglio dei ministri",
+      "contracts": [
+        {
+          "code": "PCMD"
+        }
+      ]
+    },
+    {
+      "id": "ministeri",
+      "label": "Ministeri",
+      "contracts": [
+        {
+          "code": "MNST"
+        }
+      ]
+    },
+    {
+      "id": "scuola",
+      "label": "Scuola",
+      "contracts": [
+        {
+          "code": "SCLA"
+        }
+      ]
+    },
+    {
+      "id": "servizio-sanitario",
+      "label": "Servizio sanitario nazionale",
+      "contracts": [
+        {
+          "code": "SSNA"
+        }
+      ]
+    },
+    {
+      "id": "regioni-autonomie-locali",
+      "label": "Regioni e autonomie locali",
+      "contracts": [
+        {
+          "code": "RALN"
+        }
+      ]
+    }
+  ]
+}

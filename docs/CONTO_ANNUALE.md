@@ -15,7 +15,9 @@ La frequenza dichiarata dal catalogo è annuale; l'aggiornamento DVNS è manuale
 Il download diretto dal sito del Conto Annuale RGS (export 2024), pur
 accessibile, non è incluso: non è stata trovata una licenza esplicita
 applicabile a quella distribuzione. La licenza DFP non viene estesa ad altri
-export. È un canale diverso dal catalogo RGS OpenBDAP, le cui pagine dichiarano
+export. Da quei file vengono solo le medie per gruppo di contratti descritte
+[più sotto](#retribuzioni-medie-per-gruppo-di-contratti-2007-2024), senza
+ridistribuirli. È un canale diverso dal catalogo RGS OpenBDAP, le cui pagine dichiarano
 CC BY 3.0: da lì vengono la serie per tipo di istituzione 2010–2024 e quella
 per singola istituzione descritte più sotto
 ([per tipo](#occupazione-per-tipo-di-istituzione-2010-2024),
@@ -287,9 +289,10 @@ retribuzioni pubbliche con l'indennità dei parlamentari (#825).
 del sito del Conto Annuale (`https://contoannuale.rgs.mef.gov.it/ext/CSV/<anno>Tutto.zip`),
 che non dichiarano una licenza: per questo lo stato è `not-declared`. Non si
 ridistribuiscono i file: entrano nel repository solo le medie per gruppo. La base
-di riuso proposta, l'art. 52, comma 2, CAD come in
-[CONTRIBUTI_E_DESTINAZIONI_IRPEF.md](CONTRIBUTI_E_DESTINAZIONI_IRPEF.md), è in
-attesa di conferma su #825. OpenBDAP non pubblica serie retributive, e la
+di riuso è l'art. 52, comma 2, CAD, come in
+[CONTRIBUTI_E_DESTINAZIONI_IRPEF.md](CONTRIBUTI_E_DESTINAZIONI_IRPEF.md): la
+scelta è stata presa su #825 il 5 dicembre 2026. Se la RGS dichiarerà una
+licenza, si potranno valutare anche i microdati. OpenBDAP non pubblica serie retributive, e la
 distribuzione DFP `retribuzione` (CC BY 4.0) copre solo il 2017-2020.
 
 **Metodo.** Il file `RETRIBUZIONE_MEDIA` dà, per ente, contratto e categoria, le

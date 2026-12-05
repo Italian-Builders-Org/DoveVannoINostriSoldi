@@ -68,7 +68,7 @@ export function LeggiChartView({ chart }: { chart: LeggiChart }) {
                 }}
               />
               {chart.series.map((s) => (
-                <Bar key={s.role} dataKey={s.role} name={s.name} fill={FILL[s.role]} maxBarSize={28} radius={[2, 2, 0, 0]} />
+                <Bar key={s.role} dataKey={s.role} name={s.name} fill={FILL[s.role]} maxBarSize={28} />
               ))}
             </BarChart>
           </ResponsiveContainer>

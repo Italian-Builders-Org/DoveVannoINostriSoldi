@@ -84,6 +84,14 @@ function Source({ fact }: { fact: LeggiFact }) {
 const anchor = (measure: string, fact: string) => `fatto-${measure}-${fact}`;
 
 /** The quote with the number we use marked, so a row of a table reads unambiguously. */
+// Text extracted from a PDF or CSV table keeps only the cells of the row: it is verbatim but reads like
+// a list of numbers, so the reader is told it is a table row and not a sentence.
+function isTableRow(text: string): boolean {
+  const tokens = text.split(/[\s;,"]+/u).filter(Boolean);
+  const numeric = tokens.filter((t) => /^[-\u2013]?\d[\d.,]*%?$|^-$/u.test(t)).length;
+  return numeric >= 3 && numeric / tokens.length >= 0.4;
+}
+
 function Quote({ fact }: { fact: LeggiFact }) {
   const text = fact.quote ?? "";
   const at = fact.value === null ? -1 : text.indexOf(fact.valueText);
@@ -114,6 +122,7 @@ function Fact({ fact, measure }: { fact: LeggiFact; measure: string }) {
       {fact.quote ? (
         <blockquote className={styles.quote}>
           <p>
+            {isTableRow(fact.quote) ? <span className={styles.rowLabel}>Riga della tabella: </span> : null}
             «<Quote fact={fact} />»
           </p>
           <cite>

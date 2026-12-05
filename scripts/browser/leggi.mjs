@@ -96,6 +96,11 @@ try {
         const mark = await page.$eval("#reddito-cittadinanza mark", (el) => el.textContent);
         assert.match(mark, /\d/u, "la cifra citata non è evidenziata nella frase");
 
+        // A table row extracted from a PDF is labelled as such; a sentence is not.
+        const flatQuotes = await page.$$eval("#flat-tax-incrementale blockquote p", (ps) => ps.map((p) => p.textContent));
+        assert.ok(flatQuotes.some((q) => /^Riga della tabella: «Totale 0 -810,3 7,3 0»$/u.test(q)), "riga di tabella senza etichetta");
+        assert.ok(flatQuotes.some((q) => /^«Le finalità della norma/u.test(q)), "una frase marcata come riga di tabella");
+
         // A DVNS indicator states its inputs and caveat and links them.
         const sb = await page.$eval("#superbonus", (el) => el.innerText);
         assert.match(sb, /91,7 miliardi di euro/u);

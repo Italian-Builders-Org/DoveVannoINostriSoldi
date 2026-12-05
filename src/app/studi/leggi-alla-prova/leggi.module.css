@@ -46,7 +46,7 @@
 .toc { margin-top: 1rem; padding: 1rem 1.2rem; background: var(--color-surface); max-width: 70ch; }
 .toc ol { margin: .4rem 0 0; padding-left: 1.4rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); column-gap: 2.4rem; }
 .toc li { margin-block: .35rem; padding-left: .2rem; }
-.toc a { display: inline-block; min-height: 24px; }
+.toc a { display: block; min-height: 24px; width: fit-content; }
 
 .lawBox { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .9rem; font-size: var(--text-md); max-width: 90ch; }
 .status { display: inline-block; padding: .15rem .55rem; font-size: var(--text-sm); font-weight: 600; border: 1px solid var(--color-text); }
@@ -87,3 +87,4 @@
 .group .details { max-width: none; }
 .group .details .facts { margin-top: .6rem; }
 .quote mark { background: color-mix(in srgb, var(--color-accent) 18%, transparent); color: inherit; padding: 0 .15em; font-weight: 600; }
+.rowLabel { font-style: normal; font-weight: 600; color: var(--color-neutral-600); }

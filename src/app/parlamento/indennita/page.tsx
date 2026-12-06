@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { getDeputiesVsWagesComparison } from "@/lib/deputati-indennita-salari";
 
-import { IndemnityWagesChart } from "./indemnity-wages-chart";
+import { IndemnityWagesChart, type IndexChartLine } from "./indemnity-wages-chart";
 import styles from "./indennita.module.css";
 
 export const metadata: Metadata = {
@@ -33,6 +33,27 @@ const NATURE = {
   withholding: "Trattenuta",
 } as const;
 
+const INDEMNITY_LINE = { label: "Indennità lorda dei deputati", color: "var(--chart-primary)", isMain: true } as const;
+const PRICES_LINE: IndexChartLine = { key: "prices", label: "Prezzi al consumo (FOI)", color: "var(--chart-tertiary)", dash: "2 4" };
+
+const WAGES_SERIES = {
+  nominal: [
+    { ...INDEMNITY_LINE, key: "indemnityNominal" },
+    { key: "contractualNominal", label: "Retribuzioni contrattuali dei dipendenti", color: "var(--chart-category-amber)", dash: "6 4" },
+    PRICES_LINE,
+  ],
+  real: [
+    { ...INDEMNITY_LINE, key: "indemnityReal" },
+    { key: "contractualReal", label: "Retribuzioni contrattuali dei dipendenti", color: "var(--chart-category-amber)", dash: "6 4" },
+  ],
+};
+
+const TOP_STYLES = {
+  magistratura: { color: "var(--chart-category-amber)", dash: "6 4" },
+  "carriera-prefettizia": { color: "var(--chart-category-teal)", dash: "4 2" },
+  "carriera-diplomatica": { color: "var(--chart-category-magenta)", dash: "8 3 2 3" },
+} as const;
+
 function stepStart(step: { fromYear: number | null; fromDate: string | null }): string {
   if (step.fromDate) {
     const [year, month, day] = step.fromDate.split("-");
@@ -44,6 +65,22 @@ function stepStart(step: { fromYear: number | null; fromDate: string | null }): 
 export default function DeputiesIndemnityPage() {
   const data = getDeputiesVsWagesComparison();
   const { headline, baseYear, lastYear } = data;
+  const tops = data.publicTops;
+  const topsRows = tops.rows.map((row) => ({
+    year: row.year,
+    prices: row.prices,
+    "indemnity:nominal": row.indemnity.nominal,
+    "indemnity:real": row.indemnity.real,
+    ...Object.fromEntries(tops.groups.flatMap((group) => [
+      [`${group.id}:nominal`, row.groups[group.id].nominal],
+      [`${group.id}:real`, row.groups[group.id].real],
+    ])),
+  }));
+  const topsLines = (mode: "nominal" | "real"): IndexChartLine[] => [
+    { ...INDEMNITY_LINE, key: `indemnity:${mode}` },
+    ...tops.groups.map((group) => ({ key: `${group.id}:${mode}`, label: group.label, ...TOP_STYLES[group.id] })),
+  ];
+  const topsSeries = { nominal: [...topsLines("nominal"), PRICES_LINE], real: topsLines("real") };
   const chartRows = data.rows.map((row) => ({
     year: row.year,
     indemnityNominal: row.indemnityNominal,
@@ -98,7 +135,7 @@ export default function DeputiesIndemnityPage() {
             le retribuzioni dei dipendenti sono l&apos;indice ISTAT delle retribuzioni contrattuali per dipendente di tutta
             l&apos;economia, dirigenti esclusi: non riguardano i parlamentari.
           </p>
-          <IndemnityWagesChart rows={chartRows} baseYear={baseYear} />
+          <IndemnityWagesChart rows={chartRows} baseYear={baseYear} series={WAGES_SERIES} />
         </section>
 
         <section className="panel" aria-labelledby="come-leggere">
@@ -130,6 +167,51 @@ export default function DeputiesIndemnityPage() {
             <li>
               Diaria e rimborsi non sono reddito ma sono denaro pubblico: li mostriamo sotto, separati dall&apos;indennità.
               Il costo complessivo della Camera è nella pagina <Link href="/parlamento">Spese di Camera, Senato e Quirinale</Link>.
+            </li>
+          </ul>
+        </section>
+
+        <section className="panel" aria-labelledby="vertici" data-section="vertici">
+          <h2 id="vertici" className="panel-title">Indennità e vertici pubblici, dal {tops.baseYear} al {tops.lastYear}</h2>
+          <p className={styles.lede}>
+            L&apos;indennità dei deputati accanto alle retribuzioni medie di tre gruppi al vertice della pubblica
+            amministrazione, calcolate dal Conto Annuale della Ragioneria Generale dello Stato: magistrature e Avvocatura
+            dello Stato, carriera prefettizia, carriera diplomatica. Tutte le serie partono da 100 nel {tops.baseYear}, il primo
+            anno delle medie della Ragioneria.
+          </p>
+          <IndemnityWagesChart rows={topsRows} baseYear={tops.baseYear} series={topsSeries} />
+          <p className={styles.lede}>
+            In questa sezione anche l&apos;indennità ha base {tops.baseYear}: per questo le sue variazioni non coincidono con quelle
+            dal {baseYear} mostrate sopra.
+          </p>
+          <ul className={styles.points}>
+            <li>
+              L&apos;indennità è un importo mensile fissato dalla Camera, uguale per tutti i deputati; le retribuzioni della
+              Ragioneria sono medie annue lorde per persona. Gli indici confrontano andamenti: gli importi non sono
+              confrontabili tra loro.
+            </li>
+            <li>
+              Una media sale anche quando cambia la composizione del personale, per anzianità, qualifiche o assunzioni
+              bloccate, non solo quando aumentano gli importi.
+            </li>
+            <li>
+              Le variazioni cambiano molto con l&apos;anno di partenza: per questo mostriamo la serie anno per anno e non una
+              sola percentuale.
+            </li>
+            <li>
+              Le medie della carriera diplomatica non comprendono l&apos;indennità di servizio all&apos;estero: la Ragioneria la
+              esclude dal calcolo perché priva di carattere retributivo (
+              <a className="link-external" href={tops.methodUrl} target="_blank" rel="noreferrer">nota metodologica «Le retribuzioni medie»</a>,
+              pagina 2).
+            </li>
+            <li>
+              Le medie sono rilevate per cassa e dal 2017 comprendono anche gli arretrati di anni precedenti: un picco di un
+              solo anno, come quello della carriera prefettizia nel 2022 e nel 2023, può contenerne. La stessa nota avverte
+              che le retribuzioni del 2017 sono «poco confrontabili con quelle degli anni precedenti» (pagine 2, 4 e 7).
+            </li>
+            <li>
+              Le serie stanno vicine per anno, ognuna con la sua fonte: il grafico non dice che una abbia determinato
+              l&apos;altra.
             </li>
           </ul>
         </section>
@@ -231,8 +313,9 @@ export default function DeputiesIndemnityPage() {
               finché non si possono fissare testo e hash della fonte.
             </li>
             <li>
-              Ministri, sottosegretari e vertici della pubblica amministrazione: le serie sono in lavorazione e non
-              usiamo cifre da fonti non acquisite.
+              Ministri e sottosegretari: le serie sono in lavorazione e non usiamo cifre da fonti non acquisite. Dei
+              vertici della pubblica amministrazione ci sono per ora magistrature, carriera prefettizia e carriera
+              diplomatica.
             </li>
             <li>
               L&apos;indennità parte dal 2005 perché la pagina della Camera parte da lì.

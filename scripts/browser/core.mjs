@@ -961,8 +961,42 @@ try {
           `${label}: trattenute non distinte`,
         );
         const sources = await page.$$eval("[data-source] a", (links) => links.map((link) => link.getAttribute("href") ?? ""));
-        assert.equal(sources.length, 5, `${label}: fonti incomplete`);
+        assert.equal(sources.length, 6, `${label}: fonti incomplete`);
         assert.ok(sources.every((href) => href.startsWith("https://")), `${label}: fonte senza https`);
+
+        // Public tops: own 2007 base, three groups, real terms first, no euro amounts side by side.
+        const tops = 'section[data-section="vertici"]';
+        assert.equal(
+          await page.$eval(`${tops} h2`, (element) => element.textContent?.trim()),
+          "Indennità e vertici pubblici, dal 2007 al 2024",
+          `${label}: titolo della sezione sui vertici inatteso`,
+        );
+        await page.waitForSelector(`${tops} [data-chart-mode="real"] svg`);
+        const topsSummary = await page.$eval(`${tops} [data-chart-mode="real"]`, (element) => element.getAttribute("aria-label") ?? "");
+        for (const group of [/al netto dei prezzi/, /magistrature e Avvocatura dello Stato/i, /carriera prefettizia/i, /carriera diplomatica/i]) {
+          assert.match(topsSummary, group, `${label}: descrizione del grafico sui vertici incompleta`);
+        }
+        assert.equal(await page.$$eval(`${tops} .recharts-legend-item`, (items) => items.length), 4, `${label}: legenda dei vertici incompleta`);
+        const topsNominal = await page.$(`${tops} [role="group"] button[aria-pressed="false"]`);
+        await topsNominal.focus();
+        await page.keyboard.press("Enter");
+        await page.waitForSelector(`${tops} [data-chart-mode="nominal"] svg`);
+        assert.equal(
+          (await page.$eval(`${tops} details.chart-data caption`, (element) => element.textContent ?? "")).trim(),
+          "Indici nominali, 2007 = 100",
+          `${label}: tabella dei vertici non aggiornata`,
+        );
+        const topsText = await page.$eval(tops, (element) => element.innerText);
+        assertTextMatches(topsText, /base 2007/, label);
+        assertTextMatches(topsText, /servizio all.estero/, label);
+        assertTextMatches(topsText, /poco confrontabili/, label);
+        assert.doesNotMatch(topsText, /€/, `${label}: importi in euro affiancati nella sezione sui vertici`);
+        const method = await page.$eval(`${tops} a.link-external`, (link) => link.getAttribute("href") ?? "");
+        assert.match(method, /^https:\/\/contoannuale\.rgs\.mef\.gov\.it\//, `${label}: nota metodologica RGS assente`);
+        assert.ok(
+          await page.$eval(`${tops} figure`, (figure) => figure.getBoundingClientRect().right <= document.documentElement.clientWidth + 1),
+          `${label}: il grafico dei vertici esce dalla pagina`,
+        );
 
         const regionFits = await page.$eval("section[aria-labelledby=\"gradini\"] [role=\"region\"]", (region) => region.getBoundingClientRect().right <= document.documentElement.clientWidth + 1);
         assert.ok(regionFits, `${label}: la tabella esce dalla pagina invece di scorrere`);

@@ -12,6 +12,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import re
 import shutil
 import sqlite3
 import tempfile
@@ -36,6 +37,7 @@ REGISTRY = "salute-dispositivi-bdrdm"
 DATASETS = (*SPENDING, REGISTRY)
 DETAIL_PREFIXES = 256
 MAX_TEMP_DB_BYTES = 3_000_000_000
+NON_ASCII_ALNUM = re.compile("[^0-9A-Za-z]")
 
 
 class IndexError(ValueError):
@@ -57,7 +59,7 @@ def sha256_path(path: Path) -> str:
 def normalized_search(*values: str | None) -> str:
     text = " ".join(value or "" for value in values)
     folded = unicodedata.normalize("NFKD", text.upper())
-    return "".join(character for character in folded if character.isascii() and character.isalnum())
+    return NON_ASCII_ALNUM.sub("", folded)
 
 
 def euro_to_cents(raw: str) -> int:
@@ -115,6 +117,7 @@ def prepare_database(path: Path) -> sqlite3.Connection:
         PRAGMA journal_mode=OFF;
         PRAGMA synchronous=OFF;
         PRAGMA temp_store=FILE;
+        PRAGMA cache_size=-65536;
         CREATE TABLE devices (
           ref TEXT PRIMARY KEY, prefix TEXT NOT NULL, type TEXT NOT NULL, number TEXT NOT NULL,
           registry_record_id TEXT, name TEXT, catalog TEXT, maker TEXT, role TEXT,
@@ -127,11 +130,19 @@ def prepare_database(path: Path) -> sqlite3.Connection:
           source_cnd TEXT NOT NULL, cents INTEGER NOT NULL, negative INTEGER NOT NULL, zero INTEGER NOT NULL,
           PRIMARY KEY(dataset, source_row)
         );
+        """
+    )
+    return connection
+
+
+def index_facts(connection: sqlite3.Connection) -> None:
+    # Built after the bulk load: maintaining them row by row during the inserts costs more.
+    connection.executescript(
+        """
         CREATE INDEX facts_ref_idx ON facts(ref, year, region, company, source_row);
         CREATE INDEX facts_scope_idx ON facts(year, region, company);
         """
     )
-    return connection
 
 
 def device_ref(kind: str, number: str) -> str:
@@ -206,12 +217,12 @@ def join_registry(connection: sqlite3.Connection, proof: dict) -> int:
 
 
 def verify_join(connection: sqlite3.Connection, spec: dict) -> None:
+    coverage = {year: values for year, *values in connection.execute(
+        """SELECT f.year,sum(d.registry_record_id IS NOT NULL),sum(d.registry_record_id IS NULL),
+           sum(CASE WHEN d.registry_record_id IS NULL THEN f.cents ELSE 0 END)
+           FROM facts f JOIN devices d ON d.ref=f.ref GROUP BY f.year""")}
     for year in sorted(int(dataset.rsplit("-", 1)[1]) for dataset in SPENDING):
-        matched_rows, unresolved_rows, unresolved_cents = connection.execute(
-            """SELECT sum(d.registry_record_id IS NOT NULL),sum(d.registry_record_id IS NULL),
-               sum(CASE WHEN d.registry_record_id IS NULL THEN f.cents ELSE 0 END)
-               FROM facts f JOIN devices d ON d.ref=f.ref WHERE f.year=?""", (year,),
-        ).fetchone()
+        matched_rows, unresolved_rows, unresolved_cents = coverage.get(year, (None, None, None))
         expected = spec["spendingReleases"][str(year)]["expected"]
         if (matched_rows != expected["matchedRows"] or unresolved_rows != expected["unresolvedRows"]
                 or cents_to_euro(unresolved_cents) != expected["unresolvedEuroExact"]):
@@ -262,6 +273,7 @@ def aggregate_rows(groups: dict, labels_for=None) -> list[dict]:
     BINARY collation, so equal sort keys keep the tie-break of the per-scope queries.
     """
     rows = []
+    cents = []
     for key, values in sorted(groups.items()):
         code, label, role = key if isinstance(key, tuple) else (key, None, None)
         if labels_for:
@@ -276,8 +288,9 @@ def aggregate_rows(groups: dict, labels_for=None) -> list[dict]:
                      "labels": labels, "role": role or None, "rows": values[0],
                      "spending": cents_to_euro(values[1]), "negativeRows": values[2], "zeroRows": values[3],
                      "matchedRows": values[4], "unresolvedRows": values[6]})
-    rows.sort(key=lambda item: (-euro_to_cents(item["spending"].replace(".", ",")), item["label"] or "", item["code"] or ""))
-    return rows
+        cents.append(values[1])
+    order = sorted(range(len(rows)), key=lambda i: (-cents[i], rows[i]["label"] or "", rows[i]["code"] or ""))
+    return [rows[i] for i in order]
 
 
 def scope_payloads(connection: sqlite3.Connection, scopes: list[dict]) -> Iterator[dict]:
@@ -396,15 +409,18 @@ def build_artifacts(connection: sqlite3.Connection, destination: Path, proof: di
                         "scopes": [], "years": {}}
             item["scopes"].append(scope_ids[f"{row[10]}:{row[11]}:{row[12]}"])
             year = str(row[10])
-            summary = item["years"].setdefault(year, {"rows": 0, "spending": "0.00"})
+            # Spending stays in integer cents until the record is stored.
+            summary = item["years"].setdefault(year, {"rows": 0, "spending": 0})
             summary["rows"] += row[13]
-            summary["spending"] = cents_to_euro(euro_to_cents(summary["spending"].replace(".", ",")) + row[14])
+            summary["spending"] += row[14]
         if item is not None:
             store_search_record(connection, item)
         connection.commit()
 
     def store_search_record(connection: sqlite3.Connection, item: dict) -> None:
-        lightweight = {key: item[key] for key in ("schemaVersion", "ref", "type", "number", "searchKey", "scopes", "years")}
+        lightweight = {key: item[key] for key in ("schemaVersion", "ref", "type", "number", "searchKey", "scopes")}
+        lightweight["years"] = {year: {"rows": summary["rows"], "spending": cents_to_euro(summary["spending"])}
+                                for year, summary in item["years"].items()}
         connection.execute("INSERT INTO search_records VALUES (?,?)", (item["ref"], canonical_line(lightweight).decode("utf-8")))
 
     store_search_records()
@@ -519,6 +535,7 @@ def build(destination: Path, *, show_timings: bool = False) -> None:
         connection = phase("prepare database", prepare_database, staging / "index.sqlite")
         try:
             yearly = phase("load spending", load_spending, connection, proof, spec)
+            phase("index facts", index_facts, connection)
             matched = phase("join registry", join_registry, connection, proof)
             phase("verify join", verify_join, connection, spec)
             phase(

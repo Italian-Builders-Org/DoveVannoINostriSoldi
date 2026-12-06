@@ -1,0 +1,247 @@
+{
+  "version": "2026.1",
+  "datasetId": "bilancio-stato",
+  "observedAt": "2026-12-06",
+  "issues": [
+    759,
+    773
+  ],
+  "acquiredAt": {
+    "openbdap": "2026-10-14",
+    "rgs": "2026-12-06"
+  },
+  "note": "I 15 CSV OpenBDAP sono quelli acquisiti per la PR #767 (stessi byte e SHA-256). Il catalogo OpenBDAP era in manutenzione al 2026-12-06: le tavole RGS e la Relazione al Rendiconto 2025 servono da riscontro indipendente.",
+  "artefacts": {
+    "entrate-2011": {
+      "path": ".cache/bilancio-stato/locked/rendiconto-entrate-articolo-2011.csv",
+      "sha256": "439e2a186c43a3b851271f72437e416ea47f55b1781d02740a1490323a86b4f2",
+      "bytes": 1061752,
+      "url": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/d0f41616-f4bc-4a0e-a97b-258db7ead51a.csv",
+      "landingUrl": "https://bdap-opendata.rgs.mef.gov.it/content/2011-rendiconto-pubblicato-elaborabile-entrate-articolo",
+      "trailingSeparator": true
+    },
+    "entrate-2012": {
+      "path": ".cache/bilancio-stato/locked/rendiconto-entrate-articolo-2012.csv",
+      "sha256": "252c87b69c24c33856935c833aa61a834f8d63190e67d181d03e53b5ea26ca16",
+      "bytes": 1095970,
+      "url": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/fe94e8dd-ceda-49ee-a22c-b1780de81af3.csv",
+      "landingUrl": "https://bdap-opendata.rgs.mef.gov.it/content/2012-rendiconto-pubblicato-elaborabile-entrate-articolo",
+      "trailingSeparator": true
+    },
+    "entrate-2013": {
+      "path": ".cache/bilancio-stato/locked/rendiconto-entrate-articolo-2013.csv",
+      "sha256": "9547f22ca746f04b64bf0ac3e0cc7a3fc37a12415c084e92c91bf33eeeba6440",
+      "bytes": 1196884,
+      "url": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/4ef575d1-642e-4bc9-8eb6-056aa8aa8210.csv",
+      "landingUrl": "https://bdap-opendata.rgs.mef.gov.it/content/2013-rendiconto-pubblicato-elaborabile-entrate-articolo",
+      "trailingSeparator": true
+    },
+    "entrate-2014": {
+      "path": ".cache/bilancio-stato/locked/rendiconto-entrate-articolo-2014.csv",
+      "sha256": "2653827d0b964c6ce46194c68855d02efba3a0ced12dabdd4d2641629e559e4f",
+      "bytes": 1240750,
+      "url": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/8dd2e166-d540-4096-acef-13349197e3d4.csv",
+      "landingUrl": "https://bdap-opendata.rgs.mef.gov.it/content/2014-rendiconto-pubblicato-elaborabile-entrate-articolo",
+      "trailingSeparator": true
+    },
+    "entrate-2015": {
+      "path": ".cache/bilancio-stato/locked/rendiconto-entrate-articolo-2015.csv",
+      "sha256": "e8335e43d84c4fff2a083e551b73c2630000f20d20784c8c4c684be4a207ef0d",
+      "bytes": 1294018,
+      "url": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/694013f7-14ca-4f50-87d9-7c7084467c8c.csv",
+      "landingUrl": "https://bdap-opendata.rgs.mef.gov.it/content/2015-rendiconto-pubblicato-elaborabile-entrate-articolo",
+      "trailingSeparator": true
+    },
+    "entrate-2016": {
+      "path": ".cache/bilancio-stato/locked/rendiconto-entrate-articolo-2016.csv",
+      "sha256": "1f60c50c43fafb0b0b87e15eab81431023519b322a5f37db8cd0f09e67da865f",
+      "bytes": 1325494,
+      "url": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/8f87af41-01cc-4341-8d72-1ebfe1caba7e.csv",
+      "landingUrl": "https://bdap-opendata.rgs.mef.gov.it/content/2016-rendiconto-pubblicato-elaborabile-entrate-articolo",
+      "trailingSeparator": true
+    },
+    "entrate-2017": {
+      "path": ".cache/bilancio-stato/locked/rendiconto-entrate-articolo-2017.csv",
+      "sha256": "a2b6c0358499f712c671eee52a6cac3f118b96145c1a3322a44d4040c94749f6",
+      "bytes": 1346103,
+      "url": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/5756f3df-2412-4dba-8c0a-5f37084feb89.csv",
+      "landingUrl": "https://bdap-opendata.rgs.mef.gov.it/content/2017-rendiconto-pubblicato-elaborabile-entrate-articolo",
+      "trailingSeparator": true
+    },
+    "entrate-2018": {
+      "path": ".cache/bilancio-stato/locked/rendiconto-entrate-articolo-2018.csv",
+      "sha256": "4ae84fcf4c2aa4125daf862b386fd53a2574353f3e4eeae636df27d0fae66001",
+      "bytes": 1368066,
+      "url": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/da7992b3-b1b8-4fe7-b2f8-bdbd7961906b.csv",
+      "landingUrl": "https://bdap-opendata.rgs.mef.gov.it/content/2018-rendiconto-pubblicato-elaborabile-entrate-articolo",
+      "trailingSeparator": true
+    },
+    "entrate-2019": {
+      "path": ".cache/bilancio-stato/locked/rendiconto-entrate-articolo-2019.csv",
+      "sha256": "2ac2ee5fa725a9808c7d602928d6812484c746ff83a73a8eb39008d4017051ca",
+      "bytes": 1392979,
+      "url": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/d2cc489f-b834-4d59-88b9-03d21789de3f.csv",
+      "landingUrl": "https://bdap-opendata.rgs.mef.gov.it/content/2019-rendiconto-pubblicato-elaborabile-entrate-articolo",
+      "trailingSeparator": true
+    },
+    "entrate-2020": {
+      "path": ".cache/bilancio-stato/locked/rendiconto-entrate-articolo-2020.csv",
+      "sha256": "98a424dc23c8b08f6c31eecbccba28299a8687e1f8646d2aaf6da6687a22fb49",
+      "bytes": 1406014,
+      "url": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/e41653d2-173b-4b28-8305-ba6047a1f107.csv",
+      "landingUrl": "https://bdap-opendata.rgs.mef.gov.it/content/2020-rendiconto-pubblicato-elaborabile-entrate-articolo",
+      "trailingSeparator": true
+    },
+    "entrate-2021": {
+      "path": ".cache/bilancio-stato/locked/rendiconto-entrate-articolo-2021.csv",
+      "sha256": "abb05d87ac0752a42840ba9fca8d0b942c68f35be872c00ce581a6e36726e5f4",
+      "bytes": 1472815,
+      "url": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/2fa547d2-055c-453a-8b1b-af45f539f913.csv",
+      "landingUrl": "https://bdap-opendata.rgs.mef.gov.it/content/2021-rendiconto-pubblicato-elaborabile-entrate-articolo",
+      "trailingSeparator": true
+    },
+    "entrate-2022": {
+      "path": ".cache/bilancio-stato/locked/rendiconto-entrate-articolo-2022.csv",
+      "sha256": "49afa37aaffb3797e5c01d73e2f9e451436e3456731861123b6ae7afa315ccd5",
+      "bytes": 1510809,
+      "url": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/10e9d980-6c9a-47ed-adf5-6580760a5beb.csv",
+      "landingUrl": "https://bdap-opendata.rgs.mef.gov.it/content/2022-rendiconto-pubblicato-elaborabile-entrate-articolo",
+      "trailingSeparator": true
+    },
+    "entrate-2023": {
+      "path": ".cache/bilancio-stato/locked/rendiconto-entrate-articolo-2023.csv",
+      "sha256": "1c07205b7a3503102218e83d4099ac13cb55515c5c10c5406ef6eadd9bd78ff1",
+      "bytes": 1488506,
+      "url": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/aacd4118-9e09-4a2d-83e4-a1a21f2daaa0.csv",
+      "landingUrl": "https://bdap-opendata.rgs.mef.gov.it/content/2023-rendiconto-pubblicato-elaborabile-entrate-articolo",
+      "trailingSeparator": true
+    },
+    "entrate-2024": {
+      "path": ".cache/bilancio-stato/locked/rendiconto-entrate-articolo-2024.csv",
+      "sha256": "c00d1865ce07c4ad8a25c60ae8820a2d1b5a61cdd7289c0779b429664a6c9e7e",
+      "bytes": 1614403,
+      "url": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/01421b5d-cbdb-4064-868b-bcb50b9f60ce.csv",
+      "landingUrl": "https://bdap-opendata.rgs.mef.gov.it/content/2024-rendiconto-pubblicato-elaborabile-entrate-articolo",
+      "trailingSeparator": false
+    },
+    "entrate-2025": {
+      "path": ".cache/bilancio-stato/locked/rendiconto-entrate-articolo-2025.csv",
+      "sha256": "e0ccc3d4d365f1abc886f59d6b8613b876d803577a9558f530c99c2f051f3e58",
+      "bytes": 1636953,
+      "url": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/6f21b600-3cf9-4b05-90d0-16ceda2974ec.csv",
+      "landingUrl": "https://bdap-opendata.rgs.mef.gov.it/content/2025-rendiconto-pubblicato-elaborabile-entrate-articolo",
+      "trailingSeparator": false
+    },
+    "tavole2024": {
+      "path": ".cache/bilancio-stato/locked/rgs-rendiconto-in-breve-2024-tavole.xlsx",
+      "sha256": "c74e60a8ab202ca4f659b035180a2d4254cfd82ff855f4defab42519c04f27a2",
+      "bytes": 772838,
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Il_Rendiconto_in_breve/2024/Tavole-e-grafici_Rendiconto-in-breve-2024.xlsx"
+    },
+    "relazione2025": {
+      "path": ".cache/bilancio-stato/locked/rgs-relazione-rendiconto-2025.pdf",
+      "sha256": "3b1add49bb0c3a64efe1e7d697405556f391200d359100276fb8beaa0b04c1ee",
+      "bytes": 10382281,
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/relazione_illustrativa/Relazione-al-rendiconto-2025.pdf",
+      "pages": [
+        24,
+        35,
+        41,
+        1490
+      ]
+    }
+  },
+  "entrate": {
+    "firstYear": 2011,
+    "lastYear": 2025,
+    "classificationBreak": 2023,
+    "taxes": [
+      {
+        "id": "irpef",
+        "name": "IRPEF",
+        "label": "Imposta sul reddito delle persone fisiche",
+        "from": 2014
+      },
+      {
+        "id": "iva",
+        "name": "IVA",
+        "label": "Imposta sul valore aggiunto",
+        "from": 2011
+      },
+      {
+        "id": "ires",
+        "name": "IRES",
+        "label": "Imposta sul reddito delle societa'",
+        "from": 2011
+      }
+    ],
+    "compositionYears": [
+      2023,
+      2024,
+      2025
+    ],
+    "anchor2025": {
+      "page": 1490,
+      "accertato": "661.930.284.240,38"
+    }
+  },
+  "spesa": {
+    "reclassifiedYears": [
+      2015,
+      2022,
+      2023,
+      2024
+    ],
+    "seriesYears": [
+      2016,
+      2025
+    ],
+    "anchor2025": {
+      "page": 1490,
+      "impegni": "1.170.928.235.063,00",
+      "pagamentiCompetenza": "1.109.922.837.729,37",
+      "pagamentiResidui": "44.242.622.154,47"
+    },
+    "missions2025": [
+      "Organi costituzionali",
+      "Amm. Gen. e supporto alla rapp. Gen. di Governo",
+      "Relazioni finanziarie con le autonomie territoriali",
+      "L'Italia in Europa e nel mondo",
+      "Difesa e sicurezza del territorio",
+      "Giustizia",
+      "Ordine pubblico e sicurezza",
+      "Soccorso civile",
+      "Agricoltura, politiche agroalimentari e pesca",
+      "Energia e diversificazione delle fonti energetiche",
+      "Competitivita' e sviluppo delle imprese",
+      "Regolazione dei mercati",
+      "Diritto alla mobilita' e sviluppo dei sistemi di trasporto",
+      "Infrastrutture pubbliche e logistica",
+      "Comunicazioni",
+      "Commercio internaz. e intern. zione del sistema prod.",
+      "Ricerca e innovazione",
+      "Svil. stenibile e tutela del territorio e dell'ambiente",
+      "Casa e assetto urbanistico",
+      "Tutela della salute",
+      "Tutela e valorizz. dei beni e attivita' culturali e paesagg.",
+      "Istruzione scolastica",
+      "Istruzione universitaria",
+      "Diritti sociali, politiche sociali e famiglia",
+      "Politiche previdenziali",
+      "Politiche per il lavoro",
+      "Immigrazione, accoglienza e garanzia dei diritti",
+      "Sviluppo e riequilibrio territoriale",
+      "Politiche economico-finanziarie e di bilancio",
+      "Giovani e sport",
+      "Turismo",
+      "Servizi istituzionali e generali delle amm. pubbliche",
+      "Fondi da ripartire",
+      "Debito pubblico"
+    ]
+  },
+  "output": {
+    "path": "src/data/generated/bilancio-stato.json",
+    "bytes": 28863,
+    "sha256": "c6c7e7a1f527d5731ada189c83e02e8a11d1180debd275bdea8d489ce5a244f3"
+  }
+}

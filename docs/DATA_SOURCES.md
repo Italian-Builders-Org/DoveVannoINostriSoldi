@@ -1590,6 +1590,37 @@ Rigenerazione: mettere i file della specifica in `.cache/ex-ilva-ambiente/locked
 ed eseguire `python3 scripts/etl/ex_ilva_ambiente.py --write`; controllo offline
 con `--check`.
 
+### Bilancio dello Stato · entrate per imposta e spesa per missione
+
+Snapshot tipizzato `src/data/generated/bilancio-stato.json` (issue #759 e #773),
+specifica `scripts/etl/specs/bilancio-stato.source.json`. Nessuna pagina propria:
+le entrate dal 2011 estendono la sezione 01 di `/studi/bilancio-stato-2025`, le
+missioni 2015 e 2022-2024 sono una sezione statica di `/stato` che resta visibile
+anche quando OpenBDAP non risponde (`src/components/bilancio-stato/`). Nessuna API,
+nessun dataset MCP. Importi in milioni di euro correnti, solo Stato centrale.
+
+- **Entrate:** Titolo I (entrate tributarie) dei 15 file OpenBDAP «Rendiconto
+  Pubblicato Elaborabile Entrate Articolo» 2011-2025 (CC BY 3.0), gli stessi byte
+  della PR #767. Accertato = «Totale CP», incassato = «Versato CS», previsioni =
+  «Previsioni Definitive CP»: tre misure che non si sommano. Serie IRPEF, IVA e
+  IRES solo per gli anni con la stessa etichetta della tipologia (IRPEF dal 2014);
+  dal 2023 le tipologie sono ricodificate e la composizione parte da quell'anno.
+- **Spesa:** 34 missioni per 2015 e 2022-2024 dalle tavole A.7 e A.8 del
+  Rendiconto in breve 2024, riclassificate dalla RGS sul bilancio 2024; 2025 dalla
+  tavola 11 della Relazione al Rendiconto 2025, nella struttura 2025 e fuori dalla
+  serie: serve ai controlli e non viene mostrato, perché `/stato` pubblica già il
+  consuntivo 2025 per missione da OpenBDAP. Pagamenti = competenza + residui.
+- **Controlli che fermano la build:** Titolo I uguale a T1 e T2 (2015-2024,
+  scarti sotto 10.000 euro); 2025 uguale al centesimo all'articolo 3 del disegno
+  di legge del Rendiconto; ogni tipologia 2023-2025 uguale alla tavola 6 bis;
+  missioni che sommano al totale e alle spese complessive di T1, T2, tavola 10 e
+  articolo 2.
+
+Rigenerazione: mettere i file della specifica in `.cache/bilancio-stato/locked`
+ed eseguire `python3 scripts/etl/bilancio_stato.py --write`; controllo offline
+con `--check`. Quando il catalogo OpenBDAP torna disponibile, riscaricare i 15
+CSV e confrontare gli SHA-256.
+
 ### Documenti declassificati (pilota)
 
 Raccolta curata secondaria di schede su atti e fondi ufficiali italiani

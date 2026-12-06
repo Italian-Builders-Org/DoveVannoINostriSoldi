@@ -20,6 +20,7 @@ import {
 } from "@/lib/data/state-overview-period";
 import { compactEuro, integer } from "@/lib/format";
 import { loadStateSpendingFallback } from "@/lib/state-spending-snapshot-store";
+import { StateMissionsHistory } from "@/components/bilancio-stato/sections";
 import styles from "./stato.module.css";
 
 export const dynamic = "force-dynamic";
@@ -514,6 +515,20 @@ export default async function StateSpendingPage({ searchParams }: PageProps) {
           </div>
         </>
       )}
+
+      {/* Committed, verified snapshot: it stays readable when OpenBDAP is down and reads no source per request. */}
+      <section className={styles.section} id="missioni-nel-tempo" aria-labelledby="missioni-nel-tempo-title">
+        <div className={styles.sectionHeader}>
+          <div>
+            <span className={styles.kicker}>FUNZIONI PUBBLICHE NEL TEMPO</span>
+            <h2 id="missioni-nel-tempo-title">Le 34 missioni nel 2015 e dal 2022 al 2024</h2>
+          </div>
+          <p>
+            Stanziato, impegnato e pagato per ogni missione negli anni che la Ragioneria rende confrontabili, dal rendiconto.
+          </p>
+        </div>
+        <StateMissionsHistory />
+      </section>
     </main>
   );
 }

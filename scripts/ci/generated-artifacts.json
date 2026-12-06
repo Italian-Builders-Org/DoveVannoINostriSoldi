@@ -38,6 +38,10 @@
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
     {
+      "path": "src/data/generated/rapporti-mobilita.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
       "path": "src/data/generated/ex-ilva-costi-pubblici.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
@@ -48,6 +52,14 @@
     {
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato.",
       "path": "src/data/generated/siope-ssn-centrali.json"
+    },
+    {
+      "path": "src/data/generated/per-mille.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/leggi.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     }
   ],
   "artifacts": [
@@ -173,6 +185,32 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/pnrr-projects.source.json",
       "trustModel": "Exact row-reference indexes derived from validated integrated public rows; --check reconstructs every index and binds the source lock and dataset receipt. Reproducing the raw CSV projection additionally requires --input-dir with all four pinned Italia Domani assets. No upstream request occurs at runtime."
+    },
+    {
+      "id": "pnrr-project-payments",
+      "owner": "Italia Domani PNRR project payments joined to the national catalog",
+      "files": [
+        "src/data/generated/pnrr-projects-index/payments.json.gz",
+        "src/data/generated/pnrr-projects-index/payments-meta.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/pnrr_payments.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_pnrr_payments.py"
+      ],
+      "nodeTests": [
+        "tests/pnrr-projects.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/pnrr_payments.py --input-dir /path/to/pinned-payments",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/pnrr-payments.source.json",
+      "trustModel": "Per-registration financing and payment cents in pnrr-progetti corpus order, joined on the exact CUP/CLP/submisura key from the pinned Italia Domani payments CSV (bytes and SHA-256 locked). Missing payment rows stay null; orphan payment rows are counted and totalled in the lock. --check without originals verifies hashes, alignment of financing with the committed corpus rows and receipt, coverage and matched totals; reproducing payments requires --input-dir. No upstream request occurs at runtime."
     },
     {
       "id": "anac-awardees-coverage",
@@ -1088,6 +1126,33 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/magistratura.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su SHA-256 di ogni file ufficiale; ogni cifra citata è cercata nel testo; personale e costo per magistratura riconciliati con i totali del comparto pubblicati dalla Ragioneria; reader fail-closed.",
+      "publication": null
+    },
+    {
+      "id": "rapporti-mobilita",
+      "owner": "Rapporti ufficiali sulla mobilità urbana: Rapporto Mobilità Roma 2025 di Roma Servizi per la Mobilità",
+      "files": [
+        "src/data/generated/rapporti-mobilita.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_rapporti_mobilita_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_rapporti_mobilita.py",
+        "tests/etl/test_rapporti_mobilita_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/rapporti-mobilita.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/rapporti_mobilita.py --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/rapporti-mobilita.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato e il PDF non è ripubblicato: ETL locale + import Supabase. Source lock su SHA-256, byte e pagine del PDF ufficiale; ogni riga di tabella e ogni frase citata è cercata nel testo della pagina dichiarata; variazioni pubblicate confrontate con quelle ricalcolate entro l'arrotondamento, discrepanze dichiarate e mostrate; reader fail-closed.",
       "publication": null
     },
     {
@@ -2137,6 +2202,29 @@
       "sourceSpec": "scripts/etl/specs/istat-retribuzioni-contrattuali.source.json",
       "refreshWorkflow": null,
       "trustModel": "Source-lock: una risposta SDMX-CSV ISTAT (155_318_DF_DCSC_RETRCONTR1C_4) fissata per URL, byte e SHA-256, con la chiave della serie ricavata dallo spec. Pretende 21 anni senza buchi, solo indice per dipendente, totale economia e dipendenti esclusi i dirigenti, e nessun flag."
+    },
+    {
+      "id": "rgs-retribuzioni-medie",
+      "owner": "RGS Conto Annuale, retribuzioni medie per gruppo di contratti 2007-2024",
+      "files": [
+        "src/data/generated/rgs-retribuzioni-medie.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/rgs_retribuzioni_medie_snapshot.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_rgs_retribuzioni_medie_snapshot.py"
+      ],
+      "nodeTests": [],
+      "generator": {
+        "command": "python3 scripts/etl/rgs_retribuzioni_medie_snapshot.py --input-dir <cartella con gli zip <anno>Tutto.zip> --write",
+        "requiresNetworkInput": true
+      },
+      "sourceSpec": "scripts/etl/specs/rgs-retribuzioni-medie.source.json",
+      "refreshWorkflow": null,
+      "trustModel": "Source-lock: per ogni anno 2007-2024 percorso nello zip RGS, byte e SHA-256 di RETRIBUZIONE_MEDIA, OCCUPAZIONE e CompartoContratto, con codifica, separatore e formato numerico dichiarati. Medie pesate sul personale al 31 dicembre; ogni contratto dei 14 gruppi deve esistere e avere personale in ogni anno. Le magistrature riconciliano con il grafico RGS 2015-2024 entro mille euro."
     },
     {
       "id": "eurostat-hicp-2022-2026",
@@ -4062,6 +4150,60 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/siope-ssn-centrali.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su byte e SHA-256 di anagrafica e movimenti SIOPE; ogni centrale con movimenti è classificata nello spec (attribuita a un'ASL, gestione unica, fuori perimetro) con nome e tipo verificati nel registro; i totali classificati ricostruiscono tutti i movimenti GEST_PAGAM_SSN dell'anno; anni senza movimenti null; reader fail-closed.",
+      "publication": null
+    },
+    {
+      "id": "per-mille",
+      "owner": "Studio 8 e 2 per mille: serie storiche del Dipartimento delle Finanze (CC BY 3.0)",
+      "files": [
+        "src/data/generated/per-mille.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_per_mille_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_per_mille.py",
+        "tests/etl/test_per_mille_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/per-mille.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/per_mille.py --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/per-mille.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su byte e SHA-256 di ogni export ufficiale; frasi della licenza e delle note cercate nel testo; beneficiari e partiti riconciliati con i TOTALE pubblicati per ogni anno; reader fail-closed.",
+      "publication": null
+    },
+    {
+      "id": "leggi",
+      "owner": "Studio Le leggi alla prova dei numeri (issue #945): cifre citate da documenti ufficiali",
+      "files": [
+        "src/data/generated/leggi.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_leggi_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_leggi.py",
+        "tests/etl/test_leggi_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/leggi.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/leggi.py --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/leggi.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Ogni documento è bloccato su byte e SHA-256 e servito da un host istituzionale https; ogni cifra porta la frase esatta del documento (alla pagina indicata) e il numero scritto deve coincidere con il valore salvato; indicatori ricalcolati dai fatti dichiarati con avvertenza obbligatoria; nessun punteggio sintetico; reader fail-closed.",
       "publication": null
     }
   ]

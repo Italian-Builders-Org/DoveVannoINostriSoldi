@@ -295,9 +295,13 @@ export default async function ProjectPage({
 
   if (!hasPrimaryTrace && !mopOnly) notFound();
   if (!hasPrimaryTrace && mopOnly) {
+    // null means OpenBDAP did not answer in time: the CUP may well be in MOP
+    // (/opere links here from its committed listing), so the page stays up
+    // and MopCostPanel says the source did not respond. Only an answered
+    // lookup with zero rows is a missing project.
     const mop = await optionalMopLookup(lookup.cup);
-    if (!mop || mop.count === 0) notFound();
-    const primary = mop.works[0];
+    if (mop && mop.count === 0) notFound();
+    const primary = mop?.works[0] ?? null;
     return (
       <main className="shell page">
         <nav className={styles.breadcrumb} aria-label="Percorso">
@@ -309,10 +313,10 @@ export default async function ProjectPage({
           <div>
             <div className={styles.heroMeta}>
               <span>CUP {lookup.cup}</span>
-              <Evidence kind="collegato" />
-              <span>{primary.status}</span>
+              <Evidence kind={primary ? "collegato" : "mancante"} />
+              {primary ? <span>{primary.status}</span> : null}
             </div>
-            <h1>{primary.description || `Opera MOP ${lookup.cup}`}</h1>
+            <h1>{primary?.description || `Opera MOP ${lookup.cup}`}</h1>
             <p>
               Scheda di anteprima OpenBDAP MOP: il CUP non è nello snapshot PNRR
               asili e OpenCUP prodotto non è attivo. Solo costi MOP previsto /

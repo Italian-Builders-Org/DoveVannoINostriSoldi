@@ -86,6 +86,7 @@ export default function MobilitaPage() {
         <a href="#alternative">Alternative disponibili</a>
         <a href="#spesa-famiglie">Carburante e bilancio</a>
         <a href="#calcolo">Stima personale</a>
+        <a href="#rapporti-citta">Rapporti delle città</a>
         <a href="#spesa-pubblica">Spesa pubblica</a>
       </nav>
 
@@ -177,6 +178,19 @@ export default function MobilitaPage() {
           chilometri dell’anno. Non include acquisto, assicurazione, manutenzione, parcheggi o
           pedaggi e non rappresenta la spesa media delle famiglie.
         </p>
+      </section>
+
+      <section className={`notice ${styles.publicSpend}`} id="rapporti-citta" aria-labelledby="city-reports-title">
+        <div>
+          <strong>Rapporti ufficiali delle città</strong>
+          <h2 id="city-reports-title">Rapporto Mobilità Roma 2025</h2>
+          <p>
+            Gli indicatori del rapporto annuale di Roma Servizi per la Mobilità sul 2024: spostamenti,
+            trasporto pubblico, sharing, regole, incidenti e differenze di genere, ognuno con la pagina
+            del PDF ufficiale da cui viene.
+          </p>
+        </div>
+        <Link className="btn" href="/mobilita/rapporti/roma-2025">Leggi gli indicatori</Link>
       </section>
 
       <section className={`notice ${styles.publicSpend}`} id="spesa-pubblica" aria-labelledby="public-spend-title">

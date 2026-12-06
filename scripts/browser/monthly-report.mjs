@@ -107,7 +107,7 @@ async function inspectReport(page, width) {
   }));
   assert.equal(labelLineCounts.length, 36, `${label}: etichette tabellari mancanti`);
   assert.ok(labelLineCounts.every((count) => count === 1), `${label}: nomi delle regioni spezzati nelle tabelle`);
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${label}: tabelle aperte causano overflow globale`);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${label}: tabelle aperte causano overflow globale`);
 
   await page.screenshot({
     path: path.join(reviewDirectory, `monthly-report-${width}.png`),

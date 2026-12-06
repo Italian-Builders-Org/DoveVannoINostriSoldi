@@ -141,7 +141,7 @@ try {
         assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("aria-labelledby")), "elenco-comuni");
 
         assert.equal(
-          await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+          await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
           true,
           "overflow orizzontale",
         );
@@ -183,7 +183,7 @@ try {
         for (const row of rows) assert.match(row, rowPattern, search);
         assert.ok(await page.$('meta[name="robots"][content*="noindex"]'), `${search}: manca noindex`);
         assert.equal(await page.$eval('link[rel="canonical"]', (el) => new URL(el.href).search), "", "canonical con parametri");
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, "overflow orizzontale");
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true, "overflow orizzontale");
       },
     });
     console.log(`PASS elenco ${search}`);

@@ -1,0 +1,46 @@
+name: Refresh watchdog
+
+# Issue #803 (A.2): keep one issue open while a scheduled *-refresh.yml has not
+# succeeded on main for three cron intervals (minimum seven days). Workflows
+# disabled by hand are listed but never raise the alarm.
+on:
+  schedule:
+    - cron: "11 7 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: refresh-watchdog
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    if: github.repository == 'Italian-Builders-Org/DoveVannoINostriSoldi' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    name: watch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # No data-bot environment or secret: only the job's own GITHUB_TOKEN.
+    permissions:
+      actions: read # list workflows and their last successful run on main
+      contents: read # checkout of the watchdog script and workflow files
+      issues: write # open, update and close the one watchdog issue
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.23.2"
+
+      # The workflow parser (yaml) is a dev dependency.
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Check scheduled refreshes
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/ci/refresh-watchdog.mjs

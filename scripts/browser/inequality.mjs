@@ -21,5 +21,5 @@ export async function inspectInequality(page) {
   await page.keyboard.press("Enter");
   await page.waitForSelector("#disuguaglianza-metodo[open] h2", { visible: true });
   assert.match(await page.$eval("#disuguaglianza-metodo", (node) => node.innerText), /rilevazione 2025 descrive i redditi del 2024/);
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, "Disuguaglianza: overflow");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true, "Disuguaglianza: overflow");
 }

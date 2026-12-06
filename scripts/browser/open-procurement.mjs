@@ -17,7 +17,7 @@ export async function inspectOpenProcurement(page) {
   assert.match(await page.$eval('main p[role="status"]', (node) => node.textContent), /con i filtri applicati/);
   assert.ok(await page.$$eval(bandiSelector, (rows) => rows.length > 0));
   assert.ok(await page.$$eval(`${bandiSelector} strong`, (labels) => labels.every((node) => node.textContent === "Forniture")));
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
   const official = await page.$eval(`${bandiSelector} a[href^="https://ted.europa.eu/"]`, (node) => node.href);
   assert.match(official, /ted\.europa\.eu/);
 
@@ -31,5 +31,5 @@ export async function inspectOpenProcurement(page) {
     /non replica la vetrina operativa/,
   );
   assert.ok(await page.$$eval(mepaSelector, (rows) => rows.length > 0));
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
 }

@@ -5,7 +5,9 @@ import {
 } from "@/lib/data/delimited";
 import {
   isOpenBdapCsvConversionError,
+  isOpenBdapHtmlPayload,
   OpenBdapUnavailableError,
+  readOpenBdapJsonResponse,
 } from "@/lib/data/openbdap-response";
 import { fetchOfficialSource } from "@/lib/data/source-fetch";
 import {
@@ -382,7 +384,9 @@ async function searchProduct(
     throw new Error(`OpenBDAP package_search HTTP ${response.status}`);
   }
 
-  const payload = (await response.json()) as PackageSearchResponse;
+  // The maintenance page arrives as HTTP 200 text/html: classify it as a
+  // temporary outage instead of leaking a JSON parse error to the page.
+  const payload = await readOpenBdapJsonResponse<PackageSearchResponse>(response, "package_search");
   if (!payload.success || !Array.isArray(payload.result?.results)) {
     throw new Error("Risposta package_search OpenBDAP non valida");
   }
@@ -612,6 +616,11 @@ async function fetchDatasetRows(
   const contentType = response.headers.get("content-type") ?? "";
   const payload = decodePublicDataText(await response.arrayBuffer());
   if (!contentType.toLowerCase().includes("csv")) {
+    if (contentType.toLowerCase().includes("text/html") || isOpenBdapHtmlPayload(payload)) {
+      throw new OpenBdapUnavailableError(
+        "OpenBDAP ha restituito una pagina HTML invece del CSV richiesto",
+      );
+    }
     if (isOpenBdapCsvConversionError(payload)) {
       throw new OpenBdapUnavailableError(
         "OpenBDAP non ha reso disponibile il CSV per il dataset richiesto",

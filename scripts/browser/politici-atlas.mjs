@@ -30,7 +30,7 @@ const results = [];
 const browser = await launchBrowser({ extraArgs: targets.extraArgs });
 
 async function noOverflow(page) {
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, "Overflow orizzontale del documento");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true, "Overflow orizzontale del documento");
 }
 
 async function scenario(label, url, width, validate) {

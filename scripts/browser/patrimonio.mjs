@@ -53,7 +53,7 @@ try {
         await page.waitForFunction(() => [...document.querySelectorAll("table caption")].some((el) => el.textContent.includes("Confronto tra i Comuni selezionati")));
         assert.equal(page.url(), sharedUrl);
         assert.equal(await page.$eval(`${ranking} input[type="radio"]:checked`, (el) => el.parentElement.textContent.trim()), "Per 1.000 contribuenti");
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
         await page.screenshot({ path: path.join(output, `${width}px.png`), fullPage: true });
         await clickText(page, "button", "Torna all’Italia");
         await page.waitForSelector('[aria-label="Riepilogo: Italia"]');

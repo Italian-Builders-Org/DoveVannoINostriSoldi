@@ -27,7 +27,7 @@ async function tokenColor(page, token) {
 }
 
 async function assertNoOverflow(page, where) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   assert.ok(overflow <= 1, `${where}: overflow orizzontale di ${overflow}px`);
 }
 

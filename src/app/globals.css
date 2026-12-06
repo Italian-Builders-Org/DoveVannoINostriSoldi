@@ -640,6 +640,11 @@ main { display: block; }
 .page-intro h1 {
   margin: 0;
   font-size: var(--text-h1);
+  /* Titles copied from sources (TED tenders, entities) can hold tokens such
+     as "Gara_2026_PacemakerDefibrillatori" with no break opportunity; at
+     390px they widened the page. Break inside a token only when it cannot
+     fit on its own line. */
+  overflow-wrap: anywhere;
 }
 /* Eyebrows and kickers (module classes included) keep their own label style. */
 .page-intro p:not([class*="eyebrow"]):not([class*="kicker"]) {

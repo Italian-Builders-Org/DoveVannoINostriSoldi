@@ -54,7 +54,7 @@ try {
           box: box && { width: box.width, height: box.height, left: box.left },
           paths,
           ground: getComputedStyle(ground ?? document.body).backgroundColor,
-          overflow: document.documentElement.scrollWidth - innerWidth,
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         };
       });
       assert.equal(header.theme, theme);

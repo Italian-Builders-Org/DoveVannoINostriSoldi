@@ -18,7 +18,7 @@ async function inspectMedicalDevices(page) {
   assert.match(text, /Aggregati della spesa rilevata/i);
   assert.match(text, /Non sono prezzi unitari né pagamenti al fabbricante/i);
   assert.ok(await page.$('main a[href="/spese/sanita/dispositivi/1/1175175"]'));
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
 
   const api = await page.evaluate(async () => {
     const response = await fetch("/api/spese/sanita/dispositivi?vista=ricerca&q=1175175&tipo=1");
@@ -47,7 +47,7 @@ async function inspectMedicalDevices(page) {
   const tableRegion = await page.$('[role="region"][aria-label^="Righe di spesa"]');
   await tableRegion.focus();
   assert.equal(await tableRegion.evaluate((element) => document.activeElement === element), true);
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
   await page.evaluate(() => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     window.scrollTo(0, 0);
@@ -65,7 +65,7 @@ async function inspectEmptyMedicalDevices(page) {
   assert.match(annualRows[2][1], /^5\.054\.732\.845,13\s*€$/);
   assert.doesNotMatch(mainText, /La ricerca parte solo dopo aver inserito un termine/i);
   assert.equal(await page.$eval('section[aria-labelledby="ricerca-title"] button[type="submit"]', (button) => button.classList.contains("btn-primary")), true);
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
 
   const directory = path.join(defaultArtifactsDir(), "medical-devices", `${page.viewport().width}px`);
   mkdirSync(directory, { recursive: true });

@@ -45,6 +45,16 @@ test("project trace labels observed, linked, derived and missing evidence", asyn
   assert.equal(page.match(/<h1\b/g)?.length, 2);
 });
 
+test("a MOP card whose live lookup fails is unavailable, not a missing project", async () => {
+  // /opere links every card of its committed listing to /progetti/CUP?fonte=mop.
+  // A timeout or outage of OpenBDAP must not answer 404 "Progetto non trovato":
+  // only an answered lookup with zero rows proves the CUP is absent from MOP.
+  const page = await source("../src/app/progetti/[cup]/page.tsx");
+  assert.doesNotMatch(page, /if \(!mop \|\| mop\.count === 0\) notFound\(\)/);
+  assert.match(page, /if \(mop && mop\.count === 0\) notFound\(\)/);
+  assert.match(page, /<MopCostPanel cup=\{lookup\.cup\} initial=\{mop\} \/>/);
+});
+
 test("MOP cost comparison chart keeps planned and actual as separate series", async () => {
   const chart = await source("../src/components/charts/mop-cost-comparison-chart.tsx");
   assert.match(chart, /^["']use client["'];/m);

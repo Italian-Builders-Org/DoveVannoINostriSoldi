@@ -23,7 +23,7 @@ async function inspectSelectedCulture(page, year) {
   assert.equal(row.function, "GF08");
   const exact = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 2, useGrouping: "always" }).format(row.amountCents / 100);
   assert.ok((await page.$eval('[data-testid="culture-exact"]', (element) => element.textContent)).includes(exact));
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `culture ${year}: overflow`);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `culture ${year}: overflow`);
 }
 
 export async function inspectCulture(page) {
@@ -57,7 +57,7 @@ export async function inspectCulture(page) {
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => document.querySelector('[data-testid="culture-sources"]')?.open === true);
   assert.match(await page.$eval('[data-testid="culture-sources"]', (element) => element.textContent), /CC-BY-4\.0/);
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "culture expanded sources overflow");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "culture expanded sources overflow");
   await page.screenshot({ path: path.join(artifactDirectory, "culture-2014-sources.png"), fullPage: true });
 }
 

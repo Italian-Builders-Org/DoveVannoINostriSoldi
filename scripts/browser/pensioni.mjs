@@ -19,7 +19,7 @@ async function inspectPensions(page) {
   assert.match(text, /Casellario continua dopo ISTAT/i);
   assert.match(text, /Osservatorio INPS/i);
   assert.match(text, /21\.257\.999/);
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
 
   const tableText = await page.$eval(
     'section[aria-labelledby="casellario-progress-title"] table',

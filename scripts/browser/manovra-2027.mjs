@@ -21,7 +21,7 @@ async function assertLayout(page, where) {
     await page.evaluate((f) => window.scrollTo({ top: (document.documentElement.scrollHeight - window.innerHeight) * f, behavior: "instant" }), fraction);
     await new Promise((resolve) => setTimeout(resolve, 100));
     const state = await page.evaluate(() => ({
-      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       escaping: [...document.querySelectorAll("main *")].filter((el) => {
         if (el.closest(".table-scroll, [role='region']")) return false;
         const box = el.getBoundingClientRect();

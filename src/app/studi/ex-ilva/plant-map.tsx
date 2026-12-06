@@ -51,7 +51,7 @@ const LEGEND: LegendEntry[] = [
   { color: COLORS.furnace, label: "Altoforni in attività", from: 1965, to: 2025 },
   { color: COLORS.stopped, label: "Altoforni fermi", from: 2015 },
   { color: COLORS.stack, label: "Camini", from: 1965 },
-  { color: COLORS.ore, label: "Cumuli di minerale e altre materie prime", from: 1965, to: 2026 },
+  { color: COLORS.ore, label: "Cumuli di minerale e altre materie prime", from: 1965, to: 2021 },
   { color: COLORS.coal, label: "Cumuli di carbone, scoperti fino al 2021", from: 1965, to: 2021 },
   { color: COLORS.dome, label: "Coperture dei parchi, dal 2020-2022", from: 2020 },
   { color: COLORS.hill, label: "Collinette ecologiche", from: HILLS_FROM },

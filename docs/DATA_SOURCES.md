@@ -1380,6 +1380,15 @@ tipo (personale identico, lavoro flessibile entro l'arrotondamento fino al
 2020). I 15 CSV originali (148 MB) non sono versionati: il lock ne vincola byte
 e SHA-256. [Fonte, limiti e riproduzione](CONTO_ANNUALE.md#occupazione-per-istituzione-2010-2024).
 
+### Conto Annuale RGS · retribuzioni medie per gruppo di contratti 2007-2024
+
+Retribuzione media annua lorda pro capite di 14 gruppi di contratti
+(magistrature, carriere prefettizia, diplomatica e penitenziaria, forze di
+polizia e armate, vigili del fuoco, e per confronto ministeri, scuola, sanità ed
+enti locali), dai microdati del sito del Conto Annuale. Si pubblicano solo le
+medie derivate; licenza `not-declared`, base di riuso l'art. 52, comma 2, CAD (#825).
+[Fonte, metodo e limiti](CONTO_ANNUALE.md#retribuzioni-medie-per-gruppo-di-contratti-2007-2024).
+
 ### ISTAT Bes dei territori · Salute
 
 Il dominio completo `BES_01`, edizione 2025, aggiunge sei indicatori e 46.157
@@ -1539,7 +1548,9 @@ attuale già dal 1965. Nomi, codici dei camini (planimetria e scheda B.6 dell'AI
 2011) e aree servono alle schede degli impianti. Polveri e fumo sono un'animazione
 illustrativa, proporzionale all'ultima produzione di acciaio documentata: non sono
 una misura. Le polveri escono solo dai parchi scoperti (minerale fino al 2019,
-carbone fino al 2021). Gli eventi sono una
+carbone fino al 2021). I cumuli del rilievo fuori dalle coperture dei parchi
+primari si fermano al 2021: dal 2022 sono coperti anche i parchi secondari
+(ISPRA, 13° rapporto sui controlli, 2026, pp. 14 e 69). Gli eventi sono una
 raccolta curata (`src/lib/ex-ilva-events.ts`), ognuno con la sua fonte: non è una
 cronologia completa.
 

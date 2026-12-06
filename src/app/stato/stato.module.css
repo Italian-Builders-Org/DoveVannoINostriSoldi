@@ -595,3 +595,8 @@
     transition: none;
   }
 }
+
+/* Outage notice shown above the dashboard when the verified copy is served. */
+.fallbackNotice {
+  margin-bottom: var(--space-6);
+}

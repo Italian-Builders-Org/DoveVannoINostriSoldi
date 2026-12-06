@@ -18,7 +18,7 @@ from pathlib import Path
 import bilancio_stato as bil
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = json.loads((ROOT / "scripts/etl/specs/bilancio-stato.source.json").read_text())
+SPEC = json.loads((ROOT / "scripts/etl/specs/bilancio-stato.source.json").read_text(encoding="utf-8"))
 
 HEADERS = SPEC_HEADERS = ["Esercizio Finanziario", "Codice Titolo", "Codice Tipologia", "Tipologia", "Previsioni Definitive CP", "Versato CS", "Totale CP"]
 
@@ -182,7 +182,7 @@ class OutputTests(unittest.TestCase):
         bil.check(SPEC)
 
     def test_contract_refuses_mixed_or_incomplete_data(self) -> None:
-        data = json.loads((ROOT / SPEC["output"]["path"]).read_text())
+        data = json.loads((ROOT / SPEC["output"]["path"]).read_text(encoding="utf-8"))
         bil.validate(data)
         cases = [
             ("anni", lambda d: d["entrate"]["totals"].pop(3)),

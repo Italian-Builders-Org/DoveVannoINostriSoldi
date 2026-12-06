@@ -12,6 +12,7 @@ import { getTheme, subscribeToTheme, type Theme } from "@/lib/theme";
 
 import styles from "./ex-ilva.module.css";
 import { PlantData } from "./plant-data";
+import { PlantDeaths } from "./plant-deaths";
 import { PlantMap, plantLegend } from "./plant-map";
 import mapStyles from "./plant-map.module.css";
 import { PlantTimeline } from "./plant-timeline";
@@ -221,6 +222,8 @@ export function ExIlvaExplorer({
       </figure>
 
       <PlantData year={mapYear} lastYear={observedYear} onYear={pickYear} />
+
+      <PlantDeaths year={mapYear} />
 
       <figure className={styles.figure} aria-labelledby="anni-caption">
         <figcaption id="anni-caption">

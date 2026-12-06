@@ -361,6 +361,16 @@ try {
         await page.waitForSelector("[data-plant-panel='1965']");
         await goToYear(page, 2015);
 
+        // Work deaths: the cases of the year with their sources, the whole list, never a total.
+        const deaths = () => page.$eval("[data-plant-deaths]", (el) => el.innerText);
+        await goToYear(page, 2015);
+        assert.equal((await page.$$("[data-plant-deaths] > ul [data-work-death='2015']")).length, 2);
+        assert.ok(await page.$$eval("[data-plant-deaths] > ul li", (els) => els.every((el) => el.querySelector("a")?.href.startsWith("https:"))), "caso senza fonte");
+        assert.match(await deaths(), /non esaustivo/u);
+        await goToYear(page, 1990);
+        assert.match(await deaths(), /Nessun caso in elenco per il 1990: non vuol dire/u);
+        await goToYear(page, 2015);
+
         // Two views, by keyboard.
         for (const [view, next] of [["top", "Vista 3D"], ["3d", "Vista dall'alto"]]) {
           await page.focus("[data-view-toggle]");

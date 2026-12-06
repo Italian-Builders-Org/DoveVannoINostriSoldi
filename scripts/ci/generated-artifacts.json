@@ -4205,6 +4205,31 @@
       "sourceSpec": "scripts/etl/specs/leggi.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Ogni documento è bloccato su byte e SHA-256 e servito da un host istituzionale https; ogni cifra porta la frase esatta del documento (alla pagina indicata) e il numero scritto deve coincidere con il valore salvato; indicatori ricalcolati dai fatti dichiarati con avvertenza obbligatoria; nessun punteggio sintetico; reader fail-closed.",
       "publication": null
+    },
+    {
+      "id": "bilancio-stato",
+      "owner": "Entrate dello Stato per imposta in /studi/bilancio-stato-2025 e spesa per missione 2015-2024 in /stato",
+      "files": [
+        "src/data/generated/bilancio-stato.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/bilancio_stato.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_bilancio_stato.py"
+      ],
+      "nodeTests": [
+        "tests/bilancio-stato.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/bilancio_stato.py --write",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/bilancio-stato.source.json",
+      "trustModel": "I 15 CSV OpenBDAP delle entrate per articolo, le tavole del Rendiconto in breve 2024 e la Relazione al Rendiconto 2025 sono bloccati per byte e SHA-256. Il Titolo I deve coincidere con T1 e T2 (2015-2024), con l'articolo 3 del disegno di legge del Rendiconto 2025 al centesimo e, tipologia per tipologia, con la tavola 6 bis (2023-2025). Le 34 missioni devono sommare al totale della propria tavola e alle spese complessive di T1, T2, tavola 10 e articolo 2. Accertato, incassato e previsioni restano separati; il 2025 resta nella classificazione 2025."
     }
   ]
 }

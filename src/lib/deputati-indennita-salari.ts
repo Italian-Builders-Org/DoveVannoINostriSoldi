@@ -5,7 +5,10 @@ import {
   parseEurostatHicpAnnualSnapshot,
   parseIstatContractualWagesSnapshot,
   parseIstatFoiAnnualSnapshot,
+  parseRgsAveragePaySnapshot,
   type EurostatHicpAnnualSnapshot,
+  type PublicTopGroupId,
+  type RgsAveragePaySnapshot,
   type IstatContractualWagesSnapshot,
   type IstatFoiAnnualSnapshot,
 } from "@/lib/data/annual-price-wage-indices-contract";
@@ -71,7 +74,7 @@ export type ComparisonRow = {
 };
 
 export type ComparisonSource = {
-  id: "camera" | "contractual" | "effective" | "foi" | "hicp";
+  id: "camera" | "contractual" | "effective" | "rgs" | "foi" | "hicp";
   owner: string;
   title: string;
   url: string;
@@ -108,11 +111,12 @@ export type DeputiesVsWagesComparison = {
     nominalPct: number;
     realPct: number;
   };
+  publicTops: PublicTopsComparison;
   freeze: CameraTrattamentoEconomicoSnapshot["freeze"];
   steps: { componentId: string; label: string; fromYear: number | null; fromDate: string | null; amountCents: number; derived: boolean; evidence: string }[];
   components: CameraTrattamentoComponent[];
   sources: ComparisonSource[];
-  caveats: { camera: string[]; contractual: string[]; foi: string[]; hicp: string[] };
+  caveats: { camera: string[]; contractual: string[]; rgs: string[]; foi: string[]; hicp: string[] };
 };
 
 export type EffectiveWageObservation = { year: number; euro: number };
@@ -124,6 +128,7 @@ type Inputs = {
   foi: IstatFoiAnnualSnapshot;
   hicp: EurostatHicpAnnualSnapshot;
   contractual: IstatContractualWagesSnapshot;
+  rgs: RgsAveragePaySnapshot;
   effectiveSource?: ComparisonSource;
 };
 
@@ -137,6 +142,58 @@ function lookup<T extends { year: number }>(rows: readonly T[], name: string) {
 }
 
 const pct = (index: number) => index - 100;
+
+type NominalReal = { nominal: number; real: number };
+
+export type PublicTopsComparison = {
+  /** First RGS year: the indemnity is rebased here too, so its change differs from the one since 2005. */
+  baseYear: number;
+  lastYear: number;
+  groups: { id: PublicTopGroupId; label: string }[];
+  /** RGS method note: it states what the averages leave out. */
+  methodUrl: string;
+  rows: { year: number; prices: number; indemnity: NominalReal; groups: Record<PublicTopGroupId, NominalReal> }[];
+};
+
+/**
+ * Deputies' monthly indemnity against the RGS annual average pay of the public
+ * top groups, both as indices with the first RGS year = 100: units differ, so
+ * only the trends are comparable.
+ */
+export function buildPublicTopsComparison(input: {
+  camera: CameraTrattamentoEconomicoSnapshot;
+  foi: IstatFoiAnnualSnapshot;
+  rgs: RgsAveragePaySnapshot;
+}): PublicTopsComparison {
+  const first = input.rgs.groups[0]!.years;
+  const baseYear = first[0]!.year;
+  const lastYear = Math.min(first.at(-1)!.year, input.foi.observations.at(-1)!.year);
+  const indemnity = buildIndemnityAnnualSeries(input.camera, baseYear, lastYear);
+  const foi = lookup(input.foi.observations, "FOI");
+  const groups = input.rgs.groups.map((group) => ({ id: group.id, label: group.label, pay: lookup(group.years, group.label) }));
+  const index = (value: number, base: number, prices: number): NominalReal => {
+    const nominal = (value / base) * 100;
+    return { nominal, real: (nominal / prices) * 100 };
+  };
+  const rows = indemnity.map(({ year, amountCents }) => {
+    const prices = (foi(year).base2025.foiHundredths / foi(baseYear).base2025.foiHundredths) * 100;
+    return {
+      year,
+      prices,
+      indemnity: index(amountCents, indemnity[0]!.amountCents, prices),
+      groups: Object.fromEntries(
+        groups.map((group) => [group.id, index(group.pay(year).averageCents, group.pay(baseYear).averageCents, prices)]),
+      ) as Record<PublicTopGroupId, NominalReal>,
+    };
+  });
+  return {
+    baseYear,
+    lastYear,
+    groups: groups.map(({ id, label }) => ({ id, label })),
+    methodUrl: input.rgs.semantics.provenance.methodUrl,
+    rows,
+  };
+}
 
 export function buildDeputiesVsWagesComparison(input: Inputs): DeputiesVsWagesComparison {
   const lastYear = Math.min(
@@ -193,6 +250,7 @@ export function buildDeputiesVsWagesComparison(input: Inputs): DeputiesVsWagesCo
   const hicpProvenance = input.hicp.semantics.provenance;
   const foiProvenance = input.foi.semantics.provenance;
   const contractualProvenance = input.contractual.semantics.provenance;
+  const rgsProvenance = input.rgs.semantics.provenance;
 
   return {
     baseYear,
@@ -217,6 +275,7 @@ export function buildDeputiesVsWagesComparison(input: Inputs): DeputiesVsWagesCo
       nominalPct: (effectiveNominal - 1) * 100,
       realPct: (effectiveNominal / effectivePrices - 1) * 100,
     },
+    publicTops: buildPublicTopsComparison(input),
     freeze: input.camera.freeze,
     steps: input.camera.history.map((step) => ({
       componentId: step.componentId,
@@ -249,6 +308,15 @@ export function buildDeputiesVsWagesComparison(input: Inputs): DeputiesVsWagesCo
       },
       ...(input.effectiveSource ? [input.effectiveSource] : []),
       {
+        id: "rgs",
+        owner: rgsProvenance.holder,
+        title: "Retribuzioni medie del personale pubblico per gruppo di contratti (Conto Annuale)",
+        url: rgsProvenance.landingUrl,
+        license: rgsProvenance.license,
+        acquiredOn: rgsProvenance.acquisitionDate,
+        period: input.rgs.referencePeriod,
+      },
+      {
         id: "foi",
         owner: foiProvenance.holder,
         title: "Prezzi al consumo per le famiglie di operai e impiegati (FOI), medie annue",
@@ -270,6 +338,7 @@ export function buildDeputiesVsWagesComparison(input: Inputs): DeputiesVsWagesCo
     caveats: {
       camera: input.camera.caveats,
       contractual: input.contractual.caveats,
+      rgs: input.rgs.caveats,
       foi: input.foi.caveats,
       hicp: input.hicp.caveats,
     },
@@ -285,6 +354,7 @@ const SNAPSHOT_PATHS = {
   foi: join(process.cwd(), "src/data/generated/istat-foi-annuale.json"),
   hicp: join(process.cwd(), "src/data/generated/eurostat-hicp-annuale.json"),
   contractual: join(process.cwd(), "src/data/generated/istat-retribuzioni-contrattuali.json"),
+  rgs: join(process.cwd(), "src/data/generated/rgs-retribuzioni-medie.json"),
 } as const;
 const snapshot = (id: keyof typeof SNAPSHOT_PATHS) => readJsonSnapshot(SNAPSHOT_PATHS[id], MAX_SNAPSHOT_BYTES);
 
@@ -312,6 +382,7 @@ export function getDeputiesVsWagesComparison(): DeputiesVsWagesComparison {
     foi: parseIstatFoiAnnualSnapshot(snapshot("foi")),
     hicp: parseEurostatHicpAnnualSnapshot(snapshot("hicp")),
     contractual: parseIstatContractualWagesSnapshot(snapshot("contractual")),
+    rgs: parseRgsAveragePaySnapshot(snapshot("rgs")),
   });
   return cached;
 }

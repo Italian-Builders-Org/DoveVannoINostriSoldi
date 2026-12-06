@@ -10,6 +10,7 @@ const raw = {
   foi: read("istat-foi-annuale"),
   hicp: read("eurostat-hicp-annuale"),
   contractual: read("istat-retribuzioni-contrattuali"),
+  rgs: read("rgs-retribuzioni-medie"),
   bes: read("istat-bes-economico-2004-2024.data"),
 };
 const effective = raw.bes.observations
@@ -21,11 +22,13 @@ const {
   parseEurostatHicpAnnualSnapshot,
   parseIstatFoiAnnualSnapshot,
   parseIstatContractualWagesSnapshot,
+  parseRgsAveragePaySnapshot,
 } = await import("../src/lib/data/annual-price-wage-indices-contract.ts");
 const { parseCameraTrattamentoEconomicoSnapshot } = await import("../src/lib/data/camera-trattamento-economico-contract.ts");
 const {
   buildIndemnityAnnualSeries,
   buildDeputiesVsWagesComparison,
+  buildPublicTopsComparison,
   getDeputiesVsWagesComparison,
 } = await import("../src/lib/deputati-indennita-salari.ts");
 
@@ -35,6 +38,7 @@ const parsed = () => ({
   foi: parseIstatFoiAnnualSnapshot(structuredClone(raw.foi)),
   hicp: parseEurostatHicpAnnualSnapshot(structuredClone(raw.hicp)),
   contractual: parseIstatContractualWagesSnapshot(structuredClone(raw.contractual)),
+  rgs: parseRgsAveragePaySnapshot(structuredClone(raw.rgs)),
 });
 
 const close = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 0.005, `${label}: ${actual} != ${expected}`);
@@ -128,10 +132,58 @@ test("effective average pay (BES) is a second lens: nominal up, real down since 
   close(Math.round(effectiveWages.realPct * 10) / 10, -9.4, "BES reale");
 });
 
+test("RGS average pay contract keeps the three top groups and fails closed on a missing group or year", () => {
+  const ok = parseRgsAveragePaySnapshot(structuredClone(raw.rgs));
+  assert.deepEqual(ok.groups.map((group) => group.id), ["magistratura", "carriera-prefettizia", "carriera-diplomatica"]);
+  assert.equal(ok.groups[0].years[0].year, 2007);
+  assert.equal(ok.groups[0].years.at(-1).year, 2024);
+  assert.equal(ok.semantics.provenance.methodUrl, raw.rgs.semantics.provenance.methodUrl);
+
+  const missing = structuredClone(raw.rgs);
+  missing.groups = missing.groups.filter((group) => group.id !== "carriera-diplomatica");
+  assert.throws(() => parseRgsAveragePaySnapshot(missing), /carriera-diplomatica/);
+
+  const gap = structuredClone(raw.rgs);
+  gap.groups.find((group) => group.id === "magistratura").years.splice(5, 1);
+  assert.throws(() => parseRgsAveragePaySnapshot(gap), /anni/);
+
+  const outside = structuredClone(raw.rgs);
+  outside.groups.find((group) => group.id === "carriera-prefettizia").years.push({ year: 2025, averageCents: 11000000, headcount: 990 });
+  assert.throws(() => parseRgsAveragePaySnapshot(outside), /2025/);
+
+  const zero = structuredClone(raw.rgs);
+  zero.groups.find((group) => group.id === "magistratura").years[3].averageCents = 0;
+  assert.throws(() => parseRgsAveragePaySnapshot(zero));
+});
+
+test("public tops use 2007 as base for the indemnity too and deflate with FOI", () => {
+  const input = parsed();
+  const tops = buildPublicTopsComparison({ camera: input.camera, foi: input.foi, rgs: parseRgsAveragePaySnapshot(structuredClone(raw.rgs)) });
+  assert.equal(tops.baseYear, 2007);
+  assert.equal(tops.lastYear, 2024);
+  assert.equal(tops.rows.length, 18);
+  const first = tops.rows[0];
+  assert.equal(first.indemnity.nominal, 100);
+  assert.equal(first.groups["carriera-diplomatica"].real, 100);
+  const last = tops.rows.at(-1);
+  close(last.prices, 136.02, "prezzi FOI 2024");
+  close(last.indemnity.nominal, 89.16, "indennità nominale 2024");
+  close(last.indemnity.real, 65.55, "indennità reale 2024");
+  close(last.groups.magistratura.nominal, 145.94, "magistrature nominali 2024");
+  close(last.groups.magistratura.real, 107.29, "magistrature reali 2024");
+  close(last.groups["carriera-prefettizia"].real, 102.54, "prefettizia reale 2024");
+  close(last.groups["carriera-diplomatica"].real, 90.67, "diplomatica reale 2024");
+
+  const noFoi = parsed();
+  noFoi.foi.observations = noFoi.foi.observations.filter((row) => row.year !== 2010);
+  assert.throws(() => buildPublicTopsComparison({ camera: noFoi.camera, foi: noFoi.foi, rgs: parseRgsAveragePaySnapshot(structuredClone(raw.rgs)) }), /2010/);
+});
+
 test("the committed snapshots load through the public entry point with sources and caveats", () => {
   const comparison = getDeputiesVsWagesComparison();
   assert.equal(comparison.rows.length, 21);
-  assert.deepEqual(comparison.sources.map((source) => source.id), ["camera", "contractual", "effective", "foi", "hicp"]);
+  assert.deepEqual(comparison.sources.map((source) => source.id), ["camera", "contractual", "effective", "rgs", "foi", "hicp"]);
+  assert.equal(comparison.publicTops.baseYear, 2007);
   for (const source of comparison.sources) {
     assert.match(source.url, /^https:\/\//, source.id);
     assert.ok(source.license.length > 0, source.id);
@@ -145,6 +197,8 @@ test("the committed snapshots load through the public entry point with sources a
 test("the page states limits and does not present the rate as a payslip", () => {
   const page = readFileSync(new URL("../src/app/parlamento/indennita/page.tsx", import.meta.url), "utf8");
   assert.match(page, /non è la busta paga/i);
+  assert.match(page, /servizio all&apos;estero/);
+  assert.match(page, /2017/);
   assert.match(page, /Senato/);
   assert.match(page, /href="\/parlamento"/);
   assert.doesNotMatch(page, /—|–/);

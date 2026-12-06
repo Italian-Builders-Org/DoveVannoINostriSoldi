@@ -1,7 +1,7 @@
 /**
- * Boundary contracts for the three annual index snapshots used to compare the
- * deputies' institutional rate with wages: HICP (Eurostat), FOI (ISTAT) and the
- * contractual wage index per employee (ISTAT). The ETL already locks bytes and
+ * Boundary contracts for the annual snapshots used to compare the deputies'
+ * institutional rate with wages: HICP (Eurostat), FOI (ISTAT), the contractual
+ * wage index per employee (ISTAT) and the RGS average pay of public top groups. The ETL already locks bytes and
  * hashes; here we only refuse shapes the UI cannot read safely: wrong dataset,
  * missing or unordered years, non-positive indices, missing provenance.
  *
@@ -143,4 +143,66 @@ export function parseIstatFoiAnnualSnapshot(raw: unknown): IstatFoiAnnualSnapsho
 
 export function parseIstatContractualWagesSnapshot(raw: unknown): IstatContractualWagesSnapshot {
   return parseSnapshot("istat-retribuzioni-contrattuali", raw, indexObservation, true) as IstatContractualWagesSnapshot;
+}
+
+/** Groups the indemnity page compares with: a missing one stops the build. */
+export const PUBLIC_TOP_GROUP_IDS = ["magistratura", "carriera-prefettizia", "carriera-diplomatica"] as const;
+export type PublicTopGroupId = (typeof PUBLIC_TOP_GROUP_IDS)[number];
+
+export type RgsAveragePaySnapshot = {
+  datasetId: "rgs-retribuzioni-medie";
+  referencePeriod: string;
+  caveats: string[];
+  groups: { id: PublicTopGroupId; label: string; years: { year: number; averageCents: number }[] }[];
+  semantics: { provenance: AnnualIndexProvenance & { methodUrl: string } };
+};
+
+export function parseRgsAveragePaySnapshot(raw: unknown): RgsAveragePaySnapshot {
+  const name = "rgs-retribuzioni-medie";
+  try {
+    const root = record(raw, name);
+    if (root.schemaVersion !== 1) throw new ContractError("schemaVersion 1 atteso");
+    if (root.datasetId !== name) throw new ContractError(`datasetId ${name} atteso`);
+    const referencePeriod = text(root.referencePeriod, "referencePeriod");
+    const period = /^(\d{4})-(\d{4})$/u.exec(referencePeriod);
+    if (!period) throw new ContractError("referencePeriod AAAA-AAAA atteso");
+    const [from, to] = [Number(period[1]), Number(period[2])];
+    if (!Array.isArray(root.caveats) || root.caveats.length === 0) throw new ContractError("caveats assenti");
+    const caveats = root.caveats.map((caveat, index) => text(caveat, `caveats[${index}]`));
+    if (!Array.isArray(root.groups)) throw new ContractError("groups assenti");
+    const byId = new Map(root.groups.map((value, index) => [record(value, `groups[${index}]`).id, record(value, `groups[${index}]`)]));
+    const groups = PUBLIC_TOP_GROUP_IDS.map((id) => {
+      const group = byId.get(id);
+      if (!group) throw new ContractError(`gruppo ${id} assente`);
+      if (!Array.isArray(group.years)) throw new ContractError(`${id}: years assenti`);
+      const years = group.years.map((value, index) => {
+        const row = record(value, `${id}.years[${index}]`);
+        return { year: year(row.year, `${id}.years[${index}].year`), averageCents: positiveInt(row.averageCents, `${id}.years[${index}].averageCents`) };
+      });
+      // The full span, contiguous: a gap or a year outside the period is never filled in.
+      if (years.length !== to - from + 1 || years.some((row, index) => row.year !== from + index)) {
+        throw new ContractError(`${id}: anni attesi ${from}-${to}, trovati ${years.map((row) => row.year).join(", ")}`);
+      }
+      return { id, label: text(group.label, `${id}.label`), years };
+    });
+    const source = record(record(root.semantics, "semantics").provenance, "semantics.provenance");
+    return {
+      datasetId: name,
+      referencePeriod,
+      caveats,
+      groups,
+      semantics: {
+        provenance: {
+          holder: text(source.holder, "provenance.holder"),
+          landingUrl: httpsUrl(source.landingUrl, "provenance.landingUrl"),
+          methodUrl: httpsUrl(source.methodUrl, "provenance.methodUrl"),
+          license: text(source.license, "provenance.license"),
+          acquisitionDate: isoDate(source.acquisitionDate, "provenance.acquisitionDate"),
+        },
+      },
+    };
+  } catch (error) {
+    if (error instanceof ContractError) throw new Error(`snapshot ${name} non valido: ${error.message}`);
+    throw error;
+  }
 }

@@ -11,7 +11,8 @@ const expectedFailure = (failure) => /googletagmanager|ERR_TUNNEL_CONNECTION_FAI
 const completed = [];
 
 async function open(page, pathname) {
-  await page.goto(new URL(pathname, page.url()).href, { waitUntil: "networkidle0" });
+  // Not networkidle0: identical router prefetches left by an earlier page can stay pending ~30 s.
+  await page.goto(new URL(pathname, page.url()).href, { waitUntil: "load" });
 }
 
 /** Rendered colour of a CSS custom property, as the browser serialises a background. */

@@ -87,7 +87,8 @@ export async function inspectHealthHistory(page) {
     if (year !== 2014) {
       await page.select("#health-year", String(year));
       await page.focus('form[action="/spese/sanita"] button');
-      await Promise.all([page.waitForNavigation({ waitUntil: "networkidle0" }), page.keyboard.press("Enter")]);
+      // Not networkidle0: Chromium holds the router's /storico prefetches open ~7 s before aborting them.
+      await Promise.all([page.waitForNavigation({ waitUntil: "load" }), page.keyboard.press("Enter")]);
     }
     assert.equal(new URL(page.url()).searchParams.get("anno"), String(year));
     const expected = series.observations.find((point) => point.year === year);
@@ -114,7 +115,7 @@ export async function inspectHealthHistory(page) {
     assert.equal(await page.$eval('[data-testid="sha-TOT_HF"]', (element) => element.textContent), shaYearCompact);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `Sanità ${year}: overflow`);
   }
-  await page.reload({ waitUntil: "networkidle0" });
+  await page.reload({ waitUntil: "load" });
   assert.equal(await page.$eval("#health-year", (element) => element.value), "2024");
   const theme = await page.$eval("html", (element) => element.dataset.theme);
   const directory = path.join(defaultArtifactsDir(), "health-history", `${theme}-${hierarchy.width}`);

@@ -32,13 +32,13 @@ export const WORK_DEATHS: WorkDeath[] = [
     sources: [{ label: "La Gazzetta del Mezzogiorno, 25/09/2006", url: "https://www.lagazzettadelmezzogiorno.it/news/home/53776/ennesimo-lavoratore-muore-all-ilva.html", publisher: "La Gazzetta del Mezzogiorno" }, FATTO],
   },
   {
-    year: 2007, date: "31 luglio 2007", place: "stabilimento", employer: "ilva",
-    how: "Schiacciato tra due tubi movimentati da un carroponte.",
+    year: 2007, date: "31 luglio 2007", place: "tubificio 2", employer: "ilva",
+    how: "Schiacciato tra due tubi d'acciaio durante il turno.",
     sources: [{ label: "Senato, commissione d'inchiesta sugli infortuni, relazione finale 2008", url: `${OLYMPUS}Itemid=142&catid=83&id=4554%3A2008-rel2&option=com_content&view=article`, publisher: "Senato della Repubblica", act: true }, FATTO],
   },
   {
     year: 2008, date: "11 dicembre 2008", place: "altoforno 4, fermo per rifacimento", employer: "contractor",
-    how: "Colpito dal braccio di una gru e precipitato, durante i lavori di rifacimento.",
+    how: "Precipitato da circa 14 metri durante i lavori di rifacimento.",
     sources: [{ label: "Conquiste del Lavoro, dicembre 2008 (rassegna ADAPT)", url: "https://www.bollettinoadapt.it/old/site/home/rassegna-stampa/363CONQUISTE_08_12_.pdf", publisher: "Conquiste del Lavoro" }, FATTO],
   },
   {
@@ -62,7 +62,7 @@ export const WORK_DEATHS: WorkDeath[] = [
     sources: [{ label: "Fiscal Focus, 04/09/2014", url: "https://www.fiscal-focus.it/news-24/16-10-morto-operaio-all-ilva-di-taranto-i-sindacati-24-ore-di-sciopero,3,63276", publisher: "Fiscal Focus" }, FATTO],
   },
   {
-    year: 2015, date: "giugno 2015", place: "altoforno 2", employer: "ilva",
+    year: 2015, date: "8 giugno 2015 (morte il 12 giugno)", place: "altoforno 2", employer: "ilva",
     how: "Investito da materiale incandescente; l'altoforno fu sequestrato.",
     sources: [{ label: "Corte costituzionale, sentenza n. 58/2018", url: "https://www.giurcost.org/decisioni/2018/0058s-18.html", publisher: "Corte costituzionale", act: true }, { label: "Camera dei deputati, seduta del 21 luglio 2015", url: "https://documenti.camera.it/leg17/resoconti/assemblea/html/sed0466/stenografico.pdf", publisher: "Camera dei deputati", act: true }, FATTO],
   },

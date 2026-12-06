@@ -146,6 +146,38 @@ class IntegratedCuratedDatasetsTests(unittest.TestCase):
             with self.subTest(rows=invalid), self.assertRaises(ETL.DatasetBuildError):
                 ETL.build_delimited_artifacts(self.source_root, {**item, "expected": {**item["expected"], "rows": invalid}}, metadata, self.rows_dir)
 
+    def test_cell_hazard_prefilter_agrees_with_the_full_scan(self):
+        def full_scan(value: str) -> bool:
+            return bool(
+                ETL.RAW_WORKSTATION_REFERENCE_RE.search(value)
+                or ETL.contains_encoded_public_cell_hazard(value)
+                or ETL.INTERNAL_NAME_RE.search(value)
+                or ETL.CREDENTIAL_RE.search(value)
+                or ETL.contains_sensitive_assignment(value)
+                or any(not ETL.is_safe_public_url(match.group(0).rstrip(".,)]}\"'"))
+                       for match in ETL.EMBEDDED_HTTP_URL_RE.finditer(value))
+            )
+
+        samples = [
+            "", "Nome", "2019-01-01", "CND Z12345 - ago cannula", "private batch notes", "Raw_Internal dump",
+            "copy-notes.tsv", "UI-PAGE.JSON", "C:\\Users\\mario", "c:/tmp/x", "\\\\server\\share\\f",
+            "/Users/mario", "/tmp", "file:///etc/passwd", "password=hunter2", "Api Key: abc", "ſecret=1",
+            "Kelvin K:", "token%3Dabc", "a%2Fb", "https://example.org/doc", "http://localhost/x",
+            "authorization: bearer x", "cookie: a", "uno/due", "rapporto 1:2", "x = y",
+            "ſession id=abc", "Ⅰ private batch", "batch privato", "nota\tprivate-batch",
+        ]
+        for value in samples:
+            with self.subTest(value=value):
+                self.assertEqual(ETL._public_cell_is_hazardous(value, ETL.is_safe_public_url), full_scan(value))
+
+    def test_cells_without_trigger_characters_skip_the_heavy_scans(self):
+        with mock.patch.object(ETL, "contains_encoded_public_cell_hazard", side_effect=AssertionError("scan")), \
+                mock.patch.object(ETL, "contains_sensitive_assignment", side_effect=AssertionError("scan")):
+            self.assertFalse(ETL._public_cell_is_hazardous("Siringa monouso 5 ml", ETL.is_safe_public_url))
+            self.assertTrue(ETL._public_cell_is_hazardous("private batch 7", ETL.is_safe_public_url))
+            with self.assertRaisesRegex(AssertionError, "scan"):
+                ETL._public_cell_is_hazardous("rapporto 1:2", ETL.is_safe_public_url)
+
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
         self.temporary_root = Path(self.temporary.name)

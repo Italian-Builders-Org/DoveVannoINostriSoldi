@@ -162,6 +162,9 @@ PUBLIC_ROW_CHUNK_MAX_RAW_BYTES = 2 * 1024 * 1024
 PUBLIC_ROW_CHUNK_MAX_COMPRESSED_BYTES = PUBLIC_ROW_CHUNK_MAX_RAW_BYTES + 64 * 1024
 PUBLIC_URL_CACHE_MAX_ENTRIES = 4_096
 PUBLIC_URL_CACHE_MAX_KEY_BYTES = 8 * 1024
+# Every cell pattern except INTERNAL_NAME_RE needs one of these characters (paths, %-tokens,
+# assignments, URLs); IGNORECASE folds letters only, so the test is exact.
+PUBLIC_CELL_TRIGGER_CHARS = frozenset(":/\\%=")
 ROW_CHUNK_NAME_RE = re.compile(
     r"^(?P<dataset>[a-z0-9]+(?:-[a-z0-9]+)*)\.part-(?P<ordinal>[0-9]{5})\.jsonl\.gz$"
 )
@@ -2673,6 +2676,23 @@ def check_artifacts(artifacts: dict[str, bytes]) -> None:
         raise DatasetBuildError("artefatti non riproducibili:\n" + "\n".join(mismatches))
 
 
+def _public_cell_is_hazardous(value: str, url_validator: Callable[[str], bool]) -> bool:
+    if INTERNAL_NAME_RE.search(value):
+        return True
+    if PUBLIC_CELL_TRIGGER_CHARS.isdisjoint(value):
+        return False
+    return bool(
+        RAW_WORKSTATION_REFERENCE_RE.search(value)
+        or contains_encoded_public_cell_hazard(value)
+        or CREDENTIAL_RE.search(value)
+        or contains_sensitive_assignment(value)
+        or any(
+            not url_validator(match.group(0).rstrip(".,)]}\"'"))
+            for match in EMBEDDED_HTTP_URL_RE.finditer(value)
+        )
+    )
+
+
 def _memoized_url_validator(
     validator: Callable[[str], bool],
 ) -> Callable[[str], bool]:
@@ -2790,17 +2810,7 @@ def validate_public_rows(
         seen_ids.add(expected_id)
 
         for field, value in cells.items():
-            if isinstance(value, str) and (
-                RAW_WORKSTATION_REFERENCE_RE.search(value)
-                or contains_encoded_public_cell_hazard(value)
-                or INTERNAL_NAME_RE.search(value)
-                or CREDENTIAL_RE.search(value)
-                or contains_sensitive_assignment(value)
-                or any(
-                    not url_validator(match.group(0).rstrip(".,)]}\"'"))
-                    for match in EMBEDDED_HTTP_URL_RE.finditer(value)
-                )
-            ):
+            if isinstance(value, str) and _public_cell_is_hazardous(value, url_validator):
                 raise DatasetBuildError(
                     f"metadato interno pubblico in {dataset_id}:{source_row}:{field}"
                 )

@@ -111,11 +111,31 @@ export async function loadDatasetInsights(
   });
 }
 
+type InsightTeaser = Readonly<{ line: string; complete: boolean }>;
+
+// Teasers depend only on the release-proven chunks, so a result stays valid for
+// the release hash it was computed against. One entry per allowlisted dataset
+// at most; failures (aborts, Supabase errors) are never stored.
+const teaserCache = new Map<string, InsightTeaser | null>();
+
 /** One-line catalog teaser. */
 export async function loadDatasetInsightTeaser(
   datasetId: string,
   options: { signal?: AbortSignal } = {},
-): Promise<Readonly<{ line: string; complete: boolean }> | null> {
+): Promise<InsightTeaser | null> {
+  const bundle = await loadIntegratedSourceBundle();
+  if (!bundle.datasetsById.has(datasetId)) return null;
+  const key = `${bundle.release.releaseSetSha256}:${datasetId}`;
+  if (teaserCache.has(key)) return teaserCache.get(key)!;
+  const teaser = await computeDatasetInsightTeaser(datasetId, options);
+  teaserCache.set(key, teaser);
+  return teaser;
+}
+
+async function computeDatasetInsightTeaser(
+  datasetId: string,
+  options: { signal?: AbortSignal },
+): Promise<InsightTeaser | null> {
   const insights = await loadDatasetInsights(datasetId, {
     signal: options.signal,
     topN: 1,

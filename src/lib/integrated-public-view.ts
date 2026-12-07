@@ -586,6 +586,47 @@ export async function selectIntegratedDataset(
   };
 }
 
+/**
+ * Every public row matching a free-text query, reading each chunk once.
+ * Same rows, order, query and errors as paging selectIntegratedDataset to the
+ * end; paging re-reads a chunk for each 100-row page, and on the Supabase
+ * backend each read is a transaction, so a 1,707-row dataset took ~12 s.
+ */
+export async function selectAllIntegratedDatasetRows(
+  datasetIdInput: unknown,
+  qInput: unknown,
+  signal?: AbortSignal,
+): Promise<{ dataset: IntegratedDatasetMetadata; query: string | null; rows: IntegratedPublicRow[] }> {
+  const datasetId = singleString(datasetIdInput, "dataset", false)!;
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(datasetId)) {
+    throw new IntegratedDatasetNotFoundError(datasetId);
+  }
+  const q = normalizedQuery(qInput);
+  const bundle = await loadIntegratedSourceBundle();
+  const dataset = bundle.datasetsById.get(datasetId);
+  if (!dataset) throw new IntegratedDatasetNotFoundError(datasetId);
+  const metadata = publicMetadata(dataset);
+  const rows: IntegratedPublicRow[] = [];
+  if (!metadata.queryable) return { dataset: metadata, query: q, rows };
+  const rowFilter = prepareRowFilter({ q, equals: {}, matchAnyEquals: [] });
+  let nextSourceRow = 1;
+  for (let ordinal = 0; nextSourceRow <= dataset.publicRows; ordinal += 1) {
+    const chunk = await loadIntegratedDatasetChunk(bundle, dataset, ordinal, signal);
+    if (chunk.uncompressedBytes > INTEGRATED_ROW_CHUNK_MAX_RAW_BYTES) {
+      throw new Error(`Budget di decompressione superato per ${dataset.id}.`);
+    }
+    if (chunk.rows.length === 0) throw new Error(`Chunk vuoto durante la lettura di ${dataset.id}.`);
+    for (const row of chunk.rows) {
+      if (row.sourceRow !== nextSourceRow) {
+        throw new Error(`Ordine chunk divergente durante la lettura di ${dataset.id}.`);
+      }
+      nextSourceRow += 1;
+      if (q === null || rowMatchesFilter(row, rowFilter)) rows.push(row);
+    }
+  }
+  return { dataset: metadata, query: q, rows };
+}
+
 function sourceContains(source: PublicSourceCatalogEntry, foldedQuery: string): boolean {
   return [
     source.id,

@@ -41,6 +41,14 @@ class PortalParsing(unittest.TestCase):
             s.js_object("window.ALTRO = {};", "DATI")
 
 
+class Cleaning(unittest.TestCase):
+    def test_names_end_on_one_line_without_control_characters(self) -> None:
+        row = s.clean({"codice": "X", "nome": "Residenza \x93F. MARCONE\x94,  sito", "ente": "S.D.S. \r\nRESET srl", "posti": 20})
+        self.assertEqual(row["nome"], "Residenza “F. MARCONE”, sito")
+        self.assertEqual(row["ente"], "S.D.S. RESET srl")
+        self.assertEqual(row["posti"], 20)
+
+
 class LockedArtefacts(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()

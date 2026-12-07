@@ -176,6 +176,19 @@ def js_object(source: str, name: str) -> Any:
     return json.loads("".join(parts))
 
 
+# Virgolette Windows-1252 rimaste come caratteri di controllo C1 nel file del portale.
+C1_QUOTES = str.maketrans({"\x91": "‘", "\x92": "’", "\x93": "“", "\x94": "”"})
+
+
+def clean(row: dict[str, Any]) -> dict[str, Any]:
+    """Testi su una riga: il portale contiene a capo, spazi doppi e virgolette C1 nei nomi."""
+    out = {k: compact(v.translate(C1_QUOTES)) if isinstance(v, str) else v for k, v in row.items()}
+    for key in ("nome", "ente", "comune"):
+        if isinstance(out.get(key), str) and re.search(r"[\x00-\x1f\x7f-\x9f]", out[key]):
+            raise StudentatiError(f"portale MUR: carattere di controllo in {key} di {out.get('codice')}")
+    return out
+
+
 def header_count(source: str, label: str) -> int:
     match = re.search(r"(\d+) interventi" + label, source)
     if not match:
@@ -186,8 +199,8 @@ def header_count(source: str, label: str) -> int:
 def load_portal(art: Artefacts) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, str]]:
     pnrr_src = art.raw("mur_pnrr").decode("utf-8")
     l338_src = art.raw("mur_l338").decode("utf-8")
-    pnrr = [dict(x, regione=r) for r, v in js_object(pnrr_src, "DATI_REGIONI_PNRR").items() for x in v["elenco"]]
-    l338 = [dict(x, regione=r) for r, v in js_object(l338_src, "DATI_REGIONI").items() for x in v["elenco"]]
+    pnrr = [clean(dict(x, regione=r)) for r, v in js_object(pnrr_src, "DATI_REGIONI_PNRR").items() for x in v["elenco"]]
+    l338 = [clean(dict(x, regione=r)) for r, v in js_object(l338_src, "DATI_REGIONI").items() for x in v["elenco"]]
     if len(pnrr) != header_count(pnrr_src, r" \(D\.M\. 481/2024 e AV026\)"):
         raise StudentatiError("portale MUR: interventi PNRR diversi dall'intestazione del file")
     if len(l338) != header_count(l338_src, r" ammessi"):

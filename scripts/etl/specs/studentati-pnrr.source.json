@@ -1,0 +1,244 @@
+{
+  "version": "2026.1",
+  "datasetId": "studentati-pnrr",
+  "observedAt": "2026-12-07",
+  "issues": [
+    971
+  ],
+  "note": "Gli JS del portale MUR non vengono eseguiti: sono letterali di dati convertiti in JSON da un parser testuale che rifiuta codice. I due file ReGiS sono le pagine dell'API DVNS /api/pnrr/progetti (snapshot Italia Domani del 13/06/2026) concatenate.",
+  "artefacts": {
+    "mur_pnrr": {
+      "path": ".cache/studentati-pnrr/interventi-pnrr.js",
+      "url": "https://housinguniversitario.mur.gov.it/assets/data/interventi-pnrr.js",
+      "sha256": "7bc7306f9ac2dc3bcb112975e40769ce7c4090a1e5835383e478c0f0ff6fe0cd",
+      "bytes": 308449,
+      "owner": "MUR, Commissario straordinario per l'housing universitario",
+      "title": "Interventi PNRR ammessi (D.M. 481/2024 e AV026), dati del portale Housing universitario",
+      "date": "2026-10-20",
+      "license": "Dati pubblicati dal MUR sul portale istituzionale; licenza non dichiarata, citati con fonte",
+      "landingUrl": "https://housinguniversitario.mur.gov.it/"
+    },
+    "mur_l338": {
+      "path": ".cache/studentati-pnrr/interventi.js",
+      "url": "https://housinguniversitario.mur.gov.it/assets/data/interventi.js",
+      "sha256": "425a2118be6fdf8b09953851d7964704debc0049fa808bc4bc25503285bb8e3a",
+      "bytes": 170580,
+      "owner": "MUR, Commissario straordinario per l'housing universitario",
+      "title": "Interventi L. 338/2000 ammessi (bandi I-V), dati del portale Housing universitario",
+      "date": "2026-10-20",
+      "license": "Dati pubblicati dal MUR sul portale istituzionale; licenza non dichiarata, citati con fonte",
+      "landingUrl": "https://housinguniversitario.mur.gov.it/"
+    },
+    "mur_allegato_b": {
+      "path": ".cache/studentati-pnrr/AllB-Fabbisogno-rev29.05.24.pdf",
+      "url": "https://www.mur.gov.it/sites/default/files/2024-05/All.B%20-%20Fabbisogno%20rev29.05.24.pdf",
+      "sha256": "e86067d8c6571927a6c9774efc72f20b899d44b640557819267ca8f299bff487",
+      "bytes": 159767,
+      "owner": "MUR",
+      "title": "Allegato B al D.M. 481/2024: fabbisogno di posti letto per provincia (a.a. 2021/22), rev. 29/05/2024",
+      "date": "2024-05-29",
+      "license": "Atto amministrativo pubblicato dal MUR; testi di atti ufficiali esclusi dal diritto d'autore (L. 633/1941, art. 5)"
+    },
+    "mur_dm481": {
+      "path": ".cache/studentati-pnrr/Decreto_Ministeriale_n._481_del_26-02-2024.pdf",
+      "url": "https://www.mur.gov.it/sites/default/files/2024-02/Decreto%20Ministeriale%20n.%20481%20del%2026-02-2024.pdf",
+      "sha256": "b5c47432ad7f089a982d33e99557b3d9dae8f69ad4d7c8efbbd42b594ec4538f",
+      "bytes": 1000184,
+      "owner": "MUR",
+      "title": "Decreto Ministeriale n. 481 del 26/02/2024",
+      "date": "2024-02-26",
+      "license": "Atto amministrativo pubblicato dal MUR; testi di atti ufficiali esclusi dal diritto d'autore (L. 633/1941, art. 5)"
+    },
+    "mur_ordinanza10": {
+      "path": ".cache/studentati-pnrr/Ordinanza_n.10_REGISTRO_UFFICIALE_I_.0006642.21-05-2026.pdf",
+      "url": "https://www.mur.gov.it/sites/default/files/2026-05/Ordinanza%20n.10_REGISTRO_UFFICIALE_I_.0006642.21-05-2026.pdf",
+      "sha256": "5bfaf8a017bad94ef90fb2204a9b73ef58e6bfb45d3b317a59dc14347c5664ac",
+      "bytes": 480819,
+      "owner": "MUR, Commissario straordinario per l'housing universitario",
+      "title": "Ordinanza n. 10 del 21/05/2026",
+      "date": "2026-05-21",
+      "license": "Atto amministrativo pubblicato dal MUR; testi di atti ufficiali esclusi dal diritto d'autore (L. 633/1941, art. 5)"
+    },
+    "cdp_avviso": {
+      "path": ".cache/studentati-pnrr/Avviso_CDP_19.01.2026.pdf",
+      "url": "https://www.cdp.it/internet/public/cms/documents/Avviso_CDP_19.01.2026.pdf",
+      "sha256": "0f5b29558e7eacf9aebf6a5b9f05dac5e9e3f36d040f7c74c53a05df78eecacb",
+      "bytes": 471569,
+      "owner": "Cassa Depositi e Prestiti",
+      "title": "Avviso pubblico Investimento 5 Student housing fund (AV026), versione 19/01/2026",
+      "date": "2026-01-19",
+      "license": "Avviso pubblico di CDP, citato con fonte"
+    },
+    "cdp_elenco": {
+      "path": ".cache/studentati-pnrr/Elenco-interventi-ammessi-al-contributo-26.08.2026.pdf",
+      "url": "https://www.cdp.it/internet/public/cms/documents/Elenco-interventi-ammessi-al-contributo-26.08.2026.pdf",
+      "sha256": "655c8219b30f30b4025a056c2e1f25be24204819ba5bc20f753a399d46a10c39",
+      "bytes": 807136,
+      "owner": "Cassa Depositi e Prestiti",
+      "title": "Elenco interventi ammessi al contributo (AV026) al 26/08/2026",
+      "date": "2026-08-26",
+      "license": "Elenco pubblico di CDP, citato con fonte"
+    },
+    "istat_confini": {
+      "path": ".cache/studentati-pnrr/Limiti01012026_g.zip",
+      "url": "https://www.istat.it/storage/cartografia/confini_amministrativi/generalizzati/2026/Limiti01012026_g.zip",
+      "sha256": "b011a590656c3a3ebc297fba80726a376aa843b6f164641cf6a4a990021a81d6",
+      "bytes": 10450609,
+      "owner": "ISTAT",
+      "title": "Confini amministrativi generalizzati al 01/01/2026",
+      "date": "2026-01-01",
+      "license": "CC BY 4.0"
+    },
+    "regis_r107": {
+      "path": ".cache/studentati-pnrr/regis-M4C1R1.07.json",
+      "url": "https://www.dovevannoinostrisoldi.com/api/pnrr/progetti?measure=M4C1R1.07&limit=100",
+      "sha256": "5f0723f9bb4f671859b7119362db31f4baf62d7cc6c7c8a86c70ad8ae2c8e78c",
+      "bytes": 867921,
+      "owner": "Italia Domani (ReGiS) tramite catalogo DVNS",
+      "title": "Progetti PNRR misura M4C1R1.07 con pagamenti, estrazione 13/06/2026",
+      "date": "2026-06-13",
+      "license": "CC BY 4.0 (Italia Domani)"
+    },
+    "regis_i5": {
+      "path": ".cache/studentati-pnrr/regis-M4C1I5.01.json",
+      "url": "https://www.dovevannoinostrisoldi.com/api/pnrr/progetti?measure=M4C1I5.01&limit=100",
+      "sha256": "95bd08420859b3f7c266dc8cb96b3001d721d7741dd139747aef120f3ce9b833",
+      "bytes": 65827,
+      "owner": "Italia Domani (ReGiS) tramite catalogo DVNS",
+      "title": "Progetti PNRR misura M4C1I5.01 con pagamenti, estrazione 13/06/2026",
+      "date": "2026-06-13",
+      "license": "CC BY 4.0 (Italia Domani)"
+    }
+  },
+  "rules": [
+    {
+      "id": "capoluogo-dm481",
+      "label": "D.M. 481/2024, art. 7, c. 1, lett. c: dove devono trovarsi gli immobili",
+      "artefact": "mur_dm481",
+      "page": 14,
+      "quote": "riguardare immobili situati all’interno o in prossimità del territorio di capoluoghi di provincia che ospitano sedi di una o più istituzioni universitarie"
+    },
+    {
+      "id": "raggiungibili-dm481",
+      "label": "D.M. 481/2024: le sedi devono essere agevolmente raggiungibili",
+      "artefact": "mur_dm481",
+      "page": 14,
+      "quote": "che devono risultare dall’immobile oggetto di intervento agevolmente raggiungibili"
+    },
+    {
+      "id": "capoluogo-av026",
+      "label": "Avviso CDP, art. 7, c. 1, lett. c: stesso criterio territoriale",
+      "artefact": "cdp_avviso",
+      "page": 12,
+      "quote": "riguardare immobili situati all’interno o in prossimità del territorio di capoluoghi di provincia che ospitano sedi di una o più istituzioni universitarie"
+    },
+    {
+      "id": "minimo-dm481",
+      "label": "D.M. 481/2024: almeno 20 posti per residenza",
+      "artefact": "mur_dm481",
+      "page": 14,
+      "quote": "per un numero di posti letto non inferiore a n. 20 (venti) unità, anche frazionatamente"
+    },
+    {
+      "id": "minimo-av026",
+      "label": "Avviso CDP: almeno 18 posti per residenza",
+      "artefact": "cdp_avviso",
+      "page": 12,
+      "quote": "per un numero di posti letto non inferiore a n. 18 (diciotto) unità, anche frazionatamente"
+    },
+    {
+      "id": "mezzogiorno-dm481",
+      "label": "D.M. 481/2024, art. 3: almeno il 40% dei posti al Mezzogiorno",
+      "artefact": "mur_dm481",
+      "page": 12,
+      "quote": "nella misura minima del 40% (quaranta per cento) del totale complessivo"
+    },
+    {
+      "id": "fabbisogno-allegato-b",
+      "label": "D.M. 481/2024: i fabbisogni sono quelli dell'Allegato B",
+      "artefact": "mur_dm481",
+      "page": 12,
+      "quote": "I fabbisogni di riferimento sono individuati dall’Allegato B del presente Decreto"
+    },
+    {
+      "id": "benchmark-20",
+      "label": "Allegato B: il fabbisogno minimo è la copertura del 20% dei fuori sede",
+      "artefact": "mur_allegato_b",
+      "page": 1,
+      "quote": "Gap rispetto a benchmark target (copertura fuorisede al 20% ‐ Fabbisogno minimo)"
+    },
+    {
+      "id": "mezzogiorno-av026",
+      "label": "Avviso CDP, art. 4: almeno il 40% al Mezzogiorno",
+      "artefact": "cdp_avviso",
+      "page": 9,
+      "quote": "nella misura minima del 40% (quaranta per cento) del totale complessivo devono servire le regioni del Mezzogiorno"
+    },
+    {
+      "id": "dotazione-av026",
+      "label": "Avviso CDP, art. 4: dotazione di almeno 579 milioni",
+      "artefact": "cdp_avviso",
+      "page": 9,
+      "quote": "La dotazione finanziaria complessiva è pari a d almeno € 579 milioni"
+    },
+    {
+      "id": "contributo-av026",
+      "label": "Avviso CDP, art. 9: contributo fisso per posto letto",
+      "artefact": "cdp_avviso",
+      "page": 14,
+      "quote": "in misura fissa pari a € 19.966,66 (euro diciannovemilanovecentosessantasei/66) per ciascun posto letto"
+    },
+    {
+      "id": "scadenze-av026",
+      "label": "Avviso CDP, art. 9: lavori entro il 15/05/2027, contributi entro il 30/06/2027",
+      "artefact": "cdp_avviso",
+      "page": 15,
+      "quote": "devono essere erogati entro il 30 giugno 2027. A tal fine, gli interventi di messa a disposizione dei posti letto devono essere conclusi entro il 15 maggio 2027"
+    },
+    {
+      "id": "rimodulazione-target",
+      "label": "Ordinanza n. 10/2026: obiettivo ridotto a 30.000 posti",
+      "artefact": "mur_ordinanza10",
+      "page": 4,
+      "quote": "nel senso di addivenire alla realizzazione di almeno 30.000 nuovi posti letto"
+    },
+    {
+      "id": "rimodulazione-fondi",
+      "label": "Ordinanza n. 10/2026: D.M. 481 ridotto a 599 milioni e 30.000 posti",
+      "artefact": "mur_ordinanza10",
+      "page": 6,
+      "quote": "il numero “1.198.000.000,00” è sostituito da “599.000.000,00 ” e il numero “60.000” è sostituito da “30.000”"
+    },
+    {
+      "id": "investimento-5",
+      "label": "Ordinanza n. 10/2026: nuovo Investimento 5 da 599 milioni",
+      "artefact": "mur_ordinanza10",
+      "page": 4,
+      "quote": "denominato “ Investimento 5: Student housing fund”, al quale è stata assegnata una dotazione di 599 milioni di euro"
+    }
+  ],
+  "checks": {
+    "summary.interventi": 952,
+    "summary.posti": 63192,
+    "summary.stati.posti-disponibili": 3561,
+    "summary.misure.AV026.posti": 29808,
+    "money.cdp.importo": 580172170.66,
+    "money.cdp.interventi": 358,
+    "money.regisR107.finanziamentoPnrr": 598999828.0,
+    "money.regisR107.pagatoPnrr": 125011236.48,
+    "money.regisI5.finanziamentoPnrr": 598999999.98,
+    "money.regisI5.pagatoPnrr": 0,
+    "allb.fuoriSede": 896053,
+    "allb.offerta": 50283,
+    "allb.fabbisogno": 134663,
+    "l338.interventi": 425,
+    "l338.posti": 52938,
+    "distance.lontani.posti": 11300
+  },
+  "method": {
+    "distanza": "Distanza in linea d'aria tra il baricentro del Comune dell'intervento e il baricentro del capoluogo più vicino tra quelli che l'Allegato B elenca con studenti fuori sede (confini ISTAT 2026). È un'approssimazione: non misura la distanza dalla sede universitaria né il tempo di viaggio.",
+    "fabbisogno": "Per ogni territorio dell'Allegato B: fabbisogno minimo = 20% dei fuori sede meno i posti già offerti (a.a. 2021/22). I posti PNRR sono attribuiti alla provincia indicata dal portale MUR. Cassino è unito a Frosinone, Urbino a Pesaro e Urbino, Olbia-Tempio a Sassari, Carbonia-Iglesias a Cagliari.",
+    "stati": "Gli stati sono quelli del portale MUR: posti disponibili (residenza in uso), ultimazione lavori, atto d'obbligo firmato.",
+    "enti": "Nome del soggetto attuatore come nel portale MUR. I nomi che non hanno forma giuridica riconoscibile sono omessi perché possono essere persone fisiche. Pubblico = università, enti per il diritto allo studio, enti territoriali, AFAM."
+  }
+}

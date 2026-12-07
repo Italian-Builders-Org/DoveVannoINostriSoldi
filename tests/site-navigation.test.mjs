@@ -13,7 +13,7 @@ const layoutSource = fs.readFileSync(new URL("../src/app/layout.tsx", import.met
 const directoryCss = fs.readFileSync(new URL("../src/components/site-directory.module.css", import.meta.url), "utf8");
 const globalsCss = fs.readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
 
-const { activeNavSection, flattenNavLinks, isNavChildActive, isNavSectionActive, PRIMARY_NAV } = await import("../src/lib/site-navigation.ts");
+const { activeNavSection, flattenNavLinks, isNavChildActive, isNavSectionActive, PRIMARY_NAV, SITE_MAP_GROUPS, siteMapLinkLabel } = await import("../src/lib/site-navigation.ts");
 
 test("site navigation exposes coesione asili in primary navigation and home directory", () => {
   assert.match(navigationSource, /href: "\/coesione\/asili", label: "Asili e prima infanzia"/);
@@ -22,7 +22,7 @@ test("site navigation exposes coesione asili in primary navigation and home dire
     /href: "\/coesione\/logistica-mercati", label: "Logistica mercati agroalimentari"/,
   );
   assert.match(navigationSource, /href: "\/opere", label: "Opere pubbliche"/);
-  assert.match(navigationSource, /title: "Fondi e progetti"/);
+  assert.ok(SITE_MAP_GROUPS.some((group) => group.title === "Fondi e progetti"));
   assert.match(navigationSource, /FOOTER_SITEMAP_GROUPS/);
   assert.match(navigationSource, /FOOTER_SITEMAP_COLUMNS = 4/);
   assert.match(layoutSource, /SiteFooter/);
@@ -204,7 +204,7 @@ test("activeNavSection resolves nested routes to the parent menu", () => {
   assert.equal(isNavChildActive("/appalti", "/appalti", appalti.children), true);
   assert.deepEqual(
     appalti?.children?.map((child) => child.label),
-    ["Appalti", "Incarichi", "Catalogo dati", "Segnali", "Sintesi", "Esplora relazioni", "Confronta serie ufficiali"],
+    ["Appalti", "Incarichi", "Catalogo dati", "Segnali", "Trasparenza e verifiche", "Sintesi", "Esplora relazioni", "Confronta serie ufficiali"],
   );
   assert.ok(
     appalti?.children
@@ -385,4 +385,36 @@ test("phone breadcrumbs never leave a dangling separator at the end of a line", 
   const phone = css.match(/@media \(max-width: 620px\) \{([\s\S]*?)\n\}/)[1];
   assert.match(phone, /\.trail \{[^}]*flex-wrap: nowrap;/);
   assert.match(phone, /\.crumbTruncate \{[^}]*text-overflow: ellipsis;/);
+});
+
+test("every indexable public page is in the menu, or in the site map when it is a service page", async () => {
+  const { PUBLIC_INDEXABLE_PATHS } = await import("../src/lib/public-discovery.ts");
+  const { NAV_SERVICE_PATHS } = await import("../src/lib/site-navigation.ts");
+  const paths = (links) => flattenNavLinks(links).map((link) => link.href.split("?")[0]);
+  const inMenu = new Set(paths(PRIMARY_NAV));
+  // A menu entry without a section (DVNS Index) reaches its sub-pages from its own page and trail.
+  const standalone = PRIMARY_NAV.filter((item) => item.href !== "/" && !item.children?.length).map((item) => item.href);
+  const reachable = (path) => inMenu.has(path) || standalone.some((root) => path.startsWith(`${root}/`));
+  const inSiteMap = new Set(SITE_MAP_GROUPS.flatMap((group) => paths(group.links)));
+  const service = new Set(NAV_SERVICE_PATHS);
+  // A new page that is only in the sitemap is unreachable for a person browsing the site.
+  const orphans = PUBLIC_INDEXABLE_PATHS.filter((path) => !reachable(path) && !service.has(path));
+  assert.deepEqual(orphans, [], "aggiungi la pagina alla sua sezione in PRIMARY_NAV (src/lib/site-navigation.ts)");
+  assert.deepEqual(PUBLIC_INDEXABLE_PATHS.filter((path) => !inSiteMap.has(path)), [], "pagine assenti dalla mappa del sito");
+  for (const path of service) assert.ok(PUBLIC_INDEXABLE_PATHS.includes(path), `${path}: pagina di servizio non pubblica`);
+  assert.ok(inMenu.has("/pnrr/studentati"));
+});
+
+test("the site map is built from the menu, so a page added to a section reaches the footer and search", () => {
+  for (const section of PRIMARY_NAV.filter((item) => item.children?.length)) {
+    const group = SITE_MAP_GROUPS.find((candidate) => candidate.title === (section.href === "/fonti" ? "Fonti e metodo" : section.label));
+    assert.ok(group, `${section.label}: gruppo assente dalla mappa del sito`);
+    assert.deepEqual(group.links.map((link) => link.href), flattenNavLinks(section.children).map((link) => link.href));
+  }
+  const fondi = SITE_MAP_GROUPS.find((group) => group.title === "Fondi e progetti");
+  // Nested pages name their parent, so a flat list stays readable.
+  const studentati = fondi.links.find((link) => link.href === "/pnrr/studentati");
+  assert.deepEqual(studentati, { href: "/pnrr/studentati", label: "Studentati universitari", parent: "Coesione e PNRR" });
+  assert.equal(siteMapLinkLabel(studentati), "Coesione e PNRR · Studentati universitari");
+  assert.equal(new Set(SITE_MAP_GROUPS.map((group) => group.title)).size, SITE_MAP_GROUPS.length);
 });

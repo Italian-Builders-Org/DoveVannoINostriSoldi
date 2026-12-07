@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "documentPath": "src/data/generated/studentati-pnrr.json",
-  "codeSha": "1bb48bb37722efc8530c01f77757efc36e285d28",
-  "sourceSha256": "048f61951be6f427833d8495501c43a3faa078c70bf7324515dff44aaba5bad5",
-  "sourceBytes": 449295,
+  "codeSha": "36414da382aba4978783e426625c4a74031ccadb",
+  "sourceSha256": "e157f3ddac67a4b31560dbbbee8bc70ad7de3c0acf65b1e752ff6f67967b2a16",
+  "sourceBytes": 237649,
   "version": "2026.1"
 }

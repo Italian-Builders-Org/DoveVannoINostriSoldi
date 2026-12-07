@@ -1,27 +1,11 @@
 import "server-only";
 
-import { IntegratedQueryError, selectIntegratedDataset } from "@/lib/integrated-public-view";
-import type { IntegratedPublicRow } from "@/lib/integrated-source-contract";
+import { IntegratedQueryError, selectAllIntegratedDatasetRows } from "@/lib/integrated-public-view";
 
 export const FULL_DATASET_PAGE_SIZE = 25;
 
-export async function loadAllIntegratedDatasetRows(datasetId: string, q: unknown) {
-  const rows: IntegratedPublicRow[] = [];
-  let cursor: string | null | undefined;
-  let dataset;
-  let query: string | null = null;
-  for (;;) {
-    const batch = await selectIntegratedDataset({ datasetId, q, cursor, limit: 100 });
-    dataset = batch.dataset;
-    query = batch.query;
-    rows.push(...batch.rows);
-    cursor = batch.pagination.nextCursor;
-    if (!cursor) break;
-  }
-  if (!dataset) {
-    throw new Error(`Dataset ${datasetId} non caricato.`);
-  }
-  return { dataset, query, rows };
+export function loadAllIntegratedDatasetRows(datasetId: string, q: unknown) {
+  return selectAllIntegratedDatasetRows(datasetId, q);
 }
 
 export function pageOffsetFromCursor(cursor: unknown): number {

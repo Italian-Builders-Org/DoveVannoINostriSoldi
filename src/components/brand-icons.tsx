@@ -5,8 +5,6 @@ import {
   GithubIcon,
   InstagramIcon,
   NewTwitterIcon,
-  ThreadsIcon,
-  TiktokIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
@@ -17,10 +15,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 const BRAND_ICONS = {
   chatgpt: ChatGptIcon,
   github: GithubIcon,
-  threads: ThreadsIcon,
   facebook: Facebook01Icon,
   instagram: InstagramIcon,
-  tiktok: TiktokIcon,
   x: NewTwitterIcon,
 } as const;
 

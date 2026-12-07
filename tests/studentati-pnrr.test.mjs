@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import "./helpers/register-ts-alias.mjs";
 
-const { assertStudentatiPnrr, interventionsCsv, CSV_COLUMNS } = await import("../src/lib/studentati-pnrr.ts");
+const { assertStudentatiPnrr, interventionsCsv, CSV_COLUMNS, INTERVENTION_COLUMNS } = await import("../src/lib/studentati-pnrr.ts");
 
 const row = (codice, misura, posti, stato, extra = {}) => ({
   codice, misura, nome: `Residenza ${codice}`, comune: "Bari", proCom: "072006", provincia: "Bari", regione: "Puglia", mezzogiorno: true,
@@ -48,10 +48,12 @@ function snapshot() {
       regisI5: { righe: 1, finanziamentoPnrr: 1000, pagatoPnrr: 0, conPagamento: 0 },
     },
     l338: { interventi: 2, senzaPosti: 1, posti: 40, stati: { completato: 40, "in-realizzazione": 0, "da-avviare": 0 }, bandi: { "I Bando": 40 }, mezzogiorno: 0, postiPubblici: 40, capoluogo: 40, lontani: 0 },
-    interventions,
+    interventions: { columns: [...INTERVENTION_COLUMNS], rows: interventions.map((x) => INTERVENTION_COLUMNS.map((c) => x[c])) },
     method: { distanza: "linea d'aria", fabbisogno: "20%", stati: "portale", enti: "nome" },
   };
 }
+
+const col = (name) => INTERVENTION_COLUMNS.indexOf(name);
 
 const broken = (mutate) => {
   const s = snapshot();
@@ -71,6 +73,7 @@ test("a headline that no longer matches its rows is refused", () => {
     "total beds": (s) => { s.summary.posti = 101; },
     "beds by state": (s) => { s.summary.stati["posti-disponibili"] = 49; s.summary.stati["atto-obbligo"] = 21; },
     "Mezzogiorno": (s) => { s.summary.mezzogiorno = 80; },
+    "Mezzogiorno derived from the region": (s) => { s.interventions.rows[0][col("regione")] = "Lombardia"; s.summary.regioni = { Puglia: 50, Lombardia: 50 }; },
     "distance bands": (s) => { s.distance.fasce[1].posti = 29; },
     "far comuni": (s) => { s.distance.lontani.posti = 31; },
     "territories": (s) => { s.territories[0].postiPnrr = 90; },
@@ -85,13 +88,15 @@ test("a headline that no longer matches its rows is refused", () => {
 
 test("a malformed intervention is refused", () => {
   const cases = {
-    "unknown state": (s) => { s.interventions[0].stato = "aperto"; },
-    "code of the other measure": (s) => { s.interventions[0].codice = "AV026/000001"; },
-    "zero beds": (s) => { s.interventions[0].posti = 0; },
-    "capoluogo far away": (s) => { s.interventions[0].kmCapoluogo = 4; },
-    "CDP grant on a DM481 row": (s) => { s.interventions[0].contributo = 10; },
-    "duplicate code": (s) => { s.interventions[1].codice = "DM481/000001"; },
-    "negative payment": (s) => { s.interventions[0].pagatoPnrr = -1; },
+    "unknown state": (s) => { s.interventions.rows[0][col("stato")] = "aperto"; },
+    "code of the other measure": (s) => { s.interventions.rows[0][col("codice")] = "AV026/000001"; },
+    "zero beds": (s) => { s.interventions.rows[0][col("posti")] = 0; },
+    "capoluogo far away": (s) => { s.interventions.rows[0][col("kmCapoluogo")] = 4; },
+    "CDP grant on a DM481 row": (s) => { s.interventions.rows[0][col("contributo")] = 10; },
+    "duplicate code": (s) => { s.interventions.rows[1][col("codice")] = "DM481/000001"; },
+    "missing column": (s) => { s.interventions.rows[0].pop(); },
+    "renamed column": (s) => { s.interventions.columns[0] = "code"; },
+    "negative payment": (s) => { s.interventions.rows[0][col("pagatoPnrr")] = -1; },
   };
   for (const [name, mutate] of Object.entries(cases)) {
     assert.throws(() => assertStudentatiPnrr(broken(mutate)), /studentati-pnrr/u, name);

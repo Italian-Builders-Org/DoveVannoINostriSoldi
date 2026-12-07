@@ -153,6 +153,14 @@ class Privacy(unittest.TestCase):
         self.assertFalse(s.public_entity("PRO HABITARE S.R.L."))
 
 
+class Contract(unittest.TestCase):
+    def test_columns_match_the_typescript_reader(self) -> None:
+        import re
+        ts = (Path(__file__).resolve().parents[2] / "src/lib/studentati-pnrr.ts").read_text(encoding="utf-8")
+        block = re.search(r"INTERVENTION_COLUMNS = \[(.*?)\] as const", ts, re.S).group(1)
+        self.assertEqual(tuple(re.findall(r'"(\w+)"', block)), s.INTERVENTION_COLUMNS)
+
+
 class Names(unittest.TestCase):
     def test_homonyms_and_bilingual_names(self) -> None:
         rows = [

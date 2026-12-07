@@ -17,6 +17,15 @@ export type L338State = (typeof L338_STATES)[number];
 
 export type Measure = "DM481" | "AV026";
 
+/** Regions of the Mezzogiorno as in D.M. 481/2024 and the CDP notice (the 40% reserve). */
+export const SOUTH = new Set(["Abruzzo", "Molise", "Campania", "Puglia", "Basilicata", "Calabria", "Sicilia", "Sardegna"]);
+
+/** Column order of the stored interventions; `mezzogiorno` is derived from the region. */
+export const INTERVENTION_COLUMNS = [
+  "codice", "misura", "nome", "comune", "proCom", "provincia", "regione", "posti", "stato", "ente", "entePubblico",
+  "capoluogo", "kmCapoluogo", "capoluogoVicino", "contributo", "finanziamentoPnrr", "pagatoPnrr", "inRegis",
+] as const;
+
 export type Source = { id: string; url: string; sha256: string; bytes: number; owner: string; title: string; date: string; license: string };
 export type Rule = { id: string; label: string; artefact: string; page: number; quote: string };
 export type Intervention = {
@@ -155,7 +164,9 @@ const sum = (values: Iterable<number>) => {
 };
 
 function intervention(v: unknown, path: string): Intervention {
-  const o = obj(v, path);
+  const cells = arr(v, path);
+  if (cells.length !== INTERVENTION_COLUMNS.length) fail(path, "ha un numero di colonne diverso");
+  const o: Obj = Object.fromEntries(INTERVENTION_COLUMNS.map((c, i) => [c, cells[i]]));
   const misura = o.misura === "DM481" || o.misura === "AV026" ? o.misura : fail(`${path}.misura`, "sconosciuta");
   const stato = STATES.includes(o.stato as State) ? (o.stato as State) : fail(`${path}.stato`, "sconosciuto");
   const codice = str(o.codice, `${path}.codice`);
@@ -175,7 +186,7 @@ function intervention(v: unknown, path: string): Intervention {
     proCom: str(o.proCom, `${path}.proCom`),
     provincia: str(o.provincia, `${path}.provincia`),
     regione: str(o.regione, `${path}.regione`),
-    mezzogiorno: bool(o.mezzogiorno, `${path}.mezzogiorno`),
+    mezzogiorno: SOUTH.has(o.regione as string),
     posti,
     stato,
     ente: nullable(o.ente, `${path}.ente`, str),
@@ -194,7 +205,10 @@ export function assertStudentatiPnrr(value: unknown): StudentatiSnapshot {
   try {
     const root = obj(value, "snapshot");
     if (root.schemaVersion !== 1) fail("schemaVersion", "non supportata");
-    const interventions = arr(root.interventions, "interventions").map((x, i) => intervention(x, `interventions[${i}]`));
+    const table = obj(root.interventions, "interventions");
+    const columns = arr(table.columns, "interventions.columns");
+    if (columns.length !== INTERVENTION_COLUMNS.length || columns.some((c, i) => c !== INTERVENTION_COLUMNS[i])) fail("interventions.columns", "diverse dal contratto");
+    const interventions = arr(table.rows, "interventions.rows").map((x, i) => intervention(x, `interventions[${i}]`));
     if (new Set(interventions.map((x) => x.codice)).size !== interventions.length) fail("interventions", "codici duplicati");
 
     const s = obj(root.summary, "summary");

@@ -76,6 +76,12 @@ LEGAL_FORM = re.compile(
 )
 
 
+INTERVENTION_COLUMNS = (
+    "codice", "misura", "nome", "comune", "proCom", "provincia", "regione", "posti", "stato", "ente", "entePubblico",
+    "capoluogo", "kmCapoluogo", "capoluogoVicino", "contributo", "finanziamentoPnrr", "pagatoPnrr", "inRegis",
+)
+
+
 class StudentatiError(Exception):
     pass
 
@@ -707,7 +713,9 @@ def build(spec: dict[str, Any], root: Path = ROOT) -> dict[str, Any]:
         "managers": managers,
         "money": money,
         "l338": l338_summary,
-        "interventions": interventions,
+        # Colonnare: stessi campi per ogni intervento, senza ripetere le chiavi (il payload resta sotto i 250 KB).
+        # `mezzogiorno` non è salvato: il lettore lo ricava dalla regione.
+        "interventions": {"columns": list(INTERVENTION_COLUMNS), "rows": [[x[c] for c in INTERVENTION_COLUMNS] for x in interventions]},
         "method": spec["method"],
     }
 

@@ -60,6 +60,10 @@
     {
       "path": "src/data/generated/leggi.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/studentati-pnrr.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     }
   ],
   "artifacts": [
@@ -4230,6 +4234,33 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/bilancio-stato.source.json",
       "trustModel": "I 15 CSV OpenBDAP delle entrate per articolo, le tavole del Rendiconto in breve 2024 e la Relazione al Rendiconto 2025 sono bloccati per byte e SHA-256. Il Titolo I deve coincidere con T1 e T2 (2015-2024), con l'articolo 3 del disegno di legge del Rendiconto 2025 al centesimo e, tipologia per tipologia, con la tavola 6 bis (2023-2025). Le 34 missioni devono sommare al totale della propria tavola e alle spese complessive di T1, T2, tavola 10 e articolo 2. Accertato, incassato e previsioni restano separati; il 2025 resta nella classificazione 2025."
+    },
+    {
+      "id": "studentati-pnrr",
+      "owner": "Studio Studentati PNRR (issue #971) in /pnrr/studentati: interventi MUR, Allegato B, elenco CDP, ReGiS e confini ISTAT",
+      "files": [
+        "src/data/generated/studentati-pnrr.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_studentati_pnrr_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_studentati_pnrr.py",
+        "tests/etl/test_studentati_pnrr_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/studentati-pnrr.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/studentati_pnrr.py --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/studentati-pnrr.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. I file del portale MUR (letti come dati, mai eseguiti), l'Allegato B, il D.M. 481/2024, l'Ordinanza 10/2026, l'Avviso e l'elenco CDP, i confini ISTAT e le pagine ReGiS sono bloccati per byte e SHA-256. Ogni regola citata deve trovarsi alla pagina indicata del PDF; le righe dell'Allegato B devono rispettare la propria aritmetica; i posti CDP devono coincidere con il portale per ogni codice; i totali dichiarati nella spec fermano la build se cambiano; reader fail-closed.",
+      "publication": null
     }
   ]
 }

@@ -1558,6 +1558,34 @@ Rigenerazione: scaricare i quattro `url` della specifica in una cartella ed
 eseguire `python3 scripts/etl/ex_ilva_stabilimento.py --input-dir CARTELLA --write`;
 controllo offline con `--check`.
 
+### Studentati PNRR
+
+Studio `/pnrr/studentati` (issue #971), specifica
+`scripts/etl/specs/studentati-pnrr.source.json`, ETL `scripts/etl/studentati_pnrr.py`.
+Il payload `src/data/generated/studentati-pnrr.json` è servito da `dvns_snapshots`
+con ricevuta versionata; nessuna API o dataset MCP dedicato.
+
+- **Interventi:** file `interventi-pnrr.js` e `interventi.js` del portale Housing
+  universitario del MUR, letti come dati e mai eseguiti (un parser testuale
+  rifiuta funzioni, chiamate e assegnazioni). Licenza non dichiarata dal MUR.
+- **Fabbisogno:** Allegato B al D.M. 481/2024 (rev. 29/05/2024). Ogni riga deve
+  rispettare fuori sede − offerta = non coperti; la formula del 20% è ricalcolata
+  e l'unica riga incoerente (Cosenza) è segnalata, non corretta in silenzio.
+- **Contributi:** elenco CDP dei 358 interventi AV026 al 26/08/2026; i posti di
+  ogni codice devono coincidere con il portale MUR.
+- **ReGiS:** misure M4C1R1.07 e M4C1I5.01 lette dall'API DVNS `/api/pnrr/progetti`
+  (Italia Domani, 13/06/2026, CC BY 4.0).
+- **Distanze:** confini comunali ISTAT 01/01/2026 (UTM 32N, CC BY 4.0), baricentri
+  calcolati senza dipendenze esterne; distanza in linea d'aria dal capoluogo di
+  riferimento più vicino. Non è la distanza dalla sede dei corsi: l'elenco USTAT
+  delle sedi non era raggiungibile al momento dell'acquisizione.
+- **Regole:** 15 citazioni testuali da D.M. 481/2024, Avviso CDP, Allegato B e
+  Ordinanza n. 10/2026, verificate alla pagina indicata.
+
+Rigenerazione: mettere gli artefatti della specifica in `.cache/studentati-pnrr`
+ed eseguire `python3 scripts/etl/studentati_pnrr.py --write --code-sha SHA`; poi
+caricare il payload in `dvns_snapshots` e versionare la ricevuta.
+
 ### Ex Ilva · acciaio, PM10 ed emissioni dichiarate
 
 Snapshot tipizzato `src/data/generated/ex-ilva-ambiente.json` (issue #919),

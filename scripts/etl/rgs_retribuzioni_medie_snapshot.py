@@ -38,6 +38,7 @@ CAVEATS = (
     "La media del gruppo pesa le righe per ente, contratto e categoria sul personale al 31 dicembre. RGS pesa sulle unità annue (mensilità/12): per le magistrature il risultato coincide con i valori pubblicati, per i comparti con molto turnover può scostarsi di qualche punto percentuale.",
     "Una media sale anche se cambia la composizione del personale (anzianità, qualifiche, blocco delle assunzioni), non solo se aumentano gli importi. Per Autorità indipendenti e Presidenza del Consiglio il perimetro è cambiato nel tempo.",
     "RGS rivede ogni anno anche le annualità precedenti: i valori sono quelli dei file acquisiti alla data indicata.",
+    "Discontinuità 2009-2010 su magistrature, carriera prefettizia e carriera diplomatica: fino al 2009 la colonna STIPENDIO del file RETRIBUZIONE_MEDIA riporta lo stipendio (voce di spesa A015); dal 2010 include anche l'indennità integrativa speciale (A020). Le medie 2007-2009 non sono confrontabili con quelle dal 2010 senza aggiustamenti.",
 )
 
 

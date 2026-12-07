@@ -221,6 +221,14 @@ async function clickByText(page, selector, text) {
 
 const VIEW_SWITCH = '[data-immersive-page="mobilita"] header nav[aria-label="Vista della mappa"] a';
 
+// Each view names the page with exactly one h1: the speed map is an iframe and
+// had none, so screen readers and search engines found no page title.
+async function assertSingleHeading(page, pattern) {
+  const headings = await page.$$eval("h1", (nodes) => nodes.map((node) => node.textContent.trim()));
+  assert.equal(headings.length, 1, `la pagina deve avere un solo h1: ${JSON.stringify(headings)}`);
+  assert.match(headings[0], pattern);
+}
+
 async function openRomaLive(page) {
   // The switch sits inside the viewport on phones too (the old city panel overflowed left).
   const box = await page.$eval('[data-immersive-page="mobilita"] header nav[aria-label="Vista della mappa"]', (node) => {
@@ -232,6 +240,8 @@ async function openRomaLive(page) {
   await page.waitForFunction(() => new URL(location.href).searchParams.get("vista") === "bus-live");
   const current = await page.$eval(`${VIEW_SWITCH}[aria-current="page"]`, (node) => node.textContent.trim());
   assert.equal(current, "Tempo reale", "la vista in tempo reale non risulta scelta");
+  await page.waitForSelector("h1");
+  await assertSingleHeading(page, /Autobus di Roma, ora/);
 }
 
 // The explorer must stay laid out under the live view: if it is collapsed
@@ -488,6 +498,7 @@ try {
     readySelector: "#mobilita-viewer",
     async validate(page) {
       await page.waitForSelector("#mobilita-viewer");
+      await assertSingleHeading(page, /Mappa della mobilità/);
       const exitLink = await page.$('a[aria-label="Torna al sito DoveVannoINostriSoldi"]');
       assert.ok(exitLink, "Torna al sito visibile a 390px");
       const frame = await waitForViewerFrame(page);

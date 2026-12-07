@@ -114,6 +114,8 @@ export function MobilitaViewBody({ explorerSrc }: { explorerSrc: string }) {
   const live = view === "bus-live";
   return (
     <div className={styles.viewBody}>
+      {/* The speed map lives in an iframe: name the page here. The live view brings its own h1. */}
+      {live ? null : <h1 className="sr-only">Mappa della mobilità: velocità programmate del trasporto pubblico</h1>}
       {/*
         The explorer stays laid out at full size while the live view covers it:
         display:none would shrink its viewport to 0×0 and its camera to NaN,

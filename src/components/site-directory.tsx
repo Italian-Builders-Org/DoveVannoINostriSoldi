@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
-import { FOOTER_SITEMAP_GROUPS } from "@/lib/site-navigation";
+import { FOOTER_SITEMAP_GROUPS, siteMapLinkLabel } from "@/lib/site-navigation";
 import { MOBILITA_MAP_PATH } from "@/lib/site";
 import { filterDirectory } from "@/lib/frontend-exploration";
 import styles from "./site-directory.module.css";
@@ -44,7 +44,7 @@ function DirectoryGroup({ group, initiallyOpen }: Readonly<{
       <span className={styles.count}>{group.links.length}</span>
     </summary>
     <ul>{group.links.map((link) => <li key={link.href}>
-      <Link prefetch={false} href={link.href}>{link.label}</Link>
+      <Link prefetch={false} href={link.href}>{siteMapLinkLabel(link)}</Link>
     </li>)}</ul>
   </details>;
 }

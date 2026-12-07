@@ -149,7 +149,7 @@ try {
       width: 1280,
       expectedFailure,
       async validate(page) {
-        assert.ok(await page.$(`a[href="${pathname}"]`), `manca il link allo studio in ${path}`);
+        assert.ok(await page.$(`main a[href="${pathname}"]`), `manca il link allo studio in ${path}`);
       },
     });
   }

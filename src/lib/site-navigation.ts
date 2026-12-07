@@ -53,7 +53,19 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/spese/consulenze", label: "Consulenze ministeriali" },
       { href: "/incarichi/territori", label: "Incarichi esterni per territorio" },
       { href: "/spese/territoriale", label: "Spesa statale per territorio" },
-      { href: "/spese/operative", label: "Spese operative" },
+      {
+        href: "/spese/operative",
+        label: "Spese operative",
+        children: [
+          { href: "/spese/affitti", label: "Affitti e immobili" },
+          { href: "/spese/auto-welfare", label: "Auto e welfare" },
+          { href: "/spese/eventi", label: "Eventi e convegni" },
+          { href: "/spese/campagne", label: "Campagne e pubblicità" },
+          { href: "/spese/missioni", label: "Missioni e trasferte" },
+          { href: "/spese/rimborsi", label: "Rimborsi spese" },
+          { href: "/spese/capitoli-progetti", label: "Capitoli contabili e progetti" },
+        ],
+      },
       {
         href: "/stato",
         label: "Amministrazioni centrali",
@@ -121,7 +133,14 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/territori/fisco", label: "Entrate e spese" },
       { href: "/territori/confronto", label: "Confronto Comuni" },
       { href: "/territori/griglia", label: "Griglia ISTAT 1 km" },
-      { href: "/mobilita", label: "Mobilità" },
+      {
+        href: "/mobilita",
+        label: "Mobilità",
+        children: [
+          { href: "/mappe/mobilita", label: "Mappa della mobilità" },
+          { href: "/mobilita/rapporti/roma-2025", label: "Rapporto Mobilità Roma 2025" },
+        ],
+      },
     ],
   },
   {
@@ -136,12 +155,17 @@ export const PRIMARY_NAV: readonly NavSection[] = [
         children: [
           { href: "/pnrr", label: "Tutti i progetti PNRR" },
           { href: "/coesione/asili", label: "Asili e prima infanzia" },
+          { href: "/pnrr/studentati", label: "Studentati universitari" },
           { href: "/coesione/logistica-mercati", label: "Logistica mercati agroalimentari" },
           { href: "/pnrr/incarichi", label: "Incarichi PNRR INDIRE" },
         ],
       },
       { href: "/opere", label: "Opere pubbliche" },
-      { href: "/confronti", label: "Confronti verificati" },
+      {
+        href: "/confronti",
+        label: "Confronti verificati",
+        children: [{ href: "/confronti/catalogo", label: "Benchmark da rendere omogenei" }],
+      },
     ],
   },
   {
@@ -156,8 +180,10 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/parlamento/emendamenti", label: "Emendamenti alla manovra 2027" },
       { href: "/documenti", label: "Documenti declassificati" },
       { href: "/politici", label: "Mappa della politica" },
+      { href: "/politici/europa", label: "Eurodeputati eletti in Italia" },
       { href: "/palazzo-chigi", label: "Palazzo Chigi" },
       { href: "/governi", label: "Pagella dei governi" },
+      { href: "/governi/confronta", label: "Confronta due governi" },
       { href: "/governi/domande", label: "Domande sui governi" },
       { href: "/programmi", label: "Programmi elettorali 2027" },
       { href: "/ministeri", label: "Ministeri" },
@@ -186,7 +212,13 @@ export const PRIMARY_NAV: readonly NavSection[] = [
         href: "/appalti",
         label: "Appalti",
         children: [
+          { href: "/appalti/bandi-aperti", label: "Bandi aperti" },
           { href: "/appalti/operatori", label: "Imprese aggiudicatarie" },
+          { href: "/appalti/fornitori", label: "Fornitori e aggiudicatari" },
+          { href: "/appalti/affidamenti-diretti", label: "Affidamenti diretti e CIG" },
+          { href: "/appalti/rinnovi-proroghe", label: "Rinnovi e proroghe" },
+          { href: "/appalti/mepa", label: "MePA e bandi Consip" },
+          { href: "/appalti/consip-da-confrontare", label: "Acquisti da rendere confrontabili" },
           { href: "/appalti/ted", label: "Avvisi TED" },
           { href: "/appalti/dettaglio", label: "Dettaglio e fornitori" },
           { href: "/appalti/licenze-software", label: "Licenze software della PA" },
@@ -198,11 +230,31 @@ export const PRIMARY_NAV: readonly NavSection[] = [
         children: [
           { href: "/incarichi/territori", label: "Per territorio" },
           { href: "/incarichi/dettaglio", label: "Dettaglio" },
+          { href: "/incarichi/nominativi", label: "Nominativi e curriculum" },
+          { href: "/incarichi/consulenze-legali", label: "Consulenze legali" },
+          { href: "/incarichi/pnrr", label: "Consulenze e incarichi PNRR" },
+          { href: "/incarichi/personale-organi", label: "Personale, staff e organi" },
           { href: "/personale-pa/conto-annuale", label: "Personale PA 2010-2024" },
         ],
       },
       { href: "/dati", label: "Catalogo dati" },
-      { href: "/controlli", label: "Segnali" },
+      {
+        href: "/controlli",
+        label: "Segnali",
+        children: [
+          { href: "/controlli/segnalazioni", label: "Segnalazioni da spiegare" },
+          { href: "/controlli/working-set", label: "Casi da verificare" },
+          { href: "/controlli/corte-dei-conti", label: "Atti della Corte dei conti" },
+        ],
+      },
+      {
+        href: "/trasparenza",
+        label: "Trasparenza e verifiche",
+        children: [
+          { href: "/trasparenza/documenti-mancanti", label: "Documenti non reperibili" },
+          { href: "/trasparenza/perimetro-enti", label: "Enti nel perimetro" },
+        ],
+      },
       { href: "/controlli/sintesi", label: "Sintesi" },
       { href: "/esplora", label: "Esplora relazioni" },
       { href: "/esplora/serie", label: "Confronta serie ufficiali" },
@@ -224,6 +276,8 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/metodologia", label: "Metodo" },
     ],
   },
+  // Its own product with its own trail (standaloneCrumb): sub-pages link back to it.
+  { href: "/dvns-index", label: "DVNS Index", icon: "map" },
   {
     href: "/studi",
     label: "Studi",
@@ -233,27 +287,10 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     // page ends with the other studies ("Altro in Studi").
     children: [
       { href: "/studi", label: "Archivio degli studi" },
+      { href: "/studi/leggi-alla-prova", label: "Le leggi alla prova dei numeri" },
+      { href: "/studi/otto-e-due-per-mille", label: "8 e 2 per mille" },
       { href: "/studi/presenze-camera", label: "Presenze al voto alla Camera" },
       { href: "/studi/bilancio-stato-2025", label: "Costi evitabili, anomalie ed errori" },
-      { href: "/studi/tre-interventi-sprechi", label: "Tre interventi per ridurre gli sprechi" },
-      { href: "/studi/dai-fondi-ai-posti", label: "Dai fondi ai posti" },
-      { href: "/studi/rendite-inefficienze", label: "Rendite e inefficienze" },
-      { href: "/studi/exit-tax", label: "Exit tax" },
-      { href: "/studi/patrimoniale", label: "Patrimoniale" },
-      { href: "/studi/costo-magistratura", label: "Costo della magistratura" },
-      { href: "/studi/ex-ilva", label: "Soldi pubblici per l’ex Ilva" },
-    ],
-  },
-] as const;
-
-export const SITE_MAP_GROUPS: readonly { title: string; links: readonly NavLink[] }[] = [
-  { title: "Home", links: [{ href: "/", label: "Home" }] },
-  {
-    title: "Studi",
-    links: [
-      { href: "/studi", label: "Archivio degli studi" },
-      { href: "/studi/presenze-camera", label: "Presenze al voto alla Camera" },
-      { href: "/studi/bilancio-stato-2025", label: "Spesa pubblica: costi evitabili, anomalie ed errori" },
       { href: "/studi/2026-08", label: "Agosto 2026: Imprese e territori" },
       { href: "/studi/tre-interventi-sprechi", label: "Tre interventi per ridurre gli sprechi" },
       { href: "/studi/dai-fondi-ai-posti", label: "Dai fondi ai posti" },
@@ -264,133 +301,46 @@ export const SITE_MAP_GROUPS: readonly { title: string; links: readonly NavLink[
       { href: "/studi/ex-ilva", label: "Soldi pubblici per l’ex Ilva" },
     ],
   },
-  {
-    title: "Soldi",
-    links: [
-      { href: "/spese/panoramica", label: "Spesa pubblica" },
-      { href: "/spese", label: "Pagamenti comunali" },
-      { href: "/entrate", label: "Incassi comunali" },
-      { href: "/spese/servizi-generali", label: "Servizi generali PA" },
-      { href: "/spese/sanita", label: "Sanità" },
-      { href: "/spese/sanita/storico", label: "Sanità · serie storica" },
-      { href: "/spese/sanita/dispositivi", label: "Sanità · dispositivi medici" },
-      { href: "/spese/cultura", label: "Cultura e tempo libero" },
-      { href: "/spese/sport", label: "Sport" },
-      { href: "/spese/difesa", label: "Difesa" },
-      { href: "/spese/invalidita", label: "Invalidità INPS" },
-      { href: "/spese/pensioni", label: "Pensioni e pensionati" },
-      { href: "/spese/ambiente", label: "Protezione dell’ambiente" },
-      { href: "/spese/sicurezza", label: "Ordine pubblico e sicurezza" },
-      { href: "/spese/consulenze", label: "Consulenze ministeriali" },
-      { href: "/incarichi/territori", label: "Incarichi esterni per territorio" },
-      { href: "/spese/territoriale", label: "Spesa statale per territorio" },
-      { href: "/spese/operative", label: "Spese operative" },
-      { href: "/stato", label: "Amministrazioni centrali" },
-      { href: "/debito", label: "Debito pubblico" },
-      { href: "/manovra/2027", label: "Manovra 2027 in numeri" },
-      { href: "/manovra", label: "Manovra a confronto" },
-      { href: "/spese/legge-di-bilancio", label: "Legge di Bilancio" },
-      { href: "/stato/legislature", label: "Spesa per legislatura" },
-    ],
-  },
-  {
-    title: "Imprese",
-    links: [
-      { href: "/imprese", label: "Panoramica" },
-      { href: "/imprese?metric=active_enterprises", label: "Imprese attive" },
-      { href: "/imprese?metric=employees", label: "Addetti" },
-      { href: "/imprese?metric=active_local_units", label: "Localizzazioni attive" },
-      { href: "/imprese?metric=production_value_band_count", label: "Valore della produzione" },
-      { href: "/imprese?metric=turnover", label: "Fatturato aggregato (ISTAT)" },
-    ],
-  },
-  {
-    title: "Istruzione",
-    links: [
-      { href: "/istruzione", label: "Atlante Istruzione" },
-      { href: "/istruzione/universita-ricerca", label: "Università e Ricerca" },
-    ],
-  },
-  {
-    title: "Povertà",
-    links: [{ href: "/poverta", label: "Assoluta e relativa" }],
-  },
-  {
-    title: "Economia",
-    links: [
-      { href: "/economia", label: "Panoramica" },
-      { href: "/inflazione", label: "Inflazione IPCA (prezzi)" },
-      { href: "/cuneo-fiscale", label: "Cuneo fiscale (OECD)" },
-      { href: "/busta-paga", label: "Contatore busta paga" },
-      { href: "/pil", label: "PIL e conti nazionali" },
-      { href: "/disuguaglianza", label: "Disuguaglianza dei redditi" },
-      { href: "/edilizia", label: "Permessi di costruire" },
-    ],
-  },
-  {
-    title: "Territori",
-    links: [
-      { href: "/territori", label: "Panoramica" },
-      { href: "/territori/irpef", label: "Redditi IRPEF" },
-      { href: "/territori/fisco", label: "Entrate e spese" },
-      { href: "/territori/confronto", label: "Confronto Comuni" },
-      { href: "/territori/griglia", label: "Griglia ISTAT 1 km" },
-      { href: "/mobilita", label: "Mobilità" },
-      { href: "/mobilita/rapporti/roma-2025", label: "Rapporto Mobilità Roma 2025" },
-    ],
-  },
-  {
-    title: "Fondi e progetti",
-    links: [
-      { href: "/coesione", label: "Coesione e PNRR" },
-      { href: "/pnrr", label: "Tutti i progetti PNRR" },
-      { href: "/coesione/asili", label: "Asili e prima infanzia" },
-      { href: "/coesione/logistica-mercati", label: "Logistica mercati agroalimentari" },
-      { href: "/opere", label: "Opere pubbliche" },
-      { href: "/confronti", label: "Confronti verificati" },
-      { href: "/pnrr/incarichi", label: "Incarichi PNRR INDIRE" },
-    ],
-  },
-  {
-    title: "Istituzioni",
-    links: [
-      { href: "/istituzioni", label: "Panoramica" },
-      { href: "/politici", label: "Mappa della politica" },
-      { href: "/parlamento", label: "Parlamento" },
-      { href: "/documenti", label: "Documenti declassificati" },
-      { href: "/palazzo-chigi", label: "Palazzo Chigi" },
-      { href: "/governi", label: "Pagella dei governi" },
-      { href: "/programmi", label: "Programmi elettorali 2027" },
-      { href: "/ministeri", label: "Ministeri" },
-      { href: "/regioni", label: "Regioni" },
-    ],
-  },
-  {
-    title: "Enti e società",
-    links: [
-      { href: "/enti", label: "Registro enti" },
-      { href: "/comuni", label: "Mappa dei Comuni" },
-      { href: "/partecipazioni", label: "Partecipazioni" },
-      { href: "/patrimonio", label: "Patrimonio pubblico" },
-    ],
-  },
-  {
-    title: "Cosa controllare",
-    links: [
-      { href: "/appalti", label: "Appalti" },
-      { href: "/appalti/dettaglio", label: "Appalti di dettaglio" },
-      { href: "/appalti/operatori", label: "Imprese aggiudicatarie" },
-      { href: "/appalti/ted", label: "Avvisi TED" },
-      { href: "/appalti/licenze-software", label: "Licenze software della PA" },
-      { href: "/incarichi", label: "Incarichi" },
-      { href: "/incarichi/territori", label: "Incarichi per territorio" },
-      { href: "/incarichi/dettaglio", label: "Incarichi di dettaglio" },
-      { href: "/dati", label: "Catalogo dati" },
-      { href: "/controlli", label: "Segnali" },
-      { href: "/controlli/sintesi", label: "Sintesi" },
-      { href: "/trasparenza", label: "Trasparenza e verifiche" },
-    ],
-  },
+] as const;
+
+/**
+ * Public pages reached from the site map and the menu's tools, not from a section:
+ * service and legal pages. Every other indexable page must sit in PRIMARY_NAV.
+ */
+export const NAV_SERVICE_PATHS = ["/mcp", "/supporto", "/supporter", "/privacy", "/termini"] as const;
+
+/** A site-map entry: `parent` names the menu page a nested link sits under. */
+export type SiteMapLink = Readonly<{ href: string; label: string; parent?: string }>;
+export type SiteMapGroup = Readonly<{ title: string; links: readonly SiteMapLink[] }>;
+
+/** Shown label of a flat list entry: a nested page names its parent so it stays readable. */
+export function siteMapLinkLabel(link: SiteMapLink): string {
+  return link.parent ? `${link.parent} · ${link.label}` : link.label;
+}
+
+/**
+ * Section pages in reading order. The parent stays a separate field: folding it into
+ * the label would make every child of "Coesione e PNRR" match "PNRR" in search.
+ */
+function siteMapLinks(links: readonly NavLink[], parent?: string): SiteMapLink[] {
+  return links.flatMap((link) => [
+    parent ? { href: link.href, label: link.label, parent } : { href: link.href, label: link.label },
+    ...siteMapLinks(link.children ?? [], link.label),
+  ]);
+}
+
+function siteMapSection(href: string): SiteMapGroup {
+  const section = PRIMARY_NAV.find((item) => item.href === href);
+  if (!section?.children?.length) throw new Error(`site map: sezione senza pagine ${href}`);
+  return { title: section.label, links: siteMapLinks(section.children) };
+}
+
+/** Built from PRIMARY_NAV: a page added to a section reaches footer and search without a second list. */
+export const SITE_MAP_GROUPS: readonly SiteMapGroup[] = [
+  { title: "Home", links: [{ href: "/", label: "Home" }] },
+  siteMapSection("/studi"),
+  ...PRIMARY_NAV.filter((item) => item.children?.length && item.href !== "/studi" && item.href !== "/fonti")
+    .map((item) => siteMapSection(item.href)),
   {
     title: "Strumenti",
     links: [
@@ -401,15 +351,12 @@ export const SITE_MAP_GROUPS: readonly { title: string; links: readonly NavLink[
       { href: "/supporter", label: "Chi ci sostiene" },
     ],
   },
+  { ...siteMapSection("/fonti"), title: "Fonti e metodo" },
   {
-    title: "Fonti e metodo",
+    title: "DVNS Index",
     links: [
-      { href: "/fonti", label: "Elenco fonti" },
-      { href: "/fonti/calendario", label: "Calendario documenti" },
-      { href: "/fonti/stato", label: "Stato delle fonti" },
-      { href: "/fonti/copertura", label: "Copertura integrata" },
-      { href: "/fonti/catalogo", label: "Catalogo delle fonti" },
-      { href: "/metodologia", label: "Metodo" },
+      { href: "/dvns-index", label: "DVNS Index dei Comuni" },
+      { href: "/dvns-index/metodo", label: "Metodo", parent: "DVNS Index" },
     ],
   },
   {
@@ -419,10 +366,10 @@ export const SITE_MAP_GROUPS: readonly { title: string; links: readonly NavLink[
       { href: "/termini", label: "Termini" },
     ],
   },
-] as const;
+];
 
 /** Footer map: main sections only, in reading order; CSS balances them into columns. */
-export const FOOTER_SITEMAP_GROUPS: readonly { title: string; links: readonly NavLink[] }[] =
+export const FOOTER_SITEMAP_GROUPS: readonly SiteMapGroup[] =
   SITE_MAP_GROUPS.filter((group) => group.title !== "Home" && group.title !== "Legale");
 
 export const FOOTER_SITEMAP_COLUMNS = 4;

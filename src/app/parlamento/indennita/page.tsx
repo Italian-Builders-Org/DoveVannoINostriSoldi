@@ -176,8 +176,8 @@ export default function DeputiesIndemnityPage() {
           <p className={styles.lede}>
             L&apos;indennità dei deputati accanto alle retribuzioni medie di tre gruppi al vertice della pubblica
             amministrazione, calcolate dal Conto Annuale della Ragioneria Generale dello Stato: magistrature e Avvocatura
-            dello Stato, carriera prefettizia, carriera diplomatica. Tutte le serie partono da 100 nel {tops.baseYear}, il primo
-            anno delle medie della Ragioneria.
+            dello Stato, carriera prefettizia, carriera diplomatica. Le serie partono dal {tops.baseYear} con base 100 in
+            quell&apos;anno: è il primo periodo in cui le medie RGS di questi gruppi sono confrontabili anno su anno.
           </p>
           <IndemnityWagesChart rows={topsRows} baseYear={tops.baseYear} series={topsSeries} />
           <p className={styles.lede}>
@@ -185,6 +185,13 @@ export default function DeputiesIndemnityPage() {
             dal {baseYear} mostrate sopra.
           </p>
           <ul className={styles.points}>
+            <li>
+              <strong>Avvertenza (2009-2010).</strong> Nel file RETRIBUZIONE_MEDIA del Conto Annuale, fino al 2009 la colonna
+              STIPENDIO di questi gruppi riporta lo stipendio (A015); dal 2010 include anche l&apos;indennità integrativa
+              speciale (A020). Il salto del 2010 non va letto come un solo aumento retributivo: per questo il grafico parte
+              dal {tops.baseYear}. Il dataset rgs-retribuzioni-medie (API e catalogo MCP) conserva tutti gli anni dal 2007 con la
+              stessa avvertenza nei metadati.
+            </li>
             <li>
               L&apos;indennità è un importo mensile fissato dalla Camera, uguale per tutti i deputati; le retribuzioni della
               Ragioneria sono medie annue lorde per persona. Gli indici confrontano andamenti: gli importi non sono
@@ -290,6 +297,12 @@ export default function DeputiesIndemnityPage() {
 
         <section className="panel" aria-labelledby="fonti">
           <h2 id="fonti" className="panel-title">Fonti</h2>
+          <p className={styles.lede}>
+            Nel confronto con i vertici della pubblica amministrazione la base degli indici è il {tops.baseYear}, primo anno
+            confrontabile nel file RETRIBUZIONE_MEDIA per magistrature, carriera prefettizia e carriera diplomatica (STIPENDIO:
+            solo stipendio fino al 2009, stipendio più I.I.S. dal 2010). Le medie RGS dal 2007 restano scaricabili con
+            l&apos;avvertenza nei metadati del dataset.
+          </p>
           <ul className={styles.sources}>
             {data.sources.map((source) => (
               <li key={source.id} data-source={source.id}>

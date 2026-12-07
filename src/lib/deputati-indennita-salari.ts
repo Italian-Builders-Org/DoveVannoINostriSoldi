@@ -30,6 +30,11 @@ import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 const INDEMNITY_ID = "indennita-parlamentare-lordo";
 /** First year the Camera page states the indemnity amount for. */
 const FIRST_YEAR = 2005;
+/**
+ * First RGS year whose RETRIBUZIONE_MEDIA STIPENDIO column is comparable for the
+ * three public-top groups (from 2010 it includes I.I.S., not only stipendio).
+ */
+export const PUBLIC_TOPS_FIRST_COMPARABLE_YEAR = 2010;
 
 export type IndemnityYear = { year: number; amountCents: number };
 
@@ -146,7 +151,7 @@ const pct = (index: number) => index - 100;
 type NominalReal = { nominal: number; real: number };
 
 export type PublicTopsComparison = {
-  /** First RGS year: the indemnity is rebased here too, so its change differs from the one since 2005. */
+  /** First comparable RGS year (2010): the indemnity is rebased here too, so its change differs from the one since 2005. */
   baseYear: number;
   lastYear: number;
   groups: { id: PublicTopGroupId; label: string }[];
@@ -157,8 +162,8 @@ export type PublicTopsComparison = {
 
 /**
  * Deputies' monthly indemnity against the RGS annual average pay of the public
- * top groups, both as indices with the first RGS year = 100: units differ, so
- * only the trends are comparable.
+ * top groups, both as indices with the first comparable RGS year = 100: units
+ * differ, so only the trends are comparable.
  */
 export function buildPublicTopsComparison(input: {
   camera: CameraTrattamentoEconomicoSnapshot;
@@ -166,7 +171,11 @@ export function buildPublicTopsComparison(input: {
   rgs: RgsAveragePaySnapshot;
 }): PublicTopsComparison {
   const first = input.rgs.groups[0]!.years;
-  const baseYear = first[0]!.year;
+  const baseYear = PUBLIC_TOPS_FIRST_COMPARABLE_YEAR;
+  const firstRgsYear = first[0]!.year;
+  if (firstRgsYear > baseYear) {
+    throw new Error(`RGS: servono dati dal ${baseYear}, il file parte dal ${firstRgsYear}`);
+  }
   const lastYear = Math.min(first.at(-1)!.year, input.foi.observations.at(-1)!.year);
   const indemnity = buildIndemnityAnnualSeries(input.camera, baseYear, lastYear);
   const foi = lookup(input.foi.observations, "FOI");

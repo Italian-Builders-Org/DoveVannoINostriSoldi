@@ -964,11 +964,11 @@ try {
         assert.equal(sources.length, 6, `${label}: fonti incomplete`);
         assert.ok(sources.every((href) => href.startsWith("https://")), `${label}: fonte senza https`);
 
-        // Public tops: own 2007 base, three groups, real terms first, no euro amounts side by side.
+        // Public tops: comparable series from 2010, three groups, real terms first, no euro amounts side by side.
         const tops = 'section[data-section="vertici"]';
         assert.equal(
           await page.$eval(`${tops} h2`, (element) => element.textContent?.trim()),
-          "Indennità e vertici pubblici, dal 2007 al 2024",
+          "Indennità e vertici pubblici, dal 2010 al 2024",
           `${label}: titolo della sezione sui vertici inatteso`,
         );
         await page.waitForSelector(`${tops} [data-chart-mode="real"] svg`);
@@ -983,11 +983,13 @@ try {
         await page.waitForSelector(`${tops} [data-chart-mode="nominal"] svg`);
         assert.equal(
           (await page.$eval(`${tops} details.chart-data caption`, (element) => element.textContent ?? "")).trim(),
-          "Indici nominali, 2007 = 100",
+          "Indici nominali, 2010 = 100",
           `${label}: tabella dei vertici non aggiornata`,
         );
         const topsText = await page.$eval(tops, (element) => element.innerText);
-        assertTextMatches(topsText, /base 2007/, label);
+        assertTextMatches(topsText, /base 2010/, label);
+        assertTextMatches(topsText, /2009-2010/, label);
+        assertTextMatches(topsText, /indennit[aà] integrativa speciale/i, label);
         assertTextMatches(topsText, /servizio all.estero/, label);
         assertTextMatches(topsText, /poco confrontabili/, label);
         assert.doesNotMatch(topsText, /€/, `${label}: importi in euro affiancati nella sezione sui vertici`);

@@ -156,23 +156,24 @@ test("RGS average pay contract keeps the three top groups and fails closed on a 
   assert.throws(() => parseRgsAveragePaySnapshot(zero));
 });
 
-test("public tops use 2007 as base for the indemnity too and deflate with FOI", () => {
+test("public tops use 2010 as the first comparable base for the indemnity too and deflate with FOI", () => {
   const input = parsed();
   const tops = buildPublicTopsComparison({ camera: input.camera, foi: input.foi, rgs: parseRgsAveragePaySnapshot(structuredClone(raw.rgs)) });
-  assert.equal(tops.baseYear, 2007);
+  assert.equal(tops.baseYear, 2010);
   assert.equal(tops.lastYear, 2024);
-  assert.equal(tops.rows.length, 18);
+  assert.equal(tops.rows.length, 15);
+  assert.equal(tops.rows[0].year, 2010);
   const first = tops.rows[0];
   assert.equal(first.indemnity.nominal, 100);
   assert.equal(first.groups["carriera-diplomatica"].real, 100);
   const last = tops.rows.at(-1);
-  close(last.prices, 136.02, "prezzi FOI 2024");
+  close(last.prices, 128.55, "prezzi FOI 2024 (base 2010)");
   close(last.indemnity.nominal, 89.16, "indennità nominale 2024");
-  close(last.indemnity.real, 65.55, "indennità reale 2024");
-  close(last.groups.magistratura.nominal, 145.94, "magistrature nominali 2024");
-  close(last.groups.magistratura.real, 107.29, "magistrature reali 2024");
-  close(last.groups["carriera-prefettizia"].real, 102.54, "prefettizia reale 2024");
-  close(last.groups["carriera-diplomatica"].real, 90.67, "diplomatica reale 2024");
+  close(last.indemnity.real, 69.36, "indennità reale 2024 (base 2010)");
+  close(last.groups.magistratura.nominal, 119.53, "magistrature nominali 2024");
+  close(last.groups.magistratura.real, 92.98, "magistrature reali 2024");
+  close(last.groups["carriera-prefettizia"].real, 98.37, "prefettizia reale 2024");
+  close(last.groups["carriera-diplomatica"].real, 77.13, "diplomatica reale 2024");
 
   const noFoi = parsed();
   noFoi.foi.observations = noFoi.foi.observations.filter((row) => row.year !== 2010);
@@ -183,7 +184,7 @@ test("the committed snapshots load through the public entry point with sources a
   const comparison = getDeputiesVsWagesComparison();
   assert.equal(comparison.rows.length, 21);
   assert.deepEqual(comparison.sources.map((source) => source.id), ["camera", "contractual", "effective", "rgs", "foi", "hicp"]);
-  assert.equal(comparison.publicTops.baseYear, 2007);
+  assert.equal(comparison.publicTops.baseYear, 2010);
   for (const source of comparison.sources) {
     assert.match(source.url, /^https:\/\//, source.id);
     assert.ok(source.license.length > 0, source.id);
@@ -199,7 +200,21 @@ test("the page states limits and does not present the rate as a payslip", () => 
   assert.match(page, /non è la busta paga/i);
   assert.match(page, /servizio all&apos;estero/);
   assert.match(page, /2017/);
+  assert.match(page, /2009-2010/);
+  assert.match(page, /primo periodo in cui le medie RGS/);
+  assert.match(page, /base degli indici è il \{tops\.baseYear\}/);
   assert.match(page, /Senato/);
   assert.match(page, /href="\/parlamento"/);
   assert.doesNotMatch(page, /—|–/);
+});
+
+test("the vertici section starts in 2010 and warns about the 2009-2010 STIPENDIO discontinuity", () => {
+  const page = readFileSync(new URL("../src/app/parlamento/indennita/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /Avvertenza \(2009-2010\)/);
+  assert.match(page, /speciale \(A020\)/);
+  assert.match(page, /rgs-retribuzioni-medie/);
+  const data = getDeputiesVsWagesComparison();
+  assert.equal(data.publicTops.baseYear, 2010);
+  assert.equal(data.publicTops.rows[0]?.year, 2010);
+  assert.ok(data.caveats.rgs.some((caveat) => /2009-2010/.test(caveat) && /STIPENDIO/.test(caveat)), "caveat RGS sulla discontinuità");
 });

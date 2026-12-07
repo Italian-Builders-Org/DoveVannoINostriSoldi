@@ -30,7 +30,9 @@ export function PublicationAnnouncement({ items }: Readonly<{ items: readonly Pu
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const reducedMotion = useSyncExternalStore(subscribeMotion, getReducedMotion, () => true);
+  // The server renders the moving bar; CSS keeps it still for reduced motion until hydration,
+  // so the first paint already has the final height.
+  const reducedMotion = useSyncExternalStore(subscribeMotion, getReducedMotion, () => false);
   const hidden = useSyncExternalStore(subscribeVisibility, () => document.hidden, () => false);
 
   useEffect(() => {

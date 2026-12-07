@@ -83,3 +83,40 @@ export async function inspectAnnouncements(page, { testTiming = true } = {}) {
   assert.equal(new URL(page.url()).pathname, '/studi/presenze-camera', 'Il link dell’annuncio si apre da tastiera');
   await page.goto(homeUrl, { waitUntil: 'networkidle2' });
 }
+
+/**
+ * The server cannot know the motion preference: the bar it renders must have the
+ * height the hydrated bar keeps, or the whole sticky header jumps on first load.
+ * JavaScript off shows exactly what a visitor sees before hydration; that probe page
+ * stays outside the scenario diagnostics, where blocked scripts would count as errors.
+ */
+export async function assertAnnouncementKeepsHeight(page) {
+  const homeUrl = new URL('/', page.url()).toString();
+  const colorScheme = await page.evaluate(() => document.documentElement.dataset.theme ?? 'light');
+  const height = (target) => target.$eval('[data-announcement]', (banner) => Math.round(banner.getBoundingClientRect().height));
+  try {
+    for (const motion of ['no-preference', 'reduce']) {
+      const features = [
+        { name: 'prefers-color-scheme', value: colorScheme },
+        { name: 'prefers-reduced-motion', value: motion },
+      ];
+      const probe = await page.browserContext().newPage();
+      let beforeHydration;
+      try {
+        await probe.setViewport(page.viewport());
+        await probe.emulateMediaFeatures(features);
+        await probe.setJavaScriptEnabled(false);
+        await probe.goto(homeUrl, { waitUntil: 'load' });
+        beforeHydration = await height(probe);
+      } finally {
+        await probe.close();
+      }
+      await page.emulateMediaFeatures(features);
+      await page.goto(homeUrl, { waitUntil: 'load' });
+      await page.waitForFunction((reduced) => document.querySelector('[data-announcement]')?.dataset.reducedMotion === reduced, {}, String(motion === 'reduce'));
+      assert.equal(beforeHydration, await height(page), `Altezza degli annunci prima e dopo l'idratazione (${motion})`);
+    }
+  } finally {
+    await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: colorScheme }]);
+  }
+}

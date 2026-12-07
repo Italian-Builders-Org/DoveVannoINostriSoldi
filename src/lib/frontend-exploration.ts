@@ -1,6 +1,6 @@
 type DirectoryGroup = Readonly<{
   title: string;
-  links: readonly Readonly<{ href: string; label: string }>[];
+  links: readonly Readonly<{ href: string; label: string; parent?: string }>[];
 }>;
 
 function searchText(value: string): string {
@@ -13,7 +13,7 @@ export function filterDirectory(groups: readonly DirectoryGroup[], query: string
   return groups.map((group) => ({
     ...group,
     links: group.links.filter((link) => {
-      const text = searchText(`${group.title} ${link.label}`);
+      const text = searchText(`${group.title} ${link.parent ?? ""} ${link.label}`);
       return words.every((word) => text.includes(word));
     }),
   })).filter((group) => group.links.length > 0);

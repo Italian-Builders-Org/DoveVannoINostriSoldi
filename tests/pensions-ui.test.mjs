@@ -42,8 +42,9 @@ test("the pensions page has an accessible text-first composition graphic", () =>
 test("pensions owns the generic search term and follows invalidity in both maps", () => {
   const invalidityLinks = [...navigation.matchAll(/href: "\/spese\/invalidita"/g)].map((match) => match.index);
   const pensionsLinks = [...navigation.matchAll(/href: "\/spese\/pensioni"/g)].map((match) => match.index);
-  assert.equal(invalidityLinks.length, 2);
-  assert.equal(pensionsLinks.length, 2);
+  // One list: the site map is built from the menu, so the order holds in both.
+  assert.equal(invalidityLinks.length, 1);
+  assert.equal(pensionsLinks.length, 1);
   assert.ok(invalidityLinks.every((index, position) => index < pensionsLinks[position]));
   assert.match(search, /"\/spese\/invalidita": \["invalidita", "inps", "prestazioni"\]/);
   assert.match(search, /"\/spese\/pensioni": \[[\s\S]*"pensioni"/);

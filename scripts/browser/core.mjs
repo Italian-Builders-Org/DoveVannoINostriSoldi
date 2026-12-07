@@ -2377,7 +2377,7 @@ try {
         const headings = await page.$$eval('nav[aria-label="Mappa dei dati"] details > summary h3', (items) =>
           items.map((item) => item.textContent?.trim() ?? "").filter((title) => title !== "Mappe"),
         );
-        assert.equal(headings.length, 13, `${label}: tutti i gruppi restano nella directory`);
+        assert.equal(headings.length, 14, `${label}: tutti i gruppi restano nella directory`);
         assert.ok(headings.includes("Imprese"), `${label}: sezione Imprese assente`);
         assert.ok(headings.includes("Istruzione"), `${label}: sezione Istruzione assente`);
         assert.ok(headings.includes("Povertà"), `${label}: sezione Povertà assente`);

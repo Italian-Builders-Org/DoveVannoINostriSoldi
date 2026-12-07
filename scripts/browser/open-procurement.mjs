@@ -23,7 +23,7 @@ export async function inspectOpenProcurement(page) {
 
   await Promise.all([
     page.waitForNavigation({ waitUntil: "networkidle0" }),
-    page.click('a[href="/appalti/mepa"]'),
+    page.click('main a[href="/appalti/mepa"]'),
   ]);
   assert.match(await page.$eval("h1", (node) => node.textContent), /MePA e bandi del programma Consip/);
   assert.match(

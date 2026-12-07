@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { closeBrowser, defaultBaseUrl, launchBrowser, runScenario, waitForServer } from "./harness.mjs";
 
 const baseUrl = defaultBaseUrl();
-const pathname = "/studi/studentati-pnrr";
+const pathname = "/pnrr/studentati";
 await waitForServer(baseUrl, { readyPath: pathname });
 const browser = await launchBrowser();
 // This environment blocks the analytics host: that request failure is not the page's.

@@ -1560,7 +1560,7 @@ controllo offline con `--check`.
 
 ### Studentati PNRR
 
-Studio `/studi/studentati-pnrr` (issue #971), specifica
+Studio `/pnrr/studentati` (issue #971), specifica
 `scripts/etl/specs/studentati-pnrr.source.json`, ETL `scripts/etl/studentati_pnrr.py`.
 Il payload `src/data/generated/studentati-pnrr.json` è servito da `dvns_snapshots`
 con ricevuta versionata; nessuna API o dataset MCP dedicato.

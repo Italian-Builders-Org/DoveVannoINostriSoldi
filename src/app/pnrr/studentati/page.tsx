@@ -7,7 +7,7 @@ import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import styles from "./studentati.module.css";
 
-const PATH = "/studi/studentati-pnrr";
+const PATH = "/pnrr/studentati";
 const title = "Studentati PNRR: 63 mila posti, ma dove e per chi?";
 const description =
   "I 952 interventi per alloggi universitari finanziati dal PNRR controllati uno per uno: quanti posti sono già aperti, quanti sono lontani dai capoluoghi con università, dove si è finanziato oltre il fabbisogno del 20% dei fuori sede, chi li gestisce e quanto è stato pagato. Ogni numero dai documenti ufficiali MUR, CDP, ISTAT e Italia Domani.";
@@ -34,7 +34,7 @@ function Unavailable() {
   return (
     <main className="shell page">
       <div className="page-intro">
-        <p className="eyebrow">Studio · PNRR e università</p>
+        <p className="eyebrow">PNRR · Studentati universitari</p>
         <h1>{title}</h1>
         <p>Dati temporaneamente non disponibili: senza lo snapshot verificato non mostriamo numeri.</p>
       </div>
@@ -151,10 +151,10 @@ export default async function StudentatiPnrrPage() {
   return (
     <main className={`shell ${styles.report}`}>
       <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/studi">Studi</Link> / Studentati PNRR
+        <Link href="/pnrr">PNRR</Link> / Studentati universitari
       </nav>
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>Studio · PNRR e università · issue #971</p>
+        <p className={styles.eyebrow}>PNRR · Studentati universitari</p>
         <h1>{title}</h1>
         <p className={styles.dek}>
           Il PNRR ha finanziato {integer.format(s.posti)} posti letto per studenti in {integer.format(s.interventi)} interventi. Il target europeo è

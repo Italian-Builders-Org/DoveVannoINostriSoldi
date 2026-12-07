@@ -4237,7 +4237,7 @@
     },
     {
       "id": "studentati-pnrr",
-      "owner": "Studio Studentati PNRR (issue #971) in /studi/studentati-pnrr: interventi MUR, Allegato B, elenco CDP, ReGiS e confini ISTAT",
+      "owner": "Studio Studentati PNRR (issue #971) in /pnrr/studentati: interventi MUR, Allegato B, elenco CDP, ReGiS e confini ISTAT",
       "files": [
         "src/data/generated/studentati-pnrr.receipt.json"
       ],

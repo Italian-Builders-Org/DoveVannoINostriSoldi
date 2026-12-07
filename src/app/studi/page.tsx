@@ -142,14 +142,14 @@ export default function StudiesPage() {
         <article className={styles.card} id="studentati-pnrr">
           <p className={styles.eyebrow}>Studio · PNRR e università</p>
           <h3>
-            <Link href="/studi/studentati-pnrr">Studentati PNRR: 63 mila posti, ma dove e per chi?</Link>
+            <Link href="/pnrr/studentati">Studentati PNRR: 63 mila posti, ma dove e per chi?</Link>
           </h3>
           <p>
             I 952 interventi per alloggi universitari controllati uno per uno: posti già aperti, distanza dai capoluoghi, fabbisogno del 20% dei
             fuori sede, quota del Mezzogiorno, gestori privati e pagamenti, con il confronto con la L. 338/2000 e la nota Svimez.
           </p>
           <div className={styles.actions}>
-            <Link href="/studi/studentati-pnrr" className="btn btn-primary">
+            <Link href="/pnrr/studentati" className="btn btn-primary">
               Leggi lo studio
             </Link>
           </div>

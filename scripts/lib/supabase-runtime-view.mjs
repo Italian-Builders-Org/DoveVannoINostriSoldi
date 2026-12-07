@@ -1,5 +1,5 @@
 import { cp, mkdir, lstat, symlink } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 
 async function exists(path) {
   try { await lstat(path); return true; } catch (error) { if (error.code === 'ENOENT') return false; throw error; }
@@ -8,7 +8,8 @@ async function exists(path) {
 /** A separate Next root keeps synchronous snapshot readers on verified cloud bytes. */
 export async function createRuntimeView(repository, site, cache) {
   repository=resolve(repository);site=resolve(site);cache=resolve(cache);
-  if (!site.startsWith(repository+'/artifacts/') || !cache.startsWith(repository+'/artifacts/')) throw new Error('Runtime paths must stay in repository artifacts.');
+  const artifacts=join(repository,'artifacts')+sep;
+  if (!site.startsWith(artifacts) || !cache.startsWith(artifacts)) throw new Error('Runtime paths must stay in repository artifacts.');
   await mkdir(site,{recursive:true});
   for (const directory of ['src','data']) {
     const excluded=join(repository,directory==='src'?'src/data/generated':'data/source-ledger');

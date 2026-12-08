@@ -121,6 +121,11 @@ class SeasonTests(unittest.TestCase):
     def test_long_duration_is_excluded(self) -> None:
         self.assertEqual(classify(row(DURATA_PREVISTA="730"))["status"], "escluso")
 
+    def test_unreadable_duration_is_excluded_not_ignored(self) -> None:
+        result = classify(row(DURATA_PREVISTA="due anni"))
+        self.assertEqual(result["status"], "escluso")
+        self.assertIn("durata non leggibile: due anni", result["reasons"])
+
 
 class BuyerAndAmountTests(unittest.TestCase):
     def test_award_replaces_the_base_amount(self) -> None:

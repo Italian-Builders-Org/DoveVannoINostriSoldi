@@ -200,7 +200,8 @@ def classify_row(row: dict[str, str], comuni: dict[str, dict], awards: dict[str,
         if duration and float(duration) > MAX_DURATION_DAYS:
             reasons.append(f"durata oltre {MAX_DURATION_DAYS} giorni: {duration}")
     except ValueError:
-        pass
+        # Una durata non numerica non dimostra una sola stagione: il contratto resta fuori.
+        reasons.append(f"durata non leggibile: {duration}")
     found_season = season(text, published)
     if found_season not in ("2025", "2025-implicito"):
         reasons.append("stagione " + found_season)

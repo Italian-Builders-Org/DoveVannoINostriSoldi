@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "note": "Eccezioni manuali alla classificazione automatica dei CIG. Ogni voce richiede un motivo, mostrato nella pagina. 'suspend' toglie il Comune dalla classifica finché l'anomalia non è verificata sull'atto; dopo la verifica si sostituisce con include o exclude e si aggiunge il riferimento della determina nel motivo.",
+  "overrides": {
+    "B688873D7D": {
+      "decision": "include",
+      "reason": "Luci d'Artista XX edizione, una sola stagione 2025/2026: \"evento\" è il nome della manifestazione delle luminarie, non un servizio di spettacolo."
+    },
+    "B8F48239AD": {
+      "decision": "include",
+      "reason": "Madonna di Campiglio e Sant'Antonio di Mavignola sono località del Comune, non feste religiose; stagione 2025/2026."
+    },
+    "B8BFCE29A4": {
+      "decision": "exclude",
+      "reason": "Luminarie per la manifestazione \"Natale d'A...mare\": da chiarire quanta parte della spesa sia del Comune e quanta della società comunale che organizza l'evento."
+    },
+    "B9506BDDD8": {
+      "decision": "exclude",
+      "reason": "Insegna luminosa per l'albero: l'importo in ANAC (5.544 euro) non coincide con quello pubblicato altrove (6.832 euro)."
+    },
+    "B95B37AA2C": {
+      "decision": "suspend",
+      "reason": "470.000 euro in affidamento diretto, oltre la soglia di 140.000 euro prevista per questa procedura: l'importo va controllato sulla determina."
+    },
+    "B928735BD4": {
+      "decision": "suspend",
+      "reason": "Secondo quanto riferito nel Consiglio comunale del 27/11/2025, le luminarie sarebbero state acquistate per essere usate più anni, non noleggiate per una stagione: va verificato sulla determina."
+    },
+    "B7E4A3D359": {
+      "decision": "suspend",
+      "reason": "L'importo in ANAC (131.699 euro) non coincide con quello riportato dalla stampa (135.518 euro)."
+    },
+    "B975590E1E": {
+      "decision": "suspend",
+      "reason": "Integrazione dell'affidamento principale, sospesa insieme a esso."
+    },
+    "B7EC23862A": {
+      "decision": "suspend",
+      "reason": "L'oggetto (\"Illuminazione natalizia\") non indica la stagione: 129.950 euro potrebbero coprire più anni."
+    },
+    "B968D61BC2": {
+      "decision": "suspend",
+      "reason": "Due affidamenti con oggetto quasi identico pubblicati lo stesso giorno: non è chiaro se uno sostituisca l'altro."
+    },
+    "B4A1A1B1F9": {
+      "decision": "suspend",
+      "reason": "Due affidamenti con oggetto quasi identico pubblicati lo stesso giorno: non è chiaro se uno sostituisca l'altro."
+    },
+    "B888D22B84": {
+      "decision": "suspend",
+      "reason": "Due affidamenti da 6.500 euro pubblicati lo stesso giorno per la posa delle luminarie: possibile doppione."
+    },
+    "B3FE68D275": {
+      "decision": "suspend",
+      "reason": "Due affidamenti da 6.500 euro pubblicati lo stesso giorno per la posa delle luminarie: possibile doppione."
+    },
+    "B895646810": {
+      "decision": "include",
+      "amount": "109465.00",
+      "act": "https://servizionline.hspromilaprod.hypersicapp.net/cmspeschieragarda/portale/delibere/determinazioni.aspx?P=800",
+      "reason": "Determina n. 757 del 10/11/2025 (definitiva 119/2025): aggiudicazione per 109.465,00 € più IVA per il Natale 2025/2026. Il resto dell'importo ANAC corrisponde all'opzione di rinnovo per il Natale 2026/2027."
+    },
+    "B951991771": {
+      "decision": "include",
+      "amount": "97600.00",
+      "act": "https://www.comune.vieste.fg.it/EG0/EGSCHTST100.HBL?en=eg782&MESSA=PUBBLICA&SRL=57",
+      "reason": "Determina n. 969 del 02/12/2025 (reg. gen. 2631): affidamento diretto su MEPA (trattativa 5842241) per 97.600,00 € più IVA, solo festività 2025-2026, pagato dal Comune sul cap. 2656 (impegno 1140). ANAC lo registra come concessione da 100.000 €, ma l'atto è un appalto pagato dal bilancio comunale."
+    }
+  }
+}

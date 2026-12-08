@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { inspectInequality } from "./inequality.mjs";
 import { inspectContoAnnualeOccupazione } from "./conto-annuale-occupazione.mjs";
 import { inspectInflation } from "./inflation.mjs";
-import { inspectAnnouncements } from "./announcements.mjs";
+import { assertAnnouncementKeepsHeight, inspectAnnouncements } from "./announcements.mjs";
 import { inspectReceipts } from "./receipts.mjs";
 import { inspectEpea } from "./epea.mjs";
 import { inspectCulture, inspectCultureJourney, inspectInvalidCultureYears } from "./culture.mjs";
@@ -731,6 +731,12 @@ try {
         testTiming: width === 390 && (process.env.DVNS_COLOR_SCHEME ?? "light") === "light",
       }),
     });
+    completed.push(label);
+  }
+
+  for (const width of [320, 390, 1440]) {
+    const label = `Annunci senza salto al caricamento ${width}px`;
+    await runScenario(browser, { label, pathname: "/", width, validate: assertAnnouncementKeepsHeight });
     completed.push(label);
   }
 

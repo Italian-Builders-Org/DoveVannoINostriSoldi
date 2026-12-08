@@ -85,4 +85,23 @@
   .track { animation: none; transform: none; }
   .track .link:not(:first-child) { display: none; }
   .controls button { transition: none; }
+  /* Same as [data-static="true"]: the server renders the moving bar, so the still
+     presentation must hold before hydration too, at the same height. */
+  .bar { height: auto; min-height: var(--announcement-height, 44px); overflow: visible; }
+  .bar .inner { height: auto; min-height: var(--announcement-height, 44px); align-items: stretch; }
+  .bar .messages { display: none; }
+  .bar .activeLink {
+    position: static;
+    box-sizing: border-box;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    min-height: var(--announcement-height, 44px);
+    padding-inline: 20px;
+    clip-path: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 620px) {
+  .bar .activeLink { white-space: normal; flex-wrap: wrap; justify-content: flex-start; gap: 4px 10px; padding-block: 8px; padding-inline: var(--gutter, 14px); }
+  .bar .cta { padding-left: 0; border-left: 0; }
 }

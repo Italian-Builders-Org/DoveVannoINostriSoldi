@@ -44,6 +44,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
         ],
       },
       { href: "/spese/cultura", label: "Cultura e tempo libero" },
+      { href: "/spese/luminarie-natale", label: "Luminarie di Natale 2025" },
       { href: "/spese/sport", label: "Sport" },
       { href: "/spese/difesa", label: "Difesa" },
       { href: "/spese/invalidita", label: "Invalidità INPS" },

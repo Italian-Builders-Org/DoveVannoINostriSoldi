@@ -94,6 +94,21 @@ export default function StudiesPage() {
             </a>
           </div>
         </article>
+        <article className={styles.card} id="luminarie-natale">
+          <p className={styles.eyebrow}>Studio · Spesa dei Comuni</p>
+          <h3>
+            <Link href="/spese/luminarie-natale">Luminarie di Natale 2025: quali Comuni spendono di più per abitante</Link>
+          </h3>
+          <p>
+            Gli affidamenti ANAC dei Comuni per luminarie e addobbi del Natale 2025, divisi per abitante: classifica sopra e sotto i
+            5.000 abitanti, ogni importo con il suo CIG.
+          </p>
+          <div className={styles.actions}>
+            <Link href="/spese/luminarie-natale" className="btn btn-secondary">
+              Apri la classifica
+            </Link>
+          </div>
+        </article>
         <article className={styles.card} id="exit-tax">
           <p className={styles.eyebrow}>Studio · Fisco e residenza</p>
           <h3>

@@ -236,6 +236,9 @@ function NavigationContent({ pathname, currentSearch, announcements }: Navigatio
     // (touch paths often avoid that retarget).
     window.setTimeout(() => {
       if (!dialog.isConnected || dialog.open) return;
+      // Measured before the modal hides the page scrollbar; globals.css pads body by it.
+      const root = document.documentElement;
+      root.style.setProperty("--scrollbar-width", `${window.innerWidth - root.clientWidth}px`);
       dialog.showModal();
       setDrawerOpen(true);
       closeRef.current?.focus();

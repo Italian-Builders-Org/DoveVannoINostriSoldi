@@ -95,6 +95,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/spese/difesa",
   "/spese/invalidita",
   "/spese/pensioni",
+  "/spese/famiglie",
   "/spese/legge-di-bilancio",
   "/spese/luminarie-natale",
   "/manovra",

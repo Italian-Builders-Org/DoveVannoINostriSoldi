@@ -20,7 +20,6 @@ export const BUY_ME_A_COFFEE_URL = "https://www.buymeacoffee.com/dovevannoinostr
 export const GOOGLE_ANALYTICS_MEASUREMENT_ID = "G-6NKJM5HWR4";
 
 export const SOCIAL_LINKS = [
-  { id: "facebook", label: "Facebook", href: "https://www.facebook.com/profile.php?id=61593922084084" },
   { id: "instagram", label: "Instagram", href: "https://www.instagram.com/dovevannoinostrisoldi/" },
   { id: "x", label: "X", href: "https://x.com/DVNSoldi" },
 ] as const;

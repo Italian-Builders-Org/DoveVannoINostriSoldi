@@ -517,7 +517,37 @@ export function applyFilters(findings: Finding[], filters: Filters) {
 }
 
 export function hasActiveFilters(filters: Filters): boolean {
-  return Boolean(filters.categoria || filters.blocco || filters.grado || filters.ente || filters.anno || filters.q || filters.pagina > 1);
+  // The page number is navigation, not a filter: page 2 of the full list has nothing to clear.
+  return Boolean(filters.categoria || filters.blocco || filters.grado || filters.ente || filters.anno || filters.q);
+}
+
+const COUNT_FORMAT = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" });
+
+/** "1 errore", "12 errori", "1 errore su 1.658". */
+export function errorCount(total: number, of?: number): string {
+  const head = `${COUNT_FORMAT.format(total)} ${total === 1 ? "errore" : "errori"}`;
+  return of === undefined ? head : `${head} su ${COUNT_FORMAT.format(of)}`;
+}
+
+/**
+ * Definite article before a percentage written in Italian ("85,5" is read "ottantacinque"):
+ * l' before otto/ottanta, uno and undici, lo before zero, il otherwise.
+ */
+export function percentArticle(formatted: string): "il " | "l'" | "lo " {
+  const whole = formatted.split(",")[0].replace(/\./g, "");
+  if (whole === "0") return "lo ";
+  if (whole.startsWith("8") || whole === "1" || whole === "11") return "l'";
+  return "il ";
+}
+
+function comparable(text: string): string {
+  return normalize(text).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+/** True when the quoted passage is nothing more than the reference shown above it. */
+export function quoteRepeatsReference(quote: string | null, reference: string | null): boolean {
+  if (!quote || !reference) return false;
+  return comparable(quote) === comparable(reference);
 }
 
 /* ------------------------------------------------------------------ summary */

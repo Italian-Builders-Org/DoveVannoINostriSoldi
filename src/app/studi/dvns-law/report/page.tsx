@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { atDate, italianDate, precisionDisplay, type Finding } from "@/lib/dvns-law";
+import { atDate, italianDate, percentArticle, precisionDisplay, type Finding } from "@/lib/dvns-law";
 import { DvnsLawUnavailableError, loadDvnsLaw, type DvnsLawData } from "@/lib/dvns-law-store";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
@@ -205,7 +205,8 @@ export default async function DvnsLawReportPage() {
               Per applicare un articolo statale in vigore bisogna aprire in mediana {integer.format(chains.chainsDirect.median)} altro atto (90°
               percentile: {integer.format(chains.chainsDirect.p90)}). Seguendo anche i rinvii degli articoli citati: mediana{" "}
               {integer.format(chains.chainsTwoSteps.median)}, 90° percentile {integer.format(chains.chainsTwoSteps.p90)}, 99° percentile{" "}
-              {integer.format(chains.chainsTwoSteps.p99)}; il {one.format(chains.chainsTwoSteps.shareOverTen * 100)}% degli articoli porta
+              {integer.format(chains.chainsTwoSteps.p99)}; {percentArticle(one.format(chains.chainsTwoSteps.shareOverTen * 100))}
+              {one.format(chains.chainsTwoSteps.shareOverTen * 100)}% degli articoli porta
               a più di dieci atti.
             </p>
             <p className={styles.prose}>
@@ -228,7 +229,8 @@ export default async function DvnsLawReportPage() {
                 per articolo, banche dati con uno stato «in vigore» non affidabile, copie archiviate.
               </li>
               <li>
-                Leggi regionali lette: {integer.format(cov.regionalRead)} su {integer.format(cov.regionalCollected)} raccolte, il{" "}
+                Leggi regionali lette: {integer.format(cov.regionalRead)} su {integer.format(cov.regionalCollected)} raccolte,{" "}
+                {percentArticle(one.format(cov.regionalShare * 100))}
                 {pct(cov.regionalShare)} del totale stimato.
               </li>
               <li>Per molte leggi statali in vigore la fonte offre solo il testo originale: le modifiche successive non si vedono.</li>

@@ -17,6 +17,10 @@ const {
   atDate,
   cleanQuote,
   precisionDisplay,
+  hasActiveFilters,
+  percentArticle,
+  errorCount,
+  quoteRepeatsReference,
 } = await import("../src/lib/dvns-law.ts");
 
 function stateRow(overrides = {}) {
@@ -262,4 +266,42 @@ test("a precision card never headlines the best of several samples", () => {
     note: "46 su 47 (campioni di 30 e 20), casi storici certi 7 su 8 letti tutti",
   });
   assert.equal(precisionDisplay("20/20 articolo abrogato (testi consolidati), 11/12 e 9/10 (testi originali), 10/12 comma abrogato").figure, "4 campioni");
+});
+
+test("hasActiveFilters ignora il solo cambio di pagina", () => {
+  const none = { categoria: null, blocco: null, grado: null, ente: null, anno: null, q: null, pagina: 1 };
+  assert.equal(hasActiveFilters(none), false);
+  assert.equal(hasActiveFilters({ ...none, pagina: 2 }), false);
+  assert.equal(hasActiveFilters({ ...none, ente: "Molise" }), true);
+  assert.equal(hasActiveFilters({ ...none, q: "555", pagina: 3 }), true);
+});
+
+test("percentArticle elide l'articolo davanti a otto, uno e undici", () => {
+  assert.equal(percentArticle("85,5"), "l'");
+  assert.equal(percentArticle("8"), "l'");
+  assert.equal(percentArticle("11"), "l'");
+  assert.equal(percentArticle("11,2"), "l'");
+  assert.equal(percentArticle("1"), "l'");
+  assert.equal(percentArticle("1,4"), "l'");
+  assert.equal(percentArticle("12,5"), "il ");
+  assert.equal(percentArticle("18"), "il ");
+  assert.equal(percentArticle("100"), "il ");
+  assert.equal(percentArticle("0,3"), "lo ");
+  assert.equal(percentArticle("3,1"), "il ");
+});
+
+test("errorCount usa il singolare per un solo errore", () => {
+  assert.equal(errorCount(1), "1 errore");
+  assert.equal(errorCount(0), "0 errori");
+  assert.equal(errorCount(1658), "1.658 errori");
+  assert.equal(errorCount(1, 1658), "1 errore su 1.658");
+  assert.equal(errorCount(12, 1658), "12 errori su 1.658");
+});
+
+test("quoteRepeatsReference riconosce la citazione identica al rinvio", () => {
+  assert.equal(quoteRepeatsReference("art. 7 della legge 31 giugno 1912, n. 555", "art. 7 della legge 31 giugno 1912, n. 555"), true);
+  assert.equal(quoteRepeatsReference("Art. 7  della legge 31 giugno 1912, n. 555.", "art. 7 della legge 31 giugno 1912, n. 555"), true);
+  assert.equal(quoteRepeatsReference("ai sensi dell'art. 7 della legge 31 giugno 1912, n. 555, si applica", "art. 7 della legge 31 giugno 1912, n. 555"), false);
+  assert.equal(quoteRepeatsReference(null, "art. 7"), false);
+  assert.equal(quoteRepeatsReference("art. 7", null), false);
 });

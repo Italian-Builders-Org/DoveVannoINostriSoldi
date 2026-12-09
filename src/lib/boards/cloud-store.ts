@@ -6,6 +6,14 @@ import {
 } from "@/lib/data/boards-document";
 import { boardsRest, boardsCloudStorageAvailable } from "@/lib/boards/supabase";
 
+export const CLOUD_BOARDS_MAX_PER_USER = 20;
+
+export function assertCloudBoardsQuota(existingCount: number): void {
+  if (existingCount >= CLOUD_BOARDS_MAX_PER_USER) {
+    throw new Error(`Quota board superata: massimo ${CLOUD_BOARDS_MAX_PER_USER} board per utente.`);
+  }
+}
+
 export type CloudBoardMeta = {
   id: string;
   title: string;
@@ -94,6 +102,13 @@ export async function getCloudBoard(
   return { meta: rowToMeta(row), document: assertBoardDocument(row.document) };
 }
 
+async function countCloudBoards(ownerId: string): Promise<number> {
+  const { data } = await boardsRest<{ id: string }[]>(
+    `/boards?owner_id=eq.${encodeURIComponent(ownerId)}&select=id&limit=${CLOUD_BOARDS_MAX_PER_USER}`,
+  );
+  return data?.length ?? 0;
+}
+
 export async function createCloudBoard(
   ownerId: string,
   input: { title?: string; category?: string; document?: BoardDocument },
@@ -108,6 +123,7 @@ export async function createCloudBoard(
       tiles: [],
     },
   );
+  assertCloudBoardsQuota(await countCloudBoards(ownerId));
   const id = `board_${Date.now().toString(36)}_${randomBytes(4).toString("hex")}`;
   const now = new Date().toISOString();
   const row: BoardRow = {
@@ -133,6 +149,9 @@ export async function saveCloudBoard(
   document: BoardDocument,
   category?: string,
 ): Promise<CloudBoardMeta | null> {
+  if (!/^board_[a-z0-9_]{1,74}$/u.test(boardId)) {
+    throw new Error("Board id non valido.");
+  }
   const valid = assertBoardDocument(document);
   const now = new Date().toISOString();
   const patch: Record<string, unknown> = {
@@ -153,6 +172,7 @@ export async function saveCloudBoard(
   if (existing) return rowToMeta(existing);
 
   // Upsert: board assente (es. id locale migrato) → crea la riga così lo share può procedere.
+  assertCloudBoardsQuota(await countCloudBoards(ownerId));
   const row: BoardRow = {
     id: boardId,
     owner_id: ownerId,

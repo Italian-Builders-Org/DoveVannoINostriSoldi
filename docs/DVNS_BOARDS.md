@@ -87,7 +87,10 @@ Invarianti:
 - filtri sconosciuti → rifiuto;
 - dataset assente dal catalogo attivo → rifiuto;
 - nessuna somma o join cross-fonte nella ricetta;
-- caveat e provenance arrivano a runtime dalla query, non dalla ricetta.
+- caveat e provenance arrivano a runtime dalla query, non dalla ricetta;
+- ricetta serializzata ≤ 512 KiB lato applicazione, cap jsonb di 768 KiB in
+  Postgres, massimo 20 board cloud per utente e id ≤ 80 caratteri; i limiti sono
+  applicati sia dalla validazione applicativa sia da vincoli/trigger Postgres.
 
 ### Tile catalog (catalogo MCP attivo)
 
@@ -226,7 +229,8 @@ Target: giornalisti, enti di ricerca, centri studi. Anteprima locale resta
 ### Provisioning cloud (checklist)
 
 1. Creare progetto Supabase `dvns-boards` (distinto da ASSISTANT_*).
-2. Applicare `supabase/migrations/20261012140000_boards_private.sql`.
+2. Applicare in ordine `supabase/migrations/20261012140000_boards_private.sql` e
+   `supabase/migrations/20261209120000_boards_quotas.sql`.
 3. Esporre lo schema `boards_private` in PostgREST (API → Exposed schemas).
 4. Auth Email OTP + SMTP Resend.
 5. Env Vercel: `BOARDS_AUTH_SECRET`, `BOARDS_SUPABASE_URL`, `BOARDS_SUPABASE_ANON_KEY`, `BOARDS_SUPABASE_SECRET_KEY` (+ Resend).

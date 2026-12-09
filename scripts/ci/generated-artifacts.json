@@ -1907,7 +1907,8 @@
       "files": [
         "src/data/generated/siope-nonmunicipal-provenance.json",
         "src/data/generated/siope-nonmunicipal-detail.json",
-        "src/data/generated/siope-nonmunicipal-view-proof.json"
+        "src/data/generated/siope-nonmunicipal-view-proof.json",
+        "src/data/generated/siope-nonmunicipal-row-index.json"
       ],
       "verificationMode": "online-refresh",
       "offlineCheck": {
@@ -1920,7 +1921,8 @@
         "tests/etl/test_siope_nonmunicipal_refresh.py"
       ],
       "nodeTests": [
-        "tests/siope-nonmunicipal.test.mjs"
+        "tests/siope-nonmunicipal.test.mjs",
+        "tests/siope-row-index.test.mjs"
       ],
       "generator": {
         "command": "python3 scripts/etl/siope_nonmunicipal_refresh.py",

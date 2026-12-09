@@ -28,7 +28,7 @@ export default async function BoardEditorPage({ params }: Props) {
   if (!session) redirect("/accedi");
 
   const { boardId } = await params;
-  if (!/^board_[a-z0-9_]+$/u.test(boardId)) {
+  if (!/^board_[a-z0-9_]{1,74}$/u.test(boardId)) {
     redirect("/dashboard");
   }
 

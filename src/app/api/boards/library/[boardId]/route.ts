@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readBoundedJson } from "@/lib/http/public-post-guard";
 import { assertBoardDocument } from "@/lib/data/boards-document";
 import {
   deleteCloudBoard,
@@ -12,10 +13,13 @@ import { requireBoardsApiSession } from "@/lib/boards/api-session";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const PUT_BODY_LIMIT = { maxRequestBytes: 768 * 1024 } as const;
+const PATCH_BODY_LIMIT = { maxRequestBytes: 8 * 1024 } as const;
+
 type Ctx = { params: Promise<{ boardId: string }> };
 
 function badId(boardId: string): boolean {
-  return !/^board_[a-z0-9_]+$/u.test(boardId);
+  return !/^board_[a-z0-9_]{1,74}$/u.test(boardId);
 }
 
 export async function GET(_request: Request, context: Ctx) {
@@ -51,12 +55,8 @@ export async function PUT(request: Request, context: Ctx) {
     return NextResponse.json({ error: "Board id non valido." }, { status: 400 });
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "JSON non valido." }, { status: 400 });
-  }
+  const body = await readBoundedJson(request, PUT_BODY_LIMIT);
+  if (body instanceof Response) return body;
   const record = typeof body === "object" && body ? (body as Record<string, unknown>) : {};
   try {
     const document = assertBoardDocument(record.document);
@@ -81,12 +81,8 @@ export async function PATCH(request: Request, context: Ctx) {
   if (badId(boardId)) {
     return NextResponse.json({ error: "Board id non valido." }, { status: 400 });
   }
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "JSON non valido." }, { status: 400 });
-  }
+  const body = await readBoundedJson(request, PATCH_BODY_LIMIT);
+  if (body instanceof Response) return body;
   const record = typeof body === "object" && body ? (body as Record<string, unknown>) : {};
   try {
     const meta = await updateCloudBoardMeta(session.userId, boardId, {

@@ -23,11 +23,14 @@ const INTEGRATED_ROW_HOME_ROUTES = new Set([
   "snapshot-pages/dati/[dataset]/page.js.nft.json",
 ]);
 const ROUTES_WITHOUT_INTEGRATED_ROWS = new Set([
+  "api/assistant/quota/route.js.nft.json",
+  "mcp/page.js.nft.json",
+]);
+const SIOPE_ROW_RUNTIME_ROUTES = new Set([
   "api/assistant/route.js.nft.json",
   "api/assistant/chat/route.js.nft.json",
-  "api/assistant/quota/route.js.nft.json",
+  "api/boards/tile-data/route.js.nft.json",
   "api/mcp/route.js.nft.json",
-  "mcp/page.js.nft.json",
 ]);
 const SOURCE_METADATA_ROUTES = new Set([
   "fonti/catalogo/page.js.nft.json",
@@ -48,6 +51,13 @@ const CHILDCARE_NONCONSUMER_ROUTES = new Set([
   "api/enti/route.js.nft.json",
   "api/enti/[codice]/struttura/route.js.nft.json",
 ]);
+
+function nonSiopeIntegratedRowPrefixes(root) {
+  const rowsRoot = "src/data/generated/integrated/rows";
+  return [...new Set(readdirSync(resolve(root, rowsRoot))
+    .filter((name) => name.endsWith(".jsonl.gz") && !name.startsWith("siope-"))
+    .map((name) => `${rowsRoot}/${name.split(".part-")[0]}.`))];
+}
 
 function walk(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -265,6 +275,7 @@ export function checkRuntimeTraces(root = process.cwd()) {
     }
   }
   const appRoot = resolve(root, ".next/server/app");
+  const nonSiopeRows = nonSiopeIntegratedRowPrefixes(root);
   const results = [];
   for (const manifest of walk(appRoot).filter((path) => path.endsWith(".nft.json"))) {
     const route = relative(appRoot, manifest).replaceAll("\\", "/");
@@ -283,6 +294,7 @@ export function checkRuntimeTraces(root = process.cwd()) {
     if (
       route === "api/assistant/chat/route.js.nft.json"
       || route === "api/assistant/route.js.nft.json"
+      || route === "api/boards/tile-data/route.js.nft.json"
       || route === "api/mcp/route.js.nft.json"
     ) {
       forbidden.push(`${OPERATOR}/operators`, "src/data/generated/medical-device-spending-index");
@@ -299,6 +311,9 @@ export function checkRuntimeTraces(root = process.cwd()) {
     }
     // Medical row shards are forbidden on every route, including corpus homes.
     const forbiddenFilePrefixes = [...MEDICAL_DEVICE_ROW_PREFIXES];
+    if (SIOPE_ROW_RUNTIME_ROUTES.has(route)) {
+      forbiddenFilePrefixes.push(...nonSiopeRows);
+    }
     // Entity routes may read only the national index meta.json, to verify the
     // crosswalk pin; operator payloads, search and summaries stay out.
     if (entityRoute) forbiddenFilePrefixes.push(`${OPERATOR}/operators`, `${OPERATOR}/search.jsonl.gz`, `${OPERATOR}/summaries.json`);

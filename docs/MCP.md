@@ -40,10 +40,13 @@ sul dominio pubblico canonico: MCP non contiene gli shard del corpus. L'API mant
 validazione, provenance e cursori; il trasporto non accetta host del chiamante,
 non inoltra credenziali, non segue redirect, non ritenta e limita tempo e byte.
 Non aggiunge cache Next per ogni query: resta la cache HTTP già presente nell'API.
-Anche le preview Vercel interrogano il corpus **pubblicato**; per verificare nuovi
-snapshot non ancora pubblicati usare le API della preview e i gate locali.
-In locale e nel self-hosting la selezione resta diretta sugli snapshot. Le query
-MCP con filtri strutturati SIOPE e gli altri adapter mantengono il proprio percorso.
+Anche le preview Vercel interrogano il corpus **pubblicato** per i dataset che
+passano dall'API HTTP; per verificare nuovi snapshot non ancora pubblicati usare
+le API della preview e i gate locali. In locale e nel self-hosting la selezione
+resta diretta sugli snapshot. I dataset SIOPE non comunali usano lo stesso confine
+del corpus con un indice righe derivato e proof-bound: i loro shard restano nel
+pacchetto MCP perché i lookup strutturati non devono scansionare anni o enti non
+pertinenti; gli altri adapter mantengono il proprio percorso.
 
 `anac_operatori` usa lo stesso indice storico nazionale delle pagine `/appalti/operatori` e dell'assistente BYOK. Accetta **uno solo** di `query` (denominazione, 3-120 caratteri), `code` (riferimento pubblico `op-########` dello snapshot) o `measure` (`awardCount` o `attributedValue`, classifica); senza selettore restituisce le prime posizioni per conteggio. `limit` è tra 1 e 10, predefinito 5: limita le imprese, oppure i CIG recenti nella scheda. I risultati mantengono valori decimali esatti in EUR, date di osservazione e delle fonti, copertura, hash e limiti. Non accetta anni o territori che il contratto non sa filtrare. I riferimenti operatore possono cambiare tra snapshot.
 

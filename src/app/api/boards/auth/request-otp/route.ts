@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
+import { readBoundedJson, rejectPublicPost } from "@/lib/http/public-post-guard";
 import { requestBoardsOtp } from "@/lib/boards/otp";
 import { boardsMagicLinkCallbackUrl } from "@/lib/boards/public-origin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const GUARD = { maxRequestBytes: 8 * 1024 } as const;
 
 function clientKey(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
@@ -11,12 +14,10 @@ function clientKey(request: Request): string {
 }
 
 export async function POST(request: Request) {
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "JSON non valido." }, { status: 400 });
-  }
+  const rejected = rejectPublicPost(request, GUARD);
+  if (rejected) return rejected;
+  const body = await readBoundedJson(request, GUARD);
+  if (body instanceof Response) return body;
   const email = typeof body === "object" && body && "email" in body ? String((body as { email: unknown }).email) : "";
   const redirectTo = boardsMagicLinkCallbackUrl(request.url);
   const result = await requestBoardsOtp(email, clientKey(request), { redirectTo });

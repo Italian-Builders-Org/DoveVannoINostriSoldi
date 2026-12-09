@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readBoundedJson, rejectPublicPost } from "@/lib/http/public-post-guard";
 import { clientAddress } from "@/lib/report/rate-limit";
 import { requireBoardsApiSession } from "@/lib/boards/api-session";
 import {
@@ -9,19 +10,18 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const GUARD = { maxRequestBytes: 32 * 1024 } as const;
+
 const KINDS = new Set<BoardsFeedbackKind>(["problema", "feedback", "idea"]);
 
 export async function POST(request: Request) {
+  const rejected = rejectPublicPost(request, GUARD);
+  if (rejected) return rejected;
+  const body = await readBoundedJson(request, GUARD);
+  if (body instanceof Response) return body;
   const auth = await requireBoardsApiSession();
   if (auth.response) return auth.response;
   const session = auth.session;
-
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "JSON non valido." }, { status: 400 });
-  }
 
   const record = typeof body === "object" && body ? (body as Record<string, unknown>) : {};
   const kindRaw = typeof record.kind === "string" ? record.kind : "feedback";

@@ -5,6 +5,7 @@
  */
 
 export const BOARDS_DOCUMENT_SCHEMA_VERSION = 1 as const;
+export const BOARD_DOCUMENT_MAX_SERIALIZED_BYTES = 512 * 1024;
 
 export const BOARD_TILE_VIEWS = ["kpi", "table", "line", "bar"] as const;
 export type BoardTileView = (typeof BOARD_TILE_VIEWS)[number];
@@ -353,12 +354,17 @@ export function assertBoardDocument(value: unknown): BoardDocument {
     }
     return parsed;
   });
-  return {
+  const document = {
     schemaVersion: BOARDS_DOCUMENT_SCHEMA_VERSION,
     title,
     layout: layoutKind,
     tiles,
   };
+  const serializedBytes = new TextEncoder().encode(JSON.stringify(document)).byteLength;
+  if (serializedBytes > BOARD_DOCUMENT_MAX_SERIALIZED_BYTES) {
+    throw new Error("BoardDocument: documento troppo grande (max 512 KiB serializzati)");
+  }
+  return document;
 }
 
 /** Controllo sintattico lato client; l’API verifica l’appartenenza al catalogo MCP. */

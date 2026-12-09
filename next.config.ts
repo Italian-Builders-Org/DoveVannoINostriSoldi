@@ -6,12 +6,17 @@ const integratedSourceRuntimeFilesWithoutRows = [
   "data/source-ledger/sources.jsonl",
   "data/source-ledger/dataset-proof.json",
   "src/data/generated/integrated/catalog.json",
+  "src/data/generated/siope-nonmunicipal-row-index.json",
   "src/data/generated/pnrr-projects-index/*.json.gz",
 ];
 
-// Full rows glob for excludes (assistant/MCP must drop every shard).
+// Full rows glob for routes that must drop every integrated shard.
 const allIntegratedRowRuntimeFiles = [
   "src/data/generated/integrated/rows/*.jsonl.gz",
+];
+
+const siopeIntegratedRowRuntimeFiles = [
+  "src/data/generated/integrated/rows/siope-*.jsonl.gz",
 ];
 
 // Broad rows/* pulls ~430 MiB of medical shards and exceeds the 250 MB serverless
@@ -80,14 +85,32 @@ const medicalDeviceIndexRuntimeFiles = [
   "src/data/generated/medical-device-spending-index/**/*",
 ];
 
+// Turbopack production tracing does not apply the previous !(siope-*) extglob.
+// Keep the exclusion as simple prefix globs: every corpus row prefix except SIOPE,
+// plus the medical rows intentionally omitted from the shared corpus include list.
+const nonSiopeIntegratedRowRuntimeFiles = [
+  ...integratedRowRuntimeFiles.filter((pattern) => !pattern.startsWith("src/data/generated/integrated/rows/siope-")),
+  ...medicalDeviceRuntimeRows,
+];
+
 // Chat/MCP import the integrated loader and would otherwise NFT-trace every
 // row shard (~650 MiB) plus other fat indexes, blowing the 250 MB Vercel limit.
-// Non-medical row bytes stay on /dati and /api/dati. Medical row shards (~430 MiB)
-// stay out of every serverless function: the dispositivi UI/API uses the index.
+// Non-SIOPE row bytes stay on /dati and /api/dati; SIOPE shards remain only in
+// the routes whose adapters read them through the proof-bound row index.
+// Medical row shards (~430 MiB) stay out of every serverless function: the
+// dispositivi UI/API uses the index.
 const routesWithoutIntegratedRows = [
-  "/app/api/assistant/**",
   "/app/mcp",
-  "/app/api/boards/tile-data",
+  "/api/assistant/quota",
+];
+
+const routesWithSiopeIntegratedRows = [
+  // Turbopack keeps the trailing route entry name; this exact suffix does not
+  // overmatch chat/quota the way bare "/api/assistant" would with contains:true.
+  "/api/assistant/route",
+  "/api/assistant/chat",
+  "/api/boards/tile-data",
+  "/api/mcp",
 ];
 
 // Without Fluid Compute, classic serverless caps at 250 MB uncompressed. Keeping
@@ -378,16 +401,16 @@ const nextConfig: NextConfig = {
         ],
       ]),
     ),
-    "/app/api/mcp": [
-      ...allIntegratedRowRuntimeFiles,
-      ...medicalDeviceIndexRuntimeFiles,
-      ...operatorShardRuntimeFiles,
-    ],
-    "/app/api/boards/tile-data": [
-      ...allIntegratedRowRuntimeFiles,
-      ...medicalDeviceIndexRuntimeFiles,
-      ...operatorShardRuntimeFiles,
-    ],
+    ...Object.fromEntries(
+      routesWithSiopeIntegratedRows.map((route) => [
+        route,
+        [
+          ...nonSiopeIntegratedRowRuntimeFiles,
+          ...medicalDeviceIndexRuntimeFiles,
+          ...operatorShardRuntimeFiles,
+        ],
+      ]),
+    ),
     "/app/snapshot-pages/operatori/**": [
       "src/data/generated/anac-operator-awards-index/operators/*",
       "src/data/generated/anac-operator-awards-index/search.jsonl.gz",
@@ -561,7 +584,13 @@ const nextConfig: NextConfig = {
       ...istatPovertaSogliaRelativaRuntimeFiles,
       ...eurostatAropeRuntimeFiles,
     ],
+    "/api/assistant/route": [
+      ...integratedSourceRuntimeFilesWithoutRows,
+      ...siopeIntegratedRowRuntimeFiles,
+    ],
     "/api/assistant/chat": [
+      ...integratedSourceRuntimeFilesWithoutRows,
+      ...siopeIntegratedRowRuntimeFiles,
       ...istatBesLavoroRuntimeFiles,
       ...euVatGapItalyRuntimeFiles,
       ...istatBesRelazioniRuntimeFiles,
@@ -593,8 +622,13 @@ const nextConfig: NextConfig = {
       ...openCivitas2019SocialeAsiliRuntimeFiles,
       ...openCivitas2019ViabilitaRuntimeFiles,
     ],
+    "/api/boards/tile-data": [
+      ...integratedSourceRuntimeFilesWithoutRows,
+      ...siopeIntegratedRowRuntimeFiles,
+    ],
     "/api/mcp": [
       ...integratedSourceRuntimeFilesWithoutRows,
+      ...siopeIntegratedRowRuntimeFiles,
       ...operatorCatalogRuntimeFiles,
       ...istatBesLavoroRuntimeFiles,
       ...euVatGapItalyRuntimeFiles,

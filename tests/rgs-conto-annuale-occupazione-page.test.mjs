@@ -21,13 +21,25 @@ const { selectIntegratedDataset } = await import("../src/lib/integrated-public-v
 async function verifyInstitutionSeriesAgainstCorpus(code) {
   const summary = getOccupazioneInstitutionSummary(code);
   if (!summary) throw new Error(`Istituzione ${code} assente dall'indice.`);
-  const result = await selectIntegratedDataset({
-    datasetId: "rgs-conto-annuale-occupazione-ente-2010-2024",
-    equals: { "Codice istituzione": code },
-    limit: 100,
-  });
-  assert.equal(result.pagination.exhausted, true);
-  const corpusPoints = result.rows
+  const rows = [];
+  let cursor;
+  let pages = 0;
+  let exhausted = false;
+  do {
+    const result = await selectIntegratedDataset({
+      datasetId: "rgs-conto-annuale-occupazione-ente-2010-2024",
+      equals: { "Codice istituzione": code },
+      limit: 100,
+      cursor,
+    });
+    assert.ok(result.pagination.scannedRows <= 8_000, `per-request scan budget: ${result.pagination.scannedRows}`);
+    rows.push(...result.rows);
+    cursor = result.pagination.nextCursor ?? undefined;
+    exhausted = result.pagination.exhausted;
+    pages += 1;
+  } while (cursor && pages < 40);
+  assert.equal(exhausted, true);
+  const corpusPoints = rows
     .map((row) => {
       const year = Number(row.cells.Anno);
       return {

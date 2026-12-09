@@ -59,14 +59,21 @@ sulle superfici corpus `/dati/[dataset]` e `/api/dati/[dataset]`, **eccetto** gl
 shard dispositivi medici (~430 MiB: spesa 2018–2021, BD/RDM, CND). Senza Fluid
 Compute il limite serverless è 250 MB non compressi: con quei shard `/api/dati`
 supera ~670 MB. Le query dispositivi passano da `/spese/sanita/dispositivi` e
-dall’indice dedicato. Le route `/api/assistant/**` e `/api/mcp` escludono tutti i
-chunk row, l’indice dispositivi (~138 MiB) e gli shard `operators/*` ANAC; MCP
-conserva meta/search operatori e gli snapshot tipizzati.
+dall’indice dedicato. Le route `/api/assistant`, `/api/assistant/chat`,
+`/api/boards/tile-data` e `/api/mcp` escludono i chunk row non SIOPE, l’indice
+dispositivi (~138 MiB) e gli shard `operators/*` ANAC; includono invece gli shard
+SIOPE non comunali (~77 MiB) perché quegli adapter li leggono tramite l’indice
+righe proof-bound. MCP conserva meta/search operatori e gli snapshot tipizzati.
+`/api/assistant/quota` e la pagina `/mcp` non leggono righe e continuano a
+escludere tutti i chunk.
 
 I pattern Next vengono confrontati anche con nomi interni `/app/...` e con
 `contains: true`: un pattern della scheda può includere involontariamente i suoi
-discendenti. I test verificano consumatori e non consumatori con il matcher
-installato; il controllo sui trace della build verifica i file effettivi.
+discendenti. Turbopack conserva il suffisso `route` nelle entry API e non applica
+gli extglob dei glob file ai trace di produzione: per la radice legacy
+`/api/assistant` si usa `/api/assistant/route`, mentre le esclusioni SIOPE restano
+prefissi `*` compatti. I test verificano consumatori e non consumatori con il
+matcher installato; il controllo sui trace della build verifica i file effettivi.
 
 Per ispezionare una build esistente:
 

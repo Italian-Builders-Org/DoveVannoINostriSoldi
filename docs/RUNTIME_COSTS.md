@@ -126,8 +126,10 @@ scheda richiesta restano obbligatori.
 
 I filtri del corpus integrato normalizzano query e valori attesi una volta per
 richiesta. Ogni riga conserva il confronto italiano, gli stessi operatori AND/OR
-e la verifica del chunk. Il cursore resta legato al filtro originale, non alla
-forma normalizzata; non si conservano query o risultati in cache.
+e la verifica del chunk. Ogni chiamata filtrata resta entro il budget di 8 chunk,
+8.000 righe e 16 MiB decompressi; il cursore legato al filtro originale è il
+meccanismo di continuazione, anche per filtri strutturati senza indice. Non si
+conservano query o risultati in cache.
 
 La ricerca testuale PNRR asili normalizza una volta i campi dei progetti validati,
 con un indice legato alle loro referenze nel modulo dello snapshot. Non conserva

@@ -56,7 +56,7 @@ function assertMeta(value: unknown): BoardMeta {
   if (!isPlainObject(value)) throw new Error("BoardMeta: oggetto richiesto");
   const id = typeof value.id === "string" ? value.id.trim() : "";
   const title = typeof value.title === "string" ? value.title.trim() : "";
-  if (!/^board_[a-z0-9_]+$/u.test(id)) throw new Error("BoardMeta: id non valido");
+  if (!/^board_[a-z0-9_]{1,74}$/u.test(id)) throw new Error("BoardMeta: id non valido");
   if (!title) throw new Error("BoardMeta: title obbligatorio");
   const category = normalizeCategory(
     typeof value.category === "string" ? value.category : undefined,

@@ -13,6 +13,7 @@ import type {
   IntegratedSourceMetadata,
   PublicSourceCatalogEntry,
 } from "@/lib/integrated-source-contract";
+import { getSiopeRowIndex, type SiopeRowRange } from "@/lib/siope-row-index";
 import {
   canonicalJson,
   INTEGRATED_ROW_CHUNK_MAX_RAW_BYTES,
@@ -453,6 +454,55 @@ export async function selectIntegratedSortedDatasetRows(datasetId: string, colum
   return { ...result, dataset: metadata };
 }
 
+const SIOPE_ENTITY_FILTER_COLUMNS = new Set(["codiceIpa", "taxCode", "entityName", "region"]);
+
+function sameCellText(left: string, right: string): boolean {
+  return left.toLocaleLowerCase("it-IT") === right.toLocaleLowerCase("it-IT");
+}
+
+function entityConstraintsMatch(
+  entity: { codiceIpa: string; taxCode: string; entityName: string; region: string },
+  constraints: Readonly<Record<string, string>>,
+): boolean {
+  for (const [column, expected] of Object.entries(constraints)) {
+    if (!SIOPE_ENTITY_FILTER_COLUMNS.has(column)) continue;
+    if (!sameCellText(entity[column as keyof typeof entity], expected)) return false;
+  }
+  return true;
+}
+
+function siopeCandidateRanges(
+  index: NonNullable<ReturnType<typeof getSiopeRowIndex>>,
+  filter: DatasetScanFilter,
+): readonly SiopeRowRange[] {
+  const year = filter.equals.year;
+  const ranges: SiopeRowRange[] = [];
+  for (const entity of index.entities) {
+    if (!entityConstraintsMatch(entity, filter.equals)) continue;
+    if (
+      filter.matchAnyEquals.length > 0 &&
+      !filter.matchAnyEquals.some((candidate) => entityConstraintsMatch(entity, candidate))
+    ) {
+      continue;
+    }
+    for (const range of entity.ranges) {
+      if (year !== undefined && !sameCellText(range.year, year)) continue;
+      ranges.push(range);
+    }
+  }
+  ranges.sort((left, right) => left.first - right.first);
+  const merged: SiopeRowRange[] = [];
+  for (const range of ranges) {
+    const previous = merged.at(-1);
+    if (previous && range.first <= previous.last + 1) {
+      previous.last = Math.max(previous.last, range.last);
+    } else {
+      merged.push({ ...range });
+    }
+  }
+  return merged;
+}
+
 /** Budgeted selector for public search, filters and pagination. */
 export async function selectIntegratedDataset(
   input: DatasetSelectorInput,
@@ -521,13 +571,25 @@ export async function selectIntegratedDataset(
   let loadedChunks = 0;
   let loadedRawBytes = 0;
   const selected: IntegratedPublicRow[] = [];
-  // Free-text search stays budgeted; structured equals may scan the whole public corpus.
-  const maxSearchChunks = hasStructuredFilter ? Number.POSITIVE_INFINITY : INTEGRATED_MAX_SEARCH_CHUNKS;
-  const maxSearchRows = hasStructuredFilter ? Number.POSITIVE_INFINITY : INTEGRATED_MAX_SEARCH_ROWS;
+  // Every filtered scan stays bounded; cursor pagination is the continuation mechanism.
+  const maxSearchChunks = INTEGRATED_MAX_SEARCH_CHUNKS;
+  const maxSearchRows = INTEGRATED_MAX_SEARCH_ROWS;
   // Prepare only this request's matcher; the original filter still binds cursors.
   const rowFilter = prepareRowFilter(filter);
+  const siopeIndex = hasStructuredFilter ? getSiopeRowIndex(dataset, bundle.datasetProof) : null;
+  const scanRanges = siopeIndex ? siopeCandidateRanges(siopeIndex, filter) : null;
+  let rangeIndex = 0;
 
   scan: while (nextSourceRow <= dataset.publicRows && selected.length < limit) {
+    if (scanRanges) {
+      while (rangeIndex < scanRanges.length && scanRanges[rangeIndex].last < nextSourceRow) {
+        rangeIndex += 1;
+      }
+      if (rangeIndex >= scanRanges.length) break;
+      if (nextSourceRow < scanRanges[rangeIndex].first) {
+        nextSourceRow = scanRanges[rangeIndex].first;
+      }
+    }
     const ordinal = Math.floor((nextSourceRow - 1) / INTEGRATED_ROW_CHUNK_ROWS);
     if (hasScanFilter && loadedChunks >= maxSearchChunks) break;
     const chunk = await loadIntegratedDatasetChunk(bundle, dataset, ordinal, input.signal);
@@ -535,14 +597,25 @@ export async function selectIntegratedDataset(
     loadedRawBytes += chunk.uncompressedBytes;
     if (
       chunk.uncompressedBytes > INTEGRATED_ROW_CHUNK_MAX_RAW_BYTES ||
-      (!hasStructuredFilter && loadedRawBytes > INTEGRATED_MAX_SEARCH_RAW_BYTES)
+      (hasScanFilter && loadedRawBytes > INTEGRATED_MAX_SEARCH_RAW_BYTES)
     ) {
       throw new Error(`Budget di decompressione superato per ${dataset.id}.`);
     }
     const chunkFirstSourceRow = ordinal * INTEGRATED_ROW_CHUNK_ROWS + 1;
-    const startIndex = nextSourceRow - chunkFirstSourceRow;
-    for (let index = startIndex; index < chunk.rows.length; index += 1) {
+    const chunkLastSourceRow = chunkFirstSourceRow + chunk.rows.length - 1;
+    while (nextSourceRow <= chunkLastSourceRow) {
+      if (scanRanges) {
+        while (rangeIndex < scanRanges.length && scanRanges[rangeIndex].last < nextSourceRow) {
+          rangeIndex += 1;
+        }
+        if (rangeIndex >= scanRanges.length) break scan;
+        if (nextSourceRow < scanRanges[rangeIndex].first) {
+          nextSourceRow = scanRanges[rangeIndex].first;
+          if (nextSourceRow > chunkLastSourceRow) break;
+        }
+      }
       if (hasScanFilter && scannedRows >= maxSearchRows) break scan;
+      const index = nextSourceRow - chunkFirstSourceRow;
       const row = chunk.rows[index];
       if (!row || row.sourceRow !== nextSourceRow) {
         throw new Error(`Ordine chunk divergente durante la lettura di ${dataset.id}.`);
@@ -554,7 +627,12 @@ export async function selectIntegratedDataset(
       if (selected.length >= limit) break scan;
     }
   }
-  const exhausted = nextSourceRow > dataset.publicRows;
+  if (scanRanges) {
+    while (rangeIndex < scanRanges.length && scanRanges[rangeIndex].last < nextSourceRow) {
+      rangeIndex += 1;
+    }
+  }
+  const exhausted = scanRanges ? rangeIndex >= scanRanges.length : nextSourceRow > dataset.publicRows;
   const nextCursor = exhausted
     ? null
     : encodeDatasetCursor(

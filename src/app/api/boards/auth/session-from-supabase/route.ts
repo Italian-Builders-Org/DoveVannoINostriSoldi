@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readBoundedJson, rejectPublicPost } from "@/lib/http/public-post-guard";
 import { ensureCloudProfile } from "@/lib/boards/cloud-store";
 import {
   boardsSessionCookieName,
@@ -15,21 +16,21 @@ import { parseSupabaseCallbackCredentials } from "@/lib/boards/supabase-callback
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const GUARD = { maxRequestBytes: 8 * 1024 } as const;
+
 /**
  * Completa il login dopo il click sul magic/confirm link Supabase.
  * Accetta access_token (hash redirect) oppure token_hash+type (query).
  */
 export async function POST(request: Request) {
+  const rejected = rejectPublicPost(request, GUARD);
+  if (rejected) return rejected;
+  const body = await readBoundedJson(request, GUARD);
+  if (body instanceof Response) return body;
   if (boardsAuthMode() !== "supabase") {
     return NextResponse.json({ error: "Login cloud non attivo." }, { status: 503 });
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "JSON non valido." }, { status: 400 });
-  }
   const record = typeof body === "object" && body ? (body as Record<string, unknown>) : {};
 
   try {

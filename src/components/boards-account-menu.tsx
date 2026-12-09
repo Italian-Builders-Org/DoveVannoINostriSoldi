@@ -131,7 +131,11 @@ export function BoardsAccountMenu() {
             disabled={pending}
             onClick={() => {
               startTransition(async () => {
-                await fetch("/api/boards/auth/logout", { method: "POST" });
+                await fetch("/api/boards/auth/logout", {
+                  method: "POST",
+                  headers: { "content-type": "application/json" },
+                  body: "{}",
+                });
                 setSession({ status: "guest" });
                 setOpen(false);
                 router.refresh();

@@ -90,6 +90,28 @@ class AcquisitionTests(TestCase):
         promote.assert_not_called()
         self.assertEqual({path: path.read_bytes() for path in fixture.output.iterdir()}, before)
 
+    def test_changed_inputs_promote_the_row_index_inside_the_atomic_release(self):
+        fixture = fixtures.SiopeNonMunicipalTests()
+        fixture.setUp()
+        self.addCleanup(fixture.tearDown)
+        manifest = fixture.build()
+        by_url = {url: (fixture.input / name).read_bytes() for name, url in refresh.etl.CANONICAL_INPUT_URLS.items()}
+        by_url[refresh.etl.CANONICAL_INPUT_URLS["amministrazioni.txt"]] += b"changed"
+        opener = mock.Mock()
+        opener.open.side_effect = lambda request, timeout: Response(request.full_url, by_url[request.full_url])
+        with (
+            mock.patch.object(refresh, "load_manifest", return_value=manifest),
+            mock.patch.object(refresh.etl, "validate_committed_detail"),
+            mock.patch.object(refresh, "validate_archives"),
+            mock.patch.object(refresh.etl, "build_release"),
+            mock.patch.object(refresh.corpus, "append") as promote,
+            mock.patch.object(refresh.subprocess, "run"),
+        ):
+            self.assertEqual(refresh.refresh(opener=opener), "REFRESHED")
+        kwargs = promote.call_args.kwargs
+        self.assertIn(refresh.siope_row_index.OUTPUT_PATH, kwargs["correlated_paths"])
+        self.assertIs(kwargs["after_release_seal"], refresh.write_siope_row_index)
+
     def test_expanded_archive_budget_is_checked_before_parsing(self):
         fixture = fixtures.SiopeNonMunicipalTests()
         fixture.setUp()

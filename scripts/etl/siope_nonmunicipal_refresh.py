@@ -16,6 +16,7 @@ from pathlib import Path
 
 import siope_nonmunicipal as etl
 import siope_nonmunicipal_corpus as corpus
+import siope_row_index
 from siope_nonmunicipal_contract import DATASET_IDS, load_manifest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -86,6 +87,13 @@ def validate_archives(directory: Path) -> None:
                     raise RefreshError("SIOPE expanded ZIP budget exceeded")
 
 
+
+def write_siope_row_index() -> None:
+    payload = siope_row_index.canonical_json(siope_row_index.build_index())
+    siope_row_index.OUTPUT_PATH.write_text(payload, encoding="utf-8")
+    if siope_row_index.OUTPUT_PATH.read_text(encoding="utf-8") != payload:
+        raise RefreshError("Indice righe SIOPE non riscrivibile in modo deterministico")
+
 def same_inputs(receipt: dict, previous: dict) -> bool:
     return all(receipt["files"][name][key] == previous["files"][name][key] for name in etl.CANONICAL_INPUT_URLS for key in ("url", "bytes", "sha256"))
 
@@ -117,6 +125,8 @@ def refresh(*, opener=None) -> str:
             candidate_manifest_path=candidate / "siope-nonmunicipal-release.json",
             detail_path=ROOT / etl.DEFAULT_DETAIL_PATH, view_proof_path=ROOT / etl.DEFAULT_VIEW_PROOF_PATH,
             release_proof_path=ROOT / etl.DEFAULT_RELEASE_PROOF_PATH,
+            correlated_paths={siope_row_index.OUTPUT_PATH},
+            after_release_seal=write_siope_row_index,
         )
     subprocess.run([sys.executable, "scripts/ci/source-snapshot-inventory.py", "--write"], cwd=ROOT, check=True)
     return "REFRESHED"

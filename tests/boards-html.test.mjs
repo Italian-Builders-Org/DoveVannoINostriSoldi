@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { parseHTML } from "linkedom";
 import {
   ensureBoardHtml,
   plainTextFromHtml,
@@ -29,4 +30,25 @@ test("ensureBoardHtml wraps plain text and preserves HTML", () => {
     '<p style="font-size: 1rem">Già HTML</p>',
   );
   assert.equal(plainTextFromHtml("<p>Titolo <strong>forte</strong></p>"), "Titolo forte");
+});
+
+test("sanitizeBoardHtml neutralizes quote breakout in style attributes", () => {
+  const dirty = '<span style=\'color:red" onmouseover="alert(1)\'>x</span>';
+  const clean = sanitizeBoardHtml(dirty);
+  const { document } = parseHTML(`<div>${clean}</div>`);
+  const span = document.querySelector("span");
+  assert.equal(span?.hasAttribute("onmouseover"), false);
+  assert.equal(span?.getAttribute("style"), 'color: red" onmouseover="alert(1)');
+  assert.equal(span?.textContent, "x");
+});
+
+test("sanitizeBoardHtml escapes decoded markup in text nodes", () => {
+  const clean = sanitizeBoardHtml("<p>&lt;img src=x onerror=alert(1)&gt;</p>");
+  assert.equal(clean, "<p>&lt;img src=x onerror=alert(1)&gt;</p>");
+});
+
+test("sanitizeBoardHtml keeps font conversion inside the allowed style boundary", () => {
+  const clean = sanitizeBoardHtml('<font color="red;background-image:url(https://evil.example/x)">x</font>');
+  assert.doesNotMatch(clean, /background-image|url\(/i);
+  assert.match(clean, /color: red/);
 });

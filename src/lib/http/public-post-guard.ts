@@ -138,3 +138,17 @@ export async function readBoundedBody(
     request.signal.removeEventListener("abort", abortReader);
   }
 }
+
+/** Reads and parses one bounded JSON body; invalid input is already a rejection response. */
+export async function readBoundedJson(
+  request: Request,
+  options: PublicPostGuardOptions,
+): Promise<unknown | Response> {
+  const raw = await readBoundedBody(request, options);
+  if (raw instanceof Response) return raw;
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    return jsonResponse({ ok: false, error: "JSON non valido" }, 400);
+  }
+}

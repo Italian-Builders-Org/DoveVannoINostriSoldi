@@ -189,7 +189,11 @@ export function BoardsHome({ email, userId, siteHref }: Props) {
             disabled={pendingLogout}
             onClick={() => {
               startLogout(async () => {
-                await fetch("/api/boards/auth/logout", { method: "POST" });
+                await fetch("/api/boards/auth/logout", {
+                  method: "POST",
+                  headers: { "content-type": "application/json" },
+                  body: "{}",
+                });
                 router.push("/accedi");
               });
             }}

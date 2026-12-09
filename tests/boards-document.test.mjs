@@ -146,3 +146,18 @@ test("assertBoardDocument accepts free layout, notes, headings, links and colors
     /frame obbligatorio/,
   );
 });
+
+test("assertBoardDocument rejects serialized documents above the storage budget", () => {
+  const frame = { x: 0, y: 0, w: 200, h: 140 };
+  const tiles = Array.from({ length: 64 }, (_, index) => ({
+    id: `n${index}`,
+    kind: "note",
+    title: "t".repeat(120),
+    body: "x".repeat(8_000),
+    frame,
+  }));
+  assert.throws(
+    () => assertBoardDocument({ schemaVersion: 1, title: "x", layout: "free", tiles }),
+    /documento troppo grande/i,
+  );
+});

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readBoundedJson, rejectPublicPost } from "@/lib/http/public-post-guard";
 import { type BoardTileFilters } from "@/lib/data/boards-document";
 import { getSharedBoard, isCloudBoardsEnabled } from "@/lib/boards/cloud-store";
 import { readBoardsApiSession } from "@/lib/boards/api-session";
@@ -6,9 +7,17 @@ import { buildBoardTileCatalog } from "@/lib/boards/build-tile-catalog";
 import { normalizeBoardRegionFilter } from "@/lib/boards/board-region";
 import { projectBoardTileSeries } from "@/lib/boards/tile-series";
 import type { DatasetQuery } from "@/lib/mcp/catalog";
+import { sharedBoardAllowsTileRequest } from "@/lib/boards/tile-access";
+import { ConcurrencyLimiter } from "@/lib/report/rate-limit";
+import type { BoardDocument } from "@/lib/data/boards-document";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 15;
+
+const TILE_DATA_QUERY_TIMEOUT_MS = 8_000;
+const GUARD = { maxRequestBytes: 16 * 1024 } as const;
+const tileDataConcurrency = new ConcurrencyLimiter(4);
 
 const DEFAULT_QUERY: Record<string, Omit<DatasetQuery, "dataset">> = {
   debito_pubblico_italiano: {},
@@ -300,20 +309,19 @@ function mergeFilters(datasetId: string, filters: BoardTileFilters): DatasetQuer
 }
 
 export async function POST(request: Request) {
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "JSON non valido." }, { status: 400 });
-  }
+  const rejected = rejectPublicPost(request, GUARD);
+  if (rejected) return rejected;
+  const body = await readBoundedJson(request, GUARD);
+  if (body instanceof Response) return body;
   const record = typeof body === "object" && body ? (body as Record<string, unknown>) : {};
   const shareToken = typeof record.shareToken === "string" ? record.shareToken : "";
   const { session, revoked } = await readBoardsApiSession();
   if (revoked) return revoked;
 
-  if (!session) {
-    if (!shareToken || !isCloudBoardsEnabled()) {
-      return NextResponse.json({ error: "Autenticazione richiesta." }, { status: 401 });
+  let sharedDocument: BoardDocument | null = null;
+  if (shareToken) {
+    if (!isCloudBoardsEnabled()) {
+      return NextResponse.json({ error: "Link non disponibile." }, { status: 503 });
     }
     if (!/^[a-zA-Z0-9_-]{24,64}$/u.test(shareToken)) {
       return NextResponse.json({ error: "Token share non valido." }, { status: 400 });
@@ -322,6 +330,10 @@ export async function POST(request: Request) {
     if (!shared) {
       return NextResponse.json({ error: "Link non valido o revocato." }, { status: 404 });
     }
+    sharedDocument = shared.document;
+  }
+  if (!session && !shareToken) {
+    return NextResponse.json({ error: "Autenticazione richiesta." }, { status: 401 });
   }
 
   const datasetId = typeof record.datasetId === "string" ? record.datasetId : "";
@@ -333,11 +345,24 @@ export async function POST(request: Request) {
     typeof record.filters === "object" && record.filters && !Array.isArray(record.filters)
       ? (record.filters as BoardTileFilters)
       : {};
+  if (sharedDocument && !sharedBoardAllowsTileRequest(sharedDocument, datasetId, filters)) {
+    return NextResponse.json({ error: "Tile non pubblicata in questa condivisione." }, { status: 403 });
+  }
+
+  const release = tileDataConcurrency.tryAcquire();
+  if (!release) {
+    return NextResponse.json(
+      { error: "Servizio dati temporaneamente saturo." },
+      { status: 503, headers: { "Retry-After": "2" } },
+    );
+  }
+  const timeout = AbortSignal.timeout(TILE_DATA_QUERY_TIMEOUT_MS);
+  const signal = AbortSignal.any([request.signal, timeout]);
 
   try {
     const query = mergeFilters(datasetId, filters);
     const { queryPublicDataset } = await import("@/lib/mcp/datasets");
-    const raw = await queryPublicDataset(query);
+    const raw = await queryPublicDataset(query, { signal });
     const payload = projectBoardTileSeries(datasetId, raw, filters);
     return NextResponse.json(
       { ok: true, payload },
@@ -348,7 +373,12 @@ export async function POST(request: Request) {
       },
     );
   } catch (error) {
+    if (timeout.aborted) {
+      return NextResponse.json({ error: "Timeout della lettura dati." }, { status: 504 });
+    }
     const message = error instanceof Error ? error.message : "Lettura dati non riuscita.";
     return NextResponse.json({ error: message }, { status: 400 });
+  } finally {
+    release();
   }
 }

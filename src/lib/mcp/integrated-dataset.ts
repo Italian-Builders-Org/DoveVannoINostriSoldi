@@ -25,7 +25,7 @@ export async function queryIntegratedMcpDataset(query: CorpusQuery, signal?: Abo
     });
   }
 
-  // Vercel esclude gli shard da MCP: l'API del corpus resta il confine di integrità.
+  // Vercel esclude da MCP gli shard non SIOPE: l'API del corpus resta il loro confine di integrità.
   // L'host è fisso; nessun cookie, credenziale o URL del chiamante viene inoltrato.
   const url = new URL(`/api/dati/${query.code}`, PUBLIC_SITE_URL);
   for (const [key, value] of Object.entries({ q: query.query, limit: query.limit, offset: query.offset, cursor: query.cursor })) {

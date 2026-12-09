@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readBoundedJson, rejectPublicPost } from "@/lib/http/public-post-guard";
 import {
   createCloudShare,
   isCloudBoardsEnabled,
@@ -10,6 +11,9 @@ import { requireBoardsApiSession } from "@/lib/boards/api-session";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const POST_GUARD = { maxRequestBytes: 8 * 1024 } as const;
+const BODY_LIMIT = { maxRequestBytes: 8 * 1024 } as const;
+
 export async function GET(request: Request) {
   const auth = await requireBoardsApiSession();
   if (auth.response) return auth.response;
@@ -18,7 +22,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Share richiede storage cloud." }, { status: 503 });
   }
   const boardId = new URL(request.url).searchParams.get("boardId") ?? "";
-  if (!/^board_[a-z0-9_]+$/u.test(boardId)) {
+  if (!/^board_[a-z0-9_]{1,74}$/u.test(boardId)) {
     return NextResponse.json({ error: "boardId non valido." }, { status: 400 });
   }
   try {
@@ -31,6 +35,10 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const rejected = rejectPublicPost(request, POST_GUARD);
+  if (rejected) return rejected;
+  const body = await readBoundedJson(request, POST_GUARD);
+  if (body instanceof Response) return body;
   const auth = await requireBoardsApiSession();
   if (auth.response) return auth.response;
   const session = auth.session;
@@ -40,15 +48,9 @@ export async function POST(request: Request) {
       { status: 503 },
     );
   }
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "JSON non valido." }, { status: 400 });
-  }
   const record = typeof body === "object" && body ? (body as Record<string, unknown>) : {};
   const boardId = typeof record.boardId === "string" ? record.boardId : "";
-  if (!/^board_[a-z0-9_]+$/u.test(boardId)) {
+  if (!/^board_[a-z0-9_]{1,74}$/u.test(boardId)) {
     return NextResponse.json({ error: "boardId non valido." }, { status: 400 });
   }
   try {
@@ -72,12 +74,8 @@ export async function DELETE(request: Request) {
   if (!isCloudBoardsEnabled()) {
     return NextResponse.json({ error: "Share richiede storage cloud." }, { status: 503 });
   }
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "JSON non valido." }, { status: 400 });
-  }
+  const body = await readBoundedJson(request, BODY_LIMIT);
+  if (body instanceof Response) return body;
   const token =
     typeof body === "object" && body && typeof (body as Record<string, unknown>).token === "string"
       ? String((body as Record<string, unknown>).token)

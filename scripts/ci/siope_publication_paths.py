@@ -6,6 +6,7 @@ FIXED = frozenset({
     "src/data/generated/siope-nonmunicipal-provenance.json",
     "src/data/generated/siope-nonmunicipal-detail.json",
     "src/data/generated/siope-nonmunicipal-view-proof.json",
+    "src/data/generated/siope-nonmunicipal-row-index.json",
     "src/data/generated/integrated/catalog.json",
     "data/source-ledger/dataset-proof.json",
     "data/source-ledger/release-proof.json",

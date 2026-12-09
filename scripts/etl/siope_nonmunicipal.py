@@ -27,6 +27,11 @@ try:
 except ImportError:  # direct CLI execution
     import siope_municipal_core as core
 
+try:
+    from . import siope_row_index
+except ImportError:  # direct CLI execution
+    import siope_row_index
+
 YEARS = (2024, 2025, 2026)
 SIOPE_OWNER = "Ragioneria Generale dello Stato · banca dati gestita da Banca d'Italia"
 DEFAULT_DETAIL_PATH = Path("src/data/generated/siope-nonmunicipal-detail.json")
@@ -851,7 +856,12 @@ def main() -> int:
     if args.check and args.build_view_proof:
         parser.error("--check e --build-view-proof sono alternativi")
     if args.check:
-        print(json.dumps({"status": "ok", **validate_committed_detail(args.detail_path)}, ensure_ascii=False, sort_keys=True))
+        result = validate_committed_detail(args.detail_path)
+        try:
+            siope_row_index.validate_committed_index()
+        except ValueError as error:
+            raise SiopeNonMunicipalError(str(error)) from error
+        print(json.dumps({"status": "ok", **result}, ensure_ascii=False, sort_keys=True))
         return 0
     if args.build_view_proof:
         print(json.dumps({"status": "ok", **build_committed_view_proof(detail_path=args.detail_path)}, ensure_ascii=False, sort_keys=True))

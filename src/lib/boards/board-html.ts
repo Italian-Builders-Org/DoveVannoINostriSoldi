@@ -27,6 +27,14 @@ const ALLOWED_STYLES = new Set([
   "text-align",
 ]);
 
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
 function sanitizeStyle(value: string): string | null {
   const parts: string[] = [];
   for (const declaration of value.split(";")) {
@@ -38,7 +46,7 @@ function sanitizeStyle(value: string): string | null {
     if (/expression|url\s*\(|javascript:/iu.test(val)) continue;
     parts.push(`${prop}: ${val}`);
   }
-  return parts.length > 0 ? parts.join("; ") : null;
+  return parts.length > 0 ? escapeHtml(parts.join("; ")) : null;
 }
 
 function parseSanitizeRoot(html: string): Element | null {
@@ -57,7 +65,7 @@ export function sanitizeBoardHtml(html: string): string {
   if (!root) return "";
   const walk = (node: Node): string => {
     if (node.nodeType === TEXT_NODE) {
-      return node.textContent ?? "";
+      return escapeHtml(node.textContent ?? "");
     }
     if (node.nodeType !== ELEMENT_NODE) return "";
     const el = node as HTMLElement;
@@ -84,11 +92,9 @@ export function sanitizeBoardHtml(html: string): string {
         parts.push(`font-size: ${map[size] ?? "1rem"}`);
       }
       const existing = el.getAttribute("style");
-      if (existing) {
-        const safe = sanitizeStyle(existing);
-        if (safe) parts.push(safe);
-      }
-      const style = parts.length > 0 ? ` style="${parts.join("; ")}"` : "";
+      if (existing) parts.push(existing);
+      const safe = sanitizeStyle(parts.join("; "));
+      const style = safe ? ` style="${safe}"` : "";
       const inner = Array.from(el.childNodes).map(walk).join("");
       return style ? `<span${style}>${inner}</span>` : inner;
     }
@@ -115,17 +121,9 @@ export function plainTextFromHtml(html: string): string {
   return text.slice(0, 120) || "Testo";
 }
 
-function escapeHtml(text: string): string {
-  return text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
 export function paragraphHtml(text: string, style?: string): string {
   const safe = escapeHtml(text);
-  return style ? `<p style="${style}">${safe}</p>` : `<p>${safe}</p>`;
+  return style ? `<p style="${escapeHtml(style)}">${safe}</p>` : `<p>${safe}</p>`;
 }
 
 /** Converte body legacy (testo piano) o HTML già presente in HTML sanitizzato. */

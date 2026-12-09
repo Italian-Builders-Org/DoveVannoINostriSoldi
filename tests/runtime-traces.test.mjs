@@ -46,6 +46,13 @@ test("chunk digest ships only with the SQL corpus build, including mixed backend
           DVNS_ARCHIVE_EMAIL: "fixture@example.invalid", DVNS_ARCHIVE_PASSWORD: "placeholder",
         });
         const { default: config } = await import(`../next.config.ts?digest-${corpus}-${archive}`);
+        const siopeRow = "src/data/generated/integrated/rows/siope-uscite-asl.part-00000.jsonl.gz";
+        assert.equal(
+          matchingRuntimeFile(config.outputFileTracingIncludes, "api/mcp", siopeRow)
+            && !matchingRuntimeFile(config.outputFileTracingExcludes, "api/mcp", siopeRow),
+          corpus === "filesystem",
+          `${corpus}/${archive}: SIOPE rows`,
+        );
         for (const route of ["api/mcp", "appalti/operatori/[ref]", "enti/[codice]", "api/dispositivi", "api/dati/[dataset]"]) {
           assert.equal(matchingRuntimeFile(config.outputFileTracingExcludes, route, "src/data/supabase-chunk-digests.json"), corpus === "filesystem", `${corpus}/${archive}: ${route}`);
         }
@@ -106,7 +113,7 @@ test("entity tracing includes childcare only in its runtime consumers", () => {
   }
 });
 
-test("assistant and mcp exclude integrated row shards; dati keeps non-medical rows only", () => {
+test("assistant and mcp exclude unneeded integrated rows but ship indexed SIOPE shards", () => {
   const rowShard = "src/data/generated/integrated/rows/rgs-spesa-statale-regionalizzata-2019.part-00000.jsonl.gz";
   const medicalRow = "src/data/generated/integrated/rows/salute-spesa-dispositivi-2021.part-00000.jsonl.gz";
   const medicalIndex = "src/data/generated/medical-device-spending-index/meta.json";
@@ -117,14 +124,24 @@ test("assistant and mcp exclude integrated row shards; dati keeps non-medical ro
     assert.equal(matchingRuntimeFile(nextConfig.outputFileTracingExcludes, route, operatorShard), true, route);
     assert.equal(explicitRuntimeFile(route, rowShard), false, route);
   }
+  const siopeRow = "src/data/generated/integrated/rows/siope-uscite-asl.part-00000.jsonl.gz";
   assert.equal(matchingRuntimeFile(nextConfig.outputFileTracingExcludes, "api/mcp", rowShard), true);
   assert.equal(matchingRuntimeFile(nextConfig.outputFileTracingExcludes, "api/mcp", medicalIndex), true);
   assert.equal(matchingRuntimeFile(nextConfig.outputFileTracingExcludes, "api/mcp", operatorShard), true);
   assert.equal(explicitRuntimeFile("api/mcp", rowShard), false);
+  assert.equal(explicitRuntimeFile("api/mcp", siopeRow), true);
+  assert.equal(explicitRuntimeFile("api/assistant/chat", siopeRow), true);
+  assert.equal(explicitRuntimeFile("api/assistant/chat", "data/source-ledger/dataset-proof.json"), true);
+  assert.equal(explicitRuntimeFile("api/assistant/chat", "src/data/generated/siope-nonmunicipal-row-index.json"), true);
+  assert.equal(explicitRuntimeFile("api/assistant/quota", siopeRow), false);
+  // Turbopack keeps the trailing route entry name for the legacy assistant root.
+  assert.equal(explicitRuntimeFile("api/assistant/route", siopeRow), true);
+  assert.equal(explicitRuntimeFile("api/assistant", rowShard), false);
   for (const route of ["api/boards/tile-data"]) {
     assert.equal(matchingRuntimeFile(nextConfig.outputFileTracingExcludes, route, rowShard), true, route);
     assert.equal(matchingRuntimeFile(nextConfig.outputFileTracingExcludes, route, medicalIndex), true, route);
     assert.equal(explicitRuntimeFile(route, rowShard), false, route);
+    assert.equal(explicitRuntimeFile(route, siopeRow), true, route);
   }
   for (const route of ["dati/[dataset]", "snapshot-pages/dati/[dataset]", "api/dati/[dataset]"]) {
     assert.equal(explicitRuntimeFile(route, rowShard), true, route);

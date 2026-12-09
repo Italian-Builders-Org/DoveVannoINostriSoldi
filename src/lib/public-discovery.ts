@@ -121,6 +121,8 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/studi/costo-magistratura",
   "/studi/otto-e-due-per-mille",
   "/studi/leggi-alla-prova",
+  "/studi/dvns-law",
+  "/studi/dvns-law/report",
   "/pnrr/studentati",
   "/studi/ex-ilva",
   "/supporter",

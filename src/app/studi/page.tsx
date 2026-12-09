@@ -169,6 +169,21 @@ export default function StudiesPage() {
             </Link>
           </div>
         </article>
+        <article className={styles.card} id="dvns-law">
+          <p className={styles.eyebrow}>Studio · Esperimento</p>
+          <h3>
+            <Link href="/studi/dvns-law">DVNS Law: errori logici nel diritto italiano</Link>
+          </h3>
+          <p>
+            Rinvii a norme abrogate, date impossibili, refusi e numerazioni doppie nelle leggi dello Stato e delle Regioni, trovati con metodi
+            formali. Ogni errore con la frase esatta e i link alla fonte ufficiale.
+          </p>
+          <div className={styles.actions}>
+            <Link href="/studi/dvns-law" className="btn btn-primary">
+              Leggi lo studio
+            </Link>
+          </div>
+        </article>
         <article className={styles.card} id="leggi-alla-prova">
           <p className={styles.eyebrow}>Studio · Leggi e conti pubblici</p>
           <h3>

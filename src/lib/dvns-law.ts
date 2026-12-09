@@ -1,0 +1,724 @@
+/**
+ * DVNS Law: contract and aggregations for the published findings of the
+ * experiment on formal errors in Italian legislation.
+ *
+ * Rows come from the database (one row per published finding, see
+ * dvns-law-store.ts) and are validated here, fail-closed: a row that breaks
+ * the contract makes the whole page unavailable instead of showing a partial
+ * or mislabelled list. Every number on the page is computed from these rows or
+ * read from the study summary; nothing is typed into the page by hand.
+ */
+
+export const CATEGORIES = [
+  "rinvio_a_norma_abrogata",
+  "rinvio_a_disposizione_inesistente",
+  "rinvio_che_si_rompera_il_2027",
+  "termine_scaduto_alla_pubblicazione",
+  "data_impossibile",
+  "parola_ripetuta",
+  "numerazione_doppia",
+] as const;
+export type Category = (typeof CATEGORIES)[number];
+
+export const BLOCKS = ["statale_vigente", "statale_abrogati", "regionale"] as const;
+export type Block = (typeof BLOCKS)[number];
+
+export const GRADES = ["certo", "probabile"] as const;
+export type Grade = (typeof GRADES)[number];
+
+export type TextKind = "consolidato" | "originale" | "non_noto";
+
+export const CATEGORY_LABEL: Record<Category, string> = {
+  rinvio_a_norma_abrogata: "Rinvio a norma abrogata",
+  rinvio_a_disposizione_inesistente: "Rinvio a disposizione inesistente",
+  rinvio_che_si_rompera_il_2027: "Rinvio che si romperà nel 2027",
+  termine_scaduto_alla_pubblicazione: "Termine già scaduto alla pubblicazione",
+  data_impossibile: "Data impossibile",
+  parola_ripetuta: "Parola ripetuta",
+  numerazione_doppia: "Numerazione doppia",
+};
+
+/** One sentence per class: what is wrong, said plainly. */
+export const CATEGORY_MEANING: Record<Category, string> = {
+  rinvio_a_norma_abrogata: "Il comma rimanda a una norma che nel frattempo è stata abrogata.",
+  rinvio_a_disposizione_inesistente: "Il comma rimanda a un articolo o a un comma che nella norma citata non c'è.",
+  rinvio_che_si_rompera_il_2027: "Il comma rimanda a una norma la cui abrogazione è già fissata per il 2027.",
+  termine_scaduto_alla_pubblicazione: "Il comma fissa un termine che era già passato quando la norma è stata pubblicata.",
+  data_impossibile: "Il testo cita una data che non esiste nel calendario.",
+  parola_ripetuta: "Una parola compare due volte di seguito, per un refuso.",
+  numerazione_doppia: "Due articoli della stessa norma hanno lo stesso numero.",
+};
+
+export const CATEGORY_GROUPS: { key: string; label: string; hint: string; categories: Category[] }[] = [
+  {
+    key: "rinvii",
+    label: "Rinvii",
+    hint: "il testo rimanda a qualcosa che non c'è più, o che non c'è mai stato",
+    categories: ["rinvio_a_norma_abrogata", "rinvio_a_disposizione_inesistente", "rinvio_che_si_rompera_il_2027"],
+  },
+  { key: "date", label: "Date", hint: "una data impossibile o già passata", categories: ["data_impossibile", "termine_scaduto_alla_pubblicazione"] },
+  { key: "testo", label: "Testo", hint: "un refuso", categories: ["parola_ripetuta"] },
+  { key: "numerazione", label: "Numerazione", hint: "lo stesso numero usato due volte", categories: ["numerazione_doppia"] },
+];
+
+export const BLOCK_LABEL: Record<Block, string> = {
+  statale_vigente: "Stato, in vigore",
+  statale_abrogati: "Stato, poi abrogato",
+  regionale: "Regioni e Province autonome",
+};
+
+export type ActRef = {
+  /** Readable name of the act, e.g. "Decreto-legge 3 agosto 1976, n. 537". */
+  label: string;
+  year: number | null;
+  title: string | null;
+};
+
+export type Finding = {
+  id: string;
+  block: Block;
+  category: Category;
+  grade: Grade;
+  entity: string;
+  act: ActRef;
+  where: string | null;
+  quote: string | null;
+  reference: string | null;
+  target: ActRef | null;
+  officialNote: string | null;
+  brokenOn: string | null;
+  /** Only for acts later repealed: when the citing act itself was repealed. */
+  citingRepealedOn: string | null;
+  textKind: TextKind | null;
+  check: "online" | "copia_ufficiale" | "lettura_manuale";
+  links: { citing: string | null; target: string | null; repealing: string | null };
+  referenceDate: string;
+};
+
+export class DvnsLawContractError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "DvnsLawContractError";
+  }
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
+
+function fail(id: unknown, message: string): never {
+  throw new DvnsLawContractError(`Reperto ${typeof id === "string" ? id : "?"}: ${message}`);
+}
+
+function optionalText(row: Record<string, unknown>, key: string): string | null {
+  const value = row[key];
+  if (value === null || value === undefined) return null;
+  if (typeof value !== "string") fail(row.id, `${key} non è testo`);
+  const trimmed = value.trim();
+  return trimmed === "" ? null : trimmed;
+}
+
+function optionalDate(row: Record<string, unknown>, key: string): string | null {
+  const value = optionalText(row, key);
+  if (value !== null && !ISO_DATE.test(value)) fail(row.id, `${key} non è una data ISO`);
+  return value;
+}
+
+/** Only links to the official sources over http(s); anything else is dropped from the page. */
+function optionalLink(row: Record<string, unknown>, key: string): string | null {
+  const value = optionalText(row, key);
+  if (value === null) return null;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    fail(row.id, `${key} non è un URL`);
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") fail(row.id, `${key} usa un protocollo non ammesso`);
+  return value;
+}
+
+function record(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+}
+
+const MONTHS = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+
+/** "1° gennaio 2027", "8 dicembre 2026": the first of the month is written as an ordinal, as in Italian law. */
+export function italianDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${d === 1 ? "1°" : d} ${MONTHS[m - 1]} ${y}`;
+}
+
+/** "all'8 dicembre 2026", "al 9 dicembre 2026": the article elides before 8 and 11. */
+export function atDate(iso: string): string {
+  const day = Number(iso.slice(8, 10));
+  return `${day === 8 || day === 11 ? "all'" : "al "}${italianDate(iso)}`;
+}
+
+/**
+ * Some official texts carry C1 control characters left by old encodings (for example U+009B where
+ * the printed text has "°"). They render as boxes and carry no meaning, so they are dropped from
+ * quotes; every other character, typos included, is kept as published.
+ */
+export function cleanQuote(text: string | null): string | null {
+  return text === null ? null : text.replace(/[\u0080-\u009f]/gu, "");
+}
+
+const ACT_TYPE: Record<string, string> = {
+  legge: "Legge",
+  "decreto.legge": "Decreto-legge",
+  "decreto.legislativo": "Decreto legislativo",
+  "decreto.del.presidente.della.repubblica": "Decreto del Presidente della Repubblica",
+  "decreto.del.presidente.del.consiglio.dei.ministri": "Decreto del Presidente del Consiglio dei ministri",
+  "regio.decreto": "Regio decreto",
+  "regio.decreto.legge": "Regio decreto-legge",
+  "decreto.luogotenenziale": "Decreto luogotenenziale",
+  "decreto.legislativo.luogotenenziale": "Decreto legislativo luogotenenziale",
+  "decreto.legislativo.del.capo.provvisorio.dello.stato": "Decreto legislativo del Capo provvisorio dello Stato",
+  decreto: "Decreto",
+};
+
+function actTypeFromUrn(type: string): string {
+  return ACT_TYPE[type] ?? type.replaceAll(".", " ").replace(/^./u, (c) => c.toUpperCase());
+}
+
+/**
+ * Normattiva links carry the act in the URN: urn:nir:<autorità>:<tipo>:<data>;<numero>.
+ * The authority is "stato" for most acts and a ministry for ministerial decrees.
+ */
+function stateActFromLink(link: string | null): { type: string; date: string; number: string } | null {
+  if (!link) return null;
+  const match = /urn:nir:[a-z.]+:([a-z.]+):(\d{4}-\d{2}-\d{2});([0-9A-Za-z-]+)/u.exec(link);
+  return match ? { type: actTypeFromUrn(match[1]), date: match[2], number: match[3] } : null;
+}
+
+const PROVINCES = new Set(["Provincia di Bolzano", "Provincia di Trento"]);
+
+function regionalAct(entity: string, citing: Record<string, unknown>): ActRef {
+  const kind = PROVINCES.has(entity) ? "Legge provinciale" : "Legge regionale";
+  const date = typeof citing.data === "string" && ISO_DATE.test(citing.data) ? citing.data : null;
+  let year = typeof citing.anno === "number" ? citing.anno : date ? Number(date.slice(0, 4)) : null;
+  let number = typeof citing.numero === "string" || typeof citing.numero === "number" ? String(citing.numero) : null;
+  const key = typeof citing.chiave === "string" ? /^(\d{4})_(\d+)/u.exec(citing.chiave) : null;
+  if (key) {
+    year ??= Number(key[1]);
+    number ??= key[2];
+  }
+  const when = date ? italianDate(date) : year ? String(year) : null;
+  const label = `${kind} ${entity}${when ? ` ${when}` : ""}${number ? `, n. ${number}` : ""}`;
+  return { label, year, title: null };
+}
+
+function stateAct(citing: Record<string, unknown> | null, link: string | null): ActRef {
+  const fromLink = stateActFromLink(link);
+  const title = citing && typeof citing.titolo === "string" ? citing.titolo.trim() || null : null;
+  if (fromLink) {
+    return { label: `${fromLink.type} ${italianDate(fromLink.date)}, n. ${fromLink.number}`, year: Number(fromLink.date.slice(0, 4)), title };
+  }
+  const date = citing && typeof citing.data === "string" && ISO_DATE.test(citing.data) ? citing.data : null;
+  const type = citing && typeof citing.tipo === "string" ? citing.tipo : null;
+  const number = citing && (typeof citing.numero === "string" || typeof citing.numero === "number") ? String(citing.numero) : null;
+  if (type && date) {
+    const pretty = type.toLowerCase().replace(/^./u, (c) => c.toUpperCase());
+    return { label: `${pretty} ${italianDate(date)}${number ? `, n. ${number}` : ""}`, year: Number(date.slice(0, 4)), title };
+  }
+  return { label: "Atto statale", year: date ? Number(date.slice(0, 4)) : null, title };
+}
+
+function targetAct(row: Record<string, unknown>, link: string | null): ActRef | null {
+  const target = record(row.bersaglio);
+  const fromLink = stateActFromLink(link);
+  if (fromLink) {
+    const title = target && typeof target.titolo === "string" ? target.titolo.trim() || null : null;
+    return { label: `${fromLink.type} ${italianDate(fromLink.date)}, n. ${fromLink.number}`, year: Number(fromLink.date.slice(0, 4)), title };
+  }
+  return null;
+}
+
+/** "art_7__para_4.__point_c" → "art. 7, comma 4, lettera c"; texts already readable are kept. */
+export function formatWhere(value: string | null): string | null {
+  if (!value) return null;
+  if (!value.includes("_")) return value;
+  const parts = value.split("__").map((part) => part.replace(/\.$/u, ""));
+  const out: string[] = [];
+  for (const part of parts) {
+    const [kind, ...rest] = part.split("_");
+    const id = rest.join("_");
+    if (kind === "art") out.push(`art. ${id}`);
+    else if (kind === "para") out.push(`comma ${id}`);
+    else if (kind === "point") out.push(`lettera ${id}`);
+    else out.push(part);
+  }
+  return out.join(", ");
+}
+
+function textKind(row: Record<string, unknown>, citing: Record<string, unknown> | null): TextKind | null {
+  const raw = (optionalText(row, "testo_citante") ?? (citing && typeof citing.testo === "string" ? citing.testo : null))?.toLowerCase() ?? null;
+  if (raw === null) return null;
+  if (raw.includes("consolidato")) return "consolidato";
+  if (raw.includes("originale")) return "originale";
+  if (raw === "non_noto") return "non_noto";
+  return null;
+}
+
+export function parseFinding(value: unknown): Finding {
+  const row = record(value);
+  if (!row) throw new DvnsLawContractError("Reperto non è un oggetto");
+  const id = row.id;
+  if (typeof id !== "string" || !/^[A-Z]{1,2}\d{3,5}$/u.test(id)) fail(id, "id non valido");
+  const block = row.blocco;
+  if (typeof block !== "string" || !(BLOCKS as readonly string[]).includes(block)) fail(id, `blocco sconosciuto: ${String(block)}`);
+  const category = row.categoria;
+  if (typeof category !== "string" || !(CATEGORIES as readonly string[]).includes(category)) fail(id, `categoria sconosciuta: ${String(category)}`);
+  const grade = row.grado;
+  if (typeof grade !== "string" || !(GRADES as readonly string[]).includes(grade)) fail(id, `grado sconosciuto: ${String(grade)}`);
+  const check = row.verifica;
+  if (check !== "online" && check !== "copia_ufficiale" && check !== "lettura_manuale") fail(id, `verifica sconosciuta: ${String(check)}`);
+  const referenceDate = optionalDate(row, "data_riferimento");
+  if (!referenceDate) fail(id, "data di riferimento assente");
+
+  const regional = block === "regionale";
+  const entity = optionalText(row, "ente") ?? (regional ? null : "Stato");
+  if (!entity) fail(id, "ente assente per un atto regionale");
+  if (regional && entity === "Stato") fail(id, "atto regionale attribuito allo Stato");
+
+  const citing = record(row.citante);
+  const links = {
+    citing: optionalLink(row, "link_citante"),
+    target: optionalLink(row, "link_bersaglio"),
+    repealing: optionalLink(row, "link_abrogante"),
+  };
+  const act = regional ? regionalAct(entity, citing ?? {}) : stateAct(citing, links.citing);
+  const brokenOn = optionalDate(row, "data_rottura");
+  const citingRepealedOn = citing && typeof citing.abrogato_il === "string" && ISO_DATE.test(citing.abrogato_il) ? citing.abrogato_il : null;
+  if (category === "rinvio_a_norma_abrogata" && !brokenOn) fail(id, "rinvio a norma abrogata senza data di rottura");
+  if (block === "statale_abrogati" && category === "rinvio_a_norma_abrogata" && !citingRepealedOn) fail(id, "atto abrogato senza data di abrogazione");
+
+  return {
+    id,
+    block: block as Block,
+    category: category as Category,
+    grade: grade as Grade,
+    entity,
+    act,
+    where: formatWhere(optionalText(row, "dove")),
+    quote: cleanQuote(optionalText(row, "citazione")),
+    reference: optionalText(row, "rinvio"),
+    target: targetAct(row, links.target),
+    officialNote: optionalText(row, "nota_ufficiale"),
+    brokenOn,
+    citingRepealedOn,
+    textKind: textKind(row, citing),
+    check,
+    links,
+    referenceDate,
+  };
+}
+
+export function parseFindings(rows: unknown): Finding[] {
+  if (!Array.isArray(rows)) throw new DvnsLawContractError("I reperti non sono un elenco");
+  if (rows.length === 0) throw new DvnsLawContractError("Nessun reperto pubblicato");
+  const seen = new Set<string>();
+  const findings = rows.map((row) => {
+    const finding = parseFinding(row);
+    if (seen.has(finding.id)) fail(finding.id, "id duplicato");
+    seen.add(finding.id);
+    return finding;
+  });
+  const dates = new Set(findings.map((f) => f.referenceDate));
+  if (dates.size !== 1) throw new DvnsLawContractError("I reperti hanno date di riferimento diverse");
+  return findings.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/** Years between two ISO dates, counted in whole months like the study's own scripts. */
+export function yearsBetween(from: string, to: string): number {
+  const months = (Number(to.slice(0, 4)) * 12 + Number(to.slice(5, 7))) - (Number(from.slice(0, 4)) * 12 + Number(from.slice(5, 7)));
+  return Math.round((months / 12) * 10) / 10;
+}
+
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+export type DurationStats = { count: number; median: number; mean: number; max: number; overTen: number };
+
+function durationStats(values: number[]): DurationStats {
+  return {
+    count: values.length,
+    median: Math.round(median(values) * 10) / 10,
+    mean: Math.round((values.reduce((sum, v) => sum + v, 0) / values.length) * 10) / 10,
+    max: Math.max(...values),
+    overTen: values.filter((v) => v > 10).length,
+  };
+}
+
+export type DvnsLawView = {
+  total: number;
+  referenceDate: string;
+  byGrade: Record<Grade, number>;
+  byBlock: Record<Block, number>;
+  byCategory: { category: Category; total: number; byBlock: Record<Block, number> }[];
+  byCheck: Record<Finding["check"], number>;
+  /** Broken references still in force: how long they have been broken at the reference date. */
+  brokenInForce: Record<"statale_vigente" | "regionale", DurationStats>;
+  /** Repealed acts: how long the reference stayed broken before the act itself was repealed. */
+  brokenBeforeRepeal: DurationStats;
+  /** Year a reference broke, by block (broken references only). */
+  brokenByYear: { year: number; byBlock: Record<Block, number> }[];
+  brokenByDecadeRepealed: { decade: number; count: number }[];
+  regions: { entity: string; references: number; typos: number; dates: number; total: number }[];
+  textKinds: Record<TextKind | "ignoto", number>;
+  years: number[];
+  entities: string[];
+};
+
+function zeroBlocks(): Record<Block, number> {
+  return { statale_vigente: 0, statale_abrogati: 0, regionale: 0 };
+}
+
+export function buildView(findings: Finding[]): DvnsLawView {
+  const referenceDate = findings[0].referenceDate;
+  const byGrade: Record<Grade, number> = { certo: 0, probabile: 0 };
+  const byBlock = zeroBlocks();
+  const byCheck = { online: 0, copia_ufficiale: 0, lettura_manuale: 0 };
+  const byCategoryMap = new Map<Category, Record<Block, number>>(CATEGORIES.map((c) => [c, zeroBlocks()]));
+  const inForce = { statale_vigente: [] as number[], regionale: [] as number[] };
+  const beforeRepeal: number[] = [];
+  const byYear = new Map<number, Record<Block, number>>();
+  const decades = new Map<number, number>();
+  const regions = new Map<string, { references: number; typos: number; dates: number }>();
+  const textKinds = { consolidato: 0, originale: 0, non_noto: 0, ignoto: 0 };
+  const years = new Set<number>();
+
+  for (const f of findings) {
+    byGrade[f.grade] += 1;
+    byBlock[f.block] += 1;
+    byCheck[f.check] += 1;
+    byCategoryMap.get(f.category)![f.block] += 1;
+    textKinds[f.textKind ?? "ignoto"] += 1;
+    if (f.act.year) years.add(f.act.year);
+    if (f.category === "rinvio_a_norma_abrogata" && f.brokenOn) {
+      if (f.block === "statale_abrogati") {
+        beforeRepeal.push(yearsBetween(f.brokenOn, f.citingRepealedOn!));
+        const decade = Math.floor(Number(f.brokenOn.slice(0, 4)) / 10) * 10;
+        decades.set(decade, (decades.get(decade) ?? 0) + 1);
+      } else {
+        inForce[f.block].push(yearsBetween(f.brokenOn, referenceDate));
+      }
+      const year = Number(f.brokenOn.slice(0, 4));
+      const bucket = byYear.get(year) ?? zeroBlocks();
+      bucket[f.block] += 1;
+      byYear.set(year, bucket);
+    }
+    if (f.block === "regionale") {
+      const r = regions.get(f.entity) ?? { references: 0, typos: 0, dates: 0 };
+      if (f.category === "rinvio_a_norma_abrogata") r.references += 1;
+      else if (f.category === "parola_ripetuta") r.typos += 1;
+      else if (f.category === "data_impossibile") r.dates += 1;
+      regions.set(f.entity, r);
+    }
+  }
+
+  return {
+    total: findings.length,
+    referenceDate,
+    byGrade,
+    byBlock,
+    byCategory: CATEGORIES.map((category) => {
+      const blocks = byCategoryMap.get(category)!;
+      return { category, total: blocks.statale_vigente + blocks.statale_abrogati + blocks.regionale, byBlock: blocks };
+    }),
+    byCheck,
+    brokenInForce: { statale_vigente: durationStats(inForce.statale_vigente), regionale: durationStats(inForce.regionale) },
+    brokenBeforeRepeal: durationStats(beforeRepeal),
+    brokenByYear: [...byYear.entries()].sort((a, b) => a[0] - b[0]).map(([year, byBlock]) => ({ year, byBlock })),
+    brokenByDecadeRepealed: [...decades.entries()].sort((a, b) => a[0] - b[0]).map(([decade, count]) => ({ decade, count })),
+    regions: [...regions.entries()]
+      .map(([entity, r]) => ({ entity, ...r, total: r.references + r.typos + r.dates }))
+      .sort((a, b) => b.total - a.total || a.entity.localeCompare(b.entity)),
+    textKinds,
+    years: [...years].sort((a, b) => a - b),
+    entities: [...new Set(findings.map((f) => f.entity))].sort((a, b) => (a === "Stato" ? -1 : b === "Stato" ? 1 : a.localeCompare(b))),
+  };
+}
+
+export type Filters = {
+  categoria: Category | null;
+  blocco: Block | null;
+  grado: Grade | null;
+  ente: string | null;
+  anno: number | null;
+  q: string | null;
+  pagina: number;
+};
+
+export const PAGE_SIZE = 25;
+
+function single(value: string | string[] | undefined): string | null {
+  const v = Array.isArray(value) ? value[0] : value;
+  return v && v.trim() !== "" ? v.trim() : null;
+}
+
+/** Unknown values are ignored, never echoed: the filter set is closed. */
+export function parseFilters(params: Record<string, string | string[] | undefined>, view: Pick<DvnsLawView, "entities" | "years">): Filters {
+  const categoria = single(params.categoria);
+  const blocco = single(params.blocco);
+  const grado = single(params.grado);
+  const ente = single(params.ente);
+  const anno = Number(single(params.anno));
+  const q = single(params.q);
+  const pagina = Number(single(params.pagina));
+  return {
+    categoria: categoria && (CATEGORIES as readonly string[]).includes(categoria) ? (categoria as Category) : null,
+    blocco: blocco && (BLOCKS as readonly string[]).includes(blocco) ? (blocco as Block) : null,
+    grado: grado && (GRADES as readonly string[]).includes(grado) ? (grado as Grade) : null,
+    ente: ente && view.entities.includes(ente) ? ente : null,
+    anno: Number.isInteger(anno) && view.years.includes(anno) ? anno : null,
+    q: q ? q.slice(0, 80) : null,
+    pagina: Number.isInteger(pagina) && pagina > 0 ? pagina : 1,
+  };
+}
+
+function normalize(text: string): string {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+export function applyFilters(findings: Finding[], filters: Filters) {
+  const needle = filters.q ? normalize(filters.q) : null;
+  const matched = findings.filter(
+    (f) =>
+      (!filters.categoria || f.category === filters.categoria) &&
+      (!filters.blocco || f.block === filters.blocco) &&
+      (!filters.grado || f.grade === filters.grado) &&
+      (!filters.ente || f.entity === filters.ente) &&
+      (!filters.anno || f.act.year === filters.anno) &&
+      (!needle ||
+        normalize([f.id, f.act.label, f.act.title ?? "", f.quote ?? "", f.reference ?? "", f.officialNote ?? ""].join(" ")).includes(needle)),
+  );
+  const pages = Math.max(1, Math.ceil(matched.length / PAGE_SIZE));
+  const page = Math.min(filters.pagina, pages);
+  return { total: matched.length, pages, page, rows: matched.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) };
+}
+
+export function hasActiveFilters(filters: Filters): boolean {
+  return Boolean(filters.categoria || filters.blocco || filters.grado || filters.ente || filters.anno || filters.q || filters.pagina > 1);
+}
+
+/* ------------------------------------------------------------------ summary */
+
+export type Interval = { low: number; central: number; high: number };
+
+export type DvnsLawSummary = {
+  coverage: {
+    analyzedShareAll: number;
+    analyzedShareInForce: number;
+    regionalShare: number;
+    stateActs: number;
+    stateInForce: number;
+    stateRepealed: number;
+    regionalCollected: number;
+    regionalRead: number;
+    analyzedTotal: number;
+  };
+  estimate: { inForce: Interval; method: string };
+  precision: { key: string; label: string; value: string }[];
+  excluded: { stateNotConclusive: number; regionalProbableKeptAsCount: number };
+  lean: { theorems: number; skipped: number };
+  manualChecks: { findingsRead: number; clausesReadTwice: number };
+  simplify: {
+    referencesToFix: { state: number; regional: number; savedByClause: number };
+    topRepealingActs: { note: string; count: number }[];
+    onlyExpiredTerms: { candidates: number; estimated: number; precision: string };
+  };
+  burden: {
+    chainsDirect: { median: number; p90: number };
+    chainsTwoSteps: { median: number; p90: number; p99: number; shareOverTen: number };
+    businessReferences: { total: number; business: number; byArea: { area: string; state: number; regional: number }[] };
+    officialMeasures: { source: string; figure: string; url: string }[];
+    caveat: string;
+    hypothesis: string;
+  };
+  sources: { name: string; url: string; license: string; licenseUrl: string | null; commercialUse: boolean; checkedOn: string | null }[];
+};
+
+function num(value: unknown, path: string): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) throw new DvnsLawContractError(`Riepilogo: ${path} non è un numero`);
+  return value;
+}
+
+function str(value: unknown, path: string): string {
+  if (typeof value !== "string" || value.trim() === "") throw new DvnsLawContractError(`Riepilogo: ${path} non è testo`);
+  return value.trim();
+}
+
+function obj(value: unknown, path: string): Record<string, unknown> {
+  const r = record(value);
+  if (!r) throw new DvnsLawContractError(`Riepilogo: ${path} assente`);
+  return r;
+}
+
+function interval(value: unknown, path: string): Interval {
+  if (!Array.isArray(value) || value.length !== 3) throw new DvnsLawContractError(`Riepilogo: ${path} non è un intervallo`);
+  const [low, central, high] = value.map((v, i) => num(v, `${path}[${i}]`));
+  if (!(low <= central && central <= high)) throw new DvnsLawContractError(`Riepilogo: ${path} non è ordinato`);
+  return { low, central, high };
+}
+
+const PRECISION_LABEL: Record<string, string> = {
+  statale_vigente_rinvii: "Rinvii statali in vigore",
+  regionali_rinvii: "Rinvii regionali",
+  blocco1: "Rinvii in atti poi abrogati",
+  date_impossibili: "Date impossibili",
+  parole_ripetute_statali: "Parole ripetute, Stato",
+  ripetizioni_regionali: "Parole ripetute, Regioni",
+  termini_scaduti: "Termini scaduti alla pubblicazione",
+};
+
+/**
+ * Precision is stored as the study wrote it ("20/22", "46/47 (campioni di 30 e 20), ...").
+ * The card headline is the sample ratio only when there is one main sample; when the text
+ * reports several samples of equal weight, the headline says so instead of picking the best.
+ */
+export function precisionDisplay(value: string): { figure: string; note: string | null } {
+  const ratio = (text: string) => text.replace(/(\d+)\/(\d+)/gu, "$1 su $2");
+  const note = ratio(value).replace(/certo_storico/gu, "casi storici certi");
+  const outside = value.replace(/\([^)]*\)/gu, "");
+  const ratios = [...outside.matchAll(/\d+\/\d+/gu)].map((m) => m[0]);
+  const figure = ratios.length >= 3 ? `${ratios.length} campioni` : ratio(ratios[0] ?? value);
+  return { figure, note: note === figure ? null : note };
+}
+
+/** Source names describe the source, not how it was reached. */
+export function publicSourceName(name: string): string {
+  return name
+    .replace(/\s*\(copie Wayback\)/giu, " (copie archiviate)")
+    .replace(/,?\s*API\b(\s+BDF)?/gu, "")
+    .replace(/\s*\(NIR XML\)/gu, "")
+    .replace(/\s{2,}/gu, " ")
+    .trim();
+}
+
+/**
+ * The summary is stored as one JSON document per key, mirroring the study's
+ * own result files (coverage, estimate, precision, exclusions, Lean counts,
+ * simplification and bureaucratic burden).
+ */
+export function parseSummary(entries: Record<string, unknown>, sourceRows: unknown): DvnsLawSummary {
+  const coverage = obj(entries.copertura, "copertura");
+  const universe = obj(coverage.universo, "copertura.universo");
+  const analyzed = obj(coverage.analizzati, "copertura.analizzati");
+  const shares = obj(coverage.quote, "copertura.quote");
+  const estimate = obj(coverage.stima, "copertura.stima");
+  const summary = obj(entries.riepilogo, "riepilogo");
+  const excluded = obj(summary.esclusi, "riepilogo.esclusi");
+  const precision = obj(summary.precisione, "riepilogo.precisione");
+  const lean = obj(summary.lean, "riepilogo.lean");
+  const manual = obj(summary.verifiche_a_mano, "riepilogo.verifiche_a_mano");
+  const simplify = obj(entries.semplificazione, "semplificazione");
+  const toFix = obj(simplify.rinvii_da_correggere, "semplificazione.rinvii_da_correggere");
+  const expired = obj(simplify.articoli_con_soli_termini_scaduti, "semplificazione.articoli_con_soli_termini_scaduti");
+  const chains = obj(simplify.catene_di_rinvii, "semplificazione.catene_di_rinvii");
+  const direct = obj(chains.diretti, "catene.diretti");
+  const twoSteps = obj(chains.entro_due_passi, "catene.entro_due_passi");
+  const burden = obj(entries.peso_burocratico, "peso_burocratico");
+  const indicators = obj(burden.indicatori, "peso_burocratico.indicatori");
+  const business = obj(indicators.rinvii_rotti_vigenti_in_materie_che_toccano_le_imprese, "peso.imprese");
+  const byArea = obj(business.per_area, "peso.imprese.per_area");
+
+  const stateNotConclusive =
+    num(excluded.v1_verifica_online_non_conclusiva, "esclusi.v1") + num(excluded.b1_verifica_online_non_conclusiva, "esclusi.b1");
+
+  const areas = new Map<string, { state: number; regional: number }>();
+  for (const [key, value] of Object.entries(byArea)) {
+    const [area, block] = key.split("|");
+    const a = areas.get(area) ?? { state: 0, regional: 0 };
+    if (block === "regionale") a.regional += num(value, key);
+    else a.state += num(value, key);
+    areas.set(area, a);
+  }
+
+  const leanTotal = num(lean.totale, "lean.totale");
+  const skipped = lean.saltati;
+  if (!Array.isArray(skipped)) throw new DvnsLawContractError("Riepilogo: lean.saltati non è un elenco");
+
+  const sources = Array.isArray(sourceRows) ? sourceRows : [];
+  if (sources.length === 0) throw new DvnsLawContractError("Riepilogo: nessuna fonte");
+
+  return {
+    coverage: {
+      analyzedShareAll: num(shares.tutto, "quote.tutto"),
+      analyzedShareInForce: num(shares.tutto_in_vigore, "quote.tutto_in_vigore"),
+      regionalShare: num(shares.regionale, "quote.regionale"),
+      stateActs: num(universe.atti_statali_1861_2026, "universo.atti_statali"),
+      stateInForce: num(universe.atti_statali_vigenti, "universo.vigenti"),
+      stateRepealed: num(universe.atti_statali_abrogati, "universo.abrogati"),
+      regionalCollected: num(analyzed.regionali_raccolti, "analizzati.regionali_raccolti"),
+      regionalRead: num(analyzed.regionali_letti, "analizzati.regionali_letti"),
+      analyzedTotal:
+        num(analyzed.statale_vigente, "analizzati.statale_vigente") +
+        num(analyzed.statale_abrogati, "analizzati.statale_abrogati") +
+        num(analyzed.regionali_letti, "analizzati.regionali_letti"),
+    },
+    estimate: { inForce: interval(estimate.tutto_vigente, "stima.tutto_vigente"), method: str(estimate.metodo, "stima.metodo") },
+    precision: Object.entries(PRECISION_LABEL).map(([key, label]) => ({ key, label, value: str(precision[key], `precisione.${key}`) })),
+    excluded: {
+      stateNotConclusive,
+      regionalProbableKeptAsCount: num(obj(entries.lacune, "lacune").regionali_probabili_solo_conteggio, "lacune.regionali_probabili_solo_conteggio"),
+    },
+    lean: { theorems: leanTotal, skipped: skipped.length },
+    manualChecks: {
+      findingsRead: num(manual.reperti_letti_in_questo_giro, "verifiche.reperti"),
+      clausesReadTwice: num(manual.commi_letti_due_volte, "verifiche.commi"),
+    },
+    simplify: {
+      referencesToFix: {
+        state: num(toFix.statali_vigenti, "rinvii.statali"),
+        regional: num(toFix.regionali_vigenti, "rinvii.regionali"),
+        savedByClause: num(toFix.di_cui_salvati_da_clausola, "rinvii.salvati"),
+      },
+      topRepealingActs: (Array.isArray(toFix.per_abrogazione) ? toFix.per_abrogazione : [])
+        .slice(0, 5)
+        .map((entry, i) => {
+          if (!Array.isArray(entry)) throw new DvnsLawContractError(`Riepilogo: per_abrogazione[${i}] non valido`);
+          return { note: str(entry[0], `per_abrogazione[${i}]`), count: num(entry[1], `per_abrogazione[${i}]`) };
+        }),
+      onlyExpiredTerms: {
+        candidates: num(expired.candidati, "termini.candidati"),
+        estimated: num(expired.stima_veri, "termini.stima_veri"),
+        precision: str(expired.precisione_campione, "termini.precisione"),
+      },
+    },
+    burden: {
+      chainsDirect: { median: num(direct.mediana, "diretti.mediana"), p90: num(direct.p90, "diretti.p90") },
+      chainsTwoSteps: {
+        median: num(twoSteps.mediana, "due_passi.mediana"),
+        p90: num(twoSteps.p90, "due_passi.p90"),
+        p99: num(twoSteps.p99, "due_passi.p99"),
+        shareOverTen: num(twoSteps.quota_oltre_10, "due_passi.quota_oltre_10"),
+      },
+      businessReferences: {
+        total: num(business.totale_rinvi_vigenti, "imprese.totale"),
+        business: num(business.imprese_almeno_una, "imprese.imprese"),
+        byArea: [...areas.entries()].map(([area, a]) => ({ area, ...a })).sort((a, b) => b.state + b.regional - (a.state + a.regional)),
+      },
+      officialMeasures: (Array.isArray(burden.misure_ufficiali) ? burden.misure_ufficiali : []).map((m, i) => {
+        const r = obj(m, `misure_ufficiali[${i}]`);
+        return { source: str(r.fonte, "fonte"), figure: str(r.dato, "dato"), url: str(r.url, "url") };
+      }),
+      caveat: str(burden.avvertenza, "peso.avvertenza"),
+      hypothesis: str(burden.ipotesi, "peso.ipotesi"),
+    },
+    sources: sources.map((s, i) => {
+      const r = obj(s, `fonti[${i}]`);
+      return {
+        name: publicSourceName(str(r.nome, `fonti[${i}].nome`)),
+        url: str(r.url, `fonti[${i}].url`),
+        license: str(r.licenza, `fonti[${i}].licenza`),
+        licenseUrl: typeof r.licenza_url === "string" ? r.licenza_url : null,
+        commercialUse: r.uso_commerciale_consentito === true,
+        checkedOn: typeof r.licenza_verificata_il === "string" ? r.licenza_verificata_il : null,
+      };
+    }),
+  };
+}

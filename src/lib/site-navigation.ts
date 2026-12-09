@@ -288,6 +288,8 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     // page ends with the other studies ("Altro in Studi").
     children: [
       { href: "/studi", label: "Archivio degli studi" },
+      { href: "/studi/dvns-law", label: "DVNS Law" },
+      { href: "/studi/dvns-law/report", label: "DVNS Law: il report" },
       { href: "/studi/leggi-alla-prova", label: "Le leggi alla prova dei numeri" },
       { href: "/studi/otto-e-due-per-mille", label: "8 e 2 per mille" },
       { href: "/studi/presenze-camera", label: "Presenze al voto alla Camera" },

@@ -10,7 +10,10 @@ import {
   CATEGORY_LABEL,
   CATEGORY_MEANING,
   GRADES,
+  errorCount,
   hasActiveFilters,
+  percentArticle,
+  quoteRepeatsReference,
   atDate,
   italianDate,
   parseFilters,
@@ -309,7 +312,9 @@ function YearsChart({ data }: { data: DvnsLawData }) {
 
 function FilterForm({ filters, data }: { filters: Filters; data: DvnsLawData }) {
   return (
-    <form className={styles.filters} method="get" action={`${PATH}#elenco`}>
+    // The selects are uncontrolled: the key remounts them when a link (a region in the table)
+    // changes the filters without a full reload, so they show the filter actually applied.
+    <form key={pageHref(filters, 1)} className={styles.filters} method="get" action={`${PATH}#elenco`}>
       <label>
         Tipo
         <select name="categoria" defaultValue={filters.categoria ?? ""}>
@@ -394,7 +399,7 @@ function FindingRow({ f, referenceDate }: { f: Finding; referenceDate: string })
         </summary>
         <div className={styles.findingBody}>
           {f.act.title ? <p className={styles.findingTitle}>{f.act.title}</p> : null}
-          {f.quote ? <blockquote className={styles.quote}>{f.quote}</blockquote> : null}
+          {f.quote && !quoteRepeatsReference(f.quote, f.reference) ? <blockquote className={styles.quote}>{f.quote}</blockquote> : null}
           <dl className={styles.exampleFacts}>
             <dt>Cosa non va</dt>
             <dd>{CATEGORY_MEANING[f.category]}</dd>
@@ -603,7 +608,8 @@ export default async function DvnsLawPage({ searchParams }: { searchParams: Sear
               <li>
                 <h3>Accorciare le catene di rinvii</h3>
                 <p>
-                  Per il {one.format(summary.burden.chainsTwoSteps.shareOverTen * 100)}% degli articoli dello Stato bisogna aprire più di dieci
+                  Per {percentArticle(one.format(summary.burden.chainsTwoSteps.shareOverTen * 100))}
+                  {one.format(summary.burden.chainsTwoSteps.shareOverTen * 100)}% degli articoli dello Stato bisogna aprire più di dieci
                   altre leggi.
                 </p>
               </li>
@@ -653,7 +659,7 @@ export default async function DvnsLawPage({ searchParams }: { searchParams: Sear
             <h2>Cerca un errore</h2>
             <FilterForm filters={filters} data={data} />
             <p className={styles.count} aria-live="polite">
-              {list.total === view.total ? `${integer.format(list.total)} errori` : `${integer.format(list.total)} errori su ${integer.format(view.total)}`}
+              {list.total === view.total ? errorCount(list.total) : errorCount(list.total, view.total)}
               {list.pages > 1 ? ` · pagina ${list.page} di ${list.pages}` : ""}
             </p>
             {list.rows.length === 0 ? (

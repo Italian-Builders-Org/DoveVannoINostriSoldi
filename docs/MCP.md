@@ -36,8 +36,8 @@ va duplicato su un secondo runtime.
 I dataset live interrogano soltanto adapter ufficiali già usati dalle API del sito. I dataset snapshot leggono gli artefatti versionati e validati dagli ETL.
 
 Su Vercel, `spesa_pa_dettaglio` e `salute_posti_letto` riusano `/api/dati/[dataset]`
-sul dominio pubblico canonico: MCP non contiene gli shard del corpus. L'API mantiene
-validazione, provenance e cursori; il trasporto non accetta host del chiamante,
+sul dominio pubblico canonico: MCP non contiene gli shard row di questi dataset.
+L'API mantiene validazione, provenance e cursori; il trasporto non accetta host del chiamante,
 non inoltra credenziali, non segue redirect, non ritenta e limita tempo e byte.
 Non aggiunge cache Next per ogni query: resta la cache HTTP già presente nell'API.
 Anche le preview Vercel interrogano il corpus **pubblicato** per i dataset che

@@ -12,7 +12,7 @@ import {
   type DvnsLawView,
   type Finding,
 } from "@/lib/dvns-law";
-import { database, databaseConnectionUrl } from "@/lib/snapshot-database";
+import { database, databaseConnectionUrl, lawDatabase, lawDatabaseConnectionUrl } from "@/lib/snapshot-database";
 
 /**
  * DVNS Law reads the published findings, the study summary and the public
@@ -36,17 +36,29 @@ const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
 type RawData = { rows: unknown; summary: Record<string, unknown>; sources: unknown };
 
-function databaseConfigured(): boolean {
+function valid(check: () => string): boolean {
   try {
-    databaseConnectionUrl();
+    check();
     return true;
   } catch {
     return false;
   }
 }
 
-async function readDatabase(): Promise<RawData> {
-  const sql = database();
+/**
+ * Which connection DVNS Law reads through. Production uses only the dedicated
+ * read-only role (DVNS_LAW_DATABASE_URL): never the shared URL, which may carry
+ * the owner role or the preview role with its own connection limit. Previews and
+ * local runs fall back to the shared URL until they get the dedicated one.
+ */
+export function dvnsLawConnection(): "law" | "shared" | null {
+  if (valid(() => lawDatabaseConnectionUrl())) return "law";
+  if (process.env.VERCEL_ENV === "production") return null;
+  return valid(() => databaseConnectionUrl()) ? "shared" : null;
+}
+
+async function readDatabase(connection: "law" | "shared"): Promise<RawData> {
+  const sql = connection === "law" ? lawDatabase() : database();
   return sql.begin("read only", async (tx) => {
     await tx`set local statement_timeout = '10s'`;
     await tx`set local lock_timeout = '2s'`;
@@ -74,9 +86,13 @@ async function resolve(): Promise<DvnsLawData> {
   const fixture = process.env.VERCEL ? undefined : process.env.DVNS_LAW_FIXTURE_DIR;
   let raw: RawData;
   try {
-    if (databaseConfigured()) raw = await readDatabase();
+    const connection = dvnsLawConnection();
+    if (connection) raw = await readDatabase(connection);
     else if (fixture) raw = await readFixture(fixture);
-    else throw new DvnsLawUnavailableError();
+    else {
+      if (process.env.VERCEL_ENV === "production") console.error("dvns-law: connessione dedicata in sola lettura non configurata");
+      throw new DvnsLawUnavailableError();
+    }
   } catch (error) {
     if (!(error instanceof DvnsLawUnavailableError)) console.error("dvns-law: lettura non riuscita", error instanceof Error ? error.message : error);
     throw new DvnsLawUnavailableError();

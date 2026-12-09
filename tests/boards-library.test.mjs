@@ -96,3 +96,33 @@ test("legacy single-board key migrates into the library", () => {
   assert.equal(loadBoardDocument(USER, index.boards[0].id)?.title, "Legacy board");
   clearUserStorage(USER);
 });
+
+test("oversized local boards remain readable while new oversized saves fail loudly", () => {
+  clearUserStorage(USER);
+  const meta = createBoard(USER, { title: "Archivio" });
+  const frame = { x: 0, y: 0, w: 200, h: 140 };
+  const oversized = {
+    schemaVersion: 1,
+    title: "Archivio",
+    layout: "free",
+    tiles: Array.from({ length: 64 }, (_, index) => ({
+      id: `n${index}`,
+      kind: "note",
+      title: "t".repeat(120),
+      body: "x".repeat(8_000),
+      frame,
+    })),
+  };
+  storage.setItem(`dvns-boards-doc:v2:${USER}:${meta.id}`, JSON.stringify(oversized));
+
+  const loaded = loadBoardDocument(USER, meta.id);
+  assert.equal(loaded?.tiles.length, 64);
+  assert.ok(JSON.stringify({ document: loaded }).length > 512 * 1024);
+  assert.throws(
+    () => saveBoardDocument(USER, meta.id, oversized),
+    /documento troppo grande/i,
+  );
+  saveBoardDocument(USER, meta.id, { ...oversized, tiles: [] });
+  assert.equal(loadBoardDocument(USER, meta.id)?.tiles.length, 0);
+  clearUserStorage(USER);
+});

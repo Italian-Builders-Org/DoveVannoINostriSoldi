@@ -99,7 +99,10 @@ export async function getCloudBoard(
   );
   const row = data?.[0];
   if (!row) return null;
-  return { meta: rowToMeta(row), document: assertBoardDocument(row.document) };
+  return {
+    meta: rowToMeta(row),
+    document: assertBoardDocument(row.document, { maxSerializedBytes: null }),
+  };
 }
 
 async function countCloudBoards(ownerId: string): Promise<number> {
@@ -273,7 +276,10 @@ export async function getSharedBoard(
   );
   const row = boards?.[0];
   if (!row) return null;
-  return { meta: rowToMeta(row), document: assertBoardDocument(row.document) };
+  return {
+    meta: rowToMeta(row),
+    document: assertBoardDocument(row.document, { maxSerializedBytes: null }),
+  };
 }
 
 export async function listCloudShares(

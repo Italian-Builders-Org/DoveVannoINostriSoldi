@@ -161,3 +161,18 @@ test("assertBoardDocument rejects serialized documents above the storage budget"
     /documento troppo grande/i,
   );
 });
+
+test("schema validation can reopen pre-existing oversized recipes while writes stay bounded", () => {
+  const frame = { x: 0, y: 0, w: 200, h: 140 };
+  const tiles = Array.from({ length: 64 }, (_, index) => ({
+    id: `n${index}`,
+    kind: "note",
+    title: "t".repeat(120),
+    body: "x".repeat(8_000),
+    frame,
+  }));
+  const value = { schemaVersion: 1, title: "x", layout: "free", tiles };
+  const reopened = assertBoardDocument(value, { maxSerializedBytes: null });
+  assert.equal(reopened.tiles.length, 64);
+  assert.throws(() => assertBoardDocument(value), /documento troppo grande/i);
+});

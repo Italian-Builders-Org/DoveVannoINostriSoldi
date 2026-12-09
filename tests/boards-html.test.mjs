@@ -52,3 +52,9 @@ test("sanitizeBoardHtml keeps font conversion inside the allowed style boundary"
   assert.doesNotMatch(clean, /background-image|url\(/i);
   assert.match(clean, /color: red/);
 });
+
+test("tagless sanitized notes remain unambiguous HTML when reopened", () => {
+  const saved = sanitizeBoardHtml("R&D < 5");
+  assert.equal(saved, "<p>R&amp;D &lt; 5</p>");
+  assert.equal(ensureBoardHtml(saved), saved);
+});

@@ -19,6 +19,7 @@ import {
   resolveActiveSeriesIds,
   type BoardTileSeriesPayload,
 } from "@/lib/boards/tile-series";
+import { fetchBoardTileData } from "@/lib/boards/tile-data-client";
 import styles from "./board-tile-chart.module.css";
 
 const SERIES_COLORS = ["var(--boards-chart-1)", "var(--boards-chart-2)", "var(--boards-chart-3)"];
@@ -270,33 +271,18 @@ function BoardTileChartRemote({
     if (!tile.datasetId) return;
     let cancelled = false;
     const controller = new AbortController();
-    fetch("/api/boards/tile-data", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        datasetId: tile.datasetId,
-        filters: tile.filters,
-        ...(shareToken ? { shareToken } : {}),
-      }),
-      signal: controller.signal,
-      credentials: "same-origin",
-    })
-      .then(async (response) => {
-        const data = (await response.json()) as {
-          error?: string;
-          payload?: BoardTileSeriesPayload;
-        };
+    fetchBoardTileData(
+      { datasetId: tile.datasetId, filters: tile.filters, shareToken },
+      { signal: controller.signal },
+    )
+      .then((nextPayload) => {
         if (cancelled) return;
-        if (!response.ok || !data.payload) {
-          setError(data.error ?? "Dati non disponibili.");
-          setPayload(null);
-          return;
-        }
-        setPayload(data.payload);
+        setPayload(nextPayload);
+        setError(null);
       })
       .catch((err: unknown) => {
         if (cancelled || (err instanceof DOMException && err.name === "AbortError")) return;
-        setError("Lettura dati non riuscita.");
+        setError(err instanceof Error ? err.message : "Lettura dati non riuscita.");
         setPayload(null);
       })
       .finally(() => {

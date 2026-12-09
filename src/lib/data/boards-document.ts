@@ -320,8 +320,16 @@ function assertLocalTable(value: unknown, path: string): BoardLocalTable {
   return { filename, importedAt, headers, rows, labelColumn, valueColumns };
 }
 
+export type AssertBoardDocumentOptions = {
+  /** `null` disattiva il limite per ricette legacy già persistite; le scritture usano il default. */
+  maxSerializedBytes?: number | null;
+};
+
 /** Valida una ricetta board; fail-closed su schema, dataset o filtri. */
-export function assertBoardDocument(value: unknown): BoardDocument {
+export function assertBoardDocument(
+  value: unknown,
+  options: AssertBoardDocumentOptions = {},
+): BoardDocument {
   if (!isPlainObject(value)) {
     throw new Error("BoardDocument: root deve essere un oggetto");
   }
@@ -360,9 +368,13 @@ export function assertBoardDocument(value: unknown): BoardDocument {
     layout: layoutKind,
     tiles,
   };
+  const maxSerializedBytes = options.maxSerializedBytes === undefined
+    ? BOARD_DOCUMENT_MAX_SERIALIZED_BYTES
+    : options.maxSerializedBytes;
   const serializedBytes = new TextEncoder().encode(JSON.stringify(document)).byteLength;
-  if (serializedBytes > BOARD_DOCUMENT_MAX_SERIALIZED_BYTES) {
-    throw new Error("BoardDocument: documento troppo grande (max 512 KiB serializzati)");
+  if (maxSerializedBytes !== null && serializedBytes > maxSerializedBytes) {
+    const maxKiB = Math.floor(maxSerializedBytes / 1024);
+    throw new Error(`BoardDocument: documento troppo grande (max ${maxKiB} KiB serializzati)`);
   }
   return document;
 }

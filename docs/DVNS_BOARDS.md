@@ -88,9 +88,15 @@ Invarianti:
 - dataset assente dal catalogo attivo → rifiuto;
 - nessuna somma o join cross-fonte nella ricetta;
 - caveat e provenance arrivano a runtime dalla query, non dalla ricetta;
-- ricetta serializzata ≤ 512 KiB lato applicazione, cap jsonb di 768 KiB in
-  Postgres, massimo 20 board cloud per utente e id ≤ 80 caratteri; i limiti sono
-  applicati sia dalla validazione applicativa sia da vincoli/trigger Postgres.
+- ricetta serializzata ≤ 512 KiB in scrittura lato applicazione, cap jsonb di
+  768 KiB in Postgres, massimo 20 board cloud per utente e id ≤ 80 caratteri; i
+  limiti sono applicati sia dalla validazione applicativa sia da vincoli/trigger
+  Postgres. Le ricette già persistite oltre 512 KiB restano leggibili ed
+  esportabili, ma non sono riscrivibili finché non rientrano nel budget.
+- `/api/boards/tile-data` ammette al massimo 4 query simultanee per istanza con
+  timeout di 8 s; il client invia al massimo 3 richieste tile simultanee per
+  scheda browser e ripete un 503 transitorio rispettando `Retry-After`, con al
+  massimo 5 retry prima di mostrare l'errore.
 
 ### Tile catalog (catalogo MCP attivo)
 

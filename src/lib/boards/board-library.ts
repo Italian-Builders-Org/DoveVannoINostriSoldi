@@ -118,7 +118,7 @@ function migrateLegacyIfNeeded(userId: string): BoardLibraryIndex {
 
   let document: BoardDocument;
   try {
-    document = assertBoardDocument(JSON.parse(legacyRaw));
+    document = assertBoardDocument(JSON.parse(legacyRaw), { maxSerializedBytes: null });
   } catch {
     const index = emptyIndex();
     writeIndex(userId, index);
@@ -166,7 +166,7 @@ export function loadBoardDocument(userId: string, boardId: string): BoardDocumen
     if (!index.boards.some((board) => board.id === boardId)) return null;
     const raw = window.localStorage.getItem(docKey(userId, boardId));
     if (!raw) return emptyBoardDocument("Board");
-    return assertBoardDocument(JSON.parse(raw));
+    return assertBoardDocument(JSON.parse(raw), { maxSerializedBytes: null });
   } catch (error) {
     console.error("DVNS Boards: documento board illegibile", error);
     return null;
@@ -179,23 +179,19 @@ export function saveBoardDocument(
   document: BoardDocument,
 ): void {
   if (typeof window === "undefined") return;
-  try {
-    const valid = assertBoardDocument(document);
-    const index = loadBoardLibrary(userId);
-    const stamp = nowIso();
-    const boards = index.boards.map((board) =>
-      board.id === boardId
-        ? { ...board, title: valid.title, updatedAt: stamp }
-        : board,
-    );
-    if (!boards.some((board) => board.id === boardId)) {
-      throw new Error("Board non presente in libreria");
-    }
-    window.localStorage.setItem(docKey(userId, boardId), JSON.stringify(valid));
-    writeIndex(userId, { ...index, boards });
-  } catch (error) {
-    console.error("DVNS Boards: salvataggio board rifiutato", error);
+  const valid = assertBoardDocument(document);
+  const index = loadBoardLibrary(userId);
+  const stamp = nowIso();
+  const boards = index.boards.map((board) =>
+    board.id === boardId
+      ? { ...board, title: valid.title, updatedAt: stamp }
+      : board,
+  );
+  if (!boards.some((board) => board.id === boardId)) {
+    throw new Error("Board non presente in libreria");
   }
+  window.localStorage.setItem(docKey(userId, boardId), JSON.stringify(valid));
+  writeIndex(userId, { ...index, boards });
 }
 
 export function createBoard(
@@ -255,7 +251,7 @@ export function updateBoardMeta(
     const raw = window.localStorage.getItem(docKey(userId, boardId));
     if (raw) {
       try {
-        const document = assertBoardDocument(JSON.parse(raw));
+        const document = assertBoardDocument(JSON.parse(raw), { maxSerializedBytes: null });
         window.localStorage.setItem(
           docKey(userId, boardId),
           JSON.stringify({ ...document, title: next.title }),

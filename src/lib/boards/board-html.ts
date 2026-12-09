@@ -109,7 +109,11 @@ export function sanitizeBoardHtml(html: string): string {
     if (tag === "SPAN" && !safeStyle) return inner;
     return `${open}${inner}</${tag.toLowerCase()}>`;
   };
-  return Array.from(root.childNodes).map(walk).join("").slice(0, 8_000);
+  const sanitized = Array.from(root.childNodes).map(walk).join("").slice(0, 8_000);
+  if (sanitized && !/<[a-z][\s\S]*>/iu.test(sanitized)) {
+    return `<p>${sanitized.slice(0, 7_993)}</p>`;
+  }
+  return sanitized;
 }
 
 /** Testo piano per title/export. */

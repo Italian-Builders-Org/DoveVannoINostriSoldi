@@ -533,11 +533,14 @@ export function BoardStudio({ userId, boardId, siteHref, catalog }: Props) {
         || file.type === "text/plain"
       ) {
         const table = buildLocalTableFromCsv(text, file.name);
-        updateTiles((tiles) => {
-          const tile = createLocalTile(table, tiles, "line");
-          setSelectedId(tile.id);
-          return [...tiles, tile];
+        if (!document) throw new Error("Board non ancora caricata.");
+        const tile = createLocalTile(table, document.tiles, "line");
+        const next = assertBoardDocument({
+          ...document,
+          tiles: [...document.tiles, tile],
         });
+        setDocument(next);
+        setSelectedId(tile.id);
         return;
       }
       throw new Error("Formato non supportato. Usa CSV/TSV per i dati, oppure JSON per una ricetta board.");

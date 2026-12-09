@@ -11,28 +11,28 @@ import {
 
 const sha256Schema = z.string().regex(/^[0-9a-f]{64}$/);
 const rowNumberSchema = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
-const rangeSchema = z.object({
+const rangeSchema = z.strictObject({
   year: z.string().regex(/^\d{4}$/),
   first: rowNumberSchema,
   last: rowNumberSchema,
-}).strict();
-const entitySchema = z.object({
+});
+const entitySchema = z.strictObject({
   codiceIpa: z.string(),
   taxCode: z.string(),
   entityName: z.string(),
   region: z.string(),
   ranges: z.array(rangeSchema).min(1),
-}).strict();
-const datasetIndexSchema = z.object({
+});
+const datasetIndexSchema = z.strictObject({
   publicRows: rowNumberSchema,
   receiptSha256: sha256Schema,
   chunkSha256: z.array(sha256Schema).min(1),
   entities: z.array(entitySchema),
-}).strict();
-const artifactSchema = z.object({
+});
+const artifactSchema = z.strictObject({
   schemaVersion: z.literal(1),
   datasets: z.record(datasetIdSchema(), datasetIndexSchema),
-}).strict();
+});
 
 function datasetIdSchema() {
   return z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);

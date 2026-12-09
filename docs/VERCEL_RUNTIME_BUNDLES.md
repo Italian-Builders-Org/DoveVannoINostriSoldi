@@ -61,11 +61,18 @@ Compute il limite serverless è 250 MB non compressi: con quei shard `/api/dati`
 supera ~670 MB. Le query dispositivi passano da `/spese/sanita/dispositivi` e
 dall’indice dedicato. Le route `/api/assistant`, `/api/assistant/chat`,
 `/api/boards/tile-data` e `/api/mcp` escludono i chunk row non SIOPE, l’indice
-dispositivi (~138 MiB) e gli shard `operators/*` ANAC; includono invece gli shard
-SIOPE non comunali (~77 MiB) perché quegli adapter li leggono tramite l’indice
-righe proof-bound. MCP conserva meta/search operatori e gli snapshot tipizzati.
-`/api/assistant/quota` e la pagina `/mcp` non leggono righe e continuano a
-escludere tutti i chunk.
+dispositivi (~138 MiB), gli shard `operators/*` ANAC e le pagine
+`anac-operator-browse/*` usate solo dalle classifiche web; includono invece gli shard
+SIOPE `uscite` non comunali (~77 MiB) perché quegli adapter li leggono tramite l’indice
+righe proof-bound, più il piccolo shard esplicito di `siope-inventario-enti`. MCP
+conserva meta/search operatori e gli snapshot tipizzati. `/api/assistant/quota` e la
+pagina `/mcp` non leggono righe e continuano a escludere tutti i chunk.
+
+Il controllo dei trace stampa le dimensioni reali delle quattro route e fallisce
+oltre 240 MiB, sotto il limite serverless di 250 MB. Su Node 22.21.1, Next 16.3.3
+e macOS arm64 la build corrente misura: `/api/assistant` 219,2 MiB,
+`/api/assistant/chat` 219,6 MiB, `/api/boards/tile-data` 219,3 MiB e `/api/mcp`
+222,0 MiB.
 
 I pattern Next vengono confrontati anche con nomi interni `/app/...` e con
 `contains: true`: un pattern della scheda può includere involontariamente i suoi

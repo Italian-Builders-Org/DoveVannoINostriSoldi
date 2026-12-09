@@ -4,7 +4,11 @@ import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
 import test from "node:test";
-import { checkTrace } from "../scripts/ci/check-runtime-traces.mjs";
+import {
+  SIOPE_ROW_RUNTIME_MAX_BYTES,
+  assertSiopeRuntimeTraceBudget,
+  checkTrace,
+} from "../scripts/ci/check-runtime-traces.mjs";
 import nextConfig from "../next.config.ts";
 
 const require = createRequire(import.meta.url);
@@ -101,6 +105,15 @@ test("runtime package guard fails on traced files missing from the deployment", 
   assert.throws(() => checkTrace(root, manifest), /ENOENT/);
 });
 
+test("SIOPE runtime routes fail before the serverless size cap", () => {
+  assert.doesNotThrow(() => assertSiopeRuntimeTraceBudget("api/mcp/route.js.nft.json", SIOPE_ROW_RUNTIME_MAX_BYTES));
+  assert.throws(
+    () => assertSiopeRuntimeTraceBudget("api/mcp/route.js.nft.json", SIOPE_ROW_RUNTIME_MAX_BYTES + 1),
+    /240 MiB/,
+  );
+  assert.doesNotThrow(() => assertSiopeRuntimeTraceBudget("api/dati/[dataset]/route.js.nft.json", SIOPE_ROW_RUNTIME_MAX_BYTES + 1));
+});
+
 test("entity tracing includes childcare only in its runtime consumers", () => {
   for (const [route, consumer] of entityChildcareRoutes) {
     const internalRoute = route.replace(/\/(?:page|route)\.js\.nft\.json$/, "");
@@ -118,6 +131,7 @@ test("assistant and mcp exclude unneeded integrated rows but ship indexed SIOPE 
   const medicalRow = "src/data/generated/integrated/rows/salute-spesa-dispositivi-2021.part-00000.jsonl.gz";
   const medicalIndex = "src/data/generated/medical-device-spending-index/meta.json";
   const operatorShard = "src/data/generated/anac-operator-awards-index/operators/00.jsonl.gz";
+  const operatorBrowseShard = "src/data/generated/anac-operator-browse/attributedValue.jsonl.gz";
   for (const route of ["api/assistant/chat", "api/assistant/quota"]) {
     assert.equal(matchingRuntimeFile(nextConfig.outputFileTracingExcludes, route, rowShard), true, route);
     assert.equal(matchingRuntimeFile(nextConfig.outputFileTracingExcludes, route, medicalIndex), true, route);
@@ -128,8 +142,15 @@ test("assistant and mcp exclude unneeded integrated rows but ship indexed SIOPE 
   assert.equal(matchingRuntimeFile(nextConfig.outputFileTracingExcludes, "api/mcp", rowShard), true);
   assert.equal(matchingRuntimeFile(nextConfig.outputFileTracingExcludes, "api/mcp", medicalIndex), true);
   assert.equal(matchingRuntimeFile(nextConfig.outputFileTracingExcludes, "api/mcp", operatorShard), true);
+  assert.equal(matchingRuntimeFile(nextConfig.outputFileTracingExcludes, "api/mcp", operatorBrowseShard), true);
   assert.equal(explicitRuntimeFile("api/mcp", rowShard), false);
   assert.equal(explicitRuntimeFile("api/mcp", siopeRow), true);
+  assert.equal(
+    explicitRuntimeFile("api/mcp", "src/data/generated/integrated/rows/siope-inventario-enti.part-00000.jsonl.gz"),
+    true,
+  );
+  assert.equal(explicitRuntimeFile("api/mcp", operatorBrowseShard), false);
+  assert.equal(explicitRuntimeFile("api/assistant/chat", operatorBrowseShard), false);
   assert.equal(explicitRuntimeFile("api/assistant/chat", siopeRow), true);
   assert.equal(explicitRuntimeFile("api/assistant/chat", "data/source-ledger/dataset-proof.json"), true);
   assert.equal(explicitRuntimeFile("api/assistant/chat", "src/data/generated/siope-nonmunicipal-row-index.json"), true);

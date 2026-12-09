@@ -16,7 +16,11 @@ const allIntegratedRowRuntimeFiles = [
 ];
 
 const siopeIntegratedRowRuntimeFiles = [
-  "src/data/generated/integrated/rows/siope-*.jsonl.gz",
+  // The proof-bound row index covers the four uscite datasets. The inventory is
+  // a tiny public dataset without an index, so include its single shard explicitly
+  // instead of every present/future siope-* row artifact.
+  "src/data/generated/integrated/rows/siope-uscite-*.jsonl.gz",
+  "src/data/generated/integrated/rows/siope-inventario-enti.part-*.jsonl.gz",
 ];
 
 // Broad rows/* pulls ~430 MiB of medical shards and exceeds the 250 MB serverless
@@ -162,6 +166,11 @@ const operatorCatalogRuntimeFiles = [
 
 const operatorShardRuntimeFiles = [
   "src/data/generated/anac-operator-awards-index/operators/*",
+];
+
+// MCP/assistant expose bounded operator search/detail, not the ranked browse pages.
+const operatorBrowseRuntimeFiles = [
+  "src/data/generated/anac-operator-browse/*",
 ];
 
 const occupationEntiRuntimeFiles = [
@@ -408,6 +417,7 @@ const nextConfig: NextConfig = {
           ...nonSiopeIntegratedRowRuntimeFiles,
           ...medicalDeviceIndexRuntimeFiles,
           ...operatorShardRuntimeFiles,
+          ...operatorBrowseRuntimeFiles,
         ],
       ]),
     ),

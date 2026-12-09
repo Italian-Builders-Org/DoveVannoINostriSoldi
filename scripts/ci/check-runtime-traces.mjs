@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 const ENTITY = "src/data/generated/anac-entity-procurement-page";
 const CPV = "src/data/generated/anac-procurement-cpv";
 const OPERATOR = "src/data/generated/anac-operator-awards-index";
+const OPERATOR_BROWSE = "src/data/generated/anac-operator-browse";
 const REFS = "src/data/generated/anac-entity-operator-refs";
 const SPEC = "scripts/etl/specs";
 const MEDICAL_DEVICE_ROW_PREFIXES = [
@@ -32,6 +33,15 @@ const SIOPE_ROW_RUNTIME_ROUTES = new Set([
   "api/boards/tile-data/route.js.nft.json",
   "api/mcp/route.js.nft.json",
 ]);
+export const SIOPE_ROW_RUNTIME_MAX_BYTES = 240 * 1024 * 1024;
+
+/** Fail locally before Vercel rejects a filesystem-backend function at the 250 MB cap. */
+export function assertSiopeRuntimeTraceBudget(route, bytes) {
+  if (!SIOPE_ROW_RUNTIME_ROUTES.has(route)) return;
+  if (bytes <= SIOPE_ROW_RUNTIME_MAX_BYTES) return;
+  const actual = (bytes / 1024 / 1024).toFixed(1);
+  throw new Error(`${route}: ${actual} MiB exceeds the 240 MiB serverless trace budget`);
+}
 const SOURCE_METADATA_ROUTES = new Set([
   "fonti/catalogo/page.js.nft.json",
   "fonti/copertura/page.js.nft.json",
@@ -297,7 +307,7 @@ export function checkRuntimeTraces(root = process.cwd()) {
       || route === "api/boards/tile-data/route.js.nft.json"
       || route === "api/mcp/route.js.nft.json"
     ) {
-      forbidden.push(`${OPERATOR}/operators`, "src/data/generated/medical-device-spending-index");
+      forbidden.push(`${OPERATOR}/operators`, OPERATOR_BROWSE, "src/data/generated/medical-device-spending-index");
     }
     if (route.startsWith("appalti/operatori/")) forbidden.push(`${OPERATOR}/operators`);
     if (HISTORY_ROUTES.has(route) || route === "fonti/stato/page.js.nft.json"
@@ -336,7 +346,9 @@ export function checkRuntimeTraces(root = process.cwd()) {
     if (route === "enti/[codice]/page.js.nft.json") {
       forbiddenFilePrefixes.push(occupationShardsPrefix, occupationSummaryFile, occupationSearchFile);
     }
-    results.push({ route, ...checkTrace(root, manifest, requirements.get(route), forbidden, forbiddenFilePrefixes) });
+    const result = { route, ...checkTrace(root, manifest, requirements.get(route), forbidden, forbiddenFilePrefixes) };
+    assertSiopeRuntimeTraceBudget(route, result.bytes);
+    results.push(result);
     requirements.delete(route);
   }
   if (requirements.size) throw new Error(`Missing runtime traces: ${[...requirements.keys()].join(", ")}`);
@@ -347,7 +359,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const results = checkRuntimeTraces();
   console.log(`Runtime traces: ${results.length} checked; required ANAC artifacts present; no tests, docs or research bundled.`);
   for (const result of results.filter(({ route }) =>
-    /^(enti\/\[codice\]|appalti\/operatori|personale-pa\/conto-annuale|snapshot-pages\/personale-pa\/conto-annuale)/.test(route))) {
+    SIOPE_ROW_RUNTIME_ROUTES.has(route)
+    || /^(enti\/\[codice\]|appalti\/operatori|personale-pa\/conto-annuale|snapshot-pages\/personale-pa\/conto-annuale)/.test(route))) {
     console.log(`${result.route}: ${result.files} files, ${(result.bytes / 1024 / 1024).toFixed(1)} MiB`);
   }
 }

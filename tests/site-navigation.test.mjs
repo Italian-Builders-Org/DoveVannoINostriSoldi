@@ -144,13 +144,12 @@ test("supporters page lists the current acknowledgements", async () => {
   assert.match(navigationSource, /href: "\/supporter", label: "Chi ci sostiene"/);
 });
 
-test("site.ts exports the expected social and coffee URLs", async () => {
+test("site.ts exports only the Instagram and X pages, plus the coffee URL", async () => {
   const { BUY_ME_A_COFFEE_URL, SOCIAL_LINKS } = await import("../src/lib/site.ts");
   assert.equal(BUY_ME_A_COFFEE_URL, "https://www.buymeacoffee.com/dovevannoinostrisoldi");
   assert.deepEqual(
     SOCIAL_LINKS.map((link) => [link.id, link.href]),
     [
-      ["facebook", "https://www.facebook.com/profile.php?id=61593922084084"],
       ["instagram", "https://www.instagram.com/dovevannoinostrisoldi/"],
       ["x", "https://x.com/DVNSoldi"],
     ],

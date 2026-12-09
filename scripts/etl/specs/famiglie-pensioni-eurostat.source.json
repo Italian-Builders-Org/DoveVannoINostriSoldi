@@ -1,0 +1,600 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "famiglie-pensioni-eurostat",
+  "acquiredAt": "2026-12-09",
+  "period": {
+    "from": 2012,
+    "to": 2025
+  },
+  "license": {
+    "id": "CC-BY-4.0",
+    "holder": "Eurostat (Commissione europea)",
+    "termsUrl": "https://ec.europa.eu/eurostat/web/main/help/copyright-notice"
+  },
+  "flags": {
+    "b": "interruzione della serie storica",
+    "e": "stimato",
+    "p": "provvisorio",
+    "N": "non pubblicabile"
+  },
+  "geographies": [
+    {
+      "code": "EU27_2020",
+      "label": "European Union - 27 countries (from 2020)"
+    },
+    {
+      "code": "BE",
+      "label": "Belgium"
+    },
+    {
+      "code": "BG",
+      "label": "Bulgaria"
+    },
+    {
+      "code": "CZ",
+      "label": "Czechia"
+    },
+    {
+      "code": "DK",
+      "label": "Denmark"
+    },
+    {
+      "code": "DE",
+      "label": "Germany"
+    },
+    {
+      "code": "EE",
+      "label": "Estonia"
+    },
+    {
+      "code": "IE",
+      "label": "Ireland"
+    },
+    {
+      "code": "EL",
+      "label": "Greece"
+    },
+    {
+      "code": "ES",
+      "label": "Spain"
+    },
+    {
+      "code": "FR",
+      "label": "France"
+    },
+    {
+      "code": "HR",
+      "label": "Croatia"
+    },
+    {
+      "code": "IT",
+      "label": "Italy"
+    },
+    {
+      "code": "CY",
+      "label": "Cyprus"
+    },
+    {
+      "code": "LV",
+      "label": "Latvia"
+    },
+    {
+      "code": "LT",
+      "label": "Lithuania"
+    },
+    {
+      "code": "LU",
+      "label": "Luxembourg"
+    },
+    {
+      "code": "HU",
+      "label": "Hungary"
+    },
+    {
+      "code": "MT",
+      "label": "Malta"
+    },
+    {
+      "code": "NL",
+      "label": "Netherlands"
+    },
+    {
+      "code": "AT",
+      "label": "Austria"
+    },
+    {
+      "code": "PL",
+      "label": "Poland"
+    },
+    {
+      "code": "PT",
+      "label": "Portugal"
+    },
+    {
+      "code": "RO",
+      "label": "Romania"
+    },
+    {
+      "code": "SI",
+      "label": "Slovenia"
+    },
+    {
+      "code": "SK",
+      "label": "Slovakia"
+    },
+    {
+      "code": "FI",
+      "label": "Finland"
+    },
+    {
+      "code": "SE",
+      "label": "Sweden"
+    }
+  ],
+  "assets": {
+    "exp-pc-gdp": {
+      "datasetCode": "spr_exp_func",
+      "label": "Spesa per prestazioni sociali per funzione",
+      "unit": "percentuale del PIL",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/spr_exp_func?format=JSON&lang=EN&freq=A&spdeps=SPR&unit=PC_GDP&spfunc=TOTAL&spfunc=OLD&spfunc=SRV&spfunc=OLD_SRV&spfunc=FAM&geo=EU27_2020&geo=AT&geo=BE&geo=BG&geo=CY&geo=CZ&geo=DE&geo=DK&geo=EE&geo=EL&geo=ES&geo=FI&geo=FR&geo=HR&geo=HU&geo=IE&geo=IT&geo=LT&geo=LU&geo=LV&geo=MT&geo=NL&geo=PL&geo=PT&geo=RO&geo=SE&geo=SI&geo=SK&sinceTimePeriod=2012&untilTimePeriod=2025",
+      "landingUrl": "https://ec.europa.eu/eurostat/databrowser/view/spr_exp_func/default/table?lang=en",
+      "bytes": 30259,
+      "sha256": "898bff9a0e94d9375b4b379663453f48afa1c2423a2fac4af26c239b3289fac9",
+      "sourceUpdated": "2026-10-26T23:00:00+0100",
+      "structure": {
+        "id": "SPR_EXP_FUNC",
+        "agencyId": "ESTAT",
+        "version": "27.0"
+      },
+      "keyDimensions": [
+        "spfunc",
+        "geo",
+        "time"
+      ],
+      "fixed": {
+        "freq": "A",
+        "spdeps": "SPR",
+        "unit": "PC_GDP"
+      },
+      "codes": {
+        "spfunc": [
+          "TOTAL",
+          "OLD",
+          "SRV",
+          "FAM",
+          "OLD_SRV"
+        ],
+        "geo": [
+          "EU27_2020",
+          "BE",
+          "BG",
+          "CZ",
+          "DK",
+          "DE",
+          "EE",
+          "IE",
+          "EL",
+          "ES",
+          "FR",
+          "HR",
+          "IT",
+          "CY",
+          "LV",
+          "LT",
+          "LU",
+          "HU",
+          "MT",
+          "NL",
+          "AT",
+          "PL",
+          "PT",
+          "RO",
+          "SI",
+          "SK",
+          "FI",
+          "SE"
+        ],
+        "time": [
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
+      "decimals": 2,
+      "expectedGaps": []
+    },
+    "exp-mio-eur": {
+      "datasetCode": "spr_exp_func",
+      "label": "Spesa per prestazioni sociali per funzione",
+      "unit": "milioni di euro",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/spr_exp_func?format=JSON&lang=EN&freq=A&spdeps=SPR&unit=MIO_EUR&spfunc=TOTAL&spfunc=OLD&spfunc=SRV&spfunc=OLD_SRV&spfunc=FAM&geo=EU27_2020&geo=IT&sinceTimePeriod=2012&untilTimePeriod=2025",
+      "landingUrl": "https://ec.europa.eu/eurostat/databrowser/view/spr_exp_func/default/table?lang=en",
+      "bytes": 6604,
+      "sha256": "d7550746afd1369e3a6f846e1f79266d75dcc290ca5c25d081b1b7d4ab60acf9",
+      "sourceUpdated": "2026-10-26T23:00:00+0100",
+      "structure": {
+        "id": "SPR_EXP_FUNC",
+        "agencyId": "ESTAT",
+        "version": "27.0"
+      },
+      "keyDimensions": [
+        "spfunc",
+        "geo",
+        "time"
+      ],
+      "fixed": {
+        "freq": "A",
+        "spdeps": "SPR",
+        "unit": "MIO_EUR"
+      },
+      "codes": {
+        "spfunc": [
+          "TOTAL",
+          "OLD",
+          "SRV",
+          "FAM",
+          "OLD_SRV"
+        ],
+        "geo": [
+          "EU27_2020",
+          "IT"
+        ],
+        "time": [
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
+      "decimals": 2,
+      "expectedGaps": []
+    },
+    "net-pc-gdp": {
+      "datasetCode": "spr_net_func",
+      "label": "Prestazioni sociali lorde e nette per funzione",
+      "unit": "percentuale del PIL",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/spr_net_func?format=JSON&lang=EN&freq=A&spdeps=SPR&indic_sp=GSP_PC_GDP&indic_sp=NSP_PC_GDP&spfunc=TOTAL&spfunc=OLD_SRV&spfunc=FAM&geo=EU27_2020&geo=AT&geo=BE&geo=BG&geo=CY&geo=CZ&geo=DE&geo=DK&geo=EE&geo=EL&geo=ES&geo=FI&geo=FR&geo=HR&geo=HU&geo=IE&geo=IT&geo=LT&geo=LU&geo=LV&geo=MT&geo=NL&geo=PL&geo=PT&geo=RO&geo=SE&geo=SI&geo=SK&sinceTimePeriod=2012&untilTimePeriod=2025",
+      "landingUrl": "https://ec.europa.eu/eurostat/databrowser/view/spr_net_func/default/table?lang=en",
+      "bytes": 31048,
+      "sha256": "27abebeb9fa0557e4785bffe9b284b28687824dbfd98c1d421bcf403c45633fb",
+      "sourceUpdated": "2026-08-14T23:00:00+0200",
+      "structure": {
+        "id": "SPR_NET_FUNC",
+        "agencyId": "ESTAT",
+        "version": "9.1"
+      },
+      "keyDimensions": [
+        "spfunc",
+        "indic_sp",
+        "geo",
+        "time"
+      ],
+      "fixed": {
+        "freq": "A",
+        "spdeps": "SPR"
+      },
+      "codes": {
+        "spfunc": [
+          "TOTAL",
+          "FAM",
+          "OLD_SRV"
+        ],
+        "indic_sp": [
+          "GSP_PC_GDP",
+          "NSP_PC_GDP"
+        ],
+        "geo": [
+          "EU27_2020",
+          "BE",
+          "BG",
+          "CZ",
+          "DK",
+          "DE",
+          "EE",
+          "IE",
+          "EL",
+          "ES",
+          "FR",
+          "HR",
+          "IT",
+          "CY",
+          "LV",
+          "LT",
+          "LU",
+          "HU",
+          "MT",
+          "NL",
+          "AT",
+          "PL",
+          "PT",
+          "RO",
+          "SI",
+          "SK",
+          "FI",
+          "SE"
+        ],
+        "time": [
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023"
+        ]
+      },
+      "decimals": 2,
+      "expectedGaps": []
+    },
+    "population-shares": {
+      "datasetCode": "demo_pjanind",
+      "label": "Indicatori di struttura della popolazione",
+      "unit": "percentuale della popolazione",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjanind?format=JSON&lang=EN&freq=A&indic_de=PC_Y0_17&indic_de=PC_Y65_MAX&geo=EU27_2020&geo=AT&geo=BE&geo=BG&geo=CY&geo=CZ&geo=DE&geo=DK&geo=EE&geo=EL&geo=ES&geo=FI&geo=FR&geo=HR&geo=HU&geo=IE&geo=IT&geo=LT&geo=LU&geo=LV&geo=MT&geo=NL&geo=PL&geo=PT&geo=RO&geo=SE&geo=SI&geo=SK&sinceTimePeriod=2012&untilTimePeriod=2025",
+      "landingUrl": "https://ec.europa.eu/eurostat/databrowser/view/demo_pjanind/default/table?lang=en",
+      "bytes": 12844,
+      "sha256": "d3fdcbf447f2c61b52ba550f9863753b67a71bebd4b859f51af2d4ba34cce6b0",
+      "sourceUpdated": "2026-11-26T11:00:00+0100",
+      "structure": {
+        "id": "DEMO_PJANIND",
+        "agencyId": "ESTAT",
+        "version": "36.0"
+      },
+      "keyDimensions": [
+        "indic_de",
+        "geo",
+        "time"
+      ],
+      "fixed": {
+        "freq": "A"
+      },
+      "codes": {
+        "indic_de": [
+          "PC_Y0_17",
+          "PC_Y65_MAX"
+        ],
+        "geo": [
+          "EU27_2020",
+          "BE",
+          "BG",
+          "CZ",
+          "DK",
+          "DE",
+          "EE",
+          "IE",
+          "EL",
+          "ES",
+          "FR",
+          "HR",
+          "IT",
+          "CY",
+          "LV",
+          "LT",
+          "LU",
+          "HU",
+          "MT",
+          "NL",
+          "AT",
+          "PL",
+          "PT",
+          "RO",
+          "SI",
+          "SK",
+          "FI",
+          "SE"
+        ],
+        "time": [
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
+      "decimals": 1,
+      "expectedGaps": [
+        [
+          "PC_Y0_17",
+          "EU27_2020",
+          2013
+        ],
+        [
+          "PC_Y0_17",
+          "BE",
+          2020
+        ],
+        [
+          "PC_Y0_17",
+          "CZ",
+          2020
+        ],
+        [
+          "PC_Y0_17",
+          "DK",
+          2020
+        ],
+        [
+          "PC_Y0_17",
+          "DE",
+          2020
+        ],
+        [
+          "PC_Y0_17",
+          "IT",
+          2020
+        ],
+        [
+          "PC_Y0_17",
+          "LV",
+          2020
+        ],
+        [
+          "PC_Y0_17",
+          "LU",
+          2020
+        ],
+        [
+          "PC_Y0_17",
+          "NL",
+          2020
+        ],
+        [
+          "PC_Y0_17",
+          "AT",
+          2020
+        ],
+        [
+          "PC_Y0_17",
+          "PL",
+          2020
+        ],
+        [
+          "PC_Y0_17",
+          "RO",
+          2020
+        ],
+        [
+          "PC_Y0_17",
+          "SI",
+          2020
+        ],
+        [
+          "PC_Y0_17",
+          "SK",
+          2020
+        ],
+        [
+          "PC_Y0_17",
+          "SE",
+          2020
+        ],
+        [
+          "PC_Y65_MAX",
+          "EU27_2020",
+          2013
+        ]
+      ]
+    },
+    "fertility": {
+      "datasetCode": "demo_find",
+      "label": "Indicatori di fecondità",
+      "unit": "figli per donna",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_find?format=JSON&lang=EN&freq=A&indic_de=TOTFERRT&geo=EU27_2020&geo=AT&geo=BE&geo=BG&geo=CY&geo=CZ&geo=DE&geo=DK&geo=EE&geo=EL&geo=ES&geo=FI&geo=FR&geo=HR&geo=HU&geo=IE&geo=IT&geo=LT&geo=LU&geo=LV&geo=MT&geo=NL&geo=PL&geo=PT&geo=RO&geo=SE&geo=SI&geo=SK&sinceTimePeriod=2012&untilTimePeriod=2025",
+      "landingUrl": "https://ec.europa.eu/eurostat/databrowser/view/demo_find/default/table?lang=en",
+      "bytes": 8050,
+      "sha256": "9807340aeaa7b0c8f2e2c2653a2354f78f604a12c5481e1b02219a6b007fdfa2",
+      "sourceUpdated": "2026-11-26T11:00:00+0100",
+      "structure": {
+        "id": "DEMO_FIND",
+        "agencyId": "ESTAT",
+        "version": "37.0"
+      },
+      "keyDimensions": [
+        "geo",
+        "time"
+      ],
+      "fixed": {
+        "freq": "A",
+        "indic_de": "TOTFERRT"
+      },
+      "codes": {
+        "geo": [
+          "EU27_2020",
+          "BE",
+          "BG",
+          "CZ",
+          "DK",
+          "DE",
+          "EE",
+          "IE",
+          "EL",
+          "ES",
+          "FR",
+          "HR",
+          "IT",
+          "CY",
+          "LV",
+          "LT",
+          "LU",
+          "HU",
+          "MT",
+          "NL",
+          "AT",
+          "PL",
+          "PT",
+          "RO",
+          "SI",
+          "SK",
+          "FI",
+          "SE"
+        ],
+        "time": [
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024"
+        ]
+      },
+      "decimals": 2,
+      "expectedGaps": [
+        [
+          "EU27_2020",
+          2022
+        ],
+        [
+          "EU27_2020",
+          2023
+        ],
+        [
+          "EU27_2020",
+          2024
+        ]
+      ]
+    }
+  },
+  "artifactSha256": "bd9c6722455690333c0e484ccadb886e31f2f5173ba1f4edcab454a77a58b2bc"
+}

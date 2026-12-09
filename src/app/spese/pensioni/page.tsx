@@ -240,7 +240,8 @@ export default function PensionsPage() {
           Lo stock INPS esclude enti diversi dall’INPS e la Gestione Ex Inpgi. Il Casellario ISTAT
           conta prestazioni e persone di tutti gli enti osservati, al 31 dicembre. L’invalidità
           civile di questa pagina è lo stock INPS; la spesa di bilancio sta in{" "}
-          <Link href="/spese/invalidita">Invalidità INPS</Link>.
+          <Link href="/spese/invalidita">Invalidità INPS</Link>. Il confronto con la spesa per famiglie e
+          figli, in Italia e in Europa, è in <Link href="/spese/famiglie">Famiglie e figli</Link>.
         </p>
       </div>
 

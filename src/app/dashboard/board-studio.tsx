@@ -105,7 +105,12 @@ const FRAME_MIN_W = 160;
 const FRAME_MIN_H = 120;
 export function BoardStudio({ userId, boardId, siteHref, catalog }: Props) {
   const router = useRouter();
-  const [document, setDocument] = useState<BoardDocument | null>(null);
+  const [document, setDocumentState] = useState<BoardDocument | null>(null);
+  const documentRef = useRef<BoardDocument | null>(null);
+  const commitDocument = useCallback((next: BoardDocument | null) => {
+    documentRef.current = next;
+    setDocumentState(next);
+  }, []);
   const [missing, setMissing] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -139,22 +144,22 @@ export function BoardStudio({ userId, boardId, siteHref, catalog }: Props) {
         if (cancelled) return;
         if (!loaded) {
           setMissing(true);
-          setDocument(null);
+          commitDocument(null);
           return;
         }
         setMissing(false);
-        setDocument(clampBoardTileFrames(loaded));
+        commitDocument(clampBoardTileFrames(loaded));
       } catch {
         if (!cancelled) {
           setMissing(true);
-          setDocument(null);
+          commitDocument(null);
         }
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [userId, boardId]);
+  }, [userId, boardId, commitDocument]);
 
   useEffect(() => {
     if (!document) return;
@@ -265,12 +270,15 @@ export function BoardStudio({ userId, boardId, siteHref, catalog }: Props) {
     }
   }
 
-  function updateTiles(updater: (tiles: BoardTile[]) => BoardTile[]) {
-    setDocument((current) => {
-      if (!current) return current;
-      return { ...current, tiles: updater(current.tiles) };
-    });
-  }
+  const updateDocument = useCallback((updater: (current: BoardDocument) => BoardDocument) => {
+    const current = documentRef.current;
+    if (!current) return;
+    commitDocument(updater(current));
+  }, [commitDocument]);
+
+  const updateTiles = useCallback((updater: (tiles: BoardTile[]) => BoardTile[]) => {
+    updateDocument((current) => ({ ...current, tiles: updater(current.tiles) }));
+  }, [updateDocument]);
 
   function patchSelected(patch: Partial<BoardTile>) {
     if (!selectedId) return;
@@ -283,7 +291,7 @@ export function BoardStudio({ userId, boardId, siteHref, catalog }: Props) {
     if (!selectedId) return;
     updateTiles((tiles) => tiles.filter((tile) => tile.id !== selectedId));
     setSelectedId(null);
-  }, [selectedId]);
+  }, [selectedId, updateTiles]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -520,7 +528,7 @@ export function BoardStudio({ userId, boardId, siteHref, catalog }: Props) {
           "Sostituire la board corrente con la ricetta JSON importata? L’operazione non è annullabile.",
         );
         if (!replace) return;
-        setDocument(next);
+        commitDocument(next);
         setSelectedId(null);
         return;
       }
@@ -533,13 +541,14 @@ export function BoardStudio({ userId, boardId, siteHref, catalog }: Props) {
         || file.type === "text/plain"
       ) {
         const table = buildLocalTableFromCsv(text, file.name);
-        if (!document) throw new Error("Board non ancora caricata.");
-        const tile = createLocalTile(table, document.tiles, "line");
+        const current = documentRef.current;
+        if (!current) throw new Error("Board non ancora caricata.");
+        const tile = createLocalTile(table, current.tiles, "line");
         const next = assertBoardDocument({
-          ...document,
-          tiles: [...document.tiles, tile],
+          ...current,
+          tiles: [...current.tiles, tile],
         });
-        setDocument(next);
+        commitDocument(next);
         setSelectedId(tile.id);
         return;
       }
@@ -589,9 +598,10 @@ export function BoardStudio({ userId, boardId, siteHref, catalog }: Props) {
           <input
             value={document.title}
             onChange={(event) =>
-              setDocument((current) =>
-                current ? { ...current, title: event.target.value || "La mia board" } : current,
-              )
+              updateDocument((current) => ({
+                ...current,
+                title: event.target.value || "La mia board",
+              }))
             }
             className={styles.titleInput}
           />

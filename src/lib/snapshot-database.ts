@@ -8,17 +8,29 @@ import postgres from "postgres";
  * corpus contract and the source ledger into their serverless bundle.
  */
 let pool: ReturnType<typeof postgres> | undefined;
+let lawPool: ReturnType<typeof postgres> | undefined;
+
+const PROJECT = "zvqhikeylxynsljwgosc";
+const POOLER_HOST = "aws-0-eu-west-1.pooler.supabase.com";
+/**
+ * Role used by DVNS Law only: login, no inheritance, read-only transactions,
+ * SELECT on its three public views and on the base columns they expose (the
+ * views are security_invoker), rows limited by RLS to published findings. It
+ * has its own connection limit, so a traffic spike on DVNS Law does not take
+ * the connections of the shared reader used by previews and other pages.
+ */
+export const LAW_READER_ROLE = "dvns_vercel_leggi";
 
 export function databaseConnectionUrl(value = process.env.DVNS_DATABASE_URL): string {
   try {
     const url = new URL(value ?? "");
-    const project = "zvqhikeylxynsljwgosc";
+    const project = PROJECT;
     if (!["postgres:", "postgresql:"].includes(url.protocol) || !url.password ||
       url.pathname !== "/postgres" ||
       url.searchParams.getAll("sslmode").length !== 1 ||
       !["require", "verify-full"].includes(url.searchParams.get("sslmode") ?? "")) throw new Error();
     if (url.hostname === `db.${project}.supabase.co` && url.username === "postgres") return value!;
-    if (url.hostname !== "aws-0-eu-west-1.pooler.supabase.com") throw new Error();
+    if (url.hostname !== POOLER_HOST) throw new Error();
     if (url.username === `postgres.${project}`) return value!;
     const canary = process.env.VERCEL_ENV === "preview" && url.username === `dvns_vercel_canary.${project}`;
     if (!canary && url.username !== `dvns_vercel_preview.${project}`) throw new Error();
@@ -30,6 +42,33 @@ export function databaseConnectionUrl(value = process.env.DVNS_DATABASE_URL): st
   } catch {
     throw new Error("Configurazione PostgreSQL DVNS mancante o non valida per il progetto selezionato.");
   }
+}
+
+export function lawDatabaseConnectionUrl(value = process.env.DVNS_LAW_DATABASE_URL): string {
+  try {
+    const url = new URL(value ?? "");
+    if (!["postgres:", "postgresql:"].includes(url.protocol) || !url.password ||
+      url.hostname !== POOLER_HOST || url.username !== `${LAW_READER_ROLE}.${PROJECT}` ||
+      url.pathname !== "/postgres" ||
+      url.searchParams.getAll("sslmode").length !== 1 ||
+      !["require", "verify-full"].includes(url.searchParams.get("sslmode") ?? "")) throw new Error();
+    if (url.port && url.port !== "5432" && url.port !== "6543") throw new Error();
+    // Transaction pooling: a backend connection is held only for each short read.
+    url.port = "6543";
+    return url.href;
+  } catch {
+    throw new Error("Configurazione PostgreSQL di DVNS Law mancante o non valida.");
+  }
+}
+
+export function lawDatabase() {
+  lawPool ??= postgres(lawDatabaseConnectionUrl(), {
+    max: 2, max_pipeline: 1, prepare: false, fetch_types: false,
+    idle_timeout: 20, connect_timeout: 10, queue_timeout: 10,
+    connection: { application_name: "dvns-law-reader" },
+    onnotice: () => {},
+  });
+  return lawPool;
 }
 
 export function database() {

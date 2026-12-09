@@ -499,6 +499,8 @@ assert.equal(integratedData.limit, 5);
 assert.ok(integratedData.rows.length > 0 && integratedData.rows.length <= 5);
 assert.equal(integratedData.matchedRows, null);
 assert.equal(typeof integratedData.pagination.nextCursor, "string");
+assert.match(integratedData.scanNote, /Scansione parziale/);
+assert.match(integratedData.scanNote, /non significa assenza di dati/);
 
 const educationDataset = await mcpRequest({
   jsonrpc: "2.0",

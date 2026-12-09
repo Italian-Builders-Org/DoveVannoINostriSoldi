@@ -116,8 +116,17 @@ function optionalText(row: Record<string, unknown>, key: string): string | null 
   return trimmed === "" ? null : trimmed;
 }
 
+/**
+ * The database driver returns `date` columns as Date objects at UTC midnight;
+ * local exports carry the same day as ISO text. Both become "YYYY-MM-DD".
+ */
+function isoDay(value: unknown): unknown {
+  if (!(value instanceof Date)) return value;
+  return Number.isNaN(value.getTime()) ? "data non valida" : value.toISOString().slice(0, 10);
+}
+
 function optionalDate(row: Record<string, unknown>, key: string): string | null {
-  const value = optionalText(row, key);
+  const value = optionalText({ ...row, [key]: isoDay(row[key]) }, key);
   if (value !== null && !ISO_DATE.test(value)) fail(row.id, `${key} non è una data ISO`);
   return value;
 }
@@ -717,7 +726,10 @@ export function parseSummary(entries: Record<string, unknown>, sourceRows: unkno
         license: str(r.licenza, `fonti[${i}].licenza`),
         licenseUrl: typeof r.licenza_url === "string" ? r.licenza_url : null,
         commercialUse: r.uso_commerciale_consentito === true,
-        checkedOn: typeof r.licenza_verificata_il === "string" ? r.licenza_verificata_il : null,
+        checkedOn: (() => {
+          const day = isoDay(r.licenza_verificata_il);
+          return typeof day === "string" && ISO_DATE.test(day) ? day : null;
+        })(),
       };
     }),
   };

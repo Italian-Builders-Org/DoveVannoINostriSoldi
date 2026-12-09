@@ -235,11 +235,16 @@ Target: giornalisti, enti di ricerca, centri studi. Anteprima locale resta
 ### Provisioning cloud (checklist)
 
 1. Creare progetto Supabase `dvns-boards` (distinto da ASSISTANT_*).
-2. Applicare in ordine `supabase/migrations/20261012140000_boards_private.sql` e
-   `supabase/migrations/20261209120000_boards_quotas.sql`.
-3. Esporre lo schema `boards_private` in PostgREST (API → Exposed schemas).
-4. Auth Email OTP + SMTP Resend.
-5. Env Vercel: `BOARDS_AUTH_SECRET`, `BOARDS_SUPABASE_URL`, `BOARDS_SUPABASE_ANON_KEY`, `BOARDS_SUPABASE_SECRET_KEY` (+ Resend).
+2. Applicare `supabase/migrations/20261012140000_boards_private.sql`.
+3. Prima di `supabase/migrations/20261209120000_boards_quotas.sql`, contare sui dati reali:
+   - `select count(*) from boards_private.boards where char_length(id) > 80;`
+   - `select count(*) from boards_private.boards where octet_length(document::text) > 786432;`
+   - `select count(*) from (select owner_id from boards_private.boards group by owner_id having count(*) > 20) s;`
+   Se un conteggio è positivo, esportare/bonificare manualmente: la migration fallisce per scelta prima di validare i vincoli.
+4. Applicare `supabase/migrations/20261209120000_boards_quotas.sql`.
+5. Esporre lo schema `boards_private` in PostgREST (API → Exposed schemas).
+6. Auth Email OTP + SMTP Resend.
+7. Env Vercel: `BOARDS_AUTH_SECRET`, `BOARDS_SUPABASE_URL`, `BOARDS_SUPABASE_ANON_KEY`, `BOARDS_SUPABASE_SECRET_KEY` (+ Resend).
 
 ## Fasi residue
 

@@ -22,6 +22,11 @@ test("boards quota migration preserves data, is transactional per owner and boun
   assert.match(sql, /char_length\(id\)\s*<=\s*80/i);
   assert.match(sql, /having count\(\*\) > 20/i);
   assert.match(sql, /senza bonifica manuale/i);
+  assert.match(sql, /char_length\(id\)\s*>\s*80/i);
+  assert.match(sql, /octet_length\(document::text\)\s*>\s*786432/i);
+  assert.match(sql, /drop constraint if exists boards_id_length_check/i);
+  assert.match(sql, /drop constraint if exists boards_document_storage_check/i);
+  assert.match(sql, /enforce_boards_quota\(\)[\s\S]*set search_path = ''/i);
   assert.doesNotMatch(sql, /\bdelete\s+from\s+boards_private\.boards\b/i);
   assert.doesNotMatch(sql, /\btruncate\b/i);
 });

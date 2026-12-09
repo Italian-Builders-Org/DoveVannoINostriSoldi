@@ -315,6 +315,20 @@ test("non-municipal SIOPE MCP datasets accept year, region and code filters over
   assert.ok(puglia.rows.every((row) => row.cells.region === "Puglia" && row.cells.year === "2024"));
   assert.ok(puglia.pagination.scannedRows > 8_000 || puglia.pagination.exhausted || puglia.rows.length > 0);
 
+  const partialScan = await queryPublicDataset({
+    dataset: "siope_asl",
+    query: "token-assente-dai-pagamenti",
+    region: "PUGLIA",
+    year: 2024,
+    limit: 5,
+  });
+  assert.equal(partialScan.rows.length, 0);
+  assert.equal(partialScan.matchedRows, null);
+  assert.equal(typeof partialScan.pagination.nextCursor, "string");
+  assert.match(partialScan.scanNote, /scansione parziale/i);
+  assert.match(partialScan.scanNote, /non significa assenza di dati/i);
+  assert.match(partialScan.scanNote, /pagination\.nextCursor/);
+
   const byIpa = await queryPublicDataset({
     dataset: "siope_regioni",
     code: puglia.rows[0].cells.codiceIpa,

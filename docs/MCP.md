@@ -89,6 +89,11 @@ ASL e altri tipi censiti non vengono presentati come pagamenti disponibili. La c
 2026 è quella effettivamente presente nel file nazionale e può essere parziale; assenza di
 movimenti e zero osservato restano distinti. Non sono disponibili dati sanitari, aggregati
 territoriali consolidati, confronti pro capite o ranking.
+Le ricerche filtrate sulle righe restano limitate per costo: quando `pagination.nextCursor`
+è presente la risposta espone anche `scanNote`, che dichiara esplicitamente la scansione
+parziale. In quel caso `rows: []` significa soltanto “nessuna corrispondenza nelle righe già
+esaminate”, non assenza di dati; il client deve ripetere la stessa query con il cursor finché
+`pagination.exhausted` non diventa vero.
 Per queste quattro nuove proiezioni acquisizione e pubblicazione sono manuali. La cadenza
 dichiarata accanto a ogni fonte descrive il file ufficiale, non un refresh automatico del
 prodotto; le informazioni di freschezza dei flussi comunali restano invariate.

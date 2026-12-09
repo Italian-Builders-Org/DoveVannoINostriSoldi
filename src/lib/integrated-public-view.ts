@@ -71,6 +71,8 @@ export type IntegratedDatasetResult = {
   offset: number | null;
   /** Exact without q; exact for a filtered scan only when one response exhausts it; otherwise null. */
   matchedRows: number | null;
+  /** Explicit client guidance while a filtered scan is incomplete. */
+  scanNote: string | null;
   rows: readonly IntegratedPublicRow[];
   pagination: {
     returned: number;
@@ -543,6 +545,7 @@ export async function selectIntegratedDataset(
       limit,
       offset,
       matchedRows: 0,
+      scanNote: null,
       rows: [],
       pagination: {
         returned: 0,
@@ -652,6 +655,9 @@ export async function selectIntegratedDataset(
         : scanStartSourceRow === 1 && exhausted
           ? selected.length
           : null,
+    scanNote: hasScanFilter && nextCursor !== null
+      ? "Scansione parziale: rows contiene solo le corrispondenze trovate fino a questo punto; un elenco vuoto non significa assenza di dati. Continua la stessa query con pagination.nextCursor."
+      : null,
     rows: selected,
     pagination: {
       returned: selected.length,

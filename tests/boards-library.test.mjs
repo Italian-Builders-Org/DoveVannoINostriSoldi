@@ -122,6 +122,12 @@ test("oversized local boards remain readable while new oversized saves fail loud
     () => saveBoardDocument(USER, meta.id, oversized),
     /documento troppo grande/i,
   );
+  assert.throws(
+    () => updateBoardMeta(USER, meta.id, { title: "Archivio rinominato" }),
+    /documento troppo grande/i,
+  );
+  assert.equal(loadBoardLibrary(USER).boards.find((board) => board.id === meta.id)?.title, "Archivio");
+  assert.equal(loadBoardDocument(USER, meta.id)?.title, "Archivio");
   saveBoardDocument(USER, meta.id, { ...oversized, tiles: [] });
   assert.equal(loadBoardDocument(USER, meta.id)?.tiles.length, 0);
   clearUserStorage(USER);

@@ -242,25 +242,29 @@ export function updateBoardMeta(
     updatedAt: nowIso(),
   };
 
+  let renamedDocument: string | null = null;
+  if (patch.title !== undefined) {
+    const raw = window.localStorage.getItem(docKey(userId, boardId));
+    if (raw) {
+      let document: BoardDocument | null = null;
+      try {
+        document = assertBoardDocument(JSON.parse(raw), { maxSerializedBytes: null });
+      } catch {
+        /* ignore corrupt doc on rename */
+      }
+      if (document) {
+        renamedDocument = JSON.stringify(assertBoardDocument({ ...document, title: next.title }));
+      }
+    }
+  }
+
+  if (renamedDocument) {
+    window.localStorage.setItem(docKey(userId, boardId), renamedDocument);
+  }
   writeIndex(userId, {
     ...index,
     boards: index.boards.map((board) => (board.id === boardId ? next : board)),
   });
-
-  if (patch.title !== undefined) {
-    const raw = window.localStorage.getItem(docKey(userId, boardId));
-    if (raw) {
-      try {
-        const document = assertBoardDocument(JSON.parse(raw), { maxSerializedBytes: null });
-        window.localStorage.setItem(
-          docKey(userId, boardId),
-          JSON.stringify({ ...document, title: next.title }),
-        );
-      } catch {
-        /* ignore corrupt doc on rename */
-      }
-    }
-  }
 
   return next;
 }

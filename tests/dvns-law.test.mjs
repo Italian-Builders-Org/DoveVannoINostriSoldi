@@ -128,6 +128,16 @@ test("the contract rejects rows that would mislabel or hide a finding", () => {
   assert.throws(() => parseFindings([stateRow(), regionalRow({ data_riferimento: "2026-12-01" })]), /date di riferimento diverse/u);
 });
 
+test("dates read from the database as Date objects keep their calendar day", () => {
+  // The database driver returns date columns as Date at UTC midnight, not as text.
+  const finding = parseFinding(stateRow({ data_riferimento: new Date("2026-12-08"), data_rottura: new Date("1998-07-22") }));
+  assert.equal(finding.referenceDate, "2026-12-08");
+  assert.equal(parseFindings([stateRow({ data_riferimento: new Date("2026-12-08") })]).length, 1);
+  assert.throws(() => parseFinding(stateRow({ data_riferimento: new Date("x") })), /data ISO/u);
+  const s = parseSummary(summaryEntries, [{ ...sources[0], licenza_verificata_il: new Date("2026-12-05") }]);
+  assert.equal(s.sources[0].checkedOn, "2026-12-05");
+});
+
 test("clause locations are written in Italian", () => {
   assert.equal(formatWhere("art_7__para_4"), "art. 7, comma 4");
   assert.equal(formatWhere("art_5__para_1.__point_c"), "art. 5, comma 1, lettera c");

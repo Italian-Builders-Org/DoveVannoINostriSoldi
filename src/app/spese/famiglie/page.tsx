@@ -46,6 +46,12 @@ const bnMilli = (milli: number) => `${one.format(milli / 1e12)} miliardi`;
 const mln = (n: number) => `${two.format(n / 1e6)} milioni`;
 const flagText = (flag: string | null) =>
   flag ? ` (${[...flag].map((letter) => data.flags[letter]).filter(Boolean).join(", ")})` : "";
+const flaggedNumber = (value: number, flag: string | null) => (
+  <>
+    {two.format(value)}
+    {flag ? <sup>{flag}</sup> : null}
+  </>
+);
 const date = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
 // Nomi regionali INPS ripuliti solo per la lettura.
 const regionLabel = (name: string) => ({ "Trentino-Alto-Adige": "Trentino-Alto Adige", "Valle d'Aosta/Vallee d'Aoste": "Valle d'Aosta" })[name] ?? name;
@@ -64,11 +70,23 @@ function LineChart({ it, eu, label, max }: { it: Point[]; eu: Point[]; label: st
   const y = (value: number) => top + (1 - value / max) * (height - top - bottom);
   const ticks = [0, max / 2, max];
   const path = (points: Point[]) => points.map((p, i) => `${i ? "L" : "M"}${x(p.year).toFixed(1)},${y(p.value).toFixed(1)}`).join("");
+  // Eurostat marca con b il primo anno dopo una revisione contabile: quel punto non va collegato al precedente.
+  const splitAtBreaks = (points: Point[]) => {
+    const segments: Point[][] = [];
+    for (const point of points) {
+      if (segments.length === 0 || point.flag?.includes("b")) segments.push([]);
+      segments.at(-1)!.push(point);
+    }
+    return segments;
+  };
   // L'ultimo anno è una stima Eurostat: tratteggiato e separato dal resto.
   const solid = (points: Point[]) => points.filter((p) => !p.flag?.includes("e"));
-  const tail = (points: Point[]) => {
-    const s = solid(points);
-    return [s.at(-1)!, ...points.filter((p) => p.flag?.includes("e"))];
+  const solidSegments = (points: Point[]) => splitAtBreaks(solid(points));
+  const tailSegments = (points: Point[]) => {
+    const estimates = splitAtBreaks(points.filter((p) => p.flag?.includes("e")));
+    const anchor = solid(points).at(-1);
+    if (anchor && estimates[0] && !estimates[0][0]?.flag?.includes("b")) estimates[0] = [anchor, ...estimates[0]];
+    return estimates;
   };
   return (
     <svg className={styles.chart} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
@@ -83,8 +101,12 @@ function LineChart({ it, eu, label, max }: { it: Point[]; eu: Point[]; label: st
       ))}
       {[{ points: eu, cls: styles.eu, dot: styles.dotEu, name: "UE a 27" }, { points: it, cls: styles.it, dot: styles.dotIt, name: "Italia" }].map(({ points, cls, dot, name }) => (
         <g key={name}>
-          <path className={`${styles.line} ${cls}`} d={path(solid(points))} />
-          <path className={`${styles.line} ${styles.estimate} ${cls}`} d={path(tail(points))} />
+          {solidSegments(points).map((segment, index) => (
+            <path key={`solid-${index}`} className={`${styles.line} ${cls}`} d={path(segment)} />
+          ))}
+          {tailSegments(points).map((segment, index) => (
+            <path key={`estimate-${index}`} className={`${styles.line} ${styles.estimate} ${cls}`} d={path(segment)} />
+          ))}
           {points.map((p) => (
             <circle key={p.year} className={dot} cx={x(p.year)} cy={y(p.value)} r={p.year === YEAR ? 4 : 2.5}>
               <title>{`${name} ${p.year}: ${pct(p.value)} del PIL${flagText(p.flag)}`}</title>
@@ -129,7 +151,7 @@ export default function FamigliePage() {
   const famByGeo = new Map(rank.map((row) => [row.geo, row.family]));
   const [plFam, plFert, bgFam, bgFert] = [famByGeo.get("PL")!, fertByGeo.get("PL")!, famByGeo.get("BG")!, fertByGeo.get("BG")!];
   const pointsOf = (rows: typeof itTrend, key: "oldSurvivors" | "family") =>
-    rows.map((row) => ({ year: row.year, value: row[key], flag: row.flag }));
+    rows.map((row) => ({ year: row.year, value: row[key], flag: key === "oldSurvivors" ? row.oldSurvivorsFlag : row.familyFlag }));
 
   const auuYears = auuByYear(auuData.observations);
   const auu = auuYears.find((row) => row.year === AUU_FULL_YEAR)!;
@@ -363,16 +385,19 @@ export default function FamigliePage() {
                 <tbody>
                   {itTrend.map((row, i) => (
                     <tr key={row.year}>
-                      <th scope="row">{row.year}{row.flag ? ` (${row.flag === "e" ? "stima" : "provvisorio"})` : ""}</th>
-                      <td className={styles.num}>{two.format(row.oldSurvivors)}</td>
-                      <td className={styles.num}>{two.format(row.family)}</td>
-                      <td className={styles.num}>{two.format(euTrend[i].oldSurvivors)}</td>
-                      <td className={styles.num}>{two.format(euTrend[i].family)}</td>
+                      <th scope="row">{row.year}</th>
+                      <td className={styles.num}>{flaggedNumber(row.oldSurvivors, row.oldSurvivorsFlag)}</td>
+                      <td className={styles.num}>{flaggedNumber(row.family, row.familyFlag)}</td>
+                      <td className={styles.num}>{flaggedNumber(euTrend[i].oldSurvivors, euTrend[i].oldSurvivorsFlag)}</td>
+                      <td className={styles.num}>{flaggedNumber(euTrend[i].family, euTrend[i].familyFlag)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            <p className={styles.note}>
+              Lettere dopo i valori Eurostat: b = interruzione della serie storica, e = stimato, p = provvisorio.
+            </p>
           </details>
         </figure>
       </section>

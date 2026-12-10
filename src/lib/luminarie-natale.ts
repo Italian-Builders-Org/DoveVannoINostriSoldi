@@ -1,4 +1,5 @@
-import raw from "../content/studies/luminarie-natale-2025.json" with { type: "json" };
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 
 // Classifica della spesa dei Comuni per luminarie e addobbi di Natale, dagli
 // affidamenti ANAC. Il file è prodotto da scripts/etl/luminarie_natale.py.
@@ -185,7 +186,9 @@ export function parseLuminarie(input: unknown): Luminarie {
   };
 }
 
-export const luminarie: Luminarie = parseLuminarie(raw);
+export const luminarie: Luminarie = parseLuminarie(
+  readJsonSnapshot(join(process.cwd(), "src/content/studies/luminarie-natale-2025.json"), 4 * 1024 * 1024),
+);
 
 export function rankingOf(data: Luminarie, group: "grandi" | "piccoli"): RankedComune[] {
   return data.comuni.filter((c) => c.group === group);

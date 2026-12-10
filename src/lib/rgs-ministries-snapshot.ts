@@ -1,5 +1,6 @@
 import "server-only";
-import dataJson from "@/data/generated/rgs-ministries-2025.data.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import metadataJson from "@/data/generated/rgs-ministries-2025.meta.json";
 import {
   validateRgsMinistriesSnapshot,
@@ -8,7 +9,7 @@ import {
 } from "@/lib/data/rgs-ministries-contract";
 
 const validated = validateRgsMinistriesSnapshot(
-  dataJson as RgsMinistriesData,
+  readJsonSnapshot(join(process.cwd(), "src/data/generated/rgs-ministries-2025.data.json"), 2 * 1024 * 1024) as RgsMinistriesData,
   metadataJson as RgsMinistriesMetadata,
 );
 

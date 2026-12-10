@@ -1,15 +1,15 @@
 import "server-only";
 
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import {
-  validateIstatPensionsBundle,
+  validateIstatPensionsBundleFromDigest,
   type IstatPensionBenefitObservation,
   type IstatPensionerObservation,
   type IstatPensionsData,
   type IstatPensionsMetadata,
 } from "@/lib/data/istat-pensions-contract";
+import { readJsonSnapshot, readJsonSnapshotWithDigest } from "@/lib/data/read-json-snapshot";
 
 // La lettura runtime evita di inferire i tipi di tutte le righe durante il build.
 // I percorsi letterali consentono a Next di includere gli snapshot nel deploy.
@@ -22,9 +22,13 @@ const METADATA_PATH = join(
   "src/data/generated/istat-pensions-2012-2022.meta.json",
 );
 
-const validated = validateIstatPensionsBundle(
-  JSON.parse(readFileSync(DATA_PATH, "utf8")) as unknown,
-  JSON.parse(readFileSync(METADATA_PATH, "utf8")) as unknown,
+const rawData = readJsonSnapshotWithDigest(DATA_PATH, 16 * 1024 * 1024);
+const rawMetadata = readJsonSnapshot(METADATA_PATH, 256 * 1024);
+const validated = validateIstatPensionsBundleFromDigest(
+  rawData.value,
+  rawData.bytes,
+  rawData.sha256,
+  rawMetadata,
 );
 
 export const istatPensionsData: IstatPensionsData = validated.data;
@@ -81,6 +85,73 @@ export type IstatPensionsQueryResult = Readonly<{
   caveats: IstatPensionsData["caveats"];
 }>;
 
+const SHARED_PROVENANCE = {
+  owner: istatPensionsMetadata.source.owner,
+  sourceLockSha256: istatPensionsMetadata.integrity.sourceLockSha256,
+  assets: istatPensionsMetadata.source.assets,
+} as const;
+
+type IstatPensionsIndex = {
+  benefitsByTerritory: Map<string, IstatPensionBenefitObservation[]>;
+  benefitsByTerritoryYear: Map<string, IstatPensionBenefitObservation[]>;
+  pensionersByTerritory: Map<string, IstatPensionerObservation[]>;
+  pensionersByTerritoryYear: Map<string, IstatPensionerObservation[]>;
+};
+
+let cachedIndex: IstatPensionsIndex | null = null;
+const queryResultCache = new Map<string, IstatPensionsQueryResult>();
+const EMPTY_BENEFITS: readonly IstatPensionBenefitObservation[] = [];
+const EMPTY_PENSIONERS: readonly IstatPensionerObservation[] = [];
+
+function getIndex(): IstatPensionsIndex {
+  if (cachedIndex) return cachedIndex;
+  const benefitsByTerritory = new Map<string, IstatPensionBenefitObservation[]>();
+  const benefitsByTerritoryYear = new Map<string, IstatPensionBenefitObservation[]>();
+  const bObs = istatPensionsData.pensionBenefits.observations;
+  for (let i = 0; i < bObs.length; i += 1) {
+    const row = bObs[i]!;
+    let byT = benefitsByTerritory.get(row.territory);
+    if (!byT) {
+      byT = [];
+      benefitsByTerritory.set(row.territory, byT);
+    }
+    byT.push(row);
+    const tyKey = `${row.territory}|${row.year}`;
+    let byTY = benefitsByTerritoryYear.get(tyKey);
+    if (!byTY) {
+      byTY = [];
+      benefitsByTerritoryYear.set(tyKey, byTY);
+    }
+    byTY.push(row);
+  }
+  const pensionersByTerritory = new Map<string, IstatPensionerObservation[]>();
+  const pensionersByTerritoryYear = new Map<string, IstatPensionerObservation[]>();
+  const pObs = istatPensionsData.pensioners.observations;
+  for (let i = 0; i < pObs.length; i += 1) {
+    const row = pObs[i]!;
+    let byT = pensionersByTerritory.get(row.territory);
+    if (!byT) {
+      byT = [];
+      pensionersByTerritory.set(row.territory, byT);
+    }
+    byT.push(row);
+    const tyKey = `${row.territory}|${row.year}`;
+    let byTY = pensionersByTerritoryYear.get(tyKey);
+    if (!byTY) {
+      byTY = [];
+      pensionersByTerritoryYear.set(tyKey, byTY);
+    }
+    byTY.push(row);
+  }
+  cachedIndex = {
+    benefitsByTerritory,
+    benefitsByTerritoryYear,
+    pensionersByTerritory,
+    pensionersByTerritoryYear,
+  };
+  return cachedIndex;
+}
+
 function normalizeYear(year: number | undefined): number | undefined {
   if (year === undefined) return undefined;
   if (!Number.isInteger(year) || year < 2012 || year > 2022) {
@@ -100,11 +171,17 @@ function normalizeTerritory(territory: string | undefined): string {
 export function queryIstatPensions(query: IstatPensionsQuery = {}): IstatPensionsQueryResult {
   const year = normalizeYear(query.year);
   const territory = normalizeTerritory(query.territory);
-  const matches = (row: { year: number; territory: string }) =>
-    row.territory === territory && (year === undefined || row.year === year);
-  const pensionBenefits = istatPensionsData.pensionBenefits.observations.filter(matches);
-  const pensioners = istatPensionsData.pensioners.observations.filter(matches);
-  return {
+  const cacheKey = year === undefined ? territory : `${territory}|${year}`;
+  const cached = queryResultCache.get(cacheKey);
+  if (cached) return cached;
+  const index = getIndex();
+  const pensionBenefits = year === undefined
+    ? (index.benefitsByTerritory.get(territory) ?? EMPTY_BENEFITS)
+    : (index.benefitsByTerritoryYear.get(cacheKey) ?? EMPTY_BENEFITS);
+  const pensioners = year === undefined
+    ? (index.pensionersByTerritory.get(territory) ?? EMPTY_PENSIONERS)
+    : (index.pensionersByTerritoryYear.get(cacheKey) ?? EMPTY_PENSIONERS);
+  const result: IstatPensionsQueryResult = {
     datasetId: "istat-pensions",
     period: istatPensionsData.period,
     territory,
@@ -114,11 +191,9 @@ export function queryIstatPensions(query: IstatPensionsQuery = {}): IstatPension
     pensionBenefits,
     pensioners,
     sources: istatPensionsSources,
-    provenance: {
-      owner: istatPensionsMetadata.source.owner,
-      sourceLockSha256: istatPensionsMetadata.integrity.sourceLockSha256,
-      assets: istatPensionsMetadata.source.assets,
-    },
+    provenance: SHARED_PROVENANCE,
     caveats: istatPensionsData.caveats,
   };
+  queryResultCache.set(cacheKey, result);
+  return result;
 }

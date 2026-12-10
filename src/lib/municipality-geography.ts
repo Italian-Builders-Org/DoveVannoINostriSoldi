@@ -1,6 +1,7 @@
 import "server-only";
 
-import rawSnapshot from "@/data/generated/istat-municipality-geography.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 
 export type MunicipalityGeography = Readonly<{
   year: number;
@@ -21,6 +22,13 @@ export type MunicipalityGeography = Readonly<{
   island: boolean;
   degreeUrbanization: number | null;
   degreeUrbanizationLabel: string | null;
+}>;
+
+export type MunicipalityGeographySource = Readonly<{
+  owner: string;
+  catalogUrl: string;
+  methodologyUrl: string;
+  rightsNote: string;
 }>;
 
 type PackedRow = readonly [
@@ -67,48 +75,153 @@ const EXPECTED_COLUMNS = [
   "degreeUrbanization",
 ] as const;
 
+const GEOGRAPHY_SNAPSHOT_PATH = join(process.cwd(), "src/data/generated/istat-municipality-geography.json");
+const MAX_GEOGRAPHY_SNAPSHOT_BYTES = 8 * 1024 * 1024;
+
 function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(`Snapshot geografico ISTAT non valido: ${message}`);
 }
+
+function isAsciiDigits(value: string, length: number): boolean {
+  if (typeof value !== "string" || value.length !== length) return false;
+  for (let i = 0; i < length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code < 48 || code > 57) return false;
+  }
+  return true;
+}
+
+type GeographyYearRecord = {
+  year: number;
+  referenceDate: string;
+  municipalities: number;
+  rows: PackedRow[];
+};
 
 type GeographySnapshot = Readonly<{
   schemaVersion: number;
   datasetId: string;
   generatedAt: string;
-  source: typeof rawSnapshot.source;
+  source: MunicipalityGeographySource;
   columns: readonly string[];
-  years: Array<{ year: number; referenceDate: string; municipalities: number; rows: PackedRow[] }>;
+  years: GeographyYearRecord[];
 }>;
 
-const snapshot = rawSnapshot as unknown as GeographySnapshot;
+export const availableMunicipalityGeographyYears: number[] = [2022, 2023, 2024, 2025, 2026];
 
-invariant(snapshot.schemaVersion === 1, "schemaVersion inattesa");
-invariant(snapshot.datasetId === "istat-municipality-geography", "dataset inatteso");
-invariant(
-  snapshot.columns.length === EXPECTED_COLUMNS.length &&
-    snapshot.columns.every((column, index) => column === EXPECTED_COLUMNS[index]),
-  "colonne inattese",
-);
+export const municipalityGeographySource: MunicipalityGeographySource = Object.freeze({
+  owner: "Istat",
+  catalogUrl: "https://situas.istat.it/web/#/territorio",
+  methodologyUrl: "https://www.istat.it/classificazione/principali-statistiche-geografiche-sui-comuni/",
+  rightsNote: "Fonte Istat SITUAS; verificare le condizioni di riuso indicate dal titolare.",
+});
 
-const indexes = new Map<number, { byIstat: Map<string, PackedRow>; byTaxCode: Map<string, PackedRow> }>();
-for (const year of snapshot.years) {
+type YearIndex = {
+  year: number;
+  referenceDate: string;
+  rows: readonly PackedRow[];
+  byIstat: Map<string, PackedRow>;
+  byTaxCode: Map<string, PackedRow>;
+  unpackedByIstat: Map<string, MunicipalityGeography>;
+  regionGeographies: Map<string, RegionGeography> | null;
+};
+
+type LoadedGeographyState = {
+  snapshot: GeographySnapshot;
+  yearsByNumber: Map<number, GeographyYearRecord>;
+  yearIndexes: Map<number, YearIndex>;
+};
+
+let cachedState: LoadedGeographyState | null = null;
+
+function validateAndIndexYear(year: GeographyYearRecord): YearIndex {
   invariant(year.rows.length === year.municipalities && year.rows.length > 7_800, `copertura ${year.year}`);
   const byIstat = new Map<string, PackedRow>();
   const byTaxCode = new Map<string, PackedRow>();
-  for (const row of year.rows) {
-    invariant(/^\d{6}$/.test(row[0]) && !byIstat.has(row[0]), `codice ISTAT ${year.year}/${row[0]}`);
-    invariant(Number.isSafeInteger(row[4]) && row[4] > 0, `superficie ${year.year}/${row[0]}`);
-    byIstat.set(row[0], row);
-    if (row[1] && /^\d{11}$/.test(row[1])) {
-      invariant(!byTaxCode.has(row[1]), `codice fiscale duplicato ${year.year}/${row[1]}`);
-      byTaxCode.set(row[1], row);
+  const rows = year.rows;
+  for (let i = 0; i < rows.length; i += 1) {
+    const row = rows[i];
+    const istatCode = row[0];
+    if (!isAsciiDigits(istatCode, 6) || byIstat.has(istatCode)) {
+      invariant(false, `codice ISTAT ${year.year}/${istatCode}`);
+    }
+    if (!Number.isSafeInteger(row[4]) || row[4] <= 0) {
+      invariant(false, `superficie ${year.year}/${istatCode}`);
+    }
+    byIstat.set(istatCode, row);
+    const taxCode = row[1];
+    if (taxCode && isAsciiDigits(taxCode, 11)) {
+      if (byTaxCode.has(taxCode)) {
+        invariant(false, `codice fiscale duplicato ${year.year}/${taxCode}`);
+      }
+      byTaxCode.set(taxCode, row);
     }
   }
-  indexes.set(year.year, { byIstat, byTaxCode });
+  return {
+    year: year.year,
+    referenceDate: year.referenceDate,
+    rows,
+    byIstat,
+    byTaxCode,
+    unpackedByIstat: new Map(),
+    regionGeographies: null,
+  };
 }
 
-export const availableMunicipalityGeographyYears = snapshot.years.map((year) => year.year);
-export const municipalityGeographySource = snapshot.source;
+function getState(): LoadedGeographyState {
+  if (cachedState) return cachedState;
+  const snapshot = readJsonSnapshot(
+    GEOGRAPHY_SNAPSHOT_PATH,
+    MAX_GEOGRAPHY_SNAPSHOT_BYTES,
+  ) as GeographySnapshot;
+
+  invariant(snapshot.schemaVersion === 1, "schemaVersion inattesa");
+  invariant(snapshot.datasetId === "istat-municipality-geography", "dataset inatteso");
+  invariant(
+    Array.isArray(snapshot.columns) &&
+      snapshot.columns.length === EXPECTED_COLUMNS.length &&
+      snapshot.columns.every((column, index) => column === EXPECTED_COLUMNS[index]),
+    "colonne inattese",
+  );
+  invariant(
+    snapshot.source.owner === municipalityGeographySource.owner &&
+      snapshot.source.catalogUrl === municipalityGeographySource.catalogUrl &&
+      snapshot.source.methodologyUrl === municipalityGeographySource.methodologyUrl &&
+      snapshot.source.rightsNote === municipalityGeographySource.rightsNote,
+    "source divergente",
+  );
+  invariant(
+    Array.isArray(snapshot.years) &&
+      snapshot.years.length === availableMunicipalityGeographyYears.length &&
+      snapshot.years.every((entry, idx) => entry.year === availableMunicipalityGeographyYears[idx]),
+    "anni inattesi",
+  );
+
+  const yearsByNumber = new Map<number, GeographyYearRecord>();
+  for (let i = 0; i < snapshot.years.length; i += 1) {
+    const entry = snapshot.years[i];
+    invariant(entry.rows.length === entry.municipalities && entry.rows.length > 7_800, `copertura ${entry.year}`);
+    yearsByNumber.set(entry.year, entry);
+  }
+
+  cachedState = {
+    snapshot,
+    yearsByNumber,
+    yearIndexes: new Map(),
+  };
+  return cachedState;
+}
+
+function getYearIndex(year: number): YearIndex | null {
+  const state = getState();
+  let index = state.yearIndexes.get(year);
+  if (index) return index;
+  const record = state.yearsByNumber.get(year);
+  if (!record) return null;
+  index = validateAndIndexYear(record);
+  state.yearIndexes.set(year, index);
+  return index;
+}
 
 function unpack(year: number, referenceDate: string, row: PackedRow): MunicipalityGeography {
   const squareKilometres = row[4] / 1_000_000;
@@ -134,27 +247,41 @@ function unpack(year: number, referenceDate: string, row: PackedRow): Municipali
   };
 }
 
-function yearRecord(year: number) {
-  return snapshot.years.find((item) => item.year === year) ?? null;
+function getUnpacked(index: YearIndex, row: PackedRow): MunicipalityGeography {
+  let geo = index.unpackedByIstat.get(row[0]);
+  if (!geo) {
+    geo = unpack(index.year, index.referenceDate, row);
+    index.unpackedByIstat.set(row[0], geo);
+  }
+  return geo;
 }
 
 export function getMunicipalityGeographyByIstatCode(year: number, code: string): MunicipalityGeography | null {
-  const record = yearRecord(year);
-  const row = indexes.get(year)?.byIstat.get(code.trim());
-  return record && row ? unpack(year, record.referenceDate, row) : null;
+  const index = getYearIndex(year);
+  if (!index) return null;
+  const row = index.byIstat.get(code.trim());
+  return row ? getUnpacked(index, row) : null;
 }
 
 export function getMunicipalityGeographyByTaxCode(year: number, taxCode: string): MunicipalityGeography | null {
-  const record = yearRecord(year);
-  const row = indexes.get(year)?.byTaxCode.get(taxCode.trim());
-  return record && row ? unpack(year, record.referenceDate, row) : null;
+  const index = getYearIndex(year);
+  if (!index) return null;
+  const row = index.byTaxCode.get(taxCode.trim());
+  return row ? getUnpacked(index, row) : null;
+}
+
+function isPureAscii(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    if (value.charCodeAt(i) > 127) return false;
+  }
+  return true;
 }
 
 function normalizeMunicipalityName(name: string): string {
-  return name
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLocaleUpperCase("it-IT")
+  const upper = isPureAscii(name)
+    ? name.toUpperCase()
+    : name.normalize("NFD").replace(/\p{M}/gu, "").toLocaleUpperCase("it-IT");
+  return upper
     .replace(/^COMUNE\s+(DI|DEL|DELLA|DELLO|DEI|DEGLI|DELLE)\s+/u, "")
     .replace(/\s+CAPITALE$/u, "")
     .replace(/[''`´]/g, "")
@@ -163,29 +290,34 @@ function normalizeMunicipalityName(name: string): string {
     .replace(/\s+/g, " ");
 }
 
-function compactMunicipalityName(name: string): string {
-  return normalizeMunicipalityName(name).replace(/[ /-]/g, "");
+function compactNormalized(normalized: string): string {
+  return normalized.replace(/[ /-]/g, "");
 }
 
-function italianIstatNameCandidates(istatName: string): string[] {
+function italianIstatCompactCandidates(istatName: string): string[] {
   const normalized = normalizeMunicipalityName(istatName);
-  const candidates = [normalized];
-  for (const part of normalized.split("/")) {
-    const trimmed = part.trim();
-    if (trimmed) candidates.push(trimmed);
-    const hyphen = trimmed.lastIndexOf("-");
-    if (hyphen >= 3 && trimmed.length - hyphen - 1 >= 3) {
-      candidates.push(trimmed.slice(0, hyphen).trim());
+  const candidates = [compactNormalized(normalized)];
+  if (normalized.includes("/") || normalized.includes("-")) {
+    const parts = normalized.split("/");
+    for (let i = 0; i < parts.length; i += 1) {
+      const trimmed = parts[i].trim();
+      if (trimmed) candidates.push(compactNormalized(trimmed));
+      const hyphen = trimmed.lastIndexOf("-");
+      if (hyphen >= 3 && trimmed.length - hyphen - 1 >= 3) {
+        candidates.push(compactNormalized(trimmed.slice(0, hyphen).trim()));
+      }
     }
   }
   return candidates;
 }
 
-function siopeNameCandidates(siopeName: string): string[] {
+function siopeCompactCandidates(siopeName: string): string[] {
   const normalized = normalizeMunicipalityName(siopeName);
-  const candidates = [normalized];
-  const epithet = normalized.match(/^(.*)\s-\s[A-Z0-9]+$/);
-  if (epithet?.[1]) candidates.push(epithet[1].trim());
+  const candidates = [compactNormalized(normalized)];
+  if (normalized.includes(" - ")) {
+    const epithet = normalized.match(/^(.*)\s-\s[A-Z0-9]+$/);
+    if (epithet?.[1]) candidates.push(compactNormalized(epithet[1].trim()));
+  }
   return candidates;
 }
 
@@ -201,7 +333,7 @@ function compactedNamesAgree(left: string, right: string): boolean {
   let j = 0;
   let edits = 0;
   while (i < a.length && j < b.length) {
-    if (a[i] === b[j]) {
+    if (a.charCodeAt(i) === b.charCodeAt(j)) {
       i += 1;
       j += 1;
       continue;
@@ -218,17 +350,44 @@ function compactedNamesAgree(left: string, right: string): boolean {
   return edits + (b.length - j) <= 1;
 }
 
+/** Zero-alloc fast check for standard "COMUNE DI <ASCII NAME>" === "<Ascii Name>". */
+function fastComuneDiAsciiMatch(siopeName: string, istatName: string): boolean {
+  if (siopeName.length !== istatName.length + 10) return false;
+  if (!siopeName.startsWith("COMUNE DI ")) return false;
+  let hasAlphaNum = false;
+  for (let i = 0; i < istatName.length; i += 1) {
+    let a = siopeName.charCodeAt(i + 10);
+    let b = istatName.charCodeAt(i);
+    if (a > 127 || b > 127) return false;
+    if (a >= 97 && a <= 122) a -= 32;
+    if (b >= 97 && b <= 122) b -= 32;
+    if (a !== b) return false;
+    if ((a >= 65 && a <= 90) || (a >= 48 && a <= 57)) {
+      hasAlphaNum = true;
+    } else if (a !== 32) {
+      return false;
+    }
+  }
+  return hasAlphaNum;
+}
+
 /**
  * ISTAT SITUAS report 61 has a known COD_COM_FISCALE rotation in the Fermo
  * and Salerno clusters. A tax-code hit is usable only when the SIOPE name
  * still identifies the same municipality; otherwise the join must fail closed.
  */
 export function municipalityNamesAgree(siopeName: string, istatName: string): boolean {
-  const istatCandidates = italianIstatNameCandidates(istatName).map(compactMunicipalityName);
-  return siopeNameCandidates(siopeName).some((candidate) => {
-    const left = compactMunicipalityName(candidate);
-    return Boolean(left) && istatCandidates.some((right) => compactedNamesAgree(left, right));
-  });
+  if (fastComuneDiAsciiMatch(siopeName, istatName)) return true;
+  const istatCandidates = italianIstatCompactCandidates(istatName);
+  const siopeCandidates = siopeCompactCandidates(siopeName);
+  for (let i = 0; i < siopeCandidates.length; i += 1) {
+    const left = siopeCandidates[i];
+    if (!left) continue;
+    for (let j = 0; j < istatCandidates.length; j += 1) {
+      if (compactedNamesAgree(left, istatCandidates[j])) return true;
+    }
+  }
+  return false;
 }
 
 export function getMunicipalityGeographyByTaxCodeIfNameAgrees(
@@ -236,9 +395,11 @@ export function getMunicipalityGeographyByTaxCodeIfNameAgrees(
   taxCode: string,
   siopeName: string,
 ): MunicipalityGeography | null {
-  const geography = getMunicipalityGeographyByTaxCode(year, taxCode);
-  if (!geography || !municipalityNamesAgree(siopeName, geography.name)) return null;
-  return geography;
+  const index = getYearIndex(year);
+  if (!index) return null;
+  const row = index.byTaxCode.get(taxCode.trim());
+  if (!row || !municipalityNamesAgree(siopeName, row[3])) return null;
+  return getUnpacked(index, row);
 }
 
 export function eurosPerSquareKilometreCents(
@@ -259,16 +420,21 @@ export function aggregateEurosPerSquareKilometreCents(
   rows: ReadonlyArray<Readonly<{ amountCents: number; surfaceSquareMetres: number | null }>>,
 ): number | null {
   if (rows.length === 0) return null;
-  if (rows.some((row) =>
-    !Number.isSafeInteger(row.amountCents) ||
-    row.surfaceSquareMetres === null ||
-    !Number.isSafeInteger(row.surfaceSquareMetres) ||
-    row.surfaceSquareMetres <= 0,
-  )) {
-    return null;
+  let amountCents = 0;
+  let surfaceSquareMetres = 0;
+  for (let i = 0; i < rows.length; i += 1) {
+    const row = rows[i];
+    if (
+      !Number.isSafeInteger(row.amountCents) ||
+      row.surfaceSquareMetres === null ||
+      !Number.isSafeInteger(row.surfaceSquareMetres) ||
+      row.surfaceSquareMetres <= 0
+    ) {
+      return null;
+    }
+    amountCents += row.amountCents;
+    surfaceSquareMetres += row.surfaceSquareMetres;
   }
-  const amountCents = rows.reduce((total, row) => total + row.amountCents, 0);
-  const surfaceSquareMetres = rows.reduce((total, row) => total + (row.surfaceSquareMetres ?? 0), 0);
   if (!Number.isSafeInteger(amountCents) || !Number.isSafeInteger(surfaceSquareMetres)) return null;
   return eurosPerSquareKilometreCents(amountCents, surfaceSquareMetres);
 }
@@ -306,32 +472,77 @@ export type RegionGeography = Readonly<{
   islandMunicipalities: number;
 }>;
 
-export function getRegionGeography(year: number, regionCode: string): RegionGeography | null {
-  const record = yearRecord(year);
-  if (!record) return null;
-  const rows = record.rows.filter((row) => {
-    if (regionCode === "21") return row[0].startsWith("022");
-    if (regionCode === "22") return row[0].startsWith("021");
-    return row[2] === regionCode;
-  });
-  if (rows.length === 0) return null;
-  const surfaceSquareMetres = rows.reduce((sum, row) => sum + row[4], 0);
-  const residentPopulation = rows.reduce((sum, row) => sum + (row[5] ?? 0), 0);
-  const surfaceSquareKilometres = surfaceSquareMetres / 1_000_000;
-  return {
-    year,
-    regionCode,
-    municipalities: rows.length,
-    surfaceSquareMetres,
-    surfaceSquareKilometres,
-    residentPopulation,
-    densityPerSquareKilometre: residentPopulation / surfaceSquareKilometres,
-    coastalMunicipalities: rows.filter((row) => row[9]).length,
-    islandMunicipalities: rows.filter((row) => row[10]).length,
+function buildRegionGeographies(index: YearIndex): Map<string, RegionGeography> {
+  type Acc = {
+    municipalities: number;
+    surfaceSquareMetres: number;
+    residentPopulation: number;
+    coastalMunicipalities: number;
+    islandMunicipalities: number;
   };
+  const accs = new Map<string, Acc>();
+  const add = (key: string, row: PackedRow) => {
+    let acc = accs.get(key);
+    if (!acc) {
+      acc = {
+        municipalities: 0,
+        surfaceSquareMetres: 0,
+        residentPopulation: 0,
+        coastalMunicipalities: 0,
+        islandMunicipalities: 0,
+      };
+      accs.set(key, acc);
+    }
+    acc.municipalities += 1;
+    acc.surfaceSquareMetres += row[4];
+    acc.residentPopulation += row[5] ?? 0;
+    if (row[9]) acc.coastalMunicipalities += 1;
+    if (row[10]) acc.islandMunicipalities += 1;
+  };
+  const rows = index.rows;
+  for (let i = 0; i < rows.length; i += 1) {
+    const row = rows[i];
+    add(row[2], row);
+    const istat = row[0];
+    if (istat.startsWith("022")) add("21", row);
+    else if (istat.startsWith("021")) add("22", row);
+  }
+  const result = new Map<string, RegionGeography>();
+  for (const [regionCode, acc] of accs) {
+    const surfaceSquareKilometres = acc.surfaceSquareMetres / 1_000_000;
+    result.set(regionCode, Object.freeze({
+      year: index.year,
+      regionCode,
+      municipalities: acc.municipalities,
+      surfaceSquareMetres: acc.surfaceSquareMetres,
+      surfaceSquareKilometres,
+      residentPopulation: acc.residentPopulation,
+      densityPerSquareKilometre: acc.residentPopulation / surfaceSquareKilometres,
+      coastalMunicipalities: acc.coastalMunicipalities,
+      islandMunicipalities: acc.islandMunicipalities,
+    }));
+  }
+  return result;
+}
+
+export function getRegionGeography(year: number, regionCode: string): RegionGeography | null {
+  const index = getYearIndex(year);
+  if (!index) return null;
+  let regions = index.regionGeographies;
+  if (!regions) {
+    regions = buildRegionGeographies(index);
+    index.regionGeographies = regions;
+  }
+  return regions.get(regionCode) ?? null;
 }
 
 export function municipalityGeographyRows(year: number): readonly MunicipalityGeography[] {
-  const record = yearRecord(year);
-  return record ? record.rows.map((row) => unpack(year, record.referenceDate, row)) : [];
+  const index = getYearIndex(year);
+  if (!index) return [];
+  const rows = index.rows;
+  const out = new Array<MunicipalityGeography>(rows.length);
+  for (let i = 0; i < rows.length; i += 1) {
+    out[i] = getUnpacked(index, rows[i]);
+  }
+  return out;
 }

@@ -1,9 +1,14 @@
 import "server-only";
 
-import dataArtifact from "@/data/generated/mef-tax-gap-nazionale.data.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import metadataArtifact from "@/data/generated/mef-tax-gap-nazionale.meta.json";
 import { validateMefTaxGapNazionaleBundle } from "@/lib/data/mef-tax-gap-nazionale-contract";
 
+const dataArtifact = readJsonSnapshot(
+  join(process.cwd(), "src/data/generated/mef-tax-gap-nazionale.data.json"),
+  2 * 1024 * 1024,
+);
 const validated = validateMefTaxGapNazionaleBundle(dataArtifact, metadataArtifact);
 export const mefTaxGapNazionaleData = validated.data;
 export const mefTaxGapNazionaleMetadata = validated.metadata;

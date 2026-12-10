@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { RepublicMap, RepublicMapPerson } from "@/lib/politici-repubblica";
 import {
   clampTimelineDate, currentRoleStarted, groupCountsAt, sharedTimelineRange, timelineChangeDates,
@@ -30,13 +30,59 @@ type PastDay = {
   government: GovernmentTimeline;
   labels: Map<string, string>;
   totals: Record<"camera" | "senato", number>;
+  laterStarts: Map<string, string>;
 };
 
 /** On a past day, the start of a current government role that had not begun yet; otherwise `null`. */
 function laterRoleStart(past: PastDay | null, personId: string): string | null {
-  if (!past || currentRoleStarted(past.government, personId, past.date) !== false) return null;
-  return past.government.members.find((member) => member.personId === personId)!.since;
+  if (!past) return null;
+  return past.laterStarts.get(personId) ?? null;
 }
+
+const StaticGraphBackdrop = memo(function StaticGraphBackdrop({
+  overview,
+  hierarchyEdges,
+}: {
+  overview: OverviewGeometry;
+  hierarchyEdges: readonly { id: string; d: string; kind: string; label: string }[];
+}) {
+  const { cx, cy, rings, executiveArc, legislativeArcs } = overview;
+  const ringPaths = useMemo(() => {
+    const ringGuide = (radius: number) =>
+      `M ${cx + radius} ${cy} A ${radius} ${radius} 0 1 0 ${cx - radius} ${cy} A ${radius} ${radius} 0 1 0 ${cx + radius} ${cy}`;
+    return [rings.authority, rings.executive, rings.cabinet, rings.junior, rings.chambers, rings.outer].map((radius) => ({
+      radius,
+      d: ringGuide(radius),
+    }));
+  }, [cx, cy, rings]);
+  const sectorPaths = useMemo(() => ({
+    executive: overviewSector(cx, cy, rings.executive - 28, rings.junior + 18, executiveArc.start, executiveArc.end),
+    camera: overviewSector(cx, cy, rings.chambers - 72, rings.chambers - 18, legislativeArcs.camera.start, legislativeArcs.camera.end),
+    senato: overviewSector(cx, cy, rings.chambers - 72, rings.chambers - 18, legislativeArcs.senato.start, legislativeArcs.senato.end),
+  }), [cx, cy, rings, executiveArc, legislativeArcs]);
+
+  return <>
+    <g className={styles.graphRings} aria-hidden="true">
+      {ringPaths.map((ring) => (
+        <path key={ring.radius} className={styles.graphRingGuide} d={ring.d} />
+      ))}
+      <path className={styles.graphSectorExecutive} d={sectorPaths.executive} />
+      <path className={styles.graphSectorLegislative} d={sectorPaths.camera} />
+      <path className={styles.graphSectorLegislative} d={sectorPaths.senato} />
+      <circle className={styles.graphHubGlow} cx={cx} cy={cy} r={rings.authority + 10} />
+    </g>
+    <g className={styles.graphHierarchy}>
+      {hierarchyEdges.map((edge) => <path
+        key={edge.id}
+        className={styles.graphHierarchyLink}
+        d={edge.d}
+        markerEnd="url(#grafo-arrow)"
+        data-kind={edge.kind}>
+        <title>{edge.label}</title>
+      </path>)}
+    </g>
+  </>;
+});
 
 export function InstitutionalGraph({
   map,
@@ -63,7 +109,8 @@ export function InstitutionalGraph({
     const viewport = viewportRef.current;
     if (!viewport) return;
     const observer = new ResizeObserver(([entry]) => {
-      setLayout(entry.contentRect.width < 900 ? "stacked" : "wide");
+      const nextLayout = entry.contentRect.width < 900 ? "stacked" : "wide";
+      setLayout((prev) => (prev === nextLayout ? prev : nextLayout));
     });
     observer.observe(viewport);
     return () => observer.disconnect();
@@ -78,25 +125,32 @@ export function InstitutionalGraph({
     previousZoom.current = zoom;
   }, [layout, zoom]);
 
-  const resetView = () => {
+  const resetView = useCallback(() => {
     setZoom(1);
     const viewport = viewportRef.current;
     if (viewport) {
       viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
       viewport.scrollTop = 0;
     }
-  };
+  }, []);
 
   // Time slider (#556): the series loads on first use; until it is ready the Grafo shows today.
   const [timelineOpen, setTimelineOpen] = useState(asOf !== null);
   const timeline = useGroupTimeline(timelineOpen);
   const series = timeline.resource.status === "ready" ? timeline.resource.data : null;
   const range = useMemo(() => series ? sharedTimelineRange(series) : null, [series]);
+  const changeDatesList = useMemo(() => (series ? timelineChangeDates(series) : []), [series]);
   const historicalDate = range && asOf !== null ? clampTimelineDate(range, asOf) : null;
   const past = useMemo(() => {
     if (!series || !historicalDate) return null;
     const camera = groupCountsAt(series.camera, historicalDate);
     const senato = groupCountsAt(series.senato, historicalDate);
+    const laterStarts = new Map<string, string>();
+    for (const member of series.government.members) {
+      if (currentRoleStarted(series.government, member.personId, historicalDate) === false) {
+        laterStarts.set(member.personId, member.since);
+      }
+    }
     const day: PastDay = {
       date: historicalDate,
       government: series.government,
@@ -105,13 +159,14 @@ export function InstitutionalGraph({
         camera: camera.reduce((total, item) => total + item.count, 0),
         senato: senato.reduce((total, item) => total + item.count, 0),
       },
+      laterStarts,
     };
     return { day, counts: { camera, senato } };
   }, [series, historicalDate]);
-  const toggleTimeline = () => {
+  const toggleTimeline = useCallback(() => {
     if (timelineOpen) onAsOf?.(null);
     setTimelineOpen((value) => !value);
-  };
+  }, [timelineOpen, onAsOf]);
 
   const overview = useMemo(() => buildOverviewGeometry(map, layout, past?.counts), [map, layout, past]);
   const peopleById = useMemo(() => new Map(map.people.map((person) => [person.id, person])), [map.people]);
@@ -121,9 +176,30 @@ export function InstitutionalGraph({
     [map.institutions],
   );
 
+  const hierarchyEdges = useMemo(() => {
+    const out: { id: string; d: string; kind: string; label: string }[] = [];
+    for (const edge of map.edges) {
+      if (edge.kind !== "gerarchia") continue;
+      const from = overviewAnchor(edge.source, overview);
+      const to = overviewAnchor(edge.target, overview);
+      if (!from || !to) continue;
+      const kind = edge.source === "presidenza-repubblica" && edge.target === "governo"
+        ? "nominate"
+        : edge.source === "governo" ? "confidence" : "promulgate";
+      out.push({
+        id: edge.id,
+        d: curve(from, to, kind === "promulgate" ? 0.18 : 0.08),
+        kind,
+        label: edge.label,
+      });
+    }
+    return out;
+  }, [map.edges, overview]);
+
   const filtered = matchingIds.size < map.people.length;
   const litIds = filtered ? matchingIds : null;
   const selectedGroupId = selection.kind === "group" ? selection.id : null;
+  const selectedPersonId = selection.kind === "person" ? selection.id : null;
   const highlightedGroupIds = useMemo(() => {
     if (!selectedGroupId) return new Set<string>();
     const group = groupById.get(selectedGroupId);
@@ -131,14 +207,33 @@ export function InstitutionalGraph({
     return new Set([selectedGroupId, ...group.relatedGroupIds]);
   }, [groupById, selectedGroupId]);
 
-  const { cx, cy, rings, executiveArc, legislativeArcs } = overview;
-  const midExec = (executiveArc.start + executiveArc.end) / 2;
-  const juniorLabel = {
-    x: Math.round((cx + (rings.junior + 78) * Math.cos(midExec)) * 100) / 100,
-    y: Math.round((cy - (rings.junior + 78) * Math.sin(midExec)) * 100) / 100,
-  };
-  const ringGuide = (radius: number) =>
-    `M ${cx + radius} ${cy} A ${radius} ${radius} 0 1 0 ${cx - radius} ${cy} A ${radius} ${radius} 0 1 0 ${cx + radius} ${cy}`;
+  const familyEdges = useMemo(() => {
+    if (highlightedGroupIds.size === 0) return [];
+    const out: { id: string; d: string; family: string | undefined; label: string }[] = [];
+    for (const edge of map.edges) {
+      if (edge.kind !== "famiglia-politica") continue;
+      if (!highlightedGroupIds.has(edge.source) && !highlightedGroupIds.has(edge.target)) continue;
+      const from = cardWedgeAnchor(edge.source, overview);
+      const to = cardWedgeAnchor(edge.target, overview);
+      if (!from || !to) continue;
+      out.push({
+        id: edge.id,
+        d: overviewBridge(from, to, 40),
+        family: groupById.get(edge.source)?.partyFamily ?? undefined,
+        label: edge.label,
+      });
+    }
+    return out;
+  }, [map.edges, highlightedGroupIds, overview, groupById]);
+
+  const { cx, cy, rings, executiveArc } = overview;
+  const juniorLabel = useMemo(() => {
+    const midExec = (executiveArc.start + executiveArc.end) / 2;
+    return {
+      x: Math.round((cx + (rings.junior + 78) * Math.cos(midExec)) * 100) / 100,
+      y: Math.round((cy - (rings.junior + 78) * Math.sin(midExec)) * 100) / 100,
+    };
+  }, [cx, cy, rings.junior, executiveArc.start, executiveArc.end]);
 
   return <section className={styles.institutionalGraph} aria-label="Il Grafo Istituzionale">
     <div className={styles.chamberHeading}>
@@ -157,7 +252,7 @@ export function InstitutionalGraph({
       </button> : null}
     </div>
     {timelineOpen && onAsOf ? <div id={`${id}-timeline`}>
-      {series && range ? <TimelineControl series={range} changes={timelineChangeDates(series)} asOf={historicalDate} onAsOf={onAsOf} />
+      {series && range ? <TimelineControl series={range} changes={changeDatesList} asOf={historicalDate} onAsOf={onAsOf} />
         : timeline.resource.status === "error" ? <p className={timelineStyles.status} role="alert">
           La serie storica non è disponibile: il grafo mostra la composizione attuale.{" "}
           <button type="button" className={styles.textButton} onClick={timeline.retry}>Riprova</button>
@@ -189,56 +284,15 @@ export function InstitutionalGraph({
             <path d="M 0 1.5 L 8 5 L 0 8.5 z" className={styles.graphArrowHead} />
           </marker>
         </defs>
-        <g className={styles.graphRings} aria-hidden="true">
-          {[rings.authority, rings.executive, rings.cabinet, rings.junior, rings.chambers, rings.outer].map((radius) => (
-            <path key={radius} className={styles.graphRingGuide} d={ringGuide(radius)} />
-          ))}
-          <path
-            className={styles.graphSectorExecutive}
-            d={overviewSector(cx, cy, rings.executive - 28, rings.junior + 18, executiveArc.start, executiveArc.end)} />
-          <path
-            className={styles.graphSectorLegislative}
-            d={overviewSector(cx, cy, rings.chambers - 72, rings.chambers - 18, legislativeArcs.camera.start, legislativeArcs.camera.end)} />
-          <path
-            className={styles.graphSectorLegislative}
-            d={overviewSector(cx, cy, rings.chambers - 72, rings.chambers - 18, legislativeArcs.senato.start, legislativeArcs.senato.end)} />
-          <circle className={styles.graphHubGlow} cx={cx} cy={cy} r={rings.authority + 10} />
-        </g>
-        <g className={styles.graphHierarchy}>
-          {map.edges.filter((edge) => edge.kind === "gerarchia").map((edge) => {
-            const from = overviewAnchor(edge.source, overview);
-            const to = overviewAnchor(edge.target, overview);
-            if (!from || !to) return null;
-            const kind = edge.source === "presidenza-repubblica" && edge.target === "governo"
-              ? "nominate"
-              : edge.source === "governo" ? "confidence" : "promulgate";
-            return <path
-              key={edge.id}
-              className={styles.graphHierarchyLink}
-              d={curve(from, to, kind === "promulgate" ? 0.18 : 0.08)}
-              markerEnd="url(#grafo-arrow)"
-              data-kind={kind}>
-              <title>{edge.label}</title>
-            </path>;
-          })}
-        </g>
-        {highlightedGroupIds.size > 0 ? <g className={styles.graphFamily}>
-          {map.edges
-            .filter((edge) => edge.kind === "famiglia-politica"
-              && (highlightedGroupIds.has(edge.source) || highlightedGroupIds.has(edge.target)))
-            .map((edge) => {
-              const from = cardWedgeAnchor(edge.source, overview);
-              const to = cardWedgeAnchor(edge.target, overview);
-              if (!from || !to) return null;
-              const family = groupById.get(edge.source)?.partyFamily ?? null;
-              return <path
-                key={edge.id}
-                className={styles.graphFamilyLink}
-                d={overviewBridge(from, to, 40)}
-                data-family={family ?? undefined}>
-                <title>{edge.label}</title>
-              </path>;
-            })}
+        <StaticGraphBackdrop overview={overview} hierarchyEdges={hierarchyEdges} />
+        {familyEdges.length > 0 ? <g className={styles.graphFamily}>
+          {familyEdges.map((edge) => <path
+            key={edge.id}
+            className={styles.graphFamilyLink}
+            d={edge.d}
+            data-family={edge.family}>
+            <title>{edge.label}</title>
+          </path>)}
         </g> : null}
         {overview.cards.map((card) => <ChamberMini
           key={card.chamberId}
@@ -250,19 +304,21 @@ export function InstitutionalGraph({
       <div className={styles.graphOverlay}>
         <HubPlaque
           institution={institutionById.get("presidenza-repubblica")}
-          selection={selection}
+          selectedPersonId={selectedPersonId}
           node={overview.headOfState}
           people={peopleById}
           litIds={litIds}
-          overview={overview}
+          overviewWidth={overview.width}
+          overviewHeight={overview.height}
           onSelect={onSelect} />
         <ExecutiveCluster
           institution={institutionById.get("governo")}
           node={overview.primeMinister}
           people={peopleById}
           litIds={litIds}
-          selection={selection}
-          overview={overview}
+          selectedPersonId={selectedPersonId}
+          overviewWidth={overview.width}
+          overviewHeight={overview.height}
           past={past?.day ?? null}
           onSelect={onSelect} />
         <span
@@ -276,32 +332,35 @@ export function InstitutionalGraph({
         {overview.juniorMembers.map((node) => <PersonDot
           key={node.personId}
           node={node}
-          people={peopleById}
-          litIds={litIds}
-          selection={selection}
+          person={peopleById.get(node.personId)}
+          lit={litIds === null || litIds.has(node.personId)}
+          selected={selectedPersonId === node.personId}
           size={22}
-          overview={overview}
-          past={past?.day ?? null}
+          overviewWidth={overview.width}
+          overviewHeight={overview.height}
+          startsLater={laterRoleStart(past?.day ?? null, node.personId)}
           onSelect={onSelect} />)}
         {overview.ministers.map((node) => <PersonDot
           key={node.personId}
           node={node}
-          people={peopleById}
-          litIds={litIds}
-          selection={selection}
+          person={peopleById.get(node.personId)}
+          lit={litIds === null || litIds.has(node.personId)}
+          selected={selectedPersonId === node.personId}
           size={30}
-          overview={overview}
-          past={past?.day ?? null}
+          overviewWidth={overview.width}
+          overviewHeight={overview.height}
+          startsLater={laterRoleStart(past?.day ?? null, node.personId)}
           onSelect={onSelect} />)}
         {overview.vicePresidents.map((node) => <PersonDot
           key={node.personId}
           node={node}
-          people={peopleById}
-          litIds={litIds}
-          selection={selection}
+          person={peopleById.get(node.personId)}
+          lit={litIds === null || litIds.has(node.personId)}
+          selected={selectedPersonId === node.personId}
           size={40}
-          overview={overview}
-          past={past?.day ?? null}
+          overviewWidth={overview.width}
+          overviewHeight={overview.height}
+          startsLater={laterRoleStart(past?.day ?? null, node.personId)}
           onSelect={onSelect} />)}
         {overview.cards.map((card) => {
           const institution = institutionById.get(card.chamberId);
@@ -310,7 +369,8 @@ export function InstitutionalGraph({
             card={card}
             institution={institution}
             people={peopleById}
-            overview={overview}
+            overviewWidth={overview.width}
+            overviewHeight={overview.height}
             past={past?.day ?? null}
             onSelect={onSelect} /> : null;
         })}
@@ -330,7 +390,7 @@ export function InstitutionalGraph({
   </section>;
 }
 
-function ChamberMini({
+const ChamberMini = memo(function ChamberMini({
   card,
   groupById,
   pastLabels,
@@ -366,20 +426,22 @@ function ChamberMini({
       </path>;
     })}
   </g>;
-}
+});
 
-function ChamberPortal({
+const ChamberPortal = memo(function ChamberPortal({
   card,
   institution,
   people,
-  overview,
+  overviewWidth,
+  overviewHeight,
   past,
   onSelect,
 }: {
   card: ChamberCard;
   institution: RepublicMap["institutions"][number];
   people: Map<string, RepublicMapPerson>;
-  overview: OverviewGeometry;
+  overviewWidth: number;
+  overviewHeight: number;
   past: PastDay | null;
   onSelect: (selection: GraphSelection) => void;
 }) {
@@ -391,10 +453,10 @@ function ChamberPortal({
     className={styles.graphChamberEnter}
     aria-label={`${institution.label}: apri emiciclo`}
     style={{
-      left: `${((card.x + card.width / 2) / overview.width) * 100}%`,
-      top: `${((card.y + 4) / overview.height) * 100}%`,
-      width: `${(card.width / overview.width) * 100}%`,
-      height: `${(headerHeight / overview.height) * 100}%`,
+      left: `${((card.x + card.width / 2) / overviewWidth) * 100}%`,
+      top: `${((card.y + 4) / overviewHeight) * 100}%`,
+      width: `${(card.width / overviewWidth) * 100}%`,
+      height: `${(headerHeight / overviewHeight) * 100}%`,
     }}
     onClick={() => onSelect({ kind: "institution", id: card.chamberId })}>
     <span className={styles.graphChamberEnterTitle}>{institution.shortLabel}</span>
@@ -413,23 +475,25 @@ function ChamberPortal({
       </span>
     </span> : <span className={styles.graphChamberEnterCta}>Apri emiciclo <Icon name="arrow" size={12} /></span>}
   </button>;
-}
+});
 
-function HubPlaque({
-  selection,
+const HubPlaque = memo(function HubPlaque({
+  selectedPersonId,
   institution,
   node,
   people,
   litIds,
-  overview,
+  overviewWidth,
+  overviewHeight,
   onSelect,
 }: {
-  selection: GraphSelection;
+  selectedPersonId: string | null;
   institution: RepublicMap["institutions"][number] | undefined;
   node: ApexNode | null;
   people: Map<string, RepublicMapPerson>;
   litIds: Set<string> | null;
-  overview: OverviewGeometry;
+  overviewWidth: number;
+  overviewHeight: number;
   onSelect: (selection: GraphSelection) => void;
 }) {
   if (!institution || !node) return null;
@@ -438,13 +502,13 @@ function HubPlaque({
   return <div
     className={styles.graphHub}
     style={{
-      left: `${(node.x / overview.width) * 100}%`,
-      top: `${(node.y / overview.height) * 100}%`,
+      left: `${(node.x / overviewWidth) * 100}%`,
+      top: `${(node.y / overviewHeight) * 100}%`,
     }}>
     <button
       type="button"
       className={styles.graphHubPortrait}
-      aria-pressed={selection.kind === "person" && selection.id === leader.id}
+      aria-pressed={selectedPersonId === leader.id}
       data-lit={litIds === null || litIds.has(leader.id) ? "true" : "false"}
       aria-label={`${leader.name}, ${institution.leaderRoleLabel ?? institution.role}`}
       onClick={() => onSelect({ kind: "person", id: leader.id })}>
@@ -458,15 +522,16 @@ function HubPlaque({
       <strong>{leader.name}</strong>
     </button>
   </div>;
-}
+});
 
-function ExecutiveCluster({
+const ExecutiveCluster = memo(function ExecutiveCluster({
   institution,
   node,
   people,
   litIds,
-  selection,
-  overview,
+  selectedPersonId,
+  overviewWidth,
+  overviewHeight,
   past,
   onSelect,
 }: {
@@ -474,8 +539,9 @@ function ExecutiveCluster({
   node: ApexNode | null;
   people: Map<string, RepublicMapPerson>;
   litIds: Set<string> | null;
-  selection: GraphSelection;
-  overview: OverviewGeometry;
+  selectedPersonId: string | null;
+  overviewWidth: number;
+  overviewHeight: number;
   past: PastDay | null;
   onSelect: (selection: GraphSelection) => void;
 }) {
@@ -483,21 +549,22 @@ function ExecutiveCluster({
   const leader = institution.leaderPersonId ? people.get(institution.leaderPersonId) ?? null : null;
   if (!leader) return null;
   const startsLater = laterRoleStart(past, leader.id);
+  const selected = selectedPersonId === leader.id;
   return <div
     className={styles.graphExecutive}
     style={{
-      left: `${(node.x / overview.width) * 100}%`,
-      top: `${(node.y / overview.height) * 100}%`,
+      left: `${(node.x / overviewWidth) * 100}%`,
+      top: `${(node.y / overviewHeight) * 100}%`,
     }}>
     <span className={styles.graphBandLabel} data-inline="true">Esecutivo</span>
     <button
       type="button"
       className={`${styles.graphExecutivePortrait} ${startsLater ? timelineStyles.notStarted : ""}`}
       data-lit={litIds === null || litIds.has(leader.id) ? "true" : "false"}
-      data-selected={selection.kind === "person" && selection.id === leader.id ? "true" : "false"}
+      data-selected={selected ? "true" : "false"}
       data-graph-person={leader.id}
       data-role-later={startsLater ? "true" : undefined}
-      aria-pressed={selection.kind === "person" && selection.id === leader.id}
+      aria-pressed={selected}
       aria-label={startsLater ? `${leader.name}, ${leader.roleLabel} dal ${longDate(startsLater)}` : `${leader.name}, ${leader.roleLabel}`}
       onClick={() => onSelect({ kind: "person", id: leader.id })}>
       <Portrait person={leader} size={56} eager />
@@ -510,48 +577,48 @@ function ExecutiveCluster({
       <span>{leader.name} · {institution.memberCount} componenti</span>
     </button>
   </div>;
-}
+});
 
-function PersonDot({
+const PersonDot = memo(function PersonDot({
   node,
-  people,
-  litIds,
-  selection,
+  person,
+  lit,
+  selected,
   size,
-  overview,
-  past,
+  overviewWidth,
+  overviewHeight,
+  startsLater,
   onSelect,
 }: {
   node: ApexNode;
-  people: Map<string, RepublicMapPerson>;
-  litIds: Set<string> | null;
-  selection: GraphSelection;
+  person: RepublicMapPerson | undefined;
+  lit: boolean;
+  selected: boolean;
   size: number;
-  overview: OverviewGeometry;
-  past: PastDay | null;
+  overviewWidth: number;
+  overviewHeight: number;
+  startsLater: string | null;
   onSelect: (selection: GraphSelection) => void;
 }) {
-  const person = people.get(node.personId);
   if (!person) return null;
-  const startsLater = laterRoleStart(past, person.id);
   const label = startsLater ? `${person.name}, ${person.roleLabel} dal ${longDate(startsLater)}` : `${person.name}, ${person.roleLabel}`;
   return <button
     type="button"
     className={`${styles.graphPortraitNode} ${startsLater ? timelineStyles.notStarted : ""}`}
     style={{
-      left: `${(node.x / overview.width) * 100}%`,
-      top: `${(node.y / overview.height) * 100}%`,
+      left: `${(node.x / overviewWidth) * 100}%`,
+      top: `${(node.y / overviewHeight) * 100}%`,
       width: `min(${size}px, ${(size / 9).toFixed(3)}cqw)`,
       height: `min(${size}px, ${(size / 9).toFixed(3)}cqw)`,
     }}
-    data-lit={litIds === null || litIds.has(person.id) ? "true" : "false"}
-    data-selected={selection.kind === "person" && selection.id === person.id ? "true" : "false"}
+    data-lit={lit ? "true" : "false"}
+    data-selected={selected ? "true" : "false"}
     data-graph-person={person.id}
     data-role-later={startsLater ? "true" : undefined}
-    aria-pressed={selection.kind === "person" && selection.id === person.id}
+    aria-pressed={selected}
     aria-label={label}
     title={label}
     onClick={() => onSelect({ kind: "person", id: person.id })}>
     <Portrait person={person} size={size} />
   </button>;
-}
+});

@@ -4,7 +4,44 @@ import { createHash } from "node:crypto";
 import { closeSync, existsSync, fstatSync, openSync, readFileSync, readSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { ArtifactCache, artifactFingerprint } from "@/lib/data/artifact-cache";
+import { ArtifactCache } from "@/lib/data/artifact-cache";
+import {
+  DEFAULT_COLLATOR,
+  IT_COLLATOR,
+  NS_PER_MS_BI,
+  RACY_STAT_WINDOW_NS,
+  ZERO_BI,
+  captureStatSnapshot,
+  compareCanonicalDecimals,
+  decimalScale,
+  deepFreeze,
+  formatScaledBigInt,
+  isCanonicalSignedDecimal,
+  isCanonicalUnsignedDecimal,
+  isImmutableProcurementProfile,
+  isSignedDecimalSyntax,
+  isSnapshotNonRacy,
+  isUnsignedDecimalSyntax,
+  isValidAwardIdFast,
+  isValidCigFast,
+  isValidIpaCodeFast,
+  isValidIsoDate,
+  isValidLocalOperatorRefFast,
+  isValidPrefixHexFast,
+  isValidSha256HexFast,
+  markImmutableProcurementProfile,
+  matchesFileStatEntry,
+  matchesStatSnapshot,
+  parseDecimalToBigInt,
+  readFileStatEntry,
+  registerFrozenProfileMetaJsonSha,
+  sameFileStat,
+  sha256FirstByte,
+  sha256PrefixHex,
+  singleFileFingerprintKey,
+  statFingerprintKey,
+  type FileStatEntry,
+} from "@/lib/data/anac-procurement-runtime";
 import type { IpaEntity } from "@/lib/ipa";
 
 const DATASET = "anac-entity-procurement-page" as const;
@@ -12,16 +49,8 @@ const COHORT = "cig-2025-full" as const;
 const SOURCE_SPEC_PATH = "scripts/etl/specs/anac-entity-procurement-page.source.json";
 const PARENT_SPEC_PATH = "scripts/etl/specs/anac-entity-procurement.source.json";
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
-const SHA256 = /^[a-f0-9]{64}$/;
 const PREFIX = /^[a-f0-9]{2}$/;
-const CODE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/;
-const DECIMAL = /^(?:0|[1-9]\d*)(?:\.\d+)?$/;
-const SIGNED_DECIMAL = /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
-const CIG = /^[A-Z0-9]{10}$/;
-const AWARD_ID = /^[0-9]+$/;
-const OPERATOR_REF = /^op-[0-9]{6}$/;
 const ENTITY_PLACEHOLDERS = new Set([
   "", "-", "*", "N/A", "NA", "N.D.", "ND", "NULL", "NONE",
   "00000000000", "XXXXXXXXXXX", "XXXXXXXXXXXXXXXX",
@@ -38,7 +67,11 @@ const MAX_RECORDS_PER_SHARD = 20_000;
 const MAX_OPERATORS = 10_000;
 const MAX_PROCEDURES = 100_000;
 const MAX_AWARDS = 250_000;
-const MAX_CACHE_ENTRIES = 8;
+const MAX_CACHE_ENTRIES = 4;
+const MAX_RECORD_CACHE_ENTRIES = 128;
+// Shard line positions use Uint32Array starts/lengths so all offsets up to MAX_UNCOMPRESSED_BYTES stay exact.
+const TEN_THOUSAND_BI = BigInt(10000);
+const NEG_ONE_BI = BigInt(-1);
 const LIMITATIONS = [
   "CIG, aggiudicazioni, aggiudicatari, stazioni e IPA sono snapshot cross-temporali",
   "la copertura nazionale corrente non e dichiarata",
@@ -340,9 +373,17 @@ function object(value: unknown, label: string): JsonObject {
 }
 
 function exactKeys(value: JsonObject, expected: readonly string[], label: string): void {
-  if (Object.keys(value).length !== expected.length
-    || expected.some((key) => !Object.prototype.propertyIsEnumerable.call(value, key))) {
+  let count = 0;
+  for (const key in value) {
+    if (Object.hasOwn(value, key)) count += 1;
+  }
+  if (count !== expected.length) {
     throw new Error(`ANAC entity page: chiavi inattese in ${label}.`);
+  }
+  for (let i = 0; i < expected.length; i += 1) {
+    if (!Object.prototype.propertyIsEnumerable.call(value, expected[i]!)) {
+      throw new Error(`ANAC entity page: chiavi inattese in ${label}.`);
+    }
   }
 }
 
@@ -392,11 +433,11 @@ function validEntityCf(value: unknown): value is string {
 }
 
 function validCig(value: unknown): value is string {
-  return typeof value === "string" && value === normalizedText(value) && CIG.test(value);
+  return isValidCigFast(value);
 }
 
 function validAwardId(value: unknown): value is string {
-  return typeof value === "string" && value === normalizedText(value) && AWARD_ID.test(value) && /[1-9]/.test(value);
+  return isValidAwardIdFast(value);
 }
 
 function nonNegativeInteger(value: unknown, label: string, maximum = Number.MAX_SAFE_INTEGER): number {
@@ -406,15 +447,9 @@ function nonNegativeInteger(value: unknown, label: string, maximum = Number.MAX_
   return value;
 }
 
-function positiveInteger(value: unknown, label: string): number {
-  const parsed = nonNegativeInteger(value, label);
-  if (parsed < 1) throw new Error(`ANAC entity page: ${label} non valido.`);
-  return parsed;
-}
-
 function sha256(value: unknown, label: string): string {
   const candidate = text(value, label);
-  if (!SHA256.test(candidate)) throw new Error(`ANAC entity page: SHA-256 ${label} non valido.`);
+  if (!isValidSha256HexFast(candidate)) throw new Error(`ANAC entity page: SHA-256 ${label} non valido.`);
   return candidate;
 }
 
@@ -430,13 +465,7 @@ function instant(value: unknown, label: string): string {
 
 function date(value: unknown, label: string): string {
   const candidate = text(value, label);
-  if (!DATE.test(candidate)) throw new Error(`ANAC entity page: ${label} non valido.`);
-  const year = Number(candidate.slice(0, 4));
-  const month = Number(candidate.slice(5, 7));
-  const day = Number(candidate.slice(8, 10));
-  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
-  const days = month === 2 ? (leap ? 29 : 28) : [4, 6, 9, 11].includes(month) ? 30 : 31;
-  if (month < 1 || month > 12 || day < 1 || day > days) {
+  if (!isValidIsoDate(candidate)) {
     throw new Error(`ANAC entity page: ${label} non valido.`);
   }
   return candidate;
@@ -449,82 +478,43 @@ function nullableDate(value: unknown, label: string): string | null {
 
 function decimal(value: unknown, label: string): string {
   const candidate = text(value, label);
-  if (!DECIMAL.test(candidate)) throw new Error(`ANAC entity page: decimale ${label} non valido.`);
-  if (addDecimals(candidate, "0") !== candidate) throw new Error(`ANAC entity page: decimale ${label} non canonico.`);
-  return candidate;
+  if (isCanonicalUnsignedDecimal(candidate)) return candidate;
+  if (!isUnsignedDecimalSyntax(candidate)) throw new Error(`ANAC entity page: decimale ${label} non valido.`);
+  throw new Error(`ANAC entity page: decimale ${label} non canonico.`);
 }
 
 function signedDecimal(value: unknown, label: string): string {
   const candidate = text(value, label);
-  if (!SIGNED_DECIMAL.test(candidate)) throw new Error(`ANAC entity page: decimale ${label} non valido.`);
-  const unsigned = candidate.startsWith("-") ? candidate.slice(1) : candidate;
-  const canonical = addDecimals(unsigned, "0");
-  if (candidate.startsWith("-") ? canonical === "0" || `-${canonical}` !== candidate : canonical !== candidate) {
-    throw new Error(`ANAC entity page: decimale ${label} non canonico.`);
-  }
-  return candidate;
-}
-
-function decimalParts(value: string): [bigint, number] {
-  if (!value.includes(".")) return [BigInt(value), 0];
-  const [whole, fraction = ""] = value.split(".");
-  return [BigInt(`${whole}${fraction}`), fraction.length];
-}
-
-function decimalString(total: bigint, scale: number): string {
-  if (scale === 0) return total.toString();
-  const digits = total.toString().padStart(scale + 1, "0");
-  return `${digits.slice(0, -scale)}.${digits.slice(-scale)}`.replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1");
+  if (isCanonicalSignedDecimal(candidate)) return candidate;
+  if (!isSignedDecimalSyntax(candidate)) throw new Error(`ANAC entity page: decimale ${label} non valido.`);
+  throw new Error(`ANAC entity page: decimale ${label} non canonico.`);
 }
 
 function addDecimals(left: string, right: string): string {
-  const [leftInteger, leftScale] = decimalParts(left);
-  const [rightInteger, rightScale] = decimalParts(right);
-  if (leftScale === rightScale) return decimalString(leftInteger + rightInteger, leftScale);
-  const scale = Math.max(leftScale, rightScale);
-  return decimalString(
-    leftScale < rightScale
-      ? leftInteger * BigInt(10) ** BigInt(rightScale - leftScale) + rightInteger
-      : leftInteger + rightInteger * BigInt(10) ** BigInt(leftScale - rightScale),
-    scale,
-  );
+  const leftScale = decimalScale(left);
+  const rightScale = decimalScale(right);
+  const scale = leftScale > rightScale ? leftScale : rightScale;
+  return formatScaledBigInt(parseDecimalToBigInt(left, scale) + parseDecimalToBigInt(right, scale), scale);
 }
 
 function sumDecimals(values: readonly string[]): string {
-  // Keep the exact running total as an integer; format only once after summing.
-  let total = BigInt(0);
+  const len = values.length;
+  if (len === 0) return "0";
+  if (len === 1) return values[0]!;
   let scale = 0;
-  for (const value of values) {
-    const [integer, valueScale] = decimalParts(value);
-    if (valueScale > scale) {
-      total *= BigInt(10) ** BigInt(valueScale - scale);
-      scale = valueScale;
-    }
-    total += valueScale === scale ? integer : integer * BigInt(10) ** BigInt(scale - valueScale);
+  for (let i = 0; i < len; i += 1) {
+    const s = decimalScale(values[i]!);
+    if (s > scale) scale = s;
   }
-  return decimalString(total, scale);
+  let total = ZERO_BI;
+  for (let i = 0; i < len; i += 1) {
+    total += parseDecimalToBigInt(values[i]!, scale);
+  }
+  return formatScaledBigInt(total, scale);
 }
 
 function compareDecimals(left: string, right: string): number {
-  if (left === right) return 0;
-  // Canonical decimals are validated at the artifact boundary, including negative zero.
-  if (right === "0") return left.startsWith("-") ? -1 : 1;
-  if (left === "0") return right.startsWith("-") ? 1 : -1;
-  const leftNegative = left.startsWith("-");
-  const rightNegative = right.startsWith("-");
-  if (leftNegative !== rightNegative) return leftNegative ? -1 : 1;
-  const [leftWhole, leftFraction = ""] = (leftNegative ? left.slice(1) : left).split(".");
-  const [rightWhole, rightFraction = ""] = (rightNegative ? right.slice(1) : right).split(".");
-  let result = leftWhole.length !== rightWhole.length
-    ? leftWhole.length < rightWhole.length ? -1 : 1
-    : leftWhole < rightWhole ? -1 : leftWhole > rightWhole ? 1 : 0;
-  if (result === 0) {
-    const scale = Math.max(leftFraction.length, rightFraction.length);
-    const leftDigits = leftFraction.padEnd(scale, "0");
-    const rightDigits = rightFraction.padEnd(scale, "0");
-    result = leftDigits < rightDigits ? -1 : leftDigits > rightDigits ? 1 : 0;
-  }
-  return result === 0 ? 0 : leftNegative ? -result : result;
+  return compareCanonicalDecimals(left, right);
 }
 
 function gcd(left: bigint, right: bigint): bigint {
@@ -572,27 +562,38 @@ function exactDecimalFromRatio(numerator: bigint, denominator: bigint): string |
   return addDecimals(`${integer.toString()}.${digits.join("")}`, "0");
 }
 
-function scaledIntegers(values: readonly string[]): { integers: bigint[]; total: bigint } {
-  const parts = values.map((value) => decimalParts(value));
-  const scale = parts.reduce((maximum, [, valueScale]) => Math.max(maximum, valueScale), 0);
-  const ten = BigInt(10);
-  const zero = BigInt(0);
-  const integers = parts.map(([integer, valueScale]) => integer * (ten ** BigInt(scale - valueScale)));
-  const total = integers.reduce((sum, value) => sum + value, zero);
-  return { integers, total };
+function scaledIntegers(values: readonly string[]): { integers: bigint[]; total: bigint; scale: number } {
+  const len = values.length;
+  let scale = 0;
+  for (let i = 0; i < len; i += 1) {
+    const s = decimalScale(values[i]!);
+    if (s > scale) scale = s;
+  }
+  const integers = new Array<bigint>(len);
+  let total = ZERO_BI;
+  for (let i = 0; i < len; i += 1) {
+    const v = parseDecimalToBigInt(values[i]!, scale);
+    integers[i] = v;
+    total += v;
+  }
+  return { integers, total, scale };
 }
 
 export function sortOperatorsForConcentration(
   operators: AnacEntityProcurementPageRecord["operators"],
   dimension: AnacConcentrationDimension,
 ): AnacEntityProcurementPageRecord["operators"] {
-  return [...operators]
-    .filter((operator) => dimension === "count" || operator.rankByValue !== null)
-    .sort((left, right) => {
-      const leftRank = dimension === "value" ? left.rankByValue ?? Number.MAX_SAFE_INTEGER : left.rankByCount;
-      const rightRank = dimension === "value" ? right.rankByValue ?? Number.MAX_SAFE_INTEGER : right.rankByCount;
-      return leftRank - rightRank || left.name.localeCompare(right.name, "it") || left.ref.localeCompare(right.ref);
-    });
+  const filtered: AnacEntityProcurementPageRecord["operators"][number][] = [];
+  for (let i = 0; i < operators.length; i += 1) {
+    const op = operators[i]!;
+    if (dimension === "count" || op.rankByValue !== null) filtered.push(op);
+  }
+  filtered.sort((left, right) => {
+    const leftRank = dimension === "value" ? left.rankByValue ?? Number.MAX_SAFE_INTEGER : left.rankByCount;
+    const rightRank = dimension === "value" ? right.rankByValue ?? Number.MAX_SAFE_INTEGER : right.rankByCount;
+    return leftRank - rightRank || IT_COLLATOR.compare(left.name, right.name) || DEFAULT_COLLATOR.compare(left.ref, right.ref);
+  });
+  return filtered;
 }
 
 function withheldConcentration(
@@ -618,19 +619,23 @@ function publishedConcentration(
   weights: readonly string[],
   observationCount: number,
 ): AnacPublishedConcentration {
-  const { integers, total } = scaledIntegers(weights);
-  const zero = BigInt(0);
-  if (total <= zero) {
+  const { integers, total, scale } = scaledIntegers(weights);
+  if (total <= ZERO_BI) {
     throw new Error("ANAC entity page: mercato di concentrazione vuoto.");
   }
   const includedTop = Math.min(ANAC_CONCENTRATION_TOP_K, operators.length);
   const top1 = operators[0];
   if (!top1) throw new Error("ANAC entity page: Top 1 senza operatore.");
-  const top1Integer = integers[0] ?? zero;
-  const top10Integer = integers.slice(0, includedTop).reduce((sum, value) => sum + value, zero);
-  const sumSquares = integers.reduce((sum, value) => sum + value * value, zero);
+  const top1Integer = integers[0] ?? ZERO_BI;
+  let top10Integer = ZERO_BI;
+  for (let i = 0; i < includedTop; i += 1) top10Integer += integers[i]!;
+  let sumSquares = ZERO_BI;
+  for (let i = 0; i < integers.length; i += 1) {
+    const v = integers[i]!;
+    sumSquares += v * v;
+  }
   const top1Amount = weights[0] ?? "0";
-  const top10Amount = sumDecimals(weights.slice(0, includedTop));
+  const top10Amount = formatScaledBigInt(top10Integer, scale);
   return {
     status: "published",
     dimension,
@@ -641,12 +646,12 @@ function publishedConcentration(
     includedTop,
     top1Ref: top1.ref,
     top1Name: top1.name,
-    marketTotal: dimension === "count" ? total.toString() : sumDecimals(weights),
+    marketTotal: dimension === "count" ? total.toString() : formatScaledBigInt(total, scale),
     top1Amount,
     top10Amount,
     top1Share: reduceRatio(top1Integer, total),
     top10Share: reduceRatio(top10Integer, total),
-    hhi10000: reduceRatio(sumSquares * BigInt(10000), total * total),
+    hhi10000: reduceRatio(sumSquares * TEN_THOUSAND_BI, total * total),
   };
 }
 
@@ -701,6 +706,692 @@ export function deriveAnacEntityProcurementConcentration(
   };
 }
 
+const EMPTY_ARRAY: readonly never[] = Object.freeze([]);
+const EMPTY_SUMMARY: AnacEntityProcurementPageRecord["summary"] = Object.freeze({
+  procedureCount: 0,
+  awardCount: 0,
+  awardValue: "0",
+  positiveAwardCount: 0,
+  awardeeCount: 0,
+  awardsWithStableAwardees: 0,
+  awardsWithoutStableAwardees: 0,
+  singleOperatorAwards: 0,
+  multipartOrAmbiguousAwards: 0,
+  attributedAwardValue: "0",
+  unattributedAwardValue: "0",
+});
+const EMPTY_CONCENTRATION: AnacEntityProcurementConcentration = Object.freeze({
+  count: Object.freeze(withheldConcentration("count", "below-minimum-observations", 0, 0)),
+  value: Object.freeze(withheldConcentration("value", "below-minimum-observations", 0, 0)),
+});
+
+const ATTR_SINGLE = 0;
+const ATTR_MULTIPART = 1;
+const ATTR_AMBIGUOUS = 2;
+const ATTR_NO_AWARDEE = 3;
+
+function attrToCode(attr: AnacAwardAttribution): number {
+  if (attr === "single-operator") return ATTR_SINGLE;
+  if (attr === "multipart") return ATTR_MULTIPART;
+  if (attr === "ambiguous") return ATTR_AMBIGUOUS;
+  return ATTR_NO_AWARDEE;
+}
+
+function mix32A(x: number): number {
+  let h = Math.imul(x ^ (x >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+function mix32B(x: number): number {
+  let h = Math.imul((x + 0x9e3779b9) | 0, 0x27d4eb2d);
+  h = Math.imul(h ^ (h >>> 15), 0x165667b1);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+type CigSubsetCacheEntry = Readonly<{
+  size: number;
+  h2: number;
+  bits: Uint32Array;
+  view: AnacEntityProcurementPageView;
+}>;
+
+type ProfileIndex = {
+  profile: AnacEntityProcurementPageView;
+  cigToProcIdx: Map<string, number>;
+  cigAwardOffsets: Int32Array;
+  cigAwardIndices: Int32Array;
+  opNameRank: Int32Array | null;
+  filterCount: number;
+  awardProcIdx: Int32Array;
+  awardAttrCode: Uint8Array;
+  awardIsPositive: Uint8Array;
+  awardSingleOpIdx: Int32Array;
+  awardOpOffsets: Int32Array;
+  awardOpIndices: Int32Array;
+  profileScale: number;
+  awardScaledBig: bigint[];
+  yearBuilt: boolean;
+  awardsByYear: Map<string, Int32Array> | null;
+  yearOptions: Readonly<{ years: readonly Readonly<{ year: string; awards: number }>[]; undated: number }> | null;
+  emptyView: AnacEntityProcurementPageView | null;
+  fullView: AnacEntityProcurementPageView | null;
+  yearSubsets: Map<string, AnacEntityProcurementPageView>;
+  cigSubsets: Map<number, CigSubsetCacheEntry[]>;
+  cigSubsetCount: number;
+};
+
+const MAX_CIG_SUBSET_CACHE = 32;
+const MAX_YEAR_SUBSET_CACHE = 16;
+const profileCacheIds = new WeakMap<AnacEntityProcurementPageView, string>();
+let nextProfileCacheId = 1;
+const profileIndexCache = new ArtifactCache<ProfileIndex>(16, 4 * 1024 * 1024);
+const inheritedOpNameRanks = new WeakMap<AnacEntityProcurementPageView, Int32Array>();
+
+function getProfileCacheId(profile: AnacEntityProcurementPageView): string {
+  let id = profileCacheIds.get(profile);
+  if (id === undefined) {
+    id = String(nextProfileCacheId);
+    nextProfileCacheId += 1;
+    profileCacheIds.set(profile, id);
+  }
+  return id;
+}
+
+function estimateProfileIndexWeight(idx: ProfileIndex): number {
+  let bytes =
+    idx.cigToProcIdx.size * 64 +
+    idx.cigAwardOffsets.byteLength +
+    idx.cigAwardIndices.byteLength +
+    idx.awardProcIdx.byteLength +
+    idx.awardAttrCode.byteLength +
+    idx.awardIsPositive.byteLength +
+    idx.awardSingleOpIdx.byteLength +
+    idx.awardOpOffsets.byteLength +
+    idx.awardOpIndices.byteLength +
+    idx.awardScaledBig.length * 16 +
+    2048;
+  if (idx.opNameRank) bytes += idx.opNameRank.byteLength;
+  return bytes;
+}
+
+// Reusable synchronous scratch buffers for subset derivation (non-reentrant, single-threaded JS).
+let scratchOpStamp = new Int32Array(256);
+let scratchOpGen = 0;
+let scratchTouchedOps = new Int32Array(256);
+let scratchOpAwardCount = new Int32Array(256);
+let scratchOpAttrCount = new Int32Array(256);
+let scratchOpAttrBig: bigint[] = new Array<bigint>(256).fill(ZERO_BI);
+let scratchProcStamp = new Int32Array(256);
+let scratchProcGen = 0;
+let scratchProcIndices = new Int32Array(256);
+
+function ensureOpScratch(opCount: number): number {
+  if (scratchOpStamp.length < opCount) {
+    let cap = scratchOpStamp.length;
+    while (cap < opCount) cap *= 2;
+    scratchOpStamp = new Int32Array(cap);
+    scratchTouchedOps = new Int32Array(cap);
+    scratchOpAwardCount = new Int32Array(cap);
+    scratchOpAttrCount = new Int32Array(cap);
+    scratchOpAttrBig = new Array<bigint>(cap).fill(ZERO_BI);
+    scratchOpGen = 0;
+  }
+  scratchOpGen += 1;
+  if (scratchOpGen === 0x7fffffff) {
+    scratchOpStamp.fill(0);
+    scratchOpGen = 1;
+  }
+  return scratchOpGen;
+}
+
+function ensureProcScratch(procCount: number): number {
+  if (scratchProcStamp.length < procCount) {
+    let cap = scratchProcStamp.length;
+    while (cap < procCount) cap *= 2;
+    scratchProcStamp = new Int32Array(cap);
+    scratchProcIndices = new Int32Array(cap);
+    scratchProcGen = 0;
+  }
+  scratchProcGen += 1;
+  if (scratchProcGen === 0x7fffffff) {
+    scratchProcStamp.fill(0);
+    scratchProcGen = 1;
+  }
+  return scratchProcGen;
+}
+
+function freezeView(view: AnacEntityProcurementPageView): AnacEntityProcurementPageView {
+  Object.freeze(view.procedures);
+  Object.freeze(view.awards);
+  Object.freeze(view.operators);
+  Object.freeze(view.summary);
+  Object.freeze(view.concentration);
+  Object.freeze(view);
+  markImmutableProcurementProfile(view);
+  return view;
+}
+
+function buildProfileIndex(profile: AnacEntityProcurementPageView): ProfileIndex {
+  const procedures = profile.procedures;
+  const awards = profile.awards;
+  const operators = profile.operators;
+  const procCount = procedures.length;
+  const awardCount = awards.length;
+  const opCount = operators.length;
+
+  const cigToProcIdx = new Map<string, number>();
+  for (let i = 0; i < procCount; i += 1) {
+    cigToProcIdx.set(procedures[i]!.cig, i);
+  }
+
+  const opRefToIdx = new Map<string, number>();
+  for (let i = 0; i < opCount; i += 1) {
+    opRefToIdx.set(operators[i]!.ref, i);
+  }
+
+  // Inherit precomputed collator rank if available; otherwise compute lazily only when multi-filtering or large subsets.
+  const inheritedRank = inheritedOpNameRanks.get(profile);
+  const opNameRank = inheritedRank && inheritedRank.length === opCount ? inheritedRank : null;
+
+  const awardProcIdx = new Int32Array(awardCount);
+  const awardAttrCode = new Uint8Array(awardCount);
+  const awardIsPositive = new Uint8Array(awardCount);
+  const awardSingleOpIdx = new Int32Array(awardCount);
+  const awardOpOffsets = new Int32Array(awardCount + 1);
+  const cigAwardCounts = new Int32Array(procCount);
+
+  let totalOpRefs = 0;
+  let profileScale = 0;
+  for (let i = 0; i < awardCount; i += 1) {
+    const award = awards[i]!;
+    const pIdx = cigToProcIdx.get(award.cig);
+    if (pIdx !== undefined) {
+      awardProcIdx[i] = pIdx;
+      cigAwardCounts[pIdx]! += 1;
+    } else {
+      awardProcIdx[i] = -1;
+    }
+    const attr = attrToCode(award.attribution);
+    awardAttrCode[i] = attr;
+    totalOpRefs += award.operatorRefs.length;
+    awardOpOffsets[i + 1] = totalOpRefs;
+    if (isPositiveAmountStatus(award.amountStatus)) {
+      if (award.amount === null) throw new Error("Filtro ANAC con importo positivo mancante.");
+      awardIsPositive[i] = 1;
+      const s = decimalScale(award.amount);
+      if (s > profileScale) profileScale = s;
+    }
+  }
+
+  // Build CSR cig -> awards in exact profile.awards order.
+  const cigAwardOffsets = new Int32Array(procCount + 1);
+  let cursor = 0;
+  for (let i = 0; i < procCount; i += 1) {
+    cigAwardOffsets[i] = cursor;
+    cursor += cigAwardCounts[i]!;
+  }
+  cigAwardOffsets[procCount] = cursor;
+  const cigAwardIndices = new Int32Array(cursor);
+  const writePos = new Int32Array(cigAwardOffsets);
+  for (let i = 0; i < awardCount; i += 1) {
+    const pIdx = awardProcIdx[i]!;
+    if (pIdx >= 0) {
+      cigAwardIndices[writePos[pIdx]!] = i;
+      writePos[pIdx]! += 1;
+    }
+  }
+
+  // Build CSR award -> operator indices and pre-scaled BigInt amounts.
+  const awardOpIndices = new Int32Array(totalOpRefs);
+  const awardScaledBig = new Array<bigint>(awardCount);
+  let refPos = 0;
+  for (let i = 0; i < awardCount; i += 1) {
+    const award = awards[i]!;
+    const refs = award.operatorRefs;
+    for (let j = 0; j < refs.length; j += 1) {
+      const opIdx = opRefToIdx.get(refs[j]!);
+      if (opIdx === undefined) throw new Error("Filtro ANAC con operatore non riconciliato.");
+      awardOpIndices[refPos] = opIdx;
+      refPos += 1;
+    }
+    if (awardAttrCode[i] === ATTR_SINGLE) {
+      const firstOp = refs.length > 0 ? opRefToIdx.get(refs[0]!) : undefined;
+      awardSingleOpIdx[i] = firstOp !== undefined ? firstOp : -1;
+    } else {
+      awardSingleOpIdx[i] = -1;
+    }
+    if (awardIsPositive[i] === 1) {
+      awardScaledBig[i] = parseDecimalToBigInt(award.amount!, profileScale);
+    } else {
+      awardScaledBig[i] = ZERO_BI;
+    }
+  }
+
+  const idx: ProfileIndex = {
+    profile,
+    cigToProcIdx,
+    cigAwardOffsets,
+    cigAwardIndices,
+    opNameRank,
+    filterCount: 0,
+    awardProcIdx,
+    awardAttrCode,
+    awardIsPositive,
+    awardSingleOpIdx,
+    awardOpOffsets,
+    awardOpIndices,
+    profileScale,
+    awardScaledBig,
+    yearBuilt: false,
+    awardsByYear: null,
+    yearOptions: null,
+    emptyView: null,
+    fullView: null,
+    yearSubsets: new Map(),
+    cigSubsets: new Map(),
+    cigSubsetCount: 0,
+  };
+  profileIndexCache.set(getProfileCacheId(profile), idx, estimateProfileIndexWeight(idx));
+  return idx;
+}
+
+function ensureOpNameRank(idx: ProfileIndex): Int32Array {
+  if (idx.opNameRank) return idx.opNameRank;
+  const operators = idx.profile.operators;
+  const opCount = operators.length;
+  const nameOrder = new Array<number>(opCount);
+  for (let i = 0; i < opCount; i += 1) nameOrder[i] = i;
+  nameOrder.sort((a, b) => {
+    const left = operators[a]!;
+    const right = operators[b]!;
+    return IT_COLLATOR.compare(left.name, right.name) || DEFAULT_COLLATOR.compare(left.ref, right.ref);
+  });
+  const opNameRank = new Int32Array(opCount);
+  for (let rank = 0; rank < opCount; rank += 1) {
+    opNameRank[nameOrder[rank]!] = rank;
+  }
+  idx.opNameRank = opNameRank;
+  profileIndexCache.updateBytes(getProfileCacheId(idx.profile), estimateProfileIndexWeight(idx));
+  return opNameRank;
+}
+
+function getProfileIndex(profile: AnacEntityProcurementPageView): ProfileIndex {
+  return profileIndexCache.get(getProfileCacheId(profile)) ?? buildProfileIndex(profile);
+}
+
+function ensureYearIndex(idx: ProfileIndex): void {
+  if (idx.yearBuilt) return;
+  const awards = idx.profile.awards;
+  const groups = new Map<string, number[]>();
+  for (let i = 0; i < awards.length; i += 1) {
+    const year = awardYear(awards[i]!);
+    let list = groups.get(year);
+    if (!list) {
+      list = [];
+      groups.set(year, list);
+    }
+    list.push(i);
+  }
+  const awardsByYear = new Map<string, Int32Array>();
+  const yearList: { year: string; awards: number }[] = [];
+  let undated = 0;
+  for (const [year, list] of groups) {
+    const arr = new Int32Array(list.length);
+    for (let i = 0; i < list.length; i += 1) arr[i] = list[i]!;
+    awardsByYear.set(year, arr);
+    if (year === "undated") {
+      undated = list.length;
+    } else {
+      yearList.push({ year, awards: list.length });
+    }
+  }
+  yearList.sort((a, b) => DEFAULT_COLLATOR.compare(b.year, a.year));
+  idx.awardsByYear = awardsByYear;
+  idx.yearOptions = { years: yearList, undated };
+  idx.yearBuilt = true;
+}
+
+function fullViewForProfile(idx: ProfileIndex): AnacEntityProcurementPageView {
+  if (!idx.fullView) {
+    const s = idx.profile.summary;
+    const canonicalSummary = Object.freeze({
+      procedureCount: s.procedureCount,
+      awardCount: s.awardCount,
+      awardValue: s.awardValue,
+      positiveAwardCount: s.positiveAwardCount,
+      awardeeCount: s.awardeeCount,
+      awardsWithStableAwardees: s.awardsWithStableAwardees,
+      awardsWithoutStableAwardees: s.awardsWithoutStableAwardees,
+      singleOperatorAwards: s.singleOperatorAwards,
+      multipartOrAmbiguousAwards: s.multipartOrAmbiguousAwards,
+      attributedAwardValue: s.attributedAwardValue,
+      unattributedAwardValue: s.unattributedAwardValue,
+    });
+    const view = freezeView({ ...idx.profile, summary: canonicalSummary });
+    idx.fullView = view;
+    profileCacheIds.set(view, getProfileCacheId(idx.profile));
+  }
+  return idx.fullView;
+}
+
+function emptyViewForProfile(idx: ProfileIndex): AnacEntityProcurementPageView {
+  if (!idx.emptyView) {
+    idx.emptyView = freezeView({
+      ...idx.profile,
+      procedures: EMPTY_ARRAY,
+      awards: EMPTY_ARRAY,
+      operators: EMPTY_ARRAY,
+      summary: EMPTY_SUMMARY,
+      concentration: EMPTY_CONCENTRATION,
+    });
+  }
+  return idx.emptyView;
+}
+
+function deriveSubsetFromIndex(
+  idx: ProfileIndex,
+  procedures: AnacEntityProcurementPageRecord["procedures"],
+  awardIndices: readonly number[] | Int32Array,
+  awardLen: number,
+): AnacEntityProcurementPageView {
+  const profile = idx.profile;
+  if (awardLen === 0) {
+    if (procedures.length === 0) return emptyViewForProfile(idx);
+    return freezeView({
+      ...profile,
+      procedures,
+      awards: EMPTY_ARRAY,
+      operators: EMPTY_ARRAY,
+      summary: { ...EMPTY_SUMMARY, procedureCount: procedures.length },
+      concentration: EMPTY_CONCENTRATION,
+    });
+  }
+
+  const baseAwards = profile.awards;
+  const baseOperators = profile.operators;
+  const opCount = baseOperators.length;
+  const gen = ensureOpScratch(opCount);
+  const opStamp = scratchOpStamp;
+  const touchedOps = scratchTouchedOps;
+  const opAwardCount = scratchOpAwardCount;
+  const opAttrCount = scratchOpAttrCount;
+  const opAttrBig = scratchOpAttrBig;
+
+  const awardAttrCode = idx.awardAttrCode;
+  const awardIsPositive = idx.awardIsPositive;
+  const awardSingleOpIdx = idx.awardSingleOpIdx;
+  const awardOpOffsets = idx.awardOpOffsets;
+  const awardOpIndices = idx.awardOpIndices;
+  const awardScaledBig = idx.awardScaledBig;
+  const profileScale = idx.profileScale;
+
+  const awards = new Array<AnacEntityProcurementPageRecord["awards"][number]>(awardLen);
+  let touchedCount = 0;
+  let positiveAwardCount = 0;
+  let singleCount = 0;
+  let multipartCount = 0;
+  let ambiguousCount = 0;
+  let noAwardeeCount = 0;
+  let attributedTotal = ZERO_BI;
+  let unattributedTotal = ZERO_BI;
+
+  for (let i = 0; i < awardLen; i += 1) {
+    const aIdx = awardIndices[i]!;
+    awards[i] = baseAwards[aIdx]!;
+    const attr = awardAttrCode[aIdx]!;
+    if (attr === ATTR_SINGLE) singleCount += 1;
+    else if (attr === ATTR_MULTIPART) multipartCount += 1;
+    else if (attr === ATTR_AMBIGUOUS) ambiguousCount += 1;
+    else noAwardeeCount += 1;
+
+    const opStart = awardOpOffsets[aIdx]!;
+    const opEnd = awardOpOffsets[aIdx + 1]!;
+    for (let j = opStart; j < opEnd; j += 1) {
+      const opIdx = awardOpIndices[j]!;
+      if (opStamp[opIdx] !== gen) {
+        opStamp[opIdx] = gen;
+        touchedOps[touchedCount] = opIdx;
+        touchedCount += 1;
+        opAwardCount[opIdx] = 1;
+        opAttrCount[opIdx] = 0;
+        opAttrBig[opIdx] = ZERO_BI;
+      } else {
+        opAwardCount[opIdx]! += 1;
+      }
+    }
+
+    if (awardIsPositive[aIdx] === 1) {
+      positiveAwardCount += 1;
+      const amt = awardScaledBig[aIdx]!;
+      if (attr === ATTR_SINGLE) {
+        const sOp = awardSingleOpIdx[aIdx]!;
+        if (sOp < 0) throw new Error("Filtro ANAC con attribuzione non riconciliata.");
+        opAttrCount[sOp]! += 1;
+        opAttrBig[sOp] = opAttrBig[sOp]! + amt;
+        attributedTotal += amt;
+      } else {
+        unattributedTotal += amt;
+      }
+    }
+  }
+
+  // Sort touched operator indices ascending to preserve exact profile.operators order.
+  const touched = new Array<number>(touchedCount);
+  let alreadyOrdered = true;
+  let prevOp = -1;
+  for (let i = 0; i < touchedCount; i += 1) {
+    const opIdx = touchedOps[i]!;
+    if (opIdx < prevOp) alreadyOrdered = false;
+    prevOp = opIdx;
+    touched[i] = opIdx;
+  }
+  if (!alreadyOrdered) touched.sort((a, b) => a - b);
+
+  type MutableOperator = {
+    ref: string;
+    name: string;
+    nameVariants: number;
+    awardCount: number;
+    attributedAwardCount: number;
+    attributedValue: string;
+    rankByCount: number;
+    rankByValue: number | null;
+  };
+  idx.filterCount += 1;
+  const useRank = idx.opNameRank !== null || idx.filterCount >= 2 || touchedCount * 2 >= opCount;
+  const opNameRank = useRank ? ensureOpNameRank(idx) : null;
+  const operators = new Array<MutableOperator>(touchedCount);
+  const childOpNameRank = opNameRank ? new Int32Array(touchedCount) : null;
+  const byCountIdx = new Array<number>(touchedCount);
+  const byValueIdx: number[] = [];
+
+  for (let i = 0; i < touchedCount; i += 1) {
+    const opIdx = touched[i]!;
+    const base = baseOperators[opIdx]!;
+    const valBig = opAttrBig[opIdx]!;
+    const attrVal = valBig === ZERO_BI ? "0" : formatScaledBigInt(valBig, profileScale);
+    operators[i] = {
+      ...base,
+      awardCount: opAwardCount[opIdx]!,
+      attributedAwardCount: opAttrCount[opIdx]!,
+      attributedValue: attrVal,
+      rankByCount: 0,
+      rankByValue: null,
+    };
+    if (childOpNameRank && opNameRank) childOpNameRank[i] = opNameRank[opIdx]!;
+    byCountIdx[i] = i;
+    if (valBig !== ZERO_BI) byValueIdx.push(i);
+  }
+
+  if (opNameRank) {
+    byCountIdx.sort((a, b) => {
+      const oa = touched[a]!;
+      const ob = touched[b]!;
+      return opAwardCount[ob]! - opAwardCount[oa]! || opNameRank[oa]! - opNameRank[ob]!;
+    });
+
+    byValueIdx.sort((a, b) => {
+      const oa = touched[a]!;
+      const ob = touched[b]!;
+      const va = opAttrBig[oa]!;
+      const vb = opAttrBig[ob]!;
+      return (vb > va ? 1 : vb < va ? -1 : 0) || opNameRank[oa]! - opNameRank[ob]!;
+    });
+  } else {
+    byCountIdx.sort((a, b) => {
+      const oa = touched[a]!;
+      const ob = touched[b]!;
+      const diff = opAwardCount[ob]! - opAwardCount[oa]!;
+      if (diff !== 0) return diff;
+      const la = operators[a]!;
+      const lb = operators[b]!;
+      return IT_COLLATOR.compare(la.name, lb.name) || DEFAULT_COLLATOR.compare(la.ref, lb.ref);
+    });
+
+    byValueIdx.sort((a, b) => {
+      const oa = touched[a]!;
+      const ob = touched[b]!;
+      const va = opAttrBig[oa]!;
+      const vb = opAttrBig[ob]!;
+      if (vb !== va) return vb > va ? 1 : -1;
+      const la = operators[a]!;
+      const lb = operators[b]!;
+      return IT_COLLATOR.compare(la.name, lb.name) || DEFAULT_COLLATOR.compare(la.ref, lb.ref);
+    });
+  }
+
+  for (let i = 0; i < touchedCount; i += 1) {
+    const cur = operators[byCountIdx[i]!]!;
+    if (i > 0) {
+      const prev = operators[byCountIdx[i - 1]!]!;
+      cur.rankByCount = prev.awardCount === cur.awardCount ? prev.rankByCount : i + 1;
+    } else {
+      cur.rankByCount = 1;
+    }
+  }
+
+  for (let i = 0; i < byValueIdx.length; i += 1) {
+    const cur = operators[byValueIdx[i]!]!;
+    if (i > 0) {
+      const prev = operators[byValueIdx[i - 1]!]!;
+      cur.rankByValue = opAttrBig[touched[byValueIdx[i - 1]!]!] === opAttrBig[touched[byValueIdx[i]!]!]
+        ? prev.rankByValue
+        : i + 1;
+    } else {
+      cur.rankByValue = 1;
+    }
+  }
+
+  const attributedAwardValue = attributedTotal === ZERO_BI ? "0" : formatScaledBigInt(attributedTotal, profileScale);
+  const unattributedAwardValue = unattributedTotal === ZERO_BI ? "0" : formatScaledBigInt(unattributedTotal, profileScale);
+  const totalBig = attributedTotal + unattributedTotal;
+  const awardValue = totalBig === ZERO_BI ? "0" : formatScaledBigInt(totalBig, profileScale);
+
+  const summary = {
+    procedureCount: procedures.length,
+    awardCount: awardLen,
+    awardValue,
+    positiveAwardCount,
+    awardeeCount: touchedCount,
+    awardsWithStableAwardees: singleCount + multipartCount,
+    awardsWithoutStableAwardees: ambiguousCount + noAwardeeCount,
+    singleOperatorAwards: singleCount,
+    multipartOrAmbiguousAwards: multipartCount + ambiguousCount,
+    attributedAwardValue,
+    unattributedAwardValue,
+  };
+
+  // Fused exact concentration from already-sorted byCountIdx / byValueIdx + pre-scaled BigInts.
+  let countMetric: AnacConcentrationMetric;
+  if (awardLen < ANAC_CONCENTRATION_MIN_OBSERVATIONS) {
+    countMetric = withheldConcentration("count", "below-minimum-observations", awardLen, touchedCount);
+  } else if (touchedCount === 0) {
+    countMetric = withheldConcentration("count", "zero-denominator", awardLen, 0);
+  } else {
+    const includedTop = touchedCount < ANAC_CONCENTRATION_TOP_K ? touchedCount : ANAC_CONCENTRATION_TOP_K;
+    const top1 = operators[byCountIdx[0]!]!;
+    let totalCount = ZERO_BI;
+    let top10Count = ZERO_BI;
+    let sumSquares = ZERO_BI;
+    for (let i = 0; i < touchedCount; i += 1) {
+      const c = BigInt(operators[byCountIdx[i]!]!.awardCount);
+      totalCount += c;
+      if (i < includedTop) top10Count += c;
+      sumSquares += c * c;
+    }
+    const top1Int = BigInt(top1.awardCount);
+    countMetric = {
+      status: "published",
+      dimension: "count",
+      formula: ANAC_CONCENTRATION_FORMULA,
+      observationCount: awardLen,
+      minimumObservations: ANAC_CONCENTRATION_MIN_OBSERVATIONS,
+      operatorCount: touchedCount,
+      includedTop,
+      top1Ref: top1.ref,
+      top1Name: top1.name,
+      marketTotal: totalCount.toString(),
+      top1Amount: String(top1.awardCount),
+      top10Amount: top10Count.toString(),
+      top1Share: reduceRatio(top1Int, totalCount),
+      top10Share: reduceRatio(top10Count, totalCount),
+      hhi10000: reduceRatio(sumSquares * TEN_THOUSAND_BI, totalCount * totalCount),
+    };
+  }
+
+  let valueMetric: AnacConcentrationMetric;
+  const valOpCount = byValueIdx.length;
+  let valObsCount = 0;
+  for (let i = 0; i < valOpCount; i += 1) {
+    valObsCount += operators[byValueIdx[i]!]!.attributedAwardCount;
+  }
+  if (valObsCount < ANAC_CONCENTRATION_MIN_OBSERVATIONS) {
+    valueMetric = withheldConcentration("value", "below-minimum-observations", valObsCount, valOpCount);
+  } else if (attributedTotal === ZERO_BI || valOpCount === 0) {
+    valueMetric = withheldConcentration("value", "zero-denominator", valObsCount, valOpCount);
+  } else {
+    const includedTop = valOpCount < ANAC_CONCENTRATION_TOP_K ? valOpCount : ANAC_CONCENTRATION_TOP_K;
+    const top1 = operators[byValueIdx[0]!]!;
+    const top1Big = opAttrBig[touched[byValueIdx[0]!]!]!;
+    let top10Big = ZERO_BI;
+    let sumSquares = ZERO_BI;
+    for (let i = 0; i < valOpCount; i += 1) {
+      const v = opAttrBig[touched[byValueIdx[i]!]!]!;
+      if (i < includedTop) top10Big += v;
+      sumSquares += v * v;
+    }
+    valueMetric = {
+      status: "published",
+      dimension: "value",
+      formula: ANAC_CONCENTRATION_FORMULA,
+      observationCount: valObsCount,
+      minimumObservations: ANAC_CONCENTRATION_MIN_OBSERVATIONS,
+      operatorCount: valOpCount,
+      includedTop,
+      top1Ref: top1.ref,
+      top1Name: top1.name,
+      marketTotal: attributedAwardValue,
+      top1Amount: top1.attributedValue,
+      top10Amount: formatScaledBigInt(top10Big, profileScale),
+      top1Share: reduceRatio(top1Big, attributedTotal),
+      top10Share: reduceRatio(top10Big, attributedTotal),
+      hhi10000: reduceRatio(sumSquares * TEN_THOUSAND_BI, attributedTotal * attributedTotal),
+    };
+  }
+
+  const view = freezeView({
+    ...profile,
+    procedures,
+    awards,
+    operators,
+    summary,
+    concentration: { count: countMetric, value: valueMetric },
+  });
+  if (childOpNameRank) inheritedOpNameRanks.set(view, childOpNameRank);
+  return view;
+}
+
 /** Recompute the existing accounting contract after selecting whole CIGs.
  * Operator references stay stable across filters; multipart values stay unallocated.
  */
@@ -708,15 +1399,134 @@ export function selectAnacEntityProcurementCigs(
   profile: AnacEntityProcurementPageView,
   selectedCigs: ReadonlySet<string>,
 ): AnacEntityProcurementPageView {
-  const procedures = profile.procedures.filter((procedure) => selectedCigs.has(procedure.cig));
-  if (procedures.length !== selectedCigs.size) throw new Error("Filtro ANAC con CIG esterni al profilo.");
-  const awards = profile.awards.filter((award) => selectedCigs.has(award.cig));
-  return deriveProcurementSubset(profile, procedures, awards);
+  if (!isImmutableProcurementProfile(profile)) {
+    const procedures = profile.procedures.filter((procedure) => selectedCigs.has(procedure.cig));
+    if (procedures.length !== selectedCigs.size) throw new Error("Filtro ANAC con CIG esterni al profilo.");
+    const awards = profile.awards.filter((award) => selectedCigs.has(award.cig));
+    return deriveProcurementSubset(profile, procedures, awards);
+  }
+
+  const idx = getProfileIndex(profile);
+  const size = selectedCigs.size;
+  const procCount = profile.procedures.length;
+  if (size > procCount) throw new Error("Filtro ANAC con CIG esterni al profilo.");
+  if (size === 0) return emptyViewForProfile(idx);
+
+  const cigToProcIdx = idx.cigToProcIdx;
+  if (size === procCount) {
+    for (const cig of selectedCigs) {
+      if (!cigToProcIdx.has(cig)) throw new Error("Filtro ANAC con CIG esterni al profilo.");
+    }
+    return fullViewForProfile(idx);
+  }
+
+  ensureProcScratch(procCount);
+  const procIndices = scratchProcIndices;
+  let h1 = 0;
+  let h2 = 0;
+  let k = 0;
+  for (const cig of selectedCigs) {
+    const pIdx = cigToProcIdx.get(cig);
+    if (pIdx === undefined) throw new Error("Filtro ANAC con CIG esterni al profilo.");
+    procIndices[k] = pIdx;
+    k += 1;
+    h1 = (h1 + mix32A(pIdx)) >>> 0;
+    h2 = (h2 ^ mix32B(pIdx)) >>> 0;
+  }
+
+  // Exact content-verified subset lookup (immune to Set mutation and hash collision).
+  const bucket = idx.cigSubsets.get(h1);
+  if (bucket) {
+    for (let b = 0; b < bucket.length; b += 1) {
+      const entry = bucket[b]!;
+      if (entry.size !== size || entry.h2 !== h2) continue;
+      const bits = entry.bits;
+      let match = true;
+      for (let i = 0; i < size; i += 1) {
+        const pIdx = procIndices[i]!;
+        if ((bits[pIdx >>> 5]! & (1 << (pIdx & 31))) === 0) {
+          match = false;
+          break;
+        }
+      }
+      if (match) return entry.view;
+    }
+  }
+
+  // Sort selected procedure indices to preserve exact profile.procedures order.
+  const sortedProcs = procIndices.subarray(0, size);
+  let procsSorted = true;
+  for (let i = 1; i < size; i += 1) {
+    if (sortedProcs[i]! < sortedProcs[i - 1]!) {
+      procsSorted = false;
+      break;
+    }
+  }
+  if (!procsSorted) sortedProcs.sort();
+
+  const baseProcedures = profile.procedures;
+  const procedures = new Array<AnacEntityProcurementPageRecord["procedures"][number]>(size);
+  const cigAwardOffsets = idx.cigAwardOffsets;
+  const cigAwardIndices = idx.cigAwardIndices;
+  let awardTotal = 0;
+  for (let i = 0; i < size; i += 1) {
+    const pIdx = sortedProcs[i]!;
+    procedures[i] = baseProcedures[pIdx]!;
+    awardTotal += cigAwardOffsets[pIdx + 1]! - cigAwardOffsets[pIdx]!;
+  }
+
+  const selectedAwardIndices = new Int32Array(awardTotal);
+  let aPos = 0;
+  let awardsSorted = true;
+  let prevAward = -1;
+  for (let i = 0; i < size; i += 1) {
+    const pIdx = sortedProcs[i]!;
+    const start = cigAwardOffsets[pIdx]!;
+    const end = cigAwardOffsets[pIdx + 1]!;
+    for (let j = start; j < end; j += 1) {
+      const aIdx = cigAwardIndices[j]!;
+      if (aIdx < prevAward) awardsSorted = false;
+      prevAward = aIdx;
+      selectedAwardIndices[aPos] = aIdx;
+      aPos += 1;
+    }
+  }
+  if (!awardsSorted) selectedAwardIndices.sort();
+
+  const view = deriveSubsetFromIndex(idx, procedures, selectedAwardIndices, awardTotal);
+
+  if (idx.cigSubsetCount < MAX_CIG_SUBSET_CACHE) {
+    const bits = new Uint32Array((procCount + 31) >>> 5);
+    for (let i = 0; i < size; i += 1) {
+      const pIdx = sortedProcs[i]!;
+      bits[pIdx >>> 5]! |= 1 << (pIdx & 31);
+    }
+    const entry: CigSubsetCacheEntry = { size, h2, bits, view };
+    if (bucket) {
+      bucket.push(entry);
+    } else {
+      idx.cigSubsets.set(h1, [entry]);
+    }
+    idx.cigSubsetCount += 1;
+  }
+
+  return view;
 }
 
 export function parseAnacAwardYearFilter(value: unknown): string {
   if (value === undefined || value === "") return "";
-  if (typeof value === "string" && (value === "undated" || /^[1-9][0-9]{3}$/.test(value))) return value;
+  if (typeof value === "string") {
+    if (value === "undated") return "undated";
+    if (value.length === 4) {
+      const c0 = value.charCodeAt(0);
+      const c1 = value.charCodeAt(1);
+      const c2 = value.charCodeAt(2);
+      const c3 = value.charCodeAt(3);
+      if (c0 >= 49 && c0 <= 57 && c1 >= 48 && c1 <= 57 && c2 >= 48 && c2 <= 57 && c3 >= 48 && c3 <= 57) {
+        return value;
+      }
+    }
+  }
   throw new Error("Anno di aggiudicazione non valido.");
 }
 
@@ -725,14 +1535,27 @@ function awardYear(award: AnacEntityProcurementPageRecord["awards"][number]): st
 }
 
 export function anacAwardYearOptions(profile: Pick<AnacEntityProcurementPageView, "awards">) {
+  if (isImmutableProcurementProfile(profile)) {
+    const idx = getProfileIndex(profile as AnacEntityProcurementPageView);
+    ensureYearIndex(idx);
+    const cached = idx.yearOptions!;
+    return {
+      years: cached.years.map((item) => ({ year: item.year, awards: item.awards })),
+      undated: cached.undated,
+    };
+  }
   const counts = new Map<string, number>();
-  for (const award of profile.awards) {
-    const year = awardYear(award);
+  for (let i = 0; i < profile.awards.length; i += 1) {
+    const year = awardYear(profile.awards[i]!);
     counts.set(year, (counts.get(year) ?? 0) + 1);
   }
+  const years: { year: string; awards: number }[] = [];
+  for (const [year, awards] of counts) {
+    if (year !== "undated") years.push({ year, awards });
+  }
+  years.sort((a, b) => DEFAULT_COLLATOR.compare(b.year, a.year));
   return {
-    years: [...counts].filter(([year]) => year !== "undated").sort(([a], [b]) => b.localeCompare(a))
-      .map(([year, awards]) => ({ year, awards })),
+    years,
     undated: counts.get("undated") ?? 0,
   };
 }
@@ -741,10 +1564,56 @@ export function anacAwardYearOptions(profile: Pick<AnacEntityProcurementPageView
 export function filterAnacProcurementByAwardYear(profile: AnacEntityProcurementPageView, value: unknown): AnacEntityProcurementPageView {
   const selected = parseAnacAwardYearFilter(value);
   if (!selected) return profile;
-  const awards = profile.awards.filter((award) => awardYear(award) === selected);
-  const cigs = new Set(awards.map((award) => award.cig));
-  const procedures = profile.procedures.filter((procedure) => cigs.has(procedure.cig));
-  return { ...deriveProcurementSubset(profile, procedures, awards), awardYearFilter: selected };
+  if (!isImmutableProcurementProfile(profile)) {
+    const awards = profile.awards.filter((award) => awardYear(award) === selected);
+    const cigs = new Set(awards.map((award) => award.cig));
+    const procedures = profile.procedures.filter((procedure) => cigs.has(procedure.cig));
+    return { ...deriveProcurementSubset(profile, procedures, awards), awardYearFilter: selected };
+  }
+
+  const idx = getProfileIndex(profile);
+  const cached = idx.yearSubsets.get(selected);
+  if (cached) return cached;
+
+  ensureYearIndex(idx);
+  const yearAwards = idx.awardsByYear!.get(selected);
+  let view: AnacEntityProcurementPageView;
+  if (!yearAwards || yearAwards.length === 0) {
+    view = freezeView({ ...emptyViewForProfile(idx), awardYearFilter: selected });
+  } else {
+    const procCount = profile.procedures.length;
+    const pGen = ensureProcScratch(procCount);
+    const pStamp = scratchProcStamp;
+    const pList = scratchProcIndices;
+    const awardProcIdx = idx.awardProcIdx;
+    let pCount = 0;
+    let pSorted = true;
+    let prevP = -1;
+    for (let i = 0; i < yearAwards.length; i += 1) {
+      const pIdx = awardProcIdx[yearAwards[i]!]!;
+      if (pIdx >= 0 && pStamp[pIdx] !== pGen) {
+        pStamp[pIdx] = pGen;
+        if (pIdx < prevP) pSorted = false;
+        prevP = pIdx;
+        pList[pCount] = pIdx;
+        pCount += 1;
+      }
+    }
+    const selectedProcs = pList.subarray(0, pCount);
+    if (!pSorted) selectedProcs.sort();
+    const baseProcedures = profile.procedures;
+    const procedures = new Array<AnacEntityProcurementPageRecord["procedures"][number]>(pCount);
+    for (let i = 0; i < pCount; i += 1) {
+      procedures[i] = baseProcedures[selectedProcs[i]!]!;
+    }
+    const baseSubset = deriveSubsetFromIndex(idx, procedures, yearAwards, yearAwards.length);
+    view = freezeView({ ...baseSubset, awardYearFilter: selected });
+  }
+
+  if (idx.yearSubsets.size < MAX_YEAR_SUBSET_CACHE) {
+    idx.yearSubsets.set(selected, view);
+  }
+  return view;
 }
 
 function deriveProcurementSubset(
@@ -752,65 +1621,135 @@ function deriveProcurementSubset(
   procedures: AnacEntityProcurementPageRecord["procedures"],
   awards: AnacEntityProcurementPageRecord["awards"],
 ): AnacEntityProcurementPageView {
-  const byRef = new Map(profile.operators.map((operator) => [operator.ref, {
-    ...operator, awardCount: 0, attributedAwardCount: 0, attributedValue: "0", rankByCount: 0, rankByValue: null as number | null,
-  }]));
-  const attributedAmounts: string[] = [];
-  const unattributedAmounts: string[] = [];
-  const operatorAmounts = new Map<string, string[]>();
+  const opCount = profile.operators.length;
+  const byRef = new Map<string, number>();
+  for (let i = 0; i < opCount; i += 1) byRef.set(profile.operators[i]!.ref, i);
+
+  const awardCounts = new Int32Array(opCount);
+  const attrCounts = new Int32Array(opCount);
+  let maxScale = 0;
+  for (let i = 0; i < awards.length; i += 1) {
+    const award = awards[i]!;
+    if (isPositiveAmountStatus(award.amountStatus) && award.amount !== null) {
+      const s = decimalScale(award.amount);
+      if (s > maxScale) maxScale = s;
+    }
+  }
+  const attrTotals = new Array<bigint>(opCount).fill(ZERO_BI);
+  let attributedTotal = ZERO_BI;
+  let unattributedTotal = ZERO_BI;
   let positiveAwardCount = 0;
-  const attribution = { "single-operator": 0, multipart: 0, ambiguous: 0, "no-awardee": 0 };
-  for (const award of awards) {
-    attribution[award.attribution] += 1;
-    for (const ref of award.operatorRefs) {
-      const operator = byRef.get(ref);
-      if (!operator) throw new Error("Filtro ANAC con operatore non riconciliato.");
-      operator.awardCount += 1;
+  let singleCount = 0;
+  let multipartCount = 0;
+  let ambiguousCount = 0;
+  let noAwardeeCount = 0;
+
+  for (let i = 0; i < awards.length; i += 1) {
+    const award = awards[i]!;
+    if (award.attribution === "single-operator") singleCount += 1;
+    else if (award.attribution === "multipart") multipartCount += 1;
+    else if (award.attribution === "ambiguous") ambiguousCount += 1;
+    else noAwardeeCount += 1;
+
+    for (let j = 0; j < award.operatorRefs.length; j += 1) {
+      const opIdx = byRef.get(award.operatorRefs[j]!);
+      if (opIdx === undefined) throw new Error("Filtro ANAC con operatore non riconciliato.");
+      awardCounts[opIdx]! += 1;
     }
     if (!isPositiveAmountStatus(award.amountStatus)) continue;
     if (award.amount === null) throw new Error("Filtro ANAC con importo positivo mancante.");
     positiveAwardCount += 1;
+    const amt = parseDecimalToBigInt(award.amount, maxScale);
     if (award.attribution === "single-operator") {
-      const operator = byRef.get(award.operatorRefs[0]);
-      if (!operator) throw new Error("Filtro ANAC con attribuzione non riconciliata.");
-      operator.attributedAwardCount += 1;
-      const amounts = operatorAmounts.get(operator.ref) ?? [];
-      amounts.push(award.amount);
-      operatorAmounts.set(operator.ref, amounts);
-      attributedAmounts.push(award.amount);
+      const opIdx = byRef.get(award.operatorRefs[0]!);
+      if (opIdx === undefined) throw new Error("Filtro ANAC con attribuzione non riconciliata.");
+      attrCounts[opIdx]! += 1;
+      attrTotals[opIdx] = attrTotals[opIdx]! + amt;
+      attributedTotal += amt;
     } else {
-      unattributedAmounts.push(award.amount);
+      unattributedTotal += amt;
     }
   }
-  // Reuse exact summation, formatting once per total rather than once per award.
-  const attributedAwardValue = sumDecimals(attributedAmounts);
-  const unattributedAwardValue = sumDecimals(unattributedAmounts);
-  for (const [ref, amounts] of operatorAmounts) byRef.get(ref)!.attributedValue = sumDecimals(amounts);
-  const operators = [...byRef.values()].filter((operator) => operator.awardCount > 0);
-  const byName = (left: typeof operators[number], right: typeof operators[number]) =>
-    left.name.localeCompare(right.name, "it") || left.ref.localeCompare(right.ref);
-  const byCount = [...operators].sort((left, right) => right.awardCount - left.awardCount || byName(left, right));
-  const byValue = operators.filter((operator) => operator.attributedValue !== "0")
-    .sort((left, right) => compareDecimals(right.attributedValue, left.attributedValue) || byName(left, right));
-  byCount.forEach((operator, index) => {
-    operator.rankByCount = index > 0 && byCount[index - 1].awardCount === operator.awardCount
-      ? byCount[index - 1].rankByCount : index + 1;
-  });
-  byValue.forEach((operator, index) => {
-    operator.rankByValue = index > 0 && byValue[index - 1].attributedValue === operator.attributedValue
-      ? byValue[index - 1].rankByValue : index + 1;
-  });
-  const summary = {
-    procedureCount: procedures.length, awardCount: awards.length,
-    awardValue: addDecimals(attributedAwardValue, unattributedAwardValue),
-    positiveAwardCount, awardeeCount: operators.length,
-    awardsWithStableAwardees: attribution["single-operator"] + attribution.multipart,
-    awardsWithoutStableAwardees: attribution.ambiguous + attribution["no-awardee"],
-    singleOperatorAwards: attribution["single-operator"],
-    multipartOrAmbiguousAwards: attribution.multipart + attribution.ambiguous,
-    attributedAwardValue, unattributedAwardValue,
+
+  const attributedAwardValue = attributedTotal === ZERO_BI ? "0" : formatScaledBigInt(attributedTotal, maxScale);
+  const unattributedAwardValue = unattributedTotal === ZERO_BI ? "0" : formatScaledBigInt(unattributedTotal, maxScale);
+  const totalBig = attributedTotal + unattributedTotal;
+  const awardValue = totalBig === ZERO_BI ? "0" : formatScaledBigInt(totalBig, maxScale);
+
+  type MutableOp = {
+    ref: string;
+    name: string;
+    nameVariants: number;
+    awardCount: number;
+    attributedAwardCount: number;
+    attributedValue: string;
+    rankByCount: number;
+    rankByValue: number | null;
   };
-  return { ...profile, procedures, awards, operators, summary, concentration: deriveAnacEntityProcurementConcentration({ summary, operators }) };
+  const operators: MutableOp[] = [];
+  const opBigs: bigint[] = [];
+  for (let i = 0; i < opCount; i += 1) {
+    if (awardCounts[i]! > 0) {
+      const base = profile.operators[i]!;
+      const big = attrTotals[i]!;
+      operators.push({
+        ...base,
+        awardCount: awardCounts[i]!,
+        attributedAwardCount: attrCounts[i]!,
+        attributedValue: big === ZERO_BI ? "0" : formatScaledBigInt(big, maxScale),
+        rankByCount: 0,
+        rankByValue: null,
+      });
+      opBigs.push(big);
+    }
+  }
+
+  const byName = (left: MutableOp, right: MutableOp) =>
+    IT_COLLATOR.compare(left.name, right.name) || DEFAULT_COLLATOR.compare(left.ref, right.ref);
+  const byCount = [...operators].sort((left, right) => right.awardCount - left.awardCount || byName(left, right));
+  const byValueIdx: number[] = [];
+  for (let i = 0; i < operators.length; i += 1) {
+    if (opBigs[i]! !== ZERO_BI) byValueIdx.push(i);
+  }
+  byValueIdx.sort((a, b) => {
+    const va = opBigs[a]!;
+    const vb = opBigs[b]!;
+    return (vb > va ? 1 : vb < va ? -1 : 0) || byName(operators[a]!, operators[b]!);
+  });
+
+  for (let i = 0; i < byCount.length; i += 1) {
+    byCount[i]!.rankByCount = i > 0 && byCount[i - 1]!.awardCount === byCount[i]!.awardCount
+      ? byCount[i - 1]!.rankByCount
+      : i + 1;
+  }
+  for (let i = 0; i < byValueIdx.length; i += 1) {
+    const cur = operators[byValueIdx[i]!]!;
+    cur.rankByValue = i > 0 && opBigs[byValueIdx[i - 1]!] === opBigs[byValueIdx[i]!]
+      ? operators[byValueIdx[i - 1]!]!.rankByValue
+      : i + 1;
+  }
+
+  const summary = {
+    procedureCount: procedures.length,
+    awardCount: awards.length,
+    awardValue,
+    positiveAwardCount,
+    awardeeCount: operators.length,
+    awardsWithStableAwardees: singleCount + multipartCount,
+    awardsWithoutStableAwardees: ambiguousCount + noAwardeeCount,
+    singleOperatorAwards: singleCount,
+    multipartOrAmbiguousAwards: multipartCount + ambiguousCount,
+    attributedAwardValue,
+    unattributedAwardValue,
+  };
+  return freezeView({
+    ...profile,
+    procedures,
+    awards,
+    operators,
+    summary,
+    concentration: deriveAnacEntityProcurementConcentration({ summary, operators }),
+  });
 }
 
 function groupIntegerDigits(value: string): string {
@@ -1245,12 +2184,27 @@ function validateMeta(value: unknown): AnacEntityProcurementPageMeta {
   return meta as AnacEntityProcurementPageMeta;
 }
 
-function validateRecord(value: unknown, prefix: string): AnacEntityProcurementPageRecord {
+function countOwnKeysFast(value: JsonObject, fromJsonParse: boolean): number {
+  let count = 0;
+  if (fromJsonParse) {
+    for (const key in value) {
+      void key;
+      count += 1;
+    }
+  } else {
+    for (const key in value) {
+      if (Object.hasOwn(value, key)) count += 1;
+    }
+  }
+  return count;
+}
+
+function validateRecord(value: unknown, prefix: string, fromJsonParse = false): AnacEntityProcurementPageRecord {
   const record = object(value, "record");
   exactKeys(record, EXPECTED_RECORD_KEYS, "record");
   if (record.schemaVersion !== 1) throw new Error("ANAC entity page: schema record inatteso.");
   const codiceIpa = text(record.codiceIpa, "record.codiceIpa");
-  if (!CODE.test(codiceIpa) || createHash("sha256").update(codiceIpa).digest("hex").slice(0, 2) !== prefix) {
+  if (!isValidIpaCodeFast(codiceIpa) || sha256PrefixHex(codiceIpa) !== prefix) {
     throw new Error("ANAC entity page: codice IPA o shard non valido.");
   }
   const cf = text(record.codiceFiscaleEnte, "record.codiceFiscaleEnte");
@@ -1262,7 +2216,10 @@ function validateRecord(value: unknown, prefix: string): AnacEntityProcurementPa
     "awardsWithStableAwardees", "awardsWithoutStableAwardees", "singleOperatorAwards",
     "multipartOrAmbiguousAwards",
   ] as const;
-  for (const key of summaryNumbers) nonNegativeInteger(summary[key], `summary.${key}`);
+  for (let i = 0; i < summaryNumbers.length; i += 1) {
+    const key = summaryNumbers[i]!;
+    nonNegativeInteger(summary[key], `summary.${key}`);
+  }
   decimal(summary.awardValue, "summary.awardValue");
   decimal(summary.attributedAwardValue, "summary.attributedAwardValue");
   decimal(summary.unattributedAwardValue, "summary.unattributedAwardValue");
@@ -1277,176 +2234,317 @@ function validateRecord(value: unknown, prefix: string): AnacEntityProcurementPa
   }
 
   if (!Array.isArray(record.operators) || record.operators.length > MAX_OPERATORS) throw new Error("ANAC entity page: operators non validi.");
-  const refs = new Set<string>();
-  for (const [index, rawOperator] of record.operators.entries()) {
-    const operator = object(rawOperator, `operators[${index}]`);
-    exactKeys(operator, EXPECTED_OPERATOR_KEYS, `operators[${index}]`);
-    const ref = text(operator.ref, `operators[${index}].ref`);
-    if (!OPERATOR_REF.test(ref) || refs.has(ref)) throw new Error("ANAC entity page: ref operatore duplicato o non valido.");
-    refs.add(ref);
-    text(operator.name, `operators[${index}].name`);
-    nonNegativeInteger(operator.nameVariants, `operators[${index}].nameVariants`);
-    nonNegativeInteger(operator.awardCount, `operators[${index}].awardCount`);
-    nonNegativeInteger(operator.attributedAwardCount, `operators[${index}].attributedAwardCount`);
-    decimal(operator.attributedValue, `operators[${index}].attributedValue`);
-    positiveInteger(operator.rankByCount, `operators[${index}].rankByCount`);
-    if (operator.rankByValue !== null) positiveInteger(operator.rankByValue, `operators[${index}].rankByValue`);
+  const opCount = record.operators.length;
+  const opIndex = new Map<string, number>();
+  for (let index = 0; index < opCount; index += 1) {
+    const rawOp = record.operators[index];
+    if (!rawOp || typeof rawOp !== "object" || Array.isArray(rawOp)) {
+      throw new Error(`ANAC entity page: operators[${index}] non valido.`);
+    }
+    const operator = rawOp as JsonObject;
+    if (fromJsonParse) {
+      if (
+        countOwnKeysFast(operator, true) !== 8 ||
+        operator.ref === undefined ||
+        operator.name === undefined ||
+        operator.nameVariants === undefined ||
+        operator.awardCount === undefined ||
+        operator.attributedAwardCount === undefined ||
+        operator.attributedValue === undefined ||
+        operator.rankByCount === undefined ||
+        operator.rankByValue === undefined
+      ) {
+        throw new Error(`ANAC entity page: chiavi inattese in operators[${index}].`);
+      }
+    } else {
+      exactKeys(operator, EXPECTED_OPERATOR_KEYS, `operators[${index}]`);
+    }
+    const ref = operator.ref;
+    if (typeof ref !== "string" || ref.length === 0) throw new Error(`ANAC entity page: operators[${index}].ref non valido.`);
+    if (!isValidLocalOperatorRefFast(ref) || opIndex.has(ref)) throw new Error("ANAC entity page: ref operatore duplicato o non valido.");
+    opIndex.set(ref, index);
+    const name = operator.name;
+    if (typeof name !== "string" || name.length === 0) throw new Error(`ANAC entity page: operators[${index}].name non valido.`);
+    const nv = operator.nameVariants;
+    if (typeof nv !== "number" || !Number.isSafeInteger(nv) || nv < 0) throw new Error(`ANAC entity page: operators[${index}].nameVariants non valido.`);
+    const ac = operator.awardCount;
+    if (typeof ac !== "number" || !Number.isSafeInteger(ac) || ac < 0) throw new Error(`ANAC entity page: operators[${index}].awardCount non valido.`);
+    const aac = operator.attributedAwardCount;
+    if (typeof aac !== "number" || !Number.isSafeInteger(aac) || aac < 0) throw new Error(`ANAC entity page: operators[${index}].attributedAwardCount non valido.`);
+    const av = operator.attributedValue;
+    if (typeof av !== "string" || !isCanonicalUnsignedDecimal(av)) decimal(av, `operators[${index}].attributedValue`);
+    const rbc = operator.rankByCount;
+    if (typeof rbc !== "number" || !Number.isSafeInteger(rbc) || rbc < 1) throw new Error(`ANAC entity page: operators[${index}].rankByCount non valido.`);
+    const rbv = operator.rankByValue;
+    if (rbv !== null && (typeof rbv !== "number" || !Number.isSafeInteger(rbv) || rbv < 1)) {
+      throw new Error(`ANAC entity page: operators[${index}].rankByValue non valido.`);
+    }
   }
-  if ((summary.awardeeCount as number) !== record.operators.length) throw new Error("ANAC entity page: awardeeCount non riconciliato.");
-  const operatorNames = new Map<string, string>();
-  for (const rawOperator of record.operators) {
-    const operator = object(rawOperator, "operator");
-    operatorNames.set(operator.ref as string, operator.name as string);
-  }
+  if ((summary.awardeeCount as number) !== opCount) throw new Error("ANAC entity page: awardeeCount non riconciliato.");
 
   if (!Array.isArray(record.procedures) || record.procedures.length > MAX_PROCEDURES) throw new Error("ANAC entity page: procedures non valide.");
-  const cigs = new Set<string>();
-  for (const [index, rawProcedure] of record.procedures.entries()) {
-    const procedure = object(rawProcedure, `procedures[${index}]`);
-    exactKeys(procedure, EXPECTED_PROCEDURE_KEYS, `procedures[${index}]`);
-    const cig = text(procedure.cig, `procedures[${index}].cig`);
+  const cigs = new Map<string, string | Set<string>>();
+  for (let index = 0; index < record.procedures.length; index += 1) {
+    const rawProc = record.procedures[index];
+    if (!rawProc || typeof rawProc !== "object" || Array.isArray(rawProc)) {
+      throw new Error(`ANAC entity page: procedures[${index}] non valido.`);
+    }
+    const procedure = rawProc as JsonObject;
+    if (fromJsonParse) {
+      if (countOwnKeysFast(procedure, true) !== 2 || procedure.cig === undefined || procedure.publishedAt === undefined) {
+        throw new Error(`ANAC entity page: chiavi inattese in procedures[${index}].`);
+      }
+    } else {
+      exactKeys(procedure, EXPECTED_PROCEDURE_KEYS, `procedures[${index}]`);
+    }
+    const cig = procedure.cig;
+    if (typeof cig !== "string" || cig.length === 0) throw new Error(`ANAC entity page: procedures[${index}].cig non valido.`);
     if (!validCig(cig)) throw new Error("ANAC entity page: CIG non valido.");
     if (cigs.has(cig)) throw new Error("ANAC entity page: CIG duplicato.");
-    cigs.add(cig);
-    nullableDate(procedure.publishedAt, `procedures[${index}].publishedAt`);
+    cigs.set(cig, "");
+    const pubAt = procedure.publishedAt;
+    if (pubAt !== null && (typeof pubAt !== "string" || !isValidIsoDate(pubAt))) {
+      throw new Error(`ANAC entity page: procedures[${index}].publishedAt non valido.`);
+    }
   }
   if ((summary.procedureCount as number) !== record.procedures.length) throw new Error("ANAC entity page: procedureCount non riconciliato.");
 
   if (!Array.isArray(record.awards) || record.awards.length > MAX_AWARDS) throw new Error("ANAC entity page: awards non validi.");
-  const awardKeys = new Set<string>();
-  const positiveAmounts: string[] = [];
-  const attributionValues = new Set<AnacAwardAttribution>([
-    "single-operator", "multipart", "ambiguous", "no-awardee",
-  ]);
-  const attributionCounts: Record<AnacAwardAttribution, number> = {
-    "single-operator": 0,
-    multipart: 0,
-    ambiguous: 0,
-    "no-awardee": 0,
-  };
-  const relationCounts = new Map<string, number>([...refs].map((ref) => [ref, 0]));
-  const attributedCounts = new Map<string, number>([...refs].map((ref) => [ref, 0]));
-  const attributedValues = new Map<string, string>([...refs].map((ref) => [ref, "0"]));
-  let computedAttributedValue = "0";
-  let computedUnattributedValue = "0";
-  for (const [index, rawAward] of record.awards.entries()) {
-    const award = object(rawAward, `awards[${index}]`);
-    exactKeys(award, EXPECTED_AWARD_KEYS, `awards[${index}]`);
-    const cig = text(award.cig, `awards[${index}].cig`);
+  const awardArr = record.awards;
+  const awardLen = awardArr.length;
+  let maxScale = 0;
+  for (let i = 0; i < awardLen; i += 1) {
+    const raw = awardArr[i];
+    if (raw && typeof raw === "object") {
+      const amt = (raw as JsonObject).amount;
+      if (typeof amt === "string") {
+        const s = decimalScale(amt);
+        if (s > maxScale) maxScale = s;
+      }
+    }
+  }
+
+  const relationCounts = new Int32Array(opCount);
+  const attributedCounts = new Int32Array(opCount);
+  const attributedTotals = new Array<bigint>(opCount).fill(ZERO_BI);
+  let singleCount = 0;
+  let multipartCount = 0;
+  let ambiguousCount = 0;
+  let noAwardeeCount = 0;
+  let positiveAwardCount = 0;
+  let computedAttributedBig = ZERO_BI;
+  let computedUnattributedBig = ZERO_BI;
+
+  for (let index = 0; index < awardLen; index += 1) {
+    const rawAward = awardArr[index];
+    if (!rawAward || typeof rawAward !== "object" || Array.isArray(rawAward)) {
+      throw new Error(`ANAC entity page: awards[${index}] non valido.`);
+    }
+    const award = rawAward as JsonObject;
+    if (fromJsonParse) {
+      if (
+        countOwnKeysFast(award, true) !== 7 ||
+        award.cig === undefined ||
+        award.awardId === undefined ||
+        award.awardedAt === undefined ||
+        award.amount === undefined ||
+        award.amountStatus === undefined ||
+        award.operatorRefs === undefined ||
+        award.attribution === undefined
+      ) {
+        throw new Error(`ANAC entity page: chiavi inattese in awards[${index}].`);
+      }
+    } else {
+      exactKeys(award, EXPECTED_AWARD_KEYS, `awards[${index}]`);
+    }
+    const cig = award.cig;
+    if (typeof cig !== "string" || cig.length === 0) throw new Error(`ANAC entity page: awards[${index}].cig non valido.`);
     if (!validCig(cig)) throw new Error("ANAC entity page: CIG non valido.");
-    if (!cigs.has(cig)) throw new Error("ANAC entity page: award CIG senza procedura.");
-    const awardId = text(award.awardId, `awards[${index}].awardId`);
+    const existingAward = cigs.get(cig);
+    if (existingAward === undefined) throw new Error("ANAC entity page: award CIG senza procedura.");
+    const awardId = award.awardId;
+    if (typeof awardId !== "string" || awardId.length === 0) throw new Error(`ANAC entity page: awards[${index}].awardId non valido.`);
     if (!validAwardId(awardId)) throw new Error("ANAC entity page: awardId non valido.");
-    const key = `${cig}\u001f${awardId}`;
-    if (awardKeys.has(key)) throw new Error("ANAC entity page: award duplicato.");
-    awardKeys.add(key);
-    nullableDate(award.awardedAt, `awards[${index}].awardedAt`);
-    if (award.amount !== null) signedDecimal(award.amount, `awards[${index}].amount`);
-    if (![
-      "positive-exact-cent", "positive-subcent", "zero", "negative", "missing", "invalid", "conflicting",
-    ].includes(award.amountStatus as string)) throw new Error("ANAC entity page: amountStatus non valido.");
-    if (!Array.isArray(award.operatorRefs) || award.operatorRefs.length > 100) throw new Error("ANAC entity page: operatorRefs non validi.");
-    const awardRefs = new Set<string>();
-    for (const ref of award.operatorRefs) {
-      if (typeof ref !== "string" || !refs.has(ref) || awardRefs.has(ref)) throw new Error("ANAC entity page: operatorRef non valido.");
-      awardRefs.add(ref);
-      relationCounts.set(ref, (relationCounts.get(ref) ?? 0) + 1);
+    if (existingAward === "") {
+      cigs.set(cig, awardId);
+    } else if (typeof existingAward === "string") {
+      if (existingAward === awardId) throw new Error("ANAC entity page: award duplicato.");
+      cigs.set(cig, new Set([existingAward, awardId]));
+    } else {
+      if (existingAward.has(awardId)) throw new Error("ANAC entity page: award duplicato.");
+      existingAward.add(awardId);
     }
-    if (!attributionValues.has(award.attribution as AnacAwardAttribution)) throw new Error("ANAC entity page: attribution non valido.");
+    const awAt = award.awardedAt;
+    if (awAt !== null && (typeof awAt !== "string" || !isValidIsoDate(awAt))) {
+      throw new Error(`ANAC entity page: awards[${index}].awardedAt non valido.`);
+    }
+    const rawAmount = award.amount;
+    if (rawAmount !== null && (typeof rawAmount !== "string" || !isCanonicalSignedDecimal(rawAmount))) {
+      signedDecimal(rawAmount, `awards[${index}].amount`);
+    }
+    const status = award.amountStatus;
     if (
-      (award.attribution === "single-operator" && award.operatorRefs.length !== 1) ||
-      (award.attribution === "multipart" && award.operatorRefs.length < 2)
-    ) throw new Error("ANAC entity page: attribution non riconciliata.");
-    if (award.attribution === "no-awardee" && award.operatorRefs.length !== 0) {
-      throw new Error("ANAC entity page: no-awardee con operatori non riconciliato.");
+      status !== "positive-exact-cent" &&
+      status !== "positive-subcent" &&
+      status !== "zero" &&
+      status !== "negative" &&
+      status !== "missing" &&
+      status !== "invalid" &&
+      status !== "conflicting"
+    ) {
+      throw new Error("ANAC entity page: amountStatus non valido.");
     }
-    attributionCounts[award.attribution as AnacAwardAttribution] += 1;
-    const amountStatus = award.amountStatus as AnacAmountStatus;
+    if (!Array.isArray(award.operatorRefs) || award.operatorRefs.length > 100) throw new Error("ANAC entity page: operatorRefs non validi.");
+    const rawRefs = award.operatorRefs;
+    const rawRefLen = rawRefs.length;
+    let firstOpIdx = -1;
+    if (rawRefLen === 1) {
+      const ref0 = rawRefs[0];
+      if (typeof ref0 !== "string") throw new Error("ANAC entity page: operatorRef non valido.");
+      const idx0 = opIndex.get(ref0);
+      if (idx0 === undefined) throw new Error("ANAC entity page: operatorRef non valido.");
+      relationCounts[idx0]! += 1;
+      firstOpIdx = idx0;
+    } else if (rawRefLen > 1) {
+      const awardRefs = new Set<string>();
+      for (let j = 0; j < rawRefLen; j += 1) {
+        const ref = rawRefs[j];
+        if (typeof ref !== "string") throw new Error("ANAC entity page: operatorRef non valido.");
+        const idxJ = opIndex.get(ref);
+        if (idxJ === undefined || awardRefs.has(ref)) throw new Error("ANAC entity page: operatorRef non valido.");
+        awardRefs.add(ref);
+        relationCounts[idxJ]! += 1;
+        if (j === 0) firstOpIdx = idxJ;
+      }
+    }
+    const attr = award.attribution;
+    if (attr === "single-operator") {
+      if (rawRefLen !== 1) throw new Error("ANAC entity page: attribution non riconciliata.");
+      singleCount += 1;
+    } else if (attr === "multipart") {
+      if (rawRefLen < 2) throw new Error("ANAC entity page: attribution non riconciliata.");
+      multipartCount += 1;
+    } else if (attr === "ambiguous") {
+      ambiguousCount += 1;
+    } else if (attr === "no-awardee") {
+      if (rawRefLen !== 0) throw new Error("ANAC entity page: no-awardee con operatori non riconciliato.");
+      noAwardeeCount += 1;
+    } else {
+      throw new Error("ANAC entity page: attribution non valido.");
+    }
+
     const amount = award.amount as string | null;
-    if (isPositiveAmountStatus(amountStatus)) {
-      if (amount === null || !DECIMAL.test(amount) || compareDecimals(amount, "0") <= 0) {
+    if (status === "positive-exact-cent" || status === "positive-subcent") {
+      if (amount === null || amount.charCodeAt(0) === 45 || amount === "0") {
         throw new Error("ANAC entity page: stato positivo senza importo positivo.");
       }
-      const fractionLength = amount.split(".")[1]?.length ?? 0;
-      const exactCent = fractionLength <= 2;
-      if ((amountStatus === "positive-exact-cent") !== exactCent) {
+      const exactCent = decimalScale(amount) <= 2;
+      if ((status === "positive-exact-cent") !== exactCent) {
         throw new Error("ANAC entity page: stato centesimi incoerente.");
       }
-      positiveAmounts.push(amount);
-    } else if (amountStatus === "zero") {
+      positiveAwardCount += 1;
+      const amtBig = parseDecimalToBigInt(amount, maxScale);
+      if (attr === "single-operator") {
+        if (firstOpIdx < 0) throw new Error("ANAC entity page: award singolo senza relazione.");
+        attributedCounts[firstOpIdx]! += 1;
+        attributedTotals[firstOpIdx] = attributedTotals[firstOpIdx]! + amtBig;
+        computedAttributedBig += amtBig;
+      } else {
+        computedUnattributedBig += amtBig;
+      }
+    } else if (status === "zero") {
       if (amount !== "0") throw new Error("ANAC entity page: zero senza importo zero canonico.");
-    } else if (amountStatus === "negative") {
-      if (amount === null || !amount.startsWith("-") || compareDecimals(amount, "0") >= 0) {
+    } else if (status === "negative") {
+      if (amount === null || amount.charCodeAt(0) !== 45) {
         throw new Error("ANAC entity page: negative senza importo negativo.");
       }
     } else if (amount !== null) {
       throw new Error("ANAC entity page: stato importo senza valore nullo.");
     }
-    if (isPositiveAmountStatus(amountStatus) && award.attribution === "single-operator") {
-      const ref = (award.operatorRefs as string[])[0];
-      if (!ref || amount === null) throw new Error("ANAC entity page: award singolo senza relazione.");
-      attributedCounts.set(ref, (attributedCounts.get(ref) ?? 0) + 1);
-      attributedValues.set(ref, addDecimals(attributedValues.get(ref) ?? "0", amount));
-      computedAttributedValue = addDecimals(computedAttributedValue, amount);
-    } else if (isPositiveAmountStatus(amountStatus) && amount !== null) {
-      computedUnattributedValue = addDecimals(computedUnattributedValue, amount);
-    }
   }
-  const countOrder = [...refs].sort((left, right) => {
-    const difference = (relationCounts.get(right) ?? 0) - (relationCounts.get(left) ?? 0);
-    return difference || (operatorNames.get(left) ?? "").localeCompare(operatorNames.get(right) ?? "", "it") || left.localeCompare(right);
+
+  // Tied operators share the exact same competition rank regardless of tie-break order.
+  // Sorting strictly by numeric count / BigInt value verifies ranks with zero collator overhead.
+  const countOrder = new Int32Array(opCount);
+  const valueOrder: number[] = [];
+  let countAlreadySorted = true;
+  let prevRel = 0x7fffffff;
+  for (let i = 0; i < opCount; i += 1) {
+    countOrder[i] = i;
+    const rc = relationCounts[i]!;
+    if (rc > prevRel) countAlreadySorted = false;
+    prevRel = rc;
+    if (attributedTotals[i]! !== ZERO_BI) valueOrder.push(i);
+  }
+  if (!countAlreadySorted) {
+    countOrder.sort((left, right) => relationCounts[right]! - relationCounts[left]!);
+  }
+  valueOrder.sort((left, right) => {
+    const lv = attributedTotals[left]!;
+    const rv = attributedTotals[right]!;
+    return rv > lv ? 1 : rv < lv ? -1 : 0;
   });
-  const valueRefs = [...refs].filter((ref) => (attributedValues.get(ref) ?? "0") !== "0");
-  const valueOrder = valueRefs.sort((left, right) => {
-    const difference = compareDecimals(attributedValues.get(right) ?? "0", attributedValues.get(left) ?? "0");
-    return difference || (operatorNames.get(left) ?? "").localeCompare(operatorNames.get(right) ?? "", "it") || left.localeCompare(right);
-  });
-  const countRanks = new Map<string, number>();
-  let previousCount: number | null = null;
+
+  const countRanks = new Int32Array(opCount);
+  let previousCount = -1;
   let countRank = 0;
-  countOrder.forEach((ref, index) => {
-    const count = relationCounts.get(ref) ?? 0;
-    if (previousCount === null || count !== previousCount) {
-      previousCount = count;
-      countRank = index + 1;
+  for (let i = 0; i < opCount; i += 1) {
+    const idx = countOrder[i]!;
+    const cnt = relationCounts[idx]!;
+    if (i === 0 || cnt !== previousCount) {
+      previousCount = cnt;
+      countRank = i + 1;
     }
-    countRanks.set(ref, countRank);
-  });
-  const valueRanks = new Map<string, number>();
-  let previousValue: string | null = null;
-  let valueRank = 0;
-  valueOrder.forEach((ref, index) => {
-    const value = attributedValues.get(ref) ?? "0";
-    if (previousValue === null || compareDecimals(value, previousValue) !== 0) {
-      previousValue = value;
-      valueRank = index + 1;
-    }
-    valueRanks.set(ref, valueRank);
-  });
-  for (const rawOperator of record.operators) {
-    const operator = object(rawOperator, "operator");
-    const ref = operator.ref as string;
-    if ((relationCounts.get(ref) ?? 0) < 1) throw new Error("ANAC entity page: operatore senza relazione award.");
-    if (
-      operator.awardCount !== (relationCounts.get(ref) ?? 0) ||
-      operator.attributedAwardCount !== (attributedCounts.get(ref) ?? 0) ||
-      operator.attributedValue !== (attributedValues.get(ref) ?? "0") ||
-      operator.rankByCount !== countRanks.get(ref) ||
-      operator.rankByValue !== (valueRanks.get(ref) ?? null)
-    ) throw new Error("ANAC entity page: metriche operatore non riconciliate.");
+    countRanks[idx] = countRank;
   }
-  if ((summary.awardCount as number) !== record.awards.length) throw new Error("ANAC entity page: awardCount non riconciliato.");
-  if ((summary.positiveAwardCount as number) !== positiveAmounts.length) throw new Error("ANAC entity page: positiveAwardCount non riconciliato.");
-  if (sumDecimals(positiveAmounts) !== summary.awardValue) {
+
+  const valueRanks = new Int32Array(opCount);
+  let previousValue = NEG_ONE_BI;
+  let valueRank = 0;
+  for (let i = 0; i < valueOrder.length; i += 1) {
+    const idx = valueOrder[i]!;
+    const val = attributedTotals[idx]!;
+    if (i === 0 || val !== previousValue) {
+      previousValue = val;
+      valueRank = i + 1;
+    }
+    valueRanks[idx] = valueRank;
+  }
+
+  for (let i = 0; i < opCount; i += 1) {
+    const operator = record.operators[i] as JsonObject;
+    if (relationCounts[i]! < 1) throw new Error("ANAC entity page: operatore senza relazione award.");
+    const expectedValue = attributedTotals[i]! === ZERO_BI ? "0" : formatScaledBigInt(attributedTotals[i]!, maxScale);
+    const expectedValueRank = valueRanks[i]! === 0 ? null : valueRanks[i]!;
+    if (
+      operator.awardCount !== relationCounts[i]! ||
+      operator.attributedAwardCount !== attributedCounts[i]! ||
+      operator.attributedValue !== expectedValue ||
+      operator.rankByCount !== countRanks[i]! ||
+      operator.rankByValue !== expectedValueRank
+    ) {
+      throw new Error("ANAC entity page: metriche operatore non riconciliate.");
+    }
+  }
+  if ((summary.awardCount as number) !== awardLen) throw new Error("ANAC entity page: awardCount non riconciliato.");
+  if ((summary.positiveAwardCount as number) !== positiveAwardCount) throw new Error("ANAC entity page: positiveAwardCount non riconciliato.");
+  const computedTotalValue = (computedAttributedBig + computedUnattributedBig) === ZERO_BI
+    ? "0"
+    : formatScaledBigInt(computedAttributedBig + computedUnattributedBig, maxScale);
+  if (computedTotalValue !== summary.awardValue) {
     throw new Error("ANAC entity page: awardValue non riconciliato.");
   }
+  const computedAttributedValue = computedAttributedBig === ZERO_BI ? "0" : formatScaledBigInt(computedAttributedBig, maxScale);
+  const computedUnattributedValue = computedUnattributedBig === ZERO_BI ? "0" : formatScaledBigInt(computedUnattributedBig, maxScale);
   if (computedAttributedValue !== summary.attributedAwardValue || computedUnattributedValue !== summary.unattributedAwardValue) {
     throw new Error("ANAC entity page: attribuzione valore non riconciliata.");
   }
-  if (summary.singleOperatorAwards !== attributionCounts["single-operator"] ||
-      summary.multipartOrAmbiguousAwards !== attributionCounts.multipart + attributionCounts.ambiguous ||
-      summary.awardsWithStableAwardees !== attributionCounts["single-operator"] + attributionCounts.multipart ||
-      summary.awardsWithoutStableAwardees !== attributionCounts.ambiguous + attributionCounts["no-awardee"]) {
+  if (
+    summary.singleOperatorAwards !== singleCount ||
+    summary.multipartOrAmbiguousAwards !== multipartCount + ambiguousCount ||
+    summary.awardsWithStableAwardees !== singleCount + multipartCount ||
+    summary.awardsWithoutStableAwardees !== ambiguousCount + noAwardeeCount
+  ) {
     throw new Error("ANAC entity page: attribution coverage non riconciliata.");
   }
   return record as AnacEntityProcurementPageRecord;
@@ -1460,41 +2558,51 @@ function projectRootFromArtifact(root: string): string {
   return resolve(root, "../../../..");
 }
 
-type ShardFingerprint = Readonly<{ size: number; mtimeMs: number; ctimeMs: number; ino: number }>;
-
-function fingerprintFromStat(stat: { size: number; mtimeMs: number; ctimeMs: number; ino: number }): ShardFingerprint {
-  return { size: stat.size, mtimeMs: stat.mtimeMs, ctimeMs: stat.ctimeMs, ino: stat.ino };
+function statEntryFromBigIntStat(path: string, stat: { dev: bigint; ino: bigint; size: bigint; mtimeNs: bigint; ctimeNs: bigint }): FileStatEntry {
+  const nowNs = BigInt(Date.now()) * NS_PER_MS_BI;
+  return {
+    path,
+    dev: stat.dev,
+    ino: stat.ino,
+    size: stat.size,
+    mtimeNs: stat.mtimeNs,
+    ctimeNs: stat.ctimeNs,
+    nonRacy: nowNs - stat.ctimeNs >= RACY_STAT_WINDOW_NS && nowNs - stat.mtimeNs >= RACY_STAT_WINDOW_NS,
+  };
 }
 
 function readStableFile(
   path: string,
   label: string,
   maxBytes: number,
-): Readonly<{ bytes: Buffer; fingerprint: ShardFingerprint }> {
+): Readonly<{ bytes: Buffer; stat: FileStatEntry }> {
   let fd: number | null = null;
   try {
     fd = openSync(path, "r");
-    const before = fstatSync(fd);
-    if (!before.isFile() || before.size > maxBytes) throw new Error(`ANAC entity page: ${label} oltre il limite.`);
+    const before = fstatSync(fd, { bigint: true });
+    if (!before.isFile() || before.size > BigInt(maxBytes)) throw new Error(`ANAC entity page: ${label} oltre il limite.`);
     // Read only the checked size from the same descriptor. readFileSync(fd)
     // is interpreted as a dynamic path by Turbopack and traces the whole repo.
-    const bytes = Buffer.alloc(before.size);
+    const sizeNum = Number(before.size);
+    const bytes = Buffer.alloc(sizeNum);
     let offset = 0;
     while (offset < bytes.length) {
       const count = readSync(fd, bytes, offset, bytes.length - offset, offset);
       if (!count) throw new Error(`ANAC entity page: ${label} cambiato durante la lettura.`);
       offset += count;
     }
-    const after = fstatSync(fd);
-    const beforeFingerprint = fingerprintFromStat(before);
-    const afterFingerprint = fingerprintFromStat(after);
+    const after = fstatSync(fd, { bigint: true });
     if (
-      !sameShardFingerprint(beforeFingerprint, afterFingerprint) ||
-      bytes.byteLength !== after.size
+      before.dev !== after.dev ||
+      before.ino !== after.ino ||
+      before.size !== after.size ||
+      before.mtimeNs !== after.mtimeNs ||
+      before.ctimeNs !== after.ctimeNs ||
+      BigInt(bytes.byteLength) !== after.size
     ) {
       throw new Error(`ANAC entity page: ${label} cambiato durante la lettura.`);
     }
-    return { bytes, fingerprint: afterFingerprint };
+    return { bytes, stat: statEntryFromBigIntStat(path, after) };
   } catch (error) {
     if (error instanceof Error && error.message.startsWith("ANAC entity page:")) throw error;
     throw new Error(`ANAC entity page: ${label} assente.`);
@@ -1503,10 +2611,10 @@ function readStableFile(
   }
 }
 
-function readJson(path: string, label: string): unknown {
+function readJson(path: string, label: string): Readonly<{ value: unknown; bytes: Buffer }> {
   const { bytes } = readStableFile(path, label, MAX_META_BYTES);
   try {
-    return JSON.parse(bytes.toString("utf8")) as unknown;
+    return { value: JSON.parse(bytes.toString("utf8")) as unknown, bytes };
   } catch {
     throw new Error(`ANAC entity page: ${label} non è JSON valido.`);
   }
@@ -1521,36 +2629,35 @@ function shardFilePath(root: string, shardMeta: AnacPageShardMeta): string {
   return path;
 }
 
-function shardFingerprint(path: string): ShardFingerprint {
-  let fd: number | null = null;
+function readShardStat(path: string): FileStatEntry {
   try {
-    fd = openSync(path, "r");
-    const stat = fstatSync(fd);
-    if (!stat.isFile()) throw new Error("ANAC entity page: shard non è un file.");
-    return fingerprintFromStat(stat);
+    return readFileStatEntry(path);
   } catch (error) {
-    if (error instanceof Error && error.message.startsWith("ANAC entity page:")) throw error;
+    if (error instanceof Error && error.message.startsWith("Artifact non regolare:")) {
+      throw new Error("ANAC entity page: shard non è un file.");
+    }
     throw new Error("ANAC entity page: shard assente.");
-  } finally {
-    if (fd !== null) closeSync(fd);
   }
 }
 
-function sameShardFingerprint(left: ShardFingerprint, right: ShardFingerprint): boolean {
-  return left.size === right.size && left.mtimeMs === right.mtimeMs && left.ctimeMs === right.ctimeMs && left.ino === right.ino;
-}
-
-type RecordRange = Readonly<{ start: number; end: number }>;
-type ShardIndex = ReadonlyMap<string, RecordRange>;
-type LoadedShard = Readonly<{ content: string; index: ShardIndex; fingerprint: ShardFingerprint; rawBytes: number }>;
+type ShardIndex = Readonly<{
+  byIpa: ReadonlyMap<string, number>;
+  starts: Uint32Array;
+  lengths: Uint32Array;
+}>;
+type LoadedShard = Readonly<{ raw: Buffer; index: ShardIndex; stat: FileStatEntry; rawBytes: number }>;
+type LoadedShardResult = LoadedShard & Readonly<{ requestedRecord?: AnacEntityProcurementPageRecord }>;
 // A digest identifies exactly the bytes whose entire semantic contract was checked.
 // Retain only offsets after eviction, never unchecked records or a failed validation.
 const validatedIndexes = new ArtifactCache<ShardIndex>(256, 4 * 1024 * 1024);
 
-function readShard(root: string, shardMeta: AnacPageShardMeta): LoadedShard {
+function readShard(
+  shardMeta: AnacPageShardMeta,
+  path: string,
+  requestedCodiceIpa: string,
+): LoadedShardResult {
   const prefix = shardPrefix(shardMeta);
-  const path = shardFilePath(root, shardMeta);
-  const { bytes: compressed, fingerprint } = readStableFile(path, `shard ${prefix}`, MAX_SHARD_BYTES);
+  const { bytes: compressed, stat } = readStableFile(path, `shard ${prefix}`, MAX_SHARD_BYTES);
   if (compressed.byteLength !== shardMeta.bytes) {
     throw new Error(`ANAC entity page: bytes shard ${prefix} divergenti.`);
   }
@@ -1563,60 +2670,257 @@ function readShard(root: string, shardMeta: AnacPageShardMeta): LoadedShard {
     throw new Error(`ANAC entity page: gzip shard ${prefix} non valido.`);
   }
   if (uncompressed.byteLength > MAX_UNCOMPRESSED_BYTES) throw new Error("ANAC entity page: decompressione oltre il limite.");
-  const content = uncompressed.toString("utf8");
-  if (!content.endsWith("\n")) throw new Error(`ANAC entity page: newline shard ${prefix} mancante.`);
-  const lines = content.slice(0, -1).split("\n");
-  if (lines.length !== shardMeta.entities || lines.length > MAX_RECORDS_PER_SHARD) {
-    throw new Error(`ANAC entity page: record shard ${prefix} divergenti.`);
+  if (uncompressed.byteLength === 0 || uncompressed[uncompressed.byteLength - 1] !== 0x0a) {
+    throw new Error(`ANAC entity page: newline shard ${prefix} mancante.`);
   }
   const validationKey = `${prefix}:${shardMeta.sha256}`;
   let index = validatedIndexes.get(validationKey);
+  let requestedRecord: AnacEntityProcurementPageRecord | undefined;
   if (!index) {
-    const ranges = new Map<string, RecordRange>();
-    let start = 0;
-    for (const [position, line] of lines.entries()) {
-      if (!line) throw new Error(`ANAC entity page: riga vuota nello shard ${prefix}.`);
-      let parsed: unknown;
-      try { parsed = JSON.parse(line) as unknown; }
-      catch { throw new Error(`ANAC entity page: JSON riga ${position + 1} non valido.`); }
-      const record = validateRecord(parsed, prefix);
-      if (ranges.has(record.codiceIpa)) throw new Error(`ANAC entity page: identità duplicata nello shard ${prefix}.`);
-      ranges.set(record.codiceIpa, { start, end: start + line.length });
-      start += line.length + 1;
+    // Count lines first to preserve exact cardinality error priority.
+    const totalLen = uncompressed.byteLength;
+    let lineCount = 0;
+    let scanPos = 0;
+    while (scanPos < totalLen) {
+      const nl = uncompressed.indexOf(0x0a, scanPos);
+      if (nl === -1) break;
+      lineCount += 1;
+      scanPos = nl + 1;
     }
-    index = ranges;
-    validatedIndexes.set(validationKey, index, Buffer.byteLength(JSON.stringify([...index])));
+    if (lineCount !== shardMeta.entities || lineCount > MAX_RECORDS_PER_SHARD) {
+      throw new Error(`ANAC entity page: record shard ${prefix} divergenti.`);
+    }
+    const byIpa = new Map<string, number>();
+    const starts = new Uint32Array(lineCount);
+    const lengths = new Uint32Array(lineCount);
+    let pos = 0;
+    for (let position = 0; position < lineCount; position += 1) {
+      const nl = uncompressed.indexOf(0x0a, pos);
+      const byteLen = nl - pos;
+      if (byteLen === 0) throw new Error(`ANAC entity page: riga vuota nello shard ${prefix}.`);
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(uncompressed.toString("utf8", pos, nl)) as unknown;
+      } catch {
+        throw new Error(`ANAC entity page: JSON riga ${position + 1} non valido.`);
+      }
+      const record = validateRecord(parsed, prefix, true);
+      if (byIpa.has(record.codiceIpa)) throw new Error(`ANAC entity page: identità duplicata nello shard ${prefix}.`);
+      byIpa.set(record.codiceIpa, position);
+      starts[position] = pos;
+      lengths[position] = byteLen;
+      if (record.codiceIpa === requestedCodiceIpa) requestedRecord = record;
+      pos = nl + 1;
+    }
+    index = { byIpa, starts, lengths };
+    validatedIndexes.set(
+      validationKey,
+      index,
+      byIpa.size * 56 + starts.byteLength + lengths.byteLength + 128,
+    );
   }
-  return { content, index, fingerprint, rawBytes: uncompressed.byteLength };
+  return { raw: uncompressed, index, stat, rawBytes: uncompressed.byteLength, requestedRecord };
 }
 
-const shardCache = new ArtifactCache<LoadedShard>(MAX_CACHE_ENTRIES, 16 * 1024 * 1024);
-const recordCache = new ArtifactCache<AnacEntityProcurementPageRecord>(128, 16 * 1024 * 1024);
-const metadataCache = new ArtifactCache<AnacEntityProcurementPageMeta>(4, 4 * MAX_META_BYTES);
+type CachedEntityRecord = Readonly<{
+  record: AnacEntityProcurementPageRecord;
+  profile: AnacEntityProcurementPageView;
+  meta: AnacEntityProcurementPageMeta;
+  sha256: string;
+  stat: FileStatEntry;
+}>;
+
+type CachedMetaEntry = Readonly<{
+  root: string;
+  cwd: string;
+  meta: AnacEntityProcurementPageMeta;
+  shardsByByte: readonly AnacPageShardMeta[];
+  shardPathsByByte: readonly string[];
+  snapshot: readonly FileStatEntry[];
+  nonRacy: boolean;
+  sourceHashes: readonly string[];
+}>;
+
+const shardCache = new ArtifactCache<LoadedShard>(MAX_CACHE_ENTRIES, 6 * 1024 * 1024);
+const recordCache = new ArtifactCache<CachedEntityRecord>(MAX_RECORD_CACHE_ENTRIES, 16 * 1024 * 1024);
+const metadataCache = new ArtifactCache<CachedMetaEntry>(4, 4 * MAX_META_BYTES);
 const concentrations = new WeakMap<AnacEntityProcurementPageRecord, AnacEntityProcurementPageView["concentration"]>();
-function cachedRecord(root: string, shard: AnacPageShardMeta, codiceIpa: string): AnacEntityProcurementPageRecord | undefined {
-  const fingerprint = shardFingerprint(shardFilePath(root, shard));
-  const key = `${root}\u001f${shard.path}\u001f${shard.sha256}\u001f${JSON.stringify(fingerprint)}`;
-  const recordKey = `${key}\u001f${codiceIpa}`;
-  const cached = recordCache.get(recordKey);
-  if (cached) return cached;
-  let loaded = shardCache.get(key);
-  if (!loaded) {
-    loaded = readShard(root, shard);
-    if (!sameShardFingerprint(fingerprint, loaded.fingerprint)) throw new Error("ANAC entity page: shard cambiato durante la lettura.");
-    shardCache.set(key, loaded, loaded.rawBytes);
+let lastMetaEntry: CachedMetaEntry | undefined;
+
+function buildImmutableRecordProfile(
+  record: AnacEntityProcurementPageRecord,
+  meta: AnacEntityProcurementPageMeta,
+): AnacEntityProcurementPageView {
+  Object.freeze(record.summary);
+  Object.freeze(record.operators);
+  Object.freeze(record.procedures);
+  Object.freeze(record.awards);
+  Object.freeze(record);
+  const view = safeEntityProcurementPageProfile(record, meta);
+  return freezeView(view);
+}
+
+function loadMetadataEntry(root: string): CachedMetaEntry {
+  const cwd = process.cwd();
+  if (lastMetaEntry && lastMetaEntry.root === root && lastMetaEntry.cwd === cwd && matchesStatSnapshot(lastMetaEntry.snapshot)) {
+    if (lastMetaEntry.nonRacy) return lastMetaEntry;
+    // Freshly written file (<100ms): re-hash small metadata/spec files to defeat coarse-timer same-tick overwrites.
+    try {
+      const m = readStableFile(lastMetaEntry.snapshot[0]!.path, "meta", MAX_META_BYTES);
+      const s = readStableFile(lastMetaEntry.snapshot[1]!.path, "source spec", MAX_META_BYTES);
+      const p = readStableFile(lastMetaEntry.snapshot[2]!.path, "parent spec", MAX_META_BYTES);
+      if (
+        createHash("sha256").update(m.bytes).digest("hex") === lastMetaEntry.sourceHashes[0] &&
+        createHash("sha256").update(s.bytes).digest("hex") === lastMetaEntry.sourceHashes[1] &&
+        createHash("sha256").update(p.bytes).digest("hex") === lastMetaEntry.sourceHashes[2]
+      ) {
+        return lastMetaEntry;
+      }
+    } catch {
+      // Fall through to full reload which throws the exact domain error.
+    }
   }
-  const range = loaded.index.get(codiceIpa);
-  if (!range) return undefined;
+
+  const paths = [join(root, "meta.json"), resolve(cwd, SOURCE_SPEC_PATH), resolve(cwd, PARENT_SPEC_PATH)];
+  let snapshot: readonly FileStatEntry[];
+  try {
+    snapshot = captureStatSnapshot(paths);
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("Artifact non regolare:")) {
+      throw new Error("ANAC entity page: meta non è un file.");
+    }
+    throw new Error("ANAC entity page: meta assente.");
+  }
+  const key = statFingerprintKey(snapshot);
+  const nonRacy = isSnapshotNonRacy(snapshot);
+  const cached = metadataCache.get(key);
+  if (cached && cached.root === root && cached.cwd === cwd) {
+    if (nonRacy && cached.nonRacy) {
+      lastMetaEntry = cached;
+      return cached;
+    }
+    try {
+      const m = readStableFile(paths[0]!, "meta", MAX_META_BYTES);
+      const s = readStableFile(paths[1]!, "source spec", MAX_META_BYTES);
+      const p = readStableFile(paths[2]!, "parent spec", MAX_META_BYTES);
+      if (
+        createHash("sha256").update(m.bytes).digest("hex") === cached.sourceHashes[0] &&
+        createHash("sha256").update(s.bytes).digest("hex") === cached.sourceHashes[1] &&
+        createHash("sha256").update(p.bytes).digest("hex") === cached.sourceHashes[2]
+      ) {
+        lastMetaEntry = cached;
+        return cached;
+      }
+    } catch {
+      // Fall through to full reload.
+    }
+  }
+
+  const { value: rawMeta, bytes: metaBytes } = readJson(paths[0]!, "meta");
+  const meta = validateMeta(rawMeta);
+  if (!matchesStatSnapshot(snapshot)) throw new Error("ANAC entity page: metadati modificati durante la lettura.");
+
+  const sourceHashes = [
+    createHash("sha256").update(metaBytes).digest("hex"),
+    createHash("sha256").update(readStableFile(paths[1]!, "source spec", MAX_META_BYTES).bytes).digest("hex"),
+    createHash("sha256").update(readStableFile(paths[2]!, "parent spec", MAX_META_BYTES).bytes).digest("hex"),
+  ];
+  const shardsByByte = new Array<AnacPageShardMeta>(256);
+  const shardPathsByByte = new Array<string>(256);
+  for (let i = 0; i < meta.shards.length; i += 1) {
+    const shard = meta.shards[i]!;
+    const byteIdx = Number.parseInt(shard.id, 16);
+    shardsByByte[byteIdx] = shard;
+    shardPathsByByte[byteIdx] = shardFilePath(root, shard);
+  }
+  const metaJsonSha = createHash("sha256").update(JSON.stringify(meta)).digest("hex");
+  deepFreeze(meta);
+  registerFrozenProfileMetaJsonSha(meta, metaJsonSha);
+
+  const entry: CachedMetaEntry = {
+    root,
+    cwd,
+    meta,
+    shardsByByte,
+    shardPathsByByte,
+    snapshot,
+    nonRacy,
+    sourceHashes,
+  };
+  metadataCache.set(key, entry, metaBytes.byteLength);
+  lastMetaEntry = entry;
+  return entry;
+}
+
+function cachedRecord(
+  root: string,
+  shard: AnacPageShardMeta,
+  shardPath: string,
+  codiceIpa: string,
+  meta: AnacEntityProcurementPageMeta,
+): CachedEntityRecord | undefined {
+  const recordKey = `${root}\u001f${codiceIpa}`;
+  const cached = recordCache.get(recordKey);
+  if (cached && cached.sha256 === shard.sha256 && cached.stat.path === shardPath) {
+    if (cached.stat.nonRacy) {
+      if (matchesFileStatEntry(cached.stat)) {
+        if (cached.meta === meta) return cached;
+        return { ...cached, meta, profile: buildImmutableRecordProfile(cached.record, meta) };
+      }
+    } else {
+      const currentStat = readShardStat(shardPath);
+      if (sameFileStat(cached.stat, currentStat)) {
+        // Freshly written file (<100ms): verify compressed bytes SHA-256 before returning cached reference.
+        const prefix = shard.id;
+        const { bytes: compressed, stat: readStat } = readStableFile(shardPath, `shard ${prefix}`, MAX_SHARD_BYTES);
+        if (compressed.byteLength !== shard.bytes) {
+          throw new Error(`ANAC entity page: bytes shard ${prefix} divergenti.`);
+        }
+        if (createHash("sha256").update(compressed).digest("hex") !== shard.sha256) {
+          throw new Error(`ANAC entity page: SHA shard ${prefix} divergente.`);
+        }
+        if (!sameFileStat(currentStat, readStat)) {
+          throw new Error("ANAC entity page: shard cambiato durante la lettura.");
+        }
+        if (cached.meta === meta) return cached;
+        return { ...cached, meta, profile: buildImmutableRecordProfile(cached.record, meta) };
+      }
+    }
+  }
+
+  const currentStat = readShardStat(shardPath);
+
+  const shardKey = `${root}\u001f${shard.path}\u001f${shard.sha256}\u001f${singleFileFingerprintKey(currentStat)}`;
+  let loaded: LoadedShard | undefined = currentStat.nonRacy ? shardCache.get(shardKey) : undefined;
+  let requestedRecord: AnacEntityProcurementPageRecord | undefined;
+  if (!loaded) {
+    const fresh = readShard(shard, shardPath, codiceIpa);
+    if (!sameFileStat(currentStat, fresh.stat)) throw new Error("ANAC entity page: shard cambiato durante la lettura.");
+    requestedRecord = fresh.requestedRecord;
+    loaded = { raw: fresh.raw, index: fresh.index, stat: fresh.stat, rawBytes: fresh.rawBytes };
+    shardCache.set(shardKey, loaded, loaded.rawBytes);
+  }
+  const rowPosition = loaded.index.byIpa.get(codiceIpa);
+  if (rowPosition === undefined) return undefined;
+  const byteStart = loaded.index.starts[rowPosition]!;
+  const byteLen = loaded.index.lengths[rowPosition]!;
   // Parsing only the requested line avoids reconstructing every neighbour on a miss.
-  const line = loaded.content.slice(range.start, range.end);
-  const record = JSON.parse(line) as AnacEntityProcurementPageRecord;
-  recordCache.set(recordKey, record, Buffer.byteLength(line));
-  return record;
+  const record = requestedRecord ?? (JSON.parse(loaded.raw.toString("utf8", byteStart, byteStart + byteLen)) as AnacEntityProcurementPageRecord);
+  const profile = buildImmutableRecordProfile(record, meta);
+  const entry: CachedEntityRecord = {
+    record,
+    profile,
+    meta,
+    sha256: shard.sha256,
+    stat: loaded.stat,
+  };
+  // Account for parsed record + immutable profile + concentration object graph overhead.
+  recordCache.set(recordKey, entry, Math.max(byteLen * 4, 2048));
+  return entry;
 }
 
 export function assertAnacEntityProcurementPageRecord(value: unknown, prefix = "00"): AnacEntityProcurementPageRecord {
-  if (!PREFIX.test(prefix)) throw new Error("ANAC entity page: prefisso non valido.");
+  if (!isValidPrefixHexFast(prefix)) throw new Error("ANAC entity page: prefisso non valido.");
   return validateRecord(value, prefix);
 }
 
@@ -1651,31 +2955,25 @@ export async function loadAnacEntityProcurementPage(
   }>,
 ): Promise<AnacEntityProcurementPageState> {
   const codiceIpa = args.codiceIpa.trim();
-  if (!CODE.test(codiceIpa)) {
+  if (!isValidIpaCodeFast(codiceIpa)) {
     return { status: "not_found", reason: "entity-not-in-profile", message: "Codice IPA non valido." };
   }
   const root = artifactRoot(args.rootDirectory);
   try {
-    const paths = [join(root, "meta.json"), resolve(process.cwd(), SOURCE_SPEC_PATH), resolve(process.cwd(), PARENT_SPEC_PATH)];
-    const key = artifactFingerprint(paths);
-    let meta = metadataCache.get(key);
-    if (!meta) {
-      meta = validateMeta(readJson(paths[0], "meta"));
-      if (artifactFingerprint(paths) !== key) throw new Error("ANAC entity page: metadati modificati durante la lettura.");
-      metadataCache.set(key, meta, Buffer.byteLength(JSON.stringify(meta)));
-    }
-    const prefix = createHash("sha256").update(codiceIpa).digest("hex").slice(0, 2);
-    const shard = meta.shards.find((candidate) => shardPrefix(candidate) === prefix);
+    const metaEntry = loadMetadataEntry(root);
+    const prefixByte = sha256FirstByte(codiceIpa);
+    const shard = metaEntry.shardsByByte[prefixByte];
     if (!shard) return { status: "not_found", reason: "entity-not-in-profile", message: "Nessun profilo ANAC pubblicato per questo ente." };
-    const record = cachedRecord(root, shard, codiceIpa);
-    if (!record) return { status: "not_found", reason: "entity-not-in-profile", message: "Nessun profilo ANAC pubblicato per questo ente." };
+    const shardPath = metaEntry.shardPathsByByte[prefixByte]!;
+    const cached = cachedRecord(root, shard, shardPath, codiceIpa, metaEntry.meta);
+    if (!cached) return { status: "not_found", reason: "entity-not-in-profile", message: "Nessun profilo ANAC pubblicato per questo ente." };
     if (
       args.verifyLiveFiscalCode !== false
-      && (!validEntityCf(args.currentEntityCf) || record.codiceFiscaleEnte !== normalizedText(args.currentEntityCf))
+      && (!validEntityCf(args.currentEntityCf) || cached.record.codiceFiscaleEnte !== normalizedText(args.currentEntityCf))
     ) {
       return { status: "identity_drift", message: "Il codice fiscale IPA corrente non coincide con il profilo ANAC bloccato." };
     }
-    return { status: "available", profile: safeEntityProcurementPageProfile(record, meta) };
+    return { status: "available", profile: cached.profile };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Artifact ANAC non disponibile.";
     const reason = message.includes("assente") ? "artifact-missing" : "artifact-invalid";

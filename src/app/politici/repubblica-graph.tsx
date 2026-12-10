@@ -1,15 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { RepublicMap, RepublicMapPerson } from "@/lib/politici-repubblica";
 import { AtlasInspector, AtlasSearch } from "./atlas-controls";
 import { AtlasRailResizer, useAtlasRail } from "./atlas-rail";
 import { Hemicycle } from "./atlas-hemicycle";
-import { ConvictionsDirectory } from "./atlas-condanne";
-import { PresenceDistributionView } from "./atlas-presenze";
-import { ThemeVoteHistoryDirectory } from "./atlas-storico-voti";
-import { InstitutionalGraph } from "./atlas-institutional-graph";
 import { InstitutionalRelations } from "./atlas-facts";
 import { Icon, PersonRow, Portrait, SourceLink, Status } from "./atlas-primitives";
 import { atlasUrl, defaultSelection, filteredPeople, isDirectoryScope, GROUP_CHANGES, longDate, readAtlasState, ROLES, SCOPES, scopeForSelection, supportsTermFilter, TERMS, validSelection, type AtlasScope, type AtlasState, type GraphSelection } from "./atlas-model";
@@ -21,6 +18,19 @@ import type { GiudiziarioCase } from "@/lib/data/parlamento-giudiziario-contract
 import type { PresenceDistribution } from "@/lib/politici-presenze";
 import styles from "./politici.module.css";
 import extra from "./atlas-enhancements.module.css";
+
+const ConvictionsDirectory = dynamic(() =>
+  import("./atlas-condanne").then((mod) => mod.ConvictionsDirectory),
+);
+const PresenceDistributionView = dynamic(() =>
+  import("./atlas-presenze").then((mod) => mod.PresenceDistributionView),
+);
+const ThemeVoteHistoryDirectory = dynamic(() =>
+  import("./atlas-storico-voti").then((mod) => mod.ThemeVoteHistoryDirectory),
+);
+const InstitutionalGraph = dynamic(() =>
+  import("./atlas-institutional-graph").then((mod) => mod.InstitutionalGraph),
+);
 
 export type { GraphSelection } from "./atlas-model";
 

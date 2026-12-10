@@ -1,9 +1,20 @@
 import "server-only";
 
 import {
+  getLoadedIntegratedSourceBundleSync,
   loadIntegratedDatasetChunk,
+  loadIntegratedDatasetChunkHandle,
   loadIntegratedSourceBundle,
+  tryGetCachedDatasetChunkHandleSync,
+  type IntegratedSourceBundle,
+  type LoadedDatasetChunkHandle,
 } from "@/lib/integrated-sources";
+import { ArtifactCache } from "@/lib/data/artifact-cache";
+import {
+  findAsciiCandidateRowsInChunkText,
+  isPrintableAsciiWithoutQuoteOrBackslash,
+  parseValidatedPublicRowSlice,
+} from "@/lib/integrated-canonical-index";
 import type {
   IntegratedDatasetCatalogEntry,
   IntegratedEvidenceLabel,
@@ -183,11 +194,16 @@ type DatasetScanFilter = {
   matchAnyEquals: readonly Readonly<Record<string, string>>[];
 };
 
+const EMPTY_EQUALS: Readonly<Record<string, string>> = Object.freeze({});
+const EMPTY_MATCH_ANY: readonly Readonly<Record<string, string>>[] = Object.freeze([]);
+const EMPTY_FOLDED_EQUALS: readonly (readonly [string, string])[] = Object.freeze([]);
+const EMPTY_FOLDED_MATCH_ANY: readonly (readonly (readonly [string, string])[])[] = Object.freeze([]);
+
 function normalizeEquals(
   value: DatasetSelectorInput["equals"],
   headers: readonly string[],
 ): Readonly<Record<string, string>> {
-  if (value === undefined) return {};
+  if (value === undefined) return EMPTY_EQUALS;
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
     throw new IntegratedQueryError("Il parametro equals non è valido.");
   }
@@ -215,18 +231,38 @@ function normalizeMatchAnyEquals(
   value: DatasetSelectorInput["matchAnyEquals"],
   headers: readonly string[],
 ): readonly Readonly<Record<string, string>>[] {
-  if (value === undefined) return [];
+  if (value === undefined) return EMPTY_MATCH_ANY;
   if (!Array.isArray(value) || value.length === 0) {
     throw new IntegratedQueryError("Il parametro matchAnyEquals non è valido.");
   }
   return value.map((entry) => normalizeEquals(entry, headers));
 }
 
+const pureQueryCursorHashCache = new ArtifactCache<string>(128, 32 * 1024);
+const pureQueryEncodedCursorCache = new ArtifactCache<string>(128, 64 * 1024);
+
 function cursorFilterSha256(filter: DatasetScanFilter): string {
+  if (
+    filter.matchAnyEquals.length === 0 &&
+    (filter.equals === EMPTY_EQUALS || Object.keys(filter.equals).length === 0)
+  ) {
+    const folded = filter.q?.toLowerCase() ?? null;
+    const key = folded === null ? "\0" : `q:${folded}`;
+    let cached = pureQueryCursorHashCache.get(key);
+    if (cached === undefined) {
+      cached = sha256Hex(canonicalJson({
+        equals: filter.equals,
+        matchAnyEquals: filter.matchAnyEquals,
+        q: folded,
+      }));
+      pureQueryCursorHashCache.set(key, cached, key.length + 64);
+    }
+    return cached;
+  }
   return sha256Hex(canonicalJson({
     equals: filter.equals,
     matchAnyEquals: filter.matchAnyEquals,
-    q: filter.q?.toLocaleLowerCase("it-IT") ?? null,
+    q: filter.q?.toLowerCase() ?? null,
   }));
 }
 
@@ -236,6 +272,25 @@ function encodeDatasetCursor(
   filter: DatasetScanFilter,
   nextSourceRow: number,
 ): string {
+  const isPureQ =
+    filter.matchAnyEquals.length === 0 &&
+    (filter.equals === EMPTY_EQUALS || Object.keys(filter.equals).length === 0);
+  if (isPureQ) {
+    const folded = filter.q?.toLowerCase() ?? null;
+    const cacheKey = JSON.stringify([dataset.id, releaseSetSha256, folded, nextSourceRow]);
+    let cached = pureQueryEncodedCursorCache.get(cacheKey);
+    if (cached !== undefined) return cached;
+    const payload: IntegratedCursorPayload = {
+      datasetId: dataset.id,
+      nextSourceRow,
+      querySha256: cursorFilterSha256(filter),
+      releaseSetSha256,
+      v: 2,
+    };
+    cached = Buffer.from(canonicalJson(payload), "utf8").toString("base64url");
+    pureQueryEncodedCursorCache.set(cacheKey, cached, cached.length + 64);
+    return cached;
+  }
   const payload: IntegratedCursorPayload = {
     datasetId: dataset.id,
     nextSourceRow,
@@ -353,8 +408,12 @@ function publicTitle(dataset: IntegratedDatasetCatalogEntry): string {
   return PUBLIC_DATASET_TITLES[dataset.id] ?? dataset.title;
 }
 
+const metadataCache = new WeakMap<IntegratedDatasetCatalogEntry, IntegratedDatasetMetadata>();
+
 function publicMetadata(dataset: IntegratedDatasetCatalogEntry): IntegratedDatasetMetadata {
-  return {
+  let cached = metadataCache.get(dataset);
+  if (cached) return cached;
+  cached = {
     id: dataset.id,
     title: publicTitle(dataset),
     domain: dataset.domain,
@@ -373,33 +432,53 @@ function publicMetadata(dataset: IntegratedDatasetCatalogEntry): IntegratedDatas
     publicationNote: publicationNote(dataset),
     reuseNote: reuseNote(dataset),
   };
+  metadataCache.set(dataset, cached);
+  return cached;
 }
 
+const EMPTY_INT32 = new Int32Array(0);
+type ChunkMegaHaystack = Readonly<{ haystack: string; rowStarts: Int32Array }>;
+// Dedicated bounded caches for non-ASCII haystacks and pure-query hit lists so full corpus scans
+// cannot accumulate untracked retained memory inside validatedChunks.
+const chunkMegaHaystackCache = new ArtifactCache<ChunkMegaHaystack>(8, 4 * 1024 * 1024);
+const chunkQueryHitsCache = new ArtifactCache<Int32Array>(64, 512 * 1024);
+
 function rowContains(row: IntegratedPublicRow, foldedQuery: string): boolean {
-  return Object.values(row.cells).some(
-    (value) => value !== null && value.toLocaleLowerCase("it-IT").includes(foldedQuery),
-  );
+  const cells = row.cells;
+  for (const key in cells) {
+    if (!Object.hasOwn(cells, key)) continue;
+    const value = cells[key];
+    if (value !== null && value !== undefined && value.toLowerCase().includes(foldedQuery)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function rowMatchesEquals(
   row: IntegratedPublicRow,
   equals: readonly (readonly [string, string])[],
 ): boolean {
-  for (const [header, expected] of equals) {
-    const actual = row.cells[header];
+  for (let i = 0; i < equals.length; i += 1) {
+    const pair = equals[i]!;
+    const actual = row.cells[pair[0]];
     if (actual === null || actual === undefined) return false;
-    if (actual.toLocaleLowerCase("it-IT") !== expected) return false;
+    if (actual.toLowerCase() !== pair[1]) return false;
   }
   return true;
 }
 
 function prepareRowFilter(filter: DatasetScanFilter) {
   const foldEquals = (equals: Readonly<Record<string, string>>) =>
-    Object.entries(equals).map(([header, expected]) => [header, expected.toLocaleLowerCase("it-IT")] as const);
+    equals === EMPTY_EQUALS
+      ? EMPTY_FOLDED_EQUALS
+      : Object.entries(equals).map(([header, expected]) => [header, expected.toLowerCase()] as const);
   return {
-    q: filter.q?.toLocaleLowerCase("it-IT") ?? null,
+    q: filter.q?.toLowerCase() ?? null,
     equals: foldEquals(filter.equals),
-    matchAnyEquals: filter.matchAnyEquals.map(foldEquals),
+    matchAnyEquals: filter.matchAnyEquals.length === 0
+      ? EMPTY_FOLDED_MATCH_ANY
+      : filter.matchAnyEquals.map(foldEquals),
   };
 }
 
@@ -415,14 +494,183 @@ function rowMatchesFilter(row: IntegratedPublicRow, filter: ReturnType<typeof pr
   return rowContains(row, filter.q);
 }
 
+function ensureChunkMegaHaystack(handle: LoadedDatasetChunkHandle): ChunkMegaHaystack {
+  const cached = chunkMegaHaystackCache.get(handle.cacheKey);
+  if (cached !== undefined) return cached;
+
+  const count = handle.lineCount;
+  const rowStarts = new Int32Array(count + 1);
+  const parts = new Array<string>(count);
+  let offset = 0;
+
+  // Build directly from rawText slices when available so non-ASCII queries do not force
+  // full chunk row materialization and retain 1,000 parsed JS row objects.
+  const rawText = handle.rawText;
+  const lineOffsets = handle.lineOffsets;
+  if (rawText !== null && lineOffsets !== null) {
+    for (let i = 0; i < count; i += 1) {
+      rowStarts[i] = offset;
+      const row = parseValidatedPublicRowSlice<IntegratedPublicRow>(
+        rawText,
+        lineOffsets[i * 2]!,
+        lineOffsets[i * 2 + 1]!,
+      );
+      const cells = row.cells;
+      let rowStr = "";
+      let first = true;
+      for (const key in cells) {
+        if (!Object.hasOwn(cells, key)) continue;
+        const value = cells[key];
+        if (value === null || value === undefined) continue;
+        if (!first) rowStr += "\0";
+        rowStr += value.toLowerCase();
+        first = false;
+      }
+      parts[i] = rowStr;
+      offset += rowStr.length + 1;
+    }
+  } else {
+    const rows = handle.getRows();
+    for (let i = 0; i < count; i += 1) {
+      rowStarts[i] = offset;
+      const cells = rows[i]!.cells;
+      let rowStr = "";
+      let first = true;
+      for (const key in cells) {
+        if (!Object.hasOwn(cells, key)) continue;
+        const value = cells[key];
+        if (value === null || value === undefined) continue;
+        if (!first) rowStr += "\0";
+        rowStr += value.toLowerCase();
+        first = false;
+      }
+      parts[i] = rowStr;
+      offset += rowStr.length + 1;
+    }
+  }
+  rowStarts[count] = offset;
+  const haystack = parts.join("\x01");
+  const entry: ChunkMegaHaystack = { haystack, rowStarts };
+  chunkMegaHaystackCache.set(
+    handle.cacheKey,
+    entry,
+    haystack.length * 2 + rowStarts.byteLength + 128,
+  );
+  return entry;
+}
+
+function matchChunkPureQuery(handle: LoadedDatasetChunkHandle, foldedQuery: string): Int32Array {
+  const memo = handle.searchMemo;
+  const hitsKey = JSON.stringify([handle.cacheKey, foldedQuery]);
+  const cached = chunkQueryHitsCache.get(hitsKey);
+  if (cached !== undefined) return cached;
+
+  let hits: Int32Array;
+  const rawText = handle.rawText;
+  const lineOffsets = handle.lineOffsets;
+  if (
+    rawText !== null &&
+    lineOffsets !== null &&
+    isPrintableAsciiWithoutQuoteOrBackslash(foldedQuery)
+  ) {
+    if (memo.hasSpecialNonAsciiFold === null) {
+      memo.hasSpecialNonAsciiFold =
+        rawText.includes("\u0130") || rawText.includes("\u212a");
+    }
+    if (!memo.hasSpecialNonAsciiFold) {
+      const candidates = findAsciiCandidateRowsInChunkText(
+        rawText,
+        lineOffsets,
+        handle.lineCount,
+        foldedQuery,
+        0,
+        handle.lineCount,
+      );
+      if (candidates.length === 0) {
+        hits = EMPTY_INT32;
+      } else {
+        const verified: number[] = [];
+        for (let i = 0; i < candidates.length; i += 1) {
+          const rowIdx = candidates[i]!;
+          if (rowContains(handle.getRow(rowIdx), foldedQuery)) {
+            verified.push(rowIdx);
+          }
+        }
+        hits = verified.length === 0 ? EMPTY_INT32 : Int32Array.from(verified);
+      }
+      chunkQueryHitsCache.set(hitsKey, hits, hits.byteLength + hitsKey.length * 2 + 64);
+      return hits;
+    }
+  }
+
+  if (!foldedQuery.includes("\0") && !foldedQuery.includes("\x01")) {
+    const { haystack, rowStarts } = ensureChunkMegaHaystack(handle);
+    const count = handle.lineCount;
+    const matched: number[] = [];
+    let pos = 0;
+    let row = 0;
+    for (;;) {
+      const idx = haystack.indexOf(foldedQuery, pos);
+      if (idx < 0) break;
+      let lo = row;
+      let hi = count - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        if (rowStarts[mid + 1]! <= idx) lo = mid + 1;
+        else hi = mid;
+      }
+      matched.push(lo);
+      row = lo + 1;
+      if (row >= count) break;
+      pos = rowStarts[row]!;
+    }
+    hits = matched.length === 0 ? EMPTY_INT32 : Int32Array.from(matched);
+  } else {
+    const rows = handle.getRows();
+    const matched: number[] = [];
+    for (let i = 0; i < rows.length; i += 1) {
+      if (rowContains(rows[i]!, foldedQuery)) matched.push(i);
+    }
+    hits = matched.length === 0 ? EMPTY_INT32 : Int32Array.from(matched);
+  }
+
+  chunkQueryHitsCache.set(hitsKey, hits, hits.byteLength + hitsKey.length * 2 + 64);
+  return hits;
+}
+
+function lowerBoundInt32(arr: Int32Array, target: number): number {
+  let lo = 0;
+  let hi = arr.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (arr[mid]! < target) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+type IntegratedDataOverview = Readonly<{
+  complete: true;
+  generatedAt: string;
+  totals: IntegratedSourceBundle["catalog"]["totals"];
+  datasets: IntegratedDatasetMetadata[];
+}>;
+
+const overviewCache = new WeakMap<IntegratedSourceBundle, IntegratedDataOverview>();
+
 export async function getIntegratedDataOverview() {
   const bundle = await loadIntegratedSourceBundle();
-  return {
-    complete: bundle.release.complete,
-    generatedAt: bundle.catalog.generatedAt,
-    totals: bundle.catalog.totals,
-    datasets: bundle.catalog.datasets.map(publicMetadata),
-  } as const;
+  let cached = overviewCache.get(bundle);
+  if (!cached) {
+    cached = {
+      complete: bundle.release.complete,
+      generatedAt: bundle.catalog.generatedAt,
+      totals: bundle.catalog.totals,
+      datasets: bundle.catalog.datasets.map(publicMetadata),
+    } as const;
+    overviewCache.set(bundle, cached);
+  }
+  return cached;
 }
 
 const SORTED_PUBLIC_COLUMNS: Readonly<Record<string, string>> = {
@@ -442,13 +690,50 @@ export async function getIntegratedPublicDatasetMetadata(datasetId: string): Pro
   return metadata;
 }
 
+let sortedLookupModule: typeof import("@/lib/integrated-sorted-lookup") | null = null;
+let sortedLookupPromise: Promise<typeof import("@/lib/integrated-sorted-lookup")> | null = null;
+
+async function getSortedLookupModule() {
+  if (sortedLookupModule) return sortedLookupModule;
+  sortedLookupPromise ??= import("@/lib/integrated-sorted-lookup").then((mod) => {
+    sortedLookupModule = mod;
+    return mod;
+  });
+  return sortedLookupPromise;
+}
+
+/** Synchronous warm-path sorted dataset lookup for server callers. Returns null on cold miss. */
+export function trySelectIntegratedSortedDatasetRowsSync(
+  datasetId: string,
+  column: string,
+  key: string,
+  signal?: AbortSignal,
+  backendOverride?: string,
+) {
+  if (SORTED_PUBLIC_COLUMNS[datasetId] !== column) {
+    throw new IntegratedQueryError("Il dataset non ha un ordinamento verificato per questa colonna.");
+  }
+  if (sortedLookupModule === null) return null;
+  const bundle = getLoadedIntegratedSourceBundleSync();
+  if (bundle === null) return null;
+  const dataset = bundle.datasetsById.get(datasetId);
+  if (!dataset) throw new IntegratedDatasetNotFoundError(datasetId);
+  const metadata = publicMetadata(dataset);
+  if (!metadata.queryable) throw new IntegratedQueryError("Il dataset non espone righe pubbliche.");
+  const result = sortedLookupModule.trySelectSortedRowsSync(datasetId, column, key, signal, backendOverride);
+  if (result === null) return null;
+  return { ...result, dataset: metadata };
+}
+
 /** Only ETL-proven orderings may bypass a scan; rows still pass the release proof. */
 export async function selectIntegratedSortedDatasetRows(datasetId: string, column: string, key: string, signal?: AbortSignal) {
+  const syncHit = trySelectIntegratedSortedDatasetRowsSync(datasetId, column, key, signal);
+  if (syncHit !== null) return syncHit;
   if (SORTED_PUBLIC_COLUMNS[datasetId] !== column) {
     throw new IntegratedQueryError("Il dataset non ha un ordinamento verificato per questa colonna.");
   }
   const metadata = await getIntegratedPublicDatasetMetadata(datasetId);
-  const { selectSortedRows } = await import("@/lib/integrated-sorted-lookup");
+  const { selectSortedRows } = await getSortedLookupModule();
   const result = await selectSortedRows(datasetId, column, key, signal);
   return { ...result, dataset: metadata };
 }
@@ -463,14 +748,15 @@ export async function selectIntegratedDataset(
   }
   const q = normalizedQuery(input.q);
   const limit = boundedInteger(input.limit, "limit", INTEGRATED_DEFAULT_LIMIT, INTEGRATED_MAX_LIMIT, 1);
-  const bundle = await loadIntegratedSourceBundle();
+  const bundle = getLoadedIntegratedSourceBundleSync() ?? await loadIntegratedSourceBundle();
   const dataset = bundle.datasetsById.get(datasetId);
   if (!dataset) throw new IntegratedDatasetNotFoundError(datasetId);
   const metadata = publicMetadata(dataset);
   const equals = normalizeEquals(input.equals, dataset.headers);
   const matchAnyEquals = normalizeMatchAnyEquals(input.matchAnyEquals, dataset.headers);
   const filter: DatasetScanFilter = { q, equals, matchAnyEquals };
-  const hasStructuredFilter = Object.keys(equals).length > 0 || matchAnyEquals.length > 0;
+  const hasStructuredFilter =
+    (equals !== EMPTY_EQUALS && Object.keys(equals).length > 0) || matchAnyEquals.length > 0;
   const hasScanFilter = q !== null || hasStructuredFilter;
   const offsetProvided = input.offset !== undefined && input.offset !== null && input.offset !== "";
   const cursorProvided = input.cursor !== undefined && input.cursor !== null && input.cursor !== "";
@@ -527,32 +813,150 @@ export async function selectIntegratedDataset(
   // Prepare only this request's matcher; the original filter still binds cursors.
   const rowFilter = prepareRowFilter(filter);
 
+  // Preselect longest printable-ASCII `equals` value (if any) to skip non-matching chunks without parsing all rows.
+  let equalsPrefilter: string | null = null;
+  if (rowFilter.equals.length > 0) {
+    for (let i = 0; i < rowFilter.equals.length; i += 1) {
+      const val = rowFilter.equals[i]![1];
+      if (
+        isPrintableAsciiWithoutQuoteOrBackslash(val) &&
+        (equalsPrefilter === null || val.length > equalsPrefilter.length)
+      ) {
+        equalsPrefilter = val;
+      }
+    }
+  }
+
+  const scanBackend = process.env.DVNS_BUILD_DATA_BACKEND ?? process.env.DVNS_DATA_BACKEND ?? "filesystem";
   scan: while (nextSourceRow <= dataset.publicRows && selected.length < limit) {
     const ordinal = Math.floor((nextSourceRow - 1) / INTEGRATED_ROW_CHUNK_ROWS);
     if (hasScanFilter && loadedChunks >= maxSearchChunks) break;
-    const chunk = await loadIntegratedDatasetChunk(bundle, dataset, ordinal, input.signal);
+    const handle =
+      tryGetCachedDatasetChunkHandleSync(bundle, dataset, ordinal, input.signal, scanBackend) ??
+      await loadIntegratedDatasetChunkHandle(bundle, dataset, ordinal, input.signal);
     loadedChunks += 1;
-    loadedRawBytes += chunk.uncompressedBytes;
+    loadedRawBytes += handle.uncompressedBytes;
     if (
-      chunk.uncompressedBytes > INTEGRATED_ROW_CHUNK_MAX_RAW_BYTES ||
+      handle.uncompressedBytes > INTEGRATED_ROW_CHUNK_MAX_RAW_BYTES ||
       (!hasStructuredFilter && loadedRawBytes > INTEGRATED_MAX_SEARCH_RAW_BYTES)
     ) {
       throw new Error(`Budget di decompressione superato per ${dataset.id}.`);
     }
     const chunkFirstSourceRow = ordinal * INTEGRATED_ROW_CHUNK_ROWS + 1;
     const startIndex = nextSourceRow - chunkFirstSourceRow;
-    for (let index = startIndex; index < chunk.rows.length; index += 1) {
-      if (hasScanFilter && scannedRows >= maxSearchRows) break scan;
-      const row = chunk.rows[index];
+    const lineCount = handle.lineCount;
+
+    if (!hasScanFilter) {
+      for (let index = startIndex; index < lineCount; index += 1) {
+        const row = handle.getRow(index);
+        if (!row || row.sourceRow !== nextSourceRow) {
+          throw new Error(`Ordine chunk divergente durante la lettura di ${dataset.id}.`);
+        }
+        scannedRows += 1;
+        scanEndSourceRow = row.sourceRow;
+        nextSourceRow = row.sourceRow + 1;
+        selected.push(row);
+        if (selected.length >= limit) break scan;
+      }
+      continue;
+    }
+
+    const remainingRowBudget = Number.isFinite(maxSearchRows)
+      ? Math.max(0, maxSearchRows - scannedRows)
+      : lineCount;
+    const maxRowEnd = Math.min(lineCount, startIndex + remainingRowBudget);
+    if (startIndex >= maxRowEnd) {
+      if (scannedRows >= maxSearchRows) break scan;
+      continue;
+    }
+
+    if (!hasStructuredFilter && rowFilter.q !== null) {
+      // Pure free-text query fast path (zero per-cell toLocaleLowerCase, zero parsing of non-matching rows).
+      if (handle.rawText === null) {
+        const rows = handle.getRows();
+        for (let i = startIndex; i < maxRowEnd; i += 1) {
+          if (rows[i]?.sourceRow !== chunkFirstSourceRow + i) {
+            throw new Error(`Ordine chunk divergente durante la lettura di ${dataset.id}.`);
+          }
+        }
+      }
+      const hits = matchChunkPureQuery(handle, rowFilter.q);
+      let hIdx = lowerBoundInt32(hits, startIndex);
+      while (hIdx < hits.length) {
+        const rowIdx = hits[hIdx]!;
+        if (rowIdx >= maxRowEnd) break;
+        const row = handle.getRow(rowIdx);
+        if (!row || row.sourceRow !== chunkFirstSourceRow + rowIdx) {
+          throw new Error(`Ordine chunk divergente durante la lettura di ${dataset.id}.`);
+        }
+        selected.push(row);
+        if (selected.length >= limit) {
+          scannedRows += rowIdx - startIndex + 1;
+          scanEndSourceRow = row.sourceRow;
+          nextSourceRow = row.sourceRow + 1;
+          break scan;
+        }
+        hIdx += 1;
+      }
+      scannedRows += maxRowEnd - startIndex;
+      scanEndSourceRow = chunkFirstSourceRow + maxRowEnd - 1;
+      nextSourceRow = scanEndSourceRow + 1;
+      if (scannedRows >= maxSearchRows) break scan;
+      continue;
+    }
+
+    // Structured filter with optional rawText ASCII prefilter on `equals`.
+    if (equalsPrefilter !== null && handle.rawText !== null && handle.lineOffsets !== null) {
+      if (handle.searchMemo.hasSpecialNonAsciiFold === null) {
+        handle.searchMemo.hasSpecialNonAsciiFold =
+          handle.rawText.includes("\u0130") || handle.rawText.includes("\u212a");
+      }
+      if (!handle.searchMemo.hasSpecialNonAsciiFold) {
+        const candidates = findAsciiCandidateRowsInChunkText(
+          handle.rawText,
+          handle.lineOffsets,
+          lineCount,
+          equalsPrefilter,
+          startIndex,
+          maxRowEnd,
+        );
+        for (let c = 0; c < candidates.length; c += 1) {
+          const rowIdx = candidates[c]!;
+          const row = handle.getRow(rowIdx);
+          if (!row || row.sourceRow !== chunkFirstSourceRow + rowIdx) {
+            throw new Error(`Ordine chunk divergente durante la lettura di ${dataset.id}.`);
+          }
+          if (rowMatchesFilter(row, rowFilter)) {
+            selected.push(row);
+            if (selected.length >= limit) {
+              scannedRows += rowIdx - startIndex + 1;
+              scanEndSourceRow = row.sourceRow;
+              nextSourceRow = row.sourceRow + 1;
+              break scan;
+            }
+          }
+        }
+        scannedRows += maxRowEnd - startIndex;
+        scanEndSourceRow = chunkFirstSourceRow + maxRowEnd - 1;
+        nextSourceRow = scanEndSourceRow + 1;
+        if (scannedRows >= maxSearchRows) break scan;
+        continue;
+      }
+    }
+
+    const chunkRows = handle.getRows();
+    for (let index = startIndex; index < maxRowEnd; index += 1) {
+      const row = chunkRows[index];
       if (!row || row.sourceRow !== nextSourceRow) {
         throw new Error(`Ordine chunk divergente durante la lettura di ${dataset.id}.`);
       }
       scannedRows += 1;
       scanEndSourceRow = row.sourceRow;
       nextSourceRow = row.sourceRow + 1;
-      if (!hasScanFilter || rowMatchesFilter(row, rowFilter)) selected.push(row);
+      if (rowMatchesFilter(row, rowFilter)) selected.push(row);
       if (selected.length >= limit) break scan;
     }
+    if (scannedRows >= maxSearchRows) break scan;
   }
   const exhausted = nextSourceRow > dataset.publicRows;
   const nextCursor = exhausted
@@ -611,30 +1015,149 @@ export async function selectAllIntegratedDatasetRows(
   const rowFilter = prepareRowFilter({ q, equals: {}, matchAnyEquals: [] });
   let nextSourceRow = 1;
   for (let ordinal = 0; nextSourceRow <= dataset.publicRows; ordinal += 1) {
-    const chunk = await loadIntegratedDatasetChunk(bundle, dataset, ordinal, signal);
-    if (chunk.uncompressedBytes > INTEGRATED_ROW_CHUNK_MAX_RAW_BYTES) {
+    const handle = await loadIntegratedDatasetChunkHandle(bundle, dataset, ordinal, signal);
+    if (handle.uncompressedBytes > INTEGRATED_ROW_CHUNK_MAX_RAW_BYTES) {
       throw new Error(`Budget di decompressione superato per ${dataset.id}.`);
     }
-    if (chunk.rows.length === 0) throw new Error(`Chunk vuoto durante la lettura di ${dataset.id}.`);
-    for (const row of chunk.rows) {
-      if (row.sourceRow !== nextSourceRow) {
+    if (handle.lineCount === 0) throw new Error(`Chunk vuoto durante la lettura di ${dataset.id}.`);
+    const chunkFirstSourceRow = ordinal * INTEGRATED_ROW_CHUNK_ROWS + 1;
+    if (q === null) {
+      const chunkRows = handle.getRows();
+      for (let i = 0; i < chunkRows.length; i += 1) {
+        const row = chunkRows[i]!;
+        if (row.sourceRow !== nextSourceRow) {
+          throw new Error(`Ordine chunk divergente durante la lettura di ${dataset.id}.`);
+        }
+        nextSourceRow += 1;
+        rows.push(row);
+      }
+    } else {
+      if (nextSourceRow !== chunkFirstSourceRow) {
         throw new Error(`Ordine chunk divergente durante la lettura di ${dataset.id}.`);
       }
-      nextSourceRow += 1;
-      if (q === null || rowMatchesFilter(row, rowFilter)) rows.push(row);
+      if (handle.rawText === null) {
+        const chunkRows = handle.getRows();
+        for (let i = 0; i < chunkRows.length; i += 1) {
+          if (chunkRows[i]?.sourceRow !== chunkFirstSourceRow + i) {
+            throw new Error(`Ordine chunk divergente durante la lettura di ${dataset.id}.`);
+          }
+        }
+      }
+      const hits = matchChunkPureQuery(handle, rowFilter.q!);
+      for (let h = 0; h < hits.length; h += 1) {
+        rows.push(handle.getRow(hits[h]!));
+      }
+      nextSourceRow += handle.lineCount;
     }
   }
   return { dataset: metadata, query: q, rows };
 }
 
 function sourceContains(source: PublicSourceCatalogEntry, foldedQuery: string): boolean {
-  return [
-    source.id,
-    source.classification,
-    source.disposition,
-    source.publicValue,
-    ...source.reasonCodes,
-  ].some((value) => value?.toLocaleLowerCase("it-IT").includes(foldedQuery));
+  if (source.id.includes(foldedQuery)) return true;
+  if (source.classification.includes(foldedQuery)) return true;
+  if (source.disposition.includes(foldedQuery)) return true;
+  if (source.publicValue !== null && source.publicValue.toLowerCase().includes(foldedQuery)) return true;
+  for (let i = 0; i < source.reasonCodes.length; i += 1) {
+    if (source.reasonCodes[i]!.toLowerCase().includes(foldedQuery)) return true;
+  }
+  return false;
+}
+
+type SourceCatalogIndex = {
+  readonly count: number;
+  readonly publishedSources: readonly PublicSourceCatalogEntry[];
+  readonly quarantinedSources: readonly PublicSourceCatalogEntry[];
+  readonly publishedMask: Uint8Array;
+  readonly quarantinedMask: Uint8Array;
+  /** Flat '\x01'-delimited lowercased haystacks ('\0' between fields) for SIMD indexOf. */
+  readonly megaHaystack: string;
+  readonly rowStarts: Int32Array;
+  readonly queryCache: ArtifactCache<Int32Array>;
+};
+
+const sourceCatalogIndexCache = new WeakMap<IntegratedSourceBundle, SourceCatalogIndex>();
+
+function getSourceCatalogIndex(bundle: IntegratedSourceBundle): SourceCatalogIndex {
+  let cached = sourceCatalogIndexCache.get(bundle);
+  if (cached) return cached;
+  const sources = bundle.sources;
+  const count = sources.length;
+  const publishedSources: PublicSourceCatalogEntry[] = [];
+  const quarantinedSources: PublicSourceCatalogEntry[] = [];
+  const publishedMask = new Uint8Array(count);
+  const quarantinedMask = new Uint8Array(count);
+  const parts = new Array<string>(count);
+  const rowStarts = new Int32Array(count + 1);
+  let offset = 0;
+
+  for (let i = 0; i < count; i += 1) {
+    const source = sources[i]!;
+    if (source.disposition === "published") {
+      publishedSources.push(source);
+      publishedMask[i] = 1;
+    } else {
+      quarantinedSources.push(source);
+      quarantinedMask[i] = 1;
+    }
+    rowStarts[i] = offset;
+    // id, classification, disposition and reasonCodes are strictly lowercase ASCII.
+    let haystack = `${source.id}\0${source.classification}\0${source.disposition}`;
+    if (source.publicValue !== null) {
+      haystack += `\0${source.publicValue.toLowerCase()}`;
+    }
+    const reasons = source.reasonCodes;
+    for (let r = 0; r < reasons.length; r += 1) {
+      haystack += `\0${reasons[r]}`;
+    }
+    parts[i] = haystack;
+    offset += haystack.length + 1;
+  }
+  rowStarts[count] = offset;
+
+  cached = {
+    count,
+    publishedSources,
+    quarantinedSources,
+    publishedMask,
+    quarantinedMask,
+    megaHaystack: parts.join("\x01"),
+    rowStarts,
+    queryCache: new ArtifactCache<Int32Array>(128, 4 * 1024 * 1024),
+  };
+  sourceCatalogIndexCache.set(bundle, cached);
+  return cached;
+}
+
+function searchSourceCatalogMegaHaystack(
+  index: SourceCatalogIndex,
+  foldedQuery: string,
+  mask: Uint8Array | undefined,
+): Int32Array {
+  const haystack = index.megaHaystack;
+  const rowStarts = index.rowStarts;
+  const count = index.count;
+  const matched: number[] = [];
+  let pos = 0;
+  let row = 0;
+  for (;;) {
+    const hit = haystack.indexOf(foldedQuery, pos);
+    if (hit < 0) break;
+    let lo = row;
+    let hi = count - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (rowStarts[mid + 1]! <= hit) lo = mid + 1;
+      else hi = mid;
+    }
+    if (mask === undefined || mask[lo] === 1) {
+      matched.push(lo);
+    }
+    row = lo + 1;
+    if (row >= count) break;
+    pos = rowStarts[row]!;
+  }
+  return matched.length === 0 ? EMPTY_INT32 : Int32Array.from(matched);
 }
 
 /** Sole source-identity selector used by both pages and APIs. */
@@ -654,24 +1177,76 @@ export async function selectPublicSourceCatalog(
   const limit = boundedInteger(input.limit, "limit", INTEGRATED_DEFAULT_LIMIT, INTEGRATED_MAX_LIMIT, 1);
   const offset = boundedInteger(input.offset, "offset", 0, INTEGRATED_MAX_SOURCE_OFFSET);
   const bundle = await loadIntegratedSourceBundle();
-  const foldedQuery = q?.toLocaleLowerCase("it-IT") ?? null;
-  const matching = bundle.sources.filter(
-    (source) =>
-      (disposition === null || source.disposition === disposition) &&
-      (foldedQuery === null || sourceContains(source, foldedQuery)),
-  );
+  const foldedQuery = q?.toLowerCase() ?? null;
+  const index = getSourceCatalogIndex(bundle);
+
+  if (foldedQuery === null) {
+    const list =
+      disposition === "published"
+        ? index.publishedSources
+        : disposition === "quarantined"
+          ? index.quarantinedSources
+          : bundle.sources;
+    return {
+      query: q,
+      disposition,
+      limit,
+      offset,
+      matchedSources: list.length,
+      sources: list.slice(offset, offset + limit),
+    };
+  }
+
+  if (foldedQuery.includes("\0") || foldedQuery.includes("\x01")) {
+    const matching = bundle.sources.filter(
+      (source) =>
+        (disposition === null || source.disposition === disposition) &&
+        sourceContains(source, foldedQuery),
+    );
+    return {
+      query: q,
+      disposition,
+      limit,
+      offset,
+      matchedSources: matching.length,
+      sources: matching.slice(offset, offset + limit),
+    };
+  }
+
+  const cacheKey = `${disposition ?? ""}\0${foldedQuery}`;
+  let matchedIds = index.queryCache.get(cacheKey);
+  if (matchedIds === undefined) {
+    const mask =
+      disposition === "published"
+        ? index.publishedMask
+        : disposition === "quarantined"
+          ? index.quarantinedMask
+          : undefined;
+    matchedIds = searchSourceCatalogMegaHaystack(index, foldedQuery, mask);
+    index.queryCache.set(cacheKey, matchedIds, matchedIds.byteLength + 64);
+  }
+
+  const matchedCount = matchedIds.length;
+  const end = Math.min(offset + limit, matchedCount);
+  const pageLen = end > offset ? end - offset : 0;
+  const page = new Array<PublicSourceCatalogEntry>(pageLen);
+  const allSources = bundle.sources;
+  for (let i = 0; i < pageLen; i += 1) {
+    page[i] = allSources[matchedIds[offset + i]!]!;
+  }
   return {
     query: q,
     disposition,
     limit,
     offset,
-    matchedSources: matching.length,
-    sources: matching.slice(offset, offset + limit),
+    matchedSources: matchedCount,
+    sources: page,
   };
 }
 
-export async function getIntegratedSourceCoverage() {
-  const bundle = await loadIntegratedSourceBundle();
+const coverageCache = new WeakMap<IntegratedSourceBundle, ReturnType<typeof buildSourceCoverage>>();
+
+function buildSourceCoverage(bundle: IntegratedSourceBundle) {
   return {
     complete: bundle.release.complete,
     releaseSetSha256: bundle.release.releaseSetSha256,
@@ -699,6 +1274,16 @@ export async function getIntegratedSourceCoverage() {
       entries: bundle.catalog.datasets.map(publicMetadata),
     },
   } as const;
+}
+
+export async function getIntegratedSourceCoverage() {
+  const bundle = await loadIntegratedSourceBundle();
+  let cached = coverageCache.get(bundle);
+  if (!cached) {
+    cached = buildSourceCoverage(bundle);
+    coverageCache.set(bundle, cached);
+  }
+  return cached;
 }
 
 export type PnrrProjectSelectorInput = Partial<Record<import("@/lib/pnrr-projects-index").PnrrFilter | "limit" | "cursor", unknown>> & { signal?: AbortSignal };

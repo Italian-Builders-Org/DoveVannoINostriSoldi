@@ -126,10 +126,11 @@ export default async function EntiPage({ searchParams }: PageProps) {
   let centralAdministrations: IpaSearchResult | null = null;
   let upstreamError = false;
 
-  const [statsResult, distributionResult, centralResult] = await Promise.allSettled([
+  const [statsResult, distributionResult, centralResult, searchResult] = await Promise.allSettled([
     getIpaRegistryStats(signal),
     getIpaTypeDistribution(8, { signal }),
     getIpaCentralAdministrations(signal),
+    canSearch ? searchIpaEntities({ query, limit: 30, signal }) : Promise.resolve(null),
   ]);
 
   if (statsResult.status === "fulfilled") {
@@ -154,10 +155,10 @@ export default async function EntiPage({ searchParams }: PageProps) {
   }
 
   if (canSearch) {
-    try {
-      result = await searchIpaEntities({ query, limit: 30, signal });
+    if (searchResult.status === "fulfilled") {
+      result = searchResult.value;
       upstreamError = false;
-    } catch {
+    } else {
       upstreamError = true;
     }
   }

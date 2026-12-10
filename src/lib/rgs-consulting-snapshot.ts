@@ -1,7 +1,7 @@
 import "server-only";
 
-import { createHash } from "node:crypto";
-import rawSnapshot from "@/data/generated/rgs-consulting-payments-2024-2025.json";
+import { join } from "node:path";
+import { readJsonSnapshotWithDigest } from "@/lib/data/read-json-snapshot";
 import {
   validateRgsConsultingSnapshot,
   type RgsConsultingRow,
@@ -12,21 +12,20 @@ const ARTIFACT_INTEGRITY = Object.freeze({
   sha256: "5997f6c02b1e83bd9a8ab9974b0cf0573584b48fc72b8b69633218c3df5e5650",
 });
 
-const serializedSnapshot = `${JSON.stringify(rawSnapshot)}\n`;
-const actualArtifactIntegrity = {
-  bytes: Buffer.byteLength(serializedSnapshot, "utf8"),
-  sha256: createHash("sha256").update(serializedSnapshot, "utf8").digest("hex"),
-};
+const rawArtifact = readJsonSnapshotWithDigest(
+  join(process.cwd(), "src/data/generated/rgs-consulting-payments-2024-2025.json"),
+  4 * 1024 * 1024,
+);
 if (
-  actualArtifactIntegrity.bytes !== ARTIFACT_INTEGRITY.bytes ||
-  actualArtifactIntegrity.sha256 !== ARTIFACT_INTEGRITY.sha256
+  rawArtifact.bytes !== ARTIFACT_INTEGRITY.bytes ||
+  rawArtifact.sha256 !== ARTIFACT_INTEGRITY.sha256
 ) {
   throw new Error(
-    `Artefatto RGS consulenze non riconosciuto: ${actualArtifactIntegrity.bytes} byte / ${actualArtifactIntegrity.sha256}`,
+    `Artefatto RGS consulenze non riconosciuto: ${rawArtifact.bytes} byte / ${rawArtifact.sha256}`,
   );
 }
 
-export const rgsConsultingSnapshot = validateRgsConsultingSnapshot(rawSnapshot);
+export const rgsConsultingSnapshot = validateRgsConsultingSnapshot(rawArtifact.value);
 export const rgsConsultingAdministrations = Object.freeze(
   [...new Set(rgsConsultingSnapshot.rows.map((row) => row.administration))]
     .sort((left, right) => left.localeCompare(right, "it")),

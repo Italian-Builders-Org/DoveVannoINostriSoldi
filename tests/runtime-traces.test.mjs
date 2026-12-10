@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
 import test from "node:test";
-import { checkTrace } from "../scripts/ci/check-runtime-traces.mjs";
+import { checkTrace, deriveSnapshotTraceRequirements } from "../scripts/ci/check-runtime-traces.mjs";
 import nextConfig from "../next.config.ts";
 
 const require = createRequire(import.meta.url);
@@ -188,4 +188,57 @@ test("runtime package guard rejects childcare in nonconsumer entity routes and r
       assert.throws(() => checkTrace(root, manifest), /traces unrelated files/, route);
     }
   }
+});
+
+test("next.config.ts exact includes avoid cross-route contains:true leaks and cover sitemap", () => {
+  assert.equal(explicitRuntimeFile("sitemap.xml", "src/data/generated/government-scorecard.json"), true);
+  assert.equal(explicitRuntimeFile("sitemap.xml", "src/data/generated/government-scorecard-page.json"), true);
+  for (const route of ["appalti", "appalti/operatori", "appalti/operatori/[ref]", "api/appalti/consip"]) {
+    for (const leaked of [
+      "src/data/generated/education-atlas-snapshot.json",
+      "src/data/generated/company-atlas-snapshot.json",
+      "src/data/generated/parliament-overview.json",
+      "src/data/generated/openbdap-budget-law-missions.json",
+      "src/data/generated/siope-municipal.json",
+    ]) {
+      assert.equal(explicitRuntimeFile(route, leaked), false, `${route} must not inherit ${leaked}`);
+    }
+  }
+  assert.equal(explicitRuntimeFile("api/territori/irpef", "src/data/generated/mef-irpef-2024.data.json"), true);
+  assert.equal(explicitRuntimeFile("api/territori/irpef-dettaglio", "src/data/generated/mef-irpef-2024.data.json"), false);
+  assert.equal(explicitRuntimeFile("api/spese/opencivitas-2019", "src/data/generated/opencivitas-2019.json"), true);
+  assert.equal(explicitRuntimeFile("api/spese/opencivitas-2019-amministrazione", "src/data/generated/opencivitas-2019.json"), false);
+  assert.equal(explicitRuntimeFile("api/spese/opencivitas-2021", "src/data/generated/opencivitas-2021.json"), true);
+  assert.equal(explicitRuntimeFile("api/spese/opencivitas-2021-amministrazione", "src/data/generated/opencivitas-2021.json"), false);
+  assert.equal(explicitRuntimeFile("istruzione", "src/data/generated/education-atlas-snapshot.json"), true);
+  assert.equal(explicitRuntimeFile("istruzione/universita-ricerca", "src/data/generated/education-atlas-snapshot.json"), false);
+  assert.equal(explicitRuntimeFile("poverta", "src/data/generated/istat-poverta-assoluta-2014-2024.data.json"), true);
+  assert.equal(explicitRuntimeFile("api/territori/poverta-regioni", "src/data/generated/istat-poverta-assoluta-2014-2024.data.json"), false);
+});
+
+test("deriveSnapshotTraceRequirements resolves transitive disk snapshots including sitemap", (t) => {
+  const realDerived = deriveSnapshotTraceRequirements(process.cwd());
+  assert.ok(realDerived.size >= 50, `expected >= 50 routes, got ${realDerived.size}`);
+  assert.deepEqual(realDerived.get("sitemap.xml/route.js.nft.json"), [
+    "src/data/generated/government-scorecard-page.json",
+    "src/data/generated/government-scorecard.json",
+  ]);
+  // Synthetic repo verifying both literal paths and imported contract path constants.
+  const root = mkdtempSync(join(tmpdir(), "dvns-derive-trace-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const write = (rel, content) => {
+    const full = join(root, rel);
+    mkdirSync(dirname(full), { recursive: true });
+    writeFileSync(full, content);
+  };
+  write("src/data/generated/alpha.json", "{}");
+  write("src/data/generated/beta.json", "{}");
+  write("src/lib/contract.ts", 'export const BETA_PATH = "src/data/generated/beta.json";\n');
+  write("src/lib/loader.ts", 'import { BETA_PATH } from "./contract";\nexport function load() { readCachedJsonSnapshot("k", "src/data/generated/alpha.json", 10, (x) => x); readJsonSnapshot(BETA_PATH, 10); }\n');
+  write("src/app/demo/page.tsx", 'import { load } from "@/lib/loader";\nexport default function Page() { return load(); }\n');
+  const derived = deriveSnapshotTraceRequirements(root);
+  assert.deepEqual(derived.get("demo/page.js.nft.json"), [
+    "src/data/generated/alpha.json",
+    "src/data/generated/beta.json",
+  ]);
 });

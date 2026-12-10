@@ -1,5 +1,11 @@
-import rawData from "@/data/generated/masaf-logistica-mercati.data.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import rawMeta from "@/data/generated/masaf-logistica-mercati.meta.json";
+
+const rawData = readJsonSnapshot(
+  join(process.cwd(), "src/data/generated/masaf-logistica-mercati.data.json"),
+  2 * 1024 * 1024,
+);
 
 export type MasafMercatiStato = "in-graduatoria" | "concessione-pubblicata";
 

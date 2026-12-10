@@ -1,6 +1,13 @@
 import { createHash } from "node:crypto";
+import { join } from "node:path";
 import { z } from "zod";
-import sourceLock from "../../../scripts/etl/specs/istat-bes-paesaggio-2004-2023.source.json";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
+import type { IstatBesSourceLock } from "@/lib/data/istat-source-lock-types";
+
+const sourceLock = readJsonSnapshot(
+  join(process.cwd(), "scripts/etl/specs/istat-bes-paesaggio-2004-2023.source.json"),
+  1024 * 1024,
+) as IstatBesSourceLock;
 
 function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;

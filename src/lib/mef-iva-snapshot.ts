@@ -1,9 +1,14 @@
 import "server-only";
 
-import dataArtifact from "@/data/generated/mef-iva-2024-2025.data.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import metadataArtifact from "@/data/generated/mef-iva-2024-2025.meta.json";
 import { validateMefIvaBundle } from "@/lib/data/mef-iva-contract";
 
+const dataArtifact = readJsonSnapshot(
+  join(process.cwd(), "src/data/generated/mef-iva-2024-2025.data.json"),
+  4 * 1024 * 1024,
+);
 const validated = validateMefIvaBundle(dataArtifact, metadataArtifact);
 export const mefIvaData = validated.data;
 export const mefIvaMetadata = validated.metadata;

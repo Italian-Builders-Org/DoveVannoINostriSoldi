@@ -3,6 +3,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { GeoJSONSource, Map as MapLibreMap, LngLatBoundsLike } from "maplibre-gl";
 import {
+  memo,
   useCallback,
   useEffect,
   useMemo,
@@ -165,6 +166,65 @@ function resolveColors(theme: Theme = getTheme()): { theme: Theme; palette: MapP
 
 const subscribeNoop = () => () => {};
 const serverTheme = (): Theme => "light";
+const IT_INT_FMT = new Intl.NumberFormat("it-IT");
+const IT_NUMERIC_COLLATOR = new Intl.Collator("it", { numeric: true });
+const ROME_CLOCK_FMT = new Intl.DateTimeFormat("it-IT", {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/Rome",
+});
+
+let desktopMedia: MediaQueryList | null = null;
+function getDesktopMedia(): MediaQueryList | null {
+  if (typeof window === "undefined") return null;
+  if (!desktopMedia) desktopMedia = window.matchMedia("(min-width: 900px)");
+  return desktopMedia;
+}
+function subscribeDesktop(cb: () => void) {
+  const media = getDesktopMedia();
+  if (!media) return () => {};
+  media.addEventListener("change", cb);
+  return () => media.removeEventListener("change", cb);
+}
+function getDesktopSnapshot(): boolean {
+  return getDesktopMedia()?.matches ?? true;
+}
+function getDesktopServerSnapshot(): boolean {
+  return true;
+}
+
+const stopRoutesCache = new WeakMap<RomaNetwork, Map<number, NetworkRoute[]>>();
+function getLinesAtStop(network: RomaNetwork, stopIndex: number): NetworkRoute[] {
+  let byStop = stopRoutesCache.get(network);
+  if (!byStop) {
+    const sets = new Map<number, Set<string>>();
+    for (let i = 0; i < network.patterns.length; i++) {
+      const pattern = network.patterns[i]!;
+      const stops = pattern.stops;
+      for (let j = 0; j < stops.length; j++) {
+        const idx = stops[j]!;
+        let set = sets.get(idx);
+        if (!set) {
+          set = new Set();
+          sets.set(idx, set);
+        }
+        set.add(pattern.routeId);
+      }
+    }
+    byStop = new Map();
+    for (const [idx, ids] of sets) {
+      const routes: NetworkRoute[] = [];
+      for (const id of ids) {
+        const route = network.routes.get(id);
+        if (route) routes.push(route);
+      }
+      routes.sort((a, b) => IT_NUMERIC_COLLATOR.compare(a.short, b.short));
+      byStop.set(idx, routes);
+    }
+    stopRoutesCache.set(network, byStop);
+  }
+  return byStop.get(stopIndex) ?? [];
+}
 
 function useNow(intervalMs: number) {
   const [now, setNow] = useState(() => Date.now());
@@ -190,10 +250,12 @@ function freshnessText(f: Freshness) {
 }
 
 function directionLabel(route: NetworkRoute, direction: number) {
-  const pattern = route.patterns
-    .filter((p) => p.direction === direction)
-    .sort((a, b) => b.trips - a.trips)[0];
-  return pattern ? displayName(pattern.headsign) : null;
+  let best: NetworkPattern | null = null;
+  for (let i = 0; i < route.patterns.length; i++) {
+    const p = route.patterns[i]!;
+    if (p.direction === direction && (!best || p.trips > best.trips)) best = p;
+  }
+  return best ? displayName(best.headsign) : null;
 }
 
 function routeTitle(route: NetworkRoute) {
@@ -309,16 +371,20 @@ async function loadCoverage(signal: AbortSignal, nowSeconds: number): Promise<Ro
   const yesterday = new Date(Date.parse(`${today}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
   const profiles: Record<string, string>[] = [];
   const dates: Record<string, number> = {};
-  for (const date of [yesterday, today]) {
-    const entry = index.dates[date];
-    if (!entry) continue;
-    profiles.push((await fetchVerified(entry.path, entry.sha256, entry.bytes, signal)) as Record<string, string>);
-    dates[date] = profiles.length - 1;
+  const entries = [yesterday, today]
+    .map((date) => ({ date, entry: index.dates[date] }))
+    .filter((item): item is { date: string; entry: { path: string; sha256: string; bytes: number } } => Boolean(item.entry));
+  const loaded = await Promise.all(
+    entries.map(({ entry }) => fetchVerified(entry.path, entry.sha256, entry.bytes, signal) as Promise<Record<string, string>>),
+  );
+  for (let i = 0; i < entries.length; i++) {
+    profiles.push(loaded[i]!);
+    dates[entries[i]!.date] = profiles.length - 1;
   }
   return { ...index, dates, profiles };
 }
 
-function LineBadge({ route, routeId, size = "md" }: { route: NetworkRoute | null; routeId?: string; size?: "sm" | "md" | "lg" }) {
+const LineBadge = memo(function LineBadge({ route, routeId, size = "md" }: { route: NetworkRoute | null; routeId?: string; size?: "sm" | "md" | "lg" }) {
   const text = route?.short ?? routeId ?? "?";
   return (
     <span
@@ -331,7 +397,7 @@ function LineBadge({ route, routeId, size = "md" }: { route: NetworkRoute | null
       {text}
     </span>
   );
-}
+});
 
 function FreshDot({ value }: { value: Freshness }) {
   return <span className={styles.freshDot} data-freshness={value} aria-hidden="true" />;
@@ -357,7 +423,11 @@ export function RomaLiveMap() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [userPosition, setUserPosition] = useState<[number, number] | null>(null);
   const [locating, setLocating] = useState<"idle" | "pending" | "denied" | "unavailable">("idle");
-  const [hovered, setHovered] = useState<{ id: string; x: number; y: number } | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const hoverPosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const tooltipRef = useRef<HTMLDivElement>(null);
+  const enrichedRef = useRef<Map<string, Enriched>>(new Map());
+  const appliedThemeRef = useRef<Theme | null>(null);
   const [copied, setCopied] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
   const pendingUrl = useRef<UrlSelection | null>(null);
@@ -537,6 +607,9 @@ export function RomaLiveMap() {
     }
     return out;
   }, [vehicles, network]);
+  useEffect(() => {
+    enrichedRef.current = enriched;
+  }, [enriched]);
 
   const active = useMemo(() => activeByRoute(vehicles), [vehicles]);
   const nowSeconds = now / 1000;
@@ -598,19 +671,30 @@ export function RomaLiveMap() {
   // Seconds elapsed since the arrivals snapshot, so ETAs count down between polls.
   const arrivalsElapsed = arrivalsView ? Math.max(0, Math.round(nowSeconds - arrivalsView.base)) : 0;
 
-  const stopArrivals = useMemo((): StopArrival[] => {
+  const rawStopArrivals = useMemo(() => {
     if (!selection.stopId || !arrivalsView) return [];
-    const out: StopArrival[] = [];
+    const out: { trip: CompactTrip; baseEta: number; delay: number | null }[] = [];
     for (const trip of arrivalsView.trips) {
       if (trip.c) continue;
       const i = trip.s.indexOf(selection.stopId);
       if (i < 0) continue;
-      const eta = trip.a[i]! - arrivalsElapsed;
-      if (eta < -60) continue;
-      out.push({ trip, eta, delay: trip.y[i] ?? null });
+      out.push({ trip, baseEta: trip.a[i]!, delay: trip.y[i] ?? null });
     }
-    return out.sort((a, b) => a.eta - b.eta).slice(0, 20);
-  }, [selection.stopId, arrivalsView, arrivalsElapsed]);
+    out.sort((a, b) => a.baseEta - b.baseEta);
+    return out;
+  }, [selection.stopId, arrivalsView]);
+
+  const stopArrivals = useMemo((): StopArrival[] => {
+    if (rawStopArrivals.length === 0) return [];
+    const out: StopArrival[] = [];
+    for (let i = 0; i < rawStopArrivals.length && out.length < 20; i++) {
+      const entry = rawStopArrivals[i]!;
+      const eta = entry.baseEta - arrivalsElapsed;
+      if (eta < -60) continue;
+      out.push({ trip: entry.trip, eta, delay: entry.delay });
+    }
+    return out;
+  }, [rawStopArrivals, arrivalsElapsed]);
 
   // Scheduled trips in progress now (bus lines only: trams/metro have no AVM feed).
   const minute = Math.floor(nowSeconds / 60);
@@ -641,9 +725,11 @@ export function RomaLiveMap() {
         maplibregl.setWorkerUrl(
           new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href,
         );
+        const initialTheme = getTheme();
+        appliedThemeRef.current = initialTheme;
         const instance = new maplibregl.Map({
           container: containerRef.current,
-          style: basemapStyle(getTheme()),
+          style: basemapStyle(initialTheme),
           center: ROMA_CENTER,
           zoom: 11.2,
           minZoom: 9,
@@ -856,6 +942,8 @@ export function RomaLiveMap() {
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
+    if (appliedThemeRef.current === theme) return;
+    appliedThemeRef.current = theme;
     for (const layer of basemapStyle(theme).layers) {
       if (!map.getLayer(layer.id) || !("paint" in layer) || !layer.paint) continue;
       for (const [key, value] of Object.entries(layer.paint)) {
@@ -1014,18 +1102,14 @@ export function RomaLiveMap() {
   }, [userPosition, mapReady]);
 
   useEffect(() => {
-    layerRef.current?.setHover(hovered?.id ?? null);
-  }, [hovered]);
+    layerRef.current?.setHover(hoveredId);
+  }, [hoveredId]);
 
   // ---- Camera ----
   const isDesktop = useSyncExternalStore(
-    (cb) => {
-      const media = window.matchMedia("(min-width: 900px)");
-      media.addEventListener("change", cb);
-      return () => media.removeEventListener("change", cb);
-    },
-    () => window.matchMedia("(min-width: 900px)").matches,
-    () => true,
+    subscribeDesktop,
+    getDesktopSnapshot,
+    getDesktopServerSnapshot,
   );
   const padding = useMemo(
     () =>
@@ -1087,19 +1171,24 @@ export function RomaLiveMap() {
     const onMove = (event: { point: { x: number; y: number } }) => {
       const id = layerRef.current?.hitTest(event.point.x, event.point.y) ?? null;
       canvas.style.cursor = id ? "pointer" : "";
-      setHovered((current) =>
-        id ? { id, x: event.point.x, y: event.point.y } : current === null ? current : null,
-      );
+      if (id) {
+        hoverPosRef.current = { x: event.point.x, y: event.point.y };
+        const el = tooltipRef.current;
+        if (el) {
+          el.style.transform = `translate(${Math.round(event.point.x + 14)}px, ${Math.round(event.point.y - 14)}px)`;
+        }
+      }
+      setHoveredId((current) => (current === id ? current : id));
     };
-    const onLeave = () => setHovered(null);
+    const onLeave = () => setHoveredId(null);
     const onClick = (event: { point: { x: number; y: number } }) => {
       const id = layerRef.current?.hitTest(event.point.x, event.point.y);
       if (!id) return;
-      const hit = enriched.get(id);
+      const hit = enrichedRef.current.get(id);
       setSelection({ routeId: hit?.vehicle.routeId ?? null, vehicleId: id, direction: null, stopId: null });
       setFollow(true);
       setSheetOpen(false);
-      setHovered(null);
+      setHoveredId(null);
     };
     map.on("mousemove", onMove);
     map.on("mouseout", onLeave);
@@ -1109,13 +1198,13 @@ export function RomaLiveMap() {
       map.off("mouseout", onLeave);
       map.off("click", onClick);
     };
-  }, [mapReady, enriched]);
+  }, [mapReady]);
 
   // ---- Actions ----
   const selectRoute = useCallback(
     (routeId: string) => {
       const route = network?.routes.get(routeId);
-      setHovered(null);
+      setHoveredId(null);
       setSelection({ routeId, vehicleId: null, direction: null, stopId: null });
       setQuery("");
       setSheetOpen(false);
@@ -1139,7 +1228,7 @@ export function RomaLiveMap() {
 
   const selectStop = useCallback(
     (stop: NetworkStop) => {
-      setHovered(null);
+      setHoveredId(null);
       setSelection({ routeId: null, vehicleId: null, direction: null, stopId: stop.id });
       setQuery("");
       setSheetOpen(false);
@@ -1225,32 +1314,36 @@ export function RomaLiveMap() {
   // A line number typed directly beats a stop name; headsign matches come last.
   const [directResults, headsignResults] = useMemo(() => {
     const q = normaliseQuery(query);
-    const direct = results.filter(
-      (r) => r.kind === "vehicle" || (q !== null && r.route.short.toUpperCase().startsWith(q)),
-    );
-    return [direct, results.filter((r) => !direct.includes(r))];
+    const direct: typeof results = [];
+    const headsign: typeof results = [];
+    for (let i = 0; i < results.length; i++) {
+      const r = results[i]!;
+      if (r.kind === "vehicle" || (q !== null && r.route.short.toUpperCase().startsWith(q))) {
+        direct.push(r);
+      } else {
+        headsign.push(r);
+      }
+    }
+    return [direct, headsign];
   }, [results, query]);
   const queryInvalid = query.trim() !== "" && normaliseQuery(query) === null && stopResults.length === 0;
 
   // Lines that serve a stop (any pattern), for the stop board header.
-  const linesAtStop = useMemo(() => {
-    if (!network || !selectedStop) return [];
-    const ids = new Set<string>();
-    for (const pattern of network.patterns) if (pattern.stops.includes(selectedStop.index)) ids.add(pattern.routeId);
-    return [...ids]
-      .map((id) => network.routes.get(id)!)
-      .sort((a, b) => a.short.localeCompare(b.short, "it", { numeric: true }));
-  }, [network, selectedStop]);
+  const linesAtStop = useMemo(
+    () => (network && selectedStop ? getLinesAtStop(network, selectedStop.index) : []),
+    [network, selectedStop],
+  );
 
   // Bus lines with scheduled trips running now but no vehicle in the feed.
   const coverageGaps = useMemo(() => {
     if (!scheduled || !network) return [];
-    return [...scheduled.byRoute]
-      .filter(([id, count]) => count >= 3 && (active.get(id) ?? 0) === 0)
-      .map(([id, count]) => ({ route: network.routes.get(id)!, count }))
-      .filter((g) => g.route)
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 16);
+    const gaps: { route: NetworkRoute; count: number }[] = [];
+    for (const [id, count] of scheduled.byRoute) {
+      if (count < 3 || (active.get(id) ?? 0) !== 0) continue;
+      const route = network.routes.get(id);
+      if (route) gaps.push({ route, count });
+    }
+    return gaps.sort((a, b) => b.count - a.count).slice(0, 16);
   }, [scheduled, network, active]);
   const busesInFeed = useMemo(() => {
     if (!network) return 0;
@@ -1261,47 +1354,54 @@ export function RomaLiveMap() {
 
   const routeVehicles = useMemo(() => {
     if (!selection.routeId) return [];
-    return [...enriched.values()]
-      .filter(
-        (e) =>
-          e.vehicle.routeId === selection.routeId &&
-          (selection.direction === null || e.vehicle.directionId === selection.direction),
-      )
-      .sort((a, b) => {
-        const da = a.vehicle.directionId ?? 9;
-        const db = b.vehicle.directionId ?? 9;
-        if (da !== db) return da - db;
-        const pa = a.match && network ? upcomingStops(network, a.match.pattern, a.vehicle).passed : 0;
-        const pb = b.match && network ? upcomingStops(network, b.match.pattern, b.vehicle).passed : 0;
-        return pb - pa;
-      });
+    const matched: { item: Enriched; dir: number; passed: number }[] = [];
+    for (const e of enriched.values()) {
+      if (
+        e.vehicle.routeId === selection.routeId &&
+        (selection.direction === null || e.vehicle.directionId === selection.direction)
+      ) {
+        matched.push({
+          item: e,
+          dir: e.vehicle.directionId ?? 9,
+          passed: e.match && network ? upcomingStops(network, e.match.pattern, e.vehicle).passed : 0,
+        });
+      }
+    }
+    matched.sort((a, b) => a.dir - b.dir || b.passed - a.passed);
+    return matched.map((m) => m.item);
   }, [enriched, selection.routeId, selection.direction, network]);
 
   const busiest = useMemo(() => {
     if (!network) return [];
-    return [...active.entries()]
-      .map(([id, count]) => ({ route: network.routes.get(id), count }))
-      .filter((r): r is { route: NetworkRoute; count: number } => Boolean(r.route))
-      .sort((a, b) => b.count - a.count || a.route.short.localeCompare(b.route.short, "it", { numeric: true }))
+    const list: { route: NetworkRoute; count: number }[] = [];
+    for (const [id, count] of active) {
+      const route = network.routes.get(id);
+      if (route) list.push({ route, count });
+    }
+    return list
+      .sort((a, b) => b.count - a.count || IT_NUMERIC_COLLATOR.compare(a.route.short, b.route.short))
       .slice(0, 12);
   }, [active, network]);
 
   const nearbyStops = useMemo(() => {
     if (!userPosition || !network) return [];
-    return network.stops
-      .map((stop) => ({ stop, distance: distanceMetres(userPosition, [stop.lon, stop.lat]) }))
-      .filter((e) => e.distance <= 500)
-      .sort((a, b) => a.distance - b.distance)
-      .slice(0, 5);
+    const out: { stop: NetworkStop; distance: number }[] = [];
+    for (let i = 0; i < network.stops.length; i++) {
+      const stop = network.stops[i]!;
+      const distance = distanceMetres(userPosition, [stop.lon, stop.lat]);
+      if (distance <= 500) out.push({ stop, distance });
+    }
+    return out.sort((a, b) => a.distance - b.distance).slice(0, 5);
   }, [network, userPosition]);
 
   const nearby = useMemo(() => {
     if (!userPosition) return [];
-    return [...enriched.values()]
-      .map((e) => ({ ...e, distance: distanceMetres(userPosition, [e.vehicle.lon, e.vehicle.lat]) }))
-      .filter((e) => e.distance <= 1500)
-      .sort((a, b) => a.distance - b.distance)
-      .slice(0, 8);
+    const out: (Enriched & { distance: number })[] = [];
+    for (const e of enriched.values()) {
+      const distance = distanceMetres(userPosition, [e.vehicle.lon, e.vehicle.lat]);
+      if (distance <= 1500) out.push({ ...e, distance });
+    }
+    return out.sort((a, b) => a.distance - b.distance).slice(0, 8);
   }, [enriched, userPosition]);
 
   const feedAge = view?.feedTimestamp ? Math.max(0, Math.round(nowSeconds - view.feedTimestamp)) : null;
@@ -1313,7 +1413,7 @@ export function RomaLiveMap() {
         ? "stale"
         : freshness(feedAge === null ? null : Math.max(0, feedAge - 60));
 
-  const hoveredInfo = hovered ? enriched.get(hovered.id) : undefined;
+  const hoveredInfo = hoveredId ? enriched.get(hoveredId) : undefined;
 
   // ---- Render ----
   const statusLine = (() => {
@@ -1326,7 +1426,7 @@ export function RomaLiveMap() {
         : view?.stale
           ? "Feed non aggiornato"
           : "In diretta";
-    return `${prefix} · ${count.toLocaleString("it-IT")} autobus · dati di ${formatAge(feedAge)}`;
+    return `${prefix} · ${IT_INT_FMT.format(count)} autobus · dati di ${formatAge(feedAge)}`;
   })();
 
   let panelBody: ReactNode;
@@ -1593,13 +1693,13 @@ export function RomaLiveMap() {
                   <span className={styles.delayDot} style={{ background: delayColor(bucket) }} aria-hidden="true" />
                   <span className={styles.punctualityLabel}>{DELAY_LABELS[bucket]}</span>
                   <strong>{percent(punctuality.buckets[bucket], punctuality.total)}</strong>
-                  <span className={styles.punctualityCount}>{punctuality.buckets[bucket].toLocaleString("it-IT")}</span>
+                  <span className={styles.punctualityCount}>{IT_INT_FMT.format(punctuality.buckets[bucket])}</span>
                 </li>
               ))}
             </ul>
             <p className={styles.footnote}>
               Stima dell’operatore per la prossima fermata di ciascuno dei{" "}
-              {punctuality.total.toLocaleString("it-IT")} autobus con previsione, rispetto all’orario programmato.
+              {IT_INT_FMT.format(punctuality.total)} autobus con previsione, rispetto all’orario programmato.
               {punctuality.fallback
                 ? " Il feed ATAC non risponde, mostriamo l’ultimo dato ricevuto sugli arrivi."
                 : punctuality.stale
@@ -1614,8 +1714,8 @@ export function RomaLiveMap() {
               Servizio in questo momento
             </h2>
             <p className={styles.coverageLine}>
-              <strong>{busesInFeed.toLocaleString("it-IT")}</strong> autobus trasmettono la posizione su{" "}
-              <strong>{scheduled.total.toLocaleString("it-IT")}</strong> corse programmate in corso
+              <strong>{IT_INT_FMT.format(busesInFeed)}</strong> autobus trasmettono la posizione su{" "}
+              <strong>{IT_INT_FMT.format(scheduled.total)}</strong> corse programmate in corso
             </p>
             <div
               className={styles.coverageBar}
@@ -1666,15 +1766,23 @@ export function RomaLiveMap() {
     );
   }
 
+  const attachTooltip = useCallback((el: HTMLDivElement | null) => {
+    tooltipRef.current = el;
+    if (el) {
+      const pos = hoverPosRef.current;
+      el.style.transform = `translate(${Math.round(pos.x + 14)}px, ${Math.round(pos.y - 14)}px)`;
+    }
+  }, []);
+
   return (
     <div className={styles.shell}>
       <div className={styles.mapArea}>
         <div ref={containerRef} className={styles.map} aria-label="Mappa di Roma con gli autobus in tempo reale" role="region" />
         <canvas ref={canvasRef} className={styles.vehicleCanvas} aria-hidden="true" />
-        {hoveredInfo && hovered ? (
+        {hoveredInfo ? (
           <div
+            ref={attachTooltip}
             className={styles.tooltip}
-            style={{ transform: `translate(${Math.round(hovered.x + 14)}px, ${Math.round(hovered.y - 14)}px)` }}
             aria-hidden="true"
           >
             <LineBadge route={hoveredInfo.route} routeId={hoveredInfo.vehicle.routeId} size="sm" />
@@ -1751,7 +1859,7 @@ export function RomaLiveMap() {
         data-open={sheetOpen ? "true" : "false"}
         data-selected={selection.routeId || selection.vehicleId || selection.stopId ? "true" : "false"}
         aria-label="Autobus di Roma in tempo reale"
-        onPointerEnter={() => setHovered(null)}
+        onPointerEnter={() => setHoveredId(null)}
       >
         <button
           type="button"
@@ -1878,7 +1986,7 @@ function VehicleRow({
   );
 }
 
-function StopPanel({
+const StopPanel = memo(function StopPanel({
   stop,
   network,
   lines,
@@ -1999,18 +2107,21 @@ function StopPanel({
       </div>
     </section>
   );
-}
+});
 
 function groupByDirection(items: Enriched[]): [string, Enriched[]][] {
   const groups = new Map<string, Enriched[]>();
-  for (const item of items) {
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i]!;
     const key = item.vehicle.directionId === undefined ? "x" : String(item.vehicle.directionId);
-    groups.set(key, [...(groups.get(key) ?? []), item]);
+    const list = groups.get(key);
+    if (list) list.push(item);
+    else groups.set(key, [item]);
   }
   return [...groups.entries()];
 }
 
-function RoutePanel({
+const RoutePanel = memo(function RoutePanel({
   scheduledNow,
   route,
   network,
@@ -2133,14 +2244,10 @@ function RoutePanel({
       )}
     </section>
   );
-}
+});
 
 function clock(unixSeconds: number) {
-  return new Date(unixSeconds * 1000).toLocaleTimeString("it-IT", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/Rome",
-  });
+  return ROME_CLOCK_FMT.format(unixSeconds * 1000);
 }
 
 function DelayChip({ delay }: { delay: number | null | undefined }) {
@@ -2161,7 +2268,7 @@ function StopGlyph() {
   );
 }
 
-function VehiclePanel({
+const VehiclePanel = memo(function VehiclePanel({
   network,
   item,
   trip,
@@ -2195,7 +2302,27 @@ function VehiclePanel({
   onStop: (lon: number, lat: number) => void;
 }) {
   const [showPassed, setShowPassed] = useState(false);
-  if (!item) {
+  const vehicle = item?.vehicle ?? null;
+  const route = item?.route ?? null;
+  const match = item?.match ?? null;
+  const upcoming = useMemo(
+    () => (network && match && vehicle ? upcomingStops(network, match.pattern, vehicle) : null),
+    [network, match, vehicle],
+  );
+  const passedStops = useMemo(
+    () => (upcoming && match && network ? match.pattern.stops.slice(0, upcoming.passed).map((s) => network.stops[s]!) : []),
+    [upcoming, match, network],
+  );
+  const tripEtaByStop = useMemo(() => {
+    if (!trip) return null;
+    const map = new Map<string, number>();
+    for (let i = 0; i < trip.s.length; i++) {
+      const stopId = trip.s[i]!;
+      if (!map.has(stopId)) map.set(stopId, trip.a[i]!);
+    }
+    return map;
+  }, [trip]);
+  if (!item || !vehicle) {
     return (
       <section className={styles.section}>
         <div className={styles.cardHead}>
@@ -2213,14 +2340,8 @@ function VehiclePanel({
       </section>
     );
   }
-  const { vehicle, route, match } = item;
   const age = vehicleAge(vehicle, nowSeconds);
   const f = freshness(age);
-  const upcoming = network && match ? upcomingStops(network, match.pattern, vehicle) : null;
-  const passedStops =
-    upcoming && match && network
-      ? match.pattern.stops.slice(0, upcoming.passed).map((s) => network.stops[s]!)
-      : [];
   const nextStop = upcoming?.stops[0];
   const occupancy = occupancyLabel(vehicle.occupancy);
   return (
@@ -2325,13 +2446,13 @@ function VehiclePanel({
                     {i === upcoming.stops.length - 1 ? <em> · capolinea</em> : null}
                   </span>
                   {(() => {
-                    const k = trip ? trip.s.indexOf(stop.id) : -1;
-                    if (!trip || k < 0) return null;
-                    const eta = trip.a[k]! - arrivalsElapsed;
+                    const baseEta = tripEtaByStop?.get(stop.id);
+                    if (baseEta === undefined) return null;
+                    const eta = baseEta - arrivalsElapsed;
                     return (
                       <span className={styles.timelineEta}>
                         {formatEta(eta)}
-                        <small>{clock(Math.round(Date.now() / 1000 + eta))}</small>
+                        <small>{clock(Math.round(nowSeconds + eta))}</small>
                       </span>
                     );
                   })()}
@@ -2350,9 +2471,9 @@ function VehiclePanel({
       )}
     </section>
   );
-}
+});
 
-function Explainer() {
+const Explainer = memo(function Explainer() {
   return (
     <section className={styles.explainer} aria-labelledby="explain-title">
       <h2 id="explain-title" className={styles.sectionTitle}>
@@ -2378,4 +2499,4 @@ function Explainer() {
       </ul>
     </section>
   );
-}
+});

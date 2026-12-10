@@ -35,6 +35,7 @@ export const maxDuration = 15;
 
 const entityRobots = { index: false, follow: false } as const;
 const PAGE_DATA_BUDGET_MS = 6_000;
+const SURFACE_FMT = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2 });
 
 type RouteParams = {
   params: Promise<{ codice: string }>;
@@ -134,10 +135,8 @@ export default async function EntityPage({ params, searchParams }: PageProps) {
       ? { ...anacFallbackEntity(normalizedCode, nonMunicipalSnapshot.taxCode), denominazione: nonMunicipalSnapshot.entityName, tipologia: getSiopeNonMunicipalTypeLabel(nonMunicipalSnapshot) }
       : null;
   let snapshotOnly = entity !== null;
-  // Regional payment centres pay part of some ASL; without the snapshot the page keeps the ASL total alone.
-  const ssnCentrali = nonMunicipalSnapshot?.entityType === "ASL" ? await loadSsnCentrali().catch(() => null) : null;
   let ipaUnavailable = false;
-  let structure: IpaOrganizationStructure | null = null;
+  let preloadedAnac: Awaited<ReturnType<typeof loadAnacEntityProcurementPage>> | null = null;
   if (!entity) {
     try {
       entity = await getIpaEntityByCode(normalizedCode, signal);
@@ -151,6 +150,7 @@ export default async function EntityPage({ params, searchParams }: PageProps) {
       if (anacOnly.status === "available") {
         entity = anacFallbackEntity(normalizedCode, null);
         snapshotOnly = true;
+        preloadedAnac = anacOnly;
       } else {
         return (
           <main className="shell page">
@@ -172,22 +172,22 @@ export default async function EntityPage({ params, searchParams }: PageProps) {
   }
 
   if (!entity) notFound();
-  if (!snapshotOnly && !ipaUnavailable) {
-    try {
-      structure = await getIpaOrganizationStructure(normalizedCode, 250, 0, { signal });
-    } catch {
-      structure = null;
-    }
-  }
-  const [municipalityProfile, procurementState] = await Promise.all([
+  // Regional payment centres pay part of some ASL; without the snapshot the page keeps the ASL total alone.
+  const [ssnCentrali, structure, municipalityProfile, procurementState] = await Promise.all([
+    nonMunicipalSnapshot?.entityType === "ASL" ? loadSsnCentrali().catch(() => null) : Promise.resolve(null),
+    !snapshotOnly && !ipaUnavailable
+      ? getIpaOrganizationStructure(normalizedCode, 250, 0, { signal }).catch(() => null)
+      : Promise.resolve<IpaOrganizationStructure | null>(null),
     getMunicipalityProfile(entity, { allowCommittedIstatIdentity: snapshotOnly }),
-    ipaUnavailable
-      ? loadAnacEntityProcurementPage({
-          codiceIpa: entity.codiceIpa,
-          currentEntityCf: entity.codiceFiscale,
-          verifyLiveFiscalCode: false,
-        })
-      : getEntityProcurementPage(entity),
+    preloadedAnac
+      ? Promise.resolve(preloadedAnac)
+      : ipaUnavailable
+        ? loadAnacEntityProcurementPage({
+            codiceIpa: entity.codiceIpa,
+            currentEntityCf: entity.codiceFiscale,
+            verifyLiveFiscalCode: false,
+          })
+        : getEntityProcurementPage(entity),
   ]);
 
   const responsible = responsibleLabel(
@@ -282,7 +282,7 @@ export default async function EntityPage({ params, searchParams }: PageProps) {
             <dt>Superficie</dt>
             <dd>
               {municipalityGeography
-                ? `${municipalityGeography.surfaceSquareKilometres.toLocaleString("it-IT", { maximumFractionDigits: 2 })} km²`
+                ? `${SURFACE_FMT.format(municipalityGeography.surfaceSquareKilometres)} km²`
                 : "Non disponibile"}
             </dd>
           </div>

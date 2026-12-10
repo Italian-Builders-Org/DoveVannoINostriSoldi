@@ -4,14 +4,16 @@ import { aslCentralSummary, type SsnCentraliSnapshot } from "@/lib/siope-ssn-cen
 import { getSiopeNonMunicipalPeriodStatus, getSiopeNonMunicipalTypeLabel, selectSiopeNonMunicipalYear, type SiopeNonMunicipalEntity } from "@/lib/siope-nonmunicipal";
 import styles from "./scheda.module.css";
 
+const MONTH_NAME_FMT = new Intl.DateTimeFormat("it-IT", { month: "long", timeZone: "UTC" });
+const LONG_DATE_FMT = new Intl.DateTimeFormat("it-IT", { dateStyle: "long", timeZone: "UTC" });
+
 function monthLabel(months: readonly number[]): string {
   if (months.length === 0) return "Nessun mese osservato";
-  const names = new Intl.DateTimeFormat("it-IT", { month: "long", timeZone: "UTC" });
-  return months.map((month) => names.format(new Date(Date.UTC(2024, month - 1, 1)))).join(", ");
+  return months.map((month) => MONTH_NAME_FMT.format(new Date(Date.UTC(2024, month - 1, 1)))).join(", ");
 }
 
 function acquisitionLabel(value: string): string {
-  return new Intl.DateTimeFormat("it-IT", { dateStyle: "long", timeZone: "UTC" }).format(new Date(value));
+  return LONG_DATE_FMT.format(new Date(value));
 }
 
 /** Payments made for the ASL by the regional centre (Lazio) or by a regional pool not split by ASL (Campania). */
@@ -30,7 +32,7 @@ function CentralPayments({ central, entity, year, ownCents }: { central: SsnCent
       {summary.knownTotalCents === null ? <p className={styles.readingGuide}>Anno in corso: le due rilevazioni SIOPE hanno date diverse, quindi non le sommiamo.</p> : null}
     </> : null}
     {summary.pooled.map((pool) => <p className="notice" key={pool.name} data-central-pooled>{pool.note} Nel {year} la gestione unica{pool.region ? ` della Regione ${pool.region}` : ""} ha pagato {compactEuroFromCents(pool.amountCents ?? 0)} per tutte le aziende interessate: non si può attribuire a questa ASL e non è compresa nei totali della scheda.</p>)}
-    <p className={styles.sourceLine}>Fonte: {source ? <a className="link-external" href={source.url} target="_blank" rel="noreferrer">SIOPE {year}</a> : `SIOPE ${year}`}, enti di tipo «gestione pagamenti SSN». Rilevazione del {new Intl.DateTimeFormat("it-IT", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${source?.lastModified ?? central.observedAt}T00:00:00Z`))}.</p>
+    <p className={styles.sourceLine}>Fonte: {source ? <a className="link-external" href={source.url} target="_blank" rel="noreferrer">SIOPE {year}</a> : `SIOPE ${year}`}, enti di tipo «gestione pagamenti SSN». Rilevazione del {LONG_DATE_FMT.format(new Date(`${source?.lastModified ?? central.observedAt}T00:00:00Z`))}.</p>
   </div>;
 }
 

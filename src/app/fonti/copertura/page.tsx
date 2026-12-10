@@ -34,10 +34,10 @@ function sortedCounts(values: Readonly<Record<string, number>>) {
   return Object.entries(values).sort((left, right) => right[1] - left[1]);
 }
 
+const SOURCE_DATE_FMT = new Intl.DateTimeFormat("it-IT", { dateStyle: "medium", timeZone: "UTC" });
+
 function sourceDate(value: string): string {
-  return new Intl.DateTimeFormat("it-IT", { dateStyle: "medium", timeZone: "UTC" }).format(
-    new Date(`${value}T00:00:00Z`),
-  );
+  return SOURCE_DATE_FMT.format(new Date(`${value}T00:00:00Z`));
 }
 
 export default async function SourceCoveragePage() {

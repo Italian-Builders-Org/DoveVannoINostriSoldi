@@ -63,14 +63,17 @@ export async function GET(request: NextRequest) {
             ...common, dimension: singleParam(request, "dimensione"), year: common.year,
           })
           : view === "dispositivo"
-            ? {
-              profile: await getMedicalDeviceProfile({
-                type: singleParam(request, "tipo"), number: singleParam(request, "numero"), signal: request.signal,
-              }),
-              facts: await listMedicalDeviceFacts({
-                type: singleParam(request, "tipo"), number: singleParam(request, "numero"), ...common,
-              }),
-            }
+            ? await (async () => {
+              const type = singleParam(request, "tipo");
+              const number = singleParam(request, "numero");
+              const [profileRes, factsRes] = await Promise.allSettled([
+                getMedicalDeviceProfile({ type, number, signal: request.signal }),
+                listMedicalDeviceFacts({ type, number, ...common }),
+              ]);
+              if (profileRes.status === "rejected") throw profileRes.reason;
+              if (factsRes.status === "rejected") throw factsRes.reason;
+              return { profile: profileRes.value, facts: factsRes.value };
+            })()
             : view === "righe"
               ? await listMedicalDeviceAggregateFacts({
                 ...common,

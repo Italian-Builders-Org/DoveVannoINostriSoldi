@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { memo, useMemo, type ReactNode } from "react";
 import {
   Area,
   AreaChart,
@@ -106,17 +106,26 @@ function usePalette(): Palette {
   return PALETTE;
 }
 
-const mld = (value: number, digits = 1) =>
-  `${value.toLocaleString("it-IT", {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  })} mld €`;
+const FMT_DEFAULT = new Intl.NumberFormat("it-IT");
+const FMT_MAX_1 = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 1 });
+const FIXED_FMT = new Map<number, Intl.NumberFormat>([
+  [1, new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 })],
+  [2, new Intl.NumberFormat("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 })],
+]);
+
+function fixedFmt(digits: number): Intl.NumberFormat {
+  let fmt = FIXED_FMT.get(digits);
+  if (!fmt) {
+    fmt = new Intl.NumberFormat("it-IT", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    FIXED_FMT.set(digits, fmt);
+  }
+  return fmt;
+}
+
+const mld = (value: number, digits = 1) => `${fixedFmt(digits).format(value)} mld €`;
 
 const pct = (value: number, digits = 2) =>
-  `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value).toLocaleString("it-IT", {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  })}%`;
+  `${value > 0 ? "+" : value < 0 ? "−" : ""}${fixedFmt(digits).format(Math.abs(value))}%`;
 
 function ChartShell({
   title,
@@ -257,10 +266,7 @@ function formatSignedTick(value: number, digits = 1): string {
   if (!Number.isFinite(value)) return "";
   const rounded = Number(value.toFixed(digits));
   if (Object.is(rounded, -0) || Math.abs(rounded) < 10 ** -digits / 2) return "0";
-  const body = Math.abs(rounded).toLocaleString("it-IT", {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  });
+  const body = fixedFmt(digits).format(Math.abs(rounded));
   return `${rounded > 0 ? "+" : rounded < 0 ? "−" : ""}${body}`;
 }
 
@@ -284,7 +290,7 @@ function TooltipCard({
   );
 }
 
-export function EntrateSpeseCompareChart({ data }: { data: YearComparePoint[] }) {
+export const EntrateSpeseCompareChart = memo(function EntrateSpeseCompareChart({ data }: { data: YearComparePoint[] }) {
   const palette = usePalette();
   return (
     <ChartShell
@@ -341,7 +347,7 @@ export function EntrateSpeseCompareChart({ data }: { data: YearComparePoint[] })
           <LabelList
             dataKey="speseMld"
             position="top"
-            formatter={(value) => (typeof value === "number" ? value.toLocaleString("it-IT") : "")}
+            formatter={(value) => (typeof value === "number" ? FMT_DEFAULT.format(value) : "")}
             style={{ fill: palette.label, fontSize: 11, fontWeight: 600 }}
           />
         </Bar>
@@ -349,16 +355,16 @@ export function EntrateSpeseCompareChart({ data }: { data: YearComparePoint[] })
           <LabelList
             dataKey="entrateMld"
             position="top"
-            formatter={(value) => (typeof value === "number" ? value.toLocaleString("it-IT") : "")}
+            formatter={(value) => (typeof value === "number" ? FMT_DEFAULT.format(value) : "")}
             style={{ fill: palette.label, fontSize: 11, fontWeight: 600 }}
           />
         </Bar>
       </BarChart>
     </ChartShell>
   );
-}
+});
 
-export function MissionSpendChart({
+export const MissionSpendChart = memo(function MissionSpendChart({
   data,
   year,
   title,
@@ -429,7 +435,7 @@ export function MissionSpendChart({
             dataKey="amountMld"
             position="right"
             formatter={(value) =>
-              typeof value === "number" ? `${value.toLocaleString("it-IT")} mld` : ""
+              typeof value === "number" ? `${FMT_DEFAULT.format(value)} mld` : ""
             }
             style={{ fill: palette.label, fontSize: 11, fontWeight: 600 }}
           />
@@ -440,9 +446,9 @@ export function MissionSpendChart({
       </BarChart>
     </ChartShell>
   );
-}
+});
 
-export function MissionDeltaChart({
+export const MissionDeltaChart = memo(function MissionDeltaChart({
   data,
   fromYear,
   toYear,
@@ -456,7 +462,7 @@ export function MissionDeltaChart({
   lead?: string;
 }) {
   const palette = usePalette();
-  const domain = divergingDomain(data.map((point) => point.deltaMld));
+  const domain = useMemo(() => divergingDomain(data.map((point) => point.deltaMld)), [data]);
   return (
     <ChartShell
       title={title ?? `Quanto cambiano le spese dal ${fromYear} al ${toYear}`}
@@ -526,7 +532,7 @@ export function MissionDeltaChart({
               <DivergingBarLabel
                 fill={palette.label}
                 format={(value) =>
-                  `${value > 0 ? "+" : ""}${value.toLocaleString("it-IT")} mld`
+                  `${value > 0 ? "+" : ""}${FMT_DEFAULT.format(value)} mld`
                 }
               />
             }
@@ -538,9 +544,9 @@ export function MissionDeltaChart({
       </BarChart>
     </ChartShell>
   );
-}
+});
 
-export function ManovraShareChart({
+export const ManovraShareChart = memo(function ManovraShareChart({
   data,
   year,
 }: {
@@ -548,7 +554,7 @@ export function ManovraShareChart({
   year: number;
 }) {
   const palette = usePalette();
-  const domain = divergingDomain(data.map((row) => row.manovraPct), 0.32);
+  const domain = useMemo(() => divergingDomain(data.map((row) => row.manovraPct), 0.32), [data]);
   return (
     <ChartShell
       title={`Dove la manovra ${year} sposta i soldi`}
@@ -650,9 +656,9 @@ export function ManovraShareChart({
       </BarChart>
     </ChartShell>
   );
-}
+});
 
-export function RgsMissionSpendChart({
+export const RgsMissionSpendChart = memo(function RgsMissionSpendChart({
   data,
   year,
 }: {
@@ -721,7 +727,7 @@ export function RgsMissionSpendChart({
             dataKey="amountMld"
             position="right"
             formatter={(value) =>
-              typeof value === "number" ? `${value.toLocaleString("it-IT")} mld` : ""
+              typeof value === "number" ? `${FMT_DEFAULT.format(value)} mld` : ""
             }
             style={{ fill: palette.label, fontSize: 11, fontWeight: 600 }}
           />
@@ -732,9 +738,9 @@ export function RgsMissionSpendChart({
       </BarChart>
     </ChartShell>
   );
-}
+});
 
-export function CompositionChart({ data }: { data: CompositionPoint[] }) {
+export const CompositionChart = memo(function CompositionChart({ data }: { data: CompositionPoint[] }) {
   const palette = usePalette();
   return (
     <ChartShell
@@ -841,9 +847,9 @@ export function CompositionChart({ data }: { data: CompositionPoint[] }) {
       </BarChart>
     </ChartShell>
   );
-}
+});
 
-export function MissionHistoryChart({
+export const MissionHistoryChart = memo(function MissionHistoryChart({
   data,
   title = "Totale spesa per missione nel tempo",
   lead = "Somma di tutti i capitoli di spesa previsti dalla legge di bilancio, anno per anno.",
@@ -917,34 +923,37 @@ export function MissionHistoryChart({
       </AreaChart>
     </ChartShell>
   );
-}
+});
 
-export function PilPathChart({ data }: { data: PilPoint[] }) {
+export const PilPathChart = memo(function PilPathChart({ data }: { data: PilPoint[] }) {
   const palette = usePalette();
-  const leftValues = data.flatMap((point) =>
-    [point.indebitamento, point.primario].filter(
-      (value): value is number => value != null && Number.isFinite(value),
-    ),
-  );
-  const debtValues = data
-    .map((point) => point.debito)
-    .filter((value): value is number => value != null && Number.isFinite(value));
-  const leftMin = leftValues.length ? Math.min(...leftValues) : -5;
-  const leftMax = leftValues.length ? Math.max(...leftValues) : 5;
-  // Keep 0 in view and give saldi room so the deficit/primary paths do not flatten.
-  const leftPad = Math.max(0.6, (leftMax - leftMin) * 0.25);
-  const leftDomain: [number, number] = [
-    Math.min(leftMin - leftPad, -0.5),
-    Math.max(leftMax + leftPad, 0.5),
-  ];
-  const debtMin = debtValues.length ? Math.min(...debtValues) : 120;
-  const debtMax = debtValues.length ? Math.max(...debtValues) : 140;
-  const debtSpan = Math.max(1, debtMax - debtMin);
-  // Extra floor padding pulls debt into the upper half so it does not sit on the deficit line.
-  const debtDomain: [number, number] = [
-    Math.floor(debtMin - Math.max(4, debtSpan * 2.2)),
-    Math.ceil(debtMax + Math.max(1, debtSpan * 0.6)),
-  ];
+  const { leftDomain, debtDomain } = useMemo(() => {
+    const leftValues: number[] = [];
+    const debtValues: number[] = [];
+    for (let i = 0; i < data.length; i++) {
+      const point = data[i]!;
+      if (point.indebitamento != null && Number.isFinite(point.indebitamento)) leftValues.push(point.indebitamento);
+      if (point.primario != null && Number.isFinite(point.primario)) leftValues.push(point.primario);
+      if (point.debito != null && Number.isFinite(point.debito)) debtValues.push(point.debito);
+    }
+    const leftMin = leftValues.length ? Math.min(...leftValues) : -5;
+    const leftMax = leftValues.length ? Math.max(...leftValues) : 5;
+    // Keep 0 in view and give saldi room so the deficit/primary paths do not flatten.
+    const leftPad = Math.max(0.6, (leftMax - leftMin) * 0.25);
+    const lDomain: [number, number] = [
+      Math.min(leftMin - leftPad, -0.5),
+      Math.max(leftMax + leftPad, 0.5),
+    ];
+    const debtMin = debtValues.length ? Math.min(...debtValues) : 120;
+    const debtMax = debtValues.length ? Math.max(...debtValues) : 140;
+    const debtSpan = Math.max(1, debtMax - debtMin);
+    // Extra floor padding pulls debt into the upper half so it does not sit on the deficit line.
+    const dDomain: [number, number] = [
+      Math.floor(debtMin - Math.max(4, debtSpan * 2.2)),
+      Math.ceil(debtMax + Math.max(1, debtSpan * 0.6)),
+    ];
+    return { leftDomain: lDomain, debtDomain: dDomain };
+  }, [data]);
 
   return (
     <ChartShell
@@ -987,9 +996,7 @@ export function PilPathChart({ data }: { data: PilPoint[] }) {
           width={52}
           domain={leftDomain}
           tick={{ fill: palette.axis, fontSize: 11 }}
-          tickFormatter={(value: number) =>
-            `${value.toLocaleString("it-IT", { maximumFractionDigits: 1 })}%`
-          }
+          tickFormatter={(value: number) => `${FMT_MAX_1.format(value)}%`}
           label={{
             value: "Saldi",
             angle: -90,
@@ -1006,9 +1013,7 @@ export function PilPathChart({ data }: { data: PilPoint[] }) {
           width={56}
           domain={debtDomain}
           tick={{ fill: palette.lineDebt, fontSize: 11 }}
-          tickFormatter={(value: number) =>
-            `${value.toLocaleString("it-IT", { maximumFractionDigits: 1 })}%`
-          }
+          tickFormatter={(value: number) => `${FMT_MAX_1.format(value)}%`}
           label={{
             value: "Debito",
             angle: 90,
@@ -1028,9 +1033,7 @@ export function PilPathChart({ data }: { data: PilPoint[] }) {
                   value:
                     entry.value == null
                       ? "-"
-                      : `${Number(entry.value).toLocaleString("it-IT", {
-                          maximumFractionDigits: 1,
-                        })}%`,
+                      : `${FMT_MAX_1.format(Number(entry.value))}%`,
                 }))}
               />
             );
@@ -1074,4 +1077,4 @@ export function PilPathChart({ data }: { data: PilPoint[] }) {
       </LineChart>
     </ChartShell>
   );
-}
+});

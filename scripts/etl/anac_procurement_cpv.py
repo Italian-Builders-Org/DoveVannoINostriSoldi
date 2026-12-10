@@ -10,13 +10,17 @@ import argparse
 import gzip
 import hashlib
 import json
-import re
 import shutil
+import sys
 import tempfile
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
+_ETL_DIR = str(Path(__file__).resolve().parent)
+if _ETL_DIR not in sys.path:
+    sys.path.insert(0, _ETL_DIR)
+import etl_runtime
 import anac_entity_procurement_page as profiles
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,13 +29,23 @@ OUTPUT = ROOT / "src/data/generated/anac-procurement-cpv"
 MAX_SHARD_BYTES = 8 * 1024 * 1024
 MAX_RAW_BYTES = 32 * 1024 * 1024
 ROW_KEYS = ("cig", "rawCode", "description")
+_ROW_KEYS_SET = frozenset(ROW_KEYS)
+_RECORD_KEYS_SET = frozenset(("codiceIpa", "procedures"))
+_SHARD_KEYS_SET = frozenset(("id", "bytes", "rawBytes", "sha256", "entities"))
 ContractError = profiles.ContractError
 
 
 def cpv_code(raw: str) -> str | None:
     value = raw.strip()
-    if re.fullmatch(r"[0-9]{8}(?:-[0-9])?", value) and value[:8] != "00000000":
-        return value[:8]
+    n = len(value)
+    if n == 8:
+        if value != "00000000" and value.isascii() and value.isdigit():
+            return value
+    elif n == 10 and value[8] == "-":
+        head = value[:8]
+        c9 = value[9]
+        if head != "00000000" and "0" <= c9 <= "9" and head.isascii() and head.isdigit():
+            return head
     return None
 
 
@@ -54,11 +68,11 @@ def read_spec() -> tuple[dict, dict, dict]:
 
 def profile_records(shard: dict):
     path = ROOT / shard["path"]
-    if path.stat().st_size != shard["bytes"] or profiles.sha256_path(path) != shard["sha256"]:
+    compressed = path.read_bytes()
+    if len(compressed) != shard["bytes"] or hashlib.sha256(compressed).hexdigest() != shard["sha256"]:
         raise ContractError("CPV: shard del profilo non riconciliato")
-    with gzip.open(path, "rt", encoding="utf-8") as stream:
-        for line in stream:
-            yield json.loads(line)
+    raw = etl_runtime.decompress_gzip(compressed)
+    return iter(etl_runtime.parse_jsonl_bytes(raw))
 
 
 def classify_sources(input_dir: Path, source: dict) -> tuple[dict, dict]:
@@ -98,26 +112,106 @@ def classify_sources(input_dir: Path, source: dict) -> tuple[dict, dict]:
 
 
 def validate_row(row: dict) -> None:
-    profiles.exact_keys(row, ROW_KEYS, "CPV row")
-    if not isinstance(row["cig"], str) or not profiles.base.CIG_PATTERN.fullmatch(row["cig"]):
+    if type(row) is dict and len(row) == 3:
+        try:
+            cig = row["cig"]
+            raw_code = row["rawCode"]
+            desc = row["description"]
+        except KeyError:
+            profiles.exact_keys(row, _ROW_KEYS_SET, "CPV row")
+            raise
+    else:
+        profiles.exact_keys(row, _ROW_KEYS_SET, "CPV row")
+        cig = row["cig"]
+        raw_code = row["rawCode"]
+        desc = row["description"]
+    if (
+        type(cig) is not str
+        or len(cig) != 10
+        or not cig.isascii()
+        or not cig.isalnum()
+        or not (cig.isupper() or cig.isdigit())
+    ):
         raise ContractError("CPV: CIG non valido")
-    for key, maximum in (("rawCode", 100), ("description", 2000)):
-        if not isinstance(row[key], str) or len(row[key]) > maximum:
-            raise ContractError(f"CPV: {key} non valido")
+    if type(raw_code) is not str or len(raw_code) > 100:
+        raise ContractError("CPV: rawCode non valido")
+    if type(desc) is not str or len(desc) > 2000:
+        raise ContractError("CPV: description non valido")
+
+
+def _validate_record_counts(record: dict, parent: dict) -> tuple[int, int, int]:
+    """Validate CPV record against parent profile and return (procedures, classified, unclassified)."""
+    if type(record) is dict and len(record) == 2:
+        try:
+            codice_ipa = record["codiceIpa"]
+            recs = record["procedures"]
+        except KeyError:
+            profiles.exact_keys(record, _RECORD_KEYS_SET, "CPV record")
+            raise
+    else:
+        profiles.exact_keys(record, _RECORD_KEYS_SET, "CPV record")
+        codice_ipa = record["codiceIpa"]
+        recs = record["procedures"]
+    if codice_ipa != parent["codiceIpa"] or type(recs) is not list:
+        if codice_ipa != parent["codiceIpa"] or not isinstance(recs, list):
+            raise ContractError("CPV: identita ente divergente")
+    pars = parent["procedures"]
+    n = len(pars)
+    if len(recs) != n:
+        raise ContractError("CPV: insieme CIG divergente dal profilo")
+    classified = 0
+    unclassified = 0
+    for row, par in zip(recs, pars):
+        if type(row) is dict and len(row) == 3:
+            try:
+                cig = row["cig"]
+                raw_code = row["rawCode"]
+                desc = row["description"]
+            except KeyError:
+                profiles.exact_keys(row, _ROW_KEYS_SET, "CPV row")
+                raise
+        else:
+            if not isinstance(row, dict):
+                raise ContractError("CPV: insieme CIG divergente dal profilo")
+            profiles.exact_keys(row, _ROW_KEYS_SET, "CPV row")
+            cig = row["cig"]
+            raw_code = row["rawCode"]
+            desc = row["description"]
+        if cig != par["cig"]:
+            raise ContractError("CPV: insieme CIG divergente dal profilo")
+        if (
+            type(cig) is not str
+            or len(cig) != 10
+            or not cig.isascii()
+            or not cig.isalnum()
+            or not (cig.isupper() or cig.isdigit())
+        ):
+            raise ContractError("CPV: CIG non valido")
+        if type(raw_code) is not str or len(raw_code) > 100:
+            raise ContractError("CPV: rawCode non valido")
+        if type(desc) is not str or len(desc) > 2000:
+            raise ContractError("CPV: description non valido")
+        val = raw_code.strip()
+        vn = len(val)
+        is_cls = False
+        if vn == 8:
+            if val != "00000000" and val.isascii() and val.isdigit():
+                is_cls = True
+        elif vn == 10 and val[8] == "-":
+            head = val[:8]
+            c9 = val[9]
+            if head != "00000000" and "0" <= c9 <= "9" and head.isascii() and head.isdigit():
+                is_cls = True
+        if is_cls:
+            classified += 1
+        else:
+            unclassified += 1
+    return n, classified, unclassified
 
 
 def validate_record(record: dict, parent: dict) -> Counter:
-    profiles.exact_keys(record, ("codiceIpa", "procedures"), "CPV record")
-    if record["codiceIpa"] != parent["codiceIpa"] or not isinstance(record["procedures"], list):
-        raise ContractError("CPV: identita ente divergente")
-    expected = [p["cig"] for p in parent["procedures"]]
-    if [p.get("cig") for p in record["procedures"]] != expected:
-        raise ContractError("CPV: insieme CIG divergente dal profilo")
-    counts = Counter(entities=1, procedures=len(expected), classified=0, unclassified=0)
-    for row in record["procedures"]:
-        validate_row(row)
-        counts["classified" if cpv_code(row["rawCode"]) else "unclassified"] += 1
-    return counts
+    procs, classified, unclassified = _validate_record_counts(record, parent)
+    return Counter(entities=1, procedures=procs, classified=classified, unclassified=unclassified)
 
 
 def build(input_dir: Path, output: Path = OUTPUT) -> None:
@@ -169,7 +263,49 @@ def build(input_dir: Path, output: Path = OUTPUT) -> None:
             shutil.rmtree(staging)
 
 
-def check(output: Path = OUTPUT) -> None:
+def _check_cpv_shard_batch(
+    batch: list[tuple[dict, dict, str]],
+) -> tuple[int, int, int, int]:
+    etl_runtime.disable_gc_in_worker()
+    sha256 = hashlib.sha256
+    decomp_lim = etl_runtime.decompress_gzip_limited
+    decomp = etl_runtime.decompress_gzip
+    parse_jsonl = etl_runtime.parse_jsonl_bytes
+    max_raw = MAX_RAW_BYTES
+    root = ROOT
+    entities = procedures = classified = unclassified = 0
+
+    for shard, parent_shard, cpv_path_str in batch:
+        path = Path(cpv_path_str)
+        if path.is_symlink():
+            raise ContractError("CPV: hash/byte divergenti")
+        compressed = path.read_bytes()
+        if len(compressed) != shard["bytes"] or sha256(compressed).hexdigest() != shard["sha256"]:
+            raise ContractError("CPV: hash/byte divergenti")
+        raw = decomp_lim(compressed, max_raw)
+        if len(raw) != shard["rawBytes"] or not raw.endswith(b"\n"):
+            raise ContractError("CPV: righe o dimensione raw divergenti")
+        rows = parse_jsonl(raw)
+        if len(rows) != shard["entities"]:
+            raise ContractError("CPV: cardinalita shard divergente")
+
+        p_path = root / parent_shard["path"]
+        p_comp = p_path.read_bytes()
+        if len(p_comp) != parent_shard["bytes"] or sha256(p_comp).hexdigest() != parent_shard["sha256"]:
+            raise ContractError("CPV: shard del profilo non riconciliato")
+        p_rows = parse_jsonl(decomp(p_comp))
+        if len(p_rows) != len(rows):
+            raise ValueError("zip() argument 2 is shorter/longer than argument 1")
+        for record, parent in zip(rows, p_rows):
+            p_cnt, cls_cnt, uncls_cnt = _validate_record_counts(record, parent)
+            entities += 1
+            procedures += p_cnt
+            classified += cls_cnt
+            unclassified += uncls_cnt
+    return entities, procedures, classified, unclassified
+
+
+def _validate_cpv_header(output: Path) -> tuple[dict, dict, dict, list[tuple[dict, dict, str]], int]:
     spec, _, parent_meta = read_spec()
     meta = profiles.load_json(output / "meta.json")
     profiles.exact_keys(meta, ("schemaVersion", "dataset", "sourceSpecSha256", "sourceCounts", "counts", "shards"), "CPV meta")
@@ -180,26 +316,21 @@ def check(output: Path = OUTPUT) -> None:
     expected_files = {"meta.json"} | {f"{i:02x}.jsonl.gz" for i in range(256)}
     if {p.name for p in output.iterdir()} != expected_files:
         raise ContractError("CPV: file inattesi o mancanti")
-    counts = Counter(entities=0, procedures=0, classified=0, unclassified=0)
+    tasks: list[tuple[dict, dict, str]] = []
+    total_bytes = 0
     for shard, parent_shard in zip(meta["shards"], parent_meta["shards"], strict=True):
-        profiles.exact_keys(shard, ("id", "bytes", "rawBytes", "sha256", "entities"), "CPV shard")
+        profiles.exact_keys(shard, _SHARD_KEYS_SET, "CPV shard")
         if shard["id"] != parent_shard["id"] or shard["entities"] != parent_shard["entities"]:
             raise ContractError("CPV: shard divergente dal profilo")
         if not 0 < shard["bytes"] <= MAX_SHARD_BYTES or not 0 < shard["rawBytes"] <= MAX_RAW_BYTES:
             raise ContractError("CPV: shard oltre budget")
-        path = output / f"{shard['id']}.jsonl.gz"
-        if path.is_symlink() or path.stat().st_size != shard["bytes"] or profiles.sha256_path(path) != shard["sha256"]:
-            raise ContractError("CPV: hash/byte divergenti")
-        with gzip.open(path, "rb") as stream:
-            raw = stream.read(MAX_RAW_BYTES + 1)
-        if len(raw) != shard["rawBytes"] or not raw.endswith(b"\n"):
-            raise ContractError("CPV: righe o dimensione raw divergenti")
-        rows = [json.loads(line) for line in raw.splitlines()]
-        if len(rows) != shard["entities"]:
-            raise ContractError("CPV: cardinalita shard divergente")
-        for record, parent in zip(rows, profile_records(parent_shard), strict=True):
-            counts.update(validate_record(record, parent))
-    if dict(counts) != meta["counts"] or counts["entities"] != parent_meta["totals"]["entities"] or counts["procedures"] != parent_meta["totals"]["procedures"]:
+        total_bytes += shard["bytes"] + parent_shard["bytes"]
+        tasks.append((shard, parent_shard, str(output / f"{shard['id']}.jsonl.gz")))
+    return spec, parent_meta, meta, tasks, total_bytes
+
+
+def _validate_cpv_totals(meta: dict, parent_meta: dict, counts: dict[str, int]) -> None:
+    if counts != meta["counts"] or counts["entities"] != parent_meta["totals"]["entities"] or counts["procedures"] != parent_meta["totals"]["procedures"]:
         raise ContractError("CPV: totali non riconciliati")
     source = meta["sourceCounts"]
     profiles.exact_keys(source, ("rawRows", "primaryRows", "nonPrimaryRows", "classified", "unclassified"), "CPV source counts")
@@ -207,6 +338,31 @@ def check(output: Path = OUTPUT) -> None:
         raise ContractError("CPV: conteggi sorgente non validi")
     if source["rawRows"] != source["primaryRows"] + source["nonPrimaryRows"] or source["primaryRows"] != source["classified"] + source["unclassified"] or counts["procedures"] > source["primaryRows"]:
         raise ContractError("CPV: copertura sorgente incoerente")
+
+
+def check(output: Path = OUTPUT) -> None:
+    _spec, parent_meta, meta, tasks, total_bytes = _validate_cpv_header(output)
+    workers = etl_runtime.default_workers()
+    if total_bytes > 128_000 and workers > 1 and etl_runtime.can_fork():
+        ordered = sorted(tasks, key=lambda item: item[0]["bytes"] + item[1]["bytes"], reverse=True)
+        bins: list[list[tuple[dict, dict, str]]] = [[] for _ in range(workers)]
+        loads = [0] * workers
+        for task in ordered:
+            idx = min(range(workers), key=loads.__getitem__)
+            bins[idx].append(task)
+            loads[idx] += task[0]["bytes"] + task[1]["bytes"]
+        non_empty = [b for b in bins if b]
+        with etl_runtime.fork_pool(len(non_empty)) as pool:
+            partials = pool.map(_check_cpv_shard_batch, non_empty)
+    else:
+        partials = [_check_cpv_shard_batch(tasks)]
+    counts = {
+        "entities": sum(p[0] for p in partials),
+        "procedures": sum(p[1] for p in partials),
+        "classified": sum(p[2] for p in partials),
+        "unclassified": sum(p[3] for p in partials),
+    }
+    _validate_cpv_totals(meta, parent_meta, counts)
 
 
 def main() -> int:

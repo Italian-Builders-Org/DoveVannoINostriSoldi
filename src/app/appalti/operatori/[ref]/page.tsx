@@ -25,15 +25,17 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
+const DECIMAL_EURO_FMT = new Intl.NumberFormat("it-IT", {
+  style: "currency",
+  currency: "EUR",
+  maximumFractionDigits: 2,
+});
+
 function formatDecimalEuro(value: string | null): string {
   if (value === null) return "n.d.";
   const amount = Number(value);
   if (!Number.isFinite(amount)) return value;
-  return new Intl.NumberFormat("it-IT", {
-    style: "currency",
-    currency: "EUR",
-    maximumFractionDigits: 2,
-  }).format(amount);
+  return DECIMAL_EURO_FMT.format(amount);
 }
 
 function yearRange(min: number | null, max: number | null): string {
@@ -69,14 +71,14 @@ export async function generateMetadata({
   params,
   searchParams,
 }: PageProps): Promise<Metadata> {
-  const { ref } = await params;
+  const [{ ref }, rawSearch] = await Promise.all([params, searchParams]);
   if (!isAnacOperatorRef(ref)) {
     return {
       title: "Operatore non trovato",
       robots: { index: false, follow: false },
     };
   }
-  try { parseOperatorHistorySearch(await searchParams); }
+  try { parseOperatorHistorySearch(rawSearch); }
   catch { return { title: "Filtri non validi", robots: { index: false, follow: false } }; }
   const operator = await getOperatorHistoryForRequest(ref);
   if (!operator) {
@@ -96,10 +98,10 @@ export default async function OperatoreDetailPage({
   params,
   searchParams,
 }: PageProps) {
-  const { ref } = await params;
+  const [{ ref }, rawSearch] = await Promise.all([params, searchParams]);
   if (!isAnacOperatorRef(ref)) notFound();
   let query: OperatorHistoryQuery;
-  try { query = parseOperatorHistorySearch(await searchParams); }
+  try { query = parseOperatorHistorySearch(rawSearch); }
   catch {
     return (
       <main className="shell page">

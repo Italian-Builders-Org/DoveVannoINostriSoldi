@@ -1,4 +1,5 @@
-import attendanceJson from "@/data/generated/camera-partecipazione-voto.json";
+import { join } from "node:path";
+import { readCachedJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import { parseCameraPartecipazioneVotoSnapshot } from "@/lib/data/camera-partecipazione-voto-contract";
 import { getRepubblicaMap, type RepublicMapPerson } from "@/lib/politici-repubblica";
 import { parsePresencePercent, sourceGroupOf, type PresenceRow } from "@/lib/politici-presenze-stats";
@@ -42,7 +43,12 @@ let cached: PresenceDistribution | null = null;
 
 export function getPresenceDistribution(): PresenceDistribution {
   if (cached) return cached;
-  const snapshot = parseCameraPartecipazioneVotoSnapshot(attendanceJson);
+  const snapshot = readCachedJsonSnapshot(
+    "camera-partecipazione-voto",
+    join(process.cwd(), "src/data/generated/camera-partecipazione-voto.json"),
+    4 * 1024 * 1024,
+    parseCameraPartecipazioneVotoSnapshot,
+  );
   const people = new Map(getRepubblicaMap().people.map((person) => [person.id, person]));
   const rows = snapshot.deputies.map((row): PresenceRow => {
     const candidate = row.numericId ? `dep-${row.numericId}` : null;

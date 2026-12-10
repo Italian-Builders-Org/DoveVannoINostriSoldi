@@ -13,6 +13,8 @@
  */
 import { REGION_NAME_BY_ISTAT_CODE } from "@/lib/italy-regions";
 
+const IT_COLLATOR = new Intl.Collator("it");
+
 export const BUDGET_YEARS = [2027, 2028, 2029] as const;
 
 export const INADMISSIBILITY_REASONS = {
@@ -298,15 +300,28 @@ export function assertEmendamentiSnapshot(value: unknown): EmendamentiSnapshot {
     const declared = record(root.totals, "totals");
     const declaredReasons = record(declared.byReason, "totals.byReason");
     const byReason = { carenza_compensazione: 0, inidoneita_compensazione: 0, carenza_e_inidoneita_compensazione: 0, estraneita_materia: 0 };
-    for (const amendment of amendments) if (amendment.reason) byReason[amendment.reason] += 1;
+    let inadmissibleCount = 0;
+    let partialCount = 0;
+    let withIdenticalCount = 0;
+    let singleSignerCount = 0;
+    const sectionSet = new Set<string>();
+    for (let i = 0; i < amendments.length; i += 1) {
+      const amendment = amendments[i]!;
+      if (amendment.reason) byReason[amendment.reason] += 1;
+      if (amendment.outcome === "inammissibile") inadmissibleCount += 1;
+      else if (amendment.outcome === "parzialmente_inammissibile") partialCount += 1;
+      if (amendment.identicalTo.length > 0) withIdenticalCount += 1;
+      sectionSet.add(amendment.section);
+      if (amendment.signers === 1) singleSignerCount += 1;
+    }
     const totals = {
       amendments: amendments.length,
-      inadmissible: amendments.filter((amendment) => amendment.outcome === "inammissibile").length,
-      partiallyInadmissible: amendments.filter((amendment) => amendment.outcome === "parzialmente_inammissibile").length,
+      inadmissible: inadmissibleCount,
+      partiallyInadmissible: partialCount,
       byReason,
-      withIdentical: amendments.filter((amendment) => amendment.identicalTo.length > 0).length,
-      sections: new Set(amendments.map((amendment) => amendment.section)).size,
-      singleSigner: amendments.filter((amendment) => amendment.signers === 1).length,
+      withIdentical: withIdenticalCount,
+      sections: sectionSet.size,
+      singleSigner: singleSignerCount,
     };
     // The totals written by the ETL must be the ones the rows give: a truncated payload does not pass.
     for (const key of ["amendments", "inadmissible", "partiallyInadmissible", "withIdentical", "sections", "singleSigner"] as const) {
@@ -559,11 +574,26 @@ export function buildEmendamentiView(snapshot: EmendamentiSnapshot): Emendamenti
     sameRegion[row.sameRegion === null ? "unknown" : row.sameRegion ? "yes" : "no"] += 1;
   }
 
-  const withSpending = snapshot.amendments.filter((amendment) => amendment.spending !== null);
-  const withTriennium = withSpending.filter((amendment) => amendment.spending!.trienniumCents !== null);
+  const withSpending: Amendment[] = [];
+  const withTriennium: Amendment[] = [];
   const classes = SPENDING_CLASSES.map((item) => ({ label: item.label as string, amendments: 0 }));
-  for (const amendment of withTriennium) {
-    classes[SPENDING_CLASSES.findIndex((item) => amendment.spending!.trienniumCents! < item.below)]!.amendments += 1;
+  let permanentCount = 0;
+  for (let i = 0; i < snapshot.amendments.length; i += 1) {
+    const amendment = snapshot.amendments[i]!;
+    const sp = amendment.spending;
+    if (sp === null) continue;
+    withSpending.push(amendment);
+    if (sp.permanent) permanentCount += 1;
+    if (sp.trienniumCents !== null) {
+      withTriennium.push(amendment);
+      const cents = sp.trienniumCents;
+      const idx = cents < 1_000_000_00 ? 0
+        : cents < 10_000_000_00 ? 1
+        : cents < 100_000_000_00 ? 2
+        : cents < 1_000_000_000_00 ? 3
+        : 4;
+      classes[idx]!.amendments += 1;
+    }
   }
 
   const byCount = <Row extends { amendments: number }>(a: Row, b: Row) => b.amendments - a.amendments;
@@ -589,17 +619,37 @@ export function buildEmendamentiView(snapshot: EmendamentiSnapshot): Emendamenti
     { label: "11 firme o più", max: Number.POSITIVE_INFINITY, amendments: 0 },
   ];
   const spansCoalitions = (groupIds: Iterable<string | null>) => {
-    const sides = new Set([...groupIds].map((id) => (id === null ? undefined : COALITION_BY_GROUP[id])));
-    return sides.has("maggioranza") && sides.has("opposizione");
+    let hasMaj = false;
+    let hasOpp = false;
+    for (const id of groupIds) {
+      if (id === null) continue;
+      const side = COALITION_BY_GROUP[id];
+      if (side === "maggioranza") hasMaj = true;
+      else if (side === "opposizione") hasOpp = true;
+      if (hasMaj && hasOpp) return true;
+    }
+    return false;
   };
-  const shared = snapshot.amendments.filter((amendment) => amendment.signerGroups.length > 1);
-  for (const amendment of snapshot.amendments) bands.find((band) => amendment.signers <= band.max)!.amendments += 1;
+  const shared: Amendment[] = [];
+  for (let i = 0; i < snapshot.amendments.length; i += 1) {
+    const amendment = snapshot.amendments[i]!;
+    if (amendment.signerGroups.length > 1) shared.push(amendment);
+    const s = amendment.signers;
+    const bIdx = s <= 1 ? 0 : s <= 2 ? 1 : s <= 5 ? 2 : s <= 10 ? 3 : 4;
+    bands[bIdx]!.amendments += 1;
+  }
 
   // Testi identici: componenti connesse delle annotazioni «ident.» dell'elenco.
   const root = new Map<string, string>();
   const find = (id: string): string => {
     let current = id;
     while (root.get(current) !== undefined && root.get(current) !== current) current = root.get(current)!;
+    let node = id;
+    while (node !== current) {
+      const next = root.get(node)!;
+      root.set(node, current);
+      node = next;
+    }
     return current;
   };
   for (const amendment of snapshot.amendments) {
@@ -614,7 +664,12 @@ export function buildEmendamentiView(snapshot: EmendamentiSnapshot): Emendamenti
   for (const amendment of snapshot.amendments) {
     if (!root.has(amendment.id)) continue;
     const key = find(amendment.id);
-    clusters.set(key, [...(clusters.get(key) ?? []), amendment]);
+    let members = clusters.get(key);
+    if (!members) {
+      members = [];
+      clusters.set(key, members);
+    }
+    members.push(amendment);
   }
   const clusterRows = [...clusters.values()].map((members) => {
     const groupIds = new Set(members.map((member) => proponentByKey.get(member.proponent)!.groupId));
@@ -623,7 +678,7 @@ export function buildEmendamentiView(snapshot: EmendamentiSnapshot): Emendamenti
       url: amendmentUrl(snapshot, members[0]!.id),
       title: members.find((member) => member.title !== null)?.title ?? null,
       copies: members.length,
-      groups: [...groupIds].map((id) => groupLabel(id) ?? "gruppo non presente nell'anagrafica").sort((a, b) => a.localeCompare(b, "it")),
+      groups: [...groupIds].map((id) => groupLabel(id) ?? "gruppo non presente nell'anagrafica").sort((a, b) => IT_COLLATOR.compare(a, b)),
       ids: members.map((member) => member.id),
       crossGroup: groupIds.size > 1,
       acrossCoalitions: spansCoalitions(groupIds),
@@ -652,7 +707,7 @@ export function buildEmendamentiView(snapshot: EmendamentiSnapshot): Emendamenti
           id: amendment.id,
           url: amendmentUrl(snapshot, amendment.id),
           title: amendment.title,
-          groups: amendment.signerGroups.map((id) => groupLabel(id)!).sort((a, b) => a.localeCompare(b, "it")),
+          groups: amendment.signerGroups.map((id) => groupLabel(id)!).sort((a, b) => IT_COLLATOR.compare(a, b)),
           signers: amendment.signers,
           outcome: amendment.outcome,
         })),
@@ -681,7 +736,7 @@ export function buildEmendamentiView(snapshot: EmendamentiSnapshot): Emendamenti
     },
     groups: [...groupRows.values()].filter((group) => group.amendments > 0).sort(byCount),
     sections: [...sectionRows.values()].sort(byCount).slice(0, 10),
-    proponents: [...proponentRows.values()].sort((a, b) => byCount(a, b) || a.name.localeCompare(b.name, "it")).slice(0, 10),
+    proponents: [...proponentRows.values()].sort((a, b) => byCount(a, b) || IT_COLLATOR.compare(a.name, b.name)).slice(0, 10),
     municipalities: {
       rows: municipalityRows,
       amendmentsNamingAny,
@@ -690,10 +745,10 @@ export function buildEmendamentiView(snapshot: EmendamentiSnapshot): Emendamenti
       sameRegion,
       regions: [...regionRows.values()]
         .map((region) => ({ code: region.code, name: region.name, amendments: region.amendments, municipalities: region.codes.size }))
-        .sort((a, b) => byCount(a, b) || a.name.localeCompare(b.name, "it")),
+        .sort((a, b) => byCount(a, b) || IT_COLLATOR.compare(a.name, b.name)),
       repeated: [...named.values()]
         .filter((entry) => entry.amendments > 1)
-        .sort((a, b) => byCount(a, b) || a.municipality.name.localeCompare(b.municipality.name, "it"))
+        .sort((a, b) => byCount(a, b) || IT_COLLATOR.compare(a.municipality.name, b.municipality.name))
         .slice(0, 10)
         .map((entry) => ({ ...entry, regionName: REGION_NAME_BY_ISTAT_CODE[entry.municipality.regionCode as keyof typeof REGION_NAME_BY_ISTAT_CODE] })),
     },
@@ -701,7 +756,7 @@ export function buildEmendamentiView(snapshot: EmendamentiSnapshot): Emendamenti
       declared: withSpending.length,
       withTriennium: withTriennium.length,
       withoutYears: withSpending.length - withTriennium.length,
-      permanent: withSpending.filter((amendment) => amendment.spending!.permanent).length,
+      permanent: permanentCount,
       classes,
       largest: [...withTriennium]
         .sort((a, b) => b.spending!.trienniumCents! - a.spending!.trienniumCents! || a.position - b.position)
@@ -852,16 +907,32 @@ export function isExplorerQueryActive(query: ExplorerQuery): boolean {
 }
 
 export function queryAmendments(rows: readonly ExplorerRow[], query: ExplorerQuery) {
-  const tokens = foldSearch(query.q).split(" ").filter(Boolean).slice(0, 6);
-  const matches = rows.filter((row) => {
-    if (query.group !== "" && row.groupId !== query.group) return false;
-    if (query.municipality && row.municipalities.length === 0) return false;
-    if (query.article !== null && row.section !== `Art. ${query.article}`) return false;
-    if (query.outcome === "copertura" && !(row.outcome === "inammissibile" && row.reason !== "estraneita_materia")) return false;
-    if (query.outcome === "materia" && row.reason !== "estraneita_materia") return false;
-    if (query.outcome !== "" && query.outcome !== "copertura" && query.outcome !== "materia" && row.outcome !== query.outcome) return false;
-    return tokens.every((token) => row.search.includes(token));
-  });
+  const tokens = query.q ? foldSearch(query.q).split(" ").filter(Boolean).slice(0, 6) : [];
+  const articleSection = query.article !== null ? `Art. ${query.article}` : null;
+  const matches: ExplorerRow[] = [];
+  for (let i = 0; i < rows.length; i += 1) {
+    const row = rows[i]!;
+    if (query.group !== "" && row.groupId !== query.group) continue;
+    if (query.municipality && row.municipalities.length === 0) continue;
+    if (articleSection !== null && row.section !== articleSection) continue;
+    if (query.outcome !== "") {
+      if (query.outcome === "copertura") {
+        if (!(row.outcome === "inammissibile" && row.reason !== "estraneita_materia")) continue;
+      } else if (query.outcome === "materia") {
+        if (row.reason !== "estraneita_materia") continue;
+      } else if (row.outcome !== query.outcome) {
+        continue;
+      }
+    }
+    let ok = true;
+    for (let t = 0; t < tokens.length; t += 1) {
+      if (!row.search.includes(tokens[t]!)) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) matches.push(row);
+  }
   const pages = Math.max(1, Math.ceil(matches.length / EXPLORER_PAGE_SIZE));
   const page = Math.min(query.page, pages);
   return { total: matches.length, page, pages, rows: matches.slice((page - 1) * EXPLORER_PAGE_SIZE, page * EXPLORER_PAGE_SIZE) };
@@ -947,7 +1018,7 @@ export function buildMoneyMap(snapshot: EmendamentiSnapshot): MoneyMap {
   const rank = { all: 0, coalition: 1, group: 2 } as const;
   return {
     options: [...options.values()]
-      .sort((a, b) => rank[a.kind] - rank[b.kind] || b.totalCents - a.totalCents || a.label.localeCompare(b.label, "it"))
+      .sort((a, b) => rank[a.kind] - rank[b.kind] || b.totalCents - a.totalCents || IT_COLLATOR.compare(a.label, b.label))
       .map(({ byRegion, ...rest }) => ({
         ...rest,
         regions: [...byRegion.values()].sort((a, b) => b.cents - a.cents || a.code.localeCompare(b.code)),

@@ -1,6 +1,13 @@
 import { createHash } from "node:crypto";
+import { join } from "node:path";
 import { z } from "zod";
-import sourceLock from "../../../scripts/etl/specs/istat-poverta-soglia-assoluta-2005-2024.source.json";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
+import type { IstatPovertaSogliaSourceLock } from "@/lib/data/istat-source-lock-types";
+
+const sourceLock = readJsonSnapshot(
+  join(process.cwd(), "scripts/etl/specs/istat-poverta-soglia-assoluta-2005-2024.source.json"),
+  2 * 1024 * 1024,
+) as IstatPovertaSogliaSourceLock;
 
 function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;

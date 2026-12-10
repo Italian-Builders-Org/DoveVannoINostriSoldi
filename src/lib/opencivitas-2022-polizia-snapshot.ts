@@ -1,5 +1,6 @@
 import "server-only";
-import snapshotJson from "@/data/generated/opencivitas-2022-polizia.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import {
   assertOpenCivitas2022PoliziaSnapshot,
   type OpenCivitas2022PoliziaSnapshot,
@@ -7,7 +8,9 @@ import {
 import { resolveOpenCivitasRegionName } from "@/lib/region-query";
 
 export const openCivitas2022PoliziaSnapshot: OpenCivitas2022PoliziaSnapshot =
-  assertOpenCivitas2022PoliziaSnapshot(snapshotJson);
+  assertOpenCivitas2022PoliziaSnapshot(
+    readJsonSnapshot(join(process.cwd(), "src/data/generated/opencivitas-2022-polizia.json"), 2 * 1024 * 1024),
+  );
 
 export function queryOpenCivitas2022Polizia(filters: {
   region?: string;

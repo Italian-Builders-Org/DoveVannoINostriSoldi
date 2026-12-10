@@ -1,22 +1,45 @@
-import { datasetCatalog, type DatasetQuery } from "@/lib/mcp/catalog";
-import {
-  formatRegionNotFoundError,
-  resolveCanonicalRegionName,
-  resolveOpenCivitasRegionName,
-} from "@/lib/region-query";
+import type { DatasetQuery } from "@/lib/mcp/catalog";
 
-const datasetFilters = new Map(datasetCatalog.map((dataset) => [dataset.id, new Set(dataset.filters)]));
+let cachedDatasetFilters: Map<string, Set<string>> | null = null;
+async function getDatasetFilters(): Promise<Map<string, Set<string>>> {
+  if (cachedDatasetFilters) return cachedDatasetFilters;
+  const { datasetCatalog } = await import("@/lib/mcp/catalog");
+  cachedDatasetFilters = new Map(datasetCatalog.map((dataset) => [dataset.id, new Set(dataset.filters)]));
+  return cachedDatasetFilters;
+}
 
-function rejectUnsupportedFilters(query: DatasetQuery) {
-  const supported = datasetFilters.get(query.dataset);
+let cachedRegionQuery: typeof import("@/lib/region-query") | null = null;
+async function getRegionQuery(): Promise<typeof import("@/lib/region-query")> {
+  if (cachedRegionQuery) return cachedRegionQuery;
+  cachedRegionQuery = await import("@/lib/region-query");
+  return cachedRegionQuery;
+}
+
+let cachedMdsMod: typeof import("@/lib/medical-device-spending") | null = null;
+let cachedSiopeSnapshotMod: typeof import("@/lib/siope-snapshot") | null = null;
+let cachedSiopeDetailMod: typeof import("@/lib/siope-municipality-detail") | null = null;
+let cachedMuniGeoMod: typeof import("@/lib/municipality-geography") | null = null;
+let cachedItalyRegionsMod: typeof import("@/lib/italy-regions") | null = null;
+let cachedIstatPensionsMod: typeof import("@/lib/istat-pensions-snapshot") | null = null;
+let cachedMefIrpefMod: typeof import("@/lib/mef-irpef-snapshot") | null = null;
+let cachedPublicDebtMod: typeof import("@/lib/public-debt") | null = null;
+
+async function rejectUnsupportedFilters(query: DatasetQuery) {
+  const filters = cachedDatasetFilters ?? await getDatasetFilters();
+  const supported = filters.get(query.dataset);
   if (!supported) {
     throw new Error(`Dataset non supportato o non disponibile: ${query.dataset}.`);
   }
-  const provided = Object.entries(query)
-    .filter(([key, value]) => key !== "dataset" && value !== undefined)
-    .map(([key]) => key);
-  const unsupported = provided.filter((key) => !supported.has(key));
-  if (unsupported.length > 0) {
+  let unsupported: string[] | null = null;
+  for (const key in query) {
+    if (!Object.hasOwn(query, key) || key === "dataset") continue;
+    if ((query as Record<string, unknown>)[key] === undefined) continue;
+    if (!supported.has(key)) {
+      if (!unsupported) unsupported = [];
+      unsupported.push(key);
+    }
+  }
+  if (unsupported !== null) {
     const accepted = [...supported];
     throw new Error(
       `Filtri non supportati per ${query.dataset}: ${unsupported.join(", ")}. ` +
@@ -52,9 +75,95 @@ function referencePeriod(query: DatasetQuery) {
   };
 }
 
-function jsonSafe<T>(value: T): T {
-  return JSON.parse(JSON.stringify(value)) as T;
+const knownJsonClean = new WeakSet<object>();
+
+function cleanJsonValue(value: unknown): unknown {
+  if (value === null) return null;
+  const kind = typeof value;
+  if (kind === "string" || kind === "boolean") return value;
+  if (kind === "number") {
+    return Number.isFinite(value as number) ? ((value as number) === 0 ? 0 : value) : null;
+  }
+  if (kind !== "object") return undefined;
+  const obj = value as Record<string, unknown>;
+  if (knownJsonClean.has(obj)) return obj;
+  if (typeof (obj as { toJSON?: unknown }).toJSON === "function") {
+    return cleanJsonValue((obj as { toJSON: () => unknown }).toJSON());
+  }
+  if (Array.isArray(obj)) {
+    const len = obj.length;
+    const out = new Array<unknown>(len);
+    for (let i = 0; i < len; i += 1) {
+      const elem = obj[i];
+      if (elem === undefined || typeof elem === "function" || typeof elem === "symbol") {
+        out[i] = null;
+      } else {
+        const cleaned = cleanJsonValue(elem);
+        out[i] = cleaned === undefined ? null : cleaned;
+      }
+    }
+    return out;
+  }
+  const out: Record<string, unknown> = {};
+  for (const key in obj) {
+    if (!Object.hasOwn(obj, key)) continue;
+    const raw = obj[key];
+    if (raw === undefined || typeof raw === "function" || typeof raw === "symbol") continue;
+    const cleaned = cleanJsonValue(raw);
+    if (cleaned !== undefined) out[key] = cleaned;
+  }
+  return out;
 }
+
+function deepFreezeJsonClean(value: unknown): void {
+  if (value === null || typeof value !== "object") return;
+  const obj = value as Record<string, unknown>;
+  if (knownJsonClean.has(obj)) return;
+  knownJsonClean.add(obj);
+  if (Array.isArray(obj)) {
+    for (let i = 0; i < obj.length; i += 1) deepFreezeJsonClean(obj[i]);
+  } else {
+    for (const key in obj) {
+      if (Object.hasOwn(obj, key)) deepFreezeJsonClean(obj[key]);
+    }
+  }
+  Object.freeze(obj);
+}
+
+function jsonSafe<T>(value: T): T {
+  return cleanJsonValue(value) as T;
+}
+
+function freezeJsonClean<T>(value: T): T {
+  const cleaned = cleanJsonValue(value);
+  deepFreezeJsonClean(cleaned);
+  return cleaned as T;
+}
+
+function setBoundedCache<K, V>(cache: Map<K, V>, key: K, value: V, maxEntries: number): V {
+  if (cache.size >= maxEntries) {
+    const oldest = cache.keys().next().value;
+    if (oldest !== undefined) cache.delete(oldest);
+  }
+  cache.set(key, value);
+  return value;
+}
+
+const siopeTerritorialNormCache = new Map<number, Readonly<{
+  source: unknown;
+  regions: readonly { region: string; geography: unknown; perSquareKmCents: number | null }[];
+  topMunicipalitiesByPerSquareKm: readonly { region: string | null }[];
+  caveat: string;
+}>>();
+const siopeNationalCache = new Map<number, unknown>();
+const siopeRegionalCache = new Map<string, unknown>();
+const siopeNamedCache = new Map<string, unknown>();
+const mefIrpefMcpCache = new Map<string, unknown>();
+const istatPensionsMcpCache = new Map<string, unknown>();
+const mdsAggregateMcpCache = new Map<string, unknown>();
+let cachedMdsFiltersMcp: unknown = null;
+let cachedPublicDebtDay = -1;
+let cachedPublicDebtMcp: unknown = null;
 
 /**
  * ASL paid in part by a regional payment centre (LAZIOcrea, SO.RE.SA.): the
@@ -77,7 +186,7 @@ export async function queryPublicDataset(
    */
   options: { signal?: AbortSignal; entitySummary?: boolean } = {},
 ): Promise<unknown> {
-  rejectUnsupportedFilters(query);
+  await rejectUnsupportedFilters(query);
   rejectAmbiguousFilters(query);
   const limit = boundedInteger(query.limit, 50, 1, 100);
   const offset = boundedInteger(query.offset, 0, 0, 100_000);
@@ -116,9 +225,13 @@ export async function queryPublicDataset(
         listMedicalDeviceFacts,
         listMedicalDeviceFilters,
         searchMedicalDevices,
-      } = await import("@/lib/medical-device-spending");
+      } = cachedMdsMod ?? (cachedMdsMod = await import("@/lib/medical-device-spending"));
       const view = query.view ?? "search";
-      if (view === "filters") return jsonSafe(listMedicalDeviceFilters());
+      if (view === "filters") {
+        if (cachedMdsFiltersMcp !== null) return cachedMdsFiltersMcp;
+        cachedMdsFiltersMcp = freezeJsonClean(listMedicalDeviceFilters());
+        return cachedMdsFiltersMcp;
+      }
       if (view === "search") {
         return jsonSafe(await searchMedicalDevices({
           q: query.query,
@@ -132,7 +245,18 @@ export async function queryPublicDataset(
         }));
       }
       if (view === "aggregate") {
-        return jsonSafe(await aggregateMedicalDeviceSpending({
+        if (options.signal?.aborted) options.signal.throwIfAborted();
+        const aggKey = JSON.stringify([
+          query.year ?? null,
+          query.region ?? null,
+          query.code ?? null,
+          query.dimension ?? null,
+          query.limit ?? null,
+          query.cursor ?? null,
+        ]);
+        const cachedAgg = mdsAggregateMcpCache.get(aggKey);
+        if (cachedAgg !== undefined) return cachedAgg;
+        return setBoundedCache(mdsAggregateMcpCache, aggKey, freezeJsonClean(await aggregateMedicalDeviceSpending({
           year: query.year === undefined ? undefined : String(query.year),
           region: query.region,
           company: query.code,
@@ -140,7 +264,7 @@ export async function queryPublicDataset(
           limit: query.limit,
           cursor: query.cursor,
           signal: options.signal,
-        }));
+        })), 128);
       }
       if (view === "device") {
         return jsonSafe({
@@ -191,6 +315,7 @@ export async function queryPublicDataset(
       if (query.dataset !== "siope_inventario_enti") {
         const regionInput = query.region?.trim();
         if (regionInput) {
+          const { formatRegionNotFoundError, resolveCanonicalRegionName } = await getRegionQuery();
           const canonicalRegion = resolveCanonicalRegionName(regionInput);
           if (!canonicalRegion) throw new Error(formatRegionNotFoundError(regionInput));
           equals.region = canonicalRegion;
@@ -242,65 +367,90 @@ export async function queryPublicDataset(
       }));
     }
     case "siope_comuni": {
-      const { availableSiopeYears, getSiopeMunicipalSnapshot } = await import("@/lib/siope-snapshot");
-      const { getSiopeMunicipalityPeerObservations } = await import("@/lib/siope-municipality-detail");
-      const { getRegionGeography, eurosPerSquareKilometreCents, municipalityGeographySource } = await import("@/lib/municipality-geography");
-      const { istatCodeOfRegion } = await import("@/lib/italy-regions");
+      const { availableSiopeYears, getSiopeMunicipalSnapshot } = cachedSiopeSnapshotMod
+        ?? (cachedSiopeSnapshotMod = await import("@/lib/siope-snapshot"));
       const year = query.year ?? availableSiopeYears[0];
       if (!availableSiopeYears.includes(year)) {
         throw new Error(`Anno SIOPE non disponibile. Anni validi: ${availableSiopeYears.join(", ")}.`);
       }
       const code = query.code?.trim();
       const name = query.query?.trim();
+      const regionInput = query.region?.trim();
       if (code || name) {
+        const namedKey = JSON.stringify([year, code ?? null, name ?? null, regionInput ?? null]);
+        const cachedNamed = siopeNamedCache.get(namedKey);
+        if (cachedNamed !== undefined) return cachedNamed;
         // One or a few named Comuni: their own year of payments, not the national aggregate.
-        const { findSiopeMunicipalityPayments } = await import("@/lib/siope-municipality-detail");
-        const regionInput = query.region?.trim();
-        const region = regionInput ? resolveCanonicalRegionName(regionInput) : null;
-        if (regionInput && !region) throw new Error(formatRegionNotFoundError(regionInput));
+        const { findSiopeMunicipalityPayments } = cachedSiopeDetailMod
+          ?? (cachedSiopeDetailMod = await import("@/lib/siope-municipality-detail"));
+        let region: string | null = null;
+        if (regionInput) {
+          const { formatRegionNotFoundError, resolveCanonicalRegionName } = await getRegionQuery();
+          region = resolveCanonicalRegionName(regionInput);
+          if (!region) throw new Error(formatRegionNotFoundError(regionInput));
+        }
         const found = findSiopeMunicipalityPayments(year, { code, name, region });
-        return jsonSafe({
+        return setBoundedCache(siopeNamedCache, namedKey, freezeJsonClean({
           dataset: "siope_comuni",
           year,
           filters: { code: code ?? null, query: name ?? null, region },
           ...found,
           caveat: "Pagamenti di cassa SIOPE del Comune nell'anno: non sono il bilancio, gli impegni né la qualità dei servizi. Con completeness \"partial\" l'anno è aggiornato fino a latestMonth. Un nome breve può corrispondere a più Comuni: verifica provincia e regione. Nessun risultato significa nessun Comune trovato, non spesa zero.",
-        });
+        }), 128);
+      }
+      if (!regionInput) {
+        const cachedNational = siopeNationalCache.get(year);
+        if (cachedNational !== undefined) return cachedNational;
+      } else {
+        const regKey = JSON.stringify([year, regionInput]);
+        const cachedReg = siopeRegionalCache.get(regKey);
+        if (cachedReg !== undefined) return cachedReg;
       }
       const snapshot = getSiopeMunicipalSnapshot(year);
-      const territorialNormalization = {
-        source: municipalityGeographySource,
-        regions: snapshot.regions.map((item) => {
-          const code = istatCodeOfRegion(item.region);
-          const geography = code ? getRegionGeography(year, code) : null;
-          return {
-            region: item.region,
-            geography,
-            perSquareKmCents: eurosPerSquareKilometreCents(
-              Math.round(item.value * 100),
-              geography?.surfaceSquareMetres ?? null,
-            ),
-          };
-        }),
-        topMunicipalitiesByPerSquareKm: getSiopeMunicipalityPeerObservations(year)
-          .slice()
-          .sort((left, right) => right.perSquareKmCents - left.perSquareKmCents)
-          .slice(0, 100),
-        caveat: "La misura per km² è descrittiva e non misura efficienza, qualità o fabbisogno.",
-      };
-      const regionInput = query.region?.trim();
-      if (!regionInput) return jsonSafe({ ...snapshot, territorialNormalization });
+      let territorialNormalization = siopeTerritorialNormCache.get(year);
+      if (!territorialNormalization) {
+        const { getTopSiopeMunicipalitiesByPerSquareKm } = cachedSiopeDetailMod
+          ?? (cachedSiopeDetailMod = await import("@/lib/siope-municipality-detail"));
+        const { getRegionGeography, eurosPerSquareKilometreCents, municipalityGeographySource } = cachedMuniGeoMod
+          ?? (cachedMuniGeoMod = await import("@/lib/municipality-geography"));
+        const { istatCodeOfRegion } = cachedItalyRegionsMod
+          ?? (cachedItalyRegionsMod = await import("@/lib/italy-regions"));
+        territorialNormalization = freezeJsonClean({
+          source: municipalityGeographySource,
+          regions: snapshot.regions.map((item) => {
+            const regionCode = istatCodeOfRegion(item.region);
+            const geography = regionCode ? getRegionGeography(year, regionCode) : null;
+            return {
+              region: item.region,
+              geography,
+              perSquareKmCents: eurosPerSquareKilometreCents(
+                Math.round(item.value * 100),
+                geography?.surfaceSquareMetres ?? null,
+              ),
+            };
+          }),
+          topMunicipalitiesByPerSquareKm: getTopSiopeMunicipalitiesByPerSquareKm(year),
+          caveat: "La misura per km² è descrittiva e non misura efficienza, qualità o fabbisogno.",
+        });
+        siopeTerritorialNormCache.set(year, territorialNormalization);
+      }
+      if (!regionInput) {
+        const payload = freezeJsonClean({ ...snapshot, territorialNormalization });
+        siopeNationalCache.set(year, payload);
+        return payload;
+      }
+      const { formatRegionNotFoundError, resolveCanonicalRegionName } = await getRegionQuery();
       const canonicalRegion = resolveCanonicalRegionName(regionInput);
       if (!canonicalRegion) {
         throw new Error(formatRegionNotFoundError(regionInput));
       }
-      const matchesRegion = (item: { region: string }) => item.region === canonicalRegion;
+      const matchesRegion = (item: { region: string | null }) => item.region === canonicalRegion;
       const filteredRegions = snapshot.regions.filter(matchesRegion);
       if (filteredRegions.length === 0) {
         throw new Error(formatRegionNotFoundError(regionInput));
       }
       const { distribution: nationalDistribution, ...snapshotWithoutDistribution } = snapshot;
-      return jsonSafe({
+      return setBoundedCache(siopeRegionalCache, JSON.stringify([year, regionInput]), freezeJsonClean({
         ...snapshotWithoutDistribution,
         regions: filteredRegions,
         topMunicipalities: snapshot.topMunicipalities.filter(matchesRegion),
@@ -328,7 +478,7 @@ export async function queryPublicDataset(
           regions: territorialNormalization.regions.filter((item) => item.region === canonicalRegion),
           topMunicipalitiesByPerSquareKm: territorialNormalization.topMunicipalitiesByPerSquareKm.filter((item) => item.region === canonicalRegion),
         },
-      });
+      }), 128);
     }
     case "openbdap_spesa_stato": {
       const period = referencePeriod(query);
@@ -425,14 +575,19 @@ export async function queryPublicDataset(
         throw new Error(`OpenCivitas è disponibile per il ${openCivitasSnapshot.referenceYear}.`);
       }
       const regionInput = query.region?.trim();
-      const region = regionInput ? resolveOpenCivitasRegionName(regionInput) : null;
-      if (regionInput && !region) {
-        throw new Error(formatRegionNotFoundError(regionInput));
+      let region: string | null = null;
+      if (regionInput) {
+        const { formatRegionNotFoundError, resolveOpenCivitasRegionName } = await getRegionQuery();
+        region = resolveOpenCivitasRegionName(regionInput);
+        if (!region) {
+          throw new Error(formatRegionNotFoundError(regionInput));
+        }
       }
       const code = query.code?.trim();
       const matches = openCivitasSnapshot.municipalities.filter((item) =>
         (!region || item.region === region) && (!code || item.istatCode === code));
       if (region && matches.length === 0) {
+        const { formatRegionNotFoundError } = await getRegionQuery();
         throw new Error(formatRegionNotFoundError(regionInput!));
       }
       return jsonSafe({
@@ -740,12 +895,17 @@ export async function queryPublicDataset(
     }
     case "istat_pensioni_prestazioni":
     case "istat_pensionati_persone": {
-      const { queryIstatPensions } = await import("@/lib/istat-pensions-snapshot");
+      const cacheKey = JSON.stringify([query.dataset, query.year ?? null, query.territory ?? null]);
+      const cached = istatPensionsMcpCache.get(cacheKey);
+      if (cached !== undefined) return cached;
+      const { queryIstatPensions } = cachedIstatPensionsMod
+        ?? (cachedIstatPensionsMod = await import("@/lib/istat-pensions-snapshot"));
       const result = queryIstatPensions({ year: query.year, territory: query.territory });
       const { pensionBenefits, pensioners, ...shared } = result;
-      return query.dataset === "istat_pensioni_prestazioni"
-        ? jsonSafe({ ...shared, dataset: query.dataset, pensionBenefits })
-        : jsonSafe({ ...shared, dataset: query.dataset, pensioners });
+      const payload = query.dataset === "istat_pensioni_prestazioni"
+        ? freezeJsonClean({ ...shared, dataset: query.dataset, pensionBenefits })
+        : freezeJsonClean({ ...shared, dataset: query.dataset, pensioners });
+      return setBoundedCache(istatPensionsMcpCache, cacheKey, payload, 256);
     }
     case "eurostat_cofog": {
       const { queryEurostatCofogPublic } = await import("@/lib/eurostat-cofog-snapshot");
@@ -1076,8 +1236,22 @@ export async function queryPublicDataset(
       return jsonSafe(queryCptRegionalFiscal({ year: query.year, region: query.region }));
     }
     case "mef_irpef_comunale": {
-      const { queryMefMunicipalIrpef } = await import("@/lib/mef-irpef-snapshot");
-      return jsonSafe(queryMefMunicipalIrpef({
+      const cacheKey = JSON.stringify([
+        query.year ?? null,
+        query.level ?? null,
+        query.region ?? null,
+        query.province ?? null,
+        query.code ?? null,
+        query.query ?? null,
+        query.detail ?? null,
+        query.limit ?? null,
+        query.offset ?? null,
+      ]);
+      const cached = mefIrpefMcpCache.get(cacheKey);
+      if (cached !== undefined) return cached;
+      const { queryMefMunicipalIrpef } = cachedMefIrpefMod
+        ?? (cachedMefIrpefMod = await import("@/lib/mef-irpef-snapshot"));
+      return setBoundedCache(mefIrpefMcpCache, cacheKey, freezeJsonClean(queryMefMunicipalIrpef({
         year: query.year,
         level: query.level,
         region: query.region,
@@ -1087,7 +1261,7 @@ export async function queryPublicDataset(
         detail: query.detail,
         limit: query.limit,
         offset: query.offset,
-      }));
+      })), 128);
     }
     case "ipa_enti": {
       const { getIpaEntityByCode, searchIpaEntities } = await import("@/lib/ipa");
@@ -1169,8 +1343,16 @@ export async function queryPublicDataset(
       return jsonSafe(result);
     }
     case "debito_pubblico_italiano": {
-      const { getPublicDebtView } = await import("@/lib/public-debt");
-      return jsonSafe(getPublicDebtView());
+      const day = Math.floor(Date.now() / 86_400_000);
+      if (cachedPublicDebtMcp !== null && cachedPublicDebtDay === day) {
+        return cachedPublicDebtMcp;
+      }
+      const { getPublicDebtView } = cachedPublicDebtMod
+        ?? (cachedPublicDebtMod = await import("@/lib/public-debt"));
+      const next = freezeJsonClean(getPublicDebtView());
+      cachedPublicDebtMcp = next;
+      cachedPublicDebtDay = day;
+      return next;
     }
     case "registro_fonti": {
       const { publicSources } = await import("@/lib/sources");

@@ -24,9 +24,14 @@ import tempfile
 import unicodedata
 from collections import Counter, defaultdict
 from datetime import date, datetime, timezone
-from decimal import Decimal, localcontext
+from decimal import Decimal
 from pathlib import Path
 from typing import Iterable, Mapping
+
+_ETL_DIR = str(Path(__file__).resolve().parent)
+if _ETL_DIR not in sys.path:
+    sys.path.insert(0, _ETL_DIR)
+import etl_runtime
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -73,6 +78,14 @@ SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
 DECIMAL_RE = re.compile(r"^(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$")
 SIGNED_DECIMAL_RE = re.compile(r"^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$")
 PUBLIC_DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+_META_KEYS_SET = frozenset(META_KEYS)
+_RECORD_KEYS_SET = frozenset(RECORD_KEYS)
+_SUMMARY_KEYS_SET = frozenset(SUMMARY_KEYS)
+_OPERATOR_KEYS_SET = frozenset(OPERATOR_KEYS)
+_PROCEDURE_KEYS_SET = frozenset(PROCEDURE_KEYS)
+_AWARD_KEYS_SET = frozenset(AWARD_KEYS)
+_SHARD_KEYS_SET = frozenset(("id", "path", "bytes", "sha256", "entities"))
+_VALID_PUBLIC_DATES: set[str] = set()
 LIMITATIONS = (
     "CIG, aggiudicazioni, aggiudicatari, stazioni e IPA sono snapshot cross-temporali",
     "la copertura nazionale corrente non e dichiarata",
@@ -103,38 +116,68 @@ class ContractError(ValueError):
 
 
 def exact_keys(value: Mapping[str, object], keys: Iterable[str], label: str) -> None:
-    expected = set(keys)
-    if set(value) != expected:
+    expected = keys if isinstance(keys, (frozenset, set)) else set(keys)
+    actual = value.keys() if type(value) is dict else set(value)
+    if actual != expected:
         raise ContractError(
-            f"{label}: chiavi inattese; missing={sorted(expected - set(value))}, "
-            f"extra={sorted(set(value) - expected)}"
+            f"{label}: chiavi inattese; missing={sorted(expected - actual)}, "
+            f"extra={sorted(actual - expected)}"
         )
 
 
 def sha256_path(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    return etl_runtime.sha256_path(path)
+
+
+def _is_canonical_decimal_str(value: str) -> bool:
+    if len(value) > 1000:
+        if not DECIMAL_RE.fullmatch(value):
+            return False
+        parsed = Decimal(value)
+        return parsed.is_finite() and decimal_text(parsed) == value
+    if not DECIMAL_RE.fullmatch(value):
+        return False
+    return "." not in value or value[-1] != "0"
+
+
+def _is_canonical_signed_decimal_str(value: str) -> bool:
+    if len(value) > 1000:
+        if not SIGNED_DECIMAL_RE.fullmatch(value):
+            return False
+        parsed = Decimal(value)
+        return parsed.is_finite() and decimal_text(parsed) == value
+    if not SIGNED_DECIMAL_RE.fullmatch(value):
+        return False
+    if value == "-0":
+        return False
+    return "." not in value or value[-1] != "0"
+
+
+def _cents_to_decimal_text(cents: int) -> str:
+    if cents == 0:
+        return "0"
+    q, r = divmod(cents, 100)
+    if r == 0:
+        return str(q)
+    if r % 10 == 0:
+        return f"{q}.{r // 10}"
+    return f"{q}.{r:02d}"
 
 
 def canonical_decimal(value: object, label: str) -> Decimal:
-    if not isinstance(value, str) or not DECIMAL_RE.fullmatch(value):
+    if type(value) is not str and not isinstance(value, str):
         raise ContractError(f"{label}: decimale non canonico")
-    parsed = Decimal(value)
-    if not parsed.is_finite() or decimal_text(parsed) != value:
+    if not _is_canonical_decimal_str(value):
         raise ContractError(f"{label}: decimale non canonico")
-    return parsed
+    return Decimal(value)
 
 
 def canonical_signed_decimal(value: object, label: str) -> Decimal:
-    if not isinstance(value, str) or not SIGNED_DECIMAL_RE.fullmatch(value):
+    if type(value) is not str and not isinstance(value, str):
         raise ContractError(f"{label}: decimale non canonico")
-    parsed = Decimal(value)
-    if not parsed.is_finite() or decimal_text(parsed) != value:
+    if not _is_canonical_signed_decimal_str(value):
         raise ContractError(f"{label}: decimale non canonico")
-    return parsed
+    return Decimal(value)
 
 
 def decimal_text(value: Decimal) -> str:
@@ -147,11 +190,15 @@ def decimal_text(value: Decimal) -> str:
 
 
 def normalized_name(value: str) -> str:
+    if value.isascii():
+        return " ".join(value.strip().split())
     return " ".join(unicodedata.normalize("NFKC", value).strip().split())
 
 
 def validate_public_date(value: object, label: str) -> None:
     if value is None:
+        return
+    if type(value) is str and value in _VALID_PUBLIC_DATES:
         return
     if not isinstance(value, str) or not PUBLIC_DATE_RE.fullmatch(value):
         raise ContractError(f"{label}: data non valida")
@@ -159,6 +206,8 @@ def validate_public_date(value: object, label: str) -> None:
         date.fromisoformat(value)
     except ValueError as exc:
         raise ContractError(f"{label}: data non valida") from exc
+    if len(_VALID_PUBLIC_DATES) < 16_384:
+        _VALID_PUBLIC_DATES.add(value)
 
 
 def load_json(path: Path) -> dict[str, object]:
@@ -411,27 +460,24 @@ def load_cohort_awards(
         if relevant_cfs is None
         or str(row[1]).removeprefix("cf:") in relevant_cfs
     }
+    staged: dict[tuple[str, str], tuple[str, str | None, str, str | None]] = {}
     with base.csv_rows(path, base.AWARD_HEADERS) as reader:
         for row_number, raw in enumerate(reader, start=2):
             row = base.checked_row(raw, path=path, row_number=row_number)
             cig = base.normalize_cig(row["cig"])
+            if cig not in cohort_cigs:
+                continue
             award_id, _ = base.parse_award_id(row["id_aggiudicazione"])
-            if cig not in cohort_cigs or award_id is None:
+            if award_id is None:
                 continue
             amount_status, amount, _ = base.parse_amount(row["importo_aggiudicazione"])
             date_status, award_date = base.parse_date_status(
                 row["data_aggiudicazione_definitiva"], observed_date
             )
-            existing = connection.execute(
-                "SELECT amount_status, amount, award_date_status, award_date "
-                "FROM awards WHERE cig = ? AND award_id = ?",
-                (cig, award_id),
-            ).fetchone()
+            key = (cig, award_id)
+            existing = staged.get(key)
             if existing is None:
-                connection.execute(
-                    "INSERT INTO awards VALUES (?, ?, ?, ?, ?, ?)",
-                    (cig, award_id, amount_status, amount, date_status, award_date),
-                )
+                staged[key] = (amount_status, amount, date_status, award_date)
                 continue
             stored_amount_status, stored_amount, stored_date_status, stored_date = existing
             amount_conflict = stored_amount_status == "conflicting" or (
@@ -440,20 +486,17 @@ def load_cohort_awards(
             date_conflict = stored_date_status == "conflicting" or (
                 stored_date_status, stored_date
             ) != (date_status, award_date)
-            connection.execute(
-                "UPDATE awards SET amount_status = ?, amount = ?, award_date_status = ?, "
-                "award_date = ? WHERE cig = ? AND award_id = ?",
-                (
-                    "conflicting" if amount_conflict else stored_amount_status,
-                    None if amount_conflict else stored_amount,
-                    "conflicting" if date_conflict else stored_date_status,
-                    None if date_conflict else stored_date,
-                    cig,
-                    award_id,
-                ),
+            staged[key] = (
+                "conflicting" if amount_conflict else stored_amount_status,
+                None if amount_conflict else stored_amount,
+                "conflicting" if date_conflict else stored_date_status,
+                None if date_conflict else stored_date,
             )
-            if row_number % 50_000 == 0:
-                connection.commit()
+    if staged:
+        connection.executemany(
+            "INSERT INTO awards VALUES (?, ?, ?, ?, ?, ?)",
+            ((cig, award_id, a_st, a_val, d_st, d_val) for (cig, award_id), (a_st, a_val, d_st, d_val) in staged.items()),
+        )
     connection.commit()
 
 
@@ -666,6 +709,8 @@ def load_awardee_details(connection: sqlite3.Connection, path: Path) -> dict[str
             "WHERE p.identity_status = 'resolved'"
         )
     }
+    pair_quality: dict[tuple[str, str], list[int]] = {}
+    resolved_counts: Counter[tuple[str, str, str, str]] = Counter()
     with base.csv_rows(path, base.AWARDEE_HEADERS) as reader:
         for row_number, raw in enumerate(reader, start=2):
             row = base.checked_row(raw, path=path, row_number=row_number)
@@ -676,45 +721,51 @@ def load_awardee_details(connection: sqlite3.Connection, path: Path) -> dict[str
                 counts["ineligibleKeyRows"] += 1
                 continue
             counts["knownKeyRows"] += 1
-            if (cig, award_id) not in eligible_pairs:
+            pair = (cig, award_id)
+            if pair not in eligible_pairs:
                 counts["outOfCohortRows"] += 1
                 continue
             counts["eligibleKeyRows"] += 1
             cf = base.normalize_cf(row["codice_fiscale"])
             resolved = bool(cf and base.valid_entity_cf(cf))
             counts["resolvedRows" if resolved else "unresolvedRows"] += 1
-            connection.execute(
-                "INSERT INTO awardee_pair_quality VALUES (?, ?, 1, ?) "
-                "ON CONFLICT(cig, award_id) DO UPDATE SET raw_rows = raw_rows + 1, "
-                "unresolved_rows = unresolved_rows + excluded.unresolved_rows",
-                (cig, award_id, 0 if resolved else 1),
-            )
+            pq = pair_quality.get(pair)
+            if pq is None:
+                pair_quality[pair] = [1, 0 if resolved else 1]
+            else:
+                pq[0] += 1
+                if not resolved:
+                    pq[1] += 1
             if resolved:
+                assert cf is not None
                 name = normalized_name(row["denominazione"])
-                connection.execute(
-                    "INSERT INTO awardee_resolved VALUES (?, ?, ?, ?, 1) "
-                    "ON CONFLICT(cig, award_id, operator_cf, name) "
-                    "DO UPDATE SET row_count = row_count + 1",
-                    (cig, award_id, cf, name),
-                )
-            if counts["rawRows"] % 50_000 == 0:
-                connection.commit()
+                resolved_counts[(cig, award_id, cf, name)] += 1
+    if pair_quality:
+        connection.executemany(
+            "INSERT INTO awardee_pair_quality VALUES (?, ?, ?, ?)",
+            ((cig, award_id, vals[0], vals[1]) for (cig, award_id), vals in pair_quality.items()),
+        )
+    if resolved_counts:
+        connection.executemany(
+            "INSERT INTO awardee_resolved VALUES (?, ?, ?, ?, ?)",
+            ((cig, award_id, cf, name, cnt) for (cig, award_id, cf, name), cnt in resolved_counts.items()),
+        )
     connection.commit()
     return dict(counts)
 
 
 def ranked(values: dict[str, Decimal | int], refs_to_names: Mapping[str, str]) -> dict[str, int]:
-    order = sorted(values, key=lambda ref: (-values[ref], refs_to_names[ref], ref))
-    ranks: dict[str, int] = {}
-    previous: Decimal | int | None = None
-    current_rank = 0
-    for position, ref in enumerate(order, start=1):
-        value = values[ref]
-        if previous is None or value != previous:
-            current_rank = position
-            previous = value
-        ranks[ref] = current_rank
-    return ranks
+    if not values:
+        return {}
+    counts: dict[Decimal | int, int] = {}
+    for val in values.values():
+        counts[val] = counts.get(val, 0) + 1
+    val_rank: dict[Decimal | int, int] = {}
+    position = 1
+    for val in sorted(counts, reverse=True):
+        val_rank[val] = position
+        position += counts[val]
+    return {ref: val_rank[val] for ref, val in values.items()}
 
 
 CONCENTRATION_MIN_OBSERVATIONS = 30
@@ -1193,192 +1244,514 @@ def build(
 
 
 def validate_record(record: Mapping[str, object], label: str) -> dict[str, Decimal | int]:
-    exact_keys(record, RECORD_KEYS, label)
-    if record.get("schemaVersion") != 1:
+    if type(record) is dict and len(record) == 7:
+        try:
+            schema_ver = record["schemaVersion"]
+            code = record["codiceIpa"]
+            cf = record["codiceFiscaleEnte"]
+            summary = record["summary"]
+            procedures = record["procedures"]
+            awards = record["awards"]
+            operators = record["operators"]
+        except KeyError:
+            exact_keys(record, _RECORD_KEYS_SET, label)
+            raise
+    else:
+        exact_keys(record, _RECORD_KEYS_SET, label)
+        schema_ver = record["schemaVersion"]
+        code = record["codiceIpa"]
+        cf = record["codiceFiscaleEnte"]
+        summary = record["summary"]
+        procedures = record["procedures"]
+        awards = record["awards"]
+        operators = record["operators"]
+    if schema_ver != 1:
         raise ContractError(f"{label}: schemaVersion inattesa")
-    code = record.get("codiceIpa")
-    cf = record.get("codiceFiscaleEnte")
-    if not isinstance(code, str) or not code or not isinstance(cf, str) or not base.valid_entity_cf(cf):
+    if type(code) is not str or not code or type(cf) is not str or not base.valid_entity_cf(cf):
         raise ContractError(f"{label}: identita ente non valida")
-    summary = record.get("summary")
-    if not isinstance(summary, Mapping):
+    if type(summary) is dict and len(summary) == 11:
+        try:
+            for key in SUMMARY_KEYS:
+                val = summary[key]
+                if key.endswith("Value"):
+                    if type(val) is not str or not _is_canonical_decimal_str(val):
+                        raise ContractError(f"{label}.summary.{key}: decimale non canonico")
+                elif type(val) is not int or val < 0:
+                    if not isinstance(val, int) or isinstance(val, bool) or val < 0:
+                        raise ContractError(f"{label}.summary.{key}: intero non-negativo richiesto")
+        except KeyError:
+            exact_keys(summary, _SUMMARY_KEYS_SET, f"{label}.summary")
+            raise
+    elif isinstance(summary, Mapping):
+        exact_keys(summary, _SUMMARY_KEYS_SET, f"{label}.summary")
+        for key in SUMMARY_KEYS:
+            val = summary[key]
+            if key.endswith("Value"):
+                if type(val) is not str or not _is_canonical_decimal_str(val):
+                    raise ContractError(f"{label}.summary.{key}: decimale non canonico")
+            elif type(val) is not int or val < 0:
+                if not isinstance(val, int) or isinstance(val, bool) or val < 0:
+                    raise ContractError(f"{label}.summary.{key}: intero non-negativo richiesto")
+    else:
         raise ContractError(f"{label}: summary mancante")
-    exact_keys(summary, SUMMARY_KEYS, f"{label}.summary")
-    for key in SUMMARY_KEYS:
-        if key.endswith("Value"):
-            canonical_decimal(summary[key], f"{label}.summary.{key}")
-        elif not isinstance(summary[key], int) or isinstance(summary[key], bool) or int(summary[key]) < 0:
-            raise ContractError(f"{label}.summary.{key}: intero non-negativo richiesto")
-    procedures = record.get("procedures")
-    awards = record.get("awards")
-    operators = record.get("operators")
-    if not isinstance(procedures, list) or not isinstance(awards, list) or not isinstance(operators, list):
-        raise ContractError(f"{label}: collezioni non valide")
-    if len(procedures) != summary["procedureCount"] or len(awards) != summary["awardCount"]:
+    if type(procedures) is not list or type(awards) is not list or type(operators) is not list:
+        if not isinstance(procedures, list) or not isinstance(awards, list) or not isinstance(operators, list):
+            raise ContractError(f"{label}: collezioni non valide")
+    n_procs = len(procedures)
+    n_awards = len(awards)
+    n_ops = len(operators)
+    if n_procs != summary["procedureCount"] or n_awards != summary["awardCount"]:
         raise ContractError(f"{label}: cardinalita non riconciliate")
+
+    valid_dates = _VALID_PUBLIC_DATES
+    proc_keys_set = _PROCEDURE_KEYS_SET
+    op_keys_set = _OPERATOR_KEYS_SET
+    award_keys_set = _AWARD_KEYS_SET
+
     cigs: set[str] = set()
+    cigs_add = cigs.add
     for index, item in enumerate(procedures):
-        if not isinstance(item, Mapping):
+        if type(item) is dict and len(item) == 2:
+            try:
+                cig = item["cig"]
+                pub_at = item["publishedAt"]
+            except KeyError:
+                exact_keys(item, proc_keys_set, f"{label}.procedures[{index}]")
+                raise
+        elif isinstance(item, Mapping):
+            exact_keys(item, proc_keys_set, f"{label}.procedures[{index}]")
+            cig = item["cig"]
+            pub_at = item["publishedAt"]
+        else:
             raise ContractError(f"{label}.procedures[{index}] non valido")
-        exact_keys(item, PROCEDURE_KEYS, f"{label}.procedures[{index}]")
-        cig = item.get("cig")
-        if not isinstance(cig, str) or not base.CIG_PATTERN.fullmatch(cig) or cig in cigs:
+        if (
+            type(cig) is not str
+            or len(cig) != 10
+            or not cig.isascii()
+            or not cig.isalnum()
+            or not (cig.isupper() or cig.isdigit())
+        ):
             raise ContractError(f"{label}: CIG non valido o duplicato")
-        validate_public_date(item.get("publishedAt"), f"{label}.publishedAt")
-        cigs.add(cig)
-    refs: set[str] = set()
-    count_ranks: set[tuple[int, str]] = set()
+        if pub_at is not None and not (type(pub_at) is str and pub_at in valid_dates):
+            validate_public_date(pub_at, f"{label}.publishedAt")
+        cigs_add(cig)
+    if len(cigs) != n_procs:
+        raise ContractError(f"{label}: CIG non valido o duplicato")
+
+    relation_counts: dict[str, int] = {}
+    attributed_counts: dict[str, int] = {}
+    op_cents: dict[str, int] = {}
     for index, item in enumerate(operators):
-        if not isinstance(item, Mapping):
+        if type(item) is dict and len(item) == 8:
+            try:
+                ref = item["ref"]
+                name = item["name"]
+                name_variants = item["nameVariants"]
+                op_ac = item["awardCount"]
+                op_aac = item["attributedAwardCount"]
+                op_rbc = item["rankByCount"]
+                av = item["attributedValue"]
+                rank_value = item["rankByValue"]
+            except KeyError:
+                exact_keys(item, op_keys_set, f"{label}.operators[{index}]")
+                raise
+        elif isinstance(item, Mapping):
+            exact_keys(item, op_keys_set, f"{label}.operators[{index}]")
+            ref = item["ref"]
+            name = item["name"]
+            name_variants = item["nameVariants"]
+            op_ac = item["awardCount"]
+            op_aac = item["attributedAwardCount"]
+            op_rbc = item["rankByCount"]
+            av = item["attributedValue"]
+            rank_value = item["rankByValue"]
+        else:
             raise ContractError(f"{label}.operators[{index}] non valido")
-        exact_keys(item, OPERATOR_KEYS, f"{label}.operators[{index}]")
-        ref = item.get("ref")
-        if not isinstance(ref, str) or not re.fullmatch(r"op-[0-9]{6}", ref) or ref in refs:
+        if (
+            type(ref) is not str
+            or len(ref) != 9
+            or ref[:3] != "op-"
+            or not ref[3:].isascii()
+            or not ref[3:].isdigit()
+            or ref in relation_counts
+        ):
             raise ContractError(f"{label}: ref operatore non valido")
-        refs.add(ref)
-        if not isinstance(item.get("name"), str) or not item.get("name"):
+        relation_counts[ref] = 0
+        attributed_counts[ref] = 0
+        op_cents[ref] = 0
+        if type(name) is not str or not name:
             raise ContractError(f"{label}: denominazione operatore mancante")
-        name_variants = item.get("nameVariants")
-        if not isinstance(name_variants, int) or isinstance(name_variants, bool) or name_variants < 0:
-            raise ContractError(f"{label}.nameVariants: conteggio non valido")
-        for key in ("awardCount", "attributedAwardCount", "rankByCount"):
-            if not isinstance(item.get(key), int) or isinstance(item.get(key), bool) or int(item[key]) < 0:
-                raise ContractError(f"{label}.{key}: intero non valido")
-        canonical_decimal(item.get("attributedValue"), f"{label}.attributedValue")
-        rank_value = item.get("rankByValue")
-        if rank_value is not None and (not isinstance(rank_value, int) or isinstance(rank_value, bool) or rank_value < 1):
-            raise ContractError(f"{label}: rankByValue non valido")
-        count_ranks.add((int(item["rankByCount"]), ref))
+        if type(name_variants) is not int or name_variants < 0:
+            if not isinstance(name_variants, int) or isinstance(name_variants, bool) or name_variants < 0:
+                raise ContractError(f"{label}.nameVariants: conteggio non valido")
+        if type(op_ac) is not int or op_ac < 0:
+            if not isinstance(op_ac, int) or isinstance(op_ac, bool) or op_ac < 0:
+                raise ContractError(f"{label}.awardCount: intero non valido")
+        if type(op_aac) is not int or op_aac < 0:
+            if not isinstance(op_aac, int) or isinstance(op_aac, bool) or op_aac < 0:
+                raise ContractError(f"{label}.attributedAwardCount: intero non valido")
+        if type(op_rbc) is not int or op_rbc < 0:
+            if not isinstance(op_rbc, int) or isinstance(op_rbc, bool) or op_rbc < 0:
+                raise ContractError(f"{label}.rankByCount: intero non valido")
+        if type(av) is not str:
+            raise ContractError(f"{label}.attributedValue: decimale non canonico")
+        if av != "0":
+            dot_av = av.find(".")
+            if dot_av == -1:
+                if not av or av[0] == "0" or not av.isascii() or not av.isdigit():
+                    raise ContractError(f"{label}.attributedValue: decimale non canonico")
+            elif not _is_canonical_decimal_str(av):
+                raise ContractError(f"{label}.attributedValue: decimale non canonico")
+        if rank_value is not None and (type(rank_value) is not int or rank_value < 1):
+            if not isinstance(rank_value, int) or isinstance(rank_value, bool) or rank_value < 1:
+                raise ContractError(f"{label}: rankByValue non valido")
+
     positive = 0
-    value = Decimal(0)
-    attributed = Decimal(0)
-    unattributed = Decimal(0)
     stable = 0
     unstable = 0
     single = 0
     multipart_or_ambiguous = 0
-    relation_counts: Counter[str] = Counter()
-    attributed_counts: Counter[str] = Counter()
-    attributed_values: dict[str, Decimal] = defaultdict(Decimal)
+    # Fast exact integer-cent accumulation; promotes seamlessly to Decimal if any
+    # positive-subcent award is present so subcent precision is 100% exact.
+    use_decimal = False
+    value_cents = 0
+    attributed_cents = 0
+    unattributed_cents = 0
+    value_dec = Decimal(0)
+    attributed_dec = Decimal(0)
+    unattributed_dec = Decimal(0)
+    op_dec: dict[str, Decimal] = {}
+
     award_keys: set[tuple[str, str]] = set()
+    award_keys_add = award_keys.add
     for index, item in enumerate(awards):
-        if not isinstance(item, Mapping):
-            raise ContractError(f"{label}.awards[{index}] non valido")
-        exact_keys(item, AWARD_KEYS, f"{label}.awards[{index}]")
-        key = (str(item.get("cig")), str(item.get("awardId")))
-        if key in award_keys or key[0] not in cigs:
-            raise ContractError(f"{label}: award duplicato o fuori CIG")
-        award_keys.add(key)
-        operator_refs = item.get("operatorRefs")
-        if (
-            not isinstance(operator_refs, list)
-            or not all(isinstance(ref, str) for ref in operator_refs)
-            or len(set(operator_refs)) != len(operator_refs)
-            or any(ref not in refs for ref in operator_refs)
-        ):
-            raise ContractError(f"{label}: operatorRefs non valide")
-        amount_status = item.get("amountStatus")
-        amount = item.get("amount")
-        attribution = item.get("attribution")
-        award_id = item.get("awardId")
-        if not isinstance(award_id, str) or base.parse_award_id(award_id)[0] is None:
-            raise ContractError(f"{label}: chiave award non valida")
-        validate_public_date(item.get("awardedAt"), f"{label}.awardedAt")
-        if amount_status not in AMOUNT_STATUS_VALUES:
-            raise ContractError(f"{label}: amountStatus non valido")
-        if attribution not in ATTRIBUTION_VALUES:
-            raise ContractError(f"{label}: attribuzione award non valida")
-        if attribution == "single-operator" and len(operator_refs) != 1:
-            raise ContractError(f"{label}: award single senza un operatore")
-        if attribution == "no-awardee" and operator_refs:
-            raise ContractError(f"{label}: award senza awardee con operatori")
-        if attribution == "multipart" and len(operator_refs) < 2:
-            raise ContractError(f"{label}: award multipart senza piu operatori")
-        for ref in operator_refs:
-            relation_counts[ref] += 1
-        if attribution in {"single-operator", "multipart"}:
-            stable += 1
+        if type(item) is dict and len(item) == 7:
+            try:
+                a_cig = item["cig"]
+                award_id = item["awardId"]
+                aw_at = item["awardedAt"]
+                amount = item["amount"]
+                amount_status = item["amountStatus"]
+                operator_refs = item["operatorRefs"]
+                attribution = item["attribution"]
+            except KeyError:
+                exact_keys(item, award_keys_set, f"{label}.awards[{index}]")
+                raise
+        elif isinstance(item, Mapping):
+            exact_keys(item, award_keys_set, f"{label}.awards[{index}]")
+            a_cig = item["cig"]
+            award_id = item["awardId"]
+            aw_at = item["awardedAt"]
+            amount = item["amount"]
+            amount_status = item["amountStatus"]
+            operator_refs = item["operatorRefs"]
+            attribution = item["attribution"]
         else:
-            unstable += 1
+            raise ContractError(f"{label}.awards[{index}] non valido")
+        if a_cig not in cigs:
+            raise ContractError(f"{label}: award duplicato o fuori CIG")
+        if type(award_id) is str and award_id and award_id.isascii() and award_id.isdigit():
+            if award_id[0] == "0" and not award_id.strip("0"):
+                raise ContractError(f"{label}: chiave award non valida")
+        elif not isinstance(award_id, str) or base.parse_award_id(award_id)[0] is None:
+            raise ContractError(f"{label}: chiave award non valida")
+        award_keys_add((a_cig, award_id))
+        if type(operator_refs) is not list:
+            if not isinstance(operator_refs, list):
+                raise ContractError(f"{label}: operatorRefs non valide")
+        n_op_refs = len(operator_refs)
+        if n_op_refs == 1:
+            r0 = operator_refs[0]
+            if type(r0) is not str or r0 not in relation_counts:
+                raise ContractError(f"{label}: operatorRefs non valide")
+        elif n_op_refs > 1:
+            seen_r: set[str] = set()
+            for r in operator_refs:
+                if type(r) is not str or r not in relation_counts or r in seen_r:
+                    raise ContractError(f"{label}: operatorRefs non valide")
+                seen_r.add(r)
+        if aw_at is not None and not (type(aw_at) is str and aw_at in valid_dates):
+            validate_public_date(aw_at, f"{label}.awardedAt")
         if attribution == "single-operator":
+            if n_op_refs != 1:
+                raise ContractError(f"{label}: award single senza un operatore")
+            relation_counts[operator_refs[0]] += 1
+            stable += 1
             single += 1
-        elif attribution in {"multipart", "ambiguous"}:
+        elif attribution == "no-awardee":
+            if n_op_refs:
+                raise ContractError(f"{label}: award senza awardee con operatori")
+            unstable += 1
+        elif attribution == "multipart":
+            if n_op_refs < 2:
+                raise ContractError(f"{label}: award multipart senza piu operatori")
+            for r in operator_refs:
+                relation_counts[r] += 1
+            stable += 1
             multipart_or_ambiguous += 1
-        if amount_status in {"missing", "invalid", "conflicting"}:
+        elif attribution == "ambiguous":
+            for r in operator_refs:
+                relation_counts[r] += 1
+            unstable += 1
+            multipart_or_ambiguous += 1
+        else:
+            raise ContractError(f"{label}: attribuzione award non valida")
+
+        if amount_status == "positive-exact-cent":
+            if type(amount) is not str or not amount:
+                raise ContractError(f"{label}.awards[{index}].amount: decimale non canonico")
+            dot = amount.find(".")
+            if dot == -1:
+                if len(amount) > 1000 or amount[0] == "0" or not amount.isascii() or not amount.isdigit():
+                    if not _is_canonical_signed_decimal_str(amount):
+                        raise ContractError(f"{label}.awards[{index}].amount: decimale non canonico")
+                    if amount == "0" or amount[0] == "-":
+                        raise ContractError(f"{label}: importo positivo non positivo")
+                amt_c = int(amount) * 100
+            else:
+                frac_len = len(amount) - dot - 1
+                if frac_len == 1 and len(amount) <= 1000:
+                    whole = amount[:dot]
+                    f0 = amount[dot + 1]
+                    if (
+                        f0 <= "0" or f0 > "9"
+                        or not whole or (whole[0] == "0" and dot > 1)
+                        or not whole.isascii() or not whole.isdigit()
+                    ):
+                        if not _is_canonical_signed_decimal_str(amount):
+                            raise ContractError(f"{label}.awards[{index}].amount: decimale non canonico")
+                        raise ContractError(f"{label}: importo positivo non positivo")
+                    amt_c = int(whole) * 100 + (ord(f0) - 48) * 10
+                elif frac_len == 2 and len(amount) <= 1000:
+                    whole = amount[:dot]
+                    f0 = amount[dot + 1]
+                    f1 = amount[dot + 2]
+                    if (
+                        f1 <= "0" or f1 > "9" or f0 < "0" or f0 > "9"
+                        or not whole or (whole[0] == "0" and dot > 1)
+                        or not whole.isascii() or not whole.isdigit()
+                    ):
+                        if not _is_canonical_signed_decimal_str(amount):
+                            raise ContractError(f"{label}.awards[{index}].amount: decimale non canonico")
+                        raise ContractError(f"{label}: importo positivo non positivo")
+                    amt_c = int(whole) * 100 + (ord(f0) - 48) * 10 + (ord(f1) - 48)
+                else:
+                    if not _is_canonical_signed_decimal_str(amount):
+                        raise ContractError(f"{label}.awards[{index}].amount: decimale non canonico")
+                    if amount == "0" or amount[0] == "-":
+                        raise ContractError(f"{label}: importo positivo non positivo")
+                    raise ContractError(f"{label}: stato centesimi incoerente")
+            positive += 1
+            if not use_decimal:
+                value_cents += amt_c
+                if attribution == "single-operator":
+                    attributed_cents += amt_c
+                    r0 = operator_refs[0]
+                    attributed_counts[r0] += 1
+                    op_cents[r0] += amt_c
+                else:
+                    unattributed_cents += amt_c
+            else:
+                parsed = Decimal(amount)
+                value_dec += parsed
+                if attribution == "single-operator":
+                    attributed_dec += parsed
+                    r0 = operator_refs[0]
+                    attributed_counts[r0] += 1
+                    op_dec[r0] += parsed
+                else:
+                    unattributed_dec += parsed
+        elif amount_status == "zero":
+            if type(amount) is not str or not _is_canonical_signed_decimal_str(amount):
+                raise ContractError(f"{label}.awards[{index}].amount: decimale non canonico")
+            if amount != "0":
+                raise ContractError(f"{label}: stato zero incoerente")
+        elif amount_status in {"missing", "invalid", "conflicting"}:
             if amount is not None:
                 raise ContractError(f"{label}: importo presente con stato {amount_status}")
-        else:
-            parsed = canonical_signed_decimal(amount, f"{label}.awards[{index}].amount")
-            if amount_status == "negative" and parsed >= 0:
+        elif amount_status == "negative":
+            if type(amount) is not str or not _is_canonical_signed_decimal_str(amount):
+                raise ContractError(f"{label}.awards[{index}].amount: decimale non canonico")
+            if amount[0] != "-":
                 raise ContractError(f"{label}: stato negative incoerente")
-            if amount_status == "zero" and parsed != 0:
-                raise ContractError(f"{label}: stato zero incoerente")
-            if amount_status in {"positive-exact-cent", "positive-subcent"}:
-                if parsed <= 0:
-                    raise ContractError(f"{label}: importo positivo non positivo")
-                with localcontext() as context:
-                    context.prec = max(80, len(str(amount)) + 10)
-                    cents = parsed * Decimal(100)
-                    exact_cent = cents.to_integral_value() == cents
-                if (amount_status == "positive-exact-cent") != exact_cent:
-                    raise ContractError(f"{label}: stato centesimi incoerente")
-                positive += 1
-                value += parsed
-                if attribution == "single-operator":
-                    attributed += parsed
-                    ref = operator_refs[0]
-                    attributed_counts[ref] += 1
-                    attributed_values[ref] += parsed
-                else:
-                    unattributed += parsed
-    names_by_ref = {str(item["ref"]): str(item["name"]) for item in operators}
-    expected_count_ranks = ranked(
-        {ref: int(relation_counts[ref]) for ref in refs}, names_by_ref,
-    )
-    expected_value_ranks = ranked(
-        {ref: attributed_values[ref] for ref in refs if attributed_values[ref] > 0}, names_by_ref,
-    )
-    for item in operators:
-        ref = str(item["ref"])
-        if relation_counts[ref] <= 0:
-            raise ContractError(f"{label}: operatore senza relazioni award")
+        elif amount_status == "positive-subcent":
+            if type(amount) is not str or not _is_canonical_signed_decimal_str(amount):
+                raise ContractError(f"{label}.awards[{index}].amount: decimale non canonico")
+            if amount == "0" or amount[0] == "-":
+                raise ContractError(f"{label}: importo positivo non positivo")
+            dot = amount.find(".")
+            if dot == -1 or (len(amount) - dot - 1) <= 2:
+                raise ContractError(f"{label}: stato centesimi incoerente")
+            positive += 1
+            if not use_decimal:
+                use_decimal = True
+                hundred = Decimal(100)
+                value_dec = Decimal(value_cents) / hundred
+                attributed_dec = Decimal(attributed_cents) / hundred
+                unattributed_dec = Decimal(unattributed_cents) / hundred
+                op_dec = {r: Decimal(c) / hundred for r, c in op_cents.items()}
+            parsed = Decimal(amount)
+            value_dec += parsed
+            if attribution == "single-operator":
+                attributed_dec += parsed
+                r0 = operator_refs[0]
+                attributed_counts[r0] += 1
+                op_dec[r0] += parsed
+            else:
+                unattributed_dec += parsed
+        else:
+            raise ContractError(f"{label}: amountStatus non valido")
+
+    if len(award_keys) != n_awards:
+        raise ContractError(f"{label}: award duplicato o fuori CIG")
+
+    expected_count_ranks = ranked(relation_counts, {})
+    if not use_decimal:
+        positive_op_vals = {ref: val for ref, val in op_cents.items() if val > 0}
+        expected_value_ranks = ranked(positive_op_vals, {}) if positive_op_vals else {}
+        for item in operators:
+            ref = item["ref"]
+            rc = relation_counts[ref]
+            if rc <= 0:
+                raise ContractError(f"{label}: operatore senza relazioni award")
+            if (
+                item["awardCount"] != rc
+                or item["attributedAwardCount"] != attributed_counts[ref]
+                or item["attributedValue"] != _cents_to_decimal_text(op_cents[ref])
+                or item["rankByCount"] != expected_count_ranks[ref]
+                or item["rankByValue"] != expected_value_ranks.get(ref)
+            ):
+                raise ContractError(f"{label}: metriche operatore non riconciliate")
+        val_txt = _cents_to_decimal_text(value_cents)
+        attr_txt = _cents_to_decimal_text(attributed_cents)
+        unattr_txt = _cents_to_decimal_text(unattributed_cents)
         if (
-            int(item["awardCount"]) != relation_counts[ref]
-            or int(item["attributedAwardCount"]) != attributed_counts[ref]
-            or item["attributedValue"] != decimal_text(attributed_values[ref])
-            or int(item["rankByCount"]) != expected_count_ranks[ref]
-            or item["rankByValue"] != expected_value_ranks.get(ref)
+            positive != summary["positiveAwardCount"]
+            or val_txt != summary["awardValue"]
+            or n_ops != summary["awardeeCount"]
+            or stable != summary["awardsWithStableAwardees"]
+            or unstable != summary["awardsWithoutStableAwardees"]
+            or single != summary["singleOperatorAwards"]
+            or multipart_or_ambiguous != summary["multipartOrAmbiguousAwards"]
         ):
-            raise ContractError(f"{label}: metriche operatore non riconciliate")
-    if (
-        positive != summary["positiveAwardCount"]
-        or decimal_text(value) != summary["awardValue"]
-        or len(operators) != summary["awardeeCount"]
-        or stable != summary["awardsWithStableAwardees"]
-        or unstable != summary["awardsWithoutStableAwardees"]
-        or single != summary["singleOperatorAwards"]
-        or multipart_or_ambiguous != summary["multipartOrAmbiguousAwards"]
-    ):
-        raise ContractError(f"{label}: importi award non riconciliati")
-    if decimal_text(attributed) != summary["attributedAwardValue"] or decimal_text(unattributed) != summary["unattributedAwardValue"]:
-        raise ContractError(f"{label}: attribuzione valore non riconciliata")
+            raise ContractError(f"{label}: importi award non riconciliati")
+        if attr_txt != summary["attributedAwardValue"] or unattr_txt != summary["unattributedAwardValue"]:
+            raise ContractError(f"{label}: attribuzione valore non riconciliata")
+        hundred = Decimal(100)
+        value_out = Decimal(value_cents) / hundred
+        attributed_out = Decimal(attributed_cents) / hundred
+        unattributed_out = Decimal(unattributed_cents) / hundred
+    else:
+        positive_op_vals_d = {ref: val for ref, val in op_dec.items() if val > 0}
+        expected_value_ranks = ranked(positive_op_vals_d, {}) if positive_op_vals_d else {}
+        for item in operators:
+            ref = item["ref"]
+            rc = relation_counts[ref]
+            if rc <= 0:
+                raise ContractError(f"{label}: operatore senza relazioni award")
+            if (
+                item["awardCount"] != rc
+                or item["attributedAwardCount"] != attributed_counts[ref]
+                or item["attributedValue"] != decimal_text(op_dec[ref])
+                or item["rankByCount"] != expected_count_ranks[ref]
+                or item["rankByValue"] != expected_value_ranks.get(ref)
+            ):
+                raise ContractError(f"{label}: metriche operatore non riconciliate")
+        if (
+            positive != summary["positiveAwardCount"]
+            or decimal_text(value_dec) != summary["awardValue"]
+            or n_ops != summary["awardeeCount"]
+            or stable != summary["awardsWithStableAwardees"]
+            or unstable != summary["awardsWithoutStableAwardees"]
+            or single != summary["singleOperatorAwards"]
+            or multipart_or_ambiguous != summary["multipartOrAmbiguousAwards"]
+        ):
+            raise ContractError(f"{label}: importi award non riconciliati")
+        if decimal_text(attributed_dec) != summary["attributedAwardValue"] or decimal_text(unattributed_dec) != summary["unattributedAwardValue"]:
+            raise ContractError(f"{label}: attribuzione valore non riconciliata")
+        value_out = value_dec
+        attributed_out = attributed_dec
+        unattributed_out = unattributed_dec
+
     return {
         "entities": 1,
-        "procedures": len(procedures),
-        "awards": len(awards),
-        "operators": len(operators),
-        "awardeeRelations": sum(int(item["awardCount"]) for item in operators),
+        "procedures": n_procs,
+        "awards": n_awards,
+        "operators": n_ops,
+        "awardeeRelations": sum(relation_counts.values()),
         "positiveAwards": positive,
-        "awardValue": value,
-        "attributedAwardValue": attributed,
-        "unattributedAwardValue": unattributed,
+        "awardValue": value_out,
+        "attributedAwardValue": attributed_out,
+        "unattributedAwardValue": unattributed_out,
     }
+
+
+def _check_shard_batch(
+    batch: list[tuple[str, dict[str, object], str]],
+) -> tuple[int, int, int, int, int, int, list[tuple[str, list[str], list[str], list[str]]]]:
+    etl_runtime.disable_gc_in_worker()
+    entities = procedures = awards = operators = relations = positive = 0
+    shard_decimals: list[tuple[str, list[str], list[str], list[str]]] = []
+    sha256 = hashlib.sha256
+    decompress = etl_runtime.decompress_gzip
+    parse_jsonl = etl_runtime.parse_jsonl_bytes
+
+    for expected, entry, path_str in batch:
+        path = Path(path_str)
+        try:
+            compressed = path.read_bytes()
+        except OSError as exc:
+            raise ContractError(f"shard {expected}: integrita non valida") from exc
+        if len(compressed) != entry.get("bytes") or sha256(compressed).hexdigest() != entry.get("sha256"):
+            raise ContractError(f"shard {expected}: integrita non valida")
+        raw = decompress(compressed)
+        try:
+            records = parse_jsonl(raw)
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            # Re-run line by line for exact line number error reporting.
+            for line_number, line in enumerate(raw.splitlines(), start=1):
+                try:
+                    json.loads(line.decode("utf-8"))
+                except (json.JSONDecodeError, UnicodeDecodeError) as inner:
+                    raise ContractError(f"shard {expected}:{line_number} JSON non valido") from inner
+            raise ContractError(f"shard {expected}:1 JSON non valido") from exc
+        seen_codes: set[str] = set()
+        seen_add = seen_codes.add
+        shard_award_vals: list[str] = []
+        shard_attr_vals: list[str] = []
+        shard_unattr_vals: list[str] = []
+        for line_number, record in enumerate(records, start=1):
+            if type(record) is not dict and not isinstance(record, Mapping):
+                raise ContractError(f"shard {expected}:{line_number} record non valido")
+            code = record.get("codiceIpa")
+            if type(code) is not str or sha256(code.encode("utf-8")).hexdigest()[:2] != expected or code in seen_codes:
+                raise ContractError(f"shard {expected}:{line_number} Codice IPA non valido")
+            seen_add(code)
+            # validate_record strictly enforces exact closed allowlisted keys on every dict
+            # in the record (none of which are in privacy_forbidden), guaranteeing no private keys.
+            measured = validate_record(record, f"shard {expected}:{line_number}")
+            entities += 1
+            procedures += int(measured["procedures"])
+            awards += int(measured["awards"])
+            operators += int(measured["operators"])
+            relations += int(measured["awardeeRelations"])
+            positive += int(measured["positiveAwards"])
+            shard_award_vals.append(decimal_text(measured["awardValue"]))  # type: ignore[arg-type]
+            shard_attr_vals.append(decimal_text(measured["attributedAwardValue"]))  # type: ignore[arg-type]
+            shard_unattr_vals.append(decimal_text(measured["unattributedAwardValue"]))  # type: ignore[arg-type]
+        if len(records) != entry.get("entities"):
+            raise ContractError(f"shard {expected}: conteggio enti non riconciliato")
+        shard_decimals.append((expected, shard_award_vals, shard_attr_vals, shard_unattr_vals))
+    return (
+        entities, procedures, awards, operators, relations, positive,
+        shard_decimals,
+    )
 
 
 def check_artifact(output: Path, specification_path: Path = DEFAULT_SPEC) -> None:
     specification, spec_hash = load_spec(specification_path)
     meta = load_json(output / "meta.json")
-    exact_keys(meta, META_KEYS, "meta")
+    exact_keys(meta, _META_KEYS_SET, "meta")
     if meta.get("schemaVersion") != 1 or meta.get("dataset") != "anac-entity-procurement-page":
         raise ContractError("meta artifact inatteso")
     if meta.get("sourceSpecSha256") != spec_hash:
@@ -1417,53 +1790,70 @@ def check_artifact(output: Path, specification_path: Path = DEFAULT_SPEC) -> Non
     shards = meta.get("shards")
     if not isinstance(shards, list) or len(shards) != 256:
         raise ContractError("servono 256 shard")
-    aggregate_ints = Counter(
-        entities=0, procedures=0, awards=0, operators=0,
-        awardeeRelations=0, positiveAwards=0,
-    )
-    aggregate_decimals = {
-        "awardValue": Decimal(0),
-        "attributedAwardValue": Decimal(0),
-        "unattributedAwardValue": Decimal(0),
-    }
-    seen_codes: set[str] = set()
-    for expected, entry in zip((f"{value:02x}" for value in range(256)), shards, strict=True):
+
+    shard_tasks: list[tuple[str, dict[str, object], str]] = []
+    total_bytes = 0
+    entities_dir = output / "entities"
+    for expected_code, entry in zip((f"{value:02x}" for value in range(256)), shards, strict=True):
         if not isinstance(entry, Mapping):
             raise ContractError("descriptor shard non valido")
-        exact_keys(entry, ("id", "path", "bytes", "sha256", "entities"), f"shard {expected}")
-        if entry.get("id") != expected or entry.get("path") != f"src/data/generated/anac-entity-procurement-page/entities/{expected}.jsonl.gz":
-            raise ContractError(f"shard {expected}: id o path inatteso")
+        exact_keys(entry, _SHARD_KEYS_SET, f"shard {expected_code}")
+        if entry.get("id") != expected_code or entry.get("path") != f"src/data/generated/anac-entity-procurement-page/entities/{expected_code}.jsonl.gz":
+            raise ContractError(f"shard {expected_code}: id o path inatteso")
         # The descriptor path is a repository-relative public path, but the
         # checker must read the artifact selected by its caller (including an
         # isolated staging directory), never a second copy under ROOT.
-        path = output / "entities" / f"{expected}.jsonl.gz"
-        if path.stat().st_size != entry.get("bytes") or sha256_path(path) != entry.get("sha256"):
-            raise ContractError(f"shard {expected}: integrita non valida")
-        rows = 0
-        with gzip.open(path, "rt", encoding="utf-8") as stream:
-            for line_number, line in enumerate(stream, start=1):
-                try:
-                    record = json.loads(line)
-                except json.JSONDecodeError as exc:
-                    raise ContractError(f"shard {expected}:{line_number} JSON non valido") from exc
-                if not isinstance(record, Mapping):
-                    raise ContractError(f"shard {expected}:{line_number} record non valido")
-                code = record.get("codiceIpa")
-                if not isinstance(code, str) or hashlib.sha256(code.encode("utf-8")).hexdigest()[:2] != expected or code in seen_codes:
-                    raise ContractError(f"shard {expected}:{line_number} Codice IPA non valido")
-                seen_codes.add(code)
-                measured = validate_record(record, f"shard {expected}:{line_number}")
-                reject_private_keys(record, f"shard {expected}:{line_number}")
-                for key in ("entities", "procedures", "awards", "operators", "positiveAwards"):
-                    aggregate_ints[key] += int(measured[key])
-                aggregate_ints["awardeeRelations"] += int(
-                    sum(int(item["awardCount"]) for item in record["operators"])
-                )
-                for key in ("awardValue", "attributedAwardValue", "unattributedAwardValue"):
-                    aggregate_decimals[key] += Decimal(measured[key])
-                rows += 1
-        if rows != entry.get("entities"):
-            raise ContractError(f"shard {expected}: conteggio enti non riconciliato")
+        shard_path = entities_dir / f"{expected_code}.jsonl.gz"
+        shard_bytes = entry.get("bytes")
+        if isinstance(shard_bytes, int) and not isinstance(shard_bytes, bool):
+            total_bytes += shard_bytes
+        shard_tasks.append((expected_code, dict(entry), str(shard_path)))
+
+    workers = etl_runtime.default_workers()
+    if total_bytes > 128_000 and workers > 1 and etl_runtime.can_fork():
+        # Greedy LPT bin packing by shard byte size for balanced worker load.
+        ordered = sorted(shard_tasks, key=lambda item: int(item[1].get("bytes") or 0), reverse=True)
+        bins: list[list[tuple[str, dict[str, object], str]]] = [[] for _ in range(workers)]
+        bin_loads = [0] * workers
+        for task in ordered:
+            idx = min(range(workers), key=bin_loads.__getitem__)
+            bins[idx].append(task)
+            bin_loads[idx] += int(task[1].get("bytes") or 0)
+        non_empty = [b for b in bins if b]
+        with etl_runtime.fork_pool(len(non_empty)) as pool:
+            partials = pool.map(_check_shard_batch, non_empty)
+    else:
+        partials = [_check_shard_batch(shard_tasks)]
+
+    aggregate_ints = {
+        "entities": sum(p[0] for p in partials),
+        "procedures": sum(p[1] for p in partials),
+        "awards": sum(p[2] for p in partials),
+        "operators": sum(p[3] for p in partials),
+        "awardeeRelations": sum(p[4] for p in partials),
+        "positiveAwards": sum(p[5] for p in partials),
+    }
+    all_shard_decimals: list[tuple[str, list[str], list[str], list[str]]] = []
+    for partial in partials:
+        all_shard_decimals.extend(partial[6])
+    # Sum individual entity values in exact canonical shard order (00..ff) so
+    # 28-digit Decimal context rounding is identical across 1 or N workers.
+    all_shard_decimals.sort(key=lambda item: item[0])
+    total_award_val = Decimal(0)
+    total_attr_val = Decimal(0)
+    total_unattr_val = Decimal(0)
+    for _code, award_vals, attr_vals, unattr_vals in all_shard_decimals:
+        for val_text in award_vals:
+            total_award_val += Decimal(val_text)
+        for val_text in attr_vals:
+            total_attr_val += Decimal(val_text)
+        for val_text in unattr_vals:
+            total_unattr_val += Decimal(val_text)
+    aggregate_decimals = {
+        "awardValue": total_award_val,
+        "attributedAwardValue": total_attr_val,
+        "unattributedAwardValue": total_unattr_val,
+    }
     totals = meta.get("totals")
     if not isinstance(totals, Mapping):
         raise ContractError("totali meta mancanti")

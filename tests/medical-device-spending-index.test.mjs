@@ -168,3 +168,48 @@ test("manufacturer drilldown accepts the full labels emitted by aggregation", as
   });
   assert.equal(page.matched, longest.rows);
 });
+
+test("stripDetailBlockHeaders preserves escaped strings and rejects malformed facts or count drift", async () => {
+  const { stripDetailBlockHeaders } = await import("../src/lib/data/medical-device-search-index.ts");
+  const validLine = JSON.stringify({
+    catalog: 'CAT-"A"',
+    classification: "P090804",
+    classificationLabel: 'Protesi "speciale" {test}',
+    facts: [
+      {
+        company: "101",
+        companyName: 'ASL "Centro"',
+        datasetId: "salute-spesa-dispositivi-2020",
+        joinStatus: "matched",
+        region: "010",
+        sourceClassification: "P090804",
+        sourceRow: 12,
+        spending: "1234.50",
+        year: 2020,
+      },
+    ],
+    manufacturer: "ACME MED",
+    name: 'Device "X"',
+    number: "12345",
+    ref: "dm-0123456789abcdef0123",
+    registryRecordId: "reg-1",
+    role: "fabbricante",
+    schemaVersion: 1,
+    type: "1",
+  });
+  const stripped = stripDetailBlockHeaders(Buffer.from(`${validLine}\n`, "utf8"), 1, 1);
+  assert.ok(stripped instanceof Buffer);
+  const parsed = JSON.parse(stripped.toString("utf8").trim());
+  assert.equal(parsed.catalog, 'CAT-"A"');
+  assert.equal(parsed.classificationLabel, 'Protesi "speciale" {test}');
+  assert.equal(parsed.name, 'Device "X"');
+  assert.equal("facts" in parsed, false);
+
+  // Count mismatch must return null so the caller falls back to full fail-closed validation.
+  assert.equal(stripDetailBlockHeaders(Buffer.from(`${validLine}\n`, "utf8"), 1, 2), null);
+  assert.equal(stripDetailBlockHeaders(Buffer.from(`${validLine}\n`, "utf8"), 2, 1), null);
+
+  // Invalid money string inside facts must be rejected by the byte-level scanner.
+  const badSpendingLine = validLine.replace('"1234.50"', '"NaN"');
+  assert.equal(stripDetailBlockHeaders(Buffer.from(`${badSpendingLine}\n`, "utf8"), 1, 1), null);
+});

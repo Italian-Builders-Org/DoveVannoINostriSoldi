@@ -1,3 +1,5 @@
+import { join } from "node:path";
+import { readCachedJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import {
   decodePublicDataText,
   parseDelimitedRecords,
@@ -11,7 +13,6 @@ import { fetchOfficialSource, SourceFetchError } from "@/lib/data/source-fetch";
 import { getSourcePolicy } from "@/lib/data/source-policy";
 import { parseOpenBdapAmount } from "@/lib/data/bdap-payment-contract";
 import budgetLawSourceLock from "../../scripts/etl/specs/openbdap-budget-law-missions.source.json";
-import budgetLawSnapshotArtifact from "@/data/generated/openbdap-budget-law-missions.json";
 
 const BDAP_BASE = "https://bdap-opendata.rgs.mef.gov.it";
 const BDAP_ACTION = `${BDAP_BASE}/SpodCkanApi/api/3/action`;
@@ -969,7 +970,12 @@ export function validateBudgetLawSnapshotArtifact(
 }
 
 function committedBudgetLawSnapshot(requestedWindow: number): BudgetLawMissionSeries {
-  const artifact = validateBudgetLawSnapshotArtifact(budgetLawSnapshotArtifact);
+  const artifact = readCachedJsonSnapshot(
+    "openbdap-budget-law-missions",
+    join(process.cwd(), "src/data/generated/openbdap-budget-law-missions.json"),
+    2 * 1024 * 1024,
+    validateBudgetLawSnapshotArtifact,
+  );
   const series = artifact.series;
   return sliceBudgetLawSeries(series, requestedWindow, "snapshot");
 }

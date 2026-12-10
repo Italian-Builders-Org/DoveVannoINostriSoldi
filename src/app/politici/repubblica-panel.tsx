@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { PartySymbol, SymbolSource } from "./atlas-symbol";
 import { LegislativeActs } from "./atlas-acts";
 import { ThemeVotes } from "./atlas-theme-votes";
@@ -13,6 +13,8 @@ import { EducationBlock, InstitutionalRelations, NewsBlock, ProfileFacts, Progra
 import { JudicialBlock, type JudicialState } from "./atlas-judicial";
 import styles from "./politici.module.css";
 import extra from "./atlas-enhancements.module.css";
+
+const IT_COLLATOR = new Intl.Collator("it");
 
 type PanelProps = {
   map: RepublicMap;
@@ -72,10 +74,15 @@ export function RepubblicaPanel(props: PanelProps) {
 
 function InstitutionPanel({ map, id, onSelect }: Pick<PanelProps, "map" | "onSelect"> & { id: string; }) {
   const institution = map.institutions.find((item) => item.id === id);
+  const groups = useMemo(
+    () => map.groups
+      .filter((group) => group.chamberId === id)
+      .sort((a, b) => b.memberCount - a.memberCount || IT_COLLATOR.compare(a.label, b.label)),
+    [map.groups, id],
+  );
   if (!institution) return <Status title="Istituzione non trovata" />;
   const leader = map.people.find((person) => person.id === institution.leaderPersonId);
   const distribution = id === "camera" || id === "senato" || id === "governo" ? map.education[id] : null;
-  const groups = map.groups.filter((group) => group.chamberId === id).sort((a, b) => b.memberCount - a.memberCount || a.label.localeCompare(b.label, "it"));
   return <div className={styles.panelContent}>
     <p className={styles.eyebrow}>
       {id === "camera" || id === "senato" ? map.legislature.label : institution.role}
@@ -159,8 +166,13 @@ function InstitutionPanel({ map, id, onSelect }: Pick<PanelProps, "map" | "onSel
 function GroupPanel({ map, id, onSelect, onExploreGroupVotes }: Pick<PanelProps, "map" | "onSelect" | "onExploreGroupVotes"> & { id: string; }) {
   const [limit, setLimit] = useState(25);
   const group = map.groups.find((item) => item.id === id);
+  const members = useMemo(
+    () => map.people
+      .filter((person) => person.groupId === id)
+      .sort((a, b) => IT_COLLATOR.compare(a.name, b.name)),
+    [map.people, id],
+  );
   if (!group) return <Status title="Gruppo non trovato" />;
-  const members = map.people.filter((person) => person.groupId === id).sort((a, b) => a.name.localeCompare(b.name, "it"));
   const president = map.people.find((person) => person.id === group.presidentPersonId);
   const related = map.groups.filter((item) => group.relatedGroupIds.includes(item.id));
   return <div className={styles.panelContent}>

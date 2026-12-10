@@ -85,7 +85,135 @@ function resolveThemeId(value: string | null | undefined): string | null {
   return (KNOWN_THEME_IDS as readonly string[]).includes(value) ? value : null;
 }
 
+const ASCII_ONLY_RE = /^[\x00-\x7f]*$/;
+const IT_BASE_COLLATOR = new Intl.Collator("it", { sensitivity: "base" });
+const IT_COLLATOR = new Intl.Collator("it");
+const DEFAULT_COLLATOR = new Intl.Collator();
+const LONG_DATE_FMT = new Intl.DateTimeFormat("it-IT", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const MAX_DATE_CACHE = 2048;
+const longDateCache = new Map<string, string>();
+const PRESIDENCY_ROLE_KINDS: ReadonlySet<string> = new Set([
+  "capo-stato",
+  "presidente-assemblea",
+  "vicepresidente-assemblea",
+  "questore",
+  "segretario-presidenza",
+]);
+
+type IndexedPerson = {
+  person: RepublicMapPerson;
+  normName: string;
+  searchText: string;
+};
+
+type IndexedGroup = {
+  group: RepublicMap["groups"][number];
+  normShortLabel: string;
+  searchText: string;
+};
+
+type AtlasMapIndex = {
+  peopleRef: RepublicMap["people"];
+  peopleLen: number;
+  groupsRef: RepublicMap["groups"];
+  groupsLen: number;
+  institutionsRef: RepublicMap["institutions"];
+  institutionsLen: number;
+  familiesRef: RepublicMap["partyFamilies"];
+  familiesLen: number;
+  peopleById: Map<string, RepublicMapPerson>;
+  groupsById: Map<string, RepublicMap["groups"][number]>;
+  institutionIds: Set<string>;
+  familyIds: Set<string>;
+  peopleSorted: IndexedPerson[];
+  groupsIndexed: IndexedGroup[];
+};
+
+const atlasMapIndexCache = new WeakMap<RepublicMap, AtlasMapIndex>();
+
+function getAtlasMapIndex(map: RepublicMap): AtlasMapIndex {
+  const existing = atlasMapIndexCache.get(map);
+  if (
+    existing
+    && existing.peopleRef === map.people
+    && existing.peopleLen === map.people.length
+    && existing.groupsRef === map.groups
+    && existing.groupsLen === map.groups.length
+    && existing.institutionsRef === map.institutions
+    && existing.institutionsLen === map.institutions.length
+    && existing.familiesRef === map.partyFamilies
+    && existing.familiesLen === map.partyFamilies.length
+  ) {
+    return existing;
+  }
+
+  const groupsById = new Map<string, RepublicMap["groups"][number]>();
+  const groupsIndexed: IndexedGroup[] = new Array(map.groups.length);
+  for (let i = 0; i < map.groups.length; i++) {
+    const group = map.groups[i]!;
+    groupsById.set(group.id, group);
+    groupsIndexed[i] = {
+      group,
+      normShortLabel: normalizeSearch(group.shortLabel),
+      searchText: normalizeSearch(`${group.label} ${group.shortLabel}`),
+    };
+  }
+
+  const peopleById = new Map<string, RepublicMapPerson>();
+  const peopleSorted: IndexedPerson[] = new Array(map.people.length);
+  for (let i = 0; i < map.people.length; i++) {
+    const person = map.people[i]!;
+    peopleById.set(person.id, person);
+    const group = person.groupId ? groupsById.get(person.groupId) : undefined;
+    peopleSorted[i] = {
+      person,
+      normName: normalizeSearch(person.name),
+      searchText: normalizeSearch(`${person.name} ${person.roleLabel} ${group?.label ?? ""} ${group?.shortLabel ?? ""}`),
+    };
+  }
+  peopleSorted.sort(
+    (a, b) => IT_BASE_COLLATOR.compare(a.person.name, b.person.name)
+      || DEFAULT_COLLATOR.compare(a.person.id, b.person.id),
+  );
+
+  const institutionIds = new Set<string>();
+  for (let i = 0; i < map.institutions.length; i++) {
+    institutionIds.add(map.institutions[i]!.id);
+  }
+  const familyIds = new Set<string>();
+  for (let i = 0; i < map.partyFamilies.length; i++) {
+    familyIds.add(map.partyFamilies[i]!.id);
+  }
+
+  const built: AtlasMapIndex = {
+    peopleRef: map.people,
+    peopleLen: map.people.length,
+    groupsRef: map.groups,
+    groupsLen: map.groups.length,
+    institutionsRef: map.institutions,
+    institutionsLen: map.institutions.length,
+    familiesRef: map.partyFamilies,
+    familiesLen: map.partyFamilies.length,
+    peopleById,
+    groupsById,
+    institutionIds,
+    familyIds,
+    peopleSorted,
+    groupsIndexed,
+  };
+  atlasMapIndexCache.set(map, built);
+  return built;
+}
+
 export function normalizeSearch(value: string): string {
+  if (ASCII_ONLY_RE.test(value)) {
+    return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  }
   return value.normalize("NFKD").replaceAll(/\p{M}/gu, "")
     .toLocaleLowerCase("it-IT").replaceAll(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
@@ -104,6 +232,9 @@ export function longDate(value: string | null | undefined): string {
   if (!value) return "Data non disponibile";
   const match = /^(\d{4})-(\d{2})-(\d{2})(?:T|$)/u.exec(value);
   if (!match) return "Data non disponibile";
+  const key = value.slice(0, 10);
+  const cached = longDateCache.get(key);
+  if (cached !== undefined) return cached;
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
@@ -111,7 +242,13 @@ export function longDate(value: string | null | undefined): string {
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
     return "Data non disponibile";
   }
-  return new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+  const formatted = LONG_DATE_FMT.format(date);
+  if (longDateCache.size >= MAX_DATE_CACHE) {
+    const oldest = longDateCache.keys().next().value;
+    if (oldest !== undefined) longDateCache.delete(oldest);
+  }
+  longDateCache.set(key, formatted);
+  return formatted;
 }
 
 /** "dall'8 giugno", "all'11 marzo": the article elides before a day read with a vowel. */
@@ -163,9 +300,9 @@ export function scopeForSelection(selection: GraphSelection, map: RepublicMap, c
   }
   if (selection.kind === "group") {
     if (current === "storico-voti") return "storico-voti";
-    return map.groups.find((group) => group.id === selection.id)?.chamberId ?? current;
+    return getAtlasMapIndex(map).groupsById.get(selection.id)?.chamberId ?? current;
   }
-  const person = map.people.find((candidate) => candidate.id === selection.id);
+  const person = getAtlasMapIndex(map).peopleById.get(selection.id);
   if (!person) return current;
   if (current === "grafo" && (person.government || person.roleKind === "capo-stato")) return "grafo";
   if (isDirectoryScope(current)) return current;
@@ -175,9 +312,10 @@ export function scopeForSelection(selection: GraphSelection, map: RepublicMap, c
 
 export function validSelection(selection: GraphSelection, map: RepublicMap): boolean {
   if (selection.kind === "overview") return true;
-  if (selection.kind === "person") return map.people.some((person) => person.id === selection.id);
-  if (selection.kind === "group") return map.groups.some((group) => group.id === selection.id);
-  return map.institutions.some((institution) => institution.id === selection.id);
+  const index = getAtlasMapIndex(map);
+  if (selection.kind === "person") return index.peopleById.has(selection.id);
+  if (selection.kind === "group") return index.groupsById.has(selection.id);
+  return index.institutionIds.has(selection.id);
 }
 
 /** The URL is shared by the subdomain and /politici; never rewrite the host or discard unrelated parameters. */
@@ -208,7 +346,7 @@ export function readAtlasState(params: URLSearchParams, map: RepublicMap): { sta
       scope, selection,
       mode: params.get("modo") === "elenco" ? "elenco" : "mappa",
       query: (params.get("q") ?? "").slice(0, 120),
-      family: map.partyFamilies.some((item) => item.id === family) ? family : null,
+      family: family && getAtlasMapIndex(map).familyIds.has(family) ? family : null,
       role: ROLES.find((item) => item.id === params.get("incarico"))?.id ?? "tutti",
       term: supportsTermFilter(scope) ? TERMS.find((item) => item.id === params.get("mandato"))?.id ?? "tutti" : "tutti",
       groupChange: supportsTermFilter(scope) ? GROUP_CHANGES.find((item) => item.id === params.get("cambi"))?.id ?? "tutti" : "tutti",
@@ -260,7 +398,7 @@ export function matchesRole(person: RepublicMapPerson, role: RoleFilter): boolea
   if (role === "tutti") return true;
   if (role === "governo") return person.government;
   if (role === "capigruppo") return person.groupLeader;
-  return ["capo-stato", "presidente-assemblea", "vicepresidente-assemblea", "questore", "segretario-presidenza"].includes(person.roleKind);
+  return PRESIDENCY_ROLE_KINDS.has(person.roleKind);
 }
 
 /**
@@ -299,38 +437,76 @@ function matchesGroupChange(person: RepublicMapPerson, filter: GroupChangeFilter
   return filter === "cambio" ? person.groupChanges > 0 : person.groupChanges === 0;
 }
 
+function matchesAllTokens(haystack: string, tokens: readonly string[]): boolean {
+  for (let i = 0; i < tokens.length; i++) {
+    if (!haystack.includes(tokens[i]!)) return false;
+  }
+  return true;
+}
+
 export function filteredPeople(map: RepublicMap, state: AtlasState): RepublicMapPerson[] {
-  const groups = new Map(map.groups.map((group) => [group.id, group]));
-  const tokens = normalizeSearch(state.query).split(" ").filter(Boolean);
-  return map.people.filter((person) => {
-    if (!belongsToScope(person, state.scope) || !matchesRole(person, state.role)) return false;
-    if (supportsTermFilter(state.scope) && (!matchesTerm(person, state.term) || !matchesGroupChange(person, state.groupChange))) return false;
-    if (state.family && person.family !== state.family) return false;
-    const group = person.groupId ? groups.get(person.groupId) : null;
-    const text = normalizeSearch(`${person.name} ${person.roleLabel} ${group?.label ?? ""} ${group?.shortLabel ?? ""}`);
-    return tokens.every((token) => text.includes(token));
-  }).sort((a, b) => a.name.localeCompare(b.name, "it", { sensitivity: "base" }) || a.id.localeCompare(b.id));
+  const index = getAtlasMapIndex(map);
+  const normalizedQuery = state.query ? normalizeSearch(state.query) : "";
+  const tokens = normalizedQuery ? normalizedQuery.split(" ") : [];
+  const hasTokens = tokens.length > 0;
+  const checkTerms = supportsTermFilter(state.scope);
+  const family = state.family;
+  const out: RepublicMapPerson[] = [];
+  const entries = index.peopleSorted;
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i]!;
+    const person = entry.person;
+    if (!belongsToScope(person, state.scope) || !matchesRole(person, state.role)) continue;
+    if (checkTerms && (!matchesTerm(person, state.term) || !matchesGroupChange(person, state.groupChange))) continue;
+    if (family && person.family !== family) continue;
+    if (hasTokens && !matchesAllTokens(entry.searchText, tokens)) continue;
+    out.push(person);
+  }
+  return out;
 }
 
 export function searchAtlas(map: RepublicMap, query: string, limit = 8): SearchHit[] {
   const normalized = normalizeSearch(query);
   if (!normalized || limit <= 0) return [];
   const tokens = normalized.split(" ");
-  const groups = new Map(map.groups.map((group) => [group.id, group]));
-  const hits: SearchHit[] = [];
-  for (const person of map.people) {
-    const group = person.groupId ? groups.get(person.groupId) : null;
-    if (tokens.every((token) => normalizeSearch(`${person.name} ${person.roleLabel} ${group?.label ?? ""} ${group?.shortLabel ?? ""}`).includes(token))) {
-      hits.push({ key: person.id, label: person.name, detail: person.roleLabel, selection: { kind: "person", id: person.id } });
+  const index = getAtlasMapIndex(map);
+  const candidates: Array<{ hit: SearchHit; starts: number }> = [];
+  const people = index.peopleSorted;
+  for (let i = 0; i < people.length; i++) {
+    const entry = people[i]!;
+    if (matchesAllTokens(entry.searchText, tokens)) {
+      const person = entry.person;
+      candidates.push({
+        hit: { key: person.id, label: person.name, detail: person.roleLabel, selection: { kind: "person", id: person.id } },
+        starts: entry.normName.startsWith(normalized) ? 1 : 0,
+      });
     }
   }
-  for (const group of map.groups) {
-    if (tokens.every((token) => normalizeSearch(`${group.label} ${group.shortLabel}`).includes(token))) {
-      hits.push({ key: `group:${group.id}`, label: group.shortLabel, detail: `${group.chamberId === "camera" ? "Camera" : "Senato"} · ${group.memberCount} componenti`, selection: { kind: "group", id: group.id } });
+  const groups = index.groupsIndexed;
+  for (let i = 0; i < groups.length; i++) {
+    const entry = groups[i]!;
+    if (matchesAllTokens(entry.searchText, tokens)) {
+      const group = entry.group;
+      candidates.push({
+        hit: {
+          key: `group:${group.id}`,
+          label: group.shortLabel,
+          detail: `${group.chamberId === "camera" ? "Camera" : "Senato"} · ${group.memberCount} componenti`,
+          selection: { kind: "group", id: group.id },
+        },
+        starts: entry.normShortLabel.startsWith(normalized) ? 1 : 0,
+      });
     }
   }
-  return hits.sort((a, b) => Number(normalizeSearch(b.label).startsWith(normalized)) - Number(normalizeSearch(a.label).startsWith(normalized))
-    || a.label.localeCompare(b.label, "it") || a.key.localeCompare(b.key)).slice(0, limit);
+  candidates.sort(
+    (a, b) => (b.starts - a.starts)
+      || IT_COLLATOR.compare(a.hit.label, b.hit.label)
+      || DEFAULT_COLLATOR.compare(a.hit.key, b.hit.key),
+  );
+  const count = Math.min(limit, candidates.length);
+  const result: SearchHit[] = new Array(count);
+  for (let i = 0; i < count; i++) result[i] = candidates[i]!.hit;
+  return result;
 }
 
 export function selectionPeople(map: RepublicMap, selection: GraphSelection): Set<string> | null {

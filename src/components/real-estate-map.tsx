@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { italyRegionGeometry } from "@/data/generated/italy-regions";
 import { decimal, integer } from "@/lib/format";
 import type { RealEstateMunicipalityIndex, RealEstateRegionData } from "@/lib/real-estate-map-points";
@@ -30,8 +30,15 @@ const TYPE_LABEL: Record<string, string> = {
 };
 const typeLabel = (type: string) => TYPE_LABEL[type] ?? type.replace(/\s*\(.*$/, "").replace(/ ed? assimilabili$/, "");
 const PAGE = 20;
+const MAX_DATALIST_OPTIONS = 30;
 // Below this, a couple of buildings already make an extreme ratio: those municipalities stay out of that ranking.
 const MIN_TAXPAYERS = 1_000;
+const TIP_WIDTH = 230;
+const IT_COLLATOR = new Intl.Collator("it");
+
+const REGION_BY_CODE: ReadonlyMap<string, (typeof italyRegionGeometry)[number]> = new Map(
+  italyRegionGeometry.map((item) => [item.code, item]),
+);
 
 type Metric = "count" | "ratio";
 type Data = Readonly<{
@@ -45,13 +52,13 @@ type View = Readonly<{ region: string | null; comuni: readonly string[]; types: 
 
 const NATIONAL_VIEW: View = { region: null, comuni: [], types: [], metric: "count" };
 
-const regionName = (code: string) => italyRegionGeometry.find((item) => item.code === code)?.name ?? code;
+const regionName = (code: string) => REGION_BY_CODE.get(code)?.name ?? code;
 const searchLabel = (name: string, region: string) => `${name} (${regionName(region)})`;
 const perThousand = (total: number, taxpayers: number) => (taxpayers ? decimal((total * 1000) / taxpayers, 1) : "n.d.");
 
 function viewFrom(params: URLSearchParams): View {
   const region = params.get("regione");
-  if (!italyRegionGeometry.some((item) => item.code === region)) return NATIONAL_VIEW;
+  if (!region || !REGION_BY_CODE.has(region)) return NATIONAL_VIEW;
   return {
     region,
     comuni: [...new Set((params.get("comuni") ?? "").split(",").filter(Boolean))],
@@ -74,6 +81,96 @@ function go(view: View, mode: "push" | "replace") {
   else window.history.replaceState(null, "", url);
 }
 
+const StaticItalyRegions = memo(function StaticItalyRegions({
+  byRegion,
+  classOf,
+}: {
+  byRegion: Readonly<Record<string, number>>;
+  classOf: (count: number) => number;
+}) {
+  return <>
+    {italyRegionGeometry.map((item) => (
+      <path
+        key={item.code}
+        d={item.path}
+        data-region={item.code}
+        className={styles.nationalRegion}
+        style={{ fill: `var(--chart-map-${classOf(byRegion[item.code] ?? 0)})` } as CSSProperties}
+      />
+    ))}
+  </>;
+});
+
+const NationalRegionFigure = memo(function NationalRegionFigure({
+  total,
+  byRegion,
+  classOf,
+  onEnterRegion,
+}: {
+  total: number;
+  byRegion: Readonly<Record<string, number>>;
+  classOf: (count: number) => number;
+  onEnterRegion: (code: string) => void;
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
+  const [pointer, setPointer] = useState({ x: 0, y: 0, width: 0 });
+
+  const onPointerMove = useCallback((event: PointerEvent<HTMLDivElement>) => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const code = (event.target as Element).closest("path[data-region]")?.getAttribute("data-region") ?? null;
+    setHoveredRegion(code);
+    if (!code) return;
+    const rect = wrap.getBoundingClientRect();
+    setPointer({ x: event.clientX - rect.left, y: event.clientY - rect.top, width: rect.width });
+  }, []);
+
+  const onPointerLeave = useCallback(() => setHoveredRegion(null), []);
+
+  const onClick = useCallback((event: MouseEvent<HTMLDivElement>) => {
+    const code = (event.target as Element).closest("path[data-region]")?.getAttribute("data-region");
+    if (code) onEnterRegion(code);
+  }, [onEnterRegion]);
+
+  return (
+    <figure className={styles.figure}>
+      <div
+        ref={wrapRef}
+        className={styles.frame}
+        onPointerMove={onPointerMove}
+        onPointerLeave={onPointerLeave}
+        onClick={onClick}
+      >
+        <svg viewBox="0 0 560 640" className={styles.map} role="img" aria-label={`${integer(total)} fabbricati pubblici fermi in Italia, per regione`}>
+          <StaticItalyRegions byRegion={byRegion} classOf={classOf} />
+          {/* Drawn last: neighbours painted afterwards would cover part of the hovered outline. */}
+          {hoveredRegion ? (
+            <path d={REGION_BY_CODE.get(hoveredRegion)?.path} className={styles.hoverOutline} />
+          ) : null}
+        </svg>
+        {hoveredRegion ? (
+          <div
+            className={styles.tooltip}
+            style={{
+              left: Math.max(4, Math.min(pointer.x + 14, pointer.width - TIP_WIDTH - 4)),
+              top: pointer.y + 16,
+              width: TIP_WIDTH,
+            }}
+            aria-hidden="true"
+          >
+            <strong>{regionName(hoveredRegion)}</strong>
+            <span>{integer(byRegion[hoveredRegion] ?? 0)} fabbricati fermi · clicca per aprire</span>
+          </div>
+        ) : null}
+      </div>
+      <figcaption className={styles.legend}>
+        <span>Colore più scuro: più fabbricati fermi dichiarati nella regione (quintili).</span>
+      </figcaption>
+    </figure>
+  );
+});
+
 /** Reads the view from the URL: wrap it in Suspense, the static fallback being the national view. */
 export function RealEstateExplorer(props: Data) {
   const view = viewFrom(new URLSearchParams(useSearchParams().toString()));
@@ -82,11 +179,8 @@ export function RealEstateExplorer(props: Data) {
 }
 
 export function RealEstateMap({ total, byRegion, byUse, municipalities, view = NATIONAL_VIEW }: Data & Readonly<{ view?: View }>) {
-  const wrapRef = useRef<HTMLDivElement>(null);
   const typePicker = useRef<HTMLDetailsElement>(null);
   const { region, metric } = view;
-  const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
-  const [pointer, setPointer] = useState({ x: 0, y: 0, width: 0 });
   const [data, setData] = useState<RealEstateRegionData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -102,13 +196,46 @@ export function RealEstateMap({ total, byRegion, byUse, municipalities, view = N
   const classOf = useMemo(() => {
     const sorted = regions.map((item) => item.count).sort((a, b) => a - b);
     const breaks = [1, 2, 3, 4].map((q) => sorted[Math.floor((sorted.length * q) / 5)]);
-    return (count: number) => 1 + breaks.filter((limit) => count >= limit).length;
+    return (count: number) => 1 + breaks.filter((threshold) => count >= threshold).length;
   }, [regions]);
-  const searchOptions = useMemo(
-    () => municipalities.name.map((name, i) => ({ label: searchLabel(name, municipalities.region[i]), code: municipalities.code[i], region: municipalities.region[i] })),
-    [municipalities],
-  );
-  const searchList = useMemo(() => searchOptions.map((option) => <option key={option.label} value={option.label} />), [searchOptions]);
+
+  const { searchOptions, searchByLabel } = useMemo(() => {
+    const options: { label: string; lower: string; code: string; region: string }[] = [];
+    const byLabel = new Map<string, { label: string; lower: string; code: string; region: string }>();
+    for (let i = 0; i < municipalities.name.length; i++) {
+      const label = searchLabel(municipalities.name[i], municipalities.region[i]);
+      const entry = {
+        label,
+        lower: label.toLowerCase(),
+        code: municipalities.code[i],
+        region: municipalities.region[i],
+      };
+      options.push(entry);
+      if (!byLabel.has(label)) byLabel.set(label, entry);
+    }
+    return { searchOptions: options, searchByLabel: byLabel };
+  }, [municipalities]);
+
+  // Populate the native <datalist> dynamically with at most 30 matching municipalities
+  // instead of mounting ~7,900 <option> DOM nodes during SSR and initial hydration,
+  // while keeping initial suggestions available before the user starts typing.
+  const filteredSearchOptions = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return searchOptions.slice(0, MAX_DATALIST_OPTIONS).map((opt) => opt.label);
+    const prefix: string[] = [];
+    const contains: string[] = [];
+    for (let i = 0; i < searchOptions.length; i++) {
+      const opt = searchOptions[i];
+      if (opt.lower.startsWith(q)) {
+        prefix.push(opt.label);
+        if (prefix.length >= MAX_DATALIST_OPTIONS) break;
+      } else if (contains.length < MAX_DATALIST_OPTIONS && opt.lower.includes(q)) {
+        contains.push(opt.label);
+      }
+    }
+    if (prefix.length >= MAX_DATALIST_OPTIONS) return prefix;
+    return [...prefix, ...contains.slice(0, MAX_DATALIST_OPTIONS - prefix.length)];
+  }, [search, searchOptions]);
 
   const typeCounts = useMemo(() => {
     if (!data) return [];
@@ -152,7 +279,7 @@ export function RealEstateMap({ total, byRegion, byUse, municipalities, view = N
         value: metric === "count" ? entry.total : entry.taxpayers !== null && entry.taxpayers >= MIN_TAXPAYERS ? (entry.total * 1000) / entry.taxpayers : null,
       }))
       .filter((row): row is { entry: (typeof stats)[number]; value: number } => row.value !== null)
-      .sort((a, b) => b.value - a.value || a.entry.name.localeCompare(b.entry.name, "it"));
+      .sort((a, b) => b.value - a.value || IT_COLLATOR.compare(a.entry.name, b.entry.name));
     return { rows, excluded: withBuildings.length - rows.length };
   }, [stats, metric]);
 
@@ -181,9 +308,9 @@ export function RealEstateMap({ total, byRegion, byUse, municipalities, view = N
     };
   }, []);
 
-  function enterRegion(code: string, comune: string | null = null) {
+  const enterRegion = useCallback((code: string, comune: string | null = null) => {
     go({ ...NATIONAL_VIEW, region: code, comuni: comune ? [comune] : [] }, "push");
-  }
+  }, []);
 
   function toggle(code: string) {
     go({ ...view, comuni: selectedSet.has(code) ? view.comuni.filter((item) => item !== code) : [...view.comuni, code] }, "push");
@@ -199,35 +326,34 @@ export function RealEstateMap({ total, byRegion, byUse, municipalities, view = N
 
   function onSearch(value: string) {
     setSearch(value);
-    const option = searchOptions.find((item) => item.label === value);
+    const option = searchByLabel.get(value);
     if (!option) return;
     setSearch("");
     if (option.region !== region) enterRegion(option.region, option.code);
     else if (!selectedSet.has(option.code)) toggle(option.code);
   }
 
-  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
-    const rect = wrapRef.current!.getBoundingClientRect();
-    setPointer({ x: event.clientX - rect.left, y: event.clientY - rect.top, width: rect.width });
-    setHoveredRegion((event.target as Element).closest("path[data-region]")?.getAttribute("data-region") ?? null);
-  }
-
-  function onClick(event: MouseEvent<HTMLDivElement>) {
-    const code = (event.target as Element).closest("path[data-region]")?.getAttribute("data-region");
-    if (code) enterRegion(code);
-  }
-
-  const selected = view.comuni.map((code) => statsByCode.get(code)).filter((item) => item !== undefined);
-  const sum = (pick: (item: (typeof stats)[number]) => number) => selected.reduce((total, item) => total + pick(item), 0);
-  const selectedTypes = [...new Set(selected.flatMap((item) => Object.keys(item.types)))]
-    .map((type) => ({ type, total: sum((item) => item.types[type] ?? 0) }))
-    .sort((a, b) => b.total - a.total || typeLabel(a.type).localeCompare(typeLabel(b.type), "it"));
+  const selected = useMemo(
+    () => view.comuni.map((code) => statsByCode.get(code)).filter((item) => item !== undefined),
+    [view.comuni, statsByCode],
+  );
+  const sum = (pick: (item: (typeof stats)[number]) => number) => selected.reduce((acc, item) => acc + pick(item), 0);
+  const selectedTypes = useMemo(() => {
+    const totalsByType = new Map<string, number>();
+    for (const item of selected) {
+      for (const [type, count] of Object.entries(item.types)) {
+        totalsByType.set(type, (totalsByType.get(type) ?? 0) + count);
+      }
+    }
+    return [...totalsByType.entries()]
+      .map(([type, typeTotal]) => ({ type, total: typeTotal }))
+      .sort((a, b) => b.total - a.total || IT_COLLATOR.compare(typeLabel(a.type), typeLabel(b.type)));
+  }, [selected]);
   const typeSummary = typeFilter.length === 0 ? "Tutti i tipi" : typeFilter.length === 1 ? typeLabel(typeFilter[0]) : `${typeFilter.length} tipi`;
-  const known = selected.filter((item) => item.taxpayers !== null);
+  const known = useMemo(() => selected.filter((item) => item.taxpayers !== null), [selected]);
   const totals: Record<string, number> = region ? regionTotals : { all: total, ...byUse };
   const largest = ranking.rows[0]?.value ?? 1;
   const format = (value: number) => (metric === "count" ? integer(value) : decimal(value, 1));
-  const TIP_WIDTH = 230;
 
   return (
     <div className={styles.layout}>
@@ -252,7 +378,9 @@ export function RealEstateMap({ total, byRegion, byUse, municipalities, view = N
               ? "Se è in questa regione si aggiunge al confronto, altrimenti si apre la sua regione."
               : "Si apre la sua regione con il Comune selezionato."}
           </small>
-          <datalist id="patrimonio-comuni">{searchList}</datalist>
+          <datalist id="patrimonio-comuni">
+            {filteredSearchOptions.map((label) => <option key={label} value={label} />)}
+          </datalist>
         </div>
         {!region || data ? (
           <dl className={styles.summary} aria-label={`Riepilogo: ${region ? regionName(region) : "Italia"}`}>
@@ -370,48 +498,12 @@ export function RealEstateMap({ total, byRegion, byUse, municipalities, view = N
         </section>
       ) : (
         <>
-          <figure className={styles.figure}>
-            <div
-              ref={wrapRef}
-              className={styles.frame}
-              onPointerMove={onPointerMove}
-              onPointerLeave={() => setHoveredRegion(null)}
-              onClick={onClick}
-            >
-              <svg viewBox="0 0 560 640" className={styles.map} role="img" aria-label={`${integer(total)} fabbricati pubblici fermi in Italia, per regione`}>
-                {italyRegionGeometry.map((item) => (
-                  <path
-                    key={item.code}
-                    d={item.path}
-                    data-region={item.code}
-                    className={styles.nationalRegion}
-                    style={{ fill: `var(--chart-map-${classOf(byRegion[item.code] ?? 0)})` } as CSSProperties}
-                  />
-                ))}
-                {/* Drawn last: neighbours painted afterwards would cover part of the hovered outline. */}
-                {hoveredRegion ? (
-                  <path d={italyRegionGeometry.find((item) => item.code === hoveredRegion)?.path} className={styles.hoverOutline} />
-                ) : null}
-              </svg>
-              {hoveredRegion ? (
-                <div
-                  className={styles.tooltip}
-                  style={{
-                    left: Math.max(4, Math.min(pointer.x + 14, pointer.width - TIP_WIDTH - 4)),
-                    top: pointer.y + 16,
-                    width: TIP_WIDTH,
-                  }}
-                  aria-hidden="true"
-                >
-                  <strong>{regionName(hoveredRegion)}</strong>
-                  <span>{integer(byRegion[hoveredRegion] ?? 0)} fabbricati fermi · clicca per aprire</span>
-                </div>
-              ) : null}
-            </div>
-            <figcaption className={styles.legend}>
-              <span>Colore più scuro: più fabbricati fermi dichiarati nella regione (quintili).</span>
-            </figcaption>
-          </figure>
+          <NationalRegionFigure
+            total={total}
+            byRegion={byRegion}
+            classOf={classOf}
+            onEnterRegion={enterRegion}
+          />
           <div className={styles.side}>
             <div className="table-scroll">
               <table className="table">
@@ -467,7 +559,7 @@ export function RealEstateMap({ total, byRegion, byUse, municipalities, view = N
                     <th scope="row">Totale selezione</th>
                     <td className="num">{integer(sum((item) => item.total))}</td>
                     <td className="num">
-                      {perThousand(known.reduce((total, item) => total + item.total, 0), known.reduce((total, item) => total + item.taxpayers!, 0))}
+                      {perThousand(known.reduce((acc, item) => acc + item.total, 0), known.reduce((acc, item) => acc + item.taxpayers!, 0))}
                     </td>
                     {USES.map((use) => <td key={use} className="num">{integer(sum((item) => item.uses[use] ?? 0))}</td>)}
                     <td className="num">{integer(Math.round(sum((item) => item.area)))}</td>

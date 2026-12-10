@@ -1,6 +1,7 @@
 import "server-only";
 
-import dataArtifact from "@/data/generated/inl-vigilanza-2025.data.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import metadataArtifact from "@/data/generated/inl-vigilanza-2025.meta.json";
 import {
   validateInlVigilanzaBundle,
@@ -9,6 +10,10 @@ import {
   type InlVigilanzaObservation,
 } from "@/lib/data/inl-vigilanza-contract";
 
+const dataArtifact = readJsonSnapshot(
+  join(process.cwd(), "src/data/generated/inl-vigilanza-2025.data.json"),
+  4 * 1024 * 1024,
+);
 const validated = validateInlVigilanzaBundle(dataArtifact, metadataArtifact);
 export const inlVigilanzaData: InlVigilanzaData = validated.data;
 export const inlVigilanzaMetadata: InlVigilanzaMetadata = validated.metadata;

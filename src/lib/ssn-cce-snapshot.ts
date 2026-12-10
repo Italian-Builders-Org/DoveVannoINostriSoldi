@@ -1,5 +1,5 @@
-import { createHash } from "node:crypto";
-import rawSnapshot from "@/data/generated/ssn-cce-2024.json";
+import { join } from "node:path";
+import { readJsonSnapshotWithDigest } from "@/lib/data/read-json-snapshot";
 import {
   SSN_CCE_METRICS,
   validateSsnCceSnapshot,
@@ -16,10 +16,14 @@ const SSN_CCE_ARTIFACT_INTEGRITY = Object.freeze({
 // The ETL writes canonical compact JSON plus one trailing newline. Keep the
 // byte-level binding here so a reformatted or replaced artifact fails closed
 // before any page, API route, or MCP tool can expose it.
-const serializedSnapshot = `${JSON.stringify(rawSnapshot)}\n`;
+const rawArtifact = readJsonSnapshotWithDigest(
+  join(process.cwd(), "src/data/generated/ssn-cce-2024.json"),
+  2 * 1024 * 1024,
+);
+const rawSnapshot = rawArtifact.value;
 const actualArtifactIntegrity = {
-  bytes: Buffer.byteLength(serializedSnapshot, "utf8"),
-  sha256: createHash("sha256").update(serializedSnapshot, "utf8").digest("hex"),
+  bytes: rawArtifact.bytes,
+  sha256: rawArtifact.sha256,
 };
 if (
   actualArtifactIntegrity.bytes !== SSN_CCE_ARTIFACT_INTEGRITY.bytes ||

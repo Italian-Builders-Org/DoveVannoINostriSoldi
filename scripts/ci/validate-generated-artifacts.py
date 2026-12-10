@@ -23,13 +23,16 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -319,6 +322,30 @@ def validate_schema(registry: dict) -> list[str]:
 def validate_references(registry: dict) -> list[str]:
     """Check that referenced files, tests, and workflows exist."""
     errors = []
+    root_str = str(ROOT)
+    # Cache stat checks across repeated references (shared workflows, specs, tests).
+    status_cache: dict[str, int] = {}  # 0=missing, 1=file, 2=nonempty-dir, 3=empty-dir
+
+    def path_status(rel: str) -> int:
+        cached = status_cache.get(rel)
+        if cached is not None:
+            return cached
+        full = os.path.join(root_str, rel)
+        try:
+            st = os.stat(full)
+        except OSError:
+            status_cache[rel] = 0
+            return 0
+        if os.path.stat.S_ISDIR(st.st_mode):
+            try:
+                with os.scandir(full) as it:
+                    val = 2 if next(it, None) is not None else 3
+            except OSError:
+                val = 3
+        else:
+            val = 1
+        status_cache[rel] = val
+        return val
 
     for art in registry.get("artifacts", []):
         art_id = art.get("id", "<unknown>")
@@ -326,39 +353,32 @@ def validate_references(registry: dict) -> list[str]:
         for f in art.get("files", []):
             if not isinstance(f, str):
                 continue
-            path = ROOT / f
-            if not path.exists():
+            st = path_status(f)
+            if st == 0:
                 errors.append(f"{art_id}: file not found: {f}")
-            elif path.is_dir():
-                # Directories (e.g., integrated/rows) are valid file references
-                if not any(path.iterdir()):
-                    errors.append(f"{art_id}: directory is empty: {f}")
+            elif st == 3:
+                errors.append(f"{art_id}: directory is empty: {f}")
 
         for t in art.get("reconciliationTests", []):
             if not isinstance(t, str):
                 continue
-            path = ROOT / t
-            if not path.exists():
+            if path_status(t) == 0:
                 errors.append(f"{art_id}: reconciliation test not found: {t}")
 
         for t in art.get("nodeTests", []):
             if not isinstance(t, str):
                 continue
-            path = ROOT / t
-            if not path.exists():
+            if path_status(t) == 0:
                 errors.append(f"{art_id}: node test not found: {t}")
 
         wf = art.get("refreshWorkflow")
-        if wf:
-            path = ROOT / wf
-            if not path.exists():
-                errors.append(f"{art_id}: refresh workflow not found: {wf}")
+        if wf and path_status(wf) == 0:
+            errors.append(f"{art_id}: refresh workflow not found: {wf}")
 
         spec = art.get("sourceSpec")
         specs = art.get("sourceSpecs") or ([spec] if spec else [])
         for source_spec in specs:
-            path = ROOT / source_spec
-            if not path.exists():
+            if path_status(source_spec) == 0:
                 errors.append(f"{art_id}: source spec not found: {source_spec}")
 
     return errors
@@ -381,41 +401,60 @@ def detect_unregistered_files(registry: dict) -> list[str]:
     """Detect generated-data files not accounted for by the registry."""
     errors = []
     registered = collect_registered_files(registry)
+    root_str = str(ROOT)
+    # Precompute registered directories once instead of re-statting per file.
+    registered_dirs = {
+        r.rstrip("/")
+        for r in registered
+        if os.path.isdir(os.path.join(root_str, r))
+    }
     roots = registry.get("generatedDataRoots", [])
+    gen_exts = GENERATED_EXTENSIONS
 
-    for root_rel in roots:
-        root = ROOT / root_rel
-        if not root.exists():
-            continue
-        for dirpath, dirnames, filenames in os.walk(root):
-            # Skip hidden directories
-            dirnames[:] = [d for d in dirnames if not d.startswith(".")]
-            for fname in filenames:
-                full = Path(dirpath) / fname
-                rel = full.relative_to(ROOT).as_posix()
+    def _is_under_registered_dir(rel_dir: str) -> bool:
+        if rel_dir in registered_dirs:
+            return True
+        for r in registered_dirs:
+            if rel_dir.startswith(r + "/"):
+                return True
+        return False
+
+    def _scan(abs_dir: str, rel_prefix: str) -> None:
+        with os.scandir(abs_dir) as entries:
+            for entry in entries:
+                name = entry.name
+                if entry.is_dir(follow_symlinks=False):
+                    if name.startswith("."):
+                        continue
+                    rel_dir = f"{rel_prefix}{name}"
+                    if rel_dir in registered_dirs:
+                        # Every file inside a registered directory is covered.
+                        continue
+                    _scan(entry.path, rel_dir + "/")
+                    continue
+                rel = f"{rel_prefix}{name}"
                 if rel in registered:
                     continue
-
-                ext = Path(fname).suffix.lower()
-                # Handle .jsonl.gz
-                if fname.endswith(".jsonl.gz"):
+                if name.endswith(".jsonl.gz"):
                     ext = ".jsonl.gz"
-
-                if ext in GENERATED_EXTENSIONS:
-                    # Check if this file is inside a registered directory
-                    # (e.g., integrated/rows/ is registered as a directory)
-                    in_registered_dir = any(
-                        rel.startswith(r + "/") and (ROOT / r).is_dir()
-                        for r in registered
-                        if (ROOT / r).is_dir()
-                    )
-                    if in_registered_dir:
-                        continue
-
+                else:
+                    dot = name.rfind(".")
+                    ext = name[dot:].lower() if dot > 0 else ""
+                if ext in gen_exts:
                     errors.append(
                         f"Unregistered generated file: {rel} "
                         f"(add it to the registry or list it in 'exclusions' with a reason)"
                     )
+
+    for root_rel in roots:
+        clean_rel = root_rel.strip("/")
+        abs_root = os.path.join(root_str, clean_rel)
+        if not os.path.isdir(abs_root):
+            continue
+        if _is_under_registered_dir(clean_rel):
+            continue
+        prefix = f"{clean_rel}/" if clean_rel else ""
+        _scan(abs_root, prefix)
 
     return errors
 
@@ -469,17 +508,186 @@ def worktree_fingerprint() -> str:
     untracked = sorted(
         line for line in ls_result.stdout.strip().split("\n") if line
     )
-    for filepath in untracked:
+
+    def _hash_untracked(filepath: str) -> str | None:
         full_path = ROOT / filepath
         if not full_path.is_file():
-            continue
-        hasher = hashlib.sha256()
+            return None
         with open(full_path, "rb") as fh:
-            for chunk in iter(lambda: fh.read(8192), b""):
-                hasher.update(chunk)
-        parts.append(f"{filepath}\0{hasher.hexdigest()}")
+            digest = hashlib.file_digest(fh, "sha256").hexdigest()
+        return f"{filepath}\0{digest}"
+
+    if len(untracked) >= 4:
+        workers = min(os.cpu_count() or 1, 16, len(untracked))
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            for item in executor.map(_hash_untracked, untracked):
+                if item is not None:
+                    parts.append(item)
+    else:
+        for filepath in untracked:
+            item = _hash_untracked(filepath)
+            if item is not None:
+                parts.append(item)
 
     return "\n".join(parts)
+
+
+def check_snapshot_inventory(registry: dict) -> str | None:
+    """Verify docs/SOURCE_SNAPSHOT_INVENTORY.md matches source-snapshot-inventory.py.
+
+    Executes the inventory module in-process (avoiding a child Python interpreter)
+    and accelerates large-file head reads and parallel per-artifact evaluation
+    while producing byte-for-byte identical markdown comparison.
+    """
+    inv_path = ROOT / "scripts" / "ci" / "source-snapshot-inventory.py"
+    try:
+        spec = importlib.util.spec_from_file_location("_dvns_source_snapshot_inventory", inv_path)
+        if spec is None or spec.loader is None:
+            raise RuntimeError("unable to load source-snapshot-inventory.py")
+        inv = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(inv)
+    except Exception:
+        result = subprocess.run(
+            [sys.executable, str(inv_path), "--check"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode != 0:
+            return (result.stderr or result.stdout or "snapshot inventory is stale").strip()
+        return None
+
+    inv.ROOT = ROOT
+    inv.DOC_PATH = ROOT / "docs" / "SOURCE_SNAPSHOT_INVENTORY.md"
+    if not inv.DOC_PATH.is_file():
+        return f"missing {inv.DOC_PATH.relative_to(ROOT)}; run with --write"
+
+    # Optimize load_json in-process: read only the first 16 KiB for files over
+    # MAX_SNAPSHOT_BYTES instead of slurping multi-MB files, and cache repeated reads.
+    json_cache: dict[str, object] = {}
+    _MISSING = object()
+
+    def fast_load_json(path: Path):
+        key = str(path)
+        cached = json_cache.get(key, _MISSING)
+        if cached is not _MISSING:
+            return cached
+        if not path.is_file():
+            json_cache[key] = None
+            return None
+        try:
+            size = path.stat().st_size
+            if size <= inv.MAX_SNAPSHOT_BYTES:
+                res = json.loads(path.read_text(encoding="utf-8"))
+            else:
+                with path.open("rb") as fh:
+                    head = fh.read(16_384).decode("utf-8", "replace")
+                payload: dict = {}
+                for match in inv.HEAD_FIELD_RE.finditer(head):
+                    payload.setdefault(match.group(1), match.group(2) or match.group(3))
+                periods_match = re.search(r'"periods"\s*:\s*\[(?P<items>.*?)\]', head, re.DOTALL)
+                if periods_match:
+                    labels = re.findall(r'"label"\s*:\s*"([^"]+)"', periods_match.group("items"))
+                    if labels:
+                        payload["periods"] = [{"label": label} for label in labels]
+                res = payload or None
+        except (OSError, json.JSONDecodeError):
+            res = None
+        json_cache[key] = res
+        return res
+
+    inv.load_json = fast_load_json
+
+    artifacts = list(registry.get("artifacts") or [])
+    workers = min(os.cpu_count() or 1, 16)
+    can_fork = hasattr(os, "fork") and sys.platform != "darwin" and threading.active_count() == 1
+    if can_fork and workers > 1 and len(artifacts) >= 16:
+        # Round-robin distribution balances adjacent large snapshot groups (e.g. opencivitas-*).
+        slices = [artifacts[i::workers] for i in range(workers)]
+
+        pipes = []
+        pids = []
+        for sl in slices:
+            r_fd, w_fd = os.pipe()
+            pid = os.fork()
+            if pid == 0:
+                os.close(r_fd)
+                try:
+                    sub_rows = []
+                    for artifact in sl:
+                        mode = inv.classify_mode(artifact)
+                        period, observed = inv.snapshot_dates(artifact)
+                        workflow = artifact.get("refreshWorkflow") or "nessuno"
+                        sub_rows.append(
+                            {
+                                "id": artifact.get("id", ""),
+                                "mode": mode,
+                                "period": period,
+                                "observed": observed,
+                                "url": inv.official_url(artifact),
+                                "schedule": inv.workflow_schedule(artifact.get("refreshWorkflow")),
+                                "workflow": workflow if isinstance(workflow, str) else "nessuno",
+                                "validation": inv.validation_label(artifact),
+                            }
+                        )
+                    payload_bytes = json.dumps(sub_rows, ensure_ascii=False).encode("utf-8")
+                    with os.fdopen(w_fd, "wb") as wf:
+                        wf.write(payload_bytes)
+                except BaseException:
+                    # Intentionally broad: this is the forked child. Any exception,
+                    # including SystemExit and KeyboardInterrupt, must not propagate,
+                    # or the child would unwind into the parent's code path and run
+                    # its cleanup, finally blocks, and atexit handlers a second time.
+                    # os._exit(2) ends the child immediately; the parent sees the
+                    # nonzero status and falls back to the serial render.
+                    os._exit(2)
+                os._exit(0)
+            os.close(w_fd)
+            pipes.append(r_fd)
+            pids.append(pid)
+
+        buckets = []
+        ok = True
+        for r_fd, pid in zip(pipes, pids):
+            with os.fdopen(r_fd, "rb") as rf:
+                data = rf.read()
+            _, status = os.waitpid(pid, 0)
+            if status != 0 or not data:
+                ok = False
+            else:
+                buckets.append(json.loads(data))
+        if ok:
+            # Re-interleave back into exact original artifact order.
+            rows = [None] * len(artifacts)
+            for offset, sub in enumerate(buckets):
+                for j, item in enumerate(sub):
+                    rows[offset + j * workers] = item
+            # Render using source-snapshot-inventory.py's exact template by stubbing
+            # its per-artifact lookups with precomputed results.
+            row_iter = iter(rows)
+            row_cur: dict = {}
+            def _classify(_a):
+                nonlocal row_cur
+                row_cur = next(row_iter)
+                return row_cur["mode"]
+            inv.classify_mode = _classify
+            inv.snapshot_dates = lambda _a: (row_cur["period"], row_cur["observed"])
+            inv.official_url = lambda _a: row_cur["url"]
+            inv.workflow_schedule = lambda _w: row_cur["schedule"]
+            inv.validation_label = lambda _a: row_cur["validation"]
+            expected = inv.render_markdown(registry)
+        else:
+            expected = inv.render_markdown(registry)
+    else:
+        expected = inv.render_markdown(registry)
+
+    actual = inv.DOC_PATH.read_text(encoding="utf-8")
+    if actual != expected:
+        return (
+            f"{inv.DOC_PATH.relative_to(ROOT)} is stale; run "
+            "python3 scripts/ci/source-snapshot-inventory.py --write"
+        )
+    return None
 
 
 def run_offline_checks(registry: dict) -> tuple[list[str], list[str], list[str], list[tuple[str, float]]]:
@@ -570,16 +778,9 @@ def main() -> int:
     errors.extend(validate_schema(registry))
     errors.extend(validate_references(registry))
     errors.extend(detect_unregistered_files(registry))
-    inventory_check = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "ci" / "source-snapshot-inventory.py"), "--check"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-    )
-    if inventory_check.returncode != 0:
-        errors.append(
-            (inventory_check.stderr or inventory_check.stdout or "snapshot inventory is stale").strip()
-        )
+    inventory_error = check_snapshot_inventory(registry)
+    if inventory_error:
+        errors.append(inventory_error)
 
     if errors:
         print(f"\n[fail] Registry validation failed ({len(errors)} error(s)):\n", file=sys.stderr)

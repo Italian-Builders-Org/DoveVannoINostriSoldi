@@ -9,11 +9,16 @@ import hashlib
 import io
 import json
 import sqlite3
+import sys
 import zipfile
 from contextlib import ExitStack, closing
 from datetime import datetime
 from pathlib import Path
 
+_ETL_DIR = str(Path(__file__).resolve().parent)
+if _ETL_DIR not in sys.path:
+    sys.path.insert(0, _ETL_DIR)
+import etl_runtime
 import anac_operator_awards_index as index
 from anac_operator_history import (
     CIG_FIELDS,
@@ -38,9 +43,19 @@ def load_cigs(db: sqlite3.Connection, cache: Path) -> dict[str, int]:
         "CREATE TABLE procedures(cig TEXT PRIMARY KEY, payload TEXT, authority_cf TEXT, authority_label TEXT)"
     )
     coverage = {"rows": 0, "prevalentRows": 0, "matchedCigs": 0, "conflictingCigs": 0}
+    insert_sql = """INSERT INTO procedures VALUES (?, ?, ?, ?)
+        ON CONFLICT(cig) DO UPDATE SET
+        payload=CASE WHEN procedures.payload=excluded.payload
+            AND procedures.authority_cf IS excluded.authority_cf THEN procedures.payload ELSE NULL END,
+        authority_cf=CASE WHEN procedures.payload=excluded.payload
+            AND procedures.authority_cf IS excluded.authority_cf THEN procedures.authority_cf ELSE NULL END,
+        authority_label=CASE WHEN procedures.authority_label IS NULL THEN excluded.authority_label
+            WHEN excluded.authority_label IS NULL THEN procedures.authority_label
+            ELSE MIN(procedures.authority_label, excluded.authority_label) END"""
     for resource in spec["resources"]:
         path = cache / str(resource["year"]) / resource["fileName"]
         index.assert_locked_input(path, resource, resource["fileName"])
+        batch: list[tuple[str, str, str | None, str | None]] = []
         with zipfile.ZipFile(path) as archive:
             with archive.open(resource["member"]["name"]) as raw:
                 reader = csv.DictReader(
@@ -70,18 +85,12 @@ def load_cigs(db: sqlite3.Connection, cache: Path) -> dict[str, int]:
                         row["denominazione_amministrazione_appaltante"], 500
                     )
                     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-                    db.execute(
-                        """INSERT INTO procedures VALUES (?, ?, ?, ?)
-                        ON CONFLICT(cig) DO UPDATE SET
-                        payload=CASE WHEN procedures.payload=excluded.payload
-                            AND procedures.authority_cf IS excluded.authority_cf THEN procedures.payload ELSE NULL END,
-                        authority_cf=CASE WHEN procedures.payload=excluded.payload
-                            AND procedures.authority_cf IS excluded.authority_cf THEN procedures.authority_cf ELSE NULL END,
-                        authority_label=CASE WHEN procedures.authority_label IS NULL THEN excluded.authority_label
-                            WHEN excluded.authority_label IS NULL THEN procedures.authority_label
-                            ELSE MIN(procedures.authority_label, excluded.authority_label) END""",
-                        (cig, encoded, cf, label),
-                    )
+                    batch.append((cig, encoded, cf, label))
+                    if len(batch) >= 20_000:
+                        db.executemany(insert_sql, batch)
+                        batch.clear()
+        if batch:
+            db.executemany(insert_sql, batch)
         db.commit()
         print(f"CIG verified: {path.name}", flush=True)
     db.execute(
@@ -211,6 +220,15 @@ def write_summaries(
     for key, value in totals.items():
         if value != old_meta["totals"][key]:
             raise index.ContractError(f"Lo storico non riconcilia il totale {key}")
+    def _file_entry(path: Path) -> dict[str, object]:
+        return {
+            "id": path.name[:2],
+            "bytes": path.stat().st_size,
+            "sha256": index.sha256_path(path),
+        }
+
+    shard_paths = sorted(output.glob("*.jsonl.gz"))
+    pack_paths = sorted(output.glob("*.pack"))
     manifest = {
         "schemaVersion": 1,
         "dataset": "anac-operator-history",
@@ -222,22 +240,8 @@ def write_summaries(
         "sourceCigSpecSha256": index.sha256_path(
             ROOT / "scripts/etl/specs/anac-cig-2007-2025.source.json"
         ),
-        "shards": [
-            {
-                "id": path.name[:2],
-                "bytes": path.stat().st_size,
-                "sha256": index.sha256_path(path),
-            }
-            for path in sorted(output.glob("*.jsonl.gz"))
-        ],
-        "packs": [
-            {
-                "id": path.name[:2],
-                "bytes": path.stat().st_size,
-                "sha256": index.sha256_path(path),
-            }
-            for path in sorted(output.glob("*.pack"))
-        ],
+        "shards": etl_runtime.thread_map(_file_entry, shard_paths, min_items=8),
+        "packs": etl_runtime.thread_map(_file_entry, pack_paths, min_items=8),
     }
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 

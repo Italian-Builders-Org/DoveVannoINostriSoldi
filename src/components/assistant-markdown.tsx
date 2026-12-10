@@ -1,4 +1,4 @@
-import { Fragment, useMemo, type ReactNode } from "react";
+import { Fragment, memo, useMemo, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { isInternalSiteHref, type AiSiteLink } from "@/lib/assistant/byok-contracts";
 import { keepFiguresWithUnits, parseAssistantMarkdown, type AssistantBlock, type AssistantInline } from "@/components/assistant-markdown-parse";
@@ -26,7 +26,7 @@ export function useAssistantBlocks(text: string, siteLinks: readonly AiSiteLink[
 }
 
 /** Already-parsed model text as escaped React nodes. */
-export function AssistantMarkdownBlocks({ blocks }: { blocks: AssistantBlock[] }) {
+export const AssistantMarkdownBlocks = memo(function AssistantMarkdownBlocks({ blocks }: { blocks: AssistantBlock[] }) {
   return <>{blocks.map((block, index) => {
     if (block.type === "heading") return <h3 key={index}>{inline(block.content)}</h3>;
     if (block.type === "paragraph") return <p key={index}>{inline(block.content)}</p>;
@@ -39,9 +39,9 @@ export function AssistantMarkdownBlocks({ blocks }: { blocks: AssistantBlock[] }
       <tbody>{block.rows.map((row, line) => <tr key={line}>{row.map((cell, column) => <td key={column}>{inline(cell)}</td>)}</tr>)}</tbody>
     </table></div>;
   })}</>;
-}
+});
 
 /** Model text as escaped React nodes; `streaming` hides an unfinished link or bold at the end. */
-export function AssistantMarkdown({ text, siteLinks, streaming = false }: { text: string; siteLinks?: readonly AiSiteLink[]; streaming?: boolean }) {
+export const AssistantMarkdown = memo(function AssistantMarkdown({ text, siteLinks, streaming = false }: { text: string; siteLinks?: readonly AiSiteLink[]; streaming?: boolean }) {
   return <AssistantMarkdownBlocks blocks={useAssistantBlocks(text, siteLinks, streaming)} />;
-}
+});

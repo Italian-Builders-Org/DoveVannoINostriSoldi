@@ -12,10 +12,10 @@ import { ComuniSectionNav } from "./comuni-section-nav";
 import type { IndexEntry } from "@/lib/dvns-index";
 import styles from "./comuni.module.css";
 
+const MONTH_NAME_FMT = new Intl.DateTimeFormat("it-IT", { month: "long", timeZone: "UTC" });
+
 function monthName(month: number): string {
-  return new Intl.DateTimeFormat("it-IT", { month: "long", timeZone: "UTC" }).format(
-    new Date(Date.UTC(2024, month - 1, 1)),
-  );
+  return MONTH_NAME_FMT.format(new Date(Date.UTC(2024, month - 1, 1)));
 }
 
 function periodLabel(footprint: ComuniFootprint): string {

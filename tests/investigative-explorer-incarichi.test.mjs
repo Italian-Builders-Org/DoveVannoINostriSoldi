@@ -190,3 +190,36 @@ test("la search index esclude i record gemelli di importo", async () => {
   assert.equal(hits[0].id, "keep");
   assert.equal(hits[0].amount, 47040);
 });
+
+test("searchExplorer gestisce limiti NaN, zero e Infinity senza errori", async () => {
+  const { buildSearchIndex, searchExplorer } = await import(
+    "../src/lib/investigative-explorer.ts"
+  );
+  const fixture = [
+    {
+      id: "r1",
+      relation_type: "person_has_appointment",
+      subject_type: "person",
+      subject_key: "ELENA VERDI",
+      object_type: "public_entity",
+      object_key: "Comune Alfa",
+      source_dataset: "incarichi-nominativi-shard",
+      source_record_id: "r1",
+      period: "2025",
+      acquisition_date: "2026",
+      confidence_note: "n",
+      role: "dirigente",
+      amount: null,
+      ipa: "IPAA",
+      source_url: null,
+      note_source: null,
+    },
+  ];
+  const idx = buildSearchIndex(fixture);
+  assert.deepEqual(searchExplorer(idx, "VERDI", Number.NaN), []);
+  assert.equal(searchExplorer(idx, "VERDI", 0).length, 1);
+  const all = searchExplorer(idx, "VERDI", Number.POSITIVE_INFINITY);
+  assert.equal(all.length, 1);
+  all.pop();
+  assert.equal(searchExplorer(idx, "VERDI", Number.POSITIVE_INFINITY).length, 1);
+});

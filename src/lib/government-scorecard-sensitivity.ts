@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
+import { getGovernmentScorecardRawAnnualDataset } from "@/lib/data/government-scorecard-page-contract";
 import canonicalStressManifest from "../../scripts/etl/specs/government-scorecard-sensitivity.json";
-import annualSnapshot from "@/data/generated/government-scorecard.json";
 import { GOVERNMENT_SCORECARD_V6_MANIFEST } from "@/lib/data/government-scorecard-contract";
 import {
   GOVERNMENT_SCORECARD_V6_CHRONOLOGY,
@@ -23,7 +23,7 @@ type Stability = "Alta" | "Media" | "Bassa";
 type IndicatorId = (typeof GOVERNMENT_SCORECARD_V6_MANIFEST.indicators)[number]["id"];
 type PillarId = (typeof GOVERNMENT_SCORECARD_V6_MANIFEST.pillars)[number]["id"];
 
-type RawIndicator = (typeof annualSnapshot.indicators)[number];
+const annualSnapshot = getGovernmentScorecardRawAnnualDataset();
 
 type StressAxisEntry<TValue> = {
   id: string;
@@ -373,7 +373,7 @@ function commonObservedThrough(): number {
 const COMMON_OBSERVED_THROUGH = commonObservedThrough();
 
 function rawValue(indicatorId: IndicatorId, geography: CountryCode, year: number): number | null {
-  const raw = rawIndicatorById.get(indicatorId) as RawIndicator | undefined;
+  const raw = rawIndicatorById.get(indicatorId);
   const series = raw?.countries[COUNTRY_IDS[geography]];
   const point = series?.find((candidate) => candidate.year === year);
   return point?.value ?? null;

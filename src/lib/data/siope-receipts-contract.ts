@@ -13,7 +13,15 @@ export const SIOPE_RECEIPT_TITLES = {
   "9": "Entrate per conto terzi e partite di giro",
 } as const;
 export const SIOPE_RECEIPT_TITLE_ORDER = Object.keys(SIOPE_RECEIPT_TITLES);
-const MONTH_LABELS = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
+export type SiopeReceiptTitleCode = keyof typeof SIOPE_RECEIPT_TITLES;
+
+const MONTH_LABELS = [
+  "Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
+  "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre",
+];
+const CANONICAL_REGION_SET = new Set<string>(CANONICAL_REGION_NAMES);
+const TAX_CODE_RE = /^\d{11}$/;
+const IPA_CODE_RE = /^[A-Za-z0-9_]+$/;
 
 const text = z.string().trim().min(1);
 const count = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
@@ -26,7 +34,7 @@ const timestamp = text.refine((value) => !Number.isNaN(Date.parse(value)), "Data
 const sha256 = z.string().regex(/^[a-f0-9]{64}$/);
 const year = z.union([z.literal(2024), z.literal(2025), z.literal(2026)]);
 const month = z.number().int().min(1).max(12);
-const region = text.refine((value) => CANONICAL_REGION_NAMES.some((name) => name === value), "Regione IPA non canonica");
+const region = text.refine((value) => CANONICAL_REGION_SET.has(value), "Regione IPA non canonica");
 const population = count.min(2).nullable();
 const titleCode = z.enum(["0", "1", "2", "3", "4", "5", "6", "7", "9"]);
 const titleLabels = z.record(titleCode, text);
@@ -104,7 +112,18 @@ const summarySchema = z.object({
   }).strict(),
 }).strict();
 
-const detailSchema = z.object({
+export const siopeReceiptMunicipalityRowSchema = z.tuple([
+  z.string().regex(TAX_CODE_RE),
+  z.string().regex(IPA_CODE_RE).nullable(),
+  text,
+  text,
+  region.nullable(),
+  population,
+  cents.nullable(),
+  z.array(cents).length(9).nullable(),
+]);
+
+const detailHeaderSchema = z.object({
   schemaVersion: z.literal(1),
   scope: z.literal("municipal-receipts-detail"),
   flow: z.literal("entrate"),
@@ -127,15 +146,20 @@ const detailSchema = z.object({
     withRegion: count,
     withIpaIdentifier: count,
   }).strict(),
-  municipalities: z.array(z.tuple([
-    z.string().regex(/^\d{11}$/), z.string().regex(/^[A-Za-z0-9_]+$/).nullable(), text, text,
-    region.nullable(), population, cents.nullable(), z.array(cents).length(9).nullable(),
-  ])).min(1),
+  municipalities: z.array(z.unknown()).min(1),
   methodology: z.object({ join: text, absence: text, amounts: text }).strict(),
 }).strict();
 
+export const siopeReceiptsDetailZodSchema = detailHeaderSchema.extend({
+  municipalities: z.array(siopeReceiptMunicipalityRowSchema).min(1),
+}).strict();
+
+export const siopeReceiptsSummaryZodSchema = summarySchema;
+
 export type SiopeMunicipalReceiptsSnapshot = z.infer<typeof summarySchema>;
-export type SiopeMunicipalReceiptsDetail = z.infer<typeof detailSchema>;
+export type SiopeReceiptMunicipalityRow = z.infer<typeof siopeReceiptMunicipalityRowSchema>;
+export type SiopeMunicipalReceiptsDetail = z.infer<typeof siopeReceiptsDetailZodSchema>;
+
 export type SiopeReceiptsPeriod = {
   year: number;
   startMonth: 1;
@@ -156,12 +180,10 @@ export function siopeReceiptsPeriod(snapshot: { year: number; latestMonth: numbe
 function equal(actual: unknown, expected: unknown, field: string) {
   if (actual !== expected) throw new Error(`SIOPE entrate: ${field} non riconciliato`);
 }
-function sum(values: readonly number[]): number {
-  return values.reduce((total, value) => {
-    const result = total + value;
-    if (!Number.isSafeInteger(result)) throw new Error("SIOPE entrate: somma fuori intervallo sicuro");
-    return result;
-  }, 0);
+function addSafe(a: number, b: number): number {
+  const result = a + b;
+  if (!Number.isSafeInteger(result)) throw new Error("SIOPE entrate: somma fuori intervallo sicuro");
+  return result;
 }
 const toCents = (value: number) => Math.round(value * 100);
 function unique(values: readonly string[], field: string) {
@@ -171,95 +193,295 @@ function perCapita(amount: number, residents: number | null): number | null {
   return residents ? Math.round(amount / residents) : null;
 }
 
-export function validateSiopeReceiptsArtifacts(rawSummary: unknown, rawDetail: unknown, expectedYear: number) {
+function validateAndNormalizeMunicipalityRow(rawRow: unknown, rowIndex: number): SiopeReceiptMunicipalityRow {
+  if (!Array.isArray(rawRow) || rawRow.length !== 8) {
+    throw new Error(`SIOPE entrate: municipalities[${rowIndex}] tupla di 8 elementi attesa`);
+  }
+  const taxCode = rawRow[0];
+  if (typeof taxCode !== "string" || !TAX_CODE_RE.test(taxCode)) {
+    throw new Error(`SIOPE entrate: municipalities[${rowIndex}].taxCode non valido`);
+  }
+  const codiceIpa = rawRow[1];
+  if (codiceIpa !== null && (typeof codiceIpa !== "string" || !IPA_CODE_RE.test(codiceIpa))) {
+    throw new Error(`SIOPE entrate: municipalities[${rowIndex}].codiceIpa non valido`);
+  }
+  const rawName = rawRow[2];
+  if (typeof rawName !== "string") {
+    throw new Error(`SIOPE entrate: municipalities[${rowIndex}].name testo atteso`);
+  }
+  const name = rawName.trim();
+  if (name.length === 0) {
+    throw new Error(`SIOPE entrate: municipalities[${rowIndex}].name testo vuoto`);
+  }
+  const rawProvince = rawRow[3];
+  if (typeof rawProvince !== "string") {
+    throw new Error(`SIOPE entrate: municipalities[${rowIndex}].province testo atteso`);
+  }
+  const province = rawProvince.trim();
+  if (province.length === 0) {
+    throw new Error(`SIOPE entrate: municipalities[${rowIndex}].province testo vuoto`);
+  }
+  const rawRegion = rawRow[4];
+  let reg: string | null = null;
+  if (rawRegion !== null) {
+    if (typeof rawRegion !== "string") {
+      throw new Error(`SIOPE entrate: municipalities[${rowIndex}].region testo atteso`);
+    }
+    const trimmedRegion = rawRegion.trim();
+    if (trimmedRegion.length === 0 || !CANONICAL_REGION_SET.has(trimmedRegion)) {
+      throw new Error(`SIOPE entrate: municipalities[${rowIndex}].region Regione IPA non canonica`);
+    }
+    reg = trimmedRegion;
+  }
+  const pop = rawRow[5];
+  if (pop !== null && (!Number.isSafeInteger(pop) || (pop as number) < 2)) {
+    throw new Error(`SIOPE entrate: municipalities[${rowIndex}].population non valida`);
+  }
+  const totalCents = rawRow[6];
+  if (totalCents !== null && !Number.isSafeInteger(totalCents)) {
+    throw new Error(`SIOPE entrate: municipalities[${rowIndex}].totalCents non valido`);
+  }
+  const rawTitleCents = rawRow[7];
+  let titleCents: number[] | null = null;
+  if (rawTitleCents !== null) {
+    if (!Array.isArray(rawTitleCents) || rawTitleCents.length !== 9) {
+      throw new Error(`SIOPE entrate: municipalities[${rowIndex}].titleCents 9 valori attesi`);
+    }
+    titleCents = new Array<number>(9);
+    for (let j = 0; j < 9; j += 1) {
+      const value = rawTitleCents[j];
+      if (!Number.isSafeInteger(value)) {
+        throw new Error(`SIOPE entrate: municipalities[${rowIndex}].titleCents[${j}] non valido`);
+      }
+      titleCents[j] = value as number;
+    }
+  }
+  return [
+    taxCode,
+    codiceIpa as string | null,
+    name,
+    province,
+    reg,
+    pop as number | null,
+    totalCents as number | null,
+    titleCents,
+  ];
+}
+
+export function validateSiopeReceiptsArtifacts(
+  rawSummary: unknown,
+  rawDetail: unknown,
+  expectedYear: number,
+): { snapshot: SiopeMunicipalReceiptsSnapshot; detail: SiopeMunicipalReceiptsDetail } {
   const snapshot = summarySchema.parse(rawSummary);
-  const detail = detailSchema.parse(rawDetail);
+  const detailHeader = detailHeaderSchema.parse(rawDetail);
+
   equal(snapshot.year, expectedYear, "anno snapshot");
-  equal(detail.year, expectedYear, "anno dettaglio");
-  equal(detail.latestMonth, snapshot.latestMonth, "periodo dettaglio");
+  equal(detailHeader.year, expectedYear, "anno dettaglio");
+  equal(detailHeader.latestMonth, snapshot.latestMonth, "periodo dettaglio");
   equal(snapshot.latestMonthLabel, MONTH_LABELS[snapshot.latestMonth - 1], "ultimo mese");
   const observation = new Date(snapshot.generatedAt);
-  if (snapshot.year > observation.getUTCFullYear() ||
-      (snapshot.year === observation.getUTCFullYear() && snapshot.latestMonth > observation.getUTCMonth() + 1)) {
+  if (
+    snapshot.year > observation.getUTCFullYear() ||
+    (snapshot.year === observation.getUTCFullYear() && snapshot.latestMonth > observation.getUTCMonth() + 1)
+  ) {
     throw new Error("SIOPE entrate: periodo successivo all’osservazione");
   }
-  equal(detail.generatedAt, snapshot.generatedAt, "acquisizione dettaglio");
+  equal(detailHeader.generatedAt, snapshot.generatedAt, "acquisizione dettaglio");
   equal(snapshot.source.observedAt, snapshot.generatedAt, "osservazione");
-  if (Date.parse(snapshot.source.acquisitionDate) > Date.parse(snapshot.source.observedAt) ||
-      Date.parse(snapshot.source.checkedAt) < Date.parse(snapshot.source.acquisitionDate)) {
+  if (
+    Date.parse(snapshot.source.acquisitionDate) > Date.parse(snapshot.source.observedAt) ||
+    Date.parse(snapshot.source.checkedAt) < Date.parse(snapshot.source.acquisitionDate)
+  ) {
     throw new Error("SIOPE entrate: ordine delle date di provenienza non valido");
   }
   equal(snapshot.source.siopeMovementsUrl, `${SIOPE_BASE}/SIOPE_ENTRATE.${expectedYear}.zip`, "URL movimenti");
   equal(snapshot.methodology.populationSourceLastModified, snapshot.source.siopeRegistryLastModified, "fonte popolazione");
-  equal(detail.titleOrder.join(","), SIOPE_RECEIPT_TITLE_ORDER.join(","), "ordine Titoli");
+  equal(detailHeader.titleOrder.join(","), SIOPE_RECEIPT_TITLE_ORDER.join(","), "ordine Titoli");
   for (const code of SIOPE_RECEIPT_TITLE_ORDER) {
-    equal(detail.titleLabels[code as keyof typeof SIOPE_RECEIPT_TITLES], SIOPE_RECEIPT_TITLES[code as keyof typeof SIOPE_RECEIPT_TITLES], `etichetta Titolo ${code}`);
+    const k = code as SiopeReceiptTitleCode;
+    equal(detailHeader.titleLabels[k], SIOPE_RECEIPT_TITLES[k], `etichetta Titolo ${code}`);
   }
   unique(snapshot.regions.map((row) => row.region), "Regioni duplicate");
   unique(snapshot.titles.map((row) => row.code), "Titoli duplicati");
-  unique(detail.municipalities.map((row) => row[0]), "codici fiscali duplicati");
-  unique(detail.municipalities.flatMap((row) => row[1] === null ? [] : [row[1]]), "codici IPA duplicati");
 
-  const rows = detail.municipalities;
-  for (const row of rows) {
-    equal(row[6] === null, row[7] === null, `assenza ${row[0]}`);
-    if (row[7] !== null) equal(sum(row[7]), row[6], `Titoli del Comune ${row[0]}`);
+  const rawRows = detailHeader.municipalities;
+  const rowCount = rawRows.length;
+  const rows = new Array<SiopeReceiptMunicipalityRow>(rowCount);
+  const seenTaxCodes = new Set<string>();
+  const seenIpaCodes = new Set<string>();
+
+  let observedCount = 0;
+  let withPopulationObservedCount = 0;
+  let withoutRegionObservedCount = 0;
+  let allWithPopulationCount = 0;
+  let allWithRegionCount = 0;
+  let allWithIpaCount = 0;
+  let total = 0;
+  let totalWithPopulation = 0;
+  let populationCovered = 0;
+  let totalWithoutRegion = 0;
+  const titleSums = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+  type RegionAccum = {
+    value: number;
+    perCapitaValue: number;
+    population: number;
+    municipalities: number;
+    municipalitiesWithPopulation: number;
+  };
+  const regionMap = new Map<string, RegionAccum>();
+  for (const item of snapshot.regions) {
+    regionMap.set(item.region, {
+      value: 0,
+      perCapitaValue: 0,
+      population: 0,
+      municipalities: 0,
+      municipalitiesWithPopulation: 0,
+    });
   }
-  const observed = rows.filter((row) => row[6] !== null);
-  const withPopulation = observed.filter((row) => row[5] !== null);
-  const withoutRegion = observed.filter((row) => row[4] === null);
-  const total = sum(observed.map((row) => row[6]!));
+
+  for (let i = 0; i < rowCount; i += 1) {
+    const row = validateAndNormalizeMunicipalityRow(rawRows[i], i);
+    rows[i] = row;
+
+    const taxCode = row[0];
+    if (seenTaxCodes.has(taxCode)) {
+      throw new Error("SIOPE entrate: codici fiscali duplicati non riconciliato");
+    }
+    seenTaxCodes.add(taxCode);
+
+    const ipa = row[1];
+    if (ipa !== null) {
+      if (seenIpaCodes.has(ipa)) {
+        throw new Error("SIOPE entrate: codici IPA duplicati non riconciliato");
+      }
+      seenIpaCodes.add(ipa);
+      allWithIpaCount += 1;
+    }
+
+    const reg = row[4];
+    if (reg !== null) allWithRegionCount += 1;
+
+    const pop = row[5];
+    if (pop !== null) allWithPopulationCount += 1;
+
+    const rowTotal = row[6];
+    const rowTitles = row[7];
+    equal(rowTotal === null, rowTitles === null, `assenza ${taxCode}`);
+
+    if (rowTotal !== null && rowTitles !== null) {
+      let rowTitleSum = 0;
+      for (let j = 0; j < 9; j += 1) {
+        rowTitleSum = addSafe(rowTitleSum, rowTitles[j]);
+        titleSums[j] = addSafe(titleSums[j], rowTitles[j]);
+      }
+      equal(rowTitleSum, rowTotal, `Titoli del Comune ${taxCode}`);
+
+      observedCount += 1;
+      total = addSafe(total, rowTotal);
+
+      if (pop !== null) {
+        withPopulationObservedCount += 1;
+        totalWithPopulation = addSafe(totalWithPopulation, rowTotal);
+        populationCovered = addSafe(populationCovered, pop);
+      }
+
+      if (reg === null) {
+        withoutRegionObservedCount += 1;
+        totalWithoutRegion = addSafe(totalWithoutRegion, rowTotal);
+      } else {
+        const acc = regionMap.get(reg);
+        if (acc !== undefined) {
+          acc.value = addSafe(acc.value, rowTotal);
+          acc.municipalities += 1;
+          if (pop !== null) {
+            acc.perCapitaValue = addSafe(acc.perCapitaValue, rowTotal);
+            acc.population = addSafe(acc.population, pop);
+            acc.municipalitiesWithPopulation += 1;
+          }
+        }
+      }
+    }
+  }
+
   equal(total, toCents(snapshot.totalCollected), "totale nazionale");
-  equal(sum(withPopulation.map((row) => row[6]!)), toCents(snapshot.receiptsWithPopulation), "incassi con popolazione");
-  equal(sum(withPopulation.map((row) => row[5]!)), snapshot.populationCovered, "popolazione");
-  equal(snapshot.nationalPerCapita === null ? null : toCents(snapshot.nationalPerCapita),
-    perCapita(toCents(snapshot.receiptsWithPopulation), snapshot.populationCovered), "pro capite nazionale");
+  equal(totalWithPopulation, toCents(snapshot.receiptsWithPopulation), "incassi con popolazione");
+  equal(populationCovered, snapshot.populationCovered, "popolazione");
+  equal(
+    snapshot.nationalPerCapita === null ? null : toCents(snapshot.nationalPerCapita),
+    perCapita(toCents(snapshot.receiptsWithPopulation), snapshot.populationCovered),
+    "pro capite nazionale",
+  );
+
   const coverage = snapshot.coverage;
-  equal(rows.length, coverage.activeSiopeMunicipalities, "Comuni attivi");
-  equal(observed.length, coverage.withMovements, "Comuni con movimenti");
-  equal(withoutRegion.length, coverage.withoutRegion, "Comuni senza Regione");
-  equal(observed.length - withoutRegion.length, coverage.withRegion, "Comuni con Regione");
-  equal(sum(withoutRegion.map((row) => row[6]!)), toCents(coverage.receiptsWithoutRegion), "incassi senza Regione");
-  equal(withPopulation.length, coverage.withPopulation, "Comuni con popolazione");
-  equal(observed.length - withPopulation.length, coverage.withoutPopulation, "Comuni senza popolazione");
-  equal(rows.filter((row) => row[4] !== null).length, coverage.matchedToIpaRegion, "join IPA");
-  equal(rows.length - coverage.matchedToIpaRegion, coverage.unmatchedToIpaRegion, "join IPA assente");
-  if (coverage.includedMovementRows > coverage.movementRows || coverage.includedMovementRows < observed.length) {
+  equal(rowCount, coverage.activeSiopeMunicipalities, "Comuni attivi");
+  equal(observedCount, coverage.withMovements, "Comuni con movimenti");
+  equal(withoutRegionObservedCount, coverage.withoutRegion, "Comuni senza Regione");
+  equal(observedCount - withoutRegionObservedCount, coverage.withRegion, "Comuni con Regione");
+  equal(totalWithoutRegion, toCents(coverage.receiptsWithoutRegion), "incassi senza Regione");
+  equal(withPopulationObservedCount, coverage.withPopulation, "Comuni con popolazione");
+  equal(observedCount - withPopulationObservedCount, coverage.withoutPopulation, "Comuni senza popolazione");
+  equal(allWithRegionCount, coverage.matchedToIpaRegion, "join IPA");
+  equal(rowCount - coverage.matchedToIpaRegion, coverage.unmatchedToIpaRegion, "join IPA assente");
+  if (coverage.includedMovementRows > coverage.movementRows || coverage.includedMovementRows < observedCount) {
     throw new Error("SIOPE entrate: conteggi delle righe movimento non validi");
   }
-  equal(detail.coverage.activeMunicipalities, rows.length, "copertura dettaglio");
-  equal(detail.coverage.withMovements, observed.length, "movimenti dettaglio");
-  equal(detail.coverage.withoutMovements, rows.length - observed.length, "assenze dettaglio");
-  equal(detail.coverage.withPopulation, rows.filter((row) => row[5] !== null).length, "popolazione dettaglio");
-  equal(detail.coverage.withRegion, coverage.matchedToIpaRegion, "Regioni dettaglio");
-  equal(detail.coverage.withIpaIdentifier, rows.filter((row) => row[1] !== null).length, "identificativi IPA");
+
+  equal(detailHeader.coverage.activeMunicipalities, rowCount, "copertura dettaglio");
+  equal(detailHeader.coverage.withMovements, observedCount, "movimenti dettaglio");
+  equal(detailHeader.coverage.withoutMovements, rowCount - observedCount, "assenze dettaglio");
+  equal(detailHeader.coverage.withPopulation, allWithPopulationCount, "popolazione dettaglio");
+  equal(detailHeader.coverage.withRegion, coverage.matchedToIpaRegion, "Regioni dettaglio");
+  equal(detailHeader.coverage.withIpaIdentifier, allWithIpaCount, "identificativi IPA");
 
   equal(snapshot.monthly.length, snapshot.latestMonth, "copertura mesi consecutivi");
   let cumulative = 0;
-  for (const [index, point] of snapshot.monthly.entries()) {
+  for (let index = 0; index < snapshot.monthly.length; index += 1) {
+    const point = snapshot.monthly[index];
     equal(point.month, index + 1, "ordine mesi");
     equal(point.label, MONTH_LABELS[index], "etichetta mese");
-    cumulative = sum([cumulative, toCents(point.flow)]);
+    cumulative = addSafe(cumulative, toCents(point.flow));
     equal(toCents(point.cumulative), cumulative, "cumulato mensile");
   }
   equal(cumulative, total, "flussi mensili");
-  equal(sum(snapshot.regions.map((row) => toCents(row.value))) + toCents(coverage.receiptsWithoutRegion), total, "totale Regioni");
-  equal(sum(snapshot.titles.map((row) => toCents(row.value))), total, "totale Titoli");
+
+  let regionsValueTotal = 0;
   for (const item of snapshot.regions) {
-    const regional = observed.filter((row) => row[4] === item.region);
-    const covered = regional.filter((row) => row[5] !== null);
-    equal(toCents(item.value), sum(regional.map((row) => row[6]!)), `totale ${item.region}`);
-    equal(item.municipalities, regional.length, `Comuni ${item.region}`);
-    equal(item.municipalitiesWithPopulation, covered.length, `copertura ${item.region}`);
-    equal(item.population, covered.length ? sum(covered.map((row) => row[5]!)) : null, `popolazione ${item.region}`);
-    equal(toCents(item.perCapitaValue), sum(covered.map((row) => row[6]!)), `numeratore ${item.region}`);
-    equal(item.perCapita === null ? null : toCents(item.perCapita), perCapita(toCents(item.perCapitaValue), item.population), `pro capite ${item.region}`);
+    regionsValueTotal = addSafe(regionsValueTotal, toCents(item.value));
   }
-  for (const [index, code] of detail.titleOrder.entries()) {
-    const amount = sum(observed.map((row) => row[7]![index]));
+  equal(addSafe(regionsValueTotal, toCents(coverage.receiptsWithoutRegion)), total, "totale Regioni");
+
+  let titlesValueTotal = 0;
+  for (const item of snapshot.titles) {
+    titlesValueTotal = addSafe(titlesValueTotal, toCents(item.value));
+  }
+  equal(titlesValueTotal, total, "totale Titoli");
+
+  for (const item of snapshot.regions) {
+    const acc = regionMap.get(item.region)!;
+    equal(toCents(item.value), acc.value, `totale ${item.region}`);
+    equal(item.municipalities, acc.municipalities, `Comuni ${item.region}`);
+    equal(item.municipalitiesWithPopulation, acc.municipalitiesWithPopulation, `copertura ${item.region}`);
+    equal(item.population, acc.municipalitiesWithPopulation ? acc.population : null, `popolazione ${item.region}`);
+    equal(toCents(item.perCapitaValue), acc.perCapitaValue, `numeratore ${item.region}`);
+    equal(
+      item.perCapita === null ? null : toCents(item.perCapita),
+      perCapita(toCents(item.perCapitaValue), item.population),
+      `pro capite ${item.region}`,
+    );
+  }
+
+  for (let index = 0; index < detailHeader.titleOrder.length; index += 1) {
+    const code = detailHeader.titleOrder[index];
     const title = snapshot.titles.find((row) => row.code === code);
-    equal(title ? toCents(title.value) : 0, amount, `Titolo ${code}`);
-    if (title) equal(title.label, detail.titleLabels[code], `etichetta Titolo ${code}`);
+    equal(title ? toCents(title.value) : 0, titleSums[index], `Titolo ${code}`);
+    if (title) equal(title.label, detailHeader.titleLabels[code], `etichetta Titolo ${code}`);
   }
+
+  const detail: SiopeMunicipalReceiptsDetail = {
+    ...detailHeader,
+    municipalities: rows,
+  };
   return { snapshot, detail };
 }

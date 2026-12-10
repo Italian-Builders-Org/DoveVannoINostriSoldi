@@ -1,6 +1,13 @@
 import { createHash } from "node:crypto";
-import sourceLock from "../../../scripts/etl/specs/mef-irpef-dettaglio-2017-2025.source.json";
+import { join } from "node:path";
 import { z } from "zod";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
+import type { MefIrpefDettaglioSourceLock } from "@/lib/data/istat-source-lock-types";
+
+const sourceLock = readJsonSnapshot(
+  join(process.cwd(), "scripts/etl/specs/mef-irpef-dettaglio-2017-2025.source.json"),
+  1024 * 1024,
+) as MefIrpefDettaglioSourceLock;
 
 /**
  * Contratto fail-closed per il dettaglio IRPEF del Dipartimento delle Finanze.

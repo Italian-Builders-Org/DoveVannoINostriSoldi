@@ -36,6 +36,11 @@ type Animated = DisplayVehicle & {
 type Hit = { id: string; x: number; y: number; r: number };
 
 const ANIMATION_MS = 1600;
+const LABEL_FONT = "700 11px system-ui, -apple-system, 'Segoe UI', sans-serif";
+const LABEL_FONT_FOLLOWED = "700 12px system-ui, -apple-system, 'Segoe UI', sans-serif";
+const MAX_LABEL_CACHE = 2048;
+const GRID_SHIFT = 6; // 64px spatial hash cells for O(1) marker collision tests
+const MARKER_ZOOM: Record<Emphasis, number> = { followed: 0, selected: 11.5, normal: 13.5, muted: 99 };
 
 /** Bus pictogram from the site's icon set, as canvas paths (24×24 viewBox). */
 let busPaths: Path2D[] | null = null;
@@ -55,6 +60,8 @@ const ORDER: Record<Emphasis, number> = { muted: 0, normal: 1, selected: 2, foll
 export class VehicleLayer {
   private items = new Map<string, Animated>();
   private hits: Hit[] = [];
+  private labelWidths = new Map<string, number>();
+  private projScratch: [number, number] = [0, 0];
   private user: [number, number] | null = null;
   private frame = 0;
   private hover: string | null = null;
@@ -123,15 +130,18 @@ export class VehicleLayer {
 
   hitTest(x: number, y: number): string | null {
     let best: string | null = null;
-    let distance = Infinity;
+    let bestDistSq = Infinity;
     // Topmost first: hits are pushed in draw order.
     for (let i = this.hits.length - 1; i >= 0; i -= 1) {
       const hit = this.hits[i]!;
-      const d = Math.hypot(hit.x - x, hit.y - y);
-      if (d <= hit.r && d < distance) {
-        distance = d;
+      const dx = hit.x - x;
+      const dy = hit.y - y;
+      const dSq = dx * dx + dy * dy;
+      const rSq = hit.r * hit.r;
+      if (dSq <= rSq && dSq < bestDistSq) {
+        bestDistSq = dSq;
         best = hit.id;
-        if (d < hit.r * 0.6) break;
+        if (dSq < rSq * 0.36) break;
       }
     }
     return best;
@@ -164,49 +174,113 @@ export class VehicleLayer {
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    this.hits = [];
+    this.hits.length = 0;
     const now = performance.now();
     const zoom = map.getZoom();
     const bearing = map.getBearing();
     let animating = false;
-    const visible: { item: Animated; x: number; y: number }[] = [];
+    const visible: { item: Animated; x: number; y: number; priority: number }[] = [];
+    const proj = this.projScratch;
+    const hoverId = this.hover;
+    const maxX = width + 40;
+    const maxY = height + 40;
     for (const item of this.items.values()) {
-      const [lon, lat] = this.current(item, now);
-      if (now - item.start < ANIMATION_MS && (lon !== item.lon || lat !== item.lat)) animating = true;
-      const p = map.project([lon, lat]);
-      if (p.x < -40 || p.y < -40 || p.x > width + 40 || p.y > height + 40) continue;
-      visible.push({ item, x: p.x, y: p.y });
+      const elapsed = now - item.start;
+      let lon = item.lon;
+      let lat = item.lat;
+      if (elapsed < ANIMATION_MS) {
+        if (item.fromLon !== lon || item.fromLat !== lat) {
+          const t = elapsed <= 0 ? 0 : elapsed / ANIMATION_MS;
+          const inv = 1 - t;
+          const e = 1 - inv * inv * inv;
+          lon = item.fromLon + (lon - item.fromLon) * e;
+          lat = item.fromLat + (lat - item.fromLat) * e;
+          animating = true;
+        }
+      }
+      proj[0] = lon;
+      proj[1] = lat;
+      const p = map.project(proj);
+      if (p.x < -40 || p.y < -40 || p.x > maxX || p.y > maxY) continue;
+      const priority = (ORDER[item.emphasis] << 1) | (item.id === hoverId ? 1 : 0);
+      visible.push({ item, x: p.x, y: p.y, priority });
     }
-    visible.sort(
-      (a, b) =>
-        ORDER[a.item.emphasis] - ORDER[b.item.emphasis] ||
-        Number(a.item.id === this.hover) - Number(b.item.id === this.hover),
-    );
-    const occupied: [number, number, number, number][] = [];
-    const free = (x0: number, y0: number, x1: number, y1: number) =>
-      !occupied.some(([a, b, c, d]) => x0 < c && x1 > a && y0 < d && y1 > b);
+    visible.sort((a, b) => a.priority - b.priority);
+
+    // Spatial hash grid for O(1) average marker overlap checks instead of O(N^2).
+    const occX0: number[] = [];
+    const occY0: number[] = [];
+    const occX1: number[] = [];
+    const occY1: number[] = [];
+    const grid = new Map<number, number[]>();
+    const isFree = (x0: number, y0: number, x1: number, y1: number): boolean => {
+      const gx0 = Math.floor(x0) >> GRID_SHIFT;
+      const gx1 = Math.floor(x1) >> GRID_SHIFT;
+      const gy0 = Math.floor(y0) >> GRID_SHIFT;
+      const gy1 = Math.floor(y1) >> GRID_SHIFT;
+      for (let gx = gx0; gx <= gx1; gx++) {
+        for (let gy = gy0; gy <= gy1; gy++) {
+          const bucket = grid.get(((gx + 4096) << 15) | (gy + 4096));
+          if (!bucket) continue;
+          for (let k = 0; k < bucket.length; k++) {
+            const idx = bucket[k]!;
+            if (x0 < occX1[idx]! && x1 > occX0[idx]! && y0 < occY1[idx]! && y1 > occY0[idx]!) {
+              return false;
+            }
+          }
+        }
+      }
+      return true;
+    };
+    const occupy = (x0: number, y0: number, x1: number, y1: number): void => {
+      const idx = occX0.length;
+      occX0.push(x0);
+      occY0.push(y0);
+      occX1.push(x1);
+      occY1.push(y1);
+      const gx0 = Math.floor(x0) >> GRID_SHIFT;
+      const gx1 = Math.floor(x1) >> GRID_SHIFT;
+      const gy0 = Math.floor(y0) >> GRID_SHIFT;
+      const gy1 = Math.floor(y1) >> GRID_SHIFT;
+      for (let gx = gx0; gx <= gx1; gx++) {
+        for (let gy = gy0; gy <= gy1; gy++) {
+          const key = ((gx + 4096) << 15) | (gy + 4096);
+          let bucket = grid.get(key);
+          if (!bucket) {
+            bucket = [];
+            grid.set(key, bucket);
+          }
+          bucket.push(idx);
+        }
+      }
+    };
+
     // Transit-app markers (bus pictogram + line) where they can be read and
     // do not overlap; elsewhere a directional dot. Always screen-aligned, so
     // they stay crisp in 2D and in the tilted 3D view.
-    const markerZoom = { followed: 0, selected: 11.5, normal: 13.5, muted: 99 } as const;
-    const markers = new Set<string>();
+    const markerWidths = new Map<string, number>();
     // Draw back-to-front, but reserve space front-to-back.
     for (let i = visible.length - 1; i >= 0; i -= 1) {
       const { item, x, y } = visible[i]!;
-      const hovered = item.id === this.hover;
-      if (zoom < markerZoom[item.emphasis] && !hovered) continue;
+      const hovered = item.id === hoverId;
+      if (zoom < MARKER_ZOOM[item.emphasis] && !hovered) continue;
       const r = this.markerRadius(item, zoom, hovered);
       const w = this.labelWidth(item.text);
-      const box: [number, number, number, number] = [x - r - 5, y - r - 5, x + r + w + 2, y + r + 5];
-      if (item.emphasis === "followed" || hovered || free(...box)) {
-        occupied.push(box);
-        markers.add(item.id);
+      const x0 = x - r - 5;
+      const y0 = y - r - 5;
+      const x1 = x + r + w + 2;
+      const y1 = y + r + 5;
+      if (item.emphasis === "followed" || hovered || isFree(x0, y0, x1, y1)) {
+        occupy(x0, y0, x1, y1);
+        markerWidths.set(item.id, w);
       }
     }
     if (this.user) this.drawUser(this.user);
-    for (const { item, x, y } of visible) {
-      const hovered = item.id === this.hover;
-      if (markers.has(item.id)) this.drawMarker(item, x, y, bearing, zoom, hovered);
+    for (let i = 0; i < visible.length; i++) {
+      const { item, x, y } = visible[i]!;
+      const hovered = item.id === hoverId;
+      const w = markerWidths.get(item.id);
+      if (w !== undefined) this.drawMarker(item, x, y, bearing, zoom, hovered, w);
       else this.drawDot(item, x, y, bearing, zoom, hovered);
     }
     if (animating) {
@@ -220,9 +294,16 @@ export class VehicleLayer {
     return item.emphasis === "followed" ? base + 2.5 : hovered ? base + 1.5 : base;
   }
 
-  private labelWidth(text: string) {
-    this.ctx.font = "700 11px system-ui, -apple-system, 'Segoe UI', sans-serif";
-    return Math.max(14, Math.ceil(this.ctx.measureText(text).width)) + 16;
+  private labelWidth(text: string): number {
+    const cached = this.labelWidths.get(text);
+    if (cached !== undefined) return cached;
+    this.ctx.font = LABEL_FONT;
+    const width = Math.max(14, Math.ceil(this.ctx.measureText(text).width)) + 16;
+    if (this.labelWidths.size >= MAX_LABEL_CACHE) {
+      this.labelWidths.clear();
+    }
+    this.labelWidths.set(text, width);
+    return width;
   }
 
   private fillFor(item: Animated): string {
@@ -290,14 +371,15 @@ export class VehicleLayer {
    * Round marker in the status colour with the bus pictogram, a heading notch
    * on its rim and the line number in a pill attached to the right.
    */
-  private drawMarker(item: Animated, x: number, y: number, bearing: number, zoom: number, hovered: boolean) {
+  private drawMarker(item: Animated, x: number, y: number, bearing: number, zoom: number, hovered: boolean, w: number) {
     const { ctx, palette } = this;
     const followed = item.emphasis === "followed";
     const stale = item.freshness === "stale";
     const r = this.markerRadius(item, zoom, hovered);
     const fill = this.fillFor(item);
     const ink = stale ? fill : palette.vehicleText;
-    ctx.globalAlpha = this.alphaFor(item);
+    const alpha = this.alphaFor(item);
+    ctx.globalAlpha = alpha;
     if (followed) {
       ctx.beginPath();
       ctx.arc(x, y, r + 11, 0, Math.PI * 2);
@@ -307,7 +389,6 @@ export class VehicleLayer {
       ctx.globalAlpha = 1;
     }
     // Line pill first, so the disc overlaps its left end.
-    const w = this.labelWidth(item.text);
     const ph = Math.round(r * 1.45);
     const px = x + r * 0.35;
     ctx.save();
@@ -321,14 +402,14 @@ export class VehicleLayer {
     ctx.restore();
     ctx.lineWidth = 1;
     ctx.strokeStyle = fill;
-    ctx.globalAlpha = Math.min(1, this.alphaFor(item) + 0.1);
+    ctx.globalAlpha = Math.min(1, alpha + 0.1);
     ctx.stroke();
-    ctx.font = `700 ${followed ? 12 : 11}px system-ui, -apple-system, 'Segoe UI', sans-serif`;
+    ctx.font = followed ? LABEL_FONT_FOLLOWED : LABEL_FONT;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = palette.labelText;
     ctx.fillText(item.text, px + r * 0.65 + w / 2, y + 0.5);
-    ctx.globalAlpha = this.alphaFor(item);
+    ctx.globalAlpha = alpha;
     // Heading notch on the rim.
     if (item.heading !== null) {
       this.pointer(x, y, item.heading, bearing, r + 0.5, Math.max(4, r * 0.42));

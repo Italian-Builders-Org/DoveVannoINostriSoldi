@@ -32,6 +32,12 @@ import type {
   SearchGroup,
   SearchResult,
 } from "@/lib/global-search-contract";
+import {
+  VocabInvertedIndex,
+  editDistanceAtMostOne,
+  isWordFormVariant,
+  type TokenScoreSlot,
+} from "@/lib/local-search-vocab";
 
 export {
   GLOBAL_SEARCH_DEFAULT_LIMIT,
@@ -64,11 +70,18 @@ type FieldMatch = Readonly<{
 
 // `identifier`: a slug such as "parti-atti" or "siope_comuni", whose words are not inflected Italian.
 type SearchField = Readonly<{ normalized: string; tokens: readonly string[]; identifier?: boolean }>;
+type IndexedField = Readonly<{ normalized: string; tokenIds: Int32Array; identifier: boolean }>;
 type PreparedDocument = Readonly<{
   document: SearchIndexDocument;
   title: SearchField;
   aliases: readonly SearchField[];
   description: SearchField | null;
+}>;
+type IndexedDocumentEntry = Readonly<{
+  document: SearchIndexDocument;
+  title: IndexedField;
+  aliases: readonly IndexedField[];
+  description: IndexedField | null;
 }>;
 
 type IntegratedSearchEntry = Readonly<{
@@ -95,6 +108,14 @@ const SEARCH_KIND_ORDER: readonly SearchKind[] = [
   "ente",
 ];
 
+const SEARCH_KIND_RANK: Readonly<Record<SearchKind, number>> = {
+  pagina: 0,
+  sezione: 1,
+  dataset: 2,
+  strumento: 3,
+  ente: 4,
+};
+
 const SEARCH_MATCH_LABELS: Readonly<Record<SearchMatchReason, string>> = {
   "title-exact": "Titolo esatto",
   "title-prefix": "Prefisso nel titolo",
@@ -104,6 +125,17 @@ const SEARCH_MATCH_LABELS: Readonly<Record<SearchMatchReason, string>> = {
   "alias-fuzzy": "Corrispondenza simile in un alias",
   description: "Descrizione",
   entity: "Nome dell'ente",
+};
+
+const SEARCH_MATCH_OBJECTS: Readonly<Record<SearchMatchReason, SearchResult["match"]>> = {
+  "title-exact": Object.freeze({ reason: "title-exact", label: SEARCH_MATCH_LABELS["title-exact"] }),
+  "title-prefix": Object.freeze({ reason: "title-prefix", label: SEARCH_MATCH_LABELS["title-prefix"] }),
+  "title-tokens": Object.freeze({ reason: "title-tokens", label: SEARCH_MATCH_LABELS["title-tokens"] }),
+  "title-fuzzy": Object.freeze({ reason: "title-fuzzy", label: SEARCH_MATCH_LABELS["title-fuzzy"] }),
+  alias: Object.freeze({ reason: "alias", label: SEARCH_MATCH_LABELS.alias }),
+  "alias-fuzzy": Object.freeze({ reason: "alias-fuzzy", label: SEARCH_MATCH_LABELS["alias-fuzzy"] }),
+  description: Object.freeze({ reason: "description", label: SEARCH_MATCH_LABELS.description }),
+  entity: Object.freeze({ reason: "entity", label: SEARCH_MATCH_LABELS.entity }),
 };
 
 /** Terms users reasonably use for the canonical routes already in the site map. */
@@ -400,12 +432,7 @@ function buildSearchDocuments(): readonly SearchIndexDocument[] {
 const SEARCH_DOCUMENTS = buildSearchDocuments();
 const italianCollator = new Intl.Collator("it", { sensitivity: "base" });
 
-/**
- * Fold accents and punctuation while keeping a stable, human-readable token
- * boundary. Fuzzy matches are deliberately narrow (one edit on a token of at
- * least four characters) so every hit remains explainable and useful.
- */
-export function normalizeSearchText(value: string): string {
+function normalizeSearchTextUnicode(value: string): string {
   return value
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -416,13 +443,85 @@ export function normalizeSearchText(value: string): string {
     .replace(/\s+/g, " ");
 }
 
+// Lookup table for Latin-1 (0..255): 32 = separator, ASCII [a-z0-9] = mapped code, 255 = full Unicode fallback.
+const LATIN1_NORMALIZE = (() => {
+  const table = new Uint8Array(256);
+  for (let c = 0; c < 256; c++) {
+    const mapped = normalizeSearchTextUnicode(String.fromCharCode(c));
+    if (mapped.length === 0) {
+      table[c] = 32;
+    } else if (mapped.length === 1) {
+      const code = mapped.charCodeAt(0);
+      table[c] =
+        (code >= 97 && code <= 122) || (code >= 48 && code <= 57) ? code : 255;
+    } else {
+      table[c] = 255;
+    }
+  }
+  return table;
+})();
+
+/**
+ * Fold accents and punctuation while keeping a stable, human-readable token
+ * boundary. Fuzzy matches are deliberately narrow (one edit on a token of at
+ * least four characters) so every hit remains explainable and useful.
+ */
+export function normalizeSearchText(value: string): string {
+  const len = value.length;
+  if (len === 0) return "";
+  let alreadyClean = true;
+  let prevSpace = true;
+  for (let i = 0; i < len; i++) {
+    const ch = value.charCodeAt(i);
+    if (ch >= 256) return normalizeSearchTextUnicode(value);
+    const mapped = LATIN1_NORMALIZE[ch];
+    if (mapped === 255) return normalizeSearchTextUnicode(value);
+    if (mapped === 32) {
+      if (ch !== 32 || prevSpace) alreadyClean = false;
+      prevSpace = true;
+    } else {
+      if (mapped !== ch) alreadyClean = false;
+      prevSpace = false;
+    }
+  }
+  if (alreadyClean && !prevSpace) return value;
+
+  const codes: number[] = [];
+  let inSpace = true;
+  for (let i = 0; i < len; i++) {
+    const mapped = LATIN1_NORMALIZE[value.charCodeAt(i)];
+    if (mapped !== 32) {
+      if (inSpace && codes.length > 0) codes.push(32);
+      codes.push(mapped);
+      inSpace = false;
+    } else {
+      inSpace = true;
+    }
+  }
+  return codes.length === 0 ? "" : String.fromCharCode(...codes);
+}
+
+const IDENTIFIER_PATTERN = /^[\p{L}\p{N}]+(?:[-_][\p{L}\p{N}]+)+$/u;
+
+const MATCH_EXACT: FieldMatch = Object.freeze({ quality: 3, reason: "exact" });
+const MATCH_PREFIX: FieldMatch = Object.freeze({ quality: 2, reason: "prefix" });
+const MATCH_TOKENS_EXACT: FieldMatch = Object.freeze({ quality: 1.8, reason: "tokens" });
+const MATCH_TOKENS_PREFIX: FieldMatch = Object.freeze({ quality: 1.6, reason: "tokens" });
+const MATCH_TOKENS_SUB: FieldMatch = Object.freeze({ quality: 1.4, reason: "tokens" });
+const MATCH_INFLECTED: FieldMatch = Object.freeze({ quality: 1.2, reason: "inflected" });
+const MATCH_FUZZY: FieldMatch = Object.freeze({ quality: 1.2, reason: "fuzzy" });
+
 function tokens(normalized: string): readonly string[] {
   return normalized ? normalized.split(" ") : [];
 }
 
 function prepareField(value: string): SearchField {
   const normalized = normalizeSearchText(value);
-  return { normalized, tokens: tokens(normalized), ...(/^[\p{L}\p{N}]+(?:[-_][\p{L}\p{N}]+)+$/u.test(value.trim()) ? { identifier: true } : {}) };
+  return { normalized, tokens: tokens(normalized), ...(IDENTIFIER_PATTERN.test(value.trim()) ? { identifier: true } : {}) };
+}
+
+function prepareQueryField(normalized: string): SearchField {
+  return { normalized, tokens: tokens(normalized) };
 }
 
 function prepareDocument(document: SearchIndexDocument): PreparedDocument {
@@ -436,50 +535,14 @@ function prepareDocument(document: SearchIndexDocument): PreparedDocument {
 
 const FUZZY_MIN_TOKEN_LENGTH = 4;
 
-function editDistanceAtMostOne(left: string, right: string): boolean {
-  const leftCharacters = [...left];
-  const rightCharacters = [...right];
-  if (Math.abs(leftCharacters.length - rightCharacters.length) > 1) return false;
-
-  let leftIndex = 0;
-  let rightIndex = 0;
-  let edits = 0;
-  while (leftIndex < leftCharacters.length && rightIndex < rightCharacters.length) {
-    if (leftCharacters[leftIndex] === rightCharacters[rightIndex]) {
-      leftIndex += 1;
-      rightIndex += 1;
-      continue;
-    }
-
-    edits += 1;
-    if (edits > 1) return false;
-    if (leftCharacters.length > rightCharacters.length) leftIndex += 1;
-    else if (rightCharacters.length > leftCharacters.length) rightIndex += 1;
-    else {
-      leftIndex += 1;
-      rightIndex += 1;
-    }
-  }
-
-  return edits + (leftCharacters.length - leftIndex) + (rightCharacters.length - rightIndex) <= 1;
-}
-
-/** Italian inflects in the final vowel (sanitario/sanitaria, deputato/deputati); treno/trend is a typo. */
-function isWordFormVariant(left: string, right: string): boolean {
-  return left.length >= 5 && left.length === right.length && left.slice(0, -1) === right.slice(0, -1) &&
-    /[aeio]/u.test(left.at(-1)!) && /[aeio]/u.test(right.at(-1)!);
-}
-
 function tokenQuality(queryToken: string, candidateToken: string): number {
   if (candidateToken === queryToken) return 3;
   if (candidateToken.startsWith(queryToken)) return 2;
-  if (queryToken.length >= FUZZY_MIN_TOKEN_LENGTH && candidateToken.includes(queryToken)) return 1;
-  if (
-    queryToken.length >= FUZZY_MIN_TOKEN_LENGTH &&
-    candidateToken.length >= FUZZY_MIN_TOKEN_LENGTH &&
-    editDistanceAtMostOne(queryToken, candidateToken)
-  ) {
-    return 0.5;
+  if (queryToken.length >= FUZZY_MIN_TOKEN_LENGTH) {
+    if (candidateToken.includes(queryToken)) return 1;
+    if (candidateToken.length >= FUZZY_MIN_TOKEN_LENGTH && editDistanceAtMostOne(queryToken, candidateToken)) {
+      return 0.5;
+    }
   }
   return 0;
 }
@@ -487,42 +550,158 @@ function tokenQuality(queryToken: string, candidateToken: string): number {
 function matchField(field: SearchField, query: SearchField): FieldMatch | null {
   const normalized = field.normalized;
   if (!normalized || !query.normalized) return null;
-  if (normalized === query.normalized) return { quality: 3, reason: "exact" };
-  if (normalized.startsWith(query.normalized)) return { quality: 2, reason: "prefix" };
+  if (normalized === query.normalized) return MATCH_EXACT;
+  if (normalized.startsWith(query.normalized)) return MATCH_PREFIX;
 
   const candidateTokens = field.tokens;
+  const candidateCount = candidateTokens.length;
+  const queryTokens = query.tokens;
+  const isIdentifier = Boolean(field.identifier);
   let weakest = 3;
   let onlyInflections = true;
-  for (const queryToken of query.tokens) {
+  for (let qi = 0; qi < queryTokens.length; qi++) {
+    const queryToken = queryTokens[qi];
     let best = 0;
     let inflected = false;
-    for (const candidateToken of candidateTokens) {
+    for (let ci = 0; ci < candidateCount; ci++) {
+      const candidateToken = candidateTokens[ci];
       const quality = tokenQuality(queryToken, candidateToken);
-      if (quality === 0.5 && !field.identifier && isWordFormVariant(queryToken, candidateToken)) inflected = true;
-      best = Math.max(best, quality);
-      if (best === 3) break;
+      if (quality === 0.5 && !isIdentifier && isWordFormVariant(queryToken, candidateToken)) inflected = true;
+      if (quality > best) {
+        best = quality;
+        if (best === 3) break;
+      }
     }
     if (best === 0) return null;
     if (best === 0.5 && !inflected) onlyInflections = false;
-    weakest = Math.min(weakest, best);
+    if (best < weakest) weakest = best;
   }
-  if (weakest === 0.5) return { quality: 1.2, reason: onlyInflections ? "inflected" : "fuzzy" };
-  if (weakest === 3) return { quality: 1.8, reason: "tokens" };
-  if (weakest >= 2) return { quality: 1.6, reason: "tokens" };
-  return { quality: 1.4, reason: "tokens" };
+  if (weakest === 0.5) return onlyInflections ? MATCH_INFLECTED : MATCH_FUZZY;
+  if (weakest === 3) return MATCH_TOKENS_EXACT;
+  if (weakest >= 2) return MATCH_TOKENS_PREFIX;
+  return MATCH_TOKENS_SUB;
+}
+
+function matchFieldIndexed(
+  field: IndexedField,
+  queryNormalized: string,
+  slots: readonly TokenScoreSlot[],
+): FieldMatch | null {
+  const normalized = field.normalized;
+  if (!normalized || !queryNormalized) return null;
+  if (normalized === queryNormalized) return MATCH_EXACT;
+  if (normalized.startsWith(queryNormalized)) return MATCH_PREFIX;
+
+  const tokenIds = field.tokenIds;
+  const tokenCount = tokenIds.length;
+  const isIdentifier = field.identifier;
+  const slotCount = slots.length;
+  let weakest = 5;
+
+  for (let si = 0; si < slotCount; si++) {
+    const slot = slots[si];
+    const scores = slot.scores;
+    const stamp = slot.stamp;
+    let best = 0;
+    for (let ci = 0; ci < tokenCount; ci++) {
+      const packed = scores[tokenIds[ci]];
+      if ((packed >>> 3) !== stamp) continue;
+      const code = packed & 7;
+      if (code > best) {
+        best = code;
+        if (best === 5) break;
+      }
+    }
+    if (best === 0) return null;
+    if (best === 2 && isIdentifier) best = 1;
+    if (best < weakest) weakest = best;
+  }
+
+  if (weakest === 5) return MATCH_TOKENS_EXACT;
+  if (weakest === 4) return MATCH_TOKENS_PREFIX;
+  if (weakest === 3) return MATCH_TOKENS_SUB;
+  if (weakest === 2) return MATCH_INFLECTED;
+  return MATCH_FUZZY;
+}
+
+function resultForIndexedDocument(
+  entry: IndexedDocumentEntry,
+  queryNormalized: string,
+  slots: readonly TokenScoreSlot[],
+): SearchResult | null {
+  const document = entry.document;
+  const titleMatch = matchFieldIndexed(entry.title, queryNormalized, slots);
+  let aliasMatch: FieldMatch | null = null;
+  if (!titleMatch) {
+    const aliases = entry.aliases;
+    for (let i = 0; i < aliases.length; i++) {
+      const match = matchFieldIndexed(aliases[i], queryNormalized, slots);
+      if (
+        match &&
+        (!aliasMatch ||
+          match.quality > aliasMatch.quality ||
+          (match.quality === aliasMatch.quality && match.reason === "inflected" && aliasMatch.reason === "fuzzy"))
+      ) {
+        aliasMatch = match;
+      }
+    }
+  }
+  const descriptionMatch = !titleMatch && !aliasMatch && entry.description
+    ? matchFieldIndexed(entry.description, queryNormalized, slots)
+    : null;
+
+  let reason: SearchMatchReason;
+  let score: number;
+  if (titleMatch) {
+    reason =
+      titleMatch.reason === "exact"
+        ? "title-exact"
+        : titleMatch.reason === "prefix"
+          ? "title-prefix"
+          : titleMatch.reason === "fuzzy" || titleMatch.reason === "inflected"
+            ? "title-fuzzy"
+            : "title-tokens";
+    score = 6_000 + titleMatch.quality * 100;
+  } else if (aliasMatch) {
+    reason = aliasMatch.reason === "fuzzy" ? "alias-fuzzy" : "alias";
+    score = 4_000 + aliasMatch.quality * 100;
+  } else if (descriptionMatch) {
+    reason = "description";
+    score = 2_600 + descriptionMatch.quality * 100;
+  } else {
+    return null;
+  }
+
+  return {
+    id: document.id,
+    href: document.href,
+    title: document.title,
+    context: document.context,
+    type: document.type,
+    description: document.description,
+    match: SEARCH_MATCH_OBJECTS[reason],
+    score,
+  };
 }
 
 function resultForDocument(entry: PreparedDocument, query: SearchField): SearchResult | null {
   const document = entry.document;
   const titleMatch = matchField(entry.title, query);
-  const aliasMatch = titleMatch ? null : entry.aliases.reduce<FieldMatch | null>(
-    (best, alias) => {
-      const match = matchField(alias, query);
-      // Equal quality: an inflected alias is a better reading than a typo, whatever the alias order.
-      return match && (!best || match.quality > best.quality || (match.quality === best.quality && match.reason === "inflected" && best.reason === "fuzzy")) ? match : best;
-    },
-    null,
-  );
+  let aliasMatch: FieldMatch | null = null;
+  if (!titleMatch) {
+    const aliases = entry.aliases;
+    for (let i = 0; i < aliases.length; i++) {
+      const match = matchField(aliases[i], query);
+      if (
+        match &&
+        (!aliasMatch ||
+          match.quality > aliasMatch.quality ||
+          (match.quality === aliasMatch.quality && match.reason === "inflected" && aliasMatch.reason === "fuzzy"))
+      ) {
+        aliasMatch = match;
+      }
+    }
+  }
   const descriptionMatch = !titleMatch && !aliasMatch && entry.description
     ? matchField(entry.description, query)
     : null;
@@ -557,7 +736,7 @@ function resultForDocument(entry: PreparedDocument, query: SearchField): SearchR
     context: document.context,
     type: document.type,
     description: document.description,
-    match: { reason, label: SEARCH_MATCH_LABELS[reason] },
+    match: SEARCH_MATCH_OBJECTS[reason],
     score,
   };
 }
@@ -580,6 +759,11 @@ type PreparedEntity = Readonly<{
   place: EntityPlace;
   placeField: SearchField;
   fields: readonly SearchField[];
+  id: string;
+  href: string;
+  title: string;
+  context: string;
+  description: string | null;
 }>;
 
 type EntityQuery = Readonly<{ field: SearchField; place: SearchField }>;
@@ -633,27 +817,44 @@ export function classifyEntityPlace(entity: Pick<IpaEntity, "denominazione" | "t
   return { kind: "other", placeName: normalizedName };
 }
 
-function placeQueryText(query: string): string {
-  const placeTokens = tokens(query).filter((token) => !PLACE_QUERY_STOPWORDS.has(token));
-  return placeTokens.join(" ");
+function placeQueryFromTokens(queryTokens: readonly string[]): SearchField {
+  const placeTokens: string[] = [];
+  for (let i = 0; i < queryTokens.length; i++) {
+    const token = queryTokens[i];
+    if (!PLACE_QUERY_STOPWORDS.has(token)) placeTokens.push(token);
+  }
+  return { normalized: placeTokens.join(" "), tokens: placeTokens };
 }
 
 function prepareEntity(entity: IpaEntity): PreparedEntity {
   const place = classifyEntityPlace(entity);
+  const isMunicipality = place.kind === "municipality";
+  const fields: SearchField[] = [];
+  if (entity.denominazione) fields.push(prepareField(entity.denominazione));
+  if (entity.acronimo) fields.push(prepareField(entity.acronimo));
+  if (entity.codiceIpa) fields.push(prepareField(entity.codiceIpa));
+  if (entity.tipologia) fields.push(prepareField(entity.tipologia));
   return {
     entity,
     place,
     placeField: prepareField(place.placeName),
-    fields: [entity.denominazione, entity.acronimo, entity.codiceIpa, entity.tipologia]
-      .filter((value): value is string => Boolean(value))
-      .map(prepareField),
+    fields,
+    id: `entity:${entity.codiceIpa}`,
+    href: `/enti/${encodeURIComponent(entity.codiceIpa)}`,
+    title: isMunicipality ? municipalityName(entity.denominazione) : entity.denominazione,
+    context: ENTITY_CONTEXT[place.kind],
+    description: isMunicipality || !entity.tipologia ? null : entity.tipologia,
   };
 }
 
+function prepareEntityQueryFromNormalized(normalized: string): EntityQuery {
+  const field = prepareQueryField(normalized);
+  return { field, place: placeQueryFromTokens(field.tokens) };
+}
+
 function prepareEntityQuery(rawQuery: string): EntityQuery {
-  const field = prepareField(rawQuery.slice(0, GLOBAL_SEARCH_MAX_QUERY_LENGTH));
-  const normalized = placeQueryText(field.normalized);
-  return { field, place: { normalized, tokens: tokens(normalized) } };
+  const normalized = normalizeSearchText(rawQuery.slice(0, GLOBAL_SEARCH_MAX_QUERY_LENGTH));
+  return prepareEntityQueryFromNormalized(normalized);
 }
 
 function entityScore(place: EntityPlace, placeMatch: FieldMatch | null, match: FieldMatch): number {
@@ -678,23 +879,22 @@ function entityScore(place: EntityPlace, placeMatch: FieldMatch | null, match: F
 }
 
 function resultForEntity(entry: PreparedEntity, query: EntityQuery): SearchResult | null {
-  const { entity, place } = entry;
-  const placeMatch = query.place.normalized
-    ? matchField(entry.placeField, query.place)
-    : null;
+  const { place } = entry;
+  const hasPlace = query.place.normalized.length > 0;
+  const placeDiffers = hasPlace && query.place.normalized !== query.field.normalized;
+  const placeMatch = hasPlace ? matchField(entry.placeField, query.place) : null;
 
-  const fieldMatch = entry.fields.reduce<FieldMatch | null>((best, field) => {
-    const candidates = [
-      matchField(field, query.field),
-      query.place.normalized && query.place.normalized !== query.field.normalized
-        ? matchField(field, query.place)
-        : null,
-    ];
-    for (const candidate of candidates) {
-      if (candidate && (!best || candidate.quality > best.quality)) best = candidate;
+  let fieldMatch: FieldMatch | null = null;
+  const fields = entry.fields;
+  for (let i = 0; i < fields.length; i++) {
+    const field = fields[i];
+    const first = matchField(field, query.field);
+    if (first && (!fieldMatch || first.quality > fieldMatch.quality)) fieldMatch = first;
+    if (placeDiffers) {
+      const second = matchField(field, query.place);
+      if (second && (!fieldMatch || second.quality > fieldMatch.quality)) fieldMatch = second;
     }
-    return best;
-  }, null);
+  }
 
   // "città di Milano" does not token-match "COMUNE DI MILANO"; the bare place name does.
   const match =
@@ -702,21 +902,19 @@ function resultForEntity(entry: PreparedEntity, query: EntityQuery): SearchResul
     (place.kind !== "other" && placeMatch ? placeMatch : null);
   if (!match) return null;
 
-  const isMunicipality = place.kind === "municipality";
-  const scoredPlaceMatch = query.place.normalized
+  const scoredPlaceMatch = hasPlace
     ? placeMatch
     : matchField(entry.placeField, query.field);
   // Citizens read the kind of body, not the registry it comes from: the IPA
   // code stays in the href and on the entity page, never in the result copy.
-  const description = isMunicipality || !entity.tipologia ? null : entity.tipologia;
   return {
-    id: `entity:${entity.codiceIpa}`,
-    href: `/enti/${encodeURIComponent(entity.codiceIpa)}`,
-    title: isMunicipality ? municipalityName(entity.denominazione) : entity.denominazione,
-    context: ENTITY_CONTEXT[place.kind],
+    id: entry.id,
+    href: entry.href,
+    title: entry.title,
+    context: entry.context,
     type: "ente",
-    description,
-    match: { reason: "entity", label: SEARCH_MATCH_LABELS.entity },
+    description: entry.description,
+    match: SEARCH_MATCH_OBJECTS.entity,
     score: entityScore(place, scoredPlaceMatch, match),
   };
 }
@@ -741,39 +939,350 @@ function rankPreparedEntities(entries: readonly PreparedEntity[], query: EntityQ
   return [...byHref.values()].sort(compareResults);
 }
 
-// Only deployment-owned data is indexed across queries; live IPA records stay fresh.
-let municipalitySearchIndex: readonly PreparedEntity[] | undefined;
-let siteSearchIndex: readonly PreparedDocument[] | undefined;
+type IndexedEntityEntry = Readonly<{
+  place: EntityPlace;
+  placeField: IndexedField;
+  fields: readonly IndexedField[];
+  id: string;
+  href: string;
+  title: string;
+  context: string;
+  description: string | null;
+}>;
 
-function searchLocalMunicipalities(rawQuery: string): readonly SearchResult[] {
-  const query = prepareEntityQuery(rawQuery);
-  if (query.field.tokens.length === 0) return [];
-  municipalitySearchIndex ??= getMunicipalitySearchEntities().map(prepareEntity);
-  return rankPreparedEntities(municipalitySearchIndex, query);
+type IndexedEntities = Readonly<{
+  entries: readonly IndexedEntityEntry[];
+  vocab: VocabInvertedIndex;
+  uniqueHrefs: boolean;
+}>;
+
+type IndexedDocuments = Readonly<{
+  entries: readonly IndexedDocumentEntry[];
+  vocab: VocabInvertedIndex;
+  uniqueHrefs: boolean;
+  hasEntityHref: boolean;
+}>;
+
+function toIndexedField(field: SearchField, vocab: VocabInvertedIndex): IndexedField {
+  return {
+    normalized: field.normalized,
+    tokenIds: vocab.encodeFieldTokens(field.tokens),
+    identifier: Boolean(field.identifier),
+  };
 }
 
-function compareResults(left: SearchResult, right: SearchResult): number {
+function scoreIndexedEntity(
+  entry: IndexedEntityEntry,
+  fieldNormalized: string,
+  fieldSlots: readonly TokenScoreSlot[] | null,
+  placeNormalized: string,
+  placeSlots: readonly TokenScoreSlot[] | null,
+  placeDiffers: boolean,
+): number {
+  const { place } = entry;
+  const placeMatch = placeSlots
+    ? matchFieldIndexed(entry.placeField, placeNormalized, placeSlots)
+    : null;
+
+  let fieldMatch: FieldMatch | null = null;
+  const fields = entry.fields;
+  for (let i = 0; i < fields.length; i++) {
+    const field = fields[i];
+    if (fieldSlots) {
+      const first = matchFieldIndexed(field, fieldNormalized, fieldSlots);
+      if (first && (!fieldMatch || first.quality > fieldMatch.quality)) fieldMatch = first;
+    }
+    if (placeDiffers && placeSlots) {
+      const second = matchFieldIndexed(field, placeNormalized, placeSlots);
+      if (second && (!fieldMatch || second.quality > fieldMatch.quality)) fieldMatch = second;
+    }
+  }
+
+  const match =
+    fieldMatch ??
+    (place.kind !== "other" && placeMatch ? placeMatch : null);
+  if (!match) return -1;
+
+  const scoredPlaceMatch = placeSlots
+    ? placeMatch
+    : fieldSlots
+      ? matchFieldIndexed(entry.placeField, fieldNormalized, fieldSlots)
+      : null;
+  return entityScore(place, scoredPlaceMatch, match);
+}
+
+function buildEntityResult(entry: IndexedEntityEntry, score: number): SearchResult {
+  return {
+    id: entry.id,
+    href: entry.href,
+    title: entry.title,
+    context: entry.context,
+    type: "ente",
+    description: entry.description,
+    match: SEARCH_MATCH_OBJECTS.entity,
+    score,
+  };
+}
+
+function compareTieBreak(
+  left: Readonly<{ type: SearchKind; title: string; href: string; id: string }>,
+  right: Readonly<{ type: SearchKind; title: string; href: string; id: string }>,
+): number {
   return (
-    right.score - left.score ||
-    SEARCH_KIND_ORDER.indexOf(left.type) - SEARCH_KIND_ORDER.indexOf(right.type) ||
+    SEARCH_KIND_RANK[left.type] - SEARCH_KIND_RANK[right.type] ||
     italianCollator.compare(left.title, right.title) ||
     italianCollator.compare(left.href, right.href) ||
     left.id.localeCompare(right.id)
   );
 }
 
-export function searchSiteDocuments(rawQuery: string): readonly SearchResult[] {
-  const query = prepareField(rawQuery.slice(0, GLOBAL_SEARCH_MAX_QUERY_LENGTH));
+function buildMunicipalitySearchIndex(): IndexedEntities {
+  const prepared = getMunicipalitySearchEntities().map(prepareEntity);
+  prepared.sort((left, right) =>
+    italianCollator.compare(left.title, right.title) ||
+    italianCollator.compare(left.href, right.href) ||
+    left.id.localeCompare(right.id),
+  );
+  const hrefs = new Set<string>();
+  let uniqueHrefs = true;
+  const itemTokens = new Array<string[]>(prepared.length);
+  for (let i = 0; i < prepared.length; i++) {
+    const entry = prepared[i];
+    if (uniqueHrefs) {
+      if (hrefs.has(entry.href)) uniqueHrefs = false;
+      else hrefs.add(entry.href);
+    }
+    const toks: string[] = [];
+    const pToks = entry.placeField.tokens;
+    for (let j = 0; j < pToks.length; j++) toks.push(pToks[j]);
+    for (let f = 0; f < entry.fields.length; f++) {
+      const fToks = entry.fields[f].tokens;
+      for (let j = 0; j < fToks.length; j++) toks.push(fToks[j]);
+    }
+    itemTokens[i] = toks;
+  }
+  const vocab = new VocabInvertedIndex(prepared.length, itemTokens);
+  const entries = new Array<IndexedEntityEntry>(prepared.length);
+  for (let i = 0; i < prepared.length; i++) {
+    const p = prepared[i];
+    entries[i] = {
+      place: p.place,
+      placeField: toIndexedField(p.placeField, vocab),
+      fields: p.fields.map((f) => toIndexedField(f, vocab)),
+      id: p.id,
+      href: p.href,
+      title: p.title,
+      context: p.context,
+      description: p.description,
+    };
+  }
+  return { entries, vocab, uniqueHrefs };
+}
+
+function buildSiteSearchIndex(): IndexedDocuments {
+  const prepared = SEARCH_DOCUMENTS.map(prepareDocument);
+  prepared.sort((left, right) => compareTieBreak(left.document, right.document));
+  const hrefs = new Set<string>();
+  let uniqueHrefs = true;
+  let hasEntityHref = false;
+  const itemTokens = new Array<string[]>(prepared.length);
+  for (let i = 0; i < prepared.length; i++) {
+    const entry = prepared[i];
+    const href = entry.document.href;
+    if (href.startsWith("/enti/")) hasEntityHref = true;
+    if (uniqueHrefs) {
+      if (hrefs.has(href)) uniqueHrefs = false;
+      else hrefs.add(href);
+    }
+    const toks: string[] = [];
+    const tToks = entry.title.tokens;
+    for (let j = 0; j < tToks.length; j++) toks.push(tToks[j]);
+    for (let a = 0; a < entry.aliases.length; a++) {
+      const aToks = entry.aliases[a].tokens;
+      for (let j = 0; j < aToks.length; j++) toks.push(aToks[j]);
+    }
+    if (entry.description) {
+      const dToks = entry.description.tokens;
+      for (let j = 0; j < dToks.length; j++) toks.push(dToks[j]);
+    }
+    itemTokens[i] = toks;
+  }
+  const vocab = new VocabInvertedIndex(prepared.length, itemTokens);
+  const entries = new Array<IndexedDocumentEntry>(prepared.length);
+  for (let i = 0; i < prepared.length; i++) {
+    const p = prepared[i];
+    entries[i] = {
+      document: p.document,
+      title: toIndexedField(p.title, vocab),
+      aliases: p.aliases.map((a) => toIndexedField(a, vocab)),
+      description: p.description ? toIndexedField(p.description, vocab) : null,
+    };
+  }
+  return { entries, vocab, uniqueHrefs, hasEntityHref };
+}
+
+// Only deployment-owned data is indexed across queries; live IPA records stay fresh.
+let municipalitySearchIndex: IndexedEntities | undefined;
+let siteSearchIndex: IndexedDocuments | undefined;
+
+type RankedCandidate = { result: SearchResult; rank: number };
+
+function compareRankedCandidates(left: RankedCandidate, right: RankedCandidate): number {
+  return right.result.score - left.result.score || left.rank - right.rank;
+}
+
+function searchLocalMunicipalitiesPrepared(query: EntityQuery, maxResults?: number): readonly SearchResult[] {
+  if (query.field.tokens.length === 0) return [];
+  const index = (municipalitySearchIndex ??= buildMunicipalitySearchIndex());
+  const hasPlace = query.place.tokens.length > 0;
+  const placeDiffers = hasPlace && query.place.normalized !== query.field.normalized;
+  const lookupTokens = hasPlace ? query.place.tokens : query.field.tokens;
+
+  const plan = index.vocab.collectCandidatesWithScores(lookupTokens);
+  const candidates = plan.candidates;
+  if (candidates.length === 0) return [];
+
+  let placeSlots: readonly TokenScoreSlot[] | null = null;
+  let fieldSlots: readonly TokenScoreSlot[] | null = null;
+
+  if (hasPlace) {
+    placeSlots = plan.slots;
+    if (!placeDiffers) {
+      fieldSlots = placeSlots;
+    } else {
+      // Build fieldSlots by reusing placeSlots for non-stopwords and scoring extra stopwords.
+      const placeUnique: string[] = [];
+      for (let i = 0; i < query.place.tokens.length; i++) {
+        const tok = query.place.tokens[i];
+        if (!placeUnique.includes(tok)) placeUnique.push(tok);
+      }
+      const nextSlots: TokenScoreSlot[] = [...placeSlots];
+      let nextSlotIndex = placeSlots.length;
+      const seenExtra: string[] = [];
+      let fieldPossible = true;
+      for (let i = 0; i < query.field.tokens.length; i++) {
+        const tok = query.field.tokens[i];
+        if (placeUnique.includes(tok) || seenExtra.includes(tok)) continue;
+        seenExtra.push(tok);
+        const extra = index.vocab.scoreQueryToken(tok, nextSlotIndex++);
+        if (extra.estDocs === 0) {
+          fieldPossible = false;
+          break;
+        }
+        nextSlots.push(extra.slot);
+      }
+      fieldSlots = fieldPossible ? nextSlots : null;
+    }
+  } else {
+    fieldSlots = plan.slots;
+  }
+
+  const entries = index.entries;
+  const fieldNorm = query.field.normalized;
+  const placeNorm = query.place.normalized;
+
+  if (!index.uniqueHrefs || entries.length > 65535) {
+    const byHref = new Map<string, RankedCandidate>();
+    for (let i = 0; i < candidates.length; i++) {
+      const rank = candidates[i];
+      const entry = entries[rank];
+      const score = scoreIndexedEntity(entry, fieldNorm, fieldSlots, placeNorm, placeSlots, placeDiffers);
+      if (score < 0) continue;
+      const result = buildEntityResult(entry, score);
+      const existing = byHref.get(result.href);
+      const item = { result, rank };
+      if (!existing || compareRankedCandidates(item, existing) < 0) byHref.set(result.href, item);
+    }
+    const ranked = [...byHref.values()].sort(compareRankedCandidates);
+    const outLen = maxResults !== undefined ? Math.min(ranked.length, maxResults) : ranked.length;
+    const out = new Array<SearchResult>(outLen);
+    for (let i = 0; i < outLen; i++) out[i] = ranked[i].result;
+    return out;
+  }
+
+  // Pack (score << 16) | (65535 - rank) into a single SMI so zero SearchResult objects
+  // are allocated for non-top-K candidates.
+  const keys: number[] = [];
+  for (let i = 0; i < candidates.length; i++) {
+    const rank = candidates[i];
+    const score = scoreIndexedEntity(entries[rank], fieldNorm, fieldSlots, placeNorm, placeSlots, placeDiffers);
+    if (score >= 0) {
+      keys.push((score << 16) | (65535 - rank));
+    }
+  }
+  const totalMatched = keys.length;
+  if (totalMatched === 0) return [];
+  if (totalMatched === 1) {
+    const key = keys[0];
+    return [buildEntityResult(entries[65535 - (key & 65535)], key >>> 16)];
+  }
+
+  const outLen = maxResults !== undefined ? Math.min(totalMatched, maxResults) : totalMatched;
+  keys.sort((left, right) => right - left);
+  const out = new Array<SearchResult>(outLen);
+  for (let i = 0; i < outLen; i++) {
+    const key = keys[i];
+    out[i] = buildEntityResult(entries[65535 - (key & 65535)], key >>> 16);
+  }
+  return out;
+}
+
+function compareResults(left: SearchResult, right: SearchResult): number {
+  return (
+    right.score - left.score ||
+    SEARCH_KIND_RANK[left.type] - SEARCH_KIND_RANK[right.type] ||
+    italianCollator.compare(left.title, right.title) ||
+    italianCollator.compare(left.href, right.href) ||
+    left.id.localeCompare(right.id)
+  );
+}
+
+function searchSiteDocumentsPrepared(query: SearchField): readonly SearchResult[] {
   if (query.tokens.length === 0) return [];
-  siteSearchIndex ??= SEARCH_DOCUMENTS.map(prepareDocument);
-  return rankPreparedDocuments(siteSearchIndex, query);
+  const index = (siteSearchIndex ??= buildSiteSearchIndex());
+  const { candidates, slots } = index.vocab.collectCandidatesWithScores(query.tokens);
+  if (candidates.length === 0) return [];
+
+  const entries = index.entries;
+  const queryNorm = query.normalized;
+  if (!index.uniqueHrefs) {
+    const byHref = new Map<string, RankedCandidate>();
+    for (let i = 0; i < candidates.length; i++) {
+      const rank = candidates[i];
+      const result = resultForIndexedDocument(entries[rank], queryNorm, slots);
+      if (!result) continue;
+      const existing = byHref.get(result.href);
+      const item = { result, rank };
+      if (!existing || compareRankedCandidates(item, existing) < 0) byHref.set(result.href, item);
+    }
+    return [...byHref.values()].sort(compareRankedCandidates).map((item) => item.result);
+  }
+
+  const matched: RankedCandidate[] = [];
+  for (let i = 0; i < candidates.length; i++) {
+    const rank = candidates[i];
+    const result = resultForIndexedDocument(entries[rank], queryNorm, slots);
+    if (result) matched.push({ result, rank });
+  }
+  if (matched.length === 0) return [];
+  if (matched.length === 1) return [matched[0].result];
+  matched.sort(compareRankedCandidates);
+  const out = new Array<SearchResult>(matched.length);
+  for (let i = 0; i < matched.length; i++) out[i] = matched[i].result;
+  return out;
+}
+
+export function searchSiteDocuments(rawQuery: string): readonly SearchResult[] {
+  const normalized = normalizeSearchText(rawQuery.slice(0, GLOBAL_SEARCH_MAX_QUERY_LENGTH));
+  if (!normalized) return [];
+  return searchSiteDocumentsPrepared(prepareQueryField(normalized));
 }
 
 export function rankSearchDocuments(
   documents: readonly SearchIndexDocument[],
   rawQuery: string,
 ): readonly SearchResult[] {
-  const query = prepareField(rawQuery.slice(0, GLOBAL_SEARCH_MAX_QUERY_LENGTH));
+  const query = prepareQueryField(normalizeSearchText(rawQuery.slice(0, GLOBAL_SEARCH_MAX_QUERY_LENGTH)));
   if (query.tokens.length === 0) return [];
   return rankPreparedDocuments(documents.map(prepareDocument), query);
 }
@@ -790,12 +1299,47 @@ function rankPreparedDocuments(entries: readonly PreparedDocument[], query: Sear
 }
 
 function groupResults(results: readonly SearchResult[]): readonly SearchGroup[] {
-  return SEARCH_KIND_ORDER.flatMap((type) => {
-    const grouped = results.filter((result) => result.type === type);
-    return grouped.length > 0
-      ? [{ type, label: SEARCH_KIND_LABELS[type], results: grouped }]
-      : [];
-  });
+  if (results.length === 0) return [];
+  const buckets: (SearchResult[] | undefined)[] = [undefined, undefined, undefined, undefined, undefined];
+  for (let i = 0; i < results.length; i++) {
+    const result = results[i];
+    const idx = SEARCH_KIND_RANK[result.type];
+    const bucket = buckets[idx];
+    if (bucket) bucket.push(result);
+    else buckets[idx] = [result];
+  }
+  const groups: SearchGroup[] = [];
+  for (let i = 0; i < SEARCH_KIND_ORDER.length; i++) {
+    const grouped = buckets[i];
+    if (grouped) {
+      const type = SEARCH_KIND_ORDER[i];
+      groups.push({ type, label: SEARCH_KIND_LABELS[type], results: grouped });
+    }
+  }
+  return groups;
+}
+
+function mergeDisjointTopResults(
+  staticResults: readonly SearchResult[],
+  entityResults: readonly SearchResult[],
+  limit: number,
+): SearchResult[] {
+  const sLen = staticResults.length;
+  const eLen = entityResults.length;
+  if (eLen === 0) return staticResults.slice(0, limit);
+  if (sLen === 0) return entityResults.slice(0, limit);
+  const outLen = Math.min(limit, sLen + eLen);
+  const out = new Array<SearchResult>(outLen);
+  let si = 0;
+  let ei = 0;
+  for (let k = 0; k < outLen; k++) {
+    if (si < sLen && (ei >= eLen || compareResults(staticResults[si], entityResults[ei]) <= 0)) {
+      out[k] = staticResults[si++];
+    } else {
+      out[k] = entityResults[ei++];
+    }
+  }
+  return out;
 }
 
 function emptyResponse(query: string, entitiesAvailable = true): GlobalSearchResponse {
@@ -823,17 +1367,26 @@ export function searchGlobalLocalFallback(input: {
   }
 
   const limit = safeLimit(input.limit);
-  const staticResults = searchSiteDocuments(query);
+  const queryField = prepareQueryField(normalizedQuery);
+  const staticResults = searchSiteDocumentsPrepared(queryField);
   const entityLimit = Math.min(50, Math.max(limit * 3, 12));
-  const municipalityResults = searchLocalMunicipalities(normalizedQuery).slice(0, entityLimit);
+  const entityQuery: EntityQuery = {
+    field: queryField,
+    place: placeQueryFromTokens(queryField.tokens),
+  };
+  const municipalityResults = searchLocalMunicipalitiesPrepared(entityQuery, entityLimit);
 
-  const byHref = new Map<string, SearchResult>();
-  for (const result of [...staticResults, ...municipalityResults]) {
-    const existing = byHref.get(result.href);
-    if (!existing || compareResults(result, existing) < 0) byHref.set(result.href, result);
+  let visible: SearchResult[];
+  if (!siteSearchIndex?.hasEntityHref) {
+    visible = mergeDisjointTopResults(staticResults, municipalityResults, limit);
+  } else {
+    const byHref = new Map<string, SearchResult>();
+    for (const result of [...staticResults, ...municipalityResults]) {
+      const existing = byHref.get(result.href);
+      if (!existing || compareResults(result, existing) < 0) byHref.set(result.href, result);
+    }
+    visible = [...byHref.values()].sort(compareResults).slice(0, limit);
   }
-  const combined = [...byHref.values()].sort(compareResults);
-  const visible = combined.slice(0, limit);
   const total = staticResults.length + municipalityResults.length;
 
   return {
@@ -863,15 +1416,20 @@ export async function searchGlobal(input: {
   if (normalizedQuery.length < GLOBAL_SEARCH_MIN_QUERY_LENGTH) return emptyResponse(query);
 
   const limit = safeLimit(input.limit);
-  const staticResults = searchSiteDocuments(query);
+  const queryField = prepareQueryField(normalizedQuery);
+  const staticResults = searchSiteDocumentsPrepared(queryField);
   let entitiesAvailable = true;
   let entityTotal = 0;
-  let entityResults: SearchResult[] = [];
+  let entityResults: readonly SearchResult[] = [];
 
   const entityLimit = Math.min(50, Math.max(limit * 3, 12));
   // Always rank local municipal identities so "Milano" / "Bologna" surface the
   // Comune even when the IPA SQL window is alphabetical and agency-heavy.
-  const municipalityResults = searchLocalMunicipalities(normalizedQuery).slice(0, entityLimit);
+  const entityQuery: EntityQuery = {
+    field: queryField,
+    place: placeQueryFromTokens(queryField.tokens),
+  };
+  const municipalityResults = searchLocalMunicipalitiesPrepared(entityQuery, entityLimit);
 
   try {
     const entitySearch = await searchIpaEntitiesByPrefix({
@@ -881,7 +1439,11 @@ export async function searchGlobal(input: {
     });
     const rankedIpa = rankEntitySearchResults(entitySearch.records, normalizedQuery);
     const byHref = new Map<string, SearchResult>();
-    for (const result of [...municipalityResults, ...rankedIpa]) {
+    for (const result of municipalityResults) {
+      const existing = byHref.get(result.href);
+      if (!existing || compareResults(result, existing) < 0) byHref.set(result.href, result);
+    }
+    for (const result of rankedIpa) {
       const existing = byHref.get(result.href);
       if (!existing || compareResults(result, existing) < 0) byHref.set(result.href, result);
     }
@@ -891,20 +1453,24 @@ export async function searchGlobal(input: {
     if (input.signal?.aborted) throw input.signal.reason ?? error;
     entitiesAvailable = false;
     entityTotal = municipalityResults.length;
-    entityResults = [...municipalityResults];
+    entityResults = municipalityResults;
   }
 
   if (input.signal?.aborted) {
     throw input.signal.reason ?? new Error("Ricerca annullata");
   }
 
-  const byHref = new Map<string, SearchResult>();
-  for (const result of [...staticResults, ...entityResults]) {
-    const existing = byHref.get(result.href);
-    if (!existing || compareResults(result, existing) < 0) byHref.set(result.href, result);
+  let visible: SearchResult[];
+  if (!siteSearchIndex?.hasEntityHref) {
+    visible = mergeDisjointTopResults(staticResults, entityResults, limit);
+  } else {
+    const byHref = new Map<string, SearchResult>();
+    for (const result of [...staticResults, ...entityResults]) {
+      const existing = byHref.get(result.href);
+      if (!existing || compareResults(result, existing) < 0) byHref.set(result.href, result);
+    }
+    visible = [...byHref.values()].sort(compareResults).slice(0, limit);
   }
-  const combined = [...byHref.values()].sort(compareResults);
-  const visible = combined.slice(0, limit);
   const total = staticResults.length + entityTotal;
 
   return {

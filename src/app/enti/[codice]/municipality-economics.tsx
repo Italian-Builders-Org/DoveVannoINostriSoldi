@@ -21,10 +21,10 @@ function coverageLabel(measure: ReportedMeasure): string | null {
   return measure.coverage === "partial" ? "subtotale noto; alcune celle sono soppresse" : null;
 }
 
+const MONTH_NAME_FMT = new Intl.DateTimeFormat("it-IT", { month: "long", timeZone: "UTC" });
+
 function monthName(month: number): string {
-  return new Intl.DateTimeFormat("it-IT", { month: "long", timeZone: "UTC" }).format(
-    new Date(Date.UTC(2024, month - 1, 1)),
-  );
+  return MONTH_NAME_FMT.format(new Date(Date.UTC(2024, month - 1, 1)));
 }
 
 function observedMonths(month: number): string {

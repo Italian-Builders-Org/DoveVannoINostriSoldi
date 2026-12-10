@@ -1,18 +1,248 @@
 "use client";
 
-import { useId, useMemo, useRef, useState } from "react";
-import type { RepublicMap } from "@/lib/politici-repubblica";
-import { changeDates, clampTimelineDate, compositionAt, groupCountsAt, groupNameAt } from "@/lib/politici-group-timeline";
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent } from "react";
+import type { RepublicMap, RepublicMapPerson } from "@/lib/politici-repubblica";
+import { changeDates, clampTimelineDate, compositionAt, groupCountsAt, groupNameAt, type TimelineGroup } from "@/lib/politici-group-timeline";
 import { atDate, longDate, type GraphSelection } from "./atlas-model";
 import { TimelineControl, useGroupTimeline } from "./atlas-timeline";
 import timelineStyles from "./atlas-timeline.module.css";
-import { adjacentSeat, buildChamberScene, CHAMBER, curve, sectorBand, type ChamberId } from "./graph-geometry";
+import { adjacentSeat, buildChamberScene, CHAMBER, curve, sectorBand, type ChamberId, type ChamberScene } from "./graph-geometry";
 import type { NewsData, Resource } from "./atlas-data";
 import { PartySymbol } from "./atlas-symbol";
 import { SeatPreview, useSeatPreview } from "./atlas-seat-preview";
 import { Icon, Portrait } from "./atlas-primitives";
 import styles from "./politici.module.css";
 import extra from "./atlas-enhancements.module.css";
+
+const OUTER_ARCHITECTURE_PATH = sectorBand(366, 375, Math.PI, 0);
+const ROSTRUM_PATH = sectorBand(75, 95, Math.PI - 0.08, 0.08);
+const GUIDE_ARCS = [128, 349, 361].map((radius) => ({
+  radius,
+  d: `M ${CHAMBER.cx - radius} ${CHAMBER.cy} A ${radius} ${radius} 0 0 1 ${CHAMBER.cx + radius} ${CHAMBER.cy}`,
+}));
+
+const HemicycleArchitecture = memo(function HemicycleArchitecture() {
+  return <g aria-hidden="true" className={styles.architecture}>
+    <path d={OUTER_ARCHITECTURE_PATH} className={styles.outerArchitecture} />
+    {GUIDE_ARCS.map((arc) => <path key={arc.radius} d={arc.d} />)}
+    <path d="M24 407h752M62 420h676" />
+    <path d={ROSTRUM_PATH} className={styles.rostrum} />
+    <rect x="372" y="365" width="56" height="25" rx="5" className={styles.rostrum} />
+    <path d="M377 372h46M377 378h46" />
+    <path d="M382 441h12" className={styles.tricoloreGreen} />
+    <path d="M394 441h12" className={styles.tricoloreWhite} />
+    <path d="M406 441h12" className={styles.tricoloreRed} />
+  </g>;
+});
+
+const HemicycleWedges = memo(function HemicycleWedges({
+  wedges,
+  activeGroup,
+}: {
+  wedges: ChamberScene["wedges"];
+  activeGroup: string | null;
+}) {
+  return <g aria-hidden="true">
+    {wedges.map((wedge) => <path
+      key={wedge.groupId}
+      d={wedge.path}
+      className={styles.groupArc}
+      data-family={wedge.family}
+      data-dim={activeGroup && activeGroup !== wedge.groupId ? "true" : undefined} />)}
+  </g>;
+});
+
+type SeatHandlers = {
+  registerSeat: (seatId: string, element: SVGGElement | null) => void;
+  onSeatClick: (personId: string) => void;
+  onSeatFocus: (seatId: string, personId: string, element: SVGGElement) => void;
+  onSeatBlur: () => void;
+  onSeatEnter: (personId: string, element: SVGGElement, pointerType: string) => void;
+  onSeatLeave: (seatId: string) => void;
+  onSeatKeyDown: (seatId: string, personId: string, event: KeyboardEvent<SVGGElement>) => void;
+};
+
+type HemicycleSeatProps = {
+  seatId: string;
+  personId: string;
+  transform: string;
+  tabIndex: number;
+  ariaLabel: string;
+  selected: boolean;
+  connected: boolean;
+  previewed: boolean;
+  previewId: string;
+  family: string | null;
+  absent: boolean;
+  judicial: boolean;
+  dim: boolean;
+  handlers: SeatHandlers;
+};
+
+const HemicycleSeat = memo(function HemicycleSeat({
+  seatId,
+  personId,
+  transform,
+  tabIndex,
+  ariaLabel,
+  selected,
+  connected,
+  previewed,
+  previewId,
+  family,
+  absent,
+  judicial,
+  dim,
+  handlers,
+}: HemicycleSeatProps) {
+  const refCb = useCallback(
+    (element: SVGGElement | null) => handlers.registerSeat(seatId, element),
+    [handlers, seatId],
+  );
+  const handleClick = useCallback(
+    () => handlers.onSeatClick(personId),
+    [handlers, personId],
+  );
+  const handleFocus = useCallback(
+    (event: FocusEvent<SVGGElement>) => handlers.onSeatFocus(seatId, personId, event.currentTarget),
+    [handlers, seatId, personId],
+  );
+  const handleEnter = useCallback(
+    (event: PointerEvent<SVGGElement>) => handlers.onSeatEnter(personId, event.currentTarget, event.pointerType),
+    [handlers, personId],
+  );
+  const handleLeave = useCallback(
+    () => handlers.onSeatLeave(seatId),
+    [handlers, seatId],
+  );
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent<SVGGElement>) => handlers.onSeatKeyDown(seatId, personId, event),
+    [handlers, seatId, personId],
+  );
+
+  return <g
+    ref={refCb}
+    transform={transform}
+    role="button"
+    tabIndex={tabIndex}
+    aria-label={ariaLabel}
+    aria-pressed={selected}
+    data-seat-person={personId}
+    data-preview={previewed ? "true" : undefined}
+    aria-describedby={previewed ? previewId : undefined}
+    className={`${styles.seat} ${timelineStyles.recolour} ${absent ? timelineStyles.absentSeat : ""} ${previewed ? extra.previewed : ""}`}
+    data-family={family ?? undefined}
+    data-absent={absent ? "true" : undefined}
+    data-selected={selected ? "true" : undefined}
+    data-connected={connected ? "true" : undefined}
+    data-giudiziario={judicial ? "true" : "false"}
+    data-dim={dim ? "true" : undefined}
+    onClick={handleClick}
+    onFocus={handleFocus}
+    onBlur={handlers.onSeatBlur}
+    onPointerEnter={handleEnter}
+    onPointerLeave={handleLeave}
+    onKeyDown={handleKeyDown}>
+    <circle r="8.2" className={styles.seatHitArea} />
+    <rect x="-4.6" y="-5.6" width="9.2" height="11.2" rx="2.4" />
+    {absent ? null : <path d="M-3.1-2.3h6.2" className={styles.seatBack} />}
+  </g>;
+});
+
+type PrecomputedSeat = {
+  seat: ChamberScene["seats"][number];
+  transform: string;
+};
+
+type HemicycleSeatsLayerProps = {
+  seats: readonly PrecomputedSeat[];
+  peopleById: Map<string, RepublicMapPerson>;
+  focusId: string | undefined;
+  selectedPersonId: string | null;
+  hasSelectedSeat: boolean;
+  activeGroup: string | null;
+  matchingIds: Set<string>;
+  judicialIds: Set<string> | undefined;
+  connectionById: Map<string, NewsData["connections"][number]>;
+  previewPersonId: string | null;
+  previewId: string;
+  composition: ReturnType<typeof compositionAt> | null;
+  historicalDate: string | null;
+  timelineGroups: Map<string, TimelineGroup>;
+  handlers: SeatHandlers;
+};
+
+const HemicycleSeatsLayer = memo(function HemicycleSeatsLayer({
+  seats,
+  peopleById,
+  focusId,
+  selectedPersonId,
+  hasSelectedSeat,
+  activeGroup,
+  matchingIds,
+  judicialIds,
+  connectionById,
+  previewPersonId,
+  previewId,
+  composition,
+  historicalDate,
+  timelineGroups,
+  handlers,
+}: HemicycleSeatsLayerProps) {
+  const historicalDateLabel = useMemo(
+    () => (historicalDate ? atDate(historicalDate) : null),
+    [historicalDate],
+  );
+  const groupShortLabels = useMemo(() => {
+    if (!composition || !historicalDate) return null;
+    const labels = new Map<string, string | null>();
+    for (const [gid, group] of timelineGroups) {
+      labels.set(gid, groupNameAt(group, historicalDate)?.shortLabel ?? null);
+    }
+    return labels;
+  }, [composition, historicalDate, timelineGroups]);
+
+  return <>
+    {seats.map(({ seat, transform }) => {
+      const person = seat.personId ? peopleById.get(seat.personId) : null;
+      if (!person) {
+        return <g key={seat.id} transform={transform} className={styles.vacantSeat} aria-hidden="true">
+          <rect x="-4.6" y="-5.6" width="9.2" height="11.2" rx="2.4" />
+        </g>;
+      }
+      const selected = selectedPersonId === seat.personId;
+      const connected = connectionById.has(person.id);
+      const groupId = composition ? (composition.byPerson.get(person.id) ?? null) : seat.groupId;
+      const family = composition ? (groupId ? timelineGroups.get(groupId)?.family ?? null : null) : seat.family;
+      const absent = Boolean(composition && groupId === null);
+      const dim = Boolean(
+        (!matchingIds.has(person.id) || (activeGroup && activeGroup !== groupId))
+        && !(hasSelectedSeat && (selected || connected)),
+      );
+      const groupLabelAt = groupShortLabels && groupId ? groupShortLabels.get(groupId) ?? null : null;
+      const ariaLabel = composition && historicalDateLabel
+        ? `${person.name}, ${absent ? "non ancora in carica" : groupLabelAt ?? "gruppo non indicato"} ${historicalDateLabel}`
+        : `${person.name}, ${person.roleLabel}`;
+
+      return <HemicycleSeat
+        key={seat.id}
+        seatId={seat.id}
+        personId={person.id}
+        transform={transform}
+        tabIndex={focusId === seat.id ? 0 : -1}
+        ariaLabel={ariaLabel}
+        selected={selected}
+        connected={connected}
+        previewed={previewPersonId === person.id}
+        previewId={previewId}
+        family={family}
+        absent={absent}
+        judicial={Boolean(judicialIds?.has(person.id))}
+        dim={dim}
+        handlers={handlers} />;
+    })}
+  </>;
+});
 
 export function Hemicycle({ map, chamberId, selection, matchingIds, judicialIds, onSelect, news, asOf = null, onAsOf }: {
   map: RepublicMap;
@@ -29,7 +259,20 @@ export function Hemicycle({ map, chamberId, selection, matchingIds, judicialIds,
   const id = useId();
   const preview = useSeatPreview();
   const scene = useMemo(() => buildChamberScene(map, chamberId), [map, chamberId]);
+  const precomputedSeats = useMemo<readonly PrecomputedSeat[]>(
+    () => scene.seats.map((seat) => ({
+      seat,
+      transform: `translate(${seat.x.toFixed(3)} ${seat.y.toFixed(3)}) rotate(${(90 - seat.angle * 180 / Math.PI).toFixed(3)})`,
+    })),
+    [scene],
+  );
+  const seatIdSet = useMemo(() => new Set(scene.seats.map((seat) => seat.id)), [scene]);
+  const firstPersonSeatId = useMemo(
+    () => scene.seats.find((seat) => seat.personId)?.id,
+    [scene],
+  );
   const peopleById = useMemo(() => new Map(map.people.map((person) => [person.id, person])), [map.people]);
+  const groupsById = useMemo(() => new Map(map.groups.map((group) => [group.id, group])), [map.groups]);
   const seatByPerson = useMemo(() => {
     const seats = new Map<string, (typeof scene.seats)[number]>();
     for (const seat of scene.seats) {
@@ -42,13 +285,17 @@ export function Hemicycle({ map, chamberId, selection, matchingIds, judicialIds,
   const [zoom, setZoom] = useState(1);
   const seatsRef = useRef(new Map<string, SVGGElement>());
   const viewport = useRef<HTMLDivElement>(null);
-  const focusId = focusedId && scene.seats.some((seat) => seat.id === focusedId) ? focusedId : scene.seats.find((seat) => seat.personId)?.id;
+  const focusId = focusedId && seatIdSet.has(focusedId) ? focusedId : firstPersonSeatId;
   const hoverPerson = hoverId ? peopleById.get(hoverId) : null;
   const previewPerson = preview.preview ? peopleById.get(preview.preview.personId) : null;
   const chosenPerson = selection.kind === "person" ? peopleById.get(selection.id) : null;
   const visiblePerson = hoverPerson ?? (chosenPerson?.chamberId === chamberId ? chosenPerson : null);
   const activeGroup = selection.kind === "group" ? selection.id : null;
-  const highlightedCount = scene.seats.filter((seat) => seat.personId && matchingIds.has(seat.personId)).length;
+  const selectedPersonId = selection.kind === "person" ? selection.id : null;
+  const highlightedCount = useMemo(
+    () => scene.seats.reduce((count, seat) => count + (seat.personId && matchingIds.has(seat.personId) ? 1 : 0), 0),
+    [scene, matchingIds],
+  );
   const connections = useMemo(() => news?.status === "ready" ? news.data.connections : [], [news]);
   const connectionById = useMemo(
     () => new Map(connections.map((connection) => [connection.person.id, connection])),
@@ -59,21 +306,81 @@ export function Hemicycle({ map, chamberId, selection, matchingIds, judicialIds,
   const [timelineOpen, setTimelineOpen] = useState(asOf !== null);
   const timeline = useGroupTimeline(timelineOpen);
   const series = timeline.resource.status === "ready" ? timeline.resource.data[chamberId] : null;
+  const seriesChangeDates = useMemo(() => (series ? changeDates(series) : []), [series]);
   const historicalDate = series && asOf !== null ? clampTimelineDate(series, asOf) : null;
   const composition = useMemo(
     () => series && historicalDate ? compositionAt(series, historicalDate) : null,
     [series, historicalDate],
   );
   const timelineGroups = useMemo(() => new Map((series?.groups ?? []).map((group) => [group.id, group])), [series]);
-  const groupOf = (seat: { personId: string | null; groupId: string | null; }) => composition && seat.personId
-    ? composition.byPerson.get(seat.personId) ?? null
-    : seat.groupId;
-  const historicalLegend = series && historicalDate ? groupCountsAt(series, historicalDate) : null;
-  const historicalTotal = historicalLegend?.reduce((total, item) => total + item.count, 0) ?? 0;
-  const toggleTimeline = () => {
+  const historicalLegend = useMemo(
+    () => (series && historicalDate ? groupCountsAt(series, historicalDate) : null),
+    [series, historicalDate],
+  );
+  const historicalTotal = useMemo(
+    () => historicalLegend?.reduce((total, item) => total + item.count, 0) ?? 0,
+    [historicalLegend],
+  );
+  const toggleTimeline = useCallback(() => {
     if (timelineOpen) onAsOf?.(null);
     setTimelineOpen((value) => !value);
-  };
+  }, [timelineOpen, onAsOf]);
+
+  // Keep seat event callbacks stable across hover/preview updates so memoized seats never re-render needlessly.
+  const onSelectRef = useRef(onSelect);
+  const sceneSeatsRef = useRef(scene.seats);
+  useEffect(() => {
+    onSelectRef.current = onSelect;
+    sceneSeatsRef.current = scene.seats;
+  }, [onSelect, scene.seats]);
+
+  const { show: showPreview, leave: leavePreview, dismiss: dismissPreview } = preview;
+  const seatHandlers = useMemo<SeatHandlers>(() => ({
+    registerSeat(seatId, element) {
+      if (element) seatsRef.current.set(seatId, element);
+      else seatsRef.current.delete(seatId);
+    },
+    onSeatClick(personId) {
+      dismissPreview();
+      onSelectRef.current({ kind: "person", id: personId });
+    },
+    onSeatFocus(seatId, personId, element) {
+      if (element.matches(":focus-visible")) showPreview(personId, element, true);
+      setFocusedId(seatId);
+      setHoverId(personId);
+    },
+    onSeatBlur() {
+      setHoverId(null);
+      dismissPreview();
+    },
+    onSeatEnter(personId, element, pointerType) {
+      if (pointerType !== "touch") {
+        setHoverId(personId);
+        showPreview(personId, element, false);
+      }
+    },
+    onSeatLeave(seatId) {
+      leavePreview();
+      if (document.activeElement !== seatsRef.current.get(seatId)) setHoverId(null);
+    },
+    onSeatKeyDown(seatId, personId, event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        dismissPreview();
+        onSelectRef.current({ kind: "person", id: personId });
+        return;
+      }
+      const nextId = adjacentSeat(sceneSeatsRef.current, seatId, event.key);
+      if (nextId) {
+        event.preventDefault();
+        setFocusedId(nextId);
+        seatsRef.current.get(nextId)?.focus();
+      }
+    },
+  }), [dismissPreview, leavePreview, showPreview]);
+
+  const previewId = `${id}-preview`;
+  const previewPersonId = preview.preview?.personId ?? null;
 
   return <section className={styles.chamber} aria-label={`Emiciclo ${chamberId === "camera" ? "della Camera" : "del Senato"}`} data-chamber={chamberId}>
     <div className={`${styles.chamberHeading} ${extra.heading}`}>
@@ -93,7 +400,7 @@ export function Hemicycle({ map, chamberId, selection, matchingIds, judicialIds,
       </button> : null}
     </div>
     {timelineOpen && onAsOf ? <div id={`${id}-timeline`}>
-      {series ? <TimelineControl series={series} changes={changeDates(series)} asOf={historicalDate} onAsOf={onAsOf} />
+      {series ? <TimelineControl series={series} changes={seriesChangeDates} asOf={historicalDate} onAsOf={onAsOf} />
         : timeline.resource.status === "error" ? <p className={timelineStyles.status} role="alert">
           La serie storica dei gruppi non è disponibile: l’emiciclo mostra la composizione attuale.{" "}
           <button type="button" className={styles.textButton} onClick={timeline.retry}>Riprova</button>
@@ -115,92 +422,24 @@ export function Hemicycle({ map, chamberId, selection, matchingIds, judicialIds,
         aria-describedby={`${id}-desc`}>
         <title id={`${id}-title`}>{`${chamberId === "camera" ? "Camera dei deputati" : "Senato della Repubblica"}: ${scene.members} persone${scene.vacancies !== null ? `, ${scene.vacancies} posti vacanti` : ""}`}</title>
         <desc id={`${id}-desc`}>Un seggio per persona. Gruppi ordinati alfabeticamente, non la disposizione reale in Aula. Usa Tab per entrare, frecce per spostarti, Invio o Spazio per aprire la scheda. L’elenco offre gli stessi dati.</desc>
-        <g aria-hidden="true" className={styles.architecture}>
-          <path d={sectorBand(366, 375, Math.PI, 0)} className={styles.outerArchitecture} />
-          {[128, 349, 361].map((radius) => <path key={radius} d={`M ${CHAMBER.cx - radius} ${CHAMBER.cy} A ${radius} ${radius} 0 0 1 ${CHAMBER.cx + radius} ${CHAMBER.cy}`} />)}
-          <path d="M24 407h752M62 420h676" />
-          <path d={sectorBand(75, 95, Math.PI - 0.08, 0.08)} className={styles.rostrum} />
-          <rect x="372" y="365" width="56" height="25" rx="5" className={styles.rostrum} />
-          <path d="M377 372h46M377 378h46" />
-          <path d="M382 441h12" className={styles.tricoloreGreen} />
-          <path d="M394 441h12" className={styles.tricoloreWhite} />
-          <path d="M406 441h12" className={styles.tricoloreRed} />
-        </g>
-        <g aria-hidden="true">
-          {/* The bands describe today's seating order: hidden on a past day. */}
-          {composition ? null : scene.wedges.map((wedge) => <path
-            key={wedge.groupId}
-            d={wedge.path}
-            className={styles.groupArc}
-            data-family={wedge.family}
-            data-dim={activeGroup && activeGroup !== wedge.groupId ? "true" : undefined} />)}
-        </g>
-        {scene.seats.map((seat) => {
-          const person = seat.personId ? peopleById.get(seat.personId) : null;
-          const selected = selection.kind === "person" && selection.id === seat.personId;
-          const connected = Boolean(person && connectionById.has(person.id));
-          const groupId = groupOf(seat);
-          const family = composition ? (groupId ? timelineGroups.get(groupId)?.family ?? null : null) : seat.family;
-          const absent = Boolean(composition && person && groupId === null);
-          const dim = person && (
-            (!matchingIds.has(person.id) || (activeGroup && activeGroup !== groupId))
-            && !(selectedSeat && (selected || connected))
-          );
-          const groupLabelAt = composition && historicalDate && groupId
-            ? groupNameAt(timelineGroups.get(groupId), historicalDate)?.shortLabel ?? null
-            : null;
-          const transform = `translate(${seat.x.toFixed(3)} ${seat.y.toFixed(3)}) rotate(${(90 - seat.angle * 180 / Math.PI).toFixed(3)})`;
-          if (!person) return <g key={seat.id} transform={transform} className={styles.vacantSeat} aria-hidden="true">
-            <rect x="-4.6" y="-5.6" width="9.2" height="11.2" rx="2.4" />
-          </g>;
-          return <g
-            key={seat.id}
-            ref={(element) => { if (element) seatsRef.current.set(seat.id, element); else seatsRef.current.delete(seat.id); }}
-            transform={transform}
-            role="button"
-            tabIndex={focusId === seat.id ? 0 : -1}
-            aria-label={composition && historicalDate
-              ? `${person.name}, ${absent ? "non ancora in carica" : groupLabelAt ?? "gruppo non indicato"} ${atDate(historicalDate)}`
-              : `${person.name}, ${person.roleLabel}`}
-            aria-pressed={selected}
-            data-seat-person={person.id}
-            data-preview={preview.preview?.personId === person.id ? "true" : undefined}
-            aria-describedby={preview.preview?.personId === person.id ? `${id}-preview` : undefined}
-            className={`${styles.seat} ${timelineStyles.recolour} ${absent ? timelineStyles.absentSeat : ""} ${preview.preview?.personId === person.id ? extra.previewed : ""}`}
-            data-family={family ?? undefined}
-            data-absent={absent ? "true" : undefined}
-            data-selected={selected ? "true" : undefined}
-            data-connected={connected ? "true" : undefined}
-            data-giudiziario={judicialIds?.has(person.id) ? "true" : "false"}
-            data-dim={dim ? "true" : undefined}
-            onClick={() => { preview.dismiss(); onSelect({ kind: "person", id: person.id }); }}
-            onFocus={(event) => {
-              if (event.currentTarget.matches(":focus-visible")) preview.show(person.id, event.currentTarget, true);
-              setFocusedId(seat.id);
-              setHoverId(person.id);
-            }}
-            onBlur={() => { setHoverId(null); preview.dismiss(); }}
-            onPointerEnter={(event) => { if (event.pointerType !== "touch") { setHoverId(person.id); preview.show(person.id, event.currentTarget, false); } }}
-            onPointerLeave={() => { preview.leave(); if (document.activeElement !== seatsRef.current.get(seat.id)) setHoverId(null); }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                preview.dismiss();
-                onSelect({ kind: "person", id: person.id });
-                return;
-              }
-              const nextId = adjacentSeat(scene.seats, seat.id, event.key);
-              if (nextId) {
-                event.preventDefault();
-                setFocusedId(nextId);
-                seatsRef.current.get(nextId)?.focus();
-              }
-            }}>
-            <circle r="8.2" className={styles.seatHitArea} />
-            <rect x="-4.6" y="-5.6" width="9.2" height="11.2" rx="2.4" />
-            {absent ? null : <path d="M-3.1-2.3h6.2" className={styles.seatBack} />}
-          </g>;
-        })}
+        <HemicycleArchitecture />
+        {composition ? null : <HemicycleWedges wedges={scene.wedges} activeGroup={activeGroup} />}
+        <HemicycleSeatsLayer
+          seats={precomputedSeats}
+          peopleById={peopleById}
+          focusId={focusId}
+          selectedPersonId={selectedPersonId}
+          hasSelectedSeat={Boolean(selectedSeat)}
+          activeGroup={activeGroup}
+          matchingIds={matchingIds}
+          judicialIds={judicialIds}
+          connectionById={connectionById}
+          previewPersonId={previewPersonId}
+          previewId={previewId}
+          composition={composition}
+          historicalDate={historicalDate}
+          timelineGroups={timelineGroups}
+          handlers={seatHandlers} />
         {selectedSeat && connections.length ? <g className={styles.newsLayer} aria-hidden="true">
           {connections.map((connection) => {
             const to = seatByPerson.get(connection.person.id);
@@ -216,7 +455,7 @@ export function Hemicycle({ map, chamberId, selection, matchingIds, judicialIds,
         </g> : null}
       </svg>
     </div>
-    {previewPerson ? <SeatPreview id={`${id}-preview`} state={preview} person={previewPerson} groupLabel={map.groups.find((group) => group.id === previewPerson.groupId)?.label ?? null} /> : null}
+    {previewPerson ? <SeatPreview id={previewId} state={preview} person={previewPerson} groupLabel={(previewPerson.groupId ? groupsById.get(previewPerson.groupId)?.label : null) ?? null} /> : null}
     <div className={styles.diagramFooter}>
       <div className={styles.seatPreview}>
         {visiblePerson ? <>

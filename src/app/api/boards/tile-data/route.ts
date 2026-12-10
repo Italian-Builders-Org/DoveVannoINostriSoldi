@@ -299,6 +299,22 @@ function mergeFilters(datasetId: string, filters: BoardTileFilters): DatasetQuer
   return query;
 }
 
+let allowedDatasetIdsCache: ReadonlySet<string> | null = null;
+function getAllowedDatasetIds(): ReadonlySet<string> {
+  if (!allowedDatasetIdsCache) {
+    allowedDatasetIdsCache = new Set(buildBoardTileCatalog().map((entry) => entry.id));
+  }
+  return allowedDatasetIdsCache;
+}
+
+let queryPublicDatasetPromise: Promise<(typeof import("@/lib/mcp/datasets"))["queryPublicDataset"]> | null = null;
+function loadQueryPublicDataset() {
+  if (!queryPublicDatasetPromise) {
+    queryPublicDatasetPromise = import("@/lib/mcp/datasets").then((m) => m.queryPublicDataset);
+  }
+  return queryPublicDatasetPromise;
+}
+
 export async function POST(request: Request) {
   let body: unknown;
   try {
@@ -325,8 +341,7 @@ export async function POST(request: Request) {
   }
 
   const datasetId = typeof record.datasetId === "string" ? record.datasetId : "";
-  const catalog = buildBoardTileCatalog();
-  if (!catalog.some((entry) => entry.id === datasetId)) {
+  if (!getAllowedDatasetIds().has(datasetId)) {
     return NextResponse.json({ error: "Dataset non ammissibile nella board." }, { status: 400 });
   }
   const filters =
@@ -336,7 +351,7 @@ export async function POST(request: Request) {
 
   try {
     const query = mergeFilters(datasetId, filters);
-    const { queryPublicDataset } = await import("@/lib/mcp/datasets");
+    const queryPublicDataset = await loadQueryPublicDataset();
     const raw = await queryPublicDataset(query);
     const payload = projectBoardTileSeries(datasetId, raw, filters);
     return NextResponse.json(

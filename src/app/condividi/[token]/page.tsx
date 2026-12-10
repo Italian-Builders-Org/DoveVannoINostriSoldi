@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ensureBoardHtml } from "@/lib/boards/board-html";
 import { getSharedBoard, isCloudBoardsEnabled } from "@/lib/boards/cloud-store";
 import { SharedBoardView } from "./shared-board-view";
 
@@ -26,13 +27,30 @@ export default async function SharedBoardPage({ params }: Props) {
   }
   if (!board) notFound();
 
+  // Pre-sanitize rich text tiles on the server so client bundles never import linkedom.
+  const sanitizedDocument = {
+    ...board.document,
+    tiles: board.document.tiles.map((tile) =>
+      tile.kind === "heading" || tile.kind === "note"
+        ? {
+            ...tile,
+            body: ensureBoardHtml(
+              tile.body,
+              tile.kind === "heading" ? (tile.title ?? "") : "",
+            ),
+          }
+        : tile,
+    ),
+  };
+
   return (
     <SharedBoardView
       token={token}
       title={board.meta.title}
       category={board.meta.category}
       updatedAt={board.meta.updatedAt}
-      document={board.document}
+      document={sanitizedDocument}
+      preSanitized
     />
   );
 }

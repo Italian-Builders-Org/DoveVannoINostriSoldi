@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -25,11 +26,19 @@ import {
   clampBoardTileFrames,
   createDataTile,
   createLocalTile,
+  createShareClient,
   createToolTile,
+  downloadJson,
+  downloadText,
+  ensureBoardHtml,
+  fetchBoardsCapabilities,
+  loadBoardClient,
   moveTileFrame,
   resizeTileFrame,
+  saveBoardClient,
   type BoardToolId,
-} from "@/lib/boards/local-board";
+  type BoardsCapabilities,
+} from "@/components/boards-client-helpers";
 import {
   boardRegionOptionsForDataset,
 } from "@/lib/boards/board-region";
@@ -37,24 +46,8 @@ import {
   BOARD_DATASET_CATEGORIES,
   type BoardDatasetCategoryId,
 } from "@/lib/boards/tile-categories";
-import {
-  buildLocalTableFromCsv,
-  LOCAL_CSV_MAX_BYTES,
-} from "@/lib/boards/local-csv";
 import type { BoardTileCatalogEntry } from "@/lib/boards/tile-catalog";
-import {
-  createShareClient,
-  downloadJson,
-  downloadText,
-  fetchBoardsCapabilities,
-  loadBoardClient,
-  saveBoardClient,
-  type BoardsCapabilities,
-} from "@/lib/boards/client-store";
-import { ensureBoardHtml } from "@/lib/boards/board-html";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { BoardRichText } from "./board-rich-text";
-import { BoardLocalTileChart, BoardTileChart } from "./board-tile-chart";
 import {
   IconExportCsv,
   IconExportJson,
@@ -65,6 +58,21 @@ import {
   IconShare,
 } from "./board-toolbar-icons";
 import styles from "./board-studio.module.css";
+
+const LOCAL_CSV_MAX_BYTES = 512 * 1024;
+
+const BoardRichText = dynamic(
+  () => import("./board-rich-text").then((m) => m.BoardRichText),
+  { ssr: false },
+);
+const BoardTileChart = dynamic(
+  () => import("./board-tile-chart").then((m) => m.BoardTileChart),
+  { ssr: false },
+);
+const BoardLocalTileChart = dynamic(
+  () => import("./board-tile-chart").then((m) => m.BoardLocalTileChart),
+  { ssr: false },
+);
 
 type Props = {
   userId: string;
@@ -135,7 +143,7 @@ export function BoardStudio({ userId, boardId, siteHref, catalog }: Props) {
       try {
         const nextCaps = await fetchBoardsCapabilities();
         if (!cancelled) setCaps(nextCaps);
-        const loaded = await loadBoardClient(userId, boardId);
+        const loaded = await loadBoardClient(userId, boardId, nextCaps);
         if (cancelled) return;
         if (!loaded) {
           setMissing(true);
@@ -532,6 +540,7 @@ export function BoardStudio({ userId, boardId, siteHref, catalog }: Props) {
         || file.type === "text/tab-separated-values"
         || file.type === "text/plain"
       ) {
+        const { buildLocalTableFromCsv } = await import("@/lib/boards/local-csv");
         const table = buildLocalTableFromCsv(text, file.name);
         updateTiles((tiles) => {
           const tile = createLocalTile(table, tiles, "line");

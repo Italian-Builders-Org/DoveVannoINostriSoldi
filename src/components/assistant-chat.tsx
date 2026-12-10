@@ -1,7 +1,7 @@
 "use client";
 
 import { BrandMark } from "@/components/brand-mark";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons";
 import { AI_MAX_HISTORY_CHARS, AI_MAX_HISTORY_MESSAGES, AI_MAX_PROMPT_CHARS, AI_PROVIDERS, type AiAnswer, type AiConnection, type AiMessage, type AiResponse } from "@/lib/assistant/byok-contracts";
 import { FREE_MODEL } from "@/lib/assistant/free-contracts";
@@ -37,6 +37,73 @@ function copyableAnswer(response: AiAnswer) {
 }
 type Turn = { id: number; prompt: string; response: AiResponse | null; attachments?: AiAttachment[]; activities?: AiActivity[]; contextReduced?: boolean; startedAt: number; finishedAt?: number; partial?: string; stopped?: boolean };
 
+const EMPTY_ACTIVITIES: AiActivity[] = [];
+
+const ConversationTurn = memo(function ConversationTurn({
+  turn,
+  loading,
+  hasConnection,
+  editingValue,
+  copiedKind,
+  turnRef,
+  onOpenPreview,
+  onCopy,
+  onStartEdit,
+  onChangeEdit,
+  onCancelEdit,
+  onSubmitEdit,
+  onRetry,
+}: {
+  turn: Turn;
+  loading: boolean;
+  hasConnection: boolean;
+  editingValue: string | null;
+  copiedKind: "user" | "assistant" | null;
+  turnRef?: React.RefObject<HTMLDivElement | null>;
+  onOpenPreview: (file: AiAttachment) => void;
+  onCopy: (value: string, label: string) => void;
+  onStartEdit: (id: number, value: string) => void;
+  onChangeEdit: (id: number, value: string) => void;
+  onCancelEdit: () => void;
+  onSubmitEdit: (value: string, id: number) => void;
+  onRetry: (prompt: string, id: number) => void;
+}) {
+  const attachmentItems = useMemo(
+    () => (turn.attachments?.length ? turn.attachments.map((file, id) => ({ id, name: file.name, file })) : null),
+    [turn.attachments],
+  );
+  const activities = turn.activities ?? EMPTY_ACTIVITIES;
+  const hasRunningActivity = !turn.stopped && activities.some((item) => item.id === "attachments" || item.id.startsWith("query-"));
+  return (
+    <div className={styles.turn} ref={turnRef}>
+      <div className={styles.userBlock}>
+        {attachmentItems ? <AssistantAttachments items={attachmentItems} onPreview={onOpenPreview} /> : null}
+        {editingValue !== null ? <form className={styles.editMessage} onSubmit={(event) => { event.preventDefault(); onSubmitEdit(editingValue, turn.id); }}>
+          <label className={styles.srOnly} htmlFor={`edit-message-${turn.id}`}>Modifica la domanda</label>
+          <textarea id={`edit-message-${turn.id}`} autoFocus value={editingValue} aria-invalid={editingValue.length > AI_MAX_PROMPT_CHARS || undefined} onChange={(event) => onChangeEdit(turn.id, event.target.value)} onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); onCancelEdit(); } }} />
+          <p>{editingValue.length > AI_MAX_PROMPT_CHARS ? `Massimo 8.000 caratteri. Rimuovine ${integer(editingValue.length - AI_MAX_PROMPT_CHARS)} per inviare.` : "La modifica sostituirà la risposta e gli eventuali messaggi successivi."}</p>
+          <div><button type="button" onClick={onCancelEdit}>Annulla modifica</button><button type="submit" disabled={!editingValue.trim() || editingValue.length > AI_MAX_PROMPT_CHARS || loading}>Invia modifica</button></div>
+        </form> : <><div className={styles.userMessage}><span className={styles.srOnly}>Tu: </span>{turn.prompt}</div>
+        <div className={styles.messageActions}>
+          <button type="button" aria-label="Copia domanda" title={copiedKind === "user" ? "Copiato" : "Copia domanda"} onClick={() => onCopy(turn.prompt, `user-${turn.id}`)}><Icon name={copiedKind === "user" ? "check" : "copy"} size={17} aria-hidden="true" /></button>
+          <button type="button" aria-label="Modifica domanda" title="Modifica domanda" disabled={loading} onClick={() => onStartEdit(turn.id, turn.prompt)}><Icon name="edit" size={17} aria-hidden="true" /></button>
+        </div></>}
+      </div>
+      <div className={styles.assistantMessage} data-assistant-reply aria-live={loading && !turn.response ? "off" : "polite"} aria-busy={!turn.response && !turn.stopped}>
+        {/* The mark says who answers; the status beside it says what was done. No label repeats either. */}
+        <div className={styles.replyIdentity}><BrandMark className={styles.replyMark} size={24} /><span className={styles.srOnly}>DVNS:</span>
+          <AssistantActivity activities={activities} active={loading && !turn.response && !turn.stopped} stopped={turn.stopped || turn.response?.ok === false} startedAt={turn.startedAt} finishedAt={turn.finishedAt} /></div>
+        {turn.contextReduced ? <p className={styles.contextNotice}>I nuovi allegati superano il limite del contesto: i file dei messaggi più vecchi non sono inclusi in questa risposta. Per confrontarli, riallega insieme i file utili (massimo 3).</p> : null}
+        {turn.response ? <AssistantAiReply response={turn.response} /> : turn.partial ? <div className={styles.aiText} data-streaming={!turn.stopped}><AssistantMarkdown text={turn.partial} streaming />{turn.stopped ? <p className={styles.status}>Risposta interrotta.</p> : null}</div> : hasRunningActivity ? null : <p className={styles.status}>{turn.stopped ? "Ricerca interrotta." : <><span className={styles.workingDot} />Preparo la ricerca…</>}</p>}
+        {turn.response || turn.stopped ? <div className={styles.messageActions}>
+          {turn.response?.ok ? <button type="button" aria-label="Copia risposta" title={copiedKind === "assistant" ? "Copiato" : "Copia risposta"} onClick={() => { if (turn.response?.ok) onCopy(copyableAnswer(turn.response), `assistant-${turn.id}`); }}><Icon name={copiedKind === "assistant" ? "check" : "copy"} size={17} aria-hidden="true" /></button> : null}
+          <button type="button" aria-label="Rigenera risposta" title={`Rigenera risposta; sostituisce anche i messaggi successivi${hasConnection ? "" : " e usa una domanda gratuita"}`} disabled={loading} onClick={() => onRetry(turn.prompt, turn.id)}><Icon name="refresh" size={17} aria-hidden="true" /></button>
+        </div> : null}
+      </div>
+    </div>
+  );
+});
+
 export function AssistantChat() {
   const [draft, setDraft] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -48,7 +115,10 @@ export function AssistantChat() {
   const [preview, setPreview] = useState<AiAttachment | null>(null);
   const [dragging, setDragging] = useState(false);
   const previewTrigger = useRef<HTMLElement | null>(null);
-  function openPreview(file: AiAttachment) { previewTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; setPreview(file); }
+  const openPreview = useCallback((file: AiAttachment) => {
+    previewTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setPreview(file);
+  }, []);
   const fileInput = useRef<HTMLInputElement>(null);
   const attachments = useAssistantAttachments();
   const [connection, setConnection] = useState<AiConnection | null>(null);
@@ -81,9 +151,14 @@ export function AssistantChat() {
   const hasConversation = turns.length > 0;
   const tooLong = draft.length > AI_MAX_PROMPT_CHARS;
   const atLimit = turns.length >= MAX_TURNS;
-  const options = (menu === "add" ? [] : menu === "sources" ? EXAMPLES.slice(0, 3) : EXAMPLES).filter((option) =>
-    `${option.source} ${option.label} ${option.command}`.toLocaleLowerCase("it-IT").includes(query.toLocaleLowerCase("it-IT")),
-  );
+  const options = useMemo(() => {
+    const base = menu === "add" ? [] : menu === "sources" ? EXAMPLES.slice(0, 3) : EXAMPLES;
+    const needle = query.toLocaleLowerCase("it-IT");
+    if (!needle) return base;
+    return base.filter((option) =>
+      `${option.source} ${option.label} ${option.command}`.toLocaleLowerCase("it-IT").includes(needle),
+    );
+  }, [menu, query]);
 
   useLayoutEffect(() => {
     const header = document.querySelector(".site-header");
@@ -119,17 +194,20 @@ export function AssistantChat() {
     window.addEventListener("pagehide", leave);
     return () => { window.removeEventListener("pagehide", leave); pending.current?.abort(); if (copyTimer.current) clearTimeout(copyTimer.current); };
   }, []);
-  useLayoutEffect(() => {
+  const resizeTextarea = useCallback((conversationActive: boolean) => {
     const field = input.current;
     if (!field) return;
-    const resize = () => {
-      field.style.height = "0px";
-      field.style.height = `${Math.min(hasConversation ? 140 : 180, Math.max(hasConversation ? 44 : 56, field.scrollHeight))}px`;
-    };
-    resize();
-    window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
-  }, [draft, hasConversation]);
+    field.style.height = "0px";
+    field.style.height = `${Math.min(conversationActive ? 140 : 180, Math.max(conversationActive ? 44 : 56, field.scrollHeight))}px`;
+  }, []);
+  useLayoutEffect(() => {
+    resizeTextarea(hasConversation);
+  }, [draft, hasConversation, resizeTextarea]);
+  useEffect(() => {
+    const onResize = () => resizeTextarea(hasConversation);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [hasConversation, resizeTextarea]);
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
     if (!hasConversation || !beforeComposer.current || !composerArea.current) return;
@@ -166,14 +244,20 @@ export function AssistantChat() {
     setActiveOption(0);
   }
 
-  async function copyText(value: string, label: string) {
+  const copyText = useCallback(async (value: string, label: string) => {
     try {
       await navigator.clipboard.writeText(value);
       setCopied(label); setCopyError(false);
       if (copyTimer.current) clearTimeout(copyTimer.current);
       copyTimer.current = setTimeout(() => setCopied(null), 1800);
     } catch { setCopyError(true); }
-  }
+  }, []);
+  const handleStartEdit = useCallback((id: number, value: string) => setEditing({ id, value }), []);
+  const handleChangeEdit = useCallback((id: number, value: string) => setEditing({ id, value }), []);
+  const handleCancelEdit = useCallback(() => setEditing(null), []);
+  const askRef = useRef<(value: string, retryId?: number) => Promise<void>>(async () => {});
+  const handleRetryOrEdit = useCallback((value: string, id: number) => { void askRef.current(value, id); }, []);
+  const handleCopy = useCallback((value: string, label: string) => { void copyText(value, label); }, [copyText]);
   async function ask(value: string, retryId?: number) {
     if ((retryId === undefined && attachments.blocked) || pending.current || !value.trim() || value.length > AI_MAX_PROMPT_CHARS || (atLimit && retryId === undefined)) return;
     const ai = connectionRef.current;
@@ -216,6 +300,22 @@ export function AssistantChat() {
     if (removedFiles) setTurns((current) => current.map((turn) => turn.id === id ? { ...turn, contextReduced: true } : turn));
     messages.push({ role: "user", content: value.trim(), ...(files.length ? { attachments: files } : {}) });
     const deadline = setTimeout(() => controller.abort(), 55_000);
+    let partialFrame = 0;
+    let latestPartial: string | null = null;
+    const flushPartial = () => {
+      partialFrame = 0;
+      if (latestPartial === null || pending.current !== controller) return;
+      const snapshot = latestPartial;
+      latestPartial = null;
+      setTurns((current) => current.map((turn) => turn.id === id ? { ...turn, partial: snapshot } : turn));
+    };
+    const cancelPartialFrame = () => {
+      if (partialFrame) {
+        cancelAnimationFrame(partialFrame);
+        partialFrame = 0;
+      }
+      latestPartial = null;
+    };
     try {
       const result = await fetch("/api/assistant/chat", {
         method: "POST", headers: { "Content-Type": "application/json", Accept: "text/event-stream", ...(ai ? { Authorization: `Bearer ${ai.apiKey}` } : {}) },
@@ -224,7 +324,9 @@ export function AssistantChat() {
       });
       if (!ai) free.readHeaders(result);
       const response = await readChatStream(result, controller.signal, (partial) => {
-        if (pending.current === controller) setTurns((current) => current.map((turn) => turn.id === id ? { ...turn, partial } : turn));
+        if (pending.current !== controller) return;
+        latestPartial = partial;
+        if (!partialFrame) partialFrame = requestAnimationFrame(flushPartial);
       }, (activity) => {
         if (pending.current === controller) setTurns((current) => current.map((turn) => {
           if (turn.id !== id) return turn;
@@ -232,15 +334,18 @@ export function AssistantChat() {
           return { ...turn, activities: previous.some((item) => item.id === activity.id) ? previous.map((item) => item.id === activity.id ? activity : item) : [...previous, activity] };
         }));
       });
+      cancelPartialFrame();
       if (pending.current !== controller) return;
       setTurns((current) => current.map((turn) => turn.id === id ? { ...turn, response, partial: undefined, finishedAt: Date.now() } : turn));
     } catch {
+      cancelPartialFrame();
       if (pending.current !== controller) return;
       setTurns((current) => current.map((turn) => turn.id === id ? { ...turn, finishedAt: Date.now(), response: {
         ok: false, kind: "ai_error", code: controller.signal.aborted ? "timeout" : "data_unavailable",
         message: controller.signal.aborted ? "La ricerca sta impiegando troppo tempo. Puoi riprovare." : "Non riesco a raggiungere il servizio. Puoi riprovare tra poco.",
       } } : turn));
     } finally {
+      cancelPartialFrame();
       clearTimeout(deadline);
       if (!ai) void free.refresh();
       if (pending.current === controller) {
@@ -249,6 +354,9 @@ export function AssistantChat() {
       }
     }
   }
+  useEffect(() => {
+    askRef.current = ask;
+  });
 
   function stop() {
     pending.current?.abort();
@@ -325,32 +433,22 @@ export function AssistantChat() {
           }} onWheel={() => { userScrollAt.current = Date.now(); }} onTouchMove={() => { userScrollAt.current = Date.now(); }} role="log" aria-label="Conversazione di questa pagina">
             <div className={styles.thread}>
               {turns.map((turn, index) => (
-                <div className={styles.turn} key={turn.id} ref={index === turns.length - 1 ? lastTurn : undefined}>
-                  <div className={styles.userBlock}>
-                    {turn.attachments?.length ? <AssistantAttachments items={turn.attachments.map((file, id) => ({ id, name: file.name, file }))} onPreview={openPreview} /> : null}
-                    {editing?.id === turn.id ? <form className={styles.editMessage} onSubmit={(event) => { event.preventDefault(); void ask(editing.value, turn.id); }}>
-                      <label className={styles.srOnly} htmlFor={`edit-message-${turn.id}`}>Modifica la domanda</label>
-                      <textarea id={`edit-message-${turn.id}`} autoFocus value={editing.value} aria-invalid={editing.value.length > AI_MAX_PROMPT_CHARS || undefined} onChange={(event) => setEditing({ id: turn.id, value: event.target.value })} onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); setEditing(null); } }} />
-                      <p>{editing.value.length > AI_MAX_PROMPT_CHARS ? `Massimo 8.000 caratteri. Rimuovine ${integer(editing.value.length - AI_MAX_PROMPT_CHARS)} per inviare.` : "La modifica sostituirà la risposta e gli eventuali messaggi successivi."}</p>
-                      <div><button type="button" onClick={() => setEditing(null)}>Annulla modifica</button><button type="submit" disabled={!editing.value.trim() || editing.value.length > AI_MAX_PROMPT_CHARS || loading}>Invia modifica</button></div>
-                    </form> : <><div className={styles.userMessage}><span className={styles.srOnly}>Tu: </span>{turn.prompt}</div>
-                    <div className={styles.messageActions}>
-                      <button type="button" aria-label="Copia domanda" title={copied === `user-${turn.id}` ? "Copiato" : "Copia domanda"} onClick={() => void copyText(turn.prompt, `user-${turn.id}`)}><Icon name={copied === `user-${turn.id}` ? "check" : "copy"} size={17} aria-hidden="true" /></button>
-                      <button type="button" aria-label="Modifica domanda" title="Modifica domanda" disabled={loading} onClick={() => setEditing({ id: turn.id, value: turn.prompt })}><Icon name="edit" size={17} aria-hidden="true" /></button>
-                    </div></>}
-                  </div>
-                  <div className={styles.assistantMessage} data-assistant-reply aria-live={loading && !turn.response ? "off" : "polite"} aria-busy={!turn.response && !turn.stopped}>
-                    {/* The mark says who answers; the status beside it says what was done. No label repeats either. */}
-                    <div className={styles.replyIdentity}><BrandMark className={styles.replyMark} size={24} /><span className={styles.srOnly}>DVNS:</span>
-                      <AssistantActivity activities={turn.activities ?? []} active={loading && !turn.response && !turn.stopped} stopped={turn.stopped || turn.response?.ok === false} startedAt={turn.startedAt} finishedAt={turn.finishedAt} /></div>
-                    {turn.contextReduced ? <p className={styles.contextNotice}>I nuovi allegati superano il limite del contesto: i file dei messaggi più vecchi non sono inclusi in questa risposta. Per confrontarli, riallega insieme i file utili (massimo 3).</p> : null}
-                    {turn.response ? <AssistantAiReply response={turn.response} /> : turn.partial ? <div className={styles.aiText} data-streaming={!turn.stopped}><AssistantMarkdown text={turn.partial} streaming />{turn.stopped ? <p className={styles.status}>Risposta interrotta.</p> : null}</div> : !turn.stopped && turn.activities?.some((item) => item.id === "attachments" || item.id.startsWith("query-")) ? null : <p className={styles.status}>{turn.stopped ? "Ricerca interrotta." : <><span className={styles.workingDot} />Preparo la ricerca…</>}</p>}
-                    {turn.response || turn.stopped ? <div className={styles.messageActions}>
-                      {turn.response?.ok ? <button type="button" aria-label="Copia risposta" title={copied === `assistant-${turn.id}` ? "Copiato" : "Copia risposta"} onClick={() => { if (turn.response?.ok) void copyText(copyableAnswer(turn.response), `assistant-${turn.id}`); }}><Icon name={copied === `assistant-${turn.id}` ? "check" : "copy"} size={17} aria-hidden="true" /></button> : null}
-                      <button type="button" aria-label="Rigenera risposta" title={`Rigenera risposta; sostituisce anche i messaggi successivi${connection ? "" : " e usa una domanda gratuita"}`} disabled={loading} onClick={() => void ask(turn.prompt, turn.id)}><Icon name="refresh" size={17} aria-hidden="true" /></button>
-                    </div> : null}
-                  </div>
-                </div>
+                <ConversationTurn
+                  key={turn.id}
+                  turn={turn}
+                  loading={loading}
+                  hasConnection={Boolean(connection)}
+                  editingValue={editing?.id === turn.id ? editing.value : null}
+                  copiedKind={copied === `user-${turn.id}` ? "user" : copied === `assistant-${turn.id}` ? "assistant" : null}
+                  turnRef={index === turns.length - 1 ? lastTurn : undefined}
+                  onOpenPreview={openPreview}
+                  onCopy={handleCopy}
+                  onStartEdit={handleStartEdit}
+                  onChangeEdit={handleChangeEdit}
+                  onCancelEdit={handleCancelEdit}
+                  onSubmitEdit={handleRetryOrEdit}
+                  onRetry={handleRetryOrEdit}
+                />
               ))}
             </div>
           </div>

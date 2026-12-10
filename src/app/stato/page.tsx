@@ -34,26 +34,29 @@ export const metadata: Metadata = {
     "Pagamenti del Bilancio dello Stato da RGS/OpenBDAP, spiegati con grafici, date e fonti.",
 };
 
+const ROME_DATETIME_FMT = new Intl.DateTimeFormat("it-IT", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Europe/Rome",
+});
+const PCT_2_FMT = new Intl.NumberFormat("it-IT", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
 function formatDateTime(value: string | null): string {
   if (!value) return "non disponibile";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
 
-  return new Intl.DateTimeFormat("it-IT", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Europe/Rome",
-  }).format(date);
+  return ROME_DATETIME_FMT.format(date);
 }
 
 function differenceLabel(value: number | null): string {
   if (value === null) return "non disponibile";
   if (Math.abs(value) < 0.005) return "0,00%";
   const sign = value > 0 ? "+" : "";
-  return `${sign}${value.toLocaleString("it-IT", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}%`;
+  return `${sign}${PCT_2_FMT.format(value)}%`;
 }
 
 function datasetLabel(dataset: BdapDataset): string {

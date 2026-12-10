@@ -1,10 +1,24 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { BoardDocument } from "@/lib/data/boards-document";
-import { ensureBoardHtml } from "@/lib/boards/board-html";
-import { BoardLocalTileChart, BoardTileChart } from "@/app/dashboard/board-tile-chart";
+import { ensureBoardHtml } from "@/components/boards-client-helpers";
 import styles from "./shared-board.module.css";
+
+const BoardTileChart = dynamic(
+  () => import("@/app/dashboard/board-tile-chart").then((m) => m.BoardTileChart),
+  { ssr: false },
+);
+const BoardLocalTileChart = dynamic(
+  () => import("@/app/dashboard/board-tile-chart").then((m) => m.BoardLocalTileChart),
+  { ssr: false },
+);
+
+const UPDATED_FORMATTER = new Intl.DateTimeFormat("it-IT", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
 
 type Props = {
   token: string;
@@ -12,9 +26,17 @@ type Props = {
   category: string;
   updatedAt: string;
   document: BoardDocument;
+  preSanitized?: boolean;
 };
 
-export function SharedBoardView({ token, title, category, updatedAt, document }: Props) {
+export function SharedBoardView({
+  token,
+  title,
+  category,
+  updatedAt,
+  document,
+  preSanitized = false,
+}: Props) {
   return (
     <div className={styles.shell} data-immersive-page="boards" data-testid="boards-shared">
       <header className={styles.topbar}>
@@ -23,10 +45,7 @@ export function SharedBoardView({ token, title, category, updatedAt, document }:
           <h1 className={styles.title}>{title}</h1>
           <p className={styles.meta}>
             {category} · aggiornata{" "}
-            {new Intl.DateTimeFormat("it-IT", {
-              dateStyle: "medium",
-              timeStyle: "short",
-            }).format(new Date(updatedAt))}
+            {UPDATED_FORMATTER.format(new Date(updatedAt))}
           </p>
         </div>
         <Link className={styles.link} href="/">
@@ -70,10 +89,12 @@ export function SharedBoardView({ token, title, category, updatedAt, document }:
                   <div
                     className={styles.richText}
                     dangerouslySetInnerHTML={{
-                      __html: ensureBoardHtml(
-                        tile.body,
-                        tile.kind === "heading" ? (tile.title ?? "") : "",
-                      ),
+                      __html: preSanitized
+                        ? (tile.body ?? "")
+                        : ensureBoardHtml(
+                            tile.body,
+                            tile.kind === "heading" ? (tile.title ?? "") : "",
+                          ),
                     }}
                   />
                 ) : null}

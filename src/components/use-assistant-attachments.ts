@@ -1,8 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ATTACHMENT_MAX_FILES, ATTACHMENT_MAX_TEXT_CHARS, attachmentTextSize, type AiAttachment } from "@/lib/assistant/attachment-contracts";
-import { prepareAttachment } from "@/lib/assistant/attachment-prepare";
 
 export type AttachmentDraft = { id: number; name: string; file?: AiAttachment; error?: string; progress?: number };
 export function useAssistantAttachments() {
@@ -36,6 +35,8 @@ export function useAssistantAttachments() {
       update([...current.current, { id, name: file.name, progress: 0 }]);
       const work = queue.current.then(async () => {
         controller.signal.throwIfAborted();
+        const { prepareAttachment } = await import("@/lib/assistant/attachment-prepare");
+        controller.signal.throwIfAborted();
         return prepareAttachment(file, controller.signal, (progress) => {
           if (!controller.signal.aborted) update(current.current.map((item) => item.id === id ? { ...item, progress } : item));
         });
@@ -55,5 +56,7 @@ export function useAssistantAttachments() {
     setError("Puoi allegare fino a 8 file per messaggio. Rimuovine uno o scegli meno file.");
     setNoticeVersion((version) => version + 1);
   }
-  return { items, error, noticeVersion, notifyLimit, add, remove, clear, ready: items.flatMap((item) => item.file ? [item.file] : []), blocked: items.some((item) => !item.file) };
+  const ready = useMemo(() => items.flatMap((item) => item.file ? [item.file] : []), [items]);
+  const blocked = useMemo(() => items.some((item) => !item.file), [items]);
+  return { items, error, noticeVersion, notifyLimit, add, remove, clear, ready, blocked };
 }

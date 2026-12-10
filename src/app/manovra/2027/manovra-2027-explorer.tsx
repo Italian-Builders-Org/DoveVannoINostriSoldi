@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Legend, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { ChartDataTable } from "@/components/charts/chart-data-table";
@@ -15,14 +15,14 @@ const PALETTE = ["var(--chart-primary)", "var(--chart-secondary)", "var(--chart-
 /** A bar that grows right for an increase and left for a decrease, scaled on the largest change shown. */
 const integer = new Intl.NumberFormat("it-IT", { useGrouping: "always" });
 
-export function Diverge({ value, max, label }: { value: number; max: number; label?: string }) {
+export const Diverge = memo(function Diverge({ value, max, label }: { value: number; max: number; label?: string }) {
   const width = max > 0 ? Math.min(50, (Math.abs(value) / max) * 50) : 0;
   return (
     <span className={styles.diverge} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       {value !== 0 ? <span data-sign={value > 0 ? "up" : "down"} style={{ width: `${width}%` }} /> : null}
     </span>
   );
-}
+});
 
 const VIEWS = [
   { id: "crescita", label: "Crescita", series: ["crescitaProgrammatica", "crescitaTendenziale"], note: "Variazione del PIL reale, %" },
@@ -32,15 +32,24 @@ const VIEWS = [
   { id: "spesa", label: "Spesa netta", series: ["spesaNetta"], note: "Crescita della spesa netta (regole UE), senza clausola nazionale, %" },
 ] as const;
 
-export function MacroChart({ series }: { series: Series[] }) {
+export const MacroChart = memo(function MacroChart({ series }: { series: Series[] }) {
   const [view, setView] = useState<(typeof VIEWS)[number]["id"]>("crescita");
   const current = VIEWS.find((v) => v.id === view)!;
-  const picked = current.series.map((id) => series.find((s) => s.id === id)!).filter(Boolean);
-  const rows = YEARS.map((year) => {
-    const row: Record<string, number | string | null> = { year: String(year) };
-    for (const s of picked) row[s.id] = s.points.find((p) => p.year === year)?.value ?? null;
-    return row;
-  }).filter((row) => picked.some((s) => row[s.id] !== null));
+  const seriesById = useMemo(() => new Map(series.map((s) => [s.id, s])), [series]);
+  const { picked, rows, tableColumns, tableRows } = useMemo(() => {
+    const chosen = current.series.map((id) => seriesById.get(id)).filter((s): s is Series => Boolean(s));
+    const builtRows = YEARS.map((year) => {
+      const row: Record<string, number | string | null> = { year: String(year) };
+      for (const s of chosen) row[s.id] = s.points.find((p) => p.year === year)?.value ?? null;
+      return row;
+    }).filter((row) => chosen.some((s) => row[s.id] !== null));
+    const cols = builtRows.map((r) => String(r.year));
+    const tRows = chosen.map((s) => ({
+      label: s.label,
+      values: builtRows.map((r) => (r[s.id] === null ? "non indicato" : pct(Number(r[s.id])))),
+    }));
+    return { picked: chosen, rows: builtRows, tableColumns: cols, tableRows: tRows };
+  }, [current, seriesById]);
   const domain: [number | "auto", number | "auto"] = view === "debito" ? [130, 140] : view === "deficit" ? [-4, 0] : [0, "auto"];
 
   return (
@@ -71,26 +80,46 @@ export function MacroChart({ series }: { series: Series[] }) {
       </div>
       <ChartDataTable
         label={current.note}
-        columns={rows.map((r) => String(r.year))}
-        rows={picked.map((s) => ({ label: s.label, values: rows.map((r) => (r[s.id] === null ? "non indicato" : pct(Number(r[s.id])))) }))}
+        columns={tableColumns}
+        rows={tableRows}
       />
     </figure>
   );
-}
+});
 
 type Sort = "effetto" | "spesa" | "codice";
 
-export function MissionsExplorer({ missions }: { missions: Mission[] }) {
+const EMPTY_CHILDREN: Mission[] = [];
+
+export const MissionsExplorer = memo(function MissionsExplorer({ missions }: { missions: Mission[] }) {
   const [sort, setSort] = useState<Sort>("effetto");
   const [picked, setPicked] = useState<string | null>(null);
+  const { roots, childrenByParent, byId, max } = useMemo(() => {
+    const rootList: Mission[] = [];
+    const childMap = new Map<string, Mission[]>();
+    const idMap = new Map<string, Mission>();
+    let maxAbs = 0;
+    for (let i = 0; i < missions.length; i++) {
+      const m = missions[i]!;
+      idMap.set(m.id, m);
+      if (m.parent === null) {
+        rootList.push(m);
+        const absDdl = Math.abs(m.ddl);
+        if (absDdl > maxAbs) maxAbs = absDdl;
+      } else {
+        const list = childMap.get(m.parent);
+        if (list) list.push(m);
+        else childMap.set(m.parent, [m]);
+      }
+    }
+    return { roots: rootList, childrenByParent: childMap, byId: idMap, max: maxAbs };
+  }, [missions]);
   const top = useMemo(() => {
-    const rows = missions.filter((m) => m.parent === null);
     const byCode = (m: Mission) => Number(m.code?.slice(1) ?? 0);
-    return [...rows].sort((a, b) => (sort === "effetto" ? Math.abs(b.ddl) - Math.abs(a.ddl) : sort === "spesa" ? b.lv - a.lv : byCode(a) - byCode(b)));
-  }, [missions, sort]);
-  const max = Math.max(...missions.filter((m) => m.parent === null).map((m) => Math.abs(m.ddl)));
-  const children = (id: string) => missions.filter((m) => m.parent === id);
-  const detail = picked ? missions.find((m) => m.id === picked) ?? null : null;
+    return [...roots].sort((a, b) => (sort === "effetto" ? Math.abs(b.ddl) - Math.abs(a.ddl) : sort === "spesa" ? b.lv - a.lv : byCode(a) - byCode(b)));
+  }, [roots, sort]);
+  const detail = picked ? byId.get(picked) ?? null : null;
+  const detailChildren = detail ? (childrenByParent.get(detail.id) ?? EMPTY_CHILDREN) : EMPTY_CHILDREN;
 
   return (
     <div data-missions>
@@ -107,9 +136,9 @@ export function MissionsExplorer({ missions }: { missions: Mission[] }) {
             A legislazione vigente {mln(detail.lv)} milioni nel 2027; la manovra {detail.ddl === 0 ? "non la modifica" : `${detail.ddl > 0 ? "aggiunge" : "toglie"} ${mln(Math.abs(detail.ddl))} milioni (${pct((100 * detail.ddl) / detail.lv, true)})`}.
             Totale {mln(detail.lv + detail.ddl)} milioni.
           </p>
-          {children(detail.id).length ? (
+          {detailChildren.length ? (
             <ul>
-              {children(detail.id).map((c) => (
+              {detailChildren.map((c) => (
                 <li key={c.id}>{c.label.replace(/^di cui:\s*/u, "di cui ")}: {mln(c.lv)} milioni, effetto {mln(c.ddl, true)}</li>
               ))}
             </ul>
@@ -140,7 +169,7 @@ export function MissionsExplorer({ missions }: { missions: Mission[] }) {
                 <td className={styles.num}>{mln(m.ddl, true)}</td>
                 <td className={styles.barCol}><Diverge value={m.ddl} max={max} /></td>
               </tr>,
-              ...children(m.id).map((c) => (
+              ...(childrenByParent.get(m.id) ?? EMPTY_CHILDREN).map((c) => (
                 <tr key={c.id} className={styles.childRow}>
                   <th scope="row">{c.label.replace(/^di cui:\s*/u, "di cui ")}</th>
                   <td className={styles.num}>{mln(c.lv)}</td>
@@ -154,22 +183,37 @@ export function MissionsExplorer({ missions }: { missions: Mission[] }) {
       </div>
     </div>
   );
-}
+});
 
 const PLUR_YEARS = [2027, 2028, 2029] as const;
+const PLUR_YEAR_COLS = PLUR_YEARS.map(String);
+const ALL_AREAS = Object.keys(AREA_LABELS) as Area[];
 
-export function MultiYearExplorer({ rows, amendments }: { rows: MultiYear[]; amendments: Record<string, ArticleCount> | null }) {
+export const MultiYearExplorer = memo(function MultiYearExplorer({ rows, amendments }: { rows: MultiYear[]; amendments: Record<string, ArticleCount> | null }) {
   const [area, setArea] = useState<Area | "all">("all");
   const [year, setYear] = useState<(typeof PLUR_YEARS)[number]>(2027);
   const [picked, setPicked] = useState<string>("superbonus");
-  const shown = useMemo(
-    () => rows.filter((r) => area === "all" || r.area === area).sort((a, b) => Math.abs(yearValue(b, year) ?? 0) - Math.abs(yearValue(a, year) ?? 0)),
-    [rows, area, year],
+  const rowsById = useMemo(() => new Map(rows.map((r) => [r.id, r])), [rows]);
+  const { shown, max, tableRows } = useMemo(() => {
+    const list = rows
+      .filter((r) => area === "all" || r.area === area)
+      .sort((a, b) => Math.abs(yearValue(b, year) ?? 0) - Math.abs(yearValue(a, year) ?? 0));
+    let maxAbs = 1;
+    for (let i = 0; i < list.length; i++) {
+      const absV = Math.abs(yearValue(list[i]!, year) ?? 0);
+      if (absV > maxAbs) maxAbs = absV;
+    }
+    const tRows = list.map((r) => ({
+      label: r.label,
+      values: r.years.map((y) => (y.mln === null ? "non indicato" : mln(y.mln, true))),
+    }));
+    return { shown: list, max: maxAbs, tableRows: tRows };
+  }, [rows, area, year]);
+  const detail = rowsById.get(picked) ?? shown[0];
+  const chartRows = useMemo(
+    () => (detail ? detail.years.map((y) => ({ year: String(y.year), value: y.mln })) : []),
+    [detail],
   );
-  const max = Math.max(1, ...shown.map((r) => Math.abs(yearValue(r, year) ?? 0)));
-  const detail = rows.find((r) => r.id === picked) ?? shown[0];
-  const chartRows = detail ? detail.years.map((y) => ({ year: String(y.year), value: y.mln })) : [];
-  const areas = Object.keys(AREA_LABELS) as Area[];
 
   return (
     <div data-multiyear>
@@ -178,7 +222,7 @@ export function MultiYearExplorer({ rows, amendments }: { rows: MultiYear[]; ame
           Ambito
           <select value={area} onChange={(e) => setArea(e.target.value as Area | "all")} data-area-select>
             <option value="all">Tutti gli ambiti</option>
-            {areas.map((a) => <option key={a} value={a}>{AREA_LABELS[a]}</option>)}
+            {ALL_AREAS.map((a) => <option key={a} value={a}>{AREA_LABELS[a]}</option>)}
           </select>
         </label>
         <div className={styles.toggle} role="group" aria-label="Anno">
@@ -256,9 +300,9 @@ export function MultiYearExplorer({ rows, amendments }: { rows: MultiYear[]; ame
       </div>
       <ChartDataTable
         label="Misure della manovra 2027-2029, effetto sui conti in milioni di euro"
-        columns={PLUR_YEARS.map(String)}
-        rows={shown.map((r) => ({ label: r.label, values: r.years.map((y) => (y.mln === null ? "non indicato" : mln(y.mln, true))) }))}
+        columns={PLUR_YEAR_COLS}
+        rows={tableRows}
       />
     </div>
   );
-}
+});

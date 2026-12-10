@@ -5,6 +5,8 @@ export type Seat = { id: string; personId: string | null; groupId: string | null
 export type Wedge = { groupId: string; family: string; label: string; count: number; startAngle: number; endAngle: number; path: string; };
 export type ChamberScene = { seats: Seat[]; wedges: Wedge[]; members: number; vacancies: number | null; capacity: number | null; };
 export const CHAMBER = { width: 800, height: 510, cx: 400, cy: 396, inner: 138, outer: 338 } as const;
+const IT_COLLATOR = new Intl.Collator("it");
+const DEFAULT_COLLATOR = new Intl.Collator();
 
 /** Exact largest-remainder allocation, including empty and very small chambers. */
 export function allocateRows(total: number, weights: readonly number[]): number[] {
@@ -57,10 +59,10 @@ export function buildChamberScene(map: RepublicMap, chamberId: ChamberId): Chamb
   const institution = map.institutions.find((item) => item.id === chamberId);
   const people = map.people.filter((person) => person.chamberId === chamberId);
   const groups = map.groups.filter((group) => group.chamberId === chamberId)
-    .toSorted((a, b) => a.shortLabel.localeCompare(b.shortLabel, "it") || a.id.localeCompare(b.id));
+    .toSorted((a, b) => IT_COLLATOR.compare(a.shortLabel, b.shortLabel) || DEFAULT_COLLATOR.compare(a.id, b.id));
   const groupOrder = new Map(groups.map((group, index) => [group.id, index]));
   const sorted = people.toSorted((a, b) => (groupOrder.get(a.groupId ?? "") ?? groups.length) - (groupOrder.get(b.groupId ?? "") ?? groups.length)
-    || a.name.localeCompare(b.name, "it") || a.id.localeCompare(b.id));
+    || IT_COLLATOR.compare(a.name, b.name) || DEFAULT_COLLATOR.compare(a.id, b.id));
   if (new Set(people.map((person) => person.id)).size !== people.length) throw new Error("Identità duplicata nell’emiciclo");
   const vacancies = institution?.vacantSeats ?? null;
   if (vacancies !== null && (!Number.isSafeInteger(vacancies) || vacancies < 0)) throw new Error("Posti vacanti non validi");
@@ -69,16 +71,33 @@ export function buildChamberScene(map: RepublicMap, chamberId: ChamberId): Chamb
     const person = sorted[index];
     return { ...seat, id: person?.id ?? `vacant-${index - people.length}`, personId: person?.id ?? null, groupId: person?.groupId ?? null, family: person?.family ?? null };
   });
-  const wedges: Wedge[] = groups.flatMap((group) => {
-    const positions = seats.filter((seat) => seat.groupId === group.id);
-    if (positions.length === 0) return [];
-    const startAngle = positions[0]!.angle;
-    const endAngle = positions.at(-1)!.angle;
-    return [{
-      groupId: group.id, family: group.partyFamily, label: group.shortLabel, count: positions.length, startAngle, endAngle,
-      path: sectorBand(CHAMBER.outer + 15, CHAMBER.outer + 19, Math.min(Math.PI, startAngle + 0.008), Math.max(0, endAngle - 0.008))
-    }];
-  });
+  const groupSpan = new Map<string, { count: number; startAngle: number; endAngle: number }>();
+  for (let i = 0; i < seats.length; i++) {
+    const seat = seats[i]!;
+    if (!seat.groupId) continue;
+    const span = groupSpan.get(seat.groupId);
+    if (span) {
+      span.count++;
+      span.endAngle = seat.angle;
+    } else {
+      groupSpan.set(seat.groupId, { count: 1, startAngle: seat.angle, endAngle: seat.angle });
+    }
+  }
+  const wedges: Wedge[] = [];
+  for (let i = 0; i < groups.length; i++) {
+    const group = groups[i]!;
+    const span = groupSpan.get(group.id);
+    if (!span) continue;
+    wedges.push({
+      groupId: group.id,
+      family: group.partyFamily,
+      label: group.shortLabel,
+      count: span.count,
+      startAngle: span.startAngle,
+      endAngle: span.endAngle,
+      path: sectorBand(CHAMBER.outer + 15, CHAMBER.outer + 19, Math.min(Math.PI, span.startAngle + 0.008), Math.max(0, span.endAngle - 0.008)),
+    });
+  }
   return { seats, wedges, members: people.length, vacancies, capacity: institution?.seatCapacity ?? null };
 }
 

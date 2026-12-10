@@ -30,6 +30,11 @@ function seriesColors(accent?: string): string[] {
   return SERIES_COLORS;
 }
 
+const READ_AT_FORMATTER = new Intl.DateTimeFormat("it-IT", {
+  dateStyle: "short",
+  timeStyle: "short",
+});
+
 const euroCompact = new Intl.NumberFormat("it-IT", {
   notation: "compact",
   maximumFractionDigits: 1,
@@ -247,10 +252,7 @@ function BoardTileChartView({ tile, onFiltersChange, payload, loading, error }: 
         {payload.periodLabel}
         {payload.caveat ? ` · ${payload.caveat}` : ""}
         {payload.provenance?.readAt
-          ? ` · letto ${new Intl.DateTimeFormat("it-IT", {
-              dateStyle: "short",
-              timeStyle: "short",
-            }).format(new Date(payload.provenance.readAt))}`
+          ? ` · letto ${READ_AT_FORMATTER.format(new Date(payload.provenance.readAt))}`
           : ""}
       </p>
     </div>

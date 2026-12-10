@@ -36,6 +36,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 15;
 
 const entityRobots = { index: false, follow: false } as const;
+const IT_COLLATOR = new Intl.Collator("it");
+const DEFAULT_COLLATOR = new Intl.Collator();
 
 type ProcurementView = "summary" | "operators" | "procedures" | "awards" | "operator" | "concentration";
 type RankingMetric = "count" | "value";
@@ -305,7 +307,7 @@ function Operators({
     .sort((left, right) => {
       const leftRank = metric === "value" ? left.rankByValue ?? Number.MAX_SAFE_INTEGER : left.rankByCount;
       const rightRank = metric === "value" ? right.rankByValue ?? Number.MAX_SAFE_INTEGER : right.rankByCount;
-      return leftRank - rightRank || left.name.localeCompare(right.name, "it");
+      return leftRank - rightRank || IT_COLLATOR.compare(left.name, right.name);
     });
   const pageRows = rows.slice((currentPage - 1) * size, currentPage * size);
   return (
@@ -349,7 +351,7 @@ function Procedures({
   const cpv = profile.cpvFilter;
   const awardYear = profile.awardYearFilter;
   const classifications = new Map(cpvRecord?.procedures.map((procedure) => [procedure.cig, procedure]));
-  const rows = [...profile.procedures].sort((left, right) => (right.publishedAt ?? "").localeCompare(left.publishedAt ?? "") || left.cig.localeCompare(right.cig));
+  const rows = [...profile.procedures].sort((left, right) => DEFAULT_COLLATOR.compare(right.publishedAt ?? "", left.publishedAt ?? "") || DEFAULT_COLLATOR.compare(left.cig, right.cig));
   const pageRows = rows.slice((currentPage - 1) * size, currentPage * size);
   return (
     <section className="panel" aria-labelledby="procedures-title">
@@ -401,7 +403,7 @@ function Awards({
   const selectedOperatorRefs = new Set(concentration?.operators.map((operator) => operator.ref));
   const rows = [...(concentration?.awards ?? profile.awards)]
     .filter((award) => !operator || award.operatorRefs.includes(operator))
-    .sort((left, right) => (right.awardedAt ?? "").localeCompare(left.awardedAt ?? "") || left.cig.localeCompare(right.cig) || left.awardId.localeCompare(right.awardId));
+    .sort((left, right) => DEFAULT_COLLATOR.compare(right.awardedAt ?? "", left.awardedAt ?? "") || DEFAULT_COLLATOR.compare(left.cig, right.cig) || DEFAULT_COLLATOR.compare(left.awardId, right.awardId));
   const pageRows = rows.slice((currentPage - 1) * size, currentPage * size);
   return (
     <section className="panel" aria-labelledby="awards-title">
@@ -504,19 +506,25 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function EntityProcurementPage({ params, searchParams, snapshotCache = false }: PageProps) {
-  const { codice } = await params;
+  const [{ codice }, query] = await Promise.all([params, searchParams]);
   const normalizedCode = decodeEntityProcurementRouteCode(codice);
   if (!normalizedCode) notFound();
-  const query = await searchParams;
   let cpv: string;
   let awardYear: string;
   try { cpv = parseAnacCpvFilter(query.cpv); awardYear = parseAnacAwardYearFilter(query.awardYear); } catch { notFound(); }
   const municipality = getSiopeMunicipalityDetailByIpaCode(normalizedCode);
-  const state = await loadAnacEntityProcurementPage({
-    codiceIpa: normalizedCode,
-    currentEntityCf: null,
-    verifyLiveFiscalCode: false,
-  });
+  const selectedView = view(first(query.view));
+  const operatorRef = selectedView === "operator" ? first(query.operator) || undefined : undefined;
+  const [state, nationalRefs] = await Promise.all([
+    loadAnacEntityProcurementPage({
+      codiceIpa: normalizedCode,
+      currentEntityCf: null,
+      verifyLiveFiscalCode: false,
+    }),
+    selectedView === "operator" && operatorRef
+      ? loadAnacEntityNationalRefs(normalizedCode)
+      : Promise.resolve<Map<string, string> | null>(null),
+  ]);
   const heading = municipality?.name ?? normalizedCode;
   if (state.status !== "available") {
     if (snapshotCache && state.status === "unavailable") throw new Error(`ANAC snapshot unavailable: ${state.reason}`);
@@ -546,9 +554,7 @@ export default async function EntityProcurementPage({ params, searchParams, snap
   );
   const cpvProfile = cpv && cpvRecord ? filterAnacProcurementByCpv(state.profile, cpvRecord, cpv) : state.profile;
   const profile = filterAnacProcurementByAwardYear(cpvProfile, awardYear);
-  const selectedView = view(first(query.view));
   const metric: RankingMetric = (selectedView === "operators" || selectedView === "concentration") && first(query.metric) === "value" ? "value" : "count";
-  const operatorRef = selectedView === "operator" ? first(query.operator) || undefined : undefined;
   const size = pageSize(first(query.pageSize));
   let selection: AnacConcentrationSelection | undefined;
   if (selectedView === "concentration") {
@@ -603,7 +609,7 @@ export default async function EntityProcurementPage({ params, searchParams, snap
         ? <ConcentrationDetail detail={concentration} cpv={cpv} awardYear={awardYear} codice={normalizedCode} currentPage={currentPage} size={size} />
         : <div className="notice"><strong>Indicatore non pubblicato</strong><p>Il perimetro non soddisfa i requisiti di pubblicazione. Nessun valore viene trasformato in zero.</p></div>
         : null}
-      {selectedView === "operator" && operatorRef ? <OperatorDetail profile={profile} codice={normalizedCode} operatorRef={operatorRef} nationalHref={anacOperatorPageHref((await loadAnacEntityNationalRefs(normalizedCode)).get(operatorRef) ?? "")} currentPage={currentPage} size={size} /> : null}
+      {selectedView === "operator" && operatorRef ? <OperatorDetail profile={profile} codice={normalizedCode} operatorRef={operatorRef} nationalHref={anacOperatorPageHref(nationalRefs?.get(operatorRef) ?? "")} currentPage={currentPage} size={size} /> : null}
       <section className="panel" aria-labelledby="method-title">
         <h2 className="panel-title" id="method-title">Fonte e limiti</h2>
         <p className={styles.note}>Snapshot CIG pubblicati 2025, cross-temporale: non è copertura nazionale corrente. L&apos;importo di aggiudicazione è dichiarato e non è un pagamento. L’identità dell’ente è verificata nel registro IPA. I codici fiscali degli aggiudicatari/operatori non sono pubblicati.</p>

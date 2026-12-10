@@ -55,6 +55,51 @@ export const dynamic = "force-dynamic";
 const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" });
 const one = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
+type DvnsDerived = {
+  normalized: Array<{ entry: IndexEntry; normName: string }>;
+  regions: ReturnType<typeof regionSummaries>;
+  dotColumns: number[];
+  defaultRanking: ReturnType<typeof queryRanking>;
+};
+
+const dvnsDerivedCache = new WeakMap<IndexData, DvnsDerived>();
+
+function getDvnsDerived(data: IndexData): DvnsDerived {
+  let cached = dvnsDerivedCache.get(data);
+  if (!cached) {
+    const entries = data.snapshot.entries;
+    const normalized = new Array<{ entry: IndexEntry; normName: string }>(entries.length);
+    for (let i = 0; i < entries.length; i++) {
+      const entry = entries[i]!;
+      normalized[i] = { entry, normName: normalize(entry.name) };
+    }
+    cached = {
+      normalized,
+      regions: regionSummaries(entries, data.snapshot.summary.bandCutoffs),
+      dotColumns: data.dots.map((column) => column.length),
+      defaultRanking: queryRanking(entries, { region: null, size: null, band: null, page: 1 }),
+    };
+    dvnsDerivedCache.set(data, cached);
+  }
+  return cached;
+}
+
+let municipalityByTaxCodeCache: Map<string, ReturnType<typeof getMunicipalitySearchEntities>[number]> | null = null;
+function findMunicipalityByTaxCode(taxCode: string) {
+  if (!municipalityByTaxCodeCache) {
+    const entities = getMunicipalitySearchEntities();
+    const map = new Map<string, (typeof entities)[number]>();
+    for (let i = 0; i < entities.length; i++) {
+      const entity = entities[i]!;
+      if (entity.codiceFiscale && !map.has(entity.codiceFiscale)) {
+        map.set(entity.codiceFiscale, entity);
+      }
+    }
+    municipalityByTaxCodeCache = map;
+  }
+  return municipalityByTaxCodeCache.get(taxCode);
+}
+
 function first(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value) ?? "";
 }
@@ -229,6 +274,7 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
     throw error;
   }
   const { snapshot } = data;
+  const derived = getDvnsDerived(data);
   const rules = snapshot.rules;
   const requested = first(params.comune);
   const query = first(params.q).trim().slice(0, 60);
@@ -236,17 +282,23 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
   let hits: IndexEntry[] = [];
   if (!selected && query.length >= 2) {
     const needle = normalize(query);
-    hits = snapshot.entries
-      .filter((entry) => normalize(entry.name).includes(needle))
-      .sort((a, b) => Number(normalize(b.name) === needle) - Number(normalize(a.name) === needle) || b.population - a.population)
-      .slice(0, 12);
-    if (hits.length === 1 || (hits.length && normalize(hits[0].name) === needle)) selected = hits[0];
+    const matched: Array<{ entry: IndexEntry; exact: number }> = [];
+    for (let i = 0; i < derived.normalized.length; i++) {
+      const item = derived.normalized[i]!;
+      if (item.normName.includes(needle)) {
+        matched.push({ entry: item.entry, exact: item.normName === needle ? 1 : 0 });
+      }
+    }
+    matched.sort((a, b) => (b.exact - a.exact) || (b.entry.population - a.entry.population));
+    const topCount = Math.min(12, matched.length);
+    hits = new Array<IndexEntry>(topCount);
+    for (let i = 0; i < topCount; i++) hits[i] = matched[i]!.entry;
+    if (matched.length === 1 || (matched.length > 0 && matched[0]!.exact === 1)) selected = matched[0]!.entry;
   }
-  const dossier = selected?.taxCode
-    ? getMunicipalitySearchEntities().find((entity) => entity.codiceFiscale === selected.taxCode)
-    : undefined;
+  const dossier = selected?.taxCode ? findMunicipalityByTaxCode(selected.taxCode) : undefined;
   const ranking = parseRankingQuery(params);
-  const result = queryRanking(snapshot.entries, ranking);
+  const isDefaultRanking = !ranking.region && !ranking.size && !ranking.band && ranking.page === 1;
+  const result = isDefaultRanking ? derived.defaultRanking : queryRanking(snapshot.entries, ranking);
   const perDot = 10;
   const summary = snapshot.summary;
 
@@ -270,7 +322,7 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
           </div>
           <div className={styles.heroChart}>
             <DotDistribution
-              columns={data.dots.map((column) => column.length)}
+              columns={derived.dotColumns}
               highlight={selected?.status === "ranked" ? locateDot(data.dots, selected.istat) : null}
               highlightLabel={selected ? displayMunicipalityName(selected.name) : ""}
             />
@@ -340,7 +392,7 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
             Il colore è la fascia del Comune tipico di ogni Regione, con le stesse soglie della classifica nazionale. In ogni
             Regione ci sono Comuni di tutte le fasce, e le differenze dentro una Regione sono più grandi di quelle tra Regioni.
           </p>
-          <RegionsMap regions={regionSummaries(snapshot.entries, summary.bandCutoffs)} cutoffs={summary.bandCutoffs} />
+          <RegionsMap regions={derived.regions} cutoffs={summary.bandCutoffs} />
         </section>
 
         <section className="panel" aria-labelledby="classifica">

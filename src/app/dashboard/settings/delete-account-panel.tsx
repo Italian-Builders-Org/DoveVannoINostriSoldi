@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { clearAllLocalBoardsForUser } from "@/lib/boards/board-library";
+import { clearAllLocalBoardsForUser } from "@/components/boards-client-helpers";
 import styles from "../settings.module.css";
 
 const CONFIRM_WORD = "ELIMINA";

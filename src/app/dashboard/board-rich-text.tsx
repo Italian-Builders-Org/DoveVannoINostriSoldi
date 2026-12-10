@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import {
   plainTextFromHtml,
   sanitizeBoardHtml,
-} from "@/lib/boards/board-html";
+} from "@/components/boards-client-helpers";
 import styles from "./board-rich-text.module.css";
 
 type Props = {

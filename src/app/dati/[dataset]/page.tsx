@@ -96,13 +96,13 @@ function metadataValue(value: string | null): string {
   return value ?? "Non disponibile nel materiale integrato";
 }
 
+const METADATA_DATE_FMT = new Intl.DateTimeFormat("it-IT", { dateStyle: "long", timeZone: "UTC" });
+
 function metadataDate(value: string | null): ReactNode {
   if (value === null) return "Non disponibile nel materiale integrato";
   return (
     <time dateTime={value}>
-      {new Intl.DateTimeFormat("it-IT", { dateStyle: "long", timeZone: "UTC" }).format(
-        new Date(`${value}T00:00:00Z`),
-      )}
+      {METADATA_DATE_FMT.format(new Date(`${value}T00:00:00Z`))}
     </time>
   );
 }

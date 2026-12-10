@@ -36,6 +36,8 @@ import { PaycheckCurveChart } from "./paycheck-curve-chart";
 import { PaycheckRegionsMap } from "./paycheck-regions-map";
 import styles from "./busta-paga.module.css";
 
+const INPS_CEILING_LABEL = new Intl.NumberFormat("it-IT").format(INPS_CONTRIBUTION_CEILING_2026_EUR);
+
 function euroInput(cents: number): string {
   return String(Math.round(cents / 100));
 }
@@ -454,7 +456,7 @@ export function PaycheckCounter({
         <p className={styles.hint}>
           {computation.employerProfileLabel}. Questi importi non escono dal netto: il datore li
           versa o li accantona oltre la RAL. INPS è di tabella 2026, fino al massimale di{" "}
-          {new Intl.NumberFormat("it-IT").format(INPS_CONTRIBUTION_CEILING_2026_EUR)} €. Il TFR è
+          {INPS_CEILING_LABEL} €. Il TFR è
           la retribuzione divisa per 13,5: lo 0,50% è il contributo all’INPS, il resto
           l’accantonamento. L’INAIL ({computation.inailPerMille}‰) è un tasso illustrativo, non il
           premio della posizione assicurativa.

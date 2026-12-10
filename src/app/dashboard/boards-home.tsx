@@ -13,18 +13,16 @@ import {
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
   BOARD_CATEGORY_SUGGESTIONS,
-  groupBoardsByCategory,
-  type BoardMeta,
-} from "@/lib/boards/board-library";
-import {
   createBoardClient,
   deleteBoardClient,
   downloadJson,
   fetchBoardsCapabilities,
+  groupBoardsByCategory,
   listBoardsClient,
   updateBoardMetaClient,
+  type BoardMeta,
   type BoardsCapabilities,
-} from "@/lib/boards/client-store";
+} from "@/components/boards-client-helpers";
 import styles from "./boards-home.module.css";
 
 type Props = {
@@ -33,12 +31,14 @@ type Props = {
   siteHref: string;
 };
 
+const UPDATED_FORMATTER = new Intl.DateTimeFormat("it-IT", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
 function formatUpdated(iso: string): string {
   try {
-    return new Intl.DateTimeFormat("it-IT", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    }).format(new Date(iso));
+    return UPDATED_FORMATTER.format(new Date(iso));
   } catch {
     return iso;
   }
@@ -63,7 +63,7 @@ export function BoardsHome({ email, userId, siteHref }: Props) {
     try {
       const nextCaps = await fetchBoardsCapabilities();
       setCaps(nextCaps);
-      const listed = await listBoardsClient(userId);
+      const listed = await listBoardsClient(userId, nextCaps);
       setBoards(listed.boards);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Caricamento non riuscito.");
@@ -76,7 +76,7 @@ export function BoardsHome({ email, userId, siteHref }: Props) {
     void (async () => {
       try {
         const nextCaps = await fetchBoardsCapabilities();
-        const listed = await listBoardsClient(userId);
+        const listed = await listBoardsClient(userId, nextCaps);
         if (cancelled) return;
         setCaps(nextCaps);
         setBoards(listed.boards);

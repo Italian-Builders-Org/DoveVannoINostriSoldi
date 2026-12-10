@@ -15,7 +15,8 @@ test("header, menu and footer all link the newsletter from the shared constant",
   // One address in src/lib/site.ts: a hard-coded copy would drift.
   for (const source of [navigation, footer]) {
     assert.match(source, /NEWSLETTER_URL/);
-    assert.doesNotMatch(source, /substack\.com/);
+    // Plain substring check on page source (not URL matching).
+    assert.equal(source.includes("substack.com"), false);
   }
   // Header button and drawer entry; the footer has its own call to action.
   assert.equal(navigation.match(/href=\{NEWSLETTER_URL\}/g)?.length, 2);

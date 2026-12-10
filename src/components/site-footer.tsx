@@ -1,16 +1,21 @@
 import Link from "next/link";
 import { BrandIcon } from "@/components/brand-icons";
-import { CHATGPT_PLUGIN_URL, REPO_URL, SOCIAL_LINKS } from "@/lib/site";
+import { Icon } from "@/components/icons";
+import { CHATGPT_PLUGIN_URL, NEWSLETTER_URL, REPO_URL, SOCIAL_LINKS } from "@/lib/site";
 
 export function SiteFooter() {
   return (
     <footer className="shell site-footer">
       <div className="footer-top">
         <aside className="footer-support" aria-labelledby="footer-support-title">
-          <div className="footer-support-copy">
-            <strong id="footer-support-title">Dove vanno i nostri soldi?</strong>
-            <span>Dati ufficiali sulla spesa pubblica italiana.</span>
-          </div>
+          <a className="footer-support-action" href={NEWSLETTER_URL} target="_blank" rel="noopener noreferrer">
+            <Icon name="mail" size={20} />
+            <span className="footer-support-copy">
+              <strong id="footer-support-title">La newsletter di DVNS</strong>
+              <span>Le nuove analisi sui soldi pubblici via email, e una community per discuterle.</span>
+              <span className="footer-support-label">Iscriviti alla newsletter <Icon name="arrow-right" size={16} /><span className="sr-only"> (nuova scheda)</span></span>
+            </span>
+          </a>
         </aside>
         <div className="footer-directory">
           <nav className="footer-social" aria-label="Canali social">

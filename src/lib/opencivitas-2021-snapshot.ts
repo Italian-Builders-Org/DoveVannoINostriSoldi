@@ -1,5 +1,6 @@
 import "server-only";
-import snapshotJson from "@/data/generated/opencivitas-2021.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import {
   assertOpenCivitas2021Snapshot,
   type OpenCivitas2021Snapshot,
@@ -7,7 +8,9 @@ import {
 import { resolveOpenCivitasRegionName } from "@/lib/region-query";
 
 export const openCivitas2021Snapshot: OpenCivitas2021Snapshot =
-  assertOpenCivitas2021Snapshot(snapshotJson);
+  assertOpenCivitas2021Snapshot(
+    readJsonSnapshot(join(process.cwd(), "src/data/generated/opencivitas-2021.json"), 2 * 1024 * 1024),
+  );
 
 export function queryOpenCivitas2021(filters: {
   region?: string;

@@ -1,5 +1,6 @@
 import "server-only";
-import snapshotJson from "@/data/generated/opencivitas-2022-rifiuti.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import {
   assertOpenCivitas2022RifiutiSnapshot,
   type OpenCivitas2022RifiutiSnapshot,
@@ -7,7 +8,9 @@ import {
 import { resolveOpenCivitasRegionName } from "@/lib/region-query";
 
 export const openCivitas2022RifiutiSnapshot: OpenCivitas2022RifiutiSnapshot =
-  assertOpenCivitas2022RifiutiSnapshot(snapshotJson);
+  assertOpenCivitas2022RifiutiSnapshot(
+    readJsonSnapshot(join(process.cwd(), "src/data/generated/opencivitas-2022-rifiuti.json"), 2 * 1024 * 1024),
+  );
 
 export function queryOpenCivitas2022Rifiuti(filters: {
   region?: string;

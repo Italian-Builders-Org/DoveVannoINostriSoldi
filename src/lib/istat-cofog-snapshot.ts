@@ -1,6 +1,7 @@
 import "server-only";
 
-import dataArtifact from "@/data/generated/istat-cofog-1995-2023.data.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import metadataArtifact from "@/data/generated/istat-cofog-1995-2023.meta.json";
 import {
   validateIstatCofogBundle,
@@ -11,6 +12,10 @@ import {
   type IstatCofogObservation,
 } from "@/lib/data/istat-cofog-contract";
 
+const dataArtifact = readJsonSnapshot(
+  join(process.cwd(), "src/data/generated/istat-cofog-1995-2023.data.json"),
+  4 * 1024 * 1024,
+);
 const validated = validateIstatCofogBundle(dataArtifact, metadataArtifact);
 
 export const istatCofogData: IstatCofogData = validated.data;

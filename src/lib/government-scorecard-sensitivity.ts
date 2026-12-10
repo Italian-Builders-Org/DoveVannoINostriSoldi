@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
+import { join } from "node:path";
 
+import { readCachedJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import canonicalStressManifest from "../../scripts/etl/specs/government-scorecard-sensitivity.json";
-import annualSnapshot from "@/data/generated/government-scorecard.json";
 import { GOVERNMENT_SCORECARD_V6_MANIFEST } from "@/lib/data/government-scorecard-contract";
 import {
   GOVERNMENT_SCORECARD_V6_CHRONOLOGY,
@@ -23,7 +24,16 @@ type Stability = "Alta" | "Media" | "Bassa";
 type IndicatorId = (typeof GOVERNMENT_SCORECARD_V6_MANIFEST.indicators)[number]["id"];
 type PillarId = (typeof GOVERNMENT_SCORECARD_V6_MANIFEST.pillars)[number]["id"];
 
-type RawIndicator = (typeof annualSnapshot.indicators)[number];
+type RawIndicator = {
+  id: string;
+  countries: Record<"italy" | "france" | "germany" | "spain", Array<{ year: number; value: number | null }>>;
+};
+const annualSnapshot = readCachedJsonSnapshot(
+  "government-scorecard-raw",
+  join(process.cwd(), "src/data/generated/government-scorecard.json"),
+  2 * 1024 * 1024,
+  (raw) => raw,
+) as { indicators: RawIndicator[]; sources: { ameco: { observedThrough: number } } };
 
 type StressAxisEntry<TValue> = {
   id: string;

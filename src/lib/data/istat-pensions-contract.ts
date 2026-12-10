@@ -383,3 +383,525 @@ export function validateIstatPensionsBundle(data: unknown, metadata: unknown): {
   const validatedData = validateIstatPensionsSnapshot(data);
   return { data: validatedData, metadata: validatedMetadata };
 }
+
+const TERRITORY_KINDS = new Set([
+  "totale", "country", "ripartizione", "regione", "provincia", "estero", "non-indicato",
+]);
+const PENSION_CATEGORY_SET = new Set<string>(ISTAT_PENSION_CATEGORIES);
+const NON_ALL_CATEGORIES = ISTAT_PENSION_CATEGORIES.slice(1);
+
+function failIstatPensions(message: string): never {
+  throw new Error(message);
+}
+
+function ownKeyCount(obj: Record<string, unknown>): number {
+  let count = 0;
+  for (const key in obj) {
+    if (Object.hasOwn(obj, key)) count += 1;
+  }
+  return count;
+}
+
+function expectStrictObj(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    failIstatPensions(`${label}: oggetto atteso`);
+  }
+  const rec = value as Record<string, unknown>;
+  if (ownKeyCount(rec) !== keys.length) failIstatPensions(`${label}: chiavi inattese`);
+  for (let i = 0; i < keys.length; i += 1) {
+    if (!Object.hasOwn(rec, keys[i]!)) failIstatPensions(`${label}: chiave mancante ${keys[i]}`);
+  }
+  return rec;
+}
+
+function expectStrRange(value: unknown, min: number, max: number, label: string): string {
+  if (typeof value !== "string" || value.length < min || value.length > max) {
+    failIstatPensions(`${label}: stringa non valida`);
+  }
+  return value;
+}
+
+function expectNonEmptyStr(value: unknown, label: string): string {
+  if (typeof value !== "string" || value.length === 0) {
+    failIstatPensions(`${label}: stringa non vuota attesa`);
+  }
+  return value;
+}
+
+function expectPartialCoverageRecord(value: unknown, label: string): Record<string, [number, number]> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    failIstatPensions(`${label}: record atteso`);
+  }
+  const rec = value as Record<string, unknown>;
+  for (const key in rec) {
+    if (!Object.hasOwn(rec, key)) continue;
+    const tuple = rec[key];
+    if (
+      !Array.isArray(tuple) ||
+      tuple.length !== 2 ||
+      !Number.isInteger(tuple[0]) ||
+      !Number.isInteger(tuple[1])
+    ) {
+      failIstatPensions(`${label}.${key}: intervallo non valido`);
+    }
+  }
+  return rec as Record<string, [number, number]>;
+}
+
+/**
+ * Fast strict fail-closed validator for the committed ISTAT pensions data artifact.
+ * Enforces every schema, strict-key, range, partial-coverage, mean-bound,
+ * reconciliation, and territorial-identity invariant without Zod per-row overhead.
+ */
+export function validateIstatPensionsSnapshotFast(input: unknown): IstatPensionsData {
+  const root = expectStrictObj(
+    input,
+    [
+      "schemaVersion",
+      "datasetId",
+      "period",
+      "territories",
+      "territorialIdentities",
+      "territorialNotes",
+      "partialCoverage",
+      "pensionBenefits",
+      "pensioners",
+      "caveats",
+    ],
+    "istatPensionsData",
+  );
+  if (root.schemaVersion !== 1) failIstatPensions("schemaVersion non valido");
+  if (root.datasetId !== "istat-pensions") failIstatPensions("datasetId non valido");
+  const period = expectStrictObj(root.period, ["from", "to"], "period");
+  if (period.from !== 2012 || period.to !== 2022) failIstatPensions("period non valido");
+
+  if (!Array.isArray(root.territories) || root.territories.length !== 142) {
+    failIstatPensions("territories: 142 elementi attesi");
+  }
+  const territoryCodes = new Set<string>();
+  const nonGeographic = new Set<string>();
+  const territoriesOut: IstatPensionsData["territories"] = new Array(root.territories.length);
+  for (let i = 0; i < root.territories.length; i += 1) {
+    const rawT = root.territories[i];
+    if (!rawT || typeof rawT !== "object" || Array.isArray(rawT)) {
+      failIstatPensions("territories: oggetto atteso");
+    }
+    const t = rawT as Record<string, unknown>;
+    let expectedKeys = 4;
+    const hasDepth = Object.hasOwn(t, "depth");
+    if (hasDepth) {
+      expectedKeys += 1;
+      const d = t.depth;
+      if (d !== undefined && (!Number.isInteger(d) || (d as number) < 0 || (d as number) > 3)) {
+        failIstatPensions("territories.depth non valido");
+      }
+    }
+    const hasParent = Object.hasOwn(t, "parent");
+    if (hasParent) {
+      expectedKeys += 1;
+      const p = t.parent;
+      if (p !== undefined && p !== null && (typeof p !== "string" || p.length < 2)) {
+        failIstatPensions("territories.parent non valido");
+      }
+    }
+    if (ownKeyCount(t) !== expectedKeys) failIstatPensions("territories: chiavi inattese");
+    const code = expectStrRange(t.code, 2, 6, "territories.code");
+    const label = expectNonEmptyStr(t.label, "territories.label");
+    if (typeof t.kind !== "string" || !TERRITORY_KINDS.has(t.kind)) {
+      failIstatPensions("territories.kind non valido");
+    }
+    if (typeof t.geographic !== "boolean") failIstatPensions("territories.geographic non valido");
+    territoryCodes.add(code);
+    if (t.geographic === false) nonGeographic.add(code);
+    const outT: IstatPensionsData["territories"][number] = {
+      code,
+      label,
+      kind: t.kind as IstatPensionsData["territories"][number]["kind"],
+      geographic: t.geographic,
+    };
+    if (hasDepth && t.depth !== undefined) outT.depth = t.depth as number;
+    if (hasParent && t.parent !== undefined) outT.parent = t.parent as string | null;
+    territoriesOut[i] = outT;
+  }
+  for (let i = 0; i < ISTAT_PENSION_NON_GEOGRAPHIC.length; i += 1) {
+    const code = ISTAT_PENSION_NON_GEOGRAPHIC[i]!;
+    if (!nonGeographic.has(code)) {
+      failIstatPensions(`${code} non e un territorio e deve restare marcato come tale`);
+    }
+  }
+  if (nonGeographic.size !== ISTAT_PENSION_NON_GEOGRAPHIC.length) {
+    failIstatPensions("Codici non geografici inattesi");
+  }
+
+  if (!Array.isArray(root.territorialIdentities) || root.territorialIdentities.length !== 2) {
+    failIstatPensions("territorialIdentities: 2 elementi attesi");
+  }
+  const identities = root.territorialIdentities as Array<{ whole: string; parts: string[] }>;
+  const identitiesOut: IstatPensionsData["territorialIdentities"] = new Array(identities.length);
+  for (let i = 0; i < identities.length; i += 1) {
+    const idObj = expectStrictObj(
+      identities[i],
+      ["whole", "parts", "exactOn", "amountRounding", "note"],
+      "territorialIdentities",
+    );
+    const whole = expectStrRange(idObj.whole, 2, 6, "territorialIdentities.whole");
+    if (!Array.isArray(idObj.parts) || idObj.parts.length < 2) {
+      failIstatPensions("territorialIdentities.parts non valido");
+    }
+    const parts = new Array<string>(idObj.parts.length);
+    for (let j = 0; j < idObj.parts.length; j += 1) {
+      parts[j] = expectStrRange(idObj.parts[j], 2, 6, "territorialIdentities.parts");
+    }
+    if (idObj.exactOn !== "conteggi") failIstatPensions("territorialIdentities.exactOn non valido");
+    const amountRounding = expectNonEmptyStr(idObj.amountRounding, "territorialIdentities.amountRounding");
+    const note = expectNonEmptyStr(idObj.note, "territorialIdentities.note");
+    identitiesOut[i] = { whole, parts, exactOn: "conteggi", amountRounding, note };
+  }
+
+  const tNotes = expectStrictObj(
+    root.territorialNotes,
+    ["nonGeographic", "overlapping", "partialCoverage"],
+    "territorialNotes",
+  );
+  if (!Array.isArray(tNotes.nonGeographic) || tNotes.nonGeographic.length !== 3) {
+    failIstatPensions("territorialNotes.nonGeographic non valido");
+  }
+  const nonGeoOut = new Array<string>(tNotes.nonGeographic.length);
+  for (let i = 0; i < tNotes.nonGeographic.length; i += 1) {
+    nonGeoOut[i] = expectStrRange(tNotes.nonGeographic[i], 2, 6, "territorialNotes.nonGeographic");
+  }
+  if (!tNotes.overlapping || typeof tNotes.overlapping !== "object" || Array.isArray(tNotes.overlapping)) {
+    failIstatPensions("territorialNotes.overlapping non valido");
+  }
+  const overlapping = tNotes.overlapping as Record<string, unknown>;
+  const overlappingOut: Record<string, string[]> = {};
+  for (const key in overlapping) {
+    if (!Object.hasOwn(overlapping, key)) continue;
+    const arr = overlapping[key];
+    if (!Array.isArray(arr)) failIstatPensions("territorialNotes.overlapping non valido");
+    const copy = new Array<string>(arr.length);
+    for (let j = 0; j < arr.length; j += 1) {
+      copy[j] = expectStrRange(arr[j], 2, 6, "territorialNotes.overlapping");
+    }
+    overlappingOut[key] = copy;
+  }
+  const partialCoverageNote = expectNonEmptyStr(tNotes.partialCoverage, "territorialNotes.partialCoverage");
+  const territorialNotesOut: IstatPensionsData["territorialNotes"] = {
+    nonGeographic: nonGeoOut,
+    overlapping: overlappingOut,
+    partialCoverage: partialCoverageNote,
+  };
+
+  const partialCoverageObj = expectStrictObj(
+    root.partialCoverage,
+    ["pensionBenefits", "pensioners"],
+    "partialCoverage",
+  );
+  const benefitsCoverage = expectPartialCoverageRecord(partialCoverageObj.pensionBenefits, "partialCoverage.pensionBenefits");
+  const pensionersCoverage = expectPartialCoverageRecord(partialCoverageObj.pensioners, "partialCoverage.pensioners");
+
+  const caveats = expectStrictObj(
+    root.caveats,
+    ["amounts", "invalidityOverlap", "nominal", "nonGeographic", "partialCoverage", "derivedMean"],
+    "caveats",
+  );
+  const caveatsOut: IstatPensionsData["caveats"] = {
+    amounts: expectNonEmptyStr(caveats.amounts, "caveats.amounts"),
+    invalidityOverlap: expectNonEmptyStr(caveats.invalidityOverlap, "caveats.invalidityOverlap"),
+    nominal: expectNonEmptyStr(caveats.nominal, "caveats.nominal"),
+    nonGeographic: expectNonEmptyStr(caveats.nonGeographic, "caveats.nonGeographic"),
+    partialCoverage: expectNonEmptyStr(caveats.partialCoverage, "caveats.partialCoverage"),
+    derivedMean: expectNonEmptyStr(caveats.derivedMean, "caveats.derivedMean"),
+  };
+
+  const pbObj = expectStrictObj(root.pensionBenefits, ["observations", "amountReconciliations"], "pensionBenefits");
+  if (!Array.isArray(pbObj.observations) || pbObj.observations.length !== 12224) {
+    failIstatPensions("pensionBenefits.observations: 12224 elementi attesi");
+  }
+  if (!Array.isArray(pbObj.amountReconciliations) || pbObj.amountReconciliations.length < 1) {
+    failIstatPensions("pensionBenefits.amountReconciliations: elenco non vuoto atteso");
+  }
+
+  const byCell = new Map<string, IstatPensionBenefitObservation>();
+  const allRows: IstatPensionBenefitObservation[] = [];
+  const pbObs = pbObj.observations as unknown[];
+  const pbObsOut: IstatPensionBenefitObservation[] = new Array(pbObs.length);
+  for (let i = 0; i < pbObs.length; i += 1) {
+    const rawRow = pbObs[i];
+    if (!rawRow || typeof rawRow !== "object" || Array.isArray(rawRow)) {
+      failIstatPensions("pensionBenefits.observations: oggetto atteso");
+    }
+    const r = rawRow as Record<string, unknown>;
+    if (ownKeyCount(r) !== 6) failIstatPensions("pensionBenefits.observations: chiavi inattese");
+    const territory = r.territory;
+    const year = r.year;
+    const pensionType = r.pensionType;
+    const pensionCount = r.pensionCount;
+    const grossAnnualThousandEuros = r.grossAnnualThousandEuros;
+    const grossAnnualMeanEuros = r.grossAnnualMeanEuros;
+    if (typeof territory !== "string" || territory.length < 2 || territory.length > 6) {
+      failIstatPensions("pensionBenefits.territory non valido");
+    }
+    if (!Number.isInteger(year) || (year as number) < 2012 || (year as number) > 2022) {
+      failIstatPensions("pensionBenefits.year non valido");
+    }
+    if (typeof pensionType !== "string" || !PENSION_CATEGORY_SET.has(pensionType)) {
+      failIstatPensions("pensionBenefits.pensionType non valido");
+    }
+    if (!Number.isInteger(pensionCount) || (pensionCount as number) <= 0) {
+      failIstatPensions("pensionBenefits.pensionCount non valido");
+    }
+    if (!Number.isInteger(grossAnnualThousandEuros) || (grossAnnualThousandEuros as number) < 0) {
+      failIstatPensions("pensionBenefits.grossAnnualThousandEuros non valido");
+    }
+    if (typeof grossAnnualMeanEuros !== "number" || !Number.isFinite(grossAnnualMeanEuros) || grossAnnualMeanEuros < 0) {
+      failIstatPensions("pensionBenefits.grossAnnualMeanEuros non valido");
+    }
+    const key = `${territory}|${year as number}|${pensionType}`;
+    if (byCell.has(key)) failIstatPensions(`Osservazione duplicata: ${key}`);
+    if (!territoryCodes.has(territory)) failIstatPensions(`Territorio fuori anagrafica: ${territory}`);
+    const span = benefitsCoverage[territory];
+    if (span !== undefined && ((year as number) < span[0] || (year as number) > span[1])) {
+      failIstatPensions(`${territory} fuori dalla copertura dichiarata nel ${year as number}`);
+    }
+    const expectedMean = ((grossAnnualThousandEuros as number) * 1000) / (pensionCount as number);
+    if (Math.abs(expectedMean - grossAnnualMeanEuros) > meanBound(pensionCount as number)) {
+      failIstatPensions("La media non riconcilia col totale oltre il limite di arrotondamento");
+    }
+    const typedRow: IstatPensionBenefitObservation = {
+      territory,
+      year: year as number,
+      pensionType: pensionType as IstatPensionCategory,
+      pensionCount: pensionCount as number,
+      grossAnnualThousandEuros: grossAnnualThousandEuros as number,
+      grossAnnualMeanEuros,
+    };
+    pbObsOut[i] = typedRow;
+    byCell.set(key, typedRow);
+    if (pensionType === "ALL") allRows.push(typedRow);
+  }
+
+  const reconciliationKeys = new Set<string>();
+  const recons = pbObj.amountReconciliations as unknown[];
+  const reconsOut: IstatPensionAmountReconciliation[] = new Array(recons.length);
+  for (let i = 0; i < recons.length; i += 1) {
+    const rawRec = recons[i];
+    if (!rawRec || typeof rawRec !== "object" || Array.isArray(rawRec)) {
+      failIstatPensions("amountReconciliations: oggetto atteso");
+    }
+    const r = rawRec as Record<string, unknown>;
+    if (ownKeyCount(r) !== 7) failIstatPensions("amountReconciliations: chiavi inattese");
+    const territory = expectStrRange(r.territory, 2, 6, "amountReconciliations.territory");
+    const year = r.year;
+    const categoryCount = r.categoryCount;
+    const totalCount = r.totalCount;
+    const categoryGross = r.categoryGrossAnnualThousandEuros;
+    const totalGross = r.totalGrossAnnualThousandEuros;
+    const delta = r.deltaThousandEuros;
+    if (!Number.isInteger(year) || (year as number) < 2012 || (year as number) > 2022) {
+      failIstatPensions("amountReconciliations.year non valido");
+    }
+    if (!Number.isInteger(categoryCount) || (categoryCount as number) <= 0) {
+      failIstatPensions("amountReconciliations.categoryCount non valido");
+    }
+    if (!Number.isInteger(totalCount) || (totalCount as number) <= 0) {
+      failIstatPensions("amountReconciliations.totalCount non valido");
+    }
+    if (!Number.isInteger(categoryGross) || (categoryGross as number) < 0) {
+      failIstatPensions("amountReconciliations.categoryGrossAnnualThousandEuros non valido");
+    }
+    if (!Number.isInteger(totalGross) || (totalGross as number) < 0) {
+      failIstatPensions("amountReconciliations.totalGrossAnnualThousandEuros non valido");
+    }
+    if (!Number.isInteger(delta)) failIstatPensions("amountReconciliations.deltaThousandEuros non valido");
+    const key = `${territory}|${year as number}`;
+    if (reconciliationKeys.has(key)) failIstatPensions(`Riconciliazione duplicata: ${key}`);
+    reconciliationKeys.add(key);
+    if (categoryCount !== totalCount) {
+      failIstatPensions("La somma delle categorie non coincide col totale pensioni");
+    }
+    if (Math.abs(delta as number) > 2) {
+      failIstatPensions("Delta importi oltre l'arrotondamento ammesso dalla fonte");
+    }
+    reconsOut[i] = {
+      territory,
+      year: year as number,
+      categoryCount: categoryCount as number,
+      totalCount: totalCount as number,
+      categoryGrossAnnualThousandEuros: categoryGross as number,
+      totalGrossAnnualThousandEuros: totalGross as number,
+      deltaThousandEuros: delta as number,
+    };
+    const total = byCell.get(`${key}|ALL`);
+    if (!total) continue;
+    let sumCount = 0;
+    let sumAmount = 0;
+    let complete = true;
+    for (let j = 0; j < NON_ALL_CATEGORIES.length; j += 1) {
+      const catRow = byCell.get(`${key}|${NON_ALL_CATEGORIES[j]!}`);
+      if (!catRow) {
+        complete = false;
+        break;
+      }
+      sumCount += catRow.pensionCount;
+      sumAmount += catRow.grossAnnualThousandEuros;
+    }
+    if (!complete) continue;
+    if (
+      categoryCount !== sumCount ||
+      categoryGross !== sumAmount ||
+      totalCount !== total.pensionCount ||
+      totalGross !== total.grossAnnualThousandEuros ||
+      delta !== total.grossAnnualThousandEuros - sumAmount
+    ) {
+      failIstatPensions("Riconciliazione non coerente con le righe");
+    }
+  }
+
+  let expectedReconCount = 0;
+  for (let i = 0; i < allRows.length; i += 1) {
+    const row = allRows[i]!;
+    const prefix = `${row.territory}|${row.year}`;
+    let hasAll = true;
+    for (let j = 0; j < NON_ALL_CATEGORIES.length; j += 1) {
+      if (!byCell.has(`${prefix}|${NON_ALL_CATEGORIES[j]!}`)) {
+        hasAll = false;
+        break;
+      }
+    }
+    if (hasAll) {
+      expectedReconCount += 1;
+      if (!reconciliationKeys.has(prefix)) {
+        failIstatPensions("Riconciliazioni incomplete o fuori perimetro");
+      }
+    }
+  }
+  if (reconciliationKeys.size !== expectedReconCount) {
+    failIstatPensions("Riconciliazioni incomplete o fuori perimetro");
+  }
+
+  for (let i = 0; i < identities.length; i += 1) {
+    const identity = identities[i]!;
+    const amountBound = Math.ceil((identity.parts.length + 1) / 2);
+    for (let y = 0; y < ISTAT_PENSION_YEARS.length; y += 1) {
+      const year = ISTAT_PENSION_YEARS[y]!;
+      const total = byCell.get(`${identity.whole}|${year}|ALL`);
+      if (!total) continue;
+      let sumCount = 0;
+      let sumAmount = 0;
+      for (let p = 0; p < identity.parts.length; p += 1) {
+        const piece = byCell.get(`${identity.parts[p]!}|${year}|ALL`);
+        if (!piece) failIstatPensions(`Identita ${identity.whole}: manca una parte nel ${year}`);
+        sumCount += piece.pensionCount;
+        sumAmount += piece.grossAnnualThousandEuros;
+      }
+      if (total.pensionCount !== sumCount) {
+        failIstatPensions(`Identita ${identity.whole} non esatta sui conteggi nel ${year}`);
+      }
+      const delta = Math.abs(total.grossAnnualThousandEuros - sumAmount);
+      if (delta > amountBound) {
+        failIstatPensions(`Identita ${identity.whole}: scarto ${delta} migliaia nel ${year}, oltre l'arrotondamento`);
+      }
+    }
+  }
+
+  const pObj = expectStrictObj(root.pensioners, ["observations"], "pensioners");
+  if (!Array.isArray(pObj.observations) || pObj.observations.length !== 1537) {
+    failIstatPensions("pensioners.observations: 1537 elementi attesi");
+  }
+  const pensionerKeys = new Set<string>();
+  const pObs = pObj.observations as unknown[];
+  const pObsOut: IstatPensionerObservation[] = new Array(pObs.length);
+  for (let i = 0; i < pObs.length; i += 1) {
+    const rawRow = pObs[i];
+    if (!rawRow || typeof rawRow !== "object" || Array.isArray(rawRow)) {
+      failIstatPensions("pensioners.observations: oggetto atteso");
+    }
+    const r = rawRow as Record<string, unknown>;
+    if (ownKeyCount(r) !== 6) failIstatPensions("pensioners.observations: chiavi inattese");
+    const territory = r.territory;
+    const year = r.year;
+    const pensionType = r.pensionType;
+    const pensionerCount = r.pensionerCount;
+    const grossAnnualThousandEuros = r.grossAnnualThousandEuros;
+    const grossAnnualMeanEuros = r.grossAnnualMeanEuros;
+    if (typeof territory !== "string" || territory.length < 2 || territory.length > 6) {
+      failIstatPensions("pensioners.territory non valido");
+    }
+    if (!Number.isInteger(year) || (year as number) < 2012 || (year as number) > 2022) {
+      failIstatPensions("pensioners.year non valido");
+    }
+    if (pensionType !== "ALL") failIstatPensions("pensioners.pensionType non valido");
+    if (!Number.isInteger(pensionerCount) || (pensionerCount as number) <= 0) {
+      failIstatPensions("pensioners.pensionerCount non valido");
+    }
+    if (!Number.isInteger(grossAnnualThousandEuros) || (grossAnnualThousandEuros as number) < 0) {
+      failIstatPensions("pensioners.grossAnnualThousandEuros non valido");
+    }
+    if (typeof grossAnnualMeanEuros !== "number" || !Number.isFinite(grossAnnualMeanEuros) || grossAnnualMeanEuros < 0) {
+      failIstatPensions("pensioners.grossAnnualMeanEuros non valido");
+    }
+    const key = `${territory}|${year as number}`;
+    if (pensionerKeys.has(key)) failIstatPensions(`Osservazione pensionati duplicata: ${key}`);
+    pensionerKeys.add(key);
+    if (!territoryCodes.has(territory)) failIstatPensions(`Territorio fuori anagrafica: ${territory}`);
+    const span = pensionersCoverage[territory];
+    if (span !== undefined && ((year as number) < span[0] || (year as number) > span[1])) {
+      failIstatPensions(`${territory} fuori dalla copertura dichiarata nel ${year as number}`);
+    }
+    const expectedMean = ((grossAnnualThousandEuros as number) * 1000) / (pensionerCount as number);
+    if (Math.abs(expectedMean - grossAnnualMeanEuros) > meanBound(pensionerCount as number)) {
+      failIstatPensions("La media pensionati non riconcilia oltre il limite di arrotondamento");
+    }
+    pObsOut[i] = {
+      territory,
+      year: year as number,
+      pensionType: "ALL",
+      pensionerCount: pensionerCount as number,
+      grossAnnualThousandEuros: grossAnnualThousandEuros as number,
+      grossAnnualMeanEuros,
+    };
+  }
+
+  return {
+    schemaVersion: 1,
+    datasetId: "istat-pensions",
+    period: { from: 2012, to: 2022 },
+    territories: territoriesOut,
+    territorialIdentities: identitiesOut,
+    territorialNotes: territorialNotesOut,
+    partialCoverage: {
+      pensionBenefits: benefitsCoverage,
+      pensioners: pensionersCoverage,
+    },
+    pensionBenefits: {
+      observations: pbObsOut,
+      amountReconciliations: reconsOut,
+    },
+    pensioners: {
+      observations: pObsOut,
+    },
+    caveats: caveatsOut,
+  };
+}
+
+export function validateIstatPensionsBundleFromDigest(
+  data: unknown,
+  bytes: number,
+  sha256: string,
+  metadata: unknown,
+): { data: IstatPensionsData; metadata: IstatPensionsMetadata } {
+  const validatedMetadata = validateIstatPensionsMetadata(metadata);
+  if (
+    bytes !== validatedMetadata.integrity.dataArtifact.bytes ||
+    sha256 !== validatedMetadata.integrity.dataArtifact.sha256
+  ) {
+    throw new z.ZodError([{
+      code: z.ZodIssueCode.custom,
+      path: ["integrity", "dataArtifact"],
+      message: "Binding byte/SHA-256 del data artifact non valido",
+    }]);
+  }
+  const validatedData = validateIstatPensionsSnapshotFast(data);
+  return { data: validatedData, metadata: validatedMetadata };
+}

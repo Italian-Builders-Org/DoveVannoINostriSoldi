@@ -1,6 +1,7 @@
 import "server-only";
 
-import dataArtifact from "@/data/generated/consip-ordini-2024-2026.data.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import metadataArtifact from "@/data/generated/consip-ordini-2024-2026.meta.json";
 import {
   validateConsipOrdiniBundle,
@@ -10,6 +11,10 @@ import {
   type ConsipOrdiniTotal,
 } from "@/lib/data/consip-ordini-contract";
 
+const dataArtifact = readJsonSnapshot(
+  join(process.cwd(), "src/data/generated/consip-ordini-2024-2026.data.json"),
+  2 * 1024 * 1024,
+);
 const validated = validateConsipOrdiniBundle(dataArtifact, metadataArtifact);
 
 export const consipOrdiniData: ConsipOrdiniData = validated.data;

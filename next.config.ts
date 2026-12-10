@@ -181,6 +181,7 @@ const entityProcurementRuntimeFiles = [
 
 const istatBesLavoroRuntimeFiles = [
   "src/data/generated/istat-bes-lavoro-2008-2024.data.json",
+  "scripts/etl/specs/istat-bes-lavoro-2008-2024.source.json",
 ];
 
 const euVatGapItalyRuntimeFiles = [
@@ -191,34 +192,56 @@ const euVatGapItalyRuntimeFiles = [
 
 const istatBesRelazioniRuntimeFiles = [
   "src/data/generated/istat-bes-relazioni-2011-2024.data.json",
+  "scripts/etl/specs/istat-bes-relazioni-2011-2024.source.json",
 ];
 
 const istatBesPoliticaRuntimeFiles = [
   "src/data/generated/istat-bes-politica-2004-2024.data.json",
+  "scripts/etl/specs/istat-bes-politica-2004-2024.source.json",
 ];
 
 const istatBesSicurezzaRuntimeFiles = [
   "src/data/generated/istat-bes-sicurezza-2004-2023.data.json",
+  "scripts/etl/specs/istat-bes-sicurezza-2004-2023.source.json",
 ];
 
 const istatBesPaesaggioRuntimeFiles = [
   "src/data/generated/istat-bes-paesaggio-2004-2023.data.json",
+  "scripts/etl/specs/istat-bes-paesaggio-2004-2023.source.json",
 ];
 
 const istatBesServiziRuntimeFiles = [
   "src/data/generated/istat-bes-servizi-2004-2024.data.json",
+  "scripts/etl/specs/istat-bes-servizi-2004-2024.source.json",
 ];
 
 const istatBesAmbienteRuntimeFiles = [
   "src/data/generated/istat-bes-ambiente-2004-2023.data.json",
+  "scripts/etl/specs/istat-bes-ambiente-2004-2023.source.json",
 ];
 
 const istatBesInnovazioneRuntimeFiles = [
   "src/data/generated/istat-bes-innovazione-2004-2023.data.json",
+  "scripts/etl/specs/istat-bes-innovazione-2004-2023.source.json",
+];
+
+const istatBesEconomicoRuntimeFiles = [
+  "src/data/generated/istat-bes-economico-2004-2024.data.json",
+];
+
+const istatBesSaluteRuntimeFiles = [
+  "src/data/generated/istat-bes-salute-2004-2024.data.json",
+  "scripts/etl/specs/istat-bes-salute-2004-2024.source.json",
+];
+
+const istatBesIstruzioneRuntimeFiles = [
+  "src/data/generated/istat-bes-istruzione-2004-2024.data.json",
+  "scripts/etl/specs/istat-bes-istruzione-2004-2024.source.json",
 ];
 
 const istatPovertaSogliaAssolutaRuntimeFiles = [
   "src/data/generated/istat-poverta-soglia-assoluta-2005-2024.data.json",
+  "scripts/etl/specs/istat-poverta-soglia-assoluta-2005-2024.source.json",
 ];
 
 const istatPovertaSogliaRelativaRuntimeFiles = [
@@ -270,7 +293,158 @@ const aifaSpesaConsumiRuntimeFiles = [
   "src/data/generated/aifa-spesa-consumi-2022-2025.data.json",
 ];
 // /governi and /governi/[id] are prerendered; these routes read the page snapshot per request.
-const governmentScorecardPageRuntimeFiles = ["src/data/generated/government-scorecard-page.json"];
+const governmentScorecardPageRuntimeFiles = [
+  "src/data/generated/government-scorecard-page.json",
+  "src/data/generated/government-scorecard.json",
+];
+
+const mefIrpefRuntimeFiles = [
+  "src/data/generated/mef-irpef-2024.data.json",
+  "src/data/generated/mef-irpef-2024.meta.json",
+  "src/data/generated/istat-municipality-geography.json",
+];
+const mefIrpefDettaglioRuntimeFiles = [
+  "src/data/generated/mef-irpef-dettaglio-2017-2025.data.json",
+  "src/data/generated/mef-irpef-dettaglio-2017-2025.meta.json",
+  "scripts/etl/specs/mef-irpef-dettaglio-2017-2025.source.json",
+];
+const mefIvaRuntimeFiles = [
+  "src/data/generated/mef-iva-2024-2025.data.json",
+  "scripts/etl/specs/mef-iva-2024-2025.source.json",
+];
+const mefTaxGapNazionaleRuntimeFiles = ["src/data/generated/mef-tax-gap-nazionale.data.json"];
+const eurostatTaxagRuntimeFiles = ["src/data/generated/eurostat-taxag-2014-2025.data.json"];
+const eurostatCofogRuntimeFiles = ["src/data/generated/eurostat-cofog-2014-2024.data.json"];
+const eurostatGovMainRuntimeFiles = ["src/data/generated/eurostat-gov-main-1995-2025.data.json"];
+const istatCofogRuntimeFiles = ["src/data/generated/istat-cofog-1995-2023.data.json"];
+const istatEpeaRuntimeFiles = ["src/data/generated/istat-epea-2016-2022.data.json"];
+const istatPermessiCostruireRuntimeFiles = ["src/data/generated/istat-permessi-costruire-2015-2025.data.json"];
+const istatPovertaAssolutaRuntimeFiles = ["src/data/generated/istat-poverta-assoluta-2014-2024.data.json"];
+const istatPovertaRelativaRuntimeFiles = ["src/data/generated/istat-poverta-relativa-2014-2024.data.json"];
+const consipOrdiniRuntimeFiles = ["src/data/generated/consip-ordini-2024-2026.data.json"];
+const consulentiRegionaliRuntimeFiles = ["src/data/generated/consulenti-regionali.json"];
+const cptRegionalFiscalRuntimeFiles = [
+  "src/data/generated/cpt-regional-fiscal.json",
+  "src/data/generated/istat-municipality-geography.json",
+];
+const publicDebtRuntimeFiles = ["src/data/generated/public-debt.json"];
+const parliamentRuntimeFiles = ["src/data/generated/parliament-overview.json"];
+const ssnCceRuntimeFiles = ["src/data/generated/ssn-cce-2024.json"];
+const budgetLawRuntimeFiles = ["src/data/generated/openbdap-budget-law-missions.json"];
+const companyAtlasRuntimeFiles = ["src/data/generated/company-atlas-snapshot.json"];
+const educationAtlasRuntimeFiles = ["src/data/generated/education-atlas-snapshot.json"];
+const istatTurnoverRuntimeFiles = ["src/data/generated/istat-enterprise-turnover-2024.json"];
+const openCivitas2018RuntimeFiles = ["src/data/generated/opencivitas-2018.json"];
+const openCivitas2019RuntimeFiles = ["src/data/generated/opencivitas-2019.json"];
+const openCivitas2021RuntimeFiles = ["src/data/generated/opencivitas-2021.json"];
+const openCivitas2022RuntimeFiles = ["src/data/generated/opencivitas-2022.json"];
+const openCivitas2021AmministrazioneRuntimeFiles = ["src/data/generated/opencivitas-2021-amministrazione.json"];
+const openCivitas2021IstruzioneRuntimeFiles = ["src/data/generated/opencivitas-2021-istruzione.json"];
+const openCivitas2021PoliziaRuntimeFiles = ["src/data/generated/opencivitas-2021-polizia.json"];
+const openCivitas2021RifiutiRuntimeFiles = ["src/data/generated/opencivitas-2021-rifiuti.json"];
+const openCivitas2021SocialeAsiliRuntimeFiles = ["src/data/generated/opencivitas-2021-sociale-asili.json"];
+const openCivitas2021ViabilitaRuntimeFiles = ["src/data/generated/opencivitas-2021-viabilita.json"];
+const openCivitas2022AmministrazioneRuntimeFiles = ["src/data/generated/opencivitas-2022-amministrazione.json"];
+const openCivitas2022IstruzioneRuntimeFiles = ["src/data/generated/opencivitas-2022-istruzione.json"];
+const openCivitas2022PoliziaRuntimeFiles = ["src/data/generated/opencivitas-2022-polizia.json"];
+const openCivitas2022RifiutiRuntimeFiles = ["src/data/generated/opencivitas-2022-rifiuti.json"];
+const openCivitas2022SocialeAsiliRuntimeFiles = ["src/data/generated/opencivitas-2022-sociale-asili.json"];
+const openCivitas2022ViabilitaRuntimeFiles = ["src/data/generated/opencivitas-2022-viabilita.json"];
+const siopeMunicipalSummaryRuntimeFiles = [
+  "src/data/generated/siope-municipal.json",
+  "src/data/generated/siope-municipal-2025.json",
+  "src/data/generated/siope-municipal-2024.json",
+];
+const siopeMunicipalRuntimeFiles = [
+  ...siopeMunicipalSummaryRuntimeFiles,
+  "src/data/generated/siope-municipal-detail.json",
+  "src/data/generated/siope-municipal-detail-2025.json",
+  "src/data/generated/siope-municipal-detail-2024.json",
+  "src/data/generated/istat-municipality-geography.json",
+];
+const municipalityGeographyRuntimeFiles = ["src/data/generated/istat-municipality-geography.json"];
+const rgsConsultingRuntimeFiles = ["src/data/generated/rgs-consulting-payments-2024-2025.json"];
+const rgsMinistriesRuntimeFiles = ["src/data/generated/rgs-ministries-2025.data.json"];
+const rgsTerritorialRuntimeFiles = ["src/data/generated/rgs-state-budget-territorial-2023.json"];
+const istatRegionsRuntimeFiles = ["src/data/generated/istat-regions-2024.data.json"];
+const masafLogisticaRuntimeFiles = ["src/data/generated/masaf-logistica-mercati.data.json"];
+const indirePnrrAssignmentsRuntimeFiles = ["src/data/generated/indire-pnrr-assignments.json"];
+const luminarieNataleRuntimeFiles = ["src/content/studies/luminarie-natale-2025.json"];
+const documentiDeclassificatiRuntimeFiles = ["src/data/generated/documenti-declassificati.json"];
+const adeImmobiliEditorialRuntimeFiles = ["src/data/editorial-snapshots/ade-immobili.json"];
+const mantovaOfficesRuntimeFiles = ["src/data/generated/mantova-offices.json"];
+const siopeReceiptsRuntimeFiles = [
+  "src/data/generated/siope-municipal-receipts-2026.json",
+  "src/data/generated/siope-municipal-receipts-detail-2026.json",
+  "src/data/generated/siope-municipal-receipts-2025.json",
+  "src/data/generated/siope-municipal-receipts-detail-2025.json",
+  "src/data/generated/siope-municipal-receipts-2024.json",
+  "src/data/generated/siope-municipal-receipts-detail-2024.json",
+];
+const siopeNonMunicipalRuntimeFiles = [
+  "src/data/generated/siope-nonmunicipal-detail.json",
+  "data/source-ledger/dataset-proof.json",
+  "src/data/generated/integrated/catalog.json",
+];
+const politiciRuntimeFiles = [
+  "src/data/generated/politici-camera-xix.json",
+  "src/data/generated/politici-senato-xix.json",
+  "src/data/generated/governo-meloni.json",
+  "src/data/generated/presidente-repubblica.json",
+  "src/data/generated/ritratti-liberi.json",
+  "src/data/generated/camera-partecipazione-voto.json",
+  "src/data/generated/camera-atti-voti-xix.json",
+  "src/data/generated/senato-atti-voti-xix.json",
+  "src/data/generated/parlamento-mandati-xix.json",
+  "src/data/politici-confronti-curati.json",
+  "src/data/generated/parlamento-giudiziario-xix.json",
+];
+const mcpMigratedSnapshotRuntimeFiles = [
+  ...istatBesEconomicoRuntimeFiles,
+  ...istatBesSaluteRuntimeFiles,
+  ...istatBesIstruzioneRuntimeFiles,
+  ...mefIrpefRuntimeFiles,
+  ...mefIrpefDettaglioRuntimeFiles,
+  ...mefIvaRuntimeFiles,
+  ...mefTaxGapNazionaleRuntimeFiles,
+  ...eurostatTaxagRuntimeFiles,
+  ...eurostatCofogRuntimeFiles,
+  ...eurostatGovMainRuntimeFiles,
+  ...istatCofogRuntimeFiles,
+  ...istatEpeaRuntimeFiles,
+  ...istatPermessiCostruireRuntimeFiles,
+  ...istatPovertaAssolutaRuntimeFiles,
+  ...istatPovertaRelativaRuntimeFiles,
+  ...consipOrdiniRuntimeFiles,
+  ...consulentiRegionaliRuntimeFiles,
+  ...cptRegionalFiscalRuntimeFiles,
+  ...publicDebtRuntimeFiles,
+  ...parliamentRuntimeFiles,
+  ...ssnCceRuntimeFiles,
+  ...budgetLawRuntimeFiles,
+  ...companyAtlasRuntimeFiles,
+  ...educationAtlasRuntimeFiles,
+  ...istatTurnoverRuntimeFiles,
+  ...openCivitas2018RuntimeFiles,
+  ...openCivitas2019RuntimeFiles,
+  ...openCivitas2021RuntimeFiles,
+  ...openCivitas2022RuntimeFiles,
+  ...openCivitas2021AmministrazioneRuntimeFiles,
+  ...openCivitas2021IstruzioneRuntimeFiles,
+  ...openCivitas2021PoliziaRuntimeFiles,
+  ...openCivitas2021RifiutiRuntimeFiles,
+  ...openCivitas2021SocialeAsiliRuntimeFiles,
+  ...openCivitas2021ViabilitaRuntimeFiles,
+  ...openCivitas2022AmministrazioneRuntimeFiles,
+  ...openCivitas2022IstruzioneRuntimeFiles,
+  ...openCivitas2022PoliziaRuntimeFiles,
+  ...openCivitas2022RifiutiRuntimeFiles,
+  ...openCivitas2022SocialeAsiliRuntimeFiles,
+  ...openCivitas2022ViabilitaRuntimeFiles,
+  ...siopeMunicipalRuntimeFiles,
+  ...siopeReceiptsRuntimeFiles,
+  ...siopeNonMunicipalRuntimeFiles,
+];
 
 // Keep this policy observational until browser and production checks show it
 // can be enforced safely. Next.js and Analytics currently need inline
@@ -443,7 +617,15 @@ const nextConfig: NextConfig = {
     ],
   },
   outputFileTracingIncludes: {
-    "/snapshot-pages/enti/*/*": entityProcurementRuntimeFiles,
+    "/app!(/**)": [
+      ...companyAtlasRuntimeFiles,
+      ...educationAtlasRuntimeFiles,
+      ...eurostatCofogRuntimeFiles,
+      ...budgetLawRuntimeFiles,
+      ...parliamentRuntimeFiles,
+      ...siopeMunicipalSummaryRuntimeFiles,
+    ],
+    "/snapshot-pages/enti/*/*": [...entityProcurementRuntimeFiles, ...siopeMunicipalRuntimeFiles],
     "/snapshot-pages/operatori/*": [
       archiveBuild ? "src/data/generated/anac-operator-history/manifest.json" : "src/data/generated/anac-operator-history/*",
       "src/data/generated/anac-operator-awards-index/meta.json",
@@ -457,19 +639,104 @@ const nextConfig: NextConfig = {
     ],
     "/coesione": childcareRuntimeFiles,
     "/coesione/asili": childcareRuntimeFiles,
-    "/progetti/*": childcareRuntimeFiles,
+    "/app/coesione/logistica-mercati!(/**)": masafLogisticaRuntimeFiles,
+    "/progetti/*": [...childcareRuntimeFiles, ...masafLogisticaRuntimeFiles],
     "/api/pnrr/asili": childcareRuntimeFiles,
-    "/app/api/enti/\\[codice\\]!(/**)": [...childcareRuntimeFiles, ...municipalityProfileRuntimeFiles],
+    "/app/api/enti/\\[codice\\]!(/**)": [
+      ...childcareRuntimeFiles,
+      ...municipalityProfileRuntimeFiles,
+      ...siopeMunicipalRuntimeFiles,
+      ...mefIrpefRuntimeFiles,
+      ...openCivitas2022RuntimeFiles,
+    ],
+    "/app/api/fonti/stato!(/**)": ssnCceRuntimeFiles,
+    "/app/fonti/stato!(/**)": ssnCceRuntimeFiles,
+    "/app/api/patrimonio/punti!(/**)": mefIrpefRuntimeFiles,
+    "/app/patrimonio!(/**)": mefIrpefRuntimeFiles,
+    "/app/api/search!(/**)": siopeMunicipalRuntimeFiles,
+    "/app/cerca!(/**)": siopeMunicipalRuntimeFiles,
+    "/app/dvns-index!(/**)": siopeMunicipalRuntimeFiles,
+    "/app/api/spese/sanita/storico!(/**)": ssnCceRuntimeFiles,
+    "/app/spese/sanita/storico!(/**)": ssnCceRuntimeFiles,
+    "/app/busta-paga!(/**)": [...mefIrpefRuntimeFiles, ...budgetLawRuntimeFiles],
+    "/app/controlli!(/**)": openCivitas2022RuntimeFiles,
+    "/app/controlli/sintesi!(/**)": [
+      ...openCivitas2022RuntimeFiles,
+      ...publicDebtRuntimeFiles,
+      ...rgsConsultingRuntimeFiles,
+      ...ssnCceRuntimeFiles,
+    ],
+    "/app/debito!(/**)": publicDebtRuntimeFiles,
+    "/app/documenti!(/**)": documentiDeclassificatiRuntimeFiles,
+    "/app/documenti/\\[id\\]!(/**)": documentiDeclassificatiRuntimeFiles,
+    "/app/edilizia!(/**)": istatPermessiCostruireRuntimeFiles,
+    "/app/entrate!(/**)": [...siopeMunicipalRuntimeFiles, ...siopeReceiptsRuntimeFiles],
+    "/app/incarichi/territori!(/**)": consulentiRegionaliRuntimeFiles,
+    "/app/istruzione/universita-ricerca!(/**)": budgetLawRuntimeFiles,
+    "/app/manovra!(/**)": budgetLawRuntimeFiles,
+    "/app/ministeri!(/**)": rgsMinistriesRuntimeFiles,
+    "/app/parlamento!(/**)": parliamentRuntimeFiles,
+    "/app/parlamento/indennita!(/**)": istatBesEconomicoRuntimeFiles,
+    "/app/pnrr/incarichi!(/**)": indirePnrrAssignmentsRuntimeFiles,
+    "/app/regioni!(/**)": istatRegionsRuntimeFiles,
+    "/app/spese!(/**)": siopeMunicipalSummaryRuntimeFiles,
+    "/app/spese/ambiente!(/**)": istatEpeaRuntimeFiles,
+    "/app/spese/consulenze!(/**)": rgsConsultingRuntimeFiles,
+    "/app/spese/cultura!(/**)": [...eurostatCofogRuntimeFiles, ...budgetLawRuntimeFiles],
+    "/app/spese/difesa!(/**)": [...eurostatCofogRuntimeFiles, ...budgetLawRuntimeFiles],
+    "/app/spese/legge-di-bilancio!(/**)": budgetLawRuntimeFiles,
+    "/app/spese/luminarie-natale!(/**)": luminarieNataleRuntimeFiles,
+    "/app/spese/panoramica!(/**)": [
+      ...eurostatCofogRuntimeFiles,
+      ...budgetLawRuntimeFiles,
+      ...siopeMunicipalSummaryRuntimeFiles,
+    ],
+    "/app/spese/sanita!(/**)": [...eurostatCofogRuntimeFiles, ...ssnCceRuntimeFiles],
+    "/app/spese/servizi-generali!(/**)": [...eurostatCofogRuntimeFiles, ...publicDebtRuntimeFiles],
+    "/app/spese/sicurezza!(/**)": eurostatCofogRuntimeFiles,
+    "/app/spese/sport!(/**)": [...budgetLawRuntimeFiles, ...rgsMinistriesRuntimeFiles],
+    "/app/spese/territoriale!(/**)": rgsTerritorialRuntimeFiles,
+    "/app/studi/bilancio-stato-2025!(/**)": eurostatCofogRuntimeFiles,
+    "/app/territori!(/**)": siopeMunicipalRuntimeFiles,
+    "/app/territori/confronto!(/**)": [...municipalityGeographyRuntimeFiles, ...openCivitas2022RuntimeFiles],
+    "/app/territori/fisco!(/**)": cptRegionalFiscalRuntimeFiles,
+    "/app/territori/irpef!(/**)": mefIrpefRuntimeFiles,
     "/api/lavoro/naspi": naspiRuntimeFiles,
     "/api/famiglia/assegno-unico": assegnoUnicoRuntimeFiles,
     "/api/lavoro/integrazioni-salariali": integrazioniSalarialiRuntimeFiles,
     "/api/lavoro/cig-fondi-solidarieta": cigFondiSolidarietaRuntimeFiles,
     "/api/lavoro/vigilanza-inl": inlVigilanzaRuntimeFiles,
     "/api/spese/sanita/farmaci": aifaSpesaConsumiRuntimeFiles,
+    "/app/governi!(/**)": governmentScorecardPageRuntimeFiles,
+    "/app/governi/\\[id\\]!(/**)": governmentScorecardPageRuntimeFiles,
+    "/app/governi/domande!(/**)": governmentScorecardPageRuntimeFiles,
     "/governi/confronta": governmentScorecardPageRuntimeFiles,
     "/api/governi/dati": governmentScorecardPageRuntimeFiles,
     "/api/governi/dati/\\[download\\]": governmentScorecardPageRuntimeFiles,
-    "/esplora/serie": governmentScorecardPageRuntimeFiles,
+    "/esplora/serie": [...governmentScorecardPageRuntimeFiles, ...eurostatCofogRuntimeFiles],
+    "/app/fonti!(/**)": [
+      ...istatPovertaSogliaAssolutaRuntimeFiles,
+      ...mefIrpefDettaglioRuntimeFiles,
+      ...mefIvaRuntimeFiles,
+      ...consipOrdiniRuntimeFiles,
+      ...cptRegionalFiscalRuntimeFiles,
+      ...eurostatCofogRuntimeFiles,
+      ...eurostatGovMainRuntimeFiles,
+      ...eurostatTaxagRuntimeFiles,
+      ...governmentScorecardPageRuntimeFiles,
+      ...istatBesEconomicoRuntimeFiles,
+      ...istatCofogRuntimeFiles,
+      ...istatEpeaRuntimeFiles,
+      ...istatPermessiCostruireRuntimeFiles,
+      ...istatPovertaAssolutaRuntimeFiles,
+      ...istatPovertaRelativaRuntimeFiles,
+      ...mefTaxGapNazionaleRuntimeFiles,
+      ...openCivitas2022RuntimeFiles,
+      ...parliamentRuntimeFiles,
+      ...publicDebtRuntimeFiles,
+      ...siopeMunicipalRuntimeFiles,
+      ...siopeReceiptsRuntimeFiles,
+    ],
     "/fonti": [
       ...naspiRuntimeFiles,
       ...assegnoUnicoRuntimeFiles,
@@ -484,12 +751,63 @@ const nextConfig: NextConfig = {
     "/api/spese/opencivitas-2015": openCivitas2015RuntimeFiles,
     "/api/spese/opencivitas-2016": openCivitas2016RuntimeFiles,
     "/api/spese/opencivitas-2017": openCivitas2017RuntimeFiles,
+    "/api/spese/opencivitas-2018": openCivitas2018RuntimeFiles,
+    "/app/api/spese/opencivitas-2019!(/**)": openCivitas2019RuntimeFiles,
     "/api/spese/opencivitas-2019-amministrazione": openCivitas2019AmministrazioneRuntimeFiles,
     "/api/spese/opencivitas-2019-istruzione": openCivitas2019IstruzioneRuntimeFiles,
     "/api/spese/opencivitas-2019-polizia": openCivitas2019PoliziaRuntimeFiles,
     "/api/spese/opencivitas-2019-rifiuti": openCivitas2019RifiutiRuntimeFiles,
     "/api/spese/opencivitas-2019-sociale-asili": openCivitas2019SocialeAsiliRuntimeFiles,
     "/api/spese/opencivitas-2019-viabilita": openCivitas2019ViabilitaRuntimeFiles,
+    "/app/api/spese/opencivitas-2021!(/**)": openCivitas2021RuntimeFiles,
+    "/api/spese/opencivitas-2021-amministrazione": openCivitas2021AmministrazioneRuntimeFiles,
+    "/api/spese/opencivitas-2021-istruzione": openCivitas2021IstruzioneRuntimeFiles,
+    "/api/spese/opencivitas-2021-polizia": openCivitas2021PoliziaRuntimeFiles,
+    "/api/spese/opencivitas-2021-rifiuti": openCivitas2021RifiutiRuntimeFiles,
+    "/api/spese/opencivitas-2021-sociale-asili": openCivitas2021SocialeAsiliRuntimeFiles,
+    "/api/spese/opencivitas-2021-viabilita": openCivitas2021ViabilitaRuntimeFiles,
+    "/api/spese/opencivitas-2022-amministrazione": openCivitas2022AmministrazioneRuntimeFiles,
+    "/api/spese/opencivitas-2022-istruzione": openCivitas2022IstruzioneRuntimeFiles,
+    "/api/spese/opencivitas-2022-polizia": openCivitas2022PoliziaRuntimeFiles,
+    "/api/spese/opencivitas-2022-rifiuti": openCivitas2022RifiutiRuntimeFiles,
+    "/api/spese/opencivitas-2022-sociale-asili": openCivitas2022SocialeAsiliRuntimeFiles,
+    "/api/spese/opencivitas-2022-viabilita": openCivitas2022ViabilitaRuntimeFiles,
+    "/app/api/spese/comuni!(/**)": [...siopeMunicipalRuntimeFiles, ...openCivitas2022RuntimeFiles],
+    "/api/spese/comuni/distribuzione": siopeMunicipalRuntimeFiles,
+    "/api/spese/comuni/fabbisogni": openCivitas2022RuntimeFiles,
+    "/api/entrate/comuni": [...siopeMunicipalRuntimeFiles, ...siopeReceiptsRuntimeFiles],
+    "/api/controlli/spesa-comuni": openCivitas2022RuntimeFiles,
+    "/api/comuni/search": siopeMunicipalRuntimeFiles,
+    "/api/dvns-index/punto": siopeMunicipalRuntimeFiles,
+    "/api/debito": publicDebtRuntimeFiles,
+    "/api/documenti": ["src/data/generated/documenti-declassificati.json"],
+    "/api/edilizia/permessi-costruire": istatPermessiCostruireRuntimeFiles,
+    "/api/appalti/consip": consipOrdiniRuntimeFiles,
+    "/api/finanza-pubblica/conti-pa": eurostatGovMainRuntimeFiles,
+    "/api/incarichi/territori": consulentiRegionaliRuntimeFiles,
+    "/api/parlamento": parliamentRuntimeFiles,
+    "/api/spese/cofog": eurostatCofogRuntimeFiles,
+    "/api/spese/istat-cofog": istatCofogRuntimeFiles,
+    "/api/spese/istat-epea": istatEpeaRuntimeFiles,
+    "/api/spese/poverta-assoluta": istatPovertaAssolutaRuntimeFiles,
+    "/api/spese/poverta-relativa": istatPovertaRelativaRuntimeFiles,
+    "/app/api/spese/sanita!(/**)": ssnCceRuntimeFiles,
+    "/api/spese/stato/legge-bilancio": budgetLawRuntimeFiles,
+    "/api/territori/bes-economico": istatBesEconomicoRuntimeFiles,
+    "/api/territori/bes-salute": istatBesSaluteRuntimeFiles,
+    "/api/territori/bes-istruzione": istatBesIstruzioneRuntimeFiles,
+    "/api/territori/fisco": cptRegionalFiscalRuntimeFiles,
+    "/app/api/territori/irpef!(/**)": mefIrpefRuntimeFiles,
+    "/api/territori/irpef-dettaglio": mefIrpefDettaglioRuntimeFiles,
+    "/api/tributi/iva": mefIvaRuntimeFiles,
+    "/api/tributi/tax-gap": mefTaxGapNazionaleRuntimeFiles,
+    "/api/tributi/taxag": eurostatTaxagRuntimeFiles,
+    "/api/politici/**": politiciRuntimeFiles,
+    "/app/politici!(/**)": politiciRuntimeFiles,
+    "/app/politici/foto/\\[id\\]!(/**)": politiciRuntimeFiles,
+    "/politici/europa": ["src/data/generated/politici-eurodeputati-it.json"],
+    "/imprese": [...companyAtlasRuntimeFiles, ...istatTurnoverRuntimeFiles],
+    "/istruzione": educationAtlasRuntimeFiles,
 
     // Hub reads summary/search via static imports; do not use a parent include here
     // or detail routes inherit search.json into their serverless bundle.
@@ -504,7 +822,17 @@ const nextConfig: NextConfig = {
     "/app/personale-pa/conto-annuale/\\[codice\\]": occupationDetailRuntimeFiles,
     "/app/snapshot-pages/personale-pa/conto-annuale": occupationHubRuntimeFiles,
     "/app/snapshot-pages/personale-pa/conto-annuale/\\[codice\\]": occupationDetailRuntimeFiles,
-    "/app/enti/\\[codice\\]!(/**)": [...childcareRuntimeFiles, ...municipalityProfileRuntimeFiles],
+    "/app/enti!(/**)": [...siopeMunicipalSummaryRuntimeFiles, ...siopeNonMunicipalRuntimeFiles],
+    "/app/enti/\\[codice\\]!(/**)": [
+      ...childcareRuntimeFiles,
+      ...municipalityProfileRuntimeFiles,
+      ...siopeMunicipalRuntimeFiles,
+      ...siopeReceiptsRuntimeFiles,
+      ...siopeNonMunicipalRuntimeFiles,
+      ...mefIrpefRuntimeFiles,
+      ...openCivitas2022RuntimeFiles,
+      ...mantovaOfficesRuntimeFiles,
+    ],
     // /comuni opens ANAC shards by IPA hash; without an include Vercel omits them
     // and the dossier surfaces "shard assente" for large cities such as Roma.
     "/comuni": [
@@ -517,12 +845,34 @@ const nextConfig: NextConfig = {
       "src/data/generated/mim-school-services-municipal.json",
       ...childcareRuntimeFiles,
     ],
+    "/app/comuni!(/**)": [
+      ...siopeMunicipalRuntimeFiles,
+      ...siopeReceiptsRuntimeFiles,
+      ...mefIrpefRuntimeFiles,
+      ...openCivitas2022RuntimeFiles,
+    ],
+    "/app/comuni/confronta!(/**)": [
+      ...siopeMunicipalRuntimeFiles,
+      ...siopeReceiptsRuntimeFiles,
+      ...mefIrpefRuntimeFiles,
+      ...openCivitas2022RuntimeFiles,
+      ...openCivitas2022AmministrazioneRuntimeFiles,
+      ...openCivitas2022IstruzioneRuntimeFiles,
+      ...openCivitas2022PoliziaRuntimeFiles,
+      ...openCivitas2022RifiutiRuntimeFiles,
+      ...openCivitas2022SocialeAsiliRuntimeFiles,
+      ...openCivitas2022ViabilitaRuntimeFiles,
+    ],
     "/snapshot-pages/comuni/*": [
       ...entityProcurementRuntimeFiles,
       "src/data/generated/mim-school-services-municipal.json",
       ...childcareRuntimeFiles,
+      ...siopeMunicipalRuntimeFiles,
+      ...siopeReceiptsRuntimeFiles,
+      ...mefIrpefRuntimeFiles,
+      ...openCivitas2022RuntimeFiles,
     ],
-    "/enti/*/appalti": entityProcurementRuntimeFiles,
+    "/enti/*/appalti": [...entityProcurementRuntimeFiles, ...siopeMunicipalRuntimeFiles],
     "/enti/*/appalti/confronti": [
       "src/data/generated/anac-procurement-peers/*",
       "scripts/etl/specs/anac-procurement-peers.source.json",
@@ -555,11 +905,47 @@ const nextConfig: NextConfig = {
     "/analisi/immobili-italia-2026": [
       "src/data/generated/ade-immobili-italia-2026.data.json",
       "src/data/generated/ade-immobili-italia-2026.meta.json",
+      ...adeImmobiliEditorialRuntimeFiles,
     ],
     "/poverta": [
       ...istatPovertaSogliaAssolutaRuntimeFiles,
       ...istatPovertaSogliaRelativaRuntimeFiles,
+      ...istatPovertaAssolutaRuntimeFiles,
+      ...istatPovertaRelativaRuntimeFiles,
       ...eurostatAropeRuntimeFiles,
+    ],
+    "/app/api/assistant!(/**)": [
+      ...istatBesLavoroRuntimeFiles,
+      ...euVatGapItalyRuntimeFiles,
+      ...istatBesRelazioniRuntimeFiles,
+      ...istatBesPoliticaRuntimeFiles,
+      ...istatBesSicurezzaRuntimeFiles,
+      ...istatBesPaesaggioRuntimeFiles,
+      ...istatBesServiziRuntimeFiles,
+      ...istatBesAmbienteRuntimeFiles,
+      ...istatBesInnovazioneRuntimeFiles,
+      ...istatPovertaSogliaAssolutaRuntimeFiles,
+      ...istatPovertaSogliaRelativaRuntimeFiles,
+      ...istatPovertaRegioniRuntimeFiles,
+      ...eurostatAropeRuntimeFiles,
+      ...childcareRuntimeFiles,
+      ...naspiRuntimeFiles,
+      ...assegnoUnicoRuntimeFiles,
+      ...integrazioniSalarialiRuntimeFiles,
+      ...cigFondiSolidarietaRuntimeFiles,
+      ...inlVigilanzaRuntimeFiles,
+      ...aifaSpesaConsumiRuntimeFiles,
+      ...pensionsRuntimeFiles,
+      ...openCivitas2015RuntimeFiles,
+      ...openCivitas2016RuntimeFiles,
+      ...openCivitas2017RuntimeFiles,
+      ...openCivitas2019AmministrazioneRuntimeFiles,
+      ...openCivitas2019IstruzioneRuntimeFiles,
+      ...openCivitas2019PoliziaRuntimeFiles,
+      ...openCivitas2019RifiutiRuntimeFiles,
+      ...openCivitas2019SocialeAsiliRuntimeFiles,
+      ...openCivitas2019ViabilitaRuntimeFiles,
+      ...mcpMigratedSnapshotRuntimeFiles,
     ],
     "/api/assistant/chat": [
       ...istatBesLavoroRuntimeFiles,
@@ -592,6 +978,40 @@ const nextConfig: NextConfig = {
       ...openCivitas2019RifiutiRuntimeFiles,
       ...openCivitas2019SocialeAsiliRuntimeFiles,
       ...openCivitas2019ViabilitaRuntimeFiles,
+      ...mcpMigratedSnapshotRuntimeFiles,
+    ],
+    "/api/boards/tile-data": [
+      ...istatBesLavoroRuntimeFiles,
+      ...euVatGapItalyRuntimeFiles,
+      ...istatBesRelazioniRuntimeFiles,
+      ...istatBesPoliticaRuntimeFiles,
+      ...istatBesSicurezzaRuntimeFiles,
+      ...istatBesPaesaggioRuntimeFiles,
+      ...istatBesServiziRuntimeFiles,
+      ...istatBesAmbienteRuntimeFiles,
+      ...istatBesInnovazioneRuntimeFiles,
+      ...istatPovertaSogliaAssolutaRuntimeFiles,
+      ...istatPovertaSogliaRelativaRuntimeFiles,
+      ...istatPovertaRegioniRuntimeFiles,
+      ...eurostatAropeRuntimeFiles,
+      ...childcareRuntimeFiles,
+      ...naspiRuntimeFiles,
+      ...assegnoUnicoRuntimeFiles,
+      ...integrazioniSalarialiRuntimeFiles,
+      ...cigFondiSolidarietaRuntimeFiles,
+      ...inlVigilanzaRuntimeFiles,
+      ...aifaSpesaConsumiRuntimeFiles,
+      ...pensionsRuntimeFiles,
+      ...openCivitas2015RuntimeFiles,
+      ...openCivitas2016RuntimeFiles,
+      ...openCivitas2017RuntimeFiles,
+      ...openCivitas2019AmministrazioneRuntimeFiles,
+      ...openCivitas2019IstruzioneRuntimeFiles,
+      ...openCivitas2019PoliziaRuntimeFiles,
+      ...openCivitas2019RifiutiRuntimeFiles,
+      ...openCivitas2019SocialeAsiliRuntimeFiles,
+      ...openCivitas2019ViabilitaRuntimeFiles,
+      ...mcpMigratedSnapshotRuntimeFiles,
     ],
     "/api/mcp": [
       ...integratedSourceRuntimeFilesWithoutRows,
@@ -626,6 +1046,7 @@ const nextConfig: NextConfig = {
       ...openCivitas2019RifiutiRuntimeFiles,
       ...openCivitas2019SocialeAsiliRuntimeFiles,
       ...openCivitas2019ViabilitaRuntimeFiles,
+      ...mcpMigratedSnapshotRuntimeFiles,
     ],
   },
 };

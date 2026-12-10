@@ -1,9 +1,10 @@
+import { join } from "node:path";
 import { z } from "zod";
 
+import { readCachedJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import sourceSpec from "../../scripts/etl/specs/government-scorecard.source.json";
 import pageSpec from "../../scripts/etl/specs/government-scorecard-page.source.json";
 
-import annualSnapshot from "@/data/generated/government-scorecard.json";
 import { GOVERNMENT_SCORECARD_V6_MANIFEST } from "@/lib/data/government-scorecard-contract";
 import {
   getGovernmentScorecardV6SupplementalSnapshot,
@@ -79,6 +80,12 @@ const rawAnnualDatasetSchema = z.object({
   caveats: z.array(z.string().min(1)).min(3),
 }).strict();
 
+const annualSnapshot = readCachedJsonSnapshot(
+  "government-scorecard-raw",
+  join(process.cwd(), "src/data/generated/government-scorecard.json"),
+  2 * 1024 * 1024,
+  (raw) => raw,
+);
 const annualDataset = rawAnnualDatasetSchema.parse(annualSnapshot);
 const rawIndicatorById = new Map(annualDataset.indicators.map((indicator) => [indicator.id, indicator]));
 const COUNTRY_IDS = { IT: "italy", FR: "france", DE: "germany", ES: "spain" } as const;

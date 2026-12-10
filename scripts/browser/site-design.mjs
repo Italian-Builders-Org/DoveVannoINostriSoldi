@@ -23,8 +23,7 @@ const routePattern = file => "/" + path.relative(app, path.dirname(file)).split(
 const templates = files(app).filter(file => file.endsWith("/page.tsx")).map(file => {
   const pattern = routePattern(file);
   const internal = pattern.startsWith("/snapshot-pages/");
-  const session = pattern.startsWith("/dashboard/") && pattern.includes("[") || pattern.startsWith("/condividi/");
-  return { pattern, file: path.relative(root, file), dynamic: pattern.includes("["), scope: internal ? "internal-rewrite" : session ? "authenticated-or-shared-fixture" : "public", visited: [] };
+  return { pattern, file: path.relative(root, file), dynamic: pattern.includes("["), scope: internal ? "internal-rewrite" : "public", visited: [] };
 }).sort((a, b) => Number(a.dynamic) - Number(b.dynamic) || b.pattern.length - a.pattern.length);
 function matches(template, pathname) {
   const expression = template.pattern.split("/").map(segment => segment.startsWith("[") ? "[^/]+" : segment.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("/");
@@ -36,13 +35,13 @@ const candidates = new Set([
   ...templates.filter(route => !route.dynamic && route.scope === "public").map(route => route.pattern),
 ]);
 const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
-const report = { revision, dirty: Boolean(execFileSync("git", ["status", "--porcelain"], { cwd: root, encoding: "utf8" }).trim()), command: process.argv.join(" "), browser: "NOT RUN", templates, checks: [], failures: [], limits: ["Authenticated boards and shared links need valid fixtures.", "Dynamic detail pages are sampled by template, not by every record or filter combination.", "Snapshot routes are internal rewrites of public pages, not separate navigation destinations."] };
+const report = { revision, dirty: Boolean(execFileSync("git", ["status", "--porcelain"], { cwd: root, encoding: "utf8" }).trim()), command: process.argv.join(" "), browser: "NOT RUN", templates, checks: [], failures: [], limits: ["Dynamic detail pages are sampled by template, not by every record or filter combination.", "Snapshot routes are internal rewrites of public pages, not separate navigation destinations."] };
 function save() {
   writeFileSync(path.join(output, "coverage.json"), JSON.stringify(report, null, 2));
 }
 save();
 if (process.argv.includes("--inventory")) {
-  console.log(JSON.stringify({ templates: templates.length, publicTemplates: templates.filter(r => r.scope === "public").length, internalRewrites: templates.filter(r => r.scope === "internal-rewrite").length, fixtureRequired: templates.filter(r => r.scope === "authenticated-or-shared-fixture").length, concreteCandidates: candidates.size, browser: report.browser, report: path.join(output, "coverage.json") }));
+  console.log(JSON.stringify({ templates: templates.length, publicTemplates: templates.filter(r => r.scope === "public").length, internalRewrites: templates.filter(r => r.scope === "internal-rewrite").length, concreteCandidates: candidates.size, browser: report.browser, report: path.join(output, "coverage.json") }));
 } else {
   const base = defaultBaseUrl();
   assert.ok(!["dovevannoinostrisoldi.com", "www.dovevannoinostrisoldi.com"].includes(base.hostname), "Run this design review on a preview deployment, not production.");

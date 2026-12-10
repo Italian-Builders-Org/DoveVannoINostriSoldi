@@ -417,3 +417,37 @@ test("the site map is built from the menu, so a page added to a section reaches 
   assert.equal(siteMapLinkLabel(studentati), "Coesione e PNRR · Studentati universitari");
   assert.equal(new Set(SITE_MAP_GROUPS.map((group) => group.title)).size, SITE_MAP_GROUPS.length);
 });
+
+test("studies menu follows the archive groups, monthly reports last", async () => {
+  const { sectionContinuation } = await import("../src/lib/site-navigation.ts");
+  const studi = PRIMARY_NAV.find((item) => item.href === "/studi");
+  const [archive, ...studies] = studi.children;
+  assert.equal(archive.href, "/studi");
+  assert.equal(archive.group, undefined);
+  const groups = [...new Set(studies.map((link) => link.group))];
+  assert.deepEqual(groups, [
+    "Fisco e tasse",
+    "Welfare, scuola e territori",
+    "Conti dello Stato, imprese e sprechi",
+    "Leggi e istituzioni",
+    "Altri paper",
+    "Il mese dei soldi pubblici",
+  ]);
+  // Each group is contiguous: a heading never appears twice.
+  for (const group of groups) {
+    const positions = studies.flatMap((link, index) => (link.group === group ? [index] : []));
+    assert.equal(positions.at(-1) - positions[0] + 1, positions.length, group);
+  }
+  // The DVNS Law report stays nested under its study, inside the same heading.
+  const report = flattenNavLinks(studi.children).find((link) => link.href === "/studi/dvns-law/report");
+  assert.equal(report.group, "Leggi e istituzioni");
+
+  // The page footer keeps the groups in order.
+  const footer = sectionContinuation("/studi/exit-tax");
+  assert.equal(footer.section.href, "/studi");
+  assert.equal(footer.links.find((link) => link.href === "/studi/patrimoniale").group, "Fisco e tasse");
+  assert.equal(footer.links.at(-1).group, "Il mese dei soldi pubblici");
+  assert.equal(activeNavSection("/studi/dvns-law/report").href, "/studi");
+  const footerGroups = footer.links.map((link) => link.group ?? "");
+  assert.deepEqual(footerGroups.filter((group, index) => group !== footerGroups[index - 1]), ["", ...groups]);
+});

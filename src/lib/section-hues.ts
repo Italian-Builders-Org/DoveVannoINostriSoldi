@@ -20,7 +20,6 @@ export const SECTION_HUES: Record<NavIcon, string> = {
   entities: "var(--chart-category-slate)",
   checks: "var(--series-8)",
   assistant: "var(--series-7)",
-  boards: "var(--color-neutral-700)",
   sources: "var(--chart-category-teal)",
   research: "var(--chart-category-magenta)",
   news: "var(--series-2)",

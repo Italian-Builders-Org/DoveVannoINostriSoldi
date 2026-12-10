@@ -161,11 +161,11 @@ test("Open Graph and Twitter images are 1200x630 with alt text", async () => {
   }
 });
 
-test("absolute brand URLs used by MCP and boards resolve to public files of the declared size", async () => {
-  const sources = ["src/lib/mcp/server.ts", "src/lib/boards/local-board.ts"].map((file) => read(file).toString()).join("\n");
+test("absolute brand URLs used by MCP resolve to public files of the declared size", async () => {
+  const sources = ["src/lib/mcp/server.ts"].map((file) => read(file).toString()).join("\n");
   // Split on the literal prefix rather than matching a URL regex.
   const urls = sources.split("https://www.dovevannoinostrisoldi.com/brand/").slice(1).map((rest) => `/brand/${rest.match(/^[\w.-]+/)[0]}`);
-  assert.ok(urls.length >= 4);
+  assert.ok(urls.length >= 3);
   for (const url of urls) {
     const file = path.join("public", url);
     assert.ok(existsSync(path.join(root, file)), file);

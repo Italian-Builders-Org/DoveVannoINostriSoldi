@@ -460,6 +460,16 @@ nav li a { text-decoration: none; }
 .nav-subitem:not(.nav-subitem-has-menu) > a { grid-column: 1 / -1; }
 .nav-subitem-toggle { min-width: 36px; min-height: 36px; }
 .nav-submenu-nested { margin: 2px 0 6px 12px; border-left-color: var(--color-neutral-200); }
+/* Theme heading inside a submenu (the studies menu), same voice as .sidebar-group. */
+.nav-subgroup {
+  padding: 14px 12px 4px;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-neutral-600);
+}
 .nav-submenu-nested a { min-height: 36px; padding-block: 6px; font-size: var(--text-xs); }
 .mobile-navigation {
   position: fixed;
@@ -562,41 +572,6 @@ html:is([data-immersive="mobilita"], :has([data-immersive-page="mobilita"])) #co
     overflow-y: auto;
   }
   html:is([data-immersive="mobilita"], :has([data-immersive-page="mobilita"])) #contenuto-principale {
-    height: auto;
-    min-height: 100dvh;
-  }
-}
-
-html:is([data-immersive="boards"], :has([data-immersive-page="boards"])) .site-content {
-  margin-left: 0;
-  padding: 0;
-}
-html:is([data-immersive="boards"], :has([data-immersive-page="boards"])) .desktop-sidebar,
-html:is([data-immersive="boards"], :has([data-immersive-page="boards"])) .mobile-menu-trigger,
-html:is([data-immersive="boards"], :has([data-immersive-page="boards"])) .header,
-html:is([data-immersive="boards"], :has([data-immersive-page="boards"])) .site-header,
-html:is([data-immersive="boards"], :has([data-immersive-page="boards"])) header.site-header {
-  display: none !important;
-}
-html:is([data-immersive="boards"], :has([data-immersive-page="boards"])) body {
-  overflow: hidden;
-  background: #0f1419;
-}
-html[data-theme="light"]:is([data-immersive="boards"], :has([data-immersive-page="boards"])) body {
-  background: #f4f6f8;
-}
-html:is([data-immersive="boards"], :has([data-immersive-page="boards"])) #contenuto-principale {
-  min-height: 100dvh;
-  height: 100dvh;
-  padding: 0;
-  max-width: none;
-}
-@media (max-width: 900px) {
-  html:is([data-immersive="boards"], :has([data-immersive-page="boards"])) body {
-    overflow-x: hidden;
-    overflow-y: auto;
-  }
-  html:is([data-immersive="boards"], :has([data-immersive-page="boards"])) #contenuto-principale {
     height: auto;
     min-height: 100dvh;
   }

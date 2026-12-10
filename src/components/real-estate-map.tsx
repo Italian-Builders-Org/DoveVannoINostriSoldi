@@ -217,10 +217,11 @@ export function RealEstateMap({ total, byRegion, byUse, municipalities, view = N
   }, [municipalities]);
 
   // Populate the native <datalist> dynamically with at most 30 matching municipalities
-  // instead of mounting ~7,900 <option> DOM nodes during SSR and initial hydration.
+  // instead of mounting ~7,900 <option> DOM nodes during SSR and initial hydration,
+  // while keeping initial suggestions available before the user starts typing.
   const filteredSearchOptions = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return [];
+    if (!q) return searchOptions.slice(0, MAX_DATALIST_OPTIONS).map((opt) => opt.label);
     const prefix: string[] = [];
     const contains: string[] = [];
     for (let i = 0; i < searchOptions.length; i++) {

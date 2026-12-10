@@ -327,6 +327,13 @@ const cptRegionalFiscalRuntimeFiles = [
 ];
 const publicDebtRuntimeFiles = ["src/data/generated/public-debt.json"];
 const parliamentRuntimeFiles = ["src/data/generated/parliament-overview.json"];
+const deputatiIndennitaSalariRuntimeFiles = [
+  "src/data/generated/camera-trattamento-economico.json",
+  "src/data/generated/istat-foi-annuale.json",
+  "src/data/generated/eurostat-hicp-annuale.json",
+  "src/data/generated/istat-retribuzioni-contrattuali.json",
+  "src/data/generated/rgs-retribuzioni-medie.json",
+];
 const ssnCceRuntimeFiles = ["src/data/generated/ssn-cce-2024.json"];
 const budgetLawRuntimeFiles = ["src/data/generated/openbdap-budget-law-missions.json"];
 const companyAtlasRuntimeFiles = ["src/data/generated/company-atlas-snapshot.json"];
@@ -619,14 +626,7 @@ const nextConfig: NextConfig = {
     ],
   },
   outputFileTracingIncludes: {
-    "/app!(/**)": [
-      ...companyAtlasRuntimeFiles,
-      ...educationAtlasRuntimeFiles,
-      ...eurostatCofogRuntimeFiles,
-      ...budgetLawRuntimeFiles,
-      ...parliamentRuntimeFiles,
-      ...siopeMunicipalSummaryRuntimeFiles,
-    ],
+    "/app/sitemap.xml!(/**)": governmentScorecardPageRuntimeFiles,
     "/snapshot-pages/enti/*/*": [...entityProcurementRuntimeFiles, ...siopeMunicipalRuntimeFiles],
     "/snapshot-pages/operatori/*": [
       archiveBuild ? "src/data/generated/anac-operator-history/manifest.json" : "src/data/generated/anac-operator-history/*",
@@ -678,7 +678,10 @@ const nextConfig: NextConfig = {
     "/app/manovra!(/**)": budgetLawRuntimeFiles,
     "/app/ministeri!(/**)": rgsMinistriesRuntimeFiles,
     "/app/parlamento!(/**)": parliamentRuntimeFiles,
-    "/app/parlamento/indennita!(/**)": istatBesEconomicoRuntimeFiles,
+    "/app/parlamento/indennita!(/**)": [
+      ...istatBesEconomicoRuntimeFiles,
+      ...deputatiIndennitaSalariRuntimeFiles,
+    ],
     "/app/pnrr/incarichi!(/**)": indirePnrrAssignmentsRuntimeFiles,
     "/app/regioni!(/**)": istatRegionsRuntimeFiles,
     "/app/spese!(/**)": siopeMunicipalSummaryRuntimeFiles,
@@ -686,6 +689,7 @@ const nextConfig: NextConfig = {
     "/app/spese/consulenze!(/**)": rgsConsultingRuntimeFiles,
     "/app/spese/cultura!(/**)": [...eurostatCofogRuntimeFiles, ...budgetLawRuntimeFiles],
     "/app/spese/difesa!(/**)": [...eurostatCofogRuntimeFiles, ...budgetLawRuntimeFiles],
+    "/app/spese/famiglie!(/**)": assegnoUnicoRuntimeFiles,
     "/app/spese/legge-di-bilancio!(/**)": budgetLawRuntimeFiles,
     "/app/spese/luminarie-natale!(/**)": luminarieNataleRuntimeFiles,
     "/app/spese/panoramica!(/**)": [
@@ -717,7 +721,10 @@ const nextConfig: NextConfig = {
     "/api/governi/dati/\\[download\\]": governmentScorecardPageRuntimeFiles,
     "/esplora/serie": [...governmentScorecardPageRuntimeFiles, ...eurostatCofogRuntimeFiles],
     "/app/fonti!(/**)": [
+      ...eurostatAropeRuntimeFiles,
+      ...istatPovertaRegioniRuntimeFiles,
       ...istatPovertaSogliaAssolutaRuntimeFiles,
+      ...istatPovertaSogliaRelativaRuntimeFiles,
       ...mefIrpefDettaglioRuntimeFiles,
       ...mefIvaRuntimeFiles,
       ...consipOrdiniRuntimeFiles,
@@ -754,14 +761,14 @@ const nextConfig: NextConfig = {
     "/api/spese/opencivitas-2016": openCivitas2016RuntimeFiles,
     "/api/spese/opencivitas-2017": openCivitas2017RuntimeFiles,
     "/api/spese/opencivitas-2018": openCivitas2018RuntimeFiles,
-    "/app/api/spese/opencivitas-2019!(/**)": openCivitas2019RuntimeFiles,
+    "/app/api/spese/opencivitas-2019!(/**|-*)": openCivitas2019RuntimeFiles,
     "/api/spese/opencivitas-2019-amministrazione": openCivitas2019AmministrazioneRuntimeFiles,
     "/api/spese/opencivitas-2019-istruzione": openCivitas2019IstruzioneRuntimeFiles,
     "/api/spese/opencivitas-2019-polizia": openCivitas2019PoliziaRuntimeFiles,
     "/api/spese/opencivitas-2019-rifiuti": openCivitas2019RifiutiRuntimeFiles,
     "/api/spese/opencivitas-2019-sociale-asili": openCivitas2019SocialeAsiliRuntimeFiles,
     "/api/spese/opencivitas-2019-viabilita": openCivitas2019ViabilitaRuntimeFiles,
-    "/app/api/spese/opencivitas-2021!(/**)": openCivitas2021RuntimeFiles,
+    "/app/api/spese/opencivitas-2021!(/**|-*)": openCivitas2021RuntimeFiles,
     "/api/spese/opencivitas-2021-amministrazione": openCivitas2021AmministrazioneRuntimeFiles,
     "/api/spese/opencivitas-2021-istruzione": openCivitas2021IstruzioneRuntimeFiles,
     "/api/spese/opencivitas-2021-polizia": openCivitas2021PoliziaRuntimeFiles,
@@ -799,7 +806,7 @@ const nextConfig: NextConfig = {
     "/api/territori/bes-salute": istatBesSaluteRuntimeFiles,
     "/api/territori/bes-istruzione": istatBesIstruzioneRuntimeFiles,
     "/api/territori/fisco": cptRegionalFiscalRuntimeFiles,
-    "/app/api/territori/irpef!(/**)": mefIrpefRuntimeFiles,
+    "/app/api/territori/irpef!(/**|-*)": mefIrpefRuntimeFiles,
     "/api/territori/irpef-dettaglio": mefIrpefDettaglioRuntimeFiles,
     "/api/tributi/iva": mefIvaRuntimeFiles,
     "/api/tributi/tax-gap": mefTaxGapNazionaleRuntimeFiles,
@@ -809,7 +816,7 @@ const nextConfig: NextConfig = {
     "/app/politici/foto/\\[id\\]!(/**)": politiciRuntimeFiles,
     "/politici/europa": ["src/data/generated/politici-eurodeputati-it.json"],
     "/imprese": [...companyAtlasRuntimeFiles, ...istatTurnoverRuntimeFiles],
-    "/istruzione": educationAtlasRuntimeFiles,
+    "/app/istruzione!(/**)": educationAtlasRuntimeFiles,
 
     // Hub reads summary/search via static imports; do not use a parent include here
     // or detail routes inherit search.json into their serverless bundle.
@@ -912,9 +919,11 @@ const nextConfig: NextConfig = {
     "/poverta": [
       ...istatPovertaSogliaAssolutaRuntimeFiles,
       ...istatPovertaSogliaRelativaRuntimeFiles,
+      ...eurostatAropeRuntimeFiles,
+    ],
+    "/app/poverta!(/**)": [
       ...istatPovertaAssolutaRuntimeFiles,
       ...istatPovertaRelativaRuntimeFiles,
-      ...eurostatAropeRuntimeFiles,
     ],
     "/app/api/assistant!(/**)": [
       ...istatBesLavoroRuntimeFiles,

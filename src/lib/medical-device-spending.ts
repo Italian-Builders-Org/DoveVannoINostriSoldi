@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { promisify } from "node:util";
 import { gunzip } from "node:zlib";
+import { ArtifactCache } from "@/lib/data/artifact-cache";
 import { canonicalJson, sha256Hex } from "@/lib/integrated-source-contract";
 import {
   gunzipFast,
@@ -51,7 +52,8 @@ const MAX_LIMIT = 100;
 const DEFAULT_LIMIT = 25;
 const MAX_CURSOR = 512;
 const MAX_QUERY = 120;
-const CACHE_BLOCKS = 8;
+const CACHE_BLOCKS = 2;
+const MAX_HEADER_BATCH_CONCURRENCY = 4;
 
 const MEDICAL_REGION_NAMES: Readonly<Record<string, string>> = {
   "10": "Piemonte", "20": "Valle d’Aosta", "30": "Lombardia",
@@ -180,8 +182,13 @@ type ScopePayload = Readonly<{
   manufacturers: readonly MedicalDeviceAggregate[];
 }>;
 
-const MAX_HEADER_BLOCKS = 256;
-const MAX_SUMMARY_CACHE = 4096;
+// Right-sized from measured medical-device search working set:
+// a default limit=25 page touches ~23 header blocks (~7.5 MiB), and hot summaries
+// stay in deviceSummaryCache (~1-2 MiB) so search avoids retaining all 256 blocks (~84 MiB).
+const MAX_HEADER_BLOCKS = 48;
+const MAX_HEADER_BLOCK_BYTES = 16 * 1024 * 1024;
+const MAX_RAW_DETAIL_BLOCK_BYTES = 8 * 1024 * 1024;
+const MAX_SUMMARY_CACHE = 2048;
 const MAX_DEVICE_DETAIL_CACHE = 128;
 const MAX_DEVICE_REF_CACHE = 1024;
 
@@ -192,8 +199,8 @@ let cachedFilters: MedicalDeviceFilterOptions | null = null;
 let cachedSearchIndex: MdsCompactSearchIndex | null = null;
 let loadingSearchIndex: Promise<MdsCompactSearchIndex> | null = null;
 const detailCache = new Map<string, readonly Detail[]>();
-const rawDetailBlockCache = new Map<string, Buffer>();
-const headerBlockCache = new Map<string, Buffer>();
+const rawDetailBlockCache = new ArtifactCache<Buffer>(CACHE_BLOCKS, MAX_RAW_DETAIL_BLOCK_BYTES);
+const headerBlockCache = new ArtifactCache<Buffer>(MAX_HEADER_BLOCKS, MAX_HEADER_BLOCK_BYTES);
 const deviceSummaryCache = new Map<string, DeviceSummary>();
 const deviceDetailCache = new Map<string, Detail>();
 const deviceProfileCache = new Map<string, MedicalDeviceProfileResult>();
@@ -430,31 +437,47 @@ function validateSearchCandidate(value: unknown): SearchCandidate {
     searchKey: text(row.searchKey, "searchKey", 7000)!, scopes, years };
 }
 
-function readAndParseSearchColumns(meta: Meta) {
+async function readAndParseSearchColumns(meta: Meta) {
   const compressed = stableBytes(join(ROOT, meta.search.path), MAX_SEARCH_BYTES, meta.search.bytes);
   if (createHash("sha256").update(compressed).digest("hex") !== meta.search.sha256) {
     throw new Error("SHA-256 ricerca divergente");
   }
-  const raw = gunzipFast(compressed, MAX_SEARCH_OUTPUT);
+  // Decompress on the libuv worker pool so cold start does not freeze the event loop.
+  const raw = await gunzipAsync(compressed, { maxOutputLength: MAX_SEARCH_OUTPUT });
   if (raw.length !== meta.search.rawBytes) throw new Error("Dimensione ricerca divergente");
   return parseMdsSearchColumns(raw, meta.search.records, meta.aggregates.scopes.length, validateSearchCandidate);
 }
 
-async function loadSearchIndex(meta: Meta): Promise<MdsCompactSearchIndex> {
+async function loadSearchIndex(meta: Meta, signal?: AbortSignal): Promise<MdsCompactSearchIndex> {
   if (cachedSearchIndex) return cachedSearchIndex;
-  if (loadingSearchIndex) return loadingSearchIndex;
-  const promise = (async () => {
-    const rawCols = readAndParseSearchColumns(meta);
-    const index = buildMdsCompactSearchIndex(rawCols);
-    cachedSearchIndex = index;
-    return index;
-  })();
-  loadingSearchIndex = promise;
-  try {
-    return await promise;
-  } finally {
-    if (loadingSearchIndex === promise) loadingSearchIndex = null;
+  if (!loadingSearchIndex) {
+    const promise = (async () => {
+      const rawCols = await readAndParseSearchColumns(meta);
+      const index = await buildMdsCompactSearchIndex(rawCols);
+      cachedSearchIndex = index;
+      return index;
+    })();
+    loadingSearchIndex = promise;
+    promise.finally(() => {
+      if (loadingSearchIndex === promise) loadingSearchIndex = null;
+    });
   }
+  if (!signal) return loadingSearchIndex;
+  assertSignal(signal);
+  return new Promise<MdsCompactSearchIndex>((resolve, reject) => {
+    const onAbort = () => reject(signal.reason ?? new DOMException("Operazione annullata", "AbortError"));
+    signal.addEventListener("abort", onAbort, { once: true });
+    loadingSearchIndex!.then(
+      (value) => {
+        signal.removeEventListener("abort", onAbort);
+        resolve(value);
+      },
+      (error) => {
+        signal.removeEventListener("abort", onAbort);
+        reject(error);
+      },
+    );
+  });
 }
 
 function readLocalBlock(path: string, totalBytes: number, block: Block): Buffer {
@@ -579,71 +602,119 @@ function findSummaryInHeaders(headersBuf: Buffer, ref: string): DeviceSummary | 
   return null;
 }
 
-async function ensureDetailHeadersBatch(meta: Meta, prefixes: readonly string[], signal?: AbortSignal): Promise<void> {
+/**
+ * Resolve missing device summaries by loading only the needed detail blocks with
+ * bounded concurrency (MAX_HEADER_BATCH_CONCURRENCY), stripping each block's
+ * headers immediately so raw ~3.1 MiB buffers are released right away instead of
+ * accumulating ~260 MiB per limit=100 request.
+ */
+async function resolveSummariesFromBlocks(
+  meta: Meta,
+  refsByPrefix: ReadonlyMap<string, readonly string[]>,
+  resolved: Map<string, DeviceSummary>,
+  signal?: AbortSignal,
+): Promise<void> {
   const missing: string[] = [];
-  for (let i = 0; i < prefixes.length; i += 1) {
-    const p = prefixes[i];
-    if (!headerBlockCache.has(p)) missing.push(p);
+  for (const [prefix, refs] of refsByPrefix) {
+    const cachedHeaders = headerBlockCache.get(prefix);
+    if (cachedHeaders) {
+      for (let i = 0; i < refs.length; i += 1) {
+        const ref = refs[i]!;
+        const summary = findSummaryInHeaders(cachedHeaders, ref);
+        if (!summary) throw new Error("Dettaglio ricerca assente");
+        resolved.set(ref, summary);
+        setLru(deviceSummaryCache, ref, summary, MAX_SUMMARY_CACHE);
+      }
+    } else {
+      missing.push(prefix);
+    }
   }
   if (missing.length === 0) return;
 
-  if (usesSupabaseHeavyArchive()) {
-    const jobs = missing.map(async (prefix) => {
-      const block = meta.details.blocks[Number.parseInt(prefix, 16)];
-      const bytes = await readSupabaseArchiveRange(meta.details, block.offset, block.bytes, signal);
-      if (sha256Hex(bytes) !== block.sha256) throw new Error("SHA-256 blocco divergente");
-      const raw = await gunzipAsync(bytes, {
-        chunkSize: Math.min(Math.max(block.rawBytes + 1024, 16_384), MAX_BLOCK_OUTPUT),
-        maxOutputLength: MAX_BLOCK_OUTPUT,
-      });
-      if (raw.length !== block.rawBytes) throw new Error("Dimensione blocco divergente");
-      return { prefix, raw, headers: extractValidatedHeaders(raw, block) };
-    });
-    const results = await Promise.all(jobs);
-    assertSignal(signal);
-    for (let i = 0; i < results.length; i += 1) {
-      const r = results[i];
-      setLru(rawDetailBlockCache, r.prefix, r.raw, CACHE_BLOCKS);
-      setLru(headerBlockCache, r.prefix, r.headers, MAX_HEADER_BLOCKS);
+  const consumeHeaders = (prefix: string, headers: Buffer) => {
+    headerBlockCache.set(prefix, headers, headers.byteLength);
+    const refs = refsByPrefix.get(prefix)!;
+    for (let i = 0; i < refs.length; i += 1) {
+      const ref = refs[i]!;
+      const summary = findSummaryInHeaders(headers, ref);
+      if (!summary) throw new Error("Dettaglio ricerca assente");
+      resolved.set(ref, summary);
+      setLru(deviceSummaryCache, ref, summary, MAX_SUMMARY_CACHE);
     }
+  };
+
+  if (usesSupabaseHeavyArchive()) {
+    let cursor = 0;
+    const workerCount = Math.min(MAX_HEADER_BATCH_CONCURRENCY, missing.length);
+    await Promise.all(
+      Array.from({ length: workerCount }, async () => {
+        while (cursor < missing.length) {
+          assertSignal(signal);
+          const prefix = missing[cursor++]!;
+          const block = meta.details.blocks[Number.parseInt(prefix, 16)];
+          const bytes = await readSupabaseArchiveRange(meta.details, block.offset, block.bytes, signal);
+          if (sha256Hex(bytes) !== block.sha256) throw new Error("SHA-256 blocco divergente");
+          const raw = await gunzipAsync(bytes, {
+            chunkSize: Math.min(Math.max(block.rawBytes + 1024, 16_384), MAX_BLOCK_OUTPUT),
+            maxOutputLength: MAX_BLOCK_OUTPUT,
+          });
+          if (raw.length !== block.rawBytes) throw new Error("Dimensione blocco divergente");
+          const headers = extractValidatedHeaders(raw, block);
+          assertSignal(signal);
+          consumeHeaders(prefix, headers);
+        }
+      }),
+    );
     return;
   }
 
-  // Local batch read under a single open fd with before/after fstat stability check,
-  // pipelining SHA-256 on the main thread with parallel libuv gunzip across blocks.
+  // Local bounded-wave read under a single open fd with before/after fstat stability check:
+  // at most MAX_HEADER_BATCH_CONCURRENCY raw blocks live simultaneously.
   const file = meta.details;
   const descriptor = openSync(join(ROOT, file.path), "r");
-  const jobs: Array<Promise<{ prefix: string; raw: Buffer; headers: Buffer }>> = [];
   try {
     const before = fstatSync(descriptor);
     if (!before.isFile() || before.size !== file.bytes) {
       throw new Error("File blocchi indice non allineato");
     }
-    for (let i = 0; i < missing.length; i += 1) {
-      const prefix = missing[i];
-      const block = file.blocks[Number.parseInt(prefix, 16)];
-      if (block.rawBytes > MAX_BLOCK_OUTPUT || block.bytes <= 0 || block.offset + block.bytes > file.bytes) {
-        throw new Error("Budget blocco indice non valido");
+    for (let waveStart = 0; waveStart < missing.length; waveStart += MAX_HEADER_BATCH_CONCURRENCY) {
+      assertSignal(signal);
+      const waveEnd = Math.min(waveStart + MAX_HEADER_BATCH_CONCURRENCY, missing.length);
+      const waveJobs: Array<Promise<{ prefix: string; headers: Buffer }>> = [];
+      for (let i = waveStart; i < waveEnd; i += 1) {
+        const prefix = missing[i]!;
+        const block = file.blocks[Number.parseInt(prefix, 16)];
+        if (block.rawBytes > MAX_BLOCK_OUTPUT || block.bytes <= 0 || block.offset + block.bytes > file.bytes) {
+          throw new Error("Budget blocco indice non valido");
+        }
+        const compressed = Buffer.allocUnsafe(block.bytes);
+        let read = 0;
+        while (read < compressed.length) {
+          const count = readSync(descriptor, compressed, read, compressed.length - read, block.offset + read);
+          if (!count) throw new Error("Blocco indice incompleto");
+          read += count;
+        }
+        if (createHash("sha256").update(compressed).digest("hex") !== block.sha256) {
+          throw new Error("SHA-256 blocco divergente");
+        }
+        waveJobs.push(
+          gunzipAsync(compressed, {
+            chunkSize: Math.min(Math.max(block.rawBytes + 1024, 16_384), MAX_BLOCK_OUTPUT),
+            maxOutputLength: MAX_BLOCK_OUTPUT,
+          }).then((raw) => {
+            if (raw.length !== block.rawBytes) throw new Error("Dimensione blocco divergente");
+            // Strip headers immediately and drop the ~3.1 MiB raw buffer before returning.
+            const headers = extractValidatedHeaders(raw, block);
+            return { prefix, headers };
+          }),
+        );
       }
-      const compressed = Buffer.allocUnsafe(block.bytes);
-      let read = 0;
-      while (read < compressed.length) {
-        const count = readSync(descriptor, compressed, read, compressed.length - read, block.offset + read);
-        if (!count) throw new Error("Blocco indice incompleto");
-        read += count;
+      const waveResults = await Promise.all(waveJobs);
+      assertSignal(signal);
+      for (let i = 0; i < waveResults.length; i += 1) {
+        const result = waveResults[i]!;
+        consumeHeaders(result.prefix, result.headers);
       }
-      if (createHash("sha256").update(compressed).digest("hex") !== block.sha256) {
-        throw new Error("SHA-256 blocco divergente");
-      }
-      jobs.push(
-        gunzipAsync(compressed, {
-          chunkSize: Math.min(Math.max(block.rawBytes + 1024, 16_384), MAX_BLOCK_OUTPUT),
-          maxOutputLength: MAX_BLOCK_OUTPUT,
-        }).then((raw) => {
-          if (raw.length !== block.rawBytes) throw new Error("Dimensione blocco divergente");
-          return { prefix, raw, headers: extractValidatedHeaders(raw, block) };
-        }),
-      );
     }
     const after = fstatSync(descriptor);
     if (before.size !== after.size || before.mtimeMs !== after.mtimeMs || before.ino !== after.ino) {
@@ -651,13 +722,6 @@ async function ensureDetailHeadersBatch(meta: Meta, prefixes: readonly string[],
     }
   } finally {
     closeSync(descriptor);
-  }
-  const results = await Promise.all(jobs);
-  assertSignal(signal);
-  for (let i = 0; i < results.length; i += 1) {
-    const r = results[i];
-    setLru(rawDetailBlockCache, r.prefix, r.raw, CACHE_BLOCKS);
-    setLru(headerBlockCache, r.prefix, r.headers, MAX_HEADER_BLOCKS);
   }
 }
 
@@ -671,14 +735,14 @@ async function loadSingleDeviceDetail(meta: Meta, ref: string, signal?: AbortSig
     if (found) setLru(deviceDetailCache, ref, found, MAX_DEVICE_DETAIL_CACHE);
     return found;
   }
-  let raw = getLru(rawDetailBlockCache, prefix);
+  let raw = rawDetailBlockCache.get(prefix);
   if (!raw) {
     const block = meta.details.blocks[Number.parseInt(prefix, 16)];
     raw = await readBlock(meta.details, block, signal);
     const headers = extractValidatedHeaders(raw, block);
-    setLru(rawDetailBlockCache, prefix, raw, CACHE_BLOCKS);
-    if (!headerBlockCache.has(prefix)) {
-      setLru(headerBlockCache, prefix, headers, MAX_HEADER_BLOCKS);
+    rawDetailBlockCache.set(prefix, raw, raw.byteLength);
+    if (!headerBlockCache.get(prefix)) {
+      headerBlockCache.set(prefix, headers, headers.byteLength);
     }
   }
   const needle = Buffer.from(`"ref":"${ref}"`, "utf8");
@@ -835,7 +899,7 @@ export async function searchMedicalDevices(input: Readonly<{
     assertSignal(input.signal);
   }
 
-  const index = await loadSearchIndex(meta);
+  const index = await loadSearchIndex(meta, input.signal);
   assertSignal(input.signal);
 
   const typeNum: 0 | 1 | 2 = type === "1" ? 1 : type === "2" ? 2 : 0;
@@ -860,38 +924,37 @@ export async function searchMedicalDevices(input: Readonly<{
 
   const pageDocs = outcome.pageDocs;
   const pageLen = pageDocs.length;
-  const neededPrefixes: string[] = [];
-  const prefixSeen = new Set<string>();
+  const refsByPrefix = new Map<string, string[]>();
+  const resolvedSummaries = new Map<string, DeviceSummary>();
   const pageRefs = new Array<string>(pageLen);
   for (let i = 0; i < pageLen; i += 1) {
     const doc = pageDocs[i];
     const ref = decodeRefHex(index.refBytes, doc);
     pageRefs[i] = ref;
-    if (!deviceSummaryCache.has(ref)) {
+    const cachedSummary = getLru(deviceSummaryCache, ref);
+    if (cachedSummary) {
+      resolvedSummaries.set(ref, cachedSummary);
+    } else {
       const prefix = decodeRefPrefix(index.refBytes, doc);
-      if (!headerBlockCache.has(prefix) && !prefixSeen.has(prefix)) {
-        prefixSeen.add(prefix);
-        neededPrefixes.push(prefix);
+      let list = refsByPrefix.get(prefix);
+      if (!list) {
+        list = [];
+        refsByPrefix.set(prefix, list);
       }
+      list.push(ref);
     }
   }
 
-  if (neededPrefixes.length > 0) {
-    await ensureDetailHeadersBatch(meta, neededPrefixes, input.signal);
+  if (refsByPrefix.size > 0) {
+    await resolveSummariesFromBlocks(meta, refsByPrefix, resolvedSummaries, input.signal);
   }
 
   const hits = new Array<MedicalDeviceSearchHit>(pageLen);
   for (let i = 0; i < pageLen; i += 1) {
     const doc = pageDocs[i];
     const ref = pageRefs[i];
-    let detail = getLru(deviceSummaryCache, ref);
-    if (!detail) {
-      const prefix = decodeRefPrefix(index.refBytes, doc);
-      const headersBuf = headerBlockCache.get(prefix);
-      detail = headersBuf ? findSummaryInHeaders(headersBuf, ref) ?? undefined : undefined;
-      if (!detail) throw new Error("Dettaglio ricerca assente");
-      setLru(deviceSummaryCache, ref, detail, MAX_SUMMARY_CACHE);
-    }
+    const detail = resolvedSummaries.get(ref);
+    if (!detail) throw new Error("Dettaglio ricerca assente");
     const candidate = materializeMdsSearchCandidate(index, doc);
     hits[i] = {
       schemaVersion: 1,
@@ -1204,7 +1267,7 @@ async function loadDetails(meta: Meta, prefix: string, signal?: AbortSignal): Pr
   const cached = getLru(detailCache, prefix);
   if (cached) return cached;
   const block = meta.details.blocks[Number.parseInt(prefix, 16)];
-  let raw = getLru(rawDetailBlockCache, prefix);
+  let raw = rawDetailBlockCache.get(prefix);
   const loadedFresh = !raw;
   if (!raw) {
     raw = await readBlock(meta.details, block, signal);
@@ -1226,7 +1289,7 @@ async function loadDetails(meta: Meta, prefix: string, signal?: AbortSignal): Pr
   if (rows.length !== block.records || totalFacts !== block.facts) {
     throw new Error("Conteggio del blocco di dettaglio divergente");
   }
-  if (loadedFresh) setLru(rawDetailBlockCache, prefix, raw, CACHE_BLOCKS);
+  if (loadedFresh) rawDetailBlockCache.set(prefix, raw, raw.byteLength);
   setLru(detailCache, prefix, rows, CACHE_BLOCKS);
   return rows;
 }

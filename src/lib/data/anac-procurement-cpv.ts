@@ -269,8 +269,8 @@ const metadataCache = new ArtifactCache<CpvMetadata>(4, 4_000_000);
 // Combined shard + validated-index budget stays within the original 8 MiB ceiling.
 const VALIDATED_INDEX_BUDGET = 2 * 1024 * 1024;
 const validatedIndexes = new ArtifactCache<CpvShardIndex>(256, VALIDATED_INDEX_BUDGET);
-const shardCache = new ArtifactCache<CpvShard>(8, 8 * 1024 * 1024 - VALIDATED_INDEX_BUDGET);
-const recordCache = new ArtifactCache<CachedCpvRecord>(1024, 8 * 1024 * 1024);
+const shardCache = new ArtifactCache<CpvShard>(4, 4 * 1024 * 1024);
+const recordCache = new ArtifactCache<CachedCpvRecord>(128, 4 * 1024 * 1024);
 let lastMeta: CpvMetadata | undefined;
 
 function verifyMetaHashes(meta: CpvMetadata): boolean {
@@ -451,7 +451,7 @@ export async function loadAnacCpvRecord(profile: AnacEntityProcurementPageView, 
   const rawRecord = requestedRawCandidate ?? (JSON.parse(loadedShard.raw.toString("utf8", byteStart, byteStart + byteLen)) as AnacCpvRecord);
   const record = canonicalizeTrustedCpvRecord(rawRecord);
   reconcileRecord(record, profile);
-  recordCache.set(recordKey, { record, sha256: shard.sha256, stat: loadedShard.stat }, byteLen);
+  recordCache.set(recordKey, { record, sha256: shard.sha256, stat: loadedShard.stat }, Math.max(byteLen * 3, 1024));
   return record;
 }
 

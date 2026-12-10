@@ -161,4 +161,29 @@ export class ArtifactCache<T> {
     this.entries.set(key, node);
     this.bytes += bytes;
   }
+
+  /**
+   * Adjust the accounted byte weight of a currently cached entry after lazy
+   * expansion or shrinkage, evicting oldest entries (or removing the entry if
+   * it now exceeds maxBytes) so total retained bytes stay within maxBytes.
+   */
+  updateBytes(key: string, nextBytes: number): boolean {
+    const node = this.entries.get(key);
+    if (!node) return false;
+    if (!Number.isSafeInteger(nextBytes) || nextBytes < 0 || nextBytes > this.maxBytes) {
+      this.bytes -= node.bytes;
+      this.unlink(node);
+      this.entries.delete(key);
+      return false;
+    }
+    this.bytes += nextBytes - node.bytes;
+    node.bytes = nextBytes;
+    while (this.head !== null && this.bytes > this.maxBytes) {
+      const oldest = this.head;
+      this.bytes -= oldest.bytes;
+      this.unlink(oldest);
+      this.entries.delete(oldest.key);
+    }
+    return this.entries.has(key);
+  }
 }

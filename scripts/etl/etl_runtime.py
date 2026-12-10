@@ -156,30 +156,30 @@ def fast_gzip_compress(
       - canonical_os=False: gzip.compress(payload, compresslevel=compresslevel, mtime=0)
       - canonical_os=True:  integrated_curated_datasets.canonical_gzip(payload)
     """
-    if canonical_os and "zlib-ng" in zlib.ZLIB_RUNTIME_VERSION:
+    if not canonical_os:
+        return gzip.compress(payload, compresslevel=compresslevel, mtime=0)
+    if "zlib-ng" in zlib.ZLIB_RUNTIME_VERSION:
         raise error_cls(
             f"interprete con zlib-ng ({zlib.ZLIB_RUNTIME_VERSION}): i gzip canonici non sono "
             "riproducibili; usa un Python con zlib classica (per esempio 3.12 o 3.13)"
         )
     co = zlib.compressobj(compresslevel, zlib.DEFLATED, 31)
     compressed = co.compress(payload) + co.flush()
-    if canonical_os:
-        if len(compressed) < 10:
-            raise error_cls("gzip canonico incompleto")
-        buf = bytearray(compressed)
-        buf[9] = 255
-        return bytes(buf)
-    return compressed
+    if len(compressed) < 10:
+        raise error_cls("gzip canonico incompleto")
+    buf = bytearray(compressed)
+    buf[9] = 255
+    return bytes(buf)
 
 
 def parse_jsonl_bytes(raw: bytes) -> list[Any]:
     """Parse UTF-8 JSONL bytes strictly line by line with fail-closed decoding."""
     if not raw:
         return []
-    # Enforce strict UTF-8 on the full payload before splitting only on ASCII line endings.
-    raw.decode("utf-8")
     loads = json.loads
-    return [loads(line) for line in raw.splitlines()]
+    # Decode each physical ASCII-delimited line as UTF-8 str so both invalid UTF-8
+    # and UTF-8 BOMs on any line are rejected identically to json.loads(text_line).
+    return [loads(line.decode("utf-8")) for line in raw.splitlines()]
 
 
 def split_evenly(items: Sequence[T], buckets: int) -> list[list[T]]:

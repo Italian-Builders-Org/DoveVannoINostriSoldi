@@ -246,7 +246,14 @@ export async function queryPublicDataset(
       }
       if (view === "aggregate") {
         if (options.signal?.aborted) options.signal.throwIfAborted();
-        const aggKey = `${query.year ?? ""}\0${query.region ?? ""}\0${query.code ?? ""}\0${query.dimension ?? ""}\0${query.limit ?? ""}\0${query.cursor ?? ""}`;
+        const aggKey = JSON.stringify([
+          query.year ?? null,
+          query.region ?? null,
+          query.code ?? null,
+          query.dimension ?? null,
+          query.limit ?? null,
+          query.cursor ?? null,
+        ]);
         const cachedAgg = mdsAggregateMcpCache.get(aggKey);
         if (cachedAgg !== undefined) return cachedAgg;
         return setBoundedCache(mdsAggregateMcpCache, aggKey, freezeJsonClean(await aggregateMedicalDeviceSpending({
@@ -370,7 +377,7 @@ export async function queryPublicDataset(
       const name = query.query?.trim();
       const regionInput = query.region?.trim();
       if (code || name) {
-        const namedKey = `${year}\0${code ?? ""}\0${name ?? ""}\0${regionInput ?? ""}`;
+        const namedKey = JSON.stringify([year, code ?? null, name ?? null, regionInput ?? null]);
         const cachedNamed = siopeNamedCache.get(namedKey);
         if (cachedNamed !== undefined) return cachedNamed;
         // One or a few named Comuni: their own year of payments, not the national aggregate.
@@ -395,7 +402,7 @@ export async function queryPublicDataset(
         const cachedNational = siopeNationalCache.get(year);
         if (cachedNational !== undefined) return cachedNational;
       } else {
-        const regKey = `${year}\0${regionInput}`;
+        const regKey = JSON.stringify([year, regionInput]);
         const cachedReg = siopeRegionalCache.get(regKey);
         if (cachedReg !== undefined) return cachedReg;
       }
@@ -443,7 +450,7 @@ export async function queryPublicDataset(
         throw new Error(formatRegionNotFoundError(regionInput));
       }
       const { distribution: nationalDistribution, ...snapshotWithoutDistribution } = snapshot;
-      return setBoundedCache(siopeRegionalCache, `${year}\0${regionInput}`, freezeJsonClean({
+      return setBoundedCache(siopeRegionalCache, JSON.stringify([year, regionInput]), freezeJsonClean({
         ...snapshotWithoutDistribution,
         regions: filteredRegions,
         topMunicipalities: snapshot.topMunicipalities.filter(matchesRegion),
@@ -888,7 +895,7 @@ export async function queryPublicDataset(
     }
     case "istat_pensioni_prestazioni":
     case "istat_pensionati_persone": {
-      const cacheKey = `${query.dataset}\0${query.year ?? ""}\0${query.territory ?? ""}`;
+      const cacheKey = JSON.stringify([query.dataset, query.year ?? null, query.territory ?? null]);
       const cached = istatPensionsMcpCache.get(cacheKey);
       if (cached !== undefined) return cached;
       const { queryIstatPensions } = cachedIstatPensionsMod
@@ -1229,7 +1236,17 @@ export async function queryPublicDataset(
       return jsonSafe(queryCptRegionalFiscal({ year: query.year, region: query.region }));
     }
     case "mef_irpef_comunale": {
-      const cacheKey = `${query.year ?? ""}\0${query.level ?? ""}\0${query.region ?? ""}\0${query.province ?? ""}\0${query.code ?? ""}\0${query.query ?? ""}\0${query.detail ?? ""}\0${query.limit ?? ""}\0${query.offset ?? ""}`;
+      const cacheKey = JSON.stringify([
+        query.year ?? null,
+        query.level ?? null,
+        query.region ?? null,
+        query.province ?? null,
+        query.code ?? null,
+        query.query ?? null,
+        query.detail ?? null,
+        query.limit ?? null,
+        query.offset ?? null,
+      ]);
       const cached = mefIrpefMcpCache.get(cacheKey);
       if (cached !== undefined) return cached;
       const { queryMefMunicipalIrpef } = cachedMefIrpefMod

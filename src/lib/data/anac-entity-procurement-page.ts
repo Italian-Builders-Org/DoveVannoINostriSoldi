@@ -67,8 +67,8 @@ const MAX_RECORDS_PER_SHARD = 20_000;
 const MAX_OPERATORS = 10_000;
 const MAX_PROCEDURES = 100_000;
 const MAX_AWARDS = 250_000;
-const MAX_CACHE_ENTRIES = 8;
-const MAX_RECORD_CACHE_ENTRIES = 1024;
+const MAX_CACHE_ENTRIES = 4;
+const MAX_RECORD_CACHE_ENTRIES = 128;
 // Shard line positions use Uint32Array starts/lengths so all offsets up to MAX_UNCOMPRESSED_BYTES stay exact.
 const TEN_THOUSAND_BI = BigInt(10000);
 const NEG_ONE_BI = BigInt(-1);
@@ -781,10 +781,39 @@ type ProfileIndex = {
   cigSubsetCount: number;
 };
 
-const MAX_CIG_SUBSET_CACHE = 64;
-const MAX_YEAR_SUBSET_CACHE = 32;
-const profileIndexCache = new WeakMap<AnacEntityProcurementPageView, ProfileIndex>();
+const MAX_CIG_SUBSET_CACHE = 32;
+const MAX_YEAR_SUBSET_CACHE = 16;
+const profileCacheIds = new WeakMap<AnacEntityProcurementPageView, string>();
+let nextProfileCacheId = 1;
+const profileIndexCache = new ArtifactCache<ProfileIndex>(16, 4 * 1024 * 1024);
 const inheritedOpNameRanks = new WeakMap<AnacEntityProcurementPageView, Int32Array>();
+
+function getProfileCacheId(profile: AnacEntityProcurementPageView): string {
+  let id = profileCacheIds.get(profile);
+  if (id === undefined) {
+    id = String(nextProfileCacheId);
+    nextProfileCacheId += 1;
+    profileCacheIds.set(profile, id);
+  }
+  return id;
+}
+
+function estimateProfileIndexWeight(idx: ProfileIndex): number {
+  let bytes =
+    idx.cigToProcIdx.size * 64 +
+    idx.cigAwardOffsets.byteLength +
+    idx.cigAwardIndices.byteLength +
+    idx.awardProcIdx.byteLength +
+    idx.awardAttrCode.byteLength +
+    idx.awardIsPositive.byteLength +
+    idx.awardSingleOpIdx.byteLength +
+    idx.awardOpOffsets.byteLength +
+    idx.awardOpIndices.byteLength +
+    idx.awardScaledBig.length * 16 +
+    2048;
+  if (idx.opNameRank) bytes += idx.opNameRank.byteLength;
+  return bytes;
+}
 
 // Reusable synchronous scratch buffers for subset derivation (non-reentrant, single-threaded JS).
 let scratchOpStamp = new Int32Array(256);
@@ -963,7 +992,7 @@ function buildProfileIndex(profile: AnacEntityProcurementPageView): ProfileIndex
     cigSubsets: new Map(),
     cigSubsetCount: 0,
   };
-  profileIndexCache.set(profile, idx);
+  profileIndexCache.set(getProfileCacheId(profile), idx, estimateProfileIndexWeight(idx));
   return idx;
 }
 
@@ -983,11 +1012,12 @@ function ensureOpNameRank(idx: ProfileIndex): Int32Array {
     opNameRank[nameOrder[rank]!] = rank;
   }
   idx.opNameRank = opNameRank;
+  profileIndexCache.updateBytes(getProfileCacheId(idx.profile), estimateProfileIndexWeight(idx));
   return opNameRank;
 }
 
 function getProfileIndex(profile: AnacEntityProcurementPageView): ProfileIndex {
-  return profileIndexCache.get(profile) ?? buildProfileIndex(profile);
+  return profileIndexCache.get(getProfileCacheId(profile)) ?? buildProfileIndex(profile);
 }
 
 function ensureYearIndex(idx: ProfileIndex): void {
@@ -1040,7 +1070,7 @@ function fullViewForProfile(idx: ProfileIndex): AnacEntityProcurementPageView {
     });
     const view = freezeView({ ...idx.profile, summary: canonicalSummary });
     idx.fullView = view;
-    profileIndexCache.set(view, idx);
+    profileCacheIds.set(view, getProfileCacheId(idx.profile));
   }
   return idx.fullView;
 }
@@ -2683,7 +2713,11 @@ function readShard(
       pos = nl + 1;
     }
     index = { byIpa, starts, lengths };
-    validatedIndexes.set(validationKey, index, byIpa.size * 56);
+    validatedIndexes.set(
+      validationKey,
+      index,
+      byIpa.size * 56 + starts.byteLength + lengths.byteLength + 128,
+    );
   }
   return { raw: uncompressed, index, stat, rawBytes: uncompressed.byteLength, requestedRecord };
 }
@@ -2707,7 +2741,7 @@ type CachedMetaEntry = Readonly<{
   sourceHashes: readonly string[];
 }>;
 
-const shardCache = new ArtifactCache<LoadedShard>(MAX_CACHE_ENTRIES, 16 * 1024 * 1024);
+const shardCache = new ArtifactCache<LoadedShard>(MAX_CACHE_ENTRIES, 6 * 1024 * 1024);
 const recordCache = new ArtifactCache<CachedEntityRecord>(MAX_RECORD_CACHE_ENTRIES, 16 * 1024 * 1024);
 const metadataCache = new ArtifactCache<CachedMetaEntry>(4, 4 * MAX_META_BYTES);
 const concentrations = new WeakMap<AnacEntityProcurementPageRecord, AnacEntityProcurementPageView["concentration"]>();
@@ -2880,7 +2914,8 @@ function cachedRecord(
     sha256: shard.sha256,
     stat: loaded.stat,
   };
-  recordCache.set(recordKey, entry, byteLen);
+  // Account for parsed record + immutable profile + concentration object graph overhead.
+  recordCache.set(recordKey, entry, Math.max(byteLen * 4, 2048));
   return entry;
 }
 

@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+const SENATO_VOTE_CODES = ["F", "C", "A", "P", "M"] as const;
+const SENATO_VOTE_CODE_SET = new Set<string>(SENATO_VOTE_CODES);
+
 const isoDateTime = z.string().datetime({ offset: true });
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u);
 const sha256 = z.string().regex(/^[0-9a-f]{64}$/u);
@@ -8,7 +11,7 @@ const actId = z.string().regex(/^ddl-\d+$/u);
 const numericId = z.string().regex(/^\d+$/u);
 const voteId = z.string().regex(/^19-\d+-\d+$/u);
 const sessionId = z.string().regex(/^19-\d+$/u);
-const voteCode = z.enum(["F", "C", "A", "P", "M"]);
+const voteCode = z.enum(SENATO_VOTE_CODES);
 
 const phaseSchema = z
   .object({
@@ -52,7 +55,7 @@ const actSchema = z
 
 export type SenatoAct = z.infer<typeof actSchema>;
 
-const finalVoteSchema = z
+const finalVoteHeaderSchema = z
   .object({
     id: voteId,
     uri: z.string().url(),
@@ -70,6 +73,11 @@ const finalVoteSchema = z
     date: isoDate,
     approved: z.boolean(),
     secret: z.boolean(),
+  })
+  .strict();
+
+const finalVoteSchema = finalVoteHeaderSchema
+  .extend({
     votes: z.record(numericId, voteCode),
   })
   .strict();
@@ -85,7 +93,7 @@ const pagedResponseSchema = z
   })
   .strict();
 
-export const senatoAttiVotiSnapshotSchema = z
+const senatoAttiVotiBaseObjectSchema = z
   .object({
     schemaVersion: z.literal(1),
     chamber: z.literal("senato"),
@@ -178,186 +186,245 @@ export const senatoAttiVotiSnapshotSchema = z
       })
       .strict(),
     acts: z.array(actSchema).min(1),
-    finalVotes: z.array(finalVoteSchema).min(1),
     caveats: z.array(z.string().min(1)).min(6),
+  })
+  .strict();
+
+function checkSenatoAttiVotiInvariants(
+  value: SenatoAttiVotiSnapshot,
+  onIssue: (message: string, path: (string | number)[]) => void,
+): void {
+  if (value.coverage.acts !== value.acts.length) {
+    onIssue("coverage.acts", ["coverage", "acts"]);
+  }
+  if (value.coverage.finalVotes !== value.finalVotes.length) {
+    onIssue("coverage.finalVotes", ["coverage", "finalVotes"]);
+  }
+  if (value.coverage.actsObservedWithInitiative !== value.acts.length
+    + value.coverage.actsExcludedOtherInitiative
+    + value.coverage.actsExcludedNoEligibleSenatePhase) {
+    onIssue("coverage.actsObservedWithInitiative", ["coverage"]);
+  }
+  for (const kind of ["parliamentary", "government"] as const) {
+    if ((value.coverage.actsByInitiative[kind] ?? 0)
+      !== value.acts.filter((act) => act.initiativeKind === kind).length) {
+      onIssue("coverage.actsByInitiative", ["coverage"]);
+    }
+  }
+  if (
+    value.coverage.phases !==
+    value.acts.reduce((sum, act) => sum + act.phases.length, 0)
+  ) {
+    onIssue("coverage.phases", ["coverage", "phases"]);
+  }
+  const voteIds = new Set(value.finalVotes.map((vote) => vote.id));
+  if (voteIds.size !== value.finalVotes.length) {
+    onIssue("votazione duplicata", ["finalVotes"]);
+  }
+  const actIds = new Set<string>();
+  for (const [index, act] of value.acts.entries()) {
+    if (actIds.has(act.id)) {
+      onIssue("atto duplicato", ["acts", index, "id"]);
+    }
+    actIds.add(act.id);
+    if (act.id !== `ddl-${act.idDdl}`) {
+      onIssue("idDdl incoerente", ["acts", index, "idDdl"]);
+    }
+    const progressivi = act.phases.map((phase) => phase.progressivo);
+    const sorted = [...progressivi].sort((a, b) => a - b);
+    if (progressivi.some((prog, i) => prog !== sorted[i])) {
+      onIssue("phases non ordinate", ["acts", index, "phases"]);
+    }
+    const lowest = progressivi[0];
+    if (act.initiativeKind === "parliamentary" &&
+      !act.phases.some(
+        (phase) => phase.progressivo === lowest && phase.kind === "presentato" && phase.ramo === "S",
+      )
+    ) {
+      onIssue("fase iniziale non presentata al Senato", ["acts", index, "phases"]);
+    }
+    if (act.initiativeKind === "government"
+      ? act.firstSignerId !== null || act.coSignerIds.length > 0
+        || act.formalProposers.length === 0 || act.governmentLabels.length === 0
+      : act.firstSignerId === null || act.formalProposers.length > 0 || act.governmentLabels.length > 0) {
+      onIssue("attribuzione iniziativa incoerente", ["acts", index]);
+    }
+    if (act.initiativeKind === "government") {
+      const labels = act.formalProposers.map((presenter) => {
+        const match = /\(Gov\. ([^)]+)\)$/u.exec(presenter);
+        return match ? `Governo ${match[1]}` : null;
+      });
+      if (labels.includes(null) || JSON.stringify(act.governmentLabels)
+        !== JSON.stringify([...new Set(labels.filter((label): label is string => label !== null))].sort())) {
+        onIssue("Governo non riconciliato con i presentatori", ["acts", index, "governmentLabels"]);
+      }
+    }
+    const presented = act.phases.find((phase) => phase.ramo === "S");
+    if (
+      presented
+      && act.officialPage
+        !== `https://www.senato.it/leggi-e-documenti/disegni-di-legge/scheda-ddl?did=${presented.idFase}`
+    ) {
+      onIssue("officialPage non punta alla prima fase Senato", ["acts", index, "officialPage"]);
+    }
+    const last = act.phases[act.phases.length - 1]!;
+    const currentOk =
+      JSON.stringify(act.currentPhase) === JSON.stringify(last) ||
+      act.phases.some(
+        (phase) =>
+          phase.progressivo === last.progressivo &&
+          JSON.stringify(phase) === JSON.stringify(act.currentPhase),
+      );
+    if (!currentOk) {
+      onIssue("currentPhase non fra le fasi a progressivo massimo", ["acts", index, "currentPhase"]);
+    }
+    const coSigners = new Set(act.coSignerIds);
+    if (coSigners.size !== act.coSignerIds.length
+      || (act.firstSignerId !== null && coSigners.has(act.firstSignerId))) {
+      onIssue("coSignerIds incoerenti", ["acts", index, "coSignerIds"]);
+    }
+    for (const linked of act.finalVoteIds) {
+      if (!voteIds.has(linked)) {
+        onIssue("finalVoteId irrisolto", ["acts", index, "finalVoteIds"]);
+      }
+    }
+  }
+  for (const [index, vote] of value.finalVotes.entries()) {
+    if (!vote.id.startsWith(`${vote.sessionId}-`)) {
+      onIssue("sessionId incoerente con id", ["finalVotes", index, "sessionId"]);
+    }
+    let f = 0;
+    let c = 0;
+    let a = 0;
+    let voteCount = 0;
+    for (const key in vote.votes) {
+      if (!Object.hasOwn(vote.votes, key)) continue;
+      voteCount += 1;
+      const code = vote.votes[key];
+      if (code === "F") f += 1;
+      else if (code === "C") c += 1;
+      else if (code === "A") a += 1;
+    }
+    if (f !== vote.favorevoli || c !== vote.contrari || a !== vote.astenuti) {
+      onIssue("conteggi nominali non riconciliati", ["finalVotes", index, "votes"]);
+    }
+    if (vote.favorevoli + vote.contrari + vote.astenuti !== vote.votanti) {
+      onIssue("votanti != favorevoli+contrari+astenuti", ["finalVotes", index, "votanti"]);
+    }
+    if (vote.presenti < vote.votanti) {
+      onIssue("presenti < votanti", ["finalVotes", index, "presenti"]);
+    }
+    if (vote.approved !== (vote.favorevoli > vote.maggioranza)) {
+      onIssue("approvato incoerente", ["finalVotes", index, "approved"]);
+    }
+    if (vote.secret && voteCount > 0) {
+      onIssue("nominale su voto segreto", ["finalVotes", index, "secret"]);
+    }
+    if (!vote.secret && voteCount === 0) {
+      onIssue("nominale assente", ["finalVotes", index, "votes"]);
+    }
+  }
+  const referencedVoteIds = new Set(value.acts.flatMap((act) => act.finalVoteIds));
+  const governmentVoteIds = new Set(value.acts.filter((act) => act.initiativeKind === "government")
+    .flatMap((act) => act.finalVoteIds));
+  if (value.coverage.finalVotesOnGovernmentActs !== governmentVoteIds.size) {
+    onIssue("coverage.finalVotesOnGovernmentActs", ["coverage"]);
+  }
+  for (const [index, vote] of value.finalVotes.entries()) {
+    if (!referencedVoteIds.has(vote.id)) {
+      onIssue("votazione non referenziata da alcun atto", ["finalVotes", index, "id"]);
+    }
+  }
+}
+
+export const senatoAttiVotiSnapshotSchema = z
+  .object({
+    schemaVersion: senatoAttiVotiBaseObjectSchema.shape.schemaVersion,
+    chamber: senatoAttiVotiBaseObjectSchema.shape.chamber,
+    legislature: senatoAttiVotiBaseObjectSchema.shape.legislature,
+    period: senatoAttiVotiBaseObjectSchema.shape.period,
+    soldi: senatoAttiVotiBaseObjectSchema.shape.soldi,
+    provenance: senatoAttiVotiBaseObjectSchema.shape.provenance,
+    outcomeClasses: senatoAttiVotiBaseObjectSchema.shape.outcomeClasses,
+    coverage: senatoAttiVotiBaseObjectSchema.shape.coverage,
+    acts: senatoAttiVotiBaseObjectSchema.shape.acts,
+    finalVotes: z.array(finalVoteSchema).min(1),
+    caveats: senatoAttiVotiBaseObjectSchema.shape.caveats,
   })
   .strict()
   .superRefine((value, ctx) => {
-    if (value.coverage.acts !== value.acts.length) {
-      ctx.addIssue({ code: "custom", message: "coverage.acts", path: ["coverage", "acts"] });
-    }
-    if (value.coverage.finalVotes !== value.finalVotes.length) {
-      ctx.addIssue({ code: "custom", message: "coverage.finalVotes", path: ["coverage", "finalVotes"] });
-    }
-    if (value.coverage.actsObservedWithInitiative !== value.acts.length
-      + value.coverage.actsExcludedOtherInitiative
-      + value.coverage.actsExcludedNoEligibleSenatePhase) {
-      ctx.addIssue({ code: "custom", message: "coverage.actsObservedWithInitiative", path: ["coverage"] });
-    }
-    for (const kind of ["parliamentary", "government"] as const) {
-      if ((value.coverage.actsByInitiative[kind] ?? 0)
-        !== value.acts.filter((act) => act.initiativeKind === kind).length) {
-        ctx.addIssue({ code: "custom", message: "coverage.actsByInitiative", path: ["coverage"] });
-      }
-    }
-    if (
-      value.coverage.phases !==
-      value.acts.reduce((sum, act) => sum + act.phases.length, 0)
-    ) {
-      ctx.addIssue({ code: "custom", message: "coverage.phases", path: ["coverage", "phases"] });
-    }
-    const voteIds = new Set(value.finalVotes.map((vote) => vote.id));
-    if (voteIds.size !== value.finalVotes.length) {
-      ctx.addIssue({ code: "custom", message: "votazione duplicata", path: ["finalVotes"] });
-    }
-    const actIds = new Set<string>();
-    for (const [index, act] of value.acts.entries()) {
-      if (actIds.has(act.id)) {
-        ctx.addIssue({ code: "custom", message: "atto duplicato", path: ["acts", index, "id"] });
-      }
-      actIds.add(act.id);
-      if (act.id !== `ddl-${act.idDdl}`) {
-        ctx.addIssue({ code: "custom", message: "idDdl incoerente", path: ["acts", index, "idDdl"] });
-      }
-      const progressivi = act.phases.map((phase) => phase.progressivo);
-      const sorted = [...progressivi].sort((a, b) => a - b);
-      if (progressivi.some((prog, i) => prog !== sorted[i])) {
-        ctx.addIssue({ code: "custom", message: "phases non ordinate", path: ["acts", index, "phases"] });
-      }
-      const lowest = progressivi[0];
-      if (act.initiativeKind === "parliamentary" &&
-        !act.phases.some(
-          (phase) => phase.progressivo === lowest && phase.kind === "presentato" && phase.ramo === "S",
-        )
-      ) {
-        ctx.addIssue({
-          code: "custom",
-          message: "fase iniziale non presentata al Senato",
-          path: ["acts", index, "phases"],
-        });
-      }
-      if (act.initiativeKind === "government"
-        ? act.firstSignerId !== null || act.coSignerIds.length > 0
-          || act.formalProposers.length === 0 || act.governmentLabels.length === 0
-        : act.firstSignerId === null || act.formalProposers.length > 0 || act.governmentLabels.length > 0) {
-        ctx.addIssue({ code: "custom", message: "attribuzione iniziativa incoerente", path: ["acts", index] });
-      }
-      if (act.initiativeKind === "government") {
-        const labels = act.formalProposers.map((presenter) => {
-          const match = /\(Gov\. ([^)]+)\)$/u.exec(presenter);
-          return match ? `Governo ${match[1]}` : null;
-        });
-        if (labels.includes(null) || JSON.stringify(act.governmentLabels)
-          !== JSON.stringify([...new Set(labels.filter((label): label is string => label !== null))].sort())) {
-          ctx.addIssue({ code: "custom", message: "Governo non riconciliato con i presentatori", path: ["acts", index, "governmentLabels"] });
-        }
-      }
-      const presented = act.phases.find((phase) => phase.ramo === "S");
-      if (
-        presented
-        && act.officialPage
-          !== `https://www.senato.it/leggi-e-documenti/disegni-di-legge/scheda-ddl?did=${presented.idFase}`
-      ) {
-        ctx.addIssue({
-          code: "custom",
-          message: "officialPage non punta alla prima fase Senato",
-          path: ["acts", index, "officialPage"],
-        });
-      }
-      const last = act.phases[act.phases.length - 1]!;
-      const currentOk =
-        JSON.stringify(act.currentPhase) === JSON.stringify(last) ||
-        act.phases.some(
-          (phase) =>
-            phase.progressivo === last.progressivo &&
-            JSON.stringify(phase) === JSON.stringify(act.currentPhase),
-        );
-      if (!currentOk) {
-        ctx.addIssue({
-          code: "custom",
-          message: "currentPhase non fra le fasi a progressivo massimo",
-          path: ["acts", index, "currentPhase"],
-        });
-      }
-      const coSigners = new Set(act.coSignerIds);
-      if (coSigners.size !== act.coSignerIds.length
-        || (act.firstSignerId !== null && coSigners.has(act.firstSignerId))) {
-        ctx.addIssue({
-          code: "custom",
-          message: "coSignerIds incoerenti",
-          path: ["acts", index, "coSignerIds"],
-        });
-      }
-      for (const linked of act.finalVoteIds) {
-        if (!voteIds.has(linked)) {
-          ctx.addIssue({
-            code: "custom",
-            message: "finalVoteId irrisolto",
-            path: ["acts", index, "finalVoteIds"],
-          });
-        }
-      }
-    }
-    for (const [index, vote] of value.finalVotes.entries()) {
-      if (!vote.id.startsWith(`${vote.sessionId}-`)) {
-        ctx.addIssue({
-          code: "custom",
-          message: "sessionId incoerente con id",
-          path: ["finalVotes", index, "sessionId"],
-        });
-      }
-      const counts = { F: 0, C: 0, A: 0 };
-      for (const code of Object.values(vote.votes)) {
-        if (code === "F") counts.F += 1;
-        else if (code === "C") counts.C += 1;
-        else if (code === "A") counts.A += 1;
-      }
-      if (counts.F !== vote.favorevoli || counts.C !== vote.contrari || counts.A !== vote.astenuti) {
-        ctx.addIssue({
-          code: "custom",
-          message: "conteggi nominali non riconciliati",
-          path: ["finalVotes", index, "votes"],
-        });
-      }
-      if (vote.favorevoli + vote.contrari + vote.astenuti !== vote.votanti) {
-        ctx.addIssue({
-          code: "custom",
-          message: "votanti != favorevoli+contrari+astenuti",
-          path: ["finalVotes", index, "votanti"],
-        });
-      }
-      if (vote.presenti < vote.votanti) {
-        ctx.addIssue({
-          code: "custom",
-          message: "presenti < votanti",
-          path: ["finalVotes", index, "presenti"],
-        });
-      }
-      if (vote.approved !== (vote.favorevoli > vote.maggioranza)) {
-        ctx.addIssue({ code: "custom", message: "approvato incoerente", path: ["finalVotes", index, "approved"] });
-      }
-      if (vote.secret && Object.keys(vote.votes).length > 0) {
-        ctx.addIssue({ code: "custom", message: "nominale su voto segreto", path: ["finalVotes", index, "secret"] });
-      }
-      if (!vote.secret && Object.keys(vote.votes).length === 0) {
-        ctx.addIssue({ code: "custom", message: "nominale assente", path: ["finalVotes", index, "votes"] });
-      }
-    }
-    const referencedVoteIds = new Set(value.acts.flatMap((act) => act.finalVoteIds));
-    const governmentVoteIds = new Set(value.acts.filter((act) => act.initiativeKind === "government")
-      .flatMap((act) => act.finalVoteIds));
-    if (value.coverage.finalVotesOnGovernmentActs !== governmentVoteIds.size) {
-      ctx.addIssue({ code: "custom", message: "coverage.finalVotesOnGovernmentActs", path: ["coverage"] });
-    }
-    for (const [index, vote] of value.finalVotes.entries()) {
-      if (!referencedVoteIds.has(vote.id)) {
-        ctx.addIssue({ code: "custom", message: "votazione non referenziata da alcun atto", path: ["finalVotes", index, "id"] });
-      }
-    }
+    checkSenatoAttiVotiInvariants(value, (message, path) => {
+      ctx.addIssue({ code: "custom", message, path });
+    });
   });
 
 export type SenatoAttiVotiSnapshot = z.infer<typeof senatoAttiVotiSnapshotSchema>;
 
+function isAsciiDigits(value: string): boolean {
+  if (value.length === 0) return false;
+  for (let i = 0; i < value.length; i += 1) {
+    const c = value.charCodeAt(i);
+    if (c < 48 || c > 57) return false;
+  }
+  return true;
+}
+
+/**
+ * Validates the snapshot using the exact Zod schemas for the header, acts, and
+ * vote metadata while scanning the nominal vote maps in a single pass without
+ * per-entry Zod closure overhead. Produces byte-identical output to
+ * `senatoAttiVotiSnapshotSchema.parse`.
+ */
 export function parseSenatoAttiVotiSnapshot(raw: unknown): SenatoAttiVotiSnapshot {
-  return senatoAttiVotiSnapshotSchema.parse(raw);
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return senatoAttiVotiSnapshotSchema.parse(raw);
+  }
+  const rec = raw as Record<string, unknown>;
+  if (!Object.hasOwn(rec, "finalVotes") || !Array.isArray(rec.finalVotes) || rec.finalVotes.length === 0) {
+    return senatoAttiVotiSnapshotSchema.parse(raw);
+  }
+  const { finalVotes: rawFinalVotes, ...rest } = rec;
+  const parsedBase = senatoAttiVotiBaseObjectSchema.parse(rest);
+  const finalVotes = new Array<SenatoFinalVote>(rawFinalVotes.length);
+  for (let i = 0; i < rawFinalVotes.length; i += 1) {
+    const rawVote = rawFinalVotes[i];
+    if (!rawVote || typeof rawVote !== "object" || Array.isArray(rawVote) || !Object.hasOwn(rawVote, "votes")) {
+      return senatoAttiVotiSnapshotSchema.parse(raw);
+    }
+    const { votes: rawVotes, ...voteHeaderRaw } = rawVote as Record<string, unknown>;
+    const header = finalVoteHeaderSchema.parse(voteHeaderRaw);
+    if (!rawVotes || typeof rawVotes !== "object" || Array.isArray(rawVotes)) {
+      return senatoAttiVotiSnapshotSchema.parse(raw);
+    }
+    const votesRec = rawVotes as Record<string, unknown>;
+    const votesOut: Record<string, (typeof SENATO_VOTE_CODES)[number]> = {};
+    for (const key in votesRec) {
+      if (!Object.hasOwn(votesRec, key)) continue;
+      const val = votesRec[key];
+      if (!isAsciiDigits(key) || typeof val !== "string" || !SENATO_VOTE_CODE_SET.has(val)) {
+        return senatoAttiVotiSnapshotSchema.parse(raw);
+      }
+      votesOut[key] = val as (typeof SENATO_VOTE_CODES)[number];
+    }
+    finalVotes[i] = { ...header, votes: votesOut };
+  }
+  const snapshot: SenatoAttiVotiSnapshot = {
+    schemaVersion: parsedBase.schemaVersion,
+    chamber: parsedBase.chamber,
+    legislature: parsedBase.legislature,
+    period: parsedBase.period,
+    soldi: parsedBase.soldi,
+    provenance: parsedBase.provenance,
+    outcomeClasses: parsedBase.outcomeClasses,
+    coverage: parsedBase.coverage,
+    acts: parsedBase.acts,
+    finalVotes,
+    caveats: parsedBase.caveats,
+  };
+  const issues: z.ZodIssue[] = [];
+  checkSenatoAttiVotiInvariants(snapshot, (message, path) => {
+    issues.push({ code: "custom", message, path });
+  });
+  if (issues.length > 0) throw new z.ZodError(issues);
+  return snapshot;
 }

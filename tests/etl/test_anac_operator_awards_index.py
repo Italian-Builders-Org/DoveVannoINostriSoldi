@@ -98,6 +98,28 @@ class AnacOperatorAwardsIndexTests(unittest.TestCase):
             etl_runtime.parse_jsonl_bytes(malformed)
         with self.assertRaises(UnicodeDecodeError):
             etl_runtime.parse_jsonl_bytes(b'{"a":"\xff"}\n')
+        with self.assertRaises(json.JSONDecodeError):
+            etl_runtime.parse_jsonl_bytes(b'\xef\xbb\xbf{"a":1}\n')
+        with self.assertRaises(json.JSONDecodeError):
+            etl_runtime.parse_jsonl_bytes(b'{"a":1}\n\xef\xbb\xbf{"b":2}\n')
+
+    def test_fast_gzip_compress_matches_stdlib_gzip_bytes(self) -> None:
+        import gzip
+
+        etl_dir = str(ROOT / "scripts" / "etl")
+        if etl_dir not in sys.path:
+            sys.path.insert(0, etl_dir)
+        import etl_runtime
+
+        payload = b'{"hello":"world","n":123}\n' * 32
+        self.assertEqual(
+            etl_runtime.fast_gzip_compress(payload, compresslevel=9, canonical_os=False),
+            gzip.compress(payload, compresslevel=9, mtime=0),
+        )
+        self.assertEqual(
+            etl_runtime.fast_gzip_compress(payload, compresslevel=6, canonical_os=False),
+            gzip.compress(payload, compresslevel=6, mtime=0),
+        )
 
 
 if __name__ == "__main__":

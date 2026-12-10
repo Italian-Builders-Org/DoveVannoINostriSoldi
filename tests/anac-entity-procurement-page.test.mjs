@@ -784,3 +784,86 @@ test("entity record cache survives shard churn and rejects changed files", async
     for (const f of fixtures) cleanup(f);
   }
 });
+
+test("shard Uint32Array offsets round-trip accurately past 32 MiB with odd byte lengths", async (t) => {
+  const recA = fixtureRecord();
+  const prefix = digest(recA.codiceIpa).slice(0, 2);
+  const siblings = [];
+  for (let n = 2; siblings.length < 2 && n < 20_000; n += 1) {
+    const code = `ENTE${n}`;
+    if (digest(code).slice(0, 2) === prefix) siblings.push(code);
+  }
+  assert.equal(siblings.length, 2, "must find two sibling IPA codes in the same shard");
+  const padRec = { ...fixtureRecord(), codiceIpa: siblings[0] };
+  const targetRec = { ...fixtureRecord(), codiceIpa: siblings[1] };
+
+  // Pad line 0 past 2^25 (32 MiB) so subsequent records start beyond 32 MiB where
+  // 2^28-stride float packing lost low bits of odd byteLen.
+  const padJson = JSON.stringify(padRec);
+  const padLine = `${padJson}${" ".repeat(34 * 1024 * 1024 + 3)}`;
+  const ensureOddLine = (rec) => {
+    const json = JSON.stringify(rec);
+    return Buffer.byteLength(json, "utf8") % 2 === 1 ? json : `${json} `;
+  };
+  const lineA = ensureOddLine(recA);
+  const lineTarget = ensureOddLine(targetRec);
+  assert.ok(Buffer.byteLength(padLine, "utf8") > 2 ** 25);
+  assert.equal(Buffer.byteLength(lineA, "utf8") % 2, 1);
+  assert.equal(Buffer.byteLength(lineTarget, "utf8") % 2, 1);
+
+  const rawShard = Buffer.from(`${padLine}\n${lineA}\n${lineTarget}\n`, "utf8");
+  const compressed = gzipSync(rawShard);
+  const projectRoot = mkdtempSync(join(tmpdir(), "anac-page-32mib-"));
+  t.after(() => rmSync(projectRoot, { recursive: true, force: true }));
+  const artifactRoot = join(projectRoot, ARTIFACT_RELATIVE);
+  const entitiesRoot = join(projectRoot, SHARD_RELATIVE);
+  mkdirSync(entitiesRoot, { recursive: true });
+  for (let index = 0; index < 256; index += 1) {
+    const id = index.toString(16).padStart(2, "0");
+    writeFileSync(join(entitiesRoot, `${id}.jsonl.gz`), gzipSync(Buffer.alloc(0)));
+  }
+  writeFileSync(join(entitiesRoot, `${prefix}.jsonl.gz`), compressed);
+
+  const meta = fixtureMeta(prefix, compressed.length, digest(compressed));
+  meta.coverage.ipaRows = 3;
+  meta.coverage.ipaRowsWithUniqueValidTaxCode = 3;
+  meta.coverage.ipaCodes = 3;
+  meta.coverage.resolvedAnacEntityTaxCodes = 3;
+  meta.coverage.linkedEntityProfiles = 3;
+  meta.coverage.awardeeRows.rawRows = 9;
+  meta.coverage.awardeeRows.knownKeyRows = 9;
+  meta.coverage.awardeeRows.eligibleKeyRows = 9;
+  meta.coverage.awardeeRows.resolvedRows = 9;
+  meta.totals = {
+    entities: 3,
+    procedures: 3,
+    awards: 15,
+    operators: 6,
+    awardeeRelations: 9,
+    positiveAwards: 6,
+    awardValue: "3.603",
+    attributedAwardValue: "3.6",
+    unattributedAwardValue: "0.003",
+  };
+  const shardEntry = meta.shards.find((s) => s.id === prefix);
+  shardEntry.entities = 3;
+  writeFileSync(join(artifactRoot, "meta.json"), JSON.stringify(meta) + "\n");
+
+  // First load populates validatedIndexes; second load reads directly from Uint32Array starts/lengths past 32 MiB.
+  const first = await loader.loadAnacEntityProcurementPage({
+    codiceIpa: recA.codiceIpa,
+    currentEntityCf: recA.codiceFiscaleEnte,
+    rootDirectory: projectRoot,
+  });
+  assert.equal(first.status, "available");
+  assert.equal(first.profile.codiceIpa, recA.codiceIpa);
+
+  const second = await loader.loadAnacEntityProcurementPage({
+    codiceIpa: targetRec.codiceIpa,
+    currentEntityCf: targetRec.codiceFiscaleEnte,
+    rootDirectory: projectRoot,
+  });
+  assert.equal(second.status, "available");
+  assert.equal(second.profile.codiceIpa, targetRec.codiceIpa);
+  assert.equal(second.profile.summary.awardValue, "1.201");
+});

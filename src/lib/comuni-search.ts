@@ -380,11 +380,12 @@ export function searchComuni(query: string, limit = 12): readonly ComuniSearchHi
   const needle = normalizeSearch(query);
   const needleLen = needle.length;
   if (needleLen < 2) return [];
-  if (limit === 0 || Number.isNaN(limit)) return [];
+  const truncatedLimit = Number.isFinite(limit) ? Math.trunc(limit) : limit;
+  if (truncatedLimit === 0 || Number.isNaN(truncatedLimit)) return [];
 
   const index = (searchIndex ??= buildSearchIndex());
   const hits = index.hits;
-  const effectiveLimit = limit > 0 ? limit : hits.length;
+  const effectiveLimit = truncatedLimit > 0 ? truncatedLimit : hits.length;
   const out: ComuniSearchHit[] = [];
   const checkInclude = !index.allDisplayInName;
 
@@ -395,7 +396,7 @@ export function searchComuni(query: string, limit = 12): readonly ComuniSearchHi
       const id = exactIds[i];
       if (checkInclude && !matchesEntry(index, id, needle)) continue;
       out.push(hits[id]);
-      if (out.length === effectiveLimit) return limit > 0 ? out : out.slice(0, limit);
+      if (out.length === effectiveLimit) return truncatedLimit > 0 ? out : out.slice(0, truncatedLimit);
     }
   }
 
@@ -406,7 +407,7 @@ export function searchComuni(query: string, limit = 12): readonly ComuniSearchHi
       const id = wordIds[i];
       if (checkInclude && !matchesEntry(index, id, needle)) continue;
       out.push(hits[id]);
-      if (out.length === effectiveLimit) return limit > 0 ? out : out.slice(0, limit);
+      if (out.length === effectiveLimit) return truncatedLimit > 0 ? out : out.slice(0, truncatedLimit);
     }
   }
 
@@ -431,7 +432,7 @@ export function searchComuni(query: string, limit = 12): readonly ComuniSearchHi
       const stop = trigramOffsets[code + 1];
       const len = stop - start;
       if (len === 0) {
-        return limit > 0 ? out : out.slice(0, limit);
+        return truncatedLimit > 0 ? out : out.slice(0, truncatedLimit);
       }
       if (len < bestLen) {
         secondStart = bestStart;
@@ -468,7 +469,7 @@ export function searchComuni(query: string, limit = 12): readonly ComuniSearchHi
           (!checkInclude || matchesEntry(index, id, needle))
         ) {
           out.push(hits[id]);
-          if (out.length === effectiveLimit) return limit > 0 ? out : out.slice(0, limit);
+          if (out.length === effectiveLimit) return truncatedLimit > 0 ? out : out.slice(0, truncatedLimit);
         }
       }
     }
@@ -483,7 +484,7 @@ export function searchComuni(query: string, limit = 12): readonly ComuniSearchHi
         if (idA === idB) {
           if (!displayNames[idA].startsWith(needle) && matchesEntry(index, idA, needle)) {
             out.push(hits[idA]);
-            if (out.length === effectiveLimit) return limit > 0 ? out : out.slice(0, limit);
+            if (out.length === effectiveLimit) return truncatedLimit > 0 ? out : out.slice(0, truncatedLimit);
           }
           a++;
           b++;
@@ -498,7 +499,7 @@ export function searchComuni(query: string, limit = 12): readonly ComuniSearchHi
         const id = trigramIds[i];
         if (!displayNames[id].startsWith(needle) && matchesEntry(index, id, needle)) {
           out.push(hits[id]);
-          if (out.length === effectiveLimit) return limit > 0 ? out : out.slice(0, limit);
+          if (out.length === effectiveLimit) return truncatedLimit > 0 ? out : out.slice(0, truncatedLimit);
         }
       }
     }
@@ -518,7 +519,7 @@ export function searchComuni(query: string, limit = 12): readonly ComuniSearchHi
         (!checkInclude || matchesEntry(index, id, needle))
       ) {
         out.push(hits[id]);
-        if (out.length === effectiveLimit) return limit > 0 ? out : out.slice(0, limit);
+        if (out.length === effectiveLimit) return truncatedLimit > 0 ? out : out.slice(0, truncatedLimit);
       }
     }
 
@@ -529,10 +530,10 @@ export function searchComuni(query: string, limit = 12): readonly ComuniSearchHi
       const id = bIds[i];
       if (!displayNames[id].startsWith(needle)) {
         out.push(hits[id]);
-        if (out.length === effectiveLimit) return limit > 0 ? out : out.slice(0, limit);
+        if (out.length === effectiveLimit) return truncatedLimit > 0 ? out : out.slice(0, truncatedLimit);
       }
     }
   }
 
-  return limit > 0 ? out : out.slice(0, limit);
+  return truncatedLimit > 0 ? out : out.slice(0, truncatedLimit);
 }

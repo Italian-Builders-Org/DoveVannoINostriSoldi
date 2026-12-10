@@ -1693,12 +1693,10 @@ def validate_record(record: Mapping[str, object], label: str) -> dict[str, Decim
 
 def _check_shard_batch(
     batch: list[tuple[str, dict[str, object], str]],
-) -> tuple[int, int, int, int, int, int, str, str, str]:
+) -> tuple[int, int, int, int, int, int, list[tuple[str, list[str], list[str], list[str]]]]:
     etl_runtime.disable_gc_in_worker()
     entities = procedures = awards = operators = relations = positive = 0
-    award_val = Decimal(0)
-    attr_val = Decimal(0)
-    unattr_val = Decimal(0)
+    shard_decimals: list[tuple[str, list[str], list[str], list[str]]] = []
     sha256 = hashlib.sha256
     decompress = etl_runtime.decompress_gzip
     parse_jsonl = etl_runtime.parse_jsonl_bytes
@@ -1718,12 +1716,15 @@ def _check_shard_batch(
             # Re-run line by line for exact line number error reporting.
             for line_number, line in enumerate(raw.splitlines(), start=1):
                 try:
-                    json.loads(line)
+                    json.loads(line.decode("utf-8"))
                 except (json.JSONDecodeError, UnicodeDecodeError) as inner:
                     raise ContractError(f"shard {expected}:{line_number} JSON non valido") from inner
             raise ContractError(f"shard {expected}:1 JSON non valido") from exc
         seen_codes: set[str] = set()
         seen_add = seen_codes.add
+        shard_award_vals: list[str] = []
+        shard_attr_vals: list[str] = []
+        shard_unattr_vals: list[str] = []
         for line_number, record in enumerate(records, start=1):
             if type(record) is not dict and not isinstance(record, Mapping):
                 raise ContractError(f"shard {expected}:{line_number} record non valido")
@@ -1740,14 +1741,15 @@ def _check_shard_batch(
             operators += int(measured["operators"])
             relations += int(measured["awardeeRelations"])
             positive += int(measured["positiveAwards"])
-            award_val += measured["awardValue"]  # type: ignore[operator]
-            attr_val += measured["attributedAwardValue"]  # type: ignore[operator]
-            unattr_val += measured["unattributedAwardValue"]  # type: ignore[operator]
+            shard_award_vals.append(decimal_text(measured["awardValue"]))  # type: ignore[arg-type]
+            shard_attr_vals.append(decimal_text(measured["attributedAwardValue"]))  # type: ignore[arg-type]
+            shard_unattr_vals.append(decimal_text(measured["unattributedAwardValue"]))  # type: ignore[arg-type]
         if len(records) != entry.get("entities"):
             raise ContractError(f"shard {expected}: conteggio enti non riconciliato")
+        shard_decimals.append((expected, shard_award_vals, shard_attr_vals, shard_unattr_vals))
     return (
         entities, procedures, awards, operators, relations, positive,
-        decimal_text(award_val), decimal_text(attr_val), decimal_text(unattr_val),
+        shard_decimals,
     )
 
 
@@ -1836,10 +1838,26 @@ def check_artifact(output: Path, specification_path: Path = DEFAULT_SPEC) -> Non
         "awardeeRelations": sum(p[4] for p in partials),
         "positiveAwards": sum(p[5] for p in partials),
     }
+    all_shard_decimals: list[tuple[str, list[str], list[str], list[str]]] = []
+    for partial in partials:
+        all_shard_decimals.extend(partial[6])
+    # Sum individual entity values in exact canonical shard order (00..ff) so
+    # 28-digit Decimal context rounding is identical across 1 or N workers.
+    all_shard_decimals.sort(key=lambda item: item[0])
+    total_award_val = Decimal(0)
+    total_attr_val = Decimal(0)
+    total_unattr_val = Decimal(0)
+    for _code, award_vals, attr_vals, unattr_vals in all_shard_decimals:
+        for val_text in award_vals:
+            total_award_val += Decimal(val_text)
+        for val_text in attr_vals:
+            total_attr_val += Decimal(val_text)
+        for val_text in unattr_vals:
+            total_unattr_val += Decimal(val_text)
     aggregate_decimals = {
-        "awardValue": sum((Decimal(p[6]) for p in partials), Decimal(0)),
-        "attributedAwardValue": sum((Decimal(p[7]) for p in partials), Decimal(0)),
-        "unattributedAwardValue": sum((Decimal(p[8]) for p in partials), Decimal(0)),
+        "awardValue": total_award_val,
+        "attributedAwardValue": total_attr_val,
+        "unattributedAwardValue": total_unattr_val,
     }
     totals = meta.get("totals")
     if not isinstance(totals, Mapping):

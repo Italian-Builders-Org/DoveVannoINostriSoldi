@@ -488,6 +488,15 @@ class AnacEntityProcurementPageTest(unittest.TestCase):
         self.assertEqual(monopoly["count"]["hhi10000"], {"numerator": "10000", "denominator": "1"})
         self.assertEqual(monopoly["count"]["includedTop"], 1)
 
+    def test_check_artifact_matches_inline_across_worker_counts(self) -> None:
+        import os
+        from unittest.mock import patch
+
+        committed = MODULE.DEFAULT_OUTPUT
+        for workers in ("1", "2", "4"):
+            with patch.dict(os.environ, {"DVNS_ETL_WORKERS": workers}):
+                MODULE.check_artifact(committed, MODULE.DEFAULT_SPEC)
+
 
 if __name__ == "__main__":
     unittest.main()

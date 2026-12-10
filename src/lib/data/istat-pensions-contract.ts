@@ -12,29 +12,39 @@ export const ISTAT_PENSION_CATEGORIES = [
 export const istatPensionCategorySchema = z.enum(ISTAT_PENSION_CATEGORIES);
 export type IstatPensionCategory = z.infer<typeof istatPensionCategorySchema>;
 
-const yearSchema = z.number().int().min(2012).max(2022);
+const ISTAT_PENSION_MIN_YEAR = ISTAT_PENSION_YEARS[0];
+const ISTAT_PENSION_MAX_YEAR = ISTAT_PENSION_YEARS[10];
+const ISTAT_PENSION_TERRITORY_CODE_MIN = 2;
+const ISTAT_PENSION_TERRITORY_CODE_MAX = 6;
+const ISTAT_PENSION_TERRITORY_COUNT = 142;
+const ISTAT_PENSION_IDENTITIES_COUNT = 2;
+const ISTAT_PENSION_BENEFITS_COUNT = 12224;
+const ISTAT_PENSION_PENSIONERS_COUNT = 1537;
+const ISTAT_PENSION_TERRITORY_KINDS = [
+  "totale", "country", "ripartizione", "regione", "provincia", "estero", "non-indicato",
+] as const;
+
+const yearSchema = z.number().int().min(ISTAT_PENSION_MIN_YEAR).max(ISTAT_PENSION_MAX_YEAR);
 const positiveCountSchema = z.number().int().positive();
 const nonNegativeAmountSchema = z.number().int().nonnegative();
 const nonNegativeMeanSchema = z.number().finite().nonnegative();
 const sha256Schema = z.string().regex(/^[a-f0-9]{64}$/);
 
-export const istatPensionTerritoryKindSchema = z.enum([
-  "totale", "country", "ripartizione", "regione", "provincia", "estero", "non-indicato",
-]);
+export const istatPensionTerritoryKindSchema = z.enum(ISTAT_PENSION_TERRITORY_KINDS);
 
 /** ITTOT, ITS e ITNI non sono luoghi: il contratto li marca, non li deduce. */
 export const ISTAT_PENSION_NON_GEOGRAPHIC = ["ITTOT", "ITS", "ITNI"] as const;
 
 export const istatPensionTerritorySchema = z.object({
-  code: z.string().min(2).max(6),
+  code: z.string().min(ISTAT_PENSION_TERRITORY_CODE_MIN).max(ISTAT_PENSION_TERRITORY_CODE_MAX),
   label: z.string().min(1),
   kind: istatPensionTerritoryKindSchema,
   geographic: z.boolean(),
   depth: z.number().int().min(0).max(3).optional(),
-  parent: z.string().min(2).nullable().optional(),
+  parent: z.string().min(ISTAT_PENSION_TERRITORY_CODE_MIN).nullable().optional(),
 }).strict();
 
-const territoryCodeSchema = z.string().min(2).max(6);
+const territoryCodeSchema = z.string().min(ISTAT_PENSION_TERRITORY_CODE_MIN).max(ISTAT_PENSION_TERRITORY_CODE_MAX);
 
 export const istatPensionBenefitObservationSchema = z.object({
   territory: territoryCodeSchema,
@@ -67,8 +77,8 @@ export const istatPensionAmountReconciliationSchema = z.object({
 export const istatPensionsDataSchema = z.object({
   schemaVersion: z.literal(1),
   datasetId: z.literal("istat-pensions"),
-  period: z.object({ from: z.literal(2012), to: z.literal(2022) }).strict(),
-  territories: z.array(istatPensionTerritorySchema).length(142),
+  period: z.object({ from: z.literal(ISTAT_PENSION_MIN_YEAR), to: z.literal(ISTAT_PENSION_MAX_YEAR) }).strict(),
+  territories: z.array(istatPensionTerritorySchema).length(ISTAT_PENSION_TERRITORY_COUNT),
   territorialIdentities: z.array(z.object({
     whole: territoryCodeSchema,
     parts: z.array(territoryCodeSchema).min(2),
@@ -76,9 +86,9 @@ export const istatPensionsDataSchema = z.object({
     exactOn: z.literal("conteggi"),
     amountRounding: z.string().min(1),
     note: z.string().min(1),
-  }).strict()).length(2),
+  }).strict()).length(ISTAT_PENSION_IDENTITIES_COUNT),
   territorialNotes: z.object({
-    nonGeographic: z.array(territoryCodeSchema).length(3),
+    nonGeographic: z.array(territoryCodeSchema).length(ISTAT_PENSION_NON_GEOGRAPHIC.length),
     overlapping: z.record(z.string(), z.array(territoryCodeSchema)),
     partialCoverage: z.string().min(1),
   }).strict(),
@@ -88,11 +98,11 @@ export const istatPensionsDataSchema = z.object({
     pensioners: z.record(z.string(), z.tuple([z.number().int(), z.number().int()])),
   }).strict(),
   pensionBenefits: z.object({
-    observations: z.array(istatPensionBenefitObservationSchema).length(12224),
+    observations: z.array(istatPensionBenefitObservationSchema).length(ISTAT_PENSION_BENEFITS_COUNT),
     amountReconciliations: z.array(istatPensionAmountReconciliationSchema).min(1),
   }).strict(),
   pensioners: z.object({
-    observations: z.array(istatPensionerObservationSchema).length(1537),
+    observations: z.array(istatPensionerObservationSchema).length(ISTAT_PENSION_PENSIONERS_COUNT),
   }).strict(),
   caveats: z.object({
     amounts: z.string().min(1),
@@ -384,9 +394,7 @@ export function validateIstatPensionsBundle(data: unknown, metadata: unknown): {
   return { data: validatedData, metadata: validatedMetadata };
 }
 
-const TERRITORY_KINDS = new Set([
-  "totale", "country", "ripartizione", "regione", "provincia", "estero", "non-indicato",
-]);
+const TERRITORY_KINDS = new Set<string>(ISTAT_PENSION_TERRITORY_KINDS);
 const PENSION_CATEGORY_SET = new Set<string>(ISTAT_PENSION_CATEGORIES);
 const NON_ALL_CATEGORIES = ISTAT_PENSION_CATEGORIES.slice(1);
 
@@ -473,10 +481,10 @@ export function validateIstatPensionsSnapshotFast(input: unknown): IstatPensions
   if (root.schemaVersion !== 1) failIstatPensions("schemaVersion non valido");
   if (root.datasetId !== "istat-pensions") failIstatPensions("datasetId non valido");
   const period = expectStrictObj(root.period, ["from", "to"], "period");
-  if (period.from !== 2012 || period.to !== 2022) failIstatPensions("period non valido");
+  if (period.from !== ISTAT_PENSION_MIN_YEAR || period.to !== ISTAT_PENSION_MAX_YEAR) failIstatPensions("period non valido");
 
-  if (!Array.isArray(root.territories) || root.territories.length !== 142) {
-    failIstatPensions("territories: 142 elementi attesi");
+  if (!Array.isArray(root.territories) || root.territories.length !== ISTAT_PENSION_TERRITORY_COUNT) {
+    failIstatPensions(`territories: ${ISTAT_PENSION_TERRITORY_COUNT} elementi attesi`);
   }
   const territoryCodes = new Set<string>();
   const nonGeographic = new Set<string>();
@@ -500,12 +508,12 @@ export function validateIstatPensionsSnapshotFast(input: unknown): IstatPensions
     if (hasParent) {
       expectedKeys += 1;
       const p = t.parent;
-      if (p !== undefined && p !== null && (typeof p !== "string" || p.length < 2)) {
+      if (p !== undefined && p !== null && (typeof p !== "string" || p.length < ISTAT_PENSION_TERRITORY_CODE_MIN)) {
         failIstatPensions("territories.parent non valido");
       }
     }
     if (ownKeyCount(t) !== expectedKeys) failIstatPensions("territories: chiavi inattese");
-    const code = expectStrRange(t.code, 2, 6, "territories.code");
+    const code = expectStrRange(t.code, ISTAT_PENSION_TERRITORY_CODE_MIN, ISTAT_PENSION_TERRITORY_CODE_MAX, "territories.code");
     const label = expectNonEmptyStr(t.label, "territories.label");
     if (typeof t.kind !== "string" || !TERRITORY_KINDS.has(t.kind)) {
       failIstatPensions("territories.kind non valido");
@@ -533,8 +541,8 @@ export function validateIstatPensionsSnapshotFast(input: unknown): IstatPensions
     failIstatPensions("Codici non geografici inattesi");
   }
 
-  if (!Array.isArray(root.territorialIdentities) || root.territorialIdentities.length !== 2) {
-    failIstatPensions("territorialIdentities: 2 elementi attesi");
+  if (!Array.isArray(root.territorialIdentities) || root.territorialIdentities.length !== ISTAT_PENSION_IDENTITIES_COUNT) {
+    failIstatPensions(`territorialIdentities: ${ISTAT_PENSION_IDENTITIES_COUNT} elementi attesi`);
   }
   const identities = root.territorialIdentities as Array<{ whole: string; parts: string[] }>;
   const identitiesOut: IstatPensionsData["territorialIdentities"] = new Array(identities.length);
@@ -544,13 +552,13 @@ export function validateIstatPensionsSnapshotFast(input: unknown): IstatPensions
       ["whole", "parts", "exactOn", "amountRounding", "note"],
       "territorialIdentities",
     );
-    const whole = expectStrRange(idObj.whole, 2, 6, "territorialIdentities.whole");
+    const whole = expectStrRange(idObj.whole, ISTAT_PENSION_TERRITORY_CODE_MIN, ISTAT_PENSION_TERRITORY_CODE_MAX, "territorialIdentities.whole");
     if (!Array.isArray(idObj.parts) || idObj.parts.length < 2) {
       failIstatPensions("territorialIdentities.parts non valido");
     }
     const parts = new Array<string>(idObj.parts.length);
     for (let j = 0; j < idObj.parts.length; j += 1) {
-      parts[j] = expectStrRange(idObj.parts[j], 2, 6, "territorialIdentities.parts");
+      parts[j] = expectStrRange(idObj.parts[j], ISTAT_PENSION_TERRITORY_CODE_MIN, ISTAT_PENSION_TERRITORY_CODE_MAX, "territorialIdentities.parts");
     }
     if (idObj.exactOn !== "conteggi") failIstatPensions("territorialIdentities.exactOn non valido");
     const amountRounding = expectNonEmptyStr(idObj.amountRounding, "territorialIdentities.amountRounding");
@@ -563,12 +571,12 @@ export function validateIstatPensionsSnapshotFast(input: unknown): IstatPensions
     ["nonGeographic", "overlapping", "partialCoverage"],
     "territorialNotes",
   );
-  if (!Array.isArray(tNotes.nonGeographic) || tNotes.nonGeographic.length !== 3) {
+  if (!Array.isArray(tNotes.nonGeographic) || tNotes.nonGeographic.length !== ISTAT_PENSION_NON_GEOGRAPHIC.length) {
     failIstatPensions("territorialNotes.nonGeographic non valido");
   }
   const nonGeoOut = new Array<string>(tNotes.nonGeographic.length);
   for (let i = 0; i < tNotes.nonGeographic.length; i += 1) {
-    nonGeoOut[i] = expectStrRange(tNotes.nonGeographic[i], 2, 6, "territorialNotes.nonGeographic");
+    nonGeoOut[i] = expectStrRange(tNotes.nonGeographic[i], ISTAT_PENSION_TERRITORY_CODE_MIN, ISTAT_PENSION_TERRITORY_CODE_MAX, "territorialNotes.nonGeographic");
   }
   if (!tNotes.overlapping || typeof tNotes.overlapping !== "object" || Array.isArray(tNotes.overlapping)) {
     failIstatPensions("territorialNotes.overlapping non valido");
@@ -581,7 +589,7 @@ export function validateIstatPensionsSnapshotFast(input: unknown): IstatPensions
     if (!Array.isArray(arr)) failIstatPensions("territorialNotes.overlapping non valido");
     const copy = new Array<string>(arr.length);
     for (let j = 0; j < arr.length; j += 1) {
-      copy[j] = expectStrRange(arr[j], 2, 6, "territorialNotes.overlapping");
+      copy[j] = expectStrRange(arr[j], ISTAT_PENSION_TERRITORY_CODE_MIN, ISTAT_PENSION_TERRITORY_CODE_MAX, "territorialNotes.overlapping");
     }
     overlappingOut[key] = copy;
   }
@@ -615,8 +623,8 @@ export function validateIstatPensionsSnapshotFast(input: unknown): IstatPensions
   };
 
   const pbObj = expectStrictObj(root.pensionBenefits, ["observations", "amountReconciliations"], "pensionBenefits");
-  if (!Array.isArray(pbObj.observations) || pbObj.observations.length !== 12224) {
-    failIstatPensions("pensionBenefits.observations: 12224 elementi attesi");
+  if (!Array.isArray(pbObj.observations) || pbObj.observations.length !== ISTAT_PENSION_BENEFITS_COUNT) {
+    failIstatPensions(`pensionBenefits.observations: ${ISTAT_PENSION_BENEFITS_COUNT} elementi attesi`);
   }
   if (!Array.isArray(pbObj.amountReconciliations) || pbObj.amountReconciliations.length < 1) {
     failIstatPensions("pensionBenefits.amountReconciliations: elenco non vuoto atteso");
@@ -639,10 +647,10 @@ export function validateIstatPensionsSnapshotFast(input: unknown): IstatPensions
     const pensionCount = r.pensionCount;
     const grossAnnualThousandEuros = r.grossAnnualThousandEuros;
     const grossAnnualMeanEuros = r.grossAnnualMeanEuros;
-    if (typeof territory !== "string" || territory.length < 2 || territory.length > 6) {
+    if (typeof territory !== "string" || territory.length < ISTAT_PENSION_TERRITORY_CODE_MIN || territory.length > ISTAT_PENSION_TERRITORY_CODE_MAX) {
       failIstatPensions("pensionBenefits.territory non valido");
     }
-    if (!Number.isInteger(year) || (year as number) < 2012 || (year as number) > 2022) {
+    if (!Number.isInteger(year) || (year as number) < ISTAT_PENSION_MIN_YEAR || (year as number) > ISTAT_PENSION_MAX_YEAR) {
       failIstatPensions("pensionBenefits.year non valido");
     }
     if (typeof pensionType !== "string" || !PENSION_CATEGORY_SET.has(pensionType)) {
@@ -691,14 +699,14 @@ export function validateIstatPensionsSnapshotFast(input: unknown): IstatPensions
     }
     const r = rawRec as Record<string, unknown>;
     if (ownKeyCount(r) !== 7) failIstatPensions("amountReconciliations: chiavi inattese");
-    const territory = expectStrRange(r.territory, 2, 6, "amountReconciliations.territory");
+    const territory = expectStrRange(r.territory, ISTAT_PENSION_TERRITORY_CODE_MIN, ISTAT_PENSION_TERRITORY_CODE_MAX, "amountReconciliations.territory");
     const year = r.year;
     const categoryCount = r.categoryCount;
     const totalCount = r.totalCount;
     const categoryGross = r.categoryGrossAnnualThousandEuros;
     const totalGross = r.totalGrossAnnualThousandEuros;
     const delta = r.deltaThousandEuros;
-    if (!Number.isInteger(year) || (year as number) < 2012 || (year as number) > 2022) {
+    if (!Number.isInteger(year) || (year as number) < ISTAT_PENSION_MIN_YEAR || (year as number) > ISTAT_PENSION_MAX_YEAR) {
       failIstatPensions("amountReconciliations.year non valido");
     }
     if (!Number.isInteger(categoryCount) || (categoryCount as number) <= 0) {
@@ -806,8 +814,8 @@ export function validateIstatPensionsSnapshotFast(input: unknown): IstatPensions
   }
 
   const pObj = expectStrictObj(root.pensioners, ["observations"], "pensioners");
-  if (!Array.isArray(pObj.observations) || pObj.observations.length !== 1537) {
-    failIstatPensions("pensioners.observations: 1537 elementi attesi");
+  if (!Array.isArray(pObj.observations) || pObj.observations.length !== ISTAT_PENSION_PENSIONERS_COUNT) {
+    failIstatPensions(`pensioners.observations: ${ISTAT_PENSION_PENSIONERS_COUNT} elementi attesi`);
   }
   const pensionerKeys = new Set<string>();
   const pObs = pObj.observations as unknown[];
@@ -825,10 +833,10 @@ export function validateIstatPensionsSnapshotFast(input: unknown): IstatPensions
     const pensionerCount = r.pensionerCount;
     const grossAnnualThousandEuros = r.grossAnnualThousandEuros;
     const grossAnnualMeanEuros = r.grossAnnualMeanEuros;
-    if (typeof territory !== "string" || territory.length < 2 || territory.length > 6) {
+    if (typeof territory !== "string" || territory.length < ISTAT_PENSION_TERRITORY_CODE_MIN || territory.length > ISTAT_PENSION_TERRITORY_CODE_MAX) {
       failIstatPensions("pensioners.territory non valido");
     }
-    if (!Number.isInteger(year) || (year as number) < 2012 || (year as number) > 2022) {
+    if (!Number.isInteger(year) || (year as number) < ISTAT_PENSION_MIN_YEAR || (year as number) > ISTAT_PENSION_MAX_YEAR) {
       failIstatPensions("pensioners.year non valido");
     }
     if (pensionType !== "ALL") failIstatPensions("pensioners.pensionType non valido");

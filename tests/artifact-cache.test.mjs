@@ -99,3 +99,25 @@ test("regular-file identity guard stays conservative inside racy window and dete
   assert.throws(() => statRegularFileIdentitySync(link), /non regolare/);
   assert.equal(isRegularFileIdentityUnchanged(link, stableId), false);
 });
+
+test("cache updateBytes re-accounts lazy growth, evicts oldest, and drops oversize entries", () => {
+  const cache = new ArtifactCache(4, 100);
+  cache.set("a", 1, 30);
+  cache.set("b", 2, 30);
+  cache.set("c", 3, 30);
+  // Grow c from 30 -> 60 (total 120 > 100): evicts oldest ("a") so remaining total is 90.
+  assert.equal(cache.updateBytes("c", 60), true);
+  assert.equal(cache.get("a"), undefined);
+  assert.equal(cache.get("b"), 2);
+  assert.equal(cache.get("c"), 3);
+  // Shrink c back to 20 so another 50-byte entry fits without evicting b or c.
+  assert.equal(cache.updateBytes("c", 20), true);
+  cache.set("d", 4, 50);
+  assert.equal(cache.get("b"), 2);
+  assert.equal(cache.get("c"), 3);
+  assert.equal(cache.get("d"), 4);
+  // Updating beyond maxBytes evicts the entry itself and returns false.
+  assert.equal(cache.updateBytes("d", 101), false);
+  assert.equal(cache.get("d"), undefined);
+  assert.equal(cache.updateBytes("missing", 10), false);
+});

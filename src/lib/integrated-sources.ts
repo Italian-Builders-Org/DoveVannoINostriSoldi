@@ -98,16 +98,12 @@ export type LoadedIntegratedDatasetChunk = {
 };
 
 export type ChunkSearchMemo = {
-  /** Lazily built '\x01'-delimited lowercased cell values + row start offsets for SIMD indexOf. */
-  megaHaystack: string | null;
-  megaRowStarts: Int32Array | null;
   /** Whether rawText has \u0130 or \u212a (checked once lazily). */
   hasSpecialNonAsciiFold: boolean | null;
-  /** Small per-chunk LRU of exact matched row indices for pure q queries (max 16 entries). */
-  queryHits: Map<string, Int32Array>;
 };
 
 export type LoadedDatasetChunkHandle = Readonly<{
+  cacheKey: string;
   ordinal: number;
   compressedBytes: number;
   uncompressedBytes: number;
@@ -206,16 +202,24 @@ function getChunkArtifactMeta(dataset: IntegratedDatasetCatalogEntry, ordinal: n
 }
 
 // Keep broad dataset scans from occupying the municipal property's measured working set.
-// Serialized weight is bounded separately from the concurrent loading limit.
+// Weights reflect actual retained in-memory bytes (UTF-16 text + TypedArrays or materialized rows).
 const validatedChunks = new ArtifactCache<CachedChunkRecord>(32, 16 * 1024 * 1024);
-const validatedPropertyChunks = new ArtifactCache<CachedChunkRecord>(96, 64 * 1024 * 1024);
-// Compact sorted-chunk index stores compressed bytes + run-length key ranges (~15-20 MiB for all 178 property+school chunks).
-const sortedChunkCache = new ArtifactCache<CompactSortedChunk>(256, 32 * 1024 * 1024);
-// Bounded hot-text LRU keeps recently decompressed sorted chunk texts alive during multi-entity scans
-// (eliminates repeated re-decompression of school/adempimento/contratti chunks across 120-comuni scans).
-const sortedHotTextCache = new ArtifactCache<HotChunkText>(40, 28 * 1024 * 1024);
+const validatedPropertyChunks = new ArtifactCache<CachedChunkRecord>(64, 48 * 1024 * 1024);
+// Compact sorted-chunk index stores compressed bytes + run-length key ranges.
+const sortedChunkCache = new ArtifactCache<CompactSortedChunk>(256, 20 * 1024 * 1024);
+// Bounded hot-text LRU keeps recently decompressed sorted chunk texts alive during multi-entity scans.
+const sortedHotTextCache = new ArtifactCache<HotChunkText>(12, 10 * 1024 * 1024);
 // Bounded cache of parsed matching rows per (sortedChunk, key) for O(1) warm lookups without retaining full 1,000-row chunks.
-const sortedKeyRowsCache = new ArtifactCache<readonly IntegratedPublicRow[]>(2048, 8 * 1024 * 1024);
+const sortedKeyRowsCache = new ArtifactCache<readonly IntegratedPublicRow[]>(512, 4 * 1024 * 1024);
+const MAX_SPARSE_CACHED_ROWS = 128;
+
+function estimateLazyTextWeight(rawText: string, lineOffsets: Int32Array): number {
+  return rawText.length * 2 + lineOffsets.byteLength + 256;
+}
+
+function estimateMaterializedRowsWeight(uncompressedBytes: number, lineCount: number): number {
+  return Math.max(uncompressedBytes * 3, lineCount * 512, 512);
+}
 
 const PROPERTY_DATASETS = new Set([
   "mef-patrimonio-beni-2023",
@@ -246,14 +250,12 @@ function getDatasetTemplate(dataset: IntegratedDatasetCatalogEntry): DatasetChun
 
 function createSearchMemo(): ChunkSearchMemo {
   return {
-    megaHaystack: null,
-    megaRowStarts: null,
     hasSpecialNonAsciiFold: null,
-    queryHits: new Map(),
   };
 }
 
 function createHandleFromRows(
+  cacheKey: string,
   ordinal: number,
   compressedBytes: number,
   uncompressedBytes: number,
@@ -266,6 +268,7 @@ function createHandleFromRows(
     rows,
   };
   return {
+    cacheKey,
     ordinal,
     compressedBytes,
     uncompressedBytes,
@@ -280,20 +283,29 @@ function createHandleFromRows(
 }
 
 function createLazyHandleFromValidatedText(
+  cacheKey: string,
   ordinal: number,
   compressedBytes: number,
   uncompressedBytes: number,
   rawText: string,
   lineOffsets: Int32Array,
   lineCount: number,
+  onMaterialize?: (nextWeight: number) => void,
 ): LoadedDatasetChunkHandle {
+  let currentRawText: string | null = rawText;
+  let currentLineOffsets: Int32Array | null = lineOffsets;
   let materializedRows: readonly IntegratedPublicRow[] | null = null;
   let sparseRows: Map<number, IntegratedPublicRow> | null = null;
 
   const materializeAll = (): readonly IntegratedPublicRow[] => {
     if (materializedRows !== null) return materializedRows;
-    materializedRows = parseAllValidatedPublicRows<IntegratedPublicRow>(rawText);
+    const text = currentRawText!;
+    materializedRows = parseAllValidatedPublicRows<IntegratedPublicRow>(text);
+    // Drop raw text, line offsets, and sparse rows once materialized so we never retain both representations.
+    currentRawText = null;
+    currentLineOffsets = null;
     sparseRows = null;
+    onMaterialize?.(estimateMaterializedRowsWeight(uncompressedBytes, lineCount));
     return materializedRows;
   };
 
@@ -326,22 +338,33 @@ function createLazyHandleFromValidatedText(
     } else {
       sparseRows = new Map();
     }
+    const text = currentRawText!;
+    const offsets = currentLineOffsets!;
     const row = parseValidatedPublicRowSlice<IntegratedPublicRow>(
-      rawText,
-      lineOffsets[index * 2]!,
-      lineOffsets[index * 2 + 1]!,
+      text,
+      offsets[index * 2]!,
+      offsets[index * 2 + 1]!,
     );
+    if (sparseRows.size >= MAX_SPARSE_CACHED_ROWS) {
+      const oldestKey = sparseRows.keys().next().value;
+      if (oldestKey !== undefined) sparseRows.delete(oldestKey);
+    }
     sparseRows.set(index, row);
     return row;
   };
 
   return {
+    cacheKey,
     ordinal,
     compressedBytes,
     uncompressedBytes,
     lineCount,
-    rawText,
-    lineOffsets,
+    get rawText() {
+      return currentRawText;
+    },
+    get lineOffsets() {
+      return currentLineOffsets;
+    },
     chunk,
     getRows: materializeAll,
     getRow,
@@ -631,6 +654,7 @@ async function readDatasetChunkHandle(
     completedChunkLoads += 1;
     maxObservedChunkRawBytes = Math.max(maxObservedChunkRawBytes, loaded.uncompressedBytes);
     return createHandleFromRows(
+      `${artifactKey}:${expectedHash}`,
       loaded.ordinal,
       loaded.compressedBytes,
       loaded.uncompressedBytes,
@@ -686,27 +710,34 @@ async function readDatasetChunkHandle(
   );
 
   let handle: LoadedDatasetChunkHandle;
+  let initialWeight: number;
   if (streamed.status === "ok") {
     handle = createLazyHandleFromValidatedText(
+      cacheKey,
       ordinal,
       compressed.length,
       uncompressed.length,
       text,
       streamed.lineOffsets,
       streamed.lineCount,
+      (nextWeight) => {
+        cache.updateBytes(cacheKey, nextWeight);
+      },
     );
+    initialWeight = estimateLazyTextWeight(text, streamed.lineOffsets);
   } else {
     const rows = assertIntegratedDatasetChunk(
       dataset,
       ordinal,
       parseCanonicalJsonLines(uncompressed, label),
     );
-    handle = createHandleFromRows(ordinal, compressed.length, uncompressed.length, rows);
+    handle = createHandleFromRows(cacheKey, ordinal, compressed.length, uncompressed.length, rows);
+    initialWeight = estimateMaterializedRowsWeight(uncompressed.length, rows.length);
   }
 
   completedChunkLoads += 1;
   maxObservedChunkRawBytes = Math.max(maxObservedChunkRawBytes, uncompressed.length);
-  cache.set(cacheKey, { handle, identity, artifactPath }, uncompressed.length);
+  cache.set(cacheKey, { handle, identity, artifactPath }, initialWeight);
   return handle;
 }
 
@@ -860,7 +891,7 @@ function loadSortedHotTextBounded(
     sortedHotTextCache.set(
       sortedCacheKey,
       hot,
-      uncompressed.length * 2 + hot.lineOffsets.byteLength,
+      text.length * 2 + hot.lineOffsets.byteLength + 128,
     );
     return hot;
   }, controller.signal).finally(() => {
@@ -893,7 +924,7 @@ function parseSliceFromLineOffsets(
 }
 
 function estimateKeyRowsWeight(rows: readonly IntegratedPublicRow[]): number {
-  return Math.max(128, rows.length * 768);
+  return Math.max(256, rows.length * 1536);
 }
 
 function buildSortedKeyRangesFromRows(
@@ -1143,7 +1174,7 @@ export async function loadIntegratedSortedChunkMatches(
           sortedHotTextCache.set(
             sortedCacheKey,
             { text, lineOffsets: streamed.lineOffsets },
-            uncompressed.length,
+            text.length * 2 + streamed.lineOffsets.byteLength + 128,
           );
           for (const requestedKey of pendingKeys) {
             const packed = keyRanges.get(requestedKey);

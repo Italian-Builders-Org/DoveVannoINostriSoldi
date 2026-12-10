@@ -13,6 +13,7 @@ import { ArtifactCache } from "@/lib/data/artifact-cache";
 import {
   findAsciiCandidateRowsInChunkText,
   isPrintableAsciiWithoutQuoteOrBackslash,
+  parseValidatedPublicRowSlice,
 } from "@/lib/integrated-canonical-index";
 import type {
   IntegratedDatasetCatalogEntry,
@@ -275,8 +276,8 @@ function encodeDatasetCursor(
     filter.matchAnyEquals.length === 0 &&
     (filter.equals === EMPTY_EQUALS || Object.keys(filter.equals).length === 0);
   if (isPureQ) {
-    const folded = filter.q?.toLowerCase() ?? "";
-    const cacheKey = `${dataset.id}\0${releaseSetSha256}\0${filter.q === null ? "" : folded}\0${nextSourceRow}`;
+    const folded = filter.q?.toLowerCase() ?? null;
+    const cacheKey = JSON.stringify([dataset.id, releaseSetSha256, folded, nextSourceRow]);
     let cached = pureQueryEncodedCursorCache.get(cacheKey);
     if (cached !== undefined) return cached;
     const payload: IntegratedCursorPayload = {
@@ -436,7 +437,11 @@ function publicMetadata(dataset: IntegratedDatasetCatalogEntry): IntegratedDatas
 }
 
 const EMPTY_INT32 = new Int32Array(0);
-const MAX_PER_CHUNK_QUERY_MEMOS = 16;
+type ChunkMegaHaystack = Readonly<{ haystack: string; rowStarts: Int32Array }>;
+// Dedicated bounded caches for non-ASCII haystacks and pure-query hit lists so full corpus scans
+// cannot accumulate untracked retained memory inside validatedChunks.
+const chunkMegaHaystackCache = new ArtifactCache<ChunkMegaHaystack>(8, 4 * 1024 * 1024);
+const chunkQueryHitsCache = new ArtifactCache<Int32Array>(64, 512 * 1024);
 
 function rowContains(row: IntegratedPublicRow, foldedQuery: string): boolean {
   const cells = row.cells;
@@ -489,58 +494,93 @@ function rowMatchesFilter(row: IntegratedPublicRow, filter: ReturnType<typeof pr
   return rowContains(row, filter.q);
 }
 
-function ensureChunkMegaHaystack(handle: LoadedDatasetChunkHandle): { haystack: string; rowStarts: Int32Array } {
-  const memo = handle.searchMemo;
-  if (memo.megaHaystack !== null && memo.megaRowStarts !== null) {
-    return { haystack: memo.megaHaystack, rowStarts: memo.megaRowStarts };
-  }
-  const rows = handle.getRows();
-  const count = rows.length;
+function ensureChunkMegaHaystack(handle: LoadedDatasetChunkHandle): ChunkMegaHaystack {
+  const cached = chunkMegaHaystackCache.get(handle.cacheKey);
+  if (cached !== undefined) return cached;
+
+  const count = handle.lineCount;
   const rowStarts = new Int32Array(count + 1);
   const parts = new Array<string>(count);
   let offset = 0;
-  for (let i = 0; i < count; i += 1) {
-    rowStarts[i] = offset;
-    const cells = rows[i]!.cells;
-    let rowStr = "";
-    let first = true;
-    for (const key in cells) {
-      if (!Object.hasOwn(cells, key)) continue;
-      const value = cells[key];
-      if (value === null || value === undefined) continue;
-      if (!first) rowStr += "\0";
-      rowStr += value.toLowerCase();
-      first = false;
+
+  // Build directly from rawText slices when available so non-ASCII queries do not force
+  // full chunk row materialization and retain 1,000 parsed JS row objects.
+  const rawText = handle.rawText;
+  const lineOffsets = handle.lineOffsets;
+  if (rawText !== null && lineOffsets !== null) {
+    for (let i = 0; i < count; i += 1) {
+      rowStarts[i] = offset;
+      const row = parseValidatedPublicRowSlice<IntegratedPublicRow>(
+        rawText,
+        lineOffsets[i * 2]!,
+        lineOffsets[i * 2 + 1]!,
+      );
+      const cells = row.cells;
+      let rowStr = "";
+      let first = true;
+      for (const key in cells) {
+        if (!Object.hasOwn(cells, key)) continue;
+        const value = cells[key];
+        if (value === null || value === undefined) continue;
+        if (!first) rowStr += "\0";
+        rowStr += value.toLowerCase();
+        first = false;
+      }
+      parts[i] = rowStr;
+      offset += rowStr.length + 1;
     }
-    parts[i] = rowStr;
-    offset += rowStr.length + 1;
+  } else {
+    const rows = handle.getRows();
+    for (let i = 0; i < count; i += 1) {
+      rowStarts[i] = offset;
+      const cells = rows[i]!.cells;
+      let rowStr = "";
+      let first = true;
+      for (const key in cells) {
+        if (!Object.hasOwn(cells, key)) continue;
+        const value = cells[key];
+        if (value === null || value === undefined) continue;
+        if (!first) rowStr += "\0";
+        rowStr += value.toLowerCase();
+        first = false;
+      }
+      parts[i] = rowStr;
+      offset += rowStr.length + 1;
+    }
   }
   rowStarts[count] = offset;
   const haystack = parts.join("\x01");
-  memo.megaHaystack = haystack;
-  memo.megaRowStarts = rowStarts;
-  return { haystack, rowStarts };
+  const entry: ChunkMegaHaystack = { haystack, rowStarts };
+  chunkMegaHaystackCache.set(
+    handle.cacheKey,
+    entry,
+    haystack.length * 2 + rowStarts.byteLength + 128,
+  );
+  return entry;
 }
 
 function matchChunkPureQuery(handle: LoadedDatasetChunkHandle, foldedQuery: string): Int32Array {
   const memo = handle.searchMemo;
-  const cached = memo.queryHits.get(foldedQuery);
+  const hitsKey = JSON.stringify([handle.cacheKey, foldedQuery]);
+  const cached = chunkQueryHitsCache.get(hitsKey);
   if (cached !== undefined) return cached;
 
   let hits: Int32Array;
+  const rawText = handle.rawText;
+  const lineOffsets = handle.lineOffsets;
   if (
-    handle.rawText !== null &&
-    handle.lineOffsets !== null &&
+    rawText !== null &&
+    lineOffsets !== null &&
     isPrintableAsciiWithoutQuoteOrBackslash(foldedQuery)
   ) {
     if (memo.hasSpecialNonAsciiFold === null) {
       memo.hasSpecialNonAsciiFold =
-        handle.rawText.includes("\u0130") || handle.rawText.includes("\u212a");
+        rawText.includes("\u0130") || rawText.includes("\u212a");
     }
     if (!memo.hasSpecialNonAsciiFold) {
       const candidates = findAsciiCandidateRowsInChunkText(
-        handle.rawText,
-        handle.lineOffsets,
+        rawText,
+        lineOffsets,
         handle.lineCount,
         foldedQuery,
         0,
@@ -558,11 +598,7 @@ function matchChunkPureQuery(handle: LoadedDatasetChunkHandle, foldedQuery: stri
         }
         hits = verified.length === 0 ? EMPTY_INT32 : Int32Array.from(verified);
       }
-      if (memo.queryHits.size >= MAX_PER_CHUNK_QUERY_MEMOS) {
-        const oldest = memo.queryHits.keys().next().value;
-        if (oldest !== undefined) memo.queryHits.delete(oldest);
-      }
-      memo.queryHits.set(foldedQuery, hits);
+      chunkQueryHitsCache.set(hitsKey, hits, hits.byteLength + hitsKey.length * 2 + 64);
       return hits;
     }
   }
@@ -598,11 +634,7 @@ function matchChunkPureQuery(handle: LoadedDatasetChunkHandle, foldedQuery: stri
     hits = matched.length === 0 ? EMPTY_INT32 : Int32Array.from(matched);
   }
 
-  if (memo.queryHits.size >= MAX_PER_CHUNK_QUERY_MEMOS) {
-    const oldest = memo.queryHits.keys().next().value;
-    if (oldest !== undefined) memo.queryHits.delete(oldest);
-  }
-  memo.queryHits.set(foldedQuery, hits);
+  chunkQueryHitsCache.set(hitsKey, hits, hits.byteLength + hitsKey.length * 2 + 64);
   return hits;
 }
 

@@ -54,7 +54,7 @@ type CachedShard = Readonly<{
 }>;
 
 const metaCache = new ArtifactCache<Meta>(2, 2 * MAX_META_BYTES);
-const shardCache = new ArtifactCache<CachedShard>(64, 16 * 1024 * 1024);
+const shardCache = new ArtifactCache<CachedShard>(16, 8 * 1024 * 1024);
 let lastMeta: Meta | undefined;
 
 function statFromBigInt(path: string, stat: { dev: bigint; ino: bigint; size: bigint; mtimeNs: bigint; ctimeNs: bigint }): FileStatEntry {
@@ -284,8 +284,10 @@ export async function loadAnacEntityNationalRefs(
     const { bytes, stat: readStat } = readBoundedWithStat(shardPath, MAX_SHARD_BYTES);
     if (!sameFileStat(currentStat, readStat)) return EMPTY;
     const entities = parseShard(bytes, entry, prefixByte);
+    let mappingCount = 0;
+    for (const refs of entities.values()) mappingCount += refs.size;
     const shardRecord: CachedShard = { entities, sha256: entry.sha256, stat: readStat };
-    shardCache.set(shardLookupKey, shardRecord, bytes.byteLength * 8);
+    shardCache.set(shardLookupKey, shardRecord, Math.max(bytes.byteLength * 4, entities.size * 96 + mappingCount * 64 + 256));
     return entities.get(code) ?? EMPTY;
   } catch {
     return EMPTY;

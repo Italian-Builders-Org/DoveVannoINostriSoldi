@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -54,6 +54,159 @@ function walk(directory) {
     const path = resolve(directory, entry.name);
     return entry.isDirectory() ? walk(path) : [path];
   });
+}
+
+const SNAPSHOT_READER_RE = /\bread(?:Cached)?JsonSnapshot(?:WithDigest)?\b/;
+const SNAPSHOT_LITERAL_RE = /["'`]((?:src\/data|src\/content|scripts\/etl\/specs|data)\/[^"'`\s${}]+\.json)["'`]/g;
+const JOIN_CWD_RE = /join\(\s*process\.cwd\(\)\s*,\s*([^)]+)\)/g;
+const STATIC_IMPORT_RE = /(?:^|[\n;])\s*(?:import|export)\s+(?!type\b)(?:[^"'`]*?\bfrom\s+)?["']([^"']+)["']/g;
+const DYNAMIC_IMPORT_RE = /\bimport\(\s*["']([^"']+)["']\s*\)/g;
+const EXPORTED_PATH_CONST_RE = /export\s+const\s+([A-Z0-9_]+)\s*=\s*["'`]((?:src\/data|src\/content|scripts\/etl\/specs|data)\/[^"'`\s${}]+\.json)["'`]/g;
+
+function resolveLocalModule(root, fromFile, specifier) {
+  let base;
+  if (specifier.startsWith("@/")) {
+    base = resolve(root, "src", specifier.slice(2));
+  } else if (specifier.startsWith("./") || specifier.startsWith("../")) {
+    base = resolve(dirname(fromFile), specifier);
+  } else {
+    return null;
+  }
+  const candidates = [
+    base,
+    `${base}.ts`,
+    `${base}.tsx`,
+    `${base}.mts`,
+    `${base}.mjs`,
+    `${base}.js`,
+    resolve(base, "index.ts"),
+    resolve(base, "index.tsx"),
+  ];
+  for (const candidate of candidates) {
+    if (existsSync(candidate) && statSync(candidate).isFile()) return candidate;
+  }
+  return null;
+}
+
+function extractSnapshotPaths(root, source) {
+  const paths = new Set();
+  for (const match of source.matchAll(SNAPSHOT_LITERAL_RE)) {
+    const rel = match[1];
+    if (rel !== "src/data/supabase-chunk-digests.json" && existsSync(resolve(root, rel))) {
+      paths.add(rel);
+    }
+  }
+  for (const match of source.matchAll(JOIN_CWD_RE)) {
+    const parts = [...match[1].matchAll(/["'`]([^"'`]+)["'`]/g)].map((part) => part[1]);
+    if (parts.length >= 2 && /^(?:src|scripts|data)\//.test(parts[0])) {
+      const joined = parts.join("/").replace(/\/+/g, "/");
+      if (joined.endsWith(".json") && !joined.includes("${") && joined !== "src/data/supabase-chunk-digests.json" && existsSync(resolve(root, joined))) {
+        paths.add(joined);
+      }
+    }
+  }
+  return paths;
+}
+
+/**
+ * Derive per-route runtime JSON snapshot requirements from the static + dynamic
+ * module import graph so any file switched from static JSON import to
+ * read*JsonSnapshot is verified in its consuming route .nft.json manifests.
+ */
+export function deriveSnapshotTraceRequirements(root = process.cwd()) {
+  root = resolve(root);
+  const srcRoot = resolve(root, "src");
+  const appRoot = resolve(root, "src/app");
+  if (!existsSync(srcRoot) || !existsSync(appRoot)) return new Map();
+
+  const sourceCache = new Map();
+  const readSource = (file) => {
+    let text = sourceCache.get(file);
+    if (text === undefined) {
+      text = readFileSync(file, "utf8");
+      sourceCache.set(file, text);
+    }
+    return text;
+  };
+
+  const importCache = new Map();
+  const getImports = (file) => {
+    let resolved = importCache.get(file);
+    if (resolved !== undefined) return resolved;
+    const src = readSource(file);
+    const specs = new Set();
+    for (const match of src.matchAll(STATIC_IMPORT_RE)) specs.add(match[1]);
+    for (const match of src.matchAll(DYNAMIC_IMPORT_RE)) specs.add(match[1]);
+    resolved = [...specs]
+      .map((spec) => resolveLocalModule(root, file, spec))
+      .filter(Boolean);
+    importCache.set(file, resolved);
+    return resolved;
+  };
+
+  const exportedConstsCache = new Map();
+  const getExportedPathConsts = (file) => {
+    let map = exportedConstsCache.get(file);
+    if (map !== undefined) return map;
+    map = new Map();
+    const src = readSource(file);
+    for (const match of src.matchAll(EXPORTED_PATH_CONST_RE)) {
+      const [, name, rel] = match;
+      if (rel !== "src/data/supabase-chunk-digests.json" && existsSync(resolve(root, rel))) {
+        map.set(name, rel);
+      }
+    }
+    exportedConstsCache.set(file, map);
+    return map;
+  };
+
+  const moduleSnapshots = new Map();
+  const allSrcFiles = walk(srcRoot).filter((file) => /\.(?:ts|tsx|mts|mjs)$/.test(file));
+  for (const file of allSrcFiles) {
+    const rel = relative(root, file).replaceAll("\\", "/");
+    if (rel === "src/lib/data/read-json-snapshot.ts") continue;
+    const src = readSource(file);
+    if (!SNAPSHOT_READER_RE.test(src)) continue;
+    const snaps = extractSnapshotPaths(root, src);
+    for (const dep of getImports(file)) {
+      for (const [constName, snapPath] of getExportedPathConsts(dep)) {
+        if (src.includes(constName)) snaps.add(snapPath);
+      }
+    }
+    if (snaps.size > 0) moduleSnapshots.set(file, [...snaps]);
+  }
+
+  const routeFiles = walk(appRoot).filter((file) => /\/(?:page|route|sitemap)\.(?:ts|tsx)$/.test(file));
+  const derived = new Map();
+  for (const routeFile of routeFiles) {
+    const visited = new Set();
+    const queue = [routeFile];
+    const required = new Set();
+    while (queue.length > 0) {
+      const current = queue.pop();
+      if (visited.has(current)) continue;
+      visited.add(current);
+      const snaps = moduleSnapshots.get(current);
+      if (snaps) {
+        for (const snap of snaps) required.add(snap);
+      }
+      for (const next of getImports(current)) {
+        if (!visited.has(next)) queue.push(next);
+      }
+    }
+    if (required.size === 0) continue;
+    const relFromApp = relative(appRoot, routeFile).replaceAll("\\", "/");
+    const manifestRel = relFromApp === "sitemap.ts"
+      ? "sitemap.xml/route.js.nft.json"
+      : relFromApp.replace(/\.(?:ts|tsx)$/, ".js.nft.json");
+    if (CHILDCARE_NONCONSUMER_ROUTES.has(manifestRel)) {
+      required.delete("src/data/generated/pnrr-childcare.data.json");
+    }
+    if (required.size > 0) {
+      derived.set(manifestRel, [...required].sort());
+    }
+  }
+  return derived;
 }
 
 /** Check the emitted package, including data opened dynamically at runtime. */
@@ -241,6 +394,13 @@ export function checkRuntimeTraces(root = process.cwd()) {
   // Reuse its requirements so future datasets cannot omit the cached route.
   requirements.set("snapshot-pages/dati/[dataset]/page.js.nft.json",
     [...requirements.get("dati/[dataset]/page.js.nft.json")]);
+  // Merge runtime JSON snapshots derived from the module import graph so every
+  // route reading disk snapshots via read*JsonSnapshot fails build verification
+  // if a file is dropped from its .nft.json trace (including sitemap.xml).
+  for (const [manifestRel, files] of deriveSnapshotTraceRequirements(root)) {
+    const merged = new Set([...(requirements.get(manifestRel) ?? []), ...files]);
+    requirements.set(manifestRel, [...merged]);
+  }
   const corpusRows = "src/data/generated/integrated/rows/";
   const supabaseBuild = process.env.DVNS_DATA_BACKEND === "supabase";
   const archiveBuild = process.env.DVNS_HEAVY_DATA_BACKEND === "supabase";

@@ -1,3 +1,5 @@
+import { setImmediate } from "node:timers/promises";
+import { ArtifactCache } from "@/lib/data/artifact-cache";
 import {
   asciiToBytes,
   growUint32,
@@ -8,8 +10,12 @@ import {
 } from "@/lib/data/search-index-core";
 
 const DIGIT_TRIGRAM_SPACE = 1000; // 000..999
-const MAX_MATCH_CACHE = 32;
+const MAX_MATCH_CACHE_ENTRIES = 16;
+const MAX_MATCH_CACHE_BYTES = 4 * 1024 * 1024;
+const PARSE_YIELD_ROWS = 4096;
+const CSR_YIELD_ROWS = 16_384;
 const EMPTY_U32 = new Uint32Array(0);
+const EMPTY_U8 = new Uint8Array(0);
 const UTF8_DECODER = new TextDecoder("utf-8");
 const HEX_CHARS = "0123456789abcdef";
 
@@ -80,7 +86,7 @@ export type MdsParsedColumns = {
   scopeData: Uint16Array;
   scopeOff: Uint32Array;
   yearEntryOff: Uint32Array;
-  yearEntryYearIdx: Uint8Array;
+  yearEntryYearIdx: Uint16Array;
   yearEntryRows: Uint32Array;
   yearEntryCents: Float64Array;
   yearEntryLargeSpending: Map<number, string> | null;
@@ -95,7 +101,7 @@ export type MdsCompactSearchIndex = Readonly<{
   typeArr: Uint8Array;
   yearMask: Uint32Array;
   yearList: readonly string[];
-  yearToBit: ReadonlyMap<number, number>;
+  yearToIdx: ReadonlyMap<number, number>;
   refBytes: Uint8Array;
   numBuf: Uint8Array;
   numOff: Uint32Array;
@@ -105,7 +111,7 @@ export type MdsCompactSearchIndex = Readonly<{
   scopeData: Uint16Array;
   scopeOff: Uint32Array;
   yearEntryOff: Uint32Array;
-  yearEntryYearIdx: Uint8Array;
+  yearEntryYearIdx: Uint16Array;
   yearEntryRows: Uint32Array;
   yearEntryCents: Float64Array;
   yearEntryLargeSpending: Map<number, string> | null;
@@ -113,8 +119,8 @@ export type MdsCompactSearchIndex = Readonly<{
   digitCounts: Uint32Array;
   digitByteOff: Uint32Array;
   digitPostings: Uint8Array;
-  // Bounded cache of unfiltered match sets per folded query
-  unfilteredCache: Map<string, Readonly<{ docs: Uint32Array; flags: Uint8Array }>>;
+  // Byte-bounded cache of unfiltered match sets per folded query
+  unfilteredCache: ArtifactCache<Readonly<{ docs: Uint32Array; flags: Uint8Array }>>;
 }>;
 
 function growBuffer(buf: Buffer, minCap: number): Buffer<ArrayBuffer> {
@@ -170,7 +176,7 @@ function moneyCentsBigInt(value: string): bigint {
 }
 
 export function formatEuroCents(cents: number): string {
-  const neg = cents < 0;
+  const neg = cents < 0 || Object.is(cents, -0);
   const mag = neg ? -cents : cents;
   const whole = Math.floor(mag / 100);
   const frac = mag - whole * 100;
@@ -201,14 +207,15 @@ export function decodeAsciiSlice(buf: Uint8Array, start: number, end: number): s
 
 /**
  * Step 1: Parse gunzipped medical-device search.jsonl directly into 0x00-separated
- * SIMD skBuf and compact TypedArrays (no upfront 237K sort, no 42 MB column reorder).
+ * SIMD skBuf and compact TypedArrays, yielding every 4,096 records so cold start
+ * never blocks the event loop.
  */
-export function parseMdsSearchColumns(
+export async function parseMdsSearchColumns(
   raw: Buffer,
   expectedRecords: number,
   scopeCount: number,
   validateFallback: (value: unknown) => MdsFallbackCandidate,
-): MdsParsedColumns {
+): Promise<MdsParsedColumns> {
   const u8 = new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength);
   const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
   const rawLen = u8.length;
@@ -228,14 +235,14 @@ export function parseMdsSearchColumns(
   let scopeData = new Uint16Array(Math.max(1024, initCap * 14));
   let scopeOff = new Uint32Array(initCap + 1);
   let yearEntryOff = new Uint32Array(initCap + 1);
-  let yearEntryYearIdx = new Uint8Array(Math.max(1024, initCap * 3));
+  let yearEntryYearIdx = new Uint16Array(Math.max(1024, initCap * 3));
   let yearEntryRows = new Uint32Array(Math.max(1024, initCap * 3));
   let yearEntryCents = new Float64Array(Math.max(1024, initCap * 3));
   let yearEntryLargeSpending: Map<number, string> | null = null;
 
   const yearList: string[] = [];
   const yearStrToIdx = new Map<string, number>();
-  const yearNumToIdx = new Int8Array(100);
+  const yearNumToIdx = new Int16Array(100);
   yearNumToIdx.fill(-1);
 
   const getYearIdx = (yrStr: string, yrMod100: number): number => {
@@ -267,11 +274,14 @@ export function parseMdsSearchColumns(
   let scopesSorted = true;
 
   let tmpScopes = new Uint16Array(1024);
-  const tmpYearIdx = new Uint8Array(64);
+  const tmpYearIdx = new Uint16Array(64);
   const tmpYearRows = new Uint32Array(64);
   const tmpYearCents = new Float64Array(64);
 
   while (pos < rawLen) {
+    if (doc > 0 && (doc & (PARSE_YIELD_ROWS - 1)) === 0) {
+      await setImmediate();
+    }
     if (doc >= capacity) {
       const nextCap = capacity * 2;
       skOff = growUint32(skOff, nextCap + 1);
@@ -540,7 +550,7 @@ export function parseMdsSearchColumns(
 
                   const yeNeed = yEntryPos + yCount;
                   if (yeNeed > yearEntryYearIdx.length) {
-                    yearEntryYearIdx = growUint8(yearEntryYearIdx, yeNeed);
+                    yearEntryYearIdx = growUint16(yearEntryYearIdx, yeNeed);
                     yearEntryRows = growUint32(yearEntryRows, yeNeed);
                     yearEntryCents = growFloat64(yearEntryCents, yeNeed);
                   }
@@ -602,7 +612,7 @@ export function parseMdsSearchColumns(
       const yEntries = Object.entries(hit.years);
       const yeNeed = yEntryPos + yEntries.length;
       if (yeNeed > yearEntryYearIdx.length) {
-        yearEntryYearIdx = growUint8(yearEntryYearIdx, yeNeed);
+        yearEntryYearIdx = growUint16(yearEntryYearIdx, yeNeed);
         yearEntryRows = growUint32(yearEntryRows, yeNeed);
         yearEntryCents = growFloat64(yearEntryCents, yeNeed);
       }
@@ -612,13 +622,16 @@ export function parseMdsSearchColumns(
       for (const [yr, summary] of yEntries) {
         const yrNum = Number(yr);
         const yIdx = getYearIdx(yr, yrNum >= 2000 && yrNum < 2100 ? yrNum - 2000 : -1);
-        yMask |= 1 << yIdx;
+        if (yIdx >= 65_535) throw new Error("Troppi anni distinti nell'indice dispositivi.");
+        // Keep fast 31-bit bitmask for the first 31 distinct years; years >= 31 are checked via yearEntryYearIdx.
+        if (yIdx < 31) yMask |= 1 << yIdx;
         const cBig = moneyCentsBigInt(summary.spending);
         sumBig += cBig;
         yearEntryYearIdx[yEntryPos] = yIdx;
         yearEntryRows[yEntryPos] = summary.rows;
         if (cBig >= BIGINT_MIN_SAFE && cBig <= BIGINT_MAX_SAFE) {
-          yearEntryCents[yEntryPos] = Number(cBig);
+          yearEntryCents[yEntryPos] =
+            cBig === BIGINT_ZERO && summary.spending.startsWith("-") ? -0 : Number(cBig);
         } else {
           yearEntryCents[yEntryPos] = Number.NaN;
           if (!yearEntryLargeSpending) yearEntryLargeSpending = new Map();
@@ -673,11 +686,11 @@ export function parseMdsSearchColumns(
   };
 }
 
-function buildDigitCsr(
+async function buildDigitCsr(
   count: number,
   skBuf: Buffer,
   skOff: Uint32Array,
-): { digitCounts: Uint32Array; digitByteOff: Uint32Array; digitPostings: Uint8Array } {
+): Promise<{ digitCounts: Uint32Array; digitByteOff: Uint32Array; digitPostings: Uint8Array }> {
   const u8 = new Uint8Array(skBuf.buffer, skBuf.byteOffset, skBuf.byteLength);
   const digitCounts = new Uint32Array(DIGIT_TRIGRAM_SPACE);
   const byteLens = new Uint32Array(DIGIT_TRIGRAM_SPACE);
@@ -685,6 +698,7 @@ function buildDigitCsr(
   let totalBytes = 0;
 
   for (let d = 0; d < count; d += 1) {
+    if (d > 0 && (d & (CSR_YIELD_ROWS - 1)) === 0) await setImmediate();
     const s = skOff[d];
     const e = skOff[d + 1] - 1;
     const d1 = d + 1;
@@ -728,6 +742,7 @@ function buildDigitCsr(
   lastDoc.fill(0);
 
   for (let d = 0; d < count; d += 1) {
+    if (d > 0 && (d & (CSR_YIELD_ROWS - 1)) === 0) await setImmediate();
     const s = skOff[d];
     const e = skOff[d + 1] - 1;
     const d1 = d + 1;
@@ -773,10 +788,10 @@ function buildDigitCsr(
 }
 
 /**
- * Step 2: Build 256-byte SIMD page table and lightweight 3-digit CSR (~3.6 MB).
- * Zero upfront sorting or column copying -> slashes cold load by ~230 ms and ~80 MiB!
+ * Step 2: Build 256-byte SIMD page table and lightweight 3-digit CSR (~3.6 MB)
+ * with periodic event-loop yields so cold index construction stays responsive.
  */
-export function buildMdsCompactSearchIndex(cols: MdsParsedColumns): MdsCompactSearchIndex {
+export async function buildMdsCompactSearchIndex(cols: MdsParsedColumns): Promise<MdsCompactSearchIndex> {
   const { count, skBuf, skOff, yearList } = cols;
   const skLen = skBuf.length;
 
@@ -788,21 +803,21 @@ export function buildMdsCompactSearchIndex(cols: MdsParsedColumns): MdsCompactSe
     pageTable[pg] = curDoc;
   }
 
-  const yearToBit = new Map<number, number>();
+  const yearToIdx = new Map<number, number>();
   for (let i = 0; i < yearList.length; i += 1) {
-    yearToBit.set(Number(yearList[i]), 1 << i);
+    yearToIdx.set(Number(yearList[i]), i);
   }
 
-  const { digitCounts, digitByteOff, digitPostings } = buildDigitCsr(count, skBuf, skOff);
+  const { digitCounts, digitByteOff, digitPostings } = await buildDigitCsr(count, skBuf, skOff);
 
   return {
     ...cols,
     pageTable,
-    yearToBit,
+    yearToIdx,
     digitCounts,
     digitByteOff,
     digitPostings,
-    unfilteredCache: new Map(),
+    unfilteredCache: new ArtifactCache(MAX_MATCH_CACHE_ENTRIES, MAX_MATCH_CACHE_BYTES),
   };
 }
 
@@ -865,11 +880,7 @@ function findUnfilteredMatches(
   folded: string,
 ): Readonly<{ docs: Uint32Array; flags: Uint8Array }> {
   const cached = index.unfilteredCache.get(folded);
-  if (cached) {
-    index.unfilteredCache.delete(folded);
-    index.unfilteredCache.set(folded, cached);
-    return cached;
-  }
+  if (cached) return cached;
 
   const { skBuf, skOff, pageTable, digitCounts, digitByteOff, digitPostings } = index;
   const qBytes = asciiToBytes(folded);
@@ -898,11 +909,8 @@ function findUnfilteredMatches(
   }
 
   if (zeroDigit) {
-    const res = { docs: EMPTY_U32, flags: new Uint8Array(0) };
-    if (index.unfilteredCache.size >= MAX_MATCH_CACHE) {
-      index.unfilteredCache.delete(index.unfilteredCache.keys().next().value!);
-    }
-    index.unfilteredCache.set(folded, res);
+    const res = { docs: EMPTY_U32, flags: EMPTY_U8 };
+    index.unfilteredCache.set(folded, res, folded.length * 2 + 64);
     return res;
   }
 
@@ -981,11 +989,26 @@ function findUnfilteredMatches(
   }
 
   const res = { docs: Uint32Array.from(outDocs), flags: Uint8Array.from(outFlags) };
-  if (index.unfilteredCache.size >= MAX_MATCH_CACHE) {
-    index.unfilteredCache.delete(index.unfilteredCache.keys().next().value!);
-  }
-  index.unfilteredCache.set(folded, res);
+  index.unfilteredCache.set(
+    folded,
+    res,
+    res.docs.byteLength + res.flags.byteLength + folded.length * 2 + 128,
+  );
   return res;
+}
+
+function hasYearEntry(
+  yearEntryYearIdx: Uint16Array,
+  yearEntryOff: Uint32Array,
+  doc: number,
+  targetYearIdx: number,
+): boolean {
+  const start = yearEntryOff[doc];
+  const end = yearEntryOff[doc + 1];
+  for (let i = start; i < end; i += 1) {
+    if (yearEntryYearIdx[i] === targetYearIdx) return true;
+  }
+  return false;
 }
 
 function hasSingleScope(scopeData: Uint16Array, s: number, e: number, target: number, sorted: boolean): boolean {
@@ -1036,10 +1059,12 @@ export function queryMdsCompactPage(
   start: number,
   size: number,
 ): MdsPageOutcome {
-  const yearBit = year === null ? 0 : index.yearToBit.get(year) ?? -1;
-  if (yearBit === -1) {
+  const targetYearIdx = year === null ? -1 : index.yearToIdx.get(year) ?? -2;
+  if (targetYearIdx === -2) {
     return { pageDocs: EMPTY_U32, matched: 0, requiresType: false };
   }
+  const yearBit = targetYearIdx >= 0 && targetYearIdx < 31 ? 1 << targetYearIdx : 0;
+  const checkYearScan = targetYearIdx >= 31;
 
   const { docs, flags } = findUnfilteredMatches(index, folded);
   const totalUnfiltered = docs.length;
@@ -1049,15 +1074,15 @@ export function queryMdsCompactPage(
 
   const checkExactQuery = typeCode === 0 && isDigitsStr(query);
   const queryBytes = checkExactQuery ? asciiToBytes(query) : null;
-  const { typeArr, yearMask, scopeData, scopeOff, scopesSorted } = index;
-  const hasFilter = typeCode !== 0 || yearBit !== 0 || singleScopeId >= 0 || scopeBitset !== null;
+  const { typeArr, yearMask, yearEntryOff, yearEntryYearIdx, scopeData, scopeOff, scopesSorted } = index;
+  const hasFilter = typeCode !== 0 || targetYearIdx >= 0 || singleScopeId >= 0 || scopeBitset !== null;
 
   const need = start + size;
   const useHeap = need > 0 && need <= 256;
 
   // Binary max-heap of worst-at-root for O(M log need) top-K selection
   const heapDoc = useHeap ? new Uint32Array(need) : EMPTY_U32;
-  const heapScore = useHeap ? new Uint8Array(need) : new Uint8Array(0);
+  const heapScore = useHeap ? new Uint8Array(need) : EMPTY_U8;
   let heapLen = 0;
 
   const allDocs: number[] | null = useHeap ? null : [];
@@ -1070,7 +1095,11 @@ export function queryMdsCompactPage(
     const d = docs[i];
     if (hasFilter) {
       if (typeCode !== 0 && typeArr[d] !== typeCode) continue;
-      if (yearBit !== 0 && (yearMask[d] & yearBit) === 0) continue;
+      if (yearBit !== 0) {
+        if ((yearMask[d] & yearBit) === 0) continue;
+      } else if (checkYearScan) {
+        if (!hasYearEntry(yearEntryYearIdx, yearEntryOff, d, targetYearIdx)) continue;
+      }
       if (singleScopeId >= 0) {
         if (!hasSingleScope(scopeData, scopeOff[d], scopeOff[d + 1], singleScopeId, scopesSorted)) continue;
       } else if (scopeBitset !== null) {

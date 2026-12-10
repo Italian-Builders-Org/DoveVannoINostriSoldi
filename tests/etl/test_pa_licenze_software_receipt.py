@@ -26,10 +26,11 @@ class PaLicenzeSoftwareReceiptTests(unittest.TestCase):
         # The receipt describes the same acquisition the source lock pins.
         self.assertEqual(receipt["consipYears"], spec["consip"]["years"])
         self.assertEqual(receipt["anacCohort"], spec["anac"]["cohort"])
+        self.assertEqual(receipt["iaCohort"], spec["ia"]["cohort"])
         # Only the pin is versioned: no amendment data in the receipt.
         self.assertEqual(
             set(receipt),
-            {"schemaVersion", "documentPath", "codeSha", "sourceSha256", "sourceBytes", "consipYears", "anacCohort"},
+            {"schemaVersion", "documentPath", "codeSha", "sourceSha256", "sourceBytes", "consipYears", "anacCohort", "iaCohort"},
         )
 
     def test_full_payload_is_excluded_from_git_and_registered(self) -> None:

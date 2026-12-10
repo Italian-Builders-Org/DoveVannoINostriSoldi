@@ -11,6 +11,7 @@ type Paper = ReturnType<typeof papers.listPublished>[number];
 
 const description = "Studi e analisi sui dati pubblici italiani: paper, quaderni e edizioni mensili in un unico archivio.";
 const date = new Intl.DateTimeFormat("it-IT", { dateStyle: "long", timeZone: "UTC" });
+const isoDay = (value: string) => date.format(new Date(`${value}T00:00:00Z`));
 
 export const metadata: Metadata = {
   title: "Studi",
@@ -19,39 +20,81 @@ export const metadata: Metadata = {
   openGraph: { type: "website", title: "Studi", description, url: `${PUBLIC_SITE_URL}/studi`, locale: "it_IT" },
 };
 
-const GROUPED_PAPERS = new Set(["dai-fondi-ai-posti", "tre-interventi-sprechi", "presenze-camera"]);
+/** One archive card. Every card has the same shape; papers add version, PDF and checksum. */
+type Entry = {
+  id: string;
+  kind: string;
+  topic: string;
+  title: string;
+  href: string;
+  summary: string;
+  cta: string;
+  meta?: string;
+  warning?: string;
+  links?: { href: string; label: string; download?: boolean }[];
+  paper?: Paper;
+};
 
-function PaperCard({ paper }: { paper: Paper }) {
+type Theme = { id: string; title: string; lead: string; entries: Entry[] };
+
+function paperEntry(paper: Paper, topic: string): Entry {
   const pdfHref = paper.pdfUrl.startsWith(`${PUBLIC_SITE_URL}/`) ? paper.pdfUrl.slice(PUBLIC_SITE_URL.length) : paper.pdfUrl;
+  return {
+    id: paper.slug,
+    kind: "Paper",
+    topic,
+    title: paper.title,
+    href: paper.webPath ?? pdfHref,
+    summary: paper.abstract,
+    cta: "Leggi lo studio",
+    meta: `Versione ${paper.version} · ${paper.authors.join(", ")} · ${isoDay(paper.publishedOn)}`,
+    links: [
+      { href: pdfHref, label: `PDF v${paper.version}`, download: true },
+      { href: paper.reproducibilityUrl, label: "Dati e codice" },
+    ],
+    paper,
+  };
+}
+
+function EntryCard({ entry }: { entry: Entry }) {
   return (
-    <article className={styles.card} id={paper.slug}>
-      <p className={styles.eyebrow}>Paper · Versione {paper.version}</p>
-      <h3>{paper.webPath ? <Link href={paper.webPath}>{paper.title}</Link> : paper.title}</h3>
-      <p className={styles.meta}>
-        {paper.authors.join(", ")} · Pubblicato il{" "}
-        <time dateTime={paper.publishedOn}>{date.format(new Date(`${paper.publishedOn}T00:00:00Z`))}</time>
+    <article className={styles.entry} id={entry.id}>
+      <p className={styles.kicker}>
+        <span className={styles.kind}>{entry.kind}</span>
+        <span>{entry.topic}</span>
       </p>
-      <p>{paper.abstract}</p>
-      <p>
-        <strong>Limiti dello studio.</strong> {paper.limitations}
-      </p>
-      <div className={styles.actions}>
-        {paper.webPath && (
-          <Link href={paper.webPath} className="btn btn-secondary">
-            Leggi lo studio
-          </Link>
+      {/* The title link covers the whole card; the secondary links sit above it. */}
+      <h3 className={styles.entryTitle}>
+        <Link href={entry.href} className={styles.stretched}>
+          {entry.title}
+        </Link>
+      </h3>
+      {entry.meta && <p className={styles.entryMeta}>{entry.meta}</p>}
+      {entry.warning && <p className={styles.warning}>{entry.warning}</p>}
+      <p className={styles.summary}>{entry.summary}</p>
+      <div className={styles.footer}>
+        <span className={styles.cta} aria-hidden="true">
+          {entry.cta} <span className={styles.arrow}>→</span>
+        </span>
+        {entry.links && (
+          <span className={styles.links}>
+            {entry.links.map((link) => (
+              <a key={link.href} href={link.href} download={link.download || undefined}>
+                {link.label}
+              </a>
+            ))}
+          </span>
         )}
-        <a href={pdfHref} download>
-          Scarica il PDF · v{paper.version}
-        </a>
-        <a href={paper.reproducibilityUrl}>Dati, codice e versioni</a>
       </div>
-      <details>
-        <summary>Verifica del PDF</summary>
-        <p className={styles.hash}>
-          SHA-256: <code>{paper.pdfSha256}</code>
-        </p>
-      </details>
+      {entry.paper && (
+        <details className={styles.verify}>
+          <summary>Limiti dello studio e verifica del PDF</summary>
+          <p>{entry.paper.limitations}</p>
+          <p className={styles.hash}>
+            SHA-256 del PDF: <code>{entry.paper.pdfSha256}</code>
+          </p>
+        </details>
+      )}
     </article>
   );
 }
@@ -59,9 +102,204 @@ function PaperCard({ paper }: { paper: Paper }) {
 export default function StudiesPage() {
   const published = papers.listPublished();
   const paperBySlug = new Map(published.map((paper) => [paper.slug, paper]));
-  // Un paper nuovo non ancora assegnato a un tema resta visibile in fondo.
-  const otherPapers = published.filter((paper) => !GROUPED_PAPERS.has(paper.slug));
+  const placed = new Set<string>();
+  const paper = (slug: string, topic: string): Entry[] => {
+    const found = paperBySlug.get(slug);
+    if (!found) return [];
+    placed.add(slug);
+    return [paperEntry(found, topic)];
+  };
   const monthly = monthlyReports.listPublished();
+
+  const themes: Theme[] = [
+    {
+      id: "fisco",
+      title: "Fisco e tasse",
+      lead: "Quanto rendono e chi pagherebbe imposte nuove o esistenti.",
+      entries: [
+        {
+          id: "exit-tax",
+          kind: "Studio",
+          topic: "Fisco e residenza",
+          title: "Exit tax: quanto vale tassare chi porta la residenza all'estero",
+          href: "/studi/exit-tax",
+          summary:
+            "Cosa prevede la manovra 2027, chi riguarda, la stima del Governo rifatta passo per passo, scenari dichiarati come ipotesi e il confronto con Francia, Germania, Spagna, Stati Uniti e Norvegia.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "patrimoniale",
+          kind: "Studio",
+          topic: "Fisco e ricchezza",
+          title: "Patrimoniale: quanto potrebbe rendere e chi la pagherebbe",
+          href: "/studi/patrimoniale",
+          summary:
+            "Come è distribuita la ricchezza delle famiglie, le imposte sul patrimonio che esistono già, le proposte in Parlamento, scenari di gettito dichiarati come ipotesi e il confronto con Svizzera, Norvegia, Spagna e Francia.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "otto-e-due-per-mille",
+          kind: "Studio",
+          topic: "Fisco e destinazioni IRPEF",
+          title: "8 e 2 per mille: dove vanno le scelte sulla dichiarazione dei redditi",
+          href: "/studi/otto-e-due-per-mille",
+          summary:
+            "Quanto ricevono lo Stato, la Chiesa cattolica e le altre confessioni dall'8 per mille dal 2008, e quanto ricevono i partiti dal 2 per mille, con le serie ufficiali del Dipartimento delle Finanze.",
+          cta: "Leggi lo studio",
+        },
+      ],
+    },
+    {
+      id: "welfare",
+      title: "Welfare, scuola e territori",
+      lead: "Dove vanno i soldi per famiglie, studenti e Comuni.",
+      entries: [
+        {
+          id: "famiglie",
+          kind: "Pagina",
+          topic: "Spese e protezione sociale",
+          title: "Famiglie e figli: quanto spende l'Italia",
+          href: "/spese/famiglie",
+          summary:
+            "Assegno unico INPS 2022-2024 e spesa per famiglie e figli contro vecchiaia e superstiti nei 27 Paesi UE dal 2012, dai conti Eurostat: in percentuale del PIL, per persona e al netto delle tasse.",
+          cta: "Apri la pagina",
+        },
+        ...paper("dai-fondi-ai-posti", "Asili nido e PNRR"),
+        {
+          id: "studentati-pnrr",
+          kind: "Studio",
+          topic: "PNRR e università",
+          title: "Studentati PNRR: 63 mila posti, ma dove e per chi?",
+          href: "/pnrr/studentati",
+          summary:
+            "I 952 interventi per alloggi universitari controllati uno per uno: posti già aperti, distanza dai capoluoghi, fabbisogno del 20% dei fuori sede, quota del Mezzogiorno, gestori privati e pagamenti, con il confronto con la L. 338/2000 e la nota Svimez.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "luminarie-natale",
+          kind: "Classifica",
+          topic: "Spesa dei Comuni",
+          title: "Luminarie di Natale 2025: quali Comuni spendono di più per abitante",
+          href: "/spese/luminarie-natale",
+          summary:
+            "Gli affidamenti ANAC dei Comuni per luminarie e addobbi del Natale 2025, divisi per abitante: classifica sopra e sotto i 5.000 abitanti, ogni importo con il suo CIG.",
+          cta: "Apri la classifica",
+        },
+      ],
+    },
+    {
+      id: "conti",
+      title: "Conti dello Stato, imprese e sprechi",
+      lead: "Spesa dello Stato, aiuti alle imprese e costi evitabili.",
+      entries: [
+        {
+          id: stateBudgetReport.slug,
+          kind: "Analisi",
+          topic: "Bilancio dello Stato",
+          title: stateBudgetReport.title,
+          href: `/studi/${stateBudgetReport.slug}`,
+          summary: stateBudgetReport.summary,
+          cta: "Leggi l'analisi",
+          meta: `Aggiornata il ${isoDay(stateBudgetReport.updatedOn)}`,
+          links: [{ href: stateBudgetReport.pdfPath, label: "PDF", download: true }],
+        },
+        ...paper("tre-interventi-sprechi", "Spesa pubblica"),
+        {
+          id: "ex-ilva",
+          kind: "Studio",
+          topic: "Imprese e partecipazioni pubbliche",
+          title: "Quanti soldi pubblici sono andati all'ex Ilva di Taranto",
+          href: "/studi/ex-ilva",
+          summary:
+            "Prestiti dello Stato, Invitalia, garanzie, cassa integrazione e bonifiche dal 2012 al 2026: ogni importo con la legge e il documento ufficiale, con i soldi versati separati da quelli solo stanziati.",
+          cta: "Leggi lo studio",
+        },
+      ],
+    },
+    {
+      id: "leggi",
+      title: "Leggi e istituzioni",
+      lead: "Quanto costano e come funzionano leggi, Parlamento e giustizia.",
+      entries: [
+        {
+          id: "leggi-alla-prova",
+          kind: "Studio",
+          topic: "Leggi e conti pubblici",
+          title: "Le leggi alla prova dei numeri",
+          href: "/studi/leggi-alla-prova",
+          summary:
+            "Superbonus, reddito di cittadinanza, assegno di inclusione, decontribuzioni, cuneo fiscale, flat tax e assegno unico: costo previsto, costo osservato, beneficiari e valutazioni, ogni cifra con la frase del documento ufficiale.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "dvns-law",
+          kind: "Studio",
+          topic: "Esperimento",
+          title: "DVNS Law: errori logici nel diritto italiano",
+          href: "/studi/dvns-law",
+          summary:
+            "Rinvii a norme abrogate, date impossibili, refusi e numerazioni doppie nelle leggi dello Stato e delle Regioni, trovati con metodi formali. Ogni errore con la frase esatta e i link alla fonte ufficiale.",
+          cta: "Leggi lo studio",
+        },
+        ...paper("presenze-camera", "Parlamento"),
+        {
+          id: "costo-magistratura",
+          kind: "Studio",
+          topic: "Giustizia e personale pubblico",
+          title: "Quanto costa la magistratura: magistrati, stipendi e spesa dello Stato",
+          href: "/studi/costo-magistratura",
+          summary:
+            "Quanti sono i magistrati, quanto guadagnano in media e quanto costano allo Stato, con le cifre circolate online verificate una per una sulle fonti ufficiali.",
+          cta: "Leggi lo studio",
+        },
+      ],
+    },
+  ];
+  // Un paper nuovo non ancora assegnato a un tema resta visibile in un gruppo a parte.
+  const otherPapers = published.filter((item) => !placed.has(item.slug));
+  if (otherPapers.length > 0) {
+    themes.push({
+      id: "altri-paper",
+      title: "Altri paper",
+      lead: "Paper pubblicati non ancora assegnati a un tema.",
+      entries: otherPapers.map((item) => paperEntry(item, "Paper")),
+    });
+  }
+  themes.push(
+    {
+      id: "mensili",
+      title: MONTHLY_REPORT_SERIES.title,
+      lead: "Un'edizione al mese sui dati pubblici del periodo.",
+      entries: monthly.map((report) => ({
+        id: report.issueMonth,
+        kind: "Edizione mensile",
+        topic: issueMonthLabel(report.issueMonth),
+        title: report.title,
+        href: report.href,
+        summary: report.teaser,
+        cta: "Leggi l'edizione",
+      })),
+    },
+    {
+      id: "cataloghi",
+      title: "Cataloghi di ricerca",
+      lead: "Temi da approfondire, non risultati accertati.",
+      entries: [
+        {
+          id: "rendite-inefficienze",
+          kind: "Catalogo",
+          topic: "Da verificare",
+          title: "Rendite e inefficienze: casi da verificare",
+          href: "/studi/rendite-inefficienze",
+          warning: "Non è uno studio concluso di DVNS.",
+          summary:
+            "79 domande di indagine e sette proposte di riforma, con fonti ufficiali di partenza. Nessuna stima economica non documentata.",
+          cta: "Esplora il catalogo",
+        },
+      ],
+    },
+  );
+
   return (
     <main className={`shell page ${styles.page}`}>
       <header className={`page-intro ${styles.intro}`}>
@@ -75,259 +313,42 @@ export default function StudiesPage() {
 
       <nav className={styles.index} aria-label="Temi degli studi">
         <ul>
-          <li><a href="#fisco">Fisco e tasse</a></li>
-          <li><a href="#welfare">Welfare, scuola e territori</a></li>
-          <li><a href="#conti">Conti dello Stato, imprese e sprechi</a></li>
-          <li><a href="#leggi">Leggi e istituzioni</a></li>
-          <li><a href="#mensili">Edizioni mensili</a></li>
-          <li><a href="#cataloghi">Cataloghi di ricerca</a></li>
+          {themes.map((theme) => (
+            <li key={theme.id}>
+              <a href={`#${theme.id}`}>
+                {theme.title}
+                <span className={styles.count} aria-label={`${theme.entries.length} voci`}>
+                  {theme.entries.length}
+                </span>
+              </a>
+            </li>
+          ))}
         </ul>
       </nav>
 
-      <section className={styles.group} id="fisco" aria-labelledby="fisco-title">
-        <h2 id="fisco-title">Fisco e tasse</h2>
-        <p className={styles.lead}>Quanto rendono e chi pagherebbe imposte nuove o esistenti.</p>
-        <article className={styles.card} id="exit-tax">
-          <p className={styles.eyebrow}>Studio · Fisco e residenza</p>
-          <h3>
-            <Link href="/studi/exit-tax">Exit tax: quanto vale tassare chi porta la residenza all&apos;estero</Link>
-          </h3>
-          <p>
-            Cosa prevede la manovra 2027, chi riguarda, la stima del Governo rifatta passo per passo, scenari dichiarati come
-            ipotesi e il confronto con Francia, Germania, Spagna, Stati Uniti e Norvegia.
-          </p>
-          <div className={styles.actions}>
-            <Link href="/studi/exit-tax" className="btn btn-secondary">
-              Leggi lo studio
-            </Link>
+      {themes.map((theme) => (
+        <section className={styles.group} id={theme.id} aria-labelledby={`${theme.id}-title`} key={theme.id}>
+          <div className={styles.groupHeader}>
+            <h2 id={`${theme.id}-title`}>{theme.title}</h2>
+            <p className={styles.lead}>{theme.lead}</p>
           </div>
-        </article>
-        <article className={styles.card} id="patrimoniale">
-          <p className={styles.eyebrow}>Studio · Fisco e ricchezza</p>
-          <h3>
-            <Link href="/studi/patrimoniale">Patrimoniale: quanto potrebbe rendere e chi la pagherebbe</Link>
-          </h3>
-          <p>
-            Come è distribuita la ricchezza delle famiglie, le imposte sul patrimonio che esistono già, le proposte in Parlamento, scenari
-            di gettito dichiarati come ipotesi e il confronto con Svizzera, Norvegia, Spagna e Francia.
-          </p>
-          <div className={styles.actions}>
-            <Link href="/studi/patrimoniale" className="btn btn-secondary">
-              Leggi lo studio
-            </Link>
-          </div>
-        </article>
-        <article className={styles.card} id="otto-e-due-per-mille">
-          <p className={styles.eyebrow}>Studio · Fisco e destinazioni IRPEF</p>
-          <h3>
-            <Link href="/studi/otto-e-due-per-mille">8 e 2 per mille: dove vanno le scelte sulla dichiarazione dei redditi</Link>
-          </h3>
-          <p>
-            Quanto ricevono lo Stato, la Chiesa cattolica e le altre confessioni dall&apos;8 per mille dal 2008, e quanto ricevono i partiti dal
-            2 per mille, con le serie ufficiali del Dipartimento delle Finanze.
-          </p>
-          <div className={styles.actions}>
-            <Link href="/studi/otto-e-due-per-mille" className="btn btn-primary">
-              Leggi lo studio
-            </Link>
-          </div>
-        </article>
-      </section>
-
-      <section className={styles.group} id="welfare" aria-labelledby="welfare-title">
-        <h2 id="welfare-title">Welfare, scuola e territori</h2>
-        <p className={styles.lead}>Dove vanno i soldi per famiglie, studenti e Comuni.</p>
-        <article className={styles.card} id="famiglie">
-          <p className={styles.eyebrow}>Pagina · Spese e protezione sociale</p>
-          <h3>
-            <Link href="/spese/famiglie">Famiglie e figli: quanto spende l&apos;Italia</Link>
-          </h3>
-          <p>
-            Assegno unico INPS 2022-2024 e spesa per famiglie e figli contro vecchiaia e superstiti nei 27 Paesi UE dal 2012, dai conti
-            Eurostat: in percentuale del PIL, per persona e al netto delle tasse.
-          </p>
-          <div className={styles.actions}>
-            <Link href="/spese/famiglie" className="btn btn-secondary">
-              Apri la pagina
-            </Link>
-          </div>
-        </article>
-        {paperBySlug.get("dai-fondi-ai-posti") && <PaperCard paper={paperBySlug.get("dai-fondi-ai-posti")!} />}
-        <article className={styles.card} id="studentati-pnrr">
-          <p className={styles.eyebrow}>Studio · PNRR e università</p>
-          <h3>
-            <Link href="/pnrr/studentati">Studentati PNRR: 63 mila posti, ma dove e per chi?</Link>
-          </h3>
-          <p>
-            I 952 interventi per alloggi universitari controllati uno per uno: posti già aperti, distanza dai capoluoghi, fabbisogno del 20% dei
-            fuori sede, quota del Mezzogiorno, gestori privati e pagamenti, con il confronto con la L. 338/2000 e la nota Svimez.
-          </p>
-          <div className={styles.actions}>
-            <Link href="/pnrr/studentati" className="btn btn-primary">
-              Leggi lo studio
-            </Link>
-          </div>
-        </article>
-        <article className={styles.card} id="luminarie-natale">
-          <p className={styles.eyebrow}>Studio · Spesa dei Comuni</p>
-          <h3>
-            <Link href="/spese/luminarie-natale">Luminarie di Natale 2025: quali Comuni spendono di più per abitante</Link>
-          </h3>
-          <p>
-            Gli affidamenti ANAC dei Comuni per luminarie e addobbi del Natale 2025, divisi per abitante: classifica sopra e sotto i
-            5.000 abitanti, ogni importo con il suo CIG.
-          </p>
-          <div className={styles.actions}>
-            <Link href="/spese/luminarie-natale" className="btn btn-secondary">
-              Apri la classifica
-            </Link>
-          </div>
-        </article>
-      </section>
-
-      <section className={styles.group} id="conti" aria-labelledby="conti-title">
-        <h2 id="conti-title">Conti dello Stato, imprese e sprechi</h2>
-        <p className={styles.lead}>Spesa dello Stato, aiuti alle imprese e costi evitabili.</p>
-        <article className={styles.card} id={stateBudgetReport.slug}>
-          <p className={styles.eyebrow}>Analisi · aggiornamento del {stateBudgetReport.updatedOn}</p>
-          <h3>
-            <Link href={`/studi/${stateBudgetReport.slug}`}>{stateBudgetReport.title}</Link>
-          </h3>
-          <p>{stateBudgetReport.summary}</p>
-          <div className={styles.actions}>
-            <Link href={`/studi/${stateBudgetReport.slug}`} className="btn btn-secondary">
-              Leggi l&apos;analisi
-            </Link>
-            <a href={stateBudgetReport.pdfPath} download>
-              Scarica il PDF
-            </a>
-          </div>
-        </article>
-        {paperBySlug.get("tre-interventi-sprechi") && <PaperCard paper={paperBySlug.get("tre-interventi-sprechi")!} />}
-        <article className={styles.card} id="ex-ilva">
-          <p className={styles.eyebrow}>Studio · Imprese e partecipazioni pubbliche</p>
-          <h3>
-            <Link href="/studi/ex-ilva">Quanti soldi pubblici sono andati all&apos;ex Ilva di Taranto</Link>
-          </h3>
-          <p>
-            Prestiti dello Stato, Invitalia, garanzie, cassa integrazione e bonifiche dal 2012 al 2026: ogni importo con la legge e il
-            documento ufficiale, con i soldi versati separati da quelli solo stanziati.
-          </p>
-          <div className={styles.actions}>
-            <Link href="/studi/ex-ilva" className="btn btn-secondary">
-              Leggi lo studio
-            </Link>
-          </div>
-        </article>
-      </section>
-
-      <section className={styles.group} id="leggi" aria-labelledby="leggi-title">
-        <h2 id="leggi-title">Leggi e istituzioni</h2>
-        <p className={styles.lead}>Quanto costano e come funzionano leggi, Parlamento e giustizia.</p>
-        <article className={styles.card} id="leggi-alla-prova">
-          <p className={styles.eyebrow}>Studio · Leggi e conti pubblici</p>
-          <h3>
-            <Link href="/studi/leggi-alla-prova">Le leggi alla prova dei numeri</Link>
-          </h3>
-          <p>
-            Superbonus, reddito di cittadinanza, assegno di inclusione, decontribuzioni, cuneo fiscale, flat tax e assegno unico: costo previsto,
-            costo osservato, beneficiari e valutazioni, ogni cifra con la frase del documento ufficiale.
-          </p>
-          <div className={styles.actions}>
-            <Link href="/studi/leggi-alla-prova" className="btn btn-primary">
-              Leggi lo studio
-            </Link>
-          </div>
-        </article>
-        <article className={styles.card} id="dvns-law">
-          <p className={styles.eyebrow}>Studio · Esperimento</p>
-          <h3>
-            <Link href="/studi/dvns-law">DVNS Law: errori logici nel diritto italiano</Link>
-          </h3>
-          <p>
-            Rinvii a norme abrogate, date impossibili, refusi e numerazioni doppie nelle leggi dello Stato e delle Regioni, trovati con metodi
-            formali. Ogni errore con la frase esatta e i link alla fonte ufficiale.
-          </p>
-          <div className={styles.actions}>
-            <Link href="/studi/dvns-law" className="btn btn-primary">
-              Leggi lo studio
-            </Link>
-          </div>
-        </article>
-        {paperBySlug.get("presenze-camera") && <PaperCard paper={paperBySlug.get("presenze-camera")!} />}
-        <article className={styles.card} id="costo-magistratura">
-          <p className={styles.eyebrow}>Studio · Giustizia e personale pubblico</p>
-          <h3>
-            <Link href="/studi/costo-magistratura">Quanto costa la magistratura: magistrati, stipendi e spesa dello Stato</Link>
-          </h3>
-          <p>
-            Quanti sono i magistrati, quanto guadagnano in media e quanto costano allo Stato, con le cifre circolate online verificate
-            una per una sulle fonti ufficiali.
-          </p>
-          <div className={styles.actions}>
-            <Link href="/studi/costo-magistratura" className="btn btn-secondary">
-              Leggi lo studio
-            </Link>
-          </div>
-        </article>
-      </section>
-
-      {otherPapers.length > 0 && (
-        <section className={styles.group} id="altri-paper" aria-labelledby="altri-paper-title">
-          <h2 id="altri-paper-title">Altri paper</h2>
-          {otherPapers.map((paper) => <PaperCard paper={paper} key={paper.slug} />)}
+          {theme.entries.length === 0 ? (
+            <p className={styles.lead}>Non ci sono ancora edizioni pubblicate.</p>
+          ) : (
+            <div className={styles.grid} data-columns={theme.entries.length % 3 === 1 && theme.entries.length > 1 ? 2 : 3}>
+              {theme.entries.map((entry) => (
+                <EntryCard entry={entry} key={entry.id} />
+              ))}
+            </div>
+          )}
         </section>
-      )}
-
-      <section className={styles.group} id="mensili" aria-labelledby="monthly-title">
-        <h2 id="monthly-title">{MONTHLY_REPORT_SERIES.title}</h2>
-        {monthly.length === 0 ? (
-          <p>Non ci sono ancora edizioni mensili pubblicate.</p>
-        ) : (
-          monthly.map((report) => (
-            <article className={styles.card} key={report.issueMonth} id={report.issueMonth}>
-              <p className={styles.eyebrow}>
-                Edizione mensile · {issueMonthLabel(report.issueMonth)}
-              </p>
-              <h3>
-                <Link href={report.href}>{report.title}</Link>
-              </h3>
-              <p>{report.teaser}</p>
-              <div className={styles.actions}>
-                <Link href={report.href} className="btn btn-secondary">
-                  Leggi l&apos;edizione
-                </Link>
-              </div>
-            </article>
-          ))
-        )}
-      </section>
-
-      <section className={`${styles.section} ${styles.group}`} id="cataloghi" aria-labelledby="research-catalogues-title">
-        <h2 id="research-catalogues-title">Cataloghi di ricerca</h2>
-        <article className={styles.card}>
-          <h3>
-            <Link href="/studi/rendite-inefficienze">Rendite e inefficienze: casi da verificare</Link>
-          </h3>
-          <p>
-            <strong>Da verificare · Non è uno studio concluso di DVNS.</strong>
-          </p>
-          <p>
-            79 domande di indagine e sette proposte di riforma, con fonti ufficiali di partenza.
-            Nessuna stima economica non documentata: temi da approfondire, non risultati accertati.
-          </p>
-          <Link href="/studi/rendite-inefficienze">Esplora il catalogo e i suoi limiti</Link>
-        </article>
-      </section>
+      ))}
 
       <aside className={styles.note}>
-        Pubblichiamo studi con una domanda di ricerca, un metodo esplicito, fonti verificabili e
-        materiali riproducibili. La pubblicazione sul sito non equivale a peer review esterna: lo
-        stato della revisione è dichiarato per ciascun lavoro, insieme ai limiti e alle correzioni.
+        Pubblichiamo studi con una domanda di ricerca, un metodo esplicito, fonti verificabili e materiali riproducibili. La
+        pubblicazione sul sito non equivale a peer review esterna: lo stato della revisione è dichiarato per ciascun lavoro,
+        insieme ai limiti e alle correzioni. <Link href="/metodologia">Come leggiamo i dati</Link>
       </aside>
-      <p>
-        <Link href="/metodologia">Come leggiamo i dati</Link>
-      </p>
     </main>
   );
 }

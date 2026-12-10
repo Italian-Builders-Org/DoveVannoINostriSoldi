@@ -1205,8 +1205,10 @@ try {
         assert.equal(new URL(page.url()).pathname, "/spese/panoramica", `${label}: link non navigabile`);
         await page.waitForSelector("[data-section-continue]");
         assert.ok(!(await page.$('[data-section-continue] a[href="/spese/panoramica"]')), `${label}: la nuova pagina corrente è riproposta`);
+        // Not networkidle0: the atlas request the 390px page left in flight holds Chromium's
+        // cache lock, so the same request here stays pending ~28 s.
         for (const path of ["/", "/politici"]) {
-          await page.goto(new URL(path, page.url()).href, { waitUntil: "networkidle0" });
+          await page.goto(new URL(path, page.url()).href, { waitUntil: "load" });
           assert.equal(await page.$("[data-section-continue]"), null, `${label}: blocco presente su ${path}`);
         }
         // The atlas keeps a way back to the site at every width, like the Comuni bar.

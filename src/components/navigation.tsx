@@ -21,7 +21,7 @@ import {
   type NavIcon,
   type NavLink,
 } from "@/lib/site-navigation";
-import { REPO_URL } from "@/lib/site";
+import { NEWSLETTER_URL, REPO_URL } from "@/lib/site";
 
 // Section keys and icon names coincide today; the map keeps them decoupled.
 const NAV_ICONS: Record<NavIcon, IconName> = {
@@ -271,6 +271,13 @@ function NavigationContent({ pathname, currentSearch, announcements }: Navigatio
           {/* /cerca has its own search form: no second box above it. */}
           {pathname === "/cerca" ? null : <HeaderSearch />}
           <div className="header-actions">
+            {/* The one outlined action: the newsletter is how readers follow the project. */}
+            <a href={NEWSLETTER_URL} target="_blank" rel="noopener noreferrer"
+              className="header-action header-action-accent header-action-newsletter"
+              aria-label="Iscriviti alla newsletter (nuova scheda)" title="Iscriviti alla newsletter">
+              <Icon name="mail" size={18} />
+              <span className="header-action-label">Newsletter</span>
+            </a>
             <ThemeToggle />
             <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="header-action header-action-icon header-action-repo" aria-label="Codice su GitHub (nuova scheda)" title="Codice su GitHub (nuova scheda)">
               <BrandIcon name="github" size={22} />
@@ -310,6 +317,9 @@ function NavigationContent({ pathname, currentSearch, announcements }: Navigatio
               markers stay queryable and showModal does not wait on a re-render. */}
           <NavigationLinks id="mobile-navigation-links" pathname={pathname} currentSearch={currentSearch} onNavigate={closeDrawer} />
           <nav className="navigation-tools" aria-label="Strumenti del progetto">
+            <a href={NEWSLETTER_URL} target="_blank" rel="noopener noreferrer">
+              Iscriviti alla newsletter<span className="sr-only"> (nuova scheda)</span>
+            </a>
             <IntentLink href="/mcp" onNavigate={closeDrawer}>Accesso MCP</IntentLink>
             {/* Phones drop the header GitHub icon to free a slot; the menu keeps it reachable. */}
             <a href={REPO_URL} target="_blank" rel="noopener noreferrer">

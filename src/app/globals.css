@@ -356,6 +356,8 @@ nav li a { text-decoration: none; }
   border-color: var(--color-accent);
   color: var(--color-accent-700);
 }
+.header-action-newsletter { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.header-action-newsletter > svg { flex: none; }
 /* Icon-only header controls (menu, search, theme, GitHub) share one quiet
    44px target: no border, so the only outlined control is a text action. */
 .header-action-icon,
@@ -1287,12 +1289,20 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   .header-action { padding-inline: 12px; }
   /* GitHub moves into the menu (navigation-tools) to free a header slot. */
   .header-action-repo { display: none; }
+  /* Phones keep the newsletter as a 44px envelope; the menu spells it out. */
+  .header-action-newsletter { justify-content: center; width: 44px; padding: 0; }
+  .header-action-newsletter .header-action-label { display: none; }
   .page-intro h1 { font-size: var(--text-h1); }
   .stat-strip { grid-template-columns: 1fr; }
   .stat-strip > div { border-right: 0; border-bottom: 1px solid var(--color-divider); }
   .stat-strip > div:last-child { border-bottom: 0; }
   .stat-strip dd,
   .stat-strip .stat-value { font-size: var(--text-2xl); }
+}
+@media (max-width: 350px) {
+  /* The smallest phones fit menu, logo, search, newsletter and theme by
+     dropping the wordmark; the home link keeps its accessible name. */
+  .brand-text { display: none; }
 }
 
 /* The publication ticker stays one 44px line at every width, so the sticky

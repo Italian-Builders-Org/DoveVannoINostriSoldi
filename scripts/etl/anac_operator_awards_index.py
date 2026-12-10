@@ -29,6 +29,10 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Iterator, Mapping
 
+_ETL_DIR = str(Path(__file__).resolve().parent)
+if _ETL_DIR not in sys.path:
+    sys.path.insert(0, _ETL_DIR)
+import etl_runtime
 from monetary import add_decimals
 
 
@@ -86,12 +90,20 @@ def load_json(path: Path) -> dict[str, object]:
     return value
 
 
+_ASCII_SEARCH_TRANS = str.maketrans(
+    {
+        code: (
+            chr(code).upper()
+            if (48 <= code <= 57 or 65 <= code <= 90 or 97 <= code <= 122)
+            else None
+        )
+        for code in range(128)
+    }
+)
+
+
 def sha256_path(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    return etl_runtime.sha256_path(path)
 
 
 def load_source_spec(path: Path) -> tuple[dict[str, object], str]:
@@ -106,10 +118,14 @@ def load_source_spec(path: Path) -> tuple[dict[str, object], str]:
 
 
 def normalized_name(value: str) -> str:
+    if value.isascii():
+        return " ".join(value.strip().split())
     return " ".join(unicodedata.normalize("NFKC", value).strip().split())
 
 
 def search_key(name: str) -> str:
+    if name.isascii():
+        return name.translate(_ASCII_SEARCH_TRANS)
     return SEARCH_KEY_RE.sub("", unicodedata.normalize("NFKC", name).upper())
 
 
@@ -172,9 +188,7 @@ def ensure_temp_space(path: Path) -> None:
 
 
 def prepare_db(connection: sqlite3.Connection) -> None:
-    connection.execute("PRAGMA journal_mode=OFF")
-    connection.execute("PRAGMA synchronous=OFF")
-    connection.execute("PRAGMA temp_store=FILE")
+    etl_runtime.tune_temp_sqlite(connection, temp_store_memory=False)
     connection.execute(
         """
         CREATE TABLE awards (
@@ -571,13 +585,96 @@ def write_artifacts(
     return meta
 
 
-def validate_meta(
+_SEARCH_RAW_SHARED: bytes = b""
+
+
+def _validate_search_chunk(span: tuple[int, int]) -> int:
+    etl_runtime.disable_gc_in_worker()
+    start, end = span
+    chunk = _SEARCH_RAW_SHARED[start:end]
+    if not chunk:
+        return 0
+    records = etl_runtime.parse_jsonl_bytes(chunk)
+    for record in records:
+        ref = record.get("ref", "")
+        if (
+            type(ref) is not str
+            or len(ref) != 11
+            or ref[:3] != "op-"
+            or not ref[3:].isascii()
+            or not ref[3:].isdigit()
+        ):
+            if not OPERATOR_REF_RE.fullmatch(str(ref)):
+                raise ContractError("ref search non valido")
+        if "codice_fiscale" in record or "taxId" in record:
+            raise ContractError("leak CF nello search index")
+    return len(records)
+
+
+def _validate_operator_shard_batch(
+    batch: list[tuple[str, str, int | None, str | None]],
+) -> int:
+    etl_runtime.disable_gc_in_worker()
+    sha256 = hashlib.sha256
+    decompress = etl_runtime.decompress_gzip
+    parse_jsonl = etl_runtime.parse_jsonl_bytes
+    max_awards = MAX_AWARDS_PUBLISHED
+    total = 0
+
+    for code, path_str, expected_bytes, expected_sha in batch:
+        compressed = Path(path_str).read_bytes()
+        if expected_bytes is not None:
+            if len(compressed) != expected_bytes:
+                raise ContractError(f"byte shard {code} non allineati")
+            if sha256(compressed).hexdigest() != expected_sha:
+                raise ContractError(f"SHA-256 shard {code} non allineato")
+        raw = decompress(compressed)
+        if not raw:
+            continue
+        # Plain ASCII keys "codice_fiscale" or '"taxId"' in json.dumps(record) can only appear
+        # if the source UTF-8 JSON contains those ASCII substrings or a \u escape sequence.
+        needs_leak_dumps = (
+            b"codice_fiscale" in raw
+            or b"taxId" in raw
+            or b"\\u" in raw
+        )
+        records = parse_jsonl(raw)
+        for record in records:
+            ref = record.get("ref", "")
+            if (
+                type(ref) is not str
+                or len(ref) != 11
+                or ref[:3] != "op-"
+                or not ref[3:].isascii()
+                or not ref[3:].isdigit()
+            ):
+                ref_s = str(ref)
+                if not OPERATOR_REF_RE.fullmatch(ref_s):
+                    raise ContractError("ref operatore non valido")
+                ref = ref_s
+            if sha256(ref.encode("utf-8")).hexdigest()[:2] != code:
+                raise ContractError(f"operatore {ref} nello shard sbagliato")
+            awards = record.get("awards")
+            if type(awards) is not list:
+                if not isinstance(awards, list):
+                    raise ContractError("lista awards non valida")
+            if len(awards) > max_awards:
+                raise ContractError("lista awards non valida")
+            if needs_leak_dumps:
+                payload = json.dumps(record)
+                if "codice_fiscale" in payload or '"taxId"' in payload:
+                    raise ContractError("leak CF nello shard operatori")
+        total += len(records)
+    return total
+
+
+def _validate_meta_header(
     meta: Mapping[str, object],
     *,
     output: Path,
     specification: Mapping[str, object],
     specification_sha: str,
-) -> None:
+) -> tuple[Mapping[str, object], list[Mapping[str, object]], Path]:
     if meta.get("dataset") != "anac-operator-awards-index":
         raise ContractError("dataset meta inatteso")
     if meta.get("sourceSpecSha256") != specification_sha:
@@ -600,61 +697,177 @@ def validate_meta(
     search_file = output / "search.jsonl.gz"
     if not search_file.exists():
         raise ContractError("search.jsonl.gz assente")
-    if int(search["bytes"]) != search_file.stat().st_size:
-        raise ContractError("byte search non allineati")
-    if search["sha256"] != sha256_path(search_file):
-        raise ContractError("SHA-256 search non allineato")
     shards = meta.get("shards")
     if not isinstance(shards, list) or len(shards) != 256:
         raise ContractError("shards non validi")
     for shard in shards:
         if not isinstance(shard, Mapping):
             raise ContractError("shard non valido")
-        path = output / "operators" / f"{shard['id']}.jsonl.gz"
-        if int(shard["bytes"]) != path.stat().st_size:
-            raise ContractError(f"byte shard {shard['id']} non allineati")
-        if shard["sha256"] != sha256_path(path):
-            raise ContractError(f"SHA-256 shard {shard['id']} non allineato")
     if meta.get("scope") != specification.get("scope"):
         raise ContractError("scope non allineato allo source lock")
     if meta.get("limitations") != specification.get("limitations"):
         raise ContractError("limitations non allineate")
+    return search, shards, search_file
+
+
+def validate_meta(
+    meta: Mapping[str, object],
+    *,
+    output: Path,
+    specification: Mapping[str, object],
+    specification_sha: str,
+) -> None:
+    search, shards, search_file = _validate_meta_header(
+        meta,
+        output=output,
+        specification=specification,
+        specification_sha=specification_sha,
+    )
+    if int(search["bytes"]) != search_file.stat().st_size:
+        raise ContractError("byte search non allineati")
+    if search["sha256"] != sha256_path(search_file):
+        raise ContractError("SHA-256 search non allineato")
+
+    operators_dir = output / "operators"
+
+    def check_shard_hash(shard: Mapping[str, object]) -> None:
+        sid = shard["id"]
+        path = operators_dir / f"{sid}.jsonl.gz"
+        if int(shard["bytes"]) != path.stat().st_size:
+            raise ContractError(f"byte shard {sid} non allineati")
+        if shard["sha256"] != sha256_path(path):
+            raise ContractError(f"SHA-256 shard {sid} non allineato")
+
+    etl_runtime.thread_map(check_shard_hash, shards, min_items=8)
+
+
+def _split_lines_spans(raw: bytes, parts: int) -> list[tuple[int, int]]:
+    total = len(raw)
+    if total == 0:
+        return []
+    if parts <= 1 or total < 262_144:
+        return [(0, total)]
+    spans: list[tuple[int, int]] = []
+    pos = 0
+    step = total // parts
+    while pos < total:
+        target = pos + step
+        if target >= total or len(spans) == parts - 1:
+            spans.append((pos, total))
+            break
+        nl = raw.find(b"\n", target)
+        if nl == -1:
+            spans.append((pos, total))
+            break
+        spans.append((pos, nl + 1))
+        pos = nl + 1
+    return spans
+
+
+def _validate_records_impl(
+    output: Path,
+    meta: Mapping[str, object],
+    *,
+    verify_hashes: bool = False,
+) -> None:
+    global _SEARCH_RAW_SHARED
+    search_file = output / "search.jsonl.gz"
+    search_compressed = search_file.read_bytes()
+    if verify_hashes:
+        search_meta = meta["search"]
+        assert isinstance(search_meta, Mapping)
+        if len(search_compressed) != int(search_meta["bytes"]):
+            raise ContractError("byte search non allineati")
+        if hashlib.sha256(search_compressed).hexdigest() != search_meta["sha256"]:
+            raise ContractError("SHA-256 search non allineato")
+
+    search_raw = etl_runtime.decompress_gzip(search_compressed)
+    del search_compressed
+
+    operators_dir = output / "operators"
+    shards_meta = meta.get("shards")
+    shard_by_id: dict[str, Mapping[str, object]] = {}
+    if isinstance(shards_meta, list):
+        for s in shards_meta:
+            if isinstance(s, Mapping) and isinstance(s.get("id"), str):
+                shard_by_id[s["id"]] = s
+
+    shard_tasks: list[tuple[str, str, int | None, str | None]] = []
+    total_shard_bytes = 0
+    if verify_hashes and isinstance(shards_meta, list):
+        for shard in shards_meta:
+            assert isinstance(shard, Mapping)
+            code = str(shard["id"])
+            exp_bytes = int(shard["bytes"])
+            exp_sha = str(shard["sha256"])
+            total_shard_bytes += exp_bytes
+            shard_tasks.append((code, str(operators_dir / f"{code}.jsonl.gz"), exp_bytes, exp_sha))
+    else:
+        for value in range(256):
+            code = f"{value:02x}"
+            p = operators_dir / f"{code}.jsonl.gz"
+            s = shard_by_id.get(code)
+            if s is not None and isinstance(s.get("bytes"), int):
+                total_shard_bytes += int(s["bytes"])
+            shard_tasks.append((code, str(p), None, None))
+
+    workers = etl_runtime.default_workers()
+    use_fork = (len(search_raw) + total_shard_bytes) > 512_000 and workers > 1 and etl_runtime.can_fork()
+
+    _SEARCH_RAW_SHARED = search_raw
+    try:
+        if use_fork:
+            search_spans = _split_lines_spans(search_raw, workers)
+            # LPT bin-pack shards by known byte size (or even split if unknown).
+            ordered = sorted(
+                shard_tasks,
+                key=lambda item: (item[2] if item[2] is not None else int(shard_by_id.get(item[0], {}).get("bytes") or 0)),
+                reverse=True,
+            )
+            bins: list[list[tuple[str, str, int | None, str | None]]] = [[] for _ in range(workers)]
+            loads = [0] * workers
+            for task in ordered:
+                idx = min(range(workers), key=loads.__getitem__)
+                bins[idx].append(task)
+                loads[idx] += task[2] if task[2] is not None else int(shard_by_id.get(task[0], {}).get("bytes") or 1)
+            non_empty_bins = [b for b in bins if b]
+
+            with etl_runtime.fork_pool(workers) as pool:
+                f_search = [pool.apply_async(_validate_search_chunk, (sp,)) for sp in search_spans]
+                f_shards = [pool.apply_async(_validate_operator_shard_batch, (b,)) for b in non_empty_bins]
+                search_count = sum(f.get() for f in f_search)
+                operators = sum(f.get() for f in f_shards)
+        else:
+            search_count = _validate_search_chunk((0, len(search_raw)))
+            operators = _validate_operator_shard_batch(shard_tasks)
+    finally:
+        _SEARCH_RAW_SHARED = b""
+
+    expected_ops = int(meta["totals"]["operators"])  # type: ignore[index]
+    if search_count != expected_ops:
+        raise ContractError("conteggio search non allineato")
+    if operators != expected_ops:
+        raise ContractError("conteggio operatori non allineato")
 
 
 def validate_public_records(output: Path, meta: Mapping[str, object]) -> None:
-    search_count = 0
-    with gzip.open(output / "search.jsonl.gz", "rt", encoding="utf-8") as stream:
-        for line in stream:
-            record = json.loads(line)
-            if not OPERATOR_REF_RE.fullmatch(str(record.get("ref", ""))):
-                raise ContractError("ref search non valido")
-            if "codice_fiscale" in record or "taxId" in record:
-                raise ContractError("leak CF nello search index")
-            search_count += 1
-    if search_count != int(meta["totals"]["operators"]):  # type: ignore[index]
-        raise ContractError("conteggio search non allineato")
+    _validate_records_impl(output, meta, verify_hashes=False)
 
-    operators = 0
-    for code in (f"{value:02x}" for value in range(256)):
-        path = output / "operators" / f"{code}.jsonl.gz"
-        with gzip.open(path, "rt", encoding="utf-8") as stream:
-            for line in stream:
-                record = json.loads(line)
-                ref = str(record.get("ref", ""))
-                if not OPERATOR_REF_RE.fullmatch(ref):
-                    raise ContractError("ref operatore non valido")
-                bucket = hashlib.sha256(ref.encode("utf-8")).hexdigest()[:2]
-                if bucket != code:
-                    raise ContractError(f"operatore {ref} nello shard sbagliato")
-                awards = record.get("awards")
-                if not isinstance(awards, list) or len(awards) > MAX_AWARDS_PUBLISHED:
-                    raise ContractError("lista awards non valida")
-                payload = json.dumps(record)
-                if "codice_fiscale" in payload or re.search(r'"taxId"', payload):
-                    raise ContractError("leak CF nello shard operatori")
-                operators += 1
-    if operators != int(meta["totals"]["operators"]):  # type: ignore[index]
-        raise ContractError("conteggio operatori non allineato")
+
+def validate_all(
+    meta: Mapping[str, object],
+    *,
+    output: Path,
+    specification: Mapping[str, object],
+    specification_sha: str,
+) -> None:
+    _validate_meta_header(
+        meta,
+        output=output,
+        specification=specification,
+        specification_sha=specification_sha,
+    )
+    _validate_records_impl(output, meta, verify_hashes=True)
 
 
 def generate(
@@ -730,13 +943,12 @@ def generate(
             )
         finally:
             connection.close()
-    validate_meta(
+    validate_all(
         meta,
         output=output,
         specification=specification,
         specification_sha=specification_sha,
     )
-    validate_public_records(output, meta)
     return meta
 
 
@@ -753,13 +965,12 @@ def main() -> int:
         specification, specification_sha = load_source_spec(args.source_spec)
         if args.check:
             meta = load_json(args.output / "meta.json")
-            validate_meta(
+            validate_all(
                 meta,
                 output=args.output,
                 specification=specification,
                 specification_sha=specification_sha,
             )
-            validate_public_records(args.output, meta)
             print(f"PASS {args.output}")
             return 0
         if not args.awardees_input or not args.awards_input:

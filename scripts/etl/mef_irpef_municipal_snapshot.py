@@ -792,34 +792,43 @@ def validate_measure_amount_cents(
     return parsed
 
 
+_COMP_INDEX = EXPECTED_MEASURE_ORDER.index("comprehensiveIncome")
+_BAND_INDICES = tuple(EXPECTED_MEASURE_ORDER.index(key) for key in INCOME_BAND_MEASURE_KEYS)
+
+
 def validate_income_band_reconciliation(
     measures: Sequence[MetricPair], *, label: str
 ) -> None:
     if len(measures) != len(EXPECTED_MEASURE_ORDER):
         raise SnapshotError(f"{label}: numero di misure inatteso")
-    comprehensive = measures[EXPECTED_MEASURE_ORDER.index("comprehensiveIncome")]
-    bands = [measures[EXPECTED_MEASURE_ORDER.index(key)] for key in INCOME_BAND_MEASURE_KEYS]
-
-    comprehensive_frequency, comprehensive_amount_cents = comprehensive
-    band_frequencies = [frequency for frequency, _ in bands]
-    band_amounts = [amount for _, amount in bands]
+    comprehensive_frequency, comprehensive_amount_cents = measures[_COMP_INDEX]
     if comprehensive_frequency is not None:
-        known_band_frequency = sum(value for value in band_frequencies if value is not None)
+        known_band_frequency = 0
+        all_freq = True
+        for b_idx in _BAND_INDICES:
+            bf = measures[b_idx][0]
+            if bf is None:
+                all_freq = False
+            else:
+                known_band_frequency += bf
         if known_band_frequency > comprehensive_frequency:
             raise SnapshotError(
                 f"{label}: le frequenze note delle fasce superano il reddito complessivo"
             )
-        if all(value is not None for value in band_frequencies) and (
-            known_band_frequency != comprehensive_frequency
-        ):
+        if all_freq and known_band_frequency != comprehensive_frequency:
             raise SnapshotError(
                 f"{label}: le frequenze complete delle fasce non riconciliano il reddito complessivo"
             )
-    if comprehensive_amount_cents is not None and all(
-        value is not None for value in band_amounts
-    ):
-        band_amount_cents = sum(value for value in band_amounts if value is not None)
-        if band_amount_cents != comprehensive_amount_cents:
+    if comprehensive_amount_cents is not None:
+        band_amount_cents = 0
+        all_amt = True
+        for b_idx in _BAND_INDICES:
+            ba = measures[b_idx][1]
+            if ba is None:
+                all_amt = False
+                break
+            band_amount_cents += ba
+        if all_amt and band_amount_cents != comprehensive_amount_cents:
             raise SnapshotError(
                 f"{label}: gli ammontari completi delle fasce non riconciliano il reddito complessivo"
             )
@@ -921,6 +930,26 @@ def record_from_municipality_tuple(
     )
 
 
+def _merge_aggregates(target: Aggregate, child: Aggregate) -> None:
+    target.taxpayers = safe_add(target.taxpayers, child.taxpayers, "contribuenti")
+    kf = target.known_frequency
+    ka = target.known_amount_cents
+    sr = target.suppressed_rows
+    sf = target.suppressed_frequency_rows
+    sa = target.suppressed_amount_rows
+    ckf = child.known_frequency
+    cka = child.known_amount_cents
+    csr = child.suppressed_rows
+    csf = child.suppressed_frequency_rows
+    csa = child.suppressed_amount_rows
+    for i in range(target.measure_count):
+        kf[i] = safe_add(kf[i], ckf[i], "frequenza aggregata")
+        ka[i] = safe_add(ka[i], cka[i], "ammontare aggregato")
+        sr[i] += csr[i]
+        sf[i] += csf[i]
+        sa[i] += csa[i]
+
+
 def validate_data(data: dict[str, object], lock: dict[str, object]) -> None:
     if tuple(data) != DATA_KEYS or set(data) != set(DATA_KEYS):
         raise SnapshotError("Chiavi top-level del data artifact inattese")
@@ -935,18 +964,193 @@ def validate_data(data: dict[str, object], lock: dict[str, object]) -> None:
     expected = require_dict(lock["expected"], "expected")
     if len(raw_municipalities) != expected.get("municipalities"):
         raise SnapshotError("Numero comuni nel data artifact inatteso")
-    records = [
-        record_from_municipality_tuple(row, measure_order, measure_contracts)
-        for row in raw_municipalities
-    ]
-    codes = [record.municipality_code for record in records]
-    cadastral_codes = [record.cadastral_code for record in records]
-    if codes != sorted(codes) or len(codes) != len(set(codes)):
-        raise SnapshotError("I comuni devono essere ordinati e univoci per codice ISTAT")
-    if len(cadastral_codes) != len(set(cadastral_codes)):
-        raise SnapshotError("I codici catastali devono essere univoci")
 
-    recomputed = build_aggregates_for_validation(records, lock)
+    measure_count = len(measure_order)
+    allow_neg = [
+        require_dict(measure_contracts[key], f"measures.{key}")["allowNegativeAmount"] is True
+        for key in measure_order
+    ]
+    is_signed_only = [key in SIGNED_AMOUNT_MEASURE_KEYS for key in measure_order]
+    max_safe = MAX_SAFE_INTEGER
+    comp_idx = _COMP_INDEX
+    band_indices = _BAND_INDICES
+    muni_re = MUNICIPALITY_CODE.fullmatch
+    cad_re = CADASTRAL_CODE.fullmatch
+    abbr_re = PROVINCE_ABBREVIATION.fullmatch
+    reg_re = REGION_CODE.fullmatch
+
+    province_agg: dict[str, Aggregate] = {}
+    province_metadata: dict[str, tuple[str, str]] = {}
+    prev_code: str | None = None
+    cadastral_set: set[str] = set()
+    cadastral_add = cadastral_set.add
+
+    for raw_row in raw_municipalities:
+        if type(raw_row) is not list:
+            raise SnapshotError("municipalities[] deve essere un array")
+        if len(raw_row) != MUNICIPALITY_TUPLE_SIZE:
+            raise SnapshotError("Tuple comune MEF di dimensione inattesa")
+        municipality_code = raw_row[0]
+        cadastral_code = raw_row[1]
+        name = raw_row[2]
+        province_code = raw_row[3]
+        abbreviation = raw_row[4]
+        region_code = raw_row[5]
+        taxpayers = raw_row[6]
+        if type(municipality_code) is not str or not muni_re(municipality_code):
+            raise SnapshotError("Codice ISTAT comune non valido nel data artifact")
+        if type(cadastral_code) is not str or not cad_re(cadastral_code):
+            raise SnapshotError("Codice catastale non valido nel data artifact")
+        if type(name) is not str or not name or name != name.strip():
+            raise SnapshotError("Denominazione comune non valida nel data artifact")
+        if type(province_code) is not str or province_code != municipality_code[:3]:
+            raise SnapshotError("Codice provincia incoerente nel data artifact")
+        if type(abbreviation) is not str or not abbr_re(abbreviation):
+            raise SnapshotError("Sigla provincia non valida nel data artifact")
+        if type(region_code) is not str or not reg_re(region_code):
+            raise SnapshotError("Codice regione non valido nel data artifact")
+        if type(taxpayers) is not int or taxpayers < 0 or taxpayers > max_safe:
+            taxpayers = validate_nonnegative_integer(taxpayers, "municipality.taxpayers")
+
+        if prev_code is not None and municipality_code <= prev_code:
+            raise SnapshotError("I comuni devono essere ordinati e univoci per codice ISTAT")
+        prev_code = municipality_code
+        prev_cad_len = len(cadastral_set)
+        cadastral_add(cadastral_code)
+        if len(cadastral_set) == prev_cad_len:
+            raise SnapshotError("I codici catastali devono essere univoci")
+
+        meta_pair = (abbreviation, region_code)
+        existing_meta = province_metadata.get(province_code)
+        if existing_meta is None:
+            province_metadata[province_code] = meta_pair
+            agg = Aggregate(measure_count)
+            province_agg[province_code] = agg
+        elif existing_meta != meta_pair:
+            raise SnapshotError(f"Gerarchia provincia divergente per {province_code}")
+        else:
+            agg = province_agg[province_code]
+
+        agg.taxpayers = safe_add(agg.taxpayers, taxpayers, "contribuenti")
+        kf = agg.known_frequency
+        ka = agg.known_amount_cents
+        sr = agg.suppressed_rows
+        sf = agg.suppressed_frequency_rows
+        sa = agg.suppressed_amount_rows
+
+        for index in range(measure_count):
+            freq = raw_row[7 + index * 2]
+            amt = raw_row[8 + index * 2]
+            if freq is None:
+                sf[index] += 1
+                sr[index] += 1
+            else:
+                if type(freq) is not int or freq < 0 or freq > max_safe:
+                    freq = validate_nonnegative_integer(freq, "municipality.frequency")
+                nf = kf[index] + freq
+                if nf > max_safe:
+                    raise SnapshotError("frequenza aggregata supera Number.MAX_SAFE_INTEGER")
+                kf[index] = nf
+            if amt is None:
+                sa[index] += 1
+                if freq is not None:
+                    sr[index] += 1
+            else:
+                if (
+                    type(amt) is not int
+                    or amt > max_safe
+                    or amt < (-max_safe if allow_neg[index] else 0)
+                    or (is_signed_only[index] and amt > 0)
+                ):
+                    amt = validate_measure_amount_cents(
+                        amt, measure_order[index], "municipality.amountCents", measure_contracts
+                    )
+                na = ka[index] + amt
+                if na > max_safe or na < -max_safe:
+                    raise SnapshotError("ammontare aggregato supera Number.MAX_SAFE_INTEGER")
+                ka[index] = na
+
+        # Inline income band reconciliation against comprehensiveIncome.
+        comp_f = raw_row[7 + comp_idx * 2]
+        comp_a = raw_row[8 + comp_idx * 2]
+        if comp_f is not None:
+            known_bf = 0
+            all_f = True
+            for b_idx in band_indices:
+                bf = raw_row[7 + b_idx * 2]
+                if bf is None:
+                    all_f = False
+                else:
+                    known_bf += bf
+            if known_bf > comp_f:
+                raise SnapshotError(
+                    f"comune {municipality_code}: le frequenze note delle fasce superano il reddito complessivo"
+                )
+            if all_f and known_bf != comp_f:
+                raise SnapshotError(
+                    f"comune {municipality_code}: le frequenze complete delle fasce non riconciliano il reddito complessivo"
+                )
+        if comp_a is not None:
+            known_ba = 0
+            all_a = True
+            for b_idx in band_indices:
+                ba = raw_row[8 + b_idx * 2]
+                if ba is None:
+                    all_a = False
+                    break
+                known_ba += ba
+            if all_a and known_ba != comp_a:
+                raise SnapshotError(
+                    f"comune {municipality_code}: gli ammontari completi delle fasce non riconciliano il reddito complessivo"
+                )
+
+    # Roll up provinces -> regions -> national assigned (75x fewer adds than per-municipality).
+    region_agg: dict[str, Aggregate] = {}
+    provinces_out: list[dict[str, object]] = []
+    for code in sorted(province_agg):
+        abbreviation, region_code = province_metadata[code]
+        p_agg = province_agg[code]
+        provinces_out.append({
+            "code": code,
+            "abbreviation": abbreviation,
+            "regionCode": region_code,
+            "taxpayers": p_agg.taxpayers,
+            "measures": p_agg.measures(),
+        })
+        r_agg = region_agg.get(region_code)
+        if r_agg is None:
+            r_agg = Aggregate(measure_count)
+            region_agg[region_code] = r_agg
+        _merge_aggregates(r_agg, p_agg)
+
+    if len(province_agg) != expected.get("provinces") or len(region_agg) != expected.get("regions"):
+        raise SnapshotError("Copertura territoriale del data artifact inattesa")
+    region_contracts = {
+        str(region["code"]): require_dict(region, "regions[]")
+        for region in require_list(lock["regions"], "regions")
+    }
+    if set(region_agg) != set(region_contracts):
+        raise SnapshotError("Codici regione del data artifact inattesi")
+
+    assigned_agg = Aggregate(measure_count)
+    regions_out: list[dict[str, object]] = []
+    for code in sorted(region_agg):
+        r_agg = region_agg[code]
+        contract = region_contracts[code]
+        regions_out.append({
+            "code": code,
+            "name": contract["canonicalName"],
+            "sourceNames": contract["sourceNames"],
+            "taxpayers": r_agg.taxpayers,
+            "measures": r_agg.measures(),
+        })
+        _merge_aggregates(assigned_agg, r_agg)
+
+    recomputed = {
+        "provinces": provinces_out,
+        "regions": regions_out,
+        "assigned": {"taxpayers": assigned_agg.taxpayers, "measures": assigned_agg.measures()},
+    }
     if data["provinces"] != recomputed["provinces"]:
         raise SnapshotError("Aggregati provinciali divergenti dai comuni")
     if data["regions"] != recomputed["regions"]:

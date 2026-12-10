@@ -15,6 +15,7 @@ import io
 import json
 import re
 import sqlite3
+import sys
 import tempfile
 import unicodedata
 import zipfile
@@ -24,6 +25,11 @@ from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation, localcontext
 from pathlib import Path
 from typing import Iterator, Mapping, TextIO
+
+_ETL_DIR = str(Path(__file__).resolve().parent)
+if _ETL_DIR not in sys.path:
+    sys.path.insert(0, _ETL_DIR)
+import etl_runtime
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -274,21 +280,35 @@ class ContractError(ValueError):
     """Raised when an input, source lock, or aggregate invariant is invalid."""
 
 
+_DIGITS_11_RE = re.compile(r"[0-9]{11}")
+_ALNUM_16_RE = re.compile(r"[A-Z0-9]{16}")
+_ENTITY_KEY_RE = re.compile(r"cf:(?:[0-9]{11}|[A-Z0-9]{16})")
+_CF_VALID_CACHE: dict[str, str] = {}
+_CF_EVEN_VALUE = {
+    **{str(d): d for d in range(10)},
+    **{letter: index for index, letter in enumerate("ABCDEFGHIJKLMNOPQRSTUVWXYZ")},
+}
+
+
 def normalized_text(value: str) -> str:
+    if value.isascii():
+        return value.strip().upper()
     return unicodedata.normalize("NFKC", value).strip().upper()
 
 
 def normalize_cig(value: str) -> str:
-    return normalized_text(value)
+    if value.isascii():
+        return value.strip().upper()
+    return unicodedata.normalize("NFKC", value).strip().upper()
 
 
 def normalize_ausa(value: str) -> str | None:
-    result = normalized_text(value)
+    result = value.strip().upper() if value.isascii() else unicodedata.normalize("NFKC", value).strip().upper()
     return result or None
 
 
 def normalize_cf(value: str) -> str | None:
-    result = normalized_text(value)
+    result = value.strip().upper() if value.isascii() else unicodedata.normalize("NFKC", value).strip().upper()
     return result or None
 
 
@@ -301,14 +321,17 @@ def normalize_registry_cf(value: str) -> str | None:
 
 def valid_numeric_tax_checksum(value: str) -> bool:
     """Validate the Italian 11-digit VAT/tax identifier checksum."""
-    if not re.fullmatch(r"[0-9]{11}", value):
+    if len(value) != 11 or not value.isascii() or not value.isdigit():
         return False
-    odd = sum(int(value[index]) for index in (0, 2, 4, 6, 8, 10))
-    even = sum(
-        (2 * int(value[index]) if 2 * int(value[index]) < 10 else 2 * int(value[index]) - 9)
-        for index in (1, 3, 5, 7, 9)
+    o0 = ord("0")
+    total = (
+        (ord(value[0]) - o0) + (ord(value[2]) - o0) + (ord(value[4]) - o0)
+        + (ord(value[6]) - o0) + (ord(value[8]) - o0) + (ord(value[10]) - o0)
     )
-    return (odd + even) % 10 == 0
+    for idx in (1, 3, 5, 7, 9):
+        d = (ord(value[idx]) - o0) * 2
+        total += d if d < 10 else d - 9
+    return total % 10 == 0
 
 
 _CF_ODD_VALUE = {
@@ -329,29 +352,39 @@ _CF_EVEN_LETTER = {letter: index for index, letter in enumerate("ABCDEFGHIJKLMNO
 
 def valid_person_tax_checksum(value: str) -> bool:
     """Validate the control character of a 16-character Italian codice fiscale."""
-    if not re.fullmatch(r"[A-Z0-9]{16}", value):
+    if len(value) != 16 or not _ALNUM_16_RE.fullmatch(value):
         return False
+    odd_map = _CF_ODD_VALUE
+    even_map = _CF_EVEN_VALUE
     total = 0
-    for index, char in enumerate(value[:15]):
-        if index % 2 == 0:
-            total += _CF_ODD_VALUE.get(char, -100)
-        else:
-            total += _CF_EVEN_LETTER.get(char, int(char) if char.isdigit() else -100)
-    return 0 <= total and chr(ord("A") + total % 26) == value[-1]
+    for index in range(0, 15, 2):
+        total += odd_map.get(value[index], -100)
+    for index in range(1, 15, 2):
+        total += even_map.get(value[index], -100)
+    return 0 <= total and chr(65 + total % 26) == value[15]
 
 
 def classify_entity_cf(value: str | None) -> str:
     """Return a closed validation class for an entity identifier."""
-    normalized = normalize_cf(value or "")
-    if normalized is None:
+    if value is None or value == "":
         return "missing"
-    if normalized in ENTITY_PLACEHOLDERS:
-        return "placeholder"
-    if normalized is not None and re.fullmatch(r"[0-9]{11}", normalized):
-        return "valid" if valid_numeric_tax_checksum(normalized) else "invalid-checksum"
-    if normalized is not None and re.fullmatch(r"[A-Z0-9]{16}", normalized):
-        return "valid" if valid_person_tax_checksum(normalized) else "invalid-checksum"
-    return "invalid-shape"
+    cached = _CF_VALID_CACHE.get(value)
+    if cached is not None:
+        return cached
+    normalized = normalize_cf(value)
+    if normalized is None:
+        res = "missing"
+    elif normalized in ENTITY_PLACEHOLDERS:
+        res = "placeholder"
+    elif len(normalized) == 11 and normalized.isascii() and normalized.isdigit():
+        res = "valid" if valid_numeric_tax_checksum(normalized) else "invalid-checksum"
+    elif len(normalized) == 16 and _ALNUM_16_RE.fullmatch(normalized):
+        res = "valid" if valid_person_tax_checksum(normalized) else "invalid-checksum"
+    else:
+        res = "invalid-shape"
+    if len(_CF_VALID_CACHE) < 65_536:
+        _CF_VALID_CACHE[value] = res
+    return res
 
 
 def valid_entity_cf(value: str | None) -> bool:
@@ -359,6 +392,10 @@ def valid_entity_cf(value: str | None) -> bool:
 
 
 def parse_award_id(value: str) -> tuple[str | None, str]:
+    if value and value.isascii() and value.isdigit():
+        if value.strip("0"):
+            return value, "known"
+        return None, "invalid"
     result = normalized_text(value)
     if not result:
         return None, "missing"
@@ -425,19 +462,12 @@ def parse_iso_date_or_datetime(value: str) -> date:
 
 
 def sha256_path(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
+    return etl_runtime.sha256_path(path)
 
 
 def sha256_zip_member(archive: zipfile.ZipFile, member: zipfile.ZipInfo) -> str:
-    digest = hashlib.sha256()
     with archive.open(member) as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def checked_row(

@@ -1300,9 +1300,9 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   .stat-strip .stat-value { font-size: var(--text-2xl); }
 }
 @media (max-width: 350px) {
-  /* The smallest phones fit menu, logo, search, newsletter and theme by
-     dropping the wordmark; the home link keeps its accessible name. */
-  .brand-text { display: none; }
+  /* The smallest phones keep the DVNS wordmark whole: the newsletter stays
+     in the menu and in the footer instead of the header. */
+  .header-action-newsletter { display: none; }
 }
 
 /* The publication ticker stays one 44px line at every width, so the sticky

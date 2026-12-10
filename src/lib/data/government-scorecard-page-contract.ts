@@ -406,21 +406,29 @@ export const governmentScorecardRawAnnualDatasetSchema = z.object({
   methodologyVersion: z.literal("peer-relative-v6"),
   generatedAt: z.iso.datetime({ offset: true }),
   sources: z.object({
+    // Strict, and in file order: the score-data download is serialized from this
+    // parsed object, so an unlisted provenance field must fail closed instead of
+    // being dropped, and key order keeps the published bytes and SHA-256 stable.
     ameco: z.object({
       owner: z.literal("European Commission, Directorate-General for Economic and Financial Affairs"),
+      title: z.string().min(1),
       release: z.literal(scoreSpec.ameco.release),
       releaseDate: z.literal(scoreSpec.ameco.releaseDate),
       landingUrl: z.literal("https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database/download-annual-data-set-macro-economic-database-ameco_en"),
       downloadUrl: z.literal("https://ec.europa.eu/economy_finance/db_indicators/ameco/documents/ameco0_csv.zip"),
       termsUrl: z.literal("https://commission.europa.eu/legal-notice_en"),
       license: z.literal("CC BY 4.0 unless otherwise indicated"),
+      cadence: z.string().min(1),
+      geography: z.string().min(1),
+      referencePeriod: z.string().min(1),
+      publication: z.string().min(1),
       retrievedAt: z.literal(pageSpec.refreshPolicy.scoreAcquiredAt),
       bytes: z.literal(pageSpec.refreshPolicy.scoreReceipt.raw_bytes),
       sha256: z.literal(pageSpec.refreshPolicy.scoreReceipt.raw_sha256),
       observedThrough: z.literal(scoreSpec.ameco.observedThrough),
       forecastFrom: z.literal(scoreSpec.ameco.forecastFrom),
       forecastThrough: z.literal(scoreSpec.ameco.forecastThrough),
-    }),
+    }).strict(),
   }).strict(),
   indicators: z.array(rawAnnualIndicatorSchema).length(6),
   caveats: z.array(z.string().min(1)).min(3),

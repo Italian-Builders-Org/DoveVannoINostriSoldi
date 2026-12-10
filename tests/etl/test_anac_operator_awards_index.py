@@ -52,6 +52,9 @@ class AnacOperatorAwardsIndexTests(unittest.TestCase):
             self.assertEqual(check.returncode, 0, check.stderr)
 
     def test_validate_meta_rejects_duplicate_and_omitted_shard_ids(self) -> None:
+        etl_dir = str(ROOT / "scripts" / "etl")
+        if etl_dir not in sys.path:
+            sys.path.insert(0, etl_dir)
         import anac_operator_awards_index as mod
 
         spec, spec_sha = mod.load_source_spec(mod.DEFAULT_SPEC)
@@ -81,6 +84,9 @@ class AnacOperatorAwardsIndexTests(unittest.TestCase):
                 mod.validate_all(meta, output=output, specification=spec, specification_sha=spec_sha)
 
     def test_parse_jsonl_bytes_rejects_split_and_concatenated_lines(self) -> None:
+        etl_dir = str(ROOT / "scripts" / "etl")
+        if etl_dir not in sys.path:
+            sys.path.insert(0, etl_dir)
         import etl_runtime
 
         # 16 lines with 16 objects overall, but line 1 is split and line 3 has two objects.

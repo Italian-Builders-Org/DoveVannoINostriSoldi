@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   ensureBoardHtml,
+  paragraphHtml,
   plainTextFromHtml,
   sanitizeBoardHtml,
 } from "../src/lib/boards/board-html.ts";
@@ -45,4 +46,19 @@ test("sanitizeBoardHtml keeps escaped markup as literal text and sanitizes legac
   const cleanFont = sanitizeBoardHtml(fontBreakout);
   assert.equal(cleanFont, '<span style="font-size: 1.15rem">ciao</span>');
   assert.doesNotMatch(cleanFont, /onmouseover|javascript:|url\(/i);
+
+  const serifFont = sanitizeBoardHtml(`<font face="Georgia, 'Times New Roman', serif">ciao</font>`);
+  assert.equal(
+    serifFont,
+    '<span style="font-family: Georgia, &#39;Times New Roman&#39;, serif">ciao</span>',
+  );
+
+  const heading = paragraphHtml(
+    "Titolo",
+    "font-size: 1.6rem; font-weight: 650; letter-spacing: -0.03em;",
+  );
+  assert.equal(
+    heading,
+    '<p style="font-size: 1.6rem; font-weight: 650; letter-spacing: -0.03em">Titolo</p>',
+  );
 });

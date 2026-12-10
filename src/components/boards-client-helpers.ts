@@ -39,9 +39,18 @@ const ALLOWED_STYLES = new Set([
   "font-family",
   "font-weight",
   "font-style",
+  "letter-spacing",
   "text-decoration",
   "text-align",
 ]);
+
+const SAFE_FONT_FAMILY_TOKEN =
+  /^(?:[a-z0-9\s-]+|'[a-z0-9\s-]+'|"[a-z0-9\s-]+"|var\(--[a-z0-9-]+\))$/iu;
+
+function isSafeFontFamily(val: string): boolean {
+  const tokens = val.split(",").map((part) => part.trim());
+  return tokens.length > 0 && tokens.every((token) => SAFE_FONT_FAMILY_TOKEN.test(token));
+}
 
 const FONT_SIZE_MAP: Record<string, string> = {
   "1": "0.75rem",
@@ -63,7 +72,11 @@ function sanitizeStyle(value: string): string | null {
     const prop = declaration.slice(0, colon).trim().toLowerCase();
     const val = declaration.slice(colon + 1).trim();
     if (!ALLOWED_STYLES.has(prop) || !val) continue;
-    if (/[<>'"\\]|expression|url\s*\(|javascript:|@import/iu.test(val)) continue;
+    if (prop === "font-family") {
+      if (!isSafeFontFamily(val)) continue;
+    } else if (/[<>'"\\]|expression|url\s*\(|javascript:|@import/iu.test(val)) {
+      continue;
+    }
     parts.push(`${prop}: ${val}`);
   }
   return parts.length > 0 ? parts.join("; ") : null;
@@ -102,7 +115,7 @@ export function sanitizeBoardHtml(html: string): string {
     }
     if (node.nodeType !== ELEMENT_NODE) return "";
     const el = node as HTMLElement;
-    const tag = el.tagName;
+    const tag = el.tagName.toUpperCase();
     if (tag === "SCRIPT" || tag === "STYLE") return "";
     if (tag === "FONT") {
       const rawParts: string[] = [];

@@ -1,0 +1,623 @@
+{
+ "schemaVersion": 1,
+ "cohort": "CIG pubblicati nel 2025",
+ "reviewedAt": "2026-12-10",
+ "note": "Ogni CIG che nomina un prodotto IA censito deve comparire qui: un CIG nuovo o mancante blocca l'ETL. Lo stato (aggiudicato, annullato, senza esito) viene da ANAC, non da questo file.",
+ "classes": {
+  "ia": "Licenze, abbonamenti, crediti API o servizi basati su un prodotto IA censito, senza altri beni nello stesso lotto.",
+  "misto": "Il lotto comprende anche altri software, hardware o servizi: l'importo non è attribuibile all'IA.",
+  "formazione": "Corsi sull'uso di un prodotto IA, non licenze.",
+  "accordo-quadro": "Tetto di spesa di un accordo quadro: non è una spesa.",
+  "escluso": "La parola trovata non indica un prodotto IA censito."
+ },
+ "decisions": {
+  "A0690D1E86": {
+   "class": "ia"
+  },
+  "A06DFF2B22": {
+   "class": "misto",
+   "reason": "Ordine su un accordo quadro per l'organizzazione di eventi che comprende l'attivazione di un account ChatGPT."
+  },
+  "B0FF0F9B48": {
+   "class": "ia"
+  },
+  "B51AEE8B6D": {
+   "class": "escluso",
+   "reason": "Prototipo di un assistente per cittadini chiamato Citizen Copilot: prodotto diverso da quelli censiti."
+  },
+  "B528B79FD0": {
+   "class": "ia"
+  },
+  "B535E205CB": {
+   "class": "misto",
+   "reason": "Supporto all'integrazione di Copilot insieme ad altre attività."
+  },
+  "B539ED8E21": {
+   "class": "misto",
+   "reason": "Comprende licenze Exchange e Microsoft 365 Business Standard."
+  },
+  "B53A5F4C0B": {
+   "class": "misto",
+   "reason": "Comprende Copilot Studio, Power BI, Power Apps e Power Automate."
+  },
+  "B53F3B562D": {
+   "class": "ia"
+  },
+  "B549E27E15": {
+   "class": "formazione",
+   "reason": "Utenze per un corso su Office 365 e Copilot, non licenze di lavoro."
+  },
+  "B56607F0C4": {
+   "class": "ia"
+  },
+  "B568E82918": {
+   "class": "escluso",
+   "reason": "Prototipo di un assistente per cittadini chiamato Citizen Copilot: prodotto diverso da quelli censiti."
+  },
+  "B56E57ADEC": {
+   "class": "ia"
+  },
+  "B596155769": {
+   "class": "ia"
+  },
+  "B59DAD3997": {
+   "class": "ia"
+  },
+  "B5AE7A5003": {
+   "class": "ia"
+  },
+  "B5B21D221A": {
+   "class": "ia"
+  },
+  "B5B83CAAC3": {
+   "class": "ia"
+  },
+  "B5C5F9F405": {
+   "class": "ia"
+  },
+  "B5C6F7015D": {
+   "class": "ia"
+  },
+  "B5CA745451": {
+   "class": "ia"
+  },
+  "B5D8D37613": {
+   "class": "ia"
+  },
+  "B5F1DE9020": {
+   "class": "ia"
+  },
+  "B5F433468D": {
+   "class": "ia"
+  },
+  "B5FFB796F1": {
+   "class": "ia"
+  },
+  "B60521A3FC": {
+   "class": "ia"
+  },
+  "B60A5FBC0E": {
+   "class": "misto",
+   "reason": "Comprende licenze Office 365 E5."
+  },
+  "B60CB05CD9": {
+   "class": "ia"
+  },
+  "B615135905": {
+   "class": "ia"
+  },
+  "B61C24023F": {
+   "class": "ia"
+  },
+  "B625631807": {
+   "class": "ia"
+  },
+  "B6356A05A6": {
+   "class": "misto",
+   "reason": "Comprende 100 licenze Microsoft 365."
+  },
+  "B63781C77C": {
+   "class": "ia"
+  },
+  "B63A338AAD": {
+   "class": "accordo-quadro",
+   "reason": "Tetto di spesa triennale dell'accordo quadro della Conferenza dei Rettori: le università aderiscono con contratti propri."
+  },
+  "B647B5D8EA": {
+   "class": "formazione",
+   "reason": "Corso di formazione sull'uso del prodotto, non licenze."
+  },
+  "B648AE385D": {
+   "class": "misto",
+   "reason": "Comprende accessori elettrici."
+  },
+  "B64ED5126B": {
+   "class": "misto",
+   "reason": "Comprende accessori elettronici."
+  },
+  "B654744CE3": {
+   "class": "ia"
+  },
+  "B674E59910": {
+   "class": "ia"
+  },
+  "B6790211E1": {
+   "class": "ia"
+  },
+  "B679961403": {
+   "class": "ia"
+  },
+  "B68CBB5E3B": {
+   "class": "ia"
+  },
+  "B69DEC6C2E": {
+   "class": "escluso",
+   "reason": "Acquisto di un computer portatile: Copilot compare tra le caratteristiche dell'hardware."
+  },
+  "B69E402DFB": {
+   "class": "formazione",
+   "reason": "Corso di formazione sull'uso del prodotto, non licenze."
+  },
+  "B69F09B359": {
+   "class": "ia"
+  },
+  "B6AA9E8D96": {
+   "class": "ia"
+  },
+  "B6AF5059DD": {
+   "class": "ia"
+  },
+  "B6BE4D82A1": {
+   "class": "ia"
+  },
+  "B6DB9D259F": {
+   "class": "ia"
+  },
+  "B6FE3026D7": {
+   "class": "ia"
+  },
+  "B7008FEF54": {
+   "class": "ia"
+  },
+  "B70D079D27": {
+   "class": "misto",
+   "reason": "Comprende il rinnovo di Microsoft 365 e un corso."
+  },
+  "B71836DA6A": {
+   "class": "ia"
+  },
+  "B720E0AD8F": {
+   "class": "escluso",
+   "reason": "Gestione della piscina del Comune di San Gemini: nessun prodotto IA."
+  },
+  "B723069ABA": {
+   "class": "ia"
+  },
+  "B7327E990E": {
+   "class": "ia"
+  },
+  "B735B16459": {
+   "class": "misto",
+   "reason": "Kit di progetto senza dettaglio del contenuto."
+  },
+  "B7363D07E6": {
+   "class": "misto",
+   "reason": "Comprende licenze Office 365 E3 ed EMS E3."
+  },
+  "B73EB01826": {
+   "class": "ia"
+  },
+  "B743F47395": {
+   "class": "ia"
+  },
+  "B74505782A": {
+   "class": "ia"
+  },
+  "B745DFB9DA": {
+   "class": "ia"
+  },
+  "B7505A77DC": {
+   "class": "misto",
+   "reason": "Comprende Microsoft 365 Business Premium ed Exchange."
+  },
+  "B75221912A": {
+   "class": "ia"
+  },
+  "B753A9ED18": {
+   "class": "misto",
+   "reason": "Comprende licenze Teams."
+  },
+  "B75765EBC1": {
+   "class": "ia"
+  },
+  "B760E74D1B": {
+   "class": "misto",
+   "reason": "Comprende Chromebook e un carrello di ricarica."
+  },
+  "B7631BCA8D": {
+   "class": "misto",
+   "reason": "Comprende un sistema di videocomunicazione."
+  },
+  "B773ED7D33": {
+   "class": "ia"
+  },
+  "B775481DE7": {
+   "class": "escluso",
+   "reason": "Piattaforma XR Copilot: prodotto diverso da quelli censiti."
+  },
+  "B779494E16": {
+   "class": "ia"
+  },
+  "B77B9206E9": {
+   "class": "formazione",
+   "reason": "Corso di formazione sull'uso del prodotto, non licenze."
+  },
+  "B77CA5278E": {
+   "class": "misto",
+   "reason": "Comprende Microsoft 365, backup e altri servizi."
+  },
+  "B7972F20F1": {
+   "class": "ia"
+  },
+  "B7979E7EA7": {
+   "class": "ia"
+  },
+  "B797C2BD49": {
+   "class": "ia"
+  },
+  "B798117D12": {
+   "class": "misto",
+   "reason": "Comprende la progettazione di software."
+  },
+  "B79C0BF4F7": {
+   "class": "ia"
+  },
+  "B7A44F2D15": {
+   "class": "ia"
+  },
+  "B7A78BA849": {
+   "class": "ia"
+  },
+  "B7AD4706F2": {
+   "class": "misto",
+   "reason": "Comprende attrezzature ICT e Microsoft 365."
+  },
+  "B7B7A703C2": {
+   "class": "formazione",
+   "reason": "Corso di formazione sull'uso del prodotto, non licenze."
+  },
+  "B7B84B3B9E": {
+   "class": "misto",
+   "reason": "Comprende Office 365, Teams e Power BI."
+  },
+  "B7BAC65D90": {
+   "class": "ia"
+  },
+  "B7BC4920E7": {
+   "class": "ia"
+  },
+  "B7C2ECDAEA": {
+   "class": "misto",
+   "reason": "Comprende il software di traduzione MemoQ."
+  },
+  "B7C84846DB": {
+   "class": "misto",
+   "reason": "Comprende Microsoft 365, SQL e licenze server."
+  },
+  "B7CC316953": {
+   "class": "ia"
+  },
+  "B7CE04E605": {
+   "class": "misto",
+   "reason": "Comprende Microsoft 365 e licenze Autodesk."
+  },
+  "B7D61B70F1": {
+   "class": "ia"
+  },
+  "B7D7D2C972": {
+   "class": "misto",
+   "reason": "Comprende licenze Office 365."
+  },
+  "B7E3710051": {
+   "class": "formazione",
+   "reason": "Corso di formazione sull'uso del prodotto, non licenze."
+  },
+  "B7E7FD90C1": {
+   "class": "formazione",
+   "reason": "Corso di formazione sull'uso del prodotto, non licenze."
+  },
+  "B7EC351E0B": {
+   "class": "misto",
+   "reason": "Comprende Microsoft 365 Business Premium ed E5 Security."
+  },
+  "B7FC7D16BB": {
+   "class": "ia"
+  },
+  "B802D29865": {
+   "class": "ia"
+  },
+  "B80720182E": {
+   "class": "misto",
+   "reason": "Comprende la manutenzione di Microsoft 365 e un corso."
+  },
+  "B80E9F22C1": {
+   "class": "ia"
+  },
+  "B824FFEAF8": {
+   "class": "formazione",
+   "reason": "Corso di formazione sull'uso del prodotto, non licenze."
+  },
+  "B8284B7D0B": {
+   "class": "ia"
+  },
+  "B82B7303CD": {
+   "class": "formazione",
+   "reason": "Corso di formazione sull'uso del prodotto, non licenze."
+  },
+  "B82FCDB1B6": {
+   "class": "ia"
+  },
+  "B83275B42B": {
+   "class": "ia"
+  },
+  "B83AC01B30": {
+   "class": "formazione",
+   "reason": "Corso di formazione sull'uso del prodotto, non licenze."
+  },
+  "B83B6D9E03": {
+   "class": "formazione",
+   "reason": "Corso di formazione sull'uso del prodotto, non licenze."
+  },
+  "B83FBF55EC": {
+   "class": "escluso",
+   "reason": "Ispezione e manutenzione del pilota automatico (co-pilot) di una nave."
+  },
+  "B8417EFC2F": {
+   "class": "ia"
+  },
+  "B843091013": {
+   "class": "ia"
+  },
+  "B84973755C": {
+   "class": "ia"
+  },
+  "B84C5A55FF": {
+   "class": "ia"
+  },
+  "B854EE5923": {
+   "class": "ia"
+  },
+  "B85A7BEAE7": {
+   "class": "ia"
+  },
+  "B85DDC2E20": {
+   "class": "ia"
+  },
+  "B85EA375C8": {
+   "class": "ia"
+  },
+  "B86687DA09": {
+   "class": "misto",
+   "reason": "Comprende Microsoft 365 Business Basic e Standard."
+  },
+  "B86825E52A": {
+   "class": "ia"
+  },
+  "B868A25032": {
+   "class": "ia"
+  },
+  "B8691B4CFE": {
+   "class": "ia"
+  },
+  "B8692324FB": {
+   "class": "ia"
+  },
+  "B8693F5927": {
+   "class": "ia"
+  },
+  "B87749FF33": {
+   "class": "misto",
+   "reason": "Comprende spazio Google Workspace e Colab."
+  },
+  "B87C24D9A7": {
+   "class": "ia"
+  },
+  "B87EE5A3BC": {
+   "class": "misto",
+   "reason": "Comprende Microsoft 365 Basic e Standard."
+  },
+  "B889ECBE5C": {
+   "class": "ia"
+  },
+  "B88B669BAE": {
+   "class": "ia"
+  },
+  "B890B355B2": {
+   "class": "ia"
+  },
+  "B8975FD414": {
+   "class": "escluso",
+   "reason": "Acquisto di un tablet Surface Pro: Copilot è il nome commerciale del dispositivo."
+  },
+  "B897D0C742": {
+   "class": "ia"
+  },
+  "B8A6304DF6": {
+   "class": "formazione",
+   "reason": "Corso di formazione sull'uso del prodotto, non licenze."
+  },
+  "B8A7AE5295": {
+   "class": "ia"
+  },
+  "B8A9FE5B1D": {
+   "class": "ia"
+  },
+  "B8B63061A5": {
+   "class": "misto",
+   "reason": "Comprende computer, tablet e accessori."
+  },
+  "B8BB4CFF63": {
+   "class": "ia"
+  },
+  "B8BDB894B1": {
+   "class": "ia"
+  },
+  "B8C16A07E2": {
+   "class": "misto",
+   "reason": "Comprende Microsoft 365 Business Basic e Standard."
+  },
+  "B8C16CCC30": {
+   "class": "ia"
+  },
+  "B8D7CF7DFE": {
+   "class": "misto",
+   "reason": "Comprende Office 365 e Power Automate."
+  },
+  "B8D9C55093": {
+   "class": "ia"
+  },
+  "B8DD046D97": {
+   "class": "misto",
+   "reason": "Comprende Office e Power Automate."
+  },
+  "B8DD25F8BE": {
+   "class": "ia"
+  },
+  "B8DD9ADFE8": {
+   "class": "escluso",
+   "reason": "Acquisto di computer portatili Surface Pro (Copilot+ PC): hardware, non licenze IA."
+  },
+  "B8DE63FF7C": {
+   "class": "ia"
+  },
+  "B8E2BD2998": {
+   "class": "formazione",
+   "reason": "Corso di formazione sull'uso del prodotto, non licenze."
+  },
+  "B8E79C19AE": {
+   "class": "ia"
+  },
+  "B8F9229FB4": {
+   "class": "ia"
+  },
+  "B8FAF12B35": {
+   "class": "ia"
+  },
+  "B8FBACA6E4": {
+   "class": "misto",
+   "reason": "Comprende un server, la configurazione e la manutenzione."
+  },
+  "B9051C3D0C": {
+   "class": "ia"
+  },
+  "B90600C6E8": {
+   "class": "ia"
+  },
+  "B90FE447DD": {
+   "class": "ia"
+  },
+  "B91329434C": {
+   "class": "escluso",
+   "reason": "Acquisto di un tablet Surface Pro (Copilot+ PC) e di un monitor: hardware."
+  },
+  "B933EC67AF": {
+   "class": "escluso",
+   "reason": "Acquisto di un tablet Surface Pro 13 Copilot: hardware, non licenze IA."
+  },
+  "B9368C4EDB": {
+   "class": "misto",
+   "reason": "Comprende attrezzature informatiche."
+  },
+  "B93E6FD865": {
+   "class": "misto",
+   "reason": "Comprende la migrazione della posta Exchange."
+  },
+  "B93E967663": {
+   "class": "escluso",
+   "reason": "Acquisto di sei tablet Surface Pro Copilot: hardware, non licenze IA."
+  },
+  "B9452FF9E5": {
+   "class": "misto",
+   "reason": "Comprende acquisti informatici per laboratori."
+  },
+  "B946E785B7": {
+   "class": "ia"
+  },
+  "B952030E31": {
+   "class": "escluso",
+   "reason": "Acquisto di quattro notebook Surface Copilot: hardware, non licenze IA."
+  },
+  "B95A0E43C1": {
+   "class": "escluso",
+   "reason": "Valvola Copilot di un kit per emodinamica: dispositivo medico, non un prodotto IA."
+  },
+  "B95A289F29": {
+   "class": "misto",
+   "reason": "Comprende Teams Phone, Office 365, Power Apps e Power BI."
+  },
+  "B96840635A": {
+   "class": "misto",
+   "reason": "Comprende Power Automate Premium, Planner e Project."
+  },
+  "B96A232964": {
+   "class": "ia"
+  },
+  "B96A8111B7": {
+   "class": "ia"
+  },
+  "B96E55B582": {
+   "class": "misto",
+   "reason": "Comprende 5 licenze Microsoft 365 Basic."
+  },
+  "B975FBA15F": {
+   "class": "ia"
+  },
+  "B97ABAFFE0": {
+   "class": "misto",
+   "reason": "Comprende Microsoft 365 Business Standard."
+  },
+  "B97AF552A7": {
+   "class": "misto",
+   "reason": "Comprende Microsoft 365 Business Premium, Intune e Defender."
+  },
+  "B98052B82A": {
+   "class": "ia"
+  },
+  "B9876E40FB": {
+   "class": "escluso",
+   "reason": "Licenze e servizi della piattaforma XR Copilot: prodotto diverso da quelli censiti."
+  },
+  "B990432CB2": {
+   "class": "escluso",
+   "reason": "Riparazione e acquisto del pilota automatico (co-pilot) di navi."
+  },
+  "B990BC7E75": {
+   "class": "ia"
+  },
+  "B991DD97F6": {
+   "class": "ia"
+  },
+  "B9954234F5": {
+   "class": "escluso",
+   "reason": "Il lotto cita licenze ChatGPT ma la gara e il codice CPV riguardano la sostituzione di macchine nella sala server: dato incoerente."
+  },
+  "B9A8D9B3B4": {
+   "class": "misto",
+   "reason": "Comprende Adobe Creative Cloud."
+  },
+  "B9AD0192B4": {
+   "class": "misto",
+   "reason": "Comprende Google Workspace for Education Plus."
+  },
+  "B9C1997A84": {
+   "class": "misto",
+   "reason": "Comprende Microsoft 365 e Intune."
+  },
+  "B9C6C487BB": {
+   "class": "ia"
+  },
+  "B9CD27E09B": {
+   "class": "ia"
+  }
+ }
+}

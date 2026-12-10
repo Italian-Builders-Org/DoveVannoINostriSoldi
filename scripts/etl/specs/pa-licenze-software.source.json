@@ -164,6 +164,78 @@
           "N_fornitori",
           "N_PO"
         ]
+      },
+      "accordi-quadro-2024": {
+        "url": "https://dati.consip.it/download/dataset/ordini-aq-2024.csv",
+        "file": "aq2024.csv",
+        "bytes": 2377889,
+        "sha256": "6b96defcdab372f8f47150810898a272e85d0c368bb88d638ceb798e71992fa7",
+        "lastModified": "2025-05-21",
+        "headers": [
+          "#Anno_Riferimento",
+          "Tipologia_Amministrazione",
+          "Regione_PA",
+          "Provincia_PA",
+          "Sigla_provincia_PA",
+          "Regione_Fornitore",
+          "Accordo_Quadro",
+          "Lotto",
+          "Bene_Servizio",
+          "Codice_CPV",
+          "Descrizione_CPV",
+          "Valore_economico_ordini",
+          "N_Ordini",
+          "N_PA",
+          "N_PO"
+        ]
+      },
+      "accordi-quadro-2025": {
+        "url": "https://dati.consip.it/download/dataset/ordini-aq-2025.csv",
+        "file": "aq2025.csv",
+        "bytes": 2865965,
+        "sha256": "c34df9e61c78330e75de454b277c02d0f39ff6e0efd168f13ff55ff9511c1829",
+        "lastModified": "2026-03-19",
+        "headers": [
+          "#Anno_Riferimento",
+          "Tipologia_Amministrazione",
+          "Regione_PA",
+          "Provincia_PA",
+          "Sigla_provincia_PA",
+          "Regione_Fornitore",
+          "Accordo_Quadro",
+          "Lotto",
+          "Bene_Servizio",
+          "Codice_CPV",
+          "Descrizione_CPV",
+          "Valore_economico_ordini",
+          "N_Ordini",
+          "N_PA",
+          "N_PO"
+        ]
+      },
+      "accordi-quadro-2026": {
+        "url": "https://dati.consip.it/download/dataset/ordini-aq-2026.csv",
+        "file": "aq2026.csv",
+        "bytes": 2834528,
+        "sha256": "04ff9513f862198210edab6de18b27f3b207e53cdcd815b6e00d778ff675917d",
+        "lastModified": "2026-11-25",
+        "headers": [
+          "#Anno_Riferimento",
+          "Tipologia_Amministrazione",
+          "Regione_PA",
+          "Provincia_PA",
+          "Sigla_provincia_PA",
+          "Regione_Fornitore",
+          "Accordo_Quadro",
+          "Lotto",
+          "Bene_Servizio",
+          "Codice_CPV",
+          "Descrizione_CPV",
+          "Valore_economico_ordini",
+          "N_Ordini",
+          "N_PA",
+          "N_PO"
+        ]
       }
     },
     "families": [
@@ -273,7 +345,78 @@
     "mepaCategories": [
       "Licenze software-Mepa Beni",
       "Licenze software-Mepa Servizi"
-    ]
+    ],
+    "cloud": {
+      "note": "Solo gli accordi quadro Public Cloud: abbonamenti a servizi cloud. Cloud Enabling e Servizi applicativi in ottica cloud sono consulenza e sviluppo, non abbonamenti.",
+      "prefix": "PUBLIC CLOUD",
+      "services": [
+        {
+          "id": "iaas-paas",
+          "prefix": "PUBLIC CLOUD IAAS E PAAS",
+          "label": "Infrastruttura e piattaforma (IaaS e PaaS)"
+        },
+        {
+          "id": "crm",
+          "prefix": "PUBLIC CLOUD SAAS - CRM",
+          "label": "CRM e marketing"
+        },
+        {
+          "id": "bi",
+          "prefix": "PUBLIC CLOUD SAAS - BUSINESS INTELLIGENCE",
+          "label": "Business intelligence"
+        },
+        {
+          "id": "produttivita",
+          "prefix": "PUBLIC CLOUD SAAS - PRODUTTIVIT",
+          "label": "Produttività e collaborazione"
+        },
+        {
+          "id": "itsm",
+          "prefix": "PUBLIC CLOUD SAAS - IT SERVICE MANAGEMENT",
+          "label": "Gestione dei servizi IT"
+        },
+        {
+          "id": "documentale",
+          "prefix": "PUBLIC CLOUD SAAS - GESTIONE DOCUMENTALE",
+          "label": "Gestione documentale"
+        }
+      ],
+      "vendors": [
+        {
+          "pattern": "\\bAWS\\b",
+          "vendor": "Amazon Web Services"
+        },
+        {
+          "pattern": "\\bMICROSOFT\\b",
+          "vendor": "Microsoft"
+        },
+        {
+          "pattern": "\\bORACLE\\b",
+          "vendor": "Oracle"
+        },
+        {
+          "pattern": "\\bGOOGLE\\b",
+          "vendor": "Google"
+        },
+        {
+          "pattern": "\\bSALESFORCE\\b",
+          "vendor": "Salesforce"
+        },
+        {
+          "pattern": "\\bSAP\\b",
+          "vendor": "SAP"
+        },
+        {
+          "pattern": "\\bIBM\\b",
+          "vendor": "IBM"
+        },
+        {
+          "pattern": "\\bARUBA\\b",
+          "vendor": "Aruba"
+        }
+      ],
+      "unnamedVendor": "Fornitore non indicato nel lotto"
+    }
   },
   "anac": {
     "owner": "ANAC, Autorità Nazionale Anticorruzione",
@@ -302,6 +445,161 @@
     "conventionsMinCents": {
       "2024": 50000000000,
       "2025": 50000000000
+    }
+  },
+  "ia": {
+    "cohort": "CIG pubblicati nel 2025",
+    "year": 2025,
+    "cigSpec": "scripts/etl/specs/anac-cig-2007-2025.source.json",
+    "awardsSpec": "scripts/etl/specs/anac-awardees.source.json",
+    "classification": "scripts/etl/specs/pa-software-ia-2025.classification.json",
+    "cigDetailUrl": "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=",
+    "products": [
+      {
+        "id": "openai",
+        "label": "OpenAI (ChatGPT e API)",
+        "pattern": "\\bOPEN ?AI\\b|CHAT ?GPT|\\bGPT[- ]?[345O]"
+      },
+      {
+        "id": "copilot",
+        "label": "Microsoft Copilot",
+        "pattern": "\\bCO-?PILOT\\b"
+      },
+      {
+        "id": "gemini",
+        "label": "Google Gemini",
+        "pattern": "(GOOGLE|LICENZ\\w*|EDUCATION|ADVANCED|PREMIUM|WORKSPACE|\\bA\\.?I\\.?\\b|INTELLIGENZA ARTIFICIALE)\\W+(\\w+\\W+){0,3}GEMINI\\b|\\bGEMINI\\b\\W+(\\w+\\W+){0,2}(AI|A\\.I\\.|EDUCATION|ADVANCED|PREMIUM|PRO|ENTERPRISE|FOR GOOGLE|BUSINESS)\\b"
+      },
+      {
+        "id": "claude",
+        "label": "Anthropic Claude",
+        "pattern": "ANTHROPIC|\\bCLAUDE\\b"
+      },
+      {
+        "id": "deepl",
+        "label": "DeepL (traduzione automatica)",
+        "pattern": "\\bDEEPL\\b"
+      }
+    ],
+    "multiProduct": {
+      "id": "piu-prodotti",
+      "label": "Più prodotti IA nello stesso contratto"
+    },
+    "ipaCategories": {
+      "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/84ebb2e7-0e61-427b-a1dd-ab8bb2a84f07?bom=True",
+      "datasetUrl": "https://indicepa.gov.it/ipa-dati/dataset/categorie-enti",
+      "file": "ipa-categorie.csv",
+      "bytes": 5079,
+      "sha256": "373d8c3ec8b13f99703b4e4c8e5394fed1efc82166c8738d71b8bcb74fccb6f6",
+      "acquiredAt": "2026-12-10",
+      "license": "CC-BY-4.0"
+    },
+    "buyerGroups": [
+      {
+        "id": "universita",
+        "label": "Università ed enti di ricerca",
+        "codes": [
+          "L17",
+          "C8",
+          "L28",
+          "L43",
+          "L15"
+        ]
+      },
+      {
+        "id": "scuole",
+        "label": "Scuole",
+        "codes": [
+          "L33"
+        ]
+      },
+      {
+        "id": "sanita",
+        "label": "Sanità",
+        "codes": [
+          "L7",
+          "L8",
+          "L22",
+          "C12"
+        ]
+      },
+      {
+        "id": "stato",
+        "label": "Ministeri, organi e agenzie dello Stato",
+        "codes": [
+          "C1",
+          "C2",
+          "C5",
+          "C10",
+          "C11",
+          "L46",
+          "L47"
+        ]
+      },
+      {
+        "id": "regioni",
+        "label": "Regioni e agenzie regionali",
+        "codes": [
+          "L4",
+          "L2",
+          "L10",
+          "L13",
+          "L19",
+          "L20",
+          "L21"
+        ]
+      },
+      {
+        "id": "enti-locali",
+        "label": "Comuni, Città metropolitane e altri enti locali",
+        "codes": [
+          "L6",
+          "L18",
+          "L45",
+          "L5",
+          "L12",
+          "L36",
+          "L1",
+          "L24",
+          "L39",
+          "L42",
+          "L44"
+        ]
+      },
+      {
+        "id": "societa",
+        "label": "Società pubbliche e gestori di servizi",
+        "codes": [
+          "S01",
+          "S01G",
+          "L37",
+          "SAG",
+          "SA"
+        ]
+      },
+      {
+        "id": "altri",
+        "label": "Altri enti pubblici",
+        "codes": [
+          "C3",
+          "C7",
+          "C13",
+          "C14",
+          "C16",
+          "C17",
+          "L11",
+          "L16",
+          "L31",
+          "L34",
+          "L35",
+          "L38",
+          "L40"
+        ]
+      }
+    ],
+    "unlistedBuyer": {
+      "id": "fuori-ipa",
+      "label": "Stazioni appaltanti non presenti nell'Indice PA"
     }
   }
 }

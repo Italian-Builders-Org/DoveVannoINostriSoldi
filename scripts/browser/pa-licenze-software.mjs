@@ -16,7 +16,7 @@ function euro(text) {
 }
 
 try {
-  for (const width of [390, 768, 1280]) {
+  for (const width of [320, 390, 768, 1280]) {
     await runScenario(browser, {
       suite: "pa-licenze-software",
       label: `Licenze software PA ${width}px`,
@@ -34,7 +34,7 @@ try {
         const main = await page.$eval("main", (el) => el.innerText);
         assert.doesNotMatch(main, /non disponibili/i, "la pagina mostra lo stato senza dati");
         assert.doesNotMatch(main, /\bNaN\b|\bundefined\b|\bnull\b|n\.d\./u, "valore non formattato");
-        assert.doesNotMatch(main, /\b1 (ordini|aggiudicazioni|enti)\b/u, "plurale sbagliato");
+        assert.doesNotMatch(main, /\b1 (ordini|aggiudicazioni|enti|contratti|stazioni)\b/u, "plurale sbagliato");
 
         const bars = (title) =>
           page.$$eval(`main ol[aria-label^="${title}"] li[data-bar]`, (nodes) =>
@@ -83,11 +83,52 @@ try {
           assert.match(award.entity, /^\/enti\/[^/]+\/appalti$/u);
         }
         assert.match(main, /non va sommata a quelle Consip/u);
+
+        // Cloud (#1012): one row per year, provider bars of the last year add up to its total.
+        const cloudYears = await page.$$eval("main th[data-cloud-year]", (nodes) => nodes.map((cell) => cell.getAttribute("data-cloud-year")));
+        assert.deepEqual(cloudYears, ["2024", "2025", "2026"]);
+        const cloudTotals = await page.$$eval("main tr[data-cloud-total] td", (nodes) => nodes.map((cell) => cell.textContent ?? ""));
+        assert.equal(cloudTotals.length, 3);
+        const cloudVendors = await bars("Importo ordinato per fornitore, accordi quadro Public Cloud");
+        assert.ok(cloudVendors.length >= 5, "attesi i fornitori cloud");
+        const cloudTotal = euro(cloudTotals.at(-1));
+        const cloudSum = cloudVendors.reduce((total, row) => total + euro(row.value), 0);
+        assert.ok(Math.abs(cloudSum - cloudTotal) / cloudTotal < 0.02, `fornitori cloud ${cloudSum} contro ${cloudTotal}`);
+        assert.ok(cloudVendors.some((row) => row.key === "non-indicato"), "la quota senza fornitore deve restare visibile");
+        assert.doesNotMatch(main, /Cloud Enabling.{0,40}\d+ mln/u);
+
+        // AI (#1012): products and buyer groups add up to the headline; every contract links its CIG.
+        const iaTotal = euro(await page.$eval('main [data-stat="ia"]', (el) => el.textContent ?? ""));
+        assert.ok(iaTotal > 0);
+        for (const title of ["Importo aggiudicato per prodotto IA", "Importo aggiudicato per tipo di stazione appaltante"]) {
+          const rows = await bars(title);
+          assert.ok(rows.length >= 3, title);
+          const total = rows.reduce((sum, row) => sum + euro(row.value), 0);
+          assert.ok(Math.abs(total - iaTotal) / iaTotal < 0.02, `${title}: ${total} contro ${iaTotal}`);
+        }
+        const iaRows = await page.$$eval("main tr[data-ia-cig]", (nodes) =>
+          nodes.map((row) => ({ cig: row.getAttribute("data-ia-cig"), href: row.querySelector("th a")?.getAttribute("href") ?? "" })),
+        );
+        assert.equal(iaRows.length, 10);
+        for (const row of iaRows) assert.equal(new URL(row.href).searchParams.get("cig"), row.cig);
+        const all = await page.$('main details:not(.chart-data) > summary');
+        const allLabel = await all.evaluate((el) => el.textContent ?? "");
+        const expected = Number(allLabel.match(/Tutti i (\d+)/u)[1]);
+        await all.focus();
+        await page.keyboard.press("Enter");
+        assert.equal(await page.$$eval("main table[data-ia-all] tbody tr", (nodes) => nodes.length), expected);
+        const framework = await page.$eval("main [data-framework]", (el) => el.textContent ?? "");
+        assert.match(framework, /non sommati/u);
+        assert.ok(await page.$('main a[href*="pa-software-ia-2025.classification.json"]'), "manca il file di classificazione");
+        assert.ok(await page.$('main section[aria-labelledby="cad"] a[href^="https://www.normattiva.it/"]'), "manca il link all'articolo 68");
+        for (const anchor of await page.$$eval("main nav[aria-label='In questa pagina'] a", (nodes) => nodes.map((a) => a.getAttribute("href")))) {
+          assert.ok(await page.$(`main ${anchor}`), `ancora ${anchor} senza destinazione`);
+        }
         assert.match(main, /Nessuna stima di risparmio/u);
 
         // Every chart repeats its numbers in a table that opens from the keyboard.
         const summaries = await page.$$("main details.chart-data > summary");
-        assert.equal(summaries.length, 8);
+        assert.equal(summaries.length, 11);
         await summaries[0].focus();
         await page.keyboard.press("Enter");
         assert.equal(await page.$eval("main details.chart-data", (el) => el.open), true, "la tabella del grafico non si apre da tastiera");

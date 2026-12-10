@@ -181,10 +181,6 @@ class SourceLockTests(unittest.TestCase):
         self.assertTrue(all(year["cents"] > 0 and year["entities"] > 0 for year in siope["byYear"]))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class CpvCodeTests(unittest.TestCase):
     """ANAC rows may carry the CPV without its check digit and without a label."""
 
@@ -211,3 +207,180 @@ class CpvCodeTests(unittest.TestCase):
     def test_a_malformed_code_blocks_publication(self) -> None:
         with self.assertRaises(etl.LicenceError):
             etl.canonical_cpv({"A": ("4821A000-9", "X")})
+
+
+AQ = SPEC["consip"]["assets"]["accordi-quadro-2024"]["headers"]
+
+
+def aq_row(**values: str) -> dict[str, str]:
+    row = dict.fromkeys(AQ, "")
+    row.update({"#Anno_Riferimento": "2024", "Tipologia_Amministrazione": "COMUNI"})
+    row.update(values)
+    return row
+
+
+class CloudTests(unittest.TestCase):
+    """Consip Public Cloud framework agreements (#1012): subscriptions, not consulting."""
+
+    def test_service_comes_from_the_agreement_and_consulting_is_outside(self) -> None:
+        self.assertEqual(etl.cloud_service("PUBLIC CLOUD IAAS E PAAS 2", SPEC), "iaas-paas")
+        self.assertEqual(etl.cloud_service("PUBLIC CLOUD SAAS - CRM 2", SPEC), "crm")
+        self.assertEqual(etl.cloud_service("PUBLIC CLOUD SAAS - BUSINESS INTELLIGENCE 2 BIS (LOTTO IBM)", SPEC), "bi")
+        self.assertEqual(etl.cloud_service("PUBLIC CLOUD SAAS - PRODUTTIVITÀ INDIVIDUALE E COLLABORATION 2", SPEC), "produttivita")
+        self.assertIsNone(etl.cloud_service("CLOUD ENABLING 1", SPEC))
+        self.assertIsNone(etl.cloud_service("SERVIZI APPLICATIVI IN OTTICA CLOUD 2", SPEC))
+
+    def test_an_unknown_public_cloud_agreement_blocks_publication(self) -> None:
+        with self.assertRaises(etl.LicenceError):
+            etl.cloud_service("PUBLIC CLOUD SAAS - RISORSE UMANE 1", SPEC)
+
+    def test_vendor_is_read_from_the_lot_or_declared_missing(self) -> None:
+        self.assertEqual(etl.cloud_vendor("PUBLIC CLOUD IAAS E PAAS 2", "SERVIZI IAAS E PAAS AWS", SPEC), "Amazon Web Services")
+        self.assertEqual(etl.cloud_vendor("PUBLIC CLOUD SAAS - BUSINESS INTELLIGENCE 2", "SERVIZI BI SAAS TABLEAU (SALESFORCE)", SPEC), "Salesforce")
+        self.assertEqual(etl.cloud_vendor("PUBLIC CLOUD SAAS - BUSINESS INTELLIGENCE 2 BIS (LOTTO IBM)", "LOTTO UNICO", SPEC), "IBM")
+        self.assertIsNone(etl.cloud_vendor("PUBLIC CLOUD IAAS E PAAS 1", "PAC1 - SERVIZI TECNOLOGICI", SPEC))
+
+    def test_a_lot_naming_two_vendors_blocks_publication(self) -> None:
+        with self.assertRaises(etl.LicenceError):
+            etl.cloud_vendor("PUBLIC CLOUD IAAS E PAAS 3", "SERVIZI IAAS ORACLE E MICROSOFT", SPEC)
+
+    def test_orders_are_summed_by_service_and_vendor(self) -> None:
+        rows = [
+            aq_row(Accordo_Quadro="PUBLIC CLOUD IAAS E PAAS 2", Lotto="SERVIZI IAAS E PAAS AWS", N_Ordini="2"),
+            aq_row(Accordo_Quadro="PUBLIC CLOUD IAAS E PAAS 2", Lotto="SERVIZI IAAS E PAAS AWS", Valore_economico_ordini="1000,50"),
+            aq_row(Accordo_Quadro="PUBLIC CLOUD IAAS E PAAS 1", Lotto="PAC1 - SERVIZI TECNOLOGICI", Valore_economico_ordini="300", N_Ordini="1"),
+            aq_row(Accordo_Quadro="PUBLIC CLOUD SAAS - CRM 2", Lotto="SERVIZI SAAS CRM E MARKETING - SALESFORCE", Valore_economico_ordini="200", N_Ordini="1"),
+            aq_row(Accordo_Quadro="CLOUD ENABLING 1", Lotto="SERVIZI TECNOLOGICI - PAC1", Valore_economico_ordini="999999", N_Ordini="9"),
+        ]
+        with FixtureSpec([], []) as fixture:
+            payload = encode(AQ, rows)
+            (fixture.cache / "aq.csv").write_bytes(payload)
+            fixture.spec["consip"]["assets"]["accordi-quadro-2024"] = {
+                **SPEC["consip"]["assets"]["accordi-quadro-2024"],
+                "file": "aq.csv", "bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest(),
+            }
+            [year] = etl.consip_cloud(fixture.spec, fixture.cache)
+        self.assertEqual(year["cents"], 150050)
+        self.assertEqual(year["orders"], 4)
+        self.assertEqual([(s["service"], s["cents"]) for s in year["byService"]], [("iaas-paas", 130050), ("crm", 20000)])
+        self.assertEqual(
+            [(v["vendor"], v["cents"]) for v in year["byVendor"]],
+            [("Amazon Web Services", 100050), (None, 30000), ("Salesforce", 20000)],
+        )
+
+
+def cig_row(cig: str, lot: str, **values: str) -> dict[str, str]:
+    row = {
+        "cig": cig, "oggetto_lotto": lot, "oggetto_gara": lot, "importo_lotto": "1000.0",
+        "cf_amministrazione_appaltante": "80000000001", "denominazione_amministrazione_appaltante": "UNIVERSITA DI PROVA",
+        "data_pubblicazione": "2025-03-01", "tipo_scelta_contraente": "AFFIDAMENTO DIRETTO", "stato": "ATTIVO",
+        "ESITO": "AGGIUDICATA", "DATA_CANCELLAZIONE": "", "FLAG_DELEGA": "0", "CF_SA_DELEGANTE": "", "cod_cpv": "48000000-8",
+    }
+    row.update(values)
+    return row
+
+
+class AiProductTests(unittest.TestCase):
+    def test_products_are_named_and_homonyms_are_not(self) -> None:
+        self.assertEqual(etl.ia_products(cig_row("B000000001", "LICENZE CHATGPT TEAM"), SPEC), ["openai"])
+        self.assertEqual(etl.ia_products(cig_row("B000000001", "ACQUISTO LICENZE GEMINI PREMIUM"), SPEC), ["gemini"])
+        self.assertEqual(etl.ia_products(cig_row("B000000001", "LICENZE CHATGPT E CLAUDE AI"), SPEC), ["openai", "claude"])
+        self.assertEqual(etl.ia_products(cig_row("B000000001", "GESTIONE DELLA PISCINA COMUNALE DI SAN GEMINI"), SPEC), [])
+        self.assertEqual(etl.ia_products(cig_row("B000000001", "LICENZE MICROSOFT 365 &amp; CO-PILOT"), SPEC), ["copilot"])
+
+    def test_rows_of_the_same_cig_must_agree(self) -> None:
+        rows = [cig_row("B000000001", "LICENZE CHATGPT"), cig_row("B000000001", "LICENZE CHATGPT", cod_cpv="72000000-5")]
+        self.assertEqual(list(etl.ia_candidates(rows, SPEC)), ["B000000001"])
+        rows.append(cig_row("B000000001", "LICENZE CHATGPT", importo_lotto="2000.0"))
+        with self.assertRaises(etl.LicenceError):
+            etl.ia_candidates(rows, SPEC)
+
+
+def classification(**decisions: str) -> dict[str, object]:
+    return {
+        "classes": {"ia": "x", "misto": "x", "formazione": "x", "accordo-quadro": "x", "escluso": "x"},
+        "decisions": {cig: ({"class": kind} if kind == "ia" else {"class": kind, "reason": "motivo"}) for cig, kind in decisions.items()},
+    }
+
+
+class AiSectionTests(unittest.TestCase):
+    BUYERS = {"80000000001": "L17", "80000000002": "L6"}
+
+    def section(self, rows, decisions, awards=None):
+        candidates = etl.ia_candidates(rows, SPEC)
+        return etl.ia_section(candidates, classification(**decisions), awards or {}, self.BUYERS, SPEC)
+
+    def test_only_awarded_ai_contracts_are_summed_with_the_award_amount(self) -> None:
+        rows = [
+            cig_row("B000000001", "LICENZE CHATGPT TEAM", importo_lotto="1000.0"),
+            cig_row("B000000002", "LICENZE COPILOT", importo_lotto="500.0", cf_amministrazione_appaltante="80000000002"),
+            cig_row("B000000003", "LICENZE CHATGPT", ESITO=""),
+            cig_row("B000000004", "LICENZE CHATGPT", ESITO="ANNULLATA/REVOCATA"),
+            cig_row("B000000005", "LICENZE DEEPL", importo_lotto="0.0"),
+            cig_row("B000000006", "LICENZE DEEPL", importo_lotto="900.0"),
+            cig_row("B000000007", "MICROSOFT 365 E COPILOT", importo_lotto="7000.0"),
+            cig_row("B000000008", "CORSO COPILOT", importo_lotto="300.0"),
+        ]
+        decisions = {f"B00000000{i}": "ia" for i in range(1, 7)} | {"B000000007": "misto", "B000000008": "formazione"}
+        awards = {"B000000001": ["800.25"], "B000000006": ["850", "900"]}
+        data = self.section(rows, decisions, awards)
+        self.assertEqual(data["counted"], {"cents": 130025, "cigs": 2, "buyers": 2, "awardedCigs": 1, "baseCigs": 1})
+        self.assertEqual(
+            {entry["status"]: entry["cigs"] for entry in data["notCounted"]},
+            {"senza-esito": 1, "annullato": 1, "senza-importo": 1, "importi-diversi": 1},
+        )
+        self.assertEqual({entry["class"]: entry["cigs"] for entry in data["byClass"]}, {"ia": 6, "misto": 1, "formazione": 1})
+        self.assertEqual([(p["product"], p["cents"]) for p in data["byProduct"]], [("openai", 80025), ("copilot", 50000)])
+        self.assertEqual([(g["group"], g["cents"]) for g in data["byBuyerGroup"]], [("universita", 80025), ("enti-locali", 50000)])
+        self.assertEqual([c["cig"] for c in data["contracts"]], ["B000000001", "B000000002"])
+        self.assertEqual(data["contracts"][0]["amountKind"], "aggiudicato")
+
+    def test_an_unreviewed_candidate_blocks_publication(self) -> None:
+        rows = [cig_row("B000000001", "LICENZE CHATGPT"), cig_row("B000000002", "LICENZE DEEPL")]
+        with self.assertRaises(etl.LicenceError):
+            self.section(rows, {"B000000001": "ia"})
+
+    def test_a_decision_for_a_vanished_cig_blocks_publication(self) -> None:
+        with self.assertRaises(etl.LicenceError):
+            self.section([cig_row("B000000001", "LICENZE CHATGPT")], {"B000000001": "ia", "B000000009": "ia"})
+
+    def test_an_excluded_cig_needs_a_reason(self) -> None:
+        candidates = etl.ia_candidates([cig_row("B000000001", "SURFACE PRO COPILOT")], SPEC)
+        bad = {"classes": classification()["classes"], "decisions": {"B000000001": {"class": "escluso"}}}
+        with self.assertRaises(etl.LicenceError):
+            etl.ia_section(candidates, bad, {}, self.BUYERS, SPEC)
+
+    def test_several_products_and_buyers_outside_ipa_are_declared(self) -> None:
+        rows = [cig_row("B000000001", "LICENZE CHATGPT E CLAUDE AI", cf_amministrazione_appaltante="01234567890")]
+        data = self.section(rows, {"B000000001": "ia"})
+        self.assertEqual(data["byProduct"][0]["product"], "piu-prodotti")
+        self.assertEqual(data["byBuyerGroup"][0]["group"], "fuori-ipa")
+
+    def test_a_framework_ceiling_is_shown_apart_and_never_summed(self) -> None:
+        rows = [cig_row("B000000001", "SOLUZIONI SOFTWARE DI OPENAI", importo_lotto="30000000", ESITO="")]
+        data = self.section(rows, {"B000000001": "accordo-quadro"})
+        self.assertEqual(data["counted"]["cents"], 0)
+        self.assertEqual(data["frameworks"][0]["cents"], 3000000000)
+
+
+class BuyerGroupTests(unittest.TestCase):
+    def test_every_ipa_category_belongs_to_exactly_one_group(self) -> None:
+        codes = [code for group in SPEC["ia"]["buyerGroups"] for code in group["codes"]]
+        self.assertEqual(len(codes), len(set(codes)))
+        self.assertEqual(etl.buyer_group("L33", SPEC), "scuole")
+        self.assertEqual(etl.buyer_group(None, SPEC), "fuori-ipa")
+        with self.assertRaises(etl.LicenceError):
+            etl.buyer_group("Z99", SPEC)
+
+    def test_classification_file_covers_every_class_with_reasons(self) -> None:
+        data = json.loads((ROOT / SPEC["ia"]["classification"]).read_text(encoding="utf-8"))
+        for cig, decision in data["decisions"].items():
+            with self.subTest(cig=cig):
+                self.assertRegex(cig, r"^[0-9A-Z]{10}$")
+                self.assertIn(decision["class"], data["classes"])
+                if decision["class"] != "ia":
+                    self.assertTrue(decision["reason"].strip())
+
+
+if __name__ == "__main__":
+    unittest.main()

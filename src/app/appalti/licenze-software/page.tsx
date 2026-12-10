@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ChartDataTable } from "@/components/charts/chart-data-table";
-import { anacCigUrl, type ConventionYear } from "@/lib/pa-licenze-software";
+import { anacCigUrl, type ConventionYear, type IaStatus } from "@/lib/pa-licenze-software";
 import { LicenzeSnapshotUnavailableError, loadLicenzeView, type LicenzePageData } from "@/lib/pa-licenze-software-store";
 
 import styles from "./licenze.module.css";
@@ -10,9 +10,9 @@ import styles from "./licenze.module.css";
 const PAGE_PATH = "/appalti/licenze-software";
 
 export const metadata: Metadata = {
-  title: "Licenze software della PA: quanto spende lo Stato e a chi vanno i soldi",
+  title: "Licenze software, cloud e intelligenza artificiale: quanto spende la PA e a chi vanno i soldi",
   description:
-    "Ordini delle pubbliche amministrazioni sulle convenzioni Consip per licenze software (Microsoft, Oracle, VMware, SAP e altri), acquisti sul MePA, aggiudicazioni ANAC con CPV 48 e pagamenti delle ASL: tre fonti ufficiali che non si sommano.",
+    "Ordini delle pubbliche amministrazioni sulle convenzioni Consip per licenze software (Microsoft, Oracle, VMware, SAP e altri), abbonamenti cloud, contratti 2025 per ChatGPT, Copilot, Gemini, Claude e DeepL, aggiudicazioni ANAC con CPV 48 e pagamenti delle ASL: fonti ufficiali che non si sommano.",
   alternates: { canonical: PAGE_PATH },
 };
 
@@ -37,6 +37,10 @@ function pct(part: number, total: number): string {
 
 function plural(value: number, one: string, many: string): string {
   return `${integer.format(value)} ${value === 1 ? one : many}`;
+}
+
+function listItalian(items: string[]): string {
+  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} e ${items.at(-1)}`;
 }
 
 function italianDate(iso: string): string {
@@ -74,6 +78,23 @@ function Bars({ title, rows, columns, values }: { title: string; rows: Bar[]; co
 function yearLabel(year: ConventionYear | { year: number }, partialYear: number, updatedAt: string): string {
   return year.year === partialYear ? `${year.year} (fino al ${italianDate(updatedAt)})` : String(year.year);
 }
+
+const CLASSIFICATION_URL = "https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/blob/main/";
+const CAD_ART_68_URL = "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2005-03-07;82~art68";
+
+const IA_STATUS_LABELS: Record<IaStatus, string> = {
+  annullato: "annullati o revocati",
+  "senza-esito": "senza esito comunicato ad ANAC",
+  "senza-importo": "senza importo",
+  "importi-diversi": "con più importi di aggiudicazione diversi",
+};
+
+const IA_CLASS_LABELS: Record<string, string> = {
+  misto: "comprendono anche altri software, hardware o servizi",
+  formazione: "sono corsi di formazione",
+  "accordo-quadro": "è il tetto di un accordo quadro",
+  escluso: "sono esclusi: tablet Surface, piloti automatici di navi, omonimi, prodotti diversi da quelli cercati e un dato incoerente",
+};
 
 function Unavailable() {
   return (
@@ -117,6 +138,13 @@ export default async function LicenzeSoftwarePage() {
   const administrationRows = otherTypes.length
     ? [...topTypes, { type: `Altre ${otherTypes.length} tipologie`, cents: otherTypes.reduce((sum, row) => sum + row.cents, 0), orders: otherTypes.reduce((sum, row) => sum + row.orders, 0) }]
     : topTypes;
+  const { ia } = view;
+  const iaYear = ia.cohort.match(/\d{4}/u)?.[0] ?? "";
+  const cloudLatest = view.cloudYears.at(-1);
+  const cloudNamedYears = view.cloudYears.filter((year) => year.namedShare > 0);
+  const iaShown = ia.contracts.slice(0, 10);
+  const iaOtherClasses = ia.byClass.filter((row) => row.class !== "ia");
+  const iaNotCounted = ia.notCounted.reduce((sum, row) => sum + row.cigs, 0);
 
   return (
     <main className="shell page">
@@ -130,14 +158,18 @@ export default async function LicenzeSoftwarePage() {
         <p>
           Nel {ref.year} le pubbliche amministrazioni hanno ordinato {euro(ref.cents)} di licenze, sottoscrizioni e
           manutenzione software attraverso le convenzioni Consip dedicate. {euro(ref.microsoftCents)} ({pct(ref.microsoftCents, ref.cents)})
-          sono andati a prodotti Microsoft. Sono numeri di fonti ufficiali, ma misurano cose diverse: per questo li
-          mostriamo separati e non li sommiamo mai.
+          sono andati a prodotti Microsoft. Più sotto: gli abbonamenti cloud comprati con gli accordi quadro Consip e i
+          contratti del {iaYear} che nominano un prodotto di intelligenza artificiale. Sono numeri di fonti ufficiali, ma
+          misurano cose diverse: per questo li mostriamo separati e non li sommiamo mai.
         </p>
         <nav className={styles.toc} aria-label="In questa pagina">
           <a href="#convenzioni">Convenzioni Consip per produttore</a>
           <a href="#mepa">MePA</a>
+          <a href="#cloud">Cloud</a>
+          <a href="#ia">Intelligenza artificiale</a>
           <a href="#anac">Gare con CPV software (ANAC)</a>
           <a href="#asl">Pagamenti delle ASL</a>
+          <a href="#cad">Proprietario o libero: l&apos;articolo 68 del CAD</a>
           <a href="#metodo">Perché non sommiamo e non stimiamo risparmi</a>
           <a href="#fonti">Fonti</a>
         </nav>
@@ -287,6 +319,240 @@ export default async function LicenzeSoftwarePage() {
           </p>
         </section>
 
+        <section className="panel" aria-labelledby="cloud">
+          <h2 id="cloud" className="panel-title">Abbonamenti cloud sugli accordi quadro Consip</h2>
+          <p className={styles.lede}>
+            Oltre alle licenze, le amministrazioni pagano abbonamenti a servizi cloud: infrastruttura e piattaforme
+            (IaaS e PaaS) e software in abbonamento (SaaS) come CRM, business intelligence e strumenti di lavoro. Contiamo
+            gli ordini sugli accordi quadro Consip «Public Cloud». Restano fuori «Cloud Enabling» e «Servizi applicativi in
+            ottica cloud», che sono consulenza e sviluppo, non abbonamenti.
+          </p>
+          <div className="table-scroll" role="region" aria-labelledby="cloud-tabella" tabIndex={0}>
+            <table className="table">
+              <caption id="cloud-tabella" className="table-caption">Accordi quadro Public Cloud: importo ordinato per anno e servizio</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Servizio</th>
+                  {view.cloudYears.map((year) => (
+                    <th key={year.year} scope="col" className="num" data-cloud-year={year.year}>{yearLabel(year, snapshot.partialYear, updated)}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {snapshot.consip.cloudServices.map((service) => (
+                  <tr key={service.id} data-cloud-service={service.id}>
+                    <th scope="row">{service.label}</th>
+                    {view.cloudYears.map((year) => {
+                      const row = year.byService.find((item) => item.service === service.id);
+                      return <td key={year.year} className="num">{row ? euro(row.cents) : <span className={styles.muted}>nessun ordine</span>}</td>;
+                    })}
+                  </tr>
+                ))}
+                <tr data-cloud-total="">
+                  <th scope="row">Totale</th>
+                  {view.cloudYears.map((year) => (
+                    <td key={year.year} className="num"><strong>{euro(year.cents)}</strong></td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">Ordini</th>
+                  {view.cloudYears.map((year) => (
+                    <td key={year.year} className="num">{integer.format(year.orders)}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">Con fornitore indicato nel lotto</th>
+                  {view.cloudYears.map((year) => (
+                    <td key={year.year} className="num">{oneDecimal.format(year.namedShare * 100)}%</td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          {cloudLatest && cloudLatest.namedShare > 0 ? (
+            <>
+              <h3 className={styles.subtitle}>Per fornitore, {yearLabel(cloudLatest, snapshot.partialYear, updated)}</h3>
+              <Bars
+                title={`Importo ordinato per fornitore, accordi quadro Public Cloud ${cloudLatest.year}`}
+                rows={cloudLatest.byVendor.map((row) => ({
+                  key: row.vendor ?? "non-indicato",
+                  label: row.vendor ?? "Fornitore non indicato nel lotto",
+                  cents: row.cents,
+                  tone: row.vendor ? "proprietary" : "plain",
+                  aside: `${pct(row.cents, cloudLatest.cents)} · ${plural(row.orders, "ordine", "ordini")}`,
+                }))}
+                columns={["Importo ordinato", "Quota", "Ordini"]}
+                values={(row) => {
+                  const item = cloudLatest.byVendor.find((entry) => (entry.vendor ?? "non-indicato") === row.key);
+                  return [euro(row.cents), pct(row.cents, cloudLatest.cents), integer.format(item?.orders ?? 0)];
+                }}
+              />
+            </>
+          ) : null}
+          <p className={styles.note}>
+            Il fornitore viene dal nome del lotto, come per le licenze. Nella prima edizione degli accordi IaaS e PaaS i lotti
+            sono divisi per tipo di amministrazione e area geografica e non nominano il fornitore: per questo
+            {cloudNamedYears.length ? ` la quota con fornitore indicato è più bassa negli anni precedenti al ${cloudNamedYears.at(-1)?.year}.` : " la quota con fornitore indicato è bassa."}{" "}
+            Un anno senza ordini su un servizio è scritto come tale, non come zero stimato. Gli importi sono ordinati, non
+            pagati, e possono coprire più anni di servizio.
+          </p>
+        </section>
+
+        <section className="panel" aria-labelledby="ia">
+          <h2 id="ia" className="panel-title">Intelligenza artificiale: i contratti del {iaYear} che nominano un prodotto</h2>
+          <p className={styles.lede}>
+            Abbiamo cercato nei CIG pubblicati da ANAC nel {iaYear} quelli il cui oggetto nomina{" "}
+            {listItalian(ia.products.filter((product) => product.id !== "piu-prodotti").map((product) => product.label))}.
+            Sono {integer.format(ia.candidates)} CIG, letti uno per uno. Di questi, {plural(ia.counted.cigs, "contratto", "contratti")}{" "}
+            riguardano solo prodotti di intelligenza artificiale e sono aggiudicati: valgono{" "}
+            <strong>{euro(ia.counted.cents)}</strong>, per {plural(ia.counted.buyers, "stazione appaltante", "stazioni appaltanti")}.
+          </p>
+          <dl className="stat-strip">
+            <div>
+              <dt>Contratti solo IA aggiudicati, {iaYear}</dt>
+              <dd data-stat="ia">{euro(ia.counted.cents)}</dd>
+              <span className="stat-note">{plural(ia.counted.cigs, "contratto", "contratti")}, importo aggiudicato</span>
+            </div>
+            <div>
+              <dt>Contratto medio</dt>
+              <dd data-stat="ia-medio">{ia.counted.cigs ? euro(Math.round(ia.counted.cents / ia.counted.cigs)) : "n.d."}</dd>
+              <span className="stat-note">importo conteggiato diviso per i contratti</span>
+            </div>
+            <div>
+              <dt>CIG esaminati e non conteggiati</dt>
+              <dd data-stat="ia-esclusi">{integer.format(ia.candidates - ia.counted.cigs)}</dd>
+              <span className="stat-note">misti, corsi, annullati, falsi positivi</span>
+            </div>
+          </dl>
+
+          <h3 className={styles.subtitle}>Per prodotto</h3>
+          <Bars
+            title={`Importo aggiudicato per prodotto IA, CIG pubblicati nel ${iaYear}`}
+            rows={ia.byProduct.map((row) => ({
+              key: row.product,
+              label: ia.productLabel(row.product),
+              cents: row.cents,
+              tone: "plain",
+              aside: `${pct(row.cents, ia.counted.cents)} · ${plural(row.cigs, "contratto", "contratti")}`,
+            }))}
+            columns={["Importo aggiudicato", "Quota", "Contratti"]}
+            values={(row) => [euro(row.cents), pct(row.cents, ia.counted.cents), integer.format(ia.byProduct.find((item) => item.product === row.key)?.cigs ?? 0)]}
+          />
+
+          <h3 className={styles.subtitle}>Chi compra</h3>
+          <Bars
+            title={`Importo aggiudicato per tipo di stazione appaltante, prodotti IA ${iaYear}`}
+            rows={ia.byBuyerGroup.map((row) => ({
+              key: row.group,
+              label: ia.groupLabel(row.group),
+              cents: row.cents,
+              tone: "plain",
+              aside: `${pct(row.cents, ia.counted.cents)} · ${plural(row.cigs, "contratto", "contratti")}`,
+            }))}
+            columns={["Importo aggiudicato", "Quota", "Contratti"]}
+            values={(row) => [euro(row.cents), pct(row.cents, ia.counted.cents), integer.format(ia.byBuyerGroup.find((item) => item.group === row.key)?.cigs ?? 0)]}
+          />
+          <p className={styles.note}>
+            Tipo di stazione appaltante secondo la categoria dell&apos;Indice dei domicili digitali della PA, abbinata con il codice
+            fiscale. Società e fondazioni che non sono nell&apos;Indice restano in una voce a parte.
+          </p>
+
+          <h3 className={styles.subtitle}>I contratti più grandi</h3>
+          <div className="table-scroll" role="region" aria-labelledby="ia-tabella" tabIndex={0}>
+            <table className="table">
+              <caption id="ia-tabella" className="table-caption">Contratti solo IA aggiudicati, verificabili sul portale ANAC tramite il CIG</caption>
+              <thead>
+                <tr>
+                  <th scope="col">CIG</th>
+                  <th scope="col">Stazione appaltante e oggetto</th>
+                  <th scope="col" className="num">Importo</th>
+                </tr>
+              </thead>
+              <tbody>
+                {iaShown.map((item) => (
+                  <tr key={item.cig} data-ia-cig={item.cig}>
+                    <th scope="row">
+                      <a className="link-external" href={anacCigUrl(item.cig)} target="_blank" rel="noreferrer">{item.cig}</a>
+                      <span className={styles.cellNote}>{italianDate(item.published)}</span>
+                    </th>
+                    <td>
+                      {item.buyer}
+                      <span className={styles.product}>{ia.productLabel(item.product)}</span>
+                      <span className={`${styles.cellNote} ${styles.clamp}`} title={item.object}>{item.object}</span>
+                    </td>
+                    <td className="num">
+                      {euro(item.cents)}
+                      {item.amountKind === "base" ? <span className={styles.cellNote}>importo a base</span> : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {ia.contracts.length > iaShown.length ? (
+            <details className={styles.details}>
+              <summary>Tutti i {integer.format(ia.contracts.length)} contratti conteggiati</summary>
+              <div className="table-scroll" role="region" aria-labelledby="ia-tutti" tabIndex={0}>
+                <table className="table" data-ia-all="">
+                  <caption id="ia-tutti" className="table-caption">Contratti solo IA aggiudicati, CIG pubblicati nel {iaYear}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">CIG</th>
+                      <th scope="col">Stazione appaltante</th>
+                      <th scope="col" className="num">Importo</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ia.contracts.map((item) => (
+                      <tr key={item.cig}>
+                        <th scope="row">
+                          <a className="link-external" href={anacCigUrl(item.cig)} target="_blank" rel="noreferrer">{item.cig}</a>
+                        </th>
+                        <td>
+                          {item.buyer}
+                          <span className={styles.cellNote}>{ia.productLabel(item.product)}</span>
+                        </td>
+                        <td className="num">{euro(item.cents)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          ) : null}
+
+          {ia.frameworks.map((framework) => (
+            <div key={framework.cig} className={`${styles.callout} ${styles.warning}`} data-framework={framework.cig}>
+              <strong>{euro(framework.cents)} non sommati.</strong> Il CIG{" "}
+              <a className="link-external" href={anacCigUrl(framework.cig)} target="_blank" rel="noreferrer">{framework.cig}</a>{" "}
+              riguarda «{framework.object.toLowerCase()}». {framework.note}
+            </div>
+          ))}
+
+          <h3 className={styles.subtitle}>Cosa non contiamo e perché</h3>
+          <ul className={styles.sources}>
+            {iaOtherClasses.map((row) => (
+              <li key={row.class} data-ia-class={row.class}>
+                <strong>{plural(row.cigs, "CIG", "CIG")}</strong> {IA_CLASS_LABELS[row.class] ?? ia.classes[row.class]}.
+              </li>
+            ))}
+            {iaNotCounted ? (
+              <li data-ia-class="non-conteggiati">
+                Tra i contratti solo IA,{" "}
+                {ia.notCounted.map((row) => `${integer.format(row.cigs)} ${IA_STATUS_LABELS[row.status]}`).join(", ")}.
+              </li>
+            ) : null}
+          </ul>
+          <p className={styles.note}>
+            Il motivo di ogni scelta è nel{" "}
+            <a className="link-external" href={`${CLASSIFICATION_URL}${ia.classificationPath}`} target="_blank" rel="noreferrer">file di classificazione</a>:
+            un CIG nuovo che nomina un prodotto blocca l&apos;aggiornamento finché qualcuno non lo esamina. Gli importi sono
+            aggiudicati, IVA esclusa, e possono coprire più anni. Mancano l&apos;intelligenza artificiale comprata dentro
+            contratti più ampi senza nominarla, i prodotti di altri marchi e gli ordini sulle convenzioni Consip, che non
+            hanno un oggetto descrittivo.
+          </p>
+        </section>
+
         <section className="panel" aria-labelledby="anac">
           <h2 id="anac" className="panel-title">Gare con oggetto software: le aggiudicazioni ANAC</h2>
           <p className={styles.lede}>
@@ -391,13 +657,47 @@ export default async function LicenzeSoftwarePage() {
           </p>
         </section>
 
+        <section className="panel" aria-labelledby="cad">
+          <h2 id="cad" className="panel-title">Proprietario o libero: cosa chiede l&apos;articolo 68 del CAD</h2>
+          <p className={styles.lede}>
+            Il{" "}
+            <a className="link-external" href={CAD_ART_68_URL} target="_blank" rel="noreferrer">Codice dell&apos;amministrazione digitale, articolo 68</a>,
+            chiede alle amministrazioni di scegliere il software dopo una valutazione comparativa tecnica ed economica tra
+            sei strade: software sviluppato per la PA, riuso di software di un&apos;altra amministrazione, software libero o a
+            codice aperto, software in cloud, software proprietario con licenza d&apos;uso, o una combinazione. La licenza
+            proprietaria è ammessa quando la valutazione, motivata, mostra che non si possono usare soluzioni già
+            disponibili nella PA o software libero adatti alle esigenze.
+          </p>
+          <dl className="stat-strip">
+            <div>
+              <dt>Sottoscrizioni open source sulle convenzioni, {ref.year}</dt>
+              <dd data-stat="cad-open">{pct(ref.openSourceCents, ref.cents)}</dd>
+              <span className="stat-note">{openVendors.join(" e ")}: {euro(ref.openSourceCents)}</span>
+            </div>
+            <div>
+              <dt>Licenze proprietarie sulle convenzioni, {ref.year}</dt>
+              <dd data-stat="cad-proprietary">{pct(ref.proprietaryCents, ref.cents)}</dd>
+              <span className="stat-note">{euro(ref.proprietaryCents)}</span>
+            </div>
+          </dl>
+          <p className={styles.note}>
+            Le valutazioni comparative stanno negli atti delle singole amministrazioni: non abbiamo trovato una raccolta
+            nazionale in open data da cui contarle, quindi non possiamo dire quante licenze proprietarie le abbiano
+            precedute. Il software che le amministrazioni mettono a disposizione per il riuso è nel{" "}
+            <a className="link-external" href="https://developers.italia.it/it/search" target="_blank" rel="noreferrer">catalogo di Developers Italia</a>.
+            Le quote sopra misurano solo le convenzioni Consip: non dicono quanto software libero la PA usi senza
+            pagare una sottoscrizione.
+          </p>
+        </section>
+
         <section className="panel" aria-labelledby="metodo">
           <h2 id="metodo" className="panel-title">Perché non sommiamo e non stimiamo risparmi</h2>
           <ul className={styles.sources}>
             <li>
-              <strong>Tre misure diverse.</strong> Consip pubblica l&apos;ordinato, ANAC l&apos;aggiudicato (anche pluriennale), il
+              <strong>Misure diverse.</strong> Consip pubblica l&apos;ordinato, ANAC l&apos;aggiudicato (anche pluriennale), il
               SIOPE il pagato. Gli ordini Consip ricompaiono in ANAC, e i pagamenti delle ASL derivano in parte da entrambi.
-              Sommarli conterebbe due o tre volte la stessa spesa.
+              Sommarli conterebbe due o tre volte la stessa spesa. Anche cloud e intelligenza artificiale restano separati:
+              un contratto IA può essere già dentro la divisione CPV 48.
             </li>
             <li>
               <strong>Nessuna stima di risparmio.</strong> Per dire quanto si risparmierebbe passando al software libero
@@ -406,7 +706,8 @@ export default async function LicenzeSoftwarePage() {
             </li>
             <li>
               <strong>Non è tutta la spesa in licenze.</strong> Mancano le licenze comprate con gare autonome classificate
-              con altri CPV, quelle incluse in contratti di servizi e gli abbonamenti cloud contabilizzati altrove.
+              con altri CPV, quelle incluse in contratti di servizi e gli abbonamenti cloud comprati fuori dagli accordi
+              quadro Consip.
             </li>
             <li>
               <strong>Il produttore viene dal nome del lotto.</strong> Ogni lotto delle convenzioni Multibrand e On Premise
@@ -419,7 +720,7 @@ export default async function LicenzeSoftwarePage() {
           <h2 id="fonti" className="panel-title">Fonti</h2>
           <ul className={styles.sources}>
             <li>
-              <a className="link-external" href={sources.consip.landingUrl} target="_blank" rel="noreferrer">{sources.consip.owner}, open data ordini in convenzione e sul MePA</a>{" "}
+              <a className="link-external" href={sources.consip.landingUrl} target="_blank" rel="noreferrer">{sources.consip.owner}, open data ordini in convenzione, sul MePA e sugli accordi quadro</a>{" "}
               · licenza <a href={sources.consip.licenseUrl} target="_blank" rel="noreferrer">{sources.consip.license}</a> · file acquisiti il{" "}
               {italianDate(sources.consip.acquiredAt)} e verificati con SHA-256.
             </li>
@@ -427,7 +728,14 @@ export default async function LicenzeSoftwarePage() {
               <a className="link-external" href={sources.anac.landingUrl} target="_blank" rel="noreferrer">{sources.anac.owner}, open data CIG e aggiudicazioni</a>{" "}
               · {sources.anac.cohort} · licenza <a href={sources.anac.licenseUrl} target="_blank" rel="noreferrer">{sources.anac.license}</a>.
               Denominazioni degli enti dall&apos;
-              <a className="link-external" href={sources.ipa.url} target="_blank" rel="noreferrer">Indice dei domicili digitali della PA (IPA)</a>.
+              <a className="link-external" href={sources.ipa.url} target="_blank" rel="noreferrer">Indice dei domicili digitali della PA (IPA)</a>,
+              tipi di ente dalle{" "}
+              <a className="link-external" href={sources.ipaCategories.datasetUrl} target="_blank" rel="noreferrer">categorie IPA</a>{" "}
+              · licenza {sources.ipaCategories.license}.
+            </li>
+            <li>
+              <a className="link-external" href={CAD_ART_68_URL} target="_blank" rel="noreferrer">Decreto legislativo 7 marzo 2005, n. 82, articolo 68</a>,
+              testo vigente su Normattiva.
             </li>
             <li>
               <a className="link-external" href={sources.siope.landingUrl} target="_blank" rel="noreferrer">SIOPE, {sources.siope.owner}</a> · licenza {sources.siope.license}.

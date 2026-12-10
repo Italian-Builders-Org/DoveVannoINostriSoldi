@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useId } from "react";
 import { Icon } from "@/components/icons";
 import { SECTION_HUES } from "@/lib/section-hues";
-import { sectionContinuation } from "@/lib/site-navigation";
+import { sectionContinuation, type NavLink } from "@/lib/site-navigation";
 import { publicSurfacePath } from "@/lib/snapshot-routing";
 import styles from "./section-continue.module.css";
 
@@ -24,23 +24,59 @@ function SectionContinueWithSearch({ pathname }: Readonly<{ pathname: string }>)
   return <SectionContinueContent pathname={pathname} search={search.toString()} />;
 }
 
+/** Consecutive links that share a theme heading (only the studies menu has them). */
+function linkRuns(links: readonly NavLink[]): { group?: string; links: NavLink[] }[] {
+  const runs: { group?: string; links: NavLink[] }[] = [];
+  for (const link of links) {
+    const last = runs.at(-1);
+    if (last && last.group === link.group) last.links.push(link);
+    else runs.push({ group: link.group, links: [link] });
+  }
+  return runs;
+}
+
 function SectionContinueContent({ pathname, search }: Readonly<{ pathname: string; search: string }>) {
   const titleId = useId();
   const next = sectionContinuation(pathname, search);
   if (!next) return null;
   const pages = next.section && next.links.length > 0;
+  const runs = linkRuns(next.links);
+  const grouped = runs.some((run) => run.group);
+  // Links outside every theme (the archive) sit next to the title.
+  const ungrouped = grouped ? runs.filter((run) => !run.group).flatMap((run) => run.links) : [];
   return (
     <nav className={`shell ${styles.continue}`} aria-labelledby={titleId} data-section-continue="">
       <h2 id={titleId} className={styles.title}>
         {pages ? <Icon name={next.section!.icon} size={20} style={{ color: SECTION_HUES[next.section!.icon] }} /> : null}
         {pages ? `Altro in ${next.section!.label}` : "Continua a esplorare"}
       </h2>
+      {ungrouped.length ? (
+        <p className={styles.extra}>
+          {ungrouped.map((link) => <Link key={link.href} prefetch={false} href={link.href}>{link.label}</Link>)}
+        </p>
+      ) : null}
       {/* No prefetch: a section can list twenty pages, each with its own data. */}
-      {pages ? <ul className={styles.links}>
-        {next.links.map((link) => (
-          <li key={link.href}><Link prefetch={false} href={link.href}>{link.label}</Link></li>
-        ))}
-      </ul> : null}
+      {pages && grouped ? (
+        // Themed sections (Studi): one column per theme, so short and long runs line up.
+        <div className={styles.groups}>
+          {runs.filter((run) => run.group).map((run) => (
+            <section key={run.group} className={styles.group} aria-label={run.group}>
+              <h3 className={styles.groupTitle}>{run.group}</h3>
+              <ul className={styles.groupLinks}>
+                {run.links.map((link) => (
+                  <li key={link.href}><Link prefetch={false} href={link.href}>{link.label}</Link></li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      ) : pages ? (
+        <ul className={styles.links}>
+          {next.links.map((link) => (
+            <li key={link.href}><Link prefetch={false} href={link.href}>{link.label}</Link></li>
+          ))}
+        </ul>
+      ) : null}
       <div className={styles.sections}>
         {pages ? <h3 className={styles.sectionsTitle}>Altre sezioni</h3> : null}
         <ul>

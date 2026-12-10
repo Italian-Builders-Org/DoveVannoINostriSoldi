@@ -8,7 +8,6 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { HeaderSearch } from "@/components/header-search";
-import { BoardsAccountMenu } from "@/components/boards-account-menu";
 import { ReportProblemButton } from "@/components/report-problem/report-problem-button";
 import { PublicationAnnouncement, type PublicationAnnouncementItem } from "@/components/publication-announcement";
 import { Icon, type IconName } from "@/components/icons";
@@ -22,7 +21,7 @@ import {
   type NavIcon,
   type NavLink,
 } from "@/lib/site-navigation";
-import { REPO_URL } from "@/lib/site";
+import { NEWSLETTER_URL, REPO_URL } from "@/lib/site";
 
 // Section keys and icon names coincide today; the map keeps them decoupled.
 const NAV_ICONS: Record<NavIcon, IconName> = {
@@ -41,7 +40,6 @@ const NAV_ICONS: Record<NavIcon, IconName> = {
   assistant: "assistant",
   sources: "sources",
   research: "research",
-  boards: "boards",
 };
 
 
@@ -71,7 +69,11 @@ function NavSubtree({
 
   return (
     <>
-      {links.map((child) => {
+      {links.map((child, index) => {
+        // A themed run of links (the studies menu) opens with its heading, once.
+        const groupHeading = child.group && child.group !== links[index - 1]?.group
+          ? <li key={`group:${child.group}`} className="nav-subgroup">{child.group}</li>
+          : null;
         const hasNested = Boolean(child.children?.length);
         const nestedOpen = hasNested && openNestedHref === child.href;
         const nestedId = `${idPrefix}-${child.href.replace(/^\//, "").replace(/[/?=&]/g, "-")}`;
@@ -81,7 +83,7 @@ function NavSubtree({
             hasNested
             && child.children!.some((nested) => isNavBranchActive(pathname, nested, currentSearch))
           );
-        return (
+        return [groupHeading, (
           <li
             key={`${child.href}:${child.label}`}
             className={hasNested ? "nav-subitem nav-subitem-has-menu" : "nav-subitem"}
@@ -124,7 +126,7 @@ function NavSubtree({
               </ul>
             ) : null}
           </li>
-        );
+        )];
       })}
     </>
   );
@@ -234,6 +236,9 @@ function NavigationContent({ pathname, currentSearch, announcements }: Navigatio
     // (touch paths often avoid that retarget).
     window.setTimeout(() => {
       if (!dialog.isConnected || dialog.open) return;
+      // Measured before the modal hides the page scrollbar; globals.css pads body by it.
+      const root = document.documentElement;
+      root.style.setProperty("--scrollbar-width", `${window.innerWidth - root.clientWidth}px`);
       dialog.showModal();
       setDrawerOpen(true);
       closeRef.current?.focus();
@@ -269,8 +274,14 @@ function NavigationContent({ pathname, currentSearch, announcements }: Navigatio
           {/* /cerca has its own search form: no second box above it. */}
           {pathname === "/cerca" ? null : <HeaderSearch />}
           <div className="header-actions">
+            {/* The one outlined action: the newsletter is how readers follow the project. */}
+            <a href={NEWSLETTER_URL} target="_blank" rel="noopener noreferrer"
+              className="header-action header-action-accent header-action-newsletter"
+              aria-label="Iscriviti alla newsletter (nuova scheda)" title="Iscriviti alla newsletter">
+              <Icon name="mail" size={18} />
+              <span className="header-action-label">Newsletter</span>
+            </a>
             <ThemeToggle />
-            {pathname !== "/" ? <BoardsAccountMenu /> : null}
             <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="header-action header-action-icon header-action-repo" aria-label="Codice su GitHub (nuova scheda)" title="Codice su GitHub (nuova scheda)">
               <BrandIcon name="github" size={22} />
             </a>
@@ -309,6 +320,9 @@ function NavigationContent({ pathname, currentSearch, announcements }: Navigatio
               markers stay queryable and showModal does not wait on a re-render. */}
           <NavigationLinks id="mobile-navigation-links" pathname={pathname} currentSearch={currentSearch} onNavigate={closeDrawer} />
           <nav className="navigation-tools" aria-label="Strumenti del progetto">
+            <a href={NEWSLETTER_URL} target="_blank" rel="noopener noreferrer">
+              Iscriviti alla newsletter<span className="sr-only"> (nuova scheda)</span>
+            </a>
             <IntentLink href="/mcp" onNavigate={closeDrawer}>Accesso MCP</IntentLink>
             {/* Phones drop the header GitHub icon to free a slot; the menu keeps it reachable. */}
             <a href={REPO_URL} target="_blank" rel="noopener noreferrer">

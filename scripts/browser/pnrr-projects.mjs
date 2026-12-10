@@ -4,10 +4,11 @@ import { join } from "node:path";
 
 const records = 'section[aria-labelledby="results-title"] article';
 
+// Form submits and gotos are full navigations: wait for "load", the assertions read server HTML.
 async function submit(page) {
   await page.focus('main button[type="submit"]');
   await Promise.all([
-    page.waitForNavigation({ waitUntil: "networkidle0" }),
+    page.waitForNavigation({ waitUntil: "load" }),
     page.keyboard.press("Enter"),
   ]);
 }
@@ -39,6 +40,7 @@ export async function inspectPnrrProjects(page) {
   await page.keyboard.press("Tab");
   await page.keyboard.down("Shift"); await page.keyboard.press("Tab"); await page.keyboard.up("Shift");
   assert.ok(await page.$eval(next, (node) => document.activeElement === node && getComputedStyle(node).outlineStyle !== "none"));
+  // The pager is a router link: no load event, so wait for the network instead.
   await Promise.all([page.waitForNavigation({ waitUntil: "networkidle0" }), page.keyboard.press("Enter")]);
   assert.match(await page.$eval("#results-title + p", (node) => node.textContent), /Mostrate 26 a 50/);
   const jsonHref = await page.$eval('section[aria-labelledby="results-title"] a[href^="/api/pnrr/progetti"]', (link) => link.href);
@@ -79,7 +81,7 @@ export async function inspectPnrrProjects(page) {
   assert.deepEqual(titles.map(fold), territorialApi.rows.map((row) => fold(row.cells["Titolo Progetto"])));
   await page.screenshot({ path: join(directory, `filters-${width}.png`), fullPage: false });
   // Fresh URL: the form still carries the mission/region filters chosen above.
-  await page.goto(new URL("/pnrr?cup=B56E23004900006", page.url()).href, { waitUntil: "networkidle0" });
+  await page.goto(new URL("/pnrr?cup=B56E23004900006", page.url()).href, { waitUntil: "load" });
   const paid = await page.$$eval(records, (nodes) => nodes.map((node) => node.innerText));
   assert.ok(paid.some((text) => /Pagato PNRR\s*72\.828\.473,98 €/.test(text)));
   const paidApi = await page.evaluate(async () => (await fetch("/api/pnrr/progetti?cup=B56E23004900006")).json());
@@ -90,7 +92,7 @@ export async function inspectPnrrProjects(page) {
   await cupSearch(page, "Z99Z99999999999");
   assert.equal(await page.$$eval(records, (rows) => rows.length), 0);
   assert.match(await page.$eval("#results-title + p", (node) => node.textContent), /Nessuna registrazione/);
-  await page.goto(new URL("/pnrr?cursor=invalid", page.url()).href, { waitUntil: "networkidle0" });
+  await page.goto(new URL("/pnrr?cursor=invalid", page.url()).href, { waitUntil: "load" });
   assert.match(await page.$eval('[role="alert"]', (node) => node.textContent), /Cursor PNRR/);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
   assert.ok(await page.$('main a[href="/coesione/asili"]'));

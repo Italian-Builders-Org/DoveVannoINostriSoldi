@@ -77,9 +77,6 @@ test("the public discovery catalog is canonical, unique and complete for static 
 test("search results stay crawlable for noindex while remaining outside the sitemap", async () => {
   assert.deepEqual(PUBLIC_NOINDEX_PATHS, [
     "/cerca",
-    "/accedi/callback",
-    "/dashboard",
-    "/dashboard/settings",
     "/snapshot-pages/personale-pa/conto-annuale",
     "/comuni/confronta",
   ]);

@@ -87,7 +87,6 @@ const medicalDeviceIndexRuntimeFiles = [
 const routesWithoutIntegratedRows = [
   "/app/api/assistant/**",
   "/app/mcp",
-  "/app/api/boards/tile-data",
 ];
 
 // Without Fluid Compute, classic serverless caps at 250 MB uncompressed. Keeping
@@ -100,7 +99,6 @@ const corpusRoutesWithoutMedicalDeviceRows = [
 // Next 16.3.4 evaluates exclusions against internal `app/...` entry names.
 // Anchoring here prevents `/dati` from also matching routes such as `/api/.../dati`.
 const routesWithoutMedicalDeviceRows = [
-  "/app/api/boards/**",
   "/app/api/comuni/**",
   "/app/api/enti/**",
   "/app/api/fonti/**",
@@ -501,6 +499,15 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   allowedDevOrigins: ["localhost", "127.0.0.1"],
+  // DVNS Boards and its email login were removed: old bookmarks and shared
+  // board links land on the home page instead of a 404.
+  async redirects() {
+    return ["/accedi/:path*", "/dashboard/:path*", "/condividi/:path*"].map((source) => ({
+      source,
+      destination: "/",
+      permanent: true,
+    }));
+  },
   async headers() {
     return [
       {
@@ -553,11 +560,6 @@ const nextConfig: NextConfig = {
       ]),
     ),
     "/app/api/mcp": [
-      ...allIntegratedRowRuntimeFiles,
-      ...medicalDeviceIndexRuntimeFiles,
-      ...operatorShardRuntimeFiles,
-    ],
-    "/app/api/boards/tile-data": [
       ...allIntegratedRowRuntimeFiles,
       ...medicalDeviceIndexRuntimeFiles,
       ...operatorShardRuntimeFiles,
@@ -948,39 +950,6 @@ const nextConfig: NextConfig = {
       ...mcpMigratedSnapshotRuntimeFiles,
     ],
     "/api/assistant/chat": [
-      ...istatBesLavoroRuntimeFiles,
-      ...euVatGapItalyRuntimeFiles,
-      ...istatBesRelazioniRuntimeFiles,
-      ...istatBesPoliticaRuntimeFiles,
-      ...istatBesSicurezzaRuntimeFiles,
-      ...istatBesPaesaggioRuntimeFiles,
-      ...istatBesServiziRuntimeFiles,
-      ...istatBesAmbienteRuntimeFiles,
-      ...istatBesInnovazioneRuntimeFiles,
-      ...istatPovertaSogliaAssolutaRuntimeFiles,
-      ...istatPovertaSogliaRelativaRuntimeFiles,
-      ...istatPovertaRegioniRuntimeFiles,
-      ...eurostatAropeRuntimeFiles,
-      ...childcareRuntimeFiles,
-      ...naspiRuntimeFiles,
-      ...assegnoUnicoRuntimeFiles,
-      ...integrazioniSalarialiRuntimeFiles,
-      ...cigFondiSolidarietaRuntimeFiles,
-      ...inlVigilanzaRuntimeFiles,
-      ...aifaSpesaConsumiRuntimeFiles,
-      ...pensionsRuntimeFiles,
-      ...openCivitas2015RuntimeFiles,
-      ...openCivitas2016RuntimeFiles,
-      ...openCivitas2017RuntimeFiles,
-      ...openCivitas2019AmministrazioneRuntimeFiles,
-      ...openCivitas2019IstruzioneRuntimeFiles,
-      ...openCivitas2019PoliziaRuntimeFiles,
-      ...openCivitas2019RifiutiRuntimeFiles,
-      ...openCivitas2019SocialeAsiliRuntimeFiles,
-      ...openCivitas2019ViabilitaRuntimeFiles,
-      ...mcpMigratedSnapshotRuntimeFiles,
-    ],
-    "/api/boards/tile-data": [
       ...istatBesLavoroRuntimeFiles,
       ...euVatGapItalyRuntimeFiles,
       ...istatBesRelazioniRuntimeFiles,

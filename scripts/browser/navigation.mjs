@@ -298,4 +298,33 @@ try {
     },
   });
 } finally { await closeBrowser(browser); }
+
+// Puppeteer hides scrollbars by default; the menu shift only exists with a real one.
+const scrollbarBrowser = await launchBrowser({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+try {
+  await runScenario(scrollbarBrowser, {
+    label: 'Menu con barra di scorrimento 1440px', pathname: '/imprese?metric=employees', width: 1440, suite: 'navigation',
+    validate: async (page) => {
+      const layout = () => page.evaluate(() => {
+        const main = document.querySelector('main').getBoundingClientRect();
+        return { mainLeft: main.left, mainRight: main.right, headerRight: document.querySelector('.site-header').getBoundingClientRect().right };
+      });
+      const scrollbar = await page.evaluate(() => innerWidth - document.documentElement.clientWidth);
+      if (scrollbar === 0 && !process.env.CI) {
+        console.log('SKIP menu con barra di scorrimento: il browser usa barre sovrapposte');
+        return;
+      }
+      assert.ok(scrollbar > 0, 'La pagina mostra una barra di scorrimento classica');
+      const closed = await layout();
+      await openMenu(page);
+      const open = await layout();
+      for (const key of Object.keys(closed)) {
+        assert.ok(Math.abs(closed[key] - open[key]) < 1, `Il menu aperto sposta la pagina: ${key} ${closed[key]} → ${open[key]}`);
+      }
+      // The backdrop still reaches the right edge, where the scrollbar was.
+      await page.mouse.click(1440 - 2, 200);
+      await page.waitForSelector('#mobile-navigation', { hidden: true });
+    },
+  });
+} finally { await closeBrowser(scrollbarBrowser); }
 console.log(`PASS navigation: ${destinations.length} destinations, 10 widths, disclosures, focus, touch, route/query/history and resize`);

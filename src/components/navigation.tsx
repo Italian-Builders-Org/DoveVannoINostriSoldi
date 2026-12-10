@@ -8,7 +8,6 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { HeaderSearch } from "@/components/header-search";
-import { BoardsAccountMenu } from "@/components/boards-account-menu";
 import { ReportProblemButton } from "@/components/report-problem/report-problem-button";
 import { PublicationAnnouncement, type PublicationAnnouncementItem } from "@/components/publication-announcement";
 import { Icon, type IconName } from "@/components/icons";
@@ -41,7 +40,6 @@ const NAV_ICONS: Record<NavIcon, IconName> = {
   assistant: "assistant",
   sources: "sources",
   research: "research",
-  boards: "boards",
 };
 
 
@@ -71,7 +69,11 @@ function NavSubtree({
 
   return (
     <>
-      {links.map((child) => {
+      {links.map((child, index) => {
+        // A themed run of links (the studies menu) opens with its heading, once.
+        const groupHeading = child.group && child.group !== links[index - 1]?.group
+          ? <li key={`group:${child.group}`} className="nav-subgroup">{child.group}</li>
+          : null;
         const hasNested = Boolean(child.children?.length);
         const nestedOpen = hasNested && openNestedHref === child.href;
         const nestedId = `${idPrefix}-${child.href.replace(/^\//, "").replace(/[/?=&]/g, "-")}`;
@@ -81,7 +83,7 @@ function NavSubtree({
             hasNested
             && child.children!.some((nested) => isNavBranchActive(pathname, nested, currentSearch))
           );
-        return (
+        return [groupHeading, (
           <li
             key={`${child.href}:${child.label}`}
             className={hasNested ? "nav-subitem nav-subitem-has-menu" : "nav-subitem"}
@@ -124,7 +126,7 @@ function NavSubtree({
               </ul>
             ) : null}
           </li>
-        );
+        )];
       })}
     </>
   );
@@ -270,7 +272,6 @@ function NavigationContent({ pathname, currentSearch, announcements }: Navigatio
           {pathname === "/cerca" ? null : <HeaderSearch />}
           <div className="header-actions">
             <ThemeToggle />
-            {pathname !== "/" ? <BoardsAccountMenu /> : null}
             <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="header-action header-action-icon header-action-repo" aria-label="Codice su GitHub (nuova scheda)" title="Codice su GitHub (nuova scheda)">
               <BrandIcon name="github" size={22} />
             </a>

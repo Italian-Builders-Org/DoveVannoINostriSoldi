@@ -162,9 +162,7 @@ test("comuni immersive helpers recognise path and subdomain", () => {
   assert.equal(immersiveKind("/comuni/confronta", "localhost"), "comuni");
   assert.equal(immersiveKind("/comuni/altro", "localhost"), null);
   assert.equal(immersiveKind("/snapshot-pages/comuni/c_f205", "localhost"), "comuni");
-  assert.equal(immersiveKind("/dashboard", "localhost"), "boards");
-  assert.equal(immersiveKind("/dashboard/settings", "localhost"), "boards");
-  assert.equal(immersiveKind("/accedi", "localhost"), "boards");
+  assert.equal(immersiveKind("/dashboard", "localhost"), null);
   assert.equal(immersiveKind("/mappe/mobilita", "localhost"), "mobilita");
   assert.equal(immersiveKind("/enti", "localhost"), null);
 });

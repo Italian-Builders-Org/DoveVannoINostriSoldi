@@ -690,12 +690,18 @@ def check_snapshot_inventory(registry: dict) -> str | None:
     return None
 
 
+def snapshot_check_workers() -> int:
+    raw = os.environ.get("DVNS_SNAPSHOT_CHECK_WORKERS", "")
+    if raw.isdigit() and int(raw) >= 1:
+        return int(raw)
+    # With 4 the wall time already equals the longest check (medical-device index).
+    return min(4, os.cpu_count() or 1)
+
+
 def run_offline_checks(registry: dict) -> tuple[list[str], list[str], list[str], list[tuple[str, float]]]:
-    """Run unique standalone checks and return outcomes with wall timings."""
-    executed = []
+    """Run unique standalone checks concurrently; outcomes keep registry order."""
     covered_by_etl = []
-    failed = []
-    timings = []
+    jobs: list[tuple[str, str, list[str] | None]] = []
     seen_commands: set[str] = set()
 
     # Set PYTHONPATH so ETL scripts can import sibling modules
@@ -718,35 +724,44 @@ def run_offline_checks(registry: dict) -> tuple[list[str], list[str], list[str],
             parts = cmd.split()
             if parts and parts[0] in {"python", "python3"}:
                 parts[0] = sys.executable
-            print(f"  [start] {art_id}: {cmd}", flush=True)
             # Windows CreateProcess searches System32 before PATH: a bare "bash"
             # would start WSL's launcher instead of the shell on PATH.
             resolved = shutil.which(parts[0])
-            if resolved is None:
-                timings.append((art_id, 0.0))
-                print(f"  [fail] {art_id}: {parts[0]} non trovato", flush=True)
-                failed.append(f"{art_id}: {cmd}\n  {parts[0]}: eseguibile non trovato nel PATH")
-                continue
-            parts[0] = resolved
-            started = time.perf_counter()
-            result = subprocess.run(parts, cwd=ROOT, env=env, capture_output=True, text=True)
-            duration = time.perf_counter() - started
-            timings.append((art_id, duration))
-            status = "ok" if result.returncode == 0 else "fail"
-            print(f"  [{status}] {art_id}: {duration:.2f}s", flush=True)
-            if result.returncode == 0:
-                executed.append(f"{art_id}: {cmd}")
-            else:
-                failed.append(
-                    f"{art_id}: {cmd}\n"
-                    f"  exit code: {result.returncode}\n"
-                    f"  stderr: {result.stderr[:500] if result.stderr else '(empty)'}"
-                )
+            jobs.append((art_id, cmd, [resolved, *parts[1:]] if resolved else None))
         elif covered == "etl-suite":
             covered_by_etl.append(art_id)
         elif covered == "node-tests":
             covered_by_etl.append(f"{art_id} (node-tests)")
 
+    def run_job(job: tuple[str, str, list[str] | None]) -> tuple[float, str | None]:
+        art_id, cmd, parts = job
+        if parts is None:
+            print(f"  [fail] {art_id}: {cmd.split()[0]} non trovato", flush=True)
+            return 0.0, f"{art_id}: {cmd}\n  {cmd.split()[0]}: eseguibile non trovato nel PATH"
+        print(f"  [start] {art_id}: {cmd}", flush=True)
+        started = time.perf_counter()
+        result = subprocess.run(parts, cwd=ROOT, env=env, capture_output=True, text=True)
+        duration = time.perf_counter() - started
+        status = "ok" if result.returncode == 0 else "fail"
+        print(f"  [{status}] {art_id}: {duration:.2f}s", flush=True)
+        if result.returncode == 0:
+            return duration, None
+        return duration, (
+            f"{art_id}: {cmd}\n"
+            f"  exit code: {result.returncode}\n"
+            f"  stderr: {result.stderr[:500] if result.stderr else '(empty)'}"
+        )
+
+    with ThreadPoolExecutor(max_workers=snapshot_check_workers()) as pool:
+        outcomes = list(pool.map(run_job, jobs))
+
+    executed, failed, timings = [], [], []
+    for (art_id, cmd, _), (duration, failure) in zip(jobs, outcomes):
+        timings.append((art_id, duration))
+        if failure is None:
+            executed.append(f"{art_id}: {cmd}")
+        else:
+            failed.append(failure)
     return executed, covered_by_etl, failed, timings
 
 

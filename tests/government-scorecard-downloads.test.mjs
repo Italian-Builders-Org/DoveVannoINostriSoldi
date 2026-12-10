@@ -107,6 +107,19 @@ test("page-data is a deterministic gzip of the canonical JSON within the Functio
   assert.ok(first.bytes <= MAX_GOVERNMENT_SCORECARD_FUNCTION_RESPONSE_BYTES);
 });
 
+test("score-data serves the committed snapshot without dropping provenance fields", () => {
+  // The download is rebuilt from the validated snapshot; a non-strict schema
+  // would silently strip source metadata such as the AMECO title and cadence.
+  const canonicalScoreData = serializeGovernmentScorecardDownloadJson(JSON.parse(readFileSync(
+    new URL("../src/data/generated/government-scorecard.json", import.meta.url),
+    "utf8",
+  )));
+  const download = getGovernmentScorecardDownload("score-data");
+
+  assert.ok(download);
+  assert.equal(Buffer.from(download.body).toString("utf8"), canonicalScoreData);
+});
+
 test("the Function response limit fails closed above 4,500,000 bytes", () => {
   assert.equal(MAX_GOVERNMENT_SCORECARD_FUNCTION_RESPONSE_BYTES, 4_500_000);
   assert.doesNotThrow(() => assertGovernmentScorecardFunctionResponseSize(4_500_000, "boundary"));

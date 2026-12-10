@@ -5,7 +5,24 @@ import { closeSync, fstatSync, openSync, readSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
 
-import { ArtifactCache, artifactFingerprint } from "@/lib/data/artifact-cache";
+import { ArtifactCache } from "@/lib/data/artifact-cache";
+import {
+  NS_PER_MS_BI,
+  RACY_STAT_WINDOW_NS,
+  captureStatSnapshot,
+  isSnapshotNonRacy,
+  isValidIpaCodeFast,
+  isValidLocalOperatorRefFast,
+  isValidNationalOperatorRefFast,
+  isValidSha256HexFast,
+  matchesFileStatEntry,
+  matchesStatSnapshot,
+  readFileStatEntry,
+  sameFileStat,
+  sha256FirstByte,
+  statFingerprintKey,
+  type FileStatEntry,
+} from "@/lib/data/anac-procurement-runtime";
 
 // Crosswalk from entity-local operator refs (op-NNNNNN, numbered inside one
 // entity profile) to national operator refs (op-NNNNNNNN, the operator pages).
@@ -17,36 +34,66 @@ import { ArtifactCache, artifactFingerprint } from "@/lib/data/artifact-cache";
 // A missing link is acceptable; a link to another company is not.
 
 const ARTIFACT = "src/data/generated/anac-entity-operator-refs";
-const SHA256 = /^[a-f0-9]{64}$/;
-const PREFIX = /^[a-f0-9]{2}$/;
-const CODE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/;
-const LOCAL_REF = /^op-\d{6}$/;
-const NATIONAL_REF = /^op-\d{8}$/;
 const MAX_META_BYTES = 256 * 1024;
 const MAX_SHARD_BYTES = 4 * 1024 * 1024;
 const MAX_UNCOMPRESSED_BYTES = 32 * 1024 * 1024;
 const EMPTY: ReadonlyMap<string, string> = new Map();
 
 type ShardEntry = Readonly<{ id: string; path: string; bytes: number; sha256: string; entities: number }>;
-type Meta = Readonly<{ shards: readonly ShardEntry[] }>;
-type Shard = ReadonlyMap<string, ReadonlyMap<string, string>>;
+type Meta = Readonly<{
+  base: string;
+  shards: readonly ShardEntry[];
+  snapshot: readonly FileStatEntry[];
+  nonRacy: boolean;
+  fileHashes: readonly string[];
+}>;
+type CachedShard = Readonly<{
+  entities: ReadonlyMap<string, ReadonlyMap<string, string>>;
+  sha256: string;
+  stat: FileStatEntry;
+}>;
 
 const metaCache = new ArtifactCache<Meta>(2, 2 * MAX_META_BYTES);
-const shardCache = new ArtifactCache<Shard>(16, 16 * 1024 * 1024);
+const shardCache = new ArtifactCache<CachedShard>(64, 16 * 1024 * 1024);
+let lastMeta: Meta | undefined;
 
-function readBounded(path: string, maxBytes: number): Buffer {
+function statFromBigInt(path: string, stat: { dev: bigint; ino: bigint; size: bigint; mtimeNs: bigint; ctimeNs: bigint }): FileStatEntry {
+  const nowNs = BigInt(Date.now()) * NS_PER_MS_BI;
+  return {
+    path,
+    dev: stat.dev,
+    ino: stat.ino,
+    size: stat.size,
+    mtimeNs: stat.mtimeNs,
+    ctimeNs: stat.ctimeNs,
+    nonRacy: nowNs - stat.ctimeNs >= RACY_STAT_WINDOW_NS && nowNs - stat.mtimeNs >= RACY_STAT_WINDOW_NS,
+  };
+}
+
+function readBoundedWithStat(path: string, maxBytes: number): Readonly<{ bytes: Buffer; stat: FileStatEntry }> {
   const fd = openSync(path, "r");
   try {
-    const stat = fstatSync(fd);
-    if (!stat.isFile() || stat.size > maxBytes) throw new Error("operator refs: file oltre il limite");
-    const bytes = Buffer.alloc(stat.size);
+    const before = fstatSync(fd, { bigint: true });
+    if (!before.isFile() || before.size > BigInt(maxBytes)) throw new Error("operator refs: file oltre il limite");
+    const sizeNum = Number(before.size);
+    const bytes = Buffer.alloc(sizeNum);
     let offset = 0;
     while (offset < bytes.length) {
       const count = readSync(fd, bytes, offset, bytes.length - offset, offset);
       if (!count) throw new Error("operator refs: file cambiato durante la lettura");
       offset += count;
     }
-    return bytes;
+    const after = fstatSync(fd, { bigint: true });
+    if (
+      before.dev !== after.dev ||
+      before.ino !== after.ino ||
+      before.size !== after.size ||
+      before.mtimeNs !== after.mtimeNs ||
+      before.ctimeNs !== after.ctimeNs
+    ) {
+      throw new Error("operator refs: file cambiato durante la lettura");
+    }
+    return { bytes, stat: statFromBigInt(path, after) };
   } finally {
     closeSync(fd);
   }
@@ -60,7 +107,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function validateMeta(value: unknown, profilesSha: string, indexSha: string): Meta {
+function validateMetaShards(value: unknown, profilesSha: string, indexSha: string): readonly ShardEntry[] {
   if (!isRecord(value) || value.schemaVersion !== 1 || value.dataset !== "anac-entity-operator-refs") {
     throw new Error("operator refs: meta inattesa");
   }
@@ -70,45 +117,90 @@ function validateMeta(value: unknown, profilesSha: string, indexSha: string): Me
   }
   const shards = value.shards;
   if (!Array.isArray(shards) || shards.length !== 256) throw new Error("operator refs: shard mancanti");
-  shards.forEach((entry, index) => {
+  for (let index = 0; index < 256; index += 1) {
+    const entry = shards[index];
     const id = index.toString(16).padStart(2, "0");
     if (
-      !isRecord(entry) || entry.id !== id || entry.path !== `${ARTIFACT}/entities/${id}.jsonl.gz`
-      || typeof entry.sha256 !== "string" || !SHA256.test(entry.sha256)
-      || !Number.isSafeInteger(entry.bytes) || !Number.isSafeInteger(entry.entities) || (entry.entities as number) < 0
+      !isRecord(entry) ||
+      entry.id !== id ||
+      entry.path !== `${ARTIFACT}/entities/${id}.jsonl.gz` ||
+      !isValidSha256HexFast(entry.sha256) ||
+      !Number.isSafeInteger(entry.bytes) ||
+      !Number.isSafeInteger(entry.entities) ||
+      (entry.entities as number) < 0
     ) {
       throw new Error("operator refs: descrittore shard non valido");
     }
-  });
-  return { shards: shards as ShardEntry[] };
+  }
+  return shards as ShardEntry[];
 }
 
-function parseShard(bytes: Buffer, entry: ShardEntry): Shard {
+function parseShard(bytes: Buffer, entry: ShardEntry, expectedByte: number): ReadonlyMap<string, ReadonlyMap<string, string>> {
   if (bytes.byteLength !== entry.bytes || sha256(bytes) !== entry.sha256) throw new Error("operator refs: shard divergente");
-  const content = gunzipSync(bytes, { maxOutputLength: MAX_UNCOMPRESSED_BYTES }).toString("utf8");
-  const lines = content ? content.slice(0, -1).split("\n") : [];
-  if ((content && !content.endsWith("\n")) || lines.length !== entry.entities) throw new Error("operator refs: righe shard divergenti");
+  const raw = gunzipSync(bytes, { maxOutputLength: MAX_UNCOMPRESSED_BYTES });
+  const len = raw.byteLength;
+  if (len === 0) {
+    if (entry.entities !== 0) throw new Error("operator refs: righe shard divergenti");
+    return new Map();
+  }
+  if (raw[len - 1] !== 0x0a) throw new Error("operator refs: righe shard divergenti");
   const entities = new Map<string, ReadonlyMap<string, string>>();
-  for (const line of lines) {
-    const record: unknown = JSON.parse(line);
-    if (!isRecord(record) || Object.keys(record).sort().join(",") !== "codiceIpa,nationalRefs") throw new Error("operator refs: record non valido");
-    const { codiceIpa, nationalRefs } = record;
-    if (typeof codiceIpa !== "string" || !CODE.test(codiceIpa) || entities.has(codiceIpa)) throw new Error("operator refs: Codice IPA non valido");
-    if (createHash("sha256").update(codiceIpa).digest("hex").slice(0, 2) !== entry.id) throw new Error("operator refs: shard errato");
+  let pos = 0;
+  let lineCount = 0;
+  while (pos < len) {
+    const nl = raw.indexOf(0x0a, pos);
+    if (nl === -1) break;
+    lineCount += 1;
+    const record: unknown = JSON.parse(raw.toString("utf8", pos, nl));
+    if (!isRecord(record)) throw new Error("operator refs: record non valido");
+    let keyCount = 0;
+    for (const k in record) {
+      if (Object.hasOwn(record, k)) keyCount += 1;
+    }
+    if (
+      keyCount !== 2 ||
+      !Object.prototype.propertyIsEnumerable.call(record, "codiceIpa") ||
+      !Object.prototype.propertyIsEnumerable.call(record, "nationalRefs")
+    ) {
+      throw new Error("operator refs: record non valido");
+    }
+    const codiceIpa = record.codiceIpa;
+    const nationalRefs = record.nationalRefs;
+    if (!isValidIpaCodeFast(codiceIpa) || entities.has(codiceIpa)) throw new Error("operator refs: Codice IPA non valido");
+    if (sha256FirstByte(codiceIpa) !== expectedByte) throw new Error("operator refs: shard errato");
     if (!isRecord(nationalRefs)) throw new Error("operator refs: mappa non valida");
     const refs = new Map<string, string>();
     const seen = new Set<string>();
-    for (const [local, national] of Object.entries(nationalRefs)) {
-      if (!LOCAL_REF.test(local) || typeof national !== "string" || !NATIONAL_REF.test(national) || seen.has(national)) {
+    for (const local in nationalRefs) {
+      if (!Object.hasOwn(nationalRefs, local)) continue;
+      const national = nationalRefs[local];
+      if (!isValidLocalOperatorRefFast(local) || !isValidNationalOperatorRefFast(national) || seen.has(national)) {
         throw new Error("operator refs: ref non valido");
       }
       seen.add(national);
       refs.set(local, national);
     }
-    if (!refs.size) throw new Error("operator refs: mappa vuota");
+    if (refs.size === 0) throw new Error("operator refs: mappa vuota");
     entities.set(codiceIpa, refs);
+    pos = nl + 1;
   }
+  if (lineCount !== entry.entities) throw new Error("operator refs: righe shard divergenti");
   return entities;
+}
+
+function verifyMetaHashes(meta: Meta): boolean {
+  try {
+    const r = readBoundedWithStat(meta.snapshot[0]!.path, MAX_META_BYTES);
+    const p = readBoundedWithStat(meta.snapshot[1]!.path, 4 * 1024 * 1024);
+    const i = readBoundedWithStat(meta.snapshot[2]!.path, 4 * 1024 * 1024);
+    return (
+      sha256(r.bytes) === meta.fileHashes[0] &&
+      sha256(p.bytes) === meta.fileHashes[1] &&
+      sha256(i.bytes) === meta.fileHashes[2]
+    );
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -121,38 +213,80 @@ export async function loadAnacEntityNationalRefs(
   options: Readonly<{ rootDirectory?: string }> = {},
 ): Promise<ReadonlyMap<string, string>> {
   const code = codiceIpa.trim();
-  if (!CODE.test(code)) return EMPTY;
+  if (!isValidIpaCodeFast(code)) return EMPTY;
   // Literal path segments let the bundler trace exactly these files; a
   // computed root (resolve(x) then join(root, constant)) traces the repository.
   const base = options.rootDirectory ?? process.cwd();
   const refsRoot = resolve(base, "src/data/generated/anac-entity-operator-refs");
   try {
-    const metaPaths = [
-      resolve(base, "src/data/generated/anac-entity-operator-refs/meta.json"),
-      resolve(base, "src/data/generated/anac-entity-procurement-page/meta.json"),
-      resolve(base, "src/data/generated/anac-operator-awards-index/meta.json"),
-    ];
-    const metaKey = artifactFingerprint(metaPaths);
-    let meta = metaCache.get(metaKey);
-    if (!meta) {
-      const [refsMeta, profilesMeta, indexMeta] = metaPaths.map((path) => readBounded(path, path === metaPaths[0] ? MAX_META_BYTES : 4 * 1024 * 1024));
-      meta = validateMeta(JSON.parse(refsMeta.toString("utf8")), sha256(profilesMeta), sha256(indexMeta));
-      if (artifactFingerprint(metaPaths) !== metaKey) return EMPTY;
-      metaCache.set(metaKey, meta, refsMeta.byteLength);
+    let meta: Meta | undefined;
+    if (lastMeta && lastMeta.base === base && matchesStatSnapshot(lastMeta.snapshot)) {
+      if (lastMeta.nonRacy || verifyMetaHashes(lastMeta)) {
+        meta = lastMeta;
+      }
     }
-    const prefix = createHash("sha256").update(code).digest("hex").slice(0, 2);
-    if (!PREFIX.test(prefix)) return EMPTY;
-    const entry = meta.shards[Number.parseInt(prefix, 16)];
+    if (!meta) {
+      const metaPaths = [
+        resolve(base, "src/data/generated/anac-entity-operator-refs/meta.json"),
+        resolve(base, "src/data/generated/anac-entity-procurement-page/meta.json"),
+        resolve(base, "src/data/generated/anac-operator-awards-index/meta.json"),
+      ];
+      const snapshot = captureStatSnapshot(metaPaths);
+      const metaKey = statFingerprintKey(snapshot);
+      const nonRacy = isSnapshotNonRacy(snapshot);
+      const cached = metaCache.get(metaKey);
+      if (cached && cached.base === base && ((nonRacy && cached.nonRacy) || verifyMetaHashes(cached))) {
+        meta = cached;
+        lastMeta = cached;
+      } else {
+        const refsRead = readBoundedWithStat(metaPaths[0]!, MAX_META_BYTES);
+        const profilesRead = readBoundedWithStat(metaPaths[1]!, 4 * 1024 * 1024);
+        const indexRead = readBoundedWithStat(metaPaths[2]!, 4 * 1024 * 1024);
+        const refsSha = sha256(refsRead.bytes);
+        const profilesSha = sha256(profilesRead.bytes);
+        const indexSha = sha256(indexRead.bytes);
+        const shards = validateMetaShards(JSON.parse(refsRead.bytes.toString("utf8")), profilesSha, indexSha);
+        if (!matchesStatSnapshot(snapshot)) return EMPTY;
+        meta = {
+          base,
+          shards,
+          snapshot,
+          nonRacy,
+          fileHashes: [refsSha, profilesSha, indexSha],
+        };
+        metaCache.set(metaKey, meta, refsRead.bytes.byteLength);
+        lastMeta = meta;
+      }
+    }
+    const prefixByte = sha256FirstByte(code);
+    const entry = meta.shards[prefixByte]!;
     if (!entry.entities) return EMPTY;
     const shardPath = join(refsRoot, "entities", `${entry.id}.jsonl.gz`);
-    const shardKey = `${artifactFingerprint([shardPath])}\u001f${entry.sha256}`;
-    let shard = shardCache.get(shardKey);
-    if (!shard) {
-      const bytes = readBounded(shardPath, MAX_SHARD_BYTES);
-      shard = parseShard(bytes, entry);
-      shardCache.set(shardKey, shard, bytes.byteLength * 8);
+    const shardLookupKey = `${base}\u001f${entry.id}`;
+    const cachedShard = shardCache.get(shardLookupKey);
+    if (cachedShard && cachedShard.sha256 === entry.sha256 && cachedShard.stat.path === shardPath) {
+      if (cachedShard.stat.nonRacy) {
+        if (matchesFileStatEntry(cachedShard.stat)) {
+          return cachedShard.entities.get(code) ?? EMPTY;
+        }
+      } else {
+        const currentStat = readFileStatEntry(shardPath);
+        if (sameFileStat(cachedShard.stat, currentStat)) {
+          const { bytes, stat: readStat } = readBoundedWithStat(shardPath, MAX_SHARD_BYTES);
+          if (bytes.byteLength !== entry.bytes || sha256(bytes) !== entry.sha256 || !sameFileStat(currentStat, readStat)) {
+            return EMPTY;
+          }
+          return cachedShard.entities.get(code) ?? EMPTY;
+        }
+      }
     }
-    return shard.get(code) ?? EMPTY;
+    const currentStat = readFileStatEntry(shardPath);
+    const { bytes, stat: readStat } = readBoundedWithStat(shardPath, MAX_SHARD_BYTES);
+    if (!sameFileStat(currentStat, readStat)) return EMPTY;
+    const entities = parseShard(bytes, entry, prefixByte);
+    const shardRecord: CachedShard = { entities, sha256: entry.sha256, stat: readStat };
+    shardCache.set(shardLookupKey, shardRecord, bytes.byteLength * 8);
+    return entities.get(code) ?? EMPTY;
   } catch {
     return EMPTY;
   }

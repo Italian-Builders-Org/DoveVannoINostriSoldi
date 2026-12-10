@@ -721,17 +721,21 @@ def _fast_ingest_spending_worker(
 
 
 def _fast_join_registry_worker(
-    part_items: list[tuple[int, str]],
+    part_items: list[tuple[int, str, str, str | None]],
 ) -> tuple[list[tuple[int, int, int]], list[tuple]]:
     etl_runtime.disable_gc_in_worker()
     device_keys = _FAST_DEVICE_KEYS
     decompress = etl_runtime.decompress_gzip
     parse_jsonl = etl_runtime.parse_jsonl_bytes
+    sha256 = hashlib.sha256
     part_checks: list[tuple[int, int, int]] = []
     matched: list[tuple] = []
 
-    for part_idx, path_str in part_items:
-        raw = decompress(Path(path_str).read_bytes())
+    for part_idx, path_str, relative, expected_sha in part_items:
+        compressed = Path(path_str).read_bytes()
+        if sha256(compressed).hexdigest() != expected_sha:
+            raise IndexError(f"Partizione del corpus non valida: {relative}")
+        raw = decompress(compressed)
         rows = parse_jsonl(raw)
         if not rows:
             part_checks.append((part_idx, 0, 0))
@@ -1494,8 +1498,8 @@ def build(destination: Path, *, show_timings: bool = False) -> None:
             # Stage 2: Parallel BD/RDM registry join overlapped with bdrdm rowsSha256 verification.
             def run_stage2():
                 bdrdm_items = [
-                    (part_idx, p_str)
-                    for part_idx, (p_str, _rel, _sha) in enumerate(dataset_parts[REGISTRY])
+                    (part_idx, p_str, rel, exp_sha)
+                    for part_idx, (p_str, rel, exp_sha) in enumerate(dataset_parts[REGISTRY])
                 ]
                 bdrdm_hash_task = (REGISTRY, receipts[REGISTRY]["rowsSha256"], dataset_parts[REGISTRY], 3)
                 if use_fork:

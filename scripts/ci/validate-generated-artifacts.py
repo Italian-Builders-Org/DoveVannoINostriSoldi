@@ -578,7 +578,7 @@ def check_snapshot_inventory(registry: dict) -> str | None:
         try:
             size = path.stat().st_size
             if size <= inv.MAX_SNAPSHOT_BYTES:
-                res = json.loads(path.read_bytes())
+                res = json.loads(path.read_text(encoding="utf-8"))
             else:
                 with path.open("rb") as fh:
                     head = fh.read(16_384).decode("utf-8", "replace")

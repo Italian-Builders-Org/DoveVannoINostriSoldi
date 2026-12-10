@@ -12,7 +12,6 @@ const BoardTileChart = dynamic(
 );
 const BoardLocalTileChart = dynamic(
   () => import("@/app/dashboard/board-tile-chart").then((m) => m.BoardLocalTileChart),
-  { ssr: false },
 );
 
 const UPDATED_FORMATTER = new Intl.DateTimeFormat("it-IT", {

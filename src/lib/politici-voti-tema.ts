@@ -1003,15 +1003,24 @@ type PreparedActTitle = Readonly<{
   tokenSet: ReadonlySet<string>;
 }>;
 
+const MAX_COMPILED_NEEDLE_CACHE = 256;
 const compiledNeedleCache = new Map<string, CompiledNeedle | null>();
+
+function cacheCompiledNeedle(needle: string, compiled: CompiledNeedle | null): CompiledNeedle | null {
+  if (compiledNeedleCache.size >= MAX_COMPILED_NEEDLE_CACHE) {
+    const oldest = compiledNeedleCache.keys().next().value;
+    if (oldest !== undefined) compiledNeedleCache.delete(oldest);
+  }
+  compiledNeedleCache.set(needle, compiled);
+  return compiled;
+}
 
 function compileNeedle(needle: string): CompiledNeedle | null {
   const existing = compiledNeedleCache.get(needle);
   if (existing !== undefined) return existing;
   const n = normalizeNeedle(needle);
   if (!n) {
-    compiledNeedleCache.set(needle, null);
-    return null;
+    return cacheCompiledNeedle(needle, null);
   }
   const parts = n.split(/\s+/u).filter(Boolean);
   let compiled: CompiledNeedle;
@@ -1034,8 +1043,7 @@ function compileNeedle(needle: string): CompiledNeedle | null {
       allowPrefix: stem.length >= 4,
     };
   }
-  compiledNeedleCache.set(needle, compiled);
-  return compiled;
+  return cacheCompiledNeedle(needle, compiled);
 }
 
 function matchesCompiledNeedle(prepared: PreparedActTitle, compiled: CompiledNeedle | null): boolean {
@@ -1538,7 +1546,7 @@ export function getRepubblicaThemeVotes(options: {
 }
 
 const MAX_THEME_HISTORY_CACHE = 128;
-const themeHistoryCache = new Map<string, ThemeHistoryResult | null>();
+const themeHistoryCache = new Map<string, ThemeHistoryResult>();
 
 export function getThemeVoteHistory(options: {
   themeId?: string | null;
@@ -1563,19 +1571,15 @@ export function getThemeVoteHistory(options: {
       ? true
       : personTokens.length === 0;
 
-  const cacheKey = `${themeId ?? ""}\u0000${queryRaw ?? ""}\u0000${personQueryRaw ?? ""}\u0000${chamber}\u0000${expressedOnly ? 1 : 0}`;
+  const resolved = resolveNeedles(themeId, queryRaw);
+  if (!resolved) {
+    return null;
+  }
+
+  const cacheKey = JSON.stringify([themeId, queryRaw, personQueryRaw, chamber, expressedOnly]);
   const cachedResult = themeHistoryCache.get(cacheKey);
   if (cachedResult !== undefined) return cachedResult;
 
-  const resolved = resolveNeedles(themeId, queryRaw);
-  if (!resolved) {
-    if (themeHistoryCache.size >= MAX_THEME_HISTORY_CACHE) {
-      const oldest = themeHistoryCache.keys().next().value;
-      if (oldest !== undefined) themeHistoryCache.delete(oldest);
-    }
-    themeHistoryCache.set(cacheKey, null);
-    return null;
-  }
   const { theme, needles, refineNeedles } = resolved;
 
   const cameraIndexed = chamber === "senato" ? [] : indexChamberVotes("camera", needles, refineNeedles);

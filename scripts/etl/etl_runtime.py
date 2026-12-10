@@ -173,29 +173,12 @@ def fast_gzip_compress(
 
 
 def parse_jsonl_bytes(raw: bytes) -> list[Any]:
-    """Parse UTF-8 JSONL bytes with exact fail-closed fallback.
-
-    For files with many short lines (average < 4 KiB/line), wrapping the
-    LF-separated lines into a single JSON array parses in one C json.loads call.
-    For files with large lines (>= 4 KiB/line), per-line json.loads avoids
-    multi-megabyte intermediate buffer copies and stays L2/L3 cache hot.
-    In all cases, malformed inputs fall back to line-by-line json.loads so
-    identical JSONDecodeError/UnicodeDecodeError semantics are preserved.
-    """
+    """Parse UTF-8 JSONL bytes strictly line by line with fail-closed decoding."""
     if not raw:
         return []
+    # Enforce strict UTF-8 on the full payload before splitting only on ASCII line endings.
+    raw.decode("utf-8")
     loads = json.loads
-    # Array fast path wins for many short lines within L2/L3 cache; large buffers win with splitlines().
-    if len(raw) <= 1_500_000 and raw.endswith(b"\n") and b"\r" not in raw:
-        line_count = raw.count(b"\n")
-        if line_count >= 16 and len(raw) < line_count * 1024:
-            body = raw[:-1]
-            try:
-                parsed = loads(b"[" + body.replace(b"\n", b",") + b"]")
-                if len(parsed) == line_count:
-                    return parsed
-            except (json.JSONDecodeError, UnicodeDecodeError):
-                pass
     return [loads(line) for line in raw.splitlines()]
 
 

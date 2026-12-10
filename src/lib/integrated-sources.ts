@@ -170,8 +170,16 @@ type InFlightSortedLoad = {
   pendingKeys: Set<string>;
 };
 
+type InFlightHotTextLoad = {
+  promise: Promise<HotChunkText>;
+  controller: AbortController;
+  consumers: number;
+  settled: boolean;
+};
+
 const inFlightChunkLoads = new Map<string, InFlightChunkLoad>();
 const inFlightSortedLoads = new Map<string, InFlightSortedLoad>();
+const inFlightSortedHotTextLoads = new Map<string, InFlightHotTextLoad>();
 const templateCache = new WeakMap<IntegratedDatasetCatalogEntry, DatasetChunkSchemaTemplate>();
 type ChunkArtifactMeta = Readonly<{
   artifactKey: string;
@@ -612,9 +620,7 @@ async function readDatasetChunkHandle(
   if (!Number.isSafeInteger(ordinal) || ordinal < 0 || ordinal >= chunkCount) {
     throw new Error(`Indice chunk fuori perimetro per ${dataset.id}.`);
   }
-  const artifactName = integratedRowChunkName(dataset.id, ordinal);
-  const artifactPath = join(DATASET_ROWS_DIRECTORY, artifactName);
-  const artifactKey = `src/data/generated/integrated/rows/${artifactName}`;
+  const { artifactKey, artifactPath } = getChunkArtifactMeta(dataset, ordinal);
   const expectedHash = bundle.datasetProof.artifactSha256[artifactKey];
   if (!expectedHash) throw new Error(`Chunk righe non allowlisted per ${dataset.id}.`);
 
@@ -806,26 +812,65 @@ export function loadIntegratedDatasetChunk(
   return attachConsumer(pending, signal).then((handle) => handle.chunk);
 }
 
-function parseSliceFromTextLines(
-  text: string,
-  startRow: number,
-  rowCount: number,
-): readonly IntegratedPublicRow[] {
-  if (rowCount === 0) return EMPTY_ROWS;
+function buildLineOffsetsFromText(text: string): Int32Array {
+  let count = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    if (text.charCodeAt(i) === 10) count += 1;
+  }
+  const offsets = new Int32Array(count * 2);
+  let row = 0;
   let lineStart = 0;
-  for (let row = 0; row < startRow; row += 1) {
-    const nl = text.indexOf("\n", lineStart);
-    if (nl < 0) throw new Error("Indice riga chunk fuori intervallo.");
-    lineStart = nl + 1;
+  for (let i = 0; i < text.length; i += 1) {
+    if (text.charCodeAt(i) === 10) {
+      offsets[row * 2] = lineStart;
+      offsets[row * 2 + 1] = i;
+      row += 1;
+      lineStart = i + 1;
+    }
   }
-  const out = new Array<IntegratedPublicRow>(rowCount);
-  for (let i = 0; i < rowCount; i += 1) {
-    const nl = text.indexOf("\n", lineStart);
-    if (nl < 0) throw new Error("Indice riga chunk fuori intervallo.");
-    out[i] = parseValidatedPublicRowSlice<IntegratedPublicRow>(text, lineStart, nl);
-    lineStart = nl + 1;
-  }
-  return out;
+  return offsets;
+}
+
+function loadSortedHotTextBounded(
+  sortedCacheKey: string,
+  compressed: Buffer,
+  datasetId: string,
+  ordinal: number,
+  signal?: AbortSignal,
+): Promise<HotChunkText> {
+  throwIfAborted(signal);
+  const cached = sortedHotTextCache.get(sortedCacheKey);
+  if (cached !== undefined) return Promise.resolve(cached);
+
+  const existing = inFlightSortedHotTextLoads.get(sortedCacheKey);
+  if (existing) return attachConsumer(existing, signal);
+
+  const controller = new AbortController();
+  const pending = {} as InFlightHotTextLoad;
+  pending.controller = controller;
+  pending.consumers = 0;
+  pending.settled = false;
+  pending.promise = withIntegratedDatasetLoadSlot(async (): Promise<HotChunkText> => {
+    const uncompressed = await gunzipBounded(compressed, datasetId, controller.signal);
+    const text = decodeUtf8(uncompressed, `Chunk ${ordinal} del dataset ${datasetId}`);
+    const hot: HotChunkText = {
+      text,
+      lineOffsets: buildLineOffsetsFromText(text),
+    };
+    sortedHotTextCache.set(
+      sortedCacheKey,
+      hot,
+      uncompressed.length * 2 + hot.lineOffsets.byteLength,
+    );
+    return hot;
+  }, controller.signal).finally(() => {
+    pending.settled = true;
+    if (inFlightSortedHotTextLoads.get(sortedCacheKey) === pending) {
+      inFlightSortedHotTextLoads.delete(sortedCacheKey);
+    }
+  });
+  inFlightSortedHotTextLoads.set(sortedCacheKey, pending);
+  return attachConsumer(pending, signal);
 }
 
 function parseSliceFromLineOffsets(
@@ -1010,23 +1055,32 @@ export async function loadIntegratedSortedChunkMatches(
   const sortedCacheKey = `${artifactKey}:${expectedHash}:${column}`;
   const existingEntry = sortedChunkCache.get(sortedCacheKey);
   if (existingEntry && isRegularFileIdentityUnchanged(artifactPath, existingEntry.identity)) {
-    completedChunkLoads += 1;
-    maxObservedChunkRawBytes = Math.max(maxObservedChunkRawBytes, existingEntry.uncompressedBytes);
     const packed = existingEntry.keyRanges.get(key);
     if (packed === undefined) {
+      completedChunkLoads += 1;
+      maxObservedChunkRawBytes = Math.max(maxObservedChunkRawBytes, existingEntry.uncompressedBytes);
       return { firstKey: existingEntry.firstKey, lastKey: existingEntry.lastKey, rows: EMPTY_ROWS };
     }
     const rowCacheKey = `${sortedCacheKey}\0${key}`;
     const cachedRows = sortedKeyRowsCache.get(rowCacheKey);
     if (cachedRows !== undefined) {
+      completedChunkLoads += 1;
+      maxObservedChunkRawBytes = Math.max(maxObservedChunkRawBytes, existingEntry.uncompressedBytes);
       return { firstKey: existingEntry.firstKey, lastKey: existingEntry.lastKey, rows: cachedRows };
     }
     const startRow = packed >>> 11;
     const rowCount = packed & 0x7ff;
-    const uncompressed = await gunzipBounded(existingEntry.compressed, dataset.id, signal);
-    const text = decodeUtf8(uncompressed, `Chunk ${ordinal} del dataset ${dataset.id}`);
-    const rows = parseSliceFromTextLines(text, startRow, rowCount);
+    const hot = await loadSortedHotTextBounded(
+      sortedCacheKey,
+      existingEntry.compressed,
+      dataset.id,
+      ordinal,
+      signal,
+    );
+    const rows = parseSliceFromLineOffsets(hot.text, hot.lineOffsets, startRow, rowCount);
     sortedKeyRowsCache.set(rowCacheKey, rows, estimateKeyRowsWeight(rows));
+    completedChunkLoads += 1;
+    maxObservedChunkRawBytes = Math.max(maxObservedChunkRawBytes, existingEntry.uncompressedBytes);
     return { firstKey: existingEntry.firstKey, lastKey: existingEntry.lastKey, rows };
   }
 
@@ -1179,17 +1233,16 @@ export async function loadIntegratedSortedChunkMatches(
   if (cachedRows !== undefined) {
     return { firstKey: loaded.entry.firstKey, lastKey: loaded.entry.lastKey, rows: cachedRows };
   }
-  const hotText = sortedHotTextCache.get(sortedCacheKey);
-  const rows = hotText !== undefined
-    ? parseSliceFromLineOffsets(hotText.text, hotText.lineOffsets, packed >>> 11, packed & 0x7ff)
-    : parseSliceFromTextLines(
-        decodeUtf8(
-          await gunzipBounded(loaded.entry.compressed, dataset.id, signal),
-          `Chunk ${ordinal} del dataset ${dataset.id}`,
-        ),
-        packed >>> 11,
-        packed & 0x7ff,
-      );
+  const hot =
+    sortedHotTextCache.get(sortedCacheKey) ??
+    await loadSortedHotTextBounded(
+      sortedCacheKey,
+      loaded.entry.compressed,
+      dataset.id,
+      ordinal,
+      signal,
+    );
+  const rows = parseSliceFromLineOffsets(hot.text, hot.lineOffsets, packed >>> 11, packed & 0x7ff);
   sortedKeyRowsCache.set(rowCacheKey, rows, estimateKeyRowsWeight(rows));
   return { firstKey: loaded.entry.firstKey, lastKey: loaded.entry.lastKey, rows };
 }

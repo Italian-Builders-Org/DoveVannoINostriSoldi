@@ -1058,6 +1058,7 @@ def validate_data(data: dict[str, object], lock: dict[str, object]) -> None:
             else:
                 if (
                     type(amt) is not int
+                    or amt % 100 != 0
                     or amt > max_safe
                     or amt < (-max_safe if allow_neg[index] else 0)
                     or (is_signed_only[index] and amt > 0)

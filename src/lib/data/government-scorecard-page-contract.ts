@@ -4,8 +4,9 @@ import { join } from "node:path";
 import { z } from "zod";
 
 import pageSpec from "../../../scripts/etl/specs/government-scorecard-page.source.json";
+import scoreSpec from "../../../scripts/etl/specs/government-scorecard.source.json";
 
-import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
+import { readCachedJsonSnapshot, readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import { GOVERNMENT_SCORECARD_V6_CHRONOLOGY } from "@/lib/government-scorecard-chronology";
 
 // Read at runtime: a static import makes tsc infer a type for every point and exhausts
@@ -375,4 +376,70 @@ export function getGovernmentScorecardV6SupplementalSnapshot(): GovernmentScorec
     readJsonSnapshot(SUPPLEMENTAL_SNAPSHOT_PATH, MAX_SUPPLEMENTAL_SNAPSHOT_BYTES),
   );
   return cachedSnapshot;
+}
+
+const rawAnnualCountryId = z.enum(["italy", "france", "germany", "spain"]);
+const rawAnnualCountrySeries = z.array(z.object({
+  year: z.number().int(),
+  value: z.number().finite().nullable(),
+}).strict());
+const rawAnnualSourceSeries = z.object({
+  file: z.string().min(1),
+  codeTemplate: z.string().min(1),
+  title: z.string().min(1),
+  unit: z.string().min(1),
+}).strict();
+const rawAnnualIndicatorSchema = z.object({
+  id: z.string(),
+  sourceId: z.literal("ameco"),
+  direction: z.enum(["higher", "lower"]),
+  transformation: z.enum(["log-change", "point-change"]),
+  unit: z.string().min(1),
+  definition: z.string().min(1),
+  sourceSeries: z.array(rawAnnualSourceSeries).min(1),
+  sourceCodes: z.record(rawAnnualCountryId, z.array(z.string().min(1))),
+  countries: z.record(rawAnnualCountryId, rawAnnualCountrySeries),
+}).strict();
+
+export const governmentScorecardRawAnnualDatasetSchema = z.object({
+  schemaVersion: z.literal(2),
+  methodologyVersion: z.literal("peer-relative-v6"),
+  generatedAt: z.iso.datetime({ offset: true }),
+  sources: z.object({
+    ameco: z.object({
+      owner: z.literal("European Commission, Directorate-General for Economic and Financial Affairs"),
+      release: z.literal(scoreSpec.ameco.release),
+      releaseDate: z.literal(scoreSpec.ameco.releaseDate),
+      landingUrl: z.literal("https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database/download-annual-data-set-macro-economic-database-ameco_en"),
+      downloadUrl: z.literal("https://ec.europa.eu/economy_finance/db_indicators/ameco/documents/ameco0_csv.zip"),
+      termsUrl: z.literal("https://commission.europa.eu/legal-notice_en"),
+      license: z.literal("CC BY 4.0 unless otherwise indicated"),
+      retrievedAt: z.literal(pageSpec.refreshPolicy.scoreAcquiredAt),
+      bytes: z.literal(pageSpec.refreshPolicy.scoreReceipt.raw_bytes),
+      sha256: z.literal(pageSpec.refreshPolicy.scoreReceipt.raw_sha256),
+      observedThrough: z.literal(scoreSpec.ameco.observedThrough),
+      forecastFrom: z.literal(scoreSpec.ameco.forecastFrom),
+      forecastThrough: z.literal(scoreSpec.ameco.forecastThrough),
+    }),
+  }).strict(),
+  indicators: z.array(rawAnnualIndicatorSchema).length(6),
+  caveats: z.array(z.string().min(1)).min(3),
+}).strict();
+
+export type GovernmentScorecardRawAnnualDataset = z.infer<typeof governmentScorecardRawAnnualDatasetSchema>;
+
+function parseGovernmentScorecardRawAnnualDataset(raw: unknown): GovernmentScorecardRawAnnualDataset {
+  return governmentScorecardRawAnnualDatasetSchema.parse(raw);
+}
+
+const RAW_ANNUAL_SNAPSHOT_PATH = join(process.cwd(), "src/data/generated/government-scorecard.json");
+const MAX_RAW_ANNUAL_SNAPSHOT_BYTES = 2 * 1024 * 1024;
+
+export function getGovernmentScorecardRawAnnualDataset(): GovernmentScorecardRawAnnualDataset {
+  return readCachedJsonSnapshot(
+    "government-scorecard-raw",
+    RAW_ANNUAL_SNAPSHOT_PATH,
+    MAX_RAW_ANNUAL_SNAPSHOT_BYTES,
+    parseGovernmentScorecardRawAnnualDataset,
+  );
 }

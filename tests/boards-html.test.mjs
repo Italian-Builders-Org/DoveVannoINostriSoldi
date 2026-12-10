@@ -30,3 +30,19 @@ test("ensureBoardHtml wraps plain text and preserves HTML", () => {
   );
   assert.equal(plainTextFromHtml("<p>Titolo <strong>forte</strong></p>"), "Titolo forte");
 });
+
+test("sanitizeBoardHtml keeps escaped markup as literal text and sanitizes legacy font attributes", () => {
+  const escaped = "<p>&lt;b&gt;testo&lt;/b&gt; &lt;img src=x onerror=alert(1)&gt;</p>";
+  const cleanEscaped = sanitizeBoardHtml(escaped);
+  assert.equal(
+    cleanEscaped,
+    "<p>&lt;b&gt;testo&lt;/b&gt; &lt;img src=x onerror=alert(1)&gt;</p>",
+  );
+  assert.doesNotMatch(cleanEscaped, /<img|<b>/i);
+
+  const fontBreakout =
+    '<font color="red&quot; onmouseover=&quot;alert(1)" face="url(javascript:alert(1))" size="4">ciao</font>';
+  const cleanFont = sanitizeBoardHtml(fontBreakout);
+  assert.equal(cleanFont, '<span style="font-size: 1.15rem">ciao</span>');
+  assert.doesNotMatch(cleanFont, /onmouseover|javascript:|url\(/i);
+});

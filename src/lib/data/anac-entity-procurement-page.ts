@@ -69,7 +69,7 @@ const MAX_PROCEDURES = 100_000;
 const MAX_AWARDS = 250_000;
 const MAX_CACHE_ENTRIES = 8;
 const MAX_RECORD_CACHE_ENTRIES = 1024;
-const ENTITY_OFFSET_STRIDE = 268_435_456; // 2^28 === MAX_UNCOMPRESSED_BYTES (256 MiB)
+// Shard line positions use Uint32Array starts/lengths so all offsets up to MAX_UNCOMPRESSED_BYTES stay exact.
 const TEN_THOUSAND_BI = BigInt(10000);
 const NEG_ONE_BI = BigInt(-1);
 const LIMITATIONS = [
@@ -2610,7 +2610,11 @@ function readShardStat(path: string): FileStatEntry {
   }
 }
 
-type ShardIndex = ReadonlyMap<string, number>;
+type ShardIndex = Readonly<{
+  byIpa: ReadonlyMap<string, number>;
+  starts: Uint32Array;
+  lengths: Uint32Array;
+}>;
 type LoadedShard = Readonly<{ raw: Buffer; index: ShardIndex; stat: FileStatEntry; rawBytes: number }>;
 type LoadedShardResult = LoadedShard & Readonly<{ requestedRecord?: AnacEntityProcurementPageRecord }>;
 // A digest identifies exactly the bytes whose entire semantic contract was checked.
@@ -2656,7 +2660,9 @@ function readShard(
     if (lineCount !== shardMeta.entities || lineCount > MAX_RECORDS_PER_SHARD) {
       throw new Error(`ANAC entity page: record shard ${prefix} divergenti.`);
     }
-    const ranges = new Map<string, number>();
+    const byIpa = new Map<string, number>();
+    const starts = new Uint32Array(lineCount);
+    const lengths = new Uint32Array(lineCount);
     let pos = 0;
     for (let position = 0; position < lineCount; position += 1) {
       const nl = uncompressed.indexOf(0x0a, pos);
@@ -2669,13 +2675,15 @@ function readShard(
         throw new Error(`ANAC entity page: JSON riga ${position + 1} non valido.`);
       }
       const record = validateRecord(parsed, prefix, true);
-      if (ranges.has(record.codiceIpa)) throw new Error(`ANAC entity page: identità duplicata nello shard ${prefix}.`);
-      ranges.set(record.codiceIpa, pos * ENTITY_OFFSET_STRIDE + byteLen);
+      if (byIpa.has(record.codiceIpa)) throw new Error(`ANAC entity page: identità duplicata nello shard ${prefix}.`);
+      byIpa.set(record.codiceIpa, position);
+      starts[position] = pos;
+      lengths[position] = byteLen;
       if (record.codiceIpa === requestedCodiceIpa) requestedRecord = record;
       pos = nl + 1;
     }
-    index = ranges;
-    validatedIndexes.set(validationKey, index, ranges.size * 48);
+    index = { byIpa, starts, lengths };
+    validatedIndexes.set(validationKey, index, byIpa.size * 56);
   }
   return { raw: uncompressed, index, stat, rawBytes: uncompressed.byteLength, requestedRecord };
 }
@@ -2858,10 +2866,10 @@ function cachedRecord(
     loaded = { raw: fresh.raw, index: fresh.index, stat: fresh.stat, rawBytes: fresh.rawBytes };
     shardCache.set(shardKey, loaded, loaded.rawBytes);
   }
-  const packed = loaded.index.get(codiceIpa);
-  if (packed === undefined) return undefined;
-  const byteStart = Math.floor(packed / ENTITY_OFFSET_STRIDE);
-  const byteLen = packed - byteStart * ENTITY_OFFSET_STRIDE;
+  const rowPosition = loaded.index.byIpa.get(codiceIpa);
+  if (rowPosition === undefined) return undefined;
+  const byteStart = loaded.index.starts[rowPosition]!;
+  const byteLen = loaded.index.lengths[rowPosition]!;
   // Parsing only the requested line avoids reconstructing every neighbour on a miss.
   const record = requestedRecord ?? (JSON.parse(loaded.raw.toString("utf8", byteStart, byteStart + byteLen)) as AnacEntityProcurementPageRecord);
   const profile = buildImmutableRecordProfile(record, meta);

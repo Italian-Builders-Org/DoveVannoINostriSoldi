@@ -180,7 +180,9 @@ export async function selectSortedRows(
         const loaded =
           tryGetSortedChunkMatchesSync(bundle, dataset, ordinal, column, key, signal) ??
           await loadIntegratedSortedChunkMatches(bundle, dataset, ordinal, column, key, signal);
-        if (!loaded) break;
+        if (!loaded) {
+          throw new Error(`Backend dati DVNS cambiato durante la lettura di ${datasetId}.`);
+        }
         chunksRead += 1;
         if (loaded.firstKey !== entry.first || loaded.lastKey !== entry.last) {
           throw new Error(`Confini del chunk divergenti in ${datasetId}.`);

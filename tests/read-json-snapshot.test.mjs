@@ -72,4 +72,19 @@ test("readCachedJsonSnapshot memoizes validated values and never caches read or 
   assert.equal(first, second);
   assert.equal(first.n, 42);
   assert.equal(parseCalls, 2);
+
+  // A different parser on the same cache key must run its own validation, never reuse the prior result.
+  assert.throws(
+    () =>
+      readCachedJsonSnapshot(key, relativeFile, 256, () => {
+        throw new Error("Secondo parser fallito.");
+      }),
+    /Secondo parser fallito/,
+  );
+
+  // Reusing the same parser and cache key with a different filePath must fail closed.
+  assert.throws(
+    () => readCachedJsonSnapshot(key, `${relativeFile}.other`, 256, parse),
+    /Chiave cache snapshot incoerente/,
+  );
 });

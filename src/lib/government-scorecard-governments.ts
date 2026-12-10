@@ -1,12 +1,6 @@
-import { join } from "node:path";
-import { z } from "zod";
-
-import { readCachedJsonSnapshot } from "@/lib/data/read-json-snapshot";
-import sourceSpec from "../../scripts/etl/specs/government-scorecard.source.json";
-import pageSpec from "../../scripts/etl/specs/government-scorecard-page.source.json";
-
 import { GOVERNMENT_SCORECARD_V6_MANIFEST } from "@/lib/data/government-scorecard-contract";
 import {
+  getGovernmentScorecardRawAnnualDataset,
   getGovernmentScorecardV6SupplementalSnapshot,
   type GOVERNMENT_SCORECARD_V6_SUPPLEMENTAL_INDICATOR_IDS,
 } from "@/lib/data/government-scorecard-page-contract";
@@ -33,60 +27,7 @@ export const GOVERNMENT_SCORECARD_V6_GOVERNMENT_IDS = GOVERNMENT_SCORECARD_V6_CH
 
 export type GovernmentScorecardV6GovernmentId = (typeof GOVERNMENT_SCORECARD_V6_GOVERNMENT_IDS)[number];
 
-const countryId = z.enum(["italy", "france", "germany", "spain"]);
-const countrySeries = z.array(z.object({
-  year: z.number().int(),
-  value: z.number().finite().nullable(),
-}).strict());
-const rawSourceSeries = z.object({
-  file: z.string().min(1),
-  codeTemplate: z.string().min(1),
-  title: z.string().min(1),
-  unit: z.string().min(1),
-}).strict();
-const rawIndicatorSchema = z.object({
-  id: z.string(),
-  sourceId: z.literal("ameco"),
-  direction: z.enum(["higher", "lower"]),
-  transformation: z.enum(["log-change", "point-change"]),
-  unit: z.string().min(1),
-  definition: z.string().min(1),
-  sourceSeries: z.array(rawSourceSeries).min(1),
-  sourceCodes: z.record(countryId, z.array(z.string().min(1))),
-  countries: z.record(countryId, countrySeries),
-}).strict();
-const rawAnnualDatasetSchema = z.object({
-  schemaVersion: z.literal(2),
-  methodologyVersion: z.literal("peer-relative-v6"),
-  generatedAt: z.iso.datetime({ offset: true }),
-  sources: z.object({
-    ameco: z.object({
-      owner: z.literal("European Commission, Directorate-General for Economic and Financial Affairs"),
-      release: z.literal(sourceSpec.ameco.release),
-      releaseDate: z.literal(sourceSpec.ameco.releaseDate),
-      landingUrl: z.literal("https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database/download-annual-data-set-macro-economic-database-ameco_en"),
-      downloadUrl: z.literal("https://ec.europa.eu/economy_finance/db_indicators/ameco/documents/ameco0_csv.zip"),
-      termsUrl: z.literal("https://commission.europa.eu/legal-notice_en"),
-      license: z.literal("CC BY 4.0 unless otherwise indicated"),
-      retrievedAt: z.literal(pageSpec.refreshPolicy.scoreAcquiredAt),
-      bytes: z.literal(pageSpec.refreshPolicy.scoreReceipt.raw_bytes),
-      sha256: z.literal(pageSpec.refreshPolicy.scoreReceipt.raw_sha256),
-      observedThrough: z.literal(sourceSpec.ameco.observedThrough),
-      forecastFrom: z.literal(sourceSpec.ameco.forecastFrom),
-      forecastThrough: z.literal(sourceSpec.ameco.forecastThrough),
-    }),
-  }).strict(),
-  indicators: z.array(rawIndicatorSchema).length(6),
-  caveats: z.array(z.string().min(1)).min(3),
-}).strict();
-
-const annualSnapshot = readCachedJsonSnapshot(
-  "government-scorecard-raw",
-  join(process.cwd(), "src/data/generated/government-scorecard.json"),
-  2 * 1024 * 1024,
-  (raw) => raw,
-);
-const annualDataset = rawAnnualDatasetSchema.parse(annualSnapshot);
+const annualDataset = getGovernmentScorecardRawAnnualDataset();
 const rawIndicatorById = new Map(annualDataset.indicators.map((indicator) => [indicator.id, indicator]));
 const COUNTRY_IDS = { IT: "italy", FR: "france", DE: "germany", ES: "spain" } as const;
 function rawValue(indicatorId: string, geography: keyof typeof COUNTRY_IDS, year: number): number | null {

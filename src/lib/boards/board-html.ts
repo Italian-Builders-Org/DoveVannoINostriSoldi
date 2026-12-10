@@ -35,7 +35,7 @@ function sanitizeStyle(value: string): string | null {
     const prop = rawProp.trim().toLowerCase();
     const val = rest.join(":").trim();
     if (!ALLOWED_STYLES.has(prop) || !val) continue;
-    if (/expression|url\s*\(|javascript:/iu.test(val)) continue;
+    if (/[<>'"\\]|expression|url\s*\(|javascript:|@import/iu.test(val)) continue;
     parts.push(`${prop}: ${val}`);
   }
   return parts.length > 0 ? parts.join("; ") : null;
@@ -51,13 +51,13 @@ function parseSanitizeRoot(html: string): Element | null {
   return document.firstElementChild;
 }
 
-/** Sanitizza HTML lato client (DOMParser). */
+/** Sanitizza HTML lato client (DOMParser) o server (linkedom). */
 export function sanitizeBoardHtml(html: string): string {
   const root = parseSanitizeRoot(html);
   if (!root) return "";
   const walk = (node: Node): string => {
     if (node.nodeType === TEXT_NODE) {
-      return node.textContent ?? "";
+      return escapeHtml(node.textContent ?? "");
     }
     if (node.nodeType !== ELEMENT_NODE) return "";
     const el = node as HTMLElement;
@@ -65,12 +65,12 @@ export function sanitizeBoardHtml(html: string): string {
     if (tag === "SCRIPT" || tag === "STYLE") return "";
     // execCommand produce ancora <font>; lo convertiamo in <span style="…">.
     if (tag === "FONT") {
-      const parts: string[] = [];
+      const rawParts: string[] = [];
       const color = el.getAttribute("color");
       const face = el.getAttribute("face");
       const size = el.getAttribute("size");
-      if (color) parts.push(`color: ${color}`);
-      if (face) parts.push(`font-family: ${face}`);
+      if (color) rawParts.push(`color: ${color}`);
+      if (face) rawParts.push(`font-family: ${face}`);
       if (size) {
         const map: Record<string, string> = {
           "1": "0.75rem",
@@ -81,16 +81,13 @@ export function sanitizeBoardHtml(html: string): string {
           "6": "1.6rem",
           "7": "1.85rem",
         };
-        parts.push(`font-size: ${map[size] ?? "1rem"}`);
+        rawParts.push(`font-size: ${map[size] ?? "1rem"}`);
       }
       const existing = el.getAttribute("style");
-      if (existing) {
-        const safe = sanitizeStyle(existing);
-        if (safe) parts.push(safe);
-      }
-      const style = parts.length > 0 ? ` style="${parts.join("; ")}"` : "";
+      if (existing) rawParts.push(existing);
+      const safeFontStyle = rawParts.length > 0 ? sanitizeStyle(rawParts.join("; ")) : null;
       const inner = Array.from(el.childNodes).map(walk).join("");
-      return style ? `<span${style}>${inner}</span>` : inner;
+      return safeFontStyle ? `<span style="${escapeHtml(safeFontStyle)}">${inner}</span>` : inner;
     }
     if (!ALLOWED_TAGS.has(tag)) {
       return Array.from(el.childNodes).map(walk).join("");
@@ -98,7 +95,9 @@ export function sanitizeBoardHtml(html: string): string {
     if (tag === "BR") return "<br>";
     const style = el.getAttribute("style");
     const safeStyle = style ? sanitizeStyle(style) : null;
-    const open = safeStyle ? `<${tag.toLowerCase()} style="${safeStyle}">` : `<${tag.toLowerCase()}>`;
+    const open = safeStyle
+      ? `<${tag.toLowerCase()} style="${escapeHtml(safeStyle)}">`
+      : `<${tag.toLowerCase()}>`;
     const inner = Array.from(el.childNodes).map(walk).join("");
     if (tag === "SPAN" && !safeStyle) return inner;
     return `${open}${inner}</${tag.toLowerCase()}>`;
@@ -120,12 +119,14 @@ function escapeHtml(text: string): string {
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
 export function paragraphHtml(text: string, style?: string): string {
   const safe = escapeHtml(text);
-  return style ? `<p style="${style}">${safe}</p>` : `<p>${safe}</p>`;
+  const safeStyle = style ? sanitizeStyle(style) : null;
+  return safeStyle ? `<p style="${escapeHtml(safeStyle)}">${safe}</p>` : `<p>${safe}</p>`;
 }
 
 /** Converte body legacy (testo piano) o HTML già presente in HTML sanitizzato. */

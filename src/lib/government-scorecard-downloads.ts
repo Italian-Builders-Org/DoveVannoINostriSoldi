@@ -1,38 +1,25 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
-import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
 import { z } from "zod";
 
-import { readCachedJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import chronology from "../../scripts/etl/specs/government-scorecard-chronology.json";
 import methodology from "../../scripts/etl/specs/government-scorecard-methodology.json";
 import pageProvenance from "../../scripts/etl/specs/government-scorecard-page.source.json";
 import scoreProvenance from "../../scripts/etl/specs/government-scorecard.source.json";
-
-const scoreData = readCachedJsonSnapshot(
-  "government-scorecard-raw",
-  join(process.cwd(), "src/data/generated/government-scorecard.json"),
-  2 * 1024 * 1024,
-  (raw) => raw,
-) as {
-  sources: {
-    ameco: {
-      forecastThrough: number;
-      observedThrough: number;
-      retrievedAt: string;
-      sha256: string;
-    };
-  };
-};
-import { getGovernmentScorecardV6SupplementalSnapshot } from "@/lib/data/government-scorecard-page-contract";
+import {
+  getGovernmentScorecardRawAnnualDataset,
+  getGovernmentScorecardV6SupplementalSnapshot,
+} from "@/lib/data/government-scorecard-page-contract";
 import { GOVERNMENT_SCORECARD_DOWNLOADS } from "@/lib/government-scorecard-download-links";
 import {
   getGovernmentScorecardV6View,
   GOVERNMENT_SCORECARD_V6_GOVERNMENT_IDS,
 } from "@/lib/government-scorecard-governments";
+
+const scoreData = getGovernmentScorecardRawAnnualDataset();
 
 const DOWNLOAD_DEFINITIONS = GOVERNMENT_SCORECARD_DOWNLOADS;
 

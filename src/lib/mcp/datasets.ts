@@ -1332,9 +1332,10 @@ export async function queryPublicDataset(
       }
       const { getPublicDebtView } = cachedPublicDebtMod
         ?? (cachedPublicDebtMod = await import("@/lib/public-debt"));
+      const next = freezeJsonClean(getPublicDebtView());
+      cachedPublicDebtMcp = next;
       cachedPublicDebtDay = day;
-      cachedPublicDebtMcp = freezeJsonClean(getPublicDebtView());
-      return cachedPublicDebtMcp;
+      return next;
     }
     case "registro_fonti": {
       const { publicSources } = await import("@/lib/sources");

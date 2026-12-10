@@ -700,9 +700,16 @@ def _validate_meta_header(
     shards = meta.get("shards")
     if not isinstance(shards, list) or len(shards) != 256:
         raise ContractError("shards non validi")
+    seen_shard_ids: set[str] = set()
     for shard in shards:
         if not isinstance(shard, Mapping):
             raise ContractError("shard non valido")
+        sid = shard.get("id")
+        if not isinstance(sid, str):
+            raise ContractError("shard non valido")
+        seen_shard_ids.add(sid)
+    if seen_shard_ids != {f"{value:02x}" for value in range(256)}:
+        raise ContractError("shards non validi")
     if meta.get("scope") != specification.get("scope"):
         raise ContractError("scope non allineato allo source lock")
     if meta.get("limitations") != specification.get("limitations"):

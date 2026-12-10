@@ -63,7 +63,7 @@ function sanitizeStyle(value: string): string | null {
     const prop = declaration.slice(0, colon).trim().toLowerCase();
     const val = declaration.slice(colon + 1).trim();
     if (!ALLOWED_STYLES.has(prop) || !val) continue;
-    if (/expression|url\s*\(|javascript:/iu.test(val)) continue;
+    if (/[<>'"\\]|expression|url\s*\(|javascript:|@import/iu.test(val)) continue;
     parts.push(`${prop}: ${val}`);
   }
   return parts.length > 0 ? parts.join("; ") : null;
@@ -74,12 +74,14 @@ function escapeHtml(text: string): string {
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
 export function paragraphHtml(text: string, style?: string): string {
   const safe = escapeHtml(text);
-  return style ? `<p style="${style}">${safe}</p>` : `<p>${safe}</p>`;
+  const safeStyle = style ? sanitizeStyle(style) : null;
+  return safeStyle ? `<p style="${escapeHtml(safeStyle)}">${safe}</p>` : `<p>${safe}</p>`;
 }
 
 /** Sanitizes rich text HTML in the browser using native DOMParser (zero linkedom). */
@@ -96,28 +98,25 @@ export function sanitizeBoardHtml(html: string): string {
   if (!root) return "";
   const walk = (node: Node): string => {
     if (node.nodeType === TEXT_NODE) {
-      return node.textContent ?? "";
+      return escapeHtml(node.textContent ?? "");
     }
     if (node.nodeType !== ELEMENT_NODE) return "";
     const el = node as HTMLElement;
     const tag = el.tagName;
     if (tag === "SCRIPT" || tag === "STYLE") return "";
     if (tag === "FONT") {
-      const parts: string[] = [];
+      const rawParts: string[] = [];
       const color = el.getAttribute("color");
       const face = el.getAttribute("face");
       const size = el.getAttribute("size");
-      if (color) parts.push(`color: ${color}`);
-      if (face) parts.push(`font-family: ${face}`);
-      if (size) parts.push(`font-size: ${FONT_SIZE_MAP[size] ?? "1rem"}`);
+      if (color) rawParts.push(`color: ${color}`);
+      if (face) rawParts.push(`font-family: ${face}`);
+      if (size) rawParts.push(`font-size: ${FONT_SIZE_MAP[size] ?? "1rem"}`);
       const existing = el.getAttribute("style");
-      if (existing) {
-        const safe = sanitizeStyle(existing);
-        if (safe) parts.push(safe);
-      }
-      const style = parts.length > 0 ? ` style="${parts.join("; ")}"` : "";
+      if (existing) rawParts.push(existing);
+      const safeFontStyle = rawParts.length > 0 ? sanitizeStyle(rawParts.join("; ")) : null;
       const inner = Array.from(el.childNodes, walk).join("");
-      return style ? `<span${style}>${inner}</span>` : inner;
+      return safeFontStyle ? `<span style="${escapeHtml(safeFontStyle)}">${inner}</span>` : inner;
     }
     if (!ALLOWED_TAGS.has(tag)) {
       return Array.from(el.childNodes, walk).join("");
@@ -129,7 +128,7 @@ export function sanitizeBoardHtml(html: string): string {
     const inner = Array.from(el.childNodes, walk).join("");
     if (tag === "SPAN" && !safeStyle) return inner;
     return safeStyle
-      ? `<${lowerTag} style="${safeStyle}">${inner}</${lowerTag}>`
+      ? `<${lowerTag} style="${escapeHtml(safeStyle)}">${inner}</${lowerTag}>`
       : `<${lowerTag}>${inner}</${lowerTag}>`;
   };
   return Array.from(root.childNodes, walk).join("").slice(0, 8_000);

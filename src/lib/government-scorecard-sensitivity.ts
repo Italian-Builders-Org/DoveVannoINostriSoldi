@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
-import { join } from "node:path";
 
-import { readCachedJsonSnapshot } from "@/lib/data/read-json-snapshot";
+import { getGovernmentScorecardRawAnnualDataset } from "@/lib/data/government-scorecard-page-contract";
 import canonicalStressManifest from "../../scripts/etl/specs/government-scorecard-sensitivity.json";
 import { GOVERNMENT_SCORECARD_V6_MANIFEST } from "@/lib/data/government-scorecard-contract";
 import {
@@ -24,16 +23,7 @@ type Stability = "Alta" | "Media" | "Bassa";
 type IndicatorId = (typeof GOVERNMENT_SCORECARD_V6_MANIFEST.indicators)[number]["id"];
 type PillarId = (typeof GOVERNMENT_SCORECARD_V6_MANIFEST.pillars)[number]["id"];
 
-type RawIndicator = {
-  id: string;
-  countries: Record<"italy" | "france" | "germany" | "spain", Array<{ year: number; value: number | null }>>;
-};
-const annualSnapshot = readCachedJsonSnapshot(
-  "government-scorecard-raw",
-  join(process.cwd(), "src/data/generated/government-scorecard.json"),
-  2 * 1024 * 1024,
-  (raw) => raw,
-) as { indicators: RawIndicator[]; sources: { ameco: { observedThrough: number } } };
+const annualSnapshot = getGovernmentScorecardRawAnnualDataset();
 
 type StressAxisEntry<TValue> = {
   id: string;
@@ -383,7 +373,7 @@ function commonObservedThrough(): number {
 const COMMON_OBSERVED_THROUGH = commonObservedThrough();
 
 function rawValue(indicatorId: IndicatorId, geography: CountryCode, year: number): number | null {
-  const raw = rawIndicatorById.get(indicatorId) as RawIndicator | undefined;
+  const raw = rawIndicatorById.get(indicatorId);
   const series = raw?.countries[COUNTRY_IDS[geography]];
   const point = series?.find((candidate) => candidate.year === year);
   return point?.value ?? null;

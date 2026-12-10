@@ -51,12 +51,22 @@ export function readJsonSnapshotWithDigest(
   };
 }
 
-const validatedSnapshotCache = new Map<string, unknown>();
+type CachedSnapshotEntry = Readonly<{
+  filePath: string;
+  maxBytes: number;
+  value: unknown;
+}>;
+
+const validatedSnapshotCacheByParser = new WeakMap<
+  (raw: unknown) => unknown,
+  Map<string, CachedSnapshotEntry>
+>();
 
 /**
  * Lazily read, parse, validate, and cache an immutable generated JSON snapshot
- * once per process so multiple server modules share the validated object
- * without duplicate disk reads or duplicate schema validation.
+ * once per (parser, cacheKey) in the process so multiple server modules sharing
+ * the same contract share the validated object without duplicate disk reads,
+ * while callers using different parsers or file paths never bypass validation.
  */
 export function readCachedJsonSnapshot<T>(
   cacheKey: string,
@@ -64,9 +74,20 @@ export function readCachedJsonSnapshot<T>(
   maxBytes: number,
   parse: (raw: unknown) => T,
 ): T {
-  const cached = validatedSnapshotCache.get(cacheKey);
-  if (cached !== undefined) return cached as T;
+  const parserKey = parse as (raw: unknown) => unknown;
+  let byKey = validatedSnapshotCacheByParser.get(parserKey);
+  const cached = byKey?.get(cacheKey);
+  if (cached !== undefined) {
+    if (cached.filePath !== filePath || cached.maxBytes !== maxBytes) {
+      throw new Error(`Chiave cache snapshot incoerente per ${cacheKey}.`);
+    }
+    return cached.value as T;
+  }
   const parsed = parse(readJsonSnapshot(filePath, maxBytes));
-  validatedSnapshotCache.set(cacheKey, parsed);
+  if (!byKey) {
+    byKey = new Map();
+    validatedSnapshotCacheByParser.set(parserKey, byKey);
+  }
+  byKey.set(cacheKey, { filePath, maxBytes, value: parsed });
   return parsed;
 }

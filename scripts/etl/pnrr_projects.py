@@ -137,10 +137,12 @@ def public_rows(digest):
         yield from parse_jsonl(payload)
 
 
-def _pnrr_hash_parts(path_strs: list[str]) -> str:
+def _pnrr_hash_parts(path_strs: list[str]) -> tuple[str, list[bytes]]:
     etl_runtime.disable_gc_in_worker()
     decompress = etl_runtime.decompress_gzip
-    digest = hashlib.sha256()
+    sha256 = hashlib.sha256
+    digest = sha256()
+    part_digests: list[bytes] = []
 
     def load_one(p: str) -> bytes:
         return decompress(Path(p).read_bytes())
@@ -150,13 +152,18 @@ def _pnrr_hash_parts(path_strs: list[str]) -> str:
         for start in range(0, len(path_strs), batch_size):
             for raw in pool.map(load_one, path_strs[start : start + batch_size]):
                 digest.update(raw)
-    return digest.hexdigest()
+                part_digests.append(sha256(raw).digest())
+    return digest.hexdigest(), part_digests
 
 
 def _pnrr_index_chunk(
     chunk: list[tuple[int, str]],
+    *,
+    compute_full_digest: bool = False,
 ) -> tuple[
     list[tuple[int, int, int]],
+    list[tuple[int, bytes]],
+    str | None,
     int,
     dict[str, dict[str, list[int]]],
     dict[str, dict[str, str]],
@@ -165,6 +172,8 @@ def _pnrr_index_chunk(
     decompress = etl_runtime.decompress_gzip
     parse_jsonl = etl_runtime.parse_jsonl_bytes
     loads = json.loads
+    sha256 = hashlib.sha256
+    full_digest = sha256() if compute_full_digest else None
     masked_cf = _MASKED_CF
 
     idx_cup: dict[str, list[int]] = {}
@@ -186,10 +195,15 @@ def _pnrr_index_chunk(
     lbl_region: dict[str, str] = {}
 
     part_checks: list[tuple[int, int, int]] = []
+    part_digests: list[tuple[int, bytes]] = []
     locations_count = 0
 
     for part_idx, path_str in chunk:
         raw = decompress(Path(path_str).read_bytes())
+        if full_digest is not None:
+            full_digest.update(raw)
+        else:
+            part_digests.append((part_idx, sha256(raw).digest()))
         rows = parse_jsonl(raw)
         if not rows:
             part_checks.append((part_idx, 0, 0))
@@ -370,7 +384,14 @@ def _pnrr_index_chunk(
         'submeasure': lbl_submeasure,
         'region': lbl_region,
     }
-    return part_checks, locations_count, indexes, labels
+    return (
+        part_checks,
+        part_digests,
+        full_digest.hexdigest() if full_digest is not None else None,
+        locations_count,
+        indexes,
+        labels,
+    )
 
 
 def _pnrr_serialize_field(field: str) -> tuple[str, bytes, int, str]:
@@ -396,15 +417,25 @@ def index_artifacts(spec: dict) -> dict[Path, bytes]:
             f_hash = pool.apply_async(_pnrr_hash_parts, (path_strs,))
             f_chunks = [pool.apply_async(_pnrr_index_chunk, (ch,)) for ch in chunks]
             chunk_results = [f.get() for f in f_chunks]
-            rows_sha256 = f_hash.get()
+            rows_sha256, hashed_part_digests = f_hash.get()
+        verified_parts = 0
+        for _checks, part_digests, _full, _loc, _idx, _lbl in chunk_results:
+            for part_idx, part_digest in part_digests:
+                if part_idx < 0 or part_idx >= len(hashed_part_digests) or part_digest != hashed_part_digests[part_idx]:
+                    raise SourceError('Partizione modificata durante la lettura')
+                verified_parts += 1
+        if verified_parts != len(hashed_part_digests):
+            raise SourceError('Partizioni non riconciliate durante la lettura')
     else:
-        chunk_results = [_pnrr_index_chunk(indexed_parts)]
-        rows_sha256 = _pnrr_hash_parts(path_strs)
+        single_result = _pnrr_index_chunk(indexed_parts, compute_full_digest=True)
+        chunk_results = [single_result]
+        assert single_result[2] is not None
+        rows_sha256 = single_result[2]
 
     # Verify unbroken sourceRow sequence 1..row_count.
     all_checks: list[tuple[int, int, int]] = []
     locations_count = 0
-    for part_checks, loc_cnt, _, _ in chunk_results:
+    for part_checks, _pd, _full, loc_cnt, _, _ in chunk_results:
         all_checks.extend(part_checks)
         locations_count += loc_cnt
     all_checks.sort(key=lambda item: item[0])
@@ -422,7 +453,7 @@ def index_artifacts(spec: dict) -> dict[Path, bytes]:
     # Merge partial indexes and labels in ascending chunk order (preserves ascending row order and last-wins labels).
     indexes: dict[str, dict[str, list[int]]] = {field: {} for field in _INDEX_FIELDS}
     labels: dict[str, dict[str, str]] = {field: {} for field in ('mission', 'component', 'measure', 'submeasure', 'region')}
-    for _checks, _loc, part_indexes, part_labels in chunk_results:
+    for _checks, _pd, _full, _loc, part_indexes, part_labels in chunk_results:
         for field in _INDEX_FIELDS:
             dst = indexes[field]
             src = part_indexes[field]

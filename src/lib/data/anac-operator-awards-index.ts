@@ -3,8 +3,23 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { closeSync, fstatSync, openSync, readFileSync, readSync } from "node:fs";
 import { join } from "node:path";
-import { gunzipSync } from "node:zlib";
 import { readAnacOperatorPage } from "@/lib/data/anac-operator-browse";
+import {
+  gunzipFast,
+  isCigStr,
+  isDigitsStr,
+  isIsoDateStr,
+  isOperatorRefStr,
+  isSha256Hex,
+  isSignedDecimalStr,
+  isUnsignedDecimalStr,
+} from "@/lib/data/search-index-core";
+import {
+  buildAnacCompactSearchIndex,
+  parseAnacSearchColumns,
+  queryAnacCompactIndex,
+  type AnacCompactSearchIndex,
+} from "@/lib/data/anac-operator-search-index";
 
 const DATASET = "anac-operator-awards-index" as const;
 const SOURCE_SPEC_PATH = "scripts/etl/specs/anac-operator-awards-index.source.json";
@@ -13,12 +28,7 @@ const ARTIFACT_DIR = "src/data/generated/anac-operator-awards-index";
 const SHA256 = /^[a-f0-9]{64}$/;
 const PREFIX = /^[a-f0-9]{2}$/;
 const OPERATOR_REF = /^op-[0-9]{8}$/;
-const DECIMAL = /^(?:0|[1-9]\d*)(?:\.\d+)?$/;
-const SIGNED_DECIMAL = /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
-const CIG = /^[A-Z0-9]{10}$/;
-const AWARD_ID = /^[0-9]+$/;
 const MAX_META_BYTES = 2_000_000;
 const MAX_SEARCH_BYTES = 64 * 1024 * 1024;
 const MAX_UNCOMPRESSED_BYTES = 512 * 1024 * 1024;
@@ -204,7 +214,7 @@ export type AnacOperatorSearchResult = Readonly<{
 }>;
 
 let cachedMeta: AnacOperatorIndexMeta | null = null;
-let cachedSearch: readonly AnacOperatorSearchHit[] | null = null;
+let cachedSearchIndex: AnacCompactSearchIndex | null = null;
 let cachedSummaries: AnacOperatorNationalSummaries | null = null;
 const MAX_SUMMARIES_BYTES = 2_000_000;
 const MAX_SUMMARY_ROWS = 50;
@@ -221,7 +231,7 @@ function assertInstant(value: unknown, label: string): string {
 }
 
 function assertDecimal(value: unknown, label: string): string {
-  if (typeof value !== "string" || !DECIMAL.test(value)) {
+  if (typeof value !== "string" || !isUnsignedDecimalStr(value)) {
     throw new Error(`${label}: decimale non valido`);
   }
   return value;
@@ -251,22 +261,32 @@ function normalizeSearchQuery(raw: string): string {
 
 export function readGunzipped(path: string, maxBytes: number, expected: { bytes: number; sha256: string }): string {
   const compressed = readStableBytes(path, maxBytes, "indice operatori", expected);
-  return gunzipSync(compressed, { maxOutputLength: MAX_UNCOMPRESSED_BYTES }).toString("utf8");
+  return gunzipFast(compressed, MAX_UNCOMPRESSED_BYTES).toString("utf8");
 }
 
 export function parseJsonl<T>(text: string, validate: (value: unknown) => T, maxRecords: number): T[] {
-  const lines = text.split("\n").filter((line) => line.length > 0);
-  if (lines.length > maxRecords) {
-    throw new Error("troppe righe nell'indice");
+  const out: T[] = [];
+  let pos = 0;
+  const len = text.length;
+  while (pos < len) {
+    let nl = text.indexOf("\n", pos);
+    if (nl < 0) nl = len;
+    if (nl > pos) {
+      if (out.length >= maxRecords) {
+        throw new Error("troppe righe nell'indice");
+      }
+      out.push(validate(JSON.parse(text.slice(pos, nl))));
+    }
+    pos = nl + 1;
   }
-  return lines.map((line) => validate(JSON.parse(line)));
+  return out;
 }
 
 export function assertAnacOperatorSearchHit(value: unknown): AnacOperatorSearchHit {
   if (!value || typeof value !== "object") throw new Error("hit search non valido");
   const row = value as Record<string, unknown>;
   if (row.schemaVersion !== 1) throw new Error("schemaVersion search non valido");
-  if (typeof row.ref !== "string" || !OPERATOR_REF.test(row.ref)) throw new Error("ref search non valido");
+  if (typeof row.ref !== "string" || !isOperatorRefStr(row.ref)) throw new Error("ref search non valido");
   if (typeof row.name !== "string" || row.name.length === 0 || row.name.length > 500) {
     throw new Error("name search non valido");
   }
@@ -332,14 +352,14 @@ function assertNamedCounts(value: unknown, label: string): readonly AnacOperator
 function assertAward(value: unknown): AnacOperatorAward {
   if (!value || typeof value !== "object") throw new Error("award non valido");
   const row = value as Record<string, unknown>;
-  if (typeof row.cig !== "string" || !CIG.test(row.cig)) throw new Error("cig non valido");
-  if (typeof row.awardId !== "string" || !AWARD_ID.test(row.awardId)) throw new Error("awardId non valido");
-  if (row.awardedAt !== null && (typeof row.awardedAt !== "string" || !DATE.test(row.awardedAt))) {
+  if (typeof row.cig !== "string" || !isCigStr(row.cig)) throw new Error("cig non valido");
+  if (typeof row.awardId !== "string" || !isDigitsStr(row.awardId)) throw new Error("awardId non valido");
+  if (row.awardedAt !== null && (typeof row.awardedAt !== "string" || !isIsoDateStr(row.awardedAt))) {
     throw new Error("awardedAt non valido");
   }
   if (
     row.amount !== null &&
-    (typeof row.amount !== "string" || !SIGNED_DECIMAL.test(row.amount))
+    (typeof row.amount !== "string" || !isSignedDecimalStr(row.amount))
   ) {
     throw new Error("amount non valido");
   }
@@ -364,7 +384,7 @@ export function assertOperatorRecord(value: unknown): AnacOperatorRecord {
   if (!value || typeof value !== "object") throw new Error("record operatore non valido");
   const row = value as Record<string, unknown>;
   if (row.schemaVersion !== 1) throw new Error("schemaVersion operatore non valido");
-  if (typeof row.ref !== "string" || !OPERATOR_REF.test(row.ref)) throw new Error("ref operatore non valido");
+  if (typeof row.ref !== "string" || !isOperatorRefStr(row.ref)) throw new Error("ref operatore non valido");
   if (typeof row.name !== "string" || row.name.length === 0) throw new Error("name operatore non valido");
   if (typeof row.searchKey !== "string") throw new Error("searchKey operatore non valido");
   if (!Array.isArray(row.awards) || row.awards.length > MAX_AWARDS_PUBLISHED) {
@@ -430,7 +450,7 @@ export function assertAnacOperatorIndexMeta(value: unknown): AnacOperatorIndexMe
   for (const shard of meta.shards) {
     const row = shard as Record<string, unknown>;
     if (typeof row.id !== "string" || !PREFIX.test(row.id)) throw new Error("shard id non valido");
-    if (typeof row.sha256 !== "string" || !SHA256.test(row.sha256)) throw new Error("shard sha non valido");
+    if (typeof row.sha256 !== "string" || !isSha256Hex(row.sha256)) throw new Error("shard sha non valido");
   }
   if (!Array.isArray(meta.limitations) || meta.limitations.length === 0) {
     throw new Error("limitations assenti");
@@ -650,16 +670,24 @@ export function loadAnacOperatorNationalSummaries(): AnacOperatorNationalSummari
   return summaries;
 }
 
-function loadSearchIndex(): readonly AnacOperatorSearchHit[] {
-  if (cachedSearch) return cachedSearch;
+function readAndParseSearchColumns(meta: AnacOperatorIndexMeta) {
+  const compressed = readStableBytes(
+    join(process.cwd(), ARTIFACT_DIR, "search.jsonl.gz"),
+    MAX_SEARCH_BYTES,
+    "indice operatori",
+    meta.search,
+  );
+  const raw = gunzipFast(compressed, MAX_UNCOMPRESSED_BYTES);
+  return parseAnacSearchColumns(raw, meta.totals.operators, MAX_SEARCH_RECORDS, assertAnacOperatorSearchHit);
+}
+
+function loadSearchIndex(): AnacCompactSearchIndex {
+  if (cachedSearchIndex) return cachedSearchIndex;
   const meta = loadAnacOperatorIndexMeta();
-  const text = readGunzipped(join(process.cwd(), ARTIFACT_DIR, "search.jsonl.gz"), MAX_SEARCH_BYTES, meta.search);
-  const hits = parseJsonl(text, assertAnacOperatorSearchHit, MAX_SEARCH_RECORDS);
-  if (hits.length !== meta.totals.operators) {
-    throw new Error("conteggio search operatori non allineato");
-  }
-  cachedSearch = hits;
-  return hits;
+  const cols = readAndParseSearchColumns(meta);
+  const index = buildAnacCompactSearchIndex(cols);
+  cachedSearchIndex = index;
+  return index;
 }
 
 export function searchAnacOperators(options?: {
@@ -678,36 +706,14 @@ export function searchAnacOperators(options?: {
     return { query: trimmed, normalizedQuery, hits: [], matched: 0, limit, meta };
   }
   const index = loadSearchIndex();
-  const matches = index.filter((hit) => hit.searchKey.includes(normalizedQuery));
-  const matchedHits: AnacOperatorSearchHit[] = [];
   // Array.slice truncates fractional limits; preserve that public behavior.
   const capacity = Math.trunc(limit);
-  const compare = (left: AnacOperatorSearchHit, right: AnacOperatorSearchHit): number => {
-    const leftPrefix = left.searchKey.startsWith(normalizedQuery) ? 0 : 1;
-    const rightPrefix = right.searchKey.startsWith(normalizedQuery) ? 0 : 1;
-    if (leftPrefix !== rightPrefix) return leftPrefix - rightPrefix;
-    if (right.awardCount !== left.awardCount) return right.awardCount - left.awardCount;
-    return left.name.localeCompare(right.name, "it");
-  };
-  for (let position = 0; position < matches.length; position += 1) {
-    const hit = matches[position];
-    if (matchedHits.length === capacity && compare(hit, matchedHits[capacity - 1]) >= 0) continue;
-    let low = 0;
-    let high = matchedHits.length;
-    while (low < high) {
-      const middle = (low + high) >>> 1;
-      // Insert after comparator ties, matching stable Array.sort source order.
-      if (compare(hit, matchedHits[middle]) < 0) high = middle;
-      else low = middle + 1;
-    }
-    matchedHits.splice(low, 0, hit);
-    if (matchedHits.length > capacity) matchedHits.pop();
-  }
+  const { matched, hits } = queryAnacCompactIndex(index, normalizedQuery, capacity);
   return {
     query: trimmed,
     normalizedQuery,
-    hits: matchedHits,
-    matched: matches.length,
+    hits,
+    matched,
     limit,
     meta,
   };
@@ -786,7 +792,7 @@ export function listAnacOperatorsPage(options?: {
 }
 
 export function isAnacOperatorRef(value: string): boolean {
-  return OPERATOR_REF.test(value);
+  return isOperatorRefStr(value);
 }
 
 export const ANAC_OPERATOR_INDEX = {

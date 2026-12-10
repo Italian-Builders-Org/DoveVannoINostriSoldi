@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { PeriodSelector } from "@/components/period-selector";
 import {
@@ -18,10 +19,16 @@ function one(value: string | string[] | undefined): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
+const IT_BIGINT_FMT = new Intl.NumberFormat("it-IT");
+
+const getCachedDeviceProfile = cache((type: string, number: string) =>
+  getMedicalDeviceProfile({ type, number }),
+);
+
 function euro(value: string): string {
   const negative = value.startsWith("-");
   const [whole, cents] = (negative ? value.slice(1) : value).split(".");
-  return `${negative ? "−" : ""}${BigInt(whole).toLocaleString("it-IT")},${cents} €`;
+  return `${negative ? "−" : ""}${IT_BIGINT_FMT.format(BigInt(whole))},${cents} €`;
 }
 
 function nextHref(tipo: string, numero: string, year: number, cursor: string): string {
@@ -31,7 +38,7 @@ function nextHref(tipo: string, numero: string, year: number, cursor: string): s
 export async function generateMetadata({ params }: { params: Promise<RouteParams> }): Promise<Metadata> {
   const { tipo, numero } = await params;
   try {
-    const profile = await getMedicalDeviceProfile({ type: tipo, number: numero });
+    const profile = await getCachedDeviceProfile(tipo, numero);
     return {
       title: profile.device.name ?? `Dispositivo ${numero}`,
       description: `Scheda e spesa rilevata del dispositivo di tipo ${tipo}, repertorio ${numero}.`,
@@ -47,11 +54,10 @@ export default async function MedicalDevicePage({ params, searchParams }: {
   params: Promise<RouteParams>;
   searchParams: Promise<SearchParams>;
 }) {
-  const { tipo, numero } = await params;
-  const query = await searchParams;
+  const [{ tipo, numero }, query] = await Promise.all([params, searchParams]);
   let profile: Awaited<ReturnType<typeof getMedicalDeviceProfile>>;
   try {
-    profile = await getMedicalDeviceProfile({ type: tipo, number: numero });
+    profile = await getCachedDeviceProfile(tipo, numero);
   } catch (error) {
     if (error instanceof MedicalDeviceQueryError) notFound();
     throw error;

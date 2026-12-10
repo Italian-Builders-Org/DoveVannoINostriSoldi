@@ -4,16 +4,35 @@ import { createHash } from "node:crypto";
 import { closeSync, fstatSync, openSync, readFileSync, readSync } from "node:fs";
 import { join } from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { gunzipSync } from "node:zlib";
+import { promisify } from "node:util";
+import { gunzip } from "node:zlib";
 import { canonicalJson, sha256Hex } from "@/lib/integrated-source-contract";
+import {
+  gunzipFast,
+  isDeviceRefStr,
+  isDigitsStr,
+  isMoneyStr,
+  isSha256Hex,
+} from "@/lib/data/search-index-core";
+import {
+  buildMdsCompactSearchIndex,
+  decodeRefHex,
+  decodeRefPrefix,
+  materializeMdsSearchCandidate,
+  parseMdsSearchColumns,
+  queryMdsCompactPage,
+  stripDetailBlockHeaders as stripDetailBlockHeadersFast,
+  type MdsCompactSearchIndex,
+} from "@/lib/data/medical-device-search-index";
 
 import { readSupabaseArchiveRange, usesSupabaseHeavyArchive } from "@/lib/data/supabase-archive-range";
+
+const gunzipAsync = promisify(gunzip);
 
 const ROOT = "src/data/generated/medical-device-spending-index";
 const META_PATH = join(ROOT, "meta.json");
 const CATALOG_PATH = "src/data/generated/integrated/catalog.json";
 const SOURCE_SPEC_PATH = "scripts/etl/specs/medical-device-spending-pilot.source.json";
-const SHA256 = /^[a-f0-9]{64}$/;
 const INDEX_DATASETS = [
   "salute-dispositivi-bdrdm",
   "salute-spesa-dispositivi-2018",
@@ -21,9 +40,7 @@ const INDEX_DATASETS = [
   "salute-spesa-dispositivi-2020",
   "salute-spesa-dispositivi-2021",
 ] as const;
-const DEVICE_REF = /^dm-[a-f0-9]{20}$/;
 const DEVICE_NUMBER = /^\d+$/;
-const MONEY = /^-?(?:0|[1-9]\d*)\.\d{2}$/;
 const MAX_META_BYTES = 512 * 1024;
 const MAX_SEARCH_BYTES = 64 * 1024 * 1024;
 const MAX_SEARCH_OUTPUT = 128 * 1024 * 1024;
@@ -125,7 +142,8 @@ export type MedicalDeviceFact = Readonly<{
   joinStatus: "matched" | "not_found";
 }>;
 
-type Detail = Omit<MedicalDeviceSearchHit, "searchKey" | "scopes" | "years"> & Readonly<{
+type DeviceSummary = Omit<MedicalDeviceSearchHit, "searchKey" | "scopes" | "years">;
+type Detail = DeviceSummary & Readonly<{
   facts: readonly MedicalDeviceFact[];
 }>;
 
@@ -162,10 +180,77 @@ type ScopePayload = Readonly<{
   manufacturers: readonly MedicalDeviceAggregate[];
 }>;
 
+const MAX_HEADER_BLOCKS = 256;
+const MAX_SUMMARY_CACHE = 4096;
+const MAX_DEVICE_DETAIL_CACHE = 128;
+const MAX_DEVICE_REF_CACHE = 1024;
+
 let cachedMeta: Meta | null = null;
-let cachedSearchBytes: Buffer | null = null;
+let cachedScopeByKey: Map<string, { scope: Scope; index: number }> | null = null;
+let cachedRegionScopeBitsets: Map<string, Uint32Array> | null = null;
+let cachedFilters: MedicalDeviceFilterOptions | null = null;
+let cachedSearchIndex: MdsCompactSearchIndex | null = null;
+let loadingSearchIndex: Promise<MdsCompactSearchIndex> | null = null;
 const detailCache = new Map<string, readonly Detail[]>();
+const rawDetailBlockCache = new Map<string, Buffer>();
+const headerBlockCache = new Map<string, Buffer>();
+const deviceSummaryCache = new Map<string, DeviceSummary>();
+const deviceDetailCache = new Map<string, Detail>();
+const deviceProfileCache = new Map<string, MedicalDeviceProfileResult>();
+const deviceRefCache = new Map<string, string>();
 const aggregateCache = new Map<string, ScopePayload>();
+
+type MedicalDeviceProfileResult = Readonly<{
+  device: DeviceSummary;
+  registrySnapshotDate: string;
+  sourceSpecSha256: string;
+  facts: number;
+  years: readonly Readonly<{
+    year: number;
+    rows: number;
+    spending: string;
+    negativeRows: number;
+    zeroRows: number;
+    regions: readonly Readonly<{
+      code: string;
+      rows: number;
+      spending: string;
+      companies: readonly Readonly<{
+        code: string;
+        names: readonly string[];
+        rows: number;
+        spending: string;
+      }>[];
+    }>[];
+  }>[];
+}>;
+
+function setLru<K, V>(cache: Map<K, V>, key: K, value: V, maxSize: number): void {
+  if (cache.has(key)) cache.delete(key);
+  else if (cache.size >= maxSize) cache.delete(cache.keys().next().value!);
+  cache.set(key, value);
+}
+
+function getLru<K, V>(cache: Map<K, V>, key: K): V | undefined {
+  const value = cache.get(key);
+  if (value !== undefined) {
+    cache.delete(key);
+    cache.set(key, value);
+  }
+  return value;
+}
+
+function resolveDeviceRef(type: "1" | "2", number: string): string {
+  const key = `${type}\0${number}`;
+  const cached = deviceRefCache.get(key);
+  if (cached !== undefined) return cached;
+  const ref = "dm-" + createHash("sha256").update(key).digest("hex").slice(0, 20);
+  if (deviceRefCache.size >= MAX_DEVICE_REF_CACHE) {
+    deviceRefCache.delete(deviceRefCache.keys().next().value!);
+  }
+  deviceRefCache.set(key, ref);
+  return ref;
+}
 
 function integer(value: unknown, label: string): number {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
@@ -181,12 +266,12 @@ function text(value: unknown, label: string, maximum: number, nullable = false):
 }
 
 function money(value: unknown, label: string): string {
-  if (typeof value !== "string" || !MONEY.test(value)) throw new Error(`${label}: importo non valido`);
+  if (typeof value !== "string" || !isMoneyStr(value)) throw new Error(`${label}: importo non valido`);
   return value;
 }
 
 function sha(value: unknown, label: string): string {
-  if (typeof value !== "string" || !SHA256.test(value)) throw new Error(`${label}: SHA-256 non valido`);
+  if (typeof value !== "string" || !isSha256Hex(value)) throw new Error(`${label}: SHA-256 non valido`);
   return value;
 }
 
@@ -315,14 +400,22 @@ function loadMeta(): Meta {
     throw new Error("Indice dispositivi non allineato al source lock");
   }
   cachedMeta = meta;
+  const scopeMap = new Map<string, { scope: Scope; index: number }>();
+  for (let i = 0; i < meta.aggregates.scopes.length; i += 1) {
+    const s = meta.aggregates.scopes[i];
+    scopeMap.set(s.key, { scope: s, index: i });
+  }
+  cachedScopeByKey = scopeMap;
+  cachedRegionScopeBitsets = new Map();
+  cachedFilters = null;
   return meta;
 }
 
 function validateSearchCandidate(value: unknown): SearchCandidate {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Record ricerca non valido");
   const row = record(value, "search");
-  if (row.schemaVersion !== 1 || typeof row.ref !== "string" || !DEVICE_REF.test(row.ref)
-      || (row.type !== "1" && row.type !== "2") || typeof row.number !== "string" || !DEVICE_NUMBER.test(row.number)) {
+  if (row.schemaVersion !== 1 || typeof row.ref !== "string" || !isDeviceRefStr(row.ref)
+      || (row.type !== "1" && row.type !== "2") || typeof row.number !== "string" || !isDigitsStr(row.number)) {
     throw new Error("Identità dispositivo non valida");
   }
   const years: Record<string, { rows: number; spending: string }> = {};
@@ -337,15 +430,31 @@ function validateSearchCandidate(value: unknown): SearchCandidate {
     searchKey: text(row.searchKey, "searchKey", 7000)!, scopes, years };
 }
 
-function loadSearchBytes(): Buffer {
-  if (cachedSearchBytes) return cachedSearchBytes;
-  const meta = loadMeta();
+function readAndParseSearchColumns(meta: Meta) {
   const compressed = stableBytes(join(ROOT, meta.search.path), MAX_SEARCH_BYTES, meta.search.bytes);
-  if (createHash("sha256").update(compressed).digest("hex") !== meta.search.sha256) throw new Error("SHA-256 ricerca divergente");
-  const raw = gunzipSync(compressed, { maxOutputLength: MAX_SEARCH_OUTPUT });
+  if (createHash("sha256").update(compressed).digest("hex") !== meta.search.sha256) {
+    throw new Error("SHA-256 ricerca divergente");
+  }
+  const raw = gunzipFast(compressed, MAX_SEARCH_OUTPUT);
   if (raw.length !== meta.search.rawBytes) throw new Error("Dimensione ricerca divergente");
-  cachedSearchBytes = raw;
-  return raw;
+  return parseMdsSearchColumns(raw, meta.search.records, meta.aggregates.scopes.length, validateSearchCandidate);
+}
+
+async function loadSearchIndex(meta: Meta): Promise<MdsCompactSearchIndex> {
+  if (cachedSearchIndex) return cachedSearchIndex;
+  if (loadingSearchIndex) return loadingSearchIndex;
+  const promise = (async () => {
+    const rawCols = readAndParseSearchColumns(meta);
+    const index = buildMdsCompactSearchIndex(rawCols);
+    cachedSearchIndex = index;
+    return index;
+  })();
+  loadingSearchIndex = promise;
+  try {
+    return await promise;
+  } finally {
+    if (loadingSearchIndex === promise) loadingSearchIndex = null;
+  }
 }
 
 function readLocalBlock(path: string, totalBytes: number, block: Block): Buffer {
@@ -376,9 +485,223 @@ async function readBlock(file: { path: string; bytes: number; sha256: string }, 
     ? await readSupabaseArchiveRange(file, block.offset, block.bytes, signal)
     : readLocalBlock(file.path, file.bytes, block);
   if (sha256Hex(bytes) !== block.sha256) throw new Error("SHA-256 blocco divergente");
-  const raw = gunzipSync(bytes, { maxOutputLength: MAX_BLOCK_OUTPUT });
+  const raw = gunzipFast(bytes, MAX_BLOCK_OUTPUT);
   if (raw.length !== block.rawBytes) throw new Error("Dimensione blocco divergente");
   return raw;
+}
+
+function validateDeviceSummaryObject(value: unknown): DeviceSummary {
+  const row = record(value, "detail");
+  if (row.schemaVersion !== 1 || typeof row.ref !== "string" || !isDeviceRefStr(row.ref)
+      || (row.type !== "1" && row.type !== "2") || typeof row.number !== "string" || !isDigitsStr(row.number)) {
+    throw new Error("Identità dispositivo non valida");
+  }
+  const role = row.role === null ? null
+    : row.role === "fabbricante" || row.role === "assemblatore" ? row.role
+    : (() => { throw new Error("Ruolo non valido"); })();
+  return {
+    schemaVersion: 1,
+    ref: row.ref,
+    type: row.type,
+    number: row.number,
+    registryRecordId: text(row.registryRecordId, "registryRecordId", 64, true),
+    name: text(row.name, "name", 2000, true),
+    catalog: text(row.catalog, "catalog", 1000, true),
+    manufacturer: text(row.manufacturer, "manufacturer", 1000, true),
+    role,
+    classification: text(row.classification, "classification", 100, true),
+    classificationLabel: text(row.classificationLabel, "classificationLabel", 2000, true),
+  };
+}
+
+function validateDetailLineObject(value: unknown): Detail {
+  const row = record(value, "detail");
+  const summary = validateDeviceSummaryObject(row);
+  return {
+    ...summary,
+    facts: Array.isArray(row.facts) ? row.facts.map(validateFact) : (() => { throw new Error("Fatti dettaglio non validi"); })(),
+  };
+}
+
+function extractValidatedHeaders(raw: Buffer, block: DetailBlock): Buffer {
+  const fast = stripDetailBlockHeadersFast(raw, block.records, block.facts);
+  if (fast !== null) return fast;
+  // Fail-closed fallback: full JSON.parse validation of every row and exact fact count.
+  const parts: string[] = [];
+  let recs = 0;
+  let totalFacts = 0;
+  let pos = 0;
+  const len = raw.length;
+  while (pos < len) {
+    let nl = raw.indexOf(10, pos);
+    if (nl < 0) nl = len;
+    if (nl > pos) {
+      const detail = validateDetailLineObject(JSON.parse(raw.toString("utf8", pos, nl)));
+      recs += 1;
+      totalFacts += detail.facts.length;
+      const summary: DeviceSummary = {
+        schemaVersion: detail.schemaVersion,
+        ref: detail.ref,
+        type: detail.type,
+        number: detail.number,
+        registryRecordId: detail.registryRecordId,
+        name: detail.name,
+        catalog: detail.catalog,
+        manufacturer: detail.manufacturer,
+        role: detail.role,
+        classification: detail.classification,
+        classificationLabel: detail.classificationLabel,
+      };
+      parts.push(JSON.stringify(summary));
+    }
+    pos = nl + 1;
+  }
+  if (recs !== block.records || totalFacts !== block.facts) {
+    throw new Error("Conteggio del blocco di dettaglio divergente");
+  }
+  return Buffer.from(parts.join("\n") + (parts.length ? "\n" : ""), "utf8");
+}
+
+function findSummaryInHeaders(headersBuf: Buffer, ref: string): DeviceSummary | null {
+  const needle = Buffer.from(`"ref":"${ref}"`, "utf8");
+  let pos = 0;
+  while (pos < headersBuf.length) {
+    const hit = headersBuf.indexOf(needle, pos);
+    if (hit < 0) return null;
+    const prevNl = headersBuf.lastIndexOf(10, hit);
+    const lineStart = prevNl < 0 ? 0 : prevNl + 1;
+    let lineEnd = headersBuf.indexOf(10, hit);
+    if (lineEnd < 0) lineEnd = headersBuf.length;
+    const parsed = validateDeviceSummaryObject(JSON.parse(headersBuf.toString("utf8", lineStart, lineEnd)));
+    if (parsed.ref === ref) return parsed;
+    pos = lineEnd + 1;
+  }
+  return null;
+}
+
+async function ensureDetailHeadersBatch(meta: Meta, prefixes: readonly string[], signal?: AbortSignal): Promise<void> {
+  const missing: string[] = [];
+  for (let i = 0; i < prefixes.length; i += 1) {
+    const p = prefixes[i];
+    if (!headerBlockCache.has(p)) missing.push(p);
+  }
+  if (missing.length === 0) return;
+
+  if (usesSupabaseHeavyArchive()) {
+    const jobs = missing.map(async (prefix) => {
+      const block = meta.details.blocks[Number.parseInt(prefix, 16)];
+      const bytes = await readSupabaseArchiveRange(meta.details, block.offset, block.bytes, signal);
+      if (sha256Hex(bytes) !== block.sha256) throw new Error("SHA-256 blocco divergente");
+      const raw = await gunzipAsync(bytes, {
+        chunkSize: Math.min(Math.max(block.rawBytes + 1024, 16_384), MAX_BLOCK_OUTPUT),
+        maxOutputLength: MAX_BLOCK_OUTPUT,
+      });
+      if (raw.length !== block.rawBytes) throw new Error("Dimensione blocco divergente");
+      return { prefix, raw, headers: extractValidatedHeaders(raw, block) };
+    });
+    const results = await Promise.all(jobs);
+    assertSignal(signal);
+    for (let i = 0; i < results.length; i += 1) {
+      const r = results[i];
+      setLru(rawDetailBlockCache, r.prefix, r.raw, CACHE_BLOCKS);
+      setLru(headerBlockCache, r.prefix, r.headers, MAX_HEADER_BLOCKS);
+    }
+    return;
+  }
+
+  // Local batch read under a single open fd with before/after fstat stability check,
+  // pipelining SHA-256 on the main thread with parallel libuv gunzip across blocks.
+  const file = meta.details;
+  const descriptor = openSync(join(ROOT, file.path), "r");
+  const jobs: Array<Promise<{ prefix: string; raw: Buffer; headers: Buffer }>> = [];
+  try {
+    const before = fstatSync(descriptor);
+    if (!before.isFile() || before.size !== file.bytes) {
+      throw new Error("File blocchi indice non allineato");
+    }
+    for (let i = 0; i < missing.length; i += 1) {
+      const prefix = missing[i];
+      const block = file.blocks[Number.parseInt(prefix, 16)];
+      if (block.rawBytes > MAX_BLOCK_OUTPUT || block.bytes <= 0 || block.offset + block.bytes > file.bytes) {
+        throw new Error("Budget blocco indice non valido");
+      }
+      const compressed = Buffer.allocUnsafe(block.bytes);
+      let read = 0;
+      while (read < compressed.length) {
+        const count = readSync(descriptor, compressed, read, compressed.length - read, block.offset + read);
+        if (!count) throw new Error("Blocco indice incompleto");
+        read += count;
+      }
+      if (createHash("sha256").update(compressed).digest("hex") !== block.sha256) {
+        throw new Error("SHA-256 blocco divergente");
+      }
+      jobs.push(
+        gunzipAsync(compressed, {
+          chunkSize: Math.min(Math.max(block.rawBytes + 1024, 16_384), MAX_BLOCK_OUTPUT),
+          maxOutputLength: MAX_BLOCK_OUTPUT,
+        }).then((raw) => {
+          if (raw.length !== block.rawBytes) throw new Error("Dimensione blocco divergente");
+          return { prefix, raw, headers: extractValidatedHeaders(raw, block) };
+        }),
+      );
+    }
+    const after = fstatSync(descriptor);
+    if (before.size !== after.size || before.mtimeMs !== after.mtimeMs || before.ino !== after.ino) {
+      throw new Error("Indice cambiato durante la lettura");
+    }
+  } finally {
+    closeSync(descriptor);
+  }
+  const results = await Promise.all(jobs);
+  assertSignal(signal);
+  for (let i = 0; i < results.length; i += 1) {
+    const r = results[i];
+    setLru(rawDetailBlockCache, r.prefix, r.raw, CACHE_BLOCKS);
+    setLru(headerBlockCache, r.prefix, r.headers, MAX_HEADER_BLOCKS);
+  }
+}
+
+async function loadSingleDeviceDetail(meta: Meta, ref: string, signal?: AbortSignal): Promise<Detail | null> {
+  const cached = getLru(deviceDetailCache, ref);
+  if (cached) return cached;
+  const prefix = ref.slice(3, 5);
+  const fullBlock = detailCache.get(prefix);
+  if (fullBlock) {
+    const found = fullBlock.find((candidate) => candidate.ref === ref) ?? null;
+    if (found) setLru(deviceDetailCache, ref, found, MAX_DEVICE_DETAIL_CACHE);
+    return found;
+  }
+  let raw = getLru(rawDetailBlockCache, prefix);
+  if (!raw) {
+    const block = meta.details.blocks[Number.parseInt(prefix, 16)];
+    raw = await readBlock(meta.details, block, signal);
+    const headers = extractValidatedHeaders(raw, block);
+    setLru(rawDetailBlockCache, prefix, raw, CACHE_BLOCKS);
+    if (!headerBlockCache.has(prefix)) {
+      setLru(headerBlockCache, prefix, headers, MAX_HEADER_BLOCKS);
+    }
+  }
+  const needle = Buffer.from(`"ref":"${ref}"`, "utf8");
+  let pos = 0;
+  while (pos < raw.length) {
+    const hit = raw.indexOf(needle, pos);
+    if (hit < 0) break;
+    const prevNl = raw.lastIndexOf(10, hit);
+    const lineStart = prevNl < 0 ? 0 : prevNl + 1;
+    let lineEnd = raw.indexOf(10, hit);
+    if (lineEnd < 0) lineEnd = raw.length;
+    const parsed = validateDetailLineObject(JSON.parse(raw.toString("utf8", lineStart, lineEnd)));
+    if (parsed.ref === ref) {
+      setLru(deviceDetailCache, ref, parsed, MAX_DEVICE_DETAIL_CACHE);
+      return parsed;
+    }
+    pos = lineEnd + 1;
+  }
+  // Fallback for non-canonical formatting or missing device
+  const rows = await loadDetails(meta, prefix, signal);
+  const found = rows.find((candidate) => candidate.ref === ref) ?? null;
+  if (found) setLru(deviceDetailCache, ref, found, MAX_DEVICE_DETAIL_CACHE);
+  return found;
 }
 
 function normalized(value: string): string {
@@ -400,12 +723,19 @@ function limit(value: unknown): number {
   return parsed;
 }
 
-function filterHash(value: object): string {
-  return sha256Hex(canonicalJson(value));
+const filterHashCache = new Map<string, string>();
+
+function filterHashSorted(sortedJson: string): string {
+  const cached = filterHashCache.get(sortedJson);
+  if (cached !== undefined) return cached;
+  const hash = sha256Hex(sortedJson);
+  if (filterHashCache.size >= 512) filterHashCache.delete(filterHashCache.keys().next().value!);
+  filterHashCache.set(sortedJson, hash);
+  return hash;
 }
 
-function totalSpending(hit: SearchCandidate): bigint {
-  return Object.values(hit.years).reduce((sum, item) => sum + moneyCents(item.spending), BigInt(0));
+function filterHash(value: object): string {
+  return filterHashSorted(canonicalJson(value));
 }
 
 function moneyCents(value: string): bigint {
@@ -420,7 +750,7 @@ function euroFromCents(value: bigint): string {
 }
 
 function catalogHref(datasetId: string, number: string): string {
-  return `/dati/${datasetId}?${new URLSearchParams({ q: number, limit: "100" })}`;
+  return `/dati/${datasetId}?q=${number}&limit=100`;
 }
 
 function pageStart(cursor: unknown, hash: string, meta: Meta): number {
@@ -439,14 +769,35 @@ function pageStart(cursor: unknown, hash: string, meta: Meta): number {
 }
 
 function nextCursor(next: number, total: number, hash: string, meta: Meta): string | null {
-  return next < total ? Buffer.from(canonicalJson({ filter: hash, next, source: meta.sourceSpecSha256, v: 1 })).toString("base64url") : null;
+  return next < total ? Buffer.from(JSON.stringify({ filter: hash, next, source: meta.sourceSpecSha256, v: 1 })).toString("base64url") : null;
+}
+
+function scopeEntry(meta: Meta, year: number, region: string | null, company: string | null): { scope: Scope; index: number } {
+  const key = region === null ? String(year) : company === null ? `${year}:${region}` : `${year}:${region}:${company}`;
+  const found = cachedScopeByKey?.get(key);
+  if (found) return found;
+  const idx = meta.aggregates.scopes.findIndex((candidate) => candidate.key === key);
+  if (idx < 0) throw new MedicalDeviceQueryError("Il territorio richiesto non è presente nei dati pubblicati.");
+  return { scope: meta.aggregates.scopes[idx], index: idx };
 }
 
 function scope(meta: Meta, year: number, region: string | null, company: string | null): Scope {
-  const key = [year, region, company].filter((value) => value !== null).join(":");
-  const found = meta.aggregates.scopes.find((candidate) => candidate.key === key);
-  if (!found) throw new MedicalDeviceQueryError("Il territorio richiesto non è presente nei dati pubblicati.");
-  return found;
+  return scopeEntry(meta, year, region, company).scope;
+}
+
+function getRegionScopeBitset(meta: Meta, year: number, region: string): Uint32Array {
+  const key = `${year}:${region}`;
+  const cached = cachedRegionScopeBitsets?.get(key);
+  if (cached) return cached;
+  const bitset = new Uint32Array((meta.aggregates.scopes.length + 31) >>> 5);
+  for (let i = 0; i < meta.aggregates.scopes.length; i += 1) {
+    const item = meta.aggregates.scopes[i];
+    if (item.year === year && item.region === region && item.company !== null) {
+      bitset[i >>> 5] |= 1 << (i & 31);
+    }
+  }
+  cachedRegionScopeBitsets?.set(key, bitset);
+  return bitset;
 }
 
 function assertSignal(signal?: AbortSignal): void {
@@ -461,7 +812,7 @@ export async function searchMedicalDevices(input: Readonly<{
   const query = optionalString(input.q, "q")?.trim() ?? "";
   const folded = normalized(query);
   if (!query) throw new MedicalDeviceQueryError("q è obbligatorio per la ricerca dei dispositivi.");
-  if (folded.length < (DEVICE_NUMBER.test(folded) ? 1 : 2)) throw new MedicalDeviceQueryError("q è troppo breve.");
+  if (folded.length < (isDigitsStr(folded) ? 1 : 2)) throw new MedicalDeviceQueryError("q è troppo breve.");
   const type = optionalString(input.type, "tipo", /^[12]$/) as "1" | "2" | null;
   const yearText = optionalString(input.year, "anno", /^20\d{2}$/);
   const year = yearText === null ? null : Number(yearText);
@@ -469,85 +820,154 @@ export async function searchMedicalDevices(input: Readonly<{
   const company = optionalString(input.company, "azienda", /^\d+$/);
   if (region !== null && year === null) throw new MedicalDeviceQueryError("regione richiede anno.");
   if (company !== null && region === null) throw new MedicalDeviceQueryError("azienda richiede anno e regione.");
-  const selectedScope = year !== null && region !== null ? scope(meta, year, region, company) : null;
-  const selectedScopeIds = selectedScope === null ? null : company !== null
-    ? new Set([meta.aggregates.scopes.indexOf(selectedScope)])
-    : new Set(meta.aggregates.scopes.map((item, index) => item.year === year && item.region === region && item.company !== null ? index : -1).filter((index) => index >= 0));
+  const selectedEntry = year !== null && region !== null ? scopeEntry(meta, year, region, company) : null;
+  const singleScopeId = selectedEntry !== null && company !== null ? selectedEntry.index : -1;
+  const scopeBitset = selectedEntry !== null && company === null ? getRegionScopeBitset(meta, year!, region!) : null;
   assertSignal(input.signal);
-  const matches: SearchCandidate[] = [];
-  const raw = loadSearchBytes();
-  let position = 0;
-  let scanned = 0;
-  while (position < raw.length) {
-    const end = raw.indexOf(0x0a, position);
-    if (end < 0) throw new Error("Indice ricerca senza terminatore finale");
-    if ((scanned++ & 4095) === 0) {
-      await setImmediate();
-      assertSignal(input.signal);
-    }
-    const line = raw.toString("utf8", position, end);
-    position = end + 1;
-    if (!line.includes(folded)) continue;
-    const hit = validateSearchCandidate(JSON.parse(line));
-    if (hit.scopes.some((id) => id >= meta.aggregates.scopes.length)) throw new Error("Scope ricerca fuori indice");
-    if (type !== null && hit.type !== type) continue;
-    if (year !== null && hit.years[String(year)] === undefined) continue;
-    if (selectedScopeIds !== null && !hit.scopes.some((id) => selectedScopeIds.has(id))) continue;
-    if (hit.searchKey.includes(folded)) matches.push(hit);
-  }
-  if (scanned !== meta.search.records) throw new Error("Conteggio ricerca divergente");
-  matches.sort((left, right) => {
-    const leftScore = normalized(left.number) === folded ? 0 : left.searchKey.startsWith(folded) ? 1 : 2;
-    const rightScore = normalized(right.number) === folded ? 0 : right.searchKey.startsWith(folded) ? 1 : 2;
-    if (leftScore !== rightScore) return leftScore - rightScore;
-    const leftSpend = totalSpending(left);
-    const rightSpend = totalSpending(right);
-    return (leftSpend === rightSpend ? 0 : leftSpend > rightSpend ? -1 : 1)
-      || left.type.localeCompare(right.type) || left.number.localeCompare(right.number, "en", { numeric: true }) || left.ref.localeCompare(right.ref);
-  });
+
   const filter = { company, q: folded, region, type, year };
-  const hash = filterHash(filter);
+  const hash = filterHashSorted(JSON.stringify(filter));
   const start = pageStart(input.cursor, hash, meta);
-  if (start > matches.length) throw new MedicalDeviceQueryError("cursor oltre i risultati disponibili.");
   const size = limit(input.limit);
-  const candidates = matches.slice(start, start + size);
-  const detailsByRef = new Map<string, Detail>();
-  for (const prefix of new Set(candidates.map((candidate) => candidate.ref.slice(3, 5)))) {
-    for (const detail of await loadDetails(meta, prefix, input.signal)) detailsByRef.set(detail.ref, detail);
+
+  if (input.signal) {
+    await setImmediate();
+    assertSignal(input.signal);
   }
-  const hits = candidates.map((candidate) => {
-    const detail = detailsByRef.get(candidate.ref);
-    if (!detail) throw new Error("Dettaglio ricerca assente");
-    return { schemaVersion: 1, ref: detail.ref, type: detail.type, number: detail.number,
-      registryRecordId: detail.registryRecordId, name: detail.name, catalog: detail.catalog,
-      manufacturer: detail.manufacturer, role: detail.role, classification: detail.classification,
-      classificationLabel: detail.classificationLabel, searchKey: candidate.searchKey,
-      scopes: candidate.scopes, years: candidate.years } satisfies MedicalDeviceSearchHit;
-  });
-  const exactNumberTypes = new Set(matches.filter((hit) => hit.number === query).map((hit) => hit.type));
-  return { query, normalizedQuery: folded, filters: filter, hits, matched: matches.length,
-    requiresType: type === null && exactNumberTypes.size > 1,
-    pagination: { limit: size, returned: hits.length, nextCursor: nextCursor(start + hits.length, matches.length, hash, meta), exhausted: start + hits.length >= matches.length },
-    provenance: { registrySnapshotDate: meta.registrySnapshotDate, sourceSpecSha256: meta.sourceSpecSha256,
-      moneyNature: "spesa rilevata per dispositivi associati all’anagrafica BD/RDM; non incassi, prezzi unitari o fatturato" } } as const;
+
+  const index = await loadSearchIndex(meta);
+  assertSignal(input.signal);
+
+  const typeNum: 0 | 1 | 2 = type === "1" ? 1 : type === "2" ? 2 : 0;
+  const outcome = queryMdsCompactPage(
+    index,
+    query,
+    folded,
+    typeNum,
+    year,
+    singleScopeId,
+    scopeBitset,
+    start,
+    size,
+  );
+
+  if (input.signal) {
+    await setImmediate();
+    assertSignal(input.signal);
+  }
+
+  if (start > outcome.matched) throw new MedicalDeviceQueryError("cursor oltre i risultati disponibili.");
+
+  const pageDocs = outcome.pageDocs;
+  const pageLen = pageDocs.length;
+  const neededPrefixes: string[] = [];
+  const prefixSeen = new Set<string>();
+  const pageRefs = new Array<string>(pageLen);
+  for (let i = 0; i < pageLen; i += 1) {
+    const doc = pageDocs[i];
+    const ref = decodeRefHex(index.refBytes, doc);
+    pageRefs[i] = ref;
+    if (!deviceSummaryCache.has(ref)) {
+      const prefix = decodeRefPrefix(index.refBytes, doc);
+      if (!headerBlockCache.has(prefix) && !prefixSeen.has(prefix)) {
+        prefixSeen.add(prefix);
+        neededPrefixes.push(prefix);
+      }
+    }
+  }
+
+  if (neededPrefixes.length > 0) {
+    await ensureDetailHeadersBatch(meta, neededPrefixes, input.signal);
+  }
+
+  const hits = new Array<MedicalDeviceSearchHit>(pageLen);
+  for (let i = 0; i < pageLen; i += 1) {
+    const doc = pageDocs[i];
+    const ref = pageRefs[i];
+    let detail = getLru(deviceSummaryCache, ref);
+    if (!detail) {
+      const prefix = decodeRefPrefix(index.refBytes, doc);
+      const headersBuf = headerBlockCache.get(prefix);
+      detail = headersBuf ? findSummaryInHeaders(headersBuf, ref) ?? undefined : undefined;
+      if (!detail) throw new Error("Dettaglio ricerca assente");
+      setLru(deviceSummaryCache, ref, detail, MAX_SUMMARY_CACHE);
+    }
+    const candidate = materializeMdsSearchCandidate(index, doc);
+    hits[i] = {
+      schemaVersion: 1,
+      ref: detail.ref,
+      type: detail.type,
+      number: detail.number,
+      registryRecordId: detail.registryRecordId,
+      name: detail.name,
+      catalog: detail.catalog,
+      manufacturer: detail.manufacturer,
+      role: detail.role,
+      classification: detail.classification,
+      classificationLabel: detail.classificationLabel,
+      searchKey: candidate.searchKey,
+      scopes: candidate.scopes,
+      years: candidate.years,
+    } satisfies MedicalDeviceSearchHit;
+  }
+
+  return {
+    query,
+    normalizedQuery: folded,
+    filters: filter,
+    hits,
+    matched: outcome.matched,
+    requiresType: outcome.requiresType,
+    pagination: {
+      limit: size,
+      returned: hits.length,
+      nextCursor: nextCursor(start + hits.length, outcome.matched, hash, meta),
+      exhausted: start + hits.length >= outcome.matched,
+    },
+    provenance: {
+      registrySnapshotDate: meta.registrySnapshotDate,
+      sourceSpecSha256: meta.sourceSpecSha256,
+      moneyNature: "spesa rilevata per dispositivi associati all’anagrafica BD/RDM; non incassi, prezzi unitari o fatturato",
+    },
+  } as const;
 }
 
 export function listMedicalDeviceFilters(): MedicalDeviceFilterOptions {
   const meta = loadMeta();
-  const years = meta.aggregates.scopes
-    .filter((item) => item.region === null && item.company === null)
-    .map((item) => ({
-      year: item.year,
-      regions: meta.aggregates.scopes
-        .filter((region) => region.year === item.year && region.region !== null && region.company === null)
-        .map((region) => ({
-          code: region.region!,
-          companies: meta.aggregates.scopes
-            .filter((company) => company.year === item.year && company.region === region.region && company.company !== null)
-            .map((company) => ({ code: company.company!, names: company.companyNames ?? [] })),
-        })),
-    }));
-  return { registrySnapshotDate: meta.registrySnapshotDate, years };
+  if (cachedFilters) return cachedFilters;
+  const yearList: Array<{
+    year: number;
+    regions: Array<{
+      code: string;
+      companies: Array<{ code: string; names: readonly string[] }>;
+    }>;
+  }> = [];
+  const yearMap = new Map<number, (typeof yearList)[number]>();
+  const regionMap = new Map<string, (typeof yearList)[number]["regions"][number]>();
+
+  for (let i = 0; i < meta.aggregates.scopes.length; i += 1) {
+    const item = meta.aggregates.scopes[i];
+    if (item.region === null && item.company === null) {
+      const yr = { year: item.year, regions: [] };
+      yearList.push(yr);
+      yearMap.set(item.year, yr);
+    } else if (item.region !== null && item.company === null) {
+      const yr = yearMap.get(item.year);
+      if (yr) {
+        const rg = { code: item.region, companies: [] };
+        yr.regions.push(rg);
+        regionMap.set(`${item.year}:${item.region}`, rg);
+      }
+    } else if (item.region !== null && item.company !== null) {
+      const rg = regionMap.get(`${item.year}:${item.region}`);
+      if (rg) {
+        rg.companies.push({ code: item.company, names: item.companyNames ?? [] });
+      }
+    }
+  }
+
+  cachedFilters = { registrySnapshotDate: meta.registrySnapshotDate, years: yearList };
+  return cachedFilters;
 }
 
 export async function getMedicalDeviceProfile(input: Readonly<{
@@ -559,9 +979,11 @@ export async function getMedicalDeviceProfile(input: Readonly<{
   const type = optionalString(input.type, "tipo", /^[12]$/) as "1" | "2" | null;
   const number = optionalString(input.number, "numero", DEVICE_NUMBER);
   if (type === null || number === null) throw new MedicalDeviceQueryError("tipo e numero sono obbligatori.");
-  const ref = "dm-" + createHash("sha256").update(`${type}\0${number}`).digest("hex").slice(0, 20);
+  const ref = resolveDeviceRef(type, number);
   assertSignal(input.signal);
-  const device = (await loadDetails(meta, ref.slice(3, 5), input.signal)).find((candidate) => candidate.ref === ref);
+  const cachedProfile = getLru(deviceProfileCache, ref);
+  if (cachedProfile) return cachedProfile;
+  const device = await loadSingleDeviceDetail(meta, ref, input.signal);
   if (!device) throw new MedicalDeviceQueryError("Dispositivo non presente nei dati di spesa pubblicati.");
   const years = new Map<number, {
     rows: number;
@@ -590,13 +1012,13 @@ export async function getMedicalDeviceProfile(input: Readonly<{
     annual.regions.set(fact.region, region);
     years.set(fact.year, annual);
   }
-  const deviceSummary = {
+  const deviceSummary: DeviceSummary = {
     schemaVersion: device.schemaVersion, ref: device.ref, type: device.type, number: device.number,
     registryRecordId: device.registryRecordId, name: device.name, catalog: device.catalog,
     manufacturer: device.manufacturer, role: device.role, classification: device.classification,
     classificationLabel: device.classificationLabel,
-  } as const;
-  return {
+  };
+  const profile: MedicalDeviceProfileResult = {
     device: deviceSummary,
     registrySnapshotDate: meta.registrySnapshotDate,
     sourceSpecSha256: meta.sourceSpecSha256,
@@ -612,7 +1034,9 @@ export async function getMedicalDeviceProfile(input: Readonly<{
         })).sort((left, right) => left.code.localeCompare(right.code)),
       })).sort((left, right) => left.code.localeCompare(right.code)),
     })),
-  } as const;
+  };
+  setLru(deviceProfileCache, ref, profile, MAX_DEVICE_DETAIL_CACHE);
+  return profile;
 }
 
 function validateAggregate(value: unknown): MedicalDeviceAggregate {
@@ -675,7 +1099,7 @@ export async function aggregateMedicalDeviceSpending(input: Readonly<{
   assertSignal(input.signal);
   const rows = dimension === "territory" ? payload.territories : dimension === "classification" ? payload.classifications : payload.manufacturers;
   const filter = { dimension, scope: selected.key };
-  const hash = filterHash(filter);
+  const hash = filterHashSorted(JSON.stringify(filter));
   const start = pageStart(input.cursor, hash, meta);
   if (start > rows.length) throw new MedicalDeviceQueryError("cursor oltre i risultati disponibili.");
   const size = limit(input.limit);
@@ -767,33 +1191,43 @@ export async function listMedicalDeviceAggregateFacts(input: Readonly<{
 
 function validateFact(value: unknown): MedicalDeviceFact {
   const row = value as Record<string, unknown>;
-  if (!row || typeof row !== "object" || !["matched", "not_found"].includes(String(row.joinStatus))) throw new Error("Fatto dispositivo non valido");
+  if (!row || typeof row !== "object" || (row.joinStatus !== "matched" && row.joinStatus !== "not_found")) {
+    throw new Error("Fatto dispositivo non valido");
+  }
   return { datasetId: text(row.datasetId, "fact.datasetId", 100)!, sourceRow: integer(row.sourceRow, "fact.sourceRow"),
     year: integer(row.year, "fact.year"), region: text(row.region, "fact.region", 20)!, company: text(row.company, "fact.company", 40)!,
     companyName: text(row.companyName, "fact.companyName", 500)!, sourceClassification: text(row.sourceClassification, "fact.sourceClassification", 100)!,
-    spending: money(row.spending, "fact.spending"), joinStatus: row.joinStatus as "matched" | "not_found" };
+    spending: money(row.spending, "fact.spending"), joinStatus: row.joinStatus };
 }
 
 async function loadDetails(meta: Meta, prefix: string, signal?: AbortSignal): Promise<readonly Detail[]> {
-  const cached = detailCache.get(prefix);
+  const cached = getLru(detailCache, prefix);
   if (cached) return cached;
   const block = meta.details.blocks[Number.parseInt(prefix, 16)];
-  const raw = await readBlock(meta.details, block, signal);
-  const rows = raw.toString("utf8").trimEnd().split("\n").filter(Boolean).map((line) => {
-    const value = record(JSON.parse(line), "detail");
-    const base = validateSearchCandidate({ ...value, searchKey: "", scopes: [], years: {} });
-    const role = value.role === null ? null : value.role === "fabbricante" || value.role === "assemblatore" ? value.role : (() => { throw new Error("Ruolo non valido"); })();
-    return { schemaVersion: 1, ref: base.ref, type: base.type, number: base.number,
-      registryRecordId: text(value.registryRecordId, "registryRecordId", 64, true), name: text(value.name, "name", 2000, true),
-      catalog: text(value.catalog, "catalog", 1000, true), manufacturer: text(value.manufacturer, "manufacturer", 1000, true), role,
-      classification: text(value.classification, "classification", 100, true), classificationLabel: text(value.classificationLabel, "classificationLabel", 2000, true),
-      facts: Array.isArray(value.facts) ? value.facts.map(validateFact) : (() => { throw new Error("Fatti dettaglio non validi"); })() } satisfies Detail;
-  });
-  if (rows.length !== block.records || rows.reduce((sum, row) => sum + row.facts.length, 0) !== block.facts) {
+  let raw = getLru(rawDetailBlockCache, prefix);
+  const loadedFresh = !raw;
+  if (!raw) {
+    raw = await readBlock(meta.details, block, signal);
+  }
+  const rows: Detail[] = [];
+  let totalFacts = 0;
+  let pos = 0;
+  const rawLen = raw.length;
+  while (pos < rawLen) {
+    let nl = raw.indexOf(10, pos);
+    if (nl < 0) nl = rawLen;
+    if (nl > pos) {
+      const detail = validateDetailLineObject(JSON.parse(raw.toString("utf8", pos, nl)));
+      totalFacts += detail.facts.length;
+      rows.push(detail);
+    }
+    pos = nl + 1;
+  }
+  if (rows.length !== block.records || totalFacts !== block.facts) {
     throw new Error("Conteggio del blocco di dettaglio divergente");
   }
-  if (detailCache.size >= CACHE_BLOCKS) detailCache.delete(detailCache.keys().next().value!);
-  detailCache.set(prefix, rows);
+  if (loadedFresh) setLru(rawDetailBlockCache, prefix, raw, CACHE_BLOCKS);
+  setLru(detailCache, prefix, rows, CACHE_BLOCKS);
   return rows;
 }
 
@@ -811,19 +1245,28 @@ export async function listMedicalDeviceFacts(input: Readonly<{
   const company = optionalString(input.company, "azienda", /^\d+$/);
   if (region !== null && year === null) throw new MedicalDeviceQueryError("regione richiede anno.");
   if (company !== null && region === null) throw new MedicalDeviceQueryError("azienda richiede regione.");
-  const ref = "dm-" + createHash("sha256").update(`${type}\0${number}`).digest("hex").slice(0, 20);
+  const ref = resolveDeviceRef(type, number);
   assertSignal(input.signal);
-  const device = (await loadDetails(meta, ref.slice(3, 5), input.signal)).find((candidate) => candidate.ref === ref);
+  const device = await loadSingleDeviceDetail(meta, ref, input.signal);
   if (!device) throw new MedicalDeviceQueryError("Dispositivo non presente nei dati di spesa pubblicati.");
-  const facts = device.facts.filter((fact) => (year === null || fact.year === year)
-    && (region === null || fact.region === region) && (company === null || fact.company === company));
+  const facts = year === null && region === null && company === null
+    ? device.facts
+    : device.facts.filter((fact) => (year === null || fact.year === year)
+      && (region === null || fact.region === region) && (company === null || fact.company === company));
   const filter = { company, number, region, type, year };
-  const hash = filterHash(filter);
+  const hash = filterHashSorted(JSON.stringify(filter));
   const start = pageStart(input.cursor, hash, meta);
   if (start > facts.length) throw new MedicalDeviceQueryError("cursor oltre i risultati disponibili.");
   const size = limit(input.limit);
-  const rows = facts.slice(start, start + size).map((fact) => ({ ...fact,
-    catalog: { datasetId: fact.datasetId, sourceRow: fact.sourceRow, href: catalogHref(fact.datasetId, number) } }));
+  const pageEnd = Math.min(start + size, facts.length);
+  const rows = new Array(pageEnd - start);
+  for (let i = start; i < pageEnd; i += 1) {
+    const fact = facts[i];
+    rows[i - start] = {
+      ...fact,
+      catalog: { datasetId: fact.datasetId, sourceRow: fact.sourceRow, href: catalogHref(fact.datasetId, number) },
+    };
+  }
   const deviceSummary = {
     schemaVersion: device.schemaVersion,
     ref: device.ref,

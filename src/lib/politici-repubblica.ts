@@ -1,27 +1,31 @@
-import attendanceJson from "@/data/generated/camera-partecipazione-voto.json";
-import attiVotiJson from "@/data/generated/camera-atti-voti-xix.json";
-import senatoAttiVotiJson from "@/data/generated/senato-atti-voti-xix.json";
-import cameraJson from "@/data/generated/politici-camera-xix.json";
-import mandatiJson from "@/data/generated/parlamento-mandati-xix.json";
-import governmentJson from "@/data/generated/governo-meloni.json";
-import presidentJson from "@/data/generated/presidente-repubblica.json";
-import portraitsJson from "@/data/generated/ritratti-liberi.json";
-import senateJson from "@/data/generated/politici-senato-xix.json";
+import { join } from "node:path";
+import { readCachedJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import {
   parseCameraAttiVotiSnapshot,
   type CameraAct,
+  type CameraAttiVotiSnapshot,
 } from "@/lib/data/camera-atti-voti-contract";
 import {
   parseSenatoAttiVotiSnapshot,
   type SenatoAct,
+  type SenatoAttiVotiSnapshot,
 } from "@/lib/data/senato-atti-voti-contract";
 import {
   parseCameraPartecipazioneVotoSnapshot,
   type CameraPartecipazioneDeputy,
+  type CameraPartecipazioneVotoSnapshot,
 } from "@/lib/data/camera-partecipazione-voto-contract";
-import { parseGovernoSnapshot, type GovernoPerson } from "@/lib/data/governo-meloni-contract";
-import { parseParlamentoMandatiSnapshot, type ParlamentoMandatiMember } from "@/lib/data/parlamento-mandati-contract";
-import { parsePoliticiCameraSnapshot, type CameraDeputy } from "@/lib/data/politici-camera-contract";
+import { parseGovernoSnapshot, type GovernoPerson, type GovernoSnapshot } from "@/lib/data/governo-meloni-contract";
+import {
+  parseParlamentoMandatiSnapshot,
+  type ParlamentoMandatiMember,
+  type ParlamentoMandatiSnapshot,
+} from "@/lib/data/parlamento-mandati-contract";
+import {
+  parsePoliticiCameraSnapshot,
+  type CameraDeputy,
+  type PoliticiCameraSnapshot,
+} from "@/lib/data/politici-camera-contract";
 import {
   parsePoliticiRepubblicaGraph,
   type ChamberId,
@@ -29,7 +33,12 @@ import {
   type RepublicPerson,
   type RoleKind,
 } from "@/lib/data/politici-repubblica-contract";
-import { parsePoliticiSenatoSnapshot, senatoGroupSegments, type SenatoSenator } from "@/lib/data/politici-senato-contract";
+import {
+  parsePoliticiSenatoSnapshot,
+  senatoGroupSegments,
+  type PoliticiSenatoSnapshot,
+  type SenatoSenator,
+} from "@/lib/data/politici-senato-contract";
 import {
   formationDates,
   groupChangeCount,
@@ -45,8 +54,14 @@ import {
   type TimelineGroupName,
   type TimelineSegment,
 } from "@/lib/politici-group-timeline";
-import { parsePresidenteRepubblicaSnapshot } from "@/lib/data/presidente-repubblica-contract";
-import { parseRitrattiLiberiSnapshot } from "@/lib/data/ritratti-liberi-contract";
+import {
+  parsePresidenteRepubblicaSnapshot,
+  type PresidenteRepubblicaSnapshot,
+} from "@/lib/data/presidente-repubblica-contract";
+import {
+  parseRitrattiLiberiSnapshot,
+  type RitrattiLiberiSnapshot,
+} from "@/lib/data/ritratti-liberi-contract";
 import {
   buildEducationDistribution,
   classifyEducation,
@@ -54,30 +69,113 @@ import {
   type EducationDistribution,
 } from "@/lib/politici-education";
 
-const camera = parsePoliticiCameraSnapshot(cameraJson);
-const senate = parsePoliticiSenatoSnapshot(senateJson);
-const government = parseGovernoSnapshot(governmentJson);
-const president = parsePresidenteRepubblicaSnapshot(presidentJson);
-const freePortraits = parseRitrattiLiberiSnapshot(portraitsJson);
-const cameraAttendance = parseCameraPartecipazioneVotoSnapshot(attendanceJson);
-const cameraAttiVoti = parseCameraAttiVotiSnapshot(attiVotiJson);
-const senatoAttiVoti = parseSenatoAttiVotiSnapshot(senatoAttiVotiJson);
-const mandati = parseParlamentoMandatiSnapshot(mandatiJson);
+const IT_COLLATOR = new Intl.Collator("it");
 
-const attendanceByNumericId = new Map(
-  cameraAttendance.deputies
-    .filter((row): row is CameraPartecipazioneDeputy & { numericId: string } => row.numericId !== null)
-    .map((row) => [row.numericId, row]),
-);
+function getCamera(): PoliticiCameraSnapshot {
+  return readCachedJsonSnapshot(
+    "politici-camera-xix",
+    join(process.cwd(), "src/data/generated/politici-camera-xix.json"),
+    4 * 1024 * 1024,
+    parsePoliticiCameraSnapshot,
+  );
+}
+
+function getSenate(): PoliticiSenatoSnapshot {
+  return readCachedJsonSnapshot(
+    "politici-senato-xix",
+    join(process.cwd(), "src/data/generated/politici-senato-xix.json"),
+    4 * 1024 * 1024,
+    parsePoliticiSenatoSnapshot,
+  );
+}
+
+function getGovernment(): GovernoSnapshot {
+  return readCachedJsonSnapshot(
+    "governo-meloni",
+    join(process.cwd(), "src/data/generated/governo-meloni.json"),
+    2 * 1024 * 1024,
+    parseGovernoSnapshot,
+  );
+}
+
+function getPresident(): PresidenteRepubblicaSnapshot {
+  return readCachedJsonSnapshot(
+    "presidente-repubblica",
+    join(process.cwd(), "src/data/generated/presidente-repubblica.json"),
+    512 * 1024,
+    parsePresidenteRepubblicaSnapshot,
+  );
+}
+
+function getFreePortraits(): RitrattiLiberiSnapshot {
+  return readCachedJsonSnapshot(
+    "ritratti-liberi",
+    join(process.cwd(), "src/data/generated/ritratti-liberi.json"),
+    512 * 1024,
+    parseRitrattiLiberiSnapshot,
+  );
+}
+
+function getCameraAttendance(): CameraPartecipazioneVotoSnapshot {
+  return readCachedJsonSnapshot(
+    "camera-partecipazione-voto",
+    join(process.cwd(), "src/data/generated/camera-partecipazione-voto.json"),
+    4 * 1024 * 1024,
+    parseCameraPartecipazioneVotoSnapshot,
+  );
+}
+
+function getCameraAttiVoti(): CameraAttiVotiSnapshot {
+  return readCachedJsonSnapshot(
+    "camera-atti-voti-xix",
+    join(process.cwd(), "src/data/generated/camera-atti-voti-xix.json"),
+    16 * 1024 * 1024,
+    parseCameraAttiVotiSnapshot,
+  );
+}
+
+function getSenatoAttiVoti(): SenatoAttiVotiSnapshot {
+  return readCachedJsonSnapshot(
+    "senato-atti-voti-xix",
+    join(process.cwd(), "src/data/generated/senato-atti-voti-xix.json"),
+    16 * 1024 * 1024,
+    parseSenatoAttiVotiSnapshot,
+  );
+}
+
+function getMandati(): ParlamentoMandatiSnapshot {
+  return readCachedJsonSnapshot(
+    "parlamento-mandati-xix",
+    join(process.cwd(), "src/data/generated/parlamento-mandati-xix.json"),
+    4 * 1024 * 1024,
+    parseParlamentoMandatiSnapshot,
+  );
+}
+
+let cachedAttendanceByNumericId: Map<string, CameraPartecipazioneDeputy & { numericId: string }> | null = null;
+function getAttendanceByNumericId() {
+  if (cachedAttendanceByNumericId) return cachedAttendanceByNumericId;
+  const map = new Map<string, CameraPartecipazioneDeputy & { numericId: string }>();
+  for (const row of getCameraAttendance().deputies) {
+    if (row.numericId !== null) map.set(row.numericId, row as CameraPartecipazioneDeputy & { numericId: string });
+  }
+  cachedAttendanceByNumericId = map;
+  return map;
+}
 
 /**
  * Portraits of the government members who never sat in Parliament: the
  * institutional archives publish none, so a free-licensed file takes their place
  * and carries its own attribution.
  */
-const freePortraitByPersona = new Map(
-  freePortraits.portraits.map((portrait) => [portrait.personaId, portrait]),
-);
+let cachedFreePortraitByPersona: Map<string, RitrattiLiberiSnapshot["portraits"][number]> | null = null;
+function getFreePortraitByPersona() {
+  if (cachedFreePortraitByPersona) return cachedFreePortraitByPersona;
+  cachedFreePortraitByPersona = new Map(
+    getFreePortraits().portraits.map((portrait) => [portrait.personaId, portrait]),
+  );
+  return cachedFreePortraitByPersona;
+}
 
 /** A published dataset cannot be joined on a guess: an unresolved join must stop the build. */
 class GraphError extends Error {}
@@ -86,14 +184,19 @@ function require(condition: boolean, message: string): void {
   if (!condition) throw new GraphError(message);
 }
 
-const mandatiByMemberId = new Map(mandati.members.map((member) => [member.id, member]));
+let cachedMandatiByMemberId: Map<string, ParlamentoMandatiMember> | null = null;
+function getMandatiByMemberId() {
+  if (cachedMandatiByMemberId) return cachedMandatiByMemberId;
+  cachedMandatiByMemberId = new Map(getMandati().members.map((member) => [member.id, member]));
+  return cachedMandatiByMemberId;
+}
 
 /** Graph ids are `dep-<numericId>` and `sen-s<id>`; the mandates snapshot keeps each chamber's own id. */
 function mandatiFor(personId: string): ParlamentoMandatiMember | null {
   const memberId = personId.startsWith("dep-") ? `d${personId.slice(4)}_19`
     : personId.startsWith("sen-") ? personId.slice(4) : null;
   if (memberId === null) return null;
-  const member = mandatiByMemberId.get(memberId);
+  const member = getMandatiByMemberId().get(memberId);
   require(member !== undefined, `mandati parlamentari assenti per ${personId}`);
   return member!;
 }
@@ -114,28 +217,58 @@ function mixedGroupId(groups: ReadonlyArray<{ id: string; label: string; }>, cha
   return mixed[0]!.id;
 }
 
-const cameraMembershipsByDeputy = Map.groupBy(camera.groupMemberships, (membership) => membership.deputyId);
-const senatoMembershipsBySenator = Map.groupBy(senate.groupMemberships, (membership) => membership.senatorId);
-const senatoNamesByGroup = Map.groupBy(senate.groupNames, (name) => name.groupId);
-const cameraGroupById = new Map(camera.groups.map((group) => [group.id, group]));
+let cachedCameraMembershipsByDeputy: Map<string, PoliticiCameraSnapshot["groupMemberships"]> | null = null;
+function getCameraMembershipsByDeputy() {
+  if (cachedCameraMembershipsByDeputy) return cachedCameraMembershipsByDeputy;
+  cachedCameraMembershipsByDeputy = Map.groupBy(getCamera().groupMemberships, (membership) => membership.deputyId);
+  return cachedCameraMembershipsByDeputy;
+}
 
-const cameraHistoryContext: GroupHistoryContext = {
-  mixedGroupId: mixedGroupId(camera.groups, "Camera"),
-  formationDateByGroup: formationDates(camera.groupMemberships),
-  labelsDuring: (groupId) => {
-    const group = cameraGroupById.get(groupId);
-    return group ? [cameraGroupLabel(group)] : [];
-  },
-};
+let cachedSenatoMembershipsBySenator: Map<string, PoliticiSenatoSnapshot["groupMemberships"]> | null = null;
+function getSenatoMembershipsBySenator() {
+  if (cachedSenatoMembershipsBySenator) return cachedSenatoMembershipsBySenator;
+  cachedSenatoMembershipsBySenator = Map.groupBy(getSenate().groupMemberships, (membership) => membership.senatorId);
+  return cachedSenatoMembershipsBySenator;
+}
 
-const senatoHistoryContext: GroupHistoryContext = {
-  mixedGroupId: mixedGroupId(senate.groups, "Senato"),
-  formationDateByGroup: formationDates(senate.groupMemberships),
-  labelsDuring: (groupId, startDate, endDate) => (senatoNamesByGroup.get(groupId) ?? [])
-    .filter((name) => (endDate === null || name.startDate <= endDate) && (name.endDate === null || startDate <= name.endDate))
-    .sort((left, right) => left.startDate.localeCompare(right.startDate))
-    .map((name) => name.label),
-};
+let cachedSenatoNamesByGroup: Map<string, PoliticiSenatoSnapshot["groupNames"]> | null = null;
+function getSenatoNamesByGroup() {
+  if (cachedSenatoNamesByGroup) return cachedSenatoNamesByGroup;
+  cachedSenatoNamesByGroup = Map.groupBy(getSenate().groupNames, (name) => name.groupId);
+  return cachedSenatoNamesByGroup;
+}
+
+let cachedCameraHistoryContext: GroupHistoryContext | null = null;
+function getCameraHistoryContext(): GroupHistoryContext {
+  if (cachedCameraHistoryContext) return cachedCameraHistoryContext;
+  const camera = getCamera();
+  const cameraGroupById = new Map(camera.groups.map((group) => [group.id, group]));
+  cachedCameraHistoryContext = {
+    mixedGroupId: mixedGroupId(camera.groups, "Camera"),
+    formationDateByGroup: formationDates(camera.groupMemberships),
+    labelsDuring: (groupId) => {
+      const group = cameraGroupById.get(groupId);
+      return group ? [cameraGroupLabel(group)] : [];
+    },
+  };
+  return cachedCameraHistoryContext;
+}
+
+let cachedSenatoHistoryContext: GroupHistoryContext | null = null;
+function getSenatoHistoryContext(): GroupHistoryContext {
+  if (cachedSenatoHistoryContext) return cachedSenatoHistoryContext;
+  const senate = getSenate();
+  const senatoNamesByGroup = getSenatoNamesByGroup();
+  cachedSenatoHistoryContext = {
+    mixedGroupId: mixedGroupId(senate.groups, "Senato"),
+    formationDateByGroup: formationDates(senate.groupMemberships),
+    labelsDuring: (groupId, startDate, endDate) => (senatoNamesByGroup.get(groupId) ?? [])
+      .filter((name) => (endDate === null || name.startDate <= endDate) && (name.endDate === null || startDate <= name.endDate))
+      .sort((left, right) => left.startDate.localeCompare(right.startDate))
+      .map((name) => name.label),
+  };
+  return cachedSenatoHistoryContext;
+}
 
 /** Camera end dates are exclusive: a row that ends the day the next row of the same group starts continues it. */
 function cameraGroupSegments(rows: readonly GroupSegment[]): GroupSegment[] {
@@ -154,14 +287,14 @@ function cameraGroupSegments(rows: readonly GroupSegment[]): GroupSegment[] {
 /** Graph ids are `dep-<numericId>` and `sen-s<id>`; each snapshot keys memberships on its own id. */
 function groupHistoryFor(personId: string): { chamber: ChamberId; entries: GroupHistoryEntry[]; } | null {
   if (personId.startsWith("dep-")) {
-    const rows = cameraMembershipsByDeputy.get(`d${personId.slice(4)}_19`) ?? [];
+    const rows = getCameraMembershipsByDeputy().get(`d${personId.slice(4)}_19`) ?? [];
     require(rows.length > 0, `adesioni ai gruppi assenti per ${personId}`);
-    return { chamber: "camera", entries: groupHistoryEntries(cameraGroupSegments(rows), cameraHistoryContext) };
+    return { chamber: "camera", entries: groupHistoryEntries(cameraGroupSegments(rows), getCameraHistoryContext()) };
   }
   if (personId.startsWith("sen-s")) {
-    const rows = senatoMembershipsBySenator.get(personId.slice(5)) ?? [];
+    const rows = getSenatoMembershipsBySenator().get(personId.slice(5)) ?? [];
     require(rows.length > 0, `adesioni ai gruppi assenti per ${personId}`);
-    return { chamber: "senato", entries: groupHistoryEntries(senatoGroupSegments(rows), senatoHistoryContext) };
+    return { chamber: "senato", entries: groupHistoryEntries(senatoGroupSegments(rows), getSenatoHistoryContext()) };
   }
   return null;
 }
@@ -317,17 +450,21 @@ const ACRONYMS = new Set([
 /** A vowel closed by an apostrophe is an accent the official label dropped. */
 const APOSTROPHE_ACCENT: Record<string, string> = { a: "à", e: "è", i: "ì", o: "ò", u: "ù" };
 
+const humanizeOrganCache = new Map<string, string>();
+
 /**
  * Official labels of organs and offices arrive in capitals with the accents
  * written as apostrophes. Title case keeps the proper nouns they contain
  * ("David Rossi", "Moby Prince") readable, which sentence case would flatten.
  */
 function humanizeOrgan(value: string): string {
+  const cachedValue = humanizeOrganCache.get(value);
+  if (cachedValue !== undefined) return cachedValue;
   const restored = value.replaceAll(/([AEIOU])'(?=\s|$|[,.;:)»"])/gu, (_, vowel: string) =>
     APOSTROPHE_ACCENT[vowel.toLocaleLowerCase("it-IT")]!.toLocaleUpperCase("it-IT"),
   );
   let first = true;
-  return restored
+  const result = restored
     .toLocaleLowerCase("it-IT")
     .split(/(\s+|[(«"])/u)
     .map((token) => {
@@ -346,6 +483,8 @@ function humanizeOrgan(value: string): string {
         .join("-");
     })
     .join("");
+  humanizeOrganCache.set(value, result);
+  return result;
 }
 
 function humanizeWord(token: string, opening: boolean): string {
@@ -379,11 +518,16 @@ function governmentJoin(): {
   bySenatorId: Map<string, GovernoPerson>;
   unmatched: GovernoPerson[];
 } {
+  const camera = getCamera();
+  const senate = getSenate();
+  const government = getGovernment();
   const deputyByNumericId = new Map(camera.deputies.map((deputy) => [deputy.numericId, deputy]));
   const senatorsByName = new Map<string, SenatoSenator[]>();
   for (const senator of senate.senators) {
     const key = normalizeName(senator.displayName);
-    senatorsByName.set(key, [...(senatorsByName.get(key) ?? []), senator]);
+    const list = senatorsByName.get(key);
+    if (list) list.push(senator);
+    else senatorsByName.set(key, [senator]);
   }
 
   const byDeputyNumericId = new Map<string, GovernoPerson>();
@@ -407,10 +551,12 @@ function governmentJoin(): {
     if (!senator) {
       // governo.it and the Camera register the legal name; the Senate may publish a
       // longer surname. Accept it only with an identical first name and a unique hit.
+      const memberFirst = normalizeName(member.firstName);
+      const memberLastPrefix = `${normalizeName(member.lastName)} `;
       const prefixed = senate.senators.filter(
         (candidate) =>
-          normalizeName(candidate.firstName) === normalizeName(member.firstName)
-          && normalizeName(candidate.lastName).startsWith(`${normalizeName(member.lastName)} `),
+          normalizeName(candidate.firstName) === memberFirst
+          && normalizeName(candidate.lastName).startsWith(memberLastPrefix),
       );
       require(prefixed.length <= 1, `cognome esteso ambiguo in Senato: ${member.displayName}`);
       senator = prefixed[0] ?? null;
@@ -429,10 +575,23 @@ function governmentJoin(): {
 // Roles
 // --------------------------------------------------------------------------- //
 
-const departmentById = new Map(government.departments.map((department) => [department.id, department]));
-const appointmentById = new Map(government.appointments.map((appointment) => [appointment.id, appointment]));
+let cachedDepartmentById: Map<string, GovernoSnapshot["departments"][number]> | null = null;
+function getDepartmentById() {
+  if (cachedDepartmentById) return cachedDepartmentById;
+  cachedDepartmentById = new Map(getGovernment().departments.map((department) => [department.id, department]));
+  return cachedDepartmentById;
+}
+
+let cachedAppointmentById: Map<string, GovernoSnapshot["appointments"][number]> | null = null;
+function getAppointmentById() {
+  if (cachedAppointmentById) return cachedAppointmentById;
+  cachedAppointmentById = new Map(getGovernment().appointments.map((appointment) => [appointment.id, appointment]));
+  return cachedAppointmentById;
+}
 
 function governmentRoles(member: GovernoPerson): RepublicPerson["roles"] {
+  const appointmentById = getAppointmentById();
+  const departmentById = getDepartmentById();
   return member.appointmentIds.map((appointmentId) => {
     const appointment = appointmentById.get(appointmentId);
     require(appointment !== undefined, `incarico di governo sconosciuto: ${appointmentId}`);
@@ -465,9 +624,18 @@ function chamberRoleLabel(chamber: ChamberId, senator: SenatoSenator | null, dep
 // --------------------------------------------------------------------------- //
 
 let cached: PoliticiRepubblicaGraph | null = null;
+let cachedPersonById: Map<string, RepublicPerson> | null = null;
 
 export function getRepubblicaGraph(): PoliticiRepubblicaGraph {
   if (cached) return cached;
+
+  const camera = getCamera();
+  const senate = getSenate();
+  const government = getGovernment();
+  const president = getPresident();
+  const freePortraits = getFreePortraits();
+  const appointmentById = getAppointmentById();
+  const freePortraitByPersona = getFreePortraitByPersona();
 
   const cameraSource = {
     label: camera.source.title,
@@ -554,6 +722,7 @@ export function getRepubblicaGraph(): PoliticiRepubblicaGraph {
       .map((candidate) => candidate.id)
       .sort();
   }
+  const groupById = new Map(groups.map((group) => [group.id, group]));
 
   const drafts: Draft[] = [];
 
@@ -602,7 +771,7 @@ export function getRepubblicaGraph(): PoliticiRepubblicaGraph {
   // ----- Camera ----------------------------------------------------------- //
   const organById = new Map(camera.organs.map((organ) => [organ.id, organ]));
   for (const deputy of camera.deputies) {
-    const group = groups.find((candidate) => candidate.id === `camera-${deputy.groupId}`);
+    const group = groupById.get(`camera-${deputy.groupId}`);
     require(group !== undefined, `gruppo Camera sconosciuto: ${deputy.groupId}`);
     const member = join.byDeputyNumericId.get(deputy.numericId) ?? null;
     const base = chamberRoleLabel("camera", null, deputy);
@@ -668,7 +837,7 @@ export function getRepubblicaGraph(): PoliticiRepubblicaGraph {
 
   // ----- Senato ----------------------------------------------------------- //
   for (const senator of senate.senators) {
-    const group = groups.find((candidate) => candidate.id === `senato-${senator.groupId}`);
+    const group = groupById.get(`senato-${senator.groupId}`);
     require(group !== undefined, `gruppo Senato sconosciuto: ${senator.groupId}`);
     const member = join.bySenatorId.get(senator.id) ?? null;
     const base = chamberRoleLabel("senato", senator, null);
@@ -794,7 +963,7 @@ export function getRepubblicaGraph(): PoliticiRepubblicaGraph {
         ),
       };
     })
-    .sort((a, b) => a.tier - b.tier || b.weight - a.weight || a.sortKey.localeCompare(b.sortKey, "it"));
+    .sort((a, b) => a.tier - b.tier || b.weight - a.weight || IT_COLLATOR.compare(a.sortKey, b.sortKey));
 
   for (const group of groups) {
     const leader = people.find((person) => person.groupId === group.id && person.isGroupLeader);
@@ -1001,7 +1170,7 @@ export function getRepubblicaGraph(): PoliticiRepubblicaGraph {
         chamberIds: [...entry.chambers].sort(),
       };
     })
-    .sort((a, b) => b.memberCount - a.memberCount || a.label.localeCompare(b.label, "it"));
+    .sort((a, b) => b.memberCount - a.memberCount || IT_COLLATOR.compare(a.label, b.label));
 
   const withoutPhoto = people.filter((person) => person.photoUrl === null);
 
@@ -1055,11 +1224,13 @@ export function getRepubblicaGraph(): PoliticiRepubblicaGraph {
     sources: [cameraSource, senateSource, governmentSource, presidentSource, portraitsSource],
   });
 
+  cachedPersonById = new Map(cached.people.map((person) => [person.id, person]));
   return cached;
 }
 
 export function findRepublicPerson(id: string): RepublicPerson | null {
-  return getRepubblicaGraph().people.find((person) => person.id === id) ?? null;
+  getRepubblicaGraph();
+  return cachedPersonById?.get(id) ?? null;
 }
 
 // --------------------------------------------------------------------------- //
@@ -1272,8 +1443,8 @@ function profileGroupHistory(person: RepublicPerson): RepublicGroupHistory | nul
       entries,
       changes: groupChangeCount(history.entries),
       sourceLabel: "Camera dei deputati — dati.camera.it, SPARQL ufficiale",
-      sourceUrl: camera.source.landingUrl,
-      observedDate: camera.source.groupMembershipsAcquiredAt.slice(0, 10),
+      sourceUrl: getCamera().source.landingUrl,
+      observedDate: getCamera().source.groupMembershipsAcquiredAt.slice(0, 10),
       caveat: `${GROUP_HISTORY_CAVEAT} Alla Camera la data finale di un'adesione coincide con l'inizio della successiva.`,
     }
     : {
@@ -1281,11 +1452,13 @@ function profileGroupHistory(person: RepublicPerson): RepublicGroupHistory | nul
       entries,
       changes: groupChangeCount(history.entries),
       sourceLabel: "Senato della Repubblica — dati.senato.it, SPARQL ufficiale",
-      sourceUrl: senate.source.groupsLandingUrl,
-      observedDate: senate.source.groupHistory.observedDate,
+      sourceUrl: getSenate().source.groupsLandingUrl,
+      observedDate: getSenate().source.groupHistory.observedDate,
       caveat: `${GROUP_HISTORY_CAVEAT} Al Senato le righe dello stesso gruppo per incarichi diversi sono unite in un solo periodo.`,
     };
 }
+
+let cachedGroupTimeline: GroupTimeline | null = null;
 
 /**
  * Group composition over the XIX (#556), for the hemicycle's time slider. Served
@@ -1293,6 +1466,12 @@ function profileGroupHistory(person: RepublicPerson): RepublicGroupHistory | nul
  * does not grow. Segment ends become exclusive (`until`) for both chambers.
  */
 export function getRepubblicaGroupTimeline(): GroupTimeline {
+  if (cachedGroupTimeline) return cachedGroupTimeline;
+  const camera = getCamera();
+  const senate = getSenate();
+  const cameraMembershipsByDeputy = getCameraMembershipsByDeputy();
+  const senatoMembershipsBySenator = getSenatoMembershipsBySenator();
+  const senatoNamesByGroup = getSenatoNamesByGroup();
   const graph = getRepubblicaGraph();
   const sitting = new Set(graph.people.map((person) => person.id));
   const legislatureStart = graph.legislature.startDate;
@@ -1360,7 +1539,8 @@ export function getRepubblicaGroupTimeline(): GroupTimeline {
     return { personId: person.id, since: since! };
   }).sort((left, right) => left.personId.localeCompare(right.personId));
 
-  return { camera: cameraTimeline, senato: senatoTimeline, government: { members: governmentMembers } };
+  cachedGroupTimeline = { camera: cameraTimeline, senato: senatoTimeline, government: { members: governmentMembers } };
+  return cachedGroupTimeline;
 }
 
 export type RepublicParliamentaryTerms = {
@@ -1378,6 +1558,7 @@ export type RepublicParliamentaryTerms = {
 function profileParliamentaryTerms(person: RepublicPerson): RepublicParliamentaryTerms | null {
   const member = mandatiFor(person.id);
   if (member === null) return null;
+  const mandati = getMandati();
   const source = mandati.source[member.chamber];
   return {
     chamber: member.chamber,
@@ -1395,8 +1576,9 @@ function profileParliamentaryTerms(person: RepublicPerson): RepublicParliamentar
 function profileAttendanceFor(person: RepublicPerson): RepublicVoteAttendance | null {
   if (person.chamberId !== "camera" || !person.id.startsWith("dep-")) return null;
   const numericId = person.id.slice("dep-".length);
-  const row = attendanceByNumericId.get(numericId);
+  const row = getAttendanceByNumericId().get(numericId);
   if (!row) return null;
+  const cameraAttendance = getCameraAttendance();
   return {
     chamber: "camera",
     periodLabel: cameraAttendance.period.label,
@@ -1421,12 +1603,35 @@ function profileAttendanceFor(person: RepublicPerson): RepublicVoteAttendance | 
 // roster (Camera and Senato are never mixed in the same comparison)
 // --------------------------------------------------------------------------- //
 
-const cameraVoteById = new Map(cameraAttiVoti.finalVotes.map((vote) => [vote.id, vote]));
-const senatoVoteById = new Map(senatoAttiVoti.finalVotes.map((vote) => [vote.id, vote]));
-const deputyByNumericId = new Map(camera.deputies.map((deputy) => [deputy.numericId, deputy]));
-const senatorByNumericId = new Map(
-  senate.senators.map((senator) => [senator.uri.split("/").pop()!, senator]),
-);
+let cachedCameraVoteById: Map<string, CameraAttiVotiSnapshot["finalVotes"][number]> | null = null;
+function getCameraVoteById() {
+  if (cachedCameraVoteById) return cachedCameraVoteById;
+  cachedCameraVoteById = new Map(getCameraAttiVoti().finalVotes.map((vote) => [vote.id, vote]));
+  return cachedCameraVoteById;
+}
+
+let cachedSenatoVoteById: Map<string, SenatoAttiVotiSnapshot["finalVotes"][number]> | null = null;
+function getSenatoVoteById() {
+  if (cachedSenatoVoteById) return cachedSenatoVoteById;
+  cachedSenatoVoteById = new Map(getSenatoAttiVoti().finalVotes.map((vote) => [vote.id, vote]));
+  return cachedSenatoVoteById;
+}
+
+let cachedDeputyByNumericId: Map<string, CameraDeputy> | null = null;
+function getDeputyByNumericId() {
+  if (cachedDeputyByNumericId) return cachedDeputyByNumericId;
+  cachedDeputyByNumericId = new Map(getCamera().deputies.map((deputy) => [deputy.numericId, deputy]));
+  return cachedDeputyByNumericId;
+}
+
+let cachedSenatorByNumericId: Map<string, SenatoSenator> | null = null;
+function getSenatorByNumericId() {
+  if (cachedSenatorByNumericId) return cachedSenatorByNumericId;
+  cachedSenatorByNumericId = new Map(
+    getSenate().senators.map((senator) => [senator.uri.split("/").pop()!, senator]),
+  );
+  return cachedSenatorByNumericId;
+}
 
 function deputyNumericId(signerId: string): string {
   return signerId.replace(/^d/u, "").replace(/_19$/u, "");
@@ -1511,11 +1716,6 @@ function buildLegislativeIndex<A extends { coSignerIds: string[]; presentedDate:
   };
 }
 
-const senateRoster = senate.senators.map((senator) => ({
-  numericId: senator.uri.split("/").pop()!,
-  groupId: senator.groupId,
-}));
-
 let cameraLegislativeIndex: LegislativeIndex<CameraAct> | null = null;
 let senatoLegislativeIndex: LegislativeIndex<SenatoAct> | null = null;
 let cameraVotedActsByNumericId: Map<string, CameraAct[]> | null = null;
@@ -1523,8 +1723,8 @@ let senatoVotedActsByNumericId: Map<string, SenatoAct[]> | null = null;
 
 function getCameraLegislativeIndex(): LegislativeIndex<CameraAct> {
   cameraLegislativeIndex ??= buildLegislativeIndex(
-    cameraAttiVoti.acts,
-    camera.deputies.map((deputy) => ({ numericId: deputy.numericId, groupId: deputy.groupId })),
+    getCameraAttiVoti().acts,
+    getCamera().deputies.map((deputy) => ({ numericId: deputy.numericId, groupId: deputy.groupId })),
     (act) => act.proposer.kind === "deputy" ? act.proposer.deputyId : null,
     deputyNumericId,
     (act) => act.baseNumber,
@@ -1534,8 +1734,8 @@ function getCameraLegislativeIndex(): LegislativeIndex<CameraAct> {
 
 function getCameraVotedActsByNumericId(): Map<string, CameraAct[]> {
   cameraVotedActsByNumericId ??= buildVotedActsByNumericId(
-    cameraAttiVoti.acts,
-    cameraVoteById,
+    getCameraAttiVoti().acts,
+    getCameraVoteById(),
     (act) => act.baseNumber,
   );
   return cameraVotedActsByNumericId;
@@ -1575,8 +1775,11 @@ function buildVotedActsByNumericId<
 
 function getSenatoLegislativeIndex(): LegislativeIndex<SenatoAct> {
   senatoLegislativeIndex ??= buildLegislativeIndex(
-    senatoAttiVoti.acts,
-    senateRoster,
+    getSenatoAttiVoti().acts,
+    getSenate().senators.map((senator) => ({
+      numericId: senator.uri.split("/").pop()!,
+      groupId: senator.groupId,
+    })),
     (act) => act.firstSignerId,
     (signerId) => signerId,
     (act) => Number.parseInt(act.number.slice(2), 10),
@@ -1586,8 +1789,8 @@ function getSenatoLegislativeIndex(): LegislativeIndex<SenatoAct> {
 
 function getSenatoVotedActsByNumericId(): Map<string, SenatoAct[]> {
   senatoVotedActsByNumericId ??= buildVotedActsByNumericId(
-    senatoAttiVoti.acts,
-    senatoVoteById,
+    getSenatoAttiVoti().acts,
+    getSenatoVoteById(),
     (act) => Number.parseInt(act.number.slice(2), 10),
   );
   return senatoVotedActsByNumericId;
@@ -1598,6 +1801,8 @@ function cameraActSummary(
   role: "primo-firmatario" | "cofirmatario" | "votante",
   numericId: string,
 ): RepublicActSummary {
+  const deputyByNumericId = getDeputyByNumericId();
+  const cameraVoteById = getCameraVoteById();
   const proposer = act.proposer.kind === "government"
     ? { kind: "government" as const, label: act.proposer.label }
     : (() => {
@@ -1648,6 +1853,8 @@ function senatoActSummary(
   role: "primo-firmatario" | "cofirmatario" | "votante",
   numericId: string,
 ): RepublicActSummary {
+  const senatorByNumericId = getSenatorByNumericId();
+  const senatoVoteById = getSenatoVoteById();
   const firstSigner = act.firstSignerId ? senatorByNumericId.get(act.firstSignerId) : null;
   const government = act.initiativeKind === "government";
   return {
@@ -1743,11 +1950,19 @@ export function getRepubblicaLegislativeActs(
   return null;
 }
 
+let cachedLegislativeSources: {
+  camera: RepublicLegislativeSource;
+  senato: RepublicLegislativeSource;
+} | null = null;
+
 export function getRepubblicaLegislativeSources(): {
   camera: RepublicLegislativeSource;
   senato: RepublicLegislativeSource;
 } {
-  return {
+  if (cachedLegislativeSources) return cachedLegislativeSources;
+  const cameraAttiVoti = getCameraAttiVoti();
+  const senatoAttiVoti = getSenatoAttiVoti();
+  cachedLegislativeSources = {
     camera: {
       chamber: "camera",
       periodLabel: cameraAttiVoti.period.label,
@@ -1779,6 +1994,7 @@ export function getRepubblicaLegislativeSources(): {
       caveats: senatoAttiVoti.caveats,
     },
   };
+  return cachedLegislativeSources;
 }
 
 function profileLegislativeActivity(person: RepublicPerson): RepublicLegislativeActivity | null {
@@ -1793,12 +2009,12 @@ function profileLegislativeActivity(person: RepublicPerson): RepublicLegislative
   const coSigned = index.coActsByNumericId.get(numericId) ?? [];
   const rosterGroupId =
     chamber === "camera"
-      ? deputyByNumericId.get(numericId)?.groupId
-      : senatorByNumericId.get(numericId)?.groupId;
+      ? getDeputyByNumericId().get(numericId)?.groupId
+      : getSenatorByNumericId().get(numericId)?.groupId;
   require(rosterGroupId !== undefined, `${chamber}: persona assente dal roster: ${numericId}`);
   const outcomeClasses =
-    chamber === "camera" ? cameraAttiVoti.outcomeClasses : senatoAttiVoti.outcomeClasses;
-  const chamberSize = chamber === "camera" ? camera.deputies.length : senate.senators.length;
+    chamber === "camera" ? getCameraAttiVoti().outcomeClasses : getSenatoAttiVoti().outcomeClasses;
+  const chamberSize = chamber === "camera" ? getCamera().deputies.length : getSenate().senators.length;
 
   const byOutcome = new Map<string, { firstSigned: number; coSigned: number }>();
   let becameLaw = 0;
@@ -1860,7 +2076,10 @@ function firstTermOf(person: RepublicPerson): RepublicMapPerson["firstTerm"] {
   return member ? { chamber: member.firstTermInChamber, parliament: member.firstTermInParliament } : null;
 }
 
+let cachedMap: RepublicMap | null = null;
+
 export function getRepubblicaMap(): RepublicMap {
+  if (cachedMap) return cachedMap;
   const graph = getRepubblicaGraph();
   const educationPeople = graph.people.map((person) => ({
     profession: person.profession,
@@ -1868,7 +2087,7 @@ export function getRepubblicaMap(): RepublicMap {
     chamberId: person.chamberId,
     government: person.isGovernmentMember,
   }));
-  return {
+  cachedMap = {
     legislature: graph.legislature,
     updatedAt: graph.updatedAt,
     coverage: graph.coverage,
@@ -1926,9 +2145,13 @@ export function getRepubblicaMap(): RepublicMap {
       governo: buildEducationDistribution(educationPeople.filter((person) => person.government)),
     },
   };
+  return cachedMap;
 }
 
+let cachedProfiles: Record<string, RepublicProfile> | null = null;
+
 export function getRepubblicaProfiles(): Record<string, RepublicProfile> {
+  if (cachedProfiles) return cachedProfiles;
   const graph = getRepubblicaGraph();
   const entries = graph.people.map((person) => [
     person.id,
@@ -1959,5 +2182,7 @@ export function getRepubblicaProfiles(): Record<string, RepublicProfile> {
       groupHistory: profileGroupHistory(person),
     } satisfies RepublicProfile,
   ]);
-  return Object.fromEntries(entries);
+  const profiles: Record<string, RepublicProfile> = Object.fromEntries(entries);
+  cachedProfiles = profiles;
+  return profiles;
 }

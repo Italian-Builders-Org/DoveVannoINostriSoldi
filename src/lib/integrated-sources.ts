@@ -2,11 +2,26 @@ import "server-only";
 import { getIntegratedLoadState, IntegratedLoadOverloadedError, withIntegratedDatasetLoadSlot } from "@/lib/integrated-load-limiter";
 export { IntegratedLoadOverloadedError, withIntegratedDatasetLoadSlot } from "@/lib/integrated-load-limiter";
 
+import { closeSync, fstatSync, readSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { gunzip } from "node:zlib";
-import { ArtifactCache } from "@/lib/data/artifact-cache";
-import { openRegularFile } from "@/lib/safe-fs";
+import {
+  ArtifactCache,
+  isRegularFileIdentityUnchanged,
+  regularFileIdentityFromStats,
+  type RegularFileIdentity,
+} from "@/lib/data/artifact-cache";
+import {
+  compileDatasetChunkTemplate,
+  isCanonicalJsonSlice,
+  parseAllValidatedPublicRows,
+  parseValidatedPublicRowSlice,
+  streamParsePublicSourceCatalog,
+  streamValidateDatasetChunkText,
+  type DatasetChunkSchemaTemplate,
+} from "@/lib/integrated-canonical-index";
+import { openRegularFileSync } from "@/lib/safe-fs";
 import {
   assertArchiveReceipt,
   assertIntegratedDatasetChunk,
@@ -15,9 +30,13 @@ import {
   assertIntegratedReleaseProof,
   assertPublicSourceCatalog,
   canonicalJson,
+  containsUnsafePublicUrl,
+  INTEGRATED_CORPUS_CONTRACT,
   INTEGRATED_ROW_CHUNK_MAX_RAW_BYTES,
+  INTEGRATED_ROW_CHUNK_ROWS,
   integratedRowChunkCount,
   integratedRowChunkName,
+  isSafePublicHttpUrl,
   sha256Hex,
   type ArchiveReceipt,
   type IntegratedDatasetCatalog,
@@ -29,6 +48,7 @@ import {
 } from "@/lib/integrated-source-contract";
 
 const unzip = promisify(gunzip);
+const UTF8_FATAL_DECODER = new TextDecoder("utf-8", { fatal: true });
 const SOURCE_LEDGER_DIRECTORY = join(process.cwd(), "data", "source-ledger");
 const INTEGRATED_DATA_DIRECTORY = join(
   process.cwd(),
@@ -50,7 +70,8 @@ const MAX_DATASET_PROOF_BYTES = 2 * 1024 * 1024;
 const MAX_DATASET_CATALOG_BYTES = 1024 * 1024;
 const MAX_COMPRESSED_DATASET_CHUNK_BYTES = INTEGRATED_ROW_CHUNK_MAX_RAW_BYTES + 64 * 1024;
 const MAX_CONSUMERS_PER_CHUNK = 64;
-const BOUNDED_READ_BLOCK_BYTES = 64 * 1024;
+const BOUNDED_READ_BLOCK_BYTES = 1024 * 1024;
+const EMPTY_ROWS: readonly IntegratedPublicRow[] = Object.freeze([]);
 
 export type IntegratedSourceBundle = {
   release: IntegratedReleaseProof;
@@ -62,6 +83,13 @@ export type IntegratedSourceBundle = {
 };
 
 let bundlePromise: Promise<IntegratedSourceBundle> | undefined;
+let resolvedBundle: IntegratedSourceBundle | null = null;
+
+/** Synchronous accessor once loadIntegratedSourceBundle() has resolved; null before bootstrap completes. */
+export function getLoadedIntegratedSourceBundleSync(): IntegratedSourceBundle | null {
+  return resolvedBundle;
+}
+
 export type LoadedIntegratedDatasetChunk = {
   ordinal: number;
   compressedBytes: number;
@@ -69,20 +97,122 @@ export type LoadedIntegratedDatasetChunk = {
   rows: readonly IntegratedPublicRow[];
 };
 
+export type ChunkSearchMemo = {
+  /** Lazily built '\x01'-delimited lowercased cell values + row start offsets for SIMD indexOf. */
+  megaHaystack: string | null;
+  megaRowStarts: Int32Array | null;
+  /** Whether rawText has \u0130 or \u212a (checked once lazily). */
+  hasSpecialNonAsciiFold: boolean | null;
+  /** Small per-chunk LRU of exact matched row indices for pure q queries (max 16 entries). */
+  queryHits: Map<string, Int32Array>;
+};
+
+export type LoadedDatasetChunkHandle = Readonly<{
+  ordinal: number;
+  compressedBytes: number;
+  uncompressedBytes: number;
+  lineCount: number;
+  rawText: string | null;
+  lineOffsets: Int32Array | null;
+  chunk: LoadedIntegratedDatasetChunk;
+  getRows: () => readonly IntegratedPublicRow[];
+  getRow: (index: number) => IntegratedPublicRow;
+  searchMemo: ChunkSearchMemo;
+}>;
+
+export type LoadedSortedChunkMatches = Readonly<{
+  firstKey: string;
+  lastKey: string;
+  rows: readonly IntegratedPublicRow[];
+}>;
+
+type CachedChunkRecord = {
+  handle: LoadedDatasetChunkHandle;
+  identity: RegularFileIdentity;
+  artifactPath: string;
+};
+
+type CompactSortedChunk = {
+  ordinal: number;
+  identity: RegularFileIdentity;
+  artifactPath: string;
+  compressed: Buffer;
+  compressedBytes: number;
+  uncompressedBytes: number;
+  firstKey: string;
+  lastKey: string;
+  /** key -> (startRowIndex << 11) | rowCount */
+  keyRanges: ReadonlyMap<string, number>;
+};
+
+type HotChunkText = Readonly<{
+  text: string;
+  lineOffsets: Int32Array;
+}>;
+
 type InFlightChunkLoad = {
-  promise: Promise<LoadedIntegratedDatasetChunk>;
+  promise: Promise<LoadedDatasetChunkHandle>;
   controller: AbortController;
   consumers: number;
   settled: boolean;
 };
 
+type InFlightSortedLoadResult = Readonly<{
+  entry: CompactSortedChunk;
+  initialRowsByKey: ReadonlyMap<string, readonly IntegratedPublicRow[]>;
+}>;
+
+type InFlightSortedLoad = {
+  promise: Promise<InFlightSortedLoadResult>;
+  controller: AbortController;
+  consumers: number;
+  settled: boolean;
+  pendingKeys: Set<string>;
+};
+
 const inFlightChunkLoads = new Map<string, InFlightChunkLoad>();
+const inFlightSortedLoads = new Map<string, InFlightSortedLoad>();
+const templateCache = new WeakMap<IntegratedDatasetCatalogEntry, DatasetChunkSchemaTemplate>();
+type ChunkArtifactMeta = Readonly<{
+  artifactKey: string;
+  artifactPath: string;
+}>;
+const chunkArtifactMetaCache = new WeakMap<IntegratedDatasetCatalogEntry, ChunkArtifactMeta[]>();
+
+function getChunkArtifactMeta(dataset: IntegratedDatasetCatalogEntry, ordinal: number): ChunkArtifactMeta {
+  let list = chunkArtifactMetaCache.get(dataset);
+  if (!list) {
+    list = [];
+    chunkArtifactMetaCache.set(dataset, list);
+  }
+  let meta = list[ordinal];
+  if (meta === undefined) {
+    const artifactName = integratedRowChunkName(dataset.id, ordinal);
+    meta = {
+      artifactKey: `src/data/generated/integrated/rows/${artifactName}`,
+      artifactPath: join(DATASET_ROWS_DIRECTORY, artifactName),
+    };
+    list[ordinal] = meta;
+  }
+  return meta;
+}
+
 // Keep broad dataset scans from occupying the municipal property's measured working set.
 // Serialized weight is bounded separately from the concurrent loading limit.
-const validatedChunks = new ArtifactCache<LoadedIntegratedDatasetChunk>(32, 16 * 1024 * 1024);
-const validatedPropertyChunks = new ArtifactCache<LoadedIntegratedDatasetChunk>(96, 64 * 1024 * 1024);
+const validatedChunks = new ArtifactCache<CachedChunkRecord>(32, 16 * 1024 * 1024);
+const validatedPropertyChunks = new ArtifactCache<CachedChunkRecord>(96, 64 * 1024 * 1024);
+// Compact sorted-chunk index stores compressed bytes + run-length key ranges (~15-20 MiB for all 178 property+school chunks).
+const sortedChunkCache = new ArtifactCache<CompactSortedChunk>(256, 32 * 1024 * 1024);
+// Bounded hot-text LRU keeps recently decompressed sorted chunk texts alive during multi-entity scans
+// (eliminates repeated re-decompression of school/adempimento/contratti chunks across 120-comuni scans).
+const sortedHotTextCache = new ArtifactCache<HotChunkText>(40, 28 * 1024 * 1024);
+// Bounded cache of parsed matching rows per (sortedChunk, key) for O(1) warm lookups without retaining full 1,000-row chunks.
+const sortedKeyRowsCache = new ArtifactCache<readonly IntegratedPublicRow[]>(2048, 8 * 1024 * 1024);
+
 const PROPERTY_DATASETS = new Set([
-  "mef-patrimonio-beni-2023", "mef-patrimonio-contratti-2023", "mef-patrimonio-adempimento-2023",
+  "mef-patrimonio-beni-2023",
+  "mef-patrimonio-contratti-2023",
+  "mef-patrimonio-adempimento-2023",
 ]);
 let completedChunkLoads = 0;
 let maxObservedChunkRawBytes = 0;
@@ -97,46 +227,164 @@ function throwIfAborted(signal?: AbortSignal): void {
   if (signal?.aborted) throw abortedError();
 }
 
-async function readRegular(
+function getDatasetTemplate(dataset: IntegratedDatasetCatalogEntry): DatasetChunkSchemaTemplate {
+  let template = templateCache.get(dataset);
+  if (!template) {
+    template = compileDatasetChunkTemplate(dataset.headers, dataset.evidenceLabel);
+    templateCache.set(dataset, template);
+  }
+  return template;
+}
+
+function createSearchMemo(): ChunkSearchMemo {
+  return {
+    megaHaystack: null,
+    megaRowStarts: null,
+    hasSpecialNonAsciiFold: null,
+    queryHits: new Map(),
+  };
+}
+
+function createHandleFromRows(
+  ordinal: number,
+  compressedBytes: number,
+  uncompressedBytes: number,
+  rows: readonly IntegratedPublicRow[],
+): LoadedDatasetChunkHandle {
+  const chunk: LoadedIntegratedDatasetChunk = {
+    ordinal,
+    compressedBytes,
+    uncompressedBytes,
+    rows,
+  };
+  return {
+    ordinal,
+    compressedBytes,
+    uncompressedBytes,
+    lineCount: rows.length,
+    rawText: null,
+    lineOffsets: null,
+    chunk,
+    getRows: () => rows,
+    getRow: (index: number) => rows[index]!,
+    searchMemo: createSearchMemo(),
+  };
+}
+
+function createLazyHandleFromValidatedText(
+  ordinal: number,
+  compressedBytes: number,
+  uncompressedBytes: number,
+  rawText: string,
+  lineOffsets: Int32Array,
+  lineCount: number,
+): LoadedDatasetChunkHandle {
+  let materializedRows: readonly IntegratedPublicRow[] | null = null;
+  let sparseRows: Map<number, IntegratedPublicRow> | null = null;
+
+  const materializeAll = (): readonly IntegratedPublicRow[] => {
+    if (materializedRows !== null) return materializedRows;
+    materializedRows = parseAllValidatedPublicRows<IntegratedPublicRow>(rawText);
+    sparseRows = null;
+    return materializedRows;
+  };
+
+  const chunk = {
+    ordinal,
+    compressedBytes,
+    uncompressedBytes,
+  } as LoadedIntegratedDatasetChunk;
+
+  Object.defineProperty(chunk, "rows", {
+    enumerable: true,
+    configurable: true,
+    get() {
+      const rows = materializeAll();
+      Object.defineProperty(this, "rows", {
+        value: rows,
+        enumerable: true,
+        writable: false,
+        configurable: false,
+      });
+      return rows;
+    },
+  });
+
+  const getRow = (index: number): IntegratedPublicRow => {
+    if (materializedRows !== null) return materializedRows[index]!;
+    if (sparseRows !== null) {
+      const existing = sparseRows.get(index);
+      if (existing !== undefined) return existing;
+    } else {
+      sparseRows = new Map();
+    }
+    const row = parseValidatedPublicRowSlice<IntegratedPublicRow>(
+      rawText,
+      lineOffsets[index * 2]!,
+      lineOffsets[index * 2 + 1]!,
+    );
+    sparseRows.set(index, row);
+    return row;
+  };
+
+  return {
+    ordinal,
+    compressedBytes,
+    uncompressedBytes,
+    lineCount,
+    rawText,
+    lineOffsets,
+    chunk,
+    getRows: materializeAll,
+    getRow,
+    searchMemo: createSearchMemo(),
+  };
+}
+
+function readRegularWithIdentitySync(
   path: string,
   label: string,
   maximumBytes: number,
   expectedBytes?: number,
   signal?: AbortSignal,
-): Promise<Buffer> {
-  let handle;
+): { bytes: Buffer; identity: RegularFileIdentity } {
+  let fd: number | undefined;
   try {
     throwIfAborted(signal);
-    handle = await openRegularFile(path);
-    const metadata = await handle.stat();
+    fd = openRegularFileSync(path);
+    const metadata = fstatSync(fd, { bigint: true });
+    const sizeNum = Number(metadata.size);
     if (
       !metadata.isFile() ||
-      !Number.isSafeInteger(metadata.size) ||
-      metadata.size <= 0 ||
-      metadata.size > maximumBytes ||
-      (expectedBytes !== undefined && metadata.size !== expectedBytes)
+      !Number.isSafeInteger(sizeNum) ||
+      sizeNum <= 0 ||
+      sizeNum > maximumBytes ||
+      (expectedBytes !== undefined && sizeNum !== expectedBytes)
     ) {
       throw new Error(`${label} mancante o non regolare.`);
     }
-    const bytes = Buffer.allocUnsafe(metadata.size);
+    const bytes = Buffer.allocUnsafe(sizeNum);
     let offset = 0;
     while (offset < bytes.length) {
       throwIfAborted(signal);
       const length = Math.min(BOUNDED_READ_BLOCK_BYTES, bytes.length - offset);
-      const { bytesRead } = await handle.read(bytes, offset, length, offset);
+      const bytesRead = readSync(fd, bytes, offset, length, offset);
       if (bytesRead <= 0) throw new Error(`${label} è cambiato durante la lettura.`);
       offset += bytesRead;
     }
     const probe = Buffer.allocUnsafe(1);
-    const [{ bytesRead: extraBytes }, finalMetadata] = await Promise.all([
-      handle.read(probe, 0, 1, bytes.length),
-      handle.stat(),
-    ]);
+    const extraBytes = readSync(fd, probe, 0, 1, bytes.length);
+    const finalMetadata = fstatSync(fd, { bigint: true });
     throwIfAborted(signal);
-    if (extraBytes !== 0 || finalMetadata.size !== metadata.size) {
+    if (
+      extraBytes !== 0 ||
+      finalMetadata.size !== metadata.size ||
+      finalMetadata.mtimeNs !== metadata.mtimeNs ||
+      finalMetadata.ctimeNs !== metadata.ctimeNs
+    ) {
       throw new Error(`${label} è cambiato durante la lettura.`);
     }
-    return bytes;
+    return { bytes, identity: regularFileIdentityFromStats(finalMetadata) };
   } catch (error) {
     if (
       error instanceof Error &&
@@ -146,26 +394,49 @@ async function readRegular(
     }
     throw new Error(`${label} mancante o non regolare.`, { cause: error });
   } finally {
-    await handle?.close();
+    if (fd !== undefined) closeSync(fd);
   }
+}
+
+async function readRegularWithIdentity(
+  path: string,
+  label: string,
+  maximumBytes: number,
+  expectedBytes?: number,
+  signal?: AbortSignal,
+): Promise<{ bytes: Buffer; identity: RegularFileIdentity }> {
+  return readRegularWithIdentitySync(path, label, maximumBytes, expectedBytes, signal);
+}
+
+async function readRegular(
+  path: string,
+  label: string,
+  maximumBytes: number,
+  expectedBytes?: number,
+  signal?: AbortSignal,
+): Promise<Buffer> {
+  const { bytes } = await readRegularWithIdentity(path, label, maximumBytes, expectedBytes, signal);
+  return bytes;
 }
 
 function decodeUtf8(bytes: Buffer, label: string): string {
   try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    return UTF8_FATAL_DECODER.decode(bytes);
   } catch {
     throw new Error(`${label} non è UTF-8 valido.`);
   }
 }
 
 function parseCanonicalJson(bytes: Buffer, label: string): unknown {
+  const text = decodeUtf8(bytes, label);
   let value: unknown;
   try {
-    value = JSON.parse(decodeUtf8(bytes, label));
+    value = JSON.parse(text);
   } catch {
     throw new Error(`${label} non è JSON UTF-8 valido.`);
   }
-  if (!bytes.equals(Buffer.from(`${canonicalJson(value)}\n`, "utf8"))) {
+  const canonical = `${canonicalJson(value)}\n`;
+  if (text !== canonical) {
     throw new Error(`${label} non usa la serializzazione canonica attesa.`);
   }
   return value;
@@ -175,19 +446,38 @@ function parseCanonicalJsonLines(bytes: Buffer, label: string): unknown[] {
   if (bytes.length === 0 || bytes[bytes.length - 1] !== 0x0a) {
     throw new Error(`${label} deve essere non vuoto e terminare con newline.`);
   }
-  const lines = decodeUtf8(bytes, label).slice(0, -1).split("\n");
-  return lines.map((line, index) => {
-    let value: unknown;
-    try {
-      value = JSON.parse(line);
-    } catch {
-      throw new Error(`${label}, riga ${index + 1}, non è JSON valido.`);
+  const text = decodeUtf8(bytes, label);
+  const textLen = text.length;
+  const out: unknown[] = [];
+  let lineStart = 0;
+  let index = 0;
+  while (lineStart < textLen) {
+    const lineEnd = text.indexOf("\n", lineStart);
+    if (lineEnd < 0) break;
+    const status = isCanonicalJsonSlice(text, lineStart, lineEnd);
+    const line = text.slice(lineStart, lineEnd);
+    if (status === 1) {
+      try {
+        out.push(JSON.parse(line));
+      } catch {
+        throw new Error(`${label}, riga ${index + 1}, non è JSON valido.`);
+      }
+    } else {
+      let value: unknown;
+      try {
+        value = JSON.parse(line);
+      } catch {
+        throw new Error(`${label}, riga ${index + 1}, non è JSON valido.`);
+      }
+      if (line !== canonicalJson(value)) {
+        throw new Error(`${label}, riga ${index + 1}, non è canonico.`);
+      }
+      out.push(value);
     }
-    if (line !== canonicalJson(value)) {
-      throw new Error(`${label}, riga ${index + 1}, non è canonico.`);
-    }
-    return value;
-  });
+    lineStart = lineEnd + 1;
+    index += 1;
+  }
+  return out;
 }
 
 async function buildBundle(): Promise<IntegratedSourceBundle> {
@@ -243,11 +533,10 @@ async function buildBundle(): Promise<IntegratedSourceBundle> {
     release,
     receiptBytes,
   );
-  const sources = assertPublicSourceCatalog(
-    parseCanonicalJsonLines(sourceCatalogBytes, "Catalogo delle fonti"),
-    release,
-    sourceCatalogBytes,
-  );
+
+  if (sha256Hex(sourceCatalogBytes) !== release.sourceCatalog.catalogSha256) {
+    throw new Error("I byte del catalogo fonti divergono dal rilascio.");
+  }
 
   const secondReleaseBytes = await readRegular(
     RELEASE_PROOF_PATH,
@@ -259,14 +548,49 @@ async function buildBundle(): Promise<IntegratedSourceBundle> {
     throw new Error("La prova di rilascio è cambiata durante il caricamento.");
   }
 
-  return {
+  // Exact SHA-256 and byte length of sources.jsonl are already verified against the release proof.
+  // Decode and schema-validate the 34,071 source identities lazily on first access to bundle.sources,
+  // releasing the raw buffer immediately once materialized.
+  let pendingSourceBytes: Buffer | null = sourceCatalogBytes;
+  let materializedSources: readonly PublicSourceCatalogEntry[] | null = null;
+  const bundle: IntegratedSourceBundle = {
     release,
     receipt,
     catalog,
     datasetProof,
     datasetsById: new Map(catalog.datasets.map((dataset) => [dataset.id, dataset])),
-    sources,
+    get sources(): readonly PublicSourceCatalogEntry[] {
+      if (materializedSources !== null) return materializedSources;
+      const bytes = pendingSourceBytes!;
+      const sourceCatalogText = decodeUtf8(bytes, "Catalogo delle fonti");
+      const streamedSources = streamParsePublicSourceCatalog(
+        sourceCatalogText,
+        INTEGRATED_CORPUS_CONTRACT.sourceIdentities,
+        release.sourceCatalog.published,
+        release.sourceCatalog.quarantined,
+        isSafePublicHttpUrl,
+      );
+      const parsed = streamedSources !== null
+        ? streamedSources
+        : assertPublicSourceCatalog(
+            parseCanonicalJsonLines(bytes, "Catalogo delle fonti"),
+            release,
+            bytes,
+          );
+      materializedSources = parsed;
+      pendingSourceBytes = null;
+      Object.defineProperty(this, "sources", {
+        value: parsed,
+        enumerable: true,
+        writable: false,
+        configurable: false,
+      });
+      return parsed;
+    },
   };
+
+  resolvedBundle = bundle;
+  return bundle;
 }
 
 /** Internal, server-only entry point. Public routes must use integrated-public-view.ts. */
@@ -275,12 +599,12 @@ export function loadIntegratedSourceBundle(): Promise<IntegratedSourceBundle> {
   return bundlePromise;
 }
 
-async function readDatasetChunk(
+async function readDatasetChunkHandle(
   bundle: IntegratedSourceBundle,
   dataset: IntegratedDatasetCatalogEntry,
   ordinal: number,
   signal?: AbortSignal,
-): Promise<LoadedIntegratedDatasetChunk> {
+): Promise<LoadedDatasetChunkHandle> {
   if (dataset.publication !== "rows" && dataset.publication !== "source-index") {
     throw new Error(`Il dataset ${dataset.id} non espone chunk pubblici.`);
   }
@@ -300,11 +624,26 @@ async function readDatasetChunk(
     const loaded = await readDatabaseChunk(bundle, dataset, ordinal, expectedHash, signal);
     completedChunkLoads += 1;
     maxObservedChunkRawBytes = Math.max(maxObservedChunkRawBytes, loaded.uncompressedBytes);
-    return loaded;
+    return createHandleFromRows(
+      loaded.ordinal,
+      loaded.compressedBytes,
+      loaded.uncompressedBytes,
+      loaded.rows,
+    );
   }
   if (backend !== "filesystem") throw new Error("Backend dati DVNS non valido.");
 
-  const compressed = await readRegular(
+  const cacheKey = `${artifactKey}:${expectedHash}`;
+  const cache = PROPERTY_DATASETS.has(dataset.id) ? validatedPropertyChunks : validatedChunks;
+  const cached = cache.get(cacheKey);
+  if (cached && isRegularFileIdentityUnchanged(artifactPath, cached.identity)) {
+    throwIfAborted(signal);
+    completedChunkLoads += 1;
+    maxObservedChunkRawBytes = Math.max(maxObservedChunkRawBytes, cached.handle.uncompressedBytes);
+    return cached.handle;
+  }
+
+  const { bytes: compressed, identity } = await readRegularWithIdentity(
     artifactPath,
     `Chunk ${ordinal} del dataset ${dataset.id}`,
     MAX_COMPRESSED_DATASET_CHUNK_BYTES,
@@ -314,31 +653,123 @@ async function readDatasetChunk(
   if (sha256Hex(compressed) !== expectedHash) {
     throw new Error(`I byte del chunk divergono dalla prova per ${dataset.id}.`);
   }
-  // Read and hash on every request: a warm cache must not hide changed files.
-  const cacheKey = `${artifactKey}:${expectedHash}`;
-  const cache = PROPERTY_DATASETS.has(dataset.id) ? validatedPropertyChunks : validatedChunks;
-  const cached = cache.get(cacheKey);
   if (cached) {
+    cached.identity = identity;
     completedChunkLoads += 1;
-    maxObservedChunkRawBytes = Math.max(maxObservedChunkRawBytes, cached.uncompressedBytes);
-    return cached;
+    maxObservedChunkRawBytes = Math.max(maxObservedChunkRawBytes, cached.handle.uncompressedBytes);
+    return cached.handle;
   }
+
   const uncompressed = await gunzipBounded(compressed, dataset.id, signal);
-  const rows = assertIntegratedDatasetChunk(
-    dataset,
-    ordinal,
-    parseCanonicalJsonLines(uncompressed, `Chunk ${ordinal} del dataset ${dataset.id}`),
+  const label = `Chunk ${ordinal} del dataset ${dataset.id}`;
+  const text = decodeUtf8(uncompressed, label);
+  const firstSourceRow = ordinal * INTEGRATED_ROW_CHUNK_ROWS + 1;
+  const expectedRows = Math.min(
+    INTEGRATED_ROW_CHUNK_ROWS,
+    dataset.publicRows - firstSourceRow + 1,
   );
+  const template = getDatasetTemplate(dataset);
+  const streamed = streamValidateDatasetChunkText(
+    text,
+    template,
+    dataset.id,
+    firstSourceRow,
+    expectedRows,
+    isSafePublicHttpUrl,
+    containsUnsafePublicUrl,
+  );
+
+  let handle: LoadedDatasetChunkHandle;
+  if (streamed.status === "ok") {
+    handle = createLazyHandleFromValidatedText(
+      ordinal,
+      compressed.length,
+      uncompressed.length,
+      text,
+      streamed.lineOffsets,
+      streamed.lineCount,
+    );
+  } else {
+    const rows = assertIntegratedDatasetChunk(
+      dataset,
+      ordinal,
+      parseCanonicalJsonLines(uncompressed, label),
+    );
+    handle = createHandleFromRows(ordinal, compressed.length, uncompressed.length, rows);
+  }
+
   completedChunkLoads += 1;
   maxObservedChunkRawBytes = Math.max(maxObservedChunkRawBytes, uncompressed.length);
-  const loaded = {
-    ordinal,
-    compressedBytes: compressed.length,
-    uncompressedBytes: uncompressed.length,
-    rows,
-  };
-  cache.set(cacheKey, loaded, uncompressed.length);
-  return loaded;
+  cache.set(cacheKey, { handle, identity, artifactPath }, uncompressed.length);
+  return handle;
+}
+
+/**
+ * Synchronous verified-cache hit for internal public-view scans when no queue pressure is active.
+ * Returns `null` on miss, non-filesystem backend, in-flight load, or any stat/racy-stat mismatch
+ * so caller falls through to the full async bounded loader.
+ */
+export function tryGetCachedDatasetChunkHandleSync(
+  bundle: IntegratedSourceBundle,
+  dataset: IntegratedDatasetCatalogEntry,
+  ordinal: number,
+  signal?: AbortSignal,
+  backendOverride?: string,
+): LoadedDatasetChunkHandle | null {
+  throwIfAborted(signal);
+  if (bundle.datasetsById.get(dataset.id) !== dataset) {
+    throw new Error("Dataset non proveniente dalla allowlist validata.");
+  }
+  const backend = backendOverride ?? process.env.DVNS_BUILD_DATA_BACKEND ?? process.env.DVNS_DATA_BACKEND ?? "filesystem";
+  if (backend !== "filesystem") return null;
+  const loadState = getIntegratedLoadState();
+  if (loadState.activeLoads !== 0 || loadState.queuedLoads !== 0) return null;
+  if (inFlightChunkLoads.size > 0 && inFlightChunkLoads.has(`${dataset.id}:${ordinal}`)) return null;
+  if (dataset.publication !== "rows" && dataset.publication !== "source-index") return null;
+  const chunkCount = integratedRowChunkCount(dataset.publicRows);
+  if (!Number.isSafeInteger(ordinal) || ordinal < 0 || ordinal >= chunkCount) return null;
+  const { artifactKey } = getChunkArtifactMeta(dataset, ordinal);
+  const expectedHash = bundle.datasetProof.artifactSha256[artifactKey];
+  if (!expectedHash) return null;
+  const cache = PROPERTY_DATASETS.has(dataset.id) ? validatedPropertyChunks : validatedChunks;
+  const cached = cache.get(`${artifactKey}:${expectedHash}`);
+  if (!cached || !isRegularFileIdentityUnchanged(cached.artifactPath, cached.identity)) {
+    return null;
+  }
+  completedChunkLoads += 1;
+  maxObservedChunkRawBytes = Math.max(maxObservedChunkRawBytes, cached.handle.uncompressedBytes);
+  return cached.handle;
+}
+
+/** Internal handle loader sharing the exact bounded slot, in-flight dedup and cache. */
+export function loadIntegratedDatasetChunkHandle(
+  bundle: IntegratedSourceBundle,
+  dataset: IntegratedDatasetCatalogEntry,
+  ordinal: number,
+  signal?: AbortSignal,
+): Promise<LoadedDatasetChunkHandle> {
+  const fastHit = tryGetCachedDatasetChunkHandleSync(bundle, dataset, ordinal, signal);
+  if (fastHit !== null) return Promise.resolve(fastHit);
+  const key = `${dataset.id}:${ordinal}`;
+  const existing = inFlightChunkLoads.get(key);
+  if (existing) return attachConsumer(existing, signal);
+
+  const controller = new AbortController();
+  const pending = {} as InFlightChunkLoad;
+  pending.controller = controller;
+  pending.consumers = 0;
+  pending.settled = false;
+  pending.promise = withIntegratedDatasetLoadSlot(
+    () => readDatasetChunkHandle(bundle, dataset, ordinal, controller.signal),
+    controller.signal,
+  ).finally(() => {
+    pending.settled = true;
+    if (inFlightChunkLoads.get(key) === pending) {
+      inFlightChunkLoads.delete(key);
+    }
+  });
+  inFlightChunkLoads.set(key, pending);
+  return attachConsumer(pending, signal);
 }
 
 /** The dataset argument must come from the validated allowlist in the bundle. */
@@ -355,7 +786,7 @@ export function loadIntegratedDatasetChunk(
   }
   const key = `${dataset.id}:${ordinal}`;
   const existing = inFlightChunkLoads.get(key);
-  if (existing) return attachChunkConsumer(existing, signal);
+  if (existing) return attachConsumer(existing, signal).then((handle) => handle.chunk);
 
   const controller = new AbortController();
   const pending = {} as InFlightChunkLoad;
@@ -363,7 +794,7 @@ export function loadIntegratedDatasetChunk(
   pending.consumers = 0;
   pending.settled = false;
   pending.promise = withIntegratedDatasetLoadSlot(
-    () => readDatasetChunk(bundle, dataset, ordinal, controller.signal),
+    () => readDatasetChunkHandle(bundle, dataset, ordinal, controller.signal),
     controller.signal,
   ).finally(() => {
     pending.settled = true;
@@ -372,7 +803,395 @@ export function loadIntegratedDatasetChunk(
     }
   });
   inFlightChunkLoads.set(key, pending);
-  return attachChunkConsumer(pending, signal);
+  return attachConsumer(pending, signal).then((handle) => handle.chunk);
+}
+
+function parseSliceFromTextLines(
+  text: string,
+  startRow: number,
+  rowCount: number,
+): readonly IntegratedPublicRow[] {
+  if (rowCount === 0) return EMPTY_ROWS;
+  let lineStart = 0;
+  for (let row = 0; row < startRow; row += 1) {
+    const nl = text.indexOf("\n", lineStart);
+    if (nl < 0) throw new Error("Indice riga chunk fuori intervallo.");
+    lineStart = nl + 1;
+  }
+  const out = new Array<IntegratedPublicRow>(rowCount);
+  for (let i = 0; i < rowCount; i += 1) {
+    const nl = text.indexOf("\n", lineStart);
+    if (nl < 0) throw new Error("Indice riga chunk fuori intervallo.");
+    out[i] = parseValidatedPublicRowSlice<IntegratedPublicRow>(text, lineStart, nl);
+    lineStart = nl + 1;
+  }
+  return out;
+}
+
+function parseSliceFromLineOffsets(
+  text: string,
+  lineOffsets: Int32Array,
+  startRow: number,
+  rowCount: number,
+): readonly IntegratedPublicRow[] {
+  if (rowCount === 0) return EMPTY_ROWS;
+  const out = new Array<IntegratedPublicRow>(rowCount);
+  for (let i = 0; i < rowCount; i += 1) {
+    const r = startRow + i;
+    out[i] = parseValidatedPublicRowSlice<IntegratedPublicRow>(
+      text,
+      lineOffsets[r * 2]!,
+      lineOffsets[r * 2 + 1]!,
+    );
+  }
+  return out;
+}
+
+function estimateKeyRowsWeight(rows: readonly IntegratedPublicRow[]): number {
+  return Math.max(128, rows.length * 768);
+}
+
+function buildSortedKeyRangesFromRows(
+  rows: readonly IntegratedPublicRow[],
+  datasetId: string,
+  column: string,
+  firstSourceRow: number,
+): { firstKey: string; lastKey: string; keyRanges: Map<string, number> } {
+  const keyRanges = new Map<string, number>();
+  let firstKey = "";
+  let prevKey: string | null = null;
+  let runStart = 0;
+  let runCount = 0;
+  for (let i = 0; i < rows.length; i += 1) {
+    const row = rows[i]!;
+    if (row.sourceRow !== firstSourceRow + i) {
+      throw new Error(`Ordine dei chunk divergente in ${datasetId}.`);
+    }
+    const cell = row.cells[column];
+    if (typeof cell !== "string") {
+      throw new Error(`Chiave assente in ${datasetId}, riga ${row.sourceRow}.`);
+    }
+    if (i === 0) {
+      firstKey = cell;
+      prevKey = cell;
+      runStart = 0;
+      runCount = 1;
+    } else if (prevKey === cell) {
+      runCount += 1;
+    } else {
+      if (prevKey !== null && prevKey > cell) {
+        throw new Error(`Dataset ${datasetId} non ordinato per ${column}.`);
+      }
+      keyRanges.set(prevKey!, (runStart << 11) | runCount);
+      prevKey = cell;
+      runStart = i;
+      runCount = 1;
+    }
+  }
+  if (prevKey !== null) {
+    keyRanges.set(prevKey, (runStart << 11) | runCount);
+  }
+  return { firstKey, lastKey: prevKey ?? "", keyRanges };
+}
+
+/**
+ * Synchronous verified-cache hit for sorted-chunk lookups on filesystem backend.
+ * Returns `null` on cold miss, non-filesystem backend, or any stat/racy-stat mismatch.
+ */
+export function tryGetSortedChunkMatchesSync(
+  bundle: IntegratedSourceBundle,
+  dataset: IntegratedDatasetCatalogEntry,
+  ordinal: number,
+  column: string,
+  key: string,
+  signal?: AbortSignal,
+  backendOverride?: string,
+): LoadedSortedChunkMatches | null {
+  throwIfAborted(signal);
+  if (bundle.datasetsById.get(dataset.id) !== dataset) {
+    throw new Error("Dataset non proveniente dalla allowlist validata.");
+  }
+  const backend = backendOverride ?? process.env.DVNS_BUILD_DATA_BACKEND ?? process.env.DVNS_DATA_BACKEND ?? "filesystem";
+  if (backend !== "filesystem") return null;
+  if (dataset.publication !== "rows" && dataset.publication !== "source-index") return null;
+  const chunkCount = integratedRowChunkCount(dataset.publicRows);
+  if (!Number.isSafeInteger(ordinal) || ordinal < 0 || ordinal >= chunkCount) return null;
+
+  const { artifactKey } = getChunkArtifactMeta(dataset, ordinal);
+  const expectedHash = bundle.datasetProof.artifactSha256[artifactKey];
+  if (!expectedHash) return null;
+
+  const sortedCacheKey = `${artifactKey}:${expectedHash}:${column}`;
+  const existingEntry = sortedChunkCache.get(sortedCacheKey);
+  if (!existingEntry || !isRegularFileIdentityUnchanged(existingEntry.artifactPath, existingEntry.identity)) {
+    return null;
+  }
+
+  const packed = existingEntry.keyRanges.get(key);
+  if (packed === undefined) {
+    completedChunkLoads += 1;
+    maxObservedChunkRawBytes = Math.max(maxObservedChunkRawBytes, existingEntry.uncompressedBytes);
+    return { firstKey: existingEntry.firstKey, lastKey: existingEntry.lastKey, rows: EMPTY_ROWS };
+  }
+
+  const rowCacheKey = `${sortedCacheKey}\0${key}`;
+  const cachedRows = sortedKeyRowsCache.get(rowCacheKey);
+  if (cachedRows !== undefined) {
+    completedChunkLoads += 1;
+    maxObservedChunkRawBytes = Math.max(maxObservedChunkRawBytes, existingEntry.uncompressedBytes);
+    return { firstKey: existingEntry.firstKey, lastKey: existingEntry.lastKey, rows: cachedRows };
+  }
+
+  const startRow = packed >>> 11;
+  const rowCount = packed & 0x7ff;
+
+  const hotText = sortedHotTextCache.get(sortedCacheKey);
+  if (hotText !== undefined) {
+    const rows = parseSliceFromLineOffsets(hotText.text, hotText.lineOffsets, startRow, rowCount);
+    sortedKeyRowsCache.set(rowCacheKey, rows, estimateKeyRowsWeight(rows));
+    completedChunkLoads += 1;
+    maxObservedChunkRawBytes = Math.max(maxObservedChunkRawBytes, existingEntry.uncompressedBytes);
+    return { firstKey: existingEntry.firstKey, lastKey: existingEntry.lastKey, rows };
+  }
+
+  const fullCacheKey = `${artifactKey}:${expectedHash}`;
+  const fullCache = PROPERTY_DATASETS.has(dataset.id) ? validatedPropertyChunks : validatedChunks;
+  const fullCached = fullCache.get(fullCacheKey);
+  if (fullCached && isRegularFileIdentityUnchanged(fullCached.artifactPath, fullCached.identity)) {
+    const rows = fullCached.handle.rawText !== null && fullCached.handle.lineOffsets !== null
+      ? parseSliceFromLineOffsets(fullCached.handle.rawText, fullCached.handle.lineOffsets, startRow, rowCount)
+      : fullCached.handle.getRows().slice(startRow, startRow + rowCount);
+    sortedKeyRowsCache.set(rowCacheKey, rows, estimateKeyRowsWeight(rows));
+    completedChunkLoads += 1;
+    maxObservedChunkRawBytes = Math.max(maxObservedChunkRawBytes, existingEntry.uncompressedBytes);
+    return { firstKey: existingEntry.firstKey, lastKey: existingEntry.lastKey, rows };
+  }
+
+  return null;
+}
+
+/**
+ * Compact, fail-closed sorted-chunk lookup for filesystem backend.
+ * Returns `null` when backend is not `"filesystem"` so caller falls back to full chunk reads.
+ * Preserves exact SHA-256 verification, canonical JSON validation, sortedness checks,
+ * bounded concurrency, AbortSignal, and file stability detection without retaining
+ * full 1,000-row JS object arrays across municipal scans.
+ */
+export async function loadIntegratedSortedChunkMatches(
+  bundle: IntegratedSourceBundle,
+  dataset: IntegratedDatasetCatalogEntry,
+  ordinal: number,
+  column: string,
+  key: string,
+  signal?: AbortSignal,
+): Promise<LoadedSortedChunkMatches | null> {
+  const fastHit = tryGetSortedChunkMatchesSync(bundle, dataset, ordinal, column, key, signal);
+  if (fastHit !== null) return fastHit;
+
+  throwIfAborted(signal);
+  const allowlisted = bundle.datasetsById.get(dataset.id);
+  if (allowlisted !== dataset) {
+    throw new Error("Dataset non proveniente dalla allowlist validata.");
+  }
+  if (dataset.publication !== "rows" && dataset.publication !== "source-index") {
+    throw new Error(`Il dataset ${dataset.id} non espone chunk pubblici.`);
+  }
+  const chunkCount = integratedRowChunkCount(dataset.publicRows);
+  if (!Number.isSafeInteger(ordinal) || ordinal < 0 || ordinal >= chunkCount) {
+    throw new Error(`Indice chunk fuori perimetro per ${dataset.id}.`);
+  }
+  const backend = process.env.DVNS_BUILD_DATA_BACKEND ?? process.env.DVNS_DATA_BACKEND ?? "filesystem";
+  if (backend !== "filesystem") return null;
+
+  const { artifactKey, artifactPath } = getChunkArtifactMeta(dataset, ordinal);
+  const expectedHash = bundle.datasetProof.artifactSha256[artifactKey];
+  if (!expectedHash) throw new Error(`Chunk righe non allowlisted per ${dataset.id}.`);
+
+  const sortedCacheKey = `${artifactKey}:${expectedHash}:${column}`;
+  const existingEntry = sortedChunkCache.get(sortedCacheKey);
+  if (existingEntry && isRegularFileIdentityUnchanged(artifactPath, existingEntry.identity)) {
+    completedChunkLoads += 1;
+    maxObservedChunkRawBytes = Math.max(maxObservedChunkRawBytes, existingEntry.uncompressedBytes);
+    const packed = existingEntry.keyRanges.get(key);
+    if (packed === undefined) {
+      return { firstKey: existingEntry.firstKey, lastKey: existingEntry.lastKey, rows: EMPTY_ROWS };
+    }
+    const rowCacheKey = `${sortedCacheKey}\0${key}`;
+    const cachedRows = sortedKeyRowsCache.get(rowCacheKey);
+    if (cachedRows !== undefined) {
+      return { firstKey: existingEntry.firstKey, lastKey: existingEntry.lastKey, rows: cachedRows };
+    }
+    const startRow = packed >>> 11;
+    const rowCount = packed & 0x7ff;
+    const uncompressed = await gunzipBounded(existingEntry.compressed, dataset.id, signal);
+    const text = decodeUtf8(uncompressed, `Chunk ${ordinal} del dataset ${dataset.id}`);
+    const rows = parseSliceFromTextLines(text, startRow, rowCount);
+    sortedKeyRowsCache.set(rowCacheKey, rows, estimateKeyRowsWeight(rows));
+    return { firstKey: existingEntry.firstKey, lastKey: existingEntry.lastKey, rows };
+  }
+
+  // Cold load or file changed/racy: go through bounded load slot and in-flight deduplication.
+  const inFlightKey = `${dataset.id}:${ordinal}:${column}`;
+  let pending = inFlightSortedLoads.get(inFlightKey);
+  if (!pending) {
+    const controller = new AbortController();
+    const pendingKeys = new Set<string>([key]);
+    pending = {
+      controller,
+      consumers: 0,
+      settled: false,
+      pendingKeys,
+      promise: withIntegratedDatasetLoadSlot(async (): Promise<InFlightSortedLoadResult> => {
+        const { bytes: compressed, identity } = await readRegularWithIdentity(
+          artifactPath,
+          `Chunk ${ordinal} del dataset ${dataset.id}`,
+          MAX_COMPRESSED_DATASET_CHUNK_BYTES,
+          undefined,
+          controller.signal,
+        );
+        if (sha256Hex(compressed) !== expectedHash) {
+          throw new Error(`I byte del chunk divergono dalla prova per ${dataset.id}.`);
+        }
+
+        const uncompressed = await gunzipBounded(compressed, dataset.id, controller.signal);
+        const label = `Chunk ${ordinal} del dataset ${dataset.id}`;
+        const text = decodeUtf8(uncompressed, label);
+        const firstSourceRow = ordinal * INTEGRATED_ROW_CHUNK_ROWS + 1;
+        const expectedRows = Math.min(
+          INTEGRATED_ROW_CHUNK_ROWS,
+          dataset.publicRows - firstSourceRow + 1,
+        );
+        const template = getDatasetTemplate(dataset);
+        const streamed = streamValidateDatasetChunkText(
+          text,
+          template,
+          dataset.id,
+          firstSourceRow,
+          expectedRows,
+          isSafePublicHttpUrl,
+          containsUnsafePublicUrl,
+          column,
+        );
+
+        let firstKey: string;
+        let lastKey: string;
+        let keyRanges: Map<string, number>;
+        const initialRowsByKey = new Map<string, readonly IntegratedPublicRow[]>();
+
+        if (streamed.status === "ok") {
+          if (streamed.sortError !== undefined) {
+            throw new Error(streamed.sortError);
+          }
+          firstKey = streamed.firstKey ?? "";
+          lastKey = streamed.lastKey ?? "";
+          keyRanges = streamed.keyRanges!;
+          // Keep hot decompressed text + offsets in bounded LRU to avoid re-gunzip across sibling keys in scans.
+          sortedHotTextCache.set(
+            sortedCacheKey,
+            { text, lineOffsets: streamed.lineOffsets },
+            uncompressed.length,
+          );
+          for (const requestedKey of pendingKeys) {
+            const packed = keyRanges.get(requestedKey);
+            if (packed === undefined) {
+              initialRowsByKey.set(requestedKey, EMPTY_ROWS);
+            } else {
+              const slice = parseSliceFromLineOffsets(
+                text,
+                streamed.lineOffsets,
+                packed >>> 11,
+                packed & 0x7ff,
+              );
+              initialRowsByKey.set(requestedKey, slice);
+              sortedKeyRowsCache.set(
+                `${sortedCacheKey}\0${requestedKey}`,
+                slice,
+                estimateKeyRowsWeight(slice),
+              );
+            }
+          }
+        } else {
+          const allRows = assertIntegratedDatasetChunk(
+            dataset,
+            ordinal,
+            parseCanonicalJsonLines(uncompressed, label),
+          );
+          const built = buildSortedKeyRangesFromRows(allRows, dataset.id, column, firstSourceRow);
+          firstKey = built.firstKey;
+          lastKey = built.lastKey;
+          keyRanges = built.keyRanges;
+          for (const requestedKey of pendingKeys) {
+            const packed = keyRanges.get(requestedKey);
+            if (packed === undefined) {
+              initialRowsByKey.set(requestedKey, EMPTY_ROWS);
+            } else {
+              const startRow = packed >>> 11;
+              const slice = allRows.slice(startRow, startRow + (packed & 0x7ff));
+              initialRowsByKey.set(requestedKey, slice);
+              sortedKeyRowsCache.set(
+                `${sortedCacheKey}\0${requestedKey}`,
+                slice,
+                estimateKeyRowsWeight(slice),
+              );
+            }
+          }
+        }
+
+        const entry: CompactSortedChunk = {
+          ordinal,
+          identity,
+          artifactPath,
+          compressed,
+          compressedBytes: compressed.length,
+          uncompressedBytes: uncompressed.length,
+          firstKey,
+          lastKey,
+          keyRanges,
+        };
+        const weight = compressed.length + keyRanges.size * 64 + 256;
+        sortedChunkCache.set(sortedCacheKey, entry, weight);
+        completedChunkLoads += 1;
+        maxObservedChunkRawBytes = Math.max(maxObservedChunkRawBytes, uncompressed.length);
+        return { entry, initialRowsByKey };
+      }, controller.signal).finally(() => {
+        pending!.settled = true;
+        if (inFlightSortedLoads.get(inFlightKey) === pending) {
+          inFlightSortedLoads.delete(inFlightKey);
+        }
+      }),
+    };
+    inFlightSortedLoads.set(inFlightKey, pending);
+  } else {
+    pending.pendingKeys.add(key);
+  }
+
+  const loaded = await attachConsumer(pending, signal);
+  const direct = loaded.initialRowsByKey.get(key);
+  if (direct !== undefined) {
+    return { firstKey: loaded.entry.firstKey, lastKey: loaded.entry.lastKey, rows: direct };
+  }
+  const packed = loaded.entry.keyRanges.get(key);
+  if (packed === undefined) {
+    return { firstKey: loaded.entry.firstKey, lastKey: loaded.entry.lastKey, rows: EMPTY_ROWS };
+  }
+  const rowCacheKey = `${sortedCacheKey}\0${key}`;
+  const cachedRows = sortedKeyRowsCache.get(rowCacheKey);
+  if (cachedRows !== undefined) {
+    return { firstKey: loaded.entry.firstKey, lastKey: loaded.entry.lastKey, rows: cachedRows };
+  }
+  const hotText = sortedHotTextCache.get(sortedCacheKey);
+  const rows = hotText !== undefined
+    ? parseSliceFromLineOffsets(hotText.text, hotText.lineOffsets, packed >>> 11, packed & 0x7ff)
+    : parseSliceFromTextLines(
+        decodeUtf8(
+          await gunzipBounded(loaded.entry.compressed, dataset.id, signal),
+          `Chunk ${ordinal} del dataset ${dataset.id}`,
+        ),
+        packed >>> 11,
+        packed & 0x7ff,
+      );
+  sortedKeyRowsCache.set(rowCacheKey, rows, estimateKeyRowsWeight(rows));
+  return { firstKey: loaded.entry.firstKey, lastKey: loaded.entry.lastKey, rows };
 }
 
 async function gunzipBounded(
@@ -380,6 +1199,7 @@ async function gunzipBounded(
   datasetId: string,
   signal?: AbortSignal,
 ): Promise<Buffer> {
+  throwIfAborted(signal);
   let uncompressed: Buffer;
   try {
     uncompressed = await unzip(compressed, {
@@ -397,10 +1217,10 @@ async function gunzipBounded(
   return uncompressed;
 }
 
-function attachChunkConsumer(
-  pending: InFlightChunkLoad,
+function attachConsumer<T>(
+  pending: { promise: Promise<T>; controller: AbortController; consumers: number; settled: boolean },
   signal?: AbortSignal,
-): Promise<LoadedIntegratedDatasetChunk> {
+): Promise<T> {
   throwIfAborted(signal);
   if (pending.consumers >= MAX_CONSUMERS_PER_CHUNK) {
     return Promise.reject(new IntegratedLoadOverloadedError());

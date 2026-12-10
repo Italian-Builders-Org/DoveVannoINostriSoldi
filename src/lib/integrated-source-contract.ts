@@ -453,6 +453,49 @@ export const integratedPublicRowSchema = z.object({
 }).strict();
 export type IntegratedPublicRow = z.infer<typeof integratedPublicRowSchema>;
 
+function isArrayIndexKey(key: string): boolean {
+  const len = key.length;
+  if (len === 0 || len > 10) return false;
+  const first = key.charCodeAt(0);
+  if (first === 0x30) return len === 1;
+  if (first < 0x31 || first > 0x39) return false;
+  let value = first - 0x30;
+  for (let i = 1; i < len; i += 1) {
+    const code = key.charCodeAt(i);
+    if (code < 0x30 || code > 0x39) return false;
+    value = value * 10 + (code - 0x30);
+  }
+  return value <= 0xfffffffe;
+}
+
+function isAlreadyCanonicalObject(value: unknown, depth: number): boolean {
+  if (depth > 64) return false;
+  if (value === null || typeof value !== "object") return true;
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i += 1) {
+      if (!isAlreadyCanonicalObject(value[i], depth + 1)) return false;
+    }
+    return true;
+  }
+  if (typeof (value as { toJSON?: unknown }).toJSON === "function") return false;
+  const obj = value as Record<string, unknown>;
+  const keys = Object.keys(obj);
+  let prev = "";
+  let hasPrev = false;
+  for (let i = 0; i < keys.length; i += 1) {
+    const key = keys[i]!;
+    if (isArrayIndexKey(key)) return false;
+    if (hasPrev && prev >= key) return false;
+    prev = key;
+    hasPrev = true;
+    const child = obj[key];
+    if (child !== null && typeof child === "object" && !isAlreadyCanonicalObject(child, depth + 1)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function canonicalize(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonicalize);
   if (value !== null && typeof value === "object") {
@@ -466,6 +509,8 @@ function canonicalize(value: unknown): unknown {
 }
 
 export function canonicalJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (isAlreadyCanonicalObject(value, 0)) return JSON.stringify(value);
   return JSON.stringify(canonicalize(value));
 }
 
@@ -506,18 +551,62 @@ const SENSITIVE_URL_KEY_SUFFIXES = [
   "token",
 ];
 
+// Fast-path regex for unambiguous ASCII public HTTP(S) URLs with DNS host, no port/user/pass,
+// no punycode ("--"), and no query/fragment/percent-encoding (cannot carry sensitive URL params).
+const SIMPLE_SAFE_PUBLIC_URL_RE =
+  /^https?:\/\/(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:\/[A-Za-z0-9/._~+()!-]*)?$/;
+// Fast-path prefix + query for simple ASCII URLs with query params (no %, #, nested ?, or punycode).
+const SIMPLE_QUERY_URL_PREFIX_RE =
+  /^https?:\/\/(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:\/[A-Za-z0-9/._~+()!-]*)?\?([A-Za-z0-9._~+/:,;=|&-]*)$/;
+
+function isSimpleAsciiQuerySafe(query: string): boolean {
+  let pairCount = 0;
+  let pos = 0;
+  const len = query.length;
+  while (pos <= len) {
+    let amp = query.indexOf("&", pos);
+    if (amp < 0) amp = len;
+    if (amp > pos) {
+      pairCount += 1;
+      if (pairCount > 64) return false;
+      const eq = query.indexOf("=", pos);
+      const keyEnd = eq >= 0 && eq < amp ? eq : amp;
+      // If value contains another '=', let slow path handle nested query inspection.
+      if (eq >= 0 && eq < amp && query.indexOf("=", eq + 1) >= 0 && query.indexOf("=", eq + 1) < amp) {
+        return false;
+      }
+      // Normalize ASCII key: lowercase alphanumeric only.
+      let norm = "";
+      for (let i = pos; i < keyEnd; i += 1) {
+        const c = query.charCodeAt(i);
+        if (c >= 0x41 && c <= 0x5a) norm += String.fromCharCode(c + 32);
+        else if ((c >= 0x61 && c <= 0x7a) || (c >= 0x30 && c <= 0x39)) norm += query[i]!;
+      }
+      if (SENSITIVE_URL_KEYS.has(norm)) return false;
+      for (let s = 0; s < SENSITIVE_URL_KEY_SUFFIXES.length; s += 1) {
+        if (norm.endsWith(SENSITIVE_URL_KEY_SUFFIXES[s]!)) return false;
+      }
+    }
+    pos = amp + 1;
+  }
+  return true;
+}
+
 function normalizedUrlKey(value: string): string {
   return value.toLocaleLowerCase("en-US").replace(/[^a-z0-9]+/g, "");
 }
 
+function queryPairsFromUrl(url: URL): [string, string][] {
+  const pairs = [...url.searchParams.entries()];
+  if (url.hash.includes("=")) {
+    pairs.push(...new URLSearchParams(url.hash.slice(1)).entries());
+  }
+  return pairs;
+}
+
 function queryPairs(value: string): [string, string][] {
   try {
-    const url = new URL(value);
-    const pairs = [...url.searchParams.entries()];
-    if (url.hash.includes("=")) {
-      pairs.push(...new URLSearchParams(url.hash.slice(1)).entries());
-    }
-    return pairs;
+    return queryPairsFromUrl(new URL(value));
   } catch {
     const question = value.indexOf("?");
     const query = question >= 0 ? value.slice(question + 1) : value;
@@ -526,14 +615,16 @@ function queryPairs(value: string): [string, string][] {
   }
 }
 
-function containsSensitiveUrlMaterial(value: string): boolean {
+function containsSensitiveUrlMaterial(value: string, parsedTopUrl?: URL): boolean {
   const pending = [value];
   const seen = new Set(pending);
   for (let depth = 0; depth < 4 && pending.length > 0; depth += 1) {
     const levelSize = pending.length;
     for (let index = 0; index < levelSize; index += 1) {
       const candidate = pending.shift()!;
-      const pairs = queryPairs(candidate);
+      const pairs = depth === 0 && parsedTopUrl !== undefined
+        ? queryPairsFromUrl(parsedTopUrl)
+        : queryPairs(candidate);
       if (pairs.length > 64) return true;
       for (const [key, nestedValue] of pairs) {
         const normalized = normalizedUrlKey(key);
@@ -568,15 +659,25 @@ function safeDecodeURIComponent(value: string): string {
 }
 
 export function isSafePublicHttpUrl(value: string): boolean {
+  if (value.length > 4_096) return false;
+  if (!value.includes("--")) {
+    if (SIMPLE_SAFE_PUBLIC_URL_RE.test(value)) return true;
+    const qMatch = SIMPLE_QUERY_URL_PREFIX_RE.exec(value);
+    if (qMatch !== null && isSimpleAsciiQuerySafe(qMatch[1]!)) return true;
+  }
   try {
     const url = new URL(value);
-    return (
-      value.length <= 4_096 &&
-      (url.protocol === "http:" || url.protocol === "https:") &&
-      url.username === "" &&
-      url.password === "" &&
-      !containsSensitiveUrlMaterial(value)
-    );
+    if (
+      (url.protocol !== "http:" && url.protocol !== "https:") ||
+      url.username !== "" ||
+      url.password !== ""
+    ) {
+      return false;
+    }
+    if (!url.search && !url.hash.includes("=")) {
+      return true;
+    }
+    return !containsSensitiveUrlMaterial(value, url);
   } catch {
     return false;
   }
@@ -746,13 +847,68 @@ export function assertIntegratedDatasetCatalog(
   return catalog;
 }
 
+const SHA256_LOWER_HEX_RE = /^[0-9a-f]{64}$/;
+const DATASET_ID_STRICT_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const integratedDatasetProofHeaderSchema = z.object({
+  schemaVersion: z.literal(1),
+  generatedAt: z.string().datetime({ offset: true }),
+  complete: z.literal(true),
+  totals: datasetTotalsSchema,
+  catalogSha256: sha256Schema,
+}).strict();
+
+function parseIntegratedDatasetProofFast(value: unknown): IntegratedDatasetProof {
+  if (value !== null && typeof value === "object" && !Array.isArray(value)) {
+    const raw = value as Record<string, unknown>;
+    const topKeys = Object.keys(raw);
+    const artifactRaw = raw.artifactSha256;
+    if (
+      topKeys.length === 6 &&
+      artifactRaw !== null &&
+      typeof artifactRaw === "object" &&
+      !Array.isArray(artifactRaw)
+    ) {
+      const headerRes = integratedDatasetProofHeaderSchema.safeParse({
+        schemaVersion: raw.schemaVersion,
+        generatedAt: raw.generatedAt,
+        complete: raw.complete,
+        totals: raw.totals,
+        catalogSha256: raw.catalogSha256,
+      });
+      if (headerRes.success) {
+        const artifactObj = artifactRaw as Record<string, unknown>;
+        let allValid = true;
+        for (const key in artifactObj) {
+          if (!Object.hasOwn(artifactObj, key)) continue;
+          const hash = artifactObj[key];
+          if (key.length === 0 || typeof hash !== "string" || !SHA256_LOWER_HEX_RE.test(hash)) {
+            allValid = false;
+            break;
+          }
+        }
+        if (allValid) {
+          return {
+            schemaVersion: headerRes.data.schemaVersion,
+            generatedAt: headerRes.data.generatedAt,
+            complete: headerRes.data.complete,
+            totals: headerRes.data.totals,
+            catalogSha256: headerRes.data.catalogSha256,
+            artifactSha256: artifactObj as Record<string, string>,
+          };
+        }
+      }
+    }
+  }
+  return integratedDatasetProofSchema.parse(value);
+}
+
 export function assertIntegratedDatasetProof(
   value: unknown,
   release: IntegratedReleaseProof,
   proofBytes: Uint8Array,
   catalog: IntegratedDatasetCatalog,
 ): IntegratedDatasetProof {
-  const proof = integratedDatasetProofSchema.parse(value);
+  const proof = parseIntegratedDatasetProofFast(value);
   if (sha256Hex(proofBytes) !== release.datasets.proofSha256) {
     throw new Error("I byte della prova dataset divergono dal rilascio.");
   }
@@ -766,30 +922,60 @@ export function assertIntegratedDatasetProof(
   if (sha256Hex(canonicalJson(proof.artifactSha256)) !== release.datasets.artifactSetSha256) {
     throw new Error("L'insieme degli hash degli artefatti dataset diverge dal rilascio.");
   }
-  const expectedArtifactKeys = new Set<string>([
-    "src/data/generated/integrated/catalog.json",
-  ]);
-  const expectedRowArtifactKeys: string[] = [];
-  for (const dataset of catalog.datasets) {
-    expectedArtifactKeys.add(`data/source-ledger/datasets/${dataset.id}.receipt.json`);
+  const artifactMap = proof.artifactSha256;
+  if (!Object.hasOwn(artifactMap, "src/data/generated/integrated/catalog.json")) {
+    throw new Error("La prova dataset contiene chunk mancanti, extra o non canonici.");
+  }
+  let expectedArtifactCount = 1;
+  let expectedRowArtifactCount = 0;
+  const seenDatasets = new Set<string>();
+  for (let i = 0; i < catalog.datasets.length; i += 1) {
+    const dataset = catalog.datasets[i]!;
+    if (!DATASET_ID_STRICT_RE.test(dataset.id)) {
+      throw new Error(`Identificativo dataset non valido: ${dataset.id}`);
+    }
+    if (seenDatasets.has(dataset.id)) continue;
+    seenDatasets.add(dataset.id);
+    if (!Object.hasOwn(artifactMap, `data/source-ledger/datasets/${dataset.id}.receipt.json`)) {
+      throw new Error("La prova dataset contiene chunk mancanti, extra o non canonici.");
+    }
+    expectedArtifactCount += 1;
     if (dataset.publication !== "rows" && dataset.publication !== "source-index") continue;
-    for (let ordinal = 0; ordinal < integratedRowChunkCount(dataset.publicRows); ordinal += 1) {
-      const key = `src/data/generated/integrated/rows/${integratedRowChunkName(dataset.id, ordinal)}`;
-      expectedArtifactKeys.add(key);
-      expectedRowArtifactKeys.push(key);
+    const chunks = integratedRowChunkCount(dataset.publicRows);
+    if (chunks > 100_000) {
+      throw new Error(`Indice chunk non valido per ${dataset.id}: ${chunks - 1}`);
+    }
+    const prefix = `src/data/generated/integrated/rows/${dataset.id}.part-`;
+    for (let ordinal = 0; ordinal < chunks; ordinal += 1) {
+      const padded =
+        ordinal < 10
+          ? `0000${ordinal}`
+          : ordinal < 100
+            ? `000${ordinal}`
+            : ordinal < 1000
+              ? `00${ordinal}`
+              : ordinal < 10000
+                ? `0${ordinal}`
+                : `${ordinal}`;
+      const key = `${prefix}${padded}.jsonl.gz`;
+      if (!Object.hasOwn(artifactMap, key)) {
+        throw new Error("La prova dataset contiene chunk mancanti, extra o non canonici.");
+      }
+      expectedArtifactCount += 1;
+      expectedRowArtifactCount += 1;
     }
   }
-  const observedArtifactKeys = Object.keys(proof.artifactSha256);
-  if (
-    observedArtifactKeys.length !== expectedArtifactKeys.size ||
-    observedArtifactKeys.some((key) => !expectedArtifactKeys.has(key))
-  ) {
+  let observedArtifactCount = 0;
+  for (const key in artifactMap) {
+    if (Object.hasOwn(artifactMap, key)) observedArtifactCount += 1;
+  }
+  if (observedArtifactCount !== expectedArtifactCount) {
     throw new Error("La prova dataset contiene chunk mancanti, extra o non canonici.");
   }
   if (
     release.datasets.receipts !== catalog.datasets.length ||
-    release.datasets.rowArtifacts !== expectedRowArtifactKeys.length ||
-    release.datasets.artifactCount !== expectedArtifactKeys.size
+    release.datasets.rowArtifacts !== expectedRowArtifactCount ||
+    release.datasets.artifactCount !== expectedArtifactCount
   ) {
     throw new Error("I conteggi degli artefatti chunk non coincidono con il catalogo.");
   }
@@ -841,13 +1027,15 @@ export function assertPublicSourceCatalog(
   if (entries.length !== INTEGRATED_CORPUS_CONTRACT.sourceIdentities) {
     throw new Error("Il catalogo fonti non contiene tutte le identità attese.");
   }
-  const ids = entries.map((entry) => entry.id);
-  if (new Set(ids).size !== ids.length || ids.join("\n") !== [...ids].sort().join("\n")) {
-    throw new Error("Gli identificativi delle fonti non sono unici e ordinati.");
-  }
+  let prevId = "";
   let published = 0;
   let quarantined = 0;
-  for (const entry of entries) {
+  for (let index = 0; index < entries.length; index += 1) {
+    const entry = entries[index]!;
+    if (prevId !== "" && prevId >= entry.id) {
+      throw new Error("Gli identificativi delle fonti non sono unici e ordinati.");
+    }
+    prevId = entry.id;
     if (entry.disposition === "published") {
       published += 1;
       if (entry.publicValue === null || !isSafePublicHttpUrl(entry.publicValue)) {

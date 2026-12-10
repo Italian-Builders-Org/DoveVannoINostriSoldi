@@ -1,5 +1,6 @@
 import "server-only";
 
+import { ArtifactCache } from "@/lib/data/artifact-cache";
 import { compactEuro, integer, percent } from "@/lib/format";
 import {
   displayMunicipalityName,
@@ -18,6 +19,7 @@ import {
 import type { ReportedMeasure } from "@/lib/mef-irpef-snapshot";
 import {
   getMunicipalityFinancialProfile,
+  tryGetCachedMunicipalityFinancialProfileSync,
   type MunicipalityPeerBenchmark,
   type MunicipalityFinancialProfile,
 } from "@/lib/municipality-financial-profile";
@@ -200,20 +202,14 @@ function loadSchoolServices(profile: MunicipalityFinancialProfile): ComuniSchool
   return getMunicipalitySchoolServicesFromIndex(identity?.code ?? profile.identifiers.istatCode, identity?.cadastralCode ?? null);
 }
 
-async function loadAnacOverview(profile: MunicipalityFinancialProfile): Promise<ComuniAnacOverview> {
-  const appaltiHref = `/enti/${encodeURIComponent(profile.identifiers.codiceIpa)}/appalti` as const;
-  // Offline shard read only: live IPA verification is unnecessary here and would
-  // hide missing NFT shards behind unrelated network errors.
-  const [state, nationalRefs] = await Promise.all([
-    loadAnacEntityProcurementPage({
-      codiceIpa: profile.identifiers.codiceIpa,
-      currentEntityCf: profile.identifiers.taxCode,
-      verifyLiveFiscalCode: false,
-    }),
-    // Operators carry refs numbered inside this entity; only the verified
-    // crosswalk turns them into national refs for /appalti/operatori links.
-    loadAnacEntityNationalRefs(profile.identifiers.codiceIpa),
-  ]);
+type RawAnacState = Awaited<ReturnType<typeof loadAnacEntityProcurementPage>>;
+
+function projectAnacOverview(
+  codiceIpa: string,
+  state: RawAnacState,
+  nationalRefs: ReadonlyMap<string, string>,
+): ComuniAnacOverview {
+  const appaltiHref = `/enti/${encodeURIComponent(codiceIpa)}/appalti` as const;
   if (state.status !== "available") {
     return { status: "unavailable", message: state.message };
   }
@@ -236,26 +232,59 @@ async function loadAnacOverview(profile: MunicipalityFinancialProfile): Promise<
   };
 }
 
+type PnrrOverviewModules = Readonly<{
+  pnrrIndex: typeof import("@/lib/pnrr-projects-index");
+  pnrrChildcare: typeof import("@/lib/pnrr-childcare-snapshot");
+}>;
+
+let loadedPnrrModules: PnrrOverviewModules | null = null;
+let loadingPnrrModules: Promise<PnrrOverviewModules> | null = null;
+
+async function loadPnrrOverviewModules(): Promise<PnrrOverviewModules> {
+  if (loadedPnrrModules !== null) return loadedPnrrModules;
+  loadingPnrrModules ??= Promise.all([
+    import("@/lib/pnrr-projects-index"),
+    import("@/lib/pnrr-childcare-snapshot"),
+  ]).then(([pnrrIndex, pnrrChildcare]) => {
+    const bundled = { pnrrIndex, pnrrChildcare };
+    loadedPnrrModules = bundled;
+    return bundled;
+  });
+  return loadingPnrrModules;
+}
+
+const pnrrOverviewCache = new ArtifactCache<ComuniPnrrOverview>(512, 2 * 1024 * 1024);
+
 async function loadPnrrOverview(profile: MunicipalityFinancialProfile): Promise<ComuniPnrrOverview> {
-  // Counts only from the committed ReGiS index. Loading public rows would pull
-  // data/source-ledger into the /comuni NFT, which runtime-trace forbids.
-  const { pnrrMatchingRows, pnrrProjectMetadata } = await import("@/lib/pnrr-projects-index");
-  const { getPnrrImplementerTaxCodesForMunicipality } = await import("@/lib/pnrr-childcare-snapshot");
   const istatCode = profile.identifiers.istatCode;
   const taxCode = profile.identifiers.taxCode;
-  const localizedRegistrations = istatCode
-    ? (await pnrrMatchingRows({ territory: istatCode }))?.length ?? 0
-    : null;
+  const siopeName = profile.siope.data.name;
+  const cacheKey = `${istatCode ?? ""}\0${taxCode}\0${siopeName}`;
+  const cached = pnrrOverviewCache.get(cacheKey);
+  if (cached !== undefined) return cached;
+
+  // Counts only from the committed ReGiS index. Loading public rows would pull
+  // data/source-ledger into the /comuni NFT, which runtime-trace forbids.
+  const { pnrrIndex, pnrrChildcare } = loadedPnrrModules ?? await loadPnrrOverviewModules();
+  const { pnrrMatchingRows, pnrrProjectMetadata } = pnrrIndex;
+  const { getPnrrImplementerTaxCodesForMunicipality } = pnrrChildcare;
+
   // Italia Domani may publish a municipal CF distinct from the current SIOPE/IPA code.
-  const implementerCodes = getPnrrImplementerTaxCodesForMunicipality(taxCode, profile.siope.data.name);
+  const implementerCodes = getPnrrImplementerTaxCodesForMunicipality(taxCode, siopeName);
+  const [localizedMatches, ...implementerMatches] = await Promise.all([
+    istatCode ? pnrrMatchingRows({ territory: istatCode }) : Promise.resolve(null),
+    ...implementerCodes.map((code) => pnrrMatchingRows({ code })),
+  ]);
+
+  const localizedRegistrations = istatCode ? localizedMatches?.length ?? 0 : null;
   let implementerRegistrations = 0;
-  for (const code of implementerCodes) {
-    implementerRegistrations += (await pnrrMatchingRows({ code }))?.length ?? 0;
+  for (let i = 0; i < implementerMatches.length; i += 1) {
+    implementerRegistrations += implementerMatches[i]?.length ?? 0;
   }
   const projectsHref = istatCode
     ? `/pnrr?territory=${encodeURIComponent(istatCode)}`
     : "/pnrr";
-  return {
+  const overview: ComuniPnrrOverview = {
     referenceDate: pnrrProjectMetadata.referenceDate,
     localizedRegistrations,
     implementerRegistrations,
@@ -264,6 +293,8 @@ async function loadPnrrOverview(profile: MunicipalityFinancialProfile): Promise<
     methodologyNote:
       "Le registrazioni PNRR contano CUP×CLP×submisura. Localizzazione e soggetto attuatore sono perimetri distinti; i CF attuatore storici della fonte restano distinti dal CF SIOPE corrente.",
   };
+  pnrrOverviewCache.set(cacheKey, overview, 512);
+  return overview;
 }
 
 export function featuredComuni(): readonly ComuniSearchHit[] {
@@ -280,10 +311,39 @@ export function featuredComuni(): readonly ComuniSearchHit[] {
   });
 }
 
-function median(values: number[]): number | null {
-  if (values.length === 0) return null;
-  const sorted = [...values].sort((left, right) => left - right);
-  return sorted[Math.max(0, Math.ceil(0.5 * sorted.length) - 1)]!;
+const peerReceiptsMedianCache = new WeakMap<MunicipalityPeerBenchmark, Map<number, number | null>>();
+
+function getPeerReceiptsPerCapitaMedian(
+  peer: MunicipalityPeerBenchmark,
+  year: number,
+): number | null {
+  let byYear = peerReceiptsMedianCache.get(peer);
+  if (byYear !== undefined && byYear.has(year)) {
+    return byYear.get(year)!;
+  }
+  const taxCodes = peer.taxCodes;
+  const buf = new Float64Array(taxCodes.length);
+  let count = 0;
+  for (let i = 0; i < taxCodes.length; i += 1) {
+    const row = getSiopeMunicipalityReceipts(taxCodes[i]!, year);
+    const val = row?.perCapitaCents;
+    if (val !== null && val !== undefined) {
+      buf[count] = val;
+      count += 1;
+    }
+  }
+  let result: number | null = null;
+  if (count > 0) {
+    const slice = buf.subarray(0, count);
+    slice.sort();
+    result = slice[Math.max(0, Math.ceil(0.5 * count) - 1)]!;
+  }
+  if (!byYear) {
+    byYear = new Map();
+    peerReceiptsMedianCache.set(peer, byYear);
+  }
+  byYear.set(year, result);
+  return result;
 }
 
 function roundedEuro(cents: number): string {
@@ -488,21 +548,18 @@ export function buildComuniFootprint(
   const peer = profile.siope.peerBenchmark;
   const receipts = getSiopeMunicipalityReceipts(profile.identifiers.taxCode, latest.year);
   const peerReceiptsPerCapitaMedian = peer
-    ? median(
-      peer.taxCodes.flatMap((taxCode) => {
-        const row = getSiopeMunicipalityReceipts(taxCode, latest.year);
-        return row?.perCapitaCents === null || row?.perCapitaCents === undefined
-          ? []
-          : [row.perCapitaCents];
-      }),
-    )
+    ? getPeerReceiptsPerCapitaMedian(peer, latest.year)
     : null;
   const indicators = buildIndicators(profile, receipts?.perCapitaCents ?? null, peerReceiptsPerCapitaMedian);
-  const statusCounts = {
-    inLinea: indicators.filter((item) => item.status === "in_linea").length,
-    daOsservare: indicators.filter((item) => item.status === "da_osservare").length,
-    notevole: indicators.filter((item) => item.status === "notevole").length,
-  };
+  let inLinea = 0;
+  let daOsservare = 0;
+  let notevole = 0;
+  for (let i = 0; i < indicators.length; i += 1) {
+    const status = indicators[i]!.status;
+    if (status === "in_linea") inLinea += 1;
+    else if (status === "da_osservare") daOsservare += 1;
+    else if (status === "notevole") notevole += 1;
+  }
 
   return {
     codiceIpa: profile.identifiers.codiceIpa,
@@ -523,7 +580,7 @@ export function buildComuniFootprint(
     receiptsPerCapitaCents: receipts?.perCapitaCents ?? null,
     peer,
     indicators,
-    statusCounts,
+    statusCounts: { inLinea, daOsservare, notevole },
     spendingRows: buildMunicipalitySpendingRows(latest.titles, latest.totalCents),
     trend: profile.siope.data.years
       .slice()
@@ -551,6 +608,18 @@ export function buildComuniFootprint(
   };
 }
 
+type CachedComuniFootprint = Readonly<{
+  profileRef: MunicipalityFinancialProfile;
+  pnrrRef: ComuniPnrrOverview;
+  anacStatus: RawAnacState["status"];
+  anacProfileRef: unknown;
+  anacMessage: string | null;
+  nationalRefsRef: ReadonlyMap<string, string>;
+  footprint: ComuniFootprint;
+}>;
+
+const comuniFootprintCache = new ArtifactCache<CachedComuniFootprint>(256, 8 * 1024 * 1024);
+
 export async function getComuniFootprintByIpaCode(rawCode: string): Promise<ComuniFootprint | null> {
   const code = rawCode.trim();
   if (!CANONICAL_IPA.test(code)) return null;
@@ -558,12 +627,57 @@ export async function getComuniFootprintByIpaCode(rawCode: string): Promise<Comu
   if (!detail) return null;
   const entity = municipalitySnapshotEntity(detail);
   if (!entity) return null;
-  const profile = await getMunicipalityFinancialProfile(entity, { allowCommittedIstatIdentity: true });
-  if (!profile) return null;
-  const schoolServices = loadSchoolServices(profile);
-  const [anac, pnrr] = await Promise.all([
-    loadAnacOverview(profile),
-    loadPnrrOverview(profile),
+
+  const cachedProfile = tryGetCachedMunicipalityFinancialProfileSync(entity, {
+    allowCommittedIstatIdentity: true,
+  });
+  // Overlap financial profile loading with ANAC shard reads on cold start.
+  const [profile, anacState, nationalRefs] = await Promise.all([
+    cachedProfile !== undefined
+      ? cachedProfile
+      : getMunicipalityFinancialProfile(entity, { allowCommittedIstatIdentity: true }),
+    loadAnacEntityProcurementPage({
+      codiceIpa: entity.codiceIpa,
+      currentEntityCf: detail.taxCode,
+      verifyLiveFiscalCode: false,
+    }),
+    loadAnacEntityNationalRefs(entity.codiceIpa),
   ]);
-  return buildComuniFootprint(profile, { schoolServices, anac, pnrr });
+  if (!profile) return null;
+
+  const pnrrCacheKey = `${profile.identifiers.istatCode ?? ""}\0${profile.identifiers.taxCode}\0${profile.siope.data.name}`;
+  const pnrr = pnrrOverviewCache.get(pnrrCacheKey) ?? await loadPnrrOverview(profile);
+  const anacProfileRef = anacState.status === "available" ? anacState.profile : null;
+  const anacMessage = anacState.status === "available" ? null : anacState.message;
+
+  const cached = comuniFootprintCache.get(code);
+  if (
+    cached &&
+    cached.profileRef === profile &&
+    cached.pnrrRef === pnrr &&
+    cached.anacStatus === anacState.status &&
+    cached.anacProfileRef === anacProfileRef &&
+    cached.anacMessage === anacMessage &&
+    cached.nationalRefsRef === nationalRefs
+  ) {
+    return cached.footprint;
+  }
+
+  const schoolServices = loadSchoolServices(profile);
+  const anac = projectAnacOverview(profile.identifiers.codiceIpa, anacState, nationalRefs);
+  const footprint = buildComuniFootprint(profile, { schoolServices, anac, pnrr });
+  comuniFootprintCache.set(
+    code,
+    {
+      profileRef: profile,
+      pnrrRef: pnrr,
+      anacStatus: anacState.status,
+      anacProfileRef,
+      anacMessage,
+      nationalRefsRef: nationalRefs,
+      footprint,
+    },
+    8192,
+  );
+  return footprint;
 }

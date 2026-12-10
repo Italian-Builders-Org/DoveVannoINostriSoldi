@@ -634,6 +634,12 @@ def check_snapshot_inventory(registry: dict) -> str | None:
                     with os.fdopen(w_fd, "wb") as wf:
                         wf.write(payload_bytes)
                 except BaseException:
+                    # Intentionally broad: this is the forked child. Any exception,
+                    # including SystemExit and KeyboardInterrupt, must not propagate,
+                    # or the child would unwind into the parent's code path and run
+                    # its cleanup, finally blocks, and atexit handlers a second time.
+                    # os._exit(2) ends the child immediately; the parent sees the
+                    # nonzero status and falls back to the serial render.
                     os._exit(2)
                 os._exit(0)
             os.close(w_fd)

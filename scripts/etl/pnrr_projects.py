@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import gzip
 import io
 import hashlib
 import json
@@ -32,14 +31,8 @@ FIELDS = {'cup': 'CUP', 'mission': 'Missione', 'component': 'Componente',
 LOCATION_FIELDS = ['Regione', 'Descrizione Regione', 'Provincia', 'Descrizione Provincia',
                    'Comune', 'Descrizione Comune', 'Percentuale di Localizzazione']
 _CUP_RE = re.compile(r'[A-Z0-9]{15}')
-_DIGITS3_RE = re.compile(r'\d{3}')
-_DEC2_RE = re.compile(r'\d+(?:,\d{1,2})?')
-_MISSION_RE = re.compile(r'M[1-7]')
-_CF_RE = re.compile(r'\d{11}|FR\d{11}')
 _MASKED_CF = '*' * 16
 _INDEX_FIELDS = (*FIELDS, 'region', 'province', 'territory', 'regionProvince', 'regionTerritory')
-_LABEL_HEADERS = {'mission': 'Descrizione Missione', 'component': 'Descrizione Componente',
-                  'measure': 'Descrizione Misura', 'submeasure': 'Descrizione Submisura'}
 _PNRR_SHARED_INDEXES: dict[str, dict[str, list[int]]] = {}
 
 class SourceError(ValueError):

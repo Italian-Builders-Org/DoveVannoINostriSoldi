@@ -24,7 +24,7 @@ import tempfile
 import unicodedata
 from collections import Counter, defaultdict
 from datetime import date, datetime, timezone
-from decimal import Decimal, localcontext
+from decimal import Decimal
 from pathlib import Path
 from typing import Iterable, Mapping
 
@@ -78,7 +78,6 @@ SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
 DECIMAL_RE = re.compile(r"^(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$")
 SIGNED_DECIMAL_RE = re.compile(r"^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$")
 PUBLIC_DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
-_OPERATOR_REF_RE = re.compile(r"^op-[0-9]{6}$")
 _META_KEYS_SET = frozenset(META_KEYS)
 _RECORD_KEYS_SET = frozenset(RECORD_KEYS)
 _SUMMARY_KEYS_SET = frozenset(SUMMARY_KEYS)
@@ -1304,14 +1303,10 @@ def validate_record(record: Mapping[str, object], label: str) -> dict[str, Decim
     if n_procs != summary["procedureCount"] or n_awards != summary["awardCount"]:
         raise ContractError(f"{label}: cardinalita non riconciliate")
 
-    dec_re_match = DECIMAL_RE.fullmatch
-    sdec_re_match = SIGNED_DECIMAL_RE.fullmatch
     valid_dates = _VALID_PUBLIC_DATES
     proc_keys_set = _PROCEDURE_KEYS_SET
     op_keys_set = _OPERATOR_KEYS_SET
     award_keys_set = _AWARD_KEYS_SET
-    amount_statuses = AMOUNT_STATUS_VALUES
-    attributions = ATTRIBUTION_VALUES
 
     cigs: set[str] = set()
     cigs_add = cigs.add

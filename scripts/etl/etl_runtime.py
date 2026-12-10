@@ -11,13 +11,14 @@ from __future__ import annotations
 import gc
 import gzip
 import hashlib
+import io
 import json
 import multiprocessing as mp
 import os
 import sys
 import threading
 import zlib
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, TypeVar
@@ -25,23 +26,26 @@ from typing import Any, TypeVar
 T = TypeVar("T")
 R = TypeVar("R")
 
-_ZLIB_NG_ERROR = (
-    f"interprete con zlib-ng ({zlib.ZLIB_RUNTIME_VERSION}): i gzip canonici non sono "
-    "riproducibili; usa un Python con zlib classica (per esempio 3.12 o 3.13)"
-)
-_IS_ZLIB_NG = "zlib-ng" in zlib.ZLIB_RUNTIME_VERSION
-
 
 def default_workers(cap: int = 16) -> int:
-    raw = os.environ.get("DVNS_ETL_WORKERS")
-    if raw:
-        try:
-            value = int(raw)
-            if value >= 1:
-                return min(value, cap)
-        except ValueError:
-            pass
-    return max(1, min(os.cpu_count() or 1, cap))
+    """Return the worker count, capped at `cap`.
+
+    An unset or blank DVNS_ETL_WORKERS falls back to the CPU count. Any other
+    value must be an integer >= 1; invalid values fail closed with ValueError
+    instead of being silently ignored.
+    """
+    raw = (os.environ.get("DVNS_ETL_WORKERS") or "").strip()
+    if not raw:
+        return max(1, min(os.cpu_count() or 1, cap))
+    try:
+        value = int(raw)
+    except ValueError:
+        raise ValueError(
+            f"DVNS_ETL_WORKERS must be an integer >= 1, got {raw!r}"
+        ) from None
+    if value < 1:
+        raise ValueError(f"DVNS_ETL_WORKERS must be an integer >= 1, got {raw!r}")
+    return min(value, cap)
 
 
 def can_fork() -> bool:
@@ -57,28 +61,6 @@ def fork_pool(workers: int | None = None):
     """Return a multiprocessing Pool using the POSIX fork context."""
     count = default_workers() if workers is None else max(1, workers)
     return mp.get_context("fork").Pool(processes=count)
-
-
-def fork_map(
-    fn: Callable[[T], R],
-    items: Sequence[T],
-    *,
-    workers: int | None = None,
-    chunksize: int | None = None,
-    min_items: int = 4,
-) -> list[R]:
-    """Map fn over items using a fork Pool when profitable and safe."""
-    count = len(items)
-    if count == 0:
-        return []
-    max_workers = default_workers() if workers is None else max(1, workers)
-    if count < min_items or max_workers <= 1 or not can_fork():
-        return [fn(item) for item in items]
-    pool_size = min(max_workers, count)
-    if chunksize is None:
-        chunksize = max(1, (count + pool_size * 4 - 1) // (pool_size * 4))
-    with mp.get_context("fork").Pool(processes=pool_size) as pool:
-        return pool.map(fn, items, chunksize=chunksize)
 
 
 def thread_map(
@@ -115,6 +97,8 @@ def decompress_gzip(data: bytes) -> bytes:
         if decompressor.eof and not decompressor.unused_data:
             return out
     except zlib.error:
+        # Intentional fallback: gzip.decompress below re-parses the same bytes
+        # and raises the authoritative stdlib exception for corrupt input.
         pass
     # Multi-member gzip streams, truncated streams, or trailing garbage:
     # delegate to stdlib gzip.decompress so exact exceptions / multi-member semantics match.
@@ -137,8 +121,9 @@ def decompress_gzip_limited(data: bytes, max_raw_bytes: int) -> bytes:
         if len(out) >= limit:
             return out[:limit]
     except zlib.error:
+        # Intentional fallback: gzip.GzipFile below re-parses the same bytes
+        # and raises the authoritative stdlib exception for corrupt input.
         pass
-    import io
     with gzip.GzipFile(fileobj=io.BytesIO(data), mode="rb") as stream:
         return stream.read(limit)
 

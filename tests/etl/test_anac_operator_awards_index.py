@@ -121,6 +121,31 @@ class AnacOperatorAwardsIndexTests(unittest.TestCase):
             gzip.compress(payload, compresslevel=6, mtime=0),
         )
 
+    def test_default_workers_validates_env_override(self) -> None:
+        import os
+        from unittest.mock import patch
+
+        etl_dir = str(ROOT / "scripts" / "etl")
+        if etl_dir not in sys.path:
+            sys.path.insert(0, etl_dir)
+        import etl_runtime
+
+        fallback = max(1, min(os.cpu_count() or 1, 16))
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("DVNS_ETL_WORKERS", None)
+            self.assertEqual(etl_runtime.default_workers(), fallback)
+        for blank in ("", "   "):
+            with patch.dict(os.environ, {"DVNS_ETL_WORKERS": blank}):
+                self.assertEqual(etl_runtime.default_workers(), fallback)
+        with patch.dict(os.environ, {"DVNS_ETL_WORKERS": " 3 "}):
+            self.assertEqual(etl_runtime.default_workers(), 3)
+        with patch.dict(os.environ, {"DVNS_ETL_WORKERS": "64"}):
+            self.assertEqual(etl_runtime.default_workers(cap=8), 8)
+        for invalid in ("abc", "2.5", "0", "-1"):
+            with patch.dict(os.environ, {"DVNS_ETL_WORKERS": invalid}):
+                with self.assertRaisesRegex(ValueError, "DVNS_ETL_WORKERS"):
+                    etl_runtime.default_workers()
+
 
 if __name__ == "__main__":
     unittest.main()

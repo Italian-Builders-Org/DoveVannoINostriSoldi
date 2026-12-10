@@ -280,9 +280,7 @@ class ContractError(ValueError):
     """Raised when an input, source lock, or aggregate invariant is invalid."""
 
 
-_DIGITS_11_RE = re.compile(r"[0-9]{11}")
 _ALNUM_16_RE = re.compile(r"[A-Z0-9]{16}")
-_ENTITY_KEY_RE = re.compile(r"cf:(?:[0-9]{11}|[A-Z0-9]{16})")
 _CF_VALID_CACHE: dict[str, str] = {}
 _CF_EVEN_VALUE = {
     **{str(d): d for d in range(10)},
@@ -347,7 +345,6 @@ _CF_ODD_VALUE = {
         )
     ),
 }
-_CF_EVEN_LETTER = {letter: index for index, letter in enumerate("ABCDEFGHIJKLMNOPQRSTUVWXYZ")}
 
 
 def valid_person_tax_checksum(value: str) -> bool:

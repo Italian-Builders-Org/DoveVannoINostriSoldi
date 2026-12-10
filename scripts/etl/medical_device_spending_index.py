@@ -13,7 +13,6 @@ import gzip
 import hashlib
 import json
 import marshal
-import os
 import re
 import shutil
 import sqlite3
@@ -23,7 +22,6 @@ import time
 import unicodedata
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
-from decimal import Decimal
 from pathlib import Path
 
 _ETL_DIR = str(Path(__file__).resolve().parent)
@@ -1349,8 +1347,8 @@ def _clear_fast_globals() -> None:
 
 def build(destination: Path, *, show_timings: bool = False) -> None:
     global _FAST_DEVICE_KEYS, _FAST_DEVICES_BY_REF, _FAST_SCOPE_IDS, _FAST_STAGING_DIR
-    global _FAST_ARTIFACT_DIR, _FAST_SPEND_WORKERS, _FAST_SEARCH_RAW, _FAST_SCOPES
-    global _FAST_SCOPE_BY_KEY, _FAST_COMPANY_NAMES, _FAST_COMPANY_TOTALS
+    global _FAST_ARTIFACT_DIR, _FAST_SPEND_WORKERS, _FAST_SCOPES
+    global _FAST_SCOPE_BY_KEY, _FAST_COMPANY_NAMES
     global _FAST_REGION_BUCKET, _FAST_YEARS, _FAST_SPENDING_JSON, _FAST_NUM_RB
 
     def phase(label: str, operation, *args):

@@ -177,6 +177,18 @@
   border: 1px solid var(--color-neutral-400);
 }
 
+.details {
+  margin-top: 12px;
+}
+
+.details summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;

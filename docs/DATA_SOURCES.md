@@ -191,10 +191,10 @@ Rigenerazione: `python3 scripts/etl/camera_emendamenti_bilancio_2027.py --fetch 
 poi `python scripts/etl/supabase_snapshot_documents.py --code-sha SHA --env-file /percorso/.env.local`.
 Il contratto di confine e la vista sono in `src/lib/manovra-emendamenti.ts`.
 
-## Licenze software della PA · Consip, ANAC, SIOPE
+## Licenze software, cloud e IA della PA · Consip, ANAC, SIOPE
 
-La pagina `/appalti/licenze-software` (sezione Appalti, issue #886) usa lo
-snapshot `pa-licenze-software`, che mette accanto tre misure ufficiali senza
+La pagina `/appalti/licenze-software` (sezione Appalti, issue #886 e #1012) usa
+lo snapshot `pa-licenze-software`, che mette accanto misure ufficiali senza
 sommarle:
 
 - **Ordinato su convenzioni Consip** (CC BY 4.0): CSV annuali degli ordini in
@@ -214,15 +214,40 @@ sommarle:
   singolo operatore; nomi degli enti dal dump IPA. Contiene anche ordini Consip.
 - **Pagato SIOPE**: codice 5205 «Licenze software» degli enti sanitari presenti
   in `siope-nonmunicipal-detail.json`; non è il totale nazionale.
+- **Ordinato sugli accordi quadro Public Cloud** (CC BY 4.0): CSV annuali degli
+  ordini su accordi quadro 2024-2026 da `dati.consip.it`, solo gli accordi il cui
+  nome inizia con «PUBLIC CLOUD» (IaaS, PaaS e SaaS). Cloud Enabling e Servizi
+  applicativi in ottica cloud sono consulenza e restano fuori. Il servizio viene
+  dal nome dell'accordo, il fornitore dal nome del lotto; un accordo Public Cloud
+  non classificato o un lotto con due fornitori blocca la pubblicazione. I lotti
+  della prima edizione IaaS e PaaS non nominano il fornitore: restano «non
+  indicato», non vengono ripartiti.
+- **Contratti 2025 che nominano un prodotto IA** (ANAC, CC BY-SA 4.0): i 12 ZIP
+  mensili CIG 2025 bloccati in `anac-cig-2007-2025.source.json` e lo ZIP
+  aggiudicazioni bloccato in `anac-awardees.source.json`. Candidati: CIG il cui
+  lotto o oggetto di gara nomina OpenAI/ChatGPT, Copilot, Gemini (solo in
+  contesti che escludono gli omonimi), Claude/Anthropic o DeepL. Ogni candidato
+  ha una classe in `scripts/etl/specs/pa-software-ia-2025.classification.json`
+  (solo IA, misto, formazione, accordo quadro, escluso, con motivo): un
+  candidato non classificato o una classe per un CIG sparito blocca l'ETL. Si
+  sommano solo i contratti «solo IA» con esito AGGIUDICATA, con l'importo di
+  aggiudicazione (o a base se ANAC non lo pubblica); annullati, senza esito, a
+  importo zero o con aggiudicazioni discordanti sono contati a parte. Il tetto
+  dell'accordo quadro CRUI con OpenAI resta separato. Tipo di stazione
+  appaltante dalla categoria IPA (dataset `categorie-enti`, bloccato con
+  SHA-256), abbinata per codice fiscale; ogni categoria ufficiale ha
+  esattamente un gruppo.
 
 Nessuna stima di risparmio: nessuna fonte ufficiale pubblica il costo di
 un'alternativa equivalente. Source lock in
 `scripts/etl/specs/pa-licenze-software.source.json` (byte, SHA-256 e
-Last-Modified dei CSV Consip e del dump IPA). Il JSON completo non è
+Last-Modified dei CSV Consip, del dump IPA e delle categorie IPA). Il JSON completo non è
 versionato: nel repository c'è la ricevuta
 (`pa-licenze-software.receipt.json`) e il payload sta in `dvns_snapshots`.
 
-Rigenerazione: `python3 scripts/etl/pa_licenze_software.py --fetch --write --code-sha SHA`,
+Rigenerazione: `python3 scripts/etl/pa_licenze_software.py --fetch --write --code-sha SHA`
+(con i ZIP ANAC in `.cache/anac/cig/` e `.cache/anac/aggiudicazioni_csv.zip`,
+oppure `--cig-dir` e `--awards`),
 poi `python scripts/etl/supabase_snapshot_documents.py --code-sha SHA --env-file /percorso/.env.local`.
 Il contratto di confine e la vista sono in `src/lib/pa-licenze-software.ts`.
 

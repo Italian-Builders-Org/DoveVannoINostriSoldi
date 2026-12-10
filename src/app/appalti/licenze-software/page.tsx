@@ -39,6 +39,10 @@ function plural(value: number, one: string, many: string): string {
   return `${integer.format(value)} ${value === 1 ? one : many}`;
 }
 
+function listItalian(items: string[]): string {
+  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} e ${items.at(-1)}`;
+}
+
 function italianDate(iso: string): string {
   return iso.split("-").reverse().join("/");
 }
@@ -89,7 +93,7 @@ const IA_CLASS_LABELS: Record<string, string> = {
   misto: "comprendono anche altri software, hardware o servizi",
   formazione: "sono corsi di formazione",
   "accordo-quadro": "è il tetto di un accordo quadro",
-  escluso: "non riguardano un prodotto IA (tablet Surface, piloti automatici di navi, omonimi)",
+  escluso: "sono esclusi: tablet Surface, piloti automatici di navi, omonimi, prodotti diversi da quelli cercati e un dato incoerente",
 };
 
 function Unavailable() {
@@ -328,28 +332,40 @@ export default async function LicenzeSoftwarePage() {
               <caption id="cloud-tabella" className="table-caption">Accordi quadro Public Cloud: importo ordinato per anno e servizio</caption>
               <thead>
                 <tr>
-                  <th scope="col">Anno</th>
-                  <th scope="col" className="num">Totale</th>
-                  {snapshot.consip.cloudServices.map((service) => (
-                    <th key={service.id} scope="col" className="num">{service.label}</th>
+                  <th scope="col">Servizio</th>
+                  {view.cloudYears.map((year) => (
+                    <th key={year.year} scope="col" className="num" data-cloud-year={year.year}>{yearLabel(year, snapshot.partialYear, updated)}</th>
                   ))}
-                  <th scope="col" className="num">Ordini</th>
-                  <th scope="col" className="num">Con fornitore indicato</th>
                 </tr>
               </thead>
               <tbody>
-                {view.cloudYears.map((year) => (
-                  <tr key={year.year} data-cloud-year={year.year}>
-                    <th scope="row">{yearLabel(year, snapshot.partialYear, updated)}</th>
-                    <td className="num">{euro(year.cents)}</td>
-                    {snapshot.consip.cloudServices.map((service) => {
+                {snapshot.consip.cloudServices.map((service) => (
+                  <tr key={service.id} data-cloud-service={service.id}>
+                    <th scope="row">{service.label}</th>
+                    {view.cloudYears.map((year) => {
                       const row = year.byService.find((item) => item.service === service.id);
-                      return <td key={service.id} className="num">{row ? euro(row.cents) : "nessun ordine"}</td>;
+                      return <td key={year.year} className="num">{row ? euro(row.cents) : <span className={styles.muted}>nessun ordine</span>}</td>;
                     })}
-                    <td className="num">{integer.format(year.orders)}</td>
-                    <td className="num">{oneDecimal.format(year.namedShare * 100)}%</td>
                   </tr>
                 ))}
+                <tr data-cloud-total="">
+                  <th scope="row">Totale</th>
+                  {view.cloudYears.map((year) => (
+                    <td key={year.year} className="num"><strong>{euro(year.cents)}</strong></td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">Ordini</th>
+                  {view.cloudYears.map((year) => (
+                    <td key={year.year} className="num">{integer.format(year.orders)}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">Con fornitore indicato nel lotto</th>
+                  {view.cloudYears.map((year) => (
+                    <td key={year.year} className="num">{oneDecimal.format(year.namedShare * 100)}%</td>
+                  ))}
+                </tr>
               </tbody>
             </table>
           </div>
@@ -386,7 +402,7 @@ export default async function LicenzeSoftwarePage() {
           <h2 id="ia" className="panel-title">Intelligenza artificiale: i contratti del {iaYear} che nominano un prodotto</h2>
           <p className={styles.lede}>
             Abbiamo cercato nei CIG pubblicati da ANAC nel {iaYear} quelli il cui oggetto nomina{" "}
-            {ia.products.filter((product) => product.id !== "piu-prodotti").map((product) => product.label).join(", ")}.
+            {listItalian(ia.products.filter((product) => product.id !== "piu-prodotti").map((product) => product.label))}.
             Sono {integer.format(ia.candidates)} CIG, letti uno per uno. Di questi, {plural(ia.counted.cigs, "contratto", "contratti")}{" "}
             riguardano solo prodotti di intelligenza artificiale e sono aggiudicati: valgono{" "}
             <strong>{euro(ia.counted.cents)}</strong>, per {plural(ia.counted.buyers, "stazione appaltante", "stazioni appaltanti")}.
@@ -448,8 +464,7 @@ export default async function LicenzeSoftwarePage() {
               <thead>
                 <tr>
                   <th scope="col">CIG</th>
-                  <th scope="col">Stazione appaltante</th>
-                  <th scope="col">Prodotto</th>
+                  <th scope="col">Stazione appaltante e oggetto</th>
                   <th scope="col" className="num">Importo</th>
                 </tr>
               </thead>
@@ -462,9 +477,9 @@ export default async function LicenzeSoftwarePage() {
                     </th>
                     <td>
                       {item.buyer}
-                      <span className={styles.cellNote}>{item.object}</span>
+                      <span className={styles.product}>{ia.productLabel(item.product)}</span>
+                      <span className={`${styles.cellNote} ${styles.clamp}`} title={item.object}>{item.object}</span>
                     </td>
-                    <td>{ia.productLabel(item.product)}</td>
                     <td className="num">
                       {euro(item.cents)}
                       {item.amountKind === "base" ? <span className={styles.cellNote}>importo a base</span> : null}
@@ -484,7 +499,6 @@ export default async function LicenzeSoftwarePage() {
                     <tr>
                       <th scope="col">CIG</th>
                       <th scope="col">Stazione appaltante</th>
-                      <th scope="col">Prodotto</th>
                       <th scope="col" className="num">Importo</th>
                     </tr>
                   </thead>
@@ -494,8 +508,10 @@ export default async function LicenzeSoftwarePage() {
                         <th scope="row">
                           <a className="link-external" href={anacCigUrl(item.cig)} target="_blank" rel="noreferrer">{item.cig}</a>
                         </th>
-                        <td>{item.buyer}</td>
-                        <td>{ia.productLabel(item.product)}</td>
+                        <td>
+                          {item.buyer}
+                          <span className={styles.cellNote}>{ia.productLabel(item.product)}</span>
+                        </td>
                         <td className="num">{euro(item.cents)}</td>
                       </tr>
                     ))}
@@ -649,8 +665,8 @@ export default async function LicenzeSoftwarePage() {
             chiede alle amministrazioni di scegliere il software dopo una valutazione comparativa tecnica ed economica tra
             sei strade: software sviluppato per la PA, riuso di software di un&apos;altra amministrazione, software libero o a
             codice aperto, software in cloud, software proprietario con licenza d&apos;uso, o una combinazione. La licenza
-            proprietaria è ammessa quando la valutazione dimostra che le soluzioni già disponibili nella PA o il software
-            libero non sono adatte alle esigenze.
+            proprietaria è ammessa quando la valutazione, motivata, mostra che non si possono usare soluzioni già
+            disponibili nella PA o software libero adatti alle esigenze.
           </p>
           <dl className="stat-strip">
             <div>

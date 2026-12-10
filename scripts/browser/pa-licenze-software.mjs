@@ -85,13 +85,13 @@ try {
         assert.match(main, /non va sommata a quelle Consip/u);
 
         // Cloud (#1012): one row per year, provider bars of the last year add up to its total.
-        const cloudYears = await page.$$eval("main tr[data-cloud-year]", (nodes) =>
-          nodes.map((row) => ({ year: row.getAttribute("data-cloud-year"), total: row.querySelector("td")?.textContent ?? "" })),
-        );
-        assert.deepEqual(cloudYears.map((row) => row.year), ["2024", "2025", "2026"]);
+        const cloudYears = await page.$$eval("main th[data-cloud-year]", (nodes) => nodes.map((cell) => cell.getAttribute("data-cloud-year")));
+        assert.deepEqual(cloudYears, ["2024", "2025", "2026"]);
+        const cloudTotals = await page.$$eval("main tr[data-cloud-total] td", (nodes) => nodes.map((cell) => cell.textContent ?? ""));
+        assert.equal(cloudTotals.length, 3);
         const cloudVendors = await bars("Importo ordinato per fornitore, accordi quadro Public Cloud");
         assert.ok(cloudVendors.length >= 5, "attesi i fornitori cloud");
-        const cloudTotal = euro(cloudYears.at(-1).total);
+        const cloudTotal = euro(cloudTotals.at(-1));
         const cloudSum = cloudVendors.reduce((total, row) => total + euro(row.value), 0);
         assert.ok(Math.abs(cloudSum - cloudTotal) / cloudTotal < 0.02, `fornitori cloud ${cloudSum} contro ${cloudTotal}`);
         assert.ok(cloudVendors.some((row) => row.key === "non-indicato"), "la quota senza fornitore deve restare visibile");

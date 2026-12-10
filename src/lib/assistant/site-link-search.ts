@@ -13,7 +13,7 @@ const TITLE: ReadonlySet<SearchMatchReason> = new Set(["title-exact", "title-pre
 const TITLE_OR_ALIAS: ReadonlySet<SearchMatchReason> = new Set([...TITLE, "alias"]);
 const ANY_FIELD: ReadonlySet<SearchMatchReason> = new Set([...TITLE_OR_ALIAS, "description"]);
 
-const EXCLUDED_PATHS = new Set(["/", "/cerca", "/privacy", "/termini", "/accedi", "/dashboard", "/supporto", "/supporter"]);
+const EXCLUDED_PATHS = new Set(["/", "/cerca", "/privacy", "/termini", "/supporto", "/supporter"]);
 const EXCLUDED_PREFIXES = ["/mcp", "/api/", "/assistente", "/enti/"];
 // Studies cover one topic in depth: suggest one only when its title matches.
 const TITLE_ONLY_PREFIXES = ["/studi/", "/paper/"];

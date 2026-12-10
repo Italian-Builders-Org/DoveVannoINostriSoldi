@@ -11,9 +11,11 @@ export type NavLink = Readonly<{
   href: string;
   label: string;
   children?: readonly NavLink[];
+  /** Heading shown above a run of sibling links (the studies menu groups them by theme). */
+  group?: string;
 }>;
 
-export type NavIcon = "home" | "news" | "business" | "education" | "society" | "money" | "economy" | "map" | "projects" | "institutions" | "entities" | "checks" | "assistant" | "sources" | "research" | "boards";
+export type NavIcon = "home" | "news" | "business" | "education" | "society" | "money" | "economy" | "map" | "projects" | "institutions" | "entities" | "checks" | "assistant" | "sources" | "research";
 
 export type NavSection = Readonly<{
   href: string;
@@ -49,6 +51,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/spese/difesa", label: "Difesa" },
       { href: "/spese/invalidita", label: "Invalidità INPS" },
       { href: "/spese/pensioni", label: "Pensioni e pensionati" },
+      { href: "/spese/famiglie", label: "Famiglie e figli" },
       { href: "/spese/ambiente", label: "Protezione dell’ambiente" },
       { href: "/spese/sicurezza", label: "Ordine pubblico e sicurezza" },
       { href: "/spese/consulenze", label: "Consulenze ministeriali" },
@@ -262,7 +265,6 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     ],
   },
   { href: "/assistente", label: "Assistente", icon: "assistant" },
-  { href: "/accedi", label: "Boards", icon: "boards", aliases: ["/dashboard"] },
   {
     href: "/fonti",
     label: "Fonti",
@@ -288,18 +290,25 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     // page ends with the other studies ("Altro in Studi").
     children: [
       { href: "/studi", label: "Archivio degli studi" },
-      { href: "/studi/leggi-alla-prova", label: "Le leggi alla prova dei numeri" },
-      { href: "/studi/otto-e-due-per-mille", label: "8 e 2 per mille" },
-      { href: "/studi/presenze-camera", label: "Presenze al voto alla Camera" },
-      { href: "/studi/bilancio-stato-2025", label: "Costi evitabili, anomalie ed errori" },
-      { href: "/studi/2026-08", label: "Agosto 2026: Imprese e territori" },
-      { href: "/studi/tre-interventi-sprechi", label: "Tre interventi per ridurre gli sprechi" },
-      { href: "/studi/dai-fondi-ai-posti", label: "Dai fondi ai posti" },
-      { href: "/studi/rendite-inefficienze", label: "Rendite e inefficienze" },
-      { href: "/studi/exit-tax", label: "Exit tax" },
-      { href: "/studi/patrimoniale", label: "Patrimoniale" },
-      { href: "/studi/costo-magistratura", label: "Costo della magistratura" },
-      { href: "/studi/ex-ilva", label: "Soldi pubblici per l’ex Ilva" },
+      // Same groups and order as the archive page; monthly reports close the list.
+      { href: "/studi/exit-tax", label: "Exit tax", group: "Fisco e tasse" },
+      { href: "/studi/patrimoniale", label: "Patrimoniale", group: "Fisco e tasse" },
+      { href: "/studi/otto-e-due-per-mille", label: "8 e 2 per mille", group: "Fisco e tasse" },
+      { href: "/studi/dai-fondi-ai-posti", label: "Dai fondi ai posti", group: "Welfare, scuola e territori" },
+      { href: "/studi/bilancio-stato-2025", label: "Costi evitabili, anomalie ed errori", group: "Conti dello Stato, imprese e sprechi" },
+      { href: "/studi/tre-interventi-sprechi", label: "Tre interventi per ridurre gli sprechi", group: "Conti dello Stato, imprese e sprechi" },
+      { href: "/studi/ex-ilva", label: "Soldi pubblici per l’ex Ilva", group: "Conti dello Stato, imprese e sprechi" },
+      { href: "/studi/leggi-alla-prova", label: "Le leggi alla prova dei numeri", group: "Leggi e istituzioni" },
+      {
+        href: "/studi/dvns-law",
+        label: "DVNS Law",
+        group: "Leggi e istituzioni",
+        children: [{ href: "/studi/dvns-law/report", label: "Report DVNS Law" }],
+      },
+      { href: "/studi/presenze-camera", label: "Presenze al voto alla Camera", group: "Leggi e istituzioni" },
+      { href: "/studi/costo-magistratura", label: "Costo della magistratura", group: "Leggi e istituzioni" },
+      { href: "/studi/rendite-inefficienze", label: "Rendite e inefficienze", group: "Altri paper" },
+      { href: "/studi/2026-08", label: "Agosto 2026: Imprese e territori", group: "Il mese dei soldi pubblici" },
     ],
   },
 ] as const;
@@ -346,7 +355,6 @@ export const SITE_MAP_GROUPS: readonly SiteMapGroup[] = [
     title: "Strumenti",
     links: [
       { href: "/assistente", label: "Assistente" },
-      { href: "/accedi", label: "DVNS Boards" },
       { href: "/mcp", label: "Istruzioni MCP" },
       { href: "/supporto", label: "Supporto" },
       { href: "/supporter", label: "Chi ci sostiene" },
@@ -420,12 +428,14 @@ function navLinkMatchesLocation(location: NavigationLocation, link: NavLink): bo
 }
 
 /** Flat list of links for section footers and tests, parents before their nested pages. */
-export function flattenNavLinks(links: readonly NavLink[]): NavLink[] {
+export function flattenNavLinks(links: readonly NavLink[], inheritedGroup?: string): NavLink[] {
   const out: NavLink[] = [];
   for (const link of links) {
-    out.push({ href: link.href, label: link.label });
+    // A nested page stays under its parent's heading, so a flat list keeps contiguous groups.
+    const group = link.group ?? inheritedGroup;
+    out.push(group ? { href: link.href, label: link.label, group } : { href: link.href, label: link.label });
     if (link.children?.length) {
-      out.push(...flattenNavLinks(link.children));
+      out.push(...flattenNavLinks(link.children, group));
     }
   }
   return out;

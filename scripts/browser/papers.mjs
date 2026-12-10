@@ -24,8 +24,9 @@ try {
           current: [...document.querySelectorAll('nav.primary-nav a[data-section-active="true"]')].map((node) => node.textContent.trim()),
           text: document.querySelector("main").textContent,
           canonical: document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
-          pdf: document.querySelector('main a[href$=".pdf"]')?.getAttribute("href"),
-          research: document.querySelector('main a[href*="/tree/"]')?.getAttribute("href"),
+          // The archive is grouped by theme: read the links of the Camera paper's own card.
+          pdf: document.querySelector('#presenze-camera a[href$=".pdf"]')?.getAttribute("href"),
+          research: document.querySelector('#presenze-camera a[href*="/tree/"]')?.getAttribute("href"),
         }));
         assert.deepEqual(state.headings, ["Studi"]);
         assert.equal(state.overflow, false);

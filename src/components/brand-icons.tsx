@@ -1,7 +1,6 @@
 import type { ComponentProps } from "react";
 import {
   ChatGptIcon,
-  Facebook01Icon,
   GithubIcon,
   InstagramIcon,
   NewTwitterIcon,
@@ -18,7 +17,6 @@ const BRAND_ICONS = {
   chatgpt: ChatGptIcon,
   github: GithubIcon,
   threads: ThreadsIcon,
-  facebook: Facebook01Icon,
   instagram: InstagramIcon,
   tiktok: TiktokIcon,
   x: NewTwitterIcon,

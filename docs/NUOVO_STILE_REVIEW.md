@@ -5,7 +5,7 @@ radice. Non esiste una seconda versione di questi componenti per le pagine
 Supporto, Metodo o Invalidità INPS. La larghezza dei contenitori `.shell` è
 condivisa con l'header su tutte le pagine standard.
 
-Comuni, Politici, la mappa Mobilità e Boards conservano la loro interfaccia
+Comuni, Politici e la mappa Mobilità conservano la loro interfaccia
 immersiva. I collegamenti al resto del sito restano sulla versione corrente
 dopo l'idratazione. Dai sottodomini Comuni/Politici portano al sito principale;
 lo stesso fallback resta disponibile senza JavaScript. I link canonici,

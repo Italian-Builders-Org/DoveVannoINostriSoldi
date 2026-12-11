@@ -337,7 +337,7 @@ export default function CapodannoPiazzaPage() {
             Cagliari e Sassari, affidano concerti da centinaia di migliaia di euro. È un&apos;anomalia di spesa, non di diffusione.
           </p>
           <p>
-            Una parte di questi soldi non viene dal bilancio comunale. La Regione Sardegna finanzia con un bando gli eventi di Capodanno dei
+            Una parte di questi soldi può arrivare dalla Regione. La Regione Sardegna finanzia con un bando gli eventi di Capodanno dei
             Comuni (per l&apos;edizione 2024 la{" "}
             <a href="https://files.regione.sardegna.it/squidex/api/assets/redazionaleras/01ef1f95-ed00-405e-8505-f8e6b608e578/bando-eventi-capodanno-2024-approvato-con-det.2079-del-17-ott-2024-.pdf" target="_blank" rel="noreferrer">determinazione 2079 del 17 ottobre 2024</a>)
             e promuove i concerti in un unico{" "}

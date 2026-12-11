@@ -132,12 +132,18 @@ export default async function HomePage({
             </div>
           </div>
         </div>
-        <Link prefetch={false} href="/dvns-index" className={styles.indexLaunch} data-dvns-index-launch>
-          <span className={styles.indexBadge}>Nuovo</span>
-          <span className={styles.indexMark}>DVNS <span>Index</span></span>
-          <span className={styles.indexText}>La classifica di oltre 6.000 Comuni e la mappa delle Regioni, con il perché di ogni punteggio.</span>
-          <span className={styles.indexCta}>Scopri la classifica<Icon name="chevron-right" size={16} /></span>
-        </Link>
+        <div className={styles.launches}>
+          <Link prefetch={false} href="/dvns-index" className={styles.indexLaunch} data-dvns-index-launch>
+            <span className={styles.indexMark}>DVNS <span>Index</span></span>
+            <span className={styles.indexText}>La classifica di oltre 6.000 Comuni e la mappa delle Regioni, con il perché di ogni punteggio.</span>
+            <span className={styles.indexCta}>Scopri la classifica<Icon name="chevron-right" size={16} /></span>
+          </Link>
+          <Link prefetch={false} href="/studi/dvns-law" className={styles.indexLaunch} data-dvns-law-launch>
+            <span className={styles.indexMark}>DVNS <span>Law</span></span>
+            <span className={styles.indexText}>Rinvii a norme abrogate, date impossibili e refusi nelle leggi italiane, trovati con metodi formali.</span>
+            <span className={styles.indexCta}>Leggi lo studio<Icon name="chevron-right" size={16} /></span>
+          </Link>
+        </div>
       </header>
       <HomeStudiesRail studies={HOME_STUDIES} />
       <HomePathways funnel={funnel} siope={siope}>

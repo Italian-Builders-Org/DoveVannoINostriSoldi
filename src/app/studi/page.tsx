@@ -185,6 +185,16 @@ export default function StudiesPage() {
             "Gli affidamenti ANAC dei Comuni per luminarie e addobbi del Natale 2025, divisi per abitante: classifica sopra e sotto i 5.000 abitanti, ogni importo con il suo CIG.",
           cta: "Apri la classifica",
         },
+        {
+          id: "capodanno-piazza",
+          kind: "Classifica",
+          topic: "Spesa dei Comuni",
+          title: "Capodanno in piazza 2025/26: quanto spendono i Comuni per abitante",
+          href: "/spese/capodanno-piazza",
+          summary:
+            "Gli affidamenti ANAC dei Comuni per la notte di Capodanno: classifica per abitante, regioni con il numero di Comuni, il caso della Sardegna e di Olbia, i contratti più grandi con il loro CIG.",
+          cta: "Apri la classifica",
+        },
       ],
     },
     {

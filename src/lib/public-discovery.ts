@@ -97,6 +97,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/spese/famiglie",
   "/spese/legge-di-bilancio",
   "/spese/luminarie-natale",
+  "/spese/capodanno-piazza",
   "/manovra",
   "/manovra/2027",
   "/parlamento/emendamenti",

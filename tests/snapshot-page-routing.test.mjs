@@ -20,6 +20,10 @@ test('filters and duplicate parameters never receive an unfiltered cached page',
     '/appalti/operatori/op-00000001?year=2024',
     '/appalti/operatori/op-00000001?page=2',
     '/comuni?q=Roma',
+    '/comuni/confronta?ente=c_f205&ente=c_a783',
+    '/comuni/confronta?ente=c_f205&regione=1&regione=0',
+    '/studi/dvns-law?q=privacy&q=privacy',
+    '/studi/dvns-law/report?pagina=1',
   ]) assert.equal(proxy(request(path)).headers.get('x-middleware-rewrite'), null, path);
 });
 
@@ -135,4 +139,36 @@ test('dataset first pages share ISR while searches, pagination and ambiguous inp
   assert.equal(filtered.status, 307);
   assert.equal(filtered.headers.get('location'), `https://example.test${path}?q=Roma`);
   assert.equal(proxy(request('/snapshot-pages/dati/invalid--id')).status, 404);
+});
+
+test('comuni confronta and DVNS Law reuse ISR snapshots for stable query strings', () => {
+  const compareBase = '/comuni/confronta?ente=c_f205';
+  for (const query of ['', '&con=c_a783,c_b563', '&regione=1&zona=1&costa=1', '&_rsc=proof']) {
+    const path = `${compareBase}${query}`;
+    assert.equal(
+      proxy(request(path)).headers.get('x-middleware-rewrite'),
+      `https://example.test/snapshot-pages/comuni/confronta${path.slice('/comuni/confronta'.length)}`,
+      path,
+    );
+  }
+  assert.equal(proxy(request('/snapshot-pages/comuni/confronta?ente=c_f205')).headers.get('x-middleware-next'), '1');
+  const filteredCompare = proxy(request('/snapshot-pages/comuni/confronta?ente=c_f205&ente=c_a783'));
+  assert.equal(filteredCompare.status, 307);
+  assert.equal(filteredCompare.headers.get('location'), 'https://example.test/comuni/confronta?ente=c_f205&ente=c_a783');
+
+  const study = '/studi/dvns-law';
+  for (const query of ['', '?categoria=rinvio_abrogato&pagina=2', '?_rsc=dvns']) {
+    const response = proxy(request(`${study}${query}`));
+    assert.equal(response.headers.get('x-middleware-rewrite'), `https://example.test/snapshot-pages/studi/dvns-law${query}`, query);
+  }
+  assert.equal(proxy(request('/snapshot-pages/studi/dvns-law')).headers.get('x-middleware-next'), '1');
+  const filteredStudy = proxy(request('/snapshot-pages/studi/dvns-law?q=a&q=b'));
+  assert.equal(filteredStudy.status, 307);
+  assert.equal(filteredStudy.headers.get('location'), 'https://example.test/studi/dvns-law?q=a&q=b');
+
+  assert.equal(
+    proxy(request('/studi/dvns-law/report')).headers.get('x-middleware-rewrite'),
+    'https://example.test/snapshot-pages/studi/dvns-law/report',
+  );
+  assert.equal(proxy(request('/snapshot-pages/studi/dvns-law/report')).headers.get('x-middleware-next'), '1');
 });

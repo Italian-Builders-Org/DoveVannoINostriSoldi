@@ -9,6 +9,8 @@ import {
   OCCUPAZIONE_INSTITUTION_CODE,
   entitySnapshotSlug,
   entitySearchParamsFromSlug,
+  isCacheableCompareQuery,
+  isCacheableDvnsLawQuery,
   publicSnapshotPath,
 } from "@/lib/snapshot-routing";
 
@@ -171,6 +173,15 @@ function snapshotPath(request: NextRequest, path: string): string | null {
   if (occupationDetail && OCCUPAZIONE_INSTITUTION_CODE.test(occupationDetail[1]!) && semantic.length === 0) {
     return `${SNAPSHOT_PREFIX}personale-pa/conto-annuale/${occupationDetail[1]}`;
   }
+  if (path === "/comuni/confronta" && isCacheableCompareQuery(query)) {
+    return `${SNAPSHOT_PREFIX}comuni/confronta`;
+  }
+  if (path === "/studi/dvns-law" && isCacheableDvnsLawQuery(query)) {
+    return `${SNAPSHOT_PREFIX}studi/dvns-law`;
+  }
+  if (path === "/studi/dvns-law/report" && [...query.keys()].length === 0) {
+    return `${SNAPSHOT_PREFIX}studi/dvns-law/report`;
+  }
   return null;
 }
 
@@ -248,5 +259,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/mcp", "/enti/:path*", "/appalti/:path*", "/comuni/:path*", "/dati/:path*", "/personale-pa/:path*", "/progetti/:path*", "/confronti/:path*", "/controlli/:path*", "/patrimonio/:path*", "/politici/:path*", "/parlamento/emendamenti", "/snapshot-pages/:path*", "/api/:path*"],
+  matcher: ["/", "/mcp", "/enti/:path*", "/appalti/:path*", "/comuni/:path*", "/dati/:path*", "/personale-pa/:path*", "/progetti/:path*", "/confronti/:path*", "/controlli/:path*", "/patrimonio/:path*", "/politici/:path*", "/parlamento/emendamenti", "/studi/:path*", "/snapshot-pages/:path*", "/api/:path*"],
 };

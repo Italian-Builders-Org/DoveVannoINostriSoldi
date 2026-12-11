@@ -34,8 +34,6 @@ const description =
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 // Findings change only when the study is re-run: one bounded read per instance, filters in memory.
-export const dynamic = "force-dynamic";
-
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
   const query = await searchParams;
   // Filtered and paginated views are the same page: keep them out of the index.

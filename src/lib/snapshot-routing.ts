@@ -4,6 +4,8 @@ export const DATASET_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const OPERATOR_REF = /^op-[0-9]{8}$/;
 /** Conto Annuale institution codes in the committed occupation index. */
 export const OCCUPAZIONE_INSTITUTION_CODE = /^\d{1,10}$/;
+const COMPARE_QUERY_KEYS = ["ente", "con", "regione", "zona", "costa"] as const;
+const DVNS_LAW_QUERY_KEYS = ["categoria", "blocco", "ente", "grado", "anno", "q", "pagina"] as const;
 /** Public `view=` values that share a deployment snapshot when unfiltered. */
 export const CACHED_ENTITY_VIEWS = new Set(["summary", "operators", "procedures", "awards"]);
 /**
@@ -30,6 +32,29 @@ export function entitySearchParamsFromSlug(slug: string): { view: string; metric
   return null;
 }
 
+/** Municipal compare URLs use only these keys; duplicates (except repeated `con`) break the cache key. */
+export function isCacheableCompareQuery(query: URLSearchParams): boolean {
+  for (const key of COMPARE_QUERY_KEYS) {
+    if (!query.has(key)) continue;
+    const all = query.getAll(key);
+    if (key === "con") {
+      if (all.length > 8) return false;
+      continue;
+    }
+    if (all.length !== 1) return false;
+  }
+  return true;
+}
+
+/** DVNS Law filters expose at most one value per parameter; duplicate keys stay dynamic. */
+export function isCacheableDvnsLawQuery(query: URLSearchParams): boolean {
+  for (const key of DVNS_LAW_QUERY_KEYS) {
+    if (!query.has(key)) continue;
+    if (query.getAll(key).length !== 1) return false;
+  }
+  return true;
+}
+
 export function publicSnapshotPath(path: string): string | null {
   const parts = path.slice(SNAPSHOT_PREFIX.length).split("/");
   if (parts[0] === "enti" && parts.length === 3 && IPA_CODE.test(parts[1]!) && CACHED_ENTITY_SNAPSHOT_SLUGS.has(parts[2]!)) {
@@ -37,7 +62,12 @@ export function publicSnapshotPath(path: string): string | null {
   }
   if (parts[0] === "dati" && parts.length === 2 && parts[1]!.length <= 200 && DATASET_ID.test(parts[1]!)) return `/dati/${parts[1]}`;
   if (parts[0] === "operatori" && parts.length === 2 && OPERATOR_REF.test(parts[1]!)) return `/appalti/operatori/${parts[1]}`;
+  if (parts[0] === "comuni" && parts[1] === "confronta" && parts.length === 2) return "/comuni/confronta";
   if (parts[0] === "comuni" && parts.length === 2 && IPA_CODE.test(parts[1]!)) return "/comuni";
+  if (parts[0] === "studi" && parts[1] === "dvns-law" && parts.length === 2) return "/studi/dvns-law";
+  if (parts[0] === "studi" && parts[1] === "dvns-law" && parts[2] === "report" && parts.length === 3) {
+    return "/studi/dvns-law/report";
+  }
   if (
     parts[0] === "personale-pa"
     && parts[1] === "conto-annuale"

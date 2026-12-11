@@ -19,6 +19,9 @@ export const metadata: Metadata = {
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${REPORT_PATH}`, locale: "it_IT" },
 };
 
+// Same bounded, cached read as the study page.
+export const dynamic = "force-dynamic";
+
 const SECTIONS = [
   { id: "metodo", label: "Metodo" },
   { id: "affidabilita", label: "Affidabilità" },

@@ -872,7 +872,7 @@ const nextConfig: NextConfig = {
       ...openCivitas2022SocialeAsiliRuntimeFiles,
       ...openCivitas2022ViabilitaRuntimeFiles,
     ],
-    "/app/snapshot-pages/comuni/confronta!(/**)": [
+    "/app/snapshot-pages/comuni/confronta/\\[codice\\]": [
       ...siopeMunicipalRuntimeFiles,
       ...siopeReceiptsRuntimeFiles,
       ...mefIrpefRuntimeFiles,

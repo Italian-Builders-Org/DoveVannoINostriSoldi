@@ -20,7 +20,8 @@ import { ImmersiveBar, ImmersiveCrumb } from "@/components/immersive-bar";
 import styles from "./confronta.module.css";
 
 // Combinations of Comuni and filters are unbounded: none of them is indexed or
-// cached as HTML. The work per request is an in-memory filter over one index.
+// cached as HTML. Only the bare `?ente=CODE` view is rewritten by the proxy to
+// an ISR snapshot. The work per request is an in-memory filter over one index.
 export const metadata: Metadata = {
   title: "Confronta i Comuni simili",
   description:

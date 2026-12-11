@@ -16,7 +16,7 @@ export async function inspectHomeStudiesRail(page) {
       cards: visible.length,
       focusable: visible.every((link) => link.tabIndex === 0),
       loopHidden: loop?.hasAttribute('inert') === true && [...loop.querySelectorAll('a')].every((link) => link.tabIndex === -1),
-      pageOverflow: document.documentElement.scrollWidth - innerWidth,
+      pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       animation: getComputedStyle(section.querySelector('[class*="track"]')).animationName,
     };
   });

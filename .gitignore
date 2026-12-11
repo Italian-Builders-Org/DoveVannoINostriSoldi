@@ -80,3 +80,4 @@ __pycache__/
 /src/data/generated/siope-ssn-centrali.json
 /src/data/generated/openbdap-state-payments.json
 /src/data/generated/rapporti-mobilita.json
+/src/data/generated/comuni-dissesto.json

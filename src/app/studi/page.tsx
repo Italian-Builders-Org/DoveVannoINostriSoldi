@@ -185,6 +185,16 @@ export default function StudiesPage() {
             "Gli affidamenti ANAC dei Comuni per luminarie e addobbi del Natale 2025, divisi per abitante: classifica sopra e sotto i 5.000 abitanti, ogni importo con il suo CIG.",
           cta: "Apri la classifica",
         },
+        {
+          id: "comuni-dissesto",
+          kind: "Studio",
+          topic: "Finanza dei Comuni",
+          title: "Comuni in dissesto o riequilibrio: dove sono e cosa dicono i conti di cassa",
+          href: "/comuni/dissesto",
+          summary:
+            "L'elenco della Corte dei conti dei 484 Comuni in dissesto o in riequilibrio al 31 dicembre 2025, con anticipazioni di tesoreria, rimborso dei prestiti, ritardi nei pagamenti e investimenti di tutti i Comuni dai dati SIOPE e PCC.",
+          cta: "Leggi lo studio",
+        },
       ],
     },
     {

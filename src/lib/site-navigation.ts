@@ -202,6 +202,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     children: [
       { href: "/enti", label: "Registro enti" },
       { href: "/comuni", label: "Mappa dei Comuni" },
+      { href: "/comuni/dissesto", label: "Comuni in dissesto o riequilibrio" },
       { href: "/partecipazioni", label: "Partecipazioni" },
       { href: "/patrimonio", label: "Patrimonio pubblico" },
     ],

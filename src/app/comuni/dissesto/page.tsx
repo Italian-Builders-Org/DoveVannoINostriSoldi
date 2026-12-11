@@ -357,7 +357,7 @@ export default async function ComuniDissestoStudy() {
           </p>
         </div>
         <SignalTable groups={areaGroups} caption="Segnali di cassa 2025 per area" label={(group) => String(group.key)} />
-        <SignalTable groups={data.distributions.byPopulationBand} caption="Segnali di cassa 2025 per fascia di popolazione" label={(group) => `${group.label ?? group.key} abitanti`} />
+        <SignalTable groups={data.distributions.byPopulationBand} caption="Segnali di cassa 2025 per fascia di popolazione (abitanti)" label={(group) => String(group.label ?? group.key)} />
         <details className={styles.details}>
           <summary>Segnali di cassa 2025 per Regione</summary>
           <SignalTable groups={[...data.distributions.byRegion].sort((a, b) => String(a.key).localeCompare(String(b.key)))} caption="Segnali di cassa 2025 per Regione" label={(group) => shortRegion(group.name ?? String(group.key))} />

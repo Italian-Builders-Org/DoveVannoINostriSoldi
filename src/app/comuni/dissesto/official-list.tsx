@@ -66,7 +66,7 @@ export function OfficialList({ rows, regions, notNamed }: { rows: OfficialListRo
         </label>
       </form>
       <p className={styles.note} role="status" aria-live="polite">
-        {shown.length === rows.length ? `${integer.format(rows.length)} Comuni nell'elenco` : `${integer.format(shown.length)} Comuni su ${integer.format(rows.length)}`}
+        {shown.length === rows.length ? `${integer.format(rows.length)} Comuni nell'elenco` : `${integer.format(shown.length)} ${shown.length === 1 ? "Comune" : "Comuni"} su ${integer.format(rows.length)}`}
       </p>
       {shown.length > 0 ? (
         <div className={`table-scroll ${styles.tableScroll} ${styles.listScroll}`} role="region" aria-label="Elenco ufficiale dei Comuni in dissesto o riequilibrio" tabIndex={0}>

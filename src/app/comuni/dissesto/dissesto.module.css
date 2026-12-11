@@ -95,3 +95,7 @@
 .provenance code { overflow-wrap: anywhere; }
 @media (max-width: 900px) { .mapLayout { grid-template-columns: 1fr; } }
 @media (max-width: 620px) { .filters label, .filters input, .filters select { width: 100%; min-width: 0; } }
+/* Long headers wrap inside a readable width; row labels keep their own width instead of collapsing. */
+.signalTable thead th, .validationTable thead th { white-space: normal; min-width: 7.5rem; vertical-align: bottom; }
+.signalTable tbody th { white-space: nowrap; }
+.validationTable tbody th { min-width: 16rem; }

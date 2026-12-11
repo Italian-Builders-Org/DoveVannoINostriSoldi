@@ -1199,6 +1199,11 @@ try {
           assert.equal(await page.$("[data-section-continue]"), null, `${label}: blocco presente su ${path}`);
         }
         // The atlas keeps a way back to the site at every width, like the Comuni bar.
+        // The bar lays out after hydration: at "load" the link can still measure 0×0.
+        await page.waitForFunction(() => {
+          const link = document.querySelector('a[aria-label="Torna al sito DoveVannoINostriSoldi"]');
+          return link ? link.getBoundingClientRect().height >= 44 : false;
+        }, { timeout: 5_000 }).catch(() => {});
         const back = await page.$eval('a[aria-label="Torna al sito DoveVannoINostriSoldi"]', (link) => {
           const box = link.getBoundingClientRect();
           return { visible: box.width > 0 && getComputedStyle(link).display !== "none", height: box.height };

@@ -503,7 +503,7 @@ def main() -> int:
     parser.add_argument("--awardees", type=Path, default=DEFAULT_AWARDEES)
     parser.add_argument("--year", type=int, default=2025)
     parser.add_argument("--min-population", type=int, default=5000)
-    parser.add_argument("--out", type=Path, default=ROOT / "src" / "content" / "studies" / "capodanno-piazza-2025.json")
+    parser.add_argument("--out", type=Path, default=ROOT / "src" / "data" / "generated" / "capodanno-piazza-2025.json")
     parser.add_argument("--check", action="store_true", help="non scrive: fallisce se l'output committato e' diverso")
     args = parser.parse_args()
 

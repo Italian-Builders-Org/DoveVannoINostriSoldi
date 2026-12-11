@@ -6,7 +6,7 @@ import "./helpers/register-ts-alias.mjs";
 const { parseCapodanno, capodanno, rankingOf, cigUrl, largestContracts, CapodannoContractError } = await import("../src/lib/capodanno-piazza.ts");
 const { luminarie } = await import("../src/lib/luminarie-natale.ts");
 
-const raw = JSON.parse(readFileSync(new URL("../src/content/studies/capodanno-piazza-2025.json", import.meta.url), "utf8"));
+const raw = JSON.parse(readFileSync(new URL("../src/data/generated/capodanno-piazza-2025.json", import.meta.url), "utf8"));
 const clone = () => structuredClone(raw);
 const rejects = (mutate, message) => {
   const data = clone();

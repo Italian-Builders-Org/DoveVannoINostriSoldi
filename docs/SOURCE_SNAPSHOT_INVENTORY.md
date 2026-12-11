@@ -22,11 +22,11 @@ workflow scrive su `main`.
 
 ## Riepilogo
 
-- Artefatti nel registro: 157
+- Artefatti nel registro: 158
 - PR automatica: 11 (data bot, branch `automation/data/*`, PR)
 - solo rilevamento: 3 (controlla l'upstream, non pubblica)
 - invalidazione cache: 3 (invalida tag, non tocca gli snapshot)
-- manuale: 140 (PR umana dopo revisione)
+- manuale: 141 (PR umana dopo revisione)
 
 ## Rollback per modo
 
@@ -200,6 +200,7 @@ La revisione e il merge restano umani.
 | `leggi` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_leggi_receipt` |
 | `bilancio-stato` | non dichiarato nello snapshot | 2026-12-06 | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 scripts/etl/bilancio_stato.py --check` |
 | `studentati-pnrr` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_studentati_pnrr_receipt` |
+| `capodanno-piazza-2025` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | test Node |
 
 ## Prossimo passo
 

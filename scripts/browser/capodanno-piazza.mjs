@@ -14,7 +14,7 @@ const browser = await launchBrowser();
 // This environment blocks the analytics host: that request failure is not the page's.
 const expectedFailure = (failure) => /googletagmanager|ERR_TUNNEL_CONNECTION_FAILED/u.test(failure);
 
-const snapshot = JSON.parse(readFileSync(new URL("../../src/content/studies/capodanno-piazza-2025.json", import.meta.url), "utf8"));
+const snapshot = JSON.parse(readFileSync(new URL("../../src/data/generated/capodanno-piazza-2025.json", import.meta.url), "utf8"));
 const lights = JSON.parse(readFileSync(new URL("../../src/content/studies/luminarie-natale-2025.json", import.meta.url), "utf8"));
 const lightCigs = new Set(["comuni", "suspended"].flatMap((g) => lights[g].flatMap((c) => c.contracts.map((k) => k.cig))));
 const int = (value) => new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" }).format(value);

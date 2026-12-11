@@ -344,7 +344,7 @@ export function parseCapodanno(input: unknown): Capodanno {
 }
 
 export const capodanno: Capodanno = parseCapodanno(
-  readJsonSnapshot(join(process.cwd(), "src/content/studies/capodanno-piazza-2025.json"), 2 * 1024 * 1024),
+  readJsonSnapshot(join(process.cwd(), "src/data/generated/capodanno-piazza-2025.json"), 2 * 1024 * 1024),
 );
 
 export function rankingOf(data: Capodanno, group: "grandi" | "piccoli"): RankedComune[] {

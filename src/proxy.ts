@@ -131,7 +131,8 @@ function snapshotPath(request: NextRequest, path: string): string | null {
     : operator ? ["year", "authority", "procedure", "minAmount", "maxAmount", "page"]
     : dataset ? ["q", "limit", "offset", "cursor", "pagina"]
     : occupationHub ? ["q"]
-    : path === "/comuni" ? ["ente", "q"] : [];
+    : path === "/comuni" ? ["ente", "q"]
+    : path === "/comuni/confronta" ? ["ente", "con", "regione", "zona", "costa"] : [];
   // These pages ignore other parameters (including campaign tags). ISR keys
   // depend on the resolved pathname, while Next retains the RSC query/headers.
   const entityView = query.get("view") || "summary";
@@ -171,6 +172,13 @@ function snapshotPath(request: NextRequest, path: string): string | null {
   if (occupationDetail && OCCUPAZIONE_INSTITUTION_CODE.test(occupationDetail[1]!) && semantic.length === 0) {
     return `${SNAPSHOT_PREFIX}personale-pa/conto-annuale/${occupationDetail[1]}`;
   }
+  // Only the bare "compare this Comune" view is shared: `con` and the peer
+  // filters multiply the URL space, so those combinations stay dynamic.
+  // An empty `con=` disables the automatic peers, so it is not the bare view.
+  if (path === "/comuni/confronta" && semantic.length === 1 && semantic[0] === "ente") {
+    const code = query.get("ente")!;
+    return code.length <= 40 && IPA_CODE.test(code) ? `${SNAPSHOT_PREFIX}comuni/confronta/${code}` : null;
+  }
   return null;
 }
 
@@ -192,7 +200,9 @@ export function proxy(request: NextRequest) {
         destination.searchParams.set("metric", resolved.metric);
       }
     }
-    if (parts[0] === "comuni" && !destination.searchParams.has("ente")) destination.searchParams.set("ente", parts[1]!);
+    if (parts[0] === "comuni" && !destination.searchParams.has("ente")) {
+      destination.searchParams.set("ente", parts[1] === "confronta" ? parts[2]! : parts[1]!);
+    }
     const publicRequest = new NextRequest(destination, { method: request.method, headers: request.headers });
     // Next's on-demand renderer requests this path again. Redirecting a default
     // snapshot here also redirects the public rewrite, producing a loop.

@@ -872,6 +872,18 @@ const nextConfig: NextConfig = {
       ...openCivitas2022SocialeAsiliRuntimeFiles,
       ...openCivitas2022ViabilitaRuntimeFiles,
     ],
+    "/app/snapshot-pages/comuni/confronta/\\[codice\\]": [
+      ...siopeMunicipalRuntimeFiles,
+      ...siopeReceiptsRuntimeFiles,
+      ...mefIrpefRuntimeFiles,
+      ...openCivitas2022RuntimeFiles,
+      ...openCivitas2022AmministrazioneRuntimeFiles,
+      ...openCivitas2022IstruzioneRuntimeFiles,
+      ...openCivitas2022PoliziaRuntimeFiles,
+      ...openCivitas2022RifiutiRuntimeFiles,
+      ...openCivitas2022SocialeAsiliRuntimeFiles,
+      ...openCivitas2022ViabilitaRuntimeFiles,
+    ],
     "/snapshot-pages/comuni/*": [
       ...entityProcurementRuntimeFiles,
       "src/data/generated/mim-school-services-municipal.json",

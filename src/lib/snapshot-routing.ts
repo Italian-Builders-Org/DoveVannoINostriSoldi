@@ -37,6 +37,9 @@ export function publicSnapshotPath(path: string): string | null {
   }
   if (parts[0] === "dati" && parts.length === 2 && parts[1]!.length <= 200 && DATASET_ID.test(parts[1]!)) return `/dati/${parts[1]}`;
   if (parts[0] === "operatori" && parts.length === 2 && OPERATOR_REF.test(parts[1]!)) return `/appalti/operatori/${parts[1]}`;
+  if (parts[0] === "comuni" && parts[1] === "confronta" && parts.length === 3 && parts[2]!.length <= 40 && IPA_CODE.test(parts[2]!)) {
+    return "/comuni/confronta";
+  }
   if (parts[0] === "comuni" && parts.length === 2 && IPA_CODE.test(parts[1]!)) return "/comuni";
   if (
     parts[0] === "personale-pa"

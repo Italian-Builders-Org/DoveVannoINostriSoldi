@@ -1,0 +1,109 @@
+.rail {
+  display: grid;
+  gap: 22px;
+  margin-block: 8px 40px;
+  padding-block: 28px 30px;
+  color: var(--color-announcement-text);
+  background: var(--color-announcement-bg);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding-inline: clamp(18px, 3vw, 32px);
+}
+.copy { display: grid; gap: 6px; min-width: 0; }
+.copy h2 { margin: 0; font-size: var(--text-3xl); font-weight: 500; line-height: 1.15; letter-spacing: -.025em; }
+.copy p { margin: 0; max-width: 56ch; font-size: var(--text-md); line-height: 1.55; color: color-mix(in srgb, var(--color-announcement-text) 78%, transparent); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.pause,
+.all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: inherit;
+}
+.pause {
+  padding: 0 14px;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--color-announcement-text) 35%, transparent);
+  cursor: pointer;
+}
+.all { text-decoration: none; }
+.all:hover { text-decoration: underline; text-underline-offset: 4px; }
+.rail :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+.viewport {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+.track {
+  display: flex;
+  width: max-content;
+  animation: home-studies-marquee var(--rail-duration, 100s) linear infinite;
+  will-change: transform;
+}
+.rail:hover .track,
+.rail:focus-within .track,
+.rail[data-paused="true"] .track { animation-play-state: paused; }
+@keyframes home-studies-marquee { to { transform: translateX(-50%); } }
+
+.list { display: flex; gap: 16px; margin: 0; padding: 0 16px 0 0; list-style: none; }
+.item { display: flex; flex: 0 0 288px; }
+.card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  color: var(--color-text);
+  text-decoration: none;
+  background: var(--color-surface);
+  border-top: 3px solid var(--color-accent);
+  transition: transform var(--press-duration, .16s) var(--ease-out, ease-out);
+}
+.card:hover { transform: translateY(-3px); }
+.card:hover .title { text-decoration: underline; text-underline-offset: 3px; }
+.rail .card:focus-visible { outline: 3px solid var(--color-announcement-text); outline-offset: 3px; }
+.media { display: block; border-bottom: 1px solid var(--color-neutral-300); background: #f3f5f7; }
+.media img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: contain; }
+.body { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.kicker { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: var(--text-2xs); font-weight: 600; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-neutral-600); }
+.kind { color: var(--color-accent); }
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.cta { display: inline-flex; align-items: center; gap: 4px; margin-top: auto; padding-top: 4px; font-size: var(--text-sm); font-weight: 600; color: var(--color-accent); }
+
+@media (max-width: 620px) {
+  .rail { margin-inline: calc(-1 * var(--gutter)); padding-block: 22px 24px; }
+  .copy h2 { font-size: var(--text-2xl); }
+  .item { flex-basis: 248px; }
+}
+
+/* No movement for readers who ask for it: the strip becomes a list to scroll by hand. */
+@media (prefers-reduced-motion: reduce) {
+  .track { animation: none; width: auto; }
+  .viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-mask-image: none;
+    mask-image: none;
+    padding-inline: clamp(18px, 3vw, 32px);
+    padding-bottom: 6px;
+  }
+  .item { scroll-snap-align: start; }
+  .loop,
+  .pause { display: none; }
+}

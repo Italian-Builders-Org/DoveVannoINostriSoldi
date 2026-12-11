@@ -113,67 +113,29 @@ export default function StudiesPage() {
 
   const themes: Theme[] = [
     {
-      id: "fisco",
-      title: "Fisco e tasse",
-      lead: "Quanto rendono e chi pagherebbe imposte nuove o esistenti.",
+      id: "comuni",
+      title: "Comuni e territori",
+      lead: "Come stanno i conti dei Comuni e quanto spendono per le feste.",
       entries: [
         {
-          id: "exit-tax",
+          id: "comuni-dissesto",
           kind: "Studio",
-          topic: "Fisco e residenza",
-          title: "Exit tax: quanto vale tassare chi porta la residenza all'estero",
-          href: "/studi/exit-tax",
+          topic: "Finanza dei Comuni",
+          title: "Comuni in dissesto o riequilibrio: dove sono e cosa dicono i conti di cassa",
+          href: "/comuni/dissesto",
           summary:
-            "Cosa prevede la manovra 2027, chi riguarda, la stima del Governo rifatta passo per passo, scenari dichiarati come ipotesi e il confronto con Francia, Germania, Spagna, Stati Uniti e Norvegia.",
+            "L'elenco della Corte dei conti dei 484 Comuni in dissesto o in riequilibrio al 31 dicembre 2025, con anticipazioni di tesoreria, rimborso dei prestiti, ritardi nei pagamenti e investimenti di tutti i Comuni dai dati SIOPE e PCC.",
           cta: "Leggi lo studio",
         },
         {
-          id: "patrimoniale",
-          kind: "Studio",
-          topic: "Fisco e ricchezza",
-          title: "Patrimoniale: quanto potrebbe rendere e chi la pagherebbe",
-          href: "/studi/patrimoniale",
+          id: "capodanno-piazza",
+          kind: "Classifica",
+          topic: "Spesa dei Comuni",
+          title: "Capodanno in piazza 2025/26: quanto spendono i Comuni per abitante",
+          href: "/spese/capodanno-piazza",
           summary:
-            "Come è distribuita la ricchezza delle famiglie, le imposte sul patrimonio che esistono già, le proposte in Parlamento, scenari di gettito dichiarati come ipotesi e il confronto con Svizzera, Norvegia, Spagna e Francia.",
-          cta: "Leggi lo studio",
-        },
-        {
-          id: "otto-e-due-per-mille",
-          kind: "Studio",
-          topic: "Fisco e destinazioni IRPEF",
-          title: "8 e 2 per mille: dove vanno le scelte sulla dichiarazione dei redditi",
-          href: "/studi/otto-e-due-per-mille",
-          summary:
-            "Quanto ricevono lo Stato, la Chiesa cattolica e le altre confessioni dall'8 per mille dal 2008, e quanto ricevono i partiti dal 2 per mille, con le serie ufficiali del Dipartimento delle Finanze.",
-          cta: "Leggi lo studio",
-        },
-      ],
-    },
-    {
-      id: "welfare",
-      title: "Welfare, scuola e territori",
-      lead: "Dove vanno i soldi per famiglie, studenti e Comuni.",
-      entries: [
-        {
-          id: "famiglie",
-          kind: "Pagina",
-          topic: "Spese e protezione sociale",
-          title: "Famiglie e figli: quanto spende l'Italia",
-          href: "/spese/famiglie",
-          summary:
-            "Assegno unico INPS 2022-2024 e spesa per famiglie e figli contro vecchiaia e superstiti nei 27 Paesi UE dal 2012, dai conti Eurostat: in percentuale del PIL, per persona e al netto delle tasse.",
-          cta: "Apri la pagina",
-        },
-        ...paper("dai-fondi-ai-posti", "Asili nido e PNRR"),
-        {
-          id: "studentati-pnrr",
-          kind: "Studio",
-          topic: "PNRR e università",
-          title: "Studentati PNRR: 63 mila posti, ma dove e per chi?",
-          href: "/pnrr/studentati",
-          summary:
-            "I 952 interventi per alloggi universitari controllati uno per uno: posti già aperti, distanza dai capoluoghi, fabbisogno del 20% dei fuori sede, quota del Mezzogiorno, gestori privati e pagamenti, con il confronto con la L. 338/2000 e la nota Svimez.",
-          cta: "Leggi lo studio",
+            "Gli affidamenti ANAC dei Comuni per la notte di Capodanno: classifica per abitante, regioni con il numero di Comuni, il caso della Sardegna e di Olbia, i contratti più grandi con il loro CIG.",
+          cta: "Apri la classifica",
         },
         {
           id: "luminarie-natale",
@@ -212,6 +174,71 @@ export default function StudiesPage() {
           href: "/studi/ex-ilva",
           summary:
             "Prestiti dello Stato, Invitalia, garanzie, cassa integrazione e bonifiche dal 2012 al 2026: ogni importo con la legge e il documento ufficiale, con i soldi versati separati da quelli solo stanziati.",
+          cta: "Leggi lo studio",
+        },
+      ],
+    },
+    {
+      id: "fisco",
+      title: "Fisco e tasse",
+      lead: "Quanto rendono e chi pagherebbe imposte nuove o esistenti.",
+      entries: [
+        {
+          id: "exit-tax",
+          kind: "Studio",
+          topic: "Fisco e residenza",
+          title: "Exit tax: quanto vale tassare chi porta la residenza all'estero",
+          href: "/studi/exit-tax",
+          summary:
+            "Cosa prevede la manovra 2027, chi riguarda, la stima del Governo rifatta passo per passo, scenari dichiarati come ipotesi e il confronto con Francia, Germania, Spagna, Stati Uniti e Norvegia.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "patrimoniale",
+          kind: "Studio",
+          topic: "Fisco e ricchezza",
+          title: "Patrimoniale: quanto potrebbe rendere e chi la pagherebbe",
+          href: "/studi/patrimoniale",
+          summary:
+            "Come è distribuita la ricchezza delle famiglie, le imposte sul patrimonio che esistono già, le proposte in Parlamento, scenari di gettito dichiarati come ipotesi e il confronto con Svizzera, Norvegia, Spagna e Francia.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "otto-e-due-per-mille",
+          kind: "Studio",
+          topic: "Fisco e destinazioni IRPEF",
+          title: "8 e 2 per mille: dove vanno le scelte sulla dichiarazione dei redditi",
+          href: "/studi/otto-e-due-per-mille",
+          summary:
+            "Quanto ricevono lo Stato, la Chiesa cattolica e le altre confessioni dall'8 per mille dal 2008, e quanto ricevono i partiti dal 2 per mille, con le serie ufficiali del Dipartimento delle Finanze.",
+          cta: "Leggi lo studio",
+        },
+      ],
+    },
+    {
+      id: "welfare",
+      title: "Welfare e scuola",
+      lead: "Dove vanno i soldi per famiglie, bambini e studenti.",
+      entries: [
+        {
+          id: "famiglie",
+          kind: "Pagina",
+          topic: "Spese e protezione sociale",
+          title: "Famiglie e figli: quanto spende l'Italia",
+          href: "/spese/famiglie",
+          summary:
+            "Assegno unico INPS 2022-2024 e spesa per famiglie e figli contro vecchiaia e superstiti nei 27 Paesi UE dal 2012, dai conti Eurostat: in percentuale del PIL, per persona e al netto delle tasse.",
+          cta: "Apri la pagina",
+        },
+        ...paper("dai-fondi-ai-posti", "Asili nido e PNRR"),
+        {
+          id: "studentati-pnrr",
+          kind: "Studio",
+          topic: "PNRR e università",
+          title: "Studentati PNRR: 63 mila posti, ma dove e per chi?",
+          href: "/pnrr/studentati",
+          summary:
+            "I 952 interventi per alloggi universitari controllati uno per uno: posti già aperti, distanza dai capoluoghi, fabbisogno del 20% dei fuori sede, quota del Mezzogiorno, gestori privati e pagamenti, con il confronto con la L. 338/2000 e la nota Svimez.",
           cta: "Leggi lo studio",
         },
       ],

@@ -79,10 +79,10 @@ test("navigazione, home, ricerca, sitemap e discovery espongono archivio ed ediz
   assert.match(navigation, /NAV_ICONS\[item\.icon\]/);
   const home = await readFile(new URL("../src/app/page.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(home, /LatestMonthlyReportTeaser/);
-  const layout = await readFile(new URL("../src/app/layout.tsx", import.meta.url), "utf8");
-  assert.match(layout, /monthlyReports\.listPublished\(\)\[0\]/);
-  assert.match(layout, /href: latestReport\.href/);
-  assert.match(navigation, /PublicationAnnouncement items=\{announcements\}/);
+  // The latest edition is promoted from the home page's studies strip (the old
+  // announcement band above the header is gone): a new edition must join the strip.
+  const { HOME_STUDIES } = await import("../src/lib/home-studies.ts");
+  assert.ok(HOME_STUDIES.some((study) => study.href === monthlyReports.listPublished()[0].href));
 
   const result = searchSiteDocuments("imprese territori").find((item) => item.href === "/studi/2026-08");
   assert.equal(result?.title, "Agosto 2026: Imprese e territori");

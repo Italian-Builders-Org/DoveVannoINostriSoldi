@@ -80,11 +80,9 @@ html {
   background: var(--color-bg);
   -webkit-text-size-adjust: 100%;
 }
-/* Anchors and focused controls stop below the sticky site header (68px) and,
-   when present, the announcement band (44px). Full-screen tools have no site
-   header and size their own bars. */
+/* Anchors and focused controls stop below the sticky site header (68px).
+   Full-screen tools have no site header and size their own bars. */
 html:has(.site-header) { scroll-padding-top: 84px; }
-html:has(.site-header):has([data-announcement]) { scroll-padding-top: 128px; }
 
 body {
   --site-header-height: 68px;
@@ -594,7 +592,6 @@ html:is([data-immersive="mobilita"], :has([data-immersive-page="mobilita"])) #co
 
 @media (min-width: 1100px) {
   body { --site-header-height: 64px; --gutter: 36px; }
-  body:has([data-announcement]) { --site-header-height: 108px; }
   .header-inner { height: 64px; padding-block: 10px; gap: 16px; }
 }
 
@@ -1304,13 +1301,6 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   /* The smallest phones keep the DVNS wordmark whole: the newsletter stays
      in the menu and in the footer instead of the header. */
   .header-action-newsletter { display: none; }
-}
-
-/* The publication ticker stays one 44px line at every width, so the sticky
-   header never takes more than ~112px of a phone screen. */
-body { --announcement-height: 44px; }
-@media (max-width: 1099px) {
-  body:has([data-announcement]) { --site-header-height: calc(68px + var(--announcement-height)); }
 }
 
 #contenuto-principale h1 { font-family: var(--font-body); font-size: var(--text-h1); font-weight: 600; line-height: 1.15; letter-spacing: var(--tracking-tight); }

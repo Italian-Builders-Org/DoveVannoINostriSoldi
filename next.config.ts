@@ -375,6 +375,7 @@ const istatRegionsRuntimeFiles = ["src/data/generated/istat-regions-2024.data.js
 const masafLogisticaRuntimeFiles = ["src/data/generated/masaf-logistica-mercati.data.json"];
 const indirePnrrAssignmentsRuntimeFiles = ["src/data/generated/indire-pnrr-assignments.json"];
 const luminarieNataleRuntimeFiles = ["src/content/studies/luminarie-natale-2025.json"];
+const capodannoPiazzaRuntimeFiles = ["src/data/generated/capodanno-piazza-2025.json"];
 const documentiDeclassificatiRuntimeFiles = ["src/data/generated/documenti-declassificati.json"];
 const adeImmobiliEditorialRuntimeFiles = ["src/data/editorial-snapshots/ade-immobili.json"];
 const mantovaOfficesRuntimeFiles = ["src/data/generated/mantova-offices.json"];
@@ -692,6 +693,7 @@ const nextConfig: NextConfig = {
     "/app/spese/famiglie!(/**)": assegnoUnicoRuntimeFiles,
     "/app/spese/legge-di-bilancio!(/**)": budgetLawRuntimeFiles,
     "/app/spese/luminarie-natale!(/**)": luminarieNataleRuntimeFiles,
+    "/app/spese/capodanno-piazza!(/**)": capodannoPiazzaRuntimeFiles,
     "/app/spese/panoramica!(/**)": [
       ...eurostatCofogRuntimeFiles,
       ...budgetLawRuntimeFiles,

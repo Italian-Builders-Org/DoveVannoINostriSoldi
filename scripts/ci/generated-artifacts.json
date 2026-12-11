@@ -64,6 +64,10 @@
     {
       "path": "src/data/generated/studentati-pnrr.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/comuni-dissesto.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     }
   ],
   "artifacts": [
@@ -1076,6 +1080,33 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/exit-tax.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su SHA-256 di ogni documento ufficiale; ogni cifra e frase citata è verificata nel testo; reader fail-closed su stima del Governo ricalcolata, scenari marcati come ipotesi e somme ISTAT.",
+      "publication": null
+    },
+    {
+      "id": "comuni-dissesto",
+      "owner": "Studio sui Comuni in dissesto o riequilibrio: elenco della Corte dei conti (Relazione 2025, dati al 31/12/2025) e segnali di cassa SIOPE e PCC per Comune",
+      "files": [
+        "src/data/generated/comuni-dissesto.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_comuni_dissesto_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_comuni_dissesto.py",
+        "tests/etl/test_comuni_dissesto_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/comuni-dissesto.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/comuni_dissesto.py --fetch --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/comuni-dissesto.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su byte e SHA-256 della Relazione della Corte dei conti, della QEF 1078 e dei file PCC, SHA-256 degli snapshot SIOPE e ISTAT del repository; elenco riconciliato Regione per Regione con i totali nazionali (aggiunte e mancanze dichiarate nello spec), massa passiva pro capite verificata riga per riga, reader fail-closed su receipt, hash e contratto.",
       "publication": null
     },
     {
@@ -4261,6 +4292,31 @@
       "sourceSpec": "scripts/etl/specs/studentati-pnrr.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. I file del portale MUR (letti come dati, mai eseguiti), l'Allegato B, il D.M. 481/2024, l'Ordinanza 10/2026, l'Avviso e l'elenco CDP, i confini ISTAT e le pagine ReGiS sono bloccati per byte e SHA-256. Ogni regola citata deve trovarsi alla pagina indicata del PDF; le righe dell'Allegato B devono rispettare la propria aritmetica; i posti CDP devono coincidere con il portale per ogni codice; i totali dichiarati nella spec fermano la build se cambiano; reader fail-closed.",
       "publication": null
+    },
+    {
+      "id": "capodanno-piazza-2025",
+      "owner": "Studio Capodanno in piazza 2025/26: affidamenti ANAC dei Comuni per gli eventi di fine anno",
+      "files": [
+        "src/data/generated/capodanno-piazza-2025.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": null,
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_capodanno_piazza.py"
+      ],
+      "nodeTests": [
+        "tests/capodanno-piazza.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/capodanno_piazza.py --cig-dir <ZIP CIG ANAC 2025_07..2025_12> --awards <aggiudicazioni_csv.zip> --awardees <aggiudicatari_csv.zip>",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/anac-cig-2007-2025.source.json",
+      "trustModel": "Classificazione deterministica dei CIG ANAC luglio-dicembre 2025 (ZIP mensili bloccati per SHA-256) con stazione appaltante Comune; eccezioni manuali motivate in scripts/etl/specs/capodanno-piazza-2025.overrides.json. Il rigeneratore con --check confronta l'output committato quando gli ZIP sono disponibili; il lettore runtime ricontrolla totali e categorie in centesimi. Importi IVA esclusa; gennaio 2026 non ancora pubblicato da ANAC."
     }
   ]
 }

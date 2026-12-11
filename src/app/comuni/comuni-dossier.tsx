@@ -10,6 +10,8 @@ import { ChangeComuneButton } from "./change-comune-button";
 import { ComuniRadar } from "./comuni-radar";
 import { ComuniSectionNav } from "./comuni-section-nav";
 import type { IndexEntry } from "@/lib/dvns-index";
+import type { MunicipalityView } from "@/lib/comuni-dissesto";
+import { ComuniDissestoPanel } from "./comuni-dissesto-panel";
 import styles from "./comuni.module.css";
 
 const MONTH_NAME_FMT = new Intl.DateTimeFormat("it-IT", { month: "long", timeZone: "UTC" });
@@ -73,6 +75,7 @@ const SECTION_LINKS = [
   { href: "#dossier-opencivitas", label: "OpenCivitas" },
   { href: "#dossier-irpef", label: "IRPEF" },
   { href: "#dossier-scuole", label: "Scuole" },
+  { href: "#dossier-cassa", label: "Cassa" },
   { href: "#dossier-anac", label: "Appalti" },
   { href: "#dossier-pnrr", label: "PNRR" },
 ] as const;
@@ -100,7 +103,15 @@ function DvnsIndexBadge({ entry, ranked }: { entry: IndexEntry; ranked: number }
   );
 }
 
-export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: ComuniFootprint; dvnsIndex?: { entry: IndexEntry; ranked: number } | null }) {
+export function ComuniDossier({
+  footprint,
+  dvnsIndex = null,
+  dissesto = null,
+}: {
+  footprint: ComuniFootprint;
+  dvnsIndex?: { entry: IndexEntry; ranked: number } | null;
+  dissesto?: MunicipalityView | null;
+}) {
   const peer = footprint.peer;
   const openCivitas = footprint.openCivitas.status === "available" ? footprint.openCivitas.data : null;
   const irpef = footprint.irpef.status === "available" ? footprint.irpef.data : null;
@@ -669,6 +680,8 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
             )}
           </section>
         </div>
+
+        <ComuniDissestoPanel view={dissesto} />
 
         <section className={styles.panel} id="dossier-anac" aria-labelledby="anac-title">
           <div className={styles.panelHead}>

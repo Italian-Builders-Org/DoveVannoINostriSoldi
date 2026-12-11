@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { inspectInequality } from "./inequality.mjs";
 import { inspectContoAnnualeOccupazione } from "./conto-annuale-occupazione.mjs";
 import { inspectInflation } from "./inflation.mjs";
-import { assertAnnouncementKeepsHeight, inspectAnnouncements } from "./announcements.mjs";
+import { inspectHomeStudiesRail } from "./home-studies.mjs";
 import { inspectReceipts } from "./receipts.mjs";
 import { inspectEpea } from "./epea.mjs";
 import { inspectCulture, inspectCultureJourney, inspectInvalidCultureYears } from "./culture.mjs";
@@ -721,22 +721,9 @@ const scenarioTimings = [];
 try {
   browser = await launchBrowser();
 
-  for (const width of [390, 1440]) {
-    const label = `Annunci accessibili ${width}px`;
-    await runScenario(browser, {
-      label, pathname: "/", width,
-      // Timer behavior is shared across layouts; exercise real elapsed time once,
-      // while preserving interaction, visibility and reduced-motion checks in each.
-      validate: (page) => inspectAnnouncements(page, {
-        testTiming: width === 390 && (process.env.DVNS_COLOR_SCHEME ?? "light") === "light",
-      }),
-    });
-    completed.push(label);
-  }
-
   for (const width of [320, 390, 1440]) {
-    const label = `Annunci senza salto al caricamento ${width}px`;
-    await runScenario(browser, { label, pathname: "/", width, validate: assertAnnouncementKeepsHeight });
+    const label = `Striscia degli studi in home ${width}px`;
+    await runScenario(browser, { label, pathname: "/", width, validate: inspectHomeStudiesRail });
     completed.push(label);
   }
 
@@ -783,7 +770,7 @@ try {
         await assertGovernmentChartKeyboard(page, label);
 
         // Puppeteer's locator scrolls the link to the top edge, under the sticky header and
-        // announcement band, and clicks the band instead (scroll-padding does not apply to its
+        // clicks the header instead (scroll-padding does not apply to its
         // scroll). A reader sees the link where it is: centre it, check nothing covers it, click it.
         const indexLink = 'main nav[aria-label="Approfondimenti della pagella"] a[href="#dati-e-fonti"]';
         await page.$eval(indexLink, (link) => link.scrollIntoView({ block: "center", behavior: "instant" }));

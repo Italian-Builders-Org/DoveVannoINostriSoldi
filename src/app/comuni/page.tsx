@@ -8,6 +8,8 @@ import {
   searchComuni,
 } from "@/lib/comuni-footprint";
 import { loadDvnsIndex } from "@/lib/dvns-index-store";
+import { municipalityView } from "@/lib/comuni-dissesto";
+import { loadComuniDissesto } from "@/lib/comuni-dissesto-store";
 import type { IndexEntry } from "@/lib/dvns-index";
 import { ComuniDossier } from "./comuni-dossier";
 import { ComuniSearch } from "./comuni-search";
@@ -36,9 +38,11 @@ export default async function ComuniPage({ searchParams }: ComuniPageProps) {
   const searching = query.length >= 2;
   const ente = requestedEnte || (searching ? "" : DEFAULT_COMUNI_IPA);
   // Load footprint and optional DVNS Index snapshot concurrently when displaying a dossier.
-  const [footprint, dvnsIndexData] = await Promise.all([
+  // The dissesto snapshot is optional too: without it the dossier shows its panel as unavailable.
+  const [footprint, dvnsIndexData, dissestoData] = await Promise.all([
     ente ? getComuniFootprintByIpaCode(ente) : Promise.resolve(null),
     !searching ? loadDvnsIndex().catch(() => null) : Promise.resolve(null),
+    !searching ? loadComuniDissesto().catch(() => null) : Promise.resolve(null),
   ]);
   const defaultFootprint = !footprint && !searching && !requestedEnte
     ? await getComuniFootprintByIpaCode(DEFAULT_COMUNI_IPA)
@@ -49,6 +53,7 @@ export default async function ComuniPage({ searchParams }: ComuniPageProps) {
     shown && !searching && dvnsIndexData ? dvnsIndexData.byTaxCode.get(shown.taxCode) ?? null : null;
   const indexRanked =
     shown && !searching && dvnsIndexData ? dvnsIndexData.snapshot.summary.ranked : 0;
+  const dissesto = shown && !searching && dissestoData ? municipalityView(dissestoData, shown.taxCode) : null;
   const searchHits = searching ? searchComuni(query, 14) : [];
   const featured = featuredComuni();
   const missingRequested = Boolean(requestedEnte && !footprint);
@@ -109,7 +114,7 @@ export default async function ComuniPage({ searchParams }: ComuniPageProps) {
           </section>
         ) : null}
 
-        {shown && !searching ? <ComuniDossier footprint={shown} dvnsIndex={indexEntry ? { entry: indexEntry, ranked: indexRanked } : null} /> : null}
+        {shown && !searching ? <ComuniDossier footprint={shown} dvnsIndex={indexEntry ? { entry: indexEntry, ranked: indexRanked } : null} dissesto={dissesto} /> : null}
       </div>
     </main>
   );

@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "note": "Eccezioni manuali alla classificazione automatica dei CIG del Capodanno 2025/2026. Ogni override ha decisione, motivo (mostrato nella pagina) e almeno un link. 'suspend' toglie il Comune dalla classifica finché l'anomalia non è chiarita sull'atto. 'checks' registra le verifiche fatte sui primi posti della classifica per abitante: 'riscontrato' se una fonte esterna ad ANAC conferma l'evento, 'non verificabile' se l'atto non era consultabile; non cambiano gli importi.",
+  "overrides": {
+    "B7E07DFEBE": {
+      "decision": "include",
+      "reason": "Torino ha registrato lo stesso giorno (4/8/2025) due RdO MEPA (5557759 e 5558602) con lo stesso oggetto e la stessa base di 650.000 euro per lo spettacolo del 31/12/2025: contiamo la spesa una volta sola. Nessuna delle due ha un'aggiudicazione in ANAC, quindi l'importo è la base di gara. Lo spettacolo si è poi tenuto all'Inalpi Arena per il cantiere di via Roma.",
+      "links": [
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B7E07DFEBE",
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B7E220B7C4",
+        "https://www.mentelocale.it/torino/86559-capodanno-2026-a-torino-il-concertone-di-san-silvestro-sar-all-inalpi-arena-tutte-le-novit"
+      ]
+    },
+    "B7E220B7C4": {
+      "decision": "exclude",
+      "reason": "Seconda RdO MEPA di Torino con oggetto, importo (650.000 euro) e data identici a B7E07DFEBE: escluso per non contare due volte lo stesso spettacolo.",
+      "links": [
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B7E220B7C4",
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B7E07DFEBE"
+      ]
+    },
+    "B95DA39399": {
+      "decision": "include",
+      "reason": "Stesso importo (5.310 euro) e stessa data di B95DE8D5F2, ma oggetto diverso: qui il noleggio dei bagni chimici, là quello delle transenne per il concerto in piazza Garibaldi. Non è un doppione.",
+      "links": [
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B95DA39399",
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B95DE8D5F2"
+      ]
+    },
+    "B95DE8D5F2": {
+      "decision": "include",
+      "reason": "Stesso importo (5.310 euro) e stessa data di B95DA39399, ma oggetto diverso: qui il noleggio delle transenne, là quello dei bagni chimici. Non è un doppione.",
+      "links": [
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B95DE8D5F2",
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B95DA39399"
+      ]
+    },
+    "B986A12C93": {
+      "decision": "include",
+      "reason": "Stesso importo (25.000 euro) e stessa data di B986B03377, ma gara e oggetto diversi: qui il light show, là l'impianto audio di \"Sea of lights\". Non è un doppione.",
+      "links": [
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B986A12C93",
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B986B03377"
+      ]
+    },
+    "B986B03377": {
+      "decision": "include",
+      "reason": "Stesso importo (25.000 euro) e stessa data di B986A12C93, ma gara e oggetto diversi: qui l'impianto audio, là il light show di \"Sea of lights\". Non è un doppione.",
+      "links": [
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B986B03377",
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B986A12C93"
+      ]
+    },
+    "B9B6B09E75": {
+      "decision": "suspend",
+      "reason": "Due affidamenti con lo stesso oggetto (Gran Galà di Capodanno del 1° gennaio 2026 al Teatro Verdi, alla stessa orchestra) per 35.007 e 35.000 euro a tre giorni di distanza: può essere un doppione o una rettifica, va visto sulla determina.",
+      "links": [
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B9B6B09E75",
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B9B21B9E9D"
+      ]
+    },
+    "B9B21B9E9D": {
+      "decision": "suspend",
+      "reason": "Due affidamenti con lo stesso oggetto (Gran Galà di Capodanno del 1° gennaio 2026 al Teatro Verdi, alla stessa orchestra) per 35.007 e 35.000 euro a tre giorni di distanza: può essere un doppione o una rettifica, va visto sulla determina.",
+      "links": [
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B9B21B9E9D",
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B9B6B09E75"
+      ]
+    },
+    "B976EB09FA": {
+      "decision": "suspend",
+      "reason": "Due affidamenti diretti con lo stesso oggetto di gara (immagine coordinata, grafica e stampa per Natale e Capodanno) allo stesso fornitore, per 24.990 e 25.465 euro a tre giorni di distanza: può essere un doppione o un secondo incarico, va visto sulla determina.",
+      "links": [
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B976EB09FA",
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B98D782C1C"
+      ]
+    },
+    "B98D782C1C": {
+      "decision": "suspend",
+      "reason": "Due affidamenti diretti con lo stesso oggetto di gara (immagine coordinata, grafica e stampa per Natale e Capodanno) allo stesso fornitore, per 24.990 e 25.465 euro a tre giorni di distanza: può essere un doppione o un secondo incarico, va visto sulla determina.",
+      "links": [
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B98D782C1C",
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B976EB09FA"
+      ]
+    }
+  },
+  "checks": {
+    "B8B21F9327": {
+      "outcome": "non verificabile",
+      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
+    },
+    "B992CE2044": {
+      "outcome": "non verificabile",
+      "note": "Affidamento diretto alla società in house del Comune (ASPO), che a sua volta ha registrato in ANAC i propri affidamenti per il Capodanno: questi restano fuori dal perimetro per non contare due volte la stessa spesa. La determina del Comune non è stata letta."
+    },
+    "B96B322394": {
+      "outcome": "riscontrato",
+      "note": "Il programma regionale \"Capodanno 2026\" della Sardegna elenca \"Aspettando Capodanno\" ad Assemini il 28 dicembre allo stadio Santa Lucia con Ghali: è un concerto pre-Capodanno, dentro il calendario finanziato dalla Regione. L'importo è la base di gara (256.077 euro): in ANAC non c'è ancora un'aggiudicazione.",
+      "links": [
+        "https://www.sardegnaturismo.it/sites/default/files/manifesto_capodanno_2026_con_anna_pepe.pdf"
+      ]
+    },
+    "B9709AABFA": {
+      "outcome": "riscontrato",
+      "note": "La stampa locale conferma il concerto gratuito di Irama in Piazza del Campo per la notte del 31 dicembre 2025, dentro il festival Siena Incanta. L'importo di 500.000 euro è la base della procedura negoziata: in ANAC non c'è ancora un'aggiudicazione e non abbiamo letto la determina.",
+      "links": [
+        "https://www.lanazione.it/siena/cronaca/irama-in-piazza-del-campo-adee16ef"
+      ]
+    },
+    "B96D9E82C6": {
+      "outcome": "non verificabile",
+      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
+    },
+    "B981836F22": {
+      "outcome": "non verificabile",
+      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
+    },
+    "B991C68774": {
+      "outcome": "non verificabile",
+      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
+    },
+    "B96AFB4F04": {
+      "outcome": "non verificabile",
+      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
+    },
+    "B8FE0D9F0F": {
+      "outcome": "non verificabile",
+      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
+    },
+    "B9AC63AD58": {
+      "outcome": "non verificabile",
+      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
+    },
+    "B8F3BCFD42": {
+      "outcome": "non verificabile",
+      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
+    },
+    "B93ED041BA": {
+      "outcome": "non verificabile",
+      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
+    },
+    "B8827BF0C9": {
+      "outcome": "non verificabile",
+      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
+    },
+    "B9533E624C": {
+      "outcome": "non verificabile",
+      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
+    },
+    "B94EA821F3": {
+      "outcome": "non verificabile",
+      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
+    },
+    "B9CA0394C4": {
+      "outcome": "non verificabile",
+      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
+    },
+    "B9044C86D4": {
+      "outcome": "non verificabile",
+      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
+    },
+    "B984A59EE9": {
+      "outcome": "non verificabile",
+      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
+    },
+    "B99DBD2D2D": {
+      "outcome": "non verificabile",
+      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
+    },
+    "B8508364AD": {
+      "outcome": "non verificabile",
+      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
+    }
+  }
+}

@@ -214,7 +214,7 @@ try {
         }
         const ids = await page.$$eval("main article[id]", (els) => els.map((el) => el.id));
         assert.equal(new Set(ids).size, ids.length, "scheda duplicata nell'archivio");
-        for (const id of ["exit-tax", "patrimoniale", "otto-e-due-per-mille", "dai-fondi-ai-posti", "studentati-pnrr", "luminarie-natale",
+        for (const id of ["exit-tax", "patrimoniale", "otto-e-due-per-mille", "dai-fondi-ai-posti", "studentati-pnrr", "luminarie-natale", "capodanno-piazza",
           "bilancio-stato-2025", "tre-interventi-sprechi", "ex-ilva", "leggi-alla-prova", "dvns-law", "presenze-camera", "costo-magistratura"]) {
           assert.ok(ids.includes(id), `manca la scheda ${id}`);
         }

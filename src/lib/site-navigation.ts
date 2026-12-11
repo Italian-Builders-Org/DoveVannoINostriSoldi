@@ -47,6 +47,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       },
       { href: "/spese/cultura", label: "Cultura e tempo libero" },
       { href: "/spese/luminarie-natale", label: "Luminarie di Natale 2025" },
+      { href: "/spese/capodanno-piazza", label: "Capodanno in piazza 2025/26" },
       { href: "/spese/sport", label: "Sport" },
       { href: "/spese/difesa", label: "Difesa" },
       { href: "/spese/invalidita", label: "Invalidità INPS" },
@@ -202,6 +203,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     children: [
       { href: "/enti", label: "Registro enti" },
       { href: "/comuni", label: "Mappa dei Comuni" },
+      { href: "/comuni/dissesto", label: "Comuni in dissesto o riequilibrio" },
       { href: "/partecipazioni", label: "Partecipazioni" },
       { href: "/patrimonio", label: "Patrimonio pubblico" },
     ],

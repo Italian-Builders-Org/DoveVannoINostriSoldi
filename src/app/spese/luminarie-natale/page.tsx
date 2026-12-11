@@ -451,6 +451,7 @@ export default function LuminarieNatalePage() {
             <li><strong>Solo il Natale 2025.</strong> Escludiamo i contratti su più stagioni e quelli per il Natale 2024. Un affidamento senza anno è attribuito a questa stagione solo se pubblicato da luglio 2025 in poi.</li>
             <li><strong>Solo i Comuni.</strong> Contano gli affidamenti in cui la stazione appaltante, o l&apos;ente che ha delegato la gara, è il Comune. Restano fuori le società partecipate e le pro loco.</li>
             <li><strong>Per abitante.</strong> La spesa è divisa per la popolazione residente ISTAT al 2024. La soglia tra le due classifiche è {integer.format(data.minPopulation)} abitanti.</li>
+            <li><strong>Capodanno.</strong> Gli affidamenti per concerti e feste di fine anno sono in uno <Link href="/spese/capodanno-piazza">studio a parte</Link>, che esclude i contratti già contati qui.</li>
             <li><strong>Cosa manca.</strong> Le spese senza CIG o pagate con altri strumenti, quelle sostenute da sponsor o società comunali e gli affidamenti per questo Natale registrati nel 2026.{" "}
               {data.comuniWithoutTaxCode.length ? `Non abbiamo potuto abbinare ${data.comuniWithoutTaxCode.join(", ")}, che nel file ISTAT non hanno codice fiscale.` : null}</li>
           </ul>

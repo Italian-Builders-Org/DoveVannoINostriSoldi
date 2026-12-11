@@ -190,7 +190,11 @@ try {
       assert.equal(await page.$('.desktop-sidebar'), null);
       assert.equal(await page.$('nav[aria-label="Argomenti della home"]'), null, 'Nessun indice intermedio');
       assert.equal(await page.$('.footer-sitemap'), null, 'Nessuna directory duplicata nel footer');
-      assert.equal(await page.$eval('[data-home-editorial] > header', (header) => header.nextElementSibling?.id), 'analisi');
+      // Header, then the studies strip, then the analyses: nothing else in between.
+      assert.deepEqual(await page.$eval('[data-home-editorial] > header', (header) => {
+        const strip = header.nextElementSibling;
+        return [strip?.hasAttribute('data-home-studies'), strip?.nextElementSibling?.id];
+      }), [true, 'analisi']);
       assert.equal(await page.$$eval('#analisi > section', (sections) => sections.length), 5);
       for (const href of ['/spese/panoramica', '/imprese', '/controlli']) {
         assert.ok(await page.$(`#analisi a[href="${href}"]`), `Accesso diretto assente: ${href}`);

@@ -26,10 +26,21 @@ export async function inspectHomeStudiesRail(page) {
   assert.ok(state.pageOverflow <= 1, `La striscia allarga la pagina di ${state.pageOverflow}px`);
   assert.notEqual(state.animation, 'none', 'La striscia deve scorrere quando il lettore non chiede meno movimento');
 
-  // The first previews (in view on load) are real images, not broken boxes.
-  await page.$$eval(`${rail} [data-home-study] img`, (images) => Promise.all(images.slice(0, 3).map((img) => img.decode().catch(() => null))));
-  const broken = await page.$$eval(`${rail} [data-home-study] img`, (images) => images.slice(0, 3).filter((img) => img.complete && img.naturalWidth === 0).length);
-  assert.equal(broken, 0, 'Anteprime degli studi non caricate');
+  await page.$eval(rail, (section) => section.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  // The previews in view are real images, not broken boxes. Only those: the
+  // others are lazy and never start loading off screen, so decode() on them
+  // waits forever (at 320px the second card is already outside the viewport).
+  const previews = await page.$$eval(`${rail} [data-home-study] img`, async (images) => {
+    const inView = images.filter((img) => {
+      const box = img.getBoundingClientRect();
+      return box.right > 0 && box.left < document.documentElement.clientWidth && box.bottom > 0 && box.top < innerHeight;
+    });
+    const timeout = new Promise((resolve) => setTimeout(resolve, 10_000));
+    await Promise.race([Promise.all(inView.map((img) => img.decode().catch(() => null))), timeout]);
+    return { inView: inView.length, loaded: inView.filter((img) => img.complete && img.naturalWidth > 0).length };
+  });
+  assert.ok(previews.inView >= 1, 'Nessuna anteprima visibile nella striscia');
+  assert.equal(previews.loaded, previews.inView, `Anteprime degli studi non caricate: ${previews.loaded}/${previews.inView}`);
 
   const playState = () => page.$eval(`${rail} [class*="track"]`, (track) => getComputedStyle(track).animationPlayState);
   // WCAG 2.2.2: the button stops and restarts the movement.

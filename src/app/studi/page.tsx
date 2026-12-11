@@ -195,6 +195,16 @@ export default function StudiesPage() {
             "Gli affidamenti ANAC dei Comuni per la notte di Capodanno: classifica per abitante, regioni con il numero di Comuni, il caso della Sardegna e di Olbia, i contratti più grandi con il loro CIG.",
           cta: "Apri la classifica",
         },
+        {
+          id: "comuni-dissesto",
+          kind: "Studio",
+          topic: "Finanza dei Comuni",
+          title: "Comuni in dissesto o riequilibrio: dove sono e cosa dicono i conti di cassa",
+          href: "/comuni/dissesto",
+          summary:
+            "L'elenco della Corte dei conti dei 484 Comuni in dissesto o in riequilibrio al 31 dicembre 2025, con anticipazioni di tesoreria, rimborso dei prestiti, ritardi nei pagamenti e investimenti di tutti i Comuni dai dati SIOPE e PCC.",
+          cta: "Leggi lo studio",
+        },
       ],
     },
     {

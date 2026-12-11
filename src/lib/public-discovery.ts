@@ -31,6 +31,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/coesione/asili",
   "/coesione/logistica-mercati",
   "/comuni",
+  "/comuni/dissesto",
   "/dvns-index",
   "/dvns-index/metodo",
   "/confronti",

@@ -50,13 +50,19 @@ export async function inspectHomeStudiesRail(page) {
   assert.equal(await playState(), 'paused', 'Il pulsante deve fermare la striscia');
   await page.click(`${rail} button[aria-pressed]`);
   await page.mouse.move(0, 0);
-  await page.$eval(`${rail} button[aria-pressed]`, (button) => button.blur());
+  // The button keeps focus after the click: the strip must restart anyway
+  // (with :focus-within it stayed frozen while "Ferma" was showing again).
   assert.equal(await playState(), 'running', 'Il pulsante deve far ripartire la striscia');
 
   // Keyboard focus on a card stops it, so the focused card does not slide away.
-  await page.focus(`${rail} [data-home-study] a`);
+  await page.focus(`${rail} a[href="/studi"]`);
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement?.closest('[data-home-study]') !== null), true, 'Il Tab deve arrivare alla prima scheda');
   assert.equal(await playState(), 'paused', 'Il focus su una scheda deve fermare la striscia');
-  await page.$eval(`${rail} [data-home-study] a`, (link) => link.blur());
+  await page.keyboard.down('Shift');
+  await page.keyboard.press('Tab');
+  await page.keyboard.up('Shift');
+  assert.equal(await playState(), 'running', 'Lasciata la scheda, la striscia deve ripartire');
 
   // Reduced motion: a list to scroll by hand, without the duplicate copy.
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);

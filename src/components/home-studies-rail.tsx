@@ -31,8 +31,8 @@ function StudyCard({ study, hidden }: Readonly<{ study: HomeStudy; hidden?: bool
 }
 
 /**
- * The studies strip on the home page. It scrolls slowly on its own, stops on hover,
- * on keyboard focus and with the button (WCAG 2.2.2), and becomes a plain horizontal
+ * The studies strip on the home page. It scrolls slowly on its own, stops under a
+ * mouse, on keyboard focus and with the button (WCAG 2.2.2), never on a touch, and becomes a plain horizontal
  * list when the reader asks for reduced motion. The second copy of the list only
  * closes the loop: it is hidden from assistive technology and from the tab order.
  */
@@ -43,6 +43,7 @@ export function HomeStudiesRail({ studies }: Readonly<{ studies: readonly HomeSt
     <section className={styles.rail} aria-labelledby="home-studies-title" data-home-studies data-paused={paused ? "true" : undefined}>
       <div className={styles.head}>
         <div className={styles.copy}>
+          <p className={styles.eyebrow}>In evidenza</p>
           <h2 id="home-studies-title">Gli studi</h2>
           <p>Analisi complete sui dati pubblici, ognuna con metodo, fonti e limiti dichiarati.</p>
         </div>

@@ -34,9 +34,14 @@ test("the home strip replaces the announcement band and stays accessible", async
   ]);
   assert.doesNotMatch(layout + navigation, /announcement/i, "la banda degli annunci è stata sostituita dalla striscia in home");
   assert.match(home, /<HomeStudiesRail studies=\{HOME_STUDIES\} \/>/);
-  // Moving content needs a pause control (WCAG 2.2.2) and stops on hover and focus.
+  // Moving content needs a pause control (WCAG 2.2.2) and stops on keyboard focus.
   assert.match(rail, /aria-pressed=\{paused\}/);
-  assert.match(css, /\.rail:focus-within \.track/);
+  assert.match(css, /\.viewport:has\(:focus-visible\) \.track/);
+  // Hover pauses only with a real mouse: on a phone :hover stays stuck after a
+  // touch and the strip froze with "Ferma" still showing. :focus-within kept it
+  // frozen after clicking "Riprendi", because the button keeps focus.
+  assert.match(css, /@media \(hover: hover\) and \(pointer: fine\) \{\s*\.viewport:hover \.track/);
+  assert.doesNotMatch(css, /:focus-within \.track|\.rail:hover \.track/);
   // The loop copy is out of the accessibility tree and the tab order.
   assert.match(rail, /aria-hidden="true" inert/);
   assert.match(rail, /tabIndex=\{hidden \? -1 : undefined\}/);

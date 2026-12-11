@@ -2,9 +2,12 @@
   display: grid;
   gap: 22px;
   margin-block: 8px 40px;
-  padding-block: 28px 30px;
-  color: var(--color-announcement-text);
-  background: var(--color-announcement-bg);
+  padding-block: 26px 30px;
+  color: var(--color-text);
+  /* Light like the rest of the home, set apart by its own surface and the red
+     rule: the surface and card tokens switch with the dark theme. */
+  background: var(--color-surface);
+  border-top: 3px solid var(--color-accent);
 }
 .head {
   display: flex;
@@ -15,8 +18,9 @@
   padding-inline: clamp(18px, 3vw, 32px);
 }
 .copy { display: grid; gap: 6px; min-width: 0; }
+.copy .eyebrow { margin: 0; max-width: none; font-size: var(--text-2xs); font-weight: 600; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-accent); }
 .copy h2 { margin: 0; font-size: var(--text-3xl); font-weight: 500; line-height: 1.15; letter-spacing: -.025em; }
-.copy p { margin: 0; max-width: 56ch; font-size: var(--text-md); line-height: 1.55; color: color-mix(in srgb, var(--color-announcement-text) 78%, transparent); }
+.copy p { margin: 0; max-width: 56ch; font-size: var(--text-md); line-height: 1.55; color: var(--color-neutral-700); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
 .pause,
 .all {
@@ -30,11 +34,12 @@
 }
 .pause {
   padding: 0 14px;
-  background: transparent;
-  border: 1px solid color-mix(in srgb, var(--color-announcement-text) 35%, transparent);
+  background: var(--color-raised);
+  border: 1px solid var(--color-neutral-400);
   cursor: pointer;
 }
-.all { text-decoration: none; }
+.pause:hover { border-color: var(--color-text); }
+.all { color: var(--color-accent); text-decoration: none; }
 .all:hover { text-decoration: underline; text-underline-offset: 4px; }
 .rail :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
@@ -49,8 +54,15 @@
   animation: home-studies-marquee var(--rail-duration, 100s) linear infinite;
   will-change: transform;
 }
-.rail:hover .track,
-.rail:focus-within .track,
+/* Stops only where the reader can tell why and undo it: a mouse over the cards,
+   keyboard focus on a card, or the button. A finger on a phone leaves :hover
+   stuck after the touch (the strip froze with "Ferma" still showing), and the
+   button keeps focus after a click, so neither :hover on touch screens nor
+   :focus-within may pause it. */
+@media (hover: hover) and (pointer: fine) {
+  .viewport:hover .track { animation-play-state: paused; }
+}
+.viewport:has(:focus-visible) .track,
 .rail[data-paused="true"] .track { animation-play-state: paused; }
 @keyframes home-studies-marquee { to { transform: translateX(-50%); } }
 
@@ -62,13 +74,14 @@
   width: 100%;
   color: var(--color-text);
   text-decoration: none;
-  background: var(--color-surface);
+  background: var(--color-raised);
+  border: 1px solid var(--color-neutral-300);
   border-top: 3px solid var(--color-accent);
   transition: transform var(--press-duration, .16s) var(--ease-out, ease-out);
 }
 .card:hover { transform: translateY(-3px); }
 .card:hover .title { text-decoration: underline; text-underline-offset: 3px; }
-.rail .card:focus-visible { outline: 3px solid var(--color-announcement-text); outline-offset: 3px; }
+.rail .card:focus-visible { outline: 3px solid var(--focus-ring, var(--color-accent)); outline-offset: 3px; }
 .media { display: block; border-bottom: 1px solid var(--color-neutral-300); background: #f3f5f7; }
 .media img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: contain; }
 .body { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }

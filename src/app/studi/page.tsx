@@ -113,6 +113,72 @@ export default function StudiesPage() {
 
   const themes: Theme[] = [
     {
+      id: "comuni",
+      title: "Comuni e territori",
+      lead: "Come stanno i conti dei Comuni e quanto spendono per le feste.",
+      entries: [
+        {
+          id: "comuni-dissesto",
+          kind: "Studio",
+          topic: "Finanza dei Comuni",
+          title: "Comuni in dissesto o riequilibrio: dove sono e cosa dicono i conti di cassa",
+          href: "/comuni/dissesto",
+          summary:
+            "L'elenco della Corte dei conti dei 484 Comuni in dissesto o in riequilibrio al 31 dicembre 2025, con anticipazioni di tesoreria, rimborso dei prestiti, ritardi nei pagamenti e investimenti di tutti i Comuni dai dati SIOPE e PCC.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "capodanno-piazza",
+          kind: "Classifica",
+          topic: "Spesa dei Comuni",
+          title: "Capodanno in piazza 2025/26: quanto spendono i Comuni per abitante",
+          href: "/spese/capodanno-piazza",
+          summary:
+            "Gli affidamenti ANAC dei Comuni per la notte di Capodanno: classifica per abitante, regioni con il numero di Comuni, il caso della Sardegna e di Olbia, i contratti più grandi con il loro CIG.",
+          cta: "Apri la classifica",
+        },
+        {
+          id: "luminarie-natale",
+          kind: "Classifica",
+          topic: "Spesa dei Comuni",
+          title: "Luminarie di Natale 2025: quali Comuni spendono di più per abitante",
+          href: "/spese/luminarie-natale",
+          summary:
+            "Gli affidamenti ANAC dei Comuni per luminarie e addobbi del Natale 2025, divisi per abitante: classifica sopra e sotto i 5.000 abitanti, ogni importo con il suo CIG.",
+          cta: "Apri la classifica",
+        },
+      ],
+    },
+    {
+      id: "conti",
+      title: "Conti dello Stato, imprese e sprechi",
+      lead: "Spesa dello Stato, aiuti alle imprese e costi evitabili.",
+      entries: [
+        {
+          id: stateBudgetReport.slug,
+          kind: "Analisi",
+          topic: "Bilancio dello Stato",
+          title: stateBudgetReport.title,
+          href: `/studi/${stateBudgetReport.slug}`,
+          summary: stateBudgetReport.summary,
+          cta: "Leggi l'analisi",
+          meta: `Aggiornata il ${isoDay(stateBudgetReport.updatedOn)}`,
+          links: [{ href: stateBudgetReport.pdfPath, label: "PDF", download: true }],
+        },
+        ...paper("tre-interventi-sprechi", "Spesa pubblica"),
+        {
+          id: "ex-ilva",
+          kind: "Studio",
+          topic: "Imprese e partecipazioni pubbliche",
+          title: "Quanti soldi pubblici sono andati all'ex Ilva di Taranto",
+          href: "/studi/ex-ilva",
+          summary:
+            "Prestiti dello Stato, Invitalia, garanzie, cassa integrazione e bonifiche dal 2012 al 2026: ogni importo con la legge e il documento ufficiale, con i soldi versati separati da quelli solo stanziati.",
+          cta: "Leggi lo studio",
+        },
+      ],
+    },
+    {
       id: "fisco",
       title: "Fisco e tasse",
       lead: "Quanto rendono e chi pagherebbe imposte nuove o esistenti.",
@@ -151,8 +217,8 @@ export default function StudiesPage() {
     },
     {
       id: "welfare",
-      title: "Welfare, scuola e territori",
-      lead: "Dove vanno i soldi per famiglie, studenti e Comuni.",
+      title: "Welfare e scuola",
+      lead: "Dove vanno i soldi per famiglie, bambini e studenti.",
       entries: [
         {
           id: "famiglie",
@@ -173,65 +239,6 @@ export default function StudiesPage() {
           href: "/pnrr/studentati",
           summary:
             "I 952 interventi per alloggi universitari controllati uno per uno: posti già aperti, distanza dai capoluoghi, fabbisogno del 20% dei fuori sede, quota del Mezzogiorno, gestori privati e pagamenti, con il confronto con la L. 338/2000 e la nota Svimez.",
-          cta: "Leggi lo studio",
-        },
-        {
-          id: "luminarie-natale",
-          kind: "Classifica",
-          topic: "Spesa dei Comuni",
-          title: "Luminarie di Natale 2025: quali Comuni spendono di più per abitante",
-          href: "/spese/luminarie-natale",
-          summary:
-            "Gli affidamenti ANAC dei Comuni per luminarie e addobbi del Natale 2025, divisi per abitante: classifica sopra e sotto i 5.000 abitanti, ogni importo con il suo CIG.",
-          cta: "Apri la classifica",
-        },
-        {
-          id: "capodanno-piazza",
-          kind: "Classifica",
-          topic: "Spesa dei Comuni",
-          title: "Capodanno in piazza 2025/26: quanto spendono i Comuni per abitante",
-          href: "/spese/capodanno-piazza",
-          summary:
-            "Gli affidamenti ANAC dei Comuni per la notte di Capodanno: classifica per abitante, regioni con il numero di Comuni, il caso della Sardegna e di Olbia, i contratti più grandi con il loro CIG.",
-          cta: "Apri la classifica",
-        },
-        {
-          id: "comuni-dissesto",
-          kind: "Studio",
-          topic: "Finanza dei Comuni",
-          title: "Comuni in dissesto o riequilibrio: dove sono e cosa dicono i conti di cassa",
-          href: "/comuni/dissesto",
-          summary:
-            "L'elenco della Corte dei conti dei 484 Comuni in dissesto o in riequilibrio al 31 dicembre 2025, con anticipazioni di tesoreria, rimborso dei prestiti, ritardi nei pagamenti e investimenti di tutti i Comuni dai dati SIOPE e PCC.",
-          cta: "Leggi lo studio",
-        },
-      ],
-    },
-    {
-      id: "conti",
-      title: "Conti dello Stato, imprese e sprechi",
-      lead: "Spesa dello Stato, aiuti alle imprese e costi evitabili.",
-      entries: [
-        {
-          id: stateBudgetReport.slug,
-          kind: "Analisi",
-          topic: "Bilancio dello Stato",
-          title: stateBudgetReport.title,
-          href: `/studi/${stateBudgetReport.slug}`,
-          summary: stateBudgetReport.summary,
-          cta: "Leggi l'analisi",
-          meta: `Aggiornata il ${isoDay(stateBudgetReport.updatedOn)}`,
-          links: [{ href: stateBudgetReport.pdfPath, label: "PDF", download: true }],
-        },
-        ...paper("tre-interventi-sprechi", "Spesa pubblica"),
-        {
-          id: "ex-ilva",
-          kind: "Studio",
-          topic: "Imprese e partecipazioni pubbliche",
-          title: "Quanti soldi pubblici sono andati all'ex Ilva di Taranto",
-          href: "/studi/ex-ilva",
-          summary:
-            "Prestiti dello Stato, Invitalia, garanzie, cassa integrazione e bonifiche dal 2012 al 2026: ogni importo con la legge e il documento ufficiale, con i soldi versati separati da quelli solo stanziati.",
           cta: "Leggi lo studio",
         },
       ],

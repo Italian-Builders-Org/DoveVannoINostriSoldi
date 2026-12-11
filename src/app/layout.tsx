@@ -8,9 +8,6 @@ import { Navigation } from "@/components/navigation";
 import { SectionContinue } from "@/components/section-continue";
 import { SectionNav } from "@/components/section-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { monthlyReports } from "@/lib/monthly-reports";
-import { papers } from "@/lib/papers";
-import stateBudgetReport from "@/lib/reports/state-budget-publication";
 import "./design-system.css";
 import "./globals.css";
 
@@ -19,27 +16,6 @@ const geist = Geist({
   display: "swap",
   variable: "--font-geist",
 });
-
-const latestReport = monthlyReports.listPublished()[0];
-const latestPaper = papers.listPublished()[0];
-const announcements = [
-  ...(latestReport ? [{ label: "Articolo", title: latestReport.title, description: latestReport.issueMonth === "2026-08" ? "Imprese e territori: cosa sta cambiando in Italia?" : latestReport.title, cta: "Leggi l’articolo", href: latestReport.href }] : []),
-  ...(latestPaper ? [{
-    label: "Paper",
-    title: latestPaper.title,
-    description: latestPaper.webPath === "/studi/presenze-camera"
-      ? "Distribuzione ufficiale delle presenze al voto alla Camera"
-      : latestPaper.webPath === "/studi/tre-interventi-sprechi"
-        ? "Farmaci, giustizia ed edilizia: tre spese da verificare"
-        : latestPaper.webPath === "/studi/dai-fondi-ai-posti"
-          ? "Asili PNRR: i finanziamenti diventano posti disponibili?"
-          : latestPaper.title,
-    cta: "Scopri il paper",
-    href: latestPaper.webPath ?? "/studi",
-  }] : []),
-  { label: "Analisi", title: stateBudgetReport.title, description: "Spesa pubblica: costi evitabili, anomalie ed errori", cta: "Leggi l’analisi", href: `/studi/${stateBudgetReport.slug}` },
-  { label: "Nuovo", title: "DVNS Index", description: "Il tuo Comune spende meglio o peggio degli altri?", cta: "Scopri la classifica", href: "/dvns-index" },
-];
 
 export const metadata: Metadata = {
   title: {
@@ -79,7 +55,7 @@ export default function RootLayout({
         <a className="skip-link" href="#contenuto-principale">Salta al contenuto principale</a>
         {/* Keep wrappers mounted so soft navigation can restore site chrome. */}
         <ChromeUnlessImmersive>
-          <Navigation announcements={announcements} />
+          <Navigation />
         </ChromeUnlessImmersive>
         <div className="site-content">
           <ChromeUnlessImmersive>

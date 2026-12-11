@@ -82,7 +82,7 @@
 .listTool { margin-top: 1.2rem; }
 .filters { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: end; }
 .filters label { display: grid; gap: .3rem; font-size: var(--text-sm); font-weight: 600; }
-.filters input, .filters select { min-height: 44px; min-width: 12rem; max-width: 100%; padding: .45rem .6rem; font: inherit; font-weight: 400; color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-neutral-400); border-radius: 4px; }
+.filters input, .filters select { min-height: 44px; min-width: 12rem; max-width: 100%; padding: .45rem .6rem; font: inherit; font-weight: 400; color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-neutral-400); }
 .filters input:focus-visible, .filters select:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .listScroll { max-height: 34rem; overflow-y: auto; }
 .listTable { min-width: 900px; }

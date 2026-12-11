@@ -9,7 +9,6 @@ import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { HeaderSearch } from "@/components/header-search";
 import { ReportProblemButton } from "@/components/report-problem/report-problem-button";
-import { PublicationAnnouncement, type PublicationAnnouncementItem } from "@/components/publication-announcement";
 import { Icon, type IconName } from "@/components/icons";
 import { BrandIcon } from "@/components/brand-icons";
 import { SECTION_HUES } from "@/lib/section-hues";
@@ -192,13 +191,13 @@ function NavigationLinks({ pathname, currentSearch, id, onNavigate }:
   );
 }
 
-export function Navigation({ announcements = [] }: Readonly<{ announcements?: readonly PublicationAnnouncementItem[] }>) {
+export function Navigation() {
   const pathname = publicSurfacePath(usePathname());
   const [currentSearch, setCurrentSearch] = useState<string | null>(null);
   return (
     <>
       <Suspense fallback={null}><NavigationSearchSync onChange={setCurrentSearch} /></Suspense>
-      <NavigationContent pathname={pathname} currentSearch={currentSearch} announcements={announcements} />
+      <NavigationContent pathname={pathname} currentSearch={currentSearch} />
     </>
   );
 }
@@ -209,7 +208,7 @@ function NavigationSearchSync({ onChange }: Readonly<{ onChange: (search: string
   return null;
 }
 
-function NavigationContent({ pathname, currentSearch, announcements }: NavigationLocation & Readonly<{ announcements: readonly PublicationAnnouncementItem[] }>) {
+function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
@@ -255,7 +254,6 @@ function NavigationContent({ pathname, currentSearch, announcements }: Navigatio
   return (
     <>
       <header className="site-header">
-        <PublicationAnnouncement items={announcements} />
         <div className="shell header-inner">
           <button type="button" className="navigation-button mobile-menu-trigger" ref={mobileTriggerRef}
             aria-label="Apri menu di navigazione" aria-controls="mobile-navigation" aria-expanded={drawerOpen}

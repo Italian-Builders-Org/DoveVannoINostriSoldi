@@ -6,6 +6,7 @@ import { cigUrl, luminarie as data, rankingOf, type LuminarieContract, type Rank
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import styles from "./luminarie.module.css";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const PATH = "/spese/luminarie-natale";
 const title = "Luminarie di Natale 2025: quali Comuni spendono di più per abitante";
@@ -472,6 +473,7 @@ export default function LuminarieNatalePage() {
           <li><a href="https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/blob/main/scripts/etl/specs/luminarie-natale-2025.overrides.json" target="_blank" rel="noreferrer">Eccezioni manuali</a> · ogni CIG incluso, escluso o sospeso a mano, con il motivo</li>
         </ul>
       </section>
+      <StudyNewsletterCta />
     </main>
   );
 }

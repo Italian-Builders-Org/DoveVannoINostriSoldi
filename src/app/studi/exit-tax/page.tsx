@@ -6,6 +6,7 @@ import { ExitTaxUnavailableError, loadExitTax } from "@/lib/exit-tax-store";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import styles from "./exit-tax.module.css";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const PATH = "/studi/exit-tax";
 const title = "Exit tax: quanto vale tassare chi porta la residenza all'estero";
@@ -350,6 +351,7 @@ export default async function ExitTaxStudy() {
         </ul>
         <p className={styles.note}>Versione {data.version} dello studio.</p>
       </section>
+      <StudyNewsletterCta />
     </main>
   );
 }

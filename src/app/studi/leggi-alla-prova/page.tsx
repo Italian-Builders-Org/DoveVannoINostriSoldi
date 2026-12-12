@@ -8,6 +8,7 @@ import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import { LeggiChartView } from "./leggi-chart";
 import styles from "./leggi.module.css";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const PATH = "/studi/leggi-alla-prova";
 const title = "Le leggi alla prova dei numeri";
@@ -545,6 +546,7 @@ export default async function LeggiStudy() {
           ; altre si aggiungono con lo stesso metodo.
         </p>
       </section>
+      <StudyNewsletterCta />
     </main>
   );
 }

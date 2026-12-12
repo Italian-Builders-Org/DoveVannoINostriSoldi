@@ -4,6 +4,11 @@ import { useSearchParams } from "next/navigation";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { italyRegionGeometry } from "@/data/generated/italy-regions";
 import { decimal, integer } from "@/lib/format";
+import {
+  MEF_IRPEF_SWISS_BORDER_ANCHOR,
+  MEF_IRPEF_SWISS_BORDER_FLAG_LABEL,
+  MEF_IRPEF_SWISS_BORDER_FLAG_TITLE,
+} from "@/lib/mef-irpef-swiss-border-note";
 import type { RealEstateMunicipalityIndex, RealEstateRegionData } from "@/lib/real-estate-map-points";
 import styles from "./real-estate-map.module.css";
 
@@ -247,8 +252,8 @@ export function RealEstateMap({ total, byRegion, byUse, municipalities, view = N
   const stats = useMemo(() => {
     if (!data) return [];
     const wanted = typeFilter.length ? new Set(typeFilter) : null;
-    const entries = data.municipalities.map(({ code, name, taxpayers }, id) => ({
-      id, code, name, taxpayers, total: 0, area: 0, uses: {} as Record<string, number>, types: {} as Record<string, number>,
+    const entries = data.municipalities.map(({ code, name, taxpayers, swissBorder }, id) => ({
+      id, code, name, taxpayers, swissBorder: swissBorder === true, total: 0, area: 0, uses: {} as Record<string, number>, types: {} as Record<string, number>,
     }));
     data.cells.municipality.forEach((id, index) => {
       const type = data.types[data.cells.type[index]];
@@ -282,6 +287,7 @@ export function RealEstateMap({ total, byRegion, byUse, municipalities, view = N
       .sort((a, b) => b.value - a.value || IT_COLLATOR.compare(a.entry.name, b.entry.name));
     return { rows, excluded: withBuildings.length - rows.length };
   }, [stats, metric]);
+  const borderShown = useMemo(() => ranking.rows.slice(0, limit).some(({ entry }) => entry.swissBorder), [ranking, limit]);
 
   useEffect(() => {
     if (!region) return;
@@ -461,9 +467,15 @@ export function RealEstateMap({ total, byRegion, byUse, municipalities, view = N
                         className={styles.bar}
                         aria-pressed={selectedSet.has(entry.code)}
                         onClick={() => toggle(entry.code)}
-                        aria-label={`${entry.name}: ${format(value)}${metric === "ratio" ? " fabbricati fermi ogni 1.000 contribuenti" : " fabbricati fermi"}`}
+                        aria-label={`${entry.name}: ${format(value)}${metric === "ratio" ? " fabbricati fermi ogni 1.000 contribuenti" : " fabbricati fermi"}${
+                          metric === "ratio" && entry.swissBorder ? `. ${MEF_IRPEF_SWISS_BORDER_FLAG_TITLE}` : ""}`}
                       >
-                        <span className={styles.barName}>{entry.name}</span>
+                        <span className={styles.barName}>
+                          {entry.name}
+                          {metric === "ratio" && entry.swissBorder ? (
+                            <span className={styles.borderTag} data-swiss-border-flag="" aria-hidden="true">{MEF_IRPEF_SWISS_BORDER_FLAG_LABEL}</span>
+                          ) : null}
+                        </span>
                         <b className={styles.barValue}>{format(value)}</b>
                         <span className={styles.barTrack} aria-hidden="true">
                           {USES.map((use) => (
@@ -490,6 +502,14 @@ export function RealEstateMap({ total, byRegion, byUse, municipalities, view = N
                       ranking.excluded ? `esclusi ${integer(ranking.excluded)} Comuni sotto i ${integer(MIN_TAXPAYERS)} contribuenti o soppressi` : "nessun Comune escluso"}.`
                     : "."}
                 </small>
+                {metric === "ratio" && borderShown ? (
+                  <p className={styles.borderNote} data-swiss-border-note="">
+                    <span className={styles.borderTag} aria-hidden="true">{MEF_IRPEF_SWISS_BORDER_FLAG_LABEL}</span>{" "}
+                    Comune entro 20 km dal confine con la Svizzera: il reddito dei frontalieri tassato in Svizzera non entra
+                    nell&apos;IRPEF, quindi i contribuenti sono meno dei lavoratori residenti e il rapporto risulta più alto.{" "}
+                    <a href={`/territori/irpef#${MEF_IRPEF_SWISS_BORDER_ANCHOR}`}>Perché</a>
+                  </p>
+                ) : null}
               </div>
             </>
           ) : (
@@ -545,7 +565,14 @@ export function RealEstateMap({ total, byRegion, byUse, municipalities, view = N
               <tbody>
                 {selected.map((item) => (
                   <tr key={item.id}>
-                    <th scope="row">{item.name}</th>
+                    <th scope="row">
+                      {item.name}
+                      {item.swissBorder ? (
+                        <span className={styles.borderTag} data-swiss-border-flag="" title={MEF_IRPEF_SWISS_BORDER_FLAG_TITLE}>
+                          {MEF_IRPEF_SWISS_BORDER_FLAG_LABEL}
+                        </span>
+                      ) : null}
+                    </th>
                     <td className="num">{integer(item.total)}</td>
                     <td className="num">{perThousand(item.total, item.taxpayers ?? 0)}</td>
                     {USES.map((use) => <td key={use} className="num">{integer(item.uses[use] ?? 0)}</td>)}

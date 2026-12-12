@@ -6,6 +6,7 @@ import { loadPatrimoniale, PatrimonialeUnavailableError } from "@/lib/patrimonia
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import styles from "./patrimoniale.module.css";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const PATH = "/studi/patrimoniale";
 const title = "Patrimoniale: quanto potrebbe rendere e chi la pagherebbe";
@@ -814,6 +815,7 @@ export default async function PatrimonialeStudy() {
         </ul>
         <p className={styles.note}>Versione {data.version} dello studio.</p>
       </section>
+      <StudyNewsletterCta />
     </main>
   );
 }

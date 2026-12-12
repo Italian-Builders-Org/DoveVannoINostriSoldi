@@ -7,6 +7,7 @@ import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import { ExIlvaExplorer } from "./ex-ilva-explorer";
 import styles from "./ex-ilva.module.css";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const PATH = "/studi/ex-ilva";
 const title = "Quanti soldi pubblici sono andati all'ex Ilva di Taranto";
@@ -237,6 +238,7 @@ export default async function ExIlvaStudy() {
           ))}
         </ul>
       </section>
+      <StudyNewsletterCta />
     </main>
   );
 }

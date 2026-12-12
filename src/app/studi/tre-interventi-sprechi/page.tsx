@@ -3,6 +3,7 @@ import Link from "next/link";
 import { wasteInterventionsStudy as study } from "@/lib/studies";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 import styles from "../studies.module.css";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const money = (n: number, digits = 1) =>
   new Intl.NumberFormat("it-IT", { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n);
@@ -221,6 +222,7 @@ export default function WasteInterventionsStudyPage() {
           </p>
         </details>
       </section>
+      <StudyNewsletterCta />
     </main>
   );
 }

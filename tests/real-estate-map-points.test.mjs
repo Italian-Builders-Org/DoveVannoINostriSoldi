@@ -57,3 +57,17 @@ test("the census keeps 30 municipalities whose cadastral code is no longer in us
   assert.equal(without.length, 30);
   assert.ok(without.includes("I879"));
 });
+
+test("Swiss border municipalities carry the flag that warns about their per-taxpayer ratio (#869)", async () => {
+  const lombardia = await getRealEstateRegionData("03");
+  const flagged = lombardia.municipalities.filter((municipality) => municipality.swissBorder === true);
+  assert.ok(flagged.length > 0);
+  // Every flag sits on a Lombard province of Annex B: Bergamo, Brescia, Como, Lecco, Monza, Sondrio, Varese.
+  const { swissBorderZoneByCadastralCode } = await import("../src/lib/data/swiss-border-municipalities.ts");
+  for (const municipality of flagged) assert.ok(swissBorderZoneByCadastralCode(municipality.code), municipality.name);
+  const milano = lombardia.municipalities.find((municipality) => municipality.code === "F205");
+  assert.ok(milano);
+  assert.equal("swissBorder" in milano, false);
+  // Only true is serialized: the key never appears as false.
+  assert.ok(lombardia.municipalities.every((municipality) => !("swissBorder" in municipality) || municipality.swissBorder === true));
+});

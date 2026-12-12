@@ -18,7 +18,7 @@ import {
   getMunicipalityGeographyByIstatCode,
   getRegionGeography,
 } from "@/lib/municipality-geography";
-import { MefIrpefSwissBorderNote } from "@/components/mef-irpef-swiss-border-note";
+import { MefIrpefSwissBorderFlag, MefIrpefSwissBorderNote } from "@/components/mef-irpef-swiss-border-note";
 import styles from "./irpef.module.css";
 
 export const metadata: Metadata = {
@@ -474,6 +474,9 @@ export default async function MefIrpefPage({
                         ) : null}{" "}
                         {territoryName(record)}
                         {context ? <small>{context}</small> : null}
+                        {record.territory.level === "municipality" && record.territory.swissBorderZone ? (
+                          <MefIrpefSwissBorderFlag className={styles.borderFlag} />
+                        ) : null}
                       </th>
                       <td className="num">{integer(record.taxpayers)}</td>
                       <td>{geography ?? "Non disponibile per questo livello"}</td>

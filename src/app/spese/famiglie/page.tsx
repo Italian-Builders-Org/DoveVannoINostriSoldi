@@ -19,6 +19,7 @@ import { inpsAssegnoUnicoData as auuData, inpsAssegnoUnicoMetadata as auuMeta } 
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import styles from "./famiglie.module.css";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const PATH = "/spese/famiglie";
 const title = "Famiglie e figli: quanto spende l'Italia";
@@ -481,6 +482,7 @@ export default function FamigliePage() {
           valori per persona, medie mensili e confronti fra lordo e netto sono calcoli nostri sui valori pubblicati.
         </p>
       </section>
+      <StudyNewsletterCta />
     </main>
   );
 }

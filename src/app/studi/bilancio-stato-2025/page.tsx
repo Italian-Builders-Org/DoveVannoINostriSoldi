@@ -11,6 +11,7 @@ import {
 } from '@/lib/reports/state-budget-reader';
 import { StateRevenueHistory } from '@/components/bilancio-stato/sections';
 import styles from './report.module.css';
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const report = validateReader(data as ReaderReport);
 export const metadata: Metadata = {
@@ -125,5 +126,6 @@ export default function StateBudgetReport() {
       <section id="copertura" className={styles.section} aria-labelledby="copertura-title"><div className={styles.sectionHeading}><h2 id="copertura-title">Metodo, copertura e dati</h2></div>{report.method.map(p=><p className={styles.prose} key={p}>{p}</p>)}<details className={styles.details}><summary>Ipotesi scartate e materiali non usati come prova</summary>{a.exclusions.map(x=><div key={x.title}><h3>{x.title}</h3><p>{x.reason}</p></div>)}</details><details className={styles.details}><summary>Le parole del bilancio</summary><dl className={styles.glossary}>{report.glossary.map(g=><div key={g.term}><dt>{g.term}</dt><dd>{g.definition}</dd></div>)}</dl></details><div className={styles.downloads}><a href="/data/reports/state-budget-reader.json" download>Contenuti e calcoli (JSON)</a><a href="/data/reports/state-budget-reader.csv" download>Riscontri (CSV)</a><a href="/data/reports/state-budget-audit.json" download>Esito dei controlli (JSON)</a><a href="/data/reports/state-budget-residuals-2015-2024.csv" download>Decennio (CSV)</a><a href={report.legacyEvidenceUrl}>Prove della prima analisi</a></div></section>
       <section className={styles.section} id="fonti" aria-labelledby="fonti-title"><div className={styles.sectionHeading}><h2 id="fonti-title">Fonti</h2></div><ol className={styles.bibliography}>{report.sources.map(s=><li id={`source-${s.id}`} key={s.id}><a href={s.url}><strong>{s.publisher}</strong>: {s.title}</a><p>{s.locator}</p><details><summary>Periodo e consultazione</summary><p>Periodo: {s.period}. Pubblicazione: {s.publishedOn??'non indicata'}. Consultazione: {s.checkedOn}.</p><p>{s.access}</p></details></li>)}</ol></section>
     </article>
+    <StudyNewsletterCta />
   </main>;
 }

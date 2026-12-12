@@ -21,6 +21,7 @@ import {
   validateMefIrpefSnapshot,
 } from "@/lib/data/mef-irpef-contract";
 import { readJsonSnapshot, readJsonSnapshotWithDigest } from "@/lib/data/read-json-snapshot";
+import { swissBorderZoneByIstatCode } from "@/lib/data/swiss-border-municipalities";
 
 export type MefIrpefLevel = "region" | "province" | "municipality";
 export type MefIrpefDetail = "summary" | "income-sources" | "income-bands" | "all";
@@ -87,6 +88,8 @@ export type MefIrpefTerritoryRecord = Readonly<{
         provinceCode: string;
         provinceAbbreviation: string;
         regionCode: string;
+        /** In the 20 km zone of Annex B (22/12/2023): cross-border income can be missing (#869). */
+        swissBorderZone: boolean;
       }>;
   taxpayers: number;
   measures: MefIrpefMeasures;
@@ -213,6 +216,7 @@ const CAVEATS = Object.freeze([
   "I valori oscurati per tutela statistica restano parziali: non vengono trasformati in zero né stimati.",
   "La riga Mancante/errata resta separata dagli aggregati territoriali e compare soltanto nella riconciliazione nazionale.",
   "Questi aggregati non dimostrano evasione, frode, responsabilità individuali o qualità dei servizi.",
+  "swissBorderZone=true indica i Comuni entro 20 km dal confine svizzero (Allegato B dell'accordo amichevole Italia-Svizzera del 22/12/2023): il reddito dei frontalieri tassato in Svizzera può mancare, quindi contribuenti e redditi risultano bassi rispetto ai residenti. Non è un errore della fonte e DVNS non lo stima.",
 ]);
 const INCOME_SOURCE_CAVEAT =
   "Le frequenze delle fonti di reddito si sovrappongono: la stessa persona può comparire in più categorie e non vanno sommate come contribuenti distinti.";
@@ -584,6 +588,7 @@ function toPublicRecord(
       provinceCode: t.provinceCode,
       provinceAbbreviation: t.provinceAbbreviation,
       regionCode: t.regionCode,
+      swissBorderZone: swissBorderZoneByIstatCode(t.code) !== null,
     };
   } else if (t.level === "province") {
     territory = {

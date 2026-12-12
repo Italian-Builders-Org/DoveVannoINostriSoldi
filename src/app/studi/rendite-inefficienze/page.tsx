@@ -3,6 +3,7 @@ import Link from "next/link";
 import data from "@/lib/data/rendite-catalogo.json";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 import styles from "../studies.module.css";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const catalogue = data;
 const title = "Rendite e inefficienze: casi da verificare";
@@ -237,6 +238,7 @@ export default function RenditeCataloguePage() {
           <Link href="/metodologia">Come leggiamo e verifichiamo i dati</Link>
         </p>
       </section>
+      <StudyNewsletterCta />
     </main>
   );
 }

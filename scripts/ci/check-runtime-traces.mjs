@@ -176,7 +176,7 @@ export function deriveSnapshotTraceRequirements(root = process.cwd()) {
     if (snaps.size > 0) moduleSnapshots.set(file, [...snaps]);
   }
 
-  const routeFiles = walk(appRoot).filter((file) => /\/(?:page|route|sitemap)\.(?:ts|tsx)$/.test(file));
+  const routeFiles = walk(appRoot).filter((file) => /[\\/](?:page|route|sitemap)\.(?:ts|tsx)$/.test(file));
   const derived = new Map();
   for (const routeFile of routeFiles) {
     const visited = new Set();

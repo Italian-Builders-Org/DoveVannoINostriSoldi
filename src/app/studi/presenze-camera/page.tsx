@@ -12,6 +12,7 @@ import {
   ShareStack,
   type DeputyRow,
 } from "./presenze-charts";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const pct = (n: number) =>
   `${n.toLocaleString("it-IT", { maximumFractionDigits: 1, minimumFractionDigits: 1 })}%`;
@@ -405,6 +406,7 @@ export default function CameraPresenzeStudyPage() {
           </p>
         </details>
       </section>
+      <StudyNewsletterCta />
     </main>
   );
 }

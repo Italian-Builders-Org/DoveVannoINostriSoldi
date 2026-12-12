@@ -7,6 +7,7 @@ import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import { DueExplorer, OttoExplorer, type DueExplorerYear, type OttoExplorerYear } from "./per-mille-explorer";
 import styles from "./per-mille.module.css";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const PATH = "/studi/otto-e-due-per-mille";
 const title = "8 e 2 per mille: dove vanno le scelte sulla dichiarazione dei redditi";
@@ -296,6 +297,7 @@ export default async function PerMilleStudy() {
           con licenza <a href={data.license.url} target="_blank" rel="noreferrer">Creative Commons 3.0</a>; la citazione richiesta è «{data.license.attribution}».
         </p>
       </section>
+      <StudyNewsletterCta />
     </main>
   );
 }

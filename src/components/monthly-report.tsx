@@ -12,6 +12,7 @@ import {
 } from "@/lib/monthly-reports-contract";
 import styles from "./monthly-report.module.css";
 import stateBudgetReport from "@/lib/reports/state-budget-publication";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const date = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
@@ -82,6 +83,7 @@ export function MonthlyReportArticle({ report }: { report: PublishedMonthlyRepor
           {report.corrections.length > 0 && <section className={styles.corrections}><h2>Correzioni</h2><ul>{report.corrections.map((entry) => <li key={`${entry.publishedOn}-${entry.explanation}`}>{localDate(entry.publishedOn)}: {entry.explanation}</li>)}</ul></section>}
         </div>
       </article>
+      <StudyNewsletterCta />
     </main>
   );
 }

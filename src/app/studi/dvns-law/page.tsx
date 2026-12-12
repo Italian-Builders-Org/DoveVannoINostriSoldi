@@ -26,6 +26,7 @@ import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import styles from "./dvns-law.module.css";
 import { CHECK_LABEL, hundred, integer, one, PATH, pct, REPORT_PATH, Unavailable } from "./shared";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const title = "DVNS Law";
 const description =
@@ -686,6 +687,7 @@ export default async function DvnsLawPage({ searchParams }: { searchParams: Sear
           </aside>
         </div>
       </div>
+      <StudyNewsletterCta />
     </main>
   );
 }

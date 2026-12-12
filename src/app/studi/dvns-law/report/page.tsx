@@ -7,6 +7,7 @@ import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import styles from "../dvns-law.module.css";
 import { CHECK_LABEL, integer, one, PATH, pct, REPORT_PATH, Unavailable } from "../shared";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const title = "DVNS Law: il report";
 const description =
@@ -280,6 +281,7 @@ export default async function DvnsLawReportPage() {
           </section>
         </div>
       </div>
+      <StudyNewsletterCta />
     </main>
   );
 }

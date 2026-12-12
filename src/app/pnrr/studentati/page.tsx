@@ -6,6 +6,7 @@ import { loadStudentatiPnrr, StudentatiUnavailableError } from "@/lib/studentati
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import styles from "./studentati.module.css";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const PATH = "/pnrr/studentati";
 const title = "Studentati PNRR: 63 mila posti, ma dove e per chi?";
@@ -700,6 +701,7 @@ export default async function StudentatiPnrrPage() {
           Vedi anche <Link href="/pnrr">il catalogo dei progetti PNRR</Link> e lo studio sugli <Link href="/studi/dai-fondi-ai-posti">asili nido PNRR</Link>.
         </p>
       </section>
+      <StudyNewsletterCta />
     </main>
   );
 }

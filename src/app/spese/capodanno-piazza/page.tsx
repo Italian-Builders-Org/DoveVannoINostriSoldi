@@ -15,6 +15,7 @@ import { REGION_NAME_BY_ISTAT_CODE } from "@/lib/italy-regions";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import styles from "./capodanno.module.css";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 // Pagina statica: tutti i conteggi arrivano già fatti dall'ETL e sono ricontrollati dal lettore.
 // Qui si formattano, si ordinano e si tagliano le liste, senza ricalcolare aggregati.
@@ -535,6 +536,7 @@ export default function CapodannoPiazzaPage() {
           <li><a href={`https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/blob/main/${data.overridesPath}`} target="_blank" rel="noreferrer">Eccezioni manuali e verifiche</a> · ogni CIG incluso, escluso o sospeso a mano, con il motivo e i link</li>
         </ul>
       </section>
+      <StudyNewsletterCta />
     </main>
   );
 }

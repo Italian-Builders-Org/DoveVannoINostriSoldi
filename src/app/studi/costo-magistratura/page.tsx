@@ -6,6 +6,7 @@ import { loadMagistratura, MagistraturaUnavailableError } from "@/lib/costo-magi
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import styles from "./costo-magistratura.module.css";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const PATH = "/studi/costo-magistratura";
 const title = "Quanto costa la magistratura: magistrati, stipendi e spesa dello Stato";
@@ -384,6 +385,7 @@ export default async function CostoMagistraturaStudy() {
         </ul>
         <p className={styles.note}>Versione {data.version} dello studio.</p>
       </section>
+      <StudyNewsletterCta />
     </main>
   );
 }

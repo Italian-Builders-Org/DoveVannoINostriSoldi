@@ -8,6 +8,7 @@ import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import { OfficialList, type OfficialListRow } from "./official-list";
 import styles from "./dissesto.module.css";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const PATH = "/comuni/dissesto";
 const title = "Comuni in dissesto o riequilibrio: dove sono e cosa dicono i conti di cassa";
@@ -479,6 +480,7 @@ export default async function ComuniDissestoStudy() {
         </details>
         <p className={styles.note}>Versione {data.version} dello studio.</p>
       </section>
+      <StudyNewsletterCta />
     </main>
   );
 }

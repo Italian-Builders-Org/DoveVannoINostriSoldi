@@ -6,6 +6,7 @@ import {
   NewTwitterIcon,
   ThreadsIcon,
   TiktokIcon,
+  WhatsappIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
@@ -20,6 +21,7 @@ const BRAND_ICONS = {
   instagram: InstagramIcon,
   tiktok: TiktokIcon,
   x: NewTwitterIcon,
+  whatsapp: WhatsappIcon,
 } as const;
 
 export type BrandName = keyof typeof BRAND_ICONS;

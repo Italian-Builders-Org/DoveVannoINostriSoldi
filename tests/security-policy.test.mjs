@@ -71,8 +71,8 @@ test("privacy and support publish the authorized private contact without routing
     source("../src/app/supporto/page.tsx"),
   ]);
   for (const page of pages) {
-    assert.match(page, /href="mailto:info@mantoventure\.com"/);
-    assert.match(page, />info@mantoventure\.com<\/a>/);
+    assert.match(page, /href="mailto:gagliardidomenico46@gmail\.com"/);
+    assert.match(page, />gagliardidomenico46@gmail\.com<\/a>/);
     assert.match(page, /Le issue GitHub sono pubbliche/);
     assert.doesNotMatch(page, /non è ancora indicato/);
   }

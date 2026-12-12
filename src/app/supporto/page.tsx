@@ -46,7 +46,7 @@ export default function SupportPage() {
         <h2 className="panel-title">Contatto privato e privacy</h2>
         <p>
           Per assistenza riservata e richieste relative ai tuoi diritti privacy scrivi a{" "}
-          <a href="mailto:info@mantoventure.com">info@mantoventure.com</a>.
+          <a href="mailto:gagliardidomenico46@gmail.com">gagliardidomenico46@gmail.com</a>.
           Le issue GitHub sono pubbliche: non usarle per dati personali o segnalazioni riservate.
           Invia soltanto le informazioni necessarie, senza password o altre credenziali.
           Consulta l&apos;<a href="/privacy">informativa privacy</a>.

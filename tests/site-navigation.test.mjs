@@ -88,12 +88,14 @@ test("public legal pages expose only the authorized support mailbox", async () =
   const files = await Promise.all([
     readFile(new URL("../src/app/privacy/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../src/app/supporto/page.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../src/lib/site.ts", import.meta.url), "utf8"),
   ]);
+  // The footer's direct contacts (CONTACT_LINKS in site.ts) are asked for by the
+  // project owner and covered by "footer contacts open a prefilled email…".
   for (const source of files) {
     const mailtoLinks = [...source.matchAll(/mailto:([^"\s]+)/gi)].map((match) => match[1]);
-    assert.ok(mailtoLinks.every((address) => address === "info@mantoventure.com"));
-    assert.doesNotMatch(source, /@gmail\.com/i);
+    assert.ok(mailtoLinks.length > 0);
+    assert.ok(mailtoLinks.every((address) => address === "gagliardidomenico46@gmail.com"));
+    assert.doesNotMatch(source, /info@mantoventure\.com/);
   }
   assert.doesNotMatch(files[0], /panel-title">Titolare/i);
   assert.doesNotMatch(files.join("\n"), /\/consulenza/);
@@ -133,7 +135,7 @@ test("supporters page lists the current acknowledgements", async () => {
   assert.match(site, /BUY_ME_A_COFFEE_URL = /);
   assert.match(footer, /SOCIAL_LINKS/);
   assert.match(footer, /footer-social/);
-  assert.match(footer, /Canali/);
+  assert.match(footer, /canali social/i);
   assert.match(globals, /\.footer-support \{/);
   assert.match(globals, /\.footer-support-action \{/);
   assert.match(globals, /\.footer-social ul \{/);
@@ -154,6 +156,22 @@ test("site.ts exports only the Instagram and X pages, plus the coffee URL", asyn
       ["x", "https://x.com/DVNSoldi"],
     ],
   );
+});
+
+test("footer contacts open a prefilled email and WhatsApp chat", async () => {
+  const { CONTACT_LINKS } = await import("../src/lib/site.ts");
+  const footer = await readFile(new URL("../src/components/site-footer.tsx", import.meta.url), "utf8");
+  assert.deepEqual(CONTACT_LINKS.map((link) => link.id), ["email", "whatsapp"]);
+  const [email, whatsapp] = CONTACT_LINKS.map((link) => new URL(link.href));
+  assert.equal(email.protocol, "mailto:");
+  assert.equal(email.pathname, "gagliardidomenico46@gmail.com");
+  assert.match(email.searchParams.get("subject") ?? "", /DoveVannoINostriSoldi/);
+  // wa.me wants the number in international form, digits only.
+  assert.equal(`${whatsapp.origin}${whatsapp.pathname}`, "https://wa.me/393793016047");
+  assert.equal(whatsapp.searchParams.get("text"), "Ciao, ti scrivo tramite il sito DoveVannoINostriSoldi.");
+  for (const link of CONTACT_LINKS) assert.ok(link.label.length > 0);
+  assert.match(footer, /CONTACT_LINKS\.map/);
+  assert.match(footer, /aria-label="Contatti e canali social"/);
 });
 
 test("Google Analytics loads only on the public site hostname", async () => {

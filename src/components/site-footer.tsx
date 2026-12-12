@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BrandIcon } from "@/components/brand-icons";
 import { Icon } from "@/components/icons";
-import { CHATGPT_PLUGIN_URL, NEWSLETTER_URL, REPO_URL, SOCIAL_LINKS } from "@/lib/site";
+import { CHATGPT_PLUGIN_URL, CONTACT_LINKS, NEWSLETTER_URL, REPO_URL, SOCIAL_LINKS } from "@/lib/site";
 
 export function SiteFooter() {
   return (
@@ -18,8 +18,20 @@ export function SiteFooter() {
           </a>
         </aside>
         <div className="footer-directory">
-          <nav className="footer-social" aria-label="Canali social">
-            <ul>{SOCIAL_LINKS.map((channel) => <li key={channel.id}>
+          <nav className="footer-social" aria-label="Contatti e canali social">
+            <ul>{CONTACT_LINKS.map((contact) => <li key={contact.id}>
+              <a
+                className="footer-link"
+                href={contact.href}
+                {...(contact.id === "whatsapp" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                aria-label={contact.id === "whatsapp" ? `${contact.label} (nuova scheda)` : contact.label}
+                title={contact.label}
+              >
+                {contact.id === "email" ? <Icon name="mail" size={19} /> : <BrandIcon name="whatsapp" size={19} />}
+              </a>
+            </li>)}
+            <li className="footer-social-divider" aria-hidden="true" />
+            {SOCIAL_LINKS.map((channel) => <li key={channel.id}>
               <a className="footer-link" href={channel.href} target="_blank" rel="noopener noreferrer" aria-label={`${channel.label} (nuova scheda)`} title={`${channel.label} (nuova scheda)`}>
                 <BrandIcon name={channel.id} size={19} />
               </a>

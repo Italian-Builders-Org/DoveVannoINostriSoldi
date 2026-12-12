@@ -1000,6 +1000,8 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
    padding per side. The row is pulled out by that much so the glyphs, not the
    invisible button boxes, line up with the text links below. */
 .footer-social ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; margin-inline-end: -12.5px; padding: 0; list-style: none; }
+/* Contacts and social channels share one row; a hairline separates the two groups. */
+.footer-social-divider { align-self: center; width: 1px; height: 20px; margin-inline: 4px; background: var(--color-neutral-300); }
 .footer-social .footer-link {
   display: grid;
   place-items: center;

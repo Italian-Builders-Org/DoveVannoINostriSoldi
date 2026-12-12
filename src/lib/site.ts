@@ -21,6 +21,22 @@ export const NEWSLETTER_URL = "https://dovevannoinostrisoldi.substack.com/";
 export const BUY_ME_A_COFFEE_URL = "https://www.buymeacoffee.com/dovevannoinostrisoldi";
 export const GOOGLE_ANALYTICS_MEASUREMENT_ID = "G-6NKJM5HWR4";
 
+/** Direct contacts shown in the footer. The WhatsApp chat opens with a prefilled first line. */
+const CONTACT_EMAIL = "gagliardidomenico46@gmail.com";
+const CONTACT_WHATSAPP = "393793016047";
+export const CONTACT_LINKS = [
+  {
+    id: "email",
+    label: "Scrivici una email",
+    href: `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Contatto dal sito DoveVannoINostriSoldi")}`,
+  },
+  {
+    id: "whatsapp",
+    label: "Scrivici su WhatsApp",
+    href: `https://wa.me/${CONTACT_WHATSAPP}?text=${encodeURIComponent("Ciao, ti scrivo tramite il sito DoveVannoINostriSoldi.")}`,
+  },
+] as const;
+
 export const SOCIAL_LINKS = [
   { id: "instagram", label: "Instagram", href: "https://www.instagram.com/dovevannoinostrisoldi/" },
   { id: "x", label: "X", href: "https://x.com/DVNSoldi" },

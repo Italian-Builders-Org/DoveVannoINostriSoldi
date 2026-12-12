@@ -21,7 +21,27 @@ const POOLER_HOST = "aws-0-eu-west-1.pooler.supabase.com";
  */
 export const LAW_READER_ROLE = "dvns_vercel_leggi";
 
-export function databaseConnectionUrl(value = process.env.DVNS_DATABASE_URL): string {
+/**
+ * Production runtime and production build read with their own roles
+ * (dvns_vercel_prod, dvns_vercel_build): same read grants as the shared
+ * preview reader, which they inherit, but separate connection limits and
+ * statement/idle timeouts, so previews and builds cannot take the
+ * connections the live site needs. Each variable is optional: when it is
+ * absent the shared DVNS_DATABASE_URL is used, as before.
+ */
+const BUILD_PHASE = "phase-production-build";
+
+export function selectedDatabaseUrl(): string | undefined {
+  if (process.env.VERCEL_ENV === "production") {
+    const dedicated = process.env.NEXT_PHASE === BUILD_PHASE
+      ? process.env.DVNS_BUILD_DATABASE_URL
+      : process.env.DVNS_PROD_DATABASE_URL;
+    if (dedicated) return dedicated;
+  }
+  return process.env.DVNS_DATABASE_URL;
+}
+
+export function databaseConnectionUrl(value = selectedDatabaseUrl()): string {
   try {
     const url = new URL(value ?? "");
     const project = PROJECT;
@@ -32,8 +52,14 @@ export function databaseConnectionUrl(value = process.env.DVNS_DATABASE_URL): st
     if (url.hostname === `db.${project}.supabase.co` && url.username === "postgres") return value!;
     if (url.hostname !== POOLER_HOST) throw new Error();
     if (url.username === `postgres.${project}`) return value!;
-    const canary = process.env.VERCEL_ENV === "preview" && url.username === `dvns_vercel_canary.${project}`;
-    if (!canary && url.username !== `dvns_vercel_preview.${project}`) throw new Error();
+    const production = process.env.VERCEL_ENV === "production";
+    const building = process.env.NEXT_PHASE === BUILD_PHASE;
+    const allowed = [`dvns_vercel_preview.${project}`];
+    if (process.env.VERCEL_ENV === "preview") allowed.push(`dvns_vercel_canary.${project}`);
+    // A dedicated role outside its own phase is a configuration error.
+    if (production && !building) allowed.push(`dvns_vercel_prod.${project}`);
+    if (production && building) allowed.push(`dvns_vercel_build.${project}`);
+    if (!allowed.includes(url.username)) throw new Error();
     if (url.port && url.port !== "5432" && url.port !== "6543") throw new Error();
     // Session pooling holds a PostgreSQL connection for each warm function.
     // Transaction pooling releases it after each bounded read, across instances.

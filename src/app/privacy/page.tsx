@@ -24,7 +24,7 @@ export default function PrivacyPage() {
           sito non offre più account. Gli indirizzi email e le ricette delle board salvati fino a
           quella data restano su un progetto Supabase dedicato fino alla loro cancellazione. Per
           chiederne la cancellazione o una copia scrivi a{" "}
-          <a href="mailto:info@mantoventure.com">info@mantoventure.com</a>.
+          <a href="mailto:gagliardidomenico46@gmail.com">gagliardidomenico46@gmail.com</a>.
         </p>
       </section>
 
@@ -156,7 +156,7 @@ export default function PrivacyPage() {
         <p>
           Per accesso, correzione, cancellazione, limitazione, portabilità quando applicabile o
           opposizione, usa il canale privato{" "}
-          <a href="mailto:info@mantoventure.com">info@mantoventure.com</a>
+          <a href="mailto:gagliardidomenico46@gmail.com">gagliardidomenico46@gmail.com</a>
           . Invia soltanto le informazioni necessarie
           a gestire la richiesta, senza password o altre credenziali. Le issue GitHub sono pubbliche:
           non usarle per richieste privacy o dati personali. Puoi presentare reclamo al

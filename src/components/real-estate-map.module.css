@@ -211,3 +211,20 @@ table .linkButton { min-height: 0; }
   .summary { grid-area: 4 / 1; margin-top: var(--space-3); }
   .searchRow { flex-wrap: wrap; }
 }
+
+/* #869: Swiss border municipality, where taxpayers undercount residents. */
+.borderTag {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 5px;
+  border: 1px solid var(--color-warning-border);
+  border-radius: 3px;
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: 1px;
+}
+.borderNote { flex-basis: 100%; margin: 0; color: var(--color-neutral-600); font-size: var(--text-xs); }
+.borderNote .borderTag { margin-left: 0; }

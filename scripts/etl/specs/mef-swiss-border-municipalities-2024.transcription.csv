@@ -1,0 +1,519 @@
+numero;regione;provincia;comune;codice_istat
+1;Lombardia;Bergamo;Schilpario;016195
+2;Lombardia;Bergamo;Valbondione;016223
+3;Lombardia;Bergamo;Vilminore di Scalve;016243
+4;Lombardia;Brescia;Berzo Demo;017016
+5;Lombardia;Brescia;Corteno Golgi;017063
+6;Lombardia;Brescia;Edolo;017068
+7;Lombardia;Brescia;Incudine;017083
+8;Lombardia;Brescia;Malonno;017101
+9;Lombardia;Brescia;Monno;017110
+10;Lombardia;Brescia;Paisco Loveno;017131
+11;Lombardia;Brescia;Ponte di Legno;017148
+12;Lombardia;Brescia;Sonico;017181
+13;Lombardia;Brescia;Vezza d'Oglio;017198
+14;Lombardia;Brescia;Vione;017202
+15;Lombardia;Como;Albavilla;013003
+16;Lombardia;Como;Albese con Cassano;013004
+17;Lombardia;Como;Albiolo;013005
+18;Lombardia;Como;Alserio;013006
+19;Lombardia;Como;Alta Valle Intelvi;013253
+20;Lombardia;Como;Alzate Brianza;013007
+21;Lombardia;Como;Anzano del Parco;013009
+22;Lombardia;Como;Appiano Gentile;013010
+23;Lombardia;Como;Argegno;013011
+24;Lombardia;Como;Arosio;013012
+25;Lombardia;Como;Asso;013013
+26;Lombardia;Como;Barni;013015
+27;Lombardia;Como;Bellagio;013250
+28;Lombardia;Como;Bene Lario;013021
+29;Lombardia;Como;Beregazzo con Figliaro;013022
+30;Lombardia;Como;Binago;013023
+31;Lombardia;Como;Bizzarone;013024
+32;Lombardia;Como;Blessagno;013025
+33;Lombardia;Como;Blevio;013026
+34;Lombardia;Como;Bregnano;013028
+35;Lombardia;Como;Brenna;013029
+36;Lombardia;Como;Brienno;013030
+37;Lombardia;Como;Brunate;013032
+38;Lombardia;Como;Bulgarograsso;013034
+39;Lombardia;Como;Cabiate;013035
+40;Lombardia;Como;Cadorago;013036
+41;Lombardia;Como;Caglio;013037
+42;Lombardia;Como;Campione d'Italia;013040
+43;Lombardia;Como;Cantù;013041
+44;Lombardia;Como;Canzo;013042
+45;Lombardia;Como;Capiago Intimiano;013043
+46;Lombardia;Como;Carate Urio;013044
+47;Lombardia;Como;Carbonate;013045
+48;Lombardia;Como;Carimate;013046
+49;Lombardia;Como;Carlazzo;013047
+50;Lombardia;Como;Carugo;013048
+51;Lombardia;Como;Caslino d'Erba;013052
+52;Lombardia;Como;Casnate con Bernate;013053
+53;Lombardia;Como;Cassina Rizzardi;013055
+54;Lombardia;Como;Castelmarte;013058
+55;Lombardia;Como;Castelnuovo Bozzente;013059
+56;Lombardia;Como;Cavargna;013062
+57;Lombardia;Como;Centro Valle Intelvi;013254
+58;Lombardia;Como;Cerano d'Intelvi;013063
+59;Lombardia;Como;Cermenate;013064
+60;Lombardia;Como;Cernobbio;013065
+61;Lombardia;Como;Cirimido;013068
+62;Lombardia;Como;Claino con Osteno;013071
+63;Lombardia;Como;Colonno;013074
+64;Lombardia;Como;Colverde;013251
+65;Lombardia;Como;Como;013075
+66;Lombardia;Como;Corrido;013077
+67;Lombardia;Como;Cremia;013083
+68;Lombardia;Como;Cucciago;013084
+69;Lombardia;Como;Cusino;013085
+70;Lombardia;Como;Dizzasco;013087
+71;Lombardia;Como;Domaso;013089
+72;Lombardia;Como;Dongo;013090
+73;Lombardia;Como;Dosso del Liro;013092
+74;Lombardia;Como;Erba;013095
+75;Lombardia;Como;Eupilio;013097
+76;Lombardia;Como;Faggeto Lario;013098
+77;Lombardia;Como;Faloppio;013099
+78;Lombardia;Como;Fenegrò;013100
+79;Lombardia;Como;Figino Serenza;013101
+80;Lombardia;Como;Fino Mornasco;013102
+81;Lombardia;Como;Garzeno;013106
+82;Lombardia;Como;Gera Lario;013107
+83;Lombardia;Como;Grandate;013110
+84;Lombardia;Como;Grandola ed Uniti;013111
+85;Lombardia;Como;Gravedona ed Uniti;013249
+86;Lombardia;Como;Griante;013113
+87;Lombardia;Como;Guanzate;013114
+88;Lombardia;Como;Inverigo;013118
+89;Lombardia;Como;Laglio;013119
+90;Lombardia;Como;Laino;013120
+91;Lombardia;Como;Lambrugo;013121
+92;Lombardia;Como;Lasnigo;013123
+93;Lombardia;Como;Lezzeno;013126
+94;Lombardia;Como;Limido Comasco;013128
+95;Lombardia;Como;Lipomo;013129
+96;Lombardia;Como;Livo;013130
+97;Lombardia;Como;Locate Varesino;013131
+98;Lombardia;Como;Lomazzo;013133
+99;Lombardia;Como;Longone al Segrino;013134
+100;Lombardia;Como;Luisago;013135
+101;Lombardia;Como;Lurago d'Erba;013136
+102;Lombardia;Como;Lurago Marinone;013137
+103;Lombardia;Como;Lurate Caccivio;013138
+104;Lombardia;Como;Magreglio;013139
+105;Lombardia;Como;Mariano Comense;013143
+106;Lombardia;Como;Maslianico;013144
+107;Lombardia;Como;Menaggio;013145
+108;Lombardia;Como;Merone;013147
+109;Lombardia;Como;Moltrasio;013152
+110;Lombardia;Como;Monguzzo;013153
+111;Lombardia;Como;Montano Lucino;013154
+112;Lombardia;Como;Montemezzo;013155
+113;Lombardia;Como;Montorfano;013157
+114;Lombardia;Como;Mozzate;013159
+115;Lombardia;Como;Musso;013160
+116;Lombardia;Como;Nesso;013161
+117;Lombardia;Como;Novedrate;013163
+118;Lombardia;Como;Olgiate Comasco;013165
+119;Lombardia;Como;Oltrona di San Mamette;013169
+120;Lombardia;Como;Orsenigo;013170
+121;Lombardia;Como;Peglio;013178
+122;Lombardia;Como;Pianello del Lario;013183
+123;Lombardia;Como;Pigra;013184
+124;Lombardia;Como;Plesio;013185
+125;Lombardia;Como;Pognana Lario;013186
+126;Lombardia;Como;Ponna;013187
+127;Lombardia;Como;Ponte Lambro;013188
+128;Lombardia;Como;Porlezza;013189
+129;Lombardia;Como;Proserpio;013192
+130;Lombardia;Como;Pusiano;013193
+131;Lombardia;Como;Rezzago;013195
+132;Lombardia;Como;Rodero;013197
+133;Lombardia;Como;Ronago;013199
+134;Lombardia;Como;Rovellasca;013201
+135;Lombardia;Como;Rovello Porro;013202
+136;Lombardia;Como;Sala Comacina;013203
+137;Lombardia;Como;San Bartolomeo Val Cavargna;013204
+138;Lombardia;Como;San Fermo della Battaglia;013206
+139;Lombardia;Como;San Nazzaro Val Cavargna;013207
+140;Lombardia;Como;San Siro;013248
+141;Lombardia;Como;Schignano;013211
+142;Lombardia;Como;Senna Comasco;013212
+143;Lombardia;Como;Solbiate con Cagno;013255
+144;Lombardia;Como;Sorico;013216
+145;Lombardia;Como;Sormano;013217
+146;Lombardia;Como;Stazzona;013218
+147;Lombardia;Como;Tavernerio;013222
+148;Lombardia;Como;Torno;013223
+149;Lombardia;Como;Tremezzina;013252
+150;Lombardia;Como;Trezzone;013226
+151;Lombardia;Como;Turate;013227
+152;Lombardia;Como;Uggiate-Trevano;013228
+153;Lombardia;Como;Val Rezzo;013233
+154;Lombardia;Como;Valbrona;013229
+155;Lombardia;Como;Valmorea;013232
+156;Lombardia;Como;Valsolda;013234
+157;Lombardia;Como;Veleso;013236
+158;Lombardia;Como;Veniano;013238
+159;Lombardia;Como;Vercana;013239
+160;Lombardia;Como;Vertemate con Minoprio;013242
+161;Lombardia;Como;Villa Guardia;013245
+162;Lombardia;Como;Zelbio;013246
+163;Lombardia;Lecco;Abbadia Lariana;097001
+164;Lombardia;Lecco;Bellano;097008
+165;Lombardia;Lecco;Bosisio Parini;097009
+166;Lombardia;Lecco;Bulciago;097011
+167;Lombardia;Lecco;Casargo;097015
+168;Lombardia;Lecco;Cesana Brianza;097021
+169;Lombardia;Lecco;Civate;097022
+170;Lombardia;Lecco;Colico;097023
+171;Lombardia;Lecco;Costa Masnaga;097026
+172;Lombardia;Lecco;Dervio;097030
+173;Lombardia;Lecco;Dorio;097032
+174;Lombardia;Lecco;Esino Lario;097035
+175;Lombardia;Lecco;Lierna;097043
+176;Lombardia;Lecco;Mandello del Lario;097046
+177;Lombardia;Lecco;Molteno;097051
+178;Lombardia;Lecco;Nibionno;097056
+179;Lombardia;Lecco;Oliveto Lario;097060
+180;Lombardia;Lecco;Pagnona;097063
+181;Lombardia;Lecco;Perledo;097067
+182;Lombardia;Lecco;Rogeno;097072
+183;Lombardia;Lecco;Sueglio;097077
+184;Lombardia;Lecco;Suello;097078
+185;Lombardia;Lecco;Valmadrera;097083
+186;Lombardia;Lecco;Valvarrone;097093
+187;Lombardia;Lecco;Varenna;097084
+188;Lombardia;Monza e della Brianza;Barlassina;108005
+189;Lombardia;Monza e della Brianza;Briosco;108011
+190;Lombardia;Monza e della Brianza;Cogliate;108020
+191;Lombardia;Monza e della Brianza;Giussano;108024
+192;Lombardia;Monza e della Brianza;Lazzate;108025
+193;Lombardia;Monza e della Brianza;Lentate sul Seveso;108054
+194;Lombardia;Monza e della Brianza;Meda;108030
+195;Lombardia;Monza e della Brianza;Misinto;108032
+196;Lombardia;Monza e della Brianza;Veduggio con Colzano;108047
+197;Lombardia;Sondrio;Albaredo per San Marco;014001
+198;Lombardia;Sondrio;Albosaggia;014002
+199;Lombardia;Sondrio;Andalo Valtellino;014003
+200;Lombardia;Sondrio;Aprica;014004
+201;Lombardia;Sondrio;Ardenno;014005
+202;Lombardia;Sondrio;Bema;014006
+203;Lombardia;Sondrio;Berbenno di Valtellina;014007
+204;Lombardia;Sondrio;Bianzone;014008
+205;Lombardia;Sondrio;Bormio;014009
+206;Lombardia;Sondrio;Buglio in Monte;014010
+207;Lombardia;Sondrio;Caiolo;014011
+208;Lombardia;Sondrio;Campodolcino;014012
+209;Lombardia;Sondrio;Caspoggio;014013
+210;Lombardia;Sondrio;Castello dell'Acqua;014014
+211;Lombardia;Sondrio;Castione Andevenno;014015
+212;Lombardia;Sondrio;Cedrasco;014016
+213;Lombardia;Sondrio;Cercino;014017
+214;Lombardia;Sondrio;Chiavenna;014018
+215;Lombardia;Sondrio;Chiesa in Valmalenco;014019
+216;Lombardia;Sondrio;Chiuro;014020
+217;Lombardia;Sondrio;Cino;014021
+218;Lombardia;Sondrio;Civo;014022
+219;Lombardia;Sondrio;Colorina;014023
+220;Lombardia;Sondrio;Cosio Valtellino;014024
+221;Lombardia;Sondrio;Dazio;014025
+222;Lombardia;Sondrio;Delebio;014026
+223;Lombardia;Sondrio;Dubino;014027
+224;Lombardia;Sondrio;Faedo Valtellino;014028
+225;Lombardia;Sondrio;Forcola;014029
+226;Lombardia;Sondrio;Fusine;014030
+227;Lombardia;Sondrio;Gordona;014032
+228;Lombardia;Sondrio;Grosio;014033
+229;Lombardia;Sondrio;Grosotto;014034
+230;Lombardia;Sondrio;Lanzada;014036
+231;Lombardia;Sondrio;Livigno;014037
+232;Lombardia;Sondrio;Lovero;014038
+233;Lombardia;Sondrio;Madesimo;014035
+234;Lombardia;Sondrio;Mantello;014039
+235;Lombardia;Sondrio;Mazzo di Valtellina;014040
+236;Lombardia;Sondrio;Mello;014041
+237;Lombardia;Sondrio;Mese;014043
+238;Lombardia;Sondrio;Montagna in Valtellina;014044
+239;Lombardia;Sondrio;Morbegno;014045
+240;Lombardia;Sondrio;Novate Mezzola;014046
+241;Lombardia;Sondrio;Piantedo;014048
+242;Lombardia;Sondrio;Piateda;014049
+243;Lombardia;Sondrio;Piuro;014050
+244;Lombardia;Sondrio;Poggiridenti;014051
+245;Lombardia;Sondrio;Ponte in Valtellina;014052
+246;Lombardia;Sondrio;Postalesio;014053
+247;Lombardia;Sondrio;Prata Camportaccio;014054
+248;Lombardia;Sondrio;Rogolo;014056
+249;Lombardia;Sondrio;Samolaco;014057
+250;Lombardia;Sondrio;San Giacomo Filippo;014058
+251;Lombardia;Sondrio;Sernio;014059
+252;Lombardia;Sondrio;Sondalo;014060
+253;Lombardia;Sondrio;Sondrio;014061
+254;Lombardia;Sondrio;Spriana;014062
+255;Lombardia;Sondrio;Talamona;014063
+256;Lombardia;Sondrio;Tartano;014064
+257;Lombardia;Sondrio;Teglio;014065
+258;Lombardia;Sondrio;Tirano;014066
+259;Lombardia;Sondrio;Torre di Santa Maria;014067
+260;Lombardia;Sondrio;Tovo di Sant'Agata;014068
+261;Lombardia;Sondrio;Traona;014069
+262;Lombardia;Sondrio;Tresivio;014070
+263;Lombardia;Sondrio;Val Masino;014074
+264;Lombardia;Sondrio;Valdidentro;014071
+265;Lombardia;Sondrio;Valdisotto;014072
+266;Lombardia;Sondrio;Valfurva;014073
+267;Lombardia;Sondrio;Verceia;014075
+268;Lombardia;Sondrio;Vervio;014076
+269;Lombardia;Sondrio;Villa di Chiavenna;014077
+270;Lombardia;Sondrio;Villa di Tirano;014078
+271;Lombardia;Varese;Agra;012001
+272;Lombardia;Varese;Albizzate;012002
+273;Lombardia;Varese;Arcisate;012004
+274;Lombardia;Varese;Arsago Seprio;012005
+275;Lombardia;Varese;Azzate;012006
+276;Lombardia;Varese;Azzio;012007
+277;Lombardia;Varese;Barasso;012008
+278;Lombardia;Varese;Bardello con Malgesso e Bregano;012144
+279;Lombardia;Varese;Bedero Valcuvia;012010
+280;Lombardia;Varese;Besano;012011
+281;Lombardia;Varese;Besnate;012012
+282;Lombardia;Varese;Besozzo;012013
+283;Lombardia;Varese;Biandronno;012014
+284;Lombardia;Varese;Bisuschio;012015
+285;Lombardia;Varese;Bodio Lomnago;012016
+286;Lombardia;Varese;Brebbia;012017
+287;Lombardia;Varese;Brenta;012019
+288;Lombardia;Varese;Brezzo di Bedero;012020
+289;Lombardia;Varese;Brinzio;012021
+290;Lombardia;Varese;Brissago-Valtravaglia;012022
+291;Lombardia;Varese;Brunello;012023
+292;Lombardia;Varese;Brusimpiano;012024
+293;Lombardia;Varese;Buguggiate;012025
+294;Lombardia;Varese;Cadegliano-Viconago;012027
+295;Lombardia;Varese;Cadrezzate con Osmate;012143
+296;Lombardia;Varese;Cairate;012029
+297;Lombardia;Varese;Cantello;012030
+298;Lombardia;Varese;Caravate;012031
+299;Lombardia;Varese;Carnago;012033
+300;Lombardia;Varese;Caronno Varesino;012035
+301;Lombardia;Varese;Casale Litta;012036
+302;Lombardia;Varese;Casalzuigno;012037
+303;Lombardia;Varese;Casciago;012038
+304;Lombardia;Varese;Cassano Magnago;012040
+305;Lombardia;Varese;Cassano Valcuvia;012041
+306;Lombardia;Varese;Castello Cabiaglio;012043
+307;Lombardia;Varese;Castelseprio;012044
+308;Lombardia;Varese;Castelveccana;012045
+309;Lombardia;Varese;Castiglione Olona;012046
+310;Lombardia;Varese;Castronno;012047
+311;Lombardia;Varese;Cavaria con Premezzo;012048
+312;Lombardia;Varese;Cazzago Brabbia;012049
+313;Lombardia;Varese;Cislago;012050
+314;Lombardia;Varese;Cittiglio;012051
+315;Lombardia;Varese;Clivio;012052
+316;Lombardia;Varese;Cocquio-Trevisago;012053
+317;Lombardia;Varese;Comabbio;012054
+318;Lombardia;Varese;Comerio;012055
+319;Lombardia;Varese;Cremenaga;012056
+320;Lombardia;Varese;Crosio della Valle;012057
+321;Lombardia;Varese;Cuasso al Monte;012058
+322;Lombardia;Varese;Cugliate-Fabiasco;012059
+323;Lombardia;Varese;Cunardo;012060
+324;Lombardia;Varese;Curiglia con Monteviasco;012061
+325;Lombardia;Varese;Cuveglio;012062
+326;Lombardia;Varese;Cuvio;012063
+327;Lombardia;Varese;Daverio;012064
+328;Lombardia;Varese;Dumenza;012065
+329;Lombardia;Varese;Duno;012066
+330;Lombardia;Varese;Fagnano Olona;012067
+331;Lombardia;Varese;Ferrera di Varese;012069
+332;Lombardia;Varese;Gallarate;012070
+333;Lombardia;Varese;Galliate Lombardo;012071
+334;Lombardia;Varese;Gavirate;012072
+335;Lombardia;Varese;Gazzada Schianno;012073
+336;Lombardia;Varese;Gemonio;012074
+337;Lombardia;Varese;Gerenzano;012075
+338;Lombardia;Varese;Germignaga;012076
+339;Lombardia;Varese;Gorla Maggiore;012078
+340;Lombardia;Varese;Gorla Minore;012079
+341;Lombardia;Varese;Gornate Olona;012080
+342;Lombardia;Varese;Grantola;012081
+343;Lombardia;Varese;Inarzo;012082
+344;Lombardia;Varese;Induno Olona;012083
+345;Lombardia;Varese;Jerago con Orago;012085
+346;Lombardia;Varese;Lavena Ponte Tresa;012086
+347;Lombardia;Varese;Laveno-Mombello;012087
+348;Lombardia;Varese;Leggiuno;012088
+349;Lombardia;Varese;Lonate Ceppino;012089
+350;Lombardia;Varese;Lozza;012091
+351;Lombardia;Varese;Luino;012092
+352;Lombardia;Varese;Luvinate;012093
+353;Lombardia;Varese;Maccagno con Pino e Veddasca;012142
+354;Lombardia;Varese;Malnate;012096
+355;Lombardia;Varese;Marchirolo;012097
+356;Lombardia;Varese;Marzio;012099
+357;Lombardia;Varese;Masciago Primo;012100
+358;Lombardia;Varese;Mercallo;012101
+359;Lombardia;Varese;Mesenzana;012102
+360;Lombardia;Varese;Montegrino Valtravaglia;012103
+361;Lombardia;Varese;Monvalle;012104
+362;Lombardia;Varese;Morazzone;012105
+363;Lombardia;Varese;Mornago;012106
+364;Lombardia;Varese;Oggiona con Santo Stefano;012107
+365;Lombardia;Varese;Orino;012110
+366;Lombardia;Varese;Porto Ceresio;012113
+367;Lombardia;Varese;Porto Valtravaglia;012114
+368;Lombardia;Varese;Rancio Valcuvia;012115
+369;Lombardia;Varese;Saltrio;012117
+370;Lombardia;Varese;Sangiano;012141
+371;Lombardia;Varese;Saronno;012119
+372;Lombardia;Varese;Solbiate Arno;012121
+373;Lombardia;Varese;Solbiate Olona;012122
+374;Lombardia;Varese;Sumirago;012124
+375;Lombardia;Varese;Ternate;012126
+376;Lombardia;Varese;Tradate;012127
+377;Lombardia;Varese;Travedona-Monate;012128
+378;Lombardia;Varese;Tronzano Lago Maggiore;012129
+379;Lombardia;Varese;Valganna;012131
+380;Lombardia;Varese;Varano Borghi;012132
+381;Lombardia;Varese;Varese;012133
+382;Lombardia;Varese;Vedano Olona;012134
+383;Lombardia;Varese;Venegono Inferiore;012136
+384;Lombardia;Varese;Venegono Superiore;012137
+385;Lombardia;Varese;Vergiate;012138
+386;Lombardia;Varese;Viggiù;012139
+387;Piemonte;Verbano-Cusio-Ossola;Antrona Schieranco;103001
+388;Piemonte;Verbano-Cusio-Ossola;Arizzano;103003
+389;Piemonte;Verbano-Cusio-Ossola;Aurano;103005
+390;Piemonte;Verbano-Cusio-Ossola;Baceno;103006
+391;Piemonte;Verbano-Cusio-Ossola;Bannio Anzino;103007
+392;Piemonte;Verbano-Cusio-Ossola;Bee;103009
+393;Piemonte;Verbano-Cusio-Ossola;Beura-Cardezza;103011
+394;Piemonte;Verbano-Cusio-Ossola;Bognanco;103012
+395;Piemonte;Verbano-Cusio-Ossola;Borgomezzavalle;103078
+396;Piemonte;Verbano-Cusio-Ossola;Calasca-Castiglione;103014
+397;Piemonte;Verbano-Cusio-Ossola;Cambiasca;103015
+398;Piemonte;Verbano-Cusio-Ossola;Cannero Riviera;103016
+399;Piemonte;Verbano-Cusio-Ossola;Cannobio;103017
+400;Piemonte;Verbano-Cusio-Ossola;Caprezzo;103018
+401;Piemonte;Verbano-Cusio-Ossola;Ceppo Morelli;103021
+402;Piemonte;Verbano-Cusio-Ossola;Cossogno;103023
+403;Piemonte;Verbano-Cusio-Ossola;Craveggia;103024
+404;Piemonte;Verbano-Cusio-Ossola;Crevoladossola;103025
+405;Piemonte;Verbano-Cusio-Ossola;Crodo;103026
+406;Piemonte;Verbano-Cusio-Ossola;Domodossola;103028
+407;Piemonte;Verbano-Cusio-Ossola;Druogno;103029
+408;Piemonte;Verbano-Cusio-Ossola;Formazza;103031
+409;Piemonte;Verbano-Cusio-Ossola;Ghiffa;103033
+410;Piemonte;Verbano-Cusio-Ossola;Gurro;103036
+411;Piemonte;Verbano-Cusio-Ossola;Intragna;103037
+412;Piemonte;Verbano-Cusio-Ossola;Macugnaga;103039
+413;Piemonte;Verbano-Cusio-Ossola;Malesco;103041
+414;Piemonte;Verbano-Cusio-Ossola;Masera;103042
+415;Piemonte;Verbano-Cusio-Ossola;Mergozzo;103044
+416;Piemonte;Verbano-Cusio-Ossola;Miazzina;103045
+417;Piemonte;Verbano-Cusio-Ossola;Montecrestese;103046
+418;Piemonte;Verbano-Cusio-Ossola;Montescheno;103047
+419;Piemonte;Verbano-Cusio-Ossola;Oggebbio;103049
+420;Piemonte;Verbano-Cusio-Ossola;Pallanzeno;103052
+421;Piemonte;Verbano-Cusio-Ossola;Piedimulera;103053
+422;Piemonte;Verbano-Cusio-Ossola;Pieve Vergonte;103054
+423;Piemonte;Verbano-Cusio-Ossola;Premeno;103055
+424;Piemonte;Verbano-Cusio-Ossola;Premia;103056
+425;Piemonte;Verbano-Cusio-Ossola;Premosello-Chiovenda;103057
+426;Piemonte;Verbano-Cusio-Ossola;Re;103060
+427;Piemonte;Verbano-Cusio-Ossola;San Bernardino Verbano;103061
+428;Piemonte;Verbano-Cusio-Ossola;Santa Maria Maggiore;103062
+429;Piemonte;Verbano-Cusio-Ossola;Stresa;103064
+430;Piemonte;Verbano-Cusio-Ossola;Toceno;103065
+431;Piemonte;Verbano-Cusio-Ossola;Trarego Viggiona;103066
+432;Piemonte;Verbano-Cusio-Ossola;Trasquera;103067
+433;Piemonte;Verbano-Cusio-Ossola;Trontano;103068
+434;Piemonte;Verbano-Cusio-Ossola;Valle Cannobina;103079
+435;Piemonte;Verbano-Cusio-Ossola;Valstrona;103069
+436;Piemonte;Verbano-Cusio-Ossola;Vanzone con San Carlo;103070
+437;Piemonte;Verbano-Cusio-Ossola;Varzo;103071
+438;Piemonte;Verbano-Cusio-Ossola;Verbania;103072
+439;Piemonte;Verbano-Cusio-Ossola;Vignone;103074
+440;Piemonte;Verbano-Cusio-Ossola;Villadossola;103075
+441;Piemonte;Verbano-Cusio-Ossola;Villette;103076
+442;Piemonte;Verbano-Cusio-Ossola;Vogogna;103077
+443;Piemonte;Vercelli;Alagna Valsesia;002002
+444;Piemonte;Vercelli;Alto Sermenza;002170
+445;Piemonte;Vercelli;Boccioleto;002014
+446;Piemonte;Vercelli;Campertogno;002025
+447;Piemonte;Vercelli;Carcoforo;002029
+448;Piemonte;Vercelli;Cervatto;002041
+449;Piemonte;Vercelli;Cravagliana;002048
+450;Piemonte;Vercelli;Fobello;002057
+451;Piemonte;Vercelli;Mollia;002078
+452;Piemonte;Vercelli;Piode;002097
+453;Piemonte;Vercelli;Rassa;002110
+454;Piemonte;Vercelli;Rimella;002113
+455;Piemonte;Vercelli;Rossa;002121
+456;Trentino Alto Adige;Bolzano;Curon Venosta;021027
+457;Trentino Alto Adige;Bolzano;Glorenza;021036
+458;Trentino Alto Adige;Bolzano;Lasa;021042
+459;Trentino Alto Adige;Bolzano;Malles Venosta;021046
+460;Trentino Alto Adige;Bolzano;Martello;021049
+461;Trentino Alto Adige;Bolzano;Prato allo Stelvio;021067
+462;Trentino Alto Adige;Bolzano;Silandro;021093
+463;Trentino Alto Adige;Bolzano;Sluderno;021094
+464;Trentino Alto Adige;Bolzano;Stelvio;021095
+465;Trentino Alto Adige;Bolzano;Tubre;021103
+466;Trentino Alto Adige;Trento;Peio;022136
+467;Trentino Alto Adige;Trento;Rabbi;022150
+468;Valle d'Aosta;Aosta;Allein;007001
+469;Valle d'Aosta;Aosta;Antey-Saint-André;007002
+470;Valle d'Aosta;Aosta;Aosta;007003
+471;Valle d'Aosta;Aosta;Arvier;007005
+472;Valle d'Aosta;Aosta;Avise;007006
+473;Valle d'Aosta;Aosta;Ayas;007007
+474;Valle d'Aosta;Aosta;Aymavilles;007008
+475;Valle d'Aosta;Aosta;Bionaz;007010
+476;Valle d'Aosta;Aosta;Brissogne;007011
+477;Valle d'Aosta;Aosta;Brusson;007012
+478;Valle d'Aosta;Aosta;Chambave;007015
+479;Valle d'Aosta;Aosta;Chamois;007016
+480;Valle d'Aosta;Aosta;Charvensod;007019
+481;Valle d'Aosta;Aosta;Châtillon;007020
+482;Valle d'Aosta;Aosta;Courmayeur;007022
+483;Valle d'Aosta;Aosta;Doues;007024
+484;Valle d'Aosta;Aosta;Emarèse;007025
+485;Valle d'Aosta;Aosta;Etroubles;007026
+486;Valle d'Aosta;Aosta;Fénis;007027
+487;Valle d'Aosta;Aosta;Gaby;007029
+488;Valle d'Aosta;Aosta;Gignod;007030
+489;Valle d'Aosta;Aosta;Gressan;007031
+490;Valle d'Aosta;Aosta;Gressoney-La-Trinité;007032
+491;Valle d'Aosta;Aosta;Gressoney-Saint-Jean;007033
+492;Valle d'Aosta;Aosta;Introd;007035
+493;Valle d'Aosta;Aosta;Jovençan;007038
+494;Valle d'Aosta;Aosta;La Magdeleine;007039
+495;Valle d'Aosta;Aosta;La Salle;007040
+496;Valle d'Aosta;Aosta;La Thuile;007041
+497;Valle d'Aosta;Aosta;Morgex;007044
+498;Valle d'Aosta;Aosta;Nus;007045
+499;Valle d'Aosta;Aosta;Ollomont;007046
+500;Valle d'Aosta;Aosta;Oyace;007047
+501;Valle d'Aosta;Aosta;Pollein;007049
+502;Valle d'Aosta;Aosta;Pré-Saint-Didier;007053
+503;Valle d'Aosta;Aosta;Quart;007054
+504;Valle d'Aosta;Aosta;Roisan;007057
+505;Valle d'Aosta;Aosta;Saint-Christophe;007058
+506;Valle d'Aosta;Aosta;Saint-Denis;007059
+507;Valle d'Aosta;Aosta;Saint-Marcel;007060
+508;Valle d'Aosta;Aosta;Saint-Nicolas;007061
+509;Valle d'Aosta;Aosta;Saint-Oyen;007062
+510;Valle d'Aosta;Aosta;Saint-Pierre;007063
+511;Valle d'Aosta;Aosta;Saint-Rhémy-en-Bosses;007064
+512;Valle d'Aosta;Aosta;Saint-Vincent;007065
+513;Valle d'Aosta;Aosta;Sarre;007066
+514;Valle d'Aosta;Aosta;Torgnon;007067
+515;Valle d'Aosta;Aosta;Valpelline;007069
+516;Valle d'Aosta;Aosta;Valtournenche;007071
+517;Valle d'Aosta;Aosta;Verrayes;007072
+518;Valle d'Aosta;Aosta;Villeneuve;007074

@@ -309,3 +309,23 @@
 @media (max-width: 460px) {
   .summary { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* #869: municipality in the Swiss border zone; links to the page notice. */
+.borderFlag {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 6px;
+  border: 1px solid var(--color-warning-border);
+  border-radius: 3px;
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.borderFlag:hover,
+.borderFlag:focus-visible {
+  text-decoration: underline;
+}

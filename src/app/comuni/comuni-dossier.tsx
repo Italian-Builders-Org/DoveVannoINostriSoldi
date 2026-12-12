@@ -564,7 +564,9 @@ export function ComuniDossier({
                   Dichiarazioni IRPEF collegabili a questo Comune nel rilascio MEF.
                   Non è reddito medio individuale né capacità fiscale effettiva.
                 </p>
-                <MefIrpefSwissBorderNote className={styles.sourceInline} variant="inline" />
+                {irpef.record.territory.level === "municipality" && irpef.record.territory.swissBorderZone ? (
+                  <MefIrpefSwissBorderNote className={styles.sourceInline} variant="inline" />
+                ) : null}
                 <dl className={styles.factGrid}>
                   <div>
                     <dt>Contribuenti</dt>

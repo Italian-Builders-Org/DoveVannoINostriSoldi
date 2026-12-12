@@ -1611,6 +1611,7 @@ const datasetDescriptors: DatasetDescriptorInput[] = [
         "Il filtro year accetta solo l'anno d'imposta di riferimento (2024), non l'anno di dichiarazione.",
         "Il filtro level accetta region, province oppure municipality.",
         "Per i Comuni indica almeno uno fra code, query, region oppure province; code e query non insieme.",
+        "Ogni Comune ha territory.swissBorderZone: true se è nell'Allegato B dell'accordo amichevole Italia-Svizzera del 22/12/2023 (518 righe, 517 Comuni IRPEF dopo la fusione di Ronago e Uggiate-Trevano). In quei Comuni il reddito dei frontalieri tassato in Svizzera non entra o entra in parte nell'IRPEF: non confrontare contribuenti o redditi per residente con altri Comuni senza dichiararlo.",
       ],
       references: [
         {
@@ -1624,6 +1625,10 @@ const datasetDescriptors: DatasetDescriptorInput[] = [
         {
           label: "Licenza CC BY 3.0",
           url: "https://creativecommons.org/licenses/by/3.0/it/",
+        },
+        {
+          label: "Elenco dei Comuni entro 20 km dal confine svizzero (Allegato B, 22/12/2023)",
+          url: "https://www.finanze.gov.it/export/sites/finanze/.galleries/Documenti/Varie/20231222-procedura-amichevole-elenco-comuni-frontiera-firmata.pdf",
         },
       ],
     },

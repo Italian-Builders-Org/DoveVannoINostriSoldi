@@ -7,7 +7,6 @@
   margin-block: var(--space-8) 0;
   padding: var(--space-5);
   border: 1px solid var(--color-neutral-300);
-  border-inline-start: 4px solid var(--color-accent);
   border-radius: var(--radius-md);
   background: var(--color-raised);
   color: var(--color-text);

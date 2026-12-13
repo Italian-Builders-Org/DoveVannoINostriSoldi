@@ -21,6 +21,12 @@ const {
   percentArticle,
   errorCount,
   quoteRepeatsReference,
+  parseV2Conteggi,
+  buildSecondAnalysisView,
+  parseDueAnalisi,
+  parseEsempi,
+  parseV2Segnalazione,
+  V2_OUTCOMES,
 } = await import("../src/lib/dvns-law.ts");
 
 function stateRow(overrides = {}) {
@@ -304,4 +310,104 @@ test("quoteRepeatsReference riconosce la citazione identica al rinvio", () => {
   assert.equal(quoteRepeatsReference("ai sensi dell'art. 7 della legge 31 giugno 1912, n. 555, si applica", "art. 7 della legge 31 giugno 1912, n. 555"), false);
   assert.equal(quoteRepeatsReference(null, "art. 7"), false);
   assert.equal(quoteRepeatsReference("art. 7", null), false);
+});
+
+function sampleV2Conteggi() {
+  return [
+    { categoria: "rinvio_a_norma_abrogata", esito: "confermato", n: 2 },
+    { categoria: "data_atto_citato_errata", esito: "confermato", n: 1 },
+    { categoria: "data_atto_citato_errata", esito: "dubbio", n: 1 },
+    { categoria: "rinvio_a_norma_abrogata", esito: "falso_positivo", n: 1 },
+  ];
+}
+
+function sampleDueAnalisi(view, second) {
+  return {
+    data_riferimento: view.referenceDate,
+    totale_pubblicati: view.total + second.byEsito.confermato,
+    prima: {
+      atti_analizzati: 100,
+      pubblicati: view.total,
+      certi: view.byGrade.certo,
+      probabili: view.byGrade.probabile,
+      per_blocco: {
+        statali_vigenti: view.byBlock.statale_vigente,
+        statali_abrogati: view.byBlock.statale_abrogati,
+        regionali: view.byBlock.regionale,
+      },
+      superati_sul_vigente_11_dicembre: 0,
+    },
+    seconda: {
+      commi_analizzati: 50,
+      segnalazioni: second.totaleSegnalazioni,
+      confermati: second.byEsito.confermato,
+      gia_tra_i_pubblicati_della_prima: 0,
+      pagine_consultate_circa: 10,
+      per_esito: second.byEsito,
+      falsi_positivi_da_legge_di_conversione: 1,
+    },
+    rinvii_statali_vigenti: { rinvii: 1, salvati_da_clausola: 0, mediana_anni: 12.7, massimo_anni: 20, oltre_10_anni: 1, metodo: "mesi interi" },
+    dati: {
+      repository: "https://github.com/dg996/dvns-law",
+      licenza: "CC BY 4.0",
+      prima: "https://github.com/dg996/dvns-law/blob/main/risultati/errori.csv",
+      seconda: "https://github.com/dg996/dvns-law/blob/main/audit_3034_completo.tsv",
+    },
+    newsletter: { numero: 2, uscita: "2026-12-18", formato: "PDF" },
+  };
+}
+
+test("due_analisi e i conteggi v2 si incrociano con i reperti", () => {
+  const findings = parseFindings([stateRow(), regionalRow()]);
+  const view = buildView(findings);
+  const conteggi = parseV2Conteggi(sampleV2Conteggi());
+  const second = buildSecondAnalysisView(conteggi);
+  const due = parseDueAnalisi(sampleDueAnalisi(view, second), view, second);
+  assert.equal(due.totalePubblicati, view.total + second.byEsito.confermato);
+  assert.equal(due.rinviiStataliVigenti.medianaAnni, 12.7);
+});
+
+test("due_analisi viene rifiutata quando i totali non tornano", () => {
+  const findings = parseFindings([stateRow()]);
+  const view = buildView(findings);
+  const second = buildSecondAnalysisView(parseV2Conteggi([{ categoria: "rinvio_a_norma_abrogata", esito: "confermato", n: 1 }]));
+  const bad = sampleDueAnalisi(view, second);
+  bad.prima.pubblicati = view.total + 1;
+  assert.throws(() => parseDueAnalisi(bad, view, second), /non coincide/u);
+});
+
+test("gli esempi devono puntare a reperti o segnalazioni confermate", () => {
+  const findings = parseFindings([stateRow({ id: "E00405" })]);
+  const v2 = parseV2Segnalazione({
+    id: "v2_test",
+    categoria: "data_atto_citato_errata",
+    esito: "confermato",
+    atto: "Legge 1",
+    citazione: "testo",
+    link: "https://www.normattiva.it/esempio",
+    data_riferimento: "2026-12-08",
+  });
+  const esempi = parseEsempi(
+    [
+      { analisi: "prima", id: "E00405", titolo: "Un esempio" },
+      { analisi: "seconda", id: "v2_test", titolo: "Data sbagliata", dove: "art. 1", cosa_non_va: "La data non torna." },
+    ],
+    findings,
+    [v2],
+  );
+  assert.equal(esempi.length, 2);
+  assert.throws(() => parseEsempi([{ analisi: "prima", id: "E99999", titolo: "x" }], findings, [v2]), /assente/u);
+  assert.throws(
+    () => parseEsempi([{ analisi: "seconda", id: "v2_test", titolo: "x", dove: "a", cosa_non_va: "b" }], findings, [{ ...v2, esito: "dubbio" }]),
+    /non confermato/u,
+  );
+});
+
+test("i conteggi v2 rifiutano categorie o esiti sconosciuti", () => {
+  assert.throws(() => parseV2Conteggi([{ categoria: "x", esito: "confermato", n: 1 }]), /categoria/u);
+  assert.throws(() => parseV2Conteggi([{ categoria: "rinvio_a_norma_abrogata", esito: "x", n: 1 }]), /esito/u);
+  assert.throws(() => parseV2Conteggi([{ categoria: "rinvio_a_norma_abrogata", esito: "confermato", n: -1 }]), /conteggio/u);
+  for (const outcome of V2_OUTCOMES) {
+    parseV2Conteggi([{ categoria: "parola_ripetuta", esito: outcome, n: 0 }]);
+  }
 });

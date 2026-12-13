@@ -28,7 +28,6 @@ test('filters and duplicate parameters never receive an unfiltered cached page',
     '/comuni/confronta?ente=bad-code',
     '/comuni/confronta',
     '/studi/dvns-law',
-    '/studi/dvns-law/report',
   ]) assert.equal(proxy(request(path)).headers.get('x-middleware-rewrite'), null, path);
 });
 

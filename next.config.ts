@@ -510,11 +510,14 @@ const nextConfig: NextConfig = {
   // DVNS Boards and its email login were removed: old bookmarks and shared
   // board links land on the home page instead of a 404.
   async redirects() {
-    return ["/accedi/:path*", "/dashboard/:path*", "/condividi/:path*"].map((source) => ({
-      source,
-      destination: "/",
-      permanent: true,
-    }));
+    return [
+      { source: "/studi/dvns-law/report", destination: "/studi/dvns-law", permanent: true },
+      ...["/accedi/:path*", "/dashboard/:path*", "/condividi/:path*"].map((source) => ({
+        source,
+        destination: "/",
+        permanent: true,
+      })),
+    ];
   },
   async headers() {
     return [

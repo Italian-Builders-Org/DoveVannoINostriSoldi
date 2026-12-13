@@ -9,6 +9,8 @@
 .toneState { --tone: var(--series-1); }
 .toneRepealed { --tone: var(--series-2); }
 .toneRegional { --tone: var(--series-3); }
+.toneV2 { --tone: var(--series-4); }
+.toneGrey { --tone: var(--color-neutral-400, #9aa5b1); }
 
 .eyebrow { font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600); }
 .hero { padding-block: 1rem 2rem; border-bottom: 1px solid var(--color-neutral-300); }

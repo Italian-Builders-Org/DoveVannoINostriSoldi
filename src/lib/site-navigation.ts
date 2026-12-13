@@ -301,12 +301,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/studi/tre-interventi-sprechi", label: "Tre interventi per ridurre gli sprechi", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/ex-ilva", label: "Soldi pubblici per l’ex Ilva", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/leggi-alla-prova", label: "Le leggi alla prova dei numeri", group: "Leggi e istituzioni" },
-      {
-        href: "/studi/dvns-law",
-        label: "DVNS Law",
-        group: "Leggi e istituzioni",
-        children: [{ href: "/studi/dvns-law/report", label: "Report DVNS Law" }],
-      },
+      { href: "/studi/dvns-law", label: "DVNS Law", group: "Leggi e istituzioni" },
       { href: "/studi/presenze-camera", label: "Presenze al voto alla Camera", group: "Leggi e istituzioni" },
       { href: "/studi/costo-magistratura", label: "Costo della magistratura", group: "Leggi e istituzioni" },
       { href: "/studi/rendite-inefficienze", label: "Rendite e inefficienze", group: "Altri paper" },

@@ -113,7 +113,7 @@ export const HOME_STUDIES: readonly HomeStudy[] = [
     href: "/studi/dvns-law",
     kind: "Studio",
     topic: "Esperimento",
-    title: "DVNS Law: errori logici nel diritto italiano",
+    title: "DVNS Law: errori nelle leggi italiane",
     preview: { source: "live", target: { kind: "element", selector: "main figure" } },
   },
   {

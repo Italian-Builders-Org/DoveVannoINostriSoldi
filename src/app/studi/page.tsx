@@ -265,7 +265,7 @@ export default function StudiesPage() {
           title: "DVNS Law: errori logici nel diritto italiano",
           href: "/studi/dvns-law",
           summary:
-            "Rinvii a norme abrogate, date impossibili, refusi e numerazioni doppie nelle leggi dello Stato e delle Regioni, trovati con metodi formali. Ogni errore con la frase esatta e i link alla fonte ufficiale.",
+            "Rinvii a norme abrogate, date sbagliate e refusi nelle leggi dello Stato e delle Regioni, verificati in due analisi su Normattiva. Ogni errore con la frase esatta e il link alla fonte ufficiale.",
           cta: "Leggi lo studio",
         },
         ...paper("presenze-camera", "Parlamento"),

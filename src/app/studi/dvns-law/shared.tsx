@@ -1,7 +1,6 @@
 import type { Finding } from "@/lib/dvns-law";
 
 export const PATH = "/studi/dvns-law";
-export const REPORT_PATH = "/studi/dvns-law/report";
 
 export const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" });
 export const one = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });

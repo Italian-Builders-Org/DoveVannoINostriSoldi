@@ -140,7 +140,7 @@ export default async function HomePage({
           </Link>
           <Link prefetch={false} href="/studi/dvns-law" className={styles.indexLaunch} data-dvns-law-launch>
             <span className={styles.indexMark}>DVNS <span>Law</span></span>
-            <span className={styles.indexText}>Rinvii a norme abrogate, date impossibili e refusi nelle leggi italiane, trovati con metodi formali.</span>
+            <span className={styles.indexText}>Rinvii a norme abrogate, date sbagliate e refusi nelle leggi italiane: due analisi verificate su Normattiva.</span>
             <span className={styles.indexCta}>Leggi lo studio<Icon name="chevron-right" size={16} /></span>
           </Link>
         </div>

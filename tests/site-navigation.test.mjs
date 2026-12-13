@@ -456,16 +456,12 @@ test("studies menu follows the archive groups, monthly reports last", async () =
     const positions = studies.flatMap((link, index) => (link.group === group ? [index] : []));
     assert.equal(positions.at(-1) - positions[0] + 1, positions.length, group);
   }
-  // The DVNS Law report stays nested under its study, inside the same heading.
-  const report = flattenNavLinks(studi.children).find((link) => link.href === "/studi/dvns-law/report");
-  assert.equal(report.group, "Leggi e istituzioni");
-
   // The page footer keeps the groups in order.
   const footer = sectionContinuation("/studi/exit-tax");
   assert.equal(footer.section.href, "/studi");
   assert.equal(footer.links.find((link) => link.href === "/studi/patrimoniale").group, "Fisco e tasse");
   assert.equal(footer.links.at(-1).group, "Il mese dei soldi pubblici");
-  assert.equal(activeNavSection("/studi/dvns-law/report").href, "/studi");
+  assert.equal(activeNavSection("/studi/dvns-law").href, "/studi");
   const footerGroups = footer.links.map((link) => link.group ?? "");
   assert.deepEqual(footerGroups.filter((group, index) => group !== footerGroups[index - 1]), ["", ...groups]);
 });

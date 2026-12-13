@@ -50,6 +50,10 @@
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
     {
+      "path": "src/data/generated/simulatori-superbollo.json",
+      "reason": "Payload runtime in dvns_snapshots e tabelle dvns_simulatori; output ETL locale non versionato."
+    },
+    {
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato.",
       "path": "src/data/generated/siope-ssn-centrali.json"
     },
@@ -4185,6 +4189,33 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/manovra-2027.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su SHA-256 dei due dossier della Camera e della scheda dell'atto; ogni valore è letto dal testo citato e cercato nel documento; le tabelle (entrate, 34 missioni, Ministeri) devono ricostruire i totali pubblicati; anni non indicati restano null; misure su saldi diversi mai sommate; reader fail-closed.",
+      "publication": null
+    },
+    {
+      "id": "simulatori-superbollo",
+      "owner": "Simulatore superbollo (/simulatori/superbollo): misura generica Simulatori, primo caso sconto 185-200 kW e abolizione",
+      "files": [
+        "src/data/generated/simulatori-superbollo.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_simulatori_superbollo_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_simulatori_superbollo.py",
+        "tests/etl/test_simulatori_superbollo_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/simulatori-superbollo-engine.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/simulatori_superbollo_build.py --write --code-sha SHA",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/simulatori-superbollo.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents e import opzionale in dvns_simulatori. CSV sotto data/simulatori/ con hash nel source spec. Discrepanze tra fonti esplicite nello snapshot. Motore TypeScript puro; reader fail-closed.",
       "publication": null
     },
     {

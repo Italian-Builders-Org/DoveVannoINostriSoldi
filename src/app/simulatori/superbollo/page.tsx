@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { SuperbolloClient, type FonteBreve } from "@/app/simulatori/superbollo/SuperbolloClient";
+import { SiRipaga, SuperbolloPerAuto } from "@/app/simulatori/superbollo/SuperbolloClient";
 import type { SimulatoriSuperbolloSnapshot } from "@/lib/simulatori/contract";
 import { parametroMap, parametroNumeric } from "@/lib/simulatori/contract";
 import { costoStaticoDaQuota, REGOLA_SCONTO_200, superbolloAuto } from "@/lib/simulatori/superbollo-engine";
@@ -16,9 +16,9 @@ import { PUBLIC_SITE_URL } from "@/lib/site";
 import styles from "../simulatori.module.css";
 
 const PATH = "/simulatori/superbollo";
-const title = "Superbollo: quanto costa abolirlo e quanto rientra nelle casse pubbliche";
+const title = "Superbollo: quanto costa abolirlo allo Stato";
 const description =
-  "Il superbollo ha reso 283,9 milioni nel 2025. Simulatore dello sconto 2027 per le auto tra 185 e 200 kW e dell'abolizione: costo per lo Stato, auto in più necessarie e gettito diviso tra Stato, Regioni e Province.";
+  "Il superbollo ha reso 283,9 milioni nel 2025. Quanto paga la tua auto, quanto costano lo sconto 2027 e l'abolizione e quante auto in più servirebbero per ripagarli.";
 
 export const metadata: Metadata = {
   title,
@@ -105,9 +105,9 @@ function Unavailable() {
   return (
     <main className={`shell ${styles.report}`}>
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>Simulatore · Fisco auto</p>
+        <p className={styles.eyebrow}>Fisco auto</p>
         <h1>Superbollo</h1>
-        <p>Dati temporaneamente non disponibili: senza lo snapshot verificato non mostriamo numeri.</p>
+        <p>Dati non disponibili in questo momento.</p>
         <p>
           <Link href="/simulatori">Torna ai simulatori</Link>
         </p>
@@ -203,16 +203,14 @@ function GettitoChart({
           .map((p) => {
             const r = serie.find((x) => x.anno === p.anno);
             return r
-              ? `Nel ${p.anno} lo Stato aveva previsto in bilancio ${integer.format(Math.round(p.valore))} milioni e ne ha incassati ${integer.format(Math.round(r.ordinario + (r.ruoli ?? 0)))}.`
+              ? `Nel ${p.anno} lo Stato prevedeva ${integer.format(Math.round(p.valore))} milioni e ne ha incassati ${integer.format(Math.round(r.ordinario + (r.ruoli ?? 0)))}.`
               : null;
           })
           .filter(Boolean)
-          .join(" ")}{" "}
-        La colonna del 2027 è una previsione con le regole attuali, non un incasso.
+          .join(" ")}
       </p>
       <p className={styles.note}>
-        Dal 2012 al 2018 il Rendiconto non separa il recupero a mezzo ruoli: la barra comprende tutto il capitolo 1221. Dal
-        2019 i ruoli (cap. 1221 art. 02) sono indicati a parte. Il confronto tra i due periodi va letto con questa cautela.
+        Fino al 2018 le barre comprendono anche le cartelle (ruoli), che dal 2019 il Rendiconto indica a parte.
       </p>
       <details className={styles.details}>
         <summary>I dati in tabella</summary>
@@ -318,62 +316,109 @@ export default async function SuperbolloSimulatorePage() {
     .map((id) => fontiById.get(id))
     .filter((f): f is NonNullable<typeof f> => Boolean(f))
     .sort((a, b) => (b.anno ?? 0) - (a.anno ?? 0) || a.titolo.localeCompare(b.titolo, "it"));
-  const fontiClient: Record<string, FonteBreve> = Object.fromEntries(
-    parametri.flatMap((p) => {
-      const f = p.fonteId ? fontiById.get(p.fonteId) : undefined;
-      return f ? [[f.id, { titolo: f.titolo, url: f.url }]] : [];
-    }),
-  );
 
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/simulatori">Simulatori</Link> / Superbollo
-      </nav>
-
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>Simulatore · Fisco auto</p>
-        <h1>{title}</h1>
+        <p className={styles.eyebrow}>Fisco auto</p>
+        <h1>
+          Superbollo: abolirlo costa allo Stato {integer.format(n("gettito_previsto_2027_mln"))} milioni l&apos;anno e non si
+          ripaga
+        </h1>
         <p className={styles.dek}>
-          Il superbollo costa {integer.format(n("euro_per_kw"))} euro per ogni kW oltre {integer.format(n("soglia_kw"))}. La Camera discute uno sconto per il solo 2027 sulle auto tra
-          185 e 200 kW, mentre sui social si discute se abolirlo convenga, perché farebbe rientrare in Italia auto oggi
-          immatricolate all&apos;estero. Qui puoi rifare i conti con dati ufficiali e ipotesi dichiarate.
+          È una tassa di {integer.format(n("euro_per_kw"))} euro l&apos;anno per ogni kW oltre i {integer.format(n("soglia_kw"))}.
+          Nel {ultimo.anno} l&apos;hanno pagata {integer.format(n("veicoli_soggetti_2025"))} auto e lo Stato ha incassato{" "}
+          {one.format(ultimo.ordinario)} milioni.
         </p>
         <dl className={styles.stats}>
           <div>
             <dt>Incassato nel {ultimo.anno}</dt>
             <dd>{one.format(ultimo.ordinario)} mln</dd>
-            <span>riscossione ordinaria, Rendiconto dello Stato</span>
+            <span>Rendiconto dello Stato</span>
           </div>
           <div>
-            <dt>Con il recupero a ruoli</dt>
-            <dd>{one.format(ultimo.ordinario + (ultimo.ruoli ?? 0))} mln</dd>
-            <span>cartelle relative ad anni precedenti</span>
+            <dt>Previsto nel 2027</dt>
+            <dd>{one.format(n("gettito_previsto_2027_mln"))} mln</dd>
+            <span>con le regole attuali</span>
           </div>
           <div>
             <dt>Costo dello sconto 2027</dt>
             <dd>{one.format(n("costo_emendamento_2027_mln") + n("mancati_accertamenti_mln"))} mln</dd>
-            <span>{one.format(n("costo_emendamento_2027_mln"))} di incassi più {one.format(n("mancati_accertamenti_mln"))} di accertamenti</span>
+            <span>auto tra 185 e 200 kW, un anno</span>
           </div>
           <div>
             <dt>Auto che lo pagano</dt>
             <dd>{integer.format(n("veicoli_soggetti_2025"))}</dd>
-            <span>nel 2025, di cui {integer.format(n("veicoli_banda_185_200"))} tra 185 e 200 kW</span>
+            <span>nel 2025</span>
           </div>
         </dl>
       </header>
 
-      <section className={styles.section} aria-labelledby="gettito">
-        <p className={styles.eyebrow}>Il gettito</p>
-        <h2 id="gettito">Dal {serie[0].anno} al {ultimo.anno} l&apos;incasso è stato moltiplicato per {one.format(ultimo.ordinario / serie[0].ordinario)}</h2>
+      <section className={styles.section} aria-labelledby="tua-auto">
+        <h2 id="tua-auto">Quanto paga la tua auto</h2>
+        <SuperbolloPerAuto />
+      </section>
+
+      <section className={styles.section} aria-labelledby="ripaga">
+        <h2 id="ripaga">Si ripaga con le auto vendute in più?</h2>
         <div className={styles.prose}>
           <p>
-            Il superbollo è stato introdotto nel 2011 e dal 2012 vale {integer.format(n("euro_per_kw"))} euro per ogni kW oltre
-            i {integer.format(n("soglia_kw"))}. L&apos;incasso cala nel primo anno, poi cresce insieme al numero di auto sopra i{" "}
-            {integer.format(n("soglia_kw"))} kW in circolazione: {one.format(serie[0].ordinario)} milioni nel{" "}
-            {serie[0].anno}, {one.format(ultimo.ordinario)} nel {ultimo.anno}.
+            Senza superbollo le auto potenti costano meno e se ne vendono di più. Ma sulle auto in più lo Stato non incassa
+            superbollo: guadagna solo l&apos;IVA, e solo se chi compra non avrebbe speso quei soldi in un&apos;altra auto o in
+            altro.
           </p>
         </div>
+        <SiRipaga parametri={parametri} />
+      </section>
+
+      <section className={styles.section} aria-labelledby="estero">
+        <h2 id="estero">E le auto con targa estera?</h2>
+        <ul className={styles.prose}>
+          <li>
+            Chi risiede in Italia e compra un&apos;auto nuova in un altro Paese dell&apos;Unione paga l&apos;IVA in Italia (
+            <a href={NORME.iva} target="_blank" rel="noreferrer">DL 331/1993, art. 38</a>). Lo stesso vale per il noleggio a
+            lungo termine (<a href={NORME.noleggio} target="_blank" rel="noreferrer">DPR 633/1972, art. 7-sexies</a>).
+          </li>
+          <li>
+            Se quelle auto tornassero con targa italiana dopo l&apos;abolizione, lo Stato non incasserebbe niente di nuovo:
+            l&apos;IVA l&apos;ha già, il superbollo non c&apos;è più. Guadagnerebbero solo le Regioni (bollo) e le Province
+            (imposta di trascrizione).
+          </li>
+          <li>
+            Chi risiede in Italia non può circolare a lungo con targa estera (
+            <a href={NORME.targhe} target="_blank" rel="noreferrer">Codice della strada, art. 93-bis</a>).
+          </li>
+        </ul>
+      </section>
+
+      <section className={styles.section} aria-labelledby="sconto">
+        <h2 id="sconto">Lo sconto 2027: da dove vengono i {one.format(n("costo_emendamento_2027_mln"))} milioni</h2>
+        <p className={styles.note}>Emendamento alla legge di bilancio, non ancora approvato.</p>
+        <ol className={styles.prose}>
+          <li>
+            Nel 2025 le auto tra 185 e 200 kW dovevano {one.format(perditaSuDovuto.valore)} milioni su{" "}
+            {one.format(n("gettito_dovuto_2025_mln"))}: {conArticolo(pct.format(ricostruzione.quota))}.
+          </li>
+          <li>
+            La stessa quota dei {one.format(n("gettito_previsto_2027_mln"))} milioni previsti per il 2027 fa{" "}
+            {one.format(ricostruzione.senzaIncremento)} milioni.
+          </li>
+          <li>
+            Con il {pct.format(n("incremento_base_2027"))} di auto soggette in più si arriva a{" "}
+            {one.format(ricostruzione.conIncremento)} milioni
+            {one.format(ricostruzione.conIncremento) === one.format(n("costo_emendamento_2027_mln"))
+              ? ", la stima riportata dal Sole 24 Ore."
+              : `, contro i ${one.format(n("costo_emendamento_2027_mln"))} della stima riportata dal Sole 24 Ore.`}
+          </li>
+        </ol>
+        <p className={styles.note}>
+          Per un&apos;auto da {one.format(kwBanda)} kW lo sconto vale {integer.format(risparmioSconto)} euro, una volta:{" "}
+          {conArticolo(pct.format(risparmioSconto / n("prezzo_banda_185_200")))} del prezzo medio di quella fascia.
+        </p>
+      </section>
+
+      <section className={styles.section} aria-labelledby="gettito">
+        <h2 id="gettito">L&apos;incasso dal {serie[0].anno} a oggi</h2>
         <GettitoChart
           serie={serie}
           previsioni={snapshot.serie
@@ -383,8 +428,8 @@ export default async function SuperbolloSimulatorePage() {
           previsione2027={n("gettito_previsto_2027_mln")}
         />
         {discrepanza && (
-          <div className={styles.callout}>
-            <h3>Perché i giornali riportano cifre diverse per il 2025</h3>
+          <details className={styles.details}>
+            <summary>Perché i giornali danno cifre diverse per il 2025</summary>
             <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-label="Gettito 2025 secondo le fonti" tabIndex={0}>
               <table className={styles.table}>
                 <tbody>
@@ -405,26 +450,18 @@ export default async function SuperbolloSimulatorePage() {
               </table>
             </div>
             <p className={styles.note}>
-              La cifra di riferimento è quella del Rendiconto. I ruoli sono incassi di anni precedenti. Lo scarto di circa{" "}
-              {one.format(n("gettito_quattroruote_2025_mln") - ultimo.ordinario - (ultimo.ruoli ?? 0))} milioni con
-              Quattroruote non è spiegato dalle fonti. Il dovuto è un importo teorico: non tutti pagano.
+              I ruoli sono cartelle di anni precedenti. Il dovuto è teorico: non tutti pagano.
             </p>
-          </div>
+          </details>
         )}
       </section>
 
       {immatricolazioni.length > 0 && segmenti.length > 0 && (
         <section className={styles.section} aria-labelledby="contesto">
-          <p className={styles.eyebrow}>Il mercato dell&apos;auto</p>
-          <h2 id="contesto">Auto sopra i 130 kW: vendite, circolazione e segmenti</h2>
-          <div className={styles.prose}>
-            <p>
-              Per capire se il superbollo influisce sulle scelte d&apos;acquisto bisogna guardare il mercato: quante auto di
-              potenza elevata vengono immatricolate, quante sono in circolazione e quanto pesano i segmenti di fascia alta.
-              ACI classifica le auto per potenza solo fino alla fascia «oltre 130 kW» (non 185) e i dati disponibili partono
-              dal {immatricolazioni[0].anno}: mostrano la tendenza recente, non il confronto tra prima e dopo il 2012.
-            </p>
-          </div>
+          <h2 id="contesto">Il mercato delle auto potenti</h2>
+          <p className={styles.note}>
+            ACI divide le auto per potenza solo fino a «oltre 130 kW», con dati dal {immatricolazioni[0].anno}.
+          </p>
           <div className={styles.contextGrid}>
             <QuotaChart
               id="imm130"
@@ -445,159 +482,52 @@ export default async function SuperbolloSimulatorePage() {
             {anniMancanti.length > 0 && (
               <li>
                 {anniMancanti.length === 1
-                  ? `Per il ${anniMancanti[0]} mancano i dati per potenza: non li abbiamo stimati.`
-                  : `Per gli anni ${anniMancanti.join(", ")} mancano i dati per potenza: non li abbiamo stimati.`}
+                  ? `Il ${anniMancanti[0]} manca nei dati ACI.`
+                  : `Gli anni ${anniMancanti.join(", ")} mancano nei dati ACI.`}
               </li>
             )}
             {parcoPrimo && parcoUltimo && (
               <li>
-                Le auto in circolazione sopra 130 kW sono passate dal {pct1.format(parcoPrimo.quota)} del{" "}
-                {parcoPrimo.anno} al {pct1.format(parcoUltimo.quota)} del {parcoUltimo.anno}. La loro quota sul parco circolante
-                cresce, e con essa l&apos;incasso del superbollo.
+                Le auto in circolazione sopra 130 kW sono passate dal {pct1.format(parcoPrimo.quota)} del {parcoPrimo.anno} al{" "}
+                {pct1.format(parcoUltimo.quota)} del {parcoUltimo.anno}.
               </li>
             )}
-            <li>
-              Dal {segmenti[0].anno} al {segmenti.at(-1)!.anno} l&apos;alta gamma{" "}
-              {pct1.format(segmenti[0].altaGamma) === pct1.format(segmenti.at(-1)!.altaGamma)
-                ? `resta al ${pct1.format(segmenti[0].altaGamma)}`
-                : `passa dal ${pct1.format(segmenti[0].altaGamma)} al ${pct1.format(segmenti.at(-1)!.altaGamma)}`}{" "}
-              del mercato, i SUV medi dal {pct1.format(segmenti[0].dSuv)} al{" "}
-              {pct1.format(segmenti.at(-1)!.dSuv)}. I segmenti non indicano la potenza: un SUV medio può essere sopra o sotto
-              la soglia.
-            </li>
+            <li>I segmenti UNRAE non indicano la potenza: un SUV medio può stare sopra o sotto i 185 kW.</li>
             {radiazioni.length > 1 && (
               <li>
-                Le auto radiate per esportazione, di tutte le potenze, erano {integer.format(radiazioni[0].valore)} nel{" "}
-                {radiazioni[0].anno} e {integer.format(radiazioni.at(-1)!.valore)} nel {radiazioni.at(-1)!.anno}. Il
-                dato non distingue per potenza
-                {export2011 && export2012 ? (
-                  <>
-                    ; per il solo 2012 la filiera dell&apos;auto, parte interessata, stimava che l&apos;usato sopra 185 kW
-                    esportato fosse passato da circa {integer.format(export2011.valore)} a {integer.format(export2012.valore)} auto
-                  </>
-                ) : null}
-                .
+                Auto radiate per esportazione, tutte le potenze: {integer.format(radiazioni[0].valore)} nel {radiazioni[0].anno},{" "}
+                {integer.format(radiazioni.at(-1)!.valore)} nel {radiazioni.at(-1)!.anno}.
+                {export2011 && export2012
+                  ? ` Per il 2012 la filiera dell'auto stimava l'usato sopra 185 kW esportato in salita da circa ${integer.format(export2011.valore)} a ${integer.format(export2012.valore)} auto.`
+                  : ""}
               </li>
             )}
-            <li>Queste serie si muovono nella stessa direzione, ma non dimostrano che la causa sia il superbollo.</li>
           </ul>
         </section>
       )}
 
-      <section className={styles.section} aria-labelledby="sconto">
-        <p className={styles.eyebrow}>Lo sconto 2027</p>
-        <h2 id="sconto">Da dove vengono i {one.format(n("costo_emendamento_2027_mln"))} milioni</h2>
-        <ol className={styles.prose}>
-          <li>
-            Nel 2025 le auto tra 185 e 200 kW dovevano {one.format(perditaSuDovuto.valore)} milioni su{" "}
-            {one.format(n("gettito_dovuto_2025_mln"))} di superbollo dovuto: {conArticolo(pct.format(ricostruzione.quota))}.
-          </li>
-          <li>
-            La stessa quota applicata ai {one.format(n("gettito_previsto_2027_mln"))} milioni previsti per il 2027 dà{" "}
-            {one.format(ricostruzione.senzaIncremento)} milioni.
-          </li>
-          <li>
-            Con un aumento delle auto soggette del {pct.format(n("incremento_base_2027"))} (ipotesi) si arriva a{" "}
-            {one.format(ricostruzione.conIncremento)} milioni
-            {one.format(ricostruzione.conIncremento) === one.format(n("costo_emendamento_2027_mln"))
-              ? ", come nella stima riportata dal Sole 24 Ore."
-              : `, a fronte dei ${one.format(n("costo_emendamento_2027_mln"))} della stima riportata dal Sole 24 Ore.`}
-          </li>
-        </ol>
-        <p className={styles.note}>
-          Per chi compra un&apos;auto da {one.format(kwBanda)} kW lo sconto vale {integer.format(risparmioSconto)} euro, una
-          volta sola: {conArticolo(pct.format(risparmioSconto / n("prezzo_banda_185_200")))} del prezzo medio di quella
-          fascia. È improbabile che basti ad aumentare in modo sensibile le vendite.
-        </p>
-      </section>
-
-      <SuperbolloClient parametri={parametri} fonti={fontiClient} />
-
-      <section className={styles.section} aria-labelledby="iva">
-        <p className={styles.eyebrow}>Il nodo dell&apos;IVA</p>
-        <h2 id="iva">Perché l&apos;IVA di solito non va contata</h2>
-        <div className={styles.prose}>
-          <p>
-            Chi sostiene che l&apos;abolizione del superbollo si ripaghi da sola conta spesso l&apos;IVA sul prezzo di ogni
-            auto venduta in più. Ma quell&apos;IVA è un&apos;entrata nuova solo se, senza l&apos;abolizione, l&apos;acquisto
-            non sarebbe avvenuto.
-          </p>
-          <ul>
-            <li>
-              Chi sceglie un&apos;auto da 250 kW invece di una da 180 kW avrebbe comunque pagato l&apos;IVA sull&apos;altra
-              auto. Per questo nel simulatore la quota di IVA aggiuntiva parte da zero, ma puoi modificarla.
-            </li>
-            <li>
-              Chi compra un&apos;auto nuova in un altro Stato dell&apos;Unione e la porta in Italia paga già l&apos;IVA in
-              Italia, anche da privato (<a href={NORME.iva} target="_blank" rel="noreferrer">DL 331/1993, art. 38</a>). Lo
-              stesso vale per il noleggio a lungo termine a un residente (
-              <a href={NORME.noleggio} target="_blank" rel="noreferrer">DPR 633/1972, art. 7-sexies</a>). Se quell&apos;auto
-              torna con targa italiana, lo Stato guadagna solo il superbollo che prima non incassava; con l&apos;abolizione
-              non guadagna nulla.
-            </li>
-            <li>
-              Restano il bollo, che va alle Regioni, e l&apos;imposta provinciale di trascrizione (IPT), che va alle
-              Province. Sono entrate pubbliche a tutti gli effetti, ma non entrano nel bilancio dello Stato, che è quello che
-              perde il superbollo. Chi risiede in Italia, in ogni caso, non può circolare a lungo con targa estera (
-              <a href={NORME.targhe} target="_blank" rel="noreferrer">Codice della strada, art. 93-bis</a>).
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <section className={styles.section} aria-labelledby="oltre">
-        <p className={styles.eyebrow}>Effetti non economici</p>
-        <h2 id="oltre">Cosa il simulatore non calcola</h2>
-        <div className={styles.prose}>
-          <p>
-            Il superbollo non incide solo sui conti pubblici: influisce anche sul tipo di auto acquistate. Abolirlo
-            farebbe venire meno anche questo effetto, che il simulatore non traduce in euro.
-          </p>
-        </div>
-        {studio && (
-          <div className={styles.study}>
-            <h3>Cosa dice lo studio</h3>
+      {studio && (
+        <section className={styles.section} aria-labelledby="ambiente">
+          <h2 id="ambiente">L&apos;effetto sulle emissioni</h2>
+          <div className={styles.prose}>
             <p>
+              Uno studio sulle immatricolazioni dal 2008 al 2017 stima che, nella fascia tra 150 e 200 kW, con il superbollo
+              le auto nuove abbiano dall&apos;1 al 4% di potenza in meno e dal 5 all&apos;8% di CO2 per km in meno. Con
+              l&apos;abolizione questo effetto sparirebbe.
+            </p>
+            <p className={styles.note}>
               <a href={studio.url} target="_blank" rel="noreferrer">{studio.titolo}</a>
               {studio.editore ? ` · ${studio.editore}` : ""}
               {studio.anno ? `, ${studio.anno}` : ""}.
             </p>
-            <p>
-              Gli autori confrontano le immatricolazioni dal 2008 al 2017, prima e dopo l&apos;introduzione del superbollo.
-              Nella fascia tra 150 e 200 kW stimano che le auto nuove abbiano dall&apos;1 al 4% di potenza in meno e dal 5
-              all&apos;8% di emissioni di CO2 per km in meno. È l&apos;effetto ambientale che verrebbe meno con
-              l&apos;abolizione.
-            </p>
           </div>
-        )}
-        <div className={styles.prose}>
-          <ul>
-            <li>
-              <strong>Sicurezza e spazio stradale.</strong> La composizione del parco auto, con più SUV pesanti o più
-              utilitarie, incide su incidentalità, occupazione di suolo e parcheggi. Non abbiamo trovato dati ufficiali
-              suddivisi per potenza, quindi qui non li stimiamo.
-            </li>
-            <li>
-              <strong>Libertà di scelta.</strong> Un&apos;imposta che orienta gli acquisti verso auto di potenza minore limita
-              in parte la libertà di chi compra. Quanto pesi questa libertà rispetto agli effetti sui conti pubblici e
-              sull&apos;ambiente è una valutazione politica: il simulatore mostra i numeri, ma non le attribuisce un peso.
-            </li>
-          </ul>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className={styles.section} aria-labelledby="fonti">
-        <p className={styles.eyebrow}>Fonti e limiti</p>
-        <h2 id="fonti">Da dove vengono i numeri</h2>
-        <div className={styles.prose}>
-          <p>
-            I valori segnati come ipotesi (elasticità, quota di IVA aggiuntiva, auto dall&apos;estero, potenza e prezzo
-            dell&apos;auto tipo) non sono dati osservati: servono a vedere quanto conta ciascuna scelta. L&apos;elasticità
-            fino a 1,8 viene dal calo delle immatricolazioni del 2012, anno in cui pesano anche la crisi e il cambio di
-            soglia. Il simulatore calcola solo effetti economici misurabili: alla libertà di chi compra il modello non dà un
-            prezzo, e il peso da attribuirle è una scelta politica. Questo simulatore non sostituisce la relazione tecnica della manovra.
-          </p>
-        </div>
+        <h2 id="fonti">Fonti</h2>
+        <details className={styles.details}>
+          <summary>Le {fonti.length} fonti usate</summary>
         <ol className={styles.sources}>
           {fonti.map((f) => (
             <li key={f.id}>
@@ -607,6 +537,7 @@ export default async function SuperbolloSimulatorePage() {
             </li>
           ))}
         </ol>
+        </details>
         <p className={styles.note}>Dati aggiornati al {snapshot.observedAt.slice(0, 10).split("-").reverse().join("/")}.</p>
       </section>
     </main>

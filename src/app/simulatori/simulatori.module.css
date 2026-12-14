@@ -114,6 +114,15 @@
 .verdict { max-width: 60ch; font-size: var(--text-xl); line-height: 1.4; margin: .4rem 0 0; }
 .verdict strong { font-variant-numeric: tabular-nums; }
 .tool > .choiceLabel, .results > .choiceLabel { display: block; margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--color-neutral-300); }
+.tool > .choiceLabel:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.segmented { display: grid; grid-template-columns: 1fr 1fr; margin: .4rem 0 1.4rem; border: 1px solid var(--color-text); }
+.segmented button { min-height: 44px; padding: 0 .6rem; border: 0; background: transparent; color: var(--color-text); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.segmented button + button { border-left: 1px solid var(--color-text); }
+.segmented button[aria-pressed="true"] { background: var(--color-text); color: var(--color-raised); }
+.segmented button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.slider:focus { outline: none; }
+.slider:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+@media (max-width: 640px) { .verdict { font-size: var(--text-lg); } }
 @media (max-width: 760px) { .scenarioGrid { grid-template-columns: 1fr; } }
 
 /* Context charts */

@@ -216,7 +216,13 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const openedLocationRef = useRef("");
   const backdropPointerRef = useRef(false);
-  function closeDrawer() { dialogRef.current?.close(); }
+  function closeDrawer() {
+    const dialog = dialogRef.current;
+    // close() restores focus to the trigger synchronously, while the close event
+    // fires later: mark the trigger first so the ring never paints after a tap.
+    if (dialog?.hasAttribute("data-pointer-open")) mobileTriggerRef.current?.setAttribute("data-pointer-focus", "");
+    dialog?.close();
+  }
   function openDrawer(event?: { detail: number }) {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -294,10 +300,10 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
         </div>
       </header>
       <dialog id="mobile-navigation" className="mobile-navigation" ref={dialogRef} aria-labelledby="mobile-navigation-title"
-        onClose={(event) => {
+        onClose={() => {
           setDrawerOpen(false);
-          // Closing restores focus to the trigger: keep Safari's ring off it too.
-          if (event.currentTarget.hasAttribute("data-pointer-open")) mobileTriggerRef.current?.setAttribute("data-pointer-focus", "");
+          // The trigger is marked in closeDrawer, before close() moves focus:
+          // the close event arrives later and could undo a keypress made since.
         }}
         onKeyDown={(event) => {
           event.currentTarget.removeAttribute("data-pointer-open");

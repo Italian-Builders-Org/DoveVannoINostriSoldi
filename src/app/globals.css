@@ -486,6 +486,9 @@ nav li a { text-decoration: none; }
   color: var(--color-text);
   overflow: hidden;
 }
+/* Set by navigation.tsx after a tap or click, cleared by the first key press. */
+.mobile-navigation[data-pointer-open] :focus-visible,
+.mobile-menu-trigger[data-pointer-focus]:focus-visible { outline: none; }
 .mobile-navigation::backdrop { background: rgb(20 20 20 / 38%); }
 .mobile-navigation-panel {
   display: flex;
@@ -1290,7 +1293,7 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   /* GitHub moves into the menu (navigation-tools) to free a header slot. */
   .header-action-repo { display: none; }
   /* Phones keep the newsletter as a 44px envelope; the menu spells it out. */
-  .header-action-newsletter { justify-content: center; width: 44px; padding: 0; }
+  .header-action-newsletter { justify-content: center; width: 44px; padding: 0; border-color: transparent; }
   .header-action-newsletter .header-action-label { display: none; }
   .page-intro h1 { font-size: var(--text-h1); }
   .stat-strip { grid-template-columns: 1fr; }

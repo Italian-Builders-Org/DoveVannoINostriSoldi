@@ -216,10 +216,20 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const openedLocationRef = useRef("");
   const backdropPointerRef = useRef(false);
-  function closeDrawer() { dialogRef.current?.close(); }
-  function openDrawer() {
+  function closeDrawer() {
+    const dialog = dialogRef.current;
+    // close() restores focus to the trigger synchronously, while the close event
+    // fires later: mark the trigger first so the ring never paints after a tap.
+    if (dialog?.hasAttribute("data-pointer-open")) mobileTriggerRef.current?.setAttribute("data-pointer-focus", "");
+    dialog?.close();
+  }
+  function openDrawer(event?: { detail: number }) {
     const dialog = dialogRef.current;
     if (!dialog) return;
+    // Safari draws the focus ring whenever script moves focus, even after a tap.
+    // A pointer open (click detail > 0) hides the ring until the first key press;
+    // Enter/Space on the trigger (detail 0) keeps it, so keyboard users still see it.
+    dialog.toggleAttribute("data-pointer-open", (event?.detail ?? 0) > 0);
     // Keep React state aligned with the native dialog: an outside/Escape close can
     // leave open=true for a tick, or reopen while drawerOpen is still false.
     if (dialog.open) {
@@ -258,7 +268,9 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
         <div className="shell header-inner">
           <button type="button" className="navigation-button mobile-menu-trigger" ref={mobileTriggerRef}
             aria-label="Apri menu di navigazione" aria-controls="mobile-navigation" aria-expanded={drawerOpen}
-            aria-haspopup="dialog" onClick={openDrawer}>
+            aria-haspopup="dialog" onClick={openDrawer}
+            onKeyDown={(event) => event.currentTarget.removeAttribute("data-pointer-focus")}
+            onBlur={(event) => event.currentTarget.removeAttribute("data-pointer-focus")}>
             <Icon name="menu" size={22} />
           </button>
           <IntentLink href="/" className="brand" aria-label="Dove vanno i nostri soldi, home">
@@ -288,8 +300,13 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
         </div>
       </header>
       <dialog id="mobile-navigation" className="mobile-navigation" ref={dialogRef} aria-labelledby="mobile-navigation-title"
-        onClose={() => setDrawerOpen(false)}
+        onClose={() => {
+          setDrawerOpen(false);
+          // The trigger is marked in closeDrawer, before close() moves focus:
+          // the close event arrives later and could undo a keypress made since.
+        }}
         onKeyDown={(event) => {
+          event.currentTarget.removeAttribute("data-pointer-open");
           if (event.key !== "Tab") return;
           const controls = [...event.currentTarget.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')]
             .filter((node) => node.getClientRects().length > 0);

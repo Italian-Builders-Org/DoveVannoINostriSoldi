@@ -34,6 +34,9 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/comuni/dissesto",
   "/dvns-index",
   "/dvns-index/metodo",
+  // One URL each, no query parameters: the snapshot is read once per instance (superbollo-store).
+  "/simulatori",
+  "/simulatori/superbollo",
   "/confronti",
   "/controlli",
   "/controlli/sintesi",

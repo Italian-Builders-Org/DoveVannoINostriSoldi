@@ -39,6 +39,7 @@ const NAV_ICONS: Record<NavIcon, IconName> = {
   assistant: "assistant",
   sources: "sources",
   research: "research",
+  simulators: "simulators",
 };
 
 

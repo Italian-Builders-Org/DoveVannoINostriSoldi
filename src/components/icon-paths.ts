@@ -71,6 +71,8 @@ export const ICON_PATHS = {
     "M18.25 18.25 20.5 20.5",
   ],
   research: [openBook, "M12 6.5v14", "M6.5 9H9M6.5 12.5H9M15 9h2.5M15 12.5h2.5"],
+  // Two sliders: a value you move to see the result change.
+  simulators: ["M4 8h8.5M17.5 8H20", circle(15, 8, 2.5), "M4 16h2.5M11.5 16H20", circle(9, 16, 2.5)],
 
   // Interface
   menu: ["M4 7h16M4 12h16M4 17h16"],

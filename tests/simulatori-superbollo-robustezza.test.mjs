@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import "./helpers/register-ts-alias.mjs";
 
@@ -8,11 +8,17 @@ const { buildInputFromParams, SCENARIO_PRESETS, BASI_COSTO_ABOLIZIONE, curvaSald
 );
 const { simulaSuperbollo, costoStaticoDaQuota } = await import("../src/lib/simulatori/superbollo-engine.ts");
 
-// Lo snapshot reale: i cursori della pagina si muovono solo tra valoreMin e valoreMax dichiarati qui.
-const snapshot = JSON.parse(
-  readFileSync(new URL("../src/data/generated/simulatori-superbollo.json", import.meta.url), "utf8"),
-);
-const parametri = snapshot.parametri;
+// I cursori della pagina si muovono solo tra valoreMin e valoreMax dello snapshot. Lo snapshot
+// generato non è versionato (vive in dvns_snapshots), quindi la CI legge una copia versionata
+// dei soli parametri; il test sotto la confronta con lo snapshot quando questo esiste in locale.
+const FIXTURE_URL = new URL("./fixtures/simulatori-superbollo/parametri.json", import.meta.url);
+const SNAPSHOT_URL = new URL("../src/data/generated/simulatori-superbollo.json", import.meta.url);
+const parametri = JSON.parse(readFileSync(FIXTURE_URL, "utf8")).parametri;
+
+test("la fixture dei parametri coincide con lo snapshot locale", { skip: !existsSync(SNAPSHOT_URL) && "snapshot locale assente" }, () => {
+  const snapshot = JSON.parse(readFileSync(SNAPSHOT_URL, "utf8"));
+  assert.deepEqual(parametri, snapshot.parametri, "rigenera tests/fixtures/simulatori-superbollo/parametri.json");
+});
 const byKey = new Map(parametri.map((p) => [p.chiave, p]));
 
 // Stesso elenco dei cursori mostrati per ogni scenario in SuperbolloClient.

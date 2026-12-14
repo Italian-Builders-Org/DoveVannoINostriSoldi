@@ -174,8 +174,27 @@ try {
           else await page.mouse.click(width - 15, 200);
           await page.waitForSelector('#mobile-navigation', { hidden: true });
           await openMenu(page);
+          // Safari rings any element script focuses, even after a tap: a pointer
+          // open marks the dialog so CSS hides the ring until the first key press.
+          assert.equal(await page.$eval('#mobile-navigation', (dialog) => dialog.hasAttribute('data-pointer-open')), true, 'Apertura col tocco senza anello su Chiudi');
           await tap(page, '[aria-label="Chiudi menu di navigazione"]');
           await page.waitForSelector('#mobile-navigation', { hidden: true });
+          assert.equal(await page.$eval('.mobile-menu-trigger', (button) => button.hasAttribute('data-pointer-focus')), true, 'Chiusura col tocco senza anello sul pulsante menu');
+          await page.keyboard.press('Shift');
+          assert.equal(await page.$eval('.mobile-menu-trigger', (button) => button.hasAttribute('data-pointer-focus')), false, 'Un tasto riporta l’anello di focus');
+          // Enter on the trigger is a keyboard open: the ring on Chiudi stays.
+          await page.focus('.mobile-menu-trigger');
+          await page.keyboard.press('Enter');
+          await page.waitForSelector('#mobile-navigation:modal', { visible: true });
+          assert.equal(await page.$eval('#mobile-navigation', (dialog) => dialog.hasAttribute('data-pointer-open')), false, 'Apertura da tastiera con anello visibile');
+          await page.keyboard.press('Escape');
+          await page.waitForSelector('#mobile-navigation', { hidden: true });
+        }
+        // On phones the newsletter is a bare envelope: no outlined box around it.
+        if (width > 350) {
+          const border = await page.$eval('.header-action-newsletter', (link) => getComputedStyle(link).borderTopColor);
+          if (width <= 620) assert.equal(border, 'rgba(0, 0, 0, 0)', 'Busta newsletter senza riquadro su telefono');
+          else assert.notEqual(border, 'rgba(0, 0, 0, 0)', 'Pulsante newsletter con bordo da tablet in su');
         }
         await assertFits(page);
         await page.screenshot({path:`artifacts/browser/menu-${width}.png`});

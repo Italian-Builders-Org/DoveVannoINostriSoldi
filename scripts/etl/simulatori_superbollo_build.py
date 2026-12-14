@@ -125,17 +125,17 @@ def build_discrepanze(by_url: dict[str, dict[str, str]], rgs_2025: str, qr_url: 
             "testo": testo,
             "valori": [
                 {
-                    "etichetta": "RGS cassa cap. 1220+1221 art. 01 (serie primaria)",
+                    "etichetta": "Incassato (Rendiconto dello Stato)",
                     "mln": 283.9,
                     "fonteId": src_id(rgs_2025),
                 },
                 {
-                    "etichetta": "RGS cassa ordinaria più ruoli art. 02 (321,8 mln)",
+                    "etichetta": "Incassato più cartelle di anni precedenti",
                     "mln": 321.8,
                     "fonteId": src_id(rgs_2025),
                 },
                 {
-                    "etichetta": "Quattroruote (incassato secondo stampa)",
+                    "etichetta": "Incassato secondo Quattroruote",
                     "mln": 326.2,
                     "fonteId": src_id(qr_url),
                 },

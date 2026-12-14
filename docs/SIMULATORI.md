@@ -40,14 +40,16 @@ Gli hash in `scripts/etl/specs/` sono calcolati sui file come li salva git (fine
   art. 38 c. 3 lett. e; DPR 633/1972 art. 7-sexies per il noleggio a lungo termine).
 - Il risparmio di chi compra conta solo gli anni in cui la misura vale: lo sconto 185-200 kW vale
   per il solo 2027 (150 euro per un'auto da 192,5 kW), l'abolizione per tutti gli anni di possesso.
-- Gli scenari sono tre: sconto 185-200 kW, abolizione, abolizione con auto dall'estero. Per
-  l'abolizione chi legge sceglie la base del costo annuo (`BASI_COSTO_ABOLIZIONE`): previsione 2027,
-  incassato 2025, incassato 2025 con cartelle. Le fonti non coincidono, quindi la base resta visibile.
-- La sezione «I dati intorno» (`superbollo-contesto.ts`) calcola dalle serie ACI e UNRAE le quote
+- La pagina non espone tutti gli scenari del modello. Con ogni combinazione di ipotesi lo Stato
+  perde, quindi mostra la risposta e un solo cursore, la quota di IVA nuova (`SiRipaga` in
+  `SuperbolloClient.tsx`): abolizione su un anno, sconto su tre come la relazione tecnica. Il
+  confronto è tra le auto in più necessarie al pareggio e le immatricolazioni annue della fascia.
+  Gli scenari con auto dall'estero e le basi di costo restano nel modello e nei test di robustezza.
+- La sezione sul mercato (`superbollo-contesto.ts`) calcola dalle serie ACI e UNRAE le quote
   sopra 130 kW e dei segmenti di fascia alta. Un anno senza dato viene saltato e dichiarato, non
-  messo a zero. Sono correlazioni, non prova di un effetto del superbollo.
-- Effetti non economici (CO2, sicurezza, libertà di scelta) sono descritti nella sezione «Effetti
-  non economici» e non entrano nel saldo: il modello non dà loro un prezzo.
+  messo a zero.
+- L'effetto sulle emissioni (studio Bergantino, Intini, Percoco) è descritto a parte e non entra
+  nel saldo.
 - Il motore rifiuta con `RangeError` input non finiti, negativi o un orizzonte non intero: un dato
   corrotto ferma la pagina invece di mostrare NaN o auto negative. Senza costo da coprire il pareggio
   vale 0 auto, mai un numero negativo. `tests/simulatori-superbollo-robustezza.test.mjs` prova tutte

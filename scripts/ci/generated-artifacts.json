@@ -68,6 +68,10 @@
     {
       "path": "src/data/generated/comuni-dissesto.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/simulatori-superbollo.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     }
   ],
   "artifacts": [
@@ -4344,6 +4348,34 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/anac-cig-2007-2025.source.json",
       "trustModel": "Classificazione deterministica dei CIG ANAC luglio-dicembre 2025 (ZIP mensili bloccati per SHA-256) con stazione appaltante Comune; eccezioni manuali motivate in scripts/etl/specs/capodanno-piazza-2025.overrides.json. Il rigeneratore con --check confronta l'output committato quando gli ZIP sono disponibili; il lettore runtime ricontrolla totali e categorie in centesimi. Importi IVA esclusa; gennaio 2026 non ancora pubblicato da ANAC."
+    },
+    {
+      "id": "simulatori-superbollo",
+      "owner": "Simulatore superbollo (/simulatori/superbollo): misura generica Simulatori, primo caso sconto 185-200 kW e abolizione",
+      "files": [
+        "src/data/generated/simulatori-superbollo.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_simulatori_superbollo_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_simulatori_superbollo.py",
+        "tests/etl/test_simulatori_superbollo_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/simulatori-superbollo-engine.test.mjs",
+        "tests/simulatori-superbollo-contract.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/simulatori_superbollo_build.py --write --code-sha SHA",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/simulatori-superbollo.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. CSV sotto data/simulatori/ con hash nel source spec. Discrepanze tra fonti esplicite nello snapshot. Motore TypeScript puro; reader fail-closed.",
+      "publication": null
     }
   ]
 }

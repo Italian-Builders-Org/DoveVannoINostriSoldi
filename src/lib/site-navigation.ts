@@ -15,7 +15,7 @@ export type NavLink = Readonly<{
   group?: string;
 }>;
 
-export type NavIcon = "home" | "news" | "business" | "education" | "society" | "money" | "economy" | "map" | "projects" | "institutions" | "entities" | "checks" | "assistant" | "sources" | "research";
+export type NavIcon = "home" | "news" | "business" | "education" | "society" | "money" | "economy" | "map" | "projects" | "institutions" | "entities" | "checks" | "assistant" | "sources" | "research" | "simulators";
 
 export type NavSection = Readonly<{
   href: string;
@@ -283,6 +283,16 @@ export const PRIMARY_NAV: readonly NavSection[] = [
   },
   // Its own product with its own trail (standaloneCrumb): sub-pages link back to it.
   { href: "/dvns-index", label: "DVNS Index", icon: "map" },
+  {
+    href: "/simulatori",
+    label: "Simulatori",
+    icon: "simulators",
+    // Each simulator is a page of the section; for now only the superbollo.
+    children: [
+      { href: "/simulatori", label: "Tutti i simulatori" },
+      { href: "/simulatori/superbollo", label: "Superbollo auto" },
+    ],
+  },
   {
     href: "/studi",
     label: "Studi",

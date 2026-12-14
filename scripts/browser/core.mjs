@@ -2379,7 +2379,8 @@ try {
         const headings = await page.$$eval('nav[aria-label="Mappa dei dati"] details > summary h3', (items) =>
           items.map((item) => item.textContent?.trim() ?? "").filter((title) => title !== "Mappe"),
         );
-        assert.equal(headings.length, 14, `${label}: tutti i gruppi restano nella directory`);
+        assert.equal(headings.length, 15, `${label}: tutti i gruppi restano nella directory`);
+        assert.ok(headings.includes("Simulatori"), `${label}: sezione Simulatori assente`);
         assert.ok(headings.includes("Imprese"), `${label}: sezione Imprese assente`);
         assert.ok(headings.includes("Istruzione"), `${label}: sezione Istruzione assente`);
         assert.ok(headings.includes("Povertà"), `${label}: sezione Povertà assente`);
@@ -2389,7 +2390,7 @@ try {
         assert.ok(headings.includes("Studi"), `${label}: sezione Studi assente`);
         assert.ok(!headings.includes("Report"), `${label}: sezione Report non attesa, unificata in Studi`);
         assert.ok(!headings.includes("Legale"), `${label}: sezione Legale non attesa in mappa`);
-        for (const href of ["/studi", "/studi/2026-08", "/studi/presenze-camera", "/poverta", "/economia", "/cuneo-fiscale", "/inflazione", "/pil"]) {
+        for (const href of ["/studi", "/studi/2026-08", "/studi/presenze-camera", "/poverta", "/economia", "/cuneo-fiscale", "/inflazione", "/pil", "/simulatori/superbollo"]) {
           assert.ok(
             await page.$(`#esplora a[href='${href}']`),
             `${label}: link ${href} assente dalla mappa`,

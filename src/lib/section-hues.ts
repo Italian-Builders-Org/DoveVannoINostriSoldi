@@ -22,6 +22,8 @@ export const SECTION_HUES: Record<NavIcon, string> = {
   assistant: "var(--series-7)",
   sources: "var(--chart-category-teal)",
   research: "var(--chart-category-magenta)",
+  // Fiscal what-if tools: same hue as Economia, the topic they model.
+  simulators: "var(--series-4)",
   news: "var(--series-2)",
 };
 

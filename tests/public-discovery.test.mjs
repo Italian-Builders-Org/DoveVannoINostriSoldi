@@ -15,6 +15,7 @@ import {
   publicSitemap,
 } from "../src/lib/public-discovery.ts";
 import { PUBLIC_SITE_URL } from "../src/lib/site.ts";
+import { FOOTER_SITEMAP_GROUPS, PRIMARY_NAV } from "../src/lib/site-navigation.ts";
 
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 const appRoot = path.join(repositoryRoot, "src", "app");
@@ -186,4 +187,25 @@ test("assistant design preview redirects to the canonical chat", async () => {
   assert.equal(PUBLIC_REDIRECT_PATHS.includes("/assistente/anteprima"), true);
   const preview = await readFile(path.join(appRoot, "assistente", "anteprima", "page.tsx"), "utf8");
   assert.match(preview, /permanentRedirect\("\/assistente"\)/);
+});
+
+test("i simulatori sono indicizzabili, nella sitemap e in tutti i menu", async () => {
+  const simulatori = ["/simulatori", "/simulatori/superbollo"];
+  const sitemapUrls = new Set(publicSitemap(PUBLIC_SITE_URL, []).map((entry) => entry.url));
+  for (const href of simulatori) {
+    assert.ok(PUBLIC_INDEXABLE_PATHS.includes(href), `${href} non indicizzabile`);
+    assert.equal(PUBLIC_NOINDEX_PATHS.includes(href), false, `${href} ancora noindex`);
+    assert.ok(sitemapUrls.has(new URL(href, PUBLIC_SITE_URL).href), `${href} fuori dalla sitemap`);
+    const segments = href.split("/").filter(Boolean);
+    const page = await readFile(path.join(appRoot, ...segments, "page.tsx"), "utf8");
+    assert.doesNotMatch(page, /index:\s*false/, `${href} dichiara ancora noindex`);
+  }
+  // Menu principale (desktop e mobile usano la stessa lista).
+  const sezione = PRIMARY_NAV.find((item) => item.href === "/simulatori");
+  assert.ok(sezione, "manca la voce Simulatori nel menu principale");
+  assert.equal(sezione.label, "Simulatori");
+  assert.ok(sezione.children?.some((c) => c.href === "/simulatori/superbollo"), "il menu non porta al simulatore superbollo");
+  // Mappa del sito nel footer e ricerca globale (stessa fonte).
+  const footer = FOOTER_SITEMAP_GROUPS.find((g) => g.title === "Simulatori");
+  assert.ok(footer?.links.some((l) => l.href === "/simulatori/superbollo"), "il footer non porta al simulatore");
 });

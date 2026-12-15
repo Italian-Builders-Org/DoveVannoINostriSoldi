@@ -205,7 +205,7 @@ function main() {
   const inputPath = resolve(paths.input);
 
   if (paths.check) {
-    const snapshot = JSON.parse(readFileSync(inputPath, "utf8"));
+    readFileSync(inputPath, "utf8");
     const compact = JSON.parse(readFileSync(resolve(paths.relations), "utf8"));
     const indexPayload = JSON.parse(readFileSync(resolve(paths.index), "utf8"));
     if (compact.relationCount !== indexPayload.relationCount) {

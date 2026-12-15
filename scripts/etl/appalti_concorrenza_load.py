@@ -9,6 +9,7 @@ Uso:
      --anac anac_q1_2026.json --ted ted_indicatori.json --sql seed.sql --summary summary.json
 """
 import argparse, json, math
+from pathlib import Path
 from collections import Counter
 
 def lit(v):
@@ -19,12 +20,18 @@ def lit(v):
         return repr(round(v, 6)) if isinstance(v, float) else str(v)
     return "'" + str(v).replace("'", "''") + "'"
 
+def read_json(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--spec", required=True); ap.add_argument("--anac", required=True); ap.add_argument("--ted", required=True)
     ap.add_argument("--sql", required=True); ap.add_argument("--summary", required=True); ap.add_argument("--chunk", type=int, default=400)
     a = ap.parse_args()
-    spec = json.load(open(a.spec)); anac = json.load(open(a.anac)); ted = json.load(open(a.ted))["righe"]
+    spec, anac = read_json(a.spec), read_json(a.anac)
+    ted = read_json(a.ted)["righe"]
     rows = anac + ted + spec["indicatori_manuali"]
     fonti_ids = {f["id"] for f in spec["fonti"]}
     keys = Counter((r["fonte_id"], r["indicatore"], r["periodo"], r["dimensione"], r["categoria"], r.get("sottocategoria") or "") for r in rows)
@@ -48,11 +55,12 @@ def main():
     vals = ",\n".join("(" + ", ".join(lit(d[c]) for c in dcols) + ")" for d in spec["domande_ricerca"])
     stmts.append(f"insert into dvns_appalti_concorrenza.domande_ricerca ({', '.join(dcols)}) values\n{vals}\non conflict (id) do update set " +
                  ", ".join(f"{c} = excluded.{c}" for c in dcols[1:]) + ";")
-    open(a.sql, "w").write("\n\n-- statement --\n".join(stmts) + "\n")
+    Path(a.sql).write_text("\n\n-- statement --\n".join(stmts) + "\n", encoding="utf-8")
     summary = {"fonti": len(spec["fonti"]), "fonti_con_dati": sorted(usate), "indicatori": len(rows),
                "indicatori_per_fonte": dict(Counter(r["fonte_id"] for r in rows)), "domande_ricerca": len(spec["domande_ricerca"]),
                "statements": len(stmts)}
-    json.dump(summary, open(a.summary, "w"), ensure_ascii=False, indent=1)
+    with open(a.summary, "w", encoding="utf-8") as f:
+        json.dump(summary, f, ensure_ascii=False, indent=1)
     print(json.dumps(summary, ensure_ascii=False))
 
 if __name__ == "__main__":

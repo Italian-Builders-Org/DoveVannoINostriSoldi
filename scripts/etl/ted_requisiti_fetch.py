@@ -22,7 +22,7 @@ def post(payload, tries=5):
                 return json.load(r)
         except Exception as e:
             last = e; time.sleep(5 * (i + 1))
-    raise last
+    raise RuntimeError(f"TED non raggiungibile dopo {tries} tentativi") from last
 
 def main():
     ap = argparse.ArgumentParser()

@@ -30,6 +30,7 @@ def fascia(x):
     if x is None: return "n.d."
     for lim, lab in FASCE:
         if x < lim: return lab
+    return "n.d."  # NaN: nessuna fascia
 
 def buyer_group(code):
     if not code: return "n.d."
@@ -46,7 +47,7 @@ def lots_offers(n):
     for v, t in zip(vals, types):
         if t == "tenders":
             try: out.append(int(float(v)))
-            except: pass
+            except (TypeError, ValueError): pass  # numero di offerte non leggibile: il lotto non entra nel conteggio
     return out
 
 def criterio(n):
@@ -64,7 +65,7 @@ def price_weight(n):
     wt = set(n.get("award-criterion-number-weight-lot") or [])
     if not types or len(types) != len(nums) or not wt or not wt <= {"per-exa", "poi-exa", "dec-exa"}: return None
     try: nums = [float(x) for x in nums]
-    except: return None
+    except (TypeError, ValueError): return None
     tot = sum(nums)
     if tot <= 0: return None
     p = sum(x for x, t in zip(nums, types) if t in ("price", "cost"))
@@ -110,7 +111,7 @@ def main():
             fa = any(x not in (None, "none") for x in (n.get("framework-agreement-lot") or []))
             try:
                 val = float(n["result-value-notice"]) if n.get("result-value-notice") and (n.get("result-value-cur-notice") in (None, "EUR")) else None
-            except: val = None
+            except (TypeError, ValueError): val = None
             subdiv = first(n.get("place-of-performance-subdiv-lot")) or ""
             area = AREA.get(subdiv[:3], "n.d.")
             buyer = buyer_group(first(n.get("buyer-legal-type")))
@@ -216,7 +217,8 @@ def main():
                            ("certificazione_qualita", "testo_requisiti_certificazioni"), ("attestazione_soa", "testo_requisiti_soa")]:
                 add(lab, "2025", "natura", cat, 100 * r[k] / t, "% bandi con testo", r["con_testo"], NOTE_REQ)
     for r in rows: r["fonte_id"] = "ted_bandi_2025" if r["periodo"] == "2025" and (r["indicatore"].startswith("bandi") or r["indicatore"].startswith("testo")) else "ted_aggiudicazioni"
-    json.dump({"avvisi_aggiudicazione": n_tot, "righe": rows}, open(a.out, "w"), ensure_ascii=False, indent=1)
+    with open(a.out, "w", encoding="utf-8") as f:
+        json.dump({"avvisi_aggiudicazione": n_tot, "righe": rows}, f, ensure_ascii=False, indent=1)
     print("avvisi", n_tot, "righe", len(rows))
 
 if __name__ == "__main__":

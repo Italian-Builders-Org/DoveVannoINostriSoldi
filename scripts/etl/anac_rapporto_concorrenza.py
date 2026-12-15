@@ -6,6 +6,7 @@ e controlla che i totali tornino. Input: testo ottenuto con "pdftotext -layout".
 Uso: pdftotext -layout rapporto.pdf q1_2026.txt && python3 anac_rapporto_concorrenza.py --txt q1_2026.txt --out anac_q1_2026.json
 """
 import argparse, json, re
+from pathlib import Path
 
 FONTE = "anac_rapporto_q1_2026"
 PERIODO = "2026-Q1"  # gennaio-aprile 2026
@@ -31,7 +32,7 @@ def rows_with(lines, n_min):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--txt", required=True); ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    L = open(a.txt, encoding="utf-8").read().split("\n")
+    L = Path(a.txt).read_text(encoding="utf-8").split("\n")
     rows = []
     def add(ind, dim, cat, val, unita, sotto="", periodo=PERIODO, n_base=None, nota=None):
         rows.append({"fonte_id": FONTE, "indicatore": ind, "periodo": periodo, "dimensione": dim, "categoria": cat,
@@ -95,13 +96,14 @@ def main():
     cl = ["40-150 mila", "150 mila-1 mln", "1-5 mln", "5-25 mln", ">= 25 mln"]
     mean_table("3E", r"Tab\. 3F|Nelle procedure aperte, si registra", "classe_importo", [("Aperta", c) for c in cl] + [("Ristrette e negoziate", c) for c in cl])
     ar = ["Nord Ovest", "Nord Est", "Centro", "Sud e Isole", "n.c."]
-    sec_end = next(k for k, l in enumerate(L) if re.search(r"Tab\. 3F", l))
+    if not any(re.search(r"Tab\. 3F", l) for l in L):
+        raise SystemExit("Tab. 3F non trovata nel testo del rapporto")
     mean_table("3F", r"^\s*Totale\s+7\.415.*$", "area", [("Aperta", c) for c in ar] + [("Ristrette e negoziate", c) for c in ar])
 
     # 2C.B e 2D: domanda gen-apr 2025 vs gen-apr 2026 (procedure >= 40 mila euro)
     NOTA2 = "Procedure di importo pari o superiore a 40.000 euro pubblicate tra gennaio e aprile."
     sec = section(L, r"Tabella 2C\.B", r"La tabella 2D")
-    nat = None; bands = ["40-150 mila", "150 mila-1 mln", "1-5 mln", "5-25 mln", ">= 25 mln", "Totale"]
+    bands = ["40-150 mila", "150 mila-1 mln", "1-5 mln", "5-25 mln", ">= 25 mln", "Totale"]
     seq = []
     for l, ns in rows_with(sec, 6):
         if re.search(r"Tabella", l): continue
@@ -128,7 +130,8 @@ def main():
         add("procedure_avviate", "procedura", lab, num(c26), "CIG", periodo="2026-Q1", nota=NOTA2)
         add("valore_procedure_avviate", "procedura", lab, num(v25), "euro", periodo="2025-Q1", nota=NOTA2)
         add("valore_procedure_avviate", "procedura", lab, num(v26), "euro", periodo="2026-Q1", nota=NOTA2)
-    json.dump(rows, open(a.out, "w"), ensure_ascii=False, indent=1)
+    with open(a.out, "w", encoding="utf-8") as f:
+        json.dump(rows, f, ensure_ascii=False, indent=1)
     print("righe", len(rows))
 
 if __name__ == "__main__":

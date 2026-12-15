@@ -67,3 +67,31 @@ test("il limite lascia margine sopra le righe caricate oggi", () => {
   // Al 15 dicembre 2026 le righe sono 2.978: un limite di 3.000 si sarebbe esaurito al primo nuovo caricamento.
   assert.ok(store.MAX_INDICATORI >= 10_000);
 });
+
+test("una data di consultazione arrivata dal database come Date non scarta la fonte", () => {
+  // In produzione il driver PostgreSQL converte le colonne DATE in oggetti Date:
+  // con il controllo sulle sole stringhe tutte le fonti venivano scartate e la pagina restava vuota.
+  const data = store.assembleAppaltiConcorrenza({
+    fonti: [{ ...fonte, consultata_il: new Date("2026-12-15T00:00:00.000Z") }],
+    indicatori: [riga(1)],
+    domande: [
+      { id: "d1", ordine: 1, tema: "Tema", domanda: "Domanda?", dati_disponibili: "Dati", lacune: "Lacune", metodo_proposto: "Metodo" },
+    ],
+  });
+  assert.equal(data.fonti.length, 1);
+  assert.equal(data.fonti[0].consultataIl, "2026-12-15");
+});
+
+test("una data non valida scarta la fonte invece di mostrarla", () => {
+  assert.throws(
+    () =>
+      store.assembleAppaltiConcorrenza({
+        fonti: [{ ...fonte, consultata_il: new Date("non una data") }],
+        indicatori: [riga(1)],
+        domande: [
+          { id: "d1", ordine: 1, tema: "Tema", domanda: "Domanda?", dati_disponibili: "Dati", lacune: "Lacune", metodo_proposto: "Metodo" },
+        ],
+      }),
+    store.AppaltiConcorrenzaUnavailableError,
+  );
+});

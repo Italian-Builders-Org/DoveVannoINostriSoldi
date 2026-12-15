@@ -25,7 +25,7 @@ export class AppaltiConcorrenzaUnavailableError extends Error {
   }
 }
 
-type RawBundle = {
+export type RawBundle = {
   fonti: unknown;
   indicatori: unknown;
   domande: unknown;
@@ -33,6 +33,15 @@ type RawBundle = {
 
 function asString(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value : null;
+}
+
+/**
+ * Il driver PostgreSQL restituisce le colonne DATE come oggetti Date a mezzanotte UTC,
+ * mentre le fixture JSON le hanno come stringhe: accetta entrambe le forme.
+ */
+function asIsoDate(value: unknown): string | null {
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.toISOString().slice(0, 10);
+  return asString(value);
 }
 
 function parseFonte(row: unknown): AppaltiConcorrenzaFonte | null {
@@ -46,7 +55,7 @@ function parseFonte(row: unknown): AppaltiConcorrenzaFonte | null {
   const periodo = asString(r.periodo);
   const copertura = asString(r.copertura);
   const lacune = asString(r.lacune);
-  const consultataIl = asString(r.consultata_il);
+  const consultataIl = asIsoDate(r.consultata_il);
   if (!id || !nome || !ente || !url || !licenza || !periodo || !copertura || !lacune || !consultataIl) return null;
   return {
     id,
@@ -120,7 +129,7 @@ function parseDomanda(row: unknown): AppaltiConcorrenzaDomanda | null {
   return { id, ordine, tema, domanda, datiDisponibili, lacune, metodoProposto };
 }
 
-function assemble(raw: RawBundle): AppaltiConcorrenzaData {
+export function assembleAppaltiConcorrenza(raw: RawBundle): AppaltiConcorrenzaData {
   const fonti = (Array.isArray(raw.fonti) ? raw.fonti : [])
     .map(parseFonte)
     .filter((row): row is AppaltiConcorrenzaFonte => row !== null)
@@ -137,6 +146,10 @@ function assemble(raw: RawBundle): AppaltiConcorrenzaData {
     .filter((row): row is AppaltiConcorrenzaDomanda => row !== null)
     .sort((a, b) => a.ordine - b.ordine);
   if (fonti.length === 0 || indicatori.length === 0 || domande.length === 0) {
+    // Senza questo log un rifiuto di tutte le righe resta invisibile: la pagina mostra solo "Dati non disponibili".
+    console.error(
+      `appalti-concorrenza: righe valide insufficienti (fonti ${fonti.length}, indicatori ${indicatori.length}, domande ${domande.length})`,
+    );
     throw new AppaltiConcorrenzaUnavailableError();
   }
   return { fonti, indicatori, domande };
@@ -190,7 +203,7 @@ async function resolve(): Promise<AppaltiConcorrenzaData> {
     }
     throw new AppaltiConcorrenzaUnavailableError();
   }
-  return assemble(raw);
+  return assembleAppaltiConcorrenza(raw);
 }
 
 let cached: { data: AppaltiConcorrenzaData; at: number } | undefined;

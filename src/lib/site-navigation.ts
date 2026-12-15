@@ -226,6 +226,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
           { href: "/appalti/mepa", label: "MePA e bandi Consip" },
           { href: "/appalti/consip-da-confrontare", label: "Acquisti da rendere confrontabili" },
           { href: "/appalti/ted", label: "Avvisi TED" },
+          { href: "/appalti/concorrenza", label: "Concorrenza nelle gare" },
           { href: "/appalti/dettaglio", label: "Dettaglio e fornitori" },
           { href: "/appalti/licenze-software", label: "Licenze software della PA" },
         ],

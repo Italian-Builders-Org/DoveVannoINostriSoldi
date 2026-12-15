@@ -23,12 +23,17 @@ import gzip
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
 OUTPUT = Path("src/data/generated/investigative-explorer-incarichi.json")
+DERIVED_SCRIPT = Path("scripts/etl/investigative_explorer_derived.mjs")
+RELATIONS_OUTPUT = Path("src/data/generated/investigative-explorer-incarichi.relations.json")
+SEARCH_INDEX_OUTPUT = Path("src/data/generated/investigative-explorer-incarichi.search-index.json")
+RUNTIME_META_OUTPUT = Path("src/data/generated/investigative-explorer-incarichi.runtime.meta.json")
 DEFAULT_INPUT = Path(
     "data/relations/persona_incarico_ente__incarichi_nominativi_shard.csv"
 )
@@ -565,6 +570,59 @@ def write_gzip(snapshot: dict, output: Path) -> None:
     output.write_bytes(gzip.compress(payload.encode("utf-8"), mtime=0))
 
 
+def build_runtime_derivatives(input_path: Path) -> None:
+    """Precompute compact relations + search index for the esplora API route."""
+    if not DERIVED_SCRIPT.is_file():
+        raise ContractError(f"script derivati assente: {DERIVED_SCRIPT}")
+    command = [
+        "node",
+        "--experimental-strip-types",
+        str(DERIVED_SCRIPT),
+        "--input",
+        str(input_path),
+        "--relations",
+        str(RELATIONS_OUTPUT),
+        "--index",
+        str(SEARCH_INDEX_OUTPUT),
+        "--meta",
+        str(RUNTIME_META_OUTPUT),
+    ]
+    completed = subprocess.run(command, check=False, capture_output=True, text=True)
+    if completed.returncode != 0:
+        raise ContractError(
+            "derivati explorer falliti: "
+            + (completed.stderr.strip() or completed.stdout.strip() or f"exit {completed.returncode}")
+        )
+
+
+def check_runtime_derivatives(input_path: Path) -> None:
+    if not DERIVED_SCRIPT.is_file():
+        raise ContractError(f"script derivati assente: {DERIVED_SCRIPT}")
+    for path in (RELATIONS_OUTPUT, SEARCH_INDEX_OUTPUT, RUNTIME_META_OUTPUT):
+        if not path.is_file():
+            raise ContractError(f"artifact runtime mancante: {path}")
+    command = [
+        "node",
+        "--experimental-strip-types",
+        str(DERIVED_SCRIPT),
+        "--check",
+        "--input",
+        str(input_path),
+        "--relations",
+        str(RELATIONS_OUTPUT),
+        "--index",
+        str(SEARCH_INDEX_OUTPUT),
+        "--meta",
+        str(RUNTIME_META_OUTPUT),
+    ]
+    completed = subprocess.run(command, check=False, capture_output=True, text=True)
+    if completed.returncode != 0:
+        raise ContractError(
+            "controllo derivati explorer fallito: "
+            + (completed.stderr.strip() or completed.stdout.strip() or f"exit {completed.returncode}")
+        )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="Valida l'artifact senza rigenerare")
@@ -581,6 +639,7 @@ def main() -> int:
     if args.check:
         data = json.loads(args.output.read_text(encoding="utf-8"))
         validate_artifact(data)
+        check_runtime_derivatives(args.output)
         print(f"Investigative Explorer artifact valido: {args.output} ({data['relationCount']} archi)")
         return 0
 
@@ -597,6 +656,7 @@ def main() -> int:
     write_meta(meta, meta_path)
     gz_path = args.output.with_suffix(".json.gz")
     write_gzip(snapshot, gz_path)
+    build_runtime_derivatives(args.output)
     print(
         json.dumps(
             {

@@ -63,6 +63,8 @@ def load_registry() -> dict[str, Any]:
 def load_json(path: Path) -> Any | None:
     if not path.is_file():
         return None
+    if path.suffix == ".gz" or path.name.endswith(".json.gz"):
+        return None
     try:
         if path.stat().st_size <= MAX_SNAPSHOT_BYTES:
             return json.loads(path.read_text(encoding="utf-8"))

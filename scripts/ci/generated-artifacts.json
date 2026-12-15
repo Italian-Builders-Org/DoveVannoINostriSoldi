@@ -1724,7 +1724,9 @@
       "owner": "PNRR childcare snapshot",
       "files": [
         "src/data/generated/pnrr-childcare.data.json",
-        "src/data/generated/pnrr-childcare.meta.json"
+        "src/data/generated/pnrr-childcare.meta.json",
+        "src/data/generated/pnrr-childcare.index.json",
+        "src/data/generated/pnrr-childcare.runtime.meta.json"
       ],
       "verificationMode": "source-lock",
       "offlineCheck": {
@@ -3171,7 +3173,12 @@
       "files": [
         "src/data/generated/investigative-explorer-incarichi.json",
         "src/data/generated/investigative-explorer-incarichi.meta.json",
-        "src/data/generated/investigative-explorer-incarichi.json.gz"
+        "src/data/generated/investigative-explorer-incarichi.json.gz",
+        "src/data/generated/investigative-explorer-incarichi.relations.json",
+        "src/data/generated/investigative-explorer-incarichi.relations.json.gz",
+        "src/data/generated/investigative-explorer-incarichi.search-index.json",
+        "src/data/generated/investigative-explorer-incarichi.search-index.json.gz",
+        "src/data/generated/investigative-explorer-incarichi.runtime.meta.json"
       ],
       "verificationMode": "curated-committed",
       "offlineCheck": {
@@ -3182,7 +3189,8 @@
         "tests/etl/test_investigative_explorer_incarichi.py"
       ],
       "nodeTests": [
-        "tests/investigative-explorer-incarichi.test.mjs"
+        "tests/investigative-explorer-incarichi.test.mjs",
+        "tests/investigative-explorer-search-parity.test.mjs"
       ],
       "generator": {
         "command": "python3 scripts/etl/investigative_explorer_build.py --input <path-righe-integate-incarichi> --acquired <acquisitionDate> --output src/data/generated/investigative-explorer-incarichi.json",

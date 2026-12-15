@@ -1,4 +1,6 @@
 import "server-only";
+import { gunzipSync } from "node:zlib";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
@@ -23,29 +25,89 @@ import {
 export const pnrrChildcareMeta = assertPnrrChildcareMeta(rawMeta);
 
 const EN_COLLATOR = new Intl.Collator("en");
-const DATA_PATH = join(process.cwd(), "src/data/generated/pnrr-childcare.data.json");
-const MAX_DATA_BYTES = 24 * 1024 * 1024;
+const INDEX_PATH = join(process.cwd(), "src/data/generated/pnrr-childcare.index.json");
+const DETAILS_DIR = join(process.cwd(), "src/data/generated/pnrr-childcare/details");
+const MAX_INDEX_BYTES = 8 * 1024 * 1024;
+const MAX_DETAIL_SHARD_BYTES = 1024 * 1024;
+
+type PnrrChildcareProjectStub = Omit<PnrrChildcareProject, "tenders" | "awardees">;
+type ProcurementDetail = Pick<PnrrChildcareProject, "tenders" | "awardees">;
+
+type PnrrChildcareIndexArtifact = Readonly<{
+  schemaVersion: number;
+  dataset: string;
+  submeasure: PnrrChildcareData["submeasure"];
+  referenceDate: string;
+  projectCount: number;
+  projects: readonly PnrrChildcareProjectStub[];
+}>;
 
 let loadedData: PnrrChildcareData | null = null;
-let cachedProjectsByCup: Map<string, PnrrChildcareProject> | null = null;
+let loadedStubs: readonly PnrrChildcareProjectStub[] | null = null;
+const procurementShardCache = new Map<string, Readonly<Record<string, ProcurementDetail>>>();
+const materializedProjectCache = new Map<string, PnrrChildcareProject>();
+let cachedStubsByCup: Map<string, PnrrChildcareProjectStub> | null = null;
 let cachedMunicipalityIndices: Readonly<{
-  projectsByImplementerTaxCode: Map<string, PnrrChildcareProject[]>;
-  projectsByLocationMunicipality: Map<string, PnrrChildcareProject[]>;
+  projectsByImplementerTaxCode: Map<string, PnrrChildcareProjectStub[]>;
+  projectsByLocationMunicipality: Map<string, PnrrChildcareProjectStub[]>;
   implementerTaxCodesByEntityName: Map<string, Set<string>>;
 }> | null = null;
 let cachedTerritoryIndex: TerritoryIndex | null = null;
 let cachedTerritoryScratch: Uint32Array | null = null;
 let cachedTextIndex: PnrrTextIndex | null = null;
 
+function loadProcurementShard(shardKey: string): Readonly<Record<string, ProcurementDetail>> {
+  const cached = procurementShardCache.get(shardKey);
+  if (cached) return cached;
+  const path = join(DETAILS_DIR, `${shardKey}.json.gz`);
+  const compressed = readFileSync(path);
+  if (compressed.length > MAX_DETAIL_SHARD_BYTES) {
+    throw new Error(`Shard PNRR asili ${shardKey} oltre il budget runtime`);
+  }
+  const raw = gunzipSync(compressed, { maxOutputLength: MAX_DETAIL_SHARD_BYTES });
+  const parsed = JSON.parse(raw.toString("utf8")) as Record<string, ProcurementDetail>;
+  procurementShardCache.set(shardKey, parsed);
+  return parsed;
+}
+
+function materializeProject(stub: PnrrChildcareProjectStub): PnrrChildcareProject {
+  const cached = materializedProjectCache.get(stub.cup);
+  if (cached) return cached;
+  const shardKey = stub.cup.slice(0, 2).toUpperCase();
+  const detail = loadProcurementShard(shardKey)[stub.cup];
+  if (!detail) throw new Error(`Dettaglio PNRR asili assente per CUP ${stub.cup}`);
+  const project = { ...stub, ...detail };
+  materializedProjectCache.set(stub.cup, project);
+  return project;
+}
+
+function ensureIndexLoaded(): readonly PnrrChildcareProjectStub[] {
+  if (loadedStubs !== null) return loadedStubs;
+  const index = readJsonSnapshot(INDEX_PATH, MAX_INDEX_BYTES) as PnrrChildcareIndexArtifact;
+  if (index.schemaVersion !== 1 || index.dataset !== "pnrr_asili") {
+    throw new Error("Index PNRR asili: schema non valido");
+  }
+  if (index.referenceDate !== pnrrChildcareMeta.referenceDate) {
+    throw new Error("Index PNRR asili: data di riferimento non riconciliata");
+  }
+  if (index.projectCount !== pnrrChildcareMeta.coverage.uniqueProjects) {
+    throw new Error("Index PNRR asili: conteggio progetti non riconciliato");
+  }
+  loadedStubs = index.projects;
+  return loadedStubs;
+}
+
 function ensureLoaded(): PnrrChildcareData {
   if (loadedData !== null) return loadedData;
-  const data = assertPnrrChildcareData(readJsonSnapshot(DATA_PATH, MAX_DATA_BYTES));
-  if (data.referenceDate !== pnrrChildcareMeta.referenceDate) {
-    throw new Error("Snapshot PNRR asili: data e metadati hanno date di riferimento diverse");
-  }
-  if (data.projects.length !== pnrrChildcareMeta.coverage.uniqueProjects) {
-    throw new Error("Snapshot PNRR asili: conteggio progetti non riconciliato");
-  }
+  const stubs = ensureIndexLoaded();
+  const projects = stubs.map((stub) => materializeProject(stub));
+  const data = assertPnrrChildcareData({
+    schemaVersion: 1,
+    dataset: "pnrr_asili",
+    submeasure: pnrrChildcareMeta.submeasure,
+    referenceDate: pnrrChildcareMeta.referenceDate,
+    projects,
+  });
   assertPnrrChildcareReconciliation(data, pnrrChildcareMeta);
   loadedData = data;
   Object.defineProperties(pnrrChildcareData, {
@@ -58,25 +120,25 @@ function ensureLoaded(): PnrrChildcareData {
   return data;
 }
 
-// Lazily loads, validates, and reconciles the 18.6 MB data artifact on first access
-// so meta-only consumers (/coesione, /opere without CUP) skip parsing the data file.
+// Lazily materialises projects from the lightweight index + per-shard procurement detail.
+// Meta-only consumers (/coesione) never touch the index; list/API routes load stubs first.
 export const pnrrChildcareData: PnrrChildcareData = Object.defineProperties({} as PnrrChildcareData, {
-  schemaVersion: { get: () => ensureLoaded().schemaVersion, enumerable: true, configurable: true },
-  dataset: { get: () => ensureLoaded().dataset, enumerable: true, configurable: true },
-  submeasure: { get: () => ensureLoaded().submeasure, enumerable: true, configurable: true },
-  referenceDate: { get: () => ensureLoaded().referenceDate, enumerable: true, configurable: true },
+  schemaVersion: { get: () => 1, enumerable: true, configurable: true },
+  dataset: { get: () => "pnrr_asili" as const, enumerable: true, configurable: true },
+  submeasure: { get: () => pnrrChildcareMeta.submeasure, enumerable: true, configurable: true },
+  referenceDate: { get: () => pnrrChildcareMeta.referenceDate, enumerable: true, configurable: true },
   projects: { get: () => ensureLoaded().projects, enumerable: true, configurable: true },
 });
 
-function getProjectsByCup(): Map<string, PnrrChildcareProject> {
-  if (cachedProjectsByCup !== null) return cachedProjectsByCup;
-  const projects = ensureLoaded().projects;
-  const map = new Map<string, PnrrChildcareProject>();
-  for (let i = 0; i < projects.length; i += 1) {
-    const project = projects[i];
-    map.set(project.cup, project);
+function getStubsByCup(): Map<string, PnrrChildcareProjectStub> {
+  if (cachedStubsByCup !== null) return cachedStubsByCup;
+  const stubs = ensureIndexLoaded();
+  const map = new Map<string, PnrrChildcareProjectStub>();
+  for (let i = 0; i < stubs.length; i += 1) {
+    const stub = stubs[i]!;
+    map.set(stub.cup, stub);
   }
-  cachedProjectsByCup = map;
+  cachedStubsByCup = map;
   return map;
 }
 
@@ -99,9 +161,9 @@ function entityNameKeys(rawName: string): readonly string[] {
 
 function getMunicipalityIndices() {
   if (cachedMunicipalityIndices !== null) return cachedMunicipalityIndices;
-  const projects = ensureLoaded().projects;
-  const projectsByImplementerTaxCode = new Map<string, PnrrChildcareProject[]>();
-  const projectsByLocationMunicipality = new Map<string, PnrrChildcareProject[]>();
+  const projects = ensureIndexLoaded();
+  const projectsByImplementerTaxCode = new Map<string, PnrrChildcareProjectStub[]>();
+  const projectsByLocationMunicipality = new Map<string, PnrrChildcareProjectStub[]>();
   const implementerTaxCodesByEntityName = new Map<string, Set<string>>();
 
   for (let i = 0; i < projects.length; i += 1) {
@@ -154,7 +216,7 @@ function getMunicipalityIndices() {
 
 function getTerritoryIndex(): TerritoryIndex {
   if (cachedTerritoryIndex !== null) return cachedTerritoryIndex;
-  const index = buildTerritoryIndex(ensureLoaded().projects);
+  const index = buildTerritoryIndex(ensureIndexLoaded() as readonly PnrrChildcareProject[]);
   cachedTerritoryIndex = index;
   cachedTerritoryScratch = new Uint32Array(index.wordCount);
   return index;
@@ -164,7 +226,7 @@ function getTerritoryIndex(): TerritoryIndex {
 // A new snapshot/module has new project references and builds its own index.
 function getTextIndex(): PnrrTextIndex {
   if (cachedTextIndex !== null) return cachedTextIndex;
-  const index = new PnrrTextIndex(ensureLoaded().projects);
+  const index = new PnrrTextIndex(ensureIndexLoaded() as readonly PnrrChildcareProject[]);
   cachedTextIndex = index;
   return index;
 }
@@ -215,7 +277,8 @@ function boundedInteger(value: number | undefined, fallback: number, minimum: nu
 }
 
 export function getPnrrChildcareProject(rawCup: string): PnrrChildcareProject | null {
-  return getProjectsByCup().get(normalizedCup(rawCup)) ?? null;
+  const stub = getStubsByCup().get(normalizedCup(rawCup));
+  return stub ? materializeProject(stub) : null;
 }
 
 export function getPnrrChildcareProjectsByImplementerTaxCode(
@@ -223,7 +286,8 @@ export function getPnrrChildcareProjectsByImplementerTaxCode(
 ): readonly PnrrChildcareProject[] {
   const taxCode = rawTaxCode.trim();
   if (!/^\d{11}$/.test(taxCode)) return [];
-  return getMunicipalityIndices().projectsByImplementerTaxCode.get(taxCode) ?? [];
+  const stubs = getMunicipalityIndices().projectsByImplementerTaxCode.get(taxCode) ?? [];
+  return stubs.map((stub) => materializeProject(stub));
 }
 
 /**
@@ -255,18 +319,20 @@ export function getPnrrChildcareProjectsForMunicipality(input: Readonly<{
   entityName: string;
 }>): readonly PnrrChildcareProject[] {
   const { projectsByImplementerTaxCode, projectsByLocationMunicipality } = getMunicipalityIndices();
-  const byCup = new Map<string, PnrrChildcareProject>();
+  const byCup = new Map<string, PnrrChildcareProjectStub>();
   for (const code of getPnrrImplementerTaxCodesForMunicipality(input.taxCode, input.entityName)) {
-    for (const project of projectsByImplementerTaxCode.get(code) ?? []) {
-      byCup.set(project.cup, project);
+    for (const stub of projectsByImplementerTaxCode.get(code) ?? []) {
+      byCup.set(stub.cup, stub);
     }
   }
   for (const key of entityNameKeys(input.entityName)) {
-    for (const project of projectsByLocationMunicipality.get(key) ?? []) {
-      byCup.set(project.cup, project);
+    for (const stub of projectsByLocationMunicipality.get(key) ?? []) {
+      byCup.set(stub.cup, stub);
     }
   }
-  return [...byCup.values()].sort((left, right) => EN_COLLATOR.compare(left.cup, right.cup));
+  return [...byCup.values()]
+    .map((stub) => materializeProject(stub))
+    .sort((left, right) => EN_COLLATOR.compare(left.cup, right.cup));
 }
 
 export function awardeesForTender(project: PnrrChildcareProject, tender: PnrrChildcareProject["tenders"][number]) {
@@ -298,14 +364,15 @@ export function queryPnrrChildcare(query: PnrrChildcareQuery = {}) {
 
   let total = 0;
   let page: PnrrChildcareProject[];
-  const data = ensureLoaded();
+  const stubs = ensureIndexLoaded();
+  const catalog = stubs as readonly PnrrChildcareProject[];
 
   if (query.cup) {
     const cup = normalizedCup(query.cup);
-    const project = getProjectsByCup().get(cup);
-    if (!project) throw new PnrrChildcareQueryError(`Nessun progetto trovato per il CUP ${cup}.`, "not_found");
+    const stub = getStubsByCup().get(cup);
+    if (!stub) throw new PnrrChildcareQueryError(`Nessun progetto trovato per il CUP ${cup}.`, "not_found");
     total = 1;
-    page = offset === 0 ? [project] : [];
+    page = offset === 0 ? [materializeProject(stub)] : [];
   } else {
     const term = boundedFilter(query.query, "q");
     const region = boundedFilter(query.region, "region");
@@ -355,20 +422,20 @@ export function queryPnrrChildcare(query: PnrrChildcareQuery = {}) {
       page = [];
     } else if (!normalizedTerm) {
       if (regionIds && provinceIds) {
-        const res = sliceBitsetPage(filterBits!, data.projects, offset, limit);
+        const res = sliceBitsetPage(filterBits!, catalog, offset, limit);
         total = res.total;
         page = res.page;
       } else if (regionIds) {
-        const res = sliceIdsPage(regionIds, data.projects, offset, limit);
+        const res = sliceIdsPage(regionIds, catalog, offset, limit);
         total = res.total;
         page = res.page;
       } else if (provinceIds) {
-        const res = sliceIdsPage(provinceIds, data.projects, offset, limit);
+        const res = sliceIdsPage(provinceIds, catalog, offset, limit);
         total = res.total;
         page = res.page;
       } else {
-        total = data.projects.length;
-        page = data.projects.slice(offset, offset + limit);
+        total = stubs.length;
+        page = catalog.slice(offset, offset + limit);
       }
     } else {
       const res = getTextIndex().query(normalizedTerm, filterBits, offset, limit);
@@ -377,9 +444,13 @@ export function queryPnrrChildcare(query: PnrrChildcareQuery = {}) {
     }
   }
 
+  page = page.map((project) =>
+    "tenders" in project ? project : materializeProject(project as PnrrChildcareProjectStub),
+  );
+
   return {
     dataset: "pnrr_asili" as const,
-    referenceDate: data.referenceDate,
+    referenceDate: pnrrChildcareMeta.referenceDate,
     query: { ...query, limit, offset },
     pagination: { total, limit, offset, returned: page.length },
     data: page,

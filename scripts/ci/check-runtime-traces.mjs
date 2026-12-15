@@ -49,6 +49,12 @@ const CHILDCARE_NONCONSUMER_ROUTES = new Set([
   "api/enti/[codice]/struttura/route.js.nft.json",
 ]);
 
+function isChildcareRuntimeArtifact(file) {
+  return file === "src/data/generated/pnrr-childcare.data.json"
+    || file === "src/data/generated/pnrr-childcare.index.json"
+    || file.startsWith("src/data/generated/pnrr-childcare/details/");
+}
+
 function walk(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = resolve(directory, entry.name);
@@ -200,7 +206,9 @@ export function deriveSnapshotTraceRequirements(root = process.cwd()) {
       ? "sitemap.xml/route.js.nft.json"
       : relFromApp.replace(/\.(?:ts|tsx)$/, ".js.nft.json");
     if (CHILDCARE_NONCONSUMER_ROUTES.has(manifestRel)) {
-      required.delete("src/data/generated/pnrr-childcare.data.json");
+      for (const file of [...required]) {
+        if (isChildcareRuntimeArtifact(file)) required.delete(file);
+      }
     }
     if (required.size > 0) {
       derived.set(manifestRel, [...required].sort());
@@ -223,7 +231,7 @@ export function checkTrace(root, manifest, required = [], forbidden = [], forbid
   const unexpected = files.filter((file) => /^(tests|docs|research)\//.test(file)
     || file.startsWith("data/source-ledger/elements/")
     || file === "public/downloads/cinque-per-mille-af2024-20260617-58e5fc410ce0.zip"
-    || (CHILDCARE_NONCONSUMER_ROUTES.has(route) && file === "src/data/generated/pnrr-childcare.data.json")
+    || (CHILDCARE_NONCONSUMER_ROUTES.has(route) && isChildcareRuntimeArtifact(file))
     || forbidden.some((prefix) => file.startsWith(`${prefix}/`))
     || forbiddenFilePrefixes.some((prefix) => file.startsWith(prefix)));
   if (unexpected.length) throw new Error(`${relative(root, manifest)} traces unrelated files: ${unexpected.slice(0, 5).join(", ")}`);
@@ -304,7 +312,7 @@ export function checkRuntimeTraces(root = process.cwd()) {
     ...entityFiles,
     ...operatorRefsFiles,
     "src/data/generated/mim-school-services-municipal.json",
-    "src/data/generated/pnrr-childcare.data.json",
+    "src/data/generated/pnrr-childcare.index.json",
   ];
   const municipalityProfileRoot = "src/data/generated/municipality-profile";
   const municipalityProfileFiles = [..."0123456789abcdef"].map((bucket) => `${municipalityProfileRoot}/${bucket}.json.gz`);
@@ -365,7 +373,7 @@ export function checkRuntimeTraces(root = process.cwd()) {
     ["integrated/rows/ade-immobili-tabelle-2026.part-00000.jsonl.gz", ["dati/[dataset]/page", "api/dati/[dataset]/route"]],
     ["ade-immobili-italia-2026.data.json", ["analisi/immobili-italia-2026/page"]],
     ["ade-immobili-italia-2026.meta.json", ["analisi/immobili-italia-2026/page"]],
-    ["pnrr-childcare.data.json", ["opere/page", "coesione/page", "coesione/asili/page", "progetti/[cup]/page", "enti/[codice]/page", "api/enti/[codice]/route", "api/pnrr/asili/route", "api/assistant/chat/route", "api/mcp/route"]],
+    ["pnrr-childcare.index.json", ["opere/page", "coesione/page", "coesione/asili/page", "progetti/[cup]/page", "enti/[codice]/page", "api/enti/[codice]/route", "api/pnrr/asili/route", "api/assistant/chat/route", "api/mcp/route"]],
     ["istat-pensions-2012-2022.data.json", ["spese/pensioni/page", "api/spese/pensioni/route", "fonti/page", "api/assistant/chat/route", "api/mcp/route"]],
     ["istat-pensions-2012-2022.meta.json", ["spese/pensioni/page", "api/spese/pensioni/route", "fonti/page", "api/assistant/chat/route", "api/mcp/route"]],
     ["opencivitas-2015.json", ["api/spese/opencivitas-2015/route", "api/assistant/chat/route", "api/mcp/route"]],

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import hashlib
 import json
 import os
@@ -19,6 +20,9 @@ from urllib.parse import urlparse
 DEFAULT_SPEC = Path("scripts/etl/specs/pnrr-childcare.source.json")
 DEFAULT_DATA = Path("src/data/generated/pnrr-childcare.data.json")
 DEFAULT_META = Path("src/data/generated/pnrr-childcare.meta.json")
+DEFAULT_INDEX = Path("src/data/generated/pnrr-childcare.index.json")
+DEFAULT_DETAILS_DIR = Path("src/data/generated/pnrr-childcare/details")
+PROCUREMENT_KEYS = frozenset({"tenders", "awardees"})
 MAX_SAFE_INTEGER = 9_007_199_254_740_991
 CUP_RE = re.compile(r"^[A-Z0-9]{15}$")
 CIG_RE = re.compile(r"^[A-Z0-9]{10}$")
@@ -628,6 +632,94 @@ def restore_file(path: Path, previous: bytes | None) -> None:
     os.replace(temporary, path)
 
 
+def build_runtime_split(data: dict) -> tuple[dict, dict[str, dict]]:
+    stubs: list[dict] = []
+    shards: dict[str, dict] = {}
+    for project in data["projects"]:
+        cup = project.get("cup")
+        if not isinstance(cup, str) or len(cup) < 2:
+            raise StructuralError("progetto senza CUP valido per lo shard runtime")
+        stub = {key: value for key, value in project.items() if key not in PROCUREMENT_KEYS}
+        stubs.append(stub)
+        shard_key = cup[:2].upper()
+        bucket = shards.setdefault(shard_key, {})
+        if cup in bucket:
+            raise StructuralError(f"dettaglio duplicato per CUP {cup}")
+        bucket[cup] = {"tenders": project["tenders"], "awardees": project["awardees"]}
+    index = {
+        "schemaVersion": 1,
+        "dataset": data["dataset"],
+        "submeasure": data["submeasure"],
+        "referenceDate": data["referenceDate"],
+        "projectCount": len(stubs),
+        "projects": stubs,
+    }
+    return index, shards
+
+
+def merge_runtime_projects(index: dict, shards: dict[str, dict]) -> list[dict]:
+    merged: list[dict] = []
+    for stub in index["projects"]:
+        cup = stub["cup"]
+        detail = shards.get(cup[:2].upper(), {}).get(cup)
+        if detail is None:
+            raise StructuralError(f"dettaglio mancante per CUP {cup}")
+        merged.append({**stub, **detail})
+    return merged
+
+
+def write_runtime_artifacts(index: dict, shards: dict[str, dict], index_path: Path, details_dir: Path) -> dict:
+    index_payload = encoded_json(index, pretty=False)
+    index_path.parent.mkdir(parents=True, exist_ok=True)
+    index_path.write_bytes(index_payload)
+    details_dir.mkdir(parents=True, exist_ok=True)
+    for stale in details_dir.glob("*.json.gz"):
+        stale.unlink()
+    shard_manifest: dict[str, dict] = {}
+    for shard_key, bucket in sorted(shards.items()):
+        shard_payload = encoded_json(bucket, pretty=False)
+        shard_path = details_dir / f"{shard_key}.json.gz"
+        compressed = gzip.compress(shard_payload, mtime=0)
+        shard_path.write_bytes(compressed)
+        shard_manifest[shard_key] = {
+            "bytes": len(shard_payload),
+            "gzipBytes": len(compressed),
+            "sha256": hashlib.sha256(shard_payload).hexdigest(),
+        }
+    return {
+        "index": {
+            "bytes": len(index_payload),
+            "sha256": hashlib.sha256(index_payload).hexdigest(),
+        },
+        "details": shard_manifest,
+    }
+
+
+def read_runtime_artifacts(index_path: Path, details_dir: Path) -> tuple[dict, dict[str, dict]]:
+    if not index_path.is_file():
+        raise StructuralError(f"index runtime assente: {index_path}")
+    index = json.loads(index_path.read_text(encoding="utf-8"))
+    if not details_dir.is_dir():
+        raise StructuralError(f"cartella dettagli runtime assente: {details_dir}")
+    shards: dict[str, dict] = {}
+    for shard_path in sorted(details_dir.glob("*.json.gz")):
+        shard_key = shard_path.name[: -len(".json.gz")]
+        shards[shard_key] = json.loads(gzip.decompress(shard_path.read_bytes()).decode("utf-8"))
+    return index, shards
+
+
+def validate_runtime_artifacts(data: dict, index_path: Path, details_dir: Path) -> dict:
+    index, shards = read_runtime_artifacts(index_path, details_dir)
+    merged = merge_runtime_projects(index, shards)
+    if len(merged) != len(data["projects"]):
+        raise StructuralError("runtime split: conteggio progetti non riconciliato")
+    canonical = json.dumps(merged, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    expected = json.dumps(data["projects"], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    if canonical != expected:
+        raise StructuralError("runtime split: merge non riconciliato col data artifact")
+    return index
+
+
 def write_artifacts_atomically(data_path: Path, meta_path: Path, data_payload: bytes, meta_payload: bytes) -> None:
     previous_data = data_path.read_bytes() if data_path.exists() else None
     previous_meta = meta_path.read_bytes() if meta_path.exists() else None
@@ -672,6 +764,7 @@ def main() -> int:
 
     if arguments.check:
         data, meta = validate_artifacts(spec, arguments.data_output, arguments.meta_output)
+        validate_runtime_artifacts(data, DEFAULT_INDEX, DEFAULT_DETAILS_DIR)
         print(json.dumps({"projects": len(data["projects"]), "bytes": meta["integrity"]["dataArtifact"]["bytes"], "sha256": meta["integrity"]["dataArtifact"]["sha256"]}, indent=2))
         return 0
 
@@ -700,7 +793,26 @@ def main() -> int:
         data_payload,
         encoded_json(meta, pretty=True),
     )
+    index, shards = build_runtime_split(data)
+    runtime_integrity = write_runtime_artifacts(index, shards, DEFAULT_INDEX, DEFAULT_DETAILS_DIR)
+    meta_runtime_path = DEFAULT_META.with_name("pnrr-childcare.runtime.meta.json")
+    meta_runtime_path.write_text(
+        json.dumps(
+            {
+                "schemaVersion": 1,
+                "dataset": data["dataset"],
+                "referenceDate": data["referenceDate"],
+                "projectCount": len(index["projects"]),
+                "integrity": runtime_integrity,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     validate_artifacts(spec, arguments.data_output, arguments.meta_output)
+    validate_runtime_artifacts(data, DEFAULT_INDEX, DEFAULT_DETAILS_DIR)
     print(json.dumps({"coverage": meta["coverage"], "totals": meta["totals"], "integrity": meta["integrity"]}, ensure_ascii=False, indent=2))
     return 0
 

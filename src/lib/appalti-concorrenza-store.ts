@@ -12,7 +12,11 @@ import {
 import { database, databaseConnectionUrl } from "@/lib/integrated-supabase-reader";
 
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
-const MAX_INDICATORI = 3_000;
+/**
+ * Righe lette al massimo. Se nel database ce ne sono di più la pagina mostra "dati non disponibili"
+ * invece di numeri parziali: una lettura troncata non deve passare per completa.
+ */
+export const MAX_INDICATORI = 10_000;
 
 export class AppaltiConcorrenzaUnavailableError extends Error {
   constructor(message = "Dati sulla concorrenza negli appalti non disponibili in questo ambiente.") {
@@ -121,6 +125,10 @@ function assemble(raw: RawBundle): AppaltiConcorrenzaData {
     .map(parseFonte)
     .filter((row): row is AppaltiConcorrenzaFonte => row !== null)
     .sort((a, b) => a.id.localeCompare(b.id, "it"));
+  if (Array.isArray(raw.indicatori) && raw.indicatori.length > MAX_INDICATORI) {
+    console.error(`appalti-concorrenza: più di ${MAX_INDICATORI} indicatori, lettura rifiutata`);
+    throw new AppaltiConcorrenzaUnavailableError();
+  }
   const indicatori = (Array.isArray(raw.indicatori) ? raw.indicatori : [])
     .map(parseIndicatore)
     .filter((row): row is AppaltiConcorrenzaIndicatore => row !== null);
@@ -151,7 +159,7 @@ async function readDatabase(): Promise<RawBundle> {
     const fonti = await tx`select * from dvns_appalti_concorrenza.fonti order by id limit 50`;
     const indicatori =
       await tx`select fonte_id, indicatore, periodo, dimensione, categoria, sottocategoria, valore, unita, n_base, nota
-        from dvns_appalti_concorrenza.indicatori order by id limit ${MAX_INDICATORI}`;
+        from dvns_appalti_concorrenza.indicatori order by id limit ${MAX_INDICATORI + 1}`;
     const domande = await tx`select * from dvns_appalti_concorrenza.domande_ricerca order by ordine limit 20`;
     return { fonti: [...fonti], indicatori: [...indicatori], domande: [...domande] };
   });

@@ -1,42 +1,128 @@
-.page {
+/* Solo le aggiunte: il resto della pagina usa appalti.module.css. */
+
+.caveats {
   display: grid;
-  gap: 1.5rem;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding: 0 0 0 18px;
+  font-size: var(--text-sm);
+  line-height: 1.55;
 }
 
-.stats {
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+.subTitle {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-md);
 }
 
-.tableHint {
-  margin: 0 0 0.5rem;
-  font-size: 0.875rem;
-  color: var(--muted);
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  color: var(--color-neutral-700);
+  font-size: var(--text-xs);
 }
 
-.gapList {
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatchItaly,
+.swatchRef {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+}
+
+.swatchItaly,
+.pairItaly {
+  background: var(--chart-primary);
+}
+
+.swatchRef,
+.pairRef {
+  background: var(--chart-context);
+}
+
+.pairList {
+  display: grid;
+  gap: var(--space-4);
   margin: 0;
-  padding-left: 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.pairList li {
+  display: grid;
+  gap: 4px;
+}
+
+.pairLabel {
+  font-size: var(--text-sm);
+}
+
+.pairRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.pairRow span {
+  color: var(--color-neutral-700);
+}
+
+.pairTrack {
+  height: 10px;
+  background: var(--color-neutral-200);
+}
+
+.pairTrack i {
+  display: block;
+  height: 100%;
+  min-width: 2px;
 }
 
 .domande {
   display: grid;
-  gap: 1rem;
-  list-style: none;
-  padding: 0;
+  gap: var(--space-2);
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.domanda {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1rem 1.1rem;
+.domandaNum {
+  display: inline-block;
+  min-width: 1.5em;
+  color: var(--color-neutral-600);
+  font-variant-numeric: tabular-nums;
 }
 
-.domanda h3 {
-  margin: 0 0 0.35rem;
-  font-size: 1.05rem;
+.domandaBody {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  font-size: var(--text-sm);
+  line-height: 1.55;
 }
 
-.domanda p {
-  margin: 0.35rem 0 0;
+.domandaBody p {
+  margin: 0;
+  max-width: 75ch;
+}
+
+.fonteMeta {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-neutral-700);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 760px) {
+  .pairRow {
+    grid-template-columns: minmax(0, 1fr) 6.5rem;
+  }
 }

@@ -37,7 +37,7 @@
    "licenza_url": "https://eur-lex.europa.eu/eli/dec/2011/833/oj",
    "periodo": "Anno 2024",
    "copertura": "Avvisi pubblicati su TED (sopra le soglie UE). Confronto Italia e paese UE di riferimento.",
-   "lacune": "Solo appalti sopra soglia UE. Il valore UE è quello di un paese tipico, non la media. Sul sito è disponibile solo l'anno 2024; gli anni precedenti stanno nei grafici interattivi."
+   "lacune": "Solo appalti sopra soglia UE. Il valore di confronto è quello di un paese tipico scelto dalla Commissione e non corrisponde alla media UE. Sul sito c'è solo il 2024; gli anni precedenti sono nei grafici interattivi."
   },
   {
    "id": "ted_aggiudicazioni",
@@ -61,7 +61,7 @@
    "licenza_url": "https://ted.europa.eu/it/legal-notice",
    "periodo": "Bandi pubblicati nel 2025",
    "copertura": "16.967 bandi. Codici dei criteri di selezione nel 39% dei bandi, testo dei requisiti nel 28%.",
-   "lacune": "I requisiti veri stanno quasi sempre nel disciplinare di gara (PDF sulle piattaforme), non nei dati strutturati. Le parole chiave sono un segnale, non una misura."
+   "lacune": "I requisiti completi sono quasi sempre nel disciplinare di gara (PDF sulle piattaforme) e non nei dati strutturati. Le quote calcolate con parole chiave sono quindi indicative."
   },
   {
    "id": "anac_od_partecipanti",
@@ -73,7 +73,7 @@
    "licenza_url": "https://w3id.org/italia/controlled-vocabulary/licences/A31_CCBYSA40",
    "periodo": "Dal 2024 (ciclo di vita digitale)",
    "copertura": "Partecipanti per procedura registrati in BDNCP.",
-   "lacune": "Non ancora caricato. Serve per calcolare la partecipazione per regione, stazione appaltante, CPV e anno."
+   "lacune": "Gli operatori sono contati per codice fiscale (singoli e capogruppo), perché il dataset non ha l'identificativo del partecipante usato da ANAC. I totali sono vicini a quelli del rapporto ANAC ma non identici. Partecipanti registrati fino al 31 ottobre 2026."
   },
   {
    "id": "anac_od_aggiudicazioni",
@@ -456,8 +456,8 @@
    "ordine": 1,
    "tema": "Gare con un solo partecipante",
    "domanda": "Dove si concentrano le gare con un solo partecipante: per tipo di contratto, procedura, valore, area e tipo di stazione appaltante? Il fenomeno cresce o cala nel tempo?",
-   "dati_disponibili": "Rapporto ANAC gen-apr 2026 (44% con un solo partecipante, mediana 2). TED 2024-2026: circa un lotto su tre sopra soglia UE riceve una sola offerta.",
-   "lacune": "Per gli appalti sotto soglia c'è solo il primo quadrimestre 2026. Manca il dettaglio per regione e stazione appaltante.",
+   "dati_disponibili": "Rapporto ANAC gen-apr 2026: 44% con un solo partecipante, mediana 2. Dati aperti ANAC: quota per regione e per stazione appaltante, gen-apr 2025, gen-apr 2026 e tutto il 2025. TED 2024-2026: circa un lotto su tre sopra soglia UE riceve una sola offerta.",
+   "lacune": "La serie copre solo il 2025 e i primi quattro mesi del 2026.",
    "metodo_proposto": "Caricare il dataset ANAC dei partecipanti e calcolare le stesse distribuzioni per anno, regione, CPV e stazione appaltante, controllando che i totali tornino con il rapporto ANAC."
   },
   {
@@ -474,8 +474,8 @@
    "ordine": 3,
    "tema": "Requisiti e fornitore uscente",
    "domanda": "I requisiti sono proporzionati al valore e all'oggetto della gara? Quando vince il fornitore uscente, i requisiti erano più stringenti e i partecipanti meno numerosi?",
-   "dati_disponibili": "Aggiudicatari ANAC per CIG, rinnovi e proroghe già sul sito, numero di offerte ANAC e TED.",
-   "lacune": "Requisiti non strutturati. Serve collegare gare successive dello stesso ente sullo stesso oggetto.",
+   "dati_disponibili": "Dati aperti ANAC: nel 40% dei lotti di gen-apr 2026 con un contratto 2025 dello stesso ente e dello stesso CPV vince di nuovo lo stesso operatore. Rinnovi e proroghe già sul sito, numero di offerte ANAC e TED.",
+   "lacune": "I requisiti non sono in forma strutturata: per confrontarli servono i disciplinari.",
    "metodo_proposto": "Confrontare, sullo stesso campione di disciplinari, gare vinte dall'uscente e gare con un vincitore nuovo: rapporto tra esperienza richiesta e base di gara, numero di offerte, quota con un solo offerente."
   },
   {
@@ -492,8 +492,8 @@
    "ordine": 5,
    "tema": "Ribassi e numero di offerte",
    "domanda": "Che ribasso ottiene la stazione appaltante con uno, due, cinque o più offerenti, a parità di tipo di contratto e criterio?",
-   "dati_disponibili": "Dataset ANAC Aggiudicazioni (ribasso, offerte ammesse, criterio).",
-   "lacune": "Dataset non ancora caricato.",
+   "dati_disponibili": "Dati aperti ANAC, aggiudicazioni 2025: ribasso mediano e medio per numero di offerte e tipo di contratto, quota di gare vinte dal ribasso più alto.",
+   "lacune": "Il ribasso massimo ricevuto è indicato solo in 5.328 gare del 2025. Il criterio di aggiudicazione è spesso vuoto o compilato in modo incoerente.",
    "metodo_proposto": "Caricare le aggiudicazioni e calcolare il ribasso mediano per classe di offerte, natura e criterio."
   },
   {

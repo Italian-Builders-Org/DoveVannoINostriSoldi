@@ -131,16 +131,16 @@ function Caveats({ data }: { data: AppaltiConcorrenzaData }) {
         </li>
         <li>
           <strong>Sopra e sotto soglia UE.</strong> Il rapporto ANAC conta tutte le procedure da 40.000 euro in su.
-          Scoreboard e TED vedono solo le gare sopra le soglie europee. Sono due insiemi diversi: i loro numeri non
-          vanno sommati né messi a confronto come se misurassero la stessa cosa.
+          Scoreboard e TED contano solo le gare sopra le soglie europee. Gli insiemi sono diversi e i numeri non si
+          possono sommare né confrontare direttamente.
         </li>
         <li>
           <strong>TED, copertura parziale.</strong> {ted?.lacune ?? "Avvisi TED non disponibili."}
         </li>
         <li>
-          <strong>Un partecipante non vuol dire gara truccata.</strong> Può dipendere da un mercato piccolo, da un
-          bene molto specifico o da una gara poco appetibile. Allo stesso modo, molti offerenti non bastano a
-          provare che la concorrenza sia stata vera.
+          <strong>Un solo partecipante non indica una gara truccata.</strong> Spesso dipende da un mercato piccolo,
+          da un bene molto specifico o da un importo poco interessante. Anche una gara con molti offerenti può
+          nascondere accordi tra imprese.
         </li>
       </ul>
     </section>
@@ -468,8 +468,7 @@ function RibassiPanel({ rows }: { rows: Rows }) {
           <h2 id="ribassi-title" className="panel-title">Più offerte, ribassi più alti</h2>
           <p>
             Ribasso di aggiudicazione delle procedure pubblicate nel 2025, secondo il numero di offerte ammesse.
-            Il ribasso cresce con il numero di offerte: la mediana dice quanto ha ribassato la gara tipica di
-            ogni gruppo.
+            La mediana indica il ribasso della gara tipica in ogni gruppo.
           </p>
         </div>
         <span className="tag tag-neutral">ANAC BDNCP · Aggiudicazioni 2025</span>
@@ -557,10 +556,10 @@ function UscentePanel({ rows }: { rows: Rows }) {
         </ScrollRegion>
       </details>
       <p className={base.note}>
-        Che vinca chi c&apos;era già non indica di per sé un&apos;irregolarità. Nei mercati piccoli o molto
-        specializzati è normale, e chi conosce già il servizio può fare l&apos;offerta migliore. Il dato serve a
-        capire dove guardare, insieme al numero di partecipanti e ai requisiti chiesti. Lo stesso CPV, inoltre,
-        non vuol dire sempre lo stesso oggetto.
+        La vittoria dell&apos;operatore uscente non è di per sé un&apos;irregolarità. Nei mercati piccoli o
+        specializzati è frequente, e chi svolge già il servizio può fare l&apos;offerta migliore. Va letta insieme
+        al numero di partecipanti e ai requisiti chiesti. Inoltre lo stesso codice CPV non indica sempre lo stesso
+        oggetto.
       </p>
     </section>
   );
@@ -584,9 +583,9 @@ function EsecuzionePanel({ rows }: { rows: Rows }) {
         <div>
           <h2 id="esecuzione-title" className="panel-title">Dopo la gara: subappalti e varianti</h2>
           <p>
-            Contratti pubblicati nel 2025. Molti sono ancora in corso, quindi le quote sono destinate a salire. Negli
-            open data mancano il valore subappaltato e l&apos;aumento di costo e di durata dovuto alle varianti:
-            sappiamo quanto spesso succede, non quanto costa.
+            Contratti pubblicati nel 2025. Molti sono ancora in corso, quindi le quote possono crescere. Gli open
+            data non riportano il valore subappaltato né l&apos;aumento di costo e di durata dovuto alle varianti:
+            la tabella mostra solo la frequenza.
           </p>
         </div>
         <span className="tag tag-neutral">ANAC BDNCP · contratti 2025</span>
@@ -889,9 +888,9 @@ function FormulePanel({ rows }: { rows: Rows }) {
         </ScrollRegion>
       </details>
       <p className={base.note}>
-        Le formule che stringono il distacco servono anche a scoraggiare ribassi così alti da non reggere poi
-        l&apos;esecuzione del contratto. La formula con tetto fa eccezione su un punto: dà il punteggio pieno solo
-        oltre una soglia fissa di ribasso, quindi anche un&apos;offerta unica può non prenderlo.
+        Le formule che riducono il distacco servono anche a scoraggiare ribassi troppo alti per eseguire poi il
+        contratto. Con la formula a tetto il punteggio pieno scatta solo oltre una soglia fissa di ribasso, quindi
+        anche un&apos;offerta unica può non ottenerlo.
       </p>
     </section>
   );
@@ -920,8 +919,9 @@ function RequisitiPanel({ rows }: { rows: Rows }) {
           <h2 id="requisiti-title" className="panel-title">Cosa chiedono i bandi per partecipare</h2>
           <p>
             Su {cell(analizzati)} bandi TED del 2025, solo il {cell(conTesto)} riporta il testo dei requisiti
-            {baseTesto ? ` (${integer(baseTesto)} bandi)` : ""}. Le quote qui sotto sono calcolate su questi. Abbiamo
-            cercato parole chiave: è un indizio, non una misura. I requisiti veri stanno nel disciplinare di gara.
+            {baseTesto ? ` (${integer(baseTesto)} bandi)` : ""}, e le quote sono calcolate su questi. Vengono da una
+            ricerca di parole chiave nel testo e sono quindi indicative: i requisiti completi sono nel disciplinare
+            di gara.
           </p>
         </div>
         <span className="tag tag-neutral">TED · bandi 2025</span>
@@ -943,8 +943,8 @@ function DomandePanel({ data }: { data: AppaltiConcorrenzaData }) {
         <div>
           <h2 id="domande-title" className="panel-title">Le domande dello studio</h2>
           <p>
-            Molte risposte non stanno nei dati pubblicati ma nei disciplinari e nei verbali di gara. Per ogni domanda
-            indichiamo cosa si può già dire e cosa manca.
+            Per molte domande servono i disciplinari e i verbali di gara, che non fanno parte dei dati pubblicati.
+            Per ognuna indichiamo cosa si può già dire e cosa manca.
           </p>
         </div>
         <span className="tag tag-neutral">{integer(data.domande.length)} domande</span>
@@ -978,8 +978,8 @@ function FontiPanel({ data }: { data: AppaltiConcorrenzaData }) {
     <section className={`panel ${base.sourcePanel}`} aria-labelledby="fonti-title">
       <h2 id="fonti-title" className="panel-title">Fonti, licenze e limiti</h2>
       <p>
-        Tutti i numeri della pagina vengono da fonti pubbliche. Per ognuna indichiamo periodo, licenza e cosa non
-        copre.
+        I numeri della pagina vengono da fonti pubbliche, tranne la simulazione delle formule. Per ogni fonte
+        indichiamo periodo, licenza e limiti.
       </p>
       <dl className={`${base.sourceList} ${styles.fonti}`}>
         {data.fonti.map((fonte) => (
@@ -1039,8 +1039,8 @@ export default async function ConcorrenzaPage() {
           <p className="eyebrow">Appalti · Concorrenza nelle gare</p>
           <h1>Quante imprese partecipano alle gare pubbliche</h1>
           <p>
-            Il numero di offerte, il peso del prezzo e i requisiti chiesti ai concorrenti dicono quanto è aperta una
-            gara. Qui mettiamo insieme quello che si può misurare oggi con i dati pubblici.
+            Quante offerte arrivano a ogni gara, quanto pesa il prezzo e quali requisiti si chiedono alle imprese,
+            secondo i dati pubblici disponibili oggi.
           </p>
         </div>
         <p className={base.scopeLine}>

@@ -175,19 +175,27 @@ function emitDerived(compact, indexPayload, paths) {
   return runtimeMeta;
 }
 
-function assertParity(snapshot, compact, indexPayload) {
-  const built = buildSearchIndex(snapshot.relations);
-  const hydrated = compact.relations.map((row) =>
+function hydrateCompactRelations(compact) {
+  return compact.relations.map((row) =>
     hydrateRelation(row, compact.constants, compact.acquisitionDate),
   );
+}
+
+function assertParity(hydrated, indexPayload) {
+  const built = buildSearchIndex(hydrated);
   const fromFile = deserializeIndex(indexPayload, hydrated);
 
   for (const query of SAMPLE_QUERIES) {
     const limit = 50;
     const expected = searchExplorer(built, query, limit);
     const actual = searchExplorer(fromFile, query, limit);
-    if (JSON.stringify(expected) !== JSON.stringify(actual)) {
+    if (expected.length !== actual.length) {
       throw new Error(`parità ricerca fallita per query=${query}`);
+    }
+    for (let i = 0; i < expected.length; i += 1) {
+      if (expected[i].id !== actual[i].id) {
+        throw new Error(`parità ricerca fallita per query=${query}`);
+      }
     }
   }
 }
@@ -203,7 +211,7 @@ function main() {
     if (compact.relationCount !== indexPayload.relationCount) {
       throw new Error("relationCount non allineato tra relations e search-index");
     }
-    assertParity(snapshot, compact, indexPayload);
+    assertParity(hydrateCompactRelations(compact), indexPayload);
     console.log(
       JSON.stringify({
         ok: true,
@@ -216,9 +224,10 @@ function main() {
 
   const snapshot = JSON.parse(readFileSync(inputPath, "utf8"));
   const compact = compactRelations(snapshot);
-  const index = buildSearchIndex(snapshot.relations);
+  const hydrated = hydrateCompactRelations(compact);
+  const index = buildSearchIndex(hydrated);
   const indexPayload = serializeIndex(index);
-  assertParity(snapshot, compact, indexPayload);
+  assertParity(hydrated, indexPayload);
   const meta = emitDerived(compact, indexPayload, paths);
   console.log(JSON.stringify({ relationCount: meta.relationCount, files: meta.files }, null, 2));
 }

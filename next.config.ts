@@ -254,7 +254,16 @@ const eurostatAropeRuntimeFiles = [
   "src/data/generated/eurostat-arope-2015-2025.data.json",
 ];
 
-const childcareRuntimeFiles = ["src/data/generated/pnrr-childcare.data.json"];
+const childcareRuntimeFiles = [
+  "src/data/generated/pnrr-childcare.index.json",
+  "src/data/generated/pnrr-childcare/details/*.json.gz",
+];
+const childcareRuntimeExcludes = ["src/data/generated/pnrr-childcare.data.json"];
+const explorerRuntimeFiles = [
+  "src/data/generated/investigative-explorer-incarichi.relations.json",
+  "src/data/generated/investigative-explorer-incarichi.search-index.json",
+];
+const explorerRuntimeExcludes = ["src/data/generated/investigative-explorer-incarichi.json"];
 const pensionsRuntimeFiles = [
   "src/data/generated/istat-pensions-2012-2022.data.json",
   "src/data/generated/istat-pensions-2012-2022.meta.json",
@@ -550,6 +559,11 @@ const nextConfig: NextConfig = {
     ],
     // contains:true also matches descendants. !(/**) keeps each hub exact;
     // the procurement, structure and cached procurement routes do not read childcare.
+    "/api/esplora": explorerRuntimeExcludes,
+    "/api/pnrr/asili": childcareRuntimeExcludes,
+    "/coesione": childcareRuntimeExcludes,
+    "/coesione/asili": childcareRuntimeExcludes,
+    "/progetti/*": childcareRuntimeExcludes,
     "/app/enti!(/**)": childcareRuntimeFiles,
     "/app/api/enti!(/**)": childcareRuntimeFiles,
     "/app/enti/*/appalti/**": childcareRuntimeFiles,
@@ -594,7 +608,7 @@ const nextConfig: NextConfig = {
       "src/data/generated/anac-operator-awards-index/summaries.json",
       "src/data/generated/anac-operator-browse/*",
     ],
-    "/opere": ["docs/**/*", "tests/**/*", "research/**/*"],
+    "/opere": [...childcareRuntimeExcludes, "docs/**/*", "tests/**/*", "research/**/*"],
     "/personale-pa/conto-annuale/**": ["research/**/*"],
     "/app/personale-pa/conto-annuale/**": ["research/**/*"],
     "/snapshot-pages/personale-pa/conto-annuale/**": ["research/**/*"],
@@ -648,6 +662,7 @@ const nextConfig: NextConfig = {
     "/app/coesione/logistica-mercati!(/**)": masafLogisticaRuntimeFiles,
     "/progetti/*": [...childcareRuntimeFiles, ...masafLogisticaRuntimeFiles],
     "/api/pnrr/asili": childcareRuntimeFiles,
+    "/api/esplora": explorerRuntimeFiles,
     "/app/api/enti/\\[codice\\]!(/**)": [
       ...childcareRuntimeFiles,
       ...municipalityProfileRuntimeFiles,

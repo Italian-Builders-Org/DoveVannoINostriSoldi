@@ -60,9 +60,60 @@ const META_PATH = join(
   process.cwd(),
   "src/data/generated/investigative-explorer-incarichi.meta.json",
 );
+const RELATIONS_PATH = join(
+  process.cwd(),
+  "src/data/generated/investigative-explorer-incarichi.relations.json",
+);
+const SEARCH_INDEX_PATH = join(
+  process.cwd(),
+  "src/data/generated/investigative-explorer-incarichi.search-index.json",
+);
+
+const RUNTIME_CONSTANTS = {
+  relation_type: "person_has_appointment",
+  subject_type: "person",
+  object_type: "public_entity",
+  source_dataset: "incarichi-nominativi-shard",
+  confidence_note:
+    "Incarico da fonte estesa (AT/enti). Non sommare righe o importi con altri dataset di incarichi senza riconciliazione.",
+} as const;
+
+type CompactRelationRow = readonly [
+  string,
+  string,
+  string,
+  string,
+  string,
+  string | null,
+  number | null,
+  string | null,
+  string | null,
+  string | null,
+];
+
+type CompactRelationsArtifact = {
+  schemaVersion: number;
+  transformVersion: number;
+  scope: string;
+  generatedAt: string;
+  acquisitionDate: string;
+  relationCount: number;
+  constants: typeof RUNTIME_CONSTANTS;
+  relations: CompactRelationRow[];
+};
+
+type SerializedSearchIndex = {
+  schemaVersion: number;
+  transformVersion: number;
+  scope: string;
+  relationCount: number;
+  tokenCount: number;
+  postings: Record<string, number[]>;
+};
 
 let cache: InvestigativeExplorerArtifact | null = null;
 let metaCache: InvestigativeMeta | null = null;
+let runtimeIndexCache: SearchIndex | null = null;
 
 export function loadInvestigativeExplorer(): InvestigativeExplorerArtifact {
   if (cache) return cache;
@@ -445,6 +496,67 @@ function tokenizeQuery(value: string): string[] {
     return out;
   }
   return tokenizeFallback(value);
+}
+
+function hydrateCompactRelation(row: CompactRelationRow, acquisitionDate: string): Relation {
+  // Field order matches the committed artifact so JSON responses stay byte-stable.
+  return {
+    relation_type: RUNTIME_CONSTANTS.relation_type,
+    subject_type: RUNTIME_CONSTANTS.subject_type,
+    subject_key: row[1],
+    object_type: RUNTIME_CONSTANTS.object_type,
+    object_key: row[2],
+    source_dataset: RUNTIME_CONSTANTS.source_dataset,
+    source_record_id: row[3],
+    period: row[4],
+    acquisition_date: acquisitionDate,
+    confidence_note: RUNTIME_CONSTANTS.confidence_note,
+    role: row[5],
+    amount: row[6],
+    ipa: row[7],
+    source_url: row[8],
+    note_source: row[9],
+    id: row[0],
+  };
+}
+
+export function deserializePrebuiltSearchIndex(
+  relations: Relation[],
+  postings: Record<string, number[]>,
+): SearchIndex {
+  const tokenToIds = new Map<string, number[]>();
+  for (const token of Object.keys(postings)) {
+    tokenToIds.set(token, postings[token]!);
+  }
+  const result: SearchIndex = { relations, tokenToIds };
+  explorerQueryCaches.set(result, {
+    relLen: relations.length,
+    tokSize: tokenToIds.size,
+    entries: new Map(),
+  });
+  return result;
+}
+
+/**
+ * Runtime bundle for /api/esplora: compact relations + ETL-prebuilt postings (no buildSearchIndex).
+ */
+export function loadExplorerSearchIndex(): SearchIndex {
+  if (runtimeIndexCache) return runtimeIndexCache;
+  const compact = JSON.parse(readFileSync(RELATIONS_PATH, "utf8")) as CompactRelationsArtifact;
+  if (compact.schemaVersion !== 1 || compact.scope !== "investigative-explorer-incarichi") {
+    throw new Error("artifact relations compatto non supportato");
+  }
+  const serialized = JSON.parse(readFileSync(SEARCH_INDEX_PATH, "utf8")) as SerializedSearchIndex;
+  if (
+    serialized.schemaVersion !== 1 ||
+    serialized.scope !== "investigative-explorer-incarichi" ||
+    serialized.relationCount !== compact.relationCount
+  ) {
+    throw new Error("search index precalcolato non allineato alle relations");
+  }
+  const relations = compact.relations.map((row) => hydrateCompactRelation(row, compact.acquisitionDate));
+  runtimeIndexCache = deserializePrebuiltSearchIndex(relations, serialized.postings);
+  return runtimeIndexCache;
 }
 
 export function buildSearchIndex(relations: Relation[]): SearchIndex {

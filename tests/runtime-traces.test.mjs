@@ -9,7 +9,8 @@ import nextConfig from "../next.config.ts";
 
 const require = createRequire(import.meta.url);
 const picomatch = require("next/dist/compiled/picomatch");
-const childcare = "src/data/generated/pnrr-childcare.data.json";
+const childcareIndex = "src/data/generated/pnrr-childcare.index.json";
+const childcareLegacy = "src/data/generated/pnrr-childcare.data.json";
 const entityChildcareRoutes = [
   ["enti/[codice]/page.js.nft.json", true],
   ["api/enti/[codice]/route.js.nft.json", true],
@@ -97,13 +98,26 @@ test("runtime package guard fails on traced files missing from the deployment", 
 test("entity tracing includes childcare only in its runtime consumers", () => {
   for (const [route, consumer] of entityChildcareRoutes) {
     const internalRoute = route.replace(/\/(?:page|route)\.js\.nft\.json$/, "");
-    assert.equal(explicitRuntimeFile(internalRoute, childcare), consumer, route);
-    assert.equal(matchingRuntimeFile(nextConfig.outputFileTracingExcludes, internalRoute, childcare), !consumer, route);
+    assert.equal(explicitRuntimeFile(internalRoute, childcareIndex), consumer, route);
+    assert.equal(matchingRuntimeFile(nextConfig.outputFileTracingExcludes, internalRoute, childcareIndex), !consumer, route);
   }
+  const legacyExcludeRoutes = ["opere", "coesione", "coesione/asili", "progetti/[cup]", "api/pnrr/asili"];
   for (const route of ["opere", "coesione", "coesione/asili", "progetti/[cup]",
     "api/pnrr/asili", "api/assistant/chat", "api/mcp"]) {
-    assert.equal(explicitRuntimeFile(route, childcare), true, route);
+    assert.equal(explicitRuntimeFile(route, childcareIndex), true, route);
+    if (legacyExcludeRoutes.includes(route)) {
+      assert.equal(matchingRuntimeFile(nextConfig.outputFileTracingExcludes, route, childcareLegacy), true, `${route} legacy data`);
+    }
   }
+});
+
+test("esplora API traces compact explorer artifacts, not the monolithic JSON", () => {
+  const relations = "src/data/generated/investigative-explorer-incarichi.relations.json";
+  const index = "src/data/generated/investigative-explorer-incarichi.search-index.json";
+  const monolith = "src/data/generated/investigative-explorer-incarichi.json";
+  assert.equal(explicitRuntimeFile("api/esplora", relations), true);
+  assert.equal(explicitRuntimeFile("api/esplora", index), true);
+  assert.equal(matchingRuntimeFile(nextConfig.outputFileTracingExcludes, "api/esplora", monolith), true);
 });
 
 test("assistant and mcp exclude integrated row shards; dati keeps non-medical rows only", () => {
@@ -179,11 +193,11 @@ test("occupation index tracing matches route consumers", () => {
 
 test("runtime package guard rejects childcare in nonconsumer entity routes and requires it in consumers", (t) => {
   for (const [route, consumer] of entityChildcareRoutes) {
-    const { root, manifest } = fixture(t, [childcare], route);
+    const { root, manifest } = fixture(t, [childcareIndex], route);
     if (consumer) {
-      assert.equal(checkTrace(root, manifest, [childcare]).files, 1, route);
-      rmSync(join(root, childcare));
-      assert.throws(() => checkTrace(root, manifest, [childcare]), /ENOENT/, route);
+      assert.equal(checkTrace(root, manifest, [childcareIndex]).files, 1, route);
+      rmSync(join(root, childcareIndex));
+      assert.throws(() => checkTrace(root, manifest, [childcareIndex]), /ENOENT/, route);
     } else {
       assert.throws(() => checkTrace(root, manifest), /traces unrelated files/, route);
     }

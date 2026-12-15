@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import {
-  loadInvestigativeExplorer,
-  buildSearchIndex,
+  loadExplorerSearchIndex,
   searchExplorer,
   type SearchIndex,
 } from "@/lib/investigative-explorer";
@@ -13,7 +12,7 @@ let indexCache: SearchIndex | null = null;
 
 function getIndex(): SearchIndex {
   if (!indexCache) {
-    indexCache = buildSearchIndex(loadInvestigativeExplorer().relations);
+    indexCache = loadExplorerSearchIndex();
   }
   return indexCache;
 }

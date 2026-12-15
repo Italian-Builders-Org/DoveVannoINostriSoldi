@@ -284,7 +284,7 @@ const OFFLINE_TILES = {
 function expectedLiveAbort(failure) {
   return (
     failure.includes("net::ERR_ABORTED") &&
-    /\/mappe\/mobilita\/roma\/(network|coverage)-[0-9a-f]{12}\.json|\/mappe\/mobilita\/roma\/coverage\/[0-9a-f]{12}\.json|\/api\/mobilita\/roma\/(vehicles|arrivals|punctuality)|tiles\.openfreemap\.org/.test(
+    /\/mappe\/mobilita\/(explorer\/index\.html|roma\/(network|coverage)-[0-9a-f]{12}\.json|roma\/coverage\/[0-9a-f]{12}\.json)|\/api\/mobilita\/roma\/(vehicles|arrivals|punctuality)|tiles\.openfreemap\.org/.test(
       failure,
     )
   );

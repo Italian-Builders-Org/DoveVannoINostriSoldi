@@ -21,6 +21,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/",
   "/appalti",
   "/appalti/bandi-aperti",
+  "/appalti/concorrenza",
   "/appalti/dettaglio",
   "/appalti/licenze-software",
   "/appalti/mepa",

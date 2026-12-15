@@ -1,0 +1,215 @@
+import "server-only";
+
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
+import {
+  type AppaltiConcorrenzaData,
+  type AppaltiConcorrenzaDomanda,
+  type AppaltiConcorrenzaFonte,
+  type AppaltiConcorrenzaIndicatore,
+} from "@/lib/appalti-concorrenza";
+import { database, databaseConnectionUrl } from "@/lib/integrated-supabase-reader";
+
+const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const MAX_INDICATORI = 3_000;
+
+export class AppaltiConcorrenzaUnavailableError extends Error {
+  constructor(message = "Dati sulla concorrenza negli appalti non disponibili in questo ambiente.") {
+    super(message);
+    this.name = "AppaltiConcorrenzaUnavailableError";
+  }
+}
+
+type RawBundle = {
+  fonti: unknown;
+  indicatori: unknown;
+  domande: unknown;
+};
+
+function asString(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value : null;
+}
+
+function parseFonte(row: unknown): AppaltiConcorrenzaFonte | null {
+  if (!row || typeof row !== "object") return null;
+  const r = row as Record<string, unknown>;
+  const id = asString(r.id);
+  const nome = asString(r.nome);
+  const ente = asString(r.ente);
+  const url = asString(r.url);
+  const licenza = asString(r.licenza);
+  const periodo = asString(r.periodo);
+  const copertura = asString(r.copertura);
+  const lacune = asString(r.lacune);
+  const consultataIl = asString(r.consultata_il);
+  if (!id || !nome || !ente || !url || !licenza || !periodo || !copertura || !lacune || !consultataIl) return null;
+  return {
+    id,
+    nome,
+    ente,
+    url,
+    urlDocumento: asString(r.url_documento),
+    licenza,
+    licenzaUrl: asString(r.licenza_url),
+    periodo,
+    copertura,
+    lacune,
+    consultataIl,
+    caricata: r.caricata === true,
+  };
+}
+
+function parseIndicatore(row: unknown): AppaltiConcorrenzaIndicatore | null {
+  if (!row || typeof row !== "object") return null;
+  const r = row as Record<string, unknown>;
+  const fonteId = asString(r.fonte_id);
+  const indicatore = asString(r.indicatore);
+  const periodo = asString(r.periodo);
+  const dimensione = asString(r.dimensione);
+  const categoria = asString(r.categoria);
+  const unita = asString(r.unita);
+  if (!fonteId || !indicatore || !periodo || !dimensione || !categoria || !unita) return null;
+  const valoreRaw = r.valore;
+  const valore =
+    valoreRaw === null || valoreRaw === undefined
+      ? null
+      : typeof valoreRaw === "number"
+        ? valoreRaw
+        : Number(valoreRaw);
+  if (valore !== null && !Number.isFinite(valore)) return null;
+  const nBaseRaw = r.n_base;
+  const nBase =
+    nBaseRaw === null || nBaseRaw === undefined
+      ? null
+      : typeof nBaseRaw === "number"
+        ? nBaseRaw
+        : Number(nBaseRaw);
+  if (nBase !== null && (!Number.isFinite(nBase) || !Number.isInteger(nBase))) return null;
+  return {
+    fonteId,
+    indicatore,
+    periodo,
+    dimensione,
+    categoria,
+    sottocategoria: asString(r.sottocategoria) ?? "",
+    valore,
+    unita,
+    nBase,
+    nota: asString(r.nota),
+  };
+}
+
+function parseDomanda(row: unknown): AppaltiConcorrenzaDomanda | null {
+  if (!row || typeof row !== "object") return null;
+  const r = row as Record<string, unknown>;
+  const id = asString(r.id);
+  const tema = asString(r.tema);
+  const domanda = asString(r.domanda);
+  const datiDisponibili = asString(r.dati_disponibili);
+  const lacune = asString(r.lacune);
+  const metodoProposto = asString(r.metodo_proposto);
+  const ordine = typeof r.ordine === "number" ? r.ordine : Number(r.ordine);
+  if (!id || !tema || !domanda || !datiDisponibili || !lacune || !metodoProposto || !Number.isInteger(ordine)) {
+    return null;
+  }
+  return { id, ordine, tema, domanda, datiDisponibili, lacune, metodoProposto };
+}
+
+function assemble(raw: RawBundle): AppaltiConcorrenzaData {
+  const fonti = (Array.isArray(raw.fonti) ? raw.fonti : [])
+    .map(parseFonte)
+    .filter((row): row is AppaltiConcorrenzaFonte => row !== null)
+    .sort((a, b) => a.id.localeCompare(b.id, "it"));
+  const indicatori = (Array.isArray(raw.indicatori) ? raw.indicatori : [])
+    .map(parseIndicatore)
+    .filter((row): row is AppaltiConcorrenzaIndicatore => row !== null);
+  const domande = (Array.isArray(raw.domande) ? raw.domande : [])
+    .map(parseDomanda)
+    .filter((row): row is AppaltiConcorrenzaDomanda => row !== null)
+    .sort((a, b) => a.ordine - b.ordine);
+  if (fonti.length === 0 || indicatori.length === 0 || domande.length === 0) {
+    throw new AppaltiConcorrenzaUnavailableError();
+  }
+  return { fonti, indicatori, domande };
+}
+
+function databaseConfigured(): boolean {
+  try {
+    databaseConnectionUrl();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function readDatabase(): Promise<RawBundle> {
+  const sql = database();
+  return sql.begin("read only", async (tx) => {
+    await tx`set local statement_timeout = '12s'`;
+    await tx`set local lock_timeout = '2s'`;
+    const fonti = await tx`select * from dvns_appalti_concorrenza.fonti order by id limit 50`;
+    const indicatori =
+      await tx`select fonte_id, indicatore, periodo, dimensione, categoria, sottocategoria, valore, unita, n_base, nota
+        from dvns_appalti_concorrenza.indicatori order by id limit ${MAX_INDICATORI}`;
+    const domande = await tx`select * from dvns_appalti_concorrenza.domande_ricerca order by ordine limit 20`;
+    return { fonti: [...fonti], indicatori: [...indicatori], domande: [...domande] };
+  });
+}
+
+async function readFixture(dir: string): Promise<RawBundle> {
+  const read = async (name: string) => JSON.parse(await readFile(join(dir, name), "utf8")) as unknown;
+  return {
+    fonti: await read("fonti.json"),
+    indicatori: await read("indicatori.json"),
+    domande: await read("domande_ricerca.json"),
+  };
+}
+
+async function resolve(): Promise<AppaltiConcorrenzaData> {
+  const fixture = process.env.VERCEL ? undefined : process.env.DVNS_APPALTI_CONCORRENZA_FIXTURE_DIR;
+  let raw: RawBundle;
+  try {
+    if (databaseConfigured()) raw = await readDatabase();
+    else if (fixture) raw = await readFixture(fixture);
+    else throw new AppaltiConcorrenzaUnavailableError();
+  } catch (error) {
+    if (!(error instanceof AppaltiConcorrenzaUnavailableError)) {
+      console.error(
+        "appalti-concorrenza: lettura non riuscita",
+        error instanceof Error ? error.message : error,
+      );
+    }
+    throw new AppaltiConcorrenzaUnavailableError();
+  }
+  return assemble(raw);
+}
+
+let cached: { data: AppaltiConcorrenzaData; at: number } | undefined;
+let inflight: Promise<AppaltiConcorrenzaData> | undefined;
+
+export function loadAppaltiConcorrenza(now = Date.now()): Promise<AppaltiConcorrenzaData> {
+  if (cached && now - cached.at < CACHE_TTL_MS) return Promise.resolve(cached.data);
+  inflight ??= resolve()
+    .then((data) => {
+      cached = { data, at: Date.now() };
+      return data;
+    })
+    .catch((error: unknown) => {
+      if (cached) return cached.data;
+      throw error;
+    })
+    .finally(() => {
+      inflight = undefined;
+    });
+  return inflight;
+}
+
+/** Safe loader for pages: never throws; returns null when data cannot be read. */
+export async function tryLoadAppaltiConcorrenza(): Promise<AppaltiConcorrenzaData | null> {
+  try {
+    return await loadAppaltiConcorrenza();
+  } catch {
+    return null;
+  }
+}

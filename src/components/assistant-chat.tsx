@@ -30,7 +30,7 @@ const EXAMPLES = [
   { label: "Confronta due anni", source: "SIOPE", detail: "Variazione tra annualità complete", command: "confronta", icon: "chart-line", prompt: "Come sono cambiati i pagamenti dei Comuni tra il 2024 e il 2025?" },
 ] as const;
 const MAX_TURNS = 12;
-/** Safety net only: the server owns the request budget. The orchestrator will align this to the server's final value. */
+/** Safety net only: the server owns the budget (AI_REQUEST_TIMEOUT_MS = 80 s per turn); this leaves room for the refund and release calls. */
 const CLIENT_STREAM_DEADLINE_MS = 100_000;
 /** `free_busy` auto-retry: at most three waits, all inside a ten-second budget. */
 const FREE_BUSY_MAX_RETRIES = 3;

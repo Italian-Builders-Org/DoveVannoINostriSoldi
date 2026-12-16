@@ -1,6 +1,5 @@
 "use client";
 
-import { BrandMark } from "@/components/brand-mark";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons";
 import { AI_MAX_HISTORY_CHARS, AI_MAX_HISTORY_MESSAGES, AI_MAX_PROMPT_CHARS, AI_PROVIDERS, type AiAnswer, type AiConnection, type AiFailure, type AiMessage, type AiResponse } from "@/lib/assistant/byok-contracts";
@@ -140,7 +139,7 @@ const ConversationTurn = memo(function ConversationTurn({
       </div>
       <div className={styles.assistantMessage} data-assistant-reply aria-live={loading && !turn.response ? "off" : "polite"} aria-busy={!turn.response && !turn.stopped}>
         {/* The mark says who answers; the status beside it says what was done. No label repeats either. */}
-        <div className={styles.replyIdentity}><BrandMark className={styles.replyMark} size={24} /><span className={styles.srOnly}>DVNS:</span>
+        <div className={styles.replyIdentity}><span className={styles.srOnly}>DVNS:</span>
           <AssistantActivity activities={activities} active={loading && !turn.response && !turn.stopped} stopped={turn.stopped || turn.response?.ok === false} startedAt={turn.startedAt} finishedAt={turn.finishedAt} /></div>
         {turn.contextReduced ? <p className={styles.contextNotice}>I nuovi allegati superano il limite del contesto: i file dei messaggi più vecchi non sono inclusi in questa risposta. Per confrontarli, riallega insieme i file utili (massimo 3).</p> : null}
         {/* Partial text is never thrown away: after an error it stays on screen above the error block. */}
@@ -150,7 +149,7 @@ const ConversationTurn = memo(function ConversationTurn({
             : turn.partial ? (turn.stopped ? <p className={styles.status}>Risposta interrotta.</p> : null)
               : turn.waiting ? <p className={styles.status}>Attendo la chiusura della richiesta precedente…</p>
                 : hasRunningActivity ? null
-                  : <p className={styles.status}>{turn.stopped ? "Ricerca interrotta." : <><span className={styles.workingDot} />Preparo la ricerca…</>}</p>}
+                  : <p className={styles.status}>{turn.stopped ? "Ricerca interrotta." : <span className={styles.working}>Preparo la ricerca…</span>}</p>}
         {loading && !turn.response && !turn.stopped && !turn.partial && !turn.waiting ? <WaitHint startedAt={turn.startedAt} /> : null}
         {turn.response?.ok || turn.stopped ? <div className={styles.messageActions}>
           {turn.response?.ok ? <button type="button" aria-label="Copia risposta" title={copiedKind === "assistant" ? "Copiato" : "Copia risposta"} onClick={() => { if (turn.response?.ok) onCopy(copyableAnswer(turn.response), `assistant-${turn.id}`); }}><Icon name={copiedKind === "assistant" ? "check" : "copy"} size={17} aria-hidden="true" /></button> : null}

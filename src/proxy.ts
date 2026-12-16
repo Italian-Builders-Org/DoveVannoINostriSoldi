@@ -179,6 +179,9 @@ function snapshotPath(request: NextRequest, path: string): string | null {
     const code = query.get("ente")!;
     return code.length <= 40 && IPA_CODE.test(code) ? `${SNAPSHOT_PREFIX}comuni/confronta/${code}` : null;
   }
+  if (path === "/comuni/confronta" && semantic.length === 0) {
+    return `${SNAPSHOT_PREFIX}comuni/confronta`;
+  }
   return null;
 }
 
@@ -201,7 +204,8 @@ export function proxy(request: NextRequest) {
       }
     }
     if (parts[0] === "comuni" && !destination.searchParams.has("ente")) {
-      destination.searchParams.set("ente", parts[1] === "confronta" ? parts[2]! : parts[1]!);
+      const ente = parts[1] === "confronta" ? parts[2] : parts[1];
+      if (ente) destination.searchParams.set("ente", ente);
     }
     const publicRequest = new NextRequest(destination, { method: request.method, headers: request.headers });
     // Next's on-demand renderer requests this path again. Redirecting a default

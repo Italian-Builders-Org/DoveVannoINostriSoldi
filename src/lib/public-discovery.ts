@@ -167,6 +167,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
 /** Public pages that crawlers may visit but must not index. */
 export const PUBLIC_NOINDEX_PATHS = [
   "/cerca",
+  "/snapshot-pages/comuni/confronta",
   "/snapshot-pages/personale-pa/conto-annuale",
   // Unbounded combinations of Comuni and filters: crawlable, never indexed.
   "/comuni/confronta",

@@ -40,8 +40,18 @@ test('free planning recovers a truncated tool-call response and keeps the raised
   assert.equal(calls[1].max_tokens, 4096);
 });
 
+test('free planning recovers once on primary model auth errors with the reserve model', async () => {
+  for (const status of [401, 403]) {
+    const calls = [];
+    const result = await executeByokChat(freeConnection, messages, { signal: new AbortController().signal, regoloFallback: true, deadlines,
+      fetcher: async (url, init) => { calls.push(JSON.parse(init.body)); return calls.length === 1 ? new Response(null, { status }) : planReply(); } });
+    assert.deepEqual(calls.map(call => call.model), [FREE_MODEL, FREE_RESERVE_MODEL]);
+    assert.equal(result.model, FREE_RESERVE_MODEL);
+  }
+});
+
 test('planning on definitive HTTP errors never enters the reserve', async () => {
-  for (const status of [401, 402, 403, 429]) {
+  for (const status of [402, 429]) {
     let calls = 0;
     await assert.rejects(executeByokChat(freeConnection, messages, { signal: new AbortController().signal, regoloFallback: true, deadlines,
       fetcher: async () => { calls++; return new Response(null, { status }); } }), AiProviderError);

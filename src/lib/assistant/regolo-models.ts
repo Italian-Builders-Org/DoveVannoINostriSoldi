@@ -1,5 +1,6 @@
 import { AI_MAX_OUTPUT_TOKENS } from "@/lib/assistant/byok-contracts";
 import { FREE_MODEL } from "@/lib/assistant/free-contracts";
+import { DEFAULT_FREE_RESERVE_MODEL, readAssistantModelEnv } from "@/lib/assistant/model-env";
 
 /** Reasoning effort sent to Regolo; "default" omits `reasoning_effort` and keeps the provider default. */
 export type RegoloReasoningEffort = "none" | "low" | "high" | "default";
@@ -20,7 +21,7 @@ export type RegoloModelProfile = {
 };
 
 /** Reserve model for the free tier: entered on slowness, errors and interrupted streams. */
-export const FREE_RESERVE_MODEL = "glm5.3";
+export const FREE_RESERVE_MODEL = readAssistantModelEnv("ASSISTANT_FREE_FALLBACK_MODEL", DEFAULT_FREE_RESERVE_MODEL);
 
 // Profiles from the Regolo measurements of 16 dic 2026, real planning prompt (~9,500 input tokens):
 // - deepseek-v4.1-flash: plan default 3,8-4,1 s with correct plans (with "none" it sometimes sends

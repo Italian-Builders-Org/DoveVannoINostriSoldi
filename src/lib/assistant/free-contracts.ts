@@ -1,7 +1,10 @@
+import { DEFAULT_FREE_MODEL, readAssistantModelEnv } from "@/lib/assistant/model-env";
+
 /** Public configuration only. Credentials and quota decisions stay on the server. */
 export const FREE_DAILY_QUESTIONS = 10;
-/** The free tier runs on the model the client sends; per-phase tuning lives in regolo-models. */
-export const FREE_MODEL = "deepseek-v4.1-flash";
+export { DEFAULT_FREE_MODEL };
+/** Server env `ASSISTANT_FREE_MODEL`; the free API always executes on this id. */
+export const FREE_MODEL = readAssistantModelEnv("ASSISTANT_FREE_MODEL", DEFAULT_FREE_MODEL);
 export type FreeQuota = { available: boolean; remaining: number; resetAt: string };
 export function isFreeQuota(value: unknown): value is FreeQuota {
   if (!value || typeof value !== "object") return false;

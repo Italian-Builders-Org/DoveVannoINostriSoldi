@@ -4,7 +4,7 @@ import { AiProviderError } from "@/lib/assistant/provider-client";
 /** Codes for which entering the reserve model is worth another shared-account call. */
 export function recoverableProviderError(error: unknown): boolean {
   return error instanceof AiProviderError
-    ? ["model", "provider", "response"].includes(error.code)
+    ? ["model", "provider", "response", "authentication"].includes(error.code)
     : error instanceof TypeError;
 }
 

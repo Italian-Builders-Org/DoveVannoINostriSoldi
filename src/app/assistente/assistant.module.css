@@ -130,7 +130,10 @@
 .assistantMessage { min-width: 0; font-size: 15px; line-height: 1.65; }
 .replyIdentity { display: flex; align-items: center; gap: 9px; margin-bottom: 16px; font-size: 13px; font-weight: 400; }
 .status { display: flex; align-items: center; gap: 9px; color: var(--assistant-muted); }
-.working { background: linear-gradient(100deg, var(--assistant-muted) 20%, var(--assistant-ink) 45%, var(--assistant-muted) 70%); background-size: 240% 100%; background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: activityShimmer 2.2s steps(30) infinite; }
+/* A slow breathing pulse on solid text: it says "still working" without a gradient, and only
+   touches opacity, so it stays on the compositor. */
+.working { animation: workingPulse 2.2s ease-in-out infinite; }
+@keyframes workingPulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 .page[data-conversation="true"] .composerArea { padding-top: 16px; }
 .page[data-conversation="true"] .inputSurface textarea { min-height: 58px; font-size: 15px; }
 .page[data-conversation="true"] .composerHint { margin-top: 9px; }
@@ -463,7 +466,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .attachment, .attachmentRemove, .attachmentRing path, .attachmentPercent, .activityBody, .activityRow { transition: none; }
-  .activityRow[data-running="true"] .activityLabel, .working { animation: none; background: none; -webkit-text-fill-color: currentColor; }
+  .activityRow[data-running="true"] .activityLabel { animation: none; background: none; -webkit-text-fill-color: currentColor; }
+  .working { animation: none; }
 }
 
 /* As wide as its columns need (at least 480px), never stretched: two columns do not span 720px. */
@@ -486,7 +490,7 @@
 
 /* A discreet error block: one human sentence, the refund note when the question was returned, and
    a plain text retry. It sits where the answer would be, so the partial text above it stays read. */
-.errorBlock { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; border: 1px solid var(--assistant-stroke); border-left: 3px solid var(--color-warning); border-radius: var(--assistant-radius-control); color: var(--assistant-ink); background: var(--assistant-surface); font-size: 13px; line-height: 1.6; }
+.errorBlock { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--color-warning) 38%, var(--assistant-stroke)); border-radius: var(--assistant-radius-control); color: var(--assistant-ink); background: color-mix(in srgb, var(--color-warning) 8%, var(--assistant-panel)); font-size: 13px; line-height: 1.6; }
 /* Icon and text stay top-aligned to each other; the pair centres on the retry button. */
 .errorBody { display: flex; flex: 1; align-items: flex-start; gap: 10px; min-width: 0; }
 .errorBody > svg { flex: none; margin-top: 3px; color: var(--color-warning); }

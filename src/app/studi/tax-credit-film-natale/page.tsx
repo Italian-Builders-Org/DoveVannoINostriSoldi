@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { beneficiaries, KIND_LABEL, ranking, type Kind, type TaxCreditNataleSnapshot } from "@/lib/tax-credit-natale";
 import { loadTaxCreditNatale, TaxCreditNataleUnavailableError } from "@/lib/tax-credit-natale-store";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import styles from "./tax-credit-natale.module.css";
@@ -324,6 +325,7 @@ export default async function TaxCreditNataleStudy() {
         </ul>
         <p className={styles.note}>Ogni file è stato scaricato e controllato con la sua impronta SHA-256: se il Ministero lo cambia, i numeri non vengono pubblicati finché non li ricontrolliamo.</p>
       </section>
+      <StudyNewsletterCta />
     </main>
   );
 }

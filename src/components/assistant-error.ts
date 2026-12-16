@@ -19,23 +19,3 @@ export function failureRetryAfterMs(value: AiResponse, retryAfterHeader: string 
   }
   return null;
 }
-
-// The client owns the wording users read: one specific sentence per code, never the provider's
-// upstream text. Codes without an entry (authentication, credits, model, ...) keep the server's
-// own already-specific message instead of a generic fallback.
-const FAILURE_MESSAGES: Record<string, string> = {
-  timeout: "La risposta ha impiegato troppo tempo. Riprova.",
-  provider: "Il servizio AI non è raggiungibile in questo momento. Riprova tra poco.",
-  interrupted: "La risposta si è interrotta.",
-  free_busy: "C'è già una richiesta in corso. Attendi qualche secondo e riprova.",
-  free_limit: "Hai esaurito le domande gratuite di oggi. Collega la tua chiave o riprova domani.",
-  empty_prompt: "Scrivi una domanda prima di inviare.",
-  // Network drop with no server response: the client itself produced this failure.
-  data_unavailable: "Non riesco a raggiungere il servizio. Riprova tra poco.",
-  busy: "L'assistente è momentaneamente occupato. Riprova tra poco.",
-  rate_limit: "Troppe richieste. Riprova tra poco.",
-};
-
-export function failureMessage(failure: AiFailure): string {
-  return FAILURE_MESSAGES[failure.code] ?? failure.message;
-}

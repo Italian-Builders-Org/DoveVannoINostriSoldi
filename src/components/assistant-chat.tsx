@@ -5,7 +5,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { Icon } from "@/components/icons";
 import { AI_MAX_HISTORY_CHARS, AI_MAX_HISTORY_MESSAGES, AI_MAX_PROMPT_CHARS, AI_PROVIDERS, type AiAnswer, type AiConnection, type AiFailure, type AiMessage, type AiResponse } from "@/lib/assistant/byok-contracts";
 import { FREE_MODEL } from "@/lib/assistant/free-contracts";
-import { failureMessage, failureQuotaRefunded, failureRetryAfterMs } from "@/components/assistant-error";
+import { failureQuotaRefunded, failureRetryAfterMs } from "@/components/assistant-error";
 import { useAssistantQuota } from "@/components/use-assistant-quota";
 import { AssistantFreeConsent } from "@/components/assistant-free-consent";
 import { AssistantProviderSettings } from "@/components/assistant-provider-settings";
@@ -59,7 +59,8 @@ function AssistantErrorBlock({ failure, disabled, onRetry }: { failure: AiFailur
   return <div className={styles.errorBlock} role="status" data-assistant-error>
     <Icon name="info" size={16} strokeWidth={1.8} aria-hidden="true" />
     <div>
-      <p>{failureMessage(failure)}</p>
+      {/* The server owns the wording: it knows the mode (free or personal key) and the precise cause. */}
+      <p>{failure.message}</p>
       {failureQuotaRefunded(failure) ? <p className={styles.errorRefund}>Questa domanda non è stata conteggiata.</p> : null}
     </div>
     <button type="button" className={styles.errorRetry} disabled={disabled} onClick={onRetry}>Riprova</button>

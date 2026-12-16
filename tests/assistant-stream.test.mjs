@@ -85,17 +85,9 @@ test('browser protocol delivers the partial text and then the failure without di
   assert.deepEqual(value,failure);
 });
 
-test('client failure copy is specific per code and reads optional refund and retry fields defensively',async()=>{
-  const {failureMessage,failureQuotaRefunded,failureRetryAfterMs}=await import('../src/components/assistant-error.ts');
+test('client reads the optional refund and retry fields of a failure defensively',async()=>{
+  const {failureQuotaRefunded,failureRetryAfterMs}=await import('../src/components/assistant-error.ts');
   const failure=extra=>({ok:false,kind:'ai_error',code:'timeout',message:'gomma',...extra});
-  assert.match(failureMessage(failure({code:'timeout'})),/tempo/);
-  assert.match(failureMessage(failure({code:'provider'})),/raggiungere|servizio/);
-  assert.match(failureMessage(failure({code:'interrupted'})),/interrotta/);
-  assert.match(failureMessage(failure({code:'free_busy'})),/richiesta in corso/);
-  assert.match(failureMessage(failure({code:'free_limit'})),/domande gratuite/);
-  assert.match(failureMessage(failure({code:'empty_prompt'})),/Scrivi una domanda/);
-  assert.match(failureMessage(failure({code:'data_unavailable'})),/raggiungere il servizio/);
-  assert.equal(failureMessage({ok:false,kind:'ai_error',code:'authentication',message:'Chiave non valida.'}),'Chiave non valida.','unknown codes keep the server message');
   assert.equal(failureQuotaRefunded(failure({quotaRefunded:true})),true);
   assert.equal(failureQuotaRefunded(failure({})),false);
   assert.equal(failureRetryAfterMs(failure({code:'free_busy',retryAfterMs:1500}),null),1500);

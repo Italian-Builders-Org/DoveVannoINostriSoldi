@@ -5,7 +5,6 @@ const { executeByokChat } = await import('../src/lib/assistant/byok-engine.ts');
 const { AiProviderError, AiTurnError } = await import('../src/lib/assistant/provider-client.ts');
 const { FREE_MODEL } = await import('../src/lib/assistant/free-contracts.ts');
 const { FREE_RESERVE_MODEL } = await import('../src/lib/assistant/regolo-models.ts');
-const { AI_CHAT_DEADLINES } = await import('../src/lib/assistant/byok-engine.ts');
 
 const freeConnection = { provider: 'regolo', model: FREE_MODEL, apiKey: 'test-only-shared-regolo-key' };
 const personalConnection = { provider: 'openai', model: 'gpt-4.1-mini', apiKey: 'test-only-personal-key-123' };
@@ -14,9 +13,7 @@ const messages = [{ role: 'user', content: 'Quali dati avete?' }];
 const withFile = [{ role: 'user', content: 'Leggi il file', attachments: [{ kind: 'text', name: 'note.txt', mime: 'text/plain', text: 'Dati di prova', note: '' }] }];
 const deadlines = { planningTimeoutMs: 1000, planningHedgeMs: 10_000, firstTokenTimeoutMs: 1000, firstTokenHedgeMs: 10_000, idleTimeoutMs: 10_000 };
 const planReply = (clarification = 'Quale anno?') => Response.json({ choices: [{ finish_reason: 'tool_calls', message: { tool_calls: [{ function: { name: 'query_dvns', arguments: JSON.stringify({ queries: [], clarification }) } }] } }] });
-const sse = (frames) => new Response(new ReadableStream({ start(c) { for (const frame of frames) c.enqueue(frame); c.close(); }, cancel() {} }), { headers: { 'content-type': 'text/event-stream' } });
 const content = (text) => new TextEncoder().encode(`data: ${JSON.stringify({ choices: [{ delta: { content: text }, finish_reason: null }] })}\n\n`);
-const broken = (frames, delayMs) => new Response(new ReadableStream({ start(c) { for (const frame of frames) c.enqueue(frame); setTimeout(() => c.error(new Error('upstream reset')), delayMs); }, cancel() {} }), { headers: { 'content-type': 'text/event-stream' } });
 const terminal = new TextEncoder().encode(`data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: 'stop' }] })}\n\ndata: [DONE]\n\n`);
 
 test('free planning recovers once on recoverable provider errors with the reserve model', async () => {
@@ -161,8 +158,6 @@ test('personal mode closes as interrupted when its stream dies mid-text', async 
 test('a free answer whose planning was recovered still starts from the primary model', async () => {
   const file = { kind: 'text', name: 'note.txt', mime: 'text/plain', text: 'Dati di prova', note: '' };
   const calls = [];
-  const terminal = new TextEncoder().encode(`data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: 'stop' }] })}\n\ndata: [DONE]\n\n`);
-  const frames = (text) => new TextEncoder().encode(`data: ${JSON.stringify({ choices: [{ delta: { content: text }, finish_reason: null }] })}\n\n`);
   const result = await executeByokChat(freeConnection, [{ role: 'user', content: 'Leggi', attachments: [file] }], {
     signal: new AbortController().signal, regoloFallback: true, deadlines,
     fetcher: async (url, init) => {

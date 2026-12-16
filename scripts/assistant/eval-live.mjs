@@ -166,7 +166,7 @@ function dryRunQueryDataset(query) {
 /** Regolo-shaped simulated provider: one planning tool call, then one SSE answer. */
 function dryRunFetcher() {
   const state = { calls: 0 };
-  state.fetch = async (_url, init) => {
+  state.fetch = async () => {
     state.calls += 1;
     if (state.calls === 1) {
       return Response.json({ choices: [{ finish_reason: "tool_calls", message: { tool_calls: [

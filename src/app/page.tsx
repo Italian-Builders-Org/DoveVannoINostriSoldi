@@ -16,7 +16,7 @@ import {
 } from "@/lib/siope-snapshot";
 import { SiteDirectory } from "@/components/site-directory";
 import { HOME_ASSISTANT_EXAMPLES, HOME_QUESTION_MAX, assistantHref } from "@/lib/assistant-home";
-import { CHATGPT_PLUGIN_URL } from "@/lib/site";
+import { CHATGPT_PLUGIN_URL, CLAUDE_PLUGIN_URL } from "@/lib/site";
 import { IMMERSIVE_MAPS } from "@/lib/immersive-maps";
 import { HomeStudiesRail } from "@/components/home-studies-rail";
 import { HOME_STUDIES } from "@/lib/home-studies";
@@ -126,9 +126,14 @@ export default async function HomePage({
             </ul>
             <div className={styles.askFoot}>
               <p>Assistente AI · risposte con le fonti del sito · 10 domande gratuite al giorno</p>
-              <a className={styles.askChatgpt} href={CHATGPT_PLUGIN_URL} target="_blank" rel="noopener noreferrer" aria-label="Usa DVNS su ChatGPT (nuova scheda)">
-                <BrandIcon name="chatgpt" size={15} /><span className="link-external">Usa DVNS anche su ChatGPT</span>
-              </a>
+              <div className={styles.askApps}>
+                <a className={styles.askApp} href={CHATGPT_PLUGIN_URL} target="_blank" rel="noopener noreferrer" aria-label="Usa DVNS su ChatGPT (nuova scheda)" title="Usa DVNS su ChatGPT">
+                  <BrandIcon name="chatgpt" size={24} />
+                </a>
+                <a className={styles.askApp} href={CLAUDE_PLUGIN_URL} target="_blank" rel="noopener noreferrer" aria-label="Usa DVNS su Claude (nuova scheda)" title="Usa DVNS su Claude">
+                  <BrandIcon name="claude" size={24} />
+                </a>
+              </div>
             </div>
           </div>
         </div>

@@ -16,6 +16,8 @@ export const MOBILITA_MAP_EXPLORER_PATH = "/mappe/mobilita/explorer/index.html";
 export const PUBLIC_MCP_ENDPOINT = `${PUBLIC_SITE_URL}/api/mcp`;
 /** Public listing of the DVNS app in ChatGPT: the same MCP data, used from a ChatGPT conversation. */
 export const CHATGPT_PLUGIN_URL = "https://chatgpt.com/plugins/plugin_asdk_app_6aa2d3d35ef08191aa832313d4ca9c41";
+/** Listing of the DVNS plugin in the Claude plugin directory: the same MCP data, used from a Claude conversation. */
+export const CLAUDE_PLUGIN_URL = "https://claude.ai/customize/plugins/id/9431ee76-77a6-467c-a300-92131065930d%40anthropic-plugin-directory";
 /** DVNS newsletter on Substack: new analyses by email and the project's community. */
 export const NEWSLETTER_URL = "https://dovevannoinostrisoldi.substack.com/";
 export const BUY_ME_A_COFFEE_URL = "https://www.buymeacoffee.com/dovevannoinostrisoldi";

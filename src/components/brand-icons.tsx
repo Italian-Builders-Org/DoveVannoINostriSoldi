@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import {
   ChatGptIcon,
+  ClaudeIcon,
   GithubIcon,
   InstagramIcon,
   NewTwitterIcon,
@@ -16,6 +17,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
  */
 const BRAND_ICONS = {
   chatgpt: ChatGptIcon,
+  claude: ClaudeIcon,
   github: GithubIcon,
   threads: ThreadsIcon,
   instagram: InstagramIcon,

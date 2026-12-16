@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BrandIcon } from "@/components/brand-icons";
 import { Icon } from "@/components/icons";
-import { CHATGPT_PLUGIN_URL, CONTACT_LINKS, NEWSLETTER_URL, REPO_URL, SOCIAL_LINKS } from "@/lib/site";
+import { CHATGPT_PLUGIN_URL, CLAUDE_PLUGIN_URL, CONTACT_LINKS, NEWSLETTER_URL, REPO_URL, SOCIAL_LINKS } from "@/lib/site";
 
 export function SiteFooter() {
   return (
@@ -44,6 +44,7 @@ export function SiteFooter() {
             <Link prefetch={false} href="/termini">Termini</Link>
             <Link prefetch={false} href="/supporto">Supporto</Link>
             <a href={CHATGPT_PLUGIN_URL} target="_blank" rel="noopener noreferrer" aria-label="DVNS su ChatGPT (nuova scheda)">ChatGPT</a>
+            <a href={CLAUDE_PLUGIN_URL} target="_blank" rel="noopener noreferrer" aria-label="DVNS su Claude (nuova scheda)">Claude</a>
             <a href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub (nuova scheda)">GitHub</a>
           </nav>
         </div>

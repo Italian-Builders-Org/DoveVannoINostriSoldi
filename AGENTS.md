@@ -128,3 +128,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   filtri, errori temporanei, corruzione e host alternativi prima di una PR.
 - Fluid Active CPU è consumo delle richieste: macchina di build e rimozione di
   deployment non sono rimedi a rendering e aggregazioni ripetuti.
+
+## Dati su Supabase
+
+- Ogni issue o PR che aggiunge o aggiorna dati deve caricarli anche su Supabase:
+  tutti i dati del lavoro, non solo quelli mostrati dalla pagina. Prima della
+  consegna verifica il caricamento con una query (righe, periodo, provenienza)
+  e riportane l'esito; un lavoro con dati solo nel repository non è concluso.

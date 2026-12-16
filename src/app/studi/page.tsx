@@ -176,6 +176,16 @@ export default function StudiesPage() {
             "Prestiti dello Stato, Invitalia, garanzie, cassa integrazione e bonifiche dal 2012 al 2026: ogni importo con la legge e il documento ufficiale, con i soldi versati separati da quelli solo stanziati.",
           cta: "Leggi lo studio",
         },
+        {
+          id: "tax-credit-film-natale",
+          kind: "Studio",
+          topic: "Cinema e audiovisivo",
+          title: "Tax credit ai film di Natale: quanto ha riconosciuto lo Stato dal 2014 al 2024",
+          href: "/studi/tax-credit-film-natale",
+          summary:
+            "Film, serie TV e opere per lo streaming con il Natale nel titolo: credito d'imposta riconosciuto anno per anno negli elenchi ufficiali del Ministero della Cultura, chi l'ha ricevuto e le nuove aliquote del 2026.",
+          cta: "Leggi lo studio",
+        },
       ],
     },
     {

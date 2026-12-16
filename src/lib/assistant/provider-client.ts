@@ -1,4 +1,4 @@
-import { readProviderStream } from "@/lib/assistant/provider-stream";
+import { ProviderStreamIncomplete, readProviderStream } from "@/lib/assistant/provider-stream";
 import { AI_MAX_OUTPUT_TOKENS, AI_MAX_PROVIDER_RESPONSE_BYTES, AI_MAX_TEXT_CHARS, type AiConnection, type AiMessage } from "@/lib/assistant/byok-contracts";
 
 // Fixed destinations only. The public route never accepts an endpoint or request headers.
@@ -135,7 +135,14 @@ export async function completeProviderText(
   }
   if (!options.json && !options.toolSchema && options.onDelta) {
     try { return await readProviderStream(response, connection, options.signal, options.onDelta); }
-    catch { options.signal.throwIfAborted(); throw new AiProviderError("response"); }
+    catch (error) {
+      if (error instanceof ProviderStreamIncomplete && error.partialText.trim()) {
+        options.signal.throwIfAborted();
+        throw error;
+      }
+      options.signal.throwIfAborted();
+      throw new AiProviderError("response");
+    }
   }
   const payload = record(await boundedJson(response, options.signal));
   let text: string;

@@ -13,7 +13,7 @@ for (const status of [500, 503, 404, "incomplete"]) {
     const calls = [];
     const result = await executeByokChat(connection, messages, { signal, regoloFallback: true, fetcher: async (url, init) => {
       assert.equal(url, 'https://api.regolo.ai/v1/chat/completions');
-      assert.equal(init.signal, signal);
+      assert.equal(init.signal.aborted, signal.aborted);
       assert.equal(init.headers.Authorization, `Bearer ${connection.apiKey}`);
       calls.push(JSON.parse(init.body));
       if (calls.length > 1) return plan();
@@ -53,19 +53,25 @@ test('abort never starts a fallback', async () => {
   assert.equal(calls, 1);
 });
 
-test('partial answer is not replaced with another model', async () => {
+test('partial answer is kept instead of switching model', async () => {
   let calls = 0;
   const chunks = [];
   const file = { kind: 'text', name: 'note.txt', mime: 'text/plain', text: 'Dati di prova', note: '' };
-  await assert.rejects(executeByokChat(connection, [{ role: 'user', content: 'Leggi', attachments: [file] }], {
+  const attachmentPlan = () => Response.json({
+    choices: [{ finish_reason: 'tool_calls', message: { tool_calls: [{ function: { name: 'query_dvns', arguments: JSON.stringify({ queries: [], clarification: '' }) } }] } }],
+  });
+  const result = await executeByokChat(connection, [{ role: 'user', content: 'Leggi', attachments: [file] }], {
     signal: new AbortController().signal, regoloFallback: true, onDelta: text => chunks.push(text),
     fetcher: async () => {
       calls++;
-      if (calls === 1) return plan();
-      return new Response(`data: ${JSON.stringify({ choices: [{ delta: { content: 'Risposta parziale '.repeat(10) }, finish_reason: null }] })}\n\n`, { headers: { 'content-type': 'text/event-stream' } });
+      if (calls === 1) return attachmentPlan();
+      return new Response(`data: ${JSON.stringify({ choices: [{ delta: { content: 'Risposta parziale '.repeat(6) }, finish_reason: null }] })}\n\n`, { headers: { 'content-type': 'text/event-stream' } });
     },
-  }));
+  });
   assert.equal(calls, 2);
+  assert.equal(result.model, FREE_MODEL);
+  assert.ok(result.text.includes('Risposta parziale'));
+  assert.match(result.text, /interrotta dal provider/i);
   assert.ok(chunks.join('').length > 0);
 });
 

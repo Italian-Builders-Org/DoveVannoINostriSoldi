@@ -1,0 +1,27 @@
+-- Release a lease and restore credit when a reserved turn fails (timeout, provider error).
+-- Safe to re-apply: replaces the function and re-applies grants only.
+create or replace function public.assistant_quota_refund(
+  p_scope text, p_day date, p_browser text, p_network text, p_lease text
+) returns boolean
+language plpgsql security invoker set search_path = '' set lock_timeout = '1500ms'
+as $$
+begin
+  if p_scope is null or p_scope not in ('local', 'preview', 'production')
+     or p_day is null or p_browser is null or p_browser !~ '^[a-f0-9]{64}$'
+     or p_network is null or p_network !~ '^[a-f0-9]{64}$'
+     or p_lease is null or p_lease !~ '^[a-f0-9]{32}$' then
+    raise exception 'Invalid quota request' using errcode = '22023';
+  end if;
+  update assistant_private.quota set
+    used = greatest(used - 1, 0), lease = null, lease_until = null
+    where scope = p_scope and quota_day = p_day and kind = 'network'
+      and subject = p_network and lease = p_lease;
+  update assistant_private.quota set
+    used = greatest(used - 1, 0), lease = null, lease_until = null
+    where scope = p_scope and quota_day = p_day and kind = 'browser'
+      and subject = p_browser and lease = p_lease;
+  return true;
+end;
+$$;
+revoke all on function public.assistant_quota_refund(text, date, text, text, text) from public, anon, authenticated;
+grant execute on function public.assistant_quota_refund(text, date, text, text, text) to service_role;

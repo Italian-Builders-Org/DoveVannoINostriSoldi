@@ -300,8 +300,11 @@ limit del provider, annullamenti e stream già parziali non avviano il fallback.
 personale resta senza retry automatici di DVNS. Le richieste gratuite inviano
 `disable_fallbacks: true` per evitare le sostituzioni trasparenti di modello documentate
 [da Regolo](https://docs.regolo.ai/models/features/fallbacks/).
-Errori del provider, interruzioni e rigenerazioni
-non restituiscono il credito: anche una risposta interrotta può aver consumato token.
+Timeout, errori del provider prima di una risposta completata e domande
+malformate non consumano il credito giornaliero; il lock in corso viene rilasciato
+subito. Una risposta completata (anche se interrotta dal provider ma mostrata in chat)
+conferma la prenotazione. Rigenerazioni e invii interrotti dall’utente non rimborsano
+un turno già completato.
 Richieste malformate e immagini non supportate non consumano crediti.
 Non è previsto un tetto economico globale. Restano i limiti tecnici di dimensione,
 tempo, frequenza e concorrenza.

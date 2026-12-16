@@ -1,5 +1,13 @@
 import { AI_MAX_PROVIDER_RESPONSE_BYTES, AI_MAX_TEXT_CHARS, type AiConnection } from "@/lib/assistant/byok-contracts";
 
+export class ProviderStreamIncomplete extends Error {
+  readonly partialText: string;
+  constructor(partialText: string) {
+    super("stream_incomplete");
+    this.partialText = partialText;
+  }
+}
+
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 }
@@ -72,10 +80,14 @@ export async function readProviderStream(response: Response, connection: AiConne
         else if (line.startsWith("data:")) eventData.push(line.slice(5).replace(/^ /u, ""));
       }
     }
-    // A missing terminal event is a truncated response, even if a few words arrived.
-    if (buffer.trim() || eventData.length || !complete || !stopped || !text.trim()) throw new Error("stream_incomplete");
+    const redacted = text.replaceAll(connection.apiKey, "[chiave rimossa]");
+  // A missing terminal event is truncated; keep partial text for the UI when something was already streamed.
+    if (buffer.trim() || eventData.length || !complete || !stopped || !redacted.trim()) {
+      if (redacted.trim()) throw new ProviderStreamIncomplete(redacted.trim());
+      throw new Error("stream_incomplete");
+    }
     emit(true);
-    return text.replaceAll(connection.apiKey, "[chiave rimossa]").trim();
+    return redacted.trim();
   } finally {
     signal.removeEventListener("abort", cancel);
     await reader.cancel().catch(() => undefined);

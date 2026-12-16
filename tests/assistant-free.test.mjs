@@ -20,6 +20,7 @@ function store(t){const counts=new Map(),locks=new Map(),commands=[];let provide
    const a=[args.p_scope,args.p_day,'browser',args.p_browser].join(':'),b=[args.p_scope,args.p_day,'network',args.p_network].join(':');
    const lease=args.p_lease;
    if(String(url).endsWith('/assistant_quota_release')){for(const k of [a,b])if(locks.get(k)===lease)locks.delete(k);return Response.json(true);}
+   if(String(url).endsWith('/assistant_quota_refund')){for(const k of [a,b]){if(locks.get(k)===lease){locks.delete(k);counts.set(k,Math.max((counts.get(k)??1)-1,0));}}return Response.json(true);}
    assert.ok(String(url).endsWith('/assistant_quota'));
    const used=Math.max(counts.get(a)??0,counts.get(b)??0);
    if(!args.p_reserve)return Response.json([1,used]);
@@ -90,8 +91,8 @@ test('quota lookup rejects foreign origin and oversized bodies before store acce
 test('free stream hides provider credentials and accounts for an accepted provider failure',async(t)=>{
  config(t);const db=store(t),ip='192.0.2.110';const res=await status(request('',undefined,ip));const cookie=res.headers.get('set-cookie').split(';')[0];
  const original=globalThis.fetch;t.mock.method(globalThis,'fetch',async(url,init)=>String(url).includes('supabase.co')?original(url,init):Response.json({error:'test-only-server-regolo-key'},{status:401}));
- const req=request(cookie,payload,ip);req.headers.set('accept','text/event-stream');const response=await chat(req);assert.equal(response.headers.get('x-assistant-remaining'),'9');const text=await response.text();assert.match(text,/Regolo non ha completato/);assert.ok(!text.includes('test-only-server-regolo-key'));assert.equal(db.locks.size,0);
- assert.equal((await freeQuota(request(cookie,undefined,ip))).quota.remaining,9);
+ const req=request(cookie,payload,ip);req.headers.set('accept','text/event-stream'); const response=await chat(req);assert.equal(response.headers.get('x-assistant-remaining'),'9');const text=await response.text();assert.match(text,/Regolo non ha completato/);assert.ok(!text.includes('test-only-server-regolo-key'));assert.equal(db.locks.size,0);
+ assert.equal((await freeQuota(request(cookie,undefined,ip))).quota.remaining,10);
 });
 test('aborted and oversized Supabase responses fail closed and cancel the reader',async(t)=>{
  config(t);let cancelled=false;

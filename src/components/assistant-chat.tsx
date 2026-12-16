@@ -93,7 +93,7 @@ const ConversationTurn = memo(function ConversationTurn({
         {/* The mark says who answers; the status beside it says what was done. No label repeats either. */}
         <div className={styles.replyIdentity}><BrandMark className={styles.replyMark} size={24} /><span className={styles.srOnly}>DVNS:</span>
           <AssistantActivity activities={activities} active={loading && !turn.response && !turn.stopped} stopped={turn.stopped || turn.response?.ok === false} startedAt={turn.startedAt} finishedAt={turn.finishedAt} /></div>
-        {turn.contextReduced ? <p className={styles.contextNotice}>I nuovi allegati superano il limite del contesto: i file dei messaggi più vecchi non sono inclusi in questa risposta. Per confrontarli, riallega insieme i file utili (massimo 3).</p> : null}
+        {turn.contextReduced ? <p className={styles.contextNotice}>I nuovi allegati superano il limite del contesto: i file dei messaggi più vecchi non sono inclusi in questa risposta. Per confrontarli, riallega insieme i file utili (massimo {ATTACHMENT_MAX_FILES}).</p> : null}
         {turn.response ? <AssistantAiReply response={turn.response} /> : turn.partial ? <div className={styles.aiText} data-streaming={!turn.stopped}><AssistantMarkdown text={turn.partial} streaming />{turn.stopped ? <p className={styles.status}>Risposta interrotta.</p> : null}</div> : hasRunningActivity ? null : <p className={styles.status}>{turn.stopped ? "Ricerca interrotta." : <><span className={styles.workingDot} />Preparo la ricerca…</>}</p>}
         {turn.response || turn.stopped ? <div className={styles.messageActions}>
           {turn.response?.ok ? <button type="button" aria-label="Copia risposta" title={copiedKind === "assistant" ? "Copiato" : "Copia risposta"} onClick={() => { if (turn.response?.ok) onCopy(copyableAnswer(turn.response), `assistant-${turn.id}`); }}><Icon name={copiedKind === "assistant" ? "check" : "copy"} size={17} aria-hidden="true" /></button> : null}
@@ -130,6 +130,7 @@ export function AssistantChat() {
   const [editing, setEditing] = useState<{ id: number; value: string } | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [copyError, setCopyError] = useState(false);
+  const [draftError, setDraftError] = useState<string | null>(null);
   const [awayFromBottom, setAwayFromBottom] = useState(false);
   // Phones only (CSS): the page toolbar slides away while the reader scrolls down and returns on any scroll up.
   const [toolbarHidden, setToolbarHidden] = useState(false);
@@ -238,6 +239,7 @@ export function AssistantChat() {
 
   function changeDraft(value: string) {
     setDraft(value);
+    if (value.trim()) setDraftError(null);
     const token = /(?:^|\s)([@/])([^\s]*)$/u.exec(value);
     setMenu(token ? token[1] === "@" ? "sources" : "commands" : null);
     setQuery(token?.[2] ?? "");
@@ -259,7 +261,9 @@ export function AssistantChat() {
   const handleRetryOrEdit = useCallback((value: string, id: number) => { void askRef.current(value, id); }, []);
   const handleCopy = useCallback((value: string, label: string) => { void copyText(value, label); }, [copyText]);
   async function ask(value: string, retryId?: number) {
-    if ((retryId === undefined && attachments.blocked) || pending.current || !value.trim() || value.length > AI_MAX_PROMPT_CHARS || (atLimit && retryId === undefined)) return;
+    if ((retryId === undefined && attachments.blocked) || pending.current || value.length > AI_MAX_PROMPT_CHARS || (atLimit && retryId === undefined)) return;
+    if (!value.trim()) { setDraftError("Scrivi una domanda prima di inviare."); input.current?.focus(); return; }
+    setDraftError(null);
     const ai = connectionRef.current;
     if (!ai && (!free.quota?.available || free.quota.remaining === 0)) { setSettings(true); return; }
     if (!ai && !freeConsent.current) { setFreeRequest({ value, retryId }); return; }
@@ -316,6 +320,7 @@ export function AssistantChat() {
       }
       latestPartial = null;
     };
+    let streamPartial = "";
     try {
       const result = await fetch("/api/assistant/chat", {
         method: "POST", headers: { "Content-Type": "application/json", Accept: "text/event-stream", ...(ai ? { Authorization: `Bearer ${ai.apiKey}` } : {}) },
@@ -323,7 +328,16 @@ export function AssistantChat() {
         cache: "no-store", credentials: "same-origin",
       });
       if (!ai) free.readHeaders(result);
+      if (!result.ok) {
+        const payload: unknown = result.headers.get("content-type")?.includes("application/json") ? await result.json() : null;
+        if (payload && typeof payload === "object" && payload !== null && (payload as AiResponse).kind === "ai_error") {
+          setTurns((current) => current.map((turn) => turn.id === id ? { ...turn, finishedAt: Date.now(), response: payload as AiResponse } : turn));
+          return;
+        }
+        throw new Error("chat_http");
+      }
       const response = await readChatStream(result, controller.signal, (partial) => {
+        streamPartial = partial;
         if (pending.current !== controller) return;
         latestPartial = partial;
         if (!partialFrame) partialFrame = requestAnimationFrame(flushPartial);
@@ -336,14 +350,24 @@ export function AssistantChat() {
       });
       cancelPartialFrame();
       if (pending.current !== controller) return;
+      if (!response.ok && streamPartial.trim()) {
+        setTurns((current) => current.map((turn) => turn.id === id ? { ...turn, partial: streamPartial, stopped: true, finishedAt: Date.now() } : turn));
+        return;
+      }
       setTurns((current) => current.map((turn) => turn.id === id ? { ...turn, response, partial: undefined, finishedAt: Date.now() } : turn));
     } catch {
       cancelPartialFrame();
       if (pending.current !== controller) return;
-      setTurns((current) => current.map((turn) => turn.id === id ? { ...turn, finishedAt: Date.now(), response: {
-        ok: false, kind: "ai_error", code: controller.signal.aborted ? "timeout" : "data_unavailable",
-        message: controller.signal.aborted ? "La ricerca sta impiegando troppo tempo. Puoi riprovare." : "Non riesco a raggiungere il servizio. Puoi riprovare tra poco.",
-      } } : turn));
+      setTurns((current) => current.map((turn) => {
+        if (turn.id !== id) return turn;
+        if (streamPartial.trim()) {
+          return { ...turn, partial: streamPartial, stopped: true, finishedAt: Date.now() };
+        }
+        return { ...turn, finishedAt: Date.now(), response: {
+          ok: false, kind: "ai_error", code: controller.signal.aborted ? "timeout" : "data_unavailable",
+          message: controller.signal.aborted ? "La ricerca sta impiegando troppo tempo. Puoi riprovare." : "Non riesco a raggiungere il servizio. Puoi riprovare tra poco.",
+        } };
+      }));
     } finally {
       cancelPartialFrame();
       clearTimeout(deadline);
@@ -524,13 +548,14 @@ export function AssistantChat() {
             </form>
           </div>
           {attachments.error ? <p key={attachments.noticeVersion} className={styles.limitNotice} role="alert">{attachments.error}</p> : null}
+          {draftError ? <p className={styles.draftError} role="alert">{draftError}</p> : null}
           {tooLong ? <p id="assistant-prompt-limit" className={styles.draftError} role="alert">Massimo 8.000 caratteri. Rimuovine {integer(draft.length - AI_MAX_PROMPT_CHARS)} per inviare.</p> : null}
           {atLimit ? <p className={styles.draftError}>Hai raggiunto il limite di questa conversazione. Apri una nuova chat per continuare.</p> : null}
           {!hasConversation ? <div className={styles.suggestions} aria-label="Domande di esempio">
             {EXAMPLES.map((example) => <button key={example.label} type="button" onClick={() => chooseExample(example.prompt)} disabled={voice.busy}><Icon name={example.icon} size={17} strokeWidth={1.6} aria-hidden="true" /><span>{example.prompt}</span></button>)}
           </div> : null}
           {hasConversation ? null : quotaLine}
-          <p className={voice.active || (!connection && free.quota && !free.quota.available) ? styles.composerHint : styles.srOnly} id="assistant-help">{voice.active ? "Premi il microfono per terminare." : connection ? `${AI_PROVIDERS[connection.provider].label} · L’AI può commettere errori.` : free.quota?.available ? "Anche gli invii interrotti consumano una domanda." : "Le domande gratuite non sono disponibili: usa la tua chiave AI per iniziare."}</p>
+          <p className={voice.active || (!connection && free.quota && !free.quota.available) ? styles.composerHint : styles.srOnly} id="assistant-help">{voice.active ? "Premi il microfono per terminare." : connection ? `${AI_PROVIDERS[connection.provider].label} · L’AI può commettere errori.` : free.quota?.available ? "Contano solo le domande con risposta completata; timeout ed errori non consumano la quota." : "Le domande gratuite non sono disponibili: usa la tua chiave AI per iniziare."}</p>
         </div>
       </div>
 
@@ -548,7 +573,7 @@ export function AssistantChat() {
         <h2>Dati e conversazione</h2>
         <p>Usa le domande gratuite con Regolo oppure collega la tua chiave: il modello consulta i dataset del sito attraverso ricerche validate e può commettere errori. Controlla sempre periodo, fonti e limiti.</p>
         <p>La conversazione resta nella memoria di questa pagina. “Nuova chat” la svuota. La voce usa il riconoscimento locale nei browser compatibili: nessun audio viene inviato a DVNS.</p>
-        <p>Ogni invio usa una domanda gratuita, anche se lo interrompi. Digita @ o / nel campo per partire da una domanda di esempio. <a href="/privacy" target="_blank" rel="noreferrer">Informativa privacy<span className={styles.srOnly}> (nuova scheda)</span></a></p>
+        <p>La quota gratuita si consuma solo quando ricevi una risposta completata; timeout, errori del servizio e domande vuote non la riducono. Digita @ o / nel campo per partire da una domanda di esempio. <a href="/privacy" target="_blank" rel="noreferrer">Informativa privacy<span className={styles.srOnly}> (nuova scheda)</span></a></p>
       </div> : null}
     </main>
   );

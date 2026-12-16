@@ -79,27 +79,38 @@ function identity(request: Request, secret: string, create: boolean, now: number
   return { scope, day, browser, ip, cookie, resetAt };
 }
 
-// RPCs run as service_role: no browser credential, public table or fallback counter.
-async function command(config: ReturnType<typeof configuration>, operation: "assistant_quota" | "assistant_quota_release", body: Record<string, unknown>, signal: AbortSignal): Promise<unknown> {
+async function callQuotaRpc(config: ReturnType<typeof configuration>, operation: "assistant_quota" | "assistant_quota_release" | "assistant_quota_refund", body: Record<string, unknown>, signal: AbortSignal): Promise<unknown> {
   const boundedSignal = AbortSignal.any([signal, AbortSignal.timeout(2500)]);
+  boundedSignal.throwIfAborted();
+  const response = await fetch(new URL(`rest/v1/rpc/${operation}`, config.endpoint).href, { method: "POST", headers: { apikey: config.token, "Content-Type": "application/json" },
+    body: JSON.stringify(body), signal: boundedSignal, cache: "no-store", redirect: "error", credentials: "omit" });
+  if (!response.ok || !response.body) { await response.body?.cancel(); throw new Error(String(response.status)); }
+  const reader = response.body.getReader();
+  const cancel = () => { void reader.cancel().catch(() => undefined); };
+  boundedSignal.addEventListener("abort", cancel, { once: true });
+  let text = "", size = 0;
+  const decoder = new TextDecoder("utf-8", { fatal: true });
   try {
     boundedSignal.throwIfAborted();
-    const response = await fetch(new URL(`rest/v1/rpc/${operation}`, config.endpoint).href, { method: "POST", headers: { apikey: config.token, "Content-Type": "application/json" },
-      body: JSON.stringify(body), signal: boundedSignal, cache: "no-store", redirect: "error", credentials: "omit" });
-    if (!response.ok || !response.body) { await response.body?.cancel(); throw new Error(); }
-    const reader = response.body.getReader();
-    const cancel = () => { void reader.cancel().catch(() => undefined); };
-    boundedSignal.addEventListener("abort", cancel, { once: true });
-    let text = "", size = 0;
-    const decoder = new TextDecoder("utf-8", { fatal: true });
-    try {
-      boundedSignal.throwIfAborted();
-      while (true) { const next = await reader.read(); boundedSignal.throwIfAborted(); if (next.done) break; size += next.value.byteLength; if (size > 4096) throw new Error(); text += decoder.decode(next.value, { stream: true }); }
-      const payload = JSON.parse(text + decoder.decode());
-      if (!payload || Object.hasOwn(payload, "error")) throw new Error();
-      return payload;
-    } finally { boundedSignal.removeEventListener("abort", cancel); await reader.cancel().catch(() => undefined); }
-  } catch { throw new FreeQuotaError("free_unavailable"); }
+    while (true) { const next = await reader.read(); boundedSignal.throwIfAborted(); if (next.done) break; size += next.value.byteLength; if (size > 4096) throw new Error("overflow"); text += decoder.decode(next.value, { stream: true }); }
+    const payload = JSON.parse(text + decoder.decode());
+    if (!payload || Object.hasOwn(payload, "error")) throw new Error("rpc_error");
+    return payload;
+  } finally { boundedSignal.removeEventListener("abort", cancel); await reader.cancel().catch(() => undefined); }
+}
+
+// RPCs run as service_role: no browser credential, public table or fallback counter.
+async function command(config: ReturnType<typeof configuration>, operation: "assistant_quota", body: Record<string, unknown>, signal: AbortSignal): Promise<unknown> {
+  try { return await callQuotaRpc(config, operation, body, signal); }
+  catch { throw new FreeQuotaError("free_unavailable"); }
+}
+
+/** Best-effort cleanup: chat must stay available even if a newer RPC is not deployed yet. */
+async function commandOptional(config: ReturnType<typeof configuration>, operation: "assistant_quota_release" | "assistant_quota_refund", body: Record<string, unknown>, signal: AbortSignal): Promise<boolean> {
+  try {
+    await callQuotaRpc(config, operation, body, signal);
+    return true;
+  } catch { return false; }
 }
 
 export async function freeQuota(request: Request, reserve = false, now = Date.now()) {
@@ -115,15 +126,20 @@ export async function freeQuota(request: Request, reserve = false, now = Date.no
   if (result[0] === 0) throw new FreeQuotaError("free_limit");
   if (result[0] === -1 || result[0] === -2) throw new FreeQuotaError("free_busy");
   if (result[0] !== 1) throw new FreeQuotaError("free_unavailable");
-  let released = false;
+  let finalized = false;
   return {
     quota: { available: true, remaining: FREE_DAILY_QUESTIONS - result[1], resetAt: owner.resetAt } satisfies FreeQuota,
     cookie: owner.cookie, apiKey: config.apiKey,
     async release() {
-      if (!reserve || released) return;
-      released = true;
-      // Independent cancellation: clean up a disconnected caller's lease, or let its TTL expire.
-      await command(config, "assistant_quota_release", parameters, AbortSignal.timeout(2500)).catch(() => undefined);
+      if (!reserve || finalized) return;
+      finalized = true;
+      await commandOptional(config, "assistant_quota_release", parameters, AbortSignal.timeout(2500));
+    },
+    async refund() {
+      if (!reserve || finalized) return;
+      finalized = true;
+      const refunded = await commandOptional(config, "assistant_quota_refund", parameters, AbortSignal.timeout(2500));
+      if (!refunded) await commandOptional(config, "assistant_quota_release", parameters, AbortSignal.timeout(2500));
     },
   };
 }

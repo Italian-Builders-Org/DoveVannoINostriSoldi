@@ -36,6 +36,11 @@ export const AI_MAX_PROVIDER_RESPONSE_BYTES = 262_144;
 export const AI_MAX_EVIDENCE_CHARS = 24_000;
 export const AI_MAX_QUERIES = 2;
 export const AI_REQUEST_TIMEOUT_MS = 50_000;
+/** Free Regolo path: slow GLM planning switches to the fallback model for the whole turn. */
+export const AI_FREE_PLAN_PHASE_MS = 14_000;
+/** Free Regolo path: slow GLM answer generation (no delta yet) may switch before the global budget ends. */
+export const AI_FREE_ANSWER_PHASE_MS = 32_000;
+export const AI_STREAM_INTERRUPTED_NOTE = "\n\n---\n_Risposta interrotta dal provider. Il testo sopra resta leggibile; puoi rigenerare la risposta._";
 export const AI_REQUEST_MAX_BYTES = 4_000_000;
 export const AI_MODEL_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,119}$/u;
 export const AI_KEY_PATTERN = /^[\x21-\x7E]{16,512}$/u;

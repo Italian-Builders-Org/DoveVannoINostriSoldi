@@ -60,7 +60,9 @@ export async function POST(request: Request) {
     return failure("invalid_request", "Gli allegati superano i limiti disponibili. Rimuovi un file o inizia una nuova chat.");
   }
   const last = parsed.messages.at(-1)!;
-  if (last.role !== "user" || !last.content.trim() || last.content.length > AI_MAX_PROMPT_CHARS || parsed.messages.reduce((sum, message) => sum + message.content.length, 0) > AI_MAX_HISTORY_CHARS) {
+  if (last.role !== "user") return failure("invalid_request", "Configurazione o messaggi non validi. Controlla il pannello del provider.");
+  if (!last.content.trim()) return failure("invalid_request", "Scrivi una domanda prima di inviare.");
+  if (last.content.length > AI_MAX_PROMPT_CHARS || parsed.messages.reduce((sum, message) => sum + message.content.length, 0) > AI_MAX_HISTORY_CHARS) {
     return failure("invalid_request", "La conversazione supera i limiti disponibili. Inizia una nuova chat.");
   }
   if (parsed.provider === "regolo" && parsed.model === FREE_MODEL && attachments.some((file) => file.kind === "image")) {
@@ -94,7 +96,15 @@ export async function POST(request: Request) {
   }
   const connection: AiConnection = { provider: parsed.provider, model: parsed.model, apiKey: admission?.apiKey ?? credential!, reasoning: parsed.reasoning };
   const quotaHeaders: Record<string, string> = admission ? { "X-Assistant-Remaining": String(admission.quota.remaining), "X-Assistant-Reset": admission.quota.resetAt } : {};
-  const release = async () => { localRelease(); await admission?.release(); };
+  let quotaSettled = false;
+  const settleQuota = async (success: boolean) => {
+    if (quotaSettled) return;
+    quotaSettled = true;
+    localRelease();
+    if (!admission) return;
+    if (success) await admission.release();
+    else await admission.refund();
+  };
   const upstreamMessage = (code: keyof typeof providerMessages) => free ? "Regolo non ha completato la risposta gratuita. Puoi riprovare o collegare una chiave personale." : providerMessages[code];
   if (request.headers.get("accept")?.includes("text/event-stream")) {
     const disconnected = new AbortController();
@@ -105,17 +115,21 @@ export async function POST(request: Request) {
       async start(controller) {
         const send = (event: unknown) => { if (!closed && !caller.aborted) controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`)); };
         try {
-          const result = await runWithRequestBudget(caller, AI_REQUEST_TIMEOUT_MS, async (signal) => {
-            try {
-              return await executeByokChat(connection, parsed.messages, {
-                signal, regoloFallback: free, onDelta: (text) => { if (!signal.aborted) send({ type: "delta", text }); },
-                onActivity: (activity) => { if (!signal.aborted) send({ type: "activity", activity }); },
-              });
-            } finally { await release(); }
-          });
-          if (result.timedOut) send({ type: "error", response: { ok: false, kind: "ai_error", code: "timeout", message: "La risposta ha superato il tempo disponibile. Puoi riprovare." } });
-          else send({ type: "done", response: result.value });
+          const result = await runWithRequestBudget(caller, AI_REQUEST_TIMEOUT_MS, (signal) =>
+            executeByokChat(connection, parsed.messages, {
+              signal, regoloFallback: free, onDelta: (text) => { if (!signal.aborted) send({ type: "delta", text }); },
+              onActivity: (activity) => { if (!signal.aborted) send({ type: "activity", activity }); },
+            }),
+          );
+          if (result.timedOut) {
+            await settleQuota(false);
+            send({ type: "error", response: { ok: false, kind: "ai_error", code: "timeout", message: "La risposta ha superato il tempo disponibile. Puoi riprovare." } });
+          } else {
+            await settleQuota(result.value.ok);
+            send({ type: "done", response: result.value });
+          }
         } catch (error) {
+          await settleQuota(false);
           const code = error instanceof AiProviderError ? error.code : "provider";
           send({ type: "error", response: { ok: false, kind: "ai_error", code, message: upstreamMessage(code) } });
         } finally {
@@ -130,14 +144,17 @@ export async function POST(request: Request) {
     } });
   }
   try {
-    const outcome = await runWithRequestBudget(request.signal, AI_REQUEST_TIMEOUT_MS, async (signal) => {
-      // A timed-out response must not release the slot while work is still cancelling.
-      try { return await executeByokChat(connection, parsed.messages, { signal, regoloFallback: free }); }
-      finally { await release(); }
-    });
-    if (outcome.timedOut) return failure("timeout", "La risposta ha superato il tempo disponibile. Puoi riprovare.", 504);
+    const outcome = await runWithRequestBudget(request.signal, AI_REQUEST_TIMEOUT_MS, (signal) =>
+      executeByokChat(connection, parsed.messages, { signal, regoloFallback: free }),
+    );
+    if (outcome.timedOut) {
+      await settleQuota(false);
+      return failure("timeout", "La risposta ha superato il tempo disponibile. Puoi riprovare.", 504);
+    }
+    await settleQuota(outcome.value.ok);
     return jsonResponse(outcome.value, 200, quotaHeaders);
   } catch (error) {
+    await settleQuota(false);
     if (request.signal.aborted) return failure("cancelled", "Richiesta interrotta.", 499);
     if (error instanceof AiProviderError) return failure(error.code, upstreamMessage(error.code), error.code === "authentication" ? 401 : 502);
     // No exception strings, provider bodies, headers or user content enter a response or log.

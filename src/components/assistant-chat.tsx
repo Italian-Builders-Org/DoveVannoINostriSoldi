@@ -55,15 +55,19 @@ function copyableAnswer(response: AiAnswer) {
 type Turn = { id: number; prompt: string; response: AiResponse | null; attachments?: AiAttachment[]; activities?: AiActivity[]; contextReduced?: boolean; startedAt: number; finishedAt?: number; partial?: string; stopped?: boolean; waiting?: boolean };
 
 /** A discreet, one-message error block: what happened, whether the question was counted, and how to retry. */
-function AssistantErrorBlock({ failure, disabled, onRetry }: { failure: AiFailure; disabled: boolean; onRetry: () => void }) {
+// Only the latest turn offers "Riprova": on an older turn it would silently replace every later
+// message, which the explicit edit and "Rigenera" actions already do with a warning.
+function AssistantErrorBlock({ failure, disabled, onRetry }: { failure: AiFailure; disabled: boolean; onRetry?: () => void }) {
   return <div className={styles.errorBlock} role="status" data-assistant-error>
-    <Icon name="info" size={16} strokeWidth={1.8} aria-hidden="true" />
-    <div>
-      {/* The server owns the wording: it knows the mode (free or personal key) and the precise cause. */}
-      <p>{failure.message}</p>
-      {failureQuotaRefunded(failure) ? <p className={styles.errorRefund}>Questa domanda non è stata conteggiata.</p> : null}
+    <div className={styles.errorBody}>
+      <Icon name="info" size={16} strokeWidth={1.8} aria-hidden="true" />
+      <div>
+        {/* The server owns the wording: it knows the mode (free or personal key) and the precise cause. */}
+        <p>{failure.message}</p>
+        {failureQuotaRefunded(failure) ? <p className={styles.errorRefund}>Questa domanda non è stata conteggiata.</p> : null}
+      </div>
     </div>
-    <button type="button" className={styles.errorRetry} disabled={disabled} onClick={onRetry}>Riprova</button>
+    {onRetry ? <button type="button" className={styles.errorRetry} disabled={disabled} onClick={onRetry}>Riprova</button> : null}
   </div>;
 }
 
@@ -83,6 +87,7 @@ const EMPTY_ACTIVITIES: AiActivity[] = [];
 
 const ConversationTurn = memo(function ConversationTurn({
   turn,
+  isLast,
   loading,
   hasConnection,
   editingValue,
@@ -97,6 +102,7 @@ const ConversationTurn = memo(function ConversationTurn({
   onRetry,
 }: {
   turn: Turn;
+  isLast: boolean;
   loading: boolean;
   hasConnection: boolean;
   editingValue: string | null;
@@ -139,7 +145,7 @@ const ConversationTurn = memo(function ConversationTurn({
         {turn.contextReduced ? <p className={styles.contextNotice}>I nuovi allegati superano il limite del contesto: i file dei messaggi più vecchi non sono inclusi in questa risposta. Per confrontarli, riallega insieme i file utili (massimo 3).</p> : null}
         {/* Partial text is never thrown away: after an error it stays on screen above the error block. */}
         {turn.partial ? <div className={styles.aiText} data-streaming={!turn.response && !turn.stopped}><AssistantMarkdown text={turn.partial} streaming={!turn.response && !turn.stopped} /></div> : null}
-        {failure ? <AssistantErrorBlock failure={failure} disabled={loading} onRetry={() => onRetry(turn.prompt, turn.id)} />
+        {failure ? <AssistantErrorBlock failure={failure} disabled={loading} onRetry={isLast ? () => onRetry(turn.prompt, turn.id) : undefined} />
           : turn.response ? <AssistantAiReply response={turn.response} />
             : turn.partial ? (turn.stopped ? <p className={styles.status}>Risposta interrotta.</p> : null)
               : turn.waiting ? <p className={styles.status}>Attendo la chiusura della richiesta precedente…</p>
@@ -279,6 +285,16 @@ export function AssistantChat() {
     const frame = requestAnimationFrame(() => { if (followBottom.current && scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight; });
     return () => cancelAnimationFrame(frame);
   }, [turns]);
+  useEffect(() => {
+    // Content that grows on its own (the slow-wait hint, a timer-driven notice) changes no turn:
+    // keep following the bottom while the reader has not scrolled away.
+    const element = scroller.current;
+    const content = element?.firstElementChild;
+    if (!element || !content) return;
+    const observer = new ResizeObserver(() => { if (followBottom.current) element.scrollTop = element.scrollHeight; });
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, [hasConversation]);
   useEffect(() => {
     if (!menu) return;
     const outside = (event: PointerEvent) => {
@@ -519,6 +535,7 @@ export function AssistantChat() {
                 <ConversationTurn
                   key={turn.id}
                   turn={turn}
+                  isLast={index === turns.length - 1}
                   loading={loading}
                   hasConnection={Boolean(connection)}
                   editingValue={editing?.id === turn.id ? editing.value : null}

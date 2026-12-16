@@ -222,10 +222,10 @@ try {
     const sent=requests.at(-1).body.messages;
     assert.deepEqual(sent.map(message=>message.role),['user','assistant','user'],'a failed turn contributes nothing to the model history');
     assert.ok(!sent.some(message=>message.content.includes('Parziale che non entra')),'the partial text never enters the model history');
-    // 3) Retrying the interrupted turn replaces it with a real answer.
-    respond=fulfill;
-    await page.click('[data-assistant-error] button::-p-text(Riprova)');await complete(2);
-    assert.equal(await page.$$eval('[data-assistant-error]',els=>els.length),0,'the retry clears the error block');
+    // 3) Once the conversation moves on, the older failure keeps its message but loses "Riprova":
+    // retrying it would silently replace the later turns (edit and "Rigenera" say so explicitly).
+    assert.equal(await page.$$eval('[data-assistant-error]',els=>els.length),1,'the older failure stays readable');
+    assert.equal(await page.$$eval('[data-assistant-error] button',els=>els.length),0,'only the latest turn offers a retry');
     // 4) reset: the text the server discarded is gone from the answer.
     respond=sse([{type:'delta',text:'Testo vecchio che il server scarta.'},{type:'reset'},{type:'delta',text:answer.text.slice(0,16)},{type:'delta',text:answer.text.slice(16)},{type:'done',response:answer}]);
     await replace(field,'Domanda con reset');await page.keyboard.press('Enter');await complete(3);
@@ -240,8 +240,9 @@ try {
     // 6) Exhausting the retries ends in the normal error block; a refunded question says it was not counted.
     respond=request=>request.respond({status:429,contentType:'application/json',body:JSON.stringify({ok:false,kind:'ai_error',code:'free_busy',message:'Una richiesta è già in corso.',retryAfterMs:20})});
     await replace(field,'Domanda sempre occupata');await page.keyboard.press('Enter');
-    await page.waitForSelector('[data-assistant-error]');
-    assert.match(await page.$eval('[data-assistant-error]',el=>el.innerText),/già in corso/,'an exhausted free_busy falls back to the normal error');
+    await page.waitForFunction(()=>document.querySelectorAll('[data-assistant-error]').length===2);
+    assert.match(await page.$$eval('[data-assistant-error]',els=>els.at(-1).innerText),/già in corso/,'an exhausted free_busy falls back to the normal error');
+    assert.equal(await page.$$eval('[data-assistant-error] button',els=>els.length),1,'one retry, on the latest failure');
     respond=sse([{type:'error',response:{ok:false,kind:'ai_error',code:'timeout',message:'La risposta ha superato il tempo disponibile.',quotaRefunded:true}}]);
     await page.click('[data-assistant-error] button::-p-text(Riprova)');
     await page.waitForFunction(()=>document.body.innerText.includes('Questa domanda non è stata conteggiata.'));

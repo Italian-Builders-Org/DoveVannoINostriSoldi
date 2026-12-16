@@ -48,9 +48,11 @@
 .askBar button:focus-visible { outline: 2px solid var(--color-text); outline-offset: -4px; }
 .askMeta { display: grid; gap: 6px; }
 .askFoot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 24px; }
-.askChatgpt { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--color-neutral-700); font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
-.askChatgpt svg { flex: none; }
-.askChatgpt:hover { color: var(--color-accent); }
+.askApps { display: inline-flex; align-items: center; gap: 4px; }
+.askApp { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; color: var(--color-neutral-700); transition: background-color 140ms ease, color 140ms ease; }
+.askApp:hover { color: var(--color-text); background: var(--color-neutral-100); }
+.askApp:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.askApp svg { flex: none; }
 .askMeta p { margin: 0; color: var(--color-neutral-600); font-size: var(--text-sm); }
 .askExamples { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; }
 .askExamples a { display: inline-flex; align-items: center; min-height: 32px; color: var(--color-neutral-700); font-size: var(--text-md); text-decoration: underline; text-decoration-color: var(--color-neutral-400); text-underline-offset: 4px; }
@@ -78,7 +80,7 @@
 }
 @media (max-width: 620px) {
   .askBar { grid-template-columns: minmax(0, 1fr) auto; }
-  .askChatgpt { min-height: 44px; }
+  .askApp { width: 44px; height: 44px; }
   .askLabel { grid-column: 1 / -1; min-height: 40px; border-right: 0; border-bottom: 1px solid var(--color-neutral-300); padding: 0 14px; }
   .askBar input { min-height: 54px; padding: 0 14px; font-size: var(--text-lg); }
   .askBar button { width: 54px; }

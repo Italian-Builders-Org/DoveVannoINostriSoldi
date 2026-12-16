@@ -307,26 +307,40 @@ test("mappa dei comuni nav keeps same-origin /comuni; homepage stays on the curr
   assert.equal(PUBLIC_COMUNI_URL, "https://comuni.dovevannoinostrisoldi.com");
 });
 
-test("ChatGPT plugin link is one shared address, opened safely from the home ask bar and the footer", async () => {
-  const [site, footer, home, css] = await Promise.all([
+test("ChatGPT and Claude plugin links are shared addresses, opened safely from the home ask bar and the footer", async () => {
+  const [site, footer, home, css, brands] = await Promise.all([
     readFile(new URL("../src/lib/site.ts", import.meta.url), "utf8"),
     readFile(new URL("../src/components/site-footer.tsx", import.meta.url), "utf8"),
     readFile(new URL("../src/app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../src/app/home.module.css", import.meta.url), "utf8"),
+    readFile(new URL("../src/components/brand-icons.tsx", import.meta.url), "utf8"),
   ]);
-  const address = /^export const CHATGPT_PLUGIN_URL = "([^"]+)";$/m.exec(site)?.[1];
-  assert.ok(address, "CHATGPT_PLUGIN_URL mancante in site.ts");
-  const url = new URL(address);
+  const chatgpt = /^export const CHATGPT_PLUGIN_URL = "([^"]+)";$/m.exec(site)?.[1];
+  const claude = /^export const CLAUDE_PLUGIN_URL = "([^"]+)";$/m.exec(site)?.[1];
+  assert.ok(chatgpt, "CHATGPT_PLUGIN_URL mancante in site.ts");
+  assert.ok(claude, "CLAUDE_PLUGIN_URL mancante in site.ts");
   // Parsed, not pattern-matched: the host and the listing path are compared whole.
-  assert.equal(url.origin, "https://chatgpt.com");
-  assert.match(url.pathname, /^\/plugins\/plugin_asdk_app_[0-9a-f]{32}$/);
-  for (const source of [footer, home]) {
-    // The address lives in site.ts only: a copy in a component would drift when the listing changes.
-    assert.equal(source.includes(url.hostname), false);
-    assert.match(source, /<a (?:className=\{[^}]+\} )?href=\{CHATGPT_PLUGIN_URL\} target="_blank" rel="noopener noreferrer"[^>]*aria-label="[^"]*ChatGPT \(nuova scheda\)"/);
+  const chatgptUrl = new URL(chatgpt);
+  assert.equal(chatgptUrl.origin, "https://chatgpt.com");
+  assert.match(chatgptUrl.pathname, /^\/plugins\/plugin_asdk_app_[0-9a-f]{32}$/);
+  const claudeUrl = new URL(claude);
+  assert.equal(claudeUrl.origin, "https://claude.ai");
+  // The plugin id carries an encoded "@": a decoded one would be read as userinfo by some clients.
+  assert.match(claudeUrl.pathname, /^\/customize\/plugins\/id\/[0-9a-f-]{36}%40anthropic-plugin-directory$/);
+  assert.equal(claudeUrl.search, "", "il link al plugin Claude non deve portare parametri di tracciamento");
+  for (const [constant, label, host] of [["CHATGPT_PLUGIN_URL", "ChatGPT", chatgptUrl.hostname], ["CLAUDE_PLUGIN_URL", "Claude", claudeUrl.hostname]]) {
+    for (const source of [footer, home]) {
+      // The address lives in site.ts only: a copy in a component would drift when the listing changes.
+      assert.equal(source.includes(host), false);
+      assert.match(source, new RegExp(`<a (?:className=\\{[^}]+\\} )?href=\\{${constant}\\} target="_blank" rel="noopener noreferrer"[^>]*aria-label="[^"]*${label} \\(nuova scheda\\)"`));
+    }
   }
-  // Touch layouts need a full-height target; the desktop row stays compact.
-  assert.match(css, /@media[^{]*max-width[^{]*\{[\s\S]*?\.askChatgpt \{[^}]*min-height:\s*44px/);
+  // The home shows the two marks without text, so each link needs its own accessible name and the Claude mark must exist.
+  assert.match(brands, /\bclaude: ClaudeIcon,/);
+  assert.match(home, /<BrandIcon name="chatgpt" size=\{24\} \/>/);
+  assert.match(home, /<BrandIcon name="claude" size=\{24\} \/>/);
+  // Touch layouts need a full-size target; the desktop row stays compact.
+  assert.match(css, /@media[^{]*max-width[^{]*\{[\s\S]*?\.askApp \{[^}]*width:\s*44px;[^}]*height:\s*44px/);
 });
 
 test("the header does not stack a second search box above the /cerca form", async () => {

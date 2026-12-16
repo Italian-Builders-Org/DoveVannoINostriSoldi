@@ -25,6 +25,7 @@ import "../../tests/helpers/register-ts-alias.mjs";
 
 const { executeByokChat } = await import("../../src/lib/assistant/byok-engine.ts");
 const { queryPublicDataset } = await import("../../src/lib/mcp/datasets.ts");
+const { projectChatEvidence } = await import("../../src/lib/assistant/evidence-projection.ts");
 const { AI_MAX_TEXT_CHARS } = await import("../../src/lib/assistant/byok-contracts.ts");
 const { datasetCatalog } = await import("../../src/lib/mcp/catalog.ts");
 
@@ -32,6 +33,8 @@ const DRY_RUN = process.argv.includes("--dry-run");
 const PROVIDER = "regolo";
 const { FREE_MODEL } = await import("../../src/lib/assistant/free-contracts.ts");
 const MODEL = process.env.DVNS_EVAL_MODEL ?? FREE_MODEL;
+// `--only=id1,id2` reruns a subset, e.g. the cases a previous run failed.
+const ONLY = process.argv.find((arg) => arg.startsWith("--only="))?.slice(7).split(",").filter(Boolean) ?? null;
 const QUESTION_BUDGET_MS = 120_000;
 const PER_QUESTION_PAUSE_MS = 1_500;
 
@@ -193,7 +196,9 @@ const outDir = join(process.cwd(), "artifacts", "assistant-eval", runId);
 function wrapDatasetReader(records, queryDataset) {
   return async (query, options) => {
     const data = await queryDataset(query, options);
-    records.push({ query: { ...query }, data });
+    // Trace against what the model reads: the chat projection (amounts in euros, e.g. `valuesEuros`),
+    // not the raw snapshot, whose values can be in cents under keys without a `Cents` suffix.
+    records.push({ query: { ...query }, data: JSON.parse(JSON.stringify(projectChatEvidence(query, data) ?? null)) });
     return data;
   };
 }
@@ -269,7 +274,7 @@ const connection = DRY_RUN
   ? { provider: PROVIDER, model: MODEL, apiKey: "dry-run-no-key" }
   : { provider: PROVIDER, model: MODEL, apiKey: process.env.REGOLO_API_KEY };
 
-for (const item of QUESTIONS) {
+for (const item of ONLY ? QUESTIONS.filter((question) => ONLY.includes(question.id)) : QUESTIONS) {
   const answer = await ask(item, connection);
   results.push(answer);
   const flag = answer.ok ? "PASS" : answer.error && answer.error.code ? `FAIL (${answer.error.code})` : "FAIL";

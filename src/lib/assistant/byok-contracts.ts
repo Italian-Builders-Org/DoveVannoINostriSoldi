@@ -3,8 +3,9 @@ import type { AiAttachment } from "./attachment-contracts";
 /** Shared UI contract: no credentials, model results or provider state are persisted. */
 export const AI_PROVIDERS = {
   regolo: {
-    label: "Regolo", defaultModel: "glm5.2",
-    models: ["glm5.2"],
+    // deepseek-v4.1-flash is the free model too: fastest planning measured on Regolo, and it reads images.
+    label: "Regolo", defaultModel: "deepseek-v4.1-flash",
+    models: ["deepseek-v4.1-flash", "glm5.3", "glm5.2"],
     keysUrl: "https://dashboard.regolo.ai", privacyUrl: "https://regolo.ai/privacy-policy/",
   },
   openrouter: {

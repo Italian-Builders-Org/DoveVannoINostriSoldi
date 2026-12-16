@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import * as z from "zod/v4";
 import { AI_FREE_BUSY_RETRY_MS, AI_KEY_PATTERN, AI_MAX_HISTORY_CHARS, AI_MAX_HISTORY_MESSAGES, AI_MAX_PROMPT_CHARS, AI_MAX_TEXT_CHARS, AI_MODEL_PATTERN, AI_REQUEST_MAX_BYTES, AI_REQUEST_TIMEOUT_MS, type AiFailure, type AiConnection } from "@/lib/assistant/byok-contracts";
 import { FREE_MODEL } from "@/lib/assistant/free-contracts";
+import { regoloProfile } from "@/lib/assistant/regolo-models";
 import { freeQuota, FreeQuotaError } from "@/lib/assistant/free-quota";
 import { attachmentSchema } from "@/lib/assistant/attachment-schema";
 import { ATTACHMENT_MAX_FILES, ATTACHMENT_MAX_TEXT_CHARS, attachmentTextSize } from "@/lib/assistant/attachment-contracts";
@@ -68,6 +69,10 @@ export async function POST(request: Request) {
   if (!last.content.trim()) return failure("empty_prompt", "Scrivi una domanda prima di inviare.");
   if (parsed.messages.some((message, index) => index < parsed.messages.length - 1 && !message.content.trim())) {
     return failure("invalid_request", "La conversazione supera i limiti disponibili. Inizia una nuova chat.");
+  }
+  // A Regolo model without vision would answer 400 after the planning call: refuse before any egress.
+  if (parsed.provider === "regolo" && regoloProfile(parsed.model)?.vision === false && attachments.some((file) => file.kind === "image")) {
+    return failure("model", `${parsed.model} non legge immagini. Rimuovi le immagini oppure scegli ${FREE_MODEL}, che le legge.`);
   }
   const free = parsed.mode === "free";
   if (free && (request.headers.has("authorization") || parsed.provider !== "regolo" || parsed.model !== FREE_MODEL || parsed.reasoning !== undefined)) {

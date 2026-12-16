@@ -334,7 +334,9 @@ autenticazione, credito o rate limit del conto e gli annullamenti non la avviano
 legge immagini, quindi un turno con immagini non ha riserva. Misure del 16 dicembre 2026 sul
 prompt reale (102 dataset): DeepSeek 3,8-4,1 s per il piano e 0,7 s al primo token; GLM 5.3
 low 4,5 s e 1,4 s; il precedente `glm5.2` 26-50 s per il solo piano. La modalità personale
-resta senza retry automatici di DVNS. Le richieste gratuite inviano `disable_fallbacks: true`
+resta senza retry automatici di DVNS; con una chiave Regolo propone `deepseek-v4.1-flash`, poi
+`glm5.3` e `glm5.2`, e rifiuta prima di ogni chiamata un turno con immagini verso un modello
+senza visione (`vision: false` in `regolo-models.ts`). Le richieste gratuite inviano `disable_fallbacks: true`
 per evitare le sostituzioni trasparenti di modello documentate
 [da Regolo](https://docs.regolo.ai/models/features/fallbacks/).
 

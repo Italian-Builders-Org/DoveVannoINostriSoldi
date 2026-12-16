@@ -344,6 +344,9 @@ Una domanda accettata riserva un credito prima di contattare il modello. Se il t
 (timeout, errore del provider, stream interrotto) **prima che arrivi testo della risposta**,
 la RPC `assistant_quota_refund` restituisce il credito su rete e browser e libera il lease
 (una volta sola, solo per il proprietario del lease); l’errore porta `quotaRefunded: true`.
+Se il rimborso fallisce (RPC assente, timeout) la route chiama comunque `assistant_quota_release`:
+la domanda resta conteggiata ma la successiva non trova il lease occupato. Al timeout totale la
+route attende fino a 2 s che il lavoro annullato si chiuda prima di liberare slot e lease.
 Una risposta già in parte mostrata, lo stop dell’utente e le rigenerazioni restano conteggiati:
 altrimenti si potrebbe ottenere quasi tutta una risposta senza consumare la quota. Richieste
 malformate o vuote non consumano crediti. `free_busy` (una richiesta già attiva sullo stesso

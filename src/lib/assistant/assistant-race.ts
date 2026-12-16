@@ -56,15 +56,15 @@ export function raceProviderCall<T>(args: {
       const controller = new AbortController();
       const participant: Participant<T> = { conn, controller, isPrimary, settled: false, outcome: run(conn, AbortSignal.any([signal, controller.signal])) };
       participants.push(participant);
-      participant.outcome.then((outcome) => {
+      participant.outcome.then((result) => {
         if (resolved || participant.settled) return;
         participant.settled = true;
+        if (result.ok && accept(result.value)) { conclude(() => resolve(result)); return; }
+        // A value `accept` refuses is a recoverable response error: a reserve already running may
+        // still win, and one not yet started gets its chance, as after any other bad response.
+        const outcome: CallOutcome<T> = result.ok ? { ok: false, conn: result.conn, error: new AiProviderError("response") } : result;
         settledOutcome.push(outcome);
-        if (outcome.ok) {
-          if (accept(outcome.value)) { conclude(() => resolve(outcome)); return; }
-          conclude(() => resolve({ ok: false, conn, error: new AiProviderError("response"), reserveFailed }));
-          return;
-        }
+        if (outcome.ok) return;
         if (signal.aborted) { conclude(() => reject(signal.reason instanceof Error ? signal.reason : new Error("aborted"))); return; }
         if (outcome.timeout) { conclude(() => resolve({ ...outcome, reserveFailed })); return; }
         if (isPrimary && outcome.error && !reserveStarted && reserve) {
@@ -89,7 +89,7 @@ export function raceProviderCall<T>(args: {
     start(primary, true);
     if (reserve && args.hedgeMs > 0) {
       hedgeTimer = setTimeout(() => {
-        if (resolved || reserveStarted || participants.some((participant) => participant.isPrimary && participant.settled)) return;
+        if (resolved || signal.aborted || reserveStarted || participants.some((participant) => participant.isPrimary && participant.settled)) return;
         reserveStarted = true;
         args.onHedge?.();
         start(reserve, false);
@@ -199,7 +199,7 @@ export function raceStreamedAnswer(args: {
     start(primary, true);
     if (reserve && args.hedgeMs > 0) {
       hedgeTimer = setTimeout(() => {
-        if (resolved || reserveStarted || winner || delivered) return;
+        if (resolved || signal.aborted || reserveStarted || winner || delivered) return;
         reserveStarted = true;
         args.onHedge?.();
         start(reserve, false);

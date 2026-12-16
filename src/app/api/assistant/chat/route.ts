@@ -106,6 +106,19 @@ export async function POST(request: Request) {
   const quotaHeaders: Record<string, string> = admission ? { "X-Assistant-Remaining": String(admission.quota.remaining), "X-Assistant-Reset": admission.quota.resetAt } : {};
   let released = false;
   const release = async () => { if (released) return; released = true; localRelease(); await admission?.release(); };
+  // The request budget resolves on its deadline without waiting for the aborted work. Before a
+  // timed-out turn frees its slot and lease, give that work a bounded moment to stop, so the same
+  // browser is not admitted again while the old turn still runs. 80 + 2 + 2,5 + 2,5 s < maxDuration.
+  let settled: Promise<unknown> = Promise.resolve();
+  const chat = (signal: AbortSignal, options: Omit<Parameters<typeof executeByokChat>[2], "signal" | "regoloFallback">) => {
+    const work = executeByokChat(connection, parsed.messages, { ...options, signal, regoloFallback: free });
+    settled = work.catch(() => undefined);
+    return work;
+  };
+  const afterCancel = () => new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, 2_000);
+    void settled.then(() => { clearTimeout(timer); resolve(); });
+  });
   const upstreamMessage = (code: keyof typeof providerMessages) => free ? "Regolo non ha completato la risposta gratuita. Puoi riprovare o collegare una chiave personale." : providerMessages[code];
   const turnError = (code: string, refunded: boolean): AiFailure => ({
     ok: false, kind: "ai_error", code,
@@ -129,14 +142,15 @@ export async function POST(request: Request) {
           // The lease is released only after the outcome is known: on a free failure the
           // refund RPC runs first, so the quota is returned before the lock clears.
           const result = await runWithRequestBudget(caller, AI_REQUEST_TIMEOUT_MS, async (signal) =>
-            executeByokChat(connection, parsed.messages, {
-              signal, regoloFallback: free, onDelta: (text) => { if (!signal.aborted) { if (text) delivered = true; send({ type: "delta", text }); } },
+            chat(signal, {
+              onDelta: (text) => { if (!signal.aborted) { if (text) delivered = true; send({ type: "delta", text }); } },
               onActivity: (activity) => { if (!signal.aborted) send({ type: "activity", activity }); },
               onReset: () => { if (!signal.aborted) send({ type: "reset" }); },
             }),
           );
           if (result.timedOut) {
             // The turn never completed by the total cap: a free question is returned.
+            await afterCancel();
             const refunded = free && admission && !delivered ? await admission.refund() : false;
             send({ type: "error", response: turnError("timeout", refunded) });
           }
@@ -161,10 +175,9 @@ export async function POST(request: Request) {
     } });
   }
   try {
-    const outcome = await runWithRequestBudget(request.signal, AI_REQUEST_TIMEOUT_MS, async (signal) =>
-      executeByokChat(connection, parsed.messages, { signal, regoloFallback: free }),
-    );
+    const outcome = await runWithRequestBudget(request.signal, AI_REQUEST_TIMEOUT_MS, async (signal) => chat(signal, {}));
     if (outcome.timedOut) {
+      await afterCancel();
       const refunded = free && admission ? await admission.refund() : false;
       return failure("timeout", "La risposta ha superato il tempo disponibile. Puoi riprovare.", 504,
         refunded ? { ...quotaHeaders, "X-Assistant-Remaining": String(admission!.quota.remaining + 1) } : quotaHeaders,

@@ -249,3 +249,20 @@ test('a free answer that already streamed text and then breaks is not refunded',
   assert.equal(db.locks.size, 0);
   assert.equal((await freeQuota(request(cookie, undefined, ip))).quota.remaining, 9, 'delivered text keeps the question counted');
 });
+
+test('a refund that fails still frees the lease, so the next question is not busy', async (t) => {
+  config(t);
+  const db = store(t);
+  const original = globalThis.fetch;
+  // The refund RPC is missing (code deployed before its migration) or times out: the store answers 404.
+  t.mock.method(globalThis, 'fetch', async (url, init) => String(url).endsWith('/assistant_quota_refund') ? new Response('{}', { status: 404 }) : original(url, init));
+  const ip = '192.0.2.243';
+  const cookie = cookieOf(await freeQuota(request('', undefined, ip), false, fixed));
+  const admitted = await freeQuota(request(cookie, undefined, ip), true, fixed);
+  assert.equal(await admitted.refund(), false);
+  assert.equal(db.locks.size, 0, 'the release RPC ran after the failed refund');
+  await admitted.release();
+  const next = await freeQuota(request(cookie, undefined, ip), true, fixed);
+  assert.equal(next.quota.remaining, 8, 'the failed refund keeps the first question counted, and admission is not busy');
+  await next.release();
+});

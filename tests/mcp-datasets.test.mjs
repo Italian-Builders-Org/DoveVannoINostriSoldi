@@ -458,6 +458,19 @@ test("an OpenBDAP outage serves the receipt-pinned verified copy with its acquis
   );
 });
 
+test("a cancelled OpenBDAP request is not treated as an outage and never loads the verified copy", async () => {
+  const { stateSpendingForMcp } = await import("../src/lib/mcp/datasets.ts");
+  const controller = new AbortController();
+  let fallbackCalls = 0;
+  const aborted = new DOMException("stop", "AbortError");
+  await assert.rejects(stateSpendingForMcp({ year: 2025 }, {
+    signal: controller.signal,
+    loadLive: async () => { controller.abort(aborted); throw aborted; },
+    loadFallback: async () => { fallbackCalls += 1; return { snapshot: { totalPaid: 1 }, acquiredAt: "2026-12-01T09:15:00.000Z" }; },
+  }), { name: "AbortError" });
+  assert.equal(fallbackCalls, 0);
+});
+
 test("a period OpenBDAP never published is not invented by the verified copy", async () => {
   const { stateSpendingForMcp } = await import("../src/lib/mcp/datasets.ts");
   const { StatePaymentPeriodUnavailableError } = await import("../src/lib/bdap-payments.ts");

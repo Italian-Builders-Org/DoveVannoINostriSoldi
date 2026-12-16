@@ -131,7 +131,12 @@ export async function freeQuota(request: Request, reserve = false, now = Date.no
       if (!reserve || released) return false;
       released = true;
       const refunded = await command(config, "assistant_quota_refund", parameters, AbortSignal.timeout(2500)).catch(() => false);
-      return refunded === true;
+      if (refunded === true) return true;
+      // A refund that failed (missing RPC, timeout, lock wait) must not keep the lease for its TTL:
+      // the next question would read free_busy. Release matches only this lease, so after a refund
+      // that did commit, or a newer request's lease, it changes nothing.
+      await command(config, "assistant_quota_release", parameters, AbortSignal.timeout(2500)).catch(() => undefined);
+      return false;
     },
   };
 }

@@ -27,7 +27,8 @@ export async function stateSpendingForMcp(
   try {
     return await live({ ...period, signal: options.signal });
   } catch (error) {
-    if (error instanceof StatePaymentPeriodUnavailableError || period.month !== undefined) throw error;
+    // A stop or timeout is not an outage: the caller no longer wants an answer, copy or live.
+    if (options.signal?.aborted || error instanceof StatePaymentPeriodUnavailableError || period.month !== undefined) throw error;
     const { loadStateSpendingFallback } = await import("@/lib/state-spending-snapshot-store");
     const fallback = await (options.loadFallback ?? loadStateSpendingFallback)(
       period.year === undefined ? {} : { year: period.year },

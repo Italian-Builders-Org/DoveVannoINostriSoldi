@@ -15,12 +15,15 @@ try {
     await page.setViewport({width,height:width<600?844:900,hasTouch:width<1100});
     await page.setRequestInterception(true);
     const answer={ok:true,kind:'ai_answer',provider:'openai',model:'gpt-4.1-mini',text:'## Totale\n\n**Risposta di prova**: <b>testo semplice</b>\n\n**Limiti da considerare:**\n- Periodo 2025\n- Fonte ufficiale\n\nEcco i dati:\n| Anno | Totale |\n|---|---:|\n| 2025 | 4,65 mld |\n\nApri [i Comuni](/comuni), non [pagina non citata](/non-citata) né [sito esterno](https://example.com/).',evidence:[{dataset:'siope_comuni',title:'Pagamenti dei Comuni',href:'/territori',sources:[{name:'SIOPE',url:'https://www.siope.it/',period:'2025'}],caveat:'Pagamenti di cassa: non coincidono con gli impegni di bilancio.'}],siteLinks:[{href:'/spese/panoramica',title:'Spesa pubblica'},{href:'/territori',title:'Territori'},{href:'/comuni',title:'Comuni',description:'Pagamenti, entrate e confronti per ogni Comune'}]};
-    const fulfill=request=>request.respond({status:200,contentType:'text/event-stream',body:[{type:'delta',text:answer.text.slice(0,16)},{type:'delta',text:answer.text.slice(16)},{type:'done',response:answer}].map(event=>`data: ${JSON.stringify(event)}\n\n`).join('')});
+    const sse=events=>request=>request.respond({status:200,contentType:'text/event-stream',body:events.map(event=>`data: ${JSON.stringify(event)}\n\n`).join('')});
+    const fulfill=sse([{type:'delta',text:answer.text.slice(0,16)},{type:'delta',text:answer.text.slice(16)},{type:'done',response:answer}]);
+    // The chat response is swappable per case: the base answer, an interrupted stream, a reset, a busy handshake.
+    let respond=fulfill;
     page.on('request',request=>{
       if(new URL(request.url()).pathname!=='/api/assistant/chat'){void request.continue();return;}
       requests.push({headers:request.headers(),body:JSON.parse(request.postData())});
       if(hold){held=request;return;}
-      void fulfill(request);
+      void respond(request);
     });
     await page.goto(new URL('/assistente/anteprima',base).href,{waitUntil:'networkidle0'});
     assert.equal(new URL(page.url()).pathname,'/assistente');
@@ -195,6 +198,59 @@ try {
     assert.ok(composer.bottom<=composer.viewport&&composer.viewport-composer.bottom<130,`${width}: composer not docked`);
     assert.ok(composer.overflow<=1);
     await click('Nuova chat');assert.equal(await page.$$eval('[data-assistant-reply]',els=>els.length),0);
+    // Client robustness, on the same connection (the key stays, the thread was just reset).
+    // 1) An error after partial text keeps that text on screen and offers a retry.
+    respond=fulfill;
+    await replace(field,'Prima domanda');await page.keyboard.press('Enter');await complete(1);
+    const interrupted={ok:false,kind:'ai_error',code:'interrupted',message:'La risposta si è interrotta.'};
+    respond=sse([{type:'delta',text:'Parziale che non entra nella cronologia.'},{type:'error',response:interrupted}]);
+    await replace(field,'Seconda domanda interrotta');await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-assistant-error]');
+    const broken=await page.$eval('[data-assistant-error]',el=>({text:el.innerText,reply:el.closest('[data-assistant-reply]').innerText}));
+    assert.match(broken.reply,/Parziale che non entra nella cronologia\./,'partial text survives the error');
+    assert.match(broken.text,/La risposta si è interrotta\./,'the failure reads one human sentence');
+    if(width<600){
+      // The error must end up in view above the docked composer, not hidden behind it.
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const view=await page.evaluate(()=>{const node=document.querySelector('[data-assistant-error]'),box=node.getBoundingClientRect(),composer=document.querySelector('#assistant-prompt').closest('form').getBoundingClientRect(),scroller=node.closest('[role="log"]').getBoundingClientRect();return{bottom:box.bottom,composerTop:composer.top,scrollerBottom:scroller.bottom};});
+      assert.ok(view.bottom<=view.composerTop+1,`${width}: the error stays covered by the composer ${JSON.stringify(view)}`);
+      assert.ok(view.bottom<=view.scrollerBottom+1,`${width}: the error sits outside the message viewport ${JSON.stringify(view)}`);
+    }
+    // 2) A failed turn (question and partial answer) never reaches the history sent to the model.
+    respond=fulfill;
+    await replace(field,'Terza domanda');await page.keyboard.press('Enter');await complete(2);
+    const sent=requests.at(-1).body.messages;
+    assert.deepEqual(sent.map(message=>message.role),['user','assistant','user'],'a failed turn contributes nothing to the model history');
+    assert.ok(!sent.some(message=>message.content.includes('Parziale che non entra')),'the partial text never enters the model history');
+    // 3) Retrying the interrupted turn replaces it with a real answer.
+    respond=fulfill;
+    await page.click('[data-assistant-error] button::-p-text(Riprova)');await complete(2);
+    assert.equal(await page.$$eval('[data-assistant-error]',els=>els.length),0,'the retry clears the error block');
+    // 4) reset: the text the server discarded is gone from the answer.
+    respond=sse([{type:'delta',text:'Testo vecchio che il server scarta.'},{type:'reset'},{type:'delta',text:answer.text.slice(0,16)},{type:'delta',text:answer.text.slice(16)},{type:'done',response:answer}]);
+    await replace(field,'Domanda con reset');await page.keyboard.press('Enter');await complete(3);
+    assert.ok(!(await page.$$eval('[data-assistant-reply]',els=>els.map(el=>el.innerText))).at(-1).includes('Testo vecchio'),'reset cleared the discarded text');
+    // 5) free_busy waits the suggested interval and retries by itself.
+    let busyCalls=0;
+    respond=request=>{busyCalls+=1;return busyCalls<=1?request.respond({status:429,contentType:'application/json',headers:{'Retry-After':'1'},body:JSON.stringify({ok:false,kind:'ai_error',code:'free_busy',message:'Una richiesta è già in corso.',retryAfterMs:600})}):fulfill(request);};
+    await replace(field,'Domanda in attesa');await page.keyboard.press('Enter');
+    await page.waitForFunction(()=>document.body.innerText.includes('Attendo la chiusura della richiesta precedente'));
+    await complete(4);
+    assert.ok(busyCalls>=2,`${width}: free_busy was not retried automatically`);
+    // 6) Exhausting the retries ends in the normal error block; a refunded question says it was not counted.
+    respond=request=>request.respond({status:429,contentType:'application/json',body:JSON.stringify({ok:false,kind:'ai_error',code:'free_busy',message:'Una richiesta è già in corso.',retryAfterMs:20})});
+    await replace(field,'Domanda sempre occupata');await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-assistant-error]');
+    assert.match(await page.$eval('[data-assistant-error]',el=>el.innerText),/richiesta in corso/,'an exhausted free_busy falls back to the normal error');
+    respond=sse([{type:'error',response:{ok:false,kind:'ai_error',code:'timeout',message:'La risposta ha superato il tempo disponibile.',quotaRefunded:true}}]);
+    await page.click('[data-assistant-error] button::-p-text(Riprova)');
+    await page.waitForFunction(()=>document.body.innerText.includes('Questa domanda non è stata conteggiata.'));
+    // 7) A server-side empty_prompt gets its own single line.
+    respond=request=>request.respond({status:400,contentType:'application/json',body:JSON.stringify({ok:false,kind:'ai_error',code:'empty_prompt',message:'La domanda è vuota.'})});
+    await replace(field,'Domanda vuota lato server');await page.keyboard.press('Enter');
+    await page.waitForFunction(()=>document.body.innerText.includes('Scrivi una domanda prima di inviare.'));
+    assert.equal((await page.evaluate(()=>document.body.innerText)).split('Scrivi una domanda prima di inviare.').length-1,1,'the empty_prompt message is not duplicated');
+    respond=fulfill;
     assert.ok(await page.$('button[aria-label^="Impostazioni AI:"]'));
     await page.click('button[aria-label^="Impostazioni AI:"]');await page.click('button::-p-text(Scollega e rimuovi chiave)');
     await page.waitForSelector('button[aria-label="Usa la tua chiave AI"]');

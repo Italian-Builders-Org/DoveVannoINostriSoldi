@@ -469,6 +469,18 @@
 
 .contextNotice { padding: 9px 12px; border-left: 2px solid var(--assistant-stroke); color: var(--assistant-muted); font-size: 11px; line-height: 1.6; }
 
+/* A discreet error block: one human sentence, the refund note when the question was returned, and
+   a plain text retry. It sits where the answer would be, so the partial text above it stays read. */
+.errorBlock { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; padding: 12px 14px; border: 1px solid var(--assistant-stroke); border-radius: var(--assistant-radius-control); color: var(--assistant-ink); background: var(--assistant-surface); font-size: 13px; line-height: 1.6; }
+.errorBlock > svg { flex: none; margin-top: 2px; color: var(--assistant-muted); }
+.errorBlock > div { flex: 1; min-width: 0; }
+.errorBlock p { margin: 0; }
+.errorBlock .errorRefund { margin-top: 4px; color: var(--assistant-muted); font-size: 12px; }
+.errorRetry { flex: none; align-self: flex-start; min-height: 44px; padding: 8px 14px; border: 1px solid var(--assistant-stroke); border-radius: var(--assistant-radius-control); color: var(--assistant-ink); background: var(--assistant-panel); font-size: 12px; }
+.errorRetry:disabled { opacity: .5; }
+.slowHint { margin: 6px 0 0; color: var(--assistant-muted); font-size: 12px; }
+@media (hover: hover) and (pointer: fine) { .errorRetry:hover:not(:disabled) { background: var(--assistant-surface); } }
+
 :global(html):has(.page), :global(body):has(.page) { background: var(--color-raised); }
 .providerDialog a { display: inline; overflow-wrap: anywhere; }
 @media (max-width: 600px) {

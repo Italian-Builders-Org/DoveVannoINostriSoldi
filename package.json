@@ -40,6 +40,7 @@
     "test:education-atlas": "node --experimental-strip-types --import ./scripts/ci/node-test-setup.mjs --test tests/education-atlas.test.mjs",
     "test:production": "bash scripts/ci/run-production-gates.sh",
     "bench:runtime": "node --experimental-strip-types scripts/bench/runtime.mjs",
+    "assistant:eval": "node --experimental-strip-types scripts/assistant/eval-live.mjs",
     "test:browser:theme": "node scripts/browser/theme.mjs",
     "test:browser:navigation": "node --experimental-strip-types scripts/browser/navigation.mjs",
     "test:browser:site-design": "node --experimental-strip-types scripts/browser/site-design.mjs",

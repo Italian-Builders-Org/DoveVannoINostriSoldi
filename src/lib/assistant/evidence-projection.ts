@@ -77,6 +77,17 @@ export function projectChatEvidence(query: DatasetQuery, data: unknown): unknown
     };
   }
   const namedReceipts = query.dataset === "siope_entrate_comuni" && Boolean(query.query?.trim() || query.code?.trim());
+  if (query.dataset === "openbdap_spesa_stato") {
+    const asOf = (data as { verifiedCopyAsOf?: unknown }).verifiedCopyAsOf;
+    if (typeof asOf === "string") {
+      // Served from the receipt-pinned copy during an OpenBDAP outage: the date
+      // must travel into the answer, or the reading pretends to be live.
+      return { ...data, chatProjection: {
+        caveat: `OpenBDAP non era raggiungibile: questi dati sono la copia verificata DVNS acquisita il ${asOf}. Cita la data della copia invece di presentare il dato come in tempo reale.`,
+      } };
+    }
+    return data;
+  }
   if (query.dataset !== "siope_comuni" && !namedReceipts) return data;
   if (Object.hasOwn(data, "municipalities")) {
     const result = data as { municipalities: { totalCents: number | null; perCapitaCents: number | null; perSquareKmCents: number | null; titles: { amountCents: number }[] }[] };

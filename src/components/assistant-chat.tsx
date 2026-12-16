@@ -1,10 +1,10 @@
 "use client";
 
-import { BrandMark } from "@/components/brand-mark";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons";
-import { AI_MAX_HISTORY_CHARS, AI_MAX_HISTORY_MESSAGES, AI_MAX_PROMPT_CHARS, AI_PROVIDERS, type AiAnswer, type AiConnection, type AiMessage, type AiResponse } from "@/lib/assistant/byok-contracts";
+import { AI_MAX_HISTORY_CHARS, AI_MAX_HISTORY_MESSAGES, AI_MAX_PROMPT_CHARS, AI_PROVIDERS, type AiAnswer, type AiConnection, type AiFailure, type AiMessage, type AiResponse } from "@/lib/assistant/byok-contracts";
 import { FREE_MODEL } from "@/lib/assistant/free-contracts";
+import { failureQuotaRefunded, failureRetryAfterMs } from "@/components/assistant-error";
 import { useAssistantQuota } from "@/components/use-assistant-quota";
 import { AssistantFreeConsent } from "@/components/assistant-free-consent";
 import { AssistantProviderSettings } from "@/components/assistant-provider-settings";
@@ -29,18 +29,64 @@ const EXAMPLES = [
   { label: "Confronta due anni", source: "SIOPE", detail: "Variazione tra annualità complete", command: "confronta", icon: "chart-line", prompt: "Come sono cambiati i pagamenti dei Comuni tra il 2024 e il 2025?" },
 ] as const;
 const MAX_TURNS = 12;
+/** Safety net only: the server owns the budget (AI_REQUEST_TIMEOUT_MS = 80 s per turn); this leaves room for the refund and release calls. */
+const CLIENT_STREAM_DEADLINE_MS = 100_000;
+/** `free_busy` auto-retry: at most three waits, all inside a ten-second budget. */
+const FREE_BUSY_MAX_RETRIES = 3;
+const FREE_BUSY_RETRY_BUDGET_MS = 10_000;
+/** Show a discreet «it is taking longer» subtext only after the turn has produced no text for this long. */
+const SLOW_WAIT_HINT_MS = 10_000;
+/** An abortable wait: the user's stop cancels a pending free_busy retry, not just the request. */
+function sleepUntilAborted(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) { reject(new DOMException("aborted", "AbortError")); return; }
+    const onAbort = () => { clearTimeout(timer); reject(new DOMException("aborted", "AbortError")); };
+    const timer = setTimeout(() => { signal.removeEventListener("abort", onAbort); resolve(); }, ms);
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+}
 /** Plain text for the clipboard: Markdown links become their label, site pages and sources absolute URLs. */
 function copyableAnswer(response: AiAnswer) {
   const pages = (response.siteLinks ?? []).map((link) => `${link.title}: ${new URL(link.href, window.location.origin).href}`);
   const sources = response.evidence.flatMap((entry) => entry.sources.map((source) => `${source.name}: ${source.url}`));
   return [plainLinks(response.text), ...(pages.length ? [`Approfondisci su DVNS:\n${pages.join("\n")}`] : []), ...sources].join("\n\n");
 }
-type Turn = { id: number; prompt: string; response: AiResponse | null; attachments?: AiAttachment[]; activities?: AiActivity[]; contextReduced?: boolean; startedAt: number; finishedAt?: number; partial?: string; stopped?: boolean };
+type Turn = { id: number; prompt: string; response: AiResponse | null; attachments?: AiAttachment[]; activities?: AiActivity[]; contextReduced?: boolean; startedAt: number; finishedAt?: number; partial?: string; stopped?: boolean; waiting?: boolean };
+
+/** A discreet, one-message error block: what happened, whether the question was counted, and how to retry. */
+// Only the latest turn offers "Riprova": on an older turn it would silently replace every later
+// message, which the explicit edit and "Rigenera" actions already do with a warning.
+function AssistantErrorBlock({ failure, disabled, onRetry }: { failure: AiFailure; disabled: boolean; onRetry?: () => void }) {
+  return <div className={styles.errorBlock} role="status" data-assistant-error>
+    <div className={styles.errorBody}>
+      <Icon name="alert" size={16} strokeWidth={1.8} aria-hidden="true" />
+      <div>
+        {/* The server owns the wording: it knows the mode (free or personal key) and the precise cause. */}
+        <p>{failure.message}</p>
+        {failureQuotaRefunded(failure) ? <p className={styles.errorRefund}>Questa domanda non è stata conteggiata.</p> : null}
+      </div>
+    </div>
+    {onRetry ? <button type="button" className={styles.errorRetry} disabled={disabled} onClick={onRetry}>Riprova</button> : null}
+  </div>;
+}
+
+/** The turn is still waiting for its first token; after a while say so plainly, without a new spinner. */
+function WaitHint({ startedAt }: { startedAt: number }) {
+  const [slow, setSlow] = useState(() => Date.now() - startedAt >= SLOW_WAIT_HINT_MS);
+  useEffect(() => {
+    if (slow) return;
+    const remaining = Math.max(0, SLOW_WAIT_HINT_MS - (Date.now() - startedAt));
+    const timer = setTimeout(() => setSlow(true), remaining);
+    return () => clearTimeout(timer);
+  }, [slow, startedAt]);
+  return slow ? <p className={styles.slowHint}>Ci sto mettendo più del solito…</p> : null;
+}
 
 const EMPTY_ACTIVITIES: AiActivity[] = [];
 
 const ConversationTurn = memo(function ConversationTurn({
   turn,
+  isLast,
   loading,
   hasConnection,
   editingValue,
@@ -55,6 +101,7 @@ const ConversationTurn = memo(function ConversationTurn({
   onRetry,
 }: {
   turn: Turn;
+  isLast: boolean;
   loading: boolean;
   hasConnection: boolean;
   editingValue: string | null;
@@ -74,6 +121,7 @@ const ConversationTurn = memo(function ConversationTurn({
   );
   const activities = turn.activities ?? EMPTY_ACTIVITIES;
   const hasRunningActivity = !turn.stopped && activities.some((item) => item.id === "attachments" || item.id.startsWith("query-"));
+  const failure = turn.response && !turn.response.ok ? turn.response : null;
   return (
     <div className={styles.turn} ref={turnRef}>
       <div className={styles.userBlock}>
@@ -91,11 +139,19 @@ const ConversationTurn = memo(function ConversationTurn({
       </div>
       <div className={styles.assistantMessage} data-assistant-reply aria-live={loading && !turn.response ? "off" : "polite"} aria-busy={!turn.response && !turn.stopped}>
         {/* The mark says who answers; the status beside it says what was done. No label repeats either. */}
-        <div className={styles.replyIdentity}><BrandMark className={styles.replyMark} size={24} /><span className={styles.srOnly}>DVNS:</span>
+        <div className={styles.replyIdentity}><span className={styles.srOnly}>DVNS:</span>
           <AssistantActivity activities={activities} active={loading && !turn.response && !turn.stopped} stopped={turn.stopped || turn.response?.ok === false} startedAt={turn.startedAt} finishedAt={turn.finishedAt} /></div>
         {turn.contextReduced ? <p className={styles.contextNotice}>I nuovi allegati superano il limite del contesto: i file dei messaggi più vecchi non sono inclusi in questa risposta. Per confrontarli, riallega insieme i file utili (massimo 3).</p> : null}
-        {turn.response ? <AssistantAiReply response={turn.response} /> : turn.partial ? <div className={styles.aiText} data-streaming={!turn.stopped}><AssistantMarkdown text={turn.partial} streaming />{turn.stopped ? <p className={styles.status}>Risposta interrotta.</p> : null}</div> : hasRunningActivity ? null : <p className={styles.status}>{turn.stopped ? "Ricerca interrotta." : <><span className={styles.workingDot} />Preparo la ricerca…</>}</p>}
-        {turn.response || turn.stopped ? <div className={styles.messageActions}>
+        {/* Partial text is never thrown away: after an error it stays on screen above the error block. */}
+        {turn.partial ? <div className={styles.aiText} data-streaming={!turn.response && !turn.stopped}><AssistantMarkdown text={turn.partial} streaming={!turn.response && !turn.stopped} /></div> : null}
+        {failure ? <AssistantErrorBlock failure={failure} disabled={loading} onRetry={isLast ? () => onRetry(turn.prompt, turn.id) : undefined} />
+          : turn.response ? <AssistantAiReply response={turn.response} />
+            : turn.partial ? (turn.stopped ? <p className={styles.status}>Risposta interrotta.</p> : null)
+              : turn.waiting ? <p className={styles.status}>Attendo la chiusura della richiesta precedente…</p>
+                : hasRunningActivity ? null
+                  : <p className={styles.status}>{turn.stopped ? "Ricerca interrotta." : <span className={styles.working}>Preparo la ricerca…</span>}</p>}
+        {loading && !turn.response && !turn.stopped && !turn.partial && !turn.waiting ? <WaitHint startedAt={turn.startedAt} /> : null}
+        {turn.response?.ok || turn.stopped ? <div className={styles.messageActions}>
           {turn.response?.ok ? <button type="button" aria-label="Copia risposta" title={copiedKind === "assistant" ? "Copiato" : "Copia risposta"} onClick={() => { if (turn.response?.ok) onCopy(copyableAnswer(turn.response), `assistant-${turn.id}`); }}><Icon name={copiedKind === "assistant" ? "check" : "copy"} size={17} aria-hidden="true" /></button> : null}
           <button type="button" aria-label="Rigenera risposta" title={`Rigenera risposta; sostituisce anche i messaggi successivi${hasConnection ? "" : " e usa una domanda gratuita"}`} disabled={loading} onClick={() => onRetry(turn.prompt, turn.id)}><Icon name="refresh" size={17} aria-hidden="true" /></button>
         </div> : null}
@@ -219,8 +275,25 @@ export function AssistantChat() {
     }
   }, [hasConversation]);
   useEffect(() => {
-    if (followBottom.current && scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight;
+    if (!followBottom.current) return;
+    const element = scroller.current;
+    if (!element) return;
+    element.scrollTop = element.scrollHeight;
+    // The composer (and its notices) can finish reflowing after this commit, which would clip the
+    // last message behind it; a second frame keeps the error or new turn in view above the composer.
+    const frame = requestAnimationFrame(() => { if (followBottom.current && scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight; });
+    return () => cancelAnimationFrame(frame);
   }, [turns]);
+  useEffect(() => {
+    // Content that grows on its own (the slow-wait hint, a timer-driven notice) changes no turn:
+    // keep following the bottom while the reader has not scrolled away.
+    const element = scroller.current;
+    const content = element?.firstElementChild;
+    if (!element || !content) return;
+    const observer = new ResizeObserver(() => { if (followBottom.current) element.scrollTop = element.scrollHeight; });
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, [hasConversation]);
   useEffect(() => {
     if (!menu) return;
     const outside = (event: PointerEvent) => {
@@ -299,7 +372,7 @@ export function AssistantChat() {
     while (messages.length && contextTooLarge()) removedFiles += messages.splice(0, 2).reduce((sum, message) => sum + (message.attachments?.length ?? 0), 0);
     if (removedFiles) setTurns((current) => current.map((turn) => turn.id === id ? { ...turn, contextReduced: true } : turn));
     messages.push({ role: "user", content: value.trim(), ...(files.length ? { attachments: files } : {}) });
-    const deadline = setTimeout(() => controller.abort(), 55_000);
+    const deadline = setTimeout(() => controller.abort(), CLIENT_STREAM_DEADLINE_MS);
     let partialFrame = 0;
     let latestPartial: string | null = null;
     const flushPartial = () => {
@@ -316,31 +389,56 @@ export function AssistantChat() {
       }
       latestPartial = null;
     };
+    const onPartial = (partial: string) => {
+      if (pending.current !== controller) return;
+      latestPartial = partial;
+      if (!partialFrame) partialFrame = requestAnimationFrame(flushPartial);
+    };
+    const onActivity = (activity: AiActivity) => {
+      if (pending.current === controller) setTurns((current) => current.map((turn) => {
+        if (turn.id !== id) return turn;
+        const previous = turn.activities ?? [];
+        return { ...turn, activities: previous.some((item) => item.id === activity.id) ? previous.map((item) => item.id === activity.id ? activity : item) : [...previous, activity] };
+      }));
+    };
+    const setWaiting = (waiting: boolean) => setTurns((current) => current.map((turn) => turn.id === id ? { ...turn, waiting } : turn));
+    // `free_busy` is the server refusing a concurrent request on the same browser/network, not a dead
+    // end: wait the suggested interval and retry, within a small bound. The user's stop cancels the wait.
+    async function sendRequest(): Promise<AiResponse> {
+      let retries = 0;
+      let waited = 0;
+      for (;;) {
+        const http = await fetch("/api/assistant/chat", {
+          method: "POST", headers: { "Content-Type": "application/json", Accept: "text/event-stream", ...(ai ? { Authorization: `Bearer ${ai.apiKey}` } : {}) },
+          body: JSON.stringify({ ...(ai ? { provider: ai.provider, model: ai.model, ...(ai.reasoning ? { reasoning: ai.reasoning } : {}) } : { mode: "free", provider: "regolo", model: FREE_MODEL }), consent: true, messages }), signal: controller.signal,
+          cache: "no-store", credentials: "same-origin",
+        });
+        if (!ai) free.readHeaders(http);
+        const next = await readChatStream(http, controller.signal, onPartial, onActivity);
+        const retryAfterMs = next.ok ? null : failureRetryAfterMs(next, http.headers.get("Retry-After"));
+        if (!next.ok && retryAfterMs !== null && next.code === "free_busy" && retries < FREE_BUSY_MAX_RETRIES && waited + retryAfterMs <= FREE_BUSY_RETRY_BUDGET_MS) {
+          retries += 1;
+          waited += retryAfterMs;
+          setWaiting(true);
+          await sleepUntilAborted(retryAfterMs, controller.signal);
+          setWaiting(false);
+          continue;
+        }
+        return next;
+      }
+    }
     try {
-      const result = await fetch("/api/assistant/chat", {
-        method: "POST", headers: { "Content-Type": "application/json", Accept: "text/event-stream", ...(ai ? { Authorization: `Bearer ${ai.apiKey}` } : {}) },
-        body: JSON.stringify({ ...(ai ? { provider: ai.provider, model: ai.model, ...(ai.reasoning ? { reasoning: ai.reasoning } : {}) } : { mode: "free", provider: "regolo", model: FREE_MODEL }), consent: true, messages }), signal: controller.signal,
-        cache: "no-store", credentials: "same-origin",
-      });
-      if (!ai) free.readHeaders(result);
-      const response = await readChatStream(result, controller.signal, (partial) => {
-        if (pending.current !== controller) return;
-        latestPartial = partial;
-        if (!partialFrame) partialFrame = requestAnimationFrame(flushPartial);
-      }, (activity) => {
-        if (pending.current === controller) setTurns((current) => current.map((turn) => {
-          if (turn.id !== id) return turn;
-          const previous = turn.activities ?? [];
-          return { ...turn, activities: previous.some((item) => item.id === activity.id) ? previous.map((item) => item.id === activity.id ? activity : item) : [...previous, activity] };
-        }));
-      });
+      const response = await sendRequest();
+      // Only a real answer replaces the visible text; a failure keeps the partial on screen.
+      const keptPartial = latestPartial;
       cancelPartialFrame();
       if (pending.current !== controller) return;
-      setTurns((current) => current.map((turn) => turn.id === id ? { ...turn, response, partial: undefined, finishedAt: Date.now() } : turn));
+      setTurns((current) => current.map((turn) => turn.id === id ? { ...turn, response, partial: response.ok ? undefined : (keptPartial ?? turn.partial), waiting: undefined, finishedAt: Date.now() } : turn));
     } catch {
+      const keptPartial = latestPartial;
       cancelPartialFrame();
       if (pending.current !== controller) return;
-      setTurns((current) => current.map((turn) => turn.id === id ? { ...turn, finishedAt: Date.now(), response: {
+      setTurns((current) => current.map((turn) => turn.id === id ? { ...turn, waiting: undefined, partial: keptPartial ?? turn.partial, finishedAt: Date.now(), response: {
         ok: false, kind: "ai_error", code: controller.signal.aborted ? "timeout" : "data_unavailable",
         message: controller.signal.aborted ? "La ricerca sta impiegando troppo tempo. Puoi riprovare." : "Non riesco a raggiungere il servizio. Puoi riprovare tra poco.",
       } } : turn));
@@ -362,7 +460,7 @@ export function AssistantChat() {
     pending.current?.abort();
     pending.current = null;
     setLoading(false);
-    setTurns((current) => current.map((turn) => turn.response === null ? { ...turn, stopped: true, finishedAt: Date.now() } : turn));
+    setTurns((current) => current.map((turn) => turn.response === null ? { ...turn, stopped: true, waiting: undefined, finishedAt: Date.now() } : turn));
   }
   function reset() {
     stop();
@@ -436,6 +534,7 @@ export function AssistantChat() {
                 <ConversationTurn
                   key={turn.id}
                   turn={turn}
+                  isLast={index === turns.length - 1}
                   loading={loading}
                   hasConnection={Boolean(connection)}
                   editingValue={editing?.id === turn.id ? editing.value : null}
@@ -530,7 +629,7 @@ export function AssistantChat() {
             {EXAMPLES.map((example) => <button key={example.label} type="button" onClick={() => chooseExample(example.prompt)} disabled={voice.busy}><Icon name={example.icon} size={17} strokeWidth={1.6} aria-hidden="true" /><span>{example.prompt}</span></button>)}
           </div> : null}
           {hasConversation ? null : quotaLine}
-          <p className={voice.active || (!connection && free.quota && !free.quota.available) ? styles.composerHint : styles.srOnly} id="assistant-help">{voice.active ? "Premi il microfono per terminare." : connection ? `${AI_PROVIDERS[connection.provider].label} · L’AI può commettere errori.` : free.quota?.available ? "Anche gli invii interrotti consumano una domanda." : "Le domande gratuite non sono disponibili: usa la tua chiave AI per iniziare."}</p>
+          <p className={voice.active || (!connection && free.quota && !free.quota.available) ? styles.composerHint : styles.srOnly} id="assistant-help">{voice.active ? "Premi il microfono per terminare." : connection ? `${AI_PROVIDERS[connection.provider].label} · L’AI può commettere errori.` : free.quota?.available ? "Le risposte fallite non consumano domande; se interrompi tu la ricerca, sì." : "Le domande gratuite non sono disponibili: usa la tua chiave AI per iniziare."}</p>
         </div>
       </div>
 
@@ -548,7 +647,7 @@ export function AssistantChat() {
         <h2>Dati e conversazione</h2>
         <p>Usa le domande gratuite con Regolo oppure collega la tua chiave: il modello consulta i dataset del sito attraverso ricerche validate e può commettere errori. Controlla sempre periodo, fonti e limiti.</p>
         <p>La conversazione resta nella memoria di questa pagina. “Nuova chat” la svuota. La voce usa il riconoscimento locale nei browser compatibili: nessun audio viene inviato a DVNS.</p>
-        <p>Ogni invio usa una domanda gratuita, anche se lo interrompi. Digita @ o / nel campo per partire da una domanda di esempio. <a href="/privacy" target="_blank" rel="noreferrer">Informativa privacy<span className={styles.srOnly}> (nuova scheda)</span></a></p>
+        <p>Una risposta fallita per un errore del servizio non consuma una domanda; se interrompi tu la ricerca, la domanda resta conteggiata. Digita @ o / nel campo per partire da una domanda di esempio. <a href="/privacy" target="_blank" rel="noreferrer">Informativa privacy<span className={styles.srOnly}> (nuova scheda)</span></a></p>
       </div> : null}
     </main>
   );

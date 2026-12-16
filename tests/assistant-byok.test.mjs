@@ -13,7 +13,7 @@ const textResponse = text => Response.json({ status:'completed',output: text.sta
 for (const provider of ['openai','anthropic','openrouter','regolo']) {
   test(`BYOK ${provider} uses fixed egress, private headers and bounded non-persistent calls`, async()=>{
     let calls=0;
-    const result=await completeProviderText({...connection,provider,model:provider==='regolo'?'glm5.2':connection.model},'System instructions',messages,{signal:signal(),json:true,fetcher:async(url,init)=>{
+    const result=await completeProviderText({...connection,provider,model:provider==='regolo'?'glm5.2':connection.model},'System instructions',messages,{signal:signal(),json:true,reasoningEffort:provider==='regolo'?'none':undefined,fetcher:async(url,init)=>{
       calls++;
       assert.equal(new URL(url).origin,{openai:'https://api.openai.com',anthropic:'https://api.anthropic.com',openrouter:'https://openrouter.ai',regolo:'https://api.regolo.ai'}[provider]);
       assert.equal(init.redirect,'error'); assert.equal(init.cache,'no-store'); assert.equal(init.credentials,'omit');

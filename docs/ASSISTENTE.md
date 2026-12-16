@@ -1,6 +1,6 @@
 # Chat AI sui dati pubblici
 
-`/assistente` offre dieci domande gratuite al giorno con Regolo `glm5.2`, senza account,
+`/assistente` offre dieci domande gratuite al giorno con Regolo `deepseek-v4.1-flash`, senza account,
 quando il servizio gratuito è configurato. Il primo invio richiede il consenso al
 trattamento della domanda e del contesto. Esaurita la quota, si può continuare la
 conversazione con una chiave personale Regolo, OpenRouter, OpenAI o Anthropic.
@@ -25,7 +25,9 @@ sito («Approfondisci»), scelte dal server e mai dal modello:
 
 - `site-link-map.ts` collega ogni dataset MCP alla sua pagina pubblica (mai `/mcp`); un codice
   scelto dal modello entra nel percorso, o in un titolo come il CUP, solo se ha il formato atteso;
-- `site-link-search.ts` completa l’elenco con la ricerca del sito sulla domanda: al massimo
+- `site-link-search.ts` completa l’elenco con la ricerca del sito sulla domanda (una sola parola
+  basta solo se nomina la pagina o se la domanda la accosta a un’altra parola dello stesso titolo:
+  «tempo» non porta più a «Cultura e tempo libero»): al massimo
   cinque scansioni dell’indice, accettate in base al tipo di corrispondenza (titolo, alias,
   descrizione) e non al punteggio numerico; una parola sola vale al più un alias, gli acronimi
   (PNRR, INPS) contano come parole distintive e gli studi compaiono solo se corrisponde il titolo;
@@ -70,7 +72,14 @@ richiede un invio esplicito e può essere annullata. Rigenerare consuma una nuov
 
 Il client conserva i messaggi solo nella memoria della pagina: massimo 12 domande;
 per il contesto invia fino a 6 messaggi precedenti, entro 16.000 caratteri complessivi.
-Risposte interrotte o fallite non entrano nella cronologia inviata al modello.
+Risposte interrotte o fallite non entrano nella cronologia inviata al modello, ma il testo
+già arrivato resta visibile: sotto compare un riquadro con il messaggio del server (che
+conosce modalità e causa), il pulsante «Riprova» e, se la domanda gratuita è stata
+restituita, «Questa domanda non è stata conteggiata.». Dopo 10 secondi senza testo la
+risposta mostra «Ci sto mettendo più del solito…». Un `free_busy` con `retryAfterMs`
+viene ritentato da solo fino a tre volte entro 10 secondi («Attendo la chiusura della
+richiesta precedente…»); lo stop annulla anche l’attesa. Il client interrompe da sé solo
+dopo 100 secondi: il budget appartiene al server.
 “Nuova chat” svuota la conversazione e mantiene la chiave. Salvare un nuovo collegamento conserva la conversazione: il consenso autorizza l’invio del contesto al provider scelto. Scollegarlo avvia una nuova conversazione. Nessun archivio server, analytics o logging
 delle domande. La finestra di contesto evita chiamate aggiuntive di riassunto a pagamento.
 
@@ -157,6 +166,10 @@ sito trovate dalla ricerca interna e il link alla ricerca del sito sulla domanda
 sempre tra i link offerti. Lo stesso link compare dopo un secondo piano rifiutato o una fonte non
 raggiungibile. Un saluto o una sola parola ricevono invece l'invito a indicare tema, territorio e anno.
 
+Se OpenBDAP non risponde, `openbdap_spesa_stato` usa la stessa copia verificata che `/stato`
+già serve (nessuna acquisizione in risposta a una visita) e l’evidenza porta la data di
+acquisizione, che la risposta cita: la chat non dice mai che i dati non esistono.
+
 Il catalogo e gli adapter sono gli stessi usati dal sito/MCP. Nuovi dataset registrati
 in quel percorso diventano disponibili alla chat senza un catalogo AI separato.
 Licenza, validazione, source lock e provenienza restano al confine dei dati pubblici.
@@ -180,8 +193,8 @@ riconciliano i valori con gli adapter reali, preservano fonti, flag e perimetri 
 controllano il budget di un confronto SSN/COFOG. Questa preparazione riduce gli
 errori di scala; non certifica la correttezza di ogni risposta generata.
 
-Limiti per domanda: due chiamate AI ordinarie (più un solo tentativo di fallback nella
-modalità gratuita), due query, 5 righe dove è supportato `limit`,
+Limiti per domanda: due chiamate AI ordinarie (nella modalità gratuita il modello di riserva
+può lavorare in parallelo o al posto del principale, vedi «Regolo e quota gratuita»), due query, 5 righe dove è supportato `limit`,
 offset 100, nessun cursore, evidenza entro 24.000 caratteri e risposta entro 2.048 token /
 8.000 caratteri. Se l’evidenza è troppo grande, la ricerca chiede di restringere il campo,
 senza troncamenti silenziosi. Il catalogo compatto iniziale è di circa 9.600 caratteri,
@@ -191,11 +204,19 @@ _della verifica_). La riduzione del testo non è una misura del costo effettivo 
 ## Streaming, sicurezza e limiti operativi
 
 La route valida origine, Host, JSON, consenso, ruoli, modello, chiave e dimensione:
-4.000.000 byte, 8.000 caratteri per l’ultima domanda, 50 secondi complessivi. Rate limit in
+4.000.000 byte, 8.000 caratteri per l’ultima domanda; una domanda vuota o di soli spazi riceve
+`empty_prompt` («Scrivi una domanda prima di inviare.») senza toccare quota e provider.
+Le scadenze sono per fase (`AI_CHAT_DEADLINES` in `byok-engine.ts`): 25 secondi per ogni
+piano, 25 per il primo token della risposta, 20 secondi di silenzio tra due token, 80 secondi
+per l’intero turno (`AI_REQUEST_TIMEOUT_MS`, `maxDuration` 90, sotto il lease quota di 90 s).
+Uno stream che produce testo non viene interrotto dal budget del primo token. Rate limit in
 memoria: 20 richieste/minuto per IP, 10 per hash della chiave, 4 concorrenti per istanza.
 Non sono limiti distribuiti; l’hosting/edge resta una protezione operativa separata.
 
-`Accept: text/event-stream` abilita il protocollo DVNS (`activity`, `delta`, `done`, `error`).
+`Accept: text/event-stream` abilita il protocollo DVNS (`activity`, `delta`, `reset`, `done`, `error`).
+`reset` (al massimo uno per turno) dice al client di azzerare il testo parziale perché il server
+rigenera la risposta con il modello di riserva; uno stream che muore a metà senza riserva chiude
+con `interrupted` e il testo già mostrato resta.
 Il server decodifica SSE dai quattro provider, gestisce UTF-8 spezzato, heartbeat, terminazioni,
 errori, budget e cancellazione. Nessun evento di ragionamento, header, testo di errore
 upstream o credenziale viene riversato nel client. Risposte parziali non vengono marcate
@@ -241,8 +262,18 @@ dettatura non invia mai automaticamente la domanda.
 `tests/assistant-byok*.test.mjs` e `tests/assistant-stream.test.mjs` verificano contratti,
 egress, isolamento delle chiavi, query, provenienza, cancellazione e SSE con provider
 simulati. `test:browser:assistant` verifica interazioni, rete simulata e screenshot a
-320, 390, 768 e 1280 px. `test:browser:voice` verifica l’API vocale simulata, senza
+320, 390, 768 e 1280 px, compresi testo parziale dopo un errore, `reset`, `free_busy` ritentato e
+rimborso. `test:browser:voice` verifica l’API vocale simulata, senza
 registrare un microfono fisico. `test:browser:attachments` legge i file sintetici di `tests/fixtures/assistant/`, verifica anteprime, limiti, contesto e layout alle stesse larghezze. Tutte e tre le suite fanno parte dei gate di produzione.
+
+`npm run assistant:eval` (`scripts/assistant/eval-live.mjs`) pone 15 domande reali e varie
+(Comuni, singolo Comune, sanità, IRPEF, PNRR, appalti, Stato, confronto tra anni, fuori ambito,
+progetto, riferimento senza contesto, inglese, prompt injection) al modello gratuito con la
+stessa riserva della produzione, e controlla che ogni importo citato sia riconducibile
+all’evidenza, che non ci siano link esterni e che la lunghezza resti nei limiti. Scrive
+`results.json` e `summary.md` in `artifacts/assistant-eval/<data>/`. È opt-in e mai in CI
+(consuma crediti): richiede `REGOLO_API_KEY` nell’ambiente e non la stampa; `--dry-run`
+verifica l’harness offline; `DVNS_EVAL_MODEL` cambia modello.
 
 Le prove reali OpenRouter si svolgono separatamente tramite il pannello della chat,
 con chiave autorizzata dall’utente e mai inclusa negli artifact. I test simulati non
@@ -283,26 +314,43 @@ territoriali dalle tabelle di dettaglio prive di filtro per singola regione.
 
 ## Regolo e quota gratuita
 
-La modalità `free` accetta esclusivamente `regolo` / `glm5.2`, senza header Authorization
-né opzioni di ragionamento dal client. La chiave condivisa viene letta esclusivamente
+La modalità `free` accetta esclusivamente `regolo` / `deepseek-v4.1-flash`, senza header
+Authorization né opzioni di ragionamento dal client. La chiave condivisa viene letta esclusivamente
 nel modulo `server-only` `free-quota.ts`. Il percorso personale non ripiega mai sulla
 chiave condivisa. Regolo usa Chat Completions, uno strumento nominato per il piano e
-SSE per la risposta; su GLM `reasoning_effort: none` evita di consumare il budget della chat
-in ragionamento privato. GLM 5.2 non supporta immagini: il server le rifiuta prima della
-prenotazione. I documenti con testo estratto sono supportati.
+SSE per la risposta. Lo sforzo di ragionamento è configurato per modello e fase in
+`regolo-models.ts` (nessun confronto di stringhe sparso): DeepSeek pianifica con il default
+del provider e risponde con `reasoning_effort: none`, o con il default quando il piano chiede
+ragionamento. Il ragionamento privato (`reasoning_content`) non arriva mai al client.
+DeepSeek V4.1 Flash legge le immagini: un turno con immagini resta interamente su DeepSeek.
 
-Una domanda accettata riserva un credito prima di contattare il modello; può generare
-due chiamate ordinarie e un solo tentativo aggiuntivo verso `qwen3.8-27b` se GLM fallisce
-prima di mostrare testo. Il fallback vale per l’intero turno: se usato nel piano, anche la
-risposta usa Qwen senza ulteriori retry. Condivide deadline, limiti di input/output e
-prenotazione originale; non raddoppia la quota. Errori di autenticazione, credito o rate
-limit del provider, annullamenti e stream già parziali non avviano il fallback. La modalità
-personale resta senza retry automatici di DVNS. Le richieste gratuite inviano
-`disable_fallbacks: true` per evitare le sostituzioni trasparenti di modello documentate
+Il modello di riserva è `glm5.3` con `reasoning_effort: low` (mai `none`: su GLM 5.3 rallenta
+e può esaurire i token). Entra quando il principale è lento, non solo quando sbaglia: dopo 8
+secondi senza piano o 9 senza primo token parte in parallelo e vince il primo risultato
+valido, l’altra chiamata viene annullata; mai due stream scrivono lo stesso turno (attività
+«Passo a un modello più rapido»). Entra anche dopo un errore recuperabile (`model`, `provider`,
+`response`) e, una sola volta, se lo stream si interrompe a metà (evento `reset`). Errori di
+autenticazione, credito o rate limit del conto e gli annullamenti non la avviano; GLM 5.3 non
+legge immagini, quindi un turno con immagini non ha riserva. Misure del 16 dicembre 2026 sul
+prompt reale (102 dataset): DeepSeek 3,8-4,1 s per il piano e 0,7 s al primo token; GLM 5.3
+low 4,5 s e 1,4 s; il precedente `glm5.2` 26-50 s per il solo piano. La modalità personale
+resta senza retry automatici di DVNS; con una chiave Regolo propone `deepseek-v4.1-flash`, poi
+`glm5.3` e `glm5.2`, e rifiuta prima di ogni chiamata un turno con immagini verso un modello
+senza visione (`vision: false` in `regolo-models.ts`). Le richieste gratuite inviano `disable_fallbacks: true`
+per evitare le sostituzioni trasparenti di modello documentate
 [da Regolo](https://docs.regolo.ai/models/features/fallbacks/).
-Errori del provider, interruzioni e rigenerazioni
-non restituiscono il credito: anche una risposta interrotta può aver consumato token.
-Richieste malformate e immagini non supportate non consumano crediti.
+
+Una domanda accettata riserva un credito prima di contattare il modello. Se il turno fallisce
+(timeout, errore del provider, stream interrotto) **prima che arrivi testo della risposta**,
+la RPC `assistant_quota_refund` restituisce il credito su rete e browser e libera il lease
+(una volta sola, solo per il proprietario del lease); l’errore porta `quotaRefunded: true`.
+Se il rimborso fallisce (RPC assente, timeout) la route chiama comunque `assistant_quota_release`:
+la domanda resta conteggiata ma la successiva non trova il lease occupato. Al timeout totale la
+route attende fino a 2 s che il lavoro annullato si chiuda prima di liberare slot e lease.
+Una risposta già in parte mostrata, lo stop dell’utente e le rigenerazioni restano conteggiati:
+altrimenti si potrebbe ottenere quasi tutta una risposta senza consumare la quota. Richieste
+malformate o vuote non consumano crediti. `free_busy` (una richiesta già attiva sullo stesso
+browser o rete) risponde 429 con `Retry-After` e `retryAfterMs` di 2 secondi.
 Non è previsto un tetto economico globale. Restano i limiti tecnici di dimensione,
 tempo, frequenza e concorrenza.
 
@@ -350,9 +398,11 @@ Fonti: [Regolo Chat Completions](https://docs.regolo.ai/models/families/completi
 
 ### Migrazioni Supabase e costi
 
-Applicare nell'ordine le migrazioni in `supabase/migrations/`: schema/RPC e job di
-pulizia pg_cron. Le tabelle stanno in `assistant_private`, fuori dalla Data API,
-con RLS attiva e nessun grant anon/authenticated. Le due RPC pubbliche sono
+Applicare nell'ordine le migrazioni in `supabase/migrations/`: schema/RPC, job di
+pulizia pg_cron e la RPC di rimborso `assistant_quota_refund` (va applicata prima del
+deploy del codice che la chiama: senza, il rimborso fallisce chiuso e la domanda resta
+conteggiata). Le tabelle stanno in `assistant_private`, fuori dalla Data API,
+con RLS attiva e nessun grant anon/authenticated. Le tre RPC pubbliche sono
 `SECURITY INVOKER`, con `search_path` vuoto ed EXECUTE riservato a `service_role`.
 Nessuna connessione database rimane aperta mentre il modello risponde.
 

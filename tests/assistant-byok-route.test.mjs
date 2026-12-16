@@ -122,3 +122,19 @@ test('BYOK accepts the largest eight-image envelope below its request budget',as
   assert.ok(Buffer.byteLength(JSON.stringify(payload))>3_600_000);
   assert.equal((await POST(request({payload}))).status,200);assert.equal(calls,2);
 });
+
+test('BYOK Regolo models without vision refuse images before any provider call; deepseek reads them',async(t)=>{
+  let calls=0;t.mock.method(globalThis,'fetch',async(url,init)=>{calls++;
+    if(JSON.parse(init.body).tools)return Response.json({choices:[{finish_reason:'tool_calls',message:{tool_calls:[{function:{name:'query_dvns',arguments:JSON.stringify({queries:[],clarification:''})}}]}}]});
+    return Response.json({choices:[{finish_reason:'stop',message:{content:'Vedo un grafico.'}}]});});
+  const image={kind:'image',name:'foto.jpg',mime:'image/jpeg',data:'/9j/AAAA',width:10,height:10,note:''};
+  const messages=[{role:'user',content:'Leggi',attachments:[image]}];
+  for(const model of ['glm5.2','glm5.3']){
+    const response=await POST(request({payload:{provider:'regolo',model,consent:true,messages}}));
+    assert.equal(response.status,400,model);
+    const body=await response.json();assert.equal(body.code,'model');assert.match(body.message,/non legge immagini/);assert.match(body.message,/deepseek-v4\.1-flash/);
+  }
+  assert.equal(calls,0,'a model that cannot read images never receives them');
+  const accepted=await POST(request({payload:{provider:'regolo',model:'deepseek-v4.1-flash',consent:true,messages}}));
+  assert.equal(accepted.status,200);assert.match(await accepted.text(),/Vedo un grafico/);assert.ok(calls>0);
+});

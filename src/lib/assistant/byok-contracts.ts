@@ -3,8 +3,9 @@ import type { AiAttachment } from "./attachment-contracts";
 /** Shared UI contract: no credentials, model results or provider state are persisted. */
 export const AI_PROVIDERS = {
   regolo: {
-    label: "Regolo", defaultModel: "glm5.2",
-    models: ["glm5.2"],
+    // deepseek-v4.1-flash is the free model too: fastest planning measured on Regolo, and it reads images.
+    label: "Regolo", defaultModel: "deepseek-v4.1-flash",
+    models: ["deepseek-v4.1-flash", "glm5.3", "glm5.2"],
     keysUrl: "https://dashboard.regolo.ai", privacyUrl: "https://regolo.ai/privacy-policy/",
   },
   openrouter: {
@@ -35,8 +36,12 @@ export const AI_MAX_OUTPUT_TOKENS = 2_048;
 export const AI_MAX_PROVIDER_RESPONSE_BYTES = 262_144;
 export const AI_MAX_EVIDENCE_CHARS = 24_000;
 export const AI_MAX_QUERIES = 2;
-export const AI_REQUEST_TIMEOUT_MS = 50_000;
+// Total wall-clock cap for one chat turn. Phase deadlines (byok-engine) are stricter;
+// the total stays below the 90-second quota lease so the release/refund RPCs still fit.
+export const AI_REQUEST_TIMEOUT_MS = 80_000;
 export const AI_REQUEST_MAX_BYTES = 4_000_000;
+// Only for code "free_busy": how long the client should wait before retrying by itself.
+export const AI_FREE_BUSY_RETRY_MS = 2_000;
 export const AI_MODEL_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,119}$/u;
 export const AI_KEY_PATTERN = /^[\x21-\x7E]{16,512}$/u;
 /** `period` is what the data covers; `asOf` is the snapshot date of the source, never shown as a period. */
@@ -51,7 +56,13 @@ export type AiAnswer = {
   /** Optional on the wire so answers produced before this field still validate. */
   siteLinks?: AiSiteLink[];
 };
-export type AiFailure = { ok: false; kind: "ai_error"; code: string; message: string };
+export type AiFailure = {
+  ok: false; kind: "ai_error"; code: string; message: string;
+  /** Present only when a free question was returned: it consumed no daily quota. */
+  quotaRefunded?: true;
+  /** Present only with code "free_busy"; the client may retry by itself after this interval. */
+  retryAfterMs?: number;
+};
 export type AiResponse = AiAnswer | AiFailure;
 /** Root-relative path on this site: no scheme, host, protocol-relative prefix, backslash or control character. */
 export function isInternalSiteHref(value: unknown): value is string {
@@ -69,7 +80,13 @@ function isAiProvider(value: unknown): value is AiProvider {
 export function isAiResponse(value: unknown): value is AiResponse {
   if (!value || typeof value !== "object") return false;
   const item = value as Record<string, unknown>;
-  if (item.ok === false && item.kind === "ai_error") return typeof item.code === "string" && typeof item.message === "string";
+  if (item.ok === false && item.kind === "ai_error") {
+    if (typeof item.code !== "string" || typeof item.message !== "string") return false;
+    if (item.quotaRefunded !== undefined && item.quotaRefunded !== true) return false;
+    const retry = item.retryAfterMs;
+    if (retry !== undefined && !(typeof retry === "number" && Number.isInteger(retry) && retry >= 0 && retry <= 15_000)) return false;
+    return true;
+  }
   if (item.ok !== true || item.kind !== "ai_answer" || !isAiProvider(item.provider) || typeof item.model !== "string" || typeof item.text !== "string" || item.text.length > AI_MAX_TEXT_CHARS || !Array.isArray(item.evidence) || item.evidence.length > AI_MAX_QUERIES) return false;
   if (item.siteLinks !== undefined && (!Array.isArray(item.siteLinks) || item.siteLinks.length > AI_MAX_SITE_LINKS || !item.siteLinks.every(isAiSiteLink))) return false;
   return item.evidence.every((entry: unknown) => {

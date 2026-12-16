@@ -430,6 +430,44 @@ function buildSearchDocuments(): readonly SearchIndexDocument[] {
 }
 
 const SEARCH_DOCUMENTS = buildSearchDocuments();
+const SEARCH_DOCUMENT_BY_HREF: ReadonlyMap<string, SearchIndexDocument> = new Map(
+  [...new Map(SEARCH_DOCUMENTS.map((doc) => [doc.href, doc])).values()].map((doc) => [doc.href, doc]),
+);
+
+/**
+ * Italian io/i plurals (stipendi/stipendio, redditi/reddito) never share the
+ * final-vowel inflection `isWordFormVariant` sees, so check the pair explicitly.
+ */
+function isInflectionToken(token: string, word: string): boolean {
+  return (token !== word && isWordFormVariant(word, token))
+    || (token.length === word.length + 1 && word.endsWith("i") && token.startsWith(word) && token.endsWith("io"))
+    || (token.length === word.length - 1 && word.endsWith("io") && token === word.slice(0, -1));
+}
+
+/**
+ * A single word names a page only when the title is or starts with the word,
+ * or one alias is the word itself or one of its Italian forms. A word merely
+ * shared with a longer title or alias ("tempo" inside "Cultura e tempo libero",
+ * "asl" inside a dataset id) mentions the page without identifying it; the
+ * assistant link search uses this to reject those borrowed matches.
+ */
+export function siteDocumentNamesWord(href: string, word: string): boolean {
+  const normalizedWord = normalizeSearchText(word);
+  if (!normalizedWord) return false;
+  const document = SEARCH_DOCUMENT_BY_HREF.get(href);
+  if (!document) return false;
+  const title = normalizeSearchText(document.title);
+  if (title === normalizedWord || title.startsWith(normalizedWord)) return true;
+  return document.aliases.some((alias) => {
+    const normalizedAlias = normalizeSearchText(alias);
+    if (normalizedAlias === normalizedWord) return true;
+    // Inside a longer alias only an inflected form counts: the plain word would
+    // just repeat the borrowed match ("tempo" is already a token of "tempo libero").
+    if (!normalizedAlias.includes(" ")) return isInflectionToken(normalizedAlias, normalizedWord);
+    return normalizedAlias.split(" ").some((token) => isInflectionToken(token, normalizedWord));
+  });
+}
+
 const italianCollator = new Intl.Collator("it", { sensitivity: "base" });
 
 function normalizeSearchTextUnicode(value: string): string {

@@ -418,6 +418,94 @@ test("OpenBDAP month cannot be detached from its reference year", async () => {
   );
 });
 
+test("an OpenBDAP outage serves the receipt-pinned verified copy with its acquisition date", async () => {
+  const { stateSpendingForMcp } = await import("../src/lib/mcp/datasets.ts");
+  const outage = new Error("OpenBDAP non raggiungibile");
+  const copy = {
+    period: { year: 2025, month: null, releaseKind: "consuntivo" },
+    totalPaid: 1_234.56,
+  };
+  const calls = [];
+  const loadFallback = async (selection) => {
+    calls.push(selection);
+    return { snapshot: copy, acquiredAt: "2026-12-01T09:15:00.000Z" };
+  };
+
+  const served = await stateSpendingForMcp({ year: 2025 }, {
+    loadLive: async () => { throw outage; },
+    loadFallback,
+  });
+  assert.equal(served.totalPaid, 1_234.56);
+  assert.equal(served.verifiedCopyAsOf, "2026-12-01T09:15:00.000Z");
+  assert.deepEqual(calls, [{ year: 2025 }]);
+
+  const latest = await stateSpendingForMcp({}, {
+    loadLive: async () => { throw outage; },
+    loadFallback,
+  });
+  assert.equal(latest.totalPaid, 1_234.56);
+  assert.equal(latest.verifiedCopyAsOf, "2026-12-01T09:15:00.000Z");
+  assert.deepEqual(calls.at(-1), {});
+
+  // A live reading stays unmarked.
+  const live = await stateSpendingForMcp({ year: 2025 }, { loadLive: async () => ({ ...copy }) });
+  assert.equal(live.verifiedCopyAsOf, undefined);
+
+  // Without a verified copy the original failure travels to the caller.
+  await assert.rejects(
+    stateSpendingForMcp({ year: 2025 }, { loadLive: async () => { throw outage; }, loadFallback: async () => null }),
+    /non raggiungibile/u,
+  );
+});
+
+test("a cancelled OpenBDAP request is not treated as an outage and never loads the verified copy", async () => {
+  const { stateSpendingForMcp } = await import("../src/lib/mcp/datasets.ts");
+  const controller = new AbortController();
+  let fallbackCalls = 0;
+  const aborted = new DOMException("stop", "AbortError");
+  await assert.rejects(stateSpendingForMcp({ year: 2025 }, {
+    signal: controller.signal,
+    loadLive: async () => { controller.abort(aborted); throw aborted; },
+    loadFallback: async () => { fallbackCalls += 1; return { snapshot: { totalPaid: 1 }, acquiredAt: "2026-12-01T09:15:00.000Z" }; },
+  }), { name: "AbortError" });
+  assert.equal(fallbackCalls, 0);
+});
+
+test("a period OpenBDAP never published is not invented by the verified copy", async () => {
+  const { stateSpendingForMcp } = await import("../src/lib/mcp/datasets.ts");
+  const { StatePaymentPeriodUnavailableError } = await import("../src/lib/bdap-payments.ts");
+  const calls = [];
+  const served = stateSpendingForMcp({ year: 2035 }, {
+    loadLive: async () => { throw new StatePaymentPeriodUnavailableError(2035, null); },
+    loadFallback: async (selection) => { calls.push(selection); return null; },
+  });
+  // The live source rejected the period, not the transport: no copy is consulted.
+  await assert.rejects(served, StatePaymentPeriodUnavailableError);
+  assert.deepEqual(calls, []);
+
+  // Monthly releases have no copy view: the outage error stays visible.
+  await assert.rejects(
+    stateSpendingForMcp({ year: 2026, month: 6 }, {
+      loadLive: async () => { throw new Error("OpenBDAP non raggiungibile"); },
+      loadFallback: async () => ({ snapshot: { totalPaid: 1 }, acquiredAt: "2026-12-01T09:15:00.000Z" }),
+    }),
+    /non raggiungibile/u,
+  );
+});
+
+test("chat evidence tells the model the State spending copy is not a live reading", async () => {
+  const { projectChatEvidence } = await import("../src/lib/assistant/evidence-projection.ts");
+  const data = { period: { year: 2025 }, totalPaid: 1_234.56, verifiedCopyAsOf: "2026-12-01T09:15:00.000Z" };
+  const projected = projectChatEvidence({ dataset: "openbdap_spesa_stato", year: 2025 }, data);
+  assert.equal(projected.totalPaid, 1_234.56);
+  assert.equal(projected.verifiedCopyAsOf, "2026-12-01T09:15:00.000Z");
+  assert.match(projected.chatProjection.caveat, /cop[ia]+ verificata/iu);
+  assert.match(projected.chatProjection.caveat, /2026-12-01/u);
+
+  const live = projectChatEvidence({ dataset: "openbdap_spesa_stato", year: 2025 }, { period: { year: 2025 }, totalPaid: 42 });
+  assert.equal(live.chatProjection, undefined);
+});
+
 test("dataset adapters reject filters they do not implement", async () => {
   await assert.rejects(
     queryPublicDataset({ dataset: "siope_comuni", year: 2025, month: 1 }),

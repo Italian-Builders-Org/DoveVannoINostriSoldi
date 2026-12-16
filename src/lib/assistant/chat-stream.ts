@@ -33,6 +33,12 @@ export async function readChatStream(response: Response, signal: AbortSignal, on
           text += event.text;
           if (text.length > AI_MAX_TEXT_CHARS) throw new Error("chat_stream_size");
           onText(text);
+        } else if (event.type === "reset") {
+          // The server is regenerating this turn (e.g. with the reserve model after a mid-stream
+          // interruption): drop the partial text already sent so the following deltas rebuild it
+          // from zero. Only the final cumulative text reaches the history, never this reset.
+          text = "";
+          onText("");
         } else if ((event.type === "done" || event.type === "error") && isAiResponse(event.response)) result = event.response;
         else throw new Error("chat_stream_protocol");
       }

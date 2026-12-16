@@ -1,4 +1,42 @@
+import type { StateSpendingSnapshot } from "@/lib/bdap-payments";
 import type { DatasetQuery } from "@/lib/mcp/catalog";
+
+/** A verified copy carries its acquisition date so answers never look live when they are not. */
+export type VerifiedStateSpendingSnapshot = StateSpendingSnapshot & { verifiedCopyAsOf?: string };
+
+type StateSpendingFallbackLoader = (selection: { year?: number }) => Promise<{ snapshot: StateSpendingSnapshot; acquiredAt: string } | null>;
+
+/**
+ * An OpenBDAP outage must not read as «the data does not exist»: this is the
+ * adapter the chat and MCP consult, so while the live source is unreachable it
+ * serves the same receipt-pinned verified copy /stato serves, marking the
+ * payload with verifiedCopyAsOf. A period the source never published stays a
+ * period error (no copy may invent it) and monthly releases have no copy view.
+ */
+export async function stateSpendingForMcp(
+  period: { year?: number; month?: number },
+  options: {
+    signal?: AbortSignal;
+    // Test seams: production always calls the real live source and verified-copy store.
+    loadLive?: (options: { year?: number; month?: number; signal?: AbortSignal }) => Promise<VerifiedStateSpendingSnapshot>;
+    loadFallback?: StateSpendingFallbackLoader;
+  } = {},
+): Promise<VerifiedStateSpendingSnapshot> {
+  const { getStateSpendingSnapshot, StatePaymentPeriodUnavailableError } = await import("@/lib/bdap-payments");
+  const live = options.loadLive ?? getStateSpendingSnapshot;
+  try {
+    return await live({ ...period, signal: options.signal });
+  } catch (error) {
+    // A stop or timeout is not an outage: the caller no longer wants an answer, copy or live.
+    if (options.signal?.aborted || error instanceof StatePaymentPeriodUnavailableError || period.month !== undefined) throw error;
+    const { loadStateSpendingFallback } = await import("@/lib/state-spending-snapshot-store");
+    const fallback = await (options.loadFallback ?? loadStateSpendingFallback)(
+      period.year === undefined ? {} : { year: period.year },
+    );
+    if (!fallback) throw error;
+    return { ...fallback.snapshot, verifiedCopyAsOf: fallback.acquiredAt };
+  }
+}
 
 let cachedDatasetFilters: Map<string, Set<string>> | null = null;
 async function getDatasetFilters(): Promise<Map<string, Set<string>>> {
@@ -482,8 +520,7 @@ export async function queryPublicDataset(
     }
     case "openbdap_spesa_stato": {
       const period = referencePeriod(query);
-      const { getStateSpendingSnapshot } = await import("@/lib/bdap-payments");
-      return jsonSafe(await getStateSpendingSnapshot({ ...period, signal: options.signal }));
+      return jsonSafe(await stateSpendingForMcp(period, { signal: options.signal }));
     }
     case "openbdap_amministrazione": {
       const code = requireText(query.code, "code");

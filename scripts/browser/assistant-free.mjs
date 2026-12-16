@@ -23,7 +23,7 @@ try{
   const bounds=await page.$eval('dialog[open]',e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,w:innerWidth,overflow:e.scrollWidth-e.clientWidth};});assert.ok(bounds.left>=0&&bounds.right<=bounds.w&&bounds.overflow<=1);
   await page.screenshot({path:`artifacts/browser/assistant-free-consent-${width}-${process.env.DVNS_COLOR_SCHEME??"light"}.png`});
   await page.click('button::-p-text(Accetta e invia)');await page.waitForSelector('button[aria-label="Copia risposta"]');
-  assert.equal(requests[0].headers.authorization,undefined);assert.equal(requests[0].body.mode,'free');assert.equal(requests[0].body.model,'glm5.2');assert.equal(requests[0].body.consent,true);
+  assert.equal(requests[0].headers.authorization,undefined);assert.equal(requests[0].body.mode,'free');assert.equal(requests[0].body.model,'deepseek-v4.1-flash');assert.equal(requests[0].body.consent,true);
   await page.waitForFunction(()=>document.querySelector('[data-free-quota]').textContent.includes('9 domande'));
   // Simulate the authoritative final remaining question, then verify the personal-key handoff.
   remaining=1;await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.waitForFunction(()=>document.querySelector('[data-free-quota]').textContent.includes('1 domanda'));
@@ -31,7 +31,7 @@ try{
   assert.deepEqual(requests[1].body.messages.map(m=>m.role),['user','assistant','user']);
   await page.waitForFunction(()=>document.querySelector('[data-free-quota]').textContent.includes('esaurite'));
   await page.type('#assistant-prompt','Continua con la mia chiave');await page.keyboard.press('Enter');await page.waitForSelector('#assistant-provider');assert.equal(requests.length,2);
-  await page.select('#assistant-provider','regolo');assert.equal(await page.$eval('#assistant-model',e=>e.value),'glm5.2');await page.type('#assistant-api-key','test-only-regolo-personal-key');await page.click('dialog input[type="checkbox"]');await page.click('button[type="submit"]::-p-text(Usa in questa scheda)');
+  await page.select('#assistant-provider','regolo');assert.equal(await page.$eval('#assistant-model',e=>e.value),'deepseek-v4.1-flash');await page.type('#assistant-api-key','test-only-regolo-personal-key');await page.click('dialog input[type="checkbox"]');await page.click('button[type="submit"]::-p-text(Usa in questa scheda)');
   // Closing settings restores focus in requestAnimationFrame. Wait for that
   // accessibility transition before focusing the composer, or Enter can reopen settings.
   await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')?.startsWith('Impostazioni AI:'));

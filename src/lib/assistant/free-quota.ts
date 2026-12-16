@@ -80,7 +80,7 @@ function identity(request: Request, secret: string, create: boolean, now: number
 }
 
 // RPCs run as service_role: no browser credential, public table or fallback counter.
-async function command(config: ReturnType<typeof configuration>, operation: "assistant_quota" | "assistant_quota_release", body: Record<string, unknown>, signal: AbortSignal): Promise<unknown> {
+async function command(config: ReturnType<typeof configuration>, operation: "assistant_quota" | "assistant_quota_release" | "assistant_quota_refund", body: Record<string, unknown>, signal: AbortSignal): Promise<unknown> {
   const boundedSignal = AbortSignal.any([signal, AbortSignal.timeout(2500)]);
   try {
     boundedSignal.throwIfAborted();
@@ -124,6 +124,19 @@ export async function freeQuota(request: Request, reserve = false, now = Date.no
       released = true;
       // Independent cancellation: clean up a disconnected caller's lease, or let its TTL expire.
       await command(config, "assistant_quota_release", parameters, AbortSignal.timeout(2500)).catch(() => undefined);
+    },
+    /** Returns the reserved question to both counters and frees the lease; false when the
+     * lease no longer matches (already released, refunded or expired by admission). */
+    async refund(): Promise<boolean> {
+      if (!reserve || released) return false;
+      released = true;
+      const refunded = await command(config, "assistant_quota_refund", parameters, AbortSignal.timeout(2500)).catch(() => false);
+      if (refunded === true) return true;
+      // A refund that failed (missing RPC, timeout, lock wait) must not keep the lease for its TTL:
+      // the next question would read free_busy. Release matches only this lease, so after a refund
+      // that did commit, or a newer request's lease, it changes nothing.
+      await command(config, "assistant_quota_release", parameters, AbortSignal.timeout(2500)).catch(() => undefined);
+      return false;
     },
   };
 }

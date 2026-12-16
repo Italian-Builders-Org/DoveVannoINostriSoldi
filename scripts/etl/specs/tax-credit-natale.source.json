@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "tax-credit-natale",
+  "version": "2026.1",
+  "observedAt": "2026-12-16",
+  "listsPage": "https://cinema.cultura.gov.it/amministrazione-trasparente/sovvenzioni-contributi-sussidi-vantaggi-economici/atti-di-concessione-elenco-dei-beneficiari/",
+  "artefacts": {
+    "mic2014": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2014.xlsx",
+      "sha256": "940332edb095b10b145ebb33bf4d787ffe136a068f23fe786c8adde79a8f6d66",
+      "bytes": 1434153,
+      "url": "https://cinema.cultura.gov.it/download/24171/",
+      "year": 2014
+    },
+    "mic2015": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2015.xlsx",
+      "sha256": "33b2d39e269002a311510edd91077a1e226283b8af7466f20f2e6c994eb06a45",
+      "bytes": 1450215,
+      "url": "https://cinema.cultura.gov.it/download/24178/",
+      "year": 2015
+    },
+    "mic2016": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2016.xlsx",
+      "sha256": "6ceb6b393b1cbd8c732248994d622cd32555b78b00bd018a7729b02583f063bd",
+      "bytes": 1193508,
+      "url": "https://cinema.cultura.gov.it/download/24180/",
+      "year": 2016
+    },
+    "mic2017": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2017.xlsx",
+      "sha256": "09d16a89ff417c83e05de6511f03b92d192b470e4b996796505c845151e0de7e",
+      "bytes": 56401,
+      "url": "https://cinema.cultura.gov.it/download/24182/",
+      "year": 2017
+    },
+    "mic2018": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2018.pdf",
+      "sha256": "1a9c71ed7fd58a0c645db227071ec167ebedf29e70f72700df08a2f3f3db7c9d",
+      "bytes": 648138,
+      "url": "https://cinema.cultura.gov.it/download/11603/",
+      "year": 2018
+    },
+    "mic2019": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2019.xlsx",
+      "sha256": "925ea11ee7e148381a92b93236ed7243bcd83d95b5d9836ed8872c6bbef8d213",
+      "bytes": 243973,
+      "url": "https://cinema.cultura.gov.it/download/1472/",
+      "year": 2019
+    },
+    "mic2020": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2020.xlsx",
+      "sha256": "25df5ffe7275c64bcba20431f8e2bd4e4851e25fa80935faa3ce00800493a780",
+      "bytes": 388655,
+      "url": "https://cinema.cultura.gov.it/download/1469/",
+      "year": 2020
+    },
+    "mic2021": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2021.xlsx",
+      "sha256": "8607ce17f260a711fb69af5f6b9bb3c885ed1770cdddc3ca2560e314ba585da7",
+      "bytes": 156090,
+      "url": "https://cinema.cultura.gov.it/download/25586/",
+      "year": 2021
+    },
+    "mic2022": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2022.xlsx",
+      "sha256": "a80b7810ab115af227072d9f0a9d6631d7da7781db9c2fee9b5449ab8e034171",
+      "bytes": 204994,
+      "url": "https://cinema.cultura.gov.it/download/29840/",
+      "year": 2022
+    },
+    "mic2023": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2023.xlsx",
+      "sha256": "5a749385101edf707012de89b751a1721407c807ce37238f5665aab071165c1a",
+      "bytes": 163930,
+      "url": "https://cinema.cultura.gov.it/download/32849/",
+      "year": 2023
+    },
+    "mic2024": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2024.xlsx",
+      "sha256": "52538482916177ae09a534abc9554e1251d475d78063283e29770189899bccdf",
+      "bytes": 151606,
+      "url": "https://cinema.cultura.gov.it/download/36007/",
+      "year": 2024
+    },
+    "dm281": {
+      "path": ".cache/tax-credit-natale/mic/dm-281-2026.pdf",
+      "sha256": "a01abb3d8f6de39d4e057f82ae3ba676f6bc34ff6282cda28a9101804fb81c07",
+      "bytes": 947296,
+      "url": "https://cinema.cultura.gov.it/wp-content/uploads/2026/09/DM_MIC_MEF_tax_credit_cinema_225_2024_per_firma_signed.pdf"
+    }
+  },
+  "keyword": "\\bnatale\\b|\\bbabbo\\b|christmas|santa claus",
+  "keywordExclude": "\\bnatalia\\b",
+  "titles": {
+    "10 GIORNI CON BABBO NATALE": {
+      "title": "10 giorni con Babbo Natale",
+      "kind": "cinema",
+      "expectedEur": 1989959.0
+    },
+    "AIUTO E NATALE": {
+      "title": "Aiuto! È Natale!",
+      "kind": "cinema",
+      "expectedEur": 1495005.27
+    },
+    "BABBO NATALE NON VIENE DAL NORD": {
+      "title": "Babbo Natale non viene dal Nord",
+      "kind": "cinema",
+      "expectedEur": 379201.93
+    },
+    "CHI HA INCASTRATO BABBO NATALE": {
+      "title": "Chi ha incastrato Babbo Natale?",
+      "kind": "cinema",
+      "expectedEur": 4047826.93
+    },
+    "IL NATALE DELLA MAMMA IMPERFETTA": {
+      "title": "Il Natale della mamma imperfetta",
+      "kind": "cinema",
+      "expectedEur": 123171.11
+    },
+    "IL PRIMO NATALE": {
+      "title": "Il primo Natale",
+      "kind": "cinema",
+      "expectedEur": 3890501.64
+    },
+    "IMPROVVISAMENTE NATALE": {
+      "title": "Improvvisamente Natale",
+      "kind": "web",
+      "expectedEur": 1420067.64
+    },
+    "IN FUGA CON BABBO NATALE": {
+      "title": "In fuga con Babbo Natale",
+      "kind": "web",
+      "expectedEur": 1683450.01
+    },
+    "INDOVINA CHI VIENE A NATALE": {
+      "title": "Indovina chi viene a Natale?",
+      "kind": "cinema",
+      "expectedEur": 2690574.43
+    },
+    "IO E BABBO NATALE": {
+      "title": "Io e Babbo Natale",
+      "kind": "cinema",
+      "expectedEur": 9255.96
+    },
+    "IO SONO BABBO NATALE": {
+      "title": "Io sono Babbo Natale",
+      "kind": "cinema",
+      "expectedEur": 1993765.2
+    },
+    "LA BUONA STREGA DI NATALE": {
+      "title": "La buona strega di Natale",
+      "kind": "cinema",
+      "expectedEur": 1794830.16
+    },
+    "LA CENA DI NATALE": {
+      "title": "La cena di Natale",
+      "kind": "cinema",
+      "expectedEur": 1262137.19
+    },
+    "LILLY THE WITCH SAVES CHRISTMAS": {
+      "title": "Lilly the Witch saves Christmas",
+      "kind": "cinema",
+      "expectedEur": 178184.16
+    },
+    "NATALE A 5 STELLE": {
+      "title": "Natale a 5 stelle",
+      "kind": "tv",
+      "expectedEur": 591819.67
+    },
+    "NATALE A LONDRA": {
+      "title": "Natale a Londra",
+      "kind": "cinema",
+      "expectedEur": 1681066.79
+    },
+    "NATALE A TUTTI I COSTI": {
+      "title": "Natale a tutti i costi",
+      "kind": "web",
+      "expectedEur": 1318063.21
+    },
+    "NATALE COL BOSS": {
+      "title": "Natale col boss",
+      "kind": "cinema",
+      "expectedEur": 1155296.2
+    },
+    "NATALE DA CHEF": {
+      "title": "Natale da chef",
+      "kind": "cinema",
+      "expectedEur": 1051710.86
+    },
+    "NATALE IN CASA CUPIELLO": {
+      "title": "Natale in casa Cupiello",
+      "kind": "tv",
+      "expectedEur": 1104094.07
+    },
+    "ODIO IL NATALE": {
+      "title": "Odio il Natale",
+      "kind": "web",
+      "expectedEur": 1860014.18
+    },
+    "ODIO IL NATALE 2": {
+      "title": "Odio il Natale 2",
+      "kind": "web",
+      "expectedEur": 1497397.19
+    },
+    "OGNI MALEDETTO NATALE": {
+      "title": "Ogni maledetto Natale",
+      "kind": "cinema",
+      "expectedEur": 1239564.96
+    },
+    "SUPER VACANZE DI NATALE": {
+      "title": "Super vacanze di Natale",
+      "kind": "cinema",
+      "expectedEur": 217574.63
+    },
+    "THE CHRISTMAS SHOW": {
+      "title": "The Christmas Show",
+      "kind": "cinema",
+      "expectedEur": 1858727.96
+    },
+    "UN NATALE AL SUD": {
+      "title": "Un Natale al Sud",
+      "kind": "cinema",
+      "expectedEur": 450892.77
+    },
+    "UN NATALE STUPEFACENTE": {
+      "title": "Un Natale stupefacente",
+      "kind": "cinema",
+      "expectedEur": 1015494.84
+    },
+    "VACANZE AI CARAIBI GIA VACANZE DI NATALE AI CARAIBI": {
+      "title": "Vacanze ai Caraibi (già Vacanze di Natale ai Caraibi)",
+      "kind": "cinema",
+      "expectedEur": 1899324.6
+    }
+  },
+  "excludedTitles": [
+    {
+      "key": "LA BEFANA VIEN DI NOTTE",
+      "title": "La Befana vien di notte",
+      "reason": "Film sull'Epifania, senza Natale nel titolo."
+    },
+    {
+      "key": "LA BEFANA VIEN DI NOTTE II LE ORIGINI",
+      "title": "La Befana vien di notte II. Le origini",
+      "reason": "Film sull'Epifania, senza Natale nel titolo."
+    },
+    {
+      "key": "COSA FAI A CAPODANNO",
+      "title": "Cosa fai a Capodanno?",
+      "reason": "Film su Capodanno, senza Natale nel titolo."
+    },
+    {
+      "key": "NATALE DE GRAZIA",
+      "title": "Natale De Grazia",
+      "reason": "Natale è il nome di una persona, non la festa."
+    }
+  ],
+  "rates": {
+    "decree": "Decreto interministeriale MiC-MEF 6 luglio 2026, n. 281",
+    "amends": "Decreto interministeriale 10 luglio 2024, n. 225",
+    "article": "Art. 13",
+    "rows": [
+      {
+        "who": "Produttori indipendenti",
+        "before": 40,
+        "after": 30
+      },
+      {
+        "who": "Produttori non indipendenti e imprese non europee",
+        "before": 30,
+        "after": 20
+      }
+    ],
+    "phrases": [
+      "all'articolo 13, sono apportate le seguenti modificazioni: 1) al comma 1, le parole: “40 per cento” sono sostituite dalle seguenti: “30 per cento”",
+      "al comma 3, le parole: “30 per cento” sono sostituite dalle seguenti: “20 per cento”"
+    ]
+  },
+  "expected": {
+    "titles": 28,
+    "totalEur": 39898972.56
+  }
+}

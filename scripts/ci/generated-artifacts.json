@@ -72,6 +72,10 @@
     {
       "path": "src/data/generated/simulatori-superbollo.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/tax-credit-natale.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     }
   ],
   "artifacts": [
@@ -1111,6 +1115,33 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/exit-tax.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su SHA-256 di ogni documento ufficiale; ogni cifra e frase citata è verificata nel testo; reader fail-closed su stima del Governo ricalcolata, scenari marcati come ipotesi e somme ISTAT.",
+      "publication": null
+    },
+    {
+      "id": "tax-credit-natale",
+      "owner": "Studio sul tax credit ai film e alle serie di Natale: elenchi ufficiali dei beneficiari MiC 2014-2024 e decreto MiC-MEF 6 luglio 2026, n. 281",
+      "files": [
+        "src/data/generated/tax-credit-natale.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_tax_credit_natale_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_tax_credit_natale.py",
+        "tests/etl/test_tax_credit_natale_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/tax-credit-natale.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/tax_credit_natale.py --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/tax-credit-natale.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su byte e SHA-256 di ogni elenco MiC e del decreto; ogni titolo natalizio è revisionato nello spec con il totale atteso; reader fail-closed su somme per titolo, anno e tipo.",
       "publication": null
     },
     {

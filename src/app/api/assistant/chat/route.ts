@@ -104,9 +104,7 @@ export async function POST(request: Request) {
   const upstreamMessage = (code: keyof typeof providerMessages) => free ? "Regolo non ha completato la risposta gratuita. Puoi riprovare o collegare una chiave personale." : providerMessages[code];
   const turnError = (code: string, refunded: boolean): AiFailure => ({
     ok: false, kind: "ai_error", code,
-    message: code === "interrupted"
-      ? free ? "La risposta gratuita è stata interrotta. Il testo già mostrato resta nella chat, ma potrebbe essere incompleto."
-        : "La risposta del modello è stata interrotta. Il testo già mostrato resta nella chat, ma potrebbe essere incompleto."
+    message: code === "interrupted" ? "La risposta si è interrotta: il testo qui sopra potrebbe essere incompleto."
       : code === "timeout" ? "La risposta ha superato il tempo disponibile. Puoi riprovare."
         : upstreamMessage(code as keyof typeof providerMessages),
     ...(refunded ? { quotaRefunded: true as const } : {}),
@@ -116,6 +114,9 @@ export async function POST(request: Request) {
     const caller = AbortSignal.any([request.signal, disconnected.signal]);
     const encoder = new TextEncoder();
     let closed = false;
+    // Any answer text that reached the reader, even if later reset or cut: such a turn is never
+    // refunded, otherwise a reader could collect most of an answer and keep the question.
+    let delivered = false;
     const stream = new ReadableStream<Uint8Array>({
       async start(controller) {
         const send = (event: unknown) => { if (!closed && !caller.aborted) controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`)); };
@@ -124,23 +125,23 @@ export async function POST(request: Request) {
           // refund RPC runs first, so the quota is returned before the lock clears.
           const result = await runWithRequestBudget(caller, AI_REQUEST_TIMEOUT_MS, async (signal) =>
             executeByokChat(connection, parsed.messages, {
-              signal, regoloFallback: free, onDelta: (text) => { if (!signal.aborted) send({ type: "delta", text }); },
+              signal, regoloFallback: free, onDelta: (text) => { if (!signal.aborted) { if (text) delivered = true; send({ type: "delta", text }); } },
               onActivity: (activity) => { if (!signal.aborted) send({ type: "activity", activity }); },
               onReset: () => { if (!signal.aborted) send({ type: "reset" }); },
             }),
           );
           if (result.timedOut) {
             // The turn never completed by the total cap: a free question is returned.
-            const refunded = free && admission ? await admission.refund() : false;
+            const refunded = free && admission && !delivered ? await admission.refund() : false;
             send({ type: "error", response: turnError("timeout", refunded) });
           }
           else send({ type: "done", response: result.value });
         } catch (error) {
           if (caller.aborted) return;
           const code = error instanceof AiProviderError ? error.code : error instanceof AiTurnError ? error.code : "provider";
-          // A failure without a complete answer returns the reserved question, so it
-          // does not consume the daily quota. A user stop never refunds.
-          const refunded = free && admission ? await admission.refund() : false;
+          // A failure before any answer text returns the reserved question, so it does not
+          // consume the daily quota. A user stop or a partially delivered answer never refunds.
+          const refunded = free && admission && !delivered ? await admission.refund() : false;
           send({ type: "error", response: turnError(code, refunded) });
         } finally {
           await release();

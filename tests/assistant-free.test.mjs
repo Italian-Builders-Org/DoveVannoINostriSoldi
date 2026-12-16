@@ -224,3 +224,28 @@ test('a question the user stops is released but never refunded', async (t) => {
   assert.equal(db.locks.size, 0, 'the lease is released at once');
   assert.equal((await freeQuota(request(cookie, undefined, ip))).quota.remaining, 9, 'a user stop keeps the question counted');
 });
+
+test('a free answer that already streamed text and then breaks is not refunded', async (t) => {
+  config(t);
+  const db = store(t);
+  const original = globalThis.fetch;
+  const frame = text => new TextEncoder().encode(`data: ${JSON.stringify({ choices: [{ delta: { content: text }, finish_reason: null }] })}\n\n`);
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    if (String(url).includes('supabase.co')) return original(url, init);
+    const body = JSON.parse(init.body);
+    if (!body.stream) return Response.json({ choices: [{ finish_reason: 'tool_calls', message: { tool_calls: [{ function: { name: 'query_dvns', arguments: JSON.stringify({ queries: [], clarification: '' }) } }] } }] });
+    // Every answer stream, primary and reserve, delivers text and then drops.
+    return new Response(new ReadableStream({ start(c) { c.enqueue(frame('Quasi tutta la risposta ')); setTimeout(() => c.error(new Error('ECONNRESET')), 10); } }), { headers: { 'content-type': 'text/event-stream' } });
+  });
+  const ip = '192.0.2.242';
+  const cookie = (await status(request('', undefined, ip))).headers.get('set-cookie').split(';')[0];
+  const file = { kind: 'text', name: 'nota.txt', text: 'Dati', note: '' };
+  const req = request(cookie, { ...payload, messages: [{ role: 'user', content: 'Leggi il file', attachments: [file] }] }, ip);
+  req.headers.set('accept', 'text/event-stream');
+  const text = await (await chat(req)).text();
+  assert.match(text, /"type":"delta"/);
+  assert.match(text, /"code":"interrupted"/);
+  assert.doesNotMatch(text, /quotaRefunded/);
+  assert.equal(db.locks.size, 0);
+  assert.equal((await freeQuota(request(cookie, undefined, ip))).quota.remaining, 9, 'delivered text keeps the question counted');
+});

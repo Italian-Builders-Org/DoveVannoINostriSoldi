@@ -241,12 +241,12 @@ try {
     respond=request=>request.respond({status:429,contentType:'application/json',body:JSON.stringify({ok:false,kind:'ai_error',code:'free_busy',message:'Una richiesta è già in corso.',retryAfterMs:20})});
     await replace(field,'Domanda sempre occupata');await page.keyboard.press('Enter');
     await page.waitForSelector('[data-assistant-error]');
-    assert.match(await page.$eval('[data-assistant-error]',el=>el.innerText),/richiesta in corso/,'an exhausted free_busy falls back to the normal error');
+    assert.match(await page.$eval('[data-assistant-error]',el=>el.innerText),/già in corso/,'an exhausted free_busy falls back to the normal error');
     respond=sse([{type:'error',response:{ok:false,kind:'ai_error',code:'timeout',message:'La risposta ha superato il tempo disponibile.',quotaRefunded:true}}]);
     await page.click('[data-assistant-error] button::-p-text(Riprova)');
     await page.waitForFunction(()=>document.body.innerText.includes('Questa domanda non è stata conteggiata.'));
     // 7) A server-side empty_prompt gets its own single line.
-    respond=request=>request.respond({status:400,contentType:'application/json',body:JSON.stringify({ok:false,kind:'ai_error',code:'empty_prompt',message:'La domanda è vuota.'})});
+    respond=request=>request.respond({status:400,contentType:'application/json',body:JSON.stringify({ok:false,kind:'ai_error',code:'empty_prompt',message:'Scrivi una domanda prima di inviare.'})});
     await replace(field,'Domanda vuota lato server');await page.keyboard.press('Enter');
     await page.waitForFunction(()=>document.body.innerText.includes('Scrivi una domanda prima di inviare.'));
     assert.equal((await page.evaluate(()=>document.body.innerText)).split('Scrivi una domanda prima di inviare.').length-1,1,'the empty_prompt message is not duplicated');

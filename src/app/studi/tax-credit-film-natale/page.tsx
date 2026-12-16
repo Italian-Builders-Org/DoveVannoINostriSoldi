@@ -103,7 +103,12 @@ function Years({ data }: { data: TaxCreditNataleSnapshot }) {
         ))}
       </div>
       <div className={styles.yearLabels} aria-hidden="true">
-        {data.byYear.map((year) => <span key={year.year}>{year.year}</span>)}
+        {data.byYear.map((year) => (
+          <span key={year.year} data-year-label>
+            <span className={styles.yearFull}>{year.year}</span>
+            <span className={styles.yearShort}>’{String(year.year).slice(2)}</span>
+          </span>
+        ))}
       </div>
       <details className={styles.details}>
         <summary>I dati in tabella</summary>

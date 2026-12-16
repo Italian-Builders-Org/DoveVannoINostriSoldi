@@ -109,11 +109,20 @@ try {
             outside: labels.filter((r) => r.top < box.top || r.bottom > box.bottom || r.left < box.left || r.right > box.right).length,
             labels: labels.length,
             flatBars: [...figure.querySelectorAll("[data-year-value] + span")].filter((el) => el.getBoundingClientRect().height < 2).length,
+            // Neighbouring values and year labels must not touch, and no text drops below the 12px floor.
+            overlaps: [labels, [...figure.querySelectorAll("[data-year-label] > span")].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0)]
+              .map((row) => row.filter((r, i) => i > 0 && row[i - 1].right > r.left - 1).length)
+              .reduce((a, b) => a + b, 0),
+            yearLabels: [...figure.querySelectorAll("[data-year-label] > span")].filter((el) => el.getBoundingClientRect().width > 0).length,
+            tiny: [...figure.querySelectorAll("[data-year-value], [data-year-label] > span")].filter((el) => el.getBoundingClientRect().width > 0 && parseFloat(getComputedStyle(el).fontSize) < 12).length,
           };
         });
         assert.equal(yearChart.labels, 11, "etichette degli anni mancanti");
         assert.equal(yearChart.outside, 0, "etichette del grafico per anno fuori dal riquadro");
         assert.equal(yearChart.flatBars, 0, "barre del grafico per anno senza altezza");
+        assert.equal(yearChart.yearLabels, 11, "anni sotto il grafico mancanti");
+        assert.equal(yearChart.overlaps, 0, "etichette del grafico per anno sovrapposte");
+        assert.equal(yearChart.tiny, 0, "testo del grafico per anno sotto i 12px");
 
         // Rates fell, as in the decree.
         const rates = await page.$$eval("#aliquote tbody tr", (trs) => trs.map((tr) => [...tr.querySelectorAll("td")].map((td) => Number.parseInt(td.textContent ?? "", 10))));

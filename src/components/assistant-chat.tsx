@@ -59,7 +59,7 @@ type Turn = { id: number; prompt: string; response: AiResponse | null; attachmen
 function AssistantErrorBlock({ failure, disabled, onRetry }: { failure: AiFailure; disabled: boolean; onRetry?: () => void }) {
   return <div className={styles.errorBlock} role="status" data-assistant-error>
     <div className={styles.errorBody}>
-      <Icon name="info" size={16} strokeWidth={1.8} aria-hidden="true" />
+      <Icon name="alert" size={16} strokeWidth={1.8} aria-hidden="true" />
       <div>
         {/* The server owns the wording: it knows the mode (free or personal key) and the precise cause. */}
         <p>{failure.message}</p>

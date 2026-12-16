@@ -44,6 +44,8 @@
    composer hang on one axis; the pull equals the last button's padding, so its text ends on that edge. */
 .toolbar { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 16px; padding: 16px max(28px, calc((100% - 720px) / 2)); }
 .toolbarActions { margin-right: -12px; }
+/* A connected key is an outlined chip: its edge, not its text, meets the column edge. */
+.page .toolbarActions:has(.providerButton[data-connected="true"]) { margin-right: 0; }
 .toolbarTitle { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; font-size: 15px; font-weight: 550; letter-spacing: normal; line-height: 1.4; }
 .toolbarActions { display: flex; align-items: center; gap: 2px; }
 .iconButton, .newChat { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 10px; border: 0; border-radius: 50%; color: var(--assistant-muted); background: transparent; }
@@ -165,7 +167,8 @@
 }
 @media (max-width: 600px) {
   .page { min-height: 640px; }
-  .toolbar { padding: 10px 16px; }
+  /* Same height empty or in a conversation: the title does not jump when the chat starts. */
+  .toolbar { padding: 5px 16px; }
   .toolbarTitle { gap: 7px; font-size: 14px; }
   .toolbarActions { gap: 0; }
   .newChat { padding-inline: 8px; font-size: 12px; }
@@ -244,12 +247,12 @@
    every width, so no card is left orphaned and rows never need equal heights. */
 .siteLinkList { margin: 0; padding: 0; overflow: hidden; list-style: none; border: 1px solid var(--assistant-stroke); border-radius: var(--assistant-radius-card); background: var(--assistant-panel); }
 .siteLinkList li + li { border-top: 1px solid var(--assistant-stroke); }
-.page .siteLink { display: flex; align-items: flex-start; gap: var(--space-3); min-height: 60px; padding: 12px var(--space-4); color: var(--assistant-ink); text-decoration: none; transition: background-color 140ms ease; }
+.page .siteLink { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: 12px var(--space-4); color: var(--assistant-ink); text-decoration: none; transition: background-color 140ms ease; }
 .page .siteLink:focus-visible { outline-offset: -2px; }
 .siteLinkText { display: grid; flex: 1; gap: 2px; min-width: 0; }
 .siteLinkText > strong { min-width: 0; font-size: 14px; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; }
 .siteLink small { display: -webkit-box; overflow: hidden; color: var(--assistant-muted); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.siteLink > svg { flex: none; margin-top: 2px; color: var(--assistant-muted); transition: transform 160ms var(--ease-out), color 140ms ease; }
+.siteLink > svg { flex: none; color: var(--assistant-muted); transition: transform 160ms var(--ease-out), color 140ms ease; }
 /* A row inside a grouped list confirms the press with its fill, like a native list, instead of shrinking. */
 .page .siteLink:active { background: var(--assistant-bubble); }
 
@@ -314,7 +317,7 @@
 .page[data-conversation="true"] .footer button, .page[data-conversation="true"] .footer a { min-height: 44px; }
 .thread { padding-bottom: var(--space-6); }
 /* One tight rhythm, as in a timeline: the answer follows its question at 10px, turns are 36px apart. */
-.turn { gap: 10px; margin-bottom: 36px; }
+.turn { gap: 10px; margin-bottom: 40px; }
 .userBlock { display: flex; flex-direction: column; align-items: flex-end; }
 .userMessage { max-width: min(80%, 560px); text-wrap: pretty; }
 .assistantMessage { align-self: flex-start; width: 100%; text-align: left; }
@@ -355,12 +358,14 @@
   .userBlock > .messageActions { opacity: 0; transition: opacity 140ms ease; }
   .userBlock:hover > .messageActions, .userBlock:focus-within > .messageActions { opacity: 1; }
   /* Earlier answers keep their tools out of the reading flow until pointed at; the latest shows them. */
-  .turn:not(:last-child) .assistantMessage > .messageActions { opacity: 0; transition: opacity 200ms ease; }
+  /* …and take no room: every turn then ends at its last visible block, so turns sit 40px apart. */
+  .turn:not(:last-child) .assistantMessage { position: relative; }
+  .turn:not(:last-child) .assistantMessage > .messageActions { position: absolute; top: 100%; left: 0; opacity: 0; transition: opacity 200ms ease; }
   .turn:not(:last-child) .assistantMessage:hover > .messageActions, .turn:not(:last-child) .assistantMessage:focus-within > .messageActions { opacity: 1; }
   .messageActions button { min-width: 32px; min-height: 32px; }
   /* The question's hover tools sit close under the bubble: the answer starts one short step below. */
   .userBlock > .messageActions { margin-top: 2px; }
-  .userBlock > .messageActions button { min-width: 28px; min-height: 28px; }
+  .userBlock > .messageActions button { min-width: 24px; min-height: 24px; }
 }
 @media (max-width: 600px), (pointer: coarse) {
   .messageActions button { min-width: 44px; min-height: 44px; }
@@ -383,7 +388,6 @@
 .page[data-conversation="true"] .attachmentCount, .page[data-conversation="true"] .count:empty { display: none; }
 .page[data-conversation="true"] .count { grid-row: 3; grid-column: 2 / -1; margin: 0; padding: 0 4px 4px; text-align: right; }
 @media (max-width: 600px) {
-  .page[data-conversation="true"] .toolbar { padding-block: 5px; }
   .page[data-conversation="true"] .stage { padding-inline: 14px; }
   .page[data-conversation="true"] .inputSurface textarea { font-size: 16px; }
   .userMessage { max-width: 92%; }
@@ -472,7 +476,9 @@
 .answerTable table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 .answerTable th, .answerTable td { padding: 10px var(--space-4); border-bottom: 1px solid var(--assistant-stroke); text-align: right; white-space: nowrap; }
 .answerTable th { color: var(--assistant-muted); font-size: 13px; font-weight: 550; }
-.answerTable th:first-child, .answerTable td:first-child { text-align: left; }
+.answerTable th:first-child, .answerTable td:first-child { padding-left: 0; text-align: left; }
+/* Only rules, no box: the first and last columns sit on the prose edges. */
+.answerTable th:last-child, .answerTable td:last-child { padding-right: 0; }
 @media (min-width: 601px) { .answerTable th:first-child { width: 40%; } }
 .answerTable tr:last-child td { border-bottom: 0; }
 
@@ -480,16 +486,16 @@
 
 /* A discreet error block: one human sentence, the refund note when the question was returned, and
    a plain text retry. It sits where the answer would be, so the partial text above it stays read. */
-.errorBlock { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; border: 1px solid var(--assistant-stroke); border-radius: var(--assistant-radius-control); color: var(--assistant-ink); background: var(--assistant-surface); font-size: 13px; line-height: 1.6; }
+.errorBlock { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; border: 1px solid var(--assistant-stroke); border-left: 3px solid var(--color-warning); border-radius: var(--assistant-radius-control); color: var(--assistant-ink); background: var(--assistant-surface); font-size: 13px; line-height: 1.6; }
 /* Icon and text stay top-aligned to each other; the pair centres on the retry button. */
 .errorBody { display: flex; flex: 1; align-items: flex-start; gap: 10px; min-width: 0; }
-.errorBody > svg { flex: none; margin-top: 3px; color: var(--assistant-muted); }
+.errorBody > svg { flex: none; margin-top: 3px; color: var(--color-warning); }
 .errorBody > div { flex: 1; min-width: 0; }
 .errorBlock p { margin: 0; }
-.errorBlock .errorRefund { margin-top: 4px; color: var(--assistant-muted); font-size: 12px; }
+.errorBlock .errorRefund { margin-top: 2px; color: color-mix(in srgb, var(--assistant-ink) 74%, var(--assistant-surface)); font-size: 13px; }
 .errorRetry { flex: none; min-height: 44px; padding: 8px 14px; border: 1px solid var(--assistant-stroke); border-radius: var(--assistant-radius-control); color: var(--assistant-ink); background: var(--assistant-panel); font-size: 12px; }
 .errorRetry:disabled { opacity: .5; }
-.slowHint { margin: 8px 0 0; color: var(--assistant-muted); }
+.slowHint { margin: 4px 0 0; color: var(--assistant-muted); font-size: 13px; }
 @media (hover: hover) and (pointer: fine) { .errorRetry:hover:not(:disabled) { background: var(--assistant-surface); } }
 
 :global(html):has(.page), :global(body):has(.page) { background: var(--color-raised); }

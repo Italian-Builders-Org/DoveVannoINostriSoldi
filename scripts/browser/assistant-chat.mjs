@@ -130,16 +130,19 @@ try {
       const glyphs=el=>{const range=document.createRange();range.selectNodeContents(el);const rects=[...range.getClientRects()].filter(r=>r.height>0);return{top:Math.min(...rects.map(r=>r.top)),bottom:Math.max(...rects.map(r=>r.bottom)),left:Math.min(...rects.map(r=>r.left))};};
       const sources=reply.querySelector('section:not([data-site-links])'),pages=reply.querySelector('section[data-site-links]');
       const prose=[...sources.previousElementSibling.querySelectorAll('p')].at(-1),limits=sources.querySelector('a[href^="http"]').closest('ul').nextElementSibling;
-      const table=reply.querySelector('table').parentElement,card=pages.querySelector('a'),box=el=>el.getBoundingClientRect();
+      const card=pages.querySelector('a'),box=el=>el.getBoundingClientRect();
       return{
         aboveSources:glyphs(sources.querySelector('h2')).top-glyphs(prose).bottom,
         abovePages:glyphs(pages.querySelector('h2')).top-box(limits).bottom,
-        insets:[glyphs(reply.querySelector('td')).left-box(table).left,box(limits.querySelector('svg')).left-box(limits).left,glyphs(card.querySelector('strong')).left-box(card).left].map(Math.round),
+        insets:[box(limits.querySelector('svg')).left-box(limits).left,glyphs(card.querySelector('strong')).left-box(card).left].map(Math.round),
+        // The table has rules but no box: its text sits on the prose edge.
+        tableEdge:Math.round(glyphs(reply.querySelector('td')).left-glyphs(prose).left),
         weights:[getComputedStyle(pages.querySelector('h2')).fontWeight,getComputedStyle(card.querySelector('strong')).fontWeight].map(Number),
       };
     });
     assert.ok(Math.abs(grammar.aboveSources-grammar.abovePages)<=3,`${width}: sections start at different steps ${JSON.stringify(grammar)}`);
     assert.ok(Math.max(...grammar.insets)-Math.min(...grammar.insets)<=1,`${width}: bordered surfaces use different insets ${JSON.stringify(grammar)}`);
+    assert.ok(Math.abs(grammar.tableEdge)<=1,`${width}: table text leaves the prose edge ${JSON.stringify(grammar)}`);
     const dockedInset=await sendInset();
     assert.equal(await plusEdge(),emptyPlusEdge,`${width}: the «+» moves when the composer docks`);
     assert.equal(dockedInset.right,emptyInset.right,`${width}: send button inset changes with the composer shape ${JSON.stringify({emptyInset,dockedInset})}`);

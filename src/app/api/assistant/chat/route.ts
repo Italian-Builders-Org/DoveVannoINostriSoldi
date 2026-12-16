@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import * as z from "zod/v4";
 import { AI_FREE_BUSY_RETRY_MS, AI_KEY_PATTERN, AI_MAX_HISTORY_CHARS, AI_MAX_HISTORY_MESSAGES, AI_MAX_PROMPT_CHARS, AI_MAX_TEXT_CHARS, AI_MODEL_PATTERN, AI_REQUEST_MAX_BYTES, AI_REQUEST_TIMEOUT_MS, type AiFailure, type AiConnection } from "@/lib/assistant/byok-contracts";
-import { FREE_MODEL } from "@/lib/assistant/free-contracts";
+import { DEFAULT_FREE_MODEL, FREE_MODEL } from "@/lib/assistant/free-contracts";
 import { regoloProfile } from "@/lib/assistant/regolo-models";
 import { freeQuota, FreeQuotaError } from "@/lib/assistant/free-quota";
 import { attachmentSchema } from "@/lib/assistant/attachment-schema";
@@ -75,7 +75,8 @@ export async function POST(request: Request) {
     return failure("model", `${parsed.model} non legge immagini. Rimuovi le immagini oppure scegli ${FREE_MODEL}, che le legge.`);
   }
   const free = parsed.mode === "free";
-  if (free && (request.headers.has("authorization") || parsed.provider !== "regolo" || parsed.model !== FREE_MODEL || parsed.reasoning !== undefined)) {
+  if (free && (request.headers.has("authorization") || parsed.provider !== "regolo"
+    || (parsed.model !== FREE_MODEL && parsed.model !== DEFAULT_FREE_MODEL) || parsed.reasoning !== undefined)) {
     return failure("invalid_request", "Configurazione gratuita non valida.");
   }
   if (!free && (!credential || !AI_KEY_PATTERN.test(credential))) return failure("authentication", "Inserisci una chiave API valida nel pannello del provider.", 401);
@@ -102,7 +103,10 @@ export async function POST(request: Request) {
         code === "free_busy" ? { retryAfterMs: AI_FREE_BUSY_RETRY_MS } : undefined);
     }
   }
-  const connection: AiConnection = { provider: parsed.provider, model: parsed.model, apiKey: admission?.apiKey ?? credential!, reasoning: parsed.reasoning };
+  const connection: AiConnection = {
+    provider: parsed.provider, model: free ? FREE_MODEL : parsed.model,
+    apiKey: admission?.apiKey ?? credential!, reasoning: parsed.reasoning,
+  };
   const quotaHeaders: Record<string, string> = admission ? { "X-Assistant-Remaining": String(admission.quota.remaining), "X-Assistant-Reset": admission.quota.resetAt } : {};
   let released = false;
   const release = async () => { if (released) return; released = true; localRelease(); await admission?.release(); };

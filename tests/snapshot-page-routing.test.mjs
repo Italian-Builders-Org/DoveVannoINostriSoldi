@@ -26,7 +26,6 @@ test('filters and duplicate parameters never receive an unfiltered cached page',
     '/comuni/confronta?ente=c_f205&con=',
     '/comuni/confronta?ente=c_f205&regione=1',
     '/comuni/confronta?ente=bad-code',
-    '/comuni/confronta',
     '/studi/dvns-law',
   ]) assert.equal(proxy(request(path)).headers.get('x-middleware-rewrite'), null, path);
 });
@@ -143,6 +142,20 @@ test('dataset first pages share ISR while searches, pagination and ambiguous inp
   assert.equal(filtered.status, 307);
   assert.equal(filtered.headers.get('location'), `https://example.test${path}?q=Roma`);
   assert.equal(proxy(request('/snapshot-pages/dati/invalid--id')).status, 404);
+});
+
+test('bare comuni confronta hub shares an ISR snapshot while peer filters stay dynamic', () => {
+  for (const query of ['', '?utm_source=share', '?_rsc=proof']) {
+    assert.equal(
+      proxy(request(`/comuni/confronta${query}`)).headers.get('x-middleware-rewrite'),
+      `https://example.test/snapshot-pages/comuni/confronta${query}`,
+      query,
+    );
+  }
+  assert.equal(proxy(request('/snapshot-pages/comuni/confronta')).headers.get('x-middleware-next'), '1');
+  const filtered = proxy(request('/snapshot-pages/comuni/confronta?ente=c_f205'));
+  assert.equal(filtered.status, 307);
+  assert.equal(filtered.headers.get('location'), 'https://example.test/comuni/confronta?ente=c_f205');
 });
 
 test('comuni confronta caches only the bare view of one Comune, keyed by path', () => {

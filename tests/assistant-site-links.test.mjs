@@ -221,6 +221,64 @@ test('selectAssistantSiteLinks prioritizes dataset pages, deduplicates, caps at 
   assert.ok(mcpQuery.every((link) => !link.href.startsWith('/mcp')));
 });
 
+test('search fallback does not lend a page to an unrelated question through one shared word', () => {
+  // Real fail cases: the weather asked about Rome offered "Cultura e tempo libero"
+  // (the word "tempo"), a carbonara recipe matched /incarichi/nominativi, and an
+  // ASL question matched /spese/capitoli-progetti through a dataset alias.
+  const weatherRome = selectAssistantSiteLinks([], 'Che tempo farà domani a Roma?');
+  assert.ok(!weatherRome.some((link) => link.href === '/spese/cultura'), JSON.stringify(weatherRome));
+  const weatherMilan = selectAssistantSiteLinks([], 'Che tempo fa oggi a Milano?');
+  assert.deepEqual(weatherMilan, []);
+  const recipe = selectAssistantSiteLinks([], 'Come si prepara la pasta alla carbonara?');
+  assert.deepEqual(recipe, []);
+  const asl = selectAssistantSiteLinks([{ dataset: 'siope_asl' }, { dataset: 'siope_asl', query: 'Pavia' }], "Quanto spende l'ASL di Pavia nel 2024?");
+  assert.ok(!asl.some((link) => link.href === '/spese/capitoli-progetti'), JSON.stringify(asl));
+});
+
+test('search fallback keeps suggesting the pages that on-topic questions use', () => {
+  const cases = [
+    ['Quanti soldi del PNRR sono arrivati a Napoli?', '/pnrr'],
+    ['Mi spieghi le pensioni?', '/spese/pensioni'],
+    ['Come sono organizzate le pensioni INPS?', '/spese/invalidita'],
+    ['Quanto costa la sanità in Lombardia?', '/spese/sanita'],
+    ['Quali sono gli stipendi dei dipendenti pubblici?', '/busta-paga'],
+    ['Quanti appalti ha aggiudicato il comune di Bari?', '/appalti'],
+    ['Quali sono i redditi IRPEF per territorio?', '/territori/irpef'],
+    ['Quanto spende lo Stato per la difesa?', '/spese/difesa'],
+    ['Dove trovo i dati sugli appalti pubblici?', '/appalti'],
+  ];
+  for (const [question, href] of cases) {
+    const links = selectAssistantSiteLinks([], question);
+    assert.ok(links.some((link) => link.href === href), `${question}: ${JSON.stringify(links)}`);
+    assertValidLinks(links, question);
+  }
+});
+
+test('entity questions keep the pages of the datasets they consulted and drop borrowed ones', () => {
+  const roma = selectAssistantSiteLinks(
+    [{ dataset: 'siope_comuni', query: 'Roma', year: 2024 }],
+    'Quanto ha speso il Comune di Roma nel 2024?',
+  );
+  assertValidLinks(roma, 'roma municipality');
+  assert.ok(roma.some((link) => link.href === '/spese?anno=2024'), JSON.stringify(roma));
+  assert.ok(roma.some((link) => link.href === '/territori?anno=2024'), JSON.stringify(roma));
+  assert.ok(!roma.some((link) => link.href === '/mobilita/rapporti/roma-2025'), `the mobility report is not about municipal spending: ${JSON.stringify(roma)}`);
+
+  const asl = selectAssistantSiteLinks(
+    [{ dataset: 'siope_asl', query: 'Pavia' }],
+    "Quanto spende l'ASL di Pavia nel 2024?",
+  );
+  assertValidLinks(asl, 'pavia ASL');
+  assert.ok(asl.some((link) => link.href === '/spese/sanita'), JSON.stringify(asl));
+
+  const irpef = selectAssistantSiteLinks(
+    [{ dataset: 'mef_irpef_comunale', year: 2024, level: 'region', region: 'Calabria' }],
+    "Qual è l'imposta netta dichiarata in Calabria nel 2024?",
+  );
+  assertValidLinks(irpef, 'calabria IRPEF');
+  assert.equal(irpef[0]?.href, '/territori/irpef?livello=regione&regione=Calabria', JSON.stringify(irpef));
+});
+
 test('search fallback skips content-free questions and keeps unrelated studies out', () => {
   assert.deepEqual(selectAssistantSiteLinks([], 'x'), [], 'a single letter used to match /politici');
   const health = selectAssistantSiteLinks([{ dataset: 'istat_bes_salute' }], 'speranza di vita in buona salute');

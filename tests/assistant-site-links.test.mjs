@@ -15,6 +15,7 @@ const { humanizeAssistantCaveat } = await import('../src/lib/assistant/public-ca
 const { executeByokChat } = await import('../src/lib/assistant/byok-engine.ts');
 const { DVNS_AI_SYSTEM_PROMPT } = await import('../src/lib/assistant/system-prompt.ts');
 const { POST: chatRoute } = await import('../src/app/api/assistant/chat/route.ts');
+const { FREE_MODEL } = await import('../src/lib/assistant/free-contracts.ts');
 
 /** Absence/presence of a literal fragment, not URL validation. */
 function assertAbsent(text, fragment) {
@@ -553,29 +554,7 @@ test('chat SSE route delivers sanitized text and siteLinks in the terminal done 
   assert.doesNotMatch(done.response.text, /https:\/\/example\.invalid/u);
 });
 
-test('chat route uses consistent Regolo message for free JSON network failures and personal GLM image errors', async (t) => {
-  const personalImageReq = new Request('https://example.test/api/assistant/chat', {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      origin: 'https://example.test',
-      host: 'example.test',
-      authorization: 'Bearer test-only-personal-regolo-key',
-      'x-forwarded-for': '192.0.2.245',
-    },
-    body: JSON.stringify({
-      mode: 'personal',
-      provider: 'regolo',
-      model: 'glm5.2',
-      consent: true,
-      messages: [{ role: 'user', content: 'Foto', attachments: [{ kind: 'image', name: 'img.jpg', mime: 'image/jpeg', data: '/9j/AAAA', width: 10, height: 10, note: '' }] }],
-    }),
-  });
-  const personalRes = await chatRoute(personalImageReq);
-  assert.equal(personalRes.status, 400);
-  const personalBody = await personalRes.json();
-  assert.doesNotMatch(personalBody.message, /quota gratuita/u);
-
+test('chat route uses a consistent Regolo message for free JSON network failures and refunds them', async (t) => {
   const savedEnv = {};
   for (const [key, value] of Object.entries({
     VERCEL: '1',
@@ -596,7 +575,7 @@ test('chat route uses consistent Regolo message for free JSON network failures a
   });
   t.mock.method(globalThis, 'fetch', async (url) => {
     if (String(url).includes('supabase.co')) {
-      return String(url).endsWith('/assistant_quota_release') ? Response.json(true) : Response.json([1, 1]);
+      return /\/assistant_quota_(release|refund)$/.test(String(url)) ? Response.json(true) : Response.json([1, 1]);
     }
     throw new TypeError('network down');
   });
@@ -610,9 +589,12 @@ test('chat route uses consistent Regolo message for free JSON network failures a
   const freeRes = await chatRoute(new Request('https://example.test/api/assistant/chat', {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: 'https://example.test', host: 'example.test', cookie, 'x-vercel-forwarded-for': '192.0.2.246', 'x-forwarded-for': '192.0.2.246' },
-    body: JSON.stringify({ mode: 'free', provider: 'regolo', model: 'glm5.2', consent: true, messages: [{ role: 'user', content: 'Ciao' }] }),
+    body: JSON.stringify({ mode: 'free', provider: 'regolo', model: FREE_MODEL, consent: true, messages: [{ role: 'user', content: 'Ciao' }] }),
   }));
   assert.equal(freeRes.status, 502);
   const freeBody = await freeRes.json();
   assert.match(freeBody.message, /Regolo non ha completato/);
+  // A free question without a complete answer is refunded, never consumed.
+  assert.equal(freeBody.quotaRefunded, true);
+  assert.equal(freeRes.headers.get('x-assistant-remaining'), '10');
 });

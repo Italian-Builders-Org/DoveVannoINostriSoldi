@@ -93,6 +93,21 @@ class FailClosedTests(unittest.TestCase):
         with self.assertRaises(etl.TaxCreditError):
             etl.require_phrases("testo senza modifiche", SPEC["rates"]["phrases"])
 
+    def test_company_spellings_share_one_key(self) -> None:
+        self.assertEqual(etl.company_key("MEDUSA FILM S.P.A."), etl.company_key("MEDUSA FILM SPA"))
+        self.assertEqual(etl.company_key("WARNER BROS. ENTERTAINMENT ITALIA S.R.L. CON UNICO SOCIO"), etl.company_key("WARNER BROS ENTERTAINMENT ITALIA SRL"))
+        self.assertNotEqual(etl.company_key("BANCA SELLA SPA"), etl.company_key("BANCA PATRIMONI SELLA & C. S.P.A."))
+
+    def test_extra_title_without_keyword_is_grouped_even_when_swapped(self) -> None:
+        spec = json.loads(json.dumps(SPEC))
+        rows = [row(2023, title, 1.0) for title in spec["titles"] if title not in spec["extraTitles"]]
+        rows += [row(2023, title, 1.0) for title in spec["extraTitles"] if title != "ELF ME"]
+        rows.append({"year": 2024, "title": "LUCKY RED", "company": "ELF ME", "code": "", "label": "produzione", "kindLabel": "WEB", "amount": 1.0})
+        for meta in spec["titles"].values():
+            meta["expectedEur"] = 1.0
+        titles = {t["key"]: t for t in etl.christmas_titles(rows, spec)}
+        self.assertEqual(titles["ELF ME"]["rows"][0]["company"], "LUCKY RED")
+
     def test_unreviewed_christmas_title_stops_the_build(self) -> None:
         spec = json.loads(json.dumps(SPEC))
         rows = [row(2023, title, 1.0) for title in spec["titles"]] + [row(2024, "UN NUOVO NATALE", 5.0)]
@@ -109,6 +124,20 @@ class OfficialListsTests(unittest.TestCase):
         top = data["titles"][0]
         self.assertEqual(top["title"], "Chi ha incastrato Babbo Natale?")
         self.assertAlmostEqual(top["creditEur"], 4047826.93, places=2)
+        by_key = {t["key"]: t for t in data["titles"]}
+        # Christmas releases without the keyword, as listed in the Grantzy review.
+        for key in SPEC["extraTitles"]:
+            self.assertIn(key, by_key)
+        self.assertEqual(by_key["ELF ME"]["rows"][0]["company"], "LUCKY RED")
+        # Grantzy counts a repeated credit twice on two titles: 97.536,83 and 67.574,63 euro.
+        diffs = {d["title"]: d["repeatedEur"] for d in data["grantzy"]["differences"]}
+        self.assertEqual(diffs, {"Un Natale al Sud": 97536.83, "Super vacanze di Natale": 67574.63})
+        self.assertAlmostEqual(sum(b["creditEur"] for b in data["beneficiaries"]), data["totals"]["creditEur"], places=1)
+        sectors = {b["name"]: b["sector"] for b in data["beneficiaries"]}
+        self.assertEqual(sectors["UNICREDIT SPA"], "banca")
+        self.assertEqual(sectors["CASINO' MUNICIPALE DI CAMPIONE D'ITALIA SPA"], "societa_pubblica")
+        qualities = [t["boxOffice"]["quality"] for t in data["titles"] if t.get("boxOffice")]
+        self.assertEqual(len(qualities), 26)
 
 
 if __name__ == "__main__":

@@ -96,3 +96,21 @@
   .yearShort { display: inline; }
   .yearLabels { gap: 3px; font-size: var(--text-2xs); }
 }
+
+/* Who receives the credit: one hue per measure of the lists. */
+.production { --kind: var(--chart-category-purple); }
+.distribution { --kind: var(--chart-category-amber); }
+.investors { --kind: var(--chart-category-green); }
+.development { --kind: var(--chart-category-slate); }
+.boxTable { min-width: 980px; }
+.boxTable tbody th, .investorTable tbody th, .platformTable tbody th { font-weight: 600; }
+.boxTable small, .investorTable small { display: block; font-weight: 400; color: var(--color-neutral-600); margin-top: .2rem; font-size: var(--text-sm); }
+.takings { min-width: 15rem; }
+.links a { display: block; }
+.links a + a { margin-top: .3rem; }
+.investorTable { min-width: 720px; }
+.investorTable tfoot th, .investorTable tfoot td { font-weight: 600; background: var(--color-surface); }
+.platformTable { min-width: 620px; }
+.callout ul { padding-left: 1.2rem; margin: .8rem 0 0; }
+.callout li + li { margin-top: .45rem; }
+

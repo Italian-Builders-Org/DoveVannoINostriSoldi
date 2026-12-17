@@ -1217,3 +1217,401 @@ export function v2OutcomeTable(second: SecondAnalysisView): { categoria: V2Categ
     return { categoria, label: V2_CATEGORY_LABEL[categoria], byEsito, total };
   }).filter((row) => row.total > 0);
 }
+
+
+/* ------------------------------------------------------------------ */
+/* Report v2: le norme più richiamate e le misure del loro testo.      */
+/* ------------------------------------------------------------------ */
+
+/** Un articolo entra nella grande catena quando i suoi rinvii portano ad almeno tante norme. */
+export const CATENA_SOGLIA = 1000;
+/** Righe lette per ciascuna tabella: la pagina ne mostra al massimo tante. */
+export const RICHIAMI_ARTICOLI_MAX = 100;
+export const RICHIAMI_ATTI_MAX = 20;
+
+export type ArticoloRichiamato = {
+  id: string;
+  posizione: number;
+  articolo: string;
+  atto: string;
+  nomeAtto: string;
+  inAllegato: boolean;
+  link: string | null;
+  leggiCitanti: number;
+  attiCitanti: number;
+  regionaliCitanti: number;
+  commi: number | null;
+  commaPiuCitato: string | null;
+  parole: number | null;
+  gulpease: number | null;
+  fraseMedia: number | null;
+  fraseMax: number | null;
+  rinviiNelTesto: number | null;
+  clausoleDeroga: number | null;
+  /** null quando la catena non è calcolata (articoli in allegato o senza testo). */
+  nellaCatena: boolean | null;
+};
+
+export type AttoRichiamato = {
+  codice: string;
+  posizione: number;
+  atto: string;
+  nomeAtto: string;
+  link: string | null;
+  leggiCitanti: number;
+  attiCitanti: number;
+  articoliCitati: number;
+  parole: number | null;
+  gulpease: number | null;
+  fraseMedia: number | null;
+  clausoleDeroga: number | null;
+};
+
+export type NormeRichiamate = {
+  dataRiferimento: string;
+  totali: {
+    attiStataliVigenti: number;
+    attiCitanti: number;
+    rinviiContati: number;
+    articoliCitati: number;
+    articoliInClassifica: number;
+    articoliDaAlmenoDieciLeggi: number;
+    /** Rinvii segnati letti nei testi, note comprese; null se il riepilogo non li riporta. */
+    rinviiLetti: number | null;
+    /** Rinvii contati verso un altro atto in vigore, anche quando non indicano un articolo. */
+    rinviiContatiAdAtto: number | null;
+  };
+  mediane: { gulpease: number; fraseMedia: number } | null;
+  articoli: ArticoloRichiamato[];
+  atti: AttoRichiamato[];
+  metodo: string[];
+  limiti: string[];
+  /** null finché il riepilogo non contiene i dati dei grafici. */
+  concentrazione: ConcentrazioneRinvii | null;
+  leggibilita: Leggibilita | null;
+  citazioniLeggibilita: CitazioniLeggibilita | null;
+};
+
+/** Gruppi di articoli e quota di rinvii che ricevono, più la curva di concentrazione. */
+export type ConcentrazioneRinvii = {
+  articoliCitati: number;
+  rinviiContati: number;
+  gruppi: { gruppo: string; articoli: number; rinvii: number }[];
+  /** Articoli ordinati da quello che riceve più rinvii: quota di articoli e quota cumulata di rinvii. */
+  curva: { percentoArticoli: number; articoli: number; rinvii: number; percentoRinvii: number }[];
+  citatiDaUnaSolaLegge: number | null;
+};
+
+export type MisureTesto = {
+  articoli: number;
+  conTesto: number | null;
+  gulpeaseMediana: number;
+  fraseMediaMediana: number;
+};
+
+export type Leggibilita = {
+  classifica: MisureTesto;
+  tuttiArticoliCitati: MisureTesto;
+  articoliInVigoreCorpo: MisureTesto | null;
+};
+
+export type Correlazione = { n: number; rho: number; p: number };
+
+export type ClasseCitazioni = {
+  da: number;
+  a: number | null;
+  articoli: number;
+  gulpeaseQ1: number;
+  gulpeaseMediana: number;
+  gulpeaseQ3: number;
+  fraseMediaMediana: number | null;
+};
+
+export type CitazioniLeggibilita = {
+  gulpease: Correlazione;
+  fraseMedia: Correlazione | null;
+  classi: ClasseCitazioni[];
+};
+
+function richiamiFail(message: string): never {
+  throw new DvnsLawContractError(`Norme richiamate: ${message}`);
+}
+
+/** I numeri decimali arrivano dal database come testo: accettiamo entrambe le forme. */
+function decimal(value: unknown, path: string): number | null {
+  if (value === null || value === undefined) return null;
+  const n = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  if (typeof n !== "number" || !Number.isFinite(n)) richiamiFail(`${path} non è un numero`);
+  return n;
+}
+
+function count(value: unknown, path: string): number {
+  const n = decimal(value, path);
+  if (n === null || !Number.isInteger(n) || n < 0) richiamiFail(`${path} non è un conteggio`);
+  return n;
+}
+
+function optionalCount(value: unknown, path: string): number | null {
+  return value === null || value === undefined ? null : count(value, path);
+}
+
+function text(value: unknown, path: string): string {
+  if (typeof value !== "string" || value.trim() === "") richiamiFail(`${path} non è testo`);
+  return value.trim();
+}
+
+function normattivaLink(value: unknown, path: string): string | null {
+  if (value === null || value === undefined) return null;
+  const link = text(value, path);
+  if (!link.startsWith("https://www.normattiva.it/")) richiamiFail(`${path} non porta a Normattiva`);
+  return link;
+}
+
+const CODICI: [RegExp, string][] = [
+  [/codice di procedura civile/iu, "Codice di procedura civile"],
+  [/codice di procedura penale/iu, "Codice di procedura penale"],
+  [/codice civile/iu, "Codice civile"],
+  [/codice penale/iu, "Codice penale"],
+];
+
+/** Il nome con cui un lettore riconosce l'atto: per i codici il nome del codice, per gli altri tipo, data e numero. */
+export function nomeAtto(atto: string, titolo: string | null): string {
+  for (const [re, nome] of CODICI) if (titolo && re.test(titolo) && titolo.length < 90) return nome;
+  return atto;
+}
+
+function articoloLabel(articolo: string): string {
+  return `Art. ${articolo}`;
+}
+
+export function parseArticoloRichiamato(value: unknown, i: number): ArticoloRichiamato {
+  const r = record(value);
+  if (!r) richiamiFail(`articolo ${i} assente`);
+  const p = `articoli[${i}]`;
+  const atto = text(r.atto, `${p}.atto`);
+  const titolo = typeof r.atto_titolo === "string" ? r.atto_titolo : null;
+  const testo = r.testo_disponibile === true;
+  const inAllegato = r.in_allegato === true;
+  const raggiungibili = optionalCount(r.articoli_raggiungibili, `${p}.articoli_raggiungibili`);
+  const commi = optionalCount(r.commi, `${p}.commi`);
+  const comma = typeof r.comma_piu_citato === "string" && r.comma_piu_citato.trim() !== "" ? r.comma_piu_citato.trim() : null;
+  return {
+    id: text(r.id, `${p}.id`),
+    posizione: count(r.posizione, `${p}.posizione`),
+    articolo: articoloLabel(text(r.articolo, `${p}.articolo`)),
+    atto,
+    nomeAtto: nomeAtto(atto, titolo),
+    inAllegato,
+    link: normattivaLink(r.link, `${p}.link`),
+    leggiCitanti: count(r.atti_legislativi_citanti, `${p}.atti_legislativi_citanti`),
+    attiCitanti: count(r.atti_citanti, `${p}.atti_citanti`),
+    regionaliCitanti: count(r.atti_regionali_citanti ?? 0, `${p}.atti_regionali_citanti`),
+    commi,
+    commaPiuCitato: comma,
+    parole: testo ? optionalCount(r.parole, `${p}.parole`) : null,
+    gulpease: testo ? decimal(r.gulpease, `${p}.gulpease`) : null,
+    fraseMedia: testo ? decimal(r.frase_media, `${p}.frase_media`) : null,
+    fraseMax: testo ? optionalCount(r.frase_max, `${p}.frase_max`) : null,
+    rinviiNelTesto: testo && !inAllegato ? optionalCount(r.rinvii_nel_testo, `${p}.rinvii_nel_testo`) : null,
+    clausoleDeroga: testo ? optionalCount(r.clausole_deroga, `${p}.clausole_deroga`) : null,
+    nellaCatena: raggiungibili === null || inAllegato ? null : raggiungibili >= CATENA_SOGLIA,
+  };
+}
+
+export function parseAttoRichiamato(value: unknown, i: number): AttoRichiamato {
+  const r = record(value);
+  if (!r) richiamiFail(`atto ${i} assente`);
+  const p = `atti[${i}]`;
+  const atto = text(r.atto, `${p}.atto`);
+  const titolo = typeof r.atto_titolo === "string" ? r.atto_titolo : null;
+  const testo = r.testo_disponibile === true;
+  return {
+    codice: text(r.atto_codice, `${p}.atto_codice`),
+    posizione: count(r.posizione, `${p}.posizione`),
+    atto,
+    nomeAtto: nomeAtto(atto, titolo),
+    link: normattivaLink(r.link, `${p}.link`),
+    leggiCitanti: count(r.atti_legislativi_citanti, `${p}.atti_legislativi_citanti`),
+    attiCitanti: count(r.atti_citanti, `${p}.atti_citanti`),
+    articoliCitati: count(r.articoli_citati, `${p}.articoli_citati`),
+    parole: testo ? optionalCount(r.parole, `${p}.parole`) : null,
+    gulpease: testo ? decimal(r.gulpease, `${p}.gulpease`) : null,
+    fraseMedia: testo ? decimal(r.frase_media, `${p}.frase_media`) : null,
+    clausoleDeroga: testo ? optionalCount(r.clausole_deroga, `${p}.clausole_deroga`) : null,
+  };
+}
+
+function lines(value: unknown, path: string): string[] {
+  if (!Array.isArray(value) || value.length === 0) richiamiFail(`${path} non è un elenco`);
+  return value.map((v, i) => text(v, `${path}[${i}]`));
+}
+
+function ordered<T extends { posizione: number }>(rows: T[], what: string): T[] {
+  const sorted = [...rows].sort((a, b) => a.posizione - b.posizione);
+  sorted.forEach((row, i) => {
+    if (row.posizione !== i + 1) richiamiFail(`${what}: posizione ${row.posizione} fuori ordine`);
+  });
+  return sorted;
+}
+
+/**
+ * I dati dei grafici sono facoltativi: se mancano o non tornano, la sezione resta
+ * senza quel grafico invece di sparire.
+ */
+function parseConcentrazione(value: unknown): ConcentrazioneRinvii | null {
+  try {
+    const c = record(value);
+    if (!c || !Array.isArray(c.gruppi) || c.gruppi.length === 0) return null;
+    const articoliCitati = count(c.articoli_citati, "concentrazione.articoli_citati");
+    const rinviiContati = count(c.rinvii_contati_ad_articolo, "concentrazione.rinvii_contati_ad_articolo");
+    const gruppi = c.gruppi.map((g, i) => {
+      const r = record(g);
+      if (!r) richiamiFail(`concentrazione.gruppi[${i}] assente`);
+      const articoli = count(r.articoli, `concentrazione.gruppi[${i}].articoli`);
+      const rinvii = count(r.rinvii, `concentrazione.gruppi[${i}].rinvii`);
+      if (articoli > articoliCitati || rinvii > rinviiContati) richiamiFail(`concentrazione.gruppi[${i}] oltre il totale`);
+      return { gruppo: text(r.gruppo, `concentrazione.gruppi[${i}].gruppo`), articoli, rinvii };
+    });
+    const curva = (Array.isArray(c.curva) ? c.curva : []).map((v, i) => {
+      const r = record(v);
+      const path = "concentrazione.curva[" + i + "]";
+      if (!r) richiamiFail(path + " assente");
+      const percentoArticoli = numero(r.percento_articoli, path + ".percento_articoli");
+      const percentoRinvii = numero(r.percento_rinvii, path + ".percento_rinvii");
+      if (percentoArticoli < 0 || percentoArticoli > 100 || percentoRinvii < 0 || percentoRinvii > 100) richiamiFail("curva fuori scala");
+      return { percentoArticoli, articoli: count(r.articoli, path + ".articoli"), rinvii: count(r.rinvii, path + ".rinvii"), percentoRinvii };
+    });
+    const una = record(c.citati_da_una_sola_legge);
+    return {
+      articoliCitati,
+      rinviiContati,
+      gruppi,
+      curva: curva.length >= 3 ? curva : [],
+      citatiDaUnaSolaLegge: una ? count(una.articoli, "concentrazione.citati_da_una_sola_legge") : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function numero(value: unknown, path: string): number {
+  const n = decimal(value, path);
+  if (n === null) richiamiFail(path + " assente");
+  return n;
+}
+
+function parseMisureTesto(value: unknown, path: string): MisureTesto {
+  const r = record(value);
+  if (!r) richiamiFail(path + " assente");
+  return {
+    articoli: count(r.articoli, path + ".articoli"),
+    conTesto: optionalCount(r.con_testo, path + ".con_testo"),
+    gulpeaseMediana: numero(r.gulpease_mediana, path + ".gulpease_mediana"),
+    fraseMediaMediana: numero(r.frase_media_mediana, path + ".frase_media_mediana"),
+  };
+}
+
+function parseLeggibilita(value: unknown): Leggibilita | null {
+  try {
+    const l = record(value);
+    if (!l) return null;
+    const vigore = record(l.articoli_in_vigore_corpo);
+    return {
+      classifica: parseMisureTesto(l.classifica, "leggibilita.classifica"),
+      tuttiArticoliCitati: parseMisureTesto(l.tutti_articoli_citati, "leggibilita.tutti_articoli_citati"),
+      articoliInVigoreCorpo: vigore ? parseMisureTesto(vigore, "leggibilita.articoli_in_vigore_corpo") : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function parseCorrelazione(value: unknown, path: string): Correlazione {
+  const r = record(value);
+  if (!r) richiamiFail(path + " assente");
+  const rho = numero(r.rho, path + ".rho");
+  const p = numero(r.p, path + ".p");
+  if (Math.abs(rho) > 1 || p < 0 || p > 1) richiamiFail(path + " fuori intervallo");
+  return { n: count(r.n, path + ".n"), rho, p };
+}
+
+function parseCitazioniLeggibilita(value: unknown): CitazioniLeggibilita | null {
+  try {
+    const c = record(value);
+    if (!c || !Array.isArray(c.classi_leggi_citanti) || c.classi_leggi_citanti.length < 2) return null;
+    const classi = c.classi_leggi_citanti.map((v, i) => {
+      const r = record(v);
+      const path = "classi[" + i + "]";
+      if (!r) richiamiFail(path + " assente");
+      const q1 = numero(r.gulpease_q1, path + ".gulpease_q1");
+      const mediana = numero(r.gulpease_mediana, path + ".gulpease_mediana");
+      const q3 = numero(r.gulpease_q3, path + ".gulpease_q3");
+      if (!(q1 <= mediana && mediana <= q3)) richiamiFail(path + ": quartili fuori ordine");
+      return {
+        da: count(r.da, path + ".da"),
+        a: optionalCount(r.a, path + ".a"),
+        articoli: count(r.articoli, path + ".articoli"),
+        gulpeaseQ1: q1,
+        gulpeaseMediana: mediana,
+        gulpeaseQ3: q3,
+        fraseMediaMediana: decimal(r.frase_media_mediana, path + ".frase_media_mediana"),
+      };
+    });
+    return {
+      gulpease: parseCorrelazione(c.gulpease, "correlazione.gulpease"),
+      fraseMedia: c.frase_media ? parseCorrelazione(c.frase_media, "correlazione.frase_media") : null,
+      classi,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Legge le tre viste del report v2. Restituisce null quando non ci sono dati,
+ * così la pagina salta la sezione invece di mostrare numeri a metà.
+ */
+export function parseNormeRichiamate(articoliRows: unknown, attiRows: unknown, riepilogoRows: unknown): NormeRichiamate | null {
+  if (!Array.isArray(articoliRows) || !Array.isArray(attiRows) || !Array.isArray(riepilogoRows)) richiamiFail("dati non in elenco");
+  if (articoliRows.length === 0 || attiRows.length === 0 || riepilogoRows.length === 0) return null;
+  const riepilogo = new Map<string, unknown>();
+  let dataRiferimento: string | null = null;
+  for (const [i, row] of riepilogoRows.entries()) {
+    const r = record(row);
+    if (!r) richiamiFail(`riepilogo ${i} assente`);
+    riepilogo.set(text(r.chiave, `riepilogo[${i}].chiave`), r.valore);
+    const day = isoDay(r.data_riferimento);
+    if (typeof day === "string" && ISO_DATE.test(day)) dataRiferimento ??= day;
+  }
+  if (!dataRiferimento) richiamiFail("data di riferimento assente");
+  const t = record(riepilogo.get("totali"));
+  if (!t) richiamiFail("totali assenti");
+  const soglie = record(record(riepilogo.get("soglie"))?.articoli_citati_da_almeno_n_leggi);
+  const dist = record(riepilogo.get("distribuzioni_classifica"));
+  const g = record(dist?.gulpease);
+  const f = record(dist?.frase_media);
+  const articoli = ordered(articoliRows.slice(0, RICHIAMI_ARTICOLI_MAX).map(parseArticoloRichiamato), "articoli");
+  const atti = ordered(attiRows.slice(0, RICHIAMI_ATTI_MAX).map(parseAttoRichiamato), "atti");
+  return {
+    dataRiferimento,
+    totali: {
+      attiStataliVigenti: count(t.atti_statali_vigenti, "totali.atti_statali_vigenti"),
+      attiCitanti: count(t.atti_citanti, "totali.atti_citanti"),
+      rinviiContati: count(t.rinvii_contati_ad_articolo, "totali.rinvii_contati_ad_articolo"),
+      articoliCitati: count(t.articoli_citati, "totali.articoli_citati"),
+      articoliInClassifica: count(t.articoli_in_classifica, "totali.articoli_in_classifica"),
+      articoliDaAlmenoDieciLeggi: count(soglie?.["10"], "soglie.10"),
+      rinviiLetti: optionalCount(t.rinvii_letti, "totali.rinvii_letti"),
+      rinviiContatiAdAtto: optionalCount(t.rinvii_contati_ad_atto, "totali.rinvii_contati_ad_atto"),
+    },
+    mediane:
+      g && f ? { gulpease: decimal(g.mediana, "gulpease.mediana") ?? 0, fraseMedia: decimal(f.mediana, "frase_media.mediana") ?? 0 } : null,
+    articoli,
+    atti,
+    metodo: lines(riepilogo.get("metodo"), "metodo"),
+    limiti: lines(riepilogo.get("limiti"), "limiti"),
+    concentrazione: parseConcentrazione(riepilogo.get("concentrazione_rinvii")),
+    leggibilita: parseLeggibilita(riepilogo.get("leggibilita")),
+    citazioniLeggibilita: parseCitazioniLeggibilita(riepilogo.get("citazioni_e_leggibilita")),
+  };
+}

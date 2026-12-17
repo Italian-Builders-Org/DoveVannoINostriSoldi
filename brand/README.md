@@ -11,7 +11,7 @@ Qui ci sono i file pronti da usare per i profili social, per la stampa e per chi
 - sanità 13,2%;
 - tutto il resto 29,2%.
 
-Quando il marchio è piccolo, gli spicchi minori si uniscono ad «altro», come in un grafico ben fatto. Per questo i file per lo schermo hanno 3 spicchi e quelli grandi ne hanno 4.
+Il marchio ha sempre 4 spicchi, a ogni dimensione. Quando è piccolo cambiano solo lo spessore e i tagli, più larghi perché restino leggibili.
 
 ## Colori
 
@@ -31,6 +31,15 @@ Verde e rosso sono gli stessi su fondo bianco e su fondo nero: superano 3:1 di c
 | --- | --- |
 | `social/avatar-scuro-1024.png` | immagine del profilo, su tutti i social; il marchio resta dentro il ritaglio circolare |
 | `social/avatar-chiaro-1024.png` | stessa cosa su fondo bianco, se il profilo è già pieno di scuro |
+| `social/profilo-x-fondo-bianco-400.png` | immagine del profilo di X, su fondo bianco |
+| `social/profilo-x-fondo-nero-400.png` | immagine del profilo di X, su fondo nero |
+| `social/profilo-x-trasparente-400.png` | immagine del profilo di X, con fondo trasparente |
+| `social/profilo-instagram-fondo-bianco-1080.png` | immagine del profilo di Instagram, su fondo bianco |
+| `social/profilo-instagram-fondo-nero-1080.png` | immagine del profilo di Instagram, su fondo nero |
+| `social/profilo-instagram-trasparente-1080.png` | immagine del profilo di Instagram, con fondo trasparente |
+| `social/profilo-linkedin-fondo-bianco-400.png` | immagine del profilo di LinkedIn, su fondo bianco |
+| `social/profilo-linkedin-fondo-nero-400.png` | immagine del profilo di LinkedIn, su fondo nero |
+| `social/profilo-linkedin-trasparente-400.png` | immagine del profilo di LinkedIn, con fondo trasparente |
 | `social/copertina-x-1500x500.png` | copertina di X |
 | `social/copertina-linkedin-1584x396.png` | copertina della pagina LinkedIn |
 | `social/copertina-facebook-1640x624.png` | copertina di Facebook |
@@ -49,10 +58,6 @@ Ogni file esiste in SVG (vettoriale: per la stampa e per chi impagina) e in PNG 
 | `logo/dvns-logo-orizzontale-fondo-scuro.svg` | marchio e nome su una riga, per fondi scuri |
 | `logo/dvns-logo-verticale-fondo-chiaro.svg` | marchio sopra, nome su due righe, per fondi chiari |
 | `logo/dvns-logo-verticale-fondo-scuro.svg` | marchio sopra, nome su due righe, per fondi scuri |
-| `logo/dvns-sigla-orizzontale-fondo-chiaro.svg` | marchio e «DVNS», per spazi stretti, su fondi chiari |
-| `logo/dvns-sigla-orizzontale-fondo-scuro.svg` | marchio e «DVNS», per spazi stretti, su fondi scuri |
-| `logo/dvns-sigla-verticale-fondo-chiaro.svg` | marchio sopra «DVNS», su fondi chiari |
-| `logo/dvns-sigla-verticale-fondo-scuro.svg` | marchio sopra «DVNS», su fondi scuri |
 | `marchio/dvns-marchio-colori.svg` | solo il marchio, verde e rosso, su qualsiasi fondo chiaro o scuro |
 | `marchio/dvns-marchio-nero.svg` | solo il marchio, nero, per stampa a un colore e fondi chiari colorati |
 | `marchio/dvns-marchio-bianco.svg` | solo il marchio, bianco, per foto e fondi scuri colorati |

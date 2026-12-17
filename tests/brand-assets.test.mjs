@@ -54,12 +54,11 @@ test("the mark's wedges are the 2024 Italian COFOG shares from the repository sn
   for (const optic of ["display", "text", "micro"]) {
     const segments = brand.markSegments(optic);
     assert.ok(Math.abs(segments.reduce((sum, segment) => sum + segment.share, 0) - 100) < 0.05, optic);
-    // Smaller optical sizes merge the smallest named wedges into "altro"; the accent wedge never changes.
-    assert.deepEqual(segments[0], display[0], optic);
+    // The official mark has four wedges at every size: smaller optical sizes only thicken
+    // strokes and widen cuts, they never merge wedges (a three-wedge D is not our logo).
+    assert.deepEqual(segments, display, optic);
+    assert.equal(segments.length, 4, optic);
   }
-  assert.deepEqual(brand.markSegments("display").length, 4);
-  assert.deepEqual(brand.markSegments("text").length, 3);
-  assert.deepEqual(brand.markSegments("micro").length, 2);
 });
 
 test("wedge angles are proportional to the shares they claim", () => {
@@ -149,8 +148,8 @@ test("the 16 px favicon frame is full pixels of the three brand colours", async 
       colours.add(`${frame.data[i]},${frame.data[i + 1]},${frame.data[i + 2]},${frame.data[i + 3]}`);
     }
   }
-  // Green stem and wedges, red first wedge, night ground.
-  assert.deepEqual([...colours].sort(), ["11,138,87,255", "14,14,16,255", "230,48,39,255"]);
+  // Green stem and wedges, red first wedge, white ground (the favicon sits on a white tile).
+  assert.deepEqual([...colours].sort(), ["11,138,87,255", "230,48,39,255", "255,255,255,255"]);
 });
 
 test("Open Graph and Twitter images are 1200x630 with alt text", async () => {

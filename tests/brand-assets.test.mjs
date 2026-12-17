@@ -54,12 +54,11 @@ test("the mark's wedges are the 2024 Italian COFOG shares from the repository sn
   for (const optic of ["display", "text", "micro"]) {
     const segments = brand.markSegments(optic);
     assert.ok(Math.abs(segments.reduce((sum, segment) => sum + segment.share, 0) - 100) < 0.05, optic);
-    // Smaller optical sizes merge the smallest named wedges into "altro"; the accent wedge never changes.
-    assert.deepEqual(segments[0], display[0], optic);
+    // The official mark has four wedges at every size: smaller optical sizes only thicken
+    // strokes and widen cuts, they never merge wedges (a three-wedge D is not our logo).
+    assert.deepEqual(segments, display, optic);
+    assert.equal(segments.length, 4, optic);
   }
-  assert.deepEqual(brand.markSegments("display").length, 4);
-  assert.deepEqual(brand.markSegments("text").length, 3);
-  assert.deepEqual(brand.markSegments("micro").length, 2);
 });
 
 test("wedge angles are proportional to the shares they claim", () => {

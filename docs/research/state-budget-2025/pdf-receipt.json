@@ -2,13 +2,13 @@
   "schemaVersion": 2,
   "readerManuscriptSha256": "e049dd57b10adf0303c9419404710501eedbf0334e0437cafa9c7701e85bbb0a",
   "legacyManuscriptGitBlob": "b5ff933bc27d3c2d21393c6e8011fb1efcb23b96",
-  "pdfSha256": "023ebb62bd73a940a70a89ccae4b0614a01422f875d526b3e43318aea4b00adf",
-  "pdfBytes": 155517,
+  "pdfSha256": "35ee159d3a84f17767d9dd618708968eab4a8e46316a4e733902cb2cd16efcff",
+  "pdfBytes": 155122,
   "readerPath": "src/content/reports/state-budget-reader.json",
   "pdfPath": "public/studi/bilancio-stato-2025.pdf",
   "rendering": {
     "logoPath": "docs/research/state-budget-2025/pdf-logo-48.png",
-    "logoSha256": "4c30c44314fd8670788b448b62fb5e650b9b75124584c85c8de26838fddee151",
+    "logoSha256": "5a1c32fdf9c614b7b4258de0800d710cda1967c5653c891cea66942a4b08c36f",
     "font": "Helvetica (PDF); token del progetto sul sito",
     "layout": "continuous-flow; vector data charts; no forced case page breaks",
     "palette": {
@@ -18,5 +18,6 @@
       "paper": "#f3f5f7"
     }
   },
-  "sourcesOriginalBytesAcquired": false
+  "sourcesOriginalBytesAcquired": false,
+  "manuscriptSha256": "bec7667e396cf221ed1b0af4ad4113455f293f4d7d7ff483bfcd3903ea642836"
 }

@@ -104,9 +104,10 @@ function markOnly(optic, palette, label = "DVNS") {
 // Favicon frames, same optic rule as everywhere (mark 12 px: micro; 24 px:
 // micro; 36 px: text). Every void is a whole number of pixels.
 // 16 px is drawn by hand: at this size any antialiased curve turns into a
-// brown or grey halo, so the mark is full pixels of three colours. The cut is
-// row 6 (70.5° at mid-ring, the row nearest to 76°); stem 3, gap 1, ring 3
-// at top and bottom; the counter stays open (rows 5–10).
+// brown or grey halo, so the mark is full pixels of three colours. Four
+// wedges like the official mark, split by one-pixel rows near the data
+// angles (76°, 104°, 127°): accent rows 2–5, then rows 7–8, row 10, rows
+// 12–13. Stem 3, gap 1; the counter stays open.
 const PIXELS_16 = [
   "................",
   "................",
@@ -117,9 +118,9 @@ const PIXELS_16 = [
   "...SSS..........",
   "...SSS....WWW...",
   "...SSS....WWW...",
-  "...SSS....WWW...",
+  "...SSS..........",
   "...SSS...WWWW...",
-  "...SSS.WWWWW....",
+  "...SSS..........",
   "...SSS.WWWW.....",
   "...SSS.WWW......",
   "................",
@@ -141,7 +142,7 @@ function pixelArt(rows, palette) {
   return `<g shape-rendering="crispEdges">${rects}</g>`;
 }
 // 32 px: micro geometry at scale 0.2 lands on whole pixels (stem 6, gap 2,
-// ring 6, horizontal cut 2 on rows 13–14). 48 px: text optic; the oblique
+// ring 6, cuts 2). 48 px: text optic; the oblique
 // cuts get +0.5 px over the 2 px gap, because antialiasing makes a diagonal
 // channel read thinner than a straight one.
 const PIXEL_FRAMES = {
@@ -160,13 +161,14 @@ function pixelTile(size) {
 // side (62% for the avatar, which is cropped to a circle, not a maskable
 // safe zone). The bbox is nudged right by 2% because the D's mass sits on
 // its straight stem. `rounded` is for "any" icons; maskable, apple and avatar
-// are full-bleed (the platform masks them).
+// are full-bleed (the platform masks them). `ground: null` leaves the
+// square transparent (profile pictures uploaded on any background).
 function tile(size, { rounded, markShare = 0.54, ground = COLOR.night }) {
   const height = size * markShare;
   const scale = height / 120;
   const x = (size - markW("text") * scale) / 2 + size * 0.02;
   const y = (size - height) / 2;
-  const rect = `<rect width="${size}" height="${size}"${rounded ? ` rx="${n(size * 0.2237)}"` : ""} fill="${ground}"/>`;
+  const rect = ground === null ? "" : `<rect width="${size}" height="${size}"${rounded ? ` rx="${n(size * 0.2237)}"` : ""} fill="${ground}"/>`;
   return svg(size, size, rect + mark("text", ground === COLOR.night ? DARK : LIGHT, { x, y, scale }), "DVNS");
 }
 function transparentMark(size) {
@@ -319,10 +321,6 @@ const kitSvg = {
   "logo/dvns-logo-orizzontale-fondo-scuro": horizontal(DARK, "display"),
   "logo/dvns-logo-verticale-fondo-chiaro": vertical(LIGHT, "display"),
   "logo/dvns-logo-verticale-fondo-scuro": vertical(DARK, "display"),
-  "logo/dvns-sigla-orizzontale-fondo-chiaro": short(LIGHT),
-  "logo/dvns-sigla-orizzontale-fondo-scuro": short(DARK),
-  "logo/dvns-sigla-verticale-fondo-chiaro": shortVertical(LIGHT),
-  "logo/dvns-sigla-verticale-fondo-scuro": shortVertical(DARK),
   "marchio/dvns-marchio-colori": markOnly("display", LIGHT),
   "marchio/dvns-marchio-nero": markOnly("display", MONO),
   "marchio/dvns-marchio-bianco": markOnly("display", MONO_WHITE),
@@ -337,6 +335,17 @@ for (const [name, text] of Object.entries(kitSvg)) {
 await emit(`${KIT}/social/avatar-scuro-1024.png`, await png(tile(1024, { rounded: false, markShare: 0.62 }), 1024));
 await emit(`${KIT}/social/avatar-chiaro-1024.png`, await png(tile(1024, { rounded: false, markShare: 0.62, ground: COLOR.white }), 1024));
 await emit(`${KIT}/social/anteprima-link-scura-1200x630.png`, ogCard);
+// Profile pictures, one per platform at the size it asks for, on white, on
+// night and transparent. Mark 62% of the side, like the avatar, because every
+// platform crops the picture to a circle.
+for (const [platform, size] of [["x", 400], ["instagram", 1080], ["linkedin", 400]]) {
+  for (const [name, ground] of [["fondo-bianco", COLOR.white], ["fondo-nero", COLOR.night], ["trasparente", null]]) {
+    await emit(`${KIT}/social/profilo-${platform}-${name}-${size}.png`, await png(tile(size, { rounded: false, markShare: 0.62, ground }), size));
+  }
+}
+// Header logo of the state budget PDF (drawn 17 pt square, so the file is square).
+await emit("docs/research/state-budget-2025/pdf-logo-48.png", await png(tile(48, { rounded: false, markShare: 0.8, ground: null }), 48));
+
 await emit(`${KIT}/social/anteprima-link-chiara-1200x630.png`, await png(card(1200, 630, { url: true, light: true }), 1200, 630));
 for (const [name, W, H] of [["copertina-x", 1500, 500], ["copertina-linkedin", 1584, 396], ["copertina-facebook", 1640, 624]]) {
   // The group is 288 px tall at scale 1; covers give it ~58% of their height.

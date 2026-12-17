@@ -339,8 +339,8 @@ export default async function TaxCreditNataleStudy() {
         <h1>{title}</h1>
         <p className={styles.dek}>
           Dal {first} al {last} il Ministero della Cultura ha riconosciuto {mn(totals.creditEur)} di euro di credito d&apos;imposta
-          a {totals.titles} film, serie e opere per il web di Natale. In {overTakings.length} film usciti al cinema il credito
-          supera quello che il film ha incassato in sala. Il credito non arriva come un bonifico: le imprese lo usano per pagare
+          a {totals.titles} film, serie e opere per il web di Natale. In {overTakings.length} film usciti al cinema il credito è
+          più alto dell&apos;incasso in sala. Il credito non arriva come un bonifico: le imprese lo usano per pagare
           meno tasse, anche negli anni successivi.
         </p>
         <dl className={styles.stats}>
@@ -356,8 +356,8 @@ export default async function TaxCreditNataleStudy() {
         <h2 id="titoli-title">Quanto credito ha avuto ogni film</h2>
         <p className={styles.prose}>
           In testa c&apos;è {top.title} con {mn(top.creditEur)} di euro. Contiamo i titoli con Natale, Babbo Natale o Christmas nel
-          nome e, da questa versione, anche {added.length} commedie uscite per le feste senza Natale nel titolo, come{" "}
-          {added.slice(0, 3).map((item) => item.title).join(", ")}. Per molti titoli il credito non va solo a chi produce: lo
+          nome e, da questa versione, anche {added.length} film e serie usciti per le feste senza Natale nel titolo, come{" "}
+          {added.filter((item) => item.release.channel === "sala").slice(0, 3).map((item) => item.title).join(", ").replace(/, ([^,]*)$/u, " e $1")}. Per molti titoli il credito non va solo a chi produce: lo
           ricevono anche il distributore e banche o aziende che hanno messo soldi nel film come investitori esterni
           ({mn(external)} in tutto).
         </p>
@@ -409,7 +409,7 @@ export default async function TaxCreditNataleStudy() {
                 {overTakings.map((row, index) => (
                   <span key={row.key}>
                     {index ? (index === overTakings.length - 1 ? " e " : ", ") : ""}
-                    {row.title} ({unit(row.perEuro!)} per ogni euro incassato)
+                    {row.title} ({unit(row.perEuro!)}{index ? "" : " di credito per ogni euro incassato"})
                   </span>
                 ))}
                 .
@@ -492,8 +492,8 @@ export default async function TaxCreditNataleStudy() {
           </table>
         </div>
         <p className={styles.note}>
-          Il settore è indicato solo quando dal nome della società si capisce di cosa si occupa. Le società segnate come non
-          identificate compaiono negli elenchi senza altre informazioni.
+          Il settore lo abbiamo indicato noi, in base all&apos;attività nota di ogni società. Quelle segnate come non identificate
+          compaiono negli elenchi solo con il nome, senza altre informazioni.
         </p>
         <details className={styles.details}>
           <summary>Tutti i beneficiari</summary>
@@ -532,7 +532,7 @@ export default async function TaxCreditNataleStudy() {
         <h2 id="tipo-title">I titoli che non sono passati dal cinema</h2>
         <p className={styles.prose}>
           {platform.length} titoli non sono mai usciti in sala e valgono {mn(platformCredit)} di euro di credito.{" "}
-          {platform.length - covid.length} sono nati per Netflix, Prime Video o la Rai.{" "}
+          Di questi, {platform.length - covid.length} sono nati per Netflix, Prime Video o la Rai.{" "}
           {covid.length > 0 ? `Altri ${covid.length} erano film per il cinema, usciti direttamente in streaming nel 2020 con le sale chiuse per il Covid.` : null}{" "}
           Per questi titoli un confronto con gli incassi non ha senso.
           {web ? ` Gli elenchi classificano come opere per il web ${web.titles} titoli, per ${mn(web.creditEur)} di euro (${pct(web.creditEur, totals.creditEur)} del totale).` : null}

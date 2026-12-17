@@ -84,7 +84,7 @@ try {
         assert.doesNotMatch(main, /non disponibil/iu, "la pagina mostra lo stato senza dati");
         assert.doesNotMatch(main, /\bNaN\b|\bundefined\b|\bnull\b|Infinity/u, "valore non formattato");
         assert.doesNotMatch(main, /—/u, "trattino lungo nel testo");
-        for (const id of ["titoli", "anni", "tipo", "aliquote", "metodo", "fonti"]) {
+        for (const id of ["titoli", "incassi", "beneficiari", "anni", "tipo", "aliquote", "metodo", "fonti"]) {
           assert.ok(await page.$(`section#${id} h2`), `manca la sezione ${id}`);
         }
 
@@ -128,9 +128,47 @@ try {
         const rates = await page.$$eval("#aliquote tbody tr", (trs) => trs.map((tr) => [...tr.querySelectorAll("td")].map((td) => Number.parseInt(td.textContent ?? "", 10))));
         assert.ok(rates.length >= 2 && rates.every(([before, after]) => after < before), "aliquote non in calo");
 
-        // Every source link points to the Ministry.
-        const links = await page.$$eval("#fonti a", (as) => as.map((a) => a.href));
+        // The official sources list points only to the Ministry; the credit to Grantzy is there too.
+        const links = await page.$$eval("#fonti [data-official-sources] a", (as) => as.map((a) => a.href));
         assert.ok(links.length >= 12 && links.every((href) => href.startsWith("https://cinema.cultura.gov.it/")), "fonti non ufficiali");
+        assert.ok(await page.$('#fonti a[href="https://grantzy.com"]'), "manca il riconoscimento a Grantzy");
+        assert.ok(await page.$('#partner a[href="https://grantzy.com"]'), "manca il partner dell'analisi in fondo alla pagina");
+        assert.equal(await page.$eval("main > section:last-of-type", (el) => el.id), "partner", "il partner non è l'ultima sezione");
+
+        // Credit and box office: a partial figure is a floor and its ratio a ceiling, a gap stays a gap, every figure has a source.
+        const boxRows = await page.$$eval("#incassi tbody tr[data-quality]", (trs) => trs.map((tr) => ({
+          quality: tr.getAttribute("data-quality"),
+          cells: [...tr.querySelectorAll("td")].map((td) => td.textContent ?? ""),
+          links: [...tr.querySelectorAll("td a")].map((a) => a.href),
+        })));
+        assert.ok(boxRows.length >= 20, "tabella degli incassi incompleta");
+        for (const row of boxRows) {
+          if (row.quality === "parziale") {
+            assert.match(row.cells[1], /^almeno /u, "incasso parziale senza almeno");
+            assert.match(row.cells[2], /^al massimo /u, "rapporto parziale senza al massimo");
+          }
+          if (row.quality === "totale" || row.quality === "parziale") assert.ok(row.links.length > 0 && row.links.every((href) => href.startsWith("https://")), "incasso senza fonte");
+          if (row.quality === "mancante") assert.match(row.cells[1], /^non trovato/u, "incasso mancante con una cifra");
+        }
+        assert.ok(boxRows.some((row) => row.quality === "parziale") && boxRows.some((row) => row.quality === "mancante"), "classi di incasso mancanti");
+        const perSpectator = await page.$$eval("#incassi [data-per-spectator] li > strong", (els) => els.map((el) => el.textContent ?? ""));
+        const perValues = perSpectator.map(number);
+        assert.ok(perValues.length >= 15, "grafico del credito per spettatore incompleto");
+        assert.deepEqual(perValues, [...perValues].sort((a, b) => b - a), "credito per spettatore non ordinato");
+        assert.ok(await page.$("#incassi #limiti h3"), "manca il riquadro sui limiti");
+
+        // External investors: the sector totals add up to the rows.
+        const investors = await page.$eval("#beneficiari table", (table) => ({
+          rows: [...table.querySelectorAll("tbody tr td:last-child")].map((td) => td.textContent ?? ""),
+          sectors: [...table.querySelectorAll("tfoot tr td:last-child")].map((td) => td.textContent ?? ""),
+        }));
+        const sumOf = (list) => list.map(number).reduce((a, b) => a + b, 0);
+        assert.ok(investors.rows.length >= 15, "tabella degli investitori esterni incompleta");
+        assert.ok(Math.abs(sumOf(investors.rows) - sumOf(investors.sectors)) <= investors.sectors.length, "settori diversi dagli investitori");
+
+        // Platform titles are listed without any box office comparison.
+        const platformRows = await page.$$eval("#tipo tbody tr", (trs) => trs.length);
+        assert.ok(platformRows >= 8, "titoli senza sala mancanti");
 
         // Keyboard: the beneficiaries panel opens with Enter.
         await page.focus("#titoli details summary");

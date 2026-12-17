@@ -3,9 +3,14 @@
 
 Every list is pinned in scripts/etl/specs/tax-credit-natale.source.json (byte size
 and SHA-256). A title enters the study only when the Christmas keyword is in the
-title printed by the Ministry; every matched title must be reviewed in the spec
-(display name and expected total), so a new or changed row stops the build
-instead of slipping into the published figures.
+title printed by the Ministry, or when the spec lists it among the Christmas
+releases without the keyword (the holiday comedies of the Grantzy review); every
+matched title must be reviewed in the spec (display name and expected total), so a
+new or changed row stops the build instead of slipping into the published figures.
+
+Box office and admissions are not in the MiC lists: the spec carries them title by
+title with their quality ("totale", "parziale", "mancante", "niente_sala") and a
+public source for every figure. The external investors carry a reviewed sector.
 
 The amounts are credits granted ("riconosciuti"), as printed in the lists: they
 are not the tax actually offset in a given year.
@@ -50,6 +55,19 @@ def title_key(text: str) -> str:
     """Accent-free upper case with single spaces: the lists mix "E'", "È", "?" and double spaces."""
     text = unicodedata.normalize("NFKD", str(text or "")).encode("ascii", "ignore").decode()
     return re.sub(r"[^A-Z0-9]+", " ", text.upper()).strip()
+
+
+LEGAL_FORM = re.compile(r"\s+(S R L|SRL|S P A|SPA|S A S|SAS|CON UNICO SOCIO|SOCIETA A RESPONSABILITA LIMITATA)$")
+
+
+def company_key(text: str) -> str:
+    """One key for the spellings of the same company: "MEDUSA FILM S.P.A." and "MEDUSA FILM SPA"."""
+    key = title_key(text)
+    while True:
+        shorter = LEGAL_FORM.sub("", key)
+        if shorter == key:
+            return key
+        key = shorter
 
 
 def parse_amount(value: Any) -> float | None:
@@ -285,11 +303,14 @@ def require_phrases(text: str, phrases: list[str]) -> None:
 def christmas_titles(rows: list[dict[str, Any]], spec: dict[str, Any]) -> list[dict[str, Any]]:
     keyword = re.compile(spec["keyword"], re.I)
     exclude = re.compile(spec["keywordExclude"], re.I)
+    extra = set(spec.get("extraTitles", []))
     grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in rows:
         row = fix_swapped(row, keyword, exclude)
+        if title_key(row["company"]) in extra and title_key(row["title"]) not in extra:
+            row = {**row, "company": row["title"], "title": row["company"]}
         title = row["title"].lower()
-        if keyword.search(title) and not exclude.search(title):
+        if (keyword.search(title) and not exclude.search(title)) or title_key(row["title"]) in extra:
             grouped[title_key(row["title"])].append(row)
     excluded = {item["key"] for item in spec["excludedTitles"]}
     reviewed = spec["titles"]
@@ -314,12 +335,52 @@ def christmas_titles(rows: list[dict[str, Any]], spec: dict[str, Any]) -> list[d
             "key": key,
             "title": meta["title"],
             "kind": meta["kind"],
+            "release": meta["release"],
+            **({"boxOffice": meta["boxOffice"]} if "boxOffice" in meta else {}),
+            **({"grantzyEur": meta["grantzyEur"]} if "grantzyEur" in meta else {}),
             "creditEur": total,
             "years": sorted({r["year"] for r in items}),
-            "rows": [{"year": r["year"], "measure": measure_of(r["label"]), "company": r["company"], "amountEur": round(r["amount"], 2)} for r in items],
+            "rows": [{"year": r["year"], "measure": measure_of(r["label"]), "company": r["company"], "companyKey": company_key(r["company"]), "amountEur": round(r["amount"], 2)} for r in items],
             "repeated": [{"year": r["year"], "amountEur": round(r["amount"], 2)} for r in dropped],
         })
     return sorted(titles, key=lambda t: -t["creditEur"])
+
+
+SECTORS = {"cinema", "banca", "assicurazione", "altra_impresa", "societa_pubblica", "non_identificata"}
+
+
+def beneficiary_table(titles: list[dict[str, Any]], spec: dict[str, Any]) -> list[dict[str, Any]]:
+    """Credit per company, with the spellings merged; every external investor needs a reviewed sector."""
+    sectors = spec["investorSectors"]
+    table: dict[str, dict[str, Any]] = {}
+    for t in titles:
+        for row in t["rows"]:
+            slot = table.setdefault(row["companyKey"], {"key": row["companyKey"], "names": defaultdict(float), "byMeasure": defaultdict(float), "titles": set()})
+            slot["names"][row["company"]] += row["amountEur"]
+            slot["byMeasure"][row["measure"]] += row["amountEur"]
+            slot["titles"].add(t["title"])
+    out = []
+    for key, slot in table.items():
+        investor = slot["byMeasure"].get("investitori esterni", 0) > 0
+        if investor and key not in sectors:
+            raise TaxCreditError(f"investitore esterno senza settore revisionato: {key}")
+        sector = sectors.get(key, {"sector": "cinema"})
+        if sector["sector"] not in SECTORS:
+            raise TaxCreditError(f"{key}: settore {sector['sector']} non valido")
+        name = max(slot["names"].items(), key=lambda kv: (kv[1], len(kv[0])))[0]
+        out.append({
+            "key": key,
+            "name": sector.get("name", name),
+            "sector": sector["sector"],
+            **({"activity": sector["activity"]} if "activity" in sector else {}),
+            "creditEur": round(sum(slot["byMeasure"].values()), 2),
+            "byMeasure": {m: round(v, 2) for m, v in sorted(slot["byMeasure"].items(), key=lambda kv: -kv[1])},
+            "titles": sorted(slot["titles"]),
+        })
+    unused = sorted(set(sectors) - set(table))
+    if unused:
+        raise TaxCreditError(f"settori revisionati per società assenti: {unused}")
+    return sorted(out, key=lambda b: -b["creditEur"])
 
 
 def excluded_titles(rows: list[dict[str, Any]], spec: dict[str, Any]) -> list[dict[str, Any]]:
@@ -361,6 +422,12 @@ def build(spec: dict[str, Any]) -> dict[str, Any]:
         for row in t["rows"]:
             by_measure[row["measure"]] += row["amountEur"]
 
+    beneficiaries = beneficiary_table(titles, spec)
+    grantzy = spec["grantzy"]
+    reviewed = [t for t in titles if "grantzyEur" in t]
+    if len(reviewed) != grantzy["titles"] or abs(sum(t["grantzyEur"] for t in reviewed) - grantzy["creditEur"]) > 0.01:
+        raise TaxCreditError("totali Grantzy diversi dallo spec")
+
     return {
         "schemaVersion": 1,
         "datasetId": spec["datasetId"],
@@ -378,6 +445,17 @@ def build(spec: dict[str, Any]) -> dict[str, Any]:
         "byYear": [{"year": year, **values} for year, values in by_year.items()],
         "titles": titles,
         "excluded": excluded_titles(rows, spec),
+        "beneficiaries": beneficiaries,
+        "grantzy": {
+            "url": grantzy["url"],
+            "titles": grantzy["titles"],
+            "creditEur": grantzy["creditEur"],
+            "differences": [
+                {"title": t["title"], "grantzyEur": t["grantzyEur"], "creditEur": t["creditEur"], "repeatedEur": round(t["grantzyEur"] - t["creditEur"], 2)}
+                for t in reviewed if abs(t["grantzyEur"] - t["creditEur"]) > 0.01
+            ],
+        },
+        "boxOfficeSources": spec["boxOfficeSources"],
         "rates": {k: v for k, v in spec["rates"].items() if k != "phrases"},
         "sources": {
             "listsPage": spec["listsPage"],

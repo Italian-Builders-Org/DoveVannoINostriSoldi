@@ -1119,7 +1119,7 @@
     },
     {
       "id": "tax-credit-natale",
-      "owner": "Studio sul tax credit ai film e alle serie di Natale: elenchi ufficiali dei beneficiari MiC 2014-2024 e decreto MiC-MEF 6 luglio 2026, n. 281",
+      "owner": "Studio sul tax credit ai film e alle serie di Natale: elenchi ufficiali dei beneficiari MiC 2014-2024, decreto MiC-MEF 6 luglio 2026, n. 281, titoli e incassi della revisione Grantzy e spettatori LUMIERE",
       "files": [
         "src/data/generated/tax-credit-natale.receipt.json"
       ],
@@ -1141,7 +1141,7 @@
       },
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/tax-credit-natale.source.json",
-      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su byte e SHA-256 di ogni elenco MiC e del decreto; ogni titolo natalizio è revisionato nello spec con il totale atteso; reader fail-closed su somme per titolo, anno e tipo.",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su byte e SHA-256 di ogni elenco MiC e del decreto; ogni titolo natalizio è revisionato nello spec con il totale atteso; reader fail-closed su somme per titolo, anno e tipo. Incassi e spettatori revisionati nello spec con qualità (totale, parziale, mancante, senza sala) e fonte pubblica per ogni cifra; settore revisionato per ogni investitore esterno; il reader rifiuta cifre senza fonte e beneficiari che non tornano col totale.",
       "publication": null
     },
     {

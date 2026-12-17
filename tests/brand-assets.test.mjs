@@ -148,8 +148,8 @@ test("the 16 px favicon frame is full pixels of the three brand colours", async 
       colours.add(`${frame.data[i]},${frame.data[i + 1]},${frame.data[i + 2]},${frame.data[i + 3]}`);
     }
   }
-  // Green stem and wedges, red first wedge, night ground.
-  assert.deepEqual([...colours].sort(), ["11,138,87,255", "14,14,16,255", "230,48,39,255"]);
+  // Green stem and wedges, red first wedge, white ground (the favicon sits on a white tile).
+  assert.deepEqual([...colours].sort(), ["11,138,87,255", "230,48,39,255", "255,255,255,255"]);
 });
 
 test("Open Graph and Twitter images are 1200x630 with alt text", async () => {

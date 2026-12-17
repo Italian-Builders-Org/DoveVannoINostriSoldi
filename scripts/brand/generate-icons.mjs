@@ -149,11 +149,13 @@ const PIXEL_FRAMES = {
   32: { optic: "micro", x: 6, y: 4, scale: 0.2, radius: 6 },
   48: { optic: "text", x: 10, y: 6, scale: 0.3, radius: 9, tune: { stem: 80 / 3, gap: 20 / 3, slit: 25 / 3, r: 35 } },
 };
+// Browser tab favicons sit on a white tile: the coloured mark on white is
+// the official look, and it reads on both light and dark tab strips.
 function pixelTile(size) {
-  const ground = (radius) => `<rect width="${size}" height="${size}" rx="${radius}" fill="${COLOR.night}"/>`;
-  if (size === 16) return svg(16, 16, ground(3) + pixelArt(PIXELS_16, DARK), "DVNS");
+  const ground = (radius) => `<rect width="${size}" height="${size}" rx="${radius}" fill="${COLOR.white}"/>`;
+  if (size === 16) return svg(16, 16, ground(3) + pixelArt(PIXELS_16, LIGHT), "DVNS");
   const { optic, radius, ...placement } = PIXEL_FRAMES[size];
-  return svg(size, size, ground(radius) + mark(optic, DARK, placement), "DVNS");
+  return svg(size, size, ground(radius) + mark(optic, LIGHT, placement), "DVNS");
 }
 // App icons and avatars follow the size they are shown at, not the file
 // size: home screens and feeds display them at 32–90 px, so they use the

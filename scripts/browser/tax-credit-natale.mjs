@@ -132,6 +132,8 @@ try {
         const links = await page.$$eval("#fonti [data-official-sources] a", (as) => as.map((a) => a.href));
         assert.ok(links.length >= 12 && links.every((href) => href.startsWith("https://cinema.cultura.gov.it/")), "fonti non ufficiali");
         assert.ok(await page.$('#fonti a[href="https://grantzy.com"]'), "manca il riconoscimento a Grantzy");
+        assert.ok(await page.$('#partner a[href="https://grantzy.com"]'), "manca il partner dell'analisi in fondo alla pagina");
+        assert.equal(await page.$eval("main > section:last-of-type", (el) => el.id), "partner", "il partner non è l'ultima sezione");
 
         // Credit and box office: a partial figure is a floor and its ratio a ceiling, a gap stays a gap, every figure has a source.
         const boxRows = await page.$$eval("#incassi tbody tr[data-quality]", (trs) => trs.map((tr) => ({

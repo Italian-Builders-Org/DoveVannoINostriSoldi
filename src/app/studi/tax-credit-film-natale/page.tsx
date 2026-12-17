@@ -645,6 +645,15 @@ export default async function TaxCreditNataleStudy() {
           <li>Incassi: la fonte di ogni cifra è nella tabella dei film, nella sezione Credito e biglietti.</li>
         </ul>
       </section>
+
+      <section className={styles.section} id="partner" aria-labelledby="partner-title">
+        <p className={styles.eyebrow}>Partner</p>
+        <h2 id="partner-title">Partner dell&apos;analisi</h2>
+        <p className={styles.prose}>
+          Abbiamo preparato questa analisi in collaborazione con <a href={data.grantzy.url}>Grantzy</a>, che ha raccolto
+          l&apos;elenco dei titoli, le righe degli elenchi ministeriali film per film e gli incassi.
+        </p>
+      </section>
       <StudyNewsletterCta />
     </main>
   );

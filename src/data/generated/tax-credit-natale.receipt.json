@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "documentPath": "src/data/generated/tax-credit-natale.json",
-  "codeSha": "8fc8f66fec50e96f7622b6588e99cc1e641df371",
-  "sourceSha256": "b9ea7181d4c5b4ee6b8f6e77000ead53e68bd3b449cacaa092cf3f234a01426a",
-  "sourceBytes": 15594,
-  "version": "2026.1"
+  "codeSha": "9313229fb961575c1a8ba1f952d543a0ca3fa0e2",
+  "sourceSha256": "2b8a345f5130a90b5d60ac3302c115fbbc154a914c40e5906c193ef93805e52a",
+  "sourceBytes": 43612,
+  "version": "2026.2"
 }

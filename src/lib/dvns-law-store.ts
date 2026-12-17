@@ -13,11 +13,15 @@ import {
   parseSummary,
   parseV2Conteggi,
   parseV2Segnalazioni,
+  parseNormeRichiamate,
+  RICHIAMI_ARTICOLI_MAX,
+  RICHIAMI_ATTI_MAX,
   type DueAnalisi,
   type DvnsLawSummary,
   type DvnsLawView,
   type Esempio,
   type Finding,
+  type NormeRichiamate,
   type SecondAnalysisView,
   type V2Segnalazione,
 } from "@/lib/dvns-law";
@@ -31,6 +35,8 @@ import { database, databaseConnectionUrl, lawDatabase, lawDatabaseConnectionUrl 
  *
  * Read budget: five bounded selects per instance every CACHE_TTL_MS, about
  * 1.7k findings plus a small v2 summary and example rows; filters stay in memory.
+ * The most cited norms (report v2) add three more bounded selects in a separate
+ * read: if they fail, the rest of the page is served without that section.
  */
 export class DvnsLawUnavailableError extends Error {
   constructor() {
@@ -47,6 +53,8 @@ export type DvnsLawData = {
   esempi: Esempio[];
   secondAnalysis: SecondAnalysisView;
   v2Segnalazioni: V2Segnalazione[];
+  /** null when the section's data is missing or unreadable: the page then skips it. */
+  normeRichiamate: NormeRichiamate | null;
 };
 
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
@@ -57,6 +65,7 @@ type RawData = {
   sources: unknown;
   v2Conteggi: unknown;
   v2Esempi: unknown;
+  richiami: { articoli: unknown; atti: unknown; riepilogo: unknown } | null;
 };
 
 function valid(check: () => string): boolean {
@@ -82,7 +91,7 @@ export function dvnsLawConnection(): "law" | "shared" | null {
 
 async function readDatabase(connection: "law" | "shared"): Promise<RawData> {
   const sql = connection === "law" ? lawDatabase() : database();
-  return sql.begin("read only", async (tx) => {
+  const main = await sql.begin("read only", async (tx) => {
     await tx`set local statement_timeout = '10s'`;
     await tx`set local lock_timeout = '2s'`;
     const summaryRows = await tx<{ chiave: string; valore: unknown }[]>`select chiave, valore from dvns_leggi.studio_riepilogo_pubblico limit 50`;
@@ -94,6 +103,25 @@ async function readDatabase(connection: "law" | "shared"): Promise<RawData> {
       await tx`select * from dvns_leggi.segnalazioni_v2_pubbliche where esito = 'confermato' order by id limit 5000`;
     return { rows: [...rows], summary, sources: [...sources], v2Conteggi: [...v2Conteggi], v2Esempi: [...v2Esempi] };
   });
+  return { ...main, richiami: await readRichiami(sql) };
+}
+
+/** A separate read-only transaction, so a failure here never hides the findings. */
+async function readRichiami(sql: ReturnType<typeof database>): Promise<RawData["richiami"]> {
+  try {
+    return await sql.begin("read only", async (tx) => {
+      await tx`set local statement_timeout = '5s'`;
+      await tx`set local lock_timeout = '2s'`;
+      const articoli =
+        await tx`select * from dvns_leggi.norme_richiamate_articoli_pubblici order by posizione limit ${RICHIAMI_ARTICOLI_MAX}`;
+      const atti = await tx`select * from dvns_leggi.norme_richiamate_atti_pubblici order by posizione limit ${RICHIAMI_ATTI_MAX}`;
+      const riepilogo = await tx`select chiave, valore, data_riferimento from dvns_leggi.norme_richiamate_riepilogo_pubblico limit 50`;
+      return { articoli: [...articoli], atti: [...atti], riepilogo: [...riepilogo] };
+    });
+  } catch (error) {
+    console.error("dvns-law: norme richiamate non lette", error instanceof Error ? error.message : error);
+    return null;
+  }
 }
 
 /**
@@ -116,7 +144,25 @@ async function readFixture(dir: string): Promise<RawData> {
     sources: await read("fonti_pubbliche.json"),
     v2Conteggi: (await readOptional("segnalazioni_v2_conteggi.json")) ?? [],
     v2Esempi: (await readOptional("segnalazioni_v2_esempi.json")) ?? [],
+    richiami: await readRichiamiFixture(readOptional),
   };
+}
+
+async function readRichiamiFixture(readOptional: (name: string) => Promise<unknown>): Promise<RawData["richiami"]> {
+  const articoli = await readOptional("norme_richiamate_articoli.json");
+  const atti = await readOptional("norme_richiamate_atti.json");
+  const riepilogo = await readOptional("norme_richiamate_riepilogo.json");
+  return articoli && atti && riepilogo ? { articoli, atti, riepilogo } : null;
+}
+
+function normeRichiamate(raw: RawData["richiami"]): NormeRichiamate | null {
+  if (!raw) return null;
+  try {
+    return parseNormeRichiamate(raw.articoli, raw.atti, raw.riepilogo);
+  } catch (error) {
+    console.error("dvns-law: norme richiamate rifiutate", error instanceof DvnsLawContractError ? error.message : error);
+    return null;
+  }
 }
 
 function assemble(raw: RawData): DvnsLawData {
@@ -131,7 +177,7 @@ function assemble(raw: RawData): DvnsLawData {
     throw new DvnsLawContractError("Segnalazioni v2 confermate non coincidono con i conteggi");
   }
   const esempi = parseEsempi(raw.summary.esempi, findings, v2Segnalazioni);
-  return { findings, view, summary, dueAnalisi, esempi, secondAnalysis, v2Segnalazioni };
+  return { findings, view, summary, dueAnalisi, esempi, secondAnalysis, v2Segnalazioni, normeRichiamate: normeRichiamate(raw.richiami) };
 }
 
 async function resolve(): Promise<DvnsLawData> {

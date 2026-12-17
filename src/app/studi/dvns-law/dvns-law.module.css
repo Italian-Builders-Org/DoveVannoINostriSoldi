@@ -133,6 +133,28 @@
 .cardNote { margin: 0 !important; font-size: var(--text-xs); color: var(--color-neutral-600); line-height: 1.5 !important; }
 .gaps { max-width: 74ch; padding-left: 1.2rem; }
 .gaps li + li { margin-top: .4rem; }
+.richiamiTitle { font-size: var(--text-lg); margin: 2rem 0 .4rem; }
+.richiami { font-size: var(--text-sm); }
+.richiami thead th { vertical-align: bottom; }
+.richiami thead th.num { white-space: normal; min-width: 3.9rem; }
+.richiami thead th.num:first-child { min-width: 0; }
+.richiami tbody th { min-width: 12rem; }
+.richiami tbody th a { font-weight: 600; }
+.richiami .catena { min-width: 5.2rem; }
+.richiamiBars { margin-top: 1.1rem; }
+.richiamiBars .kindLabel { font-variant-numeric: tabular-nums; }
+.curva { display: block; width: 100%; height: auto; margin-top: 1rem; font-family: var(--font-body); }
+.asseTick { font-size: var(--text-xs); fill: var(--color-neutral-600); font-variant-numeric: tabular-nums; }
+.asseTitolo { font-size: var(--text-xs); fill: var(--color-neutral-700); }
+.asseNota { font-size: var(--text-2xs); fill: var(--color-neutral-600); }
+.curvaLabel { font-size: var(--text-sm); font-weight: 600; fill: var(--color-text); }
+.swatchLine { width: 6px; height: 16px; background: var(--series-1); opacity: .35; flex: none; }
+.swatchDash { width: 18px; height: 0; border-top: 2px dashed var(--color-neutral-600); flex: none; }
+.toneWarn .swatchDash { border-top-color: var(--color-warning, #b45309); }
+@media (max-width: 620px) {
+  .asseTick, .asseTitolo, .asseNota { font-size: var(--text-md); }
+ .curvaLabel { font-size: var(--text-md); }
+}
 
 /* List */
 .filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem 1rem; margin: 1.2rem 0; padding: 1rem 1.1rem; background: var(--color-surface); border: 1px solid var(--color-neutral-300); }

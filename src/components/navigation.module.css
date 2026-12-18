@@ -40,25 +40,25 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.sections a[aria-current] svg {
-  background: var(--color-selected-bg);
-  color: var(--color-selected-text);
-}
-
 @media (hover: hover) {
-  .sections :is(a:not([aria-current]), button):hover svg {
+  .sections :is(a, button):hover svg {
     background: var(--color-neutral-300);
   }
+}
+
+.sections a[aria-current] svg,
+.sections :is(a, button):active svg,
+.sections:has(.picker:modal) .all svg {
+  background: var(--color-selected-bg);
+  color: var(--color-selected-text);
 }
 
 .sections :is(a, button):active svg {
   transform: scale(var(--press-scale));
 }
 
-.sections :is(a:not([aria-current]), button):active svg,
 .sections:has(.picker:modal) .all svg {
-  background: var(--color-accent-700);
-  color: var(--color-raised);
+  transform: rotate(180deg);
 }
 
 .sections :is(a, button):focus-visible {

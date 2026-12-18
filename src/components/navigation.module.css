@@ -41,19 +41,19 @@
 }
 
 @media (hover: hover) {
-  .sections :is(a, button):hover svg {
+  .sections :is(a, button):not([aria-disabled="true"]):hover svg {
     background: var(--color-neutral-300);
   }
 }
 
 .sections a[aria-current] svg,
-.sections :is(a, button):active svg,
+.sections :is(a, button):not([aria-disabled="true"]):active svg,
 .sections:has(.picker:modal) .all svg {
   background: var(--color-selected-bg);
   color: var(--color-selected-text);
 }
 
-.sections :is(a, button):active svg {
+.sections :is(a, button):not([aria-disabled="true"]):active svg {
   transform: scale(var(--press-scale));
 }
 
@@ -116,7 +116,44 @@ body:has(.picker:modal) { overflow: hidden; }
 
 .picker h2 { margin: 0; font-size: var(--text-xl); }
 .picker button { display: grid; place-items: center; width: 44px; height: 44px; }
-.picker a { display: flex; min-height: 50px; gap: 14px; font-size: var(--text-lg); }
+.picker button[aria-disabled="true"] { opacity: .45; cursor: default; }
+
+.pages {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.pages > div {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  scroll-snap-align: start;
+  padding-block: 12px;
+}
+
+.pages a {
+  min-height: 100px;
+  flex-direction: column;
+  justify-content: center;
+  font-size: var(--text-lg);
+  overflow-wrap: anywhere;
+}
+
+.pages svg { width: 48px; height: 48px; padding: 12px; }
+
+.picker footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--color-divider);
+}
+
+.picker footer a { margin-right: auto; }
+.picker footer span { font-variant-numeric: tabular-nums; }
 
 @media (680px <= width < 1100px) {
   .links { gap: 0; padding-block: 12px 4px; }

@@ -253,7 +253,31 @@ try {
         assert.ok(await page.$(`${sections} button:focus`));
         await page.keyboard.press('Enter');
         await page.waitForSelector('#quick-sections:modal');
-        assert.deepEqual(await page.$$eval('#quick-sections a', (links) => links.map((a) => a.pathname)), paths);
+        const picker = '#quick-sections';
+        const visibleGrid = () => page.$$eval(`${picker} a:not([aria-current])`, (links) => {
+          const bounds = links[0].closest('dialog').getBoundingClientRect();
+          const visible = links.filter((link) => {
+            const box = link.getBoundingClientRect();
+            return box.left >= bounds.left && box.right <= bounds.right;
+          });
+          const boxes = visible.map((link) => link.getBoundingClientRect());
+          return {
+            paths: visible.map((link) => link.pathname),
+            columns: new Set(boxes.map((box) => box.left)).size,
+            rows: new Set(boxes.map((box) => box.top)).size,
+          };
+        });
+        assert.ok(await page.$(`${picker} a[aria-current="page"][href="/"]`));
+        const firstGrid = { paths: paths.slice(1, 5), columns: 2, rows: 2 };
+        assert.deepEqual(await visibleGrid(), firstGrid);
+        await page.click(`${picker} button[aria-label="Sezioni successive"]`);
+        await page.waitForSelector(`${picker} button[aria-label="Sezioni precedenti"][aria-disabled="false"]`);
+        assert.deepEqual(await visibleGrid(), { paths: paths.slice(5), columns: 2, rows: 2 });
+        await page.keyboard.press('Escape');
+        await page.waitForSelector(`${sections} button:focus`);
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('#quick-sections:modal');
+        assert.deepEqual(await visibleGrid(), firstGrid);
         await page.keyboard.press('Escape');
         await page.waitForSelector(`${sections} button:focus`);
         await page.focus(first);

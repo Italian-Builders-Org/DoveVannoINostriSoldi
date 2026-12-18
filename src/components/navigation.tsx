@@ -199,6 +199,8 @@ function NavigationLinks({ pathname, currentSearch, id, onNavigate }:
 
 function QuickSections() {
   const picker = useRef<HTMLDialogElement>(null);
+  const pages = useRef<HTMLDivElement>(null);
+  const [page, setPage] = useState(0);
   const close = () => picker.current?.close();
   const links = QUICK_SECTIONS.map(({ href, icon, label }) => (
     <IntentLink key={href} href={href} aria-current={href === "/" ? "page" : undefined} onNavigate={close}>
@@ -206,13 +208,27 @@ function QuickSections() {
       {label}
     </IntentLink>
   ));
+  const [home, ...destinations] = links;
+  const pageSize = 4;
+  const pageCount = Math.ceil(destinations.length / pageSize);
+
+  function showPage(index: number) {
+    const rail = pages.current;
+    if (rail && index >= 0 && index < pageCount) {
+      rail.scrollTo({ left: index * rail.clientWidth, behavior: "instant" });
+      setPage(index);
+    }
+  }
 
   return (
     <div className={styles.sections}>
       <nav className={`shell ${styles.bar}`} aria-label="Accesso rapido alle sezioni">
         <div className={styles.links}>{links}</div>
         <button type="button" className={styles.all} aria-haspopup="dialog" aria-controls="quick-sections"
-          aria-label="Tutte le sezioni" onClick={() => picker.current?.showModal()}>
+          aria-label="Tutte le sezioni" onClick={() => {
+            picker.current?.showModal();
+            showPage(0);
+          }}>
           <Icon name="chevron-down" />
           Tutte
         </button>
@@ -224,7 +240,25 @@ function QuickSections() {
             <h2 id="quick-sections-title">Tutte le sezioni</h2>
             <button type="button" aria-label="Chiudi elenco" onClick={close}><Icon name="close" /></button>
           </header>
-          {links}
+          <div className={styles.pages} ref={pages} onScroll={({ currentTarget: rail }) => {
+            if (rail.clientWidth) setPage(Math.round(rail.scrollLeft / rail.clientWidth));
+          }}>
+            {Array.from({ length: pageCount }, (_, index) => (
+              <div key={index}>{destinations.slice(index * pageSize, (index + 1) * pageSize)}</div>
+            ))}
+          </div>
+          <footer>
+            {home}
+            <button type="button" aria-label="Sezioni precedenti" aria-disabled={page === 0}
+              onClick={() => showPage(page - 1)}>
+              <Icon name="chevron-left" />
+            </button>
+            <span aria-live="polite">{page + 1} di {pageCount}</span>
+            <button type="button" aria-label="Sezioni successive" aria-disabled={page === pageCount - 1}
+              onClick={() => showPage(page + 1)}>
+              <Icon name="chevron-right" />
+            </button>
+          </footer>
         </div>
       </dialog>
     </div>

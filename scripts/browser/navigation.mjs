@@ -229,7 +229,7 @@ try {
     },
   });
 
-  for (const width of [320, 390, 768, 1100, 1280, 1440, 1600, 1920]) await runScenario(browser, {
+  for (const width of [320, 390, 679, 680, 768, 1100, 1280, 1440, 1600, 1920]) await runScenario(browser, {
     label: `Home editoriale ${width}px`, pathname: '/', width, suite: 'navigation',
     validate: async (page) => {
       await assertFits(page);
@@ -237,14 +237,18 @@ try {
       const paths = ['/', '/spese', '/imprese', '/istruzione', '/economia', '/territori', '/istituzioni', '/fonti', '/studi'];
       assert.deepEqual(await page.$$eval(`${sections} a`, (links) => links.map((a) => a.pathname)), paths);
       const first = `${sections} a:first-child`;
-      const last = `${sections} a:last-child`;
       if (width < 680) {
-        await page.focus(last);
-        await page.waitForFunction((selector) => {
-          const link = document.querySelector(selector);
-          const rail = link.parentElement;
-          return rail.scrollLeft > 0 && link.getBoundingClientRect().right <= rail.getBoundingClientRect().right + 1;
-        }, {}, last);
+        await page.focus(first);
+        for (const path of paths.slice(1)) {
+          await page.keyboard.press('Tab');
+          await page.waitForFunction((href) => {
+            const link = document.activeElement;
+            if (link.pathname !== href) return false;
+            const box = link.getBoundingClientRect();
+            const rail = link.parentElement.getBoundingClientRect();
+            return box.left >= rail.left - 1 && box.right <= rail.right + 1;
+          }, { timeout: 2000 }, path);
+        }
         await page.keyboard.press('Tab');
         assert.ok(await page.$(`${sections} button:focus`));
         await page.keyboard.press('Enter');

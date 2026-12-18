@@ -118,9 +118,9 @@ body:has(.picker:modal) { overflow: hidden; }
 .picker button { display: grid; place-items: center; width: 44px; height: 44px; }
 .picker a { display: flex; min-height: 50px; gap: 14px; font-size: var(--text-lg); }
 
-@media (max-width: 1099px) {
+@media (680px <= width < 1100px) {
   .links { gap: 0; padding-block: 12px 4px; }
-  .links a, .bar .all {
+  .links a {
     flex-direction: column;
     justify-content: center;
     min-width: 44px;
@@ -133,29 +133,53 @@ body:has(.picker:modal) { overflow: hidden; }
   .sections .bar {
     --visible-sections: 4;
     padding-inline: 0;
+    border-bottom: 1px solid var(--color-divider);
   }
   .links {
+    gap: 8px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
   .links a {
-    flex: 0 0 calc(100% / var(--visible-sections));
+    position: relative;
+    flex: 0 0 calc((100% + 8px) / var(--visible-sections) - 8px);
+    min-height: 48px;
+    justify-content: center;
     scroll-snap-align: start;
+  }
+  .links a svg { display: none; }
+  .links a[aria-current] {
+    color: var(--color-accent-700);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 16px;
+  }
+  .links a:active { color: var(--color-accent-700); }
+  @media (hover: hover) {
+    .links a:hover { color: var(--color-accent-700); }
+  }
+  .links a:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: 9px 0;
+    border: 2px solid var(--focus-ring);
   }
   .bar .all {
     display: flex;
     align-items: center;
-    width: calc(100% / (var(--visible-sections) + 1));
-    border-left: 1px solid var(--color-divider);
-    margin-block: 14px 6px;
+    justify-content: center;
+    gap: 4px;
+    min-width: 76px;
+    font-size: var(--text-md);
     font-weight: 600;
   }
-  .all svg { color: var(--color-accent-700); }
+  .all svg { order: 1; width: 22px; height: 22px; padding: 3px; }
 }
 
-@media (width < 370px) {
+@media (width < 390px) {
   .sections .bar { --visible-sections: 3; }
 }
 

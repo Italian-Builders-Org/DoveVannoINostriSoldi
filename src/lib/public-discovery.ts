@@ -124,6 +124,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/studi/rendite-inefficienze",
   "/studi/exit-tax",
   "/studi/tax-credit-film-natale",
+  "/studi/superbonus",
   "/studi/patrimoniale",
   "/studi/costo-magistratura",
   "/studi/otto-e-due-per-mille",

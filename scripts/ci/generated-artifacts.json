@@ -76,6 +76,10 @@
     {
       "path": "src/data/generated/tax-credit-natale.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/superbonus.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     }
   ],
   "artifacts": [
@@ -1142,6 +1146,33 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/tax-credit-natale.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su byte e SHA-256 di ogni elenco MiC e del decreto; ogni titolo natalizio è revisionato nello spec con il totale atteso; reader fail-closed su somme per titolo, anno e tipo. Incassi e spettatori revisionati nello spec con qualità (totale, parziale, mancante, senza sala) e fonte pubblica per ogni cifra; settore revisionato per ogni investitore esterno; il reader rifiuta cifre senza fonte e beneficiari che non tornano col totale.",
+      "publication": null
+    },
+    {
+      "id": "superbonus",
+      "owner": "Studio sul Superbonus 110%: report mensili ENEA del Portale SuperEcobonus per regione (31/12/2025 e 31/10/2026) e popolazione ISTAT al 31/12/2023 dallo snapshot CPT",
+      "files": [
+        "src/data/generated/superbonus.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_superbonus_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_superbonus.py",
+        "tests/etl/test_superbonus_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/superbonus.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/superbonus.py --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/superbonus.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su byte e SHA-256 di ogni report ENEA; popolazione letta dallo snapshot CPT con verifica dello SHA-256 della fonte ISTAT. ETL e reader fail-closed: in ogni area i quattro tipi di edificio sommano ai totali e in ogni report le venti regioni sommano al dato nazionale, all'edificio e al centesimo.",
       "publication": null
     },
     {

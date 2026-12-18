@@ -313,6 +313,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/studi/ex-ilva", label: "Soldi pubblici per l’ex Ilva", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/mappe/ex-ilva", label: "L'ex Ilva nel tempo", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/tax-credit-film-natale", label: "Tax credit ai film di Natale", group: "Conti dello Stato, imprese e sprechi" },
+      { href: "/studi/superbonus", label: "Superbonus regione per regione", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/leggi-alla-prova", label: "Le leggi alla prova dei numeri", group: "Leggi e istituzioni" },
       { href: "/studi/dvns-law", label: "DVNS Law", group: "Leggi e istituzioni" },
       { href: "/studi/presenze-camera", label: "Presenze al voto alla Camera", group: "Leggi e istituzioni" },

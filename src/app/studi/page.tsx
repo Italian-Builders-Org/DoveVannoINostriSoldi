@@ -186,6 +186,16 @@ export default function StudiesPage() {
             "Film, serie TV e opere per lo streaming con il Natale nel titolo: credito d'imposta riconosciuto anno per anno negli elenchi ufficiali del Ministero della Cultura, chi l'ha ricevuto e le nuove aliquote del 2026.",
           cta: "Leggi lo studio",
         },
+        {
+          id: "superbonus",
+          kind: "Studio",
+          topic: "Casa e bonus edilizi",
+          title: "Superbonus: quanto costa allo Stato, regione per regione",
+          href: "/studi/superbonus",
+          summary:
+            "Le detrazioni maturate con il Superbonus per regione e per abitante, condomini e case unifamiliari a confronto, andamento mese per mese e peso delle frodi, dai report ENEA e dai dati dell'Agenzia delle Entrate.",
+          cta: "Leggi lo studio",
+        },
       ],
     },
     {

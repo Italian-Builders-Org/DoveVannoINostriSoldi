@@ -454,6 +454,66 @@ try {
       assert.ok(await page.$('#ex-ilva a[href="/studi/ex-ilva"]'), "manca la scheda dello studio in /studi");
     },
   });
+
+  await runScenario(browser, {
+    suite: "ex-ilva",
+    label: "Studio: link alla mappa a schermo intero",
+    pathname: "/studi/ex-ilva",
+    width: 1280,
+    expectedFailure,
+    async validate(page) {
+      const link = await page.$('a[href^="/mappe/ex-ilva#anno-"]');
+      assert.ok(link, "manca il link alla mappa a schermo intero");
+    },
+  });
+
+  for (const width of [390, 1280]) {
+    await runScenario(browser, {
+      suite: "ex-ilva",
+      label: `Mappa ex Ilva immersive ${width}px`,
+      pathname: "/mappe/ex-ilva",
+      width,
+      expectedFailure,
+      async validate(page) {
+        await page.waitForSelector("[data-immersive-page='ex-ilva']");
+        await page.waitForSelector("[data-plant-map='ready']", { timeout: 90_000 });
+        assert.ok(await page.$("[data-view-toggle]"), "manca il controllo vista dall'alto");
+        const toggle = await page.$('[aria-controls="ex-ilva-timeline-body"]');
+        assert.ok(toggle, "manca il pulsante Linea del tempo");
+        assert.equal(await toggle.evaluate((el) => el.getAttribute("aria-expanded")), "false");
+        await toggle.click();
+        assert.equal(await toggle.evaluate((el) => el.getAttribute("aria-expanded")), "true");
+        await page.waitForSelector("[data-plant-slider]");
+        await assertLayout(page, `mappa immersive ${width}px`);
+      },
+    });
+  }
+
+  await runScenario(browser, {
+    suite: "ex-ilva",
+    label: "Mappa immersive: hash anno",
+    pathname: "/mappe/ex-ilva#anno-1995",
+    width: 1280,
+    expectedFailure,
+    async validate(page) {
+      await page.waitForSelector("[data-plant-panel='1995']");
+    },
+  });
+
+  for (const width of [390, 1280]) {
+    await runScenario(browser, {
+      suite: "ex-ilva",
+      label: `Home: quattro mappe ${width}px`,
+      pathname: "/",
+      width,
+      expectedFailure,
+      async validate(page) {
+        const hrefs = await page.$$eval("[data-home-map] a", (links) => links.map((a) => a.getAttribute("href")));
+        assert.ok(hrefs.includes("/mappe/ex-ilva"), "manca la tessera ex Ilva in home");
+        assert.equal(hrefs.length, 4, `tessere mappe: ${hrefs.length}`);
+      },
+    });
+  }
 } finally {
   await closeBrowser(browser);
 }

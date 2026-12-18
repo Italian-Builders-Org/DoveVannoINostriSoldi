@@ -12,6 +12,7 @@ const maps = { title: "Mappe", links: [
   { href: "/comuni", label: "Mappa dei Comuni" },
   { href: "/politici", label: "Mappa della politica" },
   { href: MOBILITA_MAP_PATH, label: "Mappa della mobilità" },
+  { href: "/mappe/ex-ilva", label: "L'ex Ilva nel tempo" },
 ] };
 function subscribeHash(callback: () => void) {
   window.addEventListener("hashchange", callback);

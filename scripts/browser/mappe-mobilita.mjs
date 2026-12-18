@@ -17,6 +17,14 @@ await mkdir(output, { recursive: true });
 await waitForServer(baseUrl, { readyPath: "/mappe/mobilita" });
 const browser = await launchBrowser();
 
+/** Same order and titles as `IMMERSIVE_MAPS` in src/lib/immersive-maps.ts. */
+const IMMERSIVE_BAR_MAP_TITLES = [
+  "Mappa della mobilità",
+  "Mappa della politica",
+  "Mappa dei Comuni",
+  "L'ex Ilva nel tempo",
+];
+
 const MAP_GROUP = 'details:has(#maps-title)';
 const MAP_LIST = `${MAP_GROUP} ul`;
 const MAP_CARD = `${MAP_LIST} a[href="/mappe/mobilita"]`;
@@ -36,7 +44,12 @@ async function assertMapGrid(page, width) {
     const rect = item.getBoundingClientRect();
     return { title: item.textContent.trim(), height: rect.height, left: rect.left, right: rect.right };
   }));
-  assert.deepEqual(links.map((link) => link.title), ['Mappa dei Comuni', 'Mappa della politica', 'Mappa della mobilità']);
+  assert.deepEqual(links.map((link) => link.title), [
+    "Mappa dei Comuni",
+    "Mappa della politica",
+    "Mappa della mobilità",
+    "L'ex Ilva nel tempo",
+  ]);
   assert.ok(links.every((link) => link.height >= 44 && link.left >= 0 && link.right <= width + 1), 'Mappe: collegamenti accessibili senza overflow');
   assert.equal(
     await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
@@ -784,7 +797,7 @@ try {
     },
   });
 
-  // The map's name in the shared bar opens the list of the three maps: the
+  // The map's name in the shared bar opens the list of immersive maps: the
   // current one is marked, Escape closes the menu and gives focus back, and a
   // pick leads to the other map with the same bar.
   await runScenario(browser, {
@@ -799,12 +812,12 @@ try {
       const maps = await page.$$eval("header .immersive-map-list a", (items) =>
         items.map((item) => [item.querySelector("strong")?.textContent.trim(), item.getAttribute("aria-current")]),
       );
-      assert.deepEqual(maps.map(([name]) => name), [
-        "Mappa della mobilità",
-        "Mappa della politica",
-        "Mappa dei Comuni",
-      ]);
-      assert.deepEqual(maps.map(([, current]) => current), ["page", null, null], "mappa corrente non segnata");
+      assert.deepEqual(maps.map(([name]) => name), IMMERSIVE_BAR_MAP_TITLES);
+      assert.deepEqual(
+        maps.map(([, current]) => current),
+        ["page", null, null, null],
+        "mappa corrente non segnata",
+      );
       await page.keyboard.press("Escape");
       await page.waitForFunction(() => !document.querySelector("details[data-immersive-menu][open]"));
       assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("immersive-bar-title")), true, "il focus non torna al nome della mappa");

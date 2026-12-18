@@ -690,12 +690,15 @@ def check_snapshot_inventory(registry: dict) -> str | None:
     return None
 
 
-def run_offline_checks(registry: dict) -> tuple[list[str], list[str], list[str], list[tuple[str, float]]]:
+def run_offline_checks(
+    registry: dict, *, skip_artifact_ids: frozenset[str] = frozenset()
+) -> tuple[list[str], list[str], list[str], list[tuple[str, float]], list[str]]:
     """Run unique standalone checks and return outcomes with wall timings."""
     executed = []
     covered_by_etl = []
     failed = []
     timings = []
+    skipped = []
     seen_commands: set[str] = set()
 
     # Set PYTHONPATH so ETL scripts can import sibling modules
@@ -710,6 +713,10 @@ def run_offline_checks(registry: dict) -> tuple[list[str], list[str], list[str],
         cmd = offline.get("command")
 
         if covered == "standalone" and cmd:
+            if art_id in skip_artifact_ids:
+                skipped.append(art_id)
+                print(f"  [skip] {art_id}: verifica saltata in CI (marcatore attendibile)", flush=True)
+                continue
             if cmd in seen_commands:
                 continue  # Deduplicate identical commands
             seen_commands.add(cmd)
@@ -747,7 +754,7 @@ def run_offline_checks(registry: dict) -> tuple[list[str], list[str], list[str],
         elif covered == "node-tests":
             covered_by_etl.append(f"{art_id} (node-tests)")
 
-    return executed, covered_by_etl, failed, timings
+    return executed, covered_by_etl, failed, timings, skipped
 
 
 def main() -> int:
@@ -764,7 +771,15 @@ def main() -> int:
         action="store_true",
         help="Output results as JSON (for CI summary).",
     )
+    parser.add_argument(
+        "--skip-artifact-ids",
+        default="",
+        help="Comma-separated artifact ids whose standalone --check commands are skipped (CI cache reuse only).",
+    )
     args = parser.parse_args()
+    skip_artifact_ids = frozenset(
+        part.strip() for part in args.skip_artifact_ids.split(",") if part.strip()
+    )
 
     errors = []
 
@@ -823,10 +838,17 @@ def main() -> int:
 
     # 3. Run offline checks
     print("\n--- Running standalone offline checks ---")
-    executed, covered_by_etl, failed, timings = run_offline_checks(registry)
+    executed, covered_by_etl, failed, timings, skipped = run_offline_checks(
+        registry, skip_artifact_ids=skip_artifact_ids
+    )
 
     for entry in executed:
         print(f"  [ok] {entry}")
+
+    if skipped:
+        print("\n--- Skipped in CI (trusted cache marker) ---")
+        for entry in skipped:
+            print(f"  -> {entry}")
 
     if covered_by_etl:
         print(f"\n--- Covered by ETL suite (not re-run) ---")

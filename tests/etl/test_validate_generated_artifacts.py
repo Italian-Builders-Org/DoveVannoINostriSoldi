@@ -65,7 +65,7 @@ class OfflineCheckCommandTests(TestCase):
         with patch("shutil.which", return_value="/resolved/bash") as which, patch.object(
             validator.subprocess, "run", return_value=CompletedProcess([], 0, "", "")
         ) as run:
-            executed, _, failed, _ = validator.run_offline_checks(self.REGISTRY)
+            executed, _, failed, _, skipped = validator.run_offline_checks(self.REGISTRY)
 
         which.assert_called_once_with("bash")
         self.assertEqual(run.call_args.args[0], ["/resolved/bash", "scripts/etl/x_check.sh"])
@@ -73,7 +73,7 @@ class OfflineCheckCommandTests(TestCase):
 
     def test_missing_executable_fails_the_check_without_running_it(self) -> None:
         with patch("shutil.which", return_value=None), patch.object(validator.subprocess, "run") as run:
-            executed, _, failed, _ = validator.run_offline_checks(self.REGISTRY)
+            executed, _, failed, _, skipped = validator.run_offline_checks(self.REGISTRY)
 
         run.assert_not_called()
         self.assertEqual(executed, [])

@@ -194,10 +194,21 @@ jobs:
           python -m pip install --no-deps --only-binary=:all:
           --require-hashes -r requirements-etl.txt
 
+      - name: Chiave verifica corpus integrato
+        id: integrated_cache_key
+        run: echo "value=$(python3 scripts/ci/heavy_verification_cache.py cache-key integrated-corpus-release)" >> "$GITHUB_OUTPUT"
+
+      - name: Ripristina marcatore corpus integrato
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .cache/ci-heavy-verification/integrated-corpus-release.marker.json
+          key: ${{ steps.integrated_cache_key.outputs.value }}
+          enableCrossOsArchive: false
+
       - name: ETL test suite (offline)
         env:
           DVNS_OFFLINE_GUARD: "1"
-        run: npm run test:etl
+        run: bash scripts/ci/run-etl-ci.sh
 
       - name: ETL gate summary
         if: always()
@@ -258,10 +269,21 @@ jobs:
           python -m pip install --no-deps --only-binary=:all:
           --require-hashes -r requirements-etl.txt
 
+      - name: Chiave verifica indice dispositivi medici
+        id: medical_cache_key
+        run: echo "value=$(python3 scripts/ci/heavy_verification_cache.py cache-key medical-device-spending-index)" >> "$GITHUB_OUTPUT"
+
+      - name: Ripristina marcatore indice dispositivi medici
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .cache/ci-heavy-verification/medical-device-spending-index.marker.json
+          key: ${{ steps.medical_cache_key.outputs.value }}
+          enableCrossOsArchive: false
+
       - name: Validate committed generated artifacts (offline)
         env:
           DVNS_OFFLINE_GUARD: "1"
-        run: npm run test:snapshots
+        run: bash scripts/ci/run-etl-snapshots-ci.sh
 
       - name: ETL gate summary
         if: always()
@@ -283,6 +305,63 @@ jobs:
             echo "| Application-level network guard | active (loopback only) |"
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # Marcatori di cache solo su main, dopo verifiche complete riuscite: PR leggono, non scrivono.
+  heavy-verification-cache-main:
+    name: heavy-verification-cache-main
+    needs: [etl, etl-snapshots]
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      needs.etl.result == 'success' &&
+      needs.etl-snapshots.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Job-level permissions: checkout needs contents:read; cache/save needs actions:write.
+    permissions:
+      contents: read # checkout for cache keys and marker JSON under .cache/ci-heavy-verification
+      actions: write # publish trusted heavy-verification markers via actions/cache/save on main only
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Chiave verifica corpus integrato
+        id: integrated_cache_key
+        run: echo "value=$(python3 scripts/ci/heavy_verification_cache.py cache-key integrated-corpus-release)" >> "$GITHUB_OUTPUT"
+
+      - name: Scrivi e salva marcatore corpus integrato
+        run: |
+          python3 scripts/ci/heavy_verification_cache.py write-marker integrated-corpus-release \
+            --output .cache/ci-heavy-verification/integrated-corpus-release.marker.json \
+            --commit-sha "${GITHUB_SHA}" \
+            --workflow-run-id "${GITHUB_RUN_ID}" \
+            --workflow-run-number "${GITHUB_RUN_NUMBER}"
+
+      - name: Salva marcatore corpus integrato
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .cache/ci-heavy-verification/integrated-corpus-release.marker.json
+          key: ${{ steps.integrated_cache_key.outputs.value }}
+
+      - name: Chiave verifica indice dispositivi medici
+        id: medical_cache_key
+        run: echo "value=$(python3 scripts/ci/heavy_verification_cache.py cache-key medical-device-spending-index)" >> "$GITHUB_OUTPUT"
+
+      - name: Scrivi e salva marcatore indice dispositivi medici
+        run: |
+          python3 scripts/ci/heavy_verification_cache.py write-marker medical-device-spending-index \
+            --output .cache/ci-heavy-verification/medical-device-spending-index.marker.json \
+            --commit-sha "${GITHUB_SHA}" \
+            --workflow-run-id "${GITHUB_RUN_ID}" \
+            --workflow-run-number "${GITHUB_RUN_NUMBER}"
+
+      - name: Salva marcatore indice dispositivi medici
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .cache/ci-heavy-verification/medical-device-spending-index.marker.json
+          key: ${{ steps.medical_cache_key.outputs.value }}
 
   production:
     name: production

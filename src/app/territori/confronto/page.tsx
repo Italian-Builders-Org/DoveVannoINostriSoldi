@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Form from "next/form";
 import Link from "next/link";
 import Pagination from "@/components/pagination";
@@ -14,11 +14,12 @@ import {
 import { OpenCivitasQuadrants } from "./opencivitas-quadrants";
 import styles from "./confronto.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/territori/confronto",
   title: "Spesa e fabbisogno standard dei Comuni",
   description:
     "Confronto ufficiale OpenCivitas tra spesa storica, fabbisogno standard e servizi dei Comuni delle Regioni a statuto ordinario.",
-};
+});
 
 const PAGE_SIZE = 50;
 

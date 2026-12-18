@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { mergePublicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { displayCompanyName, displayEntityName } from "@/lib/entity-display-name";
@@ -40,11 +41,11 @@ function first(value: string | string[] | undefined): string {
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const query = first((await searchParams).q).trim();
-  return {
+  return mergePublicPageMetadata("/enti", {
     title: "Registro degli enti pubblici",
     description: "Cerca enti pubblici nel registro IPA e consulta tipologia, sede e dati disponibili.",
     ...(query ? { robots: { index: false, follow: false } } : {}),
-  };
+  });
 }
 
 // The SIOPE list is grouped by type in <details> rather than filtered with a

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import {
@@ -41,12 +41,13 @@ const title = `Capodanno in piazza: i Comuni hanno speso ${one.format(t.included
 const description =
   "Gli affidamenti ANAC dei Comuni per la notte di Capodanno 2025/2026, divisi per abitante: classifica sopra e sotto i 5.000 abitanti, regioni con il numero di Comuni, i contratti più grandi con il loro CIG e i limiti del dato.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/capodanno-piazza",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
+});
 
 const REASON_LABELS: Record<string, string> = {
   "stazione non Comune": "Non è un Comune (RAI, società in house, Regioni, fondazioni)",

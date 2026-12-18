@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { integer } from "@/lib/format";
 import {
@@ -26,11 +26,12 @@ import { getIntegratedDataOverview } from "@/lib/integrated-public-view";
 import type { IntegratedEvidenceLabel } from "@/lib/integrated-source-contract";
 import styles from "./dati.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/dati",
   title: "Catalogo dei dati integrati",
   description:
     "Destinatari, importi, fonti e copertura dei dataset integrati.",
-};
+});
 
 const VIEW_OPTIONS: ReadonlyArray<{ view: CatalogView; label: string }> = [
   { view: "priorita", label: "Da controllare" },

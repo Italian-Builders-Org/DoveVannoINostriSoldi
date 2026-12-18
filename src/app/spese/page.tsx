@@ -1,6 +1,6 @@
 import { SpendingReadingGuide } from "@/components/spending-reading-guide";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
-import type { Metadata } from "next";
 import IntegratedSectionPreview from "@/components/integrated-section-preview";
 import { PeriodSelector } from "@/components/period-selector";
 import { billions, compactEuro, exactEuro, fromJanuaryTo, integer, percent, longDate } from "@/lib/format";
@@ -16,11 +16,12 @@ import {
 } from "@/lib/siope-snapshot";
 import styles from "./spese.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese",
   title: "Soldi",
   description:
     "Per cosa vengono spesi i soldi dei Comuni: le voci di uscita dei pagamenti di cassa SIOPE, mese per mese.",
-};
+});
 
 function selectedYear(value: string | string[] | undefined): number {
   const raw = Array.isArray(value) ? value[0] ?? "" : value ?? "";

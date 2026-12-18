@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { compactEuro, exactEuro, longDate, percent } from "@/lib/format";
@@ -9,11 +9,12 @@ import {
 } from "@/lib/general-public-services-spending";
 import styles from "./servizi-generali.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/servizi-generali",
   title: "Servizi generali della PA: spesa COFOG GF01",
   description: "Spesa pubblica italiana per servizi generali COFOG GF01: dettaglio ufficiale, operazioni sul debito, serie storica e differenza dagli interessi.",
   alternates: { canonical: "/spese/servizi-generali" },
-};
+});
 
 const euro = (cents: number) => cents / 100;
 const basisPoints = (value: number) => percent(value / 100, 2);

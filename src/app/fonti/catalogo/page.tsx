@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import Pagination from "@/components/pagination";
 import { integer } from "@/lib/format";
@@ -12,10 +12,11 @@ import {
 import { offsetFromPage, pageCountFromTotal, pageFromOffset } from "@/lib/pagination";
 import styles from "./catalogo.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/fonti/catalogo",
   title: "Catalogo completo delle fonti",
   description: "Tutte le identità di fonte catalogate, comprese quelle in quarantena senza valore.",
-};
+});
 
 type SearchValue = string | string[] | undefined;
 type SourceCatalogPageProps = {

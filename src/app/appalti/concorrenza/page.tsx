@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import {
@@ -18,12 +18,13 @@ import styles from "./concorrenza.module.css";
 
 const PAGE_PATH = "/appalti/concorrenza";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/appalti/concorrenza",
   title: "Concorrenza nelle gare pubbliche",
   description:
     "Quante imprese partecipano alle gare pubbliche in Italia: rapporto ANAC gennaio-aprile 2026, Single Market Scoreboard 2024 e avvisi TED sopra soglia UE 2024-2026.",
   alternates: { canonical: PAGE_PATH },
-};
+});
 
 export const dynamic = "force-dynamic";
 

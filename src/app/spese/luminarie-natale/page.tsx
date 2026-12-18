@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import { REGION_NAME_BY_ISTAT_CODE } from "@/lib/italy-regions";
@@ -13,12 +13,13 @@ const title = "Luminarie di Natale 2025: quali Comuni spendono di più per abita
 const description =
   "Gli affidamenti dei Comuni per luminarie e addobbi del Natale 2025 registrati in ANAC, divisi per abitante. Classifica dei Comuni sopra e sotto i 5.000 abitanti, ogni importo con il suo CIG.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/luminarie-natale",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
+});
 
 const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" });
 const euro2 = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" });

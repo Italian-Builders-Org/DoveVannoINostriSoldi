@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import { REPO_URL } from "@/lib/site";
 import styles from "../legal-page.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/termini",
   title: "Termini di utilizzo",
   description: "Condizioni essenziali per usare il sito e il server MCP pubblico.",
-};
+});
 
 export default function TermsPage() {
   return (

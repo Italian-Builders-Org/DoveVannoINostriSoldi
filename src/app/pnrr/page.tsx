@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { IntegratedQueryError, selectPnrrProjects } from "@/lib/integrated-public-view";
 import { pnrrPaymentsMetadata, pnrrProjectMetadata, pnrrFilterNames, type PnrrFilter } from "@/lib/pnrr-projects-index";
@@ -7,10 +7,11 @@ import { compactEuroFromCents, integer } from "@/lib/format";
 import styles from "./pnrr.module.css";
 import { readableName, readableTitle } from "@/lib/readable-case";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/pnrr",
   title: "PNRR · cerca i progetti in tutta Italia",
   description: "291.398 registrazioni ReGiS del 13 giugno 2026: progetti, finanziamenti, pagamenti e territori di tutte le missioni PNRR, con fonte Italia Domani.",
-};
+});
 
 type Params = Record<string, string | string[] | undefined>;
 const labels: Record<PnrrFilter, string> = {

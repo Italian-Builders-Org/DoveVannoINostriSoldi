@@ -8,6 +8,8 @@ import { Navigation } from "@/components/navigation";
 import { SectionContinue } from "@/components/section-continue";
 import { SectionNav } from "@/components/section-nav";
 import { SiteFooter } from "@/components/site-footer";
+import { SiteGlobalJsonLd } from "@/components/site-global-json-ld";
+import { ROOT_SITE_METADATA } from "@/lib/page-metadata";
 import "./design-system.css";
 import "./globals.css";
 
@@ -18,6 +20,7 @@ const geist = Geist({
 });
 
 export const metadata: Metadata = {
+  ...ROOT_SITE_METADATA,
   title: {
     default: "DoveVannoINostriSoldi",
     template: "%s · DoveVannoINostriSoldi",
@@ -50,6 +53,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>
+        <SiteGlobalJsonLd />
         <GoogleAnalytics />
         <ImmersiveDocumentFlag />
         <a className="skip-link" href="#contenuto-principale">Salta al contenuto principale</a>

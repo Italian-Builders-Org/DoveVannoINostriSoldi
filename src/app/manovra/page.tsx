@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -37,11 +37,12 @@ import {
 } from "./manovra-charts";
 import styles from "./manovra.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/manovra",
   title: "Manovra: confronto tra edizioni",
   description:
     "Quanto spende e incassa lo Stato, dove vanno i soldi e come cambia la manovra. Dati ufficiali RGS, in mld €.",
-};
+});
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { childcareStudy as study } from "@/lib/studies";
 import { PUBLIC_SITE_URL } from "@/lib/site";
@@ -7,12 +7,13 @@ import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const count = (n: number) => new Intl.NumberFormat("it-IT", { useGrouping: "always" }).format(n);
 const pct = (n: number) => new Intl.NumberFormat("it-IT", { style: "percent", maximumFractionDigits: 1 }).format(n);
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi/dai-fondi-ai-posti",
   title: `${study.title} · Studi`,
   description: study.description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${study.path}` },
   openGraph: { type: "article", title: study.title, description: study.description, url: `${PUBLIC_SITE_URL}${study.path}`, modifiedTime: study.revisedAt },
-};
+});
 
 export default function ChildcareStudyPage() {
   const source = study.reproducibilityUrl;

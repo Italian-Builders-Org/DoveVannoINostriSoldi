@@ -1,15 +1,16 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { longDate } from "@/lib/format";
 import { getGdpView } from "@/lib/gdp";
 import styles from "./pil.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/pil",
   title: "PIL e conti nazionali",
   description:
     "PIL italiano Eurostat SEC 2010: livelli reali e nominali, crescita trimestrale e annuale, quote della domanda e confronto con Francia, Germania e Spagna.",
   alternates: { canonical: "/pil" },
-};
+});
 
 const euro = new Intl.NumberFormat("it-IT", {
   style: "currency",

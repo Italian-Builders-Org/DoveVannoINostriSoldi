@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -29,11 +29,12 @@ import styles from "./opere.module.css";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/opere",
   title: "Opere pubbliche · costo previsto e costo effettivo",
   description:
     "Riepilogo e elenco delle opere del Monitoraggio Opere Pubbliche (OpenBDAP) con costo previsto e costo effettivo, avanzamento e filtri per settore.",
-};
+});
 
 type PageParams = Record<string, string | string[] | undefined>;
 

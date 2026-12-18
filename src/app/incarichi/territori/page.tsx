@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { compactEuro, exactEuro, integer, longDate } from "@/lib/format";
 import {
@@ -12,11 +12,12 @@ type PageProps = {
   searchParams: Promise<{ anno?: SearchValue }>;
 };
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/incarichi/territori",
   title: "Consulenze e incarichi esterni per territorio",
   description:
     "Incarichi affidati a soggetti esterni (non dipendenti), comunicati a Consulenti Pubblici · Perla PA e ripartiti per territorio delle PA conferenti. Serie distinta dagli incarichi ai dipendenti e dalle consulenze RGS.",
-};
+});
 
 function one(value: SearchValue): string | undefined {
   if (Array.isArray(value)) return value[0];

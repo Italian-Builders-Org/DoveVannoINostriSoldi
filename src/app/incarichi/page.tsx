@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import IntegratedSectionPreview from "@/components/integrated-section-preview";
 import { compactEuro, exactEuro, integer, longDate, percent } from "@/lib/format";
@@ -6,11 +6,12 @@ import { consulentiSnapshot as snapshot } from "@/lib/consulenti-snapshot";
 import styles from "./incarichi.module.css";
 import { assertIncarichiOverviewScope } from "./overview";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/incarichi",
   title: "Incarichi pubblici",
   description:
     "Quadro nazionale annuale degli incarichi esterni e degli incarichi ai dipendenti pubblici, con fonte e limiti espliciti.",
-};
+});
 
 function euros(paidCents: number): number {
   return paidCents / 100;

@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import IntegratedDomainHub from "@/components/integrated-domain-hub";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/trasparenza",
   title: "Trasparenza e verifiche",
   description: "Documenti mancanti, URL, segnalazioni, benchmark e atti di controllo da verificare.",
-};
+});
 
 export default function TransparencyPage() {
   return (

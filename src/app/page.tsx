@@ -21,15 +21,15 @@ import { IMMERSIVE_MAPS } from "@/lib/immersive-maps";
 import { HomeStudiesRail } from "@/components/home-studies-rail";
 import { HOME_STUDIES } from "@/lib/home-studies";
 import Image from "next/image";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import styles from "./home.module.css";
 
-export const metadata: Metadata = {
-  title: {
-    absolute: "DoveVannoINostriSoldi",
-  },
+export const metadata: Metadata = publicPageMetadata({
+  path: "/",
+  title: { absolute: "DoveVannoINostriSoldi" },
   description:
     "Spesa pubblica, imprese e territori: dati ufficiali italiani con fonti e perimetri espliciti.",
-};
+});
 
 /** Static previews captured from the live maps: no map code or data is loaded on the home page. */
 const HOME_MAP_PREVIEWS = {

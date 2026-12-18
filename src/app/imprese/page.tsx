@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { CompanyAtlasFilters } from "@/components/company-atlas-filters";
 import { CompanyAtlasMap } from "@/components/company-atlas-map";
@@ -23,11 +23,12 @@ import {
 import type { IstatMetricFormat } from "@/lib/istat-turnover-contract";
 import styles from "./imprese.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/imprese",
   title: "Atlante Imprese Italia",
   description:
     "Mappa e dati aggregati del tessuto produttivo italiano: imprese attive, addetti, localizzazioni, fasce di valore della produzione e fatturato ISTAT.",
-};
+});
 
 type SearchParams = Record<string, string | string[] | undefined>;
 

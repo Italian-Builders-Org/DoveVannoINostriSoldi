@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { decimal, longDate, percent } from "@/lib/format";
 import {
@@ -7,10 +7,11 @@ import {
 } from "@/lib/official-series";
 import styles from "./serie.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/esplora/serie",
   title: "Confronta serie ufficiali",
   description: "Confronta da due a quattro serie Eurostat verificate: spesa PA COFOG o prezzi IPCA, con unità compatibili, tabella e fonti.",
-};
+});
 
 function valueLabel(value: number, unit: OfficialSeries["unit"]) {
   // MIO_EUR is already the published unit; keep one decimal, including zero.

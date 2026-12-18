@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { longDate } from "@/lib/format";
 import { buildEurodeputatiPageView } from "@/lib/politici-eurodeputati";
 import local from "./europa.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/politici/europa",
   title: "Eurodeputati eletti in Italia",
   description:
     "Elenco ufficiale degli eurodeputati che rappresentano l’Italia, dal portale Open Data del Parlamento europeo. Vista separata dall’atlante nazionale.",
-};
+});
 
 export default function PoliticiEuropaPage() {
   const view = buildEurodeputatiPageView();

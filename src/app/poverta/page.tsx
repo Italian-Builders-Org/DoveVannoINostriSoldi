@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { compactEuroFromCents, integer, longDate, percent } from "@/lib/format";
 import {
@@ -10,11 +10,12 @@ import {
 } from "@/lib/poverta-page";
 import styles from "./poverta.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/poverta",
   title: "Povertà assoluta, relativa e AROPE",
   description:
     "Indicatori ufficiali ISTAT di povertà assoluta e relativa, soglie monetarie e AROPE Eurostat (Europa 2030). Misure distinte, mai sommate.",
-};
+});
 
 function rate(value: number | null): string {
   return value === null ? "Non disponibile" : percent(value);

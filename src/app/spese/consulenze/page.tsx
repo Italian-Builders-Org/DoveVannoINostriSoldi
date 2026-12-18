@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Pagination from "@/components/pagination";
 import { integer } from "@/lib/format";
 import { offsetFromPage, pageCountFromTotal, pageFromOffset } from "@/lib/pagination";
@@ -21,11 +21,12 @@ type ConsultingPageProps = {
   }>;
 };
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/consulenze",
   title: "Consulenze e lavoro parasubordinato nei Rendiconti RGS",
   description:
     "Capitoli e piani di gestione RGS 2024-2025 per consulenze, analisi, studi e lavoro parasubordinato, con importi Pagato CS e fonti ufficiali.",
-};
+});
 
 function paginationHref(
   result: ReturnType<typeof queryRgsConsulting>,

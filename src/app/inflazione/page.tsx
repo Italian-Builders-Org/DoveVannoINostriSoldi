@@ -1,16 +1,17 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { longDate } from "@/lib/format";
 import { getInflationView, ISTAT_CONSUMER_PRICE_2026_URL } from "@/lib/inflation";
 import { InflationTrendChart } from "./inflation-trend-chart";
 import styles from "./inflazione.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/inflazione",
   title: "Inflazione IPCA in Italia: tassi, paniere e confronto UE",
   description:
     "Inflazione IPCA/HICP in Italia da Eurostat: variazione annua e mensile, indice 2025=100, 13 divisioni ECOICOP v2, pesi del paniere e confronto con UE27 e area euro.",
   alternates: { canonical: "/inflazione" },
-};
+});
 
 const rate = new Intl.NumberFormat("it-IT", {
   minimumFractionDigits: 1,

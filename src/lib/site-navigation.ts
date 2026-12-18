@@ -311,6 +311,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/studi/bilancio-stato-2025", label: "Costi evitabili, anomalie ed errori", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/tre-interventi-sprechi", label: "Tre interventi per ridurre gli sprechi", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/ex-ilva", label: "Soldi pubblici per l’ex Ilva", group: "Conti dello Stato, imprese e sprechi" },
+      { href: "/mappe/ex-ilva", label: "L'ex Ilva nel tempo", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/tax-credit-film-natale", label: "Tax credit ai film di Natale", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/leggi-alla-prova", label: "Le leggi alla prova dei numeri", group: "Leggi e istituzioni" },
       { href: "/studi/dvns-law", label: "DVNS Law", group: "Leggi e istituzioni" },
@@ -510,7 +511,7 @@ export function currentNavHref(pathname: string, search: string, pages: readonly
 
 // Surfaces that are their own product (own chrome or a full-screen tool) and
 // pages outside every section end without the section block.
-const NO_CONTINUATION = ["/politici", "/comuni", "/mappe/mobilita", "/assistente", "/cerca"];
+const NO_CONTINUATION = ["/politici", "/comuni", "/mappe/mobilita", "/mappe/ex-ilva", "/assistente", "/cerca"];
 
 export type SectionContinuation = Readonly<{ section: NavSection | null; links: NavLink[]; sections: NavSection[] }>;
 

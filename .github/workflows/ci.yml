@@ -317,9 +317,10 @@ jobs:
       needs.etl-snapshots.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    # Job-level permissions: checkout needs contents:read; cache/save needs actions:write.
     permissions:
-      contents: read
-      actions: write
+      contents: read # checkout for cache keys and marker JSON under .cache/ci-heavy-verification
+      actions: write # publish trusted heavy-verification markers via actions/cache/save on main only
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6

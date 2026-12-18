@@ -139,7 +139,8 @@ function checkSeries(data: SuperbonusSnapshot, names: string[]) {
   series.forEach((point, index) => {
     if (point.date !== data.sources.reports[index].date) fail("serie mensile: date diverse dalle fonti");
     if (![...FIGURES, "deductionsCents"].every((key) => isCount(point.national?.[key as keyof Totals]))) fail(`serie mensile ${point.date}`);
-    if (Object.keys(point.regions ?? {}).join("|") !== names.join("|")) fail(`serie mensile ${point.date}: regioni`);
+    // jsonb reorders object keys, so compare the set of regions, not their order.
+    if (Object.keys(point.regions ?? {}).sort().join("|") !== [...names].sort().join("|")) fail(`serie mensile ${point.date}: regioni`);
     const regions = Object.values(point.regions);
     if (!regions.every((region) => isCount(region.deductionsCents) && isCount(region.buildings))) fail(`serie mensile ${point.date}: valori`);
     if (sum(regions.map((region) => region.deductionsCents)) !== point.national.deductionsCents) fail(`serie mensile ${point.date}: somma delle regioni`);

@@ -180,3 +180,17 @@ test("fraud figures that do not add up or come from elsewhere are refused", () =
   delete missing.frauds;
   assert.throws(() => assertSuperbonusSnapshot(missing), /frodi/);
 });
+
+test("series regions are accepted in any key order, as returned by the database", () => {
+  // jsonb does not keep object key order: the production payload came back with
+  // regions reordered and was refused. Only the set of regions matters.
+  const reordered = snapshot();
+  for (const point of reordered.series) point.regions = Object.fromEntries(Object.entries(point.regions).reverse());
+  assert.doesNotThrow(() => assertSuperbonusSnapshot(reordered));
+  const missing = snapshot();
+  delete missing.series[1].regions.Abruzzo;
+  assert.throws(() => assertSuperbonusSnapshot(missing), /serie/);
+  const extra = snapshot();
+  extra.series[1].regions.Atlantide = { deductionsCents: 0, buildings: 0 };
+  assert.throws(() => assertSuperbonusSnapshot(extra), /serie/);
+});

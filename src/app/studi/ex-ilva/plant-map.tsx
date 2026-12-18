@@ -203,7 +203,17 @@ function paintTheme(map: MapLibreMap, theme: Theme) {
 const view3d = (container: HTMLElement) => ({ ...VIEW, zoom: container.clientWidth < 620 ? 13.05 : VIEW.zoom });
 
 /** The plant in one year. The money is never mapped onto the buildings: amounts have no location. */
-export function PlantMap({ year }: { year: number }) {
+export function PlantMap({
+  year,
+  layout = "study",
+  eager = false,
+}: {
+  year: number;
+  /** `immersive` fills the viewport stage below the map bar. */
+  layout?: "study" | "immersive";
+  /** Load MapLibre immediately instead of waiting for scroll into view. */
+  eager?: boolean;
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -266,27 +276,32 @@ export function PlantMap({ year }: { year: number }) {
         }
       }
     };
-    // MapLibre and the geometry load only when the section is about to be seen.
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        observer.disconnect();
-        void start();
-      },
-      { rootMargin: "300px" },
-    );
-    observer.observe(container);
+    let observer: IntersectionObserver | null = null;
+    if (eager) {
+      void start();
+    } else {
+      // MapLibre and the geometry load only when the section is about to be seen.
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          observer?.disconnect();
+          void start();
+        },
+        { rootMargin: "300px" },
+      );
+      observer.observe(container);
+    }
     return () => {
       cancelled = true;
       abort.abort();
-      observer.disconnect();
+      observer?.disconnect();
       dustRef.current?.destroy();
       dustRef.current = null;
       cardsRef.current = null;
       mapRef.current?.remove();
       mapRef.current = null;
     };
-  }, []);
+  }, [eager]);
 
   useEffect(() => {
     yearRef.current = year;
@@ -318,7 +333,13 @@ export function PlantMap({ year }: { year: number }) {
   };
 
   return (
-    <div className={styles.frame} data-view={view} data-phase={phaseOf(year)} data-doubling={year >= 1975}>
+    <div
+      className={layout === "immersive" ? `${styles.frame} ${styles.frameImmersive}` : styles.frame}
+      data-view={view}
+      data-phase={phaseOf(year)}
+      data-doubling={year >= 1975}
+      data-plant-layout={layout}
+    >
       <div ref={containerRef} className={styles.map} role="region" aria-label={`Modello 3D dello stabilimento di Taranto nel ${year}`} data-plant-map={state} />
       <canvas ref={canvasRef} className={styles.dust} aria-hidden="true" data-plant-dust={dust ? dustCount(year) : 0} data-plant-smoke={dust ? smokeCount(year) : 0} />
       {state === "ready" ? (

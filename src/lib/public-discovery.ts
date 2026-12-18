@@ -131,6 +131,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/studi/dvns-law",
   "/pnrr/studentati",
   "/studi/ex-ilva",
+  "/mappe/ex-ilva",
   "/supporter",
   "/supporto",
   "/termini",

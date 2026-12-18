@@ -33,9 +33,10 @@ export const metadata: Metadata = {
 
 /** Static previews captured from the live maps: no map code or data is loaded on the home page. */
 const HOME_MAP_PREVIEWS = {
-  mobilita: { image: "/home/mappa-mobilita.webp", width: 1200, height: 652, tile: "large" },
+  mobilita: { image: "/home/mappa-mobilita.webp", width: 900, height: 528, tile: "small" },
   politica: { image: "/home/mappa-politica.webp", width: 900, height: 528, tile: "small" },
   comuni: { image: "/home/mappa-comuni.webp", width: 900, height: 726, tile: "small" },
+  "ex-ilva": { image: "/home/mappa-ex-ilva.webp", width: 900, height: 528, tile: "small" },
 } as const;
 /** Names and lines come from the maps' own registry, the same the map bars read. */
 const HOME_MAPS = IMMERSIVE_MAPS.map((map) => ({ ...map, ...HOME_MAP_PREVIEWS[map.id] }));
@@ -228,7 +229,7 @@ export default async function HomePage({
           {HOME_MAPS.map((map) => (
             <li key={map.href} data-home-map={map.href} data-tile={map.tile}>
               <Link prefetch={false} href={map.href} tabIndex={-1} aria-hidden="true">
-                <Image src={map.image} alt="" width={map.width} height={map.height} sizes={map.tile === "large" ? "(max-width: 900px) 100vw, 640px" : "(max-width: 900px) 50vw, 320px"} />
+                <Image src={map.image} alt="" width={map.width} height={map.height} sizes="(max-width: 900px) 50vw, 320px" />
                 <span className={styles.mapsTag}>{map.title}</span>
               </Link>
             </li>

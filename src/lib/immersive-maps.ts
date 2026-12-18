@@ -1,10 +1,10 @@
 import { MOBILITA_MAP_PATH } from "@/lib/site";
 
-export type ImmersiveMapId = "mobilita" | "politica" | "comuni";
+export type ImmersiveMapId = "mobilita" | "politica" | "comuni" | "ex-ilva";
 
 /**
- * The three full-screen maps, named once: the home tiles and every map's own
- * bar (title and list of maps) read these, so the names cannot drift apart.
+ * The full-screen maps, named once: the home tiles and every map's own bar
+ * (title and list of maps) read these, so the names cannot drift apart.
  * `short` names the map on phones, where the full name would wrap.
  */
 export const IMMERSIVE_MAPS: ReadonlyArray<{ id: ImmersiveMapId; href: string; title: string; short: string; text: string }> = [
@@ -28,5 +28,12 @@ export const IMMERSIVE_MAPS: ReadonlyArray<{ id: ImmersiveMapId; href: string; t
     title: "Mappa dei Comuni",
     short: "Comuni",
     text: "Il tuo Comune confrontato con quelli simili.",
+  },
+  {
+    id: "ex-ilva",
+    href: "/mappe/ex-ilva",
+    title: "L'ex Ilva nel tempo",
+    short: "Ex Ilva",
+    text: "Lo stabilimento di Taranto dal 1955: impianti, eventi e soldi pubblici anno per anno.",
   },
 ];

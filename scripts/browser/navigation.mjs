@@ -206,6 +206,9 @@ try {
     label: 'Spesa in home per un anno precedente', pathname: '/?anno=2020&comuni=2025', width: 390, suite: 'navigation',
     validate: async (page) => {
       const figure = '[data-home-editorial] > header figure';
+      const sections = 'nav[aria-label="Accesso rapido alle sezioni"]';
+      assert.ok(await page.$(`${sections} a[href="/territori"]`), 'Accesso ai territori assente');
+      assert.ok(await page.$(`${sections} a[href="/studi"]`), 'Accesso agli studi assente');
       const shares = await page.$$eval(`${figure} li`, (rows) => rows.map((row) =>
         Number(row.textContent.match(/(\d+,\d+)%/)?.[1].replace(',', '.'))));
       assert.equal(shares[0], 44, 'La prima quota deve riferirsi al 2020');
@@ -216,14 +219,44 @@ try {
       const params = new URL(href).searchParams;
       assert.equal(params.get('anno'), '2020');
       assert.equal(params.get('comuni'), '2025');
+      assert.ok(await page.$(`${figure} a[href="/spese/sanita?anno=2020"]`), 'La sanità deve conservare il periodo');
+      const years = 'nav[aria-label="Anno della spesa pubblica (Eurostat COFOG)"]';
+      await page.click(`${years} a[href*="anno=2024"]`);
+      await page.waitForFunction((selector) => document.querySelector(selector)?.textContent.includes('42,2%'), {}, figure);
+      assert.equal(new URL(page.url()).searchParams.get('comuni'), '2025');
+      assert.ok(await page.$(`${figure} a[href="/spese/sanita?anno=2024"]`));
       await assertFits(page);
     },
   });
 
-  for (const width of [390, 768, 1100, 1280, 1440, 1600, 1920]) await runScenario(browser, {
+  for (const width of [320, 390, 768, 1100, 1280, 1440, 1600, 1920]) await runScenario(browser, {
     label: `Home editoriale ${width}px`, pathname: '/', width, suite: 'navigation',
     validate: async (page) => {
       await assertFits(page);
+      const sections = 'nav[aria-label="Accesso rapido alle sezioni"]';
+      const paths = ['/', '/spese', '/imprese', '/istruzione', '/economia', '/territori', '/istituzioni', '/fonti', '/studi'];
+      assert.deepEqual(await page.$$eval(`${sections} a`, (links) => links.map((a) => a.pathname)), paths);
+      const first = `${sections} a:first-child`;
+      const last = `${sections} a:last-child`;
+      if (width < 680) {
+        await page.focus(last);
+        await page.waitForFunction((selector) => {
+          const link = document.querySelector(selector);
+          const rail = link.parentElement;
+          return rail.scrollLeft > 0 && link.getBoundingClientRect().right <= rail.getBoundingClientRect().right + 1;
+        }, {}, last);
+        await page.keyboard.press('Tab');
+        assert.ok(await page.$(`${sections} button:focus`));
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('#quick-sections:modal');
+        assert.deepEqual(await page.$$eval('#quick-sections a', (links) => links.map((a) => a.pathname)), paths);
+        await page.keyboard.press('Escape');
+        await page.waitForSelector(`${sections} button:focus`);
+        await page.focus(first);
+      } else {
+        assert.ok(await page.$eval(first, (link) => link.parentElement.scrollWidth <= link.parentElement.clientWidth),
+          'Tutte le sezioni devono essere visibili senza scorrere la barra');
+      }
       assert.equal(await page.$('.desktop-sidebar'), null);
       assert.equal(await page.$('nav[aria-label="Argomenti della home"]'), null, 'Nessun indice intermedio');
       assert.equal(await page.$('.footer-sitemap'), null, 'Nessuna directory duplicata nel footer');

@@ -168,7 +168,7 @@ nav li a { text-decoration: none; }
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--color-bg);
+  background: var(--color-raised);
 }
 
 .header-inner {
@@ -208,13 +208,11 @@ nav li a { text-decoration: none; }
   font-family: var(--font-heading);
   font-size: var(--text-2xl);
   font-weight: 600;
-  letter-spacing: .02em;
+  letter-spacing: -.025em;
   line-height: 1.1;
 }
 
-.header-spacer { flex: 1 1 0; min-width: 0; }
-
-.header-search-root { position: relative; width: 300px; min-width: 160px; flex: 0 1 300px; }
+.header-search-root { position: relative; min-width: 160px; flex: 1; }
 .header-search-root .header-search-trigger { display: none; }
 .header-search {
   position: relative;
@@ -231,7 +229,7 @@ nav li a { text-decoration: none; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.header-search input { padding-right: 46px; }
+.header-search input { padding-right: 46px; background: transparent; border: 0; border-bottom: 1px solid var(--color-neutral-400); }
 .header-search button {
   position: absolute;
   top: 0;
@@ -354,7 +352,7 @@ nav li a { text-decoration: none; }
   border-color: var(--color-accent);
   color: var(--color-accent-700);
 }
-.header-action-newsletter { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.header-action-newsletter { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border-width: 0; padding-inline: 0; }
 .header-action-newsletter > svg { flex: none; }
 /* Icon-only header controls (menu, search, theme, GitHub) share one quiet
    44px target: no border, so the only outlined control is a text action. */
@@ -595,7 +593,8 @@ html:is([data-immersive="mobilita"], :has([data-immersive-page="mobilita"])) #co
 
 @media (min-width: 1100px) {
   body { --site-header-height: 64px; --gutter: 36px; }
-  .header-inner { height: 64px; padding-block: 10px; gap: 16px; }
+  .header-inner { height: 64px; padding-block: 10px; gap: 20px; }
+  .header-inner .brand { margin-right: auto; padding-right: 20px; border-right: 1px solid var(--color-divider); }
 }
 
 /* ── page shells ────────────────────────────────────────────────────────── */
@@ -1263,7 +1262,6 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 
 @media (max-width: 1099px) {
   .header-inner { height: 68px; position: relative; flex-wrap: nowrap; gap: 10px; padding-block: 10px; }
-  .header-spacer { display: none; }
   .brand { flex: 1; min-width: 0; gap: 10px; }
   .brand-text strong { font-size: var(--text-2xl); }
   .header-search-root { position: static; width: 44px; min-width: 44px; flex: none; }
@@ -1329,7 +1327,8 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 body:has([data-home-editorial]) { background: var(--color-raised); }
 .site-content { margin-left: 0; padding-left: 0; flex: 1 0 auto; display: flex; flex-direction: column; }
 #contenuto-principale { flex: 1 0 auto; }
-.mobile-menu-trigger { display: inline-flex; }
+.mobile-menu-trigger { display: inline-flex; background: var(--color-surface); }
+.site-header :is(.navigation-button, .theme-toggle, .header-action-icon) { border-radius: 50%; }
 .home-header-links { display: flex; align-items: center; flex: none; gap: 20px; }
-.home-header-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text); font-size: var(--text-sm); }
+.home-header-links a { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; color: var(--color-text); font-size: var(--text-md); font-weight: 600; }
 @media (max-width: 1099px) { .home-header-links { display: none; } }

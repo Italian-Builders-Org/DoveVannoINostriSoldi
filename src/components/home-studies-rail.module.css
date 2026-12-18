@@ -67,16 +67,14 @@
   width: 100%;
   color: var(--color-text);
   text-decoration: none;
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
   transition: transform var(--press-duration, .16s) var(--ease-out, ease-out);
 }
 .card:hover { transform: translateY(-3px); }
 .card:hover .title { text-decoration: underline; text-underline-offset: 3px; }
 .rail .card:focus-visible { outline: 3px solid var(--focus-ring, var(--color-accent)); outline-offset: 3px; }
-.media { display: block; border-bottom: 1px solid var(--color-neutral-300); background: #f3f5f7; }
+.media { display: block; background: var(--color-bg); }
 .media img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: contain; }
-.body { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.body { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 16px 8px 0 0; }
 .kicker { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: var(--text-2xs); font-weight: 600; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-neutral-600); }
 .kind { color: var(--color-accent); }
 .title {

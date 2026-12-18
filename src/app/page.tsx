@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { BrandIcon } from "@/components/brand-icons";
 import { HomePathways } from "@/components/home-pathways";
+import { PeriodSelector } from "@/components/period-selector";
 import { getHomeAnomalySignals, type AuditSignal } from "@/lib/audit-data";
 import { eurostatCofogData } from "@/lib/eurostat-cofog-snapshot";
 import {
@@ -95,44 +96,58 @@ function selectedPaYear(value: string | string[] | undefined): number {
 
 const SHARE_COLORS = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)"];
 
-function SpendingBreakdown({ pa }: { pa: HomeItalyFunnel["pa"] }) {
+function SpendingBreakdown({ pa, overview }: { pa: HomeItalyFunnel["pa"]; overview: string }) {
   const main = pa.slices.slice(0, SHARE_COLORS.length);
-  // Use unrounded shares for both the chart and the remaining COFOG divisions.
-  const remaining = pa.slices.slice(main.length).reduce((sum, slice) => sum + slice.sharePercent, 0);
+  const remaining = pa.slices.slice(main.length);
+  const allCategories = `${overview}#pa-split-title`;
   const groups = [
     ...main.map((slice, index) => ({ ...slice, color: SHARE_COLORS[index] })),
-    { id: "other", label: "Altre voci", sharePercent: remaining, color: "var(--chart-context)" },
+    {
+      id: "other",
+      label: "Altre voci",
+      amountEuro: remaining.reduce((sum, slice) => sum + slice.amountEuro, 0),
+      sharePercent: remaining.reduce((sum, slice) => sum + slice.sharePercent, 0),
+      color: "var(--chart-context)",
+      href: allCategories,
+    },
   ];
 
   return (
     <figure className={styles.breakdown} aria-label={`Spesa pubblica italiana per funzione nel ${pa.year}`}>
       <div className={styles.ring}>
-        <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <svg viewBox="-100 -100 200 200" fill="none" aria-hidden="true">
           {groups.map((group, index) => {
             const start = groups.slice(0, index).reduce((sum, item) => sum + item.sharePercent, 0);
             return (
-              <circle key={group.id} cx="50" cy="50" r="42" pathLength="100"
-                stroke={group.color} strokeWidth="16" transform="rotate(-90 50 50)"
-                strokeDasharray={`${group.sharePercent - 0.5} 100`} strokeDashoffset={-start - 0.25} />
+              <g key={group.id} transform={`rotate(${start * 3.6 - 90})`}>
+                <circle r="78" pathLength="100" stroke={group.color} strokeWidth="28"
+                  strokeDasharray={`${group.sharePercent} 100`} />
+                <path d="M62 0H94" stroke="var(--color-raised)" strokeWidth="1.5" />
+              </g>
             );
           })}
+          <circle r="97" pathLength="100" stroke="currentColor" strokeWidth="3" strokeDasharray=".18 .82" />
         </svg>
-        <span>Totale {pa.year}</span>
+        <span><span className={styles.subject}>Spesa pubblica · </span>{pa.year}</span>
         <strong>{billions(pa.totalEuro)}</strong>
-        <span>miliardi di euro</span>
+        <span className={styles.unit}>miliardi di euro</span>
+        <abbr title="miliardi di euro">mld €</abbr>
       </div>
       <ul className={styles.legend}>
         {groups.map((group) => (
           <li key={group.id}>
-            <span aria-hidden="true" style={{ background: group.color }} />
-            {group.label}
-            <strong>{percent(group.sharePercent)}</strong>
+            <Link prefetch={false} href={group.href ?? allCategories}>
+              <span aria-hidden="true" className={styles.swatch} style={{ background: group.color }} />
+              <span className={styles.category}>{group.label}</span>
+              <span className={styles.amount}>{billions(group.amountEuro)} mld €</span>
+              <strong>{percent(group.sharePercent)}</strong>
+            </Link>
           </li>
         ))}
       </ul>
       <figcaption>
         <a className="link-external" href={pa.source.href} target="_blank" rel="noopener noreferrer">{pa.source.label}</a>
-        {" · "}Competenza SEC 2010 · pubblicato il {longDate(pa.source.observedAt)}
+        {" · "}SEC 2010 · pubblicato il {longDate(pa.source.observedAt)}
       </figcaption>
     </figure>
   );
@@ -147,6 +162,9 @@ export default async function HomePage({
   const paYear = selectedPaYear(params.anno);
   const year = selectedSiopeYear(params.comuni ?? params.anno);
   const funnel = buildHomeItalyFunnel(paYear);
+  const overview = `/spese/panoramica?anno=${paYear}&comuni=${year}`;
+  const previous = funnel.pa.trend.find((point) => point.year === paYear - 1);
+  const difference = previous && funnel.pa.totalEuro - previous.totalEuro;
   const siope = getSiopeMunicipalSnapshot(year);
   const anomalySignals = getHomeAnomalySignals();
 
@@ -155,20 +173,38 @@ export default async function HomePage({
       <header className={styles.intro}>
         <div className={styles.opening}>
           <div className={styles.headline}>
-            <h1 className={styles.pageTitle}>Dove vanno <span>i nostri soldi?</span></h1>
-            <p className={styles.lead}>
-              Nel {paYear} la spesa delle amministrazioni pubbliche italiane è stata pari al <strong>{percent(funnel.pa.gdpSharePercent)} del PIL</strong>.
-            </p>
+            <h1 className={styles.pageTitle}>Dove vanno <span>i nostri soldi<span className={styles.questionMark}>?</span></span></h1>
+            <PeriodSelector
+              activeYear={paYear}
+              years={[...funnel.pa.availableYears]}
+              pathname="/"
+              query={{ comuni: String(year) }}
+              recentLimit={4}
+              circular
+              label="Anno della spesa pubblica (Eurostat COFOG)"
+            />
+            <dl className={styles.metrics}>
+              <div>
+                <dt>Spesa pubblica sul PIL</dt>
+                <dd>{percent(funnel.pa.gdpSharePercent)}</dd>
+              </div>
+              {previous && difference !== undefined && (
+                <div>
+                  <dt>Rispetto al {previous.year}</dt>
+                  <dd>{difference > 0 ? "+" : ""}{billions(difference)} <span>mld €</span></dd>
+                </div>
+              )}
+            </dl>
             <div className={styles.actions}>
-              <Link prefetch={false} href={`/spese/panoramica?anno=${paYear}&comuni=${year}`} className={styles.explore}>
-                Esplora la spesa <Icon name="arrow-right" />
+              <Link prefetch={false} href={overview} className={styles.explore}>
+                <Icon name="arrow-right" size={24} /> Esplora la spesa
               </Link>
               <Link prefetch={false} href="/comuni" className={styles.municipalities}>
                 <Icon name="map" /> Mappa dei Comuni
               </Link>
             </div>
           </div>
-          <SpendingBreakdown pa={funnel.pa} />
+          <SpendingBreakdown pa={funnel.pa} overview={overview} />
         </div>
         <div className={styles.ask}>
           <div className={styles.askIntro}>

@@ -31,7 +31,8 @@ test("the home has one visible semantic title and keeps data exploration accessi
   ]);
 
   assert.equal(page.match(/<h1\b/g)?.length, 1);
-  assert.match(page, /<h1 className=\{styles\.pageTitle\}>Dove vanno[\s\S]*?i nostri soldi\?[\s\S]*?<\/h1>/);
+  const title = page.match(/<h1 className=\{styles\.pageTitle\}>([\s\S]*?)<\/h1>/)?.[1];
+  assert.equal(title?.replace(/<\/?span\b[^>]*>/g, ""), "Dove vanno i nostri soldi?");
   assert.match(css, /\.pageTitle \{[\s\S]*?font-family: var\(--font-heading\);/);
   assert.doesNotMatch(css, /\.pageTitle \{[\s\S]*?clip-path: inset\(50%\);/);
   assert.match(css, /\.hub \{/);

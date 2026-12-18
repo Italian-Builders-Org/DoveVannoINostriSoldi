@@ -1,0 +1,164 @@
+.sections {
+  background: var(--color-raised);
+  color: var(--color-text);
+}
+
+.bar {
+  display: flex;
+}
+
+.links {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.sections a {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 64px;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.sections svg {
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  background: var(--color-surface);
+  border-radius: 50%;
+}
+
+.sections :is(a, button) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sections a[aria-current] svg {
+  background: var(--color-selected-bg);
+  color: var(--color-selected-text);
+}
+
+@media (hover: hover) {
+  .sections :is(a:not([aria-current]), button):hover svg {
+    background: var(--color-neutral-300);
+  }
+}
+
+.sections :is(a, button):active svg {
+  transform: scale(var(--press-scale));
+}
+
+.sections :is(a:not([aria-current]), button):active svg,
+.sections:has(.picker:modal) .all svg {
+  background: var(--color-accent-700);
+  color: var(--color-raised);
+}
+
+.sections :is(a, button):focus-visible {
+  outline: none;
+}
+
+.sections :is(a, button):focus-visible svg {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.sections button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.all {
+  display: none;
+}
+
+.picker {
+  width: min(100%, 480px);
+  max-width: none;
+  max-height: 85dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-raised);
+  color: var(--color-text);
+  overscroll-behavior: contain;
+  scroll-padding-top: 64px;
+}
+
+.picker::backdrop { background: rgb(20 20 20 / 38%); }
+body:has(.picker:modal) { overflow: hidden; }
+
+.picker > div {
+  padding: 0 20px max(16px, env(safe-area-inset-bottom));
+}
+
+.picker header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  border-bottom: 1px solid var(--color-divider);
+  background: var(--color-raised);
+}
+
+.picker h2 { margin: 0; font-size: var(--text-xl); }
+.picker button { display: grid; place-items: center; width: 44px; height: 44px; }
+.picker a { display: flex; min-height: 50px; gap: 14px; font-size: var(--text-lg); }
+
+@media (max-width: 1099px) {
+  .links { gap: 0; padding-block: 12px 4px; }
+  .links a, .bar .all {
+    flex-direction: column;
+    justify-content: center;
+    min-width: 44px;
+    gap: 4px;
+    font-size: var(--text-sm);
+  }
+}
+
+@media (width < 680px) {
+  .sections .bar {
+    --visible-sections: 4;
+    padding-inline: 0;
+  }
+  .links {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .links a {
+    flex: 0 0 calc(100% / var(--visible-sections));
+    scroll-snap-align: start;
+  }
+  .bar .all {
+    display: flex;
+    align-items: center;
+    width: calc(100% / (var(--visible-sections) + 1));
+    border-left: 1px solid var(--color-divider);
+    margin-block: 14px 6px;
+    font-weight: 600;
+  }
+  .all svg { color: var(--color-accent-700); }
+}
+
+@media (width < 370px) {
+  .sections .bar { --visible-sections: 3; }
+}
+
+@media (480px <= width < 680px) {
+  .sections .bar { --visible-sections: 5; }
+}

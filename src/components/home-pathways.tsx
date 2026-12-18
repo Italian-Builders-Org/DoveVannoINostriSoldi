@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { HomeItalyTrendChart } from "./home-italy-charts";
 import { Icon } from "@/components/icons";
 import { ITALY_REGIONS_VIEWBOX, italyRegionGeometry } from "@/data/generated/italy-regions";
 import type { HomeItalyFunnel } from "@/lib/home-italy-funnel";
@@ -39,15 +40,8 @@ export function HomePathways({ funnel, siope, children }: Readonly<{
           <div className={styles.previewHeader}><span>Spesa pubblica italiana</span><span>{funnel.pa.year}</span></div>
           <strong className={styles.bigNumber}>{compactEuro(funnel.pa.totalEuro)}</strong>
           <p className={styles.metricNote}>Tutte le amministrazioni pubbliche · {percent(funnel.pa.gdpSharePercent)} del PIL</p>
-          <ul className={styles.bars}>
-            {funnel.pa.slices.slice(0, 4).map((slice) => (
-              <li key={slice.id}>
-                <div><span>{slice.label}</span><strong>{percent(slice.sharePercent)}</strong></div>
-                <span className={styles.track} aria-hidden="true"><span style={{ width: `${slice.sharePercent}%` }} /></span>
-              </li>
-            ))}
-          </ul>
-          <p className={styles.source}>Le quattro voci maggiori, in % del totale. Competenza SEC 2010.<br />
+          <HomeItalyTrendChart points={funnel.pa.trend} selectedYear={funnel.pa.year} />
+          <p className={styles.source}>Competenza SEC 2010.<br />
             <a href={funnel.pa.source.href} target="_blank" rel="noreferrer">{funnel.pa.source.label}</a> · pubblicato {longDate(funnel.pa.source.observedAt)}
           </p>
         </div>

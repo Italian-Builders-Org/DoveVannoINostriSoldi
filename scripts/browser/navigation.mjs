@@ -202,6 +202,24 @@ try {
     });
   }
 
+  await runScenario(browser, {
+    label: 'Spesa in home per un anno precedente', pathname: '/?anno=2020&comuni=2025', width: 390, suite: 'navigation',
+    validate: async (page) => {
+      const figure = '[data-home-editorial] > header figure';
+      const shares = await page.$$eval(`${figure} li`, (rows) => rows.map((row) =>
+        Number(row.textContent.match(/(\d+,\d+)%/)?.[1].replace(',', '.'))));
+      assert.equal(shares[0], 44, 'La prima quota deve riferirsi al 2020');
+      assert.ok(Math.abs(shares.reduce((sum, share) => sum + share, 0) - 100) <= 0.25,
+        'Le cinque quote arrotondate devono coprire tutta la spesa');
+      assert.ok(await page.$(`${figure} a[href^="https://"]`), 'Fonte del grafico assente');
+      const href = await page.$eval('[data-home-editorial] > header a[href^="/spese/panoramica"]', (a) => a.href);
+      const params = new URL(href).searchParams;
+      assert.equal(params.get('anno'), '2020');
+      assert.equal(params.get('comuni'), '2025');
+      await assertFits(page);
+    },
+  });
+
   for (const width of [390, 768, 1100, 1280, 1440, 1600, 1920]) await runScenario(browser, {
     label: `Home editoriale ${width}px`, pathname: '/', width, suite: 'navigation',
     validate: async (page) => {

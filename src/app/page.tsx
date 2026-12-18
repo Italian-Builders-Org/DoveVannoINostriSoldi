@@ -6,10 +6,12 @@ import { HomePathways } from "@/components/home-pathways";
 import { getHomeAnomalySignals, type AuditSignal } from "@/lib/audit-data";
 import { eurostatCofogData } from "@/lib/eurostat-cofog-snapshot";
 import {
+  billions,
   integer,
+  longDate,
   percent,
 } from "@/lib/format";
-import { buildHomeItalyFunnel } from "@/lib/home-italy-funnel";
+import { buildHomeItalyFunnel, type HomeItalyFunnel } from "@/lib/home-italy-funnel";
 import {
   availableSiopeYears,
   getSiopeMunicipalSnapshot,
@@ -91,6 +93,51 @@ function selectedPaYear(value: string | string[] | undefined): number {
   return Number.isSafeInteger(parsed) && parsed >= from && parsed <= to ? parsed : to;
 }
 
+const SHARE_COLORS = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)"];
+
+function SpendingBreakdown({ pa }: { pa: HomeItalyFunnel["pa"] }) {
+  const main = pa.slices.slice(0, SHARE_COLORS.length);
+  // Use unrounded shares for both the chart and the remaining COFOG divisions.
+  const remaining = pa.slices.slice(main.length).reduce((sum, slice) => sum + slice.sharePercent, 0);
+  const groups = [
+    ...main.map((slice, index) => ({ ...slice, color: SHARE_COLORS[index] })),
+    { id: "other", label: "Altre voci", sharePercent: remaining, color: "var(--chart-context)" },
+  ];
+
+  return (
+    <figure className={styles.breakdown} aria-label={`Spesa pubblica italiana per funzione nel ${pa.year}`}>
+      <div className={styles.ring}>
+        <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          {groups.map((group, index) => {
+            const start = groups.slice(0, index).reduce((sum, item) => sum + item.sharePercent, 0);
+            return (
+              <circle key={group.id} cx="50" cy="50" r="42" pathLength="100"
+                stroke={group.color} strokeWidth="16" transform="rotate(-90 50 50)"
+                strokeDasharray={`${group.sharePercent - 0.5} 100`} strokeDashoffset={-start - 0.25} />
+            );
+          })}
+        </svg>
+        <span>Totale {pa.year}</span>
+        <strong>{billions(pa.totalEuro)}</strong>
+        <span>miliardi di euro</span>
+      </div>
+      <ul className={styles.legend}>
+        {groups.map((group) => (
+          <li key={group.id}>
+            <span aria-hidden="true" style={{ background: group.color }} />
+            {group.label}
+            <strong>{percent(group.sharePercent)}</strong>
+          </li>
+        ))}
+      </ul>
+      <figcaption>
+        <a className="link-external" href={pa.source.href} target="_blank" rel="noopener noreferrer">{pa.source.label}</a>
+        {" · "}Competenza SEC 2010 · pubblicato il {longDate(pa.source.observedAt)}
+      </figcaption>
+    </figure>
+  );
+}
+
 export default async function HomePage({
   searchParams,
 }: {
@@ -106,48 +153,70 @@ export default async function HomePage({
   return (
     <main className={`shell ${styles.hub}`} data-home-editorial="true">
       <header className={styles.intro}>
-        <h1 className={styles.pageTitle}>Dove vanno <span>i nostri soldi?</span></h1>
-        <p className={styles.lead}>Spesa pubblica, territori e istituzioni: dati ufficiali con fonti e periodi.</p>
+        <div className={styles.opening}>
+          <div className={styles.headline}>
+            <h1 className={styles.pageTitle}>Dove vanno <span>i nostri soldi?</span></h1>
+            <p className={styles.lead}>
+              Nel {paYear} la spesa delle amministrazioni pubbliche italiane è stata pari al <strong>{percent(funnel.pa.gdpSharePercent)} del PIL</strong>.
+            </p>
+            <div className={styles.actions}>
+              <Link prefetch={false} href={`/spese/panoramica?anno=${paYear}&comuni=${year}`} className={styles.explore}>
+                Esplora la spesa <Icon name="arrow-right" />
+              </Link>
+              <Link prefetch={false} href="/comuni" className={styles.municipalities}>
+                <Icon name="map" /> Mappa dei Comuni
+              </Link>
+            </div>
+          </div>
+          <SpendingBreakdown pa={funnel.pa} />
+        </div>
         <div className={styles.ask}>
-          <form className={styles.askBar} action="/assistente" method="get" role="search" aria-label="Chiedi ai dati con l'assistente">
+          <div className={styles.askIntro}>
             <label htmlFor="home-assistant-question" className={styles.askLabel}>
-              <Icon name="chat" size={18} />Chiedi ai dati
+              <Icon name="assistant" size={24} />Chiedi ai dati
             </label>
+            <p>L’assistente AI cita le fonti. Hai 10 domande gratuite al giorno.</p>
+          </div>
+          <form className={styles.askBar} action="/assistente" method="get" role="search" aria-label="Chiedi ai dati con l'assistente">
             <input id="home-assistant-question" name="q" type="text" required maxLength={HOME_QUESTION_MAX} autoComplete="off"
               placeholder="Quanto spende il mio Comune?" />
             <button type="submit" aria-label="Invia la domanda all'assistente">
-              <Icon name="chevron-right" size={20} />
+              <Icon name="arrow-right" size={22} />
             </button>
           </form>
-          <div className={styles.askMeta}>
-            <ul className={styles.askExamples} aria-label="Domande di esempio">
+          <div className={styles.askApps}>
+            <a className={styles.askApp} href={CHATGPT_PLUGIN_URL} target="_blank" rel="noopener noreferrer" aria-label="Usa DVNS su ChatGPT (nuova scheda)" title="Usa DVNS su ChatGPT">
+              <BrandIcon name="chatgpt" size={24} />
+            </a>
+            <a className={styles.askApp} href={CLAUDE_PLUGIN_URL} target="_blank" rel="noopener noreferrer" aria-label="Usa DVNS su Claude (nuova scheda)" title="Usa DVNS su Claude">
+              <BrandIcon name="claude" size={24} />
+            </a>
+          </div>
+          <details className={styles.examples}>
+            <summary>Domande di esempio</summary>
+            <ul className={styles.askExamples}>
               {HOME_ASSISTANT_EXAMPLES.map((example) => (
                 <li key={example}><Link prefetch={false} href={assistantHref(example)}>{example}</Link></li>
               ))}
             </ul>
-            <div className={styles.askFoot}>
-              <p>Assistente AI · risposte con le fonti del sito · 10 domande gratuite al giorno</p>
-              <div className={styles.askApps}>
-                <a className={styles.askApp} href={CHATGPT_PLUGIN_URL} target="_blank" rel="noopener noreferrer" aria-label="Usa DVNS su ChatGPT (nuova scheda)" title="Usa DVNS su ChatGPT">
-                  <BrandIcon name="chatgpt" size={24} />
-                </a>
-                <a className={styles.askApp} href={CLAUDE_PLUGIN_URL} target="_blank" rel="noopener noreferrer" aria-label="Usa DVNS su Claude (nuova scheda)" title="Usa DVNS su Claude">
-                  <BrandIcon name="claude" size={24} />
-                </a>
-              </div>
-            </div>
-          </div>
+          </details>
         </div>
         <div className={styles.launches}>
           <Link prefetch={false} href="/dvns-index" className={styles.indexLaunch} data-dvns-index-launch>
-            <span className={styles.indexMark}>DVNS <span>Index</span></span>
-            <span className={styles.indexText}>La classifica di oltre 6.000 Comuni e la mappa delle Regioni, con il perché di ogni punteggio.</span>
-            <span className={styles.indexCta}>Scopri la classifica<Icon name="chevron-right" size={16} /></span>
+            <Icon name="chart-column" size={28} />
+            <span>
+              <strong>DVNS Index</strong>
+              La classifica di oltre 6.000 Comuni e la mappa delle Regioni
+            </span>
+            <Icon name="chevron-right" />
           </Link>
           <Link prefetch={false} href="/studi/dvns-law" className={styles.indexLaunch} data-dvns-law-launch>
-            <span className={styles.indexMark}>DVNS <span>Law</span></span>
-            <span className={styles.indexText}>Rinvii a norme abrogate, date sbagliate e refusi nelle leggi italiane: due analisi verificate su Normattiva.</span>
-            <span className={styles.indexCta}>Leggi lo studio<Icon name="chevron-right" size={16} /></span>
+            <Icon name="book-open" size={28} />
+            <span>
+              <strong>DVNS Law</strong>
+              Errori e rinvii a norme abrogate nelle leggi italiane
+            </span>
+            <Icon name="chevron-right" />
           </Link>
         </div>
       </header>

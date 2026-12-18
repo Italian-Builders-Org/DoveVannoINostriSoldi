@@ -72,6 +72,7 @@
     "test:browser:dvns-index": "node scripts/browser/dvns-index.mjs",
     "test:browser:exit-tax": "node scripts/browser/exit-tax.mjs",
     "test:browser:tax-credit-natale": "node scripts/browser/tax-credit-natale.mjs",
+    "test:browser:superbonus": "node scripts/browser/superbonus.mjs",
     "test:browser:patrimoniale": "node scripts/browser/patrimoniale.mjs",
     "test:browser:costo-magistratura": "node scripts/browser/costo-magistratura.mjs",
     "test:browser:per-mille": "node scripts/browser/per-mille.mjs",

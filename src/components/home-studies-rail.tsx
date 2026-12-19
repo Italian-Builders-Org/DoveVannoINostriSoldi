@@ -23,7 +23,6 @@ function StudyCard({ study, hidden }: Readonly<{ study: HomeStudy; hidden?: bool
             <span>{study.topic}</span>
           </span>
           <strong className={styles.title}>{study.title}</strong>
-          <span className={styles.cta}>Leggi lo studio<Icon name="chevron-right" size={16} /></span>
         </span>
       </Link>
     </li>
@@ -43,13 +42,11 @@ export function HomeStudiesRail({ studies }: Readonly<{ studies: readonly HomeSt
     <section className={styles.rail} aria-labelledby="home-studies-title" data-home-studies data-paused={paused ? "true" : undefined}>
       <div className={styles.head}>
         <div className={styles.copy}>
-          <p className={styles.eyebrow}>In evidenza</p>
-          <h2 id="home-studies-title">Gli studi</h2>
-          <p>Analisi complete sui dati pubblici, ognuna con metodo, fonti e limiti dichiarati.</p>
+          <h2 id="home-studies-title">Studi in evidenza</h2>
         </div>
         <div className={styles.actions}>
           <button type="button" className={styles.pause} aria-pressed={paused} onClick={() => setPaused((value) => !value)}>
-            {paused ? "Riprendi lo scorrimento" : "Ferma lo scorrimento"}
+            {paused ? "Riprendi scorrimento" : "Pausa scorrimento"}
           </button>
           <Link prefetch={false} href="/studi" className={styles.all}>
             Tutti gli studi<Icon name="chevron-right" size={16} />

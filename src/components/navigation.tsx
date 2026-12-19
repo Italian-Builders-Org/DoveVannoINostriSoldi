@@ -21,6 +21,11 @@ import {
   type NavLink,
 } from "@/lib/site-navigation";
 import { NEWSLETTER_URL, REPO_URL } from "@/lib/site";
+import styles from "./navigation.module.css";
+
+const QUICK_SECTIONS = PRIMARY_NAV.filter(({ href }) =>
+  ["/", "/spese", "/imprese", "/istruzione", "/economia", "/territori", "/istituzioni", "/fonti", "/studi"].includes(href)
+);
 
 // Section keys and icon names coincide today; the map keeps them decoupled.
 const NAV_ICONS: Record<NavIcon, IconName> = {
@@ -192,6 +197,74 @@ function NavigationLinks({ pathname, currentSearch, id, onNavigate }:
   );
 }
 
+function QuickSections() {
+  const picker = useRef<HTMLDialogElement>(null);
+  const pages = useRef<HTMLDivElement>(null);
+  const [page, setPage] = useState(0);
+  const close = () => picker.current?.close();
+  const links = QUICK_SECTIONS.map(({ href, icon, label }) => (
+    <IntentLink key={href} href={href} aria-current={href === "/" ? "page" : undefined} onNavigate={close}>
+      <Icon name={NAV_ICONS[icon]} size={18} />
+      {label}
+    </IntentLink>
+  ));
+  const [home, ...destinations] = links;
+  const pageSize = 4;
+  const pageCount = Math.ceil(destinations.length / pageSize);
+
+  function showPage(index: number) {
+    const rail = pages.current;
+    if (rail && index >= 0 && index < pageCount) {
+      rail.scrollTo({ left: index * rail.clientWidth, behavior: "instant" });
+      setPage(index);
+    }
+  }
+
+  return (
+    <div className={styles.sections}>
+      <nav className={`shell ${styles.bar}`} aria-label="Accesso rapido alle sezioni">
+        <div className={styles.links}>{links}</div>
+        <button type="button" className={styles.all} aria-haspopup="dialog" aria-controls="quick-sections"
+          aria-label="Tutte le sezioni" onClick={() => {
+            picker.current?.showModal();
+            showPage(0);
+          }}>
+          <Icon name="chevron-down" />
+          Tutte
+        </button>
+      </nav>
+      <dialog ref={picker} id="quick-sections" className={styles.picker} aria-labelledby="quick-sections-title"
+        onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
+        <div>
+          <header>
+            <h2 id="quick-sections-title">Tutte le sezioni</h2>
+            <button type="button" aria-label="Chiudi elenco" onClick={close}><Icon name="close" /></button>
+          </header>
+          <div className={styles.pages} ref={pages} onScroll={({ currentTarget: rail }) => {
+            if (rail.clientWidth) setPage(Math.round(rail.scrollLeft / rail.clientWidth));
+          }}>
+            {Array.from({ length: pageCount }, (_, index) => (
+              <div key={index}>{destinations.slice(index * pageSize, (index + 1) * pageSize)}</div>
+            ))}
+          </div>
+          <footer>
+            {home}
+            <button type="button" aria-label="Sezioni precedenti" aria-disabled={page === 0}
+              onClick={() => showPage(page - 1)}>
+              <Icon name="chevron-left" />
+            </button>
+            <span aria-live="polite">{page + 1} di {pageCount}</span>
+            <button type="button" aria-label="Sezioni successive" aria-disabled={page === pageCount - 1}
+              onClick={() => showPage(page + 1)}>
+              <Icon name="chevron-right" />
+            </button>
+          </footer>
+        </div>
+      </dialog>
+    </div>
+  );
+}
+
 export function Navigation() {
   const pathname = publicSurfacePath(usePathname());
   const [currentSearch, setCurrentSearch] = useState<string | null>(null);
@@ -277,13 +350,12 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
             <BrandMark className="brand-mark" size={38} />
             <span className="brand-text"><strong>DVNS</strong></span>
           </IntentLink>
-          <span className="header-spacer" />
-          <nav className="home-header-links" aria-label="Sezioni del sito">
-            <IntentLink href="/#analisi">Analisi</IntentLink>
-            <IntentLink href="/#esplora">Esplora i dati</IntentLink>
-          </nav>
           {/* /cerca has its own search form: no second box above it. */}
           {pathname === "/cerca" ? null : <HeaderSearch />}
+          <nav className="home-header-links" aria-label="Sezioni del sito">
+            <IntentLink href="/#analisi"><Icon name="chart-line" />Analisi</IntentLink>
+            <IntentLink href="/#esplora"><Icon name="list" />Esplora i dati</IntentLink>
+          </nav>
           <div className="header-actions">
             {/* The one outlined action: the newsletter is how readers follow the project. */}
             <a href={NEWSLETTER_URL} target="_blank" rel="noopener noreferrer"
@@ -299,6 +371,7 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
           </div>
         </div>
       </header>
+      {pathname === "/" && <QuickSections />}
       <dialog id="mobile-navigation" className="mobile-navigation" ref={dialogRef} aria-labelledby="mobile-navigation-title"
         onClose={() => {
           setDrawerOpen(false);

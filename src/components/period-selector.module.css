@@ -172,3 +172,20 @@
   .yearList > a,
   .older > button { transition-duration: 0ms; }
 }
+
+.circles > span { display: none; }
+.circles .years, .circles .yearList { gap: clamp(6px, 1vw, 14px); }
+.circles .years { width: auto; }
+.circles .yearList, .circles .older { border: 0; }
+.circles .yearList > a,
+.circles .older > button {
+  flex: none;
+  width: 50px;
+  height: 50px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  font-size: var(--text-sm);
+}
+.circles .yearList > a:focus-visible { outline-offset: -3px; }

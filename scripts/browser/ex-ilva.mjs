@@ -481,9 +481,20 @@ try {
         const toggle = await page.$('[aria-controls="ex-ilva-timeline-body"]');
         assert.ok(toggle, "manca il pulsante Linea del tempo");
         assert.equal(await toggle.evaluate((el) => el.getAttribute("aria-expanded")), "false");
-        await toggle.click();
-        assert.equal(await toggle.evaluate((el) => el.getAttribute("aria-expanded")), "true");
-        await page.waitForSelector("[data-plant-slider]");
+        // On desktop, moving the mouse onto the dock already opens it before a click.
+        if (await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches)) {
+          await toggle.hover();
+        } else {
+          await toggle.tap();
+        }
+        const expanded = '[aria-controls="ex-ilva-timeline-body"][aria-expanded="true"]';
+        await page.waitForSelector(expanded);
+        await toggle.focus();
+        await page.keyboard.press("Enter");
+        await page.waitForSelector('[aria-controls="ex-ilva-timeline-body"][aria-expanded="false"]');
+        await page.keyboard.press("Enter");
+        await page.waitForSelector(expanded);
+        await page.waitForSelector("[data-plant-slider]", { visible: true });
         await assertLayout(page, `mappa immersive ${width}px`);
       },
     });

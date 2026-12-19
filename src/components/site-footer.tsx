@@ -9,12 +9,12 @@ export function SiteFooter() {
       <div className="footer-top">
         <aside className="footer-support" aria-labelledby="footer-support-title">
           <a className="footer-support-action" href={NEWSLETTER_URL} target="_blank" rel="noopener noreferrer">
-            <Icon name="mail" size={20} />
+            <Icon name="mail" size={24} />
             <span className="footer-support-copy">
               <strong id="footer-support-title">La newsletter di DVNS</strong>
-              <span>Le nuove analisi sui soldi pubblici via email, e una community per discuterle.</span>
-              <span className="footer-support-label">Iscriviti alla newsletter <Icon name="arrow-right" size={16} /><span className="sr-only"> (nuova scheda)</span></span>
+              <span>Ricevi le analisi sulla spesa pubblica via email e discutine con la community.</span>
             </span>
+            <span className="footer-support-label">Iscriviti su Substack <Icon name="arrow-up-right" size={20} /><span className="sr-only"> (nuova scheda)</span></span>
           </a>
         </aside>
         <div className="footer-directory">

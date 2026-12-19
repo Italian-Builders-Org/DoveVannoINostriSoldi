@@ -150,10 +150,13 @@
 
 
 .narrowOnly { display: none; }
+.rangeNote { display: block; margin-top: 4px; }
+.ranking th[scope="row"] { overflow-wrap: anywhere; }
 
 @media (max-width: 640px) {
   .wideOnly { display: none; }
   .narrowOnly { display: inline; }
+  .ranking :is(thead, tbody) :is(th, td) { padding-inline: 4px; }
 }
 
 /* Comune card: one row per pillar. */

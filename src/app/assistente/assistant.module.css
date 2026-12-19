@@ -65,8 +65,8 @@
 .composerArea { flex: none; width: min(720px, 100%); min-width: 0; }
 .composerAnchor { position: relative; }
 .composer { width: 100%; }
-.inputSurface { padding: 14px 8px 8px 12px; border-block: 1px solid var(--assistant-stroke); background: var(--assistant-surface); transition: border-color 140ms ease; }
-.inputSurface:focus-within { border-color: var(--color-accent); }
+.inputSurface { padding: 14px 8px 8px 12px; border: 1px solid transparent; border-block-color: var(--assistant-stroke); background: var(--assistant-surface); transition: border-color 140ms ease; }
+.inputSurface:focus-within { border-block-color: var(--color-accent); }
 .inputSurface textarea { display: block; width: 100%; min-height: 56px; max-height: 180px; margin: 0; padding: 2px 5px 12px; resize: none; border: 0; border-radius: 0; outline: none; color: var(--assistant-ink); background: transparent; font-size: 17px; line-height: 1.6; }
 .inputSurface textarea:focus-visible { outline: none; }
 .inputSurface textarea::placeholder { color: var(--assistant-muted); opacity: .9; }

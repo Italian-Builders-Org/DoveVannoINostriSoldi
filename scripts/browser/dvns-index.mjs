@@ -155,6 +155,12 @@ try {
         const ranks = await page.$$eval("[data-ranking-row] td:first-child", (cells) => cells.map((cell) => cell.textContent ?? ""));
         assert.equal(ranks.length, 50);
         assert.deepEqual(ranks.map(number), Array.from({ length: 50 }, (_, index) => index + 1));
+        const ranking = await page.$eval('[aria-labelledby="classifica-tabella"]', (table) => ({
+          overflow: table.scrollWidth - table.clientWidth,
+          intervals: [...table.querySelectorAll("[data-ranking-row]")].every((row) => /tra .*° e .*°|sempre .*°/u.test(row.innerText)),
+        }));
+        assert.ok(ranking.overflow <= 1, "il Comune e la posizione con pesi diversi devono essere visibili insieme");
+        assert.ok(ranking.intervals, "l'intervallo di posizione deve restare visibile anche su telefono");
 
         // Keyboard, from a fresh load: the skip link appears on the first Tab.
         await page.reload({ waitUntil: "domcontentloaded" });

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import EditorialTopicPage from "@/components/editorial-topic-page";
 import { getEditorialTopic, getEditorialTopics } from "@/lib/integrated-editorial";
+import { editorialTopicMetadata } from "@/lib/editorial-page-metadata";
 
 export const dynamicParams = false;
 
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ topic: st
   const { topic: slug } = await params;
   const topic = getEditorialTopic("confronti", slug);
   if (!topic) return {};
-  return { title: topic.title, description: topic.description };
+  return editorialTopicMetadata("confronti", slug);
 }
 
 export default async function ComparisonTopicRoute({ params }: { params: Promise<{ topic: string }> }) {

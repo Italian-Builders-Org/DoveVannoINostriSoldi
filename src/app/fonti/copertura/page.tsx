@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { integer } from "@/lib/format";
 import { getIntegratedSourceCoverage } from "@/lib/integrated-public-view";
 import styles from "./copertura.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/fonti/copertura",
   title: "Copertura delle fonti integrate",
   description: "Inventario completo, identità di fonte, dataset, disposizioni e famiglie del corpus.",
-};
+});
 
 const DISPOSITION_LABELS: Record<string, string> = {
   "manifest-only": "Presente nel registro, senza ripubblicazione del contenuto",

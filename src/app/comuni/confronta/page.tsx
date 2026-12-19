@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import {
   COMPARE_MAX_COMPARED,
@@ -22,12 +22,13 @@ import styles from "./confronta.module.css";
 // Combinations of Comuni and filters are unbounded: none of them is indexed or
 // cached as HTML. The bare hub and the lone `?ente=CODE` view are rewritten by
 // the proxy to ISR snapshots. The work per request is an in-memory filter over one index.
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/comuni/confronta",
   title: "Confronta i Comuni simili",
   description:
     "Metti a confronto un Comune con quelli della stessa fascia di popolazione: pagamenti, entrate, spesa per servizio e contesto, rispetto alla mediana del gruppo.",
   robots: { index: false, follow: true },
-};
+});
 
 type PageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 

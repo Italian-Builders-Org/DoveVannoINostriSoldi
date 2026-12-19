@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import { ITALY_REGIONS_VIEWBOX, italyRegionGeometry } from "@/data/generated/italy-regions";
@@ -15,12 +15,13 @@ const title = "Comuni in dissesto o riequilibrio: dove sono e cosa dicono i cont
 const description =
   "L'elenco ufficiale della Corte dei conti dei Comuni in dissesto o in riequilibrio al 31 dicembre 2025, con i segnali di cassa SIOPE di tutti i Comuni: anticipazioni di tesoreria, rimborso dei prestiti, ritardi nei pagamenti e investimenti, e quanto si sovrappongono all'elenco.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/comuni/dissesto",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
+});
 
 // One verified snapshot per instance, read at request time from dvns_snapshots. Everything shown is precomputed by the ETL.
 export const dynamic = "force-dynamic";

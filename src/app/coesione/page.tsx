@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { CohesionHistoryChart } from "@/components/charts/cohesion-history-chart";
 import { compactEuro, exactEuro, integer, longDate, percent } from "@/lib/format";
@@ -11,11 +11,12 @@ import {
 import { pnrrChildcareMeta } from "@/lib/pnrr-childcare-snapshot";
 import styles from "./coesione.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/coesione",
   title: "Fondi e progetti",
   description:
     "Costo previsto, pagamenti e progetti delle politiche di coesione in Italia, per tema, natura e stato, con la serie storica OpenCoesione.",
-};
+});
 
 /** The snapshot keeps money in cents; every figure on the page starts here. */
 function euros(cents: number): number {

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { PublicDebtHistoryChart } from "@/components/charts/public-debt-history-chart";
 import { ShareFactButton } from "@/components/share-fact/ShareFactButton";
@@ -7,10 +7,11 @@ import { getPublicDebtView } from "@/lib/public-debt";
 import styles from "./debito.module.css";
 
 export const revalidate = 86_400;
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/debito",
   title: "Debito pubblico italiano",
   description: "Stock, variazioni, detentori, scadenze e interessi del debito pubblico italiano da Banca d'Italia ed Eurostat.",
-};
+});
 
 const TREASURY_URL = "https://www.dt.mef.gov.it/it/debito_pubblico/";
 const euro = (cents: number) => cents / 100;

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { integer } from "@/lib/format";
 import {
@@ -19,12 +19,13 @@ import { getAdeImmobiliTabelleInsights } from "@/lib/ade-immobili-tabelle-insigh
 import { PrelievoChart } from "./prelievo-chart";
 import styles from "./immobili-italia-2026.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/analisi/immobili-italia-2026",
   title: "Gli immobili in Italia 2026 · fiscalità e stock catastale",
   description:
     "Come leggere i dati AdE 2026: quanto preleva l’Italia su IMU e cedolare secca, e come sono usate le abitazioni (anno d’imposta 2023).",
   alternates: { canonical: "/analisi/immobili-italia-2026" },
-};
+});
 
 const moneyMld = new Intl.NumberFormat("it-IT", {
   minimumFractionDigits: 1,

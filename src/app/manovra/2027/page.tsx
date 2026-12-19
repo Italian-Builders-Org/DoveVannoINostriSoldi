@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import { amendmentsHref, amendmentsLabel, articleOf, mln, money, pct, stateValue, type Manovra2027Snapshot, type Series } from "@/lib/manovra-2027";
@@ -15,12 +15,13 @@ const title = "La manovra 2027 in numeri";
 const description =
   "Il disegno di legge di bilancio 2027 (A.C. 3174-bis) voce per voce: crescita, deficit e debito, saldi del bilancio dello Stato, entrate per imposta, le 34 missioni, le misure principali con gli effetti 2027-2029 e i Ministeri. Ogni numero dai dossier della Camera.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/manovra/2027",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
+});
 
 // One verified snapshot per instance, read at request time from dvns_snapshots.
 export const dynamic = "force-dynamic";

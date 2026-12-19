@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import {
@@ -26,12 +26,13 @@ const title = "Tax credit ai film di Natale: quanto ha riconosciuto lo Stato dal
 const description =
   "Film, serie TV e opere per lo streaming di Natale: il credito d'imposta riconosciuto dal Ministero della Cultura titolo per titolo, quanto vale rispetto ai biglietti venduti, chi lo ha ricevuto e le nuove aliquote decise nel 2026.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi/tax-credit-film-natale",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
+});
 
 // One verified snapshot per instance, read at request time from dvns_snapshots.
 export const dynamic = "force-dynamic";

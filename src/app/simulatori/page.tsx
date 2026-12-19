@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import { PUBLIC_SITE_URL } from "@/lib/site";
@@ -9,11 +9,12 @@ const PATH = "/simulatori";
 const title = "Simulatori";
 const description = "Quanto paghi per una tassa e quanto costa allo Stato cambiarla.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/simulatori",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
-};
+});
 
 const MISURE = [
   {

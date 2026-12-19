@@ -32,7 +32,7 @@
 .groupLinks a {
   display: flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   padding-block: var(--space-1);
   color: var(--color-text);
   font-size: var(--text-md);

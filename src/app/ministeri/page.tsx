@@ -1,15 +1,16 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import { getStateAdministrationIdentity } from "@/lib/data/state-administration-identities";
 import { compactEuro, exactEuro, integer, longDate } from "@/lib/format";
 import { rgsMinistriesMetadata, rgsMinistriesSnapshot } from "@/lib/rgs-ministries-snapshot";
 import { MinistryCommitmentTreemap } from "./ministry-commitment-treemap";
 import styles from "./ministeri.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/ministeri",
   title: "Spese dei Ministeri, rendiconto 2025",
   description:
     "Totale impegnato, già pagato e ancora da pagare dei 15 ministeri nel rendiconto ufficiale RGS 2025, con valori esatti.",
-};
+});
 
 const euro = (cents: number) => cents / 100;
 

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from 'next/link';
 import Image from 'next/image';
 import data from '@/content/reports/state-budget-reader.json';
@@ -14,12 +14,13 @@ import styles from './report.module.css';
 import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const report = validateReader(data as ReaderReport);
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi/bilancio-stato-2025",
   title: report.title, description: report.summary,
   alternates: { canonical: `${PUBLIC_SITE_URL}${report.route}` },
   openGraph: { type: 'article', title: report.title, description: report.summary,
     publishedTime: report.publishedOn, modifiedTime: report.modifiedOn, url: `${PUBLIC_SITE_URL}${report.route}` },
-};
+});
 const sources = new Map(report.sources.map((source, i) => [source.id, { ...source, number: i + 1 }]));
 function Sources({ ids }: { ids: string[] }) {
   return <span className={styles.sourceLinks}>Fonti {ids.map((id, i) => <span key={id}>{i > 0 ? ', ' : ''}<a href={`#source-${id}`} aria-label={`Fonte ${sources.get(id)!.number}: ${sources.get(id)!.publisher}`}>[{sources.get(id)!.number}]</a></span>)}</span>;

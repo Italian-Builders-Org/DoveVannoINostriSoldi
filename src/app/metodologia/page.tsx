@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import styles from "./metodologia.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/metodologia",
   title: "Come leggiamo i dati",
   description: "Sei regole semplici per capire i numeri di DoveVannoINostriSoldi.",
-};
+});
 
 const rules = [
   ["Mostriamo sempre la fonte", "Ogni numero porta al documento o ai dati ufficiali da cui arriva."],

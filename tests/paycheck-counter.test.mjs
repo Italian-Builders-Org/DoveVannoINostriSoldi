@@ -474,7 +474,7 @@ test("busta-paga page is wired in nav, sitemap, search and docs", () => {
   assert.ok(economy?.children?.some((entry) => entry.href === "/busta-paga"));
   assert.ok(
     SITE_MAP_GROUPS.some(
-      (group) => group.title === "Economia" && group.links.some((entry) => entry.href === "/busta-paga"),
+      (group) => group.title === "Economia e società" && group.links.some((entry) => entry.href === "/busta-paga"),
     ),
   );
   assert.ok(PUBLIC_INDEXABLE_PATHS.includes("/busta-paga"));

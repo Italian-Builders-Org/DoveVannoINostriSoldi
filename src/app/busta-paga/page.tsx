@@ -1,15 +1,16 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { getPaycheckCounterView } from "@/lib/paycheck-counter-view";
 import { PaycheckCounter } from "./paycheck-counter";
 import styles from "./busta-paga.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/busta-paga",
   title: "Contatore busta paga: dal lordo alle voci di spesa",
   description:
     "Stima illustrativa della busta paga da lordo o netto, mensile o annuo: IRPEF 2026, contributi INPS 9,19%, addizionali, oneri del datore (INPS, INAIL, TFR) e grafico a colonne fino a 100.000 €. Non è una busta paga reale.",
   alternates: { canonical: "/busta-paga" },
-};
+});
 
 export default async function BustaPagaPage() {
   const view = await getPaycheckCounterView();

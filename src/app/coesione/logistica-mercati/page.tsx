@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Form from "next/form";
 import Link from "next/link";
 import { compactEuro, integer } from "@/lib/format";
@@ -13,11 +13,12 @@ import {
 } from "@/lib/masaf-logistica-mercati-snapshot";
 import styles from "./logistica-mercati.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/coesione/logistica-mercati",
   title: "Logistica mercati agroalimentari · MASAF PNRR",
   description:
     "Progetti della linea Mercati (PNRR M2C1I2.01): graduatoria MASAF, agevolazioni richieste e concesse, CUP e avanzamento ReGiS quando documentati.",
-};
+});
 
 type PageParams = Record<string, string | string[] | undefined>;
 

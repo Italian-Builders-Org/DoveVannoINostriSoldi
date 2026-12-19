@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { MedicalDeviceSpendingHistoryChart } from "@/components/charts/medical-device-spending-history-chart";
 import {
@@ -14,11 +14,12 @@ import { getDefaultMedicalDeviceAggregate, getMedicalDeviceSpendingHistory } fro
 import styles from "./dispositivi.module.css";
 import { TerritoryFilters } from "./territory-filters";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/sanita/dispositivi",
   title: "Spesa per dispositivi medici",
   description: "Ricerca i dispositivi presenti nella spesa sanitaria pubblica 2018-2021 e consulta gli aggregati per territorio, classificazione CND e fabbricante o assemblatore.",
   alternates: { canonical: "/spese/sanita/dispositivi" },
-};
+});
 
 type SearchParams = Record<string, string | string[] | undefined>;
 

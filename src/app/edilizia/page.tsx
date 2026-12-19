@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { integer, longDate } from "@/lib/format";
 import {
@@ -7,12 +7,13 @@ import {
 } from "@/lib/istat-permessi-costruire-snapshot";
 import styles from "./edilizia.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/edilizia",
   title: "Edilizia · permessi di costruire",
   description:
     "Serie nazionali ISTAT 2015-2025 sui permessi di costruire (tavole a.1-a.4): fabbricati, abitazioni, volumi e superfici. Mercato edilizio, non opere pubbliche né spesa SIOPE.",
   alternates: { canonical: "/edilizia" },
-};
+});
 
 const TABLE_LABELS = {
   a1: "Nuova edilizia residenziale (a.1)",

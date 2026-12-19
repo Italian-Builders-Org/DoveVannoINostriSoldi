@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import { notFound } from "next/navigation";
 
 import {
@@ -13,10 +13,11 @@ import type {
 
 import { GovernmentComparison } from "./government-comparison";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/governi/confronta",
   title: "Confronta due governi · Pagella politico-economica",
   description: "Affianca due governi e confronta gli stessi indicatori e il contesto documentato, senza classifiche o vincitori.",
-};
+});
 
 function firstQueryValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;

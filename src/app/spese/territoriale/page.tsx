@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import Pagination from "@/components/pagination";
 import { integer } from "@/lib/format";
@@ -25,11 +25,12 @@ type TerritorialPageProps = {
   }>;
 };
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/territoriale",
   title: "Spesa statale per territorio destinatario",
   description:
     "Distribuzione territoriale RGS 2023 del Bilancio dello Stato: 5.067 combinazioni dimensionali e quattro misure tenute separate.",
-};
+});
 
 const LEVEL_LABELS = {
   national: "Italia",

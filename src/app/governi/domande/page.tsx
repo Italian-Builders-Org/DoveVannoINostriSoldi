@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import {
@@ -16,10 +16,11 @@ import {
 import scorecard from "../government-scorecard.module.css";
 import styles from "./domande.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/governi/domande",
   title: "Domande frequenti dal dibattito · Pagella dei governi",
   description: "Debito, disoccupazione, inflazione, stipendi, crescita, tassi e investimenti: com'erano all'inizio e alla fine di ogni governo dal 1995, con Francia, Germania e Spagna nello stesso periodo.",
-};
+});
 
 // Built once from the versioned snapshot: no per-request work.
 export const dynamic = "force-static";

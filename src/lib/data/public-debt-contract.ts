@@ -153,7 +153,8 @@ export const publicDebtSnapshotSchema = z.object({
   }
   if (stock.history.at(-1)?.totalCents !== stock.totalCents || stock.history.at(-2)?.totalCents !== stock.previousMonthCents) issue(context, "storia stock non riconciliata", ["stock", "history"]);
   if (change.referenceDate !== stock.referenceDate || residualMaturity.referenceDate !== stock.referenceDate) issue(context, "periodi BDS non allineati");
-  if (change.debtInstrumentTransactionsCents + change.rawLiquidityChangeCents !== change.borrowingRequirementCents) issue(context, "fabbisogno non riconciliato", ["change"]);
+  // Published in tenths of a million and rounded one by one: the identity can miss by one source unit.
+  if (Math.abs(change.debtInstrumentTransactionsCents + change.rawLiquidityChangeCents - change.borrowingRequirementCents) > TOLERANCE_CENTS) issue(context, "fabbisogno non riconciliato", ["change"]);
   if (change.liquidityContributionCents !== -change.rawLiquidityChangeCents) issue(context, "liquidità non riconciliata", ["change"]);
   if (change.borrowingRequirementCents + change.liquidityContributionCents + change.otherEffectsCents !== stock.changeCents) issue(context, "altri effetti non riconciliati", ["change"]);
   const holderLag = monthIndex(stock.referenceDate) - monthIndex(holders.referenceDate);

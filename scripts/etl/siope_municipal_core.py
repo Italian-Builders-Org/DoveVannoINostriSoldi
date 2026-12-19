@@ -11,6 +11,7 @@ import io
 import os
 import re
 import time
+import urllib.parse
 import urllib.request
 import zipfile
 from collections import defaultdict
@@ -26,6 +27,10 @@ IPA_ADMINISTRATIONS_URL = (
     "resource/3ed63523-ff9c-41f6-a6fe-980f3d9e501f/download/amministrazioni.txt"
 )
 USER_AGENT = "DoveVannoINostriSoldi-ETL/1.0 (+https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi)"
+# IndicePA answers HTTP 500 to any client name that contains the project name,
+# so its registry is requested with the short name used by pa_licenze_software.
+IPA_USER_AGENT = "Mozilla/5.0 (compatible; dvns-etl/1.0)"
+IPA_HOST = "indicepa.gov.it"
 CHUNK_SIZE = 1 << 20
 MAX_ATTEMPTS = 3
 MONTH_NAMES = [
@@ -49,7 +54,8 @@ def utc_now() -> str:
 
 
 def request(url: str, *, range_byte: bool = False):
-    headers = {"User-Agent": USER_AGENT, "Accept": "*/*"}
+    host = urllib.parse.urlsplit(url).hostname
+    headers = {"User-Agent": IPA_USER_AGENT if host == IPA_HOST else USER_AGENT, "Accept": "*/*"}
     if range_byte:
         headers["Range"] = "bytes=0-0"
     return urllib.request.Request(url, headers=headers)

@@ -322,36 +322,26 @@ try {
         try { return new URL(link.href).hostname === 'buymeacoffee.com' || new URL(link.href).hostname.endsWith('.buymeacoffee.com'); }
         catch { return false; }
       })), false);
-      assert.ok(await page.$('#esplora input[type="search"]'), 'Filtro della directory disponibile dopo le analisi');
-      const browse = 'details:has(> #esplora)';
-      assert.ok(await page.$(browse + ':not([open])'), 'Indice completo chiuso in partenza');
-      const newsletterGap = await page.$eval('#maps-title', (maps) => {
+      // Search lives in the header and the maps have preview tiles: the index carries neither.
+      assert.equal(await page.$('#esplora input'), null, 'Nessun secondo campo di ricerca nella home');
+      assert.equal(await page.$('#maps-title'), null, 'Le mappe compaiono una volta sola, con le anteprime');
+      // Every category is visible at once, each one closed until opened.
+      const groups = await page.$$('#esplora nav details');
+      assert.equal(groups.length, FOOTER_SITEMAP_GROUPS.length, 'Tutte le categorie visibili');
+      assert.ok(await page.$eval('#esplora nav', (nav) => [...nav.querySelectorAll('details')].every((d) => !d.open && d.offsetHeight > 0)),
+        'Categorie visibili e chiuse in partenza');
+      assert.equal(await page.$('#esplora nav > details'), null, 'Nessun interruttore che nasconde le categorie');
+      const newsletterGap = await page.$eval('#esplora nav', (index) => {
         const newsletter = document.querySelector('.footer-support-action');
-        return newsletter.getBoundingClientRect().top - maps.getBoundingClientRect().bottom;
+        return newsletter.getBoundingClientRect().top - index.getBoundingClientRect().bottom;
       });
-      assert.ok(newsletterGap >= 0 && newsletterGap <= 32, `Distanza mappe–newsletter: ${newsletterGap}px`);
-      await page.focus(browse + ' > summary');
+      assert.ok(newsletterGap >= 0 && newsletterGap <= 48, `Distanza indice–newsletter: ${newsletterGap}px`);
+      await groups[0].$eval('summary', (summary) => summary.focus());
       await page.keyboard.press('Enter');
-      await page.waitForSelector(browse + '[open] summary h3', { visible: true });
-      await page.keyboard.press('Tab');
-      assert.ok(await page.$('#esplora input:focus'));
-      await page.keyboard.type('mappe');
-      const mapLinks = await page.$$eval('[data-home-map] a', (links) => links.map((link) => link.pathname));
-      await page.waitForFunction(() => document.querySelectorAll('#esplora a').length === 4);
-      const results = await page.$$eval('#esplora a', (links) => links.map((link) => link.pathname));
-      assert.deepEqual(results.sort(), mapLinks.sort());
-      await page.click('#esplora button');
-      await page.type('#esplora input[type="search"]', 'superbollo');
-      await page.waitForSelector('#esplora a[href="/simulatori/superbollo"]', { visible: true });
-      await page.click('#esplora button');
-      await page.waitForSelector('#esplora input:focus');
-      await page.focus(browse + ' > summary');
+      await page.waitForSelector('#esplora nav details[open] li a', { visible: true });
       await page.keyboard.press('Enter');
-      await page.waitForSelector(browse + ':not([open])');
       const directoryHrefs = await page.$$eval('#esplora a', (links) => links.map((link) => link.getAttribute('href')));
       assert.equal(directoryHrefs.length, new Set(directoryHrefs).size, 'Ogni pagina compare una volta sola');
-      assert.equal(await page.$eval(browse + ' > summary', (summary) => summary.innerText.trim()),
-        `Cerca tra ${directoryHrefs.length} pagine`);
       for (const group of FOOTER_SITEMAP_GROUPS) for (const link of group.links) {
         assert.ok(directoryHrefs.includes(link.href), `Mappa del sito incompleta: ${link.href}`);
       }
@@ -417,10 +407,10 @@ try {
       assert.equal(await page.$eval('.mobile-menu-trigger', (button) => button === document.activeElement), true);
       if (width >= 1100) {
         await page.click('.home-header-links a[href="/#esplora"]');
-        await page.waitForSelector('#esplora input', { visible: true });
+        await page.waitForSelector('#esplora summary', { visible: true });
         await page.waitForFunction(() => {
-          const field = document.querySelector('#esplora input').getBoundingClientRect();
-          return field.top >= document.querySelector('.site-header').getBoundingClientRect().bottom && field.bottom <= innerHeight;
+          const category = document.querySelector('#esplora summary').getBoundingClientRect();
+          return category.top >= document.querySelector('.site-header').getBoundingClientRect().bottom && category.bottom <= innerHeight;
         });
       }
     },

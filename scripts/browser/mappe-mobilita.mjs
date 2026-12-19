@@ -25,11 +25,15 @@ const IMMERSIVE_BAR_MAP_TITLES = [
   "L'ex Ilva nel tempo",
 ];
 
-const MAP_LIST = "#maps-title ul";
+const MAP_LIST = 'ul[aria-label="Anteprime delle mappe"]';
 const MAP_CARD = `${MAP_LIST} a[href="/mappe/mobilita"]`;
 
+async function ensureMapsOpen(page) {
+  await page.waitForSelector(`${MAP_LIST} a[href="/mappe/mobilita"]`, { visible: true });
+}
+
 async function assertMapGrid(page, width) {
-  await page.waitForSelector(MAP_CARD, { visible: true });
+  await ensureMapsOpen(page);
   const links = await page.$$eval(`${MAP_LIST} a`, (items) => items.map((item) => {
     const rect = item.getBoundingClientRect();
     return { title: item.textContent.trim(), height: rect.height, left: rect.left, right: rect.right };
@@ -42,12 +46,16 @@ async function assertMapGrid(page, width) {
     "overflow orizzontale homepage",
   );
   if (width === 390) {
-    await page.$eval(MAP_CARD, (link) => link.scrollIntoView({ block: "center" }));
-    await page.waitForFunction((selector) => {
-      const link = document.querySelector(selector);
+    await page.evaluate(() => {
+      const link = document.querySelector('a[href="/mappe/mobilita"]');
+      link?.scrollIntoView({ block: "center", inline: "nearest" });
+    });
+    await page.waitForFunction(() => {
+      const link = document.querySelector('a[href="/mappe/mobilita"]');
+      if (!link) return false;
       const rect = link.getBoundingClientRect();
       return rect.top >= 0 && rect.bottom <= innerHeight;
-    }, {}, MAP_CARD);
+    });
   }
   await page.screenshot({
     path: path.join(output, `home-maps-${width}.png`),
@@ -447,7 +455,7 @@ try {
     pathname: "/",
     width: 1280,
     async validate(page) {
-      await page.waitForSelector(MAP_CARD, { visible: true });
+      await ensureMapsOpen(page);
       await page.click(MAP_CARD);
       await page.waitForFunction(() => /\/mappe\/mobilita\/?$/.test(location.pathname));
       await page.waitForSelector("#mobilita-viewer");

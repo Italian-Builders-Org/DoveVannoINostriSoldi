@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { AgentMcpPrompt, McpEndpoint } from "@/components/mcp-endpoint";
 import { datasetCatalog } from "@/lib/mcp/catalog";
 import { relatedMcpServices } from "@/lib/mcp/related-services";
 import styles from "./mcp.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/mcp",
   title: "MCP per i dati pubblici",
   description: "Collega un assistente AI ai dataset verificati di DoveVannoINostriSoldi.",
-};
+});
 
 export default function McpPage() {
   return (

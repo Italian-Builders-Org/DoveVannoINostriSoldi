@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import IntegratedDomainHub from "@/components/integrated-domain-hub";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/operative",
   title: "Spese operative · dati di dettaglio",
   description: "Affitti, auto, eventi, campagne, missioni, rimborsi, conti statali e progetti.",
-};
+});
 
 export default function OperatingSpendingPage() {
   return (

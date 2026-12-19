@@ -29,7 +29,7 @@ test("navigation, sitemap and search expose the tax wedge page", () => {
   assert.ok(economy?.children?.some((entry) => entry.href === "/cuneo-fiscale"));
   assert.equal(economy?.icon, "economy");
   assert.ok(!PRIMARY_NAV.find((section) => section.href === "/spese")?.children?.some((entry) => entry.href === "/cuneo-fiscale"));
-  assert.ok(SITE_MAP_GROUPS.some((group) => group.title === "Economia" && group.links.some((entry) => entry.href === "/cuneo-fiscale")));
+  assert.ok(SITE_MAP_GROUPS.some((group) => group.title === "Economia e società" && group.links.some((entry) => entry.href === "/cuneo-fiscale")));
   assert.ok(PUBLIC_INDEXABLE_PATHS.includes("/cuneo-fiscale"));
   for (const query of ["cuneo fiscale", "tax wedge", "taxing wages", "oecd"]) {
     assert.ok(searchSiteDocuments(query).some((result) => result.href === "/cuneo-fiscale"), query);

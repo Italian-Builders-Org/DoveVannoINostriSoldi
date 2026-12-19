@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import {
   DEFAULT_COMUNI_IPA,
@@ -17,11 +17,12 @@ import { ComuniSources } from "./comuni-sources";
 import { ImmersiveBar } from "@/components/immersive-bar";
 import styles from "./comuni.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/comuni",
   title: "Impronta finanziaria dei Comuni",
   description:
     "Esplora i pagamenti di cassa SIOPE di ogni Comune italiano, confrontali con territori simili e consulta le fonti ufficiali collegate. Nessun voto opaco.",
-};
+});
 
 type ComuniPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

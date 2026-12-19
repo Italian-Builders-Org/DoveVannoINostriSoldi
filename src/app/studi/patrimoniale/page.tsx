@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import { pctOfGdp, scenarioTable, variantTable, type PatrimonialeSnapshot } from "@/lib/patrimoniale";
@@ -13,12 +13,13 @@ const title = "Patrimoniale: quanto potrebbe rendere e chi la pagherebbe";
 const description =
   "Come è distribuita la ricchezza delle famiglie italiane, quali imposte sul patrimonio esistono già, cosa propongono gli atti in Parlamento, scenari di gettito dichiarati come ipotesi e il confronto con Svizzera, Norvegia, Spagna e Francia.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi/patrimoniale",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
+});
 
 // One verified snapshot per instance, read at request time from dvns_snapshots.
 export const dynamic = "force-dynamic";

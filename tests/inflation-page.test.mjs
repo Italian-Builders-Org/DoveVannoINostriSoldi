@@ -40,7 +40,7 @@ test("inflation is discoverable from navigation, search, sitemap and source docs
   assert.ok(economy?.children?.some((entry) => entry.href === "/inflazione" && /prezzi/i.test(entry.label)));
   assert.equal(economy?.icon, "economy");
   assert.ok(!PRIMARY_NAV.find((section) => section.href === "/spese")?.children?.some((entry) => entry.href === "/inflazione"));
-  assert.ok(SITE_MAP_GROUPS.some((group) => group.title === "Economia" && group.links.some((entry) => entry.href === "/inflazione")));
+  assert.ok(SITE_MAP_GROUPS.some((group) => group.title === "Economia e società" && group.links.some((entry) => entry.href === "/inflazione")));
   assert.ok(PUBLIC_INDEXABLE_PATHS.includes("/inflazione"));
   for (const query of ["inflazione", "IPCA", "HICP", "paniere"]) {
     assert.ok(searchSiteDocuments(query).some((result) => result.href === "/inflazione"), query);

@@ -267,12 +267,7 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-4) var(--space-3);
-  background:
-    linear-gradient(
-      145deg,
-      var(--color-neutral-900) 0%,
-      color-mix(in srgb, var(--color-neutral-900) 82%, var(--color-accent-700)) 100%
-    );
+  background: var(--color-neutral-900);
   color: var(--color-on-strong);
 }
 

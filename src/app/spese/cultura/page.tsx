@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CofogDetailBreakdown } from "@/components/cofog-detail-breakdown";
@@ -6,11 +6,12 @@ import { compactEuro, exactEuro, longDate, percent } from "@/lib/format";
 import { buildCulturePublicSpendingView, parseCultureYear } from "@/lib/culture-public-spending";
 import styles from "./cultura.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/cultura",
   title: "Cultura e tempo libero: la spesa pubblica",
   description: "Spesa pubblica italiana per cultura, attività ricreative e culto: Eurostat COFOG GF08 con sottofunzioni ufficiali, serie 2014-2024. Stanziamenti statali e sport in perimetri distinti.",
   alternates: { canonical: "/spese/cultura" },
-};
+});
 
 export default async function CultureSpendingPage({ searchParams }: PageProps<"/spese/cultura">) {
   const year = parseCultureYear((await searchParams).anno);

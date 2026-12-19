@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import { dueBreakdown, ottoBreakdown, type PerMilleSnapshot } from "@/lib/per-mille";
@@ -14,12 +14,13 @@ const title = "8 e 2 per mille: dove vanno le scelte sulla dichiarazione dei red
 const description =
   "Quanto ricevono lo Stato, la Chiesa cattolica e le altre confessioni dall'8 per mille, anno per anno dal 2008, e quanto ricevono i partiti dal 2 per mille, con i dati ufficiali del Dipartimento delle Finanze.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi/otto-e-due-per-mille",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
+});
 
 // One verified snapshot per instance, read at request time from dvns_snapshots.
 export const dynamic = "force-dynamic";

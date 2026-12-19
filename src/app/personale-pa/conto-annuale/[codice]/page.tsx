@@ -9,6 +9,7 @@ import {
 } from "@/lib/rgs-conto-annuale-occupazione-detail";
 import { formatStaffCount, formatStaffDelta } from "@/lib/rgs-conto-annuale-occupazione-format";
 import { getOccupazioneCorpusPublicRows } from "@/lib/rgs-conto-annuale-occupazione-summary";
+import { mergePublicPageMetadata } from "@/lib/page-metadata";
 import { StaffSeriesChart } from "../staff-series-chart";
 import styles from "./conto-annuale-detail.module.css";
 
@@ -20,10 +21,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { codice } = await params;
   const headline = getOccupazioneInstitutionHeadline(codice);
   if (!headline) return { title: "Istituzione non trovata" };
-  return {
+  return mergePublicPageMetadata(`/personale-pa/conto-annuale/${codice}`, {
     title: `${headline.name} · personale PA 2010-2024`,
     description: `Personale al 31 dicembre e lavoro flessibile per ${headline.name} (${headline.type}), Conto Annuale RGS dal 2010 al 2024.`,
-  };
+  });
 }
 
 export default async function ContoAnnualeInstitutionPage({ params }: PageProps) {

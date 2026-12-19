@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import { STATE_LABEL, STATES, type Rule, type StudentatiSnapshot, type Territory } from "@/lib/studentati-pnrr";
@@ -13,12 +13,13 @@ const title = "Studentati PNRR: 63 mila posti, ma dove e per chi?";
 const description =
   "I 952 interventi per alloggi universitari finanziati dal PNRR controllati uno per uno: quanti posti sono già aperti, quanti sono lontani dai capoluoghi con università, dove si è finanziato oltre il fabbisogno del 20% dei fuori sede, chi li gestisce e quanto è stato pagato. Ogni numero dai documenti ufficiali MUR, CDP, ISTAT e Italia Domani.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/pnrr/studentati",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
+});
 
 // One verified snapshot per instance, read at request time from dvns_snapshots.
 export const dynamic = "force-dynamic";

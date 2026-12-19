@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { RegionCrest, RegionCrestAttribution } from "@/components/region-crest";
 import { compactEuro, integer, longDate, percent } from "@/lib/format";
@@ -6,11 +6,12 @@ import { inpsCivilInvaliditySnapshot as data } from "@/lib/inps-invalidity-snaps
 import { istatCodeOfRegion } from "@/lib/italy-regions";
 import styles from "./invalidita.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/invalidita",
   title: "Invalidità civile INPS",
   description:
     "Spesa nazionale, prestazioni vigenti e nuove pensioni di invalidità civile per regione, con fonti e limiti INPS.",
-};
+});
 
 function euroFromCents(value: number): number {
   return value / 100;

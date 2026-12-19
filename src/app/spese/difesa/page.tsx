@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CofogDetailBreakdown } from "@/components/cofog-detail-breakdown";
@@ -7,12 +7,13 @@ import { compactEuro, exactEuro, longDate, percent } from "@/lib/format";
 import { getDefencePublicSpendingView, parseDefenceYear } from "@/lib/defence-public-spending";
 import styles from "./difesa.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/difesa",
   title: "Spesa pubblica per la difesa",
   description:
     "Difesa in Italia: spesa PA Eurostat COFOG GF02, stanziamenti della missione di bilancio e tracker INVESTIMENTI CP A1, con anni, fonti e perimetri distinti.",
   alternates: { canonical: "/spese/difesa" },
-};
+});
 
 export default async function DefenceSpendingPage({ searchParams }: PageProps<"/spese/difesa">) {
   const year = parseDefenceYear((await searchParams).anno);

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import { ChartDataTable } from "@/components/charts/chart-data-table";
@@ -9,12 +9,13 @@ import styles from "./licenze.module.css";
 
 const PAGE_PATH = "/appalti/licenze-software";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/appalti/licenze-software",
   title: "Licenze software, cloud e intelligenza artificiale: quanto spende la PA e a chi vanno i soldi",
   description:
     "Ordini delle pubbliche amministrazioni sulle convenzioni Consip per licenze software (Microsoft, Oracle, VMware, SAP e altri), abbonamenti cloud, contratti 2025 per ChatGPT, Copilot, Gemini, Claude e DeepL, aggiudicazioni ANAC con CPV 48 e pagamenti delle ASL: fonti ufficiali che non si sommano.",
   alternates: { canonical: PAGE_PATH },
-};
+});
 
 // Read from dvns_snapshots at request time, once per instance: a build without database
 // must not freeze the "not available" state into a static page.

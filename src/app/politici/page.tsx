@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { ImmersiveBar } from "@/components/immersive-bar";
 import { getParlamentoGiudiziario, documentedConvictions, graphPeopleWithDocumentedCases, judicialCoverageNote } from "@/lib/parlamento-giudiziario";
@@ -9,10 +9,11 @@ import { readAtlasState, longDate } from "./atlas-model";
 import { RepubblicaGraph } from "./repubblica-graph";
 import styles from "./politici.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/politici",
   title: "Atlante della politica italiana",
   description: "Esplora Camera, Senato, Governo, Repubblica, Grafo Istituzionale e Condanne documentate: emicicli interattivi, persone, incarichi, gruppi e fonti ufficiali.",
-};
+});
 
 type PoliticiPageProps = { searchParams: Promise<Record<string, string | string[] | undefined>>; };
 

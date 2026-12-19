@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import { vacancyShare, womenShare, type MagistraturaSnapshot } from "@/lib/costo-magistratura";
@@ -13,12 +13,13 @@ const title = "Quanto costa la magistratura: magistrati, stipendi e spesa dello 
 const description =
   "Quanti sono i magistrati in Italia, quanto guadagnano in media e quanto costano allo Stato, con le cifre circolate online verificate una per una sulle fonti ufficiali: Ragioneria generale dello Stato, Corte dei conti, Ministero della Giustizia e disegno di legge di bilancio 2027.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi/costo-magistratura",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
+});
 
 // One verified snapshot per instance, read at request time from dvns_snapshots.
 export const dynamic = "force-dynamic";

@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import { ReportProblemButton } from "@/components/report-problem/report-problem-button";
 import { PUBLIC_MCP_ENDPOINT, REPO_URL } from "@/lib/site";
 import styles from "../legal-page.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/supporto",
   title: "Supporto",
   description: "Assistenza per il sito e per il server MCP di DoveVannoINostriSoldi.",
-};
+});
 
 export default function SupportPage() {
   return (

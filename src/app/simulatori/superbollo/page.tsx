@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import { SiRipaga, SuperbolloPerAuto } from "@/app/simulatori/superbollo/SuperbolloClient";
@@ -20,11 +20,12 @@ const title = "Superbollo: quanto costa abolirlo allo Stato";
 const description =
   "Il superbollo ha reso 283,9 milioni nel 2025. Quanto paga la tua auto, quanto costano lo sconto 2027 e l'abolizione e quante auto in più servirebbero per ripagarli.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/simulatori/superbollo",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
-};
+});
 
 // One verified snapshot per instance, read at request time from dvns_snapshots.
 export const dynamic = "force-dynamic";

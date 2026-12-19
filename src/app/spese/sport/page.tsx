@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { compactEuro, exactEuro, integer, longDate, percent } from "@/lib/format";
 import { buildSportPublicSpendingView } from "@/lib/sport-public-spending";
 import styles from "./sport.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/sport",
   title: "Sport e grandi eventi: cosa sappiamo già",
   description:
     "Missione Giovani e sport in Legge di Bilancio, capitoli MEF su Cortina e Taranto, rendiconto PCM e RGS, partecipate e affidamenti AT di Sport e Salute.",
-};
+});
 
 function euroFromCents(cents: number): number {
   return cents / 100;

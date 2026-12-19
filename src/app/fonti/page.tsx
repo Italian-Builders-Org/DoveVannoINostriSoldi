@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { Fragment } from "react";
 import { shortDate } from "@/lib/format";
@@ -20,10 +20,11 @@ import {
 import { publicSources, sourceCounts } from "@/lib/sources";
 import styles from "./fonti.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/fonti",
   title: "Fonti",
   description: "Da dove arrivano i dati, quanto spesso cambiano e quali fonti sono già collegate.",
-};
+});
 
 // Descriptions longer than this (by at least 40 characters, see
 // coveragePreview) show a preview cut at a word and a "Mostra tutto" toggle.

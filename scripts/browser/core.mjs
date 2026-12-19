@@ -1181,7 +1181,7 @@ try {
         assert.equal(block.title, "Altro in Soldi", `${label}: titolo del blocco`);
         assert.ok(block.hrefs.includes("/spese/panoramica"), `${label}: manca una pagina della sezione`);
         assert.ok(!block.hrefs.includes("/debito"), `${label}: la pagina corrente è riproposta`);
-        assert.ok(block.hrefs.includes("/imprese"), `${label}: mancano le altre sezioni`);
+        assert.ok(block.hrefs.includes("/economia"), `${label}: mancano le altre sezioni`);
         assert.equal(block.short, 0, `${label}: link sotto i 44px`);
         assert.ok(block.overflow <= 1, `${label}: overflow orizzontale ${block.overflow}px`);
         assert.ok(block.afterMain, `${label}: il blocco precede il contenuto`);
@@ -1775,7 +1775,7 @@ try {
         assertTextMatches(text, /Redditi e imposte dei residenti/i, label);
         assertTextMatches(text, /Spesa e servizi a confronto/i, label);
         assertTextMatches(text, /Progetti PNRR per asili e prima infanzia/i, label);
-        assertTextMatches(text, /Da gennaio a settembre 2026/i, label);
+        assertTextMatches(text, /Da gennaio a dicembre 2026/i, label);
         assertTextMatches(text, /Dati parziali/i, label);
         assertTextMatches(text, /Per cosa ha pagato il Comune/i, label);
         assertTextMatches(text, /Costi di funzionamento quotidiano/i, label);
@@ -1803,7 +1803,7 @@ try {
           label: element.textContent,
         }));
         assert.notEqual(summaryPresentation.background, "rgba(0, 0, 0, 0)");
-        assert.match(summaryPresentation.label, /Per abitante\s*1\.517 €/i);
+        assert.match(summaryPresentation.label, /Per abitante\s*2\.041 €/i);
 
         const trendBars = await page.$$eval("[data-siope-history-chart] > li", (rows) => rows.map((row) => ({
           height: row.querySelector("[aria-hidden='true'] > span")?.style.getPropertyValue("--bar-height"),
@@ -1836,7 +1836,7 @@ try {
         await page.keyboard.press("Enter");
         assert.equal(await historySummary.evaluate((element) => element.parentElement?.open), true);
         const historyText = await page.$eval("details[data-payment-history]", (element) => element.innerText);
-        assert.match(historyText, /Da gennaio a settembre · dati parziali/i);
+        assert.match(historyText, /Da gennaio a dicembre · dati parziali/i);
         assert.match(historyText, /Anno completo/i);
 
         const titleSummary = await page.$("details[data-siope-titles] summary");
@@ -1872,7 +1872,7 @@ try {
           "details[data-municipality-information]",
           (element) => element.innerText,
         );
-        assert.match(informationText, /Dati verificati al.*17 settembre 2026/is);
+        assert.match(informationText, /Dati verificati al.*19 dicembre 2026/is);
         assert.match(informationText, /Uffici non disponibili in questa scheda/i);
         assert.match(informationText, /Indice PA · Enti/i);
         assert.deepEqual(await page.evaluate(() => performance.getEntriesByType("resource")
@@ -2379,12 +2379,11 @@ try {
         const headings = await page.$$eval('nav[aria-label="Mappa dei dati"] details > summary h3', (items) =>
           items.map((item) => item.textContent?.trim() ?? "").filter((title) => title !== "Mappe"),
         );
-        assert.equal(headings.length, 15, `${label}: tutti i gruppi restano nella directory`);
+        assert.equal(headings.length, 12, `${label}: tutti i gruppi restano nella directory`);
         assert.ok(headings.includes("Simulatori"), `${label}: sezione Simulatori assente`);
-        assert.ok(headings.includes("Imprese"), `${label}: sezione Imprese assente`);
-        assert.ok(headings.includes("Istruzione"), `${label}: sezione Istruzione assente`);
-        assert.ok(headings.includes("Povertà"), `${label}: sezione Povertà assente`);
-        assert.ok(headings.includes("Economia"), `${label}: sezione Economia assente`);
+        // Imprese, Istruzione e Povertà sono sottogruppi di Economia e società.
+        assert.ok(headings.includes("Economia e società"), `${label}: sezione Economia e società assente`);
+        assert.ok(headings.includes("Il progetto"), `${label}: sezione Il progetto assente`);
         assert.ok(headings.includes("Istituzioni"), `${label}: sezione Istituzioni assente`);
         assert.ok(headings.includes("Fonti e metodo"), `${label}: sezione Fonti e metodo assente`);
         assert.ok(headings.includes("Studi"), `${label}: sezione Studi assente`);

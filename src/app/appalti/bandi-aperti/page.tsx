@@ -1,15 +1,16 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { integer, longDate, compactEuro } from "@/lib/format";
 import { IntegratedQueryError } from "@/lib/integrated-public-view";
 import { getTedOpenNoticePage, TED_OPEN_ACQUISITION_DATE, TED_OPEN_FORM_LABELS, TED_OPEN_NATURES } from "@/lib/ted-open-notices";
 import styles from "./bandi-aperti.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/appalti/bandi-aperti",
   title: "Bandi aperti · appalti pubblici",
   description:
     "Avvisi TED con scadenza futura e committente in Italia: lavori, servizi e forniture, con link alla fonte ufficiale e limiti espliciti.",
-};
+});
 
 type Search = Record<string, string | string[] | undefined>;
 

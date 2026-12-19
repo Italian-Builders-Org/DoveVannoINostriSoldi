@@ -486,19 +486,13 @@ test("studies menu follows the archive groups, monthly reports last", async () =
   assert.deepEqual(footerGroups.filter((group, index) => group !== footerGroups[index - 1]), ["", ...groups]);
 });
 
-test("header shortcuts point to real menu pages and render once per width", async () => {
-  const { HEADER_SHORTCUTS, PRIMARY_NAV, flattenNavLinks } = await import("../src/lib/site-navigation.ts");
-  const menuHrefs = new Set(PRIMARY_NAV.flatMap((item) => [item.href, ...flattenNavLinks(item.children ?? []).map((link) => link.href)]));
-  assert.ok(HEADER_SHORTCUTS.length >= 3 && HEADER_SHORTCUTS.length <= 4, "poche scorciatoie, non un secondo menu");
-  assert.equal(new Set(HEADER_SHORTCUTS.map((link) => link.href)).size, HEADER_SHORTCUTS.length, "scorciatoie duplicate");
-  for (const link of HEADER_SHORTCUTS) {
-    // "/#esplora" is the full page directory on the home: the way to see every page.
-    assert.ok(menuHrefs.has(link.href) || link.href === "/#esplora", `scorciatoia fuori dal menu: ${link.href}`);
-  }
-  const header = await readFile(new URL("../src/components/navigation.tsx", import.meta.url), "utf8");
-  const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  // Inline links on wide screens, a scrolling row below the header on narrow ones: never both.
-  assert.match(header, /HEADER_SHORTCUTS\.map/);
-  assert.match(css, /@media \(max-width: 1279px\) \{ \.home-header-links \{ display: none; \} \}/);
-  assert.match(css, /@media \(min-width: 1280px\) \{ \.header-shortcuts \{ display: none; \} \}/);
+test("the home quick bar lists only sections that exist in the menu", async () => {
+  const { PRIMARY_NAV } = await import("../src/lib/site-navigation.ts");
+  const source = await readFile(new URL("../src/components/navigation.tsx", import.meta.url), "utf8");
+  const quick = JSON.parse(source.match(/const QUICK_SECTIONS = PRIMARY_NAV\.filter\(\(\{ href \}\) =>\s*(\[[^\]]+\])/)[1]);
+  const top = new Set(PRIMARY_NAV.map((item) => item.href));
+  // A href that is no longer a top-level section would silently drop out of the bar.
+  for (const href of quick) assert.ok(top.has(href), `sezione rapida fuori dal menu: ${href}`);
+  // Home plus two full pages of four in the "Tutte" picker.
+  assert.equal(quick.length, 9);
 });

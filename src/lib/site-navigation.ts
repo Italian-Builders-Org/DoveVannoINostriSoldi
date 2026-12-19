@@ -315,18 +315,6 @@ export const PRIMARY_NAV: readonly NavSection[] = [
  * Public pages reached from the site map and the menu's tools, not from a section:
  * service and legal pages. Every other indexable page must sit in PRIMARY_NAV.
  */
-/**
- * A few direct links in the header. Wide screens show them next to the search;
- * narrow ones show them as a scrolling row under the header. "/#esplora" is the
- * full page directory on the home, so every page stays one tap away.
- */
-export const HEADER_SHORTCUTS: readonly NavLink[] = [
-  { href: "/spese/panoramica", label: "Spesa pubblica" },
-  { href: "/comuni", label: "Il tuo Comune" },
-  { href: "/dvns-index", label: "DVNS Index" },
-  { href: "/#esplora", label: "Tutte le pagine" },
-];
-
 export const NAV_SERVICE_PATHS = ["/mcp", "/supporto", "/supporter", "/privacy", "/termini"] as const;
 
 /** A site-map entry: `parent` names the menu page a nested link sits under. */

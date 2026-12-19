@@ -31,7 +31,8 @@ test("the home has one visible semantic title and keeps data exploration accessi
   ]);
 
   assert.equal(page.match(/<h1\b/g)?.length, 1);
-  assert.match(page, /<h1 className=\{styles\.pageTitle\}>Dove vanno[\s\S]*?i nostri soldi\?[\s\S]*?<\/h1>/);
+  const title = page.match(/<h1 className=\{styles\.pageTitle\}>([\s\S]*?)<\/h1>/)?.[1];
+  assert.equal(title?.replace(/<\/?span\b[^>]*>/g, ""), "Dove vanno i nostri soldi?");
   assert.match(css, /\.pageTitle \{[\s\S]*?font-family: var\(--font-heading\);/);
   assert.doesNotMatch(css, /\.pageTitle \{[\s\S]*?clip-path: inset\(50%\);/);
   assert.match(css, /\.hub \{/);
@@ -325,8 +326,8 @@ test("footer: touch targets reach 44px and social glyphs align with the text edg
   const css = await source("../src/app/globals.css");
   const coarse = css.match(/@media \(pointer: coarse\), \(max-width: 620px\) \{[\s\S]*?\n\}/)[0];
   assert.match(coarse, /\.footer-actions a::after[^{]*\{[^}]*inset: 0 -9px;/);
-  assert.match(css, /\.footer-social ul \{[^}]*margin-inline-end: -12\.5px;/);
-  assert.match(css, /@media \(max-width: 900px\) \{[^@]*\.footer-social ul \{ margin-inline: -12\.5px 0; \}/);
+  // Social links now start at the left text edge on desktop and mobile.
+  assert.match(css, /\.footer-social ul \{[^}]*margin-inline-start: -12\.5px;/);
 });
 
 test("home cards share one label style and one footer link style", async () => {

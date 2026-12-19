@@ -204,10 +204,89 @@ try {
     });
   }
 
-  for (const width of [390, 768, 1100, 1280, 1440, 1600, 1920]) await runScenario(browser, {
+  await runScenario(browser, {
+    label: 'Spesa in home per un anno precedente', pathname: '/?anno=2020&comuni=2025', width: 390, suite: 'navigation',
+    validate: async (page) => {
+      const figure = '[data-home-editorial] > header figure';
+      const sections = 'nav[aria-label="Accesso rapido alle sezioni"]';
+      assert.ok(await page.$(`${sections} a[href="/territori"]`), 'Accesso ai territori assente');
+      assert.ok(await page.$(`${sections} a[href="/studi"]`), 'Accesso agli studi assente');
+      const shares = await page.$$eval(`${figure} li`, (rows) => rows.map((row) =>
+        Number(row.textContent.match(/(\d+,\d+)%/)?.[1].replace(',', '.'))));
+      assert.equal(shares[0], 44, 'La prima quota deve riferirsi al 2020');
+      assert.ok(Math.abs(shares.reduce((sum, share) => sum + share, 0) - 100) <= 0.25,
+        'Le cinque quote arrotondate devono coprire tutta la spesa');
+      assert.ok(await page.$(`${figure} a[href^="https://"]`), 'Fonte del grafico assente');
+      const href = await page.$eval('[data-home-editorial] > header a[href^="/spese/panoramica"]', (a) => a.href);
+      const params = new URL(href).searchParams;
+      assert.equal(params.get('anno'), '2020');
+      assert.equal(params.get('comuni'), '2025');
+      assert.ok(await page.$(`${figure} a[href="/spese/sanita?anno=2020"]`), 'La sanità deve conservare il periodo');
+      const years = 'nav[aria-label="Anno della spesa pubblica (Eurostat COFOG)"]';
+      await page.click(`${years} a[href*="anno=2024"]`);
+      await page.waitForFunction((selector) => document.querySelector(selector)?.textContent.includes('42,2%'), {}, figure);
+      assert.equal(new URL(page.url()).searchParams.get('comuni'), '2025');
+      assert.ok(await page.$(`${figure} a[href="/spese/sanita?anno=2024"]`));
+      await assertFits(page);
+    },
+  });
+
+  for (const width of [320, 390, 679, 680, 768, 1100, 1280, 1440, 1600, 1920]) await runScenario(browser, {
     label: `Home editoriale ${width}px`, pathname: '/', width, suite: 'navigation',
     validate: async (page) => {
       await assertFits(page);
+      const sections = 'nav[aria-label="Accesso rapido alle sezioni"]';
+      const paths = ['/', '/spese', '/imprese', '/istruzione', '/economia', '/territori', '/istituzioni', '/fonti', '/studi'];
+      assert.deepEqual(await page.$$eval(`${sections} a`, (links) => links.map((a) => a.pathname)), paths);
+      const first = `${sections} a:first-child`;
+      if (width < 680) {
+        await page.focus(first);
+        for (const path of paths.slice(1)) {
+          await page.keyboard.press('Tab');
+          await page.waitForFunction((href) => {
+            const link = document.activeElement;
+            if (link.pathname !== href) return false;
+            const box = link.getBoundingClientRect();
+            const rail = link.parentElement.getBoundingClientRect();
+            return box.left >= rail.left - 1 && box.right <= rail.right + 1;
+          }, { timeout: 2000 }, path);
+        }
+        await page.keyboard.press('Tab');
+        assert.ok(await page.$(`${sections} button:focus`));
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('#quick-sections:modal');
+        const picker = '#quick-sections';
+        const visibleGrid = () => page.$$eval(`${picker} a:not([aria-current])`, (links) => {
+          const bounds = links[0].closest('dialog').getBoundingClientRect();
+          const visible = links.filter((link) => {
+            const box = link.getBoundingClientRect();
+            return box.left >= bounds.left && box.right <= bounds.right;
+          });
+          const boxes = visible.map((link) => link.getBoundingClientRect());
+          return {
+            paths: visible.map((link) => link.pathname),
+            columns: new Set(boxes.map((box) => box.left)).size,
+            rows: new Set(boxes.map((box) => box.top)).size,
+          };
+        });
+        assert.ok(await page.$(`${picker} a[aria-current="page"][href="/"]`));
+        const firstGrid = { paths: paths.slice(1, 5), columns: 2, rows: 2 };
+        assert.deepEqual(await visibleGrid(), firstGrid);
+        await page.click(`${picker} button[aria-label="Sezioni successive"]`);
+        await page.waitForSelector(`${picker} button[aria-label="Sezioni precedenti"][aria-disabled="false"]`);
+        assert.deepEqual(await visibleGrid(), { paths: paths.slice(5), columns: 2, rows: 2 });
+        await page.keyboard.press('Escape');
+        await page.waitForSelector(`${sections} button:focus`);
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('#quick-sections:modal');
+        assert.deepEqual(await visibleGrid(), firstGrid);
+        await page.keyboard.press('Escape');
+        await page.waitForSelector(`${sections} button:focus`);
+        await page.focus(first);
+      } else {
+        assert.ok(await page.$eval(first, (link) => link.parentElement.scrollWidth <= link.parentElement.clientWidth),
+          'Tutte le sezioni devono essere visibili senza scorrere la barra');
+      }
       assert.equal(await page.$('.desktop-sidebar'), null);
       assert.equal(await page.$('nav[aria-label="Argomenti della home"]'), null, 'Nessun indice intermedio');
       assert.equal(await page.$('.footer-sitemap'), null, 'Nessuna directory duplicata nel footer');
@@ -217,6 +296,16 @@ try {
         return [strip?.hasAttribute('data-home-studies'), strip?.nextElementSibling?.id];
       }), [true, 'analisi']);
       assert.equal(await page.$$eval('#analisi > section', (sections) => sections.length), 5);
+      const topics = await page.$$('#analisi > section > details > summary');
+      assert.equal(topics.length, 5, 'Le anteprime delle analisi si aprono su richiesta');
+      for (const topic of topics) {
+        assert.equal(await topic.evaluate((summary) => summary.parentElement.open), false);
+        await topic.focus();
+        await page.keyboard.press('Enter');
+        assert.ok(await topic.evaluate((summary) => summary.parentElement.querySelector('a').offsetHeight > 0));
+        await assertFits(page);
+        await page.keyboard.press('Enter');
+      }
       for (const href of ['/spese/panoramica', '/imprese', '/controlli']) {
         assert.ok(await page.$(`#analisi a[href="${href}"]`), `Accesso diretto assente: ${href}`);
       }
@@ -226,6 +315,21 @@ try {
         catch { return false; }
       })), false);
       assert.ok(await page.$('#esplora input[type="search"]'), 'Filtro della directory disponibile dopo le analisi');
+      const browse = '#esplora nav > details';
+      assert.ok(await page.$(browse + ':not([open])'), 'Indice completo chiuso in partenza');
+      const newsletterGap = await page.$eval(browse, (index) => {
+        const newsletter = document.querySelector('.footer-support-action');
+        return newsletter.getBoundingClientRect().top - index.getBoundingClientRect().bottom;
+      });
+      assert.ok(newsletterGap >= 0 && newsletterGap <= 32, `Distanza indice–newsletter: ${newsletterGap}px`);
+      await page.type('#esplora input[type="search"]', 'superbollo');
+      await page.waitForSelector('#esplora a[href="/simulatori/superbollo"]', { visible: true });
+      await page.click('#esplora button');
+      await page.waitForSelector(browse + ':not([open])');
+      await page.focus(browse + ' > summary');
+      await page.keyboard.press('Enter');
+      await page.waitForSelector(browse + '[open] summary h3', { visible: true });
+      await page.keyboard.press('Enter');
       const directoryHrefs = await page.$$eval('#esplora a', (links) => links.map((link) => link.getAttribute('href')));
       for (const group of FOOTER_SITEMAP_GROUPS) for (const link of group.links) {
         assert.ok(directoryHrefs.includes(link.href), `Mappa del sito incompleta: ${link.href}`);
@@ -249,6 +353,7 @@ try {
       const tabsBefore = (await browser.pages()).length;
       const anchors = await headerAnchors(page);
       assert.equal(await page.$('.site-header a[href="/mcp"]'), null);
+      await page.click('#spesa-pubblica summary');
       await page.click('#spesa-pubblica a[href="/spese/panoramica"]');
       await page.waitForFunction(() => location.pathname === '/spese/panoramica');
       await page.waitForSelector('[data-region-map="true"]');

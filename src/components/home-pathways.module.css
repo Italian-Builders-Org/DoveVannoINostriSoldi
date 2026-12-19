@@ -1,17 +1,18 @@
 .pathways { scroll-margin-top: calc(var(--site-header-height) + 16px); min-width: 0; border-top: 1px solid var(--color-neutral-300); }
-.feature { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: start; gap: clamp(28px, 4vw, 64px); padding-block: 48px; border-bottom: 1px solid var(--color-neutral-300); scroll-margin-top: calc(var(--site-header-height) + 16px); }
-/* Top-aligned copy: a centred column left 150px+ of dead space above the
-   heading next to tall previews. */
-.copy { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; min-width: 0; padding-top: 8px; }
-.copy h2 { margin: 0; font-size: var(--text-3xl); line-height: 1.15; font-weight: 500; letter-spacing: -.025em; text-wrap: balance; }
+.topic { border-bottom: 1px solid var(--color-divider); scroll-margin-top: calc(var(--site-header-height) + 16px); }
+.topic summary { display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding-block: 12px; }
+.topic h2 { margin: 0; font-size: var(--text-xl); font-weight: 600; letter-spacing: -.025em; }
+.feature { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: start; gap: clamp(28px, 4vw, 64px); padding-block: 8px 28px; }
+.copy { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; min-width: 0; }
 .copy p { margin: 0; max-width: 43ch; font-size: var(--text-lg); line-height: 1.65; color: var(--color-neutral-700); }
-/* Section links are secondary: the home has one red action, «Chiedi ai dati». */
-.primaryLink { display: inline-flex; align-items: center; justify-content: space-between; gap: 18px; padding: 12px 17px; min-height: 48px; border: 1px solid var(--color-text); background: var(--color-raised); color: var(--color-text); text-decoration: none; font-size: var(--text-md); font-weight: 600; transition: transform var(--press-duration) var(--ease-out), background-color 140ms ease; }
+/* Section links are secondary: the home has one red action, «Esplora la spesa». */
+.primaryLink { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; color: var(--color-text); text-decoration: none; font-size: var(--text-lg); font-weight: 600; transition: transform var(--press-duration) var(--ease-out); }
 .primaryLink:active { transform: scale(var(--press-scale)); }
 /* Secondary destinations read as links (underlined), not as captions. */
 .related { display: flex; flex-wrap: wrap; column-gap: 20px; }
 .related a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text); font-size: var(--text-md); text-decoration: underline; text-decoration-color: var(--color-neutral-400); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color 140ms ease, color 140ms ease; }
-.preview { padding: 24px; border: 1px solid var(--color-neutral-300); background: var(--color-raised); min-width: 0; }
+.preview { min-width: 0; }
+.preview > figure { border: 0; padding-inline: 0; background: transparent; }
 .previewHeader { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 12px; padding-bottom: 16px; font-size: var(--text-sm); font-weight: 500; color: var(--color-neutral-600); }
 /* One card label style: the grey caption, whether it is a heading or not. */
 .previewHeader h3 { margin: 0; font: inherit; color: inherit; }
@@ -37,28 +38,25 @@
 .territoryFacts p { font-size: var(--text-sm); color: var(--color-neutral-600); line-height: 1.6; margin: 4px 0 0; }
 .institutionLinks { display: grid; margin-top: 20px; }
 .institutionLinks a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 44px; gap: 12px; padding-block: 12px; border-top: 1px solid var(--color-neutral-300); color: var(--color-text); text-decoration: none; font-size: var(--text-md); font-weight: 600; }
-.atlasPreview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.atlasPreview .preview { display: flex; flex-direction: column; padding: 20px; }
+.atlasPreview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.atlasPreview .preview { display: flex; flex-direction: column; }
 .atlasPreview .source { margin-top: auto; padding-top: 16px; border-top: 0; }
 .atlasPreview .bars { margin-bottom: 20px; }
 .previewLink { display: inline-flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--color-neutral-300); font-size: var(--text-md); font-weight: 600; color: var(--color-accent-700); text-decoration: none; }
-.analysisFeature > section { grid-column: auto; }
-.primaryLink [data-link-arrow] { flex: none; width: 18px; height: 18px; }
+.primaryLink [data-link-arrow] { flex: none; order: -1; width: 40px; height: 40px; padding: 10px; border-radius: 50%; background: var(--color-surface); }
 @media (hover: hover) and (pointer: fine) {
-  .primaryLink:hover { background: var(--color-neutral-100); }
+  .primaryLink:hover [data-link-arrow] { background: var(--color-neutral-200); }
   .related a:hover { color: var(--color-accent-700); text-decoration-color: currentColor; }
   .institutionLinks a:hover { color: var(--color-accent-700); text-decoration: underline; }
   .previewLink:hover { text-decoration: underline; }
 }
 @media (max-width: 900px) {
-  .feature { grid-template-columns: 1fr; gap: 24px; padding-block: 36px; }
+  .feature { grid-template-columns: 1fr; gap: 24px; }
   .copy p { max-width: 64ch; }
-  .copy h2 { font-size: var(--text-3xl); }
 }
 @media (max-width: 620px) {
-  .feature { padding-block: 32px; }
+  .topic summary { min-height: 56px; }
   .copy { gap: 16px; }
-  .copy h2 { font-size: var(--text-3xl); }
   .copy p { font-size: var(--text-lg); }
   .primaryLink { max-width: 100%; }
   /* Phones: a compact list of 44px rows with a chevron (same rows as the
@@ -66,7 +64,6 @@
   .related { flex-direction: column; align-self: stretch; border-bottom: 1px solid var(--color-neutral-300); }
   .related a { justify-content: space-between; gap: 12px; border-top: 1px solid var(--color-neutral-300); text-decoration: none; }
   .related a::after { content: ""; flex: none; width: 16px; height: 16px; background-color: var(--color-neutral-600); -webkit-mask: var(--glyph-chevron-right) center / contain no-repeat; mask: var(--glyph-chevron-right) center / contain no-repeat; }
-  .preview { padding: 20px; }
   .italy { height: 190px; }
   .territoryBody { gap: 12px; }
 }

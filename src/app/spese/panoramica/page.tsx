@@ -184,7 +184,7 @@ export default async function SpendingOverviewPage({
           </section>
 
         </div>
-        <aside className={styles.stateSummary} aria-labelledby="state-budget-title">
+        <aside className={`panel ${styles.stateSummary}`} aria-labelledby="state-budget-title">
           <div>
             <h3 id="state-budget-title">Bilancio dello Stato · {funnel.state.year}</h3>
             <p className={styles.note}>Stanziamenti della Legge di Bilancio.</p>

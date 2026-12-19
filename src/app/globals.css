@@ -229,11 +229,19 @@ nav li a { text-decoration: none; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.header-search input { padding-right: 46px; background: transparent; border: 0; border-bottom: 1px solid var(--color-neutral-400); }
+.header-search input {
+  padding-inline: 52px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--color-neutral-400);
+  background: var(--color-bg);
+  font-size: var(--text-md);
+}
+.header-search input:focus { background: var(--color-raised); }
 .header-search button {
   position: absolute;
   top: 0;
-  right: 0;
+  left: 2px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
   width: 44px;
@@ -244,7 +252,15 @@ nav li a { text-decoration: none; }
   background: transparent;
   cursor: pointer;
 }
-
+.header-search button svg {
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--color-selected-bg);
+  color: var(--color-selected-text);
+}
+.header-search button:focus-visible { outline-offset: -2px; }
 .header-search-dropdown {
   position: absolute;
   inset-inline: 0;
@@ -978,30 +994,31 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   color: var(--color-neutral-700);
   font-size: var(--text-xs);
 }
-.footer-top { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); gap: 24px; align-items: center; }
+.footer-top { display: grid; gap: 16px; }
 .footer-support { min-width: 0; }
 .footer-support-action {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  width: 100%;
-  padding: var(--space-4);
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-md);
-  background: var(--color-raised);
-  color: var(--color-text);
-  transition: transform var(--press-duration) var(--ease-out), background-color 140ms ease, border-color 140ms ease;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 24px 28px;
+  color: var(--color-announcement-text);
+  background: var(--color-announcement-bg);
 }
-.footer-support-action > svg { flex: none; margin-top: 2px; }
-.footer-support-copy { display: grid; gap: 4px; min-width: 0; }
-.footer-support-copy strong { color: var(--color-text); font-size: var(--text-md); font-weight: 600; }
-.footer-support-copy > span { color: var(--color-neutral-600); }
-.footer-support-copy .footer-support-label { display: flex; align-items: center; gap: 5px; margin-top: 6px; color: var(--color-text); font-weight: 600; }
-.footer-directory { display: grid; justify-items: end; gap: 8px; min-width: 0; }
-/* Optical alignment: each 44px button centres a 19px glyph, 12.5px of
-   padding per side. The row is pulled out by that much so the glyphs, not the
-   invisible button boxes, line up with the text links below. */
-.footer-social ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; margin-inline-end: -12.5px; padding: 0; list-style: none; }
+.footer-support-action > svg {
+  width: 52px;
+  height: 52px;
+  padding: 13px;
+  color: var(--color-announcement-bg);
+  background: var(--color-announcement-text);
+  border-radius: 50%;
+}
+.footer-support-copy { display: grid; gap: 4px; font-size: var(--text-md); line-height: 1.5; }
+.footer-support-copy strong { font-size: var(--text-2xl); font-weight: 600; line-height: 1.25; }
+.footer-support-label { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-lg); font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
+.footer-directory { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+/* Align the first 19px glyph inside its 44px target with the footer text. */
+.footer-social ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; margin-inline-start: -12.5px; padding: 0; list-style: none; }
 /* Contacts and social channels share one row; a hairline separates the two groups. */
 .footer-social-divider { align-self: center; width: 1px; height: 20px; margin-inline: 4px; background: var(--color-neutral-300); }
 .footer-social .footer-link {
@@ -1032,9 +1049,14 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 .footer-backer > span { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; }
 @media (max-width: 900px) {
   .footer-top { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .footer-directory { justify-items: start; }
+  .footer-directory { flex-direction: column; align-items: flex-start; }
   .footer-actions { justify-content: flex-start; }
-  .footer-social ul { margin-inline: -12.5px 0; }
+  .footer-support-action { grid-template-columns: auto minmax(0, 1fr); padding: 20px; gap: 12px; }
+  .footer-support-action > svg { width: 40px; height: 40px; padding: 10px; }
+  .footer-support-copy { display: contents; }
+  .footer-support-copy strong { font-size: var(--text-xl); }
+  .footer-support-copy > span, .footer-support-label { grid-column: 1 / -1; }
+  .footer-support-label { font-size: var(--text-md); }
 }
 /* Seven service links: a 4+3 grid keeps the rows even instead of leaving
    one word alone on the second line. */
@@ -1054,17 +1076,16 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 
 /* Hover is a pointer affordance: on touch screens it would stick after a tap. */
 @media (hover: hover) and (pointer: fine) {
-  .header-search button:hover { color: var(--color-accent-700); }
+  .header-search button:hover svg { background: var(--color-accent-700); color: var(--color-raised); }
   .navigation-tools a:hover { background: var(--color-neutral-100); color: var(--color-text); }
   .nav-item > a:hover, .nav-item-toggle:hover, .nav-submenu a:hover { color: var(--color-text); background: var(--color-neutral-200); }
-  .site-footer .footer-support-action:hover { color: var(--color-text); background: var(--color-neutral-100); border-color: var(--color-neutral-400); }
+  .footer-support-action:hover .footer-support-label { text-decoration-thickness: 2px; }
   .footer-social .footer-link:hover { color: var(--color-text); background: var(--color-neutral-200); }
   .footer-actions a:hover { color: var(--color-text); }
   .footer-disclaimer a:hover { color: var(--color-text); }
   .footer-makers a:hover, .footer-backer a:hover { color: var(--color-text); }
 }
 /* Pressable chrome answers the press itself; reduced motion sets the scale to 1. */
-.footer-support-action:active,
 .footer-social .footer-link:active { transform: scale(var(--press-scale)); }
 
 /* ── shared building blocks ─────────────────────────────────────────────── */
@@ -1266,10 +1287,21 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   .brand-text strong { font-size: var(--text-2xl); }
   .header-search-root { position: static; width: 44px; min-width: 44px; flex: none; }
   .header-search-root .header-search-trigger { display: inline-flex; }
-  .header-search { display: none; position: absolute; inset: calc(100% + 8px) var(--gutter) auto; z-index: 40; width: auto; padding: 12px; border: 1px solid var(--color-neutral-300); border-radius: 10px; background: var(--color-raised); box-shadow: var(--shadow-md); }
+  .header-search {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    z-index: 40;
+    width: auto;
+    padding: 8px var(--gutter);
+    background: var(--color-raised);
+    box-shadow: var(--shadow-md);
+  }
   .header-search-root[data-expanded="true"] .header-search { display: block; }
-  .header-search button { top: 12px; right: 12px; }
-  .header-search-dropdown { top: calc(100% + 4px); max-height: min(55dvh, 440px); border-radius: 10px; }
+  .header-search input { min-height: 48px; font-size: var(--text-lg); }
+  .header-search button { top: 10px; left: calc(var(--gutter) + 2px); }
+  .header-search-dropdown { top: 100%; max-height: min(55dvh, 440px); border: 0; }
+  .header-search-option, .header-search-group-label, .header-search-empty, .header-search-all { padding-inline: var(--gutter); }
 }
 
 @media (max-width: 900px) {

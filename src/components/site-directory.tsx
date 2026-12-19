@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { FOOTER_SITEMAP_GROUPS, siteMapLinkLabel } from "@/lib/site-navigation";
 import { MOBILITA_MAP_PATH } from "@/lib/site";
 import { filterDirectory } from "@/lib/frontend-exploration";
+import { Icon } from "@/components/icons";
 import styles from "./site-directory.module.css";
 
 const maps = { title: "Mappe", links: [
@@ -53,6 +54,7 @@ function DirectoryGroup({ group, initiallyOpen }: Readonly<{
 export function SiteDirectory({ showMaps = false }: Readonly<{ showMaps?: boolean }>) {
   const [query, setQuery] = useState("");
   const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const pathname = usePathname();
   const hash = useSyncExternalStore(subscribeHash, getHash, getServerHash);
   const hashTargetsMaps = pathname === "/" && hash === "#maps-title";
@@ -71,11 +73,15 @@ export function SiteDirectory({ showMaps = false }: Readonly<{ showMaps?: boolea
 
   return <nav className={styles.directory} aria-label="Mappa dei dati">
     <div className={styles.filter} role="search" aria-label="Filtra la mappa dei dati">
-      <label htmlFor={inputId}>Filtra le pagine per argomento</label>
+      <label className="sr-only" htmlFor={inputId}>Filtra le pagine per argomento</label>
       <div className={styles.filterRow}>
-        <input id={inputId} type="search" value={query} maxLength={120} autoComplete="off"
-          placeholder="es. sanità, pensioni, comuni" onChange={(event) => setQuery(event.target.value)} />
-        {query ? <button type="button" onClick={() => setQuery("")}>Cancella filtro</button> : null}
+        <Icon name="search" size={20} />
+        <input ref={inputRef} id={inputId} type="search" value={query} maxLength={120} autoComplete="off"
+          placeholder="Cerca per argomento" onChange={(event) => setQuery(event.target.value)} />
+        {query ? <button type="button" aria-label="Cancella filtro" onClick={() => {
+          setQuery("");
+          inputRef.current?.focus();
+        }}><Icon name="close" size={18} /></button> : null}
       </div>
       <p className={styles.resultCount} role="status">{filtering ? `${count} ${count === 1 ? "pagina trovata" : "pagine trovate"}` : `${count} pagine disponibili`}</p>
     </div>

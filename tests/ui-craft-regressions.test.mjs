@@ -326,8 +326,8 @@ test("footer: touch targets reach 44px and social glyphs align with the text edg
   const css = await source("../src/app/globals.css");
   const coarse = css.match(/@media \(pointer: coarse\), \(max-width: 620px\) \{[\s\S]*?\n\}/)[0];
   assert.match(coarse, /\.footer-actions a::after[^{]*\{[^}]*inset: 0 -9px;/);
-  assert.match(css, /\.footer-social ul \{[^}]*margin-inline-end: -12\.5px;/);
-  assert.match(css, /@media \(max-width: 900px\) \{[^@]*\.footer-social ul \{ margin-inline: -12\.5px 0; \}/);
+  // Social links now start at the left text edge on desktop and mobile.
+  assert.match(css, /\.footer-social ul \{[^}]*margin-inline-start: -12\.5px;/);
 });
 
 test("home cards share one label style and one footer link style", async () => {

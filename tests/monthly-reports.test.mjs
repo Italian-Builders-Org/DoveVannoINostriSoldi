@@ -82,9 +82,10 @@ test("report:new rifiuta mesi e cutoff non semantici", () => {
 test("il generatore congela i fatti, le due figure e le venti regioni", () => {
   const companies = structuredClone(companySnapshot);
   const draft = buildMonthlyReportDraft({
-    // Mese novembre: lo stock BdI a ottobre e lo stock imprese a luglio restano
-    // periodi completi precedenti; il cutoff copre retrievedAt del debito.
-    month: "2026-11", cutoff: "2026-12-19",
+    // Mese dicembre: lo stock BdI a ottobre e lo stock imprese a luglio restano
+    // periodi completi precedenti, i pagamenti dei Comuni arrivano a dicembre;
+    // il cutoff copre retrievedAt del debito e dei Comuni.
+    month: "2026-12", cutoff: "2026-12-19",
     snapshots: { companies, debt: structuredClone(debtSnapshot), municipal: structuredClone(municipalSnapshot) },
     provenance,
   });

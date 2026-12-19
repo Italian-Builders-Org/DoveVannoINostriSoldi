@@ -5,11 +5,11 @@
   "unit": "EUR",
   "accountingBasis": "cash",
   "year": 2025,
-  "generatedAt": "2026-09-17T13:14:46+00:00",
+  "generatedAt": "2026-12-19T13:45:35+00:00",
   "latestMonth": 12,
   "latestMonthLabel": "Dicembre",
-  "totalCollected": 115927531298.77,
-  "receiptsWithPopulation": 115900101127.45,
+  "totalCollected": 115927588036.08,
+  "receiptsWithPopulation": 115900157864.76,
   "populationCovered": 58963455,
   "nationalPerCapita": 1965.63,
   "coverage": {
@@ -20,8 +20,8 @@
     "withRegion": 7892,
     "withoutRegion": 4,
     "receiptsWithoutRegion": 55469650.19,
-    "movementRows": 4290057,
-    "includedMovementRows": 3698256,
+    "movementRows": 4290801,
+    "includedMovementRows": 3698745,
     "malformedRows": 0,
     "withPopulation": 7893,
     "withoutPopulation": 3
@@ -96,8 +96,8 @@
     {
       "month": 12,
       "label": "Dicembre",
-      "flow": 19890779514.26,
-      "cumulative": 115927531298.77
+      "flow": 19890836251.57,
+      "cumulative": 115927588036.08
     }
   ],
   "regions": [
@@ -121,8 +121,8 @@
     },
     {
       "region": "Sicilia",
-      "value": 10165254800.61,
-      "perCapitaValue": 10165254800.61,
+      "value": 10165259327.08,
+      "perCapitaValue": 10165259327.08,
       "population": 4797359,
       "perCapita": 2118.93,
       "municipalities": 391,
@@ -157,8 +157,8 @@
     },
     {
       "region": "Piemonte",
-      "value": 7288717737.11,
-      "perCapitaValue": 7287418851.1,
+      "value": 7288717508.51,
+      "perCapitaValue": 7287418622.5,
       "population": 4251354,
       "perCapita": 1714.14,
       "municipalities": 1180,
@@ -193,10 +193,10 @@
     },
     {
       "region": "Sardegna",
-      "value": 4071381147.73,
-      "perCapitaValue": 4065107628.62,
+      "value": 4071433587.17,
+      "perCapitaValue": 4065160068.06,
       "population": 1568210,
-      "perCapita": 2592.2,
+      "perCapita": 2592.23,
       "municipalities": 377,
       "municipalitiesWithPopulation": 376
     },
@@ -286,37 +286,37 @@
     {
       "code": "1",
       "label": "Entrate correnti di natura tributaria, contributiva e perequativa",
-      "value": 42278484806.18
+      "value": 42279551501.53
     },
     {
       "code": "4",
       "label": "Entrate in conto capitale",
-      "value": 19418530260.47
+      "value": 19420130454.65
     },
     {
       "code": "9",
       "label": "Entrate per conto terzi e partite di giro",
-      "value": 18085033863.76
+      "value": 18086084603.29
     },
     {
       "code": "3",
       "label": "Entrate extratributarie",
-      "value": 15270357570.72
+      "value": 15273044713.57
     },
     {
       "code": "2",
       "label": "Trasferimenti correnti",
-      "value": 15125884382.26
+      "value": 15128943358.88
     },
     {
       "code": "7",
       "label": "Anticipazioni da istituto tesoriere/cassiere",
-      "value": 2851149927.01
+      "value": 2856736583.93
     },
     {
       "code": "6",
       "label": "Accensione prestiti",
-      "value": 1885072533.54
+      "value": 1885129859.67
     },
     {
       "code": "5",
@@ -326,7 +326,7 @@
     {
       "code": "0",
       "label": "Incassi da regolarizzare",
-      "value": 71805850.69
+      "value": 56754856.42
     }
   ],
   "source": {
@@ -334,19 +334,19 @@
     "siopeMovementsUrl": "https://www.siope.it/documenti/siope2/open/last/SIOPE_ENTRATE.2025.zip",
     "siopeRegistryUrl": "https://www.siope.it/documenti/siope2/open/last/SIOPE_ANAGRAFICHE.zip",
     "ipaUrl": "https://indicepa.gov.it/ipa-dati/dataset/502ff370-1b2c-4310-94c7-f39ceb7500e3/resource/3ed63523-ff9c-41f6-a6fe-980f3d9e501f/download/amministrazioni.txt",
-    "observedAt": "2026-09-17T13:14:46+00:00",
-    "siopeMovementsLastModified": "Thu, 10 Sep 2026 18:51:59 GMT",
-    "siopeMovementsEtag": "\"2607f65-65b257671424f\"",
-    "siopeMovementsSha256": "d53a25b51b9fa115834f2d4e28de1fa5f6948ed3793af70e8c34ef93071dafd3",
-    "siopeRegistryLastModified": "Thu, 10 Sep 2026 18:51:59 GMT",
-    "siopeRegistryEtag": "\"d25b5-65b25766cf8a9\"",
-    "siopeRegistrySha256": "4a777ae31b37040883603a84ba23386b2916c78f2b335b8d319dab035cb3bb43",
-    "ipaLastModified": "Thu, 10 Sep 2026 03:18:39 GMT",
-    "ipaEtag": "\"1789010319.5838697-8581006-185014459\"",
-    "ipaSha256": "77a09cc5497925eed96f3ca93c629b6721a3dc2b939aa2f6802545e03a2d7afb",
+    "observedAt": "2026-12-19T13:45:35+00:00",
+    "siopeMovementsLastModified": "Sat, 19 Dec 2026 09:45:11 GMT",
+    "siopeMovementsEtag": "\"24e308a-662f97b1125f0\"",
+    "siopeMovementsSha256": "89c635a564fd9de59aa24b7d84c5030ee8f4bdd7a88355f6a0ea44b38bb0766f",
+    "siopeRegistryLastModified": "Sat, 19 Dec 2026 09:45:11 GMT",
+    "siopeRegistryEtag": "\"d24a8-662f97b0c8658\"",
+    "siopeRegistrySha256": "ac7414515c169b1b757e8235f1fcd25490af60d10b6b3e9d266c29ce0bb62b1f",
+    "ipaLastModified": "Sat, 19 Dec 2026 04:16:27 GMT",
+    "ipaEtag": "\"1797653787.598699-8604160-185014459\"",
+    "ipaSha256": "a50e34aa6864a04f6e98e76ed657871d89c20219e1273682482ed2fd2516d6cd",
     "publicationDate": null,
-    "acquisitionDate": "2026-09-17T13:14:46+00:00",
-    "checkedAt": "2026-09-17T13:14:58+00:00",
+    "acquisitionDate": "2026-12-19T13:45:35+00:00",
+    "checkedAt": "2026-12-19T13:46:12+00:00",
     "license": "not-declared"
   },
   "methodology": {
@@ -355,7 +355,7 @@
     "territorialJoin": "codice fiscale SIOPE → Regione della sede legale in IPA; Provincia pubblicata nell'anagrafica enti SIOPE; codice IPA univoco sullo stesso codice fiscale",
     "populationSource": "popolazione riportata nell'anagrafica enti SIOPE",
     "populationReference": "data di riferimento non dichiarata dalla fonte",
-    "populationSourceLastModified": "Thu, 10 Sep 2026 18:51:59 GMT",
+    "populationSourceLastModified": "Sat, 19 Dec 2026 09:45:11 GMT",
     "perCapitaCoverage": "numeratore e denominatore includono soltanto i Comuni con popolazione valida",
     "warning": "Gli incassi non sono accertamenti né entrate di competenza. Il totale regionale riguarda i Comuni con sede nella regione, non tutta l'entrata pubblica originata nel territorio. Il periodo 2026 può essere parziale e non va confrontato con anni completi come trend omogeneo. Il pro capite usa la popolazione SIOPE senza data di riferimento dichiarata. Entrate e uscite restano distinte: non si calcolano saldo di cassa, residuo fiscale o efficienza."
   }

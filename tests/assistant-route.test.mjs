@@ -108,7 +108,7 @@ test("assistant API returns the same verified national SIOPE value as the adapte
   assert.equal(payload.ok, true);
   assert.equal(payload.kind, "answer");
   assert.equal(payload.answer.dataset, "siope_comuni");
-  assert.equal(payload.answer.observation.value, 114197852372.52);
+  assert.equal(payload.answer.observation.value, 114197822863.15);
   assert.equal(payload.answer.observation.scope, "Italia");
   assert.ok(payload.answer.source.url.startsWith("https://"));
   assert.ok(payload.answer.caveats.length > 0);
@@ -150,7 +150,7 @@ test("assistant API preserves both years and source receipts in a comparison", a
   const payload = await response.json();
   assert.equal(payload.kind, "comparison");
   assert.deepEqual(payload.comparison.answers.map((answer) => answer.period.year), [2024, 2025]);
-  assert.equal(payload.comparison.answers[1].observation.value, 114197852372.52);
+  assert.equal(payload.comparison.answers[1].observation.value, 114197822863.15);
   assert.ok(payload.comparison.answers.every((answer) => answer.source.url.startsWith("https://")));
   assert.ok(Number.isFinite(payload.comparison.change.euro));
 });

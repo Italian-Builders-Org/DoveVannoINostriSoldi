@@ -262,7 +262,8 @@ try {
         assert.equal(await page.$('#quick-sections'), null, 'Nessun secondo elenco parziale di sezioni');
         await page.keyboard.press('Escape');
         await page.waitForSelector('#mobile-navigation', { hidden: true });
-        assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('mobile-menu-trigger')), true, 'Escape restituisce il focus al pulsante del menu');
+        // Focus goes back to the control that opened the menu, so a keyboard user stays where they were.
+        assert.ok(await page.$(`${sections} button:focus`), 'Escape restituisce il focus al pulsante che ha aperto il menu');
         await page.focus(first);
       } else {
         assert.ok(await page.$eval(first, (link) => link.parentElement.scrollWidth <= link.parentElement.clientWidth),

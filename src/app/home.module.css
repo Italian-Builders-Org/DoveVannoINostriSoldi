@@ -228,7 +228,9 @@
 }
 .examples summary { width: fit-content; padding-top: 12px; }
 .askExamples { margin: 8px 0 0; padding: 0; list-style: none; }
-.askExamples a { display: inline-flex; align-items: center; min-height: 36px; color: inherit; text-underline-offset: 4px; }
+/* Six questions: a wrapped one keeps its own breathing room, and the heading stays at the top of the open list. */
+.askExamples a { display: inline-flex; align-items: center; min-height: 36px; padding-block: 6px; line-height: 1.4; color: inherit; text-underline-offset: 4px; }
+.ask:has(.examples[open]) .askIntro { align-self: start; }
 
 .launches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 28px; border-bottom: 1px solid var(--color-neutral-300); }
 .indexLaunch {

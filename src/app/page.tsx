@@ -179,7 +179,7 @@ export default async function HomePage({
               years={[...funnel.pa.availableYears]}
               pathname="/"
               query={{ comuni: String(year) }}
-              recentLimit={4}
+              recentLimit={3}
               circular
               label="Anno della spesa pubblica (Eurostat COFOG)"
             />

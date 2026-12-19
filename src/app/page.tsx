@@ -129,18 +129,25 @@ function SpendingBreakdown({ pa, overview }: { pa: HomeItalyFunnel["pa"]; overvi
         <span>Spesa pubblica</span>
         <strong>{pa.year}</strong>
       </div>
-      <ul className={styles.legend} aria-label="Spesa pubblica per funzione">
-        {groups.map((group) => (
-          <li key={group.id}>
-            <Link prefetch={false} href={group.href ?? allCategories}>
-              <span aria-hidden="true" className={styles.swatch} style={{ background: group.color }} />
-              <span className={styles.category}>{group.label}</span>
-              <span className={styles.amount}>{billions(group.amountEuro)} mld €</span>
-              <strong>{percent(group.sharePercent)}</strong>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <div className={styles.categories}>
+        <fieldset className={styles.units}>
+          <legend className="sr-only">Unità della spesa per funzione</legend>
+          <label><input type="radio" name="unita" value="quote" defaultChecked /> Percentuali</label>
+          <label><input type="radio" name="unita" value="importi" /> Miliardi di euro</label>
+        </fieldset>
+        <ul className={styles.legend} aria-label="Spesa pubblica per funzione">
+          {groups.map((group) => (
+            <li key={group.id}>
+              <Link prefetch={false} href={group.href ?? allCategories}>
+                <span aria-hidden="true" className={styles.swatch} style={{ background: group.color }} />
+                <span className={styles.category}>{group.label}</span>
+                <span className={styles.amount}>{billions(group.amountEuro)} mld €</span>
+                <strong>{percent(group.sharePercent)}</strong>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
       <figcaption>
         <a className="link-external" href={pa.source.href} target="_blank" rel="noopener noreferrer">{pa.source.label}</a>
         {" · "}SEC 2010 · pubblicato il {longDate(pa.source.observedAt)}
@@ -181,18 +188,15 @@ export default async function HomePage({
               recentLimit={3}
               label="Anno della spesa pubblica (Eurostat COFOG)"
             />
-            <dl className={styles.metrics}>
-              <div>
-                <dt>Spesa pubblica sul PIL</dt>
-                <dd>{percent(funnel.pa.gdpSharePercent)}</dd>
-              </div>
-              {previous && difference !== undefined && (
-                <div>
-                  <dt>Rispetto al {previous.year}</dt>
-                  <dd>{difference > 0 ? "+" : ""}{billions(difference)} <span>mld €</span></dd>
-                </div>
-              )}
-            </dl>
+            <details className={styles.comparison}>
+              <summary>{previous ? `Confronto con il ${previous.year} e quota sul PIL` : "Quota sul PIL"}</summary>
+              <p>
+                {previous && difference !== undefined && (
+                  <>{difference > 0 ? "+" : ""}{billions(difference)} mld € rispetto al {previous.year}.{" "}</>
+                )}
+                Nel {paYear} la spesa pubblica è pari al {percent(funnel.pa.gdpSharePercent)} del PIL.
+              </p>
+            </details>
             <div className={styles.actions}>
               <Link prefetch={false} href={overview} className={styles.explore}>
                 <Icon name="arrow-right" size={24} /> Esplora la spesa

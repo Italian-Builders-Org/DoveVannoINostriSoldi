@@ -233,6 +233,15 @@ try {
       const currentTotal = await page.$eval(total, (amount) => amount.innerText);
       assert.notEqual(currentTotal, previousTotal);
       assert.equal(currentTotal, '1.109,15');
+      const values = () => page.$$eval(`${figure} li`, (rows) => rows.map((row) => row.innerText));
+      assert.ok((await values()).every((row) => row.includes('%') && !row.includes('mld €')));
+      await page.focus(`${figure} input[type="radio"]:checked`);
+      await page.keyboard.press('ArrowRight');
+      const amounts = await values();
+      assert.ok(amounts.every((row) => row.includes('mld €') && !row.includes('%')));
+      assert.match(amounts[0], /468,14 mld €/);
+      await page.keyboard.press('ArrowLeft');
+      assert.match((await values())[0], /42,2%/);
       assert.equal(new URL(page.url()).searchParams.get('comuni'), '2025');
       assert.ok(await page.$(`${figure} a[href="/spese/sanita?anno=2024"]`));
       await assertFits(page);

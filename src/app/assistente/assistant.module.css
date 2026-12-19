@@ -150,7 +150,19 @@
 .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
 .comparison .answer h3 { font-size: 16px; }
 
-.footer { display: flex; flex: none; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 12px max(28px, calc((100% - 720px) / 2)) 18px; color: var(--assistant-muted); font-size: 12px; }
+.footer {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  width: min(100%, var(--site-chrome-width));
+  margin-inline: auto;
+  padding: 12px max(28px, calc((min(100%, var(--site-chrome-width)) - 720px) / 2)) 18px;
+  color: var(--assistant-muted);
+  font-size: 12px;
+}
 .footer button { min-height: 44px; padding: 0; border: 0; color: inherit; background: transparent; font-size: inherit; text-decoration: underline; text-decoration-color: var(--color-neutral-400); text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .footer a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
 .infoPanel { position: absolute; z-index: 10; right: 28px; bottom: 65px; width: min(420px, calc(100% - 40px)); padding: 22px; border: 1px solid var(--assistant-stroke); border-radius: var(--assistant-radius-card); color: var(--assistant-ink); background: var(--assistant-panel); box-shadow: var(--shadow-md); }

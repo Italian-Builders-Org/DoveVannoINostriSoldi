@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Form from "next/form";
 import Link from "next/link";
 import { HorizontalScrollRegion } from "@/components/horizontal-scroll-region";
@@ -21,11 +21,12 @@ import {
 import { MefIrpefSwissBorderFlag, MefIrpefSwissBorderNote } from "@/components/mef-irpef-swiss-border-note";
 import styles from "./irpef.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/territori/irpef",
   title: "Redditi e imposta netta dichiarata per territorio",
   description:
     "Contribuenti, redditi, imposta netta dichiarata e addizionali MEF 2024 per Regione, Provincia e Comune.",
-};
+});
 
 const PAGE_SIZE = 50;
 

@@ -78,6 +78,7 @@ export function ExIlvaImmersiveShell({ byYear, observedYear }: { byYear: YearRow
 
   return (
     <main className={`${mobilitaStyles.immersivePage} ${immersiveStyles.page}`} data-immersive-page="ex-ilva">
+      <h1 className="sr-only">L&apos;ex Ilva nel tempo</h1>
       <ImmersiveBar
         map="ex-ilva"
         sourcesTitle="Legenda, impianti e limiti del modello"

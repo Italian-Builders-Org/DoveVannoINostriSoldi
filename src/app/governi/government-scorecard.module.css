@@ -1618,7 +1618,6 @@
 
 @media (max-width: 700px) {
   .page {
-    width: min(100% - 20px, 1180px);
     padding-top: 10px;
   }
 

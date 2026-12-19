@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { CompanyAtlasMap } from "@/components/company-atlas-map";
 import { EducationAtlasFilters } from "@/components/education-atlas-filters";
@@ -14,11 +14,12 @@ import {
 } from "@/lib/education-atlas";
 import styles from "./istruzione.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/istruzione",
   title: "Atlante Istruzione",
   description:
     "Studenti, percorsi e indirizzi della scuola secondaria di II grado: dati aggregati MIM, mappe regionali e trend osservati.",
-};
+});
 
 type SearchParams = Record<string, string | string[] | undefined>;
 

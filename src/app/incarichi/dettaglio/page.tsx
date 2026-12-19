@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import IntegratedDomainHub from "@/components/integrated-domain-hub";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/incarichi/dettaglio",
   title: "Incarichi, consulenze e personale · dati di dettaglio",
   description: "Incarichi nominativi, consulenze, personale, organi e confronti di esperienza.",
-};
+});
 
 export default function AppointmentsDetailPage() {
   return (

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import { compactEuro, exactEuro, integer, longDate } from "@/lib/format";
 import {
   pcmFinancialMetadata,
@@ -7,11 +7,12 @@ import {
 import { PcmMissionTreemap } from "./pcm-mission-treemap";
 import styles from "./palazzo-chigi.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/palazzo-chigi",
   title: "Spese di Palazzo Chigi, rendiconto 2024",
   description:
     "Soldi impegnati e pagati dalla Presidenza del Consiglio nel rendiconto ufficiale 2024, con fonte e numeri separati.",
-};
+});
 
 function euro(cents: number): number {
   return cents / 100;

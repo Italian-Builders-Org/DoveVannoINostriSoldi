@@ -20,7 +20,7 @@ test("GDP page wires the Eurostat hub under Economia without government attribut
   assert.match(docs, /PIL e conti nazionali · Eurostat/);
   const economy = PRIMARY_NAV.find((section) => section.href === "/economia");
   assert.ok(economy?.children?.some((entry) => entry.href === "/pil"));
-  assert.ok(SITE_MAP_GROUPS.some((group) => group.title === "Economia" && group.links.some((entry) => entry.href === "/pil")));
+  assert.ok(SITE_MAP_GROUPS.some((group) => group.title === "Economia e società" && group.links.some((entry) => entry.href === "/pil")));
   assert.ok(PUBLIC_INDEXABLE_PATHS.includes("/pil"));
   for (const query of ["pil", "prodotto interno lordo", "conti nazionali"]) {
     assert.ok(searchSiteDocuments(query).some((result) => result.href === "/pil"), query);

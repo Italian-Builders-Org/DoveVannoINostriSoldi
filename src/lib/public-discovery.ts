@@ -81,6 +81,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/parlamento",
   "/parlamentari",
   "/parlamento/indennita",
+  "/parlano-di-noi",
   "/documenti",
   "/politici",
   "/politici/europa",

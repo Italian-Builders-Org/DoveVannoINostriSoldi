@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import { logSafeErrorMessage } from "@/lib/data/openbdap-response";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -28,11 +28,12 @@ export const maxDuration = 15;
 
 const PAGE_DATA_BUDGET_MS = 8_000;
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/stato",
   title: "Spese dello Stato",
   description:
     "Pagamenti del Bilancio dello Stato da RGS/OpenBDAP, spiegati con grafici, date e fonti.",
-};
+});
 
 const ROME_DATETIME_FMT = new Intl.DateTimeFormat("it-IT", {
   dateStyle: "medium",

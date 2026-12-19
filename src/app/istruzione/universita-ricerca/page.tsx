@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { ChartDataTable } from "@/components/charts/chart-data-table";
 import { compactEuro, exactEuro, longDate } from "@/lib/format";
 import { getUniversityResearchView } from "@/lib/university-research";
 import styles from "./universita-ricerca.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/istruzione/universita-ricerca",
   title: "Università e Ricerca: stanziamenti dello Stato",
   description: "Dieci anni di stanziamenti di competenza per Università e Ricerca: due missioni RGS distinte, con serie annuali, fonti e valori in euro.",
-};
+});
 
 export default function UniversityResearchPage() {
   const view = getUniversityResearchView();

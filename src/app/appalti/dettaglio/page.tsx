@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import IntegratedDomainHub from "@/components/integrated-domain-hub";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/appalti/dettaglio",
   title: "Appalti e fornitori · dati di dettaglio",
   description: "Affidamenti, CIG, fornitori, rinnovi, Consip e concentrazione contrattuale.",
-};
+});
 
 export default function ProcurementDetailPage() {
   return (

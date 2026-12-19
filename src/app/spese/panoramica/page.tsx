@@ -1,5 +1,5 @@
 import { SpendingReadingGuide } from "@/components/spending-reading-guide";
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { HomeItalyCompositionChart, HomeItalyTrendChart } from "@/components/home-italy-charts";
@@ -32,10 +32,11 @@ import {
 } from "@/lib/siope-snapshot";
 import styles from "./panoramica.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/panoramica",
   title: "Spesa pubblica",
   description: "Spesa della pubblica amministrazione, pagamenti dei Comuni e confronti regionali, con fonti e anni di riferimento.",
-};
+});
 
 const COMPOSITION_FAMILIES: CompositionFamily[] = [
   "services",

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { compactEuro, longDate, percent } from "@/lib/format";
 import {
@@ -13,11 +13,12 @@ import styles from "./storico.module.css";
 export const revalidate = 21_600;
 export const maxDuration = 60;
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/sanita/storico",
   title: "Serie storica della spesa sanitaria",
   description:
     "Conto Economico nazionale del Servizio Sanitario Nazionale dal 2012 al 2024, per costi del personale, servizi e prestazioni di lavoro.",
-};
+});
 
 const metricOrder: SsnCceMetricId[] = [
   "productionCosts",

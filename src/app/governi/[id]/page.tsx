@@ -7,6 +7,7 @@ import {
   getGovernmentScorecardV6View,
   isGovernmentScorecardV6GovernmentId,
 } from "@/lib/government-scorecard-governments";
+import { mergePublicPageMetadata } from "@/lib/page-metadata";
 
 export const dynamicParams = false;
 
@@ -18,10 +19,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   if (!isGovernmentScorecardV6GovernmentId(id)) return {};
   const view = getGovernmentScorecardV6View(id);
-  return {
+  return mergePublicPageMetadata(`/governi/${id}`, {
     title: `${view.government.name} · Pagella politico-economica`,
     description: `Dati economici osservati e contesto documentato del ${view.government.name}.`,
-  };
+  });
 }
 
 export default async function GovernmentDetailPage({ params }: { params: Promise<{ id: string }> }) {

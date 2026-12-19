@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import styles from "../legal-page.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/privacy",
   title: "Privacy",
   description: "Come trattiamo i dati tecnici necessari a erogare il sito.",
-};
+});
 
 export default function PrivacyPage() {
   return (

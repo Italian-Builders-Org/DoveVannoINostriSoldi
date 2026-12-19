@@ -193,11 +193,12 @@ test("Google Analytics loads only on the public site hostname", async () => {
 test("primary nav disclosure ids key off section href, not shared icons", async () => {
   const hrefs = PRIMARY_NAV.map((item) => item.href);
   assert.equal(new Set(hrefs).size, hrefs.length);
-  const poverta = PRIMARY_NAV.find((item) => item.href === "/poverta");
+  const economia = PRIMARY_NAV.find((item) => item.href === "/economia");
   const territori = PRIMARY_NAV.find((item) => item.href === "/territori");
-  assert.equal(poverta?.icon, "society");
+  assert.equal(economia?.icon, "economy");
   assert.equal(territori?.icon, "map");
-  assert.notEqual(poverta?.icon, territori?.icon);
+  // DVNS Index shares the map icon with Territori: the disclosure id must still differ.
+  assert.equal(PRIMARY_NAV.find((item) => item.href === "/dvns-index")?.icon, territori?.icon);
   const navigationComponent = await readFile(
     new URL("../src/components/navigation.tsx", import.meta.url),
     "utf8",
@@ -213,15 +214,20 @@ test("activeNavSection resolves nested routes to the parent menu", () => {
     flattenNavLinks(coesione?.children ?? []).some((child) => child.href === "/coesione/asili"),
   );
 
-  const enti = activeNavSection("/enti/c_a783");
-  assert.equal(enti?.href, "/enti");
+  // Enti e società now sits in Istituzioni; Imprese, Istruzione and Povertà in Economia e società.
+  assert.equal(activeNavSection("/enti/c_a783")?.href, "/istituzioni");
+  assert.equal(activeNavSection("/partecipazioni")?.href, "/istituzioni");
+  for (const path of ["/imprese", "/istruzione/universita-ricerca", "/poverta"]) {
+    assert.equal(activeNavSection(path)?.href, "/economia", path);
+  }
+  assert.equal(activeNavSection("/comuni/dissesto")?.href, "/territori");
 
   const appalti = activeNavSection("/appalti");
   assert.equal(appalti?.href, "/controlli");
   assert.equal(isNavChildActive("/appalti", "/appalti", appalti.children), true);
   assert.deepEqual(
     appalti?.children?.map((child) => child.label),
-    ["Appalti", "Incarichi", "Catalogo dati", "Segnali", "Trasparenza e verifiche", "Sintesi", "Esplora relazioni", "Confronta serie ufficiali"],
+    ["Panoramica", "Sintesi", "Segnalazioni da spiegare", "Casi da verificare", "Atti della Corte dei conti", "Appalti", "Incarichi", "Trasparenza e verifiche", "Catalogo dati", "Esplora relazioni", "Confronta serie ufficiali"],
   );
   assert.ok(
     appalti?.children
@@ -280,6 +286,7 @@ test("studies and their alias select a single dedicated primary section", () => 
 test("mappa della politica nav keeps same-origin /politici; homepage stays on the current preview", async () => {
   const { PUBLIC_POLITICI_URL } = await import("../src/lib/site.ts");
   const home = await readFile(new URL("../src/components/home-pathways.tsx", import.meta.url), "utf8");
+  const maps = await readFile(new URL("../src/lib/immersive-maps.ts", import.meta.url), "utf8");
   const institutions = PRIMARY_NAV.find((item) => item.href === "/istituzioni");
   const mapLinks = flattenNavLinks(institutions?.children ?? []).filter((link) =>
     link.label === "Mappa della politica",
@@ -287,7 +294,8 @@ test("mappa della politica nav keeps same-origin /politici; homepage stays on th
   assert.equal(mapLinks.length, 1);
   assert.equal(mapLinks[0]?.href, "/politici");
   assert.match(navigationSource, /href: "\/politici", label: "Mappa della politica"/);
-  assert.ok(home.includes('href="/politici"'));
+  // The home reaches the map through its "Le mappe" mosaic, fed by the maps registry.
+  assert.ok(maps.includes('href: "/politici"'));
   assert.ok(!home.includes("PUBLIC_POLITICI_URL"));
   assert.equal(PUBLIC_POLITICI_URL, "https://politici.dovevannoinostrisoldi.com");
 });
@@ -295,14 +303,16 @@ test("mappa della politica nav keeps same-origin /politici; homepage stays on th
 test("mappa dei comuni nav keeps same-origin /comuni; homepage stays on the current preview", async () => {
   const { PUBLIC_COMUNI_URL } = await import("../src/lib/site.ts");
   const home = await readFile(new URL("../src/components/home-pathways.tsx", import.meta.url), "utf8");
-  const entities = PRIMARY_NAV.find((item) => item.href === "/enti");
-  const mapLinks = flattenNavLinks(entities?.children ?? []).filter((link) =>
+  const maps = await readFile(new URL("../src/lib/immersive-maps.ts", import.meta.url), "utf8");
+  const territories = PRIMARY_NAV.find((item) => item.href === "/territori");
+  const mapLinks = flattenNavLinks(territories?.children ?? []).filter((link) =>
     link.label === "Mappa dei Comuni",
   );
   assert.equal(mapLinks.length, 1);
   assert.equal(mapLinks[0]?.href, "/comuni");
   assert.match(navigationSource, /href: "\/comuni", label: "Mappa dei Comuni"/);
-  assert.ok(home.includes('href="/comuni"'));
+  // The home reaches the map through its "Le mappe" mosaic, fed by the maps registry.
+  assert.ok(maps.includes('href: "/comuni"'));
   assert.ok(!home.includes("PUBLIC_COMUNI_URL"));
   assert.equal(PUBLIC_COMUNI_URL, "https://comuni.dovevannoinostrisoldi.com");
 });
@@ -478,4 +488,17 @@ test("studies menu follows the archive groups, monthly reports last", async () =
   assert.equal(activeNavSection("/studi/dvns-law").href, "/studi");
   const footerGroups = footer.links.map((link) => link.group ?? "");
   assert.deepEqual(footerGroups.filter((group, index) => group !== footerGroups[index - 1]), ["", ...groups]);
+});
+
+test("the home quick bar lists only sections that exist in the menu", async () => {
+  const { PRIMARY_NAV } = await import("../src/lib/site-navigation.ts");
+  const source = await readFile(new URL("../src/components/navigation.tsx", import.meta.url), "utf8");
+  const quick = JSON.parse(source.match(/const QUICK_SECTIONS = PRIMARY_NAV\.filter\(\(\{ href \}\) =>\s*(\[[^\]]+\])/)[1]);
+  const top = new Set(PRIMARY_NAV.map((item) => item.href));
+  // A href that is no longer a top-level section would silently drop out of the bar.
+  for (const href of quick) assert.ok(top.has(href), `sezione rapida fuori dal menu: ${href}`);
+  assert.equal(quick.length, 9);
+  // "Tutte" opens the full menu: a second, shorter list of sections would contradict its name.
+  assert.match(source, /aria-controls="mobile-navigation"[^>]*\n?[^>]*onClick=\{onOpenAll\}/);
+  assert.doesNotMatch(source, /quick-sections/);
 });

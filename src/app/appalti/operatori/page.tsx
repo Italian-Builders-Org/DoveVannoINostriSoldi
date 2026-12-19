@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { compactEuroLike, exactEuro, integer } from "@/lib/format";
@@ -15,11 +15,12 @@ import { OPERATOR_THRESHOLD_METHODOLOGY_URL } from "@/lib/anac-operator-award-in
 import { ScrollRegion } from "../scroll-region";
 import styles from "./operatori.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/appalti/operatori",
   title: "Imprese aggiudicatarie ANAC",
   description:
     "Tabelle riassuntive e elenco nazionale storico delle imprese aggiudicatarie ANAC: conteggi, valori dichiarati, CPV, stazioni appaltanti e oggetti di gara.",
-};
+});
 
 type Search = Record<string, string | string[] | undefined>;
 

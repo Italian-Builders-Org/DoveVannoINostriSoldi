@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import {
   aiStewardshipDisclosure,
@@ -12,11 +12,12 @@ import {
 } from "@/lib/controlli-sintesi";
 import styles from "./sintesi.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/controlli/sintesi",
   title: "Sintesi: cosa monitorare",
   description:
     "Quadro leggibile di osservazioni, screening, ipotesi di miglioramento e agenda AI esplicitamente etichettata sulla spesa pubblica. Non attribuisce sprechi o illeciti.",
-};
+});
 
 const kindLabels: Record<SintesiKind, string> = {
   osservazione: "Osservazione",

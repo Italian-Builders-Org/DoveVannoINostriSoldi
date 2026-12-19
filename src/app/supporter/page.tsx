@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import { BUY_ME_A_COFFEE_URL } from "@/lib/site";
 import {
   INDIVIDUAL_SUPPORTERS,
@@ -7,10 +7,11 @@ import {
 } from "@/lib/supporters";
 import styles from "../legal-page.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/supporter",
   title: "Chi ci sostiene",
   description: "Chi sostiene DoveVannoINostriSoldi con infrastruttura, tempo o community.",
-};
+});
 
 export default function SupportersPage() {
   return (

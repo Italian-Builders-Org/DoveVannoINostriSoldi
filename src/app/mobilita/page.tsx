@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { integer } from "@/lib/format";
 import { FuelCostEstimator } from "./fuel-cost-estimator";
 import styles from "./mobilita.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/mobilita",
   title: "Mobilità, auto e costi",
   description:
     "Auto registrate, offerta di trasporto pubblico e costo del carburante: fonti, periodi e limiti a confronto.",
-};
+});
 
 const EUROSTAT_CARS_URL =
   "https://ec.europa.eu/eurostat/statistics-explained/SEPDF/cache/25886.pdf?v=9212007050038232";

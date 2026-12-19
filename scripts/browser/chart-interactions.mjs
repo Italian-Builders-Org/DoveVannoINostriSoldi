@@ -74,7 +74,9 @@ export async function inspectGovernmentChart(page, card) {
     const screen = point.matrixTransform(element.getScreenCTM());
     return { x: screen.x, y: screen.y };
   });
-  if ((await page.viewport()).hasTouch) await page.touchscreen.tap(target.x, target.y);
+  // Puppeteer rounds touch coordinates. Rounding right can select the second
+  // month when adjacent periods are less than one CSS pixel apart.
+  if ((await page.viewport()).hasTouch) await page.touchscreen.tap(Math.floor(target.x), target.y);
   else await page.mouse.move(target.x, target.y);
   await page.waitForFunction((slideId) => {
     const element = document.querySelector(`[data-slide-id="${slideId}"]`);

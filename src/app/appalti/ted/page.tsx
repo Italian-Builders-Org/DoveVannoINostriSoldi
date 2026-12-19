@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { integer, longDate } from "@/lib/format";
 import { IntegratedQueryError } from "@/lib/integrated-public-view";
 import { getTedNoticePage, TED_DATASET, TED_FORM_LABELS } from "@/lib/ted-notices";
 import styles from "./ted.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/appalti/ted",
   title: "Avvisi TED con committenti in Italia",
   description: "Avvisi pubblicati nella GUUE ad agosto 2026, con almeno un committente in Italia. Ricerca e link alle pubblicazioni ufficiali TED.",
-};
+});
 
 type Search = Record<string, string | string[] | undefined>;
 

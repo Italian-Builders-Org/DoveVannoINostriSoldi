@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { exactEuro, integer, longDate, percent } from "@/lib/format";
 import { indirePnrrAssignmentsSnapshot } from "@/lib/indire-pnrr-assignments-snapshot";
 import styles from "./incarichi-pnrr.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/pnrr/incarichi",
   title: "Incarichi esterni PNRR INDIRE",
   description:
     "88 incarichi esterni PNRR pubblicati da INDIRE, con programmi, compensi contrattuali, selezioni e atti di conferimento.",
-};
+});
 
 const data = indirePnrrAssignmentsSnapshot;
 const assignments = [...data.assignments].sort((left, right) =>

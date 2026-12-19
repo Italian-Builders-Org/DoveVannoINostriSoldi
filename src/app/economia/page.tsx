@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import styles from "./economia.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/economia",
   title: "Economia: prezzi, cuneo fiscale, PIL e edilizia",
   description:
     "Indicatori economici ufficiali distinti dalla spesa pubblica: inflazione IPCA Eurostat, cuneo fiscale OECD, PIL Eurostat SEC 2010 e permessi di costruire ISTAT.",
   alternates: { canonical: "/economia" },
-};
+});
 
 const dossiers = [
   {

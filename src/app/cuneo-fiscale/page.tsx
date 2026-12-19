@@ -1,15 +1,16 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { longDate } from "@/lib/format";
 import { getTaxWedgeView } from "@/lib/tax-wedge";
 import styles from "./cuneo-fiscale.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/cuneo-fiscale",
   title: "Cuneo fiscale sul lavoro: profilo tipo OECD",
   description:
     "Cuneo fiscale italiano OECD Taxing Wages: profilo single al 100% del salario medio, composizione IRPEF e contributi, confronto con Francia, Germania, Spagna e media OECD.",
   alternates: { canonical: "/cuneo-fiscale" },
-};
+});
 
 const percent = new Intl.NumberFormat("it-IT", {
   minimumFractionDigits: 1,

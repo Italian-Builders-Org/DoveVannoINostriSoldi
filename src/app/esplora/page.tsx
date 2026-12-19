@@ -1,15 +1,16 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import { EsploraSearch } from "./EsploraSearch";
 import Link from "next/link";
 import { integer } from "@/lib/format";
 import { loadInvestigativeMeta } from "@/lib/investigative-explorer";
 import styles from "./esplora.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/esplora",
   title: "Esplora relazioni",
   description:
     "Ricerca trasversale di persone ed enti negli incarichi pubblici (fetta incarichi-nominativi-shard). I riferimenti CIG/CUP e di atto sono in nota e ricercabili.",
-};
+});
 
 export default function EsploraPage() {
   const m = loadInvestigativeMeta();

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { parseHealthYear } from "@/lib/health-public-spending";
@@ -11,12 +11,13 @@ import { HealthPublicOverview } from "./health-public-overview";
 import { EurostatShaHealthPanel } from "./eurostat-sha-health-panel";
 import styles from "./sanita.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/sanita",
   title: "Spesa pubblica per la sanità e serie storica",
   description:
     "Andamento della spesa sanitaria PA Eurostat COFOG e dettaglio del Conto Economico SSN OpenBDAP, con anni, fonti e perimetri distinti.",
   alternates: { canonical: "/spese/sanita" },
-};
+});
 
 const metricOrder: SsnCceMetricId[] = [
   "productionCosts",

@@ -170,14 +170,16 @@ export function HomeStudiesRail({ studies }: Readonly<{ studies: readonly HomeSt
           </Link>
         </div>
       </div>
-      <div className={styles.viewport} ref={viewportRef}>
-        <div className={styles.track}>
-          <ul className={styles.list} aria-label="Studi in evidenza">
-            {studies.map((study) => <StudyCard key={study.id} study={study} />)}
-          </ul>
-          <ul className={`${styles.list} ${styles.loop}`} aria-hidden="true" inert>
-            {studies.map((study) => <StudyCard key={study.id} study={study} hidden />)}
-          </ul>
+      <div className={styles.frame}>
+        <div className={styles.viewport} ref={viewportRef}>
+          <div className={styles.track}>
+            <ul className={styles.list} aria-label="Studi in evidenza">
+              {studies.map((study) => <StudyCard key={study.id} study={study} />)}
+            </ul>
+            <ul className={`${styles.list} ${styles.loop}`} aria-hidden="true" inert>
+              {studies.map((study) => <StudyCard key={study.id} study={study} hidden />)}
+            </ul>
+          </div>
         </div>
       </div>
     </section>

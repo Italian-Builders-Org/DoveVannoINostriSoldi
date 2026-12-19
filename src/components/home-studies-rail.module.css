@@ -36,14 +36,27 @@
 .all:hover { text-decoration: underline; text-underline-offset: 4px; }
 .rail :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
-/* The strip is a real horizontal scroll, moved by the component: no scrollbar,
-   and both edges fade so a card leaving or entering is never cut sharply. */
+/* The strip is a real horizontal scroll, moved by the component, with no
+   scrollbar. Both edges fade with two overlays on a wrapper that does not
+   scroll: a mask on the scrolling box itself left iOS Safari painting only
+   the cards of the first position, and blank space after them. The home
+   page sits on --color-raised, so the fades use it. */
+.frame { position: relative; min-width: 0; }
+.frame::before,
+.frame::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  z-index: 1;
+  width: 28px;
+  pointer-events: none;
+}
+.frame::before { left: 0; background: linear-gradient(90deg, var(--color-raised), transparent); }
+.frame::after { right: 0; background: linear-gradient(270deg, var(--color-raised), transparent); }
 .viewport {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
 }
 .viewport::-webkit-scrollbar { display: none; }
 .track { display: flex; width: max-content; }
@@ -90,12 +103,12 @@
   .track { width: auto; }
   .viewport {
     scroll-snap-type: x mandatory;
-    -webkit-mask-image: none;
-    mask-image: none;
     padding-inline: clamp(18px, 3vw, 32px);
     padding-bottom: 6px;
   }
   .item { scroll-snap-align: start; }
+  .frame::before,
+  .frame::after,
   .loop,
   .pause { display: none; }
 }

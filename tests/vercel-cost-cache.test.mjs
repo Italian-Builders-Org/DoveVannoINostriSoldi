@@ -22,7 +22,11 @@ for (const [path, seconds] of ISR_PAGES) {
 test("DVNS Law stays dynamic: ISR would keep the unavailable state as a success", () => {
   // The page renders an "unavailable" notice when the read-only database fails;
   // a revalidated snapshot would serve that notice for six hours.
-  for (const path of ["src/app/studi/dvns-law/page.tsx"]) {
+  for (const path of [
+    "src/app/studi/dvns-law/page.tsx",
+    "src/app/studi/redditi-parlamentari/page.tsx",
+    "src/app/parlamentari/page.tsx",
+  ]) {
     assert.match(readFileSync(path, "utf8"), /export const dynamic = ["']force-dynamic["']/);
   }
 });

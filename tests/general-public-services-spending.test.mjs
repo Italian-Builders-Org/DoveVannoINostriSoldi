@@ -27,9 +27,9 @@ test("GF01 2024 exposes the official total and eight second-level functions", ()
 test("GF0107 stays distinct from the D.41 interest series", () => {
   const view = getGeneralPublicServicesView(2024);
   assert.ok(view.interestComparison);
-  assert.equal(view.interestComparison.interestExpenseCents, 8_548_300_000_000);
+  assert.equal(view.interestComparison.interestExpenseCents, 8_547_500_000_000);
   assert.equal(view.interestComparison.debtTransactionsCents, 8_778_900_000_000);
-  assert.equal(view.interestComparison.differenceCents, 230_600_000_000);
+  assert.equal(view.interestComparison.differenceCents, 231_400_000_000);
   assert.notEqual(
     view.interestComparison.interestExpenseCents,
     view.interestComparison.debtTransactionsCents,

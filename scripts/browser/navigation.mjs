@@ -236,7 +236,7 @@ try {
     validate: async (page) => {
       await assertFits(page);
       const sections = 'nav[aria-label="Accesso rapido alle sezioni"]';
-      const paths = ['/', '/spese', '/imprese', '/istruzione', '/economia', '/territori', '/istituzioni', '/fonti', '/studi'];
+      const paths = ['/', '/spese', '/economia', '/territori', '/coesione', '/istituzioni', '/controlli', '/fonti', '/studi'];
       assert.deepEqual(await page.$$eval(`${sections} a`, (links) => links.map((a) => a.pathname)), paths);
       const first = `${sections} a:first-child`;
       if (width < 680) {

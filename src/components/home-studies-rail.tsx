@@ -63,19 +63,21 @@ export function HomeStudiesRail({ studies }: Readonly<{ studies: readonly HomeSt
     let written = position;
     let last = 0;
     let frame = 0;
-    let shown: RailState | null = null;
+    let reported: RailState | null = null;
     // Render only when the state changes, never once per frame.
-    const show = (next: RailState) => { if (next !== shown) { shown = next; setState(next); } };
+    const show = (next: RailState) => { if (next !== reported) { reported = next; setState(next); } };
 
     const loopWidth = () => copy.offsetLeft - first.offsetLeft;
+    // The button is read at render time; this state covers everything else.
     const current = (): RailState => {
       if (reduced.matches) return "static";
-      return pausedRef.current || hovering || focused || performance.now() < touchUntil ? "paused" : "running";
+      return hovering || focused || performance.now() < touchUntil ? "paused" : "running";
     };
     const tick = (now: number) => {
       frame = 0;
-      const next = current();
-      show(next);
+      const own = current();
+      show(own);
+      const next = own === "running" && pausedRef.current ? "paused" : own;
       // Paused, hidden or off screen: no frames at all until something changes.
       if (next !== "running" || !inView || document.hidden) {
         last = 0;
@@ -145,13 +147,16 @@ export function HomeStudiesRail({ studies }: Readonly<{ studies: readonly HomeSt
     };
   }, [studies.length]);
 
+  // The button shows at once, in the same render as its label.
+  const shown: RailState = state === "running" && paused ? "paused" : state;
+
   useEffect(() => {
     pausedRef.current = paused;
     startRef.current();
   }, [paused]);
 
   return (
-    <section className={styles.rail} aria-labelledby="home-studies-title" data-home-studies data-rail-state={state}>
+    <section className={styles.rail} aria-labelledby="home-studies-title" data-home-studies data-rail-state={shown}>
       <div className={styles.head}>
         <div className={styles.copy}>
           <h2 id="home-studies-title">Studi in evidenza</h2>

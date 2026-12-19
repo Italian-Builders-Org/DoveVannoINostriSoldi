@@ -332,17 +332,15 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
           {/* The home has the section bar right below: no second set of links in the header. */}
           {pathname === "/" ? null : (
             <nav className="home-header-links" aria-label="Sezioni del sito">
-              <IntentLink href="/#analisi"><Icon name="chart-line" />Analisi</IntentLink>
-              <IntentLink href="/#esplora"><Icon name="list" />Esplora i dati</IntentLink>
+              <IntentLink href="/#analisi">Analisi</IntentLink>
+              <IntentLink href="/#esplora">Esplora i dati</IntentLink>
             </nav>
           )}
           <div className="header-actions">
-            {/* The one outlined action: the newsletter is how readers follow the project. */}
             <a href={NEWSLETTER_URL} target="_blank" rel="noopener noreferrer"
-              className="header-action header-action-accent header-action-newsletter"
+              className="header-action header-action-icon header-action-newsletter"
               aria-label="Iscriviti alla newsletter (nuova scheda)" title="Iscriviti alla newsletter">
-              <Icon name="mail" size={18} />
-              <span className="header-action-label">Newsletter</span>
+              <Icon name="mail" size={20} />
             </a>
             <ThemeToggle />
             <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="header-action header-action-icon header-action-repo" aria-label="Codice su GitHub (nuova scheda)" title="Codice su GitHub (nuova scheda)">

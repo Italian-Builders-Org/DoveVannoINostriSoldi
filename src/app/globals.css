@@ -173,9 +173,11 @@ main.shell {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--color-raised);
+  --header-bg: var(--color-raised);
+  background: var(--header-bg);
 }
 
+[data-theme="dark"] .site-header { --header-bg: var(--color-bg); }
 .header-inner {
   max-width: var(--site-chrome-width);
   display: flex;
@@ -183,14 +185,13 @@ main.shell {
   gap: 16px;
   min-width: 0;
   padding-block: 20px 18px;
-  border-bottom: 1px solid var(--color-neutral-300);
 }
 
 .brand {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-2);
   min-height: 44px;
   color: inherit;
   flex: 0 1 auto;
@@ -236,13 +237,14 @@ main.shell {
   white-space: nowrap;
 }
 .header-search input {
-  padding-inline: 52px 12px;
+  padding-inline: 44px 16px;
   border: 0;
-  border-bottom: 1px solid var(--color-neutral-400);
-  background: transparent;
+  border-radius: 24px;
+  background: var(--color-bg);
   font-size: var(--text-md);
 }
-.header-search input:focus { background: var(--color-raised); }
+[data-theme="dark"] .header-search input { background: var(--color-raised); }
+.header-search input:focus { outline: 2px solid var(--focus-ring); }
 .header-search button {
   position: absolute;
   top: 0;
@@ -257,14 +259,6 @@ main.shell {
   color: var(--color-neutral-600);
   background: transparent;
   cursor: pointer;
-}
-.header-search button svg {
-  width: 32px;
-  height: 32px;
-  padding: 7px;
-  border-radius: 50%;
-  background: var(--color-selected-bg);
-  color: var(--color-selected-text);
 }
 .header-search button:focus-visible { outline-offset: -2px; }
 .header-search-dropdown {
@@ -352,7 +346,7 @@ main.shell {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
   flex: none;
 }
 
@@ -370,14 +364,7 @@ main.shell {
   white-space: nowrap;
   transition: transform var(--press-duration) var(--ease-out), background-color 140ms ease, color 140ms ease;
 }
-.header-action-accent {
-  border-color: var(--color-accent);
-  color: var(--color-accent-700);
-}
-.header-action-newsletter { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border-width: 0; padding-inline: 0; }
-.header-action-newsletter > svg { flex: none; }
-/* Icon-only header controls (menu, search, theme, GitHub) share one quiet
-   44px target: no border, so the only outlined control is a text action. */
+/* Newsletter, theme and GitHub share a 44px touch target. */
 .header-action-icon,
 .theme-toggle {
   display: inline-grid;
@@ -618,8 +605,9 @@ html:is([data-immersive="mobilita"], :has([data-immersive-page="mobilita"])) #co
 
 @media (min-width: 1100px) {
   body { --site-header-height: 64px; --gutter: 36px; }
-  .header-inner { height: 64px; padding-block: 10px; gap: 20px; }
-  .header-inner .brand { margin-right: auto; padding-right: 20px; border-right: 1px solid var(--color-divider); }
+  .header-inner { height: 64px; padding-block: 10px; gap: 12px; }
+  .header-inner .brand { margin-right: 20px; }
+  .header-search-root { max-width: 440px; margin-right: auto; }
 }
 
 /* ── page shells ────────────────────────────────────────────────────────── */
@@ -1173,7 +1161,7 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 
 /* Hover is a pointer affordance: on touch screens it would stick after a tap. */
 @media (hover: hover) and (pointer: fine) {
-  .header-search button:hover svg { background: var(--color-accent-700); color: var(--color-raised); }
+  .header-search button:hover { color: var(--color-accent-700); }
   .navigation-tools a:hover { background: var(--color-neutral-100); color: var(--color-text); }
   .nav-item > a:hover, .nav-item-toggle:hover, .nav-submenu a:hover { color: var(--color-text); background: var(--color-neutral-200); }
   .footer-support-action:hover { color: var(--color-text); }
@@ -1398,7 +1386,7 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
     z-index: 40;
     width: auto;
     padding: 8px var(--gutter);
-    background: var(--color-raised);
+    background: var(--header-bg);
     box-shadow: var(--shadow-md);
   }
   .header-search-root[data-expanded="true"] .header-search { display: block; }
@@ -1421,9 +1409,7 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 @media (max-width: 620px) {
   :root { --gutter: 14px; }
   body { --site-header-height: 58px; font-size: var(--text-md); }
-  .site-header { background: var(--color-bg); }
-  .header-inner { height: var(--site-header-height); padding: 6px var(--space-1); gap: var(--space-1); border: 0; }
-  .header-actions { gap: var(--space-1); }
+  .header-inner { height: var(--site-header-height); padding: 6px var(--space-1); gap: var(--space-1); }
   .header-inner .mobile-menu-trigger { background: transparent; }
   .header-inner :is(.navigation-button, .theme-toggle, .header-action-newsletter) > svg {
     width: 22px;
@@ -1434,12 +1420,8 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   .brand { gap: var(--space-2); }
   .brand-mark { width: 34px; height: 34px; }
   .brand-text strong { font-size: var(--text-xl); }
-  .header-action { padding-inline: 12px; }
   /* GitHub moves into the menu (navigation-tools) to free a header slot. */
   .header-action-repo { display: none; }
-  /* Phones keep the newsletter as a 44px envelope; the menu spells it out. */
-  .header-action-newsletter { justify-content: center; width: 44px; padding: 0; border-color: transparent; }
-  .header-action-newsletter .header-action-label { display: none; }
   .page-intro h1 { font-size: var(--text-h1); }
   .stat-strip { grid-template-columns: 1fr; }
   .stat-strip > div { padding: var(--space-3) 0; border-right: 0; border-bottom: 1px solid var(--color-divider); }
@@ -1487,6 +1469,6 @@ body:has([data-home-editorial]) .site-footer { margin-top: 0; border-top: 0; }
 #contenuto-principale { flex: 1 0 auto; }
 .mobile-menu-trigger { display: inline-flex; background: transparent; }
 .site-header :is(.navigation-button, .theme-toggle, .header-action-icon) { border-radius: 50%; }
-.home-header-links { display: flex; align-items: center; flex: none; gap: 20px; }
-.home-header-links a { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; color: var(--color-text); font-size: var(--text-md); font-weight: 600; }
+.home-header-links { display: flex; align-items: center; flex: none; gap: 28px; margin-left: auto; margin-right: 14px; }
+.home-header-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text); font-size: var(--text-md); font-weight: 500; }
 @media (max-width: 1099px) { .home-header-links { display: none; } }

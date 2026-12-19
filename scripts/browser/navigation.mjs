@@ -192,11 +192,16 @@ try {
           await page.keyboard.press('Escape');
           await page.waitForSelector('#mobile-navigation', { hidden: true });
         }
-        // On phones the newsletter is a bare envelope: no outlined box around it.
+        // The envelope keeps its accessible name and touch target even without the text label.
         if (width > 350) {
-          const border = await page.$eval('.header-action-newsletter', (link) => getComputedStyle(link).borderTopColor);
-          if (width <= 620) assert.equal(border, 'rgba(0, 0, 0, 0)', 'Busta newsletter senza riquadro su telefono');
-          else assert.notEqual(border, 'rgba(0, 0, 0, 0)', 'Pulsante newsletter con bordo da tablet in su');
+          const newsletter = await page.$eval('.header-action-newsletter', (link) => {
+            const { width, height } = link.getBoundingClientRect();
+            return { width, height, label: link.getAttribute('aria-label'), border: getComputedStyle(link).borderWidth };
+          });
+          assert.match(newsletter.label, /newsletter/i);
+          assert.equal(newsletter.border, '0px', 'Busta newsletter senza riquadro');
+          assert.equal(newsletter.width, 44, 'La busta occupa lo spazio di una sola icona');
+          assert.ok(newsletter.height >= 44);
         }
         await assertFits(page);
         await page.screenshot({path:`artifacts/browser/menu-${width}.png`});

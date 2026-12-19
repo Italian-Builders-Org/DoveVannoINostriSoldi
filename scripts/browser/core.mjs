@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { inspectInequality } from "./inequality.mjs";
 import { inspectContoAnnualeOccupazione } from "./conto-annuale-occupazione.mjs";
 import { inspectInflation } from "./inflation.mjs";
-import { inspectHomeStudies } from "./home-studies.mjs";
+import { inspectHomeStudiesRail } from "./home-studies.mjs";
 import { inspectReceipts } from "./receipts.mjs";
 import { inspectEpea } from "./epea.mjs";
 import { inspectCulture, inspectCultureJourney, inspectInvalidCultureYears } from "./culture.mjs";
@@ -722,8 +722,8 @@ try {
   browser = await launchBrowser();
 
   for (const width of [320, 390, 1440]) {
-    const label = `Studi in evidenza in home ${width}px`;
-    await runScenario(browser, { label, pathname: "/", width, validate: inspectHomeStudies });
+    const label = `Striscia degli studi in home ${width}px`;
+    await runScenario(browser, { label, pathname: "/", width, validate: inspectHomeStudiesRail });
     completed.push(label);
   }
 

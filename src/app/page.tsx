@@ -21,7 +21,8 @@ import { SiteDirectory } from "@/components/site-directory";
 import { HOME_ASSISTANT_EXAMPLES, HOME_QUESTION_MAX, assistantHref } from "@/lib/assistant-home";
 import { CHATGPT_PLUGIN_URL, CLAUDE_PLUGIN_URL } from "@/lib/site";
 import { IMMERSIVE_MAPS } from "@/lib/immersive-maps";
-import { HomeStudies } from "@/components/home-studies";
+import { HomeStudiesRail } from "@/components/home-studies-rail";
+import { HOME_STUDIES } from "@/lib/home-studies";
 import Image from "next/image";
 import { publicPageMetadata } from "@/lib/page-metadata";
 import styles from "./home.module.css";
@@ -255,7 +256,7 @@ export default async function HomePage({
           </Link>
         </div>
       </header>
-      <HomeStudies />
+      <HomeStudiesRail studies={HOME_STUDIES} />
       <HomePathways funnel={funnel} siope={siope}>
       <section className={`panel ${styles.anomaliesPanel}`} aria-labelledby="anomalies-title">
         <div className={styles.anomaliesHeader}>

@@ -6,10 +6,10 @@ import "./helpers/register-ts-alias.mjs";
 const { HOME_STUDIES } = await import("../src/lib/home-studies.ts");
 const archive = await readFile(new URL("../src/app/studi/page.tsx", import.meta.url), "utf8");
 
-test("every study in the home selection is in the /studi archive and has its preview image", async () => {
+test("every study in the home strip is in the /studi archive and has its preview image", async () => {
   // A card pointing to a page the archive does not list, or to a missing preview,
   // would show a broken study on the home page.
-  assert.ok(HOME_STUDIES.length >= 8, "l’archivio delle anteprime mantiene almeno otto studi");
+  assert.ok(HOME_STUDIES.length >= 8, "la striscia deve avere abbastanza studi per scorrere");
   assert.equal(new Set(HOME_STUDIES.map((study) => study.id)).size, HOME_STUDIES.length, "id duplicato");
   assert.equal(new Set(HOME_STUDIES.map((study) => study.href)).size, HOME_STUDIES.length, "studio duplicato");
   for (const study of HOME_STUDIES) {
@@ -24,10 +24,38 @@ test("every study in the home selection is in the /studi archive and has its pre
   }
 });
 
-test("the studies section replaces the announcement band", async () => {
-  const [layout, navigation] = await Promise.all([
+test("the home strip replaces the announcement band and stays accessible", async () => {
+  const [layout, navigation, home, rail, css] = await Promise.all([
     readFile(new URL("../src/app/layout.tsx", import.meta.url), "utf8"),
     readFile(new URL("../src/components/navigation.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/components/home-studies-rail.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/components/home-studies-rail.module.css", import.meta.url), "utf8"),
   ]);
-  assert.doesNotMatch(layout + navigation, /announcement/i);
+  assert.doesNotMatch(layout + navigation, /announcement/i, "la banda degli annunci è stata sostituita dalla striscia in home");
+  assert.match(home, /<HomeStudiesRail studies=\{HOME_STUDIES\} \/>/);
+  // Moving content needs a pause control (WCAG 2.2.2) and stops on keyboard focus.
+  assert.match(rail, /aria-pressed=\{paused\}/);
+  // The strip is a real scroll, not a transform animated on one huge layer:
+  // Safari left blank, half painted bands as that layer moved.
+  assert.doesNotMatch(css, /@keyframes|animation:|will-change/);
+  assert.match(css, /\.viewport \{\n  overflow-x: auto;/);
+  // No mask anywhere in the strip: on iOS Safari a mask on the scrolling box
+  // kept only the cards of the first position painted. The edges fade with
+  // overlays on a wrapper that does not scroll.
+  assert.doesNotMatch(css, /mask-image|mask:/);
+  assert.match(css, /\.frame::before,\n\.frame::after \{/);
+  assert.match(rail, /<div className=\{styles\.frame\}>\s*<div className=\{styles\.viewport\} ref=\{viewportRef\}>/);
+  // Pauses: the button, keyboard focus on a card, a real mouse (not a stuck
+  // :hover after a touch), a finger only while it is down and shortly after.
+  assert.match(rail, /focused = viewport\.querySelector\(":focus-visible"\) !== null/);
+  assert.match(rail, /event\.pointerType === "mouse" && finePointer\.matches/);
+  assert.match(rail, /touchUntil = performance\.now\(\) \+ 2500/);
+  // The loop copy is out of the accessibility tree and the tab order.
+  assert.match(rail, /aria-hidden="true" inert/);
+  assert.match(rail, /tabIndex=\{hidden \? -1 : undefined\}/);
+  // Reduced motion: no animation, a list scrolled by hand, no duplicate.
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\n  \.track \{ width: auto; \}/);
+  assert.match(rail, /if \(reduced\.matches\) return "static";/);
+  assert.match(css, /\.loop,\n  \.pause \{ display: none; \}/);
 });

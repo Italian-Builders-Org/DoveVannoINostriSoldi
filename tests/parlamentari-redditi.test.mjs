@@ -9,6 +9,8 @@ const {
   ParlamentariRedditiContractError,
   parseDichiarazioneRow,
   parseParlamentareRow,
+  matchesChamberFilter,
+  sortMembers,
   STUDY_PATH,
 } = await import("../src/lib/parlamentari-redditi.ts");
 
@@ -93,4 +95,77 @@ test("buildSnapshot rifiuta dichiarazioni orfane", () => {
     () => buildSnapshot([parlamentare], [{ ...dichiarazione2025, source_id: "altro" }]),
     ParlamentariRedditiContractError,
   );
+});
+// Second member: 2026 filed with the total income (RN1) only. RN1 >= RN4, so mixing
+// it with RN4 values inflates medians, rankings and year-on-year changes.
+const senatore = {
+  ...parlamentare,
+  source_id: "sen-1",
+  chamber: "senato",
+  full_name: "Anna Bianchi",
+  gruppo: "Gruppo Misto",
+  gruppo_abbr: "Misto",
+};
+const sen2025 = { ...dichiarazione2025, source_id: "sen-1", reddito_complessivo: 90000, reddito_imponibile: 80000, reddito_riferimento: 80000 };
+const sen2026Rn1Only = { ...dichiarazione2026, source_id: "sen-1", reddito_complessivo: 400000, reddito_imponibile: null, reddito_riferimento: 400000 };
+const ministro = { ...parlamentare, source_id: "gov-1", chamber: "governo", is_governo: true, governo_role: "Ministro", full_name: "Carla Verdi", gruppo: null, gruppo_abbr: null };
+const deputatoMinistro = { ...parlamentare, source_id: "cam-2", is_governo: true, governo_role: "Ministro", full_name: "Luca Neri" };
+
+test("confronti solo sull'imponibile RN4: chi ha solo RN1 non entra in classifiche, mediane e variazioni", () => {
+  const snapshot = buildSnapshot([parlamentare, senatore], [dichiarazione2025, dichiarazione2026, sen2025, sen2026Rn1Only]);
+  assert.deepEqual(snapshot.topEarners["2026"].map((row) => row.sourceId), ["cam-1"]);
+  assert.deepEqual(snapshot.yoyVariations.map((row) => row.sourceId), ["cam-1"]);
+  const y2026 = snapshot.yearKpis.find((k) => k.declarationYear === 2026);
+  assert.equal(y2026.declarations, 2);
+  assert.equal(y2026.people, 1);
+  assert.equal(y2026.rn1Only, 1);
+  assert.equal(y2026.median, 110000);
+});
+
+test("copertura per Camera calcolata dai dati, non scritta nel testo", () => {
+  const snapshot = buildSnapshot([parlamentare, senatore], [dichiarazione2025, dichiarazione2026, sen2025]);
+  const y2026 = snapshot.yearKpis.find((k) => k.declarationYear === 2026);
+  assert.deepEqual(y2026.byChamber, {
+    camera: { profiles: 1, declarations: 1 },
+    senato: { profiles: 1, declarations: 0 },
+  });
+});
+
+test("mediane 2025-2026 confrontate sulle stesse persone", () => {
+  const snapshot = buildSnapshot([parlamentare, senatore], [dichiarazione2025, dichiarazione2026, sen2025]);
+  assert.deepEqual(snapshot.paired, { people: 1, median2025: 100000, median2026: 110000 });
+});
+
+test("il confronto tra istituzioni riguarda Camera e Senato; i gruppi escludono chi non ha gruppo", () => {
+  const snapshot = buildSnapshot([parlamentare, senatore, ministro], [dichiarazione2025, sen2025, { ...dichiarazione2025, source_id: "gov-1" }]);
+  assert.deepEqual(snapshot.chamberByYear[2025].map((row) => row.chamber), ["camera", "senato"]);
+  assert.ok(snapshot.groupByYear[2025].every((row) => row.gruppo !== "Senza gruppo"));
+});
+
+test("il filtro Governo segue l'incarico, anche per deputati e senatori", () => {
+  const snapshot = buildSnapshot([parlamentare, deputatoMinistro, ministro], [dichiarazione2025]);
+  const byId = new Map(snapshot.members.map((m) => [m.sourceId, m]));
+  assert.equal(matchesChamberFilter(byId.get("cam-2"), "governo"), true);
+  assert.equal(matchesChamberFilter(byId.get("gov-1"), "governo"), true);
+  assert.equal(matchesChamberFilter(byId.get("cam-1"), "governo"), false);
+  assert.equal(matchesChamberFilter(byId.get("cam-2"), "camera"), true);
+});
+
+test("chi non ha la dichiarazione dell'anno resta in fondo in entrambi gli ordinamenti", () => {
+  const snapshot = buildSnapshot([parlamentare, senatore], [dichiarazione2025, dichiarazione2026, sen2025]);
+  assert.deepEqual(sortMembers(snapshot.members, "income_asc", 2026).map((m) => m.sourceId), ["cam-1", "sen-1"]);
+  assert.deepEqual(sortMembers(snapshot.members, "income_desc", 2026).map((m) => m.sourceId), ["cam-1", "sen-1"]);
+});
+
+test("testi: niente stato scritto a mano, RN4 definito correttamente, nessun aggregatore terzo", () => {
+  const files = [
+    "src/components/parlamentari-redditi/methodology-section.tsx",
+    "src/components/parlamentari-redditi/kpi-strip.tsx",
+    "src/components/parlamentari-redditi/editorial.tsx",
+    "src/app/parlamentari/page.tsx",
+    "src/app/studi/redditi-parlamentari/page.tsx",
+  ].map((path) => readFileSync(path, "utf8")).join("\n");
+  assert.doesNotMatch(files, /ancora in corso|fine ottobre|entrambe le Camere|finanziamentipartiti|banca dati ufficiale/);
+  assert.doesNotMatch(files, /deduzioni e detrazioni/);
+  assert.doesNotMatch(files, /all: ["']unset/);
 });

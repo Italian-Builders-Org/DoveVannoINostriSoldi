@@ -9,3 +9,9 @@ export function kpiForYear(
 ) {
   return years.find((row) => row.declarationYear === year);
 }
+export const signedEuro = (value: number) => {
+  const text = integer.format(Math.abs(value));
+  if (value > 0) return `+${text} €`;
+  if (value < 0) return `−${text} €`;
+  return `${text} €`;
+};

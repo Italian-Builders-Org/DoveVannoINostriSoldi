@@ -9,15 +9,9 @@ import {
 } from "@/lib/parlamentari-redditi";
 
 import { DetailSheet } from "./detail-sheet";
-import { euro } from "./format";
+import { euro, integer, signedEuro } from "./format";
 import styles from "./parlamentari-redditi.module.css";
 
-const signedEuro = (value: number) => {
-  const text = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" }).format(Math.abs(value));
-  if (value > 0) return `+${text} €`;
-  if (value < 0) return `−${text} €`;
-  return `${text} €`;
-};
 const pct = (value: number | null) =>
   value === null ? "n.d." : `${value.toLocaleString("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 
@@ -66,9 +60,9 @@ function GroupChamberCharts({
   return (
     <>
       <section className={styles.section} aria-labelledby="gruppi-title">
-        <h2 id="gruppi-title">Reddito mediano per gruppo parlamentare</h2>
+        <h2 id="gruppi-title">I gruppi parlamentari</h2>
         <div className={styles.toggleRow}>
-          {([2026, 2025] as const).map((y) => (
+          {([2025, 2026] as const).map((y) => (
             <button key={y} type="button" aria-pressed={chartYear === y} onClick={() => onChartYear(y)}>
               Dichiarazioni {y}
             </button>
@@ -76,17 +70,15 @@ function GroupChamberCharts({
         </div>
         <figure className={styles.figure} aria-labelledby="gruppi-caption">
           <figcaption id="gruppi-caption">
-            <strong>Mediana e media per gruppo</strong>
-            <span>Solo gruppi con almeno tre dichiarazioni nell&apos;anno · importi in euro</span>
+            <strong>Imponibile mediano per gruppo</strong>
+            <span>Gruppi con almeno tre dichiarazioni nell&apos;anno · tra parentesi le persone · euro</span>
           </figcaption>
           {groups.map((row) => (
             <div key={row.gruppo} className={styles.barRow}>
               <span>
                 {row.gruppo} <span className={styles.meta}>({row.count})</span>
               </span>
-              <strong>
-                med. {euro(row.median)} · media {euro(row.average)}
-              </strong>
+              <strong>{euro(row.median)}</strong>
               <span className={styles.track} aria-hidden="true">
                 <span style={{ width: `${row.median ? (100 * row.median) / maxGroup : 0}%` }} />
               </span>
@@ -96,20 +88,18 @@ function GroupChamberCharts({
       </section>
 
       <section className={styles.section} aria-labelledby="camere-title">
-        <h2 id="camere-title">Camera, Senato e Governo a confronto</h2>
+        <h2 id="camere-title">Camera e Senato</h2>
         <figure className={styles.figure} aria-labelledby="camere-caption">
           <figcaption id="camere-caption">
-            <strong>Mediana per istituzione</strong>
-            <span>Dichiarazioni {chartYear}</span>
+            <strong>Imponibile mediano per Camera</strong>
+            <span>Dichiarazioni {chartYear} · tra parentesi le persone con imponibile in archivio</span>
           </figcaption>
           {chambers.map((row) => (
             <div key={row.chamber} className={styles.barRow}>
               <span>
-                {CHAMBER_LABEL[row.chamber]} <span className={styles.meta}>({row.count} dichiarazioni)</span>
+                {CHAMBER_LABEL[row.chamber]} <span className={styles.meta}>({integer.format(row.count)})</span>
               </span>
-              <strong>
-                med. {euro(row.median)} · media {euro(row.average)}
-              </strong>
+              <strong>{euro(row.median)}</strong>
               <span className={styles.track} aria-hidden="true">
                 <span style={{ width: `${row.median ? (100 * row.median) / maxChamber : 0}%` }} />
               </span>
@@ -123,29 +113,30 @@ function GroupChamberCharts({
 
 export function ParlamentariStudyEditorial({ data }: { data: ParlamentariRedditiSnapshot }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [topYear, setTopYear] = useState<"2025" | "2026">("2026");
-  const [chartYear, setChartYear] = useState<DeclarationYear>(2026);
+  const [topYear, setTopYear] = useState<"2025" | "2026">("2025");
+  const [chartYear, setChartYear] = useState<DeclarationYear>(2025);
 
   const memberById = useMemo(() => new Map(data.members.map((m) => [m.sourceId, m])), [data.members]);
   const selected = selectedId ? memberById.get(selectedId) ?? null : null;
   const topRows = data.topEarners[topYear];
   const topMax = topRows[0]?.amount ?? 1;
+  const paired = data.paired.people;
 
   return (
     <>
       <section className={styles.section} aria-labelledby="top-title">
         <h2 id="top-title">I dieci redditi più alti</h2>
         <p className={styles.prose}>
-          Classifica sui redditi di riferimento dichiarati ufficialmente. Per cercare un nome o aprire ogni PDF usa
-          la banca dati completa.
+          Classifica per reddito imponibile. Le dichiarazioni 2026 sono ancora parziali: per il quadro completo
+          conviene guardare il 2025.
         </p>
         <figure className={styles.figure} aria-labelledby="top-caption">
           <figcaption id="top-caption">
-            <strong>Reddito di riferimento per dichiarazione</strong>
-            <span>importi in euro</span>
+            <strong>Reddito imponibile</strong>
+            <span>euro</span>
           </figcaption>
           <div className={styles.toggleRow}>
-            {(["2026", "2025"] as const).map((y) => (
+            {(["2025", "2026"] as const).map((y) => (
               <button key={y} type="button" aria-pressed={topYear === y} onClick={() => setTopYear(y)}>
                 Dichiarazioni {y}
               </button>
@@ -165,14 +156,15 @@ export function ParlamentariStudyEditorial({ data }: { data: ParlamentariRedditi
       </section>
 
       <section className={styles.section} aria-labelledby="governo-title">
-        <h2 id="governo-title">Governo Meloni e vertici</h2>
+        <h2 id="governo-title">I membri del Governo in archivio</h2>
         <p className={styles.prose}>
-          I ministri e i sottosegretari compaiono anche nell&apos;anagrafe patrimoniale del Senato. Dove manca la
-          dichiarazione 2026 il campo resta vuoto: il deposito è ancora in corso.
+          {integer.format(data.governo.length)} persone con incarico nel Governo Meloni, tra ministri, viceministri e
+          sottosegretari. &quot;n.d.&quot; indica che la dichiarazione dell&apos;anno non è in archivio o non riporta
+          l&apos;imponibile.
         </p>
         <div className={styles.tableScroll} role="region" aria-labelledby="governo-table" tabIndex={0}>
           <table className={styles.table} id="governo-table">
-            <caption>Reddito dichiarato dei membri del Governo</caption>
+            <caption>Reddito imponibile dei membri del Governo</caption>
             <thead>
               <tr>
                 <th scope="col">Nome</th>
@@ -196,8 +188,9 @@ export function ParlamentariStudyEditorial({ data }: { data: ParlamentariRedditi
                     <th scope="row">
                       <button
                         type="button"
+                        className={styles.linkButton}
                         onClick={() => setSelectedId(row.sourceId)}
-                        style={{ all: "unset", cursor: "pointer", textDecoration: "underline", textUnderlineOffset: ".15em" }}
+                        aria-haspopup="dialog"
                       >
                         {row.fullName}
                       </button>
@@ -219,8 +212,8 @@ export function ParlamentariStudyEditorial({ data }: { data: ParlamentariRedditi
       <section className={styles.section} aria-labelledby="yoy-title">
         <h2 id="yoy-title">Le variazioni più ampie tra 2025 e 2026</h2>
         <p className={styles.prose}>
-          Solo per chi ha già depositato entrambe le dichiarazioni. Il confronto usa il reddito di riferimento
-          (imponibile se presente, altrimenti complessivo).
+          Solo per chi ha l&apos;imponibile in entrambe le dichiarazioni
+          {paired ? ` (${integer.format(paired)} persone)` : ""}.
         </p>
         <ol className={styles.rank}>
           {data.yoyVariations.map((row) => (
@@ -233,7 +226,7 @@ export function ParlamentariStudyEditorial({ data }: { data: ParlamentariRedditi
                     {row.gruppo ? ` · ${row.gruppo}` : ""} · {euro(row.from)} → {euro(row.to)}
                   </span>
                 </span>
-                <strong className={row.delta >= 0 ? styles.deltaUp : styles.deltaDown}>
+                <strong className={styles.delta}>
                   {signedEuro(row.delta)}
                   {row.deltaPct !== null ? ` (${pct(row.deltaPct)})` : ""}
                 </strong>

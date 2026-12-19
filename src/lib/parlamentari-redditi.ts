@@ -53,12 +53,26 @@ export type RedditiMember = {
   declarations: RedditiDeclaration[];
 };
 
+export type ParliamentChamber = "camera" | "senato";
+
 export type YearKpi = {
   declarationYear: DeclarationYear;
+  /** Declarations filed for the year, whatever figures they carry. */
   declarations: number;
+  /** People with a taxable income (RN4): the only figure compared across people. */
   people: number;
+  /** Declarations with the total income (RN1) only: shown, never compared. */
+  rn1Only: number;
   median: number | null;
   average: number | null;
+  byChamber: Record<ParliamentChamber, { profiles: number; declarations: number }>;
+};
+
+/** 2025 and 2026 medians over the same people, so a partial 2026 does not skew the change. */
+export type PairedMedians = {
+  people: number;
+  median2025: number | null;
+  median2026: number | null;
 };
 
 export type IncomeRankRow = {
@@ -85,7 +99,7 @@ export type GroupIncomeStats = {
 };
 
 export type ChamberIncomeStats = {
-  chamber: Chamber;
+  chamber: ParliamentChamber;
   count: number;
   median: number | null;
   average: number | null;
@@ -115,6 +129,7 @@ export type ParlamentariRedditiSnapshot = {
   groupByYear: Record<DeclarationYear, GroupIncomeStats[]>;
   chamberByYear: Record<DeclarationYear, ChamberIncomeStats[]>;
   yoyVariations: YoyVariation[];
+  paired: PairedMedians;
   gruppi: string[];
 };
 
@@ -221,8 +236,46 @@ function declarationByYear(member: RedditiMember, year: DeclarationYear): Reddit
   return member.declarations.find((d) => d.declarationYear === year);
 }
 
-function incomeForYear(member: RedditiMember, year: DeclarationYear): number | null {
-  return declarationByYear(member, year)?.redditoRiferimento ?? null;
+/**
+ * Taxable income (RN4) is the figure compared across people and years. Some
+ * declarations carry the total income (RN1) only; RN1 is never lower than RN4,
+ * so mixing the two would inflate medians, rankings and changes.
+ */
+export function comparableIncome(member: RedditiMember, year: DeclarationYear): number | null {
+  return declarationByYear(member, year)?.redditoImponibile ?? null;
+}
+
+const incomeForYear = comparableIncome;
+
+export type ChamberFilter = "tutte" | ParliamentChamber | "governo";
+
+/** "Governo" follows the office held: most ministers also sit in Camera or Senato. */
+export function matchesChamberFilter(member: RedditiMember, filter: ChamberFilter): boolean {
+  if (filter === "tutte") return true;
+  if (filter === "governo") return member.isGoverno;
+  return member.chamber === filter;
+}
+
+export type SortKey = "income_desc" | "income_asc" | "yoy_desc" | "yoy_asc" | "name";
+
+export function yoyDelta(member: RedditiMember): number | null {
+  const from = comparableIncome(member, 2025);
+  const to = comparableIncome(member, 2026);
+  return from === null || to === null ? null : to - from;
+}
+
+/** Members without a comparable figure always sort last, in either direction. */
+export function sortMembers(members: RedditiMember[], sort: SortKey, year: DeclarationYear): RedditiMember[] {
+  const byName = (a: RedditiMember, b: RedditiMember) => a.fullName.localeCompare(b.fullName, "it");
+  if (sort === "name") return [...members].sort(byName);
+  const value = sort.startsWith("income") ? (m: RedditiMember) => comparableIncome(m, year) : yoyDelta;
+  const sign = sort.endsWith("_desc") ? -1 : 1;
+  return [...members].sort((a, b) => {
+    const va = value(a);
+    const vb = value(b);
+    if (va === null || vb === null) return va === vb ? byName(a, b) : va === null ? 1 : -1;
+    return sign * (va - vb) || byName(a, b);
+  });
 }
 
 function topEarnersForYear(members: RedditiMember[], year: DeclarationYear, limit = 10): IncomeRankRow[] {
@@ -246,7 +299,8 @@ function groupStats(members: RedditiMember[], year: DeclarationYear): GroupIncom
   for (const member of members) {
     const income = incomeForYear(member, year);
     if (income === null) continue;
-    const label = member.gruppo ?? "Senza gruppo";
+    if (member.gruppo === null) continue;
+    const label = member.gruppo;
     const bucket = byGroup.get(label) ?? [];
     bucket.push(income);
     byGroup.set(label, bucket);
@@ -263,7 +317,8 @@ function groupStats(members: RedditiMember[], year: DeclarationYear): GroupIncom
 }
 
 function chamberStats(members: RedditiMember[], year: DeclarationYear): ChamberIncomeStats[] {
-  const order: Chamber[] = ["camera", "senato", "governo"];
+  // Government members outside Parliament are too few to make an institution.
+  const order: ParliamentChamber[] = ["camera", "senato"];
   return order.map((chamber) => {
     const incomes = members
       .filter((m) => m.chamber === chamber)
@@ -283,16 +338,27 @@ function yearKpis(members: RedditiMember[]): YearKpi[] {
       people += 1;
       incomes.push(income);
     }
-    const declarations = members.reduce(
-      (count, member) => count + (declarationByYear(member, declarationYear) ? 1 : 0),
-      0,
-    );
+    const filed = members.filter((member) => declarationByYear(member, declarationYear));
+    const byChamber = Object.fromEntries(
+      (["camera", "senato"] as const).map((chamber) => [
+        chamber,
+        {
+          profiles: members.filter((m) => m.chamber === chamber).length,
+          declarations: filed.filter((m) => m.chamber === chamber).length,
+        },
+      ]),
+    ) as YearKpi["byChamber"];
     return {
       declarationYear,
-      declarations,
+      declarations: filed.length,
       people,
+      rn1Only: filed.filter((m) => {
+        const d = declarationByYear(m, declarationYear);
+        return d?.redditoImponibile === null && d.redditoComplessivo !== null;
+      }).length,
       median: median(incomes),
       average: average(incomes),
+      byChamber,
     };
   });
 }
@@ -316,6 +382,19 @@ function buildGoverno(members: RedditiMember[]): GovernoRow[] {
       income2026: incomeForYear(member, 2026),
     }))
     .sort((a, b) => roleWeight(a.role) - roleWeight(b.role) || a.fullName.localeCompare(b.fullName, "it"));
+}
+
+function buildPaired(members: RedditiMember[]): PairedMedians {
+  const from: number[] = [];
+  const to: number[] = [];
+  for (const member of members) {
+    const a = comparableIncome(member, 2025);
+    const b = comparableIncome(member, 2026);
+    if (a === null || b === null) continue;
+    from.push(a);
+    to.push(b);
+  }
+  return { people: from.length, median2025: median(from), median2026: median(to) };
 }
 
 function buildYoy(members: RedditiMember[]): YoyVariation[] {
@@ -411,6 +490,7 @@ export function buildSnapshot(
     groupByYear,
     chamberByYear,
     yoyVariations: buildYoy(members),
+    paired: buildPaired(members),
     gruppi,
   };
 }

@@ -4,26 +4,34 @@ import { integer, kpiForYear } from "./format";
 import styles from "./parlamentari-redditi.module.css";
 
 export function ParlamentariMethodologySection({ data }: { data: ParlamentariRedditiSnapshot }) {
-  const y2025 = kpiForYear(data.yearKpis, 2025);
   const y2026 = kpiForYear(data.yearKpis, 2026);
 
   return (
     <section className={styles.section} aria-labelledby="metodo-title" id="metodo">
       <h2 id="metodo-title">Metodo e fonti</h2>
       <div className={styles.callout}>
-        <h3>RN1 e RN4: non sono la stessa cifra</h3>
+        <h3>Complessivo e imponibile non sono la stessa cifra</h3>
         <p className={styles.prose}>
-          Nel modello Redditi PF il <strong>reddito complessivo (rigo RN1)</strong> è la somma dei redditi
-          prima delle deduzioni principali. Il <strong>reddito imponibile (rigo RN4)</strong> è la base su cui
-          si calcola l&apos;imposta, dopo deduzioni e detrazioni. Nel 730 gli stessi concetti compaiono ai
-          righi 11 e 14. Quando entrambi sono leggibili nel PDF li mostriamo separati; per le medie e le
-          classifiche usiamo il reddito di riferimento, cioè RN4 se c&apos;è, altrimenti RN1.
+          Nel modello Redditi PF il <strong>reddito complessivo (rigo RN1)</strong> somma tutti i redditi dichiarati.
+          Il <strong>reddito imponibile (rigo RN4)</strong> è il complessivo meno gli oneri deducibili e la deduzione
+          per l&apos;abitazione principale: è la base su cui si calcola l&apos;IRPEF. Le detrazioni vengono dopo e
+          riducono l&apos;imposta, non l&apos;imponibile. Nel 730 le stesse voci sono ai righi 11 e 14 del prospetto
+          di liquidazione.
+        </p>
+        <p className={styles.prose}>
+          Classifiche, mediane e variazioni usano solo l&apos;imponibile, così da confrontare la stessa grandezza.
+          Quando un documento riporta solo il complessivo, la cifra compare nella scheda della persona ma resta fuori
+          dai confronti
+          {y2026 && y2026.rn1Only > 0
+            ? `: per le dichiarazioni 2026 succede in ${integer.format(y2026.rn1Only)} casi`
+            : ""}
+          .
         </p>
       </div>
       <ul className={`${styles.prose} ${styles.sources}`}>
         <li>
           <a href="https://www.camera.it/leg19/921" target="_blank" rel="noreferrer">
-            Camera dei Deputati · Dichiarazioni patrimoniali (XIX legislatura)
+            Camera dei deputati · Dichiarazioni patrimoniali (XIX legislatura)
           </a>
         </li>
         <li>
@@ -33,28 +41,24 @@ export function ParlamentariMethodologySection({ data }: { data: ParlamentariRed
         </li>
         <li>
           <a href="https://www.parlamento.it/7061" target="_blank" rel="noreferrer">
-            Parlamento italiano · portale sulla trasparenza
+            Parlamento italiano · Trasparenza
           </a>
         </li>
         <li>
           <a href="https://www.governo.it/it/ministeri" target="_blank" rel="noreferrer">
-            Presidenza del Consiglio dei Ministri · schede del Governo
+            Presidenza del Consiglio dei ministri · Schede dei membri del Governo
           </a>
-        </li>
-        <li>
-          Per le dichiarazioni 2022-2025 abbiamo anche confrontato, dove utile, l&apos;aggregato pubblico su{" "}
-          <a href="https://www.finanziamentipartiti.it/redditi" target="_blank" rel="noreferrer">
-            finanziamentipartiti.it
-          </a>
-          . Le cifre mostrate restano sempre quelle del documento istituzionale.
         </li>
       </ul>
-      <p className={styles.note}>
-        <strong>Copertura 2026.</strong> A fine ottobre 2026 la maggior parte dei deputati e dei ministri ha
-        già depositato la nuova dichiarazione; il Senato sta aggiornando l&apos;anagrafe man mano. L&apos;archivio
-        qui riflette solo ciò che è già pubblicato: {y2026 ? integer.format(y2026.declarations) : "n.d."}{" "}
-        dichiarazioni per il 2026 contro {y2025 ? integer.format(y2025.declarations) : "n.d."} per il 2025 completo.
-      </p>
+      {y2026 ? (
+        <p className={styles.note}>
+          <strong>Dichiarazioni 2026.</strong> Le Camere le pubblicano man mano che vengono depositate. Oggi in
+          archivio ce ne sono {integer.format(y2026.byChamber.camera.declarations)} della Camera su{" "}
+          {integer.format(y2026.byChamber.camera.profiles)} profili e {integer.format(y2026.byChamber.senato.declarations)}{" "}
+          del Senato su {integer.format(y2026.byChamber.senato.profiles)}. Per questo il confronto tra 2025 e 2026 usa
+          solo chi ha entrambe le dichiarazioni.
+        </p>
+      ) : null}
     </section>
   );
 }

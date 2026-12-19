@@ -9,9 +9,9 @@ import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import styles from "@/components/parlamentari-redditi/parlamentari-redditi.module.css";
 
-const title = "Redditi dei parlamentari: banca dati ufficiale";
+const title = "Redditi dei parlamentari: la banca dati";
 const description =
-  "Cerca per nome o gruppo, filtra per anno e camera, confronta i redditi dichiarati ufficialmente da Camera, Senato e Governo e apri il PDF di ogni dichiarazione.";
+  "Il reddito imponibile dichiarato da deputati, senatori e membri del Governo dal 2022 al 2026: cerca per nome o gruppo e apri la scheda ufficiale di ogni dichiarazione.";
 
 export const metadata: Metadata = {
   title,
@@ -45,31 +45,27 @@ export default async function ParlamentariRedditiDataPage() {
 
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/istituzioni">Istituzioni</Link> <span aria-hidden="true">/</span>{" "}
-        <span>Redditi dei parlamentari</span>
-      </nav>
 
       <header className={styles.hero}>
         <p className={styles.eyebrow}>Parlamento · Banca dati</p>
         <h1>Redditi dichiarati dei parlamentari</h1>
         <p className={styles.dek}>
-          Dichiarazioni patrimoniali e dei redditi pubblicate da Camera, Senato e Governo: tutti i profili della XIX
-          legislatura in un unico elenco consultabile, con link alle schede ufficiali e ai PDF.
+          Le dichiarazioni dei redditi che deputati, senatori e membri del Governo della XIX legislatura depositano
+          ogni anno, dal 2022 al 2026, con il link alla scheda ufficiale e, dove c&apos;è, al PDF.
         </p>
         <ParlamentariKpiStrip data={data} />
       </header>
 
       <aside className={styles.note}>
-        <strong>Da dove vengono i numeri.</strong> Ogni importo è letto dalla sezione «Documentazione patrimoniale»
-        della scheda ufficiale o dal PDF allegato (L. 441/1982 e DL 149/2013). Per il confronto usiamo il reddito di
-        riferimento: imponibile (rigo RN4) se dichiarato, altrimenti complessivo (rigo RN1). Se una dichiarazione manca,
-        lo segnaliamo senza stimare il valore.
+        <strong>Fonti.</strong> Ogni importo viene dalla scheda ufficiale di Camera, Senato o Governo o dal PDF
+        allegato, pubblicati in base alla legge 441/1982. Gli importi in elenco sono il reddito imponibile (rigo RN4).
+        Se una dichiarazione manca o riporta solo il complessivo (rigo RN1) lo indichiamo, senza stimare.
       </aside>
 
       <aside className={styles.crossNav}>
-        Per classifiche commentate, confronti tra gruppi e metodo leggi lo{" "}
-        <Link href={STUDY_PATH}>studio editoriale sui redditi dei parlamentari</Link>.
+        Classifiche, confronto tra gruppi e metodo sono nello{" "}
+        <Link href={STUDY_PATH}>studio sui redditi dei parlamentari</Link>. Quanto guadagnano per legge deputati e
+        senatori è in <Link href="/parlamento/indennita">Indennità e salari</Link>.
       </aside>
 
       <ParlamentariDatabaseInteractive data={data} />

@@ -10,28 +10,33 @@ export function ParlamentariKpiStrip({ data }: { data: ParlamentariRedditiSnapsh
   return (
     <dl className={styles.stats}>
       <div>
-        <dt>Parlamentari e membri del Governo</dt>
+        <dt>Profili in archivio</dt>
         <dd>{integer.format(data.totals.parlamentari)}</dd>
-        <span>{integer.format(data.totals.governo)} in carica al Governo</span>
+        <span>{integer.format(data.totals.governo)} con incarico di Governo</span>
       </div>
       <div>
-        <dt>Dichiarazioni in archivio</dt>
-        <dd>{integer.format(data.totals.dichiarazioni)}</dd>
-        <span>anni di deposito 2022-2026</span>
-      </div>
-      <div>
-        <dt>Mediana reddito 2025</dt>
+        <dt>Mediana dell&apos;imponibile, dichiarazioni 2025</dt>
         <dd>{euro(y2025?.median ?? null)}</dd>
-        <span>{y2025 ? `${integer.format(y2025.declarations)} dichiarazioni, entrambe le Camere` : ""}</span>
+        <span>{y2025 ? `${integer.format(y2025.people)} persone, redditi 2024` : ""}</span>
       </div>
       <div>
-        <dt>Mediana reddito 2026</dt>
-        <dd>{euro(y2026?.median ?? null)}</dd>
+        <dt>Mediana 2026 delle stesse persone</dt>
+        <dd>{euro(data.paired.median2026)}</dd>
         <span>
-          {y2026
-            ? `${integer.format(y2026.declarations)} depositate finora (Camera e Governo in gran parte, Senato ancora in corso)`
-            : ""}
+          {euro(data.paired.median2025)} nel 2025, per le {integer.format(data.paired.people)} persone con entrambe le
+          dichiarazioni
         </span>
+      </div>
+      <div>
+        <dt>Dichiarazioni 2026 pubblicate</dt>
+        <dd>{y2026 ? integer.format(y2026.declarations) : "n.d."}</dd>
+        {y2026 ? (
+          <span>
+            Camera {integer.format(y2026.byChamber.camera.declarations)} su{" "}
+            {integer.format(y2026.byChamber.camera.profiles)} profili · Senato{" "}
+            {integer.format(y2026.byChamber.senato.declarations)} su {integer.format(y2026.byChamber.senato.profiles)}
+          </span>
+        ) : null}
       </div>
     </dl>
   );

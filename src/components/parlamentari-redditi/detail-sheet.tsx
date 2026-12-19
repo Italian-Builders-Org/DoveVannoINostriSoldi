@@ -90,14 +90,27 @@ export function DetailSheet({
                       {row.modello ? ` · ${row.modello}` : ""}
                     </small>
                   ) : (
-                    <small>Non ancora depositata in archivio</small>
+                    <small>Non presente in archivio</small>
                   )}
                 </span>
-                <strong>{row ? euro(row.redditoRiferimento) : "n.d."}</strong>
+                <strong>
+                  {!row
+                    ? "n.d."
+                    : row.redditoImponibile !== null
+                      ? euro(row.redditoImponibile)
+                      : row.redditoComplessivo !== null
+                        ? `${euro(row.redditoComplessivo)} (complessivo)`
+                        : "importo non leggibile"}
+                </strong>
                 {row ? (
                   <small>
-                    RN1 {euro(row.redditoComplessivo)} · RN4 {euro(row.redditoImponibile)}
-                    {row.impostaLorda !== null ? ` · Imposta lorda ${euro(row.impostaLorda)}` : ""}
+                    {[
+                      row.redditoComplessivo !== null ? `Complessivo (RN1) ${euro(row.redditoComplessivo)}` : null,
+                      row.redditoImponibile !== null ? `Imponibile (RN4) ${euro(row.redditoImponibile)}` : null,
+                      row.impostaLorda !== null ? `Imposta lorda ${euro(row.impostaLorda)}` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </small>
                 ) : null}
                 {row ? (

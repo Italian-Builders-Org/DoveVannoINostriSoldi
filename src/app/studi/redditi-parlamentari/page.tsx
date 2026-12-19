@@ -13,7 +13,7 @@ import styles from "@/components/parlamentari-redditi/parlamentari-redditi.modul
 
 const title = "Redditi dei parlamentari: cosa dicono le dichiarazioni ufficiali";
 const description =
-  "Top 10, Governo Meloni, confronti tra gruppi e maggiori variazioni anno su anno dai documenti di Camera, Senato e Governo, con metodo e fonti.";
+  "I dieci redditi più alti, i membri del Governo, i gruppi parlamentari e le variazioni tra 2025 e 2026, dalle dichiarazioni depositate a Camera, Senato e Governo.";
 
 export const metadata: Metadata = {
   title,
@@ -47,24 +47,21 @@ export default async function RedditiParlamentariStudyPage() {
 
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/studi">Studi</Link> <span aria-hidden="true">/</span> <span>Redditi dei parlamentari</span>
-      </nav>
 
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>Studio · Leggi e istituzioni</p>
+        <p className={styles.eyebrow}>Studio · Parlamento</p>
         <h1>Redditi e dichiarazioni dei parlamentari</h1>
         <p className={styles.dek}>
-          Le Camere pubblicano ogni anno le dichiarazioni nella scheda di ogni eletto. Qui trovi una lettura sintetica
-          dei numeri più recenti: chi guadagna di più, come si muovono i redditi tra il 2025 e il 2026 e come variano
-          i gruppi parlamentari.
+          Chi dichiara di più, come cambiano i redditi tra il 2025 e il 2026 e come si collocano i gruppi
+          parlamentari. Tutte le cifre sono il reddito imponibile dichiarato.
         </p>
         <ParlamentariKpiStrip data={data} />
       </header>
 
       <aside className={styles.crossNav}>
-        Per cercare un nome, filtrare tutti i profili o aprire ogni PDF vai alla{" "}
-        <Link href={DATA_PATH}>banca dati interattiva</Link> ({data.totals.parlamentari} parlamentari).
+        Per cercare un nome e vedere le dichiarazioni di ogni anno c&apos;è la{" "}
+        <Link href={DATA_PATH}>banca dati</Link> ({data.totals.parlamentari} profili). Le indennità previste per legge
+        sono in <Link href="/parlamento/indennita">Indennità e salari</Link>.
       </aside>
 
       <ParlamentariStudyEditorial data={data} />
@@ -72,10 +69,9 @@ export default async function RedditiParlamentariStudyPage() {
       <ParlamentariMethodologySection data={data} />
 
       <section className={styles.ctaPanel} aria-labelledby="apri-archivio">
-        <h2 id="apri-archivio">Esplora tutti i profili</h2>
+        <h2 id="apri-archivio">Tutti i profili</h2>
         <p className={styles.prose}>
-          Nella banca dati puoi consultare l&apos;elenco completo, la serie storica 2022-2026 di ogni parlamentare e i
-          link diretti ai documenti ufficiali.
+          L&apos;elenco completo, con le dichiarazioni dal 2022 al 2026 di ogni persona e i link ai documenti.
         </p>
         <Link href={DATA_PATH} className="btn btn-primary">
           Apri la banca dati dei parlamentari

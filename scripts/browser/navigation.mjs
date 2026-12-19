@@ -297,21 +297,23 @@ try {
         try { return new URL(link.href).hostname === 'buymeacoffee.com' || new URL(link.href).hostname.endsWith('.buymeacoffee.com'); }
         catch { return false; }
       })), false);
-      assert.ok(await page.$('#esplora input[type="search"]'), 'Filtro della directory disponibile dopo le analisi');
-      const browse = '#esplora nav > details';
-      assert.ok(await page.$(browse + ':not([open])'), 'Indice completo chiuso in partenza');
-      const newsletterGap = await page.$eval(browse, (index) => {
+      // Search lives in the header and the maps have preview tiles: the index carries neither.
+      assert.equal(await page.$('#esplora input'), null, 'Nessun secondo campo di ricerca nella home');
+      assert.equal(await page.$('#maps-title'), null, 'Le mappe compaiono una volta sola, con le anteprime');
+      // Every category is visible at once, each one closed until opened.
+      const groups = await page.$$('#esplora nav details');
+      assert.equal(groups.length, FOOTER_SITEMAP_GROUPS.length, 'Tutte le categorie visibili');
+      assert.ok(await page.$eval('#esplora nav', (nav) => [...nav.querySelectorAll('details')].every((d) => !d.open && d.offsetHeight > 0)),
+        'Categorie visibili e chiuse in partenza');
+      assert.equal(await page.$('#esplora nav > details'), null, 'Nessun interruttore che nasconde le categorie');
+      const newsletterGap = await page.$eval('#esplora nav', (index) => {
         const newsletter = document.querySelector('.footer-support-action');
         return newsletter.getBoundingClientRect().top - index.getBoundingClientRect().bottom;
       });
-      assert.ok(newsletterGap >= 0 && newsletterGap <= 32, `Distanza indice–newsletter: ${newsletterGap}px`);
-      await page.type('#esplora input[type="search"]', 'superbollo');
-      await page.waitForSelector('#esplora a[href="/simulatori/superbollo"]', { visible: true });
-      await page.click('#esplora button');
-      await page.waitForSelector(browse + ':not([open])');
-      await page.focus(browse + ' > summary');
+      assert.ok(newsletterGap >= 0 && newsletterGap <= 48, `Distanza indice–newsletter: ${newsletterGap}px`);
+      await groups[0].$eval('summary', (summary) => summary.focus());
       await page.keyboard.press('Enter');
-      await page.waitForSelector(browse + '[open] summary h3', { visible: true });
+      await page.waitForSelector('#esplora nav details[open] li a', { visible: true });
       await page.keyboard.press('Enter');
       const directoryHrefs = await page.$$eval('#esplora a', (links) => links.map((link) => link.getAttribute('href')));
       for (const group of FOOTER_SITEMAP_GROUPS) for (const link of group.links) {

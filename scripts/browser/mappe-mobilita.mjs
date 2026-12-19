@@ -25,16 +25,10 @@ const IMMERSIVE_BAR_MAP_TITLES = [
   "L'ex Ilva nel tempo",
 ];
 
-const MAP_GROUP = 'details:has(#maps-title)';
-const MAP_LIST = `${MAP_GROUP} ul`;
+const MAP_LIST = 'ul[aria-label="Anteprime delle mappe"]';
 const MAP_CARD = `${MAP_LIST} a[href="/mappe/mobilita"]`;
 
 async function ensureMapsOpen(page) {
-  await page.waitForSelector("#maps-title");
-  await page.evaluate((selector) => {
-    const details = document.querySelector(selector);
-    if (details instanceof HTMLDetailsElement) details.open = true;
-  }, MAP_GROUP);
   await page.waitForSelector(`${MAP_LIST} a[href="/mappe/mobilita"]`, { visible: true });
 }
 
@@ -44,12 +38,7 @@ async function assertMapGrid(page, width) {
     const rect = item.getBoundingClientRect();
     return { title: item.textContent.trim(), height: rect.height, left: rect.left, right: rect.right };
   }));
-  assert.deepEqual(links.map((link) => link.title), [
-    "Mappa dei Comuni",
-    "Mappa della politica",
-    "Mappa della mobilità",
-    "L'ex Ilva nel tempo",
-  ]);
+  assert.deepEqual(links.map((link) => link.title), IMMERSIVE_BAR_MAP_TITLES);
   assert.ok(links.every((link) => link.height >= 44 && link.left >= 0 && link.right <= width + 1), 'Mappe: collegamenti accessibili senza overflow');
   assert.equal(
     await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),

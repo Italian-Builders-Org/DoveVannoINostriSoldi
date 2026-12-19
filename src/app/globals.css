@@ -1087,6 +1087,8 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   .header-search button:hover svg { background: var(--color-accent-700); color: var(--color-raised); }
   .navigation-tools a:hover { background: var(--color-neutral-100); color: var(--color-text); }
   .nav-item > a:hover, .nav-item-toggle:hover, .nav-submenu a:hover { color: var(--color-text); background: var(--color-neutral-200); }
+  /* The global link hover (dark red) would win over the banner text and vanish on the dark background. */
+  .footer-support-action:hover { color: var(--color-announcement-text); }
   .footer-support-action:hover .footer-support-label { text-decoration-thickness: 2px; }
   .footer-social .footer-link:hover { color: var(--color-text); background: var(--color-neutral-200); }
   .footer-actions a:hover { color: var(--color-text); }

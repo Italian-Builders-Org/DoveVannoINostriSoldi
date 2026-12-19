@@ -333,7 +333,7 @@ export default async function HomePage({
         <div className={styles.explorationHeading}>
           <h2 id="exploration-title">Esplora i dati</h2>
         </div>
-        <SiteDirectory showMaps />
+        <SiteDirectory />
       </section>
     </main>
   );

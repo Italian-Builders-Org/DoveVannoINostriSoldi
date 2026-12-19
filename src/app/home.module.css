@@ -270,7 +270,7 @@
 .explorationHeading h2,
 .mapsFeature h2 { margin: 0; font-size: var(--text-2xl); font-weight: 600; letter-spacing: -.025em; }
 .mapsMosaic { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-.mapsMosaic a { display: flex; align-items: center; gap: 16px; color: var(--color-text); text-decoration: none; transition: transform var(--press-duration) var(--ease-out); }
+.mapsMosaic a { display: flex; align-items: center; gap: 16px; min-height: 44px; color: var(--color-text); text-decoration: none; transition: transform var(--press-duration) var(--ease-out); }
 .mapsMosaic a:active { transform: scale(.985); }
 .mapsMosaic img { flex: none; width: clamp(72px, 8vw, 104px); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; transition: transform 300ms var(--ease-out); }
 .mapsMosaic :is([data-home-map="/comuni"], [data-home-map="/mappe/ex-ilva"]) img {

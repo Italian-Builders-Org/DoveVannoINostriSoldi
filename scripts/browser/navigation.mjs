@@ -377,6 +377,26 @@ try {
       assertSameHeader(anchors, await headerAnchors(page), "/spese");
       assert.equal(await page.$('.desktop-sidebar'), null);
       await assertFits(page);
+      if (width <= 390) {
+        const fullRow = await page.$eval('main nav[aria-label="Anno dei dati"]', (nav) => {
+          const row = nav.closest('header').getBoundingClientRect();
+          const choices = [...nav.querySelectorAll('a, button')];
+          const column = row.width / choices.length;
+          return choices.length > 0 && choices.every((choice, index) => {
+            const box = choice.getBoundingClientRect();
+            return Math.abs(box.left - (row.left + index * column)) < 1 &&
+              Math.abs(box.width - column) < 1 && box.height >= 44;
+          });
+        });
+        assert.ok(fullRow, 'Gli anni si dividono tutta la riga in aree di tocco uguali');
+        const summary = 'main > details:has(#spese-scope-title) > summary';
+        assert.ok(await page.$eval(summary, (node) => node.offsetHeight >= 44), 'Fonti raggiungibili al tocco');
+        await page.click(summary);
+        const widths = await page.$$eval('main .table-scroll', (tables) =>
+          tables.map((table) => table.scrollWidth - table.clientWidth));
+        assert.deepEqual(widths, [0, 0], 'Flusso mensile e confronto annuale leggibili senza scorrere di lato');
+        await page.click(summary);
+      }
       await page.select('nav[aria-label="Pagine in Soldi"] select', '/entrate');
       await page.waitForFunction(() => location.pathname === '/entrate');
       assert.equal((await browser.pages()).length, tabsBefore, 'La navigazione non apre nuove schede');
@@ -394,6 +414,16 @@ try {
           return field.top >= document.querySelector('.site-header').getBoundingClientRect().bottom && field.bottom <= innerHeight;
         });
       }
+    },
+  });
+
+  await runScenario(browser, {
+    label: 'Incarichi al primo pixel sopra il layout mobile', pathname: '/incarichi', width: 621, suite: 'navigation',
+    validate: async (page) => {
+      await assertFits(page);
+      const starts = await page.$$eval('section[aria-labelledby="trend-title"] figure span[aria-hidden="true"]',
+        (tracks) => tracks.map((track) => track.getBoundingClientRect().left));
+      assert.ok(starts.length >= 2 && new Set(starts).size === 1, 'Esterni e dipendenti sulla stessa scala');
     },
   });
 

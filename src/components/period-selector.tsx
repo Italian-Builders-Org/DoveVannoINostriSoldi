@@ -11,7 +11,7 @@ export function PeriodSelector({
   query = {},
   yearParam = "anno",
   recentLimit,
-  circular = false,
+  dotted = false,
   className,
   label = "Anno dei dati",
 }: {
@@ -26,7 +26,7 @@ export function PeriodSelector({
    * Older years stay reachable under «Altri».
    */
   recentLimit?: number;
-  circular?: boolean;
+  dotted?: boolean;
   className?: string;
   label?: string;
 }) {
@@ -46,10 +46,10 @@ export function PeriodSelector({
 
   return (
     <nav
-      className={[styles.wrapper, circular && styles.circles, className].filter(Boolean).join(" ")}
+      className={[styles.wrapper, dotted && styles.dotted, className].filter(Boolean).join(" ")}
       aria-label={label}
     >
-      <span>Anno</span>
+      {!dotted && <span>Anno</span>}
       <div className={styles.years}>
         <div className={styles.yearList}>
           {recent.map((year) => (

@@ -1,22 +1,75 @@
 .intro {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
   flex-wrap: wrap;
 }
 
+.figures {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  align-items: center;
+  gap: var(--space-6);
+  margin-block: var(--space-4);
+}
+
+.figures > div {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-md);
+  color: var(--color-neutral-700);
+}
+
+.figures strong {
+  color: var(--color-text);
+  font-size: var(--text-4xl);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.figures .total strong {
+  font-size: clamp(40px, 5vw, 72px);
+  letter-spacing: -.04em;
+}
+
+.source,
+.figures > div:not(.total) span:last-child {
+  color: var(--color-neutral-600);
+  font-size: var(--text-sm);
+}
+
+.breakdown {
+  margin: 0 0 var(--space-4);
+  max-width: 70ch;
+  color: var(--color-neutral-700);
+  font-size: var(--text-md);
+}
+
+.breakdown strong {
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
 .split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
-  gap: var(--space-4);
+  gap: var(--space-8);
   align-items: stretch;
+}
+
+.split section { min-width: 0; }
+
+.split h2 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-2xl);
 }
 
 .aside {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-6);
   min-width: 0;
 }
 
@@ -29,7 +82,10 @@
 }
 
 .titleList li {
-  padding: 14px 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-4);
+  padding: var(--space-4) 0;
   border-bottom: 1px solid var(--color-divider);
 }
 .titleList li:first-child { padding-top: 0; }
@@ -45,6 +101,12 @@
   margin: 0;
   font-size: var(--text-lg);
 }
+.titleHead h3 span {
+  margin-left: var(--space-1);
+  color: var(--color-neutral-700);
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+}
 .titleHead h3 small {
   font-family: var(--font-body);
   font-size: var(--text-xs);
@@ -53,15 +115,19 @@
 }
 .titleHead b {
   flex: none;
-  font-size: var(--text-sm);
+  font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .titleTrack {
-  height: 8px;
-  margin: 9px 0;
-  background: var(--color-neutral-200);
+  grid-row: 1 / span 3;
+  align-self: center;
+  width: 56px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--chart-data-track);
+  mask-image: radial-gradient(closest-side, transparent 70%, black 73%);
 }
 .titleTrack i {
   display: block;
@@ -70,7 +136,7 @@
 }
 
 .titleList p {
-  margin: 0;
+  margin: var(--space-1) 0 0;
   font-size: var(--text-sm);
   color: var(--color-neutral-800);
 }
@@ -86,9 +152,8 @@
 
 .analysis {
   margin: var(--space-4) 0 var(--space-6);
-  padding: var(--space-4);
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-neutral-300);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-divider);
 }
 
 .analysis h3 {
@@ -149,7 +214,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ── month bars ─────────────────────────────────────────────────────────── */
+/* ── monthly flow ───────────────────────────────────────────────────────── */
 
 .monthList {
   margin: 0;
@@ -169,13 +234,25 @@
 .monthList li > span { color: var(--color-neutral-700); }
 .monthList li > i {
   display: block;
-  height: 10px;
+  height: 2px;
   background: var(--chart-data-track);
 }
 .monthList li > i > b {
+  position: relative;
   display: block;
   height: 100%;
   background: var(--chart-data-primary);
+}
+.monthList li > i > b::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translate(50%, -50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: inherit;
 }
 .monthList li > b {
   text-align: right;
@@ -193,12 +270,12 @@
 /* ── methodology ────────────────────────────────────────────────────────── */
 
 .method {
-  padding: 16px 18px;
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  border-block: 1px solid var(--color-divider);
 }
-.method summary {
-  cursor: pointer;
+.method[open] { padding-bottom: var(--space-4); }
+.method :global(.scope-notice) { border: 0; padding-inline: 0; background: transparent; }
+.method > summary {
+  padding-block: var(--space-4);
   font-size: var(--text-md);
   font-weight: var(--font-heading-weight);
 }
@@ -210,11 +287,20 @@
 }
 
 @media (max-width: 980px) {
+  .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .figures .total { grid-column: 1 / -1; }
+  .figures .total strong { font-size: clamp(36px, 11vw, 56px); }
   .split { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 620px) {
-  .intro { align-items: stretch; }
+  .intro { gap: var(--space-1); }
+  .figures { align-items: start; margin-top: var(--space-3); }
+  .figures > div { font-size: var(--text-sm); }
+  .figures strong { font-size: var(--text-2xl); }
+  .titleList li { column-gap: var(--space-3); }
+  .titleTrack { width: 44px; grid-row: 1; }
+  .titleList p, .titleList li > small { grid-column: 1 / -1; }
   .titleHead { flex-direction: column; gap: 2px; }
   .monthList li { grid-template-columns: 62px minmax(0, 1fr) 42px; }
   .quantiles { grid-template-columns: 1fr 1fr; }

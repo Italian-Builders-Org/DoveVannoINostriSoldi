@@ -168,6 +168,7 @@
 }
 
 .trendYear > strong {
+  grid-row: span 2;
   font-family: var(--font-heading);
   font-size: var(--text-md);
   font-variant-numeric: tabular-nums;
@@ -245,12 +246,6 @@
   text-align: right;
 }
 
-/* Between the tablet width and the stacked layout the caption wraps instead of
-   holding the row open wider than the viewport. */
-@media (min-width: 621px) and (max-width: 900px) {
-  .compositionRow { grid-template-columns: 130px minmax(100px, 1fr) minmax(0, 22ch); }
-}
-
 .sourceGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -302,6 +297,7 @@
 }
 
 @media (max-width: 900px) {
+  .comparisonGrid { grid-template-columns: 1fr; }
   .scopeBand { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .scopeBand > div:nth-child(2n) { border-right: 0; }
   .scopeBand > div:nth-child(-n + 2) { border-bottom: 1px solid var(--color-neutral-300); }
@@ -309,18 +305,17 @@
 }
 
 @media (max-width: 620px) {
-  .latestGrid,
-  .comparisonGrid { grid-template-columns: 1fr; }
+  .latestGrid { grid-template-columns: 1fr; }
   .scopeBand { grid-template-columns: 1fr; }
   .scopeBand > div { border-right: 0; border-bottom: 1px solid var(--color-neutral-300); }
   .scopeBand > div:last-child { border-bottom: 0; }
   .trendYear { grid-template-columns: 38px 1fr; gap: var(--space-2); }
-  .trendLine { grid-template-columns: 72px minmax(70px, 1fr) max-content; gap: 6px; }
+  .trendLine { grid-template-columns: 72px minmax(0, 1fr) max-content; gap: 6px; }
   .compositionRow { grid-template-columns: 1fr; gap: 6px; }
   .compositionLabel { justify-content: flex-start; }
   .compositionRow small { text-align: left; }
   .sourceGrid { grid-template-columns: 1fr; }
   .actions .btn { width: 100%; }
   .tableHint { display: block; }
-  :global(.table-scroll) table { min-width: 900px; }
+  .overview :global(.table-scroll) table { min-width: 900px; }
 }

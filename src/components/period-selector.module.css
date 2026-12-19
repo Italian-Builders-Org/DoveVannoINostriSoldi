@@ -173,25 +173,47 @@
   .older > button { transition-duration: 0ms; }
 }
 
-/* Home: keep the active year and its focus ring circular. */
-.circles .years, .circles .yearList { gap: clamp(6px, 1vw, 14px); }
-.circles .years { width: auto; }
-.circles .yearList, .circles .older { border: 0; }
-.circles .yearList > a,
-.circles .older > button {
-  flex: none;
-  width: 50px;
-  height: 50px;
-  min-width: 0;
+/* Recent years and «Altri» each get one full column, including the space
+   on either side of the label. The nav already names the period. */
+.dotted .years {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(56px, 1fr);
+  width: 100%;
+}
+.dotted .yearList { display: contents; }
+.dotted .older { border: 0; }
+.dotted .yearList > a,
+.dotted .older > button {
+  position: relative;
+  width: 100%;
+  min-width: 44px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  font-size: var(--text-sm);
+  color: var(--color-neutral-600);
+  background: transparent;
+  font-size: var(--text-lg);
+  font-weight: 500;
 }
-.circles .yearList > a:focus-visible { outline-offset: -3px; }
-@media (max-width: 560px) {
-  /* The home keeps label and years on one line: stacked, the label read as a stray caption. */
-  .wrapper.circles { flex-direction: row; align-items: center; gap: var(--space-2); }
-  .circles .years { width: auto; }
-  .circles .yearList, .circles .yearList > a { flex: none; }
+.dotted .yearList > a[aria-current],
+.dotted .older > button[aria-current] {
+  color: var(--color-text);
+  background: transparent;
+  font-weight: 600;
+}
+.dotted .yearList > a[aria-current]::after,
+.dotted .older > button[aria-current]::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  box-sizing: border-box;
+  border: 3px solid var(--color-accent-700);
+  border-radius: 50%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .dotted .yearList > a:hover,
+  .dotted .older > button:hover { color: var(--color-text); background: transparent; }
+}
+@media (max-width: 620px) {
+  .wrapper.dotted { width: 100%; }
 }

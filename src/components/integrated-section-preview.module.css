@@ -6,6 +6,24 @@
   border: 1px solid var(--color-neutral-300);
 }
 
+:global([data-spending-page]) .preview {
+  padding: var(--space-6) 0 0;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--color-divider);
+}
+
+:global([data-spending-page]) .rows article > span {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-neutral-600);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+:global([data-spending-page]) .rows article:last-child { border-bottom: 0; }
+
 .heading {
   display: flex;
   align-items: end;

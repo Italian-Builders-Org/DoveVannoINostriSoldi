@@ -340,6 +340,13 @@ export function fromJanuaryTo(monthLabel: string): string {
   return `da gennaio ${month.startsWith("a") ? "ad" : "a"} ${month}`;
 }
 
+/** SIOPE can still be collecting payments and receipts in December. */
+export function siopePeriod(year: number, endMonth: number, partial: boolean): string {
+  const month = LONG_MONTHS[endMonth];
+  const period = `${fromJanuaryTo(month)} ${year}.`;
+  return partial ? `${period} I dati di ${month} sono parziali.` : period;
+}
+
 export function billions(value: number): string {
   return formatFixedItalian(value / 1_000_000_000, 2, true, "", billionsFormatter);
 }

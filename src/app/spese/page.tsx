@@ -3,7 +3,7 @@ import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import IntegratedSectionPreview from "@/components/integrated-section-preview";
 import { PeriodSelector } from "@/components/period-selector";
-import { billions, compactEuro, exactEuro, fromJanuaryTo, integer, percent, longDate } from "@/lib/format";
+import { billions, compactEuro, exactEuro, fromJanuaryTo, integer, percent, longDate, siopePeriod } from "@/lib/format";
 import { officialAddsInformation, PASS_THROUGH_TITLE_CODE, siopeTitleCopy } from "@/lib/siope-titles";
 import {
   availableSiopeYears,
@@ -94,12 +94,9 @@ export default async function MoneyPage({
           <p className="eyebrow">SIOPE · Pagamenti di cassa dei Comuni</p>
           <h1>Per cosa vengono spesi i soldi</h1>
           <p>
-            Pagamenti dei Comuni {fromJanuaryTo(monthLabel)} {data.year}, divisi per tipo di uscita.
+            Pagamenti dei Comuni per tipo di uscita {siopePeriod(data.year, data.latestMonth, runningMonth !== null)}{" "}
             Fonte SIOPE, file del {longDate(data.source.siopeMovementsLastModified)}.
           </p>
-          {runningMonth !== null ? (
-            <span className="data-status" data-tone="partial">Dati parziali · gennaio-{monthLabel} {data.year}</span>
-          ) : null}
         </div>
         <PeriodSelector activeYear={year} years={availableSiopeYears} pathname="/spese" />
       </div>

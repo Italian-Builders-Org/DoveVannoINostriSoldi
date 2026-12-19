@@ -134,11 +134,15 @@ test("filled action buttons use the one action red of .btn-primary", () => {
   assert.deepEqual(off, []);
 });
 
-test("the completeness of a period uses one shared chip", async () => {
-  assert.match(globals, /\.data-status\[data-tone="partial"\] \{[^}]*--color-warning-bg/);
-  for (const page of ["app/territori/page.tsx", "app/entrate/page.tsx", "app/spese/page.tsx"]) {
+test("SIOPE pages explain the period inline, including the last partial month", async () => {
+  const { siopePeriod } = await import("../src/lib/format.ts");
+  assert.equal(siopePeriod(2026, 1, true), "a gennaio 2026. I dati di gennaio sono parziali.");
+  assert.equal(siopePeriod(2026, 12, true), "da gennaio a dicembre 2026. I dati di dicembre sono parziali.");
+  assert.equal(siopePeriod(2025, 12, false), "da gennaio a dicembre 2025.");
+  for (const page of ["app/territori/page.tsx", "app/entrate/page.tsx", "app/spese/page.tsx", "components/home-pathways.tsx"]) {
     const source = await readFile(new URL(`../src/${page}`, import.meta.url), "utf8");
-    assert.match(source, /className="data-status"/, page);
+    assert.match(source, /siopePeriod\(/, page);
+    assert.doesNotMatch(source, /className="data-status"/, page);
   }
 });
 

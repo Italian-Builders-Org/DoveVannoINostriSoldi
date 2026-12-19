@@ -749,23 +749,6 @@ main { display: block; }
 .page-intro-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
 .page-intro-row > .page-intro { flex: 1 1 32rem; min-width: 0; }
 
-/* How complete a period is ("Dati parziali · gennaio-settembre 2026"): one chip
-   on every page, amber for partial, neutral when the period is closed. */
-.data-status {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-raised);
-  color: var(--color-neutral-700);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  line-height: 1.4;
-}
-.data-status[data-tone="partial"] { border-color: var(--color-warning-border); background: var(--color-warning-bg); color: var(--color-warning); }
-.page-intro > .data-status { margin-top: var(--space-3); }
-
 /* "In questa pagina": one index of anchors for every long page (Controlli,
    Dati, Busta paga, Pagella dei governi). A caption label, then ink links
    underlined, 44px targets, optional grey counts. Links to other pages do not
@@ -1365,7 +1348,7 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 
 /* Shared shell: the full menu opens on request at every viewport. */
 body:has([data-home-editorial]) { background: var(--color-raised); }
-body:has([data-home-editorial]) .site-footer { margin-top: 0; }
+body:has([data-home-editorial]) .site-footer { margin-top: 0; border-top: 0; }
 .site-content { margin-left: 0; padding-left: 0; flex: 1 0 auto; display: flex; flex-direction: column; }
 #contenuto-principale { flex: 1 0 auto; }
 .mobile-menu-trigger { display: inline-flex; background: var(--color-surface); }

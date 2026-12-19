@@ -298,22 +298,33 @@ try {
         catch { return false; }
       })), false);
       assert.ok(await page.$('#esplora input[type="search"]'), 'Filtro della directory disponibile dopo le analisi');
-      const browse = '#esplora nav > details';
+      const browse = 'details:has(> #esplora)';
       assert.ok(await page.$(browse + ':not([open])'), 'Indice completo chiuso in partenza');
-      const newsletterGap = await page.$eval(browse, (index) => {
+      const newsletterGap = await page.$eval('#maps-title', (maps) => {
         const newsletter = document.querySelector('.footer-support-action');
-        return newsletter.getBoundingClientRect().top - index.getBoundingClientRect().bottom;
+        return newsletter.getBoundingClientRect().top - maps.getBoundingClientRect().bottom;
       });
-      assert.ok(newsletterGap >= 0 && newsletterGap <= 32, `Distanza indice–newsletter: ${newsletterGap}px`);
-      await page.type('#esplora input[type="search"]', 'superbollo');
-      await page.waitForSelector('#esplora a[href="/simulatori/superbollo"]', { visible: true });
-      await page.click('#esplora button');
-      await page.waitForSelector(browse + ':not([open])');
+      assert.ok(newsletterGap >= 0 && newsletterGap <= 32, `Distanza mappe–newsletter: ${newsletterGap}px`);
       await page.focus(browse + ' > summary');
       await page.keyboard.press('Enter');
       await page.waitForSelector(browse + '[open] summary h3', { visible: true });
+      await page.keyboard.press('Tab');
+      assert.ok(await page.$('#esplora input:focus'));
+      await page.keyboard.type('mappe');
+      const mapLinks = await page.$$eval('[data-home-map] a', (links) => links.map((link) => link.pathname));
+      await page.waitForFunction(() => document.querySelectorAll('#esplora a').length === 4);
+      const results = await page.$$eval('#esplora a', (links) => links.map((link) => link.pathname));
+      assert.deepEqual(results.sort(), mapLinks.sort());
+      await page.click('#esplora button');
+      await page.type('#esplora input[type="search"]', 'superbollo');
+      await page.waitForSelector('#esplora a[href="/simulatori/superbollo"]', { visible: true });
+      await page.click('#esplora button');
+      await page.waitForSelector('#esplora input:focus');
+      await page.focus(browse + ' > summary');
       await page.keyboard.press('Enter');
+      await page.waitForSelector(browse + ':not([open])');
       const directoryHrefs = await page.$$eval('#esplora a', (links) => links.map((link) => link.getAttribute('href')));
+      assert.equal(directoryHrefs.length, new Set(directoryHrefs).size, 'Ogni pagina compare una volta sola');
       for (const group of FOOTER_SITEMAP_GROUPS) for (const link of group.links) {
         assert.ok(directoryHrefs.includes(link.href), `Mappa del sito incompleta: ${link.href}`);
       }
@@ -357,6 +368,14 @@ try {
       assert.ok(await page.$('.navigation-tools a[href="/mcp"]'));
       await page.keyboard.press('Escape');
       assert.equal(await page.$eval('.mobile-menu-trigger', (button) => button === document.activeElement), true);
+      if (width >= 1100) {
+        await page.click('.home-header-links a[href="/#esplora"]');
+        await page.waitForSelector('#esplora input', { visible: true });
+        await page.waitForFunction(() => {
+          const field = document.querySelector('#esplora input').getBoundingClientRect();
+          return field.top >= document.querySelector('.site-header').getBoundingClientRect().bottom && field.bottom <= innerHeight;
+        });
+      }
     },
   });
 

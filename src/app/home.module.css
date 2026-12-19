@@ -173,10 +173,6 @@
   .ring abbr { display: block; }
 }
 
-.exploration { display: grid; gap: 24px; margin-block-start: 32px; scroll-margin-top: calc(var(--site-header-height) + 16px); }
-.explorationHeading { display: grid; gap: 12px; }
-.explorationHeading h2 { font-size: var(--text-3xl); font-weight: 500; line-height: 1.15; letter-spacing: -.025em; margin: 0; }
-.explorationHeading p { margin: 0; color: var(--color-neutral-700); }
 .anomaliesPanel { display: grid; gap: 0; min-width: 0; }
 .anomaliesHeader { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-bottom: 12px; border-bottom: 1px solid var(--color-neutral-300); }
 .headingWithTooltip { flex: 1 1 200px; min-width: 0; }
@@ -266,7 +262,7 @@
   .indexLaunch + .indexLaunch { border-left: 0; border-top: 1px solid var(--color-divider); }
 }
 
-.mapsFeature { display: grid; gap: 16px; padding-block: 28px; border-bottom: 1px solid var(--color-divider); }
+.mapsFeature { display: grid; gap: 16px; padding-top: 24px; scroll-margin-top: var(--site-header-height); }
 .mapsFeature h2 { margin: 0; font-size: var(--text-2xl); font-weight: 600; letter-spacing: -.025em; }
 .mapsMosaic { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .mapsMosaic a { display: block; color: var(--color-text); text-decoration: none; overflow: hidden; transition: transform var(--press-duration) var(--ease-out); }

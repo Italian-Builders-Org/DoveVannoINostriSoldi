@@ -315,7 +315,9 @@ export default async function HomePage({
 
       </HomePathways>
 
-      <section className={styles.mapsFeature} aria-labelledby="home-maps-title">
+      <SiteDirectory />
+
+      <section id="maps-title" className={styles.mapsFeature} aria-labelledby="home-maps-title">
         <h2 id="home-maps-title">Le mappe</h2>
         <ul className={styles.mapsMosaic} aria-label="Anteprime delle mappe">
           {HOME_MAPS.map((map) => (
@@ -327,13 +329,6 @@ export default async function HomePage({
             </li>
           ))}
         </ul>
-      </section>
-
-      <section id="esplora" className={styles.exploration} aria-labelledby="exploration-title">
-        <div className={styles.explorationHeading}>
-          <h2 id="exploration-title">Esplora i dati</h2>
-        </div>
-        <SiteDirectory showMaps />
       </section>
     </main>
   );

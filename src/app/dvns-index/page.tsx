@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Icon } from "@/components/icons";
 
 import {
   BANDS,
@@ -308,15 +309,23 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
             <h1 id="dvns-index-title" className={styles.wordmark}>
-              <span>DVNS</span>
-              <span className={styles.lime}>Index</span>
+              DVNS <span className={styles.index}>Index</span>
             </h1>
             <p className={styles.tagline}>Come spendono i Comuni italiani, confrontati con quelli simili per dimensione e territorio.</p>
+            <form className={styles.search} action={`${PAGE_PATH}#scheda`} method="get" role="search" aria-label="Cerca il tuo Comune nel DVNS Index">
+              <label htmlFor="dvns-index-q">Cerca il tuo Comune</label>
+              <div>
+                <input id="dvns-index-q" name="q" type="search" defaultValue={selected ? "" : query} minLength={2} maxLength={60} required autoComplete="off" placeholder="es. Bologna, Gubbio, Rivello" />
+                <button type="submit" aria-label="Vedi il punteggio"><Icon name="search" size={22} /></button>
+              </div>
+            </form>
             <p className={styles.pillarsLine}>
               <strong>Sei pilastri:</strong> {PILLARS.map((pillar) => PILLAR_LABELS[pillar].short).join(", ")}.
             </p>
             <p className={styles.heroLinks}>
-              <a href="#regioni" className={styles.heroPrimary} data-ranking-link="hero">Vai alla classifica ↓</a>
+              <a href="#regioni" className={styles.heroPrimary} data-ranking-link="hero">
+                <Icon name="arrow-right" size={32} /> Vai alla classifica
+              </a>
               <Link className="link-arrow" href="/dvns-index/metodo" prefetch={false} data-method-link="hero">Come si calcola l&apos;indice</Link>
             </p>
           </div>
@@ -331,17 +340,10 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
             </p>
           </div>
         </div>
-        <form className={styles.search} action={`${PAGE_PATH}#scheda`} method="get" role="search" aria-label="Cerca il tuo Comune nel DVNS Index">
-          <label htmlFor="dvns-index-q">Cerca il tuo Comune</label>
-          <div>
-            <input id="dvns-index-q" name="q" type="search" defaultValue={selected ? "" : query} minLength={2} maxLength={60} required autoComplete="off" placeholder="es. Bologna, Gubbio, Rivello" />
-            <button type="submit">Vedi il punteggio</button>
-          </div>
-        </form>
       </section>
 
       <div className={`shell ${styles.body}`}>
-        <dl className="stat-strip">
+        <dl className={`stat-strip stat-overview ${styles.summary}`}>
           <div>
             <dt>Comuni in classifica</dt>
             <dd>{integer.format(summary.ranked)}</dd>

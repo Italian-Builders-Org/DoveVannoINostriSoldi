@@ -1,4 +1,5 @@
 import { publicPageMetadata } from "@/lib/page-metadata";
+import { Icon } from "@/components/icons";
 import { PRESS_COVERAGE, PRESS_KIND_LABEL, PRESS_VERIFIED_AT } from "@/lib/press-coverage";
 import Link from "next/link";
 import styles from "./parlano-di-noi.module.css";
@@ -18,30 +19,28 @@ export default function PressPage() {
       <div className="page-intro">
         <h1>Parlano di noi</h1>
         <p className={styles.lead}>
-          {PRESS_COVERAGE.length} tra articoli, interviste e podcast che citano il sito o ne usano i dati, dal più recente.
-          Ogni scheda apre la pagina originale della testata.
+          {PRESS_COVERAGE.length} tra articoli, interviste e podcast che citano il sito o ne usano i dati.
         </p>
       </div>
 
-      <ul className={styles.grid}>
+      <ul className={styles.list}>
         {PRESS_COVERAGE.map((item) => (
-          <li key={item.url} className={styles.card}>
+          <li key={item.url} className={styles.entry}>
             {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized local WebP: no optimizer run per request */}
             <img className={styles.preview} src={item.image} alt="" width={640} height={360} loading="lazy" decoding="async" />
-            <p className={styles.kicker}>
-              <span className={styles.kind}>{PRESS_KIND_LABEL[item.kind]}</span>
+            <div className={styles.source}>
+              <strong>{item.outlet}</strong>
               <time dateTime={item.date}>{day(item.date)}</time>
-            </p>
-            <p className={styles.outlet}>{item.outlet}</p>
+            </div>
             <h2 className={styles.title}>
-              <a className={styles.stretched} href={item.url} target="_blank" rel="noopener noreferrer">
+              <a href={item.url} target="_blank" rel="noopener noreferrer">
                 {item.title}
+                <Icon name="arrow-up-right" size={20} />
               </a>
             </h2>
             <p className={styles.summary}>{item.summary}</p>
             <p className={styles.footer}>
-              <span>{item.author ?? new URL(item.url).hostname.replace(/^www\./u, "")}</span>
-              <span className={styles.cta} aria-hidden="true">Leggi ↗</span>
+              {PRESS_KIND_LABEL[item.kind]} · {item.author ?? new URL(item.url).hostname.replace(/^www\./u, "")}
             </p>
           </li>
         ))}

@@ -552,8 +552,8 @@ export function AssistantChat() {
             </div>
           </div>
         ) : <div className={styles.welcome}>
-          <h2>Cosa vuoi sapere?</h2>
-          <p>Spese, entrate e territori: risposte dai dati ufficiali.</p>
+          <h2>Cosa vuoi sapere<span>?</span></h2>
+          <p>Spese ed entrate pubbliche, con le fonti ufficiali.</p>
         </div>}
 
         <div className={styles.composerArea} ref={composerArea}>

@@ -62,7 +62,7 @@ try {
         assert.doesNotMatch(main, /non disponibil/iu, "la pagina mostra lo stato senza dati");
         assert.doesNotMatch(main, /\bNaN\b|\bundefined\b|\bnull\b/u, "valore non formattato");
 
-        // The two-line wordmark is the page title and must clear the sticky header.
+        // The page title must clear the sticky header.
         const hero = await page.$eval("#dvns-index-title", (el) => ({ top: el.getBoundingClientRect().top + window.scrollY, size: parseFloat(getComputedStyle(el).fontSize) }));
         const headerBottom = await page.$eval(".site-header", (el) => el.getBoundingClientRect().bottom);
         assert.ok(hero.top >= headerBottom, "il titolo finisce sotto la barra del sito");
@@ -91,7 +91,15 @@ try {
         assert.ok(await page.$('#scheda a[href^="/comuni?ente="]'), "manca il link alla scheda del Comune");
         assert.ok(await page.$('#scheda a[href="/dvns-index/metodo"]'), "manca il link al metodo dalla scheda");
         // The ranking is the main action at the top; the method sits next to it and in the callout.
-        const primary = await page.$eval('[data-ranking-link="hero"]', (el) => ({ href: el.getAttribute("href"), background: getComputedStyle(el).backgroundColor, left: el.getBoundingClientRect().left }));
+        const searchBottom = await page.$eval("#dvns-index-q", (el) => el.getBoundingClientRect().bottom);
+        assert.ok(searchBottom <= await page.evaluate(() => window.innerHeight), "la ricerca del Comune deve essere visibile in apertura");
+        const primary = await page.$eval('[data-ranking-link="hero"]', (el) => ({
+          href: el.getAttribute("href"),
+          background: getComputedStyle(el.querySelector("svg")).backgroundColor,
+          left: el.getBoundingClientRect().left,
+          height: el.getBoundingClientRect().height,
+        }));
+        assert.ok(primary.height >= 44, "la classifica deve essere raggiungibile al tocco");
         assert.equal(primary.href, "#regioni");
         assert.equal(primary.background, "rgb(180, 35, 50)", "il pulsante della classifica deve avere il rosso del sito");
         assert.ok(primary.left < (await page.$eval('[data-method-link="hero"]', (el) => el.getBoundingClientRect().left)) || width <= 390, "la classifica va a sinistra del metodo");
@@ -177,6 +185,11 @@ try {
         assert.equal(await page.$eval("#scheda-title", (el) => el.textContent), "Gubbio");
         assert.match(await page.$eval("#scheda", (el) => el.innerText), /86° su 315/u);
         await assertLayout(page, "scheda Gubbio");
+
+        await page.type("#dvns-index-q", "z".repeat(60));
+        await Promise.all([page.waitForNavigation({ waitUntil: "domcontentloaded" }), page.click("#dvns-index-q + button")]);
+        assert.match(await page.$eval("#scheda", (el) => el.innerText), /Nessun Comune trovato/u);
+        await assertLayout(page, "ricerca senza risultati al limite di caratteri");
 
         await page.goto(`${baseUrl}/dvns-index?regione=08&fascia=A`, { waitUntil: "domcontentloaded" });
         const rows = await page.$$eval("[data-ranking-row]", (items) => items.map((row) => ({ region: row.querySelector("[data-region-note]")?.textContent ?? "", band: row.cells[4]?.textContent ?? "", range: row.cells[5]?.textContent ?? "" })));

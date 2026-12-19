@@ -201,11 +201,11 @@ test("source health registry covers every operational source, including ANAC, IN
   assert.match(eurostat?.detail ?? "", /interessi e spesa totale 2025/);
   assert.equal(eurostat?.recordCount, 5);
   const eurostatHicp = overview.find((entry) => entry.sourceId === "eurostat-hicp");
-  assert.equal(eurostatHicp?.freshness.sourceTimestamp, "2026-09-01T23:00:00+0200");
-  assert.match(eurostatHicp?.detail ?? "", /totale Italia 2022-01\/2026-08/);
-  assert.match(eurostatHicp?.detail ?? "", /divisioni e confronto 2026-07/);
+  assert.equal(eurostatHicp?.freshness.sourceTimestamp, "2026-12-17T11:00:00+0100");
+  assert.match(eurostatHicp?.detail ?? "", /totale Italia 2022-01\/2026-11/);
+  assert.match(eurostatHicp?.detail ?? "", /divisioni e confronto 2026-11/);
   assert.match(eurostatHicp?.detail ?? "", /prezzi, non spesa pubblica/);
-  assert.equal(eurostatHicp?.recordCount, 210);
+  assert.equal(eurostatHicp?.recordCount, 219);
   const ameco = overview.find((entry) => entry.sourceId === "ameco");
   assert.match(ameco?.detail ?? "", /previsioni 2025-2027 escluse dal voto/);
 });

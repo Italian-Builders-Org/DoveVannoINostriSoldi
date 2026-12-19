@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { integer, longDate } from "@/lib/format";
 import {
@@ -7,12 +7,13 @@ import {
 } from "@/lib/istat-population-grid-2021-snapshot";
 import styles from "./griglia.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/territori/griglia",
   title: "Griglia territoriale ISTAT 1 km²",
   description:
     "Popolazione legale del Censimento 2021 sulla griglia regolare Eurostat 1 km²: celle, fasce demografiche e appoggio ai dati comunali. Numeri statici ufficiali, senza richiami API a runtime.",
   alternates: { canonical: "/territori/griglia" },
-};
+});
 
 export default function TerritorialGridPage() {
   const data = istatPopulationGrid2021Data;

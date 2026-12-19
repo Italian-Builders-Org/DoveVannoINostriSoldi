@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { wasteInterventionsStudy as study } from "@/lib/studies";
 import { PUBLIC_SITE_URL } from "@/lib/site";
@@ -9,7 +9,8 @@ const money = (n: number, digits = 1) =>
   new Intl.NumberFormat("it-IT", { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n);
 const pdfHref = `${study.assetPath}/tre-interventi-sprechi.pdf`;
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi/tre-interventi-sprechi",
   title: `${study.title} · Studi`,
   description: study.description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${study.path}` },
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
     url: `${PUBLIC_SITE_URL}${study.path}`,
     modifiedTime: study.revisedAt,
   },
-};
+});
 
 export default function WasteInterventionsStudyPage() {
   const h = study.headline;

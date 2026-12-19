@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { longDate } from "@/lib/format";
 import { parliamentSnapshot } from "@/lib/parliament-snapshot";
@@ -7,11 +7,12 @@ import { INSTITUTIONAL_SOURCE_REGISTRY } from "@/lib/data/institutional-source-r
 import { ParliamentYearFilter } from "./ParliamentYearFilter";
 import styles from "./parlamento.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/parlamento",
   title: "Spese Camera, Senato e Quirinale",
   description:
     "Consuntivi Camera 2020-2025 con dettaglio per categoria, rendiconti Senato 2022-2024 per capitolo, previsioni Quirinale 2022-2025 per comparti e serie della dotazione, con periodi e fonti distinti.",
-};
+});
 
 const amount = new Intl.NumberFormat("it-IT", {
   maximumFractionDigits: 1,

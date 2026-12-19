@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { compactEuro, exactEuro, integer } from "@/lib/format";
 import { availableSiopeReceiptsYears, querySiopeMunicipalReceipts } from "@/lib/siope-receipts";
@@ -6,11 +6,12 @@ import { ReceiptsSources } from "./receipts-sources";
 import { receiptsPageFilters, receiptsPageHref, receiptsPeriodLabel, receiptsStatusLabel } from "./receipts-view";
 import styles from "./entrate.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/entrate",
   title: "Incassi comunali",
   description: "Incassi di cassa SIOPE dei Comuni nel 2024, 2025 e 2026: totali nazionali e regionali, ricerca comunale, periodi e fonti verificabili. Il periodo più recente può essere parziale.",
   alternates: { canonical: "/entrate" },
-};
+});
 
 export default async function ReceiptsPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

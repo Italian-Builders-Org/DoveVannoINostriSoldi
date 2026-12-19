@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import { auuByRegion, auuByYear } from "@/lib/assegno-unico-summary";
@@ -26,12 +26,13 @@ const title = "Famiglie e figli: quanto spende l'Italia";
 const description =
   "Assegno unico INPS 2022-2024 e spesa per famiglie e figli a confronto con vecchiaia e superstiti in Italia e nei 27 Paesi UE dal 2012, dai conti Eurostat della protezione sociale.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/famiglie",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
+});
 
 // Snapshot statici verificati al caricamento del modulo: nessuna lettura per richiesta.
 const YEAR = 2024;

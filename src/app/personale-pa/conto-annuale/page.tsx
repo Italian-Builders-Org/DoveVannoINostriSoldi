@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { integer } from "@/lib/format";
 import { formatStaffCount, formatStaffDelta } from "@/lib/rgs-conto-annuale-occupazione-format";
@@ -12,11 +12,12 @@ import { InstitutionSearch } from "./institution-search";
 import { StaffSeriesChart } from "./staff-series-chart";
 import styles from "./conto-annuale.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/personale-pa/conto-annuale",
   title: "Personale PA per istituzione · Conto Annuale 2010-2024",
   description:
     "Quanti dipendenti ha il tuo Comune o ente pubblico e come sono cambiati dal 2010 al 2024: personale al 31 dicembre e lavoro flessibile, fonte OpenBDAP RGS.",
-};
+});
 
 export default async function ContoAnnualeOccupazioneHubPage({
   searchParams,

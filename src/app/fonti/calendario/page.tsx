@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import {
   BUDGET_DOCUMENT_CALENDAR_OBSERVED_AT,
@@ -9,11 +9,12 @@ import {
 import { longDate } from "@/lib/format";
 import styles from "./calendario.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/fonti/calendario",
   title: "Calendario dei documenti di finanza pubblica",
   description:
     "Date, finestre attese e link ufficiali dei principali documenti del ciclo di bilancio italiano.",
-};
+});
 
 const publishedDocuments = budgetDocumentCalendar.filter((document) => document.status === "published");
 const expectedDocuments = budgetDocumentCalendar.filter((document) => document.status === "expected");

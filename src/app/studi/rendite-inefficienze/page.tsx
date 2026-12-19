@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import data from "@/lib/data/rendite-catalogo.json";
 import { PUBLIC_SITE_URL } from "@/lib/site";
@@ -37,7 +37,8 @@ type CatalogueItem = {
   evidence?: Evidence;
 };
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi/rendite-inefficienze",
   title: `${title} · Studi`,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}/studi/rendite-inefficienze` },
@@ -48,7 +49,7 @@ export const metadata: Metadata = {
     url: `${PUBLIC_SITE_URL}/studi/rendite-inefficienze`,
     locale: "it_IT",
   },
-};
+});
 
 function SourcesList({ sources }: Readonly<{ sources?: SourceLink[] }>) {
   if (!sources?.length) return null;

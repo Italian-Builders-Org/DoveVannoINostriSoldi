@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 
 import { ExIlvaUnavailableError, loadExIlva } from "@/lib/ex-ilva-store";
 import { PUBLIC_SITE_URL } from "@/lib/site";
@@ -7,7 +7,8 @@ import { ExIlvaImmersiveShell } from "./ex-ilva-immersive-shell";
 
 const PATH = "/mappe/ex-ilva";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/mappe/ex-ilva",
   title: "L'ex Ilva nel tempo",
   description:
     "Modello 3D dello stabilimento di Taranto dal 1955 a oggi: impianti, eventi e soldi pubblici anno per anno, con le stesse fonti dello studio.",
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
     url: `${PUBLIC_SITE_URL}${PATH}`,
     locale: "it_IT",
   },
-};
+});
 
 export const dynamic = "force-dynamic";
 

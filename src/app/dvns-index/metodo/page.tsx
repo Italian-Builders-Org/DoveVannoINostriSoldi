@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import { BANDS, FUNCTION_LABELS, PILLAR_LABELS, PILLARS, describeGroup, explainEntry, regionName, regionVarianceShare, stabilityByBand } from "@/lib/dvns-index";
@@ -8,12 +8,13 @@ import { DataUnavailableNotice } from "@/components/data-unavailable-notice";
 
 import styles from "../dvns-index.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/dvns-index/metodo",
   title: "DVNS Index, il metodo: dati, regole e calcolo passo per passo",
   description:
     "Come si calcola il DVNS Index: quali dati ufficiali usa (OpenCivitas, SIOPE, ANAC, Ragioneria Generale dello Stato, ISPRA, ISTAT), come confronta ogni Comune con quelli simili, pesi, fasce, solidità, limiti e quanto fidarsi, con un esempio completo.",
   alternates: { canonical: "/dvns-index/metodo" },
-};
+});
 
 // Numbers come from the same verified snapshot as the index page, read once per instance.
 export const dynamic = "force-dynamic";

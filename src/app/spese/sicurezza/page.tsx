@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChartDataTable } from "@/components/charts/chart-data-table";
@@ -7,11 +7,12 @@ import { compactEuro, exactEuro, longDate, percent } from "@/lib/format";
 import { getPublicOrderSpendingView, parsePublicOrderYear } from "@/lib/public-order-spending";
 import styles from "./sicurezza.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/sicurezza",
   title: "Ordine pubblico e sicurezza: spesa pubblica",
   description: "Spesa pubblica italiana per ordine pubblico e sicurezza, COFOG GF03 con sottofunzioni ufficiali: serie Eurostat 2014-2024, quote di PIL e spesa PA, fonti e limiti.",
   alternates: { canonical: "/spese/sicurezza" },
-};
+});
 
 export default async function PublicOrderPage({ searchParams }: PageProps<"/spese/sicurezza">) {
   const year = parsePublicOrderYear((await searchParams).anno);

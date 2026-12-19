@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { PUBLIC_POLITICI_URL } from "@/lib/site";
 import styles from "./istituzioni.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/istituzioni",
   title: "Istituzioni pubbliche",
   description:
     "Percorsi separati per Parlamento, documenti declassificati, mappa della politica, Palazzo Chigi, governi, Ministeri e Regioni, con periodo, perimetro e fonte visibili.",
-};
+});
 
 const dossiers = [
   {

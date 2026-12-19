@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import IntegratedSectionPreview from "@/components/integrated-section-preview";
 import { getProcurementComparisonForYear } from "@/lib/audit-data";
@@ -7,11 +7,12 @@ import { compactEuro, exactEuro, integer, longDate, percent } from "@/lib/format
 import styles from "./appalti.module.css";
 import { ScrollRegion } from "./scroll-region";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/appalti",
   title: "Appalti pubblici",
   description:
     "CIG 2025, procedure e segnali sulle soglie degli appalti pubblici ANAC, spiegati con perimetro e limiti chiari.",
-};
+});
 
 const data = anacCigSnapshot;
 const totalCigs = data.population.records;

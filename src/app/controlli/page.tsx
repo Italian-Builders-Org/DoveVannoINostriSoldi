@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import IntegratedSectionPreview from "@/components/integrated-section-preview";
 import {
@@ -23,11 +23,12 @@ import { queryOpenCivitasSpendingOutliers } from "@/lib/opencivitas-outliers";
 import { openCivitasSnapshot } from "@/lib/opencivitas-snapshot";
 import styles from "./controlli.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/controlli",
   title: "Cosa controllare",
   description:
     "Numeri e aree della spesa pubblica che meritano verifiche più approfondite, senza trasformare segnali in accuse.",
-};
+});
 
 type PageProps = {
   searchParams: Promise<{ anno?: string | string[] }>;

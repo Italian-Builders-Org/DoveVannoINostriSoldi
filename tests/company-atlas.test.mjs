@@ -370,7 +370,9 @@ test("MCP server exposes business catalog, resources, and tools", () => {
 });
 
 test("business navigation is additive to the civic navigation", () => {
-  const businessSection = PRIMARY_NAV.find((item) => item.href === "/imprese");
+  // The atlas is a page of Economia e società; its metric views are its children.
+  const economy = PRIMARY_NAV.find((item) => item.href === "/economia");
+  const businessSection = economy?.children?.find((child) => child.href === "/imprese");
   assert.ok(businessSection);
   assert.ok(businessSection.children?.some((child) => child.href.includes("metric=employees")));
   assert.ok(businessSection.children?.some((child) => child.href.includes("metric=turnover")));
@@ -378,7 +380,7 @@ test("business navigation is additive to the civic navigation", () => {
   assert.ok(PRIMARY_NAV.some((item) => item.href === "/territori"));
   assert.ok(PRIMARY_NAV.some((item) => item.href === "/fonti"));
 
-  const businessMapGroup = SITE_MAP_GROUPS.find((group) => group.title === "Imprese");
+  const businessMapGroup = SITE_MAP_GROUPS.find((group) => group.title === "Economia e società");
   assert.ok(businessMapGroup);
   assert.ok(businessMapGroup.links.some((link) => link.href.includes("metric=turnover")));
   assert.ok(SITE_MAP_GROUPS.some((group) => group.title === "Soldi"));

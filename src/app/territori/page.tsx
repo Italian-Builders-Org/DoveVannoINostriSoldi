@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import { PeriodSelector } from "@/components/period-selector";
 import { RegionCrest, RegionCrestAttribution } from "@/components/region-crest";
 import { compactEuro, compactEuroLike, exactEuro, fromJanuaryTo, integer, longDate } from "@/lib/format";
@@ -24,11 +24,12 @@ import { TerritoryMetricChart } from "./territory-metric-chart";
 import { TerritoryViewSwitcher } from "./territory-view-switcher";
 import styles from "./territori.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/territori",
   title: "Territori",
   description:
     "Pagamenti effettuati dai Comuni, regione per regione: valori per abitante, per km², totali. La pagina espone anche valori per km² e copertura dei Comuni con dati SIOPE e superficie ISTAT. La base a celle 1 km del Censimento 2021 è su /territori/griglia.",
-};
+});
 
 function selectedYear(value: string | string[] | undefined): number {
   const raw = Array.isArray(value) ? value[0] ?? "" : value ?? "";

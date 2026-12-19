@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { integer, longDate, compactEuro } from "@/lib/format";
 import { IntegratedQueryError } from "@/lib/integrated-public-view";
@@ -9,11 +9,12 @@ import {
 } from "@/lib/consip-bandi-programma";
 import styles from "./mepa.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/appalti/mepa",
   title: "MePA e bandi Consip · metadati open data",
   description:
     "Metadati pubblici di bandi e gare del programma Consip (MePA, SDA, convenzioni): limiti rispetto alla bacheca live e agli ordini conclusi.",
-};
+});
 
 type Search = Record<string, string | string[] | undefined>;
 

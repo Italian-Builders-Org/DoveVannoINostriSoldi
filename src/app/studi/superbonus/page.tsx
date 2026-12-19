@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import {
@@ -24,12 +24,13 @@ const title = "Superbonus: quanto costa allo Stato, regione per regione";
 const description =
   "Le detrazioni maturate con il Superbonus per ogni regione e per abitante, i condomini contro le case unifamiliari, l'andamento mese per mese e il peso delle frodi, dai report ufficiali ENEA e dai dati dell'Agenzia delle Entrate.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi/superbonus",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
+});
 
 // One verified snapshot per instance, read at request time from dvns_snapshots.
 export const dynamic = "force-dynamic";

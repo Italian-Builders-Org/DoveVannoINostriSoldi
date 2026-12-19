@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -15,12 +15,13 @@ const title = "Le leggi alla prova dei numeri";
 const description =
   "Superbonus, reddito di cittadinanza, assegno di inclusione, decontribuzioni, taglio del cuneo, flat tax e assegno unico: quanto dovevano costare, quanto sono costati, chi ne ha beneficiato e cosa dicono le valutazioni ufficiali. Ogni cifra con la frase esatta del documento da cui viene.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi/leggi-alla-prova",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
+});
 
 // One verified snapshot per instance, read at request time from dvns_snapshots.
 export const dynamic = "force-dynamic";

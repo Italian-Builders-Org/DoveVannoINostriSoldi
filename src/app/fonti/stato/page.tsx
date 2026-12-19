@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import type { SourceHealth } from "@/lib/data/source-health";
 import { getCachedSourceHealthOverview } from "@/lib/data/cached-source-health";
@@ -7,11 +7,12 @@ import styles from "./stato.module.css";
 // Allineato a SOURCE_HEALTH_CACHE_SECONDS: niente force-dynamic su overview già cacheata.
 export const revalidate = 300;
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/fonti/stato",
   title: "Stato delle fonti",
   description:
     "Disponibilità e aggiornamento delle fonti ufficiali collegate a DoveVannoINostriSoldi.",
-};
+});
 
 const numberFormatter = new Intl.NumberFormat("it-IT", { useGrouping: "always" });
 const dateFormatter = new Intl.DateTimeFormat("it-IT", {

@@ -10,6 +10,7 @@ import {
   medicalDeviceRegionLabel,
 } from "@/lib/medical-device-spending";
 import { integer } from "@/lib/format";
+import { mergePublicPageMetadata } from "@/lib/page-metadata";
 import styles from "../../dispositivi.module.css";
 
 type RouteParams = { tipo: string; numero: string };
@@ -39,11 +40,10 @@ export async function generateMetadata({ params }: { params: Promise<RouteParams
   const { tipo, numero } = await params;
   try {
     const profile = await getCachedDeviceProfile(tipo, numero);
-    return {
+    return mergePublicPageMetadata(`/spese/sanita/dispositivi/${tipo}/${numero}`, {
       title: profile.device.name ?? `Dispositivo ${numero}`,
       description: `Scheda e spesa rilevata del dispositivo di tipo ${tipo}, repertorio ${numero}.`,
-      alternates: { canonical: `/spese/sanita/dispositivi/${tipo}/${numero}` },
-    };
+    });
   } catch (error) {
     if (error instanceof MedicalDeviceQueryError) return { title: "Dispositivo non trovato" };
     throw error;

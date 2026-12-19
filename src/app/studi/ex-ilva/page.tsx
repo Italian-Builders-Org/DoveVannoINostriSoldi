@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import { levelItems, money, type ExIlvaSnapshot } from "@/lib/ex-ilva";
@@ -14,12 +14,13 @@ const title = "Quanti soldi pubblici sono andati all'ex Ilva di Taranto";
 const description =
   "Prestiti dello Stato, capitale e finanziamenti di Invitalia, garanzie pagate, cassa integrazione e bonifiche per l'ex Ilva dal 2012 al 2026. Ogni importo con la legge e il documento ufficiale che lo riporta; soldi versati, soldi stanziati e fondi dei Riva tenuti separati.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi/ex-ilva",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
+});
 
 // One verified snapshot per instance, read at request time from dvns_snapshots.
 export const dynamic = "force-dynamic";

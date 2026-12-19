@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { papers } from "@/lib/papers";
 import { monthlyReports } from "@/lib/monthly-reports";
@@ -13,12 +13,13 @@ const description = "Studi e analisi sui dati pubblici italiani: paper, quaderni
 const date = new Intl.DateTimeFormat("it-IT", { dateStyle: "long", timeZone: "UTC" });
 const isoDay = (value: string) => date.format(new Date(`${value}T00:00:00Z`));
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi",
   title: "Studi",
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}/studi` },
   openGraph: { type: "website", title: "Studi", description, url: `${PUBLIC_SITE_URL}/studi`, locale: "it_IT" },
-};
+});
 
 /** One archive card. Every card has the same shape; papers add version, PDF and checksum. */
 type Entry = {

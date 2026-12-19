@@ -11,6 +11,7 @@ export function PeriodSelector({
   query = {},
   yearParam = "anno",
   recentLimit,
+  circular = false,
   className,
   label = "Anno dei dati",
 }: {
@@ -25,6 +26,7 @@ export function PeriodSelector({
    * Older years stay reachable under «Altri».
    */
   recentLimit?: number;
+  circular?: boolean;
   className?: string;
   label?: string;
 }) {
@@ -44,7 +46,7 @@ export function PeriodSelector({
 
   return (
     <nav
-      className={`${styles.wrapper}${className ? ` ${className}` : ""}`}
+      className={[styles.wrapper, circular && styles.circles, className].filter(Boolean).join(" ")}
       aria-label={label}
     >
       <span>Anno</span>

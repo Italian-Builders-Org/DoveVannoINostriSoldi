@@ -1,16 +1,17 @@
 import type { CSSProperties } from "react";
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { RegionCrest, RegionCrestAttribution } from "@/components/region-crest";
 import { queryCptRegionalFiscal } from "@/lib/cpt-regional-fiscal-snapshot";
 import { longDate } from "@/lib/format";
 import styles from "./fisco.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/territori/fisco",
   title: "Entrate e spese pubbliche per territorio",
   description:
     "Entrate, spese e saldo contabile territorializzato della Pubblica Amministrazione consolidata, con valori totali, pro capite e per km² CPT 2023.",
-};
+});
 
 type Measure = "per-abitante" | "per-km2" | "totale";
 

@@ -1,5 +1,5 @@
-import type { ReactElement } from "react";
 import type { Metadata } from "next";
+import type { ReactElement } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { integer } from "@/lib/format";

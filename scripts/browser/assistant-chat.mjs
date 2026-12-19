@@ -37,10 +37,22 @@ try {
     // The send button keeps one inset from the composer edge in both composer shapes (empty and docked).
     const sendInset=()=>page.$eval('button[aria-label="Invia domanda"]',button=>{const send=button.getBoundingClientRect(),box=button.closest('[class*="inputSurface"]').getBoundingClientRect();return{right:Math.round(box.right-send.right),top:Math.round(send.top-box.top),bottom:Math.round(box.bottom-send.bottom)};});
     const emptyInset=await sendInset();
-    // In the empty composer the «+» icon starts on the same left edge as the text in the field.
-    const plusOffset=await page.$eval(field,textarea=>{const style=getComputedStyle(textarea),textStart=textarea.getBoundingClientRect().left+parseFloat(style.paddingLeft)+parseFloat(style.borderLeftWidth);const svg=textarea.closest('[class*="inputSurface"]').querySelector('button[aria-label*="llegat"] svg'),box=svg.getBoundingClientRect(),drawn=svg.getBBox();return Math.round(box.left+drawn.x*box.width/svg.viewBox.baseVal.width-textStart);});
-    assert.ok(Math.abs(plusOffset)<=2,`${width}: the «+» icon starts ${plusOffset}px off the text edge`);
-    // …and the «+» glyph keeps that distance from the composer edge once the composer docks.
+    // The initial prompt, attachment picker, microphone and send button share one row.
+    const controls = await page.$eval(field, textarea => {
+      const surface = textarea.closest('form');
+      return [surface.querySelector('button[aria-label="Aggiungi allegati e fonti"]'), textarea,
+        surface.querySelector('button[aria-label="Detta la domanda"]'), surface.querySelector('button[type="submit"]')]
+        .map(el => {
+          const { left, right, top, height } = el.getBoundingClientRect();
+          return { left, right, center: top + height / 2, height };
+        });
+    });
+    for (const [index, control] of controls.entries()) {
+      assert.ok(control.height >= 44 && Math.abs(control.center - controls[0].center) <= 2,
+        `${width}: initial controls must share one row ${JSON.stringify(controls)}`);
+      if (index) assert.ok(control.left >= controls[index - 1].right, `${width}: overlapping composer controls`);
+    }
+    // The «+» glyph stays the same distance from the composer edge when it docks.
     const plusEdge=()=>page.$eval('button[aria-label="Aggiungi allegati e fonti"] svg',svg=>{const box=svg.getBoundingClientRect(),drawn=svg.getBBox();return Math.round(box.left+drawn.x*box.width/svg.viewBox.baseVal.width-svg.closest('[class*="inputSurface"]').getBoundingClientRect().left);});
     const emptyPlusEdge=await plusEdge();
     const themeLabel=process.env.DVNS_COLOR_SCHEME==='dark'?'Passa al tema chiaro':'Passa al tema scuro';

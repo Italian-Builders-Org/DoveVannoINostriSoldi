@@ -2,7 +2,6 @@
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons";
-import { BrandMark } from "@/components/brand-mark";
 import { AI_MAX_HISTORY_CHARS, AI_MAX_HISTORY_MESSAGES, AI_MAX_PROMPT_CHARS, AI_PROVIDERS, type AiAnswer, type AiConnection, type AiFailure, type AiMessage, type AiResponse } from "@/lib/assistant/byok-contracts";
 import { FREE_MODEL } from "@/lib/assistant/free-contracts";
 import { failureQuotaRefunded, failureRetryAfterMs } from "@/components/assistant-error";
@@ -255,7 +254,7 @@ export function AssistantChat() {
     const field = input.current;
     if (!field) return;
     field.style.height = "0px";
-    field.style.height = `${Math.min(conversationActive ? 140 : 180, Math.max(conversationActive ? 44 : 56, field.scrollHeight))}px`;
+    field.style.height = `${Math.min(conversationActive ? 140 : 180, Math.max(44, field.scrollHeight))}px`;
   }, []);
   useLayoutEffect(() => {
     resizeTextarea(hasConversation);
@@ -553,7 +552,7 @@ export function AssistantChat() {
             </div>
           </div>
         ) : <div className={styles.welcome}>
-          <h2><BrandMark size={36} />Cosa vuoi sapere?</h2>
+          <h2>Cosa vuoi sapere?</h2>
         </div>}
 
         <div className={styles.composerArea} ref={composerArea}>
@@ -593,7 +592,7 @@ export function AssistantChat() {
                 {dragging ? <span className={styles.dropHint}>Rilascia i file qui</span> : null}
                 <label htmlFor="assistant-prompt" className={styles.srOnly}>Domanda in italiano</label>
                 <textarea ref={input} id="assistant-prompt" value={draft} onChange={(event) => changeDraft(event.target.value)} onKeyDown={keyDown}
-                  placeholder={hasConversation ? "Fai un’altra domanda…" : "Chiedi di spese ed entrate…"} rows={3} readOnly={voice.busy} aria-invalid={tooLong || undefined}
+                  placeholder={hasConversation ? "Fai un’altra domanda…" : "Chiedi ai dati…"} rows={1} readOnly={voice.busy} aria-invalid={tooLong || undefined}
                   aria-describedby={`assistant-help assistant-count${tooLong ? " assistant-prompt-limit" : ""}`} aria-controls={menu && menu !== "add" ? "assistant-options" : undefined}
                   aria-activedescendant={menu && options[activeOption] ? `assistant-option-${activeOption}` : undefined} aria-haspopup="listbox" />
                 <div className={styles.composerControls}>

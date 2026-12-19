@@ -29,6 +29,10 @@ function matches(template, pathname) {
   const expression = template.pattern.split("/").map(segment => segment.startsWith("[") ? "[^/]+" : segment.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("/");
   return new RegExp(`^${expression}/?$`).test(pathname);
 }
+function templateFor(pathname) {
+  // Resolve static routes first: /governi/domande does not exercise /governi/[id].
+  return templates.find(entry => matches(entry, pathname));
+}
 const candidates = new Set([
   // These details only appear after searching or choosing a filter.
   "/spese/sanita/dispositivi/1/1175175",
@@ -52,12 +56,12 @@ if (process.argv.includes("--inventory")) {
   await waitForServer(base);
   const browser = await launchBrowser();
   report.browser = "RUNNING";
-  const queued = new Set(candidates);
   const queue = [...candidates];
+  const queuedTemplates = new Set(queue.map(route => templateFor(new URL(route, base).pathname)));
   let sequence = 0;
   try {
     for (const route of queue) {
-      const template = templates.find(entry => matches(entry, new URL(route, base).pathname));
+      const template = templateFor(new URL(route, base).pathname);
       if (!template || template.scope !== "public") continue;
       for (const width of (process.env.DVNS_SITE_DESIGN_WIDTHS ?? "390,1280,1920").split(",").map(Number).filter(Boolean)) {
         const id = String(++sequence).padStart(4, "0");
@@ -99,10 +103,10 @@ if (process.argv.includes("--inventory")) {
                 if (liveHost && !url.pathname.startsWith("/api/")) assert.fail(`Link escapes to production: ${link.label} → ${url.href}`);
                 if (url.origin !== base.origin) continue;
                 assert.notEqual(link.target, "_blank", `Internal link opens a new tab: ${url.pathname}`);
-                const next = templates.find(entry => matches(entry, url.pathname));
-                if (next?.scope === "public" && next.dynamic && next.visited.length === 0 && !queue.some(candidate => matches(next, new URL(candidate, base).pathname))) {
-                  const href = url.pathname + url.search;
-                  if (!queued.has(href)) { queued.add(href); queue.push(href); }
+                const next = templateFor(url.pathname);
+                if (next?.scope === "public" && next.dynamic && !queuedTemplates.has(next)) {
+                  queuedTemplates.add(next);
+                  queue.push(url.pathname + url.search);
                 }
               }
               for (const theme of ["light", "dark"]) {

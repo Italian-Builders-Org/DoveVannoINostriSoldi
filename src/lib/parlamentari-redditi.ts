@@ -130,8 +130,23 @@ export type ParlamentariRedditiSnapshot = {
   chamberByYear: Record<DeclarationYear, ChamberIncomeStats[]>;
   yoyVariations: YoyVariation[];
   paired: PairedMedians;
+  distribution: Record<DeclarationYear, IncomeBin[]>;
   gruppi: string[];
 };
+
+export type IncomeBin = {
+  /** Lower bound, inclusive, in euro. */
+  from: number;
+  /** Upper bound, exclusive; null for the open top bin. */
+  to: number | null;
+  count: number;
+};
+
+/**
+ * Bin edges in euro. The parliamentary allowance puts most taxable incomes
+ * just around 100,000 euro, so the bins are finer there and wider at the top.
+ */
+const BIN_EDGES = [0, 50_000, 80_000, 95_000, 105_000, 120_000, 150_000, 250_000, 500_000] as const;
 
 export class ParlamentariRedditiContractError extends Error {
   constructor(message: string) {
@@ -384,6 +399,17 @@ function buildGoverno(members: RedditiMember[]): GovernoRow[] {
     .sort((a, b) => roleWeight(a.role) - roleWeight(b.role) || a.fullName.localeCompare(b.fullName, "it"));
 }
 
+function buildDistribution(members: RedditiMember[], year: DeclarationYear): IncomeBin[] {
+  const bins: IncomeBin[] = BIN_EDGES.map((from, i) => ({ from, to: BIN_EDGES[i + 1] ?? null, count: 0 }));
+  for (const member of members) {
+    const income = comparableIncome(member, year);
+    if (income === null) continue;
+    const bin = bins.findLast((b) => income >= b.from);
+    if (bin) bin.count += 1;
+  }
+  return bins;
+}
+
 function buildPaired(members: RedditiMember[]): PairedMedians {
   const from: number[] = [];
   const to: number[] = [];
@@ -491,6 +517,9 @@ export function buildSnapshot(
     chamberByYear,
     yoyVariations: buildYoy(members),
     paired: buildPaired(members),
+    distribution: Object.fromEntries(
+      DECLARATION_YEARS.map((year) => [year, buildDistribution(members, year)]),
+    ) as Record<DeclarationYear, IncomeBin[]>,
     gruppi,
   };
 }

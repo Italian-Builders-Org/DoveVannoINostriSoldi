@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ParlamentariDistributionCharts } from "@/components/parlamentari-redditi/distribution-charts";
 import { ParlamentariStudyEditorial } from "@/components/parlamentari-redditi/editorial";
 import { ParlamentariKpiStrip } from "@/components/parlamentari-redditi/kpi-strip";
 import { ParlamentariMethodologySection } from "@/components/parlamentari-redditi/methodology-section";
@@ -63,6 +64,8 @@ export default async function RedditiParlamentariStudyPage() {
         <Link href={DATA_PATH}>banca dati</Link> ({data.totals.parlamentari} profili). Le indennità previste per legge
         sono in <Link href="/parlamento/indennita">Indennità e salari</Link>.
       </aside>
+
+      <ParlamentariDistributionCharts data={data} />
 
       <ParlamentariStudyEditorial data={data} />
 

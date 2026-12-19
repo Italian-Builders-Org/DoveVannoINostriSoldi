@@ -169,3 +169,16 @@ test("testi: niente stato scritto a mano, RN4 definito correttamente, nessun agg
   assert.doesNotMatch(files, /deduzioni e detrazioni/);
   assert.doesNotMatch(files, /all: ["']unset/);
 });
+
+test("distribuzione dell'imponibile per fasce: conta solo RN4, fasce contigue, totale uguale alle persone", () => {
+  const rows = [
+    [dichiarazione2025, parlamentare],
+    [{ ...sen2025, reddito_imponibile: 45000 }, senatore],
+  ];
+  const snapshot = buildSnapshot(rows.map(([, p]) => p), rows.map(([d]) => d));
+  const bins = snapshot.distribution[2025];
+  assert.equal(bins.reduce((sum, b) => sum + b.count, 0), snapshot.yearKpis.find((k) => k.declarationYear === 2025).people);
+  for (let i = 1; i < bins.length; i += 1) assert.equal(bins[i].from, bins[i - 1].to);
+  assert.equal(bins.find((b) => b.from <= 100000 && (b.to === null || 100000 < b.to)).count, 1);
+  assert.equal(bins[0].count, 1);
+});

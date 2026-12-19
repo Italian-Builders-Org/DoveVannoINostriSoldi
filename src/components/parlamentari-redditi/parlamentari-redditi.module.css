@@ -76,12 +76,22 @@
 .links { display: flex; flex-wrap: wrap; gap: .65rem 1rem; margin-top: 1rem; font-size: var(--text-sm); }
 .sources { padding-left: 1.2rem; font-size: var(--text-md); max-width: 95ch; }
 .sources li { margin-block: .7rem; }
+.columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); align-items: end; gap: .5rem; height: 260px; margin-top: 1.4rem; padding-bottom: .2rem; border-bottom: 1px solid var(--color-neutral-300); }
+.columnsShort { height: 220px; }
+.column { display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; height: 100%; min-width: 0; }
+.columnValue { font-size: var(--text-sm); font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; margin-bottom: .3rem; }
+.columnBar { display: block; min-height: 2px; background: var(--chart-data-primary); border-radius: 4px 4px 0 0; }
+.columnLabel { display: block; margin-top: .45rem; font-size: var(--text-xs); color: var(--color-neutral-600); text-align: center; line-height: 1.3; }
+.columnLabel small { display: block; }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
 .crossNav { max-width: 78ch; margin-block: 1.5rem 0; padding: 1rem 1.2rem; background: var(--color-raised); border: 1px solid var(--color-neutral-300); font-size: var(--text-md); }
 .ctaPanel { max-width: 70ch; margin-block: 2.5rem 0; padding: 1.4rem 1.5rem; background: var(--color-surface); border: 1px solid var(--color-neutral-300); }
 .ctaPanel .btn { margin-top: 1rem; }
 @media (max-width: 900px) { .stats, .filterGrid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 620px) {
+  .columns { gap: .25rem; height: 220px; }
+  .columnValue { font-size: var(--text-xs); }
+  .columnLabel { overflow-wrap: anywhere; letter-spacing: -.01em; }
   .report { padding-block: 1rem 2rem; }
   .hero { padding-block: 1.5rem 1.8rem; }
   .dek { font-size: var(--text-lg); }

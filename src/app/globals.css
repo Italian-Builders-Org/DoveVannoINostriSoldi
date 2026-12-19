@@ -1484,7 +1484,7 @@ body:has([data-home-editorial]) { background: var(--color-raised); }
 body:has([data-home-editorial]) .site-footer { margin-top: 0; border-top: 0; }
 .site-content { margin-left: 0; padding-left: 0; flex: 1 0 auto; display: flex; flex-direction: column; }
 #contenuto-principale { flex: 1 0 auto; }
-.mobile-menu-trigger { display: inline-flex; background: var(--color-surface); }
+.mobile-menu-trigger { display: inline-flex; background: transparent; }
 .site-header :is(.navigation-button, .theme-toggle, .header-action-icon) { border-radius: 50%; }
 .home-header-links { display: flex; align-items: center; flex: none; gap: 20px; }
 .home-header-links a { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; color: var(--color-text); font-size: var(--text-md); font-weight: 600; }

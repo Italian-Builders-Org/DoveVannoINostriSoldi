@@ -222,6 +222,7 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "/pnrr/incarichi": ["incarichi pnrr", "indire"],
   "/istituzioni": ["istituzioni", "enti istituzionali"],
   "/parlamento": ["camera", "senato", "assemblee"],
+  "/parlamentari": ["redditi parlamentari", "dichiarazioni patrimoniali", "dichiarazioni dei redditi", "anagrafe patrimoniale", "deputati", "senatori"],
   "/documenti": ["declassificati", "desecretati", "segreto di stato", "caso moro", "archivio storico"],
   "/politici": ["politici", "deputati", "senatori", "ministri", "governo", "gruppi parlamentari", "mappa della politica", "camera", "senato", "xix legislatura"],
   "/politici/europa": ["eurodeputati", "parlamento europeo", "meps", "europarlamento", "rappresentanza europea"],

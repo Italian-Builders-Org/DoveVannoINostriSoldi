@@ -179,7 +179,6 @@ export default async function HomePage({
               pathname="/"
               query={{ comuni: String(year) }}
               recentLimit={3}
-              dotted
               label="Anno della spesa pubblica (Eurostat COFOG)"
             />
             <dl className={styles.metrics}>

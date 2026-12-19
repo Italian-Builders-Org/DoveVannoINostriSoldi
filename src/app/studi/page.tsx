@@ -350,7 +350,7 @@ export default function StudiesPage() {
 
   return (
     <main className={`shell page ${styles.page}`}>
-      <header className={`page-intro ${styles.intro}`}>
+      <header className="page-intro">
         <span className={styles.eyebrow}>Ricerca civica · Pubblicazioni</span>
         <h1>Studi</h1>
         <p>
@@ -359,13 +359,13 @@ export default function StudiesPage() {
         </p>
       </header>
 
-      <nav className={styles.index} aria-label="Temi degli studi">
-        <ul>
+      <nav aria-label="Temi degli studi">
+        <ul className="count-index">
           {themes.map((theme) => (
             <li key={theme.id}>
               <a href={`#${theme.id}`}>
                 {theme.title}
-                <span className={styles.count} aria-label={`${theme.entries.length} voci`}>
+                <span aria-label={`${theme.entries.length} voci`}>
                   {theme.entries.length}
                 </span>
               </a>

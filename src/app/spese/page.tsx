@@ -85,7 +85,7 @@ export default async function MoneyPage({
       <header className="page-intro">
         <div className={styles.intro}>
           <h1>Quanto hanno pagato i Comuni nel {year}?</h1>
-          <PeriodSelector activeYear={year} years={availableSiopeYears} pathname="/spese" recentLimit={3} dotted />
+          <PeriodSelector activeYear={year} years={availableSiopeYears} pathname="/spese" recentLimit={3} />
         </div>
 
         <div className={styles.figures}>

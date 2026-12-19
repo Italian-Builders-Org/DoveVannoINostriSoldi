@@ -60,7 +60,7 @@ export default async function PnrrPage({ searchParams }: { searchParams: Promise
         <p>Cerca per missione, territorio o codice progetto. Leggi chi lo attua, quanto è assegnato e quanto risulta già pagato nella fonte ufficiale.</p>
         <p className={styles.scope}>Dati al <strong>13 giugno 2026</strong> · acquisiti il 7 settembre 2026</p>
       </header>
-      <section className="stat-strip" aria-label="Copertura nazionale PNRR">
+      <section className="stat-strip stat-overview" aria-label="Copertura nazionale PNRR">
         <div><span className="stat-label">Registrazioni ReGiS</span><span className="stat-value">291.398</span><span className="stat-note">CUP, codice locale e submisura</span></div>
         <div><span className="stat-label">CUP validi distinti</span><span className="stat-value">285.992</span><span className="stat-note">Più registrazioni possono avere lo stesso CUP</span></div>
         <div><span className="stat-label">Pagato PNRR</span><span className="stat-value">{compactEuroFromCents(paymentTotals.matchedPaymentPnrrCents)}</span><span className="stat-note">Su {integer(paymentCoverage.matchedRows)} registrazioni con pagamenti, stessa data</span></div>

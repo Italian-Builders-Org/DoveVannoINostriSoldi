@@ -123,21 +123,13 @@ export default function SourcesPage() {
       <div className="page-intro">
         <p className="eyebrow">Registro delle fonti</p>
         <h1>Da dove arrivano i dati</h1>
-        <p>Ogni numero su questo sito viene da una fonte pubblica ufficiale.</p>
+        <p><strong>{sourceCounts.total} fonti pubbliche ufficiali</strong> di {publisherGroups.length} enti pubblicatori.</p>
       </div>
 
-      <p><strong>{sourceCounts.total} fonti collegate</strong> al portale, da {publisherGroups.length} enti pubblicatori.</p>
-
-      {/* On phones the register is a long column of cards: a collapsed index
-          of the publishers jumps straight to a group without pushing the
-          register down. Hidden from 640px, where the table is easy to scan. */}
       <details className={styles.publisherIndex}>
-        <summary>
-          {/* The publisher count is in the sentence above. */}
-          Vai a un ente pubblicatore
-        </summary>
+        <summary>Vai a un ente pubblicatore</summary>
         <nav aria-label="Enti pubblicatori">
-          <ul>
+          <ul className="count-index">
             {publisherGroups.map((group) => (
               <li key={group.anchor}>
                 <a href={`#${group.anchor}`}>
@@ -150,7 +142,7 @@ export default function SourcesPage() {
         </nav>
       </details>
 
-      <section className="panel">
+      <section className={styles.register}>
         <div className="table-scroll" role="region" aria-label="Registro delle fonti" tabIndex={0}>
           {/* Under 640px the rows become stacked cards (fonti.module.css). The
               explicit roles keep table semantics for screen readers, which

@@ -81,7 +81,7 @@ export default async function ReceiptsPage({ searchParams }: {
 
       <section aria-labelledby="receipts-national-title">
         <h2 className="panel-title" id="receipts-national-title">Quadro nazionale · {data.year}</h2>
-        <div className="stat-strip">
+        <div className="stat-strip stat-overview">
           <div><span className="stat-label">Totale incassato in Italia</span><span className="stat-value">{compactEuro(data.totalCollected)}</span><span className="stat-note">{exactEuro(data.totalCollected)} esatti</span></div>
           <div><span className="stat-label">Per abitante coperto</span><span className="stat-value">{data.nationalPerCapita === null ? "Non disponibile" : exactEuro(data.nationalPerCapita)}</span><span className="stat-note">Popolazione SIOPE, riferimento temporale non dichiarato</span></div>
           <div><span className="stat-label">Comuni con movimenti</span><span className="stat-value">{integer(data.coverage.withMovements)}</span><span className="stat-note">su {integer(data.coverage.activeSiopeMunicipalities)} Comuni nell’anagrafica</span></div>

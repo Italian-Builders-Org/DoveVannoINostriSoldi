@@ -74,7 +74,7 @@ export default async function IntegratedDomainHub({
         <p>{introduction}</p>
       </header>
 
-      <section className="stat-strip" aria-label={`Copertura: ${title}`}>
+      <section className="stat-strip stat-overview" aria-label={`Copertura: ${title}`}>
         <div>
           <span className="stat-label">Dataset</span>
           <span className="stat-value">{integer(selected.length)}</span>

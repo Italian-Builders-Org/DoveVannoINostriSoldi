@@ -43,10 +43,7 @@
 
 .hero {
   min-width: 0;
-  padding: 18px;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-divider);
-  border-top: 2px solid var(--color-neutral-500);
+  padding-block: var(--space-2);
 }
 
 .hero p {
@@ -87,9 +84,8 @@
 
 .card {
   min-width: 0;
-  padding: 16px;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-divider);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--color-divider);
 }
 
 .card h3 {
@@ -351,9 +347,16 @@
   }
 
   .periodStrip:global(.stat-strip) > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-1);
     border-right: 0;
     border-bottom: 1px solid var(--color-divider);
   }
+
+  .periodStrip:global(.stat-strip) :global(.stat-note) { width: 100%; }
 
   .periodStrip:global(.stat-strip) > div:last-child {
     border-bottom: 0;
@@ -367,7 +370,6 @@
     font-size: var(--text-2xl);
   }
 
-  .hero,
   .impact article {
     padding: 14px;
   }

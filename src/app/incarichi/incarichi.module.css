@@ -13,16 +13,13 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   border-block: 1px solid var(--color-neutral-300);
-  background: var(--color-surface);
+  column-gap: var(--space-4);
 }
 
 .scopeBand > div {
   min-width: 0;
-  padding: 12px 16px;
-  border-right: 1px solid var(--color-neutral-300);
+  padding-block: var(--space-3);
 }
-
-.scopeBand > div:last-child { border-right: 0; }
 
 .scopeBand span,
 .scopeBand strong {
@@ -299,16 +296,12 @@
 @media (max-width: 900px) {
   .comparisonGrid { grid-template-columns: 1fr; }
   .scopeBand { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .scopeBand > div:nth-child(2n) { border-right: 0; }
   .scopeBand > div:nth-child(-n + 2) { border-bottom: 1px solid var(--color-neutral-300); }
   .sourceGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 620px) {
   .latestGrid { grid-template-columns: 1fr; }
-  .scopeBand { grid-template-columns: 1fr; }
-  .scopeBand > div { border-right: 0; border-bottom: 1px solid var(--color-neutral-300); }
-  .scopeBand > div:last-child { border-bottom: 0; }
   .trendYear { grid-template-columns: 38px 1fr; gap: var(--space-2); }
   .trendLine { grid-template-columns: 72px minmax(0, 1fr) max-content; gap: 6px; }
   .compositionRow { grid-template-columns: 1fr; gap: 6px; }

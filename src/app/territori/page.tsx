@@ -325,7 +325,7 @@ export default async function TerritoriesPage({
         ))}
       </nav>
 
-      <dl className="stat-strip" aria-label={`Sintesi ${METRIC_LABELS[metric].toLocaleLowerCase("it-IT")}`}>
+      <dl className="stat-strip stat-overview" aria-label={`Sintesi ${METRIC_LABELS[metric].toLocaleLowerCase("it-IT")}`}>
         <div>
           <dt>{nationalMetricLabel}</dt>
           <dd>{formatMetric(nationalMetric)}</dd>

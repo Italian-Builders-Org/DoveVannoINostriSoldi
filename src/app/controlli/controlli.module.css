@@ -154,28 +154,14 @@
   color: var(--color-neutral-800);
 }
 
-.yearFilter {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  max-width: 100%;
-}
-
-.yearFilter > span {
-  color: var(--color-neutral-600);
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-}
-
-.yearFilter > .segmented { min-width: 0; }
-
 /* Six parts per card (meta, title, figure, meaning, details, caveat) on rows
    shared by the cards of the same band: figures, details and caveats line up
    and a shorter card ends with space below, not a hole in the middle. */
 .signals article {
+  padding: var(--space-4) 0;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--color-neutral-300);
   display: grid;
   grid-row: span 6;
   grid-template-rows: subgrid;
@@ -504,14 +490,6 @@
 }
 
 @media (max-width: 620px) {
-  .yearFilter {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .yearFilter > .segmented { width: 100%; }
-  .yearFilter > .segmented > a { flex: 1 0 auto; }
-
   .signalValue { font-size: var(--text-4xl); }
 
   .tableHint {

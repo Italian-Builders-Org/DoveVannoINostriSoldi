@@ -88,7 +88,7 @@ export default function AppaltiPage() {
         </p>
       </div>
 
-      <section className="stat-strip" aria-label="Numeri principali del perimetro ANAC">
+      <section className="stat-strip stat-overview" aria-label="Numeri principali del perimetro ANAC">
         <div>
           <span className="stat-label">CIG unici</span>
           <span className="stat-value">{integer(totalCigs)}</span>

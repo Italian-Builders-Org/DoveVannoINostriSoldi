@@ -63,6 +63,11 @@ export function SiteDirectory({ showMaps = false }: Readonly<{ showMaps?: boolea
   const filtering = query.trim().length > 0;
   // Closed by default on every viewport; open only while filtering or deep-linking to Mappe.
   const mapsOpen = filtering || hashTargetsMaps;
+  const topics = (
+    <div className={styles.columns}>
+      {groups.map((group) => <DirectoryGroup key={group.title} group={group} initiallyOpen={filtering} />)}
+    </div>
+  );
 
   return <nav className={styles.directory} aria-label="Mappa dei dati">
     <div className={styles.filter} role="search" aria-label="Filtra la mappa dei dati">
@@ -77,9 +82,13 @@ export function SiteDirectory({ showMaps = false }: Readonly<{ showMaps?: boolea
     {filteredMaps.length ? <div className={styles.maps}>
       {filteredMaps.map((group) => <DirectoryGroup key={`${group.title}:${filtering}`} group={group} initiallyOpen={mapsOpen} />)}
     </div> : null}
-    {count ? <div className={styles.columns}>
-      {groups.map((group) => <DirectoryGroup key={`${group.title}:${filtering}`} group={group} initiallyOpen={filtering} />)}
-    </div> : filteredMaps.length ? null : <div className={styles.empty}>
+    {filtering ? topics : (
+      <details className={styles.topics}>
+        <summary>Sfoglia tutti gli argomenti</summary>
+        {topics}
+      </details>
+    )}
+    {!count && <div className={styles.empty}>
       <p>Nessuna pagina corrisponde a «{query.trim()}».</p>
       <Link prefetch={false} href={`/cerca?q=${encodeURIComponent(query.trim())}`} className="link-arrow">Cerca anche nei dati e nei documenti</Link>
     </div>}

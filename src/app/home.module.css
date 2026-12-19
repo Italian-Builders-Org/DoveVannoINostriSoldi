@@ -264,31 +264,15 @@
   .indexLaunch + .indexLaunch { border-left: 0; border-top: 1px solid var(--color-divider); }
 }
 
-/* Maps: same rhythm as the home pathways, copy on the left and a mosaic of static previews on the right. */
-.mapsFeature { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; gap: clamp(28px, 4vw, 64px); padding-block: 48px; border-bottom: 1px solid var(--color-neutral-300); }
-.mapsCopy { display: grid; gap: 18px; min-width: 0; }
-.mapsCopy h2 { margin: 0; font-size: var(--text-3xl); line-height: 1.15; font-weight: 500; letter-spacing: -.025em; }
-.mapsCopy > p { margin: 0; max-width: 46ch; font-size: var(--text-lg); line-height: 1.65; color: var(--color-neutral-700); }
-.mapsList { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-neutral-300); }
-.mapsList a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 64px; padding-block: 12px; color: var(--color-text); text-decoration: none; border-bottom: 1px solid var(--color-neutral-300); }
-.mapsList a > span { display: grid; gap: 2px; color: var(--color-neutral-600); font-size: var(--text-sm); line-height: 1.5; }
-.mapsList strong { color: var(--color-text); font-size: var(--text-lg); font-weight: 600; }
-.mapsList a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-.mapsMosaic { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(140px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; min-height: 360px; }
-.mapsMosaic li { min-width: 0; }
-.mapsMosaic a { position: relative; display: block; height: 100%; overflow: hidden; border: 1px solid var(--color-neutral-300); background: var(--color-raised); transition: transform var(--press-duration) var(--ease-out); }
+.mapsFeature { display: grid; gap: 16px; padding-block: 28px; border-bottom: 1px solid var(--color-divider); }
+.mapsFeature h2 { margin: 0; font-size: var(--text-2xl); font-weight: 600; letter-spacing: -.025em; }
+.mapsMosaic { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.mapsMosaic a { display: block; color: var(--color-text); text-decoration: none; overflow: hidden; transition: transform var(--press-duration) var(--ease-out); }
 .mapsMosaic a:active { transform: scale(.985); }
-.mapsMosaic img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 300ms var(--ease-out); }
-.mapsTag { position: absolute; left: 12px; bottom: 12px; padding: 5px 10px; color: var(--color-text); font-size: var(--text-sm); font-weight: 600; background: var(--color-raised); border: 1px solid var(--color-neutral-300); }
-@media (max-width: 900px) {
-  .mapsFeature { grid-template-columns: 1fr; gap: 24px; padding-block: 36px; }
-  .mapsMosaic { min-height: 300px; grid-template-rows: repeat(2, minmax(120px, 1fr)); }
-}
-@media (max-width: 620px) {
-  .mapsCopy h2 { font-size: var(--text-3xl); }
-  .mapsCopy > p { font-size: var(--text-lg); }
-  .mapsMosaic { min-height: 260px; grid-template-rows: repeat(2, minmax(100px, 1fr)); gap: 8px; }
-  .mapsTag { left: 8px; bottom: 8px; padding: 3px 8px; font-size: var(--text-xs); }
+.mapsMosaic img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; transition: transform 300ms var(--ease-out); }
+.mapsTag { display: block; padding-top: 8px; font-size: var(--text-md); font-weight: 600; }
+@media (max-width: 760px) {
+  .mapsMosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
 }
 
 /* Hover is a pointer affordance; touch screens keep the resting style. */
@@ -298,7 +282,7 @@
   .municipalities:hover, .breakdown a:hover { color: var(--color-accent-700); }
   .askBar button:hover { background: var(--color-accent-800); }
   .askExamples a:hover { text-decoration-thickness: 2px; }
-  .mapsList a:hover strong { color: var(--color-accent-700); text-decoration: underline; text-underline-offset: 3px; }
+  .mapsMosaic a:hover { color: var(--color-accent-700); text-decoration: underline; text-underline-offset: 3px; }
   .indexLaunch:hover strong { color: var(--color-accent-700); text-decoration: underline; text-underline-offset: 4px; }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {

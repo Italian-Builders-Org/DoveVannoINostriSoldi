@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { HomeItalyTrendChart } from "./home-italy-charts";
 import { Icon } from "@/components/icons";
@@ -18,6 +18,23 @@ function Arrow() {
   return <Icon name="chevron-right" data-link-arrow="true" size={18} />;
 }
 
+function Topic({ id, title, style, children }: Readonly<{
+  id: string;
+  title: string;
+  style?: CSSProperties;
+  children: ReactNode;
+}>) {
+  const heading = `${id}-title`;
+  return (
+    <section id={id} className={styles.topic} style={style} aria-labelledby={heading}>
+      <details>
+        <summary><h2 id={heading}>{title}</h2></summary>
+        <div className={styles.feature}>{children}</div>
+      </details>
+    </section>
+  );
+}
+
 export function HomePathways({ funnel, siope, children }: Readonly<{
   funnel: HomeItalyFunnel;
   siope: SiopeMunicipalSnapshot;
@@ -25,9 +42,8 @@ export function HomePathways({ funnel, siope, children }: Readonly<{
 }>) {
   return (
     <div id="analisi" className={styles.pathways}>
-      <section id="spesa-pubblica" className={styles.feature} style={sectionHue("money")} aria-labelledby="spesa-pubblica-title">
+      <Topic id="spesa-pubblica" title="Spesa pubblica" style={sectionHue("money")}>
         <div className={styles.copy}>
-          <h2 id="spesa-pubblica-title">Spesa pubblica</h2>
           <p>La spesa delle amministrazioni pubbliche per sanità, istruzione, pensioni e altri servizi.</p>
           <Link prefetch={false} href="/spese/panoramica" className={styles.primaryLink}>Esplora la spesa <Arrow /></Link>
           <div className={styles.related}>
@@ -45,11 +61,10 @@ export function HomePathways({ funnel, siope, children }: Readonly<{
             <a href={funnel.pa.source.href} target="_blank" rel="noreferrer">{funnel.pa.source.label}</a> · pubblicato {longDate(funnel.pa.source.observedAt)}
           </p>
         </div>
-      </section>
+      </Topic>
 
-      <section id="comuni-territori" className={styles.feature} style={sectionHue("map")} aria-labelledby="comuni-territori-title">
+      <Topic id="comuni-territori" title="Comuni e territori" style={sectionHue("map")}>
         <div className={styles.copy}>
-          <h2 id="comuni-territori-title">Comuni e territori</h2>
           <p>Pagamenti e redditi dei Comuni italiani, in totale e per abitante.</p>
           <Link prefetch={false} href="/comuni" className={styles.primaryLink}>Apri la mappa dei Comuni <Arrow /></Link>
           <div className={styles.related}>
@@ -74,21 +89,19 @@ export function HomePathways({ funnel, siope, children }: Readonly<{
           </div>
           <p className={styles.source}>Cassa dei Comuni, distinta dalla spesa PA.<br /><a href={siope.source.siopeMovementsUrl} target="_blank" rel="noreferrer">SIOPE · RGS / Banca d’Italia</a> · verificato {longDate(siope.source.observedAt)}</p>
         </div>
-      </section>
+      </Topic>
 
-      <section id="politica-istituzioni" className={styles.feature} style={sectionHue("institutions")} aria-labelledby="politica-istituzioni-title">
+      <Topic id="politica-istituzioni" title="Politica e istituzioni" style={sectionHue("institutions")}>
         <div className={styles.copy}>
-          <h2 id="politica-istituzioni-title">Politica e istituzioni</h2>
           <p>Composizione delle istituzioni, incarichi e attività parlamentari.</p>
           {/* Governi and Parlamento sit in the card's link list on the right: one place each. */}
           <Link prefetch={false} href="/politici" className={styles.primaryLink}>Apri la mappa della politica <Arrow /></Link>
         </div>
         <InstitutionsPreview />
-      </section>
+      </Topic>
 
-      <section id="economia-societa" className={styles.feature} aria-labelledby="economia-societa-title">
+      <Topic id="economia-societa" title="Economia e società">
         <div className={styles.copy}>
-          <h2 id="economia-societa-title">Economia e società</h2>
           <p>Imprese, lavoro e scuola. Confronta le regioni per numero di attività, addetti e percorsi scolastici, scegliendo il periodo e l’indicatore.</p>
           <Link prefetch={false} href="/imprese" className={styles.primaryLink}>Apri l’atlante delle imprese <Arrow /></Link>
           <div className={styles.related}>
@@ -97,11 +110,10 @@ export function HomePathways({ funnel, siope, children }: Readonly<{
           </div>
         </div>
         <EconomyPreviews />
-      </section>
+      </Topic>
 
-      <section id="controlli-analisi" className={`${styles.feature} ${styles.analysisFeature}`} aria-labelledby="controlli-analisi-title">
+      <Topic id="controlli-analisi" title="Controlli e analisi">
         <div className={styles.copy}>
-          <h2 id="controlli-analisi-title">Controlli e analisi</h2>
           <p>Appalti, affidamenti e risultati dei controlli, insieme a studi sulla spesa pubblica.</p>
           <Link prefetch={false} href="/controlli" className={styles.primaryLink}>Apri i controlli <Arrow /></Link>
           <div className={styles.related}>
@@ -110,7 +122,7 @@ export function HomePathways({ funnel, siope, children }: Readonly<{
           </div>
         </div>
         {children}
-      </section>
+      </Topic>
     </div>
   );
 }

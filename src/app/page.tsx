@@ -316,24 +316,11 @@ export default async function HomePage({
       </HomePathways>
 
       <section className={styles.mapsFeature} aria-labelledby="home-maps-title">
-        <div className={styles.mapsCopy}>
-          <h2 id="home-maps-title">Le mappe</h2>
-          <p>Territorio e istituzioni a colpo d&apos;occhio.</p>
-          <ul className={styles.mapsList}>
-            {HOME_MAPS.map((map) => (
-              <li key={map.href}>
-                <Link prefetch={false} href={map.href}>
-                  <span><strong>{map.title}</strong>{map.text}</span>
-                  <Icon name="chevron-right" size={18} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <h2 id="home-maps-title">Le mappe</h2>
         <ul className={styles.mapsMosaic} aria-label="Anteprime delle mappe">
           {HOME_MAPS.map((map) => (
             <li key={map.href} data-home-map={map.href} data-tile={map.tile}>
-              <Link prefetch={false} href={map.href} tabIndex={-1} aria-hidden="true">
+              <Link prefetch={false} href={map.href}>
                 <Image src={map.image} alt="" width={map.width} height={map.height} sizes="(max-width: 900px) 50vw, 320px" />
                 <span className={styles.mapsTag}>{map.title}</span>
               </Link>

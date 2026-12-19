@@ -294,6 +294,16 @@ try {
         return [strip?.hasAttribute('data-home-studies'), strip?.nextElementSibling?.id];
       }), [true, 'analisi']);
       assert.equal(await page.$$eval('#analisi > section', (sections) => sections.length), 5);
+      const topics = await page.$$('#analisi > section > details > summary');
+      assert.equal(topics.length, 5, 'Le anteprime delle analisi si aprono su richiesta');
+      for (const topic of topics) {
+        assert.equal(await topic.evaluate((summary) => summary.parentElement.open), false);
+        await topic.focus();
+        await page.keyboard.press('Enter');
+        assert.ok(await topic.evaluate((summary) => summary.parentElement.querySelector('a').offsetHeight > 0));
+        await assertFits(page);
+        await page.keyboard.press('Enter');
+      }
       for (const href of ['/spese/panoramica', '/imprese', '/controlli']) {
         assert.ok(await page.$(`#analisi a[href="${href}"]`), `Accesso diretto assente: ${href}`);
       }
@@ -303,6 +313,16 @@ try {
         catch { return false; }
       })), false);
       assert.ok(await page.$('#esplora input[type="search"]'), 'Filtro della directory disponibile dopo le analisi');
+      const browse = '#esplora nav > details';
+      assert.ok(await page.$(browse + ':not([open])'), 'Indice completo chiuso in partenza');
+      await page.type('#esplora input[type="search"]', 'superbollo');
+      await page.waitForSelector('#esplora a[href="/simulatori/superbollo"]', { visible: true });
+      await page.click('#esplora button');
+      await page.waitForSelector(browse + ':not([open])');
+      await page.focus(browse + ' > summary');
+      await page.keyboard.press('Enter');
+      await page.waitForSelector(browse + '[open] summary h3', { visible: true });
+      await page.keyboard.press('Enter');
       const directoryHrefs = await page.$$eval('#esplora a', (links) => links.map((link) => link.getAttribute('href')));
       for (const group of FOOTER_SITEMAP_GROUPS) for (const link of group.links) {
         assert.ok(directoryHrefs.includes(link.href), `Mappa del sito incompleta: ${link.href}`);
@@ -326,6 +346,7 @@ try {
       const tabsBefore = (await browser.pages()).length;
       const anchors = await headerAnchors(page);
       assert.equal(await page.$('.site-header a[href="/mcp"]'), null);
+      await page.click('#spesa-pubblica summary');
       await page.click('#spesa-pubblica a[href="/spese/panoramica"]');
       await page.waitForFunction(() => location.pathname === '/spese/panoramica');
       await page.waitForSelector('[data-region-map="true"]');

@@ -36,28 +36,17 @@
 .all:hover { text-decoration: underline; text-underline-offset: 4px; }
 .rail :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
+/* The strip is a real horizontal scroll, moved by the component: no scrollbar,
+   and both edges fade so a card leaving or entering is never cut sharply. */
 .viewport {
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
-  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
 }
-.track {
-  display: flex;
-  width: max-content;
-  animation: home-studies-marquee var(--rail-duration, 100s) linear infinite;
-  will-change: transform;
-}
-/* Stops only where the reader can tell why and undo it: a mouse over the cards,
-   keyboard focus on a card, or the button. A finger on a phone leaves :hover
-   stuck after the touch (the strip froze with "Ferma" still showing), and the
-   button keeps focus after a click, so neither :hover on touch screens nor
-   :focus-within may pause it. */
-@media (hover: hover) and (pointer: fine) {
-  .viewport:hover .track { animation-play-state: paused; }
-}
-.viewport:has(:focus-visible) .track,
-.rail[data-paused="true"] .track { animation-play-state: paused; }
-@keyframes home-studies-marquee { to { transform: translateX(-50%); } }
+.viewport::-webkit-scrollbar { display: none; }
+.track { display: flex; width: max-content; }
 
 .list { display: flex; gap: 16px; margin: 0; padding: 0 16px 0 0; list-style: none; }
 .item { display: flex; flex: 0 0 288px; }
@@ -98,9 +87,8 @@
 
 /* No movement for readers who ask for it: the strip becomes a list to scroll by hand. */
 @media (prefers-reduced-motion: reduce) {
-  .track { animation: none; width: auto; }
+  .track { width: auto; }
   .viewport {
-    overflow-x: auto;
     scroll-snap-type: x mandatory;
     -webkit-mask-image: none;
     mask-image: none;

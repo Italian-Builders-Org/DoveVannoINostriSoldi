@@ -193,11 +193,12 @@ test("Google Analytics loads only on the public site hostname", async () => {
 test("primary nav disclosure ids key off section href, not shared icons", async () => {
   const hrefs = PRIMARY_NAV.map((item) => item.href);
   assert.equal(new Set(hrefs).size, hrefs.length);
-  const poverta = PRIMARY_NAV.find((item) => item.href === "/poverta");
+  const economia = PRIMARY_NAV.find((item) => item.href === "/economia");
   const territori = PRIMARY_NAV.find((item) => item.href === "/territori");
-  assert.equal(poverta?.icon, "society");
+  assert.equal(economia?.icon, "economy");
   assert.equal(territori?.icon, "map");
-  assert.notEqual(poverta?.icon, territori?.icon);
+  // DVNS Index shares the map icon with Territori: the disclosure id must still differ.
+  assert.equal(PRIMARY_NAV.find((item) => item.href === "/dvns-index")?.icon, territori?.icon);
   const navigationComponent = await readFile(
     new URL("../src/components/navigation.tsx", import.meta.url),
     "utf8",
@@ -213,15 +214,20 @@ test("activeNavSection resolves nested routes to the parent menu", () => {
     flattenNavLinks(coesione?.children ?? []).some((child) => child.href === "/coesione/asili"),
   );
 
-  const enti = activeNavSection("/enti/c_a783");
-  assert.equal(enti?.href, "/enti");
+  // Enti e società now sits in Istituzioni; Imprese, Istruzione and Povertà in Economia e società.
+  assert.equal(activeNavSection("/enti/c_a783")?.href, "/istituzioni");
+  assert.equal(activeNavSection("/partecipazioni")?.href, "/istituzioni");
+  for (const path of ["/imprese", "/istruzione/universita-ricerca", "/poverta"]) {
+    assert.equal(activeNavSection(path)?.href, "/economia", path);
+  }
+  assert.equal(activeNavSection("/comuni/dissesto")?.href, "/territori");
 
   const appalti = activeNavSection("/appalti");
   assert.equal(appalti?.href, "/controlli");
   assert.equal(isNavChildActive("/appalti", "/appalti", appalti.children), true);
   assert.deepEqual(
     appalti?.children?.map((child) => child.label),
-    ["Appalti", "Incarichi", "Catalogo dati", "Segnali", "Trasparenza e verifiche", "Sintesi", "Esplora relazioni", "Confronta serie ufficiali"],
+    ["Panoramica", "Sintesi", "Segnalazioni da spiegare", "Casi da verificare", "Atti della Corte dei conti", "Appalti", "Incarichi", "Trasparenza e verifiche", "Catalogo dati", "Esplora relazioni", "Confronta serie ufficiali"],
   );
   assert.ok(
     appalti?.children
@@ -295,8 +301,8 @@ test("mappa della politica nav keeps same-origin /politici; homepage stays on th
 test("mappa dei comuni nav keeps same-origin /comuni; homepage stays on the current preview", async () => {
   const { PUBLIC_COMUNI_URL } = await import("../src/lib/site.ts");
   const home = await readFile(new URL("../src/components/home-pathways.tsx", import.meta.url), "utf8");
-  const entities = PRIMARY_NAV.find((item) => item.href === "/enti");
-  const mapLinks = flattenNavLinks(entities?.children ?? []).filter((link) =>
+  const territories = PRIMARY_NAV.find((item) => item.href === "/territori");
+  const mapLinks = flattenNavLinks(territories?.children ?? []).filter((link) =>
     link.label === "Mappa dei Comuni",
   );
   assert.equal(mapLinks.length, 1);

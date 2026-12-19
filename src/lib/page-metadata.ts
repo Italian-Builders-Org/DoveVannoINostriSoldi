@@ -39,7 +39,7 @@ export const DEFAULT_OPEN_GRAPH_IMAGE = {
   url: DEFAULT_OG_IMAGE_PATH,
   width: 1024,
   height: 1024,
-  alt: "DoveVannoINostriSoldi — dati pubblici italiani verificabili",
+  alt: "DoveVannoINostriSoldi: dati pubblici italiani verificabili",
 } as const;
 
 /** Metadata applied once in the root layout (metadataBase, site-wide OG/Twitter defaults). */

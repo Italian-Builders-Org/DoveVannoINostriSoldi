@@ -80,6 +80,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/palazzo-chigi",
   "/parlamento",
   "/parlamento/indennita",
+  "/parlano-di-noi",
   "/documenti",
   "/politici",
   "/politici/europa",

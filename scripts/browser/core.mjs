@@ -1181,7 +1181,7 @@ try {
         assert.equal(block.title, "Altro in Soldi", `${label}: titolo del blocco`);
         assert.ok(block.hrefs.includes("/spese/panoramica"), `${label}: manca una pagina della sezione`);
         assert.ok(!block.hrefs.includes("/debito"), `${label}: la pagina corrente è riproposta`);
-        assert.ok(block.hrefs.includes("/imprese"), `${label}: mancano le altre sezioni`);
+        assert.ok(block.hrefs.includes("/economia"), `${label}: mancano le altre sezioni`);
         assert.equal(block.short, 0, `${label}: link sotto i 44px`);
         assert.ok(block.overflow <= 1, `${label}: overflow orizzontale ${block.overflow}px`);
         assert.ok(block.afterMain, `${label}: il blocco precede il contenuto`);
@@ -2379,12 +2379,11 @@ try {
         const headings = await page.$$eval('nav[aria-label="Mappa dei dati"] details > summary h3', (items) =>
           items.map((item) => item.textContent?.trim() ?? "").filter((title) => title !== "Mappe"),
         );
-        assert.equal(headings.length, 15, `${label}: tutti i gruppi restano nella directory`);
+        assert.equal(headings.length, 12, `${label}: tutti i gruppi restano nella directory`);
         assert.ok(headings.includes("Simulatori"), `${label}: sezione Simulatori assente`);
-        assert.ok(headings.includes("Imprese"), `${label}: sezione Imprese assente`);
-        assert.ok(headings.includes("Istruzione"), `${label}: sezione Istruzione assente`);
-        assert.ok(headings.includes("Povertà"), `${label}: sezione Povertà assente`);
-        assert.ok(headings.includes("Economia"), `${label}: sezione Economia assente`);
+        // Imprese, Istruzione e Povertà sono sottogruppi di Economia e società.
+        assert.ok(headings.includes("Economia e società"), `${label}: sezione Economia e società assente`);
+        assert.ok(headings.includes("Il progetto"), `${label}: sezione Il progetto assente`);
         assert.ok(headings.includes("Istituzioni"), `${label}: sezione Istituzioni assente`);
         assert.ok(headings.includes("Fonti e metodo"), `${label}: sezione Fonti e metodo assente`);
         assert.ok(headings.includes("Studi"), `${label}: sezione Studi assente`);

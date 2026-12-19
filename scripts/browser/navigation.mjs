@@ -141,7 +141,9 @@ try {
           const selector = `${root} button[aria-controls$="-${menuKey}"]`;
           await page.focus(selector);
           if (await page.$eval(selector, (button) => button.getAttribute('aria-expanded')) !== 'true') await page.keyboard.press('Enter');
-          assert.equal(await page.$$eval(`${root} .nav-submenu:not([hidden])`, (menus) => menus.length), 1);
+          // Exclusivity applies to top-level disclosures; a nested submenu (e.g. Imprese
+          // inside Economia e società) keeps its own state for the current page.
+          assert.equal(await page.$$eval(`${root} .nav-submenu:not(.nav-submenu-nested):not([hidden])`, (menus) => menus.length), 1);
           for (const child of item.children) {
             const link = await page.$(`${root} .nav-submenu a[href="${child.href}"]`);
             await link.focus();
@@ -153,7 +155,7 @@ try {
           }
           await page.focus(selector);
           await page.keyboard.press('Enter');
-          assert.equal(await page.$$eval(`${root} .nav-submenu:not([hidden])`, (menus) => menus.length), 0);
+          assert.equal(await page.$$eval(`${root} .nav-submenu:not(.nav-submenu-nested):not([hidden])`, (menus) => menus.length), 0);
         }
         {
           await page.focus('[aria-label="Chiudi menu di navigazione"]');

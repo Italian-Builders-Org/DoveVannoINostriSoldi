@@ -24,7 +24,7 @@ function SectionContinueWithSearch({ pathname }: Readonly<{ pathname: string }>)
   return <SectionContinueContent pathname={pathname} search={search.toString()} />;
 }
 
-/** Consecutive links that share a theme heading (only the studies menu has them). */
+/** Consecutive links that share a theme heading (studies and the grouped sections). */
 function linkRuns(links: readonly NavLink[]): { group?: string; links: NavLink[] }[] {
   const runs: { group?: string; links: NavLink[] }[] = [];
   for (const link of links) {
@@ -57,7 +57,7 @@ function SectionContinueContent({ pathname, search }: Readonly<{ pathname: strin
       ) : null}
       {/* No prefetch: a section can list twenty pages, each with its own data. */}
       {pages && grouped ? (
-        // Themed sections (Studi): one column per theme, so short and long runs line up.
+        // Themed sections (Studi, Soldi, ...): one column per theme, so short and long runs line up.
         <div className={styles.groups}>
           {runs.filter((run) => run.group).map((run) => (
             <section key={run.group} className={styles.group} aria-label={run.group}>

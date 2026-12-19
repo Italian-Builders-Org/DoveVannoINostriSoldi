@@ -174,7 +174,20 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     label: "Istituzioni",
     icon: "institutions",
     // Enti e società was a section of its own: registries of the same public bodies.
-    aliases: ["/parlamento", "/documenti", "/politici", "/palazzo-chigi", "/governi", "/programmi", "/ministeri", "/regioni", "/enti", "/partecipazioni", "/patrimonio"],
+    aliases: [
+      "/parlamento",
+      "/parlamentari",
+      "/documenti",
+      "/politici",
+      "/palazzo-chigi",
+      "/governi",
+      "/programmi",
+      "/ministeri",
+      "/regioni",
+      "/enti",
+      "/partecipazioni",
+      "/patrimonio",
+    ],
     children: [
       { href: "/istituzioni", label: "Panoramica", group: "Parlamento e governo" },
       { href: "/parlamento", label: "Parlamento", group: "Parlamento e governo" },

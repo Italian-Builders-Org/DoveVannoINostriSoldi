@@ -1,16 +1,14 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2026-12-19T13:41:07+00:00",
+  "generatedAt": "2026-09-17T13:10:37+00:00",
   "scope": "municipalities",
   "year": 2024,
   "latestMonth": 12,
   "latestMonthLabel": "Dicembre",
-  "totalPaid": 109473053844.58,
-  "totalPaidSettled": 109473053844.58,
-  "paymentsWithPopulation": 109448278052.45,
+  "totalPaid": 109473053743.63,
+  "paymentsWithPopulation": 109448277951.5,
   "populationCovered": 58963455,
   "nationalPerCapita": 1856.21,
-  "nationalPerCapitaSettled": 1856.21,
   "coverage": {
     "activeSiopeMunicipalities": 7905,
     "matchedToIpaRegion": 7892,
@@ -19,8 +17,8 @@
     "withoutRegion": 12,
     "paymentsWithoutRegion": 40066655.26,
     "unmatchedToIpaRegion": 13,
-    "movementRows": 8507792,
-    "includedMovementRows": 7019043,
+    "movementRows": 8507745,
+    "includedMovementRows": 7019016,
     "malformedRows": 0,
     "withPopulation": 7893,
     "withoutPopulation": 11
@@ -30,85 +28,73 @@
       "month": 1,
       "label": "Gennaio",
       "flow": 7052711030.36,
-      "cumulative": 7052711030.36,
-      "completeness": "complete"
+      "cumulative": 7052711030.36
     },
     {
       "month": 2,
       "label": "Febbraio",
       "flow": 8175679751.51,
-      "cumulative": 15228390781.87,
-      "completeness": "complete"
+      "cumulative": 15228390781.87
     },
     {
       "month": 3,
       "label": "Marzo",
       "flow": 8462464720.65,
-      "cumulative": 23690855502.52,
-      "completeness": "complete"
+      "cumulative": 23690855502.52
     },
     {
       "month": 4,
       "label": "Aprile",
       "flow": 8018064146.76,
-      "cumulative": 31708919649.28,
-      "completeness": "complete"
+      "cumulative": 31708919649.28
     },
     {
       "month": 5,
       "label": "Maggio",
       "flow": 9680944636.68,
-      "cumulative": 41389864285.96,
-      "completeness": "complete"
+      "cumulative": 41389864285.96
     },
     {
       "month": 6,
       "label": "Giugno",
       "flow": 9022444146.16,
-      "cumulative": 50412308432.12,
-      "completeness": "complete"
+      "cumulative": 50412308432.12
     },
     {
       "month": 7,
       "label": "Luglio",
       "flow": 10289962856.4,
-      "cumulative": 60702271288.52,
-      "completeness": "complete"
+      "cumulative": 60702271288.52
     },
     {
       "month": 8,
       "label": "Agosto",
       "flow": 7909998638.0,
-      "cumulative": 68612269926.52,
-      "completeness": "complete"
+      "cumulative": 68612269926.52
     },
     {
       "month": 9,
       "label": "Settembre",
       "flow": 7540294381.84,
-      "cumulative": 76152564308.36,
-      "completeness": "complete"
+      "cumulative": 76152564308.36
     },
     {
       "month": 10,
       "label": "Ottobre",
-      "flow": 8831388905.64,
-      "cumulative": 84983953214.0,
-      "completeness": "complete"
+      "flow": 8831390464.12,
+      "cumulative": 84983954772.48
     },
     {
       "month": 11,
       "label": "Novembre",
       "flow": 8585801152.4,
-      "cumulative": 93569754366.4,
-      "completeness": "complete"
+      "cumulative": 93569755924.88
     },
     {
       "month": 12,
       "label": "Dicembre",
-      "flow": 15903299478.18,
-      "cumulative": 109473053844.58,
-      "completeness": "complete"
+      "flow": 15903297818.75,
+      "cumulative": 109473053743.63
     }
   ],
   "regions": [
@@ -195,8 +181,8 @@
     },
     {
       "region": "Calabria",
-      "value": 4257404908.07,
-      "perCapitaValue": 4257404908.07,
+      "value": 4257404807.12,
+      "perCapitaValue": 4257404807.12,
       "population": 1838568,
       "perCapita": 2315.61,
       "municipalities": 404,
@@ -297,7 +283,7 @@
     {
       "code": "1",
       "label": "Spese correnti",
-      "value": 62339420825.62
+      "value": 62339308277.99
     },
     {
       "code": "2",
@@ -307,7 +293,7 @@
     {
       "code": "7",
       "label": "Uscite per conto terzi e partite di giro",
-      "value": 19014533656.38
+      "value": 19014181926.77
     },
     {
       "code": "4",
@@ -327,7 +313,7 @@
     {
       "code": "0",
       "label": "Pagamenti da regolarizzare",
-      "value": 13848723.31
+      "value": 14312899.6
     }
   ],
   "topMunicipalities": [
@@ -3067,8 +3053,8 @@
       "paymentsWithPopulationWithoutRegion": 39361760.77,
       "titlePaymentsWithPopulationWithoutRegion": 16811998.79
     },
-    "nationalShareAll": 0.56944991,
-    "nationalShareCovered": 0.56947131,
+    "nationalShareAll": 0.56944888,
+    "nationalShareCovered": 0.56947028,
     "perCapita": {
       "municipalityWeighted": {
         "p10": 611.44,
@@ -3091,9 +3077,9 @@
         "label": "Meno di 1.000",
         "municipalities": 2017,
         "population": 1080429,
-        "titleAmount": 1577612637.05,
+        "titleAmount": 1577612566.67,
         "totalAmount": 4096025333.91,
-        "share": 0.38515695,
+        "share": 0.38515694,
         "perCapita": {
           "municipalityWeighted": {
             "p10": 795.51,
@@ -3116,9 +3102,9 @@
         "label": "1.000–4.999",
         "municipalities": 3500,
         "population": 8588650,
-        "titleAmount": 8462128053.5,
-        "totalAmount": 17302325295.01,
-        "share": 0.48907461,
+        "titleAmount": 8462015576.25,
+        "totalAmount": 17302325194.06,
+        "share": 0.48906812,
         "perCapita": {
           "municipalityWeighted": {
             "p10": 607.44,
@@ -3129,7 +3115,7 @@
           },
           "residentWeighted": {
             "p10": 591.02,
-            "p25": 681.61,
+            "p25": 681.54,
             "p50": 827.22,
             "p75": 1116.32,
             "p90": 1532.43
@@ -3340,9 +3326,9 @@
         "region": "Calabria",
         "municipalities": 404,
         "population": 1838568,
-        "titleAmount": 1776835986.21,
-        "totalAmount": 4257404908.07,
-        "share": 0.41735189,
+        "titleAmount": 1776723508.96,
+        "totalAmount": 4257404807.12,
+        "share": 0.41732548,
         "perCapita": {
           "municipalityWeighted": {
             "p10": 701.58,
@@ -3484,7 +3470,7 @@
         "region": "Lombardia",
         "municipalities": 1501,
         "population": 10011929,
-        "titleAmount": 10375753741.42,
+        "titleAmount": 10375753730.04,
         "totalAmount": 16523205886.89,
         "share": 0.6279504,
         "perCapita": {
@@ -3628,9 +3614,9 @@
         "region": "Sicilia",
         "municipalities": 391,
         "population": 4797359,
-        "titleAmount": 4716125672.2,
+        "titleAmount": 4716125613.2,
         "totalAmount": 9479728706.1,
-        "share": 0.49749585,
+        "share": 0.49749584,
         "perCapita": {
           "municipalityWeighted": {
             "p10": 672.68,
@@ -3773,16 +3759,16 @@
       "siopeMovementsUrl": "https://www.siope.it/documenti/siope2/open/last/SIOPE_USCITE.2024.zip",
       "siopeRegistryUrl": "https://www.siope.it/documenti/siope2/open/last/SIOPE_ANAGRAFICHE.zip",
       "ipaUrl": "https://indicepa.gov.it/ipa-dati/dataset/502ff370-1b2c-4310-94c7-f39ceb7500e3/resource/3ed63523-ff9c-41f6-a6fe-980f3d9e501f/download/amministrazioni.txt",
-      "siopeMovementsLastModified": "Sat, 19 Dec 2026 09:45:11 GMT",
-      "siopeRegistryLastModified": "Sat, 19 Dec 2026 09:45:11 GMT",
-      "ipaLastModified": "Sat, 19 Dec 2026 04:16:27 GMT",
-      "siopeMovementsEtag": "\"4b6fb34-662f97b152560\"",
-      "siopeRegistryEtag": "\"d24a8-662f97b0c8658\"",
-      "ipaEtag": "\"1797653787.598699-8604160-185014459\"",
-      "siopeMovementsSha256": "96ef1fc0b95a2cd288d804175fed1830181e6ce2310bdf344a29fb8cb1013eea",
-      "siopeRegistrySha256": "ac7414515c169b1b757e8235f1fcd25490af60d10b6b3e9d266c29ce0bb62b1f",
-      "ipaSha256": "a50e34aa6864a04f6e98e76ed657871d89c20219e1273682482ed2fd2516d6cd",
-      "observedAt": "2026-12-19T13:41:07+00:00"
+      "siopeMovementsLastModified": "Thu, 10 Sep 2026 18:51:59 GMT",
+      "siopeRegistryLastModified": "Thu, 10 Sep 2026 18:51:59 GMT",
+      "ipaLastModified": "Thu, 10 Sep 2026 03:18:39 GMT",
+      "siopeMovementsEtag": "\"474929d-65b2576755d16\"",
+      "siopeRegistryEtag": "\"d25b5-65b25766cf8a9\"",
+      "ipaEtag": "\"1789010319.5838697-8581006-185014459\"",
+      "siopeMovementsSha256": "f33a32b168b7908aa1247f69244442c68edc9d1cd7ce686d14e3559b7aaea6aa",
+      "siopeRegistrySha256": "4a777ae31b37040883603a84ba23386b2916c78f2b335b8d319dab035cb3bb43",
+      "ipaSha256": "77a09cc5497925eed96f3ca93c629b6721a3dc2b939aa2f6802545e03a2d7afb",
+      "observedAt": "2026-09-17T13:10:37+00:00"
     }
   },
   "source": {
@@ -3790,16 +3776,16 @@
     "siopeMovementsUrl": "https://www.siope.it/documenti/siope2/open/last/SIOPE_USCITE.2024.zip",
     "siopeRegistryUrl": "https://www.siope.it/documenti/siope2/open/last/SIOPE_ANAGRAFICHE.zip",
     "ipaUrl": "https://indicepa.gov.it/ipa-dati/dataset/502ff370-1b2c-4310-94c7-f39ceb7500e3/resource/3ed63523-ff9c-41f6-a6fe-980f3d9e501f/download/amministrazioni.txt",
-    "observedAt": "2026-12-19T13:41:07+00:00",
-    "siopeMovementsLastModified": "Sat, 19 Dec 2026 09:45:11 GMT",
-    "siopeMovementsEtag": "\"4b6fb34-662f97b152560\"",
-    "siopeMovementsSha256": "96ef1fc0b95a2cd288d804175fed1830181e6ce2310bdf344a29fb8cb1013eea",
-    "siopeRegistryLastModified": "Sat, 19 Dec 2026 09:45:11 GMT",
-    "siopeRegistryEtag": "\"d24a8-662f97b0c8658\"",
-    "siopeRegistrySha256": "ac7414515c169b1b757e8235f1fcd25490af60d10b6b3e9d266c29ce0bb62b1f",
-    "ipaLastModified": "Sat, 19 Dec 2026 04:16:27 GMT",
-    "ipaEtag": "\"1797653787.598699-8604160-185014459\"",
-    "ipaSha256": "a50e34aa6864a04f6e98e76ed657871d89c20219e1273682482ed2fd2516d6cd"
+    "observedAt": "2026-09-17T13:10:37+00:00",
+    "siopeMovementsLastModified": "Thu, 10 Sep 2026 18:51:59 GMT",
+    "siopeMovementsEtag": "\"474929d-65b2576755d16\"",
+    "siopeMovementsSha256": "f33a32b168b7908aa1247f69244442c68edc9d1cd7ce686d14e3559b7aaea6aa",
+    "siopeRegistryLastModified": "Thu, 10 Sep 2026 18:51:59 GMT",
+    "siopeRegistryEtag": "\"d25b5-65b25766cf8a9\"",
+    "siopeRegistrySha256": "4a777ae31b37040883603a84ba23386b2916c78f2b335b8d319dab035cb3bb43",
+    "ipaLastModified": "Thu, 10 Sep 2026 03:18:39 GMT",
+    "ipaEtag": "\"1789010319.5838697-8581006-185014459\"",
+    "ipaSha256": "77a09cc5497925eed96f3ca93c629b6721a3dc2b939aa2f6802545e03a2d7afb"
   },
   "methodology": {
     "measure": "pagamenti di cassa SIOPE dei Comuni",
@@ -3807,7 +3793,7 @@
     "territorialJoin": "codice fiscale SIOPE → Regione della sede legale in IPA; Provincia pubblicata nell'anagrafica enti SIOPE",
     "populationSource": "popolazione riportata nell'anagrafica enti SIOPE",
     "populationReference": "data di riferimento non dichiarata dalla fonte",
-    "populationSourceLastModified": "Sat, 19 Dec 2026 09:45:11 GMT",
+    "populationSourceLastModified": "Thu, 10 Sep 2026 18:51:59 GMT",
     "perCapitaCoverage": "numeratore e denominatore includono soltanto i Comuni con popolazione valida",
     "warning": "Il totale regionale rappresenta i pagamenti dei Comuni con sede nella regione; non misura tutta la spesa pubblica effettuata fisicamente nel territorio. Il valore pro capite usa la popolazione dell'anagrafica SIOPE: turismo, pendolarismo, ricostruzioni e servizi sovracomunali possono alterare il confronto."
   }

@@ -2,6 +2,7 @@
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons";
+import { BrandMark } from "@/components/brand-mark";
 import { AI_MAX_HISTORY_CHARS, AI_MAX_HISTORY_MESSAGES, AI_MAX_PROMPT_CHARS, AI_PROVIDERS, type AiAnswer, type AiConnection, type AiFailure, type AiMessage, type AiResponse } from "@/lib/assistant/byok-contracts";
 import { FREE_MODEL } from "@/lib/assistant/free-contracts";
 import { failureQuotaRefunded, failureRetryAfterMs } from "@/components/assistant-error";
@@ -23,9 +24,9 @@ import { useAssistantVoice } from "@/components/use-assistant-voice";
 import styles from "@/app/assistente/assistant.module.css";
 
 const EXAMPLES = [
-  { label: "Pagamenti dei Comuni", source: "SIOPE", detail: "Pagamenti di cassa dei Comuni", command: "pagamenti", icon: "coins", prompt: "Quanto hanno speso i Comuni in Lombardia nel 2025?" },
-  { label: "Redditi dichiarati", source: "MEF", detail: "Dichiarazioni dei redditi IRPEF", command: "redditi", icon: "receipt", prompt: "Qual è l’imposta netta dichiarata in Calabria nel 2024?" },
-  { label: "Comuni di una regione", source: "SIOPE", detail: "Totale e Comuni principali", command: "regione", icon: "building", prompt: "Quanto hanno speso i Comuni in Campania nel 2024?" },
+  { label: "Pagamenti dei Comuni", source: "SIOPE", detail: "Pagamenti di cassa dei Comuni", command: "pagamenti", icon: "coins", prompt: "Pagamenti dei Comuni in Lombardia nel 2025?" },
+  { label: "Redditi dichiarati", source: "MEF", detail: "Dichiarazioni dei redditi IRPEF", command: "redditi", icon: "receipt", prompt: "Imposta netta dichiarata in Calabria nel 2024?" },
+  { label: "Comuni di una regione", source: "SIOPE", detail: "Totale e Comuni principali", command: "regione", icon: "building", prompt: "Pagamenti dei Comuni in Campania nel 2024?" },
   { label: "Confronta due anni", source: "SIOPE", detail: "Variazione tra annualità complete", command: "confronta", icon: "chart-line", prompt: "Come sono cambiati i pagamenti dei Comuni in Calabria tra il 2024 e il 2025?" },
 ] as const;
 const MAX_TURNS = 12;
@@ -552,8 +553,7 @@ export function AssistantChat() {
             </div>
           </div>
         ) : <div className={styles.welcome}>
-          <h2>Cosa vuoi sapere<span>?</span></h2>
-          <p>Spese ed entrate pubbliche, con le fonti ufficiali.</p>
+          <h2><BrandMark size={36} />Cosa vuoi sapere?</h2>
         </div>}
 
         <div className={styles.composerArea} ref={composerArea}>
@@ -593,7 +593,7 @@ export function AssistantChat() {
                 {dragging ? <span className={styles.dropHint}>Rilascia i file qui</span> : null}
                 <label htmlFor="assistant-prompt" className={styles.srOnly}>Domanda in italiano</label>
                 <textarea ref={input} id="assistant-prompt" value={draft} onChange={(event) => changeDraft(event.target.value)} onKeyDown={keyDown}
-                  placeholder={hasConversation ? "Fai un’altra domanda…" : "Fai una domanda…"} rows={3} readOnly={voice.busy} aria-invalid={tooLong || undefined}
+                  placeholder={hasConversation ? "Fai un’altra domanda…" : "Chiedi di spese ed entrate…"} rows={3} readOnly={voice.busy} aria-invalid={tooLong || undefined}
                   aria-describedby={`assistant-help assistant-count${tooLong ? " assistant-prompt-limit" : ""}`} aria-controls={menu && menu !== "add" ? "assistant-options" : undefined}
                   aria-activedescendant={menu && options[activeOption] ? `assistant-option-${activeOption}` : undefined} aria-haspopup="listbox" />
                 <div className={styles.composerControls}>
@@ -629,7 +629,7 @@ export function AssistantChat() {
             {EXAMPLES.map((example) => <button key={example.label} type="button" onClick={() => chooseExample(example.prompt)} disabled={voice.busy}><Icon name={example.icon} size={17} strokeWidth={1.6} aria-hidden="true" /><span>{example.prompt}</span></button>)}
           </div> : null}
           {hasConversation ? null : quotaLine}
-          <p className={voice.active || (!connection && free.quota && !free.quota.available) ? styles.composerHint : styles.srOnly} id="assistant-help">{voice.active ? "Premi il microfono per terminare." : connection ? `${AI_PROVIDERS[connection.provider].label} · L’AI può commettere errori.` : free.quota?.available ? "Le risposte fallite non consumano domande; se interrompi tu la ricerca, sì." : "Le domande gratuite non sono disponibili: usa la tua chiave AI per iniziare."}</p>
+          <p className={voice.active || (!connection && free.quota && !free.quota.available) ? styles.composerHint : styles.srOnly} id="assistant-help">{voice.active ? "Premi il microfono per terminare." : connection ? `${AI_PROVIDERS[connection.provider].label} · L’AI può commettere errori.` : free.quota?.available ? "Le risposte fallite non consumano domande; se interrompi tu la ricerca, sì." : "Domande gratuite non disponibili. Usa la tua chiave AI."}</p>
         </div>
       </div>
 

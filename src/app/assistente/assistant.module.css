@@ -56,17 +56,34 @@
 .suggestions button:active { transform: scale(.98); }
 
 .stage { display: flex; flex: 1; min-height: 0; flex-direction: column; align-items: center; justify-content: center; padding: 8px 28px 32px; }
-.welcome { flex: none; width: min(720px, 100%); margin: 0 0 20px; }
-.welcome h2 span { color: var(--color-accent); }
-.welcome h2 { margin: 0; font-family: var(--font-body); font-size: clamp(26px, 2.6vw, 34px); font-weight: 550; letter-spacing: -.03em; line-height: 1.15; }
+.welcome { flex: none; margin-bottom: 28px; }
+.welcome h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 500;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+  text-align: center;
+}
 /* The global #contenuto-principale h1 rule outranks a class: the toolbar title restates its own size. */
 :global(#contenuto-principale) h1.toolbarTitle { font-family: var(--font-body); font-size: 15px; font-weight: 550; letter-spacing: normal; line-height: 1.4; }
-.welcome > p { margin: 8px 0 0; color: var(--assistant-muted); font-size: 15px; line-height: 1.5; }
 .composerArea { flex: none; width: min(720px, 100%); min-width: 0; }
 .composerAnchor { position: relative; }
 .composer { width: 100%; }
-.inputSurface { padding: 14px 8px 8px 12px; border: 1px solid transparent; border-block-color: var(--assistant-stroke); background: var(--assistant-surface); transition: border-color 140ms ease; }
-.inputSurface:focus-within { border-block-color: var(--color-accent); }
+.inputSurface {
+  padding: 14px 8px 8px 12px;
+  border: 1px solid var(--assistant-stroke);
+  border-radius: 26px;
+  background: var(--assistant-panel);
+  box-shadow: var(--shadow-md);
+  transition: border-color 140ms ease;
+}
+.inputSurface:focus-within { border-color: var(--focus-ring); }
 .inputSurface textarea { display: block; width: 100%; min-height: 56px; max-height: 180px; margin: 0; padding: 2px 5px 12px; resize: none; border: 0; border-radius: 0; outline: none; color: var(--assistant-ink); background: transparent; font-size: 17px; line-height: 1.6; }
 .inputSurface textarea:focus-visible { outline: none; }
 .inputSurface textarea::placeholder { color: var(--assistant-muted); opacity: .9; }
@@ -83,26 +100,26 @@
 .microphone[data-recording="true"] { color: var(--color-critical); background: var(--color-critical-bg); }
 .send { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--color-accent); color: var(--assistant-on-send); }
 /* Disabled but legible (about 3.5:1): an empty field, not a broken control. */
-.send:disabled { color: color-mix(in srgb, var(--assistant-ink) 55%, var(--assistant-surface)); background: var(--assistant-panel); }
-.suggestions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; margin-top: 12px; }
+.send:disabled { color: var(--assistant-panel); background: color-mix(in srgb, var(--assistant-ink) 60%, var(--assistant-panel)); }
+.suggestions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
 .suggestions button {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   min-height: 44px;
-  padding: 12px 0;
+  padding: 6px 12px;
   text-align: left;
   text-wrap: pretty;
-  border: 0;
-  border-bottom: 1px solid var(--assistant-stroke);
+  border: 1px solid var(--assistant-stroke);
+  border-radius: 24px;
   color: var(--assistant-ink);
   background: transparent;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.45;
   transition: transform 140ms var(--ease-out);
 }
-.suggestions svg { flex: none; width: 36px; height: 36px; padding: 8px; border-radius: 50%; background: var(--assistant-surface); }
-.composerHint { overflow-wrap: anywhere; margin: 14px 0 0; color: var(--assistant-muted); text-align: center; font-size: 12px; }
+.suggestions svg { flex: none; color: var(--assistant-muted); }
+.composerHint { overflow-wrap: anywhere; margin: 14px 0 0; color: var(--assistant-muted); text-align: center; text-wrap: balance; font-size: 12px; }
 .quota { display: block; margin: 16px 0 0; color: var(--assistant-muted); text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
 .footerNote { margin: 0; }
 .footerNote .quota { display: inline; margin: 0; font-size: inherit; }
@@ -187,7 +204,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .iconButton:hover, .newChat:hover, .providerButton:hover { color: var(--assistant-ink); background: var(--assistant-surface); }
-  .suggestions button:hover svg { color: var(--assistant-on-send); background: var(--color-accent); }
+  .suggestions button:hover { background: var(--assistant-surface); }
   .send:not(:disabled):hover { opacity: .8; }
 }
 
@@ -202,15 +219,13 @@
   .toolbarActions { gap: 0; }
   .newChat { padding-inline: 8px; font-size: 12px; }
   .stage { padding: 8px 16px 20px; }
-  .welcome { margin-bottom: 16px; }
-  .welcome h2 { font-size: 28px; }
+  .welcome { margin-bottom: 22px; }
+  .welcome h2 { flex-direction: column; gap: 14px; font-size: 28px; }
   :global(#contenuto-principale) h1.toolbarTitle { font-size: 14px; }
-  .welcome > p { font-size: 13px; }
   .inputSurface { padding: 12px 8px 8px 12px; }
   .inputSurface textarea { min-height: 56px; font-size: 16px; }
   .composerControls { gap: 2px; }
-  .suggestions { grid-template-columns: minmax(0, 1fr); margin-top: 4px; }
-  .suggestions button { padding-block: 8px; }
+  .suggestions { grid-template-columns: minmax(0, 1fr); margin-top: 16px; }
   .composerHint { margin-top: 12px; }
   .footer { gap: 2px 14px; padding: 8px 16px 16px; font-size: 12px; }
   .thread { padding-top: 12px; }

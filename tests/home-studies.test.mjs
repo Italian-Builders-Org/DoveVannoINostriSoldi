@@ -40,6 +40,12 @@ test("the home strip replaces the announcement band and stays accessible", async
   // Safari left blank, half painted bands as that layer moved.
   assert.doesNotMatch(css, /@keyframes|animation:|will-change/);
   assert.match(css, /\.viewport \{\n  overflow-x: auto;/);
+  // No mask anywhere in the strip: on iOS Safari a mask on the scrolling box
+  // kept only the cards of the first position painted. The edges fade with
+  // overlays on a wrapper that does not scroll.
+  assert.doesNotMatch(css, /mask-image|mask:/);
+  assert.match(css, /\.frame::before,\n\.frame::after \{/);
+  assert.match(rail, /<div className=\{styles\.frame\}>\s*<div className=\{styles\.viewport\} ref=\{viewportRef\}>/);
   // Pauses: the button, keyboard focus on a card, a real mouse (not a stuck
   // :hover after a touch), a finger only while it is down and shortly after.
   assert.match(rail, /focused = viewport\.querySelector\(":focus-visible"\) !== null/);

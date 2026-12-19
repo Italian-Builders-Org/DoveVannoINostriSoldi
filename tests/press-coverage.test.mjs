@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -36,4 +37,18 @@ test("the press page is a menu entry and sits in the site map once", async () =>
   assert.equal(hits.length, 1);
   const page = await readFile(new URL("../src/app/parlano-di-noi/page.tsx", import.meta.url), "utf8");
   assert.match(page, /rel="noopener noreferrer"/u);
+});
+
+test("every card has a local preview image that exists and is small", async () => {
+  const { PRESS_COVERAGE } = await import("../src/lib/press-coverage.ts");
+  const images = PRESS_COVERAGE.map((item) => item.image);
+  assert.equal(new Set(images).size, images.length, "anteprime duplicate");
+  for (const image of images) {
+    // Local copy: no hotlinking to publishers' CDNs, no third-party request on page load.
+    assert.match(image, /^\/parlano-di-noi\/[a-z]+\.webp$/);
+    const { size } = fs.statSync(new URL(`../public${image}`, import.meta.url));
+    assert.ok(size > 1000 && size < 60_000, `${image}: ${size} byte`);
+  }
+  const page = fs.readFileSync(new URL("../src/app/parlano-di-noi/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /item\.image/);
 });

@@ -460,16 +460,19 @@ nav li a { text-decoration: none; }
 .nav-subitem:not(.nav-subitem-has-menu) > a { grid-column: 1 / -1; }
 .nav-subitem-toggle { min-width: 36px; min-height: 36px; }
 .nav-submenu-nested { margin: 2px 0 6px 12px; border-left-color: var(--color-neutral-200); }
-/* Theme heading inside a submenu (the studies menu), same voice as .sidebar-group. */
+/* Subgroup heading inside a submenu: bold, darker and ruled, so each group reads as a block. */
 .nav-subgroup {
-  padding: 14px 12px 4px;
-  font-size: var(--text-2xs);
-  font-weight: 600;
+  margin-top: 10px;
+  padding: 10px 12px 4px;
+  border-top: 1px solid var(--color-divider);
+  font-size: var(--text-xs);
+  font-weight: 700;
   line-height: 1.3;
   text-transform: uppercase;
   letter-spacing: var(--tracking-caps);
-  color: var(--color-neutral-600);
+  color: var(--color-text);
 }
+.nav-submenu > .nav-subgroup:first-child { margin-top: 0; border-top: 0; }
 .nav-submenu-nested a { min-height: 36px; padding-block: 6px; font-size: var(--text-xs); }
 .mobile-navigation {
   position: fixed;
@@ -512,7 +515,7 @@ html:is([data-immersive="politici"], :has([data-immersive-page="politici"])) .de
 html:is([data-immersive="politici"], :has([data-immersive-page="politici"])) .mobile-menu-trigger,
 html:is([data-immersive="politici"], :has([data-immersive-page="politici"])) .header,
 html:is([data-immersive="politici"], :has([data-immersive-page="politici"])) .site-header,
-html:is([data-immersive="politici"], :has([data-immersive-page="politici"])) header.site-header {
+html:is([data-immersive="politici"], :has([data-immersive-page="politici"])) :is(header.site-header, .header-shortcuts) {
   display: none !important;
 }
 html:is([data-immersive="politici"], :has([data-immersive-page="politici"])) body {
@@ -534,7 +537,7 @@ html:is([data-immersive="comuni"], :has([data-immersive-page="comuni"])) .deskto
 html:is([data-immersive="comuni"], :has([data-immersive-page="comuni"])) .mobile-menu-trigger,
 html:is([data-immersive="comuni"], :has([data-immersive-page="comuni"])) .header,
 html:is([data-immersive="comuni"], :has([data-immersive-page="comuni"])) .site-header,
-html:is([data-immersive="comuni"], :has([data-immersive-page="comuni"])) header.site-header {
+html:is([data-immersive="comuni"], :has([data-immersive-page="comuni"])) :is(header.site-header, .header-shortcuts) {
   display: none !important;
 }
 html:is([data-immersive="comuni"], :has([data-immersive-page="comuni"])) body {
@@ -1332,4 +1335,17 @@ body:has([data-home-editorial]) { background: var(--color-raised); }
 .mobile-menu-trigger { display: inline-flex; }
 .home-header-links { display: flex; align-items: center; flex: none; gap: 20px; }
 .home-header-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text); font-size: var(--text-sm); }
-@media (max-width: 1099px) { .home-header-links { display: none; } }
+@media (max-width: 1279px) { .home-header-links { display: none; } }
+.header-shortcuts { border-bottom: 1px solid var(--color-divider); background: var(--color-bg); }
+.header-shortcuts-inner {
+  display: flex; gap: var(--space-2); overflow-x: auto; padding-block: var(--space-2);
+  scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.header-shortcuts-inner::-webkit-scrollbar { display: none; }
+.header-shortcuts a {
+  display: inline-flex; align-items: center; flex: none; min-height: 44px; padding-inline: var(--space-3);
+  border: 1px solid var(--color-neutral-300); border-radius: 999px; background: var(--color-bg);
+  color: var(--color-text); font-size: var(--text-sm); font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.header-shortcuts a:hover { border-color: var(--color-accent-700); color: var(--color-accent-700); }
+@media (min-width: 1280px) { .header-shortcuts { display: none; } }

@@ -12,7 +12,7 @@ import { ReportProblemButton } from "@/components/report-problem/report-problem-
 import { Icon, type IconName } from "@/components/icons";
 import { BrandIcon } from "@/components/brand-icons";
 import { SECTION_HUES } from "@/lib/section-hues";
-import {
+import { HEADER_SHORTCUTS,
   PRIMARY_NAV,
   isNavBranchActive,
   isNavChildActive,
@@ -278,9 +278,8 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
             <span className="brand-text"><strong>DVNS</strong></span>
           </IntentLink>
           <span className="header-spacer" />
-          <nav className="home-header-links" aria-label="Sezioni del sito">
-            <IntentLink href="/#analisi">Analisi</IntentLink>
-            <IntentLink href="/#esplora">Esplora i dati</IntentLink>
+          <nav className="home-header-links" aria-label="Scorciatoie">
+            {HEADER_SHORTCUTS.map((link) => <IntentLink key={link.href} href={link.href}>{link.label}</IntentLink>)}
           </nav>
           {/* /cerca has its own search form: no second box above it. */}
           {pathname === "/cerca" ? null : <HeaderSearch />}
@@ -299,6 +298,12 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
           </div>
         </div>
       </header>
+      {/* Narrow screens: the same shortcuts as a row that scrolls away with the page. */}
+      <nav className="header-shortcuts" aria-label="Scorciatoie">
+        <div className="shell header-shortcuts-inner">
+          {HEADER_SHORTCUTS.map((link) => <IntentLink key={link.href} href={link.href}>{link.label}</IntentLink>)}
+        </div>
+      </nav>
       <dialog id="mobile-navigation" className="mobile-navigation" ref={dialogRef} aria-labelledby="mobile-navigation-title"
         onClose={() => {
           setDrawerOpen(false);

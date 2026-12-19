@@ -26,6 +26,8 @@ export default function PressPage() {
       <ul className={styles.grid}>
         {PRESS_COVERAGE.map((item) => (
           <li key={item.url} className={styles.card}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized local WebP: no optimizer run per request */}
+            <img className={styles.preview} src={item.image} alt="" width={640} height={360} loading="lazy" decoding="async" />
             <p className={styles.kicker}>
               <span className={styles.kind}>{PRESS_KIND_LABEL[item.kind]}</span>
               <time dateTime={item.date}>{day(item.date)}</time>

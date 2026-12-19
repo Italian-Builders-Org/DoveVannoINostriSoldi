@@ -286,6 +286,7 @@ test("studies and their alias select a single dedicated primary section", () => 
 test("mappa della politica nav keeps same-origin /politici; homepage stays on the current preview", async () => {
   const { PUBLIC_POLITICI_URL } = await import("../src/lib/site.ts");
   const home = await readFile(new URL("../src/components/home-pathways.tsx", import.meta.url), "utf8");
+  const maps = await readFile(new URL("../src/lib/immersive-maps.ts", import.meta.url), "utf8");
   const institutions = PRIMARY_NAV.find((item) => item.href === "/istituzioni");
   const mapLinks = flattenNavLinks(institutions?.children ?? []).filter((link) =>
     link.label === "Mappa della politica",
@@ -293,7 +294,8 @@ test("mappa della politica nav keeps same-origin /politici; homepage stays on th
   assert.equal(mapLinks.length, 1);
   assert.equal(mapLinks[0]?.href, "/politici");
   assert.match(navigationSource, /href: "\/politici", label: "Mappa della politica"/);
-  assert.ok(home.includes('href="/politici"'));
+  // The home reaches the map through its "Le mappe" mosaic, fed by the maps registry.
+  assert.ok(maps.includes('href: "/politici"'));
   assert.ok(!home.includes("PUBLIC_POLITICI_URL"));
   assert.equal(PUBLIC_POLITICI_URL, "https://politici.dovevannoinostrisoldi.com");
 });
@@ -301,6 +303,7 @@ test("mappa della politica nav keeps same-origin /politici; homepage stays on th
 test("mappa dei comuni nav keeps same-origin /comuni; homepage stays on the current preview", async () => {
   const { PUBLIC_COMUNI_URL } = await import("../src/lib/site.ts");
   const home = await readFile(new URL("../src/components/home-pathways.tsx", import.meta.url), "utf8");
+  const maps = await readFile(new URL("../src/lib/immersive-maps.ts", import.meta.url), "utf8");
   const territories = PRIMARY_NAV.find((item) => item.href === "/territori");
   const mapLinks = flattenNavLinks(territories?.children ?? []).filter((link) =>
     link.label === "Mappa dei Comuni",
@@ -308,7 +311,8 @@ test("mappa dei comuni nav keeps same-origin /comuni; homepage stays on the curr
   assert.equal(mapLinks.length, 1);
   assert.equal(mapLinks[0]?.href, "/comuni");
   assert.match(navigationSource, /href: "\/comuni", label: "Mappa dei Comuni"/);
-  assert.ok(home.includes('href="/comuni"'));
+  // The home reaches the map through its "Le mappe" mosaic, fed by the maps registry.
+  assert.ok(maps.includes('href: "/comuni"'));
   assert.ok(!home.includes("PUBLIC_COMUNI_URL"));
   assert.equal(PUBLIC_COMUNI_URL, "https://comuni.dovevannoinostrisoldi.com");
 });

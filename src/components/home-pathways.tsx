@@ -66,9 +66,9 @@ export function HomePathways({ funnel, siope, children }: Readonly<{
       <Topic id="comuni-territori" title="Comuni e territori" style={sectionHue("map")}>
         <div className={styles.copy}>
           <p>Pagamenti e redditi dei Comuni italiani, in totale e per abitante.</p>
-          <Link prefetch={false} href="/comuni" className={styles.primaryLink}>Apri la mappa dei Comuni <Arrow /></Link>
+          {/* The map of the Comuni is offered once, in the "Le mappe" mosaic below. */}
+          <Link prefetch={false} href={`/territori?anno=${siope.year}`} className={styles.primaryLink}>Confronta i territori <Arrow /></Link>
           <div className={styles.related}>
-            <Link prefetch={false} href={`/territori?anno=${siope.year}`}>Confronta i territori</Link>
             <Link prefetch={false} href="/territori/irpef">Redditi e IRPEF</Link>
           </div>
         </div>
@@ -94,8 +94,7 @@ export function HomePathways({ funnel, siope, children }: Readonly<{
       <Topic id="politica-istituzioni" title="Politica e istituzioni" style={sectionHue("institutions")}>
         <div className={styles.copy}>
           <p>Composizione delle istituzioni, incarichi e attività parlamentari.</p>
-          {/* Governi and Parlamento sit in the card's link list on the right: one place each. */}
-          <Link prefetch={false} href="/politici" className={styles.primaryLink}>Apri la mappa della politica <Arrow /></Link>
+          {/* Governi and Parlamento sit in the card's link list on the right, the map in "Le mappe": one place each. */}
         </div>
         <InstitutionsPreview />
       </Topic>

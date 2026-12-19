@@ -283,6 +283,9 @@ test("the home links each destination once per section and styles sources like t
   const institutions = previews.slice(previews.indexOf("export function InstitutionsPreview"), previews.indexOf("export function EconomyPreviews"));
   assert.equal((politics + institutions).match(/href="\/governi"/g)?.length, 1);
   assert.equal((politics + institutions).match(/href="\/parlamento"/g)?.length, 1);
+  // Each map is offered once, in the "Le mappe" mosaic: the topic cards do not link it again.
+  assert.match(page, /HOME_MAPS\.map/);
+  assert.doesNotMatch(pathways, /href="\/comuni"|href="\/politici"/);
   // Source links take the site link colour, as on /spese.
   assert.doesNotMatch(pathwaysCss, /\.source a \{[^}]*color: inherit/);
 });

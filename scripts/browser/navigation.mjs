@@ -253,40 +253,22 @@ try {
         }
         await page.keyboard.press('Tab');
         assert.ok(await page.$(`${sections} button:focus`));
+        // "Tutte" opens the one full menu, with every section: no shorter second list.
         await page.keyboard.press('Enter');
-        await page.waitForSelector('#quick-sections:modal');
-        const picker = '#quick-sections';
-        const visibleGrid = () => page.$$eval(`${picker} a:not([aria-current])`, (links) => {
-          const bounds = links[0].closest('dialog').getBoundingClientRect();
-          const visible = links.filter((link) => {
-            const box = link.getBoundingClientRect();
-            return box.left >= bounds.left && box.right <= bounds.right;
-          });
-          const boxes = visible.map((link) => link.getBoundingClientRect());
-          return {
-            paths: visible.map((link) => link.pathname),
-            columns: new Set(boxes.map((box) => box.left)).size,
-            rows: new Set(boxes.map((box) => box.top)).size,
-          };
-        });
-        assert.ok(await page.$(`${picker} a[aria-current="page"][href="/"]`));
-        const firstGrid = { paths: paths.slice(1, 5), columns: 2, rows: 2 };
-        assert.deepEqual(await visibleGrid(), firstGrid);
-        await page.click(`${picker} button[aria-label="Sezioni successive"]`);
-        await page.waitForSelector(`${picker} button[aria-label="Sezioni precedenti"][aria-disabled="false"]`);
-        assert.deepEqual(await visibleGrid(), { paths: paths.slice(5), columns: 2, rows: 2 });
+        await page.waitForSelector('#mobile-navigation[open]');
+        assert.deepEqual(
+          await page.$$eval('#mobile-navigation-links .nav-item > a', (links) => links.map((a) => a.textContent.trim())),
+          PRIMARY_NAV.map((item) => item.label), 'Tutte apre il menu completo');
+        assert.equal(await page.$('#quick-sections'), null, 'Nessun secondo elenco parziale di sezioni');
         await page.keyboard.press('Escape');
-        await page.waitForSelector(`${sections} button:focus`);
-        await page.keyboard.press('Enter');
-        await page.waitForSelector('#quick-sections:modal');
-        assert.deepEqual(await visibleGrid(), firstGrid);
-        await page.keyboard.press('Escape');
-        await page.waitForSelector(`${sections} button:focus`);
+        await page.waitForSelector('#mobile-navigation', { hidden: true });
+        assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('mobile-menu-trigger')), true, 'Escape restituisce il focus al pulsante del menu');
         await page.focus(first);
       } else {
         assert.ok(await page.$eval(first, (link) => link.parentElement.scrollWidth <= link.parentElement.clientWidth),
           'Tutte le sezioni devono essere visibili senza scorrere la barra');
       }
+      assert.equal(await page.$('.site-header .home-header-links'), null, 'In home la barra delle sezioni sostituisce i link dell\'header');
       assert.equal(await page.$('.desktop-sidebar'), null);
       assert.equal(await page.$('nav[aria-label="Argomenti della home"]'), null, 'Nessun indice intermedio');
       assert.equal(await page.$('.footer-sitemap'), null, 'Nessuna directory duplicata nel footer');

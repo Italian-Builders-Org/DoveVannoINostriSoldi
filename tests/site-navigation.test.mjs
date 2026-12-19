@@ -493,6 +493,8 @@ test("the home quick bar lists only sections that exist in the menu", async () =
   const top = new Set(PRIMARY_NAV.map((item) => item.href));
   // A href that is no longer a top-level section would silently drop out of the bar.
   for (const href of quick) assert.ok(top.has(href), `sezione rapida fuori dal menu: ${href}`);
-  // Home plus two full pages of four in the "Tutte" picker.
   assert.equal(quick.length, 9);
+  // "Tutte" opens the full menu: a second, shorter list of sections would contradict its name.
+  assert.match(source, /aria-controls="mobile-navigation"[^>]*\n?[^>]*onClick=\{onOpenAll\}/);
+  assert.doesNotMatch(source, /quick-sections/);
 });

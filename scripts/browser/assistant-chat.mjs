@@ -213,6 +213,57 @@ try {
     assert.ok(composer.bottom<=composer.viewport&&composer.viewport-composer.bottom<130,`${width}: composer not docked`);
     assert.ok(composer.overflow<=1);
     await click('Nuova chat');assert.equal(await page.$$eval('[data-assistant-reply]',els=>els.length),0);
+    // Hold the last frame until the first paragraph is visible. Collapsing the
+    // activity log here used to move a short answer up by more than 100px.
+    await page.evaluate(() => {
+      const fetch = window.fetch;
+      window.fetch = (url, options) => {
+        if (url !== '/api/assistant/chat') return fetch(url, options);
+        window.fetch = fetch;
+        const stream = new ReadableStream({
+          start(controller) {
+            window.sendChatFrame = event => {
+              controller.enqueue(new TextEncoder().encode('data: ' + JSON.stringify(event) + '\n\n'));
+              if (event.type === 'done') controller.close();
+            };
+          },
+        });
+        return Promise.resolve(new Response(stream, {headers: {'Content-Type': 'text/event-stream'}}));
+      };
+    });
+    await replace(field,'Cosa misura SIOPE?');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => !!window.sendChatFrame);
+    const sendFrame = event => page.evaluate(frame => window.sendChatFrame(frame), event);
+    const query = {id:'query-0', resources:['Pagamenti dei Comuni']};
+    await sendFrame({type:'activity', activity:{...query, label:'Consulto il dataset', status:'running'}});
+    const activity = '[data-assistant-activity] button';
+    await page.waitForSelector(activity);
+    assert.match(await page.$eval(activity, el => el.innerText), /Pagamenti dei Comuni/);
+    await sendFrame({type:'activity', activity:{...query, label:'Dataset consultato', status:'done'}});
+    await sendFrame({type:'activity', activity:{id:'answer', label:'Preparo la risposta', status:'running'}});
+    const text = 'SIOPE registra i pagamenti.';
+    await sendFrame({type:'delta', text});
+    const paragraph = '[data-assistant-reply] p';
+    await page.waitForSelector(paragraph);
+    const firstLine = () => page.$eval(paragraph, async el => {
+      const reply = el.closest('[data-assistant-reply]');
+      await Promise.allSettled(reply.getAnimations({subtree:true})
+        .filter(animation => animation.effect.getTiming().iterations !== Infinity)
+        .map(animation => animation.finished));
+      return el.getBoundingClientRect().top - reply.getBoundingClientRect().top;
+    });
+    const streamingTop = await firstLine();
+    await sendFrame({type:'activity', activity:{id:'answer', label:'Risposta completata', status:'done'}});
+    await sendFrame({type:'done', response:{...answer, text, siteLinks:[]}});
+    await complete(1);
+    const finalTop = await firstLine();
+    assert.ok(Math.abs(streamingTop-finalTop) < 1, `${width}: answer moved from ${streamingTop} to ${finalTop}`);
+    await page.focus(activity);
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-assistant-activity] button[aria-expanded="true"]');
+    assert.match(await page.$eval('[data-assistant-activity] ol', el => el.innerText), /Pagamenti dei Comuni/);
+    await click('Nuova chat');
     // Client robustness, on the same connection (the key stays, the thread was just reset).
     // 1) An error after partial text keeps that text on screen and offers a retry.
     respond=fulfill;

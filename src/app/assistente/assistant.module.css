@@ -183,12 +183,8 @@
 .turn:last-child { margin-bottom: 0; }
 .userMessage { align-self: flex-end; max-width: min(80%, 560px); padding: 6px 0; color: var(--assistant-ink); font-size: 17px; font-weight: 600; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: pretty; }
 .assistantMessage { min-width: 0; font-size: 15px; line-height: 1.65; }
-.replyIdentity { display: flex; align-items: center; gap: 9px; margin-bottom: 16px; font-size: 13px; font-weight: 400; }
-.status { display: flex; align-items: center; gap: 9px; color: var(--assistant-muted); }
-/* A slow breathing pulse on solid text: it says "still working" without a gradient, and only
-   touches opacity, so it stays on the compositor. */
-.working { animation: workingPulse 2.2s ease-in-out infinite; }
-@keyframes workingPulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+.replyIdentity { margin-bottom: 6px; }
+.status { display: flex; align-items: center; gap: 9px; margin: 0; color: var(--assistant-muted); }
 .page[data-conversation="true"] .composerArea { padding-top: 16px; }
 .page[data-conversation="true"] .composerHint { margin-top: 9px; }
 
@@ -295,8 +291,10 @@
 .aiText { white-space: pre-wrap; overflow-wrap: anywhere; }
 .aiText p { margin: 0 0 14px; }
 /* Prose, tables and sources share one column edge; new blocks settle in while the answer streams. */
-.aiText > * { transition: opacity 500ms var(--ease-out); }
-@starting-style { .aiText[data-streaming="true"] > * { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .aiText[data-streaming="true"] > * { animation: replyIn 180ms var(--ease-out); }
+}
+@keyframes replyIn { from { opacity: 0; transform: translateY(4px); } }
 
 /* After the text, the answer reads: what was consulted and where to verify it, then where to
    continue on DVNS. Same section label for both, like .panel-title. */
@@ -343,9 +341,13 @@
 
 /* Sources and pages arrive with the finished answer: they settle in after the
    text, in reading order, so the eye is not pulled away from the answer. */
-.evidence, .siteLinks { transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out); }
-.siteLinks { transition-delay: 50ms; }
-@starting-style { .evidence, .siteLinks { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .evidence > .replyLabel, .evidenceItem, .siteLinks { animation: replyIn 240ms var(--ease-out) backwards; }
+  .evidenceItem { animation-delay: 60ms; }
+  .evidenceItem + .evidenceItem { animation-delay: 110ms; }
+  .evidence ~ .siteLinks { animation-delay: 150ms; }
+  .evidenceItem:focus-within, .siteLinks:focus-within { animation: none; }
+}
 
 @media (hover: hover) and (pointer: fine) {
   .page .siteLink:hover { background: var(--assistant-surface); }
@@ -381,9 +383,6 @@
 .turn { gap: 10px; margin-bottom: 40px; }
 .userBlock { display: flex; flex-direction: column; align-items: flex-end; }
 .assistantMessage { align-self: flex-start; width: 100%; text-align: left; }
-.replyIdentity { justify-content: flex-start; align-items: flex-start; margin-bottom: 6px; }
-.replyIdentity:not(:has(.activity)) { display: none; }
-.replyIdentity > .activity { flex: 1; min-width: 0; margin: 0; }
 .messageActions { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-top: 4px; }
 .messageActions button { display: inline-flex; justify-content: center; align-items: center; min-width: 36px; min-height: 36px; border: 0; border-radius: var(--assistant-radius-control); color: var(--assistant-muted); background: transparent; transition: transform 140ms cubic-bezier(.23, 1, .32, 1), background-color 140ms ease; }
 .messageActions button:active { transform: scale(.96); }
@@ -410,7 +409,7 @@
 .aiText li::marker { color: var(--assistant-muted); }
 .aiText h3 { margin: 20px 0 9px; font-size: 17px; font-weight: 600; }
 .aiText code { padding: 1px 4px; border-radius: 4px; background: var(--assistant-surface); font-size: .9em; overflow-wrap: anywhere; }
-.aiText[data-streaming="true"] > :last-child::after { content: ""; display: inline-block; width: 6px; height: 13px; margin-left: 4px; vertical-align: baseline; background: var(--assistant-muted); border-radius: 2px; }
+.aiText[data-streaming="true"] > :last-child::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 5px; vertical-align: .1em; background: var(--assistant-ink); border-radius: 50%; }
 @media (hover: hover) and (pointer: fine) {
   .messageActions button:hover, .activitySummary:not(:disabled):hover { background: var(--assistant-surface); color: var(--assistant-ink); }
   /* With a mouse the question's tools appear on hover or keyboard focus, so they do not read as
@@ -481,33 +480,70 @@
 .composer[data-dragging="true"] { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
 .dropHint { display: block; margin: 4px 5px 10px; font-size: 12px; color: var(--assistant-muted); }
 .userBlock .attachments { justify-content: safe flex-end; margin-top: 5px; }
-.activity { margin: 0 0 16px; font-size: 12px; color: var(--assistant-muted); }
-.activitySummary { display: flex; align-items: center; gap: 7px; max-width: 100%; min-height: 32px; margin-left: -8px; padding: 2px 8px; border: 0; border-radius: var(--assistant-radius-control); transition: background-color 140ms ease, color 140ms ease; color: inherit; background: transparent; text-align: left; }
-.activitySummary time { color: var(--assistant-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.activitySummary time::before { content: "·"; margin-right: 7px; }
-.activityBody { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 220ms cubic-bezier(.23,1,.32,1), opacity 180ms ease; }
+.activity { font-size: 14px; line-height: 1.45; color: var(--assistant-muted); }
+.activitySummary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 44px;
+  margin-left: -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--assistant-radius-control);
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+}
+.activityStep {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.activityStep svg, .activityChevron { flex: none; }
+.activityStep svg { color: var(--assistant-ink); }
+.activitySummary time { flex: none; font-size: 12px; font-variant-numeric: tabular-nums; }
+.activitySummary time::before { content: "·"; margin-right: 6px; }
+.activitySummary[aria-expanded="true"] .activityChevron { transform: rotate(180deg); }
+.activityBody { display: grid; grid-template-rows: 0fr; opacity: 0; }
 .activityBody[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
 .activityBody > ol { min-height: 0; margin: 0; padding: 0; overflow: hidden; list-style: none; }
-.activityRow { margin: 0 0 0 7px; padding: 7px 0 7px 16px; border-left: 1px solid var(--assistant-stroke); opacity: 1; transform: translateY(0); filter: blur(0); transition: opacity 180ms ease, transform 220ms cubic-bezier(.23,1,.32,1), filter 180ms ease; }
-.activityRow { overflow: hidden; }
-.activityResources > span > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.activityRow > div:first-child { position: relative; display: flex; align-items: center; gap: 7px; }
-.activityDot { position: absolute; left: -19px; width: 5px; height: 5px; border-radius: 50%; background: var(--assistant-stroke); }
-.activityRow[data-running="true"] .activityDot { background: var(--assistant-ink); }
-/* impeccable-disable-next-line gradient-text: user-requested monochrome shimmer indicates a running task, and stops on completion. */
-.activityRow[data-running="true"] .activityLabel { background: linear-gradient(100deg, var(--assistant-muted) 20%, var(--assistant-ink) 45%, var(--assistant-muted) 70%); background-size: 240% 100%; background-clip: text; -webkit-text-fill-color: transparent; animation: activityShimmer 1.6s linear infinite; }
-@keyframes activityShimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-.activityResources { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
-.activityResources > span { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 2px 6px; overflow: hidden; border-radius: var(--assistant-radius-tag); background: var(--assistant-surface); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
-.activityResources svg { flex: none; }
+.activityRow { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; padding: 6px 0; overflow-wrap: anywhere; font-size: 13px; }
+.activityRow svg { margin-top: 2px; }
+.activityResource { color: var(--assistant-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .activityBody { transition: grid-template-rows 240ms var(--ease-out), opacity 160ms ease; }
+  .activityChevron { transition: transform 200ms var(--ease-out); }
+  .activityStep { animation: replyIn 220ms var(--ease-out); }
+  .activity[data-active="false"] .activityStep svg path { stroke-dasharray: 32; animation: drawMark 300ms var(--ease-out); }
+  .activityBody[data-open="true"] .activityRow { animation: replyIn 200ms var(--ease-out) backwards; }
+  .activityBody[data-open="true"] .activityRow:nth-child(2) { animation-delay: 35ms; }
+  .activityBody[data-open="true"] .activityRow:nth-child(n+3) { animation-delay: 70ms; }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .activity[data-active="true"] .activityLabel, .working {
+    background: linear-gradient(105deg, var(--assistant-muted) 38%, var(--assistant-ink) 50%, var(--assistant-muted) 62%);
+    background-size: 300% 100%;
+    /* impeccable-disable-next-line gradient-text: monochrome shimmer indicates a running task and stops on completion. */
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: activityShimmer 1.8s linear infinite;
+  }
+}
+@keyframes activityShimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes drawMark { from { stroke-dashoffset: 32; } }
 @media (hover: hover) and (pointer: fine) {
   .attachment:hover .attachmentRemove { opacity: 1; filter: none; }
   .attachment[data-ready="false"]:hover .attachmentPercent { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .attachment, .attachmentRemove, .attachmentRing path, .attachmentPercent, .activityBody, .activityRow { transition: none; }
-  .activityRow[data-running="true"] .activityLabel { animation: none; background: none; -webkit-text-fill-color: currentColor; }
-  .working { animation: none; }
+  .attachment, .attachmentRemove, .attachmentRing path, .attachmentPercent { transition: none; }
 }
 
 /* As wide as its columns need (at least 480px), never stretched: two columns do not span 720px. */
@@ -603,6 +639,5 @@
   /* The dataset link's top padding (44px target) would double the heading gap: give it back so every
      section heading sits the same step above its content. */
   .evidence .replyLabel { margin-bottom: -1.5px; }
-  .activitySummary { min-height: 44px; }
   .page[data-conversation="true"] .footer { padding-top: 0; }
 }

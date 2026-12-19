@@ -1,45 +1,71 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Icon } from "@/components/icons";
+import { useEffect, useState } from "react";
+import { Icon, type IconName } from "@/components/icons";
 import type { AiActivity } from "@/lib/assistant/activity-contracts";
 import styles from "@/app/assistente/assistant.module.css";
 
 const SECONDS = new Intl.NumberFormat("it-IT", { style: "unit", unit: "second", unitDisplay: "short", minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-function ActivityRow({ item, active }: { item: AiActivity; active: boolean }) {
-  const row = useRef<HTMLLIElement>(null);
-  useLayoutEffect(() => {
-    const element = row.current;
-    if (!element || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const animation = element.animate([
-      { height: "0px", opacity: 0, transform: "translateY(4px)", filter: "blur(2px)", paddingTop: 0, paddingBottom: 0 },
-      { height: `${element.getBoundingClientRect().height}px`, opacity: 1, transform: "translateY(0)", filter: "blur(0)", paddingTop: "7px", paddingBottom: "7px" },
-    ], { duration: 220, easing: "cubic-bezier(.23,1,.32,1)" });
-    return () => animation.cancel();
-  }, []);
-  return <li ref={row} className={styles.activityRow} data-running={active && item.status === "running"}>
-    <div><span className={styles.activityDot} /><span className={styles.activityLabel}>{item.label}</span></div>
-    {item.resources?.length ? <div className={styles.activityResources}>{item.resources.map((resource, index) => <span key={index}><Icon name="file" size={12} aria-hidden="true" /><span>{resource}</span></span>)}</div> : null}
-  </li>;
+function activityIcon(item: AiActivity): IconName {
+  if (item.id === "attachments") return "paperclip";
+  if (item.id === "planning") return "search";
+  if (item.id === "answer") return "edit";
+  return "book-open";
 }
 
-/** An operational log driven exclusively by API events, never generated reasoning. */
-export function AssistantActivity({ activities, active, stopped, startedAt, finishedAt }: { activities: readonly AiActivity[]; active: boolean; stopped?: boolean; startedAt: number; finishedAt?: number }) {
+function ActivityRow({ item }: { item: AiActivity }) {
+  return (
+    <li className={styles.activityRow}>
+      <Icon name={activityIcon(item)} size={16} />
+      <div>
+        {item.status === "done" ? item.label : "Passaggio interrotto"}
+        {item.resources?.map((resource, index) => <div key={index} className={styles.activityResource}>{resource}</div>)}
+      </div>
+    </li>
+  );
+}
+
+/** Keep the same line above the first paragraph while streaming and after completion. */
+export function AssistantActivity({ activities, active, stopped, startedAt, finishedAt }: {
+  activities: readonly AiActivity[];
+  active: boolean;
+  stopped?: boolean;
+  startedAt: number;
+  finishedAt?: number;
+}) {
   const [expanded, setExpanded] = useState(false);
   const [now, setNow] = useState(startedAt);
-  useEffect(() => { if (!active) return; const timer = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(timer); }, [active]);
-  if (!activities.some((item) => item.id === "attachments" || item.id.startsWith("query-"))) return null;
-  const open = active || expanded;
+  useEffect(() => {
+    if (!active) return;
+    const timer = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(timer);
+  }, [active]);
+
+  const current = activities.at(-1);
+  if (!current) return null;
+  const interrupted = stopped || (!active && activities.some(item => item.status === "running"));
   const elapsed = SECONDS.format(Math.max(0, ((finishedAt ?? now) - startedAt) / 1000));
-  return <div className={styles.activity} data-assistant-activity data-active={active}>
-    <button type="button" className={styles.activitySummary} aria-expanded={open} onClick={() => setExpanded(!expanded)} disabled={active}>
-      <Icon name={active ? "loader" : stopped ? "close" : "check"} size={15} aria-hidden="true" />
-      {/* The datasets are named once, under "Fonti"; the timer only shows while the search runs or when it stopped. */}
-      <span>{active ? "Consulto i dati" : stopped ? "Ricerca interrotta" : "Dati consultati"}</span>{active || stopped ? <time>{elapsed}</time> : null}<Icon name="chevron-down" size={14} aria-hidden="true" />
-    </button>
-    <div className={styles.activityBody} data-open={open} aria-hidden={!open} inert={!open}><ol>
-      {activities.map((item) => <ActivityRow key={item.id} item={item} active={active} />)}
-    </ol></div>
-  </div>;
+  const dataset = current.id.startsWith("query-") && current.resources?.[0];
+  const step = dataset && current.status === "running" ? `Consulto «${dataset}»` : current.label;
+  const summary = interrupted ? "Ricerca interrotta" : "Dati consultati";
+  const icon = active ? activityIcon(current) : interrupted ? "close" : "check";
+
+  return (
+    <div className={styles.activity} data-assistant-activity data-active={active}>
+      <button type="button" className={styles.activitySummary} aria-expanded={expanded} onClick={() => setExpanded(!expanded)} disabled={active}>
+        <span key={active ? current.id : summary} className={styles.activityStep}>
+          <Icon name={icon} size={18} />
+          <span className={styles.activityLabel}>{active ? step : summary}</span>
+        </span>
+        {active || interrupted ? <time>{elapsed}</time> : null}
+        {!active ? <Icon className={styles.activityChevron} name="chevron-down" size={16} /> : null}
+      </button>
+      {!active ? (
+        <div className={styles.activityBody} data-open={expanded} aria-hidden={!expanded} inert={!expanded}>
+          <ol>{activities.map(item => <ActivityRow key={item.id} item={item} />)}</ol>
+        </div>
+      ) : null}
+    </div>
+  );
 }

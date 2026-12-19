@@ -120,7 +120,7 @@ const ConversationTurn = memo(function ConversationTurn({
     [turn.attachments],
   );
   const activities = turn.activities ?? EMPTY_ACTIVITIES;
-  const hasRunningActivity = !turn.stopped && activities.some((item) => item.id === "attachments" || item.id.startsWith("query-"));
+  const hasActivity = activities.some((item) => item.id === "attachments" || item.id.startsWith("query-"));
   const failure = turn.response && !turn.response.ok ? turn.response : null;
   return (
     <div className={styles.turn} ref={turnRef}>
@@ -138,9 +138,9 @@ const ConversationTurn = memo(function ConversationTurn({
         </div></>}
       </div>
       <div className={styles.assistantMessage} data-assistant-reply aria-live={loading && !turn.response ? "off" : "polite"} aria-busy={!turn.response && !turn.stopped}>
-        {/* The mark says who answers; the status beside it says what was done. No label repeats either. */}
-        <div className={styles.replyIdentity}><span className={styles.srOnly}>DVNS:</span>
-          <AssistantActivity activities={activities} active={loading && !turn.response && !turn.stopped} stopped={turn.stopped || turn.response?.ok === false} startedAt={turn.startedAt} finishedAt={turn.finishedAt} /></div>
+        {hasActivity ? <div className={styles.replyIdentity}><span className={styles.srOnly}>DVNS:</span>
+          <AssistantActivity key={turn.startedAt} activities={activities} active={loading && !turn.response && !turn.stopped} stopped={turn.stopped || turn.response?.ok === false} startedAt={turn.startedAt} finishedAt={turn.finishedAt} />
+        </div> : null}
         {turn.contextReduced ? <p className={styles.contextNotice}>I nuovi allegati superano il limite del contesto: i file dei messaggi più vecchi non sono inclusi in questa risposta. Per confrontarli, riallega insieme i file utili (massimo 3).</p> : null}
         {/* Partial text is never thrown away: after an error it stays on screen above the error block. */}
         {turn.partial ? <div className={styles.aiText} data-streaming={!turn.response && !turn.stopped}><AssistantMarkdown text={turn.partial} streaming={!turn.response && !turn.stopped} /></div> : null}
@@ -148,8 +148,8 @@ const ConversationTurn = memo(function ConversationTurn({
           : turn.response ? <AssistantAiReply response={turn.response} />
             : turn.partial ? (turn.stopped ? <p className={styles.status}>Risposta interrotta.</p> : null)
               : turn.waiting ? <p className={styles.status}>Attendo la chiusura della richiesta precedente…</p>
-                : hasRunningActivity ? null
-                  : <p className={styles.status}>{turn.stopped ? "Ricerca interrotta." : <span className={styles.working}>Preparo la ricerca…</span>}</p>}
+                : hasActivity ? null
+                  : <p className={styles.status}>{turn.stopped ? "Ricerca interrotta." : <span className={styles.activityStep}><Icon name="search" size={18} /><span className={styles.working}>Preparo la ricerca…</span></span>}</p>}
         {loading && !turn.response && !turn.stopped && !turn.partial && !turn.waiting ? <WaitHint startedAt={turn.startedAt} /> : null}
         {turn.response?.ok || turn.stopped ? <div className={styles.messageActions}>
           {turn.response?.ok ? <button type="button" aria-label="Copia risposta" title={copiedKind === "assistant" ? "Copiato" : "Copia risposta"} onClick={() => { if (turn.response?.ok) onCopy(copyableAnswer(turn.response), `assistant-${turn.id}`); }}><Icon name={copiedKind === "assistant" ? "check" : "copy"} size={17} aria-hidden="true" /></button> : null}

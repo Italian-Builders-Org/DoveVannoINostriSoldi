@@ -205,7 +205,10 @@ function QuickSections({ onOpenAll }: Readonly<{ onOpenAll: (event: { detail: nu
   return (
     <div className={styles.sections}>
       <nav className={`shell ${styles.bar}`} aria-label="Accesso rapido alle sezioni">
-        <div className={styles.links}>
+        {/* Labels have different widths: the browser leaves a partly hidden link half cut on focus, so bring it fully into view. */}
+        <div className={styles.links} onFocus={(event) => {
+          if (event.target instanceof HTMLElement) event.target.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }}>
           {QUICK_SECTIONS.map(({ href, icon, label }) => (
             <IntentLink key={href} href={href} aria-current={href === "/" ? "page" : undefined}>
               <Icon name={NAV_ICONS[icon]} size={18} />

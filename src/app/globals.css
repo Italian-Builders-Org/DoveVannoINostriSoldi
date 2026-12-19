@@ -157,9 +157,14 @@ nav li a { text-decoration: none; }
    share one measure so their rules line up vertically. */
 .shell {
   width: 100%;
-  max-width: var(--site-chrome-width);
   margin: 0 auto;
   padding-inline: var(--gutter);
+}
+
+/* Keep the outer measure stable even when a route module sets a reading width. */
+.shell,
+main.shell {
+  max-width: var(--site-chrome-width);
 }
 
 /* ── header ─────────────────────────────────────────────────────────────── */

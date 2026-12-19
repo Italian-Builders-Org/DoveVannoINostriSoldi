@@ -40,6 +40,10 @@ async function assertMapGrid(page, width) {
   }));
   assert.deepEqual(links.map((link) => link.title), IMMERSIVE_BAR_MAP_TITLES);
   assert.ok(links.every((link) => link.height >= 44 && link.left >= 0 && link.right <= width + 1), 'Mappe: collegamenti accessibili senza overflow');
+  const previews = await page.$$eval(`${MAP_LIST} img`, (images) => images.map((image) => [image.width, image.height]));
+  const diameter = previews[0]?.[0];
+  assert.ok(diameter > 0, 'Mappe: anteprime visibili');
+  assert.deepEqual(previews, links.map(() => [diameter, diameter]), 'Mappe: anteprime di uguale diametro');
   assert.equal(
     await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
     true,

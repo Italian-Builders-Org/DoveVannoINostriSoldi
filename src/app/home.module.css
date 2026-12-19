@@ -273,10 +273,6 @@
 .mapsMosaic a { display: flex; align-items: center; gap: 16px; min-height: 44px; color: var(--color-text); text-decoration: none; transition: transform var(--press-duration) var(--ease-out); }
 .mapsMosaic a:active { transform: scale(.985); }
 .mapsMosaic img { flex: none; width: clamp(72px, 8vw, 104px); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; transition: transform 300ms var(--ease-out); }
-.mapsMosaic :is([data-home-map="/comuni"], [data-home-map="/mappe/ex-ilva"]) img {
-  aspect-ratio: auto;
-  border-radius: 0;
-}
 .mapsTag { font-size: var(--text-md); font-weight: 600; }
 @media (max-width: 960px) {
   .mapsMosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }

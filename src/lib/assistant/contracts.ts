@@ -3,11 +3,11 @@ import type { DatasetId, DatasetQuery } from "@/lib/mcp/catalog";
 export const ASSISTANT_MAX_PROMPT_CHARS = 500;
 export const ASSISTANT_DEFAULT_TIMEOUT_MS = 10_000;
 export const ASSISTANT_EXAMPLES = Object.freeze([
-  "Quanto hanno speso i Comuni nel 2025?",
+  "Quanto hanno speso i Comuni in Lombardia nel 2025?",
   "Quanto hanno speso i Comuni in Calabria nel 2025?",
-  "Quanto ha speso lo Stato nel 2025?",
+  "Quanto hanno speso i Comuni in Campania nel 2024?",
   "Qual è l’imposta netta dichiarata in Calabria nel 2024?",
-  "Come sono cambiati i pagamenti dei Comuni tra il 2024 e il 2025?",
+  "Come sono cambiati i pagamenti dei Comuni in Calabria tra il 2024 e il 2025?",
 ]);
 
 export type AssistantRequest = Readonly<{

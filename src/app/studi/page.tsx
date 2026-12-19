@@ -289,6 +289,16 @@ export default function StudiesPage() {
             "Rinvii a norme abrogate, date sbagliate e refusi nelle leggi dello Stato e delle Regioni, verificati in due analisi su Normattiva. Ogni errore con la frase esatta e il link alla fonte ufficiale.",
           cta: "Leggi lo studio",
         },
+        {
+          id: "redditi-parlamentari",
+          kind: "Studio",
+          topic: "Parlamento e trasparenza",
+          title: "Redditi dei parlamentari: cosa dicono le dichiarazioni",
+          href: "/studi/redditi-parlamentari",
+          summary:
+            "Top 10, Governo Meloni e confronti tra gruppi dai documenti ufficiali, con rimando alla banca dati completa dei 676 profili.",
+          cta: "Leggi lo studio",
+        },
         ...paper("presenze-camera", "Parlamento"),
         {
           id: "costo-magistratura",

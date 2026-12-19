@@ -100,15 +100,17 @@
     gap: 8px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
+    /* No snap: with labels of different widths, a mandatory snap pulled a focused link back out of view. */
     scrollbar-width: none;
   }
   .links a {
     position: relative;
-    flex: 0 0 calc((100% + 8px) / var(--visible-sections) - 8px);
+    /* Sized to the label on one line: a fixed quarter width broke "Economia e società" over two lines. */
+    flex: none;
     min-height: 48px;
+    padding-inline: 10px;
+    white-space: nowrap;
     justify-content: center;
-    scroll-snap-align: start;
   }
   .links a svg { display: none; }
   .links a[aria-current] {
@@ -134,8 +136,22 @@
     justify-content: center;
     gap: 4px;
     min-width: 76px;
+    padding-left: 12px;
     font-size: var(--text-md);
     font-weight: 600;
+    position: relative;
+    background: var(--color-raised);
+  }
+  /* The last visible label fades under "Tutte" instead of being cut against it. */
+  .bar .all::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 100%;
+    width: 28px;
+    background: linear-gradient(to right, transparent, var(--color-raised));
+    pointer-events: none;
   }
   .all svg { order: 1; width: 22px; height: 22px; padding: 3px; }
 }

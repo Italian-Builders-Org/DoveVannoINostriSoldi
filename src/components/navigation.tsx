@@ -202,10 +202,29 @@ function NavigationLinks({ pathname, currentSearch, id, onNavigate }:
  * opens the one full menu: there is no second, shorter list of sections.
  */
 function QuickSections({ onOpenAll }: Readonly<{ onOpenAll: (event: { detail: number }) => void }>) {
+  const linksRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const rail = linksRef.current;
+    if (!rail) return;
+    const keepFocusedLinkVisible = (event: FocusEvent) => {
+      const target = event.target;
+      if (!(target instanceof HTMLAnchorElement) || target.parentElement !== rail) return;
+      // scroll-snap on the rail can keep scrollLeft at 0 while a long label still overflows.
+      const snapType = rail.style.scrollSnapType;
+      rail.style.scrollSnapType = "none";
+      target.scrollIntoView({ block: "nearest", inline: "nearest" });
+      requestAnimationFrame(() => {
+        rail.style.scrollSnapType = snapType;
+      });
+    };
+    rail.addEventListener("focusin", keepFocusedLinkVisible);
+    return () => rail.removeEventListener("focusin", keepFocusedLinkVisible);
+  }, []);
   return (
     <div className={styles.sections}>
       <nav className={`shell ${styles.bar}`} aria-label="Accesso rapido alle sezioni">
-        <div className={styles.links}>
+        {/* Labels have different widths: scroll-snap can clip a focused link; bring it fully into view. */}
+        <div ref={linksRef} className={styles.links}>
           {QUICK_SECTIONS.map(({ href, icon, label }) => (
             <IntentLink key={href} href={href} aria-current={href === "/" ? "page" : undefined}>
               <Icon name={NAV_ICONS[icon]} size={18} />

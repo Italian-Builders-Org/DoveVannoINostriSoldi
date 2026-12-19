@@ -21,8 +21,7 @@ import { SiteDirectory } from "@/components/site-directory";
 import { HOME_ASSISTANT_EXAMPLES, HOME_QUESTION_MAX, assistantHref } from "@/lib/assistant-home";
 import { CHATGPT_PLUGIN_URL, CLAUDE_PLUGIN_URL } from "@/lib/site";
 import { IMMERSIVE_MAPS } from "@/lib/immersive-maps";
-import { HomeStudiesRail } from "@/components/home-studies-rail";
-import { HOME_STUDIES } from "@/lib/home-studies";
+import { HomeStudies } from "@/components/home-studies";
 import Image from "next/image";
 import { publicPageMetadata } from "@/lib/page-metadata";
 import styles from "./home.module.css";
@@ -114,8 +113,8 @@ function SpendingBreakdown({ pa, overview }: { pa: HomeItalyFunnel["pa"]; overvi
 
   return (
     <figure className={styles.breakdown} aria-label={`Spesa pubblica italiana per funzione nel ${pa.year}`}>
-      <div className={styles.ring}>
-        <svg viewBox="-100 -100 200 200" fill="none" aria-hidden="true">
+      <div className={styles.ring} aria-hidden="true">
+        <svg viewBox="-100 -100 200 200" fill="none">
           {groups.map((group, index) => {
             const start = groups.slice(0, index).reduce((sum, item) => sum + item.sharePercent, 0);
             return (
@@ -126,14 +125,11 @@ function SpendingBreakdown({ pa, overview }: { pa: HomeItalyFunnel["pa"]; overvi
               </g>
             );
           })}
-          <circle r="97" pathLength="100" stroke="currentColor" strokeWidth="3" strokeDasharray=".18 .82" />
         </svg>
-        <span><span className={styles.subject}>Spesa pubblica · </span>{pa.year}</span>
-        <strong>{billions(pa.totalEuro)}</strong>
-        <span className={styles.unit}>miliardi di euro</span>
-        <abbr title="miliardi di euro">mld €</abbr>
+        <span>Spesa pubblica</span>
+        <strong>{pa.year}</strong>
       </div>
-      <ul className={styles.legend}>
+      <ul className={styles.legend} aria-label="Spesa pubblica per funzione">
         {groups.map((group) => (
           <li key={group.id}>
             <Link prefetch={false} href={group.href ?? allCategories}>
@@ -173,7 +169,10 @@ export default async function HomePage({
       <header className={styles.intro}>
         <div className={styles.opening}>
           <div className={styles.headline}>
-            <h1 className={styles.pageTitle}>Dove vanno <span>i nostri soldi<span className={styles.questionMark}>?</span></span></h1>
+            <h1 className={styles.pageTitle}>Quanto ha speso l’Italia nel {paYear}<span className={styles.questionMark}>?</span></h1>
+            <p className={styles.total}>
+              <data value={funnel.pa.totalEuro}>{billions(funnel.pa.totalEuro)}</data> miliardi di euro
+            </p>
             <PeriodSelector
               activeYear={paYear}
               years={[...funnel.pa.availableYears]}
@@ -256,7 +255,7 @@ export default async function HomePage({
           </Link>
         </div>
       </header>
-      <HomeStudiesRail studies={HOME_STUDIES} />
+      <HomeStudies />
       <HomePathways funnel={funnel} siope={siope}>
       <section className={`panel ${styles.anomaliesPanel}`} aria-labelledby="anomalies-title">
         <div className={styles.anomaliesHeader}>

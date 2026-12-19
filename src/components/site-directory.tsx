@@ -16,6 +16,8 @@ const directory = FOOTER_SITEMAP_GROUPS.map((group) => ({
   links: group.links.map((link) => mapPaths.has(link.href) ? { ...link, keywords: "mappe" } : link),
 }));
 
+const directorySize = directory.reduce((total, group) => total + group.links.length, 0);
+
 export function SiteDirectory() {
   const [query, setQuery] = useState("");
   const inputId = useId();
@@ -36,7 +38,7 @@ export function SiteDirectory() {
 
   return (
     <details className={styles.topics} ref={topicsRef}>
-      <summary>Cerca o sfoglia tutti gli argomenti</summary>
+      <summary><Icon name="search" size={20} /> Cerca tra {directorySize} pagine</summary>
       <nav id="esplora" className={styles.directory} aria-label="Mappa dei dati">
         <div className={styles.filter} role="search" aria-label="Filtra la mappa dei dati">
           <label className="sr-only" htmlFor={inputId}>Filtra le pagine per argomento</label>

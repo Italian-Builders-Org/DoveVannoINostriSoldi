@@ -208,6 +208,10 @@ try {
     label: 'Spesa in home per un anno precedente', pathname: '/?anno=2020&comuni=2025', width: 390, suite: 'navigation',
     validate: async (page) => {
       const figure = '[data-home-editorial] > header figure';
+      const heading = 'main h1';
+      const total = '[data-home-editorial] > header data';
+      assert.match(await page.$eval(heading, (title) => title.innerText), /2020\?/);
+      const previousTotal = await page.$eval(total, (amount) => amount.innerText);
       const sections = 'nav[aria-label="Accesso rapido alle sezioni"]';
       assert.ok(await page.$(`${sections} a[href="/territori"]`), 'Accesso ai territori assente');
       assert.ok(await page.$(`${sections} a[href="/studi"]`), 'Accesso agli studi assente');
@@ -225,6 +229,10 @@ try {
       const years = 'nav[aria-label="Anno della spesa pubblica (Eurostat COFOG)"]';
       await page.click(`${years} a[href*="anno=2024"]`);
       await page.waitForFunction((selector) => document.querySelector(selector)?.textContent.includes('42,2%'), {}, figure);
+      assert.match(await page.$eval(heading, (title) => title.innerText), /2024\?/);
+      const currentTotal = await page.$eval(total, (amount) => amount.innerText);
+      assert.notEqual(currentTotal, previousTotal);
+      assert.equal(currentTotal, '1.109,15');
       assert.equal(new URL(page.url()).searchParams.get('comuni'), '2025');
       assert.ok(await page.$(`${figure} a[href="/spese/sanita?anno=2024"]`));
       await assertFits(page);
@@ -273,10 +281,10 @@ try {
       assert.equal(await page.$('.desktop-sidebar'), null);
       assert.equal(await page.$('nav[aria-label="Argomenti della home"]'), null, 'Nessun indice intermedio');
       assert.equal(await page.$('.footer-sitemap'), null, 'Nessuna directory duplicata nel footer');
-      // Header, then the studies strip, then the analyses: nothing else in between.
+      // The studies sit between the header and the analyses.
       assert.deepEqual(await page.$eval('[data-home-editorial] > header', (header) => {
-        const strip = header.nextElementSibling;
-        return [strip?.hasAttribute('data-home-studies'), strip?.nextElementSibling?.id];
+        const studies = header.nextElementSibling;
+        return [studies?.hasAttribute('data-home-studies'), studies?.nextElementSibling?.id];
       }), [true, 'analisi']);
       assert.equal(await page.$$eval('#analisi > section', (sections) => sections.length), 5);
       const topics = await page.$$('#analisi > section > details > summary');
@@ -325,6 +333,8 @@ try {
       await page.waitForSelector(browse + ':not([open])');
       const directoryHrefs = await page.$$eval('#esplora a', (links) => links.map((link) => link.getAttribute('href')));
       assert.equal(directoryHrefs.length, new Set(directoryHrefs).size, 'Ogni pagina compare una volta sola');
+      assert.equal(await page.$eval(browse + ' > summary', (summary) => summary.innerText.trim()),
+        `Cerca tra ${directoryHrefs.length} pagine`);
       for (const group of FOOTER_SITEMAP_GROUPS) for (const link of group.links) {
         assert.ok(directoryHrefs.includes(link.href), `Mappa del sito incompleta: ${link.href}`);
       }

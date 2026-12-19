@@ -6,10 +6,10 @@ import "./helpers/register-ts-alias.mjs";
 const { HOME_STUDIES } = await import("../src/lib/home-studies.ts");
 const archive = await readFile(new URL("../src/app/studi/page.tsx", import.meta.url), "utf8");
 
-test("every study in the home strip is in the /studi archive and has its preview image", async () => {
+test("every study in the home selection is in the /studi archive and has its preview image", async () => {
   // A card pointing to a page the archive does not list, or to a missing preview,
   // would show a broken study on the home page.
-  assert.ok(HOME_STUDIES.length >= 8, "la striscia deve avere abbastanza studi per scorrere");
+  assert.ok(HOME_STUDIES.length >= 8, "l’archivio delle anteprime mantiene almeno otto studi");
   assert.equal(new Set(HOME_STUDIES.map((study) => study.id)).size, HOME_STUDIES.length, "id duplicato");
   assert.equal(new Set(HOME_STUDIES.map((study) => study.href)).size, HOME_STUDIES.length, "studio duplicato");
   for (const study of HOME_STUDIES) {
@@ -24,28 +24,10 @@ test("every study in the home strip is in the /studi archive and has its preview
   }
 });
 
-test("the home strip replaces the announcement band and stays accessible", async () => {
-  const [layout, navigation, home, rail, css] = await Promise.all([
+test("the studies section replaces the announcement band", async () => {
+  const [layout, navigation] = await Promise.all([
     readFile(new URL("../src/app/layout.tsx", import.meta.url), "utf8"),
     readFile(new URL("../src/components/navigation.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../src/app/page.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../src/components/home-studies-rail.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../src/components/home-studies-rail.module.css", import.meta.url), "utf8"),
   ]);
-  assert.doesNotMatch(layout + navigation, /announcement/i, "la banda degli annunci è stata sostituita dalla striscia in home");
-  assert.match(home, /<HomeStudiesRail studies=\{HOME_STUDIES\} \/>/);
-  // Moving content needs a pause control (WCAG 2.2.2) and stops on keyboard focus.
-  assert.match(rail, /aria-pressed=\{paused\}/);
-  assert.match(css, /\.viewport:has\(:focus-visible\) \.track/);
-  // Hover pauses only with a real mouse: on a phone :hover stays stuck after a
-  // touch and the strip froze with "Ferma" still showing. :focus-within kept it
-  // frozen after clicking "Riprendi", because the button keeps focus.
-  assert.match(css, /@media \(hover: hover\) and \(pointer: fine\) \{\s*\.viewport:hover \.track/);
-  assert.doesNotMatch(css, /:focus-within \.track|\.rail:hover \.track/);
-  // The loop copy is out of the accessibility tree and the tab order.
-  assert.match(rail, /aria-hidden="true" inert/);
-  assert.match(rail, /tabIndex=\{hidden \? -1 : undefined\}/);
-  // Reduced motion: no animation, a list scrolled by hand, no duplicate.
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\n  \.track \{ animation: none;/);
-  assert.match(css, /\.loop,\n  \.pause \{ display: none; \}/);
+  assert.doesNotMatch(layout + navigation, /announcement/i);
 });

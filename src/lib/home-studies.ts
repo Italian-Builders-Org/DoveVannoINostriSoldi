@@ -1,5 +1,5 @@
 /**
- * Gli studi mostrati nella striscia «Gli studi» della home, dal più recente.
+ * Archivio delle anteprime. I primi quattro studi sono in evidenza nella home.
  *
  * Ogni voce punta a uno studio dell'archivio /studi (tests/home-studies.test.mjs lo
  * controlla) e ha un'anteprima statica in public/home/studi/<id>.webp, catturata
@@ -12,6 +12,8 @@ export type HomeStudy = Readonly<{
   kind: string;
   topic: string;
   title: string;
+  summary?: string;
+  imageAlt?: string;
   preview: Readonly<{
     /** «live»: sito pubblico; «local»: server locale, per uno studio non ancora online. */
     source: "live" | "local";
@@ -25,15 +27,17 @@ export const HOME_STUDIES: readonly HomeStudy[] = [
     href: "/comuni/dissesto",
     kind: "Studio",
     topic: "Finanza dei Comuni",
-    title: "484 Comuni in dissesto o riequilibrio: dove sono e cosa dicono i conti di cassa",
-    preview: { source: "local", target: { kind: "element", selector: "main figure[class*='mapFigure']" } },
+    title: "Dove sono i 484 Comuni in dissesto o in riequilibrio?",
+    summary: "Nel Mezzogiorno si trovano 383 dei 484 Comuni censiti dalla Corte dei conti al 31 dicembre 2025.",
+    imageAlt: "Quota di Comuni in procedura per regione. Le quote più alte, in blu scuro, si concentrano al Sud.",
+    preview: { source: "local", target: { kind: "element", selector: "main figure[class*='mapFigure'] svg" } },
   },
   {
     id: "capodanno-piazza",
     href: "/spese/capodanno-piazza",
     kind: "Classifica",
     topic: "Spesa dei Comuni",
-    title: "Capodanno in piazza: quanto spendono i Comuni per abitante",
+    title: "Quanto costa il Capodanno in piazza per abitante?",
     preview: { source: "local", target: { kind: "element", selector: "main figure[class*='chart']" } },
   },
   {
@@ -41,8 +45,16 @@ export const HOME_STUDIES: readonly HomeStudy[] = [
     href: "/spese/luminarie-natale",
     kind: "Classifica",
     topic: "Spesa dei Comuni",
-    title: "Luminarie di Natale 2025: quali Comuni spendono di più",
+    title: "Quali Comuni spendono di più per le luminarie di Natale 2025?",
     preview: { source: "live", target: { kind: "element", selector: "main figure" } },
+  },
+  {
+    id: "mese-2026-08",
+    href: "/studi/2026-08",
+    kind: "Edizione mensile",
+    topic: "Il mese dei soldi pubblici",
+    title: "Imprese e territori ad agosto 2026",
+    preview: { source: "live", target: { kind: "element", selector: "main figure:has(svg.recharts-surface)" } },
   },
   {
     id: "presenze-camera",
@@ -50,14 +62,6 @@ export const HOME_STUDIES: readonly HomeStudy[] = [
     kind: "Paper",
     topic: "Parlamento",
     title: "Presenze al voto alla Camera, deputato per deputato",
-    preview: { source: "live", target: { kind: "element", selector: "main figure:has(svg.recharts-surface)" } },
-  },
-  {
-    id: "mese-2026-08",
-    href: "/studi/2026-08",
-    kind: "Edizione mensile",
-    topic: "Il mese dei soldi pubblici",
-    title: "Agosto 2026: imprese e territori, cosa sta cambiando",
     preview: { source: "live", target: { kind: "element", selector: "main figure:has(svg.recharts-surface)" } },
   },
   {
@@ -149,3 +153,5 @@ export const HOME_STUDIES: readonly HomeStudy[] = [
     preview: { source: "live", target: { kind: "element", selector: "main figure" } },
   },
 ];
+
+export const FEATURED_STUDIES = HOME_STUDIES.slice(0, 4);

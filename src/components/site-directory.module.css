@@ -1,5 +1,5 @@
 .topics { min-width: 0; border-bottom: 1px solid var(--color-divider); scroll-margin-top: var(--site-header-height); }
-.topics > summary { display: flex; align-items: center; justify-content: space-between; min-height: 56px; font-size: var(--text-lg); }
+.topics > summary { display: flex; align-items: center; gap: 10px; min-height: 56px; font-size: var(--text-lg); }
 .directory { min-width: 0; scroll-margin-top: calc(var(--site-header-height) + 64px); }
 .filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 20px; }
 .filterRow { position: relative; flex: 1 1 20rem; min-width: 0; }

@@ -102,7 +102,15 @@ if (process.argv.includes("--inventory")) {
                 }
               }
               for (const theme of ["light", "dark"]) {
-                await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+                await page.evaluate(async value => {
+                  document.documentElement.dataset.theme = value;
+                  // The header background switches immediately, while link colours transition.
+                  // Measure the settled theme without waiting for looping animations.
+                  const transitions = document.getAnimations().filter(animation =>
+                    animation instanceof CSSTransition && ["color", "background-color"].includes(animation.transitionProperty)
+                  );
+                  await Promise.allSettled(transitions.map(animation => animation.finished));
+                }, theme);
                 const colors = await page.evaluate(() => {
                   const css = getComputedStyle(document.documentElement);
                   const canvas = document.createElement("canvas").getContext("2d");

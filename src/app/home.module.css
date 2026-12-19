@@ -48,7 +48,7 @@
   height: 48px;
   padding: 12px;
   background: var(--color-surface);
-  border-radius: 50%;
+  border-radius: 0;
 }
 .explore { color: var(--color-accent-700); }
 .explore svg { color: var(--color-raised); background: var(--color-accent-700); }
@@ -217,10 +217,10 @@
 .askBar input { min-width: 0; padding: 0; font: inherit; font-size: var(--text-lg); color: var(--color-text); background: transparent; border: 0; }
 .askBar input::placeholder { color: var(--color-neutral-600); }
 .askBar input:focus { outline: none; }
-.askBar button { display: grid; place-items: center; width: 44px; height: 44px; color: var(--color-raised); background: var(--color-accent-700); border: 0; border-radius: 50%; cursor: pointer; }
+.askBar button { display: grid; place-items: center; width: 44px; height: 44px; color: var(--color-raised); background: var(--color-accent-700); border: 0; border-radius: 0; cursor: pointer; }
 .askBar button:focus-visible { outline: 2px solid var(--color-accent-700); outline-offset: 2px; }
 .askApps { display: flex; align-items: center; gap: 8px; }
-.askApp { display: grid; place-items: center; width: 44px; height: 44px; color: inherit; background: var(--color-surface); border-radius: 50%; }
+.askApp { display: grid; place-items: center; width: 44px; height: 44px; color: inherit; background: var(--color-surface); border-radius: 0; }
 .askApp:hover { color: var(--color-text); background: var(--color-neutral-200); }
 .examples {
   grid-column: 2 / -1;

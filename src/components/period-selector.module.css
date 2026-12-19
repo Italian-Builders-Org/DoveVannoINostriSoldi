@@ -185,7 +185,7 @@
   min-width: 0;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 0;
   font-size: var(--text-sm);
 }
 .circles .yearList > a:focus-visible { outline-offset: -3px; }

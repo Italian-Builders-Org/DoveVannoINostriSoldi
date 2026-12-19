@@ -9,7 +9,7 @@
   width: 36px;
   height: 36px;
   padding: 8px;
-  border-radius: 50%;
+  border-radius: 0;
   background: var(--color-surface);
   color: var(--color-text);
   pointer-events: none;
@@ -30,7 +30,7 @@
 .filterRow input::-webkit-search-cancel-button { display: none; }
 .filterRow input:hover { border-color: var(--color-neutral-500); }
 .filterRow input:focus { background: var(--color-raised); }
-.filterRow button { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; color: var(--color-text); background: transparent; cursor: pointer; }
+.filterRow button { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 0; color: var(--color-text); background: transparent; cursor: pointer; }
 .filterRow button:hover { background: var(--color-surface); }
 .resultCount { margin: 0; color: var(--color-neutral-600); font-size: var(--text-sm); }
 .columns { column-count: 4; column-gap: 28px; }

@@ -246,7 +246,7 @@ main.shell {
   position: absolute;
   top: 0;
   left: 2px;
-  border-radius: 50%;
+  border-radius: 0;
   display: grid;
   place-items: center;
   width: 44px;
@@ -261,7 +261,7 @@ main.shell {
   width: 32px;
   height: 32px;
   padding: 7px;
-  border-radius: 50%;
+  border-radius: 0;
   background: var(--color-selected-bg);
   color: var(--color-selected-text);
 }
@@ -1019,7 +1019,7 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   padding: 13px;
   color: var(--color-announcement-bg);
   background: var(--color-announcement-text);
-  border-radius: 50%;
+  border-radius: 0;
 }
 .footer-support-copy { display: grid; gap: 4px; font-size: var(--text-md); line-height: 1.5; }
 .footer-support-copy strong { font-size: var(--text-2xl); font-weight: 600; line-height: 1.25; }
@@ -1369,7 +1369,7 @@ body:has([data-home-editorial]) .site-footer { margin-top: 0; }
 .site-content { margin-left: 0; padding-left: 0; flex: 1 0 auto; display: flex; flex-direction: column; }
 #contenuto-principale { flex: 1 0 auto; }
 .mobile-menu-trigger { display: inline-flex; background: var(--color-surface); }
-.site-header :is(.navigation-button, .theme-toggle, .header-action-icon) { border-radius: 50%; }
+.site-header :is(.navigation-button, .theme-toggle, .header-action-icon) { border-radius: 0; }
 .home-header-links { display: flex; align-items: center; flex: none; gap: 20px; }
 .home-header-links a { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; color: var(--color-text); font-size: var(--text-md); font-weight: 600; }
 @media (max-width: 1099px) { .home-header-links { display: none; } }

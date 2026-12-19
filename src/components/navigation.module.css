@@ -33,7 +33,7 @@
   height: 34px;
   padding: 7px;
   background: var(--color-surface);
-  border-radius: 50%;
+  border-radius: 0;
 }
 
 .sections :is(a, button) {

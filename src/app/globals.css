@@ -1357,6 +1357,7 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 
 /* Shared shell: the full menu opens on request at every viewport. */
 body:has([data-home-editorial]) { background: var(--color-raised); }
+body:has([data-home-editorial]) .site-footer { margin-top: 0; }
 .site-content { margin-left: 0; padding-left: 0; flex: 1 0 auto; display: flex; flex-direction: column; }
 #contenuto-principale { flex: 1 0 auto; }
 .mobile-menu-trigger { display: inline-flex; background: var(--color-surface); }

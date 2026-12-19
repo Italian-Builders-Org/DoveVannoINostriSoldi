@@ -173,7 +173,7 @@
   .ring abbr { display: block; }
 }
 
-.exploration { display: grid; gap: 24px; margin-block: 32px; scroll-margin-top: calc(var(--site-header-height) + 16px); }
+.exploration { display: grid; gap: 24px; margin-block-start: 32px; scroll-margin-top: calc(var(--site-header-height) + 16px); }
 .explorationHeading { display: grid; gap: 12px; }
 .explorationHeading h2 { font-size: var(--text-3xl); font-weight: 500; line-height: 1.15; letter-spacing: -.025em; margin: 0; }
 .explorationHeading p { margin: 0; color: var(--color-neutral-700); }

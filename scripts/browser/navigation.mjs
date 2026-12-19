@@ -315,6 +315,11 @@ try {
       assert.ok(await page.$('#esplora input[type="search"]'), 'Filtro della directory disponibile dopo le analisi');
       const browse = '#esplora nav > details';
       assert.ok(await page.$(browse + ':not([open])'), 'Indice completo chiuso in partenza');
+      const newsletterGap = await page.$eval(browse, (index) => {
+        const newsletter = document.querySelector('.footer-support-action');
+        return newsletter.getBoundingClientRect().top - index.getBoundingClientRect().bottom;
+      });
+      assert.ok(newsletterGap >= 0 && newsletterGap <= 32, `Distanza indice–newsletter: ${newsletterGap}px`);
       await page.type('#esplora input[type="search"]', 'superbollo');
       await page.waitForSelector('#esplora a[href="/simulatori/superbollo"]', { visible: true });
       await page.click('#esplora button');

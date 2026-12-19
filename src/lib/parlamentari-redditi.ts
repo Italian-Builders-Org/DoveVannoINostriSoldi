@@ -1,0 +1,420 @@
+/**
+ * Contratto pubblico dello studio sui redditi dichiarati dai parlamentari.
+ * I valori arrivano dal database (parlamentari-redditi-store.ts) e sono
+ * validati qui, fail-closed.
+ */
+
+/** Banca dati interattiva consultabile. */
+export const DATA_PATH = "/parlamentari" as const;
+/** Studio editoriale nell'archivio /studi. */
+export const STUDY_PATH = "/studi/redditi-parlamentari" as const;
+/** @deprecated Preferire STUDY_PATH o DATA_PATH. */
+export const PATH = STUDY_PATH;
+
+export const DECLARATION_YEARS = [2022, 2023, 2024, 2025, 2026] as const;
+export type DeclarationYear = (typeof DECLARATION_YEARS)[number];
+
+export type Chamber = "camera" | "senato" | "governo";
+
+export const CHAMBER_LABEL: Record<Chamber, string> = {
+  camera: "Camera",
+  senato: "Senato",
+  governo: "Governo",
+};
+
+export type RedditiDeclaration = {
+  declarationYear: DeclarationYear;
+  taxYear: number;
+  redditoComplessivo: number | null;
+  redditoImponibile: number | null;
+  redditoRiferimento: number | null;
+  impostaLorda: number | null;
+  modello: string | null;
+  pdfUrl: string | null;
+  officialPageUrl: string;
+  notes: string | null;
+};
+
+export type RedditiMember = {
+  sourceId: string;
+  chamber: Chamber;
+  isGoverno: boolean;
+  governoRole: string | null;
+  fullName: string;
+  gruppo: string | null;
+  gruppoAbbr: string | null;
+  coalizione: string | null;
+  regioneCircoscrizione: string | null;
+  professione: string | null;
+  cessato: boolean;
+  photoUrl: string | null;
+  profileUrl: string | null;
+  governoProfileUrl: string | null;
+  declarations: RedditiDeclaration[];
+};
+
+export type YearKpi = {
+  declarationYear: DeclarationYear;
+  declarations: number;
+  people: number;
+  median: number | null;
+  average: number | null;
+};
+
+export type IncomeRankRow = {
+  sourceId: string;
+  fullName: string;
+  amount: number;
+  chamber: Chamber;
+  gruppo: string | null;
+};
+
+export type GovernoRow = {
+  sourceId: string;
+  fullName: string;
+  role: string;
+  income2025: number | null;
+  income2026: number | null;
+};
+
+export type GroupIncomeStats = {
+  gruppo: string;
+  count: number;
+  median: number | null;
+  average: number | null;
+};
+
+export type ChamberIncomeStats = {
+  chamber: Chamber;
+  count: number;
+  median: number | null;
+  average: number | null;
+};
+
+export type YoyVariation = {
+  sourceId: string;
+  fullName: string;
+  chamber: Chamber;
+  gruppo: string | null;
+  from: number;
+  to: number;
+  delta: number;
+  deltaPct: number | null;
+};
+
+export type ParlamentariRedditiSnapshot = {
+  totals: {
+    parlamentari: number;
+    dichiarazioni: number;
+    governo: number;
+  };
+  yearKpis: YearKpi[];
+  members: RedditiMember[];
+  topEarners: Record<"2025" | "2026", IncomeRankRow[]>;
+  governo: GovernoRow[];
+  groupByYear: Record<DeclarationYear, GroupIncomeStats[]>;
+  chamberByYear: Record<DeclarationYear, ChamberIncomeStats[]>;
+  yoyVariations: YoyVariation[];
+  gruppi: string[];
+};
+
+export class ParlamentariRedditiContractError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ParlamentariRedditiContractError";
+  }
+}
+
+const CHAMBERS = new Set<Chamber>(["camera", "senato", "governo"]);
+
+function require(check: boolean, message: string): asserts check {
+  if (!check) throw new ParlamentariRedditiContractError(message);
+}
+
+function parseMoney(value: unknown): number | null {
+  if (value === null || value === undefined) return null;
+  const n = typeof value === "number" ? value : Number(value);
+  require(Number.isFinite(n) && Number.isSafeInteger(n) && n >= 0, "importo reddito non valido");
+  return n;
+}
+
+function parseYear(value: unknown, label: string): number {
+  const n = typeof value === "number" ? value : Number(value);
+  require(Number.isFinite(n) && Number.isSafeInteger(n), `${label} non valido`);
+  return n;
+}
+
+function parseText(value: unknown): string | null {
+  if (value === null || value === undefined) return null;
+  require(typeof value === "string" && value.trim().length > 0, "testo obbligatorio mancante");
+  return value.trim();
+}
+
+function median(values: number[]): number | null {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  if (sorted.length % 2 === 1) return sorted[mid] ?? null;
+  const a = sorted[mid - 1];
+  const b = sorted[mid];
+  if (a === undefined || b === undefined) return null;
+  return Math.round((a + b) / 2);
+}
+
+function average(values: number[]): number | null {
+  if (!values.length) return null;
+  return Math.round(values.reduce((sum, v) => sum + v, 0) / values.length);
+}
+
+export function parseParlamentareRow(row: Record<string, unknown>): Omit<RedditiMember, "declarations"> {
+  const chamber = parseText(row.chamber) as Chamber;
+  require(CHAMBERS.has(chamber), "camera non valida");
+  const sourceId = parseText(row.source_id);
+  require(sourceId !== null, "source_id mancante");
+  const fullName = parseText(row.full_name);
+  require(fullName !== null, "nome mancante");
+  require(typeof row.is_governo === "boolean", "is_governo mancante");
+  require(typeof row.cessato === "boolean", "cessato mancante");
+  return {
+    sourceId,
+    chamber,
+    isGoverno: row.is_governo,
+    governoRole: parseText(row.governo_role),
+    fullName,
+    gruppo: parseText(row.gruppo),
+    gruppoAbbr: parseText(row.gruppo_abbr),
+    coalizione: parseText(row.coalizione),
+    regioneCircoscrizione: parseText(row.regione_circoscrizione),
+    professione: parseText(row.professione),
+    cessato: row.cessato,
+    photoUrl: parseText(row.photo_url),
+    profileUrl: parseText(row.profile_url),
+    governoProfileUrl: parseText(row.governo_profile_url),
+  };
+}
+
+export function parseDichiarazioneRow(row: Record<string, unknown>): RedditiDeclaration & { sourceId: string } {
+  const sourceId = parseText(row.source_id);
+  require(sourceId !== null, "source_id dichiarazione mancante");
+  const declarationYear = parseYear(row.declaration_year, "anno dichiarazione") as DeclarationYear;
+  require((DECLARATION_YEARS as readonly number[]).includes(declarationYear), "anno dichiarazione fuori perimetro");
+  const taxYear = parseYear(row.tax_year, "anno reddito");
+  require(taxYear >= 2000 && taxYear <= declarationYear, "anno reddito incoerente");
+  const officialPageUrl = parseText(row.official_page_url);
+  require(officialPageUrl !== null, "pagina ufficiale mancante");
+  return {
+    sourceId,
+    declarationYear,
+    taxYear,
+    redditoComplessivo: parseMoney(row.reddito_complessivo),
+    redditoImponibile: parseMoney(row.reddito_imponibile),
+    redditoRiferimento: parseMoney(row.reddito_riferimento),
+    impostaLorda: parseMoney(row.imposta_lorda),
+    modello: parseText(row.modello),
+    pdfUrl: parseText(row.pdf_url),
+    officialPageUrl,
+    notes: parseText(row.notes),
+  };
+}
+
+function declarationByYear(member: RedditiMember, year: DeclarationYear): RedditiDeclaration | undefined {
+  return member.declarations.find((d) => d.declarationYear === year);
+}
+
+function incomeForYear(member: RedditiMember, year: DeclarationYear): number | null {
+  return declarationByYear(member, year)?.redditoRiferimento ?? null;
+}
+
+function topEarnersForYear(members: RedditiMember[], year: DeclarationYear, limit = 10): IncomeRankRow[] {
+  const rows: IncomeRankRow[] = [];
+  for (const member of members) {
+    const amount = incomeForYear(member, year);
+    if (amount === null) continue;
+    rows.push({
+      sourceId: member.sourceId,
+      fullName: member.fullName,
+      amount,
+      chamber: member.chamber,
+      gruppo: member.gruppoAbbr ?? member.gruppo,
+    });
+  }
+  return rows.sort((a, b) => b.amount - a.amount || a.fullName.localeCompare(b.fullName, "it")).slice(0, limit);
+}
+
+function groupStats(members: RedditiMember[], year: DeclarationYear): GroupIncomeStats[] {
+  const byGroup = new Map<string, number[]>();
+  for (const member of members) {
+    const income = incomeForYear(member, year);
+    if (income === null) continue;
+    const label = member.gruppo ?? "Senza gruppo";
+    const bucket = byGroup.get(label) ?? [];
+    bucket.push(income);
+    byGroup.set(label, bucket);
+  }
+  return [...byGroup.entries()]
+    .map(([gruppo, incomes]) => ({
+      gruppo,
+      count: incomes.length,
+      median: median(incomes),
+      average: average(incomes),
+    }))
+    .filter((row) => row.count >= 3)
+    .sort((a, b) => (b.median ?? 0) - (a.median ?? 0) || a.gruppo.localeCompare(b.gruppo, "it"));
+}
+
+function chamberStats(members: RedditiMember[], year: DeclarationYear): ChamberIncomeStats[] {
+  const order: Chamber[] = ["camera", "senato", "governo"];
+  return order.map((chamber) => {
+    const incomes = members
+      .filter((m) => m.chamber === chamber)
+      .map((m) => incomeForYear(m, year))
+      .filter((v): v is number => v !== null);
+    return { chamber, count: incomes.length, median: median(incomes), average: average(incomes) };
+  });
+}
+
+function yearKpis(members: RedditiMember[]): YearKpi[] {
+  return DECLARATION_YEARS.map((declarationYear) => {
+    const incomes: number[] = [];
+    let people = 0;
+    for (const member of members) {
+      const income = incomeForYear(member, declarationYear);
+      if (income === null) continue;
+      people += 1;
+      incomes.push(income);
+    }
+    const declarations = members.reduce(
+      (count, member) => count + (declarationByYear(member, declarationYear) ? 1 : 0),
+      0,
+    );
+    return {
+      declarationYear,
+      declarations,
+      people,
+      median: median(incomes),
+      average: average(incomes),
+    };
+  });
+}
+
+function buildGoverno(members: RedditiMember[]): GovernoRow[] {
+  const roleWeight = (role: string) => {
+    const r = role.toLowerCase();
+    if (r.includes("presidente del consiglio")) return 0;
+    if (r.includes("vicepresidente")) return 1;
+    if (r.startsWith("ministro")) return 2;
+    if (r.includes("sottosegretario")) return 3;
+    return 4;
+  };
+  return members
+  .filter((m) => m.isGoverno)
+  .map((member) => ({
+      sourceId: member.sourceId,
+      fullName: member.fullName,
+      role: member.governoRole ?? "Membro del Governo",
+      income2025: incomeForYear(member, 2025),
+      income2026: incomeForYear(member, 2026),
+    }))
+    .sort((a, b) => roleWeight(a.role) - roleWeight(b.role) || a.fullName.localeCompare(b.fullName, "it"));
+}
+
+function buildYoy(members: RedditiMember[]): YoyVariation[] {
+  const rows: YoyVariation[] = [];
+  for (const member of members) {
+    const from = incomeForYear(member, 2025);
+    const to = incomeForYear(member, 2026);
+    if (from === null || to === null) continue;
+    const delta = to - from;
+    const deltaPct = from === 0 ? null : Math.round((1000 * delta) / from) / 10;
+    rows.push({
+      sourceId: member.sourceId,
+      fullName: member.fullName,
+      chamber: member.chamber,
+      gruppo: member.gruppoAbbr ?? member.gruppo,
+      from,
+      to,
+      delta,
+      deltaPct,
+    });
+  }
+  return rows
+    .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta) || b.delta - a.delta || a.fullName.localeCompare(b.fullName, "it"))
+    .slice(0, 12);
+}
+
+export function buildSnapshot(
+  parlamentariRows: Record<string, unknown>[],
+  dichiarazioniRows: Record<string, unknown>[],
+): ParlamentariRedditiSnapshot {
+  require(parlamentariRows.length > 0 && parlamentariRows.length <= 800, "elenco parlamentari fuori perimetro");
+  require(dichiarazioniRows.length > 0 && dichiarazioniRows.length <= 5000, "elenco dichiarazioni fuori perimetro");
+
+  const baseMembers = parlamentariRows.map((row) => parseParlamentareRow(row));
+  const byId = new Map<string, RedditiMember>();
+  for (const member of baseMembers) {
+    require(!byId.has(member.sourceId), "parlamentare duplicato");
+    byId.set(member.sourceId, { ...member, declarations: [] });
+  }
+
+  for (const row of dichiarazioniRows) {
+    const parsed = parseDichiarazioneRow(row);
+    const member = byId.get(parsed.sourceId);
+    require(member !== undefined, "dichiarazione senza parlamentare");
+    require(
+      !member.declarations.some((d) => d.declarationYear === parsed.declarationYear),
+      "dichiarazione doppia per anno",
+    );
+    member.declarations.push({
+      declarationYear: parsed.declarationYear,
+      taxYear: parsed.taxYear,
+      redditoComplessivo: parsed.redditoComplessivo,
+      redditoImponibile: parsed.redditoImponibile,
+      redditoRiferimento: parsed.redditoRiferimento,
+      impostaLorda: parsed.impostaLorda,
+      modello: parsed.modello,
+      pdfUrl: parsed.pdfUrl,
+      officialPageUrl: parsed.officialPageUrl,
+      notes: parsed.notes,
+    });
+  }
+
+  const members = [...byId.values()].map((member) => ({
+    ...member,
+    declarations: [...member.declarations].sort((a, b) => a.declarationYear - b.declarationYear),
+  }));
+
+  const gruppi = [...new Set(members.map((m) => m.gruppo).filter((g): g is string => g !== null))].sort((a, b) =>
+    a.localeCompare(b, "it"),
+  );
+
+  const groupByYear = Object.fromEntries(
+    DECLARATION_YEARS.map((year) => [year, groupStats(members, year)]),
+  ) as Record<DeclarationYear, GroupIncomeStats[]>;
+
+  const chamberByYear = Object.fromEntries(
+    DECLARATION_YEARS.map((year) => [year, chamberStats(members, year)]),
+  ) as Record<DeclarationYear, ChamberIncomeStats[]>;
+
+  return {
+    totals: {
+      parlamentari: members.length,
+      dichiarazioni: dichiarazioniRows.length,
+      governo: members.filter((m) => m.isGoverno).length,
+    },
+    yearKpis: yearKpis(members),
+    members,
+    topEarners: {
+      "2025": topEarnersForYear(members, 2025),
+      "2026": topEarnersForYear(members, 2026),
+    },
+    governo: buildGoverno(members),
+    groupByYear,
+    chamberByYear,
+    yoyVariations: buildYoy(members),
+    gruppi,
+  };
+}
+
+export function officialProfileUrl(member: RedditiMember): string | null {
+  return member.governoProfileUrl ?? member.profileUrl;
+}

@@ -181,6 +181,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     children: [
       { href: "/istituzioni", label: "Panoramica" },
       { href: "/parlamento", label: "Parlamento" },
+      { href: "/parlamentari", label: "Redditi dichiarati" },
       { href: "/parlamento/indennita", label: "Indennità e salari" },
       { href: "/parlamento/emendamenti", label: "Emendamenti alla manovra 2027" },
       { href: "/documenti", label: "Documenti declassificati" },
@@ -317,6 +318,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/studi/leggi-alla-prova", label: "Le leggi alla prova dei numeri", group: "Leggi e istituzioni" },
       { href: "/studi/dvns-law", label: "DVNS Law", group: "Leggi e istituzioni" },
       { href: "/studi/presenze-camera", label: "Presenze al voto alla Camera", group: "Leggi e istituzioni" },
+      { href: "/studi/redditi-parlamentari", label: "Redditi dei parlamentari", group: "Leggi e istituzioni" },
       { href: "/studi/costo-magistratura", label: "Costo della magistratura", group: "Leggi e istituzioni" },
       { href: "/studi/rendite-inefficienze", label: "Rendite e inefficienze", group: "Altri paper" },
       { href: "/studi/2026-08", label: "Agosto 2026: Imprese e territori", group: "Il mese dei soldi pubblici" },

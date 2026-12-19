@@ -361,7 +361,8 @@ try {
       for (const group of FOOTER_SITEMAP_GROUPS) for (const link of group.links) {
         assert.ok(directoryHrefs.includes(link.href), `Mappa del sito incompleta: ${link.href}`);
       }
-      const headings = await page.$$eval('#analisi h2', (nodes) => nodes.map((node) => node.textContent.trim()));
+      assert.deepEqual(await page.$$eval('#analisi h2', (nodes) => nodes.map((node) => node.innerText.trim())), ['Analisi per tema']);
+      const headings = await page.$$eval('#analisi summary h3', (nodes) => nodes.map((node) => node.innerText.trim()));
       assert.equal(headings.length, 5);
       assert.ok(headings.every((title) => !/^0?\d[ /]/.test(title)), 'Titoli senza numerazione decorativa');
       assert.equal(await page.$eval('#esplora', (node) => Boolean(document.querySelector('#controlli-analisi').compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)), true);

@@ -276,6 +276,14 @@ try {
       } else {
         assert.ok(await page.$eval(first, (link) => link.parentElement.scrollWidth <= link.parentElement.clientWidth),
           'Tutte le sezioni devono essere visibili senza scorrere la barra');
+        const activeIcon = `${sections} a[aria-current] svg`;
+        const selectedColors = () => page.$eval(activeIcon, (icon) => {
+          const { color, backgroundColor } = getComputedStyle(icon);
+          return [color, backgroundColor];
+        });
+        const restingColors = await selectedColors();
+        await page.hover(activeIcon);
+        assert.deepEqual(await selectedColors(), restingColors, 'Il passaggio del mouse mantiene il contrasto della sezione attiva');
       }
       assert.equal(await page.$('.site-header .home-header-links'), null, 'In home la barra delle sezioni sostituisce i link dell\'header');
       assert.equal(await page.$('.desktop-sidebar'), null);

@@ -35,13 +35,13 @@
 .list strong { font-weight: 600; letter-spacing: -.02em; }
 .list li:first-child a {
   display: grid;
-  grid-template-columns: 52% 1fr;
+  grid-template-columns: 40% 1fr;
   gap: 24px;
   padding: 0;
   font-size: var(--text-4xl);
   line-height: 1.18;
 }
-.list img { width: 100%; height: auto; }
+.list img { width: min(100%, 260px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; justify-self: center; }
 .summary {
   display: block;
   margin-top: 12px;
@@ -52,6 +52,7 @@
 .studies a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
 
 @media (max-width: 1040px) {
+  .list img { max-width: 200px; }
   .list { grid-template-columns: 1.15fr 1fr; }
   .list li:first-child a { grid-template-columns: 1fr; gap: 12px; font-size: var(--text-2xl); }
   .list a { font-size: var(--text-lg); }

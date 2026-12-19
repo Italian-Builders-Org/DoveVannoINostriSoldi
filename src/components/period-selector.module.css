@@ -173,8 +173,7 @@
   .older > button { transition-duration: 0ms; }
 }
 
-/* Home: one quiet row. The label says what the numbers are, and the selected
-   year is underlined like the current section instead of a filled block. */
+/* Home: keep the active year and its focus ring circular. */
 .circles .years, .circles .yearList { gap: clamp(6px, 1vw, 14px); }
 .circles .years { width: auto; }
 .circles .yearList, .circles .older { border: 0; }
@@ -186,7 +185,7 @@
   min-width: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
+  border-radius: 50%;
   font-size: var(--text-sm);
 }
 .circles .yearList > a:focus-visible { outline-offset: -3px; }
@@ -195,10 +194,4 @@
   .wrapper.circles { flex-direction: row; align-items: center; gap: var(--space-2); }
   .circles .years { width: auto; }
   .circles .yearList, .circles .yearList > a { flex: none; }
-}
-.circles .yearList > a[aria-current="page"],
-.circles .older > button[aria-current="true"] {
-  color: var(--color-accent-700);
-  background: transparent;
-  box-shadow: inset 0 -2px 0 currentColor;
 }

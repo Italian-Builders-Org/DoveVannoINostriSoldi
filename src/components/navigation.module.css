@@ -32,8 +32,7 @@
   width: 34px;
   height: 34px;
   padding: 7px;
-  background: var(--color-surface);
-  border-radius: 0;
+  border-radius: 50%;
 }
 
 .sections :is(a, button) {
@@ -41,7 +40,7 @@
 }
 
 @media (hover: hover) {
-  .sections :is(a, button):not([aria-disabled="true"]):hover svg {
+  .sections :is(a, button):not([aria-current], [aria-disabled="true"]):hover svg {
     background: var(--color-neutral-300);
   }
 }
@@ -137,7 +136,7 @@
     font-size: var(--text-md);
     font-weight: 600;
   }
-  .all svg { order: 1; width: 22px; height: 22px; padding: 3px; }
+  .all svg { order: 1; width: 22px; height: 22px; padding: 3px; background: var(--color-surface); }
 }
 
 @media (width < 390px) {

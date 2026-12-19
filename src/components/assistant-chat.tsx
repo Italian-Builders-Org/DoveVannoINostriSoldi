@@ -23,10 +23,10 @@ import { useAssistantVoice } from "@/components/use-assistant-voice";
 import styles from "@/app/assistente/assistant.module.css";
 
 const EXAMPLES = [
-  { label: "Pagamenti dei Comuni", source: "SIOPE", detail: "Pagamenti di cassa dei Comuni", command: "pagamenti", icon: "coins", prompt: "Quanto hanno speso i Comuni nel 2025?" },
+  { label: "Pagamenti dei Comuni", source: "SIOPE", detail: "Pagamenti di cassa dei Comuni", command: "pagamenti", icon: "coins", prompt: "Quanto hanno speso i Comuni in Lombardia nel 2025?" },
   { label: "Redditi dichiarati", source: "MEF", detail: "Dichiarazioni dei redditi IRPEF", command: "redditi", icon: "receipt", prompt: "Qual è l’imposta netta dichiarata in Calabria nel 2024?" },
-  { label: "Bilancio dello Stato", source: "RGS", detail: "Pagamenti delle amministrazioni centrali", command: "stato", icon: "building", prompt: "Quanto ha speso lo Stato nel 2025?" },
-  { label: "Confronta due anni", source: "SIOPE", detail: "Variazione tra annualità complete", command: "confronta", icon: "chart-line", prompt: "Come sono cambiati i pagamenti dei Comuni tra il 2024 e il 2025?" },
+  { label: "Comuni di una regione", source: "SIOPE", detail: "Totale e Comuni principali", command: "regione", icon: "building", prompt: "Quanto hanno speso i Comuni in Campania nel 2024?" },
+  { label: "Confronta due anni", source: "SIOPE", detail: "Variazione tra annualità complete", command: "confronta", icon: "chart-line", prompt: "Come sono cambiati i pagamenti dei Comuni in Calabria tra il 2024 e il 2025?" },
 ] as const;
 const MAX_TURNS = 12;
 /** Safety net only: the server owns the budget (AI_REQUEST_TIMEOUT_MS = 80 s per turn); this leaves room for the refund and release calls. */

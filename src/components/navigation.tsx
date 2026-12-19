@@ -23,6 +23,12 @@ import {
 import { NEWSLETTER_URL, REPO_URL } from "@/lib/site";
 import styles from "./navigation.module.css";
 
+const MOBILE_SECTION_LABELS: Readonly<Record<string, string>> = {
+  "/economia": "Economia",
+  "/coesione": "Fondi",
+  "/controlli": "Controlli",
+};
+
 const QUICK_SECTIONS = PRIMARY_NAV.filter(({ href }) =>
   ["/", "/spese", "/economia", "/territori", "/coesione", "/istituzioni", "/controlli", "/fonti", "/studi"].includes(href)
 );
@@ -202,33 +208,21 @@ function NavigationLinks({ pathname, currentSearch, id, onNavigate }:
  * opens the one full menu: there is no second, shorter list of sections.
  */
 function QuickSections({ onOpenAll }: Readonly<{ onOpenAll: (event: { detail: number }) => void }>) {
-  const linksRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const rail = linksRef.current;
-    if (!rail) return;
-    const keepFocusedLinkVisible = (event: FocusEvent) => {
-      const target = event.target;
-      if (!(target instanceof HTMLAnchorElement) || target.parentElement !== rail) return;
-      // scroll-snap on the rail can keep scrollLeft at 0 while a long label still overflows.
-      const snapType = rail.style.scrollSnapType;
-      rail.style.scrollSnapType = "none";
-      target.scrollIntoView({ block: "nearest", inline: "nearest" });
-      requestAnimationFrame(() => {
-        rail.style.scrollSnapType = snapType;
-      });
-    };
-    rail.addEventListener("focusin", keepFocusedLinkVisible);
-    return () => rail.removeEventListener("focusin", keepFocusedLinkVisible);
-  }, []);
   return (
     <div className={styles.sections}>
       <nav className={`shell ${styles.bar}`} aria-label="Accesso rapido alle sezioni">
-        {/* Labels have different widths: scroll-snap can clip a focused link; bring it fully into view. */}
-        <div ref={linksRef} className={styles.links}>
+        <div className={styles.links} onFocus={(event) => {
+          event.target.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }}>
           {QUICK_SECTIONS.map(({ href, icon, label }) => (
             <IntentLink key={href} href={href} aria-current={href === "/" ? "page" : undefined}>
               <Icon name={NAV_ICONS[icon]} size={18} />
-              {label}
+              {MOBILE_SECTION_LABELS[href] ? (
+                <>
+                  <span className={styles.fullLabel}>{label}</span>
+                  <span className={styles.shortLabel}>{MOBILE_SECTION_LABELS[href]}</span>
+                </>
+              ) : label}
             </IntentLink>
           ))}
         </div>
@@ -341,6 +335,7 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
               className="header-action header-action-icon header-action-newsletter"
               aria-label="Iscriviti alla newsletter (nuova scheda)" title="Iscriviti alla newsletter">
               <Icon name="mail" size={20} />
+              <span>Newsletter</span>
             </a>
             <ThemeToggle />
             <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="header-action header-action-icon header-action-repo" aria-label="Codice su GitHub (nuova scheda)" title="Codice su GitHub (nuova scheda)">

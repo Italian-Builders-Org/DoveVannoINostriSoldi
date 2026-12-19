@@ -95,6 +95,11 @@ export default function AppaltiPage() {
           <span className="stat-note">dopo i controlli di unicità sul 2025</span>
         </div>
         <div>
+          <span className="stat-label">Copertura CIG</span>
+          <span className="stat-value">12/12</span>
+          <span className="stat-note">file mensili presenti nello snapshot</span>
+        </div>
+        <div>
           <span className="stat-label">Affidamento diretto · CIG osservati</span>
           <span className="stat-value">{share(directAward.records, totalCigs)}</span>
           <span className="stat-note">{integer(directAward.records)} su {integer(totalCigs)} CIG · quota sul numero di CIG</span>
@@ -105,11 +110,6 @@ export default function AppaltiPage() {
           <span className="stat-note">
             quota sul valore dichiarato dei lotti
           </span>
-        </div>
-        <div>
-          <span className="stat-label">Copertura CIG</span>
-          <span className="stat-value">12/12</span>
-          <span className="stat-note">file mensili presenti nello snapshot</span>
         </div>
       </section>
 
@@ -123,7 +123,7 @@ export default function AppaltiPage() {
                 totalCigs,
               )} dei CIG e {amountShare(
                 featuredProcedureEntries.reduce((sum, row) => sum + row.amountEuroCents, 0),
-              )} del valore dichiarato (importo_lotto &gt; 0). Per ogni riga vedi conteggio e euro.
+              )} del valore dichiarato (importo_lotto &gt; 0). La lunghezza delle barre indica la quota sul numero di CIG.
             </p>
           </div>
           <span className="tag tag-neutral">CIG e somma importo_lotto · 2025</span>

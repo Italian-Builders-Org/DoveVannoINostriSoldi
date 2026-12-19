@@ -21,7 +21,11 @@ export function PublicDebtHistoryChart({ data }: { data: Point[] }) {
           <XAxis dataKey="label" axisLine={false} tickLine={false} padding={{ left: 8, right: 16 }} tick={{ fill: "var(--color-neutral-600)", fontSize: 12 }} />
           <YAxis domain={[(min: number) => Math.floor(min / STEP) * STEP, (max: number) => Math.ceil(max / STEP) * STEP]} tickCount={5} tickFormatter={(value) => debtAxisLabel(Number(value))} width={72} axisLine={false} tickLine={false} tick={{ fill: "var(--color-neutral-600)", fontSize: 12 }} />
           <Tooltip isAnimationActive={false} formatter={(value) => [exact.format(Number(value)), "Debito"]} labelFormatter={(label) => String(label)} />
-          <Line type="monotone" dataKey="euro" stroke="var(--chart-primary)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
+          <Line type="monotone" dataKey="euro" stroke="var(--chart-primary)" strokeWidth={2}
+            dot={({ index, cx, cy }) => index === points.length - 1
+              ? <circle key={index} cx={cx} cy={cy} r={4} fill="var(--chart-primary)" />
+              : <g key={index} />}
+            activeDot={{ r: 4 }} isAnimationActive={false} />
         </LineChart>
       </ResponsiveContainer>
     </div>

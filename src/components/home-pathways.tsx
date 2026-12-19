@@ -28,7 +28,7 @@ function Topic({ id, title, style, children }: Readonly<{
   return (
     <section id={id} className={styles.topic} style={style} aria-labelledby={heading}>
       <details>
-        <summary><h2 id={heading}>{title}</h2></summary>
+        <summary><h3 id={heading}>{title}</h3></summary>
         <div className={styles.feature}>{children}</div>
       </details>
     </section>
@@ -42,6 +42,7 @@ export function HomePathways({ funnel, siope, children }: Readonly<{
 }>) {
   return (
     <div id="analisi" className={styles.pathways}>
+      <h2>Analisi per tema</h2>
       <Topic id="spesa-pubblica" title="Spesa pubblica" style={sectionHue("money")}>
         <div className={styles.copy}>
           <p>La spesa delle amministrazioni pubbliche per sanità, istruzione, pensioni e altri servizi.</p>

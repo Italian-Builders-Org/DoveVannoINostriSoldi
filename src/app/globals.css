@@ -236,6 +236,7 @@ main.shell {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.assistant-composer { border-radius: 28px; }
 .header-search input {
   padding-inline: 44px 16px;
   border: 0;
@@ -1469,6 +1470,11 @@ body:has([data-home-editorial]) .site-footer { margin-top: 0; border-top: 0; }
 #contenuto-principale { flex: 1 0 auto; }
 .mobile-menu-trigger { display: inline-flex; background: transparent; }
 .site-header :is(.navigation-button, .theme-toggle, .header-action-icon) { border-radius: 50%; }
+.header-action-newsletter span { display: none; }
+@media (min-width: 1280px) {
+  .site-header .header-actions .header-action-newsletter { display: inline-flex; align-items: center; gap: 8px; width: auto; padding-inline: 12px; border-radius: 24px; }
+  .header-action-newsletter span { display: inline; }
+}
 .home-header-links { display: flex; align-items: center; flex: none; gap: 28px; margin-left: auto; margin-right: 14px; }
 .home-header-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text); font-size: var(--text-md); font-weight: 500; }
 @media (max-width: 1099px) { .home-header-links { display: none; } }

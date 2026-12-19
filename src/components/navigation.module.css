@@ -73,6 +73,7 @@
   cursor: pointer;
 }
 
+.shortLabel,
 .all {
   display: none;
 }
@@ -91,26 +92,26 @@
 
 @media (width < 680px) {
   .sections .bar {
-    --visible-sections: 4;
     padding-inline: 0;
     border-bottom: 1px solid var(--color-divider);
   }
   .links {
-    gap: 8px;
+    --columns: 3;
+    gap: 0;
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    /* No snap: with labels of different widths, a mandatory snap pulled a focused link back out of view. */
+    scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
   .links a {
     position: relative;
-    /* Sized to the label on one line: a fixed quarter width broke "Economia e società" over two lines. */
-    flex: none;
+    flex: 0 0 calc(100% / var(--columns));
+    scroll-snap-align: start;
     min-height: 48px;
-    padding-inline: 10px;
-    white-space: nowrap;
     justify-content: center;
   }
+  /* Keyboard focus must be able to scroll a link past the current snap point. */
+  .links:has(:focus-visible) { scroll-snap-type: none; }
   .links a svg { display: none; }
   .links a[aria-current] {
     color: var(--color-accent-700);
@@ -141,24 +142,13 @@
     position: relative;
     background: var(--color-raised);
   }
-  /* The last visible label fades under "Tutte" instead of being cut against it. */
-  .bar .all::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    right: 100%;
-    width: 28px;
-    background: linear-gradient(to right, transparent, var(--color-raised));
-    pointer-events: none;
+  .fullLabel { display: none; }
+  .shortLabel { display: inline; }
+  @media (min-width: 440px) {
+    .links { --columns: 4; }
+  }
+  @media (min-width: 540px) {
+    .links { --columns: 5; }
   }
   .all svg { order: 1; width: 22px; height: 22px; padding: 3px; background: var(--color-surface); }
-}
-
-@media (width < 390px) {
-  .sections .bar { --visible-sections: 3; }
-}
-
-@media (480px <= width < 680px) {
-  .sections .bar { --visible-sections: 5; }
 }

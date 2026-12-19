@@ -94,6 +94,11 @@
   gap: var(--space-3);
 }
 
+.status {
+  font-size: var(--text-sm);
+  color: var(--color-neutral-700);
+}
+
 .feature h3 {
   font-size: var(--text-2xl);
 }

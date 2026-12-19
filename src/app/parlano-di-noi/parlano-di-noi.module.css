@@ -10,7 +10,7 @@
   border-top: 1px solid var(--color-neutral-300);
   overflow-wrap: anywhere;
 }
-.preview { grid-row: 1 / 5; width: clamp(96px, 10vw, 136px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+.preview { grid-row: 1 / 5; width: clamp(96px, 10vw, 136px); height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
 .source { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
 .source strong { color: var(--color-accent-700); font-size: var(--text-md); }
 .source time, .footer { color: var(--color-neutral-600); font-size: var(--text-sm); }
@@ -31,7 +31,7 @@
 }
 @media (max-width: 620px) {
   .entry { padding-block: 16px; column-gap: 12px; }
-  .preview { grid-row: 1; width: 56px; }
+  .preview { grid-row: 1; width: 80px; }
   .source { align-self: center; display: grid; }
   .title, .summary, .footer { grid-column: 1 / -1; }
 }

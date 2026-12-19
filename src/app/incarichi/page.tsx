@@ -42,14 +42,6 @@ const maxAssignments = Math.max(
 export default function IncarichiPage() {
   return (
     <main className={`shell page ${styles.overview}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/enti">Enti e società</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Incarichi pubblici</span>
-      </nav>
-
       <div className="page-intro">
         <h1>Incarichi pubblici</h1>
         <p>

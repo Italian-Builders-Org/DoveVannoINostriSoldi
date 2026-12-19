@@ -165,12 +165,7 @@ export default async function ControlsPage({ searchParams }: PageProps) {
         <p className="eyebrow">Relazioni ufficiali di controllo</p>
         <h1>Cosa vale la pena controllare</h1>
         <p>
-          Numeri presi da relazioni ufficiali, rivisti il {longDate(`${auditReviewedAt}T00:00:00Z`)}.
-          Ogni numero dice una cosa precisa e mostra anche i suoi limiti.
-        </p>
-        <p>
-          Leggi la{" "}
-          <Link href="/controlli/sintesi">Sintesi</Link>.
+          Dati rivisti il {longDate(`${auditReviewedAt}T00:00:00Z`)} · <Link href="/controlli/sintesi">Sintesi</Link>
         </p>
       </div>
 
@@ -192,18 +187,21 @@ export default async function ControlsPage({ searchParams }: PageProps) {
       </nav>
       </div>
 
-      <nav className="page-index" aria-labelledby="page-index-title">
-        <h2 id="page-index-title">In questa pagina</h2>
-        <ul>
-          {pageSections.map((section) => (
-            <li key={section.id}>
-              <a href={`#${section.id}`}>{section.label}</a>
-            </li>
-          ))}
-        </ul>
+      <nav aria-labelledby="page-index-title">
+        <details className="data-details">
+          <summary id="page-index-title">In questa pagina</summary>
+          <div className="page-index">
+            <ul>
+              {pageSections.map((section) => (
+                <li key={section.id}>
+                  <a href={`#${section.id}`}>{section.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </details>
       </nav>
 
-      <p>Un segnale indica cosa approfondire; non dimostra da solo spreco o responsabilità.</p>
       <details className="data-details">
         <summary>Come leggere i segnali</summary>
       <section
@@ -268,10 +266,7 @@ export default async function ControlsPage({ searchParams }: PageProps) {
       <section className={styles.signalSection} aria-labelledby="official-signals-title">
         <header className={styles.sectionIntro}>
           <h2 id="official-signals-title">Segnali da relazioni ufficiali</h2>
-          <p>
-            Cifre pubblicate da autorità di controllo. Ogni scheda indica ambito, stato del dato e
-            limiti di lettura.
-          </p>
+          <p>Un segnale indica cosa approfondire; non dimostra da solo spreco o responsabilità.</p>
         </header>
         {signals.length === 0 ? (
           <p className={styles.note}>
@@ -281,7 +276,7 @@ export default async function ControlsPage({ searchParams }: PageProps) {
 
         <div className={styles.signals}>
           {signals.map((signal) => (
-            <article className="panel" key={signal.id} data-tone={signal.tone}>
+            <article className="panel" key={signal.id} data-tone={signal.tone} data-unit={signal.unit}>
               <p className={styles.signalMeta}>
                 <span>{signal.area} · {referencePeriod(signal.referenceDate)}</span>
                 <span className={styles.signalTone} data-tone={signal.tone}>

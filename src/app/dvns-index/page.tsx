@@ -315,7 +315,7 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
             <form className={styles.search} action={`${PAGE_PATH}#scheda`} method="get" role="search" aria-label="Cerca il tuo Comune nel DVNS Index">
               <label htmlFor="dvns-index-q">Cerca il tuo Comune</label>
               <div>
-                <input id="dvns-index-q" name="q" type="search" defaultValue={selected ? "" : query} minLength={2} maxLength={60} required autoComplete="off" placeholder="es. Bologna, Gubbio, Rivello" />
+                <input id="dvns-index-q" name="q" type="search" defaultValue={selected ? "" : query} minLength={2} maxLength={60} required autoComplete="off" placeholder="Punteggio del Comune, es. Bologna" />
                 <button type="submit" aria-label="Vedi il punteggio"><Icon name="search" size={22} /></button>
               </div>
             </form>
@@ -330,14 +330,14 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
             </p>
           </div>
           <div className={styles.heroChart}>
+            <p className={styles.chartNote}>
+              Ogni punto è un gruppo di circa {perDot} Comuni con punteggio simile.
+            </p>
             <DotDistribution
               columns={derived.dotColumns}
               highlight={selected?.status === "ranked" ? locateDot(data.dots, selected.istat) : null}
               highlightLabel={selected ? displayMunicipalityName(selected.name) : ""}
             />
-            <p className={styles.chartNote}>
-              Ogni punto è un gruppo di circa {perDot} Comuni con punteggio simile.
-            </p>
           </div>
         </div>
       </section>

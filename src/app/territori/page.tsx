@@ -298,15 +298,14 @@ export default async function TerritoriesPage({
     0,
   );
   return (
-    <main className="shell page">
+    <main className={`shell page ${styles.page}`}>
       <div className={styles.intro}>
         <div className="page-intro">
           <p className="eyebrow">SIOPE · Pagamenti di cassa dei Comuni</p>
           <h1>Pagamenti dei Comuni per territorio</h1>
           <p>
-            Pagamenti di cassa dei Comuni con sede nella regione, {siopePeriod(data.year, data.latestMonth, isPartialYear)}{" "}
-            Per la griglia ufficiale ISTAT 1 km² del Censimento 2021 vedi{" "}
-            <Link href="/territori/griglia">la griglia da 1 km²</Link>.
+            Per sede del Comune · {denominatorCoverage}<br />
+            <strong>{siopePeriod(data.year, data.latestMonth, isPartialYear)}</strong>
           </p>
         </div>
         <PeriodSelector activeYear={year} years={availableSiopeYears} pathname="/territori" query={{ misura: metric }} />
@@ -325,7 +324,7 @@ export default async function TerritoriesPage({
         ))}
       </nav>
 
-      <dl className="stat-strip stat-overview" aria-label={`Sintesi ${METRIC_LABELS[metric].toLocaleLowerCase("it-IT")}`}>
+      <dl className="stat-strip stat-strip-2 stat-overview" aria-label={`Sintesi ${METRIC_LABELS[metric].toLocaleLowerCase("it-IT")}`}>
         <div>
           <dt>{nationalMetricLabel}</dt>
           <dd>{formatMetric(nationalMetric)}</dd>
@@ -335,16 +334,6 @@ export default async function TerritoriesPage({
           <dt>Mediana regionale</dt>
           <dd>{formatMetric(regionalMedian)}</dd>
           <small className="stat-note">Metà delle regioni è sopra, metà sotto</small>
-        </div>
-        <div>
-          <dt>Copertura</dt>
-          <dd>{denominatorCoverage}</dd>
-          <small className="stat-note">Dati disponibili per questa misura</small>
-        </div>
-        <div>
-          <dt>Periodo osservato</dt>
-          <dd>Gennaio-{monthLabel}</dd>
-          <small className="stat-note">{isPartialYear ? "Anno ancora parziale" : "Anno completo"}</small>
         </div>
       </dl>
 
@@ -459,6 +448,19 @@ export default async function TerritoriesPage({
         </section>}
       />
 
+      <dl className="stat-strip stat-strip-2 stat-overview" aria-label="Copertura e periodo">
+        <div>
+          <dt>Copertura</dt>
+          <dd>{denominatorCoverage}</dd>
+          <small className="stat-note">Dati disponibili per questa misura</small>
+        </div>
+        <div>
+          <dt>Periodo osservato</dt>
+          <dd>Gennaio-{monthLabel}</dd>
+          <small className="stat-note">{isPartialYear ? "Anno ancora parziale" : "Anno completo"}</small>
+        </div>
+      </dl>
+      <p><Link href="/territori/griglia">Griglia ISTAT da 1 km²</Link> · Censimento 2021</p>
       <RegionCrestAttribution />
 
       <details className={`panel ${styles.methodDetails}`}>

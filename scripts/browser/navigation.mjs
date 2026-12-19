@@ -196,11 +196,17 @@ try {
         if (width > 350) {
           const newsletter = await page.$eval('.header-action-newsletter', (link) => {
             const { width, height } = link.getBoundingClientRect();
-            return { width, height, label: link.getAttribute('aria-label'), border: getComputedStyle(link).borderWidth };
+            return { width, height, text: link.innerText.trim(), label: link.getAttribute('aria-label'), border: getComputedStyle(link).borderWidth };
           });
           assert.match(newsletter.label, /newsletter/i);
           assert.equal(newsletter.border, '0px', 'Busta newsletter senza riquadro');
-          assert.equal(newsletter.width, 44, 'La busta occupa lo spazio di una sola icona');
+          if (width >= 1280) {
+            assert.equal(newsletter.text, 'Newsletter');
+            assert.ok(newsletter.width > 44);
+          } else {
+            assert.equal(newsletter.text, '');
+            assert.equal(newsletter.width, 44, 'La busta occupa lo spazio di una sola icona');
+          }
           assert.ok(newsletter.height >= 44);
         }
         await assertFits(page);
@@ -261,6 +267,11 @@ try {
       const paths = ['/', '/spese', '/economia', '/territori', '/coesione', '/istituzioni', '/controlli', '/fonti', '/studi'];
       assert.deepEqual(await page.$$eval(`${sections} a`, (links) => links.map((a) => a.pathname)), paths);
       const first = `${sections} a:first-child`;
+      if (width > 680) {
+        const rows = await page.$$eval('[data-home-editorial] > header figure li', (items) => items.map((item) => item.innerText));
+        assert.equal(rows.length, 5);
+        assert.ok(rows.every((row) => row.includes('%') && row.includes('mld €')));
+      }
       if (width < 680) {
         await page.focus(first);
         for (const path of paths.slice(1)) {
@@ -425,6 +436,8 @@ try {
     label: 'Incarichi al primo pixel sopra il layout mobile', pathname: '/incarichi', width: 621, suite: 'navigation',
     validate: async (page) => {
       await assertFits(page);
+      assert.equal(await page.$$eval('nav[aria-label="Percorso della pagina"]', (nodes) => nodes.length), 1);
+      assert.equal(await page.$eval('nav[aria-label="Pagine in Cosa controllare"] select', (picker) => picker.value), '/incarichi');
       const starts = await page.$$eval('section[aria-labelledby="trend-title"] figure span[aria-hidden="true"]',
         (tracks) => tracks.map((track) => track.getBoundingClientRect().left));
       assert.ok(starts.length >= 2 && new Set(starts).size === 1, 'Esterni e dipendenti sulla stessa scala');

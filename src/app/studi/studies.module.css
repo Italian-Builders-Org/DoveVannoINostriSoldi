@@ -46,6 +46,8 @@
 @media (min-width: 720px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1080px) { .grid[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* A card is one link: the title link stretches over it, so the whole surface is a target. */
+.themes a { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--color-neutral-400); }
+.preview { width: 100%; height: auto; }
 .entry {
   position: relative;
   display: flex;

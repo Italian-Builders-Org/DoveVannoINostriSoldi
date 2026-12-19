@@ -5,6 +5,11 @@
   align-items: stretch;
 }
 
+@media (min-width: 1000px) {
+  .signals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .signals article[data-unit="percent"] + article:not([data-unit="percent"]) { grid-column-start: 1; }
+}
+
 .signalSection,
 .derivedSection,
 .relatedSection,

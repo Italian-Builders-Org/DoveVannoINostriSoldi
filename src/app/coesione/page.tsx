@@ -171,7 +171,7 @@ export default function CohesionPage() {
 
       <section className={styles.tracePanel}>
         <div>
-          <span>Asili · PNRR</span>
+          <span>Approfondimento · Asili PNRR</span>
           <h2>Dai fondi per gli asili alle gare</h2>
           <p>
             {integer(pnrrChildcareMeta.coverage.uniqueProjects)} codici progetto (CUP) per asili e prima infanzia,

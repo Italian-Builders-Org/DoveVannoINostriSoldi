@@ -78,7 +78,6 @@
   align-items: end;
   padding: 5px;
   border: 1px solid var(--assistant-stroke);
-  border-radius: 28px;
   background: var(--assistant-panel);
   box-shadow: var(--shadow-sm);
   transition: border-color 140ms ease;
@@ -142,6 +141,8 @@
   line-height: 1.45;
   transition: transform 140ms var(--ease-out);
 }
+.composerHint button { min-height: 44px; padding: 0 4px; border: 0; background: transparent; font: inherit; color: var(--assistant-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.suggestions svg:last-child { margin-left: auto; }
 .suggestions svg { flex: none; color: var(--assistant-ink); }
 .composerHint { overflow-wrap: anywhere; margin: 14px 0 0; color: var(--assistant-muted); text-align: center; text-wrap: balance; font-size: 12px; }
 .quota { display: block; margin: 16px 0 0; color: var(--assistant-muted); text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -240,7 +241,7 @@
   .stage { padding: 8px 16px 20px; }
   :global(#contenuto-principale) h1.toolbarTitle { font-size: 14px; }
   .suggestions { margin-top: 16px; }
-  .suggestions button { gap: 12px; padding-inline: 12px; }
+  .suggestions button { gap: 8px; padding-inline: 4px; }
   .composerHint { margin-top: 12px; }
   .footer { gap: 2px 14px; padding: 8px 16px 16px; font-size: 12px; }
   .thread { padding-top: 12px; }
@@ -409,7 +410,7 @@
 .aiText li::marker { color: var(--assistant-muted); }
 .aiText h3 { margin: 20px 0 9px; font-size: 17px; font-weight: 600; }
 .aiText code { padding: 1px 4px; border-radius: 4px; background: var(--assistant-surface); font-size: .9em; overflow-wrap: anywhere; }
-.aiText[data-streaming="true"] > :last-child::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 5px; vertical-align: .1em; background: var(--assistant-ink); border-radius: 50%; }
+.aiText[data-streaming="true"] > :last-child::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 3px; vertical-align: -.12em; background: var(--assistant-ink); }
 @media (hover: hover) and (pointer: fine) {
   .messageActions button:hover, .activitySummary:not(:disabled):hover { background: var(--assistant-surface); color: var(--assistant-ink); }
   /* With a mouse the question's tools appear on hover or keyboard focus, so they do not read as
@@ -512,7 +513,7 @@
 .activitySummary time::before { content: "·"; margin-right: 6px; }
 .activitySummary[aria-expanded="true"] .activityChevron { transform: rotate(180deg); }
 .activityBody { display: grid; grid-template-rows: 0fr; opacity: 0; }
-.activityBody[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
+.activityBody[data-open="true"] { margin-bottom: 8px; grid-template-rows: 1fr; opacity: 1; }
 .activityBody > ol { min-height: 0; margin: 0; padding: 0; overflow: hidden; list-style: none; }
 .activityRow { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; padding: 6px 0; overflow-wrap: anywhere; font-size: 13px; }
 .activityRow svg { margin-top: 2px; }

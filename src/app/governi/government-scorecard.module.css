@@ -1649,7 +1649,7 @@
 
   .periodLine {
     margin: 6px 0;
-    font-size: var(--text-2xs);
+    font-size: var(--text-sm);
   }
 
   /* Five 12px labels do not fit one phone row: three then two, the last one
@@ -1676,8 +1676,8 @@
 
 
   .disclaimer {
-    padding: 10px 12px;
-    font-size: var(--text-xs);
+    padding-block: 10px;
+    font-size: var(--text-sm);
   }
 
   .section {

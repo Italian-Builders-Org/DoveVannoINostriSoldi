@@ -433,8 +433,9 @@
 
 @media (max-width: 719px) {
   .hub {
-    gap: var(--space-5);
+    gap: var(--space-3);
   }
+  .italyBand { padding-top: var(--space-3); gap: var(--space-4); }
 
   .italySummaryFacts,
   .readingPanel {

@@ -121,18 +121,20 @@
 }
 
 .titleTrack {
-  grid-row: 1 / span 3;
-  align-self: center;
-  width: 56px;
-  aspect-ratio: 1;
-  border-radius: 50%;
+  width: 100%;
+  height: 6px;
+  grid-row: 2;
+  margin-block: 8px;
   background: var(--chart-data-track);
-  mask-image: radial-gradient(closest-side, transparent 70%, black 73%);
 }
 .titleTrack i {
   display: block;
+  width: var(--quota);
   height: 100%;
   background: var(--chart-data-primary);
+}
+@media (min-width: 621px) {
+  .titleList li { grid-template-columns: minmax(0, 1fr); }
 }
 
 .titleList p {
@@ -299,7 +301,16 @@
   .figures > div { font-size: var(--text-sm); }
   .figures strong { font-size: var(--text-2xl); }
   .titleList li { column-gap: var(--space-3); }
-  .titleTrack { width: 44px; grid-row: 1; }
+  .titleTrack {
+    width: 44px;
+    height: 44px;
+    align-self: center;
+    grid-row: 1;
+    margin: 0;
+    border-radius: 50%;
+    mask-image: radial-gradient(closest-side, transparent 70%, black 73%);
+  }
+  .titleTrack i { width: 100%; mask-image: conic-gradient(black var(--quota), transparent 0); }
   .titleList p, .titleList li > small { grid-column: 1 / -1; }
   .titleHead { flex-direction: column; gap: 2px; }
   .monthList li { grid-template-columns: 62px minmax(0, 1fr) 42px; }

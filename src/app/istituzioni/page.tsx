@@ -54,8 +54,8 @@ const dossiers = [
   {
     href: "/programmi",
     icon: "list",
-    title: "Programmi elettorali 2027",
-    period: "In arrivo · campagne 2027",
+    title: "Programmi elettorali 2027 · In arrivo",
+    period: "Campagne elettorali 2027",
     description:
       "Promesse di campagna confrontate con i numeri ufficiali: catalogo dei programmi, claim strutturati e verifica fail-closed sulle fonti del portale.",
   },

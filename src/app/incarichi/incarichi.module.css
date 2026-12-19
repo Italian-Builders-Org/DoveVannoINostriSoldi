@@ -1,14 +1,3 @@
-.breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-xs);
-  color: var(--color-neutral-600);
-}
-
-.breadcrumb a { color: var(--color-neutral-700); }
-.breadcrumb a:hover { color: var(--color-accent-800); }
-
 .scopeBand {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -46,6 +35,10 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
   align-items: start;
+}
+
+@media (min-width: 1001px) {
+  .latestGrid { column-gap: var(--space-8); }
 }
 
 .latestGrid > h2,

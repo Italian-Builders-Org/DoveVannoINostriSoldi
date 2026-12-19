@@ -188,15 +188,12 @@ export default async function HomePage({
               recentLimit={3}
               label="Anno della spesa pubblica (Eurostat COFOG)"
             />
-            <details className={styles.comparison}>
-              <summary>{previous ? `Confronto con il ${previous.year} e quota sul PIL` : "Quota sul PIL"}</summary>
-              <p>
-                {previous && difference !== undefined && (
-                  <>{difference > 0 ? "+" : ""}{billions(difference)} mld € rispetto al {previous.year}.{" "}</>
-                )}
-                Nel {paYear} la spesa pubblica è pari al {percent(funnel.pa.gdpSharePercent)} del PIL.
-              </p>
-            </details>
+            <p className={styles.comparison}>
+              <strong>{percent(funnel.pa.gdpSharePercent)} del PIL</strong>
+              {previous && difference !== undefined && (
+                <span>· {difference > 0 ? "+" : ""}{billions(difference)} mld € sul {previous.year}</span>
+              )}
+            </p>
             <div className={styles.actions}>
               <Link prefetch={false} href={overview} className={styles.explore}>
                 <Icon name="arrow-right" size={24} /> Esplora la spesa
@@ -213,9 +210,9 @@ export default async function HomePage({
             <label htmlFor="home-assistant-question" className={styles.askLabel}>
               <Icon name="assistant" size={24} />Chiedi ai dati
             </label>
-            <p>L’assistente AI cita le fonti. Hai 10 domande gratuite al giorno.</p>
+            <p>L’assistente AI risponde con i dati pubblici e cita le fonti.</p>
           </div>
-          <form className={styles.askBar} action="/assistente" method="get" role="search" aria-label="Chiedi ai dati con l'assistente">
+          <form className={`assistant-composer ${styles.askBar}`} action="/assistente" method="get" role="search" aria-label="Chiedi ai dati con l'assistente">
             <input id="home-assistant-question" name="q" type="text" required maxLength={HOME_QUESTION_MAX} autoComplete="off"
               placeholder="Quanto spende il mio Comune?" />
             <button type="submit" aria-label="Invia la domanda all'assistente">

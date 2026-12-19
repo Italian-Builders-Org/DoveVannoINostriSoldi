@@ -65,7 +65,7 @@ export default async function PnrrPage({ searchParams }: { searchParams: Promise
         <div><span className="stat-label">CUP validi distinti</span><span className="stat-value">285.992</span><span className="stat-note">Più registrazioni possono avere lo stesso CUP</span></div>
         <div><span className="stat-label">Pagato PNRR</span><span className="stat-value">{compactEuroFromCents(paymentTotals.matchedPaymentPnrrCents)}</span><span className="stat-note">Su {integer(paymentCoverage.matchedRows)} registrazioni con pagamenti, stessa data</span></div>
       </section>
-      <aside className={styles.note}><strong>Finanziamento non significa pagamento.</strong> Il finanziamento è l’importo assegnato al progetto, anche se non ancora validato. Il pagato PNRR è la somma dei pagamenti sulla quota PNRR registrati dal soggetto attuatore in ReGiS: non dice che l’opera è conclusa. Se un progetto non compare nel file pagamenti scriviamo «non presente», non zero. La localizzazione indica dove si realizza; il soggetto attuatore è chi lo gestisce. Non calcoliamo percentuali di avanzamento né graduatorie di ritardo o spreco.</aside>
+      <p><strong>Finanziamento non significa pagamento.</strong> Il pagato riguarda la quota PNRR registrata in ReGiS.</p>
       <section className={`panel ${styles.filters}`} aria-labelledby="filters-title">
         <h2 id="filters-title">Trova un progetto</h2>
         <form action="/pnrr">
@@ -86,6 +86,8 @@ export default async function PnrrPage({ searchParams }: { searchParams: Promise
           <div className={styles.actions}><button type="submit">Filtra progetti</button><Link href="/pnrr">Azzera filtri</Link></div>
         </form>
       </section>
+
+      <aside className={styles.note}>Il finanziamento è l’importo assegnato al progetto, anche se non ancora validato. Il pagato PNRR è la somma dei pagamenti sulla quota PNRR registrati dal soggetto attuatore in ReGiS: non dice che l’opera è conclusa. Se un progetto non compare nel file pagamenti scriviamo «non presente», non zero. La localizzazione indica dove si realizza; il soggetto attuatore è chi lo gestisce. Non calcoliamo percentuali di avanzamento né graduatorie di ritardo o spreco.</aside>
       {error && <p className={styles.error} role="alert">{error} <Link href="/pnrr">Riparti dal catalogo</Link></p>}
       {result && <section aria-labelledby="results-title" className={styles.results}>
         <div className={styles.resultHeading}><div><h2 id="results-title">{integer(result.matchedRows)} registrazioni trovate</h2><p>{result.rows.length > 0 ? `Mostrate ${integer(result.pagination.start + 1)} a ${integer(result.pagination.start + result.rows.length)}. Ordine per CUP, codice locale e submisura.` : "Nessuna registrazione corrisponde a tutti i filtri. Prova ad azzerarne uno."}</p></div><a href={`/api/pnrr/progetti?${new URLSearchParams({ ...result.filters, limit: "25", ...(typeof params.cursor === "string" ? { cursor: params.cursor } : {}) })}`}>Dati JSON</a></div>

@@ -57,7 +57,7 @@
 .traceAction > span { grid-column: 1 / -1; }
 .traceAction strong {
   color: var(--color-neutral-900);
-  font-size: var(--text-4xl);
+  font-size: var(--text-xl);
   letter-spacing: -.04em;
 }
 .traceAction span {

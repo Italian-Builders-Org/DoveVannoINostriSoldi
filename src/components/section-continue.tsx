@@ -39,7 +39,8 @@ function SectionContinueContent({ pathname, search }: Readonly<{ pathname: strin
   const titleId = useId();
   const next = sectionContinuation(pathname, search);
   if (!next) return null;
-  const pages = next.section && next.links.length > 0;
+  const repeatsOnlySimulator = pathname === "/simulatori" && next.links.length === 1;
+  const pages = next.section && next.links.length > 0 && !repeatsOnlySimulator;
   const runs = linkRuns(next.links);
   const grouped = runs.some((run) => run.group);
   // Links outside every theme (the archive) sit next to the title.

@@ -92,8 +92,8 @@ export default async function MoneyPage({
           <div className={styles.total}>
             <strong>{compactEuro(settledTotal ?? data.totalPaid)}</strong>
             <span>
-              {exactEuro(settledTotal ?? data.totalPaid)}{" "}
-              {settledTotal === null || !lastComplete ? "(dato parziale)" : `${fromJanuaryTo(lastComplete)} ${year}`}
+              <b>{settledTotal === null || !lastComplete ? "Dato parziale" : `${fromJanuaryTo(lastComplete)} ${year}`}</b>
+              {" · "}{exactEuro(settledTotal ?? data.totalPaid)}
             </span>
           </div>
           <div>
@@ -132,7 +132,7 @@ export default async function MoneyPage({
           <p className={styles.breakdown}>
             {runningMonth !== null && (
               <>
-                Le quote sono calcolate su <strong>{compactEuro(data.totalPaid)}</strong>, inclusi i dati parziali di {monthLabel}.{" "}
+                Quote su <strong>{compactEuro(data.totalPaid)}, {monthLabel} parziale incluso</strong>.{" "}
               </>
             )}
             Al netto delle partite di giro, i Comuni hanno pagato <strong>{compactEuro(netPayments)}</strong>.
@@ -141,7 +141,7 @@ export default async function MoneyPage({
             {titles.map((title) => (
               <li key={title.code}>
                 <div className={styles.titleTrack} aria-hidden="true">
-                  <i style={{ maskImage: `conic-gradient(black ${title.share}%, transparent 0)` }} />
+                  <i style={{ "--quota": `${title.share}%` } as React.CSSProperties} />
                 </div>
                 <div className={styles.titleHead}>
                   <h3>

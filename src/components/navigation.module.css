@@ -155,7 +155,8 @@ body:has(.picker:modal) { overflow: hidden; }
 .picker footer a { margin-right: auto; }
 .picker footer span { font-variant-numeric: tabular-nums; }
 
-@media (680px <= width < 1100px) {
+/* Up to 1199px: the row with side-by-side labels needs about 1150px with the current section names. */
+@media (680px <= width < 1200px) {
   .links { gap: 0; padding-block: 12px 4px; }
   .links a {
     flex-direction: column;

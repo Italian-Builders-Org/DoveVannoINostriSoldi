@@ -91,7 +91,11 @@ test("la home resta hub verso Comuni e territori; le tabelle regionali restano c
   const pathways = await readFile(join(projectRoot, "src/components/home-pathways.tsx"), "utf8");
   assert.match(home, /HomePathways/);
   assert.match(home, /buildHomeItalyFunnel/);
-  assert.ok(pathways.includes('href="/comuni"'));
+  // The Comuni map is linked once from the hero and once from the "Le mappe" mosaic,
+  // not again from the Comuni topic.
+  const maps = await readFile(join(projectRoot, "src/lib/immersive-maps.ts"), "utf8");
+  assert.ok(home.includes('href="/comuni"'), "la home deve collegare la mappa dei Comuni");
+  assert.ok(maps.includes('href: "/comuni"'), "il mosaico Le mappe deve includere i Comuni");
   assert.match(pathways, /href=\{`\/territori\?anno=\$\{siope\.year\}`\}/);
   for (const cssPath of ["src/app/regioni/regioni.module.css", "src/app/territori/territori.module.css"]) {
     const css = await readFile(join(projectRoot, cssPath), "utf8");

@@ -385,6 +385,12 @@ try {
       assert.ok(await linkColumns() >= new Set(closedColumns).size, 'Soldi usa le colonne disponibili');
       await page.keyboard.press('Enter');
       assert.equal(await page.$('#esplora details[open]'), null, 'Invio chiude la categoria attiva');
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('Tab');
+      assert.ok(await page.$('#esplora details[open] a:focus'), 'Tab raggiunge i link della categoria');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.$('#esplora details[open]'), null, 'Escape chiude la lista anche da un link');
+      assert.ok(await groups[1].$('summary:focus-visible'), 'Escape riporta il focus su Soldi');
       const directoryHrefs = await page.$$eval('#esplora a', (links) => links.map((link) => link.getAttribute('href')));
       assert.equal(directoryHrefs.length, new Set(directoryHrefs).size, 'Ogni pagina compare una volta sola');
       for (const group of FOOTER_SITEMAP_GROUPS) for (const link of group.links) {

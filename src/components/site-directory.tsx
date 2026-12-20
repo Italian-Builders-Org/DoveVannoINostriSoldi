@@ -8,6 +8,12 @@ function DirectoryGroup({ group }: Readonly<{ group: (typeof FOOTER_SITEMAP_GROU
   return <details
     className={styles.group}
     name="site-directory"
+    onKeyDown={(event) => {
+      if (event.key !== "Escape" || !event.currentTarget.open) return;
+      event.preventDefault();
+      event.currentTarget.open = false;
+      event.currentTarget.querySelector("summary")?.focus();
+    }}
     onToggle={({ currentTarget }) => {
       // Closing a long list above can move the new selection behind the sticky header.
       if (currentTarget.open) currentTarget.querySelector("summary")?.scrollIntoView({ block: "nearest" });

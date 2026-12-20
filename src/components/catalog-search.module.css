@@ -37,7 +37,14 @@
 
 .form details[open] { grid-column: 1 / -1; }
 .form > button { grid-column: 2; padding-inline: 24px; }
-.form > a { grid-column: 1; display: inline-flex; align-items: center; min-height: 44px; width: fit-content; }
+.form > a {
+  grid-column: 1;
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  width: fit-content;
+}
 @media (max-width: 719px) {
   .form details:not([open]) ~ button,
   .form:not(:has(details)) > button { grid-row: 2; }

@@ -6,14 +6,12 @@ import { PRIMARY_NAV, FOOTER_SITEMAP_GROUPS, flattenNavLinks } from "../../src/l
 import { closeBrowser, defaultBaseUrl, launchBrowser, runScenario, waitForServer } from "./harness.mjs";
 
 const baseUrl = defaultBaseUrl();
-const destinations = [
-  ...new Set(
-    PRIMARY_NAV.flatMap((item) => [
-      item.href,
-      ...flattenNavLinks(item.children ?? []).map((child) => child.href),
-    ]),
-  ),
-];
+const primaryHrefs = new Set(PRIMARY_NAV.flatMap((item) => [
+  item.href,
+  ...flattenNavLinks(item.children ?? []).map((child) => child.href),
+]));
+const directoryPaths = FOOTER_SITEMAP_GROUPS.flatMap((group) => group.links.map((link) => link.href));
+const destinations = new Set([...primaryHrefs, ...directoryPaths]);
 mkdirSync("artifacts/browser", { recursive: true });
 await waitForServer(baseUrl);
 const linkResults = [];
@@ -129,8 +127,15 @@ try {
         assert.equal(await page.$eval('.site-content', (node) => node.getBoundingClientRect().left), 0);
         await openMenu(page);
         const root = '#mobile-navigation-links';
-        const hrefs = await page.$$eval(`${root} a`, (links) => [...new Set(links.map((link) => link.getAttribute('href')))]);
-        assert.deepEqual(hrefs, destinations, 'Tutte le destinazioni restano nel menu');
+        const hrefs = await page.$$eval('#mobile-navigation a[href^="/"]', (links) => links.map((link) => link.getAttribute('href')));
+        const menuPaths = new Set(hrefs);
+        assert.deepEqual(menuPaths, destinations, 'Il menu comprende ogni pagina di Esplora i dati');
+        assert.deepEqual([...menuPaths].filter((path) => primaryHrefs.has(path)), [...primaryHrefs], 'Ordine della navigazione principale');
+        await page.focus(`${root} a[href="/dvns-index"]`);
+        await page.keyboard.press('Tab');
+        assert.ok(await page.$(`${root} a[href="/dvns-index/metodo"]:focus`), 'Metodo segue DVNS Index da tastiera');
+        assert.deepEqual(await page.$$eval(`${root} .nav-project a`, (links) => links.map((a) => a.getAttribute('href'))),
+          ['/supporter', '/supporto'], 'Il progetto raccoglie i due collegamenti di supporto');
         const names = await page.$$eval(`${root} .nav-item > a`, (links) => links.map((link) => link.textContent.trim()));
         assert.deepEqual(names, PRIMARY_NAV.map((item) => item.label));
         assert.equal(await page.$$eval(`${root} .nav-item > a > svg`, (icons) => icons.length), PRIMARY_NAV.length);
@@ -144,6 +149,13 @@ try {
           // Exclusivity applies to top-level disclosures; a nested submenu (e.g. Imprese
           // inside Economia e società) keeps its own state for the current page.
           assert.equal(await page.$$eval(`${root} .nav-submenu:not(.nav-submenu-nested):not([hidden])`, (menus) => menus.length), 1);
+          if (width >= 960) {
+            const disclosure = await page.$eval(selector, (button) => {
+              const links = document.getElementById(button.getAttribute('aria-controls'));
+              return links.getBoundingClientRect().left >= button.getBoundingClientRect().right;
+            });
+            assert.ok(disclosure, `Seconda colonna per ${item.label}`);
+          }
           for (const child of item.children) {
             const link = await page.$(`${root} .nav-submenu a[href="${child.href}"]`);
             await link.focus();
@@ -192,11 +204,22 @@ try {
           await page.keyboard.press('Escape');
           await page.waitForSelector('#mobile-navigation', { hidden: true });
         }
-        // On phones the newsletter is a bare envelope: no outlined box around it.
+        // The envelope keeps its accessible name and touch target even without the text label.
         if (width > 350) {
-          const border = await page.$eval('.header-action-newsletter', (link) => getComputedStyle(link).borderTopColor);
-          if (width <= 620) assert.equal(border, 'rgba(0, 0, 0, 0)', 'Busta newsletter senza riquadro su telefono');
-          else assert.notEqual(border, 'rgba(0, 0, 0, 0)', 'Pulsante newsletter con bordo da tablet in su');
+          const newsletter = await page.$eval('.header-action-newsletter', (link) => {
+            const { width, height } = link.getBoundingClientRect();
+            return { width, height, text: link.innerText.trim(), label: link.getAttribute('aria-label'), border: getComputedStyle(link).borderWidth };
+          });
+          assert.match(newsletter.label, /newsletter/i);
+          assert.equal(newsletter.border, '0px', 'Busta newsletter senza riquadro');
+          if (width >= 1280) {
+            assert.equal(newsletter.text, 'Newsletter');
+            assert.ok(newsletter.width > 44);
+          } else {
+            assert.equal(newsletter.text, '');
+            assert.equal(newsletter.width, 44, 'La busta occupa lo spazio di una sola icona');
+          }
+          assert.ok(newsletter.height >= 44);
         }
         await assertFits(page);
         await page.screenshot({path:`artifacts/browser/menu-${width}.png`});
@@ -208,6 +231,10 @@ try {
     label: 'Spesa in home per un anno precedente', pathname: '/?anno=2020&comuni=2025', width: 390, suite: 'navigation',
     validate: async (page) => {
       const figure = '[data-home-editorial] > header figure';
+      const heading = 'main h1';
+      const total = '[data-home-editorial] > header data';
+      assert.match(await page.$eval(heading, (title) => title.innerText), /2020\?/);
+      const previousTotal = await page.$eval(total, (amount) => amount.innerText);
       const sections = 'nav[aria-label="Accesso rapido alle sezioni"]';
       assert.ok(await page.$(`${sections} a[href="/territori"]`), 'Accesso ai territori assente');
       assert.ok(await page.$(`${sections} a[href="/studi"]`), 'Accesso agli studi assente');
@@ -225,6 +252,19 @@ try {
       const years = 'nav[aria-label="Anno della spesa pubblica (Eurostat COFOG)"]';
       await page.click(`${years} a[href*="anno=2024"]`);
       await page.waitForFunction((selector) => document.querySelector(selector)?.textContent.includes('42,2%'), {}, figure);
+      assert.match(await page.$eval(heading, (title) => title.innerText), /2024\?/);
+      const currentTotal = await page.$eval(total, (amount) => amount.innerText);
+      assert.notEqual(currentTotal, previousTotal);
+      assert.equal(currentTotal, '1.109,15');
+      const values = () => page.$$eval(`${figure} li`, (rows) => rows.map((row) => row.innerText));
+      assert.ok((await values()).every((row) => row.includes('%') && !row.includes('mld €')));
+      await page.focus(`${figure} input[type="radio"]:checked`);
+      await page.keyboard.press('ArrowRight');
+      const amounts = await values();
+      assert.ok(amounts.every((row) => row.includes('mld €') && !row.includes('%')));
+      assert.match(amounts[0], /468,14 mld €/);
+      await page.keyboard.press('ArrowLeft');
+      assert.match((await values())[0], /42,2%/);
       assert.equal(new URL(page.url()).searchParams.get('comuni'), '2025');
       assert.ok(await page.$(`${figure} a[href="/spese/sanita?anno=2024"]`));
       await assertFits(page);
@@ -239,6 +279,11 @@ try {
       const paths = ['/', '/spese', '/economia', '/territori', '/coesione', '/istituzioni', '/controlli', '/fonti', '/studi'];
       assert.deepEqual(await page.$$eval(`${sections} a`, (links) => links.map((a) => a.pathname)), paths);
       const first = `${sections} a:first-child`;
+      if (width > 680) {
+        const rows = await page.$$eval('[data-home-editorial] > header figure li', (items) => items.map((item) => item.innerText));
+        assert.equal(rows.length, 5);
+        assert.ok(rows.every((row) => row.includes('%') && row.includes('mld €')));
+      }
       if (width < 680) {
         await page.focus(first);
         for (const path of paths.slice(1)) {
@@ -268,15 +313,23 @@ try {
       } else {
         assert.ok(await page.$eval(first, (link) => link.parentElement.scrollWidth <= link.parentElement.clientWidth),
           'Tutte le sezioni devono essere visibili senza scorrere la barra');
+        const activeIcon = `${sections} a[aria-current] svg`;
+        const selectedColors = () => page.$eval(activeIcon, (icon) => {
+          const { color, backgroundColor } = getComputedStyle(icon);
+          return [color, backgroundColor];
+        });
+        const restingColors = await selectedColors();
+        await page.hover(activeIcon);
+        assert.deepEqual(await selectedColors(), restingColors, 'Il passaggio del mouse mantiene il contrasto della sezione attiva');
       }
       assert.equal(await page.$('.site-header .home-header-links'), null, 'In home la barra delle sezioni sostituisce i link dell\'header');
       assert.equal(await page.$('.desktop-sidebar'), null);
       assert.equal(await page.$('nav[aria-label="Argomenti della home"]'), null, 'Nessun indice intermedio');
       assert.equal(await page.$('.footer-sitemap'), null, 'Nessuna directory duplicata nel footer');
-      // Header, then the studies strip, then the analyses: nothing else in between.
+      // The studies sit between the header and the analyses.
       assert.deepEqual(await page.$eval('[data-home-editorial] > header', (header) => {
-        const strip = header.nextElementSibling;
-        return [strip?.hasAttribute('data-home-studies'), strip?.nextElementSibling?.id];
+        const studies = header.nextElementSibling;
+        return [studies?.hasAttribute('data-home-studies'), studies?.nextElementSibling?.id];
       }), [true, 'analisi']);
       assert.equal(await page.$$eval('#analisi > section', (sections) => sections.length), 5);
       const topics = await page.$$('#analisi > section > details > summary');
@@ -316,10 +369,12 @@ try {
       await page.waitForSelector('#esplora nav details[open] li a', { visible: true });
       await page.keyboard.press('Enter');
       const directoryHrefs = await page.$$eval('#esplora a', (links) => links.map((link) => link.getAttribute('href')));
+      assert.equal(directoryHrefs.length, new Set(directoryHrefs).size, 'Ogni pagina compare una volta sola');
       for (const group of FOOTER_SITEMAP_GROUPS) for (const link of group.links) {
         assert.ok(directoryHrefs.includes(link.href), `Mappa del sito incompleta: ${link.href}`);
       }
-      const headings = await page.$$eval('#analisi h2', (nodes) => nodes.map((node) => node.textContent.trim()));
+      assert.deepEqual(await page.$$eval('#analisi h2', (nodes) => nodes.map((node) => node.innerText.trim())), ['Analisi per tema']);
+      const headings = await page.$$eval('#analisi summary h3', (nodes) => nodes.map((node) => node.innerText.trim()));
       assert.equal(headings.length, 5);
       assert.ok(headings.every((title) => !/^0?\d[ /]/.test(title)), 'Titoli senza numerazione decorativa');
       assert.equal(await page.$eval('#esplora', (node) => Boolean(document.querySelector('#controlli-analisi').compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)), true);
@@ -350,6 +405,26 @@ try {
       assertSameHeader(anchors, await headerAnchors(page), "/spese");
       assert.equal(await page.$('.desktop-sidebar'), null);
       await assertFits(page);
+      if (width <= 390) {
+        const fullRow = await page.$eval('main nav[aria-label="Anno dei dati"]', (nav) => {
+          const row = nav.closest('header').getBoundingClientRect();
+          const choices = [...nav.querySelectorAll('a, button')];
+          const column = row.width / choices.length;
+          return choices.length > 0 && choices.every((choice, index) => {
+            const box = choice.getBoundingClientRect();
+            return Math.abs(box.left - (row.left + index * column)) < 1 &&
+              Math.abs(box.width - column) < 1 && box.height >= 44;
+          });
+        });
+        assert.ok(fullRow, 'Gli anni si dividono tutta la riga in aree di tocco uguali');
+        const summary = 'main > details:has(#spese-scope-title) > summary';
+        assert.ok(await page.$eval(summary, (node) => node.offsetHeight >= 44), 'Fonti raggiungibili al tocco');
+        await page.click(summary);
+        const widths = await page.$$eval('main .table-scroll', (tables) =>
+          tables.map((table) => table.scrollWidth - table.clientWidth));
+        assert.deepEqual(widths, [0, 0], 'Flusso mensile e confronto annuale leggibili senza scorrere di lato');
+        await page.click(summary);
+      }
       await page.select('nav[aria-label="Pagine in Soldi"] select', '/entrate');
       await page.waitForFunction(() => location.pathname === '/entrate');
       assert.equal((await browser.pages()).length, tabsBefore, 'La navigazione non apre nuove schede');
@@ -359,6 +434,26 @@ try {
       assert.ok(await page.$('.navigation-tools a[href="/mcp"]'));
       await page.keyboard.press('Escape');
       assert.equal(await page.$eval('.mobile-menu-trigger', (button) => button === document.activeElement), true);
+      if (width >= 1100) {
+        await page.click('.home-header-links a[href="/#esplora"]');
+        await page.waitForSelector('#esplora summary', { visible: true });
+        await page.waitForFunction(() => {
+          const category = document.querySelector('#esplora summary').getBoundingClientRect();
+          return category.top >= document.querySelector('.site-header').getBoundingClientRect().bottom && category.bottom <= innerHeight;
+        });
+      }
+    },
+  });
+
+  await runScenario(browser, {
+    label: 'Incarichi al primo pixel sopra il layout mobile', pathname: '/incarichi', width: 621, suite: 'navigation',
+    validate: async (page) => {
+      await assertFits(page);
+      assert.equal(await page.$$eval('nav[aria-label="Percorso della pagina"]', (nodes) => nodes.length), 1);
+      assert.equal(await page.$eval('nav[aria-label="Pagine in Cosa controllare"] select', (picker) => picker.value), '/incarichi');
+      const starts = await page.$$eval('section[aria-labelledby="trend-title"] figure span[aria-hidden="true"]',
+        (tracks) => tracks.map((track) => track.getBoundingClientRect().left));
+      assert.ok(starts.length >= 2 && new Set(starts).size === 1, 'Esterni e dipendenti sulla stessa scala');
     },
   });
 
@@ -442,4 +537,4 @@ try {
     },
   });
 } finally { await closeBrowser(scrollbarBrowser); }
-console.log(`PASS navigation: ${destinations.length} destinations, 10 widths, disclosures, focus, touch, route/query/history and resize`);
+console.log(`PASS navigation: ${destinations.size} destinations, 10 widths, disclosures, focus, touch, route/query/history and resize`);

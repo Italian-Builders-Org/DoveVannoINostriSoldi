@@ -360,6 +360,12 @@ function siteMapSection(href: string): SiteMapGroup {
   return { title: section.label, links: siteMapLinks(section.children) };
 }
 
+export const DVNS_INDEX_METHOD = { href: "/dvns-index/metodo", label: "Metodo", parent: "DVNS Index" } as const;
+export const PROJECT_SUPPORT_LINKS = [
+  { href: "/supporter", label: "Chi ci sostiene" },
+  { href: "/supporto", label: "Supporto" },
+] as const;
+
 /** Built from PRIMARY_NAV: a page added to a section reaches footer and search without a second list. */
 export const SITE_MAP_GROUPS: readonly SiteMapGroup[] = [
   { title: "Home", links: [{ href: "/", label: "Home" }] },
@@ -378,15 +384,14 @@ export const SITE_MAP_GROUPS: readonly SiteMapGroup[] = [
     title: "DVNS Index",
     links: [
       { href: "/dvns-index", label: "DVNS Index dei Comuni" },
-      { href: "/dvns-index/metodo", label: "Metodo", parent: "DVNS Index" },
+      DVNS_INDEX_METHOD,
     ],
   },
   {
     title: "Il progetto",
     links: [
       { href: "/parlano-di-noi", label: "Parlano di noi" },
-      { href: "/supporter", label: "Chi ci sostiene" },
-      { href: "/supporto", label: "Supporto" },
+      ...PROJECT_SUPPORT_LINKS,
     ],
   },
   {

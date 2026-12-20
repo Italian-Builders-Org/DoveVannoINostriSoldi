@@ -1,5 +1,5 @@
 import { publicPageMetadata } from "@/lib/page-metadata";
-import Link from "next/link";
+import { DossierLink } from "@/components/dossier-link";
 
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
@@ -19,27 +19,24 @@ export const metadata = publicPageMetadata({
 const MISURE = [
   {
     href: "/simulatori/superbollo",
-    titolo: "Superbollo auto",
-    stato: "Sconto 2027 in discussione alla Camera",
-    testo: "Quanto paga la tua auto, quanto costerebbe abolirlo e quante auto in più servirebbero per ripagarlo.",
+    icon: "simulators",
+    title: "Superbollo auto",
+    period: "Sconto 2027 in discussione alla Camera",
+    description: "Quanto paga la tua auto, quanto costerebbe abolirlo e quante auto in più servirebbero per ripagarlo.",
   },
-];
+] as const;
 
 export default function SimulatoriIndexPage() {
   return (
-    <main className={`shell ${styles.report}`}>
-      <header className={styles.hero}>
+    <main className="shell page">
+      <header className="page-intro">
         <h1>{title}</h1>
-        <p className={styles.dek}>{description}</p>
+        <p>{description}</p>
       </header>
       <ul className={styles.cards}>
-        {MISURE.map((m) => (
-          <li key={m.href} className={styles.card}>
-            <p className={styles.eyebrow}>{m.stato}</p>
-            <h2>
-              <Link href={m.href}>{m.titolo}</Link>
-            </h2>
-            <p>{m.testo}</p>
+        {MISURE.map((measure) => (
+          <li key={measure.href}>
+            <DossierLink dossier={measure} section="simulators" />
           </li>
         ))}
       </ul>

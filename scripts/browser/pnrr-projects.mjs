@@ -68,9 +68,13 @@ export async function inspectPnrrProjects(page) {
   await page.focus('input[name="cup"]');
   await page.$eval('input[name="cup"]', (input) => input.select());
   await page.keyboard.press("Backspace");
+  await page.focus("main form summary");
+  await page.keyboard.press("Enter");
+  await page.waitForSelector('select[name="mission"]', { visible: true });
   await page.select('select[name="mission"]', "M1");
   await page.select('select[name="region"]', "012");
   await submit(page);
+  assert.ok(await page.$eval("main form details", (filters) => filters.open));
   assert.ok(await page.$$eval(records, (rows) => rows.length > 0));
   assert.equal(await page.$('dl[aria-label="Totali delle registrazioni trovate"]'), null);
   assert.match(await page.$eval("main", (node) => node.innerText), /Con un filtro territoriale non sommiamo gli importi/);

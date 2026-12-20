@@ -137,10 +137,15 @@ test("/spese/panoramica: year labels clear the lowest axis value; the map box fi
   assert.match(rule(map, ".layout"), /grid-template-columns: minmax\(0, 1fr\) 260px;/);
 });
 
-test("cards in one row end on one line; the State budget card is a card like its neighbours", async () => {
-  const [enti, panoramica] = await Promise.all([read("../src/app/enti/enti.module.css"), read("../src/app/spese/panoramica/panoramica.module.css")]);
+test("sections in one row align; the State budget shares the adjacent panel style", async () => {
+  const [enti, page, panoramica] = await Promise.all([
+    read("../src/app/enti/enti.module.css"),
+    read("../src/app/spese/panoramica/page.tsx"),
+    read("../src/app/spese/panoramica/panoramica.module.css"),
+  ]);
   assert.match(rule(enti, ".split"), /align-items: stretch;/);
-  assert.match(panoramica, /\.stateSummary \{[^}]*background: var\(--color-raised\);/);
+  assert.match(page, /panel \$\{styles\.stateSummary\}/);
+  assert.doesNotMatch(panoramica, /\.stateSummary \{[^}]*background/);
 });
 
 test("unavailable notice: on phones both actions span the text column", async () => {

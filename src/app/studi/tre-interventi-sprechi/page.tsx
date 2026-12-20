@@ -27,11 +27,26 @@ export default function WasteInterventionsStudyPage() {
   const h = study.headline;
   return (
     <main className={`shell page ${styles.page}`}>
-      <Link href="/studi">← Tutti gli studi</Link>
       <header className={styles.intro}>
         <p className={styles.eyebrow}>{study.series} · Versione {study.version}</p>
         <h1>{study.title}</h1>
         <p>{study.subtitle}</p>
+        <dl className={styles.stats}>
+          <div>
+            <dt>Scenari AIFA 2025 (mln €)</dt>
+            <dd>
+              {money(h.pharma_scenarios_mln[0])} a {money(h.pharma_scenarios_mln[3])}
+            </dd>
+          </div>
+          <div>
+            <dt>Pagamenti Pinto 2025</dt>
+            <dd>{money(h.pinto_paid_2025_mln)} mln €</dd>
+          </div>
+          <div>
+            <dt>Investimenti non aggiuntivi stimati</dt>
+            <dd>oltre {h.building_non_additional_bln} mld €</dd>
+          </div>
+        </dl>
         <p className={styles.meta}>
           DoveVannoINostriSoldi · Pubblicato il{" "}
           <time dateTime={study.publishedOn}>22 settembre 2026</time>
@@ -52,23 +67,6 @@ export default function WasteInterventionsStudyPage() {
         teorico non coincide con un taglio di bilancio fino a quando non sono noti contratti,
         quantità, data di efficacia e costi di attuazione.
       </aside>
-
-      <dl className={styles.stats}>
-        <div>
-          <dt>Scenari AIFA 2025 (mln €)</dt>
-          <dd>
-            {money(h.pharma_scenarios_mln[0])} a {money(h.pharma_scenarios_mln[3])}
-          </dd>
-        </div>
-        <div>
-          <dt>Pagamenti Pinto 2025</dt>
-          <dd>{money(h.pinto_paid_2025_mln)} mln €</dd>
-        </div>
-        <div>
-          <dt>Investimenti non aggiuntivi stimati</dt>
-          <dd>oltre {h.building_non_additional_bln} mld €</dd>
-        </div>
-      </dl>
 
       <section className={styles.section}>
         <h2>La domanda: quali spese verificare per prime?</h2>

@@ -23,9 +23,9 @@ import { useAssistantVoice } from "@/components/use-assistant-voice";
 import styles from "@/app/assistente/assistant.module.css";
 
 const EXAMPLES = [
-  { label: "Pagamenti dei Comuni", source: "SIOPE", detail: "Pagamenti di cassa dei Comuni", command: "pagamenti", icon: "coins", prompt: "Quanto hanno speso i Comuni in Lombardia nel 2025?" },
-  { label: "Redditi dichiarati", source: "MEF", detail: "Dichiarazioni dei redditi IRPEF", command: "redditi", icon: "receipt", prompt: "Qual è l’imposta netta dichiarata in Calabria nel 2024?" },
-  { label: "Comuni di una regione", source: "SIOPE", detail: "Totale e Comuni principali", command: "regione", icon: "building", prompt: "Quanto hanno speso i Comuni in Campania nel 2024?" },
+  { label: "Pagamenti dei Comuni", source: "SIOPE", detail: "Pagamenti di cassa dei Comuni", command: "pagamenti", icon: "coins", prompt: "Pagamenti dei Comuni in Lombardia nel 2025?" },
+  { label: "Redditi dichiarati", source: "MEF", detail: "Dichiarazioni dei redditi IRPEF", command: "redditi", icon: "receipt", prompt: "Imposta netta dichiarata in Calabria nel 2024?" },
+  { label: "Comuni di una regione", source: "SIOPE", detail: "Totale e Comuni principali", command: "regione", icon: "building", prompt: "Pagamenti dei Comuni in Campania nel 2024?" },
   { label: "Confronta due anni", source: "SIOPE", detail: "Variazione tra annualità complete", command: "confronta", icon: "chart-line", prompt: "Come sono cambiati i pagamenti dei Comuni in Calabria tra il 2024 e il 2025?" },
 ] as const;
 const MAX_TURNS = 12;
@@ -120,7 +120,7 @@ const ConversationTurn = memo(function ConversationTurn({
     [turn.attachments],
   );
   const activities = turn.activities ?? EMPTY_ACTIVITIES;
-  const hasRunningActivity = !turn.stopped && activities.some((item) => item.id === "attachments" || item.id.startsWith("query-"));
+  const hasActivity = activities.some((item) => item.id === "attachments" || item.id.startsWith("query-"));
   const failure = turn.response && !turn.response.ok ? turn.response : null;
   return (
     <div className={styles.turn} ref={turnRef}>
@@ -138,9 +138,9 @@ const ConversationTurn = memo(function ConversationTurn({
         </div></>}
       </div>
       <div className={styles.assistantMessage} data-assistant-reply aria-live={loading && !turn.response ? "off" : "polite"} aria-busy={!turn.response && !turn.stopped}>
-        {/* The mark says who answers; the status beside it says what was done. No label repeats either. */}
-        <div className={styles.replyIdentity}><span className={styles.srOnly}>DVNS:</span>
-          <AssistantActivity activities={activities} active={loading && !turn.response && !turn.stopped} stopped={turn.stopped || turn.response?.ok === false} startedAt={turn.startedAt} finishedAt={turn.finishedAt} /></div>
+        {hasActivity ? <div className={styles.replyIdentity}><span className={styles.srOnly}>DVNS:</span>
+          <AssistantActivity key={turn.startedAt} activities={activities} active={loading && !turn.response && !turn.stopped} stopped={turn.stopped || turn.response?.ok === false} startedAt={turn.startedAt} finishedAt={turn.finishedAt} />
+        </div> : null}
         {turn.contextReduced ? <p className={styles.contextNotice}>I nuovi allegati superano il limite del contesto: i file dei messaggi più vecchi non sono inclusi in questa risposta. Per confrontarli, riallega insieme i file utili (massimo 3).</p> : null}
         {/* Partial text is never thrown away: after an error it stays on screen above the error block. */}
         {turn.partial ? <div className={styles.aiText} data-streaming={!turn.response && !turn.stopped}><AssistantMarkdown text={turn.partial} streaming={!turn.response && !turn.stopped} /></div> : null}
@@ -148,8 +148,8 @@ const ConversationTurn = memo(function ConversationTurn({
           : turn.response ? <AssistantAiReply response={turn.response} />
             : turn.partial ? (turn.stopped ? <p className={styles.status}>Risposta interrotta.</p> : null)
               : turn.waiting ? <p className={styles.status}>Attendo la chiusura della richiesta precedente…</p>
-                : hasRunningActivity ? null
-                  : <p className={styles.status}>{turn.stopped ? "Ricerca interrotta." : <span className={styles.working}>Preparo la ricerca…</span>}</p>}
+                : hasActivity ? null
+                  : <p className={styles.status}>{turn.stopped ? "Ricerca interrotta." : <span className={styles.activityStep}><Icon name="search" size={18} /><span className={styles.working}>Preparo la ricerca…</span></span>}</p>}
         {loading && !turn.response && !turn.stopped && !turn.partial && !turn.waiting ? <WaitHint startedAt={turn.startedAt} /> : null}
         {turn.response?.ok || turn.stopped ? <div className={styles.messageActions}>
           {turn.response?.ok ? <button type="button" aria-label="Copia risposta" title={copiedKind === "assistant" ? "Copiato" : "Copia risposta"} onClick={() => { if (turn.response?.ok) onCopy(copyableAnswer(turn.response), `assistant-${turn.id}`); }}><Icon name={copiedKind === "assistant" ? "check" : "copy"} size={17} aria-hidden="true" /></button> : null}
@@ -195,6 +195,7 @@ export function AssistantChat() {
   const composerArea = useRef<HTMLDivElement>(null);
   const beforeComposer = useRef<DOMRect | null>(null);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const settingsTrigger = useRef<HTMLButtonElement | null>(null);
   const providerButton = useRef<HTMLButtonElement>(null);
   const pageRoot = useRef<HTMLElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -254,7 +255,7 @@ export function AssistantChat() {
     const field = input.current;
     if (!field) return;
     field.style.height = "0px";
-    field.style.height = `${Math.min(conversationActive ? 140 : 180, Math.max(conversationActive ? 44 : 56, field.scrollHeight))}px`;
+    field.style.height = `${Math.min(conversationActive ? 140 : 180, Math.max(44, field.scrollHeight))}px`;
   }, []);
   useLayoutEffect(() => {
     resizeTextarea(hasConversation);
@@ -334,7 +335,7 @@ export function AssistantChat() {
   async function ask(value: string, retryId?: number) {
     if ((retryId === undefined && attachments.blocked) || pending.current || !value.trim() || value.length > AI_MAX_PROMPT_CHARS || (atLimit && retryId === undefined)) return;
     const ai = connectionRef.current;
-    if (!ai && (!free.quota?.available || free.quota.remaining === 0)) { setSettings(true); return; }
+    if (!ai && (!free.quota?.available || free.quota.remaining === 0)) { settingsTrigger.current = null; setSettings(true); return; }
     if (!ai && !freeConsent.current) { setFreeRequest({ value, retryId }); return; }
     if (!hasConversation) beforeComposer.current = composerArea.current?.getBoundingClientRect() ?? null;
     followBottom.current = true;
@@ -490,10 +491,15 @@ export function AssistantChat() {
     }
   }
 
+  function openSettings(event: React.MouseEvent<HTMLButtonElement>) {
+    settingsTrigger.current = event.currentTarget;
+    setSettings(true);
+  }
+
   // During a conversation the count shows only when it starts to matter; screen readers still hear each update.
   const quotaLine = !connection && free.quota?.available ? <span className={hasConversation && free.quota.remaining > 3 ? styles.srOnly : styles.quota} role="status" aria-live="polite" data-free-quota>
     {free.quota.remaining > 0 ? `${free.quota.remaining} ${free.quota.remaining === 1 ? "domanda gratuita rimasta" : "domande gratuite rimaste"} oggi` : "Domande gratuite esaurite fino a mezzanotte."}
-    {free.quota.remaining === 0 ? <> <button type="button" className={styles.inlineAction} onClick={() => setSettings(true)}>Usa la tua chiave</button></> : null}
+    {free.quota.remaining === 0 ? <> <button type="button" className={styles.inlineAction} onClick={openSettings}>Usa la tua chiave</button></> : null}
   </span> : null;
 
   return (
@@ -510,7 +516,7 @@ export function AssistantChat() {
         <div className={styles.toolbarActions}>
           {/* Only a conversation has something to reset: the toolbar does not change while typing a first question. */}
           {hasConversation ? <button type="button" className={styles.newChat} aria-label="Nuova chat" title="Nuova chat" onClick={reset}><Icon name="chat-plus" size={18} strokeWidth={1.7} aria-hidden="true" /><span>Nuova chat</span></button> : null}
-          <button ref={providerButton} type="button" className={styles.providerButton} data-connected={Boolean(connection)} onClick={() => setSettings(true)} aria-haspopup="dialog" title={connection ? undefined : "Usa la tua chiave AI"} aria-label={connection ? `Impostazioni AI: ${AI_PROVIDERS[connection.provider].label}, ${connection.model}` : "Usa la tua chiave AI"}>
+          <button ref={providerButton} type="button" className={styles.providerButton} data-connected={Boolean(connection)} onClick={openSettings} aria-haspopup="dialog" title={connection ? undefined : "Usa la tua chiave AI"} aria-label={connection ? `Impostazioni AI: ${AI_PROVIDERS[connection.provider].label}, ${connection.model}` : "Usa la tua chiave AI"}>
             <Icon name="key" size={17} aria-hidden="true" /><span>{connection ? AI_PROVIDERS[connection.provider].label : "La tua chiave AI"}</span>
           </button>
         </div>
@@ -552,8 +558,7 @@ export function AssistantChat() {
             </div>
           </div>
         ) : <div className={styles.welcome}>
-          <h2>Cosa vuoi sapere?</h2>
-          <p>Spese, entrate e territori: risposte dai dati ufficiali.</p>
+          <h2>Cosa vuoi sapere sui dati pubblici?</h2>
         </div>}
 
         <div className={styles.composerArea} ref={composerArea}>
@@ -588,12 +593,12 @@ export function AssistantChat() {
                 }
               }}>
 
-              <div className={styles.inputSurface} data-recording={voice.active}>
+              <div className={`assistant-composer ${styles.inputSurface}`} data-recording={voice.active}>
                 {attachments.items.length ? <AssistantAttachments items={attachments.items} onRemove={attachments.remove} onPreview={openPreview} /> : null}
                 {dragging ? <span className={styles.dropHint}>Rilascia i file qui</span> : null}
                 <label htmlFor="assistant-prompt" className={styles.srOnly}>Domanda in italiano</label>
                 <textarea ref={input} id="assistant-prompt" value={draft} onChange={(event) => changeDraft(event.target.value)} onKeyDown={keyDown}
-                  placeholder={hasConversation ? "Fai un’altra domanda…" : "Fai una domanda…"} rows={3} readOnly={voice.busy} aria-invalid={tooLong || undefined}
+                  placeholder={hasConversation ? "Fai un’altra domanda…" : "Chiedi ai dati…"} rows={1} readOnly={voice.busy} aria-invalid={tooLong || undefined}
                   aria-describedby={`assistant-help assistant-count${tooLong ? " assistant-prompt-limit" : ""}`} aria-controls={menu && menu !== "add" ? "assistant-options" : undefined}
                   aria-activedescendant={menu && options[activeOption] ? `assistant-option-${activeOption}` : undefined} aria-haspopup="listbox" />
                 <div className={styles.composerControls}>
@@ -625,11 +630,18 @@ export function AssistantChat() {
           {attachments.error ? <p key={attachments.noticeVersion} className={styles.limitNotice} role="alert">{attachments.error}</p> : null}
           {tooLong ? <p id="assistant-prompt-limit" className={styles.draftError} role="alert">Massimo 8.000 caratteri. Rimuovine {integer(draft.length - AI_MAX_PROMPT_CHARS)} per inviare.</p> : null}
           {atLimit ? <p className={styles.draftError}>Hai raggiunto il limite di questa conversazione. Apri una nuova chat per continuare.</p> : null}
-          {!hasConversation ? <div className={styles.suggestions} aria-label="Domande di esempio">
-            {EXAMPLES.map((example) => <button key={example.label} type="button" onClick={() => chooseExample(example.prompt)} disabled={voice.busy}><Icon name={example.icon} size={17} strokeWidth={1.6} aria-hidden="true" /><span>{example.prompt}</span></button>)}
-          </div> : null}
+          <p className={voice.active || (!connection && free.quota && !free.quota.available) ? styles.composerHint : styles.srOnly} id="assistant-help">
+            {voice.active ? "Premi il microfono per terminare."
+              : connection ? `${AI_PROVIDERS[connection.provider].label} · L’AI può commettere errori.`
+              : free.quota?.available ? "Le risposte fallite non consumano domande; se interrompi tu la ricerca, sì."
+              : free.quota ? <>Domande gratuite non disponibili.{" "}
+                  <button type="button" aria-haspopup="dialog" onClick={openSettings}>Collega la tua chiave AI</button>
+                </> : "Verifico la disponibilità delle domande gratuite."}
+          </p>
           {hasConversation ? null : quotaLine}
-          <p className={voice.active || (!connection && free.quota && !free.quota.available) ? styles.composerHint : styles.srOnly} id="assistant-help">{voice.active ? "Premi il microfono per terminare." : connection ? `${AI_PROVIDERS[connection.provider].label} · L’AI può commettere errori.` : free.quota?.available ? "Le risposte fallite non consumano domande; se interrompi tu la ricerca, sì." : "Le domande gratuite non sono disponibili: usa la tua chiave AI per iniziare."}</p>
+          {!hasConversation ? <div className={styles.suggestions} aria-label="Domande di esempio">
+            {EXAMPLES.map((example) => <button key={example.label} type="button" onClick={() => chooseExample(example.prompt)} disabled={voice.busy}><Icon name={example.icon} size={17} strokeWidth={1.6} aria-hidden="true" /><span>{example.prompt}</span><Icon name="arrow-right" size={15} aria-hidden="true" /></button>)}
+          </div> : null}
         </div>
       </div>
 
@@ -639,7 +651,7 @@ export function AssistantChat() {
         <button type="button" aria-expanded={info} aria-controls="assistant-info" onClick={() => setInfo(!info)}>Come funziona</button>
       </footer>
       {freeRequest ? <AssistantFreeConsent onClose={() => { setFreeRequest(null); requestAnimationFrame(() => input.current?.focus()); }} onAccept={() => { const request = freeRequest; freeConsent.current = true; setFreeRequest(null); requestAnimationFrame(() => input.current?.focus()); void ask(request.value, request.retryId); }} /> : null}
-      {settings ? <AssistantProviderSettings connection={connection} onSave={(next) => { stop(); voice.close(); connectionRef.current = next; setConnection(next); setEditing(null); freeConsent.current = false; }} onClose={() => { setSettings(false); requestAnimationFrame(() => providerButton.current?.focus()); }} /> : null}
+      {settings ? <AssistantProviderSettings connection={connection} onSave={(next) => { stop(); voice.close(); connectionRef.current = next; setConnection(next); setEditing(null); freeConsent.current = false; }} onClose={() => { setSettings(false); requestAnimationFrame(() => (settingsTrigger.current?.isConnected ? settingsTrigger.current : providerButton.current)?.focus()); }} /> : null}
       {preview ? <AssistantAttachmentPreview file={preview} onClose={() => { setPreview(null); requestAnimationFrame(() => { if (previewTrigger.current?.isConnected) previewTrigger.current.focus({ preventScroll: true }); else input.current?.focus(); }); }} /> : null}
       <span className={styles.srOnly} role="status">{copied ? "Testo copiato" : copyError ? "Copia non disponibile: seleziona il testo e copialo manualmente." : loading ? "L’assistente sta rispondendo" : ""}</span>
       {info ? <div className={styles.infoPanel} id="assistant-info" role="region" aria-label="Come funziona l’assistente">

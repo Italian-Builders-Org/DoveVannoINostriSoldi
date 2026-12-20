@@ -12,6 +12,7 @@
    element cannot hold an <Icon>: summary markers, list-row chevrons.
    tests/site-glyphs.test.mjs keeps the path data identical. */
 :root {
+  --menu-radius: 26px;
   --glyph-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 9.5 12 15l5.5-5.5'/%3E%3C/svg%3E");
   --glyph-chevron-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 6.5 15 12l-5.5 5.5'/%3E%3C/svg%3E");
   --glyph-arrow-up-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7'/%3E%3Cpath d='M8.5 7H17v8.5'/%3E%3C/svg%3E");
@@ -173,9 +174,11 @@ main.shell {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--color-raised);
+  --header-bg: var(--color-raised);
+  background: var(--header-bg);
 }
 
+[data-theme="dark"] .site-header { --header-bg: var(--color-bg); }
 .header-inner {
   max-width: var(--site-chrome-width);
   display: flex;
@@ -183,14 +186,13 @@ main.shell {
   gap: 16px;
   min-width: 0;
   padding-block: 20px 18px;
-  border-bottom: 1px solid var(--color-neutral-300);
 }
 
 .brand {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-2);
   min-height: 44px;
   color: inherit;
   flex: 0 1 auto;
@@ -207,6 +209,7 @@ main.shell {
 .brand-text { display: block; min-width: 0; overflow: hidden; }
 .brand-text strong {
   display: block;
+  color: var(--brand-wordmark);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -234,19 +237,23 @@ main.shell {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.assistant-composer { border-radius: 28px; }
+.header-search input,
+.catalog-search > label input,
+.catalog-search > .btn { border-radius: 24px; }
 .header-search input {
-  padding-inline: 52px 12px;
+  padding-inline: 44px 16px;
   border: 0;
-  border-bottom: 1px solid var(--color-neutral-400);
   background: var(--color-bg);
   font-size: var(--text-md);
 }
-.header-search input:focus { background: var(--color-raised); }
+[data-theme="dark"] .header-search input { background: var(--color-raised); }
+.header-search input:focus { outline: 2px solid var(--focus-ring); }
 .header-search button {
   position: absolute;
   top: 0;
   left: 2px;
-  border-radius: 0;
+  border-radius: 50%;
   display: grid;
   place-items: center;
   width: 44px;
@@ -256,14 +263,6 @@ main.shell {
   color: var(--color-neutral-600);
   background: transparent;
   cursor: pointer;
-}
-.header-search button svg {
-  width: 32px;
-  height: 32px;
-  padding: 7px;
-  border-radius: 0;
-  background: var(--color-selected-bg);
-  color: var(--color-selected-text);
 }
 .header-search button:focus-visible { outline-offset: -2px; }
 .header-search-dropdown {
@@ -351,7 +350,7 @@ main.shell {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
   flex: none;
 }
 
@@ -369,14 +368,7 @@ main.shell {
   white-space: nowrap;
   transition: transform var(--press-duration) var(--ease-out), background-color 140ms ease, color 140ms ease;
 }
-.header-action-accent {
-  border-color: var(--color-accent);
-  color: var(--color-accent-700);
-}
-.header-action-newsletter { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border-width: 0; padding-inline: 0; }
-.header-action-newsletter > svg { flex: none; }
-/* Icon-only header controls (menu, search, theme, GitHub) share one quiet
-   44px target: no border, so the only outlined control is a text action. */
+/* Newsletter, theme and GitHub share a 44px touch target. */
 .header-action-icon,
 .theme-toggle {
   display: inline-grid;
@@ -425,38 +417,105 @@ main.shell {
 @media (hover: hover) and (pointer: fine) {
   .navigation-button:hover { background: var(--color-neutral-200); color: var(--color-text); }
 }
-.sidebar-toolbar { display: flex; align-items: center; justify-content: flex-end; flex: none; padding: 4px 12px; }
+.sidebar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  padding: 12px 12px 10px 22px;
+}
+.sidebar-toolbar h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--text-2xl);
+  letter-spacing: var(--tracking-tight);
+}
+.sidebar-toolbar .navigation-button { border-radius: 50%; background: var(--color-bg); }
 .desktop-sidebar { display: none; }
 .sidebar-callout { flex: none; padding: 0 12px 12px; }
-.navigation-tools { display: grid; flex: none; gap: 0; padding: 8px 12px 4px; border-top: 1px solid var(--color-neutral-300); }
-.navigation-tools a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 12px; color: var(--color-neutral-700); font-size: var(--text-sm); }
-.primary-nav { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 10px 20px; }
+.sidebar-callout button, .section-menu-trigger { border-radius: 24px; }
+.navigation-tools {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, 1fr);
+  margin-inline: 12px;
+  padding-block: 6px;
+  border-top: 1px solid var(--color-divider);
+}
+.navigation-tools a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-height: 56px;
+  border-radius: 14px;
+  color: var(--color-neutral-700);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+.primary-nav { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 12px 16px; scrollbar-width: thin; }
 .primary-nav-list, .nav-submenu { margin: 0; padding: 0; list-style: none; }
-.nav-item { display: grid; grid-template-columns: minmax(0, 1fr) 44px; position: relative; }
-.nav-item:not(.nav-item-has-menu) > a { grid-column: 1 / -1; }
+.nav-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.nav-item > a:last-child { grid-column: 1 / -1; }
+.nav-project { display: grid; }
 .sidebar-group {
   grid-column: 1 / -1;
-  padding: 18px 12px 6px;
+  padding: 16px 10px 6px;
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-caps);
   font-weight: 600;
   color: var(--color-neutral-600);
 }
-.nav-item > a {
+.nav-item > a, .nav-project a {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 10px 10px;
-  border-left: 2px solid transparent;
-  color: var(--color-neutral-700);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  line-height: 1.35;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 10px;
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: var(--tracking-tight);
 }
-.nav-item > a > svg { flex: none; }
-.nav-item > a[data-section-active="true"] { border-left-color: var(--color-accent); color: var(--color-text); background: var(--color-neutral-200); }
+.nav-item > a > svg, .nav-project a > svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.nav-method a {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline: 8px;
+  min-height: 44px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-neutral-700);
+}
+.primary-nav :is(a, button) { border-radius: 16px; }
+.primary-nav :is(a, button):focus-visible { outline-offset: -2px; }
+.nav-item > a[data-section-active="true"], .nav-project a[aria-current], .nav-method a[aria-current], .navigation-tools a[aria-current] {
+  color: var(--color-text);
+  background: var(--color-bg);
+  font-weight: 600;
+}
+.nav-item > a[aria-current="page"]::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--color-selected-bg);
+}
 .nav-item-toggle {
   display: grid;
   place-items: center;
@@ -471,28 +530,20 @@ main.shell {
 }
 .nav-item-toggle > svg { transition: transform 200ms var(--ease-out); }
 .nav-item-toggle[aria-expanded="true"] > svg { transform: rotate(180deg); }
-.nav-submenu { grid-column: 1 / -1; margin: 4px 0 8px 21px; border-left: 1px solid var(--color-neutral-300); }
+.nav-submenu { grid-column: 1 / -1; margin: 4px 0 8px 26px; padding-left: 6px; border-left: 1px solid var(--color-divider); }
 .nav-submenu[hidden] { display: none; }
-.nav-submenu a { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; font-size: var(--text-xs); line-height: 1.4; color: var(--color-neutral-700); }
-.nav-submenu a[aria-current="page"] { color: var(--color-accent-700); font-weight: 600; background: var(--color-neutral-200); }
-.nav-subitem { display: grid; grid-template-columns: minmax(0, 1fr) 36px; }
+.nav-submenu a { display: flex; align-items: center; min-height: 44px; padding: 8px 10px; font-size: var(--text-md); line-height: 1.4; color: var(--color-neutral-700); overflow-wrap: anywhere; }
+.nav-submenu a[aria-current="page"] { color: var(--color-text); font-weight: 600; background: var(--color-bg); }
+.nav-subitem { display: grid; grid-template-columns: minmax(0, 1fr) 44px; }
 .nav-subitem:not(.nav-subitem-has-menu) > a { grid-column: 1 / -1; }
-.nav-subitem-toggle { min-width: 36px; min-height: 36px; }
 .nav-submenu-nested { margin: 2px 0 6px 12px; border-left-color: var(--color-neutral-200); }
-/* Subgroup heading inside a submenu: bold, darker and ruled, so each group reads as a block. */
 .nav-subgroup {
-  margin-top: 10px;
-  padding: 10px 12px 4px;
-  border-top: 1px solid var(--color-divider);
-  font-size: var(--text-xs);
-  font-weight: 700;
+  padding: 12px 10px 2px;
+  font-size: var(--text-sm);
+  font-weight: 600;
   line-height: 1.3;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-caps);
   color: var(--color-text);
 }
-.nav-submenu > .nav-subgroup:first-child { margin-top: 0; border-top: 0; }
-.nav-submenu-nested a { min-height: 36px; padding-block: 6px; font-size: var(--text-xs); }
 .mobile-navigation {
   position: fixed;
   inset: 0;
@@ -511,19 +562,68 @@ main.shell {
 /* Set by navigation.tsx after a tap or click, cleared by the first key press. */
 .mobile-navigation[data-pointer-open] :focus-visible,
 .mobile-menu-trigger[data-pointer-focus]:focus-visible { outline: none; }
-.mobile-navigation::backdrop { background: rgb(20 20 20 / 38%); }
+.mobile-navigation::backdrop { background: rgb(10 19 28 / 36%); backdrop-filter: blur(5px); }
 .mobile-navigation-panel {
   display: flex;
   flex-direction: column;
-  width: min(340px, calc(100% - 44px));
-  height: 100%;
-  padding-bottom: env(safe-area-inset-bottom);
-  background: var(--color-bg);
-  border-right: 1px solid var(--color-neutral-300);
+  width: min(380px, calc(100% - 52px));
+  height: calc(100% - 16px);
+  margin: 8px;
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  background: var(--color-raised);
+  border-radius: var(--menu-radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
 }
-.mobile-navigation .sidebar-toolbar { padding-top: max(12px, env(safe-area-inset-top)); border-bottom: 1px solid var(--color-neutral-300); }
-/* Keep «Qualcosa non torna?» pinned: only the link list scrolls when nested menus grow. */
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-navigation[open] .mobile-navigation-panel { animation: menu-enter 220ms var(--ease-out); }
+  @keyframes menu-enter {
+    from { opacity: 0; transform: translateX(-20px); }
+  }
+}
+@media (max-width: 359px) {
+  .nav-item > a, .nav-project a { min-height: 44px; font-size: var(--text-md); gap: 8px; padding: 5px 6px; }
+}
+@media (max-height: 480px) {
+  .mobile-navigation-panel { overflow-y: auto; }
+  .mobile-navigation .primary-nav { min-height: 110px; }
+  .navigation-tools a { flex-direction: row; min-height: 44px; }
+  .navigation-tools a svg { display: none; }
+}
+/* Keep the project tools and report button reachable while browsing submenus. */
 .mobile-navigation .primary-nav { flex: 1; }
+@media (min-width: 960px) {
+  .mobile-navigation-panel:has(.nav-item[data-open]) { width: 780px; }
+
+  /* Position the open list against the nav, outside the sections' scroll area. */
+  .mobile-navigation .primary-nav {
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+  }
+  .nav-sections, .nav-item > .nav-submenu {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 4px 12px 16px;
+  }
+  .nav-sections { width: 380px; }
+  .nav-item > .nav-submenu {
+    position: absolute;
+    inset: 0 0 0 380px;
+    margin: 0;
+  }
+  .nav-item > .nav-item-toggle > svg { transform: rotate(-90deg); }
+  .nav-item[data-open] > :is(a, button) {
+    background: var(--color-bg);
+  }
+  .nav-item[data-open] > a { border-radius: 16px 0 0 16px; }
+  .nav-item[data-open] > button { border-radius: 0 16px 16px 0; }
+  .nav-item[data-open] > .nav-item-toggle { color: var(--color-accent-700); }
+  .nav-item[data-open] > a { font-weight: 600; }
+  .navigation-tools a { flex-direction: row; gap: 8px; min-height: 44px; font-size: var(--text-sm); }
+}
 /* Pad by the hidden scrollbar (set in navigation.tsx) so the page does not shift. */
 body:has(.mobile-navigation:modal) { overflow: hidden; padding-right: var(--scrollbar-width, 0px); }
 html:is([data-immersive="politici"], :has([data-immersive-page="politici"])) .site-content {
@@ -571,6 +671,7 @@ html:is([data-immersive="comuni"], :has([data-immersive-page="comuni"])) #conten
   max-width: none;
 }
 
+html:has([data-immersive-page="ex-ilva"]) .site-content,
 html:is([data-immersive="mobilita"], :has([data-immersive-page="mobilita"])) .site-content {
   margin-left: 0;
   padding: 0;
@@ -582,10 +683,12 @@ html:is([data-immersive="mobilita"], :has([data-immersive-page="mobilita"])) .si
 html:is([data-immersive="mobilita"], :has([data-immersive-page="mobilita"])) header.site-header {
   display: none !important;
 }
+html:has([data-immersive-page="ex-ilva"]) body,
 html:is([data-immersive="mobilita"], :has([data-immersive-page="mobilita"])) body {
   overflow: hidden;
   background: var(--color-bg);
 }
+html:has([data-immersive-page="ex-ilva"]) #contenuto-principale,
 html:is([data-immersive="mobilita"], :has([data-immersive-page="mobilita"])) #contenuto-principale {
   min-height: 100dvh;
   height: 100dvh;
@@ -617,8 +720,9 @@ html:is([data-immersive="mobilita"], :has([data-immersive-page="mobilita"])) #co
 
 @media (min-width: 1100px) {
   body { --site-header-height: 64px; --gutter: 36px; }
-  .header-inner { height: 64px; padding-block: 10px; gap: 20px; }
-  .header-inner .brand { margin-right: auto; padding-right: 20px; border-right: 1px solid var(--color-divider); }
+  .header-inner { height: 64px; padding-block: 10px; gap: 12px; }
+  .header-inner .brand { margin-right: 20px; }
+  .header-search-root { max-width: 440px; margin-right: auto; }
 }
 
 /* ── page shells ────────────────────────────────────────────────────────── */
@@ -640,6 +744,7 @@ main { display: block; }
 .page > .page-intro { margin-bottom: var(--space-2); }
 .page-intro h1 {
   margin: 0;
+  text-wrap: balance;
   font-size: var(--text-h1);
   /* Titles copied from sources (TED tenders, entities) can hold tokens such
      as "Gara_2026_PacemakerDefibrillatori" with no break opportunity; at
@@ -656,11 +761,7 @@ main { display: block; }
   color: var(--color-neutral-700);
 }
 
-/* Page header with a period control: text at left, the year selector at
-   right on the last baseline, wrapping under the text on narrow screens. */
-/* One segmented control for every exclusive choice on a page (year, metric,
-   view): bordered segments, ink for the chosen one. When the options do not
-   fit a phone they scroll sideways instead of widening the page. */
+/* Exclusive choices scroll within the control on narrow screens. */
 .segmented {
   display: inline-flex;
   max-width: 100%;
@@ -698,6 +799,68 @@ main { display: block; }
   background: var(--color-selected-bg);
 }
 .segmented > :is(a, button):focus-visible { outline-offset: -3px; }
+
+/* In a page the selected measure sits on a rule. Map controls keep
+   their opaque background over the basemap. */
+.page .segmented {
+  border: 0;
+  background: transparent;
+}
+.page .segmented > :is(a, button) {
+  border: 0;
+  padding-inline: var(--space-2);
+  color: var(--color-neutral-700);
+  background: transparent;
+}
+.page .segmented > :is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"]) {
+  color: var(--color-text);
+  box-shadow: inset 0 -2px var(--color-text);
+}
+
+.year-picker {
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+}
+.year-picker > .segmented { display: flex; }
+.year-picker div > :is(a, button) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1 0 44px;
+  width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: var(--color-neutral-600);
+  background: transparent;
+  font-size: var(--text-lg);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.year-picker .segmented > a { width: auto; font-size: var(--text-md); }
+.year-picker div > :is(a, button)[aria-current],
+.year-picker .segmented > a[aria-current] {
+  color: var(--color-text);
+  font-weight: 600;
+  box-shadow: none;
+}
+.year-picker div > :is(a, button)[aria-current]::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  border: 3px solid var(--color-accent-700);
+  border-radius: 50%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .page .segmented > :is(a, button):hover,
+  .year-picker div > :is(a, button):hover { color: var(--color-text); }
+}
+@media (max-width: 620px) {
+  .year-picker { width: 100%; }
+}
 
 /* Tabs on a rule: views or sections of one tool (the atlas institutions, the
    Comune sections). Grey labels, ink and a 2px rule under the current one, on
@@ -749,27 +912,56 @@ main { display: block; }
 .page-intro-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
 .page-intro-row > .page-intro { flex: 1 1 32rem; min-width: 0; }
 
-/* How complete a period is ("Dati parziali · gennaio-settembre 2026"): one chip
-   on every page, amber for partial, neutral when the period is closed. */
-.data-status {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-raised);
-  color: var(--color-neutral-700);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  line-height: 1.4;
-}
-.data-status[data-tone="partial"] { border-color: var(--color-warning-border); background: var(--color-warning-bg); color: var(--color-warning); }
-.page-intro > .data-status { margin-top: var(--space-3); }
-
 /* "In questa pagina": one index of anchors for every long page (Controlli,
    Dati, Busta paga, Pagella dei governi). A caption label, then ink links
    underlined, 44px targets, optional grey counts. Links to other pages do not
    belong here: they go in the text or in «Altro in …». */
+/* Jump links with a count, shared by the studies and publisher indexes. */
+.count-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0 var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.count-index a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  min-height: 48px;
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--color-neutral-300);
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.count-index a span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  border-radius: 50%;
+  color: var(--color-neutral-700);
+  background: var(--color-neutral-200);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.count-index a:is(:hover, :focus-visible) span {
+  color: var(--color-selected-text);
+  background: var(--color-selected-bg);
+}
+@media (min-width: 22rem) and (max-width: 620px) {
+  .count-index { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-4); }
+  .count-index a { font-size: var(--text-sm); }
+}
+
 .page-index { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-6); margin: 0; }
 .page-index > :is(h2, h3, p, span):first-child { margin: 0; font-size: var(--font-size-caption); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600); }
 .page-index ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); margin: 0; padding: 0; list-style: none; }
@@ -799,8 +991,8 @@ main :is([class*="eyebrow"], [class*="kicker"]):has(+ h1) { display: block; marg
 main :is([class*="eyebrow"], [class*="kicker"]) + h1 { margin-block-start: 0; }
 
 /* ── Full-screen maps: one bar (ImmersiveBar) ───────────────────────────────
-   Mobilità, politica and Comuni share the site header's ground, rule, mark,
-   type and outlined actions. Wide screens: one row. Phones: the map's name and
+   All maps share the site header's ground, rule, mark and actions.
+   Wide screens: one row. Phones: the map's name and
    the way back on the first row, the map's own controls on the second. */
 .immersive-bar {
   position: sticky;
@@ -847,9 +1039,14 @@ main :is([class*="eyebrow"], [class*="kicker"]) + h1 { margin-block-start: 0; }
 .immersive-bar-controls { display: flex; align-items: center; gap: var(--space-4); flex: 1 1 auto; min-width: 0; }
 .immersive-bar-tools { flex: 1 1 auto; min-width: 0; max-width: 34rem; }
 .immersive-bar-actions { display: flex; align-items: center; gap: var(--space-2); flex: none; margin-left: auto; }
-.immersive-bar-utilities { display: flex; align-items: center; gap: var(--space-2); flex: none; }
+.immersive-bar-utilities { display: flex; align-items: center; gap: var(--space-2); flex: none; margin-left: auto; }
 /* Every text action in the bar is the site header action, link, button or menu label alike. */
 .immersive-bar .header-action { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: 44px; padding-block: 0; padding-inline: var(--space-4); line-height: 1; text-decoration: none; }
+.immersive-bar :is(.header-action, .immersive-bar-title, .theme-toggle) {
+  border: 0;
+  border-radius: 24px;
+}
+.immersive-bar .immersive-back { background: var(--color-raised); }
 .immersive-bar .theme-toggle { color: var(--color-neutral-700); }
 /* «Fonti e limiti»: the label and a chevron on wide screens, the info glyph on phones. */
 .immersive-bar-info { display: none; }
@@ -865,9 +1062,25 @@ main :is([class*="eyebrow"], [class*="kicker"]) + h1 { margin-block-start: 0; }
 }
 details[open] > .immersive-bar-summary::after { transform: rotate(180deg); }
 /* A view switch in the bar (mobilità: «Velocità | Tempo reale»): icon or dot beside the label. */
-/* Same 44px outer box as the bar's outlined actions: the frame is drawn inside, so
-   each segment stays a full 44px target. */
-.immersive-bar .segmented { border: 0; box-shadow: inset 0 0 0 1px var(--color-neutral-400); }
+[data-immersive-page] :is(.segmented, .segmented > *, .btn, .map-search, .map-action) {
+  border-radius: 24px;
+}
+[data-immersive-page="ex-ilva"] [data-open] { border-radius: var(--menu-radius); }
+[data-immersive-page="ex-ilva"] :is([data-view-toggle], [data-dust-toggle], [data-event-step]) {
+  border-radius: 24px;
+  border-color: var(--color-divider);
+  box-shadow: var(--shadow-sm);
+}
+[data-immersive-page] .segmented,
+[data-immersive-page] .segmented > :is(a, button) { border: 0; }
+[data-immersive-page] .segmented > :is(a, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+.immersive-bar [role="search"] input { border-radius: 24px; }
+.immersive-bar [role="search"] .btn { border: 0; background: var(--color-raised); }
+.immersive-bar [role="search"] .btn:hover,
+.immersive-bar .immersive-back:hover { background: var(--color-neutral-200); }
 .immersive-bar .segmented > * { grid-auto-flow: column; gap: var(--space-2); text-decoration: none; }
 .immersive-menu { position: relative; }
 .immersive-menu[open] > summary { background: var(--color-neutral-200); }
@@ -885,18 +1098,18 @@ details[open] > .immersive-bar-summary::after { transform: rotate(180deg); }
   overscroll-behavior: contain;
   padding: var(--space-6);
   border: 1px solid var(--color-neutral-300);
-  border-radius: 0;
+  border-radius: var(--menu-radius);
   background: var(--color-raised);
   box-shadow: var(--shadow-lg);
   color: var(--color-text);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: 400;
   line-height: 1.5;
   text-align: left;
   white-space: normal;
 }
 .immersive-panel-start { left: calc(-1 * var(--space-2)); right: auto; width: min(24rem, calc(100vw - 32px)); padding: var(--space-4); }
-.immersive-panel h2 { margin: 0 0 var(--space-2); font-size: var(--text-lg); font-weight: 600; line-height: 1.3; }
+.immersive-panel h2 { margin: 0 0 var(--space-3); font-size: var(--text-2xl); font-weight: 600; line-height: 1.3; }
 .immersive-panel :is(h3, .immersive-panel-label) { margin: var(--space-6) 0 var(--space-2); font-size: var(--text-xs); font-weight: 600; line-height: 1.4; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-neutral-600); }
 .immersive-panel .immersive-panel-label { margin-top: 0; }
 .immersive-panel p { margin: var(--space-2) 0 0; color: var(--color-neutral-700); }
@@ -912,16 +1125,32 @@ details[open] > .immersive-bar-summary::after { transform: rotate(180deg); }
 .immersive-panel code { font-size: var(--text-xs); }
 .immersive-panel .immersive-map-list { gap: 0; margin: 0; }
 .immersive-panel p + .immersive-map-list { margin-top: var(--space-3); }
-.immersive-map-list li { padding: 0; border-bottom: 1px solid var(--color-divider); }
-.immersive-map-list li:last-child { border-bottom: 0; }
-.immersive-panel .immersive-map-list a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 60px; margin-inline: calc(-1 * var(--space-2)); padding: var(--space-3) var(--space-2); color: var(--color-text); text-decoration: none; }
-.immersive-map-list a > span { display: grid; gap: 2px; }
-.immersive-map-list strong { font-size: var(--text-md); font-weight: 600; }
+.immersive-map-list li { padding: 0; border: 0; }
+.immersive-panel .immersive-map-list a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-3) var(--space-2);
+  border-radius: 16px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.immersive-map-list a[aria-current] { background: var(--color-bg); }
+.immersive-map-list img { flex: none; border-radius: 50%; object-fit: cover; }
+.immersive-map-list a > span { flex: 1; display: grid; gap: 2px; }
+.immersive-map-list strong { font-size: var(--text-lg); font-weight: 600; line-height: 1.25; }
 .immersive-map-list small { font-size: var(--text-sm); color: var(--color-neutral-600); }
 .immersive-map-list a > svg { flex: none; color: var(--color-neutral-600); }
 .immersive-map-list a[aria-current="page"] > svg { color: var(--color-text); }
 @media (hover: hover) and (pointer: fine) {
   .immersive-panel .immersive-map-list a:hover { background: var(--color-neutral-100); }
+}
+@media (min-width: 721px) and (max-width: 1000px) {
+  .immersive-bar-title-long, .immersive-bar-label, .immersive-bar-summary::after { display: none; }
+  .immersive-bar-title-short { display: inline; }
+  .immersive-bar-info { display: block; }
+  .immersive-bar .immersive-bar-summary { width: 44px; padding: 0; }
 }
 @media (max-width: 720px) {
   .immersive-bar {
@@ -956,10 +1185,14 @@ details[open] > .immersive-bar-summary::after { transform: rotate(180deg); }
   .immersive-panel-start { left: var(--gutter); right: var(--gutter); top: calc(100% + var(--space-1)); width: auto; max-height: calc(100dvh - 140px); }
 
 }
-/* «DVNS» beside the mark while it fits beside the map name and the way back. */
-@media (max-width: 379px) {
+/* The mark is the home link. Leave room for the map name on phones. */
+@media (max-width: 720px) {
   .immersive-bar-word,
-  .immersive-bar-rule { display: none; }
+  .immersive-bar-rule,
+  .immersive-map-list small { display: none; }
+  .immersive-bar-brand { gap: var(--space-1); }
+  .immersive-map-list img { width: 40px; height: 40px; }
+  .immersive-map-list strong { font-size: var(--text-lg); }
 }
 @media (max-width: 360px) {
   .immersive-bar .header-action { padding-inline: var(--space-2); }
@@ -1009,17 +1242,17 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px 20px;
-  padding: 24px 28px;
-  color: var(--color-announcement-text);
-  background: var(--color-announcement-bg);
+  padding-block: 24px;
+  border-block: 1px solid var(--color-divider);
+  color: var(--color-text);
 }
 .footer-support-action > svg {
   width: 52px;
   height: 52px;
   padding: 13px;
-  color: var(--color-announcement-bg);
-  background: var(--color-announcement-text);
-  border-radius: 0;
+  color: var(--color-announcement-text);
+  background: var(--color-announcement-bg);
+  border-radius: 50%;
 }
 .footer-support-copy { display: grid; gap: 4px; font-size: var(--text-md); line-height: 1.5; }
 .footer-support-copy strong { font-size: var(--text-2xl); font-weight: 600; line-height: 1.25; }
@@ -1059,7 +1292,7 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   .footer-top { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .footer-directory { flex-direction: column; align-items: flex-start; }
   .footer-actions { justify-content: flex-start; }
-  .footer-support-action { grid-template-columns: auto minmax(0, 1fr); padding: 20px; gap: 12px; }
+  .footer-support-action { grid-template-columns: auto minmax(0, 1fr); padding-block: 20px; gap: 12px; }
   .footer-support-action > svg { width: 40px; height: 40px; padding: 10px; }
   .footer-support-copy { display: contents; }
   .footer-support-copy strong { font-size: var(--text-xl); }
@@ -1084,11 +1317,10 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 
 /* Hover is a pointer affordance: on touch screens it would stick after a tap. */
 @media (hover: hover) and (pointer: fine) {
-  .header-search button:hover svg { background: var(--color-accent-700); color: var(--color-raised); }
+  .header-search button:hover { color: var(--color-accent-700); }
   .navigation-tools a:hover { background: var(--color-neutral-100); color: var(--color-text); }
-  .nav-item > a:hover, .nav-item-toggle:hover, .nav-submenu a:hover { color: var(--color-text); background: var(--color-neutral-200); }
-  /* The global link hover (dark red) would win over the banner text and vanish on the dark background. */
-  .footer-support-action:hover { color: var(--color-announcement-text); }
+  .primary-nav :is(a, button):hover, .sidebar-toolbar .navigation-button:hover { color: var(--color-text); background: var(--color-surface); }
+  .footer-support-action:hover { color: var(--color-text); }
   .footer-support-action:hover .footer-support-label { text-decoration-thickness: 2px; }
   .footer-social .footer-link:hover { color: var(--color-text); background: var(--color-neutral-200); }
   .footer-actions a:hover { color: var(--color-text); }
@@ -1104,8 +1336,13 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  column-gap: var(--space-4);
+  border-block: 1px solid var(--color-divider);
+}
+@media (min-width: 901px) {
+  .stat-strip:has(> div:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 /* Each figure spans label, value and note rows of the strip (subgrid), so
    values line up across a row even when one label wraps to two lines. */
@@ -1115,10 +1352,12 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   grid-template-rows: subgrid;
   align-content: start;
   min-width: 0;
-  padding: var(--space-4);
+  padding-block: var(--space-4);
+  padding-inline-end: var(--space-4);
+  overflow-wrap: anywhere;
   border-right: 1px solid var(--color-divider);
 }
-.stat-strip > div:last-child { border-right: 0; }
+.stat-strip > div:last-child { border-right: 0; padding-inline-end: 0; }
 .stat-strip dt,
 .stat-strip .stat-label {
   display: block;
@@ -1146,7 +1385,7 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 /* Two figures a row in a narrow column (the Comune head); one a row on phones. */
 @media (min-width: 621px) {
   .stat-strip-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stat-strip-2 > div:nth-child(2n) { border-right: 0; }
+  .stat-strip-2 > div:nth-child(2n) { border-right: 0; padding-inline-end: 0; }
   .stat-strip-2 > div { border-bottom: 1px solid var(--color-divider); }
   .stat-strip-2 > div:last-child,
   .stat-strip-2 > div:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
@@ -1177,9 +1416,8 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 }
 
 .notice {
-  padding: var(--space-4);
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-neutral-300);
+  padding: var(--space-3) var(--space-4);
+  border-block: 1px solid var(--color-divider);
 }
 .notice > strong {
   display: block;
@@ -1304,7 +1542,7 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
     z-index: 40;
     width: auto;
     padding: 8px var(--gutter);
-    background: var(--color-raised);
+    background: var(--header-bg);
     box-shadow: var(--shadow-md);
   }
   .header-search-root[data-expanded="true"] .header-search { display: block; }
@@ -1316,7 +1554,7 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 
 @media (max-width: 900px) {
   .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stat-strip > div:nth-child(2n) { border-right: 0; }
+  .stat-strip > div:nth-child(2n) { border-right: 0; padding-inline-end: 0; }
   .stat-strip > div { border-bottom: 1px solid var(--color-divider); }
   .stat-strip > div:last-child,
   .stat-strip > div:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
@@ -1326,21 +1564,36 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 
 @media (max-width: 620px) {
   :root { --gutter: 14px; }
-  body { font-size: var(--text-md); }
+  body { --site-header-height: 58px; font-size: var(--text-md); }
+  .header-inner { height: var(--site-header-height); padding: 6px var(--space-1); gap: var(--space-1); }
+  .header-inner .mobile-menu-trigger { background: transparent; }
+  .header-inner :is(.navigation-button, .theme-toggle, .header-action-newsletter) > svg {
+    width: 22px;
+    height: 22px;
+    color: var(--color-text);
+  }
+  .header-inner .mobile-menu-trigger > svg { width: 26px; height: 26px; }
+  .brand { gap: var(--space-2); }
   .brand-mark { width: 34px; height: 34px; }
   .brand-text strong { font-size: var(--text-xl); }
-  .header-action { padding-inline: 12px; }
   /* GitHub moves into the menu (navigation-tools) to free a header slot. */
   .header-action-repo { display: none; }
-  /* Phones keep the newsletter as a 44px envelope; the menu spells it out. */
-  .header-action-newsletter { justify-content: center; width: 44px; padding: 0; border-color: transparent; }
-  .header-action-newsletter .header-action-label { display: none; }
   .page-intro h1 { font-size: var(--text-h1); }
   .stat-strip { grid-template-columns: 1fr; }
-  .stat-strip > div { border-right: 0; border-bottom: 1px solid var(--color-divider); }
+  .stat-strip > div { padding: var(--space-3) 0; border-right: 0; border-bottom: 1px solid var(--color-divider); }
   .stat-strip > div:last-child { border-bottom: 0; }
   .stat-strip dd,
   .stat-strip .stat-value { font-size: var(--text-2xl); }
+}
+/* The four short readings on the overview pages fit in pairs. Longer
+   figures in detailed reports still get the full width on phones. */
+@media (min-width: 23rem) and (max-width: 620px) {
+  .stat-strip.stat-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stat-overview > div:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+  .stat-overview > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .stat-overview :is(dd, .stat-value) { font-size: var(--text-xl); }
 }
 @media (max-width: 350px) {
   /* The smallest phones keep the DVNS wordmark whole: the newsletter stays
@@ -1367,11 +1620,16 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 
 /* Shared shell: the full menu opens on request at every viewport. */
 body:has([data-home-editorial]) { background: var(--color-raised); }
-body:has([data-home-editorial]) .site-footer { margin-top: 0; }
+body:has([data-home-editorial]) .site-footer { margin-top: 0; border-top: 0; }
 .site-content { margin-left: 0; padding-left: 0; flex: 1 0 auto; display: flex; flex-direction: column; }
 #contenuto-principale { flex: 1 0 auto; }
 .mobile-menu-trigger { display: inline-flex; background: transparent; }
-.site-header :is(.navigation-button, .theme-toggle, .header-action-icon) { border-radius: 0; }
-.home-header-links { display: flex; align-items: center; flex: none; gap: 20px; }
-.home-header-links a { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; color: var(--color-text); font-size: var(--text-md); font-weight: 600; }
+.site-header :is(.navigation-button, .theme-toggle, .header-action-icon) { border-radius: 50%; }
+.header-action-newsletter span { display: none; }
+@media (min-width: 1280px) {
+  .site-header .header-actions .header-action-newsletter { display: inline-flex; align-items: center; gap: 8px; width: auto; padding-inline: 12px; border-radius: 24px; }
+  .header-action-newsletter span { display: inline; }
+}
+.home-header-links { display: flex; align-items: center; flex: none; gap: 28px; margin-left: auto; margin-right: 14px; }
+.home-header-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text); font-size: var(--text-md); font-weight: 500; }
 @media (max-width: 1099px) { .home-header-links { display: none; } }

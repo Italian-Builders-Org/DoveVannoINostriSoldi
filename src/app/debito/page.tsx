@@ -92,33 +92,16 @@ export default function PublicDebtPage() {
         <p className={styles.meta}>{data.measurement.precisionNote}</p>
       </header>
 
-      <div className={`stat-strip ${styles.periodStrip}`} aria-label="Periodi dei dati">
-        <div>
-          <span className="stat-label">Stock al</span>
-          <span className="stat-value">{longDate(stock.referenceDate)}</span>
-          <span className="stat-note">Banca d’Italia · aggiornamento mensile</span>
-        </div>
-        <div>
-          <span className="stat-label">Detentori al</span>
-          <span className="stat-value">{longDate(holders.referenceDate)}</span>
-          <span className="stat-note">Banca d’Italia · ultimo periodo completo</span>
-        </div>
-        <div>
-          <span className="stat-label">Interessi</span>
-          <span className="stat-value">{annual.referenceYear}</span>
-          <span className="stat-note">Eurostat · aggiornamento annuale</span>
-        </div>
-      </div>
-
       <section className={`panel ${styles.section}`} aria-labelledby="quanto">
         <h2 className={styles.sectionTitle} id="quanto">1. Quanto debito c’è?</h2>
         <div className={styles.overviewGrid}>
           <div className={styles.hero}>
+            <strong>Stock al {longDate(stock.referenceDate)}</strong>
             <div className={styles.heroValue}>{compactEuro(euro(stock.totalCents))}</div>
             <div className={styles.exact}>{sourceMillions(stock.totalCents)} milioni di euro nella fonte</div>
             <p className={styles.change}>{signed(stock.changeCents)} rispetto al mese precedente · {stock.changeCents >= 0 ? "aumento" : "diminuzione"}</p>
             <p>Debito lordo della PA a fine mese secondo il perimetro Maastricht: non è la spesa dell’anno e non è una fattura individuale.</p>
-            <p className={styles.meta}>Dato al {longDate(stock.referenceDate)} · fonte in milioni di euro, equivalente convertito per la visualizzazione · <a href={data.sources.bancaditalia.landingUrl} target="_blank" rel="noreferrer">Fonte: Banca d’Italia</a></p>
+            <p className={styles.meta}>Aggiornamento mensile · fonte in milioni di euro, equivalente convertito per la visualizzazione · <a href={data.sources.bancaditalia.landingUrl} target="_blank" rel="noreferrer">Fonte: Banca d’Italia</a></p>
             {stock.freshness.state === "stale" && <p className="notice warning-notice"><strong>Aggiornamento in ritardo.</strong> Lo stock ha superato la soglia di 75 giorni.</p>}
             <ShareFactButton
               title="Debito pubblico italiano"
@@ -177,7 +160,7 @@ export default function PublicDebtPage() {
 
       <section className={`panel ${styles.section}`} aria-labelledby="detiene">
         <h2 className={styles.sectionTitle} id="detiene">5. Chi lo detiene?</h2>
-        <p>Dato al {longDate(holders.referenceDate)}: la pubblicazione dei detentori è più lenta dello stock e non viene riempita in avanti.</p>
+        <p><strong>Detentori al {longDate(holders.referenceDate)}</strong> · ultimo periodo completo. La pubblicazione dei detentori è più lenta dello stock e non viene riempita in avanti.</p>
         <div className={styles.tableWrap} role="region" aria-label="Detentori del debito" tabIndex={0}>
           <table className="table"><thead><tr><th scope="col">Settore</th><th scope="col" className="num">Importo</th><th scope="col" className="num">Quota</th></tr></thead><tbody>{holders.sectors.map((sector) => <tr key={sector.id}><th scope="row">{sector.label}</th><td className="num">{exactEuro(euro(sector.amountCents))}</td><td className="num">{bpPercent(sector.shareBasisPoints)}</td></tr>)}</tbody></table>
         </div>

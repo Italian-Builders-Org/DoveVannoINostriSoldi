@@ -34,6 +34,7 @@
   --color-surface: #e8edf2;
   --color-raised: #ffffff;
   --color-text: #182b3a;
+  --brand-wordmark: #111418;
   --color-on-strong: #ffffff;
   --color-on-strong-muted: #c5cfd8;
   --color-accent: #b42332;
@@ -240,6 +241,7 @@
   --color-surface: #171b1f;
   --color-raised: #1f2328;
   --color-text: #edf0f2;
+  --brand-wordmark: #ffffff;
 
   --color-on-strong: #1f2328;
   --color-on-strong-muted: #434e57;
@@ -438,9 +440,8 @@ textarea.input {
 /* — surfaces — */
 .panel {
   min-width: 0;
-  padding: 18px;
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--color-divider);
 }
 .panel-accent {
   background: var(--color-neutral-100);

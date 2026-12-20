@@ -6,10 +6,9 @@
 
 .hero {
   margin-top: var(--space-4);
-  padding: 20px;
+  padding-block: var(--space-4);
   color: var(--color-text);
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  border-top: 1px solid var(--color-divider);
 }
 
 .kicker,
@@ -95,11 +94,10 @@
 .heroPillars {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 1px;
+  column-gap: var(--space-3);
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
-  background: var(--color-neutral-300);
 }
 
 .heroPillars li {
@@ -107,8 +105,8 @@
   flex-direction: column;
   gap: 3px;
   min-width: 0;
-  padding: 9px;
-  background: var(--color-raised);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-divider);
 }
 
 .heroPillars span {
@@ -135,9 +133,8 @@
 
 .disclaimer {
   margin: 0;
-  padding: 14px clamp(16px, 3vw, 24px);
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-divider);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-divider);
   font-size: var(--text-md);
 }
 
@@ -1622,7 +1619,7 @@
   }
 
   .hero {
-    padding: 12px 10px;
+    padding-block: var(--space-3);
   }
 
   .hero h1 {
@@ -1652,7 +1649,7 @@
 
   .periodLine {
     margin: 6px 0;
-    font-size: var(--text-2xs);
+    font-size: var(--text-sm);
   }
 
   /* Five 12px labels do not fit one phone row: three then two, the last one
@@ -1666,7 +1663,7 @@
   }
 
   .heroPillars li {
-    padding: 8px 6px;
+    padding-block: var(--space-2);
   }
 
   .heroPillars span {
@@ -1679,8 +1676,8 @@
 
 
   .disclaimer {
-    padding: 10px 12px;
-    font-size: var(--text-xs);
+    padding-block: 10px;
+    font-size: var(--text-sm);
   }
 
   .section {

@@ -1,5 +1,4 @@
 import { publicPageMetadata } from "@/lib/page-metadata";
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { coverage, KIND_LABEL, STATUS_LABEL, type FactKind, type LeggiChart, type LeggiFact, type LeggiIndicator, type LeggiMeasure, type LeggiSnapshot } from "@/lib/leggi";
@@ -7,6 +6,7 @@ import { loadLeggi, LeggiUnavailableError } from "@/lib/leggi-store";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import { LeggiChartView } from "./leggi-chart";
+import study from "../studies.module.css";
 import styles from "./leggi.module.css";
 import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
@@ -412,15 +412,10 @@ export default async function LeggiStudy() {
 
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/studi">Studi</Link> <span aria-hidden="true">/</span> <span>Leggi alla prova</span>
-      </nav>
-
       <header className={styles.hero}>
         <p className={styles.eyebrow}>Studio · Leggi e conti pubblici · fonti verificate al {date(data.observedAt)}</p>
         <h1>{title}</h1>
-        {intro}
-        <dl className={styles.stats}>
+        <dl className={study.indicators}>
           <div>
             <dt>Misure analizzate</dt>
             <dd>{data.measures.length}</dd>
@@ -442,6 +437,7 @@ export default async function LeggiStudy() {
             <span>segnalate come «non valutato», mai come zero</span>
           </div>
         </dl>
+        {intro}
       </header>
 
       <nav className={styles.toc} aria-label="Indice delle misure">

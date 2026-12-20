@@ -4,18 +4,6 @@
   margin-bottom: 6px;
 }
 
-.periodStrip:global(.stat-strip) {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.periodStrip:global(.stat-strip) > div:nth-child(2) {
-  border-right: 1px solid var(--color-divider);
-}
-
-.periodStrip:global(.stat-strip) :global(.stat-value) {
-  font-size: var(--text-2xl);
-}
-
 .section {
   display: grid;
   gap: var(--space-4);
@@ -43,10 +31,7 @@
 
 .hero {
   min-width: 0;
-  padding: 18px;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-divider);
-  border-top: 2px solid var(--color-neutral-500);
+  padding-block: var(--space-2);
 }
 
 .hero p {
@@ -87,9 +72,8 @@
 
 .card {
   min-width: 0;
-  padding: 16px;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-divider);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--color-divider);
 }
 
 .card h3 {
@@ -346,19 +330,6 @@
 }
 
 @media (max-width: 620px) {
-  .periodStrip:global(.stat-strip) {
-    grid-template-columns: 1fr;
-  }
-
-  .periodStrip:global(.stat-strip) > div {
-    border-right: 0;
-    border-bottom: 1px solid var(--color-divider);
-  }
-
-  .periodStrip:global(.stat-strip) > div:last-child {
-    border-bottom: 0;
-  }
-
   .gridTwo {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -367,7 +338,6 @@
     font-size: var(--text-2xl);
   }
 
-  .hero,
   .impact article {
     padding: 14px;
   }

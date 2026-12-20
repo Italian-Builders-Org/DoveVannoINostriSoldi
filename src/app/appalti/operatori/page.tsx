@@ -762,23 +762,14 @@ export default async function OperatoriPage({ searchParams }: { searchParams: Pr
 
   return (
     <main className={`shell page ${styles.page}`}>
-      <nav aria-label="Percorso">
-        <Link href="/appalti">Appalti pubblici</Link>
-        {showList ? (
-          <>
-            {" "}
-            / <Link href="/appalti/operatori">Imprese aggiudicatarie</Link> / Elenco completo
-          </>
-        ) : (
-          <> / Imprese aggiudicatarie</>
-        )}
-      </nav>
       <div className="page-intro">
-        <p className={styles.eyebrow}>ANAC · aggiudicatari, aggiudicazioni e CIG</p>
+        <p className={styles.eyebrow}>
+          <Link href="/appalti">Appalti pubblici</Link> · ANAC
+        </p>
         <h1>{showList ? "Elenco completo delle imprese" : "Imprese aggiudicatarie"}</h1>
         <p>
           {showList
-            ? "Tutte le imprese con CF valido nello snapshot, ordinate per conteggio o valore attribuibile."
+            ? <>Tutte le <Link href="/appalti/operatori">imprese aggiudicatarie</Link> con CF valido nello snapshot, ordinate per conteggio o valore attribuibile.</>
             : "Classifiche degli aggiudicatari di appalti pubblici. Per gli aggregati CCIAA/ISTAT: "}
           {showList ? null : <Link href="/imprese">Atlante imprese</Link>}
           {showList ? null : "."}

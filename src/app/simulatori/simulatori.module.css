@@ -54,10 +54,7 @@
 .sources li { margin-block: .7rem; }
 
 /* Index card list */
-.cards { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: .8rem; max-width: 48rem; }
-.card { padding: 1.2rem 1.4rem; background: var(--color-raised); border-left: 2px solid var(--color-accent); }
-.card h2 { font-size: var(--text-xl); margin: 0 0 .35rem; }
-.card p { margin: .35rem 0 0; }
+.cards { list-style: none; padding: 0; margin: 0; max-width: 48rem; }
 
 /* Controls */
 .tool { max-width: 960px; margin-top: 1.6rem; padding: 1.4rem; background: var(--color-raised); border: 1px solid var(--color-neutral-300); }

@@ -6,6 +6,7 @@ import { loadPerMille, PerMilleUnavailableError } from "@/lib/per-mille-store";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import { DueExplorer, OttoExplorer, type DueExplorerYear, type OttoExplorerYear } from "./per-mille-explorer";
+import study from "../studies.module.css";
 import styles from "./per-mille.module.css";
 import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
@@ -95,25 +96,21 @@ export default async function PerMilleStudy() {
 
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/studi">Studi</Link> <span aria-hidden="true">/</span> <span>8 e 2 per mille</span>
-      </nav>
-
       <header className={styles.hero}>
         <p className={styles.eyebrow}>Studio · Fisco e destinazioni IRPEF · dati al {data.observedAt.split("-").reverse().join("/")}</p>
         <h1>{title}</h1>
+        <dl className={study.indicators}>
+          <div><dt>8 per mille ripartito nel {latest.payoutYear}</dt><dd>{two.format(latest.amount! / 1e9)} mld €</dd><span>redditi {latest.taxYear}</span></div>
+          <div><dt>Contribuenti che scelgono</dt><dd>{pct(view.participation)}</dd><span>{integer.format(latest.validChoices)} su {integer.format(latest.contributors)}</span></div>
+          <div><dt>Alla Chiesa cattolica</dt><dd>{pct(cei.shareOfAmount!)}</dd><span>dell&apos;importo {latest.payoutYear}, {pct(cei.shareOfChoices!)} delle scelte</span></div>
+          <div><dt>2 per mille ai partiti</dt><dd>{one.format(dueLatest.total.amount / 1e6)} mln €</dd><span>dichiarazioni {dueLatest.declarationYear}, {pct(dueView.participation, 2)} dei contribuenti</span></div>
+        </dl>
         <p className={styles.dek}>
           Nel {latest.payoutYear} l&apos;8 per mille dell&apos;IRPEF ha ripartito {mld(latest.amount!)} di euro fra lo Stato e {view.rows.length - 1} confessioni
           religiose. Ha firmato solo il {pct(view.participation)} dei contribuenti, ma la quota di chi non sceglie viene divisa con le stesse
           proporzioni. Il 2 per mille ai partiti vale molto meno: {mln(dueLatest.total.amount)} di euro con le dichiarazioni {dueLatest.declarationYear}.
           Questi sono i numeri del Dipartimento delle Finanze, senza giudizi.
         </p>
-        <dl className={styles.stats}>
-          <div><dt>8 per mille ripartito nel {latest.payoutYear}</dt><dd>{two.format(latest.amount! / 1e9)} mld €</dd><span>redditi {latest.taxYear}</span></div>
-          <div><dt>Contribuenti che scelgono</dt><dd>{pct(view.participation)}</dd><span>{integer.format(latest.validChoices)} su {integer.format(latest.contributors)}</span></div>
-          <div><dt>Alla Chiesa cattolica</dt><dd>{pct(cei.shareOfAmount!)}</dd><span>dell&apos;importo {latest.payoutYear}, {pct(cei.shareOfChoices!)} delle scelte</span></div>
-          <div><dt>2 per mille ai partiti</dt><dd>{one.format(dueLatest.total.amount / 1e6)} mln €</dd><span>dichiarazioni {dueLatest.declarationYear}, {pct(dueView.participation, 2)} dei contribuenti</span></div>
-        </dl>
       </header>
 
       <section className={styles.section} id="come-funziona" aria-labelledby="come-funziona-title">

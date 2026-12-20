@@ -1,5 +1,6 @@
 import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
+import Image from "next/image";
 import { papers } from "@/lib/papers";
 import { monthlyReports } from "@/lib/monthly-reports";
 import { MONTHLY_REPORT_SERIES, issueMonthLabel } from "@/lib/monthly-reports-contract";
@@ -70,6 +71,9 @@ function EntryCard({ entry }: { entry: Entry }) {
           {entry.title}
         </Link>
       </h3>
+      {entry.id === "comuni-dissesto" && (
+        <Image className={styles.preview} src="/home/studi/comuni-dissesto.webp" width={1280} height={800} alt="" unoptimized />
+      )}
       {entry.meta && <p className={styles.entryMeta}>{entry.meta}</p>}
       {entry.warning && <p className={styles.warning}>{entry.warning}</p>}
       <p className={styles.summary}>{entry.summary}</p>
@@ -370,7 +374,7 @@ export default function StudiesPage() {
 
   return (
     <main className={`shell page ${styles.page}`}>
-      <header className={`page-intro ${styles.intro}`}>
+      <header className="page-intro">
         <span className={styles.eyebrow}>Ricerca civica · Pubblicazioni</span>
         <h1>Studi</h1>
         <p>
@@ -379,13 +383,13 @@ export default function StudiesPage() {
         </p>
       </header>
 
-      <nav className={styles.index} aria-label="Temi degli studi">
-        <ul>
+      <nav aria-label="Temi degli studi">
+        <ul className={`count-index ${styles.themes}`}>
           {themes.map((theme) => (
             <li key={theme.id}>
               <a href={`#${theme.id}`}>
                 {theme.title}
-                <span className={styles.count} aria-label={`${theme.entries.length} voci`}>
+                <span aria-label={`${theme.entries.length} voci`}>
                   {theme.entries.length}
                 </span>
               </a>

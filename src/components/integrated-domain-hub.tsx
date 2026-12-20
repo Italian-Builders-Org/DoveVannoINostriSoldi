@@ -74,10 +74,14 @@ export default async function IntegratedDomainHub({
         <p>{introduction}</p>
       </header>
 
-      <section className="stat-strip" aria-label={`Copertura: ${title}`}>
+      <section className="stat-strip stat-overview" aria-label={`Copertura: ${title}`}>
         <div>
           <span className="stat-label">Dataset</span>
           <span className="stat-value">{integer(selected.length)}</span>
+        </div>
+        <div>
+          <span className="stat-label">Dataset consultabili</span>
+          <span className="stat-value">{integer(queryable)}</span>
         </div>
         <div>
           <span className="stat-label">Righe sorgente</span>
@@ -86,10 +90,6 @@ export default async function IntegratedDomainHub({
         <div>
           <span className="stat-label">Righe consultabili</span>
           <span className="stat-value">{integer(publicRows)}</span>
-        </div>
-        <div>
-          <span className="stat-label">Dataset consultabili</span>
-          <span className="stat-value">{integer(queryable)}</span>
         </div>
       </section>
 
@@ -111,7 +111,7 @@ export default async function IntegratedDomainHub({
               <div className={styles.featureCopy}>
                 <div className={styles.featureTitle}>
                   <h3><Link href={`/${topic.section}/${topic.slug}`}>{topic.title}</Link></h3>
-                  <span className="tag tag-neutral">{topic.status}</span>
+                  <span className={styles.status}>{topic.status}</span>
                 </div>
                 <p>{topic.hubSummary}</p>
                 <ul>

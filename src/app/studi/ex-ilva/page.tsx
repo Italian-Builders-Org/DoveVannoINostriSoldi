@@ -1,11 +1,11 @@
 import { publicPageMetadata } from "@/lib/page-metadata";
-import Link from "next/link";
 
 import { levelItems, money, type ExIlvaSnapshot } from "@/lib/ex-ilva";
 import { ExIlvaUnavailableError, loadExIlva } from "@/lib/ex-ilva-store";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import { ExIlvaExplorer } from "./ex-ilva-explorer";
+import study from "../studies.module.css";
 import styles from "./ex-ilva.module.css";
 import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
@@ -75,13 +75,15 @@ export default async function ExIlvaStudy() {
 
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/studi">Studi</Link> <span aria-hidden="true">/</span> <span>Ex Ilva</span>
-      </nav>
-
       <header className={styles.hero}>
         <p className={styles.eyebrow}>Studio · Imprese e partecipazioni pubbliche · dati al {data.observedAt.split("-").reverse().join("/")}</p>
         <h1>{title}</h1>
+        <dl className={study.indicators}>
+          <div data-stat="paid"><dt>Versati</dt><dd>{money(t.paidEuro)}</dd><span>2015-2026, erogazioni lorde documentate</span></div>
+          <div data-stat="authorized"><dt>Stanziati per legge</dt><dd>{money(t.authorizedThroughEuro)}</dd><span>fino al {data.observedYear}, erogazioni non rendicontate</span></div>
+          <div data-stat="repaid"><dt>Prestati e restituiti</dt><dd>{money(t.repaidEuro)}</dd><span>già compresi nei versati, restituiti nel 2017-2018</span></div>
+          <div data-stat="riva"><dt>Fondi dei Riva</dt><dd>{money(rivaIn.euro)}</dd><span>risorse di origine privata sequestrate</span></div>
+        </dl>
         <p className={styles.dek}>
           Dal 2015 lo Stato e Invitalia hanno versato al gruppo ex Ilva (Ilva, Acciaierie d&apos;Italia e le loro società) {money(t.paidEuro)}, al
           lordo, secondo i documenti ufficiali che abbiamo verificato uno per uno; {money(t.repaidEuro)} sono stati poi restituiti. Altri {money(t.authorizedThroughEuro)} sono stati stanziati per
@@ -89,12 +91,6 @@ export default async function ExIlvaStudy() {
           completa delle somme erogate. Non abbiamo trovato nemmeno un rendiconto pubblico unico e completo: qui le cifre restano divise per livello,
           perché sommarle darebbe un numero senza significato.
         </p>
-        <dl className={styles.stats}>
-          <div data-stat="paid"><dt>Versati</dt><dd>{money(t.paidEuro)}</dd><span>2015-2026, erogazioni lorde documentate</span></div>
-          <div data-stat="authorized"><dt>Stanziati per legge</dt><dd>{money(t.authorizedThroughEuro)}</dd><span>fino al {data.observedYear}, erogazioni non rendicontate</span></div>
-          <div data-stat="repaid"><dt>Prestati e restituiti</dt><dd>{money(t.repaidEuro)}</dd><span>già compresi nei versati, restituiti nel 2017-2018</span></div>
-          <div data-stat="riva"><dt>Fondi dei Riva</dt><dd>{money(rivaIn.euro)}</dd><span>risorse di origine privata sequestrate</span></div>
-        </dl>
       </header>
 
       <section className={styles.section} id="numeri" aria-labelledby="numeri-title">

@@ -1,5 +1,4 @@
 import { publicPageMetadata } from "@/lib/page-metadata";
-import Link from "next/link";
 
 import {
   fraudShares,
@@ -17,6 +16,7 @@ import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 import { ITALY_REGIONS_VIEWBOX, italyRegionGeometry } from "@/data/generated/italy-regions";
 
+import study from "../studies.module.css";
 import styles from "./superbonus.module.css";
 
 const PATH = "/studi/superbonus";
@@ -310,25 +310,21 @@ export default async function SuperbonusStudy() {
 
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/studi">Studi</Link> <span aria-hidden="true">/</span> <span>Superbonus</span>
-      </nav>
-
       <header className={styles.hero}>
         <p className={styles.eyebrow}>Studio · Casa e bonus edilizi · dati ENEA al {day(report.date)}</p>
         <h1>{title}</h1>
+        <dl className={study.indicators}>
+          <div><dt>Detrazioni maturate</dt><dd>{bn(national.deductionsCents)}</dd><span>euro, lavori conclusi</span></div>
+          <div><dt>Per abitante</dt><dd>{whole.format(perResident)} €</dd><span>media italiana</span></div>
+          <div><dt>Edifici</dt><dd>{whole.format(national.buildings)}</dd><span>con lavori asseverati</span></div>
+          <div><dt>Spesa nei condomini</dt><dd>{Math.round(condo.investmentPct)}%</dd><span>con il {Math.round(condo.buildingsPct)}% degli edifici</span></div>
+        </dl>
         <p className={styles.dek}>
           Al {day(report.date)} i lavori conclusi con il Superbonus valgono {bn(national.deductionsCents)} di euro di detrazioni:
           è la cifra che ENEA indica come onere a carico dello Stato. Sono {whole.format(perResident)} euro per ogni residente. In{" "}
           {top.name} si arriva a {whole.format(top.deductionsPerResidentEur)} euro, in {bottom.name} a{" "}
           {whole.format(bottom.deductionsPerResidentEur)}.
         </p>
-        <dl className={styles.stats}>
-          <div><dt>Detrazioni maturate</dt><dd>{bn(national.deductionsCents)}</dd><span>euro, lavori conclusi</span></div>
-          <div><dt>Per abitante</dt><dd>{whole.format(perResident)} €</dd><span>media italiana</span></div>
-          <div><dt>Edifici</dt><dd>{whole.format(national.buildings)}</dd><span>con lavori asseverati</span></div>
-          <div><dt>Spesa nei condomini</dt><dd>{Math.round(condo.investmentPct)}%</dd><span>con il {Math.round(condo.buildingsPct)}% degli edifici</span></div>
-        </dl>
       </header>
 
       <section className={styles.section} id="regioni" aria-labelledby="regioni-title">

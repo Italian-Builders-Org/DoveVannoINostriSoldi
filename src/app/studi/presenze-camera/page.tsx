@@ -88,11 +88,24 @@ export default function CameraPresenzeStudyPage() {
 
   return (
     <main className={`shell page ${styles.page}`}>
-      <Link href="/studi">← Tutti gli studi</Link>
       <header className={styles.intro}>
         <p className={styles.eyebrow}>{study.series} · Versione {study.version}</p>
         <h1>{study.title}</h1>
         <p>{study.subtitle}.</p>
+        <dl className={styles.stats}>
+          <div>
+            <dt>Votazioni elettroniche</dt>
+            <dd>{count(h.totalVotes)}</dd>
+          </div>
+          <div>
+            <dt>Presenza ufficiale, mediana</dt>
+            <dd>{pct(h.presence.median)}</dd>
+          </div>
+          <div>
+            <dt>Voti espressi, mediana</dt>
+            <dd>{pct(h.votes.median)}</dd>
+          </div>
+        </dl>
         <p className={styles.meta}>
           DoveVannoINostriSoldi · Pubblicato il <time dateTime={study.publishedOn}>{longDate(study.publishedOn)}</time>
           <br />
@@ -114,21 +127,6 @@ export default function CameraPresenzeStudyPage() {
         sulle votazioni elettroniche in Aula. Non misura la presenza fisica continua né il lavoro in
         commissione.
       </aside>
-
-      <dl className={styles.stats}>
-        <div>
-          <dt>Votazioni elettroniche</dt>
-          <dd>{count(h.totalVotes)}</dd>
-        </div>
-        <div>
-          <dt>Presenza ufficiale, mediana</dt>
-          <dd>{pct(h.presence.median)}</dd>
-        </div>
-        <div>
-          <dt>Voti espressi, mediana</dt>
-          <dd>{pct(h.votes.median)}</dd>
-        </div>
-      </dl>
 
       <section className={styles.section} aria-labelledby="in-breve">
         <h2 id="in-breve">In breve</h2>

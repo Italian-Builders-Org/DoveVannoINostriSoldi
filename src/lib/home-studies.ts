@@ -26,7 +26,7 @@ export const HOME_STUDIES: readonly HomeStudy[] = [
     kind: "Studio",
     topic: "Finanza dei Comuni",
     title: "484 Comuni in dissesto o riequilibrio: dove sono e cosa dicono i conti di cassa",
-    preview: { source: "local", target: { kind: "element", selector: "main figure[class*='mapFigure']" } },
+    preview: { source: "local", target: { kind: "element", selector: "main figure[class*='mapFigure'] svg" } },
   },
   {
     id: "capodanno-piazza",

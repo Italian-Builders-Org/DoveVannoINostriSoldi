@@ -14,15 +14,15 @@
 }
 .inlineTrigger:hover { color: var(--color-accent-800); }
 
-.sidebarTrigger { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 14px 12px; border: 1px solid var(--color-neutral-300); border-radius: 0; color: var(--color-text); background: var(--color-raised); text-align: left; cursor: pointer; transition: transform 140ms cubic-bezier(.23,1,.32,1), border-color 140ms ease; }
-.sidebarTrigger > svg { flex: none; margin-top: 2px; color: var(--color-neutral-700); }
-.sidebarCopy { display: grid; gap: 4px; min-width: 0; }
-.sidebarCopy .sidebarAction { display: flex; align-items: center; gap: 5px; color: var(--color-text); font-size: var(--text-2xs); font-weight: 600; }
+.sidebarTrigger { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 10px 16px; border: 0; color: var(--color-text); background: var(--color-bg); text-align: left; cursor: pointer; transition: transform 140ms var(--ease-out), background-color 140ms ease; }
+.sidebarTrigger > svg { flex: none; color: var(--color-neutral-700); }
+.sidebarCopy { flex: 1; min-width: 0; }
+.sidebarAction { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: var(--text-sm); font-weight: 500; }
 .sidebarTrigger[data-compact="true"] { justify-content: center; padding: 11px; }
 .sidebarTrigger[data-compact="true"] .sidebarCopy { display: none; }
 .sidebarTrigger[data-compact="true"] > svg { margin: 0; }
 .sidebarTrigger:active { transform: scale(.97); }
-@media (hover: hover) and (pointer: fine) { .sidebarTrigger:hover { border-color: var(--color-neutral-500); } }
+@media (hover: hover) and (pointer: fine) { .sidebarTrigger:hover { background: var(--color-surface); } }
 @media (prefers-reduced-motion: reduce) { .sidebarTrigger { transition: none; } .sidebarTrigger:active { transform: none; } }
 
 @media print {

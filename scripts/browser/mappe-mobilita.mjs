@@ -40,6 +40,10 @@ async function assertMapGrid(page, width) {
   }));
   assert.deepEqual(links.map((link) => link.title), IMMERSIVE_BAR_MAP_TITLES);
   assert.ok(links.every((link) => link.height >= 44 && link.left >= 0 && link.right <= width + 1), 'Mappe: collegamenti accessibili senza overflow');
+  const previews = await page.$$eval(`${MAP_LIST} img`, (images) => images.map((image) => [image.width, image.height]));
+  const diameter = previews[0]?.[0];
+  assert.ok(diameter > 0, 'Mappe: anteprime visibili');
+  assert.deepEqual(previews, links.map(() => [diameter, diameter]), 'Mappe: anteprime di uguale diametro');
   assert.equal(
     await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
     true,
@@ -307,6 +311,45 @@ async function assertPublishedBasemap(frame) {
   );
 }
 
+async function checkCamera(page, frame) {
+  await frame.click("#expand");
+  assert.equal(await frame.evaluate(() => document.activeElement.id), "map", "focus sulla mappa espansa");
+  await frame.click("#mode2d");
+  await frame.click("#camera-panel summary");
+  assert.equal(await frame.$eval("#mode2d", (button) => button.ariaPressed), "true");
+  assert.equal(await frame.$eval("#bearing", (slider) => slider.valueAsNumber), 0);
+  assert.ok(await frame.evaluate(() => ["pitch", "relief"].every((id) => {
+    const slider = document.getElementById(id);
+    return slider.disabled && !slider.getClientRects().length;
+  })), "in 2D si regolano solo zoom e rotazione");
+  await frame.focus("#bearing");
+  await page.keyboard.press("Escape");
+  assert.ok(await frame.evaluate(() => document.activeElement.matches("#camera-panel summary")));
+  await frame.click("#mode3d");
+  await frame.click("#camera-panel summary");
+  await frame.focus("#pitch");
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await frame.$eval("#pitch-value", (output) => output.textContent), "56°");
+  await frame.click("#mode2d");
+  await frame.click("#mode3d");
+  assert.ok(await frame.evaluate(() => {
+    const panel = document.querySelector(".camera-options").getBoundingClientRect();
+    const zoom = document.querySelector(".zoom-tools").getBoundingClientRect();
+    return !document.getElementById("relief").disabled && panel.width > 0 && panel.left >= 0 &&
+      (panel.bottom <= zoom.top || panel.right <= zoom.left) &&
+      panel.right <= innerWidth && panel.bottom <= document.querySelector(".map-foot").getBoundingClientRect().top;
+  }), "Vista resta nella finestra e lascia liberi bussola e zoom");
+  assert.equal(await frame.$eval("#pitch-value", (output) => output.textContent), "56°");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  assert.equal(await frame.evaluate(() => document.activeElement.id), "expand");
+  assert.ok(await frame.evaluate(() => {
+    const footer = document.querySelector(".map-foot").getBoundingClientRect();
+    return [".camera-tools", ".zoom-tools"].every((selector) =>
+      document.querySelector(selector).getBoundingClientRect().bottom <= footer.top);
+  }), "la legenda lascia liberi i comandi");
+}
+
 async function assertBasemapNoticeClearsControls(frame) {
   await frame.waitForFunction(
     () => {
@@ -476,7 +519,7 @@ try {
     },
   });
 
-  for (const width of [1280, 1024, 768, 390, 320]) {
+  for (const width of [1280, 1024, 844, 768, 390, 320]) {
     await runScenario(browser, {
       suite: "mappe-mobilita",
       label: `Basemap OSM e controlli ${width}px`,
@@ -484,10 +527,16 @@ try {
       width,
       readySelector: "#mobilita-viewer",
       async validate(page) {
+        if (width === 844) await page.setViewport({ ...page.viewport(), height: 390 });
         const frame = await waitForViewerFrame(page);
         await selectMilanoNetwork(frame, "milano");
         await assertPublishedBasemap(frame);
+        assert.ok(
+          await frame.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
+          `overflow orizzontale nella mappa delle velocità a ${width}px`,
+        );
         await assertBasemapNoticeClearsControls(frame);
+        await checkCamera(page, frame);
       },
     });
   }

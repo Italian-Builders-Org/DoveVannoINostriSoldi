@@ -5,7 +5,7 @@ import { Icon } from "@/components/icons";
 import { ITALY_REGIONS_VIEWBOX, italyRegionGeometry } from "@/data/generated/italy-regions";
 import type { HomeItalyFunnel } from "@/lib/home-italy-funnel";
 import { partialMonth, type SiopeMunicipalSnapshot } from "@/lib/siope-snapshot";
-import { compactEuro, exactEuro, fromJanuaryTo, integer, longDate, percent } from "@/lib/format";
+import { compactEuro, exactEuro, integer, longDate, percent, siopePeriod } from "@/lib/format";
 import { EconomyPreviews, InstitutionsPreview } from "./home-data-previews";
 import styles from "./home-pathways.module.css";
 import { sectionHue } from "@/lib/section-hues";
@@ -28,7 +28,7 @@ function Topic({ id, title, style, children }: Readonly<{
   return (
     <section id={id} className={styles.topic} style={style} aria-labelledby={heading}>
       <details>
-        <summary><h2 id={heading}>{title}</h2></summary>
+        <summary><h3 id={heading}>{title}</h3></summary>
         <div className={styles.feature}>{children}</div>
       </details>
     </section>
@@ -42,6 +42,7 @@ export function HomePathways({ funnel, siope, children }: Readonly<{
 }>) {
   return (
     <div id="analisi" className={styles.pathways}>
+      <h2>Analisi per tema</h2>
       <Topic id="spesa-pubblica" title="Spesa pubblica" style={sectionHue("money")}>
         <div className={styles.copy}>
           <p>La spesa delle amministrazioni pubbliche per sanità, istruzione, pensioni e altri servizi.</p>
@@ -84,7 +85,7 @@ export function HomePathways({ funnel, siope, children }: Readonly<{
               <strong>{integer(siope.coverage.withMovements)}</strong>
               <span className={styles.smallLabel}>Pagamenti per abitante</span>
               <strong>{siope.nationalPerCapita === null ? "Non disponibile" : exactEuro(siope.nationalPerCapita)}</strong>
-              <p>{sentenceCase(fromJanuaryTo(siope.latestMonthLabel))} {siope.year}{partialMonth(siope) !== null ? " (parziale)" : ""}.</p>
+              <p>{sentenceCase(siopePeriod(siope.year, siope.latestMonth, partialMonth(siope) !== null))}</p>
             </div>
           </div>
           <p className={styles.source}>Cassa dei Comuni, distinta dalla spesa PA.<br /><a href={siope.source.siopeMovementsUrl} target="_blank" rel="noreferrer">SIOPE · RGS / Banca d’Italia</a> · verificato {longDate(siope.source.observedAt)}</p>

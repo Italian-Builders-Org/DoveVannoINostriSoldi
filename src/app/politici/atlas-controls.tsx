@@ -30,7 +30,7 @@ export function AtlasSearch({ map, query, onQuery, onSelect, onResults }: {
     return () => document.removeEventListener("pointerdown", dismiss);
   }, []);
   return <div className={styles.searchWrapper} ref={wrapper}>
-    <div className={styles.searchField}>
+    <div className={`map-search ${styles.searchField}`}>
       <Icon name="search" size={19} />
       <label className={styles.srOnly} htmlFor={`${id}-input`}>Cerca una persona o un gruppo</label>
       <input

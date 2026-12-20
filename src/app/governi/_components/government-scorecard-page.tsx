@@ -364,12 +364,11 @@ export function GovernmentScorecardPage({ view }: { view: GovernmentScorecardV6P
               <> → in corso</>
             )}
           </span>
-          <span>Calcolo: {displayYear(view.statistical_window.baseline_year)} → {displayYear(view.statistical_window.end_year)}</span>
+          <strong>Calcolo: {displayYear(view.statistical_window.baseline_year)} → {displayYear(view.statistical_window.end_year)}</strong>
         </div>
+        <p className={styles.disclaimer}>{view.causal_disclaimer}</p>
         <HeroPillars view={view} />
       </section>
-
-      <p className={styles.disclaimer}>{view.causal_disclaimer}</p>
 
       <nav className="page-index" aria-label="Approfondimenti della pagella">
         <span aria-hidden="true">In questa pagina</span>

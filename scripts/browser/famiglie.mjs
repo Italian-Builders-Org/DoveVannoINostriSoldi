@@ -209,6 +209,7 @@ try {
         // Every theme in the index exists and holds at least one entry; no card is listed twice.
         const anchors = await page.$$eval("nav[aria-label='Temi degli studi'] a", (as) => as.map((a) => a.getAttribute("href")));
         assert.ok(anchors.length >= 6, "indice dei temi incompleto");
+        assert.ok(anchors.includes("#fisco"), "manca il tema Fisco");
         for (const anchor of anchors) {
           assert.ok((await page.$$(`${anchor} article`)).length >= 1, `tema ${anchor} vuoto`);
         }
@@ -222,7 +223,7 @@ try {
         // Keyboard: the first theme chip is reachable and moves to its section.
         await page.focus("nav[aria-label='Temi degli studi'] a");
         await page.keyboard.press("Enter");
-        await page.waitForFunction(() => location.hash === "#fisco");
+        await page.waitForFunction((target) => location.hash === target, {}, anchors[0]);
       },
     });
   }

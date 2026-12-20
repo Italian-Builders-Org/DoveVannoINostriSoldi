@@ -95,8 +95,8 @@ test("the page has source, method, license, and coverage boundaries", () => {
   assert.doesNotMatch(page, /href="\/controlli"/);
 });
 
-test("the route gives landmarks and breadcrumb state real semantics", () => {
-  assert.match(page, /<span aria-current="page">Incarichi pubblici<\/span>/);
+test("the route gives landmarks real semantics and leaves navigation to the shared section picker", () => {
+  assert.doesNotMatch(page, /styles\.breadcrumb/);
   assert.match(
     page,
     /className=\{styles\.scopeBand\} role="group" aria-label="Perimetro della vista"/,

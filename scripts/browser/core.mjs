@@ -2377,7 +2377,7 @@ try {
         const directory = await page.$('nav[aria-label="Mappa dei dati"]');
         assert.ok(directory, `${label}: mappa dei dati assente`);
         const headings = await page.$$eval('nav[aria-label="Mappa dei dati"] details > summary h3', (items) =>
-          items.map((item) => item.textContent?.trim() ?? "").filter((title) => title !== "Mappe"),
+          items.map((item) => item.textContent?.trim() ?? ""),
         );
         assert.equal(headings.length, 12, `${label}: tutti i gruppi restano nella directory`);
         assert.ok(headings.includes("Simulatori"), `${label}: sezione Simulatori assente`);

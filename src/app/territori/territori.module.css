@@ -203,7 +203,8 @@
 }
 
 @media (max-width: 620px) {
-  .intro { align-items: stretch; }
+  .page:global(.page) { gap: 8px; }
+  .intro { align-items: stretch; gap: 8px; }
   .coverageList dd { font-size: var(--text-xl); }
   .municipalityFilters { grid-template-columns: minmax(0, 1fr); }
   .filterActions { justify-content: space-between; }

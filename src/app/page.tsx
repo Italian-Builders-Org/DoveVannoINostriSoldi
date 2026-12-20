@@ -20,7 +20,7 @@ import {
 import { SiteDirectory } from "@/components/site-directory";
 import { HOME_ASSISTANT_EXAMPLES, HOME_QUESTION_MAX, assistantHref } from "@/lib/assistant-home";
 import { CHATGPT_PLUGIN_URL, CLAUDE_PLUGIN_URL } from "@/lib/site";
-import { IMMERSIVE_MAPS } from "@/lib/immersive-maps";
+import { IMMERSIVE_MAPS as HOME_MAPS } from "@/lib/immersive-maps";
 import { HomeStudiesRail } from "@/components/home-studies-rail";
 import { HOME_STUDIES } from "@/lib/home-studies";
 import Image from "next/image";
@@ -33,16 +33,6 @@ export const metadata: Metadata = publicPageMetadata({
   description:
     "Spesa pubblica, imprese e territori: dati ufficiali italiani con fonti e perimetri espliciti.",
 });
-
-/** Static previews captured from the live maps: no map code or data is loaded on the home page. */
-const HOME_MAP_PREVIEWS = {
-  mobilita: { image: "/home/mappa-mobilita.webp", width: 900, height: 528, tile: "small" },
-  politica: { image: "/home/mappa-politica.webp", width: 900, height: 528, tile: "small" },
-  comuni: { image: "/home/mappa-comuni.webp", width: 900, height: 726, tile: "small" },
-  "ex-ilva": { image: "/home/mappa-ex-ilva.webp", width: 900, height: 528, tile: "small" },
-} as const;
-/** Names and lines come from the maps' own registry, the same the map bars read. */
-const HOME_MAPS = IMMERSIVE_MAPS.map((map) => ({ ...map, ...HOME_MAP_PREVIEWS[map.id] }));
 
 const HOME_ANOMALY_PRESENTATION = {
   "procurement-direct-awards-2025": {
@@ -114,8 +104,8 @@ function SpendingBreakdown({ pa, overview }: { pa: HomeItalyFunnel["pa"]; overvi
 
   return (
     <figure className={styles.breakdown} aria-label={`Spesa pubblica italiana per funzione nel ${pa.year}`}>
-      <div className={styles.ring}>
-        <svg viewBox="-100 -100 200 200" fill="none" aria-hidden="true">
+      <div className={styles.ring} aria-hidden="true">
+        <svg viewBox="-100 -100 200 200" fill="none">
           {groups.map((group, index) => {
             const start = groups.slice(0, index).reduce((sum, item) => sum + item.sharePercent, 0);
             return (
@@ -126,25 +116,29 @@ function SpendingBreakdown({ pa, overview }: { pa: HomeItalyFunnel["pa"]; overvi
               </g>
             );
           })}
-          <circle r="97" pathLength="100" stroke="currentColor" strokeWidth="3" strokeDasharray=".18 .82" />
         </svg>
-        <span><span className={styles.subject}>Spesa pubblica · </span>{pa.year}</span>
-        <strong>{billions(pa.totalEuro)}</strong>
-        <span className={styles.unit}>miliardi di euro</span>
-        <abbr title="miliardi di euro">mld €</abbr>
+        <span>Spesa pubblica</span>
+        <strong>{pa.year}</strong>
       </div>
-      <ul className={styles.legend}>
-        {groups.map((group) => (
-          <li key={group.id}>
-            <Link prefetch={false} href={group.href ?? allCategories}>
-              <span aria-hidden="true" className={styles.swatch} style={{ background: group.color }} />
-              <span className={styles.category}>{group.label}</span>
-              <span className={styles.amount}>{billions(group.amountEuro)} mld €</span>
-              <strong>{percent(group.sharePercent)}</strong>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <div className={styles.categories}>
+        <fieldset className={styles.units}>
+          <legend className="sr-only">Unità della spesa per funzione</legend>
+          <label><input type="radio" name="unita" value="quote" defaultChecked /> Percentuali</label>
+          <label><input type="radio" name="unita" value="importi" /> Miliardi di euro</label>
+        </fieldset>
+        <ul className={styles.legend} aria-label="Spesa pubblica per funzione">
+          {groups.map((group) => (
+            <li key={group.id}>
+              <Link prefetch={false} href={group.href ?? allCategories}>
+                <span aria-hidden="true" className={styles.swatch} style={{ background: group.color }} />
+                <span className={styles.category}>{group.label}</span>
+                <span className={styles.amount}>{billions(group.amountEuro)} mld €</span>
+                <strong>{percent(group.sharePercent)}</strong>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
       <figcaption>
         <a className="link-external" href={pa.source.href} target="_blank" rel="noopener noreferrer">{pa.source.label}</a>
         {" · "}SEC 2010 · pubblicato il {longDate(pa.source.observedAt)}
@@ -173,28 +167,24 @@ export default async function HomePage({
       <header className={styles.intro}>
         <div className={styles.opening}>
           <div className={styles.headline}>
-            <h1 className={styles.pageTitle}>Dove vanno <span>i nostri soldi<span className={styles.questionMark}>?</span></span></h1>
+            <h1 className={styles.pageTitle}>Quanto ha speso l’Italia nel {paYear}<span className={styles.questionMark}>?</span></h1>
+            <p className={styles.total}>
+              <data value={funnel.pa.totalEuro}>{billions(funnel.pa.totalEuro)}</data> miliardi di euro
+            </p>
             <PeriodSelector
               activeYear={paYear}
               years={[...funnel.pa.availableYears]}
               pathname="/"
               query={{ comuni: String(year) }}
               recentLimit={3}
-              circular
               label="Anno della spesa pubblica (Eurostat COFOG)"
             />
-            <dl className={styles.metrics}>
-              <div>
-                <dt>Spesa pubblica sul PIL</dt>
-                <dd>{percent(funnel.pa.gdpSharePercent)}</dd>
-              </div>
+            <p className={styles.comparison}>
+              <strong>{percent(funnel.pa.gdpSharePercent)} del PIL</strong>
               {previous && difference !== undefined && (
-                <div>
-                  <dt>Rispetto al {previous.year}</dt>
-                  <dd>{difference > 0 ? "+" : ""}{billions(difference)} <span>mld €</span></dd>
-                </div>
+                <span>· {difference > 0 ? "+" : ""}{billions(difference)} mld € sul {previous.year}</span>
               )}
-            </dl>
+            </p>
             <div className={styles.actions}>
               <Link prefetch={false} href={overview} className={styles.explore}>
                 <Icon name="arrow-right" size={24} /> Esplora la spesa
@@ -211,9 +201,9 @@ export default async function HomePage({
             <label htmlFor="home-assistant-question" className={styles.askLabel}>
               <Icon name="assistant" size={24} />Chiedi ai dati
             </label>
-            <p>L’assistente AI cita le fonti. Hai 10 domande gratuite al giorno.</p>
+            <p>L’assistente AI risponde con i dati pubblici e cita le fonti.</p>
           </div>
-          <form className={styles.askBar} action="/assistente" method="get" role="search" aria-label="Chiedi ai dati con l'assistente">
+          <form className={`assistant-composer ${styles.askBar}`} action="/assistente" method="get" role="search" aria-label="Chiedi ai dati con l'assistente">
             <input id="home-assistant-question" name="q" type="text" required maxLength={HOME_QUESTION_MAX} autoComplete="off"
               placeholder="Quanto spende il mio Comune?" />
             <button type="submit" aria-label="Invia la domanda all'assistente">
@@ -319,7 +309,7 @@ export default async function HomePage({
         <h2 id="home-maps-title">Le mappe</h2>
         <ul className={styles.mapsMosaic} aria-label="Anteprime delle mappe">
           {HOME_MAPS.map((map) => (
-            <li key={map.href} data-home-map={map.href} data-tile={map.tile}>
+            <li key={map.href} data-home-map={map.href}>
               <Link prefetch={false} href={map.href}>
                 <Image src={map.image} alt="" width={map.width} height={map.height} sizes="(max-width: 900px) 50vw, 320px" />
                 <span className={styles.mapsTag}>{map.title}</span>

@@ -4,7 +4,6 @@
 .report a:focus-visible, .report summary:focus-visible, .tableScroll:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
 .report p, .report li { line-height: 1.65; }
 .report p { margin-block: .7rem; }
-.breadcrumb { font-size: var(--text-md); color: var(--color-neutral-600); margin-bottom: var(--space-8); }
 .hero { border-top: 5px solid var(--color-accent); padding-block: 2rem 3rem; }
 .brand { display: flex; align-items: center; gap: .65rem; font-size: var(--text-md); font-weight: 600; margin-bottom: 2.3rem; }
 .brand img { object-fit: contain; }
@@ -96,7 +95,7 @@
 .bibliography details { font-size: var(--text-sm); }
 @media (max-width: 800px) { .macroLayout, .caseLayout { grid-template-columns: 1fr; gap: 1.4rem; } .caseNumbers { max-width: 38rem; } .macroIntro { max-width: 65ch; } .caseLayout .caseNumbers { grid-row: 1; } .contents ol { columns: 1; } }
 @media (max-width: 620px) { .report { padding-block: 1rem 2rem; } .hero { padding-block: 1.5rem 2rem; } .brand { margin-bottom: 1.6rem; } .highlights, .sectorGrid, .contextCharts, .glossary { grid-template-columns: 1fr; } .highlights a + a { margin-left: 0; margin-top: .65rem; } .section { margin-block: 3rem; } .case { margin-top: 2.6rem; } .composition { padding: 1rem; } .actions { gap: .5rem 1.1rem; } .contents { padding-inline: 1rem; } .prose { font-size: var(--text-lg); } }
-@media print { .report { max-width: none; } .breadcrumb, .actions, .contents, .downloads { display: none; } .case, .section { break-inside: auto; } .caseHeader, .sectionHeading { break-after: avoid; } .caseLayout { display: block; } .caseNumbers { break-inside: avoid; } .report a { text-decoration: none; } .figure, .mathIntro { break-inside: avoid; } }
+@media print { .report { max-width: none; } .actions, .contents, .downloads { display: none; } .case, .section { break-inside: auto; } .caseHeader, .sectionHeading { break-after: avoid; } .caseLayout { display: block; } .caseNumbers { break-inside: avoid; } .report a { text-decoration: none; } .figure, .mathIntro { break-inside: avoid; } }
 
 .highlightTitle { font-weight: 600; line-height: 1.4; }
 

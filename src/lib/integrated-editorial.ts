@@ -981,6 +981,37 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
   },
   {
     section: "controlli",
+    slug: "corte-dei-conti",
+    title: "Atti della Corte dei conti",
+    description: "Catalogo integrato storico e accesso all’archivio completo delle delibere PRSE, PRSP e PRSS.",
+    introduction:
+      "Il dataset integrato conserva gli atti già catalogati nel corpus con importi citati, senza chiamarli danno. L’archivio aggiornato con oltre 10.700 delibere primarie (2020-2026) è in /corte-dei-conti.",
+    status: "Fatto documentato",
+    primaryMetric: "93",
+    primaryLabel: "righe nel corpus integrato",
+    hubSummary: "Corpus storico in /dati e archivio ricercabile delle delibere su bilanci locali.",
+    facts: [
+      { value: "93", label: "righe nel corpus", note: "Integrato legacy prima dell’archivio 2020-2026." },
+      { value: "10.758", label: "primarie in archivio", note: "Consultabili in /corte-dei-conti, fonte banca dati Corte dei conti." },
+      { value: "1", label: "studio collegato", note: "/studi/corte-dei-conti-bilanci-locali per serie e criticità." },
+    ],
+    readingNotes: [
+      "Importo citato nell’atto ≠ danno accertato.",
+      "L’archivio live non coincide con le 93 righe del corpus integrato: per le delibere recenti usa /corte-dei-conti.",
+    ],
+    datasets: [{
+      id: "corte-conti",
+      label: "Atti Corte dei conti (corpus integrato)",
+      columns: [
+        { key: "ente", label: "Ente" },
+        { key: "atto", label: "Atto" },
+        { key: "importo", label: "Importo citato" },
+        { key: "url", label: "Collegamento" },
+      ],
+    }],
+  },
+  {
+    section: "controlli",
     slug: "working-set",
     title: "Casi da verificare",
     description: "Quattro lotti catalogati e mantenuti separati dalla lista editoriale delle segnalazioni.",

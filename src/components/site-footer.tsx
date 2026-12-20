@@ -60,6 +60,10 @@ export function SiteFooter() {
             <a href="https://x.com/dom_gag_96" target="_blank" rel="noreferrer">@dom_gag_96</a>
             <a href="https://x.com/fragiannicola" target="_blank" rel="noreferrer">@fragiannicola</a>
           </div>
+          <div className="footer-makers">
+            <span>Redesign:</span>
+            <a href="https://github.com/cmdr-chara" target="_blank" rel="noopener noreferrer">cmdr-chara</a>
+          </div>
         </div>
         <div className="footer-backer">
           <Link prefetch={false} href="/supporter">Chi ci sostiene</Link>

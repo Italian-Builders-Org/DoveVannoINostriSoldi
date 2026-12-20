@@ -8,6 +8,7 @@
 
 .form > label {
   grid-column: 1 / -1;
+  min-width: 0;
   display: grid;
   gap: var(--space-2);
   font-weight: 600;
@@ -25,6 +26,7 @@
   font-weight: 400;
 }
 
+.note summary,
 .form summary {
   cursor: pointer;
   min-height: 44px;
@@ -35,8 +37,13 @@
 
 .form details[open] { grid-column: 1 / -1; }
 .form > button { grid-column: 2; padding-inline: 24px; }
-.form details + a { grid-column: 1; display: inline-flex; align-items: center; min-height: 44px; width: fit-content; }
-@media (max-width: 719px) { .form details:not([open]) ~ button { grid-row: 2; } }
+.form > a { grid-column: 1; display: inline-flex; align-items: center; min-height: 44px; width: fit-content; }
+@media (max-width: 719px) {
+  .form details:not([open]) ~ button,
+  .form:not(:has(details)) > button { grid-row: 2; }
+  .form details:not([open]) + a { grid-row: 3; }
+  .form:not(:has(details)) > a { grid-row: 2; }
+}
 
 .fields {
   display: grid;
@@ -45,12 +52,17 @@
   padding-block: var(--space-2);
 }
 
+.fields > div,
 .fields label { min-width: 0; }
-.fields :is(input, select) { width: 100%; min-width: 0; border-radius: var(--radius-md); }
+.fields label:not(:has(input[type="checkbox"])) { display: grid; gap: var(--space-1); }
+.fields label:has(input[type="checkbox"]) { display: flex; gap: var(--space-2); align-items: center; min-height: 44px; }
+.fields select { min-height: 44px; }
+.form > details { min-width: 0; }
+.fields :is(input:not([type="checkbox"]), select) { width: 100%; min-width: 0; border-radius: var(--radius-md); }
 
 @media (min-width: 720px) {
   .form { max-width: 56rem; }
   .form > label { grid-column: 1; }
   .form > button { grid-row: 1; align-self: end; }
-  .form details + a { grid-column: 2; justify-self: end; }
+  .form > a { grid-column: 2; justify-self: end; }
 }

@@ -3,19 +3,6 @@
   gap: var(--space-6);
 }
 
-.breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  color: var(--color-neutral-600);
-  font-size: var(--text-sm);
-}
-
-.breadcrumb a {
-  color: inherit;
-}
-
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -67,7 +54,6 @@
 .facts,
 .limits,
 .rules,
-.searchPanel,
 .result,
 .featured,
 .emptyHint {
@@ -157,9 +143,9 @@
 .factGrid article {
   display: grid;
   gap: 6px;
-  padding: 14px 16px;
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-neutral-100);
+  align-content: start;
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-divider);
 }
 
 .factGrid span {
@@ -187,59 +173,6 @@
   gap: var(--space-2);
   max-width: 72ch;
   color: var(--color-neutral-800);
-}
-
-.searchPanel {
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-raised);
-}
-
-.searchHeading {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  justify-content: space-between;
-  align-items: end;
-}
-
-.searchHeading h2 {
-  margin: 0 0 4px;
-  font-size: var(--text-2xl);
-}
-
-.searchHeading p {
-  margin: 0;
-  color: var(--color-neutral-700);
-  font-size: var(--text-md);
-}
-
-.form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-3);
-  align-items: end;
-}
-
-.queryField {
-  display: grid;
-  gap: 6px;
-}
-
-.queryField span {
-  font-size: var(--text-xs);
-  color: var(--color-neutral-600);
-}
-
-.queryField input {
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 12px;
-  border: 1px solid var(--color-neutral-400);
-  background: var(--color-raised);
-  font: inherit;
-  font-variant-numeric: tabular-nums;
 }
 
 .bridge {
@@ -275,8 +208,6 @@
 
 @media (max-width: 720px) {
   .hero,
-  .form,
-  .factGrid,
   .featuredGrid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -292,47 +223,8 @@
   gap: var(--space-4);
 }
 
-.browseForm {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
-  align-items: end;
-  padding: var(--space-4);
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-neutral-100);
-}
-
-.browseForm label {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
-
-.browseForm span {
-  font-size: var(--text-xs);
-  color: var(--color-neutral-600);
-}
-
-.browseForm input,
-.browseForm select {
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 10px;
-  border: 1px solid var(--color-neutral-400);
-  background: var(--color-raised);
-  font: inherit;
-}
-
 .browseActions {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  align-items: center;
-}
-
-.browseActions .btn {
-  min-width: 10rem;
+  min-height: 44px;
 }
 
 .browseStatus {
@@ -461,10 +353,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .browseForm {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .browseRank {
     display: none;
   }
@@ -491,18 +379,10 @@
 }
 
 @media (max-width: 640px) {
+  .factGrid strong { font-size: var(--text-lg); }
+
   .page {
     gap: var(--space-5);
-  }
-
-  .browseForm {
-    grid-template-columns: minmax(0, 1fr);
-    padding: var(--space-3);
-  }
-
-  .browseActions .btn {
-    width: 100%;
-    min-height: 44px;
   }
 
   .browseRow {
@@ -528,27 +408,6 @@
   .schedule {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
-  }
-
-  .searchPanel {
-    padding: var(--space-3);
-  }
-
-  .form {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .form .btn {
-    width: 100%;
-    min-height: 44px;
-  }
-
-  .hero h1 {
-    font-size: var(--text-h1);
-  }
-
-  .factGrid {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .pagination {

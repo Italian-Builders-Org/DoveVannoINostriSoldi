@@ -242,153 +242,157 @@ export function PaycheckCounter({
 
   return (
     <div className={styles.counter}>
-      <form
-        className={styles.controls}
-        onSubmit={(event) => event.preventDefault()}
-        aria-labelledby="busta-controlli-title"
-      >
-        <h2 id="busta-controlli-title" className="sr-only">
-          Parametri busta paga
-        </h2>
-        <label className={styles.field} htmlFor={annualId}>
-          <span>Stipendio annuo lordo (€)</span>
-          <input
-            id={annualId}
-            type="number"
-            inputMode="numeric"
-            min={5000}
-            max={500000}
-            step={500}
-            value={annualGross}
-            onChange={(event) => onAnnualChange(event.target.value)}
-            data-testid="paycheck-annual-gross"
-          />
-        </label>
-        <label className={styles.field} htmlFor={monthlyId}>
-          <span>Stipendio mensile lordo (€)</span>
-          <input
-            id={monthlyId}
-            type="number"
-            inputMode="decimal"
-            min={Math.ceil(PAYCHECK_MIN_ANNUAL_GROSS_EUR / payMonths)}
-            max={Math.floor(PAYCHECK_MAX_ANNUAL_GROSS_EUR / payMonths)}
-            step={50}
-            value={monthlyGross}
-            onChange={(event) => onMonthlyChange(event.target.value)}
-            data-testid="paycheck-monthly-gross-input"
-          />
-        </label>
-        <label className={styles.field} htmlFor={monthlyNetId}>
-          <span>Stipendio mensile netto (€)</span>
-          <input
-            id={monthlyNetId}
-            type="number"
-            inputMode="decimal"
-            min={0}
-            max={50000}
-            step={50}
-            value={monthlyNet}
-            onChange={(event) => onMonthlyNetChange(event.target.value)}
-            data-testid="paycheck-monthly-net-input"
-          />
-        </label>
-        <label className={styles.field} htmlFor={annualNetId}>
-          <span>Stipendio annuo netto (€)</span>
-          <input
-            id={annualNetId}
-            type="number"
-            inputMode="numeric"
-            min={0}
-            max={500000}
-            step={500}
-            value={annualNet}
-            onChange={(event) => onAnnualNetChange(event.target.value)}
-            data-testid="paycheck-annual-net-input"
-          />
-        </label>
-        <label className={styles.field} htmlFor={regionId}>
-          <span>Regione di domicilio fiscale</span>
-          <select
-            id={regionId}
-            value={region.code}
-            onChange={(event) => onRegionChange(event.target.value)}
-            data-testid="paycheck-region"
-          >
-            {regions.map((row) => (
-              <option key={row.code} value={row.code}>
-                {row.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={styles.field} htmlFor={monthsId}>
-          <span>Mensilità</span>
-          <select
-            id={monthsId}
-            value={payMonths}
-            onChange={(event) => onMonthsChange(parsePaycheckMonths(event.target.value))}
-            data-testid="paycheck-months"
-          >
-            {payMonthOptions.map((count) => (
-              <option key={count} value={count}>
-                {count} mensilità
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={styles.field} htmlFor={profileId}>
-          <span>Profilo contributi del datore</span>
-          <select
-            id={profileId}
-            value={employerProfileId}
-            onChange={(event) => setEmployerProfileId(event.target.value as EmployerProfileId)}
-            data-testid="paycheck-employer-profile"
-          >
-            {EMPLOYER_PROFILES.map((profile) => (
-              <option key={profile.id} value={profile.id}>
-                {profile.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={styles.field} htmlFor={inailId}>
-          <span>Tasso INAIL illustrativo</span>
-          <select
-            id={inailId}
-            value={inailPresetId}
-            onChange={(event) => setInailPresetId(event.target.value as InailPresetId)}
-            data-testid="paycheck-inail"
-          >
-            {INAIL_PRESETS.map((preset) => (
-              <option key={preset.id} value={preset.id}>
-                {preset.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      </form>
+      <div className={styles.calculator}>
+        <section className={styles.estimate} aria-labelledby="busta-sintesi-title" aria-live="polite">
+          <h2 id="busta-sintesi-title" className="panel-title">Netto medio per cedolino</h2>
+          <strong className={styles.net} data-testid="paycheck-monthly-net">
+            {formatPaycheckEuro(computation.monthlyNetCents)}
+          </strong>
+          <p className={styles.regionLine}>
+            {computation.region.name} · {computation.payMonths} mensilità · {taxYear}
+          </p>
+          <p className={styles.annualNet} data-testid="paycheck-annual-net">
+            Netto annuo {formatPaycheckEuro(computation.monthlyNetCents * computation.payMonths)}
+          </p>
+        </section>
+        <form
+          className={styles.controls}
+          onSubmit={(event) => event.preventDefault()}
+          aria-labelledby="busta-controlli-title"
+        >
+          <h2 id="busta-controlli-title" className="sr-only">
+            Parametri busta paga
+          </h2>
+          <label className={styles.field} htmlFor={annualId}>
+            <span>Lordo annuo (€)</span>
+            <input
+              id={annualId}
+              type="number"
+              inputMode="numeric"
+              min={5000}
+              max={500000}
+              step={500}
+              value={annualGross}
+              onChange={(event) => onAnnualChange(event.target.value)}
+              data-testid="paycheck-annual-gross"
+            />
+          </label>
+          <label className={styles.field} htmlFor={monthlyId}>
+            <span>Lordo mensile (€)</span>
+            <input
+              id={monthlyId}
+              type="number"
+              inputMode="decimal"
+              min={Math.ceil(PAYCHECK_MIN_ANNUAL_GROSS_EUR / payMonths)}
+              max={Math.floor(PAYCHECK_MAX_ANNUAL_GROSS_EUR / payMonths)}
+              step={50}
+              value={monthlyGross}
+              onChange={(event) => onMonthlyChange(event.target.value)}
+              data-testid="paycheck-monthly-gross-input"
+            />
+          </label>
+          <label className={styles.field} htmlFor={annualNetId}>
+            <span>Netto annuo (€)</span>
+            <input
+              id={annualNetId}
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={500000}
+              step={500}
+              value={annualNet}
+              onChange={(event) => onAnnualNetChange(event.target.value)}
+              data-testid="paycheck-annual-net-input"
+            />
+          </label>
+          <label className={styles.field} htmlFor={monthlyNetId}>
+            <span>Netto mensile (€)</span>
+            <input
+              id={monthlyNetId}
+              type="number"
+              inputMode="decimal"
+              min={0}
+              max={50000}
+              step={50}
+              value={monthlyNet}
+              onChange={(event) => onMonthlyNetChange(event.target.value)}
+              data-testid="paycheck-monthly-net-input"
+            />
+          </label>
+          <label className={styles.field} htmlFor={regionId}>
+            <span>Regione fiscale</span>
+            <select
+              id={regionId}
+              value={region.code}
+              onChange={(event) => onRegionChange(event.target.value)}
+              data-testid="paycheck-region"
+            >
+              {regions.map((row) => (
+                <option key={row.code} value={row.code}>
+                  {row.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className={styles.field} htmlFor={monthsId}>
+            <span>Mensilità</span>
+            <select
+              id={monthsId}
+              value={payMonths}
+              onChange={(event) => onMonthsChange(parsePaycheckMonths(event.target.value))}
+              data-testid="paycheck-months"
+            >
+              {payMonthOptions.map((count) => (
+                <option key={count} value={count}>
+                  {count} mensilità
+                </option>
+              ))}
+            </select>
+          </label>
+          <details className={styles.advanced}>
+            <summary>Contributi del datore e INAIL</summary>
+            <div className={styles.controls}>
+              <label className={styles.field} htmlFor={profileId}>
+                <span>Profilo contributi del datore</span>
+                <select
+                  id={profileId}
+                  value={employerProfileId}
+                  onChange={(event) => setEmployerProfileId(event.target.value as EmployerProfileId)}
+                  data-testid="paycheck-employer-profile"
+                >
+                  {EMPLOYER_PROFILES.map((profile) => (
+                    <option key={profile.id} value={profile.id}>
+                      {profile.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className={styles.field} htmlFor={inailId}>
+                <span>Tasso INAIL illustrativo</span>
+                <select
+                  id={inailId}
+                  value={inailPresetId}
+                  onChange={(event) => setInailPresetId(event.target.value as InailPresetId)}
+                  data-testid="paycheck-inail"
+                >
+                  {INAIL_PRESETS.map((preset) => (
+                    <option key={preset.id} value={preset.id}>
+                      {preset.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </details>
+        </form>
+      </div>
       <p className={styles.hint}>
         Puoi partire dal lordo o dal netto. Il mensile e l’annuo si aggiornano insieme. Se
         inserisci un netto, la RAL è quella che ci si avvicina di più. Cambiare le mensilità tiene
         ferma la RAL.
       </p>
 
-      <section className={styles.summary} aria-labelledby="busta-sintesi-title">
-        <div>
-          <h2 id="busta-sintesi-title" className="panel-title">
-            Mensile stimato
-          </h2>
-          <p className={styles.regionLine}>{computation.region.name}</p>
-          <strong className={styles.net} data-testid="paycheck-monthly-net">
-            {formatPaycheckEuro(computation.monthlyNetCents)}
-          </strong>
-          <p className={styles.netLabel}>
-            netto medio per cedolino ({taxYear}, {computation.payMonths} mensilità)
-          </p>
-          <p className={styles.annualNet} data-testid="paycheck-annual-net">
-            Netto annuo {formatPaycheckEuro(computation.monthlyNetCents * computation.payMonths)}
-          </p>
-        </div>
+      <section className={styles.summary} aria-label="Dettaglio mensile">
         <dl className={`stat-strip ${styles.metrics}`}>
           <div>
             <dt>Lordo mensile</dt>

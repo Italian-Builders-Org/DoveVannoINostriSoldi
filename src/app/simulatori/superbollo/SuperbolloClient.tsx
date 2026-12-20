@@ -34,7 +34,7 @@ export function SuperbolloPerAuto() {
     { nome: "Con l'abolizione", valore: calcola(REGOLA_ABOLIZIONE) },
   ];
   return (
-    <div className={styles.tool}>
+    <div className={styles.carTool}>
       <div className={styles.fieldRow}>
         <div className={styles.field}>
           <label htmlFor={kwId}>Potenza (kW)</label>
@@ -60,7 +60,7 @@ export function SuperbolloPerAuto() {
       {kwValido ? (
         <>
           <p className={styles.choiceLabel}>Superbollo da pagare nel {ANNO_RIFERIMENTO}</p>
-          <dl className={styles.stats} aria-live="polite">
+          <dl className={styles.carResults} aria-live="polite">
             {regole.map((r) => (
               <div key={r.nome}>
                 <dt>{r.nome}</dt>

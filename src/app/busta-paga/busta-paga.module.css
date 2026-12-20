@@ -3,14 +3,36 @@
   gap: var(--space-6);
 }
 
+.calculator {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: var(--space-5);
+}
+
 .controls {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-  padding: var(--space-4);
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-neutral-100);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: end;
 }
+
+.advanced {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.advanced summary,
+.index summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: var(--space-3);
+  font-weight: 600;
+}
+
+.index { margin-top: var(--space-1); }
+.estimate { min-width: 0; }
+.estimate h2 { margin: 0 0 var(--space-2); }
 
 .hint,
 .employerTotals {
@@ -145,13 +167,13 @@
 
 .summary {
   display: grid;
-  grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   align-items: end;
 }
 
 .regionLine {
-  margin: 0 0 4px;
+  margin: var(--space-2) 0 0;
   color: var(--color-neutral-700);
   font-size: var(--text-md);
 }
@@ -159,17 +181,12 @@
 .net {
   display: block;
   font-family: var(--font-heading);
-  font-size: clamp(40px, 7vw, 72px);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  overflow-wrap: anywhere;
   font-weight: 600;
   letter-spacing: -0.045em;
   line-height: 0.95;
   font-variant-numeric: tabular-nums;
-}
-
-.netLabel {
-  max-width: 40ch;
-  margin: 10px 0 0;
-  color: var(--color-neutral-700);
 }
 
 .annualNet {
@@ -283,17 +300,12 @@
   font-size: var(--text-md);
 }
 
-@media (max-width: 960px) {
-  .controls {
-    grid-template-columns: 1fr 1fr;
-  }
+@media (max-width: 900px) {
+  .calculator { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 }
 
 @media (max-width: 720px) {
-  .controls,
-  .summary {
-    grid-template-columns: 1fr;
-  }
+  .advanced .controls { grid-template-columns: minmax(0, 1fr); }
 
   .chart {
     height: 260px;

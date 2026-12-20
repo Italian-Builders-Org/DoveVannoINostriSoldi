@@ -1,3 +1,4 @@
+import catalog from "@/components/catalog-search.module.css";
 import { publicPageMetadata } from "@/lib/page-metadata";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -712,10 +713,9 @@ function SearchSection({
 }>) {
   return (
     <section aria-labelledby="operatori-search-title">
-      <h2 id="operatori-search-title">Cerca un&apos;impresa per nome</h2>
-      <form action="/appalti/operatori" method="get" className={styles.search}>
-        <div>
-          <label htmlFor="operatori-query">Nome impresa</label>
+      <form key={result.query} action="/appalti/operatori" method="get" role="search" aria-labelledby="operatori-search-title" className={`catalog-search ${catalog.form}`}>
+        <label htmlFor="operatori-query">
+          <span id="operatori-search-title">Cerca un&apos;impresa per nome</span>
           <input
             className="input"
             id="operatori-query"
@@ -726,7 +726,7 @@ function SearchSection({
             placeholder="Es. costruzioni oppure autostrade"
             autoComplete="off"
           />
-        </div>
+        </label>
         <button className="btn btn-primary" type="submit">
           Cerca
         </button>
@@ -776,6 +776,8 @@ export default async function OperatoriPage({ searchParams }: { searchParams: Pr
         </p>
       </div>
 
+      <SearchSection result={result} operatorsTotal={meta.totals.operators} showResults={showSearch} />
+
       {!showList ? (
         <>
           <SummaryIntro metaTotals={meta.totals} summaries={summaries} />
@@ -789,11 +791,6 @@ export default async function OperatoriPage({ searchParams }: { searchParams: Pr
               Vai all&apos;elenco completo
             </Link>
           </section>
-          <SearchSection
-            result={result}
-            operatorsTotal={meta.totals.operators}
-            showResults={showSearch}
-          />
         </>
       ) : null}
 
@@ -833,14 +830,6 @@ export default async function OperatoriPage({ searchParams }: { searchParams: Pr
           />
           <OperatorPagination page={listing.page} pageCount={listing.pageCount} byValue={byValue} />
         </section>
-      ) : null}
-
-      {showList ? (
-        <SearchSection
-          result={result}
-          operatorsTotal={meta.totals.operators}
-          showResults={false}
-        />
       ) : null}
 
       <section className="panel" aria-labelledby="operatori-source-title">

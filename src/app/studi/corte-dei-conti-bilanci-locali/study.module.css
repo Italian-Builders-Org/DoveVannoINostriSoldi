@@ -31,4 +31,18 @@
 .ctaPanel :global(.btn) { margin-top: .85rem; }
 .rankList { list-style: decimal; padding-left: 1.4rem; max-width: 78ch; }
 .rankList li { margin-block: .45rem; }
-@media (max-width: 800px) { .stats { grid-template-columns: 1fr; } }
+@media (max-width: 800px) { .stats { grid-template-columns: 1fr; } }.heatmap td { text-align: center; min-width: 3.2rem; color: var(--color-text); }
+.heatmap th[scope="row"] { white-space: nowrap; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin: 1.2rem 0 0; padding: 0; list-style: none; counter-reset: finding; }
+.findings li { border: 1px solid var(--color-neutral-300); border-top: 4px solid var(--color-accent); background: var(--color-raised); padding: 1rem 1.1rem; display: grid; gap: .4rem; align-content: start; }
+.findingNumber { font-size: clamp(1.7rem, 3.4vw, 2.4rem); font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.findings p { margin: 0; line-height: 1.55; }
+.findings a { font-size: var(--text-sm); font-weight: 600; }
+.heatmap th[scope="row"], .heatmap thead th:first-child { position: sticky; left: 0; background: var(--color-raised); z-index: 1; }
+.glossary { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem 1.6rem; margin: 1rem 0 0; }
+.glossary dt { font-weight: 600; }
+.glossary dd { margin: .25rem 0 0; line-height: 1.55; font-size: var(--text-sm); }
+.toc { display: flex; flex-wrap: wrap; gap: .5rem .6rem; margin-top: 1.6rem; }
+.toc a { border: 1px solid var(--color-neutral-300); background: var(--color-raised); padding: .4rem .7rem; font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
+.stickyFirst th:first-child { position: sticky; left: 0; background: var(--color-bg); z-index: 1; }

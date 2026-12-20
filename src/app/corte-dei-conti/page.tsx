@@ -1,3 +1,4 @@
+import { CorteGlossario } from "@/components/corte-dei-conti/glossario";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -57,15 +58,22 @@ export default async function CorteDeiContiArchivePage({ searchParams }: PagePro
         <p className={styles.eyebrow}>Controlli · Corte dei conti</p>
         <h1>Delibere su equilibrio, disavanzo e sanità degli enti locali</h1>
         <p className={styles.dek}>
-          Pareri PRSE, PRSP e PRSS depositati tra il 2020 e il 2026 dalle Sezioni regionali di controllo. Ogni scheda
-          riporta sintesi, gravità, filoni di criticità, dispositivo P.Q.M. e link alla banca dati ufficiale.
+          Delibere sui bilanci di enti locali ed enti sanitari (sigle PRSE, PRSP e PRSS) depositate tra il 2020 e il 2026 dalle Sezioni regionali di controllo. Ogni scheda
+          riporta sintesi, esito, temi citati, dispositivo (P.Q.M.) e link alla banca dati ufficiale.
         </p>
         <CorteDeiContiKpiStrip summary={summary} />
       </header>
 
+      <details className={styles.note}>
+        <summary>
+          <strong>Cosa significano delibera, PRSE, PRSP, PRSS e le altre parole</strong>
+        </summary>
+        <CorteGlossario className={styles.glossary} />
+      </details>
+
       <aside className={styles.crossNav}>
-        <strong>Approfondimento.</strong> Serie storica, geografia dei controlli, Comuni recidivi e focus sanità nello{" "}
-        <Link href={STUDY_PATH}>studio auditabile sui bilanci locali</Link>.
+        <strong>Approfondimento.</strong> Serie storica, geografia dei controlli, Comuni con più controlli e focus sanità nello{" "}
+        <Link href={STUDY_PATH}>studio sui bilanci locali</Link>.
       </aside>
 
       <aside className={styles.note}>
@@ -73,8 +81,8 @@ export default async function CorteDeiContiArchivePage({ searchParams }: PagePro
         <a href="https://banchedati.corteconti.it/" rel="noopener noreferrer" target="_blank">
           banchedati.corteconti.it
         </a>
-        ). I totali sono calcolati sulle tabelle pubblicate da DVNS; non confondere l&apos;oggetto del parere con un danno
-        quantificato.
+        ). Gravità e temi sono ricavati dal testo delle delibere: indicano ciò che l&apos;atto cita, non un danno
+        quantificato. Il testo ufficiale resta quello della banca dati.
       </aside>
 
       <Suspense fallback={<p className={styles.summaryLine}>Caricamento filtri…</p>}>

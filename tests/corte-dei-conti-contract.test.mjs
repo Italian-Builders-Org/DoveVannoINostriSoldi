@@ -4,6 +4,9 @@ import "./helpers/register-ts-alias.mjs";
 
 const {
   buildSummary,
+  buildStudySnapshot,
+  studyChartData,
+  GRAVITA_LABEL,
   DATA_PATH,
   STUDY_PATH,
   parseDeliberaRow,
@@ -72,7 +75,7 @@ test("buildSummary somma KPI attesi sul campione", () => {
   });
   const summary = buildSummary(
     full,
-    { pqmPct: 99.44, comuniDistinct: 4485, righeComune: 9952, righeComuneMatched: 9917 },
+    { pqmPct: 99.41, comuniDistinct: 4485, righeComune: 9952, righeComuneMatched: 9917, comuniIstatItalia: 7896 },
     ["Comune"],
     ["Lazio"],
     {
@@ -89,6 +92,61 @@ test("buildSummary somma KPI attesi sul campione", () => {
   );
   assert.equal(summary.totals.primarie, 1534 + 1500 * 6);
   assert.equal(summary.totals.comuniCoperti, 4485);
+  // Il denominatore viene dalla tabella regionale, non da una costante nel codice.
+  assert.equal(summary.totals.comuniIstatItalia, 7896);
+  const altroDenominatore = buildSummary(
+    full,
+    { pqmPct: 99.41, comuniDistinct: 4485, righeComune: 9952, righeComuneMatched: 9917, comuniIstatItalia: 7900 },
+    ["Comune"],
+    ["Lazio"],
+    summary.dissesto,
+    [],
+  );
+  assert.equal(altroDenominatore.totals.comuniIstatItalia, 7900);
+
+  const ente = (key, primarie, critiche, istat = key) => ({
+    enteKey: `istat:${key}`,
+    codiceIstat: istat,
+    enteNormalizzato: `Comune ${key}`,
+    enteTipo: "Comune",
+    regione: "Lazio",
+    sezioneRegionale: "Lazio",
+    provinciaSigla: "RM",
+    totalePrimarie: primarie,
+    totaleRecord: primarie,
+    prse: primarie,
+    prsp: 0,
+    prss: 0,
+    criticheG4Plus: critiche,
+    gravitaMax: 4,
+    primoAnno: 2020,
+    ultimoAnno: 2026,
+    anniDistinti: 1,
+    criticitaRicorrenti: [],
+    inDissestoUfficiale: false,
+    dissestoProcedura: null,
+    dissestoAnni: [],
+  });
+  // 30 Comuni con 9 delibere: la classifica si ferma a 25 e dichiara i 5 pari merito esclusi.
+  const enti = Array.from({ length: 30 }, (_, i) => ente(String(100000 + i), 9, i % 3));
+  // Un Comune senza codice ISTAT non entra in classifica anche se ha più delibere.
+  enti.push({ ...ente("x", 40, 0, null), enteKey: "comune:lazio:senza codice" });
+  const study = buildStudySnapshot(summary, [], [], enti);
+  assert.equal(study.topComuni.length, 25);
+  assert.equal(study.topComuniPariMerito, 5);
+  assert.ok(study.topComuni.every((e) => e.codiceIstat !== null));
+
+  // I grafici client non ricevono l'elenco completo degli enti.
+  const chart = studyChartData(study);
+  assert.equal("enti" in chart, false);
+  assert.equal("topComuni" in chart, false);
+});
+
+test("le etichette di gravità sono in parole, senza sigle g0-g5", () => {
+  for (const label of Object.values(GRAVITA_LABEL)) {
+    assert.doesNotMatch(label, /\bg[0-5]\b/);
+    assert.match(label, /^Livello [0-5] · /);
+  }
 });
 
 test("parseDeliberaRow rifiuta permalink mancante", () => {

@@ -94,7 +94,7 @@ async function readMeta(tx: TransactionSql): Promise<RawBundle["meta"]> {
     }[]
   >`
     select
-      round(100.0 * count(*) filter (where pqm_extracted) / nullif(count(*) filter (where is_primary and not is_duplicate), 0), 2) as pqm_pct,
+      round(100.0 * count(*) filter (where pqm_extracted and is_primary and not is_duplicate) / nullif(count(*) filter (where is_primary and not is_duplicate), 0), 2) as pqm_pct,
       count(distinct codice_istat) filter (where ente_tipo = 'Comune' and codice_istat is not null and is_primary and not is_duplicate)::int as comuni_distinct,
       count(*) filter (where ente_tipo = 'Comune' and is_primary and not is_duplicate)::int as righe_comune,
       count(*) filter (where ente_tipo = 'Comune' and codice_istat is not null and is_primary and not is_duplicate)::int as righe_comune_matched,
@@ -138,7 +138,7 @@ async function readMeta(tx: TransactionSql): Promise<RawBundle["meta"]> {
           )
       )::int as prse_prima
     from public.corte_dei_conti_stats_ente
-    where ente_tipo = 'Comune'`;
+    where ente_tipo = 'Comune' and codice_istat is not null`;
   const buckets = await tx<{ bucket: string; count: number }[]>`
     select bucket, count(*)::int as count
     from (
@@ -152,7 +152,7 @@ async function readMeta(tx: TransactionSql): Promise<RawBundle["meta"]> {
         else '0'
       end as bucket
       from public.corte_dei_conti_stats_ente
-      where ente_tipo = 'Comune'
+      where ente_tipo = 'Comune' and codice_istat is not null
     ) t
     where bucket <> '0'
     group by bucket
@@ -227,6 +227,7 @@ function assembleBundle(raw: RawBundle): { summary: ArchiveSummary; enti: StatsE
       comuniDistinct: raw.meta.comuni_distinct,
       righeComune: raw.meta.righe_comune,
       righeComuneMatched: raw.meta.righe_comune_matched,
+      comuniIstatItalia: regioni.reduce((s, r) => s + r.comuniTotaliIstat, 0),
     },
     raw.meta.enti_tipo,
     raw.meta.sezioni,
@@ -326,13 +327,13 @@ export async function loadCorteDeiContiEnte(enteKey: string): Promise<{ ente: St
         doc_key, tipo_code, anno, numero, sezione_regionale, regione, data_deposito, data_adunanza,
         ente_tipo, ente_normalizzato, codice_istat, provincia_sigla, sintesi_breve, esito_categoria,
         gravita, criticita_tags, pqm_text, pqm_extracted, permalink, is_allegato, is_duplicate, is_primary
-      from public.corte_dei_conti_delibere
-      where not is_duplicate
+      from public.corte_dei_conti_delibere d
+      where not d.is_duplicate
         and (
-          (${codice}::text is not null and codice_istat = ${codice})
-          or (${codice}::text is null and ente_normalizzato = ${ente.enteNormalizzato})
+          (${codice}::text is not null and d.codice_istat = ${codice})
+          or (${codice}::text is null and d.codice_istat is null and ${ENTE_KEY_SQL(tx)} = ${ente.enteKey})
         )
-      order by anno desc, data_deposito desc nulls last, doc_key
+      order by d.anno desc, d.data_deposito desc nulls last, d.doc_key
       limit 200`;
   });
   const delibere = rows.map(parseDeliberaRow).filter((r): r is DeliberaRow => r !== null);
@@ -344,6 +345,21 @@ function clampOffset(value: number | undefined): number {
   return Math.min(value, 10_000);
 }
 
+/**
+ * Chiave pubblica dell'ente calcolata sulla riga della delibera. Deve coincidere
+ * con `corte_dei_conti_stats_ente.ente_key`: "istat:<codice>" per i Comuni
+ * abbinati, altrimenti "<tipo>:<regione>:<nome>" in minuscolo (ASL, Province,
+ * Comuni senza codice). Un join sul solo codice ISTAT escludeva questi enti.
+ */
+function ENTE_KEY_SQL(tx: TransactionSql) {
+  return tx`(case when d.codice_istat is not null then 'istat:' || d.codice_istat
+    else lower(d.ente_tipo) || ':' || lower(d.regione) || ':' || lower(d.ente_normalizzato) end)`;
+}
+
+function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (c) => `\\${c}`);
+}
+
 export async function searchCorteDeiContiDelibere(params: DelibereSearchParams): Promise<DelibereSearchResult> {
   if (!databaseConfigured()) throw new CorteDeiContiUnavailableError();
   const limit = DELIBERE_PAGE_MAX;
@@ -353,10 +369,8 @@ export async function searchCorteDeiContiDelibere(params: DelibereSearchParams):
   const sql = database();
   const rows = await sql.begin("read only", async (tx) => {
     await tx`set local statement_timeout = '12s'`;
-    const [countRow] = await tx<{ count: number }[]>`
-      select count(*)::int as count
-      from public.corte_dei_conti_delibere d
-      left join public.corte_dei_conti_stats_ente e on e.codice_istat = d.codice_istat and e.ente_tipo = d.ente_tipo
+    // Una sola definizione dei filtri: conteggio e pagina devono restare identici.
+    const where = tx`
       where not d.is_duplicate
         and (${soloPrimarie}::boolean = false or (d.is_primary = true))
         and (${params.anno ?? null}::smallint is null or d.anno = ${params.anno ?? null})
@@ -365,29 +379,21 @@ export async function searchCorteDeiContiDelibere(params: DelibereSearchParams):
         and (${params.enteTipo ?? null}::text is null or d.ente_tipo = ${params.enteTipo ?? null})
         and (${params.gravita ?? null}::smallint is null or d.gravita = ${params.gravita ?? null})
         and (${params.esito ?? null}::text is null or d.esito_categoria = ${params.esito ?? null})
-        and (${params.criticita ?? null}::text is null or ${params.criticita ?? null} = any(d.criticita_tags))
-        and (${params.enteKey ?? null}::text is null or e.ente_key = ${params.enteKey ?? null})
+        and (${params.criticita ?? null}::text is null or d.criticita_tags @> array[${params.criticita ?? null}::text])
+        and (${params.enteKey ?? null}::text is null or ${ENTE_KEY_SQL(tx)} = ${params.enteKey ?? null})
         and (${params.codiceIstat ?? null}::text is null or d.codice_istat = ${params.codiceIstat ?? null})
         and (${q}::text is null or d.search_tsv @@ websearch_to_tsquery('italian', ${q}))`;
+    const [countRow] = await tx<{ count: number }[]>`
+      select count(*)::int as count
+      from public.corte_dei_conti_delibere d
+      ${where}`;
     const list = await tx`
       select
         d.doc_key, d.tipo_code, d.anno, d.numero, d.sezione_regionale, d.regione, d.data_deposito, d.data_adunanza,
         d.ente_tipo, d.ente_normalizzato, d.codice_istat, d.provincia_sigla, d.sintesi_breve, d.esito_categoria,
         d.gravita, d.criticita_tags, d.pqm_text, d.pqm_extracted, d.permalink, d.is_allegato, d.is_duplicate, d.is_primary
       from public.corte_dei_conti_delibere d
-      left join public.corte_dei_conti_stats_ente e on e.codice_istat = d.codice_istat and e.ente_tipo = d.ente_tipo
-      where not d.is_duplicate
-        and (${soloPrimarie}::boolean = false or (d.is_primary = true))
-        and (${params.anno ?? null}::smallint is null or d.anno = ${params.anno ?? null})
-        and (${params.tipo ?? null}::text is null or d.tipo_code = ${params.tipo ?? null})
-        and (${params.sezione ?? null}::text is null or d.sezione_regionale = ${params.sezione ?? null})
-        and (${params.enteTipo ?? null}::text is null or d.ente_tipo = ${params.enteTipo ?? null})
-        and (${params.gravita ?? null}::smallint is null or d.gravita = ${params.gravita ?? null})
-        and (${params.esito ?? null}::text is null or d.esito_categoria = ${params.esito ?? null})
-        and (${params.criticita ?? null}::text is null or ${params.criticita ?? null} = any(d.criticita_tags))
-        and (${params.enteKey ?? null}::text is null or e.ente_key = ${params.enteKey ?? null})
-        and (${params.codiceIstat ?? null}::text is null or d.codice_istat = ${params.codiceIstat ?? null})
-        and (${q}::text is null or d.search_tsv @@ websearch_to_tsquery('italian', ${q}))
+      ${where}
       order by d.anno desc, d.data_deposito desc nulls last, d.gravita desc, d.doc_key
       limit ${limit} offset ${offset}`;
     return { total: countRow?.count ?? 0, list: [...list] };
@@ -406,8 +412,8 @@ export async function suggestCorteDeiContiEnti(query: string): Promise<{ enteKey
     return tx<{ ente_key: string; ente_normalizzato: string; ente_tipo: string; codice_istat: string | null; provincia_sigla: string | null }[]>`
       select ente_key, ente_normalizzato, ente_tipo, codice_istat, provincia_sigla
       from public.corte_dei_conti_stats_ente
-      where ente_normalizzato ilike ${"%" + q + "%"}
-         or codice_istat like ${q + "%"}
+      where ente_normalizzato ilike ${"%" + escapeLike(q) + "%"}
+         or codice_istat like ${escapeLike(q) + "%"}
       order by totale_primarie desc, ente_normalizzato
       limit ${SUGGEST_MAX}`;
   });

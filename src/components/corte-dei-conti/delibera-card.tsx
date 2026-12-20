@@ -22,7 +22,16 @@ function badgeClass(gravita: number): string {
   return styles.badgeLow;
 }
 
-export function DeliberaCard({ row, enteKey }: { row: DeliberaRow; enteKey?: string | null }) {
+export function DeliberaCard({
+  row,
+  enteKey,
+  titoloAtto = false,
+}: {
+  row: DeliberaRow;
+  enteKey?: string | null;
+  /** Nella scheda di un ente il nome è già nel titolo della pagina: si mostra il numero dell'atto. */
+  titoloAtto?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const href = enteKey ? entePath(enteKey) : row.codiceIstat ? entePath(`istat:${row.codiceIstat}`) : undefined;
   return (
@@ -30,7 +39,9 @@ export function DeliberaCard({ row, enteKey }: { row: DeliberaRow; enteKey?: str
       <header className={styles.deliberaHeader}>
         <div>
           <h3>
-            {href ? (
+            {titoloAtto ? (
+              `Delibera ${row.numero ? `n. ${row.numero}/` : ""}${row.anno}`
+            ) : href ? (
               <Link href={href}>{row.enteNormalizzato}</Link>
             ) : (
               row.enteNormalizzato

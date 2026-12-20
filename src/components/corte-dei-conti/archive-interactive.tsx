@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, use, useMemo, useRef, useState } from "react";
+import { Suspense, use, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import {
@@ -32,37 +32,63 @@ type SearchResponse = {
 
 const PAGE_SIZE = 50;
 
-const searchCache = new Map<string, Promise<SearchResponse>>();
+const SEARCH_CACHE_MAX = 40;
+const TEXT_DEBOUNCE_MS = 350;
+const FILTER_KEYS = ["anno", "tipo", "sezione", "enteTipo", "gravita", "esito", "criticita"] as const;
+type FilterKey = (typeof FILTER_KEYS)[number];
+
+type CacheEntry = { promise: Promise<SearchResponse>; failedAt?: number };
+
+const searchCache = new Map<string, CacheEntry>();
+
+const failedResponse: SearchResponse = { ok: false, rows: [], total: 0, limit: PAGE_SIZE, offset: 0 };
+
+// Un errore resta in cache solo per poco: abbastanza da non rilanciare la richiesta a ogni
+// render (Suspense rimonta il componente quando la promessa si risolve), ma non come se
+// fosse un risultato definitivo.
+const FAILURE_TTL_MS = 30_000;
 
 function loadDelibere(queryString: string): Promise<SearchResponse> {
   const cached = searchCache.get(queryString);
-  if (cached) return cached;
-  const promise = (async () => {
-    const res = await fetch(`/api/corte-dei-conti/delibere?${queryString}`, { cache: "no-store" });
-    const data = (await res.json()) as SearchResponse & { error?: string };
-    if (!res.ok || !data.ok) {
-      return { ok: false, rows: [], total: 0, limit: PAGE_SIZE, offset: 0 };
-    }
-    return data;
-  })();
-  searchCache.set(queryString, promise);
-  return promise;
+  if (cached && (cached.failedAt === undefined || Date.now() - cached.failedAt < FAILURE_TTL_MS)) {
+    return cached.promise;
+  }
+  const entry: CacheEntry = { promise: Promise.resolve(failedResponse) };
+  entry.promise = (async () => {
+      try {
+        const res = await fetch(`/api/corte-dei-conti/delibere?${queryString}`, { cache: "no-store" });
+        const data = (await res.json()) as SearchResponse & { error?: string };
+        if (res.ok && data.ok) return data;
+      } catch {
+        // gestito sotto come risposta non riuscita
+      }
+      entry.failedAt = Date.now();
+      return failedResponse;
+    })();
+  searchCache.delete(queryString);
+  if (searchCache.size >= SEARCH_CACHE_MAX) {
+    const oldest = searchCache.keys().next().value;
+    if (oldest !== undefined) searchCache.delete(oldest);
+  }
+  searchCache.set(queryString, entry);
+  return entry.promise;
 }
 
 function DelibereResults({
   queryString,
   enteKey,
-  onLoadMore,
+  onPage,
 }: {
   queryString: string;
   enteKey: string;
-  onLoadMore: () => void;
+  onPage: (offset: number) => void;
 }) {
   const data = use(useMemo(() => loadDelibere(queryString), [queryString]));
   if (!data.ok) {
     return <p className={styles.summaryLine}>Ricerca momentaneamente non disponibile.</p>;
   }
   const hasMore = data.total > data.offset + PAGE_SIZE;
+  const hasPrevious = data.offset > 0;
   return (
     <>
       <p className={styles.summaryLine} aria-live="polite">
@@ -73,10 +99,19 @@ function DelibereResults({
           <DeliberaCard key={row.docKey} row={row} enteKey={enteKey || undefined} />
         ))}
       </div>
-      {hasMore ? (
-        <button type="button" className={styles.moreButton} onClick={onLoadMore}>
-          Mostra altri risultati
-        </button>
+      {hasPrevious || hasMore ? (
+        <nav className={styles.pager} aria-label="Pagine dei risultati">
+          {hasPrevious ? (
+            <button type="button" className={styles.moreButton} onClick={() => onPage(Math.max(0, data.offset - PAGE_SIZE))}>
+              Pagina precedente
+            </button>
+          ) : null}
+          {hasMore ? (
+            <button type="button" className={styles.moreButton} onClick={() => onPage(data.offset + PAGE_SIZE)}>
+              Pagina successiva
+            </button>
+          ) : null}
+        </nav>
       ) : null}
     </>
   );
@@ -90,39 +125,64 @@ export function CorteDeiContiArchiveInteractive({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  // L'URL è l'unica fonte dei filtri: una ricerca si può condividere o ricaricare.
   const activeEnteKey = searchParams.get("ente") ?? "";
-  const [anno, setAnno] = useState<string>("");
-  const [tipo, setTipo] = useState<string>("");
-  const [sezione, setSezione] = useState<string>("");
-  const [enteTipo, setEnteTipo] = useState<string>("");
-  const [gravita, setGravita] = useState<string>("");
-  const [esito, setEsito] = useState<string>("");
-  const [criticita, setCriticita] = useState<string>("");
-  const [soloPrimarie, setSoloPrimarie] = useState(true);
-  const [q, setQ] = useState("");
+  const urlQ = searchParams.get("q") ?? "";
+  const filter = (key: FilterKey) => searchParams.get(key) ?? "";
+  const soloPrimarie = searchParams.get("primarie") !== "0";
+  const offsetParam = Number(searchParams.get("offset") ?? "0");
+  const offset = Number.isInteger(offsetParam) && offsetParam > 0 ? offsetParam : 0;
+  const [q, setQ] = useState(urlQ);
   const [enteQuery, setEnteQuery] = useState("");
   const [enteLabel, setEnteLabel] = useState("");
   const [suggest, setSuggest] = useState<SuggestHit[]>([]);
-  const [offset, setOffset] = useState(0);
   const suggestTimer = useRef<number | undefined>(undefined);
+  const textTimer = useRef<number | undefined>(undefined);
+
+  const updateUrl = (changes: Record<string, string | null>, keepOffset = false) => {
+    const next = new URLSearchParams(searchParams.toString());
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    if (!keepOffset) next.delete("offset");
+    const qs = next.toString();
+    router.replace(qs ? `/corte-dei-conti?${qs}` : "/corte-dei-conti", { scroll: false });
+  };
+
+  // Allinea il campo di testo quando l'URL cambia da fuori (indietro, link condiviso),
+  // senza riscrivere ciò che l'utente sta digitando.
+  const [syncedUrlQ, setSyncedUrlQ] = useState(urlQ);
+  if (urlQ !== syncedUrlQ) {
+    setSyncedUrlQ(urlQ);
+    if (urlQ !== q.trim()) setQ(urlQ);
+  }
+
+  useEffect(() => () => {
+    window.clearTimeout(textTimer.current);
+    window.clearTimeout(suggestTimer.current);
+  }, []);
+
+  const onTextChange = (value: string) => {
+    setQ(value);
+    window.clearTimeout(textTimer.current);
+    textTimer.current = window.setTimeout(() => {
+      updateUrl({ q: value.trim().slice(0, 200) || null });
+    }, TEXT_DEBOUNCE_MS);
+  };
 
   const queryString = useMemo(() => {
     const params = new URLSearchParams();
-    if (q.trim()) params.set("q", q.trim());
+    if (urlQ.trim()) params.set("q", urlQ.trim());
     if (activeEnteKey) params.set("ente", activeEnteKey);
-    if (anno) params.set("anno", anno);
-    if (tipo) params.set("tipo", tipo);
-    if (sezione) params.set("sezione", sezione);
-    if (enteTipo) params.set("enteTipo", enteTipo);
-    if (gravita) params.set("gravita", gravita);
-    if (esito) params.set("esito", esito);
-    if (criticita) params.set("criticita", criticita);
+    for (const key of FILTER_KEYS) {
+      const value = searchParams.get(key);
+      if (value) params.set(key, value);
+    }
     if (!soloPrimarie) params.set("primarie", "0");
     if (offset > 0) params.set("offset", String(offset));
     return params.toString();
-  }, [q, activeEnteKey, anno, tipo, sezione, enteTipo, gravita, esito, criticita, soloPrimarie, offset]);
-
-  const resetPage = () => setOffset(0);
+  }, [urlQ, activeEnteKey, searchParams, soloPrimarie, offset]);
 
   const scheduleSuggest = (value: string) => {
     window.clearTimeout(suggestTimer.current);
@@ -147,31 +207,29 @@ export function CorteDeiContiArchiveInteractive({
     setEnteLabel(hit.label);
     setEnteQuery(hit.label);
     setSuggest([]);
-    resetPage();
-    router.replace(`/corte-dei-conti?ente=${encodeURIComponent(hit.enteKey)}`, { scroll: false });
+    updateUrl({ ente: hit.enteKey });
   };
 
   const clearEnte = () => {
     setEnteLabel("");
     setEnteQuery("");
     setSuggest([]);
-    resetPage();
-    router.replace("/corte-dei-conti", { scroll: false });
+    updateUrl({ ente: null });
   };
 
   return (
     <section className={styles.section} aria-labelledby="archivio-title" id="archivio">
       <h2 id="archivio-title">Cerca nelle delibere</h2>
       <p className={styles.prose}>
-        Testo libero su oggetto e dispositivo (P.Q.M.), oppure seleziona un ente. Per default mostriamo solo le delibere
-        primarie; puoi includere gli allegati collegati.
+        Testo libero su oggetto e dispositivo (P.Q.M.), oppure seleziona un ente. Di norma sono mostrate solo le delibere;
+        puoi includere anche gli allegati.
       </p>
 
       <div className={styles.filters}>
         <div className={styles.filterGrid}>
           <label>
             Anno
-            <select value={anno} onChange={(e) => { setAnno(e.target.value); resetPage(); }}>
+            <select value={filter("anno")} onChange={(e) => updateUrl({ anno: e.target.value || null })}>
               <option value="">Tutti</option>
               {[...ANNI].reverse().map((y) => (
                 <option key={y} value={y}>{y}</option>
@@ -180,7 +238,7 @@ export function CorteDeiContiArchiveInteractive({
           </label>
           <label>
             Tipologia
-            <select value={tipo} onChange={(e) => { setTipo(e.target.value); resetPage(); }}>
+            <select value={filter("tipo")} onChange={(e) => updateUrl({ tipo: e.target.value || null })}>
               <option value="">Tutte</option>
               {TIPO_CODES.map((t) => (
                 <option key={t} value={t}>{t}</option>
@@ -189,7 +247,7 @@ export function CorteDeiContiArchiveInteractive({
           </label>
           <label>
             Sezione regionale
-            <select value={sezione} onChange={(e) => { setSezione(e.target.value); resetPage(); }}>
+            <select value={filter("sezione")} onChange={(e) => updateUrl({ sezione: e.target.value || null })}>
               <option value="">Tutte</option>
               {summary.sezioni.map((s) => (
                 <option key={s} value={s}>{s}</option>
@@ -198,7 +256,7 @@ export function CorteDeiContiArchiveInteractive({
           </label>
           <label>
             Tipo ente
-            <select value={enteTipo} onChange={(e) => { setEnteTipo(e.target.value); resetPage(); }}>
+            <select value={filter("enteTipo")} onChange={(e) => updateUrl({ enteTipo: e.target.value || null })}>
               <option value="">Tutti</option>
               {summary.entiTipo.map((t) => (
                 <option key={t} value={t}>{t}</option>
@@ -206,8 +264,8 @@ export function CorteDeiContiArchiveInteractive({
             </select>
           </label>
           <label>
-            Gravità
-            <select value={gravita} onChange={(e) => { setGravita(e.target.value); resetPage(); }}>
+            Livello di esito
+            <select value={filter("gravita")} onChange={(e) => updateUrl({ gravita: e.target.value || null })}>
               <option value="">Tutte</option>
               {GRAVITA_LEVELS.map((g) => (
                 <option key={g} value={g}>{GRAVITA_LABEL[g]}</option>
@@ -216,7 +274,7 @@ export function CorteDeiContiArchiveInteractive({
           </label>
           <label>
             Esito
-            <select value={esito} onChange={(e) => { setEsito(e.target.value); resetPage(); }}>
+            <select value={filter("esito")} onChange={(e) => updateUrl({ esito: e.target.value || null })}>
               <option value="">Tutti</option>
               {ESITO_CATEGORIE.map((e) => (
                 <option key={e} value={e}>{ESITO_LABEL[e]}</option>
@@ -224,8 +282,8 @@ export function CorteDeiContiArchiveInteractive({
             </select>
           </label>
           <label>
-            Criticità
-            <select value={criticita} onChange={(e) => { setCriticita(e.target.value); resetPage(); }}>
+            Tema citato
+            <select value={filter("criticita")} onChange={(e) => updateUrl({ criticita: e.target.value || null })}>
               <option value="">Tutte</option>
               {CRITICITA_TAGS.map((tag) => (
                 <option key={tag} value={tag}>{CRITICITA_LABEL[tag]}</option>
@@ -237,7 +295,7 @@ export function CorteDeiContiArchiveInteractive({
           Cerca nel testo (oggetto e P.Q.M.)
           <input
             value={q}
-            onChange={(e) => { setQ(e.target.value); resetPage(); }}
+            onChange={(e) => onTextChange(e.target.value)}
             placeholder="es. anticipazioni di tesoreria, PNRR, dissesto..."
             autoComplete="off"
           />
@@ -278,7 +336,7 @@ export function CorteDeiContiArchiveInteractive({
           <input
             type="checkbox"
             checked={soloPrimarie}
-            onChange={(e) => { setSoloPrimarie(e.target.checked); resetPage(); }}
+            onChange={(e) => updateUrl({ primarie: e.target.checked ? null : "0" })}
           />
           Solo delibere primarie
         </label>
@@ -288,7 +346,7 @@ export function CorteDeiContiArchiveInteractive({
         <DelibereResults
           queryString={queryString}
           enteKey={activeEnteKey}
-          onLoadMore={() => setOffset((v) => v + PAGE_SIZE)}
+          onPage={(next) => updateUrl({ offset: next > 0 ? String(next) : null }, true)}
         />
       </Suspense>
     </section>

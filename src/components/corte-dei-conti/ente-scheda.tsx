@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import {
+  GRAVITA_LABEL,
   CRITICITA_LABEL,
   DATA_PATH,
   TIPO_SHORT,
@@ -41,9 +42,9 @@ export function CorteDeiContiEnteScheda({ ente, delibere }: { ente: StatsEnteRow
             </span>
           </div>
           <div>
-            <dt>Critiche g≥4</dt>
+            <dt>Delibere di livello 4 o 5</dt>
             <dd>{integer.format(ente.criticheG4Plus)}</dd>
-            <span>Gravità massima: g{ente.gravitaMax}</span>
+            <span>Esito più grave: {GRAVITA_LABEL[ente.gravitaMax]}</span>
           </div>
           <div>
             <dt>Anni coperti</dt>
@@ -51,7 +52,7 @@ export function CorteDeiContiEnteScheda({ ente, delibere }: { ente: StatsEnteRow
             <span>Controlli tra {ente.primoAnno} e {ente.ultimoAnno}</span>
           </div>
           <div>
-            <dt>Segnali ricorrenti</dt>
+            <dt>Temi ricorrenti</dt>
             <dd>{integer.format(ente.criticitaRicorrenti.length)}</dd>
             <span>
               {ente.criticitaRicorrenti
@@ -83,20 +84,20 @@ export function CorteDeiContiEnteScheda({ ente, delibere }: { ente: StatsEnteRow
         {delibere.length === 0 ? (
           <p>Nessuna delibera caricata per questo ente.</p>
         ) : (
-          delibere.map((row) => <DeliberaCard key={row.docKey} row={row} enteKey={ente.enteKey} />)
+          delibere.map((row) => <DeliberaCard key={row.docKey} row={row} enteKey={ente.enteKey} titoloAtto />)
         )}
       </section>
 
       {ente.criticitaRicorrenti.length > 0 ? (
         <section className={styles.section} aria-labelledby="criticita-title">
-          <h2 id="criticita-title">Criticità ricorrenti</h2>
+          <h2 id="criticita-title">Temi citati più spesso</h2>
           <div className={styles.tableScroll}>
             <table className={styles.table}>
-              <caption className={styles.tableCaption}>Frequenza dei filoni negli atti primari dell&apos;ente</caption>
+              <caption className={styles.tableCaption}>Delibere dell&apos;ente che citano ciascun tema</caption>
               <thead>
                 <tr>
-                  <th scope="col">Filone</th>
-                  <th scope="col" className={styles.num}>Atti</th>
+                  <th scope="col">Tema</th>
+                  <th scope="col" className={styles.num}>Delibere</th>
                 </tr>
               </thead>
               <tbody>

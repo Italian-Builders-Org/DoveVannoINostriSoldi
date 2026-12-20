@@ -34,7 +34,7 @@
 .detail h4 { font-size: var(--text-md); }
 .locations { font-size: var(--text-md); line-height: 1.75; padding-left: 1.2rem; }
 .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.5rem; }
-.pagination a { padding: .8rem 1rem; border: 1px solid var(--color-neutral-300); border-radius: 0; font-weight: 600; }
+.pagination a { padding: .8rem 1rem; border-radius: var(--radius-action); background: var(--action-subtle); font-weight: 600; }
 .pagination span { font-size: var(--text-md); color: var(--color-neutral-700); }
 .sources { padding: 1.5rem; }
 .sources h2 { margin-top: 0; font-size: var(--text-2xl); }

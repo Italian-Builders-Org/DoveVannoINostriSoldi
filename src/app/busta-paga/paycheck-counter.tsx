@@ -31,6 +31,7 @@ import {
   PAYCHECK_SHARE_PATH,
 } from "@/lib/paycheck-share-card";
 import { PUBLIC_SITE_URL } from "@/lib/site";
+import { Icon } from "@/components/icons";
 import shareStyles from "@/components/share-fact/share-fact.module.css";
 import { PaycheckCurveChart } from "./paycheck-curve-chart";
 import { PaycheckRegionsMap } from "./paycheck-regions-map";
@@ -562,9 +563,11 @@ function PaycheckShareButton({
       <button
         type="button"
         className={shareStyles.trigger}
+        aria-haspopup="dialog"
         onClick={() => setOpen(true)}
         data-testid="paycheck-share"
       >
+        <Icon name="share" />
         Crea card per i social
       </button>
 
@@ -584,16 +587,12 @@ function PaycheckShareButton({
             aria-label="Chiudi"
             onClick={() => setOpen(false)}
           >
-            ×
+            <Icon name="close" />
           </button>
 
           <h2 id={titleId} className={shareStyles.heading}>
-            Condividi la tua busta paga stimata
+            Condividi la stima
           </h2>
-          <p className={shareStyles.lead}>
-            Scarica la card firmata Dove Vanno I Nostri Soldi (1080×1080) e postala su Instagram,
-            Stories o altri social. Il link alla pagina resta nel testo.
-          </p>
 
           <figure className={shareStyles.preview}>
             {/* eslint-disable-next-line @next/next/no-img-element -- share preview from same-origin PNG API */}
@@ -608,7 +607,7 @@ function PaycheckShareButton({
           <div className={shareStyles.actions}>
             <button
               type="button"
-              className={shareStyles.primary}
+              className="btn btn-primary"
               onClick={downloadCard}
               disabled={busy !== "idle"}
             >
@@ -616,7 +615,7 @@ function PaycheckShareButton({
             </button>
             <button
               type="button"
-              className={shareStyles.secondary}
+              className="btn btn-secondary"
               onClick={shareNative}
               disabled={busy !== "idle"}
             >

@@ -83,7 +83,7 @@ export default async function RegionsPage({
             ))}
           </select>
         </label>
-        <button type="submit">Mostra il consuntivo</button>
+        <button type="submit" className="btn btn-primary">Mostra il consuntivo</button>
       </form>
 
       <dl className="stat-strip">

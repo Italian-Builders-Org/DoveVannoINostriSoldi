@@ -68,29 +68,28 @@
 
 .levelTabs {
   display: flex;
+  gap: var(--space-1);
   flex-wrap: wrap;
   margin-bottom: var(--space-4);
 }
 
 .levelTabs a {
+  border-radius: var(--radius-action);
   display: inline-flex;
   min-height: 44px;
   align-items: center;
   justify-content: center;
   padding-inline: 16px;
-  border: 1px solid var(--color-neutral-300);
   color: var(--color-neutral-700);
-  background: var(--color-raised);
+  background: var(--action-subtle);
   font-size: var(--text-sm);
   font-weight: 600;
   text-decoration: none;
 }
-
-.levelTabs a + a { margin-left: -1px; }
+.levelTabs a:hover { color: var(--color-text); }
 
 .levelTabs a[aria-current="page"] {
   position: relative;
-  border-color: var(--color-selected-bg);
   color: var(--color-selected-text);
   background: var(--color-selected-bg);
 }

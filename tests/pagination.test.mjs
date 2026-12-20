@@ -107,7 +107,8 @@ test("the pagination control names its pages and keeps its targets tappable", as
   assert.match(component, /rel="next"/);
   assert.match(component, /if \(pageCount <= 1\) return null;/);
   assert.match(css, /min-width: 44px;\s*\n\s*min-height: 44px;/);
-  assert.doesNotMatch(css, /border-radius\s*:/);
+  assert.match(css, /\.page,\s*\.step\s*\{[^}]*border-radius: var\(--radius-action\)/);
+  assert.doesNotMatch(css, /\.(page|step)\s*\{[^}]*\bborder:\s*1px/);
   assert.doesNotMatch(css, /#[0-9a-f]{3,6}\b/i);
 });
 

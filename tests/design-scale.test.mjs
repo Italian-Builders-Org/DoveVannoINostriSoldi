@@ -108,11 +108,14 @@ test("a chosen option looks the same everywhere: ink, never the action red", () 
   assert.deepEqual(red, []);
 });
 
-test("surfaces and controls are square on every page; only true circles stay round", () => {
+test("actions use the shared radius and page modules avoid custom corners", () => {
+  assert.match(tokens, /\.btn\s*\{[^}]*border-radius:\s*var\(--radius-action\)/);
   const rounded = [];
   for (const [file, css] of sources) {
     for (const match of css.matchAll(/border-radius:\s*([^;}]+)/g)) {
       const value = match[1].trim();
+      if (value === "var(--radius-action)") continue;
+      if (file === "components/share-fact/share-fact.module.css" && value === "var(--menu-radius)") continue;
       if (/^(0|0px|50%|inherit|var\(--radius-(sm|md|lg)\))$/.test(value) || value.includes("50%")) continue;
       rounded.push(`${file}: ${value}`);
     }

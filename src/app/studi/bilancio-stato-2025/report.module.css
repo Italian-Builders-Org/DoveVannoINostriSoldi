@@ -12,7 +12,7 @@
 .dek { max-width: 68ch; font-size: var(--text-xl); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.6rem; margin-top: 1.7rem; }
 .actions a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
-.actions .primaryAction { background: var(--color-accent-700); color: var(--color-raised); padding: .75rem 1.05rem; text-decoration: none; }
+.actions .primaryAction { border-radius: var(--radius-action); background: var(--color-accent-700); color: var(--color-raised); padding: .75rem 1.05rem; text-decoration: none; }
 .actions .primaryAction:hover { background: var(--color-accent-800); color: var(--color-on-strong); }
 .brief { border-block: 1px solid var(--color-neutral-300); padding: 1.75rem 0; }
 .brief h2 { font-size: var(--text-3xl); margin-top: 0; }

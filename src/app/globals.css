@@ -240,8 +240,7 @@ main.shell {
 .assistant-composer { border-radius: 28px; }
 .header-search input,
 .catalog-search > input[type="search"],
-.catalog-search > label input,
-.catalog-search > .btn { border-radius: 24px; }
+.catalog-search > label input { border-radius: var(--radius-action); }
 .header-search input {
   padding-inline: 44px 16px;
   border: 0;

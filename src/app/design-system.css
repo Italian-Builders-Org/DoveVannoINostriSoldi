@@ -103,6 +103,8 @@
   --radius-sm: 0px;
   --radius-md: 0px;
   --radius-lg: 0px;
+  --radius-action: 24px;
+  --action-subtle: color-mix(in srgb, var(--color-text) 6%, transparent);
 
   /* Elevation — derived from the ground: soft ink-tinted shadows on a
      light theme. */
@@ -380,7 +382,7 @@
   border: 1px solid transparent;
   padding: 7px var(--space-3);
   min-height: 44px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-action);
   transition: transform var(--press-duration) var(--ease-out), background-color 140ms ease, border-color 140ms ease;
 }
 .btn svg { display: block; }
@@ -393,12 +395,13 @@
   color: var(--color-raised);
 }
 .btn-primary:active { background: var(--color-accent-900); color: var(--color-raised); }
-.btn-secondary { border-color: var(--color-neutral-400); }
+.btn-secondary { background: var(--action-subtle); }
+.btn-secondary.link-arrow, .btn-secondary.link-external { background: transparent; }
 .btn-secondary:active { background: color-mix(in srgb, var(--color-text) 14%, transparent); }
 .btn-ghost { color: var(--color-accent-700); padding-inline: var(--space-1); }
 /* Pointer-only hover: on touch screens it would stick after a tap. */
 @media (hover: hover) and (pointer: fine) {
-  .btn-secondary:hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); }
+  .btn-secondary:hover { background: color-mix(in srgb, var(--color-text) 10%, transparent); }
   .btn-ghost:hover {
     background: color-mix(in srgb, var(--color-accent) 10%, transparent);
     color: var(--color-accent-800);
@@ -406,14 +409,9 @@
 }
 .btn-block {
   width: 100%;
-  padding: 11px;
-  border: 1px solid var(--color-neutral-400);
-  font-size: var(--text-xs);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
   color: var(--color-accent-700);
 }
-.btn-block:hover { background: var(--color-accent-100); border-color: var(--color-accent); }
+.btn-block:hover { background: var(--color-accent-100); }
 
 /* — forms — */
 .input {

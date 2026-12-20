@@ -154,26 +154,6 @@
   margin-top: var(--space-2);
 }
 
-.action {
-  display: inline-flex;
-  width: fit-content;
-  align-items: center;
-  min-height: 40px;
-  padding: 8px 12px;
-  border: 1px solid var(--color-neutral-400);
-  background: var(--color-raised);
-  color: var(--color-text);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  text-decoration: none;
-  transition: transform 100ms var(--ease-out);
-}
-
-.action:active {
-  transform: scale(.98);
-  transition-duration: 140ms;
-}
-
 .dataset {
   background: var(--color-raised);
   border: 1px solid var(--color-neutral-300);
@@ -293,13 +273,6 @@
   border: 0;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .action:hover {
-    border-color: var(--color-accent-600);
-    color: var(--color-accent-700);
-  }
-}
-
 @media (max-width: 820px) {
   .intro,
   .findings {
@@ -341,12 +314,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .action,
   .dataset summary::before {
     transition-duration: 0ms;
-  }
-
-  .action:active {
-    transform: none;
   }
 }

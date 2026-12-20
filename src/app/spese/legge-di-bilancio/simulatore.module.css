@@ -716,7 +716,7 @@
 
 .minorStrip {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
   gap: var(--space-2);
   align-items: stretch;
 }
@@ -733,13 +733,14 @@
 
 .minorChip {
   display: flex;
-  align-items: stretch;
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  align-items: center;
+  border-bottom: 1px solid var(--color-neutral-300);
 }
 
 .minorChipSelect {
   display: flex;
+  min-width: 0;
+  overflow-wrap: anywhere;
   flex: 1;
   flex-direction: column;
   align-items: flex-start;
@@ -770,13 +771,13 @@
 
 .minorChipSteppers {
   display: flex;
-  flex-direction: column;
-  border-inline-start: 1px solid var(--color-neutral-300);
+  gap: var(--space-1);
 }
 
 .minorChipStep {
-  flex: 1;
-  width: 30px;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
   padding: 0;
   color: var(--color-neutral-700);
   background: var(--color-neutral-100);
@@ -785,10 +786,6 @@
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
-}
-
-.minorChipStep + .minorChipStep {
-  border-block-start: 1px solid var(--color-neutral-300);
 }
 
 .minorChipStep:hover {
@@ -1169,12 +1166,12 @@
 .hudStepper {
   display: flex;
   align-items: stretch;
-  border: 1px solid var(--color-neutral-300);
 }
 
 .hudStep {
-  width: 40px;
-  min-height: 40px;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
   padding: 0;
   color: var(--color-text);
   background: var(--color-neutral-100);
@@ -1183,14 +1180,6 @@
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
-}
-
-.hudStep:first-child {
-  border-inline-end: 1px solid var(--color-neutral-300);
-}
-
-.hudStep:last-child {
-  border-inline-start: 1px solid var(--color-neutral-300);
 }
 
 .hudStep:hover {

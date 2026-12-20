@@ -1,14 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { FOOTER_SITEMAP_GROUPS, siteMapLinkLabel } from "@/lib/site-navigation";
 import styles from "./site-directory.module.css";
 
 function DirectoryGroup({ group }: Readonly<{ group: (typeof FOOTER_SITEMAP_GROUPS)[number] }>) {
-  const [open, setOpen] = useState(false);
-  return <details className={styles.group} open={open}>
-    <summary onClick={(event) => { event.preventDefault(); setOpen(!open); }}>
+  return <details
+    className={styles.group}
+    name="site-directory"
+    onToggle={({ currentTarget }) => {
+      // Closing a long list above can move the new selection behind the sticky header.
+      if (currentTarget.open) currentTarget.querySelector("summary")?.scrollIntoView({ block: "nearest" });
+    }}
+  >
+    <summary>
       <h3>{group.title}</h3>
       <span className={styles.count}>{group.links.length}</span>
     </summary>

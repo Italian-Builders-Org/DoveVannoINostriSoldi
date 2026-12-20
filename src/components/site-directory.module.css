@@ -1,22 +1,45 @@
-.directory { min-width: 0; }
-.columns { column-count: 4; column-gap: 28px; }
-.group { break-inside: avoid; padding-bottom: 8px; }
+.directory { min-width: 0; container-type: inline-size; }
+.columns {
+  --gap: 24px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--gap);
+  align-items: start;
+}
 
-/* Anchor column starts so a long list cannot rebalance the other categories. */
+/* Keep links inside their disclosure for keyboard navigation, but use the whole row. */
+.group ul {
+  width: 100cqw;
+  margin: 0;
+  margin-inline-start: calc(-1 * var(--column, 0) * (100% + var(--gap)));
+  padding: 4px 0 8px;
+  column-count: 4;
+  column-gap: var(--gap);
+  list-style: none;
+  border-block: 1px solid var(--color-divider);
+}
+.group li { break-inside: avoid; }
+
 @media (width > 1100px) {
-  .group:is(:nth-child(4), :nth-child(7), :nth-child(10)) { break-before: column; }
+  .group:nth-child(4n + 2) { --column: 1; }
+  .group:nth-child(4n + 3) { --column: 2; }
+  .group:nth-child(4n) { --column: 3; }
 }
-@media (900px < width <= 1100px) {
-  .columns { column-count: 3; }
-  .group:is(:nth-child(5), :nth-child(9)) { break-before: column; }
+@media (880px < width <= 1100px) {
+  .columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .group:nth-child(3n + 2) { --column: 1; }
+  .group:nth-child(3n) { --column: 2; }
+  .group ul { column-count: 3; }
 }
-@media (760px < width <= 900px) {
-  .columns { column-count: 2; }
-  .group:nth-child(7) { break-before: column; }
+@media (width <= 880px) {
+  .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .group ul { column-count: 2; }
 }
-@media (width <= 760px) {
-  .columns { column-count: 1; }
-  .group { padding-bottom: 4px; }
+@media (560px < width <= 880px) {
+  .group:nth-child(even) { --column: 1; }
+}
+@media (width <= 560px) {
+  .columns { --gap: 16px; grid-template-columns: 1fr; }
 }
 
 .group summary {
@@ -24,10 +47,8 @@
   align-items: center;
   gap: 8px;
   min-height: 48px;
-  padding: 6px 14px;
-  cursor: pointer;
-  border-radius: 24px;
-  color: var(--color-text);
+  padding-block: 6px;
+  scroll-margin-bottom: 52px;
 }
 .group summary::after { margin-left: auto; color: var(--color-neutral-600); }
 .group h3 { margin: 0; color: inherit; font-size: var(--text-lg); font-weight: 600; }
@@ -35,8 +56,8 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: var(--color-neutral-200);
   color: var(--color-neutral-700);
@@ -44,26 +65,22 @@
   font-variant-numeric: tabular-nums;
 }
 
-.group ul { list-style: none; margin: 0; padding: 4px 0 8px; }
 .group a {
   display: flex;
   align-items: center;
   min-height: 44px;
-  padding: 8px 14px;
-  border-radius: 22px;
+  padding-block: 4px;
   color: var(--color-neutral-700);
   font-size: var(--text-md);
-  line-height: 1.5;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
   text-decoration: none;
 }
 
 @media (hover: hover) {
-  .group :is(summary, a):hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); color: var(--color-text); }
+  .group summary:hover h3,
+  .group a:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
-.group[open] summary {
-  color: var(--color-accent-700);
-  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
-}
-.group[open] summary::after { color: inherit; }
+.group[open] h3,
+.group[open] summary::after { color: var(--color-accent-700); }
 .group[open] .count { background: var(--color-accent); color: var(--color-on-strong); }
-.group :is(summary, a):focus-visible { outline-offset: -2px; }

@@ -372,7 +372,17 @@ try {
       await page.waitForSelector('#esplora nav details[open] li a', { visible: true });
       assert.deepEqual(await categoryColumns(), closedColumns, 'Aprire Studi non sposta le categorie in altre colonne');
       assert.ok(await page.$('#esplora summary:focus-visible'), 'Il focus resta sulla categoria aperta');
+      const linkColumns = () => page.$$eval('#esplora details[open] a', (links) =>
+        new Set(links.map((link) => Math.round(link.getBoundingClientRect().left))).size);
+      assert.ok(await linkColumns() >= new Set(closedColumns).size, 'Studi usa le colonne disponibili');
+      await groups[1].$eval('summary', (summary) => summary.focus());
+      await page.keyboard.press('Space');
+      await page.waitForSelector('#esplora nav details:nth-child(2)[open] li a', { visible: true });
+      assert.equal((await page.$$('#esplora details[open]')).length, 1, 'Soldi sostituisce Studi');
+      assert.deepEqual(await categoryColumns(), closedColumns, 'Soldi mantiene le categorie nelle loro colonne');
+      assert.ok(await linkColumns() >= new Set(closedColumns).size, 'Soldi usa le colonne disponibili');
       await page.keyboard.press('Enter');
+      assert.equal(await page.$('#esplora details[open]'), null, 'Invio chiude la categoria attiva');
       const directoryHrefs = await page.$$eval('#esplora a', (links) => links.map((link) => link.getAttribute('href')));
       assert.equal(directoryHrefs.length, new Set(directoryHrefs).size, 'Ogni pagina compare una volta sola');
       for (const group of FOOTER_SITEMAP_GROUPS) for (const link of group.links) {

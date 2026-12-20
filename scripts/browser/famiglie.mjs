@@ -131,6 +131,12 @@ try {
         has(main, `${it1(cell("exp-mio-eur", "FAM", "IT", 2024) / 1000)} miliardi`, "importo famiglie in euro errato");
 
         // Assegno unico: three years, 2024 labelled partial by its months per household.
+        const annual = "#assegno-unico figure:first-of-type details";
+        assert.equal(await page.$eval(annual, (el) => el.open), false);
+        await page.focus(`${annual} summary`);
+        await page.keyboard.press("Enter");
+        assert.equal(await page.$eval(annual, (el) => el.open), true);
+        assert.equal((await page.$$(`${annual} tbody tr`)).length, 3);
         const auu = await page.$eval("#assegno-unico", (el) => el.innerText);
         has(auu, "2024 (parziale)", "il 2024 parziale non è segnalato");
         has(auu, `${it1(auu2024.months / auu2024.households)} mensilità`, "mensilità medie 2024 errate");

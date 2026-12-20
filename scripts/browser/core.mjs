@@ -882,6 +882,24 @@ try {
       pathname: "/governi/confronta",
       width,
       validate: async (page) => {
+        await page.evaluate(() => document.fonts.ready);
+        const axes = await page.$$eval('main article svg[role="img"]', (plots) => plots.map((plot) => {
+          const bounds = plot.getBoundingClientRect();
+          const dates = [...plot.querySelectorAll(":scope > text")];
+          return {
+            count: dates.length,
+            clipped: [...plot.querySelectorAll("text")].some((tick) => {
+              const rect = tick.getBoundingClientRect();
+              return rect.left < bounds.left - 1 || rect.right > bounds.right + 1;
+            }),
+            overlap: dates.some((tick, index) => index > 0 &&
+              dates[index - 1].getBoundingClientRect().right >= tick.getBoundingClientRect().left),
+          };
+        }));
+        assert.ok(axes.length > 0, `${label}: grafico assente`);
+        for (const axis of axes) {
+          assert.ok(axis.count >= 2 && !axis.clipped && !axis.overlap, `${label}: assi illeggibili ${JSON.stringify(axis)}`);
+        }
         await page.select('select[name="sinistra"]', "prodi-i");
         await page.select('select[name="destra"]', "meloni-i");
         await Promise.all([

@@ -5,26 +5,26 @@
 .report p, .report li { line-height: 1.65; }
 .report p { margin-block: .7rem; }
 .eyebrow { font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600); }
-.hero { border-top: 6px solid var(--color-accent); padding-block: 2rem 2.3rem; }
+.hero { padding-bottom: var(--space-4); }
 .hero h1 { max-width: 22ch; font-size: var(--text-h1); line-height: 1.08; letter-spacing: var(--tracking-tight); font-weight: 600; margin-block: .85rem 1.4rem; }
 .dek { max-width: 68ch; font-size: var(--text-xl); }
 .stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .8rem; margin: 2rem 0 0; }
-.stats > div { display: grid; gap: .35rem; align-content: start; padding: 1rem 1.2rem; background: var(--color-raised); border-left: 2px solid var(--color-accent); }
+.stats > div { display: grid; gap: .35rem; align-content: start; }
 .stats dt { font-size: var(--text-sm); font-weight: 600; }
 .stats dd { margin: 0; font-size: clamp(1.45rem,2.6vw,2rem); font-weight: 600; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
 .stats span { font-size: var(--text-sm); color: var(--color-neutral-600); }
-.section { margin-block: 3.6rem; scroll-margin-top: 7rem; border-top: 1px solid var(--color-neutral-300); padding-top: 1.6rem; }
+.section { margin-block: 2.6rem; scroll-margin-top: 7rem; border-top: 1px solid var(--color-neutral-300); padding-top: 1rem; }
 .section h2 { font-size: var(--text-3xl); line-height: 1.17; letter-spacing: -.025em; max-width: 32ch; margin: .4rem 0 1.2rem; }
 .prose { max-width: 70ch; }
 .prose li + li { margin-top: .45rem; }
 .subtitle { font-size: var(--text-xl); margin-top: 2rem; }
 .note { max-width: 78ch; font-size: var(--text-md); color: var(--color-neutral-600); }
-.figure { max-width: 780px; margin: 1.8rem 0 0; padding: 1.4rem; background: var(--color-raised); border: 1px solid var(--color-neutral-300); }
+.figure { max-width: 780px; margin: 1.4rem 0 0; }
 .figure figcaption strong { display: block; font-size: var(--text-lg); }
 .figure figcaption > span { font-size: var(--text-sm); color: var(--color-neutral-600); }
 .bars { margin-top: 1.1rem; }
 .details { max-width: 78ch; border-block: 1px solid var(--color-neutral-300); margin-top: 1.4rem; }
-.figure .details { border-bottom: 0; }
+.figure .details { max-width: none; margin-top: .8rem; border-bottom: 0; }
 .details summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: var(--text-md); font-weight: 600; }
 .details[open] { padding-bottom: 1rem; }
 .tableScroll { max-width: 100%; overflow-x: auto; margin-block: 1rem; }
@@ -39,11 +39,10 @@
 @media (max-width: 900px) { .stats { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 620px) {
   .report { padding-block: 1rem 2rem; }
-  .hero { padding-block: 1.5rem 1.8rem; }
   .dek { font-size: var(--text-lg); }
-  .stats > div { padding: .8rem .9rem; }
-  .section { margin-block: 2.6rem; }
-  .figure { padding: 1rem; }
+  .stats { margin-top: 1.25rem; row-gap: 1.25rem; }
+  .stats dd { font-size: clamp(1.1rem, 5vw, 1.45rem); }
+  .section { margin-block: 1.5rem; }
 }
 @media print { .figure { break-inside: avoid; } }
 
@@ -52,15 +51,12 @@
 
 /* Famiglie e pensioni */
 .verdict { max-width: 70ch; margin-top: 1.6rem; display: grid; gap: .8rem; padding: 0; list-style: none; }
-.verdict li { padding: .9rem 1.1rem; background: var(--color-raised); border-left: 3px solid var(--color-neutral-400); }
 .verdict li strong { display: block; margin-bottom: .2rem; }
-.verdict .yes { border-left-color: var(--chart-progress); }
-.verdict .partly { border-left-color: var(--color-accent); }
 .ratioRow { display: grid; grid-template-columns: 8.5rem minmax(0,1fr) 3.4rem; align-items: center; gap: .6rem; font-size: var(--text-sm); min-height: 26px; }
 .ratioRow + .ratioRow { margin-top: .3rem; }
 .ratioRow strong { text-align: right; font-variant-numeric: tabular-nums; }
-.ratioTrack { position: relative; display: block; height: 12px; background: var(--chart-data-track); }
-.ratioFill { display: block; height: 100%; background: color-mix(in srgb, var(--chart-data-primary) 45%, transparent); }
+.ratioTrack { position: relative; display: block; height: 10px; border-radius: var(--radius-action); overflow: hidden; background: var(--chart-data-track); }
+.ratioFill { display: block; height: 100%; border-radius: inherit; background: color-mix(in srgb, var(--chart-data-primary) 45%, transparent); }
 .ratioRow[data-focus="true"] .ratioFill { background: var(--chart-data-primary); }
 .ratioRow[data-focus="true"] { font-weight: 600; }
 .ratioRow[data-eu="true"] .ratioFill { background: var(--chart-context); }
@@ -82,7 +78,7 @@
 .swatchIt { background: var(--chart-country-italy); }
 .swatchEu { background: var(--chart-context); }
 .compare { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .8rem; max-width: 780px; margin-top: 1.4rem; }
-.compare > div { padding: 1rem 1.2rem; background: var(--color-raised); border: 1px solid var(--color-neutral-300); }
+.compare > div { padding-top: var(--space-3); border-top: 1px solid var(--color-divider); }
 .compare h3 { font-size: var(--text-md); margin: 0 0 .6rem; }
 .compare dl { margin: 0; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .35rem 1rem; font-size: var(--text-md); }
 .compare dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }

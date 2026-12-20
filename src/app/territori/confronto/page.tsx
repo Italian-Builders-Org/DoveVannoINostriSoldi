@@ -220,6 +220,7 @@ export default async function MunicipalComparisonPage({
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const page = Math.min(requestedPage, pageCount);
   const municipalities = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const differenceLabel = sort === "per-km2" ? "Differenza per km²" : "Differenza per abitante";
   const firstResult = filtered.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const lastResult = Math.min(page * PAGE_SIZE, filtered.length);
 
@@ -324,31 +325,31 @@ export default async function MunicipalComparisonPage({
         {municipalities.length > 0 ? (
           <div
             aria-describedby="comparison-method results-summary"
-            aria-label="Tabella dei Comuni. Scorri orizzontalmente per vedere tutte le colonne."
+            aria-label="Tabella dei Comuni"
             className={`table-scroll ${styles.tableRegion}`}
             role="region"
             tabIndex={0}
           >
-            <table className={`table ${styles.table}`}>
+            <table role="table" className={`table ${styles.table}`}>
               <caption>
                 Spesa storica, fabbisogno standard e servizi dei Comuni nel
                 2022
               </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Comune</th>
-                  <th className="num" scope="col">Spesa storica</th>
-                  <th className="num" scope="col">Fabbisogno standard</th>
-                  <th className="num" scope="col">Differenza</th>
-                  <th className="num" scope="col">{sort === "per-km2" ? "Differenza per km²" : "Differenza per abitante"}</th>
-                  <th className="num" scope="col">Differenza %</th>
-                  <th className="num" scope="col">Servizi vs Comuni simili</th>
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader" scope="col">Comune</th>
+                  <th className="num" role="columnheader" scope="col">Spesa storica</th>
+                  <th className="num" role="columnheader" scope="col">Fabbisogno standard</th>
+                  <th className="num" role="columnheader" scope="col">Differenza</th>
+                  <th className="num" role="columnheader" scope="col">{differenceLabel}</th>
+                  <th className="num" role="columnheader" scope="col">Differenza %</th>
+                  <th className="num" role="columnheader" scope="col">Servizi vs Comuni simili</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {municipalities.map((municipality) => (
-                  <tr key={municipality.istatCode}>
-                    <th scope="row">
+                  <tr role="row" key={municipality.istatCode}>
+                    <th role="rowheader" scope="row">
                       {municipalityName(municipality.name)}
                       <small>
                         {municipalityName(municipality.province)} ·{" "}
@@ -360,24 +361,30 @@ export default async function MunicipalComparisonPage({
                         </span>
                       ) : null}
                     </th>
-                    <td className="num">
+                    <td role="cell" className="num">
+                      <span className={styles.cellLabel} aria-hidden="true">Spesa storica</span>
                       {exactEuro(municipality.historicalSpendingCents / 100)}
                     </td>
-                    <td className="num">
+                    <td role="cell" className="num">
+                      <span className={styles.cellLabel} aria-hidden="true">Fabbisogno standard</span>
                       {exactEuro(municipality.standardSpendingCents / 100)}
                     </td>
-                    <td className={`num ${styles.difference}`}>
+                    <td role="cell" className={`num ${styles.difference}`}>
+                      <span className={styles.cellLabel} aria-hidden="true">Differenza</span>
                       {signedEuro(municipality.differenceCents)}
                     </td>
-                    <td className="num">
+                    <td role="cell" className="num">
+                      <span className={styles.cellLabel} aria-hidden="true">{differenceLabel}</span>
                       {sort === "per-km2"
                         ? municipality.differencePerSquareKmCents === null ? "Non disponibile" : signedEuro(municipality.differencePerSquareKmCents)
                         : signedEuro(municipality.differencePerCapitaCents)}
                     </td>
-                    <td className="num">
+                    <td role="cell" className="num">
+                      <span className={styles.cellLabel} aria-hidden="true">Differenza %</span>
                       {signedPercent(municipality.differenceBasisPoints)}
                     </td>
-                    <td className="num">
+                    <td role="cell" className="num">
+                      <span className={styles.cellLabel} aria-hidden="true">Servizi vs Comuni simili</span>
                       {municipality.sourceWarnings.length > 0
                         ? "da verificare"
                         : signedPercent(municipality.serviceDifferenceBasisPoints)}

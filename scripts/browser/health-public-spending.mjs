@@ -132,6 +132,20 @@ export async function inspectHealthHistory(page) {
       page.keyboard.press("Enter"),
     ]);
     await assertSsnHistoryStoricoContent(page);
+    const picker = "#ssn-history-series";
+    const values = () => page.$$eval("main figure[aria-labelledby='ssn-series-title'] dd", (cells) =>
+      cells.map((cell) => cell.textContent.trim()),
+    );
+    const costs = await values();
+    assert.equal(costs.length, 13, "SSN: serie annuale incompleta");
+    await page.select(picker, "personnelCost");
+    await page.waitForFunction(() => document.querySelector("#ssn-series-title")?.textContent.includes("BA2080"));
+    const staff = await values();
+    assert.equal(staff.length, costs.length);
+    assert.notDeepEqual(staff, costs, "SSN: importi invariati dopo la selezione");
+    await page.focus("main details summary");
+    await page.keyboard.press("Enter");
+    assert.equal(await page.$$eval("main details[open] table tbody tr", (rows) => rows.length), 13);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "SSN history: overflow");
   }
   console.log(`PASS Sanità history ${theme} ${hierarchy.width}px: home year, source values, keyboard, scope, reload, layout`);

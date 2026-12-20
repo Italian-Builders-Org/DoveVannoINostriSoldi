@@ -1301,31 +1301,23 @@
 }
 
 .comparisonPage {
-  padding-bottom: 48px;
+  padding-block: var(--space-3) var(--space-8);
 }
 
 .comparisonPageHeader {
   display: grid;
-  gap: 8px;
-  margin-bottom: 18px;
-  padding: clamp(20px, 4vw, 38px);
-  background: var(--color-raised);
-  border-top: 2px solid var(--color-text);
-  border-bottom: 1px solid var(--color-neutral-300);
+  gap: 6px;
+  margin-bottom: var(--space-4);
 }
 
 .comparisonPageHeader a {
   width: fit-content;
   min-height: 44px;
-  border-radius: var(--radius-action);
   display: inline-flex;
   align-items: center;
-  padding: 0 12px;
-  color: var(--color-on-strong);
-  background: var(--color-text);
+  color: var(--color-text);
   font-size: var(--text-sm);
   font-weight: 600;
-  text-decoration: none;
 }
 
 .comparisonPageHeader h1,
@@ -1349,6 +1341,13 @@
   padding: clamp(16px, 3vw, 24px);
   background: var(--color-neutral-100);
   border-top: 2px solid var(--color-text);
+}
+
+.comparisonPage .comparisonForm {
+  padding: 0;
+  margin-bottom: var(--space-4);
+  background: none;
+  border: 0;
 }
 
 .comparisonForm h3,
@@ -1381,6 +1380,18 @@
   font: inherit;
 }
 
+.comparisonPage select {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-neutral-400);
+  border-radius: 0;
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
 .comparisonForm button {
   border-radius: var(--radius-action);
   min-width: 132px;
@@ -1411,37 +1422,40 @@
 .comparisonGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-8);
 }
 
 .comparisonPanel {
   display: grid;
-  gap: 18px;
+  align-content: start;
+  gap: 12px;
   min-width: 0;
   padding-block: clamp(14px, 2vw, 20px);
   border-top: 1px solid var(--color-divider);
 }
 
 .comparisonPanel > header {
-  display: grid;
-  gap: 4px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--color-neutral-300);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
 }
 
 .comparisonPanel > header span {
+  width: 100%;
   color: var(--color-neutral-600);
   font-size: var(--text-2xs);
 }
 
 .comparisonPanel > header h2 {
   margin: 0;
-  font-size: var(--text-3xl);
+  font-size: var(--text-2xl);
 }
 
 .comparisonPanel > header strong {
   color: var(--color-accent-700);
-  font-size: var(--text-xl);
+  font-size: var(--text-md);
 }
 
 .comparisonChart {
@@ -1484,32 +1498,34 @@
 .comparisonPlot {
   display: block;
   width: 100%;
-  max-width: 100%;
-  height: 220px;
-  min-height: 220px;
-  background: var(--color-neutral-100);
+  height: auto;
 }
 
 .comparisonPlotViewport {
-  width: 100%;
-  max-width: 100%;
-  overflow: hidden;
+  container-type: inline-size;
+}
+
+/* Each panel can be narrower than the page, including on two-column desktop. */
+.comparisonPlot .chartAxisLabel { font-size: var(--text-md); }
+@container (max-width: 500px) {
+  .comparisonPlot .chartAxisLabel { font-size: var(--text-xl); }
+}
+@container (max-width: 380px) {
+  .comparisonPlot .chartAxisLabel { font-size: var(--text-2xl); }
 }
 
 .comparisonChanges {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
   margin: 0;
-  background: var(--color-neutral-300);
 }
 
 .comparisonChanges div {
   display: grid;
   gap: 3px;
   min-width: 0;
-  padding: 9px;
-  background: var(--color-neutral-100);
 }
 
 .comparisonChanges dt {
@@ -1579,13 +1595,7 @@
 }
 
 @media (max-width: 980px) {
-  .comparisonGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .comparisonChanges {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .comparisonGrid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .page a:focus-visible,
@@ -1770,22 +1780,11 @@
     gap: 8px;
   }
 
-  .comparisonForm,
-  .comparisonGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .comparisonForm button {
-    width: 100%;
-  }
-
-  .comparisonPlot {
-    min-height: 220px;
-  }
-
-  .comparisonChanges {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .comparisonForm { grid-template-columns: minmax(0, 1fr); }
+  .comparisonPage .comparisonForm { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .comparisonForm button { grid-column: 1 / -1; width: 100%; }
+  .comparisonLegend { gap: 6px; justify-content: space-between; }
+  .comparisonChanges i { display: none; }
 
   .indicator dl div,
   .metaList div {
@@ -1874,6 +1873,12 @@
 }
 
 @media (max-width: 380px) {
+  .comparisonLegend,
+  .comparisonChanges {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .scoreLine {
     flex-wrap: nowrap;
   }

@@ -26,14 +26,13 @@
 
 .resultsHeader > span {
   flex: none;
-  padding: 3px 9px;
-  border: 1px solid var(--color-neutral-300);
   color: var(--color-neutral-700);
   font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
 }
 
 .tableRegion {
+  container-type: inline-size;
   scroll-padding-inline: var(--space-2);
 }
 
@@ -43,6 +42,10 @@
 
 .table {
   min-width: 1140px;
+}
+
+.cellLabel {
+  display: none;
 }
 
 .table caption {
@@ -137,6 +140,57 @@
   font-size: var(--text-sm);
 }
 
+/* Keep the same row and column headers when rows stack on narrow screens. */
+@container (max-width: 1199px) {
+  .tableRegion .table,
+  .table tbody {
+    display: block;
+    min-width: 0;
+  }
+
+  .table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    column-gap: var(--space-6);
+    border-top: 1px solid var(--color-divider);
+    padding-block: var(--space-3);
+  }
+
+  .table tbody th[scope="row"] {
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding: 0 0 var(--space-2);
+    border: 0;
+    font-size: var(--text-lg);
+  }
+
+  .table tbody td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+    border: 0;
+    padding: 3px 0;
+  }
+
+  .cellLabel {
+    display: block;
+    color: var(--color-neutral-600);
+    font-size: var(--text-xs);
+    white-space: normal;
+    text-align: left;
+  }
+}
+
 @media (max-width: 980px) {
   .provenance {
     grid-template-columns: minmax(0, 1fr);
@@ -144,6 +198,8 @@
 }
 
 @media (max-width: 620px) {
+  .resultsHeader { gap: var(--space-1); }
+
   .resultsHeader,
   .emptyState {
     align-items: flex-start;

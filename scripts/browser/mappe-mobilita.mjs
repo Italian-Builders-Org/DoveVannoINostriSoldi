@@ -334,9 +334,11 @@ async function checkCamera(page, frame) {
   await frame.click("#mode3d");
   assert.ok(await frame.evaluate(() => {
     const panel = document.querySelector(".camera-options").getBoundingClientRect();
+    const zoom = document.querySelector(".zoom-tools").getBoundingClientRect();
     return !document.getElementById("relief").disabled && panel.width > 0 && panel.left >= 0 &&
+      (panel.bottom <= zoom.top || panel.right <= zoom.left) &&
       panel.right <= innerWidth && panel.bottom <= document.querySelector(".map-foot").getBoundingClientRect().top;
-  }), "controlli 3D raggiungibili nella finestra");
+  }), "Vista resta nella finestra e lascia liberi bussola e zoom");
   assert.equal(await frame.$eval("#pitch-value", (output) => output.textContent), "56°");
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
@@ -517,7 +519,7 @@ try {
     },
   });
 
-  for (const width of [1280, 1024, 768, 390, 320]) {
+  for (const width of [1280, 1024, 844, 768, 390, 320]) {
     await runScenario(browser, {
       suite: "mappe-mobilita",
       label: `Basemap OSM e controlli ${width}px`,
@@ -525,6 +527,7 @@ try {
       width,
       readySelector: "#mobilita-viewer",
       async validate(page) {
+        if (width === 844) await page.setViewport({ ...page.viewport(), height: 390 });
         const frame = await waitForViewerFrame(page);
         await selectMilanoNetwork(frame, "milano");
         await assertPublishedBasemap(frame);

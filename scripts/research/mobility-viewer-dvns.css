@@ -125,14 +125,9 @@ body { font-family: "Geist", system-ui, -apple-system, sans-serif; }
 .map-foot { background: var(--paper); }
 .map-foot-start { max-width: none; }
 .map-foot a { max-width: none; }
-@media (min-width: 600px) and (max-height: 460px) {
-  .camera-options {
-    width: 468px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 20px;
-    padding-block: 8px;
-  }
-  .camera-options #reset { grid-column: 1 / -1; }
+@media (max-height: 460px) {
+  /* Leave the compass and zoom column clear in landscape. */
+  .camera-options { right: 52px; }
 }
 @media (max-width: 600px) {
   .map-context { max-width: calc(100% - 212px); }
@@ -145,6 +140,8 @@ body { font-family: "Geist", system-ui, -apple-system, sans-serif; }
     font-size: 12px;
   }
   #expand { margin-left: 2px; }
+}
+@media (max-width: 860px), (max-height: 620px) {
   .camera-options {
     width: min(232px, calc(100vw - 24px));
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -159,6 +156,8 @@ body { font-family: "Geist", system-ui, -apple-system, sans-serif; }
   .rotation-buttons { grid-area: auto; order: 1; justify-self: stretch; }
   .camera-options #reset { order: 2; grid-column: auto; }
   .camera-options button { background: transparent; padding: 0; }
+}
+@media (max-width: 600px) {
   .camera-tools {
     gap: 0;
     background: var(--white);

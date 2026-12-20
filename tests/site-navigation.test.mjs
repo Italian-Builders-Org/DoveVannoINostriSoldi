@@ -362,7 +362,7 @@ test("the header shows the DVNS acronym next to a smaller mark at every width", 
   const navigation = await readFile(new URL("../src/components/navigation.tsx", import.meta.url), "utf8");
   // One wordmark: the acronym, while the link keeps the full name for screen readers.
   assert.match(navigation, /<span className="brand-text"><strong>DVNS<\/strong><\/span>/);
-  assert.match(navigation, /aria-label="Dove vanno i nostri soldi, home"/);
+  assert.match(navigation, /aria-label="DVNS, Dove vanno i nostri soldi, home"/);
   assert.doesNotMatch(navigation, /brand-short|<strong>Dove vanno i nostri soldi\?<\/strong>/);
   assert.doesNotMatch(globalsCss, /\.brand-short/);
   assert.match(navigation, /<BrandMark className="brand-mark" size=\{38\} \/>/);

@@ -341,7 +341,7 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
             onBlur={(event) => event.currentTarget.removeAttribute("data-pointer-focus")}>
             <Icon name="menu" size={22} />
           </button>
-          <IntentLink href="/" className="brand" aria-label="Dove vanno i nostri soldi, home">
+          <IntentLink href="/" className="brand" aria-label="DVNS, Dove vanno i nostri soldi, home">
             <BrandMark className="brand-mark" size={38} />
             <span className="brand-text"><strong>DVNS</strong></span>
           </IntentLink>

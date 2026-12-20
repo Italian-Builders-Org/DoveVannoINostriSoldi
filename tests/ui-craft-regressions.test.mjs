@@ -242,7 +242,7 @@ test("the narrow mobile header never collapses the wordmark into a text column",
 
   // The acronym is short enough for every width: it is never hidden on phones.
   assert.doesNotMatch(globalsCss, /\.brand-text \{ display: none; \}/);
-  assert.match(navigation, /className="brand" aria-label="Dove vanno i nostri soldi, home"/);
+  assert.match(navigation, /className="brand" aria-label="DVNS, Dove vanno i nostri soldi, home"/);
 });
 
 test("secondary pages keep route identity and a restrained mobile heading", async () => {

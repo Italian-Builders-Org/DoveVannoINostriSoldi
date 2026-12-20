@@ -159,8 +159,17 @@ body { font-family: "Geist", system-ui, -apple-system, sans-serif; }
   .rotation-buttons { grid-area: auto; order: 1; justify-self: stretch; }
   .camera-options #reset { order: 2; grid-column: auto; }
   .camera-options button { background: transparent; padding: 0; }
+  .camera-tools {
+    gap: 0;
+    background: var(--white);
+    border-radius: 24px !important;
+    box-shadow: 0 1px 4px #182b3a24;
+  }
+  .camera-tools button, .camera-tools .touch-mode { box-shadow: none; }
   .camera-tools #center { height: 44px; min-width: 44px; }
-  .camera-tools .touch-mode { width: 94px; padding: 2px 6px; line-height: 1.2; }
+  .camera-tools .touch-mode { width: 72px; padding: 0 10px; }
+  /* The full speed legend sits directly below the map on phones. */
+  .map-shell:not(.expanded) .map-key { display: none; }
   .map-foot { gap: 2px 8px; }
   .map-foot-start { flex-basis: 90px; }
   .map-foot a { margin-left: auto; }

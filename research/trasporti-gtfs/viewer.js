@@ -1301,10 +1301,10 @@ function schedule() {
 function setTouch(value) {
   touchMode = value;
   shell.dataset.touch = String(value);
-  $("touch-mode").setAttribute("aria-pressed", String(value));
-  $("touch-mode").textContent = value
-    ? "Termina esplorazione"
-    : "Esplora con le dita";
+  const button = $("touch-mode");
+  button.setAttribute("aria-pressed", String(value));
+  button.setAttribute("aria-label", value ? "Termina esplorazione" : "Esplora con le dita");
+  button.textContent = value ? "Termina" : "Esplora";
   if (value) canvas.focus({ preventScroll: true });
 }
 const inertBefore = new Map();

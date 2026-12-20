@@ -2879,8 +2879,17 @@ body { font-family: "Geist", system-ui, -apple-system, sans-serif; }
   .rotation-buttons { grid-area: auto; order: 1; justify-self: stretch; }
   .camera-options #reset { order: 2; grid-column: auto; }
   .camera-options button { background: transparent; padding: 0; }
+  .camera-tools {
+    gap: 0;
+    background: var(--white);
+    border-radius: 24px !important;
+    box-shadow: 0 1px 4px #182b3a24;
+  }
+  .camera-tools button, .camera-tools .touch-mode { box-shadow: none; }
   .camera-tools #center { height: 44px; min-width: 44px; }
-  .camera-tools .touch-mode { width: 94px; padding: 2px 6px; line-height: 1.2; }
+  .camera-tools .touch-mode { width: 72px; padding: 0 10px; }
+  /* The full speed legend sits directly below the map on phones. */
+  .map-shell:not(.expanded) .map-key { display: none; }
   .map-foot { gap: 2px 8px; }
   .map-foot-start { flex-basis: 90px; }
   .map-foot a { margin-left: auto; }
@@ -3260,8 +3269,8 @@ html[data-theme="dark"] {
           <button id="fit" aria-label="Inquadra selezione" disabled>
             Inquadra
           </button>
-          <button id="touch-mode" class="touch-mode" aria-pressed="false">
-            Esplora con le dita
+          <button id="touch-mode" class="touch-mode" aria-pressed="false" aria-label="Esplora con le dita">
+            Esplora
           </button>
         </div>
         <div class="zoom-tools">
@@ -3307,8 +3316,8 @@ html[data-theme="dark"] {
         <p id="map-help">
           Trascina per spostare; rotella o +/− per zoom; Maiusc e trascinamento
           per ruotare. Da tastiera: frecce, +/−, Maiusc e frecce; Home per il
-          centro, Esc per chiudere. Su telefono attiva «Esplora con le dita»;
-          termina per scorrere la pagina.
+          centro, Esc per chiudere. Su telefono tocca «Esplora» per muovere
+          la mappa con le dita e «Termina» per scorrere la pagina.
         </p>
       </details>
       <div class="below">
@@ -6573,10 +6582,10 @@ function schedule() {
 function setTouch(value) {
   touchMode = value;
   shell.dataset.touch = String(value);
-  $("touch-mode").setAttribute("aria-pressed", String(value));
-  $("touch-mode").textContent = value
-    ? "Termina esplorazione"
-    : "Esplora con le dita";
+  const button = $("touch-mode");
+  button.setAttribute("aria-pressed", String(value));
+  button.setAttribute("aria-label", value ? "Termina esplorazione" : "Esplora con le dita");
+  button.textContent = value ? "Termina" : "Esplora";
   if (value) canvas.focus({ preventScroll: true });
 }
 const inertBefore = new Map();

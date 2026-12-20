@@ -116,7 +116,7 @@ export default function StudiesPage() {
     {
       id: "comuni",
       title: "Comuni e territori",
-      lead: "Come stanno i conti dei Comuni e quanto spendono per le feste.",
+      lead: "Come stanno i conti dei Comuni, come li controlla la Corte dei conti e quanto spendono per le feste.",
       entries: [
         {
           id: "comuni-dissesto",
@@ -126,6 +126,16 @@ export default function StudiesPage() {
           href: "/comuni/dissesto",
           summary:
             "L'elenco della Corte dei conti dei 484 Comuni in dissesto o in riequilibrio al 31 dicembre 2025, con anticipazioni di tesoreria, rimborso dei prestiti, ritardi nei pagamenti e investimenti di tutti i Comuni dai dati SIOPE e PCC.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "corte-dei-conti-bilanci-locali",
+          kind: "Studio",
+          topic: "Controlli sui bilanci",
+          title: "Corte dei conti e bilanci locali: le delibere 2020-2026 in numeri",
+          href: "/studi/corte-dei-conti-bilanci-locali",
+          summary:
+            "Le delibere con cui la Corte dei conti esamina i bilanci di Comuni ed enti sanitari dal 2020 al 2026: quanti Comuni ha controllato ogni regione, piani di riequilibrio respinti, Comuni in dissesto, temi citati e sanità.",
           cta: "Leggi lo studio",
         },
         {

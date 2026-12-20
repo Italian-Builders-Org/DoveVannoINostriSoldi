@@ -223,6 +223,8 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "/istituzioni": ["istituzioni", "enti istituzionali"],
   "/parlamento": ["camera", "senato", "assemblee"],
   "/parlamentari": ["redditi parlamentari", "dichiarazioni patrimoniali", "dichiarazioni dei redditi", "anagrafe patrimoniale", "deputati", "senatori"],
+  "/corte-dei-conti": ["corte dei conti", "prse", "prsp", "prss", "bilanci locali", "delibere", "pareri equilibrio", "disavanzo", "ente locale"],
+  "/studi/corte-dei-conti-bilanci-locali": ["corte dei conti studio", "bilanci comuni", "controlli enti locali", "pnrr comuni", "dissesto"],
   "/documenti": ["declassificati", "desecretati", "segreto di stato", "caso moro", "archivio storico"],
   "/politici": ["politici", "deputati", "senatori", "ministri", "governo", "gruppi parlamentari", "mappa della politica", "camera", "senato", "xix legislatura"],
   "/politici/europa": ["eurodeputati", "parlamento europeo", "meps", "europarlamento", "rappresentanza europea"],

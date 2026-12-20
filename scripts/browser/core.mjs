@@ -479,6 +479,16 @@ async function assertTableKeyboardScroll(page, label) {
   // Wait for that load here, then keep the native keyboard assertions intact.
   await page.waitForNetworkIdle({ idleTime: 250, timeout: 10_000 });
   await page.waitForSelector(TABLE_REGION, { visible: true });
+  const compact = await page.$eval(TABLE_REGION, (region) => ({
+    fits: region.scrollWidth <= region.clientWidth + 1,
+    headings: [...region.querySelectorAll("thead th")]
+      .filter((cell) => cell.getClientRects().length)
+      .map((cell) => cell.textContent.trim()),
+  }));
+  assert.ok(compact.fits, `${label}: importi fuori dalla vista compatta`);
+  assert.deepEqual(compact.headings, ["Territorio", "Reddito complessivo", "Imposta netta dichiarata"]);
+  await page.focus("#irpef-columns");
+  await page.keyboard.press("Space");
   const tableState = await page.$eval(TABLE_REGION, (region) => ({
     clientWidth: region.clientWidth,
     hasTable: Boolean(region.querySelector("table")),
@@ -2336,12 +2346,13 @@ try {
       assert.equal(await activeLevel(page), "Comuni");
       const rows = await page.$$("tbody tr");
       assert.equal(rows.length, 1, "Balme deve produrre una sola riga");
+      assertTextMatches(await bodyText(page), /Dati parziali/, "Balme oscurato");
+      await assertTableKeyboardScroll(page, "Balme oscurato");
       const text = await bodyText(page);
       assertTextMatches(text, /\bBalme\b/, "Balme oscurato");
       assertTextMatches(text, /≥/, "Balme oscurato");
       assertTextMatches(text, /1 riga oscurata/, "Balme oscurato");
       assert.ok(await page.$("tbody em"), "Indicatore di oscuramento assente");
-      await assertTableKeyboardScroll(page, "Balme oscurato");
     },
   });
   completed.push("Balme oscurato");

@@ -5,6 +5,7 @@ import { REGION_NAME_BY_ISTAT_CODE } from "@/lib/italy-regions";
 import { cigUrl, luminarie as data, rankingOf, type LuminarieContract, type RankedComune } from "@/lib/luminarie-natale";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
+import rankingStyles from "../ranking.module.css";
 import styles from "./luminarie.module.css";
 import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
@@ -82,30 +83,39 @@ function Contracts({ contracts }: { contracts: LuminarieContract[] }) {
 function RankTable({ rows, label }: { rows: RankedComune[]; label: string }) {
   return (
     <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-label={label} tabIndex={0}>
-      <table className={`${styles.table} ${styles.rankTable}`}>
+      <table role="table" className={`${styles.table} ${styles.rankTable} table-stack ${rankingStyles.ranking}`}>
         <caption>{label}</caption>
-        <thead>
-          <tr>
-            <th scope="col" className={styles.rank}>#</th>
-            <th scope="col">Comune</th>
-            <th scope="col" className={styles.num}>Abitanti</th>
-            <th scope="col" className={styles.num}>Spesa</th>
-            <th scope="col" className={styles.num}>Per abitante</th>
-            <th scope="col">Atti ANAC</th>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col" className={styles.rank}>#</th>
+            <th role="columnheader" scope="col">Comune</th>
+            <th role="columnheader" scope="col" className={styles.num}>Abitanti</th>
+            <th role="columnheader" scope="col" className={styles.num}>Spesa</th>
+            <th role="columnheader" scope="col" className={styles.num}>Per abitante</th>
+            <th role="columnheader" scope="col">Atti ANAC</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {rows.map((c) => (
-            <tr key={c.istat} data-istat={c.istat}>
-              <td className={styles.rank}>{c.rank}</td>
-              <th scope="row">
+            <tr role="row" key={c.istat} data-istat={c.istat}>
+              <td role="cell" className={styles.rank}>{c.rank}</td>
+              <th role="rowheader" scope="row">
                 {c.name}
                 <small>{region(c.regionCode)}</small>
               </th>
-              <td className={styles.num}>{integer.format(c.population)}</td>
-              <td className={styles.num}>{euros(c.totalCents)}</td>
-              <td className={styles.num}><strong>{perHead(c.perCapitaCents)}</strong></td>
-              <td><Contracts contracts={c.contracts} /></td>
+              <td role="cell" className={styles.num}>
+                <span className="cell-label" aria-hidden="true">Abitanti</span>
+                {integer.format(c.population)}
+              </td>
+              <td role="cell" className={styles.num}>
+                <span className="cell-label" aria-hidden="true">Spesa</span>
+                {euros(c.totalCents)}
+              </td>
+              <td role="cell" className={styles.num}>
+                <span className="cell-label" aria-hidden="true">Per abitante</span>
+                <strong>{perHead(c.perCapitaCents)}</strong>
+              </td>
+              <td role="cell"><Contracts contracts={c.contracts} /></td>
             </tr>
           ))}
         </tbody>

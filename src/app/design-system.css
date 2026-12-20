@@ -533,6 +533,48 @@ textarea.input {
   white-space: nowrap;
 }
 
+/* Keep column headers accessible when narrow rows use inline labels. */
+.cell-label { display: none; }
+
+@media screen and (max-width: 1040px) {
+  .table-scroll .table-stack,
+  .table-stack > tbody {
+    display: block;
+    min-width: 0;
+  }
+
+  .table-stack > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table-stack > tbody > tr {
+    display: grid;
+    align-items: baseline;
+    column-gap: var(--space-3);
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .table-stack > tbody > tr > :is(td, th[scope="row"]) {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .table-stack .cell-label {
+    display: block;
+    color: var(--color-neutral-600);
+    font-size: var(--text-xs);
+    font-weight: 400;
+  }
+}
+
 /* Numbers are compared far more often than they are read, so every figure in
    the app aligns on the same digit width. */
 .num-tabular { font-variant-numeric: tabular-nums; }

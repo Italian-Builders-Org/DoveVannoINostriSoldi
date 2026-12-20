@@ -54,8 +54,9 @@
   min-height: 44px;
   padding: 0 36px 0 12px;
   color: var(--color-text);
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-400);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-neutral-400);
 }
 
 .measureField {
@@ -69,9 +70,9 @@
   font-weight: 600;
 }
 
-.dataTable,
-.reconciliationTable {
-  border: 1px solid var(--color-neutral-300);
+.tablePanel .sectionHead > span {
+  padding-inline: 0;
+  border: 0;
 }
 
 .dataTable table {
@@ -142,7 +143,6 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
-  border: 1px solid var(--color-neutral-300);
 }
 
 .sourceDetails div {
@@ -217,8 +217,8 @@
   .sourceDetails div:last-child {
     border-bottom: 0;
   }
+}
 
-    }
 .quickMeasures {
   display: inline-flex;
   flex-wrap: wrap;
@@ -237,3 +237,32 @@
   text-decoration: none;
 }
 .quickMeasures a[aria-current="page"] { color: var(--color-selected-text); background: var(--color-selected-bg); }
+
+@media screen and (max-width: 1040px) {
+  .dataTable tbody tr {
+    grid-template-columns: minmax(0, 1fr) fit-content(45%);
+    row-gap: var(--space-1);
+  }
+
+  .dataTable tbody th,
+  .dataTable tbody td:nth-child(-n+3) { grid-column: 1 / -1; }
+
+  .dataTable tbody th { font-size: var(--text-lg); }
+  .dataTable tbody td:nth-child(-n+3) {
+    color: var(--color-neutral-600);
+    font-size: var(--text-xs);
+  }
+
+  .dataTable tbody tr:not(.continued) td:nth-child(3) {
+    margin-bottom: var(--space-2);
+  }
+
+  /* Repeat context for assistive technology and at the start of every page. */
+  .dataTable .continued > :nth-child(-n+3) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

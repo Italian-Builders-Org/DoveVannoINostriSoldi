@@ -81,6 +81,39 @@ html {
   background: var(--color-bg);
   -webkit-text-size-adjust: 100%;
 }
+
+/* Native scrolling, including system contrast and touch overlay scrollbars. */
+@media (forced-colors: none) {
+  html { scrollbar-color: var(--color-accent) var(--color-bg); }
+
+  @media (pointer: fine) {
+    @supports selector(::-webkit-scrollbar) {
+      /* A non-auto scrollbar-color overrides the WebKit pseudo-elements. */
+      html { scrollbar-color: auto; }
+
+      :is(html, .table-scroll)::-webkit-scrollbar {
+        width: 14px;
+        height: 14px;
+      }
+
+      :is(html, .table-scroll)::-webkit-scrollbar-track,
+      :is(html, .table-scroll)::-webkit-scrollbar-corner {
+        background: var(--color-bg);
+      }
+
+      :is(html, .table-scroll)::-webkit-scrollbar-thumb {
+        background: var(--color-accent);
+        border: 3px solid var(--color-bg);
+        border-radius: var(--radius-action);
+      }
+
+      :is(html, .table-scroll)::-webkit-scrollbar-thumb:hover {
+        background: var(--color-accent-800);
+      }
+    }
+  }
+}
+
 /* Anchors and focused controls stop below the sticky site header (68px).
    Full-screen tools have no site header and size their own bars. */
 html:has(.site-header) { scroll-padding-top: 84px; }

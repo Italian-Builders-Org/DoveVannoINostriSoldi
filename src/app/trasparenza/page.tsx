@@ -31,10 +31,10 @@ export default function TransparencyPage() {
           metric: "168 casi",
         },
         {
-          href: "/controlli/corte-dei-conti",
-          title: "Atti della Corte dei conti",
-          summary: "Atti e importi citati con il confine esplicito fra oggetto dell’atto e danno.",
-          metric: "87 atti",
+          href: "/corte-dei-conti",
+          title: "Delibere della Corte dei conti",
+          summary: "Pareri sui bilanci di Comuni, Province e aziende sanitarie dal 2020, ricercabili per ente, anno e tema.",
+          metric: "2020-2026",
         },
         {
           href: "/confronti/catalogo",

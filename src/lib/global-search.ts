@@ -277,6 +277,7 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "/fonti/stato": ["stato fonti", "aggiornamento fonti", "salute fonti"],
   "/fonti/copertura": ["copertura", "fonti integrate", "completezza"],
   "/fonti/catalogo": ["catalogo fonti", "identita fonti"],
+  "/dvns-index/metodo": ["metodo del DVNS Index"],
   "/metodologia": ["metodo", "metodologia", "come leggiamo i dati"],
 };
 

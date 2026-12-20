@@ -92,8 +92,8 @@
 
 @media (width < 680px) {
   .sections .bar {
-    padding-inline: 0;
-    border-bottom: 1px solid var(--color-divider);
+    padding-inline: 2px 10px;
+    align-items: center;
   }
   .links {
     --columns: 3;
@@ -109,16 +109,22 @@
     scroll-snap-align: start;
     min-height: 48px;
     justify-content: center;
+    font-weight: 500;
   }
   /* Keyboard focus must be able to scroll a link past the current snap point. */
   .links:has(:focus-visible) { scroll-snap-type: none; }
   .links a svg { display: none; }
   .links a[aria-current] {
-    color: var(--color-accent-700);
     font-weight: 600;
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 16px;
+  }
+  .links a[aria-current]::before {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-selected-bg);
   }
   .links a:active { color: var(--color-accent-700); }
   @media (hover: hover) {
@@ -134,13 +140,18 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    min-width: 76px;
-    padding-left: 12px;
+    gap: 2px;
+    min-width: 74px;
+    min-height: 44px;
+    padding-inline: 10px 6px;
     font-size: var(--text-md);
     font-weight: 600;
-    position: relative;
-    background: var(--color-raised);
+    background: var(--color-bg);
+  }
+  .bar .all:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+  .bar .all:focus-visible svg { outline: none; }
+  @media (max-width: 359px) {
+    .links a { font-size: var(--text-sm); }
   }
   .fullLabel { display: none; }
   .shortLabel { display: inline; }
@@ -150,5 +161,5 @@
   @media (min-width: 540px) {
     .links { --columns: 5; }
   }
-  .all svg { order: 1; width: 22px; height: 22px; padding: 3px; background: var(--color-surface); }
+  .all svg { width: 16px; height: 16px; padding: 0; }
 }

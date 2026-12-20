@@ -13,7 +13,9 @@ import { Icon, type IconName } from "@/components/icons";
 import { BrandIcon } from "@/components/brand-icons";
 import { SECTION_HUES } from "@/lib/section-hues";
 import {
+  DVNS_INDEX_METHOD,
   PRIMARY_NAV,
+  PROJECT_SUPPORT_LINKS,
   isNavBranchActive,
   isNavChildActive,
   isNavSectionActive,
@@ -177,6 +179,16 @@ function NavigationLinks({ pathname, currentSearch, id, onNavigate }:
                 <Icon name={NAV_ICONS[item.icon]} size={19} style={{ color: SECTION_HUES[item.icon] }} />
                 <span className="nav-label">{item.label}</span>
               </IntentLink>
+              {item.href === "/dvns-index" ? (
+                <div className="nav-method">
+                  <IntentLink href={DVNS_INDEX_METHOD.href} onNavigate={onNavigate}
+                    aria-label="Metodo del DVNS Index"
+                    aria-current={pathname === DVNS_INDEX_METHOD.href ? "page" : undefined}>
+                    {DVNS_INDEX_METHOD.label}
+                    <Icon name="chevron-right" size={14} />
+                  </IntentLink>
+                </div>
+              ) : null}
               {hasChildren ? (
                 <button type="button" className="nav-item-toggle" aria-expanded={open}
                   aria-controls={menuId} aria-label={`Pagine in ${item.label}`}
@@ -199,6 +211,16 @@ function NavigationLinks({ pathname, currentSearch, id, onNavigate }:
           );
         })}
       </ul>
+      <div className="nav-project" role="group" aria-labelledby={`${id}-project`}>
+        <span className="sidebar-group" id={`${id}-project`}>Il progetto</span>
+        {PROJECT_SUPPORT_LINKS.map(({ href, label }) => (
+          <IntentLink key={href} href={href} onNavigate={onNavigate}
+            aria-current={pathname === href ? "page" : undefined}>
+            <Icon name={href === "/supporter" ? "star" : "help"} />
+            {label}
+          </IntentLink>
+        ))}
+      </div>
     </nav>
   );
 }
@@ -226,10 +248,10 @@ function QuickSections({ onOpenAll }: Readonly<{ onOpenAll: (event: { detail: nu
             </IntentLink>
           ))}
         </div>
-        <button type="button" className={styles.all} aria-haspopup="dialog" aria-controls="mobile-navigation"
+        <button type="button" className={`${styles.all} section-menu-trigger`} aria-haspopup="dialog" aria-controls="mobile-navigation"
           aria-label="Tutte le sezioni: apri il menu completo" onClick={onOpenAll}>
-          <Icon name="chevron-right" />
           Tutte
+          <Icon name="chevron-right" size={16} />
         </button>
       </nav>
     </div>
@@ -373,7 +395,7 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
         }}>
         <div className="mobile-navigation-panel">
           <div className="sidebar-toolbar">
-            <h2 id="mobile-navigation-title" className="sr-only">Menu del sito</h2>
+            <h2 id="mobile-navigation-title"><BrandMark size={30} /> Menu<span className="sr-only"> del sito</span></h2>
             <button type="button" className="navigation-button" ref={closeRef} aria-label="Chiudi menu di navigazione" onClick={closeDrawer}>
               <Icon name="close" size={22} />
             </button>
@@ -382,13 +404,15 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
               markers stay queryable and showModal does not wait on a re-render. */}
           <NavigationLinks id="mobile-navigation-links" pathname={pathname} currentSearch={currentSearch} onNavigate={closeDrawer} />
           <nav className="navigation-tools" aria-label="Strumenti del progetto">
-            <a href={NEWSLETTER_URL} target="_blank" rel="noopener noreferrer">
-              Iscriviti alla newsletter<span className="sr-only"> (nuova scheda)</span>
+            <a href={NEWSLETTER_URL} target="_blank" rel="noopener noreferrer" aria-label="Iscriviti alla newsletter (nuova scheda)">
+              <Icon name="mail" />Newsletter
             </a>
-            <IntentLink href="/mcp" onNavigate={closeDrawer}>Accesso MCP</IntentLink>
+            <IntentLink href="/mcp" onNavigate={closeDrawer} aria-label="Accesso MCP" aria-current={pathname === "/mcp" ? "page" : undefined}>
+              <Icon name="key" />MCP
+            </IntentLink>
             {/* Phones drop the header GitHub icon to free a slot; the menu keeps it reachable. */}
-            <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
-              Codice su GitHub<span className="sr-only"> (nuova scheda)</span>
+            <a href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label="Codice su GitHub (nuova scheda)">
+              <BrandIcon name="github" />GitHub
             </a>
           </nav>
           <div className="sidebar-callout"><ReportProblemButton variant="sidebar" onOpen={closeDrawer} restoreFocusRef={mobileTriggerRef} /></div>

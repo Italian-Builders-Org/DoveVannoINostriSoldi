@@ -6,14 +6,12 @@ import { PRIMARY_NAV, FOOTER_SITEMAP_GROUPS, flattenNavLinks } from "../../src/l
 import { closeBrowser, defaultBaseUrl, launchBrowser, runScenario, waitForServer } from "./harness.mjs";
 
 const baseUrl = defaultBaseUrl();
-const destinations = [
-  ...new Set(
-    PRIMARY_NAV.flatMap((item) => [
-      item.href,
-      ...flattenNavLinks(item.children ?? []).map((child) => child.href),
-    ]),
-  ),
-];
+const primaryHrefs = new Set(PRIMARY_NAV.flatMap((item) => [
+  item.href,
+  ...flattenNavLinks(item.children ?? []).map((child) => child.href),
+]));
+const directoryPaths = FOOTER_SITEMAP_GROUPS.flatMap((group) => group.links.map((link) => link.href));
+const destinations = new Set([...primaryHrefs, ...directoryPaths]);
 mkdirSync("artifacts/browser", { recursive: true });
 await waitForServer(baseUrl);
 const linkResults = [];
@@ -129,8 +127,15 @@ try {
         assert.equal(await page.$eval('.site-content', (node) => node.getBoundingClientRect().left), 0);
         await openMenu(page);
         const root = '#mobile-navigation-links';
-        const hrefs = await page.$$eval(`${root} a`, (links) => [...new Set(links.map((link) => link.getAttribute('href')))]);
-        assert.deepEqual(hrefs, destinations, 'Tutte le destinazioni restano nel menu');
+        const hrefs = await page.$$eval('#mobile-navigation a[href^="/"]', (links) => links.map((link) => link.getAttribute('href')));
+        const menuPaths = new Set(hrefs);
+        assert.deepEqual(menuPaths, destinations, 'Il menu comprende ogni pagina di Esplora i dati');
+        assert.deepEqual([...menuPaths].filter((path) => primaryHrefs.has(path)), [...primaryHrefs], 'Ordine della navigazione principale');
+        await page.focus(`${root} a[href="/dvns-index"]`);
+        await page.keyboard.press('Tab');
+        assert.ok(await page.$(`${root} a[href="/dvns-index/metodo"]:focus`), 'Metodo segue DVNS Index da tastiera');
+        assert.deepEqual(await page.$$eval(`${root} .nav-project a`, (links) => links.map((a) => a.getAttribute('href'))),
+          ['/supporter', '/supporto'], 'Il progetto raccoglie i due collegamenti di supporto');
         const names = await page.$$eval(`${root} .nav-item > a`, (links) => links.map((link) => link.textContent.trim()));
         assert.deepEqual(names, PRIMARY_NAV.map((item) => item.label));
         assert.equal(await page.$$eval(`${root} .nav-item > a > svg`, (icons) => icons.length), PRIMARY_NAV.length);
@@ -525,4 +530,4 @@ try {
     },
   });
 } finally { await closeBrowser(scrollbarBrowser); }
-console.log(`PASS navigation: ${destinations.length} destinations, 10 widths, disclosures, focus, touch, route/query/history and resize`);
+console.log(`PASS navigation: ${destinations.size} destinations, 10 widths, disclosures, focus, touch, route/query/history and resize`);

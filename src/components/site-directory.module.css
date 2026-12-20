@@ -7,8 +7,12 @@
   align-items: start;
 }
 
+.group { min-width: 0; }
+
 /* Keep links inside their disclosure for keyboard navigation, but use the whole row. */
 .group ul {
+  /* The global reduced-motion duration can animate stale dimensions of a closed list on resize. */
+  transition-property: none;
   width: 100cqw;
   margin: 0;
   margin-inline-start: calc(-1 * var(--column, 0) * (100% + var(--gap)));
@@ -78,9 +82,13 @@
 }
 
 @media (hover: hover) {
-  .group summary:hover h3,
+  .group:not([open]) summary:hover h3,
   .group a:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
-.group[open] h3,
+.group[open] h3 {
+  text-decoration: underline 2px var(--color-accent);
+  text-underline-offset: 7px;
+}
 .group[open] summary::after { color: var(--color-accent-700); }
-.group[open] .count { background: var(--color-accent); color: var(--color-on-strong); }
+.group summary:focus-visible { outline: none; }
+.group summary:focus-visible .count { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

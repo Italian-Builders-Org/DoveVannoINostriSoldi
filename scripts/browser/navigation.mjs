@@ -372,6 +372,8 @@ try {
       await page.waitForSelector('#esplora nav details[open] li a', { visible: true });
       assert.deepEqual(await categoryColumns(), closedColumns, 'Aprire Studi non sposta le categorie in altre colonne');
       assert.ok(await page.$('#esplora summary:focus-visible'), 'Il focus resta sulla categoria aperta');
+      assert.ok(await groups[0].$eval('summary span', (count) => getComputedStyle(count).outlineStyle !== 'none'),
+        'Il numero della categoria indica il focus da tastiera');
       const linkColumns = () => page.$$eval('#esplora details[open] a', (links) =>
         new Set(links.map((link) => Math.round(link.getBoundingClientRect().left))).size);
       assert.ok(await linkColumns() >= new Set(closedColumns).size, 'Studi usa le colonne disponibili');
@@ -506,6 +508,25 @@ try {
         await page.waitForSelector(`${root} a[href="/imprese?metric=employees"][aria-current="page"]`);
         await page.keyboard.press('Escape');
       await assertFits(page);
+    },
+  });
+
+  await runScenario(browser, {
+    label: 'Indice dopo rotazione con movimento ridotto', pathname: '/', width: 1440, suite: 'navigation',
+    validate: async (page) => {
+      await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+      await page.click('#esplora details:nth-child(2) summary');
+      await page.setViewport({ ...page.viewport(), width: 390, height: 844 });
+      const fits = await page.$eval('#esplora nav', (nav) => {
+        const groups = nav.querySelectorAll('details');
+        return [...groups].every((group) => {
+          group.open = true;
+          const list = group.querySelector('ul').getBoundingClientRect();
+          const bounds = nav.getBoundingClientRect();
+          return list.left >= bounds.left - 1 && list.right <= bounds.right + 1;
+        });
+      });
+      assert.ok(fits, 'Le liste si adattano subito alla nuova larghezza');
     },
   });
 

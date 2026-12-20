@@ -1,5 +1,4 @@
 import { publicPageMetadata } from "@/lib/page-metadata";
-import Link from 'next/link';
 import Image from 'next/image';
 import data from '@/content/reports/state-budget-reader.json';
 import { PUBLIC_SITE_URL } from '@/lib/site';
@@ -94,7 +93,6 @@ export default function StateBudgetReport() {
   const ranking=[...a.ministries].sort((x,y)=>Number(y.remainingCpCents)/Number(y.commitmentsCpCents)-Number(x.remainingCpCents)/Number(x.commitmentsCpCents));
   const highlights=['discariche','bonus-edilizi','inps-registrazioni'].map(id=>report.cases.find(c=>c.id===id)!);
   return <main className={`shell ${styles.report}`}>
-    <nav className={styles.breadcrumb} aria-label="Percorso"><Link href="/studi">Studi</Link><span aria-hidden="true"> / </span><span>Bilancio e spesa pubblica</span></nav>
     <article>
       <header className={styles.hero}>
         <div className={styles.brand}><Image src="/brand/icon-48.png" width={36} height={36} alt="" aria-hidden="true"/><span>DoveVannoINostriSoldi</span></div>

@@ -149,6 +149,13 @@ try {
           // Exclusivity applies to top-level disclosures; a nested submenu (e.g. Imprese
           // inside Economia e società) keeps its own state for the current page.
           assert.equal(await page.$$eval(`${root} .nav-submenu:not(.nav-submenu-nested):not([hidden])`, (menus) => menus.length), 1);
+          if (width >= 960) {
+            const disclosure = await page.$eval(selector, (button) => {
+              const links = document.getElementById(button.getAttribute('aria-controls'));
+              return links.getBoundingClientRect().left >= button.getBoundingClientRect().right;
+            });
+            assert.ok(disclosure, `Seconda colonna per ${item.label}`);
+          }
           for (const child of item.children) {
             const link = await page.$(`${root} .nav-submenu a[href="${child.href}"]`);
             await link.focus();

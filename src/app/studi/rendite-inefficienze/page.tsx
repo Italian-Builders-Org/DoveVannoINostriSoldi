@@ -100,7 +100,6 @@ function EvidenceBlock({ evidence }: Readonly<{ evidence?: Evidence }>) {
 export default function RenditeCataloguePage() {
   return (
     <main className={`shell page ${styles.page}`}>
-      <Link href="/studi">Tutti gli studi</Link>
       <header className={styles.intro}>
         <h1>{title}</h1>
         <p>

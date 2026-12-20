@@ -1,7 +1,6 @@
 .links,
 .actions,
-.filters,
-.fields {
+.filters {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
@@ -12,12 +11,10 @@
   align-items: center;
 }
 
-.filters {
-  align-items: end;
-}
+.links { margin: 0; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; }
 
-.fields {
-  flex: 1 1 42rem;
+.filters {
   align-items: end;
 }
 
@@ -25,10 +22,6 @@
   display: grid;
   min-width: 10rem;
   gap: var(--space-1);
-}
-
-.query {
-  flex: 2 1 20rem;
 }
 
 .field input,
@@ -133,14 +126,12 @@
 }
 
 @media (max-width: 620px) {
-  .filters,
-  .fields {
+  .filters {
     display: grid;
     grid-template-columns: 1fr;
   }
 
-  .field,
-  .query {
+  .field {
     min-width: 0;
   }
 

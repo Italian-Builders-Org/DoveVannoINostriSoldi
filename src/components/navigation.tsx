@@ -159,67 +159,69 @@ function NavigationLinks({ pathname, currentSearch, id, onNavigate }:
           setSelection({ pathname, href: null });
         }
       }}>
-      <ul className="primary-nav-list">
-        {PRIMARY_NAV.map((item) => {
-          const active = isNavSectionActive(pathname, item);
-          const hasChildren = Boolean(item.children?.length);
-          const open = openHref === item.href;
-          // Key off the section href, not the icon: icons can repeat (or collide).
-          const menuKey = item.href.replace(/^\//, "").replace(/\//g, "-") || "home";
-          const menuId = `${id}-${menuKey}`;
-          return (
-            <li key={item.href} className={hasChildren ? "nav-item nav-item-has-menu" : "nav-item"}
-              data-section-active={active ? "true" : undefined} data-open={open ? "true" : undefined}>
-              {item.href === "/spese" || item.href === "/studi" ? (
-                <span className="sidebar-group">{item.href === "/studi" ? "Pubblicazioni" : "Dati"}</span>
-              ) : null}
-              <IntentLink href={item.href}
-                aria-current={pathname === item.href && currentSearch === "" && (!hasChildren || !open) ? "page" : undefined}
-                data-section-active={active ? "true" : undefined} onNavigate={onNavigate}>
-                <Icon name={NAV_ICONS[item.icon]} size={19} style={{ color: SECTION_HUES[item.icon] }} />
-                <span className="nav-label">{item.label}</span>
-              </IntentLink>
-              {item.href === "/dvns-index" ? (
-                <div className="nav-method">
-                  <IntentLink href={DVNS_INDEX_METHOD.href} onNavigate={onNavigate}
-                    aria-label="Metodo del DVNS Index"
-                    aria-current={pathname === DVNS_INDEX_METHOD.href ? "page" : undefined}>
-                    {DVNS_INDEX_METHOD.label}
-                    <Icon name="chevron-right" size={14} />
-                  </IntentLink>
-                </div>
-              ) : null}
-              {hasChildren ? (
-                <button type="button" className="nav-item-toggle" aria-expanded={open}
-                  aria-controls={menuId} aria-label={`Pagine in ${item.label}`}
-                  onClick={() => setSelection({ pathname, href: open ? null : item.href })}>
-                  <Icon name="chevron-down" size={16} />
-                </button>
-              ) : null}
-              {hasChildren ? (
-                <ul id={menuId} className="nav-submenu" hidden={!open} aria-label={`Pagine in ${item.label}`}>
-                  <NavSubtree
-                    links={item.children!}
-                    pathname={pathname}
-                    currentSearch={currentSearch}
-                    idPrefix={menuId}
-                    onNavigate={onNavigate}
-                  />
-                </ul>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
-      <div className="nav-project" role="group" aria-labelledby={`${id}-project`}>
-        <span className="sidebar-group" id={`${id}-project`}>Il progetto</span>
-        {PROJECT_SUPPORT_LINKS.map(({ href, label }) => (
-          <IntentLink key={href} href={href} onNavigate={onNavigate}
-            aria-current={pathname === href ? "page" : undefined}>
-            <Icon name={href === "/supporter" ? "star" : "help"} />
-            {label}
-          </IntentLink>
-        ))}
+      <div className="nav-sections">
+        <ul className="primary-nav-list">
+          {PRIMARY_NAV.map((item) => {
+            const active = isNavSectionActive(pathname, item);
+            const hasChildren = Boolean(item.children?.length);
+            const open = openHref === item.href;
+            // Key off the section href, not the icon: icons can repeat (or collide).
+            const menuKey = item.href.replace(/^\//, "").replace(/\//g, "-") || "home";
+            const menuId = `${id}-${menuKey}`;
+            return (
+              <li key={item.href} className={hasChildren ? "nav-item nav-item-has-menu" : "nav-item"}
+                data-section-active={active ? "true" : undefined} data-open={open ? "true" : undefined}>
+                {item.href === "/spese" || item.href === "/studi" ? (
+                  <span className="sidebar-group">{item.href === "/studi" ? "Pubblicazioni" : "Dati"}</span>
+                ) : null}
+                <IntentLink href={item.href}
+                  aria-current={pathname === item.href && currentSearch === "" && (!hasChildren || !open) ? "page" : undefined}
+                  data-section-active={active ? "true" : undefined} onNavigate={onNavigate}>
+                  <Icon name={NAV_ICONS[item.icon]} size={19} style={{ color: SECTION_HUES[item.icon] }} />
+                  <span className="nav-label">{item.label}</span>
+                </IntentLink>
+                {item.href === "/dvns-index" ? (
+                  <div className="nav-method">
+                    <IntentLink href={DVNS_INDEX_METHOD.href} onNavigate={onNavigate}
+                      aria-label="Metodo del DVNS Index"
+                      aria-current={pathname === DVNS_INDEX_METHOD.href ? "page" : undefined}>
+                      {DVNS_INDEX_METHOD.label}
+                      <Icon name="chevron-right" size={14} />
+                    </IntentLink>
+                  </div>
+                ) : null}
+                {hasChildren ? (
+                  <button type="button" className="nav-item-toggle" aria-expanded={open}
+                    aria-controls={menuId} aria-label={`Pagine in ${item.label}`}
+                    onClick={() => setSelection({ pathname, href: open ? null : item.href })}>
+                    <Icon name="chevron-down" size={16} />
+                  </button>
+                ) : null}
+                {hasChildren ? (
+                  <ul id={menuId} className="nav-submenu" hidden={!open} aria-label={`Pagine in ${item.label}`}>
+                    <NavSubtree
+                      links={item.children!}
+                      pathname={pathname}
+                      currentSearch={currentSearch}
+                      idPrefix={menuId}
+                      onNavigate={onNavigate}
+                    />
+                  </ul>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+        <div className="nav-project" role="group" aria-labelledby={`${id}-project`}>
+          <span className="sidebar-group" id={`${id}-project`}>Il progetto</span>
+          {PROJECT_SUPPORT_LINKS.map(({ href, label }) => (
+            <IntentLink key={href} href={href} onNavigate={onNavigate}
+              aria-current={pathname === href ? "page" : undefined}>
+              <Icon name={href === "/supporter" ? "star" : "help"} />
+              {label}
+            </IntentLink>
+          ))}
+        </div>
       </div>
     </nav>
   );

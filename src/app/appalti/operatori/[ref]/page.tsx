@@ -133,18 +133,14 @@ export default async function OperatoreDetailPage({
   ].sort();
   return (
     <main className={`shell page ${styles.page}`}>
-      <nav aria-label="Percorso">
-        <Link prefetch={false} href="/appalti">Appalti pubblici</Link> /{" "}
-        <Link prefetch={false} href="/appalti/operatori">Imprese aggiudicatarie</Link> / Scheda
-      </nav>
       <div className="page-intro">
         <h1>{operator.name}</h1>
         <p>
-          Aggiudicazioni ANAC · {yearRange(operator.yearMin, operator.yearMax)}
+          <Link prefetch={false} href="/appalti/operatori">Imprese aggiudicatarie</Link> · ANAC · {yearRange(operator.yearMin, operator.yearMax)}
         </p>
       </div>
       <div
-        className={`stat-strip ${styles.stats}`}
+        className={`stat-strip ${styles.profile}`}
         aria-label="Riepilogo operatore"
       >
         <div>

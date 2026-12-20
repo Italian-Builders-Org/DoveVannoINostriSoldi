@@ -1,10 +1,10 @@
 import { publicPageMetadata } from "@/lib/page-metadata";
-import Link from "next/link";
 
 import { vacancyShare, womenShare, type MagistraturaSnapshot } from "@/lib/costo-magistratura";
 import { loadMagistratura, MagistraturaUnavailableError } from "@/lib/costo-magistratura-store";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
+import study from "../studies.module.css";
 import styles from "./costo-magistratura.module.css";
 import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
@@ -68,25 +68,21 @@ export default async function CostoMagistraturaStudy() {
 
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/studi">Studi</Link> <span aria-hidden="true">/</span> <span>Costo della magistratura</span>
-      </nav>
-
       <header className={styles.hero}>
         <p className={styles.eyebrow}>Studio · Giustizia e personale pubblico · dati al {data.observedAt.split("-").reverse().join("/")}</p>
         <h1>{title}</h1>
+        <dl className={study.indicators}>
+          <div><dt>In servizio nel comparto</dt><dd>{integer.format(staff.total)}</dd><span>al 31 dicembre {year}, Ragioneria</span></div>
+          <div><dt>Retribuzione media, ordinari</dt><dd>{integer.format(Math.round(ordinary.pay.total))} €</dd><span>lordi nel {year}, senza arretrati</span></div>
+          <div><dt>Costo per lo Stato</dt><dd>{two.format(cost.total / 1000)} mld</dd><span>nel {year}, contributi compresi</span></div>
+          <div><dt>Posti scoperti, ordinari</dt><dd>{pct(vacancyShare(ordinaryPosts) ?? 0)}</dd><span>{integer.format(o.vacancies)} su {integer.format(ordinaryPosts.posts)}, Corte dei conti</span></div>
+        </dl>
         <p className={styles.dek}>
           A fine {year} lavoravano per lo Stato {integer.format(staff.total)} tra magistrati e avvocati dello Stato, di cui{" "}
           {integer.format(ordinary.staff.total)} magistrati ordinari. Un magistrato ordinario guadagna in media {euro(ordinary.pay.total)} lordi
           l&apos;anno. Con i contributi a carico dello Stato l&apos;intera categoria costa {bn(cost.total / 1000)} di euro. Questo studio
           mostra i numeri delle fonti ufficiali, senza prendere posizione.
         </p>
-        <dl className={styles.stats}>
-          <div><dt>In servizio nel comparto</dt><dd>{integer.format(staff.total)}</dd><span>al 31 dicembre {year}, Ragioneria</span></div>
-          <div><dt>Retribuzione media, ordinari</dt><dd>{integer.format(Math.round(ordinary.pay.total))} €</dd><span>lordi nel {year}, senza arretrati</span></div>
-          <div><dt>Costo per lo Stato</dt><dd>{two.format(cost.total / 1000)} mld</dd><span>nel {year}, contributi compresi</span></div>
-          <div><dt>Posti scoperti, ordinari</dt><dd>{pct(vacancyShare(ordinaryPosts) ?? 0)}</dd><span>{integer.format(o.vacancies)} su {integer.format(ordinaryPosts.posts)}, Corte dei conti</span></div>
-        </dl>
       </header>
 
       <section className={styles.section} id="verifica" aria-labelledby="verifica-title">

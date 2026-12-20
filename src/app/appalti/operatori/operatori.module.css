@@ -1,5 +1,22 @@
-.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 .page .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.page > :global(.page-intro) { margin-bottom: 0; }
+.page .profile { grid-template-columns: 1fr 2fr 1.5fr; }
+@media (max-width: 820px) {
+  .page .profile { grid-template-columns: minmax(0, 1fr); }
+  .profile > div {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .2rem .75rem;
+    border: 0;
+    padding: .7rem 0;
+  }
+  .profile > div + div { border-top: 1px solid var(--color-divider); }
+  .profile :global(.stat-value) { margin: 0; }
+  .profile :global(.stat-note) { flex-basis: 100%; margin: 0; }
+}
 .eyebrow { font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600); }
 .requiredInputs {
   margin: var(--space-2) 0 0;

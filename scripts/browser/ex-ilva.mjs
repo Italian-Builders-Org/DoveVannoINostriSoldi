@@ -1,4 +1,4 @@
-// Ex Ilva public money study end to end at 390, 768 and 1280 px. Needs the receipt-pinned payload
+// Ex Ilva public money study end to end from 320 to 1280 px. Needs the receipt-pinned payload
 // (dvns_snapshots or the local ETL output): like the other studies it is not part of the CI gates.
 import assert from "node:assert/strict";
 import { closeBrowser, defaultBaseUrl, launchBrowser, runScenario, waitForServer } from "./harness.mjs";
@@ -119,7 +119,7 @@ const rowsOf = (page, level) => page.$$eval(level ? `[data-ledger-row][data-leve
 })));
 
 try {
-  for (const width of [390, 768, 1280]) {
+  for (const width of [320, 390, 768, 1280]) {
     await runScenario(browser, {
       suite: "ex-ilva",
       label: `Ex Ilva ${width}px`,
@@ -170,6 +170,17 @@ try {
         // A real click on the first bar (its year), as on a phone: no hover before it.
         await page.click("[data-chart='years'] path.recharts-rectangle");
         await page.waitForFunction(() => document.querySelector("[data-year-panel]") !== null);
+
+        // Check while the year tooltip is visible. It disappears on scroll.
+        const tooltip = "[data-chart='years'] .recharts-tooltip-wrapper";
+        await page.waitForSelector(tooltip, { visible: true });
+        const bounds = await page.$eval(tooltip, async (el) => {
+          await Promise.all(el.getAnimations().map((animation) => animation.finished));
+          const { left, right } = el.getBoundingClientRect();
+          return { left, right, width: document.documentElement.clientWidth };
+        });
+        assert.ok(bounds.left >= -1 && bounds.right <= bounds.width + 1,
+          `Dettaglio dell'anno fuori dallo schermo: ${JSON.stringify(bounds)}`);
 
         // Level bars filter the ledger; a second click clears the filter.
         await page.click("[data-level-bar='riva']");

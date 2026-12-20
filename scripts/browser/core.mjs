@@ -925,6 +925,12 @@ try {
         for (const axis of axes) {
           assert.ok(axis.count >= 2 && !axis.clipped && !axis.overlap, `${label}: assi illeggibili ${JSON.stringify(axis)}`);
         }
+        const summary = "main article details summary";
+        await page.focus(summary);
+        await page.keyboard.press("Enter");
+        await page.waitForSelector("main article details[open] table", { visible: true });
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+          `${label}: la tabella aperta allarga il grafico oltre lo schermo`);
         await page.select('select[name="sinistra"]', "prodi-i");
         await page.select('select[name="destra"]', "meloni-i");
         await Promise.all([

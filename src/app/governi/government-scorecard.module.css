@@ -1460,6 +1460,7 @@
 
 .comparisonChart {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   min-width: 0;
 }
@@ -1546,16 +1547,21 @@
   font-weight: 600;
 }
 
+.comparisonTable {
+  min-width: 0;
+}
+
 .comparisonTable > div {
   max-width: 100%;
   overflow-x: auto;
+  padding-top: 8px;
 }
 
 .comparisonTable table {
   width: 100%;
-  min-width: 420px;
   border-collapse: collapse;
   font-size: var(--text-2xs);
+  overflow-wrap: normal;
 }
 
 .comparisonTable th,

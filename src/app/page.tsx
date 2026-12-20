@@ -104,8 +104,8 @@ function SpendingBreakdown({ pa, overview }: { pa: HomeItalyFunnel["pa"]; overvi
 
   return (
     <figure className={styles.breakdown} aria-label={`Spesa pubblica italiana per funzione nel ${pa.year}`}>
-      <div className={styles.ring} aria-hidden="true">
-        <svg viewBox="-100 -100 200 200" fill="none">
+      <div className={styles.ring}>
+        <svg viewBox="-100 -100 200 200" fill="none" aria-hidden="true">
           {groups.map((group, index) => {
             const start = groups.slice(0, index).reduce((sum, item) => sum + item.sharePercent, 0);
             return (
@@ -116,29 +116,25 @@ function SpendingBreakdown({ pa, overview }: { pa: HomeItalyFunnel["pa"]; overvi
               </g>
             );
           })}
+          <circle r="97" pathLength="100" stroke="currentColor" strokeWidth="3" strokeDasharray=".18 .82" />
         </svg>
-        <span>Spesa pubblica</span>
-        <strong>{pa.year}</strong>
+        <span><span className={styles.subject}>Spesa pubblica · </span>{pa.year}</span>
+        <strong>{billions(pa.totalEuro)}</strong>
+        <span className={styles.unit}>miliardi di euro</span>
+        <abbr title="miliardi di euro">mld €</abbr>
       </div>
-      <div className={styles.categories}>
-        <fieldset className={styles.units}>
-          <legend className="sr-only">Unità della spesa per funzione</legend>
-          <label><input type="radio" name="unita" value="quote" defaultChecked /> Percentuali</label>
-          <label><input type="radio" name="unita" value="importi" /> Miliardi di euro</label>
-        </fieldset>
-        <ul className={styles.legend} aria-label="Spesa pubblica per funzione">
-          {groups.map((group) => (
-            <li key={group.id}>
-              <Link prefetch={false} href={group.href ?? allCategories}>
-                <span aria-hidden="true" className={styles.swatch} style={{ background: group.color }} />
-                <span className={styles.category}>{group.label}</span>
-                <span className={styles.amount}>{billions(group.amountEuro)} mld €</span>
-                <strong>{percent(group.sharePercent)}</strong>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <ul className={styles.legend}>
+        {groups.map((group) => (
+          <li key={group.id}>
+            <Link prefetch={false} href={group.href ?? allCategories}>
+              <span aria-hidden="true" className={styles.swatch} style={{ background: group.color }} />
+              <span className={styles.category}>{group.label}</span>
+              <span className={styles.amount}>{billions(group.amountEuro)} mld €</span>
+              <strong>{percent(group.sharePercent)}</strong>
+            </Link>
+          </li>
+        ))}
+      </ul>
       <figcaption>
         <a className="link-external" href={pa.source.href} target="_blank" rel="noopener noreferrer">{pa.source.label}</a>
         {" · "}SEC 2010 · pubblicato il {longDate(pa.source.observedAt)}
@@ -167,10 +163,7 @@ export default async function HomePage({
       <header className={styles.intro}>
         <div className={styles.opening}>
           <div className={styles.headline}>
-            <h1 className={styles.pageTitle}>Quanto ha speso l’Italia nel {paYear}<span className={styles.questionMark}>?</span></h1>
-            <p className={styles.total}>
-              <data value={funnel.pa.totalEuro}>{billions(funnel.pa.totalEuro)}</data> miliardi di euro
-            </p>
+            <h1 className={styles.pageTitle}>Dove vanno <span>i nostri soldi<span className={styles.questionMark}>?</span></span></h1>
             <PeriodSelector
               activeYear={paYear}
               years={[...funnel.pa.availableYears]}
@@ -179,12 +172,18 @@ export default async function HomePage({
               recentLimit={3}
               label="Anno della spesa pubblica (Eurostat COFOG)"
             />
-            <p className={styles.comparison}>
-              <strong>{percent(funnel.pa.gdpSharePercent)} del PIL</strong>
+            <dl className={styles.metrics}>
+              <div>
+                <dt>Spesa pubblica sul PIL</dt>
+                <dd>{percent(funnel.pa.gdpSharePercent)}</dd>
+              </div>
               {previous && difference !== undefined && (
-                <span>· {difference > 0 ? "+" : ""}{billions(difference)} mld € sul {previous.year}</span>
+                <div>
+                  <dt>Rispetto al {previous.year}</dt>
+                  <dd>{difference > 0 ? "+" : ""}{billions(difference)} <span>mld €</span></dd>
+                </div>
               )}
-            </p>
+            </dl>
             <div className={styles.actions}>
               <Link prefetch={false} href={overview} className={styles.explore}>
                 <Icon name="arrow-right" size={24} /> Esplora la spesa

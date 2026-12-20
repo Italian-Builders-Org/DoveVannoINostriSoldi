@@ -238,12 +238,14 @@
 
 .tileStep {
   pointer-events: auto;
-  width: 26px;
-  height: 26px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   color: var(--color-text);
   background: color-mix(in srgb, var(--color-raised) 92%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-text) 20%, transparent);
+  background-clip: padding-box;
+  border: 6px solid transparent;
+  border-radius: 50%;
   font-size: var(--text-lg);
   font-weight: 600;
   line-height: 1;
@@ -251,8 +253,7 @@
 }
 
 .tileStep:hover {
-  background: var(--color-raised);
-  border-color: var(--color-accent-600);
+  background-color: var(--color-raised);
   color: var(--color-accent-700);
 }
 

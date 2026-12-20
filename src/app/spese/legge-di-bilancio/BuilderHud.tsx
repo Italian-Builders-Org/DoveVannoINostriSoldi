@@ -93,7 +93,7 @@ export function BuilderHud({
             <b style={{ color: netToneColor(plan.net) }}>{signedCompactEuro(plan.net)}</b>
           </>
         ) : (
-          <span className={styles.hudStatusHint}>Tocca − / + su un riquadro per iniziare</span>
+          <span className={styles.hudStatusHint}>Scegli una voce e usa − o +</span>
         )}
       </div>
 

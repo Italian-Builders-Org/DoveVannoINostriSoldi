@@ -69,9 +69,13 @@ type StepTile = {
   pct: number;
 };
 
-/** Sotto questa soglia i −/+ non ci stanno: si regola da chip, HUD o slider. */
-const STEP_TILE_MIN_WIDTH = 96;
-const STEP_TILE_MIN_HEIGHT = 64;
+// Due bersagli da 44 px, 4 px di spazio e 6 px di margine per lato.
+const STEP_TILE_MIN_WIDTH = 104;
+const STEP_ROW_HEIGHT = 50;
+
+function fitsSteppers(width: number, height: number) {
+  return width >= STEP_TILE_MIN_WIDTH && height >= 64 + STEP_ROW_HEIGHT;
+}
 
 function sameStepTiles(a: StepTile[], b: StepTile[]): boolean {
   if (a.length !== b.length) return false;
@@ -191,7 +195,7 @@ export function MissionPicker({
         if (!rect) return;
         const width = rect.width.baseVal.value;
         const height = rect.height.baseVal.value;
-        if (width < STEP_TILE_MIN_WIDTH || height < STEP_TILE_MIN_HEIGHT) return;
+        if (!fitsSteppers(width, height)) return;
         next.push({
           mission: group.dataset.mission ?? "",
           label: group.dataset.label || group.dataset.mission || "",
@@ -322,7 +326,13 @@ export function MissionPicker({
           </>
         ) : null}
         {showLabel ? (
-          <foreignObject x={x} y={y} width={width} height={height} className={styles.tileFo}>
+          <foreignObject
+            x={x}
+            y={y}
+            width={width}
+            height={fitsSteppers(width, height) ? height - STEP_ROW_HEIGHT : height}
+            className={styles.tileFo}
+          >
             <div className={styles.tileBox}>
               <span className={styles.tileLabel}>{node.shortLabel}</span>
               {showMeta ? (

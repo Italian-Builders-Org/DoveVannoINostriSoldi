@@ -3,9 +3,8 @@
 }
 
 .featuredExploration {
-  padding: var(--space-4);
-  border: 1px solid color-mix(in srgb, var(--color-accent-700) 22%, var(--color-neutral-300));
-  background: color-mix(in srgb, var(--color-accent-700) 5%, transparent);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--color-divider);
 }
 
 .intro {
@@ -118,9 +117,8 @@
 }
 
 .limitsDetails {
-  padding: 12px 16px;
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  padding-block: 12px;
+  border-top: 1px solid var(--color-divider);
 }
 
 .limitsDetails summary {
@@ -155,8 +153,7 @@
 }
 
 .dataset {
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  border-top: 1px solid var(--color-divider);
 }
 
 .dataset summary {
@@ -246,9 +243,7 @@
 }
 
 .empty {
-  padding: var(--space-3);
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-divider);
+  padding-block: var(--space-3);
 }
 
 .provenance {

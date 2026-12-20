@@ -243,9 +243,8 @@
   grid-template-columns: auto minmax(0, 1fr) minmax(11rem, 0.85fr) auto;
   gap: var(--space-3);
   align-items: start;
-  padding: var(--space-3);
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-raised);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-divider);
 }
 
 .browseRank {
@@ -386,7 +385,6 @@
   }
 
   .browseRow {
-    padding: var(--space-3);
     gap: var(--space-2);
   }
 

@@ -3,10 +3,8 @@
   align-items: flex-start;
   gap: var(--space-4);
   margin-block: var(--space-8) 0;
-  padding: var(--space-5);
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-md);
-  background: var(--color-raised);
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--color-divider);
   color: var(--color-text);
 }
 .icon { flex: none; margin-top: 2px; color: var(--color-accent-700); }
@@ -32,5 +30,5 @@
   .cta .action:hover { text-decoration: underline; text-underline-offset: .2em; }
 }
 @media (max-width: 560px) {
-  .cta { flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
+  .cta { flex-direction: column; gap: var(--space-3); padding-block: var(--space-4); }
 }

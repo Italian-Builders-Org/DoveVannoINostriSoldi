@@ -22,7 +22,7 @@
 .note { max-width: 78ch; font-size: var(--text-md); color: var(--color-neutral-600); }
 .callout { max-width: 70ch; margin-top: 2rem; padding: 1.2rem 1.4rem; background: var(--color-surface); }
 .callout h3 { font-size: var(--text-lg); margin: 0; }
-.figure { max-width: 780px; margin: 1.8rem 0 0; padding: 1.4rem; background: var(--color-raised); border: 1px solid var(--color-neutral-300); }
+.figure { max-width: 780px; margin: 1.8rem 0 0; padding-block: 1.4rem; border-top: 1px solid var(--color-divider); }
 .figure figcaption strong { display: block; font-size: var(--text-lg); }
 .figure figcaption > span { font-size: var(--text-sm); color: var(--color-neutral-600); }
 .legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: .8rem 0 0; padding: 0; list-style: none; font-size: var(--text-sm); }
@@ -57,7 +57,7 @@
 .cards { list-style: none; padding: 0; margin: 0; max-width: 48rem; }
 
 /* Controls */
-.tool { max-width: 960px; margin-top: 1.6rem; padding: 1.4rem; background: var(--color-raised); border: 1px solid var(--color-neutral-300); }
+.tool { max-width: 960px; margin-top: 1.6rem; padding-block: 1.4rem; }
 .choice { display: grid; gap: .5rem; margin-bottom: 1.2rem; }
 .choiceLabel { font-size: var(--text-sm); font-weight: 600; }
 .controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem 1.6rem; margin-top: 1.2rem; }
@@ -88,7 +88,7 @@
 .field { display: grid; gap: .3rem; }
 .field label { font-size: var(--text-sm); font-weight: 600; }
 .field input, .field select { min-height: 44px; min-width: 0; width: 100%; padding: 0 .7rem; border: 1px solid var(--color-neutral-400); background: var(--color-bg, var(--color-raised)); color: var(--color-text); font: inherit; font-variant-numeric: tabular-nums; }
-.reset { min-height: 44px; padding: 0 1rem; border: 1px solid var(--color-neutral-400); background: transparent; color: var(--color-text); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.reset { min-height: 44px; padding: 0 1rem; border-radius: var(--radius-action); border: 0; background: var(--action-subtle); color: var(--color-text); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 .reset:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
 .results { margin-top: 1.6rem; }
 
@@ -98,7 +98,7 @@
   .dek { font-size: var(--text-lg); }
   .stats > div { padding: .8rem .9rem; }
   .section { margin-block: 2.6rem; }
-  .figure, .tool { padding: 1rem; }
+  .figure, .tool { padding-block: 1rem; }
   .controls { grid-template-columns: 1fr; }
 }
 @media print { .breadcrumb, .car, .tool { display: none; } .figure { break-inside: avoid; } }
@@ -112,17 +112,17 @@
 
 /* Scenario cards, cost base pills, verdict */
 .scenarioGrid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .6rem; }
-.scenarioCard { display: grid; gap: .3rem; align-content: start; min-height: 44px; padding: .85rem 1rem; text-align: left; border: 1px solid var(--color-neutral-300); background: var(--color-raised); color: var(--color-text); font: inherit; cursor: pointer; transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out); }
+.scenarioCard { display: grid; gap: .3rem; align-content: start; min-height: 44px; padding-block: .85rem; padding-inline: 0; text-align: left; border: 0; border-top: 1px solid var(--color-divider); background: transparent; color: var(--color-text); font: inherit; cursor: pointer; transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out); }
 .scenarioCard strong { font-size: var(--text-md); }
 .scenarioCard span { font-size: var(--text-sm); color: var(--color-neutral-600); line-height: 1.45; }
 /* A chosen option wears ink, like every selected control on the site; the action red is for buttons. */
-.scenarioCard[aria-pressed="true"] { border-color: var(--color-text); box-shadow: inset 4px 0 0 var(--color-text); }
+.scenarioCard[aria-pressed="true"] { border-color: var(--color-text); box-shadow: inset 0 2px 0 var(--color-text); }
 .scenarioCard:focus-visible, .pills button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) { .scenarioCard:hover { border-color: var(--color-text); } }
 .baseChoice { display: grid; gap: .4rem; margin-top: .6rem; }
 .pills { display: flex; flex-wrap: wrap; gap: .4rem; }
-.pills button { min-height: 44px; padding: 0 .9rem; border: 1px solid var(--color-neutral-400); background: transparent; color: var(--color-text); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
-.pills button[aria-pressed="true"] { background: var(--color-text); border-color: var(--color-text); color: var(--color-raised); }
+.pills button { min-height: 44px; padding: 0 .9rem; border-radius: var(--radius-action); border: 0; background: var(--action-subtle); color: var(--color-text); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.pills button[aria-pressed="true"] { background: var(--color-text); color: var(--color-raised); }
 .verdict { max-width: 60ch; font-size: var(--text-xl); line-height: 1.4; margin: .4rem 0 0; }
 .verdict strong { font-variant-numeric: tabular-nums; }
 .tool > .choiceLabel, .results > .choiceLabel { display: block; margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--color-neutral-300); }

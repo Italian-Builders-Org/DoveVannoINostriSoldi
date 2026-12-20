@@ -182,9 +182,8 @@
   gap: 10px;
   margin: 18px 0;
   scroll-margin-top: 160px;
-  padding: 16px;
-  background: var(--color-raised);
-  border: 1px solid var(--color-divider);
+  padding-block: 16px;
+  border-top: 1px solid var(--color-divider);
 }
 
 .downloadPanel h3,
@@ -297,8 +296,7 @@
 
 .progressiveDetails {
   margin-top: 14px;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-divider);
+  border-top: 1px solid var(--color-divider);
 }
 
 .progressiveDetails > summary {
@@ -323,9 +321,8 @@
 }
 
 .pillar {
-  padding: 18px;
-  background: var(--color-raised);
-  border: 1px solid var(--color-divider);
+  padding-block: 18px;
+  border-top: 1px solid var(--color-divider);
 }
 
 .pillar header {
@@ -395,9 +392,8 @@
   display: grid;
   gap: 12px;
   min-width: 0;
-  padding: 16px;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-neutral-300);
+  padding-block: 16px;
+  border-top: 1px solid var(--color-divider);
 }
 
 .contextHistory {
@@ -539,9 +535,7 @@
   align-content: start;
   gap: 16px;
   min-width: 0;
-  padding: clamp(20px, 4vw, 36px);
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-neutral-300);
+  padding-block: clamp(20px, 4vw, 36px);
   border-top: 2px solid var(--color-text);
 }
 
@@ -573,10 +567,8 @@
 .contextBadge {
   flex: 0 0 auto;
   align-self: start;
-  padding: 7px 9px;
+  padding-block: 7px;
   color: var(--color-text);
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-400);
   font-size: var(--text-xs);
   font-weight: 600;
   white-space: nowrap;
@@ -601,9 +593,8 @@
   display: grid;
   align-content: start;
   height: 100%;
-  padding: 18px;
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  padding-block: 18px;
+  border-top: 1px solid var(--color-divider);
 }
 
 .contextItems article:focus-visible {
@@ -812,9 +803,7 @@
 
 .timeSeriesCard {
   min-width: 0;
-  padding: clamp(14px, 3vw, 28px);
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  padding-block: clamp(14px, 3vw, 28px);
   border-top: 2px solid var(--color-text);
 }
 
@@ -876,8 +865,6 @@
 .timeSeriesPlot {
   position: relative;
   min-height: 400px;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-divider);
   overflow: hidden;
   touch-action: pan-y;
 }
@@ -1030,9 +1017,8 @@
 
 .seriesSummary article {
   min-width: 0;
-  padding: 11px;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-divider);
+  padding-block: 11px;
+  border-top: 1px solid var(--color-divider);
 }
 
 .seriesSummary h4 {
@@ -1064,7 +1050,7 @@
 
 .chartTableDetails {
   margin-top: 12px;
-  border: 1px solid var(--color-divider);
+  border-top: 1px solid var(--color-divider);
 }
 
 .chartTableDetails > summary {
@@ -1432,9 +1418,8 @@
   display: grid;
   gap: 18px;
   min-width: 0;
-  padding: clamp(14px, 2vw, 20px);
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  padding-block: clamp(14px, 2vw, 20px);
+  border-top: 1px solid var(--color-divider);
 }
 
 .comparisonPanel > header {
@@ -1509,8 +1494,6 @@
   width: 100%;
   max-width: 100%;
   overflow: hidden;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-divider);
 }
 
 .comparisonChanges {
@@ -1582,9 +1565,8 @@
 .comparisonContext li {
   display: grid;
   gap: 3px;
-  padding: 10px;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-neutral-300);
+  padding-block: 10px;
+  border-top: 1px solid var(--color-divider);
 }
 
 .comparisonContext li span {

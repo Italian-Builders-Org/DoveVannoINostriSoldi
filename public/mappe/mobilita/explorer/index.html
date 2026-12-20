@@ -353,7 +353,7 @@ main {
   background: var(--white);
 }
 .camera-panel {
-  position: relative;
+  position: static;
   border: 0 !important;
   padding: 0 !important;
   margin: 0 !important;
@@ -380,14 +380,14 @@ main {
 .camera-options {
   position: absolute;
   right: 0;
-  top: 49px;
+  top: calc(100% + 8px);
   width: 236px;
   padding: 17px;
   background: var(--white);
   border: 1px solid var(--border);
   border-radius: 10px;
   box-shadow: 0 8px 26px #35373920;
-  max-height: 410px;
+  max-height: min(410px, calc(100dvh - 112px));
   overflow: auto;
 }
 .camera-options label {
@@ -428,7 +428,7 @@ main {
 .camera-tools {
   position: absolute;
   left: 14px;
-  bottom: 49px;
+  bottom: calc(var(--foot-height, 35px) + 12px);
   display: flex;
   gap: 6px;
   z-index: 2;
@@ -442,7 +442,7 @@ main {
 .zoom-tools {
   position: absolute;
   right: 14px;
-  bottom: 49px;
+  bottom: calc(var(--foot-height, 35px) + 12px);
   display: grid;
   gap: 8px;
   z-index: 2;
@@ -926,6 +926,8 @@ details ul {
 .map-shell.expanded {
   position: fixed;
   inset: 12px;
+  min-height: 0;
+  margin: 0 !important;
   height: auto !important;
   max-height: none !important;
   width: auto;
@@ -1091,17 +1093,13 @@ details ul {
     padding: 10px;
   }
   .camera-options {
-    right: -42px;
-    top: 48px;
     width: 230px;
-    max-height: 360px;
   }
   .camera-options label {
     margin-bottom: 12px;
   }
   .camera-tools {
     left: 10px;
-    bottom: 43px;
     gap: 5px;
   }
   .camera-tools button {
@@ -1111,7 +1109,6 @@ details ul {
   }
   .zoom-tools {
     right: 10px;
-    bottom: 43px;
   }
   .zoom-tools button {
     width: 39px;
@@ -1206,7 +1203,7 @@ details ul {
     left: 10px;
     right: 10px;
     top: auto;
-    bottom: 93px;
+    bottom: calc(var(--foot-height, 31px) + 66px);
     width: auto;
     max-height: min(265px, calc(100% - 245px));
     padding: 14px 15px;
@@ -2795,10 +2792,73 @@ body { font-family: "Geist", system-ui, -apple-system, sans-serif; }
 }
 /* The 2D / 3D switch on the map: the same segmented control and the same order
    (2D, then 3D) as the real-time view, ink when chosen. */
-.views { display: inline-flex; padding: 0; gap: 0; border: 0; background: #ffffff; box-shadow: 0 1px 4px #182b3a26; }
-.views button, .views button:hover { min-width: 52px; min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #3c4c5a; font-size: 13px; font-weight: 600; }
-.views #mode2d { order: -1; border-left: 0; }
+.top-tools { gap: 0; align-items: center; filter: drop-shadow(0 2px 4px #182b3a24); }
+.views { padding: 3px; gap: 0; border: 0; background: var(--white); box-shadow: none; border-radius: 25px 0 0 25px !important; }
+.views button, .views button:hover { min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: #3c4c5a; font-size: 13px; font-weight: 600; }
 .views button[aria-pressed="true"], .views button[aria-pressed="true"]:hover { background: var(--ink); color: #ffffff; }
+.camera-panel > summary {
+  height: 50px;
+  gap: 6px;
+  padding: 0 14px 0 10px;
+  font-size: 13px;
+  border: 0;
+  border-radius: 0 25px 25px 0 !important;
+}
+.camera-panel[open] > summary { background: var(--surface); }
+.workspace .map-shell.expanded { inset: 0; box-shadow: none; }
+.camera-options {
+  display: grid;
+  width: min(252px, calc(100vw - 44px));
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 18px !important;
+  overscroll-behavior: contain;
+}
+.expanded .camera-options { max-height: calc(100dvh - 84px - var(--foot-height, 35px)); }
+.camera-options label { gap: 0; margin: 0; font-size: 13px; font-weight: 600; }
+.camera-options input { min-height: 44px; accent-color: var(--ink); }
+.camera-options output { font-weight: 400; }
+.camera-options label:first-child, .rotation-buttons { grid-area: 1 / 1; }
+.camera-options #bearing { width: calc(100% - 100px); }
+.rotation-buttons { place-self: end; margin: 0; gap: 4px; z-index: 1; }
+.rotation-buttons button { padding: 0; }
+.camera-options button, .camera-tools button, .zoom-tools button, #expand {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 24px !important;
+  font-size: 12px;
+}
+.camera-options button { background: var(--surface); }
+.rotation-buttons button span { display: none; }
+#expand { margin-left: 8px; height: 44px; box-shadow: none; }
+.zoom-tools button { font-size: 22px; }
+.zoom-tools #north { height: 44px; min-height: 44px; padding: 3px; }
+.zoom-tools > div { border-radius: 24px !important; background: var(--white); }
+.map-context strong, .map-context > span, .map-key { border-radius: 16px !important; }
+.map-context { max-width: calc(100% - 260px); grid-template-columns: minmax(0, 1fr); }
+.map-foot { background: var(--paper); }
+.map-foot-start { max-width: none; }
+.map-foot a { max-width: none; }
+@media (min-width: 600px) and (max-height: 460px) {
+  .camera-options {
+    width: 468px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    padding-block: 8px;
+  }
+  .camera-options #reset { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .map-context { max-width: calc(100% - 232px); }
+  .camera-panel > summary { padding: 0 10px 0 6px; }
+  .camera-tools #center { height: 44px; min-width: 44px; }
+  .camera-tools .touch-mode { width: 94px; padding: 2px 6px; line-height: 1.2; }
+  .map-foot { gap: 2px 8px; }
+  .map-foot-start { flex-basis: 90px; }
+  .map-foot a { margin-left: auto; }
+  .map-foot:has(.map-notice:not([hidden])) .map-foot-start { flex-basis: 100%; }
+}
 /* «Comandi mappa» under the map: on the page gutter with a rule, a 44px label like
    every other disclosure (the viewer zeroes its padding and set it at 8px from the edge). */
 .map-help { width: auto; max-width: none; margin: 0 !important; padding: 0 24px !important; border-top: 1px solid var(--border) !important; background: var(--white); }
@@ -2875,8 +2935,8 @@ html[data-theme="dark"] {
       <div class="heading">
         <h1>Dove i mezzi rallentano</h1>
         <p>
-          Velocità previste dagli orari ufficiali, fermata per fermata. Più alto
-          è il rilievo, più minuti servono per fare un chilometro.
+          Velocità previste dagli orari ufficiali tra due fermate.
+          In 3D, più alto è il rilievo, più lento è il mezzo.
         </p>
       </div>
       <div class="toolbar">
@@ -3059,12 +3119,12 @@ html[data-theme="dark"] {
           ><span id="area-label"></span>
         </div>
         <div class="top-tools">
-          <div class="views" role="group" aria-label="Vista mappa">
-            <button id="mode3d" aria-pressed="true" disabled>3D</button
-            ><button id="mode2d" aria-pressed="false" disabled>2D</button>
+          <div class="views" role="group" aria-label="Proiezione della mappa">
+            <button id="mode2d" aria-pressed="false" title="Vista dall’alto" disabled>2D</button>
+            <button id="mode3d" aria-pressed="true" title="Vista in rilievo" disabled>3D</button>
           </div>
           <details class="camera-panel" id="camera-panel">
-            <summary aria-label="Impostazioni vista">
+            <summary aria-label="Vista e impostazioni della mappa">
               Vista
               <svg aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M4 7h16M4 17h16" />
@@ -3087,15 +3147,17 @@ html[data-theme="dark"] {
                 <button
                   id="rotate-left"
                   aria-label="Ruota a sinistra di 15 gradi"
+                  title="Ruota a sinistra di 15°"
                 >
                   <svg aria-hidden="true" viewBox="0 0 24 24">
                     <path d="M4 10V4m0 0h6M4 4l4 4a7 7 0 1 1-2 8" /></svg
-                  >15°</button
+                  ><span>15°</span></button
                 ><button
                   id="rotate-right"
                   aria-label="Ruota a destra di 15 gradi"
+                  title="Ruota a destra di 15°"
                 >
-                  15°<svg aria-hidden="true" viewBox="0 0 24 24">
+                  <span>15°</span><svg aria-hidden="true" viewBox="0 0 24 24">
                     <path d="M20 10V4m0 0h-6M20 4l-4 4a7 7 0 1 0 2 8" />
                   </svg>
                 </button>
@@ -4712,6 +4774,9 @@ function drawBackground(ctx, scene, p, view, camera, labelExclusions) {
   }
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
+  // At city scale, dense street grids compete with the coloured routes.
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, 0.55 * zoom);
   for (const f of visible) {
     if (f.kind !== "road") continue;
     path(ctx, f.screen);
@@ -4722,6 +4787,7 @@ function drawBackground(ctx, scene, p, view, camera, labelExclusions) {
     ctx.lineWidth = roadWidth(f.class);
     ctx.stroke();
   }
+  ctx.restore();
   const boxes = [],
     names = new Set(),
     labelGap = 8,
@@ -5040,7 +5106,7 @@ function createRenderer(canvas) {
           fc.lineWidth = lifted ? 3.6 : 4.4;
           fc.stroke();
         }
-        strokeRuns(fc, ridge.points, ridge.levels, lifted ? 2 : 2.6);
+        strokeRuns(fc, ridge.points, ridge.levels, lifted ? 2.2 : 3.2);
         drawn.push({ segment: s, points: ridge.points, ridge });
       }
       const usedStops = new Set(segments.flatMap((s) => [s.fromId, s.toId])),
@@ -5050,7 +5116,7 @@ function createRenderer(canvas) {
             ? 1.4
             : camera.scale / camera.base > 1.6
               ? 2.6
-              : 1.9;
+              : 1.5;
       fc.beginPath();
       for (const s of scene?.stops ?? []) {
         if (!usedStops.has(s.id)) continue;
@@ -5296,6 +5362,7 @@ let scene = null,
   selectedStop = null,
   tablePage = 0,
   mode3d = true,
+  bearing3d = cam.bearing,
   pitchDegrees = 55,
   relief = 1,
   frame = 0,
@@ -6294,9 +6361,6 @@ function constrain() {
   cam.y = Math.max(s - padY, Math.min(n + padY, cam.y));
 }
 function syncControls() {
-  const panel = document.querySelector(".camera-options"),
-    maxHeight = Math.min(410, Math.max(160, canvas.clientHeight - 95)) + "px";
-  if (panel.style.maxHeight !== maxHeight) panel.style.maxHeight = maxHeight;
   $("bearing").value = (cam.bearing * 180) / Math.PI;
   $("bearing-value").textContent = fmt((cam.bearing * 180) / Math.PI, 0) + "°";
   $("compass").style.transform = "rotate(" + -cam.bearing + "rad)";
@@ -6417,16 +6481,23 @@ function zoomBy(
   updateCamera(zoomCamera(cam, view(), factor, [x, y]));
 }
 function setMode(value) {
+  if (value !== mode3d) {
+    if (mode3d) bearing3d = cam.bearing;
+    cam.bearing = value ? bearing3d : 0;
+  }
   mode3d = value;
   $("mode3d").setAttribute("aria-pressed", String(value));
   $("mode2d").setAttribute("aria-pressed", String(!value));
+  $("pitch").closest("label").hidden = !value;
+  $("relief").closest("label").hidden = !value;
+  shell.querySelector(".map-key-note").hidden = !value;
   updateCamera({ ...cam, pitch: value ? (pitchDegrees * Math.PI) / 180 : 0 });
 }
 function resetView() {
   pitchDegrees = 55;
   relief = 1;
-  cam.bearing = (-20 * Math.PI) / 180;
-  setMode(true);
+  cam.bearing = mode3d ? (-20 * Math.PI) / 180 : 0;
+  setMode(mode3d);
   home();
 }
 function drawFrame() {
@@ -6495,9 +6566,7 @@ function toggleExpanded() {
     document.body.style.overflow = "hidden";
     for (const node of [
       document.querySelector(".mast"),
-      ...[...document.querySelector("main").children].filter(
-        (n) => n !== shell,
-      ),
+      ...document.querySelectorAll("main > :not(.workspace), .workspace > :not(#map-shell)"),
     ]) {
       inertBefore.set(node, node.inert);
       node.inert = true;
@@ -6517,6 +6586,11 @@ function toggleExpanded() {
 }
 function escape() {
   hideMapTip();
+  if ($("camera-panel").open) {
+    $("camera-panel").open = false;
+    $("camera-panel").querySelector("summary").focus({ preventScroll: true });
+    return;
+  }
   if (!$("share-result").hidden) {
     $("share-result").hidden = true;
     $("share-view").focus();
@@ -6524,10 +6598,6 @@ function escape() {
   }
   if (!$("stop-menu").hidden) {
     hideSearch();
-    return;
-  }
-  if ($("camera-panel").open) {
-    $("camera-panel").open = false;
     return;
   }
   if (selected || selectedStop) {
@@ -6803,7 +6873,7 @@ document.addEventListener("keydown", (event) => {
 });
 document.addEventListener("pointerdown", (event) => {
   if (!event.target.closest(".stop-search")) hideSearch();
-  if ($("camera-panel").open && !event.target.closest("#camera-panel"))
+  if ($("camera-panel").open && !event.target.closest("#camera-panel, .views"))
     $("camera-panel").open = false;
 });
 window.addEventListener(
@@ -7009,6 +7079,11 @@ $("page-next").onclick = () => {
   tablePage++;
   renderTable();
 };
+$("camera-panel").ontoggle = () => {
+  if ($("camera-panel").open && !expanded) {
+    shell.scrollIntoView({ block: shell.clientHeight > innerHeight ? "start" : "nearest" });
+  }
+};
 $("mode3d").onclick = () => setMode(true);
 $("mode2d").onclick = () => setMode(false);
 $("center").onclick = home;
@@ -7098,6 +7173,11 @@ $("export-map").onclick = async () => {
   }
 };
 new ResizeObserver(schedule).observe(canvas);
+// Attribution and network notices can wrap independently of the canvas.
+new ResizeObserver(([entry]) => {
+  shell.style.setProperty("--foot-height", entry.target.offsetHeight + "px");
+  schedule();
+}).observe(shell.querySelector(".map-foot"));
 window.addEventListener("resize", () => finishDisclosures());
 window
   .matchMedia("(prefers-reduced-motion: reduce)")

@@ -72,10 +72,73 @@ body { font-family: "Geist", system-ui, -apple-system, sans-serif; }
 }
 /* The 2D / 3D switch on the map: the same segmented control and the same order
    (2D, then 3D) as the real-time view, ink when chosen. */
-.views { display: inline-flex; padding: 0; gap: 0; border: 0; background: #ffffff; box-shadow: 0 1px 4px #182b3a26; }
-.views button, .views button:hover { min-width: 52px; min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #3c4c5a; font-size: 13px; font-weight: 600; }
-.views #mode2d { order: -1; border-left: 0; }
+.top-tools { gap: 0; align-items: center; filter: drop-shadow(0 2px 4px #182b3a24); }
+.views { padding: 3px; gap: 0; border: 0; background: var(--white); box-shadow: none; border-radius: 25px 0 0 25px !important; }
+.views button, .views button:hover { min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: #3c4c5a; font-size: 13px; font-weight: 600; }
 .views button[aria-pressed="true"], .views button[aria-pressed="true"]:hover { background: var(--ink); color: #ffffff; }
+.camera-panel > summary {
+  height: 50px;
+  gap: 6px;
+  padding: 0 14px 0 10px;
+  font-size: 13px;
+  border: 0;
+  border-radius: 0 25px 25px 0 !important;
+}
+.camera-panel[open] > summary { background: var(--surface); }
+.workspace .map-shell.expanded { inset: 0; box-shadow: none; }
+.camera-options {
+  display: grid;
+  width: min(252px, calc(100vw - 44px));
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 18px !important;
+  overscroll-behavior: contain;
+}
+.expanded .camera-options { max-height: calc(100dvh - 84px - var(--foot-height, 35px)); }
+.camera-options label { gap: 0; margin: 0; font-size: 13px; font-weight: 600; }
+.camera-options input { min-height: 44px; accent-color: var(--ink); }
+.camera-options output { font-weight: 400; }
+.camera-options label:first-child, .rotation-buttons { grid-area: 1 / 1; }
+.camera-options #bearing { width: calc(100% - 100px); }
+.rotation-buttons { place-self: end; margin: 0; gap: 4px; z-index: 1; }
+.rotation-buttons button { padding: 0; }
+.camera-options button, .camera-tools button, .zoom-tools button, #expand {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 24px !important;
+  font-size: 12px;
+}
+.camera-options button { background: var(--surface); }
+.rotation-buttons button span { display: none; }
+#expand { margin-left: 8px; height: 44px; box-shadow: none; }
+.zoom-tools button { font-size: 22px; }
+.zoom-tools #north { height: 44px; min-height: 44px; padding: 3px; }
+.zoom-tools > div { border-radius: 24px !important; background: var(--white); }
+.map-context strong, .map-context > span, .map-key { border-radius: 16px !important; }
+.map-context { max-width: calc(100% - 260px); grid-template-columns: minmax(0, 1fr); }
+.map-foot { background: var(--paper); }
+.map-foot-start { max-width: none; }
+.map-foot a { max-width: none; }
+@media (min-width: 600px) and (max-height: 460px) {
+  .camera-options {
+    width: 468px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    padding-block: 8px;
+  }
+  .camera-options #reset { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .map-context { max-width: calc(100% - 232px); }
+  .camera-panel > summary { padding: 0 10px 0 6px; }
+  .camera-tools #center { height: 44px; min-width: 44px; }
+  .camera-tools .touch-mode { width: 94px; padding: 2px 6px; line-height: 1.2; }
+  .map-foot { gap: 2px 8px; }
+  .map-foot-start { flex-basis: 90px; }
+  .map-foot a { margin-left: auto; }
+  .map-foot:has(.map-notice:not([hidden])) .map-foot-start { flex-basis: 100%; }
+}
 /* «Comandi mappa» under the map: on the page gutter with a rule, a 44px label like
    every other disclosure (the viewer zeroes its padding and set it at 8px from the edge). */
 .map-help { width: auto; max-width: none; margin: 0 !important; padding: 0 24px !important; border-top: 1px solid var(--border) !important; background: var(--white); }

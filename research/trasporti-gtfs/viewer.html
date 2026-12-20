@@ -23,8 +23,8 @@
       <div class="heading">
         <h1>Dove i mezzi rallentano</h1>
         <p>
-          Velocità previste dagli orari ufficiali, fermata per fermata. Più alto
-          è il rilievo, più minuti servono per fare un chilometro.
+          Velocità previste dagli orari ufficiali tra due fermate.
+          In 3D, più alto è il rilievo, più lento è il mezzo.
         </p>
       </div>
       <div class="toolbar">
@@ -207,12 +207,12 @@
           ><span id="area-label"></span>
         </div>
         <div class="top-tools">
-          <div class="views" role="group" aria-label="Vista mappa">
-            <button id="mode3d" aria-pressed="true" disabled>3D</button
-            ><button id="mode2d" aria-pressed="false" disabled>2D</button>
+          <div class="views" role="group" aria-label="Proiezione della mappa">
+            <button id="mode2d" aria-pressed="false" title="Vista dall’alto" disabled>2D</button>
+            <button id="mode3d" aria-pressed="true" title="Vista in rilievo" disabled>3D</button>
           </div>
           <details class="camera-panel" id="camera-panel">
-            <summary aria-label="Impostazioni vista">
+            <summary aria-label="Vista e impostazioni della mappa">
               Vista
               <svg aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M4 7h16M4 17h16" />
@@ -235,15 +235,17 @@
                 <button
                   id="rotate-left"
                   aria-label="Ruota a sinistra di 15 gradi"
+                  title="Ruota a sinistra di 15°"
                 >
                   <svg aria-hidden="true" viewBox="0 0 24 24">
                     <path d="M4 10V4m0 0h6M4 4l4 4a7 7 0 1 1-2 8" /></svg
-                  >15°</button
+                  ><span>15°</span></button
                 ><button
                   id="rotate-right"
                   aria-label="Ruota a destra di 15 gradi"
+                  title="Ruota a destra di 15°"
                 >
-                  15°<svg aria-hidden="true" viewBox="0 0 24 24">
+                  <span>15°</span><svg aria-hidden="true" viewBox="0 0 24 24">
                     <path d="M20 10V4m0 0h-6M20 4l-4 4a7 7 0 1 0 2 8" />
                   </svg>
                 </button>

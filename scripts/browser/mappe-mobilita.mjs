@@ -311,6 +311,43 @@ async function assertPublishedBasemap(frame) {
   );
 }
 
+async function checkCamera(page, frame) {
+  await frame.click("#expand");
+  assert.equal(await frame.evaluate(() => document.activeElement.id), "map", "focus sulla mappa espansa");
+  await frame.click("#mode2d");
+  await frame.click("#camera-panel summary");
+  assert.equal(await frame.$eval("#mode2d", (button) => button.ariaPressed), "true");
+  assert.equal(await frame.$eval("#bearing", (slider) => slider.valueAsNumber), 0);
+  assert.ok(await frame.evaluate(() => ["pitch", "relief"].every((id) => {
+    const slider = document.getElementById(id);
+    return slider.disabled && !slider.getClientRects().length;
+  })), "in 2D si regolano solo zoom e rotazione");
+  await frame.focus("#bearing");
+  await page.keyboard.press("Escape");
+  assert.ok(await frame.evaluate(() => document.activeElement.matches("#camera-panel summary")));
+  await frame.click("#mode3d");
+  await frame.click("#camera-panel summary");
+  await frame.focus("#pitch");
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await frame.$eval("#pitch-value", (output) => output.textContent), "56°");
+  await frame.click("#mode2d");
+  await frame.click("#mode3d");
+  assert.ok(await frame.evaluate(() => {
+    const panel = document.querySelector(".camera-options").getBoundingClientRect();
+    return !document.getElementById("relief").disabled && panel.width > 0 && panel.left >= 0 &&
+      panel.right <= innerWidth && panel.bottom <= document.querySelector(".map-foot").getBoundingClientRect().top;
+  }), "controlli 3D raggiungibili nella finestra");
+  assert.equal(await frame.$eval("#pitch-value", (output) => output.textContent), "56°");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  assert.equal(await frame.evaluate(() => document.activeElement.id), "expand");
+  assert.ok(await frame.evaluate(() => {
+    const footer = document.querySelector(".map-foot").getBoundingClientRect();
+    return [".camera-tools", ".zoom-tools"].every((selector) =>
+      document.querySelector(selector).getBoundingClientRect().bottom <= footer.top);
+  }), "la legenda lascia liberi i comandi");
+}
+
 async function assertBasemapNoticeClearsControls(frame) {
   await frame.waitForFunction(
     () => {
@@ -496,6 +533,7 @@ try {
           `overflow orizzontale nella mappa delle velocità a ${width}px`,
         );
         await assertBasemapNoticeClearsControls(frame);
+        await checkCamera(page, frame);
       },
     });
   }

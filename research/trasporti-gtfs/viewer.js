@@ -118,6 +118,7 @@ let scene = null,
   selectedStop = null,
   tablePage = 0,
   mode3d = true,
+  bearing3d = cam.bearing,
   pitchDegrees = 55,
   relief = 1,
   frame = 0,
@@ -1116,9 +1117,6 @@ function constrain() {
   cam.y = Math.max(s - padY, Math.min(n + padY, cam.y));
 }
 function syncControls() {
-  const panel = document.querySelector(".camera-options"),
-    maxHeight = Math.min(410, Math.max(160, canvas.clientHeight - 95)) + "px";
-  if (panel.style.maxHeight !== maxHeight) panel.style.maxHeight = maxHeight;
   $("bearing").value = (cam.bearing * 180) / Math.PI;
   $("bearing-value").textContent = fmt((cam.bearing * 180) / Math.PI, 0) + "°";
   $("compass").style.transform = "rotate(" + -cam.bearing + "rad)";
@@ -1239,16 +1237,23 @@ function zoomBy(
   updateCamera(zoomCamera(cam, view(), factor, [x, y]));
 }
 function setMode(value) {
+  if (value !== mode3d) {
+    if (mode3d) bearing3d = cam.bearing;
+    cam.bearing = value ? bearing3d : 0;
+  }
   mode3d = value;
   $("mode3d").setAttribute("aria-pressed", String(value));
   $("mode2d").setAttribute("aria-pressed", String(!value));
+  $("pitch").closest("label").hidden = !value;
+  $("relief").closest("label").hidden = !value;
+  shell.querySelector(".map-key-note").hidden = !value;
   updateCamera({ ...cam, pitch: value ? (pitchDegrees * Math.PI) / 180 : 0 });
 }
 function resetView() {
   pitchDegrees = 55;
   relief = 1;
-  cam.bearing = (-20 * Math.PI) / 180;
-  setMode(true);
+  cam.bearing = mode3d ? (-20 * Math.PI) / 180 : 0;
+  setMode(mode3d);
   home();
 }
 function drawFrame() {
@@ -1317,9 +1322,7 @@ function toggleExpanded() {
     document.body.style.overflow = "hidden";
     for (const node of [
       document.querySelector(".mast"),
-      ...[...document.querySelector("main").children].filter(
-        (n) => n !== shell,
-      ),
+      ...document.querySelectorAll("main > :not(.workspace), .workspace > :not(#map-shell)"),
     ]) {
       inertBefore.set(node, node.inert);
       node.inert = true;
@@ -1339,6 +1342,11 @@ function toggleExpanded() {
 }
 function escape() {
   hideMapTip();
+  if ($("camera-panel").open) {
+    $("camera-panel").open = false;
+    $("camera-panel").querySelector("summary").focus({ preventScroll: true });
+    return;
+  }
   if (!$("share-result").hidden) {
     $("share-result").hidden = true;
     $("share-view").focus();
@@ -1346,10 +1354,6 @@ function escape() {
   }
   if (!$("stop-menu").hidden) {
     hideSearch();
-    return;
-  }
-  if ($("camera-panel").open) {
-    $("camera-panel").open = false;
     return;
   }
   if (selected || selectedStop) {
@@ -1625,7 +1629,7 @@ document.addEventListener("keydown", (event) => {
 });
 document.addEventListener("pointerdown", (event) => {
   if (!event.target.closest(".stop-search")) hideSearch();
-  if ($("camera-panel").open && !event.target.closest("#camera-panel"))
+  if ($("camera-panel").open && !event.target.closest("#camera-panel, .views"))
     $("camera-panel").open = false;
 });
 window.addEventListener(
@@ -1831,6 +1835,11 @@ $("page-next").onclick = () => {
   tablePage++;
   renderTable();
 };
+$("camera-panel").ontoggle = () => {
+  if ($("camera-panel").open && !expanded) {
+    shell.scrollIntoView({ block: shell.clientHeight > innerHeight ? "start" : "nearest" });
+  }
+};
 $("mode3d").onclick = () => setMode(true);
 $("mode2d").onclick = () => setMode(false);
 $("center").onclick = home;
@@ -1920,6 +1929,11 @@ $("export-map").onclick = async () => {
   }
 };
 new ResizeObserver(schedule).observe(canvas);
+// Attribution and network notices can wrap independently of the canvas.
+new ResizeObserver(([entry]) => {
+  shell.style.setProperty("--foot-height", entry.target.offsetHeight + "px");
+  schedule();
+}).observe(shell.querySelector(".map-foot"));
 window.addEventListener("resize", () => finishDisclosures());
 window
   .matchMedia("(prefers-reduced-motion: reduce)")

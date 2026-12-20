@@ -179,6 +179,9 @@ function drawBackground(ctx, scene, p, view, camera, labelExclusions) {
   }
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
+  // At city scale, dense street grids compete with the coloured routes.
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, 0.55 * zoom);
   for (const f of visible) {
     if (f.kind !== "road") continue;
     path(ctx, f.screen);
@@ -189,6 +192,7 @@ function drawBackground(ctx, scene, p, view, camera, labelExclusions) {
     ctx.lineWidth = roadWidth(f.class);
     ctx.stroke();
   }
+  ctx.restore();
   const boxes = [],
     names = new Set(),
     labelGap = 8,
@@ -507,7 +511,7 @@ export function createRenderer(canvas) {
           fc.lineWidth = lifted ? 3.6 : 4.4;
           fc.stroke();
         }
-        strokeRuns(fc, ridge.points, ridge.levels, lifted ? 2 : 2.6);
+        strokeRuns(fc, ridge.points, ridge.levels, lifted ? 2.2 : 3.2);
         drawn.push({ segment: s, points: ridge.points, ridge });
       }
       const usedStops = new Set(segments.flatMap((s) => [s.fromId, s.toId])),
@@ -517,7 +521,7 @@ export function createRenderer(canvas) {
             ? 1.4
             : camera.scale / camera.base > 1.6
               ? 2.6
-              : 1.9;
+              : 1.5;
       fc.beginPath();
       for (const s of scene?.stops ?? []) {
         if (!usedStops.has(s.id)) continue;

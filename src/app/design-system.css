@@ -536,7 +536,7 @@ textarea.input {
 /* Keep column headers accessible when narrow rows use inline labels. */
 .cell-label { display: none; }
 
-@media screen and (max-width: 1040px) {
+@media screen and (max-width: 1099px) {
   .table-scroll .table-stack,
   .table-stack > tbody {
     display: block;

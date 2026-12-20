@@ -238,7 +238,7 @@
 }
 .quickMeasures a[aria-current="page"] { color: var(--color-selected-text); background: var(--color-selected-bg); }
 
-@media screen and (max-width: 1040px) {
+@media screen and (max-width: 1099px) {
   .dataTable tbody tr {
     grid-template-columns: minmax(0, 1fr) fit-content(45%);
     row-gap: var(--space-1);

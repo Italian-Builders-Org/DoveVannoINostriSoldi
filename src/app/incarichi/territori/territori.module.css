@@ -221,7 +221,7 @@
   .metricList > div:first-child { grid-column: 1 / -1; }
 }
 
-@media screen and (max-width: 1040px) {
+@media screen and (max-width: 1099px) {
   .tableScroll tbody tr {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: var(--space-1);

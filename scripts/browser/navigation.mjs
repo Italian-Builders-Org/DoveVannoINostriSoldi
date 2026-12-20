@@ -364,9 +364,14 @@ try {
         return newsletter.getBoundingClientRect().top - index.getBoundingClientRect().bottom;
       });
       assert.ok(newsletterGap >= 0 && newsletterGap <= 48, `Distanza indice–newsletter: ${newsletterGap}px`);
+      const categoryColumns = () => page.$$eval('#esplora nav summary', (items) =>
+        items.map((item) => Math.round(item.getBoundingClientRect().left)));
+      const closedColumns = await categoryColumns();
       await groups[0].$eval('summary', (summary) => summary.focus());
       await page.keyboard.press('Enter');
       await page.waitForSelector('#esplora nav details[open] li a', { visible: true });
+      assert.deepEqual(await categoryColumns(), closedColumns, 'Aprire Studi non sposta le categorie in altre colonne');
+      assert.ok(await page.$('#esplora summary:focus-visible'), 'Il focus resta sulla categoria aperta');
       await page.keyboard.press('Enter');
       const directoryHrefs = await page.$$eval('#esplora a', (links) => links.map((link) => link.getAttribute('href')));
       assert.equal(directoryHrefs.length, new Set(directoryHrefs).size, 'Ogni pagina compare una volta sola');

@@ -320,16 +320,6 @@ export default function StudiesPage() {
             "Quanti sono i magistrati, quanto guadagnano in media e quanto costano allo Stato, con le cifre circolate online verificate una per una sulle fonti ufficiali.",
           cta: "Leggi lo studio",
         },
-        {
-          id: "corte-dei-conti-bilanci-locali",
-          kind: "Studio",
-          topic: "Controlli e territori",
-          title: "Corte dei conti e bilanci locali: 10.758 delibere in numeri",
-          href: "/studi/corte-dei-conti-bilanci-locali",
-          summary:
-            "PRSE, PRSP e PRSS 2020-2026: gravità, quindici filoni di criticità, Sezioni regionali, Comuni recidivi, dissesti ufficiali e sanità, con rimando all'archivio ricercabile.",
-          cta: "Leggi lo studio",
-        },
       ],
     },
   ];

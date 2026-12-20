@@ -876,6 +876,31 @@ try {
   }
 
   for (const width of [390, 768, 1280]) {
+    const label = `Confronto OpenCivitas ${width}px`;
+    await runScenario(browser, {
+      label,
+      pathname: "/territori/confronto?ordine=per-km2",
+      width,
+      validate: async (page) => {
+        const table = 'section[aria-labelledby="results-title"] table';
+        await page.evaluate(() => document.fonts.ready);
+        const rows = await page.$$eval(`${table} tbody tr`, (items) => items.map((row) => ({
+          visible: [...row.cells].every((cell) => cell.getBoundingClientRect().right <= innerWidth + 1),
+          labels: [...row.querySelectorAll("td span")].filter((span) => span.offsetWidth > 0)
+            .map((span) => span.textContent),
+        })));
+        assert.ok(rows.length > 0 && rows.every((row) => row.visible), `${label}: importi fuori schermo`);
+        if (width === 390) {
+          const headers = await page.$$eval(`${table} thead th`, (items) => items.slice(1).map((cell) => cell.textContent));
+          assert.ok(headers.includes("Differenza per km²"));
+          for (const row of rows) assert.deepEqual(row.labels, headers, `${label}: unità mancanti`);
+        }
+      },
+    });
+    completed.push(label);
+  }
+
+  for (const width of [390, 768, 1280]) {
     const label = `Confronto governi ${width}px`;
     await runScenario(browser, {
       label,

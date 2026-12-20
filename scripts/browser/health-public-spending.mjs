@@ -145,7 +145,11 @@ export async function inspectHealthHistory(page) {
     assert.notDeepEqual(staff, costs, "SSN: importi invariati dopo la selezione");
     await page.focus("main details summary");
     await page.keyboard.press("Enter");
-    assert.equal(await page.$$eval("main details[open] table tbody tr", (rows) => rows.length), 13);
+    const totals = await page.$$eval("main details[open] table tbody tr", (rows) =>
+      rows.map((row) => [row.cells[1].textContent.trim(), row.cells[2].textContent.trim()]),
+    );
+    assert.deepEqual(totals.map(([cost]) => cost), costs, "SSN: costi diversi dalla tabella");
+    assert.deepEqual(totals.map(([, salary]) => salary), staff, "SSN: personale diverso dalla tabella");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "SSN history: overflow");
   }
   console.log(`PASS Sanità history ${theme} ${hierarchy.width}px: home year, source values, keyboard, scope, reload, layout`);

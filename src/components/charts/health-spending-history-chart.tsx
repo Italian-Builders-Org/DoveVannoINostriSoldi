@@ -204,7 +204,7 @@ function AnnualSpending({ years }: { years: ChartPoint[] }) {
           ))}
         </select>
         <span id="ssn-series-title" aria-live="polite">
-          {selected.code} · Importi annuali in euro
+          {selected.code} · Importi annuali arrotondati
         </span>
       </figcaption>
       <dl>
@@ -215,7 +215,7 @@ function AnnualSpending({ years }: { years: ChartPoint[] }) {
               <span aria-hidden="true">
                 <i style={{ width: maximum > 0 ? `${100 * row[selected.key] / maximum}%` : 0 }} />
               </span>
-              {exactEuro(row[selected.key])}
+              {compactEuro(row[selected.key])}
             </dd>
           </div>
         ))}

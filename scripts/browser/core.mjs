@@ -885,7 +885,7 @@ try {
         const table = 'section[aria-labelledby="results-title"] table';
         await page.evaluate(() => document.fonts.ready);
         const rows = await page.$$eval(`${table} tbody tr`, (items) => items.map((row) => ({
-          visible: [...row.cells].every((cell) => cell.getBoundingClientRect().right <= innerWidth + 1),
+          visible: [...row.cells].every((cell) => cell.getBoundingClientRect().right <= document.documentElement.clientWidth + 1),
           labels: [...row.querySelectorAll("td span")].filter((span) => span.offsetWidth > 0)
             .map((span) => span.textContent),
         })));
@@ -929,8 +929,7 @@ try {
         await page.focus(summary);
         await page.keyboard.press("Enter");
         await page.waitForSelector("main article details[open] table", { visible: true });
-        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
-          `${label}: la tabella aperta allarga il grafico oltre lo schermo`);
+        await assertResponsiveShell(page, `${label} con tabella aperta`, width);
         await page.select('select[name="sinistra"]', "prodi-i");
         await page.select('select[name="destra"]', "meloni-i");
         await Promise.all([

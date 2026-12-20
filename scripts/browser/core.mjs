@@ -3044,6 +3044,15 @@ try {
           await page.keyboard.press("Enter");
           assert.equal(await page.$eval(annual, (el) => el.value), limit);
         }
+        for (const count of ["12", "13", "14"]) {
+          await page.select('[data-testid="paycheck-months"]', count);
+          for (const [amount, limit] of [["1", "5000"], ["90000", "500000"]]) {
+            await page.$eval(monthly, (el) => { el.focus(); el.select(); });
+            await page.keyboard.type(amount);
+            await page.keyboard.press("Tab");
+            assert.equal(await page.$eval(annual, (el) => el.value), limit, `Limite annuo su ${count} mensilità`);
+          }
+        }
         assert.equal(await page.$("dialog img[src*='/api/share/busta-paga']"), null);
       },
     });

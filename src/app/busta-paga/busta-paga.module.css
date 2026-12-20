@@ -227,6 +227,9 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* WebKit's native select overrides min-height with its intrinsic height. */
+.field select { height: 44px; }
+
 .field input {
   padding-right: 24px;
   font-size: var(--text-xl);

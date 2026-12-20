@@ -196,12 +196,13 @@ export function PaycheckCounter({
             max={PAYCHECK_MAX_ANNUAL_GROSS_EUR}
             onAmount={(amount) => setAnnualGross(parsePaycheckAnnualGross(amount))}
           />
+          {/* Round outwards so the annual clamp can reach both exact limits. */}
           <AmountField
             label="Lordo mensile"
             testId="paycheck-monthly-gross-input"
             euros={Math.round(annualGrossEur / payMonths)}
-            min={Math.round(PAYCHECK_MIN_ANNUAL_GROSS_EUR / payMonths)}
-            max={Math.round(PAYCHECK_MAX_ANNUAL_GROSS_EUR / payMonths)}
+            min={Math.floor(PAYCHECK_MIN_ANNUAL_GROSS_EUR / payMonths)}
+            max={Math.ceil(PAYCHECK_MAX_ANNUAL_GROSS_EUR / payMonths)}
             onAmount={(amount) => setAnnualGross(parsePaycheckAnnualGross(amount * payMonths))}
           />
           <AmountField

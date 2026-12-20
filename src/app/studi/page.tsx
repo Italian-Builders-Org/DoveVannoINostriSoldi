@@ -314,7 +314,7 @@ export default function StudiesPage() {
           id: "corte-dei-conti-bilanci-locali",
           kind: "Studio",
           topic: "Controlli e territori",
-          title: "Corte dei conti e bilanci locali: 10.758 delibere in numeri",
+          title: "Corte dei conti e bilanci locali: le delibere 2020-2026 in numeri",
           href: "/studi/corte-dei-conti-bilanci-locali",
           summary:
             "PRSE, PRSP e PRSS 2020-2026: gravità, quindici filoni di criticità, Sezioni regionali, Comuni recidivi, dissesti ufficiali e sanità, con rimando all'archivio ricercabile.",

@@ -23,7 +23,7 @@ export function CorteDeiContiKpiStrip({ summary }: { summary: ArchiveSummary }) 
         </span>
       </div>
       <div>
-        <dt>Atti con criticità elevata (g≥4)</dt>
+        <dt>Delibere di livello 4 o 5</dt>
         <dd>{integer.format(t.criticheG4Plus)}</dd>
         <span>
           {pct((100 * t.criticheG4Plus) / t.primarie)} delle delibere primarie nel periodo 2020-2026

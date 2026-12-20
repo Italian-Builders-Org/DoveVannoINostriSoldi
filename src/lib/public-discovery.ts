@@ -164,9 +164,9 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/spese/rimborsi",
   "/spese/capitoli-progetti",
   "/trasparenza/documenti-mancanti",
+  "/controlli/corte-dei-conti",
   "/trasparenza/perimetro-enti",
   "/controlli/segnalazioni",
-  "/controlli/corte-dei-conti",
   "/controlli/working-set",
   "/confronti/catalogo",
 ] as const satisfies readonly PublicPath[];

@@ -13,9 +13,9 @@ export const TIPO_CODES = ["PRSE", "PRSP", "PRSS"] as const;
 export type TipoCode = (typeof TIPO_CODES)[number];
 
 export const TIPO_LABEL: Record<TipoCode, string> = {
-  PRSE: "Parere sull'equilibrio (PRSE)",
-  PRSP: "Parere sul disavanzo (PRSP)",
-  PRSS: "Parere sanitario (PRSS)",
+  PRSE: "Enti locali (PRSE)",
+  PRSP: "Enti locali, pronuncia specifica (PRSP)",
+  PRSS: "Enti sanitari (PRSS)",
 };
 
 export const TIPO_SHORT: Record<TipoCode, string> = {
@@ -88,12 +88,12 @@ export const GRAVITA_LEVELS = [0, 1, 2, 3, 4, 5] as const;
 export type Gravita = (typeof GRAVITA_LEVELS)[number];
 
 export const GRAVITA_LABEL: Record<Gravita, string> = {
-  0: "g0 · informativo",
-  1: "g1 · lieve",
-  2: "g2 · attenzione",
-  3: "g3 · omesso invio",
-  4: "g4 · critica",
-  5: "g5 · massima gravità",
+  0: "Livello 0 · non classificato",
+  1: "Livello 1 · presa d'atto",
+  2: "Livello 2 · richiamo o istruttoria",
+  3: "Livello 3 · invio mancato o in ritardo",
+  4: "Livello 4 · misure correttive richieste",
+  5: "Livello 5 · piano respinto o spesa bloccata",
 };
 
 export class CorteDeiContiContractError extends Error {
@@ -251,12 +251,31 @@ export type ArchiveSummary = {
   enteBuckets: { label: string; count: number }[];
 };
 
+/** Sottoinsieme serializzato verso i grafici client: niente elenco completo degli enti. */
+export type StudyChartData = {
+  summary: ArchiveSummary;
+  regioni: StatsRegioneRow[];
+  criticita: StatsCriticitaRow[];
+  sanita: { byAnno: { anno: Anno; primarie: number }[] };
+};
+
+export function studyChartData(data: StudySnapshot): StudyChartData {
+  return {
+    summary: data.summary,
+    regioni: data.regioni,
+    criticita: data.criticita,
+    sanita: { byAnno: data.sanita.byAnno },
+  };
+}
+
 export type StudySnapshot = {
   summary: ArchiveSummary;
   regioni: StatsRegioneRow[];
   criticita: StatsCriticitaRow[];
   enti: StatsEnteRow[];
   topComuni: StatsEnteRow[];
+  /** Comuni fuori classifica con lo stesso numero di primarie dell'ultimo in elenco. */
+  topComuniPariMerito: number;
   sanita: {
     primarie: number;
     totali: number;
@@ -488,6 +507,7 @@ export type DeliberaMeta = {
   comuniDistinct: number;
   righeComune: number;
   righeComuneMatched: number;
+  comuniIstatItalia?: number;
 };
 
 export function buildSummary(
@@ -515,7 +535,8 @@ export function buildSummary(
       prssPrimarie,
       criticheG4Plus,
       comuniCoperti: meta.comuniDistinct,
-      comuniIstatItalia: 7896,
+      // Somma dei Comuni ISTAT per Sezione, dalla tabella regionale: nessun totale scritto a mano.
+      comuniIstatItalia: meta.comuniIstatItalia ?? 0,
       pqmPct: meta.pqmPct,
       matchIstatPct,
     },
@@ -533,8 +554,17 @@ export function buildStudySnapshot(
   criticita: StatsCriticitaRow[],
   enti: StatsEnteRow[],
 ): StudySnapshot {
-  const comuni = enti.filter((e) => e.enteTipo === "Comune");
-  const topComuni = [...comuni].sort((a, b) => b.totalePrimarie - a.totalePrimarie || b.criticheG4Plus - a.criticheG4Plus).slice(0, 25);
+  const comuni = enti.filter((e) => e.enteTipo === "Comune" && e.codiceIstat !== null);
+  const sortedComuni = [...comuni].sort(
+    (a, b) =>
+      b.totalePrimarie - a.totalePrimarie ||
+      b.criticheG4Plus - a.criticheG4Plus ||
+      a.enteNormalizzato.localeCompare(b.enteNormalizzato, "it"),
+  );
+  const topComuni = sortedComuni.slice(0, 25);
+  const soglia = topComuni.at(-1)?.totalePrimarie;
+  const topComuniPariMerito =
+    soglia === undefined ? 0 : sortedComuni.slice(25).filter((e) => e.totalePrimarie === soglia).length;
   const sanitaEnti = enti.filter((e) => e.enteTipo === "Azienda sanitaria" || e.enteTipo.includes("ospedal"));
   const byAnnoSanita = summary.byAnno.map((r) => ({ anno: r.anno, primarie: r.prss }));
   const sanitaMap = new Map<string, { primarie: number; critiche: number }>();
@@ -560,6 +590,7 @@ export function buildStudySnapshot(
     criticita: [...criticita].sort((a, b) => a.tag.localeCompare(b.tag, "it") || a.anno - b.anno),
     enti,
     topComuni,
+    topComuniPariMerito,
     sanita: {
       primarie: primarieSanita,
       totali: Math.max(primarieSanita, totaliSanita),

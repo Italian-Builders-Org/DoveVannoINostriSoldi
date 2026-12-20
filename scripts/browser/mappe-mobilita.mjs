@@ -491,6 +491,10 @@ try {
         const frame = await waitForViewerFrame(page);
         await selectMilanoNetwork(frame, "milano");
         await assertPublishedBasemap(frame);
+        assert.ok(
+          await frame.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
+          `overflow orizzontale nella mappa delle velocità a ${width}px`,
+        );
         await assertBasemapNoticeClearsControls(frame);
       },
     });

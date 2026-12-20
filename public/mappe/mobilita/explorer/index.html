@@ -2747,7 +2747,7 @@ details li { font-size: 12px; }
   src: url("fonts/geist-latin.woff2") format("woff2");
 }
 body { font-family: "Geist", system-ui, -apple-system, sans-serif; }
-/* The site H1 and the site eyebrow above it. */
+/* Match the site heading. */
 .heading h1,
 .panel .heading h1 {
   font-size: clamp(26px, 1.25vw + 18px, 34px);
@@ -2814,6 +2814,8 @@ body { font-family: "Geist", system-ui, -apple-system, sans-serif; }
 .panel .city-field .select-trigger,
 .panel input[type="search"] { min-height: 44px; font-size: 14px; font-weight: 400; }
 .panel .selection-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+/* The native selects behind the switches inherit the full-width field style. */
+.toolbar select.sr-only { width: 1px; min-height: 0; padding: 0; border: 0; }
 .panel .heading p { max-width: 58ch; font-size: 14px; }
 @media (max-width: 860px) {
   .workspace { height: auto; }

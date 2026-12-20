@@ -1,4 +1,5 @@
 import { publicPageMetadata } from "@/lib/page-metadata";
+import { ImmersiveBackLink } from "@/components/immersive-back-link";
 
 import { ExIlvaUnavailableError, loadExIlva } from "@/lib/ex-ilva-store";
 import { PUBLIC_SITE_URL } from "@/lib/site";
@@ -31,6 +32,7 @@ function Unavailable() {
       <div className="page-intro">
         <h1>L&apos;ex Ilva nel tempo</h1>
         <p>Dati temporaneamente non disponibili: senza lo snapshot verificato non mostriamo la mappa.</p>
+        <ImmersiveBackLink />
       </div>
     </main>
   );

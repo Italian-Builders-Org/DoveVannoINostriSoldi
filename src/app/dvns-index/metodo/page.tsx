@@ -5,6 +5,7 @@ import { BANDS, FUNCTION_LABELS, PILLAR_LABELS, PILLARS, describeGroup, explainE
 import { IndexSnapshotUnavailableError, loadDvnsIndex, type IndexData } from "@/lib/dvns-index-store";
 
 import { DataUnavailableNotice } from "@/components/data-unavailable-notice";
+import { GuideLayout } from "@/components/guide-layout";
 
 import styles from "../dvns-index.module.css";
 
@@ -59,21 +60,27 @@ export default async function DvnsIndexMethodPage() {
   return (
     <main className="shell page">
       <div className="page-intro">
-        <nav className={styles.breadcrumb} aria-label="Percorso">
-          <Link href="/dvns-index">DVNS Index</Link>
-          <span aria-hidden="true">/</span>
-          <span>Metodo</span>
-        </nav>
         <h1>Come si calcola il DVNS Index</h1>
         <p>
           Il DVNS Index dà a ogni Comune un punteggio da 0 a 100 che risponde a una domanda: rispetto ai Comuni simili,
-          come spende i suoi soldi? Ha due componenti. La prima è oggettiva: dati ufficiali che chiunque può scaricare e
-          verificare. La seconda è un indicatore: le regole con cui stabiliamo cosa conta come &quot;meglio&quot; e quanto
-          pesa ogni aspetto. Le regole sono scelte nostre e sono tutte scritte in questa pagina.
+          come spende i suoi soldi?
         </p>
       </div>
 
-      <div className={styles.methodBody}>
+      <GuideLayout index={
+        <>
+          <a href="#breve">In breve</a>
+          <a href="#dati">I dati</a>
+          <a href="#pilastri">I sei pilastri</a>
+          <a href="#confronto">Comuni simili</a>
+          <a href="#punteggio">Punteggio e fasce</a>
+          {example ? <a href="#esempio">Esempio di Bologna</a> : null}
+          <a href="#prova">Comuni in dissesto</a>
+          <a href="#fiducia">Affidabilità</a>
+          <a href="#limiti">Limiti</a>
+          <a href="#riproduci">Come verificarlo</a>
+        </>
+      }>
         <section className="panel" aria-labelledby="breve">
           <h2 id="breve" className="panel-title">In breve</h2>
           <ol className={styles.steps}>
@@ -83,6 +90,11 @@ export default async function DvnsIndexMethodPage() {
             <li>Ordiniamo i Comuni e li dividiamo in cinque fasce, da A a E, con un quinto dei Comuni ciascuna.</li>
             <li>Ricalcoliamo tutto {integer.format(rules.sensitivity.draws)} volte con pesi diversi, per dire quanto è solida la fascia di ogni Comune.</li>
           </ol>
+          <p>
+            Il DVNS Index ha due componenti. La prima è oggettiva: dati ufficiali che chiunque può scaricare e
+            verificare. La seconda è un indicatore: le regole con cui stabiliamo cosa conta come &quot;meglio&quot; e quanto
+            pesa ogni aspetto. Le regole sono scelte nostre e sono tutte scritte in questa pagina.
+          </p>
         </section>
 
         <section className="panel" aria-labelledby="dati">
@@ -375,7 +387,7 @@ export default async function DvnsIndexMethodPage() {
             <li><a className="link-external" href="https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi" target="_blank" rel="noreferrer">Codice del sito su GitHub</a></li>
           </ul>
         </section>
-      </div>
+      </GuideLayout>
     </main>
   );
 }

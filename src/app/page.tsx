@@ -20,7 +20,7 @@ import {
 import { SiteDirectory } from "@/components/site-directory";
 import { HOME_ASSISTANT_EXAMPLES, HOME_QUESTION_MAX, assistantHref } from "@/lib/assistant-home";
 import { CHATGPT_PLUGIN_URL, CLAUDE_PLUGIN_URL } from "@/lib/site";
-import { IMMERSIVE_MAPS } from "@/lib/immersive-maps";
+import { IMMERSIVE_MAPS as HOME_MAPS } from "@/lib/immersive-maps";
 import { HomeStudiesRail } from "@/components/home-studies-rail";
 import { HOME_STUDIES } from "@/lib/home-studies";
 import Image from "next/image";
@@ -33,16 +33,6 @@ export const metadata: Metadata = publicPageMetadata({
   description:
     "Spesa pubblica, imprese e territori: dati ufficiali italiani con fonti e perimetri espliciti.",
 });
-
-/** Static previews captured from the live maps: no map code or data is loaded on the home page. */
-const HOME_MAP_PREVIEWS = {
-  mobilita: { image: "/home/mappa-mobilita.webp", width: 900, height: 528, tile: "small" },
-  politica: { image: "/home/mappa-politica.webp", width: 900, height: 528, tile: "small" },
-  comuni: { image: "/home/mappa-comuni.webp", width: 900, height: 726, tile: "small" },
-  "ex-ilva": { image: "/home/mappa-ex-ilva.webp", width: 900, height: 528, tile: "small" },
-} as const;
-/** Names and lines come from the maps' own registry, the same the map bars read. */
-const HOME_MAPS = IMMERSIVE_MAPS.map((map) => ({ ...map, ...HOME_MAP_PREVIEWS[map.id] }));
 
 const HOME_ANOMALY_PRESENTATION = {
   "procurement-direct-awards-2025": {
@@ -319,7 +309,7 @@ export default async function HomePage({
         <h2 id="home-maps-title">Le mappe</h2>
         <ul className={styles.mapsMosaic} aria-label="Anteprime delle mappe">
           {HOME_MAPS.map((map) => (
-            <li key={map.href} data-home-map={map.href} data-tile={map.tile}>
+            <li key={map.href} data-home-map={map.href}>
               <Link prefetch={false} href={map.href}>
                 <Image src={map.image} alt="" width={map.width} height={map.height} sizes="(max-width: 900px) 50vw, 320px" />
                 <span className={styles.mapsTag}>{map.title}</span>

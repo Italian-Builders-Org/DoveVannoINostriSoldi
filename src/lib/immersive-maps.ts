@@ -7,9 +7,21 @@ export type ImmersiveMapId = "mobilita" | "politica" | "comuni" | "ex-ilva";
  * (title and list of maps) read these, so the names cannot drift apart.
  * `short` names the map on phones, where the full name would wrap.
  */
-export const IMMERSIVE_MAPS: ReadonlyArray<{ id: ImmersiveMapId; href: string; title: string; short: string; text: string }> = [
+export const IMMERSIVE_MAPS: ReadonlyArray<{
+  id: ImmersiveMapId;
+  href: string;
+  title: string;
+  short: string;
+  text: string;
+  image: string;
+  width: number;
+  height: number;
+}> = [
   {
     id: "mobilita",
+    image: "/home/mappa-mobilita.webp",
+    width: 900,
+    height: 528,
     href: MOBILITA_MAP_PATH,
     title: "Mappa della mobilità",
     short: "Mobilità",
@@ -17,6 +29,9 @@ export const IMMERSIVE_MAPS: ReadonlyArray<{ id: ImmersiveMapId; href: string; t
   },
   {
     id: "politica",
+    image: "/home/mappa-politica.webp",
+    width: 900,
+    height: 528,
     href: "/politici",
     title: "Mappa della politica",
     short: "Politica",
@@ -24,6 +39,9 @@ export const IMMERSIVE_MAPS: ReadonlyArray<{ id: ImmersiveMapId; href: string; t
   },
   {
     id: "comuni",
+    image: "/home/mappa-comuni.webp",
+    width: 900,
+    height: 726,
     href: "/comuni",
     title: "Mappa dei Comuni",
     short: "Comuni",
@@ -31,6 +49,9 @@ export const IMMERSIVE_MAPS: ReadonlyArray<{ id: ImmersiveMapId; href: string; t
   },
   {
     id: "ex-ilva",
+    image: "/home/mappa-ex-ilva.webp",
+    width: 900,
+    height: 528,
     href: "/mappe/ex-ilva",
     title: "L'ex Ilva nel tempo",
     short: "Ex Ilva",

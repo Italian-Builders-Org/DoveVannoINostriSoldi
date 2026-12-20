@@ -140,7 +140,7 @@ export function ComuniDossier({
   const hasPeerMedian = Boolean(
     peer && footprint.indicators.some((item) => item.id !== "opencivitas-vs-standard" && item.index !== null),
   );
-  const placeParts = [footprint.displayName];
+  const placeParts: string[] = [];
   if (footprint.province && footprint.province.toLocaleLowerCase("it-IT") !== footprint.displayName.toLocaleLowerCase("it-IT")) {
     placeParts.push(footprint.province);
   }
@@ -166,7 +166,7 @@ export function ComuniDossier({
     <div className={styles.dossierShell}>
       <header className={styles.pageHead}>
         <div className={styles.pageHeadText}>
-          <p className={styles.pageEyebrow}>{place}</p>
+          {place ? <p className={styles.pageEyebrow}>{place}</p> : null}
           <h1 id="comuni-dossier-title" className={styles.pageTitle}>{footprint.displayName}</h1>
           <p className={styles.pageMeta}>
             {footprint.population === null ? "" : `${integer(footprint.population)} abitanti · `}
@@ -174,18 +174,11 @@ export function ComuniDossier({
             {footprint.completeness === "partial" ? " (anno in corso)" : ""}
           </p>
           {dvnsIndex ? <DvnsIndexBadge entry={dvnsIndex.entry} ranked={dvnsIndex.ranked} /> : null}
-          <p className={styles.idCodes} aria-label="Identificativi ufficiali">
-            IPA {footprint.codiceIpa} · CF {footprint.taxCode}
-            {currentIstatCode ? ` · ISTAT ${currentIstatCode}` : ""}
-            {istatCode && istatCode !== currentIstatCode ? ` (fino al 2025: ${istatCode})` : ""}
-            {cadastralCode ? ` · catastale ${cadastralCode}` : ""}
-          </p>
         </div>
         <div className={styles.headActions}>
-          <Link className={`btn btn-primary ${styles.compareAction}`} href={compareHref} prefetch={false}>
-            Confronta con i comuni simili
+          <Link className={`btn btn-primary ${styles.compareAction}`} href={compareHref} prefetch={false} aria-label="Confronta con i comuni simili">
+            Confronta
           </Link>
-          <ChangeComuneButton />
           <SitePageLink className={`${styles.textLink} link-arrow`} href={footprint.entityHref}>
             Scheda ente
           </SitePageLink>
@@ -197,11 +190,11 @@ export function ComuniDossier({
       <section className={styles.hero} id="comuni-sintesi" aria-labelledby="comuni-sintesi-title">
         <div className={styles.heroChart}>
           <h2 id="comuni-sintesi-title" className={styles.heroTitle}>
-            {footprint.displayName} rispetto ai comuni simili
+            Confronto con i comuni simili
           </h2>
           <p className={styles.heroLead}>
             {peer
-              ? `${peer.peers} comuni con caratteristiche simili (${peer.criteria.join(", ")}). Il cerchio tratteggiato è la loro mediana, uguale a 100 su ogni asse.`
+              ? `Il cerchio tratteggiato indica la mediana di ${peer.peers} comuni simili, pari a 100 su ogni asse.`
               : "Mediana dei comuni simili non disponibile: il grafico mostra solo i valori di riferimento."}
           </p>
           <ComuniRadar
@@ -209,6 +202,7 @@ export function ComuniDossier({
             municipalityLabel={footprint.displayName}
             hasPeerMedian={hasPeerMedian}
           />
+          {peer ? <p className={styles.heroLead}>Criteri di confronto: {peer.criteria.join(", ")}.</p> : null}
         </div>
 
         <dl className={`stat-strip stat-strip-2 ${styles.heroFacts}`} aria-label="Sintesi dei flussi">
@@ -825,6 +819,12 @@ export function ComuniDossier({
           </p>
         </section>
 
+        <p className={styles.idCodes} aria-label="Identificativi ufficiali">
+          IPA {footprint.codiceIpa} · CF {footprint.taxCode}
+          {currentIstatCode ? ` · ISTAT ${currentIstatCode}` : ""}
+          {istatCode && istatCode !== currentIstatCode ? ` (fino al 2025: ${istatCode})` : ""}
+          {cadastralCode ? ` · catastale ${cadastralCode}` : ""}
+        </p>
         <details className={styles.sourcesDetails}>
           <summary>Fonti e limiti</summary>
           <div>
@@ -848,6 +848,7 @@ export function ComuniDossier({
             </p>
           </div>
         </details>
+        <ChangeComuneButton />
       </section>
     </div>
   );

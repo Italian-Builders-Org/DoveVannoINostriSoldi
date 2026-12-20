@@ -1,5 +1,5 @@
 /* DVNS layer for the GTFS explorer, injected inline by publish-mobility-viewer.py
-   (the page CSP allows inline styles only). Site tokens, square corners, ink for
+   (the page CSP allows inline styles only). Site tokens, ink for
    choices, the site H1, no second trail; dark theme follows the site. */
 :root {
   --ink: #182b3a;
@@ -32,40 +32,38 @@ body { font-family: "Geist", system-ui, -apple-system, sans-serif; }
   letter-spacing: -.02em;
   line-height: 1.15;
 }
-.heading::before {
-  content: "GTFS · Orari pubblicati";
-  display: block;
-  margin-bottom: 8px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
 .headline-stat strong {
   font-weight: 600;
   letter-spacing: -.03em;
   text-decoration: none;
 }
-/* Exclusive choices: the site's segmented control, bordered, ink when chosen. */
+/* Match the site's map switch, including the minimum touch target. */
+.segmented, .mode-tabs, .views,
+:is(.segmented, .mode-tabs, .views) button,
+.panel .select-trigger, .panel input[type="search"],
+.camera-panel > summary, #expand, .map-context {
+  border-radius: 24px !important;
+}
+:is(.segmented, .mode-tabs, .views) button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
 .segmented, .mode-tabs {
   gap: 0;
   padding: 0;
-  border: 1px solid #a4b1bd;
-  background: #ffffff;
+  border: 0;
+  background: var(--paper);
   box-shadow: none;
 }
 .mode-tabs { display: inline-flex; flex-wrap: nowrap; width: fit-content; max-width: 100%; overflow-x: auto; }
 .segmented button, .mode-tabs button {
   min-height: 44px;
   border: 0;
-  border-left: 1px solid var(--border);
   background: transparent;
   box-shadow: none;
   color: #3c4c5a;
   font-weight: 600;
 }
-.segmented button:first-child, .mode-tabs button:first-child { border-left: 0; }
 .segmented button[aria-pressed="true"], .mode-tabs button[aria-pressed="true"] {
   background: var(--ink);
   border-color: var(--ink);
@@ -74,8 +72,8 @@ body { font-family: "Geist", system-ui, -apple-system, sans-serif; }
 }
 /* The 2D / 3D switch on the map: the same segmented control and the same order
    (2D, then 3D) as the real-time view, ink when chosen. */
-.views { display: inline-flex; padding: 0; gap: 0; border: 1px solid #a4b1bd; background: #ffffff; box-shadow: none; }
-.views button, .views button:hover { min-width: 52px; min-height: 44px; padding: 0 12px; border: 0; border-left: 1px solid var(--border); background: transparent; color: #3c4c5a; font-size: 13px; font-weight: 600; }
+.views { display: inline-flex; padding: 0; gap: 0; border: 0; background: #ffffff; box-shadow: 0 1px 4px #182b3a26; }
+.views button, .views button:hover { min-width: 52px; min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #3c4c5a; font-size: 13px; font-weight: 600; }
 .views #mode2d { order: -1; border-left: 0; }
 .views button[aria-pressed="true"], .views button[aria-pressed="true"]:hover { background: var(--ink); color: #ffffff; }
 /* «Comandi mappa» under the map: on the page gutter with a rule, a 44px label like
@@ -92,6 +90,19 @@ body { font-family: "Geist", system-ui, -apple-system, sans-serif; }
 .panel .select-trigger,
 .panel .city-field .select-trigger,
 .panel input[type="search"] { min-height: 44px; font-size: 14px; font-weight: 400; }
+.panel .selection-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.panel .heading p { max-width: 58ch; font-size: 14px; }
+@media (max-width: 860px) {
+  .workspace { height: auto; }
+  .panel .heading { padding-top: 12px; gap: 4px; }
+  .panel .heading h1 { font-size: 22px; }
+  .panel .heading p { margin-top: 4px; }
+  .panel .toolbar { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; padding-top: 12px; }
+  .panel .stop-search { grid-column: auto; }
+  .panel .route-field, .panel .stop-search { min-width: 0; }
+  .panel .segmented, .panel .mode-tabs { background: var(--white); }
+  .workspace .map-shell { margin-top: 12px; }
+}
 button, select, input[type="search"] { border-color: #a4b1bd; }
 b, strong, button, summary { font-weight: 600; }
 :focus-visible { outline: 2px solid #182b3a; outline-offset: 2px; }

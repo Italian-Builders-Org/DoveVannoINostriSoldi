@@ -12,6 +12,7 @@
    element cannot hold an <Icon>: summary markers, list-row chevrons.
    tests/site-glyphs.test.mjs keeps the path data identical. */
 :root {
+  --menu-radius: 26px;
   --glyph-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 9.5 12 15l5.5-5.5'/%3E%3C/svg%3E");
   --glyph-chevron-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 6.5 15 12l-5.5 5.5'/%3E%3C/svg%3E");
   --glyph-arrow-up-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7'/%3E%3Cpath d='M8.5 7H17v8.5'/%3E%3C/svg%3E");
@@ -568,7 +569,7 @@ main.shell {
   margin: 8px;
   padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
   background: var(--color-raised);
-  border-radius: 26px;
+  border-radius: var(--menu-radius);
   overflow: hidden;
   box-shadow: var(--shadow-lg);
 }
@@ -636,6 +637,7 @@ html:is([data-immersive="comuni"], :has([data-immersive-page="comuni"])) #conten
   max-width: none;
 }
 
+html:has([data-immersive-page="ex-ilva"]) .site-content,
 html:is([data-immersive="mobilita"], :has([data-immersive-page="mobilita"])) .site-content {
   margin-left: 0;
   padding: 0;
@@ -647,10 +649,12 @@ html:is([data-immersive="mobilita"], :has([data-immersive-page="mobilita"])) .si
 html:is([data-immersive="mobilita"], :has([data-immersive-page="mobilita"])) header.site-header {
   display: none !important;
 }
+html:has([data-immersive-page="ex-ilva"]) body,
 html:is([data-immersive="mobilita"], :has([data-immersive-page="mobilita"])) body {
   overflow: hidden;
   background: var(--color-bg);
 }
+html:has([data-immersive-page="ex-ilva"]) #contenuto-principale,
 html:is([data-immersive="mobilita"], :has([data-immersive-page="mobilita"])) #contenuto-principale {
   min-height: 100dvh;
   height: 100dvh;
@@ -953,8 +957,8 @@ main :is([class*="eyebrow"], [class*="kicker"]):has(+ h1) { display: block; marg
 main :is([class*="eyebrow"], [class*="kicker"]) + h1 { margin-block-start: 0; }
 
 /* ── Full-screen maps: one bar (ImmersiveBar) ───────────────────────────────
-   Mobilità, politica and Comuni share the site header's ground, rule, mark,
-   type and outlined actions. Wide screens: one row. Phones: the map's name and
+   All maps share the site header's ground, rule, mark and actions.
+   Wide screens: one row. Phones: the map's name and
    the way back on the first row, the map's own controls on the second. */
 .immersive-bar {
   position: sticky;
@@ -1001,9 +1005,14 @@ main :is([class*="eyebrow"], [class*="kicker"]) + h1 { margin-block-start: 0; }
 .immersive-bar-controls { display: flex; align-items: center; gap: var(--space-4); flex: 1 1 auto; min-width: 0; }
 .immersive-bar-tools { flex: 1 1 auto; min-width: 0; max-width: 34rem; }
 .immersive-bar-actions { display: flex; align-items: center; gap: var(--space-2); flex: none; margin-left: auto; }
-.immersive-bar-utilities { display: flex; align-items: center; gap: var(--space-2); flex: none; }
+.immersive-bar-utilities { display: flex; align-items: center; gap: var(--space-2); flex: none; margin-left: auto; }
 /* Every text action in the bar is the site header action, link, button or menu label alike. */
 .immersive-bar .header-action { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: 44px; padding-block: 0; padding-inline: var(--space-4); line-height: 1; text-decoration: none; }
+.immersive-bar :is(.header-action, .immersive-bar-title, .theme-toggle) {
+  border: 0;
+  border-radius: 24px;
+}
+.immersive-bar .immersive-back { background: var(--color-raised); }
 .immersive-bar .theme-toggle { color: var(--color-neutral-700); }
 /* «Fonti e limiti»: the label and a chevron on wide screens, the info glyph on phones. */
 .immersive-bar-info { display: none; }
@@ -1019,9 +1028,25 @@ main :is([class*="eyebrow"], [class*="kicker"]) + h1 { margin-block-start: 0; }
 }
 details[open] > .immersive-bar-summary::after { transform: rotate(180deg); }
 /* A view switch in the bar (mobilità: «Velocità | Tempo reale»): icon or dot beside the label. */
-/* Same 44px outer box as the bar's outlined actions: the frame is drawn inside, so
-   each segment stays a full 44px target. */
-.immersive-bar .segmented { border: 0; box-shadow: inset 0 0 0 1px var(--color-neutral-400); }
+[data-immersive-page] :is(.segmented, .segmented > *, .btn, .map-search, .map-action) {
+  border-radius: 24px;
+}
+[data-immersive-page="ex-ilva"] [data-open] { border-radius: var(--menu-radius); }
+[data-immersive-page="ex-ilva"] :is([data-view-toggle], [data-dust-toggle], [data-event-step]) {
+  border-radius: 24px;
+  border-color: var(--color-divider);
+  box-shadow: var(--shadow-sm);
+}
+[data-immersive-page] .segmented,
+[data-immersive-page] .segmented > :is(a, button) { border: 0; }
+[data-immersive-page] .segmented > :is(a, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+.immersive-bar [role="search"] input { border-radius: 24px; }
+.immersive-bar [role="search"] .btn { border: 0; background: var(--color-raised); }
+.immersive-bar [role="search"] .btn:hover,
+.immersive-bar .immersive-back:hover { background: var(--color-neutral-200); }
 .immersive-bar .segmented > * { grid-auto-flow: column; gap: var(--space-2); text-decoration: none; }
 .immersive-menu { position: relative; }
 .immersive-menu[open] > summary { background: var(--color-neutral-200); }
@@ -1039,18 +1064,18 @@ details[open] > .immersive-bar-summary::after { transform: rotate(180deg); }
   overscroll-behavior: contain;
   padding: var(--space-6);
   border: 1px solid var(--color-neutral-300);
-  border-radius: 0;
+  border-radius: var(--menu-radius);
   background: var(--color-raised);
   box-shadow: var(--shadow-lg);
   color: var(--color-text);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: 400;
   line-height: 1.5;
   text-align: left;
   white-space: normal;
 }
 .immersive-panel-start { left: calc(-1 * var(--space-2)); right: auto; width: min(24rem, calc(100vw - 32px)); padding: var(--space-4); }
-.immersive-panel h2 { margin: 0 0 var(--space-2); font-size: var(--text-lg); font-weight: 600; line-height: 1.3; }
+.immersive-panel h2 { margin: 0 0 var(--space-3); font-size: var(--text-2xl); font-weight: 600; line-height: 1.3; }
 .immersive-panel :is(h3, .immersive-panel-label) { margin: var(--space-6) 0 var(--space-2); font-size: var(--text-xs); font-weight: 600; line-height: 1.4; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-neutral-600); }
 .immersive-panel .immersive-panel-label { margin-top: 0; }
 .immersive-panel p { margin: var(--space-2) 0 0; color: var(--color-neutral-700); }
@@ -1066,16 +1091,32 @@ details[open] > .immersive-bar-summary::after { transform: rotate(180deg); }
 .immersive-panel code { font-size: var(--text-xs); }
 .immersive-panel .immersive-map-list { gap: 0; margin: 0; }
 .immersive-panel p + .immersive-map-list { margin-top: var(--space-3); }
-.immersive-map-list li { padding: 0; border-bottom: 1px solid var(--color-divider); }
-.immersive-map-list li:last-child { border-bottom: 0; }
-.immersive-panel .immersive-map-list a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 60px; margin-inline: calc(-1 * var(--space-2)); padding: var(--space-3) var(--space-2); color: var(--color-text); text-decoration: none; }
-.immersive-map-list a > span { display: grid; gap: 2px; }
-.immersive-map-list strong { font-size: var(--text-md); font-weight: 600; }
+.immersive-map-list li { padding: 0; border: 0; }
+.immersive-panel .immersive-map-list a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-3) var(--space-2);
+  border-radius: 16px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.immersive-map-list a[aria-current] { background: var(--color-bg); }
+.immersive-map-list img { flex: none; border-radius: 50%; object-fit: cover; }
+.immersive-map-list a > span { flex: 1; display: grid; gap: 2px; }
+.immersive-map-list strong { font-size: var(--text-lg); font-weight: 600; line-height: 1.25; }
 .immersive-map-list small { font-size: var(--text-sm); color: var(--color-neutral-600); }
 .immersive-map-list a > svg { flex: none; color: var(--color-neutral-600); }
 .immersive-map-list a[aria-current="page"] > svg { color: var(--color-text); }
 @media (hover: hover) and (pointer: fine) {
   .immersive-panel .immersive-map-list a:hover { background: var(--color-neutral-100); }
+}
+@media (min-width: 721px) and (max-width: 1000px) {
+  .immersive-bar-title-long, .immersive-bar-label, .immersive-bar-summary::after { display: none; }
+  .immersive-bar-title-short { display: inline; }
+  .immersive-bar-info { display: block; }
+  .immersive-bar .immersive-bar-summary { width: 44px; padding: 0; }
 }
 @media (max-width: 720px) {
   .immersive-bar {
@@ -1110,10 +1151,14 @@ details[open] > .immersive-bar-summary::after { transform: rotate(180deg); }
   .immersive-panel-start { left: var(--gutter); right: var(--gutter); top: calc(100% + var(--space-1)); width: auto; max-height: calc(100dvh - 140px); }
 
 }
-/* «DVNS» beside the mark while it fits beside the map name and the way back. */
-@media (max-width: 379px) {
+/* The mark is the home link. Leave room for the map name on phones. */
+@media (max-width: 720px) {
   .immersive-bar-word,
-  .immersive-bar-rule { display: none; }
+  .immersive-bar-rule,
+  .immersive-map-list small { display: none; }
+  .immersive-bar-brand { gap: var(--space-1); }
+  .immersive-map-list img { width: 40px; height: 40px; }
+  .immersive-map-list strong { font-size: var(--text-lg); }
 }
 @media (max-width: 360px) {
   .immersive-bar .header-action { padding-inline: var(--space-2); }

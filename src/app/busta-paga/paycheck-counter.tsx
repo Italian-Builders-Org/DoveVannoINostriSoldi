@@ -38,23 +38,65 @@ import styles from "./busta-paga.module.css";
 
 const INPS_CEILING_LABEL = new Intl.NumberFormat("it-IT").format(INPS_CONTRIBUTION_CEILING_2026_EUR);
 
-function euroInput(cents: number): string {
-  return String(Math.round(cents / 100));
-}
+type AmountFieldProps = {
+  label: string;
+  testId: string;
+  euros: number;
+  min: number;
+  max: number;
+  onAmount: (euros: number) => void;
+};
 
-function initialNet(
-  regions: readonly PaycheckRegionRates[],
-  regionCode: string,
-  annualGrossEur: number,
-  payMonths: PaycheckMonthCount,
-  missions: readonly PaycheckMissionShare[],
-) {
-  const region = regions.find((row) => row.code === regionCode) ?? regions[0];
-  const result = computePaycheck({ annualGrossEur, region, missions, payMonths });
-  return {
-    monthlyCents: result.monthlyNetCents,
-    annualCents: result.monthlyNetCents * result.payMonths,
-  };
+function AmountField({ label, testId, euros, min, max, onAmount }: AmountFieldProps) {
+  const id = useId();
+  // Keep partial keystrokes separate from the last valid estimate shared by all four fields.
+  const [draft, setDraft] = useState<string | null>(null);
+  const invalid = draft !== null && (draft === "" || Number(draft) < min || Number(draft) > max);
+
+  function finishEditing() {
+    if (invalid && draft) onAmount(Math.min(max, Math.max(min, Number(draft))));
+    setDraft(null);
+  }
+
+  return (
+    <div className={styles.field}>
+      <label htmlFor={id}>{label} <span className="sr-only">in euro</span></label>
+      <div className={styles.amount}>
+        <input
+          id={id}
+          type="number"
+          inputMode="decimal"
+          min={min}
+          max={max}
+          step="any"
+          value={draft ?? euros}
+          onChange={({ target }) => {
+            setDraft(target.value);
+            const amount = target.valueAsNumber;
+            if (amount >= min && amount <= max) onAmount(amount);
+          }}
+          onBlur={finishEditing}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setDraft(null);
+            if (event.key === "Enter") {
+              event.preventDefault();
+              finishEditing();
+            }
+          }}
+          aria-invalid={invalid}
+          aria-describedby={invalid ? `${id}-range` : undefined}
+          data-testid={testId}
+        />
+        <span aria-hidden="true">€</span>
+      </div>
+      {invalid && (
+        <small id={`${id}-range`} role="status">
+          Da {formatPaycheckEuro(min * 100)} a {formatPaycheckEuro(max * 100)}.
+          {draft && " Alla conferma si applica il limite."}
+        </small>
+      )}
+    </div>
+  );
 }
 
 type PaycheckCounterProps = {
@@ -78,165 +120,36 @@ export function PaycheckCounter({
   budgetYear,
   taxYear,
 }: PaycheckCounterProps) {
-  const [annualGross, setAnnualGross] = useState(String(defaultAnnualGrossEur));
-  const [monthlyGross, setMonthlyGross] = useState(
-    String(Math.round(defaultAnnualGrossEur / defaultPayMonths)),
-  );
-  const [monthlyNet, setMonthlyNet] = useState(() =>
-    euroInput(initialNet(regions, defaultRegionCode, defaultAnnualGrossEur, defaultPayMonths, missions).monthlyCents),
-  );
-  const [annualNet, setAnnualNet] = useState(() =>
-    euroInput(initialNet(regions, defaultRegionCode, defaultAnnualGrossEur, defaultPayMonths, missions).annualCents),
-  );
+  const [annualGrossEur, setAnnualGross] = useState(defaultAnnualGrossEur);
   const [regionCode, setRegionCode] = useState(defaultRegionCode);
   const [payMonths, setPayMonths] = useState<PaycheckMonthCount>(defaultPayMonths);
   const [employerProfileId, setEmployerProfileId] = useState<EmployerProfileId>("commerce-to-50");
   const [inailPresetId, setInailPresetId] = useState<InailPresetId>("office");
-  const annualId = useId();
-  const monthlyId = useId();
-  const monthlyNetId = useId();
-  const annualNetId = useId();
   const regionId = useId();
   const monthsId = useId();
   const profileId = useId();
   const inailId = useId();
 
   const region = regions.find((row) => row.code === regionCode) ?? regions[0];
-  const annualGrossEur = parsePaycheckAnnualGross(annualGross);
-
+  const settings = useMemo(
+    () => ({ region, missions, payMonths, employerProfileId, inailPresetId }),
+    [region, missions, payMonths, employerProfileId, inailPresetId],
+  );
   const computation = useMemo(
-    () =>
-      computePaycheck({
-        annualGrossEur,
-        region,
-        missions,
-        payMonths,
-        employerProfileId,
-        inailPresetId,
-      }),
-    [annualGrossEur, region, missions, payMonths, employerProfileId, inailPresetId],
+    () => computePaycheck({ annualGrossEur, ...settings }),
+    [annualGrossEur, settings],
   );
-
   const curve = useMemo(
-    () =>
-      buildPaycheckCurve({
-        annualGrossEur,
-        region,
-        missions,
-        payMonths,
-        employerProfileId,
-        inailPresetId,
-      }),
-    [annualGrossEur, region, missions, payMonths, employerProfileId, inailPresetId],
+    () => buildPaycheckCurve({ annualGrossEur, ...settings }),
+    [annualGrossEur, settings],
   );
-
-  function writeNets(annual: number, months: PaycheckMonthCount, nextRegion: PaycheckRegionRates) {
-    const result = computePaycheck({
-      annualGrossEur: annual,
-      region: nextRegion,
-      missions,
-      payMonths: months,
-      employerProfileId,
-      inailPresetId,
-    });
-    setMonthlyNet(euroInput(result.monthlyNetCents));
-    setAnnualNet(euroInput(result.monthlyNetCents * result.payMonths));
-  }
-
-  function onAnnualChange(raw: string) {
-    setAnnualGross(raw);
-    const annual = Number(raw);
-    if (!Number.isFinite(annual) || raw.trim() === "") return;
-    const clamped = Math.min(
-      PAYCHECK_MAX_ANNUAL_GROSS_EUR,
-      Math.max(PAYCHECK_MIN_ANNUAL_GROSS_EUR, Math.round(annual)),
-    );
-    if (clamped !== Math.round(annual)) {
-      setAnnualGross(String(clamped));
-    }
-    setMonthlyGross(String(Math.round(clamped / payMonths)));
-    writeNets(clamped, payMonths, region);
-  }
-
-  function onMonthlyChange(raw: string) {
-    setMonthlyGross(raw);
-    const monthly = Number(raw);
-    if (!Number.isFinite(monthly) || raw.trim() === "") return;
-    const annual = Math.round(monthly * payMonths);
-    const clamped = Math.min(
-      PAYCHECK_MAX_ANNUAL_GROSS_EUR,
-      Math.max(PAYCHECK_MIN_ANNUAL_GROSS_EUR, annual),
-    );
-    setAnnualGross(String(clamped));
-    setMonthlyGross(String(Math.round(clamped / payMonths)));
-    writeNets(clamped, payMonths, region);
-  }
-
-  function onMonthlyNetChange(raw: string) {
-    setMonthlyNet(raw);
-    const monthly = Number(raw);
-    if (!Number.isFinite(monthly) || raw.trim() === "") return;
-    const gross = solveAnnualGrossForMonthlyNetEur({
-      targetMonthlyNetEur: monthly,
-      region,
-      missions,
-      payMonths,
-      employerProfileId,
-      inailPresetId,
-    });
-    setAnnualGross(String(gross));
-    setMonthlyGross(String(Math.round(gross / payMonths)));
-    const result = computePaycheck({
-      annualGrossEur: gross,
-      region,
-      missions,
-      payMonths,
-      employerProfileId,
-      inailPresetId,
-    });
-    setAnnualNet(euroInput(result.monthlyNetCents * result.payMonths));
-  }
-
-  function onAnnualNetChange(raw: string) {
-    setAnnualNet(raw);
-    const annualTarget = Number(raw);
-    if (!Number.isFinite(annualTarget) || raw.trim() === "") return;
-    const gross = solveAnnualGrossForAnnualNetEur({
-      targetAnnualNetEur: annualTarget,
-      region,
-      missions,
-      payMonths,
-      employerProfileId,
-      inailPresetId,
-    });
-    setAnnualGross(String(gross));
-    setMonthlyGross(String(Math.round(gross / payMonths)));
-    const result = computePaycheck({
-      annualGrossEur: gross,
-      region,
-      missions,
-      payMonths,
-      employerProfileId,
-      inailPresetId,
-    });
-    setMonthlyNet(euroInput(result.monthlyNetCents));
-  }
-
-  function onMonthsChange(next: PaycheckMonthCount) {
-    setPayMonths(next);
-    const annual = Number(annualGross);
-    if (!Number.isFinite(annual) || annualGross.trim() === "") return;
-    setMonthlyGross(String(Math.round(annual / next)));
-    writeNets(annual, next, region);
-  }
-
-  function onRegionChange(code: string) {
-    setRegionCode(code);
-    const nextRegion = regions.find((row) => row.code === code) ?? region;
-    const annual = Number(annualGross);
-    if (!Number.isFinite(annual) || annualGross.trim() === "") return;
-    writeNets(annual, payMonths, nextRegion);
-  }
+  const netRange = useMemo(() => {
+    const min = computePaycheck({ ...settings, annualGrossEur: PAYCHECK_MIN_ANNUAL_GROSS_EUR });
+    const max = computePaycheck({ ...settings, annualGrossEur: PAYCHECK_MAX_ANNUAL_GROSS_EUR });
+    return { min: min.monthlyNetCents / 100, max: max.monthlyNetCents / 100 };
+  }, [settings]);
+  const monthlyNet = computation.monthlyNetCents / 100;
+  const netShare = computation.monthlyNetCents / computation.monthlyGrossCents;
 
   const maxMission = Math.max(...computation.missions.map((row) => row.monthlyCents), 1);
 
@@ -244,15 +157,27 @@ export function PaycheckCounter({
     <div className={styles.counter}>
       <div className={styles.calculator}>
         <section className={styles.estimate} aria-labelledby="busta-sintesi-title" aria-live="polite">
-          <h2 id="busta-sintesi-title" className="panel-title">Netto medio per cedolino</h2>
-          <strong className={styles.net} data-testid="paycheck-monthly-net">
-            {formatPaycheckEuro(computation.monthlyNetCents)}
-          </strong>
+          <div className={styles.headline}>
+            <div>
+              <h2 id="busta-sintesi-title" className="panel-title">Netto medio mensile</h2>
+              <strong className={styles.net} data-testid="paycheck-monthly-net">
+                {formatPaycheckEuro(computation.monthlyNetCents)}
+              </strong>
+              <p className={styles.annualNet} data-testid="paycheck-annual-net">
+                <strong>{formatPaycheckEuro(computation.monthlyNetCents * payMonths)}</strong> netti all’anno
+              </p>
+            </div>
+            <div className={styles.share}>
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="46" />
+                <circle cx="50" cy="50" r="46" pathLength="1" strokeDasharray={`${netShare} 1`} />
+              </svg>
+              <strong>{formatPaycheckPercent(netShare)}</strong>
+              del lordo
+            </div>
+          </div>
           <p className={styles.regionLine}>
-            {computation.region.name} · {computation.payMonths} mensilità · {taxYear}
-          </p>
-          <p className={styles.annualNet} data-testid="paycheck-annual-net">
-            Netto annuo {formatPaycheckEuro(computation.monthlyNetCents * computation.payMonths)}
+            {computation.region.name} · {payMonths} mensilità · {taxYear}
           </p>
         </section>
         <form
@@ -263,68 +188,48 @@ export function PaycheckCounter({
           <h2 id="busta-controlli-title" className="sr-only">
             Parametri busta paga
           </h2>
-          <label className={styles.field} htmlFor={annualId}>
-            <span>Lordo annuo (€)</span>
-            <input
-              id={annualId}
-              type="number"
-              inputMode="numeric"
-              min={5000}
-              max={500000}
-              step={500}
-              value={annualGross}
-              onChange={(event) => onAnnualChange(event.target.value)}
-              data-testid="paycheck-annual-gross"
-            />
-          </label>
-          <label className={styles.field} htmlFor={monthlyId}>
-            <span>Lordo mensile (€)</span>
-            <input
-              id={monthlyId}
-              type="number"
-              inputMode="decimal"
-              min={Math.ceil(PAYCHECK_MIN_ANNUAL_GROSS_EUR / payMonths)}
-              max={Math.floor(PAYCHECK_MAX_ANNUAL_GROSS_EUR / payMonths)}
-              step={50}
-              value={monthlyGross}
-              onChange={(event) => onMonthlyChange(event.target.value)}
-              data-testid="paycheck-monthly-gross-input"
-            />
-          </label>
-          <label className={styles.field} htmlFor={annualNetId}>
-            <span>Netto annuo (€)</span>
-            <input
-              id={annualNetId}
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={500000}
-              step={500}
-              value={annualNet}
-              onChange={(event) => onAnnualNetChange(event.target.value)}
-              data-testid="paycheck-annual-net-input"
-            />
-          </label>
-          <label className={styles.field} htmlFor={monthlyNetId}>
-            <span>Netto mensile (€)</span>
-            <input
-              id={monthlyNetId}
-              type="number"
-              inputMode="decimal"
-              min={0}
-              max={50000}
-              step={50}
-              value={monthlyNet}
-              onChange={(event) => onMonthlyNetChange(event.target.value)}
-              data-testid="paycheck-monthly-net-input"
-            />
-          </label>
+          <AmountField
+            label="Lordo annuo"
+            testId="paycheck-annual-gross"
+            euros={annualGrossEur}
+            min={PAYCHECK_MIN_ANNUAL_GROSS_EUR}
+            max={PAYCHECK_MAX_ANNUAL_GROSS_EUR}
+            onAmount={(amount) => setAnnualGross(parsePaycheckAnnualGross(amount))}
+          />
+          <AmountField
+            label="Lordo mensile"
+            testId="paycheck-monthly-gross-input"
+            euros={Math.round(annualGrossEur / payMonths)}
+            min={Math.round(PAYCHECK_MIN_ANNUAL_GROSS_EUR / payMonths)}
+            max={Math.round(PAYCHECK_MAX_ANNUAL_GROSS_EUR / payMonths)}
+            onAmount={(amount) => setAnnualGross(parsePaycheckAnnualGross(amount * payMonths))}
+          />
+          <AmountField
+            label="Netto annuo"
+            testId="paycheck-annual-net-input"
+            euros={Math.round(monthlyNet * payMonths)}
+            min={Math.floor(netRange.min * payMonths)}
+            max={Math.ceil(netRange.max * payMonths)}
+            onAmount={(targetAnnualNetEur) =>
+              setAnnualGross(solveAnnualGrossForAnnualNetEur({ ...settings, targetAnnualNetEur }))
+            }
+          />
+          <AmountField
+            label="Netto mensile"
+            testId="paycheck-monthly-net-input"
+            euros={Math.round(monthlyNet)}
+            min={Math.floor(netRange.min)}
+            max={Math.ceil(netRange.max)}
+            onAmount={(targetMonthlyNetEur) =>
+              setAnnualGross(solveAnnualGrossForMonthlyNetEur({ ...settings, targetMonthlyNetEur }))
+            }
+          />
           <label className={styles.field} htmlFor={regionId}>
             <span>Regione fiscale</span>
             <select
               id={regionId}
               value={region.code}
-              onChange={(event) => onRegionChange(event.target.value)}
+              onChange={(event) => setRegionCode(event.target.value)}
               data-testid="paycheck-region"
             >
               {regions.map((row) => (
@@ -339,7 +244,7 @@ export function PaycheckCounter({
             <select
               id={monthsId}
               value={payMonths}
-              onChange={(event) => onMonthsChange(parsePaycheckMonths(event.target.value))}
+              onChange={(event) => setPayMonths(parsePaycheckMonths(event.target.value))}
               data-testid="paycheck-months"
             >
               {payMonthOptions.map((count) => (
@@ -385,13 +290,11 @@ export function PaycheckCounter({
             </div>
           </details>
         </form>
+        <p className={styles.help}>
+          Puoi modificare il lordo o il netto. Se inserisci il netto, stimiamo la RAL più vicina.
+          Se cambi le mensilità, la RAL resta fissa.
+        </p>
       </div>
-      <p className={styles.hint}>
-        Puoi partire dal lordo o dal netto. Il mensile e l’annuo si aggiornano insieme. Se
-        inserisci un netto, la RAL è quella che ci si avvicina di più. Cambiare le mensilità tiene
-        ferma la RAL.
-      </p>
-
       <section className={styles.summary} aria-label="Dettaglio mensile">
         <dl className={`stat-strip ${styles.metrics}`}>
           <div>
@@ -432,7 +335,7 @@ export function PaycheckCounter({
         regions={regions}
         missions={missions}
         selectedRegionCode={region.code}
-        onSelectRegion={onRegionChange}
+        onSelectRegion={setRegionCode}
         taxYear={taxYear}
       />
 
@@ -694,7 +597,7 @@ function PaycheckShareButton({
           <figure className={shareStyles.preview}>
             {/* eslint-disable-next-line @next/next/no-img-element -- share preview from same-origin PNG API */}
             <img
-              src={imagePath}
+              src={open ? imagePath : undefined}
               alt="Anteprima card busta paga Dove Vanno I Nostri Soldi"
               width={1080}
               height={1080}

@@ -393,7 +393,7 @@ function ComparableSearch({ listing }: { listing: MopComparableListing }) {
 
   return (
     <Form
-      action="/opere"
+      action="/opere#browse-title"
       key={JSON.stringify([filters, order])}
       className={`catalog-search ${catalog.form}`}
       role="search"

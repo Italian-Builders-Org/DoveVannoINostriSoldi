@@ -5,16 +5,21 @@
 
 .calculator {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   align-items: start;
-  gap: var(--space-5);
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(32px, 6vw, 96px);
+}
+
+.calculator > form {
+  grid-area: 1 / 2 / 3 / 3;
 }
 
 .controls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-  align-items: end;
+  gap: var(--space-4) var(--space-5);
+  align-items: start;
 }
 
 .advanced {
@@ -32,6 +37,50 @@
 
 .index { margin-top: var(--space-1); }
 .estimate { min-width: 0; }
+
+.headline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.share {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  flex: 0 0 clamp(88px, 11vw, 128px);
+  aspect-ratio: 1;
+  color: var(--color-neutral-700);
+  font-size: var(--text-xs);
+}
+
+.share svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: var(--color-neutral-300);
+  stroke-width: 7;
+}
+
+.share circle + circle { stroke: var(--chart-data-primary); }
+
+.share strong {
+  font-size: clamp(1rem, 1.6vw, 1.375rem);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.help {
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-divider);
+  color: var(--color-neutral-700);
+  font-size: var(--text-md);
+}
 .estimate h2 { margin: 0 0 var(--space-2); }
 
 .hint,
@@ -144,25 +193,56 @@
 
 .field {
   display: grid;
-  gap: 8px;
   min-width: 0;
   font-size: var(--text-md);
   color: var(--color-neutral-700);
 }
 
+.amount {
+  position: relative;
+  min-width: 0;
+}
+
+.amount span {
+  position: absolute;
+  right: var(--space-1);
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-size: var(--text-lg);
+}
+
 .field input,
 .field select {
   width: 100%;
-  max-width: 100%;
   min-width: 0;
   min-height: 44px;
-  padding: 10px 12px;
+  padding: var(--space-2) 0;
   color: var(--color-text);
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-neutral-400);
   font: inherit;
   font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
+}
+
+.field input {
+  padding-right: 24px;
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+
+.field :is(input, select):focus {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  background: var(--color-raised);
+}
+
+.field small {
+  margin-top: var(--space-1);
+  color: var(--color-accent);
+  font-size: var(--text-sm);
 }
 
 .summary {
@@ -181,7 +261,7 @@
 .net {
   display: block;
   font-family: var(--font-heading);
-  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-size: clamp(2.25rem, 10vw, 3.5rem);
   overflow-wrap: anywhere;
   font-weight: 600;
   letter-spacing: -0.045em;
@@ -190,10 +270,14 @@
 }
 
 .annualNet {
-  margin: 6px 0 0;
-  font-size: var(--text-xl);
-  font-weight: 600;
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
+}
+
+.summary > button {
+  justify-self: start;
+  margin-top: 0;
 }
 
 /* Five figures on one row; the shared .stat-strip handles labels, values,
@@ -302,6 +386,10 @@
 
 @media (max-width: 900px) {
   .calculator { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .calculator > form { grid-area: auto; }
+  .help { margin: 0; border: 0; padding: 0; }
+  .regionLine { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .controls { gap: var(--space-3) var(--space-4); }
 }
 
 @media (max-width: 720px) {
@@ -310,11 +398,6 @@
   .chart {
     height: 260px;
   }
-
-  .metrics:global(.stat-strip) {
-    grid-template-columns: 1fr;
-  }
-
 
   .missionHead {
     flex-direction: column;

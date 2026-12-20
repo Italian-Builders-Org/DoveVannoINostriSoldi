@@ -3014,6 +3014,43 @@ try {
   }
 
   for (const width of [390, 1280]) {
+    const label = `Digitazione busta paga ${width}px`;
+    await runScenario(browser, {
+      label, pathname: "/busta-paga", width, themeValidation: true,
+      validate: async (page) => {
+        const annual = '[data-testid="paycheck-annual-gross"]';
+        const monthly = '[data-testid="paycheck-monthly-gross-input"]';
+        const net = '[data-testid="paycheck-monthly-net"]';
+        const initialNet = await page.$eval(net, (el) => el.textContent);
+        for (const [selector, amount] of [[annual, "35000"], [monthly, "2500"]]) {
+          await page.$eval(selector, (el) => { el.focus(); el.select(); });
+          await page.keyboard.press("Backspace");
+          await page.keyboard.type(amount);
+          assert.equal(await page.$eval(selector, (el) => el.value), amount, "Ogni cifra resta nel campo");
+          await page.keyboard.press("Tab");
+          assert.equal(await page.$eval(annual, (el) => el.value), selector === annual ? "35000" : "30000");
+        }
+        assert.equal(await page.$eval(net, (el) => el.textContent), initialNet);
+        await page.$eval(annual, (el) => { el.focus(); el.select(); });
+        await page.keyboard.type("3");
+        assert.equal(await page.$eval(annual, (el) => el.value), "3");
+        assert.equal(await page.$eval(net, (el) => el.textContent), initialNet, "Stima stabile con RAL incompleta");
+        await page.keyboard.press("Escape");
+        assert.equal(await page.$eval(annual, (el) => el.value), "30000");
+        for (const [amount, limit] of [["4999", "5000"], ["500001", "500000"]]) {
+          await page.$eval(annual, (el) => el.select());
+          await page.keyboard.type(amount);
+          assert.equal(await page.$eval(annual, (el) => el.value), amount);
+          await page.keyboard.press("Enter");
+          assert.equal(await page.$eval(annual, (el) => el.value), limit);
+        }
+        assert.equal(await page.$("dialog img[src*='/api/share/busta-paga']"), null);
+      },
+    });
+    completed.push(label);
+  }
+
+  for (const width of [390, 1280]) {
     const label = `Bandi aperti e MePA ${width}px`;
     await runScenario(browser, {
       label, pathname: "/appalti", width, validate: inspectOpenProcurement,

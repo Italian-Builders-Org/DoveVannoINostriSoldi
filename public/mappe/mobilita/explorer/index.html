@@ -2855,8 +2855,30 @@ body { font-family: "Geist", system-ui, -apple-system, sans-serif; }
   .camera-options #reset { grid-column: 1 / -1; }
 }
 @media (max-width: 600px) {
-  .map-context { max-width: calc(100% - 232px); }
-  .camera-panel > summary { padding: 0 9px; }
+  .map-context { max-width: calc(100% - 212px); }
+  .views { padding: 0; }
+  .camera-panel > summary { margin: 0; padding: 0 8px; }
+  .camera-panel > summary svg { display: none; }
+  .top-tools :is(.views button, .camera-panel > summary, #expand) {
+    border: 4px solid transparent;
+    background-clip: padding-box;
+    font-size: 12px;
+  }
+  #expand { margin-left: 2px; }
+  .camera-options {
+    width: min(232px, calc(100vw - 24px));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 14px;
+    padding: 10px 12px 6px;
+    top: calc(100% + 4px);
+  }
+  .camera-options label { position: relative; min-height: 48px; font-size: 12px; }
+  /* Keep a 44px touch area while placing the track below the text. */
+  .camera-options input { position: absolute; top: 7px; }
+  .camera-options #bearing { width: 100%; }
+  .rotation-buttons { grid-area: auto; order: 1; justify-self: stretch; }
+  .camera-options #reset { order: 2; grid-column: auto; }
+  .camera-options button { background: transparent; padding: 0; }
   .camera-tools #center { height: 44px; min-width: 44px; }
   .camera-tools .touch-mode { width: 94px; padding: 2px 6px; line-height: 1.2; }
   .map-foot { gap: 2px 8px; }

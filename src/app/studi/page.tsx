@@ -6,6 +6,8 @@ import { monthlyReports } from "@/lib/monthly-reports";
 import { MONTHLY_REPORT_SERIES, issueMonthLabel } from "@/lib/monthly-reports-contract";
 import stateBudgetReport from "@/lib/reports/state-budget-publication";
 import { PUBLIC_SITE_URL } from "@/lib/site";
+import { Icon, type IconName } from "@/components/icons";
+import { StudyArt, hasStudyArt } from "./study-art";
 import styles from "./studies.module.css";
 
 type Paper = ReturnType<typeof papers.listPublished>[number];
@@ -37,7 +39,26 @@ type Entry = {
   paper?: Paper;
 };
 
-type Theme = { id: string; title: string; lead: string; entries: Entry[] };
+type Theme = { id: string; title: string; lead: string; icon: IconName; entries: Entry[] };
+
+/** A text-free preview: the study map, a small chart or pictogram, or the theme icon. */
+function EntryPreview({ entry, icon }: { entry: Entry; icon: IconName }) {
+  const { id } = entry;
+  return (
+    <span className={styles.media} aria-hidden="true">
+      {id === "comuni-dissesto" ? (
+        // The only captured preview without text: the map of the study.
+        <Image src="/home/studi/comuni-dissesto.webp" width={640} height={400} sizes="(max-width: 600px) 112px, 400px" alt="" />
+      ) : hasStudyArt(id) ? (
+        <StudyArt id={id} />
+      ) : (
+        <span className={styles.placeholder}>
+          <Icon name={icon} size={32} strokeWidth={1.5} />
+        </span>
+      )}
+    </span>
+  );
+}
 
 function paperEntry(paper: Paper, topic: string): Entry {
   const pdfHref = paper.pdfUrl.startsWith(`${PUBLIC_SITE_URL}/`) ? paper.pdfUrl.slice(PUBLIC_SITE_URL.length) : paper.pdfUrl;
@@ -58,9 +79,10 @@ function paperEntry(paper: Paper, topic: string): Entry {
   };
 }
 
-function EntryCard({ entry }: { entry: Entry }) {
+function EntryCard({ entry, icon }: { entry: Entry; icon: IconName }) {
   return (
     <article className={styles.entry} id={entry.id}>
+      <EntryPreview entry={entry} icon={icon} />
       <p className={styles.kicker}>
         <span className={styles.kind}>{entry.kind}</span>
         <span>{entry.topic}</span>
@@ -71,9 +93,6 @@ function EntryCard({ entry }: { entry: Entry }) {
           {entry.title}
         </Link>
       </h3>
-      {entry.id === "comuni-dissesto" && (
-        <Image className={styles.preview} src="/home/studi/comuni-dissesto.webp" width={1280} height={800} alt="" unoptimized />
-      )}
       {entry.meta && <p className={styles.entryMeta}>{entry.meta}</p>}
       {entry.warning && <p className={styles.warning}>{entry.warning}</p>}
       <p className={styles.summary}>{entry.summary}</p>
@@ -119,6 +138,7 @@ export default function StudiesPage() {
   const themes: Theme[] = [
     {
       id: "comuni",
+      icon: "map",
       title: "Comuni e territori",
       lead: "Come stanno i conti dei Comuni, come li controlla la Corte dei conti e quanto spendono per le feste.",
       entries: [
@@ -166,6 +186,7 @@ export default function StudiesPage() {
     },
     {
       id: "conti",
+      icon: "money",
       title: "Conti dello Stato, imprese e sprechi",
       lead: "Spesa dello Stato, aiuti alle imprese e costi evitabili.",
       entries: [
@@ -215,6 +236,7 @@ export default function StudiesPage() {
     },
     {
       id: "fisco",
+      icon: "receipt",
       title: "Fisco e tasse",
       lead: "Quanto rendono e chi pagherebbe imposte nuove o esistenti.",
       entries: [
@@ -252,6 +274,7 @@ export default function StudiesPage() {
     },
     {
       id: "welfare",
+      icon: "society",
       title: "Welfare e scuola",
       lead: "Dove vanno i soldi per famiglie, bambini e studenti.",
       entries: [
@@ -280,6 +303,7 @@ export default function StudiesPage() {
     },
     {
       id: "leggi",
+      icon: "institutions",
       title: "Leggi e istituzioni",
       lead: "Quanto costano e come funzionano leggi, Parlamento e giustizia.",
       entries: [
@@ -332,6 +356,7 @@ export default function StudiesPage() {
   if (otherPapers.length > 0) {
     themes.push({
       id: "altri-paper",
+      icon: "file",
       title: "Altri paper",
       lead: "Paper pubblicati non ancora assegnati a un tema.",
       entries: otherPapers.map((item) => paperEntry(item, "Paper")),
@@ -340,6 +365,7 @@ export default function StudiesPage() {
   themes.push(
     {
       id: "mensili",
+      icon: "calendar",
       title: MONTHLY_REPORT_SERIES.title,
       lead: "Un'edizione al mese sui dati pubblici del periodo.",
       entries: monthly.map((report) => ({
@@ -354,6 +380,7 @@ export default function StudiesPage() {
     },
     {
       id: "cataloghi",
+      icon: "research",
       title: "Cataloghi di ricerca",
       lead: "Temi da approfondire, non risultati accertati.",
       entries: [
@@ -409,7 +436,7 @@ export default function StudiesPage() {
           ) : (
             <div className={styles.grid} data-columns={theme.entries.length % 3 === 1 && theme.entries.length > 1 ? 2 : 3}>
               {theme.entries.map((entry) => (
-                <EntryCard entry={entry} key={entry.id} />
+                <EntryCard entry={entry} icon={theme.icon} key={entry.id} />
               ))}
             </div>
           )}

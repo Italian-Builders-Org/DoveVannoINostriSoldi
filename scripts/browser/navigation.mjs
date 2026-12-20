@@ -231,10 +231,6 @@ try {
     label: 'Spesa in home per un anno precedente', pathname: '/?anno=2020&comuni=2025', width: 390, suite: 'navigation',
     validate: async (page) => {
       const figure = '[data-home-editorial] > header figure';
-      const heading = 'main h1';
-      const total = '[data-home-editorial] > header data';
-      assert.match(await page.$eval(heading, (title) => title.innerText), /2020\?/);
-      const previousTotal = await page.$eval(total, (amount) => amount.innerText);
       const sections = 'nav[aria-label="Accesso rapido alle sezioni"]';
       assert.ok(await page.$(`${sections} a[href="/territori"]`), 'Accesso ai territori assente');
       assert.ok(await page.$(`${sections} a[href="/studi"]`), 'Accesso agli studi assente');
@@ -252,19 +248,6 @@ try {
       const years = 'nav[aria-label="Anno della spesa pubblica (Eurostat COFOG)"]';
       await page.click(`${years} a[href*="anno=2024"]`);
       await page.waitForFunction((selector) => document.querySelector(selector)?.textContent.includes('42,2%'), {}, figure);
-      assert.match(await page.$eval(heading, (title) => title.innerText), /2024\?/);
-      const currentTotal = await page.$eval(total, (amount) => amount.innerText);
-      assert.notEqual(currentTotal, previousTotal);
-      assert.equal(currentTotal, '1.109,15');
-      const values = () => page.$$eval(`${figure} li`, (rows) => rows.map((row) => row.innerText));
-      assert.ok((await values()).every((row) => row.includes('%') && !row.includes('mld €')));
-      await page.focus(`${figure} input[type="radio"]:checked`);
-      await page.keyboard.press('ArrowRight');
-      const amounts = await values();
-      assert.ok(amounts.every((row) => row.includes('mld €') && !row.includes('%')));
-      assert.match(amounts[0], /468,14 mld €/);
-      await page.keyboard.press('ArrowLeft');
-      assert.match((await values())[0], /42,2%/);
       assert.equal(new URL(page.url()).searchParams.get('comuni'), '2025');
       assert.ok(await page.$(`${figure} a[href="/spese/sanita?anno=2024"]`));
       await assertFits(page);

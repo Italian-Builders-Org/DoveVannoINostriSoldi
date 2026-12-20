@@ -521,7 +521,6 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/studi/dvns-law/report", destination: "/studi/dvns-law", permanent: true },
-      { source: "/controlli/corte-dei-conti", destination: "/corte-dei-conti", permanent: true },
       ...["/accedi/:path*", "/dashboard/:path*", "/condividi/:path*"].map((source) => ({
         source,
         destination: "/",

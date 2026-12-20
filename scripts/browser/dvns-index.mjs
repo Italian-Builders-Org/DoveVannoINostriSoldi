@@ -27,8 +27,9 @@ async function assertLayout(page, where) {
         const box = el.getBoundingClientRect();
         if (!box.width || !box.height) return false;
         if (box.right <= window.innerWidth + 1 && box.left >= -1) return false;
-        const clip = el.ownerSVGElement ?? el.parentElement?.closest("[data-home-studies] > div");
-        if (clip && getComputedStyle(clip).overflowX !== "visible") return false;
+        if (el.ownerSVGElement && getComputedStyle(el.ownerSVGElement).overflowX !== "visible") return false;
+        const viewport = el.parentElement?.closest("[data-home-studies] > div > div");
+        if (viewport && getComputedStyle(viewport).overflowX === "auto" && viewport.scrollWidth > viewport.clientWidth) return false;
         const style = getComputedStyle(el);
         return style.visibility !== "hidden" && style.display !== "none";
       }).map((el) => `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)}`).slice(0, 5);

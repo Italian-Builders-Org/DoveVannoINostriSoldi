@@ -201,8 +201,19 @@ try {
           await page.keyboard.press('Enter');
           await page.waitForSelector('#mobile-navigation:modal', { visible: true });
           assert.equal(await page.$eval('#mobile-navigation', (dialog) => dialog.hasAttribute('data-pointer-open')), false, 'Apertura da tastiera con anello visibile');
+          // Force a reopen before the browser delivers the previous close event.
+          await page.$eval('#mobile-navigation', async (dialog) => {
+            const closed = new Promise((resolve) => dialog.addEventListener('close', resolve, { once: true }));
+            dialog.close();
+            dialog.showModal();
+            await closed;
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          });
+          assert.equal(await page.$eval('.mobile-menu-trigger', (trigger) => trigger.ariaExpanded), 'true',
+            'Una chiusura tardiva non annuncia come chiuso il menu già riaperto');
           await page.keyboard.press('Escape');
           await page.waitForSelector('#mobile-navigation', { hidden: true });
+          await page.waitForSelector('.mobile-menu-trigger[aria-expanded="false"]');
         }
         // The envelope keeps its accessible name and touch target even without the text label.
         if (width > 350) {

@@ -370,11 +370,8 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
       </header>
       {pathname === "/" && <QuickSections onOpenAll={openDrawer} />}
       <dialog id="mobile-navigation" className="mobile-navigation" ref={dialogRef} aria-labelledby="mobile-navigation-title"
-        onClose={() => {
-          setDrawerOpen(false);
-          // The trigger is marked in closeDrawer, before close() moves focus:
-          // the close event arrives later and could undo a keypress made since.
-        }}
+        // The previous close event can arrive after the drawer has reopened.
+        onClose={(event) => setDrawerOpen(event.currentTarget.open)}
         onKeyDown={(event) => {
           event.currentTarget.removeAttribute("data-pointer-open");
           if (event.key !== "Tab") return;

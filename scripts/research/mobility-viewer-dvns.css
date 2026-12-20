@@ -44,7 +44,8 @@ body { font-family: "Geist", system-ui, -apple-system, sans-serif; }
 .camera-panel > summary, #expand, .map-context {
   border-radius: 24px !important;
 }
-:is(.segmented, .mode-tabs, .views) button:focus-visible {
+:is(.segmented, .mode-tabs, .views) button:focus-visible,
+.camera-panel > summary:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -4px;
 }
@@ -75,16 +76,20 @@ body { font-family: "Geist", system-ui, -apple-system, sans-serif; }
 .top-tools { gap: 0; align-items: center; filter: drop-shadow(0 2px 4px #182b3a24); }
 .views { padding: 3px; gap: 0; border: 0; background: var(--white); box-shadow: none; border-radius: 25px 0 0 25px !important; }
 .views button, .views button:hover { min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: #3c4c5a; font-size: 13px; font-weight: 600; }
-.views button[aria-pressed="true"], .views button[aria-pressed="true"]:hover { background: var(--ink); color: #ffffff; }
-.camera-panel > summary {
-  height: 50px;
-  gap: 6px;
-  padding: 0 14px 0 10px;
-  font-size: 13px;
-  border: 0;
+.views button[aria-pressed="true"], .views button[aria-pressed="true"]:hover,
+.camera-panel[open] > summary { background: var(--ink); color: #ffffff; }
+.camera-panel {
+  background: var(--white);
   border-radius: 0 25px 25px 0 !important;
 }
-.camera-panel[open] > summary { background: var(--surface); }
+.camera-panel > summary {
+  height: 44px;
+  margin: 3px 3px 3px 0;
+  gap: 6px;
+  padding: 0 12px;
+  font-size: 13px;
+  border: 0;
+}
 .workspace .map-shell.expanded { inset: 0; box-shadow: none; }
 .camera-options {
   display: grid;
@@ -131,7 +136,7 @@ body { font-family: "Geist", system-ui, -apple-system, sans-serif; }
 }
 @media (max-width: 600px) {
   .map-context { max-width: calc(100% - 232px); }
-  .camera-panel > summary { padding: 0 10px 0 6px; }
+  .camera-panel > summary { padding: 0 9px; }
   .camera-tools #center { height: 44px; min-width: 44px; }
   .camera-tools .touch-mode { width: 94px; padding: 2px 6px; line-height: 1.2; }
   .map-foot { gap: 2px 8px; }
@@ -176,6 +181,7 @@ b, strong, button, summary { font-weight: 600; }
 /* Dark: a choice is the site's dark selection (near-white, dark text). The page is
    inverted below, so it is drawn here as black on white before the inversion. */
 html[data-theme="dark"] :is(.segmented, .mode-tabs, .views) button[aria-pressed="true"],
+html[data-theme="dark"] .camera-panel[open] > summary,
 html[data-theme="dark"] .views button[aria-pressed="true"]:hover { background: #000000; color: #f2f2f2; }
 html[data-theme="dark"] {
   color-scheme: dark;

@@ -1,4 +1,4 @@
-/* Questa pagina è a piena larghezza (treemap, pannello piano): intro e riquadri
+/* Questa pagina è a piena larghezza: intro e riquadri
    "notice" seguono la larghezza del contenuto invece di fermarsi a metà riga
    come sulle pagine a colonna singola. */
 .page :global(.page-intro p),
@@ -17,61 +17,6 @@
 
 .breadcrumb a:hover {
   color: var(--color-accent-700);
-}
-
-/* Chiamata all'azione: il compito principale della pagina, subito sotto il titolo. */
-.howto {
-  padding: var(--space-4) var(--space-5);
-  background: var(--color-accent-100);
-  border: 1px solid var(--color-accent-200);
-}
-
-.howtoLead {
-  margin: 0 0 var(--space-3);
-  color: var(--color-accent-800);
-  font-family: var(--font-heading);
-  font-size: var(--text-lg);
-  font-weight: 600;
-  letter-spacing: -.01em;
-}
-
-.howtoSteps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.howtoSteps li {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  color: var(--color-neutral-800);
-  font-size: var(--text-sm);
-  line-height: 1.42;
-}
-
-.howtoSteps li span {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  background: var(--color-accent-600);
-  color: var(--color-raised);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 700px) {
-  .howtoSteps {
-    grid-template-columns: 1fr;
-    gap: var(--space-3);
-  }
 }
 
 .errorState {
@@ -97,9 +42,8 @@
 
 .provenance {
   margin-top: var(--space-8);
-  padding: var(--space-5);
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-neutral-300);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-divider);
 }
 
 .provenance h2 {
@@ -137,7 +81,6 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
   margin-top: var(--space-6);
 }
 
@@ -148,137 +91,209 @@
 }
 
 .pickerHeader {
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-md);
+}
+
+.pickerHeader span {
   color: var(--color-neutral-600);
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
+  font-size: var(--text-xs);
 }
 
-.treemap {
-  position: relative;
-  width: 100%;
-  height: 420px;
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-neutral-100);
+.missionList {
+  display: grid;
+  column-gap: var(--space-8);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.treemapScenario {
-  border: 2px dashed var(--color-accent-500);
+@media (min-width: 960px) {
+  .missionList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.tile {
+.missionRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px 44px;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.missionSelect {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  min-height: 44px;
+  margin-right: var(--space-2);
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  text-align: start;
+  font: inherit;
   cursor: pointer;
-  outline: none;
 }
 
-.tile:hover rect {
-  fill-opacity: .88;
+.missionName {
+  overflow-wrap: anywhere;
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.25;
 }
 
-.tile:focus-visible rect {
-  stroke: var(--color-accent-600);
+.missionSelect[aria-pressed="true"] .missionName,
+.missionSelect:hover .missionName {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+.missionValues {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  color: var(--color-neutral-600);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.missionValues strong {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.mosaic {
+  position: relative;
+  height: clamp(408px, 105vw, 520px);
+  border-radius: var(--radius-action);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Il ritaglio limita anche il tocco al poligono. L'SVG traccia solo le linee
+   comuni alle celle, con spessore costante al variare del formato. */
+.tile,
+.mosaic svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mosaic svg {
+  pointer-events: none;
+  fill: none;
+  stroke: var(--color-bg);
   stroke-width: 3;
 }
 
-.tileFo {
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.tileBox {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  height: 100%;
-  padding: 6px 8px;
-  overflow: hidden;
-}
-
-.tileLabel {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
-  color: var(--color-raised);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  line-height: 1.16;
-}
-
-.tileMeta {
-  flex-shrink: 0;
-  overflow: hidden;
-  color: var(--color-raised);
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* Layer HTML sopra il treemap: ospita i bottoni −/+ fuori dall'SVG, così il
-   rendering è uniforme su ogni tile e il tooltip non li copre più. */
-.tileStepLayer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.tileSteppers {
-  position: absolute;
-  display: flex;
-  gap: 4px;
-  transform: translate(calc(-100% - 6px), calc(-100% - 6px));
-}
-
-.tileStep {
-  pointer-events: auto;
-  width: 44px;
-  height: 44px;
+.tile {
   padding: 0;
-  color: var(--color-text);
-  background: color-mix(in srgb, var(--color-raised) 92%, transparent);
-  background-clip: padding-box;
-  border: 6px solid transparent;
-  border-radius: 50%;
-  font-size: var(--text-lg);
-  font-weight: 600;
-  line-height: 1;
+  border: 0;
+  font: inherit;
+  line-height: 1.2;
+  color: var(--color-raised);
+  background: var(--chart-category-blue);
   cursor: pointer;
 }
 
-.tileStep:hover {
-  background-color: var(--color-raised);
-  color: var(--color-accent-700);
+.tile:nth-child(2) { background: var(--chart-category-teal); }
+.tile:nth-child(3) { background: var(--chart-category-orange); }
+.tile:nth-child(4) { background: color-mix(in srgb, var(--chart-category-purple), var(--chart-category-blue)); }
+.tile:nth-child(5) { background: var(--chart-category-magenta); }
+.tile:nth-child(6) { background: var(--chart-category-green); }
+.tile:nth-child(7) { background: var(--chart-category-amber); }
+.tile:nth-child(8) { background: color-mix(in srgb, var(--chart-category-blue), var(--chart-category-teal)); }
+.tile:nth-child(9) { background: color-mix(in srgb, var(--chart-category-magenta), var(--chart-category-orange)); }
+.tile:nth-child(10) { background: var(--chart-category-purple); }
+.tile[aria-expanded] { background: var(--chart-category-slate); }
+
+.tileLabel {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  pointer-events: none;
 }
 
-.tileScenarioTag {
-  flex-shrink: 0;
-  align-self: flex-start;
+.tileLabel strong {
+  display: block;
   margin-top: 2px;
-  padding: 1px 5px;
-  color: var(--color-accent-900);
-  background: var(--color-accent-100);
-  border: 1px dashed var(--color-accent-600);
-  font-size: var(--text-2xs);
   font-weight: 600;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  white-space: nowrap;
+  font-size: var(--text-sm);
+}
+
+.tile:first-child .tileLabel {
+  font-size: var(--text-lg);
+}
+
+.tile:first-child strong {
+  font-size: var(--text-2xl);
+}
+
+.tile[aria-pressed="true"] .tileLabel span,
+.tile[aria-expanded="true"] .tileLabel span,
+.tile:hover .tileLabel span {
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+
+.tile:focus-visible .tileLabel {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (min-width: 600px) {
+  .tileLabel {
+    font-size: var(--text-md);
+  }
+
+  .tileLabel strong {
+    font-size: var(--text-lg);
+  }
+
+  .tile:first-child .tileLabel {
+    font-size: var(--text-xl);
+  }
+
+  .tile:first-child strong {
+    font-size: var(--text-4xl);
+  }
+}
+
+.missionStep {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-xl);
+  cursor: pointer;
+}
+
+.missionRow:has([aria-pressed="true"]) .missionStep,
+.missionStep:hover {
+  background: var(--action-subtle);
 }
 
 .plan {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--color-accent-100);
-  border: 1px solid var(--color-accent-300);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-divider);
 }
 
 .planHead {
@@ -289,21 +304,8 @@
   gap: var(--space-3);
 }
 
-.planHead > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--color-text);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-}
-
-.planHeadActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+.resetPlan {
+  align-self: flex-start;
 }
 
 .planList {
@@ -316,16 +318,16 @@
 }
 
 .planList li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 8px;
-  padding: 5px 8px;
-  background: var(--color-raised);
-  border: 1px solid var(--color-accent-200);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-2);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--color-divider);
 }
 
 .planJump {
+  min-height: 44px;
+  justify-self: start;
   padding: 0;
   color: var(--color-accent-700);
   background: none;
@@ -339,7 +341,7 @@
 }
 
 .planNums {
-  flex: 0 1 auto;
+  grid-column: 1;
   color: var(--color-neutral-700);
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
@@ -350,13 +352,14 @@
 }
 
 .planRemove {
-  flex-shrink: 0;
-  margin-left: auto;
-  width: 22px;
-  height: 22px;
+  grid-area: 1 / 2 / 3;
+  align-self: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   color: var(--color-neutral-700);
-  background: none;
-  border: 1px solid var(--color-neutral-300);
+  background: var(--action-subtle);
+  border: 0;
   font-size: var(--text-lg);
   line-height: 1;
   cursor: pointer;
@@ -364,7 +367,7 @@
 
 .planRemove:hover {
   color: var(--color-accent-700);
-  border-color: var(--color-accent-600);
+  background: var(--color-accent-100);
 }
 
 .planNet {
@@ -394,7 +397,7 @@
   text-transform: uppercase;
 }
 
-/* Due riquadri: a sinistra le barre aumenti/tagli, a destra il saldo netto. */
+/* Aumenti e tagli a fianco del saldo netto. */
 .saldo {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(190px, 1fr);
@@ -406,9 +409,6 @@
   flex-direction: column;
   justify-content: center;
   gap: 10px;
-  padding: var(--space-4) var(--space-3);
-  background: var(--color-raised);
-  border: 1px solid var(--color-accent-300);
 }
 
 .saldoRow {
@@ -458,15 +458,11 @@
   white-space: nowrap;
 }
 
-/* Il numero che conta: box a sé, bordo accent, cifra grande. */
 .saldoNet {
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 3px;
-  padding: var(--space-3);
-  background: var(--color-raised);
-  border: 2px solid var(--color-accent-500);
 }
 
 .saldoNetLabel {
@@ -508,7 +504,8 @@
   padding: 0;
   color: var(--color-text);
   background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  border: 0;
+  border-radius: var(--radius-action);
   box-shadow: var(--shadow-lg);
 }
 
@@ -532,8 +529,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   padding: 0;
   color: var(--color-neutral-600);
   background: var(--color-raised);
@@ -550,10 +548,6 @@
 
 .shareCard {
   margin: 0;
-  padding: var(--space-5) var(--space-6);
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
-  border-top: 4px solid var(--color-accent-600);
 }
 
 .shareKicker {
@@ -666,11 +660,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 42px;
-  padding: 8px 10px;
+  min-height: 44px;
+  padding: 8px 4px;
   color: var(--color-text);
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-neutral-300);
+  background: transparent;
+  border: 0;
   font: inherit;
   font-size: var(--text-xs);
   font-weight: 600;
@@ -681,137 +675,7 @@
 .shareLinks a:hover,
 .shareLinks button:hover {
   color: var(--color-accent-700);
-  border-color: var(--color-accent-600);
-}
-
-.shareHint {
-  color: var(--color-neutral-600);
-  font-size: var(--text-2xs);
-  line-height: 1.45;
-}
-
-.treemapBadge {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  color: var(--color-accent-900);
-  background: var(--color-accent-100);
-  border: 1px dashed var(--color-accent-600);
-  font-size: var(--text-2xs);
-  line-height: 1.5;
-}
-
-.scenarioSwatch {
-  flex-shrink: 0;
-  align-self: center;
-  width: 14px;
-  height: 14px;
-  border: 1px dashed var(--color-accent-600);
-  background: repeating-linear-gradient(
-    45deg,
-    var(--color-accent-100),
-    var(--color-accent-100) 2px,
-    var(--color-accent-600) 2px,
-    var(--color-accent-600) 4px
-  );
-}
-
-.minorStrip {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
-  gap: var(--space-2);
-  align-items: stretch;
-}
-
-.minorLabel {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: var(--color-neutral-600);
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-}
-
-.minorChip {
-  display: flex;
-  align-items: center;
-  border-bottom: 1px solid var(--color-neutral-300);
-}
-
-.minorChipSelect {
-  display: flex;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  min-height: 44px;
-  padding: 6px 10px;
-  color: var(--color-text);
-  background: none;
-  border: 0;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.minorChip:hover {
-  border-color: var(--color-neutral-500);
-}
-
-.minorChipSelect:hover {
-  background: var(--color-neutral-100);
-}
-
-.minorChipSelect small {
-  color: var(--color-neutral-600);
-  font-size: var(--text-2xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.minorChipSteppers {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.minorChipStep {
-  border-radius: 50%;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  color: var(--color-neutral-700);
-  background: var(--color-neutral-100);
-  border: 0;
-  font-size: var(--text-md);
-  font-weight: 600;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.minorChipStep:hover {
-  color: var(--color-accent-700);
-  background: var(--color-accent-100);
-}
-
-.minorChipActive {
-  border-color: var(--color-accent-600);
-}
-
-.minorChipActive .minorChipSelect {
-  background: var(--color-accent-100);
-}
-
-.minorChipActive .minorChipSelect small {
-  color: var(--color-accent-700);
-}
-
-.minorChipAdjusted {
-  border-style: dashed;
-}
-
-.minorChipAdjusted .minorChipSelect small {
-  color: var(--color-accent-700);
+  text-decoration: underline;
 }
 
 .pickerCaption {
@@ -834,10 +698,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-5);
-  background: var(--color-raised);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-md);
 }
 
 .controlField {
@@ -935,17 +795,14 @@
 
 .missionNote {
   margin-top: var(--space-2);
-  padding: 8px 10px;
   color: var(--color-neutral-700);
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-divider);
   font-size: var(--text-2xs);
   line-height: 1.45;
 }
 
 .slider {
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   accent-color: var(--color-accent);
   cursor: pointer;
 }
@@ -953,9 +810,7 @@
 .figure {
   min-width: 0;
   margin: 0;
-  padding: 22px;
-  border: 1px solid var(--color-divider);
-  background: var(--color-neutral-100);
+  padding-top: var(--space-5);
 }
 
 .figureHeader {
@@ -994,10 +849,6 @@
 .chartBox {
   display: flex;
   min-width: 0;
-  padding: var(--space-4);
-  background: var(--color-raised);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-md);
 }
 
 .chart {
@@ -1094,16 +945,8 @@
 }
 
 @media (max-width: 700px) {
-  .figure {
-    padding: 18px 10px;
-  }
-
   .chart {
     min-height: 260px;
-  }
-
-  .treemap {
-    height: 340px;
   }
 }
 
@@ -1112,61 +955,42 @@
   position: sticky;
   bottom: 0;
   z-index: 20;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-3) var(--space-4);
-  padding: 10px var(--space-4);
-  padding-bottom: max(10px, env(safe-area-inset-bottom));
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
-  box-shadow: var(--shadow-md);
-  transition: transform .22s ease, opacity .22s ease;
-}
-
-/* Grafico + slider a schermo: lì lo stepper duplica lo slider. La barra esce
-   dal flusso (position: absolute) così non lascia spazio vuoto sopra le note. */
-.hudHidden {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  transform: translateY(8px);
-  opacity: 0;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hud {
-    transition: none;
-  }
+  column-gap: var(--space-4);
+  padding-block: max(8px, env(safe-area-inset-bottom));
+  background: var(--color-bg);
+  border-block: 1px solid var(--color-divider);
 }
 
 .hudMission {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  min-width: 0;
-  flex: 1 1 160px;
-}
-
-.hudMissionName {
-  overflow: hidden;
   color: var(--color-text);
   font-weight: 600;
   font-size: var(--text-sm);
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  line-height: var(--text-lg);
+  overflow-wrap: anywhere;
+  transition-property: none;
 }
 
-.hudMission b {
-  flex-shrink: 0;
+.hudMission span {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: var(--text-md);
   font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
+}
+
+/* Riserva la riga della variazione distribuendola sopra e sotto il testo. */
+.hudMission[data-adjusted="false"] {
+  padding-block: calc(var(--text-md) / 2);
 }
 
 .hudStepper {
+  gap: 4px;
   display: flex;
   align-items: stretch;
+  justify-self: end;
 }
 
 .hudStep {
@@ -1175,9 +999,9 @@
   height: 44px;
   padding: 0;
   color: var(--color-text);
-  background: var(--color-neutral-100);
+  background: var(--action-subtle);
   border: 0;
-  font-size: var(--text-xl);
+  font-size: var(--text-md);
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
@@ -1188,22 +1012,10 @@
   background: var(--color-accent-100);
 }
 
-.hudStepValue {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 62px;
-  padding-inline: 8px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  font-size: var(--text-sm);
-}
-
 .hudStatus {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin-inline-start: auto;
 }
 
 .hudStatusLabel {
@@ -1221,37 +1033,24 @@
   letter-spacing: -.02em;
 }
 
-.hudStatusHint {
-  color: var(--color-neutral-600);
-  font-size: var(--text-xs);
-}
-
 .hudShare {
-  flex-shrink: 0;
+  justify-self: end;
+  padding-inline: 0;
 }
 
-@media (max-width: 640px) {
-  .hud {
-    gap: 8px var(--space-3);
-    padding: 8px var(--space-3);
-    padding-bottom: max(8px, env(safe-area-inset-bottom));
-  }
+.hudShare:hover {
+  color: var(--color-accent-700);
+  text-decoration: underline;
+}
 
-  .hudMission {
-    flex: 1 1 52%;
+@media (max-width: 860px) {
+  .hud {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-2);
   }
 
   .hudStatus {
-    flex: 1 1 40%;
-    margin-inline-start: 0;
-    justify-content: flex-end;
-  }
-
-  .hudStepper {
-    flex: 0 0 auto;
-  }
-
-  .hudShare {
-    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0;
   }
 }

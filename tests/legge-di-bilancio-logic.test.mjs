@@ -16,6 +16,27 @@ const SUMMARIES = [
   { mission: "Debito pubblico", latestAmountEur: 400_000_000_000, realDeltaPct: 10 },
 ];
 
+test("each budget cell covers its published share and contains its label", async () => {
+  const { budgetCells } = await import("../src/app/spese/legge-di-bilancio/budget-cells.ts");
+  assert.deepEqual(budgetCells([0, 0]), []);
+  for (const amounts of [[42], [80, 20], [2, 2, 2, 2], [431, 157, 125, 113, 75, 69, 58, 43, 32, 30, 122]]) {
+    const total = amounts.reduce((sum, amount) => sum + amount, 0);
+    const cells = budgetCells(amounts);
+    assert.equal(cells.length, amounts.length);
+    cells.forEach(({ points, x, y }, index) => {
+      let area = 0;
+      points.forEach(([ax, ay], i) => {
+        const [bx, by] = points[(i + 1) % points.length];
+        assert.ok(ax >= 0 && ax <= 100 && ay >= 0 && ay <= 100);
+        const triangle = ((ax - x) * (by - y) - (ay - y) * (bx - x)) / 2;
+        assert.ok(triangle >= 0);
+        area += triangle;
+      });
+      assert.ok(Math.abs(area / 10000 - amounts[index] / total) < 0.0001);
+    });
+  }
+});
+
 test("computePlan sums net, increases and cuts", () => {
   const plan = computePlan(SUMMARIES, {
     "Tutela della salute": 10, // +20 mld

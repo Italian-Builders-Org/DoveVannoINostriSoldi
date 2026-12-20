@@ -2864,28 +2864,28 @@ try {
       pathname: "/spese/legge-di-bilancio",
       width,
       validate: async (page) => {
-        const treemapSelector = '[role="group"][aria-label^="Scegli una missione"]';
-        await page.waitForSelector(`${treemapSelector} g[role="button"]`, { timeout: 15_000 });
-        const treemapState = await page.$eval(treemapSelector, (root) => {
-          const bounds = root.getBoundingClientRect();
-          const tiles = [...root.querySelectorAll('g[role="button"]')];
-          const visibleTiles = tiles.filter((tile) => {
-            const rect = tile.querySelector("rect")?.getBoundingClientRect();
-            return Boolean(rect && rect.width > 1 && rect.height > 1);
-          });
+        const missions = '[role="group"][aria-label^="Scegli una missione"]';
+        const tileSelector = `${missions} button[aria-pressed]`;
+        await page.waitForSelector(tileSelector, { timeout: 15_000 });
+        await page.$eval(tileSelector, (tile) => tile.scrollIntoView({ block: "center", behavior: "instant" }));
+        const tiles = await page.$$eval(tileSelector, (items) => items.map((tile) => {
+          const caption = tile.firstElementChild.getBoundingClientRect();
+          const cx = caption.left + caption.width / 2;
+          const cy = caption.top + caption.height / 2;
+          const inside = (x, y) => tile.contains(document.elementFromPoint(x, y));
           return {
-            height: bounds.height,
-            tiles: tiles.length,
-            visibleTiles: visibleTiles.length,
+            text: tile.innerText,
+            visible: [caption.left, caption.right].every((x) =>
+              [caption.top, caption.bottom].every((y) => inside(x, y))),
+            touch: [[-21, 0], [21, 0], [0, -21], [0, 21]].every(([dx, dy]) => inside(cx + dx, cy + dy)),
           };
-        });
-        assert.ok(treemapState.height >= 300, `${label}: il treemap non riserva spazio`);
-        assert.ok(treemapState.tiles >= 5, `${label}: il treemap non contiene abbastanza missioni`);
-        assert.equal(
-          treemapState.visibleTiles,
-          treemapState.tiles,
-          `${label}: uno o più riquadri del treemap sono vuoti`,
-        );
+        }));
+        assert.ok(tiles.length >= 5, `${label}: mancano le missioni principali`);
+        for (const tile of tiles) {
+          assert.match(tile.text, /\p{L}.*\d+,\d/su);
+          assert.ok(tile.visible, `${label}: testo tagliato per ${tile.text}`);
+          assert.ok(tile.touch, `${label}: tessera troppo piccola per ${tile.text}`);
+        }
 
         const sliderSelector = 'input[type="range"]';
         await page.waitForSelector(sliderSelector, { timeout: 5_000 });
@@ -2894,6 +2894,38 @@ try {
           0,
           `${label}: lo scenario dovrebbe partire da zero`,
         );
+
+        const hud = '[aria-label="Stato della tua manovra"]';
+        const measureBar = () => page.$eval(hud, (bar) => {
+          const bounds = bar.getBoundingClientRect();
+          const text = bar.firstElementChild.getBoundingClientRect();
+          const step = bar.querySelector("button").getBoundingClientRect();
+          const center = bounds.top + bounds.height / 2;
+          return {
+            offset: Math.max(
+              Math.abs(text.top + text.height / 2 - center),
+              Math.abs(step.top + step.height / 2 - center),
+            ),
+            top: step.top,
+            bottomBorder: getComputedStyle(bar).borderBottomWidth,
+          };
+        });
+        await page.focus(`${hud} button[aria-label$="5 punti"][aria-label^="Aumenta"]`);
+        const before = await measureBar();
+        assert.notEqual(before.bottomBorder, "0px", `${label}: manca il divisore sotto i comandi`);
+        assert.ok(before.offset < 1, `${label}: comandi decentrati`);
+        await page.keyboard.press("Enter");
+        await page.waitForFunction((selector) =>
+          document.querySelector(selector).innerText.includes("*") &&
+          document.querySelector('input[type="range"]').value === "5",
+          { timeout: 3_000 }, tileSelector);
+        const after = await measureBar();
+        assert.ok(after.offset < 1, `${label}: comandi decentrati dopo il ritocco`);
+        assert.ok(Math.abs(before.top - after.top) < 1, `${label}: il ritocco sposta i comandi`);
+        await page.focus(`${hud} button[aria-label$="5 punti"][aria-label^="Riduci"]`);
+        await page.keyboard.press("Enter");
+        await page.waitForFunction((selector) => document.querySelector(selector).value === "0",
+          { timeout: 3_000 }, sliderSelector);
 
         // Tastiera: una freccia deve aggiornare davvero il range controllato.
         // Un solo passo copre il contratto accessibile senza accodare cinque
@@ -2906,19 +2938,10 @@ try {
           sliderSelector,
         );
 
-        await page.waitForFunction(
-          () =>
-            [...document.querySelectorAll("button")].some((button) =>
-              (button.textContent ?? "").includes("Condividi la tua finanziaria"),
-            ),
-          { timeout: 5_000 },
-        );
-        await page.evaluate(() => {
-          const button = [...document.querySelectorAll("button")].find((candidate) =>
-            (candidate.textContent ?? "").includes("Condividi la tua finanziaria"),
-          );
-          button?.click();
-        });
+        const shareButton = 'button[aria-label="Condividi la tua finanziaria"]';
+        await page.waitForSelector(shareButton, { visible: true, timeout: 5_000 });
+        await page.focus(shareButton);
+        await page.keyboard.press("Enter");
 
         // Il link deve contenere già il piano appena toccato, non un istante dopo:
         // niente window.location coinvolta, il dialog legge lo stato React corrente.

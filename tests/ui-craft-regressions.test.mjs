@@ -327,8 +327,9 @@ test("panoramica: period selectors end at the card edge and the map box uses pla
 
 test("footer: touch targets reach 44px and social glyphs align with the text edge", async () => {
   const css = await source("../src/app/globals.css");
-  const coarse = css.match(/@media \(pointer: coarse\), \(max-width: 620px\) \{[\s\S]*?\n\}/)[0];
-  assert.match(coarse, /\.footer-actions a::after[^{]*\{[^}]*inset: 0 -9px;/);
+  const targets = css.match(/\.footer-actions a, \.footer-makers a \{[^}]*\}/)[0];
+  assert.match(targets, /min-width: 44px;/);
+  assert.match(targets, /min-height: 44px;/);
   // Social links now start at the left text edge on desktop and mobile.
   assert.match(css, /\.footer-social ul \{[^}]*margin-inline-start: -12\.5px;/);
 });

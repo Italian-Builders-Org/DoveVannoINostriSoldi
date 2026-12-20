@@ -219,7 +219,8 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/controlli/sintesi", label: "Sintesi", group: "Da dove partire" },
       { href: "/controlli/segnalazioni", label: "Segnalazioni da spiegare", group: "Da dove partire" },
       { href: "/controlli/working-set", label: "Casi da verificare", group: "Da dove partire" },
-      { href: "/controlli/corte-dei-conti", label: "Atti della Corte dei conti", group: "Da dove partire" },
+      { href: "/corte-dei-conti", label: "Delibere Corte dei conti", group: "Da dove partire" },
+      { href: "/studi/corte-dei-conti-bilanci-locali", label: "Studio bilanci locali (CDC)", group: "Da dove partire" },
       {
         href: "/appalti",
         label: "Appalti",

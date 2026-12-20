@@ -31,7 +31,7 @@ export default function TransparencyPage() {
           metric: "168 casi",
         },
         {
-          href: "/controlli/corte-dei-conti",
+          href: "/corte-dei-conti",
           title: "Atti della Corte dei conti",
           summary: "Atti e importi citati con il confine esplicito fra oggetto dell’atto e danno.",
           metric: "87 atti",

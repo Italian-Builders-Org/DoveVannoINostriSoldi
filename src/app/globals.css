@@ -1282,20 +1282,7 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 .footer-support-copy { display: grid; gap: 10px; line-height: 1.5; }
 .footer-support-copy strong { font-size: clamp(22px, 2vw, var(--text-4xl)); letter-spacing: -.045em; font-weight: 650; line-height: 1.25; }
 .footer-support-copy > span { font-size: 15px; color: var(--color-neutral-700); }
-.footer-support-label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--color-text); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
-.footer-support-action { gap: 14px; }
-.footer-subscribe { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; width: 100%; }
-.footer-subscribe input {
-  min-width: 0; min-height: 44px; padding-inline: 14px;
-  border: 1px solid var(--color-neutral-300); border-radius: var(--radius-action);
-  background: var(--color-bg); color: var(--color-text); font-size: var(--text-md);
-}
-.footer-subscribe input::placeholder { color: var(--color-neutral-600); }
-.footer-subscribe input:focus-visible, .footer-subscribe button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.footer-subscribe button {
-  min-height: 44px; padding-inline: 18px; border: 0; border-radius: var(--radius-action);
-  background: var(--color-text); color: var(--color-bg); font-weight: 600; cursor: pointer;
-}
+.footer-support-label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
 /* Align the first 19px glyph inside its 44px target with the footer text. */
 .footer-social ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; margin-inline-start: -12.5px; padding: 0; list-style: none; }
 .footer-social .footer-link {
@@ -1413,8 +1400,8 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   .header-search button:hover { color: var(--color-accent-700); }
   .navigation-tools a:hover { background: var(--color-neutral-100); color: var(--color-text); }
   .primary-nav :is(a, button):hover, .sidebar-toolbar .navigation-button:hover { color: var(--color-text); background: var(--color-surface); }
-  .footer-support-label:hover { text-decoration-thickness: 2px; }
-  .footer-subscribe button:hover { background: var(--color-neutral-800); }
+  .footer-support-action:hover { color: var(--color-text); }
+  .footer-support-action:hover .footer-support-label { text-decoration-thickness: 2px; }
   .footer-social .footer-link:hover { color: var(--color-text); background: var(--color-neutral-200); }
   .footer-actions a:hover { color: var(--color-text); }
   .footer-makers a:hover { text-decoration: underline; }

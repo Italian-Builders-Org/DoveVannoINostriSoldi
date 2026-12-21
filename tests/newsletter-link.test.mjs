@@ -31,18 +31,3 @@ test("header, menu and footer all link the newsletter from the shared constant",
     }
   }
 });
-
-test("footer subscribe form posts to the Substack host allowed by the CSP", async () => {
-  const footer = await read("src/components/site-footer.tsx");
-  const config = await read("next.config.ts");
-  const site = await read("src/lib/site.ts");
-  const form = footer.match(/<form className="footer-subscribe"[^>]*>/)?.[0];
-  assert.ok(form, "footer subscribe form missing");
-  assert.match(form, /action=\{`\$\{NEWSLETTER_URL\}api\/v1\/free\?nojs=true`\}/);
-  assert.match(form, /method="post"/);
-  assert.match(form, /target="_blank"/);
-  assert.match(footer, /name="email" type="email" required/);
-  const host = new URL(site.match(/NEWSLETTER_URL = "([^"]+)"/)[1]).origin;
-  const formAction = config.match(/"form-action ([^"]+)"/)[1].split(" ");
-  assert.ok(formAction.includes(host), `form-action must allow ${host}`);
-});

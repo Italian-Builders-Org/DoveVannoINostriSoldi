@@ -17,6 +17,8 @@ Bilanci, pagamenti, appalti, debito, partecipazioni e fonti istituzionali esisto
 - Aprire la fonte ufficiale dietro ogni numero.
 - Capire rapidamente che cosa il dato misura, e che cosa non misura.
 - Fare domande al catalogo dati e al server MCP in sola lettura.
+- Simulare la tua busta paga, il superbollo o una Legge di Bilancio scritta da te.
+- Leggere gli studi su temi singoli, dai bilanci locali controllati dalla Corte dei conti alle luminarie di Natale.
 
 Oggi il portale copre spesa pubblica (Eurostat COFOG), pagamenti comunali, imprese, istruzione, sanità, pensioni, debito, fondi e progetti, **opere pubbliche (previsto vs effettivo)**, enti, appalti ANAC, povertà, segnali da fonti ufficiali e una pagella politico-economica dei governi. Il [registro fonti](https://www.dovevannoinostrisoldi.com/fonti) elenca 60 collegamenti ufficiali. Il [catalogo MCP](https://www.dovevannoinostrisoldi.com/mcp) espone 103 dataset interrogabili in sola lettura. L’[assistente](https://www.dovevannoinostrisoldi.com/assistente) collega la tua AI personale per conversare sui dati verificati del sito e sui documenti che alleghi.
 
@@ -50,9 +52,17 @@ Oggi il portale copre spesa pubblica (Eurostat COFOG), pagamenti comunali, impre
 | --- | --- |
 | ![Spese dello Stato: pagamenti OpenBDAP per funzione e amministrazione](docs/readme/stato.jpg) | ![Povertà: indicatori ISTAT assoluta e relativa](docs/readme/poverta.jpg) |
 
-| Assistente | MCP |
+| Studi | Legge di Bilancio |
 | --- | --- |
-| ![Assistente: chat sui dati verificati del sito](docs/readme/assistente.jpg) | ![Pagina MCP: endpoint pubblico, strumenti list_datasets e query_dataset](docs/readme/mcp.jpg) |
+| ![Studi: archivio per tema, ogni studio con un'anteprima grafica](docs/readme/studi.jpg) | ![Legge di Bilancio: mosaico degli stanziamenti per missione e simulazione della manovra](docs/readme/legge-di-bilancio.jpg) |
+
+| Busta paga | Assistente |
+| --- | --- |
+| ![Busta paga: netto mensile, trattenute e costo azienda per Regione e mensilità](docs/readme/busta-paga.jpg) | ![Assistente: chat sui dati verificati del sito](docs/readme/assistente.jpg) |
+
+| MCP | Comuni in dissesto |
+| --- | --- |
+| ![Pagina MCP: endpoint pubblico, strumenti list_datasets e query_dataset](docs/readme/mcp.jpg) | ![Comuni in dissesto o in riequilibrio: mappa per Regione ed elenco completo](docs/readme/dissesto.jpg) |
 
 ## Cosa trovi sul sito
 
@@ -69,7 +79,7 @@ Oggi il portale copre spesa pubblica (Eurostat COFOG), pagamenti comunali, impre
 | [Opere pubbliche](https://www.dovevannoinostrisoldi.com/opere) | Costo previsto vs effettivo (OpenBDAP MOP), avanzamento e filtri |
 | [Spese dello Stato](https://www.dovevannoinostrisoldi.com/stato) | Pagamenti per funzione e amministrazione (OpenBDAP/RGS) |
 | [Debito pubblico](https://www.dovevannoinostrisoldi.com/debito) | Stock, detentori, scadenze e interessi (Banca d'Italia ed Eurostat) |
-| [Legge di Bilancio](https://www.dovevannoinostrisoldi.com/spese/legge-di-bilancio) | Stanziamenti per missione e riallocazione ipotetica (OpenBDAP, competenza A1) |
+| [Legge di Bilancio](https://www.dovevannoinostrisoldi.com/spese/legge-di-bilancio) | Mosaico degli stanziamenti per missione, in cui l'area di ogni cella segue l'importo, e simulazione della tua manovra (OpenBDAP, competenza A1) |
 | [Istituzioni](https://www.dovevannoinostrisoldi.com/istituzioni) | Parlamento, Palazzo Chigi, pagella dei governi, ministeri e regioni |
 | [Enti e società](https://www.dovevannoinostrisoldi.com/enti) | Indice PA, schede enti, partecipazioni MEF, appalti per ente |
 | [Appalti](https://www.dovevannoinostrisoldi.com/appalti) | Affidamenti, operatori ANAC, TED e confronti verificati |
@@ -78,9 +88,11 @@ Oggi il portale copre spesa pubblica (Eurostat COFOG), pagamenti comunali, impre
 | [Fonti](https://www.dovevannoinostrisoldi.com/fonti) | Stato dei collegamenti, catalogo, copertura e calendario |
 | [MCP](https://www.dovevannoinostrisoldi.com/mcp) | Catalogo e istruzioni per collegare un client AI in sola lettura |
 | [Dati](https://www.dovevannoinostrisoldi.com/dati) | Catalogo integrato (135 dataset) |
+| [Studi](https://www.dovevannoinostrisoldi.com/studi) | Paper e analisi per tema: Comuni, conti dello Stato, fisco, welfare, leggi e istituzioni |
+| [Simulatori](https://www.dovevannoinostrisoldi.com/simulatori) | [Busta paga](https://www.dovevannoinostrisoldi.com/busta-paga), superbollo e Legge di Bilancio |
 | [Report](https://www.dovevannoinostrisoldi.com/report) | Articoli mensili e approfondimenti |
 
-Pagine di dettaglio: [pensioni](https://www.dovevannoinostrisoldi.com/spese/pensioni), [sanità](https://www.dovevannoinostrisoldi.com/spese/sanita), [invalidità civile](https://www.dovevannoinostrisoldi.com/spese/invalidita), [operatori ANAC](https://www.dovevannoinostrisoldi.com/appalti/operatori), [opere pubbliche](https://www.dovevannoinostrisoldi.com/opere), [pagella dei governi](https://www.dovevannoinostrisoldi.com/governi), [confronto Comuni](https://www.dovevannoinostrisoldi.com/territori/confronto), [partecipazioni](https://www.dovevannoinostrisoldi.com/partecipazioni), [studio asili PNRR](https://www.dovevannoinostrisoldi.com/studi/dai-fondi-ai-posti).
+Pagine di dettaglio: [pensioni](https://www.dovevannoinostrisoldi.com/spese/pensioni), [sanità](https://www.dovevannoinostrisoldi.com/spese/sanita), [invalidità civile](https://www.dovevannoinostrisoldi.com/spese/invalidita), [operatori ANAC](https://www.dovevannoinostrisoldi.com/appalti/operatori), [opere pubbliche](https://www.dovevannoinostrisoldi.com/opere), [pagella dei governi](https://www.dovevannoinostrisoldi.com/governi), [confronto Comuni](https://www.dovevannoinostrisoldi.com/territori/confronto), [partecipazioni](https://www.dovevannoinostrisoldi.com/partecipazioni), [studio asili PNRR](https://www.dovevannoinostrisoldi.com/studi/dai-fondi-ai-posti), [bilanci locali e Corte dei conti](https://www.dovevannoinostrisoldi.com/studi/corte-dei-conti-bilanci-locali), [Comuni in dissesto](https://www.dovevannoinostrisoldi.com/comuni/dissesto), [confronta due governi](https://www.dovevannoinostrisoldi.com/governi/confronta), [storico della sanità](https://www.dovevannoinostrisoldi.com/spese/sanita/storico), [incarichi per territorio](https://www.dovevannoinostrisoldi.com/incarichi/territori).
 
 ## Come leggere il progetto
 
@@ -248,8 +260,8 @@ Coda di sviluppo con priorità e issue: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Fondatori
 
-- [@fragiannicola](https://x.com/fragiannicola)
 - [@dom_gag_96](https://x.com/dom_gag_96)
+- [@fragiannicola](https://x.com/fragiannicola)
 
 ## Contributors
 

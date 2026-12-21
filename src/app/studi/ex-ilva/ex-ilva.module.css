@@ -16,7 +16,7 @@
 .note { max-width: 78ch; font-size: var(--text-md); color: var(--color-neutral-600); }
 .callout { max-width: 70ch; margin-top: 2rem; padding: 1.2rem 1.4rem; background: var(--color-surface); }
 .callout h3 { font-size: var(--text-lg); margin: 0; }
-.figure { max-width: 780px; margin: 1.8rem 0 0; padding: 1.4rem; background: var(--color-raised); border: 1px solid var(--color-neutral-300); }
+.figure { max-width: 780px; margin: 1.8rem 0 0; padding-block: 1.4rem; border-top: 1px solid var(--color-divider); }
 .figure figcaption strong { display: block; font-size: var(--text-lg); }
 .figure figcaption > span { font-size: var(--text-sm); color: var(--color-neutral-600); }
 .fullscreenLink { font-weight: 600; color: var(--color-text); }
@@ -97,8 +97,8 @@
 .explorer > * { min-width: 0; }
 .explorer .figure { max-width: none; margin-top: 0; }
 .toggle { display: inline-flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
-.toggle button { min-height: 40px; padding: .4rem .9rem; border: 1px solid var(--color-neutral-400); background: var(--color-raised); color: var(--color-text); font: inherit; font-size: var(--text-md); cursor: pointer; border-radius: 0; }
-.toggle button[aria-pressed="true"] { background: var(--color-selected-bg); color: var(--color-selected-text); border-color: var(--color-selected-bg); }
+.toggle button { min-height: 44px; padding: .4rem .9rem; border: 0; background: var(--action-subtle); color: var(--color-text); font: inherit; font-size: var(--text-md); cursor: pointer; border-radius: var(--radius-action); }
+.toggle button[aria-pressed="true"] { background: var(--color-selected-bg); color: var(--color-selected-text); }
 .toggle button:focus-visible, .levelBar:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
 .chartLegend { list-style: none; padding: 0; margin: .9rem 0 0; display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; font-size: var(--text-sm); color: var(--color-neutral-700); }
 .chartLegend li { display: inline-flex; align-items: center; gap: .4rem; }

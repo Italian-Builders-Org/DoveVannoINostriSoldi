@@ -157,6 +157,13 @@ body { font-family: "Geist", system-ui, -apple-system, sans-serif; }
   .camera-options #reset { order: 2; grid-column: auto; }
   .camera-options button { background: transparent; padding: 0; }
 }
+@media (min-width: 540px) and (max-height: 280px) {
+  .map-shell:not(.expanded) .camera-options {
+    width: 360px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-height: calc(100dvh - 76px);
+  }
+}
 @media (max-width: 600px) {
   .camera-tools {
     gap: 0;

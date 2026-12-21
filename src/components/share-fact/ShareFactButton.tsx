@@ -7,6 +7,7 @@ import {
   type ShareFactCardInput,
 } from "@/lib/share-fact-card";
 import { PUBLIC_SITE_URL } from "@/lib/site";
+import { Icon } from "@/components/icons";
 import styles from "./share-fact.module.css";
 
 type ShareFactButtonProps = ShareFactCardInput & {
@@ -137,7 +138,8 @@ export function ShareFactButton({
 
   return (
     <>
-      <button type="button" className={styles.trigger} onClick={() => setOpen(true)}>
+      <button type="button" className={styles.trigger} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <Icon name="share" />
         {label}
       </button>
 
@@ -157,27 +159,23 @@ export function ShareFactButton({
             aria-label="Chiudi"
             onClick={() => setOpen(false)}
           >
-            ×
+            <Icon name="close" />
           </button>
 
           <h2 id={titleId} className={styles.heading}>
             Condividi questo dato
           </h2>
-          <p className={styles.lead}>
-            Scarica l’immagine quadrata (formato Instagram) e postala tu. Il link alla pagina
-            resta nel testo di accompagnamento.
-          </p>
 
           <figure className={styles.preview}>
             {/* eslint-disable-next-line @next/next/no-img-element -- share preview from same-origin PNG API */}
-            <img src={imagePath} alt="" width={1080} height={1080} />
+            <img src={open ? imagePath : undefined} alt="" width={1080} height={1080} />
           </figure>
 
           <div className={styles.actions}>
-            <button type="button" className={styles.primary} onClick={downloadCard} disabled={busy !== "idle"}>
+            <button type="button" className="btn btn-primary" onClick={downloadCard} disabled={busy !== "idle"}>
               {busy === "download" ? "Preparazione…" : "Scarica immagine"}
             </button>
-            <button type="button" className={styles.secondary} onClick={shareNative} disabled={busy !== "idle"}>
+            <button type="button" className="btn btn-secondary" onClick={shareNative} disabled={busy !== "idle"}>
               {busy === "native" ? "Apertura…" : "Condividi dal telefono"}
             </button>
           </div>

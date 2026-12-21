@@ -1,14 +1,94 @@
-.directory { min-width: 0; }
-.columns { column-count: 4; column-gap: 28px; }
-.group { break-inside: avoid; padding-bottom: 20px; }
-.group summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; border-top: 1px solid var(--color-neutral-300); }
-.group summary::-webkit-details-marker { display: none; }
+.directory { min-width: 0; container-type: inline-size; }
+.columns {
+  --gap: 24px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--gap);
+  align-items: start;
+}
+
+.group { min-width: 0; }
+
+/* Keep links inside their disclosure for keyboard navigation, but use the whole row. */
+.group ul {
+  /* The global reduced-motion duration can animate stale dimensions of a closed list on resize. */
+  transition-property: none;
+  width: 100cqw;
+  margin: 0;
+  margin-inline-start: calc(-1 * var(--column, 0) * (100% + var(--gap)));
+  padding: 4px 0 8px;
+  column-count: 4;
+  column-gap: var(--gap);
+  list-style: none;
+  border-block: 1px solid var(--color-divider);
+}
+.group li { break-inside: avoid; }
+
+@media (width > 1100px) {
+  .group:nth-child(4n + 2) { --column: 1; }
+  .group:nth-child(4n + 3) { --column: 2; }
+  .group:nth-child(4n) { --column: 3; }
+}
+@media (880px < width <= 1100px) {
+  .columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .group:nth-child(3n + 2) { --column: 1; }
+  .group:nth-child(3n) { --column: 2; }
+  .group ul { column-count: 3; }
+}
+@media (width <= 880px) {
+  .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .group ul { column-count: 2; }
+}
+@media (560px < width <= 880px) {
+  .group:nth-child(even) { --column: 1; }
+}
+@media (width <= 560px) {
+  .columns { --gap: 16px; grid-template-columns: 1fr; }
+}
+
+.group summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding-block: 6px;
+  scroll-margin-bottom: 52px;
+}
 .group summary::after { margin-left: auto; color: var(--color-neutral-600); }
-.group h3 { margin: 0; color: var(--color-text); font-size: var(--text-lg); font-weight: 600; }
-.count { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--color-neutral-200); color: var(--color-neutral-700); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
-.group ul { list-style: none; margin: 0; padding: 4px 0 0; }
-.group a { display: inline-flex; align-items: center; min-height: 44px; padding-block: 8px; color: var(--color-neutral-700); font-size: var(--text-md); line-height: 1.5; text-decoration: none; }
-.group a:hover { color: var(--color-accent); text-decoration: underline; text-underline-offset: 4px; }
-@media (max-width: 1100px) { .columns { column-count: 3; } }
-@media (max-width: 900px) { .columns { column-count: 2; } }
-@media (max-width: 760px) { .columns { column-count: 1; } .group { padding-bottom: 0; } .group summary { min-height: 56px; } .group ul { padding-bottom: 16px; } }
+.group h3 { margin: 0; color: inherit; font-size: var(--text-lg); font-weight: 600; }
+.count {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-neutral-200);
+  color: var(--color-neutral-700);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.group a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-block: 4px;
+  color: var(--color-neutral-700);
+  font-size: var(--text-md);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .group:not([open]) summary:hover h3,
+  .group a:hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+.group[open] h3 {
+  text-decoration: underline 2px var(--color-accent);
+  text-underline-offset: 7px;
+}
+.group[open] summary::after { color: var(--color-accent-700); }
+.group summary:focus-visible { outline: none; }
+.group summary:focus-visible .count { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

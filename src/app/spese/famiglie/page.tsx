@@ -180,32 +180,35 @@ export default function FamigliePage() {
               </div>
             ))}
           </div>
-          <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-label="Assegno unico per anno" tabIndex={0}>
-            <table className={`${styles.table} ${styles.ratioTable}`}>
-              <thead>
-                <tr>
-                  <th scope="col">Anno</th>
-                  <th scope="col" className={styles.num}>Nuclei</th>
-                  <th scope="col" className={styles.num}>di cui con figli disabili</th>
-                  <th scope="col" className={styles.num}>Mensilità medie</th>
-                  <th scope="col" className={styles.num}>Erogato</th>
-                  <th scope="col" className={styles.num}>Euro al mese per nucleo</th>
-                </tr>
-              </thead>
-              <tbody>
-                {auuYears.map((row) => (
-                  <tr key={row.year}>
-                    <th scope="row">{row.year}</th>
-                    <td className={styles.num}>{int.format(row.households)}</td>
-                    <td className={styles.num}>{int.format(row.householdsWithDisability)}</td>
-                    <td className={styles.num}>{one.format(row.monthsPerHousehold)}</td>
-                    <td className={styles.num}>{bnMilli(row.amountMilli)}</td>
-                    <td className={styles.num}>{int.format(row.euroPerMonth)}</td>
+          <details className={styles.details}>
+            <summary>Importi e nuclei per anno</summary>
+            <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-label="Assegno unico per anno" tabIndex={0}>
+              <table className={`${styles.table} ${styles.ratioTable}`}>
+                <thead>
+                  <tr>
+                    <th scope="col">Anno</th>
+                    <th scope="col" className={styles.num}>Nuclei</th>
+                    <th scope="col" className={styles.num}>di cui con figli disabili</th>
+                    <th scope="col" className={styles.num}>Mensilità medie</th>
+                    <th scope="col" className={styles.num}>Erogato</th>
+                    <th scope="col" className={styles.num}>Euro al mese per nucleo</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {auuYears.map((row) => (
+                    <tr key={row.year}>
+                      <th scope="row">{row.year}</th>
+                      <td className={styles.num}>{int.format(row.households)}</td>
+                      <td className={styles.num}>{int.format(row.householdsWithDisability)}</td>
+                      <td className={styles.num}>{one.format(row.monthsPerHousehold)}</td>
+                      <td className={styles.num}>{bnMilli(row.amountMilli)}</td>
+                      <td className={styles.num}>{int.format(row.euroPerMonth)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
           <p className={styles.note}>
             Fonte: INPS, open data assegno unico nuclei 2022-2024. Solo assegno a domanda: sono esclusi i nuclei che lo ricevevano con il reddito
             di cittadinanza. L&apos;importo al mese è l&apos;erogato diviso per le mensilità pagate: è l&apos;unico valore confrontabile fra anni
@@ -261,15 +264,15 @@ export default function FamigliePage() {
         <p className={styles.eyebrow}>02 · Famiglie e pensioni in Europa</p>
         <h2 id="europa-title">Per ogni euro alle famiglie, quanti a vecchiaia e superstiti</h2>
         <ul className={styles.verdict}>
-          <li className={styles.yes}>
+          <li>
             <strong>La spesa italiana è più sbilanciata verso gli anziani della media UE.</strong>
             {oldRank === 1 ? "Prima" : `${oldRank}ª`} su 27 per vecchiaia e superstiti, {famRank}ª per famiglie e figli.
           </li>
-          <li className={styles.partly}>
+          <li>
             <strong>Il sostegno alle famiglie non è «quasi inesistente».</strong>
             {bn(h.it.familyMioEur)} di euro nel {YEAR}, in crescita dal {first.year}; ma sotto la media UE in quota di PIL.
           </li>
-          <li className={styles.partly}>
+          <li>
             <strong>Una parte della distanza è età e tasse.</strong>
             Per persona il rapporto scende a {one.format(itHead.ratio)} a 1 ({itHeadRank}ª su 27); al netto delle tasse resta circa il doppio della media UE.
           </li>

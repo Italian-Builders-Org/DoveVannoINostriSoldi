@@ -12,7 +12,7 @@
 .dek { max-width: 68ch; font-size: var(--text-xl); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.6rem; margin-top: 1.7rem; }
 .actions a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
-.actions .primaryAction { background: var(--color-accent-700); color: var(--color-raised); padding: .75rem 1.05rem; text-decoration: none; }
+.actions .primaryAction { border-radius: var(--radius-action); background: var(--color-accent-700); color: var(--color-raised); padding: .75rem 1.05rem; text-decoration: none; }
 .actions .primaryAction:hover { background: var(--color-accent-800); color: var(--color-on-strong); }
 .brief { border-block: 1px solid var(--color-neutral-300); padding: 1.75rem 0; }
 .brief h2 { font-size: var(--text-3xl); margin-top: 0; }
@@ -29,7 +29,7 @@
 .macroIntro { max-width: 38ch; }
 .total { font-size: clamp(2.2rem,4vw,3.4rem); line-height: 1.12; display: block; letter-spacing: -.03em; font-weight: 600; font-variant-numeric: tabular-nums; }
 .total span { display: block; font-size: var(--text-lg); letter-spacing: 0; margin-top: .55rem; }
-.composition { margin: 0; padding: 1.5rem; background: var(--color-raised); border: 1px solid var(--color-neutral-300); }
+.composition { margin: 0; padding-block: 1.5rem; border-top: 1px solid var(--color-divider); }
 .composition figcaption { font-size: var(--text-sm); color: var(--color-neutral-600); margin-bottom: 1rem; }
 .compositionRow { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .4rem .75rem; margin-bottom: .8rem; font-size: var(--text-md); }
 .compositionRow a { text-decoration: none; }
@@ -42,7 +42,7 @@
 .sector > strong { font-size: var(--text-3xl); font-variant-numeric: tabular-nums; font-weight: 600; }
 .sector p { font-size: var(--text-md); }
 .sectorLinks { font-weight: 600; }
-.contents { border: 1px solid var(--color-neutral-300); padding: 1rem 1.4rem; background: var(--color-raised); }
+.contents { border-top: 1px solid var(--color-divider); padding-block: 1rem; }
 .contents ol { columns: 2; gap: 2.5rem; padding-left: 1.5rem; }
 .contents li { break-inside: avoid; padding: .45rem 0; font-size: var(--text-md); }
 .contents a { display: inline-block; padding-block: .2rem; }
@@ -51,7 +51,7 @@
 .caseHeader h3 { font-size: var(--text-2xl); line-height: 1.2; letter-spacing: -.025em; max-width: 40ch; margin: .6rem 0; }
 .caseLayout { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 2.3rem; margin-top: 1.4rem; }
 .lead { font-size: var(--text-xl); font-weight: 600; }
-.caseNumbers { align-self: start; background: var(--color-raised); border: 1px solid var(--color-neutral-300); padding: 1.3rem; }
+.caseNumbers { align-self: start; border-top: 1px solid var(--color-divider); padding-block: 1.3rem; }
 .caseNumbers p { font-size: var(--text-md); }
 .caseNumbers .stat { font-size: clamp(1.7rem,2.6vw,2.3rem); line-height: 1.12; font-weight: 600; letter-spacing: -.025em; font-variant-numeric: tabular-nums; margin-top: 0; }
 .conclusion { border-top: 1px solid var(--color-neutral-400); padding-top: 1rem; margin-block: 1.6rem 1.1rem; }
@@ -82,7 +82,7 @@
 .tableScroll td { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tableScroll thead, .tableScroll tfoot { background: var(--color-surface); }
 .contextCharts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2rem; }
-.contextCharts .figure { padding: 1.5rem; border: 1px solid var(--color-neutral-300); background: var(--color-raised); }
+.contextCharts .figure { padding-block: 1.5rem; border-top: 1px solid var(--color-divider); }
 .glossary { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.3rem 2rem; }
 .glossary dt { font-weight: 600; margin-bottom: .4rem; }
 .glossary dd { margin: 0; font-size: var(--text-md); line-height: 1.6; }
@@ -110,7 +110,7 @@
 .flow strong { font-size: clamp(1.4rem,2.6vw,2.1rem); font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .flow small { font-size: var(--text-xs); white-space: nowrap; }
 .flowArrow { font-size: var(--text-3xl); opacity: .75; }
-.execution, .history { background: var(--color-raised); border: 1px solid var(--color-neutral-300); padding: 1.6rem; margin: 1.8rem 0; }
+.execution, .history { border-top: 1px solid var(--color-divider); padding-block: 1.6rem; margin: 1.8rem 0; }
 .execution figcaption, .history figcaption { display: grid; gap: .35rem; margin-bottom: 1.5rem; }
 .execution figcaption > span, .history figcaption > span { font-size: var(--text-sm); color: var(--color-neutral-600); }
 .executionGrid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem 2rem; }
@@ -130,7 +130,7 @@
 .chapterHeading h2 { max-width: 32ch; margin: .5rem 0; font-size: var(--text-3xl); line-height: 1.2; }
 .chapterHeading > p:last-child { max-width: 75ch; font-size: var(--text-lg); }
 .creditContext { margin-block: 2rem; }
-.creditContext > .figure, #estero > .figure { max-width: 780px; background: var(--color-raised); padding: 1.4rem; border: 1px solid var(--color-neutral-300); }
+.creditContext > .figure, #estero > .figure { max-width: 780px; padding-block: 1.4rem; border-top: 1px solid var(--color-divider); }
 .case { margin-top: 2.4rem; padding-top: 1.3rem; }
 .case[data-kind="stima"] { border-top-color: var(--chart-data-primary); }
 .caseHeader h3 { max-width: 45ch; }
@@ -172,7 +172,7 @@
 .reviewTimeline { list-style: none; padding: 0; margin: 22px 0; }
 .reviewTimeline li { border-left: 2px solid var(--chart-data-primary); padding: 0 0 26px 22px; }
 .reviewTimeline h3 { margin: 7px 0; }
-.reviewResult { margin: 32px 0; padding: 24px; background: var(--color-raised); border: 1px solid var(--color-neutral-300); }
+.reviewResult { margin: 32px 0; padding-block: 24px; border-top: 1px solid var(--color-divider); }
 .reviewResult > h3 { font-size: var(--text-2xl); line-height: 1.3; margin-top: 0; }
 .reviewTracker { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 24px; }
 .reviewStatus { display: block; color: var(--color-neutral-600); font-weight: 400; font-size: var(--text-md); margin-top: 4px; padding-right: 20px; }

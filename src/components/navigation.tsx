@@ -341,7 +341,7 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
             onBlur={(event) => event.currentTarget.removeAttribute("data-pointer-focus")}>
             <Icon name="menu" size={22} />
           </button>
-          <IntentLink href="/" className="brand" aria-label="Dove vanno i nostri soldi, home">
+          <IntentLink href="/" className="brand" aria-label="DVNS, Dove vanno i nostri soldi, home">
             <BrandMark className="brand-mark" size={38} />
             <span className="brand-text"><strong>DVNS</strong></span>
           </IntentLink>
@@ -370,11 +370,8 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
       </header>
       {pathname === "/" && <QuickSections onOpenAll={openDrawer} />}
       <dialog id="mobile-navigation" className="mobile-navigation" ref={dialogRef} aria-labelledby="mobile-navigation-title"
-        onClose={() => {
-          setDrawerOpen(false);
-          // The trigger is marked in closeDrawer, before close() moves focus:
-          // the close event arrives later and could undo a keypress made since.
-        }}
+        // The previous close event can arrive after the drawer has reopened.
+        onClose={(event) => setDrawerOpen(event.currentTarget.open)}
         onKeyDown={(event) => {
           event.currentTarget.removeAttribute("data-pointer-open");
           if (event.key !== "Tab") return;

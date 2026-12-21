@@ -1,3 +1,5 @@
+import { CatalogFilters } from "@/components/catalog-filters";
+import catalog from "@/components/catalog-search.module.css";
 import { publicPageMetadata } from "@/lib/page-metadata";
 import Form from "next/form";
 import Link from "next/link";
@@ -218,8 +220,20 @@ export default async function MunicipalComparisonPage({
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const page = Math.min(requestedPage, pageCount);
   const municipalities = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const differenceLabel = sort === "per-km2" ? "Differenza per km²" : "Differenza per abitante";
   const firstResult = filtered.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const lastResult = Math.min(page * PAGE_SIZE, filtered.length);
+
+  const activeFilters = [region, sort !== "per-abitante", ...Object.values(territorialFilters)].filter(Boolean).length;
+  const showResultsFirst = query !== "" || activeFilters > 0 || page > 1;
+  const quadrants = (
+    <OpenCivitasQuadrants
+      municipalities={openCivitasSnapshot.municipalities}
+      referenceYear={openCivitasSnapshot.referenceYear}
+      source={openCivitasSnapshot.source}
+      territorialScope={openCivitasSnapshot.coverage.territorialScope}
+    />
+  );
 
   return (
     <main className="shell page">
@@ -232,62 +246,19 @@ export default async function MunicipalComparisonPage({
         </p>
       </div>
 
-      <dl className="stat-strip">
-        <div>
-          <dt>Anno dei dati</dt>
-          <dd>{openCivitasSnapshot.referenceYear}</dd>
-          <small className="stat-note">Unica annualità integrata</small>
-        </div>
-        <div>
-          <dt>Comuni coperti</dt>
-          <dd>{integer(openCivitasSnapshot.coverage.municipalities)}</dd>
-          <small className="stat-note">Regioni a statuto ordinario</small>
-        </div>
-        <div>
-          <dt>Regioni coperte</dt>
-          <dd>{integer(openCivitasSnapshot.coverage.regions)}</dd>
-          <small className="stat-note">Su un perimetro di 15 Regioni</small>
-        </div>
-        <div>
-          <dt>Pubblicato</dt>
-          <dd>{longDate(`${openCivitasSnapshot.publishedAt}T00:00:00Z`)}</dd>
-          <small className="stat-note">Data indicata dalla fonte</small>
-        </div>
-      </dl>
-
-      <div className="notice">
-        <strong>Come leggere il confronto</strong>
-        <p>
-          Se la differenza è positiva, la spesa storica supera il fabbisogno standard. Può dipendere
-          da servizi, costi locali o uso delle risorse. Il numero da solo non spiega il perché.
-        </p>
-      </div>
-
-      <OpenCivitasQuadrants
-        municipalities={openCivitasSnapshot.municipalities}
-        referenceYear={openCivitasSnapshot.referenceYear}
-        source={openCivitasSnapshot.source}
-        territorialScope={openCivitasSnapshot.coverage.territorialScope}
-      />
-
-      <section className="panel" aria-labelledby="filters-title">
-        <h2 className="panel-title" id="filters-title">
-          Affina il confronto
-        </h2>
-        <Form action="/territori/confronto" className={styles.filters}>
-          <div className={styles.primaryFilters}>
-            <label>
-            <span>Comune</span>
-            <input
-              className="input"
-              defaultValue={query}
-              maxLength={100}
-              name="comune"
-              placeholder="Per esempio, Bologna"
-              type="search"
-            />
-            </label>
-            <label>
+      <Form
+        action="/territori/confronto"
+        key={JSON.stringify([query, region, sort, territorialFilters])}
+        className={`catalog-search ${catalog.form}`}
+        role="search"
+        aria-label="Affina il confronto"
+      >
+        <label>
+          Cerca un Comune
+          <input type="search" name="comune" defaultValue={query} maxLength={100} placeholder="Per esempio, Bologna" />
+        </label>
+        <CatalogFilters count={activeFilters}>
+          <label>
             <span>Regione</span>
             <select className="input" defaultValue={region} name="regione">
               <option value="">Tutte le Regioni coperte</option>
@@ -297,8 +268,8 @@ export default async function MunicipalComparisonPage({
                 </option>
               ))}
             </select>
-            </label>
-            <label>
+          </label>
+          <label>
             <span>Ordina per</span>
             <select className="input" defaultValue={sort} name="ordine">
               {Object.entries(SORT_OPTIONS).map(([value, option]) => (
@@ -307,28 +278,34 @@ export default async function MunicipalComparisonPage({
                 </option>
               ))}
             </select>
-            </label>
-          </div>
-          <details
-            className={styles.territorialFilters}
-            open={Object.values(territorialFilters).some(Boolean) || undefined}
-          >
-            <summary>Caratteristiche territoriali</summary>
-            <div className={styles.territorialFilterGrid}>
-              <label><span>Superficie</span><select className="input" defaultValue={territorialFilters.superficie} name="superficie"><option value="">Qualsiasi superficie</option><option value="meno-10">Meno di 10 km²</option><option value="10-50">Da 10 a 49,99 km²</option><option value="50-200">Da 50 a 199,99 km²</option><option value="200-500">Da 200 a 499,99 km²</option><option value="oltre-500">500 km² o più</option></select></label>
-              <label><span>Densità</span><select className="input" defaultValue={territorialFilters.densita} name="densita"><option value="">Qualsiasi densità</option><option value="meno-100">Meno di 100 ab./km²</option><option value="100-300">Da 100 a 299,99 ab./km²</option><option value="oltre-300">300 ab./km² o più</option></select></label>
-              <label><span>Altimetria</span><select className="input" defaultValue={territorialFilters.altimetria} name="altimetria"><option value="">Qualsiasi zona</option><option value="1">Montagna interna</option><option value="2">Montagna litoranea</option><option value="3">Collina interna</option><option value="4">Collina litoranea</option><option value="5">Pianura</option></select></label>
-              <label><span>Urbanizzazione</span><select className="input" defaultValue={territorialFilters.urbanizzazione} name="urbanizzazione"><option value="">Qualsiasi grado</option><option value="1">Area densamente popolata</option><option value="2">Densità intermedia</option><option value="3">Area rurale</option></select></label>
-              <label><span>Litoraneità</span><select className="input" defaultValue={territorialFilters.litoraneo} name="litoraneo"><option value="">Tutti</option><option value="si">Comune litoraneo</option><option value="no">Comune non litoraneo</option></select></label>
-              <label><span>Insularità</span><select className="input" defaultValue={territorialFilters.isola} name="isola"><option value="">Tutti</option><option value="si">Comune isolano</option><option value="no">Comune non isolano</option></select></label>
-            </div>
-          </details>
-          <div className={styles.filterActions}>
-            <button className="btn btn-primary" type="submit">Applica</button>
-            <Link className="btn btn-secondary" href="/territori/confronto">Azzera</Link>
-          </div>
-        </Form>
-      </section>
+          </label>
+          <label><span>Superficie</span><select className="input" defaultValue={territorialFilters.superficie} name="superficie"><option value="">Qualsiasi superficie</option><option value="meno-10">Meno di 10 km²</option><option value="10-50">Da 10 a 49,99 km²</option><option value="50-200">Da 50 a 199,99 km²</option><option value="200-500">Da 200 a 499,99 km²</option><option value="oltre-500">500 km² o più</option></select></label>
+          <label><span>Densità</span><select className="input" defaultValue={territorialFilters.densita} name="densita"><option value="">Qualsiasi densità</option><option value="meno-100">Meno di 100 ab./km²</option><option value="100-300">Da 100 a 299,99 ab./km²</option><option value="oltre-300">300 ab./km² o più</option></select></label>
+          <label><span>Altimetria</span><select className="input" defaultValue={territorialFilters.altimetria} name="altimetria"><option value="">Qualsiasi zona</option><option value="1">Montagna interna</option><option value="2">Montagna litoranea</option><option value="3">Collina interna</option><option value="4">Collina litoranea</option><option value="5">Pianura</option></select></label>
+          <label><span>Urbanizzazione</span><select className="input" defaultValue={territorialFilters.urbanizzazione} name="urbanizzazione"><option value="">Qualsiasi grado</option><option value="1">Area densamente popolata</option><option value="2">Densità intermedia</option><option value="3">Area rurale</option></select></label>
+          <label><span>Litoraneità</span><select className="input" defaultValue={territorialFilters.litoraneo} name="litoraneo"><option value="">Tutti</option><option value="si">Comune litoraneo</option><option value="no">Comune non litoraneo</option></select></label>
+          <label><span>Insularità</span><select className="input" defaultValue={territorialFilters.isola} name="isola"><option value="">Tutti</option><option value="si">Comune isolano</option><option value="no">Comune non isolano</option></select></label>
+        </CatalogFilters>
+        {query || activeFilters > 0 ? <Link href="/territori/confronto">Azzera</Link> : null}
+        <button className="btn btn-primary" type="submit">Cerca</button>
+      </Form>
+
+      <p className={styles.coverage}>
+        OpenCivitas {openCivitasSnapshot.referenceYear} · {integer(openCivitasSnapshot.coverage.municipalities)} Comuni
+        in {integer(openCivitasSnapshot.coverage.regions)} Regioni a statuto ordinario
+        <br />
+        Unica annualità integrata · Pubblicato il {longDate(`${openCivitasSnapshot.publishedAt}T00:00:00Z`)}
+      </p>
+
+      <div className="notice">
+        <strong>Come leggere il confronto</strong>
+        <p>
+          Se la differenza è positiva, la spesa storica supera il fabbisogno standard. Può dipendere
+          da servizi, costi locali o uso delle risorse. Il numero da solo non spiega il perché.
+        </p>
+      </div>
+
+      {!showResultsFirst && quadrants}
 
       <section className="panel" aria-labelledby="results-title">
         <div className={styles.resultsHeader}>
@@ -348,31 +325,31 @@ export default async function MunicipalComparisonPage({
         {municipalities.length > 0 ? (
           <div
             aria-describedby="comparison-method results-summary"
-            aria-label="Tabella dei Comuni. Scorri orizzontalmente per vedere tutte le colonne."
+            aria-label="Tabella dei Comuni"
             className={`table-scroll ${styles.tableRegion}`}
             role="region"
             tabIndex={0}
           >
-            <table className={`table ${styles.table}`}>
+            <table role="table" className={`table ${styles.table}`}>
               <caption>
                 Spesa storica, fabbisogno standard e servizi dei Comuni nel
                 2022
               </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Comune</th>
-                  <th className="num" scope="col">Spesa storica</th>
-                  <th className="num" scope="col">Fabbisogno standard</th>
-                  <th className="num" scope="col">Differenza</th>
-                  <th className="num" scope="col">{sort === "per-km2" ? "Differenza per km²" : "Differenza per abitante"}</th>
-                  <th className="num" scope="col">Differenza %</th>
-                  <th className="num" scope="col">Servizi vs Comuni simili</th>
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader" scope="col">Comune</th>
+                  <th className="num" role="columnheader" scope="col">Spesa storica</th>
+                  <th className="num" role="columnheader" scope="col">Fabbisogno standard</th>
+                  <th className="num" role="columnheader" scope="col">Differenza</th>
+                  <th className="num" role="columnheader" scope="col">{differenceLabel}</th>
+                  <th className="num" role="columnheader" scope="col">Differenza %</th>
+                  <th className="num" role="columnheader" scope="col">Servizi vs Comuni simili</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {municipalities.map((municipality) => (
-                  <tr key={municipality.istatCode}>
-                    <th scope="row">
+                  <tr role="row" key={municipality.istatCode}>
+                    <th role="rowheader" scope="row">
                       {municipalityName(municipality.name)}
                       <small>
                         {municipalityName(municipality.province)} ·{" "}
@@ -384,24 +361,30 @@ export default async function MunicipalComparisonPage({
                         </span>
                       ) : null}
                     </th>
-                    <td className="num">
+                    <td role="cell" className="num">
+                      <span className={styles.cellLabel} aria-hidden="true">Spesa storica</span>
                       {exactEuro(municipality.historicalSpendingCents / 100)}
                     </td>
-                    <td className="num">
+                    <td role="cell" className="num">
+                      <span className={styles.cellLabel} aria-hidden="true">Fabbisogno standard</span>
                       {exactEuro(municipality.standardSpendingCents / 100)}
                     </td>
-                    <td className={`num ${styles.difference}`}>
+                    <td role="cell" className={`num ${styles.difference}`}>
+                      <span className={styles.cellLabel} aria-hidden="true">Differenza</span>
                       {signedEuro(municipality.differenceCents)}
                     </td>
-                    <td className="num">
+                    <td role="cell" className="num">
+                      <span className={styles.cellLabel} aria-hidden="true">{differenceLabel}</span>
                       {sort === "per-km2"
                         ? municipality.differencePerSquareKmCents === null ? "Non disponibile" : signedEuro(municipality.differencePerSquareKmCents)
                         : signedEuro(municipality.differencePerCapitaCents)}
                     </td>
-                    <td className="num">
+                    <td role="cell" className="num">
+                      <span className={styles.cellLabel} aria-hidden="true">Differenza %</span>
                       {signedPercent(municipality.differenceBasisPoints)}
                     </td>
-                    <td className="num">
+                    <td role="cell" className="num">
+                      <span className={styles.cellLabel} aria-hidden="true">Servizi vs Comuni simili</span>
                       {municipality.sourceWarnings.length > 0
                         ? "da verificare"
                         : signedPercent(municipality.serviceDifferenceBasisPoints)}
@@ -448,6 +431,8 @@ export default async function MunicipalComparisonPage({
           }}
         />
       </section>
+
+      {showResultsFirst && quadrants}
 
       <section className="panel" aria-labelledby="source-title">
         <h2 className="panel-title" id="source-title">

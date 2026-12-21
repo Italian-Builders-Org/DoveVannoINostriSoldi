@@ -4,15 +4,14 @@
 }
 
 .hero {
-  padding: var(--space-5) 0;
-  border-bottom: 1px solid var(--color-neutral-300);
+  padding: 0;
 }
 
 .hero h1 {
   max-width: 28ch;
   margin: 0 0 12px;
   font-size: var(--text-h1);
-  line-height: 0.98;
+  line-height: 1.08;
   letter-spacing: var(--tracking-tight);
 }
 
@@ -23,19 +22,6 @@
   font-size: var(--text-md);
 }
 
-.crumbs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 14px;
-  font-size: var(--text-sm);
-  color: var(--color-neutral-700);
-}
-
-.crumbs a {
-  color: inherit;
-}
-
 .stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -44,9 +30,8 @@
 }
 
 .stat {
-  padding: var(--space-4);
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-divider);
 }
 
 .stat strong {
@@ -66,42 +51,14 @@
 
 .panel {
   margin: var(--space-5) 0;
-  padding: var(--space-5);
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--color-divider);
 }
 
 .panel h2 {
   margin: 0 0 8px;
   font-size: var(--text-3xl);
   letter-spacing: -0.03em;
-}
-
-.form {
-  display: grid;
-  grid-template-columns: minmax(220px, 2fr) minmax(140px, 1fr) minmax(180px, 1fr) auto;
-  gap: var(--space-3);
-  align-items: end;
-  margin-top: var(--space-4);
-}
-
-.form label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-
-.form input,
-.form select {
-  width: 100%;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--color-neutral-400);
-  background: var(--color-raised);
-  color: inherit;
-  font: inherit;
 }
 
 .list {
@@ -113,9 +70,8 @@
 }
 
 .item {
-  padding: var(--space-4);
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-divider);
 }
 
 .itemTop {
@@ -211,10 +167,4 @@
   padding: var(--space-5);
   border: 1px dashed var(--color-neutral-400);
   color: var(--color-neutral-700);
-}
-
-@media (max-width: 760px) {
-  .form {
-    grid-template-columns: 1fr;
-  }
 }

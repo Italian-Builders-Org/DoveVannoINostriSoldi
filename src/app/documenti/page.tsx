@@ -133,7 +133,7 @@ export default async function DocumentiPage({ searchParams }: { searchParams: Se
               ))}
             </select>
           </label>
-          <button type="submit" className="button">
+          <button type="submit" className="btn btn-primary">
             Filtra
           </button>
         </form>

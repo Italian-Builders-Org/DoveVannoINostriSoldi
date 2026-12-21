@@ -81,6 +81,39 @@ html {
   background: var(--color-bg);
   -webkit-text-size-adjust: 100%;
 }
+
+/* Native scrolling, including system contrast and touch overlay scrollbars. */
+@media (forced-colors: none) {
+  html { scrollbar-color: var(--color-accent) var(--color-bg); }
+
+  @media (pointer: fine) {
+    @supports selector(::-webkit-scrollbar) {
+      /* A non-auto scrollbar-color overrides the WebKit pseudo-elements. */
+      html { scrollbar-color: auto; }
+
+      :is(html, .table-scroll)::-webkit-scrollbar {
+        width: 14px;
+        height: 14px;
+      }
+
+      :is(html, .table-scroll)::-webkit-scrollbar-track,
+      :is(html, .table-scroll)::-webkit-scrollbar-corner {
+        background: var(--color-bg);
+      }
+
+      :is(html, .table-scroll)::-webkit-scrollbar-thumb {
+        background: var(--color-accent);
+        border: 3px solid var(--color-bg);
+        border-radius: var(--radius-action);
+      }
+
+      :is(html, .table-scroll)::-webkit-scrollbar-thumb:hover {
+        background: var(--color-accent-800);
+      }
+    }
+  }
+}
+
 /* Anchors and focused controls stop below the sticky site header (68px).
    Full-screen tools have no site header and size their own bars. */
 html:has(.site-header) { scroll-padding-top: 84px; }
@@ -239,8 +272,8 @@ main.shell {
 }
 .assistant-composer { border-radius: 28px; }
 .header-search input,
-.catalog-search > label input,
-.catalog-search > .btn { border-radius: 24px; }
+.catalog-search > input[type="search"],
+.catalog-search > label input { border-radius: var(--radius-action); }
 .header-search input {
   padding-inline: 44px 16px;
   border: 0;
@@ -1226,93 +1259,104 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 /* ── footer ─────────────────────────────────────────────────────────────── */
 
 .site-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-top: var(--space-8);
-  padding-block: var(--space-6) var(--space-8);
   border-top: 1px solid var(--color-neutral-300);
-  color: var(--color-neutral-700);
-  font-size: var(--text-xs);
+  color: var(--color-text);
+  font-size: var(--text-md);
 }
-.footer-top { display: grid; gap: 16px; }
+.footer-top, .footer-credits {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  column-gap: var(--space-8);
+  align-items: start;
+}
+.footer-top { padding-block: 46px 24px; }
 .footer-support { min-width: 0; }
 .footer-support-action {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px 20px;
-  padding-block: 24px;
-  border-block: 1px solid var(--color-divider);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: 350px;
   color: var(--color-text);
 }
-.footer-support-action > svg {
-  width: 52px;
-  height: 52px;
-  padding: 13px;
-  color: var(--color-announcement-text);
-  background: var(--color-announcement-bg);
-  border-radius: 50%;
-}
-.footer-support-copy { display: grid; gap: 4px; font-size: var(--text-md); line-height: 1.5; }
-.footer-support-copy strong { font-size: var(--text-2xl); font-weight: 600; line-height: 1.25; }
-.footer-support-label { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-lg); font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
-.footer-directory { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.footer-support-copy { display: grid; gap: 10px; line-height: 1.5; }
+.footer-support-copy strong { font-size: clamp(22px, 2vw, var(--text-4xl)); letter-spacing: -.045em; font-weight: 650; line-height: 1.25; }
+.footer-support-copy > span { font-size: 15px; color: var(--color-neutral-700); }
+.footer-support-label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
 /* Align the first 19px glyph inside its 44px target with the footer text. */
 .footer-social ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; margin-inline-start: -12.5px; padding: 0; list-style: none; }
-/* Contacts and social channels share one row; a hairline separates the two groups. */
-.footer-social-divider { align-self: center; width: 1px; height: 20px; margin-inline: 4px; background: var(--color-neutral-300); }
 .footer-social .footer-link {
   display: grid;
   place-items: center;
   width: 44px;
   min-height: 44px;
   border-radius: var(--radius-sm);
-  color: var(--color-neutral-700);
+  color: var(--color-text);
   transition: transform var(--press-duration) var(--ease-out), background-color 140ms ease, color 140ms ease;
 }
-.footer-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 18px; }
-.footer-actions a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: var(--color-neutral-700); }
-.footer-disclaimer {
-  margin: 0;
-  padding-top: 12px;
+.footer-actions {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 6px;
+}
+.footer-actions > div { display: grid; justify-items: start; align-content: start; }
+.footer-actions strong { margin-bottom: 8px; font-size: 15px; font-weight: 600; }
+.footer-actions a, .footer-makers a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--color-neutral-700);
+}
+.footer-credits {
   border-top: 1px solid var(--color-neutral-300);
-  /* The rule spans the footer; the padding keeps the text at 72ch. */
-  padding-right: max(0px, calc(100% - 72ch));
-  color: var(--color-neutral-600);
-  font-size: var(--font-size-caption);
-  line-height: 1.55;
+  padding-block: 14px;
+  color: var(--color-neutral-700);
 }
-.footer-disclaimer a { color: var(--color-neutral-700); text-decoration: underline; text-underline-offset: 0.12em; }
-.footer-credits { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 24px; padding-top: 4px; }
-.footer-makers, .footer-backer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-.footer-makers a, .footer-backer a { display: inline-flex; align-items: center; min-height: 32px; color: var(--color-neutral-700); }
-.footer-backer > span { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; }
-@media (max-width: 900px) {
-  .footer-top { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .footer-directory { flex-direction: column; align-items: flex-start; }
-  .footer-actions { justify-content: flex-start; }
-  .footer-support-action { grid-template-columns: auto minmax(0, 1fr); padding-block: 20px; gap: 12px; }
-  .footer-support-action > svg { width: 40px; height: 40px; padding: 10px; }
-  .footer-support-copy { display: contents; }
-  .footer-support-copy strong { font-size: var(--text-xl); }
-  .footer-support-copy > span, .footer-support-label { grid-column: 1 / -1; }
-  .footer-support-label { font-size: var(--text-md); }
+.footer-makers { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-size: var(--text-sm); }
+.footer-makers a { color: var(--color-text); font-weight: 500; }
+.footer-disclaimer { margin: 0; padding-top: 3px; max-width: 96ch; font-size: var(--font-size-caption); line-height: 1.6; }
+
+/* Two transparent engravings share the site's theme colours. */
+.footer-panorama {
+  display: grid;
+  aspect-ratio: 100 / 37;
+  margin-top: 12px;
+  content-visibility: auto;
 }
-/* Seven service links: a 4+3 grid keeps the rows even instead of leaving
-   one word alone on the second line. */
+.footer-panorama::before, .footer-panorama::after {
+  content: "";
+  grid-area: 1 / 1;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+.footer-panorama::before { background: var(--brand-wordmark); mask-image: url("/footer/dvns.webp"); }
+.footer-panorama::after { background: var(--color-text); mask-image: url("/footer/roma.webp"); }
+@media (max-width: 860px) {
+  .footer-top, .footer-credits { grid-template-columns: minmax(0, 1fr); }
+  .footer-top { padding-block: 24px 14px; }
+  .footer-support-action { max-width: 420px; }
+  .footer-support-copy { gap: 6px; }
+  .footer-support-copy > span { font-size: var(--text-md); }
+  .footer-actions { padding-top: 12px; gap: 4px; }
+  .footer-actions strong { margin-bottom: 4px; font-size: var(--text-md); }
+  .footer-credits { padding-top: 6px; }
+  .footer-makers { column-gap: 6px; font-size: var(--text-xs); }
+}
 @media (max-width: 620px) {
-  .footer-actions { display: grid; grid-template-columns: repeat(4, max-content); justify-content: start; gap: 0 18px; }
+  .footer-panorama::before { mask-image: url("/footer/dvns-mobile.webp"); }
+  .footer-panorama::after { mask-image: url("/footer/roma-mobile.webp"); }
 }
-/* Touch sizing also applies at phone width, so a narrow window, a phone
-   that reports a fine pointer and phone-width screenshots agree. */
+@media (max-width: 380px) {
+  .footer-actions, .footer-actions strong { font-size: var(--text-xs); }
+}
+@media print {
+  .footer-panorama { display: none; }
+}
 @media (pointer: coarse), (max-width: 620px) {
   .desktop-sidebar .nav-item > a, .desktop-sidebar .nav-item-toggle, .desktop-sidebar .nav-submenu a { min-height: 44px; }
-  .footer-makers a, .footer-backer a { min-height: 44px; }
-  /* Short words ("Fonti", 27px) get a 44px-wide target from the gaps between
-     links: the hit area grows into half of each gap, the layout stays put. */
-  .footer-actions a, .footer-makers a, .footer-backer a { position: relative; }
-  .footer-actions a::after { content: ""; position: absolute; inset: 0 -9px; }
 }
 
 /* Hover is a pointer affordance: on touch screens it would stick after a tap. */
@@ -1324,8 +1368,7 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   .footer-support-action:hover .footer-support-label { text-decoration-thickness: 2px; }
   .footer-social .footer-link:hover { color: var(--color-text); background: var(--color-neutral-200); }
   .footer-actions a:hover { color: var(--color-text); }
-  .footer-disclaimer a:hover { color: var(--color-text); }
-  .footer-makers a:hover, .footer-backer a:hover { color: var(--color-text); }
+  .footer-makers a:hover { text-decoration: underline; }
 }
 /* Pressable chrome answers the press itself; reduced motion sets the scale to 1. */
 .footer-social .footer-link:active { transform: scale(var(--press-scale)); }

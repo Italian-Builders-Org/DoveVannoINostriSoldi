@@ -201,8 +201,19 @@ try {
           await page.keyboard.press('Enter');
           await page.waitForSelector('#mobile-navigation:modal', { visible: true });
           assert.equal(await page.$eval('#mobile-navigation', (dialog) => dialog.hasAttribute('data-pointer-open')), false, 'Apertura da tastiera con anello visibile');
+          // Force a reopen before the browser delivers the previous close event.
+          await page.$eval('#mobile-navigation', async (dialog) => {
+            const closed = new Promise((resolve) => dialog.addEventListener('close', resolve, { once: true }));
+            dialog.close();
+            dialog.showModal();
+            await closed;
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          });
+          assert.equal(await page.$eval('.mobile-menu-trigger', (trigger) => trigger.ariaExpanded), 'true',
+            'Una chiusura tardiva non annuncia come chiuso il menu già riaperto');
           await page.keyboard.press('Escape');
           await page.waitForSelector('#mobile-navigation', { hidden: true });
+          await page.waitForSelector('.mobile-menu-trigger[aria-expanded="false"]');
         }
         // The envelope keeps its accessible name and touch target even without the text label.
         if (width > 350) {
@@ -347,10 +358,33 @@ try {
         return newsletter.getBoundingClientRect().top - index.getBoundingClientRect().bottom;
       });
       assert.ok(newsletterGap >= 0 && newsletterGap <= 48, `Distanza indice–newsletter: ${newsletterGap}px`);
+      const categoryColumns = () => page.$$eval('#esplora nav summary', (items) =>
+        items.map((item) => Math.round(item.getBoundingClientRect().left)));
+      const closedColumns = await categoryColumns();
       await groups[0].$eval('summary', (summary) => summary.focus());
       await page.keyboard.press('Enter');
       await page.waitForSelector('#esplora nav details[open] li a', { visible: true });
+      assert.deepEqual(await categoryColumns(), closedColumns, 'Aprire Studi non sposta le categorie in altre colonne');
+      assert.ok(await page.$('#esplora summary:focus-visible'), 'Il focus resta sulla categoria aperta');
+      assert.ok(await groups[0].$eval('summary span', (count) => getComputedStyle(count).outlineStyle !== 'none'),
+        'Il numero della categoria indica il focus da tastiera');
+      const linkColumns = () => page.$$eval('#esplora details[open] a', (links) =>
+        new Set(links.map((link) => Math.round(link.getBoundingClientRect().left))).size);
+      assert.ok(await linkColumns() >= new Set(closedColumns).size, 'Studi usa le colonne disponibili');
+      await groups[1].$eval('summary', (summary) => summary.focus());
+      await page.keyboard.press('Space');
+      await page.waitForSelector('#esplora nav details:nth-child(2)[open] li a', { visible: true });
+      assert.equal((await page.$$('#esplora details[open]')).length, 1, 'Soldi sostituisce Studi');
+      assert.deepEqual(await categoryColumns(), closedColumns, 'Soldi mantiene le categorie nelle loro colonne');
+      assert.ok(await linkColumns() >= new Set(closedColumns).size, 'Soldi usa le colonne disponibili');
       await page.keyboard.press('Enter');
+      assert.equal(await page.$('#esplora details[open]'), null, 'Invio chiude la categoria attiva');
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('Tab');
+      assert.ok(await page.$('#esplora details[open] a:focus'), 'Tab raggiunge i link della categoria');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.$('#esplora details[open]'), null, 'Escape chiude la lista anche da un link');
+      assert.ok(await groups[1].$('summary:focus-visible'), 'Escape riporta il focus su Soldi');
       const directoryHrefs = await page.$$eval('#esplora a', (links) => links.map((link) => link.getAttribute('href')));
       assert.equal(directoryHrefs.length, new Set(directoryHrefs).size, 'Ogni pagina compare una volta sola');
       for (const group of FOOTER_SITEMAP_GROUPS) for (const link of group.links) {
@@ -474,6 +508,25 @@ try {
         await page.waitForSelector(`${root} a[href="/imprese?metric=employees"][aria-current="page"]`);
         await page.keyboard.press('Escape');
       await assertFits(page);
+    },
+  });
+
+  await runScenario(browser, {
+    label: 'Indice dopo rotazione con movimento ridotto', pathname: '/', width: 1440, suite: 'navigation',
+    validate: async (page) => {
+      await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+      await page.click('#esplora details:nth-child(2) summary');
+      await page.setViewport({ ...page.viewport(), width: 390, height: 844 });
+      const fits = await page.$eval('#esplora nav', (nav) => {
+        const groups = nav.querySelectorAll('details');
+        return [...groups].every((group) => {
+          group.open = true;
+          const list = group.querySelector('ul').getBoundingClientRect();
+          const bounds = nav.getBoundingClientRect();
+          return list.left >= bounds.left - 1 && list.right <= bounds.right + 1;
+        });
+      });
+      assert.ok(fits, 'Le liste si adattano subito alla nuova larghezza');
     },
   });
 

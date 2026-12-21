@@ -271,15 +271,27 @@ export default async function ComuniDissestoStudy() {
 
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/studi">Studi</Link> <span aria-hidden="true">/</span> <Link href="/comuni">Comuni</Link> <span aria-hidden="true">/</span> <span>Dissesto e riequilibrio</span>
-      </nav>
-
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>Studio · Finanza dei Comuni · procedure al {date(data.reference.procedureDate)}</p>
+        <p className={styles.eyebrow}><Link href="/studi">Studi</Link> · Corte dei conti · procedure al {date(data.reference.procedureDate)}</p>
         <h1>
           {integer.format(totals.comuni)} Comuni in dissesto o riequilibrio: il {pct(Math.round((southCount / totals.comuni) * 100), 0)} è nel Mezzogiorno
         </h1>
+      </header>
+
+      <section id="cerca" aria-labelledby="cerca-title">
+        <h2 id="cerca-title" className="sr-only">L&apos;elenco completo, Comune per Comune</h2>
+        <OfficialList rows={listRows} regions={listRegions} notNamed={totals.notNamed} />
+        <div className={styles.prose}>
+          <p>
+            Per ogni Comune riportiamo la procedura, l&apos;anno in cui è stata attivata, gli abitanti e la massa passiva come li indica
+            la Corte dei conti. Il nome apre la scheda del Comune nella Mappa dei Comuni, con i suoi conti di cassa.
+          </p>
+        </div>
+      </section>
+
+      <section className={styles.section} id="elenco" aria-labelledby="elenco-title">
+        <p className={styles.eyebrow}>L&apos;elenco ufficiale</p>
+        <h2 id="elenco-title">Dove sono i Comuni in dissesto o in riequilibrio</h2>
         <p className={styles.dek}>
           Secondo la Corte dei conti, al 31 dicembre 2025 erano attive {integer.format(totals.procedures)} procedure di crisi finanziaria in{" "}
           {integer.format(totals.comuni)} Comuni: {integer.format(totals.dissesti)} dissesti, {integer.format(totals.riequilibri)} piani di
@@ -293,11 +305,6 @@ export default async function ComuniDissestoStudy() {
           <div><dt>Massa passiva</dt><dd>{one.format(mass / 1e9)} miliardi</dd><span>indicata per {integer.format(withMass.length)} Comuni</span></div>
           <div><dt>Anticipazioni di tesoreria</dt><dd>{integer.format(summary.withAdvances2025)}</dd><span>Comuni che le hanno incassate nel 2025</span></div>
         </dl>
-      </header>
-
-      <section className={styles.section} id="elenco" aria-labelledby="elenco-title">
-        <p className={styles.eyebrow}>01 · L&apos;elenco ufficiale</p>
-        <h2 id="elenco-title">Dove sono i Comuni in dissesto o in riequilibrio</h2>
         <div className={styles.prose}>
           <p>
             Il <strong>dissesto</strong> è dichiarato da un Comune che non può più garantire le funzioni e i servizi indispensabili o
@@ -322,20 +329,8 @@ export default async function ComuniDissestoStudy() {
         </p>
       </section>
 
-      <section className={styles.section} id="cerca" aria-labelledby="cerca-title">
-        <p className={styles.eyebrow}>02 · Cerca un Comune</p>
-        <h2 id="cerca-title">L&apos;elenco completo, Comune per Comune</h2>
-        <div className={styles.prose}>
-          <p>
-            Per ogni Comune riportiamo la procedura, l&apos;anno in cui è stata attivata, gli abitanti e la massa passiva come li indica
-            la Corte dei conti. Il nome apre la scheda del Comune nella Mappa dei Comuni, con i suoi conti di cassa.
-          </p>
-        </div>
-        <OfficialList rows={listRows} regions={listRegions} notNamed={totals.notNamed} />
-      </section>
-
       <section className={styles.section} id="segnali" aria-labelledby="segnali-title">
-        <p className={styles.eyebrow}>03 · I segnali di cassa</p>
+        <p className={styles.eyebrow}>I segnali di cassa</p>
         <h2 id="segnali-title">Anticipazioni di tesoreria, prestiti, ritardi e investimenti in tutti i Comuni</h2>
         <div className={styles.prose}>
           <p>
@@ -368,7 +363,7 @@ export default async function ComuniDissestoStudy() {
       </section>
 
       <section className={styles.section} id="validazione" aria-labelledby="validazione-title">
-        <p className={styles.eyebrow}>04 · Segnali ed elenco</p>
+        <p className={styles.eyebrow}>Segnali ed elenco</p>
         <h2 id="validazione-title">
           Tra chi usa le anticipazioni, il {pct(advances.withSignalShare)} è in procedura; tra chi non le usa, il {pct(advances.withoutSignalShare)}
         </h2>

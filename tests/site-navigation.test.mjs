@@ -121,7 +121,7 @@ test("supporters page lists the current acknowledgements", async () => {
   assert.match(page, /Mostriamo solo[\s\S]*nomi e messaggi pubblici/);
   assert.match(page, /BUY_ME_A_COFFEE_URL/);
   assert.match(page, /supporter\.href \?/);
-  assert.match(footer, /href="\/supporter"/);
+  assert.match(footer, /href="\/supporter">Chi ci sostiene<\/Link>/);
   assert.doesNotMatch(footer, /BUY_ME_A_COFFEE_URL|buymeacoffee\.com/);
   assert.match(footer, /La newsletter di DVNS/);
   assert.doesNotMatch(footer, /SITE_SUPPORTERS/);
@@ -140,7 +140,6 @@ test("supporters page lists the current acknowledgements", async () => {
   assert.match(globals, /\.footer-support-action \{/);
   assert.match(globals, /\.footer-social ul \{/);
   assert.match(globals, /\.footer-social \.footer-link \{[\s\S]*?min-height:\s*44px/);
-  assert.match(globals, /\.footer-backer \{/);
   // No third-party widget script in the footer (the Buy Me a Coffee host is already excluded above).
   assert.doesNotMatch(footer, /<script\b|next\/script/, "no widget script in the footer");
   assert.match(navigationSource, /href: "\/supporter", label: "Chi ci sostiene"/);
@@ -362,7 +361,7 @@ test("the header shows the DVNS acronym next to a smaller mark at every width", 
   const navigation = await readFile(new URL("../src/components/navigation.tsx", import.meta.url), "utf8");
   // One wordmark: the acronym, while the link keeps the full name for screen readers.
   assert.match(navigation, /<span className="brand-text"><strong>DVNS<\/strong><\/span>/);
-  assert.match(navigation, /aria-label="Dove vanno i nostri soldi, home"/);
+  assert.match(navigation, /aria-label="DVNS, Dove vanno i nostri soldi, home"/);
   assert.doesNotMatch(navigation, /brand-short|<strong>Dove vanno i nostri soldi\?<\/strong>/);
   assert.doesNotMatch(globalsCss, /\.brand-short/);
   assert.match(navigation, /<BrandMark className="brand-mark" size=\{38\} \/>/);

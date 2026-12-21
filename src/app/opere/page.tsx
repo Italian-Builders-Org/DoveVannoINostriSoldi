@@ -1,3 +1,5 @@
+import { CatalogFilters } from "@/components/catalog-filters";
+import catalog from "@/components/catalog-search.module.css";
 import { publicPageMetadata } from "@/lib/page-metadata";
 import Form from "next/form";
 import Link from "next/link";
@@ -206,25 +208,33 @@ export default async function OperePage({
       (work) => work.costs.plannedTotalCents > 0 && work.costs.actualTotalCents > 0,
     ).length ?? 0;
 
+  const showResultsFirst = Boolean(listing && (listing.page > 1 || listing.order !== "deltaAbs" || Object.values(listing.filters).some(Boolean)));
+  const results = listing ? (
+    <section className={styles.browse} aria-labelledby="browse-title">
+      <div className={styles.sectionHeading}>
+        <h2 id="browse-title">Elenco opere confrontabili</h2>
+        <p>
+          {integer(listing.total)} opere nello snapshot
+          {comparableMeta
+            ? ` · acquisito il ${longDate(comparableMeta.observedAt)}`
+            : ""}
+          .
+        </p>
+      </div>
+      <ComparableBrowse listing={listing} />
+    </section>
+  ) : null;
+
   return (
     <main className={`shell page ${styles.page}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/coesione">Fondi e progetti</Link>
-        <span>/</span>
-        <strong>Opere pubbliche</strong>
-      </nav>
-
       <header className={styles.hero}>
         <div>
           <p className={styles.eyebrow}>
-            OpenBDAP · Monitoraggio Opere Pubbliche (spesso chiamato MOP)
+            OpenBDAP · Monitoraggio Opere Pubbliche (MOP)
           </p>
           <h1>Costo previsto e costo effettivo delle opere pubbliche</h1>
           <p>
-            Elenco diretto delle opere confrontabili. Molte sono ancora in corso:
-            in quel caso lo scostamento previsto/effettivo non è un bilancio
-            finale. Non c’è filtro regione: le colonne ufficiali MOP non lo
-            pubblicano.
+            Per le opere in corso lo scostamento è provvisorio. La fonte MOP non indica la regione.
           </p>
         </div>
         <div className={styles.heroActions}>
@@ -239,14 +249,46 @@ export default async function OperePage({
         </div>
       </header>
 
+      {listing && <ComparableSearch listing={listing} />}
+      <details className={catalog.note} open={Boolean(rawCup) || !listing}>
+        <summary id="search-title">Cerca un CUP live su OpenBDAP</summary>
+        <p>Interroga direttamente OpenBDAP anche per i CUP fuori dall’elenco.</p>
+        <Form action="/opere" key={rawCup} className={`catalog-search ${catalog.form}`}>
+          <label>
+            <span>CUP</span>
+            <input
+              name="cup"
+              defaultValue={rawCup ?? ""}
+              placeholder="Es. F81H92000000008"
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </label>
+          <button className="btn btn-secondary" type="submit">
+            Confronta live
+          </button>
+        </Form>
+        {cupError ? (
+          <div className="notice" role="alert">
+            <strong>CUP non accettato</strong>
+            <p>{cupError}</p>
+          </div>
+        ) : null}
+        {cup ? (
+          <p className={styles.bridge}>
+            <Link href="/opere">Torna all’elenco e ai grafici</Link>
+          </p>
+        ) : null}
+      </details>
+
+      {showResultsFirst && results}
+
       {!cup ? (
         <section className={styles.limits} aria-labelledby="limits-title">
           <div className={styles.sectionHeading}>
-            <h2 id="limits-title">Perimetro fact-checked</h2>
+            <h2 id="limits-title">Quali opere sono incluse</h2>
             <p>
-              Pubblichiamo solo il sottoinsieme confrontabile acquisito (previsto
-              e effettivo entrambi &gt; 0). Non inventiamo medie sull’universo
-              nazionale intero.
+              Il confronto riguarda le opere con entrambi i costi maggiori di zero. I valori non rappresentano una media nazionale.
             </p>
           </div>
           <div className={styles.factGrid}>
@@ -257,7 +299,6 @@ export default async function OperePage({
                   ? integer(comparableMeta.coverage.publishedWorks)
                   : "non disponibile"}
               </strong>
-              <small>Solo previsto e effettivo entrambi &gt; 0</small>
             </article>
             <article>
               <span>CUP distinti nella fonte</span>
@@ -299,9 +340,7 @@ export default async function OperePage({
           <div className={styles.sectionHeading}>
             <h2 id="summary-title">Riepilogo dello snapshot</h2>
             <p>
-              Prima i grafici sul sottoinsieme locale, poi l’elenco completo da
-              sfogliare. Un’opera in corso può avere costi effettivi ancora
-              provvisori.
+              I grafici descrivono tutte le opere confrontabili, anche quando filtri l’elenco.
             </p>
           </div>
           <MopBrowseSummaryCharts
@@ -311,69 +350,17 @@ export default async function OperePage({
         </section>
       ) : null}
 
-      {listing && !cup ? (
-        <section className={styles.browse} aria-labelledby="browse-title">
-          <div className={styles.sectionHeading}>
-            <h2 id="browse-title">Elenco opere confrontabili</h2>
-            <p>
-              {integer(listing.total)} opere nello snapshot
-              {comparableMeta
-                ? ` · acquisito il ${longDate(comparableMeta.observedAt)}`
-                : ""}
-              .
-            </p>
-          </div>
-          <ComparableBrowse listing={listing} />
-        </section>
-      ) : null}
+      {!showResultsFirst && results}
 
       {!listing && !cup ? (
         <div className="notice">
           <strong>Elenco offline non disponibile</strong>
           <p>
             Manca lo snapshot confrontabile in questo checkout. Resta la ricerca
-            CUP live sotto.
+            CUP live in alto.
           </p>
         </div>
       ) : null}
-
-      <section className={styles.searchPanel} aria-labelledby="search-title">
-        <div className={styles.searchHeading}>
-          <div>
-            <h2 id="search-title">Cerca un CUP live su OpenBDAP</h2>
-            <p>
-              Interrogazione diretta, anche fuori dallo snapshot. Non sostituisce
-              l’elenco sopra: serve per un CUP specifico.
-            </p>
-          </div>
-        </div>
-        <Form action="/opere" className={styles.form}>
-          <label className={styles.queryField}>
-            <span>CUP</span>
-            <input
-              name="cup"
-              defaultValue={rawCup ?? ""}
-              placeholder="Es. F81H92000000008"
-              autoComplete="off"
-              spellCheck={false}
-            />
-          </label>
-          <button className="btn" type="submit">
-            Confronta live
-          </button>
-        </Form>
-        {cupError ? (
-          <div className="notice">
-            <strong>CUP non accettato</strong>
-            <p>{cupError}</p>
-          </div>
-        ) : null}
-        {cup ? (
-          <p className={styles.bridge}>
-            <Link href="/opere">Torna all’elenco e ai grafici</Link>
-          </p>
-        ) : null}
-      </section>
 
       {cup && !cupError ? (
         <section className={`panel ${styles.result}`} aria-labelledby="result-title">
@@ -400,19 +387,26 @@ export default async function OperePage({
   );
 }
 
-function ComparableBrowse({ listing }: { listing: MopComparableListing }) {
+function ComparableSearch({ listing }: { listing: MopComparableListing }) {
   const { filters, order, meta } = listing;
+  const count = [filters.sector, filters.category, filters.progress, filters.status, order !== "deltaAbs"].filter(Boolean).length;
 
   return (
-    <>
-      <Form action="/opere" className={styles.browseForm}>
-        <label>
-          <span>Filtra elenco</span>
-          <input name="q" defaultValue={filters.q ?? ""} placeholder="CUP, titolo, titolare…" />
-        </label>
+    <Form
+      action="/opere#browse-title"
+      key={JSON.stringify([filters, order])}
+      className={`catalog-search ${catalog.form}`}
+      role="search"
+      aria-label="Filtra elenco"
+    >
+      <label>
+        Cerca tra le opere confrontabili
+        <input type="search" name="q" defaultValue={filters.q ?? ""} placeholder="CUP, titolo, titolare…" />
+      </label>
+      <CatalogFilters count={count}>
         <label>
           <span>Settore</span>
-          <select name="settore" defaultValue={filters.sector ?? ""}>
+          <select className="input" name="settore" defaultValue={filters.sector ?? ""}>
             <option value="">Tutti i settori</option>
             {meta.facets.sectors.map((facet) => (
               <option key={facet.label} value={facet.label}>
@@ -423,7 +417,7 @@ function ComparableBrowse({ listing }: { listing: MopComparableListing }) {
         </label>
         <label>
           <span>Categoria</span>
-          <select name="categoria" defaultValue={filters.category ?? ""}>
+          <select className="input" name="categoria" defaultValue={filters.category ?? ""}>
             <option value="">Tutte le categorie</option>
             {meta.facets.categories.map((facet) => (
               <option key={facet.label} value={facet.label}>
@@ -434,7 +428,7 @@ function ComparableBrowse({ listing }: { listing: MopComparableListing }) {
         </label>
         <label>
           <span>Avanzamento</span>
-          <select name="avanzamento" defaultValue={filters.progress ?? ""}>
+          <select className="input" name="avanzamento" defaultValue={filters.progress ?? ""}>
             <option value="">Tutti</option>
             {(meta.facets.progress ?? []).map((facet) => (
               <option key={facet.label} value={facet.label}>
@@ -445,7 +439,7 @@ function ComparableBrowse({ listing }: { listing: MopComparableListing }) {
         </label>
         <label>
           <span>Stato MOP</span>
-          <select name="stato" defaultValue={filters.status ?? ""}>
+          <select className="input" name="stato" defaultValue={filters.status ?? ""}>
             <option value="">Tutti gli stati</option>
             {meta.facets.statuses.map((facet) => (
               <option key={facet.label} value={facet.label}>
@@ -456,7 +450,7 @@ function ComparableBrowse({ listing }: { listing: MopComparableListing }) {
         </label>
         <label>
           <span>Ordine</span>
-          <select name="ordine" defaultValue={order}>
+          <select className="input" name="ordine" defaultValue={order}>
             {MOP_COMPARABLE_ORDERS.map((value) => (
               <option key={value} value={value}>
                 {orderLabel(value)}
@@ -464,13 +458,18 @@ function ComparableBrowse({ listing }: { listing: MopComparableListing }) {
             ))}
           </select>
         </label>
-        <div className={styles.browseActions}>
-          <button className="btn btn-primary" type="submit">
-            Applica filtri
-          </button>
-        </div>
-      </Form>
+      </CatalogFilters>
+      {filters.q || count > 0 ? <Link href="/opere">Azzera</Link> : null}
+      <button className={`btn btn-primary ${styles.browseActions}`} type="submit">Applica filtri</button>
+    </Form>
+  );
+}
 
+function ComparableBrowse({ listing }: { listing: MopComparableListing }) {
+  const { filters, order, meta } = listing;
+
+  return (
+    <>
       <p className={styles.browseStatus} role="status">
         Pagina {integer(listing.page)} di {integer(listing.pageCount)} ·{" "}
         {integer(listing.works.length)} di {integer(listing.total)} opere · ordine per{" "}

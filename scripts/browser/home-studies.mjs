@@ -57,8 +57,13 @@ export async function inspectHomeStudiesRail(page) {
     return copy.offsetLeft - first.offsetLeft;
   });
   await page.$eval(viewport, (node, x) => { node.scrollLeft = x - 40; }, loopWidth);
-  await new Promise((r) => setTimeout(r, 1500));
-  assert.ok(await scrolled() < loopWidth, 'Alla fine del giro la striscia deve ricominciare');
+  // A slow frame can leave the inert copy under the pointer. Wait for the
+  // actual wrap to the first card before hit-testing the visible strip.
+  await page.waitForFunction(
+    (selector) => document.querySelector(selector).scrollLeft < 40,
+    { timeout: 6_000 },
+    viewport,
+  );
   const gaps = await page.$eval(viewport, (node) => {
     const box = node.getBoundingClientRect();
     const media = node.querySelector('[class*="media"]').getBoundingClientRect();

@@ -164,7 +164,7 @@ export default async function EditorialTopicPage({ topic }: { topic: EditorialTo
           <div>
             <h2 id="anteprima-record">Anteprima dei dati</h2>
           </div>
-          <Link className={styles.action} href="/dati">Tutti i dataset</Link>
+          <Link className="btn btn-ghost link-arrow" href="/dati">Tutti i dataset</Link>
         </div>
 
         {results.map((result, index) => {
@@ -269,7 +269,7 @@ export default async function EditorialTopicPage({ topic }: { topic: EditorialTo
                     Questo dataset non contiene righe pubbliche consultabili.
                   </p>
                 )}
-                <Link className={styles.action} href={`/dati/${result.dataset.id}`}>
+                <Link className="btn btn-ghost link-arrow" href={`/dati/${result.dataset.id}`}>
                   {result.dataset.queryable
                     ? "Consulta i dati"
                     : "Fonte e copertura"}

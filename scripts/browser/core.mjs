@@ -479,6 +479,16 @@ async function assertTableKeyboardScroll(page, label) {
   // Wait for that load here, then keep the native keyboard assertions intact.
   await page.waitForNetworkIdle({ idleTime: 250, timeout: 10_000 });
   await page.waitForSelector(TABLE_REGION, { visible: true });
+  const compact = await page.$eval(TABLE_REGION, (region) => ({
+    fits: region.scrollWidth <= region.clientWidth + 1,
+    headings: [...region.querySelectorAll("thead th")]
+      .filter((cell) => cell.getClientRects().length)
+      .map((cell) => cell.textContent.trim()),
+  }));
+  assert.ok(compact.fits, `${label}: importi fuori dalla vista compatta`);
+  assert.deepEqual(compact.headings, ["Territorio", "Reddito complessivo", "Imposta netta dichiarata"]);
+  await page.focus("#irpef-columns");
+  await page.keyboard.press("Space");
   const tableState = await page.$eval(TABLE_REGION, (region) => ({
     clientWidth: region.clientWidth,
     hasTable: Boolean(region.querySelector("table")),
@@ -876,12 +886,60 @@ try {
   }
 
   for (const width of [390, 768, 1280]) {
+    const label = `Confronto OpenCivitas ${width}px`;
+    await runScenario(browser, {
+      label,
+      pathname: "/territori/confronto?ordine=per-km2",
+      width,
+      validate: async (page) => {
+        const table = 'section[aria-labelledby="results-title"] table';
+        await page.evaluate(() => document.fonts.ready);
+        const rows = await page.$$eval(`${table} tbody tr`, (items) => items.map((row) => ({
+          visible: [...row.cells].every((cell) => cell.getBoundingClientRect().right <= document.documentElement.clientWidth + 1),
+          labels: [...row.querySelectorAll("td span")].filter((span) => span.offsetWidth > 0)
+            .map((span) => span.textContent),
+        })));
+        assert.ok(rows.length > 0 && rows.every((row) => row.visible), `${label}: importi fuori schermo`);
+        if (width === 390) {
+          const headers = await page.$$eval(`${table} thead th`, (items) => items.slice(1).map((cell) => cell.textContent));
+          assert.ok(headers.includes("Differenza per km²"));
+          for (const row of rows) assert.deepEqual(row.labels, headers, `${label}: unità mancanti`);
+        }
+      },
+    });
+    completed.push(label);
+  }
+
+  for (const width of [390, 768, 1280]) {
     const label = `Confronto governi ${width}px`;
     await runScenario(browser, {
       label,
       pathname: "/governi/confronta",
       width,
       validate: async (page) => {
+        await page.evaluate(() => document.fonts.ready);
+        const axes = await page.$$eval('main article svg[role="img"]', (plots) => plots.map((plot) => {
+          const bounds = plot.getBoundingClientRect();
+          const dates = [...plot.querySelectorAll(":scope > text")];
+          return {
+            count: dates.length,
+            clipped: [...plot.querySelectorAll("text")].some((tick) => {
+              const rect = tick.getBoundingClientRect();
+              return rect.left < bounds.left - 1 || rect.right > bounds.right + 1;
+            }),
+            overlap: dates.some((tick, index) => index > 0 &&
+              dates[index - 1].getBoundingClientRect().right >= tick.getBoundingClientRect().left),
+          };
+        }));
+        assert.ok(axes.length > 0, `${label}: grafico assente`);
+        for (const axis of axes) {
+          assert.ok(axis.count >= 2 && !axis.clipped && !axis.overlap, `${label}: assi illeggibili ${JSON.stringify(axis)}`);
+        }
+        const summary = "main article details summary";
+        await page.focus(summary);
+        await page.keyboard.press("Enter");
+        await page.waitForSelector("main article details[open] table", { visible: true });
+        await assertResponsiveShell(page, `${label} con tabella aperta`, width);
         await page.select('select[name="sinistra"]', "prodi-i");
         await page.select('select[name="destra"]', "meloni-i");
         await Promise.all([
@@ -2288,12 +2346,13 @@ try {
       assert.equal(await activeLevel(page), "Comuni");
       const rows = await page.$$("tbody tr");
       assert.equal(rows.length, 1, "Balme deve produrre una sola riga");
+      assertTextMatches(await bodyText(page), /Dati parziali/, "Balme oscurato");
+      await assertTableKeyboardScroll(page, "Balme oscurato");
       const text = await bodyText(page);
       assertTextMatches(text, /\bBalme\b/, "Balme oscurato");
       assertTextMatches(text, /≥/, "Balme oscurato");
       assertTextMatches(text, /1 riga oscurata/, "Balme oscurato");
       assert.ok(await page.$("tbody em"), "Indicatore di oscuramento assente");
-      await assertTableKeyboardScroll(page, "Balme oscurato");
     },
   });
   completed.push("Balme oscurato");
@@ -2399,10 +2458,19 @@ try {
           ["#esplora a[href='/studi']", "Archivio degli studi"],
           [".footer-actions a[href='/privacy']", "Privacy"],
           [".footer-actions a[href='/termini']", "Termini"],
-          [".footer-backer a[href='/supporter']", "Chi ci sostiene"],
+          [".footer-actions a[href='/supporter']", "Chi ci sostiene"],
           [".footer-social a[href='https://www.instagram.com/dovevannoinostrisoldi/']", "Instagram (nuova scheda)"],
           [".footer-social a[href='https://x.com/DVNSoldi']", "X (nuova scheda)"],
         ];
+        const serviceGroups = await page.$$eval(".footer-actions > div", (groups) =>
+          groups.map(group => [...group.querySelectorAll("a")].map(link => link.getBoundingClientRect().toJSON())),
+        );
+        assert.deepEqual(serviceGroups.map(group => group.length), [3, 3, 3], `${label}: tre link per colonna`);
+        for (const group of serviceGroups) {
+          for (const { width, height } of group) {
+            assert.ok(width >= 44 && height >= 44, `${label}: area di tocco ${width} × ${height}`);
+          }
+        }
         for (const [selector, expectedLabel] of requiredFooterLinks) {
           await page.waitForSelector(selector, { visible: true });
           const actualLabel = await page.$eval(selector, (link) => link.getAttribute("aria-label") ?? link.textContent?.trim() ?? "");
@@ -2864,28 +2932,28 @@ try {
       pathname: "/spese/legge-di-bilancio",
       width,
       validate: async (page) => {
-        const treemapSelector = '[role="group"][aria-label^="Scegli una missione"]';
-        await page.waitForSelector(`${treemapSelector} g[role="button"]`, { timeout: 15_000 });
-        const treemapState = await page.$eval(treemapSelector, (root) => {
-          const bounds = root.getBoundingClientRect();
-          const tiles = [...root.querySelectorAll('g[role="button"]')];
-          const visibleTiles = tiles.filter((tile) => {
-            const rect = tile.querySelector("rect")?.getBoundingClientRect();
-            return Boolean(rect && rect.width > 1 && rect.height > 1);
-          });
+        const missions = '[role="group"][aria-label^="Scegli una missione"]';
+        const tileSelector = `${missions} button[aria-pressed]`;
+        await page.waitForSelector(tileSelector, { timeout: 15_000 });
+        await page.$eval(tileSelector, (tile) => tile.scrollIntoView({ block: "center", behavior: "instant" }));
+        const tiles = await page.$$eval(tileSelector, (items) => items.map((tile) => {
+          const caption = tile.firstElementChild.getBoundingClientRect();
+          const cx = caption.left + caption.width / 2;
+          const cy = caption.top + caption.height / 2;
+          const inside = (x, y) => tile.contains(document.elementFromPoint(x, y));
           return {
-            height: bounds.height,
-            tiles: tiles.length,
-            visibleTiles: visibleTiles.length,
+            text: tile.innerText,
+            visible: [caption.left, caption.right].every((x) =>
+              [caption.top, caption.bottom].every((y) => inside(x, y))),
+            touch: [[-21, 0], [21, 0], [0, -21], [0, 21]].every(([dx, dy]) => inside(cx + dx, cy + dy)),
           };
-        });
-        assert.ok(treemapState.height >= 300, `${label}: il treemap non riserva spazio`);
-        assert.ok(treemapState.tiles >= 5, `${label}: il treemap non contiene abbastanza missioni`);
-        assert.equal(
-          treemapState.visibleTiles,
-          treemapState.tiles,
-          `${label}: uno o più riquadri del treemap sono vuoti`,
-        );
+        }));
+        assert.ok(tiles.length >= 5, `${label}: mancano le missioni principali`);
+        for (const tile of tiles) {
+          assert.match(tile.text, /\p{L}.*\d+,\d/su);
+          assert.ok(tile.visible, `${label}: testo tagliato per ${tile.text}`);
+          assert.ok(tile.touch, `${label}: tessera troppo piccola per ${tile.text}`);
+        }
 
         const sliderSelector = 'input[type="range"]';
         await page.waitForSelector(sliderSelector, { timeout: 5_000 });
@@ -2894,6 +2962,38 @@ try {
           0,
           `${label}: lo scenario dovrebbe partire da zero`,
         );
+
+        const hud = '[aria-label="Stato della tua manovra"]';
+        const measureBar = () => page.$eval(hud, (bar) => {
+          const bounds = bar.getBoundingClientRect();
+          const text = bar.firstElementChild.getBoundingClientRect();
+          const step = bar.querySelector("button").getBoundingClientRect();
+          const center = bounds.top + bounds.height / 2;
+          return {
+            offset: Math.max(
+              Math.abs(text.top + text.height / 2 - center),
+              Math.abs(step.top + step.height / 2 - center),
+            ),
+            top: step.top,
+            bottomBorder: getComputedStyle(bar).borderBottomWidth,
+          };
+        });
+        await page.focus(`${hud} button[aria-label$="5 punti"][aria-label^="Aumenta"]`);
+        const before = await measureBar();
+        assert.notEqual(before.bottomBorder, "0px", `${label}: manca il divisore sotto i comandi`);
+        assert.ok(before.offset < 1, `${label}: comandi decentrati`);
+        await page.keyboard.press("Enter");
+        await page.waitForFunction((selector) =>
+          document.querySelector(selector).innerText.includes("*") &&
+          document.querySelector('input[type="range"]').value === "5",
+          { timeout: 3_000 }, tileSelector);
+        const after = await measureBar();
+        assert.ok(after.offset < 1, `${label}: comandi decentrati dopo il ritocco`);
+        assert.ok(Math.abs(before.top - after.top) < 1, `${label}: il ritocco sposta i comandi`);
+        await page.focus(`${hud} button[aria-label$="5 punti"][aria-label^="Riduci"]`);
+        await page.keyboard.press("Enter");
+        await page.waitForFunction((selector) => document.querySelector(selector).value === "0",
+          { timeout: 3_000 }, sliderSelector);
 
         // Tastiera: una freccia deve aggiornare davvero il range controllato.
         // Un solo passo copre il contratto accessibile senza accodare cinque
@@ -2906,19 +3006,10 @@ try {
           sliderSelector,
         );
 
-        await page.waitForFunction(
-          () =>
-            [...document.querySelectorAll("button")].some((button) =>
-              (button.textContent ?? "").includes("Condividi la tua finanziaria"),
-            ),
-          { timeout: 5_000 },
-        );
-        await page.evaluate(() => {
-          const button = [...document.querySelectorAll("button")].find((candidate) =>
-            (candidate.textContent ?? "").includes("Condividi la tua finanziaria"),
-          );
-          button?.click();
-        });
+        const shareButton = 'button[aria-label="Condividi la tua finanziaria"]';
+        await page.waitForSelector(shareButton, { visible: true, timeout: 5_000 });
+        await page.focus(shareButton);
+        await page.keyboard.press("Enter");
 
         // Il link deve contenere già il piano appena toccato, non un istante dopo:
         // niente window.location coinvolta, il dialog legge lo stato React corrente.
@@ -3009,6 +3100,52 @@ try {
     const label = `Avvisi TED ${width}px`;
     await runScenario(browser, {
       label, pathname: "/appalti", width, validate: inspectTedNotices,
+    });
+    completed.push(label);
+  }
+
+  for (const width of [390, 1280]) {
+    const label = `Digitazione busta paga ${width}px`;
+    await runScenario(browser, {
+      label, pathname: "/busta-paga", width, themeValidation: true,
+      validate: async (page) => {
+        const annual = '[data-testid="paycheck-annual-gross"]';
+        const monthly = '[data-testid="paycheck-monthly-gross-input"]';
+        const net = '[data-testid="paycheck-monthly-net"]';
+        const initialNet = await page.$eval(net, (el) => el.textContent);
+        for (const [selector, amount] of [[annual, "35000"], [monthly, "2500"]]) {
+          await page.$eval(selector, (el) => { el.focus(); el.select(); });
+          await page.keyboard.press("Backspace");
+          await page.keyboard.type(amount);
+          assert.equal(await page.$eval(selector, (el) => el.value), amount, "Ogni cifra resta nel campo");
+          await page.keyboard.press("Tab");
+          assert.equal(await page.$eval(annual, (el) => el.value), selector === annual ? "35000" : "30000");
+        }
+        assert.equal(await page.$eval(net, (el) => el.textContent), initialNet);
+        await page.$eval(annual, (el) => { el.focus(); el.select(); });
+        await page.keyboard.type("3");
+        assert.equal(await page.$eval(annual, (el) => el.value), "3");
+        assert.equal(await page.$eval(net, (el) => el.textContent), initialNet, "Stima stabile con RAL incompleta");
+        await page.keyboard.press("Escape");
+        assert.equal(await page.$eval(annual, (el) => el.value), "30000");
+        for (const [amount, limit] of [["4999", "5000"], ["500001", "500000"]]) {
+          await page.$eval(annual, (el) => el.select());
+          await page.keyboard.type(amount);
+          assert.equal(await page.$eval(annual, (el) => el.value), amount);
+          await page.keyboard.press("Enter");
+          assert.equal(await page.$eval(annual, (el) => el.value), limit);
+        }
+        for (const count of ["12", "13", "14"]) {
+          await page.select('[data-testid="paycheck-months"]', count);
+          for (const [amount, limit] of [["1", "5000"], ["90000", "500000"]]) {
+            await page.$eval(monthly, (el) => { el.focus(); el.select(); });
+            await page.keyboard.type(amount);
+            await page.keyboard.press("Tab");
+            assert.equal(await page.$eval(annual, (el) => el.value), limit, `Limite annuo su ${count} mensilità`);
+          }
+        }
+        assert.equal(await page.$("dialog img[src*='/api/share/busta-paga']"), null);
+      },
     });
     completed.push(label);
   }

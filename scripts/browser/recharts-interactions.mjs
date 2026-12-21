@@ -12,7 +12,9 @@ export const RECHARTS_ROUTES = [
   ["/debito", 1], ["/spese/sanita/storico", 2], ["/coesione", 1],
   ["/istruzione", 1], ["/studi/2026-08", 2], ["/dati/vincitori", 1],
   ["/spese/sanita", 1], ["/palazzo-chigi", 1], ["/ministeri", 1],
-  ["/regioni", 1], ["/spese/legge-di-bilancio", 2],
+  ["/regioni", 1],
+  // Only the history chart uses Recharts. Core checks the interactive HTML treemap.
+  ["/spese/legge-di-bilancio", 1],
 ];
 
 export async function inspectRecharts(page, minimumCharts, { pathname = null } = {}) {

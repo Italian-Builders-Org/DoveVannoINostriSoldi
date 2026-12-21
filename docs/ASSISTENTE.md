@@ -297,7 +297,7 @@ simulati. `test:browser:assistant` verifica interazioni, rete simulata e screens
 rimborso. `test:browser:voice` verifica l’API vocale simulata, senza
 registrare un microfono fisico. `test:browser:attachments` legge i file sintetici di `tests/fixtures/assistant/`, verifica anteprime, limiti, contesto e layout alle stesse larghezze. Tutte e tre le suite fanno parte dei gate di produzione.
 
-`npm run assistant:eval` (`scripts/assistant/eval-live.mjs`) pone 15 domande reali e varie
+`npm run assistant:eval` (`scripts/assistant/eval-live.mjs`) pone 21 domande reali e varie
 (Comuni, singolo Comune, sanità, IRPEF, PNRR, appalti, Stato, confronto tra anni, fuori ambito,
 progetto, riferimento senza contesto, inglese, prompt injection) al modello gratuito con la
 stessa riserva della produzione, e controlla che ogni importo citato sia riconducibile

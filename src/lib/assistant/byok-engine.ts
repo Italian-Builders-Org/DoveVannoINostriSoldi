@@ -30,6 +30,12 @@ const PLAN = z.object({
 
 /** The dataset that carries the national population the site uses as denominator. */
 const POPULATION_QUERY: DatasetQuery = { dataset: "siope_comuni" };
+/** Filters that leave an amount national. Any other one may narrow it to a place or an entity, and then the
+ * national population is the wrong denominator: an unknown filter counts as narrowing. */
+const NATIONAL_FILTERS = new Set(["dataset", "year", "month", "limit", "offset", "measure", "table", "cofog"]);
+function isNationalQuery(query: DatasetQuery): boolean {
+  return Object.entries(query).every(([key, value]) => value === undefined || NATIONAL_FILTERS.has(key) || ((key === "country" || key === "territory") && value === "IT"));
+}
 
 // Full catalog coverage, compact metadata only: no source bodies or repeated caveats.
 // New registered datasets enter this list automatically with their existing adapter contract.
@@ -231,7 +237,7 @@ needsReasoning è true solo per calcoli a più passaggi o incongruenze da spiega
 Usa solo i filtri del dataset: massimo 5 righe, nessun cursore, offset massimo 100.
 Singolo Comune: siope_comuni (incassi: siope_entrate_comuni) con query nome o code. Singola ASL, Provincia, Regione o Città metropolitana: siope_asl, siope_province, siope_regioni o siope_citta_metropolitane con query o code; il totale annuo è in entityTotals.
 Per contribuenti, reddito complessivo e totali IRPEF territoriali usa mef_irpef_comunale, detail: "summary", level coerente e filtro region, province o code. mef_irpef_dettaglio serve agli incroci per classi di reddito, età o sesso e non offre un filtro per una specifica regione: le prime righe non rappresentano un totale territoriale.
-needsPopulation è true se la domanda chiede quanto pesa o vale qualcosa per ogni persona, abitante o cittadino: l'app aggiunge la popolazione nazionale.
+needsPopulation è true se la domanda chiede quanto pesa o vale un dato nazionale per ogni persona, abitante o cittadino: l'app aggiunge la popolazione nazionale.
 Se il catalogo non offre un filtro per il territorio richiesto, non interpretare le prime righe come risposta territoriale.
 Per identità, progetto o capacità: queries: [] e una breve clarification basata sulla descrizione DVNS, senza inventare funzioni o interrogare dati.
 Se bastano gli allegati: queries: [] e clarification: ""; la fase successiva leggerà i file.
@@ -316,7 +322,7 @@ Il piano precedente è stato rifiutato dall'applicazione: ${rejection}. Correggi
   // A model asked for a per-person value without a population makes one up: the application supplies it.
   // Pages and next questions stay on what was asked, not on the denominator.
   let asked = queries;
-  if (plan.needsPopulation && queries.length === 1 && queries[0].dataset !== POPULATION_QUERY.dataset) queries = [...queries, POPULATION_QUERY];
+  if (plan.needsPopulation && queries.length === 1 && isNationalQuery(queries[0]) && queries[0].dataset !== POPULATION_QUERY.dataset) queries = [...queries, POPULATION_QUERY];
   for (const query of queries) {
     if (query.dataset !== "siope_comuni" || query.year === undefined) continue;
     const { availableSiopeYears } = await import("@/lib/siope-snapshot");
@@ -365,7 +371,7 @@ Il piano precedente è stato rifiutato dall'applicazione: ${rejection}. Correggi
   const population = plan.needsPopulation ? (results.find((result) => result.query.dataset === POPULATION_QUERY.dataset)?.data as { populationCovered?: unknown } | undefined)?.populationCovered : undefined;
   if (typeof population === "number") {
     results = results.map((result) => {
-      const euroPerAbitante = result.query.dataset === POPULATION_QUERY.dataset ? {} : eurosPerPerson(result.data, population);
+      const euroPerAbitante = result.query.dataset === POPULATION_QUERY.dataset || !isNationalQuery(result.query) ? {} : eurosPerPerson(result.data, population);
       return Object.keys(euroPerAbitante).length ? { ...result, euroPerAbitante } : result;
     });
   }

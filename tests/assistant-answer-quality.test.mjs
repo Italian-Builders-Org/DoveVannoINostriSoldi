@@ -180,3 +180,14 @@ test('a filter value the dataset does not know is corrected once with the reason
     assert.match(down.result.text, /Non riesco a ottenere dati verificabili/);
   }
 });
+
+test('a regional, local or foreign amount is never divided by the national population', async () => {
+  for (const query of [{ dataset: 'openbdap_ssn_conto_economico', year: 2024, region: 'Calabria' }, { dataset: 'siope_asl', year: 2025, query: 'Bari' }, { dataset: 'eurostat_cofog', year: 2024, country: 'FR' }]) {
+    let calls = 0, sent = ''; const reads = [];
+    await executeByokChat(connection, [{ role: 'user', content: 'Quanto a persona?' }], { signal: signal(), onDelta() {},
+      queryDataset: async (value) => { reads.push(value.dataset); return value.dataset === 'siope_comuni' ? { populationCovered: 58_963_455 } : { totalCents: 448_600_000_000 }; },
+      fetcher: async (_url, init) => { if (++calls === 1) return plan({ queries: [query], needsPopulation: true }); sent = JSON.parse(init.body).messages.at(-1).content.split('\n').at(-1); return stream('Ecco.'); } });
+    assert.deepEqual(reads, [query.dataset]);
+    assert.ok(!sent.includes('euroPerAbitante'), query.dataset);
+  }
+});

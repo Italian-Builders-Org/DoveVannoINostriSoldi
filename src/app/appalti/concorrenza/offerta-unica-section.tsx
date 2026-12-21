@@ -28,7 +28,7 @@ function OperatoreLink({ nome }: { nome: string }) {
   // Il suffisso "(2)" distingue due codici fiscali con lo stesso nome: non va nella ricerca.
   const q = nome.replace(/ \(\d+\)$/, "");
   return (
-    <Link href={`/appalti/operatori?q=${encodeURIComponent(q)}`} prefetch={false}>
+    <Link className={styles.operatoreLink} href={`/appalti/operatori?q=${encodeURIComponent(q)}`} prefetch={false}>
       {nome}
     </Link>
   );

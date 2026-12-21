@@ -126,3 +126,20 @@
     grid-template-columns: minmax(0, 1fr) 6.5rem;
   }
 }
+
+/* Nomi delle imprese nelle classifiche: sono link alla ricerca degli operatori, ma
+   nel colore del testo. Il rosso dei link, in una tabella sulle gare vinte da sole,
+   si leggerebbe come un giudizio sull'impresa. */
+.operatoreLink {
+  color: var(--color-text);
+  font-weight: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+.operatoreLink:hover,
+.operatoreLink:focus-visible {
+  color: var(--color-accent-700);
+  text-decoration-color: currentColor;
+}

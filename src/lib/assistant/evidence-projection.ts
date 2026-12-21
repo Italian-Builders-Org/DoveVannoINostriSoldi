@@ -1,5 +1,7 @@
 import type { queryAnacOperatorAwards } from "@/lib/anac-operator-public-view";
 import type { DatasetQuery } from "@/lib/mcp/catalog";
+import { projectBudgetLawEvidence } from "@/lib/assistant/budget-law-evidence";
+import type { BudgetLawMissionSeries } from "@/lib/bdap-legge-bilancio";
 import { centsToEuroEvidence, EURO_EVIDENCE_NOTE, projectCentFields, projectEurostatCofogEvidence, projectIstatCofogEvidence, projectSsnEvidence, projectSsnHistoryEvidence } from "@/lib/assistant/monetary-evidence";
 
 type CentralPaymentsCents = { attributedCents: number | null; attributedMonths: number[]; payer: string | null; knownTotalCents: number | null; pooled: { name: string; region: string | null; amountCents: number | null; note: string }[] };
@@ -14,8 +16,11 @@ function centralPaymentsInEuros({ attributedCents, knownTotalCents, pooled, ...r
 }
 
 /** Adapt validated public responses to a bounded, unit-explicit model context. */
-export function projectChatEvidence(query: DatasetQuery, data: unknown): unknown {
+export function projectChatEvidence(query: DatasetQuery, data: unknown, prompt = ""): unknown {
   if (!data || typeof data !== "object" || Array.isArray(data)) return data;
+  if (query.dataset === "openbdap_legge_bilancio_storico") {
+    return projectBudgetLawEvidence(query, data as BudgetLawMissionSeries, prompt);
+  }
   // Public adapters validate these contracts before projection. Keep each unit
   // conversion tied to its dataset instead of guessing from arbitrary numbers.
   switch (query.dataset) {

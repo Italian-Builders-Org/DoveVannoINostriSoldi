@@ -8,7 +8,8 @@ export function useAssistantQuota() {
   /** The last check did not reach the server: say so instead of «checking» forever. */
   const [failed, setFailed] = useState(false);
   const pending = useRef<AbortController | null>(null);
-  const refresh = useCallback(async (): Promise<FreeQuota | null> => {
+  const latest = useRef<Promise<FreeQuota | null> | null>(null);
+  const load = useCallback(async (): Promise<FreeQuota | null> => {
     pending.current?.abort();
     const controller = new AbortController();
     pending.current = controller;
@@ -23,6 +24,20 @@ export function useAssistantQuota() {
       return null;
     }
   }, []);
+  const refresh = useCallback((): Promise<FreeQuota | null> => {
+    const request = load().finally(() => { if (latest.current === request) latest.current = null; });
+    latest.current = request;
+    return request;
+  }, [load]);
+  /** Waits for the count being loaded, following a newer request that replaces it; starts one only when none is pending. */
+  const check = useCallback(async (): Promise<FreeQuota | null> => {
+    let request = latest.current ?? refresh();
+    for (;;) {
+      const quota = await request;
+      if (!latest.current || latest.current === request) return quota;
+      request = latest.current;
+    }
+  }, [refresh]);
   useEffect(() => {
     const visible = () => { if (document.visibilityState === "visible") void refresh(); };
     const initial = setTimeout(() => void refresh(), 0);
@@ -41,5 +56,5 @@ export function useAssistantQuota() {
     const next = { available: true, remaining: Number(remaining), resetAt };
     if (remaining !== null && isFreeQuota(next)) setQuota(next);
   }
-  return { quota, failed, refresh, readHeaders };
+  return { quota, failed, refresh, check, readHeaders };
 }

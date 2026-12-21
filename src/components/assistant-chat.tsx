@@ -362,9 +362,9 @@ export function AssistantChat() {
     if (!ai) {
       let quota = free.quota;
       if (!quota) {
-        // Enter pressed before the count arrived (or after it failed): ask again instead of demanding a key.
+        // Enter pressed before the count arrived (or after it failed): wait for it, or ask again, instead of demanding a key.
         checkingQuota.current = true;
-        quota = await free.refresh();
+        quota = await free.check();
         checkingQuota.current = false;
         if (!quota) return;
       }

@@ -3,6 +3,20 @@ import {mkdirSync} from 'node:fs';
 import {launchBrowser,closeBrowser,createPage,defaultBaseUrl} from './harness.mjs';
 const browser=await launchBrowser(),base=defaultBaseUrl();mkdirSync('artifacts/browser',{recursive:true});
 try{
+ {
+  // Enter while the first count is still loading: wait for that request, do not cancel and repeat it.
+  // A focus event replaces the pending count: the Enter must survive that too.
+  const page=await createPage(browser,{width:390});const held=[],aborted=[];
+  page.on('requestfailed',r=>{if(new URL(r.url()).pathname==='/api/assistant/quota')aborted.push(r.failure()?.errorText);});
+  await page.setRequestInterception(true);page.on('request',r=>{if(new URL(r.url()).pathname==='/api/assistant/quota')held.push(r);else void r.continue();});
+  const until=async n=>{const end=Date.now()+4000;while(held.length<n&&Date.now()<end)await new Promise(resolve=>setTimeout(resolve,20));assert.equal(held.length,n);};
+  await page.goto(new URL('/assistente',base).href,{waitUntil:'domcontentloaded'});await until(1);
+  await page.type('#assistant-prompt','Prova');await page.keyboard.press('Enter');await new Promise(resolve=>setTimeout(resolve,200));
+  assert.equal(held.length,1,'one quota request while the first is pending');assert.deepEqual(aborted,[]);
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await until(2);
+  await held[1].respond({status:200,contentType:'application/json',body:JSON.stringify({available:true,remaining:10,resetAt:new Date(Date.now()+3600000).toISOString()})});
+  await page.waitForSelector('#assistant-free-title',{timeout:4000});await page.close();
+ }
  for(const width of [390,768,1280]){
   const page=await createPage(browser,{width});await page.setViewport({width,height:900});const requests=[],errors=[];let remaining=10,quotaDown=true;
   page.on('pageerror',e=>errors.push(e.message));await page.setRequestInterception(true);

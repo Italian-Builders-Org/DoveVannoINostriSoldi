@@ -86,7 +86,11 @@ if (process.argv.includes("--inventory")) {
               assert.equal(state.duplicateDirectory, false, "Duplicate footer sitemap remains");
               if (!state.immersive) {
                 assert.ok(state.header && state.footer, "Missing shared header/footer");
-                assert.equal(state.github, 1, "Missing or duplicate GitHub control");
+                assert.equal(state.github, 0, "GitHub must not sit in the header toolbar");
+                assert.ok(
+                  state.links.some((link) => link.href === "https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi"),
+                  "GitHub remains reachable from the footer or menu",
+                );
                 for (const box of [state.main, state.footer].filter(Boolean)) {
                   assert.ok(Math.abs(box.left - state.header.left) < 2 && Math.abs(box.right - state.header.right) < 2, "Page/header/footer widths differ");
                 }

@@ -35,8 +35,8 @@ export default function TerritorialGridPage() {
           runtime.
         </p>
         <p className={styles.links}>
-          <Link className="link-arrow" href="/territori">Territori (comuni)</Link>
-          <Link className="link-arrow" href="/dati/istat-misura-comune-vecchiaia">A misura di Comune</Link>
+          <Link prefetch={false} className="link-arrow" href="/territori">Territori (comuni)</Link>
+          <Link prefetch={false} className="link-arrow" href="/dati/istat-misura-comune-vecchiaia">A misura di Comune</Link>
           <a className="link-external" href={source.landingUrl} target="_blank" rel="noreferrer">
             Fonte ISTAT
           </a>
@@ -146,7 +146,7 @@ export default function TerritorialGridPage() {
         <ul className={styles.joinList}>
           {data.economicJoins.map((join) => (
             <li key={join.id}>
-              <Link href={join.href}>{join.label}</Link>
+              <Link prefetch={false} href={join.href}>{join.label}</Link>
               <small>
                 Chiave: {join.joinKey}. {join.note}
               </small>

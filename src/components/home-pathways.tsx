@@ -9,6 +9,7 @@ import { compactEuro, exactEuro, integer, longDate, percent, siopePeriod } from 
 import { EconomyPreviews, InstitutionsPreview } from "./home-data-previews";
 import styles from "./home-pathways.module.css";
 import { sectionHue } from "@/lib/section-hues";
+import { regionTerritoryPath } from "@/lib/territory-slugs";
 
 function sentenceCase(text: string): string {
   return text.charAt(0).toLocaleUpperCase("it-IT") + text.slice(1);
@@ -68,8 +69,9 @@ export function HomePathways({ funnel, siope, children }: Readonly<{
         <div className={styles.copy}>
           <p>Pagamenti e redditi dei Comuni italiani, in totale e per abitante.</p>
           {/* The map of the Comuni is offered once, in the "Le mappe" mosaic below. */}
-          <Link prefetch={false} href={`/territori?anno=${siope.year}`} className={styles.primaryLink}>Confronta i territori <Arrow /></Link>
+          <Link prefetch={false} href={`/territori/lazio?anno=${siope.year}`} className={styles.primaryLink}>Confronta i territori <Arrow /></Link>
           <div className={styles.related}>
+            <Link prefetch={false} href={regionTerritoryPath("Calabria")}>Calabria</Link>
             <Link prefetch={false} href="/territori/irpef">Redditi e IRPEF</Link>
           </div>
         </div>

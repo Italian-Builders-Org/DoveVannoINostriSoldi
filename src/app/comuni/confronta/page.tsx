@@ -182,7 +182,7 @@ function EmptyState({ requested }: { requested: string | null }) {
           : "Scegli un Comune: lo mettiamo a confronto con quelli della stessa fascia di popolazione."}
       </p>
       <ComuniSearch hrefPrefix="/comuni/confronta?ente=" label="Scegli il Comune da confrontare" submitLabel="Confronta" pickOnly />
-      <p><Link href={`/comuni/confronta?ente=${DEFAULT_COMUNI_IPA}`}>Prova con Mantova</Link></p>
+      <p><Link prefetch={false} href={`/comuni/confronta?ente=${DEFAULT_COMUNI_IPA}`}>Prova con Mantova</Link></p>
     </section>
   );
 }
@@ -232,8 +232,8 @@ function ComparisonView({ comparison }: { comparison: ComuniComparison }) {
           {group.criteria.join(", ")}. La mediana è il valore centrale del gruppo e non include {base.name}.
         </p>
         <p className={styles.heroLinks}>
-          <Link href={`/comuni?ente=${encodeURIComponent(base.codiceIpa)}`}>← Scheda di {base.name}</Link>
-          <Link href="/comuni/confronta">Cambia comune</Link>
+          <Link prefetch={false} href={`/comuni?ente=${encodeURIComponent(base.codiceIpa)}`}>← Scheda di {base.name}</Link>
+          <Link prefetch={false} href="/comuni/confronta">Cambia comune</Link>
         </p>
       </header>
 
@@ -244,7 +244,7 @@ function ComparisonView({ comparison }: { comparison: ComuniComparison }) {
           <ul className={styles.filterList}>
             {filterOptions.map((option) => (
               <li key={option.key}>
-                <Link href={toggle(option.key)} className={styles.filterOption} aria-pressed={option.on} data-on={option.on || undefined} scroll={false}>
+                <Link prefetch={false} href={toggle(option.key)} className={styles.filterOption} aria-pressed={option.on} data-on={option.on || undefined} scroll={false}>
                   <span className={styles.checkbox} aria-hidden="true" />
                   <span>{option.label}<small>{option.detail}</small></span>
                 </Link>
@@ -279,6 +279,7 @@ function ComparisonView({ comparison }: { comparison: ComuniComparison }) {
                   </small>
                 </span>
                 <Link
+                  prefetch={false}
                   className={styles.rowAction}
                   href={compareHref(base.codiceIpa, codes.filter((c) => c !== member.codiceIpa), filters)}
                   aria-label={`Togli ${member.name} dal confronto`}
@@ -306,7 +307,7 @@ function ComparisonView({ comparison }: { comparison: ComuniComparison }) {
                       <strong>{s.name}</strong>
                       <small>{s.province}{s.population ? ` · ${numberFormat.format(s.population)} ab.` : ""}</small>
                     </span>
-                    <Link className={styles.rowAction} href={compareHref(base.codiceIpa, codes, filters, s.codiceIpa)} scroll={false} aria-label={`Aggiungi ${s.name} al confronto`}>
+                    <Link prefetch={false} className={styles.rowAction} href={compareHref(base.codiceIpa, codes, filters, s.codiceIpa)} scroll={false} aria-label={`Aggiungi ${s.name} al confronto`}>
                       Aggiungi
                     </Link>
                   </li>

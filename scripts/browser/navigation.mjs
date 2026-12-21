@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { inspectNavigationPrefetch } from "./navigation-prefetch.mjs";
 import { verifyExternalIconLinks } from "./external-icon-links.mjs";
 import { PRIMARY_NAV, FOOTER_SITEMAP_GROUPS, flattenNavLinks } from "../../src/lib/site-navigation.ts";
+import { NEWSLETTER_URL } from "../../src/lib/site.ts";
 import { closeBrowser, defaultBaseUrl, launchBrowser, runScenario, waitForServer } from "./harness.mjs";
 
 const baseUrl = defaultBaseUrl();
@@ -215,22 +216,20 @@ try {
           await page.waitForSelector('#mobile-navigation', { hidden: true });
           await page.waitForSelector('.mobile-menu-trigger[aria-expanded="false"]');
         }
-        // The envelope keeps its accessible name and touch target even without the text label.
+        // Newsletter lives in the drawer tools, not the header toolbar.
         if (width > 350) {
-          const newsletter = await page.$eval('.header-action-newsletter', (link) => {
+          assert.equal(await page.$('.header-actions .header-action-newsletter'), null, 'Newsletter fuori dalla toolbar desktop');
+          await openMenu(page);
+          const newsletterSelector = `#mobile-navigation .navigation-tools a[href="${NEWSLETTER_URL}"]`;
+          const newsletter = await page.$eval(newsletterSelector, (link) => {
             const { width, height } = link.getBoundingClientRect();
-            return { width, height, text: link.innerText.trim(), label: link.getAttribute('aria-label'), border: getComputedStyle(link).borderWidth };
+            return { width, height, text: link.innerText.trim(), label: link.getAttribute('aria-label') };
           });
           assert.match(newsletter.label, /newsletter/i);
-          assert.equal(newsletter.border, '0px', 'Busta newsletter senza riquadro');
-          if (width >= 1280) {
-            assert.equal(newsletter.text, 'Newsletter');
-            assert.ok(newsletter.width > 44);
-          } else {
-            assert.equal(newsletter.text, '');
-            assert.equal(newsletter.width, 44, 'La busta occupa lo spazio di una sola icona');
-          }
-          assert.ok(newsletter.height >= 44);
+          assert.equal(newsletter.text, 'Newsletter');
+          assert.ok(newsletter.width >= 44 && newsletter.height >= 44, 'Newsletter nel menu raggiungibile al tocco');
+          await page.keyboard.press('Escape');
+          await page.waitForSelector('#mobile-navigation', { hidden: true });
         }
         await assertFits(page);
         await page.screenshot({path:`artifacts/browser/menu-${width}.png`});
@@ -320,11 +319,14 @@ try {
       assert.equal(await page.$('.desktop-sidebar'), null);
       assert.equal(await page.$('nav[aria-label="Argomenti della home"]'), null, 'Nessun indice intermedio');
       assert.equal(await page.$('.footer-sitemap'), null, 'Nessuna directory duplicata nel footer');
-      // The studies sit between the header and the analyses.
-      assert.deepEqual(await page.$eval('[data-home-editorial] > header', (header) => {
-        const studies = header.nextElementSibling;
-        return [studies?.hasAttribute('data-home-studies'), studies?.nextElementSibling?.id];
-      }), [true, 'analisi']);
+      // Newsletter and territory shortcuts follow the hero; the studies rail still opens the themed analyses.
+      assert.ok(await page.$('[data-home-editorial] #home-newsletter-title'), 'Card newsletter dopo l\'hero');
+      assert.ok(await page.$('#home-territory-title'), 'Collegamenti territori in home');
+      assert.equal(
+        await page.$eval('#analisi', (analisi) => analisi.previousElementSibling?.hasAttribute('data-home-studies')),
+        true,
+        'Gli studi restano subito prima delle analisi per tema',
+      );
       assert.equal(await page.$$eval('#analisi > section', (sections) => sections.length), 5);
       const topics = await page.$$('#analisi > section > details > summary');
       assert.equal(topics.length, 5, 'Le anteprime delle analisi si aprono su richiesta');

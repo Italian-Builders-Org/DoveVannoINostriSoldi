@@ -286,7 +286,7 @@ export default async function MunicipalComparisonPage({
           <label><span>Litoraneità</span><select className="input" defaultValue={territorialFilters.litoraneo} name="litoraneo"><option value="">Tutti</option><option value="si">Comune litoraneo</option><option value="no">Comune non litoraneo</option></select></label>
           <label><span>Insularità</span><select className="input" defaultValue={territorialFilters.isola} name="isola"><option value="">Tutti</option><option value="si">Comune isolano</option><option value="no">Comune non isolano</option></select></label>
         </CatalogFilters>
-        {query || activeFilters > 0 ? <Link href="/territori/confronto">Azzera</Link> : null}
+        {query || activeFilters > 0 ? <Link prefetch={false} href="/territori/confronto">Azzera</Link> : null}
         <button className="btn btn-primary" type="submit">Cerca</button>
       </Form>
 
@@ -397,7 +397,7 @@ export default async function MunicipalComparisonPage({
         ) : (
           <div className={styles.emptyState}>
             <p>Prova a cambiare il nome del Comune o a scegliere un’altra Regione.</p>
-            <Link className="btn btn-secondary" href="/territori/confronto">
+            <Link prefetch={false} className="btn btn-secondary" href="/territori/confronto">
               Mostra tutti i Comuni
             </Link>
           </div>

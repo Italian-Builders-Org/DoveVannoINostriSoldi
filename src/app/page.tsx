@@ -22,10 +22,21 @@ import { HOME_ASSISTANT_EXAMPLES, HOME_QUESTION_MAX, assistantHref } from "@/lib
 import { CHATGPT_PLUGIN_URL, CLAUDE_PLUGIN_URL } from "@/lib/site";
 import { IMMERSIVE_MAPS as HOME_MAPS } from "@/lib/immersive-maps";
 import { HomeStudiesRail } from "@/components/home-studies-rail";
+import { HomeNewsletterCard } from "@/components/home-newsletter-card";
 import { HOME_STUDIES } from "@/lib/home-studies";
 import Image from "next/image";
 import { publicPageMetadata } from "@/lib/page-metadata";
+import { regionTerritoryPath } from "@/lib/territory-slugs";
 import styles from "./home.module.css";
+
+const HOME_TERRITORY_REGIONS = [
+  "Lombardia",
+  "Lazio",
+  "Campania",
+  "Sicilia",
+  "Puglia",
+  "Calabria",
+] as const;
 
 export const metadata: Metadata = publicPageMetadata({
   path: "/",
@@ -101,40 +112,37 @@ function SpendingBreakdown({ pa, overview }: { pa: HomeItalyFunnel["pa"]; overvi
       href: allCategories,
     },
   ];
+  const maxShare = Math.max(...groups.map((group) => group.sharePercent), 1);
 
   return (
     <figure className={styles.breakdown} aria-label={`Spesa pubblica italiana per funzione nel ${pa.year}`}>
-      <div className={styles.ring}>
-        <svg viewBox="-100 -100 200 200" fill="none" aria-hidden="true">
-          {groups.map((group, index) => {
-            const start = groups.slice(0, index).reduce((sum, item) => sum + item.sharePercent, 0);
-            return (
-              <g key={group.id} transform={`rotate(${start * 3.6 - 90})`}>
-                <circle r="78" pathLength="100" stroke={group.color} strokeWidth="28"
-                  strokeDasharray={`${group.sharePercent} 100`} />
-                <path d="M62 0H94" stroke="var(--color-raised)" strokeWidth="1.5" />
-              </g>
-            );
-          })}
-          <circle r="97" pathLength="100" stroke="currentColor" strokeWidth="3" strokeDasharray=".18 .82" />
-        </svg>
-        <span><span className={styles.subject}>Spesa pubblica · </span>{pa.year}</span>
-        <strong>{billions(pa.totalEuro)}</strong>
-        <span className={styles.unit}>miliardi di euro</span>
-        <abbr title="miliardi di euro">mld €</abbr>
+      <div className={styles.breakdownSummary}>
+        <span className={styles.breakdownEyebrow}>Spesa pubblica · {pa.year}</span>
+        <strong className={styles.breakdownTotal}>{billions(pa.totalEuro)} mld €</strong>
+        <span className={styles.breakdownUnit}>totale per funzione</span>
       </div>
-      <ul className={styles.legend}>
+      <ol className={styles.hBars}>
         {groups.map((group) => (
           <li key={group.id}>
-            <Link prefetch={false} href={group.href ?? allCategories}>
-              <span aria-hidden="true" className={styles.swatch} style={{ background: group.color }} />
-              <span className={styles.category}>{group.label}</span>
-              <span className={styles.amount}>{billions(group.amountEuro)} mld €</span>
-              <strong>{percent(group.sharePercent)}</strong>
+            <Link prefetch={false} href={group.href ?? allCategories} className={styles.hBarRow}>
+              <span className={styles.hBarLabel}>
+                <span aria-hidden="true" className={styles.swatch} style={{ background: group.color }} />
+                {group.label}
+              </span>
+              <span className={styles.hBarTrack} aria-hidden="true">
+                <span
+                  className={styles.hBarFill}
+                  style={{ width: `${(group.sharePercent / maxShare) * 100}%`, background: group.color }}
+                />
+              </span>
+              <span className={styles.hBarValues}>
+                <span>{billions(group.amountEuro)} mld €</span>
+                <strong>{percent(group.sharePercent)}</strong>
+              </span>
             </Link>
           </li>
         ))}
-      </ul>
+      </ol>
       <figcaption>
         <a className="link-external" href={pa.source.href} target="_blank" rel="noopener noreferrer">{pa.source.label}</a>
         {" · "}SEC 2010 · pubblicato il {longDate(pa.source.observedAt)}
@@ -165,6 +173,7 @@ export default async function HomePage({
           <div className={styles.headline}>
             <h1 className={styles.pageTitle}>Dove vanno <span>i nostri soldi<span className={styles.questionMark}>?</span></span></h1>
             <PeriodSelector
+              className={styles.heroYearPicker}
               activeYear={paYear}
               years={[...funnel.pa.availableYears]}
               pathname="/"
@@ -245,6 +254,21 @@ export default async function HomePage({
           </Link>
         </div>
       </header>
+      <HomeNewsletterCard />
+      <section className={styles.territoryRegions} aria-labelledby="home-territory-title">
+        <h2 id="home-territory-title">Spesa dei Comuni per regione</h2>
+        <p>Apri i pagamenti SIOPE con URL stabili, regione per regione.</p>
+        <ul className={styles.territoryRegionList}>
+          {HOME_TERRITORY_REGIONS.map((region) => (
+            <li key={region}>
+              <Link prefetch={false} href={regionTerritoryPath(region)}>{region}</Link>
+            </li>
+          ))}
+          <li>
+            <Link prefetch={false} href="/territori" className={styles.territoryAll}>Tutte le regioni</Link>
+          </li>
+        </ul>
+      </section>
       <HomeStudiesRail studies={HOME_STUDIES} />
       <HomePathways funnel={funnel} siope={siope}>
       <section className={`panel ${styles.anomaliesPanel}`} aria-labelledby="anomalies-title">

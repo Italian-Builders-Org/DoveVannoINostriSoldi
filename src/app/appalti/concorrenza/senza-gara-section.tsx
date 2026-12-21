@@ -22,6 +22,7 @@ export const SUBAPPALTI_FONTE = "anac_od_subappalti_perdenti";
 const PERIODO = "2019-2025";
 const ANNI = ["2019", "2020", "2021", "2022", "2023", "2024", "2025"];
 const PRIME_RIGHE = 15;
+const MOTIVO_NESSUNO = "Nessuna eccezione indicata nel record";
 
 function cell(row: Row | undefined): string {
   return row ? formatIndicatoreValore(row) : "n.d.";
@@ -206,6 +207,7 @@ export function AffidamentiSenzaGaraPanel({ rows }: { rows: Rows }) {
   const frazCoppie = items(rows, AFFIDAMENTI_FONTE, "diretti_frazionamento_coppia", "gruppi", ["affidamenti", "valore"]);
   const sopraStazioni = items(rows, AFFIDAMENTI_FONTE, "diretti_sopra_soglia_stazione", "affidamenti", ["valore"]);
   const sopraRecord = items(rows, AFFIDAMENTI_FONTE, "diretti_sopra_soglia_record", "importo");
+  const motivi = items(rows, AFFIDAMENTI_FONTE, "diretti_sopra_soglia_motivo", "affidamenti", ["valore"]);
   const dubbi = items(rows, AFFIDAMENTI_FONTE, "diretti_importo_da_verificare", "importo");
   const piva = dubbi.filter((it) => (it.nota ?? "").includes("partita IVA")).length;
   const energia = items(rows, AFFIDAMENTI_FONTE, "diretti_impresa_energia", "affidamenti", ["valore", "stazioni_distinte"]);
@@ -245,9 +247,9 @@ export function AffidamentiSenzaGaraPanel({ rows }: { rows: Rows }) {
           <span className="stat-note">dal 2019 al 2025</span>
         </div>
         <div>
-          <span className="stat-label">Sopra la soglia di legge</span>
+          <span className="stat-label">Sopra soglia, senza eccezione indicata</span>
           <span className="stat-value">{integer(somma("sopra_soglia"))}</span>
-          <span className="stat-note">affidamenti diretti nei settori ordinari</span>
+          <span className="stat-note">su {integer(somma("oltre_soglia"))} affidamenti diretti oltre la soglia di legge</span>
         </div>
         <div>
           <span className="stat-label">Tra 139.000 e 139.999 euro</span>
@@ -259,10 +261,10 @@ export function AffidamentiSenzaGaraPanel({ rows }: { rows: Rows }) {
       <div className={styles.chartGrid}>
         <BarList titolo="Affidamenti diretti da 40.000 euro, per anno" items={perAnno((p) => anno("diretti_da_40000", p))} compatto />
         <BarList
-          titolo="Affidamenti diretti sopra la soglia di legge, per anno"
+          titolo="Sopra soglia senza eccezione indicata, per anno"
           items={perAnno((p) => anno("sopra_soglia", p))}
           compatto
-          nota="Il calo dopo il 2020 segue l'aumento della soglia: 75.000 euro da luglio 2020, 139.000 da giugno 2021."
+          nota="Il 2024 è più alto degli altri anni: metà di questi record ha una categoria CPV generica e va verificata sugli atti."
         />
       </div>
 
@@ -274,7 +276,8 @@ export function AffidamentiSenzaGaraPanel({ rows }: { rows: Rows }) {
               <th scope="col" className="num">Affidamenti diretti da 40.000 €</th>
               <th scope="col" className="num">Valore</th>
               <th scope="col" className="num">Negoziate senza bando da 40.000 €</th>
-              <th scope="col" className="num">Sopra la soglia</th>
+              <th scope="col" className="num">Oltre la soglia</th>
+              <th scope="col" className="num">Senza eccezione indicata</th>
               <th scope="col" className="num">Importi da verificare</th>
             </tr>
           </thead>
@@ -285,6 +288,7 @@ export function AffidamentiSenzaGaraPanel({ rows }: { rows: Rows }) {
                 <td className="num">{cell(anno("diretti_da_40000", p))}</td>
                 <td className="num">{cell(anno("valore_diretti_da_40000", p))}</td>
                 <td className="num">{cell(anno("negoziate_senza_bando_da_40000", p))}</td>
+                <td className="num">{cell(anno("oltre_soglia", p))}</td>
                 <td className="num">{cell(anno("sopra_soglia", p))}</td>
                 <td className="num">{cell(anno("importo_da_verificare", p))}</td>
               </tr>
@@ -294,9 +298,12 @@ export function AffidamentiSenzaGaraPanel({ rows }: { rows: Rows }) {
       </ScrollRegion>
       <p className={base.note}>
         Fino al 2023 ANAC pubblica pochi affidamenti sotto i 40.000 euro, dal 2024 tutti: per confrontare gli anni la
-        tabella parte da 40.000 euro. &quot;Sopra la soglia&quot; conta gli affidamenti diretti con un importo pari o
-        superiore alla soglia in vigore quel mese. Alcune norme di settore e i casi di urgenza consentono di
-        superarla: il dato segnala dove verificare, non un&apos;irregolarità accertata.
+        tabella parte da 40.000 euro. &quot;Oltre la soglia&quot; conta gli affidamenti diretti con un importo pari o
+        superiore alla soglia in vigore quel mese: da giugno 2019 a luglio 2020, per servizi e forniture, la soglia
+        europea, perché la legge 55/2019 ammetteva l&apos;affidamento diretto dopo una valutazione di preventivi.
+        &quot;Senza eccezione indicata&quot; toglie i casi in cui il record stesso indica un motivo: incarichi
+        legali, settori con regole proprie, urgenze, rinnovi e adesioni a convenzioni, importo uguale alla soglia o
+        oltre la soglia europea dei lavori. Il dato segnala dove verificare, non un&apos;irregolarità accertata.
       </p>
 
       <h3 className={styles.subTitle}>Importi appena sotto la soglia</h3>
@@ -379,17 +386,38 @@ export function AffidamentiSenzaGaraPanel({ rows }: { rows: Rows }) {
         <>
           <h3 className={styles.subTitle}>Dove si supera più spesso la soglia</h3>
           <div className={styles.chartGrid}>
-            <BarList titolo="Stazioni appaltanti, affidamenti diretti sopra soglia" items={barre(sopraStazioni, "affidamenti", (it) => it.categoria)} />
+            <BarList
+              titolo={`Affidamenti diretti oltre la soglia, per eccezione indicata nel record (${PERIODO})`}
+              items={motivi.map((it) => ({
+                key: it.key,
+                label: it.categoria,
+                valore: it.v.affidamenti?.valore ?? 0,
+                testo: cell(it.v.affidamenti),
+                evidenza: it.categoria === MOTIVO_NESSUNO,
+              }))}
+              nota="Ogni affidamento è contato una volta, nel primo motivo che si applica. I motivi sono ricavati da oggetto, CPV, modalità e stazione appaltante, non dagli atti."
+            />
+            <BarList titolo="Stazioni appaltanti, sopra soglia senza eccezione indicata" items={barre(sopraStazioni, "affidamenti", (it) => it.categoria)} />
           </div>
           <Divisa
-            cols={[stazione, num("Affidamenti sopra soglia", "affidamenti"), num("Valore", "valore")]}
+            cols={[stazione, num("Sopra soglia senza eccezione", "affidamenti"), num("Valore", "valore")]}
             rows={sopraStazioni}
-            label="Stazioni appaltanti con più affidamenti diretti sopra soglia"
+            label="Stazioni appaltanti con più affidamenti diretti sopra soglia senza eccezione indicata"
             resto="Le altre stazioni"
           />
+          <details className={base.detailTable}>
+            <summary>Oltre la soglia per eccezione indicata: affidamenti e valore ({integer(motivi.length)})</summary>
+            <Tabella
+              cols={[{ label: "Eccezione indicata nel record", render: (it) => it.categoria }, num("Affidamenti", "affidamenti"), num("Valore", "valore")]}
+              rows={motivi}
+              label="Affidamenti diretti oltre la soglia per eccezione indicata"
+            />
+          </details>
           {sopraRecord.length > 0 ? (
             <details className={base.detailTable}>
-              <summary>Gli affidamenti diretti sopra soglia più grandi ({integer(sopraRecord.length)})</summary>
+              <summary>
+                I più grandi senza eccezione indicata, sotto la soglia europea dei lavori ({integer(sopraRecord.length)})
+              </summary>
               <Tabella cols={colRecord} rows={sopraRecord} label="Affidamenti diretti sopra soglia più grandi" />
             </details>
           ) : null}
@@ -630,7 +658,7 @@ export function InEvidenzaPanel({ rows }: { rows: Rows }) {
     })?.valore ?? 0;
   const voci = [
     { href: "#offerta-unica-title", n: somma(OFFERTA_UNICA_FONTE, "offerta_unica_anno", "gare_offerta_unica"), t: "gare vinte con una sola offerta, 2019-2025" },
-    { href: "#senza-gara-title", n: somma(AFFIDAMENTI_FONTE, "diretti_anno", "sopra_soglia"), t: "affidamenti diretti sopra la soglia di legge" },
+    { href: "#senza-gara-title", n: somma(AFFIDAMENTI_FONTE, "diretti_anno", "sopra_soglia"), t: "affidamenti diretti sopra soglia senza un'eccezione indicata nel record" },
     {
       href: "#senza-gara-title",
       n: fascia("139.000-139.999 €"),

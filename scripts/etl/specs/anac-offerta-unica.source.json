@@ -7,7 +7,7 @@
   "licenza": "CC BY-SA 4.0",
   "licenza_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.it",
   "periodo": "Procedure pubblicate dal 2019 al 2025",
-  "copertura": "Procedure da 40.000 euro in su con confronto tra operatori (aperte, ristrette, negoziate con bando o sotto soglia, sistemi dinamici), escluse negoziate senza pubblicazione, affidamenti diretti, adesioni, servizi finanziari e assicurativi, concorsi, contraente generale e CIG cancellati. Per ogni gara: numero di offerte ammesse, vincitore (impresa singola o capogruppo) e valore. Classifiche di imprese e di coppie stazione appaltante-impresa con almeno 10 gare vinte.",
+  "copertura": "Procedure da 40.000 euro in su con confronto tra operatori (aperte, ristrette, negoziate con bando o sotto soglia, sistemi dinamici), escluse negoziate senza pubblicazione, affidamenti diretti, adesioni, servizi finanziari e assicurativi, concorsi, contraente generale e CIG cancellati. Per ogni gara: numero di offerte ammesse, vincitore (impresa singola o capogruppo) e valore. Classifiche di imprese e di coppie stazione appaltante-impresa con almeno 10 gare vinte. Le ditte individuali e i professionisti sono contati ma non nominati.",
   "lacune": "Il dataset delle aggiudicazioni si ferma a gennaio 2026: per il 2024 e il 2025 il numero di offerte e il vincitore mancano per gran parte delle gare. Anche negli anni precedenti circa un terzo delle gare non ha un esito pubblicato. Su decine di migliaia di righe il nome del vincitore è sostituito da \"IMPRESA INESISTENTE\": il nome è ricostruito dagli altri record dello stesso codice fiscale. Base d'asta e importo aggiudicato contengono errori di battitura, per questo il valore è il minimo dei due.",
   "consultata_il": "2026-12-21",
   "caricata": true

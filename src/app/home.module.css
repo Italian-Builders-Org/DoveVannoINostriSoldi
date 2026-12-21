@@ -166,24 +166,27 @@
   .actions a { min-height: 44px; }
 }
 @media (max-width: 680px) {
-  .opening { padding-block: 16px; gap: 8px 12px; grid-template-columns: minmax(0, 1fr) auto; }
+  .opening { padding-block: 16px; gap: 12px; grid-template-columns: minmax(0, 1fr); }
   .headline { display: contents; }
   .headline nav { grid-column: 1 / -1; }
   .pageTitle { --text-h1: clamp(38px, 11.5vw, 66px); }
   .pageTitle > span { display: block; }
-  /* Keep the comparison beside the total without duplicating either figure. */
-  .metrics { grid-area: 4 / 2; display: grid; gap: 20px; justify-self: start; z-index: 1; }
-  .metrics div + div { padding: 0; margin: 0; border: 0; }
+  /* On a phone the two figures get their own row: laid over the spending card they collided
+     with its total (e.g. "1.109,15 mld €" under "50,4%" at 390px). */
+  .metrics { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; justify-self: stretch; }
+  .metrics > div { min-width: 0; }
+  .metrics div + div { margin-left: 0; padding-left: 16px; }
   .metrics dt { font-size: var(--text-sm); }
   .metrics dd { font-size: var(--text-3xl); }
   .actions { column-gap: 12px; }
   .actions svg { width: 34px; height: 34px; padding: 8px; }
-  .breakdown { grid-area: 4 / 1 / 7 / -1; padding: 16px; }
+  .breakdown { grid-column: 1 / -1; padding: 16px; }
   .hBarRow { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .hBarValues { justify-items: start; grid-auto-flow: column; gap: 10px; }
 }
 @media (max-width: 380px) {
-  .metrics { max-width: 116px; gap: 12px; }
+  .metrics { gap: 12px; }
+  .metrics div + div { padding-left: 12px; }
   .metrics dt { font-size: var(--text-xs); }
   .metrics dd { font-size: var(--text-xl); }
   .metrics dd span { font-size: var(--text-md); }

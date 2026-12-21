@@ -55,10 +55,15 @@ COLONNE = {
     "cig": ["cig", "importo_lotto", "oggetto_principale_contratto", "tipo_scelta_contraente",
             "anno_pubblicazione", "cod_cpv", "cf_amministrazione_appaltante",
             "denominazione_amministrazione_appaltante", "provincia", "oggetto_lotto",
-            "DATA_CANCELLAZIONE", "ESITO", "modalita_realizzazione", "stato"],
+            "DATA_CANCELLAZIONE", "ESITO", "modalita_realizzazione", "stato",
+            "mese_pubblicazione", "settore", "cig_accordo_quadro"],
     "agg": ["cig", "numero_offerte_ammesse", "importo_aggiudicazione", "data_aggiudicazione_definitiva"],
-    "win": ["cig", "ruolo", "codice_fiscale", "denominazione"],
+    "win": ["cig", "ruolo", "codice_fiscale", "denominazione", "tipo_soggetto"],
+    # Usate da anac_subappalti.py.
+    "part": ["cig", "ruolo", "codice_fiscale", "denominazione", "tipo_soggetto"],
+    "sub": ["cig", "cf_subappaltante", "data_autorizzazione", "codice_fiscale", "denominazione", "tipo_soggetto"],
 }
+ALTRI_DATASET = ("aggiudicazioni", "aggiudicatari", "partecipanti", "subappalti")
 
 # Procedure in cui più operatori possono presentare offerta. Le negoziate senza previa
 # pubblicazione restano fuori: lì un solo invitato è spesso previsto dalla legge
@@ -84,6 +89,25 @@ RUOLI_NON_VINCITORI = ("%MANDANTE%", "%AUSILIARI%", "CONSORZIAT%", "%CONSORZIATA
 NOME_SEGNAPOSTO = "%INESISTENTE%"
 CF_PERSONA = re.compile(r"\b[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]\b")
 CF_NUMERICO = re.compile(r"(?<!\d)\d{11}(?!\d)")
+
+# Persone fisiche: contate ma mai nominate. Una ditta individuale o un professionista può
+# avere una partita IVA di 11 cifre, quindi il codice di 16 caratteri non basta: valgono
+# anche il tipo di soggetto dichiarato in qualunque dataset e il titolo professionale in testa
+# al nome, se il nome non ha una forma societaria ("ING. ROSSI" sì, "ING. ROSSI S.R.L." no).
+TIPI_DITTA = ("DITTA INDIVIDUALE", "DITTE INDIVIDUALI", "IMPRESE INDIVIDUALI ARTIGIANE",
+              "IMPRESE INDIVIDUALI COMMERCIALI", "IMPRENDITORE INDIVIDUALE NON AGRICOLO",
+              "IMPRENDITORE INDIVIDUALE AGRICOLO")
+TIPI_PROFESSIONISTA = ("LIBERO PROFESSIONISTA", "LAVORATORI AUTONOMI - PROFESSIONISTI")
+TITOLO = re.compile(r"^(ING|DOTT|DOTT\.?SSA|DR|AVV|ARCH|GEOM|RAG|PER\.?\s?IND|PROF|SIG|SIG\.?RA)\b\.?\s", re.I)
+FORMA_SOCIETARIA = re.compile(
+    r"\b(S\.?\s?R\.?\s?L|S\.?\s?P\.?\s?A|S\.?\s?N\.?\s?C|S\.?\s?A\.?\s?S|S\.?\s?C\.?\s?(A\.?\s?)?R\.?\s?L|SOC|SOCIETA|COOP\w*|"
+    r"CONSORZI\w*|ONLUS|FONDAZIONE|ASSOCIAZIONE|ASSOCIATI|STUDIO|GMBH|LTD|SPA|SRL)\b", re.I)
+DITTA, PROFESSIONISTA = "Ditta individuale", "Professionista"
+# "INSEGNA DI COGNOME NOME": forma tipica della ditta individuale quando manca la forma societaria.
+TITOLARE = re.compile(r"\sDI\s+[A-Z'’]+\s+[A-Z'’]+\s*$", re.I)
+ENTE_PUBBLICO = re.compile(
+    r"^(COMUNE|PROVINCIA|REGIONE|CITTA|UNIONE|UNIVERSITA|AZIENDA|ISTITUTO|ENTE|MINISTERO|AGENZIA|"
+    r"AUTORITA|CAMERA|COMANDO|COMMISSARIO|PREFETTURA|TRIBUNALE|ORDINE|PARCO|ASP|ASL|ATS|ASST)\b", re.I)
 
 
 def open_db(path: str | Path) -> sqlite3.Connection:
@@ -138,7 +162,73 @@ def _num(expr: str) -> str:
     return f"cast(replace(nullif(trim({expr}), ''), ',', '.') as real)"
 
 
+def sembra_codice(testo: str | None) -> int:
+    """1 se il testo contiene un codice fiscale o una partita IVA."""
+    return int(bool(CF_PERSONA.search((testo or "").upper()) or CF_NUMERICO.search(testo or "")))
+
+
+def titolo_persona(nome: str | None) -> int:
+    nome = (nome or "").strip()
+    return int(bool(TITOLO.match(nome)) and not FORMA_SOCIETARIA.search(nome))
+
+
+def ditta_dal_nome(nome: str | None) -> int:
+    nome = (nome or "").strip()
+    return int(bool(TITOLARE.search(nome)) and not FORMA_SOCIETARIA.search(nome)
+               and not ENTE_PUBBLICO.match(nome))
+
+
+def build_persone(db: sqlite3.Connection) -> None:
+    """Tabella pf(cf, tipo) delle persone fisiche presenti come vincitori, offerenti o subappaltatori."""
+    db.create_function("titolo_persona", 1, titolo_persona, deterministic=True)
+    db.create_function("ditta_dal_nome", 1, ditta_dal_nome, deterministic=True)
+    ditta = ", ".join(f"'{x}'" for x in TIPI_DITTA)
+    prof = ", ".join(f"'{x}'" for x in TIPI_PROFESSIONISTA)
+    parti = " union all ".join(f"""
+        select upper(trim(codice_fiscale)) cf,
+          case when upper(trim(tipo_soggetto)) in ({prof}) or titolo_persona(denominazione) then 2
+               when length(trim(codice_fiscale)) = 16 or upper(trim(tipo_soggetto)) in ({ditta})
+                    or ditta_dal_nome(denominazione) then 1 end k
+        from {tab}""" for tab in ("win", "part", "sub"))
+    db.executescript(f"""
+    drop table if exists pf;
+    create table pf as
+    select cf, case when max(k) = 2 then '{PROFESSIONISTA}' else '{DITTA}' end tipo
+    from ({parti}) where k is not null and cf <> '' group by cf;
+    create unique index if not exists ipf on pf(cf);
+    """)
+
+
+def tipo_persona(db: sqlite3.Connection, cf: str) -> str | None:
+    """"Ditta individuale" o "Professionista" se il codice è di una persona fisica, altrimenti None."""
+    if len(cf or "") == 16:
+        return DITTA
+    r = db.execute("select tipo from pf where cf = ?", (cf,)).fetchone()
+    return r[0] if r else None
+
+
+def build_nomi(db: sqlite3.Connection) -> None:
+    """Nome più frequente per codice fiscale, ignorando il segnaposto "IMPRESA INESISTENTE" e i
+    nomi che sono a loro volta codici (record con le colonne invertite). Le persone fisiche
+    restano senza nome: contano nei totali ma non compaiono in classifiche ed elenchi."""
+    db.create_function("sembra_codice", 1, sembra_codice, deterministic=True)
+    build_persone(db)
+    db.executescript(f"""
+    drop table if exists nm;
+    create table nm as
+    select cf, nome from (
+      select cf, nome, row_number() over (partition by cf order by c desc, nome) rn from (
+        select upper(trim(codice_fiscale)) cf, trim(denominazione) nome, count(*) c from win
+        where trim(denominazione) <> '' and upper(denominazione) not like '{NOME_SEGNAPOSTO}'
+          and not sembra_codice(denominazione)
+        group by 1, 2))
+    where rn = 1 and cf not in (select cf from pf);
+    create index if not exists inm on nm(cf);
+    """)
+
+
 def build(db: sqlite3.Connection) -> None:
+    build_nomi(db)
     db.create_function("choose_value", 2, choose_value, deterministic=True)
     procedure = ", ".join("'" + p.replace("'", "''") + "'" for p in PROCEDURE_CONFRONTO)
     ruoli = " and ".join(f"upper(w.ruolo) not like '{r}'" for r in RUOLI_NON_VINCITORI)
@@ -167,15 +257,6 @@ def build(db: sqlite3.Connection) -> None:
     from agg group by cig;
     create index if not exists iag1 on ag1(cig);
 
-    drop table if exists nm;
-    create table nm as
-    select cf, nome from (
-      select cf, nome, row_number() over (partition by cf order by c desc, nome) rn from (
-        select upper(trim(codice_fiscale)) cf, trim(denominazione) nome, count(*) c from win
-        where trim(denominazione) <> '' and upper(denominazione) not like '{NOME_SEGNAPOSTO}'
-        group by 1, 2))
-    where rn = 1;
-    create index if not exists inm on nm(cf);
 
     drop table if exists ow;
     create table ow as
@@ -188,9 +269,19 @@ def build(db: sqlite3.Connection) -> None:
     """)
 
 
+_AMP = re.compile(r"&amp;", re.IGNORECASE)
+
+
+def _testo(s):
+    """Alcune denominazioni ANAC contengono "&AMP;" al posto di "&". Solo questa entità:
+    una conversione HTML completa altererebbe nomi come "R&DE" o "B&NOT"."""
+    return _AMP.sub("&", s) if isinstance(s, str) else s
+
+
 def _riga(indicatore, periodo, dimensione, categoria, sottocategoria, valore, unita, n_base=None, nota=None):
     if isinstance(valore, float):
         valore = round(valore, 1)
+    categoria, sottocategoria, nota = _testo(categoria), _testo(sottocategoria), _testo(nota)
     return {"fonte_id": FONTE_ID, "indicatore": indicatore, "periodo": periodo, "dimensione": dimensione,
             "categoria": categoria, "sottocategoria": sottocategoria, "valore": valore, "unita": unita,
             "n_base": n_base, "nota": nota}
@@ -297,7 +388,7 @@ def _lit(v):
     return "'" + str(v).replace("'", "''") + "'"
 
 
-def write_sql(righe, fonte: dict, path: Path, chunk: int = 400) -> int:
+def write_sql(righe, fonte: dict, path: Path, chunk: int = 400, fonte_id: str = FONTE_ID) -> int:
     cols = ["id", "nome", "ente", "url", "url_documento", "licenza", "licenza_url", "periodo",
             "copertura", "lacune", "consultata_il", "caricata"]
     stmts = [
@@ -305,7 +396,7 @@ def write_sql(righe, fonte: dict, path: Path, chunk: int = 400) -> int:
         + ", ".join(_lit(fonte.get(c)) for c in cols) + ")\non conflict (id) do update set "
         + ", ".join(f"{c} = excluded.{c}" for c in cols[1:]) + ";",
         # Le classifiche cambiano composizione a ogni aggiornamento: si rimpiazzano per intero.
-        f"delete from dvns_appalti_concorrenza.indicatori where fonte_id = {_lit(FONTE_ID)};",
+        f"delete from dvns_appalti_concorrenza.indicatori where fonte_id = {_lit(fonte_id)};",
     ]
     icols = ["fonte_id", "indicatore", "periodo", "dimensione", "categoria", "sottocategoria", "valore", "unita", "n_base", "nota"]
     for i in range(0, len(righe), chunk):
@@ -343,7 +434,7 @@ def fetch(spec_path: Path, raw: Path) -> dict:
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
     raw.mkdir(parents=True, exist_ok=True)
     risorse = [(r["resourceUrl"], r.get("archiveSha256")) for r in spec["resources"] if r["year"] in ANNI]
-    risorse += [(BASE_URL.format(n), None) for n in ("aggiudicazioni", "aggiudicatari")]
+    risorse += [(BASE_URL.format(n), None) for n in ALTRI_DATASET]
     manifest = {"scaricatoIl": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "file": []}
     for url, atteso in risorse:
         dest = raw / url.rsplit("/", 1)[1]
@@ -360,7 +451,8 @@ def load(raw: Path, db_path: Path) -> dict:
     db = open_db(db_path)
     conteggi = {}
     for zp in sorted(raw.glob("*.zip")):
-        table = "cig" if zp.name.startswith("cig_csv_") else {"aggiudicazioni_csv.zip": "agg", "aggiudicatari_csv.zip": "win"}.get(zp.name)
+        table = "cig" if zp.name.startswith("cig_csv_") else {"aggiudicazioni_csv.zip": "agg", "aggiudicatari_csv.zip": "win",
+                                                                         "partecipanti_csv.zip": "part", "subappalti_csv.zip": "sub"}.get(zp.name)
         if table:
             conteggi[zp.name] = load_zip(db, table, zp)
             print(zp.name, conteggi[zp.name], flush=True)

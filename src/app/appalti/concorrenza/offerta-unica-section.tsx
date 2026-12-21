@@ -9,6 +9,7 @@ import {
 import { integer } from "@/lib/format";
 
 import base from "../appalti.module.css";
+import { BarList } from "./bar-list";
 import { ScrollRegion } from "../scroll-region";
 import styles from "./concorrenza.module.css";
 
@@ -24,7 +25,7 @@ function cell(row: AppaltiConcorrenzaIndicatore | undefined): string {
 }
 
 /** Link alla ricerca degli operatori: nessun prefetch, la tabella ha decine di nomi. */
-function OperatoreLink({ nome }: { nome: string }) {
+export function OperatoreLink({ nome }: { nome: string }) {
   // Il suffisso "(2)" distingue due codici fiscali con lo stesso nome: non va nella ricerca.
   const q = nome.replace(/ \(\d+\)$/, "");
   return (
@@ -214,6 +215,22 @@ export function OffertaUnicaPanel({ rows }: { rows: Rows }) {
         </div>
       </div>
 
+      <div className={styles.chartGrid}>
+        <BarList
+          titolo="Quota di gare vinte con una sola offerta, per anno"
+          items={ANNI.map((p) => {
+            const r = anno("quota_offerta_unica", p);
+            return { key: p, label: p, valore: r?.valore ?? 0, testo: cell(r) };
+          })}
+          compatto
+          nota="Per il 2024 e il 2025 gli esiti pubblicati sono pochi."
+        />
+        <BarList
+          titolo="Imprese con più gare vinte da sole"
+          items={imprese.slice(0, 10).map((r) => ({ key: r.key, label: r.categoria, valore: r.unica.valore ?? 0, testo: cell(r.unica) }))}
+        />
+      </div>
+
       <ScrollRegion className="table-scroll" role="region" aria-label="Gare con una sola offerta per anno" tabIndex={0}>
         <table className="table">
           <thead>
@@ -295,7 +312,8 @@ export function OffertaUnicaPanel({ rows }: { rows: Rows }) {
           </li>
           <li>
             Il vincitore è l&apos;impresa singola o la capogruppo del raggruppamento. Le imprese sono contate per
-            codice fiscale; due codici con lo stesso nome restano separati.
+            codice fiscale; due codici con lo stesso nome restano separati. Le ditte individuali e i professionisti
+            sono contati ma non nominati.
           </li>
           <li>
             In decine di migliaia di righe ANAC scrive &quot;IMPRESA INESISTENTE&quot; al posto del nome, con codici

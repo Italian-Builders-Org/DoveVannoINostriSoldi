@@ -193,6 +193,42 @@ class PrivacyTest(unittest.TestCase):
         self.assertNotIn(PERSONA, testo)
         self.assertNotIn(SA_A[0], testo)
 
+    def test_ditte_individuali_e_professionisti_non_sono_nominati(self):
+        # Una ditta individuale può avere una partita IVA di 11 cifre: va riconosciuta dal tipo
+        # di soggetto o dal titolo professionale, non solo dal codice fiscale di 16 caratteri.
+        cigs = [cig_row(f"D{i}") for i in range(6)]
+        aggs = [agg_row(c["cig"], "1") for c in cigs]
+        wins = [dict(win_row("D0", PERSONA, "ROSSI MARIO")), dict(win_row("D1", PERSONA, "ROSSI MARIO")),
+                dict(win_row("D2", "05555555555", "BIANCHI LUCA"), tipo_soggetto="DITTA INDIVIDUALE"),
+                dict(win_row("D3", "05555555555", "BIANCHI LUCA"), tipo_soggetto="IMPRESA"),
+                win_row("D4", "06666666666", "ING. VERDI ANNA"), win_row("D5", "06666666666", "ING. VERDI ANNA")]
+        _, rows = build(cigs, aggs, wins, min_gare=2)
+        testo = repr(rows)
+        for nome in ("ROSSI MARIO", "BIANCHI LUCA", "VERDI ANNA"):
+            self.assertNotIn(nome, testo)
+
+    def test_ditta_riconosciuta_dal_nome_con_titolare(self):
+        # "INSEGNA DI COGNOME NOME" senza forma societaria e con tipo generico ("IMPRESA") è la
+        # forma tipica della ditta individuale; con S.N.C. o S.A.S. resta una società.
+        cigs = [cig_row(f"N{i}") for i in range(6)]
+        aggs = [agg_row(c["cig"], "1") for c in cigs]
+        wins = [dict(win_row(f"N{i}", "07777777777", "ROSSI VIAGGI DI ROSSI CIRO"), tipo_soggetto="IMPRESA")
+                for i in range(2)]
+        wins += [win_row(f"N{i}", "08888888888", "BIANCHI TOURS S.N.C. DI BIANCHI LUCA E C.") for i in (2, 3)]
+        wins += [win_row(f"N{i}", "09999999999", "COMUNE DI POGGIO TORRIANA") for i in (4, 5)]
+        _, rows = build(cigs, aggs, wins, min_gare=2)
+        nomi = {r["categoria"] for r in pick(rows, "offerta_unica_impresa", "gare_vinte")}
+        self.assertNotIn("ROSSI VIAGGI DI ROSSI CIRO", repr(rows))
+        self.assertEqual(nomi, {"BIANCHI TOURS S.N.C. DI BIANCHI LUCA E C.", "COMUNE DI POGGIO TORRIANA"})
+
+    def test_societa_con_titolo_nel_nome_resta_nominata(self):
+        cigs = [cig_row("T1"), cig_row("T2")]
+        aggs = [agg_row(c["cig"], "1") for c in cigs]
+        wins = [win_row(c["cig"], IMPRESA_1, "ING. DE ALOE COSTRUZIONI S.R.L.") for c in cigs]
+        _, rows = build(cigs, aggs, wins, min_gare=2)
+        self.assertEqual({r["categoria"] for r in pick(rows, "offerta_unica_impresa", "gare_vinte")},
+                         {"ING. DE ALOE COSTRUZIONI S.R.L."})
+
     def test_check_privacy_blocca_codici(self):
         for valore in (PERSONA, IMPRESA_1):
             with self.assertRaises(ValueError):

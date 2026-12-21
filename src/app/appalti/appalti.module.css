@@ -123,6 +123,8 @@
 .coveragePanel,
 .sourcePanel {
   display: grid;
+  /* Una sola colonna larga quanto il pannello, non quanto la riga di testo più lunga. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
 }
 
@@ -348,9 +350,24 @@
     max-width: 22rem;
   }
 
+  /* Colonna vincolata alla larghezza del pannello: senza minmax(0, 1fr) la colonna
+     si allarga fino all'etichetta più lunga, che non va a capo, e a 320px la pagina
+     scorre in orizzontale. */
   .sectionHeading {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
+  }
+
+  .sectionHeading :global(.tag) {
+    justify-self: start;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .barList li,
+  .barMeta {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .barMeta {
@@ -358,8 +375,10 @@
     gap: 3px;
   }
 
+  /* Su schermi stretti i valori lunghi ("mediana · media · procedure") vanno a capo. */
   .barMeta strong {
     justify-self: start;
+    white-space: normal;
   }
 
   .sourceList {

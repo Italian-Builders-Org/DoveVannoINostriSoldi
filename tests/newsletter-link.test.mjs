@@ -18,8 +18,8 @@ test("header, menu and footer all link the newsletter from the shared constant",
   const homeCard = await read("src/components/home-newsletter-card.tsx");
   // One address in src/lib/site.ts: every newsletter link reads the constant.
   for (const source of [navigation, footer, homeCard]) assert.match(source, /NEWSLETTER_URL/);
-  // Drawer entry (header button removed); footer CTA and home card.
-  assert.equal(navigation.match(/href=\{NEWSLETTER_URL\}/g)?.length, 1);
+  // Header button and drawer entry; footer CTA and home card.
+  assert.equal(navigation.match(/href=\{NEWSLETTER_URL\}/g)?.length, 2);
   assert.equal(footer.match(/href=\{NEWSLETTER_URL\}/g)?.length, 2);
   assert.equal(homeCard.match(/href=\{NEWSLETTER_URL\}/g)?.length, 1);
   // External links open in a new tab and say so to screen readers.

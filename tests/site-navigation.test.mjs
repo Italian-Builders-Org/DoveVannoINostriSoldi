@@ -371,7 +371,8 @@ test("the header shows the DVNS acronym next to a smaller mark at every width", 
 
 test("the footer lists GitHub once, as a plain service link", async () => {
   const footer = await readFile(new URL("../src/components/site-footer.tsx", import.meta.url), "utf8");
-  assert.equal(footer.match(/REPO_URL\}/g)?.length, 1);
+  // Full and compact variants each expose one plain GitHub text link; only one variant renders per page.
+  assert.equal(footer.match(/href=\{REPO_URL\}/g)?.length, 2);
   assert.doesNotMatch(footer, /BrandIcon name="github"/);
 });
 
@@ -407,8 +408,7 @@ test("phones reach GitHub from the menu instead of a header slot", async () => {
   const navigation = await readFile(new URL("../src/components/navigation.tsx", import.meta.url), "utf8");
   const tools = navigation.slice(navigation.indexOf('className="navigation-tools"'));
   assert.match(tools, /href=\{REPO_URL\}[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
-  assert.match(navigation, /className="header-action header-action-icon header-action-repo"/);
-  assert.match(globalsCss, /@media \(max-width: 620px\) \{[\s\S]*?\.header-action-repo \{ display: none; \}/);
+  assert.doesNotMatch(navigation, /header-action-repo/);
 });
 
 test("phone breadcrumbs never leave a dangling separator at the end of a line", async () => {

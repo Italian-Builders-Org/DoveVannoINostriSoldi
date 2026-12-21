@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { permanentRedirect } from "next/navigation";
 import { publicPageMetadata } from "@/lib/page-metadata";
+import { regionTerritoryPath, territoriLegacyRedirectPath } from "@/lib/territory-slugs";
 import { PeriodSelector } from "@/components/period-selector";
 import { RegionCrest, RegionCrestAttribution } from "@/components/region-crest";
 import { compactEuro, compactEuroLike, exactEuro, integer, longDate, siopePeriod } from "@/lib/format";
@@ -152,6 +154,8 @@ export default async function TerritoriesPage({
   }>;
 }) {
   const params = await searchParams;
+  const legacyRedirect = territoriLegacyRedirectPath(params);
+  if (legacyRedirect) permanentRedirect(legacyRedirect);
   const year = selectedYear(params.anno);
   const metric = selectedMetric(params.misura);
   const view = selectedView(params.vista);
@@ -415,12 +419,23 @@ export default async function TerritoriesPage({
                             decorative
                           />{" "}
                           {cptAnchor ? (
-                            <Link
-                              href={`/territori/fisco#${cptAnchor}`}
-                              aria-label={`${region.region}: apri dati CPT 2023`}
-                            >
-                              {region.region}
-                            </Link>
+                            <>
+                              <Link
+                                prefetch={false}
+                                href={regionTerritoryPath(region.region)}
+                                aria-label={`${region.region}: apri pagina regione`}
+                              >
+                                {region.region}
+                              </Link>
+                              {" · "}
+                              <Link
+                                prefetch={false}
+                                href={`/territori/fisco#${cptAnchor}`}
+                                aria-label={`${region.region}: apri dati CPT 2023`}
+                              >
+                                CPT 2023
+                              </Link>
+                            </>
                           ) : (
                             region.region
                           )}
@@ -460,7 +475,7 @@ export default async function TerritoriesPage({
           <small className="stat-note">{isPartialYear ? "Anno ancora parziale" : "Anno completo"}</small>
         </div>
       </dl>
-      <p><Link href="/territori/griglia">Griglia ISTAT da 1 km²</Link> · Censimento 2021</p>
+      <p><Link prefetch={false} href="/territori/griglia">Griglia ISTAT da 1 km²</Link> · Censimento 2021</p>
       <RegionCrestAttribution />
 
       <details className={`panel ${styles.methodDetails}`}>
@@ -520,7 +535,7 @@ export default async function TerritoriesPage({
               : "data non disponibile"}. Fonte SIOPE · {data.source.siopeOwner},
             scaricata il{" "}
             {longDate(data.source.observedAt)}.{" "}
-            <Link className="link-arrow" href="/fonti/stato">Stato di tutte le fonti</Link>
+            <Link prefetch={false} className="link-arrow" href="/fonti/stato">Stato di tutte le fonti</Link>
           </p>
         </div>
       </section>
@@ -534,7 +549,7 @@ export default async function TerritoriesPage({
               Per confronti più omogenei, usa i filtri per popolazione e superficie.
             </p>
           </div>
-          <Link className="link-arrow" href="/territori/confronto">Confronta Comuni simili</Link>
+          <Link prefetch={false} className="link-arrow" href="/territori/confronto">Confronta Comuni simili</Link>
         </div>
 
         <form action="/territori" method="get" className={styles.municipalityFilters}>
@@ -576,7 +591,7 @@ export default async function TerritoriesPage({
           </label>
           <div className={styles.filterActions}>
             <button type="submit">Applica filtri</button>
-            {hasMunicipalityFilters ? <Link href={resetMunicipalityFiltersHref}>Azzera</Link> : null}
+            {hasMunicipalityFilters ? <Link prefetch={false} href={resetMunicipalityFiltersHref}>Azzera</Link> : null}
           </div>
         </form>
 
@@ -638,7 +653,7 @@ export default async function TerritoriesPage({
         <strong>Entrate e spese sul territorio</strong>
         <p>
           Confronta entrate e spese della PA sul territorio.{" "}
-          <Link className="link-arrow" href="/territori/fisco">Apri i Conti Pubblici Territoriali</Link>
+          <Link prefetch={false} className="link-arrow" href="/territori/fisco">Apri i Conti Pubblici Territoriali</Link>
         </p>
       </div>
 
@@ -646,7 +661,7 @@ export default async function TerritoriesPage({
         <strong>Redditi e imposte dichiarate</strong>
         <p>
           Dati MEF su contribuenti, redditi e imposta netta per Comune.{" "}
-          <Link className="link-arrow" href="/territori/irpef">Apri IRPEF</Link>
+          <Link prefetch={false} className="link-arrow" href="/territori/irpef">Apri IRPEF</Link>
         </p>
       </div>
 
@@ -654,7 +669,7 @@ export default async function TerritoriesPage({
         <strong>Spesa e fabbisogno standard</strong>
         <p>
           Per i Comuni in Regioni a statuto ordinario: spesa storica vs fabbisogno OpenCivitas.{" "}
-          <Link className="link-arrow" href="/territori/confronto">Apri il confronto</Link>
+          <Link prefetch={false} className="link-arrow" href="/territori/confronto">Apri il confronto</Link>
         </p>
       </div>
 

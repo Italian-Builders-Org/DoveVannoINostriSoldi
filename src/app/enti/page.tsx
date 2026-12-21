@@ -281,7 +281,7 @@ export default async function EntiPage({ searchParams }: PageProps) {
                   {result.records.map((entity) => (
                     <tr key={entity.codiceIpa}>
                       <th scope="row">
-                        <Link href={`/enti/${encodeURIComponent(entity.codiceIpa)}`}>
+                        <Link prefetch={false} href={`/enti/${encodeURIComponent(entity.codiceIpa)}`}>
                           {displayEntityName(entity.denominazione)}
                         </Link>
                         <small className={styles.code}>IPA <code>{entity.codiceIpa}</code></small>

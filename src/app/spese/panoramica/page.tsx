@@ -346,7 +346,7 @@ export default async function SpendingOverviewPage({
                     Di cui {compactEuro(siope.coverage.paymentsWithoutRegion)} senza regione IPA,
                     esclusi dalla mappa
                   </small>
-                  <Link prefetch={false} className={styles.inlineLink} href={`/territori?anno=${year}`}>
+                  <Link prefetch={false} className={styles.inlineLink} href={`/territori/lazio?anno=${year}`}>
                     Apri i territori
                     <Icon name="chevron-right" data-link-arrow="true" size={16} />
                   </Link>

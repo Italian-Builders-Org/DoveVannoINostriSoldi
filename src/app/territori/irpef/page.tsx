@@ -312,7 +312,7 @@ export default async function MefIrpefPage({
       {queryError ? (
         <div className="notice warning-notice" role="alert">
           <strong>{queryErrorTitle}</strong>
-          <p>{queryError} {queryErrorDetail} <Link className="link-arrow" href="/territori/irpef">Azzera i filtri</Link></p>
+          <p>{queryError} {queryErrorDetail} <Link prefetch={false} className="link-arrow" href="/territori/irpef">Azzera i filtri</Link></p>
         </div>
       ) : null}
 
@@ -347,19 +347,19 @@ export default async function MefIrpefPage({
       <section className="panel" aria-labelledby="irpef-filters-title">
         <h2 className="panel-title" id="irpef-filters-title">Scegli il dettaglio territoriale</h2>
         <nav className={styles.levelTabs} aria-label="Livello territoriale">
-          <Link
+          <Link prefetch={false}
             aria-current={displayLevel === "region" ? "page" : undefined}
             href={`/territori/irpef?anno=${result.period.taxYear}&livello=regione`}
           >
             Regioni
           </Link>
-          <Link
+          <Link prefetch={false}
             aria-current={displayLevel === "province" ? "page" : undefined}
             href={`/territori/irpef?anno=${result.period.taxYear}&livello=provincia`}
           >
             Province
           </Link>
-          <Link
+          <Link prefetch={false}
             aria-current={displayLevel === "municipality" ? "page" : undefined}
             href={`/territori/irpef?anno=${result.period.taxYear}&livello=comune`}
           >
@@ -408,7 +408,7 @@ export default async function MefIrpefPage({
           ) : null}
           <div className={styles.filterActions}>
             <button className="btn btn-primary" type="submit">Applica</button>
-            <Link className="btn btn-secondary" href={resetUrl}>Azzera</Link>
+            <Link prefetch={false} className="btn btn-secondary" href={resetUrl}>Azzera</Link>
           </div>
         </Form>
         {displayLevel !== "region" && <p className={styles.filterHint}>
@@ -511,18 +511,18 @@ export default async function MefIrpefPage({
                 ? "Scegli una Regione, una Provincia o inserisci il nome di un Comune."
                 : "Nessun risultato. Prova un nome meno specifico o rimuovi uno dei filtri."}
             </p>
-            <Link className="btn btn-secondary" href={resetUrl}>Azzera i filtri</Link>
+            <Link prefetch={false} className="btn btn-secondary" href={resetUrl}>Azzera i filtri</Link>
           </div>
         )}
 
         {!awaitingMunicipalityFilter && result.pagination.total > result.pagination.limit ? (
           <nav className={styles.pagination} aria-label="Paginazione dei territori">
             {result.pagination.offset > 0 ? (
-              <Link className="btn btn-secondary" href={paginationUrl(result, previousOffset)}>← Precedenti</Link>
+              <Link prefetch={false} className="btn btn-secondary" href={paginationUrl(result, previousOffset)}>← Precedenti</Link>
             ) : <span aria-hidden="true" />}
             <span>Pagina {integer(Math.floor(result.pagination.offset / result.pagination.limit) + 1)}</span>
             {nextOffset < result.pagination.total ? (
-              <Link className="btn btn-secondary link-arrow" href={paginationUrl(result, nextOffset)}>Successivi</Link>
+              <Link prefetch={false} className="btn btn-secondary link-arrow" href={paginationUrl(result, nextOffset)}>Successivi</Link>
             ) : <span aria-hidden="true" />}
           </nav>
         ) : null}
@@ -563,7 +563,7 @@ export default async function MefIrpefPage({
           </dl>
           <p className={styles.sourceFooter}>
             Snapshot osservato il {longDate(result.period.observedAt)}. L’hash è un’impronta
-            calcolata dal progetto sul file osservato. <Link className="link-arrow" href="/fonti/stato">Controlla lo stato delle fonti</Link>
+            calcolata dal progetto sul file osservato. <Link prefetch={false} className="link-arrow" href="/fonti/stato">Controlla lo stato delle fonti</Link>
           </p>
         </div>
       </section>

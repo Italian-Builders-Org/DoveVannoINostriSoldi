@@ -149,7 +149,7 @@ export default async function LicenzeSoftwarePage() {
 
   return (
     <main className="shell page">
-      <div className="page-intro">
+      <div className={`page-intro ${styles.pageIntro}`}>
         <nav className={styles.breadcrumb} aria-label="Percorso">
           <Link href="/appalti">Appalti</Link>
           <span aria-hidden="true">/</span>
@@ -176,6 +176,7 @@ export default async function LicenzeSoftwarePage() {
         </nav>
       </div>
 
+      <section className="panel" aria-label="Sintesi numerica">
       <dl className="stat-strip">
         <div>
           <dt>Convenzioni software Consip, {ref.year}</dt>
@@ -200,6 +201,7 @@ export default async function LicenzeSoftwarePage() {
           </div>
         ) : null}
       </dl>
+      </section>
 
       <div className={styles.sections}>
         <section className="panel" aria-labelledby="convenzioni">

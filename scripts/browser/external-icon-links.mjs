@@ -10,27 +10,38 @@ export async function verifyExternalIconLinks(browser, baseUrl) {
   const output = path.join(defaultArtifactsDir(), "external-icon-links");
   mkdirSync(output, { recursive: true });
   const report = { revision: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(), checks: [] };
-  // Phones hide the header GitHub icon and reach it from the menu drawer.
-  const headerRepo = { selector: `.header-actions a[href="${REPO_URL}"]`, href: REPO_URL, label: "GitHub header" };
   const menuRepo = { selector: `#mobile-navigation .navigation-tools a[href="${REPO_URL}"]`, href: REPO_URL, label: "GitHub menu", inMenu: true };
-  const sharedLinks = [
-    ...SOCIAL_LINKS.map((social) => ({ selector: `.footer-social a[href="${social.href}"]`, href: social.href, label: social.label })),
-    { selector: `.footer-actions a[href="${CHATGPT_PLUGIN_URL}"]`, href: CHATGPT_PLUGIN_URL, label: "ChatGPT footer" },
-    { selector: `.footer-actions a[href="${REPO_URL}"]`, href: REPO_URL, label: "GitHub footer" },
-  ];
+
+  function linksForRoute(route, width) {
+    const fullFooter = route === "/";
+    const footerRepo = {
+      selector: fullFooter ? `.footer-actions a[href="${REPO_URL}"]` : `.footer-compact-links a[href="${REPO_URL}"]`,
+      href: REPO_URL,
+      label: fullFooter ? "GitHub footer" : "GitHub footer compatto",
+    };
+    const shared = fullFooter
+      ? [
+          ...SOCIAL_LINKS.map((social) => ({ selector: `.footer-social a[href="${social.href}"]`, href: social.href, label: social.label })),
+          { selector: `.footer-actions a[href="${CHATGPT_PLUGIN_URL}"]`, href: CHATGPT_PLUGIN_URL, label: "ChatGPT footer" },
+          footerRepo,
+        ]
+      : [footerRepo];
+    return width === 390 ? [menuRepo, ...shared] : shared;
+  }
+
   try {
     for (const route of ["/", "/supporto"]) for (const width of [390, 1280]) {
       const id = `${route === "/" ? "home" : "supporto"}-${width}`;
+      const methodologySelector = route === "/"
+        ? '.footer-actions a[href="/metodologia"]'
+        : '.footer-compact-links a[href="/metodologia"]';
       await runScenario(browser, {
         label: `Icone esterne ${id}`, pathname: route, width, touch: width === 390,
         baseUrl, suite: "external-icon-links", scenarioId: id,
         validate: async (page) => {
           const originalUrl = page.url();
           const originalTitle = await page.$eval("main h1", (node) => node.textContent);
-          const links = width === 390 ? [menuRepo, ...sharedLinks] : [headerRepo, ...sharedLinks];
-          if (width === 390) {
-            assert.equal(await page.$eval(headerRepo.selector, (anchor) => getComputedStyle(anchor).display), "none", "GitHub header: nascosto su telefono");
-          }
+          const links = linksForRoute(route, width);
           for (const link of links) {
             if (link.inMenu) {
               await page.tap(".mobile-menu-trigger");
@@ -68,7 +79,7 @@ export async function verifyExternalIconLinks(browser, baseUrl) {
           }
           // The external-link policy must not spread to the ordinary site menu/footer.
           const targetsBeforeInternalClick = new Set(browser.targets());
-          await page.click('.footer-actions a[href="/metodologia"]');
+          await page.click(methodologySelector);
           await page.waitForFunction(() => location.pathname === "/metodologia");
           assert.equal(new URL(page.url()).origin, baseUrl.origin);
           assert.ok(browser.targets().filter((target) => target.type() === "page").every((target) => targetsBeforeInternalClick.has(target)));

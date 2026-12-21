@@ -7,7 +7,7 @@ import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { Navigation } from "@/components/navigation";
 import { SectionContinue } from "@/components/section-continue";
 import { SectionNav } from "@/components/section-nav";
-import { SiteFooter } from "@/components/site-footer";
+import { SiteFooterShell } from "@/components/site-footer-shell";
 import { SiteGlobalJsonLd } from "@/components/site-global-json-ld";
 import { ROOT_SITE_METADATA } from "@/lib/page-metadata";
 import "./design-system.css";
@@ -68,7 +68,7 @@ export default function RootLayout({
           <div id="contenuto-principale" tabIndex={-1}>{children}</div>
           <ChromeUnlessImmersive>
             <SectionContinue />
-            <SiteFooter />
+            <SiteFooterShell />
           </ChromeUnlessImmersive>
         </div>
       </body>

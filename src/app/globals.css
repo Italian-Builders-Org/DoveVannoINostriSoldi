@@ -1352,6 +1352,42 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 @media (max-width: 380px) {
   .footer-actions, .footer-actions strong { font-size: var(--text-xs); }
 }
+.site-footer-compact {
+  border-top: 1px solid var(--color-divider);
+  background: var(--color-surface);
+}
+.footer-compact-inner {
+  display: grid;
+  gap: 12px;
+  padding-block: 20px 24px;
+}
+.footer-compact-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.footer-compact-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--color-neutral-700);
+  text-decoration: none;
+}
+.footer-compact-note {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--color-neutral-600);
+  font-size: var(--font-size-caption);
+  line-height: 1.5;
+}
+.footer-compact-note a { color: var(--color-text); font-weight: 500; }
+@media (hover: hover) and (pointer: fine) {
+  .footer-compact-links a:hover { color: var(--color-text); }
+}
+
 @media print {
   .footer-panorama { display: none; }
 }

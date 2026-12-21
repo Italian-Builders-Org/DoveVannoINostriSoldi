@@ -3,7 +3,29 @@ import { BrandIcon } from "@/components/brand-icons";
 import { Icon } from "@/components/icons";
 import { CHATGPT_PLUGIN_URL, CLAUDE_PLUGIN_URL, CONTACT_LINKS, NEWSLETTER_URL, REPO_URL, SOCIAL_LINKS } from "@/lib/site";
 
-export function SiteFooter() {
+export function SiteFooter({ variant = "full" }: { variant?: "full" | "compact" }) {
+  if (variant === "compact") {
+    return (
+      <footer className="site-footer site-footer-compact">
+        <div className="shell footer-compact-inner">
+          <nav className="footer-compact-links" aria-label="Link di servizio">
+            <Link prefetch={false} href="/fonti">Fonti</Link>
+            <Link prefetch={false} href="/metodologia">Metodo</Link>
+            <Link prefetch={false} href="/supporto">Supporto</Link>
+            <a href={NEWSLETTER_URL} target="_blank" rel="noopener noreferrer" aria-label="Newsletter (nuova scheda)">Newsletter</a>
+            <a href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub (nuova scheda)">GitHub</a>
+          </nav>
+          <p className="footer-compact-note">
+            Progetto di{" "}
+            <a href="https://x.com/dom_gag_96" target="_blank" rel="noreferrer">@dom_gag_96</a> e{" "}
+            <a href="https://x.com/fragiannicola" target="_blank" rel="noreferrer">@fragiannicola</a>
+            . Verifica sempre le fonti originali.
+          </p>
+        </div>
+      </footer>
+    );
+  }
+
   return (
     <footer className="site-footer">
       <div className="shell">

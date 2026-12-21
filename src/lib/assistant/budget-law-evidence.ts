@@ -9,7 +9,7 @@ function normalized(value: string): string {
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
     .toLocaleLowerCase("it-IT")
-    .replace(/[\u2019’']/gu, " ")
+    .replace(/[\u2019']/gu, " ")
     .replace(/[^\p{Letter}\p{Number}\s]/gu, " ")
     .replace(/\s+/gu, " ")
     .trim();

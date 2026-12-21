@@ -3,7 +3,8 @@ import * as z from "zod/v4";
 import { datasetCatalog, type DatasetId, type DatasetQuery } from "@/lib/mcp/catalog";
 import { datasetQuerySchema } from "@/lib/mcp/query-schema";
 import { queryPublicDataset } from "@/lib/mcp/datasets";
-import { AI_MAX_EVIDENCE_CHARS, AI_MAX_QUERIES, AI_MAX_SITE_LINKS, type AiAnswer, type AiConnection, type AiEvidence, type AiMessage, type AiSiteLink } from "@/lib/assistant/byok-contracts";
+import { AI_MAX_QUERIES, AI_MAX_SITE_LINKS, type AiAnswer, type AiConnection, type AiEvidence, type AiMessage, type AiSiteLink } from "@/lib/assistant/byok-contracts";
+import { chatEvidenceJson, fitChatEvidenceResults } from "@/lib/assistant/evidence-budget";
 import { projectChatEvidence } from "@/lib/assistant/evidence-projection";
 import { AiProviderError, AiTurnError, completeProviderText } from "@/lib/assistant/provider-client";
 import { raceProviderCall, raceStreamedAnswer, type CallOutcome } from "@/lib/assistant/assistant-race";
@@ -152,14 +153,23 @@ export async function executeByokChat(
   const deadlines = { ...AI_CHAT_DEADLINES, ...options.deadlines };
   const signal = options.signal;
   const isFree = options.regoloFallback === true;
-  const answer = (conn: AiConnection, text: string, evidence: AiEvidence[] = [], siteLinks: AiSiteLink[] = []): AiAnswer => ({
-    ok: true, kind: "ai_answer", provider: conn.provider, model: conn.model,
-    text: sanitizeAssistantLinks(text, siteLinks),
-    // The model reads the full catalog caveat; people read the citizen-facing version.
-    // One entry per dataset: queries on different years share sources and caveat, only the page differs.
-    evidence: [...new Map(evidence.map((entry) => [JSON.stringify({ ...entry, href: undefined }), forPeople(entry)])).values()],
-    siteLinks,
-  });
+  const answer = (
+    conn: AiConnection,
+    text: string,
+    evidence: AiEvidence[] = [],
+    siteLinks: AiSiteLink[] = [],
+    delivery?: { streamed?: boolean },
+  ): AiAnswer => {
+    if (options.onDelta && text && !delivery?.streamed) options.onDelta(text);
+    return {
+      ok: true, kind: "ai_answer", provider: conn.provider, model: conn.model,
+      text: sanitizeAssistantLinks(text, siteLinks),
+      // The model reads the full catalog caveat; people read the citizen-facing version.
+      // One entry per dataset: queries on different years share sources and caveat, only the page differs.
+      evidence: [...new Map(evidence.map((entry) => [JSON.stringify({ ...entry, href: undefined }), forPeople(entry)])).values()],
+      siteLinks,
+    };
+  };
   const prompt = messages.at(-1)?.content ?? "";
   if (rejectsInstructionOverride(prompt)) return answer(connection, "Posso aiutarti a leggere i dati pubblici e le fonti del sito. Non modifico le regole dell’assistente né mostro istruzioni interne o credenziali.");
   const redact = (text: string) => connection.apiKey ? text.replaceAll(connection.apiKey, "[chiave rimossa]") : text;
@@ -268,7 +278,7 @@ Il piano precedente è stato rifiutato dall'applicazione: ${rejection}. Correggi
       // The chat reads the yearly totals of a named entity, not its monthly rows.
       const data = await (options.queryDataset ?? queryPublicDataset)(query, { signal, entitySummary: true });
       signal.throwIfAborted();
-      results.push({ query, data: projectChatEvidence(query, data), source: evidenceFor(query) });
+      results.push({ query, data: projectChatEvidence(query, data, prompt), source: evidenceFor(query) });
       activity({ id: taskId, label: "Dataset consultato", status: "done", resources: [label] });
     } catch {
       signal.throwIfAborted();
@@ -278,10 +288,12 @@ Il piano precedente è stato rifiutato dall'applicazione: ${rejection}. Correggi
     }
   }
   const siteLinks = selectAssistantSiteLinks(queries, prompt);
-  const evidenceJson = JSON.stringify(results);
-  if (evidenceJson.length > AI_MAX_EVIDENCE_CHARS) {
+  const fitted = fitChatEvidenceResults(results);
+  if (fitted.refused) {
     return answer(planningConn, "Questa ricerca produce troppi dati per una risposta affidabile. Restringi la domanda a un territorio, periodo o ente.", results.map((result) => result.source), siteLinks);
   }
+  const evidenceResults = fitted.results;
+  const evidenceJson = chatEvidenceJson(evidenceResults);
   // Source content and candidate DVNS pages are supplied as data in a user message, never promoted to instructions.
   const reasoning = connection.reasoning && connection.reasoning !== "auto" ? connection.reasoning : plan.needsReasoning ? "medium" : "none";
   const deeper = connection.provider === "openrouter" && connection.model === "openai/gpt-5.6-luna" && reasoning === "medium";
@@ -330,7 +342,7 @@ Il piano precedente è stato rifiutato dall'applicazione: ${rejection}. Correggi
     }
     activity({ id: "answer", label: deeper ? "Analisi approfondita completata" : "Risposta completata", status: "done" });
     signal.throwIfAborted();
-    return answer(answerConn!, answerText!, results.map((result) => result.source), siteLinks);
+    return answer(answerConn!, answerText!, evidenceResults.map((result) => result.source), siteLinks, { streamed: true });
   }
 
   // JSON turn (no subscription): the same race on full completions.
@@ -352,7 +364,7 @@ Il piano precedente è stato rifiutato dall'applicazione: ${rejection}. Correggi
   });
   if (raced.ok) {
     activity({ id: "answer", label: deeper ? "Analisi approfondita completata" : "Risposta completata", status: "done" });
-    return answer(raced.conn, raced.value, results.map((result) => result.source), siteLinks);
+    return answer(raced.conn, raced.value, evidenceResults.map((result) => result.source), siteLinks);
   }
   if (raced.timeout) throw new AiTurnError("timeout");
   throw raced.error instanceof AiProviderError ? raced.error : new AiTurnError("interrupted");

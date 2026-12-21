@@ -5,16 +5,23 @@ import { isFreeQuota, type FreeQuota } from "@/lib/assistant/free-contracts";
 
 export function useAssistantQuota() {
   const [quota, setQuota] = useState<FreeQuota | null>(null);
+  /** The last check did not reach the server: say so instead of «checking» forever. */
+  const [failed, setFailed] = useState(false);
   const pending = useRef<AbortController | null>(null);
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (): Promise<FreeQuota | null> => {
     pending.current?.abort();
     const controller = new AbortController();
     pending.current = controller;
     try {
       const response = await fetch("/api/assistant/quota", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}", credentials: "same-origin", cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]) });
       const value: unknown = await response.json();
-      if (pending.current === controller && !controller.signal.aborted) setQuota(isFreeQuota(value) ? value : null);
-    } catch { if (!controller.signal.aborted && pending.current === controller) setQuota(null); }
+      const next = isFreeQuota(value) ? value : null;
+      if (pending.current === controller && !controller.signal.aborted) { setQuota(next); setFailed(!next); }
+      return next;
+    } catch {
+      if (!controller.signal.aborted && pending.current === controller) { setQuota(null); setFailed(true); }
+      return null;
+    }
   }, []);
   useEffect(() => {
     const visible = () => { if (document.visibilityState === "visible") void refresh(); };
@@ -34,5 +41,5 @@ export function useAssistantQuota() {
     const next = { available: true, remaining: Number(remaining), resetAt };
     if (remaining !== null && isFreeQuota(next)) setQuota(next);
   }
-  return { quota, refresh, readHeaders };
+  return { quota, failed, refresh, readHeaders };
 }

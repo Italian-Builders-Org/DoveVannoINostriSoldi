@@ -6,7 +6,7 @@ const browser=await launchBrowser();
 const base=defaultBaseUrl();
 mkdirSync('artifacts/browser',{recursive:true});
 try {
-  for(const width of [320,390,768,1280]) {
+  for(const width of (process.env.DVNS_WIDTHS??'320,390,768,1280').split(',').map(Number)) {
     const page=await createPage(browser,{width});
     const errors=[],requests=[];
     let hold=false,held;
@@ -66,7 +66,7 @@ try {
     await replace(field,'');
     await page.type(field,'@');await page.waitForSelector('[role="listbox"]');
     await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');
-    assert.match(await page.$eval(field,el=>el.value),/Calabria/);assert.equal(requests.length,0);
+    assert.match(await page.$eval(field,el=>el.value),/debito pubblico/);assert.equal(requests.length,0);
     await page.keyboard.press('Enter');await page.waitForSelector('dialog[open]');
     assert.equal(requests.length,0,'no key, no provider call');
     const selectGeometry=await page.$eval('#assistant-provider',el=>{const field=el.getBoundingClientRect(),icon=el.parentElement.querySelector('svg').getBoundingClientRect();return{center:Math.abs(field.top+field.height/2-icon.top-icon.height/2),right:field.right-icon.right,padding:parseFloat(getComputedStyle(el).paddingRight)};});
@@ -133,33 +133,31 @@ try {
       assert.ok(Math.abs(rhythm.headingToDataset-rhythm.headingToPages)<=2,`${width}: «Fonti» and «Approfondisci» headings sit at different steps ${JSON.stringify(rhythm)}`);
       assert.ok(rhythm.sourcesToLimits>rhythm.datasetToSources,`${width}: sources sit closer to the limits than to their dataset ${JSON.stringify(rhythm)}`);
     }
-    // The dataset (the provenance on DVNS) is never paler than the upstream publishers listed under it.
-    const linkColors=await page.$eval('[data-assistant-reply] section:not([data-site-links])',section=>[section.querySelector('a[href^="/"]'),section.querySelector('a[href^="http"]')].map(a=>getComputedStyle(a).color));
-    assert.equal(linkColors[0],linkColors[1],`${width}: dataset link colour differs from source links`);
-    // One section grammar: the same visual step above «Fonti» and «Approfondisci», one inner inset for the
-    // bordered surfaces (table, limits, page card), and section headings that outrank the card titles below them.
+    // One colophon grammar: the dataset is as dark as the answer, datasets, limits and pages share one left edge,
+    // the table sits on the prose edge, and labels start on the line of their content when they sit beside it.
     const grammar=await page.$eval('[data-assistant-reply]',reply=>{
       const glyphs=el=>{const range=document.createRange();range.selectNodeContents(el);const rects=[...range.getClientRects()].filter(r=>r.height>0);return{top:Math.min(...rects.map(r=>r.top)),bottom:Math.max(...rects.map(r=>r.bottom)),left:Math.min(...rects.map(r=>r.left))};};
       const sources=reply.querySelector('section:not([data-site-links])'),pages=reply.querySelector('section[data-site-links]');
       const prose=[...sources.previousElementSibling.querySelectorAll('p')].at(-1),limits=sources.querySelector('a[href^="http"]').closest('ul').nextElementSibling;
-      const card=pages.querySelector('a'),box=el=>el.getBoundingClientRect();
+      const dataset=sources.querySelector('a[href^="/"]'),title=pages.querySelector('a strong'),labels=[sources,pages].map(section=>section.querySelector('h2'));
       return{
-        aboveSources:glyphs(sources.querySelector('h2')).top-glyphs(prose).bottom,
-        abovePages:glyphs(pages.querySelector('h2')).top-box(limits).bottom,
-        insets:[box(limits.querySelector('svg')).left-box(limits).left,glyphs(card.querySelector('strong')).left-box(card).left].map(Math.round),
-        // The table has rules but no box: its text sits on the prose edge.
+        datasetColour:getComputedStyle(dataset).color===getComputedStyle(prose).color,
+        edges:[dataset,limits,title].map(el=>Math.round(glyphs(el).left-glyphs(dataset).left)),
+        labelLeft:Math.round(glyphs(labels[0]).left-glyphs(prose).left),labelLines:[glyphs(labels[0]).top-glyphs(dataset).top,glyphs(labels[1]).top-glyphs(title).top].map(Math.round),
+        aboveSources:glyphs(labels[0]).top-glyphs(prose).bottom,abovePages:glyphs(labels[1]).top-limits.getBoundingClientRect().bottom,
         tableEdge:Math.round(glyphs(reply.querySelector('td')).left-glyphs(prose).left),
-        weights:[getComputedStyle(pages.querySelector('h2')).fontWeight,getComputedStyle(card.querySelector('strong')).fontWeight].map(Number),
       };
     });
-    assert.ok(Math.abs(grammar.aboveSources-grammar.abovePages)<=3,`${width}: sections start at different steps ${JSON.stringify(grammar)}`);
-    assert.ok(Math.max(...grammar.insets)-Math.min(...grammar.insets)<=1,`${width}: bordered surfaces use different insets ${JSON.stringify(grammar)}`);
+    assert.ok(grammar.datasetColour,`${width}: the dataset link is paler than the answer`);
+    assert.deepEqual(grammar.edges,[0,0,0],`${width}: dataset, limits and pages leave their shared edge ${JSON.stringify(grammar)}`);
+    assert.equal(grammar.labelLeft,0,`${width}: «Fonti» leaves the prose edge ${JSON.stringify(grammar)}`);
+    if(width>600)assert.ok(grammar.labelLines.every(step=>Math.abs(step)<=2),`${width}: a label is off the line of its content ${JSON.stringify(grammar)}`);
+    assert.ok(grammar.aboveSources>=grammar.abovePages&&grammar.abovePages>=16,`${width}: the colophon is not set apart from the answer ${JSON.stringify(grammar)}`);
     assert.ok(Math.abs(grammar.tableEdge)<=1,`${width}: table text leaves the prose edge ${JSON.stringify(grammar)}`);
     const dockedInset=await sendInset();
     assert.equal(await plusEdge(),emptyPlusEdge,`${width}: the «+» moves when the composer docks`);
     assert.equal(dockedInset.right,emptyInset.right,`${width}: send button inset changes with the composer shape ${JSON.stringify({emptyInset,dockedInset})}`);
     assert.equal(dockedInset.bottom,dockedInset.right,`${width}: docked send button sits closer to one edge ${JSON.stringify(dockedInset)}`);
-    assert.ok(grammar.weights[0]>grammar.weights[1],`${width}: a card title is as heavy as its section heading ${JSON.stringify(grammar)}`);
     // Focus rings (2px + 3px offset) must fit inside the horizontally clipping scroller.
     const ringRoom=await page.$eval('[data-assistant-reply]',el=>{const scroller=el.closest('[role="log"]');const box=scroller.getBoundingClientRect();return Math.min(...[...el.querySelectorAll('a, summary, button, [tabindex="0"]')].map(node=>{node.focus({focusVisible:true});const style=getComputedStyle(node);const ring=parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset);const rect=node.getBoundingClientRect();node.blur();return Math.min(rect.left-box.left,box.right-rect.right)-ring;}));});
     assert.ok(ringRoom>=0,`${width}: a focus ring is clipped by ${-ringRoom}px at the scroller edge`);
@@ -172,11 +170,19 @@ try {
     const copiedAnswer=await page.evaluate(()=>window.__copiedText);
     assert.equal(copiedAnswer.split('\n').at(-1),'SIOPE: https://www.siope.it/');
     assert.ok(copiedAnswer.includes('Apri i Comuni,')&&copiedAnswer.includes(`Comuni: ${new URL('/comuni',base).href}`),'copy flattens links and lists site pages');
-    await click('Copia domanda');
-    assert.equal(await page.evaluate(()=>window.__copiedText),'Quanto hanno speso i Comuni nel 2025?');
+    // Touch screens copy the question by long press: the button would only take room beside the bubble.
+    if(await page.evaluate(()=>matchMedia('(hover: hover)').matches)){
+      await click('Copia domanda');
+      assert.equal(await page.evaluate(()=>window.__copiedText),'Quanto hanno speso i Comuni nel 2025?');
+    }
     await page.type(field,'E nel 2024?');await page.keyboard.press('Enter');await complete(2);
     assert.deepEqual(requests[1].body.messages.map(message=>message.role),['user','assistant','user']);
-    assert.equal(await page.$('main[data-toolbar-hidden="true"]'),null,'streaming and auto-follow never hide the toolbar');
+    assert.equal(await page.$('main[data-toolbar-hidden="true"]'),null,'streaming and programmatic scrolls never hide the toolbar');
+    // The new question is at the top and its answer starts right below it: nobody lands on the sources.
+    // Smooth scrolling needs a moment to settle.
+    await page.waitForFunction(()=>{const log=document.querySelector('[role="log"]').getBoundingClientRect(),top=[...document.querySelectorAll('[data-assistant-reply]')].at(-1).previousElementSibling.getBoundingClientRect().top-log.top;return top>=0&&top<=90;});
+    const placed=await page.evaluate(()=>{const log=document.querySelector('[role="log"]').getBoundingClientRect(),reply=[...document.querySelectorAll('[data-assistant-reply]')].at(-1),question=reply.previousElementSibling.getBoundingClientRect(),first=reply.querySelector('h3,p').getBoundingClientRect();return{question:question.top-log.top,answer:first.top-question.bottom,visible:first.bottom<log.bottom};});
+    assert.ok(placed.question>=0&&placed.question<=90&&placed.answer>=8&&placed.answer<=90&&placed.visible,`${width}: the new turn is not anchored at the top ${JSON.stringify(placed)}`);
     if(width<=600){
       // On phones the toolbar slides away only when the reader scrolls down, and returns on scroll up.
       await page.$eval('[role="log"]',el=>{el.scrollTop=0;});await page.waitForFunction(()=>!document.querySelector('main[data-toolbar-hidden="true"]'));
@@ -212,7 +218,7 @@ try {
     const composer=await page.$eval(field,el=>{const r=el.closest('form').getBoundingClientRect();return{bottom:r.bottom,viewport:innerHeight,overflow:document.body.scrollWidth-document.documentElement.clientWidth};});
     assert.ok(composer.bottom<=composer.viewport&&composer.viewport-composer.bottom<130,`${width}: composer not docked`);
     assert.ok(composer.overflow<=1);
-    await click('Nuova chat');assert.equal(await page.$$eval('[data-assistant-reply]',els=>els.length),0);
+    assert.equal(await page.$('main[data-toolbar-hidden="true"]'),null,`${width}: the toolbar is hidden after a stop`);await click('Nuova chat');assert.equal(await page.$$eval('[data-assistant-reply]',els=>els.length),0);
     // Hold the last frame until the first paragraph is visible. Collapsing the
     // activity log here used to move a short answer up by more than 100px.
     await page.evaluate(() => {
@@ -264,6 +270,31 @@ try {
     await page.waitForSelector('[data-assistant-activity] button[aria-expanded="true"]');
     assert.match(await page.$eval('[data-assistant-activity] ol', el => el.innerText), /Pagamenti dei Comuni/);
     await click('Nuova chat');
+    // Suggested questions are sent as they are and leave the draft alone; they belong to the latest answer only.
+    respond=request=>sse([{type:'delta',text:'Una riga.'},{type:'done',response:{...answer,text:'Una riga.',siteLinks:[],followUps:['E nel 2023?','Quanto ha speso la Calabria nel 2025?']}}])(request);
+    await replace(field,'Domanda con seguito');await page.keyboard.press('Enter');await complete(1);
+    await page.waitForSelector('[data-follow-ups] button');
+    await page.type(field,'bozza mia');
+    const before=requests.length;
+    await page.click('[data-follow-ups] button');await complete(2);
+    assert.equal(requests.length,before+1);assert.equal(requests.at(-1).body.messages.at(-1).content,'E nel 2023?');
+    assert.equal(await page.$eval(field,el=>el.value),'bozza mia','a suggested question must not erase the draft');
+    assert.equal(await page.$$eval('[data-follow-ups]',els=>els.length),1,'only the latest answer offers next questions');
+    // Keyboard: Up in an empty field reopens the last question; Escape stops a running search.
+    await replace(field,'x');await page.keyboard.press('Backspace');await page.keyboard.press('ArrowUp');
+    await page.waitForSelector('[id^="edit-message-"]');assert.equal(await page.$eval('[id^="edit-message-"]',el=>el.value),'E nel 2023?');
+    await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('[id^="edit-message-"]'));
+    hold=true;await replace(field,'Domanda fermata da tastiera');await page.keyboard.press('Enter');
+    await page.waitForSelector('button[aria-label="Interrompi ricerca"]');await page.focus(field);await page.keyboard.press('Escape');
+    await page.waitForFunction(()=>document.body.innerText.includes('Ricerca interrotta.')&&!document.querySelector('button[aria-label="Interrompi ricerca"]'));
+    hold=false;if(held)await fulfill(held).catch(()=>{});
+    // Offline: the message names the cause.
+    await page.evaluate(()=>Object.defineProperty(navigator,'onLine',{configurable:true,value:false}));
+    respond=request=>request.abort('internetdisconnected');
+    await replace(field,'Domanda senza rete');await page.keyboard.press('Enter');
+    await page.waitForFunction(()=>document.querySelector('[data-assistant-error]')?.innerText.includes('offline'));
+    await page.evaluate(()=>{delete navigator.onLine;});
+    await click('Nuova chat');
     // Client robustness, on the same connection (the key stays, the thread was just reset).
     // 1) An error after partial text keeps that text on screen and offers a retry.
     respond=fulfill;
@@ -277,7 +308,7 @@ try {
     assert.match(broken.text,/La risposta si è interrotta\./,'the failure reads one human sentence');
     if(width<600){
       // The error must end up in view above the docked composer, not hidden behind it.
-      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      await page.waitForFunction(()=>document.querySelector('[data-assistant-error]').getBoundingClientRect().bottom<=document.querySelector('#assistant-prompt').closest('form').getBoundingClientRect().top+1).catch(()=>{});
       const view=await page.evaluate(()=>{const node=document.querySelector('[data-assistant-error]'),box=node.getBoundingClientRect(),composer=document.querySelector('#assistant-prompt').closest('form').getBoundingClientRect(),scroller=node.closest('[role="log"]').getBoundingClientRect();return{bottom:box.bottom,composerTop:composer.top,scrollerBottom:scroller.bottom};});
       assert.ok(view.bottom<=view.composerTop+1,`${width}: the error stays covered by the composer ${JSON.stringify(view)}`);
       assert.ok(view.bottom<=view.scrollerBottom+1,`${width}: the error sits outside the message viewport ${JSON.stringify(view)}`);
@@ -319,17 +350,17 @@ try {
     assert.equal((await page.evaluate(()=>document.body.innerText)).split('Scrivi una domanda prima di inviare.').length-1,1,'the empty_prompt message is not duplicated');
     respond=fulfill;
     assert.ok(await page.$('button[aria-label^="Impostazioni AI:"]'));
-    await page.click('button[aria-label^="Impostazioni AI:"]');await page.click('button::-p-text(Scollega e rimuovi chiave)');
+    await page.click('button[aria-label^="Impostazioni AI:"]');await page.waitForSelector('dialog[open]');await page.click('button::-p-text(Scollega e rimuovi chiave)');
     await page.waitForSelector('button[aria-label="Usa la tua chiave AI"]');
-    await click('Usa la tua chiave AI');assert.equal(await page.$eval('#assistant-api-key',el=>el.value),'');
+    await click('Usa la tua chiave AI');await page.waitForSelector('#assistant-api-key');assert.equal(await page.$eval('#assistant-api-key',el=>el.value),'');
     await page.select('#assistant-provider','anthropic');await page.type('#assistant-api-key','test-only-anthropic-key-123');
     await page.click('dialog input[type="checkbox"]');await page.click('button[type="submit"]::-p-text(Usa in questa scheda)');
     await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
-    await page.waitForSelector('button[aria-label="Usa la tua chiave AI"]');await click('Usa la tua chiave AI');
+    await page.waitForSelector('button[aria-label="Usa la tua chiave AI"]');await click('Usa la tua chiave AI');await page.waitForSelector('#assistant-api-key');
     assert.equal(await page.$eval('#assistant-api-key',el=>el.value),'');
     await page.type('#assistant-api-key','test-only-unsaved-key-123');await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
     await page.waitForFunction(()=>!document.querySelector('dialog[open]'));await page.reload({waitUntil:'networkidle0'});
-    await click('Usa la tua chiave AI');assert.equal(await page.$eval('#assistant-api-key',el=>el.value),'');
+    await click('Usa la tua chiave AI');await page.waitForSelector('#assistant-api-key');assert.equal(await page.$eval('#assistant-api-key',el=>el.value),'');
     assert.equal(await page.evaluate(()=>[...Object.values(localStorage),...Object.values(sessionStorage)].some(value=>value.includes('test-only-'))),false);
     await page.keyboard.press('Escape');await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Usa la tua chiave AI');
     assert.deepEqual(errors,[]);await page.close();

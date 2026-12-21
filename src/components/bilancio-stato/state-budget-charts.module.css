@@ -44,7 +44,11 @@
 .miniTable tr[data-current="true"] { font-weight: 600; }
 .num { text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .figure :is(button, input):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
-@media (max-width: 620px) { .figure { padding: 1rem .8rem; } }
+@media (max-width: 620px) {
+  .figure { padding: 1rem .8rem; }
+  /* A 320px le voci lunghe (es. "Relazioni finanziarie con le autonomie territoriali") allargavano la tabella oltre lo schermo. */
+  .miniTable th, .miniTable td { padding: .45rem .3rem; overflow-wrap: anywhere; hyphens: auto; }
+}
 @media print { .controls, .slider, .more { display: none; } .figure { break-inside: avoid; } }
 .block { margin-top: 2.4rem; }
 .blockTitle { margin: 0 0 .8rem; font-size: var(--text-2xl); line-height: 1.25; }

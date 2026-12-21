@@ -216,9 +216,14 @@ try {
           await page.waitForSelector('#mobile-navigation', { hidden: true });
           await page.waitForSelector('.mobile-menu-trigger[aria-expanded="false"]');
         }
-        // Newsletter lives in the drawer tools, not the header toolbar.
+        // Newsletter sits in the header toolbar and in the drawer tools.
         if (width > 350) {
-          assert.equal(await page.$('.header-actions .header-action-newsletter'), null, 'Newsletter fuori dalla toolbar desktop');
+          const headerNewsletter = await page.$eval('.header-actions .header-action-newsletter', (link) => {
+            const { width, height } = link.getBoundingClientRect();
+            return { width, height, label: link.getAttribute('aria-label') };
+          });
+          assert.match(headerNewsletter.label, /newsletter/i);
+          assert.ok(headerNewsletter.width >= 44 && headerNewsletter.height >= 44, 'Newsletter nell\'header raggiungibile al tocco');
           await openMenu(page);
           const newsletterSelector = `#mobile-navigation .navigation-tools a[href="${NEWSLETTER_URL}"]`;
           const newsletter = await page.$eval(newsletterSelector, (link) => {

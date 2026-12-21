@@ -355,6 +355,12 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
             </nav>
           )}
           <div className="header-actions">
+            <a href={NEWSLETTER_URL} target="_blank" rel="noopener noreferrer"
+              className="header-action header-action-icon header-action-newsletter"
+              aria-label="Iscriviti alla newsletter (nuova scheda)" title="Iscriviti alla newsletter">
+              <Icon name="mail" size={20} />
+              <span>Newsletter</span>
+            </a>
             <ThemeToggle />
           </div>
         </div>

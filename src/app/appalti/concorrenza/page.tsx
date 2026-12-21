@@ -15,6 +15,8 @@ import { integer, longDate } from "@/lib/format";
 import base from "../appalti.module.css";
 import { ScrollRegion } from "../scroll-region";
 import styles from "./concorrenza.module.css";
+import { OffertaUnicaPanel } from "./offerta-unica-section";
+import { AffidamentiSenzaGaraPanel, InEvidenzaPanel, SubappaltiPanel } from "./senza-gara-section";
 
 const PAGE_PATH = "/appalti/concorrenza";
 
@@ -1050,6 +1052,7 @@ export default async function ConcorrenzaPage() {
           </span>
           <span>· Commissione UE, Scoreboard 2024</span>
           <span>· TED, avvisi 2024-2026</span>
+          <span>· ANAC, aggiudicatari e subappalti 2019-2025</span>
         </p>
       </div>
 
@@ -1061,7 +1064,11 @@ export default async function ConcorrenzaPage() {
       ) : (
         <>
           <Headline rows={data.indicatori} />
+          <InEvidenzaPanel rows={data.indicatori} />
           <Caveats data={data} />
+          <OffertaUnicaPanel rows={data.indicatori} />
+          <AffidamentiSenzaGaraPanel rows={data.indicatori} />
+          <SubappaltiPanel rows={data.indicatori} />
           <PartecipantiPanel rows={data.indicatori} />
           <AndamentoRegioniPanel rows={data.indicatori} />
           <NaturaPanel rows={data.indicatori} />

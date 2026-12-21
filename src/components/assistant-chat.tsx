@@ -643,7 +643,7 @@ export function AssistantChat() {
                 {dragging ? <span className={styles.dropHint}>Rilascia i file qui</span> : null}
                 <label htmlFor="assistant-prompt" className={styles.srOnly}>Domanda in italiano</label>
                 <textarea ref={input} id="assistant-prompt" value={draft} onChange={(event) => changeDraft(event.target.value)} onKeyDown={keyDown}
-                  placeholder={atLimit ? "Apri una nuova chat per continuare" : hasConversation ? "Fai un’altra domanda…" : "Chiedi ai dati…"} rows={1} readOnly={voice.busy} aria-invalid={tooLong || undefined}
+                  placeholder={atLimit ? "Limite di domande raggiunto" : hasConversation ? "Fai un’altra domanda…" : "Chiedi ai dati…"} rows={1} readOnly={voice.busy} aria-invalid={tooLong || undefined}
                   aria-describedby={`assistant-help assistant-count${tooLong ? " assistant-prompt-limit" : ""}`} aria-controls={menu && menu !== "add" ? "assistant-options" : undefined}
                   aria-activedescendant={menu && options[activeOption] ? `assistant-option-${activeOption}` : undefined} aria-haspopup="listbox" />
                 <div className={styles.composerControls}>

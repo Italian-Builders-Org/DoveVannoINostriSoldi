@@ -34,6 +34,21 @@ sito («Approfondisci»), scelte dal server e mai dal modello:
 - il modello riceve le pagine come dati e può citarle con `[testo](/percorso)`;
   `markdown-link-sanitizer.ts` riduce a testo, prima dell’evento `done`, ogni altro link.
 
+A ogni invio la nuova domanda si porta in cima all’area dei messaggi e la risposta si scrive sotto:
+la pagina non insegue il testo e nessuno finisce sulle fonti con l’inizio già scorso via. «Vai in
+fondo» compare solo se il contenuto continua sotto il bordo; usato durante lo streaming, segue il
+testo finché chi legge non scorre verso l’alto.
+
+Sotto l’ultima risposta compaiono fino a tre domande successive (`followUps`). Le scrive il
+modello in coda alla risposta dopo il marcatore `[[seguito]]`, senza chiamate aggiuntive:
+`follow-ups.ts` trattiene il marcatore dallo streaming, scarta ciò che non è una domanda breve e
+distinta o contiene link, e il contratto ne limita numero e lunghezza. Un tocco le invia e lascia
+intatta la bozza nel campo. Anche un chiarimento propone domande complete tra cui scegliere.
+
+Tastiera: Invio invia, Esc interrompe la ricerca, Freccia su con il campo vuoto riapre l’ultima
+domanda. Se il conteggio delle domande gratuite non è leggibile, la chat lo dice e offre
+«Riprova» invece di chiedere una chiave personale.
+
 Le pagine si aprono in una nuova scheda: la conversazione vive solo nella memoria della
 pagina e andrebbe persa uscendo; lo segnalano l’icona ↗ e un testo per i lettori di schermo.
 Sotto «Fonti» il nome del dataset apre la sua pagina DVNS: è il primo collegamento di
@@ -41,8 +56,8 @@ Sotto «Fonti» il nome del dataset apre la sua pagina DVNS: è il primo collega
 percorso interno (`AiEvidence.href`). Una pagina già linkata nel testo o dal nome del dataset non
 viene ripetuta in «Approfondisci». La data di snapshot di una fonte (`dataAsOf` del catalogo) è
 un campo separato (`AiSource.asOf`, «dati al 14 set 2026») e non viene più presentata come periodo.
-I limiti del dato sono una nota di sistema (icona e riquadro), distinta dalle
-citazioni del testo del modello. I link alle fonti ufficiali vengono dal catalogo server.
+Fonti, limiti e «Approfondisci» formano un colophon compatto a due colonne (una su telefono),
+separato dal testo da un filetto: i limiti sono sempre visibili per intero, mai in un riquadro. I link alle fonti ufficiali vengono dal catalogo server.
 Il modello legge i limiti completi del catalogo; la risposta mostra una versione leggibile,
 senza dettagli di protocollo MCP/API (`public-caveat.ts`). Il prompt chiede al modello di non
 ripetere questi limiti generali nel testo.
@@ -193,13 +208,27 @@ riconciliano i valori con gli adapter reali, preservano fonti, flag e perimetri 
 controllano il budget di un confronto SSN/COFOG. Questa preparazione riduce gli
 errori di scala; non certifica la correttezza di ogni risposta generata.
 
+Per tutti gli altri dataset vale una regola sola (`scaledFieldsAsRead`): il nome del campo dichiara
+la scala, quindi `*Cents` diventa `*Euros`, `*BasisPoints` diventa `*Percent` e `*Hundredths`,
+`*Tenths`, `*Milli`, `*Millionths` perdono il suffisso con il valore già diviso. Un dataset nuovo
+che rispetta i nomi non richiede altro. Lasciata al modello, la conversione aveva trasformato
+1.887 punti base in «1,9%». I valori per abitante li calcola l’applicazione (`needsPopulation` nel
+piano, `euroPerAbitante` nell’evidenza) sulla popolazione nazionale di `siope_comuni`, citata tra
+le fonti: senza denominatore il modello ne inventava uno.
+
 Limiti per domanda: due chiamate AI ordinarie (nella modalità gratuita il modello di riserva
 può lavorare in parallelo o al posto del principale, vedi «Regolo e quota gratuita»), due query, 5 righe dove è supportato `limit`,
 offset 100, nessun cursore, evidenza entro 24.000 caratteri e risposta entro 2.048 token /
-8.000 caratteri. Se l’evidenza è troppo grande, la ricerca chiede di restringere il campo,
-senza troncamenti silenziosi. Il catalogo compatto iniziale è di circa 9.600 caratteri,
-contro circa 31.000 includendo descrizioni e caveat ripetuti (50 dataset al momento
-_della verifica_). La riduzione del testo non è una misura del costo effettivo del provider.
+8.000 caratteri. Un `limit` più alto viene ridotto, non rifiutato. Se una
+sola fonte supera il budget, i suoi elenchi vengono accorciati e `righeOmesse` dichiara al modello
+quante righe mancano; se non basta, la ricerca chiede di restringere il campo. Il catalogo del
+piano contiene per ogni dataset anche l’inizio della descrizione (al massimo 130 caratteri): con i
+soli titoli il modello negava dati presenti, come i pagamenti PNRR.
+
+Le due query sono lette in parallelo, ciascuna entro 20 secondi. Se una fallisce la risposta usa
+l’altra e dice quale fonte manca. Se falliscono tutte per un valore di filtro sconosciuto, il
+messaggio dell’adapter («Regione non trovata: …», lo stesso pubblicato dal server MCP) torna al
+modello per un solo piano corretto; guasti e timeout non generano altre chiamate.
 
 ## Streaming, sicurezza e limiti operativi
 
@@ -221,7 +250,9 @@ Il server decodifica SSE dai quattro provider, gestisce UTF-8 spezzato, heartbea
 errori, budget e cancellazione. Nessun evento di ragionamento, header, testo di errore
 upstream o credenziale viene riversato nel client. Risposte parziali non vengono marcate
 come complete; il pulsante stop abortisce la richiesta e non annulla costi già maturati.
-Il parser richiede una terminazione valida e applica un budget anche ai byte ricevuti.
+Il parser richiede una terminazione valida e applica un budget anche ai byte ricevuti: 2 MB per
+stream e 256 KB per singolo frame. Il ragionamento privato occupa circa 230 byte per token; con il
+vecchio tetto di 256 KB complessivi le risposte complete a domande complesse venivano scartate.
 
 Il system prompt condiviso è in `src/lib/assistant/system-prompt.ts`: definisce DVNS
 come progetto civico open source e indipendente, l'ambito dell'assistente e il tono
@@ -319,20 +350,21 @@ Authorization né opzioni di ragionamento dal client. La chiave condivisa viene 
 nel modulo `server-only` `free-quota.ts`. Il percorso personale non ripiega mai sulla
 chiave condivisa. Regolo usa Chat Completions, uno strumento nominato per il piano e
 SSE per la risposta. Lo sforzo di ragionamento è configurato per modello e fase in
-`regolo-models.ts` (nessun confronto di stringhe sparso): DeepSeek pianifica con il default
-del provider e risponde con `reasoning_effort: none`, o con il default quando il piano chiede
+`regolo-models.ts` (nessun confronto di stringhe sparso): DeepSeek pianifica
+e risponde con `reasoning_effort: none`, o con il default quando il piano chiede
 ragionamento. Il ragionamento privato (`reasoning_content`) non arriva mai al client.
 DeepSeek V4.1 Flash legge le immagini: un turno con immagini resta interamente su DeepSeek.
 
 Il modello di riserva è `glm5.3` con `reasoning_effort: low` (mai `none`: su GLM 5.3 rallenta
-e può esaurire i token). Entra quando il principale è lento, non solo quando sbaglia: dopo 8
+e può esaurire i token). Entra quando il principale è lento, non solo quando sbaglia: dopo 6
 secondi senza piano o 9 senza primo token parte in parallelo e vince il primo risultato
 valido, l’altra chiamata viene annullata; mai due stream scrivono lo stesso turno (attività
 «Passo a un modello più rapido»). Entra anche dopo un errore recuperabile (`model`, `provider`,
 `response`) e, una sola volta, se lo stream si interrompe a metà (evento `reset`). Errori di
 autenticazione, credito o rate limit del conto e gli annullamenti non la avviano; GLM 5.3 non
 legge immagini, quindi un turno con immagini non ha riserva. Misure del 16 dicembre 2026 sul
-prompt reale (102 dataset): DeepSeek 3,8-4,1 s per il piano e 0,7 s al primo token; GLM 5.3
+prompt reale (102 dataset): DeepSeek 0,7 s al primo token (piano, misurato il 21 dicembre
+senza ragionamento: 1,1-2,3 s, contro 2,7-14,8 s con il default); GLM 5.3
 low 4,5 s e 1,4 s; il precedente `glm5.2` 26-50 s per il solo piano. La modalità personale
 resta senza retry automatici di DVNS; con una chiave Regolo propone `deepseek-v4.1-flash`, poi
 `glm5.3` e `glm5.2`, e rifiuta prima di ogni chiamata un turno con immagini verso un modello

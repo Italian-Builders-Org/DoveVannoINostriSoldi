@@ -4,17 +4,23 @@ import {launchBrowser,closeBrowser,createPage,defaultBaseUrl} from './harness.mj
 const browser=await launchBrowser(),base=defaultBaseUrl();mkdirSync('artifacts/browser',{recursive:true});
 try{
  for(const width of [390,768,1280]){
-  const page=await createPage(browser,{width});await page.setViewport({width,height:900});const requests=[],errors=[];let remaining=10;
+  const page=await createPage(browser,{width});await page.setViewport({width,height:900});const requests=[],errors=[];let remaining=10,quotaDown=true;
   page.on('pageerror',e=>errors.push(e.message));await page.setRequestInterception(true);
   page.on('request',r=>{
    const path=new URL(r.url()).pathname;
-   if(path==='/api/assistant/quota'){void r.respond({status:200,contentType:'application/json',body:JSON.stringify({available:true,remaining,resetAt:new Date(Date.now()+3600000).toISOString()})});return;}
+   if(path==='/api/assistant/quota'){if(quotaDown){void r.respond({status:503,contentType:'text/plain',body:'giù'});return;}void r.respond({status:200,contentType:'application/json',body:JSON.stringify({available:true,remaining,resetAt:new Date(Date.now()+3600000).toISOString()})});return;}
    if(path!=='/api/assistant/chat'){void r.continue();return;}
    const body=JSON.parse(r.postData());requests.push({headers:r.headers(),body});if(body.mode==='free')remaining--;
    const answer={ok:true,kind:'ai_answer',provider:body.provider,model:body.model,text:'I pagamenti dei comuni sono dati di cassa. Periodo 2025.',evidence:[{dataset:'siope_comuni',title:'Pagamenti dei Comuni',sources:[{name:'SIOPE',url:'https://www.siope.it/',period:'2025'}]}]};
    void r.respond({status:200,contentType:'text/event-stream',headers:{'X-Assistant-Remaining':String(remaining),'X-Assistant-Reset':new Date(Date.now()+3600000).toISOString()},body:[{type:'delta',text:answer.text.slice(0,15)},{type:'delta',text:answer.text.slice(15)},{type:'done',response:answer}].map(e=>'data: '+JSON.stringify(e)+'\n\n').join('')});
   });
-  await page.goto(new URL('/assistente',base).href,{waitUntil:'networkidle0'});await page.waitForSelector('[data-free-quota]');
+  await page.goto(new URL('/assistente',base).href,{waitUntil:'networkidle0'});
+  // The count cannot be read: Enter must explain and offer a retry, not demand a personal key.
+  await page.waitForFunction(()=>document.querySelector('#assistant-help')?.innerText.includes('Non riesco a verificare'));
+  await page.type('#assistant-prompt','Prova');await page.keyboard.press('Enter');await new Promise(resolve=>setTimeout(resolve,400));
+  assert.equal(await page.$('dialog[open]'),null);assert.equal(requests.length,0);assert.equal(await page.$eval('#assistant-prompt',e=>e.value),'Prova','the question is kept');
+  quotaDown=false;await page.click('#assistant-help button::-p-text(Riprova)');await page.waitForSelector('[data-free-quota]');
+  await page.$eval('#assistant-prompt',e=>{e.focus();e.select();});await page.keyboard.press('Backspace');
   assert.match(await page.$eval('[data-free-quota]',e=>e.textContent),/10 domande/);
   await page.type('#assistant-prompt','Pagamenti dei comuni nel 2025');await page.keyboard.press('Enter');await page.waitForSelector('#assistant-free-title');assert.equal(requests.length,0);
   assert.equal(await page.evaluate(()=>document.activeElement?.tagName),'DIALOG','the consent opens on its title, with no button pre-selected');

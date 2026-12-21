@@ -77,6 +77,23 @@ export function scaledFieldsAsRead(value: unknown, key = ""): unknown {
   }));
 }
 
+/** Declared totals (never rows of a list) divided by a population, in whole euros above 100 and cents below. */
+export function eurosPerPerson(data: unknown, population: number): Record<string, number> {
+  const result: Record<string, number> = {};
+  if (!(population > 0)) return result;
+  const visit = (value: unknown, path: string) => {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return;
+    for (const [key, entry] of Object.entries(value)) {
+      const at = path ? `${path}.${key}` : key;
+      const amount = /Euros$/u.test(key) && (typeof entry === "number" || (typeof entry === "string" && /^-?\d+(?:\.\d+)?$/u.test(entry))) ? Number(entry) : null;
+      if (amount === null) visit(entry, at);
+      else if (Number.isFinite(amount)) { const each = amount / population; result[at] = Math.abs(each) >= 100 ? Math.round(each) : Math.round(each * 100) / 100; }
+    }
+  };
+  visit(data, "");
+  return result;
+}
+
 function ssnValues(values: SsnCceValues, missing?: Partial<Record<keyof SsnCceValues, number>>) {
   return Object.fromEntries(Object.entries(values).map(([metric, cents]) => [
     metric,

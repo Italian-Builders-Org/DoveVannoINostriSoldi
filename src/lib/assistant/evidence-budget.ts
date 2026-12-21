@@ -3,6 +3,8 @@ import type { AiEvidence } from "@/lib/assistant/byok-contracts";
 import type { DatasetQuery } from "@/lib/mcp/catalog";
 
 export type ChatEvidenceResult = { query: DatasetQuery; data: unknown; source: AiEvidence;
+  /** Per-person values computed by the application on the national population. */
+  euroPerAbitante?: Record<string, number>;
   /** Rows left out of each shortened list, by path: the model must not read a cut list as complete. */
   righeOmesse?: Record<string, number> };
 

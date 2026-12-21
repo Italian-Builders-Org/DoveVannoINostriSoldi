@@ -116,8 +116,11 @@ test('a clarification offers complete questions to tap', async () => {
 test('a per-person value always comes with a population the model can cite', async () => {
   const reads = []; let calls = 0;
   const result = await executeByokChat(connection, [{ role: 'user', content: 'Quanto pesa il debito pubblico su ogni italiano?' }], { signal: signal(), onDelta() {},
-    queryDataset: async (query) => { reads.push(query.dataset); return query.dataset === 'siope_comuni' ? { populationCovered: 58_963_455 } : { totalCents: 100 }; },
-    fetcher: async (_url, init) => { if (++calls === 1) return plan({ queries: [{ dataset: 'debito_pubblico_italiano' }], needsPopulation: true }); assert.match(init.body, /58963455/); return stream('Ecco.'); } });
+    queryDataset: async (query) => { reads.push(query.dataset); return query.dataset === 'siope_comuni' ? { populationCovered: 58_963_455 } : { latest: { totalCents: 325_284_430_000_000, missingCents: null }, series: [{ totalCents: 1 }] }; },
+    fetcher: async (_url, init) => { if (++calls === 1) return plan({ queries: [{ dataset: 'debito_pubblico_italiano' }], needsPopulation: true }); assert.match(init.body, /58963455/);
+      // The division is the application's: the model rounded it wrong (55.150 instead of 55.167).
+      const evidence = JSON.parse(JSON.parse(init.body).messages.at(-1).content.split('\n').at(-1));
+      assert.deepEqual(evidence[0].euroPerAbitante, { 'latest.totalEuros': 55_167 }); return stream('Ecco.'); } });
   assert.deepEqual(reads, ['debito_pubblico_italiano', 'siope_comuni']);
   assert.equal(result.evidence.length, 2);
   // Already planned, or no room left: nothing is added.

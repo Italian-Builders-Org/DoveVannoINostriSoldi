@@ -106,7 +106,7 @@
   line-height: 1.5;
 }
 .inputSurface textarea:focus-visible { outline: none; }
-.inputSurface textarea::placeholder { color: var(--assistant-muted); opacity: .9; }
+.inputSurface textarea::placeholder { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--assistant-muted); opacity: .9; }
 .composerControls { display: contents; }
 .composerControls > :first-child { grid-row: 2; grid-column: 1; }
 .microphone { grid-row: 2; grid-column: 3; }
@@ -119,6 +119,7 @@
 .attachmentCount[data-full="true"] { color: var(--assistant-ink); background: var(--assistant-surface); }
 @starting-style { .attachmentCount { opacity: 0; transform: scale(.95); } }
 .limitNotice p { margin: 0; }
+div.limitNotice .inlineAction { flex: none; white-space: nowrap; }
 div.limitNotice { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 6px 6px 14px; font-size: 13px; }
 .limitNotice { margin: 10px 6px; padding: 10px 12px; border: 1px solid var(--assistant-stroke); border-radius: var(--assistant-radius-control); color: var(--assistant-ink); background: var(--assistant-surface); font-size: 12px; opacity: 1; transform: translateY(0); transition: transform 180ms cubic-bezier(.23,1,.32,1), opacity 180ms cubic-bezier(.23,1,.32,1); }
 @starting-style { .limitNotice { opacity: 0; transform: translateY(-3px); } }
@@ -300,12 +301,12 @@ div.limitNotice { display: flex; align-items: center; justify-content: space-bet
 /* The paragraph keeps the model's spacing (pre-wrap); inside a link a line-end space would hang underlined. */
 .inlineSiteLink svg { display: inline-block; margin-left: 2px; vertical-align: -1px; }
 
-.siteLinkList { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.siteLinkList { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .page .siteLink { display: block; min-width: 0; color: var(--assistant-ink); text-decoration: none; }
 .siteLink > strong { font-weight: 500; text-decoration: underline; text-decoration-color: var(--color-neutral-400); text-decoration-thickness: 1px; text-underline-offset: .2em; overflow-wrap: anywhere; transition: text-decoration-color 140ms ease; }
 .siteLink small { display: block; overflow: hidden; color: var(--assistant-muted); font-size: 13px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
 
-.evidenceList { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.evidenceList { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .evidenceItem { min-width: 0; }
 .evidenceTitle { color: var(--assistant-ink); font-weight: 500; overflow-wrap: anywhere; }
 .sourceList { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.5; }
@@ -529,8 +530,8 @@ div.limitNotice { display: flex; align-items: center; justify-content: space-bet
 /* As wide as its columns need (at least 480px), never stretched: two columns do not span 720px. */
 .answerTable { width: fit-content; min-width: min(100%, 480px); max-width: 100%; margin: 12px 0 18px; overflow-x: auto; border-top: 1px solid var(--assistant-stroke); border-bottom: 1px solid var(--assistant-stroke); overscroll-behavior-inline: contain;
   background:
-    linear-gradient(to right, var(--assistant-panel) 30%, transparent) left / 24px 100% no-repeat local,
-    linear-gradient(to left, var(--assistant-panel) 30%, transparent) right / 24px 100% no-repeat local,
+    linear-gradient(to right, var(--assistant-bg) 30%, transparent) left / 24px 100% no-repeat local,
+    linear-gradient(to left, var(--assistant-bg) 30%, transparent) right / 24px 100% no-repeat local,
     radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--color-text) 16%, transparent), transparent) left / 10px 100% no-repeat scroll,
     radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--color-text) 16%, transparent), transparent) right / 10px 100% no-repeat scroll; }
 .answerTable table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }

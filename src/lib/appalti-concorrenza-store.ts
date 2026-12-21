@@ -4,10 +4,14 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import {
+  buildFasciaImportoPacchetto,
+  hasFasciaImportoIndicatori,
+  sintesiFasciaImporto,
   type AppaltiConcorrenzaData,
   type AppaltiConcorrenzaDomanda,
   type AppaltiConcorrenzaFonte,
   type AppaltiConcorrenzaIndicatore,
+  type FasciaImportoSezione,
 } from "@/lib/appalti-concorrenza";
 import { database, databaseConnectionUrl } from "@/lib/integrated-supabase-reader";
 
@@ -233,4 +237,22 @@ export async function tryLoadAppaltiConcorrenza(): Promise<AppaltiConcorrenzaDat
   } catch {
     return null;
   }
+}
+
+export type FasciaImportoVista = {
+  sezioni: FasciaImportoSezione[];
+  sintesi2025: string | null;
+  sintesi2026Q1: string | null;
+};
+
+/** Vista serializzabile per la sezione per fasce di importo; vuota se i nuovi indicatori non ci sono ancora. */
+export function buildFasciaImportoVista(data: AppaltiConcorrenzaData): FasciaImportoVista | null {
+  if (!hasFasciaImportoIndicatori(data.indicatori)) return null;
+  const sezioni = buildFasciaImportoPacchetto(data.indicatori).filter((s) => s.haDati);
+  if (sezioni.length === 0) return null;
+  return {
+    sezioni,
+    sintesi2025: sintesiFasciaImporto(data.indicatori, "2025"),
+    sintesi2026Q1: sintesiFasciaImporto(data.indicatori, "2026-Q1"),
+  };
 }

@@ -9,11 +9,13 @@ import {
   type AppaltiConcorrenzaFonte,
   type AppaltiConcorrenzaIndicatore,
 } from "@/lib/appalti-concorrenza";
-import { tryLoadAppaltiConcorrenza } from "@/lib/appalti-concorrenza-store";
+import { buildFasciaImportoVista, tryLoadAppaltiConcorrenza } from "@/lib/appalti-concorrenza-store";
+import { FasceImportoPanel } from "./fasce-importo-panel";
 import { integer, longDate } from "@/lib/format";
 
 import base from "../appalti.module.css";
 import { ScrollRegion } from "../scroll-region";
+import { SubappaltiAnacPanel } from "./subappalti-panel";
 import styles from "./concorrenza.module.css";
 
 const PAGE_PATH = "/appalti/concorrenza";
@@ -1032,6 +1034,7 @@ function FontiPanel({ data }: { data: AppaltiConcorrenzaData }) {
 
 export default async function ConcorrenzaPage() {
   const data = await tryLoadAppaltiConcorrenza();
+  const fasce = data ? buildFasciaImportoVista(data) : null;
 
   return (
     <main className={`shell page ${base.page}`}>
@@ -1064,6 +1067,13 @@ export default async function ConcorrenzaPage() {
           <Caveats data={data} />
           <PartecipantiPanel rows={data.indicatori} />
           <AndamentoRegioniPanel rows={data.indicatori} />
+          {fasce ? (
+            <FasceImportoPanel
+              sezioni={fasce.sezioni}
+              sintesi2025={fasce.sintesi2025}
+              sintesi2026Q1={fasce.sintesi2026Q1}
+            />
+          ) : null}
           <NaturaPanel rows={data.indicatori} />
           <RibassiPanel rows={data.indicatori} />
           <UscentePanel rows={data.indicatori} />
@@ -1072,6 +1082,7 @@ export default async function ConcorrenzaPage() {
           <FormulePanel rows={data.indicatori} />
           <RequisitiPanel rows={data.indicatori} />
           <EsecuzionePanel rows={data.indicatori} />
+          <SubappaltiAnacPanel rows={data.indicatori} />
           <DomandePanel data={data} />
           <FontiPanel data={data} />
         </>

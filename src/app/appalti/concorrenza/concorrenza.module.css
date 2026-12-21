@@ -237,7 +237,7 @@
   text-decoration: none;
   background: var(--color-surface);
   border: 1px solid var(--color-divider);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 
 .evidenza a:hover strong,

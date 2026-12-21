@@ -468,8 +468,7 @@ const contentSecurityPolicyReportOnly = [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
-  // Modulo newsletter del footer: POST nativo verso Substack.
-  "form-action 'self' https://dovevannoinostrisoldi.substack.com",
+  "form-action 'self'",
   "frame-ancestors 'self'",
   "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",

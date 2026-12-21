@@ -31,20 +31,13 @@ export function SiteFooter({ variant = "full" }: { variant?: "full" | "compact" 
       <div className="shell">
         <div className="footer-top">
           <div className="footer-support">
-            <div className="footer-support-action">
+            <a className="footer-support-action" href={NEWSLETTER_URL} target="_blank" rel="noopener noreferrer">
               <span className="footer-support-copy">
                 <strong>La newsletter di DVNS</strong>
                 <span>Ricevi le analisi sulla spesa pubblica e discutine con la community.</span>
               </span>
-              {/* POST nativo verso Substack: senza JS, nessun iframe di terzi.
-                  La conferma di Substack si apre in una nuova scheda. */}
-              <form className="footer-subscribe" action={`${NEWSLETTER_URL}api/v1/free?nojs=true`} method="post" target="_blank">
-                <label className="sr-only" htmlFor="footer-subscribe-email">Indirizzo email</label>
-                <input id="footer-subscribe-email" name="email" type="email" required autoComplete="email" inputMode="email" placeholder="La tua email" />
-                <button type="submit">Iscriviti<span className="sr-only"> (si apre Substack in una nuova scheda)</span></button>
-              </form>
-              <a className="footer-support-label" href={NEWSLETTER_URL} target="_blank" rel="noopener noreferrer">Leggi su Substack <Icon name="arrow-up-right" size={18} /><span className="sr-only"> (nuova scheda)</span></a>
-            </div>
+              <span className="footer-support-label">Iscriviti su Substack <Icon name="arrow-up-right" size={20} /><span className="sr-only"> (nuova scheda)</span></span>
+            </a>
             <nav className="footer-social" aria-label="Contatti e canali social">
               <ul>{CONTACT_LINKS.map((contact) => <li key={contact.id}>
                 <a

@@ -23,9 +23,9 @@ export type RegoloModelProfile = {
 /** Reserve model for the free tier: entered on slowness, errors and interrupted streams. */
 export const FREE_RESERVE_MODEL = readAssistantModelEnv("ASSISTANT_FREE_FALLBACK_MODEL", DEFAULT_FREE_RESERVE_MODEL);
 
-// Profiles from the Regolo measurements of 16 dic 2026, real planning prompt (~9,500 input tokens):
-// - deepseek-v4.1-flash: plan default 3,8-4,1 s with correct plans (with "none" it sometimes sends
-//   limit: 20, which the application refuses and costs a corrected attempt); answer "none" streams
+// Profiles from the Regolo measurements of 16 and 21 dic 2026, real planning prompt:
+// - deepseek-v4.1-flash: plan "none" 1,1-2,3 s, with plans equal to or better than the default effort
+//   (2,7-14,8 s, 400-1.180 hidden tokens); answer "none" streams
 //   its first token in 0,7 s and holds punctuation-safe text; answer default covers
 //   money/period/provenance boundaries flagged by needsReasoning (first token 3,3 s). Reads images:
 //   a turn with images needs no other model.
@@ -36,7 +36,7 @@ export const FREE_RESERVE_MODEL = readAssistantModelEnv("ASSISTANT_FREE_FALLBACK
 export const REGOLO_MODEL_PROFILES: Record<string, RegoloModelProfile> = {
   [FREE_MODEL]: {
     vision: true,
-    plan: "default",
+    plan: "none",
     answer: (needsReasoning) => (needsReasoning ? "default" : "none"),
     maxOutputTokens: AI_MAX_OUTPUT_TOKENS,
   },

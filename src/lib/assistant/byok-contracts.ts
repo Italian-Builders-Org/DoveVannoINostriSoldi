@@ -33,7 +33,12 @@ export const AI_MAX_HISTORY_CHARS = 16_000;
 export const AI_MAX_PROMPT_CHARS = 8_000;
 export const AI_MAX_TEXT_CHARS = 8_000;
 export const AI_MAX_OUTPUT_TOKENS = 2_048;
+export const AI_MAX_FOLLOW_UPS = 3;
+export const AI_MAX_FOLLOW_UP_CHARS = 120;
 export const AI_MAX_PROVIDER_RESPONSE_BYTES = 262_144;
+/** Total bytes of one provider stream. Each token travels in its own ~230-byte frame, private reasoning
+ * included: 4,096 output tokens need about 1 MB. The text itself stays under AI_MAX_TEXT_CHARS. */
+export const AI_MAX_PROVIDER_STREAM_BYTES = 2_097_152;
 export const AI_MAX_EVIDENCE_CHARS = 24_000;
 export const AI_MAX_QUERIES = 2;
 // Total wall-clock cap for one chat turn. Phase deadlines (byok-engine) are stricter;
@@ -55,6 +60,8 @@ export type AiAnswer = {
   ok: true; kind: "ai_answer"; provider: AiProvider; model: string; text: string; evidence: AiEvidence[];
   /** Optional on the wire so answers produced before this field still validate. */
   siteLinks?: AiSiteLink[];
+  /** Questions the reader can ask next: plain text written by the model, bounded and never sent by themselves. */
+  followUps?: string[];
 };
 export type AiFailure = {
   ok: false; kind: "ai_error"; code: string; message: string;
@@ -89,6 +96,7 @@ export function isAiResponse(value: unknown): value is AiResponse {
   }
   if (item.ok !== true || item.kind !== "ai_answer" || !isAiProvider(item.provider) || typeof item.model !== "string" || typeof item.text !== "string" || item.text.length > AI_MAX_TEXT_CHARS || !Array.isArray(item.evidence) || item.evidence.length > AI_MAX_QUERIES) return false;
   if (item.siteLinks !== undefined && (!Array.isArray(item.siteLinks) || item.siteLinks.length > AI_MAX_SITE_LINKS || !item.siteLinks.every(isAiSiteLink))) return false;
+  if (item.followUps !== undefined && (!Array.isArray(item.followUps) || item.followUps.length > AI_MAX_FOLLOW_UPS || !item.followUps.every((text: unknown) => typeof text === "string" && text.length > 0 && text.length <= AI_MAX_FOLLOW_UP_CHARS))) return false;
   return item.evidence.every((entry: unknown) => {
     if (!entry || typeof entry !== "object") return false;
     const evidence = entry as Record<string, unknown>;

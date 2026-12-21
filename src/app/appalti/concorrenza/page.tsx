@@ -14,6 +14,7 @@ import { integer, longDate } from "@/lib/format";
 
 import base from "../appalti.module.css";
 import { ScrollRegion } from "../scroll-region";
+import { SubappaltiAnacPanel } from "./subappalti-panel";
 import styles from "./concorrenza.module.css";
 
 const PAGE_PATH = "/appalti/concorrenza";
@@ -1072,6 +1073,7 @@ export default async function ConcorrenzaPage() {
           <FormulePanel rows={data.indicatori} />
           <RequisitiPanel rows={data.indicatori} />
           <EsecuzionePanel rows={data.indicatori} />
+          <SubappaltiAnacPanel rows={data.indicatori} />
           <DomandePanel data={data} />
           <FontiPanel data={data} />
         </>

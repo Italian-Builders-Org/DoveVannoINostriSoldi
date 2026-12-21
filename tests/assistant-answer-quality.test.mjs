@@ -6,6 +6,7 @@ const { readProviderStream } = await import('../src/lib/assistant/provider-strea
 const { projectChatEvidence } = await import('../src/lib/assistant/evidence-projection.ts');
 const { createFollowUpSplitter, splitFollowUps } = await import('../src/lib/assistant/follow-ups.ts');
 const { isAiResponse } = await import('../src/lib/assistant/byok-contracts.ts');
+const { fitChatEvidenceResults } = await import('../src/lib/assistant/evidence-budget.ts');
 
 const connection = { provider: 'regolo', model: 'deepseek-v4.1-flash', apiKey: 'test-only-personal-regolo-key' };
 const signal = () => new AbortController().signal;
@@ -110,4 +111,69 @@ test('a clarification offers complete questions to tap', async () => {
     fetcher: async () => plan({ queries: [], clarification: 'Di quale ente?', suggestions: ['Quanto ha speso Roma nel 2025?'] }) });
   assert.equal(result.text, 'Di quale ente?');
   assert.deepEqual(result.followUps, ['Quanto ha speso Roma nel 2025?']);
+});
+
+test('a per-person value always comes with a population the model can cite', async () => {
+  const reads = []; let calls = 0;
+  const result = await executeByokChat(connection, [{ role: 'user', content: 'Quanto pesa il debito pubblico su ogni italiano?' }], { signal: signal(), onDelta() {},
+    queryDataset: async (query) => { reads.push(query.dataset); return query.dataset === 'siope_comuni' ? { populationCovered: 58_963_455 } : { totalCents: 100 }; },
+    fetcher: async (_url, init) => { if (++calls === 1) return plan({ queries: [{ dataset: 'debito_pubblico_italiano' }], needsPopulation: true }); assert.match(init.body, /58963455/); return stream('Ecco.'); } });
+  assert.deepEqual(reads, ['debito_pubblico_italiano', 'siope_comuni']);
+  assert.equal(result.evidence.length, 2);
+  // Already planned, or no room left: nothing is added.
+  for (const queries of [[{ dataset: 'siope_comuni', year: 2025 }], [{ dataset: 'debito_pubblico_italiano' }, { dataset: 'eurostat_conti_pa' }]]) {
+    reads.length = 0; calls = 0;
+    await executeByokChat(connection, [{ role: 'user', content: 'Quanto a persona?' }], { signal: signal(), onDelta() {}, queryDataset: async (query) => { reads.push(query.dataset); return { total: 1 }; }, fetcher: async () => (++calls === 1 ? plan({ queries, needsPopulation: true }) : stream('Ecco.')) });
+    assert.equal(reads.length, queries.length);
+  }
+});
+
+test('a single oversized source is shortened, declaring what is left out, instead of refusing the question', () => {
+  const rows = Array.from({ length: 900 }, (_, index) => ({ item: `Voce ${index}`, amountEuros: index }));
+  const source = { dataset: 'parlamento_bilanci', title: 'Bilanci', sources: [] };
+  const data = { totalEuros: 7, rows, nested: { months: rows.slice(0, 12) } };
+  const fitted = fitChatEvidenceResults([{ query: { dataset: 'parlamento_bilanci' }, data, source }]);
+  assert.equal(fitted.refused, false);
+  const [entry] = fitted.results;
+  assert.ok(JSON.stringify(fitted.results).length <= 24_000);
+  assert.equal(entry.data.totalEuros, 7);
+  // Short series stay whole; the long list says how many rows it had.
+  assert.equal(entry.data.nested.months.length, 12);
+  assert.ok(entry.data.rows.length >= 12 && entry.data.rows.length < 900);
+  assert.equal(entry.righeOmesse.rows, 900 - entry.data.rows.length);
+  assert.equal(data.rows.length, 900);
+  // A source that is large without lists cannot be shortened honestly.
+  assert.equal(fitChatEvidenceResults([{ query: { dataset: 'x' }, data: { text: 'a'.repeat(30_000) }, source }]).refused, true);
+});
+
+test('scaled shares and values reach the model as the number people read', () => {
+  const projected = projectChatEvidence({ dataset: 'debito_pubblico_italiano' }, {
+    holders: [{ shareBasisPoints: 1_887, changeBasisPoints: -5, missingBasisPoints: null }],
+    units: { shareBasisPoints: 'punti base' },
+    valueHundredths: 1_234, note: 'shareBasisPoints è la quota',
+  });
+  // 18.87% was reported as 1.9% when the model had to divide by itself.
+  assert.deepEqual(projected.holders, [{ sharePercent: 18.87, changePercent: -0.05, missingPercent: null }]);
+  assert.equal(projected.units.sharePercent, 'percento');
+  assert.equal(projected.value, 12.34);
+  assert.equal(projected.note, 'sharePercent è la quota');
+});
+
+test('a filter value the dataset does not know is corrected once with the reason it gave; an outage is not', async () => {
+  const run = async (error) => {
+    let calls = 0; const reads = [], systems = [];
+    const result = await executeByokChat(connection, [{ role: 'user', content: 'Quante persone sono in povertà assoluta?' }], { signal: signal(), onDelta() {},
+      queryDataset: async (query) => { reads.push(query); if (query.measure !== 'giusta') throw error; return { total: 1 }; },
+      fetcher: async (_url, init) => { const body = JSON.parse(init.body); calls += 1; if (body.stream) return stream('Ecco.'); systems.push(body.messages[0].content); return plan({ queries: [{ dataset: 'istat_poverta_assoluta', measure: calls === 1 ? 'sbagliata' : 'giusta' }] }); } });
+    return { calls, reads, systems, result };
+  };
+  const fixed = await run(new Error('Misura non riconosciuta: usare uno dei codici pubblicati, per esempio INCID_POVASS_FAM.'));
+  assert.equal(fixed.result.text, 'Ecco.');
+  assert.equal(fixed.reads.length, 2);
+  assert.match(fixed.systems[1], /Misura non riconosciuta/);
+  for (const error of [new TypeError('fetch failed'), new Error('Upstream HTTP 503'), new Error('ENOENT /srv/data/private.json')]) {
+    const down = await run(error);
+    assert.equal(down.calls, 1, error.message);
+    assert.match(down.result.text, /Non riesco a ottenere dati verificabili/);
+  }
 });

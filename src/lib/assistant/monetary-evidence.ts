@@ -32,25 +32,49 @@ export function projectCentFields(value: unknown): unknown {
   }));
 }
 
-const CENTS_KEY = /Cents(?=$|[A-Z])/u;
+/** Integer scales declared in a field name, with the name and unit people read. */
+const SCALED_FIELDS = [
+  { name: /Cents(?=$|[A-Z])/u, as: "Euros", divisor: 100, unit: "euro" },
+  { name: /BasisPoints(?=$|[A-Z])/u, as: "Percent", divisor: 100, unit: "percento" },
+  { name: /Hundredths(?=$|[A-Z])/u, as: "", divisor: 100 },
+  { name: /Tenths(?=$|[A-Z])/u, as: "", divisor: 10 },
+  { name: /Milli(?=$|[A-Z])/u, as: "", divisor: 1_000 },
+  { name: /Millionths(?=$|[A-Z])/u, as: "", divisor: 1_000_000 },
+] as const;
+type Scale = (typeof SCALED_FIELDS)[number];
 
-function centsValue(value: unknown): unknown {
-  if (typeof value === "number") return value / 100;
-  if (typeof value === "string") return "euro";
-  if (Array.isArray(value)) return value.map(centsValue);
-  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key.replace(CENTS_KEY, "Euros"), centsValue(entry)]));
+function scaledValue(value: unknown, scale: Scale): unknown {
+  if (typeof value === "number") return value / scale.divisor;
+  // A unit description beside the numbers: it must describe the converted value.
+  if (typeof value === "string") return "unit" in scale ? scale.unit : "valore già convertito";
+  if (Array.isArray(value)) return value.map((entry) => scaledValue(entry, scale));
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key.replace(scale.name, scale.as), scaledValue(entry, scale)]));
   return value;
 }
 
-/** Datasets declare their integer cents in the field name: the name is the unit, so the rule holds for all of
- * them. Fields named otherwise (`*Hundredths`, counts, codes) are never scaled; null stays null and zero zero. */
-export function centsFieldsInEuros(value: unknown): unknown {
-  if (typeof value === "string") return value.replace(/\b([a-z][A-Za-z]*)Cents\b/gu, "$1Euros");
-  if (Array.isArray(value)) return value.map(centsFieldsInEuros);
+const FIELD_IN_TEXT = /\b[a-z][A-Za-z]*(?:Cents|BasisPoints|Hundredths|Tenths|Milli|Millionths)(?:[A-Z][A-Za-z]*)?\b/gu;
+const readableField = (name: string) => SCALED_FIELDS.reduce((text, scale) => text.replace(scale.name, scale.as), name);
+
+/**
+ * Datasets declare their integer scale in the field name (cents, basis points, hundredths…): the name is
+ * the unit, so one rule holds for all of them. Left to the model, 1,887 basis points became «1.9%».
+ * Counts and codes have no such name and stay untouched; null stays null and zero stays zero.
+ */
+export function scaledFieldsAsRead(value: unknown, key = ""): unknown {
+  if (typeof value === "string") {
+    const text = value.replace(FIELD_IN_TEXT, readableField);
+    return /unit/iu.test(key) ? text.replace(/centesimi(?: interi)?(?: di euro)?/giu, "euro") : text;
+  }
+  if (Array.isArray(value)) return value.map((entry) => scaledFieldsAsRead(entry, key));
   if (!value || typeof value !== "object") return value;
-  return Object.fromEntries(Object.entries(value).map(([key, entry]) => CENTS_KEY.test(key)
-    ? [key.replace(CENTS_KEY, "Euros"), centsValue(entry)]
-    : [key, centsFieldsInEuros(entry)]));
+  const source = value as Record<string, unknown>;
+  return Object.fromEntries(Object.entries(source).map(([name, entry]) => {
+    const scale = SCALED_FIELDS.find((field) => field.name.test(name));
+    if (!scale) return [name, scaledFieldsAsRead(entry, name)];
+    const readable = name.replace(scale.name, scale.as);
+    // Never overwrite a field the dataset already offers under the readable name.
+    return Object.hasOwn(source, readable) ? [name, entry] : [readable, scaledValue(entry, scale)];
+  }));
 }
 
 function ssnValues(values: SsnCceValues, missing?: Partial<Record<keyof SsnCceValues, number>>) {
@@ -105,6 +129,6 @@ export function projectEurostatCofogEvidence(data: EurostatCofogQueryResult) {
       shareOfGdpPercent: centsToEuroEvidence(shareOfGdpHundredths),
     })),
     reconciliation: projectCentFields(data.reconciliation),
-    chatProjection: { monetaryUnit: "EUR", caveat: `${EURO_EVIDENCE_NOTE} shareOfGdpPercent è già una percentuale (6.60 significa 6,60%); i campi di riconciliazione *Hundredths restano centesimi di punto percentuale.` },
+    chatProjection: { monetaryUnit: "EUR", caveat: `${EURO_EVIDENCE_NOTE} shareOfGdpPercent è già una percentuale (6.60 significa 6,60%).` },
   };
 }

@@ -2,7 +2,7 @@ import type { queryAnacOperatorAwards } from "@/lib/anac-operator-public-view";
 import type { DatasetQuery } from "@/lib/mcp/catalog";
 import { projectBudgetLawEvidence } from "@/lib/assistant/budget-law-evidence";
 import type { BudgetLawMissionSeries } from "@/lib/bdap-legge-bilancio";
-import { centsFieldsInEuros, centsToEuroEvidence, EURO_EVIDENCE_NOTE, projectCentFields, projectEurostatCofogEvidence, projectIstatCofogEvidence, projectSsnEvidence, projectSsnHistoryEvidence } from "@/lib/assistant/monetary-evidence";
+import { scaledFieldsAsRead, centsToEuroEvidence, EURO_EVIDENCE_NOTE, projectCentFields, projectEurostatCofogEvidence, projectIstatCofogEvidence, projectSsnEvidence, projectSsnHistoryEvidence } from "@/lib/assistant/monetary-evidence";
 
 type CentralPaymentsCents = { attributedCents: number | null; attributedMonths: number[]; payer: string | null; knownTotalCents: number | null; pooled: { name: string; region: string | null; amountCents: number | null; note: string }[] };
 const eurosOrNull = (value: number | null) => value === null ? null : centsToEuroEvidence(value);
@@ -17,10 +17,10 @@ function centralPaymentsInEuros({ attributedCents, knownTotalCents, pooled, ...r
 
 /**
  * Adapt validated public responses to a bounded, unit-explicit model context. Whatever the dataset,
- * no `*Cents` field reaches the model: asked to convert, it sometimes misplaced the decimal point.
+ * no scaled integer (cents, basis points…) reaches the model: asked to convert, it misplaced the decimal point.
  */
 export function projectChatEvidence(query: DatasetQuery, data: unknown, prompt = ""): unknown {
-  return centsFieldsInEuros(projectDataset(query, data, prompt));
+  return scaledFieldsAsRead(projectDataset(query, data, prompt));
 }
 
 function projectDataset(query: DatasetQuery, data: unknown, prompt: string): unknown {

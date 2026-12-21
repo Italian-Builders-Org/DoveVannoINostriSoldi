@@ -114,7 +114,7 @@ test('BYOK planning names the single-entity filters for Comuni and ASL',async()=
 });
 
 test('BYOK stops if evidence is unavailable or exceeds its context budget',async()=>{
-  for(const read of [async()=>{throw new Error('private exception');},async()=>({rows:['a'.repeat(25000)]})]) {
+  for(const read of [async()=>{throw new TypeError('private exception');},async()=>({rows:['a'.repeat(25000)]})]) {
     let calls=0;
     const result=await executeByokChat(connection,messages,{signal:signal(),queryDataset:read,fetcher:async()=>{
       calls++;return textResponse(JSON.stringify({queries:[{dataset:'siope_comuni',year:2025}],clarification:''}));

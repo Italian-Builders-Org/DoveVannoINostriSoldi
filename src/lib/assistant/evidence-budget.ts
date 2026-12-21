@@ -2,7 +2,9 @@ import { AI_MAX_EVIDENCE_CHARS } from "@/lib/assistant/byok-contracts";
 import type { AiEvidence } from "@/lib/assistant/byok-contracts";
 import type { DatasetQuery } from "@/lib/mcp/catalog";
 
-export type ChatEvidenceResult = { query: DatasetQuery; data: unknown; source: AiEvidence };
+export type ChatEvidenceResult = { query: DatasetQuery; data: unknown; source: AiEvidence;
+  /** Rows left out of each shortened list, by path: the model must not read a cut list as complete. */
+  righeOmesse?: Record<string, number> };
 
 export function isUsableChatEvidence(data: unknown): boolean {
   return Boolean(data) && typeof data === "object" && !Array.isArray(data);
@@ -16,7 +18,28 @@ function serializedLength(results: readonly ChatEvidenceResult[]): number {
   return chatEvidenceJson(results).length;
 }
 
-/** Drop the largest sources first until the payload fits, or refuse when nothing remains. */
+const ROW_CAPS = [200, 100, 50, 25, 12];
+
+function shortenLists(value: unknown, cap: number, path: string, omitted: Record<string, number>): unknown {
+  if (Array.isArray(value)) {
+    if (value.length > cap) omitted[path || "righe"] = Math.max(omitted[path || "righe"] ?? 0, value.length - cap);
+    return value.slice(0, cap).map((entry) => shortenLists(entry, cap, path, omitted));
+  }
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, shortenLists(entry, cap, path ? `${path}.${key}` : key, omitted)]));
+}
+
+/** Shorten the lists of one source as little as needed; null when they are not what makes it large. */
+function shortenResult(result: ChatEvidenceResult, maxChars: number): ChatEvidenceResult | null {
+  for (const cap of ROW_CAPS) {
+    const righeOmesse: Record<string, number> = {};
+    const next = { ...result, data: shortenLists(result.data, cap, "", righeOmesse), righeOmesse };
+    if (serializedLength([next]) <= maxChars) return next;
+  }
+  return null;
+}
+
+/** Drop the largest sources first until the payload fits, shorten the lists of the last one, or refuse when nothing remains. */
 export function fitChatEvidenceResults(
   results: readonly ChatEvidenceResult[],
   maxChars: number = AI_MAX_EVIDENCE_CHARS,
@@ -35,6 +58,11 @@ export function fitChatEvidenceResults(
       }
     }
     items = items.filter((_, index) => index !== worstIndex);
+  }
+
+  if (items.length === 1 && serializedLength(items) > maxChars) {
+    const shortened = shortenResult(items[0], maxChars);
+    if (shortened) items = [shortened];
   }
 
   if (serializedLength(items) > maxChars || !items.length) {

@@ -1,0 +1,30 @@
+@media screen and (max-width: 1099px) {
+  .ranking caption { display: block; }
+
+  .ranking tbody tr {
+    grid-template-columns: 2ch minmax(0, 1fr) minmax(7rem, auto);
+    row-gap: var(--space-1);
+  }
+
+  .ranking tr td:first-child { width: auto; }
+  .ranking tr th[scope="row"] { grid-area: 1 / 2; }
+  .ranking tr td:nth-child(3) {
+    grid-area: 2 / 2;
+    text-align: left !important;
+  }
+  .ranking tr td:nth-child(4) { grid-area: 2 / 3; }
+  .ranking tr td:nth-child(5) {
+    grid-area: 1 / 3;
+    font-size: var(--text-lg);
+  }
+  .ranking tr td:last-child { grid-column: 2 / -1; }
+  .ranking td details ul { min-width: 0; max-width: none; }
+  .ranking td summary {
+    width: fit-content;
+    padding-inline: var(--space-2);
+    margin-left: calc(-1 * var(--space-2));
+    font-size: var(--text-sm);
+    border-radius: var(--radius-action);
+  }
+  .ranking td summary:focus-visible { outline-offset: -3px; }
+}

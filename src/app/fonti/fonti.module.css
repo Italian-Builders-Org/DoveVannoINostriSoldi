@@ -68,7 +68,7 @@
 .sources .groupRow { scroll-margin-top: calc(var(--announcement-height, 44px) + 88px); }
 
 .register { min-width: 0; border-top: 2px solid var(--color-text); }
-.publisherIndex { border: 1px solid var(--color-neutral-400); padding-inline: var(--space-4); }
+.publisherIndex { border-top: 1px solid var(--color-divider); }
 .publisherIndex > summary { min-height: 44px; padding-block: var(--space-3); }
 
 .groupCount {

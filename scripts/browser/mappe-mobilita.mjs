@@ -537,6 +537,16 @@ try {
         );
         await assertBasemapNoticeClearsControls(frame);
         await checkCamera(page, frame);
+        if (width === 390) {
+          await frame.click("#camera-panel summary");
+          await frame.waitForSelector("#reset", { visible: true });
+          await page.setViewport({ ...page.viewport(), width: 844, height: 390 });
+          await frame.waitForFunction(() => {
+            const top = document.querySelector("#camera-panel summary").getBoundingClientRect().top;
+            const reset = document.getElementById("reset").getBoundingClientRect();
+            return innerWidth > innerHeight && top >= 0 && reset.height > 0 && reset.bottom <= innerHeight;
+          }, { timeout: 5_000 });
+        }
       },
     });
   }

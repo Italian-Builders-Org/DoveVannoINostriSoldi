@@ -155,6 +155,11 @@ try {
             (rows) => rows.length > 0 && rows.length <= 50,
           ),
         );
+        const reset = 'form[action="/appalti/operatori"] a[href="/appalti/operatori"]';
+        assert.ok(await page.$eval(reset, (link) => {
+          const { width, height } = link.getBoundingClientRect();
+          return width >= 44 && height >= 44;
+        }), "Azzera deve avere un’area di tocco di almeno 44 × 44 px");
         await page.focus("#operatori-query");
         await page.click("#operatori-query", { clickCount: 3 });
         await page.type("#operatori-query", "zzzzinesistentezzzz");

@@ -51,9 +51,7 @@
   grid-template-columns: minmax(170px, 1.2fr) repeat(3, minmax(150px, 1fr)) auto;
   align-items: end;
   gap: var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-neutral-100);
+  padding-block: var(--space-3);
 }
 
 .municipalityFilters label {
@@ -91,7 +89,8 @@
 }
 
 .filterActions button {
-  min-height: 42px;
+  border-radius: var(--radius-action);
+  min-height: 44px;
   padding: 9px 13px;
   border: 1px solid var(--color-accent-700);
   background: var(--color-accent-700);

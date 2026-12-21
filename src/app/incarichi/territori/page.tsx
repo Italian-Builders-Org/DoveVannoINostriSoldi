@@ -62,50 +62,147 @@ export default async function IncarichiTerritoriPage({ searchParams }: PageProps
       </nav>
 
       <header className="page-intro">
-        <p className={styles.eyebrow}>Consulenti Pubblici · Perla PA</p>
+        <p className={styles.eyebrow}>Consulenti Pubblici · Perla PA · {yearRange}</p>
         <h1>Incarichi esterni per territorio</h1>
-        <p>
-          Qui vedi gli incarichi affidati a <strong>soggetti esterni</strong> (persone o
-          organizzazioni che non sono dipendenti pubblici), comunicati dalle amministrazioni a
-          Consulenti Pubblici · Perla PA. Gli importi sono ripartiti per l&apos;etichetta geografica{" "}
-          <code>regionePa</code> delle PA conferenti. Periodo {yearRange}.
-        </p>
       </header>
 
-      <div className={styles.scopeBand} role="group" aria-label="Perimetro della vista">
-        <div>
-          <span>Periodo</span>
-          <strong>{yearRange}</strong>
+      {error ? (
+        <div className="notice warning-notice" role="alert">
+          <strong>Filtro anno non valido</strong>
+          <p>{error}</p>
         </div>
-        <div>
-          <span>Ambito</span>
-          <strong>Territori · incarichi esterni</strong>
-        </div>
-        <div>
-          <span>Unità monetaria</span>
-          <strong>Quanto risulta pagato · euro</strong>
-        </div>
-        <div>
-          <span>Anno selezionato</span>
-          <strong>
-            {selected.year}
-            {isPartial ? " · parziale" : ""}
-          </strong>
-        </div>
-      </div>
+      ) : null}
 
-      <section
-        className="panel"
-        aria-labelledby="territori-reading-title"
-        data-testid="territori-reading"
-      >
-        <h2 id="territori-reading-title" className="panel-title">
-          Cosa sono gli incarichi esterni
+      <section className={styles.summary} aria-labelledby="territori-summary-title">
+        <h2 id="territori-summary-title" className={styles.visuallyHidden}>
+          Riepilogo {selected.year}
         </h2>
+        <dl className={styles.metricList} data-testid="territori-summary">
+          <div>
+            <dt>Quanto risulta pagato · {selected.year}{isPartial ? " (parziale)" : ""}</dt>
+            <dd data-testid="territori-total">
+              <strong>{compactEuro(euros(selected.paidCents))}</strong>
+              <small>{exactEuro(euros(selected.paidCents))}</small>
+            </dd>
+          </div>
+          <div>
+            <dt>Incarichi esterni</dt>
+            <dd>{integer(selected.assignments)}</dd>
+          </div>
+          <div>
+            <dt>Territori pubblicati</dt>
+            <dd>{integer(selected.territoryCount)}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <form action="/incarichi/territori" method="get" className={styles.filterForm}>
+        <label>
+          Anno di conferimento
+          <select name="anno" defaultValue={String(selected.year)} aria-label="Anno di conferimento">
+            {snapshot.years.map((item) => (
+              <option key={item.year} value={item.year}>
+                {item.year}
+                {item.year === snapshot.latestYear ? " (parziale)" : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" className="btn">
+          Aggiorna
+        </button>
+      </form>
+
+      <p className={styles.note} data-testid="territori-scope-notice">
+        <strong>Non sono i bilanci delle sole Regioni.</strong> Il totale nazionale riguarda gli
+        incarichi esterni delle PA raggruppate per territorio. Non sommare questi importi alle{" "}
+        <Link href="/spese/consulenze">consulenze ministeriali RGS</Link>.
+      </p>
+
+      {isPartial ? (
+        <p className={styles.note} data-testid="territori-partial-year">
+          {snapshot.methodology.currentYearWarning}
+        </p>
+      ) : null}
+
+      <section className="panel" aria-labelledby="territori-table-title">
+        <div className={styles.sectionHead}>
+          <h2 id="territori-table-title" className="panel-title">
+            Ripartizione per territorio · {selected.year}
+          </h2>
+          <span>{integer(selected.territoryCount)} etichette</span>
+        </div>
+        <div
+          className={`table-scroll ${styles.tableScroll}`}
+          role="region"
+          aria-label={`Incarichi esterni per territorio ${selected.year}`}
+          tabIndex={0}
+          data-testid="territori-table"
+        >
+          <table role="table" className="table table-stack">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Territorio</th>
+                <th role="columnheader" scope="col" className="num">
+                  Incarichi
+                </th>
+                <th role="columnheader" scope="col" className="num">
+                  Conclusi
+                </th>
+                <th role="columnheader" scope="col" className="num">
+                  Quanto risulta pagato
+                </th>
+                <th role="columnheader" scope="col">Quota</th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {selected.territories.map((row) => {
+                const share = (row.paidCents / maxPaid) * 100;
+                return (
+                  <tr role="row" key={row.territoryLabel}>
+                    <th role="rowheader" scope="row">{row.territoryLabel}</th>
+                    <td role="cell" className="num">
+                      <span className="cell-label" aria-hidden="true">Incarichi</span>
+                      {integer(row.assignments)}
+                    </td>
+                    <td role="cell" className="num">
+                      <span className="cell-label" aria-hidden="true">Conclusi</span>
+                      {integer(row.completedAssignments)}
+                    </td>
+                    <td role="cell" className="num">
+                      <strong>{exactEuro(euros(row.paidCents))}</strong>
+                    </td>
+                    <td role="cell">
+                      <span className={styles.barTrack} aria-hidden="true">
+                        <span className={styles.barFill} style={{ width: `${share}%` }} />
+                      </span>
+                      <span className={styles.visuallyHidden}>
+                        Quota rispetto al territorio con importo massimo: {share.toLocaleString("it-IT", { maximumFractionDigits: 2 })}%
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        {Math.abs(selected.roundingResidualCents) > 0 ? (
+          <p className={styles.note}>
+            Residuo di arrotondamento ai centesimi rispetto al totale nazionale:{" "}
+            {selected.roundingResidualCents > 0 ? "+" : ""}
+            {selected.roundingResidualCents} centesimi. Non altera il totale ufficiale dell&apos;anno.
+          </p>
+        ) : null}
+        <p className={styles.note}>{snapshot.methodology.labelDuplicates}</p>
+      </section>
+
+      <details className={styles.sources} data-testid="territori-reading">
+        <summary>Cosa sono gli incarichi esterni</summary>
         <p className={styles.note}>
-          Un incarico esterno è un incarico che la pubblica amministrazione affida a qualcuno
-          fuori dal rapporto di lavoro dipendente e comunica sulla piattaforma Consulenti
-          Pubblici · Perla PA. Non è un giudizio su utilità, spreco o irregolarità: è il conteggio
+          Le amministrazioni comunicano a Consulenti Pubblici · Perla PA gli incarichi
+          affidati a <strong>soggetti esterni</strong> (persone o organizzazioni
+          che non sono dipendenti pubblici).
+          Non è un giudizio su utilità, spreco o irregolarità: è il conteggio
           e l&apos;ammontare erogato pubblicati dalla fonte.
         </p>
         <dl className={styles.readingList}>
@@ -152,144 +249,7 @@ export default async function IncarichiTerritoriPage({ searchParams }: PageProps
           </a>
           .
         </p>
-      </section>
-
-      <div className="notice warning-notice" data-testid="territori-scope-notice">
-        <strong>Non sono i bilanci delle sole Regioni</strong>
-        <p>
-          {snapshot.methodology.territoryMeaning} Non sommare questa serie alle consulenze
-          ministeriali RGS di <Link href="/spese/consulenze">/spese/consulenze</Link>.
-        </p>
-      </div>
-
-      {isPartial ? (
-        <div className="notice warning-notice" data-testid="territori-partial-year">
-          <strong>{selected.year} è un anno parziale</strong>
-          <p>{snapshot.methodology.currentYearWarning}</p>
-        </div>
-      ) : null}
-
-      {error ? (
-        <div className="notice warning-notice" role="alert">
-          <strong>Filtro anno non valido</strong>
-          <p>{error}</p>
-        </div>
-      ) : null}
-
-      <section className={styles.summary} aria-labelledby="territori-summary-title">
-        <h2 id="territori-summary-title" className={styles.visuallyHidden}>
-          Riepilogo {selected.year}
-        </h2>
-        <dl className={styles.metricList} data-testid="territori-summary">
-          <div>
-            <dt>Territori pubblicati</dt>
-            <dd>{integer(selected.territoryCount)}</dd>
-          </div>
-          <div>
-            <dt>Incarichi esterni</dt>
-            <dd>{integer(selected.assignments)}</dd>
-          </div>
-          <div>
-            <dt>Quanto risulta pagato</dt>
-            <dd data-testid="territori-total">
-              <strong>{compactEuro(euros(selected.paidCents))}</strong>
-              <small>{exactEuro(euros(selected.paidCents))}</small>
-            </dd>
-          </div>
-        </dl>
-        <p className={styles.note}>
-          Totale nazionale ufficiale dell&apos;anno, riconciliato con la somma delle etichette
-          territoriali. Include solo gli incarichi esterni di questa serie Perla PA.
-        </p>
-      </section>
-
-      <section className="panel" aria-labelledby="territori-filter-title">
-        <h2 id="territori-filter-title" className="panel-title">
-          Anno di conferimento
-        </h2>
-        <form action="/incarichi/territori" method="get" className={styles.filterForm}>
-          <label>
-            Anno
-            <select name="anno" defaultValue={String(selected.year)} aria-label="Anno di conferimento">
-              {snapshot.years.map((item) => (
-                <option key={item.year} value={item.year}>
-                  {item.year}
-                  {item.year === snapshot.latestYear ? " (parziale)" : ""}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button type="submit" className="btn">
-            Aggiorna
-          </button>
-        </form>
-      </section>
-
-      <section className="panel" aria-labelledby="territori-table-title">
-        <div className={styles.sectionHead}>
-          <h2 id="territori-table-title" className="panel-title">
-            Ripartizione per territorio · {selected.year}
-          </h2>
-          <span>{integer(selected.territoryCount)} etichette</span>
-        </div>
-        <p className={styles.scrollHint}>Scorri la tabella →</p>
-        <div
-          className={`table-scroll ${styles.tableScroll}`}
-          role="region"
-          aria-label={`Incarichi esterni per territorio ${selected.year}`}
-          tabIndex={0}
-          data-testid="territori-table"
-        >
-          <table className="table">
-            <thead>
-              <tr>
-                <th scope="col">Territorio</th>
-                <th scope="col" className="num">
-                  Incarichi
-                </th>
-                <th scope="col" className="num">
-                  Conclusi
-                </th>
-                <th scope="col" className="num">
-                  Quanto risulta pagato
-                </th>
-                <th scope="col">Quota</th>
-              </tr>
-            </thead>
-            <tbody>
-              {selected.territories.map((row) => {
-                const share = (row.paidCents / maxPaid) * 100;
-                return (
-                  <tr key={row.territoryLabel}>
-                    <th scope="row">{row.territoryLabel}</th>
-                    <td className="num">{integer(row.assignments)}</td>
-                    <td className="num">{integer(row.completedAssignments)}</td>
-                    <td className="num">
-                      <strong>{exactEuro(euros(row.paidCents))}</strong>
-                    </td>
-                    <td>
-                      <span className={styles.barTrack} aria-hidden="true">
-                        <span className={styles.barFill} style={{ width: `${share}%` }} />
-                      </span>
-                      <span className={styles.visuallyHidden}>
-                        Quota rispetto al territorio con importo massimo
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        {Math.abs(selected.roundingResidualCents) > 0 ? (
-          <p className={styles.note}>
-            Residuo di arrotondamento ai centesimi rispetto al totale nazionale:{" "}
-            {selected.roundingResidualCents > 0 ? "+" : ""}
-            {selected.roundingResidualCents} centesimi. Non altera il totale ufficiale dell&apos;anno.
-          </p>
-        ) : null}
-        <p className={styles.note}>{snapshot.methodology.labelDuplicates}</p>
-      </section>
+      </details>
 
       <section className="panel" aria-labelledby="territori-links-title">
         <h2 id="territori-links-title" className="panel-title">

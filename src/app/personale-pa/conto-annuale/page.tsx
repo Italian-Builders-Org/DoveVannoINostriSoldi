@@ -43,12 +43,7 @@ export default async function ContoAnnualeOccupazioneHubPage({
             e il lavoro flessibile (unità annue) dal {index.baselineYear} al {index.latestYear}.
           </p>
         </div>
-        <div className={styles.heroLinks}>
-          <Link className="link-arrow" href="/incarichi/personale-organi">Contesto personale e organi</Link>
-          <Link className="link-arrow" href={`/dati/${ENTE_DATASET_ID}`}>Dataset per istituzione</Link>
-          <Link className="link-arrow" href={`/dati/${TIPOLOGIA_DATASET_ID}`}>Dataset per tipo</Link>
-          <Link className="link-arrow" href="/studi/costo-magistratura">Studio: quanto costa la magistratura</Link>
-        </div>
+        <InstitutionSearch institutions={searchInstitutions} initialQuery={initialQuery} />
       </header>
 
       <section className="stat-strip" aria-label="Panorama nazionale 2024">
@@ -73,14 +68,12 @@ export default async function ContoAnnualeOccupazioneHubPage({
         </div>
       </section>
 
-      <section className={styles.panel} aria-labelledby="cerca-istituzione">
-        <h2 id="cerca-istituzione">Cerca la tua istituzione</h2>
-        <p>
-          Comuni, Ministeri, scuole, ASL e altre amministrazioni: cerca per nome o codice istituzione
-          e apri la serie 2010-2024 con grafico e tabella verificabile.
-        </p>
-        <InstitutionSearch institutions={searchInstitutions} initialQuery={initialQuery} />
-      </section>
+      <div className={styles.heroLinks}>
+        <Link className="link-arrow" href="/incarichi/personale-organi">Contesto personale e organi</Link>
+        <Link className="link-arrow" href={`/dati/${ENTE_DATASET_ID}`}>Dataset per istituzione</Link>
+        <Link className="link-arrow" href={`/dati/${TIPOLOGIA_DATASET_ID}`}>Dataset per tipo</Link>
+        <Link className="link-arrow" href="/studi/costo-magistratura">Studio: quanto costa la magistratura</Link>
+      </div>
 
       <section className={styles.panel} aria-labelledby="serie-nazionale">
         <h2 id="serie-nazionale">Italia · personale per tipo di istituzione</h2>

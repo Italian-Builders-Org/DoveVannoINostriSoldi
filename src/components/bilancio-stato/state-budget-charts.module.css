@@ -1,6 +1,6 @@
 /* Charts of the state budget snapshot (src/lib/bilancio-stato.ts), used by /studi/bilancio-stato-2025 and /stato. */
 .note { max-width: 78ch; font-size: var(--text-sm); color: var(--color-neutral-600); }
-.figure { max-width: 820px; margin: 1.8rem 0 0; padding: 1.4rem; background: var(--color-raised); border: 1px solid var(--color-neutral-300); }
+.figure { max-width: 820px; margin: 1.8rem 0 0; padding-block: 1.4rem; border-top: 1px solid var(--color-divider); }
 .figure figcaption strong { display: block; font-size: var(--text-lg); }
 .figure figcaption > span { font-size: var(--text-sm); color: var(--color-neutral-600); }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: 1rem; }
@@ -36,7 +36,7 @@
 .track { display: flex; grid-column: 1 / -1; height: 8px; width: 100%; background: var(--chart-data-track); }
 .trackFill { display: block; height: 100%; background: var(--chart-data-primary); }
 .trackDebt { display: block; height: 100%; background: var(--color-neutral-500); }
-.more { margin-top: .8rem; min-height: 44px; padding: .4rem .9rem; border: 1px solid var(--color-neutral-400); background: var(--color-raised); color: inherit; font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.more { border-radius: var(--radius-action); margin-top: .8rem; min-height: 44px; padding: .4rem .9rem; border: 0; background: var(--action-subtle); color: inherit; font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 .detail { margin-top: 1.2rem; padding: 1rem 1.1rem; background: var(--color-surface); }
 .detail h3 { margin: 0 0 .6rem; font-size: var(--text-lg); }
 .miniTable { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }

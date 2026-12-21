@@ -68,29 +68,28 @@
 
 .levelTabs {
   display: flex;
+  gap: var(--space-1);
   flex-wrap: wrap;
   margin-bottom: var(--space-4);
 }
 
 .levelTabs a {
+  border-radius: var(--radius-action);
   display: inline-flex;
   min-height: 44px;
   align-items: center;
   justify-content: center;
   padding-inline: 16px;
-  border: 1px solid var(--color-neutral-300);
   color: var(--color-neutral-700);
-  background: var(--color-raised);
+  background: var(--action-subtle);
   font-size: var(--text-sm);
   font-weight: 600;
   text-decoration: none;
 }
-
-.levelTabs a + a { margin-left: -1px; }
+.levelTabs a:hover { color: var(--color-text); }
 
 .levelTabs a[aria-current="page"] {
   position: relative;
-  border-color: var(--color-selected-bg);
   color: var(--color-selected-text);
   background: var(--color-selected-bg);
 }
@@ -140,8 +139,6 @@
 
 .resultsHeader > span {
   flex: none;
-  padding: 3px 9px;
-  border: 1px solid var(--color-neutral-300);
   color: var(--color-neutral-700);
   font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
@@ -159,7 +156,69 @@
   font-size: var(--text-2xs);
 }
 
+.columns {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  width: fit-content;
+  cursor: pointer;
+  font-size: var(--text-sm);
+}
+
+.columns input { accent-color: var(--color-accent); }
+.mobileLabel,
+.table th[scope="row"] .partialNote { display: none; }
+.columns:has(input:not(:checked)) ~ .tableRegion th .partialNote {
+  display: block;
+  color: var(--color-warning);
+}
 .table { min-width: 1220px; }
+
+/* Keep the same records and keyboard scroll region in both views. */
+.columns:has(input:not(:checked)) ~ .scrollHint { display: none; }
+.columns:has(input:not(:checked)) ~ .tableRegion .table { min-width: 0; }
+.columns:has(input:not(:checked)) ~ .tableRegion tr > :not(:first-child, [data-measure="comprehensiveIncome"], [data-measure="netTaxDeclared"]) {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .columns:has(input:not(:checked)) ~ .tableRegion {
+    .table, tbody { display: block; }
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    tbody tr {
+      display: grid;
+      gap: var(--space-2);
+      padding-block: var(--space-3);
+      border-top: 1px solid var(--color-divider);
+    }
+    tbody th[scope="row"], tbody td {
+      padding: 0;
+      border: 0;
+      white-space: normal;
+    }
+    tbody td {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0 var(--space-1);
+    }
+    .mobileLabel {
+      display: block;
+      font-size: var(--text-xs);
+      text-align: left;
+    }
+    .metricValue { flex: 1; }
+    .metricValue small { white-space: normal; }
+  }
+}
 
 .table caption {
   position: absolute;

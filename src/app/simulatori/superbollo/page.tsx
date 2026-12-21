@@ -321,44 +321,44 @@ export default async function SuperbolloSimulatorePage() {
   return (
     <main className={`shell ${styles.report}`}>
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>Fisco auto</p>
         <h1>
           Superbollo: abolirlo costa allo Stato {integer.format(n("gettito_previsto_2027_mln"))} milioni l&apos;anno e non si
           ripaga
         </h1>
-        <p className={styles.dek}>
-          È una tassa di {integer.format(n("euro_per_kw"))} euro l&apos;anno per ogni kW oltre i {integer.format(n("soglia_kw"))}.
-          Nel {ultimo.anno} l&apos;hanno pagata {integer.format(n("veicoli_soggetti_2025"))} auto e lo Stato ha incassato{" "}
-          {one.format(ultimo.ordinario)} milioni.
-        </p>
-        <dl className={styles.stats}>
-          <div>
-            <dt>Incassato nel {ultimo.anno}</dt>
-            <dd>{one.format(ultimo.ordinario)} mln</dd>
-            <span>Rendiconto dello Stato</span>
-          </div>
-          <div>
-            <dt>Previsto nel 2027</dt>
-            <dd>{one.format(n("gettito_previsto_2027_mln"))} mln</dd>
-            <span>con le regole attuali</span>
-          </div>
-          <div>
-            <dt>Costo dello sconto 2027</dt>
-            <dd>{one.format(n("costo_emendamento_2027_mln") + n("mancati_accertamenti_mln"))} mln</dd>
-            <span>auto tra 185 e 200 kW, un anno</span>
-          </div>
-          <div>
-            <dt>Auto che lo pagano</dt>
-            <dd>{integer.format(n("veicoli_soggetti_2025"))}</dd>
-            <span>nel 2025</span>
-          </div>
-        </dl>
       </header>
 
-      <section className={styles.section} aria-labelledby="tua-auto">
+      <section className={styles.car} aria-labelledby="tua-auto">
         <h2 id="tua-auto">Quanto paga la tua auto</h2>
         <SuperbolloPerAuto />
       </section>
+
+      <p className={styles.dek}>
+        È una tassa di {integer.format(n("euro_per_kw"))} euro l&apos;anno per ogni kW oltre i {integer.format(n("soglia_kw"))}.
+        Nel {ultimo.anno} l&apos;hanno pagata {integer.format(n("veicoli_soggetti_2025"))} auto e lo Stato ha incassato{" "}
+        {one.format(ultimo.ordinario)} milioni.
+      </p>
+      <dl className={styles.stats}>
+        <div>
+          <dt>Incassato nel {ultimo.anno}</dt>
+          <dd>{one.format(ultimo.ordinario)} mln</dd>
+          <span>Rendiconto dello Stato</span>
+        </div>
+        <div>
+          <dt>Previsto nel 2027</dt>
+          <dd>{one.format(n("gettito_previsto_2027_mln"))} mln</dd>
+          <span>con le regole attuali</span>
+        </div>
+        <div>
+          <dt>Costo dello sconto 2027</dt>
+          <dd>{one.format(n("costo_emendamento_2027_mln") + n("mancati_accertamenti_mln"))} mln</dd>
+          <span>auto tra 185 e 200 kW, un anno</span>
+        </div>
+        <div>
+          <dt>Auto che lo pagano</dt>
+          <dd>{integer.format(n("veicoli_soggetti_2025"))}</dd>
+          <span>nel 2025</span>
+        </div>
+      </dl>
 
       <section className={styles.section} aria-labelledby="ripaga">
         <h2 id="ripaga">Si ripaga con le auto vendute in più?</h2>

@@ -3,6 +3,71 @@
   margin: 0 0 var(--space-4);
 }
 
+.annual {
+  margin: 0 0 var(--space-6);
+  max-width: 52rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.annual label,
+.annual figcaption span {
+  display: block;
+  color: var(--color-neutral-600);
+  font-size: var(--text-xs);
+}
+
+.annual select {
+  display: block;
+  width: min(100%, 26rem);
+  min-height: 44px;
+  margin-bottom: var(--space-2);
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-neutral-400);
+  border-radius: 0;
+  padding: 0;
+}
+
+.annual dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0 var(--space-3);
+  font-size: var(--text-sm);
+  margin: var(--space-3) 0 0;
+}
+
+.annual dl > div,
+.annual dd {
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.annual dl > div {
+  grid-column: 1 / -1;
+  min-height: 30px;
+}
+
+.annual dd {
+  grid-column: 2 / -1;
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+
+.annual dd span,
+.annual dd i {
+  display: block;
+  height: 8px;
+  border-radius: var(--radius-action);
+  background: var(--chart-data-track);
+}
+
+.annual dd i { background: var(--chart-data-primary); }
+
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -14,9 +79,8 @@
   flex-direction: column;
   min-width: 0;
   margin: 0;
-  padding: var(--space-4);
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-neutral-300);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-neutral-300);
 }
 
 .panelHeader {
@@ -232,10 +296,6 @@
 }
 
 @media (max-width: 720px) {
-  .panelCard {
-    padding: var(--space-3) var(--space-2);
-  }
-
   .chart {
     height: 280px;
   }

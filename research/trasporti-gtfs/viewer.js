@@ -1835,11 +1835,12 @@ $("page-next").onclick = () => {
   tablePage++;
   renderTable();
 };
-$("camera-panel").ontoggle = () => {
+function revealCameraPanel() {
   if ($("camera-panel").open && !expanded) {
     shell.scrollIntoView({ block: shell.clientHeight > innerHeight ? "start" : "nearest" });
   }
-};
+}
+$("camera-panel").ontoggle = revealCameraPanel;
 $("mode3d").onclick = () => setMode(true);
 $("mode2d").onclick = () => setMode(false);
 $("center").onclick = home;
@@ -1934,7 +1935,11 @@ new ResizeObserver(([entry]) => {
   shell.style.setProperty("--foot-height", entry.target.offsetHeight + "px");
   schedule();
 }).observe(shell.querySelector(".map-foot"));
-window.addEventListener("resize", () => finishDisclosures());
+window.addEventListener("resize", () => {
+  finishDisclosures();
+  // Rotation can move the open controls past the new edge of the embedded viewport.
+  if ($("camera-panel").open && !expanded) requestAnimationFrame(revealCameraPanel);
+});
 window
   .matchMedia("(prefers-reduced-motion: reduce)")
   .addEventListener("change", (event) => {

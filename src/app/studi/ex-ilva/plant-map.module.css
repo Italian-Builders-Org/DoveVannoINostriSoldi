@@ -44,7 +44,7 @@
 .marks [data-selected="true"] i { background: var(--color-accent); }
 .events { margin-top: 1rem; }
 .eventSteps { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
-.eventSteps button { min-height: 44px; padding: .4rem .9rem; font: 600 .82rem/1.1 var(--font-body); color: var(--color-text); background: transparent; border: 1px solid var(--color-neutral-400); cursor: pointer; }
+.eventSteps button { border-radius: var(--radius-action); min-height: 44px; padding: .4rem .9rem; font: 600 .82rem/1.1 var(--font-body); color: var(--color-text); background: var(--action-subtle); border: 0; cursor: pointer; }
 .eventSteps button:disabled { opacity: .5; cursor: default; }
 .eventSteps button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .events ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem 1.6rem; margin: .9rem 0 0; padding: 0; list-style: none; }

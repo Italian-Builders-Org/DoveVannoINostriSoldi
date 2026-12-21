@@ -182,9 +182,8 @@
   gap: 10px;
   margin: 18px 0;
   scroll-margin-top: 160px;
-  padding: 16px;
-  background: var(--color-raised);
-  border: 1px solid var(--color-divider);
+  padding-block: 16px;
+  border-top: 1px solid var(--color-divider);
 }
 
 .downloadPanel h3,
@@ -297,8 +296,7 @@
 
 .progressiveDetails {
   margin-top: 14px;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-divider);
+  border-top: 1px solid var(--color-divider);
 }
 
 .progressiveDetails > summary {
@@ -323,9 +321,8 @@
 }
 
 .pillar {
-  padding: 18px;
-  background: var(--color-raised);
-  border: 1px solid var(--color-divider);
+  padding-block: 18px;
+  border-top: 1px solid var(--color-divider);
 }
 
 .pillar header {
@@ -395,9 +392,8 @@
   display: grid;
   gap: 12px;
   min-width: 0;
-  padding: 16px;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-neutral-300);
+  padding-block: 16px;
+  border-top: 1px solid var(--color-divider);
 }
 
 .contextHistory {
@@ -445,6 +441,7 @@
 }
 
 .contextTab {
+  border-radius: var(--radius-action);
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr);
   gap: 2px 10px;
@@ -452,8 +449,8 @@
   min-height: 58px;
   padding: 10px 14px;
   color: var(--color-text);
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  background: var(--action-subtle);
+  border: 0;
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -464,6 +461,7 @@
   display: grid;
   place-items: center;
   width: 34px;
+  border-radius: 50%;
   height: 34px;
   color: var(--color-on-strong);
   background: var(--color-text);
@@ -514,13 +512,13 @@
 
 .viewToggle,
 .carouselControls button {
+  border-radius: var(--radius-action);
   min-width: 44px;
   min-height: 44px;
   padding: 8px 12px;
   color: var(--color-text);
-  background: var(--color-raised);
-  /* Same border as the year selector and .btn-secondary on every page. */
-  border: 1px solid var(--color-neutral-400);
+  background: var(--action-subtle);
+  border: 0;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -537,9 +535,7 @@
   align-content: start;
   gap: 16px;
   min-width: 0;
-  padding: clamp(20px, 4vw, 36px);
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-neutral-300);
+  padding-block: clamp(20px, 4vw, 36px);
   border-top: 2px solid var(--color-text);
 }
 
@@ -571,10 +567,8 @@
 .contextBadge {
   flex: 0 0 auto;
   align-self: start;
-  padding: 7px 9px;
+  padding-block: 7px;
   color: var(--color-text);
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-400);
   font-size: var(--text-xs);
   font-weight: 600;
   white-space: nowrap;
@@ -599,9 +593,8 @@
   display: grid;
   align-content: start;
   height: 100%;
-  padding: 18px;
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  padding-block: 18px;
+  border-top: 1px solid var(--color-divider);
 }
 
 .contextItems article:focus-visible {
@@ -787,18 +780,15 @@
 
 .scopeControl button,
 .chartTableDetails > summary {
+  border-radius: var(--radius-action);
   min-height: 44px;
   padding: 8px 13px;
   color: var(--color-text);
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-400);
+  background: var(--action-subtle);
+  border: 0;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-}
-
-.scopeControl button + button {
-  border-left: 0;
 }
 
 .scopeControl button[aria-pressed="true"] {
@@ -813,9 +803,7 @@
 
 .timeSeriesCard {
   min-width: 0;
-  padding: clamp(14px, 3vw, 28px);
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  padding-block: clamp(14px, 3vw, 28px);
   border-top: 2px solid var(--color-text);
 }
 
@@ -877,8 +865,6 @@
 .timeSeriesPlot {
   position: relative;
   min-height: 400px;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-divider);
   overflow: hidden;
   touch-action: pan-y;
 }
@@ -1031,9 +1017,8 @@
 
 .seriesSummary article {
   min-width: 0;
-  padding: 11px;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-divider);
+  padding-block: 11px;
+  border-top: 1px solid var(--color-divider);
 }
 
 .seriesSummary h4 {
@@ -1065,7 +1050,7 @@
 
 .chartTableDetails {
   margin-top: 12px;
-  border: 1px solid var(--color-divider);
+  border-top: 1px solid var(--color-divider);
 }
 
 .chartTableDetails > summary {
@@ -1316,30 +1301,23 @@
 }
 
 .comparisonPage {
-  padding-bottom: 48px;
+  padding-block: var(--space-3) var(--space-8);
 }
 
 .comparisonPageHeader {
   display: grid;
-  gap: 8px;
-  margin-bottom: 18px;
-  padding: clamp(20px, 4vw, 38px);
-  background: var(--color-raised);
-  border-top: 2px solid var(--color-text);
-  border-bottom: 1px solid var(--color-neutral-300);
+  gap: 6px;
+  margin-bottom: var(--space-4);
 }
 
 .comparisonPageHeader a {
   width: fit-content;
-  min-height: 40px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
-  padding: 0 12px;
-  color: var(--color-on-strong);
-  background: var(--color-text);
+  color: var(--color-text);
   font-size: var(--text-sm);
   font-weight: 600;
-  text-decoration: none;
 }
 
 .comparisonPageHeader h1,
@@ -1363,6 +1341,13 @@
   padding: clamp(16px, 3vw, 24px);
   background: var(--color-neutral-100);
   border-top: 2px solid var(--color-text);
+}
+
+.comparisonPage .comparisonForm {
+  padding: 0;
+  margin-bottom: var(--space-4);
+  background: none;
+  border: 0;
 }
 
 .comparisonForm h3,
@@ -1395,7 +1380,20 @@
   font: inherit;
 }
 
+.comparisonPage select {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-neutral-400);
+  border-radius: 0;
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
 .comparisonForm button {
+  border-radius: var(--radius-action);
   min-width: 132px;
   min-height: 48px;
   padding: 0 18px;
@@ -1424,42 +1422,45 @@
 .comparisonGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-8);
 }
 
 .comparisonPanel {
   display: grid;
-  gap: 18px;
+  align-content: start;
+  gap: 12px;
   min-width: 0;
-  padding: clamp(14px, 2vw, 20px);
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  padding-block: clamp(14px, 2vw, 20px);
+  border-top: 1px solid var(--color-divider);
 }
 
 .comparisonPanel > header {
-  display: grid;
-  gap: 4px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--color-neutral-300);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
 }
 
 .comparisonPanel > header span {
+  width: 100%;
   color: var(--color-neutral-600);
   font-size: var(--text-2xs);
 }
 
 .comparisonPanel > header h2 {
   margin: 0;
-  font-size: var(--text-3xl);
+  font-size: var(--text-2xl);
 }
 
 .comparisonPanel > header strong {
   color: var(--color-accent-700);
-  font-size: var(--text-xl);
+  font-size: var(--text-md);
 }
 
 .comparisonChart {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   min-width: 0;
 }
@@ -1498,34 +1499,34 @@
 .comparisonPlot {
   display: block;
   width: 100%;
-  max-width: 100%;
-  height: 220px;
-  min-height: 220px;
-  background: var(--color-neutral-100);
+  height: auto;
 }
 
 .comparisonPlotViewport {
-  width: 100%;
-  max-width: 100%;
-  overflow: hidden;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-divider);
+  container-type: inline-size;
+}
+
+/* Each panel can be narrower than the page, including on two-column desktop. */
+.comparisonPlot .chartAxisLabel { font-size: var(--text-md); }
+@container (max-width: 500px) {
+  .comparisonPlot .chartAxisLabel { font-size: var(--text-xl); }
+}
+@container (max-width: 380px) {
+  .comparisonPlot .chartAxisLabel { font-size: var(--text-2xl); }
 }
 
 .comparisonChanges {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
   margin: 0;
-  background: var(--color-neutral-300);
 }
 
 .comparisonChanges div {
   display: grid;
   gap: 3px;
   min-width: 0;
-  padding: 9px;
-  background: var(--color-neutral-100);
 }
 
 .comparisonChanges dt {
@@ -1546,16 +1547,21 @@
   font-weight: 600;
 }
 
+.comparisonTable {
+  min-width: 0;
+}
+
 .comparisonTable > div {
   max-width: 100%;
   overflow-x: auto;
+  padding-top: 8px;
 }
 
 .comparisonTable table {
   width: 100%;
-  min-width: 420px;
   border-collapse: collapse;
   font-size: var(--text-2xs);
+  overflow-wrap: normal;
 }
 
 .comparisonTable th,
@@ -1581,9 +1587,8 @@
 .comparisonContext li {
   display: grid;
   gap: 3px;
-  padding: 10px;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-neutral-300);
+  padding-block: 10px;
+  border-top: 1px solid var(--color-divider);
 }
 
 .comparisonContext li span {
@@ -1596,13 +1601,7 @@
 }
 
 @media (max-width: 980px) {
-  .comparisonGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .comparisonChanges {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .comparisonGrid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .page a:focus-visible,
@@ -1787,22 +1786,11 @@
     gap: 8px;
   }
 
-  .comparisonForm,
-  .comparisonGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .comparisonForm button {
-    width: 100%;
-  }
-
-  .comparisonPlot {
-    min-height: 220px;
-  }
-
-  .comparisonChanges {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .comparisonForm { grid-template-columns: minmax(0, 1fr); }
+  .comparisonPage .comparisonForm { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .comparisonForm button { grid-column: 1 / -1; width: 100%; }
+  .comparisonLegend { gap: 6px; justify-content: space-between; }
+  .comparisonChanges i { display: none; }
 
   .indicator dl div,
   .metaList div {
@@ -1891,6 +1879,12 @@
 }
 
 @media (max-width: 380px) {
+  .comparisonLegend,
+  .comparisonChanges {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .scoreLine {
     flex-wrap: nowrap;
   }

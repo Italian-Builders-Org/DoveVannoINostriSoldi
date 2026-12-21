@@ -201,35 +201,37 @@ export default async function SportSpendingPage() {
           Selezione curata di capitoli già etichettati nella fonte (enti, fondi, commissari di
           eventi). Un trasferimento non è il bilancio dell&apos;evento.
         </p>
-        <div className="table-scroll" role="region" aria-label="Capitoli focus sport">
-          <table className={styles.chapterTable}>
-            <thead>
-              <tr>
-                <th scope="col">Capitolo</th>
-                <th scope="col">Destinatario / oggetto</th>
-                <th scope="col" className="num">
+        <div className="table-scroll" role="region" aria-label="Capitoli focus sport" tabIndex={0}>
+          <table role="table" className={`table-stack ${styles.chapterTable}`}>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Capitolo</th>
+                <th role="columnheader" scope="col">Destinatario / oggetto</th>
+                <th role="columnheader" scope="col" className={styles.num}>
                   Pagato 2025
                 </th>
-                <th scope="col" className="num">
+                <th role="columnheader" scope="col" className={styles.num}>
                   Previsione 2026
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {chapters.focus.map((row) => (
-                <tr key={row.number}>
-                  <td>
+                <tr role="row" key={row.number}>
+                  <td role="cell">
                     <span className={styles.chapterNumber}>{row.number}</span>
                     <span className={styles.chapterKind}>{kindLabel(row.kind)}</span>
                   </td>
-                  <td>
+                  <th role="rowheader" scope="row">
                     <strong>{row.shortLabel}</strong>
                     <span className={styles.chapterDetail}>{row.chapterLabel}</span>
-                  </td>
-                  <td className="num">
+                  </th>
+                  <td role="cell" className={styles.num}>
+                    <span className="cell-label" aria-hidden="true">Pagato 2025</span>
                     {row.paid2025Eur === null ? "Non disponibile" : compactEuro(row.paid2025Eur)}
                   </td>
-                  <td className="num">
+                  <td role="cell" className={styles.num}>
+                    <span className="cell-label" aria-hidden="true">Previsione 2026</span>
                     {row.forecast2026Eur === null ? "Non disponibile" : compactEuro(row.forecast2026Eur)}
                   </td>
                 </tr>

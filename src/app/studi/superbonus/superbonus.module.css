@@ -18,7 +18,7 @@
 .prose { max-width: 70ch; }
 .prose li + li { margin-top: .45rem; }
 .note { max-width: 78ch; font-size: var(--text-md); color: var(--color-neutral-600); }
-.figure { max-width: 860px; margin: 1.8rem 0 0; padding: 1.4rem; background: var(--color-raised); border: 1px solid var(--color-neutral-300); }
+.figure { max-width: 860px; margin: 1.8rem 0 0; padding-block: 1.4rem; border-top: 1px solid var(--color-divider); }
 .figure figcaption strong { display: block; font-size: var(--text-lg); }
 .figure figcaption > span { font-size: var(--text-sm); color: var(--color-neutral-600); }
 .details { max-width: 78ch; border-block: 1px solid var(--color-neutral-300); margin-top: 1.4rem; }

@@ -48,6 +48,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 2
       }
@@ -75,6 +76,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -102,6 +104,7 @@
         "2022": 53240667,
         "2023": 73702843
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -129,6 +132,7 @@
         "2022": null,
         "2023": 22619323
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 15,
         "RAZIONALIZZAZIONE": 2
@@ -157,6 +161,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -184,6 +189,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -211,6 +217,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 5,
         "MANTENIMENTO": 1
@@ -239,6 +246,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 8
       }
@@ -266,6 +274,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1,
         "RAZIONALIZZAZIONE": 1
@@ -294,6 +303,7 @@
         "2022": 9315784,
         "2023": 8556033
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -321,6 +331,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -348,6 +359,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 2
       }
@@ -375,6 +387,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -402,6 +415,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 11,
         "RAZIONALIZZAZIONE": 1
@@ -430,6 +444,7 @@
         "2022": null,
         "2023": 0
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 8,
         "RAZIONALIZZAZIONE": 13
@@ -458,6 +473,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -485,6 +501,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1,
         "MANTENIMENTO": 9
@@ -513,6 +530,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 3
       }
@@ -540,6 +558,7 @@
         "2022": 23430876,
         "2023": 27190996
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 2
       }
@@ -567,6 +586,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -594,6 +614,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1,
         "MANTENIMENTO": 2
@@ -622,6 +643,7 @@
         "2022": 662145,
         "2023": 595321
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 30,
         "RAZIONALIZZAZIONE": 3
@@ -650,6 +672,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1,
         "RAZIONALIZZAZIONE": 1
@@ -678,6 +701,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -705,6 +729,7 @@
         "2022": 3707951,
         "2023": 8860113
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 56,
         "RAZIONALIZZAZIONE": 7
@@ -733,6 +758,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -760,6 +786,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 2,
         "MANTENIMENTO": 4
@@ -788,6 +815,7 @@
         "2022": 2562,
         "2023": 2562
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 2
       }
@@ -815,6 +843,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 2
       }
@@ -842,6 +871,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -869,6 +899,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -896,6 +927,7 @@
         "2022": 0,
         "2023": 324584
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 2,
         "MANTENIMENTO": 1
@@ -924,6 +956,7 @@
         "2022": 12230,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 33,
         "RAZIONALIZZAZIONE": 12
@@ -952,6 +985,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -979,6 +1013,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -1006,6 +1041,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 3
       }
@@ -1033,6 +1069,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -1060,6 +1097,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -1087,6 +1125,7 @@
         "2022": null,
         "2023": 0
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 35
       }
@@ -1114,6 +1153,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -1141,6 +1181,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -1168,6 +1209,7 @@
         "2022": 0,
         "2023": 0
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 132
       }
@@ -1195,6 +1237,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -1222,6 +1265,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 2
       }
@@ -1249,6 +1293,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 2
       }
@@ -1276,6 +1321,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -1303,6 +1349,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -1330,6 +1377,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -1357,6 +1405,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1,
         "RAZIONALIZZAZIONE": 1
@@ -1385,6 +1434,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -1412,6 +1462,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -1439,6 +1490,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -1466,6 +1518,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 2
       }
@@ -1493,6 +1546,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -1520,6 +1574,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -1547,6 +1602,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -1574,6 +1630,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 2
       }
@@ -1601,6 +1658,7 @@
         "2022": 5159415,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 9,
         "RAZIONALIZZAZIONE": 15
@@ -1629,6 +1687,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -1656,6 +1715,7 @@
         "2022": 0,
         "2023": 0
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 18,
         "RAZIONALIZZAZIONE": 5
@@ -1684,6 +1744,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 2,
         "RAZIONALIZZAZIONE": 4
@@ -1712,6 +1773,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -1739,6 +1801,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -1765,6 +1828,9 @@
         "2021": null,
         "2022": 6231267630,
         "2023": null
+      },
+      "pagamenti_anomali": {
+        "2022": "Catanzaro Servizi: 6,23 miliardi in un solo anno, nessun importo negli altri quattro"
       },
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
@@ -1793,6 +1859,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -1820,6 +1887,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1,
         "MANTENIMENTO": 1
@@ -1848,6 +1916,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -1875,6 +1944,7 @@
         "2022": 734938,
         "2023": 1019596
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -1902,6 +1972,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -1929,6 +2000,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -1956,6 +2028,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 10
       }
@@ -1983,6 +2056,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -2010,6 +2084,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 3
       }
@@ -2037,6 +2112,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -2064,6 +2140,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -2091,6 +2168,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -2118,6 +2196,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -2145,6 +2224,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 3
       }
@@ -2172,6 +2252,7 @@
         "2022": 1237897,
         "2023": 727192
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -2199,6 +2280,7 @@
         "2022": 4503,
         "2023": 0
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 18
       }
@@ -2226,6 +2308,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 4
       }
@@ -2253,6 +2336,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -2280,6 +2364,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -2307,6 +2392,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 27,
         "RAZIONALIZZAZIONE": 1
@@ -2335,6 +2421,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -2362,6 +2449,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -2389,6 +2477,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -2416,6 +2505,7 @@
         "2022": null,
         "2023": 937527
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -2443,6 +2533,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 3
       }
@@ -2470,6 +2561,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -2497,6 +2589,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -2524,6 +2617,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -2551,6 +2645,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -2578,6 +2673,7 @@
         "2022": 471085,
         "2023": 64233
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 2
       }
@@ -2605,6 +2701,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 2,
         "RAZIONALIZZAZIONE": 1
@@ -2633,6 +2730,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 27,
         "RAZIONALIZZAZIONE": 1
@@ -2661,6 +2759,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -2688,6 +2787,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -2715,6 +2815,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 2,
         "RAZIONALIZZAZIONE": 1
@@ -2743,6 +2844,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 5
       }
@@ -2770,6 +2872,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -2797,6 +2900,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -2824,6 +2928,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -2851,6 +2956,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -2878,6 +2984,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 19,
         "RAZIONALIZZAZIONE": 1
@@ -2906,6 +3013,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -2933,6 +3041,7 @@
         "2022": 10016,
         "2023": 5670
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -2960,6 +3069,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -2987,6 +3097,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -3014,6 +3125,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -3041,6 +3153,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -3068,6 +3181,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -3095,6 +3209,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1,
         "RAZIONALIZZAZIONE": 1
@@ -3123,6 +3238,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -3150,6 +3266,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -3177,6 +3294,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 7,
         "RAZIONALIZZAZIONE": 2
@@ -3205,6 +3323,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -3232,6 +3351,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 2,
         "RAZIONALIZZAZIONE": 2
@@ -3260,6 +3380,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -3287,6 +3408,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -3314,6 +3436,7 @@
         "2022": null,
         "2023": 2206
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -3341,6 +3464,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 23,
         "MANTENIMENTO": 3
@@ -3369,6 +3493,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 2
       }
@@ -3396,6 +3521,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -3423,6 +3549,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -3450,6 +3577,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1,
         "MANTENIMENTO": 2
@@ -3478,6 +3606,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1,
         "RAZIONALIZZAZIONE": 1
@@ -3506,6 +3635,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 4
       }
@@ -3533,6 +3663,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -3560,6 +3691,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -3587,6 +3719,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -3614,6 +3747,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -3641,6 +3775,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 2
       }
@@ -3668,6 +3803,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -3695,6 +3831,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -3722,6 +3859,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -3749,6 +3887,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -3776,6 +3915,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -3803,6 +3943,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 26,
         "RAZIONALIZZAZIONE": 1
@@ -3831,6 +3972,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -3858,6 +4000,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -3885,6 +4028,7 @@
         "2022": null,
         "2023": 0
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -3912,6 +4056,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -3939,6 +4084,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 4
       }
@@ -3966,6 +4112,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -3993,6 +4140,7 @@
         "2022": 134880,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -4020,6 +4168,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 8
       }
@@ -4047,6 +4196,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -4074,6 +4224,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -4101,6 +4252,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -4128,6 +4280,7 @@
         "2022": null,
         "2023": 1685
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 3,
         "MANTENIMENTO": 3
@@ -4156,6 +4309,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -4183,6 +4337,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -4210,6 +4365,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1,
         "RAZIONALIZZAZIONE": 1
@@ -4238,6 +4394,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -4265,6 +4422,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 2
       }
@@ -4292,6 +4450,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -4319,6 +4478,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -4346,6 +4506,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -4373,6 +4534,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 3,
         "RAZIONALIZZAZIONE": 1
@@ -4401,6 +4563,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1,
         "RAZIONALIZZAZIONE": 2
@@ -4429,6 +4592,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -4456,6 +4620,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -4483,6 +4648,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -4510,6 +4676,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 2
       }
@@ -4537,6 +4704,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -4564,6 +4732,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -4591,6 +4760,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -4618,6 +4788,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 26,
         "RAZIONALIZZAZIONE": 1
@@ -4646,6 +4817,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1,
         "RAZIONALIZZAZIONE": 2
@@ -4674,6 +4846,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -4701,6 +4874,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -4728,6 +4902,7 @@
         "2022": 0,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 11,
         "RAZIONALIZZAZIONE": 2
@@ -4756,6 +4931,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -4783,6 +4959,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -4810,6 +4987,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -4837,6 +5015,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -4864,6 +5043,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -4891,6 +5071,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -4918,6 +5099,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -4945,6 +5127,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -4972,6 +5155,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -4999,6 +5183,7 @@
         "2022": 265,
         "2023": 0
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 17,
         "RAZIONALIZZAZIONE": 3
@@ -5027,6 +5212,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -5054,6 +5240,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 2,
         "RAZIONALIZZAZIONE": 1
@@ -5082,6 +5269,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 2
       }
@@ -5109,6 +5297,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 3
       }
@@ -5136,6 +5325,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -5163,6 +5353,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 5
       }
@@ -5190,6 +5381,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -5217,6 +5409,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 2,
         "MANTENIMENTO": 1
@@ -5245,6 +5438,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "RAZIONALIZZAZIONE": 1
       }
@@ -5272,6 +5466,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -5299,6 +5494,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 27,
         "RAZIONALIZZAZIONE": 1
@@ -5327,6 +5523,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }
@@ -5354,6 +5551,7 @@
         "2022": null,
         "2023": null
       },
+      "pagamenti_anomali": {},
       "esiti_ricognizione_2023": {
         "MANTENIMENTO": 1
       }

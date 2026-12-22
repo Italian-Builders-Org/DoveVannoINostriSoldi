@@ -25,6 +25,11 @@ class Partecipate1072Test(unittest.TestCase):
         # Un pagamento non dichiarato non deve diventare zero.
         pagamenti = [v for s in societa for v in s["pagamenti_enti_eur"].values()]
         self.assertIn(None, pagamenti)
+        # Ogni importo oltre un miliardo deve essere segnalato come anomalo.
+        for s in societa:
+            for anno, v in s["pagamenti_enti_eur"].items():
+                if (v or 0) > 1_000_000_000:
+                    self.assertIn(anno, s["pagamenti_anomali"], s["cf"])
 
     def test_anomalia_curia_esclusa_da_totale_e_classifica(self):
         dati = leggi("mef_partecipazioni_summary.json")

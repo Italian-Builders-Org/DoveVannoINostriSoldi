@@ -14,6 +14,8 @@ from decimal import Decimal
 from pathlib import Path
 
 ANNI = range(2019, 2024)
+# Importi alla fonte non plausibili: conservati, ma da escludere da somme e classifiche.
+PAGAMENTI_ANOMALI = {("02371820792", 2022): "Catanzaro Servizi: 6,23 miliardi in un solo anno, nessun importo negli altri quattro"}
 OUT = Path(__file__).resolve().parent.parent / "mef_perdite_ricorrenti_2019_2023.json"
 SHA_2023 = "c3c29c9d982879248e5f8dfa49b5cf6b63f6703e8839245ed017afe2dd278d2b"
 UFFICIALE = {"societa": 2833, "partecipazioni": 26491, "per_esercizi_in_perdita": [1705, 513, 257, 162, 106, 90]}
@@ -92,6 +94,7 @@ def main(percorsi):
             "somma_risultati_eur": euro(sum(risultati[k])),
             "patrimonio_netto_2023_eur": euro(num(r["Partecipata Patrimonio Netto - CO.E.P."])),
             "pagamenti_enti_eur": {str(a): euro(pagamenti[k].get(a)) for a in ANNI},
+            "pagamenti_anomali": {str(a): m for (c, a), m in PAGAMENTI_ANOMALI.items() if c == k},
             "esiti_ricognizione_2023": dict(esiti[k]),
         })
     OUT.write_text(json.dumps({

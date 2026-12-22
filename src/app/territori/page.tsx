@@ -342,7 +342,7 @@ export default async function TerritoriesPage({
       </dl>
 
       <TerritoryViewSwitcher
-        key={`${year}-${metric}-${view}`}
+        key={`${year}-${metric}`}
         initialView={view}
         chart={<section className="panel">
           <TerritoryMetricChart

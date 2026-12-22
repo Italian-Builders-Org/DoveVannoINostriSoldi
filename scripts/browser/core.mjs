@@ -2551,6 +2551,42 @@ try {
   }
 
   for (const width of [390, 1280]) {
+    const label = `Schede Grafico e Tabella da tastiera ${width}px`;
+    await runScenario(browser, {
+      label,
+      pathname: "/territori",
+      width,
+      validate: async (page) => {
+        const tab = '[role="tablist"][aria-label="Vista dei dati regionali"] [role="tab"]';
+        // The URL updates after the tab does: a remount at that point used to drop the focus on <body>.
+        const settled = async (view) => {
+          await page.waitForFunction((value) => (new URL(location.href).searchParams.get("vista") ?? "grafico") === value, {}, view);
+          await page.waitForNetworkIdle({ idleTime: 500, timeout: 10_000 }).catch(() => {});
+          return page.evaluate((selector) => ({
+            focused: document.activeElement?.textContent,
+            tabs: [...document.querySelectorAll(selector)].map((item) => [item.textContent, item.getAttribute("aria-selected"), item.tabIndex]),
+            panel: document.getElementById(document.activeElement?.getAttribute("aria-controls"))?.getAttribute("aria-labelledby") === document.activeElement?.id,
+            table: Boolean(document.querySelector('main [aria-label^="Pagamenti di tutte le regioni"]')),
+          }), tab);
+        };
+        const chart = { focused: "Grafico", tabs: [["Grafico", "true", 0], ["Tabella", "false", -1]], panel: true, table: false };
+        const table = { focused: "Tabella", tabs: [["Grafico", "false", -1], ["Tabella", "true", 0]], panel: true, table: true };
+        // Keys pressed before React owns the tabs are lost.
+        await page.waitForFunction((selector) => Object.keys(document.querySelector(selector) ?? {}).some((key) => key.startsWith("__reactProps")), {}, tab);
+        await page.focus(tab);
+        for (const [key, view, expected] of [
+          ["ArrowRight", "tabella", table], ["ArrowRight", "grafico", chart], ["ArrowLeft", "tabella", table],
+          ["Home", "grafico", chart], ["End", "tabella", table],
+        ]) {
+          await page.keyboard.press(key);
+          assert.deepEqual(await settled(view), expected, `${label}: ${key}`);
+        }
+      },
+    });
+    completed.push(label);
+  }
+
+  for (const width of [390, 1280]) {
     const label = `Ricerca header ${width}px`;
     await runScenario(browser, {
       label,

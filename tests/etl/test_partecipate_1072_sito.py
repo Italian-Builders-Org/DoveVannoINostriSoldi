@@ -44,8 +44,8 @@ class RegoleTest(unittest.TestCase):
 class DatiSitoTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.studio = json.loads((ROOT / "src/data/generated/partecipate-studio.json").read_text("utf-8"))
-        cls.societa = json.loads((ROOT / "src/data/generated/partecipate-societa.json").read_text("utf-8"))["societa"]
+        cls.studio = json.loads((ROOT / "src/data/generated/partecipate-studio.json").read_text(encoding="utf-8"))
+        cls.societa = json.loads((ROOT / "src/data/generated/partecipate-societa.json").read_text(encoding="utf-8"))["societa"]
         with gzip.open(BASE / "anac_consulenze_contratti.csv.gz", "rt", encoding="utf-8", newline="") as f:
             cls.righe = list(csv.DictReader(f))
         cls.valide = [r for r in cls.righe if r["stato_importo"] == "valido" and r["categoria"] in CONSULENZA]
@@ -65,7 +65,7 @@ class DatiSitoTest(unittest.TestCase):
             self.assertEqual(sum(f["n"] for f in c["fornitori"]) + c["altriFornitori"], c["n"], cf)
 
     def test_perdite_uguali_al_dataset_riconciliato_con_il_mef(self):
-        perdite = json.loads((BASE / "mef_perdite_ricorrenti_2019_2023.json").read_text("utf-8"))["societa"]
+        perdite = json.loads((BASE / "mef_perdite_ricorrenti_2019_2023.json").read_text(encoding="utf-8"))["societa"]
         per_cf = {s["cf"]: s for s in self.societa}
         self.assertEqual(len(per_cf), len(self.societa))
         for p in perdite:
@@ -78,7 +78,7 @@ class DatiSitoTest(unittest.TestCase):
         self.assertAlmostEqual(self.studio["perdite"]["perditeLordeEur"], lorde, delta=1)
 
     def test_soglia_ricontata_dai_contratti(self):
-        controllate = {s["cf"] for s in json.loads((BASE / "anac_consulenze_sintesi.json").read_text("utf-8"))["societa"]
+        controllate = {s["cf"] for s in json.loads((BASE / "anac_consulenze_sintesi.json").read_text(encoding="utf-8"))["societa"]
                        if s["controllo_pubblico"]}
         diretti = [float(r["importo_aggiudicato_eur"]) for r in self.valide
                    if r["cf_societa"] in controllate and r["anno"] in ("2024", "2025") and r["procedura"] == "AFFIDAMENTO DIRETTO"]

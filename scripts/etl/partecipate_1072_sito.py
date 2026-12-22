@@ -284,9 +284,9 @@ def fasce(righe, da, a, passo=5_000):
 
 
 def studio(mef, righe, nomi, righe_2023):
-    sintesi = json.loads((BASE / "anac_consulenze_sintesi.json").read_text("utf-8"))
+    sintesi = json.loads((BASE / "anac_consulenze_sintesi.json").read_text(encoding="utf-8"))
     controllate = {s["cf"] for s in sintesi["societa"] if s["controllo_pubblico"]}
-    perdite = json.loads((BASE / "mef_perdite_ricorrenti_2019_2023.json").read_text("utf-8"))
+    perdite = json.loads((BASE / "mef_perdite_ricorrenti_2019_2023.json").read_text(encoding="utf-8"))
     base = [r for r in righe if valido(r) and r["cf_societa"] in controllate]
     recenti = [r for r in base if r["anno"] >= 2024]
     diretti = [r for r in recenti if r["procedura"] == DIRETTO]
@@ -318,8 +318,8 @@ def studio(mef, righe, nomi, righe_2023):
     per_regione = collections.Counter(regione(p["regione"]) for p in ricorrenti)
     osservate = collections.Counter(tabella.values())
     lorde = lambda p: -sum(v for v in p["risultati_eur"].values() if v < 0)  # noqa: E731
-    contenzioso = json.loads((BASE / "contenzioso_consulenze_bilanci.json").read_text("utf-8"))["voci"]
-    bilanci = {s["id"]: s for s in json.loads((BASE / "schede_note_integrative.json").read_text("utf-8"))["societa"]}
+    contenzioso = json.loads((BASE / "contenzioso_consulenze_bilanci.json").read_text(encoding="utf-8"))["voci"]
+    bilanci = {s["id"]: s for s in json.loads((BASE / "schede_note_integrative.json").read_text(encoding="utf-8"))["societa"]}
 
     return {
         "schemaVersion": 1,
@@ -365,9 +365,9 @@ def studio(mef, righe, nomi, righe_2023):
                          "anno": bilanci[v["scheda"]]["anno_esercizio"], "tipo": v["tipo"], "voce": v["voce"], "eur": v["valore_eur"],
                          "pagina": v["pagina_pdf"]} for v in contenzioso],
         "corteConti": [{**d, "cf": CF_CORTE.get(d["societa"])} for d in
-                       json.loads((BASE / "corte_conti_delibere_societa.json").read_text("utf-8"))["delibere"]],
+                       json.loads((BASE / "corte_conti_delibere_societa.json").read_text(encoding="utf-8"))["delibere"]],
         "bilanci": [{"nome": nome(bilanci[f["id_societa"]]["codice_fiscale_piva"]), "titolo": f["titolo"], "url": f["url"], "id": f["id_societa"], "cf": bilanci[f["id_societa"]]["codice_fiscale_piva"]}
-                    for f in json.loads((BASE / "manifest_fonti.json").read_text("utf-8"))["fonti_bilanci_societa"]],
+                    for f in json.loads((BASE / "manifest_fonti.json").read_text(encoding="utf-8"))["fonti_bilanci_societa"]],
     }
 
 
@@ -375,13 +375,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--mef", required=True, type=Path)
     a = ap.parse_args()
-    perdite = json.loads((BASE / "mef_perdite_ricorrenti_2019_2023.json").read_text("utf-8"))
+    perdite = json.loads((BASE / "mef_perdite_ricorrenti_2019_2023.json").read_text(encoding="utf-8"))
     righe_mef = leggi_mef(a.mef, perdite["sha256_csv"])
     mef = schede_mef(righe_mef)
     righe = contratti()
     nomi = nomi_fornitori(righe)
     # Società con contratti o bilanci letti ma fuori dal censimento per forma giuridica (ABC Napoli).
-    for s in json.loads((BASE / "schede_note_integrative.json").read_text("utf-8"))["societa"]:
+    for s in json.loads((BASE / "schede_note_integrative.json").read_text(encoding="utf-8"))["societa"]:
         k = s["codice_fiscale_piva"]
         if k not in mef:
             mef[k] = {"cf": k, "nome": NOMI_NOTI.get(k) or s["ragione_sociale"], "denominazione": s["ragione_sociale"], "regione": regione(s["regione"]), "comune": s["comune"],

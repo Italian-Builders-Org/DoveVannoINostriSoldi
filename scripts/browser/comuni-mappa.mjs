@@ -44,6 +44,44 @@ async function landIsPainted(page, where) {
   assert.ok(found / (info.width * info.height) > 0.003, `${where}: Italia non disegnata (${found} pixel)`);
 }
 
+/** Every row of the sheet explains itself, by mouse, keyboard and touch, without being cut by the scrolling panel. */
+async function notesExplain(page, where, width) {
+  // The page does not grow when the sheet is wider than its panel: the figures on the right are cut.
+  const cut = await page.$$eval("aside table", (tables) => tables.map((table) => { const panel = table.closest("aside").getBoundingClientRect(); return Math.round(table.getBoundingClientRect().right - panel.right); }).filter((over) => over > -8));
+  assert.deepEqual(cut, [], `${where}: tabella più larga della scheda`);
+  const names = await page.$$eval("aside table tbody tr", (rows) => rows.map((row) => [row.querySelector("th button").textContent, row.querySelector("button[aria-expanded]")?.getAttribute("aria-label") ?? ""]));
+  for (const [name, note] of names) assert.equal(note, `Che cosa significa: ${name}`, `${where}: riga senza spiegazione`);
+  const open = () => page.waitForFunction(() => { const note = document.querySelector('[role="tooltip"]'); return note?.matches(":popover-open") && getComputedStyle(note).visibility === "visible"; }, WAIT);
+  const closed = () => page.waitForFunction(() => !document.querySelector('[role="tooltip"]:popover-open'), WAIT);
+  const inside = async () => {
+    const seen = await page.$eval('[role="tooltip"]', (item) => { const box = item.getBoundingClientRect(); return { text: item.innerText, fits: box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight, top: document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)?.closest('[role="tooltip"]') === item }; });
+    assert.ok(seen.fits && seen.top, `${where}: nota tagliata o coperta (${JSON.stringify(seen)})`);
+    return seen.text;
+  };
+  const metric = await page.evaluate(() => new URL(location.href).searchParams.get("dato"));
+  const notes = await page.$$("aside table button[aria-expanded]");
+  // First, middle and last row: the panel scrolls and the note changes side.
+  for (const at of [0, Math.floor(notes.length / 2), notes.length - 1]) {
+    await notes[at].evaluate((item) => item.scrollIntoView({ block: "nearest" }));
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    if (width < 861) await notes[at].tap(); else await notes[at].hover();
+    await open();
+    assert.ok((await inside()).length > 25, `${where}: nota vuota`);
+    if (width < 861) await notes[at].tap(); else await page.mouse.move(4, 4);
+    await closed();
+  }
+  await notes[0].evaluate((item) => item.scrollIntoView({ block: "center" }));
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  await page.focus("aside table tbody th button");
+  await page.keyboard.press("Tab");
+  await open();
+  assert.match(await inside(), /cassa del Comune/u);
+  await page.keyboard.press("Escape");
+  await closed();
+  assert.match(await page.$eval("aside h2", (item) => item.textContent), /Bologna/u, `${where}: Esc chiude anche la scheda`);
+  assert.equal(await page.evaluate(() => new URL(location.href).searchParams.get("dato")), metric, `${where}: la nota cambia il dato sulla mappa`);
+}
+
 async function mapScenario(width) {
   const label = `Mappa dei Comuni ${width}px`;
   await runScenario(browser, { suite, label, pathname: "/comuni/mappa", width, expectedFailure, async validate(page) {
@@ -68,6 +106,7 @@ async function mapScenario(width) {
     await query(page, "scelto=037006");
     await page.waitForFunction(() => /Bologna/u.test(document.querySelector("aside h2")?.textContent ?? "") && document.querySelectorAll("aside table tr").length > 30, WAIT);
     await fits(page, `${label}, scheda`);
+    await notesExplain(page, `${label}, note`, width);
     await page.screenshot({ path: `${shots}/scheda-${width}.png` });
 
     // The report is a message for the reader's own mail program, never sent by the site.

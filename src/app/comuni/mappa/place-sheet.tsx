@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { SitePageLink } from "@/components/site-page-link";
 import { loadSheet, yearFor, type Comune, type Listing, type MapFiles, type Sheet } from "@/lib/comuni-map/data";
@@ -29,11 +29,59 @@ export function YearBars({ metric, years, values, per, year, onYear }: Readonly<
   );
 }
 
+type Note = Readonly<{ item: MapMetric; at: HTMLElement }>;
+const NOTE = "nota-dato", GAP = 6, EDGE = 12;
+
+/** The explanation of one row. In the browser's top layer: inside the panel, which scrolls, it would be cut. */
+function MetricNote({ note, keep, leave }: Readonly<{ note: Note | null; keep: () => void; leave: () => void }>) {
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const own = box.current;
+    if (!own || !note) return;
+    own.showPopover();
+    const icon = note.at.getBoundingClientRect(), { width, height } = own.getBoundingClientRect();
+    const below = icon.bottom + GAP + height <= window.innerHeight - EDGE;
+    own.style.left = `${Math.max(EDGE, Math.min(icon.left - 12, window.innerWidth - EDGE - width))}px`;
+    own.style.top = `${below ? icon.bottom + GAP : Math.max(EDGE, icon.top - GAP - height)}px`;
+    return () => own.hidePopover();
+  }, [note]);
+  const item = note?.item;
+  return (
+    <div ref={box} id={NOTE} popover="manual" role="tooltip" className={styles.note} onPointerEnter={keep} onPointerLeave={leave}>
+      {item ? <>
+        <strong>{item.label}</strong>
+        <p>{item.description}{item.scope ? ` ${item.scope}` : ""}</p>
+        <small>{item.per === "per abitante" ? "€/ab. è l'importo diviso per i residenti. " : item.per ? "/1.000 ab. è il numero ogni 1.000 residenti. " : ""}Fonte: {item.source}.</small>
+      </> : null}
+    </div>
+  );
+}
+
 /** Everything the site knows about one Comune, by subject. */
 export function ComuneFacts({ files, listing, comune, year, metric, onMetric }: Readonly<{ files: MapFiles; listing: Listing; comune: Comune; year: string; metric: string; onMetric: (id: string) => void }>) {
   const province = listing.provinces[comune.province]!.code;
   const [state, setState] = useState<{ istat: string; sheet: Sheet | null; failed: boolean } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [note, setNote] = useState<Note | null>(null);
+  const leaving = useRef(0);
+  const keep = useCallback(() => window.clearTimeout(leaving.current), []);
+  // The pointer has the time to move from the icon to the note.
+  const leave = useCallback(() => { window.clearTimeout(leaving.current); leaving.current = window.setTimeout(() => setNote(null), 140); }, []);
+  const show = (item: MapMetric, at: HTMLElement) => { keep(); setNote({ item, at }); };
+  useEffect(() => () => window.clearTimeout(leaving.current), []);
+  useEffect(() => {
+    if (!note) return;
+    const close = () => setNote(null);
+    const outside = (event: PointerEvent) => { if (event.target instanceof Element && !event.target.closest(`#${NOTE}, [data-note]`)) close(); };
+    // Before the map, which closes the whole sheet with the same key.
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") { event.stopPropagation(); close(); } };
+    window.addEventListener("scroll", close, true); window.addEventListener("resize", close);
+    window.addEventListener("pointerdown", outside); window.addEventListener("keydown", escape, true);
+    return () => {
+      window.removeEventListener("scroll", close, true); window.removeEventListener("resize", close);
+      window.removeEventListener("pointerdown", outside); window.removeEventListener("keydown", escape, true);
+    };
+  }, [note]);
   useEffect(() => {
     let live = true;
     loadSheet(files, province, comune.istat).then((sheet) => live && setState({ istat: comune.istat, sheet, failed: false }), () => live && setState({ istat: comune.istat, sheet: null, failed: true }));
@@ -49,6 +97,7 @@ export function ComuneFacts({ files, listing, comune, year, metric, onMetric }: 
   const [score, band, rank, peerRank, peers, ...pillars] = sheet.indice;
   return (
     <>
+      <MetricNote note={note} keep={keep} leave={leave} />
       {sheet.crisi?.length ? (
         <section className={styles.crisis}>
           <h3>Procedure presso la Corte dei conti</h3>
@@ -59,16 +108,20 @@ export function ComuneFacts({ files, listing, comune, year, metric, onMetric }: 
         <section key={group} className={styles.facts}>
           <h3>{group}</h3>
           <table>
-            <thead className={styles.srOnly}><tr><th scope="col">Dato</th><th scope="col">Valore</th><th scope="col">Per abitante</th></tr></thead>
+            <thead className={styles.srOnly}><tr><th scope="col">Dato</th><th scope="col">Valore</th><th scope="col">Per abitante</th><th scope="col">Spiegazione</th></tr></thead>
             <tbody>
               {MAP_METRICS.filter((item) => item.group === group).map((item) => {
                 const years = files.years[item.id]!, own = yearFor(years, year), at = years.indexOf(own), row = sheet.v[item.id];
                 const value = row?.[0]?.[at] ?? null, per = item.per ? row?.[1]?.[at] ?? null : null;
                 return (
                   <tr key={item.id} data-active={item.id === metric ? "" : undefined}>
-                    <th scope="row"><button type="button" onClick={() => onMetric(item.id)} aria-pressed={item.id === metric}>{item.label}</button>{own === year ? null : <small>{own}</small>}</th>
-                    <td>{formatMetric(item, value, false)}</td>
+                    <th scope="row"><button type="button" onClick={() => onMetric(item.id)} aria-pressed={item.id === metric}>{item.label}</button>{own === year ? null : <>{" "}<small>{own}</small></>}</th>
+                    <td data-words={item.unit === "days" || item.unit === "state" ? "" : undefined}>{formatMetric(item, value, false)}</td>
                     <td>{item.per && per !== null ? <>{formatMetric(item, per, true)}<small>{item.per === "per abitante" ? "/ab." : "/1.000 ab."}</small></> : null}</td>
+                    <td><button type="button" className={styles.noteButton} data-note="" aria-label={`Che cosa significa: ${item.label}`} aria-expanded={note?.item.id === item.id} aria-describedby={note?.item.id === item.id ? NOTE : undefined}
+                      onPointerEnter={(event) => { if (event.pointerType === "mouse") show(item, event.currentTarget); }} onPointerLeave={(event) => { if (event.pointerType === "mouse") leave(); }}
+                      onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) show(item, event.currentTarget); }} onBlur={() => setNote(null)}
+                      onClick={(event) => { if (note?.item.id === item.id && !window.matchMedia("(hover: hover)").matches) setNote(null); else show(item, event.currentTarget); }}><Icon name="info" size={15} /></button></td>
                   </tr>
                 );
               })}

@@ -11,7 +11,7 @@
 .noscript { position: absolute; inset: 40% 24px auto; text-align: center; }
 
 .stage {
-  --panel: color-mix(in srgb, var(--color-raised) 98%, transparent);
+  --panel: color-mix(in srgb, var(--color-raised) 99.5%, transparent);
   position: relative; flex: 1; min-height: 0; overflow: hidden;
   background: var(--color-bg);
 }
@@ -127,7 +127,7 @@
 .sideHead p { color: var(--color-neutral-600); font-size: var(--text-sm); }
 .sideHead .iconButton { margin: -8px -10px 0 0; }
 .side > .sideHead { padding: var(--space-4) var(--space-4) var(--space-3); border-bottom: 1px solid var(--color-neutral-300); }
-.sideBody { display: grid; gap: var(--space-4); padding: var(--space-4); overflow-y: auto; overscroll-behavior: contain; }
+.sideBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-4); overflow-y: auto; overscroll-behavior: contain; }
 .hero strong { display: block; font-size: var(--text-2xl); font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .hero small { color: var(--color-neutral-700); font-size: var(--text-sm); }
 .wide { width: 100%; justify-content: center; }
@@ -148,10 +148,20 @@
 .facts tr[data-active] th { padding-left: 6px; }
 .facts th button { padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
 .facts th button:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* The icon stays quiet and the touch area is wider than the drawing, without making the row taller. */
+.facts td:last-child { width: 26px; padding: 0 2px 0 0; }
+.facts .noteButton { position: relative; display: grid; place-items: center; width: 24px; height: 20px; margin-left: auto; padding: 0; border: 0; background: none; color: var(--color-neutral-500); cursor: help; }
+.facts .noteButton::after { content: ""; position: absolute; inset: -7px 0 -7px -8px; }
+.facts .noteButton:hover, .facts .noteButton[aria-expanded="true"] { color: var(--color-text); }
+.note { position: fixed; inset: auto; margin: 0; width: max-content; max-width: min(288px, calc(100vw - 24px)); padding: 12px 14px; border: 1px solid var(--color-neutral-300); background: var(--color-raised); color: var(--color-text); box-shadow: var(--shadow-md); font-size: var(--text-sm); line-height: 1.45; }
+.note strong { font-weight: 600; }
+.note p { margin: 2px 0 6px; }
+.note small { display: block; color: var(--color-neutral-600); font-size: var(--text-xs); }
 .facts small { margin-left: 5px; color: var(--color-neutral-600); font-size: var(--text-xs); }
 .facts td { padding: 7px 0 7px 6px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.facts td[data-words] { white-space: normal; }
 .facts td + td { font-weight: 400; color: var(--color-neutral-700); white-space: nowrap; }
-.facts td:last-child { padding-right: 2px; }
+.facts th small { margin-left: 0; }
 .facts td small { margin-left: 1px; }
 .pillars { display: grid; gap: 8px; margin-top: var(--space-3); color: var(--color-neutral-700); font-size: var(--text-sm); }
 .pillars dl { display: grid; gap: 5px; }

@@ -103,9 +103,8 @@ test("public legal pages expose only the authorized support mailbox", async () =
 });
 
 test("footer keeps newsletter, disclaimer and social links without third-party widgets", async () => {
-  const [footer, site, globals] = await Promise.all([
+  const [footer, globals] = await Promise.all([
     readFile(new URL("../src/components/site-footer.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../src/lib/site.ts", import.meta.url), "utf8"),
     readFile(new URL("../src/app/globals.css", import.meta.url), "utf8"),
   ]);
   assert.doesNotMatch(footer, /BUY_ME_A_COFFEE_URL|buymeacoffee\.com/);

@@ -89,6 +89,7 @@ Sono stati scaricati e analizzati 15 bilanci approvati (esercizi 2023–2025) di
 - Le 196 società con perdite ricorrenti: 282 contratti, 15,0 mln €, di cui 7,2 della sola Pedemontana.
 
 **Come leggere questi numeri**
+- Il CSV contiene 23 contratti in più del totale (11.124 per 512,7 mln €): sono di ABC Napoli, TPER e degli aeroporti di Ancona e Parma, presenti tra le schede o le perdite ricorrenti ma non a controllo pubblico secondo il MEF.
 - È il valore **aggiudicato**, non quanto è stato pagato.
 - **Non confrontare gli anni prima e dopo il 2024**: solo dal 2024 la banca dati include in modo esteso i contratti sotto 40.000 €. Il salto da 624 a 3.395 contratti non è un aumento della spesa.
 - La categoria viene dal codice CPV scelto dalla stazione appaltante, che può sbagliare.

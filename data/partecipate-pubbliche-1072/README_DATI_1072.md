@@ -119,6 +119,8 @@ Degli altri otto casi non è stato possibile leggere i bilanci: i siti non rispo
 ## Caricamento su Supabase
 Schema privato `dvns_partecipate` (migrazione `20261222084432_dvns_partecipate.sql`), popolato con `scripts/etl/partecipate_1072_load.py`. Il file SQL prodotto è transazionale, ripetibile e annulla tutto se righe o totali non tornano.
 
+Caricato e verificato il 22 dicembre 2026: 115 fonti, 10 documenti, 980 righe di perdite ricorrenti (2019-2023), 16.514 contratti (2019-2025). Se un file del dataset cambia, il caricamento va ripetuto.
+
 ---
 
 ## Spunti editoriali che emergono dai dati reali

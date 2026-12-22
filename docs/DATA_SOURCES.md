@@ -1129,6 +1129,8 @@ La prima integrazione usa il CSV annuale del Dipartimento dell'Economia riferito
 
 Lo snapshot pubblico contiene aggregati nazionali e le organizzazioni dichiarate dal maggior numero di amministrazioni. La relazione è identificata tramite codice fiscale dell'amministrazione e della partecipata, insieme all'anno. Non pubblichiamo un booleano “in-house corrente”: controllo analogo e affidamento diretto restano dichiarazioni riferite all'anno di rilevazione.
 
+La ricerca `/partecipazioni/societa`, le schede e lo studio `/studi/societa-partecipate` incrociano i cinque CSV MEF 2019-2023 con i contratti ANAC 2019-2025, quindici bilanci e sette delibere della Corte dei conti. Fonti, hash, esclusioni e limiti sono in `data/partecipate-pubbliche-1072/README_DATI_1072.md`; i dati sono anche nello schema Supabase `dvns_partecipate`. I risultati d'esercizio usano prima la serie della revisione periodica, poi il campo dell'anno; un pagamento oltre 20 milioni e oltre dieci volte gli altri anni è segnalato come anomalo e non disegnato.
+
 L'elenco ANAC ex art. 192 è trattato come archivio storico perché ANAC lo dichiara non più operativo dal 1° luglio 2023. AUSA identifica stazioni appaltanti, ma non certifica la natura in-house. Registro Imprese resta fuori dall'ingestione open: l'accesso è contrattuale e le condizioni standard limitano redistribuzione e diffusione.
 
 ### Classificazione ISTAT S13

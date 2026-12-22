@@ -68,7 +68,7 @@ class CaricamentoTest(unittest.TestCase):
         colonne, righe = tabelle["consulenze_contratti"]
         self.assertEqual(len({r[colonne.index("cig")] for r in righe}), len(righe))
         self.assertEqual(len(tabelle["perdite_ricorrenti"][1]), 196 * 5)
-        self.assertEqual({r[0] for r in tabelle["documenti"][1]}, {p.name for p in BASE.glob("*.json")})
+        self.assertEqual({r[0] for r in tabelle["documenti"][1]}, {p.name for p in BASE.glob("*.json")} | {"partecipate-societa.json", "partecipate-studio.json"})
         oggetto, categoria, tipo = (colonne.index(c) for c in ("oggetto", "categoria", "tipo_fornitore"))
         for r in righe:
             if r[categoria] == "legale" or r[tipo] == "persona_fisica":

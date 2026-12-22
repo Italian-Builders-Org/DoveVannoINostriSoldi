@@ -3,10 +3,10 @@
  "periodo": "2019-2025 (anno di pubblicazione del CIG)",
  "avvertenza": "Dal 2024 ANAC pubblica anche i contratti sotto 40.000 euro: gli anni prima e dopo non sono confrontabili.",
  "societa_nel_perimetro_di_controllo": 2999,
- "societa_con_almeno_un_contratto_nei_totali": 1130,
+ "societa_con_almeno_un_contratto_nei_totali": 1129,
  "totale": {
-  "contratti": 11101,
-  "importo_aggiudicato_eur": 511533056.25
+  "contratti": 11022,
+  "importo_aggiudicato_eur": 502164600.75
  },
  "per_categoria": {
   "legale": {
@@ -14,12 +14,12 @@
    "importo_aggiudicato_eur": 173413452.92
   },
   "gestionale": {
-   "contratti": 2822,
-   "importo_aggiudicato_eur": 207949742.41
+   "contratti": 2745,
+   "importo_aggiudicato_eur": 198638916.49
   },
   "fiscale_contabile": {
-   "contratti": 1981,
-   "importo_aggiudicato_eur": 94917462.27
+   "contratti": 1979,
+   "importo_aggiudicato_eur": 94859832.69
   },
   "revisione_audit": {
    "contratti": 572,
@@ -28,50 +28,50 @@
  },
  "per_anno": {
   "2019": {
-   "contratti": 251,
-   "importo_aggiudicato_eur": 28417533.36
+   "contratti": 250,
+   "importo_aggiudicato_eur": 28033229.61
   },
   "2020": {
-   "contratti": 323,
-   "importo_aggiudicato_eur": 34807049.47
+   "contratti": 322,
+   "importo_aggiudicato_eur": 34679781.54
   },
   "2021": {
-   "contratti": 391,
-   "importo_aggiudicato_eur": 38177492.98
+   "contratti": 389,
+   "importo_aggiudicato_eur": 37887492.98
   },
   "2022": {
-   "contratti": 575,
-   "importo_aggiudicato_eur": 66453973.72
+   "contratti": 573,
+   "importo_aggiudicato_eur": 66165193.72
   },
   "2023": {
-   "contratti": 624,
-   "importo_aggiudicato_eur": 55061742.23
+   "contratti": 623,
+   "importo_aggiudicato_eur": 54941742.23
   },
   "2024": {
-   "contratti": 3395,
-   "importo_aggiudicato_eur": 118808835.34
+   "contratti": 3383,
+   "importo_aggiudicato_eur": 118416835.34
   },
   "2025": {
-   "contratti": 5542,
-   "importo_aggiudicato_eur": 169806429.15
+   "contratti": 5482,
+   "importo_aggiudicato_eur": 162040325.33
   }
  },
  "per_procedura": {
   "AFFIDAMENTO DIRETTO": {
-   "contratti": 9452,
-   "importo_aggiudicato_eur": 336806200.7
+   "contratti": 9378,
+   "importo_aggiudicato_eur": 328444066.88
   },
   "PROCEDURA NEGOZIATA PER AFFIDAMENTI SOTTO SOGLIA": {
-   "contratti": 424,
-   "importo_aggiudicato_eur": 41919885.13
+   "contratti": 423,
+   "importo_aggiudicato_eur": 41535581.38
   },
   "ALTRA PROCEDURA A FASE UNICA": {
    "contratti": 404,
    "importo_aggiudicato_eur": 5367627.2
   },
   "PROCEDURA NEGOZIATA SENZA PREVIA PUBBLICAZIONE": {
-   "contratti": 305,
-   "importo_aggiudicato_eur": 25854989.07
+   "contratti": 303,
+   "importo_aggiudicato_eur": 25530239.07
   },
   "PROCEDURA APERTA": {
    "contratti": 188,
@@ -86,8 +86,8 @@
    "importo_aggiudicato_eur": 4710714.01
   },
   "PROCEDURA NEGOZIATA SENZA PREVIA INDIZIONE DI GARA (SETTORI SPECIALI)": {
-   "contratti": 42,
-   "importo_aggiudicato_eur": 5773526.23
+   "contratti": 41,
+   "importo_aggiudicato_eur": 5646258.3
   },
   "PROCEDURA RISTRETTA": {
    "contratti": 30,
@@ -137,10 +137,6 @@
    "contratti": 1,
    "importo_aggiudicato_eur": 68000.0
   },
-  "AFFIDAMENTO DIRETTO PER MODIFICHE CONTRATTUALI O VARIANTI PER LE QUALI È NECESSARIA UNA NUOVA PROCEDURA DI AFFIDAMENTO": {
-   "contratti": 1,
-   "importo_aggiudicato_eur": 170000.0
-  },
   "ALTRA PROCEDURA A PIÙ FASI": {
    "contratti": 1,
    "importo_aggiudicato_eur": 162176.0
@@ -148,12 +144,16 @@
  },
  "per_tipo_fornitore": {
   "impresa_o_studio": {
-   "contratti": 6815,
-   "importo_aggiudicato_eur": 341866729.88
+   "contratti": 5856,
+   "importo_aggiudicato_eur": 312720353.2
   },
   "persona_fisica": {
-   "contratti": 4003,
-   "importo_aggiudicato_eur": 105032231.08
+   "contratti": 3949,
+   "importo_aggiudicato_eur": 97526231.08
+  },
+  "nome_non_mostrato": {
+   "contratti": 934,
+   "importo_aggiudicato_eur": 27283921.18
   },
   "raggruppamento_o_piu_soggetti": {
    "contratti": 154,
@@ -189,8 +189,8 @@
     "importo_aggiudicato_eur": 30060818.9
    },
    "altro_servizio": {
-    "contratti": 4,
-    "importo_aggiudicato_eur": 7676248.0
+    "contratti": 83,
+    "importo_aggiudicato_eur": 17044703.5
    }
   }
  },
@@ -591,61 +591,6 @@
     }
    },
    "contratti_fuori_dai_totali": 108
-  },
-  {
-   "cf": "05877611003",
-   "denominazione": "ACQUIRENTE UNICO S.P.A. IN FORMA ABBREVIATA 'AU S.P.A.",
-   "regione": "LAZIO",
-   "controllo_pubblico": true,
-   "perdite_ricorrenti": false,
-   "scheda": false,
-   "contratti": 100,
-   "importo_aggiudicato_eur": 9444892.78,
-   "per_categoria": {
-    "legale": {
-     "contratti": 36,
-     "importo_aggiudicato_eur": 1386685.02
-    },
-    "gestionale": {
-     "contratti": 58,
-     "importo_aggiudicato_eur": 7708191.97
-    },
-    "fiscale_contabile": {
-     "contratti": 4,
-     "importo_aggiudicato_eur": 287015.79
-    },
-    "revisione_audit": {
-     "contratti": 2,
-     "importo_aggiudicato_eur": 63000.0
-    }
-   },
-   "per_anno": {
-    "2020": {
-     "contratti": 3,
-     "importo_aggiudicato_eur": 151700.0
-    },
-    "2021": {
-     "contratti": 1,
-     "importo_aggiudicato_eur": 60000.0
-    },
-    "2022": {
-     "contratti": 1,
-     "importo_aggiudicato_eur": 50800.0
-    },
-    "2023": {
-     "contratti": 6,
-     "importo_aggiudicato_eur": 422640.0
-    },
-    "2024": {
-     "contratti": 14,
-     "importo_aggiudicato_eur": 483818.14
-    },
-    "2025": {
-     "contratti": 75,
-     "importo_aggiudicato_eur": 8275934.64
-    }
-   },
-   "contratti_fuori_dai_totali": 5
   },
   {
    "cf": "05678721001",
@@ -1503,16 +1448,16 @@
    "controllo_pubblico": true,
    "perdite_ricorrenti": false,
    "scheda": false,
-   "contratti": 81,
-   "importo_aggiudicato_eur": 3733223.61,
+   "contratti": 80,
+   "importo_aggiudicato_eur": 3723223.61,
    "per_categoria": {
     "legale": {
      "contratti": 27,
      "importo_aggiudicato_eur": 937824.95
     },
     "gestionale": {
-     "contratti": 37,
-     "importo_aggiudicato_eur": 1565618.61
+     "contratti": 36,
+     "importo_aggiudicato_eur": 1555618.61
     },
     "fiscale_contabile": {
      "contratti": 8,
@@ -1545,15 +1490,15 @@
      "importo_aggiudicato_eur": 319990.0
     },
     "2024": {
-     "contratti": 25,
-     "importo_aggiudicato_eur": 802160.0
+     "contratti": 24,
+     "importo_aggiudicato_eur": 792160.0
     },
     "2025": {
      "contratti": 16,
      "importo_aggiudicato_eur": 777868.55
     }
    },
-   "contratti_fuori_dai_totali": 64
+   "contratti_fuori_dai_totali": 65
   },
   {
    "cf": "00664670361",
@@ -1876,61 +1821,6 @@
     }
    },
    "contratti_fuori_dai_totali": 38
-  },
-  {
-   "cf": "01522960671",
-   "denominazione": "RUZZO RETI S.P.A.",
-   "regione": "ABRUZZO",
-   "controllo_pubblico": true,
-   "perdite_ricorrenti": false,
-   "scheda": false,
-   "contratti": 55,
-   "importo_aggiudicato_eur": 3268025.7,
-   "per_categoria": {
-    "legale": {
-     "contratti": 37,
-     "importo_aggiudicato_eur": 1912654.02
-    },
-    "gestionale": {
-     "contratti": 12,
-     "importo_aggiudicato_eur": 1163271.68
-    },
-    "fiscale_contabile": {
-     "contratti": 3,
-     "importo_aggiudicato_eur": 57600.0
-    },
-    "revisione_audit": {
-     "contratti": 3,
-     "importo_aggiudicato_eur": 134500.0
-    }
-   },
-   "per_anno": {
-    "2019": {
-     "contratti": 2,
-     "importo_aggiudicato_eur": 432270.0
-    },
-    "2020": {
-     "contratti": 4,
-     "importo_aggiudicato_eur": 309267.93
-    },
-    "2021": {
-     "contratti": 3,
-     "importo_aggiudicato_eur": 362800.0
-    },
-    "2023": {
-     "contratti": 4,
-     "importo_aggiudicato_eur": 485056.0
-    },
-    "2024": {
-     "contratti": 17,
-     "importo_aggiudicato_eur": 398171.61
-    },
-    "2025": {
-     "contratti": 25,
-     "importo_aggiudicato_eur": 1280460.16
-    }
-   },
-   "contratti_fuori_dai_totali": 70
   },
   {
    "cf": "03278040245",
@@ -2406,16 +2296,16 @@
    "controllo_pubblico": true,
    "perdite_ricorrenti": false,
    "scheda": false,
-   "contratti": 44,
-   "importo_aggiudicato_eur": 2619310.63,
+   "contratti": 43,
+   "importo_aggiudicato_eur": 2535280.63,
    "per_categoria": {
     "legale": {
      "contratti": 11,
      "importo_aggiudicato_eur": 187444.07
     },
     "gestionale": {
-     "contratti": 27,
-     "importo_aggiudicato_eur": 2328060.8
+     "contratti": 26,
+     "importo_aggiudicato_eur": 2244030.8
     },
     "fiscale_contabile": {
      "contratti": 6,
@@ -2428,8 +2318,8 @@
      "importo_aggiudicato_eur": 126000.0
     },
     "2022": {
-     "contratti": 20,
-     "importo_aggiudicato_eur": 1876800.8
+     "contratti": 19,
+     "importo_aggiudicato_eur": 1792770.8
     },
     "2023": {
      "contratti": 4,
@@ -2444,7 +2334,7 @@
      "importo_aggiudicato_eur": 78310.16
     }
    },
-   "contratti_fuori_dai_totali": 2
+   "contratti_fuori_dai_totali": 3
   },
   {
    "cf": "07244131004",
@@ -2488,6 +2378,61 @@
     }
    },
    "contratti_fuori_dai_totali": 16
+  },
+  {
+   "cf": "01522960671",
+   "denominazione": "RUZZO RETI S.P.A.",
+   "regione": "ABRUZZO",
+   "controllo_pubblico": true,
+   "perdite_ricorrenti": false,
+   "scheda": false,
+   "contratti": 51,
+   "importo_aggiudicato_eur": 2466454.02,
+   "per_categoria": {
+    "legale": {
+     "contratti": 37,
+     "importo_aggiudicato_eur": 1912654.02
+    },
+    "gestionale": {
+     "contratti": 8,
+     "importo_aggiudicato_eur": 361700.0
+    },
+    "fiscale_contabile": {
+     "contratti": 3,
+     "importo_aggiudicato_eur": 57600.0
+    },
+    "revisione_audit": {
+     "contratti": 3,
+     "importo_aggiudicato_eur": 134500.0
+    }
+   },
+   "per_anno": {
+    "2019": {
+     "contratti": 1,
+     "importo_aggiudicato_eur": 47966.25
+    },
+    "2020": {
+     "contratti": 3,
+     "importo_aggiudicato_eur": 182000.0
+    },
+    "2021": {
+     "contratti": 1,
+     "importo_aggiudicato_eur": 72800.0
+    },
+    "2023": {
+     "contratti": 4,
+     "importo_aggiudicato_eur": 485056.0
+    },
+    "2024": {
+     "contratti": 17,
+     "importo_aggiudicato_eur": 398171.61
+    },
+    "2025": {
+     "contratti": 25,
+     "importo_aggiudicato_eur": 1280460.16
+    }
+   },
+   "contratti_fuori_dai_totali": 74
   },
   {
    "cf": "03522110133",
@@ -3044,6 +2989,61 @@
    "contratti_fuori_dai_totali": 7
   },
   {
+   "cf": "05877611003",
+   "denominazione": "ACQUIRENTE UNICO S.P.A. IN FORMA ABBREVIATA 'AU S.P.A.",
+   "regione": "LAZIO",
+   "controllo_pubblico": true,
+   "perdite_ricorrenti": false,
+   "scheda": false,
+   "contratti": 46,
+   "importo_aggiudicato_eur": 1938892.78,
+   "per_categoria": {
+    "legale": {
+     "contratti": 36,
+     "importo_aggiudicato_eur": 1386685.02
+    },
+    "gestionale": {
+     "contratti": 4,
+     "importo_aggiudicato_eur": 202191.97
+    },
+    "fiscale_contabile": {
+     "contratti": 4,
+     "importo_aggiudicato_eur": 287015.79
+    },
+    "revisione_audit": {
+     "contratti": 2,
+     "importo_aggiudicato_eur": 63000.0
+    }
+   },
+   "per_anno": {
+    "2020": {
+     "contratti": 3,
+     "importo_aggiudicato_eur": 151700.0
+    },
+    "2021": {
+     "contratti": 1,
+     "importo_aggiudicato_eur": 60000.0
+    },
+    "2022": {
+     "contratti": 1,
+     "importo_aggiudicato_eur": 50800.0
+    },
+    "2023": {
+     "contratti": 6,
+     "importo_aggiudicato_eur": 422640.0
+    },
+    "2024": {
+     "contratti": 14,
+     "importo_aggiudicato_eur": 483818.14
+    },
+    "2025": {
+     "contratti": 21,
+     "importo_aggiudicato_eur": 769934.64
+    }
+   },
+   "contratti_fuori_dai_totali": 59
+  },
+  {
    "cf": "11638811007",
    "denominazione": "CINECITTA' SOCIETA' PER AZIONI",
    "regione": "LAZIO",
@@ -3597,53 +3597,6 @@
    "contratti_fuori_dai_totali": 454
   },
   {
-   "cf": "04163490263",
-   "denominazione": "ALTO TREVIGIANO SERVIZI S.P.A IN SIGLA 'A.T.S. S.P.A.",
-   "regione": "VENETO",
-   "controllo_pubblico": true,
-   "perdite_ricorrenti": false,
-   "scheda": false,
-   "contratti": 22,
-   "importo_aggiudicato_eur": 1621811.24,
-   "per_categoria": {
-    "legale": {
-     "contratti": 10,
-     "importo_aggiudicato_eur": 248311.6
-    },
-    "gestionale": {
-     "contratti": 9,
-     "importo_aggiudicato_eur": 1294969.64
-    },
-    "fiscale_contabile": {
-     "contratti": 3,
-     "importo_aggiudicato_eur": 78530.0
-    }
-   },
-   "per_anno": {
-    "2019": {
-     "contratti": 1,
-     "importo_aggiudicato_eur": 45376.0
-    },
-    "2021": {
-     "contratti": 1,
-     "importo_aggiudicato_eur": 45000.0
-    },
-    "2022": {
-     "contratti": 1,
-     "importo_aggiudicato_eur": 85516.44
-    },
-    "2024": {
-     "contratti": 15,
-     "importo_aggiudicato_eur": 1411941.6
-    },
-    "2025": {
-     "contratti": 4,
-     "importo_aggiudicato_eur": 33977.2
-    }
-   },
-   "contratti_fuori_dai_totali": 18
-  },
-  {
    "cf": "03792380283",
    "denominazione": "INFRASTRUTTURE VENETE S.R.L.",
    "regione": "VENETO",
@@ -3854,6 +3807,53 @@
     }
    },
    "contratti_fuori_dai_totali": 90
+  },
+  {
+   "cf": "04163490263",
+   "denominazione": "ALTO TREVIGIANO SERVIZI S.P.A IN SIGLA 'A.T.S. S.P.A.",
+   "regione": "VENETO",
+   "controllo_pubblico": true,
+   "perdite_ricorrenti": false,
+   "scheda": false,
+   "contratti": 21,
+   "importo_aggiudicato_eur": 1531811.24,
+   "per_categoria": {
+    "legale": {
+     "contratti": 10,
+     "importo_aggiudicato_eur": 248311.6
+    },
+    "gestionale": {
+     "contratti": 8,
+     "importo_aggiudicato_eur": 1204969.64
+    },
+    "fiscale_contabile": {
+     "contratti": 3,
+     "importo_aggiudicato_eur": 78530.0
+    }
+   },
+   "per_anno": {
+    "2019": {
+     "contratti": 1,
+     "importo_aggiudicato_eur": 45376.0
+    },
+    "2021": {
+     "contratti": 1,
+     "importo_aggiudicato_eur": 45000.0
+    },
+    "2022": {
+     "contratti": 1,
+     "importo_aggiudicato_eur": 85516.44
+    },
+    "2024": {
+     "contratti": 14,
+     "importo_aggiudicato_eur": 1321941.6
+    },
+    "2025": {
+     "contratti": 4,
+     "importo_aggiudicato_eur": 33977.2
+    }
+   },
+   "contratti_fuori_dai_totali": 19
   },
   {
    "cf": "00337870406",
@@ -4633,41 +4633,6 @@
    "contratti_fuori_dai_totali": 3
   },
   {
-   "cf": "01522200763",
-   "denominazione": "ACQUEDOTTO LUCANO - S.P.A.",
-   "regione": "BASILICATA",
-   "controllo_pubblico": true,
-   "perdite_ricorrenti": false,
-   "scheda": false,
-   "contratti": 65,
-   "importo_aggiudicato_eur": 1239192.68,
-   "per_categoria": {
-    "legale": {
-     "contratti": 50,
-     "importo_aggiudicato_eur": 783885.1
-    },
-    "gestionale": {
-     "contratti": 3,
-     "importo_aggiudicato_eur": 72880.0
-    },
-    "fiscale_contabile": {
-     "contratti": 12,
-     "importo_aggiudicato_eur": 382427.58
-    }
-   },
-   "per_anno": {
-    "2024": {
-     "contratti": 23,
-     "importo_aggiudicato_eur": 385843.65
-    },
-    "2025": {
-     "contratti": 42,
-     "importo_aggiudicato_eur": 853349.03
-    }
-   },
-   "contratti_fuori_dai_totali": 11
-  },
-  {
    "cf": "10698880159",
    "denominazione": "ACI GLOBAL S.P.A.",
    "regione": "LAZIO",
@@ -4976,6 +4941,41 @@
     }
    },
    "contratti_fuori_dai_totali": 11
+  },
+  {
+   "cf": "01522200763",
+   "denominazione": "ACQUEDOTTO LUCANO - S.P.A.",
+   "regione": "BASILICATA",
+   "controllo_pubblico": true,
+   "perdite_ricorrenti": false,
+   "scheda": false,
+   "contratti": 63,
+   "importo_aggiudicato_eur": 1181563.1,
+   "per_categoria": {
+    "legale": {
+     "contratti": 50,
+     "importo_aggiudicato_eur": 783885.1
+    },
+    "gestionale": {
+     "contratti": 3,
+     "importo_aggiudicato_eur": 72880.0
+    },
+    "fiscale_contabile": {
+     "contratti": 10,
+     "importo_aggiudicato_eur": 324798.0
+    }
+   },
+   "per_anno": {
+    "2024": {
+     "contratti": 23,
+     "importo_aggiudicato_eur": 385843.65
+    },
+    "2025": {
+     "contratti": 40,
+     "importo_aggiudicato_eur": 795719.45
+    }
+   },
+   "contratti_fuori_dai_totali": 13
   },
   {
    "cf": "02660190139",
@@ -5572,57 +5572,6 @@
     }
    },
    "contratti_fuori_dai_totali": 8
-  },
-  {
-   "cf": "91015370686",
-   "denominazione": "A.C.A. S.P.A. IN HOUSE PROVIDING",
-   "regione": "ABRUZZO",
-   "controllo_pubblico": true,
-   "perdite_ricorrenti": false,
-   "scheda": false,
-   "contratti": 20,
-   "importo_aggiudicato_eur": 1042816.42,
-   "per_categoria": {
-    "legale": {
-     "contratti": 9,
-     "importo_aggiudicato_eur": 199593.37
-    },
-    "gestionale": {
-     "contratti": 6,
-     "importo_aggiudicato_eur": 451320.0
-    },
-    "fiscale_contabile": {
-     "contratti": 5,
-     "importo_aggiudicato_eur": 391903.05
-    }
-   },
-   "per_anno": {
-    "2020": {
-     "contratti": 1,
-     "importo_aggiudicato_eur": 100512.0
-    },
-    "2021": {
-     "contratti": 1,
-     "importo_aggiudicato_eur": 69086.55
-    },
-    "2022": {
-     "contratti": 1,
-     "importo_aggiudicato_eur": 204750.0
-    },
-    "2023": {
-     "contratti": 2,
-     "importo_aggiudicato_eur": 194704.5
-    },
-    "2024": {
-     "contratti": 6,
-     "importo_aggiudicato_eur": 204626.0
-    },
-    "2025": {
-     "contratti": 9,
-     "importo_aggiudicato_eur": 269137.37
-    }
-   },
-   "contratti_fuori_dai_totali": 10
   },
   {
    "cf": "01747910188",
@@ -6489,6 +6438,53 @@
     }
    },
    "contratti_fuori_dai_totali": 0
+  },
+  {
+   "cf": "91015370686",
+   "denominazione": "A.C.A. S.P.A. IN HOUSE PROVIDING",
+   "regione": "ABRUZZO",
+   "controllo_pubblico": true,
+   "perdite_ricorrenti": false,
+   "scheda": false,
+   "contratti": 19,
+   "importo_aggiudicato_eur": 838066.42,
+   "per_categoria": {
+    "legale": {
+     "contratti": 9,
+     "importo_aggiudicato_eur": 199593.37
+    },
+    "gestionale": {
+     "contratti": 5,
+     "importo_aggiudicato_eur": 246570.0
+    },
+    "fiscale_contabile": {
+     "contratti": 5,
+     "importo_aggiudicato_eur": 391903.05
+    }
+   },
+   "per_anno": {
+    "2020": {
+     "contratti": 1,
+     "importo_aggiudicato_eur": 100512.0
+    },
+    "2021": {
+     "contratti": 1,
+     "importo_aggiudicato_eur": 69086.55
+    },
+    "2023": {
+     "contratti": 2,
+     "importo_aggiudicato_eur": 194704.5
+    },
+    "2024": {
+     "contratti": 6,
+     "importo_aggiudicato_eur": 204626.0
+    },
+    "2025": {
+     "contratti": 9,
+     "importo_aggiudicato_eur": 269137.37
+    }
+   },
+   "contratti_fuori_dai_totali": 11
   },
   {
    "cf": "03818890109",
@@ -9276,53 +9272,6 @@
    "contratti_fuori_dai_totali": 1
   },
   {
-   "cf": "00112550744",
-   "denominazione": "SOCIETA' TRASPORTI PUBBLICI BRINDISI S.P.A.",
-   "regione": "PUGLIA",
-   "controllo_pubblico": true,
-   "perdite_ricorrenti": false,
-   "scheda": false,
-   "contratti": 15,
-   "importo_aggiudicato_eur": 537387.5,
-   "per_categoria": {
-    "legale": {
-     "contratti": 3,
-     "importo_aggiudicato_eur": 62200.0
-    },
-    "gestionale": {
-     "contratti": 8,
-     "importo_aggiudicato_eur": 289797.5
-    },
-    "fiscale_contabile": {
-     "contratti": 2,
-     "importo_aggiudicato_eur": 38640.0
-    },
-    "revisione_audit": {
-     "contratti": 2,
-     "importo_aggiudicato_eur": 146750.0
-    }
-   },
-   "per_anno": {
-    "2020": {
-     "contratti": 2,
-     "importo_aggiudicato_eur": 184453.5
-    },
-    "2023": {
-     "contratti": 1,
-     "importo_aggiudicato_eur": 80750.0
-    },
-    "2024": {
-     "contratti": 6,
-     "importo_aggiudicato_eur": 131184.0
-    },
-    "2025": {
-     "contratti": 6,
-     "importo_aggiudicato_eur": 141000.0
-    }
-   },
-   "contratti_fuori_dai_totali": 1
-  },
-  {
    "cf": "01328110380",
    "denominazione": "SOELIA S.P.A.",
    "regione": "EMILIA ROMAGNA",
@@ -10197,47 +10146,51 @@
    "contratti_fuori_dai_totali": 1
   },
   {
-   "cf": "07698630725",
-   "denominazione": "SERVIZI AMBIENTALI PER IL NORD BARESE SOCIETA' PER AZIONI",
+   "cf": "00112550744",
+   "denominazione": "SOCIETA' TRASPORTI PUBBLICI BRINDISI S.P.A.",
    "regione": "PUGLIA",
    "controllo_pubblico": true,
    "perdite_ricorrenti": false,
    "scheda": false,
-   "contratti": 15,
-   "importo_aggiudicato_eur": 491648.96,
+   "contratti": 13,
+   "importo_aggiudicato_eur": 492387.5,
    "per_categoria": {
     "legale": {
-     "contratti": 9,
-     "importo_aggiudicato_eur": 199648.96
+     "contratti": 3,
+     "importo_aggiudicato_eur": 62200.0
     },
     "gestionale": {
-     "contratti": 5,
-     "importo_aggiudicato_eur": 235000.0
+     "contratti": 6,
+     "importo_aggiudicato_eur": 244797.5
     },
     "fiscale_contabile": {
-     "contratti": 1,
-     "importo_aggiudicato_eur": 57000.0
+     "contratti": 2,
+     "importo_aggiudicato_eur": 38640.0
+    },
+    "revisione_audit": {
+     "contratti": 2,
+     "importo_aggiudicato_eur": 146750.0
     }
    },
    "per_anno": {
     "2020": {
-     "contratti": 1,
-     "importo_aggiudicato_eur": 140000.1
+     "contratti": 2,
+     "importo_aggiudicato_eur": 184453.5
     },
-    "2021": {
+    "2023": {
      "contratti": 1,
-     "importo_aggiudicato_eur": 57000.0
+     "importo_aggiudicato_eur": 80750.0
     },
     "2024": {
      "contratti": 6,
-     "importo_aggiudicato_eur": 86218.86
+     "importo_aggiudicato_eur": 131184.0
     },
     "2025": {
-     "contratti": 7,
-     "importo_aggiudicato_eur": 208430.0
+     "contratti": 4,
+     "importo_aggiudicato_eur": 96000.0
     }
    },
-   "contratti_fuori_dai_totali": 4
+   "contratti_fuori_dai_totali": 3
   },
   {
    "cf": "01429910183",
@@ -11818,53 +11771,6 @@
    "contratti_fuori_dai_totali": 2
   },
   {
-   "cf": "01991100189",
-   "denominazione": "ASM VENDITA E SERVIZI S.R.L.",
-   "regione": "LOMBARDIA",
-   "controllo_pubblico": true,
-   "perdite_ricorrenti": false,
-   "scheda": false,
-   "contratti": 8,
-   "importo_aggiudicato_eur": 396042.0,
-   "per_categoria": {
-    "legale": {
-     "contratti": 3,
-     "importo_aggiudicato_eur": 116862.0
-    },
-    "gestionale": {
-     "contratti": 4,
-     "importo_aggiudicato_eur": 198480.0
-    },
-    "fiscale_contabile": {
-     "contratti": 1,
-     "importo_aggiudicato_eur": 80700.0
-    }
-   },
-   "per_anno": {
-    "2020": {
-     "contratti": 1,
-     "importo_aggiudicato_eur": 41262.0
-    },
-    "2022": {
-     "contratti": 1,
-     "importo_aggiudicato_eur": 60000.0
-    },
-    "2023": {
-     "contratti": 1,
-     "importo_aggiudicato_eur": 120000.0
-    },
-    "2024": {
-     "contratti": 2,
-     "importo_aggiudicato_eur": 96180.0
-    },
-    "2025": {
-     "contratti": 3,
-     "importo_aggiudicato_eur": 78600.0
-    }
-   },
-   "contratti_fuori_dai_totali": 7
-  },
-  {
    "cf": "02805390214",
    "denominazione": "ALTO ADIGE RISCOSSIONI SPA % SUEDTIROLER EINZUGSDIENSTE AG",
    "regione": "TRENTINO ALTO ADIGE",
@@ -12271,6 +12177,49 @@
    "contratti_fuori_dai_totali": 1
   },
   {
+   "cf": "07698630725",
+   "denominazione": "SERVIZI AMBIENTALI PER IL NORD BARESE SOCIETA' PER AZIONI",
+   "regione": "PUGLIA",
+   "controllo_pubblico": true,
+   "perdite_ricorrenti": false,
+   "scheda": false,
+   "contratti": 14,
+   "importo_aggiudicato_eur": 381648.96,
+   "per_categoria": {
+    "legale": {
+     "contratti": 9,
+     "importo_aggiudicato_eur": 199648.96
+    },
+    "gestionale": {
+     "contratti": 4,
+     "importo_aggiudicato_eur": 125000.0
+    },
+    "fiscale_contabile": {
+     "contratti": 1,
+     "importo_aggiudicato_eur": 57000.0
+    }
+   },
+   "per_anno": {
+    "2020": {
+     "contratti": 1,
+     "importo_aggiudicato_eur": 140000.1
+    },
+    "2021": {
+     "contratti": 1,
+     "importo_aggiudicato_eur": 57000.0
+    },
+    "2024": {
+     "contratti": 6,
+     "importo_aggiudicato_eur": 86218.86
+    },
+    "2025": {
+     "contratti": 6,
+     "importo_aggiudicato_eur": 98430.0
+    }
+   },
+   "contratti_fuori_dai_totali": 5
+  },
+  {
    "cf": "01887790341",
    "denominazione": "MONTAGNA 2000 S.P.A.",
    "regione": "EMILIA ROMAGNA",
@@ -12542,45 +12491,6 @@
     }
    },
    "contratti_fuori_dai_totali": 1
-  },
-  {
-   "cf": "01777750686",
-   "denominazione": "PESCARA ENERGIA S.P.A.",
-   "regione": "ABRUZZO",
-   "controllo_pubblico": true,
-   "perdite_ricorrenti": false,
-   "scheda": false,
-   "contratti": 10,
-   "importo_aggiudicato_eur": 369360.38,
-   "per_categoria": {
-    "legale": {
-     "contratti": 3,
-     "importo_aggiudicato_eur": 81340.0
-    },
-    "gestionale": {
-     "contratti": 7,
-     "importo_aggiudicato_eur": 288020.38
-    }
-   },
-   "per_anno": {
-    "2021": {
-     "contratti": 1,
-     "importo_aggiudicato_eur": 60000.0
-    },
-    "2023": {
-     "contratti": 1,
-     "importo_aggiudicato_eur": 20000.0
-    },
-    "2024": {
-     "contratti": 1,
-     "importo_aggiudicato_eur": 68531.14
-    },
-    "2025": {
-     "contratti": 7,
-     "importo_aggiudicato_eur": 220829.24
-    }
-   },
-   "contratti_fuori_dai_totali": 4
   },
   {
    "cf": "02349420980",
@@ -13451,6 +13361,45 @@
    "contratti_fuori_dai_totali": 3
   },
   {
+   "cf": "01777750686",
+   "denominazione": "PESCARA ENERGIA S.P.A.",
+   "regione": "ABRUZZO",
+   "controllo_pubblico": true,
+   "perdite_ricorrenti": false,
+   "scheda": false,
+   "contratti": 9,
+   "importo_aggiudicato_eur": 321886.14,
+   "per_categoria": {
+    "legale": {
+     "contratti": 3,
+     "importo_aggiudicato_eur": 81340.0
+    },
+    "gestionale": {
+     "contratti": 6,
+     "importo_aggiudicato_eur": 240546.14
+    }
+   },
+   "per_anno": {
+    "2021": {
+     "contratti": 1,
+     "importo_aggiudicato_eur": 60000.0
+    },
+    "2023": {
+     "contratti": 1,
+     "importo_aggiudicato_eur": 20000.0
+    },
+    "2024": {
+     "contratti": 1,
+     "importo_aggiudicato_eur": 68531.14
+    },
+    "2025": {
+     "contratti": 6,
+     "importo_aggiudicato_eur": 173355.0
+    }
+   },
+   "contratti_fuori_dai_totali": 5
+  },
+  {
    "cf": "00390120426",
    "denominazione": "ANCONA INTERNATIONAL AIRPORT S.P.A.",
    "regione": "MARCHE",
@@ -14242,29 +14191,6 @@
    "contratti_fuori_dai_totali": 12
   },
   {
-   "cf": "00656290897",
-   "denominazione": "I.A.S. INDUSTRIA ACQUA SIRACUSANA S.P.A.",
-   "regione": "SICILIA",
-   "controllo_pubblico": true,
-   "perdite_ricorrenti": false,
-   "scheda": false,
-   "contratti": 10,
-   "importo_aggiudicato_eur": 292000.0,
-   "per_categoria": {
-    "gestionale": {
-     "contratti": 10,
-     "importo_aggiudicato_eur": 292000.0
-    }
-   },
-   "per_anno": {
-    "2024": {
-     "contratti": 10,
-     "importo_aggiudicato_eur": 292000.0
-    }
-   },
-   "contratti_fuori_dai_totali": 3
-  },
-  {
    "cf": "02296760974",
    "denominazione": "CONSIAG SERVIZI COMUNI SRL",
    "regione": "TOSCANA",
@@ -14649,6 +14575,49 @@
     }
    },
    "contratti_fuori_dai_totali": 6
+  },
+  {
+   "cf": "01991100189",
+   "denominazione": "ASM VENDITA E SERVIZI S.R.L.",
+   "regione": "LOMBARDIA",
+   "controllo_pubblico": true,
+   "perdite_ricorrenti": false,
+   "scheda": false,
+   "contratti": 7,
+   "importo_aggiudicato_eur": 276042.0,
+   "per_categoria": {
+    "legale": {
+     "contratti": 3,
+     "importo_aggiudicato_eur": 116862.0
+    },
+    "gestionale": {
+     "contratti": 3,
+     "importo_aggiudicato_eur": 78480.0
+    },
+    "fiscale_contabile": {
+     "contratti": 1,
+     "importo_aggiudicato_eur": 80700.0
+    }
+   },
+   "per_anno": {
+    "2020": {
+     "contratti": 1,
+     "importo_aggiudicato_eur": 41262.0
+    },
+    "2022": {
+     "contratti": 1,
+     "importo_aggiudicato_eur": 60000.0
+    },
+    "2024": {
+     "contratti": 2,
+     "importo_aggiudicato_eur": 96180.0
+    },
+    "2025": {
+     "contratti": 3,
+     "importo_aggiudicato_eur": 78600.0
+    }
+   },
+   "contratti_fuori_dai_totali": 8
   },
   {
    "cf": "01932570185",
@@ -38501,6 +38470,19 @@
    "per_categoria": {},
    "per_anno": {},
    "contratti_fuori_dai_totali": 8
+  },
+  {
+   "cf": "00656290897",
+   "denominazione": "I.A.S. INDUSTRIA ACQUA SIRACUSANA S.P.A.",
+   "regione": "SICILIA",
+   "controllo_pubblico": true,
+   "perdite_ricorrenti": false,
+   "scheda": false,
+   "contratti": 0,
+   "importo_aggiudicato_eur": 0,
+   "per_categoria": {},
+   "per_anno": {},
+   "contratti_fuori_dai_totali": 13
   },
   {
    "cf": "00660130451",

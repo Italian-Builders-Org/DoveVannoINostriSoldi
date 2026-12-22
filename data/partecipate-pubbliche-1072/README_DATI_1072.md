@@ -83,19 +83,20 @@ Sono stati scaricati e analizzati 15 bilanci approvati (esercizi 2023–2025) di
 ## Consulenze e contenzioso
 
 ### Contratti di consulenza (ANAC, 2019-2025)
-- **11.101 contratti per 511,5 mln €** aggiudicati da 1.130 delle 2.999 società a controllo pubblico non quotate. Conteggio rifatto con un secondo programma indipendente: stesso numero di contratti, 1 centesimo di scarto.
-- Gestionale 208,0 mln € (2.822 contratti), legale 173,4 (5.726), fiscale e contabile 94,9 (1.981), revisione e audit 35,3 (572).
-- Affidamento diretto: 9.452 contratti su 11.101, 336,8 mln €.
+- **11.022 contratti per 502,2 mln €** aggiudicati da 1.129 delle 2.999 società a controllo pubblico non quotate. I totali sono ricontati dalle righe pubblicate in `tests/etl/test_partecipate_1072_sito.py`.
+- Prima versione corretta: 82 contratti non erano consulenze (conciliazioni dell'Acquirente Unico, lavoro temporaneo, call center) e sono ora nella categoria `altro_servizio`, fuori dai totali.
+- Gestionale 198,6 mln € (2.745 contratti), legale 173,4 (5.726), fiscale e contabile 94,9 (1.979), revisione e audit 35,3 (572).
+- Affidamento diretto: 9.378 contratti su 11.022, 328,4 mln €.
 - Le 196 società con perdite ricorrenti: 282 contratti, 15,0 mln €, di cui 7,2 della sola Pedemontana.
 
 **Come leggere questi numeri**
-- Il CSV contiene 23 contratti in più del totale (11.124 per 512,7 mln €): sono di ABC Napoli, TPER e degli aeroporti di Ancona e Parma, presenti tra le schede o le perdite ricorrenti ma non a controllo pubblico secondo il MEF.
+- Il CSV contiene 23 contratti in più del totale (11.045 per 503,3 mln €): sono di ABC Napoli, TPER e degli aeroporti di Ancona e Parma, presenti tra le schede o le perdite ricorrenti ma non a controllo pubblico secondo il MEF.
 - È il valore **aggiudicato**, non quanto è stato pagato.
-- **Non confrontare gli anni prima e dopo il 2024**: solo dal 2024 la banca dati include in modo esteso i contratti sotto 40.000 €. Il salto da 624 a 3.395 contratti non è un aumento della spesa.
+- **Non confrontare gli anni prima e dopo il 2024**: solo dal 2024 la banca dati include in modo esteso i contratti sotto 40.000 €. Il salto da 623 a 3.383 contratti non è un aumento della spesa.
 - La categoria viene dal codice CPV scelto dalla stazione appaltante, che può sbagliare.
 - Fuori dai totali, ma visibili nel file: contratti senza aggiudicazione pubblicata (3.735), accordi quadro (385), importi mancanti (23) o anomali (14), trasformazione digitale, recupero crediti, sicurezza.
-- Possibili doppioni alla fonte: 142 gruppi di righe identiche tranne il CIG, circa 5 mln € (stima fatta prima di separare la trasformazione digitale). Non rimossi, perché possono essere lotti veri.
-- Le persone fisiche sono contate ma non nominate. Gli oggetti dei contratti citano spesso avvocati e parti in causa: 11.575 su 16.514 sono omessi. Il CIG permette comunque la verifica alla fonte.
+- Possibili doppioni alla fonte: 195 gruppi di righe identiche tranne il CIG, 4,4 mln €. Non rimossi, perché possono essere lotti veri.
+- Le persone fisiche sono contate ma non nominate, anche quando hanno una partita IVA: un nome compare solo se ha una forma collettiva (società, studio associato). Gli oggetti dei contratti citano spesso avvocati e parti in causa: 11.575 su 16.514 sono omessi. Il CIG permette comunque la verifica alla fonte.
 - **Gli incarichi a persone** (art. 15-bis d.lgs. 33/2013) non stanno in ANAC né in PerlaPA: tra 12.871 enti dichiaranti in PerlaPA 2019-2026 nessuna società controllata è stata trovata per denominazione esatta. Si trovano solo sui siti delle singole società.
 
 ### Contenzioso e consulenze nei bilanci
@@ -116,10 +117,13 @@ In perdita dal 2019 al 2022, in utile dal 2023 (+2,1 mln € nel 2025). I soci n
 ### Non raccolto
 Degli altri otto casi non è stato possibile leggere i bilanci: i siti non rispondono, rifiutano l'accesso automatico (Catanzaro Servizi, Cogesa) o elencano documenti che poi non si aprono (Giulianova Patrimonio). I rifiuti non sono stati aggirati.
 
+## Pagine del sito
+`scripts/etl/partecipate_1072_sito.py --mef CARTELLA_CSV_MEF` scrive i due file letti dal sito: `partecipate-studio.json` (studio `/studi/societa-partecipate`) e `partecipate-societa.json` (ricerca e schede `/partecipazioni/societa`, 4.963 società).
+
 ## Caricamento su Supabase
 Schema privato `dvns_partecipate` (migrazione `20261222084432_dvns_partecipate.sql`), popolato con `scripts/etl/partecipate_1072_load.py`. Il file SQL prodotto è transazionale, ripetibile e annulla tutto se righe o totali non tornano.
 
-Caricato e verificato il 22 dicembre 2026: 115 fonti, 10 documenti, 980 righe di perdite ricorrenti (2019-2023), 16.514 contratti (2019-2025). Se un file del dataset cambia, il caricamento va ripetuto.
+Caricato e verificato il 22 dicembre 2026: 115 fonti, 12 documenti (compresi i due JSON del sito), 980 righe di perdite ricorrenti (2019-2023), 16.514 contratti (2019-2025). Se un file del dataset cambia, il caricamento va ripetuto.
 
 ---
 

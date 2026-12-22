@@ -18,6 +18,7 @@ from decimal import Decimal
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[2] / "data/partecipate-pubbliche-1072"
+SITO = [Path(__file__).resolve().parents[2] / f"src/data/generated/partecipate-{n}.json" for n in ("societa", "studio")]
 SCHEMA = "dvns_partecipate"
 NUMERICI = {"anno", "importo_lotto_eur", "importo_aggiudicato_eur"}
 
@@ -44,7 +45,7 @@ def dati(base=BASE):
     fonti = [[f["url"], f["titolare"], f["titolo"], f["licenza"], str(f["periodo_riferimento"]), f["data_accesso"], f["sha256"]]
              for k, v in m.items() if k.startswith("fonti_") for f in v]
     documenti = [[p.name, hashlib.sha256(p.read_bytes()).hexdigest(), json.dumps(json.loads(p.read_text(encoding="utf-8")), ensure_ascii=False)]
-                 for p in sorted(base.glob("*.json"))]
+                 for p in sorted(base.glob("*.json")) + SITO]
     perdite = [[s["cf"], int(a), s["denominazione"], v, s["pagamenti_enti_eur"].get(a), a in s["pagamenti_anomali"]]
                for s in json.loads((base / "mef_perdite_ricorrenti_2019_2023.json").read_text(encoding="utf-8"))["societa"]
                for a, v in s["risultati_eur"].items()]

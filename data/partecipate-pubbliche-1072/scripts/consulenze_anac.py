@@ -17,11 +17,14 @@ Categorie, dal CPV prevalente (vedi categoria()). Restano visibili ma FUORI dai 
   - sicurezza sul lavoro (CPV 79417): spesso un obbligo di legge (RSPP);
   - accordi quadro e convenzioni: l'importo è un massimale, a volte per altri enti (Consip);
   - procedure senza aggiudicazione o con più aggiudicazioni per lo stesso CIG;
+  - conciliazioni, lavoro interinale e sportelli telefonici (dall'oggetto): altri servizi;
   - i casi letti uno per uno in ESCLUSI_A_MANO (rivisti tutti i contratti da 1 milione in su);
   - importi anomali: aggiudicato oltre 5 volte il lotto, o da 100 milioni in su.
 Certificazioni e firme digitali (CPV 7913) sono escluse del tutto.
 
-I fornitori con codice fiscale di 16 caratteri (persone fisiche) sono contati, non nominati.
+I fornitori con codice fiscale di 16 caratteri (persone fisiche) sono contati, non nominati. Lo
+stesso vale per chi ha una partita IVA ma un nome senza forma collettiva ("ROSSI MARIO", "STUDIO
+LEGALE ROSSI"): può essere una persona. Si mostra il nome solo di società, enti e studi associati.
 
 Uso: python3 -I consulenze_anac.py --anac CARTELLA_ZIP --mef CSV_MEF_2023 --dati CARTELLA_DATASET
 """
@@ -33,6 +36,7 @@ import html
 import io
 import json
 import re
+import unicodedata
 import zipfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -41,6 +45,9 @@ ANNI = range(2019, 2026)
 CATEGORIE_CONSULENZA = ("legale", "gestionale", "fiscale_contabile", "revisione_audit")
 CATEGORIE_ESCLUSE = ("trasformazione_digitale", "recupero_crediti", "sicurezza", "altro_servizio")
 DIGITALE = re.compile(r"DIGITAL|SOFTWARE|POWER BI|\bSIREAL\b|INFORMATIC")
+# Servizi registrati con un codice da consulenza: conciliatori delle liti energia di Acquirente
+# Unico (54 affidamenti da 139.000 euro ciascuno), lavoratori interinali, sportelli telefonici.
+ALTRO_SERVIZIO = re.compile(r"SERVIZIO DI CONCILIAZIONE|SOMMINISTRAZIONE|LAVORO TEMPORANEO|INTERINAL|CALL CENTER|FRONT[- ]?OFFICE")
 ESCLUSI_A_MANO = {
     "84163954DE": "front office, call center e fatturazione",
     "B833371D68": "gestione di fondi pensione",
@@ -67,6 +74,8 @@ def categoria(cpv: str, oggetto: str) -> str | None:
         return "trasformazione_digitale"
     if c.startswith("791"):
         return "legale"
+    if ALTRO_SERVIZIO.search(o):
+        return "altro_servizio"
     if c.startswith("79212"):
         return "revisione_audit"
     if c.startswith("792"):
@@ -117,8 +126,30 @@ def stato_importo(accordo: bool, aggiudicazioni: list, lotto) -> tuple:
     return ("accordo_quadro" if accordo else "valido"), v
 
 
-def fornitore(soggetti: list) -> tuple:
-    """(nome, cf, tipo). Le persone fisiche non sono nominate; un gruppo resta un gruppo."""
+COLLETTIVO = re.compile(
+    r"\b(S\.?\s?R\.?\s?L\.?\s?S?|S\.?\s?P\.?\s?A|S\.?\s?B\.?\s?P\.?\s?A|S\.?\s?A\.?\s?S|S\.?\s?N\.?\s?C|S\.?\s?C\.?\s?(P\.?\s?|A\.?\s?)?[AR]\.?\s?L?|"
+    r"SCPA|SCARL|S\.?T\.?A|S\.?T\.?P|S\.?\s?S|SOC|SOCI|SOCIETA|COOP\w*|CONSORZI\w*|CONSORTIUM|FONDAZIONE|FEDERAZIONE|CONFSERVIZI|"
+    r"ISTITUTO|UNIVERSIT\w*|POLITECNICO|CAMERA|AGENZIA|ASSOCIAZ\w*|ASSOCIAT[IOAE]|ASSOC|ASS|ASSOCIATES|AVVOCATI|NOTAI|COMMERCIALISTI|"
+    r"REVISORI|CONSULENTI|PARTNERS?|ANDPARTNERS|LLP|L\.L\.P|LLC|LTD|LIMITED|GMBH|AG|S\.?A|SARL|INC|PLC|COMPANY|GROUP|INSURANCE|STUDI|ETS|APS)\b", re.I)
+# Società e grandi studi scritti alla fonte senza forma giuridica, letti uno per uno.
+COLLETTIVI_NOTI = {
+    "05724831002", "10121480015", "12162160159", "04459561009", "02508710585", "01067231009",  # Engineering, Reply, Bloomberg, EY, Luiss
+    "03351570969", "12735620150", "04063930962", "06351520587", "13134301004", "10924500159",  # EY Tax & Law, BonelliErede, Grimaldi, Gianni & Origoni, Lipani, Osborne Clarke
+    "04794050585", "01305231001", "09189170963", "08122350153", "06591060964", "13217010159",  # Chiomenti, Dentons, CBA, Cappelli RCCD, Hogan Lovells
+    "11514241006", "04385250966", "10421290155", "04158350969", "13183470965", "01645450436",  # E-Lex, LCA, SZA, Pedersoli, 4 Lex
+    "02484470212", "12988470154", "01771720156", "00547870212", "06080161000", "04117900961",  # Palla Knoll & Gasser, Nctm, Pavia e Ansaldo, Bureau Plattner, Nunziante Magrone, Andersen
+    "08432520966", "03053520270", "12146951004", "06121840968", "11653140969", "02768500163",  # Fivelex, MDA, Legalitax, Miccinesi, CDR
+}
+
+
+def nome_collettivo(nome: str) -> bool:
+    piano = unicodedata.normalize("NFKD", html.unescape(html.unescape(nome or ""))).encode("ascii", "ignore").decode()
+    return bool(COLLETTIVO.search(piano.replace("'", " ")))
+
+
+def fornitore(soggetti: list, collettivi=frozenset()) -> tuple:
+    """(nome, cf, tipo). Le persone fisiche non sono nominate; un gruppo resta un gruppo.
+    `collettivi`: codici che in almeno una riga ANAC hanno una forma collettiva."""
     cfs = {(s["codice_fiscale"] or "").strip().upper() for s in soggetti}
     if not soggetti:
         return "", "", "non_indicato"
@@ -126,7 +157,10 @@ def fornitore(soggetti: list) -> tuple:
         return "", "", "raggruppamento_o_piu_soggetti"
     cf = cfs.pop()
     if re.fullmatch(r"\d{11}", cf):
-        return re.sub(r"\s+", " ", html.unescape(soggetti[0]["denominazione"] or "")).strip(), cf, "impresa_o_studio"
+        if cf not in collettivi and cf not in COLLETTIVI_NOTI and not any(nome_collettivo(s["denominazione"]) for s in soggetti):
+            return "", "", "nome_non_mostrato"
+        nome = html.unescape(html.unescape(soggetti[0]["denominazione"] or ""))
+        return re.sub(r"\s+", " ", nome).strip(), cf, "impresa_o_studio"
     # Tutto il resto, codici malformati compresi, può identificare una persona.
     return "", "", "persona_fisica" if re.fullmatch(r"[A-Z0-9]{16}", cf) else "codice_non_valido"
 
@@ -202,13 +236,14 @@ def main():
         if r not in sog[r["cig"]]:
             sog[r["cig"]].append(r)
 
+    collettivi = {(s["codice_fiscale"] or "").strip() for v in sog.values() for s in v if nome_collettivo(s["denominazione"])}
     righe = []
     for k, r in cig.items():
         testo = f"{r['oggetto_gara']} {r['oggetto_lotto']}"
         lotto = numero(r["importo_lotto"])
         stato, importo = stato_importo(e_accordo_quadro(r["modalita_realizzazione"], testo, r["cig_accordo_quadro"]),
                                        list(agg[k].values()), lotto)
-        nome, cf_f, tipo = fornitore(sog[k])
+        nome, cf_f, tipo = fornitore(sog[k], collettivi)
         cf = r["cf_amministrazione_appaltante"].strip()
         cat = "altro_servizio" if k in ESCLUSI_A_MANO else categoria(r["cod_cpv"], testo)
         righe.append(dict(zip(CAMPI, [

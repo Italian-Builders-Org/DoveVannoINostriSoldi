@@ -159,6 +159,16 @@ const ART: Record<string, () => ReactNode> = {
       <line x1={10} x2={150} y1={86} y2={86} stroke={MUTED} />
     </>
   ),
+  // Affidamenti diretti per fasce di 5 mila euro: il gradino prima di 140 mila.
+  "societa-partecipate": () => (
+    <>
+      {[37, 19, 25, 32, 43, 23, 40, 123, 5, 1, 3, 1].map((n, i) => {
+        const h = Math.max(1, n * 0.6);
+        return <rect key={i} x={12 + i * 11.5} y={88 - h} width={9.5} height={h} fill={i === 7 ? ACCENT : INK} opacity={i === 7 ? 1 : 0.7} />;
+      })}
+      <line x1={10} x2={150} y1={88} y2={88} stroke={MUTED} />
+    </>
+  ),
   // Aliquota del 26%.
   "exit-tax": () => <Share part={0.26} />,
   // Il 10% più ricco detiene il 60,6% della ricchezza netta.

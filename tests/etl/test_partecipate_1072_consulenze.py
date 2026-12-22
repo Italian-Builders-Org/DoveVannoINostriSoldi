@@ -23,6 +23,12 @@ class RegoleTest(unittest.TestCase):
         self.assertEqual(mod.categoria("79112000-2", "Recupero coattivo del credito"), "recupero_crediti")
         self.assertEqual(mod.categoria("79417000-0", "RSPP"), "sicurezza")
         self.assertEqual(mod.categoria("79411000-8", "Digital transformation lotto 2"), "trasformazione_digitale")
+        # 54 incarichi identici da 139.000 euro ai conciliatori dell'energia sembravano un picco
+        # di consulenze appena sotto la soglia: sono il servizio reso ai consumatori.
+        self.assertEqual(mod.categoria("79411000-8", "Affidamento del servizio di conciliazione M.R."), "altro_servizio")
+        self.assertEqual(mod.categoria("79414000-9", "Contratto di somministrazione di lavoro a termine"), "altro_servizio")
+        self.assertEqual(mod.categoria("79410000-1", "Servizio di call center"), "altro_servizio")
+        self.assertEqual(mod.categoria("79112000-2", "Parere su contratti di somministrazione"), "legale")
         self.assertEqual(mod.categoria("79112000-2", "Difesa in giudizio"), "legale")
         self.assertEqual(mod.categoria("79212500-8", "Revisione legale"), "revisione_audit")
 
@@ -50,6 +56,19 @@ class RegoleTest(unittest.TestCase):
         self.assertEqual(mod.fornitore([d]), ("STUDIO SRL", "01234567890", "impresa_o_studio"))
         self.assertEqual(mod.fornitore([s, d])[2], "raggruppamento_o_piu_soggetti")
 
+    def test_professionista_con_partita_iva_non_nominato(self):
+        # Una partita IVA di 11 cifre non basta: "ROSSI MARIO" e "AVV. ROSSI" sono persone.
+        for nome in ("ROSSI MARIO", "AVV. MARIO ROSSI", "STUDIO LEGALE AVV. ROSSI MARIO", "STUDIO ROSSI", ""):
+            d = {"codice_fiscale": "01234567890", "denominazione": nome}
+            self.assertEqual(mod.fornitore([d]), ("", "", "nome_non_mostrato"), nome)
+        for nome in ("ROSSI &AMP; ASSOCIATI", "STUDIO LEGALE ROSSI ASS.NE PROF.LE", "ROSSI S.R.L.", "ROSSI SOCIETA' TRA AVVOCATI",
+                     "UNIVERSITÀ DI PISA", "KPMG S P A"):
+            d = {"codice_fiscale": "01234567890", "denominazione": nome}
+            self.assertEqual(mod.fornitore([d])[2], "impresa_o_studio", nome)
+        # Stesso codice, altra riga con la forma societaria: è una società.
+        d = {"codice_fiscale": "01234567890", "denominazione": "ROSSI MARIO"}
+        self.assertEqual(mod.fornitore([d], {"01234567890"})[2], "impresa_o_studio")
+
 
 class DatiPubblicatiTest(unittest.TestCase):
     @classmethod
@@ -75,6 +94,13 @@ class DatiPubblicatiTest(unittest.TestCase):
         for r in self.righe:
             self.assertTrue(r["cf_fornitore"] == "" or re.fullmatch(r"\d{11}", r["cf_fornitore"]), r["cig"])
             self.assertTrue(r["cf_fornitore"] or not r["fornitore"], r["cig"])
+        # Nessun fornitore nominato solo con titolo e nome di persona.
+        nominati = {}
+        for r in self.righe:
+            if r["fornitore"]:
+                nominati.setdefault(r["cf_fornitore"], []).append(r["fornitore"])
+        soli = [v[0] for cf, v in nominati.items() if cf not in mod.COLLETTIVI_NOTI and not any(mod.nome_collettivo(n) for n in v)]
+        self.assertLess(len(soli), 60, soli[:10])
 
 
 if __name__ == "__main__":

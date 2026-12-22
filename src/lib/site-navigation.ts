@@ -131,7 +131,8 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/territori/fisco", label: "Entrate e spese", group: "Confronti" },
       { href: "/territori/confronto", label: "Confronto Comuni", group: "Confronti" },
       { href: "/territori/griglia", label: "Griglia ISTAT 1 km", group: "Confronti" },
-      { href: "/comuni", label: "Mappa dei Comuni", group: "Comuni" },
+      { href: "/comuni/mappa", label: "Mappa dei Comuni", group: "Comuni" },
+      { href: "/comuni", label: "Cerca il tuo Comune", group: "Comuni" },
       { href: "/comuni/dissesto", label: "Comuni in dissesto o riequilibrio", group: "Comuni" },
       {
         href: "/mobilita",
@@ -333,6 +334,12 @@ export const PRIMARY_NAV: readonly NavSection[] = [
  * service and legal pages. Every other indexable page must sit in PRIMARY_NAV.
  */
 export const NAV_SERVICE_PATHS = ["/mcp", "/supporto", "/supporter", "/privacy", "/termini"] as const;
+
+/**
+ * Public pages opened only from another page, which must link to them: the payments
+ * are a second view of the map of the Comuni and are not offered anywhere else.
+ */
+export const NAV_INNER_PAGES = [{ path: "/comuni/pagamenti", from: "/comuni/mappa", linkedIn: "src/app/comuni/mappa/comuni-map.tsx" }] as const;
 
 /** A site-map entry: `parent` names the menu page a nested link sits under. */
 export type SiteMapLink = Readonly<{ href: string; label: string; parent?: string }>;

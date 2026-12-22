@@ -24,13 +24,13 @@ export const BUY_ME_A_COFFEE_URL = "https://www.buymeacoffee.com/dovevannoinostr
 export const GOOGLE_ANALYTICS_MEASUREMENT_ID = "G-6NKJM5HWR4";
 
 /** Direct contacts shown in the footer. The WhatsApp chat opens with a prefilled first line. */
-const CONTACT_EMAIL = "gagliardidomenico46@gmail.com";
+export const SUPPORT_EMAIL = "gagliardidomenico46@gmail.com";
 const CONTACT_WHATSAPP = "393793016047";
 export const CONTACT_LINKS = [
   {
     id: "email",
     label: "Scrivici una email",
-    href: `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Contatto dal sito DoveVannoINostriSoldi")}`,
+    href: `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Contatto dal sito DoveVannoINostriSoldi")}`,
   },
   {
     id: "whatsapp",

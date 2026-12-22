@@ -197,7 +197,7 @@ export default async function HomePage({
               <Link prefetch={false} href={overview} className={styles.explore}>
                 <Icon name="arrow-right" size={24} /> Esplora la spesa
               </Link>
-              <Link prefetch={false} href="/comuni" className={styles.municipalities}>
+              <Link prefetch={false} href="/comuni/mappa" className={styles.municipalities}>
                 <Icon name="map" /> Mappa dei Comuni
               </Link>
             </div>

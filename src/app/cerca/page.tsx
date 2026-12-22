@@ -26,7 +26,7 @@ const PAGE_DATA_BUDGET_MS = 5_000;
 // page is a starting point rather than a lone input. Every href is a route.
 const SEARCH_SUGGESTIONS = [
   { href: "/spese/panoramica", label: "Spesa pubblica" },
-  { href: "/comuni", label: "Mappa dei Comuni" },
+  { href: "/comuni/mappa", label: "Mappa dei Comuni" },
   { href: "/dvns-index", label: "DVNS Index" },
   { href: "/pnrr", label: "Progetti PNRR" },
   { href: "/enti", label: "Enti pubblici" },

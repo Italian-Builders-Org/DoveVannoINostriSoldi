@@ -94,8 +94,8 @@ test("la home resta hub verso Comuni e territori; le tabelle regionali restano c
   // The Comuni map is linked once from the hero and once from the "Le mappe" mosaic,
   // not again from the Comuni topic.
   const maps = await readFile(join(projectRoot, "src/lib/immersive-maps.ts"), "utf8");
-  assert.ok(home.includes('href="/comuni"'), "la home deve collegare la mappa dei Comuni");
-  assert.ok(maps.includes('href: "/comuni"'), "il mosaico Le mappe deve includere i Comuni");
+  assert.ok(home.includes('href="/comuni/mappa"'), "la home deve collegare la mappa dei Comuni");
+  assert.ok(maps.includes('href: "/comuni/mappa"'), "il mosaico Le mappe deve includere i Comuni");
   assert.match(pathways, /href=\{`\/territori\/lazio\?anno=\$\{siope\.year\}`\}/);
   assert.match(pathways, /regionTerritoryPath\("Calabria"\)/);
   for (const cssPath of ["src/app/regioni/regioni.module.css", "src/app/territori/territori.module.css"]) {

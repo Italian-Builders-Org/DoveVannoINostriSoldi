@@ -293,13 +293,15 @@ test("mappa della politica nav keeps same-origin /politici; homepage stays on th
   assert.equal(mapLinks.length, 1);
   assert.equal(mapLinks[0]?.href, "/politici");
   assert.match(navigationSource, /href: "\/politici", label: "Mappa della politica"/);
+  // The search of a single Comune keeps its own place in the menu.
+  assert.match(navigationSource, /href: "\/comuni", label: "Cerca il tuo Comune"/);
   // The home reaches the map through its "Le mappe" mosaic, fed by the maps registry.
   assert.ok(maps.includes('href: "/politici"'));
   assert.ok(!home.includes("PUBLIC_POLITICI_URL"));
   assert.equal(PUBLIC_POLITICI_URL, "https://politici.dovevannoinostrisoldi.com");
 });
 
-test("mappa dei comuni nav keeps same-origin /comuni; homepage stays on the current preview", async () => {
+test("mappa dei comuni nav keeps same-origin /comuni/mappa; homepage stays on the current preview", async () => {
   const { PUBLIC_COMUNI_URL } = await import("../src/lib/site.ts");
   const home = await readFile(new URL("../src/components/home-pathways.tsx", import.meta.url), "utf8");
   const maps = await readFile(new URL("../src/lib/immersive-maps.ts", import.meta.url), "utf8");
@@ -308,10 +310,10 @@ test("mappa dei comuni nav keeps same-origin /comuni; homepage stays on the curr
     link.label === "Mappa dei Comuni",
   );
   assert.equal(mapLinks.length, 1);
-  assert.equal(mapLinks[0]?.href, "/comuni");
-  assert.match(navigationSource, /href: "\/comuni", label: "Mappa dei Comuni"/);
+  assert.equal(mapLinks[0]?.href, "/comuni/mappa");
+  assert.match(navigationSource, /href: "\/comuni\/mappa", label: "Mappa dei Comuni"/);
   // The home reaches the map through its "Le mappe" mosaic, fed by the maps registry.
-  assert.ok(maps.includes('href: "/comuni"'));
+  assert.ok(maps.includes('href: "/comuni/mappa"'));
   assert.ok(!home.includes("PUBLIC_COMUNI_URL"));
   assert.equal(PUBLIC_COMUNI_URL, "https://comuni.dovevannoinostrisoldi.com");
 });
@@ -429,7 +431,7 @@ test("phone breadcrumbs never leave a dangling separator at the end of a line", 
 
 test("every indexable public page is in the menu, or in the site map when it is a service page", async () => {
   const { PUBLIC_INDEXABLE_PATHS } = await import("../src/lib/public-discovery.ts");
-  const { NAV_SERVICE_PATHS } = await import("../src/lib/site-navigation.ts");
+  const { NAV_INNER_PAGES, NAV_SERVICE_PATHS } = await import("../src/lib/site-navigation.ts");
   const paths = (links) => flattenNavLinks(links).map((link) => link.href.split("?")[0]);
   const inMenu = new Set(paths(PRIMARY_NAV));
   // A menu entry without a section (DVNS Index) reaches its sub-pages from its own page and trail.
@@ -437,10 +439,17 @@ test("every indexable public page is in the menu, or in the site map when it is 
   const reachable = (path) => inMenu.has(path) || standalone.some((root) => path.startsWith(`${root}/`));
   const inSiteMap = new Set(SITE_MAP_GROUPS.flatMap((group) => paths(group.links)));
   const service = new Set(NAV_SERVICE_PATHS);
+  // An inner page is allowed only while the page it belongs to is in the menu and links to it.
+  for (const { path, from, linkedIn } of NAV_INNER_PAGES) {
+    assert.ok(inMenu.has(from), `${from}: la pagina da cui si apre ${path} non è nel menu`);
+    assert.ok(fs.readFileSync(new URL(`../${linkedIn}`, import.meta.url), "utf8").includes(path), `${linkedIn}: manca il collegamento a ${path}`);
+    assert.ok(!inSiteMap.has(path), `${path}: si apre solo da ${from}`);
+  }
+  const pages = PUBLIC_INDEXABLE_PATHS.filter((path) => !NAV_INNER_PAGES.some((page) => page.path === path));
   // A new page that is only in the sitemap is unreachable for a person browsing the site.
-  const orphans = PUBLIC_INDEXABLE_PATHS.filter((path) => !reachable(path) && !service.has(path));
+  const orphans = pages.filter((path) => !reachable(path) && !service.has(path));
   assert.deepEqual(orphans, [], "aggiungi la pagina alla sua sezione in PRIMARY_NAV (src/lib/site-navigation.ts)");
-  assert.deepEqual(PUBLIC_INDEXABLE_PATHS.filter((path) => !inSiteMap.has(path)), [], "pagine assenti dalla mappa del sito");
+  assert.deepEqual(pages.filter((path) => !inSiteMap.has(path)), [], "pagine assenti dalla mappa del sito");
   for (const path of service) assert.ok(PUBLIC_INDEXABLE_PATHS.includes(path), `${path}: pagina di servizio non pubblica`);
   assert.ok(inMenu.has("/pnrr/studentati"));
 });

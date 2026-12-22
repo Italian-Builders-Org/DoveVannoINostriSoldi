@@ -188,6 +188,15 @@ a caso.
   - [src/lib/comuni-compare.ts](../src/lib/comuni-compare.ts) e
     [src/app/comuni/confronta/](../src/app/comuni/confronta/): confronto tra Comuni
     simili (fascia di popolazione e filtri), mediane del gruppo senza il Comune scelto.
+  - [src/lib/comuni-map/](../src/lib/comuni-map/),
+    [src/app/comuni/mappa/](../src/app/comuni/mappa/) e
+    [src/app/comuni/pagamenti/](../src/app/comuni/pagamenti/): mappa nazionale dei
+    Comuni (2D e 3D) e mappa dei pagamenti, raggiungibile solo dalla prima. I file
+    di `public/mappe/comuni/` escono da
+    [scripts/maps/generate_comuni_map.mjs](../scripts/maps/generate_comuni_map.mjs),
+    [scripts/etl/comuni_map.py](../scripts/etl/comuni_map.py) e
+    [scripts/etl/comuni_map_flows.py](../scripts/etl/comuni_map_flows.py). Contratti
+    aggiudicati e pagamenti di cassa non si sommano.
   - [docs/ISTAT_REGIONAL_MAP.md](ISTAT_REGIONAL_MAP.md): geografia e perimetri
     territoriali ISTAT.
   - [src/lib/data/eurostat-gdp-contract.ts](../src/lib/data/eurostat-gdp-contract.ts):

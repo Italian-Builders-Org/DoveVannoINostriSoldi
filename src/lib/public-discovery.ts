@@ -33,6 +33,8 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/coesione/logistica-mercati",
   "/comuni",
   "/comuni/dissesto",
+  "/comuni/mappa",
+  "/comuni/pagamenti",
   "/dvns-index",
   "/dvns-index/metodo",
   // One URL each, no query parameters: the snapshot is read once per instance (superbollo-store).
@@ -219,6 +221,8 @@ export const LLMS_DISCOVERY_PATHS = [
   "/documenti",
   "/politici",
   "/comuni",
+  "/comuni/mappa",
+  "/comuni/pagamenti",
   "/mappe/mobilita",
   "/governi",
   "/programmi",

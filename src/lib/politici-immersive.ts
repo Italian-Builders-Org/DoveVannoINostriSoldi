@@ -14,6 +14,8 @@ export function immersiveKind(
   if (pathname === "/comuni" || pathname === "/comuni/") return "comuni";
   // The compare view shares the immersive Comuni chrome.
   if (pathname === "/comuni/confronta" || pathname === "/comuni/confronta/") return "comuni";
+  if (pathname === "/comuni/mappa" || pathname === "/comuni/mappa/") return "comuni";
+  if (pathname === "/comuni/pagamenti" || pathname === "/comuni/pagamenti/") return "comuni";
   if (pathname === "/mappe/mobilita" || pathname === "/mappe/mobilita/") return "mobilita";
   if (pathname === "/mappe/ex-ilva" || pathname === "/mappe/ex-ilva/") return "ex-ilva";
   // Proxy rewrites subdomain `/` but the URL bar stays `/`.
@@ -51,7 +53,7 @@ export const IMMERSIVE_INIT_SCRIPT = `(() => {
   if (path === "/politici" || path === "/politici/"
     || (host === ${JSON.stringify(POLITICI_HOST)} && path === "/")) {
     document.documentElement.dataset.immersive = "politici";
-  } else if (path === "/comuni" || path === "/comuni/" || /^\\/snapshot-pages\\/comuni\\/[A-Za-z0-9_]{1,100}$/.test(path)
+  } else if (path === "/comuni" || path === "/comuni/" || path === "/comuni/mappa" || path === "/comuni/mappa/" || path === "/comuni/pagamenti" || path === "/comuni/pagamenti/" || /^\\/snapshot-pages\\/comuni\\/[A-Za-z0-9_]{1,100}$/.test(path)
     || (host === ${JSON.stringify(COMUNI_HOST)} && path === "/")) {
     document.documentElement.dataset.immersive = "comuni";
   } else if (path === "/mappe/mobilita" || path === "/mappe/mobilita/") {

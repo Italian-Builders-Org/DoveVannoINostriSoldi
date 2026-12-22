@@ -17,6 +17,50 @@
     {
       "pilastro": 1,
       "titolare": "Ministero dell'Economia e delle Finanze - Dipartimento dell'Economia",
+      "titolo": "Open Data Partecipazioni delle Pubbliche Amministrazioni - Dati al 31/12/2019 (CSV)",
+      "url": "https://www.de.mef.gov.it/modules/documenti_it/attivo_patrimonio/partecipazioni_2019/dati_partecipazioni_anno_2019.zip",
+      "licenza": "CC BY 4.0 IT",
+      "periodo_riferimento": "2019-12-31",
+      "data_accesso": "2026-12-22",
+      "sha256": "8ee68b9581a34eebc66e4221a5ef69e931614faeb409288cf60638387ac89e92",
+      "caveat": "Usato per i pagamenti degli enti in mef_perdite_ricorrenti_2019_2023.json. SHA256 riferito al CSV estratto dallo ZIP."
+    },
+    {
+      "pilastro": 1,
+      "titolare": "Ministero dell'Economia e delle Finanze - Dipartimento dell'Economia",
+      "titolo": "Open Data Partecipazioni delle Pubbliche Amministrazioni - Dati al 31/12/2020 (CSV)",
+      "url": "https://www.de.mef.gov.it/modules/documenti_it/attivo_patrimonio/partecipazioni_2020/dati_partecipazioni_anno_2020.csv",
+      "licenza": "CC BY 4.0 IT",
+      "periodo_riferimento": "2020-12-31",
+      "data_accesso": "2026-12-22",
+      "sha256": "239206fab432692c703097d40533aaa4a9dd508a45c1592b5d33239cf022ef24",
+      "caveat": "Usato per i pagamenti degli enti in mef_perdite_ricorrenti_2019_2023.json."
+    },
+    {
+      "pilastro": 1,
+      "titolare": "Ministero dell'Economia e delle Finanze - Dipartimento dell'Economia",
+      "titolo": "Open Data Partecipazioni delle Pubbliche Amministrazioni - Dati al 31/12/2021 (CSV)",
+      "url": "https://www.de.mef.gov.it/modules/documenti_it/attivo_patrimonio/partecipazioni_2021/dati_partecipazioni_anno_2021.csv",
+      "licenza": "CC BY 4.0 IT",
+      "periodo_riferimento": "2021-12-31",
+      "data_accesso": "2026-12-22",
+      "sha256": "aa8ce1a06b9d6f8c359ba12a9621f4b2862814ad73b7f39150b63148250ed06c",
+      "caveat": "Usato per i pagamenti degli enti in mef_perdite_ricorrenti_2019_2023.json."
+    },
+    {
+      "pilastro": 1,
+      "titolare": "Ministero dell'Economia e delle Finanze - Dipartimento dell'Economia",
+      "titolo": "Open Data Partecipazioni delle Pubbliche Amministrazioni - Dati al 31/12/2022 (CSV)",
+      "url": "https://www.de.mef.gov.it/modules/documenti_it/attivo_patrimonio/2022/dati_partecipazioni_anno_2022.CSV",
+      "licenza": "CC BY 4.0 IT",
+      "periodo_riferimento": "2022-12-31",
+      "data_accesso": "2026-12-22",
+      "sha256": "3b4feeb1dae1ba846d222780d6ecff0036a820fbf9c2ff04c29cc50a7e31bbeb",
+      "caveat": "Usato per i pagamenti degli enti in mef_perdite_ricorrenti_2019_2023.json."
+    },
+    {
+      "pilastro": 1,
+      "titolare": "Ministero dell'Economia e delle Finanze - Dipartimento dell'Economia",
       "titolo": "Dizionario dati Open Data Partecipazioni al 31/12/2023 (PDF)",
       "url": "https://www.de.mef.gov.it/export/sites/sitode/modules/documenti_it/attivo_patrimonio/partecipazioni_2023/Dizionario_Partecipazioni-dati-2023.pdf",
       "licenza": "CC BY 4.0 IT",

@@ -23,6 +23,12 @@ def parse_num(val):
     except ValueError:
         return None
 
+# Valori alla fonte incompatibili con le altre annualita MEF dello stesso organismo:
+# restano nel CSV originale, ma sono esclusi da aggregati e classifiche.
+VALORE_PRODUZIONE_ANOMALO = {
+    "03152340265": "Curia Mercatorum: 6,22346E+11 nel 2023 contro 566.131 euro nel 2022",
+}
+
 def parse_pct(val):
     if val is None:
         return None
@@ -190,10 +196,12 @@ for p_key, rec in part_records.items():
 
     holders = part_holders[p_key]
     quota_pub_diretta = sum(h["quota"] for h in holders if h["quota"] is not None)
-    oneri_tot = sum(h["oneri_impegnati"] for h in holders if h["oneri_impegnati"] is not None)
+    oneri_dichiarati = [h["oneri_impegnati"] for h in holders if h["oneri_impegnati"] is not None]
+    # Campo vuoto alla fonte: resta mancante, non diventa zero.
+    oneri_tot = sum(oneri_dichiarati) if oneri_dichiarati else None
     rec["n_enti_soci"] = len(set(h["amm_cf"] for h in holders if h["amm_cf"]))
     rec["quota_pubblica_diretta_somma_pct"] = round(min(quota_pub_diretta, 100.0), 2)
-    rec["oneri_impegnati_pa_2023_eur"] = round(oneri_tot, 2)
+    rec["oneri_impegnati_pa_2023_eur"] = round(oneri_tot, 2) if oneri_tot is not None else None
 
     ris = rec["risultato_coep"]
     if ris is not None:
@@ -208,7 +216,7 @@ for p_key, rec in part_records.items():
         else:
             in_pareggio_coep += 1
 
-    if rec["valore_produzione"] is not None:
+    if rec["valore_produzione"] is not None and rec["cf"] not in VALORE_PRODUZIONE_ANOMALO:
         valore_produzione_totale += rec["valore_produzione"]
     if rec["addetti"] is not None:
         count_con_addetti += 1
@@ -256,7 +264,7 @@ target_keywords = [
     ("TPER Bologna", "03182161202"),
     ("AMIU Genova", "03818890109"),
     ("AMT Genova", "03783930104"),
-    ("AVM Venezia", "03896100272"),
+    ("AVM Venezia", "03096680271"),
     ("Alia Servizi Ambientali", "04855090488"),
     ("Abbanoa Sardegna", "02934390929"),
     ("AMTAB Bari", "06010490727"),
@@ -301,7 +309,7 @@ top_valore_prod = sorted(
             "oneri_impegnati_pa_eur": r["oneri_impegnati_pa_2023_eur"],
         }
         for r in part_records.values()
-        if r["valore_produzione"] is not None and r["quotata"] != "SI"
+        if r["valore_produzione"] is not None and r["quotata"] != "SI" and r["cf"] not in VALORE_PRODUZIONE_ANOMALO
     ],
     key=lambda x: x["valore_produzione_eur"],
     reverse=True
@@ -342,6 +350,8 @@ summary = {
         "societa_attive_con_zero_addetti": zero_addetti_attive,
         "societa_attive_con_piu_amministratori_che_addetti": piu_amm_che_addetti,
         "organismi_in_perdita_3_anni_consecutivi_2021_2023": perdite_ricorrenti_3anni,
+        "valore_produzione_esclusi_per_anomalia": VALORE_PRODUZIONE_ANOMALO,
+        "nota_perdite_ricorrenti": "Conteggio su tutti gli organismi con almeno 4 risultati dichiarati. Il MEF ne pubblica 196 su 2.833 societa (Tabella III.7) con un perimetro piu stretto: vedi mef_perdite_ricorrenti_2019_2023.json.",
         "organismi_in_perdita_almeno_4_su_5_anni_2019_2023": perdite_ricorrenti_4_su_5,
         "totale_oneri_impegnati_pa_2023_eur": round(total_oneri_impegnati, 2),
         "totale_oneri_pagati_competenza_2023_eur": round(total_oneri_pagati_comp, 2),

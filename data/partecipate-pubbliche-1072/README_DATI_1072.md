@@ -8,12 +8,26 @@ Ogni numero contenuto nei file JSON e CSV deriva esclusivamente da file ufficial
 
 ## Struttura dei file
 
-- `manifest_fonti.json`: Elenco completo delle 19 fonti ufficiali (URL canonico, titolare, licenza, periodo di riferimento, data di accesso, SHA256 e caveat).
+- `manifest_fonti.json`: Elenco completo delle 23 fonti ufficiali (URL canonico, titolare, licenza, periodo di riferimento, data di accesso, SHA256 e caveat).
 - `mef_partecipazioni_summary.json`: Statistiche aggregate e classifiche estratte dagli Open Data ufficiali del MEF (Dipartimento dell'Economia, rilevazione al 31/12/2023).
+- `mef_perdite_ricorrenti_2019_2023.json`: Le 196 società in perdita in almeno 4 esercizi su 5 (2019-2023), con risultati annuali e pagamenti dichiarati dagli enti. Il perimetro riproduce esattamente la Tabella III.7 del Rapporto MEF (2.833 società, 26.491 partecipazioni).
 - `corte_conti_referto.json`: Macro-indicatori estratti dall'ultimo referto organico della Corte dei conti sugli organismi partecipati (Sezione delle Autonomie, Delibera n. 10/SEZAUT/2024/FRG del 30 maggio 2024), ciascuno con riferimento esatto a tabella e pagina.
 - `schede_note_integrative.json`: 15 schede strutturate estratte dai bilanci ufficiali (2023–2025) e dalle Note Integrative/Note esplicative, con sezione `provenance` completa (URL PDF, SHA256, pagine di riferimento e citazione testuale).
 - `schede_note_integrative.csv`: Versione tabellare piatta delle 15 schede per consultazione rapida.
 - `scripts/`: Script Python usati per l'aggregazione MEF, l'ispezione dei PDF e la generazione dei dataset.
+
+---
+
+## Controllo indipendente del 22 dicembre 2026
+
+- Riscaricati 13 dei 16 PDF (12 bilanci e il referto della Corte): SHA256 identico al manifest.
+- Nei 12 bilanci, 110 importi su 115 compaiono alla lettera nel PDF. Quattro sono somme di voci presenti (ATM contributi, TPER debiti, Alia ricavi 2024 e 2023); per il quinto (Start Romagna, contributi) sono state ritrovate le due componenti.
+- Il controllo prova che l'importo esiste nel documento, non che ogni voce sia classificata allo stesso modo tra società.
+- **Da riverificare**: GTT, AVM e ATAM. I tre siti non hanno restituito il PDF durante il controllo, quindi le schede restano quelle della prima estrazione.
+- Correzioni: patrimonio netto ABC 250,789 mln € (era il saldo dell'anno prima); codice fiscale AVM 03096680271 come nel censimento MEF; note su coperture perdite di ATAC e AMTAB e sul rischio aiuti di Stato di Abbanoa.
+- Escluso da totali e classifiche MEF il valore della produzione 2023 di Curia Mercatorum (622 mld € alla fonte contro circa 0,57 mln € nel 2022). Il totale passa da 798,2 a 175,8 mld €.
+
+**Limiti di confronto**: le schede mescolano anni (2023-2025), bilanci separati e consolidati, principi OIC e IFRS. Per ATM, TPER, Alia e SMAT `debiti_totali_eur` è il totale passività. Non usarle per una classifica diretta. Un fondo svalutazione è una stima di perdita, non un credito già perso.
 
 ---
 
@@ -23,9 +37,9 @@ Ogni numero contenuto nei file JSON e CSV deriva esclusivamente da file ufficial
 - **Fonte**: Ministero dell'Economia e delle Finanze, Dipartimento dell'Economia (licenza CC BY 4.0 IT).
 - **Perimetro**: 53.656 righe di partecipazioni dichiarate da **8.360 amministrazioni socie uniche** in **7.979 organismi partecipati unici** (752.776 addetti dichiarati).
 - **Dati chiave**:
-  - Su 6.270 organismi con contabilità economico-patrimoniale (CO.E.P.) valorizzata, **1.404 chiudono in perdita (22,39%)** per **-1,71 miliardi €** di perdite complessive (4.401 in utile per +6,60 mld €, 465 in pareggio).
+  - Su 6.270 organismi con contabilità economico-patrimoniale (CO.E.P.) valorizzata, **1.404 chiudono in perdita (22,39%)** per **-1,71 miliardi €** di perdite complessive (4.401 in utile per +6,60 mld €, 465 con risultato zero, di cui 68 con risultato, produzione e patrimonio tutti a zero: probabile dato non comunicato, non un pareggio).
   - **1.581 società attive hanno zero addetti** e **1.100 società attive hanno più amministratori che dipendenti**.
-  - **263 organismi** risultano in perdita per 3 anni consecutivi (2021–2023) e **290** in perdita per almeno 4 esercizi su 5 (2019–2023).
+  - **263 organismi** risultano in perdita per 3 anni consecutivi (2021–2023) e **290** in perdita per almeno 4 esercizi su 5 (2019–2023) su tutti gli organismi. Il dato ufficiale MEF, su un perimetro di società più stretto, è **196** su 2.833.
   - Oneri complessivi impegnati dalle PA verso le partecipate nel 2023: **21,45 miliardi €** (17,78 mld € pagati in conto competenza e 3,20 mld € in conto residui).
 - **Caveat**: il CSV nazionale include sia partecipazioni locali sia grandi partecipate statali e quotate; nell'aggregazione per codice fiscale unico sono stati filtrati i valori nulli/zero lasciati vuoti da singoli soci minoritari. Per l'analisi editoriale delle società locali conviene usare le classifiche `top_25_perdite_non_quotate_2023` e `top_25_valore_produzione_non_quotate_2023`.
 
@@ -33,7 +47,7 @@ Ogni numero contenuto nei file JSON e CSV deriva esclusivamente da file ufficial
 - **Fonte**: Corte dei conti, Sezione delle Autonomie, *Gli organismi partecipati dagli enti territoriali e sanitari – Relazione 2024*, Deliberazione n. **10/SEZAUT/2024/FRG** del 30 maggio 2024 (370 pagine; dati 2019–2021 estratti dalla banca dati DT-MEF nel marzo 2024). È l'ultimo referto organico pubblicato dalla Sezione delle Autonomie sul tema al 22 dicembre 2026.
 - **Dati chiave**:
   - **6.558 organismi censiti** dagli enti territoriali nel 2021 (4.255 società e 2.303 enti non societari; 5.353 attivi), più 129 degli enti sanitari; 632 Comuni su 7.904 (8%) risultano inadempienti alla rilevazione (Tab. 3/EETT, p. 202).
-  - **Perdite societarie 2021**: 467 società a controllo pubblico in perdita per **-649,5 mln €** (perdita media 1,39 mln €, Tab. 14/EETT) e 363 non controllate in perdita per **-430,1 mln €** (Tab. 17/EETT). Nei servizi strumentali le perdite incidono per il **60,35%** del valore della produzione.
+  - **Perdite societarie 2021**: 467 società a controllo pubblico in perdita per **-649,5 mln €** (perdita media 1,39 mln €, Tab. 14/EETT) e 363 non controllate in perdita per **-430,1 mln €** (Tab. 17/EETT). Tra le sole controllate in perdita, quelle di servizi strumentali perdono il **60,35%** del proprio valore della produzione (Tab. 15/EETT).
   - **Erogazioni dagli enti territoriali**: impegni saliti da 24,70 mld € (2019) a **25,96 mld € (2021)** (pagamenti 25,66 mld €), di cui 11,74 mld € per contratti di servizio, 13,65 mld € per trasferimenti/garanzie/altre spese, 194,6 mln € per aumenti di capitale non da ripiano perdite e 363,8 mln € per acquisizioni di quote (Tab. 34–35/EETT). Gli accantonamenti medi annui al fondo perdite partecipate per le controllate sono 263,4 mln € (Tab. 16/EETT).
   - **Crediti e debiti incrociati**: nelle società a controllo pubblico i crediti verso gli enti soci valgono **5,73 mld € (32,0% dei crediti totali)**, con un picco del **61,4% nel Lazio** (Tab. 13/EETT); sull'intero universo degli organismi partecipati i crediti verso gli enti soci arrivano a **7,98 mld €** e i debiti a **6,49 mld €** (Tab. 33/EETT).
   - **Affidamenti diretti vs gare**: su **18.821 affidamenti** nel 2021 (18,38 mld €), il **93,8% delle procedure (17.662)** e il **91,6% del valore (16,83 mld €)** avvengono tramite affidamento diretto/in house; solo il **5,1% delle procedure** (7,3% del valore, 1,34 mld €) passa da gara competitiva (Tab. 40/EETT).
@@ -56,7 +70,7 @@ Sono stati scaricati e analizzati 15 bilanci approvati (esercizi 2023–2025) di
 | **AMTAB S.p.A.** | Bari (Puglia) | TPL | 2023 | 59,7 mln € | +5,28 mln € | 10,1 mln € | 8,2 mln € | Ritorno in utile dopo -3,45 mln € nel 2022 grazie all'adeguamento ISTAT da 5,3 mln € sul CdS in house; fondi rischi 6,9 mln € |
 | **Gruppo SMAT** | Torino (Piemonte) | Idrico | 2025 | 693,9 mln € | +50,68 mln € | 832,2 mln € | 988,0 mln € | Benchmark idrico virtuoso: utile +55%, fondo svalutazione crediti sceso da 85,0 a 48,9 mln € |
 | **ATAM S.p.A.** | Reggio Calabria | TPL | 2024 | 21,2 mln € | +0,18 mln € | 1,2 mln € | 14,9 mln € | Patrimonializzazione fragile (debiti 12,4x PN), **6,46 mln € di debiti tributari** (4,28 mln € oltre 12 mesi) |
-| **ABC Napoli** | Napoli (Campania) | Idrico | 2023 | 125,7 mln € | +0,96 mln € | 249,8 mln € | 271,8 mln € | **303,5 mln € di fondo svalutazione** su 495,7 mln € di crediti clienti lordi (61,2%); 73,6 mln € crediti netti v/Comune di Napoli |
+| **ABC Napoli** | Napoli (Campania) | Idrico | 2023 | 125,7 mln € | +0,96 mln € | 250,8 mln € | 271,8 mln € | **303,5 mln € di fondo svalutazione** su 495,7 mln € di crediti clienti lordi (61,2%); 73,6 mln € crediti netti v/Comune di Napoli |
 | **Start Romagna** | Rimini (Emilia-R.) | TPL | 2025 | 102,6 mln € | +0,09 mln € | 30,6 mln € | 42,7 mln € | Conti ordinati senza partite anomale verso soci, ma 62,7% del valore produzione da CdS e contributi |
 | **Trentino Trasporti** | Trento (P.A. Trento) | TPL | 2025 | 133,5 mln € | +0,01 mln € | 72,1 mln € | 124,6 mln € | **86,4% del valore produzione da contributi c/esercizio** (115,3 mln €; biglietti 14,9 mln €); 82,7% crediti verso PA Trento (109,3 mln €) |
 
@@ -64,9 +78,9 @@ Sono stati scaricati e analizzati 15 bilanci approvati (esercizi 2023–2025) di
 
 ## Spunti editoriali che emergono dai dati reali
 
-1. **L'illusione dell'utile di facciata**: tutte le 15 società analizzate chiudono l'ultimo bilancio disponibile in utile, ma le Note Integrative raccontano tutt'altra storia. In molti casi il pareggio o il micro-utile nasconde **crediti inesigibili da centinaia di milioni** (518,6 mln € svalutati in Abbanoa, 303,5 mln € in ABC Napoli, 164,8 mln € di crediti verso il proprio socio Roma Capitale svalutati in ATAC), **fondi rischi che superano il patrimonio netto** (AMIU Genova 66,3 mln € contro 19,5 mln € di PN) o **debiti oltre 10 volte il patrimonio netto** (AMT Genova, ATAM Reggio Calabria).
+1. **L'illusione dell'utile di facciata**: tutte le 15 società analizzate chiudono l'ultimo bilancio disponibile in utile, ma le Note Integrative raccontano tutt'altra storia. In molti casi il pareggio o il micro-utile nasconde **crediti svalutati per centinaia di milioni** (518,6 mln € svalutati in Abbanoa, 303,5 mln € in ABC Napoli, 164,8 mln € di crediti verso il proprio socio Roma Capitale svalutati in ATAC), **fondi rischi che superano il patrimonio netto** (AMIU Genova 66,3 mln € contro 19,5 mln € di PN) o **debiti oltre 10 volte il patrimonio netto** (AMT Genova, ATAM Reggio Calabria).
 2. **La partita doppia tra ente socio e partecipata**: secondo la Corte dei conti un terzo dei crediti delle società controllate (32%, fino al 61,4% nel Lazio) è vantato verso lo stesso ente pubblico socio. Le Note Integrative lo confermano sul campo (ATAC 276,3 mln € di crediti netti e 215,8 mln € di debiti verso Roma Capitale; Trentino Trasporti 109,3 mln € di crediti verso la Provincia; ABC Napoli 73,6 mln € verso il Comune).
-3. **Dipendenza strutturale dai trasferimenti e assenza di gare**: oltre 9 affidamenti su 10 (93,8% per numero, 91,6% per valore) avvengono in house senza gara. Nel TPL anche i benchmark più solidi (ATM Milano 66,8%, Start Romagna 62,7%, ATAC 59,1%, Trentino Trasporti 86,4%) reggono sui corrispettivi e contributi pubblici.
+3. **Dipendenza strutturale dai trasferimenti e assenza di gare**: oltre 9 affidamenti su 10 (93,8% per numero, 91,6% per valore) avvengono con affidamento diretto, senza gara. Nel TPL anche i benchmark più solidi (ATM Milano 66,8%, Start Romagna 62,7%, ATAC 59,1%, Trentino Trasporti 86,4%) reggono sui corrispettivi e contributi pubblici.
 4. **Il confronto diretto tra gestioni nello stesso settore**: nel servizio idrico il confronto tra **SMAT Torino** (+50,7 mln € di utile, fondo svalutazione in calo a 48,9 mln €) e **Abbanoa / ABC Napoli** (822 mln € combinati di crediti clienti svalutati) rende visibile quanto pesino riscossione e governance a parità di settore regolato.
 
 ## Note su società non incluse nel perimetro PDF

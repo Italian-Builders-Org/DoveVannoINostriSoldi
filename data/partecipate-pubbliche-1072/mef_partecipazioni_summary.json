@@ -24,12 +24,16 @@
     "risultato_netto_aggregato_coep_eur": 4894907239.0,
     "somma_utili_coep_eur": 6601663234.0,
     "somma_perdite_coep_eur": -1706755995.0,
-    "valore_produzione_aggregato_coep_eur": 798184407245.0,
+    "valore_produzione_aggregato_coep_eur": 175838407245.0,
     "addetti_totali_dichiarati": 752776,
     "organismi_con_addetti_valorizzati": 7848,
     "societa_attive_con_zero_addetti": 1581,
     "societa_attive_con_piu_amministratori_che_addetti": 1100,
     "organismi_in_perdita_3_anni_consecutivi_2021_2023": 263,
+    "valore_produzione_esclusi_per_anomalia": {
+      "03152340265": "Curia Mercatorum: 6,22346E+11 nel 2023 contro 566.131 euro nel 2022"
+    },
+    "nota_perdite_ricorrenti": "Conteggio su tutti gli organismi con almeno 4 risultati dichiarati. Il MEF ne pubblica 196 su 2.833 societa (Tabella III.7) con un perimetro piu stretto: vedi mef_perdite_ricorrenti_2019_2023.json.",
     "organismi_in_perdita_almeno_4_su_5_anni_2019_2023": 290,
     "totale_oneri_impegnati_pa_2023_eur": 21453964813.0,
     "totale_oneri_pagati_competenza_2023_eur": 17777745631.0,
@@ -149,7 +153,7 @@
       "valore_produzione_eur": 484209000.0,
       "risultato_esercizio_eur": -387963250.0,
       "patrimonio_netto_eur": 2021889084.0,
-      "oneri_impegnati_pa_eur": 0,
+      "oneri_impegnati_pa_eur": null,
       "anni_in_perdita_su_5": null
     },
     {
@@ -165,7 +169,7 @@
       "valore_produzione_eur": 158938907.0,
       "risultato_esercizio_eur": -174926705.0,
       "patrimonio_netto_eur": -143863588.0,
-      "oneri_impegnati_pa_eur": 0,
+      "oneri_impegnati_pa_eur": null,
       "anni_in_perdita_su_5": 1
     },
     {
@@ -181,7 +185,7 @@
       "valore_produzione_eur": 648804808.0,
       "risultato_esercizio_eur": -135431791.0,
       "patrimonio_netto_eur": 219328001.0,
-      "oneri_impegnati_pa_eur": 0,
+      "oneri_impegnati_pa_eur": null,
       "anni_in_perdita_su_5": null
     },
     {
@@ -197,7 +201,7 @@
       "valore_produzione_eur": 164989673.0,
       "risultato_esercizio_eur": -119066413.0,
       "patrimonio_netto_eur": 214633537.0,
-      "oneri_impegnati_pa_eur": 0,
+      "oneri_impegnati_pa_eur": null,
       "anni_in_perdita_su_5": null
     },
     {
@@ -213,7 +217,7 @@
       "valore_produzione_eur": 3505133.0,
       "risultato_esercizio_eur": -82597978.0,
       "patrimonio_netto_eur": 673790861.0,
-      "oneri_impegnati_pa_eur": 0,
+      "oneri_impegnati_pa_eur": null,
       "anni_in_perdita_su_5": 1
     },
     {
@@ -229,7 +233,7 @@
       "valore_produzione_eur": 128265124.0,
       "risultato_esercizio_eur": -69368708.0,
       "patrimonio_netto_eur": -152722098.0,
-      "oneri_impegnati_pa_eur": 0,
+      "oneri_impegnati_pa_eur": null,
       "anni_in_perdita_su_5": 5
     },
     {
@@ -245,7 +249,7 @@
       "valore_produzione_eur": 791913758.0,
       "risultato_esercizio_eur": -46493784.0,
       "patrimonio_netto_eur": 305374494.0,
-      "oneri_impegnati_pa_eur": 0,
+      "oneri_impegnati_pa_eur": null,
       "anni_in_perdita_su_5": 1
     },
     {
@@ -261,7 +265,7 @@
       "valore_produzione_eur": 34259510.0,
       "risultato_esercizio_eur": -33725504.0,
       "patrimonio_netto_eur": -107800743.0,
-      "oneri_impegnati_pa_eur": 0,
+      "oneri_impegnati_pa_eur": null,
       "anni_in_perdita_su_5": null
     },
     {
@@ -277,7 +281,7 @@
       "valore_produzione_eur": 174744428.0,
       "risultato_esercizio_eur": -24104925.0,
       "patrimonio_netto_eur": 67695526.0,
-      "oneri_impegnati_pa_eur": 0,
+      "oneri_impegnati_pa_eur": null,
       "anni_in_perdita_su_5": 5
     },
     {
@@ -293,7 +297,7 @@
       "valore_produzione_eur": 90082367.0,
       "risultato_esercizio_eur": -20728155.0,
       "patrimonio_netto_eur": 16018879.0,
-      "oneri_impegnati_pa_eur": 0,
+      "oneri_impegnati_pa_eur": null,
       "anni_in_perdita_su_5": null
     },
     {
@@ -341,7 +345,7 @@
       "valore_produzione_eur": 28802223.0,
       "risultato_esercizio_eur": -17022111.0,
       "patrimonio_netto_eur": -21005795.0,
-      "oneri_impegnati_pa_eur": 0,
+      "oneri_impegnati_pa_eur": null,
       "anni_in_perdita_su_5": null
     },
     {
@@ -357,7 +361,7 @@
       "valore_produzione_eur": 22901173.0,
       "risultato_esercizio_eur": -16044986.0,
       "patrimonio_netto_eur": 236896015.0,
-      "oneri_impegnati_pa_eur": 0,
+      "oneri_impegnati_pa_eur": null,
       "anni_in_perdita_su_5": null
     },
     {
@@ -373,7 +377,7 @@
       "valore_produzione_eur": 6105406.0,
       "risultato_esercizio_eur": -15897699.0,
       "patrimonio_netto_eur": 15859035.0,
-      "oneri_impegnati_pa_eur": 0,
+      "oneri_impegnati_pa_eur": null,
       "anni_in_perdita_su_5": 2
     },
     {
@@ -389,7 +393,7 @@
       "valore_produzione_eur": 349008629.0,
       "risultato_esercizio_eur": -15012371.0,
       "patrimonio_netto_eur": 868593361.0,
-      "oneri_impegnati_pa_eur": 0,
+      "oneri_impegnati_pa_eur": null,
       "anni_in_perdita_su_5": 1
     },
     {
@@ -405,7 +409,7 @@
       "valore_produzione_eur": 78296499.0,
       "risultato_esercizio_eur": -13412282.0,
       "patrimonio_netto_eur": 34799372.0,
-      "oneri_impegnati_pa_eur": 0,
+      "oneri_impegnati_pa_eur": null,
       "anni_in_perdita_su_5": 2
     },
     {
@@ -437,7 +441,7 @@
       "valore_produzione_eur": 8673161.0,
       "risultato_esercizio_eur": -12427557.0,
       "patrimonio_netto_eur": 204818080.0,
-      "oneri_impegnati_pa_eur": 0,
+      "oneri_impegnati_pa_eur": null,
       "anni_in_perdita_su_5": null
     },
     {
@@ -453,7 +457,7 @@
       "valore_produzione_eur": 50294390.0,
       "risultato_esercizio_eur": -11936355.0,
       "patrimonio_netto_eur": 553277001.0,
-      "oneri_impegnati_pa_eur": 0,
+      "oneri_impegnati_pa_eur": null,
       "anni_in_perdita_su_5": 4
     },
     {
@@ -469,7 +473,7 @@
       "valore_produzione_eur": 1809374.0,
       "risultato_esercizio_eur": -11062976.0,
       "patrimonio_netto_eur": -1362976.0,
-      "oneri_impegnati_pa_eur": 0,
+      "oneri_impegnati_pa_eur": null,
       "anni_in_perdita_su_5": 1
     },
     {
@@ -501,7 +505,7 @@
       "valore_produzione_eur": 2078473.0,
       "risultato_esercizio_eur": -10158177.0,
       "patrimonio_netto_eur": -1855449.0,
-      "oneri_impegnati_pa_eur": 0,
+      "oneri_impegnati_pa_eur": null,
       "anni_in_perdita_su_5": null
     },
     {
@@ -539,19 +543,6 @@
   ],
   "top_25_valore_produzione_non_quotate_2023": [
     {
-      "denominazione": "CURIA MERCATORUM",
-      "cf": "03152340265",
-      "regione": "VENETO",
-      "ateco": "ATTIVITÀ DI ORGANIZZAZIONI ASSOCIATIVE",
-      "n_enti_soci": 2,
-      "quota_pubblica_diretta_somma_pct": 2.0,
-      "addetti": 7.0,
-      "valore_produzione_eur": 622346000000.0,
-      "risultato_esercizio_eur": -1778.0,
-      "patrimonio_netto_eur": 175546.0,
-      "oneri_impegnati_pa_eur": 0
-    },
-    {
       "denominazione": "'GESTORE DEI MERCATI ENERGETICI S.P.A.'",
       "cf": "06208031002",
       "regione": "LAZIO",
@@ -562,7 +553,7 @@
       "valore_produzione_eur": 43750895592.0,
       "risultato_esercizio_eur": 11800371.0,
       "patrimonio_netto_eur": 37527149.0,
-      "oneri_impegnati_pa_eur": 0
+      "oneri_impegnati_pa_eur": null
     },
     {
       "denominazione": "GESTORE DEI SERVIZI ENERGETICI - GSE S.P.A.",
@@ -575,7 +566,7 @@
       "valore_produzione_eur": 15041070148.0,
       "risultato_esercizio_eur": 15571199.0,
       "patrimonio_netto_eur": 71043526.0,
-      "oneri_impegnati_pa_eur": 0
+      "oneri_impegnati_pa_eur": null
     },
     {
       "denominazione": "IREN MERCATO S.P.A.",
@@ -588,7 +579,7 @@
       "valore_produzione_eur": 4006100105.0,
       "risultato_esercizio_eur": 44467893.0,
       "patrimonio_netto_eur": 91628331.0,
-      "oneri_impegnati_pa_eur": 0
+      "oneri_impegnati_pa_eur": null
     },
     {
       "denominazione": "ACQUIRENTE UNICO S.P.A.                                          IN FORMA ABBREVIATA 'AU S.P.A.'",
@@ -601,7 +592,7 @@
       "valore_produzione_eur": 3436123671.0,
       "risultato_esercizio_eur": 79650.0,
       "patrimonio_netto_eur": 8743915.0,
-      "oneri_impegnati_pa_eur": 0
+      "oneri_impegnati_pa_eur": null
     },
     {
       "denominazione": "IREN ENERGIA S.P.A.",
@@ -614,7 +605,7 @@
       "valore_produzione_eur": 2532103400.0,
       "risultato_esercizio_eur": 105570519.0,
       "patrimonio_netto_eur": 1340072538.0,
-      "oneri_impegnati_pa_eur": 0
+      "oneri_impegnati_pa_eur": null
     },
     {
       "denominazione": "ITALIA TRASPORTO AEREO S.P.A.",
@@ -627,7 +618,7 @@
       "valore_produzione_eur": 2421744000.0,
       "risultato_esercizio_eur": -5282720.0,
       "patrimonio_netto_eur": 749643317.0,
-      "oneri_impegnati_pa_eur": 0
+      "oneri_impegnati_pa_eur": null
     },
     {
       "denominazione": "ACEA ENERGIA S.P.A.",
@@ -640,7 +631,7 @@
       "valore_produzione_eur": 2299581763.0,
       "risultato_esercizio_eur": 27122960.0,
       "patrimonio_netto_eur": 76294900.0,
-      "oneri_impegnati_pa_eur": 0
+      "oneri_impegnati_pa_eur": null
     },
     {
       "denominazione": "AGSM AIM ENERGIA S.P.A.",
@@ -666,7 +657,7 @@
       "valore_produzione_eur": 1671212509.0,
       "risultato_esercizio_eur": 61295737.0,
       "patrimonio_netto_eur": 65845151.0,
-      "oneri_impegnati_pa_eur": 0
+      "oneri_impegnati_pa_eur": null
     },
     {
       "denominazione": "CVA ENERGIE S.R.L.",
@@ -692,7 +683,7 @@
       "valore_produzione_eur": 1477176449.0,
       "risultato_esercizio_eur": 202798.0,
       "patrimonio_netto_eur": 110583568.0,
-      "oneri_impegnati_pa_eur": 0
+      "oneri_impegnati_pa_eur": null
     },
     {
       "denominazione": "'SOCIETA' REGIONALE PER LA SANITA' S.P.A.' IN BREVE SO.RE.SA. S.P.A.",
@@ -718,7 +709,7 @@
       "valore_produzione_eur": 1128855184.0,
       "risultato_esercizio_eur": 120614899.0,
       "patrimonio_netto_eur": 1192997885.0,
-      "oneri_impegnati_pa_eur": 0
+      "oneri_impegnati_pa_eur": null
     },
     {
       "denominazione": "ESTRA ENERGIE S.R.L.",
@@ -731,7 +722,7 @@
       "valore_produzione_eur": 1102412950.0,
       "risultato_esercizio_eur": 21927882.0,
       "patrimonio_netto_eur": 74515491.0,
-      "oneri_impegnati_pa_eur": 0
+      "oneri_impegnati_pa_eur": null
     },
     {
       "denominazione": "SOGEI - SOCIETA' GENERALE D'INFORMATICA - S.P.A.                 E IN FORMA ABBREVIATA SOGEI S.P.A.",
@@ -744,7 +735,7 @@
       "valore_produzione_eur": 1008467771.0,
       "risultato_esercizio_eur": 38273896.0,
       "patrimonio_netto_eur": 269543051.0,
-      "oneri_impegnati_pa_eur": 0
+      "oneri_impegnati_pa_eur": null
     },
     {
       "denominazione": "AZIENDA PER LA MOBILITA' DI ROMA CAPITALE SOCIETA' PER AZIONI",
@@ -757,7 +748,7 @@
       "valore_produzione_eur": 970575203.0,
       "risultato_esercizio_eur": 10950150.0,
       "patrimonio_netto_eur": 525251673.0,
-      "oneri_impegnati_pa_eur": 0
+      "oneri_impegnati_pa_eur": null
     },
     {
       "denominazione": "AZIENDA TRASPORTI MILANESI S.P.A.  IN FORMA ABBREVIATA  A.T.M. S .P.A.",
@@ -783,7 +774,7 @@
       "valore_produzione_eur": 793302009.0,
       "risultato_esercizio_eur": 153016747.0,
       "patrimonio_netto_eur": 429962984.0,
-      "oneri_impegnati_pa_eur": 0
+      "oneri_impegnati_pa_eur": null
     },
     {
       "denominazione": "AZIENDA MUNICIPALE AMBIENTE S.P.A. ROMA IN FORMA ABBREVIATA 'AMA S.P.A'",
@@ -796,7 +787,7 @@
       "valore_produzione_eur": 791913758.0,
       "risultato_esercizio_eur": -46493784.0,
       "patrimonio_netto_eur": 305374494.0,
-      "oneri_impegnati_pa_eur": 0
+      "oneri_impegnati_pa_eur": null
     },
     {
       "denominazione": "ACQUEDOTTO PUGLIESE S.P.A.",
@@ -809,7 +800,7 @@
       "valore_produzione_eur": 699809675.0,
       "risultato_esercizio_eur": 65816695.0,
       "patrimonio_netto_eur": 529094280.0,
-      "oneri_impegnati_pa_eur": 0
+      "oneri_impegnati_pa_eur": null
     },
     {
       "denominazione": "RAI PUBBLICITA' S.P.A.",
@@ -822,7 +813,7 @@
       "valore_produzione_eur": 672499252.0,
       "risultato_esercizio_eur": 6170545.0,
       "patrimonio_netto_eur": 35877359.0,
-      "oneri_impegnati_pa_eur": 0
+      "oneri_impegnati_pa_eur": null
     },
     {
       "denominazione": "CONSORZIO NAZIONALE PER LA RACCOLTA, IL RICICLO E IL RECUPERO DEGLI IMBALLAGGI IN PLASTICA",
@@ -835,7 +826,7 @@
       "valore_produzione_eur": 648804808.0,
       "risultato_esercizio_eur": -135431791.0,
       "patrimonio_netto_eur": 219328001.0,
-      "oneri_impegnati_pa_eur": 0
+      "oneri_impegnati_pa_eur": null
     },
     {
       "denominazione": "ARETI S.P.A.",
@@ -848,7 +839,7 @@
       "valore_produzione_eur": 609200663.0,
       "risultato_esercizio_eur": 124517445.0,
       "patrimonio_netto_eur": 802721400.0,
-      "oneri_impegnati_pa_eur": 0
+      "oneri_impegnati_pa_eur": null
     },
     {
       "denominazione": "ISTITUTO POLIGRAFICO E ZECCA DELLO STATO - SOCIETA' PER AZIONI   IN BREVE 'IPZS S.P.A'",
@@ -861,7 +852,20 @@
       "valore_produzione_eur": 580579767.0,
       "risultato_esercizio_eur": 137392200.0,
       "patrimonio_netto_eur": 566642785.0,
-      "oneri_impegnati_pa_eur": 0
+      "oneri_impegnati_pa_eur": null
+    },
+    {
+      "denominazione": "ALIA SERVIZI AMBIENTALI S.P.A.",
+      "cf": "04855090488",
+      "regione": "TOSCANA",
+      "ateco": "ATTIVITÀ DI RACCOLTA, TRATTAMENTO E SMALTIMENTO DEI RIFIUTI; RECUPERO DEI MATERIALI",
+      "n_enti_soci": 61,
+      "quota_pubblica_diretta_somma_pct": 98.93,
+      "addetti": 2556.0,
+      "valore_produzione_eur": 509965600.0,
+      "risultato_esercizio_eur": 28299132.0,
+      "patrimonio_netto_eur": 877409606.0,
+      "oneri_impegnati_pa_eur": 187378336.0
     }
   ],
   "riscontro_mef_2023_su_perimetro_bilanci": [
@@ -876,7 +880,7 @@
       "valore_produzione_2023_eur": 970575203.0,
       "risultato_coep_2023_eur": 10950150.0,
       "patrimonio_netto_2023_eur": 525251673.0,
-      "oneri_impegnati_pa_2023_eur": 0
+      "oneri_impegnati_pa_2023_eur": null
     },
     {
       "label": "ATM Milano",
@@ -944,6 +948,19 @@
       "oneri_impegnati_pa_2023_eur": 173571163.0
     },
     {
+      "label": "AVM Venezia",
+      "cf": "03096680271",
+      "denominazione_mef": "AZIENDA VENEZIANA DELLA MOBILITA' S.P.A.",
+      "regione": "VENETO",
+      "n_enti_soci": 1,
+      "quota_pubblica_diretta_somma_pct": 100.0,
+      "addetti_2023": 182.0,
+      "valore_produzione_2023_eur": 299793305.0,
+      "risultato_coep_2023_eur": 615197.0,
+      "patrimonio_netto_2023_eur": 94935087.0,
+      "oneri_impegnati_pa_2023_eur": 105386259.0
+    },
+    {
       "label": "Alia Servizi Ambientali",
       "cf": "04855090488",
       "denominazione_mef": "ALIA SERVIZI AMBIENTALI S.P.A.",
@@ -1006,7 +1023,7 @@
       "valore_produzione_2023_eur": 20189949.0,
       "risultato_coep_2023_eur": 45031.0,
       "patrimonio_netto_2023_eur": 1024206.0,
-      "oneri_impegnati_pa_2023_eur": 0
+      "oneri_impegnati_pa_2023_eur": null
     },
     {
       "label": "ABC Napoli",
@@ -1019,7 +1036,7 @@
       "valore_produzione_2023_eur": 125705996.0,
       "risultato_coep_2023_eur": 959241.0,
       "patrimonio_netto_2023_eur": 250788509.0,
-      "oneri_impegnati_pa_2023_eur": 0
+      "oneri_impegnati_pa_2023_eur": null
     },
     {
       "label": "Start Romagna",

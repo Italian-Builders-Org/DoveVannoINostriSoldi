@@ -20,7 +20,6 @@ export const CHATGPT_PLUGIN_URL = "https://chatgpt.com/plugins/plugin_asdk_app_6
 export const CLAUDE_PLUGIN_URL = "https://claude.ai/customize/plugins/id/9431ee76-77a6-467c-a300-92131065930d%40anthropic-plugin-directory";
 /** DVNS newsletter on Substack: new analyses by email and the project's community. */
 export const NEWSLETTER_URL = "https://dovevannoinostrisoldi.substack.com/";
-export const BUY_ME_A_COFFEE_URL = "https://www.buymeacoffee.com/dovevannoinostrisoldi";
 export const GOOGLE_ANALYTICS_MEASUREMENT_ID = "G-6NKJM5HWR4";
 
 /** Direct contacts shown in the footer. The WhatsApp chat opens with a prefilled first line. */

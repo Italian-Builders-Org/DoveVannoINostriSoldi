@@ -102,37 +102,20 @@ test("public legal pages expose only the authorized support mailbox", async () =
   assert.match(files[0], /Google Analytics 4/);
 });
 
-test("supporters page lists the current acknowledgements", async () => {
-  const [page, supporters, footer, site, globals] = await Promise.all([
-    readFile(new URL("../src/app/supporter/page.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../src/lib/supporters.ts", import.meta.url), "utf8"),
+test("footer keeps newsletter, disclaimer and social links without third-party widgets", async () => {
+  const [footer, site, globals] = await Promise.all([
     readFile(new URL("../src/components/site-footer.tsx", import.meta.url), "utf8"),
     readFile(new URL("../src/lib/site.ts", import.meta.url), "utf8"),
     readFile(new URL("../src/app/globals.css", import.meta.url), "utf8"),
   ]);
-  // Plain substring checks on page source (not URL matching).
-  for (const host of ["regolo.ai", "mantoventure.com", "italianbuilders.co"]) assert.ok(supporters.includes(host), host);
-  assert.match(supporters, /modello GLM/);
-  assert.match(supporters, /INDIVIDUAL_SUPPORTERS/);
-  assert.match(page, /SITE_SUPPORTERS/);
-  assert.match(page, /INDIVIDUAL_SUPPORTERS/);
-  assert.match(page, /unità compute acquistate, non importi/);
-  assert.match(page, /non è[\s\S]*una verifica dell&apos;identità reale/);
-  assert.match(page, /Mostriamo solo[\s\S]*nomi e messaggi pubblici/);
-  assert.match(page, /BUY_ME_A_COFFEE_URL/);
-  assert.match(page, /supporter\.href \?/);
-  assert.match(footer, /href="\/supporter">Chi ci sostiene<\/Link>/);
   assert.doesNotMatch(footer, /BUY_ME_A_COFFEE_URL|buymeacoffee\.com/);
   assert.match(footer, /La newsletter di DVNS/);
-  assert.doesNotMatch(footer, /SITE_SUPPORTERS/);
   assert.doesNotMatch(footer, /Con il supporto di/);
   assert.doesNotMatch(footer, /MANTO_VENTURE\.href/);
   assert.match(footer, /footer-disclaimer/);
   assert.match(footer, /Usiamo anche l’AI/);
   assert.match(footer, /possibili errori/);
   assert.match(globals, /\.footer-disclaimer \{/);
-  assert.match(supporters, /href: "https:\/\/mantoventure\.com"/);
-  assert.match(site, /BUY_ME_A_COFFEE_URL = /);
   assert.match(footer, /SOCIAL_LINKS/);
   assert.match(footer, /footer-social/);
   assert.match(footer, /canali social/i);
@@ -142,12 +125,10 @@ test("supporters page lists the current acknowledgements", async () => {
   assert.match(globals, /\.footer-social \.footer-link \{[\s\S]*?min-height:\s*44px/);
   // No third-party widget script in the footer (the Buy Me a Coffee host is already excluded above).
   assert.doesNotMatch(footer, /<script\b|next\/script/, "no widget script in the footer");
-  assert.match(navigationSource, /href: "\/supporter", label: "Chi ci sostiene"/);
 });
 
-test("site.ts exports only the Instagram and X pages, plus the coffee URL", async () => {
-  const { BUY_ME_A_COFFEE_URL, SOCIAL_LINKS } = await import("../src/lib/site.ts");
-  assert.equal(BUY_ME_A_COFFEE_URL, "https://www.buymeacoffee.com/dovevannoinostrisoldi");
+test("site.ts exports only the Instagram and X pages", async () => {
+  const { SOCIAL_LINKS } = await import("../src/lib/site.ts");
   assert.deepEqual(
     SOCIAL_LINKS.map((link) => [link.id, link.href]),
     [

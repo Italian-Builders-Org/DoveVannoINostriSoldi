@@ -335,7 +335,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
  * Public pages reached from the site map and the menu's tools, not from a section:
  * service and legal pages. Every other indexable page must sit in PRIMARY_NAV.
  */
-export const NAV_SERVICE_PATHS = ["/mcp", "/supporto", "/supporter", "/privacy", "/termini"] as const;
+export const NAV_SERVICE_PATHS = ["/mcp", "/supporto", "/privacy", "/termini"] as const;
 
 /**
  * Public pages opened only from another page, which must link to them: the payments
@@ -371,7 +371,6 @@ function siteMapSection(href: string): SiteMapGroup {
 
 export const DVNS_INDEX_METHOD = { href: "/dvns-index/metodo", label: "Metodo", parent: "DVNS Index" } as const;
 export const PROJECT_SUPPORT_LINKS = [
-  { href: "/supporter", label: "Chi ci sostiene" },
   { href: "/supporto", label: "Supporto" },
 ] as const;
 

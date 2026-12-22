@@ -25,13 +25,8 @@ const LEVELS: readonly { id: Level; label: string; one: string }[] = [
   { id: "comuni", label: "Comuni", one: "Comune" }, { id: "province", label: "Province", one: "provincia" }, { id: "regioni", label: "Regioni", one: "Regione" },
 ];
 const LOOKS: Record<"dark" | "light", Look> = {
-  dark: { dark: true, ink: [10, 13, 15], bold: [255, 255, 255], glow: [150, 190, 215] },
-  light: { dark: false, ink: [255, 255, 255], bold: [15, 25, 33], glow: [24, 43, 58] },
-};
-/** Under the payments the land is a quiet sheet: no light along the coast. */
-const FLOW_LOOKS: Record<"dark" | "light", Look> = {
-  dark: { dark: true, ink: [17, 20, 22], bold: [237, 240, 242], glow: null },
-  light: { dark: false, ink: [255, 255, 255], bold: [24, 43, 58], glow: null },
+  dark: { dark: true, ink: [17, 20, 22], bold: [237, 240, 242] },
+  light: { dark: false, ink: [255, 255, 255], bold: [24, 43, 58] },
 };
 const PAGE = 40;
 /** Flat colours under the moving payments. */
@@ -241,7 +236,7 @@ export function ComuniMap({ files, flowFiles = null }: Readonly<{ files: MapFile
       map.on("error", () => {});
       map.on("load", () => {
         if (!live) return;
-        const layer = new PrismLayer(geometry, (flowFiles ? FLOW_LOOKS : LOOKS)[now], reduceMotion());
+        const layer = new PrismLayer(geometry, LOOKS[now], reduceMotion());
         layer.setSolid(first.solid);
         layerRef.current = layer;
         try { map.addLayer(layer); } catch { setFailure("webgl"); return; }
@@ -272,7 +267,7 @@ export function ComuniMap({ files, flowFiles = null }: Readonly<{ files: MapFile
     }
     layerRef.current!.setPicture({ heights, colours });
   }, [ready, listing, height, colour, included, theme, unitOf, flowFiles]);
-  useEffect(() => { layerRef.current?.setLook((flowFiles ? FLOW_LOOKS : LOOKS)[theme]); }, [theme, ready, flowFiles]);
+  useEffect(() => { layerRef.current?.setLook(LOOKS[theme]); }, [theme, ready]);
   useEffect(() => { layerRef.current?.setLevel(flowFiles ? 1 : view.level === "comuni" ? 0 : view.level === "province" ? 1 : 2); }, [view.level, ready, flowFiles]);
   useEffect(() => { layerRef.current?.setSelection(selected ? members(selected.index) : []); }, [selected, members, ready]);
   const hovered = hover && listing ? unitOf(hover.index) : null;
@@ -447,7 +442,7 @@ export function ComuniMap({ files, flowFiles = null }: Readonly<{ files: MapFile
   const valueLine = (item: Channel, unit: number) => ({ label: `${item.metric.label}${perWord(item.metric, item.per)}`, value: formatMetric(item.metric, item.values[unit] ?? null, item.per, view.level !== "comuni") });
 
   return (
-    <div className={styles.stage} data-theme-map={theme} data-plain={flowFiles ? "" : undefined}>
+    <div className={styles.stage} data-theme-map={theme}>
       <div ref={box} className={styles.map} />
       <canvas ref={names} className={styles.names} aria-hidden="true" />
       <canvas ref={moving} className={styles.names} aria-hidden="true" />

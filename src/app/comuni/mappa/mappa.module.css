@@ -11,16 +11,16 @@
 .noscript { position: absolute; inset: 40% 24px auto; text-align: center; }
 
 .stage {
-  --panel: color-mix(in srgb, var(--color-raised) 94%, transparent);
+  --panel: color-mix(in srgb, var(--color-raised) 98%, transparent);
   position: relative; flex: 1; min-height: 0; overflow: hidden;
-  background: radial-gradient(ellipse 60% 62% at 50% 46%, #ffffff 0%, #eaeff3 55%, #dbe3e9 100%);
+  background: var(--color-bg);
 }
-.stage[data-theme-map="dark"] { background: radial-gradient(ellipse 58% 62% at 50% 46%, #1b242b 0%, #11171b 52%, #0a0d10 100%); }
 .map { position: absolute !important; inset: 0; }
 .map :global(canvas):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -4px; }
 .names { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
-.control, .side, .tools { position: absolute; z-index: 2; background: var(--panel); border: 1px solid var(--color-neutral-300); backdrop-filter: blur(14px); }
+/* Never fully opaque: under a full-width opaque layer Chromium drops a strip of the WebGL map of the same height, at the opposite end. */
+.control, .side, .tools { position: absolute; z-index: 2; background: var(--panel); border: 1px solid var(--color-neutral-300); }
 .control { top: 72px; left: var(--space-4); width: 336px; max-height: calc(100% - 72px - var(--space-4)); display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); overflow-y: auto; overscroll-behavior: contain; }
 .side { top: var(--space-4); right: calc(var(--space-4) + 56px); width: 348px; max-height: calc(100% - 2 * var(--space-4)); display: flex; flex-direction: column; }
 
@@ -68,9 +68,7 @@
 .textButton { padding: 6px 0; border: 0; background: none; cursor: pointer; font-size: var(--text-sm); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 .start { justify-content: center; }
-.stage[data-plain] { background: var(--color-bg); }
-/* Never fully opaque: under a full-width opaque layer Chromium drops a strip of the WebGL map of the same height, at the opposite end. */
-.stage[data-plain] .control { background: color-mix(in srgb, var(--color-raised) 98%, transparent); backdrop-filter: none; gap: var(--space-4); }
+.control[data-flows] { gap: var(--space-4); }
 .flowHead { display: flex; align-items: center; justify-content: space-between; min-height: 32px; }
 .flowHead h2 { font-size: var(--text-2xl); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
 .flowHead button { margin: -6px -10px -6px 0; }
@@ -228,11 +226,11 @@
   .zoom { display: none !important; }
   .tools { top: var(--space-3); right: var(--space-3); }
   .control[data-flows] { height: 42%; max-height: none; gap: var(--space-3); }
-  .timeline, .timeline[data-year] { left: 0; right: 0; bottom: 42%; max-width: none; padding: var(--space-2) var(--space-4); gap: var(--space-3); background: color-mix(in srgb, var(--color-raised) 98%, transparent); border-top: 1px solid var(--color-neutral-300); }
+  .timeline, .timeline[data-year] { left: 0; right: 0; bottom: 42%; max-width: none; padding: var(--space-2) var(--space-4); gap: var(--space-3); background: var(--panel); border-top: 1px solid var(--color-neutral-300); }
   .timeline p { margin-bottom: 2px; }
   .months span { grid-template-rows: 24px auto; }
   .flowHead h2 { font-size: var(--text-xl); }
-  .side { z-index: 4; inset: auto 0 0 0; width: auto; max-height: 72%; border-width: 1px 0 0; background: color-mix(in srgb, var(--color-raised) 98%, transparent); }
+  .side { z-index: 4; inset: auto 0 0 0; width: auto; max-height: 72%; border-width: 1px 0 0; background: var(--panel); }
   .pickerList { max-height: calc(100dvh - 330px); }
   .notice, .wait { bottom: auto; top: 16px; }
 }

@@ -55,27 +55,27 @@ precision highp float; precision highp int; flat in uint v_id; out vec4 o;
 void main() { uint n = v_id + 1u; o = vec4(float(n & 255u) / 255.0, float((n >> 8u) & 255u) / 255.0, 0.0, 1.0); }`;
 const LINE_VS = `${HEAD}
 in vec4 a_seg; in uvec2 a_ids; in float a_kind;
-uniform vec2 u_screen; uniform vec4 u_width; uniform vec4 u_alpha; uniform vec3 u_ink; uniform float u_only; uniform float u_ground; uniform uint u_member; uniform sampler2D u_group; uniform float u_lift;
-uniform float u_soft; out vec4 v_colour; out float v_side; out float v_along; flat out float v_len;
+uniform vec2 u_screen; uniform vec4 u_width; uniform vec4 u_alpha; uniform vec3 u_ink; uniform float u_only; uniform uint u_member; uniform sampler2D u_group; uniform float u_lift;
+out vec4 v_colour; out float v_side;
 float member(uint id) { return id == ${NO_OWNER}u ? 0.0 : texelFetch(u_group, cell(id), 0).r; }
 void main() { int kind = int(a_kind + 0.5); float width = u_width[kind], alpha = u_alpha[kind];
   if (u_only > 0.5) { bool edge = member(a_ids.x) != member(a_ids.y); width = edge ? u_width.x : 0.0; alpha = edge ? u_alpha.x : 0.0; }
-  if (width <= 0.0 || alpha <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); v_colour = vec4(0.0); v_side = v_along = v_len = 0.0; return; }
-  float z = u_ground > 0.5 ? 0.0 : max(tall(a_ids.x), tall(a_ids.y)) * u_height;
+  if (width <= 0.0 || alpha <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); v_colour = vec4(0.0); v_side = 0.0; return; }
+  float z = max(tall(a_ids.x), tall(a_ids.y)) * u_height;
   if (u_only > 0.5) z = (member(a_ids.x) > 0.5 ? tall(a_ids.x) : tall(a_ids.y)) * u_height;
   vec4 a = u_matrix * vec4(a_seg.xy, z, 1.0), b = u_matrix * vec4(a_seg.zw, z, 1.0);
   vec2 sa = a.xy / a.w * u_screen, sb = b.xy / b.w * u_screen, dir = sb - sa; float len = length(dir); dir = len > 1e-4 ? dir / len : vec2(1.0, 0.0);
-  float half_ = width * 0.5 + 0.7, reach = u_soft > 0.5 ? half_ : min(half_, 1.0); vec2 n = vec2(-dir.y, dir.x); float end = (gl_VertexID & 1) == 0 ? -1.0 : 1.0, side = gl_VertexID > 1 ? 1.0 : -1.0;
+  float half_ = width * 0.5 + 0.7, reach = min(half_, 1.0); vec2 n = vec2(-dir.y, dir.x); float end = (gl_VertexID & 1) == 0 ? -1.0 : 1.0, side = gl_VertexID > 1 ? 1.0 : -1.0;
   vec4 p = end < 0.0 ? a : b; p.xy += (n * side * half_ + dir * end * reach) / u_screen * p.w; p.z -= u_lift * p.w;
-  gl_Position = p; v_colour = vec4(u_ink, alpha); v_side = side * half_; v_len = len; v_along = end < 0.0 ? -reach : len + reach; }`;
+  gl_Position = p; v_colour = vec4(u_ink, alpha); v_side = side * half_; }`;
 const LINE_FS = `#version 300 es
-precision highp float; in vec4 v_colour; in float v_side; in float v_along; flat in float v_len; uniform float u_half; uniform float u_soft; out vec4 o;
-void main() { float w = u_soft > 0.5 ? pow(max(0.0, 1.0 - length(vec2(v_side, max(0.0, max(-v_along, v_along - v_len)))) / u_half), 2.0) : 1.0 - smoothstep(u_half - 0.7, u_half + 0.7, abs(v_side));
+precision highp float; in vec4 v_colour; in float v_side; uniform float u_half; out vec4 o;
+void main() { float w = 1.0 - smoothstep(u_half - 0.7, u_half + 0.7, abs(v_side));
   float a = v_colour.a * w; o = vec4(v_colour.rgb * a, a); }`;
 
 type Program = { program: WebGLProgram; at: Map<string, WebGLUniformLocation | null> };
 export type Picture = Readonly<{ heights: Float32Array; colours: Uint8Array }>;
-export type Look = Readonly<{ dark: boolean; ink: Rgb; bold: Rgb; glow: Rgb | null }>;
+export type Look = Readonly<{ dark: boolean; ink: Rgb; bold: Rgb; }>;
 export type LineLevel = 0 | 1 | 2;
 
 function multiply(a: ArrayLike<number>, b: ArrayLike<number>): Float64Array {
@@ -299,14 +299,14 @@ export class PrismLayer implements CustomLayerInterface {
       gl.bindVertexArray(this.vao.wall); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, g.segmentKind.length);
     };
     const canvas = this.map.getCanvas(), box = this.map.getContainer(), dpr = canvas.width / Math.max(1, box.clientWidth);
-    const lines = (width: number[], alpha: number[], ink: Rgb, options: { only?: boolean; ground?: boolean; soft?: boolean; lift?: number }) => {
+    const lines = (width: number[], alpha: number[], ink: Rgb, options: { only?: boolean; lift?: number }) => {
       const program = this.programs.line; activate(program);
       gl.uniform2f(this.at(program, "u_screen"), canvas.width / 2, canvas.height / 2);
       gl.uniform4f(this.at(program, "u_width"), ...(width.map((w) => w * dpr) as [number, number, number, number]));
       gl.uniform4f(this.at(program, "u_alpha"), ...(alpha as [number, number, number, number]));
       gl.uniform3f(this.at(program, "u_ink"), ink[0] / 255, ink[1] / 255, ink[2] / 255);
-      gl.uniform1f(this.at(program, "u_only"), options.only ? 1 : 0); gl.uniform1f(this.at(program, "u_ground"), options.ground ? 1 : 0);
-      gl.uniform1f(this.at(program, "u_soft"), options.soft ? 1 : 0); gl.uniform1f(this.at(program, "u_lift"), options.lift ?? 0);
+      gl.uniform1f(this.at(program, "u_only"), options.only ? 1 : 0);
+      gl.uniform1f(this.at(program, "u_lift"), options.lift ?? 0);
       gl.uniform1f(this.at(program, "u_half"), Math.max(...width) * dpr * 0.5);
       gl.bindVertexArray(this.vao.line); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, g.segmentKind.length);
     };
@@ -348,16 +348,12 @@ export class PrismLayer implements CustomLayerInterface {
     const zoomLevel = this.map.getZoom(), near = Math.max(0, Math.min(1, (zoomLevel - 6) / 3));
     gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    // A soft light along the coast lifts the country off the background.
-    // Taking the brightest of the overlapping strips keeps it even along the bends.
-    gl.depthMask(false); gl.blendEquation(gl.MAX);
-    if (this.look.glow) lines([0, 0, 0, 34], [0, 0, 0, this.look.dark ? 0.42 : 0.3], this.look.glow, { ground: true, soft: true });
     gl.depthMask(true); gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND);
     roofs(this.programs.roof); walls(this.programs.wall);
     gl.enable(gl.BLEND); gl.depthMask(false);
     const comune = this.level === 0 ? (0.06 + 0.3 * near) : 0, province = this.level <= 1 ? 0.3 + 0.2 * near : 0;
     const base = 0.6 + 0.5 * near;
-    lines([comune ? base : 0, province ? base + 0.25 : 0, base + 0.5, base + 0.3], [comune, province, this.look.dark ? 0.62 : 0.8, 0.5], this.look.ink, { lift: 0.00004 });
+    lines([comune ? base : 0, province ? base + 0.25 : 0, base + 0.5, 0], [comune, province, this.look.dark ? 0.62 : 0.8, 0], this.look.ink, { lift: 0.00004 });
     if (this.grouped) lines([2.6, 0, 0, 0], [1, 0, 0, 0], this.look.bold, { only: true, lift: 0.0002 });
     gl.depthMask(true); gl.bindVertexArray(null);
     if (moving) this.map.triggerRepaint();

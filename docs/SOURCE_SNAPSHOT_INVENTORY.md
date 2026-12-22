@@ -22,11 +22,11 @@ workflow scrive su `main`.
 
 ## Riepilogo
 
-- Artefatti nel registro: 165
+- Artefatti nel registro: 166
 - PR automatica: 11 (data bot, branch `automation/data/*`, PR)
 - solo rilevamento: 3 (controlla l'upstream, non pubblica)
 - invalidazione cache: 3 (invalida tag, non tocca gli snapshot)
-- manuale: 148 (PR umana dopo revisione)
+- manuale: 149 (PR umana dopo revisione)
 
 ## Rollback per modo
 
@@ -84,6 +84,7 @@ La revisione e il merge restano umani.
 | `exit-tax` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_exit_tax_receipt` |
 | `tax-credit-natale` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_tax_credit_natale_receipt` |
 | `superbonus` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_superbonus_receipt` |
+| `partecipate-1072` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_partecipate_1072_sito` |
 | `comuni-dissesto` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_comuni_dissesto_receipt` |
 | `patrimoniale` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_patrimoniale_receipt` |
 | `costo-magistratura` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_costo_magistratura_receipt` |

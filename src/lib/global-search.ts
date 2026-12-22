@@ -241,6 +241,8 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "/regioni": ["regioni", "province autonome"],
   "/enti": ["enti", "comune", "comuni", "amministrazioni", "registro"],
   "/partecipazioni": ["societa partecipate", "quote", "partecipate"],
+  "/partecipazioni/societa": ["partecipata", "municipalizzata", "societa pubblica", "consulenze societa", "bilancio societa"],
+  "/studi/societa-partecipate": ["consulenze societa pubbliche", "perdite partecipate", "contenzioso partecipate"],
   "/patrimonio": ["immobili pubblici", "fabbricati fermi", "patrimonio immobiliare"],
   "/appalti": ["appalti", "contratti", "gare", "acquisti"],
   "/appalti/dettaglio": ["appalti dettagli", "fornitori"],

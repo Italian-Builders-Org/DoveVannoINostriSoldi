@@ -1176,6 +1176,33 @@
       "publication": null
     },
     {
+      "id": "partecipate-1072",
+      "owner": "Società partecipate: studio /studi/societa-partecipate, ricerca e schede /partecipazioni/societa",
+      "files": [
+        "src/data/generated/partecipate-societa.json",
+        "src/data/generated/partecipate-studio.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_partecipate_1072_sito",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_partecipate_1072_sito.py",
+        "tests/etl/test_partecipate_1072_consulenze.py"
+      ],
+      "nodeTests": [
+        "tests/partecipate.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/partecipate_1072_sito.py --mef CARTELLA_CSV_MEF",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "trustModel": "I cinque CSV MEF 2019-2023 sono bloccati per SHA-256. Contratti ANAC, perdite, bilanci e delibere vengono dal dataset versionato in data/partecipate-pubbliche-1072. Il test riconta dalle righe pubblicate contratti e importi di ogni società, la fascia sotto la soglia e la Tabella III.7 del Rapporto MEF. Il sito rifiuta un elenco con SHA-256 diverso da quello scritto nello studio e viste che non sommano al totale.",
+      "publication": null
+    },
+    {
       "id": "comuni-dissesto",
       "owner": "Studio sui Comuni in dissesto o riequilibrio: elenco della Corte dei conti (Relazione 2025, dati al 31/12/2025) e segnali di cassa SIOPE e PCC per Comune",
       "files": [

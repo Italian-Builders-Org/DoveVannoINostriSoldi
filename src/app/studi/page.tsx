@@ -232,6 +232,16 @@ export default function StudiesPage() {
             "Le detrazioni maturate con il Superbonus per regione e per abitante, condomini e case unifamiliari a confronto, andamento mese per mese e peso delle frodi, dai report ENEA e dai dati dell'Agenzia delle Entrate.",
           cta: "Leggi lo studio",
         },
+        {
+          id: "societa-partecipate",
+          kind: "Studio",
+          topic: "Società pubbliche",
+          title: "Società pubbliche: consulenze, perdite e cause",
+          href: "/studi/societa-partecipate",
+          summary:
+            "Chi compra consulenze tra le società a controllo pubblico, da chi e come; quali società perdono da anni; crediti incerti, cause e delibere della Corte dei conti. Con una scheda per ognuna delle 4.963 società.",
+          cta: "Leggi lo studio",
+        },
       ],
     },
     {

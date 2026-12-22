@@ -1,0 +1,277 @@
+{
+  "fonte": {
+    "titolare": "Corte dei conti - Sezione delle autonomie",
+    "titolo": "Gli organismi partecipati dagli enti territoriali e sanitari - Relazione 2024",
+    "delibera": "Deliberazione n. 10/SEZAUT/2024/FRG",
+    "data_delibera": "2024-05-30",
+    "url_pdf_canonico": "https://www.corteconti.it/Download?id=39550156-603b-4395-ab78-3f9f35ecc831",
+    "url_pagina_referti": "https://www.corteconti.it/Home/Organizzazione/UfficiCentraliRegionali/UffSezAutonomie/SezAutReferti",
+    "sha256_pdf": "55a21c850994d273a2787e3eaccd54322876deaa20dd3f3d3b651b6f9a8d740a",
+    "pagine_pdf": 370,
+    "periodo_dati_analizzati": "2019-2021 (estrazione banca dati DT-MEF marzo 2024)",
+    "data_accesso": "2026-12-22",
+    "nota_versione": "Ultimo referto organico pubblicato dalla Sezione delle Autonomie sugli organismi partecipati al 22 dicembre 2026."
+  },
+  "universo_organismi_partecipati": {
+    "citazione": "Introduzione e Sintesi (PDF p. 27) e Tabella 3/EETT (PDF p. 202, rel. p. 184)",
+    "enti_territoriali_2021": {
+      "totale_organismi_censiti": 6558,
+      "societa": 4255,
+      "enti_non_societari": 2303,
+      "organismi_attivi": 5353,
+      "societa_attive": 3243,
+      "societa_inattive": 110,
+      "societa_procedure_concorsuali": 270,
+      "societa_liquidazione_volontaria_o_scioglimento": 632,
+      "confronto_societa_2019": 4507,
+      "confronto_societa_2020": 4385
+    },
+    "enti_sanitari_2021": {
+      "totale_organismi_censiti": 129,
+      "quota_adempimento_pct": 97.2
+    },
+    "comuni_inadempienti_rilevazione_2021": {
+      "numero": 632,
+      "su_totale_comuni": 7904,
+      "percentuale": 8
+    }
+  },
+  "risultati_economici_e_perdite": {
+    "societa_controllo_pubblico_osservate": {
+      "citazione": "Tabella 7/EETT (PDF p. 219) e Tabella 14/EETT (PDF p. 234, rel. p. 216); unita in migliaia di euro nel PDF, convertite in euro",
+      "numero_societa": {
+        "2019": 2466,
+        "2020": 2467,
+        "2021": 2381
+      },
+      "dipendenti_totali": {
+        "2019": 227351,
+        "2020": 227034,
+        "2021": 229756
+      },
+      "valore_produzione_eur": {
+        "2019": 46130766000,
+        "2020": 47396948000,
+        "2021": 55298657000
+      },
+      "costo_produzione_eur": {
+        "2019": 43028563000,
+        "2020": 44718082000,
+        "2021": 52853210000
+      },
+      "costo_personale_eur": {
+        "2019": 10442004000,
+        "2020": 10429214000,
+        "2021": 10815291000
+      },
+      "societa_in_utile": {
+        "2019": 1926,
+        "2020": 1883,
+        "2021": 1914
+      },
+      "somma_utili_eur": {
+        "2019": 3709215000,
+        "2020": 3129163000,
+        "2021": 3451847000
+      },
+      "societa_in_perdita": {
+        "2019": 540,
+        "2020": 584,
+        "2021": 467
+      },
+      "dipendenti_societa_in_perdita": {
+        "2019": 34934,
+        "2020": 52104,
+        "2021": 41751
+      },
+      "somma_perdite_eur": {
+        "2019": -288246000,
+        "2020": -820673000,
+        "2021": -649461000
+      },
+      "perdita_media_2021_eur": 1390000,
+      "incidenza_perdite_su_vp_servizi_strumentali_pct": 60.35,
+      "incidenza_perdite_su_vp_spl_pct": 5.69,
+      "incidenza_perdite_su_vp_nazionale_pct": 8.8
+    },
+    "societa_non_controllo_pubblico_in_perdita": {
+      "citazione": "Tabella 17/EETT (PDF p. 238, rel. p. 220)",
+      "numero_societa_osservate": {
+        "2019": 1127,
+        "2020": 1103,
+        "2021": 1072
+      },
+      "societa_in_perdita": {
+        "2019": 376,
+        "2020": 414,
+        "2021": 363
+      },
+      "somma_perdite_eur": {
+        "2019": -234544000,
+        "2020": -530973000,
+        "2021": -430071000
+      }
+    }
+  },
+  "accantonamenti_ripiani_e_ricapitalizzazioni": {
+    "fondo_perdite_partecipate_controllate": {
+      "citazione": "Testo PDF p. 233 e Tabella 16/EETT (PDF p. 236, rel. p. 218)",
+      "accantonamento_medio_annuo_triennio_eur": 263400000,
+      "numero_medio_societa_triennio": 397,
+      "accantonamento_totale_eur": {
+        "2019": 240088000,
+        "2020": 277067000,
+        "2021": 273176000
+      },
+      "oneri_copertura_perdite_impegni_eur": {
+        "2019": 16334000,
+        "2020": 5157000,
+        "2021": 4844000
+      },
+      "oneri_copertura_perdite_pagamenti_eur": {
+        "2019": 16242000,
+        "2020": 3600000,
+        "2021": 2492000
+      },
+      "nota_territoriale": "Oltre il 50% degli impegni e il 52,5% dei pagamenti per copertura perdite nel triennio 2019-2021 riguarda enti territoriali della Campania."
+    },
+    "erogazioni_complessive_enti_territoriali": {
+      "citazione": "Tabella 34/EETT Impegni (PDF p. 267) e Tabella 35/EETT Pagamenti (PDF p. 269)",
+      "impegni_totali_eur": {
+        "2019": 24696520000,
+        "2020": 25631969000,
+        "2021": 25956099000
+      },
+      "pagamenti_totali_eur": {
+        "2019": 23692080000,
+        "2020": 25071487000,
+        "2021": 25664874000
+      },
+      "dettaglio_impegni_2021_eur": {
+        "contratti_di_servizio": 11737998000,
+        "trasferimenti_garanzie_e_altre_spese": 13645318000,
+        "oneri_copertura_perdite": 14438000,
+        "aumenti_capitale_non_per_ripiano_perdite": 194560000,
+        "acquisizione_quote_societarie": 363784000
+      },
+      "dettaglio_pagamenti_2021_eur": {
+        "contratti_di_servizio": 11515449000,
+        "trasferimenti_garanzie_e_altre_spese": 13582681000,
+        "oneri_copertura_perdite": 5944000,
+        "aumenti_capitale_non_per_ripiano_perdite": 197619000,
+        "acquisizione_quote_societarie": 363182000
+      }
+    }
+  },
+  "rapporti_credito_debito_enti_partecipate": {
+    "societa_controllo_pubblico": {
+      "citazione": "Testo PDF p. 230 e Tabella 13/EETT (PDF p. 231, rel. p. 213)",
+      "numero_societa_con_rapporti": {
+        "2019": 1525,
+        "2020": 1571,
+        "2021": 1527
+      },
+      "crediti_totali_eur": {
+        "2019": 17143507000,
+        "2020": 17568637000,
+        "2021": 17870192000
+      },
+      "crediti_verso_enti_partecipanti_eur": {
+        "2019": 5305789000,
+        "2020": 5511518000,
+        "2021": 5725109000
+      },
+      "incidenza_crediti_verso_enti_pct_2021": 32.04,
+      "debiti_totali_eur": {
+        "2019": 32658413000,
+        "2020": 31669551000,
+        "2021": 30237877000
+      },
+      "debiti_verso_enti_partecipanti_eur": {
+        "2019": 5308516000,
+        "2020": 4638777000,
+        "2021": 3012983000
+      },
+      "incidenza_debiti_verso_enti_pct_2021": 9.96,
+      "picchi_regionali_crediti_verso_enti_2021_pct": {
+        "Lazio": 61.4,
+        "Molise": 44.8,
+        "Friuli_Venezia_Giulia": 41.3
+      },
+      "picchi_regionali_debiti_verso_enti_2021_pct": {
+        "PA_Trento": 26.3,
+        "Lazio": 19.4,
+        "Piemonte": 16.2,
+        "Toscana": 14.1,
+        "Valle_dAosta": 14.1,
+        "Calabria": 13.6
+      }
+    },
+    "tutti_organismi_partecipati": {
+      "citazione": "Tabella 33/EETT (PDF p. 263, rel. p. 245)",
+      "organismi_con_rapporti_2021": 3087,
+      "crediti_verso_enti_partecipanti_eur": {
+        "2019": 8202824000,
+        "2020": 7846200000,
+        "2021": 7979366000
+      },
+      "debiti_verso_enti_partecipanti_eur": {
+        "2019": 8130655000,
+        "2020": 8787945000,
+        "2021": 6489732000
+      }
+    }
+  },
+  "criticita_tusp_e_affidamenti": {
+    "criticita_art_20_tusp": {
+      "citazione": "Tabelle 20, 21, 22, 23/EETT (PDF pp. 243, 245, 246, 248)",
+      "societa_con_almeno_una_criticita_2021": 936,
+      "su_totale_societa_analizzate": 4094,
+      "percentuale_con_criticita": 22.86,
+      "senza_dipendenti_o_piu_amministratori_che_dipendenti": {
+        "societa": 800,
+        "su_analizzabili": 2896,
+        "percentuale": 27.6,
+        "di_cui_in_attivita": 704,
+        "dipendenti_complessivi_attive": 751
+      },
+      "fatturato_medio_sotto_500k_triennio_2019_2021": {
+        "societa": 526,
+        "su_analizzate": 2440,
+        "percentuale": 21.56,
+        "dipendenti_2021": 2215
+      },
+      "in_perdita_almeno_4_su_5_esercizi_2017_2021": {
+        "societa": 198,
+        "su_analizzate": 2455,
+        "dipendenti": 9871,
+        "perdite_cumulate_2021_eur": -219889000,
+        "di_cui_non_sig": 112
+      }
+    },
+    "modalita_affidamento_servizi_2021": {
+      "citazione": "Tabella 40/EETT (PDF p. 285)",
+      "enti_affidanti": 5783,
+      "organismi_affidatari": 2667,
+      "totale_affidamenti": 18821,
+      "totale_valore_impegnato_eur": 18375182000,
+      "affidamento_diretto_numero": 17662,
+      "affidamento_diretto_pct_numero": 93.84,
+      "affidamento_diretto_valore_eur": 16833549000,
+      "affidamento_diretto_pct_valore": 91.61,
+      "tramite_gara_numero": 963,
+      "tramite_gara_pct_numero": 5.12,
+      "tramite_gara_valore_eur": 1339682000,
+      "tramite_gara_pct_valore": 7.29,
+      "altre_modalita_numero": 196,
+      "altre_modalita_valore_eur": 201951000
+    },
+    "principali_criticita_segnalate": [
+      "Forte dipendenza dai finanziamenti pubblici: diverse società in servizi strumentali e SPL non coprono i costi di produzione nemmeno con i corrispettivi da contratto di servizio e contributi in conto esercizio (PDF p. 28).",
+      "Elevata incidenza dei crediti verso gli enti soci (32% del totale crediti delle controllate, fino al 61,4% nel Lazio) e difficoltà di riconciliazione delle partite debitorie/creditorie, citato espressamente il caso AMA S.p.A. / Roma Capitale (PDF pp. 230, 261-262).",
+      "Ricorso quasi totalitario all'affidamento diretto/in house (93,8% delle procedure, 91,6% del valore impegnato) rispetto alle gare competitive (5,1% delle procedure, 7,3% del valore) (Tab. 40/EETT, PDF p. 285).",
+      "Persistenza di 'scatole vuote' e micro-società: 800 società prive di dipendenti o con più amministratori che dipendenti (27,6%) e 526 con fatturato medio sotto 500mila euro (21,6%), oltre a 198 società in perdita per almeno 4 esercizi su 5 (Tab. 21-23/EETT).",
+      "Mancata adozione del decreto MEF sulle fasce per i compensi degli amministratori (fermo il tetto di 240.000 euro lordi annui) e criticità sull'uso di strumenti finanziari quotati diversi dalle azioni per l'esenzione dal TUSP (PDF p. 22)."
+    ]
+  }
+}

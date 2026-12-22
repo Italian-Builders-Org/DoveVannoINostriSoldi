@@ -42,13 +42,16 @@ export function AssistantActivity({ activities, active, stopped, startedAt, fini
     return () => clearInterval(timer);
   }, [active]);
 
-  const current = activities.at(-1);
+  // Steps can run together: show one still running, or the last that ended.
+  const current = activities.findLast((item) => item.status === "running") ?? activities.at(-1);
   if (!current) return null;
   const interrupted = stopped || (!active && activities.some(item => item.status === "running"));
   const elapsed = SECONDS.format(Math.max(0, ((finishedAt ?? now) - startedAt) / 1000));
   const dataset = current.id.startsWith("query-") && current.resources?.[0];
   const step = dataset && current.status === "running" ? `Consulto «${dataset}»` : current.label;
-  const summary = interrupted ? "Ricerca interrotta" : "Dati consultati";
+  const consulted = activities.filter((item) => item.id.startsWith("query-") && item.label === "Dataset consultato").flatMap((item) => item.resources ?? []);
+  const names = [...new Set(consulted)];
+  const summary = interrupted ? "Ricerca interrotta" : names.length === 1 ? `Dati consultati: ${names[0]}` : names.length ? `Dati consultati: ${names.length} fonti` : "Passaggi della ricerca";
   const icon = active ? activityIcon(current) : interrupted ? "close" : "check";
 
   return (

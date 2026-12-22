@@ -23,7 +23,7 @@ test('free planning recovers once on recoverable provider errors with the reserv
       fetcher: async (url, init) => { calls.push(JSON.parse(init.body)); return calls.length === 1 ? new Response(null, { status }) : planReply(); } });
     assert.deepEqual(calls.map(call => call.model), [FREE_MODEL, FREE_RESERVE_MODEL]);
     assert.ok(calls.every(call => call.disable_fallbacks === true));
-    assert.ok(calls.every(call => call.reasoning_effort === undefined || call.reasoning_effort === 'low'));
+    assert.deepEqual(calls.map(call => call.reasoning_effort), ['none', 'low']);
     assert.equal(result.model, FREE_RESERVE_MODEL);
     assert.equal(result.text, 'Quale anno?');
   }

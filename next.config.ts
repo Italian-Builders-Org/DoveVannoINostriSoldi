@@ -688,6 +688,7 @@ const nextConfig: NextConfig = {
       ...ssnCceRuntimeFiles,
     ],
     "/app/debito!(/**)": publicDebtRuntimeFiles,
+    "/app/partecipazioni/societa{,/**}": ["src/data/generated/partecipate-societa.json"],
     "/app/documenti!(/**)": documentiDeclassificatiRuntimeFiles,
     "/app/documenti/\\[id\\]!(/**)": documentiDeclassificatiRuntimeFiles,
     "/app/edilizia!(/**)": istatPermessiCostruireRuntimeFiles,

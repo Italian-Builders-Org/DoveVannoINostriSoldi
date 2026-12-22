@@ -220,6 +220,9 @@ a caso.
     contratto di uno snapshot PNRR tipizzato.
   - [docs/COMPANY_ATLAS_POC.md](COMPANY_ATLAS_POC.md): atlante imprese e
     vincoli di join.
+  - [data/partecipate-pubbliche-1072/README_DATI_1072.md](../data/partecipate-pubbliche-1072/README_DATI_1072.md):
+    società partecipate (studio, ricerca e schede). Non nominare persone
+    fisiche: un fornitore ha un nome solo se ha forma collettiva.
   - [docs/EDUCATION_ATLAS_POC.md](EDUCATION_ATLAS_POC.md): atlante istruzione
     e vincoli di join.
   - Fonti e contratti OpenCivitas:
@@ -259,6 +262,7 @@ a caso.
   [tests/pnrr-projects.test.mjs](../tests/pnrr-projects.test.mjs),
   [tests/anac-entity-procurement-page.test.mjs](../tests/anac-entity-procurement-page.test.mjs),
   [tests/company-atlas.test.mjs](../tests/company-atlas.test.mjs),
+  [tests/partecipate.test.mjs](../tests/partecipate.test.mjs),
   [tests/education-atlas.test.mjs](../tests/education-atlas.test.mjs),
   [tests/opencivitas-2015-route.test.mjs](../tests/opencivitas-2015-route.test.mjs),
   [tests/opencivitas-2019-functions-route.test.mjs](../tests/opencivitas-2019-functions-route.test.mjs),

@@ -1,0 +1,3239 @@
+{
+ "schemaVersion": 1,
+ "totali": {
+  "n": 11022,
+  "eur": 502164601,
+  "societa": 1129,
+  "perimetro": 2999,
+  "diretti": {
+   "n": 9378,
+   "eur": 328444067
+  }
+ },
+ "categorie": {
+  "legale": {
+   "n": 5726,
+   "eur": 173413453
+  },
+  "gestionale": {
+   "n": 2745,
+   "eur": 198638916
+  },
+  "fiscale_contabile": {
+   "n": 1979,
+   "eur": 94859833
+  },
+  "revisione_audit": {
+   "n": 572,
+   "eur": 35252399
+  }
+ },
+ "anni": [
+  {
+   "anno": 2019,
+   "n": 250,
+   "eur": 28033230,
+   "sotto40": {
+    "n": 35,
+    "eur": 975703
+   }
+  },
+  {
+   "anno": 2020,
+   "n": 322,
+   "eur": 34679782,
+   "sotto40": {
+    "n": 35,
+    "eur": 991395
+   }
+  },
+  {
+   "anno": 2021,
+   "n": 389,
+   "eur": 37887493,
+   "sotto40": {
+    "n": 45,
+    "eur": 1158441
+   }
+  },
+  {
+   "anno": 2022,
+   "n": 573,
+   "eur": 66165194,
+   "sotto40": {
+    "n": 50,
+    "eur": 1325115
+   }
+  },
+  {
+   "anno": 2023,
+   "n": 623,
+   "eur": 54941742,
+   "sotto40": {
+    "n": 116,
+    "eur": 2072213
+   }
+  },
+  {
+   "anno": 2024,
+   "n": 3383,
+   "eur": 118416835,
+   "sotto40": {
+    "n": 2720,
+    "eur": 40971748
+   }
+  },
+  {
+   "anno": 2025,
+   "n": 5482,
+   "eur": 162040325,
+   "sotto40": {
+    "n": 4531,
+    "eur": 68839216
+   }
+  }
+ ],
+ "procedure": {
+  "diretto": {
+   "n": 9378,
+   "eur": 328444067
+  },
+  "adesione_in_house": {
+   "n": 155,
+   "eur": 20978326
+  },
+  "negoziata": {
+   "n": 767,
+   "eur": 72712079
+  },
+  "gara": {
+   "n": 273,
+   "eur": 70629008
+  },
+  "altro": {
+   "n": 449,
+   "eur": 9401121
+  }
+ },
+ "tipiFornitore": {
+  "codice_non_valido": {
+   "n": 113,
+   "eur": 4429064
+  },
+  "impresa_o_studio": {
+   "n": 5856,
+   "eur": 312720353
+  },
+  "nome_non_mostrato": {
+   "n": 934,
+   "eur": 27283921
+  },
+  "non_indicato": {
+   "n": 16,
+   "eur": 1395540
+  },
+  "persona_fisica": {
+   "n": 3949,
+   "eur": 97526231
+  },
+  "raggruppamento_o_piu_soggetti": {
+   "n": 154,
+   "eur": 58809492
+  }
+ },
+ "societa": [
+  {
+   "cf": "80199230584",
+   "nome": "Cassa Depositi e Prestiti",
+   "n": 302,
+   "eur": 34756050,
+   "categorie": {
+    "legale": 14274350,
+    "gestionale": 16883708,
+    "fiscale_contabile": 3031492,
+    "revisione_audit": 566500
+   }
+  },
+  {
+   "cf": "05017630152",
+   "nome": "ARIA Lombardia",
+   "n": 38,
+   "eur": 27856987,
+   "categorie": {
+    "legale": 1688230,
+    "gestionale": 25138273,
+    "fiscale_contabile": 571001,
+    "revisione_audit": 459482
+   }
+  },
+  {
+   "cf": "05950941004",
+   "nome": "Lazio Innova S.p.A.",
+   "n": 125,
+   "eur": 12887181,
+   "categorie": {
+    "legale": 1048537,
+    "gestionale": 10918910,
+    "fiscale_contabile": 507700,
+    "revisione_audit": 412034
+   }
+  },
+  {
+   "cf": "05678721001",
+   "nome": "Invitalia",
+   "n": 102,
+   "eur": 7800623,
+   "categorie": {
+    "legale": 881113,
+    "gestionale": 5046894,
+    "fiscale_contabile": 1442315,
+    "revisione_audit": 430300
+   }
+  },
+  {
+   "cf": "12441721003",
+   "nome": "INVIMIT SGR",
+   "n": 148,
+   "eur": 7484187,
+   "categorie": {
+    "legale": 3370184,
+    "gestionale": 3949453,
+    "fiscale_contabile": 136000,
+    "revisione_audit": 28550
+   }
+  },
+  {
+   "cf": "08558150150",
+   "nome": "Autostrada Pedemontana Lombarda S.p.A.",
+   "n": 79,
+   "eur": 7220936,
+   "categorie": {
+    "legale": 4837423,
+    "gestionale": 1497582,
+    "fiscale_contabile": 782180,
+    "revisione_audit": 103751
+   }
+  },
+  {
+   "cf": "02327910580",
+   "nome": "Sogei",
+   "n": 61,
+   "eur": 7204026,
+   "categorie": {
+    "legale": 1698978,
+    "gestionale": 4989508,
+    "fiscale_contabile": 481940,
+    "revisione_audit": 33600
+   }
+  },
+  {
+   "cf": "05754381001",
+   "nome": "GSE",
+   "n": 411,
+   "eur": 7127768,
+   "categorie": {
+    "legale": 4558435,
+    "gestionale": 1237750,
+    "fiscale_contabile": 1331583,
+    "revisione_audit": 0
+   }
+  },
+  {
+   "cf": "01742310152",
+   "nome": "MM S.p.A.",
+   "n": 109,
+   "eur": 6883204,
+   "categorie": {
+    "legale": 2862212,
+    "gestionale": 2821260,
+    "fiscale_contabile": 976732,
+    "revisione_audit": 223000
+   }
+  },
+  {
+   "cf": "06382641006",
+   "nome": "RAI - Radiotelevisione Italiana S.p.A.",
+   "n": 46,
+   "eur": 6710930,
+   "categorie": {
+    "legale": 2154803,
+    "gestionale": 4234758,
+    "fiscale_contabile": 321368,
+    "revisione_audit": 0
+   }
+  },
+  {
+   "cf": "05359681003",
+   "nome": "Consip S.p.A.",
+   "n": 19,
+   "eur": 6365075,
+   "categorie": {
+    "legale": 1103058,
+    "gestionale": 5161055,
+    "fiscale_contabile": 100962,
+    "revisione_audit": 0
+   }
+  },
+  {
+   "cf": "97230720159",
+   "nome": "ATM Milano",
+   "n": 68,
+   "eur": 6025534,
+   "categorie": {
+    "legale": 1104516,
+    "gestionale": 2597194,
+    "fiscale_contabile": 812225,
+    "revisione_audit": 1511600
+   }
+  },
+  {
+   "cf": "13187590156",
+   "nome": "CAP Holding S.p.A.",
+   "n": 97,
+   "eur": 5973211,
+   "categorie": {
+    "legale": 1842413,
+    "gestionale": 2953309,
+    "fiscale_contabile": 878314,
+    "revisione_audit": 299175
+   }
+  },
+  {
+   "cf": "00415280072",
+   "nome": "Finaosta",
+   "n": 63,
+   "eur": 4751571,
+   "categorie": {
+    "legale": 1771322,
+    "gestionale": 2365136,
+    "fiscale_contabile": 135200,
+    "revisione_audit": 479914
+   }
+  },
+  {
+   "cf": "03096680271",
+   "nome": "AVM Venezia",
+   "n": 51,
+   "eur": 4715441,
+   "categorie": {
+    "legale": 3877793,
+    "gestionale": 540528,
+    "fiscale_contabile": 88526,
+    "revisione_audit": 208594
+   }
+  }
+ ],
+ "fornitori": [
+  {
+   "cf": "03049560166",
+   "nome": "Deloitte & Touche S.p.A.",
+   "clienti": 54,
+   "n": 86,
+   "eur": 8961701
+  },
+  {
+   "cf": "00434000584",
+   "nome": "EY S.p.A.",
+   "clienti": 52,
+   "n": 83,
+   "eur": 7720723
+  },
+  {
+   "cf": "04662680158",
+   "nome": "KPMG Advisory S.p.A.",
+   "clienti": 39,
+   "n": 77,
+   "eur": 7551591
+  },
+  {
+   "cf": "06234620968",
+   "nome": "PwC Business Services",
+   "clienti": 35,
+   "n": 64,
+   "eur": 6725373
+  },
+  {
+   "cf": "03976470967",
+   "nome": "Business Integration Partners S.p.A.",
+   "clienti": 25,
+   "n": 38,
+   "eur": 6718451
+  },
+  {
+   "cf": "12979880155",
+   "nome": "PricewaterhouseCoopers (PwC)",
+   "clienti": 35,
+   "n": 68,
+   "eur": 6688699
+  },
+  {
+   "cf": "00709600159",
+   "nome": "KPMG S.p.A.",
+   "clienti": 39,
+   "n": 75,
+   "eur": 6116426
+  },
+  {
+   "cf": "02342440399",
+   "nome": "Ria Grant Thornton S.p.A.",
+   "clienti": 54,
+   "n": 76,
+   "eur": 5118549
+  },
+  {
+   "cf": "09730271005",
+   "nome": "Legance - Avvocati Associati",
+   "clienti": 22,
+   "n": 51,
+   "eur": 4769753
+  },
+  {
+   "cf": "11088550964",
+   "nome": "Intellera Consulting S.p.A.",
+   "clienti": 15,
+   "n": 23,
+   "eur": 4676375
+  },
+  {
+   "cf": "03351570969",
+   "nome": "EY Tax & Law (Studio Legale Tributario)",
+   "clienti": 16,
+   "n": 33,
+   "eur": 4674551
+  },
+  {
+   "cf": "07722780967",
+   "nome": "BDO Italia S.p.A.",
+   "clienti": 47,
+   "n": 62,
+   "eur": 4448138
+  },
+  {
+   "cf": "04346160965",
+   "nome": "Utiliteam CO. S.r.l.",
+   "clienti": 74,
+   "n": 104,
+   "eur": 4168098
+  },
+  {
+   "cf": "13221390159",
+   "nome": "EY Advisory S.p.A.",
+   "clienti": 30,
+   "n": 55,
+   "eur": 3996623
+  },
+  {
+   "cf": "06946520159",
+   "nome": "Pirola Pennuto Zei e Associati",
+   "clienti": 18,
+   "n": 31,
+   "eur": 3644000
+  }
+ ],
+ "primi10Eur": 65047641,
+ "soglia": {
+  "eur": 140000,
+  "diretti": 8070,
+  "fasce": [
+   {
+    "da": 100000,
+    "legale": 17,
+    "altro": 20
+   },
+   {
+    "da": 105000,
+    "legale": 6,
+    "altro": 13
+   },
+   {
+    "da": 110000,
+    "legale": 9,
+    "altro": 16
+   },
+   {
+    "da": 115000,
+    "legale": 15,
+    "altro": 17
+   },
+   {
+    "da": 120000,
+    "legale": 11,
+    "altro": 32
+   },
+   {
+    "da": 125000,
+    "legale": 5,
+    "altro": 18
+   },
+   {
+    "da": 130000,
+    "legale": 15,
+    "altro": 25
+   },
+   {
+    "da": 135000,
+    "legale": 49,
+    "altro": 74
+   },
+   {
+    "da": 140000,
+    "legale": 0,
+    "altro": 5
+   },
+   {
+    "da": 145000,
+    "legale": 0,
+    "altro": 1
+   },
+   {
+    "da": 150000,
+    "legale": 1,
+    "altro": 2
+   },
+   {
+    "da": 155000,
+    "legale": 0,
+    "altro": 1
+   },
+   {
+    "da": 160000,
+    "legale": 0,
+    "altro": 0
+   },
+   {
+    "da": 165000,
+    "legale": 0,
+    "altro": 1
+   },
+   {
+    "da": 170000,
+    "legale": 0,
+    "altro": 0
+   },
+   {
+    "da": 175000,
+    "legale": 0,
+    "altro": 0
+   }
+  ],
+  "altreProcedure": [
+   {
+    "da": 100000,
+    "legale": 0,
+    "altro": 1
+   },
+   {
+    "da": 105000,
+    "legale": 0,
+    "altro": 4
+   },
+   {
+    "da": 110000,
+    "legale": 0,
+    "altro": 3
+   },
+   {
+    "da": 115000,
+    "legale": 0,
+    "altro": 4
+   },
+   {
+    "da": 120000,
+    "legale": 0,
+    "altro": 6
+   },
+   {
+    "da": 125000,
+    "legale": 1,
+    "altro": 4
+   },
+   {
+    "da": 130000,
+    "legale": 2,
+    "altro": 4
+   },
+   {
+    "da": 135000,
+    "legale": 4,
+    "altro": 3
+   },
+   {
+    "da": 140000,
+    "legale": 1,
+    "altro": 0
+   },
+   {
+    "da": 145000,
+    "legale": 1,
+    "altro": 2
+   },
+   {
+    "da": 150000,
+    "legale": 0,
+    "altro": 2
+   },
+   {
+    "da": 155000,
+    "legale": 0,
+    "altro": 2
+   },
+   {
+    "da": 160000,
+    "legale": 1,
+    "altro": 3
+   },
+   {
+    "da": 165000,
+    "legale": 0,
+    "altro": 1
+   },
+   {
+    "da": 170000,
+    "legale": 0,
+    "altro": 1
+   },
+   {
+    "da": 175000,
+    "legale": 1,
+    "altro": 1
+   }
+  ],
+  "vicini": {
+   "n": 123,
+   "eur": 16939814
+  },
+  "vicineSocieta": 79,
+  "peso": [
+   {
+    "nome": "Cassa Depositi e Prestiti",
+    "n": 13
+   },
+   {
+    "nome": "Pagopa S.p.A.",
+    "n": 5
+   },
+   {
+    "nome": "Ruzzo Reti S.p.A.",
+    "n": 5
+   },
+   {
+    "nome": "Sogin",
+    "n": 4
+   },
+   {
+    "nome": "AMA Roma",
+    "n": 3
+   }
+  ],
+  "prima": [
+   {
+    "da": 100000,
+    "legale": 9,
+    "altro": 11
+   },
+   {
+    "da": 105000,
+    "legale": 2,
+    "altro": 11
+   },
+   {
+    "da": 110000,
+    "legale": 3,
+    "altro": 5
+   },
+   {
+    "da": 115000,
+    "legale": 5,
+    "altro": 5
+   },
+   {
+    "da": 120000,
+    "legale": 9,
+    "altro": 15
+   },
+   {
+    "da": 125000,
+    "legale": 3,
+    "altro": 8
+   },
+   {
+    "da": 130000,
+    "legale": 7,
+    "altro": 12
+   },
+   {
+    "da": 135000,
+    "legale": 13,
+    "altro": 28
+   },
+   {
+    "da": 140000,
+    "legale": 1,
+    "altro": 1
+   },
+   {
+    "da": 145000,
+    "legale": 0,
+    "altro": 1
+   },
+   {
+    "da": 150000,
+    "legale": 0,
+    "altro": 0
+   },
+   {
+    "da": 155000,
+    "legale": 0,
+    "altro": 0
+   },
+   {
+    "da": 160000,
+    "legale": 0,
+    "altro": 0
+   },
+   {
+    "da": 165000,
+    "legale": 0,
+    "altro": 0
+   },
+   {
+    "da": 170000,
+    "legale": 0,
+    "altro": 0
+   },
+   {
+    "da": 175000,
+    "legale": 0,
+    "altro": 0
+   }
+  ]
+ },
+ "ripetuti": {
+  "minimo": 3,
+  "n": 41,
+  "eur": 9653488,
+  "soloLegali": 22,
+  "coppie": [
+   {
+    "cf": "80199230584",
+    "societa": "Cassa Depositi e Prestiti",
+    "cfFornitore": "04492201001",
+    "fornitore": "Studio Legale Associato (P.IVA 04492201001)",
+    "legale": false,
+    "contratti": [
+     {
+      "cig": "B15257BA10",
+      "data": "2024-05-07",
+      "eur": 10400.0
+     },
+     {
+      "cig": "B19AE61B02",
+      "data": "2024-05-16",
+      "eur": 18200.0
+     },
+     {
+      "cig": "B1B6BB7BBC",
+      "data": "2024-05-21",
+      "eur": 5200.0
+     },
+     {
+      "cig": "B2BF74560F",
+      "data": "2024-08-20",
+      "eur": 65000.0
+     },
+     {
+      "cig": "B32A3F863D",
+      "data": "2024-09-30",
+      "eur": 34320.0
+     },
+     {
+      "cig": "B362AF51A3",
+      "data": "2024-10-11",
+      "eur": 130000.0
+     },
+     {
+      "cig": "B2E5CB820C",
+      "data": "2024-10-14",
+      "eur": 59995.0
+     },
+     {
+      "cig": "B534344B88",
+      "data": "2025-01-16",
+      "eur": 6000.0
+     },
+     {
+      "cig": "B5B4AD0605",
+      "data": "2025-03-17",
+      "eur": 36400.0
+     },
+     {
+      "cig": "B630A4749B",
+      "data": "2025-04-14",
+      "eur": 32500.0
+     },
+     {
+      "cig": "B763B32940",
+      "data": "2025-06-25",
+      "eur": 5200.0
+     },
+     {
+      "cig": "B78E75173A",
+      "data": "2025-07-09",
+      "eur": 51000.0
+     },
+     {
+      "cig": "B81AD2DEB7",
+      "data": "2025-10-01",
+      "eur": 36400.0
+     }
+    ]
+   },
+   {
+    "cf": "80199230584",
+    "societa": "Cassa Depositi e Prestiti",
+    "cfFornitore": "05180010281",
+    "fornitore": "Pinelli Avvocati",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B1D5EE0742",
+      "data": "2024-08-20",
+      "eur": 41600.0
+     },
+     {
+      "cig": "B30080725B",
+      "data": "2024-10-14",
+      "eur": 82740.0
+     },
+     {
+      "cig": "B49A6C75FE",
+      "data": "2024-12-23",
+      "eur": 17640.0
+     },
+     {
+      "cig": "B650D49411",
+      "data": "2025-04-14",
+      "eur": 138000.0
+     },
+     {
+      "cig": "B6F7E0F885",
+      "data": "2025-07-09",
+      "eur": 44360.0
+     },
+     {
+      "cig": "B89385FAF4",
+      "data": "2025-10-10",
+      "eur": 10000.0
+     },
+     {
+      "cig": "B99A6132E7",
+      "data": "2025-12-17",
+      "eur": 27391.0
+     }
+    ]
+   },
+   {
+    "cf": "11638811007",
+    "societa": "Cinecittà S.p.A.",
+    "cfFornitore": "15599331004",
+    "fornitore": "BFT Advisoring & Management S.r.l.",
+    "legale": false,
+    "contratti": [
+     {
+      "cig": "B090A8B717",
+      "data": "2024-02-27",
+      "eur": 120000.0
+     },
+     {
+      "cig": "B29D7D0C78",
+      "data": "2024-09-03",
+      "eur": 17000.0
+     },
+     {
+      "cig": "B3482687EE",
+      "data": "2024-11-21",
+      "eur": 7500.0
+     },
+     {
+      "cig": "B5D4B65504",
+      "data": "2025-03-17",
+      "eur": 5800.0
+     },
+     {
+      "cig": "B5641294CC",
+      "data": "2025-03-19",
+      "eur": 135000.0
+     },
+     {
+      "cig": "B622B1874F",
+      "data": "2025-11-05",
+      "eur": 19200.0
+     },
+     {
+      "cig": "B9701F2D54",
+      "data": "2025-12-16",
+      "eur": 24000.0
+     },
+     {
+      "cig": "B97020A126",
+      "data": "2025-12-17",
+      "eur": 21000.0
+     }
+    ]
+   },
+   {
+    "cf": "80199230584",
+    "societa": "Cassa Depositi e Prestiti",
+    "cfFornitore": "12735620150",
+    "fornitore": "BonelliErede",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B019CA68E0",
+      "data": "2024-01-24",
+      "eur": 41600.0
+     },
+     {
+      "cig": "B1070F3758",
+      "data": "2024-05-07",
+      "eur": 31611.0
+     },
+     {
+      "cig": "B14261AB41",
+      "data": "2024-05-07",
+      "eur": 12960.0
+     },
+     {
+      "cig": "B47919DAE0",
+      "data": "2024-12-02",
+      "eur": 39970.0
+     },
+     {
+      "cig": "B69799D150",
+      "data": "2025-04-23",
+      "eur": 21800.0
+     },
+     {
+      "cig": "B7D578AB37",
+      "data": "2025-10-01",
+      "eur": 117000.0
+     },
+     {
+      "cig": "B941709EAB",
+      "data": "2025-11-27",
+      "eur": 39970.0
+     },
+     {
+      "cig": "B98F329DE2",
+      "data": "2025-12-17",
+      "eur": 38000.0
+     }
+    ]
+   },
+   {
+    "cf": "80199230584",
+    "societa": "Cassa Depositi e Prestiti",
+    "cfFornitore": "06234620968",
+    "fornitore": "PwC Business Services",
+    "legale": false,
+    "contratti": [
+     {
+      "cig": "B20D9D9841",
+      "data": "2024-06-12",
+      "eur": 38500.0
+     },
+     {
+      "cig": "B410ABAEE1",
+      "data": "2024-12-31",
+      "eur": 135000.0
+     },
+     {
+      "cig": "B573EFCB28",
+      "data": "2025-02-18",
+      "eur": 39000.0
+     },
+     {
+      "cig": "B5B8616002",
+      "data": "2025-03-06",
+      "eur": 30500.0
+     },
+     {
+      "cig": "B763AEF1F8",
+      "data": "2025-06-25",
+      "eur": 39000.0
+     },
+     {
+      "cig": "B79E8D054F",
+      "data": "2025-07-14",
+      "eur": 19530.0
+     },
+     {
+      "cig": "B93AE6EBF1",
+      "data": "2025-11-27",
+      "eur": 39000.0
+     }
+    ]
+   },
+   {
+    "cf": "11638811007",
+    "societa": "Cinecittà S.p.A.",
+    "cfFornitore": "14829281006",
+    "fornitore": "Studio Legale Associato Elled di Domenico Scordino e Daniela De Bellis",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B1D014CE22",
+      "data": "2024-08-29",
+      "eur": 29720.13
+     },
+     {
+      "cig": "B259E8901F",
+      "data": "2024-08-29",
+      "eur": 16866.66
+     },
+     {
+      "cig": "B259EC2F24",
+      "data": "2024-08-29",
+      "eur": 19177.39
+     },
+     {
+      "cig": "B259F58AEE",
+      "data": "2024-08-29",
+      "eur": 11528.41
+     },
+     {
+      "cig": "B259F7A6FE",
+      "data": "2024-08-29",
+      "eur": 10809.84
+     },
+     {
+      "cig": "B259F9E4B4",
+      "data": "2024-08-29",
+      "eur": 15030.08
+     },
+     {
+      "cig": "B259FE2CCF",
+      "data": "2024-08-29",
+      "eur": 15904.41
+     },
+     {
+      "cig": "B25A046F54",
+      "data": "2024-08-29",
+      "eur": 15858.54
+     },
+     {
+      "cig": "B5A82C3FB4",
+      "data": "2025-07-28",
+      "eur": 124800.0
+     },
+     {
+      "cig": "B764AFAF28",
+      "data": "2025-11-03",
+      "eur": 49920.0
+     },
+     {
+      "cig": "B96A3C4523",
+      "data": "2025-12-05",
+      "eur": 24265.16
+     }
+    ]
+   },
+   {
+    "cf": "80199230584",
+    "societa": "Cassa Depositi e Prestiti",
+    "cfFornitore": "03976470967",
+    "fornitore": "Business Integration Partners S.p.A.",
+    "legale": false,
+    "contratti": [
+     {
+      "cig": "B18CAAD2F0",
+      "data": "2024-05-16",
+      "eur": 36000.0
+     },
+     {
+      "cig": "B354F9481B",
+      "data": "2024-10-11",
+      "eur": 139500.0
+     },
+     {
+      "cig": "B35A2924DD",
+      "data": "2024-10-11",
+      "eur": 103500.0
+     },
+     {
+      "cig": "B94171CE59",
+      "data": "2025-11-27",
+      "eur": 29500.0
+     }
+    ]
+   },
+   {
+    "cf": "80199230584",
+    "societa": "Cassa Depositi e Prestiti",
+    "cfFornitore": "13221390159",
+    "fornitore": "EY Advisory S.p.A.",
+    "legale": false,
+    "contratti": [
+     {
+      "cig": "B060DD8A59",
+      "data": "2024-02-14",
+      "eur": 8500.0
+     },
+     {
+      "cig": "B2CD07B595",
+      "data": "2024-10-14",
+      "eur": 139000.0
+     },
+     {
+      "cig": "B410A156BA",
+      "data": "2024-12-31",
+      "eur": 78000.0
+     },
+     {
+      "cig": "B8507DCA66",
+      "data": "2025-10-01",
+      "eur": 72250.0
+     }
+    ]
+   },
+   {
+    "cf": "80199230584",
+    "societa": "Cassa Depositi e Prestiti",
+    "cfFornitore": "09730271005",
+    "fornitore": "Legance - Avvocati Associati",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B1F187709A",
+      "data": "2024-08-20",
+      "eur": 43680.0
+     },
+     {
+      "cig": "B2C0AC90E5",
+      "data": "2024-08-20",
+      "eur": 60000.0
+     },
+     {
+      "cig": "B2E9CD172D",
+      "data": "2024-10-14",
+      "eur": 120.0
+     },
+     {
+      "cig": "B7DE1CA1A1",
+      "data": "2025-10-01",
+      "eur": 83160.0
+     },
+     {
+      "cig": "B8E03D1675",
+      "data": "2025-10-31",
+      "eur": 35360.0
+     },
+     {
+      "cig": "B9C43A8163",
+      "data": "2025-12-24",
+      "eur": 36400.0
+     },
+     {
+      "cig": "B9B71E6863",
+      "data": "2025-12-30",
+      "eur": 23454.39
+     }
+    ]
+   },
+   {
+    "cf": "05754381001",
+    "societa": "GSE",
+    "cfFornitore": "08122350153",
+    "fornitore": "CBA Studio Legale e Tributario",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B0AAB95DDF",
+      "data": "2024-03-05",
+      "eur": 11960.0
+     },
+     {
+      "cig": "B1165849EC",
+      "data": "2024-04-04",
+      "eur": 5681.0
+     },
+     {
+      "cig": "B116723067",
+      "data": "2024-04-04",
+      "eur": 5681.0
+     },
+     {
+      "cig": "B173A563FD",
+      "data": "2024-04-30",
+      "eur": 5382.0
+     },
+     {
+      "cig": "B17744C8B0",
+      "data": "2024-05-02",
+      "eur": 5980.0
+     },
+     {
+      "cig": "B21A4ECD47",
+      "data": "2024-06-17",
+      "eur": 12199.2
+     },
+     {
+      "cig": "B235F29F99",
+      "data": "2024-06-25",
+      "eur": 6219.2
+     },
+     {
+      "cig": "B2ADF8E219",
+      "data": "2024-08-02",
+      "eur": 8176.0
+     },
+     {
+      "cig": "B42A5FBF82",
+      "data": "2024-11-08",
+      "eur": 5980.0
+     },
+     {
+      "cig": "B4435CE18B",
+      "data": "2024-11-14",
+      "eur": 5957.28
+     },
+     {
+      "cig": "B4480AFC4A",
+      "data": "2024-11-15",
+      "eur": 9568.0
+     },
+     {
+      "cig": "B5E44F463C",
+      "data": "2025-03-05",
+      "eur": 11960.0
+     },
+     {
+      "cig": "B63D5DD5BD",
+      "data": "2025-03-28",
+      "eur": 6578.0
+     },
+     {
+      "cig": "B63D837686",
+      "data": "2025-03-28",
+      "eur": 6578.0
+     },
+     {
+      "cig": "B63E9BDC7B",
+      "data": "2025-03-28",
+      "eur": 6578.0
+     },
+     {
+      "cig": "B63EAA3A49",
+      "data": "2025-03-28",
+      "eur": 6578.0
+     },
+     {
+      "cig": "B64B4CAC8F",
+      "data": "2025-04-02",
+      "eur": 6578.0
+     },
+     {
+      "cig": "B6BF0606B1",
+      "data": "2025-05-08",
+      "eur": 6682.0
+     },
+     {
+      "cig": "B6BF31850D",
+      "data": "2025-05-08",
+      "eur": 6682.0
+     },
+     {
+      "cig": "B6BF51DFAE",
+      "data": "2025-05-08",
+      "eur": 6582.0
+     },
+     {
+      "cig": "B6BF76B693",
+      "data": "2025-05-08",
+      "eur": 6682.0
+     },
+     {
+      "cig": "B6BF9123A6",
+      "data": "2025-05-08",
+      "eur": 6682.0
+     },
+     {
+      "cig": "B6BFA9964F",
+      "data": "2025-05-08",
+      "eur": 6682.0
+     },
+     {
+      "cig": "B6C45FDD2A",
+      "data": "2025-05-09",
+      "eur": 6682.0
+     },
+     {
+      "cig": "B6C47C557A",
+      "data": "2025-05-09",
+      "eur": 6682.0
+     },
+     {
+      "cig": "B6C49932BC",
+      "data": "2025-05-09",
+      "eur": 6682.0
+     },
+     {
+      "cig": "B6D9A154A9",
+      "data": "2025-05-15",
+      "eur": 5294.69
+     },
+     {
+      "cig": "B7518C91D3",
+      "data": "2025-06-19",
+      "eur": 7540.78
+     },
+     {
+      "cig": "B75D3F682D",
+      "data": "2025-06-23",
+      "eur": 5382.0
+     },
+     {
+      "cig": "B75D4545C0",
+      "data": "2025-06-23",
+      "eur": 5382.0
+     },
+     {
+      "cig": "B75D5BDFA5",
+      "data": "2025-06-23",
+      "eur": 5382.0
+     },
+     {
+      "cig": "B8A46D8E6E",
+      "data": "2025-10-15",
+      "eur": 6578.0
+     },
+     {
+      "cig": "B9443EFBD2",
+      "data": "2025-11-28",
+      "eur": 32154.0
+     },
+     {
+      "cig": "B98DA5A4E2",
+      "data": "2025-12-12",
+      "eur": 6488.28
+     },
+     {
+      "cig": "B99C7D4DAB",
+      "data": "2025-12-16",
+      "eur": 16149.0
+     }
+    ]
+   },
+   {
+    "cf": "05754381001",
+    "societa": "GSE",
+    "cfFornitore": "11186590961",
+    "fornitore": "Andpartners Tax and Law Firm",
+    "legale": false,
+    "contratti": [
+     {
+      "cig": "B12D9B1AFD",
+      "data": "2024-04-11",
+      "eur": 139512.96
+     },
+     {
+      "cig": "B21A1C96A1",
+      "data": "2024-06-17",
+      "eur": 5980.0
+     },
+     {
+      "cig": "B461866147",
+      "data": "2024-11-22",
+      "eur": 127889.48
+     }
+    ]
+   },
+   {
+    "cf": "01741410490",
+    "societa": "Scapigliato S.r.l.",
+    "cfFornitore": "04144000231",
+    "fornitore": "B&P Avvocati - Butti Peres Zalin and Partners - Associazione tra Professionisti",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B0A18187D1",
+      "data": "2024-03-01",
+      "eur": 32396.0
+     },
+     {
+      "cig": "B0B44B3917",
+      "data": "2024-03-07",
+      "eur": 32396.0
+     },
+     {
+      "cig": "B1B52035C1",
+      "data": "2024-05-20",
+      "eur": 110370.0
+     },
+     {
+      "cig": "B6922A5C77",
+      "data": "2025-04-22",
+      "eur": 94640.0
+     }
+    ]
+   },
+   {
+    "cf": "01522960671",
+    "societa": "Ruzzo Reti S.p.A.",
+    "cfFornitore": "05008211004",
+    "fornitore": "Tonucci & Partners - Studio Legale Associato",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B7525F7223",
+      "data": "2025-06-19",
+      "eur": 117000.0
+     },
+     {
+      "cig": "B9D7845E5C",
+      "data": "2025-12-31",
+      "eur": 55000.0
+     },
+     {
+      "cig": "B9D7A12ACB",
+      "data": "2025-12-31",
+      "eur": 90000.0
+     }
+    ]
+   },
+   {
+    "cf": "00586190217",
+    "societa": "Strutture Trasporto Alto Adige S.p.A.",
+    "cfFornitore": "02242830210",
+    "fornitore": "Ewico S.r.l.",
+    "legale": false,
+    "contratti": [
+     {
+      "cig": "B0FC932802",
+      "data": "2024-03-27",
+      "eur": 17600.0
+     },
+     {
+      "cig": "B2E7661EF1",
+      "data": "2024-09-03",
+      "eur": 120000.0
+     },
+     {
+      "cig": "B6540E2879",
+      "data": "2025-04-03",
+      "eur": 120000.0
+     }
+    ]
+   },
+   {
+    "cf": "80199230584",
+    "societa": "Cassa Depositi e Prestiti",
+    "cfFornitore": "06351520587",
+    "fornitore": "Gianni & Origoni",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B09368C743",
+      "data": "2024-02-27",
+      "eur": 46800.0
+     },
+     {
+      "cig": "B20D8BAB69",
+      "data": "2024-06-12",
+      "eur": 35000.0
+     },
+     {
+      "cig": "B5E6D3917F",
+      "data": "2025-03-06",
+      "eur": 8330.0
+     },
+     {
+      "cig": "B85085C409",
+      "data": "2025-10-01",
+      "eur": 76500.0
+     },
+     {
+      "cig": "B88D6B0E85",
+      "data": "2025-10-09",
+      "eur": 90000.0
+     }
+    ]
+   },
+   {
+    "cf": "80012250041",
+    "societa": "ACDA - Azienda Cuneese dell'Acqua",
+    "cfFornitore": "10634750011",
+    "fornitore": "Rostagno e Avvocati Studio Legale Società tra Avvocati",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B0DB8753E2",
+      "data": "2024-03-18",
+      "eur": 139000.0
+     },
+     {
+      "cig": "B33CDFF6DD",
+      "data": "2024-10-01",
+      "eur": 8372.0
+     },
+     {
+      "cig": "B4C6C59451",
+      "data": "2024-12-13",
+      "eur": 30908.8
+     },
+     {
+      "cig": "B4C6C77D10",
+      "data": "2024-12-13",
+      "eur": 21413.6
+     },
+     {
+      "cig": "B7D4165504",
+      "data": "2025-07-31",
+      "eur": 27908.66
+     },
+     {
+      "cig": "B7D41773DF",
+      "data": "2025-07-31",
+      "eur": 9131.2
+     },
+     {
+      "cig": "B87CAAB14C",
+      "data": "2025-10-03",
+      "eur": 12480.0
+     }
+    ]
+   },
+   {
+    "cf": "16406341004",
+    "societa": "SIMICO - Infrastrutture Milano Cortina",
+    "cfFornitore": "06234620968",
+    "fornitore": "PwC Business Services",
+    "legale": false,
+    "contratti": [
+     {
+      "cig": "B1F06CBB44",
+      "data": "2024-06-03",
+      "eur": 78000.0
+     },
+     {
+      "cig": "B3F0FD7314",
+      "data": "2024-10-23",
+      "eur": 135000.0
+     },
+     {
+      "cig": "B82C8E6161",
+      "data": "2025-09-10",
+      "eur": 29000.0
+     }
+    ]
+   },
+   {
+    "cf": "12441721003",
+    "societa": "INVIMIT SGR",
+    "cfFornitore": "09587170961",
+    "fornitore": "RINA Prime Value Services S.p.A.",
+    "legale": false,
+    "contratti": [
+     {
+      "cig": "B5454B73D8",
+      "data": "2025-01-20",
+      "eur": 96641.89
+     },
+     {
+      "cig": "B6564B7A45",
+      "data": "2025-04-03",
+      "eur": 115601.29
+     },
+     {
+      "cig": "B952117CD2",
+      "data": "2025-11-28",
+      "eur": 14790.0
+     }
+    ]
+   },
+   {
+    "cf": "80199230584",
+    "societa": "Cassa Depositi e Prestiti",
+    "cfFornitore": "06488500965",
+    "fornitore": "Greenberg Traurig Santa Maria - Studio Legale Associato",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B47F4B1DE8",
+      "data": "2024-12-02",
+      "eur": 18000.0
+     },
+     {
+      "cig": "B423EED468",
+      "data": "2024-12-31",
+      "eur": 104000.0
+     },
+     {
+      "cig": "B48D3E3DAD",
+      "data": "2024-12-31",
+      "eur": 100000.0
+     }
+    ]
+   },
+   {
+    "cf": "80199230584",
+    "societa": "Cassa Depositi e Prestiti",
+    "cfFornitore": "13134301004",
+    "fornitore": "Lipani",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B0FB060C84",
+      "data": "2024-08-20",
+      "eur": 41860.0
+     },
+     {
+      "cig": "B1B1456044",
+      "data": "2024-08-20",
+      "eur": 45188.0
+     },
+     {
+      "cig": "B326840E2C",
+      "data": "2024-10-11",
+      "eur": 31596.0
+     },
+     {
+      "cig": "B8643706C5",
+      "data": "2025-10-01",
+      "eur": 101660.0
+     }
+    ]
+   },
+   {
+    "cf": "00347000721",
+    "societa": "Acquedotto Pugliese S.p.A.",
+    "cfFornitore": "12875360963",
+    "fornitore": "Bird & Bird Società tra Avvocati S.r.l.",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B1D11C454C",
+      "data": "2024-05-24",
+      "eur": 14352.0
+     },
+     {
+      "cig": "B65990B900",
+      "data": "2025-04-04",
+      "eur": 29900.0
+     },
+     {
+      "cig": "B6FD041CEC",
+      "data": "2025-05-23",
+      "eur": 60662.89
+     },
+     {
+      "cig": "B7D5784645",
+      "data": "2025-08-08",
+      "eur": 60395.92
+     },
+     {
+      "cig": "B479288CCD",
+      "data": "2025-08-11",
+      "eur": 53820.0
+     }
+    ]
+   },
+   {
+    "cf": "07936981211",
+    "societa": "Stazione Sperimentale per l'Industria delle Pelli e delle Materieconcianti S.r.l.",
+    "cfFornitore": "08816091212",
+    "fornitore": "Financial Research and Analytics S.r.l.",
+    "legale": false,
+    "contratti": [
+     {
+      "cig": "B110D651A8",
+      "data": "2024-04-03",
+      "eur": 99000.0
+     },
+     {
+      "cig": "B11ED9B7FA",
+      "data": "2024-04-08",
+      "eur": 99000.0
+     },
+     {
+      "cig": "B9D538E213",
+      "data": "2025-12-31",
+      "eur": 18000.0
+     }
+    ]
+   },
+   {
+    "cf": "00415280072",
+    "societa": "Finaosta",
+    "cfFornitore": "03118330376",
+    "fornitore": "Prometeia S.p.A.",
+    "legale": false,
+    "contratti": [
+     {
+      "cig": "B56F7D96F8",
+      "data": "2025-02-03",
+      "eur": 38000.0
+     },
+     {
+      "cig": "B6A5ECF4A0",
+      "data": "2025-04-30",
+      "eur": 38000.0
+     },
+     {
+      "cig": "B6B224C710",
+      "data": "2025-05-05",
+      "eur": 138000.0
+     }
+    ]
+   },
+   {
+    "cf": "03481930125",
+    "societa": "Alfa S.r.l.",
+    "cfFornitore": "11244851009",
+    "fornitore": "Studio Legale Associato Marro Mancini",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B23C341933",
+      "data": "2024-07-02",
+      "eur": 39000.0
+     },
+     {
+      "cig": "B74BBD5CBB",
+      "data": "2025-06-18",
+      "eur": 39900.0
+     },
+     {
+      "cig": "B6EBD4A471",
+      "data": "2025-06-27",
+      "eur": 130000.0
+     }
+    ]
+   },
+   {
+    "cf": "12441721003",
+    "societa": "INVIMIT SGR",
+    "cfFornitore": "12315050158",
+    "fornitore": "DLA Piper Italia Società tra Avvocati S.r.l.",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B54AA177FB",
+      "data": "2025-01-21",
+      "eur": 554.72
+     },
+     {
+      "cig": "B54AB985B2",
+      "data": "2025-01-21",
+      "eur": 554.73
+     },
+     {
+      "cig": "B54AD554EC",
+      "data": "2025-01-21",
+      "eur": 673.11
+     },
+     {
+      "cig": "B54ADC4087",
+      "data": "2025-01-21",
+      "eur": 554.73
+     },
+     {
+      "cig": "B54AE44A25",
+      "data": "2025-01-21",
+      "eur": 1802.72
+     },
+     {
+      "cig": "B54AE6FDA0",
+      "data": "2025-01-21",
+      "eur": 1436.64
+     },
+     {
+      "cig": "B54AEF0816",
+      "data": "2025-01-21",
+      "eur": 563.26
+     },
+     {
+      "cig": "B54AF1BB91",
+      "data": "2025-01-21",
+      "eur": 554.72
+     },
+     {
+      "cig": "B54AF253D4",
+      "data": "2025-01-21",
+      "eur": 653.02
+     },
+     {
+      "cig": "B56479A598",
+      "data": "2025-01-28",
+      "eur": 59256.7
+     },
+     {
+      "cig": "B6D2752059",
+      "data": "2025-05-12",
+      "eur": 11024.0
+     },
+     {
+      "cig": "B89A6BDEE3",
+      "data": "2025-10-10",
+      "eur": 130096.0
+     }
+    ]
+   },
+   {
+    "cf": "80199230584",
+    "societa": "Cassa Depositi e Prestiti",
+    "cfFornitore": "17410831006",
+    "fornitore": "Quorum Law & Tax Studio Legale e Tributario Associato",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B328D13198",
+      "data": "2024-10-11",
+      "eur": 25655.52
+     },
+     {
+      "cig": "B5A99F109D",
+      "data": "2025-02-18",
+      "eur": 26000.0
+     },
+     {
+      "cig": "B73AA73278",
+      "data": "2025-07-09",
+      "eur": 104000.0
+     },
+     {
+      "cig": "B7CCAEE263",
+      "data": "2025-10-01",
+      "eur": 46800.0
+     }
+    ]
+   },
+   {
+    "cf": "80010900431",
+    "societa": "Cosmari S.r.l.",
+    "cfFornitore": "01645450436",
+    "fornitore": "Studio Legale 4 Lex",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B055574063",
+      "data": "2024-02-09",
+      "eur": 11960.0
+     },
+     {
+      "cig": "B055748297",
+      "data": "2024-02-09",
+      "eur": 6000.0
+     },
+     {
+      "cig": "B08F4EF1F2",
+      "data": "2024-02-27",
+      "eur": 5980.0
+     },
+     {
+      "cig": "B0CC688F24",
+      "data": "2024-03-13",
+      "eur": 5000.0
+     },
+     {
+      "cig": "B0D908706D",
+      "data": "2024-03-15",
+      "eur": 7931.87
+     },
+     {
+      "cig": "B1414D9E3A",
+      "data": "2024-04-16",
+      "eur": 14950.0
+     },
+     {
+      "cig": "B1CDBB69D0",
+      "data": "2024-05-24",
+      "eur": 6771.52
+     },
+     {
+      "cig": "B267C4E2AE",
+      "data": "2024-07-10",
+      "eur": 6532.55
+     },
+     {
+      "cig": "B2A144C647",
+      "data": "2024-07-30",
+      "eur": 8422.23
+     },
+     {
+      "cig": "B3449A4FBC",
+      "data": "2024-10-03",
+      "eur": 9560.82
+     },
+     {
+      "cig": "B3E7BDD5DC",
+      "data": "2024-10-22",
+      "eur": 23920.0
+     },
+     {
+      "cig": "B4EDE3A22C",
+      "data": "2024-12-20",
+      "eur": 20332.0
+     },
+     {
+      "cig": "B56984140A",
+      "data": "2025-01-30",
+      "eur": 10400.0
+     },
+     {
+      "cig": "B569973090",
+      "data": "2025-01-30",
+      "eur": 5217.39
+     },
+     {
+      "cig": "B641A0A868",
+      "data": "2025-03-31",
+      "eur": 15641.3
+     },
+     {
+      "cig": "B679706267",
+      "data": "2025-04-14",
+      "eur": 12031.76
+     },
+     {
+      "cig": "B966ADBE68",
+      "data": "2025-12-04",
+      "eur": 5493.18
+     },
+     {
+      "cig": "B9CA87D6F1",
+      "data": "2025-12-24",
+      "eur": 23920.0
+     }
+    ]
+   },
+   {
+    "cf": "13226890153",
+    "societa": "Milano Ristorazione S.p.A.",
+    "cfFornitore": "06264920965",
+    "fornitore": "Martinez & Partners Studio Legale Associato",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B40E68D479",
+      "data": "2024-10-31",
+      "eur": 135000.0
+     },
+     {
+      "cig": "B554FA0298",
+      "data": "2025-01-24",
+      "eur": 25000.0
+     },
+     {
+      "cig": "B6C779F280",
+      "data": "2025-05-09",
+      "eur": 20000.0
+     },
+     {
+      "cig": "B83F19996B",
+      "data": "2025-09-16",
+      "eur": 5000.0
+     },
+     {
+      "cig": "B83F48B7A4",
+      "data": "2025-09-16",
+      "eur": 5000.0
+     }
+    ]
+   },
+   {
+    "cf": "80199230584",
+    "societa": "Cassa Depositi e Prestiti",
+    "cfFornitore": "13454210157",
+    "fornitore": "Accenture S.p.A.",
+    "legale": false,
+    "contratti": [
+     {
+      "cig": "B30FCF94FB",
+      "data": "2024-10-14",
+      "eur": 139000.0
+     },
+     {
+      "cig": "B909DD210A",
+      "data": "2025-11-14",
+      "eur": 37000.0
+     },
+     {
+      "cig": "B9C43B18CE",
+      "data": "2025-12-30",
+      "eur": 8190.0
+     }
+    ]
+   },
+   {
+    "cf": "80199230584",
+    "societa": "Cassa Depositi e Prestiti",
+    "cfFornitore": "11665061005",
+    "fornitore": "Studio Legale Zoppini e Associati",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B01002B725",
+      "data": "2024-01-22",
+      "eur": 26000.0
+     },
+     {
+      "cig": "B274A20BD5",
+      "data": "2024-07-16",
+      "eur": 16048.0
+     },
+     {
+      "cig": "B43292A118",
+      "data": "2024-12-31",
+      "eur": 48408.0
+     },
+     {
+      "cig": "B599524862",
+      "data": "2025-02-18",
+      "eur": 20800.0
+     },
+     {
+      "cig": "B7B981C02E",
+      "data": "2025-07-23",
+      "eur": 31200.0
+     },
+     {
+      "cig": "B84D74A58B",
+      "data": "2025-10-01",
+      "eur": 41600.0
+     }
+    ]
+   },
+   {
+    "cf": "80199230584",
+    "societa": "Cassa Depositi e Prestiti",
+    "cfFornitore": "04063930962",
+    "fornitore": "Grimaldi Studio Legale",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B0F1982CA2",
+      "data": "2024-05-07",
+      "eur": 12840.0
+     },
+     {
+      "cig": "B34F21A473",
+      "data": "2024-10-11",
+      "eur": 135200.0
+     },
+     {
+      "cig": "B45BDFA2F1",
+      "data": "2024-11-21",
+      "eur": 35000.0
+     }
+    ]
+   },
+   {
+    "cf": "07207761003",
+    "societa": "Sport e Salute S.p.A.",
+    "cfFornitore": "04662680158",
+    "fornitore": "KPMG Advisory S.p.A.",
+    "legale": false,
+    "contratti": [
+     {
+      "cig": "B0908F9B58",
+      "data": "2024-02-27",
+      "eur": 99720.0
+     },
+     {
+      "cig": "B14D14E346",
+      "data": "2024-06-13",
+      "eur": 25000.0
+     },
+     {
+      "cig": "B1E0378AFB",
+      "data": "2024-06-14",
+      "eur": 25000.0
+     },
+     {
+      "cig": "B25B9C48C3",
+      "data": "2024-07-08",
+      "eur": 30000.0
+     }
+    ]
+   },
+   {
+    "cf": "02525300063",
+    "societa": "AMAG Reti Idriche S.p.A.",
+    "cfFornitore": "10634750011",
+    "fornitore": "Rostagno e Avvocati Studio Legale Società tra Avvocati",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B2AED54FD4",
+      "data": "2024-08-02",
+      "eur": 43096.5
+     },
+     {
+      "cig": "B51945D406",
+      "data": "2025-01-08",
+      "eur": 35938.6
+     },
+     {
+      "cig": "B51C22F3ED",
+      "data": "2025-01-09",
+      "eur": 19452.24
+     },
+     {
+      "cig": "B65E662BA6",
+      "data": "2025-04-07",
+      "eur": 35000.0
+     },
+     {
+      "cig": "B694F31F57",
+      "data": "2025-04-23",
+      "eur": 35000.0
+     }
+    ]
+   },
+   {
+    "cf": "05754381001",
+    "societa": "GSE",
+    "cfFornitore": "17410831006",
+    "fornitore": "Quorum Law & Tax Studio Legale e Tributario Associato",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B2598E587C",
+      "data": "2024-07-05",
+      "eur": 5980.0
+     },
+     {
+      "cig": "B2B7CDE39A",
+      "data": "2024-08-07",
+      "eur": 17940.0
+     },
+     {
+      "cig": "B2B83B5891",
+      "data": "2024-08-07",
+      "eur": 5681.0
+     },
+     {
+      "cig": "B447F4D82A",
+      "data": "2024-11-15",
+      "eur": 7774.0
+     },
+     {
+      "cig": "B4C2301DDC",
+      "data": "2024-12-12",
+      "eur": 6578.0
+     },
+     {
+      "cig": "B5886BA14A",
+      "data": "2025-02-07",
+      "eur": 9448.4
+     },
+     {
+      "cig": "B694B4C899",
+      "data": "2025-04-23",
+      "eur": 21528.0
+     },
+     {
+      "cig": "B801AB2B8C",
+      "data": "2025-08-22",
+      "eur": 16744.0
+     },
+     {
+      "cig": "B9343A3B16",
+      "data": "2025-11-21",
+      "eur": 29660.8
+     },
+     {
+      "cig": "B97CB17AB3",
+      "data": "2025-12-10",
+      "eur": 8013.2
+     },
+     {
+      "cig": "B9814B3943",
+      "data": "2025-12-11",
+      "eur": 9568.0
+     },
+     {
+      "cig": "B98189D425",
+      "data": "2025-12-11",
+      "eur": 9687.6
+     },
+     {
+      "cig": "B994FA1CA3",
+      "data": "2025-12-15",
+      "eur": 17940.0
+     }
+    ]
+   },
+   {
+    "cf": "01741410490",
+    "societa": "Scapigliato S.r.l.",
+    "cfFornitore": "12504821005",
+    "fornitore": "Openeconomics S.r.l.",
+    "legale": false,
+    "contratti": [
+     {
+      "cig": "B12DE8789F",
+      "data": "2024-04-10",
+      "eur": 40000.0
+     },
+     {
+      "cig": "B483A3C16C",
+      "data": "2024-11-28",
+      "eur": 80000.0
+     },
+     {
+      "cig": "B5E6859B9A",
+      "data": "2025-03-04",
+      "eur": 45000.0
+     }
+    ]
+   },
+   {
+    "cf": "01556040093",
+    "societa": "TPL Linea S.r.l.",
+    "cfFornitore": "05505910280",
+    "fornitore": "Resolve S.r.l. SB",
+    "legale": false,
+    "contratti": [
+     {
+      "cig": "B3F0E0A6A5",
+      "data": "2024-10-23",
+      "eur": 16000.0
+     },
+     {
+      "cig": "B4A4D449F3",
+      "data": "2024-12-06",
+      "eur": 117880.0
+     },
+     {
+      "cig": "B7BB067C3F",
+      "data": "2025-07-23",
+      "eur": 30000.0
+     }
+    ]
+   },
+   {
+    "cf": "01310930324",
+    "societa": "Società Autostrade Alto Adriatico S.p.A.",
+    "cfFornitore": "12979880155",
+    "fornitore": "PricewaterhouseCoopers (PwC)",
+    "legale": false,
+    "contratti": [
+     {
+      "cig": "B29BDCA2D3",
+      "data": "2024-07-29",
+      "eur": 20000.0
+     },
+     {
+      "cig": "B305DB8955",
+      "data": "2024-09-13",
+      "eur": 121500.0
+     },
+     {
+      "cig": "B34E8D2BB4",
+      "data": "2024-10-07",
+      "eur": 11250.0
+     }
+    ]
+   },
+   {
+    "cf": "11638811007",
+    "societa": "Cinecittà S.p.A.",
+    "cfFornitore": "07469111004",
+    "fornitore": "Management Movie Consulting LTD S.r.l.- Abbr.- M.M.C. LTD S.r.l.",
+    "legale": false,
+    "contratti": [
+     {
+      "cig": "B0018CC82D",
+      "data": "2024-01-11",
+      "eur": 32000.0
+     },
+     {
+      "cig": "B2185777BD",
+      "data": "2024-08-29",
+      "eur": 36000.0
+     },
+     {
+      "cig": "B5322D2536",
+      "data": "2025-02-04",
+      "eur": 38000.0
+     },
+     {
+      "cig": "B7671010C0",
+      "data": "2025-11-05",
+      "eur": 38000.0
+     },
+     {
+      "cig": "B91F8D5DFC",
+      "data": "2025-11-18",
+      "eur": 5500.0
+     }
+    ]
+   },
+   {
+    "cf": "00415280072",
+    "societa": "Finaosta",
+    "cfFornitore": "01513210151",
+    "fornitore": "Unione Fiduciaria S.p.A. Società Fiduciaria e di Servizi delle Banche Popolari Italiane",
+    "legale": false,
+    "contratti": [
+     {
+      "cig": "B2EDD30614",
+      "data": "2024-09-05",
+      "eur": 6500.0
+     },
+     {
+      "cig": "B742A43BDB",
+      "data": "2025-06-16",
+      "eur": 12000.0
+     },
+     {
+      "cig": "B7F261B406",
+      "data": "2025-08-11",
+      "eur": 130000.0
+     }
+    ]
+   },
+   {
+    "cf": "03829590276",
+    "societa": "CAV - Concessioni Autostradali Venete",
+    "cfFornitore": "09730271005",
+    "fornitore": "Legance - Avvocati Associati",
+    "legale": true,
+    "contratti": [
+     {
+      "cig": "B552D4ACD8",
+      "data": "2025-01-24",
+      "eur": 48180.0
+     },
+     {
+      "cig": "B620899FBA",
+      "data": "2025-03-21",
+      "eur": 55000.0
+     },
+     {
+      "cig": "B8AEBD33DE",
+      "data": "2025-11-07",
+      "eur": 9508.0
+     },
+     {
+      "cig": "B93741DC24",
+      "data": "2025-11-21",
+      "eur": 14928.0
+     },
+     {
+      "cig": "B9C3765300",
+      "data": "2025-12-23",
+      "eur": 16072.0
+     }
+    ]
+   },
+   {
+    "cf": "01777750686",
+    "societa": "Pescara Energia S.p.A.",
+    "cfFornitore": "11435461006",
+    "fornitore": "17VENTIDUE S.r.l.",
+    "legale": false,
+    "contratti": [
+     {
+      "cig": "B9929DF403",
+      "data": "2025-12-15",
+      "eur": 140.0
+     },
+     {
+      "cig": "B9C0AABA27",
+      "data": "2025-12-23",
+      "eur": 140.0
+     },
+     {
+      "cig": "B9C846C3A2",
+      "data": "2025-12-24",
+      "eur": 139999.0
+     }
+    ]
+   }
+  ]
+ },
+ "perdite": {
+  "anniInPerdita": [
+   {
+    "anni": 0,
+    "n": 1705
+   },
+   {
+    "anni": 1,
+    "n": 513
+   },
+   {
+    "anni": 2,
+    "n": 257
+   },
+   {
+    "anni": 3,
+    "n": 162
+   },
+   {
+    "anni": 4,
+    "n": 106
+   },
+   {
+    "anni": 5,
+    "n": 90
+   }
+  ],
+  "n": 196,
+  "perditeLordeEur": 925479194,
+  "nettoEur": -853643619,
+  "prime": [
+   {
+    "cf": "02508160989",
+    "nome": "BreBeMi (Società di Progetto)",
+    "regione": "Lombardia",
+    "stato": "Attiva",
+    "controllo": false,
+    "lordeEur": 320352435,
+    "risultati": [
+     -49133190,
+     -95758771,
+     -66078240,
+     -40013526,
+     -69368708
+    ]
+   },
+   {
+    "cf": "09995550960",
+    "nome": "Irideos S.p.A.",
+    "regione": "Lombardia",
+    "stato": "Attiva",
+    "controllo": false,
+    "lordeEur": 88819867,
+    "risultati": [
+     -9921400,
+     -6422513,
+     -12918944,
+     -35452085,
+     -24104925
+    ]
+   },
+   {
+    "cf": "08555280018",
+    "nome": "GTT Torino",
+    "regione": "Piemonte",
+    "stato": "Attiva",
+    "controllo": true,
+    "lordeEur": 78041002,
+    "risultati": [
+     -16815787,
+     -19775697,
+     -35909402,
+     -5540116,
+     6149089
+    ]
+   },
+   {
+    "cf": "01349420529",
+    "nome": "Sei Toscana",
+    "regione": "Toscana",
+    "stato": "Attiva",
+    "controllo": true,
+    "lordeEur": 31590711,
+    "risultati": [
+     -10683272,
+     -7947227,
+     -7974889,
+     -4985323,
+     1374098
+    ]
+   },
+   {
+    "cf": "03944860265",
+    "nome": "H-Farm S.p.A.",
+    "regione": "Veneto",
+    "stato": "Attiva",
+    "controllo": false,
+    "lordeEur": 25026298,
+    "risultati": [
+     -6508028,
+     -14103258,
+     -2099496,
+     24807096,
+     -2315516
+    ]
+   },
+   {
+    "cf": "08558150150",
+    "nome": "Autostrada Pedemontana Lombarda S.p.A.",
+    "regione": "Lombardia",
+    "stato": "Attiva",
+    "controllo": true,
+    "lordeEur": 24491610,
+    "risultati": [
+     3662804,
+     -4702380,
+     -1954079,
+     -5898796,
+     -11936355
+    ]
+   },
+   {
+    "cf": "00823190152",
+    "nome": "Mercitalia Intermodal S.p.A.",
+    "regione": "Lombardia",
+    "stato": "Attiva",
+    "controllo": false,
+    "lordeEur": 20811858,
+    "risultati": [
+     -2766068,
+     -2766000,
+     -3167599,
+     -4079015,
+     -8033176
+    ]
+   },
+   {
+    "cf": "00901100347",
+    "nome": "SO.GE.A.P. Aeroporto di Parma",
+    "regione": "Emilia-Romagna",
+    "stato": "Attiva",
+    "controllo": false,
+    "lordeEur": 18597052,
+    "risultati": [
+     -3248872,
+     -2821226,
+     -4187317,
+     -3208212,
+     -5131425
+    ]
+   },
+   {
+    "cf": "00114590193",
+    "nome": "S.p.A. Autostrade Centro Padane",
+    "regione": "Lombardia",
+    "stato": "Attiva",
+    "controllo": true,
+    "lordeEur": 18453816,
+    "risultati": [
+     8302,
+     -8180117,
+     -604801,
+     -8983996,
+     -684902
+    ]
+   },
+   {
+    "cf": "01613650819",
+    "nome": "Airgest S.p.A.",
+    "regione": "Sicilia",
+    "stato": "Attiva",
+    "controllo": true,
+    "lordeEur": 15139201,
+    "risultati": [
+     -4294788,
+     -4577336,
+     -3932746,
+     -2334331,
+     505306
+    ]
+   },
+   {
+    "cf": "01328110380",
+    "nome": "Soelia S.p.A.",
+    "regione": "Emilia-Romagna",
+    "stato": "Attiva",
+    "controllo": true,
+    "lordeEur": 14705821,
+    "risultati": [
+     -1007017,
+     -5444296,
+     583145,
+     -6009929,
+     -2244579
+    ]
+   },
+   {
+    "cf": "04681091007",
+    "nome": "Sogesid S.p.A.",
+    "regione": "Lazio",
+    "stato": "Attiva",
+    "controllo": true,
+    "lordeEur": 13148067,
+    "risultati": [
+     12985,
+     -7731974,
+     -2268457,
+     -2175508,
+     -972128
+    ]
+   },
+   {
+    "cf": "01449520426",
+    "nome": "Aseco S.p.A.",
+    "regione": "Puglia",
+    "stato": "Attiva",
+    "controllo": true,
+    "lordeEur": 11135255,
+    "risultati": [
+     -2381685,
+     -2748762,
+     -1140734,
+     -1178459,
+     -3685615
+    ]
+   },
+   {
+    "cf": "00456650928",
+    "nome": "Carbosulcis S.p.A.",
+    "regione": "Sardegna",
+    "stato": "Attiva",
+    "controllo": true,
+    "lordeEur": 9940592,
+    "risultati": [
+     -1271348,
+     -1389741,
+     -2740008,
+     -1710688,
+     -2828807
+    ]
+   },
+   {
+    "cf": "01082070911",
+    "nome": "Tossilo Tecnoservice S.p.A.",
+    "regione": "Sardegna",
+    "stato": "Attiva",
+    "controllo": true,
+    "lordeEur": 9560801,
+    "risultati": [
+     -893648,
+     -895343,
+     -2218743,
+     -2630727,
+     -2922340
+    ]
+   },
+   {
+    "cf": "00390120426",
+    "nome": "Ancona International Airport S.p.A.",
+    "regione": "Marche",
+    "stato": "Attiva",
+    "controllo": false,
+    "lordeEur": 9305012,
+    "risultati": [
+     12402507,
+     -2286066,
+     -3235244,
+     -2024779,
+     -1758923
+    ]
+   },
+   {
+    "cf": "01751030501",
+    "nome": "Geofor Patrimonio S.r.l.",
+    "regione": "Toscana",
+    "stato": "Attiva",
+    "controllo": true,
+    "lordeEur": 8200082,
+    "risultati": [
+     -7877841,
+     174039,
+     -20281,
+     -177761,
+     -124199
+    ]
+   },
+   {
+    "cf": "03599070400",
+    "nome": "Rimini Congressi S.r.l.",
+    "regione": "Emilia-Romagna",
+    "stato": "Attiva",
+    "controllo": false,
+    "lordeEur": 8075467,
+    "risultati": [
+     361083,
+     -2427124,
+     -1639812,
+     -1666840,
+     -2341691
+    ]
+   },
+   {
+    "cf": "00136820875",
+    "nome": "Istituto Immobiliare di Catania S.p.A.",
+    "regione": "Sicilia",
+    "stato": "Attiva",
+    "controllo": false,
+    "lordeEur": 7934784,
+    "risultati": [
+     -4366060,
+     -504964,
+     -588572,
+     -424402,
+     -2050786
+    ]
+   },
+   {
+    "cf": "04516580273",
+    "nome": "Smact S.c.p.A.",
+    "regione": "Veneto",
+    "stato": "Attiva",
+    "controllo": true,
+    "lordeEur": 7911930,
+    "risultati": [
+     -196971,
+     -1305790,
+     -2236741,
+     -4172428,
+     23873
+    ]
+   }
+  ],
+  "regioni": [
+   {
+    "nome": "Abruzzo",
+    "osservate": 91,
+    "ricorrenti": 9
+   },
+   {
+    "nome": "Basilicata",
+    "osservate": 17,
+    "ricorrenti": 0
+   },
+   {
+    "nome": "Calabria",
+    "osservate": 55,
+    "ricorrenti": 5
+   },
+   {
+    "nome": "Campania",
+    "osservate": 148,
+    "ricorrenti": 8
+   },
+   {
+    "nome": "Emilia-Romagna",
+    "osservate": 227,
+    "ricorrenti": 16
+   },
+   {
+    "nome": "Friuli-Venezia Giulia",
+    "osservate": 98,
+    "ricorrenti": 3
+   },
+   {
+    "nome": "Lazio",
+    "osservate": 216,
+    "ricorrenti": 18
+   },
+   {
+    "nome": "Liguria",
+    "osservate": 83,
+    "ricorrenti": 0
+   },
+   {
+    "nome": "Lombardia",
+    "osservate": 408,
+    "ricorrenti": 26
+   },
+   {
+    "nome": "Marche",
+    "osservate": 136,
+    "ricorrenti": 11
+   },
+   {
+    "nome": "Molise",
+    "osservate": 11,
+    "ricorrenti": 3
+   },
+   {
+    "nome": "Piemonte",
+    "osservate": 189,
+    "ricorrenti": 9
+   },
+   {
+    "nome": "Puglia",
+    "osservate": 139,
+    "ricorrenti": 18
+   },
+   {
+    "nome": "Sardegna",
+    "osservate": 66,
+    "ricorrenti": 5
+   },
+   {
+    "nome": "Sicilia",
+    "osservate": 96,
+    "ricorrenti": 8
+   },
+   {
+    "nome": "Toscana",
+    "osservate": 237,
+    "ricorrenti": 15
+   },
+   {
+    "nome": "Trentino-Alto Adige",
+    "osservate": 297,
+    "ricorrenti": 18
+   },
+   {
+    "nome": "Umbria",
+    "osservate": 59,
+    "ricorrenti": 4
+   },
+   {
+    "nome": "Valle d'Aosta",
+    "osservate": 51,
+    "ricorrenti": 3
+   },
+   {
+    "nome": "Veneto",
+    "osservate": 209,
+    "ricorrenti": 17
+   }
+  ],
+  "consulenze": {
+   "n": 282,
+   "eur": 15041441
+  }
+ },
+ "crediti": [
+  {
+   "cf": "02934390929",
+   "nome": "Abbanoa S.p.A.",
+   "anno": 2024,
+   "eur": 518618914,
+   "nota": "Fondo svalutazione crediti verso clienti pari a 518.618.914 € al 31/12/2024 (in crescita dai 473.579.772 € del 2023; p. 34) — oltre mezzo miliardo di crediti idrici svalutati."
+  },
+  {
+   "cf": "07679350632",
+   "nome": "ABC Napoli",
+   "anno": 2023,
+   "eur": 303500000,
+   "nota": "Fondo svalutazione crediti verso clienti pari a 303.500 mila € su 495.735 mila € di crediti lordi (61,2% svalutato; p. 26), oltre a 1.925 mila € di fondo svalutazione sui crediti verso il Comune di Napoli (75.518 mila € lordi -> 73.593 mila € netti; p. 27)."
+  },
+  {
+   "cf": "06341981006",
+   "nome": "ATAC Roma",
+   "anno": 2024,
+   "eur": 164815557,
+   "nota": "Fondo svalutazione crediti verso la sola controllante Roma Capitale pari a 164.815.557 € (era 174.060.428 € al 31/12/2023), oltre a 5.303.610 € su società sotto comune controllo e 4.736.280 € verso lo Stato."
+  },
+  {
+   "cf": "07937540016",
+   "nome": "SMAT Torino",
+   "anno": 2025,
+   "eur": 48850196,
+   "nota": "Fondo svalutazione crediti pari a 48.850.196 € al 31/12/2025, in forte calo rispetto agli 84.963.476 € del 2024 (p. 195)."
+  },
+  {
+   "cf": "03818890109",
+   "nome": "AMIU Genova",
+   "anno": 2024,
+   "eur": 15604700,
+   "nota": "Fondo svalutazione crediti al 31/12/2024 pari a 15.604.700 € (era 17.808.241 € nel 2023; p. 72), con rilascio di 2,20 mln € nel 2024."
+  },
+  {
+   "cf": "08555280018",
+   "nome": "GTT Torino",
+   "anno": 2025,
+   "eur": 5831000,
+   "nota": "Fondo svalutazione crediti pari a 5.831 mila € al 31/12/2025 (5.951 mila € nel 2024; p. 86), oltre a 886 mila € su altra classe di crediti (p. 83)."
+  },
+  {
+   "cf": "03096680271",
+   "nome": "AVM Venezia",
+   "anno": 2024,
+   "eur": 3281523,
+   "nota": "Fondo svalutazione crediti commerciali pari a 3.281.523 € al 31/12/2024 (2.575.456 € nel 2023; p. 213), più 3.382.444 € su altri crediti (p. 214)."
+  },
+  {
+   "cf": "06010490727",
+   "nome": "Azienda Mobilità e Trasporti Bari S.p.A.",
+   "anno": 2023,
+   "eur": 55576,
+   "nota": "Fondo svalutazione crediti pari a 55.576 € al 31/12/2023 (70.000 € nel 2022; p. 56)."
+  }
+ ],
+ "contenzioso": [
+  {
+   "cf": "06341981006",
+   "nome": "ATAC Roma",
+   "anno": 2024,
+   "tipo": "fondo_contenzioso",
+   "voce": "Fondo contenzioso personale",
+   "eur": 11788308,
+   "pagina": 161
+  },
+  {
+   "cf": "06341981006",
+   "nome": "ATAC Roma",
+   "anno": 2024,
+   "tipo": "fondo_contenzioso",
+   "voce": "Fondo contenzioso patrimoniale",
+   "eur": 14689915,
+   "pagina": 161
+  },
+  {
+   "cf": "06341981006",
+   "nome": "ATAC Roma",
+   "anno": 2024,
+   "tipo": "fondo_contenzioso",
+   "voce": "Fondo spese legali",
+   "eur": 769378,
+   "pagina": 161
+  },
+  {
+   "cf": "06341981006",
+   "nome": "ATAC Roma",
+   "anno": 2024,
+   "tipo": "costo_consulenze",
+   "voce": "Consulenze e prestazioni professionali",
+   "eur": 8707268,
+   "pagina": 186
+  },
+  {
+   "cf": "06341981006",
+   "nome": "ATAC Roma",
+   "anno": 2024,
+   "tipo": "di_cui_consulenze",
+   "voce": "consulenze",
+   "eur": 438455,
+   "pagina": 186
+  },
+  {
+   "cf": "06341981006",
+   "nome": "ATAC Roma",
+   "anno": 2024,
+   "tipo": "costo_legale",
+   "voce": "Spese legali",
+   "eur": 707118,
+   "pagina": 186
+  },
+  {
+   "cf": "97230720159",
+   "nome": "ATM Milano",
+   "anno": 2025,
+   "tipo": "fondo_contenzioso",
+   "voce": "Fondo vertenze",
+   "eur": 76865000,
+   "pagina": 454
+  },
+  {
+   "cf": "03182161202",
+   "nome": "TPER S.p.A.",
+   "anno": 2025,
+   "tipo": "fondo_contenzioso",
+   "voce": "Fondo cause di lavoro",
+   "eur": 17887000,
+   "pagina": 281
+  },
+  {
+   "cf": "03182161202",
+   "nome": "TPER S.p.A.",
+   "anno": 2025,
+   "tipo": "costo_consulenze",
+   "voce": "Consulenze",
+   "eur": 3061000,
+   "pagina": 291
+  },
+  {
+   "cf": "03818890109",
+   "nome": "AMIU Genova",
+   "anno": 2024,
+   "tipo": "fondo_contenzioso",
+   "voce": "Fondo rischi contenziosi",
+   "eur": 1107300,
+   "pagina": 79
+  },
+  {
+   "cf": "03818890109",
+   "nome": "AMIU Genova",
+   "anno": 2024,
+   "tipo": "fondo_contenzioso",
+   "voce": "Contenzioso INPDAP",
+   "eur": 908291,
+   "pagina": 79
+  },
+  {
+   "cf": "03818890109",
+   "nome": "AMIU Genova",
+   "anno": 2024,
+   "tipo": "costo_legale",
+   "voce": "Spese Legali",
+   "eur": 280314,
+   "pagina": 90
+  },
+  {
+   "cf": "03783930104",
+   "nome": "Azienda Mobilità e Trasporti S.p.A.",
+   "anno": 2023,
+   "tipo": "costo_legale_e_consulenze",
+   "voce": "Spese legali e consulenze",
+   "eur": 497656,
+   "pagina": 45
+  },
+  {
+   "cf": "04855090488",
+   "nome": "Alia Servizi Ambientali S.p.A.",
+   "anno": 2024,
+   "tipo": "costo_legale",
+   "voce": "Spese legali e notarili",
+   "eur": 492865,
+   "pagina": 41
+  },
+  {
+   "cf": "02934390929",
+   "nome": "Abbanoa S.p.A.",
+   "anno": 2024,
+   "tipo": "fondo_contenzioso",
+   "voce": "Fondo Rischi Controversie Legali",
+   "eur": 38284678,
+   "pagina": 42
+  },
+  {
+   "cf": "02934390929",
+   "nome": "Abbanoa S.p.A.",
+   "anno": 2024,
+   "tipo": "fondo_contenzioso",
+   "voce": "F.Do Rischi Controv Personale",
+   "eur": 11812330,
+   "pagina": 42
+  },
+  {
+   "cf": "02934390929",
+   "nome": "Abbanoa S.p.A.",
+   "anno": 2024,
+   "tipo": "fondo_contenzioso",
+   "voce": "F.do rischi contenzioso commerciale",
+   "eur": 10243951,
+   "pagina": 42
+  },
+  {
+   "cf": "07679350632",
+   "nome": "ABC Napoli",
+   "anno": 2023,
+   "tipo": "fondo_contenzioso",
+   "voce": "Fondo contenzioso",
+   "eur": 23000000,
+   "pagina": 40
+  },
+  {
+   "cf": "07679350632",
+   "nome": "ABC Napoli",
+   "anno": 2023,
+   "tipo": "costo_legale_e_professionale",
+   "voce": "prestazioni legali e professionali",
+   "eur": 745000,
+   "pagina": 37
+  },
+  {
+   "cf": "03836450407",
+   "nome": "Start Romagna S.p.A.",
+   "anno": 2025,
+   "tipo": "fondo_contenzioso",
+   "voce": "Fondo rischi vertenze legali",
+   "eur": 3178598,
+   "pagina": 308
+  },
+  {
+   "cf": "03836450407",
+   "nome": "Start Romagna S.p.A.",
+   "anno": 2025,
+   "tipo": "costo_legale",
+   "voce": "Consulenze legali e notarili",
+   "eur": 588715,
+   "pagina": 318
+  },
+  {
+   "cf": "01807370224",
+   "nome": "Trentino Trasporti S.p.A.",
+   "anno": 2025,
+   "tipo": "costo_legale_e_professionale",
+   "voce": "Servizi professionali, legali e notarili",
+   "eur": 810239,
+   "pagina": 170
+  }
+ ],
+ "corteConti": [
+  {
+   "societa": "AMT S.p.A. Genova",
+   "ente": "Comune di Genova",
+   "sezione": "Liguria",
+   "delibera": "65/2026/PRSE",
+   "deposito": "2026-06-17",
+   "citazione": "situazione di crisi economico-finanziaria della società AMT spa, quale emerge, come descritto in parte motiva, dalla mancata approvazione del bilancio dell’esercizio 2024, dal ricorso alla procedura di composizione negoziata della crisi di impresa, nonché dalla prospettata esigenza di un intervento di soccorso finanziario da parte dei soci",
+   "permalink": "https://banchedati.corteconti.it/?docId=documentDetail/SRCLIG/65/2026/PRSE",
+   "cf": "03783930104"
+  },
+  {
+   "societa": "Giulianova Patrimonio S.r.l.",
+   "ente": "Comune di Giulianova",
+   "sezione": "Abruzzo",
+   "delibera": "5/2026/PRSE",
+   "deposito": "2026-02-02",
+   "citazione": "adottare misure finalizzate al ripristino dell’equilibrio economico-finanziario della società partecipata Giulianova Patrimonio s.r.l.",
+   "permalink": "https://banchedati.corteconti.it/?docId=documentDetail/SRCABR/5/2026/PRSE",
+   "cf": "01607380670"
+  },
+  {
+   "societa": "Giulianova Patrimonio S.r.l.",
+   "ente": "Comune di Giulianova",
+   "sezione": "Abruzzo",
+   "delibera": "8/2022/PRSE",
+   "deposito": "2022-01-21",
+   "citazione": "alla verifica dei principi di divieto di soccorso finanziario in relazione alle attività deliberate per la partecipata Giulianova Patrimonio s.u.r.l.",
+   "permalink": "https://banchedati.corteconti.it/?docId=documentDetail/SRCABR/8/2022/PRSE",
+   "cf": "01607380670"
+  },
+  {
+   "societa": "Cogesa S.p.A.",
+   "ente": "Comune di Corfinio",
+   "sezione": "Abruzzo",
+   "delibera": "173/2026/PRSE",
+   "deposito": "2026-11-25",
+   "citazione": "alla Procura presso la Sezione regionale giurisdizionale per l’Abruzzo per i profili connessi all’addebito degli interessi moratori da parte della società Cogesa s.p.a.",
+   "permalink": "https://banchedati.corteconti.it/?docId=documentDetail/SRCABR/173/2026/PRSE",
+   "cf": "92007760660"
+  },
+  {
+   "societa": "Cogesa S.p.A.",
+   "ente": "Comune di Sulmona",
+   "sezione": "Abruzzo",
+   "delibera": "63/2026/PRSE",
+   "deposito": "2026-05-06",
+   "citazione": "a verificare l’effettiva realizzabilità degli interventi di razionalizzazione deliberati con riferimento alla società Cogesa s.p.a.",
+   "permalink": "https://banchedati.corteconti.it/?docId=documentDetail/SRCABR/63/2026/PRSE",
+   "cf": "92007760660"
+  },
+  {
+   "societa": "Cogesa S.p.A.",
+   "ente": "Comune di Sulmona",
+   "sezione": "Abruzzo",
+   "delibera": "108/2022/PRSP",
+   "deposito": "2022-05-13",
+   "citazione": "mancata adozione di provvedimenti conseguenti a quanto statuito da questa Sezione con la deliberazione n. 183/2021/VSG, in riferimento al mancato od anche al non corretto esercizio dei poteri spettanti al Comune in qualità di socio della Cogesa s.p.a.",
+   "permalink": "https://banchedati.corteconti.it/?docId=documentDetail/SRCABR/108/2022/PRSP",
+   "cf": "92007760660"
+  },
+  {
+   "societa": "Gran Sasso Acqua S.p.A.",
+   "ente": "Comune di Molina Aterno",
+   "sezione": "Abruzzo",
+   "delibera": "240/2022/PRSE",
+   "deposito": "2022-10-21",
+   "citazione": "ad adottare azioni finalizzate a sollecitare la conclusione della procedura di dismissione della quota di partecipazione in Gran Sasso Acqua s.p.a.",
+   "permalink": "https://banchedati.corteconti.it/?docId=documentDetail/SRCABR/240/2022/PRSE",
+   "cf": "00083520668"
+  }
+ ],
+ "bilanci": [
+  {
+   "nome": "ATAC Roma",
+   "titolo": "Bilancio 2024 con Nota Integrativa / Note esplicative (Bilancio di esercizio (OIC))",
+   "url": "https://www.atac.roma.it/docs/default-source/media-kit-document/bilancio-atac-al-31-12-2024.pdf",
+   "id": "atac_roma_2024",
+   "cf": "06341981006"
+  },
+  {
+   "nome": "ATM Milano",
+   "titolo": "Bilancio 2025 con Nota Integrativa / Note esplicative (Bilancio consolidato Gruppo ATM (IFRS))",
+   "url": "https://www.atm.it/it/IlGruppo/Financial_information/Documents/Relazione%20Annuale%20Integrata%20Gruppo%20ATM%2012_2025.pdf",
+   "id": "atm_milano_2025",
+   "cf": "97230720159"
+  },
+  {
+   "nome": "GTT Torino",
+   "titolo": "Bilancio 2025 con Nota Integrativa / Note esplicative (Bilancio di esercizio (OIC))",
+   "url": "https://www.gtt.to.it/cms/risorse/gtt_bilancio_2025.pdf",
+   "id": "gtt_torino_2025",
+   "cf": "08555280018"
+  },
+  {
+   "nome": "TPER S.p.A.",
+   "titolo": "Bilancio 2025 con Nota Integrativa / Note esplicative (Bilancio consolidato (IFRS; utile d'esercizio capogruppo 12.198.729 €))",
+   "url": "https://www.tper.it/sites/default/files/Tper2025.pdf",
+   "id": "tper_bologna_2025",
+   "cf": "03182161202"
+  },
+  {
+   "nome": "AMIU Genova",
+   "titolo": "Bilancio 2024 con Nota Integrativa / Note esplicative (Bilancio di esercizio (OIC))",
+   "url": "https://dati.cittametropolitana.genova.it/sites/default/files/bilancio/Bilancio%20AMIU%202024.pdf",
+   "id": "amiu_genova_2024",
+   "cf": "03818890109"
+  },
+  {
+   "nome": "Azienda Mobilità e Trasporti S.p.A.",
+   "titolo": "Bilancio 2023 con Nota Integrativa / Note esplicative (Bilancio di esercizio civilistico (OIC))",
+   "url": "https://www.amt.genova.it/amt/wp-content/uploads/2024/10/BILANCIO-DI-ESERCIZIO-CIVILISTICO-2023.pdf",
+   "id": "amt_genova_2023",
+   "cf": "03783930104"
+  },
+  {
+   "nome": "AVM Venezia",
+   "titolo": "Bilancio 2024 con Nota Integrativa / Note esplicative (Bilancio di esercizio (OIC))",
+   "url": "https://www.comune.venezia.it/sites/comune.venezia.it/files/immagini/Partecipate/AVM%20BILANCIO%202024.pdf",
+   "id": "avm_venezia_2024",
+   "cf": "03096680271"
+  },
+  {
+   "nome": "Alia Servizi Ambientali S.p.A.",
+   "titolo": "Bilancio 2024 con Nota Integrativa / Note esplicative (Bilancio di esercizio (IFRS))",
+   "url": "https://edge.sitecorecloud.io/aliaservizi0f22-alia0d9f-stage04b2-b8d2/media/files/chi-siamo/investor-relations/2024/alia_bilancio-di-esercizio_311224_con-opinion.pdf",
+   "id": "alia_toscana_2024",
+   "cf": "04855090488"
+  },
+  {
+   "nome": "Abbanoa S.p.A.",
+   "titolo": "Bilancio 2024 con Nota Integrativa / Note esplicative (Bilancio di esercizio (OIC))",
+   "url": "https://www.abbanoa.it/ocmultibinary/download/4814/109667/1/d2b1bc34b198a561a041991ccecbbcdf.pdf/file/Bilancio%2BAbbanoa%2Bal%2B31-12-2024.pdf",
+   "id": "abbanoa_sardegna_2024",
+   "cf": "02934390929"
+  },
+  {
+   "nome": "Azienda Mobilità e Trasporti Bari S.p.A.",
+   "titolo": "Bilancio 2023 con Nota Integrativa / Note esplicative (Bilancio di esercizio (OIC))",
+   "url": "https://www.amtabservizio.it/trasparenza/bilancio_2023.pdf",
+   "id": "amtab_bari_2023",
+   "cf": "06010490727"
+  },
+  {
+   "nome": "SMAT Torino",
+   "titolo": "Bilancio 2025 con Nota Integrativa / Note esplicative (Bilancio consolidato (IFRS))",
+   "url": "https://www.smatorino.it/wp-content/uploads/2026/07/BILANCIO-SMAT-31-12-2025.pdf",
+   "id": "smat_torino_2025",
+   "cf": "07937540016"
+  },
+  {
+   "nome": "Azienda Trasporti per l'Area Metropolitana S.p.A.",
+   "titolo": "Bilancio 2024 con Nota Integrativa / Note esplicative (Bilancio di esercizio (OIC))",
+   "url": "http://www.atam.rc.it/html/trasparenza/pdf/BILANCIO-2024.pdf",
+   "id": "atam_reggio_calabria_2024",
+   "cf": "80002070805"
+  },
+  {
+   "nome": "ABC Napoli",
+   "titolo": "Bilancio 2023 con Nota Integrativa / Note esplicative (Bilancio di esercizio (OIC; Nota Integrativa redatta in migliaia di euro))",
+   "url": "https://www.abc.napoli.it/allegato/AT/documenti/dc4bc-bilancio-2023.pdf",
+   "id": "abc_napoli_2023",
+   "cf": "07679350632"
+  },
+  {
+   "nome": "Start Romagna S.p.A.",
+   "titolo": "Bilancio 2025 con Nota Integrativa / Note esplicative (Bilancio di esercizio (OIC))",
+   "url": "https://www.startromagna.it/wp-content/uploads/2026/08/Start-Romagna-Bilancio-2025-mod.pdf",
+   "id": "start_romagna_2025",
+   "cf": "03836450407"
+  },
+  {
+   "nome": "Trentino Trasporti S.p.A.",
+   "titolo": "Bilancio 2025 con Nota Integrativa / Note esplicative (Bilancio di esercizio (OIC))",
+   "url": "https://www.trentinotrasporti.it/images/allegati/Trasparenza/finanza/Bilanci/FASCICOLO_BILANCIO_2025.pdf",
+   "id": "trentino_trasporti_2025",
+   "cf": "01807370224"
+  }
+ ],
+ "elenco": {
+  "sha256": "2a74e6fc92ca5b986f5183028e8153e97ec7cca2c6b41498e2b3ca9d8cc6dc75",
+  "societa": 4963,
+  "controllate": 3223
+ }
+}

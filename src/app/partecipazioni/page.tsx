@@ -44,6 +44,10 @@ export default function ParticipationsPage() {
           {longDate(snapshot.referenceDate)}. Una partecipazione non significa automaticamente che
           la società sia oggi controllata dalla PA o operi per essa.
         </p>
+        <p>
+          <Link href="/partecipazioni/societa">Cerca una società</Link> per vedere bilanci, soci e consulenze, oppure leggi lo{" "}
+          <Link href="/studi/societa-partecipate">studio su consulenze, perdite e cause</Link>.
+        </p>
       </div>
 
       <div className="stat-strip">

@@ -8,12 +8,16 @@ Ogni numero contenuto nei file JSON e CSV deriva esclusivamente da file ufficial
 
 ## Struttura dei file
 
-- `manifest_fonti.json`: Elenco completo delle 23 fonti ufficiali (URL canonico, titolare, licenza, periodo di riferimento, data di accesso, SHA256 e caveat).
+- `manifest_fonti.json`: Elenco completo delle 115 fonti ufficiali (URL canonico, titolare, licenza, periodo di riferimento, data di accesso, SHA256 e caveat).
 - `mef_partecipazioni_summary.json`: Statistiche aggregate e classifiche estratte dagli Open Data ufficiali del MEF (Dipartimento dell'Economia, rilevazione al 31/12/2023).
 - `mef_perdite_ricorrenti_2019_2023.json`: Le 196 società in perdita in almeno 4 esercizi su 5 (2019-2023), con risultati annuali e pagamenti dichiarati dagli enti. Il perimetro riproduce esattamente la Tabella III.7 del Rapporto MEF (2.833 società, 26.491 partecipazioni).
 - `corte_conti_referto.json`: Macro-indicatori estratti dall'ultimo referto organico della Corte dei conti sugli organismi partecipati (Sezione delle Autonomie, Delibera n. 10/SEZAUT/2024/FRG del 30 maggio 2024), ciascuno con riferimento esatto a tabella e pagina.
 - `schede_note_integrative.json`: 15 schede strutturate estratte dai bilanci ufficiali (2023–2025) e dalle Note Integrative/Note esplicative, con sezione `provenance` completa (URL PDF, SHA256, pagine di riferimento e citazione testuale).
 - `schede_note_integrative.csv`: Versione tabellare piatta delle 15 schede per consultazione rapida.
+- `anac_consulenze_contratti.csv.gz` e `anac_consulenze_sintesi.json`: contratti di consulenza delle società a controllo pubblico non quotate (2019-2025) e relativi totali.
+- `contenzioso_consulenze_bilanci.json`: 22 voci su fondi per cause, spese legali e consulenze in 9 dei 15 bilanci, con pagina e riga del documento.
+- `gran_sasso_acqua_2020_2025.json` e `gran_sasso_acqua_incarichi.json`: sei bilanci consecutivi e tutti gli incarichi pubblicati da una delle società con perdite e pagamenti ricorrenti.
+- `corte_conti_delibere_societa.json`: sette delibere delle Sezioni regionali su società del dataset, con citazione testuale.
 - `scripts/`: Script Python usati per l'aggregazione MEF, l'ispezione dei PDF e la generazione dei dataset.
 
 ---
@@ -73,6 +77,46 @@ Sono stati scaricati e analizzati 15 bilanci approvati (esercizi 2023–2025) di
 | **ABC Napoli** | Napoli (Campania) | Idrico | 2023 | 125,7 mln € | +0,96 mln € | 250,8 mln € | 271,8 mln € | **303,5 mln € di fondo svalutazione** su 495,7 mln € di crediti clienti lordi (61,2%); 73,6 mln € crediti netti v/Comune di Napoli |
 | **Start Romagna** | Rimini (Emilia-R.) | TPL | 2025 | 102,6 mln € | +0,09 mln € | 30,6 mln € | 42,7 mln € | Conti ordinati senza partite anomale verso soci, ma 62,7% del valore produzione da CdS e contributi |
 | **Trentino Trasporti** | Trento (P.A. Trento) | TPL | 2025 | 133,5 mln € | +0,01 mln € | 72,1 mln € | 124,6 mln € | **86,4% del valore produzione da contributi c/esercizio** (115,3 mln €; biglietti 14,9 mln €); 82,7% crediti verso PA Trento (109,3 mln €) |
+
+---
+
+## Consulenze e contenzioso
+
+### Contratti di consulenza (ANAC, 2019-2025)
+- **11.101 contratti per 511,5 mln €** aggiudicati da 1.130 delle 2.999 società a controllo pubblico non quotate. Conteggio rifatto con un secondo programma indipendente: stesso numero di contratti, 1 centesimo di scarto.
+- Gestionale 208,0 mln € (2.822 contratti), legale 173,4 (5.726), fiscale e contabile 94,9 (1.981), revisione e audit 35,3 (572).
+- Affidamento diretto: 9.452 contratti su 11.101, 336,8 mln €.
+- Le 196 società con perdite ricorrenti: 282 contratti, 15,0 mln €, di cui 7,2 della sola Pedemontana.
+
+**Come leggere questi numeri**
+- È il valore **aggiudicato**, non quanto è stato pagato.
+- **Non confrontare gli anni prima e dopo il 2024**: solo dal 2024 la banca dati include in modo esteso i contratti sotto 40.000 €. Il salto da 624 a 3.395 contratti non è un aumento della spesa.
+- La categoria viene dal codice CPV scelto dalla stazione appaltante, che può sbagliare.
+- Fuori dai totali, ma visibili nel file: contratti senza aggiudicazione pubblicata (3.735), accordi quadro (385), importi mancanti (23) o anomali (14), trasformazione digitale, recupero crediti, sicurezza.
+- Possibili doppioni alla fonte: 142 gruppi di righe identiche tranne il CIG, circa 5 mln € (stima fatta prima di separare la trasformazione digitale). Non rimossi, perché possono essere lotti veri.
+- Le persone fisiche sono contate ma non nominate. Gli oggetti dei contratti citano spesso avvocati e parti in causa: 11.575 su 16.514 sono omessi. Il CIG permette comunque la verifica alla fonte.
+- **Gli incarichi a persone** (art. 15-bis d.lgs. 33/2013) non stanno in ANAC né in PerlaPA: tra 12.871 enti dichiaranti in PerlaPA 2019-2026 nessuna società controllata è stata trovata per denominazione esatta. Si trovano solo sui siti delle singole società.
+
+### Contenzioso e consulenze nei bilanci
+Voci lette nei PDF e ritrovate sulla stessa riga insieme alla loro etichetta. Non sono confrontabili tra società. Mancano AMTAB e SMAT (voci non separate) e GTT, AVM e ATAM (PDF non riverificati).
+
+### Corte dei conti
+- **AMT Genova**: la delibera 65/2026/PRSE accerta la crisi, il bilancio 2024 non approvato e la composizione negoziata. La scheda AMT di questo dataset si ferma al 2023, quando il bilancio era in utile: **non va presentata come situazione attuale**.
+- **Giulianova Patrimonio**: richiamo sul divieto di soccorso finanziario nel 2022, equilibrio ancora da ripristinare nel 2026.
+- **Cogesa**: tre delibere, una con trasmissione alla Procura contabile per gli interessi di mora addebitati al Comune di Corfinio.
+
+### Gran Sasso Acqua
+In perdita dal 2019 al 2022, in utile dal 2023 (+2,1 mln € nel 2025). I soci non hanno versato nulla a copertura: le perdite le ha assorbite il patrimonio. Comparire nell'elenco delle perdite ricorrenti non basta per parlare di società tenuta in vita con denaro pubblico.
+
+**Incarichi pubblicati** (2020-2026): 344 schede, che contengono 69 ripetizioni; restano **275 incarichi per 661.101,52 €** dichiarati. Legale e contenzioso 110 incarichi e 434.341,52 €; recupero crediti 144 e 7.200 €; comunicazione 9 e 60.000 €; altro 12 e 159.560 €. Conteggio rifatto con un secondo programma: identico.
+- In 305 schede su 344 il campo "Importo Compenso" è zero mentre "Compenso Fisso" è compilato: leggerlo come gratuito sarebbe un errore.
+- La somma è un minimo: molti incarichi di recupero crediti prevedono 50 € più una percentuale sul recuperato, e altri rinviano ai parametri forensi (D.M. 55/2014).
+
+### Non raccolto
+Degli altri otto casi non è stato possibile leggere i bilanci: i siti non rispondono, rifiutano l'accesso automatico (Catanzaro Servizi, Cogesa) o elencano documenti che poi non si aprono (Giulianova Patrimonio). I rifiuti non sono stati aggirati.
+
+## Caricamento su Supabase
+Schema privato `dvns_partecipate` (migrazione `20261222084432_dvns_partecipate.sql`), popolato con `scripts/etl/partecipate_1072_load.py`. Il file SQL prodotto è transazionale, ripetibile e annulla tutto se righe o totali non tornano.
 
 ---
 

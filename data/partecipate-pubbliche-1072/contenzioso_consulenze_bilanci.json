@@ -1,0 +1,225 @@
+{
+ "avvertenza": "Voci non confrontabili tra società: ogni bilancio raggruppa costi e fondi a modo suo. Il valore è quello di chiusura dell'esercizio della scheda, consolidato per ATM e TPER. Le società assenti (AMTAB, SMAT) non separano queste voci; GTT, AVM e ATAM non sono state riverificate.",
+ "voci": [
+  {
+   "scheda": "atac_roma_2024",
+   "tipo": "fondo_contenzioso",
+   "voce": "Fondo contenzioso personale",
+   "valore_eur": 11788308,
+   "valore_anno_precedente_eur": 8018556,
+   "arrotondato_alle_migliaia": false,
+   "pagina_pdf": 161,
+   "riga_del_bilancio": "Fondo contenzioso personale 8.018.556 (940.325) 5.960.567 - (1.250.491) 11.788.308"
+  },
+  {
+   "scheda": "atac_roma_2024",
+   "tipo": "fondo_contenzioso",
+   "voce": "Fondo contenzioso patrimoniale",
+   "valore_eur": 14689915,
+   "valore_anno_precedente_eur": 13609299,
+   "arrotondato_alle_migliaia": false,
+   "pagina_pdf": 161,
+   "riga_del_bilancio": "Fondo contenzioso patrimoniale 13.609.299 (1.098.989) 3.053.986 - (874.381) 14.689.915"
+  },
+  {
+   "scheda": "atac_roma_2024",
+   "tipo": "fondo_contenzioso",
+   "voce": "Fondo spese legali",
+   "valore_eur": 769378,
+   "valore_anno_precedente_eur": 537270,
+   "arrotondato_alle_migliaia": false,
+   "pagina_pdf": 161,
+   "riga_del_bilancio": "Fondo spese legali 537.270 (19.925) 352.545 - (100.511) 769.378"
+  },
+  {
+   "scheda": "atac_roma_2024",
+   "tipo": "costo_consulenze",
+   "voce": "Consulenze e prestazioni professionali",
+   "valore_eur": 8707268,
+   "valore_anno_precedente_eur": 8709720,
+   "arrotondato_alle_migliaia": false,
+   "pagina_pdf": 186,
+   "riga_del_bilancio": "Consulenze e prestazioni professionali 8.707.268 8.709.720 (2.452)"
+  },
+  {
+   "scheda": "atac_roma_2024",
+   "tipo": "di_cui_consulenze",
+   "voce": "consulenze",
+   "valore_eur": 438455,
+   "valore_anno_precedente_eur": 384975,
+   "arrotondato_alle_migliaia": false,
+   "pagina_pdf": 186,
+   "riga_del_bilancio": "- consulenze 438.455 384.975 53.480"
+  },
+  {
+   "scheda": "atac_roma_2024",
+   "tipo": "costo_legale",
+   "voce": "Spese legali",
+   "valore_eur": 707118,
+   "valore_anno_precedente_eur": 678686,
+   "arrotondato_alle_migliaia": false,
+   "pagina_pdf": 186,
+   "riga_del_bilancio": "Spese legali 707.118 678.686 28.432"
+  },
+  {
+   "scheda": "atm_milano_2025",
+   "tipo": "fondo_contenzioso",
+   "voce": "Fondo vertenze",
+   "valore_eur": 76865000,
+   "valore_anno_precedente_eur": 57656000,
+   "arrotondato_alle_migliaia": true,
+   "pagina_pdf": 454,
+   "riga_del_bilancio": "Fondo vertenze 57.656 38.527 (734) (18.584) 76.865"
+  },
+  {
+   "scheda": "tper_bologna_2025",
+   "tipo": "fondo_contenzioso",
+   "voce": "Fondo cause di lavoro",
+   "valore_eur": 17887000,
+   "valore_anno_precedente_eur": 15890000,
+   "arrotondato_alle_migliaia": true,
+   "pagina_pdf": 281,
+   "riga_del_bilancio": "Fondo cause di lavoro 15.890 3.992 328 (782) (1.188) 0 (353) 17.887"
+  },
+  {
+   "scheda": "tper_bologna_2025",
+   "tipo": "costo_consulenze",
+   "voce": "Consulenze",
+   "valore_eur": 3061000,
+   "valore_anno_precedente_eur": 2306000,
+   "arrotondato_alle_migliaia": true,
+   "pagina_pdf": 291,
+   "riga_del_bilancio": "Consulenze 3.061 2.306 755"
+  },
+  {
+   "scheda": "amiu_genova_2024",
+   "tipo": "fondo_contenzioso",
+   "voce": "Fondo rischi contenziosi",
+   "valore_eur": 1107300,
+   "valore_anno_precedente_eur": 1519551,
+   "arrotondato_alle_migliaia": false,
+   "pagina_pdf": 79,
+   "riga_del_bilancio": "Fondo rischi contenziosi 1.519.551 547.749 -960.000 1.107.300"
+  },
+  {
+   "scheda": "amiu_genova_2024",
+   "tipo": "fondo_contenzioso",
+   "voce": "Contenzioso INPDAP",
+   "valore_eur": 908291,
+   "valore_anno_precedente_eur": 1319108,
+   "arrotondato_alle_migliaia": false,
+   "pagina_pdf": 79,
+   "riga_del_bilancio": "Contenzioso INPDAP 1.319.108 43.366 -318.881 -135.301 - 908.291 0"
+  },
+  {
+   "scheda": "amiu_genova_2024",
+   "tipo": "costo_legale",
+   "voce": "Spese Legali",
+   "valore_eur": 280314,
+   "valore_anno_precedente_eur": 234901,
+   "arrotondato_alle_migliaia": false,
+   "pagina_pdf": 90,
+   "riga_del_bilancio": "Spese Legali 280.314 234.901 45.412"
+  },
+  {
+   "scheda": "amt_genova_2023",
+   "tipo": "costo_legale_e_consulenze",
+   "voce": "Spese legali e consulenze",
+   "valore_eur": 497656,
+   "valore_anno_precedente_eur": 545690,
+   "arrotondato_alle_migliaia": false,
+   "pagina_pdf": 45,
+   "riga_del_bilancio": "Spese legali e consulenze 497.656 545.690 (48.034)"
+  },
+  {
+   "scheda": "alia_toscana_2024",
+   "tipo": "costo_legale",
+   "voce": "Spese legali e notarili",
+   "valore_eur": 492865,
+   "valore_anno_precedente_eur": 900345,
+   "arrotondato_alle_migliaia": false,
+   "pagina_pdf": 41,
+   "riga_del_bilancio": "Spese legali e notarili 492.865 900.345 -407.480"
+  },
+  {
+   "scheda": "abbanoa_sardegna_2024",
+   "tipo": "fondo_contenzioso",
+   "voce": "Fondo Rischi Controversie Legali",
+   "valore_eur": 38284678,
+   "valore_anno_precedente_eur": 42200114,
+   "arrotondato_alle_migliaia": false,
+   "pagina_pdf": 42,
+   "riga_del_bilancio": "Fondo Rischi Controversie Legali 42.200.114 2.261.895 4.029.002 2.375.461 38.284.678"
+  },
+  {
+   "scheda": "abbanoa_sardegna_2024",
+   "tipo": "fondo_contenzioso",
+   "voce": "F.Do Rischi Controv Personale",
+   "valore_eur": 11812330,
+   "valore_anno_precedente_eur": 11158640,
+   "arrotondato_alle_migliaia": false,
+   "pagina_pdf": 42,
+   "riga_del_bilancio": "F.Do Rischi Controv Personale 11.158.640 4.403.521 1.255.169 6.312.379 11.812.330"
+  },
+  {
+   "scheda": "abbanoa_sardegna_2024",
+   "tipo": "fondo_contenzioso",
+   "voce": "F.do rischi contenzioso commerciale",
+   "valore_eur": 10243951,
+   "valore_anno_precedente_eur": 6831254,
+   "arrotondato_alle_migliaia": false,
+   "pagina_pdf": 42,
+   "riga_del_bilancio": "F.do rischi contenzioso commerciale 6.831.254 1.005.244 - 4.417.941 10.243.951"
+  },
+  {
+   "scheda": "abc_napoli_2023",
+   "tipo": "fondo_contenzioso",
+   "voce": "Fondo contenzioso",
+   "valore_eur": 23000000,
+   "valore_anno_precedente_eur": 26200000,
+   "arrotondato_alle_migliaia": true,
+   "pagina_pdf": 40,
+   "riga_del_bilancio": "Fondo contenzioso 23.000 5.520 26.200 6.288"
+  },
+  {
+   "scheda": "abc_napoli_2023",
+   "tipo": "costo_legale_e_professionale",
+   "voce": "prestazioni legali e professionali",
+   "valore_eur": 745000,
+   "valore_anno_precedente_eur": 1248000,
+   "arrotondato_alle_migliaia": true,
+   "pagina_pdf": 37,
+   "riga_del_bilancio": "assistenza informatica (€ 893; nel 2022 € 663), a prestazioni legali e professionali (€ 745; nel 2022 € 1.248)."
+  },
+  {
+   "scheda": "start_romagna_2025",
+   "tipo": "fondo_contenzioso",
+   "voce": "Fondo rischi vertenze legali",
+   "valore_eur": 3178598,
+   "valore_anno_precedente_eur": null,
+   "arrotondato_alle_migliaia": false,
+   "pagina_pdf": 308,
+   "riga_del_bilancio": "Fondo rischi vertenze legali (€ 3.178.598) comprende accantonamenti per rischi"
+  },
+  {
+   "scheda": "start_romagna_2025",
+   "tipo": "costo_legale",
+   "voce": "Consulenze legali e notarili",
+   "valore_eur": 588715,
+   "valore_anno_precedente_eur": 535872,
+   "arrotondato_alle_migliaia": false,
+   "pagina_pdf": 318,
+   "riga_del_bilancio": "Consulenze legali e notarili 588.715 535.872 52.843"
+  },
+  {
+   "scheda": "trentino_trasporti_2025",
+   "tipo": "costo_legale_e_professionale",
+   "voce": "Servizi professionali, legali e notarili",
+   "valore_eur": 810239,
+   "valore_anno_precedente_eur": 608106,
+   "arrotondato_alle_migliaia": false,
+   "pagina_pdf": 170,
+   "riga_del_bilancio": "Servizi professionali, legali e notarili 810.239 608.106"
+  }
+ ]
+}

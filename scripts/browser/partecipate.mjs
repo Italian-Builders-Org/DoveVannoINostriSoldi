@@ -56,6 +56,17 @@ try {
           // Ogni voce dell'indice porta a una sezione esistente.
           const rotti = await page.$$eval(".page-index a", (as) => as.map((a) => a.hash).filter((h) => !document.querySelector(h)));
           assert.deepEqual(rotti, [], "voci dell'indice senza sezione");
+          // Ogni regione colorata ha il suo valore anche in testo, senza passare il puntatore.
+          const mappa = await page.$$eval('[data-chart="perdite-regioni"] path title', (ts) => ts.map((t) => t.textContent).sort());
+          await page.focus('[data-chart="perdite-regioni"] summary');
+          await page.keyboard.press("Enter");
+          const elenco = await page.$$eval('[data-chart="perdite-regioni"] tbody tr', (rs) => rs.map((r) => {
+            const [nome, ricorrenti, osservate, quota] = [...r.cells].map((c) => c.innerText.trim());
+            return `${nome}: ${ricorrenti} società su ${osservate} (${quota})`;
+          }).sort());
+          assert.equal(mappa.length, 20, "regioni mancanti nella mappa");
+          assert.deepEqual(elenco, mappa, "l'elenco delle regioni non coincide con la mappa");
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "overflow con l'elenco delle regioni aperto");
           await page.focus("main details summary");
           await page.keyboard.press("Enter");
           assert.equal(await page.$eval("main details", (d) => d.open), true, "dettaglio non apribile da tastiera");

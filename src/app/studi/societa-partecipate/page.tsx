@@ -103,6 +103,17 @@ function MappaPerdite() {
           {legenda.map(([k, label]) => <li key={k}><i className={styles[`map${k}`]} aria-hidden="true" />{label}</li>)}
         </ul>
       </div>
+      <details className={styles.details}>
+        <summary>I valori di tutte le regioni</summary>
+        <div className="table-scroll" role="region" aria-label="Società in perdita ricorrente per regione" tabIndex={0}>
+          <table className={styles.table}>
+            <thead><tr><th scope="col">Regione</th><th scope="col" className={styles.num}>In perdita</th><th scope="col" className={styles.num}>Società</th><th scope="col" className={styles.num}>Quota</th></tr></thead>
+            <tbody>{[...perNome.values()].sort((a, b) => quota(b) - quota(a) || a.nome.localeCompare(b.nome, "it")).map((r) => (
+              <tr key={r.nome}><th scope="row">{r.nome}</th><td className={styles.num}>{r.ricorrenti}</td><td className={styles.num}>{r.osservate}</td><td className={styles.num}>{percent(quota(r))}</td></tr>
+            ))}</tbody>
+          </table>
+        </div>
+      </details>
       <p className={styles.note}>In Molise sono 3 su 11: con pochi casi la percentuale dice poco. Confini: ISTAT, CC BY 4.0.</p>
     </Figura>
   );

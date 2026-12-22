@@ -125,6 +125,8 @@ export const ICON_PATHS = {
   ],
   refresh: ["M19.5 12a7.5 7.5 0 0 1-13.2 4.9", "M4.5 12a7.5 7.5 0 0 1 13.2-4.9", "M18 3.5v4h-4", "M6 20.5v-4h4"],
   download: ["M12 4v11", "M7.5 10.5 12 15l4.5-4.5", "M4.5 19.5h15"],
+  pause: ["M8.5 5.5v13", "M15.5 5.5v13"],
+  play: ["M8 5.25v13.5L18.75 12Z"],
   stop: ["M8 6.5h8A1.5 1.5 0 0 1 17.5 8v8a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 16V8A1.5 1.5 0 0 1 8 6.5Z"],
   // Three quarters of a ring: rotated by CSS while something loads.
   loader: ["M12 3.5a8.5 8.5 0 1 0 8.5 8.5"],

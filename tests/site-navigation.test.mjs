@@ -102,37 +102,19 @@ test("public legal pages expose only the authorized support mailbox", async () =
   assert.match(files[0], /Google Analytics 4/);
 });
 
-test("supporters page lists the current acknowledgements", async () => {
-  const [page, supporters, footer, site, globals] = await Promise.all([
-    readFile(new URL("../src/app/supporter/page.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../src/lib/supporters.ts", import.meta.url), "utf8"),
+test("footer keeps newsletter, disclaimer and social links without third-party widgets", async () => {
+  const [footer, globals] = await Promise.all([
     readFile(new URL("../src/components/site-footer.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../src/lib/site.ts", import.meta.url), "utf8"),
     readFile(new URL("../src/app/globals.css", import.meta.url), "utf8"),
   ]);
-  // Plain substring checks on page source (not URL matching).
-  for (const host of ["regolo.ai", "mantoventure.com", "italianbuilders.co"]) assert.ok(supporters.includes(host), host);
-  assert.match(supporters, /modello GLM/);
-  assert.match(supporters, /INDIVIDUAL_SUPPORTERS/);
-  assert.match(page, /SITE_SUPPORTERS/);
-  assert.match(page, /INDIVIDUAL_SUPPORTERS/);
-  assert.match(page, /unità compute acquistate, non importi/);
-  assert.match(page, /non è[\s\S]*una verifica dell&apos;identità reale/);
-  assert.match(page, /Mostriamo solo[\s\S]*nomi e messaggi pubblici/);
-  assert.match(page, /BUY_ME_A_COFFEE_URL/);
-  assert.match(page, /supporter\.href \?/);
-  assert.match(footer, /href="\/supporter">Chi ci sostiene<\/Link>/);
   assert.doesNotMatch(footer, /BUY_ME_A_COFFEE_URL|buymeacoffee\.com/);
   assert.match(footer, /La newsletter di DVNS/);
-  assert.doesNotMatch(footer, /SITE_SUPPORTERS/);
   assert.doesNotMatch(footer, /Con il supporto di/);
   assert.doesNotMatch(footer, /MANTO_VENTURE\.href/);
   assert.match(footer, /footer-disclaimer/);
   assert.match(footer, /Usiamo anche l’AI/);
   assert.match(footer, /possibili errori/);
   assert.match(globals, /\.footer-disclaimer \{/);
-  assert.match(supporters, /href: "https:\/\/mantoventure\.com"/);
-  assert.match(site, /BUY_ME_A_COFFEE_URL = /);
   assert.match(footer, /SOCIAL_LINKS/);
   assert.match(footer, /footer-social/);
   assert.match(footer, /canali social/i);
@@ -142,12 +124,10 @@ test("supporters page lists the current acknowledgements", async () => {
   assert.match(globals, /\.footer-social \.footer-link \{[\s\S]*?min-height:\s*44px/);
   // No third-party widget script in the footer (the Buy Me a Coffee host is already excluded above).
   assert.doesNotMatch(footer, /<script\b|next\/script/, "no widget script in the footer");
-  assert.match(navigationSource, /href: "\/supporter", label: "Chi ci sostiene"/);
 });
 
-test("site.ts exports only the Instagram and X pages, plus the coffee URL", async () => {
-  const { BUY_ME_A_COFFEE_URL, SOCIAL_LINKS } = await import("../src/lib/site.ts");
-  assert.equal(BUY_ME_A_COFFEE_URL, "https://www.buymeacoffee.com/dovevannoinostrisoldi");
+test("site.ts exports only the Instagram and X pages", async () => {
+  const { SOCIAL_LINKS } = await import("../src/lib/site.ts");
   assert.deepEqual(
     SOCIAL_LINKS.map((link) => [link.id, link.href]),
     [
@@ -293,13 +273,15 @@ test("mappa della politica nav keeps same-origin /politici; homepage stays on th
   assert.equal(mapLinks.length, 1);
   assert.equal(mapLinks[0]?.href, "/politici");
   assert.match(navigationSource, /href: "\/politici", label: "Mappa della politica"/);
+  // The search of a single Comune keeps its own place in the menu.
+  assert.match(navigationSource, /href: "\/comuni", label: "Cerca il tuo Comune"/);
   // The home reaches the map through its "Le mappe" mosaic, fed by the maps registry.
   assert.ok(maps.includes('href: "/politici"'));
   assert.ok(!home.includes("PUBLIC_POLITICI_URL"));
   assert.equal(PUBLIC_POLITICI_URL, "https://politici.dovevannoinostrisoldi.com");
 });
 
-test("mappa dei comuni nav keeps same-origin /comuni; homepage stays on the current preview", async () => {
+test("mappa dei comuni nav keeps same-origin /comuni/mappa; homepage stays on the current preview", async () => {
   const { PUBLIC_COMUNI_URL } = await import("../src/lib/site.ts");
   const home = await readFile(new URL("../src/components/home-pathways.tsx", import.meta.url), "utf8");
   const maps = await readFile(new URL("../src/lib/immersive-maps.ts", import.meta.url), "utf8");
@@ -308,10 +290,10 @@ test("mappa dei comuni nav keeps same-origin /comuni; homepage stays on the curr
     link.label === "Mappa dei Comuni",
   );
   assert.equal(mapLinks.length, 1);
-  assert.equal(mapLinks[0]?.href, "/comuni");
-  assert.match(navigationSource, /href: "\/comuni", label: "Mappa dei Comuni"/);
+  assert.equal(mapLinks[0]?.href, "/comuni/mappa");
+  assert.match(navigationSource, /href: "\/comuni\/mappa", label: "Mappa dei Comuni"/);
   // The home reaches the map through its "Le mappe" mosaic, fed by the maps registry.
-  assert.ok(maps.includes('href: "/comuni"'));
+  assert.ok(maps.includes('href: "/comuni/mappa"'));
   assert.ok(!home.includes("PUBLIC_COMUNI_URL"));
   assert.equal(PUBLIC_COMUNI_URL, "https://comuni.dovevannoinostrisoldi.com");
 });
@@ -429,7 +411,7 @@ test("phone breadcrumbs never leave a dangling separator at the end of a line", 
 
 test("every indexable public page is in the menu, or in the site map when it is a service page", async () => {
   const { PUBLIC_INDEXABLE_PATHS } = await import("../src/lib/public-discovery.ts");
-  const { NAV_SERVICE_PATHS } = await import("../src/lib/site-navigation.ts");
+  const { NAV_INNER_PAGES, NAV_SERVICE_PATHS } = await import("../src/lib/site-navigation.ts");
   const paths = (links) => flattenNavLinks(links).map((link) => link.href.split("?")[0]);
   const inMenu = new Set(paths(PRIMARY_NAV));
   // A menu entry without a section (DVNS Index) reaches its sub-pages from its own page and trail.
@@ -437,10 +419,17 @@ test("every indexable public page is in the menu, or in the site map when it is 
   const reachable = (path) => inMenu.has(path) || standalone.some((root) => path.startsWith(`${root}/`));
   const inSiteMap = new Set(SITE_MAP_GROUPS.flatMap((group) => paths(group.links)));
   const service = new Set(NAV_SERVICE_PATHS);
+  // An inner page is allowed only while the page it belongs to is in the menu and links to it.
+  for (const { path, from, linkedIn } of NAV_INNER_PAGES) {
+    assert.ok(inMenu.has(from), `${from}: la pagina da cui si apre ${path} non è nel menu`);
+    assert.ok(fs.readFileSync(new URL(`../${linkedIn}`, import.meta.url), "utf8").includes(path), `${linkedIn}: manca il collegamento a ${path}`);
+    assert.ok(!inSiteMap.has(path), `${path}: si apre solo da ${from}`);
+  }
+  const pages = PUBLIC_INDEXABLE_PATHS.filter((path) => !NAV_INNER_PAGES.some((page) => page.path === path));
   // A new page that is only in the sitemap is unreachable for a person browsing the site.
-  const orphans = PUBLIC_INDEXABLE_PATHS.filter((path) => !reachable(path) && !service.has(path));
+  const orphans = pages.filter((path) => !reachable(path) && !service.has(path));
   assert.deepEqual(orphans, [], "aggiungi la pagina alla sua sezione in PRIMARY_NAV (src/lib/site-navigation.ts)");
-  assert.deepEqual(PUBLIC_INDEXABLE_PATHS.filter((path) => !inSiteMap.has(path)), [], "pagine assenti dalla mappa del sito");
+  assert.deepEqual(pages.filter((path) => !inSiteMap.has(path)), [], "pagine assenti dalla mappa del sito");
   for (const path of service) assert.ok(PUBLIC_INDEXABLE_PATHS.includes(path), `${path}: pagina di servizio non pubblica`);
   assert.ok(inMenu.has("/pnrr/studentati"));
 });

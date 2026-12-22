@@ -534,6 +534,11 @@ const nextConfig: NextConfig = {
         source: "/downloads/cinque-per-mille-af2024-20260617-58e5fc410ce0.zip",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
+      // Every file of the national map carries its own hash in the name.
+      {
+        source: "/mappe/comuni/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
       {
         source: "/:path*",
         headers: [

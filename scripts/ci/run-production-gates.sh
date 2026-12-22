@@ -259,6 +259,10 @@ echo "::group::Browser GTFS mobility map"
 node scripts/browser/mappe-mobilita.mjs
 echo "::endgroup::"
 
+echo "::group::Browser mappa dei Comuni"
+node scripts/browser/comuni-mappa.mjs
+echo "::endgroup::"
+
 echo "::group::Browser scheda del Comune"
 node scripts/browser/comuni.mjs
 echo "::endgroup::"

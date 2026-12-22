@@ -136,7 +136,7 @@ try {
         await page.keyboard.press('Tab');
         assert.ok(await page.$(`${root} a[href="/dvns-index/metodo"]:focus`), 'Metodo segue DVNS Index da tastiera');
         assert.deepEqual(await page.$$eval(`${root} .nav-project a`, (links) => links.map((a) => a.getAttribute('href'))),
-          ['/supporter', '/supporto'], 'Il progetto raccoglie i due collegamenti di supporto');
+          ['/supporto'], 'Il progetto raccoglie il collegamento di supporto');
         const names = await page.$$eval(`${root} .nav-item > a`, (links) => links.map((link) => link.textContent.trim()));
         assert.deepEqual(names, PRIMARY_NAV.map((item) => item.label));
         assert.equal(await page.$$eval(`${root} .nav-item > a > svg`, (icons) => icons.length), PRIMARY_NAV.length);

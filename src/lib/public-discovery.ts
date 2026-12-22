@@ -33,6 +33,8 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/coesione/logistica-mercati",
   "/comuni",
   "/comuni/dissesto",
+  "/comuni/mappa",
+  "/comuni/pagamenti",
   "/dvns-index",
   "/dvns-index/metodo",
   // One URL each, no query parameters: the snapshot is read once per instance (superbollo-store).
@@ -140,7 +142,6 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/pnrr/studentati",
   "/studi/ex-ilva",
   "/mappe/ex-ilva",
-  "/supporter",
   "/supporto",
   "/termini",
   "/territori",
@@ -221,6 +222,8 @@ export const LLMS_DISCOVERY_PATHS = [
   "/documenti",
   "/politici",
   "/comuni",
+  "/comuni/mappa",
+  "/comuni/pagamenti",
   "/mappe/mobilita",
   "/governi",
   "/programmi",
@@ -232,7 +235,6 @@ export const LLMS_DISCOVERY_PATHS = [
   "/privacy",
   "/studi/bilancio-stato-2025",
   ...PUBLISHED_MONTHLY_REPORT_PATHS,
-  "/supporter",
 ] as const satisfies readonly (typeof PUBLIC_INDEXABLE_PATHS)[number][];
 
 export function publicSitemap(

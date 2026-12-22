@@ -18,6 +18,8 @@ test("prepaint bootstrap and client navigation agree for atlas, comuni, subdomai
     "/politici/europa",
     "/comuni",
     "/comuni/",
+    "/comuni/mappa",
+    "/comuni/pagamenti",
     "/mappe/mobilita",
     "/mappe/mobilita/",
     "/mappe/ex-ilva",

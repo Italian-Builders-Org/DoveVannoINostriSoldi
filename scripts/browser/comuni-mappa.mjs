@@ -1,0 +1,156 @@
+// National map of the Comuni and its payments map, from the first tap to the shared link,
+// at 390, 768 and 1280 px. The map is drawn with WebGL: Chromium runs it in software.
+import assert from "node:assert/strict";
+import { mkdir, readFile } from "node:fs/promises";
+import sharp from "sharp";
+import { closeBrowser, defaultArtifactsDir, defaultBaseUrl, launchBrowser, runScenario, waitForServer } from "./harness.mjs";
+
+const baseUrl = defaultBaseUrl(), shots = `${defaultArtifactsDir()}/comuni-mappa`, suite = "comuni-mappa";
+const manifest = JSON.parse(await readFile(new URL("../../src/data/generated/comuni-map.json", import.meta.url), "utf8"));
+await waitForServer(baseUrl, { readyPath: "/comuni/mappa" });
+await mkdir(shots, { recursive: true });
+const browser = await launchBrowser({ extraArgs: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const expectedFailure = (failure) => /googletagmanager|ERR_TUNNEL_CONNECTION_FAILED/u.test(failure);
+const WAIT = { timeout: 25_000 };
+
+const ready = (page) => page.waitForFunction(() => document.querySelector("canvas.maplibregl-canvas") && ![...document.querySelectorAll('[role="status"]')].some((item) => /Carico/u.test(item.textContent)), WAIT);
+const query = (page, part) => page.waitForFunction((wanted) => location.search.includes(wanted), WAIT, part);
+const main = (page) => page.$eval("main", (item) => item.innerText);
+const month = (page) => page.$eval('input[aria-label="Mese"]', (item) => Number(item.value));
+
+async function click(page, name, scope = "main") {
+  const found = await page.evaluate((label, root) => {
+    const item = [...document.querySelectorAll(`${root} button, ${root} a`)].find((node) => node.getClientRects().length && (node.getAttribute("aria-label") === label || node.textContent.trim().startsWith(label)));
+    item?.click();
+    return Boolean(item);
+  }, name, scope);
+  assert.ok(found, `comando «${name}» assente`);
+}
+
+async function fits(page, where) {
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  assert.ok(over <= 1, `${where}: overflow orizzontale di ${over}px`);
+}
+
+/** Chromium can drop a strip of the WebGL map under an opaque panel: the North must be painted, not only its names. */
+async function landIsPainted(page, where) {
+  const clip = await page.evaluate(() => { const box = document.querySelector("canvas.maplibregl-canvas").getBoundingClientRect(); return { x: box.x, y: box.y, width: box.width, height: box.height * 0.27 }; });
+  // The whole window, cut afterwards: a capture of one area paints the page again, without the defect.
+  const { data, info } = await sharp(await page.screenshot({ captureBeyondViewport: false }))
+    .extract({ left: Math.round(clip.x), top: Math.round(clip.y), width: Math.floor(clip.width), height: Math.floor(clip.height) }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const lands = [[208, 216, 223], [38, 44, 49]];
+  let found = 0;
+  for (let at = 0; at < data.length; at += info.channels) if (lands.some((land) => land.every((value, i) => Math.abs(data[at + i] - value) <= 3))) found += 1;
+  assert.ok(found / (info.width * info.height) > 0.003, `${where}: Italia non disegnata (${found} pixel)`);
+}
+
+async function mapScenario(width) {
+  const label = `Mappa dei Comuni ${width}px`;
+  await runScenario(browser, { suite, label, pathname: "/comuni/mappa", width, expectedFailure, async validate(page) {
+    await ready(page);
+    await fits(page, label);
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll("button")].find((item) => item.textContent.trim() === "2D").getAttribute("aria-pressed")), "true", `${label}: non si apre piatta`);
+
+    // The bars of the ranking are proportional to the amounts (Milan is 57% of Rome).
+    if (width >= 1280) {
+      const bars = await page.$$eval('aside[aria-label="Classifica"] li i', (items) => items.slice(0, 2).map((item) => item.getBoundingClientRect().width));
+      assert.ok(Math.abs(bars[1] / bars[0] - 0.566) < 0.02, `${label}: barre non proporzionali (${bars.join(", ")})`);
+    }
+
+    // Keyboard only: search, choose, read the sheet.
+    await page.focus('input[role="combobox"]');
+    await page.keyboard.type("bologna");
+    await page.waitForSelector('[role="option"]', WAIT);
+    // The best match is already chosen; the arrows move away from it and back.
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("Enter");
+    await query(page, "scelto=037006");
+    await page.waitForFunction(() => /Bologna/u.test(document.querySelector("aside h2")?.textContent ?? "") && document.querySelectorAll("aside table tr").length > 30, WAIT);
+    await fits(page, `${label}, scheda`);
+    await page.screenshot({ path: `${shots}/scheda-${width}.png` });
+
+    // The report is a message for the reader's own mail program, never sent by the site.
+    await click(page, "Segnala un errore");
+    await page.waitForSelector("dialog[open]", WAIT);
+    await fits(page, `${label}, segnalazione`);
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("dialog[open]"), WAIT);
+
+    // The payments map opens from here, on the same Comune.
+    await click(page, "Da chi arrivano e a chi vanno i soldi", "aside");
+    await page.waitForFunction(() => location.pathname === "/comuni/pagamenti" && location.search.includes("037006"), WAIT);
+    await page.waitForFunction(() => /Bologna/u.test(document.querySelector('section[aria-label="Pagamenti"] h2')?.textContent ?? ""), WAIT);
+  } });
+}
+
+async function paymentsScenario(width) {
+  const label = `Pagamenti dei Comuni ${width}px`;
+  await runScenario(browser, { suite, label, pathname: "/comuni/pagamenti?anno=2025", width, expectedFailure, async validate(page) {
+    await ready(page);
+    await fits(page, label);
+    if (await page.$('button[aria-label="Avvia i flussi"]')) await click(page, "Avvia i flussi");
+    const start = await month(page);
+    await page.waitForFunction((from) => Number(document.querySelector('input[aria-label="Mese"]').value) !== from, WAIT, start);
+    await click(page, "Metti in pausa");
+    const still = await month(page);
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    assert.equal(await month(page), still, `${label}: in pausa il mese avanza`);
+    await page.focus('input[aria-label="Mese"]');
+    await page.keyboard.press("Home");
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await month(page), 1, `${label}: il mese non si sceglie da tastiera`);
+
+    await landIsPainted(page, label);
+
+    // One row of the legend leaves only its money on the map.
+    await click(page, "Stato");
+    assert.equal(await page.$$eval('button[aria-pressed="true"]', (items) => items.filter((item) => item.textContent.startsWith("Stato")).length), 1);
+    await click(page, "Stato");
+
+    await click(page, "A chi vanno");
+    await query(page, "soldi=escono");
+    assert.match(await main(page), /114,2 mld/u, `${label}: totale nazionale 2025 assente`);
+    await page.screenshot({ path: `${shots}/pagamenti-${width}.png` });
+    await page.select("select", "19");
+    await query(page, "regione=19");
+    assert.doesNotMatch(await main(page), /114,2 mld/u, `${label}: la Regione non cambia i totali`);
+
+    // A shared link opens on the same view.
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await ready(page);
+    assert.equal(await page.$eval("select", (item) => item.value), "19");
+    await fits(page, `${label}, Sicilia`);
+  } });
+}
+
+/** Only the map of the Comuni leads to the payments: the home page does not advertise them. */
+async function entranceScenario() {
+  await runScenario(browser, { suite, label: "Pagamenti solo dalla mappa dei Comuni", pathname: "/", width: 1280, expectedFailure, async validate(page) {
+    assert.equal((await page.$$('a[href^="/comuni/pagamenti"]')).length, 0);
+    assert.ok((await page.$$('a[href^="/comuni/mappa"]')).length > 0, "la home non porta alla mappa dei Comuni");
+  } });
+}
+
+/** A file that does not arrive gives a message, not an empty map. */
+async function failureScenario() {
+  await runScenario(browser, { suite, label: "Mappa dei Comuni senza confini", pathname: "/comuni/mappa", width: 390,
+    requestMocks: [{ pathname: `/mappe/comuni/${manifest.geometry.file}`, status: 503, body: { ok: false } }],
+    expectedFailure: (failure) => expectedFailure(failure) || /503/u.test(failure),
+    async validate(page) {
+      await page.waitForFunction(() => [...document.querySelectorAll('main [role="alert"]')].some((item) => item.textContent.trim().length > 10), WAIT);
+      await fits(page, "errore");
+    } });
+}
+
+const widths = process.env.DVNS_WIDTHS?.split(",").map(Number) ?? [390, 768, 1280];
+try {
+  for (const width of widths) {
+    await mapScenario(width);
+    await paymentsScenario(width);
+  }
+  await entranceScenario();
+  await failureScenario();
+} finally {
+  await closeBrowser(browser);
+}

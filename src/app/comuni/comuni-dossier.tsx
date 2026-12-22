@@ -179,6 +179,11 @@ export function ComuniDossier({
           <Link className={`btn btn-primary ${styles.compareAction}`} href={compareHref} prefetch={false} aria-label="Confronta con i comuni simili">
             Confronta
           </Link>
+          {footprint.istatCodes ? (
+            <SitePageLink className={`${styles.textLink} link-arrow`} href={`/comuni/mappa?scelto=${footprint.istatCodes.current}`}>
+              Vedi sulla mappa
+            </SitePageLink>
+          ) : null}
           <SitePageLink className={`${styles.textLink} link-arrow`} href={footprint.entityHref}>
             Scheda ente
           </SitePageLink>

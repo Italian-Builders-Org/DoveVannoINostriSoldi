@@ -217,7 +217,7 @@ function NavigationLinks({ pathname, currentSearch, id, onNavigate }:
           {PROJECT_SUPPORT_LINKS.map(({ href, label }) => (
             <IntentLink key={href} href={href} onNavigate={onNavigate}
               aria-current={pathname === href ? "page" : undefined}>
-              <Icon name={href === "/supporter" ? "star" : "help"} />
+              <Icon name="help" />
               {label}
             </IntentLink>
           ))}

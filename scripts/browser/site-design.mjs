@@ -166,7 +166,7 @@ if (process.argv.includes("--inventory")) {
         save();
       }
     }
-    for (const route of ["/supporto", "/metodologia", "/privacy", "/termini", "/fonti", "/supporter"]) {
+    for (const route of ["/supporto", "/metodologia", "/privacy", "/termini", "/fonti"]) {
       try {
         await runScenario(browser, {
           label: `Footer → ${route}`, pathname: "/", width: 1280, baseUrl: base, suite: "site-design",

@@ -2407,7 +2407,6 @@ try {
 
   for (const [pathname, heading] of [
     ["/supporto", /Supporto/i],
-    ["/supporter", /Chi ci sostiene/i],
     ["/termini", /Termini di utilizzo/i],
   ]) {
     for (const width of [320, 390, 1280]) {
@@ -2458,14 +2457,13 @@ try {
           ["#esplora a[href='/studi']", "Archivio degli studi"],
           [".footer-actions a[href='/privacy']", "Privacy"],
           [".footer-actions a[href='/termini']", "Termini"],
-          [".footer-actions a[href='/supporter']", "Chi ci sostiene"],
           [".footer-social a[href='https://www.instagram.com/dovevannoinostrisoldi/']", "Instagram (nuova scheda)"],
           [".footer-social a[href='https://x.com/DVNSoldi']", "X (nuova scheda)"],
         ];
         const serviceGroups = await page.$$eval(".footer-actions > div", (groups) =>
           groups.map(group => [...group.querySelectorAll("a")].map(link => link.getBoundingClientRect().toJSON())),
         );
-        assert.deepEqual(serviceGroups.map(group => group.length), [3, 3, 3], `${label}: tre link per colonna`);
+        assert.deepEqual(serviceGroups.map(group => group.length), [2, 3, 3], `${label}: link per colonna`);
         for (const group of serviceGroups) {
           for (const { width, height } of group) {
             assert.ok(width >= 44 && height >= 44, `${label}: area di tocco ${width} × ${height}`);

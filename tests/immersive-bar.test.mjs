@@ -14,6 +14,8 @@ const PAGES = {
   "src/app/politici/page.tsx": "politica",
   "src/app/comuni/page.tsx": "comuni",
   "src/app/comuni/confronta/page.tsx": "comuni",
+  "src/app/comuni/mappa/page.tsx": "comuni",
+  "src/app/comuni/pagamenti/page.tsx": "comuni",
 };
 const MODULES = [
   "src/app/mappe/mobilita/mobilita.module.css",

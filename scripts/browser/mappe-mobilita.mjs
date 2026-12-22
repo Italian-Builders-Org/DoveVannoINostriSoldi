@@ -872,10 +872,10 @@ try {
       await page.click(title);
       await Promise.all([
         page.waitForNavigation({ waitUntil: "domcontentloaded" }),
-        page.click('header .immersive-map-list a[href="/comuni"]'),
+        page.click('header .immersive-map-list a[href="/comuni/mappa"]'),
       ]);
-      assert.equal(new URL(page.url()).pathname, "/comuni");
-      await page.waitForSelector('header .immersive-map-list a[href="/comuni"][aria-current="page"]');
+      assert.equal(new URL(page.url()).pathname, "/comuni/mappa");
+      await page.waitForSelector('header .immersive-map-list a[href="/comuni/mappa"][aria-current="page"]');
     },
   });
 

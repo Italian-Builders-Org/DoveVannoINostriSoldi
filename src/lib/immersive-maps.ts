@@ -42,10 +42,10 @@ export const IMMERSIVE_MAPS: ReadonlyArray<{
     image: "/home/mappa-comuni.webp",
     width: 900,
     height: 726,
-    href: "/comuni",
+    href: "/comuni/mappa",
     title: "Mappa dei Comuni",
     short: "Comuni",
-    text: "Il tuo Comune confrontato con quelli simili.",
+    text: "Spese, servizi, appalti e redditi di 7.894 Comuni, in 2D e 3D.",
   },
   {
     id: "ex-ilva",

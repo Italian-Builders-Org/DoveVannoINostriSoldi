@@ -4188,6 +4188,59 @@
       "trustModel": "Open data ZIP e API get_table dell'edizione 2026 vincolati per hash; tre dataset integrati più snapshot analisi. Fail-closed su licenza CC BY 3.0 IT, celle mancanti (API null) e nature distinte (VSM, rendite, gettito). Nessun dato per-comune IMU finché non pubblicato in formato machine-readable."
     },
     {
+      "id": "comuni-map",
+      "owner": "Mappa nazionale dei Comuni: confini ISTAT, valori per dato, schede per provincia",
+      "files": [
+        "src/data/generated/comuni-map.json",
+        "src/data/generated/comuni-map-geometry.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "node --experimental-strip-types --import ./scripts/ci/node-test-setup.mjs --test tests/comuni-map.test.mjs",
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [
+        "tests/comuni-map.test.mjs"
+      ],
+      "nodeTests": [
+        "tests/comuni-map.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/comuni_map.py --index INDICE.json --crisis DISSESTO.json",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": null,
+      "trustModel": "Confini ISTAT vincolati per SHA-256; ogni valore viene da snapshot già pubblicati e validati dal sito. Il manifesto elenca impronta e byte di ogni file di public/mappe/comuni; il test ricalcola tutte le impronte e rifiuta file in più. Geometria troncata o di altro formato rifiutata dal lettore. Dato mancante distinto da zero.",
+      "publication": null
+    },
+    {
+      "id": "comuni-map-flows",
+      "owner": "Mappa dei pagamenti dei Comuni: movimenti SIOPE per controparte e contratti ANAC per sede del fornitore",
+      "files": [
+        "src/data/generated/comuni-map-flows.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "node --experimental-strip-types --import ./scripts/ci/node-test-setup.mjs --test tests/comuni-map.test.mjs",
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_comuni_map_flows.py"
+      ],
+      "nodeTests": [
+        "tests/comuni-map.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/comuni_map_flows.py --siope DIR --anac-db CIG.db --operators DIR",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": null,
+      "trustModel": "Archivi SIOPE, ANAC e Consip con SHA-256 nel manifesto. Ogni codice SIOPE cade in un solo gruppo e i gruppi tornano sul totale; un ente pubblico sconosciuto ferma l'elaborazione. Importi ANAC corretti con regole contate nel manifesto. Contratti e pagamenti non si sommano; nessun operatore o codice fiscale pubblicato.",
+      "publication": null
+    },
+    {
       "id": "ex-ilva-stabilimento",
       "owner": "Modello 3D dello stabilimento ex Ilva nello studio /studi/ex-ilva",
       "files": [

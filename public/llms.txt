@@ -33,7 +33,9 @@
 - [Parlamento](https://www.dovevannoinostrisoldi.com/parlamento): consuntivi Camera 2020-2025, previsioni e dotazione Quirinale, copertura documentale Senato; bilanci autonomi non sommati.
 - [Documenti declassificati](https://www.dovevannoinostrisoldi.com/documenti): schede curate di atti e fondi ufficiali declassificati o desecretati (Senato, Camera, ACS), con punti chiave e link alla fonte; declassificare ≠ pubblicare online.
 - [Mappa della politica](https://www.dovevannoinostrisoldi.com/politici): Presidenza, Governo, Camera e Senato della XIX legislatura in una sola mappa (anche su https://politici.dovevannoinostrisoldi.com).
-- [Mappa dei Comuni](https://www.dovevannoinostrisoldi.com/comuni): impronta finanziaria SIOPE di ogni Comune rispetto ai territori simili (anche su https://comuni.dovevannoinostrisoldi.com).
+- [Mappa dei Comuni](https://www.dovevannoinostrisoldi.com/comuni/mappa): mappa 2D e 3D dei 7.894 Comuni con spese, entrate, servizi, gare, PNRR e redditi, scheda per Comune e classifica.
+- [Pagamenti dei Comuni](https://www.dovevannoinostrisoldi.com/comuni/pagamenti): da chi arrivano e a chi vanno i soldi dei Comuni, mese per mese dal 2024.
+- [Comuni](https://www.dovevannoinostrisoldi.com/comuni): impronta finanziaria SIOPE di ogni Comune rispetto ai territori simili (anche su https://comuni.dovevannoinostrisoldi.com).
 - [Mappa della mobilità](https://www.dovevannoinostrisoldi.com/mappe/mobilita): atlante GTFS con velocità previste dagli orari ufficiali per 43 reti urbane e tratte ferroviarie selezionate; non è traffico in tempo reale né una classifica di spesa pubblica.
 - [Pagella economica dei governi](https://www.dovevannoinostrisoldi.com/governi): Core macroeconomico annuale dal 1995, confronto con tre paesi europei, contesto e misure separati dall'attribuzione causale.
 - [Programmi elettorali 2027](https://www.dovevannoinostrisoldi.com/programmi): sezione in arrivo per confrontare le promesse di campagna con i numeri ufficiali; l’AI struttura i claim, i dati pubblici restano la prova.
@@ -90,6 +92,5 @@ descrive il contratto e la procedura di integrazione.
 ## Privacy e codice
 
 - [Privacy](https://www.dovevannoinostrisoldi.com/privacy): consultazione pubblica senza account.
-- [Chi ci sostiene](https://www.dovevannoinostrisoldi.com/supporter): chi sostiene il progetto con infrastruttura o community.
 - [Repository](https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi): codice, ETL, test, documentazione, AGPL-3.0 e licenza commerciale opzionale.
 - [Attribuzioni di terze parti](https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/blob/main/THIRD_PARTY_NOTICES.md): licenze delle fonti e dei componenti riusati.

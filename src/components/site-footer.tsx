@@ -62,7 +62,6 @@ export function SiteFooter({ variant = "full" }: { variant?: "full" | "compact" 
               <strong>Il progetto</strong>
               <Link prefetch={false} href="/fonti">Fonti</Link>
               <Link prefetch={false} href="/metodologia">Metodo</Link>
-              <Link prefetch={false} href="/supporter">Chi ci sostiene</Link>
             </div>
             <div>
               <strong>Strumenti</strong>

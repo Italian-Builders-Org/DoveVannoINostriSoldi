@@ -15,6 +15,7 @@ import { ComuniDossier } from "./comuni-dossier";
 import { ComuniSearch } from "./comuni-search";
 import { ComuniSources } from "./comuni-sources";
 import { ImmersiveBar } from "@/components/immersive-bar";
+import { SitePageLink } from "@/components/site-page-link";
 import styles from "./comuni.module.css";
 
 export const metadata = publicPageMetadata({
@@ -65,6 +66,7 @@ export default async function ComuniPage({ searchParams }: ComuniPageProps) {
       <ImmersiveBar
         map="comuni"
         tools={<ComuniSearch initialQuery={query} />}
+        actions={<SitePageLink className="header-action" href={`/comuni/mappa${shown?.istatCodes ? `?scelto=${shown.istatCodes.current}` : ""}`}>Mappa d&apos;Italia</SitePageLink>}
         sourcesTitle="Cosa misura questa pagina"
         sources={<ComuniSources />}
       />

@@ -70,24 +70,30 @@ export function TypeBars() {
           </li>
         ))}
       </ul>
-      <p className={styles.note}>Dati provvisori, calcolati su {integer.format(total)} atti già classificati.</p>
+      <p className={styles.note}>Il tipo è ricavato dal codice ufficiale di ogni atto.</p>
     </figure>
   );
 }
 
 export function RepealedWaffle() {
-  const share = Math.round((studio.repealed / studio.corpus.acts) * 100);
+  const { repealed, lapsed, repealed_later: later, none } = studio.status;
+  const share = (acts: number) => Math.round((acts / studio.corpus.acts) * 100);
+  const groups = [...Array(share(repealed)).fill(3), ...Array(share(lapsed)).fill(2)];
   return (
     <figure className={styles.figure}>
-      <figcaption><strong>{share} atti su 100 risultano abrogati</strong><span>Ogni quadrato vale l&apos;1% dell&apos;archivio</span></figcaption>
+      <figcaption><strong>{share(repealed)} atti su 100 sono stati abrogati</strong><span>Ogni quadrato vale l&apos;1% dell&apos;archivio</span></figcaption>
       <div className={styles.waffle} aria-hidden="true">
-        {Array.from({ length: 100 }, (_, i) => <i key={i} data-on={i < share || undefined} />)}
+        {Array.from({ length: 100 }, (_, i) => <i key={i} data-level={groups[i] ?? 1} />)}
       </div>
       <ul className={styles.legend}>
-        <li><i data-on /> Abrogati <b>{integer.format(studio.repealed)}</b></li>
-        <li><i /> Nessuna abrogazione trovata <b>{integer.format(studio.corpus.acts - studio.repealed)}</b></li>
+        <li><i data-level={3} /> Abrogati <b>{integer.format(repealed)}</b></li>
+        <li><i data-level={2} /> Decreti-legge decaduti o non convertiti <b>{integer.format(lapsed)}</b></li>
+        <li><i data-level={1} /> Nessuna abrogazione trovata <b>{integer.format(none)}</b></li>
       </ul>
-      <p className={styles.note}>«Nessuna abrogazione trovata» non significa che l&apos;atto sia ancora in vigore. Per alcuni atti l&apos;abrogazione avrà effetto in futuro. Dati provvisori.</p>
+      <p className={styles.note}>
+        «Nessuna abrogazione trovata» non significa che l&apos;atto sia ancora in vigore. Per altri {later} atti l&apos;abrogazione è già decisa
+        ma avrà effetto più avanti.
+      </p>
     </figure>
   );
 }
@@ -274,11 +280,22 @@ function ReachBars({ rows }: { rows: readonly { key: string; label: string; acts
 }
 
 export function BudgetReach() {
+  const rows = studio.budget_laws;
+  const max = Math.max(...rows.map((r) => r.acts));
   return (
     <figure className={styles.figure}>
-      <figcaption><strong>A quanti altri atti è collegata una legge di bilancio</strong><span>Leggi finanziarie, di stabilità e di bilancio, per anno finanziario</span></figcaption>
-      <ReachBars rows={studio.budget_laws.map((r) => ({ key: r.codice, label: String(r.year), acts: r.acts }))} />
-      <p className={styles.note}>Il grafico mostra solo le leggi di bilancio tra i 25 atti con più collegamenti. Se un anno manca, il suo dato è più basso ma non è zero. Dati provvisori.</p>
+      <figcaption>
+        <strong>Quanti altri atti ha modificato ogni legge di bilancio</strong>
+        <span id="bilancio-nota">Leggi finanziarie, di stabilità e di bilancio, per anno finanziario.<span className={styles.swipe}> Scorri il grafico di lato.</span></span>
+      </figcaption>
+      <HorizontalScrollRegion ariaLabel="Atti modificati da ogni legge di bilancio" ariaDescribedBy="bilancio-nota" className={styles.scroll}>
+        <ol className={styles.columns}>
+          {rows.map((r) => (
+            <li key={r.codice}><span><b>{r.acts}</b><i aria-hidden="true" style={{ height: `${(r.acts / max) * 100}%` }} /></span><small>{r.year}</small></li>
+          ))}
+        </ol>
+      </HorizontalScrollRegion>
+      <p className={styles.note}>Contiamo gli atti con almeno una modifica al testo in vigore al {formatDate(studio.as_of)}.</p>
     </figure>
   );
 }
@@ -286,9 +303,9 @@ export function BudgetReach() {
 export function BulkRepeal() {
   return (
     <figure className={styles.figure}>
-      <figcaption><strong>I tre provvedimenti che hanno abrogato più atti</strong><span>Numero di atti collegati</span></figcaption>
+      <figcaption><strong>I tre provvedimenti che hanno abrogato più atti</strong><span>Numero di atti abrogati</span></figcaption>
       <ReachBars rows={studio.bulk_repealers.map((r) => ({ key: r.codice, label: r.name, acts: r.acts }))} />
-      <p className={styles.note}>I provvedimenti «taglia-norme» contengono lunghi elenchi di atti vecchi da abrogare. Dati provvisori.</p>
+      <p className={styles.note}>I provvedimenti «taglia-norme» contengono lunghi elenchi di atti vecchi da abrogare.</p>
     </figure>
   );
 }

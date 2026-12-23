@@ -1,13 +1,15 @@
 """Build data/dvns-law/normativa-studio.json, the only file read by /dvns-law/normativa.
 
-Input: the showcase JSON exported from the versioning database (not kept in the repository).
-Usage: python3 scripts/dvns-law/build_normativa_studio.py SHOWCASE.json AS_OF OUTPUT.json
+Input, both exported from the versioning database and not kept in the repository:
+- SHOWCASE.json: texts and changes of the Constitution, corpus totals;
+- FIGURES.json: figures of the whole corpus (round 12), whose `as_of` is the reference date.
+Usage: python3 scripts/dvns-law/build_normativa_studio.py SHOWCASE.json FIGURES.json OUTPUT.json
 
 Rules:
-- versions that take effect after AS_OF are left out;
-- versions without any change to the text (metadata_only) are left out;
-- counts by act type come from the previous archive (dvns_leggi.atti) until the
-  versioning export carries the type: `by_type.provisional` says so.
+- versions that take effect after `as_of` are left out;
+- versions that change no word or number are left out, with two versions of the public
+  contracts code in which the source changed the layout and then restored it;
+- the four groups of `status` are exclusive and add up to the whole corpus.
 """
 import json
 import re
@@ -28,12 +30,8 @@ LAWS = [
 ]
 EXAMPLES = [("art_9__para_1", "2022-03-09"), ("art_41__para_1", "2022-03-09"),
             ("art_33__para_1", "2023-10-22"), ("art_81__para_1", "2012-05-08")]
-TYPES = [("Regio decreto", 87727), ("Decreto del Presidente della Repubblica", 47289), ("Legge", 32577),
-         ("Regio decreto-legge", 10048), ("Decreto luogotenenziale", 7463), ("Decreto-legge", 3849),
-         ("Decreto legislativo", 2932)]
-TYPES_TOTAL = 200156
-BUDGET = {"006G0318": 2007, "012G0252": 2013, "13G00191": 2014, "14G00203": 2015, "15G00222": 2016,
-          "17G00222": 2018, "18G00172": 2019, "22G00211": 2023, "25G00212": 2026}
+TYPES = ["Regio decreto", "Decreto del Presidente della Repubblica", "Legge", "Regio decreto-legge",
+         "Decreto luogotenenziale", "Decreto-legge", "Decreto legislativo"]
 BULK = [("010G0236", "Decreto legislativo 212/2010", 2010), ("25G00056", "Legge 56/2025", 2025),
         ("010G0249", "D.P.R. 248/2010", 2010)]
 
@@ -45,16 +43,16 @@ def accents(text: str) -> str:
     return re.sub(r"([aeiou])'(?=[\s,.;:]|$)", lambda m: "àèìòù"["aeiou".index(m[1])], text)
 
 
-def main(source: str, as_of: str, output: str) -> None:
+def main(source: str, figures: str, output: str) -> None:
     data = json.load(open(source, encoding="utf-8"))
+    corpus = json.load(open(figures, encoding="utf-8"))
+    as_of, rankings = corpus["as_of"], corpus["punto_5_classifiche"]
+    assert corpus["source_db_sha256"] == data["meta"]["source_db_sha256"], "exports of different databases"
     meta, stats = data["meta"], data["global_stats"]
     acts = {a["codice"]: a for a in data["featured_acts"]}
 
-    def changes(act):
-        return sorted(c["effective_date"] for c in act["commits"]
-                      if c["commit_type"] not in ("initial", "metadata_only") and c["effective_date"] <= as_of)
-
-    laws = [{"codice": k, "name": n, "since": acts[k]["gu_date"], "changes": changes(acts[k])} for k, n in LAWS]
+    dates = {a["codice"]: a["effective_date"] for a in rankings["aggiunta_1_date_versioni_valide_11_atti"]["atti"]}
+    laws = [{"codice": k, "name": n, "since": acts[k]["gu_date"], "changes": sorted(dates[k])} for k, n in LAWS]
 
     constitution = acts["047U0001"]
     commits = {c["id"]: c for c in constitution["commits"]}
@@ -85,7 +83,10 @@ def main(source: str, as_of: str, output: str) -> None:
                          "by": commits[diff["commit_id"]]["sources"][0]["source_label"],
                          "added": diff["words_added"], "deleted": diff["words_deleted"], "diff": [[op, accents(text)] for op, text in ops]})
 
-    links = {r["source_codice"]: r for r in stats["top_omnibus_sources"]}
+    types = {r["tipo_da_urn"]: r["acts"] for r in corpus["punto_1_tipo_di_atto"]["by_tipo_da_urn"]}
+    status = corpus["punto_3_abrogazioni"]["partizione_mutualmente_esclusiva"]
+    repealers = {r["source_codice"]: r["atti_abrogati"] for r in rankings["top_30_abrogatori_in_blocco"]}
+    budgets = rankings["aggiunta_2_leggi_finanziarie_stabilita_bilancio_2001_2026"]["leggi"]
     result = {
         "as_of": as_of,
         "source_db_sha256": meta["source_db_sha256"],
@@ -93,10 +94,11 @@ def main(source: str, as_of: str, output: str) -> None:
                    "diffs": meta["corpus_diffs"], "links": meta["corpus_inverse_links"], "modifying_acts": meta["distinct_modifying_acts"]},
         "by_decade": [{"decade": int(r["decade"][:4]), "acts": r["acts"]} for r in stats["by_decade"] if r["decade"][:4].isdigit()],
         "without_date": sum(r["acts"] for r in stats["by_decade"] if not r["decade"][:4].isdigit()),
-        "by_type": {"provisional": True, "total": TYPES_TOTAL, "rows": [{"type": t, "acts": n} for t, n in TYPES]},
-        "repealed": sum(n for k, n in stats["repealed_breakdown"].items() if k in ("testo", "elenco")),
-        "bulk_repealers": [{"codice": c, "name": n, "year": y, "acts": links[c]["acts_modified"]} for c, n, y in BULK],
-        "budget_laws": [{"codice": c, "year": y, "acts": links[c]["acts_modified"]} for c, y in BUDGET.items()],
+        "by_type": {"total": sum(types.values()), "rows": [{"type": t, "acts": types[t]} for t in TYPES]},
+        "status": {"repealed": status["abrogati_entro_as_of"], "repealed_later": status["abrogati_con_effetto_futuro"],
+                   "lapsed": status["decreti_legge_decaduti_o_non_convertiti"], "none": status["nessuna_abrogazione_trovata"]},
+        "bulk_repealers": [{"codice": c, "name": n, "year": y, "acts": repealers[c]} for c, n, y in BULK],
+        "budget_laws": [{"codice": r["codice"], "year": r["anno_finanziario"], "acts": r["atti_modificati"]} for r in budgets],
         "laws": laws,
         "constitution": {"articles": 139, "changed": [{"article": k, "changes": v} for k, v in sorted(articles.items())]},
         "examples": examples,

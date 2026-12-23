@@ -83,8 +83,8 @@ export default function NormativaPage() {
         <div className={styles.pair}><TypeBars /><RepealedWaffle /></div>
         <p>
           I regi decreti sono il tipo più numeroso: {Math.round((royal.acts / studio.by_type.total) * 100)} atti su 100. Molti atti vecchi sono stati
-          abrogati in blocco. I tre provvedimenti «taglia-norme» più grandi sono collegati, in totale, a circa{" "}
-          {integer.format(Math.round(bulk / 1000) * 1000)} atti precedenti.
+          abrogati in blocco. Nei tre provvedimenti «taglia-norme» più grandi si contano circa{" "}
+          {integer.format(Math.round(bulk / 1000) * 1000)} abrogazioni.
         </p>
         <BulkRepeal />
       </section>
@@ -107,7 +107,7 @@ export default function NormativaPage() {
         <h2 id="codici">I codici cambiano di continuo</h2>
         <p>
           Il {code.name} è del {code.since.slice(0, 4)}, ma il testo di oggi è il risultato di {integer.format(code.changes.length)} modifiche.
-          Contiamo solo le versioni con un testo diverso dalla precedente.
+          Contiamo solo le versioni in cui cambia almeno una parola o un numero.
         </p>
         <LawStripes />
         <ChangeCalendar />
@@ -133,7 +133,7 @@ export default function NormativaPage() {
         <h2 id="effetti">Una legge ne cambia molte altre</h2>
         <p>
           L&apos;archivio si può leggere anche al contrario: da una legge si arriva a tutti gli atti che ha modificato. La legge di bilancio per il{" "}
-          {latestBudget.year}, per esempio, è collegata ad altri {integer.format(latestBudget.acts)} atti.
+          {latestBudget.year}, per esempio, ne ha modificati {integer.format(latestBudget.acts)}.
         </p>
         <BudgetReach />
       </section>
@@ -151,7 +151,7 @@ export default function NormativaPage() {
         <ul className={styles.method}>
           <li>Questo studio non è un parere legale. Fa fede il testo pubblicato in Gazzetta Ufficiale.</li>
           <li>L&apos;archivio contiene gli atti dello Stato pubblicati su Normattiva. Le leggi regionali non ci sono.</li>
-          <li>Alcune modifiche nascono da una riorganizzazione del testo nella fonte e non da una nuova legge. Le stiamo separando dalle altre.</li>
+          <li>Abbiamo escluso le versioni in cui cambia solo la forma. Tra quelle contate può restare qualche riorganizzazione del testo fatta dalla fonte.</li>
           <li>I grafici sulle singole leggi si fermano alle modifiche in vigore al {formatDate(studio.as_of)}.</li>
         </ul>
         <p>

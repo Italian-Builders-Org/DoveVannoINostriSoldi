@@ -8,8 +8,13 @@ const studio = JSON.parse(text);
 test("the study file stays small and its totals reconcile", () => {
   assert.ok(text.length < 300_000, "full texts of the laws do not belong in this file");
   assert.equal(studio.by_decade.reduce((sum, r) => sum + r.acts, studio.without_date), studio.corpus.acts);
+  assert.equal(studio.by_type.total, studio.corpus.acts);
   assert.ok(studio.by_type.rows.reduce((sum, r) => sum + r.acts, 0) <= studio.by_type.total);
-  assert.ok(studio.repealed < studio.corpus.acts);
+  assert.equal(Object.values(studio.status).reduce((sum, n) => sum + n, 0), studio.corpus.acts);
+});
+
+test("the budget chart covers every year, without gaps", () => {
+  assert.deepEqual(studio.budget_laws.map((r) => r.year), Array.from({ length: 26 }, (_, i) => 2001 + i));
 });
 
 test("no change takes effect after the reference date", () => {

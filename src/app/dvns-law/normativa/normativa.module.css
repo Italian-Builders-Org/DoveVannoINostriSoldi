@@ -60,13 +60,20 @@
 .bars i > i { display: block; height: 100%; min-width: 2px; background: var(--series-1); }
 .bars b { text-align: right; font-variant-numeric: tabular-nums; }
 
+.columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; min-width: 900px; margin: 0; padding: 0; list-style: none; text-align: center; font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.columns li { display: grid; gap: .4rem; }
+.columns span { display: flex; flex-direction: column; justify-content: flex-end; height: 220px; padding-top: 1.4rem; border-bottom: 1px solid var(--color-neutral-400); }
+.columns i { flex: none; min-height: 2px; background: var(--series-1); }
+.columns small { font-size: var(--text-xs); color: var(--color-neutral-600); }
+
 .waffle { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; margin-top: 1.4rem; }
-.waffle i { aspect-ratio: 1; background: var(--l1); }
-.waffle i[data-on] { background: var(--series-1); }
+.waffle i { aspect-ratio: 1; }
+:is(.waffle, .legend) i[data-level="1"] { background: var(--l1); }
+:is(.waffle, .legend) i[data-level="2"] { background: var(--l2); }
+:is(.waffle, .legend) i[data-level="3"] { background: var(--l3); }
 .legend, .levels { display: flex; flex-wrap: wrap; gap: .3rem 1.3rem; margin: 1.1rem 0 0; padding: 0; list-style: none; font-size: var(--text-sm); }
 .legend li, .levels li { display: inline-flex; align-items: center; gap: .45rem; }
 .legend i, .levels i { width: 12px; height: 12px; flex: none; background: var(--l1); }
-.legend i[data-on] { background: var(--series-1); }
 .legend b { font-variant-numeric: tabular-nums; }
 .levels { font-size: var(--text-xs); color: var(--color-neutral-700); }
 .levels i[data-level="0"] { background: var(--l0); }

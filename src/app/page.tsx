@@ -254,7 +254,7 @@ export default async function HomePage({
             <Icon name="book-open" size={28} />
             <span>
               <strong>DVNS Law</strong>
-              Errori e rinvii a norme abrogate nelle leggi italiane
+              Gli errori nelle leggi italiane e come cambiano nel tempo
             </span>
             <Icon name="chevron-right" />
           </Link>

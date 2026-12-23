@@ -343,7 +343,7 @@ export const NAV_SERVICE_PATHS = ["/mcp", "/supporto", "/privacy", "/termini"] a
  */
 export const NAV_INNER_PAGES = [
   { path: "/comuni/pagamenti", from: "/comuni/mappa", linkedIn: "src/app/comuni/mappa/comuni-map.tsx" },
-  { path: "/dvns-law/studio-v1", from: "/dvns-law", linkedIn: "src/app/dvns-law/shared.tsx" },
+  { path: "/dvns-law/errori", from: "/dvns-law", linkedIn: "src/app/dvns-law/shared.tsx" },
   { path: "/dvns-law/normativa", from: "/dvns-law", linkedIn: "src/app/dvns-law/shared.tsx" },
 ] as const;
 

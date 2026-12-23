@@ -139,7 +139,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/studi/leggi-alla-prova",
   "/dvns-law",
   "/dvns-law/normativa",
-  "/dvns-law/studio-v1",
+  "/dvns-law/errori",
   "/studi/redditi-parlamentari",
   "/pnrr/studentati",
   "/studi/ex-ilva",

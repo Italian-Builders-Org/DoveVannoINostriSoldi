@@ -1,0 +1,292 @@
+import { HorizontalScrollRegion } from "@/components/horizontal-scroll-region";
+
+import { integer, one } from "../shared";
+import styles from "./normativa.module.css";
+import { constitutionalReforms, formatDate, shortSource, studio, type Example } from "./studio";
+
+const SQUARE = 50;
+const PER_ROW = 10;
+const COLUMN = PER_ROW + 2;
+
+/** One path per decade: a square every 50 acts, filled from the bottom. */
+function squares(count: number, column: number, height: number) {
+  let path = "";
+  for (let i = 0; i < count; i += 1) {
+    path += `M${column * COLUMN + 1 + (i % PER_ROW)} ${height - 1 - Math.floor(i / PER_ROW)}h.8v.8h-.8z`;
+  }
+  return path;
+}
+
+export function DecadeMosaic({ compact = false }: { compact?: boolean }) {
+  const rows = studio.by_decade;
+  const height = Math.ceil(Math.max(...rows.map((r) => r.acts)) / SQUARE / PER_ROW);
+  const mosaic = (
+    <div className={compact ? undefined : styles.mosaic}>
+      <svg viewBox={`0 0 ${rows.length * COLUMN} ${height}`} className={styles.mosaicSvg} role="img"
+        aria-label="Atti dello Stato per decennio: il massimo è negli anni Venti e Trenta del Novecento, poi il numero scende fino a oggi.">
+        {rows.map((r, i) => (
+          <path key={r.decade} d={squares(Math.round(r.acts / SQUARE), i, height)}>
+            <title>{`Anni ${r.decade}: ${integer.format(r.acts)} atti`}</title>
+          </path>
+        ))}
+      </svg>
+      {compact ? null : (
+        <ol className={styles.mosaicLabels} style={{ gridTemplateColumns: `repeat(${rows.length}, minmax(0, 1fr))` }}>
+          {rows.map((r) => (
+            <li key={r.decade}><b>{integer.format(r.acts)}</b><span>{r.decade}</span></li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+  if (compact) return mosaic;
+  return (
+    <figure className={styles.figure}>
+      <figcaption>
+        <strong>Un quadratino ogni {SQUARE} atti</strong>
+        <span id="mosaico-nota">Atti dello Stato pubblicati su Normattiva, per decennio. L&apos;ultimo decennio è ancora in corso.<span className={styles.swipe}> Scorri il grafico di lato.</span></span>
+      </figcaption>
+      <HorizontalScrollRegion ariaLabel="Atti per decennio" ariaDescribedBy="mosaico-nota" className={styles.scroll}>{mosaic}</HorizontalScrollRegion>
+      <p className={styles.note}>{integer.format(studio.without_date)} atti non hanno una data nella fonte e non sono nel grafico.</p>
+    </figure>
+  );
+}
+
+export function TypeBars() {
+  const { rows, total } = studio.by_type;
+  const all = [...rows, { type: "Tutti gli altri", acts: total - rows.reduce((sum, r) => sum + r.acts, 0) }];
+  const max = Math.max(...all.map((r) => r.acts));
+  return (
+    <figure className={styles.figure}>
+      <figcaption><strong>Di che cosa è fatto l&apos;archivio</strong><span>Quota degli atti per tipo</span></figcaption>
+      <ul className={styles.bars}>
+        {all.map((r) => (
+          <li key={r.type}>
+            <span>{r.type}</span>
+            <i aria-hidden="true"><i style={{ width: `${(r.acts / max) * 100}%` }} /></i>
+            <b>{one.format((r.acts / total) * 100)}%</b>
+          </li>
+        ))}
+      </ul>
+      <p className={styles.note}>Quote calcolate su {integer.format(total)} atti già classificati nel nostro archivio.</p>
+    </figure>
+  );
+}
+
+export function RepealedWaffle() {
+  const share = Math.round((studio.repealed / studio.corpus.acts) * 100);
+  return (
+    <figure className={styles.figure}>
+      <figcaption><strong>{share} atti su 100 risultano abrogati</strong><span>Ogni quadrato vale l&apos;1% dell&apos;archivio</span></figcaption>
+      <div className={styles.waffle} aria-hidden="true">
+        {Array.from({ length: 100 }, (_, i) => <i key={i} data-on={i < share || undefined} />)}
+      </div>
+      <ul className={styles.legend}>
+        <li><i data-on /> Abrogati <b>{integer.format(studio.repealed)}</b></li>
+        <li><i /> Nessuna abrogazione trovata <b>{integer.format(studio.corpus.acts - studio.repealed)}</b></li>
+      </ul>
+      <p className={styles.note}>«Nessuna abrogazione trovata» non vuol dire che l&apos;atto sia in vigore. Tra gli abrogati ce ne sono alcuni con effetto futuro.</p>
+    </figure>
+  );
+}
+
+const FIRST_YEAR = 1930;
+const LAST_YEAR = Number(studio.as_of.slice(0, 4));
+const SPAN = LAST_YEAR + 1 - FIRST_YEAR;
+const yearOf = (iso: string) => {
+  const start = Date.UTC(Number(iso.slice(0, 4)), 0, 1);
+  return Number(iso.slice(0, 4)) + (Date.parse(`${iso}T00:00:00Z`) - start) / (366 * 86_400_000);
+};
+const position = (year: number) => ((year - FIRST_YEAR) / SPAN) * 1000;
+const TICKS = [1940, 1960, 1980, 2000, 2020];
+
+export function LawStripes() {
+  return (
+    <figure className={styles.figure}>
+      <figcaption>
+        <strong>Ogni riga verticale è una versione nuova del testo</strong>
+        <span id="righe-nota">Dalla pubblicazione al {formatDate(studio.as_of)}. A destra, quante volte il testo è cambiato.</span>
+      </figcaption>
+      <HorizontalScrollRegion ariaLabel="Versioni di undici leggi nel tempo" ariaDescribedBy="righe-nota" className={styles.scroll}>
+        <ul className={styles.stripes}>
+          {studio.laws.map((law) => {
+            const start = position(yearOf(law.since));
+            return (
+              <li key={law.codice}>
+                <span>{law.name}<small>dal {law.since.slice(0, 4)}</small></span>
+                <svg viewBox="0 0 1000 30" preserveAspectRatio="none" aria-hidden="true">
+                  <rect x={start} width={1000 - start} height={30} className={styles.life} />
+                  <path className={styles.ticks} d={law.changes.map((date) => `M${position(yearOf(date)).toFixed(1)} 0v30`).join("")} />
+                </svg>
+                <b>{integer.format(law.changes.length)}</b>
+              </li>
+            );
+          })}
+          <li className={styles.stripesAxis} aria-hidden="true">
+            <span />
+            <span>{TICKS.map((year) => <i key={year} style={{ left: `${position(year) / 10}%` }}>{year}</i>)}</span>
+            <b />
+          </li>
+        </ul>
+      </HorizontalScrollRegion>
+    </figure>
+  );
+}
+
+const CODE = studio.laws[0];
+const MONTHS = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
+const LEVELS = [1, 2, 3];
+
+/** The contribution calendar of GitHub, applied to a law: columns are years, rows are months. */
+export function ChangeCalendar() {
+  const first = Number(CODE.since.slice(0, 4));
+  const years = LAST_YEAR - first + 1;
+  const byMonth = new Map<string, number>();
+  for (const date of CODE.changes) byMonth.set(date.slice(0, 7), (byMonth.get(date.slice(0, 7)) ?? 0) + 1);
+  const cell = (year: number, month: number) => `M${(year - first) * 10} ${month * 10}h8v8h-8z`;
+  const levels = LEVELS.map((level) =>
+    [...byMonth].filter(([, n]) => Math.min(n, 3) === level).map(([key]) => cell(Number(key.slice(0, 4)), Number(key.slice(5)) - 1)).join(""));
+  const empty = Array.from({ length: years * 12 }, (_, i) => cell(first + Math.floor(i / 12), i % 12)).join("");
+  const decades = Array.from({ length: Math.ceil(years / 10) }, (_, i) => first + i * 10);
+  return (
+    <figure className={styles.figure}>
+      <figcaption>
+        <strong>Il {CODE.name}, mese per mese</strong>
+        <span id="calendario-nota">Una colonna per anno, una riga per mese. {integer.format(CODE.changes.length)} modifiche al testo dal {first} a oggi.<span className={styles.swipe}> Scorri di lato fino a oggi.</span></span>
+      </figcaption>
+      <HorizontalScrollRegion ariaLabel={`Calendario delle modifiche al ${CODE.name}`} ariaDescribedBy="calendario-nota" className={styles.scroll}>
+        <div className={styles.calendar}>
+          <ol aria-hidden="true">{MONTHS.map((m, i) => <li key={m}>{i % 3 === 0 ? m : ""}</li>)}</ol>
+          <svg viewBox={`0 0 ${years * 10 - 2} 118`} role="img" aria-label={`Le modifiche al ${CODE.name} si concentrano dagli anni Settanta in poi.`}>
+            <path d={empty} data-level={0} />
+            {levels.map((d, i) => <path key={i} d={d} data-level={i + 1} />)}
+          </svg>
+          <p aria-hidden="true">{decades.map((y) => <i key={y} style={{ left: `${((y - first) / years) * 100}%` }}>{y}</i>)}</p>
+        </div>
+      </HorizontalScrollRegion>
+      <ul className={styles.levels}>
+        <li><i data-level={0} /> Nessuna modifica</li>
+        {LEVELS.map((n) => <li key={n}><i data-level={n} /> {n === 3 ? "3 o più" : n}</li>)}
+      </ul>
+    </figure>
+  );
+}
+
+export function ConstitutionMap() {
+  const changed = new Map(studio.constitution.changed.map((a) => [a.article, a.changes]));
+  const reforms = constitutionalReforms();
+  return (
+    <figure className={styles.figure}>
+      <figcaption>
+        <strong>I {studio.constitution.articles} articoli della Costituzione</strong>
+        <span>Più intenso il colore, più volte l&apos;articolo è cambiato dal 1948. I riquadri vuoti sono rimasti identici.</span>
+      </figcaption>
+      <ol className={styles.articles}>
+        {Array.from({ length: studio.constitution.articles }, (_, i) => {
+          const changes = changed.get(i + 1) ?? [];
+          const text = changes.length
+            ? `Articolo ${i + 1}: ${changes.map((c) => c.date.slice(0, 4)).join(", ")}`
+            : `Articolo ${i + 1}: mai modificato`;
+          return <li key={i} data-level={Math.min(changes.length, 3)} title={text}><span className="sr-only">{text}</span><span aria-hidden="true">{i + 1}</span></li>;
+        })}
+      </ol>
+      <ul className={styles.levels}>
+        <li><i data-level="never" /> Mai</li>
+        {LEVELS.map((n) => <li key={n}><i data-level={n} /> {n === 1 ? "1 volta" : n === 3 ? "3 o 4 volte" : `${n} volte`}</li>)}
+      </ul>
+      <details className={styles.details}>
+        <summary>Tutte le {reforms.length} date in cui è cambiata</summary>
+        <div className="table-scroll" role="region" aria-label="Modifiche alla Costituzione" tabIndex={0}>
+          <table className="table">
+            <thead><tr><th scope="col">In vigore dal</th><th scope="col">Articoli</th><th scope="col">Per effetto di</th></tr></thead>
+            <tbody>
+              {reforms.map((r) => (
+                <tr key={r.date}><th scope="row">{formatDate(r.date)}</th><td>{r.articles.join(", ")}</td><td>{r.by || "Non indicato nei dati"}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </figure>
+  );
+}
+
+/** The same history as a commit log: one row per day on which the Constitution changed. */
+export function CommitLog({ limit }: { limit: number }) {
+  return (
+    <figure className={styles.figure}>
+      <figcaption><strong>La storia della Costituzione, come su GitHub</strong><span>Le ultime {limit} modifiche al testo</span></figcaption>
+      <ol className={styles.log}>
+        {constitutionalReforms().slice(0, limit).map((r) => (
+          <li key={r.date}>
+            <p><strong>{r.articles.length > 1 ? `Modificati gli articoli ${r.articles.join(", ")}` : `Modificato l'articolo ${r.articles[0]}`}</strong></p>
+            <p><span>{r.by}</span> · <time dateTime={r.date}>{formatDate(r.date)}</time></p>
+            <Counts added={r.added} deleted={r.deleted} />
+          </li>
+        ))}
+      </ol>
+    </figure>
+  );
+}
+
+function Counts({ added, deleted }: { added: number; deleted: number }) {
+  return (
+    <span className={styles.counts}>
+      <span data-op="ins">+{integer.format(added)}</span> <span data-op="del">−{integer.format(deleted)}</span> <span>parole</span>
+    </span>
+  );
+}
+
+/** Long unchanged passages are cut to the words next to the change. */
+function context(text: string, isFirst: boolean) {
+  if (!isFirst || text.length <= 260) return text;
+  const tail = text.slice(-170);
+  return `[…] ${tail.slice(tail.indexOf(" ") + 1)}`;
+}
+
+export function DiffCard({ example, title }: { example: Example; title?: string }) {
+  return (
+    <figure className={styles.diff}>
+      <figcaption>
+        <strong>{title ?? `Costituzione, articolo ${example.article}`}</strong>
+        <span>{shortSource(example.by)} · in vigore dal {formatDate(example.date)}</span>
+        <Counts added={example.added} deleted={example.deleted} />
+      </figcaption>
+      <p>
+        {example.diff.map(([op, text], i) =>
+          op === "ins" ? <ins key={i}>{text}</ins> : op === "del" ? <del key={i}>{text}</del> : <span key={i}>{context(text, i === 0)}</span>)}
+      </p>
+    </figure>
+  );
+}
+
+function ReachBars({ rows }: { rows: readonly { key: string; label: string; acts: number }[] }) {
+  const max = Math.max(...rows.map((r) => r.acts));
+  return (
+    <ul className={styles.bars}>
+      {rows.map((r) => (
+        <li key={r.key}><span>{r.label}</span><i aria-hidden="true"><i style={{ width: `${(r.acts / max) * 100}%` }} /></i><b>{integer.format(r.acts)}</b></li>
+      ))}
+    </ul>
+  );
+}
+
+export function BudgetReach() {
+  return (
+    <figure className={styles.figure}>
+      <figcaption><strong>Quanti altri atti tocca una legge di bilancio</strong><span>Leggi finanziarie, di stabilità e di bilancio, per anno finanziario</span></figcaption>
+      <ReachBars rows={studio.budget_laws.map((r) => ({ key: r.codice, label: String(r.year), acts: r.acts }))} />
+      <p className={styles.note}>Solo gli anni presenti tra i 25 atti con più collegamenti: gli anni assenti non valgono zero.</p>
+    </figure>
+  );
+}
+
+export function BulkRepeal() {
+  return (
+    <figure className={styles.figure}>
+      <figcaption><strong>I tre atti che hanno abrogato di più</strong><span>Atti collegati a ciascuno</span></figcaption>
+      <ReachBars rows={studio.bulk_repealers.map((r) => ({ key: r.codice, label: r.name, acts: r.acts }))} />
+      <p className={styles.note}>Sono leggi «taglia-norme»: elenchi di vecchi atti da eliminare in un colpo solo.</p>
+    </figure>
+  );
+}

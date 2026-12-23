@@ -28,7 +28,7 @@ import { DvnsLawUnavailableError, loadDvnsLaw, type DvnsLawData } from "@/lib/dv
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import styles from "../dvns-law.module.css";
-import { integer, one, STUDIO_V1_PATH, Unavailable } from "../shared";
+import { integer, one, ERRORI_PATH, Unavailable } from "../shared";
 import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const title = "DVNS Law";
@@ -45,8 +45,8 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   return {
     title,
     description,
-    alternates: { canonical: `${PUBLIC_SITE_URL}${STUDIO_V1_PATH}` },
-    openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${STUDIO_V1_PATH}`, locale: "it_IT" },
+    alternates: { canonical: `${PUBLIC_SITE_URL}${ERRORI_PATH}` },
+    openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${ERRORI_PATH}`, locale: "it_IT" },
     ...(filtered ? { robots: { index: false, follow: true } } : {}),
   };
 }

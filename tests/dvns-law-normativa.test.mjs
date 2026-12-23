@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const text = await readFile(new URL("../data/dvns-law/normativa-studio.json", import.meta.url), "utf8");
+const studio = JSON.parse(text);
+
+test("the study file stays small and its totals reconcile", () => {
+  assert.ok(text.length < 300_000, "full texts of the laws do not belong in this file");
+  assert.equal(studio.by_decade.reduce((sum, r) => sum + r.acts, studio.without_date), studio.corpus.acts);
+  assert.ok(studio.by_type.rows.reduce((sum, r) => sum + r.acts, 0) <= studio.by_type.total);
+  assert.ok(studio.repealed < studio.corpus.acts);
+});
+
+test("no change takes effect after the reference date", () => {
+  for (const law of studio.laws) {
+    assert.ok(law.changes.length > 0, law.name);
+    assert.ok(law.changes.every((date) => date <= studio.as_of && date >= law.since), law.name);
+  }
+  for (const { article, changes } of studio.constitution.changed) {
+    assert.ok(article >= 1 && article <= studio.constitution.articles);
+    assert.ok(changes.every((c) => c.date <= studio.as_of && c.date > "1948-01-31"));
+  }
+});
+
+test("each example shows a real change", () => {
+  for (const example of studio.examples) {
+    assert.ok(example.diff.some(([op]) => op === "ins" || op === "del"), `articolo ${example.article}`);
+    assert.ok(example.by);
+  }
+});

@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import styles from "./dvns-law.module.css";
-import { HUB_PATH, integer, NORMATIVA_PATH, STUDIO_V1_PATH } from "./shared";
-import { loadDvnsLawVersioningMeta } from "@/lib/dvns-law-versioning";
-import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
+import { DecadeMosaic } from "./normativa/figures";
+import figures from "./normativa/normativa.module.css";
+import { studio } from "./normativa/studio";
+import { DVNS_LAW_REPOSITORY, ERRORI_PATH, HUB_PATH, integer, NORMATIVA_PATH } from "./shared";
 
 const title = "DVNS Law";
-const description =
-  "Due strumenti sulle leggi italiane: l'audit degli errori nei rinvii e l'archivio storico versionato della normativa da Normattiva.";
+const description = "Due studi sulle leggi italiane: gli errori nei testi e la storia di come cambiano, dal 1861 a oggi.";
 
 export const revalidate = 86_400;
 
@@ -22,54 +23,45 @@ export const metadata: Metadata = {
 };
 
 export default function DvnsLawHubPage() {
-  let meta = null;
-  try {
-    meta = loadDvnsLawVersioningMeta();
-  } catch {
-    meta = null;
-  }
-
   return (
-    <main className={`shell ${styles.report}`}>
+    <main className={`shell ${styles.report} ${styles.hub}`}>
       <header className={styles.hero}>
         <p className={styles.eyebrow}>Studio · Leggi</p>
         <h1>{title}</h1>
         <p className={styles.dek}>
-          Qui trovi due percorsi distinti: l&apos;analisi degli errori nei testi di legge già pubblicata, e il nuovo archivio storico della
-          normativa italiana tratto da Normattiva.
+          Leggiamo le leggi italiane come se fossero codice. Cerchiamo gli errori nei testi e ricostruiamo come cambiano nel tempo.
         </p>
       </header>
 
       <div className={styles.hubPaths}>
-        <Link href={STUDIO_V1_PATH} className={styles.hubPath}>
-          <p className={styles.eyebrow}>Percorso 1</p>
-          <h2>Studio v1</h2>
-          <p>
-            Rinvii a norme abrogate, date sbagliate e refusi nelle leggi italiane. Due analisi, verifica su Normattiva, oltre quattromila
-            errori documentati con link alle fonti.
-          </p>
-          <span className={styles.pathMeta}>Apri l&apos;audit completo</span>
-        </Link>
-
         <Link href={NORMATIVA_PATH} className={styles.hubPath}>
-          <p className={styles.eyebrow}>Percorso 2</p>
+          <figure className={styles.hubFigure}><DecadeMosaic compact /></figure>
           <h2>Il GitHub della normativa italiana</h2>
           <p>
-            Per la prima volta puoi confrontare la stessa disposizione tra date diverse, navigare le versioni e vedere chi ha modificato cosa,
-            su dati pubblici verificati sull&apos;intero corpus.
+            {integer.format(studio.corpus.acts)} atti e {integer.format(studio.corpus.versions)} versioni, dal 1861 a oggi. Che cosa è cambiato,
+            quando e per effetto di quale legge.
           </p>
-          <span className={styles.pathMeta}>
-            {meta
-              ? `${integer.format(meta.corpus_acts)} atti · vetrina di ${integer.format(meta.featured_acts_count)} leggi simbolo`
-              : "Apri l'esploratore"}
-          </span>
+          <span className={`${styles.pathMeta} link-arrow`}>Come cambiano le leggi</span>
+        </Link>
+
+        <Link href={ERRORI_PATH} className={styles.hubPath}>
+          <figure className={`${styles.hubFigure} ${figures.diff}`}>
+            <p>Il Codice dell&apos;ambiente, all&apos;articolo 171, cita la «legge 26 giugno 1990, <del>n.&nbsp;1651</del> <ins>n.&nbsp;165</ins>».</p>
+          </figure>
+          <h2>Gli errori nelle leggi</h2>
+          <p>Rinvii a norme abrogate, date sbagliate e refusi. Oltre quattromila errori, ognuno con la frase esatta e il link alla fonte.</p>
+          <span className={`${styles.pathMeta} link-arrow`}>Leggi lo studio sugli errori</span>
         </Link>
       </div>
 
+      <p className={styles.note}>
+        Codice, metodo e risultati sono su <a href={DVNS_LAW_REPOSITORY} target="_blank" rel="noreferrer">GitHub</a>.
+      </p>
+
       <section className={styles.section} id="newsletter">
         <StudyNewsletterCta
-          title="Il report di DVNS Law"
-          text="Gli approfondimenti sugli errori nelle leggi e sulla normativa versionata sono nella newsletter DVNS. Iscriviti e leggili."
+          title="Gli studi di DVNS Law"
+          text="Gli approfondimenti sugli errori e sulla storia delle leggi escono nella newsletter DVNS. Iscriviti e leggili."
         />
       </section>
     </main>

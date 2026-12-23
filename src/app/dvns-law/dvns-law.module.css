@@ -211,54 +211,13 @@
 .hubPath:hover { border-color: var(--color-neutral-500); color: var(--color-accent); }
 .hubPath h2 { font-size: var(--text-2xl); margin: 0; line-height: 1.2; letter-spacing: -.02em; }
 .hubPath p { margin: 0; max-width: none; font-size: var(--text-md); color: var(--color-text); }
-.hubPath .pathMeta { font-size: var(--text-sm); color: var(--color-neutral-600); margin-top: auto; }
-
-.normativaExplorer { display: grid; grid-template-columns: minmax(14rem, 22rem) minmax(0, 1fr); gap: 1.5rem; margin-top: 1.5rem; align-items: start; }
-.actList { display: flex; flex-direction: column; gap: .6rem; position: sticky; top: 6rem; }
-.actSearch { width: 100%; padding: .55rem .7rem; font: inherit; font-size: var(--text-sm); border: 1px solid var(--color-neutral-400); background: var(--color-bg); }
-.actFilterRow { display: flex; flex-wrap: wrap; gap: .35rem; }
-.actFilterBtn { font: inherit; font-size: var(--text-xs); padding: .25rem .5rem; border: 1px solid var(--color-neutral-300); background: var(--color-bg); cursor: pointer; }
-.actFilterBtn[aria-pressed="true"] { border-color: var(--color-neutral-900); background: var(--color-raised); font-weight: 600; }
-.actChoices { list-style: none; margin: 0; padding: 0; max-height: min(70vh, 640px); overflow: auto; border: 1px solid var(--color-neutral-300); }
-.actChoices li + li { border-top: 1px solid var(--color-neutral-200, var(--color-neutral-300)); }
-.actChoice { display: block; width: 100%; text-align: left; padding: .65rem .75rem; font: inherit; font-size: var(--text-sm); border: none; background: transparent; cursor: pointer; }
-.actChoice:hover, .actChoice[aria-current="true"] { background: var(--color-raised); }
-.actChoice strong { display: block; font-weight: 600; line-height: 1.3; }
-.actChoice small { display: block; margin-top: .2rem; color: var(--color-neutral-600); font-size: var(--text-xs); }
-
-.actDetail { min-width: 0; }
-.actDetail h3 { font-size: var(--text-2xl); margin: .25rem 0 .5rem; line-height: 1.2; }
-.actDetailMeta { font-size: var(--text-sm); color: var(--color-neutral-600); margin-bottom: 1rem; }
-.detailTabs { display: flex; flex-wrap: wrap; gap: .35rem; margin: 1rem 0; }
-.detailTab { font: inherit; font-size: var(--text-sm); padding: .4rem .65rem; border: 1px solid var(--color-neutral-300); background: var(--color-bg); cursor: pointer; }
-.detailTab[aria-selected="true"] { border-color: var(--color-neutral-900); background: var(--color-raised); font-weight: 600; }
-
-.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: .65rem; }
-.timeline li { padding: .75rem .85rem; border: 1px solid var(--color-neutral-300); background: var(--color-raised); }
-.timelineHead { display: flex; flex-wrap: wrap; gap: .35rem 1rem; align-items: baseline; justify-content: space-between; }
-.timelineHead time { font-variant-numeric: tabular-nums; font-size: var(--text-sm); font-weight: 600; }
-.timelineCounts { font-size: var(--text-xs); color: var(--color-neutral-600); font-variant-numeric: tabular-nums; }
-.timelineSummary { margin: .35rem 0 0; font-size: var(--text-sm); }
-
-.nodeList { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
-.nodeItem { border: 1px solid var(--color-neutral-300); padding: .75rem .85rem; background: var(--color-bg); }
-.nodeItem h4 { margin: 0 0 .4rem; font-size: var(--text-md); }
-.nodeItem pre { margin: 0; white-space: pre-wrap; font-family: var(--font-body); font-size: var(--text-sm); line-height: 1.55; }
-
-.diffCard { border: 1px solid var(--color-neutral-300); padding: .85rem; margin-bottom: .75rem; background: var(--color-raised); }
-.diffCard h4 { margin: 0 0 .5rem; font-size: var(--text-md); }
-.wordDiff { font-size: var(--text-sm); line-height: 1.6; white-space: pre-wrap; }
-.wordDiff ins { background: color-mix(in srgb, var(--series-1) 22%, transparent); text-decoration: none; }
-.wordDiff del { background: color-mix(in srgb, var(--series-2) 22%, transparent); text-decoration: line-through; }
-
-.inverseList { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-.inverseList li { font-size: var(--text-sm); padding: .55rem .65rem; border: 1px solid var(--color-neutral-300); }
-
-.callout { margin-top: 1.5rem; padding: 1rem 1.1rem; background: var(--color-raised); border: 1px solid var(--color-neutral-300); }
-.callout h3 { margin: 0 0 .5rem; font-size: var(--text-lg); }
+.hubPath .pathMeta { font-size: var(--text-md); font-weight: 600; color: var(--color-accent-700); margin-top: auto; }
+.hub { max-width: none; }
+.hubFigure { display: grid; align-content: end; height: 190px; margin: 0; }
+.hubFigure:has(> p) { align-content: center; }
+.hubFigure > p { padding: 1.2rem; font-size: var(--text-lg); }
 
 @media (max-width: 900px) {
   .hubPaths { grid-template-columns: minmax(0, 1fr); }
-  .normativaExplorer { grid-template-columns: minmax(0, 1fr); }
-  .actList { position: static; }
 }
+@media (max-width: 620px) { .hubFigure { height: auto; } }

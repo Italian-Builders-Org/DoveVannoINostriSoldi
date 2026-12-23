@@ -1,0 +1,119 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import "./helpers/register-ts-alias.mjs";
+
+const { assertManovraTriennio, cento, cambiamenti, datiMappa, filtraBeneficiari, confronto2026, leggiFiltri, mln, euroCent, segno } = await import("../src/lib/manovra-triennio.ts");
+
+/** 34 missions of 10 euro each; mission 3 holds health (3.6), mission 34 holds 4 euro of repaid loans. */
+function snapshot() {
+  const missioni = Array.from({ length: 34 }, (_, i) => {
+    const code = i + 1;
+    const programmi = code === 3
+      ? [{ code: "3.6", label: "Sanità", v: [6, 6, 6], governo: [5, 6, 6], page: 1, azioni: [] }, { code: "3.7", label: "Altro", v: [4, 4, 4], governo: [4, 4, 4], page: 1, azioni: [] }]
+      : [{ code: `${code}.1`, label: `P${code}`, v: [10, 10, 10], governo: [code === 11 ? 2 : 10, 10, 10], page: 1, azioni: [] }];
+    return { code, label: `M${code}`, page: 1, programmi, v: [10, 10, 10], governo: [code === 11 ? 2 : code === 3 ? 9 : 10, 10, 10] };
+  });
+  const riga = (id, extra) => ({ id, odg: 34, pagina: 1, nome: "Comune di Forlì", tipo: "comune", categoria: "verde", provincia: "FC", regione: "08", istat: "040012", ministero: "Interno", finalita: "Parco dell’Orto", generica: false, cent: [100, null], ...extra });
+  return {
+    schemaVersion: 1, datasetId: "manovra-2027-2029", missioni,
+    totali: {
+      camera: { entrateFinali: [0, 0, 0], speseFinali: [336, 336, 336], totale: [340, 340, 340], rimborsoDebito: [4, 4, 4] },
+      governo: { entrateFinali: [0, 0, 0], speseFinali: [327, 336, 336], totale: [331, 340, 340], rimborsoDebito: [4, 4, 4] },
+    },
+    categorieEntrate: [{ titolo: "TITOLO I", label: "TOTALE", v: [7, 7, 7], governo: [7, 7, 7] }],
+    // Last year: every mission 10, but mission 11 had 30 (12 already foreseen for 2027) and mission 34 had 6 without repaid loans.
+    categorieSpese: [{ titolo: "TITOLO I", label: "CONSUMI INTERMEDI", v: [336, 336, 336], governo: [327, 336, 336] }, { titolo: "TITOLO I", label: "TOTALE", v: [336, 336, 336], governo: [327, 336, 336] }],
+    anno2026: {
+      entrateFinali: [0, 0], speseFinali: [356, 338], rimborsoDebito: [3, 3], imposte: { "1.1.11": [5, 6] }, categorieSpese: [[356, 338], null],
+      missioni: Object.fromEntries(missioni.map((m) => [String(m.code), m.code === 11 ? [30, 12] : m.code === 34 ? [6, 6] : [10, 10]])),
+    },
+    imposte: [{ id: "1.1.11", label: "IRPEF", governo: [7, 7, 7], camera: [7, 7, 7] }],
+    ordini: [{ numero: 34, fondo: "875", righe: 3, cent: [150, 900] }],
+    fondi: [{ comma: "875", pagina: 1, dotazioneCent: [1000, 1000], assegnatoCent: [150, 900] }],
+    beneficiari: [riga(1), riga(2, { nome: "APS Sole", tipo: "associazione", regione: null, istat: null, categoria: "generica", finalita: "Attività proprie", generica: true, cent: [null, 900] }), riga(3, { cent: [50, null] })],
+    punti: { "040012": { nome: "Forlì", provincia: "FC", regione: "08", x: 10, y: 20 } },
+  };
+}
+
+test("accepts a coherent snapshot and refuses one that does not add up", () => {
+  assert.equal(assertManovraTriennio(snapshot()).missioni.length, 34);
+  const broken = [
+    (s) => { s.missioni[4].programmi[0].v[2] = 11; },
+    (s) => { s.missioni[10].governo[0] = 3; },
+    (s) => { s.totali.camera.rimborsoDebito[1] = 5; },
+    (s) => { s.imposte[0].camera[0] = 8; },
+    (s) => { s.beneficiari.pop(); },
+    (s) => { s.beneficiari[0].cent[0] = 101; },
+    (s) => { s.beneficiari[0].categoria = "parco"; },
+    (s) => { s.beneficiari[0].istat = "058091"; },
+    (s) => { s.punti["040012"].regione = "09"; },
+    (s) => { s.fondi[0].dotazioneCent[1] = 899; },
+    (s) => { s.anno2026.missioni["5"][0] = 11; },
+    (s) => { delete s.anno2026.missioni["5"]; },
+    (s) => { s.anno2026.categorieSpese[0][1] = 337; },
+    (s) => { delete s.anno2026.imposte["1.1.11"]; },
+  ];
+  for (const change of broken) {
+    const copy = structuredClone(snapshot());
+    change(copy);
+    assert.throws(() => assertManovraTriennio(copy), /manovra 2027-2029/);
+  }
+});
+
+test("2026 and 2027 are compared on the same spending: repaid loans stay out of the debt mission", () => {
+  const rows = confronto2026(snapshot());
+  const debt = rows.find((r) => r.id === "34");
+  assert.deepEqual([debt.prima, debt.ora, debt.delta], [6, 6, 0]);
+  const firms = rows.find((r) => r.id === "11");
+  // 20 less than 2026, of which 18 were already written in last year's law.
+  assert.deepEqual([firms.delta, firms.previsto, firms.nuovo], [-20, 12, -2]);
+  assert.equal(rows.reduce((a, r) => a + r.delta, 0), 336 - 356);
+  assert.equal(rows[0].id, "11");
+});
+
+test("the 100 euro cover all final spending, without repaid loans or health counted twice", () => {
+  const rows = cento(snapshot());
+  assert.equal(rows.reduce((a, r) => a + r.euro, 0), 336);
+  assert.ok(Math.abs(rows.reduce((a, r) => a + r.su100, 0) - 100) < 1e-9);
+  assert.equal(rows.find((r) => r.id === "interessi").euro, 6);
+  assert.equal(rows.find((r) => r.id === "sanita").euro, 16);
+  assert.equal(rows.find((r) => r.id === "territori").euro, 4);
+  assert.equal(rows.at(-1).id, "altro");
+});
+
+test("changes are ranked by size and unchanged lines stay out", () => {
+  assert.deepEqual(cambiamenti(snapshot(), 9).map((c) => [c.id, c.delta[0]]), [["11.1", 8], ["3.6", 1]]);
+});
+
+test("search ignores accents and apostrophes; hostile parameters mean no filter", () => {
+  const data = snapshot();
+  const ids = (params) => filtraBeneficiari(data, leggiFiltri(params, data)).map((b) => b.id);
+  assert.deepEqual(ids({}), [2, 1, 3]);
+  assert.deepEqual(ids({ q: "forli orto" }), [1, 3]);
+  assert.deepEqual(ids({ regione: "nd" }), [2]);
+  assert.deepEqual(ids({ categoria: "generica" }), [2]);
+  assert.deepEqual(ids({ comune: "040012" }), [1, 3]);
+  assert.deepEqual(ids({ regione: "99", tipo: "__proto__", odg: "1", categoria: "constructor", comune: "__proto__", pagina: "-3" }), [2, 1, 3]);
+  assert.equal(leggiFiltri({ pagina: "-3" }, data).pagina, 1);
+  assert.equal(leggiFiltri({ q: "x".repeat(500) }, data).q.length, 80);
+});
+
+test("the map gets every placed row, short texts, and says what it leaves out", () => {
+  const data = snapshot();
+  data.beneficiari[0].finalita = `${"parola ".repeat(40)}fine`;
+  const { luoghi, righe, fuori } = datiMappa(data);
+  assert.deepEqual(luoghi.map((l) => l.nome), ["Forlì"]);
+  assert.deepEqual(righe.map((r) => [r[0], r[2]]), [[0, 1], [0, 0.5]]);
+  assert.ok(righe[0][4].length <= 111 && righe[0][4].endsWith("parola…"));
+  assert.deepEqual(fuori, { righe: 1, euro: 9 });
+  const total = data.beneficiari.reduce((a, b) => a + (b.cent[0] ?? 0) + (b.cent[1] ?? 0), 0) / 100;
+  assert.equal(righe.reduce((a, r) => a + r[2], fuori.euro), total);
+});
+
+test("numbers read as Italian amounts", () => {
+  assert.equal(mln(2355), "2.355");
+  assert.equal(mln(64.3), "64,3");
+  assert.equal(mln(8), "8");
+  assert.equal(euroCent(5450932), "54.509,32 €");
+  assert.equal(segno(-622, "-622"), "−622");
+});

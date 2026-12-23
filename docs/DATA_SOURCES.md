@@ -146,6 +146,29 @@ I contratti di confine sono in `src/lib/data/annual-price-wage-indices-contract.
 il calcolo in `src/lib/deputati-indennita-salari.ts`: un anno mancante in una
 serie ferma il build invece di essere interpolato.
 
+## Manovra 2027-2029 dopo la Camera · Camera dei deputati
+
+`/manovra/2027`, le sue pagine di analisi e `/studi/manovra-2027-2029` leggono sei PDF della Camera e le tavole del Bilancio in breve
+2026-2028 della Ragioneria generale, bloccati per SHA-256 in `scripts/etl/specs/manovra-2027-2029.source.json`: testo A.C. 3174-bis-A/R,
+Nota di variazioni, disegno di legge del Governo, Allegato A della seduta 766, dossier di sintesi e dossier sul DPFP.
+`/manovra/2027/previsioni` aggiunge crescita, deficit e debito dal riepilogo del testo del Governo (`/manovra/2027/testo-governo`).
+
+- Il 2026 è la legge di bilancio approvata un anno prima, senza le variazioni successive. «2027 previsto» è la colonna 2027 di quella legge.
+  Missioni, categorie e imposte del 2026 ricostruiscono all’euro i suoi totali; la missione 34 si confronta senza il rimborso dei prestiti.
+- I nomi semplici di missioni, imposte e categorie sono nostri: accanto c’è il nome ufficiale nelle tabelle di dettaglio.
+- Gli importi del bilancio sono stanziamenti di competenza in euro, integrati (prima e seconda sezione). Azioni, programmi e
+  missioni ricostruiscono all’euro i totali del testo del Governo e della Camera.
+- «Spese finali» esclude il rimborso dei prestiti. Le quote su 100 euro usano questo totale; la sanità è il programma 3.6 più la missione 20.
+- Il conto di tutta la pubblica amministrazione è a legislazione vigente, di ottobre: non va sommato né confrontato riga per riga con il bilancio dello Stato.
+- I 798 contributi sono trascritti in `scripts/etl/specs/manovra-2027-odg.transcription.csv` senza indirizzi, codici fiscali,
+  contatti o IBAN; ogni importo è ritrovato nella pagina citata. Sono indicazioni al Governo, non pagamenti. Un anno assente è vuoto, non zero.
+- `categoria` raggruppa la finalità scritta nell’atto in 13 voci, assegnate leggendo ogni riga; `generica` è l’assenza di un progetto.
+- `istat` è il Comune beneficiario oppure quello della sede stampata nell’atto (solo il nome del Comune, mai l’indirizzo). I punti sono in
+  `scripts/etl/specs/manovra-2027-odg.punti.csv`, calcolati da `scripts/maps/generate_manovra_points.mjs` sui confini ISTAT.
+- Bonus e destinatari nominati citano la frase del comma: ogni cifra mostrata deve comparire nella citazione.
+- Il testo non è legge finché non lo approva il Senato e non esce in Gazzetta Ufficiale: allora si aggiornano spec, hash e payload.
+- I bilanci 2027-2029 delle Regioni non hanno ancora una fonte unica: la pagina lo dichiara e non pubblica valori parziali.
+
 ## Emendamenti alla legge di bilancio 2027 · Camera dei deputati
 
 La pagina `/parlamento/emendamenti` (sezione Istituzioni) usa lo snapshot

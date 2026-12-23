@@ -341,7 +341,11 @@ export const NAV_SERVICE_PATHS = ["/mcp", "/supporto", "/privacy", "/termini"] a
  * Public pages opened only from another page, which must link to them: the payments
  * are a second view of the map of the Comuni and are not offered anywhere else.
  */
-export const NAV_INNER_PAGES = [{ path: "/comuni/pagamenti", from: "/comuni/mappa", linkedIn: "src/app/comuni/mappa/comuni-map.tsx" }] as const;
+export const NAV_INNER_PAGES = [
+  { path: "/comuni/pagamenti", from: "/comuni/mappa", linkedIn: "src/app/comuni/mappa/comuni-map.tsx" },
+  { path: "/dvns-law/studio-v1", from: "/dvns-law", linkedIn: "src/app/dvns-law/shared.tsx" },
+  { path: "/dvns-law/normativa", from: "/dvns-law", linkedIn: "src/app/dvns-law/shared.tsx" },
+] as const;
 
 /** A site-map entry: `parent` names the menu page a nested link sits under. */
 export type SiteMapLink = Readonly<{ href: string; label: string; parent?: string }>;

@@ -1,0 +1,14 @@
+{
+  "id": "anac_od_salti_fornitori",
+  "nome": "BDNCP, dataset CIG 2007-2025, Aggiudicazioni e Aggiudicatari",
+  "ente": "ANAC",
+  "url": "https://dati.anticorruzione.it/opendata/dataset/aggiudicazioni",
+  "url_documento": "https://ted.europa.eu/",
+  "licenza": "CC BY-SA 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.it",
+  "periodo": "Salti dal 2010 al 2024, storia dei fornitori dal 2007 al 2026",
+  "copertura": "Fornitori con almeno 3 milioni di euro di contratti in un anno o in due anni di fila, e mai più di 300.000 euro l'anno né prima né dopo. Contratti d'appalto con un solo aggiudicatario e importi coerenti con la base d'asta; vale il minore tra base d'asta e aggiudicato. Esclusi farmaci, assicurazioni, concessioni, in house, contratti cancellati e affidamenti diretti da un milione in su. I salti in cui almeno il 10% del valore riguarda il Covid, dal testo dei contratti, sono contati a parte.",
+  "lacune": "L'importo è quello aggiudicato, non quello pagato. Il registro comincia nel 2007: nei primi anni un'impresa può sembrare nuova senza esserlo. Chi ha fatto il salto nel 2024 ha avuto solo un anno per vincere altri contratti, e il 2025 è incompleto. Prima del 2024 mancano in gran parte i contratti sotto 40.000 euro. Un errore di compilazione può assegnare un contratto all'impresa sbagliata: per questo i nomi sono pubblicati solo se la Gazzetta europea riporta la stessa impresa e lo stesso importo.",
+  "consultata_il": "2026-12-23",
+  "caricata": true
+}

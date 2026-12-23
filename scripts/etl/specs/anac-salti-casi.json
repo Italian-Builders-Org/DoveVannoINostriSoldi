@@ -1,0 +1,251 @@
+{
+  "regola": "Società e fondazioni italiane il cui salto è confermato da due registri ufficiali (ANAC e Gazzetta europea, stessa impresa e stesso importo): almeno 3 milioni in uno o due anni, una sola offerta, prima e dopo mai più di 300.000 euro l'anno, nessun legame con il Covid e una sede trovata in una fonte aperta. Fuori i grandi gruppi già noti, le imprese che fatturano decine di milioni ai privati, i contratti pagati da privati e non dallo Stato, i consorzi nati per una gara e le imprese che portano nome e cognome di una persona.",
+  "verificati_il": "2026-12-23",
+  "casi": [
+    {
+      "cig": "B2C214E651",
+      "registro": "CRIPPACAMPEGGIO S.R.L.",
+      "nome": "Crippacampeggio S.r.l.",
+      "ted": {
+        "avviso": "141329-2025",
+        "importo": 29675334.4
+      },
+      "oggetto": [
+        "Il villaggio olimpico temporaneo di Cortina, a Fiames"
+      ],
+      "contesto": [
+        "Produce case mobili. Ha vinto insieme a F.lli De Pra e Losberger De Boer: 377 casette, da smontare dopo i Giochi.",
+        "https://www.ilnordest.it/dossier/olimpiadi-milano-cortina-2026/villaggio-olimpico-cortina-smontaggio-casette-come-funziona-tempistiche-m992uf91"
+      ],
+      "dimensione": [
+        "159 addetti",
+        "Atoka"
+      ],
+      "sede": {
+        "indirizzo": "Carate Brianza (MB)",
+        "precisione": "comune",
+        "fonte": "Gazzetta europea",
+        "lat": 45.67655,
+        "lon": 9.23716
+      },
+      "durata": [
+        "830 giorni, cioè poco più di due anni",
+        "ANAC"
+      ],
+      "oggi": [
+        "A novembre 2026 restavano circa 190 casette su 377.",
+        "https://www.italiachecambia.org/2026/12/10-mesi-olimpiadi-milano-cortina/"
+      ],
+      "immagini": [
+        [
+          "2024-10-29",
+          "/controlli/radar-anomalie/fiames-2024-10-29.webp",
+          "La vecchia pista dell'aeroporto, prima del cantiere"
+        ],
+        [
+          "2025-09-04",
+          "/controlli/radar-anomalie/fiames-2025-09-04.webp",
+          "Le casette in fila sulla pista"
+        ],
+        [
+          "2026-11-05",
+          "/controlli/radar-anomalie/fiames-2026-11-05.webp",
+          "Gran parte della pista è di nuovo vuota"
+        ]
+      ]
+    },
+    {
+      "cig": "B18153630F",
+      "registro": "MONGOLFIERA  S.R.L.",
+      "nome": "Mongolfiera S.r.l.",
+      "ted": {
+        "avviso": "396742-2025",
+        "importo": 8237775
+      },
+      "oggetto": [
+        "Vitto e alloggio per i militari di Strade Sicure a Napoli"
+      ],
+      "contesto": [
+        "L'avviso parla solo di camere e pasti in una struttura privata, non di lavori. Tra giugno e luglio 2024 l'Esercito le ha affidato lo stesso servizio anche due volte senza gara, per 140.000 euro ogni volta e 119 militari.",
+        "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B2222FF775"
+      ],
+      "sede": {
+        "indirizzo": "Via San Giorgio 76, 80040 Volla (NA)",
+        "precisione": "indirizzo",
+        "fonte": "Registro IVA europeo",
+        "lat": 40.87628,
+        "lon": 14.35055
+      },
+      "durata": [
+        "28 mesi. Sono previsti un rinnovo di 12 mesi e una proroga di 4",
+        "Gazzetta europea"
+      ],
+      "oggi": [
+        "A questo indirizzo c'è l'Hotel Eracle, quattro stelle, con piscina semi olimpica e palestra. Il sito dell'hotel riporta la partita IVA di Mongolfiera. Le foto sono lì.",
+        "https://www.eraclehotel.it/"
+      ]
+    },
+    {
+      "cig": "7011955052",
+      "registro": "BLT ITALIA - SOCIETA' A RESPONSABILITA' LIMITATA",
+      "nome": "BLT Italia S.r.l.",
+      "ted": {
+        "avviso": "252711-2018",
+        "importo": 7722597.93
+      },
+      "oggetto": [
+        "Il sistema di produzione video di Rai Sport"
+      ],
+      "contesto": [
+        "Azienda di famiglia che produce video server per lo sport in diretta e regie mobili. La Rai era già sua cliente.",
+        "https://www.svgeurope.org/blog/headlines/blt-delivers-an-innovative-new-tablet-interface-for-sports/"
+      ],
+      "sede": {
+        "indirizzo": "Lido di Camaiore (LU)",
+        "precisione": "comune",
+        "fonte": "SVG Europe",
+        "lat": 43.89331,
+        "lon": 10.2287
+      }
+    },
+    {
+      "cig": "B4C02BBBD8",
+      "registro": "VENETIANA S.R.L.",
+      "nome": "Venetiana S.r.l.",
+      "ted": {
+        "avviso": "222044-2025",
+        "importo": 2344875.83
+      },
+      "oggetto": [
+        "Vaporetti di Venezia: le corse di primavera ed estate di cinque linee"
+      ],
+      "durata": [
+        "Tre stagioni: 2025, 2026 e 2027",
+        "ANAC"
+      ],
+      "contesto": [
+        "Faceva soprattutto giri turistici in laguna. Ha vinto quattro lotti su cinque, per 6,1 milioni, sempre con una sola offerta. Al quinto non ha partecipato nessuno.",
+        "https://www.shippingitaly.it/2025/03/14/subaffidate-a-venetiana-srl-alcune-linee-estive-di-actv-per-gli-anni-2025-2027/"
+      ],
+      "sede": {
+        "indirizzo": "Santa Croce 504, 30135 Venezia",
+        "precisione": "comune",
+        "fonte": "Registro IVA europeo",
+        "lat": 45.43857,
+        "lon": 12.31934
+      }
+    },
+    {
+      "cig": "7296579F75",
+      "registro": "FONDAZIONE GIUSEPPINA BRUNENGHI ONLUS",
+      "nome": "Fondazione Brunenghi",
+      "ted": {
+        "avviso": "98884-2018",
+        "importo": 5732460
+      },
+      "oggetto": [
+        "I servizi sanitari di Castelleone per l'azienda sanitaria di Crema"
+      ],
+      "contesto": [
+        "Fondazione nata da un lascito agli abitanti di Castelleone: gestisce la casa di riposo e ha riportato gli ambulatori in paese.",
+        "https://www.diocesidicremona.it/castelleone-alla-brunenghi-linaugurazione-della-nuova-sala-riunioni-e-di-altri-locali-29-09-2020.html"
+      ],
+      "sede": {
+        "indirizzo": "Castelleone (CR)",
+        "precisione": "comune",
+        "fonte": "Diocesi di Cremona",
+        "lat": 45.29385,
+        "lon": 9.76433
+      }
+    },
+    {
+      "cig": "9787860D94",
+      "registro": "SAICAMBIENTE S.R.L.",
+      "nome": "Saicambiente S.r.l.",
+      "ted": {
+        "avviso": "73414-2024",
+        "importo": 4399079.03
+      },
+      "oggetto": [
+        "Portare via i cumuli di materiale dal cantiere della ferrovia Spoleto-Campello"
+      ],
+      "durata": [
+        "180 giorni",
+        "ANAC"
+      ],
+      "contesto": [
+        "Ha vinto insieme a La Fornace S.r.l., di Monte San Savino.",
+        "https://ted.europa.eu/it/notice/-/detail/73414-2024"
+      ],
+      "dimensione": [
+        "Tra 6 e 9 addetti",
+        "aziendeeasy.it"
+      ],
+      "sede": {
+        "indirizzo": "Via Aretina, 06012 Città di Castello (PG)",
+        "precisione": "via",
+        "fonte": "Registro IVA europeo",
+        "lat": 43.46706,
+        "lon": 12.21858
+      },
+      "oggi": [
+        "La ferrovia non è ancora finita. A luglio 2026 un consigliere regionale dell'Umbria indicava la fine dei lavori all'inizio del 2028.",
+        "https://agenparl.eu/2026/07/04/raddoppio-ferroviario-campello-spoleto-sulla-linea-orte-falconara-ripartono-i-lavori/"
+      ]
+    },
+    {
+      "cig": "91788377E8",
+      "registro": "DYNAMIX ITALIA S.R.L.",
+      "nome": "Dynamix Italia S.r.l.",
+      "ted": {
+        "avviso": "504343-2022",
+        "importo": 3490000
+      },
+      "oggetto": [
+        "Il software di base per l'archivio digitale del patrimonio culturale"
+      ],
+      "durata": [
+        "Tre anni",
+        "ANAC"
+      ],
+      "contesto": [
+        "Contratto dato senza bando dal Ministero della Cultura, dentro il PNRR.",
+        "https://ted.europa.eu/it/notice/-/detail/504343-2022"
+      ],
+      "sede": {
+        "indirizzo": "Corso Re Umberto 26, 10128 Torino",
+        "precisione": "indirizzo",
+        "fonte": "Registro IVA europeo",
+        "lat": 45.06188,
+        "lon": 7.67177
+      }
+    },
+    {
+      "cig": "892775694F",
+      "registro": "COOPERATIVA SOCIALE PANGEA",
+      "nome": "Cooperativa sociale Pangea",
+      "ted": {
+        "avviso": "30533-2022",
+        "importo": 2248769.2
+      },
+      "oggetto": [
+        "Accoglienza di minori nella rete pubblica per rifugiati, in provincia di Siena"
+      ],
+      "durata": [
+        "Tre anni e mezzo il primo contratto, tre il secondo",
+        "ANAC"
+      ],
+      "contesto": [
+        "Due contratti con la Società della Salute Senese: 2,2 milioni nel 2021 e un altro milione nel 2022.",
+        "https://ted.europa.eu/it/notice/-/detail/30533-2022"
+      ],
+      "sede": {
+        "indirizzo": "Strada Cassia Nord 1, 53100 Siena",
+        "precisione": "indirizzo",
+        "fonte": "Registro IVA europeo",
+        "lat": 43.34341,
+        "lon": 11.30541
+      }
+    }
+  ]
+}

@@ -82,6 +82,25 @@ async function notesExplain(page, where, width) {
   assert.equal(await page.evaluate(() => new URL(location.href).searchParams.get("dato")), metric, `${where}: la nota cambia il dato sulla mappa`);
 }
 
+/** A result lies over the map: choosing it must not also press the Comune behind it. */
+async function resultIsNotTheMap(page, where, touch) {
+  // From Bologna the list covers land: in the opening shot a stray press could fall into the sea and pass.
+  for (const [name, code] of [["faenza", "039010"], ["modena", "036023"], ["imola", "037032"]]) {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    const field = await page.$('input[role="combobox"]');
+    if (touch) await field.tap(); else await field.click();
+    await page.keyboard.type(name);
+    const result = await page.waitForSelector(`#mappa-esito-${code}`, { ...WAIT, visible: true });
+    if (touch) await result.tap(); else await result.click({ delay: 80 });
+    await query(page, `scelto=${code}`);
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    assert.equal(await page.evaluate(() => new URL(location.href).searchParams.get("scelto")), code, `${where}: scelto «${name}», si apre il Comune dietro l'elenco`);
+    assert.equal((await page.$eval("aside h2", (item) => item.textContent)).toLowerCase(), name, `${where}: scheda di un altro Comune`);
+    // With touch the on-screen keyboard would cover the sheet that has just opened.
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("role") === "combobox"), !touch, `${where}: focus dopo la scelta`);
+  }
+}
+
 async function mapScenario(width) {
   const label = `Mappa dei Comuni ${width}px`;
   await runScenario(browser, { suite, label, pathname: "/comuni/mappa", width, expectedFailure, async validate(page) {
@@ -120,6 +139,17 @@ async function mapScenario(width) {
     await click(page, "Da chi arrivano e a chi vanno i soldi", "aside");
     await page.waitForFunction(() => location.pathname === "/comuni/pagamenti" && location.search.includes("037006"), WAIT);
     await page.waitForFunction(() => /Bologna/u.test(document.querySelector('section[aria-label="Pagamenti"] h2')?.textContent ?? ""), WAIT);
+  } });
+}
+
+async function searchScenario(width, touch) {
+  const label = `Ricerca sulla mappa ${width}px, ${touch ? "tocco" : "mouse"}`;
+  await runScenario(browser, { suite, label, pathname: "/comuni/mappa?scelto=037006", width, expectedFailure, async validate(page) {
+    await ready(page);
+    if (touch) await click(page, "3D");
+    await resultIsNotTheMap(page, label, touch);
+    await fits(page, label);
+    await page.screenshot({ path: `${shots}/ricerca-${width}-${touch ? "tocco" : "mouse"}.png` });
   } });
 }
 
@@ -185,6 +215,9 @@ async function failureScenario() {
 const widths = process.env.DVNS_WIDTHS?.split(",").map(Number) ?? [390, 768, 1280];
 try {
   for (const width of widths) {
+    await searchScenario(width, width < 861);
+    // Tablets and touch laptops have the wide layout.
+    if (width >= 861) await searchScenario(1024, true);
     await mapScenario(width);
     await paymentsScenario(width);
   }

@@ -614,12 +614,17 @@ function PlaceSearch({ listing, onPick }: Readonly<{ listing: Listing | null; on
     return index.flatMap((name, i) => { const score = name === wanted ? 0 : name.startsWith(wanted) ? 1 : name.includes(` ${wanted}`) ? 2 : name.includes(wanted) ? 3 : 9; return score < 9 ? [{ item: listing.comuni[i]!, score }] : []; })
       .sort((a, b) => a.score - b.score || (b.item.population ?? 0) - (a.item.population ?? 0)).slice(0, 8).map(({ item }) => item);
   }, [listing, index, wanted]);
-  const go = (istat: string) => { setText(""); setShown(false); onPick(istat); };
+  const field = useRef<HTMLInputElement>(null);
+  const go = (istat: string) => {
+    setText(""); setShown(false); onPick(istat);
+    // The on-screen keyboard would cover the sheet that opens.
+    if (isPhone() || window.matchMedia("(pointer: coarse)").matches) field.current?.blur();
+  };
   const visible = shown && wanted.length >= 2;
   return (
     <div className={styles.search} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setShown(false); }}>
       <Icon name="search" size={18} />
-      <input type="text" role="combobox" value={text} placeholder="Cerca un Comune" aria-label="Cerca un Comune" autoComplete="off" spellCheck={false}
+      <input ref={field} type="text" role="combobox" value={text} placeholder="Cerca un Comune" aria-label="Cerca un Comune" autoComplete="off" spellCheck={false}
         aria-expanded={visible} aria-controls="mappa-cerca-esiti" aria-autocomplete="list" aria-activedescendant={visible && found[at] ? `mappa-esito-${found[at].istat}` : undefined}
         onFocus={() => setShown(true)} onChange={(event) => { setText(event.target.value); setAt(0); setShown(true); }}
         onKeyDown={(event) => {
@@ -629,7 +634,8 @@ function PlaceSearch({ listing, onPick }: Readonly<{ listing: Listing | null; on
           else if (event.key === "Escape" && visible) { event.stopPropagation(); setShown(false); }
         }} />
       <ul id="mappa-cerca-esiti" role="listbox" aria-label="Comuni trovati" hidden={!visible}>
-        {found.map((item, i) => <li key={item.istat} id={`mappa-esito-${item.istat}`} role="option" aria-selected={i === at} onPointerDown={(event) => { event.preventDefault(); go(item.istat); }}><strong>{item.name}</strong><small>{listing!.provinces[item.province]!.name}</small></li>)}
+        {/* Chosen on click, not on press: with the list already gone, the end of a tap would press the map behind it. */}
+        {found.map((item, i) => <li key={item.istat} id={`mappa-esito-${item.istat}`} role="option" aria-selected={i === at} onMouseDown={(event) => event.preventDefault()} onClick={() => go(item.istat)}><strong>{item.name}</strong><small>{listing!.provinces[item.province]!.name}</small></li>)}
         {visible && listing && !found.length ? <li role="option" aria-selected={false} aria-disabled="true"><small>Nessun Comune con questo nome</small></li> : null}
       </ul>
     </div>

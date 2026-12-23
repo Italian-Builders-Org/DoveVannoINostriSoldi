@@ -351,10 +351,10 @@ function sampleDueAnalisi(view, second) {
     },
     rinvii_statali_vigenti: { rinvii: 1, salvati_da_clausola: 0, mediana_anni: 12.7, massimo_anni: 20, oltre_10_anni: 1, metodo: "mesi interi" },
     dati: {
-      repository: "https://github.com/dg996/dvns-law",
+      repository: "https://github.com/domgag96/dvns-law",
       licenza: "CC BY 4.0",
-      prima: "https://github.com/dg996/dvns-law/blob/main/risultati/errori.csv",
-      seconda: "https://github.com/dg996/dvns-law/blob/main/audit_3034_completo.tsv",
+      prima: "https://github.com/domgag96/dvns-law/blob/main/risultati/errori.csv",
+      seconda: "https://github.com/domgag96/dvns-law/blob/main/contributi/analisi_parallela_v2/audit_3034_completo.tsv",
     },
     newsletter: { numero: 2, uscita: "2026-12-18", formato: "PDF" },
   };

@@ -45,6 +45,11 @@ Gli hash in `scripts/etl/specs/` sono calcolati sui file come li salva git (fine
   `SuperbolloClient.tsx`): abolizione su un anno, sconto su tre come la relazione tecnica. Il
   confronto è tra le auto in più necessarie al pareggio e le immatricolazioni annue della fascia.
   Gli scenari con auto dall'estero e le basi di costo restano nel modello e nei test di robustezza.
+- Il conto per ente (`ContoPerEnte`, `contoAbolizione`) mostra il saldo dell'abolizione per Stato,
+  Regioni e Province sull'orizzonte dello snapshot (tre anni), con ipotesi prudente, intermedia e
+  ottimista. Un'auto usata che resta in Italia vale quanto una che torna dall'estero: IPT al
+  passaggio, bollo ogni anno, nessuna IVA nuova. Il massimo per l'usato è l'aumento dell'export
+  2011-2012 dichiarato dalla filiera, fonte di parte. Restano fuori accise e imposta RC auto.
 - La sezione sul mercato (`superbollo-contesto.ts`) calcola dalle serie ACI e UNRAE le quote
   sopra 130 kW e dei segmenti di fascia alta. Un anno senza dato viene saltato e dichiarato, non
   messo a zero.

@@ -300,3 +300,77 @@ export function curvaSaldo(
     return { x, saldoStatoMln: out.saldoStatoMln, saldoPubblicoMln: out.saldoPubblicoMln };
   });
 }
+
+/** Assumptions about how people react to the abolition; car counts are per year. */
+export type IpotesiAbolizione = {
+  elasticita: number;
+  quotaIva: number;
+  /** Cars with foreign plates that come back. */
+  autoEstero: number;
+  /** Used cars sold in Italy instead of being exported. */
+  autoUsate: number;
+};
+export type NomeIpotesi = "prudente" | "intermedia" | "ottimista";
+
+/**
+ * From "nobody changes behaviour" to every range at its most favourable end. The middle case is the
+ * arithmetic midpoint, not a forecast: no source says where in the range the truth is.
+ */
+export function ipotesiAbolizione(
+  parametri: SimulatoriParametro[],
+  autoUsateMax: number,
+): Record<NomeIpotesi, IpotesiAbolizione> {
+  if (!Number.isFinite(autoUsateMax) || autoUsateMax < 0) throw new RangeError(`autoUsateMax non valido: ${autoUsateMax}`);
+  const max = (chiave: string) => {
+    const valore = parametri.find((p) => p.chiave === chiave)?.valoreMax;
+    if (valore === null || valore === undefined) throw new Error(`parametro ${chiave}: intervallo mancante`);
+    return valore;
+  };
+  const ottimista = {
+    elasticita: max("elasticita"),
+    quotaIva: max("quota_iva_aggiuntiva"),
+    autoEstero: max("auto_estero_recuperate"),
+    autoUsate: autoUsateMax,
+  };
+  return {
+    prudente: { elasticita: 0, quotaIva: 0, autoEstero: 0, autoUsate: 0 },
+    intermedia: {
+      elasticita: ottimista.elasticita / 2,
+      quotaIva: ottimista.quotaIva / 2,
+      autoEstero: ottimista.autoEstero / 2,
+      autoUsate: ottimista.autoUsate / 2,
+    },
+    ottimista,
+  };
+}
+
+export type ContoAbolizione = {
+  anni: number;
+  statoMln: number;
+  regioniMln: number;
+  provinceMln: number;
+  totaleMln: number;
+};
+
+/** Net effect of the abolition for each level of government over the default horizon. */
+export function contoAbolizione(parametri: SimulatoriParametro[], ipotesi: IpotesiAbolizione): ContoAbolizione {
+  const preset = SCENARIO_PRESETS.find((s) => s.id === "abolizione")!;
+  const input = buildInputFromParams(parametri, {
+    ...preset,
+    override: {
+      elasticita: ipotesi.elasticita,
+      quota_iva_aggiuntiva: ipotesi.quotaIva,
+      // Without the superbollo a used car that stays pays what a returning one pays: registration
+      // tax when it changes hands and the regional tax every year. Neither brings new VAT.
+      auto_estero_recuperate: ipotesi.autoEstero + ipotesi.autoUsate,
+    },
+  });
+  const out = simulaSuperbollo(input);
+  return {
+    anni: input.orizzonteAnni,
+    statoMln: out.saldoStatoMln,
+    regioniMln: out.gettitoIndottoMln.regioni,
+    provinceMln: out.gettitoIndottoMln.province,
+    totaleMln: out.saldoPubblicoMln,
+  };
+}

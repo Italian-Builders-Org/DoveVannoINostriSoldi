@@ -47,6 +47,7 @@ export default function ControlliSintesiPage() {
         </p>
         <p className={styles.leadLinks}>
           <Link className="link-arrow" href="/controlli">Elenco segnali</Link>
+          <Link className="link-arrow" href="/controlli/radar-anomalie">Radar anomalie</Link>
           <Link className="link-arrow" href="#agenda-ai">Agenda agenti AI</Link>
           <Link className="link-arrow" href="/metodologia">Come leggiamo i dati</Link>
         </p>

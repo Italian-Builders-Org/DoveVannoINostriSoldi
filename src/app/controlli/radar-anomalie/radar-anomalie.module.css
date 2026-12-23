@@ -1,0 +1,140 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.leadLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  margin: var(--space-3) 0 0;
+}
+
+.pillarList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.pillar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pillarHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 78ch;
+}
+
+.pillarHeader p {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--color-neutral-700);
+  line-height: 1.55;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-neutral-600);
+}
+
+.metricGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-3);
+}
+
+.metricGrid div {
+  padding: var(--space-3);
+  border: 1px solid var(--color-neutral-200);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.metricLabel {
+  font-size: var(--text-sm);
+  color: var(--color-neutral-700);
+  line-height: 1.4;
+}
+
+.metricValue {
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.metricHint {
+  font-size: var(--text-sm);
+  color: var(--color-neutral-600);
+  line-height: 1.4;
+}
+
+.seriesList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.seriesList li {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  font-size: var(--text-sm);
+}
+
+.seriesBar {
+  height: 8px;
+  background: var(--color-neutral-200);
+  position: relative;
+}
+
+.seriesBar i {
+  display: block;
+  height: 100%;
+  background: var(--chart-data-primary);
+}
+
+.notes {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: var(--text-sm);
+  color: var(--color-neutral-800);
+  line-height: 1.5;
+}
+
+.notes li + li {
+  margin-top: var(--space-2);
+}
+
+.linkRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+}
+
+.fontiList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.fontiList a {
+  font-weight: 600;
+}

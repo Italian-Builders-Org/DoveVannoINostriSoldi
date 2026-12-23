@@ -3,6 +3,11 @@ import { BrandIcon } from "@/components/brand-icons";
 import { Icon } from "@/components/icons";
 import { CHATGPT_PLUGIN_URL, CLAUDE_PLUGIN_URL, CONTACT_LINKS, NEWSLETTER_URL, REPO_URL, SOCIAL_LINKS } from "@/lib/site";
 
+/** The legal notices the AGPL asks an interface to show: whoever reuses the code has to keep them. */
+function LegalNotice() {
+  return <>© 2026 DoveVannoINostriSoldi. Codice open source con <a href={`${REPO_URL}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer" aria-label="licenza AGPL-3.0 (nuova scheda)">licenza AGPL-3.0</a>, senza garanzia.</>;
+}
+
 export function SiteFooter({ variant = "full" }: { variant?: "full" | "compact" }) {
   if (variant === "compact") {
     return (
@@ -19,7 +24,7 @@ export function SiteFooter({ variant = "full" }: { variant?: "full" | "compact" 
             Progetto di{" "}
             <a href="https://x.com/dom_gag_96" target="_blank" rel="noreferrer">@dom_gag_96</a> e{" "}
             <a href="https://x.com/fragiannicola" target="_blank" rel="noreferrer">@fragiannicola</a>
-            . Verifica sempre le fonti originali.
+            . Verifica sempre le fonti originali. <LegalNotice />
           </p>
         </div>
       </footer>
@@ -85,7 +90,7 @@ export function SiteFooter({ variant = "full" }: { variant?: "full" | "compact" 
           </div>
           <p className="footer-disclaimer">
             Usiamo anche l’AI per organizzare e presentare i dati. Sono possibili errori:
-            verifica le fonti originali prima di decidere. Il sito non fornisce consulenza.
+            verifica le fonti originali prima di decidere. Il sito non fornisce consulenza. <LegalNotice />
           </p>
         </div>
       </div>

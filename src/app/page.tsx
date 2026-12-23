@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { BrandIcon } from "@/components/brand-icons";
+import { HomeFacts } from "@/components/home-facts";
 import { HomePathways } from "@/components/home-pathways";
 import { PeriodSelector } from "@/components/period-selector";
 import { getHomeAnomalySignals, type AuditSignal } from "@/lib/audit-data";
@@ -12,6 +13,7 @@ import {
   longDate,
   percent,
 } from "@/lib/format";
+import { buildHomeFacts } from "@/lib/home-facts";
 import { buildHomeItalyFunnel, type HomeItalyFunnel } from "@/lib/home-italy-funnel";
 import {
   availableSiopeYears,
@@ -200,10 +202,14 @@ export default async function HomePage({
               <Link prefetch={false} href="/comuni/mappa" className={styles.municipalities}>
                 <Icon name="map" /> Mappa dei Comuni
               </Link>
+              <Link prefetch={false} href="/assistente" className={styles.municipalities}>
+                <Icon name="assistant" /> Chiedi all’AI
+              </Link>
             </div>
           </div>
           <SpendingBreakdown pa={funnel.pa} overview={overview} />
         </div>
+        <HomeFacts facts={buildHomeFacts()} />
         <div className={styles.ask}>
           <div className={styles.askIntro}>
             <label htmlFor="home-assistant-question" className={styles.askLabel}>

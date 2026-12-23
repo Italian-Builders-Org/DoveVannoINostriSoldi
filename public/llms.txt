@@ -92,5 +92,5 @@ descrive il contratto e la procedura di integrazione.
 ## Privacy e codice
 
 - [Privacy](https://www.dovevannoinostrisoldi.com/privacy): consultazione pubblica senza account.
-- [Repository](https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi): codice, ETL, test, documentazione, AGPL-3.0 e licenza commerciale opzionale.
+- [Repository](https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi): codice, ETL, test, documentazione, AGPL-3.0 con attribuzione a DVNS e licenza commerciale opzionale.
 - [Attribuzioni di terze parti](https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/blob/main/THIRD_PARTY_NOTICES.md): licenze delle fonti e dei componenti riusati.

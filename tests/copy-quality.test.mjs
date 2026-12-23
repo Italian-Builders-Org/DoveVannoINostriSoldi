@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
@@ -60,6 +61,26 @@ test("project code is dual-licensed AGPL with optional commercial terms", async 
   assert.match(termini, /Affero/);
   assert.match(llms, /AGPL-3\.0/);
   assert.doesNotMatch(`${readme}\n${termini}\n${llms}\n${notices}`, /licenza MIT|MIT License/i);
+});
+
+test("the licence asks for credit and protects the DVNS name without touching the AGPL text", async () => {
+  const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+  const [license, readme, commercial, contributing, termini, footer] = await Promise.all(
+    ["LICENSE", "README.md", "COMMERCIAL.md", "CONTRIBUTING.md", "src/app/termini/page.tsx", "src/components/site-footer.tsx"].map(read),
+  );
+  const start = license.indexOf("                    GNU AFFERO GENERAL PUBLIC LICENSE\n");
+  const terms = license.slice(0, start);
+  assert.equal(createHash("sha256").update(license.slice(start)).digest("hex"), "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0", "testo AGPL modificato");
+  // Section 7 allows only these kinds of terms: any other restriction could be removed by whoever receives the code.
+  assert.match(terms, /section 7/iu);
+  for (const letter of ["7(b)", "7(c)", "7(d)", "7(e)"]) assert.ok(terms.includes(letter), `manca ${letter}`);
+  const credit = "Basato su DoveVannoINostriSoldi (DVNS)";
+  for (const [name, text] of Object.entries({ license: terms, readme, commercial, termini })) assert.ok(text.replace(/\s+/gu, " ").includes(credit), `${name}: dicitura assente`);
+  assert.match(contributing, /sezione 7/u);
+  // The credit must be kept in the legal notices of the interface: the site has to show its own.
+  assert.equal(footer.match(/<LegalNotice \/>/gu)?.length, 2, "note legali assenti da un piè di pagina");
+  assert.match(footer, /senza garanzia/u);
+  assert.match(footer, /REPO_URL\}\/blob\/main\/LICENSE/u);
 });
 
 test("public copy avoids old branding, dash separators and known filler phrases", async () => {

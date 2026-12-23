@@ -132,6 +132,8 @@ export function publicPageMetadata(input: PublicPageMetadataInput): Metadata {
       ...(pageDescription ? { description: pageDescription } : {}),
       ...twitter,
     },
+    // The root layout sets twitter:image to the logo: a page with its own image replaces it.
+    ...(image ? { other: { "twitter:image": new URL(image, PUBLIC_SITE_URL).toString() } } : {}),
   };
 }
 

@@ -1317,6 +1317,7 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 }
 .footer-makers { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-size: var(--text-sm); }
 .footer-makers a { color: var(--color-text); font-weight: 500; }
+.footer-disclaimer a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .footer-disclaimer { margin: 0; padding-top: 3px; max-width: 96ch; font-size: var(--font-size-caption); line-height: 1.6; }
 
 /* Two transparent engravings share the site's theme colours. */

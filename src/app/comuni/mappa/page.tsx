@@ -9,6 +9,7 @@ import styles from "./mappa.module.css";
 
 export const metadata = publicPageMetadata({
   path: "/comuni/mappa",
+  image: "/og/mappa-dei-comuni.jpg",
   title: "Mappa dei Comuni italiani",
   description: "I 7.894 Comuni italiani su una mappa in 2D e 3D: spese, entrate, servizi, appalti, PNRR, personale, redditi e popolazione, con 53 dati a confronto.",
 });

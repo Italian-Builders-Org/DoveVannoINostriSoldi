@@ -67,7 +67,7 @@ export function WaitlistForm() {
       </label>
       <label className={styles.consent}>
         <input name="consent" type="checkbox" required />
-        <span>Potete scrivermi su questo studio e sui progetti che ne nasceranno. Ho letto l&apos;<a href="/privacy#contatti-dvns-law">informativa privacy</a>.</span>
+        <span>Potete scrivermi su DVNS Law. Ho letto l&apos;<a href="/privacy#contatti-dvns-law">informativa privacy</a>.</span>
       </label>
       <button type="submit" className="btn btn-primary" disabled={state.status === "sending"}>
         {state.status === "sending" ? "Invio in corso" : "Invia"}

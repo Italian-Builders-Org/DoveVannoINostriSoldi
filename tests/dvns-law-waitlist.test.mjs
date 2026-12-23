@@ -29,7 +29,7 @@ test("the waiting list refuses bad addresses, unknown profiles and missing conse
 });
 
 test("form profiles and notice version match what the database accepts", async () => {
-  const sql = await readFile(new URL("../supabase/migrations/20261223190000_dvns_law_lista_attesa.sql", import.meta.url), "utf8");
+  const sql = await readFile(new URL("../supabase/migrations/20261223205402_dvns_law_lista_attesa.sql", import.meta.url), "utf8");
   const allowed = [...sql.match(/profilo in \(([^)]+)\)/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
   assert.deepEqual(allowed, WAITLIST_PROFILES.map(([id]) => id));
   assert.match(WAITLIST_NOTICE_VERSION, /^\d{4}-\d{2}-\d{2}$/);

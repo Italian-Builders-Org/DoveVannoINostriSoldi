@@ -1,4 +1,4 @@
--- Lista d'attesa di DVNS Law: contatti di chi è interessato allo studio e a ciò che ne nascerà.
+-- Contatti di chi è interessato a DVNS Law, usati soltanto per DVNS Law.
 -- Sono dati personali: schema separato da dvns_leggi, RLS attiva senza policy, nessun
 -- ruolo dell'applicazione può leggere la tabella. Il sito può solo aggiungere un
 -- indirizzo, tramite la funzione qui sotto, con il ruolo già usato da DVNS Law.

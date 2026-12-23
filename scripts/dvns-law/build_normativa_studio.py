@@ -14,6 +14,7 @@ Rules:
 import json
 import re
 import sys
+from pathlib import Path
 
 LAWS = [
     ("030U1398", "Codice penale"),
@@ -44,8 +45,7 @@ def accents(text: str) -> str:
 
 
 def main(source: str, figures: str, output: str) -> None:
-    data = json.load(open(source, encoding="utf-8"))
-    corpus = json.load(open(figures, encoding="utf-8"))
+    data, corpus = (json.loads(Path(p).read_text(encoding="utf-8")) for p in (source, figures))
     as_of, rankings = corpus["as_of"], corpus["punto_5_classifiche"]
     assert corpus["source_db_sha256"] == data["meta"]["source_db_sha256"], "exports of different databases"
     meta, stats = data["meta"], data["global_stats"]

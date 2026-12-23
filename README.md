@@ -268,7 +268,7 @@ Coda di sviluppo con priorità e issue: [docs/ROADMAP.md](docs/ROADMAP.md).
 <!-- Grazie a tutti i contributori del progetto! -->
 
 <a href="https://github.com/metaforismo"><img src="https://avatars.githubusercontent.com/u/39646696?v=4" width="50" height="50" alt="metaforismo" style="border-radius:50%" /></a>
-<a href="https://github.com/dg996"><img src="https://avatars.githubusercontent.com/u/111145375?v=4" width="50" height="50" alt="dg996" style="border-radius:50%" /></a>
+<a href="https://github.com/domgag96"><img src="https://avatars.githubusercontent.com/u/111145375?v=4" width="50" height="50" alt="domgag96" style="border-radius:50%" /></a>
 <a href="https://github.com/sephmartin"><img src="https://avatars.githubusercontent.com/u/275498367?v=4" width="50" height="50" alt="sephmartin" style="border-radius:50%" /></a>
 <a href="https://github.com/lucaosti"><img src="https://avatars.githubusercontent.com/u/27920903?v=4" width="50" height="50" alt="lucaosti" style="border-radius:50%" /></a>
 <a href="https://github.com/rinocitarella"><img src="https://avatars.githubusercontent.com/u/42648964?v=4" width="50" height="50" alt="rinocitarella" style="border-radius:50%" /></a>

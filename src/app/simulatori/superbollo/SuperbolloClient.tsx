@@ -10,7 +10,15 @@ import {
   simulaSuperbollo,
   superbolloAuto,
 } from "@/lib/simulatori/superbollo-engine";
-import { buildInputFromParams, SCENARIO_PRESETS, type ScenarioPresetId } from "@/lib/simulatori/superbollo-scenarios";
+import {
+  buildInputFromParams,
+  contoAbolizione,
+  ipotesiAbolizione,
+  SCENARIO_PRESETS,
+  type IpotesiAbolizione,
+  type NomeIpotesi,
+  type ScenarioPresetId,
+} from "@/lib/simulatori/superbollo-scenarios";
 
 import styles from "../simulatori.module.css";
 
@@ -207,6 +215,133 @@ export function SiRipaga({ parametri }: { parametri: SimulatoriParametro[] }) {
             " Lo sconto vale un anno solo: chi compra risparmia una volta, poi paga come oggi."}
         </p>
       </div>
+    </div>
+  );
+}
+
+const NOMI_IPOTESI: { id: NomeIpotesi; etichetta: string }[] = [
+  { id: "prudente", etichetta: "Prudente" },
+  { id: "intermedia", etichetta: "Intermedia" },
+  { id: "ottimista", etichetta: "Ottimista" },
+];
+
+const milioni = (v: number) => {
+  const tondo = Math.round(v);
+  return `${tondo > 0 ? "+" : tondo < 0 ? "−" : ""}${integer.format(Math.abs(tondo))} mln`;
+};
+
+export function ContoPerEnte({ parametri, autoUsateMax }: { parametri: SimulatoriParametro[]; autoUsateMax: number }) {
+  const id = useId();
+  const preset = useMemo(() => ipotesiAbolizione(parametri, autoUsateMax), [parametri, autoUsateMax]);
+  const [ipotesi, setIpotesi] = useState<IpotesiAbolizione>(preset.ottimista);
+  const conto = useMemo(() => contoAbolizione(parametri, ipotesi), [parametri, ipotesi]);
+  const massimi = preset.ottimista;
+  const attiva = (nome: NomeIpotesi) =>
+    (Object.keys(massimi) as (keyof IpotesiAbolizione)[]).every((k) => preset[nome][k] === ipotesi[k]);
+
+  const leve: { chiave: keyof IpotesiAbolizione; etichetta: string; nota: string; passo: number; formato: (v: number) => string }[] = [
+    {
+      chiave: "elasticita",
+      etichetta: "Quanto salgono le vendite di auto nuove",
+      nota: "Aumento in percentuale per ogni 1% di risparmio sul prezzo.",
+      passo: 0.1,
+      formato: (v) => `${one.format(v)}%`,
+    },
+    {
+      chiave: "quotaIva",
+      etichetta: "Quanta IVA è un incasso nuovo",
+      nota: "0% se chi compra avrebbe speso comunque quei soldi.",
+      passo: 0.05,
+      formato: (v) => `${integer.format(v * 100)}%`,
+    },
+    {
+      chiave: "autoEstero",
+      etichetta: "Auto che tornano da targa estera",
+      nota: "All'anno. Non esistono dati ufficiali.",
+      passo: 100,
+      formato: (v) => integer.format(v),
+    },
+    {
+      chiave: "autoUsate",
+      etichetta: "Auto usate non più vendute all'estero",
+      nota: "All'anno. Restano in Italia e cambiano proprietario.",
+      passo: 100,
+      formato: (v) => integer.format(v),
+    },
+  ];
+  const righe = [
+    { nome: "Stato", voce: "superbollo perso, IVA nuova", valore: conto.statoMln },
+    { nome: "Regioni", voce: "bollo", valore: conto.regioniMln },
+    { nome: "Province", voce: "imposta di trascrizione", valore: conto.provinceMln },
+  ];
+  const scala = Math.max(...righe.map((r) => Math.abs(r.valore)), 1);
+
+  return (
+    <div className={styles.tool}>
+      <span className={styles.choiceLabel} id={`${id}-ipotesi`}>Ipotesi</span>
+      <div className={`${styles.segmented} ${styles.segmentedThree}`} role="group" aria-labelledby={`${id}-ipotesi`}>
+        {NOMI_IPOTESI.map((n) => (
+          <button key={n.id} type="button" aria-pressed={attiva(n.id)} onClick={() => setIpotesi(preset[n.id])}>
+            {n.etichetta}
+          </button>
+        ))}
+      </div>
+
+      <div aria-live="polite">
+        <p className={styles.verdict}>
+          In {integer.format(conto.anni)} anni i conti pubblici {conto.totaleMln < 0 ? "perdono" : "guadagnano"}{" "}
+          <strong>{integer.format(Math.abs(Math.round(conto.totaleMln)))} milioni</strong>.
+        </p>
+        <figure className={styles.figure} aria-labelledby={`${id}-caption`}>
+          <figcaption id={`${id}-caption`}>
+            <strong>Chi perde e chi guadagna</strong>
+            <span>milioni di euro, totale di {integer.format(conto.anni)} anni, valori arrotondati</span>
+          </figcaption>
+          <div className={styles.bars}>
+            {righe.map((r) => (
+              <div className={styles.barRow} key={r.nome}>
+                <span>{r.nome}: {r.voce}</span>
+                <strong>{milioni(r.valore)}</strong>
+                <span className={styles.track} aria-hidden="true">
+                  <span
+                    className={r.valore < 0 ? styles.trackCost : styles.trackMain}
+                    style={{ width: `${(Math.abs(r.valore) / scala) * 100}%` }}
+                  />
+                </span>
+              </div>
+            ))}
+          </div>
+        </figure>
+      </div>
+
+      <details className={styles.details}>
+        <summary>Cambia le ipotesi</summary>
+        <div className={styles.controls}>
+          {leve.map((l) => (
+            <div className={styles.control} key={l.chiave}>
+              <label htmlFor={`${id}-${l.chiave}`}>{l.etichetta}</label>
+              <span id={`${id}-${l.chiave}-nota`} className={styles.controlNote}>{l.nota}</span>
+              <span className={styles.controlValue} aria-hidden="true">{l.formato(ipotesi[l.chiave])}</span>
+              <input
+                id={`${id}-${l.chiave}`}
+                className={styles.slider}
+                type="range"
+                min={0}
+                max={massimi[l.chiave]}
+                step={l.passo}
+                value={ipotesi[l.chiave]}
+                aria-valuetext={l.formato(ipotesi[l.chiave])}
+                aria-describedby={`${id}-${l.chiave}-nota`}
+                onChange={(e) => setIpotesi({ ...ipotesi, [l.chiave]: Number(e.currentTarget.value) })}
+              />
+              <span className={styles.sliderScale} aria-hidden="true">
+                <span>{l.formato(0)}</span>
+                <span>{l.formato(massimi[l.chiave])}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </details>
     </div>
   );
 }

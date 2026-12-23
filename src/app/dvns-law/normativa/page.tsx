@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 const FIGURES = [
   ["Atti dello Stato", corpus.acts, "leggi, decreti e regolamenti"],
   ["Versioni ricostruite", corpus.versions, "i testi in vigore nel tempo"],
-  ["Articoli e commi distinti", corpus.nodes, "i testi identici sono contati una volta"],
+  ["Articoli e commi distinti", corpus.nodes, "i commi sono i paragrafi numerati di un articolo"],
   ["Modifiche confrontate", corpus.diffs, "con le parole aggiunte e quelle tolte"],
   ["Collegamenti tra leggi", corpus.links, "da chi modifica a chi viene modificato"],
 ] as const;

@@ -1,6 +1,7 @@
 import { HorizontalScrollRegion } from "@/components/horizontal-scroll-region";
 
 import { integer, one } from "../shared";
+import { LAW_NOTES, REPEALER_NOTES, TYPE_NOTES } from "./glossary";
 import styles from "./normativa.module.css";
 import { constitutionalReforms, formatDate, shortSource, studio, type Example } from "./studio";
 
@@ -61,10 +62,10 @@ export function TypeBars() {
   return (
     <figure className={styles.figure}>
       <figcaption><strong>I tipi di atto</strong><span>Quota degli atti per tipo</span></figcaption>
-      <ul className={styles.bars}>
+      <ul className={`${styles.bars} ${styles.explained}`}>
         {all.map((r) => (
           <li key={r.type}>
-            <span>{r.type}</span>
+            <span>{r.type}<small>{TYPE_NOTES[r.type]}</small></span>
             <i aria-hidden="true"><i style={{ width: `${(r.acts / max) * 100}%` }} /></i>
             <b>{one.format((r.acts / total) * 100)}%</b>
           </li>
@@ -85,15 +86,21 @@ export function RepealedWaffle() {
       <div className={styles.waffle} aria-hidden="true">
         {Array.from({ length: 100 }, (_, i) => <i key={i} data-level={groups[i] ?? 1} />)}
       </div>
-      <ul className={styles.legend}>
-        <li><i data-level={3} /> Abrogati <b>{integer.format(repealed)}</b></li>
-        <li><i data-level={2} /> Decreti-legge decaduti o non convertiti <b>{integer.format(lapsed)}</b></li>
-        <li><i data-level={1} /> Nessuna abrogazione trovata <b>{integer.format(none)}</b></li>
-      </ul>
-      <p className={styles.note}>
-        «Nessuna abrogazione trovata» non significa che l&apos;atto sia ancora in vigore. Per altri {later} atti l&apos;abrogazione è già decisa
-        ma avrà effetto più avanti.
-      </p>
+      <dl className={styles.legend}>
+        <div>
+          <dt><i data-level={3} /> Abrogati <b>{integer.format(repealed)}</b></dt>
+          <dd>Eliminati da un atto successivo. Di solito restano validi solo per i fatti avvenuti prima.</dd>
+        </div>
+        <div>
+          <dt><i data-level={2} /> Decreti-legge decaduti <b>{integer.format(lapsed)}</b></dt>
+          <dd>Il Parlamento non li ha convertiti in legge in tempo, quindi hanno perso effetto.</dd>
+        </div>
+        <div>
+          <dt><i data-level={1} /> Nessuna abrogazione trovata <b>{integer.format(none)}</b></dt>
+          <dd>La fonte non indica un&apos;abrogazione. Alcuni potrebbero comunque non servire più, per esempio perché riguardavano un singolo evento.</dd>
+        </div>
+      </dl>
+      <p className={styles.note}>Per altri {later} atti l&apos;abrogazione è già decisa ma avrà effetto più avanti.</p>
     </figure>
   );
 }
@@ -121,7 +128,7 @@ export function LawStripes() {
             const start = position(yearOf(law.since));
             return (
               <li key={law.codice}>
-                <span>{law.name}<small>dal {law.since.slice(0, 4)}</small></span>
+                <span>{law.name}<small>dal {law.since.slice(0, 4)} · {LAW_NOTES[law.codice]}</small></span>
                 <svg viewBox="0 0 1000 30" preserveAspectRatio="none" aria-hidden="true">
                   <rect x={start} width={1000 - start} height={30} className={styles.life} />
                   <path className={styles.ticks} d={law.changes.map((date) => `M${position(yearOf(date)).toFixed(1)} 0v30`).join("")} />
@@ -268,12 +275,12 @@ export function DiffCard({ example, title }: { example: Example; title?: string 
   );
 }
 
-function ReachBars({ rows }: { rows: readonly { key: string; label: string; acts: number }[] }) {
+function ReachBars({ rows }: { rows: readonly { key: string; label: string; note: string; acts: number }[] }) {
   const max = Math.max(...rows.map((r) => r.acts));
   return (
-    <ul className={styles.bars}>
+    <ul className={`${styles.bars} ${styles.explained}`}>
       {rows.map((r) => (
-        <li key={r.key}><span>{r.label}</span><i aria-hidden="true"><i style={{ width: `${(r.acts / max) * 100}%` }} /></i><b>{integer.format(r.acts)}</b></li>
+        <li key={r.key}><span>{r.label}<small>{r.note}</small></span><i aria-hidden="true"><i style={{ width: `${(r.acts / max) * 100}%` }} /></i><b>{integer.format(r.acts)}</b></li>
       ))}
     </ul>
   );
@@ -286,7 +293,7 @@ export function BudgetReach() {
     <figure className={styles.figure}>
       <figcaption>
         <strong>Quanti altri atti ha modificato ogni legge di bilancio</strong>
-        <span id="bilancio-nota">Leggi finanziarie, di stabilità e di bilancio, per anno finanziario.<span className={styles.swipe}> Scorri il grafico di lato.</span></span>
+        <span id="bilancio-nota">Ogni anno questa legge decide entrate e spese dello Stato. Fino al 2010 si chiamava legge finanziaria, dal 2011 al 2016 legge di stabilità.<span className={styles.swipe}> Scorri il grafico di lato.</span></span>
       </figcaption>
       <HorizontalScrollRegion ariaLabel="Atti modificati da ogni legge di bilancio" ariaDescribedBy="bilancio-nota" className={styles.scroll}>
         <ol className={styles.columns}>
@@ -304,8 +311,8 @@ export function BulkRepeal() {
   return (
     <figure className={styles.figure}>
       <figcaption><strong>I tre provvedimenti che hanno abrogato più atti</strong><span>Numero di atti abrogati</span></figcaption>
-      <ReachBars rows={studio.bulk_repealers.map((r) => ({ key: r.codice, label: r.name, acts: r.acts }))} />
-      <p className={styles.note}>I provvedimenti «taglia-norme» contengono lunghi elenchi di atti vecchi da abrogare.</p>
+      <ReachBars rows={studio.bulk_repealers.map((r) => ({ key: r.codice, label: r.name, note: REPEALER_NOTES[r.codice], acts: r.acts }))} />
+      <p className={styles.note}>Sono provvedimenti «taglia-norme»: contengono lunghi elenchi di atti vecchi, abrogati tutti insieme.</p>
     </figure>
   );
 }

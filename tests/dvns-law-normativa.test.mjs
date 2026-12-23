@@ -28,6 +28,13 @@ test("no change takes effect after the reference date", () => {
   }
 });
 
+test("every technical label on the page has its explanation", async () => {
+  const { TYPE_NOTES, LAW_NOTES, REPEALER_NOTES } = await import("../src/app/dvns-law/normativa/glossary.ts");
+  for (const { type } of studio.by_type.rows) assert.ok(TYPE_NOTES[type], type);
+  for (const { codice, name } of studio.laws) assert.ok(LAW_NOTES[codice], name);
+  for (const { codice, name } of studio.bulk_repealers) assert.ok(REPEALER_NOTES[codice], name);
+});
+
 test("each example shows a real change", () => {
   for (const example of studio.examples) {
     assert.ok(example.diff.some(([op]) => op === "ins" || op === "del"), `articolo ${example.article}`);

@@ -14,7 +14,7 @@ import { WaitlistForm } from "./waitlist-form";
 
 const title = "Il GitHub della normativa italiana";
 const { corpus } = studio;
-const description = `${integer.format(corpus.acts)} atti dello Stato dal 1861 a oggi, versione per versione: che cosa è cambiato, quando e per effetto di quale legge.`;
+const description = `${integer.format(corpus.acts)} atti dello Stato dal 1861 a oggi, versione per versione: che cosa è cambiato, quando e quale legge l'ha deciso.`;
 
 export const revalidate = 86_400;
 
@@ -27,17 +27,17 @@ export const metadata: Metadata = {
 
 const FIGURES = [
   ["Atti dello Stato", corpus.acts, "leggi, decreti e regolamenti"],
-  ["Versioni ricostruite", corpus.versions, "una per ogni testo entrato in vigore"],
-  ["Articoli e commi distinti", corpus.nodes, "ogni testo diverso salvato una volta"],
-  ["Modifiche confrontate", corpus.diffs, "con le parole aggiunte e tolte"],
-  ["Collegamenti tra leggi", corpus.links, "da chi modifica a chi è modificato"],
+  ["Versioni ricostruite", corpus.versions, "i testi in vigore nel tempo"],
+  ["Articoli e commi distinti", corpus.nodes, "i testi identici sono contati una volta"],
+  ["Modifiche confrontate", corpus.diffs, "con le parole aggiunte e quelle tolte"],
+  ["Collegamenti tra leggi", corpus.links, "da chi modifica a chi viene modificato"],
 ] as const;
 
 const ANALOGY = [
   ["Repository", "Una legge", "Il testo con tutta la sua storia, dal primo giorno."],
   ["Commit", "Una versione", "Il testo entrato in vigore in una certa data."],
   ["Diff", "Il confronto", "Le parole aggiunte e quelle tolte tra due versioni."],
-  ["Autore", "La legge che modifica", "L'atto per effetto del quale il testo è cambiato."],
+  ["Autore", "La legge che modifica", "L'atto che ha cambiato il testo."],
 ] as const;
 
 export default function NormativaPage() {
@@ -56,8 +56,8 @@ export default function NormativaPage() {
           <p className={styles.eyebrow}><Link href={HUB_PATH}>DVNS Law</Link> · Studio</p>
           <h1>{title}</h1>
           <p className={styles.dek}>
-            Abbiamo ricostruito {integer.format(corpus.acts)} atti dello Stato, dal 1861 a oggi, versione per versione. Per ogni modifica si vede
-            che cosa è cambiato, quando e, dove la fonte lo indica, per effetto di quale legge.
+            Abbiamo ricostruito {integer.format(corpus.acts)} atti dello Stato, dal 1861 a oggi, versione per versione. Di ogni modifica si può vedere che cosa è cambiato e
+            quando. Se la fonte lo indica, anche quale legge l&apos;ha decisa.
           </p>
           <p className={styles.actions}>
             <a href="#lancio" className="btn btn-primary">Entra in lista d&apos;attesa</a>
@@ -76,15 +76,15 @@ export default function NormativaPage() {
       <section className={styles.section} aria-labelledby="archivio">
         <h2 id="archivio">165 anni di leggi, tutte insieme</h2>
         <p>
-          Il picco è negli anni Venti e Trenta del Novecento, quando gran parte delle norme passava per regio decreto. Dagli anni Settanta gli
-          atti pubblicati calano a ogni decennio.
+          Lo Stato ha pubblicato più atti negli anni Venti e Trenta del Novecento, quando gran parte delle norme era emanata con regio decreto.
+          Dagli anni Settanta il numero scende a ogni decennio.
         </p>
         <DecadeMosaic />
         <div className={styles.pair}><TypeBars /><RepealedWaffle /></div>
         <p>
-          Il tipo di atto più numeroso è il regio decreto: {Math.round((royal.acts / studio.by_type.total) * 100)} atti su 100. Molti sono
-          stati eliminati in blocco: i tre atti «taglia-norme» più grandi hanno circa {integer.format(Math.round(bulk / 1000) * 1000)} collegamenti
-          ad atti più vecchi.
+          I regi decreti sono il tipo più numeroso: {Math.round((royal.acts / studio.by_type.total) * 100)} atti su 100. Molti atti vecchi sono stati
+          abrogati in blocco. I tre provvedimenti «taglia-norme» più grandi sono collegati, in totale, a circa{" "}
+          {integer.format(Math.round(bulk / 1000) * 1000)} atti precedenti.
         </p>
         <BulkRepeal />
       </section>
@@ -92,8 +92,8 @@ export default function NormativaPage() {
       <section className={styles.section} aria-labelledby="come-funziona">
         <h2 id="come-funziona">Come funziona</h2>
         <p>
-          Chi scrive software usa GitHub per sapere chi ha cambiato una riga, quando e perché. Una legge ha lo stesso bisogno: quelle
-          più usate cambiano decine o centinaia di volte, per effetto di altre leggi.
+          Chi scrive software usa GitHub per sapere chi ha cambiato una riga, quando e perché. Per le leggi servono le stesse
+          risposte: quelle più usate sono state modificate decine o centinaia di volte da altre leggi.
         </p>
         <ol className={styles.analogy}>
           {ANALOGY.map(([git, law, text]) => (
@@ -107,7 +107,7 @@ export default function NormativaPage() {
         <h2 id="codici">I codici cambiano di continuo</h2>
         <p>
           Il {code.name} è del {code.since.slice(0, 4)}, ma il testo di oggi è il risultato di {integer.format(code.changes.length)} modifiche.
-          Contiamo solo le versioni in cui il testo risulta diverso dalla precedente.
+          Contiamo solo le versioni con un testo diverso dalla precedente.
         </p>
         <LawStripes />
         <ChangeCalendar />
@@ -116,8 +116,8 @@ export default function NormativaPage() {
       <section className={styles.section} aria-labelledby="costituzione">
         <h2 id="costituzione">La Costituzione, articolo per articolo</h2>
         <p>
-          In quasi ottant&apos;anni sono cambiati {changed} articoli su {studio.constitution.articles}. La riforma più ampia è quella entrata in
-          vigore nel novembre 2001, che ha toccato {regionalReform.articles.length} articoli sui rapporti tra Stato, Regioni ed enti locali.
+          In quasi ottant&apos;anni sono cambiati {changed} articoli su {studio.constitution.articles}. La riforma che ne ha toccati di più è entrata in vigore
+          nel novembre 2001: {regionalReform.articles.length} articoli, sui rapporti tra Stato, Regioni ed enti locali.
         </p>
         <ConstitutionMap />
         <h3>Prima e dopo, parola per parola</h3>
@@ -126,14 +126,14 @@ export default function NormativaPage() {
           <DiffCard example={sport} />
           <DiffCard example={budget} />
         </div>
-        <p className={styles.note}>In verde e sottolineate le parole aggiunte, in rosso e barrate quelle tolte. Abbiamo ripristinato le lettere accentate, che la fonte scrive con l&apos;apostrofo.</p>
+        <p className={styles.note}>Le parole aggiunte sono in verde e sottolineate, quelle tolte in rosso e barrate. La fonte scrive gli accenti come apostrofi: qui li abbiamo corretti.</p>
       </section>
 
       <section className={styles.section} aria-labelledby="effetti">
-        <h2 id="effetti">Una legge ne cambia cento</h2>
+        <h2 id="effetti">Una legge ne cambia molte altre</h2>
         <p>
-          Partendo da una legge si può vedere anche che cosa ha modificato altrove. Quella di bilancio per il {latestBudget.year} è collegata a{" "}
-          {integer.format(latestBudget.acts)} altri atti. Chi legge solo il suo testo non vede come cambiano gli altri.
+          L&apos;archivio si può leggere anche al contrario: da una legge si arriva a tutti gli atti che ha modificato. La legge di bilancio per il{" "}
+          {latestBudget.year}, per esempio, è collegata ad altri {integer.format(latestBudget.acts)} atti.
         </p>
         <BudgetReach />
       </section>
@@ -143,20 +143,20 @@ export default function NormativaPage() {
         <ol className={styles.method}>
           <li><strong>Raccolta.</strong> Partiamo dai testi pubblici di Normattiva, la banca dati ufficiale delle leggi dello Stato.</li>
           <li><strong>Scomposizione.</strong> Dividiamo ogni versione in articoli, commi e lettere.</li>
-          <li><strong>Confronto.</strong> Mettiamo in fila le versioni e segniamo le parole aggiunte e tolte.</li>
-          <li><strong>Collegamento.</strong> Uniamo ogni modifica alla legge che l&apos;ha prodotta, quando la fonte la indica.</li>
-          <li><strong>Controllo.</strong> Verifichiamo l&apos;intero archivio con controlli automatici e a campione sul testo ufficiale.</li>
+          <li><strong>Confronto.</strong> Mettiamo le versioni in ordine di data e segniamo le parole aggiunte e quelle tolte.</li>
+          <li><strong>Collegamento.</strong> Colleghiamo ogni modifica alla legge che l&apos;ha decisa, quando la fonte la indica.</li>
+          <li><strong>Controllo.</strong> Verifichiamo tutto l&apos;archivio con controlli automatici e confrontiamo un campione con il testo di Normattiva.</li>
         </ol>
-        <h3>Che cosa non dice</h3>
+        <h3>I limiti</h3>
         <ul className={styles.method}>
-          <li>Il testo ufficiale resta quello della Gazzetta Ufficiale. Questo è uno studio, non un parere legale.</li>
-          <li>L&apos;archivio copre gli atti dello Stato pubblicati su Normattiva, non le leggi regionali.</li>
-          <li>Alcune modifiche dipendono da come la fonte ha riorganizzato il testo e non da una riforma. Le stiamo separando.</li>
-          <li>Le modifiche che entrano in vigore dopo il {formatDate(studio.as_of)} non sono nei grafici sulle singole leggi.</li>
+          <li>Questo studio non è un parere legale. Fa fede il testo pubblicato in Gazzetta Ufficiale.</li>
+          <li>L&apos;archivio contiene gli atti dello Stato pubblicati su Normattiva. Le leggi regionali non ci sono.</li>
+          <li>Alcune modifiche nascono da una riorganizzazione del testo nella fonte e non da una nuova legge. Le stiamo separando dalle altre.</li>
+          <li>I grafici sulle singole leggi si fermano alle modifiche in vigore al {formatDate(studio.as_of)}.</li>
         </ul>
         <p>
-          Codice e metodo sono su <a href={DVNS_LAW_REPOSITORY} target="_blank" rel="noreferrer">GitHub</a>. Lo studio sugli errori è in{" "}
-          <Link href={ERRORI_PATH}>Gli errori nelle leggi</Link>.
+          Il codice e il metodo sono su <a href={DVNS_LAW_REPOSITORY} target="_blank" rel="noreferrer">GitHub</a>. C&apos;è anche
+          uno studio sugli <Link href={ERRORI_PATH}>errori nelle leggi</Link>.
         </p>
         <p className={styles.note}>
           Fonte: <a href="https://www.normattiva.it" target="_blank" rel="noreferrer">Normattiva</a>. Dati al {formatDate(studio.as_of)}.
@@ -165,16 +165,16 @@ export default function NormativaPage() {
 
       <section className={styles.launch} id="lancio" aria-labelledby="lancio-titolo">
         <div>
-          <h2 id="lancio-titolo">A gennaio 2027 nasce una piattaforma da questo lavoro</h2>
+          <h2 id="lancio-titolo">Da questo lavoro nasce una piattaforma, a gennaio 2027</h2>
           <p>
-            Questo studio resta qui, aperto a tutti come il resto di DVNS. La piattaforma sarà un progetto separato, su un altro sito, e
-            partirà con un accesso su invito. Lascia la tua email per sapere quando parte e chiedere di provarla.
+            Questo studio resta aperto a tutti, come il resto di DVNS. La piattaforma sarà un progetto separato, su un altro sito, e
+            all&apos;inizio si potrà usare solo su invito. Lascia la tua email: ti scriviamo quando parte.
           </p>
-          <p>È pensata per chi lavora con le leggi ogni giorno:</p>
+          <p>La stiamo costruendo per:</p>
           <ul>
-            <li><strong>Studi legali</strong> che devono sapere quale testo valeva in una certa data.</li>
-            <li><strong>Startup AI e legal tech</strong> che lavorano con gli studi legali e hanno bisogno di testi datati e verificabili.</li>
-            <li><strong>Uffici legali e pubbliche amministrazioni</strong> che seguono le norme mentre cambiano.</li>
+            <li><strong>Studi legali</strong> che devono sapere quale testo era in vigore in una certa data.</li>
+            <li><strong>Startup AI e legal tech</strong> che lavorano con gli studi legali e hanno bisogno di testi con una data e una fonte.</li>
+            <li><strong>Uffici legali e pubbliche amministrazioni</strong> che devono restare aggiornati sulle norme.</li>
           </ul>
         </div>
         <WaitlistForm />

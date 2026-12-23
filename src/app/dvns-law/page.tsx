@@ -29,7 +29,7 @@ export default function DvnsLawHubPage() {
         <p className={styles.eyebrow}>Studio · Leggi</p>
         <h1>{title}</h1>
         <p className={styles.dek}>
-          Leggiamo le leggi italiane come se fossero codice. Cerchiamo gli errori nei testi e ricostruiamo come cambiano nel tempo.
+          Due studi sulle leggi italiane: nel primo ricostruiamo come sono cambiate dal 1861 a oggi, nel secondo cerchiamo gli errori nei testi.
         </p>
       </header>
 
@@ -38,8 +38,7 @@ export default function DvnsLawHubPage() {
           <figure className={styles.hubFigure}><DecadeMosaic compact /></figure>
           <h2>Il GitHub della normativa italiana</h2>
           <p>
-            {integer.format(studio.corpus.acts)} atti e {integer.format(studio.corpus.versions)} versioni, dal 1861 a oggi. Che cosa è cambiato,
-            quando e per effetto di quale legge.
+            {integer.format(studio.corpus.acts)} atti e {integer.format(studio.corpus.versions)} versioni, dal 1861 a oggi. Che cosa è cambiato, quando e quale legge l&apos;ha deciso.
           </p>
           <span className={`${styles.pathMeta} link-arrow`}>Come cambiano le leggi</span>
         </Link>
@@ -49,7 +48,7 @@ export default function DvnsLawHubPage() {
             <p>Il Codice dell&apos;ambiente, all&apos;articolo 171, cita la «legge 26 giugno 1990, <del>n.&nbsp;1651</del> <ins>n.&nbsp;165</ins>».</p>
           </figure>
           <h2>Gli errori nelle leggi</h2>
-          <p>Rinvii a norme abrogate, date sbagliate e refusi. Oltre quattromila errori, ognuno con la frase esatta e il link alla fonte.</p>
+          <p>Oltre quattromila tra rinvii a norme abrogate, date sbagliate e refusi. Per ognuno ci sono la frase esatta e il link alla fonte.</p>
           <span className={`${styles.pathMeta} link-arrow`}>Leggi lo studio sugli errori</span>
         </Link>
       </div>
@@ -61,7 +60,7 @@ export default function DvnsLawHubPage() {
       <section className={styles.section} id="newsletter">
         <StudyNewsletterCta
           title="Gli studi di DVNS Law"
-          text="Gli approfondimenti sugli errori e sulla storia delle leggi escono nella newsletter DVNS. Iscriviti e leggili."
+          text="Gli approfondimenti sugli errori e sulla storia delle leggi escono nella newsletter di DVNS."
         />
       </section>
     </main>

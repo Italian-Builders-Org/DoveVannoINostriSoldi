@@ -17,6 +17,8 @@ function squares(count: number, column: number, height: number) {
   return path;
 }
 
+const listed = new Intl.ListFormat("it-IT", { type: "conjunction" });
+
 export function DecadeMosaic({ compact = false }: { compact?: boolean }) {
   const rows = studio.by_decade;
   const height = Math.ceil(Math.max(...rows.map((r) => r.acts)) / SQUARE / PER_ROW);
@@ -58,7 +60,7 @@ export function TypeBars() {
   const max = Math.max(...all.map((r) => r.acts));
   return (
     <figure className={styles.figure}>
-      <figcaption><strong>Di che cosa è fatto l&apos;archivio</strong><span>Quota degli atti per tipo</span></figcaption>
+      <figcaption><strong>I tipi di atto</strong><span>Quota degli atti per tipo</span></figcaption>
       <ul className={styles.bars}>
         {all.map((r) => (
           <li key={r.type}>
@@ -68,7 +70,7 @@ export function TypeBars() {
           </li>
         ))}
       </ul>
-      <p className={styles.note}>Quote calcolate su {integer.format(total)} atti già classificati nel nostro archivio.</p>
+      <p className={styles.note}>Dati provvisori, calcolati su {integer.format(total)} atti già classificati.</p>
     </figure>
   );
 }
@@ -85,7 +87,7 @@ export function RepealedWaffle() {
         <li><i data-on /> Abrogati <b>{integer.format(studio.repealed)}</b></li>
         <li><i /> Nessuna abrogazione trovata <b>{integer.format(studio.corpus.acts - studio.repealed)}</b></li>
       </ul>
-      <p className={styles.note}>«Nessuna abrogazione trovata» non vuol dire che l&apos;atto sia in vigore. Tra gli abrogati ce ne sono alcuni con effetto futuro.</p>
+      <p className={styles.note}>«Nessuna abrogazione trovata» non significa che l&apos;atto sia ancora in vigore. Per alcuni atti l&apos;abrogazione avrà effetto in futuro. Dati provvisori.</p>
     </figure>
   );
 }
@@ -104,8 +106,8 @@ export function LawStripes() {
   return (
     <figure className={styles.figure}>
       <figcaption>
-        <strong>Ogni riga verticale è una versione nuova del testo</strong>
-        <span id="righe-nota">Dalla pubblicazione al {formatDate(studio.as_of)}. A destra, quante volte il testo è cambiato.</span>
+        <strong>Ogni riga verticale è una nuova versione del testo</strong>
+        <span id="righe-nota">Dalla pubblicazione al {formatDate(studio.as_of)}. Il numero a destra indica quante volte il testo è cambiato.</span>
       </figcaption>
       <HorizontalScrollRegion ariaLabel="Versioni di undici leggi nel tempo" ariaDescribedBy="righe-nota" className={styles.scroll}>
         <ul className={styles.stripes}>
@@ -179,7 +181,7 @@ export function ConstitutionMap() {
     <figure className={styles.figure}>
       <figcaption>
         <strong>I {studio.constitution.articles} articoli della Costituzione</strong>
-        <span>Più intenso il colore, più volte l&apos;articolo è cambiato dal 1948. I riquadri vuoti sono rimasti identici.</span>
+        <span>Il colore è più intenso se l&apos;articolo è cambiato più volte dal 1948. Quelli senza colore non sono mai cambiati.</span>
       </figcaption>
       <ol className={styles.articles}>
         {Array.from({ length: studio.constitution.articles }, (_, i) => {
@@ -219,7 +221,7 @@ export function CommitLog({ limit }: { limit: number }) {
       <ol className={styles.log}>
         {constitutionalReforms().slice(0, limit).map((r) => (
           <li key={r.date}>
-            <p><strong>{r.articles.length > 1 ? `Modificati gli articoli ${r.articles.join(", ")}` : `Modificato l'articolo ${r.articles[0]}`}</strong></p>
+            <p><strong>{r.articles.length > 1 ? `Modificati gli articoli ${listed.format(r.articles.map(String))}` : `Modificato l'articolo ${r.articles[0]}`}</strong></p>
             <p><span>{r.by}</span> · <time dateTime={r.date}>{formatDate(r.date)}</time></p>
             <Counts added={r.added} deleted={r.deleted} />
           </li>
@@ -274,9 +276,9 @@ function ReachBars({ rows }: { rows: readonly { key: string; label: string; acts
 export function BudgetReach() {
   return (
     <figure className={styles.figure}>
-      <figcaption><strong>Quanti altri atti tocca una legge di bilancio</strong><span>Leggi finanziarie, di stabilità e di bilancio, per anno finanziario</span></figcaption>
+      <figcaption><strong>A quanti altri atti è collegata una legge di bilancio</strong><span>Leggi finanziarie, di stabilità e di bilancio, per anno finanziario</span></figcaption>
       <ReachBars rows={studio.budget_laws.map((r) => ({ key: r.codice, label: String(r.year), acts: r.acts }))} />
-      <p className={styles.note}>Solo gli anni presenti tra i 25 atti con più collegamenti: gli anni assenti non valgono zero.</p>
+      <p className={styles.note}>Il grafico mostra solo le leggi di bilancio tra i 25 atti con più collegamenti. Se un anno manca, il suo dato è più basso ma non è zero. Dati provvisori.</p>
     </figure>
   );
 }
@@ -284,9 +286,9 @@ export function BudgetReach() {
 export function BulkRepeal() {
   return (
     <figure className={styles.figure}>
-      <figcaption><strong>I tre atti che hanno abrogato di più</strong><span>Atti collegati a ciascuno</span></figcaption>
+      <figcaption><strong>I tre provvedimenti che hanno abrogato più atti</strong><span>Numero di atti collegati</span></figcaption>
       <ReachBars rows={studio.bulk_repealers.map((r) => ({ key: r.codice, label: r.name, acts: r.acts }))} />
-      <p className={styles.note}>Sono leggi «taglia-norme»: elenchi di vecchi atti da eliminare in un colpo solo.</p>
+      <p className={styles.note}>I provvedimenti «taglia-norme» contengono lunghi elenchi di atti vecchi da abrogare. Dati provvisori.</p>
     </figure>
   );
 }

@@ -6,7 +6,7 @@ import "./helpers/register-ts-alias.mjs";
 const { parseWaitlistRequest, WAITLIST_PROFILES, WAITLIST_NOTICE_VERSION } = await import("../src/lib/dvns-law-waitlist.ts");
 const { POST } = await import("../src/app/api/dvns-law/lista-attesa/route.ts");
 
-const valid = { email: " Nome@Studio.it ", profile: "studio_legale", consent: true, website: "" };
+const valid = { email: " Nome@Studio.it ", profile: "studio_legale", interest: " Le versioni ", consent: true, website: "" };
 const request = (body, headers = {}) => new Request("https://example.test/api/dvns-law/lista-attesa", {
   method: "POST",
   headers: { "content-type": "application/json", host: "example.test", origin: "https://example.test", ...headers },
@@ -14,7 +14,7 @@ const request = (body, headers = {}) => new Request("https://example.test/api/dv
 });
 
 test("the waiting list accepts a valid address, normalised", () => {
-  assert.deepEqual(parseWaitlistRequest(valid), { ok: true, entry: { email: "nome@studio.it", profile: "studio_legale" }, bot: false });
+  assert.deepEqual(parseWaitlistRequest(valid), { ok: true, entry: { email: "nome@studio.it", profile: "studio_legale", interest: "Le versioni" }, bot: false });
 });
 
 test("the waiting list refuses bad addresses, unknown profiles and missing consent", () => {
@@ -22,6 +22,8 @@ test("the waiting list refuses bad addresses, unknown profiles and missing conse
     assert.equal(parseWaitlistRequest({ ...valid, email }).ok, false, String(email));
   }
   assert.equal(parseWaitlistRequest({ ...valid, profile: "boh" }).ok, false);
+  assert.equal(parseWaitlistRequest({ ...valid, interest: "x".repeat(501) }).ok, false);
+  assert.equal(parseWaitlistRequest({ ...valid, interest: "" }).entry.interest, null);
   assert.equal(parseWaitlistRequest({ ...valid, consent: "true" }).ok, false);
   assert.equal(parseWaitlistRequest(null).ok, false);
 });

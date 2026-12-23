@@ -2,12 +2,12 @@
 
 import { useRef, useState, type FormEvent } from "react";
 
-import { WAITLIST_ENDPOINT, WAITLIST_PROFILES } from "@/lib/dvns-law-waitlist";
+import { WAITLIST_ENDPOINT, WAITLIST_INTEREST_MAX, WAITLIST_PROFILES } from "@/lib/dvns-law-waitlist";
 
 import styles from "./normativa.module.css";
 
 type State = { status: "idle" | "sending" | "done" } | { status: "error"; message: string };
-const OFFLINE = "Non siamo riusciti a salvare l'iscrizione. Riprova tra qualche minuto.";
+const OFFLINE = "Non siamo riusciti a salvare il tuo contatto. Riprova tra qualche minuto.";
 
 export function WaitlistForm() {
   const [state, setState] = useState<State>({ status: "idle" });
@@ -25,6 +25,7 @@ export function WaitlistForm() {
         body: JSON.stringify({
           email: form.get("email"),
           profile: form.get("profile"),
+          interest: form.get("interest"),
           consent: form.get("consent") === "on",
           website: form.get("website"),
         }),
@@ -40,7 +41,7 @@ export function WaitlistForm() {
   }
 
   if (state.status === "done") {
-    return <p ref={done} tabIndex={-1} className={styles.done}><strong>Sei in lista.</strong> Ti scriviamo quando la piattaforma parte.</p>;
+    return <p ref={done} tabIndex={-1} className={styles.done}><strong>Grazie.</strong> Abbiamo ricevuto il tuo contatto.</p>;
   }
 
   return (
@@ -56,16 +57,20 @@ export function WaitlistForm() {
           {WAITLIST_PROFILES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </select>
       </label>
+      <label>
+        <span>Che cosa ti interessa di questo lavoro? <small>Facoltativo</small></span>
+        <textarea name="interest" rows={3} maxLength={WAITLIST_INTEREST_MAX} />
+      </label>
       <label className={styles.trap} aria-hidden="true">
         Lascia vuoto questo campo
         <input name="website" type="text" tabIndex={-1} autoComplete="off" />
       </label>
       <label className={styles.consent}>
         <input name="consent" type="checkbox" required />
-        <span>Voglio ricevere via email le notizie sul lancio della piattaforma. Ho letto l&apos;<a href="/privacy#lista-attesa">informativa privacy</a>.</span>
+        <span>Potete scrivermi su questo studio e sui progetti che ne nasceranno. Ho letto l&apos;<a href="/privacy#contatti-dvns-law">informativa privacy</a>.</span>
       </label>
       <button type="submit" className="btn btn-primary" disabled={state.status === "sending"}>
-        {state.status === "sending" ? "Invio in corso" : "Entra in lista d'attesa"}
+        {state.status === "sending" ? "Invio in corso" : "Invia"}
       </button>
       <p role="alert" className={styles.error}>{state.status === "error" ? state.message : ""}</p>
     </form>

@@ -60,7 +60,7 @@ export default function NormativaPage() {
             quando. Se la fonte lo indica, anche quale legge l&apos;ha decisa.
           </p>
           <p className={styles.actions}>
-            <a href="#lancio" className="btn btn-primary">Entra in lista d&apos;attesa</a>
+            <a href="#contatti" className="btn btn-primary">Dicci che cosa ti serve</a>
             <a href={DVNS_LAW_REPOSITORY} className="btn btn-secondary" target="_blank" rel="noreferrer">Il progetto su GitHub</a>
           </p>
         </div>
@@ -163,18 +163,19 @@ export default function NormativaPage() {
         </p>
       </section>
 
-      <section className={styles.launch} id="lancio" aria-labelledby="lancio-titolo">
+      <section className={styles.launch} id="contatti" aria-labelledby="contatti-titolo">
         <div>
-          <h2 id="lancio-titolo">Da questo lavoro nasce una piattaforma, a gennaio 2027</h2>
+          <h2 id="contatti-titolo">Lavori con le leggi? Dicci che cosa ti serve</h2>
           <p>
-            Questo studio resta aperto a tutti, come il resto di DVNS. La piattaforma sarà un progetto separato, su un altro sito, e
-            all&apos;inizio si potrà usare solo su invito. Lascia la tua email: ti scriviamo quando parte.
+            Vogliamo capire a chi può servire questo lavoro e come migliorarlo. Cerchiamo persone con cui parlarne, mostrare quello che
+            abbiamo trovato e provare a risolvere problemi concreti.
           </p>
-          <p>La stiamo costruendo per:</p>
+          <p>Ci interessa sentire soprattutto:</p>
           <ul>
-            <li><strong>Studi legali</strong> che devono sapere quale testo era in vigore in una certa data.</li>
-            <li><strong>Startup AI e legal tech</strong> che lavorano con gli studi legali e hanno bisogno di testi con una data e una fonte.</li>
+            <li><strong>Studi legali</strong> che cercano il testo in vigore in una certa data.</li>
+            <li><strong>Startup AI e legal tech</strong> che lavorano con gli studi legali e usano i testi delle leggi.</li>
             <li><strong>Uffici legali e pubbliche amministrazioni</strong> che devono restare aggiornati sulle norme.</li>
+            <li><strong>Università, ricercatori e giornalisti</strong> che studiano come cambiano le leggi.</li>
           </ul>
         </div>
         <WaitlistForm />

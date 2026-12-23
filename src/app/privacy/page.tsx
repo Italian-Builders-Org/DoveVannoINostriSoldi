@@ -152,12 +152,12 @@ export default function PrivacyPage() {
         </p>
       </section>
 
-      <section className="panel" id="lista-attesa">
-        <h2 className="panel-title">Lista d&apos;attesa di DVNS Law</h2>
+      <section className="panel" id="contatti-dvns-law">
+        <h2 className="panel-title">Contatti per DVNS Law</h2>
         <p>
-          Se ti iscrivi alla lista d&apos;attesa salviamo il tuo indirizzo email, il profilo che scegli, la data e la
-          versione di questa informativa. Li usiamo, con il tuo consenso, solo per scriverti del lancio
-          della piattaforma nata da questo studio, che sarà un progetto separato da DVNS. Restano su Supabase, in una
+          Se compili il modulo nella pagina di DVNS Law salviamo il tuo indirizzo email, il profilo che scegli, il
+          messaggio se lo scrivi, la data e la versione di questa informativa. Con il tuo consenso li usiamo per
+          scriverti di questo studio e dei progetti che ne nasceranno, anche fuori da DVNS e anche commerciali. Restano su Supabase, in una
           tabella separata che il sito non può leggere, e non li passiamo ad altri senza chiedertelo prima. Puoi chiederne la cancellazione in ogni momento scrivendo a{" "}
           <a href="mailto:gagliardidomenico46@gmail.com">gagliardidomenico46@gmail.com</a>.
         </p>

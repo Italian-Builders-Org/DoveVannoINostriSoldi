@@ -332,7 +332,7 @@ export default function StudiesPage() {
           kind: "Studio",
           topic: "Esperimento",
           title: "DVNS Law: errori logici nel diritto italiano",
-          href: "/studi/dvns-law",
+          href: "/dvns-law",
           summary:
             "Rinvii a norme abrogate, date sbagliate e refusi nelle leggi dello Stato e delle Regioni, verificati in due analisi su Normattiva. Ogni errore con la frase esatta e il link alla fonte ufficiale.",
           cta: "Leggi lo studio",

@@ -520,7 +520,9 @@ const nextConfig: NextConfig = {
   // board links land on the home page instead of a 404.
   async redirects() {
     return [
-      { source: "/studi/dvns-law/report", destination: "/studi/dvns-law", permanent: true },
+      { source: "/studi/dvns-law/report", destination: "/dvns-law/studio-v1", permanent: true },
+      { source: "/studi/dvns-law", destination: "/dvns-law", permanent: true },
+      { source: "/studi/dvns-law/:path*", destination: "/dvns-law/:path*", permanent: true },
       ...["/accedi/:path*", "/dashboard/:path*", "/condividi/:path*"].map((source) => ({
         source,
         destination: "/",

@@ -321,7 +321,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/studi/superbonus", label: "Superbonus regione per regione", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/societa-partecipate", label: "Consulenze e perdite delle società pubbliche", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/leggi-alla-prova", label: "Le leggi alla prova dei numeri", group: "Leggi e istituzioni" },
-      { href: "/studi/dvns-law", label: "DVNS Law", group: "Leggi e istituzioni" },
+      { href: "/dvns-law", label: "DVNS Law", group: "Leggi e istituzioni" },
       { href: "/studi/presenze-camera", label: "Presenze al voto alla Camera", group: "Leggi e istituzioni" },
       { href: "/studi/redditi-parlamentari", label: "Redditi dei parlamentari", group: "Leggi e istituzioni" },
       { href: "/studi/costo-magistratura", label: "Costo della magistratura", group: "Leggi e istituzioni" },

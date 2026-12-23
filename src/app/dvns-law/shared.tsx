@@ -1,4 +1,8 @@
-export const PATH = "/studi/dvns-law";
+export const HUB_PATH = "/dvns-law";
+export const STUDIO_V1_PATH = "/dvns-law/studio-v1";
+export const NORMATIVA_PATH = "/dvns-law/normativa";
+/** @deprecated use STUDIO_V1_PATH */
+export const PATH = STUDIO_V1_PATH;
 
 export const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" });
 export const one = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });

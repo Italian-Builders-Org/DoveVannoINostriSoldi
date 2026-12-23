@@ -110,7 +110,7 @@ export const HOME_STUDIES: readonly HomeStudy[] = [
   },
   {
     id: "dvns-law",
-    href: "/studi/dvns-law",
+    href: "/dvns-law",
     kind: "Studio",
     topic: "Esperimento",
     title: "DVNS Law: errori nelle leggi italiane",

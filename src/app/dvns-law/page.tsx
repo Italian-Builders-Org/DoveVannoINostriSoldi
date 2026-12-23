@@ -54,7 +54,9 @@ export default function DvnsLawHubPage() {
       </div>
 
       <p className={styles.note}>
-        Codice, metodo e risultati sono su <a href={DVNS_LAW_REPOSITORY} target="_blank" rel="noreferrer">GitHub</a>.
+        Il codice e i risultati dello studio sugli errori sono su{" "}
+        <a href={DVNS_LAW_REPOSITORY} target="_blank" rel="noreferrer">GitHub</a>. Il codice dello studio sulla normativa sarà
+        pubblicato lì a gennaio 2027.
       </p>
 
       <section className={styles.section} id="newsletter">

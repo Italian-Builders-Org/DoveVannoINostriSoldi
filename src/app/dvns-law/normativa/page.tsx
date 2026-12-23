@@ -61,7 +61,7 @@ export default function NormativaPage() {
           </p>
           <p className={styles.actions}>
             <a href="#contatti" className="btn btn-primary">Dicci che cosa ti serve</a>
-            <a href={DVNS_LAW_REPOSITORY} className="btn btn-secondary" target="_blank" rel="noreferrer">Il progetto su GitHub</a>
+            <a href="#metodo" className="btn btn-secondary">Come l&apos;abbiamo costruito</a>
           </p>
         </div>
         <DiffCard example={environment} title="Costituzione, articolo 9" />
@@ -155,8 +155,9 @@ export default function NormativaPage() {
           <li>I grafici sulle singole leggi si fermano alle modifiche in vigore al {formatDate(studio.as_of)}.</li>
         </ul>
         <p>
-          Il codice e il metodo sono su <a href={DVNS_LAW_REPOSITORY} target="_blank" rel="noreferrer">GitHub</a>. C&apos;è anche
-          uno studio sugli <Link href={ERRORI_PATH}>errori nelle leggi</Link>.
+          Il codice di questo studio non è ancora pubblico: lo pubblicheremo a gennaio 2027 su{" "}
+          <a href={DVNS_LAW_REPOSITORY} target="_blank" rel="noreferrer">GitHub</a>. Lì trovi già quello dello studio sugli{" "}
+          <Link href={ERRORI_PATH}>errori nelle leggi</Link>.
         </p>
         <p className={styles.note}>
           Fonte: <a href="https://www.normattiva.it" target="_blank" rel="noreferrer">Normattiva</a>. Dati al {formatDate(studio.as_of)}.

@@ -159,7 +159,8 @@ export default function PrivacyPage() {
           messaggio se lo scrivi, la data e la versione di questa informativa. Il titolare del
           trattamento è Domenico Gagliardi, per il progetto DVNS. Con il tuo consenso usiamo questi dati soltanto per
           scriverti di DVNS Law, non per altri progetti. Restano su Supabase, in una
-          tabella separata che il sito non può leggere, e non li passiamo ad altri senza chiedertelo prima. Puoi chiederne la cancellazione in ogni momento scrivendo a{" "}
+          tabella separata che il sito non può leggere, e non li passiamo ad altri senza chiedertelo prima. Li cancelliamo dopo 12 mesi dall&apos;invio. Puoi chiederne la
+          cancellazione anche prima, in ogni momento, scrivendo a{" "}
           <a href="mailto:gagliardidomenico46@gmail.com">gagliardidomenico46@gmail.com</a>.
         </p>
       </section>

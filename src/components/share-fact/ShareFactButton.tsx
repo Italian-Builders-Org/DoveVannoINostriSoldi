@@ -21,6 +21,8 @@ export function ShareFactButton({
   detail,
   source,
   path,
+  color,
+  visual,
   label = "Condividi",
 }: ShareFactButtonProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -31,8 +33,8 @@ export function ShareFactButton({
   const [error, setError] = useState<string | null>(null);
 
   const input = useMemo<ShareFactCardInput>(
-    () => ({ title, value, detail, source, path }),
-    [title, value, detail, source, path],
+    () => ({ title, value, detail, source, path, color, visual }),
+    [title, value, detail, source, path, color, visual],
   );
   const imagePath = useMemo(() => buildShareFactCardPath(input), [input]);
   const pageUrl = useMemo(() => new URL(path, PUBLIC_SITE_URL).toString(), [path]);

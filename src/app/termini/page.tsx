@@ -13,7 +13,7 @@ export default function TermsPage() {
     <main className={`shell page ${styles.page}`}>
       <div className="page-intro">
         <h1>Termini di utilizzo</h1>
-        <p>Condizioni essenziali per il sito e per l&apos;endpoint MCP pubblico. Aggiornate il 25 agosto 2026.</p>
+        <p>Condizioni essenziali per il sito e per l&apos;endpoint MCP pubblico. Aggiornate il 23 dicembre 2026.</p>
       </div>
 
       <section className="panel">
@@ -57,7 +57,9 @@ export default function TermsPage() {
         <p>
           Il <a href={REPO_URL}>codice del progetto</a> è disponibile sotto GNU Affero
           GPL v3, con possibilità di licenza commerciale separata per usi
-          proprietari. I dataset e gli elementi di terze parti conservano le
+          proprietari. Chi pubblica una versione propria deve mostrare «Basato su
+          DoveVannoINostriSoldi (DVNS)» con il link a questo sito e usare un nome
+          e un logo diversi. I dataset e gli elementi di terze parti conservano le
           licenze e attribuzioni indicate nelle rispettive fonti. Questi termini
           possono essere aggiornati quando cambiano servizio o requisiti; la data
           in apertura identifica la versione pubblicata.

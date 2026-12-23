@@ -53,6 +53,11 @@
 .explore { color: var(--color-accent-700); }
 .explore svg { color: var(--color-raised); background: var(--color-accent-700); }
 .municipalities { color: var(--color-text); }
+/* Three links on one row: where the text beside the icon does not fit, it goes below. */
+@media (min-width: 1041px), (max-width: 680px) {
+  .actions { flex-wrap: nowrap; align-items: start; }
+  .actions a { flex-direction: column; align-items: start; }
+}
 
 .breakdown {
   display: grid;
@@ -178,8 +183,9 @@
   .metrics div + div { margin-left: 0; padding-left: 16px; }
   .metrics dt { font-size: var(--text-sm); }
   .metrics dd { font-size: var(--text-3xl); }
-  .actions { column-gap: 12px; }
-  .actions svg { width: 34px; height: 34px; padding: 8px; }
+  .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .actions a { align-items: center; text-align: center; line-height: 1.25; }
+  .actions svg { width: 44px; height: 44px; padding: 11px; }
   .breakdown { grid-column: 1 / -1; padding: 16px; }
   .hBarRow { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .hBarValues { justify-items: start; grid-auto-flow: column; gap: 10px; }
@@ -191,7 +197,6 @@
   .metrics dd { font-size: var(--text-xl); }
   .metrics dd span { font-size: var(--text-md); }
   .actions a { font-size: var(--text-sm); }
-  .municipalities svg { display: none; }
 }
 
 .anomaliesPanel { display: grid; gap: 0; min-width: 0; }

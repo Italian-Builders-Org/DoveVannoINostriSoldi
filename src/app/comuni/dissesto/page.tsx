@@ -17,6 +17,7 @@ const description =
 
 export const metadata = publicPageMetadata({
   path: "/comuni/dissesto",
+  image: "/og/comuni-dissesto.jpg",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },

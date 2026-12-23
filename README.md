@@ -289,4 +289,6 @@ Il codice è sotto [GNU Affero GPL v3](LICENSE).
 
 Puoi usare, studiare e migliorare il progetto rispettando l’AGPL (incluso, quando richiesto, il codice sorgente corrispondente). Per un prodotto o servizio proprietario da vendere senza obblighi AGPL serve una [licenza commerciale](COMMERCIAL.md).
 
+Chi pubblica una versione propria deve mostrare “Basato su DoveVannoINostriSoldi (DVNS)” con il link al sito, dichiarare le modifiche e usare un altro nome e un altro logo. Le [condizioni aggiuntive](LICENSE) seguono la sezione 7 dell’AGPL.
+
 I dati di terzi restano sotto le loro licenze: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

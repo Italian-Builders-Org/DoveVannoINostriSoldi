@@ -24,8 +24,10 @@ import { HOME_ASSISTANT_EXAMPLES, HOME_QUESTION_MAX, assistantHref } from "@/lib
 import { CHATGPT_PLUGIN_URL, CLAUDE_PLUGIN_URL } from "@/lib/site";
 import { IMMERSIVE_MAPS as HOME_MAPS } from "@/lib/immersive-maps";
 import { HomeStudiesRail } from "@/components/home-studies-rail";
+import { HomeUpdates } from "@/components/home-updates";
 import { HomeNewsletterCard } from "@/components/home-newsletter-card";
 import { HOME_STUDIES } from "@/lib/home-studies";
+import { HOME_UPDATES } from "@/lib/home-updates";
 import Image from "next/image";
 import { publicPageMetadata } from "@/lib/page-metadata";
 import { regionTerritoryPath } from "@/lib/territory-slugs";
@@ -260,6 +262,7 @@ export default async function HomePage({
           </Link>
         </div>
       </header>
+      <HomeUpdates updates={HOME_UPDATES} />
       <HomeNewsletterCard />
       <section className={styles.territoryRegions} aria-labelledby="home-territory-title">
         <h2 id="home-territory-title">Spesa dei Comuni per regione</h2>

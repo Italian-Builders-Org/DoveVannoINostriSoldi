@@ -33,6 +33,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/coesione/logistica-mercati",
   "/comuni",
   "/comuni/dissesto",
+  "/comuni/riscossione",
   "/comuni/mappa",
   "/comuni/pagamenti",
   "/dvns-index",
@@ -40,6 +41,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   // One URL each, no query parameters: the snapshot is read once per instance (superbollo-store).
   "/simulatori",
   "/simulatori/superbollo",
+  "/simulatori/come-si-potevano-spendere",
   "/confronti",
   "/controlli",
   "/controlli/sintesi",

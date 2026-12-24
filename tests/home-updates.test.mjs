@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import test from "node:test";
 import "./helpers/register-ts-alias.mjs";
 
 const { HOME_UPDATES, HOME_UPDATES_MAX } = await import("../src/lib/home-updates.ts");
+const { HOME_STUDIES } = await import("../src/lib/home-studies.ts");
 const discovery = await readFile(new URL("../src/lib/public-discovery.ts", import.meta.url), "utf8");
 
 test("the home shows exactly three updates, newest first, all to public pages", () => {
@@ -17,4 +18,18 @@ test("the home shows exactly three updates, newest first, all to public pages", 
     if (i > 0) assert.ok(HOME_UPDATES[i - 1].date >= update.date, `${update.href}: ordine errato`);
     assert.ok(discovery.includes(`"${update.href}",`), `${update.href} non è una pagina pubblica`);
   });
+});
+
+test("simulators never enter the updates, and no page is shown twice in the home", () => {
+  for (const { href, kind } of HOME_UPDATES) {
+    assert.ok(!href.startsWith("/simulatori") && !/simulator/i.test(kind), `${href}: i simulatori non vanno tra le novità`);
+    assert.ok(!HOME_STUDIES.some((study) => study.href === href), `${href}: è già nella striscia degli studi`);
+  }
+});
+
+test("every update has its preview image", async () => {
+  for (const { id } of HOME_UPDATES) {
+    const image = await stat(new URL(`../public/home/novita/${id}.webp`, import.meta.url));
+    assert.ok(image.size > 4_000 && image.size < 120_000, `${id}: immagine mancante o troppo pesante (${image.size} byte)`);
+  }
 });

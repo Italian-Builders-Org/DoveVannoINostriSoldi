@@ -21,14 +21,6 @@ export type HomeStudy = Readonly<{
 
 export const HOME_STUDIES: readonly HomeStudy[] = [
   {
-    id: "comuni-riscossione",
-    href: "/comuni/riscossione",
-    kind: "Studio",
-    topic: "Entrate dei Comuni",
-    title: "IMU, TARI e multe: quanto riescono a incassare i Comuni",
-    preview: { source: "local", target: { kind: "element", selector: "main figure[class*='mapFigure'] svg" } },
-  },
-  {
     id: "comuni-dissesto",
     href: "/comuni/dissesto",
     kind: "Studio",

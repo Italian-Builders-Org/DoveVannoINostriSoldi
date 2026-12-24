@@ -248,6 +248,17 @@ class NamedItems(unittest.TestCase):
         with self.assertRaises(m.ManovraError):
             m.check_absent({"1": {"text": "Ape sociale"}, "2": {"text": "la misura «Op-\n zione  Donna»"}}, "Opzione donna")
 
+    TABLED = ["bollettino", "ALLEGATO 1\n   51.02. Tremaglia.      stico e ammette\n 52.0390. Altri.", "ALLEGATO 2\n 47.06. Ghirra."]
+
+    def test_an_amendment_put_to_the_vote_is_in_the_annex_of_the_groups(self) -> None:
+        pages = {"da": 2, "a": 2}
+        self.assertTrue(m.is_segnalato(self.TABLED, pages, "51.02"))
+        # A longer number, or the same number in another annex, is not the amendment.
+        self.assertFalse(m.is_segnalato(self.TABLED, pages, "52.039"))
+        self.assertFalse(m.is_segnalato(self.TABLED, pages, "47.06"))
+        with self.assertRaises(m.ManovraError):
+            m.is_segnalato(self.TABLED, {"da": 2, "a": 9}, "51.02")
+
 
 if __name__ == "__main__":
     unittest.main()

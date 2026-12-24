@@ -65,6 +65,24 @@
    "url": "https://documenti.camera.it/leg19/resoconti/assemblea/html/sed0766/stenografico.pdf",
    "label": "Resoconto stenografico della seduta 766 della Camera, 22 dicembre 2026"
   },
+  "bollettino03": {
+   "path": ".cache/manovra-2027/locked/camera-bollettino-20261203-com05.pdf",
+   "sha256": "6fd1f58ebea8fd962c29f66eca67bb50dd1347996d1bc916e4eb6f28abbad3e0",
+   "url": "https://documenti.camera.it/leg19/resoconti/commissioni/bollettini/pdf/2026/12/03/leg.19.bol0775.data20261203.com05.pdf",
+   "label": "Bollettino della Commissione Bilancio della Camera, 3 dicembre 2026"
+  },
+  "bollettino15": {
+   "path": ".cache/manovra-2027/locked/camera-bollettino-20261215-com05.pdf",
+   "sha256": "9778b9789ce9a04a64b2f9b45d8fe99e2de25e2c4ae95c9a8646cf293b901d5c",
+   "url": "https://documenti.camera.it/leg19/resoconti/commissioni/bollettini/pdf/2026/12/15/leg.19.bol0779.data20261215.com05.pdf",
+   "label": "Bollettino della Commissione Bilancio della Camera, 15 dicembre 2026"
+  },
+  "bollettino18": {
+   "path": ".cache/manovra-2027/locked/camera-bollettino-20261218-com05.pdf",
+   "sha256": "66740c6a7218bf29d621bfdba884d847b4d44709ecc20e9b25dc4aba471a97c2",
+   "url": "https://documenti.camera.it/leg19/resoconti/commissioni/bollettini/pdf/2026/12/18/leg.19.bol0782.data20261218.com05.pdf",
+   "label": "Bollettino della Commissione Bilancio della Camera, 18 dicembre 2026"
+  },
   "dossier": {
    "path": ".cache/manovra-2027/locked/camera-dossier-ID0016d.pdf",
    "sha256": "dc8cf57604dd0db1f51432a0f1cfdf8f678bfcc475a264f8183bba38df3ffa96",
@@ -2395,28 +2413,67 @@
   "emendamenti": [
    {
     "id": "47.06",
-    "gruppo": "Alleanza Verdi e Sinistra"
+    "gruppo": "Alleanza Verdi e Sinistra",
+    "esito": "chiusura"
    },
    {
     "id": "51.02",
-    "gruppo": "Fratelli d’Italia"
+    "gruppo": "Fratelli d’Italia",
+    "esito": "chiusura"
    },
    {
     "id": "52.039",
-    "gruppo": "PD, M5S, AVS, Italia Viva e Misto"
+    "gruppo": "PD, M5S, AVS, Italia Viva e Misto",
+    "esito": "votato"
    },
    {
     "id": "52.040",
-    "gruppo": "Partito Democratico"
+    "gruppo": "Partito Democratico",
+    "esito": "chiusura"
    },
    {
     "id": "52.041",
-    "gruppo": "Movimento 5 Stelle"
+    "gruppo": "Movimento 5 Stelle",
+    "esito": "chiusura"
    },
    {
     "id": "52.042",
-    "gruppo": "Lega"
+    "gruppo": "Lega",
+    "esito": "chiusura"
    }
-  ]
+  ],
+  "commissione": {
+   "segnalati": {
+    "fonte": "bollettino03",
+    "da": 31,
+    "a": 645,
+    "quotes": [
+     "PROPOSTE EMENDATIVE SEGNALATE"
+    ]
+   },
+   "parere": {
+    "fonte": "bollettino15",
+    "pagina": 7,
+    "quotes": [
+     "Tremaglia 51.02"
+    ]
+   },
+   "voto": {
+    "fonte": "bollettino18",
+    "pagina": 10,
+    "quotes": [
+     "La Commissione respinge l’emendamento",
+     "Braga 52.039."
+    ]
+   },
+   "chiusura": {
+    "fonte": "bollettino18",
+    "pagina": 52,
+    "quotes": [
+     "damenti approvati, intendendosi respinte",
+     "tutte le altre proposte"
+    ]
+   }
+  }
  }
 }

@@ -564,10 +564,39 @@ def check_absent(commi: dict[str, dict[str, Any]], words: str) -> None:
         raise ManovraError(f"«{words}» è nel testo: commi {found}")
 
 
-def read_opzione_donna(item: dict[str, Any], commi: dict[str, dict[str, Any]], ordini: list[str], stenografico: list[str]) -> dict[str, Any]:
+def is_segnalato(bulletin: list[str], pages: dict[str, int], number: str) -> bool:
+    """The groups choose which amendments go to the vote: the bulletin prints them in an annex, each closed by «51.02. Name»."""
+    if pages["a"] > len(bulletin):
+        raise ManovraError("bollettino: allegato degli emendamenti segnalati fuori dal documento")
+    return any(re.search(rf"(?<![\d.]){re.escape(number)}\.\s+[A-Z]", page) for page in bulletin[pages["da"] - 1 : pages["a"]])
+
+
+def read_commissione(item: dict[str, Any], documents: dict[str, list[str]]) -> tuple[dict[str, int], list[dict[str, Any]]]:
+    """How the committee dealt with each amendment. «votato»: rejected by its own vote. «chiusura»: rejected with all the rest at the end."""
+    rules = item["commissione"]
+    for key in ("parere", "voto", "chiusura"):
+        rule = rules[key]
+        check_quotes(documents[rule["fonte"]][rule["pagina"] - 1], rule["quotes"], f"bollettino, {key}")
+    listed = rules["segnalati"]
+    bulletin = documents[listed["fonte"]]
+    check_quotes(bulletin[listed["da"] - 1], listed["quotes"], "bollettino, emendamenti segnalati")
+    rows = []
+    for a in item["emendamenti"]:
+        chosen = is_segnalato(bulletin, listed, a["id"])
+        named = any(re.search(rf"(?<![\d.]){re.escape(a['id'])}(?!\d)", page) for page in documents[rules["voto"]["fonte"]])
+        # The bulletin of the last sitting names an amendment only when it is discussed: this is how «no vote on record» is checked.
+        if a["esito"] not in ("votato", "chiusura") or (a["esito"] == "votato") != named or (named and not chosen):
+            raise ManovraError(f"emendamento {a['id']}: esito diverso dal bollettino")
+        rows.append({"id": a["id"], "gruppo": a["gruppo"], "url": item["emendamentoUrl"].format(**a), "segnalato": chosen, "esito": a["esito"]})
+    return {"segnalati": listed["da"]} | {k: rules[k]["pagina"] for k in ("parere", "voto", "chiusura")}, rows
+
+
+def read_opzione_donna(item: dict[str, Any], commi: dict[str, dict[str, Any]], documents: dict[str, list[str]]) -> dict[str, Any]:
     """The act never names the scheme: its absence is checked on every paragraph, the vote on the Chamber's own record."""
     check_absent(commi, "Opzione donna")
+    ordini, stenografico = documents["ordini"], documents["stenografico"]
     norma, order, vote = item["norma"], item["ordine"], item["voto"]
+    commissione, emendamenti = read_commissione(item, documents)
     # The statute is read on Normattiva: the page has no fixed bytes to lock, so the phrases and the day are kept here.
     check_quotes(commi[item["comma"]]["text"], item["quotes"], f"comma {item['comma']}")
     check_quotes(ordini[order["pagina"] - 1], order["quotes"], f"ordine del giorno {order['numero']}")
@@ -577,7 +606,7 @@ def read_opzione_donna(item: dict[str, Any], commi: dict[str, dict[str, Any]], o
         "comma": item["comma"], "pagina": commi[item["comma"]]["page"], "testo": item["testo"],
         "ordine": {k: order[k] for k in ("numero", "firma", "gruppo", "pagina")},
         "voto": read_voto(stenografico[vote["paginaElenco"] - 1], vote["numero"], order["numero"]) | {k: vote[k] for k in ("pagina", "paginaElenco")},
-        "emendamenti": [{"id": a["id"], "gruppo": a["gruppo"], "url": item["emendamentoUrl"].format(**a)} for a in item["emendamenti"]],
+        "commissione": commissione, "emendamenti": emendamenti,
     }
 
 
@@ -657,7 +686,7 @@ def build(spec: dict[str, Any], documents: dict[str, list[str]]) -> dict[str, An
     bonus = read_voci(spec["bonus"], commi, ("gruppo", "nome", "chi", "valore", "spesa", "nota"))
     nominati = read_voci(spec["nominati"], commi, ("nome", "scopo", "spesa"))
     fisco = read_fisco(spec["fisco"], commi, documents["dossier"])
-    opzione_donna = read_opzione_donna(spec["opzioneDonna"], commi, documents["ordini"], documents["stenografico"])
+    opzione_donna = read_opzione_donna(spec["opzioneDonna"], commi, documents)
     for number, fund in spec["fondi"].items():
         check_quotes(commi[number]["text"], [fund["quote"]], f"comma {number}")
 

@@ -39,7 +39,8 @@ function snapshot() {
       norma: { url: "https://example.org/norma", testo: "Requisiti", osservata: "2026-12-24" }, comma: "212", pagina: 131, testo: "Nuova uscita",
       ordine: { numero: 120, firma: "Morfino", gruppo: "M5S", pagina: 267 },
       voto: { numero: 44, presenti: 264, favorevoli: 110, contrari: 146, astenuti: 8, esito: "respinto", pagina: 68, paginaElenco: 161 },
-      emendamenti: [{ id: "47.06", gruppo: "AVS", url: "https://example.org/47.06" }],
+      commissione: { segnalati: 31, parere: 7, voto: 10, chiusura: 52 },
+      emendamenti: [{ id: "52.039", gruppo: "PD", url: "https://example.org/52.039", segnalato: true, esito: "votato" }, { id: "47.06", gruppo: "AVS", url: "https://example.org/47.06", segnalato: false, esito: "chiusura" }],
     },
     punti: { "040012": { nome: "Forlì", provincia: "FC", regione: "08", x: 10, y: 20 } },
   };
@@ -73,6 +74,9 @@ test("accepts a coherent snapshot and refuses one that does not add up", () => {
     (s) => { s.fisco[0].gruppo = "altro"; },
     // A vote that does not add up, or that says «respinto» with a majority in favour.
     (s) => { delete s.opzioneDonna; },
+    // An amendment without its outcome, or voted without having been put to the vote.
+    (s) => { delete s.opzioneDonna.emendamenti[1].esito; },
+    (s) => { s.opzioneDonna.emendamenti[0].segnalato = false; },
     (s) => { s.opzioneDonna.voto.contrari = 145; },
     (s) => { s.opzioneDonna.voto.favorevoli = 146; s.opzioneDonna.voto.contrari = 110; },
   ];

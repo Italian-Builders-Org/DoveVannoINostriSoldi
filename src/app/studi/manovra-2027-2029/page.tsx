@@ -100,8 +100,29 @@ export default async function ManovraStudyPage() {
         <p className={styles.note}>
           Votazione n. {od.voto.numero}, {od.voto.presenti} deputati presenti: <a href={pdfPage(data, "stenografico", od.voto.pagina)} target="_blank" rel="noreferrer">resoconto della seduta</a> e <a href={pdfPage(data, "stenografico", od.voto.paginaElenco)} target="_blank" rel="noreferrer">elenco dei voti</a>.
         </p>
-        <p>In Commissione erano stati presentati {od.emendamenti.length} emendamenti con Opzione donna nel titolo, della maggioranza e dell&apos;opposizione. Erano tutti ammissibili e nessuno ha riportato la misura nel testo.</p>
-        <ul>{od.emendamenti.map((a) => <li key={a.id}><a href={a.url} target="_blank" rel="noreferrer">Emendamento {a.id}</a>, {a.gruppo}</li>)}</ul>
+        <p>
+          In Commissione erano stati presentati {od.emendamenti.length} emendamenti con Opzione donna nel titolo, della maggioranza e dell&apos;opposizione. Nessuno è stato approvato.
+          I gruppi ne avevano <a href={pdfPage(data, "bollettino03", od.commissione.segnalati)} target="_blank" rel="noreferrer">indicati per il voto</a> {od.emendamenti.filter((a) => a.segnalato).length}.
+          La mattina del 19 dicembre la Commissione ha chiuso l&apos;esame <a href={pdfPage(data, "bollettino18", od.commissione.chiusura)} target="_blank" rel="noreferrer">considerando respinti tutti quelli non approvati</a>.
+        </p>
+        <div className={styles.tableScroll} role="region" aria-label="Esito degli emendamenti su Opzione donna" tabIndex={0}>
+          <table className={styles.table}>
+            <caption>Gli emendamenti su Opzione donna in Commissione</caption>
+            <thead><tr><th scope="col">Emendamento</th><th scope="col">Come è finito</th></tr></thead>
+            <tbody>
+              {od.emendamenti.map((a) => (
+                <tr key={a.id}>
+                  <th scope="row"><a href={a.url} target="_blank" rel="noreferrer">{a.id}</a><small>{a.gruppo}</small></th>
+                  <td>
+                    {a.esito === "votato" ? <>Votato e <a href={pdfPage(data, "bollettino18", od.commissione.voto)} target="_blank" rel="noreferrer">respinto il 18 dicembre</a></>
+                      : a.segnalato ? <>Indicato per il voto, con <a href={pdfPage(data, "bollettino15", od.commissione.parere)} target="_blank" rel="noreferrer">parere contrario</a> di relatori e Governo salvo ritiro. I bollettini non riportano né un voto né un ritiro</>
+                        : "Non indicato per il voto, respinto alla chiusura"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </Theme>
 
       <Theme id="scuola" n="3" name="Scuola, università e ricerca" heading="Scuola: 6,5 miliardi più del 2026, poi 870 milioni in meno entro il 2029" v={add(m(22).v, spesaFinale(m(23)), m(17).v)} governo={add(m(22).governo, spesaFinaleGoverno(m(23)), m(17).governo)} unit={`Scuola ${mld(m(22).v[0])}, università ${mld(spesaFinale(m(23))[0])}, ricerca ${mld(m(17).v[0])}`}>

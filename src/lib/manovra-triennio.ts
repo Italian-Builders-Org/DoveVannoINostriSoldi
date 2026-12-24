@@ -29,12 +29,13 @@ export type Bonus = { gruppo: "persone" | "imprese"; nome: string; chi: string; 
 /** `tolte`: proposed by the Government and removed by the Chamber, so without a paragraph. `effetto` is the revenue estimate, null when no source gives one. */
 export type GruppoFisco = "meno" | "piu" | "regole" | "tolte";
 export type Fisco = { gruppo: GruppoFisco; nome: string; testo: string; effetto: string | null; comma: string | null; commi: string[]; pagina: number | null; paginaDossier: number | null };
-/** A scheme the act leaves out. `emendamenti`: as tabled in committee; the list does not say how each one ended. */
+/** A scheme the act leaves out. `segnalato`: chosen by its group for the vote. `votato`: rejected by its own vote; `chiusura`: rejected with all the rest when the committee ended. `commissione`: pages of the bulletins. */
 export type OpzioneDonna = {
   norma: { url: string; testo: string; osservata: string }; comma: string; pagina: number; testo: string;
   ordine: { numero: number; firma: string; gruppo: string; pagina: number };
   voto: { numero: number; presenti: number; favorevoli: number; contrari: number; astenuti: number; esito: "respinto" | "approvato"; pagina: number; paginaElenco: number };
-  emendamenti: { id: string; gruppo: string; url: string }[];
+  commissione: { segnalati: number; parere: number; voto: number; chiusura: number };
+  emendamenti: { id: string; gruppo: string; url: string; segnalato: boolean; esito: "votato" | "chiusura" }[];
 };
 export type Nominato = { nome: string; scopo: string; spesa: string; comma: string; commi: string[]; pagina: number };
 export type Ordine = { numero: number; firma: string; gruppo: string; scheda: string; fondo: string; righe: number; cent: [number, number] };
@@ -132,6 +133,7 @@ export function assertManovraTriennio(value: unknown): ManovraTriennio {
   }
   const vote = data.opzioneDonna?.voto;
   if (!vote || vote.presenti !== vote.favorevoli + vote.contrari + vote.astenuti || (vote.esito === "approvato") !== (vote.favorevoli > vote.contrari)) fail("voto su Opzione donna non valido");
+  if (!data.opzioneDonna.emendamenti.length || data.opzioneDonna.emendamenti.some((a) => !["votato", "chiusura"].includes(a.esito) || (a.esito === "votato" && !a.segnalato))) fail("emendamenti su Opzione donna senza esito");
   for (const order of data.ordini) {
     const rows = data.beneficiari.filter((b) => b.odg === order.numero);
     if (rows.length !== order.righe || order.cent.some((c, i) => c !== rows.reduce((a, r) => a + (r.cent[i] ?? 0), 0))) fail(`ordine del giorno ${order.numero}: righe e totale diversi`);

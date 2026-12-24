@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "documentPath": "src/data/generated/manovra-2027-2029.json",
-  "codeSha": "aa42bfee6c2b810e9ad7f07dc9ac40658534e778",
-  "sourceSha256": "81a7c3ea52233d611168fdcf67d8daa8f0de954eb7b4cc96d31c093cd4bf037a",
-  "sourceBytes": 566523,
+  "codeSha": "adae279caf7232b38594c15e07e5916eaf32a0ff",
+  "sourceSha256": "13569f0fc18c42d68c29a53eb287779c4cde429698c99ba337e3517e557f8215",
+  "sourceBytes": 567721,
   "version": "2026-12-24"
 }

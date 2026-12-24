@@ -102,17 +102,17 @@ export default async function ManovraStudyPage() {
         </p>
         <p>
           In Commissione erano stati presentati {od.emendamenti.length} emendamenti con Opzione donna nel titolo, della maggioranza e dell&apos;opposizione. Nessuno è stato approvato.
-          I gruppi ne avevano <a href={pdfPage(data, "bollettino03", od.commissione.segnalati)} target="_blank" rel="noreferrer">indicati per il voto</a> {od.emendamenti.filter((a) => a.segnalato).length}.
+          Solo {od.emendamenti.filter((a) => a.segnalato).length} erano nell&apos;elenco di quelli <a href={pdfPage(data, "bollettino03", od.commissione.segnalati)} target="_blank" rel="noreferrer">indicati dai gruppi per il voto</a>.
           La mattina del 19 dicembre la Commissione ha chiuso l&apos;esame <a href={pdfPage(data, "bollettino18", od.commissione.chiusura)} target="_blank" rel="noreferrer">considerando respinti tutti quelli non approvati</a>.
         </p>
         <div className={styles.tableScroll} role="region" aria-label="Esito degli emendamenti su Opzione donna" tabIndex={0}>
           <table className={styles.table}>
             <caption>Gli emendamenti su Opzione donna in Commissione</caption>
-            <thead><tr><th scope="col">Emendamento</th><th scope="col">Come è finito</th></tr></thead>
+            <thead><tr><th scope="col">Proposta</th><th scope="col">Come è finito</th></tr></thead>
             <tbody>
               {od.emendamenti.map((a) => (
                 <tr key={a.id}>
-                  <th scope="row"><a href={a.url} target="_blank" rel="noreferrer">{a.id}</a><small>{a.gruppo}</small></th>
+                  <th scope="row"><a href={a.url} target="_blank" rel="noreferrer">Emendamento {a.id}</a><small>{a.gruppo}</small></th>
                   <td>
                     {a.esito === "votato" ? <>Votato e <a href={pdfPage(data, "bollettino18", od.commissione.voto)} target="_blank" rel="noreferrer">respinto il 18 dicembre</a></>
                       : a.segnalato ? <>Indicato per il voto, con <a href={pdfPage(data, "bollettino15", od.commissione.parere)} target="_blank" rel="noreferrer">parere contrario</a> di relatori e Governo salvo ritiro. I bollettini non riportano né un voto né un ritiro</>

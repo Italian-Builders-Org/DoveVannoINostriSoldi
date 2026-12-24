@@ -63,6 +63,7 @@
 .table tbody th { font-weight: 500; min-width: 13rem; }
 .table small { display: block; font-weight: 400; color: var(--color-neutral-600); }
 .table td a { display: inline-block; min-height: 24px; min-width: 24px; }
+.table tbody th a { text-decoration: underline; }
 .num { text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .missing { color: var(--color-neutral-600); font-size: var(--text-xs); }
 .toggle { display: flex; flex-wrap: wrap; gap: .4rem; }

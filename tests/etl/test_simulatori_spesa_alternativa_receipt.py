@@ -22,7 +22,7 @@ class SimulatoriSpesaAlternativaReceiptTests(unittest.TestCase):
         self.assertRegex(receipt["sourceSha256"], r"^[0-9a-f]{64}$")
         self.assertIsInstance(receipt["sourceBytes"], int)
         self.assertGreater(receipt["sourceBytes"], 0)
-        self.assertEqual(receipt["version"], "2026.1")
+        self.assertEqual(receipt["version"], "2026.2")
         self.assertEqual(
             set(receipt),
             {"schemaVersion", "documentPath", "codeSha", "sourceSha256", "sourceBytes", "version"},

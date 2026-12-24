@@ -1,176 +1,132 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
 
-import type { SpesaAlternativaFonte, SpesaAlternativaRiferimento, SpesaAlternativaVoce, NaturaSpesa } from "@/lib/simulatori/spesa-alternativa-contract";
-import { calcolaEquivalenza, parseImportoEuro } from "@/lib/simulatori/spesa-alternativa-engine";
+import type { Natura, SpesaAlternativaFonte, SpesaAlternativaRiferimento, SpesaAlternativaVoce } from "@/lib/simulatori/spesa-alternativa-contract";
+import { calcolaEquivalenza, importoBreve, parseImportoEuro, type Equivalenza } from "@/lib/simulatori/spesa-alternativa-engine";
 
-import styles from "../simulatori.module.css";
+import { Pictogram } from "./pictogram";
+import styles from "./spesa.module.css";
 
-const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" });
-const euro = (value: number) => `${integer.format(Math.round(value))} €`;
+const euro = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" });
+const RAPIDI = [1_000_000, 10_000_000, 100_000_000, 1_000_000_000] as const;
+const GRUPPI: Array<{ natura: Natura; titolo: string; testo: string }> = [
+  { natura: "investimento", titolo: "Opere e mezzi", testo: "Si pagano una volta." },
+  { natura: "ogni-anno", titolo: "Persone e aiuti", testo: "Si pagano ogni anno. Qui il costo è di un anno solo." },
+];
 
-const RAPIDI = [
-  { label: "1 mln", value: 1_000_000 },
-  { label: "10 mln", value: 10_000_000 },
-  { label: "50 mln", value: 50_000_000 },
-  { label: "100 mln", value: 100_000_000 },
-  { label: "500 mln", value: 500_000_000 },
-  { label: "1 mld", value: 1_000_000_000 },
-] as const;
+type Riga = { voce: SpesaAlternativaVoce; risultato: Equivalenza };
 
-function naturaLabel(value: NaturaSpesa): string {
-  return value === "capitale" ? "Conto capitale (una tantum)" : "Spesa corrente (annua)";
+function Scheda({ voce, risultato, fonti }: Riga & { fonti: Map<string, SpesaAlternativaFonte> }) {
+  return (
+    <li className={styles.card} data-voce={voce.id}>
+      <span className={styles.picto}><Pictogram name={voce.icona} /></span>
+      <p className={styles.result}>
+        <strong>{risultato.numero}</strong> <span>{voceUnita(risultato)}</span>
+      </p>
+      {risultato.intervallo ? <p className={styles.range}>{risultato.intervallo}</p> : null}
+      <details className={styles.how}>
+        <summary>Costo usato: {euro.format(voce.costo)} €</summary>
+        <p>{voce.come}</p>
+        <p>{voce.attenzione}</p>
+        <p>
+          Dato {voce.anno}. {voce.fonti.length > 1 ? "Fonti" : "Fonte"}:{" "}
+          {voce.fonti.map((id, index) => (
+            <span key={id}>
+              {index ? "; " : ""}
+              <a href={fonti.get(id)?.url} target="_blank" rel="noreferrer">{fonti.get(id)?.titolo}</a>
+            </span>
+          ))}.
+        </p>
+      </details>
+    </li>
+  );
 }
 
-export function SpesaAlternativaClient({
-  voci,
-  riferimenti,
-  fonti,
-  nota,
-}: {
+function voceUnita(risultato: Equivalenza): string {
+  return / milion[ei]$| miliard[oi]$/u.test(risultato.numero) ? `di ${risultato.unita}` : risultato.unita;
+}
+
+export function SpesaAlternativaClient({ voci, riferimenti, fonti, iniziale }: {
   voci: SpesaAlternativaVoce[];
   riferimenti: SpesaAlternativaRiferimento[];
   fonti: SpesaAlternativaFonte[];
-  nota: string;
+  iniziale: string;
 }) {
-  const params = useSearchParams();
-  const initial = parseImportoEuro(params.get("importo") ?? "") ?? 10_000_000;
-  const inputId = useId();
-  const [importoTesto, setImportoTesto] = useState(String(initial));
-  const [natura, setNatura] = useState<"tutte" | NaturaSpesa>("tutte");
-  const [categoria, setCategoria] = useState("");
-  const importo = parseImportoEuro(importoTesto);
-  const fontiById = useMemo(() => new Map(fonti.map((f) => [f.id, f])), [fonti]);
-  const categorie = useMemo(() => [...new Set(voci.map((v) => v.categoria))].sort((a, b) => a.localeCompare(b, "it")), [voci]);
-
-  const filtrate = useMemo(
-    () =>
-      voci.filter(
-        (voce) => (natura === "tutte" || voce.naturaSpesa === natura) && (!categoria || voce.categoria === categoria),
-      ),
-    [voci, natura, categoria],
+  const id = useId();
+  const [testo, setTesto] = useState(iniziale);
+  const scelto = parseImportoEuro(testo);
+  const fontiById = useMemo(() => new Map(fonti.map((fonte) => [fonte.id, fonte])), [fonti]);
+  const righe = useMemo<Riga[]>(
+    () => (scelto === null ? [] : voci.map((voce) => ({ voce, risultato: calcolaEquivalenza(scelto, voce) }))),
+    [voci, scelto],
   );
+  const parziali = righe.filter((riga) => riga.risultato.parte);
+  const esempio = riferimenti.find((row) => Math.round(row.euro) === scelto);
 
-  const risultati = useMemo(() => {
-    if (importo === null || importo <= 0) return [];
-    return filtrate.map((voce) => ({ voce, calc: calcolaEquivalenza(importo, voce) }));
-  }, [filtrate, importo]);
+  function choose(value: number) {
+    setTesto(euro.format(value));
+  }
 
   return (
-    <div className={styles.carTool}>
-      <div className={styles.callout}>
-        <p>{nota}</p>
-        <p>
-          Le equivalenze sono <strong>ordini di grandezza</strong> per rendere concreto un importo pubblico. Non implicano che la spesa
-          originale fosse sbagliata. Distinguiamo tra investimento <strong>una tantum</strong> e spesa <strong>corrente per un anno</strong>.
-        </p>
-      </div>
-      <ImportoField id={inputId} importoTesto={importoTesto} setImportoTesto={setImportoTesto} />
-      <div className={styles.chipRow}>
-        {RAPIDI.map((item) => (
-          <button key={item.value} type="button" className="btn btn-secondary" onClick={() => setImportoTesto(String(item.value))}>
-            {item.label}
-          </button>
-        ))}
-      </div>
-      <fieldset className={styles.fieldset}>
-        <legend>Importi di riferimento ufficiali</legend>
-        <div className={styles.chipRow}>
-          {riferimenti.map((rif) => (
-            <button key={rif.id} type="button" className="btn btn-secondary" onClick={() => setImportoTesto(String(rif.importoEuro))} title={rif.descrizione}>
-              {rif.titolo}: {euro(rif.importoEuro)}
-            </button>
+    <div>
+      <div className={styles.tool}>
+        <div className={styles.field}>
+          <label htmlFor={id}>Quanti euro?</label>
+          <div className={styles.inputRow}>
+            <input id={id} type="text" autoComplete="off" spellCheck={false} maxLength={40} value={testo} aria-invalid={scelto === null}
+              aria-describedby={`${id}-hint`} onChange={(event) => setTesto(event.currentTarget.value)} />
+            <span aria-hidden="true">€</span>
+          </div>
+          <p id={`${id}-hint`} className={styles.hint} role="status">
+            {scelto === null ? "Scrivi una cifra, per esempio 1.000.000 oppure 10 milioni." : `Hai scelto ${importoBreve(scelto)}${importoBreve(scelto).endsWith("euro") ? "" : " di euro"}.`}
+          </p>
+        </div>
+        <div className={styles.quick} role="group" aria-label="Cifre rapide">
+          {RAPIDI.map((value) => (
+            <button key={value} type="button" className={styles.chip} aria-pressed={scelto === value} onClick={() => choose(value)}>{importoBreve(value)}</button>
           ))}
         </div>
-      </fieldset>
-      <div className={styles.fieldRow}>
-        <div className={styles.field}>
-          <label htmlFor={`${inputId}-natura`}>Natura della spesa</label>
-          <select id={`${inputId}-natura`} value={natura} onChange={(e) => setNatura(e.currentTarget.value as typeof natura)}>
-            <option value="tutte">Tutte</option>
-            <option value="capitale">Conto capitale (una tantum)</option>
-            <option value="corrente_annua">Spesa corrente (annua)</option>
-          </select>
-        </div>
-        <div className={styles.field}>
-          <label htmlFor={`${inputId}-cat`}>Categoria</label>
-          <select id={`${inputId}-cat`} value={categoria} onChange={(e) => setCategoria(e.currentTarget.value)}>
-            <option value="">Tutte</option>
-            {categorie.map((cat) => (
-              <option key={cat} value={cat}>{cat}</option>
+        <div className={styles.examples} role="group" aria-labelledby={`${id}-examples`}>
+          <p id={`${id}-examples`}>Oppure scegli una spesa pubblica</p>
+          <ul>
+            {riferimenti.map((row) => (
+              <li key={row.id}>
+                <button type="button" className={styles.example} aria-pressed={scelto === Math.round(row.euro)} onClick={() => choose(row.euro)}>
+                  <strong>{importoBreve(row.euro)}</strong>
+                  <span>{row.titolo}, {row.anno}</span>
+                </button>
+              </li>
             ))}
-          </select>
+          </ul>
+          {esempio?.pagina ? <p className={styles.hint}><Link href={esempio.pagina} prefetch={false}>Da dove viene questa cifra</Link></p> : null}
         </div>
       </div>
-      {importo === null || importo <= 0 ? (
-        <p className={styles.note} role="status">Inserisci un importo in euro maggiore di zero.</p>
-      ) : (
-        <ul className={styles.equivList}>
-          {risultati.map(({ voce, calc }) => {
-            const fonte = fontiById.get(voce.fonteId);
-            return (
-              <li key={voce.id} className={styles.equivCard}>
-                <h3>{voce.titolo}</h3>
-                <p className={styles.equivHeadline}>
-                  {calc.testoCentrale}
-                  {calc.testoIntervallo ? `, ${calc.testoIntervallo}` : ""}
-                </p>
-                <dl className={styles.equivMeta}>
-                  <div>
-                    <dt>Costo unitario</dt>
-                    <dd>{euro(voce.costoUnitarioEuro)}</dd>
-                  </div>
-                  <div>
-                    <dt>Natura</dt>
-                    <dd>{naturaLabel(voce.naturaSpesa)}</dd>
-                  </div>
-                  <div>
-                    <dt>Anno riferimento</dt>
-                    <dd>{voce.annoRiferimento}</dd>
-                  </div>
-                </dl>
-                <p className={styles.note}>{voce.metodo}</p>
-                <p className={styles.note}>{voce.avvertenza}</p>
-                {fonte ? (
-                  <p>
-                    <a href={fonte.url} target="_blank" rel="noreferrer">{fonte.titolo}</a>
-                    {fonte.editore ? ` · ${fonte.editore}` : ""}
-                  </p>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
-  );
-}
 
-function ImportoField({
-  id,
-  importoTesto,
-  setImportoTesto,
-}: {
-  id: string;
-  importoTesto: string;
-  setImportoTesto: (value: string) => void;
-}) {
-  return (
-    <div className={styles.field}>
-      <label htmlFor={id}>Importo da confrontare (euro)</label>
-      <input
-        id={id}
-        type="text"
-        inputMode="decimal"
-        value={importoTesto}
-        onChange={(e) => setImportoTesto(e.currentTarget.value)}
-        aria-describedby={`${id}-hint`}
-      />
-      <p id={`${id}-hint`} className={styles.note}>
-        Puoi usare anche il parametro URL <code>?importo=10000000</code>.
-      </p>
+      {scelto === null ? null : GRUPPI.map((gruppo) => {
+        const intere = righe.filter((riga) => riga.voce.natura === gruppo.natura && !riga.risultato.parte);
+        if (intere.length === 0) return null;
+        return (
+          <section key={gruppo.natura} className={styles.group} aria-labelledby={`${id}-${gruppo.natura}`}>
+            <h2 id={`${id}-${gruppo.natura}`}>{gruppo.titolo}</h2>
+            <p>{gruppo.testo}</p>
+            <ul className={styles.cards}>
+              {intere.map((riga) => <Scheda key={riga.voce.id} {...riga} fonti={fontiById} />)}
+            </ul>
+          </section>
+        );
+      })}
+      {parziali.length > 0 ? (
+        <section className={styles.group} aria-labelledby={`${id}-parziali`}>
+          <h2 id={`${id}-parziali`}>Non basta per intero</h2>
+          <ul className={styles.partial}>
+            {parziali.map(({ voce, risultato }) => (
+              <li key={voce.id} data-voce={voce.id}><strong>{risultato.numero}</strong> {risultato.unita} <span>({euro.format(voce.costo)} €)</span></li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

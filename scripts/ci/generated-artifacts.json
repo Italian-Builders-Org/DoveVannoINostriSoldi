@@ -4537,7 +4537,7 @@
     },
     {
       "id": "comuni-riscossione",
-      "owner": "Studio riscossione IMU, TARI e multe nei Comuni (/comuni/riscossione), incrocio OpenBDAP e stato di crisi Corte dei conti",
+      "owner": "Studio sulla riscossione di IMU, TARI e multe nei Comuni (/comuni/riscossione): rendiconti 2023-2025 di OpenBDAP e stato dei conti dalla Corte dei conti",
       "files": [
         "src/data/generated/comuni-riscossione.receipt.json"
       ],
@@ -4546,22 +4546,25 @@
         "command": "python3 -m unittest tests.etl.test_comuni_riscossione_receipt",
         "coveredBy": "standalone"
       },
-      "reconciliationTests": [],
+      "reconciliationTests": [
+        "tests/etl/test_comuni_riscossione.py",
+        "tests/etl/test_comuni_riscossione_receipt.py"
+      ],
       "nodeTests": [
         "tests/comuni-riscossione.test.mjs"
       ],
       "generator": {
-        "command": "echo 'Payload gestito in dvns_snapshots; rigenerare con la pipeline dedicata.'",
+        "command": "python3 scripts/etl/comuni_riscossione.py --fetch --write --code-sha SHA",
         "requiresNetworkInput": true
       },
       "refreshWorkflow": null,
-      "sourceSpec": null,
-      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Reader fail-closed su receipt, hash e contratto TypeScript.",
+      "sourceSpec": "scripts/etl/specs/comuni-riscossione.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Source lock su byte e SHA-256 dei tre archivi OpenBDAP, della geografia ISTAT e dell'elenco dei Comuni in crisi; numero di rendiconti atteso per anno; somme per Regione, zona, fascia e stato riconciliate con il totale nazionale; reader fail-closed che ricalcola i totali dalle righe dei Comuni.",
       "publication": null
     },
     {
       "id": "simulatori-spesa-alternativa",
-      "owner": "Simulatore equivalenze di spesa pubblica (/simulatori/come-si-potevano-spendere)",
+      "owner": "Simulatore «Come si potevano spendere» (/simulatori/come-si-potevano-spendere): costi di riferimento da documenti ufficiali",
       "files": [
         "src/data/generated/simulatori-spesa-alternativa.receipt.json"
       ],
@@ -4570,17 +4573,20 @@
         "command": "python3 -m unittest tests.etl.test_simulatori_spesa_alternativa_receipt",
         "coveredBy": "standalone"
       },
-      "reconciliationTests": [],
+      "reconciliationTests": [
+        "tests/etl/test_simulatori_spesa_alternativa_build.py",
+        "tests/etl/test_simulatori_spesa_alternativa_receipt.py"
+      ],
       "nodeTests": [
         "tests/simulatori-spesa-alternativa.test.mjs"
       ],
       "generator": {
-        "command": "echo 'Payload gestito in dvns_snapshots; rigenerare con la pipeline dedicata.'",
+        "command": "python3 scripts/etl/simulatori_spesa_alternativa_build.py --verify-sources --write --code-sha SHA",
         "requiresNetworkInput": true
       },
       "refreshWorkflow": null,
       "sourceSpec": null,
-      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Motore TypeScript puro per ordini di grandezza; reader fail-closed.",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Catalogo versionato in data/simulatori/spesa-alternativa: ogni costo è ricalcolato dai due importi ufficiali da cui deriva e, con --verify-sources, ogni importo è cercato nella pagina dichiarata del documento. Reader fail-closed.",
       "publication": null
     }
   ]

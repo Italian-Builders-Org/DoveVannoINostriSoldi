@@ -28,8 +28,8 @@ const MISURE = [
     href: "/simulatori/come-si-potevano-spendere",
     icon: "simulators",
     title: "Come si potevano spendere",
-    period: "Equivalenze con costi pubblici di riferimento",
-    description: "Rendi concreto un importo con asili, strade, borse di studio e altri benchmark ufficiali. Sono ordini di grandezza, non giudizi.",
+    period: "Costi da documenti ufficiali",
+    description: "Scrivi una cifra e guarda a quante scuole, autobus, stipendi o borse di studio corrisponde.",
   },
 ] as const;
 

@@ -1,239 +1,144 @@
 "use client";
 
 import Link from "next/link";
-import { useDeferredValue, useId, useMemo, useState } from "react";
+import { useDeferredValue, useId, useMemo, useRef, useState } from "react";
 
-import type { ComuniRiscossioneListRow, StatoCrisi } from "@/lib/comuni-riscossione-contract";
+import { STATI, type RigaElenco } from "@/lib/comuni-riscossione-contract";
+import { COLONNE, FASCE, FILTRI_VUOTI, filtraElenco, nomeRegione, ordinaElenco, type Colonna, type Filtri, type Ordine } from "@/lib/comuni-riscossione-elenco";
 
-import styles from "../dissesto/dissesto.module.css";
+import base from "../dissesto/dissesto.module.css";
+import styles from "./riscossione.module.css";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 25;
 const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" });
-const pct = (value: number | null) =>
-  value === null ? "n.d." : `${value.toLocaleString("it-IT", { minimumFractionDigits: 0, maximumFractionDigits: 1 })}%`;
+const rate = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const STATO_LABEL = { ordinario: "", riequilibrio: "in riequilibrio", dissesto: "in dissesto" } as const;
+const HEAD: Array<[Colonna, string]> = [
+  ["totale", "Totale"], ["imu", "IMU"], ["tari", "TARI"], ["multe", "Multe"], ["mancano", "Non incassato"], ["population", "Abitanti"],
+];
 
-type SortKey = "nome" | "imuTasso" | "tariTasso" | "multeTasso" | "popolazione";
-
-function fold(value: string): string {
-  return value.normalize("NFD").replace(/\p{M}/gu, "").replace(/[’'`]/gu, "'").toLowerCase().trim();
+function amount(value: number | null): string {
+  if (value === null) return "n.d.";
+  if (Math.abs(value) >= 1_000_000) return `${rate.format(value / 1_000_000)} mln €`;
+  return `${integer.format(value)} €`;
 }
 
-function statoLabel(value: StatoCrisi): string {
-  if (value === "dissesto") return "Dissesto";
-  if (value === "riequilibrio") return "Riequilibrio";
-  return "Ordinario";
-}
-
-function compareRows(a: ComuniRiscossioneListRow, b: ComuniRiscossioneListRow, key: SortKey, asc: boolean): number {
-  const dir = asc ? 1 : -1;
-  if (key === "nome") return a.nome.localeCompare(b.nome, "it") * dir;
-  if (key === "popolazione") {
-    const av = a.popolazione ?? -1;
-    const bv = b.popolazione ?? -1;
-    return (av - bv) * dir;
-  }
-  const av = a[key] ?? -1;
-  const bv = b[key] ?? -1;
-  return (av - bv) * dir;
-}
-
-export function ComuniRiscossioneList({
-  rows,
-  regions,
-  macroAreas,
-  fasce,
-}: {
-  rows: ComuniRiscossioneListRow[];
-  regions: string[];
-  macroAreas: string[];
-  fasce: string[];
-}) {
-  const [query, setQuery] = useState("");
-  const [region, setRegion] = useState("");
-  const [macro, setMacro] = useState("");
-  const [fascia, setFascia] = useState("");
-  const [stato, setStato] = useState("");
-  const [sortKey, setSortKey] = useState<SortKey>("tariTasso");
-  const [sortAsc, setSortAsc] = useState(false);
-  const [page, setPage] = useState(0);
-  const deferred = useDeferredValue(query);
+/** The page sends the largest Comuni; the full list is downloaded at the first search, filter, sort or page change. */
+export function ComuniRiscossioneList({ first, total, year, regions }: { first: RigaElenco[]; total: number; year: number; regions: string[] }) {
   const id = useId();
+  const [rows, setRows] = useState<RigaElenco[] | null>(null);
+  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
+  const [filtri, setFiltri] = useState<Filtri>(FILTRI_VUOTI);
+  const [ordine, setOrdine] = useState<Ordine>({ colonna: "population", crescente: false });
+  const [page, setPage] = useState(0);
+  const pending = useRef<Promise<void> | null>(null);
+  const deferred = useDeferredValue(filtri);
 
-  const filtered = useMemo(() => {
-    const needle = fold(deferred);
-    return rows.filter(
-      (row) =>
-        (!needle ||
-          fold(row.nome).includes(needle) ||
-          fold(row.provincia ?? "").includes(needle) ||
-          row.istat.includes(needle)) &&
-        (!region || row.regione === region) &&
-        (!macro || row.macroArea === macro) &&
-        (!fascia || row.fasciaPop === fascia) &&
-        (!stato || row.statoCrisi === stato),
-    );
-  }, [rows, deferred, region, macro, fascia, stato]);
-
-  const sorted = useMemo(() => {
-    const copy = [...filtered];
-    copy.sort((a, b) => compareRows(a, b, sortKey, sortAsc));
-    return copy;
-  }, [filtered, sortKey, sortAsc]);
-
-  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages - 1);
-  const pageRows = sorted.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE);
-
-  function setSort(next: SortKey) {
-    if (next === sortKey) setSortAsc((value) => !value);
-    else {
-      setSortKey(next);
-      setSortAsc(next === "nome");
-    }
-    setPage(0);
+  function load() {
+    if (rows || pending.current) return;
+    setStatus("loading");
+    pending.current = fetch("/comuni/riscossione/elenco")
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const body = (await response.json()) as { rows?: RigaElenco[] };
+        if (!Array.isArray(body.rows) || body.rows.length !== total) throw new Error("elenco incompleto");
+        setRows(body.rows);
+        setStatus("idle");
+      })
+      .catch(() => setStatus("error"))
+      .finally(() => { pending.current = null; });
   }
+
+  function change(patch: Partial<Filtri>) {
+    setFiltri((current) => ({ ...current, ...patch }));
+    setPage(0);
+    load();
+  }
+
+  function sort(colonna: Colonna) {
+    setOrdine((current) => (current.colonna === colonna ? { colonna, crescente: !current.crescente } : { colonna, crescente: colonna === "name" }));
+    setPage(0);
+    load();
+  }
+
+  const filtered = useMemo(() => (rows ? filtraElenco(rows, deferred) : first), [rows, deferred, first]);
+  const sorted = useMemo(() => (rows ? ordinaElenco(filtered, ordine) : filtered), [rows, filtered, ordine]);
+  const found = rows ? sorted.length : total;
+  const pages = Math.max(1, Math.ceil(found / PAGE_SIZE));
+  const current = Math.min(page, pages - 1);
+  const visible = rows ? sorted.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE) : first;
+
+  const sortHeader = (colonna: Colonna, label: string) => {
+    const active = ordine.colonna === colonna;
+    return (
+      <th key={colonna} scope="col" className={colonna === "name" ? undefined : base.num} aria-sort={active ? (ordine.crescente ? "ascending" : "descending") : "none"}>
+        <button type="button" className={styles.sort} onClick={() => sort(colonna)}>
+          {label}<span aria-hidden="true">{active ? (ordine.crescente ? "↑" : "↓") : "↕"}</span>
+        </button>
+      </th>
+    );
+  };
+
+  const select = (key: "regione" | "fascia" | "stato", label: string, all: string, options: Array<[string, string]>) => (
+    <label htmlFor={`${id}-${key}`}>
+      {label}
+      <select id={`${id}-${key}`} value={filtri[key]} onChange={(event) => change({ [key]: event.target.value })}>
+        <option value="">{all}</option>
+        {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+      </select>
+    </label>
+  );
 
   return (
-    <div className={styles.listTool}>
-      <form
-        className={`catalog-search ${styles.filters} ${styles.filtersWide}`}
-        role="search"
-        aria-label="Cerca tra i Comuni"
-        onSubmit={(event) => event.preventDefault()}
-      >
+    <div aria-busy={status === "loading"}>
+      <form className={`catalog-search ${base.filters} ${styles.filters}`} role="search" aria-label="Cerca tra i Comuni" onSubmit={(event) => event.preventDefault()}>
         <label htmlFor={`${id}-q`}>
-          Cerca Comune, provincia o codice ISTAT
-          <input
-            id={`${id}-q`}
-            type="search"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setPage(0);
-            }}
-            placeholder="Es. Napoli o 063049"
-            autoComplete="off"
-            maxLength={80}
-          />
+          Comune
+          <input id={`${id}-q`} type="search" value={filtri.cerca} placeholder="Es. Napoli" autoComplete="off" maxLength={60}
+            onFocus={load} onChange={(event) => change({ cerca: event.target.value })} />
         </label>
-        <label htmlFor={`${id}-r`}>
-          Regione
-          <select id={`${id}-r`} value={region} onChange={(event) => { setRegion(event.target.value); setPage(0); }}>
-            <option value="">Tutte</option>
-            {regions.map((item) => (
-              <option key={item} value={item}>{item}</option>
-            ))}
-          </select>
-        </label>
-        <label htmlFor={`${id}-m`}>
-          Macro-area
-          <select id={`${id}-m`} value={macro} onChange={(event) => { setMacro(event.target.value); setPage(0); }}>
-            <option value="">Tutte</option>
-            {macroAreas.map((item) => (
-              <option key={item} value={item}>{item}</option>
-            ))}
-          </select>
-        </label>
-        <label htmlFor={`${id}-f`}>
-          Fascia demografica
-          <select id={`${id}-f`} value={fascia} onChange={(event) => { setFascia(event.target.value); setPage(0); }}>
-            <option value="">Tutte</option>
-            {fasce.map((item) => (
-              <option key={item} value={item}>{item} abitanti</option>
-            ))}
-          </select>
-        </label>
-        <label htmlFor={`${id}-s`}>
-          Stato di crisi
-          <select id={`${id}-s`} value={stato} onChange={(event) => { setStato(event.target.value); setPage(0); }}>
-            <option value="">Tutti</option>
-            <option value="ordinario">Ordinario</option>
-            <option value="riequilibrio">Riequilibrio</option>
-            <option value="dissesto">Dissesto</option>
-          </select>
-        </label>
+        {select("regione", "Regione", "Tutte", regions.map((code) => [code, nomeRegione(code)]))}
+        {select("fascia", "Abitanti", "Tutti", FASCE.map((fascia) => [fascia.id, fascia.label]))}
+        {select("stato", "Conti", "Tutti", [["dissesto", "In dissesto"], ["riequilibrio", "In riequilibrio"], ["ordinario", "Nessuna procedura"]])}
       </form>
-      <p className={styles.note} role="status" aria-live="polite">
-        {filtered.length === rows.length
-          ? `${integer.format(rows.length)} Comuni nel rendiconto`
-          : `${integer.format(filtered.length)} ${filtered.length === 1 ? "Comune" : "Comuni"} su ${integer.format(rows.length)}`}
-        {filtered.length > PAGE_SIZE ? ` · pagina ${safePage + 1} di ${totalPages}` : ""}
+      <p className={base.note} role="status" aria-live="polite">
+        {status === "loading" ? "Carico l'elenco completo…"
+          : status === "error" ? "L'elenco completo non si è caricato: vedi solo i Comuni più grandi."
+          : `${integer.format(found)} ${found === 1 ? "Comune" : "Comuni"}${pages > 1 ? `, pagina ${current + 1} di ${integer.format(pages)}` : ""}`}
+        {status === "error" ? <> <button type="button" className={styles.retry} onClick={load}>Riprova</button></> : null}
       </p>
-      {pageRows.length > 0 ? (
-        <>
-          <div className={`table-scroll ${styles.tableScroll} ${styles.listScroll}`} role="region" aria-label="Riscossione IMU, TARI e multe per Comune" tabIndex={0}>
-            <table className={`${styles.table} ${styles.listTable}`}>
-              <thead>
-                <tr>
-                  <th scope="col">
-                    <button type="button" className={styles.sortButton} onClick={() => setSort("nome")}>
-                      Comune {sortKey === "nome" ? (sortAsc ? "↑" : "↓") : ""}
-                    </button>
-                  </th>
-                  <th scope="col">Regione</th>
-                  <th scope="col">Stato</th>
-                  <th scope="col" className={styles.num}>
-                    <button type="button" className={styles.sortButton} onClick={() => setSort("imuTasso")}>
-                      IMU {sortKey === "imuTasso" ? (sortAsc ? "↑" : "↓") : ""}
-                    </button>
-                  </th>
-                  <th scope="col" className={styles.num}>
-                    <button type="button" className={styles.sortButton} onClick={() => setSort("tariTasso")}>
-                      TARI {sortKey === "tariTasso" ? (sortAsc ? "↑" : "↓") : ""}
-                    </button>
-                  </th>
-                  <th scope="col" className={styles.num}>
-                    <button type="button" className={styles.sortButton} onClick={() => setSort("multeTasso")}>
-                      Multe {sortKey === "multeTasso" ? (sortAsc ? "↑" : "↓") : ""}
-                    </button>
-                  </th>
-                  <th scope="col" className={styles.num}>
-                    <button type="button" className={styles.sortButton} onClick={() => setSort("popolazione")}>
-                      Abitanti {sortKey === "popolazione" ? (sortAsc ? "↑" : "↓") : ""}
-                    </button>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {pageRows.map((row) => (
-                  <tr key={row.istat} data-row-istat={row.istat}>
+      {visible.length === 0 ? <p className={base.empty}>Nessun Comune corrisponde alla ricerca.</p> : (
+        <div className={`table-scroll ${base.tableScroll}`} role="region" aria-label={`Quota incassata nel ${year} per Comune`} tabIndex={0}>
+          <table className={`${base.table} ${styles.listTable}`}>
+            <thead><tr>{sortHeader("name", "Comune")}{HEAD.map(([key, label]) => sortHeader(key, label))}</tr></thead>
+            <tbody>
+              {visible.map((row) => {
+                const stato = STATO_LABEL[STATI[row[4]]];
+                return (
+                  <tr key={row[0]} data-row-istat={row[0]}>
                     <th scope="row">
-                      <Link href={`/comuni?q=${encodeURIComponent(row.nome)}`} prefetch={false}>{row.nome}</Link>
-                      <small>{row.provincia ? `${row.provincia} · ` : ""}ISTAT {row.istat}</small>
+                      <Link href={`/comuni?q=${encodeURIComponent(row[1])}`} prefetch={false}>{row[1]}</Link>
+                      <small>{nomeRegione(row[2])}{stato ? `, ${stato}` : ""}</small>
                     </th>
-                    <td>{row.regione}</td>
-                    <td>{statoLabel(row.statoCrisi)}</td>
-                    <td className={styles.num}>{pct(row.imuTasso)}</td>
-                    <td className={styles.num}>{pct(row.tariTasso)}</td>
-                    <td className={styles.num}>{pct(row.multeTasso)}</td>
-                    <td className={styles.num}>{row.popolazione === null ? "n.d." : integer.format(row.popolazione)}</td>
+                    {row[5] ? HEAD.slice(0, 5).map(([key]) => {
+                      const value = row[COLONNE[key]] as number | null;
+                      return <td key={key} className={base.num}>{key === "mancano" ? amount(value) : value === null ? "n.d." : `${rate.format(value)}%`}</td>;
+                    }) : <td colSpan={5} className={styles.missing}>rendiconto {year} non ancora pubblicato</td>}
+                    <td className={base.num}>{integer.format(row[3])}</td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {totalPages > 1 ? (
-            <nav className={styles.pager} aria-label="Paginazione elenco Comuni">
-              <button type="button" className="btn btn-secondary" disabled={safePage === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>
-                Precedente
-              </button>
-              <span>
-                {safePage + 1} / {totalPages}
-              </span>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                disabled={safePage >= totalPages - 1}
-                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-              >
-                Successiva
-              </button>
-            </nav>
-          ) : null}
-        </>
-      ) : (
-        <p className={styles.empty}>Nessun Comune corrisponde ai filtri.</p>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
+      {pages > 1 ? (
+        <nav className={styles.pager} aria-label="Pagine dell'elenco">
+          <button type="button" className="btn btn-secondary" disabled={current === 0} onClick={() => setPage(current - 1)}>Precedente</button>
+          <span>{current + 1} di {integer.format(pages)}</span>
+          <button type="button" className="btn btn-secondary" disabled={current >= pages - 1 || status === "loading"} onClick={() => { load(); setPage(current + 1); }}>Successiva</button>
+        </nav>
+      ) : null}
     </div>
   );
 }

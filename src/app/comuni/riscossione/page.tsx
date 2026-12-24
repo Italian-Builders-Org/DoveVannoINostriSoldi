@@ -1,95 +1,166 @@
-import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
-import { buildComuniListRows, type TaxAggregate, type VoceTributo } from "@/lib/comuni-riscossione-contract";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
+import { ITALY_REGIONS_VIEWBOX, italyRegionGeometry } from "@/data/generated/italy-regions";
+import { righeElenco, STATI, VOCI, type Blocco, type BloccoRegione, type GruppoPerStato, type RigaElenco, type StatoComune } from "@/lib/comuni-riscossione-contract";
+import { nomeRegione } from "@/lib/comuni-riscossione-elenco";
 import { ComuniRiscossioneUnavailableError, loadComuniRiscossione } from "@/lib/comuni-riscossione-store";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
+import base from "../dissesto/dissesto.module.css";
 import { ComuniRiscossioneList } from "./comuni-list";
-import styles from "../dissesto/dissesto.module.css";
-import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
+import styles from "./riscossione.module.css";
 
 const PATH = "/comuni/riscossione";
-const title = "IMU, TARI e multe: quanto riescono a riscuotere i Comuni";
+const title = "IMU, TARI e multe: quanto riescono a incassare i Comuni";
 const description =
-  "Tassi di riscossione su accertamenti 2023-2025 da OpenBDAP per 7.894 Comuni, incrociati con Comuni in dissesto o riequilibrio secondo la Corte dei conti.";
+  "Quanto i Comuni incassano entro l'anno di IMU, TARI e multe, Regione per Regione e Comune per Comune, dai rendiconti 2023-2025 pubblicati dal MEF.";
 
 export const metadata = publicPageMetadata({
   path: PATH,
+  image: "/og/comuni-riscossione.jpg",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
 });
 
+// One verified snapshot per instance; every total is computed by the ETL.
 export const dynamic = "force-dynamic";
 
+const LARGE_CITY = 200_000;
+const FIRST_ROWS = 25;
+const LABEL = { imu: "IMU", tari: "TARI", multe: "Multe e sanzioni", totale: "Totale" } as const;
+const STATE_LABEL: Record<StatoComune, string> = { ordinario: "Altri Comuni", riequilibrio: "In riequilibrio", dissesto: "In dissesto" };
 const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" });
-const one = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: "always" });
-const pct = (value: number | null, digits = 1) =>
-  value === null ? "n.d." : `${value.toLocaleString("it-IT", { minimumFractionDigits: 0, maximumFractionDigits: digits })}%`;
-const euro = (value: number | null) => (value === null ? "n.d." : `${integer.format(Math.round(value))} €`);
+const one = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const two = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2 });
+const pct = (value: number | null) => (value === null ? "n.d." : `${one.format(value)}%`);
+const round = (value: number | null) => (value === null ? "n.d." : `${integer.format(value)}%`);
 const miliardi = (value: number) => `${one.format(value / 1e9)} miliardi`;
+const date = (iso: string) => iso.split("-").reverse().join("/");
 
-function Unavailable() {
-  return (
-    <main className="shell page">
-      <div className="page-intro">
-        <p className="eyebrow">Studio · Comuni</p>
-        <h1>Riscossione tributi locali</h1>
-        <p>Dati temporaneamente non disponibili: senza lo snapshot verificato non mostriamo numeri.</p>
-      </div>
-    </main>
-  );
+const MAP_CLASSES = [
+  { key: "1", from: 0, label: "meno di 60%" },
+  { key: "2", from: 60, label: "60-70%" },
+  { key: "3", from: 70, label: "70-75%" },
+  { key: "4", from: 75, label: "75-80%" },
+  { key: "5", from: 80, label: "80% e oltre" },
+] as const;
+const mapClass = (rate: number) => MAP_CLASSES.findLast((item) => rate >= item.from)?.key ?? "1";
+
+function Bar({ rate }: { rate: number | null }) {
+  return <span className={styles.bar} aria-hidden="true"><span style={{ width: `${Math.min(100, rate ?? 0)}%` }} /></span>;
 }
 
-function StatRow({ label, row }: { label: string; row: TaxAggregate }) {
+function RegionMap({ regions }: { regions: BloccoRegione[] }) {
+  const byCode = new Map(regions.map((region) => [region.code, region]));
   return (
-    <tr>
-      <th scope="row">{label}</th>
-      <td className={styles.num}>{euro(row.accertato)}</td>
-      <td className={styles.num}>{euro(row.riscossoComp)}</td>
-      <td className={styles.num}>{euro(row.nonRiscossoComp)}</td>
-      <td className={styles.num}>{pct(row.tassoCompPonderato)}</td>
-      <td className={styles.num}>{pct(row.tassoCompMediano)}</td>
-    </tr>
-  );
-}
-
-function HistoryBars({
-  years,
-  byYear,
-  voce,
-}: {
-  years: number[];
-  byYear: Record<string, Record<VoceTributo, TaxAggregate>>;
-  voce: VoceTributo;
-}) {
-  const rows = years.map((year) => byYear[String(year)]?.[voce]).filter((row): row is TaxAggregate => Boolean(row));
-  const max = Math.max(...rows.map((row) => row.tassoCompPonderato ?? 0), 1);
-  const label = voce === "totale3" ? "IMU + TARI + multe" : voce.toUpperCase();
-  return (
-    <figure className={styles.figure} aria-labelledby={`storico-${voce}`}>
-      <figcaption id={`storico-${voce}`}>
-        <strong>Tasso di riscossione ponderato nazionale · {label}</strong>
-        <span>riscosso in conto competenza / accertato</span>
+    <figure className={base.mapFigure} aria-labelledby="mappa-caption">
+      <figcaption id="mappa-caption">
+        <strong>Quota incassata entro l&apos;anno</strong>
+        <span>IMU, TARI e multe insieme</span>
       </figcaption>
-      <div className={styles.bars}>
-        {years.map((year) => {
-          const row = byYear[String(year)]?.[voce];
-          const rate = row?.tassoCompPonderato ?? null;
+      <svg className={base.mapSvg} viewBox={ITALY_REGIONS_VIEWBOX} role="img" aria-label="Mappa delle Regioni per quota incassata. Gli stessi dati sono nella tabella accanto.">
+        {italyRegionGeometry.map((geometry) => {
+          const rate = byCode.get(geometry.code)?.totale.tasso ?? 0;
           return (
-            <div className={styles.barRow} key={year}>
-              <span>{year}</span>
-              <strong>{pct(rate)}</strong>
-              <span className={styles.track} aria-hidden="true">
-                <span className={styles.trackHigh} style={{ width: `${((rate ?? 0) / max) * 100}%` }} />
-              </span>
-            </div>
+            <path key={geometry.code} d={geometry.path} data-share-class={mapClass(rate)} data-region={geometry.code}>
+              <title>{`${nomeRegione(geometry.code)}: ${pct(rate)}`}</title>
+            </path>
           );
         })}
-      </div>
+      </svg>
+      <ul className={base.legend} aria-label="Legenda">
+        {MAP_CLASSES.map((item) => <li key={item.key}><i data-share-class={item.key} aria-hidden="true" />{item.label}</li>)}
+      </ul>
     </figure>
+  );
+}
+
+function RegionTable({ regions }: { regions: BloccoRegione[] }) {
+  return (
+    <div className={`table-scroll ${base.tableScroll}`} role="region" aria-label="Quota incassata per Regione" tabIndex={0}>
+      <table className={`${base.table} ${styles.compact}`}>
+        <thead>
+          <tr>
+            <th scope="col">Regione</th>
+            {(["totale", ...VOCI] as const).map((key) => <th key={key} scope="col" className={base.num}>{key === "multe" ? "Multe" : LABEL[key]}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {[...regions].sort((a, b) => (b.totale.tasso ?? 0) - (a.totale.tasso ?? 0)).map((region) => (
+            <tr key={region.code} data-region-row={region.code}>
+              <th scope="row">{region.name}</th>
+              {(["totale", ...VOCI] as const).map((key) => <td key={key} className={base.num}>{pct(region[key].tasso)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Cities({ rows }: { rows: RigaElenco[] }) {
+  const value = (rate: number | null) => (rate === null ? "n.d." : `${one.format(rate)}%`);
+  return (
+    <ul className={styles.cities}>
+      {[...rows].sort((a, b) => (b[9] ?? 0) - (a[9] ?? 0)).map((row) => (
+        <li key={row[0]} data-city={row[0]}>
+          <span>{row[1]}</span>
+          <Bar rate={row[9]} />
+          <b>{value(row[9])}</b>
+          <small>IMU {value(row[6])}, TARI {value(row[7])}, multe {value(row[8])}</small>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function StateComparison({ states }: { states: Record<StatoComune, Blocco> }) {
+  return (
+    <div className={styles.compare}>
+      {(["totale", ...VOCI] as const).map((key) => (
+        <div key={key}>
+          <h3>{LABEL[key]}</h3>
+          <dl>
+            {STATI.map((state) => (
+              <div key={state} data-state={state}>
+                <dt>{STATE_LABEL[state]} <b>{pct(states[state][key].tasso)}</b></dt>
+                <dd><Bar rate={states[state][key].tasso} /></dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function GroupTable({ groups, label }: { groups: GruppoPerStato[]; label: string }) {
+  return (
+    <div className={`table-scroll ${base.tableScroll}`} role="region" aria-label={`Quota incassata per ${label.toLowerCase()} e stato dei conti`} tabIndex={0}>
+      <table className={`${base.table} ${base.regionTable}`}>
+        <thead>
+          <tr>
+            <th scope="col">{label}</th>
+            {STATI.map((state) => <th key={state} scope="col" className={base.num}>{STATE_LABEL[state]}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {groups.map((group) => (
+            <tr key={group.name}>
+              <th scope="row">{group.name}</th>
+              {STATI.map((state) => {
+                const block = group.states[state];
+                return <td key={state} className={base.num}>{pct(block.totale.tasso)} <small>({integer.format(block.conRendiconto)})</small></td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -98,289 +169,164 @@ export default async function ComuniRiscossionePage() {
   try {
     data = await loadComuniRiscossione();
   } catch (error) {
-    if (error instanceof ComuniRiscossioneUnavailableError) return <Unavailable />;
-    throw error;
+    if (!(error instanceof ComuniRiscossioneUnavailableError)) throw error;
+    return (
+      <main className="shell page">
+        <div className="page-intro">
+          <h1>{title}</h1>
+          <p>Dati temporaneamente non disponibili: senza i dati verificati non mostriamo numeri.</p>
+        </div>
+      </main>
+    );
   }
 
-  const latest = data.nationalSummary.latest;
-  const years = [...data.metadata.years].sort((a, b) => a - b);
-  const crisis = data.crisisComparison.latest;
-  const ord = crisis.ordinario;
-  const rieq = crisis.riequilibrio;
-  const diss = crisis.dissesto;
-  const dissMissingShare = diss.comuniTotali ? (diss.rendicontoMancanti / diss.comuniTotali) * 100 : null;
-  const ordMissingShare = ord.comuniTotali ? (ord.rendicontoMancanti / ord.comuniTotali) * 100 : null;
-
-  const listRows = buildComuniListRows(data);
-  const regions = [...new Set(listRows.map((row) => row.regione))].sort((a, b) => a.localeCompare(b, "it"));
-  const macroAreas = [...new Set(listRows.map((row) => row.macroArea))].sort((a, b) => a.localeCompare(b, "it"));
-  const fasce = [...new Set(listRows.map((row) => row.fasciaPop))].sort((a, b) => a.localeCompare(b, "it"));
+  const year = data.latestYear;
+  const now = data.national[String(year)];
+  const states = data.byState[String(year)];
+  const missing = now.totale.accertato - now.totale.riscosso;
+  const byRate = [...data.byRegion].sort((a, b) => (a.totale.tasso ?? 0) - (b.totale.tasso ?? 0));
+  const worst = byRate.slice(0, 3);
+  const best = byRate[byRate.length - 1];
+  const rows = righeElenco(data);
+  const trentino = data.byRegion.find((region) => region.code === "04");
+  const notNamed = data.crisis.official.dissesto - data.crisis.named.dissesto;
 
   return (
-    <main className={`shell ${styles.report}`}>
-      <header className={styles.hero}>
-        <p className={styles.eyebrow}>
-          <Link href="/studi">Studi</Link> · OpenBDAP · rendiconti {years[0]}-{years.at(-1)}
-        </p>
-        <h1>
-          Nel {data.nationalSummary.latestYear} i Comuni riscuotono il {pct(latest.totale3.tassoCompPonderato, 0)} di IMU, TARI e multe accertate
-        </h1>
-        <p className={styles.dek}>
-          Dati da rendiconti ufficiali (MEF-RGS), stato di crisi da Corte dei conti al 31 dicembre 2025. Il tasso è riscosso in conto
-          competenza diviso accertato: «n.d.» indica voce assente nel rendiconto, non zero.
+    <main className={`shell ${base.report}`}>
+      <header className={base.hero}>
+        <p className={base.eyebrow}><Link href="/studi">Studi</Link></p>
+        <h1>Su 100 euro di IMU, TARI e multe, i Comuni ne incassano {integer.format(now.totale.tasso ?? 0)} entro l&apos;anno</h1>
+        <p className={base.dek}>
+          Nel {year} dovevano incassare {miliardi(now.totale.accertato)} di euro. Al 31 dicembre ne mancavano {one.format(missing / 1e9)}. In{" "}
+          {best.name} la quota incassata è il {pct(best.totale.tasso)}, in {worst[0].name} il {pct(worst[0].totale.tasso)}.
         </p>
       </header>
+      <dl className={base.stats}>
+        <div><dt>Da incassare nel {year}</dt><dd>{miliardi(now.totale.accertato)}</dd><span>IMU, TARI e multe accertate</span></div>
+        <div><dt>Incassati entro l&apos;anno</dt><dd>{miliardi(now.totale.riscosso)}</dd><span>{pct(now.totale.tasso)} del totale</span></div>
+        <div><dt>Non ancora incassati</dt><dd>{miliardi(missing)}</dd><span>una parte arriva negli anni dopo</span></div>
+        <div><dt>Il Comune a metà classifica</dt><dd>{pct(now.totale.mediana)}</dd><span>tra i {integer.format(now.totale.completi)} con tutte e tre le voci</span></div>
+      </dl>
 
-      <section id="sintesi" className={styles.section} aria-labelledby="sintesi-title">
-        <p className={styles.eyebrow}>Sintesi {data.nationalSummary.latestYear}</p>
-        <h2 id="sintesi-title">Accertato, riscosso e credito non riscosso</h2>
-        <dl className={styles.stats}>
-          <div>
-            <dt>Accertato (3 voci)</dt>
-            <dd>{miliardi(latest.totale3.accertato)}</dd>
-            <span>{integer.format(latest.totale3.comuniCount)} Comuni con dato</span>
-          </div>
-          <div>
-            <dt>Riscosso in competenza</dt>
-            <dd>{miliardi(latest.totale3.riscossoComp)}</dd>
-            <span>tasso ponderato {pct(latest.totale3.tassoCompPonderato)}</span>
-          </div>
-          <div>
-            <dt>Non riscosso in competenza</dt>
-            <dd>{miliardi(latest.totale3.nonRiscossoComp)}</dd>
-            <span>residuo di competenza a parte</span>
-          </div>
-          <div>
-            <dt>Mediana nazionale</dt>
-            <dd>{pct(latest.totale3.tassoCompMediano)}</dd>
-            <span>sui Comuni con tutte e tre le voci</span>
-          </div>
-        </dl>
-        <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-labelledby="nazionale-tabella" tabIndex={0}>
-          <table className={`${styles.table} ${styles.signalTable}`}>
-            <caption id="nazionale-tabella">Rendiconto nazionale aggregato, anno {data.nationalSummary.latestYear}</caption>
-            <thead>
-              <tr>
-                <th scope="col">Voce</th>
-                <th scope="col" className={styles.num}>Accertato</th>
-                <th scope="col" className={styles.num}>Riscosso competenza</th>
-                <th scope="col" className={styles.num}>Non riscosso competenza</th>
-                <th scope="col" className={styles.num}>Tasso ponderato</th>
-                <th scope="col" className={styles.num}>Tasso mediano</th>
-              </tr>
-            </thead>
-            <tbody>
-              <StatRow label="IMU" row={latest.imu} />
-              <StatRow label="TARI" row={latest.tari} />
-              <StatRow label="Multe Codice della strada" row={latest.multe} />
-              <StatRow label="Totale 3 voci" row={latest.totale3} />
-            </tbody>
-          </table>
-        </div>
-        <HistoryBars years={years} byYear={data.nationalSummary.byYear} voce="totale3" />
-        <details className={styles.details}>
-          <summary>Serie storica per singola voce</summary>
-          <HistoryBars years={years} byYear={data.nationalSummary.byYear} voce="imu" />
-          <HistoryBars years={years} byYear={data.nationalSummary.byYear} voce="tari" />
-          <HistoryBars years={years} byYear={data.nationalSummary.byYear} voce="multe" />
-        </details>
-      </section>
-
-      <section id="crisi" className={styles.section} aria-labelledby="crisi-title">
-        <p className={styles.eyebrow}>Dissesto e riequilibrio</p>
-        <h2 id="crisi-title">La riscossione peggiora dove la cassa è in crisi, ma manca il rendiconto per molti Comuni in dissesto</h2>
-        <div className={styles.prose}>
+      <section id="voci" className={base.section} aria-labelledby="voci-title">
+        <h2 id="voci-title">Dell&apos;IMU arriva l&apos;{round(now.imu.tasso)}, delle multe il {round(now.multe.tasso)}</h2>
+        <ul className={styles.voices}>
+          {VOCI.map((voce) => (
+            <li key={voce} data-voce={voce}>
+              <h3>{LABEL[voce]}</h3>
+              <strong>{round(now[voce].tasso)}</strong>
+              <Bar rate={now[voce].tasso} />
+              <p>{miliardi(now[voce].riscosso)} incassati su {one.format(now[voce].accertato / 1e9)}</p>
+            </li>
+          ))}
+        </ul>
+        <div className={`${base.prose} ${styles.afterChart}`}>
           <p>
-            Nel {data.crisisComparison.latestYear} i Comuni in <strong>dissesto</strong> riscuotono il {pct(diss.totale3.tassoCompPonderato)}{" "}
-            del loro accertato sulle tre voci, contro il {pct(ord.totale3.tassoCompPonderato)} degli ordinari. Sulle multe il divario è ancora
-            più ampio ({pct(diss.multe.tassoCompPonderato)} contro {pct(ord.multe.tassoCompPonderato)}).
-          </p>
-          <p>
-            Per il {pct(dissMissingShare, 0)} dei Comuni in dissesto ({integer.format(diss.rendicontoMancanti)} su {integer.format(diss.comuniTotali)})
-            non risulta il rendiconto BDAP {data.nationalSummary.latestYear}, contro l&apos;{pct(ordMissingShare, 1)} degli ordinari (
-            {integer.format(ord.rendicontoMancanti)} su {integer.format(ord.comuniTotali)}). Senza rendiconto non mostriamo percentuali nel
-            dettaglio Comune per Comune.
+            Tra i soldi non incassati, oltre all&apos;evasione, ci sono rate che scadono l&apos;anno dopo, pagamenti in ritardo, ricorsi e
+            cartelle in riscossione. Nel {year} i Comuni hanno incassato altri {miliardi(now.totale.residui)} di euro arretrati, dovuti per
+            gli anni precedenti, che nella percentuale non sono contati.
           </p>
         </div>
-        <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-labelledby="crisi-tabella" tabIndex={0}>
-          <table className={`${styles.table} ${styles.signalTable}`}>
-            <caption id="crisi-tabella">Confronto per stato di crisi finanziaria (Corte dei conti)</caption>
-            <thead>
-              <tr>
-                <th scope="col">Stato</th>
-                <th scope="col" className={styles.num}>Comuni</th>
-                <th scope="col" className={styles.num}>Senza rendiconto</th>
-                <th scope="col" className={styles.num}>IMU ponderato</th>
-                <th scope="col" className={styles.num}>TARI ponderato</th>
-                <th scope="col" className={styles.num}>Multe ponderato</th>
-                <th scope="col" className={styles.num}>Totale 3 voci</th>
-              </tr>
-            </thead>
+        <h3 className={base.subtitle}>Gli ultimi tre anni</h3>
+        <div className={`table-scroll ${base.tableScroll}`} role="region" aria-label="Quota incassata per anno" tabIndex={0}>
+          <table className={`${base.table} ${styles.years}`}>
+            <thead><tr><th scope="col">Voce</th>{data.years.map((item) => <th key={item} scope="col" className={base.num}>{item}</th>)}</tr></thead>
             <tbody>
-              {(
-                [
-                  ["Ordinario", ord],
-                  ["Riequilibrio", rieq],
-                  ["Dissesto", diss],
-                ] as const
-              ).map(([label, block]) => (
-                <tr key={label}>
-                  <th scope="row">{label}</th>
-                  <td className={styles.num}>{integer.format(block.comuniTotali)}</td>
-                  <td className={styles.num}>
-                    {integer.format(block.rendicontoMancanti)} ({pct((block.rendicontoMancanti / block.comuniTotali) * 100, 0)})
-                  </td>
-                  <td className={styles.num}>{pct(block.imu.tassoCompPonderato)}</td>
-                  <td className={styles.num}>{pct(block.tari.tassoCompPonderato)}</td>
-                  <td className={styles.num}>{pct(block.multe.tassoCompPonderato)}</td>
-                  <td className={styles.num}>{pct(block.totale3.tassoCompPonderato)}</td>
-                </tr>
+              {([...VOCI, "totale"] as const).map((key) => (
+                <tr key={key}><th scope="row">{LABEL[key]}</th>{data.years.map((item) => <td key={item} className={base.num}>{pct(data.national[String(item)][key].tasso)}</td>)}</tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className={styles.note}>
-          Lo stato di crisi viene dall&apos;elenco ufficiale Corte dei conti usato anche nello{" "}
-          <Link href="/comuni/dissesto" prefetch={false}>studio dissesto e riequilibrio</Link>. Correlazione descrittiva, non una previsione.
+        <p className={base.note}>
+          Nel 2024 i Comuni hanno incassato {two.format(data.national["2024"].imu.residui / 1e9)} miliardi di IMU arretrata, contro {two.format(data.national["2023"].imu.residui / 1e9)}{" "}
+          nel 2023 e {two.format(data.national["2025"].imu.residui / 1e9)} nel 2025. Una parte dell&apos;IMU del 2023 può quindi
+          essere entrata nei conti l&apos;anno dopo: conviene confrontare il 2025 con il 2024.
         </p>
-        <details className={styles.details}>
-          <summary>Controllo per macro-area e fascia demografica (TARI ponderata)</summary>
-          <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-labelledby="macro-controllo" tabIndex={0}>
-            <table className={`${styles.table} ${styles.areaTable}`}>
-              <caption id="macro-controllo">Stessa macro-area: ordinari vs in dissesto o riequilibrio</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Macro-area</th>
-                  <th scope="col" className={styles.num}>TARI ordinari</th>
-                  <th scope="col" className={styles.num}>TARI in dissesto</th>
-                  <th scope="col" className={styles.num}>TARI in riequilibrio</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.crisisComparison.controlledByMacroArea.map((row) => (
-                  <tr key={row.gruppo}>
-                    <th scope="row">{row.gruppo}</th>
-                    <td className={styles.num}>{pct(row.stati.ordinario.tari.tassoCompPonderato)}</td>
-                    <td className={styles.num}>{pct(row.stati.dissesto.tari.tassoCompPonderato)}</td>
-                    <td className={styles.num}>{pct(row.stati.riequilibrio.tari.tassoCompPonderato)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-labelledby="fascia-controllo" tabIndex={0}>
-            <table className={`${styles.table} ${styles.areaTable}`}>
-              <caption id="fascia-controllo">Stessa fascia demografica</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Fascia abitanti</th>
-                  <th scope="col" className={styles.num}>TARI ordinari</th>
-                  <th scope="col" className={styles.num}>TARI in dissesto</th>
-                  <th scope="col" className={styles.num}>TARI in riequilibrio</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.crisisComparison.controlledByPopulationBand.map((row) => (
-                  <tr key={row.gruppo}>
-                    <th scope="row">{row.gruppo}</th>
-                    <td className={styles.num}>{pct(row.stati.ordinario.tari.tassoCompPonderato)}</td>
-                    <td className={styles.num}>{pct(row.stati.dissesto.tari.tassoCompPonderato)}</td>
-                    <td className={styles.num}>{pct(row.stati.riequilibrio.tari.tassoCompPonderato)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
       </section>
 
-      <section id="territorio" className={styles.section} aria-labelledby="territorio-title">
-        <p className={styles.eyebrow}>Distribuzione</p>
-        <h2 id="territorio-title">Dove cambia il tasso di riscossione</h2>
-        <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-labelledby="regioni-tabella" tabIndex={0}>
-          <table className={`${styles.table} ${styles.regionTable}`}>
-            <caption id="regioni-tabella">Tasso ponderato {data.breakdowns.latestYear} per Regione (totale 3 voci)</caption>
-            <thead>
-              <tr>
-                <th scope="col">Regione</th>
-                <th scope="col" className={styles.num}>Comuni</th>
-                <th scope="col" className={styles.num}>In crisi</th>
-                <th scope="col" className={styles.num}>Tasso totale</th>
-                <th scope="col" className={styles.num}>TARI</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...data.breakdowns.byRegion]
-                .map((row) => {
-                  const totale = row.totale3 as TaxAggregate | undefined;
-                  const tari = row.tari as TaxAggregate | undefined;
-                  return {
-                    regione: String(row.regione ?? row.regioneCodice ?? ""),
-                    comuni: Number(row.comuniTotali ?? 0),
-                    crisi: Number(row.comuniInCrisi ?? 0),
-                    tasso: totale?.tassoCompPonderato ?? null,
-                    tari: tari?.tassoCompPonderato ?? null,
-                  };
-                })
-                .sort((a, b) => (b.tasso ?? -1) - (a.tasso ?? -1))
-                .map((row) => (
-                  <tr key={row.regione}>
-                    <th scope="row">{row.regione}</th>
-                    <td className={styles.num}>{integer.format(row.comuni)}</td>
-                    <td className={styles.num}>{integer.format(row.crisi)}</td>
-                    <td className={styles.num}>{pct(row.tasso)}</td>
-                    <td className={styles.num}>{pct(row.tari)}</td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
+      <section id="regioni" className={base.section} aria-labelledby="regioni-title">
+        <h2 id="regioni-title">Le quote più basse sono in {worst[0].name}, {worst[1].name} e {worst[2].name}</h2>
+        <div className={base.mapLayout}>
+          <RegionMap regions={data.byRegion} />
+          <RegionTable regions={data.byRegion} />
         </div>
+        {trentino ? (
+          <p className={base.note}>
+            In Trentino-Alto Adige la TARI compare nei rendiconti di {integer.format(trentino.tari.comuni)} Comuni su {integer.format(trentino.comuni)}. Dove la
+            tariffa sui rifiuti la incassa direttamente il gestore, nel bilancio del Comune non c&apos;è.
+          </p>
+        ) : null}
       </section>
 
-      <section id="cerca" className={styles.section} aria-labelledby="cerca-title">
-        <p className={styles.eyebrow}>Dettaglio Comune per Comune</p>
-        <h2 id="cerca-title">Cerca tra tutti i {integer.format(data.metadata.totalComuni)} Comuni</h2>
-        <ComuniRiscossioneList rows={listRows} regions={regions} macroAreas={macroAreas} fasce={fasce} />
+      <section id="citta" className={base.section} aria-labelledby="citta-title">
+        <h2 id="citta-title">Le città con più di 200.000 abitanti</h2>
+        <Cities rows={rows.filter((row) => row[3] > LARGE_CITY && row[9] !== null)} />
+        <p className={base.note}>La barra mostra le tre voci insieme, nel {year}.</p>
       </section>
 
-      <section id="metodo" className={styles.section} aria-labelledby="metodo-title">
-        <p className={styles.eyebrow}>Metodo e limiti</p>
-        <h2 id="metodo-title">Come leggere i dati</h2>
-        <div className={styles.prose}>
-          <p>{data.metadata.methodology}</p>
+      <section id="dissesto" className={base.section} aria-labelledby="dissesto-title">
+        <h2 id="dissesto-title">I Comuni con i conti in difficoltà incassano meno</h2>
+        <StateComparison states={states} />
+        <div className={`${base.prose} ${styles.afterChart}`}>
+          <p>
+            La differenza più grande è sulla TARI e, nei Comuni in riequilibrio, sulle multe. I dati non dicono se questi Comuni sono in
+            difficoltà perché incassano poco o se incassano poco perché sono in difficoltà.
+          </p>
+          <p>
+            Il dato sui Comuni in dissesto è parziale: {integer.format(states.dissesto.comuni - states.dissesto.conRendiconto)} su{" "}
+            {integer.format(states.dissesto.comuni)} non hanno ancora un rendiconto {year} pubblicato. Tra gli altri Comuni ne mancano{" "}
+            {integer.format(states.ordinario.comuni - states.ordinario.conRendiconto)} su {integer.format(states.ordinario.comuni)}.
+          </p>
+        </div>
+        <details className={base.details}>
+          <summary>Confronto tra Comuni della stessa zona e della stessa grandezza</summary>
+          <GroupTable groups={data.byArea} label="Zona" />
+          <GroupTable groups={data.byBand} label="Abitanti" />
+          <p className={base.note}>Tre voci insieme. Tra parentesi il numero di Comuni con il rendiconto.</p>
+        </details>
+        <p className={base.note}>
+          L&apos;elenco è quello della Corte dei conti al {date(data.crisis.referenceDate)}, lo stesso dello{" "}
+          <Link href="/comuni/dissesto" prefetch={false}>studio sui Comuni in dissesto</Link>. Contiamo {integer.format(data.crisis.named.dissesto)} Comuni in dissesto su{" "}
+          {integer.format(data.crisis.official.dissesto)}: gli altri {integer.format(notNamed)} la Corte non li elenca per nome.
+        </p>
+      </section>
+
+      <section id="cerca" className={base.section} aria-labelledby="cerca-title">
+        <h2 id="cerca-title">Cerca il tuo Comune</h2>
+        <ComuniRiscossioneList first={rows.slice(0, FIRST_ROWS)} total={rows.length} year={year} regions={data.byRegion.map((region) => region.code)} />
+        <p className={base.note}>
+          «n.d.» vuol dire che la voce non è nel rendiconto, non che l&apos;incasso è zero. Il totale somma le voci presenti. Nei Comuni piccoli
+          bastano pochi pagamenti per spostare di molto la percentuale.
+        </p>
+      </section>
+
+      <section id="metodo" className={base.section} aria-labelledby="metodo-title">
+        <h2 id="metodo-title">Metodo, limiti e fonti</h2>
+        <div className={base.prose}>
           <ul>
+            <li>La percentuale divide gli incassi dell&apos;anno (riscossioni in conto competenza) per gli importi accertati nello stesso anno.</li>
+            <li>IMU e TARI sono le categorie 06, 51 e 61 delle entrate tributarie. La TARI può essere registrata in due categorie e le sommiamo.</li>
             <li>
-              Fonti ufficiali: rendiconti Comuni su OpenBDAP (MEF-RGS), aggiornati al 15 dicembre 2026 per gli anni {years.join(", ")};
-              stato di crisi da Corte dei conti (Delib. 15/SEZAUT/2026/FRG, dati al 31/12/2025); popolazione ISTAT.
+              «Multe e sanzioni» comprende tutte le entrate da controllo e repressione delle irregolarità: soprattutto Codice della strada, ma
+              anche altre sanzioni. I rendiconti pubblicati non permettono di separarle.
             </li>
-            <li>
-              IMU, TARI e multe sono le voci Titolo I e sanzioni che pubblichiamo in modo omogeneo; in Trentino-Alto Adige alcune voci IMU/TARI
-              restano «n.d.» per disciplina autonomica (IMIS/IMI, TARIP).
-            </li>
-            <li>
-              Due Comuni hanno un tasso di riscossione IMU o TARI sopra il 100% nel 2024 (revisioni contabili o conguagli): li segnaliamo senza
-              correggere il dato.
-            </li>
-            {data.anomalies.map((row) => (
-              <li key={`${row.istat}-${row.voce}-${row.anno}`}>
-                {row.nome} ({row.regione}), {row.voce.toUpperCase()} {row.anno}: tasso {pct(row.tassoComp)} su accertato{" "}
-                {euro(row.accertato)}.
+            <li>Le percentuali di gruppo pesano gli importi: un Comune grande conta più di uno piccolo.</li>
+            {data.above100.length > 0 ? (
+              <li>
+                In {integer.format(data.above100.length)} casi il rendiconto riporta incassi più alti dell&apos;accertato:{" "}
+                {data.above100.map((row) => `${row.name} (${LABEL[row.voice]} ${row.year}, ${round(row.rate)} di ${integer.format(row.assessed)} euro)`).join(" e ")}. Li
+                lasciamo come sono.
               </li>
-            ))}
+            ) : null}
           </ul>
         </div>
-        <h3 className={styles.subtitle}>Fonti</h3>
-        <ul className={styles.sources}>
-          {data.metadata.sources.map((source) => (
-            <li key={source.id}>
-              <a href={source.url} target="_blank" rel="noreferrer">{source.label}</a> · {source.owner} · {source.license}
-            </li>
+        <ul className={base.sources}>
+          {data.sources.map((source) => (
+            <li key={source.id}><a href={source.url} target="_blank" rel="noreferrer">{source.label}</a>, {source.owner}</li>
           ))}
         </ul>
-        <p className={styles.note}>
-          Versione {data.version} dello studio. Anche lo{" "}
-          <Link href="/comuni/dissesto" prefetch={false}>studio su dissesto e riequilibrio</Link> usa lo stesso elenco Corte dei conti.
-        </p>
+        <p className={base.note}>Dati letti il {date(data.observedAt)}.</p>
       </section>
       <StudyNewsletterCta />
     </main>

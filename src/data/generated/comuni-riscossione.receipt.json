@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "documentPath": "src/data/generated/comuni-riscossione.json",
-  "codeSha": "09c7019448815ea87a208d74f1f191bd5f12b23f",
-  "sourceSha256": "6a74660533e2e83a51ccb1bcb15ee346b2a7746e32a8db89878879be2690524a",
-  "sourceBytes": 1748902,
-  "version": "2026.1"
+  "codeSha": "5097c7d4675069bbe08799dcf1acae810da4203e",
+  "sourceSha256": "b4d09458466ca19b433fb653562f5c5f36456722820a82ab414250fe68a06ab7",
+  "sourceBytes": 2359912,
+  "version": "2026.2"
 }

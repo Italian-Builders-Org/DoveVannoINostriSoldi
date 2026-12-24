@@ -129,6 +129,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Fluid Active CPU è consumo delle richieste: macchina di build e rimozione di
   deployment non sono rimedi a rendering e aggregazioni ripetuti.
 
+## Ultime novità in home
+
+- Ogni PR che pubblica una pagina o uno studio nuovo aggiorna `src/lib/home-updates.ts`:
+  aggiungi la voce in cima con data, tipo, titolo e una frase, e togli l'ultima. Le voci
+  sono sempre tre. Correzioni, aggiornamenti dei dati e lavori interni non sono novità.
+- Se un'altra PR ha cambiato l'elenco, tieni le tre pagine più recenti per data.
+
 ## Dati su Supabase
 
 - Ogni issue o PR che aggiunge o aggiorna dati deve caricarli anche su Supabase:

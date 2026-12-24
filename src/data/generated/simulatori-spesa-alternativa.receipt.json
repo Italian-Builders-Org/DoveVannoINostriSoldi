@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "documentPath": "src/data/generated/simulatori-spesa-alternativa.json",
-  "codeSha": "ee7148df54f8041bc00191f655ee2d4c94f4030a",
-  "sourceSha256": "b65db7292b831894f51e6755a9b4c37d72a5932d70e82dfd168f96123ae61484",
-  "sourceBytes": 20684,
-  "version": "2026.1"
+  "codeSha": "5097c7d4675069bbe08799dcf1acae810da4203e",
+  "sourceSha256": "d09e028bbcb82981f117b7c37dacacdff0880f9cf93c60b40f450817f32a41c1",
+  "sourceBytes": 9148,
+  "version": "2026.2"
 }

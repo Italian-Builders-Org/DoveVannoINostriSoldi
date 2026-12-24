@@ -1,157 +1,109 @@
+/** Contract of the reference costs built by scripts/etl/simulatori_spesa_alternativa_build.py. */
+
 export const SIMULATORI_SPESA_ALTERNATIVA_DATASET = "simulatori-spesa-alternativa" as const;
 
-export type NaturaSpesa = "capitale" | "corrente_annua";
-
-export type SpesaAlternativaFonte = {
-  id: string;
-  titolo: string;
-  editore: string;
-  anno: number | null;
-  url: string;
-  tipo: string;
-  licenza: string;
-  datoChiave: string;
-};
+export const ICONE = [
+  "infanzia", "scuola", "letto", "salute", "autobus", "ciclabile", "docente", "infermiere", "comune", "borsa", "famiglia",
+] as const;
+export type Icona = (typeof ICONE)[number];
+/** "investimento": paid once. "ogni-anno": comes back every year. */
+export type Natura = "investimento" | "ogni-anno";
 
 export type SpesaAlternativaVoce = {
   id: string;
-  titolo: string;
   categoria: string;
-  naturaSpesa: NaturaSpesa;
-  unitaSingolare: string;
-  unitaPlurale: string;
-  costoUnitarioEuro: number;
-  intervalloMinEuro: number;
-  intervalloMaxEuro: number;
-  annoRiferimento: string;
-  metodo: string;
-  avvertenza: string;
-  fonteId: string;
+  icona: Icona;
+  natura: Natura;
+  singolare: string;
+  plurale: string;
+  costo: number;
+  costoMin: number | null;
+  costoMax: number | null;
+  anno: string;
+  come: string;
+  attenzione: string;
+  fonti: string[];
 };
-
-export type SpesaAlternativaRiferimento = {
-  id: string;
-  titolo: string;
-  importoEuro: number;
-  naturaSpesa: NaturaSpesa;
-  descrizione: string;
-  annoRiferimento: string;
-  fonteId: string;
-};
+export type SpesaAlternativaRiferimento = { id: string; titolo: string; euro: number; anno: string; fonte: string; pagina: string | null };
+export type SpesaAlternativaFonte = { id: string; titolo: string; editore: string; url: string };
 
 export type SimulatoriSpesaAlternativaSnapshot = {
-  schemaVersion: 1;
-  datasetId: typeof SIMULATORI_SPESA_ALTERNATIVA_DATASET;
   version: string;
   observedAt: string;
-  notaMetodologica: string;
   voci: SpesaAlternativaVoce[];
   riferimenti: SpesaAlternativaRiferimento[];
   fonti: SpesaAlternativaFonte[];
 };
 
-const NATURA = new Set<NaturaSpesa>(["capitale", "corrente_annua"]);
-
 function fail(message: string): never {
-  throw new Error(message);
+  throw new Error(`simulatori-spesa-alternativa: ${message}`);
 }
 
-function num(value: unknown, label: string): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) fail(`${label}: numero non valido`);
+function rows(value: unknown, label: string): Record<string, unknown>[] {
+  if (!Array.isArray(value) || value.length === 0) fail(`${label}: elenco mancante`);
+  return value.map((item) => (item && typeof item === "object" ? (item as Record<string, unknown>) : fail(`${label}: riga non valida`)));
+}
+
+function text(value: unknown, label: string): string {
+  if (typeof value !== "string" || !value.trim()) fail(`${label}: testo mancante`);
   return value;
 }
 
-function str(value: unknown, label: string): string {
-  if (typeof value !== "string" || !value.trim()) fail(`${label}: stringa mancante`);
+function euro(value: unknown, label: string): number {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) fail(`${label}: importo non valido`);
   return value;
-}
-
-function natura(value: unknown, label: string): NaturaSpesa {
-  const raw = str(value, label);
-  if (!NATURA.has(raw as NaturaSpesa)) fail(`${label}: natura non valida`);
-  return raw as NaturaSpesa;
-}
-
-function voce(value: unknown, index: number): SpesaAlternativaVoce {
-  const row = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
-  const label = `voci[${index}]`;
-  const intervalloMin = num(row.intervalloMinEuro, `${label}.intervalloMinEuro`);
-  const intervalloMax = num(row.intervalloMaxEuro, `${label}.intervalloMaxEuro`);
-  const costo = num(row.costoUnitarioEuro, `${label}.costoUnitarioEuro`);
-  if (intervalloMin <= 0 || intervalloMax <= 0 || costo <= 0) fail(`${label}: costi non positivi`);
-  if (intervalloMin > intervalloMax) fail(`${label}: intervallo incoerente`);
-  return {
-    id: str(row.id, `${label}.id`),
-    titolo: str(row.titolo, `${label}.titolo`),
-    categoria: str(row.categoria, `${label}.categoria`),
-    naturaSpesa: natura(row.naturaSpesa, `${label}.naturaSpesa`),
-    unitaSingolare: str(row.unitaSingolare, `${label}.unitaSingolare`),
-    unitaPlurale: str(row.unitaPlurale, `${label}.unitaPlurale`),
-    costoUnitarioEuro: costo,
-    intervalloMinEuro: intervalloMin,
-    intervalloMaxEuro: intervalloMax,
-    annoRiferimento: str(row.annoRiferimento, `${label}.annoRiferimento`),
-    metodo: str(row.metodo, `${label}.metodo`),
-    avvertenza: str(row.avvertenza, `${label}.avvertenza`),
-    fonteId: str(row.fonteId, `${label}.fonteId`),
-  };
 }
 
 export function assertSimulatoriSpesaAlternativaSnapshot(payload: unknown): SimulatoriSpesaAlternativaSnapshot {
   const root = (payload && typeof payload === "object" ? payload : {}) as Record<string, unknown>;
-  if (root.schemaVersion !== 1 || root.datasetId !== SIMULATORI_SPESA_ALTERNATIVA_DATASET) fail("versione o dataset");
-  const vociRaw = Array.isArray(root.voci) ? root.voci : fail("voci mancante");
-  if (vociRaw.length === 0) fail("voci vuote");
-  const voci = vociRaw.map((item, index) => voce(item, index));
-  const ids = new Set(voci.map((v) => v.id));
-  if (ids.size !== voci.length) fail("voci duplicate");
+  if (root.schemaVersion !== 2 || root.datasetId !== SIMULATORI_SPESA_ALTERNATIVA_DATASET) fail("versione o dataset non riconosciuti");
+  const fonti = rows(root.fonti, "fonti").map((row) => {
+    const url = text(row.url, "fonte.url");
+    if (!url.startsWith("https://")) fail("fonte senza indirizzo sicuro");
+    return { id: text(row.id, "fonte.id"), titolo: text(row.titolo, "fonte.titolo"), editore: text(row.editore, "fonte.editore"), url };
+  });
+  const known = new Set(fonti.map((row) => row.id));
+  const source = (value: unknown) => (known.has(value as string) ? (value as string) : fail(`fonte sconosciuta: ${String(value)}`));
 
-  const fontiRaw = Array.isArray(root.fonti) ? root.fonti : fail("fonti mancante");
-  const fonti: SpesaAlternativaFonte[] = fontiRaw.map((item, index) => {
-    const row = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
-    const label = `fonti[${index}]`;
+  const voci = rows(root.voci, "voci").map((row): SpesaAlternativaVoce => {
+    const id = text(row.id, "voce.id");
+    const costo = euro(row.costo, `${id}.costo`);
+    const costoMin = row.costoMin === null ? null : euro(row.costoMin, `${id}.costoMin`);
+    const costoMax = row.costoMax === null ? null : euro(row.costoMax, `${id}.costoMax`);
+    if ((costoMin === null) !== (costoMax === null) || (costoMin !== null && costoMax !== null && !(costoMin < costo && costo < costoMax))) {
+      fail(`${id}: intervallo di costo non valido`);
+    }
+    if (!Array.isArray(row.fonti) || row.fonti.length === 0) fail(`${id}: nessuna fonte`);
     return {
-      id: str(row.id, `${label}.id`),
-      titolo: str(row.titolo, `${label}.titolo`),
-      editore: str(row.editore, `${label}.editore`),
-      anno: row.anno === null || row.anno === undefined ? null : num(row.anno, `${label}.anno`),
-      url: str(row.url, `${label}.url`),
-      tipo: str(row.tipo, `${label}.tipo`),
-      licenza: str(row.licenza, `${label}.licenza`),
-      datoChiave: str(row.datoChiave, `${label}.datoChiave`),
+      id,
+      categoria: text(row.categoria, `${id}.categoria`),
+      icona: ICONE.find((icona) => icona === row.icona) ?? fail(`${id}: icona sconosciuta`),
+      natura: row.natura === "investimento" || row.natura === "ogni-anno" ? row.natura : fail(`${id}: natura non valida`),
+      singolare: text(row.singolare, `${id}.singolare`),
+      plurale: text(row.plurale, `${id}.plurale`),
+      costo,
+      costoMin,
+      costoMax,
+      anno: text(row.anno, `${id}.anno`),
+      come: text(row.come, `${id}.come`),
+      attenzione: text(row.attenzione, `${id}.attenzione`),
+      fonti: row.fonti.map(source),
     };
   });
-  const fontiIds = new Set(fonti.map((f) => f.id));
-
-  const riferimentiRaw = Array.isArray(root.riferimenti) ? root.riferimenti : fail("riferimenti mancante");
-  const riferimenti: SpesaAlternativaRiferimento[] = riferimentiRaw.map((item, index) => {
-    const row = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
-    const label = `riferimenti[${index}]`;
-    const fonteId = str(row.fonteId, `${label}.fonteId`);
-    if (!fontiIds.has(fonteId)) fail(`riferimento senza fonte: ${fonteId}`);
-    return {
-      id: str(row.id, `${label}.id`),
-      titolo: str(row.titolo, `${label}.titolo`),
-      importoEuro: num(row.importoEuro, `${label}.importoEuro`),
-      naturaSpesa: natura(row.naturaSpesa, `${label}.naturaSpesa`),
-      descrizione: str(row.descrizione, `${label}.descrizione`),
-      annoRiferimento: str(row.annoRiferimento, `${label}.annoRiferimento`),
-      fonteId,
-    };
-  });
-
-  for (const entry of voci) {
-    if (!fontiIds.has(entry.fonteId)) fail(`voce senza fonte: ${entry.fonteId}`);
-  }
+  if (new Set(voci.map((row) => row.id)).size !== voci.length) fail("voci ripetute");
 
   return {
-    schemaVersion: 1,
-    datasetId: SIMULATORI_SPESA_ALTERNATIVA_DATASET,
-    version: str(root.version, "version"),
-    observedAt: str(root.observedAt, "observedAt"),
-    notaMetodologica: str(root.notaMetodologica, "notaMetodologica"),
+    version: text(root.version, "version"),
+    observedAt: text(root.observedAt, "observedAt"),
     voci,
-    riferimenti,
+    riferimenti: rows(root.riferimenti, "riferimenti").map((row) => ({
+      id: text(row.id, "riferimento.id"),
+      titolo: text(row.titolo, "riferimento.titolo"),
+      euro: euro(row.euro, "riferimento.euro"),
+      anno: text(row.anno, "riferimento.anno"),
+      fonte: source(row.fonte),
+      pagina: row.pagina === null ? null : text(row.pagina, "riferimento.pagina"),
+    })),
     fonti,
   };
 }

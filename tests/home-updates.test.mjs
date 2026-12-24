@@ -5,6 +5,7 @@ import "./helpers/register-ts-alias.mjs";
 
 const { HOME_UPDATES, HOME_UPDATES_MAX } = await import("../src/lib/home-updates.ts");
 const { HOME_STUDIES } = await import("../src/lib/home-studies.ts");
+const { NAV_INNER_PAGES } = await import("../src/lib/site-navigation.ts");
 const discovery = await readFile(new URL("../src/lib/public-discovery.ts", import.meta.url), "utf8");
 
 test("the home shows exactly three updates, newest first, all to public pages", () => {
@@ -24,6 +25,13 @@ test("simulators never enter the updates, and no page is shown twice in the home
   for (const { href, kind } of HOME_UPDATES) {
     assert.ok(!href.startsWith("/simulatori") && !/simulator/i.test(kind), `${href}: i simulatori non vanno tra le novità`);
     assert.ok(!HOME_STUDIES.some((study) => study.href === href), `${href}: è già nella striscia degli studi`);
+  }
+});
+
+test("pages opened only from another page never enter the updates", () => {
+  // The payments map is reached from the map of the Comuni: the home must not link to it.
+  for (const { path, from } of NAV_INNER_PAGES) {
+    assert.ok(!HOME_UPDATES.some((update) => update.href === path), `${path}: si apre solo da ${from}`);
   }
 });
 

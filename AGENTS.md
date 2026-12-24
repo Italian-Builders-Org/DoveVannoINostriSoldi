@@ -136,6 +136,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   e togli l'ultima. Le voci sono sempre tre. Correzioni, aggiornamenti dei dati e lavori
   interni non sono novità.
 - I simulatori non entrano mai in questa sezione.
+- Nemmeno le pagine che si aprono solo da un'altra (`NAV_INNER_PAGES`): la mappa dei
+  pagamenti si raggiunge dalla mappa dei Comuni, mai dalla home.
 - Ogni voce ha un'immagine in `public/home/novita/<id>.webp`, 1280×800: un grafico o una
   mappa della pagina, con i dati veri e senza testo.
 - Uno studio che esce dalle novità passa in cima a `HOME_STUDIES`: la home non lo mostra

@@ -153,8 +153,8 @@ export default async function RadarAnomaliePage() {
               Anno per anno
             </h2>
             <p className={styles.testo}>
-              Quante imprese hanno fatto il salto. Nel 2020 {integer(anno2020.covid)} su{" "}
-              {integer(anno2020.covid + anno2020.soli + anno2020.conConcorrenti)} hanno venduto per il Covid: mascherine,
+              Quante imprese hanno fatto il salto. Nel 2020 sono {integer(anno2020.covid + anno2020.soli + anno2020.conConcorrenti)}:{" "}
+              {integer(anno2020.covid)} hanno venduto per il Covid, con mascherine,
               tamponi, sanificazioni. L&apos;emergenza spiega quei contratti, quindi li contiamo a parte in ogni anno.
             </p>
             <Anni anni={model.anni} />

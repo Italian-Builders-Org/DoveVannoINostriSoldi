@@ -30,6 +30,17 @@ python3 scripts/etl/simulatori_superbollo_build.py --write --code-sha $(git rev-
 
 Gli hash in `scripts/etl/specs/` sono calcolati sui file come li salva git (fine riga LF).
 
+## Come si potevano spendere
+
+- `data/simulatori/spesa-alternativa/catalogo.json` contiene ogni costo unitario con i due importi
+  ufficiali da cui deriva (`da`: dotazione e numero di unità; `per`: importo mensile e mesi) e le
+  pagine dei documenti in cui si leggono (`prove`).
+- `python3 scripts/etl/simulatori_spesa_alternativa_build.py --verify-sources` ricalcola le divisioni,
+  scarica i documenti e cerca ogni importo nella pagina dichiarata. `--write --code-sha SHA` scrive
+  payload e receipt.
+- L'intervallo si dichiara solo se una fonte dà un minimo e un massimo: non si inventa un margine.
+- Le voci pagate ogni anno (stipendi, borse, assegni) restano separate da quelle pagate una volta.
+
 ## Modello del superbollo
 
 - Ogni auto in più porta gettito diviso per ente: superbollo e IVA allo Stato, bollo alle Regioni,

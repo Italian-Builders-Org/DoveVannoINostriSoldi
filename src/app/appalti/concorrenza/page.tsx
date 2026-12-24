@@ -10,6 +10,7 @@ import {
   type AppaltiConcorrenzaIndicatore,
 } from "@/lib/appalti-concorrenza";
 import { tryLoadAppaltiConcorrenza } from "@/lib/appalti-concorrenza-store";
+import { SALTI_FONTE } from "@/lib/controlli-radar-anomalie";
 import { integer, longDate } from "@/lib/format";
 
 import base from "../appalti.module.css";
@@ -977,6 +978,8 @@ function DomandePanel({ data }: { data: AppaltiConcorrenzaData }) {
 }
 
 function FontiPanel({ data }: { data: AppaltiConcorrenzaData }) {
+  // I salti dei fornitori stanno solo in /controlli/radar-anomalie, con la loro fonte.
+  const fontiPagina = data.fonti.filter((f) => f.id !== SALTI_FONTE);
   return (
     <section className={`panel ${base.sourcePanel}`} aria-labelledby="fonti-title">
       <h2 id="fonti-title" className="panel-title">Fonti, licenze e limiti</h2>
@@ -985,7 +988,7 @@ function FontiPanel({ data }: { data: AppaltiConcorrenzaData }) {
         indichiamo periodo, licenza e limiti.
       </p>
       <dl className={`${base.sourceList} ${styles.fonti}`}>
-        {data.fonti.map((fonte) => (
+        {fontiPagina.map((fonte) => (
           <div key={fonte.id}>
             <dt>{fonte.ente}</dt>
             <dd>
@@ -1011,7 +1014,7 @@ function FontiPanel({ data }: { data: AppaltiConcorrenzaData }) {
       <details className={base.methodDetails}>
         <summary>Cosa non sappiamo ancora</summary>
         <ul>
-          {data.fonti
+          {fontiPagina
             .filter((f) => f.lacune)
             .map((f) => (
               <li key={f.id}>
@@ -1020,7 +1023,7 @@ function FontiPanel({ data }: { data: AppaltiConcorrenzaData }) {
             ))}
         </ul>
       </details>
-      {data.fonti.some((f) => f.caricata && f.id !== SIM && f.licenza.includes("CC BY-SA")) ? (
+      {fontiPagina.some((f) => f.caricata && f.id !== SIM && f.licenza.includes("CC BY-SA")) ? (
         <p className={base.note}>
           I dati aggregati qui pubblicati a partire da fonti in CC BY-SA 4.0 sono condivisi con la stessa licenza.
         </p>

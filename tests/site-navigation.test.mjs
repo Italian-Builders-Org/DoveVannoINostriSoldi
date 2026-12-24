@@ -206,7 +206,7 @@ test("activeNavSection resolves nested routes to the parent menu", () => {
   assert.equal(isNavChildActive("/appalti", "/appalti", appalti.children), true);
   assert.deepEqual(
     appalti?.children?.map((child) => child.label),
-    ["Panoramica", "Sintesi", "Segnalazioni da spiegare", "Casi da verificare", "Delibere Corte dei conti", "Atti con importi citati", "Studio sui bilanci locali", "Appalti", "Incarichi", "Trasparenza e verifiche", "Catalogo dati", "Esplora relazioni", "Confronta serie ufficiali"],
+    ["Panoramica", "Radar anomalie", "Sintesi", "Segnalazioni da spiegare", "Casi da verificare", "Delibere Corte dei conti", "Atti con importi citati", "Studio sui bilanci locali", "Appalti", "Incarichi", "Trasparenza e verifiche", "Catalogo dati", "Esplora relazioni", "Confronta serie ufficiali"],
   );
   assert.ok(
     appalti?.children

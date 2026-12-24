@@ -473,6 +473,7 @@ export const DATASET_SITE_LINKS: Readonly<Record<DatasetId, DatasetLinkResolver>
   controlli_segnali: [
     { href: "/controlli", title: "Segnali da controllare", description: "Indicatori, screening e piste di verifica sui dati pubblici" },
     { href: "/controlli/sintesi", title: "Sintesi dei controlli", description: "Quadro sintetico delle anomalie e delle verifiche aperte" },
+    { href: "/controlli/radar-anomalie", title: "Radar anomalie", description: "Imprese passate da quasi zero a milioni di euro di contratti pubblici in uno o due anni e tornate a quasi zero, 2010-2024" },
   ],
   debito_pubblico_italiano: [{
     href: "/debito",

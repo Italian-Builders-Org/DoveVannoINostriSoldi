@@ -47,6 +47,20 @@ function Columns({ stacks, colors }: { stacks: number[][]; colors: string[] }) {
   );
 }
 
+/** Shares (0-1) as bars on a full-length track. */
+function Tracks({ parts }: { parts: number[] }) {
+  return (
+    <>
+      {parts.map((part, i) => (
+        <g key={i}>
+          <rect x={20} y={20 + i * 23} width={120} height={14} fill={MUTED} opacity={0.4} />
+          <rect x={20} y={20 + i * 23} width={120 * part} height={14} fill={ACCENT} />
+        </g>
+      ))}
+    </>
+  );
+}
+
 /** A ring with the share `part` (0-1) highlighted. */
 function Share({ part }: { part: number }) {
   const r = 30;
@@ -106,6 +120,8 @@ function Grid({ cols, rows, marked, cell = 8 }: { cols: number; rows: number; ma
 }
 
 const ART: Record<string, () => ReactNode> = {
+  // Quota incassata entro l'anno nel 2025: IMU, TARI, multe.
+  "comuni-riscossione": () => <Tracks parts={[0.87, 0.615, 0.49]} />,
   // Corte dei conti: delibere primarie per anno, PRSE / PRSP / PRSS.
   "corte-dei-conti-bilanci-locali": () => (
     <Columns

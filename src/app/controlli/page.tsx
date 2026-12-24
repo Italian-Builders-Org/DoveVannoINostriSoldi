@@ -166,7 +166,8 @@ export default async function ControlsPage({ searchParams }: PageProps) {
         <p className="eyebrow">Relazioni ufficiali di controllo</p>
         <h1>Cosa vale la pena controllare</h1>
         <p>
-          Dati rivisti il {longDate(`${auditReviewedAt}T00:00:00Z`)} · <Link href="/controlli/sintesi">Sintesi</Link>
+          Dati rivisti il {longDate(`${auditReviewedAt}T00:00:00Z`)} ·{" "}
+          <Link href="/controlli/radar-anomalie">Radar anomalie</Link> · <Link href="/controlli/sintesi">Sintesi</Link>
         </p>
       </div>
 

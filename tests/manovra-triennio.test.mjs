@@ -35,6 +35,12 @@ function snapshot() {
       { gruppo: "piu", nome: "Azioni", testo: "Aliquota doppia", effetto: null, comma: "68", commi: ["68"], pagina: 42, paginaDossier: null },
       { gruppo: "tolte", nome: "Banche", testo: "Tre punti", effetto: null, comma: null, commi: [], pagina: null, paginaDossier: 31 },
     ],
+    opzioneDonna: {
+      norma: { url: "https://example.org/norma", testo: "Requisiti", osservata: "2026-12-24" }, comma: "212", pagina: 131, testo: "Nuova uscita",
+      ordine: { numero: 120, firma: "Morfino", gruppo: "M5S", pagina: 267 },
+      voto: { numero: 44, presenti: 264, favorevoli: 110, contrari: 146, astenuti: 8, esito: "respinto", pagina: 68, paginaElenco: 161 },
+      emendamenti: [{ id: "47.06", gruppo: "AVS", url: "https://example.org/47.06" }],
+    },
     punti: { "040012": { nome: "Forlì", provincia: "FC", regione: "08", x: 10, y: 20 } },
   };
 }
@@ -65,6 +71,10 @@ test("accepts a coherent snapshot and refuses one that does not add up", () => {
     (s) => { s.fisco[0].comma = null; },
     (s) => { s.fisco[1].paginaDossier = null; },
     (s) => { s.fisco[0].gruppo = "altro"; },
+    // A vote that does not add up, or that says «respinto» with a majority in favour.
+    (s) => { delete s.opzioneDonna; },
+    (s) => { s.opzioneDonna.voto.contrari = 145; },
+    (s) => { s.opzioneDonna.voto.favorevoli = 146; s.opzioneDonna.voto.contrari = 110; },
   ];
   for (const change of broken) {
     const copy = structuredClone(snapshot());

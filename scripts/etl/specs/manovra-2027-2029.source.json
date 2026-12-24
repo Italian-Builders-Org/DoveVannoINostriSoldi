@@ -59,6 +59,12 @@
    "url": "https://documenti.camera.it/leg19/resoconti/assemblea/html/sed0766/leg.19.sed0766.allegato_a.pdf",
    "label": "Allegato A alla seduta 766 della Camera, 22 dicembre 2026"
   },
+  "stenografico": {
+   "path": ".cache/manovra-2027/locked/camera-sed0766-stenografico.pdf",
+   "sha256": "26ddc120db3b962b3b42d4eaa77cea5c5d13acaf8bb26e85b984a8fb2216ce2e",
+   "url": "https://documenti.camera.it/leg19/resoconti/assemblea/html/sed0766/stenografico.pdf",
+   "label": "Resoconto stenografico della seduta 766 della Camera, 22 dicembre 2026"
+  },
   "dossier": {
    "path": ".cache/manovra-2027/locked/camera-dossier-ID0016d.pdf",
    "sha256": "dc8cf57604dd0db1f51432a0f1cfdf8f678bfcc475a264f8183bba38df3ffa96",
@@ -2347,5 +2353,70 @@
     ]
    }
   }
- ]
+ ],
+ "opzioneDonna": {
+  "norma": {
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2019-01-28;4~art16",
+   "osservata": "2026-12-24",
+   "testo": "Opzione donna permette alle lavoratrici di andare in pensione prima, con l’assegno calcolato sui contributi versati. La legge in vigore la riserva a chi entro il 31 dicembre 2024 aveva almeno 35 anni di contributi e 61 anni di età, uno in meno per ogni figlio fino a due. Serve anche una di queste condizioni: assistere un familiare con disabilità grave, avere un’invalidità di almeno il 74% oppure essere licenziate o dipendenti di un’azienda in crisi. Alle licenziate e a chi lavora in un’azienda in crisi bastano 59 anni, anche senza figli.",
+   "quotes": [
+    "entro il 31 dicembre 2024 hanno maturato un'anzianità contributiva pari o superiore a trentacinque anni e un'età anagrafica di almeno sessantuno anni, ridotta di un anno per ogni figlio nel limite massimo di due anni",
+    "superiore o uguale al 74 per cento",
+    "la riduzione massima di due anni del requisito anagrafico di sessantuno anni di cui all'alinea del presente comma si applica a prescindere dal numero di figli"
+   ]
+  },
+  "comma": "212",
+  "testo": "La manovra prevede un’altra uscita anticipata, in via sperimentale: 64 anni di età e 38 anni di contributi per le donne, 39 per gli uomini, raggiunti entro il 31 dicembre 2026. Si può chiedere solo fino al 30 aprile 2027.",
+  "quotes": [
+   "trentanove anni per gli uomini e a trentotto anni per le donne",
+   "un’età anagrafica pari o superiore a sessantaquattro anni",
+   "entro la data del 30 aprile 2027"
+  ],
+  "ordine": {
+   "numero": 120,
+   "firma": "Morfino",
+   "gruppo": "Movimento 5 Stelle",
+   "pagina": 267,
+   "quotes": [
+    "reintroduzione della misura « Op",
+    "9/3174-bis-AR/120. Morfino, Carmina,"
+   ]
+  },
+  "voto": {
+   "numero": 44,
+   "pagina": 68,
+   "paginaElenco": 161,
+   "quotes": [
+    "giorno n. 9/3174-bis-AR/120 Morfino, con il",
+    "La Camera respinge (Vedi votazione n. 44)"
+   ]
+  },
+  "emendamentoUrl": "https://documenti.camera.it/apps/emendamenti/getPropostaEmendativa.aspx?contenitorePortante=leg.19.eme.ac.3174-bis&tipoSeduta=1&sedeEsame=referente&urnTestoRiferimento=urn:leg:19:3174:bis:null:com:05:referente&dataSeduta=20261123&idPropostaEmendativa={id}.&position=20261123",
+  "emendamenti": [
+   {
+    "id": "47.06",
+    "gruppo": "Alleanza Verdi e Sinistra"
+   },
+   {
+    "id": "51.02",
+    "gruppo": "Fratelli d’Italia"
+   },
+   {
+    "id": "52.039",
+    "gruppo": "PD, M5S, AVS, Italia Viva e Misto"
+   },
+   {
+    "id": "52.040",
+    "gruppo": "Partito Democratico"
+   },
+   {
+    "id": "52.041",
+    "gruppo": "Movimento 5 Stelle"
+   },
+   {
+    "id": "52.042",
+    "gruppo": "Lega"
+   }
+  ]
+ }
 }

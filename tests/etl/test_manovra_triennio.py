@@ -228,6 +228,26 @@ class NamedItems(unittest.TestCase):
             with self.assertRaises(m.ManovraError):
                 m.read_fisco([item], commi, self.DOSSIER)
 
+    VOTE_PAGE = "   43 Nom.    ODG 9/3174-BIS-A/R/119      283   280      3    141   107   173    41 Resp.\n   44 Nom.    ODG 9/3174-BIS-A/R/120      264   256      8    129   110   146    59 Resp.\n"
+
+    def test_a_vote_is_read_from_its_own_row_and_must_add_up(self) -> None:
+        self.assertEqual(m.read_voto(self.VOTE_PAGE, 44, 120), {"numero": 44, "presenti": 264, "favorevoli": 110, "contrari": 146, "astenuti": 8, "esito": "respinto"})
+        for page, vote, order in (
+            (self.VOTE_PAGE, 43, 120),  # the vote on another motion
+            (self.VOTE_PAGE, 45, 122),
+            (self.VOTE_PAGE.replace("110   146", "111   146"), 44, 120),
+            (self.VOTE_PAGE.replace("264   256", "265   256"), 44, 120),
+            (self.VOTE_PAGE.replace("59 Resp.", "59 Appr."), 44, 120),  # approved with fewer votes than the majority
+        ):
+            with self.assertRaises(m.ManovraError):
+                m.read_voto(page, vote, order)
+
+    def test_a_missing_measure_is_missing_from_every_paragraph(self) -> None:
+        m.check_absent({"1": {"text": "Ape sociale"}}, "Opzione donna")
+        # The act breaks words at the end of a line and writes capitals as it likes.
+        with self.assertRaises(m.ManovraError):
+            m.check_absent({"1": {"text": "Ape sociale"}, "2": {"text": "la misura «Op-\n zione  Donna»"}}, "Opzione donna")
+
 
 if __name__ == "__main__":
     unittest.main()

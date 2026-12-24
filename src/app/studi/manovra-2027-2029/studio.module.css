@@ -24,6 +24,8 @@
 .section, .theme { margin-block: 3.4rem; scroll-margin-top: 7rem; border-top: 1px solid var(--color-neutral-300); padding-top: 1.6rem; }
 .section h2, .theme h2, .h2 { font-size: var(--text-3xl); line-height: 1.17; letter-spacing: -.025em; max-width: 30ch; margin: .4rem 0 1rem; }
 .section h3, .theme h3 { font-size: var(--text-lg); margin: 1.8rem 0 .5rem; }
+/* Reached by a link: clear of the fixed header. */
+.anchor { scroll-margin-top: 7rem; }
 .prose { max-width: 70ch; }
 .note { max-width: 78ch; font-size: var(--text-sm); color: var(--color-neutral-600); }
 .hero + .section { margin-top: .6rem; }

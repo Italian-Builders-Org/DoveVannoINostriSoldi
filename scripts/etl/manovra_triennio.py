@@ -546,6 +546,41 @@ def read_fisco(items: list[dict[str, Any]], commi: dict[str, dict[str, Any]], do
     return out
 
 
+def read_voto(page: str, number: int, order: int) -> dict[str, Any]:
+    """One row of the list of votes: present, voting, abstained, majority, in favour, against, on mission, outcome."""
+    rows = re.findall(rf"^\s*{number}\s+Nom\.\s+ODG 9/3174-BIS-A/R/{order}\s+" + r"\s+".join([r"(\d+)"] * 7) + r"\s+(Resp|Appr)\.", page, re.M)
+    if len(rows) != 1:
+        raise ManovraError(f"votazione {number}: riga dell'ordine del giorno {order} non trovata")
+    present, voting, abstained, majority, yes, no, _ = map(int, rows[0][:7])
+    passed = rows[0][7] == "Appr"
+    if present != voting + abstained or voting != yes + no or passed != (yes >= majority):
+        raise ManovraError(f"votazione {number}: i numeri non tornano")
+    return {"numero": number, "presenti": present, "favorevoli": yes, "contrari": no, "astenuti": abstained, "esito": "approvato" if passed else "respinto"}
+
+
+def check_absent(commi: dict[str, dict[str, Any]], words: str) -> None:
+    found = [number for number, row in commi.items() if flat(words).lower() in flat(row["text"]).lower()]
+    if found:
+        raise ManovraError(f"«{words}» è nel testo: commi {found}")
+
+
+def read_opzione_donna(item: dict[str, Any], commi: dict[str, dict[str, Any]], ordini: list[str], stenografico: list[str]) -> dict[str, Any]:
+    """The act never names the scheme: its absence is checked on every paragraph, the vote on the Chamber's own record."""
+    check_absent(commi, "Opzione donna")
+    norma, order, vote = item["norma"], item["ordine"], item["voto"]
+    # The statute is read on Normattiva: the page has no fixed bytes to lock, so the phrases and the day are kept here.
+    check_quotes(commi[item["comma"]]["text"], item["quotes"], f"comma {item['comma']}")
+    check_quotes(ordini[order["pagina"] - 1], order["quotes"], f"ordine del giorno {order['numero']}")
+    check_quotes(stenografico[vote["pagina"] - 1], vote["quotes"], f"votazione {vote['numero']}")
+    return {
+        "norma": {k: norma[k] for k in ("url", "testo", "osservata")},
+        "comma": item["comma"], "pagina": commi[item["comma"]]["page"], "testo": item["testo"],
+        "ordine": {k: order[k] for k in ("numero", "firma", "gruppo", "pagina")},
+        "voto": read_voto(stenografico[vote["paginaElenco"] - 1], vote["numero"], order["numero"]) | {k: vote[k] for k in ("pagina", "paginaElenco")},
+        "emendamenti": [{"id": a["id"], "gruppo": a["gruppo"], "url": item["emendamentoUrl"].format(**a)} for a in item["emendamenti"]],
+    }
+
+
 def popolazione() -> dict[str, int]:
     """Residents by region from the municipal register already in the repository (ISTAT)."""
     data = json.loads((ROOT / "src/data/generated/istat-municipality-geography.json").read_text(encoding="utf-8"))
@@ -622,6 +657,7 @@ def build(spec: dict[str, Any], documents: dict[str, list[str]]) -> dict[str, An
     bonus = read_voci(spec["bonus"], commi, ("gruppo", "nome", "chi", "valore", "spesa", "nota"))
     nominati = read_voci(spec["nominati"], commi, ("nome", "scopo", "spesa"))
     fisco = read_fisco(spec["fisco"], commi, documents["dossier"])
+    opzione_donna = read_opzione_donna(spec["opzioneDonna"], commi, documents["ordini"], documents["stenografico"])
     for number, fund in spec["fondi"].items():
         check_quotes(commi[number]["text"], [fund["quote"]], f"comma {number}")
 
@@ -662,7 +698,7 @@ def build(spec: dict[str, Any], documents: dict[str, list[str]]) -> dict[str, An
         "missioni": camera_missions, "categorieEntrate": entrate, "categorieSpese": spese, "imposte": imposte,
         "contoPa": {"anni": [2025, 2026, 2027, 2028, 2029], "mln": parse_conto_pa(documents["dpfp"])},
         "anno2026": compare_last_year(read_workbook(spec["artefacts"]["bilancio2026"]), camera_missions, spese, imposte),
-        "misure": misure, "sanitaRegioni": parse_allegato4(testo), "curiosita": curiosita, "bonus": bonus, "nominati": nominati, "fisco": fisco, "evidenza": evidenza,
+        "misure": misure, "sanitaRegioni": parse_allegato4(testo), "curiosita": curiosita, "bonus": bonus, "nominati": nominati, "fisco": fisco, "opzioneDonna": opzione_donna, "evidenza": evidenza,
         "fondi": fondi, "ordini": ordini, "beneficiari": beneficiari, "punti": punti, "popolazione": popolazione(),
         "sources": [{"id": k, "label": a["label"], "url": a["url"], "sha256": a["sha256"]} for k, a in spec["artefacts"].items()]
         # The hash is the one of the official answer the versioned snapshot was built from.

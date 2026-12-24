@@ -99,7 +99,7 @@ export default async function CosaCambiaPage() {
           Il Ponte sullo Stretto perde {milioni(bridge.governo[0] - bridge.v[0])} milioni nel 2027: ne restano {milioni(bridge.v[0])}, poi {milioni(bridge.v[1])} nel 2028 e {milioni(bridge.v[2])} nel 2029.
         </p>
       </section>
-      <p className={styles.links}><Link href="/parlamento/emendamenti" prefetch={false}>Gli emendamenti presentati in Commissione</Link><Link href="/manovra/2027/testo-governo" prefetch={false}>Il testo del Governo di ottobre</Link></p>
+      <p className={styles.links}><Link href="/parlamento/emendamenti" prefetch={false}>Gli emendamenti presentati in Commissione</Link><Link href="/manovra/2027/testo-governo" prefetch={false}>Il testo del Governo di ottobre</Link><Link href="/studi/manovra-2027-2029#opzione-donna" prefetch={false}>Opzione donna: il voto della Camera</Link></p>
     </Analisi>
   );
 }

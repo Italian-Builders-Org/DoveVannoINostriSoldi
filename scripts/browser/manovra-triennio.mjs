@@ -106,6 +106,11 @@ try {
         assert.match(await page.$eval("main aside", (a) => a.textContent), /Non è ancora legge/u);
         await assertIndex(page);
         for (const id of ["sanita", "pensioni", "scuola", "difesa", "investimenti", "debito", "territori"]) assert.ok(await page.$(`section#${id}`), `${where}: manca ${id}`);
+        // The scheme left out: the three votes on screen are those of the Chamber's list, and every amendment opens its own text.
+        const votes = await page.$$eval("#opzione-donna ~ ul[aria-label^='Votazione'] li strong", (s) => s.map((x) => x.textContent));
+        assert.deepEqual(votes, ["110", "146", "8"], where);
+        const tabled = await page.$$eval("#opzione-donna ~ ul:not([aria-label]) a", (links) => links.map((a) => new URL(a.href).searchParams.get("idPropostaEmendativa")));
+        assert.deepEqual(tabled, ["47.06.", "51.02.", "52.039.", "52.040.", "52.041.", "52.042."], where);
         // Four shares of paragraph 341: without the note a reader would add them to it.
         assert.equal((await page.$$eval("#sanita tbody small", (s) => s.map((x) => x.textContent))).filter((x) => /già compresa nel comma 341/u.test(x)).length, 4);
         assert.match(await page.$eval("#territori h2", (h) => h.textContent), /166,5 miliardi/u);

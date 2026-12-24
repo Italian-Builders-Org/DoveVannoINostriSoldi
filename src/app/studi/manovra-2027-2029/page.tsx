@@ -2,12 +2,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
-import { categoria, missione, mld, programma, segno, spesaFinale, spesaFinaleGoverno, type Triple } from "@/lib/manovra-triennio";
+import { categoria, missione, mld, pdfPage, programma, segno, spesaFinale, spesaFinaleGoverno, type Triple } from "@/lib/manovra-triennio";
 import { publicPageMetadata } from "@/lib/page-metadata";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import { add, Altre, bn, carica, day, diff, Measures, milioni, Stato } from "@/app/manovra/2027/parti";
-import { ANNI, Triennio, Unavailable } from "./shared";
+import { ANNI, Bars, Triennio, Unavailable } from "./shared";
 import styles from "./studio.module.css";
 
 const PATH = "/studi/manovra-2027-2029";
@@ -54,6 +54,7 @@ export default async function ManovraStudyPage() {
   // Regions and Comuni also repay loans: like the totals, this theme counts them out.
   const local = spesaFinale(m(3));
   const deficit = (t: typeof camera, i: number) => t.speseFinali[i] - t.entrateFinali[i];
+  const od = data.opzioneDonna;
   const interest = cat("Interessi passivi e altri oneri finanziari");
   return (
     <main className={`shell ${styles.report}`}>
@@ -88,6 +89,19 @@ export default async function ManovraStudyPage() {
       <Theme id="pensioni" n="2" name="Pensioni" heading="Un contributo di 300 euro agli over 75, solo per il 2027" v={m(25).v} governo={m(25).governo} unit="Quello che lo Stato aggiunge ai contributi versati all’INPS">
         <p>Il contributo per la salute costa 1.645 milioni e dura un anno. Va a chi compie 75 anni entro il 2026 e ha una pensione fino a 28.000 euro.</p>
         <Measures data={data} tema="pensioni" caption="Misure per le pensioni" />
+        <h3 id="opzione-donna" className={styles.anchor}>Opzione donna non è nella manovra</h3>
+        <p>{od.norma.testo} (<a href={od.norma.url} target="_blank" rel="noreferrer">decreto-legge 4/2019, art. 16</a>)</p>
+        <p>Il testo approvato dalla Camera non la proroga. {od.testo} (<a href={pdfPage(data, "testo", od.pagina)} target="_blank" rel="noreferrer">comma {od.comma}</a>)</p>
+        <p>
+          Il 22 dicembre la Camera ha votato <a href={pdfPage(data, "ordini", od.ordine.pagina)} target="_blank" rel="noreferrer">l&apos;ordine del giorno n. {od.ordine.numero}</a>, prima firma {od.ordine.firma} ({od.ordine.gruppo}).
+          Chiedeva al Governo di reintrodurla in modo stabile, con i requisiti che valevano prima delle restrizioni, e di creare un fondo per le associazioni nate in memoria delle donne uccise. Il Governo era contrario e l&apos;Aula lo ha {od.voto.esito}.
+        </p>
+        <Bars label={`Votazione n. ${od.voto.numero}, deputati`} rows={([["Favorevoli", od.voto.favorevoli], ["Contrari", od.voto.contrari], ["Astenuti", od.voto.astenuti]] as const).map(([label, value]) => ({ id: label, label, value, text: String(value) }))} />
+        <p className={styles.note}>
+          Votazione n. {od.voto.numero}, {od.voto.presenti} deputati presenti: <a href={pdfPage(data, "stenografico", od.voto.pagina)} target="_blank" rel="noreferrer">resoconto della seduta</a> e <a href={pdfPage(data, "stenografico", od.voto.paginaElenco)} target="_blank" rel="noreferrer">elenco dei voti</a>.
+        </p>
+        <p>In Commissione erano stati presentati {od.emendamenti.length} emendamenti con Opzione donna nel titolo, della maggioranza e dell&apos;opposizione. Erano tutti ammissibili e nessuno ha riportato la misura nel testo.</p>
+        <ul>{od.emendamenti.map((a) => <li key={a.id}><a href={a.url} target="_blank" rel="noreferrer">Emendamento {a.id}</a>, {a.gruppo}</li>)}</ul>
       </Theme>
 
       <Theme id="scuola" n="3" name="Scuola, università e ricerca" heading="Scuola: 6,5 miliardi più del 2026, poi 870 milioni in meno entro il 2029" v={add(m(22).v, spesaFinale(m(23)), m(17).v)} governo={add(m(22).governo, spesaFinaleGoverno(m(23)), m(17).governo)} unit={`Scuola ${mld(m(22).v[0])}, università ${mld(spesaFinale(m(23))[0])}, ricerca ${mld(m(17).v[0])}`}>

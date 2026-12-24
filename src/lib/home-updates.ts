@@ -32,7 +32,7 @@ export const HOME_UPDATES: readonly HomeUpdate[] = [
   {
     id: "mappa-pagamenti",
     date: "2026-12-22",
-    href: "/comuni/pagamenti",
+    href: "/comuni/mappa",
     kind: "Mappa",
     title: "Da chi arrivano e a chi vanno i soldi dei Comuni",
     summary: "Stato, Regioni, Unione europea e fornitori, mese per mese dal 2024.",

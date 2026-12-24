@@ -70,6 +70,14 @@
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
     {
+      "path": "src/data/generated/comuni-riscossione.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/simulatori-spesa-alternativa.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
       "path": "src/data/generated/simulatori-superbollo.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
@@ -4525,6 +4533,54 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/simulatori-superbollo.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. CSV sotto data/simulatori/ con hash nel source spec. Discrepanze tra fonti esplicite nello snapshot. Motore TypeScript puro; reader fail-closed.",
+      "publication": null
+    },
+    {
+      "id": "comuni-riscossione",
+      "owner": "Studio riscossione IMU, TARI e multe nei Comuni (/comuni/riscossione), incrocio OpenBDAP e stato di crisi Corte dei conti",
+      "files": [
+        "src/data/generated/comuni-riscossione.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_comuni_riscossione_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [],
+      "nodeTests": [
+        "tests/comuni-riscossione.test.mjs"
+      ],
+      "generator": {
+        "command": "echo 'Payload gestito in dvns_snapshots; rigenerare con la pipeline dedicata.'",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": null,
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Reader fail-closed su receipt, hash e contratto TypeScript.",
+      "publication": null
+    },
+    {
+      "id": "simulatori-spesa-alternativa",
+      "owner": "Simulatore equivalenze di spesa pubblica (/simulatori/come-si-potevano-spendere)",
+      "files": [
+        "src/data/generated/simulatori-spesa-alternativa.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_simulatori_spesa_alternativa_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [],
+      "nodeTests": [
+        "tests/simulatori-spesa-alternativa.test.mjs"
+      ],
+      "generator": {
+        "command": "echo 'Payload gestito in dvns_snapshots; rigenerare con la pipeline dedicata.'",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": null,
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Motore TypeScript puro per ordini di grandezza; reader fail-closed.",
       "publication": null
     }
   ]

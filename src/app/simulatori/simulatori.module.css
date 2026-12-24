@@ -181,3 +181,15 @@
 /* The SVG scales with its 640-unit viewBox: on a phone it is drawn at about half size, so the
    tick text is doubled in user units to stay near the 12px floor of the scale on screen. */
 @media (max-width: 640px) { .curveTick { font-size: calc(var(--text-2xs) * 1.8); } }
+
+.chipRow { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; }
+.fieldset { border: 0; margin: 1rem 0 0; padding: 0; }
+.fieldset legend { font-size: var(--text-sm); font-weight: 600; margin-bottom: .4rem; }
+.equivList { list-style: none; padding: 0; margin: 1.4rem 0 0; display: grid; gap: 1rem; }
+.equivCard { padding: 1rem 1.2rem; background: var(--color-raised); border-left: 2px solid var(--color-accent); }
+.equivCard h3 { margin: 0 0 .4rem; font-size: var(--text-lg); }
+.equivHeadline { font-size: var(--text-xl); font-weight: 600; margin: 0 0 .6rem; }
+.equivMeta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin: 0 0 .6rem; }
+.equivMeta dt { font-size: var(--text-sm); color: var(--color-neutral-600); }
+.equivMeta dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) { .equivMeta { grid-template-columns: 1fr; } }

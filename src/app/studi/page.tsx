@@ -341,10 +341,10 @@ export default function StudiesPage() {
           id: "dvns-law",
           kind: "Studio",
           topic: "Esperimento",
-          title: "DVNS Law: errori logici nel diritto italiano",
-          href: "/studi/dvns-law",
+          title: "DVNS Law: errori e storia delle leggi italiane",
+          href: "/dvns-law",
           summary:
-            "Rinvii a norme abrogate, date sbagliate e refusi nelle leggi dello Stato e delle Regioni, verificati in due analisi su Normattiva. Ogni errore con la frase esatta e il link alla fonte ufficiale.",
+            "Due studi sulle leggi italiane: gli errori nei testi, con la frase esatta e il link alla fonte, e la storia di 205.125 atti dello Stato, versione per versione.",
           cta: "Leggi lo studio",
         },
         {

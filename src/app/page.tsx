@@ -252,11 +252,11 @@ export default async function HomePage({
             </span>
             <Icon name="chevron-right" />
           </Link>
-          <Link prefetch={false} href="/studi/dvns-law" className={styles.indexLaunch} data-dvns-law-launch>
+          <Link prefetch={false} href="/dvns-law" className={styles.indexLaunch} data-dvns-law-launch>
             <Icon name="book-open" size={28} />
             <span>
               <strong>DVNS Law</strong>
-              Errori e rinvii a norme abrogate nelle leggi italiane
+              Gli errori nelle leggi italiane e come cambiano nel tempo
             </span>
             <Icon name="chevron-right" />
           </Link>

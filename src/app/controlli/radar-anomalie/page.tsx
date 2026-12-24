@@ -127,7 +127,8 @@ export default async function RadarAnomaliePage() {
             </h2>
             <p className={styles.testo}>
               Scegline una per vedere che cosa ha venduto, i suoi contratti dal 2007 al 2025 e dove si trova. Nome e importo
-              coincidono in due registri ufficiali. Nessuna di queste ha venduto per il Covid.
+              sono confermati da due registri ufficiali, con scarti sotto lo 0,1%. Comparire qui non indica
+              un&apos;irregolarità.
             </p>
             <CasiMappa casi={model.casi} />
             <p className={styles.nota}>
@@ -205,6 +206,10 @@ export default async function RadarAnomaliePage() {
                 Per nome compaiono solo società e fondazioni italiane con una sola offerta e una sede trovata in una fonte
                 aperta. Restano senza nome i grandi gruppi già noti, i consorzi nati per una gara e le imprese che portano il
                 nome di una persona.
+              </li>
+              <li>
+                Chi ha vinto in gruppo con altre imprese ha nella scheda l&apos;importo di tutto il gruppo: il registro non
+                dice quanto spetta a ciascuna.
               </li>
               <li>{model.fonte.lacune}</li>
               <li>

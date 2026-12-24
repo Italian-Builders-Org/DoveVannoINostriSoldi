@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { MANOVRA_2027_PATH, MANOVRA_2027_PAGINE } from "@/lib/manovra-pagine";
-import { biennio, elencoCommi, euroCent, mld, mln, pdfPage, segno, type Beneficiario, type Bonus, type ManovraTriennio, type Misura, type Tema, type Triple } from "@/lib/manovra-triennio";
+import { biennio, elencoCommi, euroCent, mld, mln, pdfPage, segno, type Beneficiario, type Bonus, type Fisco, type ManovraTriennio, type Misura, type Tema, type Triple } from "@/lib/manovra-triennio";
 import { loadManovraTriennio, ManovraTriennioUnavailableError } from "@/lib/manovra-triennio-store";
 import { publicPageMetadata } from "@/lib/page-metadata";
 import { PUBLIC_SITE_URL } from "@/lib/site";
@@ -124,6 +124,29 @@ export function Measures({ data, tema, caption }: Readonly<{ data: ManovraTrienn
               <th scope="row">{m.label}{m.nota && <small>{m.nota}</small>}</th>
               {m.anni.map((v, i) => <td key={ANNI[i]} className={styles.num} data-label={ANNI[i]}>{euroMln(v)}{m.entrata && v !== null && " (entrata)"}</td>)}
               <td data-label="Comma"><a href={pdfPage(data, "testo", m.pagina)} target="_blank" rel="noreferrer" aria-label={`Comma ${m.comma}, pagina ${m.pagina} del testo`}>{m.comma}</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function FiscoTable({ data, rows, caption, label }: Readonly<{ data: ManovraTriennio; rows: Fisco[]; caption: string; label: string }>) {
+  return (
+    <div className={styles.tableScroll} role="region" aria-label={label} tabIndex={0}>
+      <table className={`${styles.table} ${styles.bonus} ${styles.fisco}`}>
+        <caption>{caption}</caption>
+        <thead><tr><th scope="col">Che cosa cambia</th><th scope="col">Fonte</th></tr></thead>
+        <tbody>
+          {rows.map((f) => (
+            <tr key={f.nome}>
+              <th scope="row">{f.nome}<small>{f.testo}{f.effetto && <> <strong>Stima: {f.effetto}.</strong></>}</small></th>
+              <td data-label="Fonte">
+                {f.pagina !== null && <a href={pdfPage(data, "testo", f.pagina)} target="_blank" rel="noreferrer" aria-label={`${elencoCommi(f.commi)}, pagina ${f.pagina} del testo`}>{f.commi.length > 1 ? "commi" : "comma"} {f.commi.join(", ")}</a>}
+                {f.pagina !== null && f.paginaDossier !== null && ", "}
+                {f.paginaDossier !== null && <a href={pdfPage(data, "dossier", f.paginaDossier)} target="_blank" rel="noreferrer" aria-label={`${f.nome}, pagina ${f.paginaDossier} del dossier`}>dossier p. {f.paginaDossier}</a>}
+              </td>
             </tr>
           ))}
         </tbody>

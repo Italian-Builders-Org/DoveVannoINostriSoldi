@@ -150,6 +150,9 @@
 .voci .people { margin: 0 0 .4rem 1.2rem; }
 .voci details > p { margin: .4rem 0 1rem 1.2rem; }
 .bonus td:nth-child(2), .bonus td:nth-child(3) { min-width: 9.5rem; }
+.fisco td:last-child { min-width: 9.5rem; }
+.fisco small strong { font-weight: 600; }
+.fiscoGruppo { margin-top: 1.8rem; }
 .count { margin-top: 1.4rem !important; }
 .pager { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1rem; }
 .pager a { display: inline-flex; align-items: center; min-height: 44px; }

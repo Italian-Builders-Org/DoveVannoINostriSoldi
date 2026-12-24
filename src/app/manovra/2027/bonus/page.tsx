@@ -4,7 +4,7 @@ import styles from "@/app/studi/manovra-2027-2029/studio.module.css";
 
 const PATH = "/manovra/2027/bonus";
 const title = "I bonus della manovra 2027";
-export const metadata = metadati(PATH, title, "I 24 bonus e aiuti della legge di bilancio 2027: a chi spettano, quanto valgono, quanto costano e in quale comma sono scritti.");
+export const metadata = metadati(PATH, title, "I 25 bonus e aiuti della legge di bilancio 2027: a chi spettano, quanto valgono, quanto costano e in quale comma sono scritti.");
 
 // One verified snapshot per instance, read at request time.
 export const dynamic = "force-dynamic";

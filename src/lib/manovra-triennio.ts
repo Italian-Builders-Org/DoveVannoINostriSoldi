@@ -26,6 +26,9 @@ export type Beneficiario = {
 /** Position on the drawing of `italy-regions.ts`. */
 export type Punto = { nome: string; provincia: string; regione: string; x: number; y: number };
 export type Bonus = { gruppo: "persone" | "imprese"; nome: string; chi: string; valore: string | null; spesa: string | null; nota: string | null; comma: string; commi: string[]; pagina: number };
+/** `tolte`: proposed by the Government and removed by the Chamber, so without a paragraph. `effetto` is the revenue estimate, null when no source gives one. */
+export type GruppoFisco = "meno" | "piu" | "regole" | "tolte";
+export type Fisco = { gruppo: GruppoFisco; nome: string; testo: string; effetto: string | null; comma: string | null; commi: string[]; pagina: number | null; paginaDossier: number | null };
 export type Nominato = { nome: string; scopo: string; spesa: string; comma: string; commi: string[]; pagina: number };
 export type Ordine = { numero: number; firma: string; gruppo: string; scheda: string; fondo: string; righe: number; cent: [number, number] };
 /** 2026, and 2027 as last year's law foresaw it. */
@@ -54,6 +57,7 @@ export type ManovraTriennio = {
   curiosita: { id: string; titolo: string; testo: string; importo: string; comma: string; commi: string[]; pagina: number }[];
   bonus: Bonus[];
   nominati: Nominato[];
+  fisco: Fisco[];
   evidenza: { gruppo: string; righe: number[] }[];
   fondi: { comma: string; pagina: number; dotazioneCent: [number, number]; assegnatoCent: [number, number] }[];
   ordini: Ordine[];
@@ -113,6 +117,11 @@ export function assertManovraTriennio(value: unknown): ManovraTriennio {
   if (data.missioni.some((m) => !last.missioni[m.code]) || !same(pairs(Object.values(last.missioni)), last.speseFinali)) fail("missioni del 2026 e totale diversi");
   if (last.categorieSpese.length !== data.categorieSpese.length || !same(pairs(last.categorieSpese), last.speseFinali)) fail("categorie del 2026 e totale diversi");
   if (data.imposte.some((t) => !last.imposte[t.id])) fail("imposta del 2026 assente");
+  if (!data.fisco?.length) fail("modifiche alle tasse assenti");
+  for (const f of data.fisco) {
+    if (!["meno", "piu", "regole", "tolte"].includes(f.gruppo)) fail(`${f.nome}: gruppo sconosciuto`);
+    if (f.gruppo === "tolte" ? f.paginaDossier === null : !f.comma || !f.pagina) fail(`${f.nome}: fonte assente`);
+  }
   for (const order of data.ordini) {
     const rows = data.beneficiari.filter((b) => b.odg === order.numero);
     if (rows.length !== order.righe || order.cent.some((c, i) => c !== rows.reduce((a, r) => a + (r.cent[i] ?? 0), 0))) fail(`ordine del giorno ${order.numero}: righe e totale diversi`);

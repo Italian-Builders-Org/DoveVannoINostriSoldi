@@ -199,6 +199,35 @@ class NamedItems(unittest.TestCase):
             with self.assertRaises(m.ManovraError):
                 m.read_voci([{**self.ITEM, **change}], self.COMMI, ("nome",))
 
+    TAX = {
+        "gruppo": "piu", "nome": "Azioni", "testo": "L’aliquota passa dallo 0,4% allo 0,8%.", "effetto": None,
+        "fonti": {"5": ["dallo 0,4 per cento allo 0,8 per cento"]},
+    }
+    DOSSIER = ["indice", "maggiori entrate pari a 16,1 milioni"]
+
+    def test_a_tax_change_rests_on_the_act_or_on_the_dossier(self) -> None:
+        commi = {"5": {"page": 9, "text": "passa dallo 0,4 per cento allo 0,8 per cento"}}
+        cited = {"dossier": {"page": 2, "quotes": ["16,1 milioni"]}}
+        row = m.read_fisco([self.TAX], commi, self.DOSSIER)[0]
+        self.assertEqual((row["comma"], row["pagina"], row["paginaDossier"], row["effetto"]), ("5", 9, None, None))
+        row = m.read_fisco([{**self.TAX, **cited, "effetto": "+16,1 mln"}], commi, self.DOSSIER)[0]
+        self.assertEqual(row["paginaDossier"], 2)
+        # A proposal the Chamber removed has no paragraph: only the dossier tells it.
+        gone = {"gruppo": "tolte", "nome": "Banche", "testo": "Portava 16,1 milioni.", "fonti": {}, **cited}
+        self.assertEqual([m.read_fisco([gone], commi, self.DOSSIER)[0][k] for k in ("comma", "pagina", "commi")], [None, None, []])
+        wrong = [
+            {**self.TAX, "testo": "L’aliquota passa dallo 0,2% allo 0,8%."},
+            {**self.TAX, "nome": "Azioni sopra 500 milioni"},
+            {**self.TAX, "effetto": "+16,1 mln"},
+            {**self.TAX, "dossier": {"page": 1, "quotes": ["16,1 milioni"]}},
+            {**self.TAX, "fonti": {}},
+            {**self.TAX, "gruppo": "altro"},
+            {**gone, "fonti": self.TAX["fonti"]},
+        ]
+        for item in wrong:
+            with self.assertRaises(m.ManovraError):
+                m.read_fisco([item], commi, self.DOSSIER)
+
 
 if __name__ == "__main__":
     unittest.main()

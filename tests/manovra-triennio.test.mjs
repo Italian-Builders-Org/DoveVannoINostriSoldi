@@ -31,6 +31,10 @@ function snapshot() {
     ordini: [{ numero: 34, fondo: "875", righe: 3, cent: [150, 900] }],
     fondi: [{ comma: "875", pagina: 1, dotazioneCent: [1000, 1000], assegnatoCent: [150, 900] }],
     beneficiari: [riga(1), riga(2, { nome: "APS Sole", tipo: "associazione", regione: null, istat: null, categoria: "generica", finalita: "Attività proprie", generica: true, cent: [null, 900] }), riga(3, { cent: [50, null] })],
+    fisco: [
+      { gruppo: "piu", nome: "Azioni", testo: "Aliquota doppia", effetto: null, comma: "68", commi: ["68"], pagina: 42, paginaDossier: null },
+      { gruppo: "tolte", nome: "Banche", testo: "Tre punti", effetto: null, comma: null, commi: [], pagina: null, paginaDossier: 31 },
+    ],
     punti: { "040012": { nome: "Forlì", provincia: "FC", regione: "08", x: 10, y: 20 } },
   };
 }
@@ -56,6 +60,11 @@ test("accepts a coherent snapshot and refuses one that does not add up", () => {
     (s) => { delete s.anno2026.missioni["5"]; },
     (s) => { s.anno2026.categorieSpese[0][1] = 337; },
     (s) => { delete s.anno2026.imposte["1.1.11"]; },
+    // An older payload without the tax changes, a change without its paragraph, a removed proposal without its source.
+    (s) => { delete s.fisco; },
+    (s) => { s.fisco[0].comma = null; },
+    (s) => { s.fisco[1].paginaDossier = null; },
+    (s) => { s.fisco[0].gruppo = "altro"; },
   ];
   for (const change of broken) {
     const copy = structuredClone(snapshot());

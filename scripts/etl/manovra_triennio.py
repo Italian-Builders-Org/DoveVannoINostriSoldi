@@ -524,6 +524,28 @@ def read_voci(items: list[dict[str, Any]], commi: dict[str, dict[str, Any]], key
     return out
 
 
+def read_fisco(items: list[dict[str, Any]], commi: dict[str, dict[str, Any]], dossier: list[str]) -> list[dict[str, Any]]:
+    """Tax changes. The act often rewrites only the new figure: the old one, and the estimate of revenue, come from the Chamber's dossier."""
+    out = []
+    for item in items:
+        removed, cited = item["gruppo"] == "tolte", item.get("dossier")
+        # A proposal the Chamber removed has no paragraph in the act; every other change must have one.
+        if item["gruppo"] not in ("meno", "piu", "regole", "tolte") or removed == bool(item["fonti"]) or (removed and not cited):
+            raise ManovraError(f"fisco, {item['nome']}: gruppo o fonte non valida")
+        for number, quotes in item["fonti"].items():
+            check_quotes(commi[number]["text"], quotes, f"comma {number}")
+        if cited:
+            check_quotes(dossier[cited["page"] - 1], cited["quotes"], f"dossier, pagina {cited['page']}")
+        quotes = [q for group in item["fonti"].values() for q in group] + (cited["quotes"] if cited else [])
+        for key in ("nome", "testo", "effetto"):
+            check_figures(item.get(key) or "", quotes, f"{item['nome']}, {key}")
+        first = next(iter(item["fonti"]), None)
+        out.append({k: item.get(k) for k in ("gruppo", "nome", "testo", "effetto")} | {
+            "comma": first, "commi": sorted(item["fonti"], key=int), "pagina": commi[first]["page"] if first else None, "paginaDossier": cited["page"] if cited else None,
+        })
+    return out
+
+
 def popolazione() -> dict[str, int]:
     """Residents by region from the municipal register already in the repository (ISTAT)."""
     data = json.loads((ROOT / "src/data/generated/istat-municipality-geography.json").read_text(encoding="utf-8"))
@@ -599,6 +621,7 @@ def build(spec: dict[str, Any], documents: dict[str, list[str]]) -> dict[str, An
         curiosita.append({k: item[k] for k in ("id", "titolo", "testo", "importo")} | {"comma": first, "commi": sorted(item["fonti"], key=int), "pagina": commi[first]["page"]})
     bonus = read_voci(spec["bonus"], commi, ("gruppo", "nome", "chi", "valore", "spesa", "nota"))
     nominati = read_voci(spec["nominati"], commi, ("nome", "scopo", "spesa"))
+    fisco = read_fisco(spec["fisco"], commi, documents["dossier"])
     for number, fund in spec["fondi"].items():
         check_quotes(commi[number]["text"], [fund["quote"]], f"comma {number}")
 
@@ -639,7 +662,7 @@ def build(spec: dict[str, Any], documents: dict[str, list[str]]) -> dict[str, An
         "missioni": camera_missions, "categorieEntrate": entrate, "categorieSpese": spese, "imposte": imposte,
         "contoPa": {"anni": [2025, 2026, 2027, 2028, 2029], "mln": parse_conto_pa(documents["dpfp"])},
         "anno2026": compare_last_year(read_workbook(spec["artefacts"]["bilancio2026"]), camera_missions, spese, imposte),
-        "misure": misure, "sanitaRegioni": parse_allegato4(testo), "curiosita": curiosita, "bonus": bonus, "nominati": nominati, "evidenza": evidenza,
+        "misure": misure, "sanitaRegioni": parse_allegato4(testo), "curiosita": curiosita, "bonus": bonus, "nominati": nominati, "fisco": fisco, "evidenza": evidenza,
         "fondi": fondi, "ordini": ordini, "beneficiari": beneficiari, "punti": punti, "popolazione": popolazione(),
         "sources": [{"id": k, "label": a["label"], "url": a["url"], "sha256": a["sha256"]} for k, a in spec["artefacts"].items()]
         # The hash is the one of the official answer the versioned snapshot was built from.

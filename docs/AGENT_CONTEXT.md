@@ -108,9 +108,6 @@ a caso.
   modifica UI richiede anche browser a 390/768/1280 px, tastiera, focus, stati di
   errore/caricamento/vuoto, console e overflow (CONTRIBUTING).
 
-- «Ultime novità» in home mostra al massimo tre voci da `src/lib/home-updates.ts`: ogni PR che
-  pubblica una pagina o uno studio nuovo aggiunge la sua in cima e toglie l'ultima.
-
 ## Runtime e CI
 
 - [Costi delle richieste pubbliche](RUNTIME_COSTS.md): cache ISR, profili finanziari,

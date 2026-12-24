@@ -1,4 +1,4 @@
-// `/manovra/2027` with its analysis pages, the themed study, the map and list of contributions, and the home updates at 390,
+// `/manovra/2027` with its analysis pages, the themed study, the map and list of contributions at 390,
 // 768 and 1280 px. Needs the receipt-pinned payload (dvns_snapshots or the local ETL output): like
 // the other studies it is not part of the CI gates.
 import assert from "node:assert/strict";
@@ -72,6 +72,12 @@ const ANALISI = {
   entrate: async (page) => {
     assert.equal(await page.$$eval("#camera tbody tr", (r) => r.length), 16);
     assert.match(await page.$eval("#misure table", (table) => table.textContent), /188 \(entrata\)/u);
+    // Every tax change is on screen once, with a link to its page; the surcharge on banks is told as removed, not as in force.
+    assert.equal(await page.$$eval("#tasse tbody tr", (r) => r.length), payload.fisco.length);
+    assert.ok(await page.$$eval("#tasse tbody tr", (rows) => rows.every((r) => /#page=\d+$/u.test(r.querySelector("a[href]")?.getAttribute("href") ?? ""))));
+    assert.match(await page.$eval("#tasse-piu", (s) => s.textContent), /0,4% allo 0,8%/u);
+    assert.doesNotMatch(await page.$eval("#tasse-piu", (s) => s.textContent), /3 punti di IRES/u);
+    assert.match(await page.$eval("#tasse-tolte", (s) => s.textContent), /3 punti di IRES/u);
     assert.match(await page.$eval("#imposte li", (li) => li.textContent), /IRPEF.*258,4 mld.*248,1 mld nel 2026/u);
   },
   previsioni: async (page) => {
@@ -79,13 +85,13 @@ const ANALISI = {
     assert.match(await page.$eval("[aria-label^='Tasso di disoccupazione']", (d) => d.getAttribute("aria-label")), /2026 5,7%, 2027 5,6%, 2029 5,5%$/u);
     assert.equal(await page.$$eval("#amministrazione tbody tr", (r) => r.length), 10);
   },
-  bonus: async (page) => assert.equal(await page.$$eval("main tbody tr", (r) => r.length), 24),
+  bonus: async (page) => assert.equal(await page.$$eval("main tbody tr", (r) => r.length), payload.bonus.length),
   finanziamenti: async (page) => {
     assert.equal(await page.$$eval("#nominati li", (l) => l.length), 22);
     assert.match(await page.$eval("#fondo h2", (h) => h.textContent), /798 contributi in 10 ordini/u);
   },
   "voci-insolite": async (page) => {
-    assert.equal(await page.$$eval("#curiosita li", (l) => l.length), 18);
+    assert.equal(await page.$$eval("#curiosita li", (l) => l.length), payload.curiosita.length);
     assert.equal(await page.$$eval("#deputati [class*='people'] li", (l) => l.length), payload.evidenza.flatMap((e) => e.righe).length);
   },
 };
@@ -187,17 +193,8 @@ try {
         await assertLayout(page, `${where} vuoto`);
       },
     });
-    await runScenario(browser, {
-      label: `home novità ${where}`, pathname: "/", width, suite: "manovra-triennio", expectedFailure,
-      validate: async (page) => {
-        const links = await page.$$eval("[data-home-updates] a", (a) => a.map((x) => x.getAttribute("href")));
-        assert.ok(links.length <= 3 && links[0] === HUB, links.join(", "));
-        await page.focus("[data-home-updates] a");
-        await Promise.all([page.waitForFunction((p) => location.pathname === p, {}, HUB), page.keyboard.press("Enter")]);
-      },
-    });
   }
-  console.log("PASS manovra triennio: panoramica, analisi, studio, mappa dei contributi e novità in home a 390, 768 e 1280 px");
+  console.log("PASS manovra triennio: panoramica, analisi, studio e mappa dei contributi a 390, 768 e 1280 px");
 } finally {
   await closeBrowser(browser);
 }

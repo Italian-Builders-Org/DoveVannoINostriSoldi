@@ -24,7 +24,8 @@ export default async function FinanziamentiPage() {
   const top = [...data.beneficiari].sort((a, b) => biennio(b) - biennio(a)).slice(0, 12);
 
   return (
-    <Analisi data={data} path={PATH} titolo={title} fonti={["testo", "ordini"]}
+    <Analisi data={data} path={PATH} titolo={title} fonti={["testo", "ordini", "deputati"]}
+      note={<p>Gli atti della seduta riportano solo il cognome del primo firmatario. Nome e gruppo vengono dagli Open Data della Camera (17 settembre 2026).</p>}
       intro={<>Di solito una legge crea un fondo e poi si decide chi lo prende. Qui no: il nome è già scritto, nella legge o negli ordini del giorno accolti insieme alla manovra.</>}>
       <section className={styles.section} id="nominati" aria-labelledby="nominati-title">
         <p className={styles.eyebrow}>Dentro la legge</p>
@@ -50,7 +51,7 @@ export default async function FinanziamentiPage() {
         <div className={styles.columns}>
           <section aria-labelledby="gruppi-title">
             <h3 id="gruppi-title">Per ordine del giorno</h3>
-            <Bars label="Importo 2027 e 2028 per ordine del giorno" rows={orders.map((o) => ({ id: String(o.numero), label: `${o.gruppo}, n. ${o.numero}`, detail: `primo firmatario ${o.firma} · ${o.righe} ${o.righe === 1 ? "contributo" : "contributi"}`, value: o.cent[0] + o.cent[1], text: `${mln(Math.round((o.cent[0] + o.cent[1]) / 1e7) / 10)} mln` }))} />
+            <Bars label="Importo 2027 e 2028 per ordine del giorno" rows={orders.map((o) => ({ id: String(o.numero), label: `${o.gruppo}, n. ${o.numero}`, detail: <>primo firmatario <a href={o.scheda} target="_blank" rel="noreferrer">{o.firma}</a> · {o.righe} {o.righe === 1 ? "contributo" : "contributi"}</>, value: o.cent[0] + o.cent[1], text: `${mln(Math.round((o.cent[0] + o.cent[1]) / 1e7) / 10)} mln` }))} />
           </section>
           <section aria-labelledby="tipi-title">
             <h3 id="tipi-title">Per tipo di beneficiario</h3>

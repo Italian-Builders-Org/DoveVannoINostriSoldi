@@ -154,7 +154,12 @@ Nota di variazioni, disegno di legge del Governo, Allegato A della seduta 766, d
 `/manovra/2027/previsioni` aggiunge crescita, deficit e debito dal riepilogo del testo del Governo (`/manovra/2027/testo-governo`).
 
 - Il 2026 è la legge di bilancio approvata un anno prima, senza le variazioni successive. «2027 previsto» è la colonna 2027 di quella legge.
-  Missioni, categorie e imposte del 2026 ricostruiscono all’euro i suoi totali; la missione 34 si confronta senza il rimborso dei prestiti.
+  Missioni, categorie e imposte del 2026 ricostruiscono all’euro i suoi totali.
+- Le missioni del 2027 si confrontano con il 2026 senza i prestiti restituiti (Titolo III). Il rimborso si toglie dal programma che lo contiene,
+  non tutto dalla missione 34: nel 2027 sono 2.078 milioni fuori dal debito, 2.052 dei quali nella missione 3. Gli importi per programma vengono
+  dagli stati di previsione della Nota di variazioni e devono dare all’euro il Titolo III; il lettore rifiuta un payload che non torna.
+- Gli atti della seduta 766 riportano solo il cognome del primo firmatario. Nome, gruppo e scheda vengono dagli Open Data della Camera, già nello
+  snapshot `politici-camera-xix.json`: cognome ambiguo, gruppo diverso o firmatario diverso fermano la build.
 - I nomi semplici di missioni, imposte e categorie sono nostri: accanto c’è il nome ufficiale nelle tabelle di dettaglio.
 - Gli importi del bilancio sono stanziamenti di competenza in euro, integrati (prima e seconda sezione). Azioni, programmi e
   missioni ricostruiscono all’euro i totali del testo del Governo e della Camera.

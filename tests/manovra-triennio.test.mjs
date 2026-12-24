@@ -4,13 +4,13 @@ import "./helpers/register-ts-alias.mjs";
 
 const { assertManovraTriennio, cento, cambiamenti, datiMappa, filtraBeneficiari, confronto2026, leggiFiltri, mln, euroCent, segno } = await import("../src/lib/manovra-triennio.ts");
 
-/** 34 missions of 10 euro each; mission 3 holds health (3.6), mission 34 holds 4 euro of repaid loans. */
+/** 34 missions of 10 euro each; mission 3 holds health (3.6). Of the 4 euro of repaid loans, 3 are in mission 34 and 1 in programme 3.7. */
 function snapshot() {
   const missioni = Array.from({ length: 34 }, (_, i) => {
     const code = i + 1;
     const programmi = code === 3
-      ? [{ code: "3.6", label: "Sanità", v: [6, 6, 6], governo: [5, 6, 6], page: 1, azioni: [] }, { code: "3.7", label: "Altro", v: [4, 4, 4], governo: [4, 4, 4], page: 1, azioni: [] }]
-      : [{ code: `${code}.1`, label: `P${code}`, v: [10, 10, 10], governo: [code === 11 ? 2 : 10, 10, 10], page: 1, azioni: [] }];
+      ? [{ code: "3.6", label: "Sanità", v: [6, 6, 6], governo: [5, 6, 6], rimborso: [0, 0, 0], page: 1, azioni: [] }, { code: "3.7", label: "Altro", v: [4, 4, 4], governo: [4, 4, 4], rimborso: [1, 1, 1], page: 1, azioni: [] }]
+      : [{ code: `${code}.1`, label: `P${code}`, v: [10, 10, 10], governo: [code === 11 ? 2 : 10, 10, 10], rimborso: code === 34 ? [3, 3, 3] : [0, 0, 0], page: 1, azioni: [] }];
     return { code, label: `M${code}`, page: 1, programmi, v: [10, 10, 10], governo: [code === 11 ? 2 : code === 3 ? 9 : 10, 10, 10] };
   });
   const riga = (id, extra) => ({ id, odg: 34, pagina: 1, nome: "Comune di Forlì", tipo: "comune", categoria: "verde", provincia: "FC", regione: "08", istat: "040012", ministero: "Interno", finalita: "Parco dell’Orto", generica: false, cent: [100, null], ...extra });
@@ -41,6 +41,10 @@ test("accepts a coherent snapshot and refuses one that does not add up", () => {
     (s) => { s.missioni[4].programmi[0].v[2] = 11; },
     (s) => { s.missioni[10].governo[0] = 3; },
     (s) => { s.totali.camera.rimborsoDebito[1] = 5; },
+    // A repayment left out of its programme, or larger than the programme itself.
+    (s) => { s.missioni[2].programmi[1].rimborso = [0, 0, 0]; },
+    (s) => { delete s.missioni[2].programmi[0].rimborso; },
+    (s) => { s.missioni[2].programmi[1].rimborso = [5, 5, 5]; s.missioni[33].programmi[0].rimborso = [-1, -1, -1]; },
     (s) => { s.imposte[0].camera[0] = 8; },
     (s) => { s.beneficiari.pop(); },
     (s) => { s.beneficiari[0].cent[0] = 101; },
@@ -60,10 +64,13 @@ test("accepts a coherent snapshot and refuses one that does not add up", () => {
   }
 });
 
-test("2026 and 2027 are compared on the same spending: repaid loans stay out of the debt mission", () => {
+test("2026 and 2027 are compared on the same spending: repaid loans leave the mission that holds them", () => {
   const rows = confronto2026(snapshot());
   const debt = rows.find((r) => r.id === "34");
-  assert.deepEqual([debt.prima, debt.ora, debt.delta], [6, 6, 0]);
+  assert.deepEqual([debt.prima, debt.ora, debt.delta], [6, 7, 1]);
+  // Regression: all the repayments were taken from mission 34, and mission 3 kept its own.
+  const local = rows.find((r) => r.id === "3");
+  assert.deepEqual([local.prima, local.ora, local.delta], [10, 9, -1]);
   const firms = rows.find((r) => r.id === "11");
   // 20 less than 2026, of which 18 were already written in last year's law.
   assert.deepEqual([firms.delta, firms.previsto, firms.nuovo], [-20, 12, -2]);
@@ -75,9 +82,9 @@ test("the 100 euro cover all final spending, without repaid loans or health coun
   const rows = cento(snapshot());
   assert.equal(rows.reduce((a, r) => a + r.euro, 0), 336);
   assert.ok(Math.abs(rows.reduce((a, r) => a + r.su100, 0) - 100) < 1e-9);
-  assert.equal(rows.find((r) => r.id === "interessi").euro, 6);
+  assert.equal(rows.find((r) => r.id === "interessi").euro, 7);
   assert.equal(rows.find((r) => r.id === "sanita").euro, 16);
-  assert.equal(rows.find((r) => r.id === "territori").euro, 4);
+  assert.equal(rows.find((r) => r.id === "territori").euro, 3);
   assert.equal(rows.at(-1).id, "altro");
 });
 

@@ -8,7 +8,7 @@ import type { Manovra2027Snapshot } from "@/lib/manovra-2027";
 import { loadManovra2027, Manovra2027UnavailableError } from "@/lib/manovra-2027-store";
 import { MANOVRA_2027_PAGINE, MANOVRA_2027_PATH } from "@/lib/manovra-pagine";
 import { ITALY_REGION_NAMES } from "@/lib/manovra-regioni";
-import { biennio, cambiamenti, CATEGORIA_LABELS, categoria, cento, confronto2026, missione, mld, nomeImposta, programma, raggruppa, segno, type Categoria } from "@/lib/manovra-triennio";
+import { biennio, cambiamenti, CATEGORIA_LABELS, categoria, cento, confronto2026, missione, mld, nomeImposta, programma, raggruppa, segno, spesaFinale, type Categoria } from "@/lib/manovra-triennio";
 
 import { bn, carica, metadati, PAROLE, pulito, Stato } from "./parti";
 
@@ -69,7 +69,7 @@ export default async function Manovra2027Page() {
     return { code, name: ITALY_REGION_NAMES[code], euro, perAbitante: euro / people, righe: g?.righe ?? 0, straordinari: overtime };
   });
   const changes = cambiamenti(data, 5);
-  const m = (code: number) => missione(data, code).v[0];
+  const m = (code: number) => spesaFinale(missione(data, code))[0];
   const temi: [string, string, number][] = [
     ["pensioni", "Pensioni", m(25)], ["sanita", "Sanità", programma(data, "3.6").v[0] + m(20)], ["scuola", "Scuola, università e ricerca", m(22) + m(23) + m(17)],
     ["difesa", "Difesa, sicurezza e giustizia", m(5) + m(7) + m(6)], ["investimenti", "Investimenti", categoria(data, "Investimenti fissi lordi e acquisti di terreni").v[0] + categoria(data, "Contributi agli investimenti ad amministrazioni pubbliche").v[0]],

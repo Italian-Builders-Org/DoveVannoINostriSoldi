@@ -1,5 +1,5 @@
 import { Analisi, add, bn, carica, fonte, importo, metadati, pulito } from "../parti";
-import { categoria, cento, confronto2026, mln, mld, pdfPage, segno } from "@/lib/manovra-triennio";
+import { categoria, cento, confronto2026, mln, mld, pdfPage, rimborso, segno, spesaFinale } from "@/lib/manovra-triennio";
 import { ANNI, Bars, Colonne, Unavailable } from "@/app/studi/manovra-2027-2029/shared";
 import styles from "@/app/studi/manovra-2027-2029/studio.module.css";
 
@@ -34,8 +34,6 @@ export default async function SpesaPage() {
   receivers.sort((a, b) => b[3] - a[3]);
   const otherReceivers = camera.speseFinali[0] - receivers.reduce((a, r) => a + r[3], 0);
   const prima = new Map(confronto2026(data).map((r) => [Number(r.id), r]));
-  const debt = camera.rimborsoDebito;
-  const spesa = (code: number, v: readonly number[]) => v.map((x, i) => (code === 34 ? x - debt[i] : x));
   const missions = [...data.missioni].sort((a, b) => prima.get(b.code)!.ora - prima.get(a.code)!.ora);
 
   return (
@@ -73,7 +71,7 @@ export default async function SpesaPage() {
         <p className={styles.prose}>Una missione è un settore di spesa. Apri una riga per vedere i suoi programmi, in milioni di euro.</p>
         <div className={styles.missions}>
           {missions.map((mission) => {
-            const row = prima.get(mission.code)!;
+            const row = prima.get(mission.code)!, loans = rimborso(mission);
             return (
               <details key={mission.code}>
                 <summary><span>{row.label}<small>{importo(row.prima)} nel 2026, {segno(row.delta, importo(Math.abs(row.delta)))}</small></span><strong>{importo(row.ora)}</strong></summary>
@@ -85,7 +83,8 @@ export default async function SpesaPage() {
                       {[...mission.programmi].sort((a, b) => b.v[0] - a.v[0]).map((x) => (
                         <tr key={x.code}><th scope="row">{pulito(x.label)}<small><a href={pdfPage(data, "nota", x.page)} target="_blank" rel="noreferrer">{x.code}, p. {x.page}</a></small></th>{x.v.map((v, i) => <td key={ANNI[i]} className={styles.num}>{mln(Math.round(v / 1e5) / 10)}</td>)}<td className={styles.num}>{segno(x.v[0] - x.governo[0], mln(Math.round(Math.abs(x.v[0] - x.governo[0]) / 1e5) / 10))}</td></tr>
                       ))}
-                      <tr><th scope="row">Totale{mission.code === 34 && <small>senza i prestiti restituiti, che nei programmi invece ci sono</small>}</th>{spesa(mission.code, mission.v).map((v, i) => <td key={ANNI[i]} className={styles.num}><strong>{mln(Math.round(v / 1e5) / 10)}</strong></td>)}<td className={styles.num}>{segno(mission.v[0] - mission.governo[0], mln(Math.round(Math.abs(mission.v[0] - mission.governo[0]) / 1e5) / 10))}</td></tr>
+                      {loans.some((v) => v > 0) && <tr data-prestiti=""><th scope="row">Prestiti restituiti<small>nei programmi ci sono, nel totale no ({mission.programmi.filter((x) => x.rimborsoPagina).map((x, i) => <span key={x.code}>{i > 0 && ", "}<a href={pdfPage(data, "nota", x.rimborsoPagina!)} target="_blank" rel="noreferrer">{x.code}, p. {x.rimborsoPagina}</a></span>)})</small></th>{loans.map((v, i) => <td key={ANNI[i]} className={styles.num}>{segno(-v, mln(Math.round(v / 1e5) / 10))}</td>)}<td className={styles.num}>0</td></tr>}
+                      <tr><th scope="row">Totale</th>{spesaFinale(mission).map((v, i) => <td key={ANNI[i]} className={styles.num}><strong>{mln(Math.round(v / 1e5) / 10)}</strong></td>)}<td className={styles.num}>{segno(mission.v[0] - mission.governo[0], mln(Math.round(Math.abs(mission.v[0] - mission.governo[0]) / 1e5) / 10))}</td></tr>
                     </tbody>
                   </table>
                 </div>

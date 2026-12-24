@@ -1,6 +1,6 @@
 {
- "version": "2026-12-23",
- "observedAt": "2026-12-23",
+ "version": "2026-12-24",
+ "observedAt": "2026-12-24",
  "act": {
   "id": "A.C. 3174-bis-A/R",
   "title": "Bilancio di previsione dello Stato per l’anno finanziario 2027 e bilancio pluriennale per il triennio 2027-2029",
@@ -142,6 +142,11 @@
    "fondo": "875"
   }
  ],
+ "deputati": {
+  "snapshot": "src/data/generated/politici-camera-xix.json",
+  "label": "Camera dei deputati, Open Data: elenco dei deputati e dei gruppi, 17 settembre 2026",
+  "url": "https://dati.camera.it/"
+ },
  "fondi": {
   "875": {
    "quote": "euro 91.539.000 per l’anno 2027, di euro 91.139.000 per l’anno 2028",
@@ -205,7 +210,8 @@
    "quotes": [
     "pari a 188 milioni di euro"
    ],
-   "nota": "maggiore entrata"
+   "nota": "soldi che lo Stato incassa, non una spesa",
+   "entrata": true
   },
   {
    "tema": "sanita",
@@ -217,8 +223,10 @@
     2399
    ],
    "quotes": [
-    "2.355 milioni di euro per l’anno 2027, di 2.342 milioni di euro per l’anno 2028 e di 2.399 milioni di euro annui"
-   ]
+    "2.355 milioni di euro per l’anno 2027, di 2.342 milioni di euro per l’anno 2028 e di 2.399 milioni di euro annui",
+    "anche per le finalità di cui ai commi 342, 343, 345 e 347"
+   ],
+   "nota": "comprende le quote dei commi 342, 343, 345 e 347"
   },
   {
    "tema": "sanita",
@@ -245,7 +253,8 @@
    "quotes": [
     "500 milioni di euro annui a decorrere dall’anno 2027"
    ],
-   "quota": true
+   "quota": true,
+   "nota": "quota già compresa nel comma 341 (2.355 mln nel 2027): non si somma"
   },
   {
    "tema": "sanita",
@@ -259,7 +268,8 @@
    "quotes": [
     "pari complessivamente a 300 milioni di euro, di cui 213 milioni di euro per i dirigenti medici e 87 milioni di euro"
    ],
-   "quota": true
+   "quota": true,
+   "nota": "quota già compresa nel comma 341 (2.355 mln nel 2027): non si somma"
   },
   {
    "tema": "sanita",
@@ -273,7 +283,8 @@
    "quotes": [
     "380 milioni di euro annui complessivi"
    ],
-   "quota": true
+   "quota": true,
+   "nota": "quota già compresa nel comma 341 (2.355 mln nel 2027): non si somma"
   },
   {
    "tema": "sanita",
@@ -287,7 +298,8 @@
    "quotes": [
     "100 milioni di euro per l’anno 2027"
    ],
-   "quota": true
+   "quota": true,
+   "nota": "quota già compresa nel comma 341 (2.355 mln nel 2027): non si somma"
   },
   {
    "tema": "sanita",
@@ -606,7 +618,7 @@
   },
   {
    "tema": "investimenti",
-   "label": "Credito d’imposta per il Mezzogiorno (ZES unica)",
+   "label": "Credito d’imposta ZES unica per il Mezzogiorno: tetto portato a 2.400 mln nel 2027 e 1.250 nel 2028",
    "comma": "504",
    "anni": [
     2400,
@@ -614,9 +626,10 @@
     null
    ],
    "quotes": [
-    "« 2.400 milioni di euro per l’anno 2027 e 1.250 milioni di euro per l’anno 2028 »"
+    "« 2.400 milioni di euro per l’anno 2027 e 1.250 milioni di euro per l’anno 2028 »",
+    "1.000 milioni di euro per l’anno 2027 e 750 milioni di euro per l’anno 2028"
    ],
-   "nota": "totale dopo la manovra; prima era 1.000 e 750"
+   "nota": "soldi nuovi: 1.400 mln nel 2027 e 500 nel 2028. Prima il tetto era 1.000 e 750"
   },
   {
    "tema": "investimenti",
@@ -807,197 +820,225 @@
    "titolo": "Contributi azzerati per l’America’s Cup",
    "testo": "Chi lavora per la gara di vela di Napoli non paga la sua parte di contributi per la pensione. La somma vale per tutti gli sconti previsti nel 2027.",
    "importo": "16,2 mln",
-   "comma": "288",
-   "quotes": [
-    "16.234.937 euro per il 2027",
-    "America’s Cup – Napoli 2027",
-    "esonerati dal versamento della quota dei contributi previdenziali"
-   ]
+   "fonti": {
+    "288": [
+     "16.234.937 euro per il 2027",
+     "America’s Cup – Napoli 2027",
+     "esonerati dal versamento della quota dei contributi previdenziali"
+    ]
+   }
   },
   {
    "id": "aci-sicilia",
    "titolo": "Un bollo auto di trent’anni fa",
    "testo": "Tra il 1995 e il 1998 l’ACI non ha riversato alla Regione siciliana la tassa automobilistica. Dopo la sentenza d’appello del 2025 paga lo Stato: 23,5 milioni nel 2028 e 20 nel 2029.",
    "importo": "43,5 mln",
-   "comma": "770",
-   "quotes": [
-    "quadriennio 1995-1998",
-    "euro 43.468.392"
-   ]
+   "fonti": {
+    "770": [
+     "quadriennio 1995-1998",
+     "euro 43.468.392"
+    ]
+   }
   },
   {
    "id": "gestione-bonus",
    "titolo": "Quanto costa gestire un bonus",
    "testo": "Dei 50 milioni per gli elettrodomestici, fino al 3,2 per cento va a chi gestisce la misura: 1,4 per cento a PagoPA e 1,8 per cento a Invitalia.",
    "importo": "1,6 mln",
-   "comma": "20",
-   "quotes": [
-    "3,2 per cento",
-    "1,4 per cento in favore di PagoPA",
-    "1,8 per cento",
-    "50 milioni di euro per l’anno 2027"
-   ]
+   "fonti": {
+    "20": [
+     "3,2 per cento",
+     "1,4 per cento in favore di PagoPA",
+     "1,8 per cento",
+     "50 milioni di euro per l’anno 2027"
+    ]
+   }
   },
   {
    "id": "presidenza-ue",
    "titolo": "Sei mesi alla guida dell’Europa",
    "testo": "L’Italia presiede il Consiglio dell’Unione europea nel primo semestre 2028. Organizzarlo costa 9,8 milioni nel 2027 e 12,7 nel 2028. Indennità e 30 assunti a tempo si pagano a parte.",
    "importo": "22,5 mln",
-   "comma": "885",
-   "quotes": [
-    "euro 9,8 milioni per l’anno 2027 ed euro 12,7 milioni per l’anno 2028",
-    "non superiore a 30 unità"
-   ]
+   "fonti": {
+    "885": [
+     "euro 9,8 milioni per l’anno 2027 ed euro 12,7 milioni per l’anno 2028",
+     "non superiore a 30 unità"
+    ]
+   }
   },
   {
    "id": "cani",
    "titolo": "I cani delle Forze armate vanno in pensione",
    "testo": "Il militare che adotta un cane non più in servizio riceve 1.400 euro, prima erano 1.200, e altri 1.000 euro l’anno per mantenerlo.",
    "importo": "1.400 €",
-   "comma": "589",
-   "quotes": [
-    "euro 1.200,00 per ciascun cane",
-    "euro 1.400,00 per ciascun cane",
-    "euro 1.000,00 per ciascun cane"
-   ]
+   "fonti": {
+    "589": [
+     "euro 1.200,00 per ciascun cane",
+     "euro 1.400,00 per ciascun cane",
+     "euro 1.000,00 per ciascun cane"
+    ]
+   }
   },
   {
    "id": "aci-contributo",
    "titolo": "Un contributo all’ACI che triplica",
    "testo": "Nella stessa legge l’ente riceve anche un contributo: 10 milioni nel 2027, 10 nel 2028 e 30 ogni anno dal 2029. Il comma non dice per che cosa.",
    "importo": "30 mln l’anno",
-   "comma": "881",
-   "quotes": [
-    "10 milioni di euro per ciascuno degli anni 2027 e 2028 e di 30 milioni di euro annui a decorrere dall’anno 2029"
-   ]
+   "fonti": {
+    "881": [
+     "10 milioni di euro per ciascuno degli anni 2027 e 2028 e di 30 milioni di euro annui a decorrere dall’anno 2029"
+    ]
+   }
   },
   {
    "id": "contenzioso",
    "titolo": "Le cause che lo Stato può perdere",
    "testo": "Il fondo per i contenziosi nazionali ed europei viene rifinanziato anche per il 2027. Cento milioni sono riservati alle Regioni che perdono in tribunale.",
    "importo": "1.760 mln",
-   "comma": "879",
-   "quotes": [
-    "1.760 milioni di euro per l’anno 2027"
-   ]
+   "fonti": {
+    "879": [
+     "1.760 milioni di euro per l’anno 2027"
+    ],
+    "880": [
+     "pari a 100 milioni di euro per l’anno 2027",
+     "in cui le regioni risultino soccombenti"
+    ]
+   }
   },
   {
    "id": "sei-posti",
    "titolo": "Il bollo rimborsato, ma solo da sei posti in su",
-   "testo": "Le famiglie con più di tre figli hanno il rimborso del bollo se l’auto ha da sei a nove posti e va a benzina o a gasolio, anche ibrida.",
+   "testo": "Le famiglie con più di tre figli, almeno uno minorenne al 1° gennaio, hanno il rimborso del bollo se l’auto ha da 6 a 9 posti e non supera 133 kW. Vale per benzina e gasolio, anche ibride.",
    "importo": "fino a 385,71 €",
-   "comma": "14",
-   "quotes": [
-    "385,71 euro",
-    "da sei a nove posti",
-    "a benzina o a gasolio"
-   ]
+   "fonti": {
+    "14": [
+     "385,71 euro",
+     "da sei a nove posti",
+     "a benzina o a gasolio",
+     "di cui almeno uno minorenne alla data del 1° gennaio",
+     "potenza non superiore a 133 kW"
+    ]
+   }
   },
   {
    "id": "tv",
    "titolo": "Le tv dal 101° posto in giù",
    "testo": "Un contributo aggiuntivo va alle emittenti commerciali che in graduatoria stanno oltre il centesimo posto.",
    "importo": "5 mln",
-   "comma": "527",
-   "quotes": [
-    "centunesimo posto",
-    "5 milioni di euro"
-   ]
+   "fonti": {
+    "527": [
+     "centunesimo posto",
+     "5 milioni di euro"
+    ]
+   }
   },
   {
    "id": "carta",
    "titolo": "La carta dei giornali",
    "testo": "Torna il credito d’imposta del 30 per cento sulla carta comprata dagli editori di quotidiani e periodici, nel 2027 e nel 2028.",
    "importo": "48 mln",
-   "comma": "695",
-   "quotes": [
-    "28 milioni di euro per l’anno 2027 e di 20 milioni di euro per l’anno 2028"
-   ]
+   "fonti": {
+    "694": [
+     "nella misura del 30 per cento",
+     "quotidiani e di periodici"
+    ],
+    "695": [
+     "28 milioni di euro per l’anno 2027 e di 20 milioni di euro per l’anno 2028"
+    ]
+   }
   },
   {
    "id": "design",
    "titolo": "Un aiuto a chi disegna prodotti",
    "testo": "Credito d’imposta del 10 per cento per design e ideazione estetica. Una sola impresa può arrivare a 2 milioni.",
    "importo": "50 mln",
-   "comma": "526",
-   "quotes": [
-    "design e ideazione estetica",
-    "50 milioni di euro per l’anno 2027",
-    "limite massimo annuale di 2 milioni di euro"
-   ]
+   "fonti": {
+    "526": [
+     "design e ideazione estetica",
+     "50 milioni di euro per l’anno 2027",
+     "limite massimo annuale di 2 milioni di euro"
+    ]
+   }
   },
   {
    "id": "motocross",
    "titolo": "Le piste da motocross",
    "testo": "Contributi a fondo perduto per mettere in sicurezza e ammodernare gli impianti esistenti.",
    "importo": "6 mln",
-   "comma": "706",
-   "quotes": [
-    "6 milioni di euro per l’anno 2027",
-    "motocross"
-   ]
+   "fonti": {
+    "706": [
+     "6 milioni di euro per l’anno 2027",
+     "motocross"
+    ]
+   }
   },
   {
    "id": "avvocatura",
    "titolo": "Convegni e rappresentanza per gli avvocati dello Stato",
    "testo": "L’Avvocatura dello Stato può destinare ogni anno fino a 150.000 euro a convegni, eventi, incontri istituzionali e spese di rappresentanza.",
    "importo": "150.000 € l’anno",
-   "comma": "425",
-   "quotes": [
-    "150.000 euro annui"
-   ]
+   "fonti": {
+    "425": [
+     "150.000 euro annui"
+    ]
+   }
   },
   {
    "id": "tacchini",
    "titolo": "Gli allevatori di tacchini",
    "testo": "Riguarda chi ha perso guadagni per le misure contro l’influenza aviaria, in alcune zone individuate da un decreto.",
    "importo": "2,1 mln",
-   "comma": "555",
-   "quotes": [
-    "2.100.000 euro per l’anno 2027",
-    "allevatori di tacchini"
-   ]
+   "fonti": {
+    "555": [
+     "2.100.000 euro per l’anno 2027",
+     "allevatori di tacchini"
+    ]
+   }
   },
   {
    "id": "mensa",
    "titolo": "I buoni pasto non riconosciuti",
    "testo": "Il personale sanitario ha fatto causa per la mensa nei turni oltre le sei ore. Lo Stato aiuta le Regioni a pagare sentenze e accordi.",
    "importo": "100 mln",
-   "comma": "346",
-   "quotes": [
-    "sentenze e dagli accordi transattivi",
-    "100 milioni di euro per l’anno 2027"
-   ]
+   "fonti": {
+    "346": [
+     "sentenze e dagli accordi transattivi",
+     "100 milioni di euro per l’anno 2027"
+    ]
+   }
   },
   {
    "id": "lotto",
    "titolo": "Un’altra estrazione del Lotto",
    "testo": "Arriva l’estrazione ordinaria del mercoledì per Lotto e Superenalotto. Al fondo per le dipendenze patologiche il Parlamento ha aggiunto 1 milione l’anno, per due anni.",
    "importo": "1 mln l’anno",
-   "comma": "112",
-   "quotes": [
-    "1 milione di euro per ciascuno degli anni 2027 e 2028"
-   ]
+   "fonti": {
+    "112": [
+     "1 milione di euro per ciascuno degli anni 2027 e 2028"
+    ]
+   }
   },
   {
    "id": "carbone",
    "titolo": "Un commissario per due centrali a carbone",
    "testo": "La gestione commissariale per la riconversione di Brindisi e Civitavecchia continua nel 2027 e nel 2028, con un compenso di 40.000 euro l’anno.",
    "importo": "40.000 € l’anno",
-   "comma": "522",
-   "quotes": [
-    "euro 40.000"
-   ]
+   "fonti": {
+    "522": [
+     "euro 40.000"
+    ]
+   }
   },
   {
    "id": "hikikomori",
    "titolo": "Il fondo contro il ritiro sociale",
    "testo": "È la dotazione dell’intero fondo nazionale, che deve pagare anche un piano e un osservatorio.",
    "importo": "100.000 € l’anno",
-   "comma": "429",
-   "quotes": [
-    "100.000 euro per ciascuno degli anni 2027 e 2028"
-   ]
+   "fonti": {
+    "429": [
+     "100.000 euro per ciascuno degli anni 2027 e 2028"
+    ]
+   }
   }
  ],
  "evidenza": [
@@ -1192,14 +1233,17 @@
   {
    "gruppo": "persone",
    "nome": "Bollo auto per famiglie numerose",
-   "chi": "Famiglie con più di tre figli e un’auto da sei a nove posti",
+   "chi": "Famiglie con più di tre figli, almeno uno minorenne al 1° gennaio, e un’auto da 6 a 9 posti fino a 133 kW, a benzina o gasolio, anche ibrida",
    "valore": "fino a 385,71 € l’anno",
    "spesa": "18.342.000 € l’anno",
    "fonti": {
     "14": [
      "limite massimo di 385,71 euro",
      "nuclei familiari con più di tre figli",
-     "da sei a nove posti"
+     "da sei a nove posti",
+     "di cui almeno uno minorenne alla data del 1° gennaio",
+     "potenza non superiore a 133 kW",
+     "a benzina o a gasolio"
     ],
     "18": [
      "euro 18.342.000 annui a decorrere dall’anno 2027"
@@ -1341,12 +1385,14 @@
    "nome": "Investimenti al Sud (ZES unica)",
    "chi": "Imprese che investono nel Mezzogiorno",
    "valore": "credito d’imposta",
-   "spesa": "2.400 mln nel 2027, 1.250 nel 2028",
+   "spesa": "tetto di 2.400 mln nel 2027 e 1.250 nel 2028",
    "fonti": {
     "504": [
-     "2.400 milioni di euro per l’anno 2027 e 1.250 milioni di euro per l’anno 2028"
+     "2.400 milioni di euro per l’anno 2027 e 1.250 milioni di euro per l’anno 2028",
+     "1.000 milioni di euro per l’anno 2027 e 750 milioni di euro per l’anno 2028"
     ]
-   }
+   },
+   "nota": "I soldi nuovi sono 1.400 mln nel 2027 e 500 nel 2028: prima il tetto era 1.000 e 750"
   },
   {
    "gruppo": "imprese",

@@ -58,7 +58,7 @@ export default async function CosaCambiaPage() {
         <p className={styles.eyebrow}>Tagli nuovi e tagli già scritti</p>
         <h2 id="previsto-title">Una parte era già decisa un anno fa</h2>
         <p className={styles.prose}>
-          La legge di bilancio 2026 conteneva già una previsione per il 2027. Per le imprese era di {bn(firms.previsto)}: il calo rispetto al 2026 era quindi già scritto, e la nuova manovra ne mette {bn(firms.nuovo)} in più.
+          La legge di bilancio 2026 conteneva già una previsione per il 2027. Il calo di {bn(Math.abs(firms.delta))} delle imprese era già interamente previsto: un anno fa se ne stimava uno ancora più ampio, {bn(firms.prima - firms.previsto)} in meno sul 2026. La nuova manovra ne rimette {bn(firms.nuovo)}.
           Anche l&apos;aumento dei trasporti era previsto: ora la cifra è più bassa di {bn(Math.abs(transport.nuovo))}. Sono invece cresciute rispetto alla previsione le Regioni e i Comuni ({segno(local.nuovo, bn(local.nuovo))}), la scuola ({segno(school.nuovo, bn(school.nuovo))}), il sociale ({segno(social.nuovo, bn(social.nuovo))}) e la difesa ({segno(defence.nuovo, bn(defence.nuovo))}).
         </p>
         <p className={styles.prose}>Le riserve da assegnare durante l&apos;anno valgono {bn(reserve.ora)}, {bn(Math.abs(reserve.nuovo))} meno della previsione. Quando lo Stato le usa, passano alle altre missioni.</p>

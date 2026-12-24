@@ -33,6 +33,39 @@ class BudgetTables(unittest.TestCase):
         with self.assertRaises(m.ManovraError):
             m.parse_azioni(budget_page("1.001"))
 
+    @staticmethod
+    def repayment_pages(amount: str = "300", variation: str = "<<") -> list[str]:
+        head = "Spese di Oneri Inderogabili, Fattore Legislativo e adeguamento al Fabbisogno per programma (articolo 21, comma 4)"
+        return ["\n".join([
+            head, "   2.1 Interventi e cooperazione istituzionale      CP   1.000   <<   900   <<   800   <<", "       autonomie locali (3.1)",
+            "          Spese correnti                     CP     700   <<   600   <<   500   <<",
+        ]), "\n".join([
+            # The programme goes on after a page break.
+            head, f"          Rimborso passività finanziarie     CP     {amount}   {variation}   300   <<   300   <<",
+            "   1.2 Rimborsi del debito statale (34.2)    CP   5.000   <<   <<   <<   7.000   <<",
+            "          Rimborso passività finanziarie     CP   5.000   <<   <<   <<   7.000   <<",
+        ])]
+
+    def test_repaid_loans_stay_in_the_programme_that_holds_them(self) -> None:
+        rows = m.parse_rimborsi(self.repayment_pages())
+        self.assertEqual(rows, {"3.1": {"v": [300, 300, 300], "page": 2}, "34.2": {"v": [5000, 0, 7000], "page": 2}})
+        missions = [
+            {"code": 3, "programmi": [{"code": "3.1", "v": [1000, 900, 800]}]},
+            {"code": 34, "programmi": [{"code": "34.1", "v": [90, 90, 90]}, {"code": "34.2", "v": [5000, 0, 7000]}]},
+        ]
+        m.assign_rimborsi(missions, rows, [5300, 300, 7300])
+        self.assertEqual([p["rimborso"] for x in missions for p in x["programmi"]], [[300, 300, 300], [0, 0, 0], [5000, 0, 7000]])
+        for total in ([5301, 300, 7300], [5000, 0, 7000]):
+            with self.assertRaises(m.ManovraError):
+                m.assign_rimborsi(missions, rows, total)
+        with self.assertRaises(m.ManovraError):
+            m.assign_rimborsi(missions[1:], rows, [5300, 300, 7300])
+
+    def test_a_repayment_changed_by_the_chamber_is_refused(self) -> None:
+        # The comparison with the Government's text takes the same repayments from both sides.
+        with self.assertRaises(m.ManovraError):
+            m.parse_rimborsi(self.repayment_pages(variation="50"))
+
     def test_categories_must_rebuild_the_printed_total(self) -> None:
         rows = [
             {"titolo": "TITOLO I", "label": "Uno", "v": [1, 2, 3]},
@@ -137,12 +170,31 @@ class Beneficiaries(unittest.TestCase):
                 m.read_punti(points, people)
 
 
+class Signatories(unittest.TestCase):
+    ORDERS = [{"numero": 34, "firma": "Ada Prova", "gruppo": "Lega"}]
+    PAGES = ["9/3174-bis-AR/34. Prova, Altri.   testo"]
+
+    @staticmethod
+    def roster(**change: str) -> dict:
+        person = {"id": "d1_19", "lastName": "PROVA", "displayName": "Ada Prova", "groupDisplayLabel": "Lega - Salvini Premier", "officialPage": "https://www.camera.it/deputati/elenco/19-1"}
+        return {"deputies": [{**person, **change}]}
+
+    def test_first_name_and_group_come_from_the_official_roster(self) -> None:
+        self.assertEqual(m.check_firmatari(self.ORDERS, self.roster(), self.PAGES), {34: "https://www.camera.it/deputati/elenco/19-1"})
+        wrong = [self.roster(displayName="Ida Prova"), self.roster(groupDisplayLabel="Forza Italia"), self.roster(lastName="ALTRI"), {"deputies": self.roster()["deputies"] * 2}]
+        for roster in wrong:
+            with self.assertRaises(m.ManovraError):
+                m.check_firmatari(self.ORDERS, roster, self.PAGES)
+        with self.assertRaises(m.ManovraError):
+            m.check_firmatari(self.ORDERS, self.roster(), ["9/3174-bis-AR/34. Altri, Prova."])
+
+
 class NamedItems(unittest.TestCase):
     COMMI = {"5": {"page": 9, "text": "un contributo di 500 euro nel limite di 8,1 milioni di euro per l’anno 2027"}}
     ITEM = {"nome": "Strumenti", "valore": "fino a 500 €", "spesa": "8,1 mln nel 2027", "fonti": {"5": ["contributo di 500 euro", "8,1 milioni di euro"]}}
 
     def test_figures_shown_are_in_the_quoted_phrases(self) -> None:
-        self.assertEqual(m.read_voci([self.ITEM], self.COMMI, ("nome",)), [{"nome": "Strumenti", "comma": "5", "pagina": 9}])
+        self.assertEqual(m.read_voci([self.ITEM], self.COMMI, ("nome",)), [{"nome": "Strumenti", "comma": "5", "commi": ["5"], "pagina": 9}])
         for change in ({"valore": "fino a 600 €"}, {"spesa": "81 mln"}, {"fonti": {"5": ["contributo di 500 euro"]}}, {"fonti": {"5": ["500 franchi", "8,1"]}}):
             with self.assertRaises(m.ManovraError):
                 m.read_voci([{**self.ITEM, **change}], self.COMMI, ("nome",))

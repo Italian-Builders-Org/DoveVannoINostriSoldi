@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { MANOVRA_2027_PATH, MANOVRA_2027_PAGINE } from "@/lib/manovra-pagine";
-import { biennio, euroCent, mld, mln, pdfPage, segno, type Beneficiario, type Bonus, type ManovraTriennio, type Misura, type Tema, type Triple } from "@/lib/manovra-triennio";
+import { biennio, elencoCommi, euroCent, mld, mln, pdfPage, segno, type Beneficiario, type Bonus, type ManovraTriennio, type Misura, type Tema, type Triple } from "@/lib/manovra-triennio";
 import { loadManovraTriennio, ManovraTriennioUnavailableError } from "@/lib/manovra-triennio-store";
 import { publicPageMetadata } from "@/lib/page-metadata";
 import { PUBLIC_SITE_URL } from "@/lib/site";
@@ -122,7 +122,7 @@ export function Measures({ data, tema, caption }: Readonly<{ data: ManovraTrienn
           {rows.map((m) => (
             <tr key={`${m.comma}-${m.label}`}>
               <th scope="row">{m.label}{m.nota && <small>{m.nota}</small>}</th>
-              {m.anni.map((v, i) => <td key={ANNI[i]} className={styles.num} data-label={ANNI[i]}>{euroMln(v)}</td>)}
+              {m.anni.map((v, i) => <td key={ANNI[i]} className={styles.num} data-label={ANNI[i]}>{euroMln(v)}{m.entrata && v !== null && " (entrata)"}</td>)}
               <td data-label="Comma"><a href={pdfPage(data, "testo", m.pagina)} target="_blank" rel="noreferrer" aria-label={`Comma ${m.comma}, pagina ${m.pagina} del testo`}>{m.comma}</a></td>
             </tr>
           ))}
@@ -144,7 +144,7 @@ export function BonusTable({ data, rows, caption }: Readonly<{ data: ManovraTrie
               <th scope="row">{b.nome}<small>{b.chi}{b.nota && `. ${b.nota}`}</small></th>
               <td data-label="Vale">{b.valore ?? <span className={styles.missing}>non scritto nel comma</span>}</td>
               <td data-label="Costa">{b.spesa ?? <span className={styles.missing}>non scritto nel comma</span>}</td>
-              <td data-label="Comma"><a href={pdfPage(data, "testo", b.pagina)} target="_blank" rel="noreferrer" aria-label={`Comma ${b.comma}, pagina ${b.pagina} del testo`}>{b.comma}</a></td>
+              <td data-label="Comma"><a href={pdfPage(data, "testo", b.pagina)} target="_blank" rel="noreferrer" aria-label={`${elencoCommi(b.commi)}, pagina ${b.pagina} del testo`}>{b.commi.join(", ")}</a></td>
             </tr>
           ))}
         </tbody>

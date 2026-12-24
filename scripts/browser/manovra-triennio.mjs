@@ -49,6 +49,13 @@ const ANALISI = {
     await page.focus("#missioni summary");
     await page.keyboard.press("Enter");
     await page.waitForSelector("#missioni details[open] tbody tr");
+    // Seven missions repay loans: programmes, less the loans, give the total, within the rounding of each row.
+    const loans = await page.$$eval("#missioni tbody", (bodies) => bodies.filter((b) => b.querySelector("[data-prestiti]")).map((b) => [...b.rows].map((row) => row.cells[1].textContent)));
+    assert.equal(loans.length, 7);
+    for (const cells of loans) {
+      const values = cells.map(number), total = values.pop();
+      assert.ok(Math.abs(values.reduce((a, v) => a + v, 0) - total) <= cells.length / 2, `${where}: ${cells.join(" ")}`);
+    }
   },
   "cosa-cambia": async (page, where) => {
     const rows = await page.$$eval("#previsto tbody tr", (trs) => trs.map((tr) => [...tr.querySelectorAll("td")].map((td) => td.textContent)));
@@ -56,10 +63,15 @@ const ANALISI = {
     // The 34 rows rebuild every printed total, within the rounding of each row.
     const total = rows.pop();
     for (const i of [0, 1, 2, 3, 4]) assert.ok(Math.abs(sum(rows, i) - number(total[i])) <= 17, `${where}: colonna ${i} ${sum(rows, i)} ${total[i]}`);
+    // Repaid loans leave the mission that holds them, not only the debt.
+    const text = await page.$eval("#previsto table", (table) => table.textContent);
+    assert.match(text, /166\.524\+11\.958/u);
+    assert.match(text, /109\.302\+6\.265/u);
     assert.match(await page.$eval("#camera li", (li) => li.textContent), /superbonus.*\+18\.483/u);
   },
   entrate: async (page) => {
     assert.equal(await page.$$eval("#camera tbody tr", (r) => r.length), 16);
+    assert.match(await page.$eval("#misure table", (table) => table.textContent), /188 \(entrata\)/u);
     assert.match(await page.$eval("#imposte li", (li) => li.textContent), /IRPEF.*258,4 mld.*248,1 mld nel 2026/u);
   },
   previsioni: async (page) => {
@@ -88,6 +100,9 @@ try {
         assert.match(await page.$eval("main aside", (a) => a.textContent), /Non è ancora legge/u);
         await assertIndex(page);
         for (const id of ["sanita", "pensioni", "scuola", "difesa", "investimenti", "debito", "territori"]) assert.ok(await page.$(`section#${id}`), `${where}: manca ${id}`);
+        // Four shares of paragraph 341: without the note a reader would add them to it.
+        assert.equal((await page.$$eval("#sanita tbody small", (s) => s.map((x) => x.textContent))).filter((x) => /già compresa nel comma 341/u.test(x)).length, 4);
+        assert.match(await page.$eval("#territori h2", (h) => h.textContent), /166,5 miliardi/u);
         assert.doesNotMatch(await page.$eval("main", (m) => m.innerText), /[a-z]ita'(\s|$)/mu);
         await assertLayout(page, where);
       },

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { Analisi, carica, metadati, People } from "../parti";
-import { biennio, mln, pdfPage } from "@/lib/manovra-triennio";
+import { biennio, elencoCommi, mln, pdfPage } from "@/lib/manovra-triennio";
 import { Unavailable } from "@/app/studi/manovra-2027-2029/shared";
 import styles from "@/app/studi/manovra-2027-2029/studio.module.css";
 
@@ -30,7 +30,7 @@ export default async function VociInsolitePage() {
               <strong className={styles.cardFigure}>{c.importo}</strong>
               <h3>{c.titolo}</h3>
               <p>{c.testo}</p>
-              <a href={pdfPage(data, "testo", c.pagina)} target="_blank" rel="noreferrer">Comma {c.comma}, p. {c.pagina}</a>
+              <a href={pdfPage(data, "testo", c.pagina)} target="_blank" rel="noreferrer">{elencoCommi(c.commi)}, p. {c.pagina}</a>
             </li>
           ))}
         </ul>

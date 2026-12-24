@@ -2,11 +2,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
-import { categoria, missione, mld, programma, segno, type Triple } from "@/lib/manovra-triennio";
+import { categoria, missione, mld, programma, segno, spesaFinale, spesaFinaleGoverno, type Triple } from "@/lib/manovra-triennio";
 import { publicPageMetadata } from "@/lib/page-metadata";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
-import { add, Altre, bn, carica, day, diff, Measures, Stato } from "@/app/manovra/2027/parti";
+import { add, Altre, bn, carica, day, diff, Measures, milioni, Stato } from "@/app/manovra/2027/parti";
 import { ANNI, Triennio, Unavailable } from "./shared";
 import styles from "./studio.module.css";
 
@@ -51,6 +51,8 @@ export default async function ManovraStudyPage() {
   const m = (code: number) => missione(data, code);
   const p = (code: string) => programma(data, code);
   const cat = (label: string) => categoria(data, label);
+  // Regions and Comuni also repay loans: like the totals, this theme counts them out.
+  const local = spesaFinale(m(3));
   const deficit = (t: typeof camera, i: number) => t.speseFinali[i] - t.entrateFinali[i];
   const interest = cat("Interessi passivi e altri oneri finanziari");
   return (
@@ -88,7 +90,7 @@ export default async function ManovraStudyPage() {
         <Measures data={data} tema="pensioni" caption="Misure per le pensioni" />
       </Theme>
 
-      <Theme id="scuola" n="3" name="Scuola, università e ricerca" heading="Scuola: 6,5 miliardi più del 2026, poi 870 milioni in meno entro il 2029" v={add(m(22).v, m(23).v, m(17).v)} governo={add(m(22).governo, m(23).governo, m(17).governo)} unit={`Scuola ${mld(m(22).v[0])}, università ${mld(m(23).v[0])}, ricerca ${mld(m(17).v[0])}`}>
+      <Theme id="scuola" n="3" name="Scuola, università e ricerca" heading="Scuola: 6,5 miliardi più del 2026, poi 870 milioni in meno entro il 2029" v={add(m(22).v, spesaFinale(m(23)), m(17).v)} governo={add(m(22).governo, spesaFinaleGoverno(m(23)), m(17).governo)} unit={`Scuola ${mld(m(22).v[0])}, università ${mld(spesaFinale(m(23))[0])}, ricerca ${mld(m(17).v[0])}`}>
         <Measures data={data} tema="scuola" caption="Misure per scuola, università e ricerca" />
       </Theme>
 
@@ -103,12 +105,13 @@ export default async function ManovraStudyPage() {
 
       <Theme id="debito" n="6" name="Debito e interessi" heading="Gli interessi crescono ogni anno" v={interest.v} governo={interest.governo} unit="Interessi e altri oneri finanziari nel bilancio dello Stato">
         <p>Oltre agli interessi, nel 2027 scadono {mld(camera.rimborsoDebito[0])} miliardi di prestiti da restituire, che diventano {mld(camera.rimborsoDebito[2])} nel 2029.</p>
-        <p>Nel bilancio la missione «Debito pubblico» vale {bn(m(34).v[0] - camera.rimborsoDebito[0])}: una parte degli interessi è scritta in altre missioni del bilancio.</p>
+        <p>Nel bilancio la missione «Debito pubblico» vale {bn(spesaFinale(m(34))[0])}: una parte degli interessi è scritta in altre missioni del bilancio.</p>
         <p>Il disavanzo dello Stato nel 2027 passa da {mld(deficit(governo, 0))} a {mld(deficit(camera, 0))} miliardi con le modifiche della Camera. Nel 2029 scende a {mld(deficit(camera, 2))}.</p>
         <p className={styles.note}>Il deficit di cui si parla in Europa è un altro calcolo, su tutta la pubblica amministrazione: l&apos;obiettivo del Governo è 3,4% del PIL nel 2027, 3,2% nel 2028 e 2,3% nel 2029.</p>
       </Theme>
 
-      <Theme id="territori" n="7" name="Regioni e Comuni" heading="A Regioni e Comuni 168,6 miliardi, più della metà per la sanità" v={m(3).v} governo={m(3).governo} unit={`Di cui ${mld(p("3.6").v[0])} per la sanità, ${mld(p("3.5").v[0])} alle autonomie speciali, ${mld(p("3.10").v[0])} agli enti locali`}>
+      <Theme id="territori" n="7" name="Regioni e Comuni" heading={`A Regioni e Comuni ${mld(local[0])} miliardi, più della metà per la sanità`} v={local} governo={spesaFinaleGoverno(m(3))} unit={`Di cui ${mld(p("3.6").v[0])} per la sanità, ${mld(p("3.5").v[0])} alle autonomie speciali, ${mld(p("3.10").v[0] - p("3.10").rimborso[0])} agli enti locali`}>
+        <p className={styles.note}>Sono esclusi {milioni(m(3).v[0] - local[0])} milioni di mutui a carico dello Stato restituiti nel 2027.</p>
         <Measures data={data} tema="territori" caption="Misure per Regioni e Comuni" />
         <h3>E le manovre delle Regioni?</h3>
         <p>Ogni Regione approva il proprio bilancio 2027-2029 per conto suo e non esiste ancora una fonte unica che li raccolga. Li aggiungeremo quando i testi approvati saranno pubblicati: fino ad allora non diamo numeri parziali.</p>

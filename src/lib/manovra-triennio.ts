@@ -10,11 +10,12 @@
 
 export type Triple = [number, number, number];
 export type Azione = { label: string; v: Triple; governo: Triple; ministero?: string };
-export type Programma = { code: string; label: string; v: Triple; governo: Triple; page: number; azioni: Azione[] };
+/** `v` and `governo` include the repaid loans (title III), `rimborso` says how much they are: the same in both texts. */
+export type Programma = { code: string; label: string; v: Triple; governo: Triple; rimborso: Triple; rimborsoPagina: number | null; page: number; azioni: Azione[] };
 export type Missione = { code: number; label: string; v: Triple; governo: Triple; page: number; programmi: Programma[] };
 export type Totali = { entrateFinali: Triple; speseFinali: Triple; totale: Triple; rimborsoDebito: Triple };
 export type Tema = "entrate" | "sanita" | "pensioni" | "scuola" | "difesa" | "investimenti" | "territori";
-export type Misura = { tema: Tema; label: string; comma: string; pagina: number; anni: [number | null, number | null, number | null]; quota: boolean | null; nota: string | null; quote: string };
+export type Misura = { tema: Tema; label: string; comma: string; pagina: number; anni: [number | null, number | null, number | null]; quota: boolean | null; entrata: boolean | null; nota: string | null; quote: string };
 export type TipoBeneficiario = "comune" | "associazione" | "religioso" | "sport" | "stato" | "sanita" | "scuola" | "impresa";
 export type Categoria = "feste" | "chiese" | "sport" | "strade" | "verde" | "edifici" | "scuola" | "sociale" | "salute" | "cultura" | "sicurezza" | "generica" | "altro";
 export type Beneficiario = {
@@ -24,14 +25,14 @@ export type Beneficiario = {
 };
 /** Position on the drawing of `italy-regions.ts`. */
 export type Punto = { nome: string; provincia: string; regione: string; x: number; y: number };
-export type Bonus = { gruppo: "persone" | "imprese"; nome: string; chi: string; valore: string | null; spesa: string | null; nota: string | null; comma: string; pagina: number };
-export type Nominato = { nome: string; scopo: string; spesa: string; comma: string; pagina: number };
-export type Ordine = { numero: number; firma: string; gruppo: string; fondo: string; righe: number; cent: [number, number] };
+export type Bonus = { gruppo: "persone" | "imprese"; nome: string; chi: string; valore: string | null; spesa: string | null; nota: string | null; comma: string; commi: string[]; pagina: number };
+export type Nominato = { nome: string; scopo: string; spesa: string; comma: string; commi: string[]; pagina: number };
+export type Ordine = { numero: number; firma: string; gruppo: string; scheda: string; fondo: string; righe: number; cent: [number, number] };
 /** 2026, and 2027 as last year's law foresaw it. */
 export type Coppia = [number, number];
 export type Anno2026 = {
   entrateFinali: Coppia; speseFinali: Coppia; rimborsoDebito: Coppia;
-  /** By mission code; the debt mission has no repaid loans. */
+  /** By mission code, without repaid loans: compare with `spesaFinale`. */
   missioni: Record<string, Coppia>;
   /** Same order as `categorieSpese`; null on the total lines. */
   categorieSpese: (Coppia | null)[];
@@ -50,7 +51,7 @@ export type ManovraTriennio = {
   anno2026: Anno2026;
   misure: Misura[];
   sanitaRegioni: { label: string; regione: string; medici: number; comparto: number }[];
-  curiosita: { id: string; titolo: string; testo: string; importo: string; comma: string; pagina: number }[];
+  curiosita: { id: string; titolo: string; testo: string; importo: string; comma: string; commi: string[]; pagina: number }[];
   bonus: Bonus[];
   nominati: Nominato[];
   evidenza: { gruppo: string; righe: number[] }[];
@@ -84,6 +85,12 @@ function fail(reason: string): never {
   throw new Error(`manovra 2027-2029: ${reason}`);
 }
 
+/** Repaid loans inside a mission. Most are in mission 34, but Regions, Comuni and universities repay loans too. */
+export const rimborso = (m: Missione): Triple => sum(m.programmi.map((p) => p.rimborso));
+/** Final spending of a mission: without repaid loans, like the totals and the 2026 law. */
+export const spesaFinale = (m: Missione): Triple => { const r = rimborso(m); return m.v.map((x, i) => x - r[i]) as Triple; };
+export const spesaFinaleGoverno = (m: Missione): Triple => { const r = rimborso(m); return m.governo.map((x, i) => x - r[i]) as Triple; };
+
 export function assertManovraTriennio(value: unknown): ManovraTriennio {
   const data = value as ManovraTriennio;
   if (!data || data.schemaVersion !== 1 || data.datasetId !== "manovra-2027-2029") fail("schema non riconosciuto");
@@ -91,11 +98,13 @@ export function assertManovraTriennio(value: unknown): ManovraTriennio {
   for (const mission of data.missioni) {
     if (!same(sum(mission.programmi.map((p) => p.v)), mission.v)) fail(`missione ${mission.code}: programmi e totale diversi`);
     if (!same(sum(mission.programmi.map((p) => p.governo)), mission.governo)) fail(`missione ${mission.code}: confronto con il Governo incompleto`);
+    if (mission.programmi.some((p) => p.rimborso?.length !== 3 || p.rimborso.some((r, i) => !(r >= 0 && r <= p.v[i])))) fail(`missione ${mission.code}: rimborso dei prestiti non valido`);
   }
   for (const side of ["camera", "governo"] as const) {
     const totals = data.totali[side];
     if (!same(sum(data.missioni.map((m) => (side === "camera" ? m.v : m.governo))), totals.totale)) fail(`totale ${side} diverso dalle missioni`);
     if (!same(sum([totals.speseFinali, totals.rimborsoDebito]), totals.totale)) fail(`spese finali e rimborso ${side} non danno il totale`);
+    if (!same(sum(data.missioni.map(rimborso)), totals.rimborsoDebito)) fail(`rimborso dei prestiti ${side} diverso dai programmi`);
   }
   const taxes = data.categorieEntrate.find((r) => r.titolo === "TITOLO I" && r.label === "TOTALE");
   if (!taxes || !same(sum(data.imposte.map((r) => r.camera)), taxes.v)) fail("imposte e totale diversi");
@@ -130,13 +139,13 @@ export type Fetta = { id: string; label: string; detail: string; euro: number; s
 
 /** Final spending of 2027 on a base of 100 euro: debt repayment is a loan paid back with a new loan, not spending. */
 export function cento(data: ManovraTriennio): Fetta[] {
-  const m = (code: number) => missione(data, code).v[0];
+  const m = (code: number) => spesaFinale(missione(data, code))[0];
   const health = programma(data, "3.6").v[0];
-  const { speseFinali, rimborsoDebito } = data.totali.camera;
+  const { speseFinali } = data.totali.camera;
   const rows: [string, string, string, number][] = [
     ["fisco", "Fisco: rimborsi, vincite e riscossione", "Rimborsi d’imposta, vincite dei giochi, Agenzie fiscali", m(29)],
     ["pensioni", "Pensioni e previdenza", "Quello che lo Stato versa all’INPS, oltre ai contributi", m(25)],
-    ["interessi", "Interessi e gestione del debito", "Il costo del debito, senza la restituzione dei prestiti", m(34) - rimborsoDebito[0]],
+    ["interessi", "Interessi e gestione del debito", "Il costo del debito, senza la restituzione dei prestiti", m(34)],
     ["sanita", "Sanità", "La parte del Servizio sanitario pagata dallo Stato, più il Ministero", health + m(20)],
     ["sociale", "Famiglia, disabilità e sociale", "Assegno unico, invalidità civile, assegno sociale", m(24)],
     ["territori", "Regioni, Province e Comuni", "Trasferimenti e quote di tasse, sanità esclusa", m(3) - health],
@@ -177,7 +186,7 @@ export type Confronto = { id: string; label: string; ufficiale: string; prima: n
 export function confronto2026(data: ManovraTriennio): Confronto[] {
   return data.missioni.map((m) => {
     const [prima, previsto] = data.anno2026.missioni[m.code];
-    const ora = m.v[0] - (m.code === 34 ? data.totali.camera.rimborsoDebito[0] : 0);
+    const ora = spesaFinale(m)[0];
     return { id: String(m.code), label: MISSIONI_PAROLE[m.code], ufficiale: m.label, prima, previsto, ora, delta: ora - prima, nuovo: ora - previsto, page: m.page };
   }).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
 }
@@ -191,7 +200,7 @@ export function cambiamenti(data: ManovraTriennio, limit: number): Cambio[] {
   for (const mission of data.missioni) for (const p of mission.programmi) {
     if (SPOSTAMENTI.has(p.code)) continue;
     const delta = p.v.map((x, i) => x - p.governo[i]) as Triple;
-    if (delta[0] !== 0) rows.push({ id: p.code, label: p.label, contesto: mission.label, delta, v: p.v, page: p.page });
+    if (delta[0] !== 0) rows.push({ id: p.code, label: p.label, contesto: mission.label, delta, v: p.v.map((x, i) => x - p.rimborso[i]) as Triple, page: p.page });
   }
   return rows.sort((a, b) => Math.abs(b.delta[0]) - Math.abs(a.delta[0])).slice(0, limit);
 }
@@ -260,6 +269,9 @@ export function filtraBeneficiari(data: ManovraTriennio, f: Filtri): Beneficiari
     })
     .sort((a, b) => biennio(b) - biennio(a) || a.id - b.id);
 }
+
+/** «14 e 18», «694 e 695»: every paragraph an item comes from. */
+export const elencoCommi = (commi: readonly string[]) => `${commi.length > 1 ? "Commi" : "Comma"} ${new Intl.ListFormat("it").format(commi)}`;
 
 const N1 = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: "always" });
 const N0 = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" });

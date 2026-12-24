@@ -11,6 +11,8 @@ The tables are read with pdftotext -layout, because their columns carry the
 meaning. Nothing is published when a sum differs from its printed total by one
 euro, when a quoted amount is missing from its paragraph, or when an amount of
 a beneficiary is not on the page it cites.
+Repaid loans are taken out programme by programme, so that every mission compares
+with the final spending of the year before.
 
 Outputs: a typed receipt in the repository and the full payload in Supabase.
 """
@@ -126,6 +128,48 @@ def parse_azioni(pages: list[str]) -> list[dict[str, Any]]:
     if add([m["v"] for m in missions]) != total:
         raise ManovraError("le missioni non danno il totale del bilancio")
     return missions
+
+
+def parse_rimborsi(pages: list[str]) -> dict[str, dict[str, Any]]:
+    """Repaid loans (title III) by programme, from the estimates of each Ministry.
+
+    They are not only in mission 34: Regions, Comuni, universities and others repay loans too.
+    The second column of each year is what the Nota changes: it must be empty, because the
+    comparison with the Government's text takes the same amounts from both sides.
+    """
+    out: dict[str, dict[str, Any]] = {}
+    code: str | None = None
+    for index, page in enumerate(pages):
+        if "Fattore Legislativo e adeguamento al Fabbisogno per programma" not in page:
+            continue
+        for line in page.split("\n"):
+            programme = re.search(r"\((\d+\.\d+)\)", line)
+            if programme:
+                code = programme[1]
+            if not line.strip().startswith("Rimborso passività finanziarie"):
+                continue
+            numbers = [euro(n) for n in re.findall(r"(?<!\S)(?:<<|-?\d{1,3}(?:\.\d{3})*)(?!\S)", line)]
+            if code is None or len(numbers) != 6:
+                raise ManovraError(f"rimborso prestiti, pagina {index + 1}: riga illeggibile")
+            if any(numbers[1::2]):
+                raise ManovraError(f"programma {code}: il rimborso dei prestiti è cambiato rispetto al testo del Governo")
+            row = out.setdefault(code, {"v": [0, 0, 0], "page": index + 1})
+            row["v"] = add([row["v"], numbers[0::2]])
+    return out
+
+
+def assign_rimborsi(missions: list[dict[str, Any]], rimborsi: dict[str, dict[str, Any]], total: list[int]) -> None:
+    """Final spending of a mission is its total less its own repayments, which must rebuild title III."""
+    programmes = {p["code"]: p for m in missions for p in m["programmi"]}
+    if set(rimborsi) - set(programmes):
+        raise ManovraError(f"rimborso prestiti: programmi sconosciuti {sorted(set(rimborsi) - set(programmes))}")
+    if add([r["v"] for r in rimborsi.values()]) != total:
+        raise ManovraError("rimborso prestiti: i programmi non danno il titolo III")
+    for code, programme in programmes.items():
+        row = rimborsi.get(code, {"v": [0, 0, 0], "page": None})
+        if any(r > v for r, v in zip(row["v"], programme["v"])):
+            raise ManovraError(f"programma {code}: rimborso maggiore dello stanziamento")
+        programme["rimborso"], programme["rimborsoPagina"] = row["v"], row["page"]
 
 
 def parse_categorie(pages: list[str], allegato: str) -> list[dict[str, Any]]:
@@ -435,6 +479,29 @@ def read_punti(rows: list[dict[str, str]], beneficiari: list[dict[str, Any]]) ->
     return punti
 
 
+GROUPS = {
+    "Forza Italia": "Forza Italia - Berlusconi Presidente - PPE", "Fratelli d’Italia": "Fratelli d'Italia", "Lega": "Lega - Salvini Premier",
+    "Noi Moderati": "NOI MODERATI (NOI CON L'ITALIA, CORAGGIO ITALIA, UDC E ITALIA AL CENTRO)-MAIE-CENTRO POPOLARE",
+}
+
+
+def check_firmatari(orders: list[dict[str, Any]], roster: dict[str, Any], pages: list[str]) -> dict[int, str]:
+    """The sitting prints only the surname of the first signatory: first name and group come from the Chamber's open data."""
+    text, out = "\n".join(pages), {}
+    for order in orders:
+        where = f"ordine del giorno {order['numero']}"
+        found = [d for d in roster["deputies"] if d["displayName"] == order["firma"]]
+        if len(found) != 1 or found[0]["groupDisplayLabel"] != GROUPS[order["gruppo"]]:
+            raise ManovraError(f"{where}: {order['firma']}, {order['gruppo']} non corrisponde all'elenco dei deputati")
+        surname = found[0]["lastName"]
+        if sum(d["lastName"] == surname for d in roster["deputies"]) != 1:
+            raise ManovraError(f"{where}: più deputati si chiamano {surname}")
+        if not re.search(rf"9/3174-bis-AR/{order['numero']}\.\s+{re.escape(surname)}[,.]", text, re.IGNORECASE):
+            raise ManovraError(f"{where}: {surname} non è il primo firmatario")
+        out[order["numero"]] = found[0]["officialPage"]
+    return out
+
+
 def check_figures(text: str, quotes: list[str], where: str) -> None:
     """Every figure shown to the reader must be written in the quoted paragraphs."""
     figures = lambda value: {re.sub(r",0+$", "", n.rstrip(".,")) for n in re.findall(r"\d[\d.,]*", value)}
@@ -453,7 +520,7 @@ def read_voci(items: list[dict[str, Any]], commi: dict[str, dict[str, Any]], key
         for key in ("valore", "spesa"):
             check_figures(item.get(key) or "", quotes, f"{item['nome']}, {key}")
         first = next(iter(item["fonti"]))
-        out.append({k: item.get(k) for k in keys} | {"comma": first, "pagina": commi[first]["page"]})
+        out.append({k: item.get(k) for k in keys} | {"comma": first, "commi": sorted(item["fonti"], key=int), "pagina": commi[first]["page"]})
     return out
 
 
@@ -506,6 +573,9 @@ def build(spec: dict[str, Any], documents: dict[str, list[str]]) -> dict[str, An
             raise ManovraError("categorie economiche diverse fra i due testi")
         for row, prior in zip(rows, old):
             row["governo"] = prior["v"]
+    assign_rimborsi(camera_missions, parse_rimborsi(nota), totals["camera"]["rimborsoDebito"])
+    if totals["governo"]["rimborsoDebito"] != totals["camera"]["rimborsoDebito"]:
+        raise ManovraError("rimborso prestiti: totale diverso nel testo del Governo")
     debt = next(m for m in camera_missions if m["code"] == 34)
     repay = [a for p in debt["programmi"] for a in p["azioni"] if "rimborso" in a["label"].lower()]
 
@@ -520,11 +590,13 @@ def build(spec: dict[str, Any], documents: dict[str, list[str]]) -> dict[str, An
     misure = []
     for measure in spec["misure"]:
         check_measure(measure, commi[measure["comma"]]["text"])
-        misure.append({k: measure.get(k) for k in ("tema", "label", "comma", "anni", "quota", "nota")} | {"pagina": commi[measure["comma"]]["page"], "quote": measure["quotes"][0]})
+        misure.append({k: measure.get(k) for k in ("tema", "label", "comma", "anni", "quota", "entrata", "nota")} | {"pagina": commi[measure["comma"]]["page"], "quote": measure["quotes"][0]})
     curiosita = []
     for item in spec["curiosita"]:
-        check_quotes(commi[item["comma"]]["text"], item["quotes"], f"comma {item['comma']}")
-        curiosita.append({k: item[k] for k in ("id", "titolo", "testo", "importo", "comma")} | {"pagina": commi[item["comma"]]["page"]})
+        for number, quotes in item["fonti"].items():
+            check_quotes(commi[number]["text"], quotes, f"comma {number}")
+        first = next(iter(item["fonti"]))
+        curiosita.append({k: item[k] for k in ("id", "titolo", "testo", "importo")} | {"comma": first, "commi": sorted(item["fonti"], key=int), "pagina": commi[first]["page"]})
     bonus = read_voci(spec["bonus"], commi, ("gruppo", "nome", "chi", "valore", "spesa", "nota"))
     nominati = read_voci(spec["nominati"], commi, ("nome", "scopo", "spesa"))
     for number, fund in spec["fondi"].items():
@@ -537,10 +609,12 @@ def build(spec: dict[str, Any], documents: dict[str, list[str]]) -> dict[str, An
     known = {o["numero"] for o in spec["ordini"]}
     if {b["odg"] for b in beneficiari} != known:
         raise ManovraError("ordini del giorno: elenco e righe non coincidono")
+    roster = json.loads((ROOT / spec["deputati"]["snapshot"]).read_text(encoding="utf-8"))
+    schede = check_firmatari(spec["ordini"], roster, documents["ordini"])
     ordini = []
     for order in spec["ordini"]:
         rows = [b["cent"] for b in beneficiari if b["odg"] == order["numero"]]
-        ordini.append({**order, "righe": len(rows), "cent": [sum(r[i] or 0 for r in rows) for i in (0, 1)]})
+        ordini.append({**order, "scheda": schede[order["numero"]], "righe": len(rows), "cent": [sum(r[i] or 0 for r in rows) for i in (0, 1)]})
     fondi = []
     for number, fund in spec["fondi"].items():
         assigned = [sum(o["cent"][i] for o in ordini if o["fondo"] == number) for i in (0, 1)]
@@ -567,7 +641,9 @@ def build(spec: dict[str, Any], documents: dict[str, list[str]]) -> dict[str, An
         "anno2026": compare_last_year(read_workbook(spec["artefacts"]["bilancio2026"]), camera_missions, spese, imposte),
         "misure": misure, "sanitaRegioni": parse_allegato4(testo), "curiosita": curiosita, "bonus": bonus, "nominati": nominati, "evidenza": evidenza,
         "fondi": fondi, "ordini": ordini, "beneficiari": beneficiari, "punti": punti, "popolazione": popolazione(),
-        "sources": [{"id": k, "label": a["label"], "url": a["url"], "sha256": a["sha256"]} for k, a in spec["artefacts"].items()],
+        "sources": [{"id": k, "label": a["label"], "url": a["url"], "sha256": a["sha256"]} for k, a in spec["artefacts"].items()]
+        # The hash is the one of the official answer the versioned snapshot was built from.
+        + [{"id": "deputati", "label": spec["deputati"]["label"], "url": spec["deputati"]["url"], "sha256": roster["source"]["responses"]["roster"]["sha256"]}],
     }
 
 

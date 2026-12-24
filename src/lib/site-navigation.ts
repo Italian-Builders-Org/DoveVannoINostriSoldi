@@ -149,6 +149,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/comuni/mappa", label: "Mappa dei Comuni", group: "Comuni" },
       { href: "/comuni", label: "Cerca il tuo Comune", group: "Comuni" },
       { href: "/comuni/dissesto", label: "Comuni in dissesto o riequilibrio", group: "Comuni" },
+      { href: "/comuni/riscossione", label: "Riscossione IMU, TARI e multe", group: "Comuni" },
       {
         href: "/mobilita",
         label: "Mobilità",
@@ -233,6 +234,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     aliases: ["/appalti", "/incarichi", "/dati", "/trasparenza", "/controlli/sintesi", "/esplora"],
     children: [
       { href: "/controlli", label: "Panoramica", group: "Da dove partire" },
+      { href: "/controlli/radar-anomalie", label: "Radar anomalie", group: "Da dove partire" },
       { href: "/controlli/sintesi", label: "Sintesi", group: "Da dove partire" },
       { href: "/controlli/segnalazioni", label: "Segnalazioni da spiegare", group: "Da dove partire" },
       { href: "/controlli/working-set", label: "Casi da verificare", group: "Da dove partire" },
@@ -310,6 +312,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     children: [
       { href: "/simulatori", label: "Tutti i simulatori" },
       { href: "/simulatori/superbollo", label: "Superbollo auto" },
+      { href: "/simulatori/come-si-potevano-spendere", label: "Come si potevano spendere" },
     ],
   },
   // Articles, interviews and podcasts that cite the site, newest first.

@@ -140,7 +140,7 @@ export default function StudiesPage() {
       id: "comuni",
       icon: "map",
       title: "Comuni e territori",
-      lead: "Come stanno i conti dei Comuni, come li controlla la Corte dei conti e quanto spendono per le feste.",
+      lead: "Come stanno i conti dei Comuni, quanto incassano, come li controlla la Corte dei conti e quanto spendono per le feste.",
       entries: [
         {
           id: "comuni-dissesto",
@@ -150,6 +150,16 @@ export default function StudiesPage() {
           href: "/comuni/dissesto",
           summary:
             "L'elenco della Corte dei conti dei 484 Comuni in dissesto o in riequilibrio al 31 dicembre 2025, con anticipazioni di tesoreria, rimborso dei prestiti, ritardi nei pagamenti e investimenti di tutti i Comuni dai dati SIOPE e PCC.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "comuni-riscossione",
+          kind: "Studio",
+          topic: "Entrate dei Comuni",
+          title: "IMU, TARI e multe: quanto riescono a incassare i Comuni",
+          href: "/comuni/riscossione",
+          summary:
+            "Quanto i Comuni incassano entro l'anno di IMU, TARI e multe nei rendiconti 2023-2025: confronto tra Regioni, grandi città e Comuni con i conti in difficoltà, e ricerca per Comune.",
           cta: "Leggi lo studio",
         },
         {

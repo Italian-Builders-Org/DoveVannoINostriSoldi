@@ -193,8 +193,18 @@ try {
         await assertLayout(page, `${where} vuoto`);
       },
     });
+    await runScenario(browser, {
+      label: `home novità ${where}`, pathname: "/", width, suite: "manovra-triennio", expectedFailure,
+      validate: async (page) => {
+        const links = await page.$$eval("[data-home-updates] a", (a) => a.map((x) => x.getAttribute("href")));
+        assert.equal(links.length, 3);
+        assert.ok(links.includes(HUB), `la panoramica manca dalle novità: ${links.join(", ")}`);
+        await page.focus(`[data-home-updates] a[href='${HUB}']`);
+        await Promise.all([page.waitForFunction((p) => location.pathname === p, {}, HUB), page.keyboard.press("Enter")]);
+      },
+    });
   }
-  console.log("PASS manovra triennio: panoramica, analisi, studio e mappa dei contributi a 390, 768 e 1280 px");
+  console.log("PASS manovra triennio: panoramica, analisi, studio, mappa dei contributi e novità in home a 390, 768 e 1280 px");
 } finally {
   await closeBrowser(browser);
 }

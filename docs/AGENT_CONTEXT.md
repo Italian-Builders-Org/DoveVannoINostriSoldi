@@ -232,6 +232,10 @@ a caso.
   - [data/partecipate-pubbliche-1072/README_DATI_1072.md](../data/partecipate-pubbliche-1072/README_DATI_1072.md):
     società partecipate (studio, ricerca e schede). Non nominare persone
     fisiche: un fornitore ha un nome solo se ha forma collettiva.
+  - [scripts/etl/anac_salti_fornitori.py](../scripts/etl/anac_salti_fornitori.py):
+    regola e verifica dei casi di `/controlli/radar-anomalie`. Un'impresa ha un
+    nome solo se ANAC e TED coincidono; lo stato attuale richiede una fonte, le
+    immagini solo licenze che ne permettono la pubblicazione.
   - [docs/EDUCATION_ATLAS_POC.md](EDUCATION_ATLAS_POC.md): atlante istruzione
     e vincoli di join.
   - Fonti e contratti OpenCivitas:

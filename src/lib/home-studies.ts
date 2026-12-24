@@ -21,6 +21,14 @@ export type HomeStudy = Readonly<{
 
 export const HOME_STUDIES: readonly HomeStudy[] = [
   {
+    id: "corte-dei-conti-bilanci-locali",
+    href: "/studi/corte-dei-conti-bilanci-locali",
+    kind: "Studio",
+    topic: "Controlli sui bilanci",
+    title: "Corte dei conti: quante volte ha chiesto correzioni ai bilanci locali",
+    preview: { source: "live", target: { kind: "element", selector: "#serie figure" } },
+  },
+  {
     id: "comuni-dissesto",
     href: "/comuni/dissesto",
     kind: "Studio",

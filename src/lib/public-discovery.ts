@@ -45,6 +45,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/confronti",
   "/controlli",
   "/controlli/sintesi",
+  "/controlli/radar-anomalie",
   "/corte-dei-conti",
   "/studi/corte-dei-conti-bilanci-locali",
   "/dati",

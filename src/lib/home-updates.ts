@@ -23,6 +23,14 @@ export const HOME_UPDATES_MAX = 3;
 
 export const HOME_UPDATES: readonly HomeUpdate[] = [
   {
+    id: "radar-anomalie",
+    date: "2026-12-24",
+    href: "/controlli/radar-anomalie",
+    kind: "Dati",
+    title: "Da quasi zero a milioni, e poi di nuovo quasi zero",
+    summary: "714 imprese con molti contratti pubblici in uno o due anni e quasi niente prima e dopo.",
+  },
+  {
     id: "comuni-riscossione",
     date: "2026-12-24",
     href: "/comuni/riscossione",
@@ -37,13 +45,5 @@ export const HOME_UPDATES: readonly HomeUpdate[] = [
     kind: "Studio",
     title: "Società pubbliche: consulenze, perdite e cause",
     summary: "Chi compra consulenze, chi perde da anni e chi ha più cause e crediti incerti.",
-  },
-  {
-    id: "corte-dei-conti-bilanci-locali",
-    date: "2026-12-20",
-    href: "/studi/corte-dei-conti-bilanci-locali",
-    kind: "Studio",
-    title: "Corte dei conti: i controlli sui bilanci locali",
-    summary: "Quante volte ha chiesto correzioni a Comuni, Province e aziende sanitarie dal 2020.",
   },
 ];

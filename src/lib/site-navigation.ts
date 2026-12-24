@@ -219,6 +219,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     aliases: ["/appalti", "/incarichi", "/dati", "/trasparenza", "/controlli/sintesi", "/esplora"],
     children: [
       { href: "/controlli", label: "Panoramica", group: "Da dove partire" },
+      { href: "/controlli/radar-anomalie", label: "Radar anomalie", group: "Da dove partire" },
       { href: "/controlli/sintesi", label: "Sintesi", group: "Da dove partire" },
       { href: "/controlli/segnalazioni", label: "Segnalazioni da spiegare", group: "Da dove partire" },
       { href: "/controlli/working-set", label: "Casi da verificare", group: "Da dove partire" },

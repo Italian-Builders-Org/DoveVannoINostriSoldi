@@ -42,6 +42,7 @@
 - [Pagella economica dei governi](https://www.dovevannoinostrisoldi.com/governi): Core macroeconomico annuale dal 1995, confronto con tre paesi europei, contesto e misure separati dall'attribuzione causale.
 - [Programmi elettorali 2027](https://www.dovevannoinostrisoldi.com/programmi): sezione in arrivo per confrontare le promesse di campagna con i numeri ufficiali; l’AI struttura i claim, i dati pubblici restano la prova.
 - [Cosa controllare](https://www.dovevannoinostrisoldi.com/controlli): indicatori e segnali per orientare verifiche ulteriori.
+- [Radar anomalie](https://www.dovevannoinostrisoldi.com/controlli/radar-anomalie): 714 imprese passate da quasi zero ad almeno 3 milioni di euro di contratti pubblici in uno o due anni e tornate a quasi zero, 2010-2024 (ANAC), con otto casi confermati dalla Gazzetta europea. Un salto non indica un'irregolarità.
 - [Fonti](https://www.dovevannoinostrisoldi.com/fonti): registro, copertura, aggiornamento e stato operativo delle fonti.
 
 ## API e MCP

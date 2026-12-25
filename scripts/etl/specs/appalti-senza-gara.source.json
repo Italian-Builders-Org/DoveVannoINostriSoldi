@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "appalti-senza-gara",
+  "version": "2026.1",
+  "observedAt": "2026-12-25",
+  "expectedCases": 19125,
+  "cig": {
+    "spec": "scripts/etl/specs/anac-cig-2007-2025.source.json",
+    "years": [
+      2019,
+      2025
+    ],
+    "note": "84 archivi mensili, SHA-256 uguali al source lock il 25 dicembre 2026"
+  },
+  "aggiudicatari": {
+    "url": "https://dati.anticorruzione.it/opendata/download/dataset/aggiudicatari/filesystem/aggiudicatari_csv.zip",
+    "sha256": "6908a361f581824ce144414116301234fc113230230634b0942b988f9173d60f"
+  },
+  "ipa": {
+    "url": "https://indicepa.gov.it/ipa-dati/dataset/502ff370-1b2c-4310-94c7-f39ceb7500e3/resource/d09adf99-dc10-4349-8c53-27b1e5aa97b6/download/enti.xlsx",
+    "sha256": "086d606bd030eaffaf973f25b783b301cbf823df27787613147c63423066c853"
+  },
+  "places": {
+    "path": "public/mappe/comuni/elenco-0562a6a0915a.json.gz"
+  },
+  "sources": [
+    {
+      "id": "anac-cig",
+      "label": "Codici identificativi di gara (CIG) 2019-2025",
+      "owner": "ANAC, Banca dati nazionale dei contratti pubblici",
+      "url": "https://dati.anticorruzione.it/opendata/dataset/cig-2025",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "id": "anac-aggiudicatari",
+      "label": "Aggiudicatari",
+      "owner": "ANAC, Banca dati nazionale dei contratti pubblici",
+      "url": "https://dati.anticorruzione.it/opendata/dataset/aggiudicatari",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "id": "ipa",
+      "label": "Anagrafe degli enti",
+      "owner": "AgID, IndicePA",
+      "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+      "license": "CC BY 4.0"
+    },
+    {
+      "id": "istat",
+      "label": "Elenco dei Comuni e delle province",
+      "owner": "ISTAT",
+      "url": "https://situas.istat.it/web/#/territorio",
+      "license": "CC BY 4.0"
+    }
+  ]
+}

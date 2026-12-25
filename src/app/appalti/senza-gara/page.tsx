@@ -212,7 +212,7 @@ export default async function AppaltiSenzaGaraPage() {
         </p>
         <div className={base.prose}>
           <p>
-            In questi anni sono cambiate le regole. Dal 2020 la soglia sotto cui un ente può affidare un contratto direttamente è salita più
+            In questi anni sono cambiate le regole. Dal 2019 la soglia sotto cui un ente può affidare un contratto direttamente è cambiata più
             volte: oggi è di 140.000 euro per servizi e forniture e di 150.000 per i lavori. Un affidamento diretto sotto questa soglia è
             previsto dal Codice dei contratti.
           </p>

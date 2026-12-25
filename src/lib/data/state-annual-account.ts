@@ -4,7 +4,7 @@ import type {
   StateAdministrationSpending,
   StateSpendingSnapshot,
 } from "@/lib/bdap-payments";
-import { getStateAdministrationIdentity } from "@/lib/data/state-administration-identities";
+import { administrationCodeKey, getStateAdministrationIdentity } from "@/lib/data/state-administration-identities";
 
 /**
  * Annual State payments by administration and mission, summed from the chapters
@@ -132,7 +132,7 @@ export function stateSnapshotFromAccount(account: StateAnnualAccount): StateSpen
 }
 
 export function stateAdministrationFromAccount(account: StateAnnualAccount, code: string): StateAdministrationSpending | null {
-  const item = account.administrations.find((row) => row.code === code.trim());
+  const item = account.administrations.find((row) => row.code === administrationCodeKey(code));
   if (!item) return null;
   const totalPaid = item.paidCents / 100;
   return {

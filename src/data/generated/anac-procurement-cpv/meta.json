@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "dataset": "anac-procurement-cpv",
-  "sourceSpecSha256": "a4d375d63c984cd18f620a9ab26ed55316bcaec67f949d61ab628f963bc9a8be",
+  "sourceSpecSha256": "dbe6c7e5c769b5ee4516af7ca6535f03ef4fcdbe18bf4da0d51e6c55d1c11321",
   "sourceCounts": {
     "rawRows": 1475581,
     "primaryRows": 1453918,

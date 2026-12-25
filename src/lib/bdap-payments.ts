@@ -15,6 +15,7 @@ import {
   parseOpenBdapAmount,
 } from "@/lib/data/bdap-payment-contract";
 import {
+  administrationCodeKey,
   getStateAdministrationIdentity,
   type StateAdministrationIdentity,
 } from "@/lib/data/state-administration-identities";
@@ -1010,6 +1011,7 @@ export async function getStateAdministrationSpending(
   if (!requestedCode || requestedCode.length > 64) {
     throw new Error("Codice amministrazione OpenBDAP non valido");
   }
+  const requestedKey = administrationCodeKey(requestedCode);
 
   const administrationDataset = await resolveStatePaymentDataset(
     "missionAdministration",
@@ -1031,7 +1033,7 @@ export async function getStateAdministrationSpending(
   ]);
 
   const administrationRows = normalizeAdministrationRows(administrationRecords, administrationDataset).filter(
-    (row) => row.administrationCode === requestedCode,
+    (row) => administrationCodeKey(row.administrationCode) === requestedKey,
   );
   if (administrationRows.length === 0) {
     throw new StateAdministrationNotFoundError(
@@ -1043,7 +1045,7 @@ export async function getStateAdministrationSpending(
 
   const economicRows = economicRecordsResult.records
     ? normalizeEconomicRows(economicRecordsResult.records, economicDataset!).filter(
-        (row) => row.administrationCode === requestedCode,
+        (row) => administrationCodeKey(row.administrationCode) === requestedKey,
       )
     : [];
   const warnings = economicDataset && !economicRecordsResult.ok
@@ -1079,11 +1081,11 @@ export async function getStateAdministrationSpending(
   return {
     period: period(administrationDataset),
     administration: {
-      code: requestedCode,
+      code: requestedKey,
       name: administrationRows[0].administration,
       totalPaid: missionTotal,
       identity: getStateAdministrationIdentity(
-        requestedCode,
+        requestedKey,
         administrationRows[0].administration,
       ),
     },

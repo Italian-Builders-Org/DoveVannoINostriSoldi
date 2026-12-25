@@ -212,7 +212,7 @@ La revisione e il merge restano umani.
 | `comuni-riscossione` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_comuni_riscossione_receipt` |
 | `simulatori-spesa-alternativa` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_simulatori_spesa_alternativa_receipt` |
 | `appalti-senza-gara` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_appalti_senza_gara_receipt` |
-| `comuni-consumo-suolo` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_comuni_consumo_suolo_receipt` |
+| `comuni-consumo-suolo` | non dichiarato nello snapshot | non dichiarato | https://www.istat.it/statistica-sperimentale/aggiornamento-degli-indicatori-del-sistema-informativo-a-misura-di-comune/ | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_comuni_consumo_suolo_receipt` |
 
 ## Prossimo passo
 

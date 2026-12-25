@@ -1,5 +1,6 @@
 import { publicPageMetadata } from "@/lib/page-metadata";
 import { logSafeErrorMessage } from "@/lib/data/openbdap-response";
+import { resolveStateSpendingSnapshot } from "@/lib/data/resolve-state-spending";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -9,7 +10,6 @@ import {
   StateSpendingHistorySection,
 } from "@/components/state-spending-history-section";
 import {
-  getStateSpendingSnapshot,
   StatePaymentPeriodUnavailableError,
   type BdapDataset,
   type StateSpendingSnapshot,
@@ -19,7 +19,6 @@ import {
   STATE_CONSUNTIVO_YEAR,
 } from "@/lib/data/state-overview-period";
 import { compactEuro, integer } from "@/lib/format";
-import { loadStateSpendingFallback } from "@/lib/state-spending-snapshot-store";
 import { StateMissionsHistory } from "@/components/bilancio-stato/sections";
 import styles from "./stato.module.css";
 
@@ -128,7 +127,16 @@ function SpendingDashboard({
 
   return (
     <>
-      {fallbackAcquiredAt && (
+      {fallbackAcquiredAt === "stale" && (
+        <div className={`notice ${styles.fallbackNotice}`} role="status">
+          <strong>OpenBDAP non risponde in questo momento.</strong>
+          <p>
+            Mostriamo l&apos;ultima lettura riuscita di questa istanza, ancora entro il limite di
+            conservazione previsto. Un rilascio più recente comparirà appena OpenBDAP tornerà raggiungibile.
+          </p>
+        </div>
+      )}
+      {fallbackAcquiredAt && fallbackAcquiredAt !== "stale" && (
         <div className={`notice ${styles.fallbackNotice}`} role="status">
           <strong>OpenBDAP non risponde in questo momento.</strong>
           <p>
@@ -464,23 +472,23 @@ export default async function StateSpendingPage({ searchParams }: PageProps) {
   let fallbackAcquiredAt: string | null = null;
 
   try {
-    snapshot = await getStateSpendingSnapshot({
-      ...(selection.kind === "year" ? { year: selection.year } : {}),
-      signal: AbortSignal.timeout(PAGE_DATA_BUDGET_MS),
-    });
+    const resolved = await resolveStateSpendingSnapshot(
+      selection.kind === "year" ? { year: selection.year } : {},
+      { signal: AbortSignal.timeout(PAGE_DATA_BUDGET_MS) },
+    );
+    if (resolved) {
+      snapshot = resolved.snapshot;
+      if (resolved.serveMode === "verified-copy") {
+        fallbackAcquiredAt = resolved.verifiedCopyAsOf;
+      } else if (resolved.serveMode === "stale") {
+        fallbackAcquiredAt = "stale";
+      }
+    } else {
+      console.warn("stato: OpenBDAP non raggiungibile e nessuna copia verificata disponibile");
+    }
   } catch (error) {
-    // A period OpenBDAP never published stays absent; any other failure is an
-    // outage, logged for operators (readers get the explanation below, not a
-    // JSON parse message) and served from the receipt-pinned copy when one exists.
     if (!(error instanceof StatePaymentPeriodUnavailableError)) {
       console.warn("stato:", logSafeErrorMessage(error));
-      const fallback = await loadStateSpendingFallback(
-        selection.kind === "year" ? { year: selection.year } : {},
-      );
-      if (fallback) {
-        snapshot = fallback.snapshot;
-        fallbackAcquiredAt = fallback.acquiredAt;
-      }
     }
   }
 

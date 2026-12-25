@@ -49,6 +49,12 @@ const failedResponse: SearchResponse = { ok: false, rows: [], total: 0, limit: P
 const FAILURE_TTL_MS = 30_000;
 
 function loadDelibere(queryString: string): Promise<SearchResponse> {
+  // Relative fetch is invalid during SSR: defer the search to the browser so the
+  // first paint stays in Suspense instead of caching a fake outage server-side.
+  if (typeof window === "undefined") {
+    return new Promise(() => {});
+  }
+
   const cached = searchCache.get(queryString);
   if (cached && (cached.failedAt === undefined || Date.now() - cached.failedAt < FAILURE_TTL_MS)) {
     return cached.promise;

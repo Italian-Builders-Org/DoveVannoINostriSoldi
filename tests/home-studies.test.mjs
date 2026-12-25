@@ -13,6 +13,7 @@ test("every study in the home strip is in the /studi archive and has its preview
   assert.equal(new Set(HOME_STUDIES.map((study) => study.id)).size, HOME_STUDIES.length, "id duplicato");
   assert.equal(new Set(HOME_STUDIES.map((study) => study.href)).size, HOME_STUDIES.length, "studio duplicato");
   for (const study of HOME_STUDIES) {
+    assert.doesNotMatch(study.href, /^\/report\//, `${study.id}: link legacy /report sulla home`);
     const listed = archive.includes(`href: "${study.href}"`)
       || (study.href === "/studi/bilancio-stato-2025" && archive.includes("stateBudgetReport.slug"))
       || (/^\/studi\/\d{4}-\d{2}$/.test(study.href) && archive.includes("href: report.href"))

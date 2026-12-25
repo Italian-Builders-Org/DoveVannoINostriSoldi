@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logSafeErrorMessage } from "@/lib/data/openbdap-response";
-import {
-  getStateSpendingSnapshot,
-  StatePaymentPeriodUnavailableError,
-} from "@/lib/bdap-payments";
+import { StatePaymentPeriodUnavailableError } from "@/lib/bdap-payments";
+import { resolveStateSpendingSnapshot } from "@/lib/data/resolve-state-spending";
 import { parseReferencePeriod } from "@/lib/data/reference-period";
 import { ConcurrencyLimiter } from "@/lib/report/rate-limit";
 import { runWithRequestBudget } from "@/lib/search/request-budget";
@@ -45,12 +43,29 @@ export async function GET(request: NextRequest) {
     const outcome = await runWithRequestBudget(
       request.signal,
       STATE_SPENDING_REQUEST_TIMEOUT_MS,
-      (signal) => getStateSpendingSnapshot({ ...requestedPeriod.value, signal }),
+      async (signal) => {
+        if (requestedPeriod.value.month !== undefined) {
+          const { getStateSpendingSnapshot } = await import("@/lib/bdap-payments");
+          return {
+            snapshot: await getStateSpendingSnapshot({ ...requestedPeriod.value, signal }),
+            verifiedCopyAsOf: null as string | null,
+          };
+        }
+        const resolved = await resolveStateSpendingSnapshot(
+          requestedPeriod.value.year === undefined ? {} : { year: requestedPeriod.value.year },
+          { signal },
+        );
+        if (!resolved) throw new Error("OpenBDAP non risponde");
+        return {
+          snapshot: resolved.snapshot,
+          verifiedCopyAsOf: resolved.verifiedCopyAsOf,
+        };
+      },
     );
     if (outcome.timedOut) {
       return unavailable("La fonte OpenBDAP ha superato il tempo massimo.", 504, "10");
     }
-    const snapshot = outcome.value;
+    const { snapshot, verifiedCopyAsOf } = outcome.value;
 
     return NextResponse.json(
       {
@@ -62,6 +77,7 @@ export async function GET(request: NextRequest) {
           normalization: "DoveVannoINostriSoldi",
         },
         ...snapshot,
+        ...(verifiedCopyAsOf ? { verifiedCopyAsOf } : {}),
       },
       {
         headers: {

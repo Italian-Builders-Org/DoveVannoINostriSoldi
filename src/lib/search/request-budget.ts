@@ -30,6 +30,7 @@ export async function runWithRequestBudget<T>(
     timedOut: false,
     value,
   }));
+  void work.catch(() => {});
 
   try {
     return await Promise.race([work, deadline]);

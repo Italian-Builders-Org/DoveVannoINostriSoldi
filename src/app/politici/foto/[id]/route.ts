@@ -4,9 +4,9 @@ import { runWithRequestBudget } from "@/lib/search/request-budget";
 export const runtime = "nodejs";
 /** Let the CDN keep successful and negative portrait responses warm. */
 export const revalidate = 86_400;
-export const maxDuration = 8;
+export const maxDuration = 12;
 
-const REQUEST_TIMEOUT_MS = 6_000;
+const REQUEST_TIMEOUT_MS = 4_500;
 const MAX_IMAGE_BYTES = 2_000_000;
 const UPSTREAM_REVALIDATE_SECONDS = 86_400;
 

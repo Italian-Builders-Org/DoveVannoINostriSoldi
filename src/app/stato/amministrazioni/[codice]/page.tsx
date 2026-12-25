@@ -3,12 +3,12 @@ import { logSafeErrorMessage } from "@/lib/data/openbdap-response";
 import Link from "next/link";
 import { SpendingBarChart } from "@/components/charts/spending-bar-chart";
 import {
-  getStateAdministrationSpending,
   StateAdministrationNotFoundError,
   StatePaymentPeriodUnavailableError,
   type BdapDataset,
   type StateAdministrationSpending,
 } from "@/lib/bdap-payments";
+import { resolveStateAdministrationSpending } from "@/lib/data/resolve-state-spending";
 import { parseReferencePeriod } from "@/lib/data/reference-period";
 import { compactEuro, exactEuro, fromJanuaryTo, integer, longDate, percent } from "@/lib/format";
 import localStyles from "./amministrazione.module.css";
@@ -300,13 +300,21 @@ export default async function AdministrationPage({ params, searchParams }: PageP
   const period = parseReferencePeriod(query);
 
   let data: StateAdministrationSpending | null = null;
+  let staleFallback = false;
   let errorMessage = period.ok ? null : period.error;
   if (period.ok) {
     try {
-      data = await getStateAdministrationSpending(decodeURIComponent(codice), {
-        ...period.value,
-        signal: AbortSignal.timeout(10_000),
-      });
+      const resolved = await resolveStateAdministrationSpending(
+        decodeURIComponent(codice),
+        period.value,
+        { signal: AbortSignal.timeout(10_000) },
+      );
+      if (resolved) {
+        data = resolved.data;
+        staleFallback = resolved.serveMode === "stale";
+      } else {
+        errorMessage = OPENBDAP_UNAVAILABLE_MESSAGE;
+      }
     } catch (error) {
       // Not-found and missing-period errors are written for readers; any other
       // failure (maintenance HTML, parse or network error) stays in the log.
@@ -328,7 +336,19 @@ export default async function AdministrationPage({ params, searchParams }: PageP
       </nav>
 
       {data ? (
-        <AdministrationDashboard data={data} />
+        <>
+          {staleFallback ? (
+            <div className="notice" role="status">
+              <strong>OpenBDAP non risponde in questo momento.</strong>
+              <p>
+                Mostriamo l&apos;ultima lettura riuscita di questa istanza per questa amministrazione.
+                Non esiste ancora una copia verificata per il dettaglio amministrativo: dipende da un
+                nuovo acquisito live quando la fonte torna raggiungibile.
+              </p>
+            </div>
+          ) : null}
+          <AdministrationDashboard data={data} />
+        </>
       ) : (
         <div className={styles.errorState}>
           <h1 className={styles.title}>Spesa dell’amministrazione</h1>

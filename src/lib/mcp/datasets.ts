@@ -22,19 +22,44 @@ export async function stateSpendingForMcp(
     loadFallback?: StateSpendingFallbackLoader;
   } = {},
 ): Promise<VerifiedStateSpendingSnapshot> {
-  const { getStateSpendingSnapshot, StatePaymentPeriodUnavailableError } = await import("@/lib/bdap-payments");
-  const live = options.loadLive ?? getStateSpendingSnapshot;
+  const { StatePaymentPeriodUnavailableError } = await import("@/lib/bdap-payments");
+  if (period.month !== undefined) {
+    const { getStateSpendingSnapshot } = await import("@/lib/bdap-payments");
+    const live = options.loadLive ?? getStateSpendingSnapshot;
+    return live({ ...period, signal: options.signal });
+  }
+  const { resolveStateSpendingSnapshot } = await import("@/lib/data/resolve-state-spending");
+  if (options.loadLive || options.loadFallback) {
+    try {
+      return await (options.loadLive ?? (async (livePeriod) => {
+        const { getStateSpendingSnapshot } = await import("@/lib/bdap-payments");
+        return getStateSpendingSnapshot(livePeriod);
+      }))({ year: period.year, signal: options.signal });
+    } catch (error) {
+      if (options.signal?.aborted || error instanceof StatePaymentPeriodUnavailableError) throw error;
+      const fallback = await (options.loadFallback ?? (async (selection) => {
+        const { loadStateSpendingFallback } = await import("@/lib/state-spending-snapshot-store");
+        return loadStateSpendingFallback(selection);
+      }))(period.year === undefined ? {} : { year: period.year });
+      if (!fallback) throw error;
+      return { ...fallback.snapshot, verifiedCopyAsOf: fallback.acquiredAt };
+    }
+  }
   try {
-    return await live({ ...period, signal: options.signal });
-  } catch (error) {
-    // A stop or timeout is not an outage: the caller no longer wants an answer, copy or live.
-    if (options.signal?.aborted || error instanceof StatePaymentPeriodUnavailableError || period.month !== undefined) throw error;
-    const { loadStateSpendingFallback } = await import("@/lib/state-spending-snapshot-store");
-    const fallback = await (options.loadFallback ?? loadStateSpendingFallback)(
+    const resolved = await resolveStateSpendingSnapshot(
       period.year === undefined ? {} : { year: period.year },
+      { signal: options.signal },
     );
-    if (!fallback) throw error;
-    return { ...fallback.snapshot, verifiedCopyAsOf: fallback.acquiredAt };
+    if (!resolved) {
+      throw new Error("OpenBDAP non risponde e non è disponibile una copia verificata");
+    }
+    return {
+      ...resolved.snapshot,
+      ...(resolved.verifiedCopyAsOf ? { verifiedCopyAsOf: resolved.verifiedCopyAsOf } : {}),
+    };
+  } catch (error) {
+    if (options.signal?.aborted || error instanceof StatePaymentPeriodUnavailableError) throw error;
+    throw error;
   }
 }
 

@@ -86,4 +86,5 @@ __pycache__/
 /src/data/generated/comuni-dissesto.json
 /src/data/generated/comuni-riscossione.json
 /src/data/generated/appalti-senza-gara.json
+/src/data/generated/comuni-consumo-suolo.json
 /src/data/generated/simulatori-spesa-alternativa.json

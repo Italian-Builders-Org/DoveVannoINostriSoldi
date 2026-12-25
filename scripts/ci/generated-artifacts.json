@@ -2023,6 +2023,28 @@
       "trustModel": "Source-lock: the standalone --check requires input files not available in CI. The ETL test suite loads and validates the committed artifact directly."
     },
     {
+      "id": "rgs-state-payments-2025",
+      "owner": "RGS state payments 2025",
+      "files": [
+        "src/data/generated/rgs-state-payments-2025.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": "node scripts/etl/rgs_state_payments_annual.mjs --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [],
+      "nodeTests": [
+        "tests/state-annual-account.test.mjs"
+      ],
+      "generator": {
+        "command": "node scripts/etl/rgs_state_payments_annual.mjs --write",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "trustModel": "Rebuilt offline from the committed chapters of the 2025 account; the check fails unless every ministry matches rgs-ministries-2025 and the total matches the live payments series."
+    },
+    {
       "id": "rgs-ministries-2025",
       "owner": "RGS ministries account 2025",
       "files": [

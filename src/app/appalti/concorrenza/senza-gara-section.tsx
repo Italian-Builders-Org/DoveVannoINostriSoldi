@@ -300,8 +300,9 @@ export function AffidamentiSenzaGaraPanel({ rows }: { rows: Rows }) {
       <p className={base.note}>
         Fino al 2023 ANAC pubblica pochi affidamenti sotto i 40.000 euro, dal 2024 tutti: per confrontare gli anni la
         tabella parte da 40.000 euro. &quot;Oltre la soglia&quot; conta gli affidamenti diretti con un importo pari o
-        superiore alla soglia in vigore quel mese: da giugno 2019 a luglio 2020, per servizi e forniture, la soglia
-        europea, perché la legge 55/2019 ammetteva l&apos;affidamento diretto dopo una valutazione di preventivi.
+        superiore alla soglia in vigore quel mese: da giugno 2019 a settembre 2020, per servizi e forniture, la soglia
+        europea, perché la legge 55/2019 ammetteva l&apos;affidamento diretto dopo una valutazione di preventivi e il
+        primo testo del decreto-legge 76/2020 lo ammetteva fino allo stesso limite.
         &quot;Senza eccezione indicata&quot; toglie i casi in cui il record stesso indica un motivo: incarichi
         legali, settori con regole proprie, urgenze, rinnovi e adesioni a convenzioni, importo uguale alla soglia o
         oltre la soglia europea dei lavori. Il dato segnala dove verificare, non un&apos;irregolarità accertata.{" "}
@@ -469,7 +470,8 @@ export function AffidamentiSenzaGaraPanel({ rows }: { rows: Rows }) {
             dell&apos;accordo), gli affidamenti in house, le adesioni e i CIG cancellati.
           </li>
           <li>
-            Soglie dell&apos;affidamento diretto per servizi e forniture: 40.000 euro fino a giugno 2020, 75.000 fino a
+            Soglie dell&apos;affidamento diretto per servizi e forniture: 40.000 euro fino a maggio 2019, la soglia europea
+            (221.000 euro nel 2019, 214.000 nel 2020) fino a settembre 2020, 75.000 fino a
             maggio 2021, 139.000 fino a giugno 2023, 140.000 da luglio 2023. Lavori: 150.000 euro. Nei mesi di
             passaggio vale la soglia più alta. I settori speciali hanno regole proprie e non sono controllati.
           </li>

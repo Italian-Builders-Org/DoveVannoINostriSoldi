@@ -237,6 +237,7 @@ export const DATASET_SITE_LINKS: Readonly<Record<DatasetId, DatasetLinkResolver>
     { href: "/studi/manovra-2027-2029", title: "La manovra 2027-2029, tema per tema", description: "Sanità, pensioni, scuola, difesa, investimenti, debito e territori dal 2027 al 2029, misura per misura" },
     { href: "/manovra", title: "Manovra a confronto", description: "Confronto delle misure e delle missioni della Legge di Bilancio" },
   ],
+  opencivitas_funzioni: OPENCIVITAS_RESOLVER,
   opencivitas_polizia_2021: OPENCIVITAS_RESOLVER,
   opencivitas_sociale_asili_2021: OPENCIVITAS_RESOLVER,
   opencivitas_viabilita_2021: OPENCIVITAS_RESOLVER,

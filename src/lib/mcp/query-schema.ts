@@ -1,5 +1,5 @@
 import * as z from "zod/v4";
-import { ACTIVE_DATASET_IDS } from "@/lib/mcp/catalog";
+import { ACTIVE_DATASET_IDS, QUERYABLE_DATASET_IDS } from "@/lib/mcp/catalog";
 
 export const datasetQuerySchema = z.object({
   dataset: z.enum(ACTIVE_DATASET_IDS).describe("Identificativo restituito da list_datasets."),
@@ -73,7 +73,7 @@ export const datasetQuerySchema = z.object({
     .describe("Modalità di sesso per i dataset che la espongono: F, M oppure T (totale, che NON è la somma di F e M).")
     .optional(),
   sector: z.string().max(20)
-    .describe("Codice settore: una sezione ATECO per imprese, un settore istituzionale (per esempio S1 o S13_15) per ISTAT EPEA, oppure ESA S13/S1311/S1313/S1314 per Eurostat taxag.")
+    .describe("Codice settore: una sezione ATECO per imprese, un settore istituzionale (per esempio S1 o S13_15) per ISTAT EPEA, ESA S13/S1311/S1313/S1314 per Eurostat taxag, oppure la funzione comunale per opencivitas_funzioni (per esempio rifiuti).")
     .optional(),
   band: z.string().max(30)
     .describe("Codice fascia (produzione imprese) oppure ampiezza demografica (es. 2, INH_OTH_UN5000) per istat_poverta_soglia_assoluta.")
@@ -120,3 +120,9 @@ export const datasetQuerySchema = z.object({
     .describe("Cursore opaco restituito dalla pagina precedente, solo per dataset che dichiarano cursor.")
     .optional(),
 }).strict();
+
+/** MCP input: also accepts superseded ids, which the catalog and the assistant no longer see. */
+export const mcpDatasetQuerySchema = datasetQuerySchema.extend({
+  dataset: z.enum(QUERYABLE_DATASET_IDS)
+    .describe("Identificativo restituito da list_datasets. Gli id opencivitas_<funzione>_<anno> sono alias in dismissione di opencivitas_funzioni."),
+});

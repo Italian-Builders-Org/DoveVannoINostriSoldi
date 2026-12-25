@@ -2,7 +2,7 @@ import { McpServer, type McpRequestContext } from "@modelcontextprotocol/server"
 import * as z from "zod/v4";
 import { APP_VERSION } from "@/lib/app-version";
 import { datasetCatalog } from "@/lib/mcp/catalog";
-import { datasetQuerySchema as querySchema } from "@/lib/mcp/query-schema";
+import { mcpDatasetQuerySchema as querySchema } from "@/lib/mcp/query-schema";
 import { queryPublicDataset } from "@/lib/mcp/datasets";
 import {
   MOBILITA_ROMA_BUS_LIVE_UI_URI,

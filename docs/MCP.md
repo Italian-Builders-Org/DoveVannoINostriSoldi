@@ -183,3 +183,20 @@ Il Conto Annuale storico 2020 è interrogabile con `spesa_pa_dettaglio` e i codi
 La chiave `Codice amministrazione RGS` va associata ad `Anno`; una ricerca come
 `U:11799` filtra le celle, senza eseguire join o somme.
 [Perimetri e limiti](CONTO_ANNUALE.md).
+
+### Funzioni comunali OpenCivitas
+
+`opencivitas_funzioni` raccoglie i 24 rilasci per funzione (2018, 2019, 2021,
+2022). `year` e `sector` sono obbligatori: `sector` accetta `istruzione`,
+`polizia`, `viabilita`, `rifiuti`, `sociale-asili`, `amministrazione`. Serve
+anche `region` o `code`. Un valore assente o non ammesso produce un errore con
+l'elenco dei valori validi.
+
+Ogni coppia legge un solo snapshot e ne conserva famiglia (`family`), lock,
+esclusioni, provenance e caveat: nessuna risposta mescola annualità o funzioni.
+I servizi totali restano nei dataset `opencivitas_fabbisogni*`.
+
+Gli id precedenti `opencivitas_<funzione>_<anno>` sono alias in dismissione:
+`query_dataset` li accetta e risponde come prima, ma `list_datasets`,
+`/for-agents` e l'assistente non li mostrano. Le route HTTP
+`/api/spese/opencivitas-<anno>-<funzione>` non cambiano.

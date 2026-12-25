@@ -78,6 +78,35 @@ class AnacEntityProcurementPageTest(unittest.TestCase):
         ambiguous = next(item for item in profile["awards"] if item["awardId"] == "2")
         self.assertEqual(ambiguous["attribution"], "ambiguous")
 
+    def test_totals_stay_exact_beyond_the_default_decimal_precision(self) -> None:
+        # Amounts of a real entity: the exact total needs 29 digits, one more
+        # than Python keeps by default, and the page rejects a rounded one.
+        attributed, unattributed = "1878485272.188937333006", "119125631.6736000000000000004"
+        total = MODULE.exact_sum([attributed, unattributed])
+        self.assertEqual(MODULE.decimal_text(total), "1997610903.8625373330060000004")
+
+    def test_validator_rejects_a_total_rounded_to_the_default_precision(self) -> None:
+        profile = self.profile()
+        single = next(item for item in profile["awards"] if item["attribution"] == "single-operator")
+        other = next(item for item in profile["awards"] if item["attribution"] == "multipart")
+        single["amount"], single["amountStatus"] = "1878485272.188937333006", "positive-subcent"
+        for award in profile["awards"]:
+            if award is not single and award is not other:
+                award["amount"], award["amountStatus"] = None, "missing"
+        other["amount"], other["amountStatus"] = "119125631.6736000000000000004", "positive-subcent"
+        operator = next(item for item in profile["operators"] if item["ref"] == single["operatorRefs"][0])
+        operator["attributedValue"] = single["amount"]
+        profile["summary"].update({
+            "positiveAwardCount": 2,
+            "attributedAwardValue": single["amount"],
+            "unattributedAwardValue": other["amount"],
+            "awardValue": "1997610903.8625373330060000004",
+        })
+        MODULE.validate_record(profile, "exact")
+        profile["summary"]["awardValue"] = "1997610903.862537333006"
+        with self.assertRaises(MODULE.ContractError):
+            MODULE.validate_record(profile, "rounded")
+
     def test_no_awardee_is_separate_unstable_class(self) -> None:
         profile = self.profile("11111111115", "synth-two")
         self.assertEqual(profile["summary"]["awardsWithStableAwardees"], 0)

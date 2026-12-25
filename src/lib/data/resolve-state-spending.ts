@@ -8,6 +8,7 @@ import {
   type StateAdministrationSpending,
   type StateSpendingSnapshot,
 } from "@/lib/bdap-payments";
+import { administrationCodeKey } from "@/lib/data/state-administration-identities";
 import { getSourcePolicy } from "@/lib/data/source-policy";
 import { loadStateAdministrationFallback, loadStateSpendingFallback } from "@/lib/state-spending-snapshot-store";
 
@@ -89,7 +90,7 @@ export async function resolveStateAdministrationSpending(
   period: Period,
   options: ReadOptions = {},
 ): Promise<ResolvedStateAdministrationSpending> {
-  const key = viewKey(administrationCode, period.year, period.month);
+  const key = viewKey(administrationCodeKey(administrationCode), period.year, period.month);
   try {
     const data = await getStateAdministrationSpending(administrationCode, { ...period, signal: readSignal(options) });
     lastAdministrations.remember(key, data);

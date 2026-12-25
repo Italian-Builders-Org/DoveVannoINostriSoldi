@@ -57,6 +57,16 @@ test("each ministry answers with its own missions; unknown codes and other perio
   }
 });
 
+test("a code written with a leading zero opens the same ministry", async () => {
+  for (const [written, code] of [["09", "9"], ["02", "2"], [" 012", "12"]]) {
+    const { data } = await resolveStateAdministrationSpending(written, { year: 2025 });
+    assert.deepEqual(data, (await resolveStateAdministrationSpending(code, { year: 2025 })).data);
+  }
+  for (const written of ["0", "00", "099", "9 0", ""]) {
+    await assert.rejects(resolveStateAdministrationSpending(written, { year: 2025 }), undefined, written);
+  }
+});
+
 test("the assistant gets the same account, dated and with its limits", async () => {
   const state = await queryPublicDataset({ dataset: "openbdap_spesa_stato", year: 2025 });
   const ministry = await queryPublicDataset({ dataset: "openbdap_amministrazione", code: "12", year: 2025 });

@@ -4,7 +4,13 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import type { StateSpendingSnapshot } from "@/lib/bdap-payments";
+import annualAccountJson from "@/data/generated/rgs-state-payments-2025.json";
+import type { StateAdministrationSpending, StateSpendingSnapshot } from "@/lib/bdap-payments";
+import {
+  assertStateAnnualAccount,
+  stateAdministrationFromAccount,
+  stateSnapshotFromAccount,
+} from "@/lib/data/state-annual-account";
 import {
   assertStateSpendingSnapshotArtifact,
   stateSnapshotViewKey,
@@ -16,8 +22,7 @@ import { database, databaseConnectionUrl } from "@/lib/snapshot-database";
  * Fallback for /stato while OpenBDAP is down. Same receipt-pinned pattern as
  * the other snapshots: only the receipt is versioned, the payload lives in
  * dvns_snapshots and is accepted only when bytes and SHA-256 match. Without a
- * receipt (no verified acquisition yet) the fallback is simply absent and the
- * page keeps its outage message.
+ * receipt (no verified acquisition yet) the annual account answers instead.
  */
 type Receipt = { codeSha: string; sourceSha256: string; sourceBytes: number };
 
@@ -104,9 +109,26 @@ async function resolveArtifact(): Promise<StateSpendingSnapshotArtifact | null> 
 
 let cached: StateSpendingSnapshotArtifact | undefined;
 
+const annualAccount = assertStateAnnualAccount(annualAccountJson);
+
+/** The account covers its own year and, declared as such, a request without a period. */
+const accountCovers = ({ year }: { year?: number }) => year === undefined || year === annualAccount.year;
+
 /** Verified view for the selection, or null. A miss is not cached: the next request tries again. */
 export async function loadStateSpendingFallback(selection: { year?: number }): Promise<StateSpendingFallback | null> {
   cached ??= (await resolveArtifact()) ?? undefined;
   const snapshot = cached?.views[stateSnapshotViewKey(selection)];
-  return cached && snapshot ? { snapshot, acquiredAt: cached.acquiredAt } : null;
+  if (cached && snapshot) return { snapshot, acquiredAt: cached.acquiredAt };
+  return accountCovers(selection)
+    ? { snapshot: stateSnapshotFromAccount(annualAccount), acquiredAt: annualAccount.source.acquiredAt }
+    : null;
+}
+
+/** Missions of one administration from the annual account, or null when it does not cover the request. */
+export function loadStateAdministrationFallback(
+  administrationCode: string,
+  selection: { year?: number },
+): { data: StateAdministrationSpending; acquiredAt: string } | null {
+  const data = accountCovers(selection) ? stateAdministrationFromAccount(annualAccount, administrationCode) : null;
+  return data && { data, acquiredAt: annualAccount.source.acquiredAt };
 }

@@ -527,6 +527,8 @@ export default async function EntityProcurementPage({ params, searchParams, snap
   ]);
   const heading = municipality?.name ?? normalizedCode;
   if (state.status !== "available") {
+    // ISR for /snapshot-pages must not persist a 500 or an empty shell when the
+    // ANAC artifact is missing or invalid: throwing keeps the previous good page.
     if (snapshotCache && state.status === "unavailable") throw new Error(`ANAC snapshot unavailable: ${state.reason}`);
     return (
       <main className={"shell page " + styles.page}>

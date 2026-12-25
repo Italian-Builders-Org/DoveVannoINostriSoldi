@@ -525,8 +525,9 @@ export async function queryPublicDataset(
     case "openbdap_amministrazione": {
       const code = requireText(query.code, "code");
       const period = referencePeriod(query);
-      const { getStateAdministrationSpending } = await import("@/lib/bdap-payments");
-      return jsonSafe(await getStateAdministrationSpending(code, { ...period, signal: options.signal }));
+      const { resolveStateAdministrationSpending } = await import("@/lib/data/resolve-state-spending");
+      const { data, verifiedCopyAsOf } = await resolveStateAdministrationSpending(code, period, { signal: options.signal });
+      return jsonSafe(verifiedCopyAsOf ? { ...data, verifiedCopyAsOf } : data);
     }
     case "openbdap_opere_pubbliche": {
       const cup = requireText(query.cup, "cup");

@@ -18,5 +18,5 @@ test("app and component pages use integer() instead of bare toLocaleString", asy
   assert.doesNotMatch(ministeri, /\.toLocaleString\("it-IT"\)/);
   assert.match(ministeri, /integer\(coverage\.rowsReconciled\)/);
   assert.doesNotMatch(stato, /function compactEuro\(/);
-  assert.match(stato, /import \{ compactEuro, integer \} from "@\/lib\/format"/);
+  assert.match(stato, /import \{ compactEuro, integer(?:, \w+)* \} from "@\/lib\/format"/);
 });

@@ -21,6 +21,14 @@ export type HomeStudy = Readonly<{
 
 export const HOME_STUDIES: readonly HomeStudy[] = [
   {
+    id: "societa-partecipate",
+    href: "/studi/societa-partecipate",
+    kind: "Studio",
+    topic: "Società pubbliche",
+    title: "Società pubbliche: chi compra consulenze, chi perde e chi ha più cause",
+    preview: { source: "live", target: { kind: "element", selector: "main figure" } },
+  },
+  {
     id: "corte-dei-conti-bilanci-locali",
     href: "/studi/corte-dei-conti-bilanci-locali",
     kind: "Studio",

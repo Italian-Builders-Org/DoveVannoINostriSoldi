@@ -243,6 +243,16 @@ export default function StudiesPage() {
           cta: "Leggi lo studio",
         },
         {
+          id: "appalti-senza-gara",
+          kind: "Studio",
+          topic: "Appalti",
+          title: "Appalti senza gara: dove sono e chi li affida",
+          href: "/appalti/senza-gara",
+          summary:
+            "Affidamenti diretti e procedure negoziate senza bando da 40.000 euro in su, dal 2019 al 2025: confronto tra Regioni, province e tipi di ente, ricerca per ente e controllo dei 19.125 affidamenti sopra soglia senza un'eccezione indicata.",
+          cta: "Leggi lo studio",
+        },
+        {
           id: "societa-partecipate",
           kind: "Studio",
           topic: "Società pubbliche",

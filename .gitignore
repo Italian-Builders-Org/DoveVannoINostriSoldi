@@ -85,4 +85,5 @@ __pycache__/
 /src/data/generated/rapporti-mobilita.json
 /src/data/generated/comuni-dissesto.json
 /src/data/generated/comuni-riscossione.json
+/src/data/generated/appalti-senza-gara.json
 /src/data/generated/simulatori-spesa-alternativa.json

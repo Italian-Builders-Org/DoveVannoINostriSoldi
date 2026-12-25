@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import {
@@ -303,7 +304,8 @@ export function AffidamentiSenzaGaraPanel({ rows }: { rows: Rows }) {
         europea, perché la legge 55/2019 ammetteva l&apos;affidamento diretto dopo una valutazione di preventivi.
         &quot;Senza eccezione indicata&quot; toglie i casi in cui il record stesso indica un motivo: incarichi
         legali, settori con regole proprie, urgenze, rinnovi e adesioni a convenzioni, importo uguale alla soglia o
-        oltre la soglia europea dei lavori. Il dato segnala dove verificare, non un&apos;irregolarità accertata.
+        oltre la soglia europea dei lavori. Il dato segnala dove verificare, non un&apos;irregolarità accertata.{" "}
+        <Link href="/appalti/senza-gara" prefetch={false}>Dove sono questi contratti e che cosa c&apos;è scritto nel record</Link>.
       </p>
 
       <h3 className={styles.subTitle}>Importi appena sotto la soglia</h3>

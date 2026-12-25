@@ -100,7 +100,7 @@ test("every card has a source and a share image and message within the limits", 
 test("a page with its own preview shows it on every network, not the default logo", async () => {
   for (const [file, image] of [
     ["comuni/mappa", "mappa-dei-comuni"], ["comuni/dissesto", "comuni-dissesto"], ["politici", "mappa-politica"],
-    ["comuni/riscossione", "comuni-riscossione"], ["simulatori/come-si-potevano-spendere", "simulatore-spesa"],
+    ["comuni/riscossione", "comuni-riscossione"], ["appalti/senza-gara", "appalti-senza-gara"], ["simulatori/come-si-potevano-spendere", "simulatore-spesa"],
   ]) {
     const source = await readFile(new URL(`../src/app/${file}/page.tsx`, import.meta.url), "utf8");
     assert.ok(source.includes(`image: "/og/${image}.jpg"`), file);

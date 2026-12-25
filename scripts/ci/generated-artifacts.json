@@ -74,6 +74,10 @@
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
     {
+      "path": "src/data/generated/appalti-senza-gara.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
       "path": "src/data/generated/simulatori-spesa-alternativa.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
@@ -4587,6 +4591,33 @@
       "refreshWorkflow": null,
       "sourceSpec": null,
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Catalogo versionato in data/simulatori/spesa-alternativa: ogni costo è ricalcolato dai due importi ufficiali da cui deriva e, con --verify-sources, ogni importo è cercato nella pagina dichiarata del documento. Reader fail-closed.",
+      "publication": null
+    },
+    {
+      "id": "appalti-senza-gara",
+      "owner": "Studio sugli appalti senza gara per territorio ed ente (/appalti/senza-gara): CIG e Aggiudicatari ANAC 2019-2025, sede e tipo di ente da IndicePA",
+      "files": [
+        "src/data/generated/appalti-senza-gara.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_appalti_senza_gara_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_anac_senza_gara_territori.py",
+        "tests/etl/test_appalti_senza_gara_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/appalti-senza-gara.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/anac_senza_gara_territori.py --db anac.db --ipa enti.xlsx --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/appalti-senza-gara.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Archivi CIG con gli stessi SHA-256 di anac-cig-2007-2025.source.json, IndicePA e Aggiudicatari con SHA-256 nel source spec; 19.125 casi sopra soglia attesi, uguali a quelli di /appalti/concorrenza; tipi di ente, Regioni, province, codici e classi riconciliati con i totali; reader fail-closed che ricalcola le somme.",
       "publication": null
     }
   ]

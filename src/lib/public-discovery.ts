@@ -35,6 +35,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/comuni",
   "/comuni/dissesto",
   "/comuni/riscossione",
+  "/comuni/consumo-suolo",
   "/comuni/mappa",
   "/comuni/pagamenti",
   "/dvns-index",

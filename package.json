@@ -49,6 +49,7 @@
     "test:browser:comuni-mappa": "node scripts/browser/comuni-mappa.mjs",
     "test:browser:comuni-dissesto": "node scripts/browser/comuni-dissesto.mjs",
     "test:browser:comuni-riscossione": "node scripts/browser/comuni-riscossione.mjs",
+    "test:browser:comuni-consumo-suolo": "node scripts/browser/comuni-consumo-suolo.mjs",
     "test:browser:appalti-senza-gara": "node scripts/browser/appalti-senza-gara.mjs",
     "test:browser:assistant-free": "node scripts/browser/assistant-free.mjs",
     "test:browser:assistant": "node scripts/browser/assistant-chat.mjs",

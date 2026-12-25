@@ -163,6 +163,16 @@ export default function StudiesPage() {
           cta: "Leggi lo studio",
         },
         {
+          id: "comuni-consumo-suolo",
+          kind: "Studio",
+          topic: "Territorio",
+          title: "Consumo di suolo: dove si costruisce mentre gli abitanti calano",
+          href: "/comuni/consumo-suolo",
+          summary:
+            "Suolo consumato, popolazione e permessi di costruire messi a confronto Comune per Comune dal 2015 al 2023, con i dati ISPRA, ISTAT e dei rendiconti: Regioni, grandezza dei Comuni e ricerca.",
+          cta: "Leggi lo studio",
+        },
+        {
           id: "corte-dei-conti-bilanci-locali",
           kind: "Studio",
           topic: "Controlli sui bilanci",

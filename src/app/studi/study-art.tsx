@@ -122,6 +122,8 @@ function Grid({ cols, rows, marked, cell = 8 }: { cols: number; rows: number; ma
 const ART: Record<string, () => ReactNode> = {
   // Quota di appalti senza bando, 2019, 2022 e 2025.
   "appalti-senza-gara": () => <Tracks parts={[0.6, 0.75, 0.72]} />,
+  // Quota di Comuni con abitanti in calo e suolo consumato in aumento: Puglia, Italia, Trentino-Alto Adige.
+  "comuni-consumo-suolo": () => <Tracks parts={[0.918, 0.665, 0.301]} />,
   // Quota incassata entro l'anno nel 2025: IMU, TARI, multe.
   "comuni-riscossione": () => <Tracks parts={[0.87, 0.615, 0.49]} />,
   // Corte dei conti: delibere primarie per anno, PRSE / PRSP / PRSS.

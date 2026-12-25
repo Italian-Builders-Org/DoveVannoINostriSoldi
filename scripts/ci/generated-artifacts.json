@@ -78,6 +78,10 @@
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
     {
+      "path": "src/data/generated/comuni-consumo-suolo.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
       "path": "src/data/generated/simulatori-spesa-alternativa.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
@@ -4618,6 +4622,33 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/appalti-senza-gara.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Archivi CIG con gli stessi SHA-256 di anac-cig-2007-2025.source.json, IndicePA e Aggiudicatari con SHA-256 nel source spec; 19.125 casi sopra soglia attesi, uguali a quelli di /appalti/concorrenza; tipi di ente, Regioni, province, codici e classi riconciliati con i totali; reader fail-closed che ricalcola le somme.",
+      "publication": null
+    },
+    {
+      "id": "comuni-consumo-suolo",
+      "owner": "Studio sul consumo di suolo nei Comuni (/comuni/consumo-suolo): quote ISPRA e popolazione da ISTAT 2015-2024, permessi di costruire dai rendiconti 2023-2025 di OpenBDAP",
+      "files": [
+        "src/data/generated/comuni-consumo-suolo.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_comuni_consumo_suolo_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_comuni_consumo_suolo.py",
+        "tests/etl/test_comuni_consumo_suolo_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/comuni-consumo-suolo.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/comuni_consumo_suolo.py --fetch --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/comuni-consumo-suolo.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Tavole ISTAT e rendiconti con SHA-256 nel source spec; le quote ricostruite dai Comuni devono coincidere entro 0,02 punti con quelle che ISTAT pubblica per l'Italia e per ogni Regione, anno per anno; fusioni e cambi di confini elencati a mano; reader fail-closed che ricalcola gruppi e somme.",
       "publication": null
     }
   ]

@@ -133,6 +133,8 @@ try {
         const links = await page.$$eval("[data-home-updates] a", (els) => els.map((el) => el.getAttribute("href")));
         assert.equal(links.length, 3, "tre novità");
         assert.ok(links.includes(STUDY), "manca lo studio tra le novità");
+        await page.$eval("[data-home-updates]", (el) => el.scrollIntoView());
+        await page.waitForFunction(() => [...document.querySelectorAll("[data-home-updates] img")].every((img) => img.complete && img.naturalWidth > 0));
         const box = await page.$("[data-home-updates]");
         await box.screenshot({ path: `${screenshots}/novita-${width}.png` });
       },

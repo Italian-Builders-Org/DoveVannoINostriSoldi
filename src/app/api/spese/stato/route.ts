@@ -13,6 +13,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 15;
 
 const STATE_SPENDING_REQUEST_TIMEOUT_MS = 10_000;
+// Shorter than the request budget, so a slow source leaves time to read the verified copy.
+const STATE_SPENDING_SOURCE_BUDGET_MS = 8_000;
 const stateSpendingConcurrency = new ConcurrencyLimiter(3);
 
 function unavailable(message: string, status: number, retryAfter: string): Response {
@@ -43,29 +45,12 @@ export async function GET(request: NextRequest) {
     const outcome = await runWithRequestBudget(
       request.signal,
       STATE_SPENDING_REQUEST_TIMEOUT_MS,
-      async (signal) => {
-        if (requestedPeriod.value.month !== undefined) {
-          const { getStateSpendingSnapshot } = await import("@/lib/bdap-payments");
-          return {
-            snapshot: await getStateSpendingSnapshot({ ...requestedPeriod.value, signal }),
-            verifiedCopyAsOf: null as string | null,
-          };
-        }
-        const resolved = await resolveStateSpendingSnapshot(
-          requestedPeriod.value.year === undefined ? {} : { year: requestedPeriod.value.year },
-          { signal },
-        );
-        if (!resolved) throw new Error("OpenBDAP non risponde");
-        return {
-          snapshot: resolved.snapshot,
-          verifiedCopyAsOf: resolved.verifiedCopyAsOf,
-        };
-      },
+      (signal) => resolveStateSpendingSnapshot(requestedPeriod.value, { signal, budgetMs: STATE_SPENDING_SOURCE_BUDGET_MS }),
     );
     if (outcome.timedOut) {
       return unavailable("La fonte OpenBDAP ha superato il tempo massimo.", 504, "10");
     }
-    const { snapshot, verifiedCopyAsOf } = outcome.value;
+    const { snapshot, serveMode, verifiedCopyAsOf } = outcome.value;
 
     return NextResponse.json(
       {
@@ -77,11 +62,15 @@ export async function GET(request: NextRequest) {
           normalization: "DoveVannoINostriSoldi",
         },
         ...snapshot,
+        // Same field as the MCP dataset. A previous live read is dated by its own observedAt.
         ...(verifiedCopyAsOf ? { verifiedCopyAsOf } : {}),
       },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=21600",
+          // An answer served during an outage must not outlive it on the CDN.
+          "Cache-Control": serveMode === "live"
+            ? "public, s-maxage=3600, stale-while-revalidate=21600"
+            : "public, s-maxage=300",
         },
       },
     );

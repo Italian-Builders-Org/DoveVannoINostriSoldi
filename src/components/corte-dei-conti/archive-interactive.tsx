@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, use, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, use, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import {
@@ -49,12 +49,6 @@ const failedResponse: SearchResponse = { ok: false, rows: [], total: 0, limit: P
 const FAILURE_TTL_MS = 30_000;
 
 function loadDelibere(queryString: string): Promise<SearchResponse> {
-  // Relative fetch is invalid during SSR: defer the search to the browser so the
-  // first paint stays in Suspense instead of caching a fake outage server-side.
-  if (typeof window === "undefined") {
-    return new Promise(() => {});
-  }
-
   const cached = searchCache.get(queryString);
   if (cached && (cached.failedAt === undefined || Date.now() - cached.failedAt < FAILURE_TTL_MS)) {
     return cached.promise;
@@ -79,6 +73,9 @@ function loadDelibere(queryString: string): Promise<SearchResponse> {
   searchCache.set(queryString, entry);
   return entry.promise;
 }
+
+const subscribeNever = () => () => {};
+const loading = <p className={styles.summaryLine}>Caricamento…</p>;
 
 function DelibereResults({
   queryString,
@@ -131,6 +128,8 @@ export function CorteDeiContiArchiveInteractive({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  // La ricerca usa un URL relativo, che sul server fallisce sempre: parte solo nel browser.
+  const inBrowser = useSyncExternalStore(subscribeNever, () => true, () => false);
   // L'URL è l'unica fonte dei filtri: una ricerca si può condividere o ricaricare.
   const activeEnteKey = searchParams.get("ente") ?? "";
   const urlQ = searchParams.get("q") ?? "";
@@ -348,13 +347,15 @@ export function CorteDeiContiArchiveInteractive({
         </label>
       </div>
 
-      <Suspense fallback={<p className={styles.summaryLine}>Caricamento…</p>} key={queryString}>
-        <DelibereResults
-          queryString={queryString}
-          enteKey={activeEnteKey}
-          onPage={(next) => updateUrl({ offset: next > 0 ? String(next) : null }, true)}
-        />
-      </Suspense>
+      {inBrowser ? (
+        <Suspense fallback={loading} key={queryString}>
+          <DelibereResults
+            queryString={queryString}
+            enteKey={activeEnteKey}
+            onPage={(next) => updateUrl({ offset: next > 0 ? String(next) : null }, true)}
+          />
+        </Suspense>
+      ) : loading}
     </section>
   );
 }

@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const revalidate = 86_400;
 export const maxDuration = 12;
 
-const REQUEST_TIMEOUT_MS = 4_500;
+const REQUEST_TIMEOUT_MS = 6_000;
 const MAX_IMAGE_BYTES = 2_000_000;
 const UPSTREAM_REVALIDATE_SECONDS = 86_400;
 

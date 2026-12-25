@@ -45,6 +45,7 @@ POPULATION = {
     "003004": {2015: 300, 2023: 250, 2024: 250}, "111001": {2015: 2000, 2023: 2100, 2024: 2100}, "063001": {2015: None, 2023: 500, 2024: 500},
 }
 PERMITS = {2023: {"003001": 8900.0, "003002": 0.0}, 2024: {"003001": 17800.0, "003002": 11900.0}, 2025: {"003009": 4000.0}}
+DELIVERED = {2023: {"003001", "003002", "118001"}, 2024: {"003001", "003002"}, 2025: {"003001", "003002", "003009"}}
 SPEC = {
     "version": "test", "observedAt": "2026-12-25", "expectedComuni": 5, "soilYears": YEARS, "change": [2015, 2023],
     "mergers": {"003003": "003009", "003004": "003009"}, "boundaryChanges": ["063001"], "catalogUrl": "https://www.istat.it/",
@@ -64,7 +65,7 @@ def official():
 
 def sample(**changes):
     inputs = {"spec": SPEC, "old": GEO_2024, "new": GEO_2026, "soil": SOIL, "official": official(), "population": POPULATION,
-              "permits": PERMITS, **changes}
+              "permits": PERMITS, "delivered": DELIVERED, **changes}
     return module.compose(**copy.deepcopy(inputs))
 
 
@@ -108,6 +109,14 @@ class StudyRules(unittest.TestCase):
         # Mean of the published years: Alfa 13,350, Beta 5,950, Gamma Delta 4,000.
         self.assertEqual(data["national"]["permessi"], {"comuni": 3, "euro": 23300, "abitanti": 890 + 5950 + 400})
 
+    def test_the_effect_of_counting_a_missing_line_as_zero_is_published(self):
+        # Alfa delivered 2025 without the line: 26,700 euro over three years instead of two.
+        # Epsilon delivered once and never had the line, Zeta never delivered.
+        checks = sample()["permitsIfZero"]
+        self.assertEqual(checks["neverDelivered"], 1)
+        self.assertEqual(checks["calaAumenta"], {"comuni": 1, "euro": 8900, "abitanti": 890})
+        self.assertEqual(checks["cresceAumenta"], {"comuni": 1, "euro": 4000, "abitanti": 400})
+
     def test_drift_from_the_official_figures_stops_the_build(self):
         wrong = official()
         wrong["regions"]["03"][9] += 0.05
@@ -124,8 +133,8 @@ class StudyRules(unittest.TestCase):
             cells[0], cells[1], cells[11], cells[13], cells[15], cells[17], cells[19], cells[21] = "2025", "ELCOMU", "3", code, title, kind, category, amount
             return ";".join(cells)
         text = "\n".join([";".join(rendiconti.EXPECTED_HEADER), line("04", "0500", "01", "100.5"), line("04", "0500", "04", "7"),
-                          line("03", "0500", "01", "9"), line("04", "0500", "01", "0", "002")])
-        self.assertEqual(module.read_permits(io.StringIO(text), 2025), {"003001": 100.5, "003002": 0.0})
+                          line("03", "0500", "01", "9"), line("04", "0500", "01", "0", "002"), line("01", "0101", "06", "5", "003")])
+        self.assertEqual(module.read_permits(io.StringIO(text), 2025), ({"003001": 100.5, "003002": 0.0}, {"003001", "003002", "003003"}))
 
     def test_fixture_of_the_page_is_the_output_of_the_etl(self):
         payload = json.dumps(sample(), ensure_ascii=False, indent=1) + "\n"

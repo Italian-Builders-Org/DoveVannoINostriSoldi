@@ -32,6 +32,8 @@ export type Comune = {
   gruppo: Gruppo;
 };
 
+export type Permessi = Blocco["permessi"];
+
 export type ConsumoSuolo = {
   version: string;
   observedAt: string;
@@ -40,6 +42,8 @@ export type ConsumoSuolo = {
   permitYears: number[];
   national: Blocco;
   annual: Array<{ year: number; ettari: number }>;
+  /** The two means of the study if a delivered rendiconto without the item meant zero euro. */
+  permitsIfZero: { neverDelivered: number; calaAumenta: Permessi; cresceAumenta: Permessi };
   groups: Array<Blocco & { id: Gruppo; name: string }>;
   byRegion: Array<Blocco & { code: string; name: string }>;
   byBand: Array<Blocco & { name: string }>;
@@ -84,14 +88,18 @@ function text(value: unknown, label: string): string {
   return value;
 }
 
+function permessi(value: unknown, label: string): Permessi {
+  const row = record(value, `${label}.permessi`);
+  return { comuni: count(row.comuni, label), euro: count(row.euro, label), abitanti: count(row.abitanti, label) };
+}
+
 function blocco(value: unknown, label: string): Blocco {
   const row = record(value, label);
-  const permessi = record(row.permessi, `${label}.permessi`);
   return {
     comuni: count(row.comuni, label), ettari: number(row.ettari, label), ettariConsumati: number(row.ettariConsumati, label),
     ettariAggiunti: number(row.ettariAggiunti, label, -Infinity), abitantiInizio: count(row.abitantiInizio, label),
     abitantiFine: count(row.abitantiFine, label), abitanti: count(row.abitanti, label),
-    permessi: { comuni: count(permessi.comuni, label), euro: count(permessi.euro, label), abitanti: count(permessi.abitanti, label) },
+    permessi: permessi(row.permessi, label),
     calaAumenta: count(row.calaAumenta, label), confrontabili: count(row.confrontabili, label),
   };
 }
@@ -102,7 +110,7 @@ export const media = (values: ReadonlyArray<number | null>): number | null => {
 };
 
 export const quotaSuolo = (block: Blocco): number => (block.ettariConsumati / block.ettari) * 100;
-export const euroPerAbitante = (block: Blocco): number | null => (block.permessi.abitanti === 0 ? null : block.permessi.euro / block.permessi.abitanti);
+export const euroPerAbitante = (block: Pick<Blocco, "permessi">): number | null => (block.permessi.abitanti === 0 ? null : block.permessi.euro / block.permessi.abitanti);
 /** Share of Comuni where residents fall and consumed soil rises, among those with comparable borders. */
 export const quotaCalaAumenta = (block: Blocco): number | null => (block.confrontabili === 0 ? null : (block.calaAumenta / block.confrontabili) * 100);
 
@@ -157,6 +165,15 @@ export function assertConsumoSuolo(payload: unknown): ConsumoSuolo {
     return { id: GRUPPI[i], name: text(row.name, "groups.name"), ...block };
   });
   if (groups.length !== GRUPPI.length) fail("gruppi incompleti");
+  const zero = record(root.permitsIfZero, "permitsIfZero");
+  const ifZero = (id: "calaAumenta" | "cresceAumenta") => {
+    const value = permessi(zero[id], `permitsIfZero.${id}`);
+    const base = groups[GRUPPI.indexOf(id)].permessi;
+    // A zero can only add Comuni and lower the yearly means.
+    if (value.comuni < base.comuni || value.abitanti < base.abitanti || value.euro > base.euro + 1) fail(`permitsIfZero.${id}: valori incoerenti`);
+    return value;
+  };
+  const permitsIfZero = { neverDelivered: count(zero.neverDelivered, "permitsIfZero"), calaAumenta: ifZero("calaAumenta"), cresceAumenta: ifZero("cresceAumenta") };
   const byRegion = list(root.byRegion, "byRegion").map((item) => {
     const row = record(item, "byRegion");
     const code = text(row.code, "byRegion.code");
@@ -177,7 +194,7 @@ export function assertConsumoSuolo(payload: unknown): ConsumoSuolo {
 
   return {
     version: text(root.version, "version"), observedAt: text(root.observedAt, "observedAt"), soilYears, change: [start, end], permitYears,
-    national, annual, groups, byRegion, byBand, comuni,
+    national, annual, groups, permitsIfZero, byRegion, byBand, comuni,
     sources: list(root.sources, "sources").map((item) => {
       const row = record(item, "sources");
       const url = text(row.url, "sources.url");
@@ -197,7 +214,8 @@ export function righeElenco(data: ConsumoSuolo): RigaElenco[] {
       row.istat, row.name, row.regionCode, row.abitanti2024,
       row.abitanti2015 === null ? null : Number(((row.abitanti2023 / row.abitanti2015 - 1) * 100).toFixed(6)),
       Number(row.quote[row.quote.length - 1].toFixed(6)),
-      Number(((row.ettari * (row.quote[last] - row.quote[first])) / 100).toFixed(1)),
+      // "+ 0" turns the -0 of a tiny decrease into 0: the table would read "-0,0".
+      Number(((row.ettari * (row.quote[last] - row.quote[first])) / 100).toFixed(1)) + 0,
       euro === null ? null : Number((euro / row.abitanti2024).toFixed(1)),
       row.gruppo,
     ];

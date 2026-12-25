@@ -166,6 +166,19 @@
    "confrontabili": 0
   }
  ],
+ "permitsIfZero": {
+  "neverDelivered": 1,
+  "calaAumenta": {
+   "comuni": 1,
+   "euro": 8900,
+   "abitanti": 890
+  },
+  "cresceAumenta": {
+   "comuni": 1,
+   "euro": 4000,
+   "abitanti": 400
+  }
+ },
  "byRegion": [
   {
    "code": "03",

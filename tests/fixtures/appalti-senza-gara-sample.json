@@ -48,11 +48,26 @@
     0
    ],
    "oltre100Milioni": {
-    "diretto": 0,
-    "negoziata": 0,
-    "ristretta": 0,
-    "aperta": 0,
-    "altra": 0
+    "diretto": [
+     0,
+     0
+    ],
+    "negoziata": [
+     0,
+     0
+    ],
+    "ristretta": [
+     0,
+     0
+    ],
+    "aperta": [
+     0,
+     0
+    ],
+    "altra": [
+     0,
+     0
+    ]
    }
   },
   {
@@ -78,18 +93,33 @@
     0
    ],
    "oltre100Milioni": {
-    "diretto": 0,
-    "negoziata": 0,
-    "ristretta": 0,
-    "aperta": 0,
-    "altra": 0
+    "diretto": [
+     0,
+     0
+    ],
+    "negoziata": [
+     0,
+     0
+    ],
+    "ristretta": [
+     0,
+     0
+    ],
+    "aperta": [
+     0,
+     0
+    ],
+    "altra": [
+     0,
+     0
+    ]
    }
   },
   {
    "year": 2021,
    "diretto": [
-    0,
-    0
+    2,
+    600000
    ],
    "negoziata": [
     0,
@@ -108,11 +138,26 @@
     0
    ],
    "oltre100Milioni": {
-    "diretto": 0,
-    "negoziata": 0,
-    "ristretta": 0,
-    "aperta": 0,
-    "altra": 0
+    "diretto": [
+     0,
+     0
+    ],
+    "negoziata": [
+     0,
+     0
+    ],
+    "ristretta": [
+     0,
+     0
+    ],
+    "aperta": [
+     0,
+     0
+    ],
+    "altra": [
+     0,
+     0
+    ]
    }
   },
   {
@@ -138,11 +183,26 @@
     0
    ],
    "oltre100Milioni": {
-    "diretto": 0,
-    "negoziata": 0,
-    "ristretta": 0,
-    "aperta": 0,
-    "altra": 0
+    "diretto": [
+     0,
+     0
+    ],
+    "negoziata": [
+     0,
+     0
+    ],
+    "ristretta": [
+     0,
+     0
+    ],
+    "aperta": [
+     0,
+     0
+    ],
+    "altra": [
+     0,
+     0
+    ]
    }
   },
   {
@@ -168,11 +228,26 @@
     0
    ],
    "oltre100Milioni": {
-    "diretto": 0,
-    "negoziata": 0,
-    "ristretta": 0,
-    "aperta": 0,
-    "altra": 0
+    "diretto": [
+     0,
+     0
+    ],
+    "negoziata": [
+     0,
+     0
+    ],
+    "ristretta": [
+     0,
+     0
+    ],
+    "aperta": [
+     0,
+     0
+    ],
+    "altra": [
+     0,
+     0
+    ]
    }
   },
   {
@@ -198,11 +273,26 @@
     0
    ],
    "oltre100Milioni": {
-    "diretto": 0,
-    "negoziata": 0,
-    "ristretta": 0,
-    "aperta": 0,
-    "altra": 0
+    "diretto": [
+     0,
+     0
+    ],
+    "negoziata": [
+     0,
+     0
+    ],
+    "ristretta": [
+     0,
+     0
+    ],
+    "aperta": [
+     0,
+     0
+    ],
+    "altra": [
+     0,
+     0
+    ]
    }
   },
   {
@@ -228,11 +318,26 @@
     0
    ],
    "oltre100Milioni": {
-    "diretto": 1,
-    "negoziata": 0,
-    "ristretta": 0,
-    "aperta": 0,
-    "altra": 0
+    "diretto": [
+     1,
+     150000000
+    ],
+    "negoziata": [
+     0,
+     0
+    ],
+    "ristretta": [
+     0,
+     0
+    ],
+    "aperta": [
+     0,
+     0
+    ],
+    "altra": [
+     0,
+     0
+    ]
    }
   }
  ],
@@ -287,7 +392,7 @@
   },
   {
    "year": 2021,
-   "diretto": null,
+   "diretto": 0.0,
    "aperta": null
   },
   {
@@ -310,6 +415,15 @@
    "diretto": 100.0,
    "aperta": 0.0
   }
+ ],
+ "withoutWinner": [
+  0,
+  0,
+  1,
+  0,
+  0,
+  0,
+  0
  ],
  "byType": [
   {
@@ -765,8 +879,8 @@
     },
     {
      "diretto": [
-      0,
-      0
+      2,
+      600000
      ],
      "negoziata": [
       0,

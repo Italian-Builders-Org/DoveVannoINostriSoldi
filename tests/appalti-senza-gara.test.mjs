@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import "./helpers/register-ts-alias.mjs";
 
-const { assertAppaltiSenzaGara, casiCsv, quota } = await import("../src/lib/appalti-senza-gara-contract.ts");
+const { assertAppaltiSenzaGara, casiCsv, quota, somma } = await import("../src/lib/appalti-senza-gara-contract.ts");
 const { FILTRI_VUOTI, filtraStazioni, ordinaStazioni } = await import("../src/lib/appalti-senza-gara-elenco.ts");
 
 // Written by the real ETL: tests/etl/test_anac_senza_gara_territori.py fails when the two drift apart.
@@ -16,6 +16,16 @@ test("le quote contano tutte le procedure pubblicate", () => {
   assert.equal(quota(year, ["diretto", "negoziata"]).toFixed(1), "80.8");
   assert.equal(quota(year, ["diretto"], 1).toFixed(1), "15.0");
   assert.equal(quota(data.national[0], ["diretto"]), null, "un anno senza procedure non vale zero");
+});
+
+test("gli importi da 100 milioni in su restano fuori e il loro effetto si può dichiarare", () => {
+  const data = assertAppaltiSenzaGara(sample());
+  const year = data.national.at(-1);
+  // 1,000,000 without a tender of 6,000,000; with the 150-million direct award, 151,000,000 of 156,000,000.
+  assert.equal(quota(year, ["diretto", "negoziata"], 1).toFixed(1), "16.7");
+  assert.deepEqual(year.oltre100Milioni.diretto, [1, 150_000_000]);
+  assert.equal(quota(somma([year, year.oltre100Milioni]), ["diretto", "negoziata"], 1).toFixed(1), "96.8");
+  assert.equal(data.withoutWinner[2], 1);
 });
 
 test("una riga cambiata o una somma che non torna bloccano la pagina", () => {
@@ -46,6 +56,11 @@ test("il CSV ha un caso per riga e non esegue formule", () => {
   const payload = sample();
   const station = payload.cases.rows[0][2];
   payload.stations.rows[station][0] = '=1+1 "A"';
+  for (const name of ["\r=1+1", "  =1+1", "\t@SUM(1)"]) {
+    const other = sample();
+    other.stations.rows[station][0] = name;
+    assert.ok(casiCsv(assertAppaltiSenzaGara(other)).includes(`"'${name}"`), JSON.stringify(name));
+  }
   const lines = casiCsv(assertAppaltiSenzaGara(payload)).trim().split("\n");
   assert.equal(lines.length, payload.cases.rows.length + 1);
   assert.ok(lines[1].includes(`"'=1+1 ""A"""`));

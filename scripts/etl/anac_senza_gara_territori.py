@@ -13,8 +13,8 @@ Regole, coperte da tests/etl/test_anac_senza_gara_territori.py:
 - la sede della stazione appaltante viene da IndicePA (codice fiscale), non dalla provincia del CIG, che fino
   al 2023 è quasi sempre vuota. Le Regioni contano solo gli enti pubblici del territorio: ministeri, enti
   nazionali, società e gestori di servizi non dicono nulla della Regione in cui hanno la sede;
-- i casi sopra soglia sono quelli di anac_affidamenti_diretti.py, senza cambiare la regola. Qui si legge il
-  campo sull'urgenza: un motivo, «nessuna urgenza», «non applicabile» o vuoto sono risposte diverse.
+- i casi sopra soglia sono quelli di anac_affidamenti_diretti.py, senza cambiare la regola: solo contratti
+  con un vincitore pubblicato, quelli senza sono contati a parte. Qui si legge il campo sull'urgenza: un motivo, «nessuna urgenza», «non applicabile» o vuoto sono risposte diverse.
 
 Il payload completo non è versionato: nel repository resta solo la ricevuta.
 
@@ -139,8 +139,7 @@ def build(db: sqlite3.Connection) -> None:
     db.create_function("famiglia", 1, famiglia, deterministic=True)
     db.create_function("attuativo", 2, attuativo, deterministic=True)
     db.create_function("classe_motivo", 4, classe_motivo, deterministic=True)
-    if not db.execute("select 1 from sqlite_master where name = 'ad'").fetchone():
-        diretti.build(db)
+    diretti.build(db)  # sempre: una tabella rimasta da un'altra versione avrebbe soglie diverse
     db.executescript(f"""
     drop table if exists tc;
     create table tc as
@@ -154,6 +153,12 @@ def build(db: sqlite3.Connection) -> None:
         and not attuativo(cig_accordo_quadro, modalita_realizzazione))
     where fam is not null and importo >= 40000 and anno between {min(ANNI)} and {max(ANNI)};
     create index if not exists itc on tc(sa_cf);
+
+    drop table if exists sv;
+    create table sv as
+    select cig, anno from ({diretti.CONTRATTI})
+    where tipo = 'diretto' and soglia is not null and importo >= soglia and importo < {diretti.IMPORTO_MASSIMO}
+      and motivo is null and cig not in (select cig from ad);
 
     drop table if exists ss;
     create table ss as
@@ -218,12 +223,12 @@ def aggregate(db: sqlite3.Connection, ipa: dict[str, tuple[str, str]], places, s
     per_regione: dict = {}
     per_provincia: dict = {}
     per_stazione: dict = {}
-    grandi: Counter = Counter()
-    for cf, anno, fam, n, euro, oltre in db.execute(f"""
+    grandi: dict = {}
+    for cf, anno, fam, n, euro, oltre, euro_oltre in db.execute(f"""
         select sa_cf, anno, fam, count(*), coalesce(sum(case when importo < {diretti.IMPORTO_MASSIMO} then importo end), 0),
-          sum(importo >= {diretti.IMPORTO_MASSIMO}) from tc group by 1, 2, 3"""):
+          sum(importo >= {diretti.IMPORTO_MASSIMO}), coalesce(sum(case when importo >= {diretti.IMPORTO_MASSIMO} then importo end), 0) from tc group by 1, 2, 3"""):
         conta(nazionale, anno, fam, n, euro)
-        grandi[anno, fam] += oltre
+        conta(grandi, anno, fam, oltre, euro_oltre)
         if anno in RECENTI:
             conta(per_tipo, tipo(cf), fam, n, euro)
             conta(per_stazione, cf, fam, n, euro)
@@ -265,10 +270,11 @@ def aggregate(db: sqlite3.Connection, ipa: dict[str, tuple[str, str]], places, s
     data = {
         "schemaVersion": 1, "datasetId": "appalti-senza-gara", "version": spec["version"], "observedAt": spec["observedAt"],
         "years": list(ANNI), "recentYears": list(RECENTI), "families": list(FAMIGLIE), "minimumStation": MINIMO_STAZIONE,
-        "national": [{"year": a, **blocco(nazionale.get(a)), "oltre100Milioni": {f: grandi[a, f] for f in FAMIGLIE}} for a in ANNI],
+        "national": [{"year": a, **blocco(nazionale.get(a)), "oltre100Milioni": blocco(grandi.get(a))} for a in ANNI],
         "negotiatedCodes": [{"code": t, "years": [db.execute("select count(*) from tc where tipo = ? and anno = ?", (t, a)).fetchone()[0]
                                                   for a in ANNI]} for t in NEGOZIATE],
         "awardCoverage": [{"year": a, **copertura(db, a)} for a in ANNI],
+        "withoutWinner": [db.execute("select count(*) from sv where anno = ?", (a,)).fetchone()[0] for a in ANNI],
         "byType": [{"id": k, "name": TIPI[k][0], **blocco(per_tipo.get(k))} for k in TIPI],
         "byRegion": [{"code": reg["code"], "name": reg["name"], "years": [blocco(per_regione.get((i, a))) for a in ANNI],
                       "sopraSoglia": sum(n for p, n in sopra_provincia.items() if province[p]["region"] == i)}

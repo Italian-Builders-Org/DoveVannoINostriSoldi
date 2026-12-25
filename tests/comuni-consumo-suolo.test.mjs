@@ -30,6 +30,15 @@ test("una riga cambiata, o una variazione misurata fino al 2024, bloccano la pag
   broken((p) => { p.comuni.rows.pop(); }, /non torna/u);
 });
 
+test("una variazione minuscola non diventa uno zero negativo", () => {
+  const data = assertConsumoSuolo(sample());
+  const beta = data.comuni.find((row) => row.name === "Beta");
+  beta.ettari = 468.18;
+  beta.quote = beta.quote.map((value, i) => (i === 8 ? value - 0.01 : value));
+  const hectares = righeElenco(data).find((row) => row[1] === "Beta")[6];
+  assert.ok(Object.is(hectares, 0), `atteso 0, trovato ${Object.is(hectares, -0) ? "-0" : hectares}`);
+});
+
 test("nell'elenco il dato mancante resta vuoto e in fondo", () => {
   const rows = righeElenco(assertConsumoSuolo(sample()));
   // Alfa: 1,000 to 900 residents, 10.5% in 2024, 80 hectares, 13,350 euro over 890 residents.

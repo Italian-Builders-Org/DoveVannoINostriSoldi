@@ -12,7 +12,8 @@ export const TIPI_TERRITORIO = ["comuni", "province", "regioni", "sanita", "scuo
 /** Procedures and euro (contracts of 100 million or more are left out of the euro). */
 export type Cella = readonly [procedure: number, euro: number];
 export type Blocco = Record<Famiglia, Cella>;
-export type Anno = Blocco & { year: number };
+/** oltre100Milioni: contracts of 100 million or more, counted in the procedures but not in the euro. */
+export type Anno = Blocco & { year: number; oltre100Milioni: Blocco };
 export type Regione = { code: string; name: string; years: Blocco[]; recenti: Blocco; sopraSoglia: number };
 export type Provincia = Blocco & { code: string; name: string; sign: string; region: string; sopraSoglia: number };
 /** name, body type, position of the province, direct awards, negotiated, all procedures, euro of direct awards, cases above threshold. */
@@ -29,6 +30,8 @@ export type AppaltiSenzaGara = {
   national: Anno[];
   negotiatedCodes: Array<{ code: string; years: number[] }>;
   awardCoverage: Array<{ year: number; diretto: number | null; aperta: number | null }>;
+  /** Direct awards per year that would be cases, but have no published winner: they are not among the cases. */
+  withoutWinner: number[];
   byType: Array<Blocco & { id: string; name: string }>;
   byRegion: Regione[];
   byProvince: Provincia[];
@@ -115,7 +118,10 @@ export function assertAppaltiSenzaGara(payload: unknown): AppaltiSenzaGara {
   const national = list(root.national, "national").map((item, i) => {
     const year = count(record(item, "national").year, "national.year");
     if (year !== years[i]) fail("anni nazionali fuori ordine");
-    return { year, ...blocco(item, `national.${year}`) };
+    const block = blocco(item, `national.${year}`);
+    const large = blocco(record(item, "national").oltre100Milioni, `national.${year}.oltre100Milioni`);
+    if (FAMIGLIE.some((famiglia) => large[famiglia][0] > block[famiglia][0] || large[famiglia][1] < large[famiglia][0] * 100_000_000)) fail(`${year}: importi oltre 100 milioni incoerenti`);
+    return { year, ...block, oltre100Milioni: large };
   });
   const recent = national.filter((row) => recentYears.includes(row.year));
   const byType = list(root.byType, "byType").map((item, i) => {
@@ -200,6 +206,7 @@ export function assertAppaltiSenzaGara(payload: unknown): AppaltiSenzaGara {
       const row = record(item, "awardCoverage");
       return { year: count(row.year, "awardCoverage.year"), diretto: share(row.diretto), aperta: share(row.aperta) };
     }),
+    withoutWinner: perYear(root.withoutWinner, "withoutWinner"),
     byType,
     byRegion,
     byProvince,
@@ -227,10 +234,10 @@ const LABEL: Record<Classe, string> = {
 
 /** Every case above threshold as CSV: names that a spreadsheet would run as a formula are quoted as text. */
 export function casiCsv(data: AppaltiSenzaGara): string {
-  const cell = (value: string) => `"${(/^[=+\-@\t]/u.test(value) ? `'${value}` : value).replaceAll('"', '""')}"`;
+  const cell = (value: string) => `"${(/^\s*[=+\-@]|^[\t\r]/u.test(value) ? `'${value}` : value).replaceAll('"', '""')}"`;
   const rows = data.cases.map(([cig, year, station, amount, threshold, kind]) => {
     const [name, , province] = data.stations[station];
-    return [cig, year, cell(name), province === null ? "" : data.byProvince[province].sign, amount.toFixed(2), threshold, cell(LABEL[kind])].join(",");
+    return [cig, year, cell(name), cell(province === null ? "" : data.byProvince[province].sign), amount.toFixed(2), threshold, cell(LABEL[kind])].join(",");
   });
   return `\uFEFFcig,anno,stazione_appaltante,provincia_sede,importo_euro,soglia_euro,campo_urgenza\n${rows.join("\n")}\n`;
 }

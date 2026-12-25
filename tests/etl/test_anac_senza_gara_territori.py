@@ -55,6 +55,7 @@ def records():
         cig("NA", NAPOLI, anno="2024", importo="300000", flag="1", cod="7", motivo="", cpv="99999999"),
         cig("RM", MINISTERO, anno="2024"), cig("IG", IGNOTA, anno="2025", importo="150000000"),
         cig("IS", IGNOTA, anno="2022", importo="300000"),
+        cig("SV1", NAPOLI, anno="2021", importo="300000"), cig("SV2", NAPOLI, anno="2021", importo="300000", cpv="79110000-8"),
     ]
     return rows
 
@@ -65,7 +66,7 @@ def build(rows=None):
     base.insert(db, "cig", rows)
     # Le gare aperte restano senza aggiudicatario pubblicato: devono contare lo stesso.
     base.insert(db, "win", [{"cig": r["cig"], "ruolo": "OPERATORE ECONOMICO MONOSOGGETTIVO", "codice_fiscale": "01234567890",
-                             "denominazione": "ALFA SRL"} for r in rows if r["tipo_scelta_contraente"] == DIRETTO])
+                             "denominazione": "ALFA SRL"} for r in rows if r["tipo_scelta_contraente"] == DIRETTO and not r["cig"].startswith("SV")])
     module.build(db)
     return module.aggregate(db, IPA, PLACES, SPEC)
 
@@ -106,7 +107,7 @@ class Aggregazione(unittest.TestCase):
     def test_un_contratto_enorme_resta_nel_numero_ma_non_negli_euro(self):
         anno = next(y for y in self.data["national"] if y["year"] == 2025)
         self.assertEqual(anno["diretto"], [19, 900_000])
-        self.assertEqual(anno["oltre100Milioni"]["diretto"], 1)
+        self.assertEqual(anno["oltre100Milioni"]["diretto"], [1, 150_000_000])
 
     def test_il_ministero_non_entra_nel_lazio(self):
         lazio = next(r for r in self.data["byRegion"] if r["name"] == "Lazio")
@@ -121,6 +122,11 @@ class Aggregazione(unittest.TestCase):
         napoli = next(p for p in self.data["byProvince"] if p["name"] == "Napoli")
         self.assertEqual(napoli["sopraSoglia"], 4)
         self.assertEqual(self.data["reasons"]["genericCpv"], [0, 0, 0, 0, 0, 1, 0])
+
+    def test_i_casi_senza_vincitore_pubblicato_sono_dichiarati_a_parte(self):
+        # SV1 è sopra soglia, SV2 è un incarico legale: nessuno dei due ha un vincitore, solo il primo sarebbe un caso.
+        self.assertEqual(self.data["withoutWinner"], [0, 0, 1, 0, 0, 0, 0])
+        self.assertNotIn("SV1", [r[0] for r in self.data["cases"]["rows"]])
 
     def test_il_codice_fiscale_usato_come_nome_non_si_pubblica(self):
         self.assertNotIn(IGNOTA[0], json.dumps(self.data))

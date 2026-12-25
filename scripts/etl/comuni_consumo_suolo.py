@@ -15,7 +15,8 @@ Rules:
   so a change under about 0.01 points is not visible;
 - Comuni that gave or received a new Comune have no comparable population;
 - building permits: title 04, type 0500, category 01, assessed amounts. A Comune
-  without that line is missing (null), never zero;
+  without that line is missing (null), never zero. permitsIfZero says how much
+  the means would move if a delivered rendiconto without the line were a zero;
 - merged Comuni are summed on today's borders.
 
 The full payload is not versioned: only the receipt is committed.
@@ -63,19 +64,23 @@ class SuoloError(ValueError):
 
 # ── Pure steps (unit tested) ────────────────────────────────────────────────
 
-def read_permits(stream: TextIO, year: int) -> dict[str, float]:
+def read_permits(stream: TextIO, year: int) -> tuple[dict[str, float], set[str]]:
+    """Assessed building permits by Comune, and the Comuni that delivered the rendiconto at all."""
     rows = csv.reader(stream, delimiter=";")
     if tuple(cell.strip() for cell in next(rows, []))[: len(EXPECTED_HEADER)] != EXPECTED_HEADER:
         raise SuoloError(f"{year}: intestazione del file diversa da quella attesa")
     values: dict[str, float] = {}
+    delivered: set[str] = set()
     for row in rows:
-        if not row or row[1] != "ELCOMU" or (row[15], row[17], row[19]) != PERMITS:
+        if not row or row[1] != "ELCOMU":
             continue
         if row[0] != str(year):
             raise SuoloError(f"{year}: riga dell'esercizio {row[0]}")
         istat = row[11].zfill(3) + row[13].zfill(3)
-        values[istat] = values.get(istat, 0.0) + amount(row[21])
-    return values
+        delivered.add(istat)
+        if (row[15], row[17], row[19]) == PERMITS:
+            values[istat] = values.get(istat, 0.0) + amount(row[21])
+    return values, delivered
 
 
 def link(old: list[list[Any]], new: list[list[Any]], mergers: dict[str, str]) -> dict[str, str]:
@@ -116,8 +121,24 @@ def block(comuni: list[dict[str, Any]], span: tuple[int, int]) -> dict[str, Any]
     }
 
 
+def if_zero(comuni: list[dict[str, Any]], delivered: dict[int, set[str]]) -> dict[str, Any]:
+    """The two means of the study with a delivered rendiconto without the line counted as zero euro."""
+    out: dict[str, Any] = {"neverDelivered": sum(not any(c["istat"] in own for own in delivered.values()) for c in comuni)}
+    for key in ("calaAumenta", "cresceAumenta"):
+        euro, own = 0.0, []
+        for c in (c for c in comuni if c["gruppo"] == key):
+            values = [value if value is not None else 0.0 for value, year in zip(c["permessi"], sorted(delivered))
+                      if value is not None or c["istat"] in delivered[year]]
+            if values:
+                euro += sum(values) / len(values)
+                own.append(c["abitanti2024"])
+        out[key] = {"comuni": len(own), "euro": round(euro), "abitanti": sum(own)}
+    return out
+
+
 def compose(spec: dict[str, Any], old: list[list[Any]], new: list[list[Any]], soil: dict[str, list[float]], official: dict[str, Any],
-            population: dict[str, dict[int, int | None]], permits: dict[int, dict[str, float]]) -> dict[str, Any]:
+            population: dict[str, dict[int, int | None]], permits: dict[int, dict[str, float]],
+            delivered: dict[int, set[str]]) -> dict[str, Any]:
     """The payload from inputs already read: used by the build and, with a small sample, by the tests."""
     years = spec["soilYears"]
     start, end = spec["change"]
@@ -170,6 +191,7 @@ def compose(spec: dict[str, Any], old: list[list[Any]], new: list[list[Any]], so
         "annual": [{"year": years[i], "ettari": round(sum(c["ettari"] * (c["quote"][i] - c["quote"][i - 1]) / 100 for c in comuni), 1)}
                    for i in range(span[0] + 1, span[1] + 1)],
         "groups": [{"id": key, "name": label, **block([c for c in comuni if c["gruppo"] == key], span)} for key, label in GROUPS.items()],
+        "permitsIfZero": if_zero(comuni, delivered),
         "byRegion": [{"code": code, "name": REGION_NAMES[code], **block(own, span)} for code, own in regions.items() if own],
         "byBand": [{"name": label, **block([c for c in comuni if band(c["abitanti2024"]) == i], span)} for i, label in enumerate(BAND_LABELS)],
         "comuni": {"columns": COLUMNS, "rows": [[c[key] for key in COLUMNS] for c in comuni]},
@@ -268,11 +290,11 @@ def build(spec: dict[str, Any]) -> dict[str, Any]:
     geography = json.loads(locked(spec["geography"], "ISTAT").read_text(encoding="utf-8"))["years"]
     old = next(item["rows"] for item in geography if item["year"] == spec["geography"]["boundaryYear"])
     soil, official = read_soil(locked(spec["soil"], "suolo"), spec["soilYears"])
-    permits = {}
+    permits, delivered = {}, {}
     for year, entry in spec["permits"].items():
         with zipfile.ZipFile(locked(entry, year)) as archive, archive.open(csv_member(archive)) as raw:
-            permits[int(year)] = read_permits(io.TextIOWrapper(raw, encoding="latin-1", newline=""), int(year))
-    return compose(spec, old, geography[-1]["rows"], soil, official, read_population(locked(spec["population"], "popolazione")), permits)
+            permits[int(year)], delivered[int(year)] = read_permits(io.TextIOWrapper(raw, encoding="latin-1", newline=""), int(year))
+    return compose(spec, old, geography[-1]["rows"], soil, official, read_population(locked(spec["population"], "popolazione")), permits, delivered)
 
 
 def main() -> int:

@@ -15,11 +15,13 @@ CIG cancellati.
 Controlli, tutti coperti da tests/etl/test_anac_affidamenti_diretti.py:
   - sopra soglia: affidamento diretto in settori ordinari con importo superiore alla soglia in
     vigore nel mese di pubblicazione. Servizi e forniture: 40.000 euro fino a maggio 2019; da
-    giugno 2019 a luglio 2020 la soglia europea (221.000 euro nel 2019, 214.000 nel 2020), perché
-    la legge 55/2019 ammetteva l'affidamento diretto previa valutazione di preventivi; 75.000 fino
-    a maggio 2021 (DL 76/2020), 139.000 fino a giugno 2023 (DL 77/2021), 140.000 da luglio 2023
-    (D.Lgs. 36/2023). Lavori: 150.000 euro. Nei mesi di passaggio vale la soglia più alta, per non
-    segnalare casi in regola. I settori speciali dichiarati hanno regole proprie e non sono
+    giugno 2019 a settembre 2020 la soglia europea (221.000 euro nel 2019, 214.000 nel 2020): la
+    legge 55/2019 ammetteva l'affidamento diretto previa valutazione di preventivi e il testo
+    originario del DL 76/2020 lo ammetteva nei limiti dell'articolo 35. Da ottobre 2020 75.000 euro
+    (legge 120/2020, in vigore dal 15 settembre) fino a maggio 2021, 139.000 fino a giugno 2023 (DL 77/2021), 140.000 da luglio 2023
+    (D.Lgs. 36/2023). Lavori: 150.000 euro, anche nel 2019 (legge 145/2018, comma 912). Nei mesi
+    di passaggio vale la soglia più alta, e per tutti quella delle amministrazioni non centrali, per
+    non segnalare casi in regola. I settori speciali dichiarati hanno regole proprie e non sono
     controllati. Un caso oltre la soglia conta come "sopra soglia" solo se il record non indica
     un'eccezione (vedi MOTIVI): gli altri restano visibili per motivo, ognuno contato una volta;
   - frazionamento, solo 2024-2025 (dal 2024 ANAC pubblica tutti i CIG, anche sotto 40.000 euro):
@@ -77,7 +79,7 @@ def soglia(natura: str, anno: int, mese: int, settore: str) -> float | None:
     ym = anno * 100 + mese
     if ym <= 201905:
         return 40_000
-    if ym <= 202007:  # legge 55/2019 (18 giugno 2019) fino al DL 76/2020 (17 luglio 2020)
+    if ym <= 202009:  # legge 55/2019 (18 giugno 2019) e DL 76/2020 fino alla conversione (15 settembre 2020)
         return 221_000 if anno == 2019 else 214_000
     if ym <= 202105:
         return 75_000
@@ -199,24 +201,9 @@ def _impresa(db: sqlite3.Connection, nome: str | None, cfs: str | None) -> str:
     return next((k for k in (base.tipo_persona(db, x) for x in (cfs or "").split()) if k), NON_IDENTIFICATA)
 
 
-def build(db: sqlite3.Connection) -> None:
-    base.build_nomi(db)
-    # Le persone fisiche (tabella pf di build_nomi) restano nei conteggi senza nome.
-    db.create_function("soglia", 4, lambda n, a, m, s: soglia(n, int(a or 0), int(m or 0), s), deterministic=True)
-    db.create_function("motivo", 7, motivo, deterministic=True)
-    db.create_function("regione", 1, lambda p: PROVINCE.get((p or "").strip().upper(), SENZA_PROVINCIA), deterministic=True)
-    ruoli = " and ".join(f"upper(w.ruolo) not like '{r}'" for r in base.RUOLI_NON_VINCITORI)
-    db.executescript(f"""
-    drop table if exists ad;
-    create table ad as
-    select c.cig, c.anno, c.mese, case when c.importo < {IMPORTO_MASSIMO} then c.importo end importo,
-      c.importo importo_dichiarato, c.natura, c.cpv3, c.sa_cf, c.sa_nome, c.tipo, c.soglia,
-      case when c.tipo = 'diretto' and c.soglia is not null and c.importo >= c.soglia
-        and c.importo < {IMPORTO_MASSIMO} then 1 else 0 end oltre_soglia,
-      c.motivo, case when c.tipo = 'diretto' and c.soglia is not null and c.importo >= c.soglia
-        and c.importo < {IMPORTO_MASSIMO} and c.motivo is null then 1 else 0 end sopra_soglia,
-      c.regione, upper(trim(w.codice_fiscale)) wcf
-    from (select *, case when tipo = 'diretto' and soglia is not null and importo >= soglia
+# Affidamenti diretti e negoziate senza bando con soglia ed eccezione, prima di cercare il vincitore.
+CONTRATTI = f"""
+    select *, case when tipo = 'diretto' and soglia is not null and importo >= soglia
                   then motivo(importo, soglia, anno, cod_cpv, oggetto_lotto, modalita_realizzazione, sa_nome) end motivo
           from (
       select cig, cast(anno_pubblicazione as int) anno, cast(mese_pubblicazione as int) mese,
@@ -235,7 +222,27 @@ def build(db: sqlite3.Connection) -> None:
         and upper(coalesce(modalita_realizzazione, '')) not like '%ACCORDO QUADRO%'
         and upper(coalesce(modalita_realizzazione, '')) not like '%CONVENZIONE%'
         and coalesce(DATA_CANCELLAZIONE, '') = '' and upper(coalesce(stato, '')) <> 'CANCELLATO'
-    )) c
+    )"""
+
+
+def build(db: sqlite3.Connection) -> None:
+    base.build_nomi(db)
+    # Le persone fisiche (tabella pf di build_nomi) restano nei conteggi senza nome.
+    db.create_function("soglia", 4, lambda n, a, m, s: soglia(n, int(a or 0), int(m or 0), s), deterministic=True)
+    db.create_function("motivo", 7, motivo, deterministic=True)
+    db.create_function("regione", 1, lambda p: PROVINCE.get((p or "").strip().upper(), SENZA_PROVINCIA), deterministic=True)
+    ruoli = " and ".join(f"upper(w.ruolo) not like '{r}'" for r in base.RUOLI_NON_VINCITORI)
+    db.executescript(f"""
+    drop table if exists ad;
+    create table ad as
+    select c.cig, c.anno, c.mese, case when c.importo < {IMPORTO_MASSIMO} then c.importo end importo,
+      c.importo importo_dichiarato, c.natura, c.cpv3, c.sa_cf, c.sa_nome, c.tipo, c.soglia,
+      case when c.tipo = 'diretto' and c.soglia is not null and c.importo >= c.soglia
+        and c.importo < {IMPORTO_MASSIMO} then 1 else 0 end oltre_soglia,
+      c.motivo, case when c.tipo = 'diretto' and c.soglia is not null and c.importo >= c.soglia
+        and c.importo < {IMPORTO_MASSIMO} and c.motivo is null then 1 else 0 end sopra_soglia,
+      c.regione, upper(trim(w.codice_fiscale)) wcf
+    from ({CONTRATTI}) c
     join win w on w.cig = c.cig
     where trim(w.codice_fiscale) <> '' and {ruoli}
     group by c.cig, upper(trim(w.codice_fiscale));

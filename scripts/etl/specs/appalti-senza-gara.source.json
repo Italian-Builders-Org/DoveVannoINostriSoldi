@@ -3,7 +3,7 @@
   "datasetId": "appalti-senza-gara",
   "version": "2026.1",
   "observedAt": "2026-12-25",
-  "expectedCases": 19125,
+  "expectedCases": 18282,
   "cig": {
     "spec": "scripts/etl/specs/anac-cig-2007-2025.source.json",
     "years": [

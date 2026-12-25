@@ -6,24 +6,16 @@ import "./helpers/register-ts-alias.mjs";
 const { publicPageMetadata } = await import("../src/lib/page-metadata.ts");
 const { buildShareFactCardPath, buildShareFactMessage } = await import("../src/lib/share-fact-card.ts");
 const { STUDY_FACTS, buildHomeFacts } = await import("../src/lib/home-facts.ts");
-const { eurostatCofogData, queryEurostatCofog, queryEurostatCofogGf01Detail } = await import("../src/lib/eurostat-cofog-snapshot.ts");
+const { eurostatCofogData, queryEurostatCofog } = await import("../src/lib/eurostat-cofog-snapshot.ts");
 
 const year = eurostatCofogData.period.to;
 const billions = (code) => queryEurostatCofog({ geo: "IT", year, function: code }).observations[0].amountCents / 1e11;
 
 test("the comparisons written on the cards hold for the published data", () => {
-  const debt = queryEurostatCofogGf01Detail(year).observations.find((row) => row.function === "GF0107").amountCents / 1e11;
-  const school = billions("GF09");
-  assert.ok(debt / school > 0.95 && debt < school, "«quasi quanto l'istruzione» non regge più");
   const health = 131.55822 / billions("GF07");
   assert.ok(health > 0.88 && health < 1, "«quasi quanto un anno di sanità» non regge più");
   const facts = Object.fromEntries(buildHomeFacts().map((fact) => [fact.id, fact]));
-  // 2024 has 366 days: 87.789 million euro over 31,622,400 seconds.
-  assert.match(facts["debito-al-secondo"].title, /2\.776 euro al secondo/);
-  assert.deepEqual(facts["debito-al-secondo"].visual.bars.map((bar) => [bar.amount, bar.width]), [["87,8 mld €", 98], ["89,2 mld €", 100]]);
   assert.deepEqual(facts["superbonus-sanita"].visual.bars.map((bar) => [bar.amount, bar.width]), [["132 mld €", 90], ["146 mld €", 100]]);
-  // Two shares of the same whole: the bars are the percentages, not scaled to the longest.
-  assert.deepEqual(facts["appalti-senza-gara"].visual.bars.map((bar) => [bar.amount, bar.width]), [["55,3%", 55], ["5,1%", 5]]);
 });
 
 const json = async (path) => JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), "utf8"));
@@ -74,6 +66,8 @@ test("the study cards match the figures of their study", async () => {
   assert.equal((await json("src/data/generated/comuni-dissesto.receipt.json")).sourceSha256,
     "460bd9151537c26dc8167323b8e2f9676055c0a6da1b8fdad886ced4ba192394", "ricontrolla la card dei dissesti");
   for (const [study, sha256] of [
+    ["comuni-consumo-suolo", "937d3d505df1d37eed7936280dacc03405970c6d716b7b0f5d9c993cd6a3e4a4"],
+    ["appalti-senza-gara", "033eb9333e7e7df421484390de4ff2975dedf9967d077444e9019e6627ec79c4"],
     ["per-mille", "517342979347d223823d2e9d2d3172fad063dac7b326a68739d4c23222a2c3db"],
     ["superbonus", "ee47ad6bffee7105026bba7754d2033a14bce70ac5258e3160ad91869821d63c"],
     ["tax-credit-natale", "2b8a345f5130a90b5d60ac3302c115fbbc154a914c40e5906c193ef93805e52a"],

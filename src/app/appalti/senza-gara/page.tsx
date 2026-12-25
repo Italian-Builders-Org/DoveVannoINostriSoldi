@@ -171,6 +171,13 @@ export default async function AppaltiSenzaGaraPage() {
   const codes = (index: number) => data.negotiatedCodes.map((row) => row.years[index]);
   const y2023 = data.years.indexOf(2023);
   const y2024 = data.years.indexOf(2024);
+  // Contracts of 100 million or more are often typing errors: the share of the euro is given with and without them.
+  const large = last.oltre100Milioni;
+  const largeCount = procedure(large);
+  const largeEuro = Object.values(large).reduce((sum, [, amount]) => sum + amount, 0);
+  const shareAll = quota(somma([last, large]), SENZA_BANDO, 1);
+  const shareWithoutDirect = quota(somma([last, { ...large, diretto: [0, 0] }]), SENZA_BANDO, 1);
+  const missingWinner = (from: number, to: number) => data.withoutWinner.reduce((sum, n, i) => (data.years[i] >= from && data.years[i] <= to ? sum + n : sum), 0);
   const cases2024 = data.cases.filter((row) => row[1] === 2024).length;
 
   return (
@@ -180,7 +187,7 @@ export default async function AppaltiSenzaGaraPage() {
         <h1>Sopra i 40.000 euro, {round(quota(last, SENZA_BANDO))} appalti su 100 vengono assegnati senza un bando</h1>
         <p className={base.dek}>
           Nel {year} gli affidamenti diretti sono stati il {pct(quota(last, ["diretto"]))} e le procedure negoziate senza bando il{" "}
-          {pct(quota(last, ["negoziata"]))}. Sono però contratti più piccoli: valgono il {pct(quota(last, SENZA_BANDO, 1))} degli importi.
+          {pct(quota(last, ["negoziata"]))}. Sono però contratti più piccoli: valgono il {pct(quota(last, SENZA_BANDO, 1))} degli importi, contando i contratti sotto i 100 milioni.
         </p>
       </header>
       <dl className={base.stats}>
@@ -197,7 +204,12 @@ export default async function AppaltiSenzaGaraPage() {
         <Shares rows={data.national.map((row) => ({ key: `n-${row.year}`, name: String(row.year), block: row }))} misura={0} label="Quota degli appalti per procedura e anno" />
         <h3 className={base.subtitle}>Su 100 euro</h3>
         <Shares rows={data.national.map((row) => ({ key: `e-${row.year}`, name: String(row.year), block: row }))} misura={1} label="Quota degli importi per procedura e anno" />
-        <p className={base.note}>La percentuale a destra somma affidamenti diretti e negoziate senza bando. Negli importi non contiamo gli appalti da 100 milioni in su.</p>
+        <p className={base.note}>
+          La percentuale a destra somma affidamenti diretti e negoziate senza bando. Negli importi non contiamo gli appalti da
+          100 milioni in su, perché spesso la cifra è sbagliata: nel {year} sono {integer.format(largeCount)}, per {one.format(largeEuro / 1e9)} miliardi, di cui {one.format(large.diretto[1] / 1e9)} in{" "}
+          {integer.format(large.diretto[0])} affidamenti diretti. Contandoli tutti la quota senza bando del {year} sarebbe del {pct(shareAll)}; togliendo solo gli affidamenti diretti da
+          100 milioni in su sarebbe del {pct(shareWithoutDirect)}.
+        </p>
         <div className={base.prose}>
           <p>
             In questi anni sono cambiate le regole. Dal 2020 la soglia sotto cui un ente può affidare un contratto direttamente è salita più
@@ -284,6 +296,11 @@ export default async function AppaltiSenzaGaraPage() {
             merceologica (codice 99999999), quindi non si può riconoscere un&apos;eccezione legata alla materia, come gli incarichi legali.
           </p>
           <p>
+            C&apos;è poi una differenza nei vincitori. Tra i casi contiamo solo gli affidamenti con un vincitore pubblicato: altri {integer.format(missingWinner(first.year, year))} diretti
+            sopra soglia non ce l&apos;hanno, {integer.format(missingWinner(first.year, 2023))} fino al 2023 e {integer.format(missingWinner(2024, year))} dal 2024. Per questo il confronto
+            tra il 2023 e il 2024 non misura da solo un aumento.
+          </p>
+          <p>
             Questo non prova che l&apos;affidamento sia irregolare. I dati aperti di ANAC non hanno un campo per la ragione di un affidamento
             diretto, come un fornitore unico o una gara andata deserta: può essere scritta nella determina dell&apos;ente.
           </p>
@@ -318,7 +335,11 @@ export default async function AppaltiSenzaGaraPage() {
               erano il {pct(quota(first, ["altra"]))}, nel {year} il {pct(quota(last, ["altra"]))}.
             </li>
             <li>La sede dell&apos;ente viene da IndicePA attraverso il codice fiscale. Gli enti del territorio con una sede nota hanno {integer.format(procedure(territory))} appalti nel 2024 e 2025.</li>
-            <li>Le soglie degli affidamenti diretti sono quelle in vigore nel mese di pubblicazione. I casi da 100 milioni in su sono esclusi perché spesso l&apos;importo è sbagliato.</li>
+            <li>
+              Le soglie degli affidamenti diretti sono quelle in vigore nel mese di pubblicazione; nei mesi in cui la regola cambia usiamo la più alta. Per servizi e forniture è la soglia europea
+              (214.000 euro) fino a settembre 2020, poi 75.000 euro. Per i ministeri fino al 2020 la soglia europea era più bassa, quindi qualche caso può mancare. I casi da 100 milioni in su sono
+              esclusi.
+            </li>
           </ul>
         </div>
         <ul className={base.sources}>

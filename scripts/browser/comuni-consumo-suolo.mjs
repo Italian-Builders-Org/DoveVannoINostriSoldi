@@ -83,6 +83,7 @@ try {
         }
         has(await text("#permessi h2"), `${it(perHead(both))} €`, "permessi dove calano");
         has(await text("#permessi h2"), `${it(perHead(growing))} €`, "permessi dove crescono");
+        has(await text("#permessi"), `${it(data.permitsIfZero.neverDelivered)} non hanno mai consegnato`, "rendiconti mancanti");
         const top = [...both].sort((a, b) => added(b) - added(a)).slice(0, 10);
         assert.deepEqual(await page.$$eval("[data-top]", (els) => els.map((el) => el.dataset.top)), top.map((row) => row.istat));
         // The method names a jump that belongs to the new edition, not to the ground: it must still be in the data.
@@ -107,6 +108,13 @@ try {
         assert.equal(requests, 0, "l'elenco completo non va chiesto senza un'azione");
         await page.focus(input);
         await page.waitForFunction(() => document.querySelector("#cerca [role=status]").textContent.includes("Riprova"));
+        // Asking for the next page while the list is missing must not number the first rows as page 2.
+        const pager = () => page.$eval("#cerca nav span", (el) => el.textContent);
+        const tries = requests;
+        await page.$$eval("#cerca nav button", (buttons) => buttons[1].click());
+        await page.waitForFunction(() => document.querySelector("#cerca [role=status]").textContent.includes("Riprova"));
+        assert.equal(requests, tries + 1, "la pagina successiva deve riprovare lo scaricamento");
+        assert.match(await pager(), /^1 di /u, "pagina indicata senza l'elenco completo");
         fail = false;
         await page.$$eval("#cerca [role=status] button", (buttons) => buttons[0].click());
         const complete = () => page.waitForFunction((n) => document.querySelector("#cerca [role=status]").textContent.startsWith(n), {}, it(rows.length));

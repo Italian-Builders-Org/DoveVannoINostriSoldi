@@ -162,6 +162,9 @@ export default async function ConsumoSuoloPage() {
   const top = [...falling].sort((a, b) => added(b) - added(a)).slice(0, TOP_ROWS);
   const regionName = new Map(data.byRegion.map((region) => [region.code, region.name]));
   const rows = righeElenco(data);
+  const zero = data.permitsIfZero;
+  // Shares have two decimals: this is the smallest increase that the source can show.
+  const smallest = data.comuni.filter((row) => row.gruppo === "calaAumenta" && Math.round((row.quote[at(end)] - row.quote[at(start)]) * 100) === 1).length;
   const permitPeriod = `${data.permitYears[0]}-${data.permitYears[data.permitYears.length - 1]}`;
 
   return (
@@ -185,6 +188,10 @@ export default async function ConsumoSuoloPage() {
       <section id="incrocio" className={base.section} aria-labelledby="incrocio-title">
         <h2 id="incrocio-title">Il {integer.format((both.ettariAggiunti / national.ettariAggiunti) * 100)}% del nuovo suolo consumato è dove gli abitanti diminuiscono</h2>
         <Groups data={data} />
+        <p className={base.note}>
+          Gli ettari sono al netto dei terreni ripristinati: una quota negativa vuol dire che in quei Comuni il suolo ripristinato supera quello nuovo. Il totale non arriva a 100 perché{" "}
+          {integer.format(group("nonConfrontabile").comuni)} Comuni con i confini cambiati non sono in nessun gruppo.
+        </p>
         <div className={base.prose}>
           <p>
             In {integer.format(strong)} dei {integer.format(both.comuni)} Comuni con meno abitanti e più suolo consumato il calo della popolazione supera il 5%.
@@ -232,7 +239,9 @@ export default async function ConsumoSuoloPage() {
         </div>
         <BlockTable rows={data.byBand.map((band) => ({ key: band.name, ...band }))} head="Abitanti" label="Suolo consumato e permessi per grandezza del Comune" />
         <p className={base.note}>
-          Importi accertati nei rendiconti. Per {integer.format(national.comuni - national.permessi.comuni)} Comuni la voce o il rendiconto mancano in tutti e tre gli anni: non li contiamo come zero.
+          Importi accertati nei rendiconti: euro totali diviso abitanti totali, non la media dei singoli Comuni. {integer.format(national.comuni - national.permessi.comuni)} Comuni non hanno
+          la voce in nessuno dei tre anni: {integer.format(zero.neverDelivered)} non hanno mai consegnato il rendiconto, gli altri lo hanno consegnato senza quella voce. Non li contiamo come zero.
+          Se la voce assente valesse zero, le due medie sarebbero {euro(euroPerAbitante({ permessi: zero.calaAumenta }))} e {euro(euroPerAbitante({ permessi: zero.cresceAumenta }))}.
         </p>
       </section>
 
@@ -291,7 +300,10 @@ export default async function ConsumoSuoloPage() {
               La variazione si ferma al {end}. I valori del {latest} vengono da un&apos;edizione successiva, che ha ricalcolato le mappe: confrontandoli con il {end}, Puglia e
               Trentino-Alto Adige sembrerebbero aver liberato oltre 1.600 ettari ciascuna. Per questo il {latest} serve solo a dire quanto suolo è consumato oggi.
             </li>
-            <li>Fino al {end} le quote hanno due decimali: un aumento molto piccolo può non vedersi.</li>
+            <li>
+              Fino al {end} le quote hanno due decimali: un aumento molto piccolo può non vedersi, mentre un aumento pubblicato non può nascere dall&apos;arrotondamento. In{" "}
+              {integer.format(smallest)} dei {integer.format(both.comuni)} Comuni con meno abitanti e più suolo consumato è quello minimo, 0,01 punti.
+            </li>
             <li>Un Comune ha gli abitanti in calo se al 31 dicembre {end} ne aveva meno che al 31 dicembre {start}.</li>
             <li>
               {integer.format(group("nonConfrontabile").comuni)} Comuni non hanno il confronto sugli abitanti perché in questi anni ne è nato uno nuovo da una parte del loro

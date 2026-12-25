@@ -69,6 +69,12 @@ try {
           const n = data.cases.rows.filter((row) => row[5] === kind.id).length;
           has(await text(`[data-class="${kind.id}"]`), it(n), kind.name);
         }
+        // The limits of the figures are on the page: contracts of 100 million or more, and cases without a winner.
+        const large = data.national.at(-1).oltre100Milioni;
+        const senza = (blocks) => (blocks.reduce((sum, b) => sum + b.diretto[1] + b.negoziata[1], 0)
+          / blocks.reduce((sum, b) => sum + ["diretto", "negoziata", "ristretta", "aperta", "altra"].reduce((n, f) => n + b[f][1], 0), 0)) * 100;
+        for (const blocks of [[data.national.at(-1), large], [data.national.at(-1), { ...large, diretto: [0, 0] }]]) has(await text("#anni"), `${it(senza(blocks), 1)}%`, "quota con gli importi grandi");
+        has(await text("#motivi"), it(data.withoutWinner.reduce((sum, n) => sum + n, 0)), "casi senza vincitore");
         // The provinces open from the keyboard.
         await page.focus("#regioni summary");
         await page.keyboard.press("Enter");
@@ -90,6 +96,13 @@ try {
         assert.equal(requests, 0, "l'elenco completo non va chiesto senza un'azione");
         await page.focus(input);
         await page.waitForFunction(() => document.querySelector("#cerca [role=status]").textContent.includes("Riprova"));
+        // Asking for the next page while the list is missing must not number the first rows as page 2.
+        const pager = () => page.$eval("#cerca nav span", (el) => el.textContent);
+        const tries = requests;
+        await page.$$eval("#cerca nav button", (buttons) => buttons[1].click());
+        await page.waitForFunction(() => document.querySelector("#cerca [role=status]").textContent.includes("Riprova"));
+        assert.equal(requests, tries + 1, "la pagina successiva deve riprovare lo scaricamento");
+        assert.match(await pager(), /^1 di /u, "pagina indicata senza l'elenco completo");
         fail = false;
         await page.$$eval("#cerca [role=status] button", (buttons) => buttons[0].click());
         const complete = () => page.waitForFunction((n) => document.querySelector("#cerca [role=status]").textContent.startsWith(n), {}, it(data.stations.rows.length));

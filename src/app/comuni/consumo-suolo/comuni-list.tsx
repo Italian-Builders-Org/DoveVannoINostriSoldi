@@ -74,7 +74,8 @@ export function ConsumoSuoloList({ first, total, regions, groups }: Props) {
   );
   const found = rows ? sorted.length : total;
   const pages = Math.max(1, Math.ceil(found / PAGE_SIZE));
-  const current = Math.min(page, pages - 1);
+  // Until the full list is here the table shows the first page, whatever page was asked.
+  const current = rows ? Math.min(page, pages - 1) : 0;
   const visible = rows ? sorted.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE) : first;
 
   const sortHeader = (colonna: Colonna, label: string) => {

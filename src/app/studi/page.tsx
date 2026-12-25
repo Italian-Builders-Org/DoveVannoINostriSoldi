@@ -163,6 +163,16 @@ export default function StudiesPage() {
           cta: "Leggi lo studio",
         },
         {
+          id: "comuni-consumo-suolo",
+          kind: "Studio",
+          topic: "Territorio",
+          title: "Consumo di suolo: dove si costruisce mentre gli abitanti calano",
+          href: "/comuni/consumo-suolo",
+          summary:
+            "Suolo consumato, popolazione e permessi di costruire messi a confronto Comune per Comune dal 2015 al 2023, con i dati ISPRA, ISTAT e dei rendiconti: Regioni, grandezza dei Comuni e ricerca.",
+          cta: "Leggi lo studio",
+        },
+        {
           id: "corte-dei-conti-bilanci-locali",
           kind: "Studio",
           topic: "Controlli sui bilanci",
@@ -240,6 +250,16 @@ export default function StudiesPage() {
           href: "/studi/superbonus",
           summary:
             "Le detrazioni maturate con il Superbonus per regione e per abitante, condomini e case unifamiliari a confronto, andamento mese per mese e peso delle frodi, dai report ENEA e dai dati dell'Agenzia delle Entrate.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "appalti-senza-gara",
+          kind: "Studio",
+          topic: "Appalti",
+          title: "Appalti senza gara: dove sono e chi li affida",
+          href: "/appalti/senza-gara",
+          summary:
+            "Affidamenti diretti e procedure negoziate senza bando da 40.000 euro in su, dal 2019 al 2025: confronto tra Regioni, province e tipi di ente, ricerca per ente e controllo dei 18.282 affidamenti sopra soglia senza un'eccezione indicata.",
           cta: "Leggi lo studio",
         },
         {

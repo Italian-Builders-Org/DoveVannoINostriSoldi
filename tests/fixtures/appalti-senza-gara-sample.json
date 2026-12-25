@@ -1,0 +1,1446 @@
+{
+ "schemaVersion": 1,
+ "datasetId": "appalti-senza-gara",
+ "version": "test",
+ "observedAt": "2026-12-25",
+ "years": [
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "recentYears": [
+  2024,
+  2025
+ ],
+ "families": [
+  "diretto",
+  "negoziata",
+  "ristretta",
+  "aperta",
+  "altra"
+ ],
+ "minimumStation": 20,
+ "national": [
+  {
+   "year": 2019,
+   "diretto": [
+    0,
+    0
+   ],
+   "negoziata": [
+    0,
+    0
+   ],
+   "ristretta": [
+    0,
+    0
+   ],
+   "aperta": [
+    0,
+    0
+   ],
+   "altra": [
+    0,
+    0
+   ],
+   "oltre100Milioni": {
+    "diretto": [
+     0,
+     0
+    ],
+    "negoziata": [
+     0,
+     0
+    ],
+    "ristretta": [
+     0,
+     0
+    ],
+    "aperta": [
+     0,
+     0
+    ],
+    "altra": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "year": 2020,
+   "diretto": [
+    0,
+    0
+   ],
+   "negoziata": [
+    0,
+    0
+   ],
+   "ristretta": [
+    0,
+    0
+   ],
+   "aperta": [
+    0,
+    0
+   ],
+   "altra": [
+    0,
+    0
+   ],
+   "oltre100Milioni": {
+    "diretto": [
+     0,
+     0
+    ],
+    "negoziata": [
+     0,
+     0
+    ],
+    "ristretta": [
+     0,
+     0
+    ],
+    "aperta": [
+     0,
+     0
+    ],
+    "altra": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "year": 2021,
+   "diretto": [
+    2,
+    600000
+   ],
+   "negoziata": [
+    0,
+    0
+   ],
+   "ristretta": [
+    0,
+    0
+   ],
+   "aperta": [
+    0,
+    0
+   ],
+   "altra": [
+    0,
+    0
+   ],
+   "oltre100Milioni": {
+    "diretto": [
+     0,
+     0
+    ],
+    "negoziata": [
+     0,
+     0
+    ],
+    "ristretta": [
+     0,
+     0
+    ],
+    "aperta": [
+     0,
+     0
+    ],
+    "altra": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "year": 2022,
+   "diretto": [
+    3,
+    900000
+   ],
+   "negoziata": [
+    0,
+    0
+   ],
+   "ristretta": [
+    0,
+    0
+   ],
+   "aperta": [
+    0,
+    0
+   ],
+   "altra": [
+    0,
+    0
+   ],
+   "oltre100Milioni": {
+    "diretto": [
+     0,
+     0
+    ],
+    "negoziata": [
+     0,
+     0
+    ],
+    "ristretta": [
+     0,
+     0
+    ],
+    "aperta": [
+     0,
+     0
+    ],
+    "altra": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "year": 2023,
+   "diretto": [
+    1,
+    300000
+   ],
+   "negoziata": [
+    0,
+    0
+   ],
+   "ristretta": [
+    0,
+    0
+   ],
+   "aperta": [
+    0,
+    0
+   ],
+   "altra": [
+    0,
+    0
+   ],
+   "oltre100Milioni": {
+    "diretto": [
+     0,
+     0
+    ],
+    "negoziata": [
+     0,
+     0
+    ],
+    "ristretta": [
+     0,
+     0
+    ],
+    "aperta": [
+     0,
+     0
+    ],
+    "altra": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "year": 2024,
+   "diretto": [
+    2,
+    350000
+   ],
+   "negoziata": [
+    0,
+    0
+   ],
+   "ristretta": [
+    0,
+    0
+   ],
+   "aperta": [
+    0,
+    0
+   ],
+   "altra": [
+    0,
+    0
+   ],
+   "oltre100Milioni": {
+    "diretto": [
+     0,
+     0
+    ],
+    "negoziata": [
+     0,
+     0
+    ],
+    "ristretta": [
+     0,
+     0
+    ],
+    "aperta": [
+     0,
+     0
+    ],
+    "altra": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "year": 2025,
+   "diretto": [
+    19,
+    900000
+   ],
+   "negoziata": [
+    2,
+    100000
+   ],
+   "ristretta": [
+    0,
+    0
+   ],
+   "aperta": [
+    5,
+    5000000
+   ],
+   "altra": [
+    0,
+    0
+   ],
+   "oltre100Milioni": {
+    "diretto": [
+     1,
+     150000000
+    ],
+    "negoziata": [
+     0,
+     0
+    ],
+    "ristretta": [
+     0,
+     0
+    ],
+    "aperta": [
+     0,
+     0
+    ],
+    "altra": [
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "negotiatedCodes": [
+  {
+   "code": "PROCEDURA NEGOZIATA SENZA PREVIA PUBBLICAZIONE",
+   "years": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "code": "PROCEDURA NEGOZIATA PER AFFIDAMENTI SOTTO SOGLIA",
+   "years": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "code": "PROCEDURA NEGOZIATA SENZA PREVIA INDIZIONE DI GARA (SETTORI SPECIALI)",
+   "years": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "awardCoverage": [
+  {
+   "year": 2019,
+   "diretto": null,
+   "aperta": null
+  },
+  {
+   "year": 2020,
+   "diretto": null,
+   "aperta": null
+  },
+  {
+   "year": 2021,
+   "diretto": 0.0,
+   "aperta": null
+  },
+  {
+   "year": 2022,
+   "diretto": 100.0,
+   "aperta": null
+  },
+  {
+   "year": 2023,
+   "diretto": 100.0,
+   "aperta": null
+  },
+  {
+   "year": 2024,
+   "diretto": 100.0,
+   "aperta": null
+  },
+  {
+   "year": 2025,
+   "diretto": 100.0,
+   "aperta": 0.0
+  }
+ ],
+ "withoutWinner": [
+  0,
+  0,
+  1,
+  0,
+  0,
+  0,
+  0
+ ],
+ "byType": [
+  {
+   "id": "comuni",
+   "name": "Comuni e unioni di Comuni",
+   "diretto": [
+    18,
+    900000
+   ],
+   "negoziata": [
+    2,
+    100000
+   ],
+   "ristretta": [
+    0,
+    0
+   ],
+   "aperta": [
+    5,
+    5000000
+   ],
+   "altra": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "province",
+   "name": "Province e Città metropolitane",
+   "diretto": [
+    0,
+    0
+   ],
+   "negoziata": [
+    0,
+    0
+   ],
+   "ristretta": [
+    0,
+    0
+   ],
+   "aperta": [
+    0,
+    0
+   ],
+   "altra": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "regioni",
+   "name": "Regioni e Province autonome",
+   "diretto": [
+    0,
+    0
+   ],
+   "negoziata": [
+    0,
+    0
+   ],
+   "ristretta": [
+    0,
+    0
+   ],
+   "aperta": [
+    0,
+    0
+   ],
+   "altra": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "sanita",
+   "name": "Aziende sanitarie e ospedali",
+   "diretto": [
+    1,
+    300000
+   ],
+   "negoziata": [
+    0,
+    0
+   ],
+   "ristretta": [
+    0,
+    0
+   ],
+   "aperta": [
+    0,
+    0
+   ],
+   "altra": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "scuole",
+   "name": "Scuole",
+   "diretto": [
+    0,
+    0
+   ],
+   "negoziata": [
+    0,
+    0
+   ],
+   "ristretta": [
+    0,
+    0
+   ],
+   "aperta": [
+    0,
+    0
+   ],
+   "altra": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "universita",
+   "name": "Università, conservatori e accademie",
+   "diretto": [
+    0,
+    0
+   ],
+   "negoziata": [
+    0,
+    0
+   ],
+   "ristretta": [
+    0,
+    0
+   ],
+   "aperta": [
+    0,
+    0
+   ],
+   "altra": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "altri",
+   "name": "Altri enti locali",
+   "diretto": [
+    0,
+    0
+   ],
+   "negoziata": [
+    0,
+    0
+   ],
+   "ristretta": [
+    0,
+    0
+   ],
+   "aperta": [
+    0,
+    0
+   ],
+   "altra": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "centrali",
+   "name": "Ministeri, agenzie ed enti nazionali",
+   "diretto": [
+    1,
+    50000
+   ],
+   "negoziata": [
+    0,
+    0
+   ],
+   "ristretta": [
+    0,
+    0
+   ],
+   "aperta": [
+    0,
+    0
+   ],
+   "altra": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "societa",
+   "name": "Società pubbliche e gestori di servizi",
+   "diretto": [
+    0,
+    0
+   ],
+   "negoziata": [
+    0,
+    0
+   ],
+   "ristretta": [
+    0,
+    0
+   ],
+   "aperta": [
+    0,
+    0
+   ],
+   "altra": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "assente",
+   "name": "Non presenti in IndicePA",
+   "diretto": [
+    1,
+    0
+   ],
+   "negoziata": [
+    0,
+    0
+   ],
+   "ristretta": [
+    0,
+    0
+   ],
+   "aperta": [
+    0,
+    0
+   ],
+   "altra": [
+    0,
+    0
+   ]
+  }
+ ],
+ "byRegion": [
+  {
+   "code": "03",
+   "name": "Lombardia",
+   "years": [
+    {
+     "diretto": [
+      0,
+      0
+     ],
+     "negoziata": [
+      0,
+      0
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      0,
+      0
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    },
+    {
+     "diretto": [
+      0,
+      0
+     ],
+     "negoziata": [
+      0,
+      0
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      0,
+      0
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    },
+    {
+     "diretto": [
+      0,
+      0
+     ],
+     "negoziata": [
+      0,
+      0
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      0,
+      0
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    },
+    {
+     "diretto": [
+      0,
+      0
+     ],
+     "negoziata": [
+      0,
+      0
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      0,
+      0
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    },
+    {
+     "diretto": [
+      0,
+      0
+     ],
+     "negoziata": [
+      0,
+      0
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      0,
+      0
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    },
+    {
+     "diretto": [
+      0,
+      0
+     ],
+     "negoziata": [
+      0,
+      0
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      0,
+      0
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    },
+    {
+     "diretto": [
+      18,
+      900000
+     ],
+     "negoziata": [
+      2,
+      100000
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      5,
+      5000000
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    }
+   ],
+   "sopraSoglia": 0
+  },
+  {
+   "code": "15",
+   "name": "Campania",
+   "years": [
+    {
+     "diretto": [
+      0,
+      0
+     ],
+     "negoziata": [
+      0,
+      0
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      0,
+      0
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    },
+    {
+     "diretto": [
+      0,
+      0
+     ],
+     "negoziata": [
+      0,
+      0
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      0,
+      0
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    },
+    {
+     "diretto": [
+      2,
+      600000
+     ],
+     "negoziata": [
+      0,
+      0
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      0,
+      0
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    },
+    {
+     "diretto": [
+      2,
+      600000
+     ],
+     "negoziata": [
+      0,
+      0
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      0,
+      0
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    },
+    {
+     "diretto": [
+      1,
+      300000
+     ],
+     "negoziata": [
+      0,
+      0
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      0,
+      0
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    },
+    {
+     "diretto": [
+      1,
+      300000
+     ],
+     "negoziata": [
+      0,
+      0
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      0,
+      0
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    },
+    {
+     "diretto": [
+      0,
+      0
+     ],
+     "negoziata": [
+      0,
+      0
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      0,
+      0
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    }
+   ],
+   "sopraSoglia": 4
+  },
+  {
+   "code": "12",
+   "name": "Lazio",
+   "years": [
+    {
+     "diretto": [
+      0,
+      0
+     ],
+     "negoziata": [
+      0,
+      0
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      0,
+      0
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    },
+    {
+     "diretto": [
+      0,
+      0
+     ],
+     "negoziata": [
+      0,
+      0
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      0,
+      0
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    },
+    {
+     "diretto": [
+      0,
+      0
+     ],
+     "negoziata": [
+      0,
+      0
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      0,
+      0
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    },
+    {
+     "diretto": [
+      0,
+      0
+     ],
+     "negoziata": [
+      0,
+      0
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      0,
+      0
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    },
+    {
+     "diretto": [
+      0,
+      0
+     ],
+     "negoziata": [
+      0,
+      0
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      0,
+      0
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    },
+    {
+     "diretto": [
+      0,
+      0
+     ],
+     "negoziata": [
+      0,
+      0
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      0,
+      0
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    },
+    {
+     "diretto": [
+      0,
+      0
+     ],
+     "negoziata": [
+      0,
+      0
+     ],
+     "ristretta": [
+      0,
+      0
+     ],
+     "aperta": [
+      0,
+      0
+     ],
+     "altra": [
+      0,
+      0
+     ]
+    }
+   ],
+   "sopraSoglia": 0
+  }
+ ],
+ "byProvince": [
+  {
+   "code": "015",
+   "name": "Milano",
+   "sign": "MI",
+   "region": "03",
+   "diretto": [
+    18,
+    900000
+   ],
+   "negoziata": [
+    2,
+    100000
+   ],
+   "ristretta": [
+    0,
+    0
+   ],
+   "aperta": [
+    5,
+    5000000
+   ],
+   "altra": [
+    0,
+    0
+   ],
+   "sopraSoglia": 0
+  },
+  {
+   "code": "063",
+   "name": "Napoli",
+   "sign": "NA",
+   "region": "15",
+   "diretto": [
+    1,
+    300000
+   ],
+   "negoziata": [
+    0,
+    0
+   ],
+   "ristretta": [
+    0,
+    0
+   ],
+   "aperta": [
+    0,
+    0
+   ],
+   "altra": [
+    0,
+    0
+   ],
+   "sopraSoglia": 4
+  },
+  {
+   "code": "058",
+   "name": "Roma",
+   "sign": "RM",
+   "region": "12",
+   "diretto": [
+    0,
+    0
+   ],
+   "negoziata": [
+    0,
+    0
+   ],
+   "ristretta": [
+    0,
+    0
+   ],
+   "aperta": [
+    0,
+    0
+   ],
+   "altra": [
+    0,
+    0
+   ],
+   "sopraSoglia": 0
+  }
+ ],
+ "stations": {
+  "columns": [
+   "nome",
+   "tipo",
+   "provincia",
+   "diretti",
+   "negoziate",
+   "procedure",
+   "euroDiretti",
+   "sopraSoglia"
+  ],
+  "rows": [
+   [
+    "COMUNE DI MILANO",
+    "comuni",
+    0,
+    18,
+    2,
+    25,
+    900000,
+    0
+   ],
+   [
+    "Nome non indicato",
+    "assente",
+    null,
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   [
+    "AZIENDA SANITARIA DI NAPOLI",
+    "sanita",
+    1,
+    1,
+    0,
+    1,
+    300000,
+    4
+   ]
+  ]
+ },
+ "reasons": {
+  "classes": [
+   {
+    "id": "urgenza",
+    "name": "Urgenza indicata nel campo dedicato",
+    "years": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "collegamento",
+    "name": "Collegato a un contratto o a una gara precedente",
+    "years": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "nessuna",
+    "name": "Risposta: nessuna urgenza",
+    "years": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "nonApplicabile",
+    "name": "Risposta: non applicabile",
+    "years": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "codiceSenzaTesto",
+    "name": "Codice «non applicabile» senza descrizione",
+    "years": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0
+    ]
+   },
+   {
+    "id": "vuoto",
+    "name": "Campo vuoto",
+    "years": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  "genericCpv": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "detail": [
+   {
+    "class": "collegamento",
+    "name": "CONSEGNE COMPLEMENTARI",
+    "n": 1
+   },
+   {
+    "class": "urgenza",
+    "name": "SOMMA URGENZA",
+    "n": 1
+   }
+  ]
+ },
+ "cases": {
+  "columns": [
+   "cig",
+   "anno",
+   "stazione",
+   "importo",
+   "soglia",
+   "classe"
+  ],
+  "rows": [
+   [
+    "IS",
+    2022,
+    1,
+    300000.0,
+    139000,
+    "nessuna"
+   ],
+   [
+    "NC",
+    2022,
+    2,
+    300000.0,
+    139000,
+    "collegamento"
+   ],
+   [
+    "NU",
+    2022,
+    2,
+    300000.0,
+    139000,
+    "urgenza"
+   ],
+   [
+    "NN",
+    2023,
+    2,
+    300000.0,
+    139000,
+    "nessuna"
+   ],
+   [
+    "NA",
+    2024,
+    2,
+    300000.0,
+    140000,
+    "codiceSenzaTesto"
+   ]
+  ]
+ },
+ "sources": [
+  {
+   "id": "anac-cig",
+   "label": "CIG",
+   "owner": "ANAC",
+   "url": "https://dati.anticorruzione.it/",
+   "license": "CC BY-SA 4.0"
+  }
+ ]
+}

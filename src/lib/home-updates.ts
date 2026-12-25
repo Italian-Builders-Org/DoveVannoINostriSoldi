@@ -23,27 +23,27 @@ export const HOME_UPDATES_MAX = 3;
 
 export const HOME_UPDATES: readonly HomeUpdate[] = [
   {
+    id: "comuni-consumo-suolo",
+    date: "2026-12-25",
+    href: "/comuni/consumo-suolo",
+    kind: "Studio",
+    title: "Meno abitanti, più suolo consumato",
+    summary: "Succede in due Comuni su tre. Il confronto con la popolazione e i permessi di costruire.",
+  },
+  {
+    id: "appalti-senza-gara",
+    date: "2026-12-25",
+    href: "/appalti/senza-gara",
+    kind: "Studio",
+    title: "Appalti senza gara: dove sono e chi li affida",
+    summary: "Nel 2025 sono 72 su 100 sopra i 40.000 euro. Il confronto tra Regioni, province ed enti.",
+  },
+  {
     id: "radar-anomalie",
     date: "2026-12-24",
     href: "/controlli/radar-anomalie",
     kind: "Dati",
     title: "Da quasi zero a milioni, e poi di nuovo quasi zero",
     summary: "714 imprese con molti contratti pubblici in uno o due anni e quasi niente prima e dopo.",
-  },
-  {
-    id: "comuni-riscossione",
-    date: "2026-12-24",
-    href: "/comuni/riscossione",
-    kind: "Studio",
-    title: "IMU, TARI e multe: quanto incassano i Comuni",
-    summary: "La quota incassata entro l'anno, Regione per Regione e Comune per Comune.",
-  },
-  {
-    id: "societa-partecipate",
-    date: "2026-12-22",
-    href: "/studi/societa-partecipate",
-    kind: "Studio",
-    title: "Società pubbliche: consulenze, perdite e cause",
-    summary: "Chi compra consulenze, chi perde da anni e chi ha più cause e crediti incerti.",
   },
 ];

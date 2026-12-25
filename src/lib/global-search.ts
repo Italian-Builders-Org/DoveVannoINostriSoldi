@@ -246,6 +246,8 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "/patrimonio": ["immobili pubblici", "fabbricati fermi", "patrimonio immobiliare"],
   "/appalti": ["appalti", "contratti", "gare", "acquisti"],
   "/appalti/dettaglio": ["appalti dettagli", "fornitori"],
+  "/comuni/consumo-suolo": ["consumo di suolo", "cementificazione", "suolo consumato", "permessi di costruire", "oneri di urbanizzazione"],
+  "/appalti/senza-gara": ["appalti senza gara", "affidamento diretto", "affidamenti diretti", "procedura negoziata", "senza bando"],
   "/appalti/operatori": [
     "imprese aggiudicatarie",
     "aggiudicatari",

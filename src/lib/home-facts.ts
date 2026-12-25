@@ -1,11 +1,8 @@
 import "server-only";
 
-import { procurementComparisons } from "@/lib/audit-data";
 import {
   eurostatCofogData,
-  eurostatCofogMetadata,
   queryEurostatCofog,
-  queryEurostatCofogGf01Detail,
 } from "@/lib/eurostat-cofog-snapshot";
 import type { ShareFactCardInput, ShareFactVisual } from "@/lib/share-fact-card";
 
@@ -14,8 +11,6 @@ export type HomeFact = Readonly<Required<ShareFactCardInput> & { id: string; sou
 
 const billions = (value: number, digits = 1) =>
   `${value.toLocaleString("it-IT", { maximumFractionDigits: digits, useGrouping: true })} mld €`;
-
-const percent = (value: number) => `${value.toLocaleString("it-IT", { maximumFractionDigits: 1 })}%`;
 
 /** Due importi a confronto: la barra più lunga vale 100, l'altra è in proporzione. */
 function bars(first: [string, string, number], second: [string, string, number]): ShareFactVisual {
@@ -31,6 +26,35 @@ function bars(first: [string, string, number], second: [string, string, number])
  * dati e fallisce se uno studio viene aggiornato senza aggiornare la card.
  */
 export const STUDY_FACTS = {
+  suolo: {
+    id: "comuni-consumo-suolo",
+    title: "Due Comuni su tre perdono abitanti ma consumano altro suolo",
+    value: "5.248 su 7.887",
+    detail: "Dal 2015 al 2023 hanno coperto altri 32.846 ettari di terreno.",
+    source: "ISPRA e ISTAT, 2015-2023",
+    sourceHref: "https://www.istat.it/statistica-sperimentale/aggiornamento-degli-indicatori-del-sistema-informativo-a-misura-di-comune/",
+    path: "/comuni/consumo-suolo",
+    color: "red",
+    visual: { kind: "dots", on: 2, of: 3 },
+  },
+  appalti: {
+    id: "appalti-senza-gara",
+    title: "Sopra i 40.000 euro, 72 appalti su 100 sono senza un bando",
+    value: "72,0%",
+    detail: "Sono contratti più piccoli: valgono il 21,4% dei soldi, senza contare quelli da 100 milioni in su.",
+    source: "ANAC, appalti 2025",
+    sourceHref: "https://dati.anticorruzione.it/opendata/dataset/cig-2025",
+    path: "/appalti/senza-gara",
+    color: "red",
+    // Two shares of the same whole: the bars are the percentages, not scaled to the longest.
+    visual: {
+      kind: "bars",
+      bars: [
+        { label: "Sul numero di appalti", amount: "72,0%", width: 72 },
+        { label: "Sul totale dei soldi", amount: "21,4%", width: 21 },
+      ],
+    },
+  },
   capodanno: {
     id: "capodanno-olbia",
     title: "Olbia ha speso più di Napoli per il Capodanno in piazza",
@@ -140,48 +164,16 @@ export function buildHomeFacts(): HomeFact[] {
   const year = eurostatCofogData.period.to;
   const spending = (code: string) =>
     queryEurostatCofog({ geo: "IT", year, function: code }).observations[0].amountCents / 1e11;
-  const debt = queryEurostatCofogGf01Detail(year).observations
-    .filter((row) => row.function === "GF0107")
-    .reduce((sum, row) => sum + row.amountCents / 1e11, 0);
-  const [health, school] = [spending("GF07"), spending("GF09")];
-  const secondsInYear = (Date.UTC(year + 1, 0) - Date.UTC(year, 0)) / 1000;
-  const perSecond = Math.round((debt * 1e9) / secondsInYear).toLocaleString("it-IT", { useGrouping: "always" });
-  const contracts = procurementComparisons[2025];
+  const health = spending("GF07");
 
   return [
-    {
-      id: "debito-al-secondo",
-      title: `Il debito pubblico ci costa ${perSecond} euro al secondo`,
-      value: billions(debt),
-      detail: "In un anno, quasi quanto spendiamo per l’istruzione.",
-      source: `Eurostat, ${year}`,
-      sourceHref: eurostatCofogMetadata.source.landingUrl,
-      path: "/spese/servizi-generali",
-      color: "red",
-      visual: bars(["Costo del debito", billions(debt), debt], ["Istruzione", billions(school), school]),
-    },
+    STUDY_FACTS.suolo,
     STUDY_FACTS.capodanno,
     STUDY_FACTS.ottoPerMille,
     STUDY_FACTS.luminarie,
     STUDY_FACTS.studentati,
     STUDY_FACTS.camera,
-    {
-      id: "appalti-senza-gara",
-      title: "Più della metà degli appalti si assegna senza gara",
-      value: percent(contracts.byNumber),
-      detail: `Sono gli affidamenti diretti da 40 mila euro in su: tanti contratti, ma solo il ${percent(contracts.byValue)} dei soldi.`,
-      source: "ANAC, appalti 2025",
-      sourceHref: contracts.sourceUrl,
-      path: "/appalti",
-      color: "red",
-      visual: {
-        kind: "bars",
-        bars: [
-          { label: "Sul numero di appalti", amount: percent(contracts.byNumber), width: Math.round(contracts.byNumber) },
-          { label: "Sul totale dei soldi", amount: percent(contracts.byValue), width: Math.round(contracts.byValue) },
-        ],
-      },
-    },
+    STUDY_FACTS.appalti,
     STUDY_FACTS.natale,
     {
       id: "superbonus-sanita",

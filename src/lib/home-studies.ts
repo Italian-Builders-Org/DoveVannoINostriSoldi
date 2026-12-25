@@ -21,6 +21,22 @@ export type HomeStudy = Readonly<{
 
 export const HOME_STUDIES: readonly HomeStudy[] = [
   {
+    id: "comuni-riscossione",
+    href: "/comuni/riscossione",
+    kind: "Studio",
+    topic: "Entrate dei Comuni",
+    title: "IMU, TARI e multe: quanto incassano i Comuni",
+    preview: { source: "live", target: { kind: "element", selector: "main figure[class*='mapFigure'] svg" } },
+  },
+  {
+    id: "societa-partecipate",
+    href: "/studi/societa-partecipate",
+    kind: "Studio",
+    topic: "Società pubbliche",
+    title: "Società pubbliche: chi compra consulenze, chi perde e chi ha più cause",
+    preview: { source: "live", target: { kind: "element", selector: "main figure" } },
+  },
+  {
     id: "corte-dei-conti-bilanci-locali",
     href: "/studi/corte-dei-conti-bilanci-locali",
     kind: "Studio",

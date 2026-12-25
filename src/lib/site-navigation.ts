@@ -135,6 +135,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/comuni", label: "Cerca il tuo Comune", group: "Comuni" },
       { href: "/comuni/dissesto", label: "Comuni in dissesto o riequilibrio", group: "Comuni" },
       { href: "/comuni/riscossione", label: "Riscossione IMU, TARI e multe", group: "Comuni" },
+      { href: "/comuni/consumo-suolo", label: "Consumo di suolo", group: "Comuni" },
       {
         href: "/mobilita",
         label: "Mobilità",
@@ -240,6 +241,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
           { href: "/appalti/consip-da-confrontare", label: "Acquisti da rendere confrontabili" },
           { href: "/appalti/ted", label: "Avvisi TED" },
           { href: "/appalti/concorrenza", label: "Concorrenza nelle gare" },
+          { href: "/appalti/senza-gara", label: "Appalti senza gara" },
           { href: "/appalti/dettaglio", label: "Dettaglio e fornitori" },
           { href: "/appalti/licenze-software", label: "Licenze software della PA" },
         ],

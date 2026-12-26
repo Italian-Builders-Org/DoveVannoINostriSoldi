@@ -59,7 +59,7 @@ test("form fields keep a visible edge: 3:1 on every shared surface, light and da
   for await (const file of glob("**/*.css", { cwd: root })) {
     const source = (await readFile(new URL(file.replaceAll("\\", "/"), root), "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
     for (const [, selector, body] of source.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-      const isField = /(^|[\s,(>])(input|select|textarea)(?![\w-])[^\s,]*\s*(,|$)|\.(inputSurface|editMessage)(:\S+)*\s*$/.test(selector.trim());
+      const isField = /(^|[\s,(>])(input|select|textarea)(?![\w-])[^\s,]*\s*(,|$)|\.(inputSurface|editMessage)(:\S+)?\s*$/.test(selector.trim());
       if (isField && /border(-color)?:[^;]*(--color-divider|--color-neutral-[23]00\)(?!\))|-stroke|transparent)/.test(body)) weak.push(`${file}: ${selector.trim()}`);
     }
   }

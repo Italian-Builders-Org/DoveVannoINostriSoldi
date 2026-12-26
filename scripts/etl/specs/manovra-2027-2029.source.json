@@ -1,0 +1,2479 @@
+{
+ "version": "2026-12-24",
+ "observedAt": "2026-12-24",
+ "act": {
+  "id": "A.C. 3174-bis-A/R",
+  "title": "Bilancio di previsione dello Stato per l’anno finanziario 2027 e bilancio pluriennale per il triennio 2027-2029",
+  "url": "https://www.camera.it/leg19/126?leg=19&idDocumento=3174-bis",
+  "commi": 894,
+  "senato": "A.S. 2132"
+ },
+ "iter": [
+  {
+   "date": "2026-10-30",
+   "label": "Il Governo presenta il disegno di legge alla Camera"
+  },
+  {
+   "date": "2026-12-20",
+   "label": "La Commissione Bilancio chiude il testo"
+  },
+  {
+   "date": "2026-12-21",
+   "label": "La Camera vota la fiducia: 216 sì, 134 no"
+  },
+  {
+   "date": "2026-12-22",
+   "label": "Voto finale della Camera: 210 sì, 139 no"
+  },
+  {
+   "date": null,
+   "label": "Voto del Senato, atteso entro il 31 dicembre"
+  },
+  {
+   "date": null,
+   "label": "Pubblicazione in Gazzetta Ufficiale"
+  }
+ ],
+ "artefacts": {
+  "testo": {
+   "path": ".cache/manovra-2027/locked/camera-ac-3174-bis-A-R.pdf",
+   "sha256": "3e2c5f64b8772dab6eb4a56b8d3de700896e7abcf0aa3e46273acb5f38a2c4ef",
+   "url": "https://documenti.camera.it/leg19/pdl/pdf/leg.19.pdl.camera.3174-bis_AR.19PDL0229110.pdf",
+   "label": "Testo della Commissione, A.C. 3174-bis-A/R"
+  },
+  "nota": {
+   "path": ".cache/manovra-2027/locked/camera-ac-3174-bis-I.pdf",
+   "sha256": "63fef013bf375faf6ea1aef9ea97680bfa09d1c441cc819577b3a196b7663506",
+   "url": "https://documenti.camera.it/leg19/pdl/pdf/leg.19.pdl.camera.3174-bis.19PDL0226320.pdf",
+   "label": "Nota di variazioni, A.C. 3174-bis/I"
+  },
+  "governo": {
+   "path": ".cache/manovra-2027/locked/camera-ac-3174-bis-tomo1.pdf",
+   "sha256": "4571a1c828797243183d6355a46b08d3a662fe466675af911a5dbb5b97558109",
+   "url": "https://documenti.camera.it/leg19/pdl/pdf/leg.19.pdl.camera.3174-bis.19PDL0221760.pdf",
+   "label": "Disegno di legge del Governo, A.C. 3174-bis, tomo I"
+  },
+  "ordini": {
+   "path": ".cache/manovra-2027/locked/camera-sed0766-allegato-a.pdf",
+   "sha256": "50c5c43fdd8bd12f8845cac94b4a19dfaad8d365adc96c30195a1e424767ccc3",
+   "url": "https://documenti.camera.it/leg19/resoconti/assemblea/html/sed0766/leg.19.sed0766.allegato_a.pdf",
+   "label": "Allegato A alla seduta 766 della Camera, 22 dicembre 2026"
+  },
+  "stenografico": {
+   "path": ".cache/manovra-2027/locked/camera-sed0766-stenografico.pdf",
+   "sha256": "26ddc120db3b962b3b42d4eaa77cea5c5d13acaf8bb26e85b984a8fb2216ce2e",
+   "url": "https://documenti.camera.it/leg19/resoconti/assemblea/html/sed0766/stenografico.pdf",
+   "label": "Resoconto stenografico della seduta 766 della Camera, 22 dicembre 2026"
+  },
+  "bollettino03": {
+   "path": ".cache/manovra-2027/locked/camera-bollettino-20261203-com05.pdf",
+   "sha256": "6fd1f58ebea8fd962c29f66eca67bb50dd1347996d1bc916e4eb6f28abbad3e0",
+   "url": "https://documenti.camera.it/leg19/resoconti/commissioni/bollettini/pdf/2026/12/03/leg.19.bol0775.data20261203.com05.pdf",
+   "label": "Bollettino della Commissione Bilancio della Camera, 3 dicembre 2026"
+  },
+  "bollettino15": {
+   "path": ".cache/manovra-2027/locked/camera-bollettino-20261215-com05.pdf",
+   "sha256": "9778b9789ce9a04a64b2f9b45d8fe99e2de25e2c4ae95c9a8646cf293b901d5c",
+   "url": "https://documenti.camera.it/leg19/resoconti/commissioni/bollettini/pdf/2026/12/15/leg.19.bol0779.data20261215.com05.pdf",
+   "label": "Bollettino della Commissione Bilancio della Camera, 15 dicembre 2026"
+  },
+  "bollettino18": {
+   "path": ".cache/manovra-2027/locked/camera-bollettino-20261218-com05.pdf",
+   "sha256": "66740c6a7218bf29d621bfdba884d847b4d44709ecc20e9b25dc4aba471a97c2",
+   "url": "https://documenti.camera.it/leg19/resoconti/commissioni/bollettini/pdf/2026/12/18/leg.19.bol0782.data20261218.com05.pdf",
+   "label": "Bollettino della Commissione Bilancio della Camera, 18 dicembre 2026"
+  },
+  "dossier": {
+   "path": ".cache/manovra-2027/locked/camera-dossier-ID0016d.pdf",
+   "sha256": "dc8cf57604dd0db1f51432a0f1cfdf8f678bfcc475a264f8183bba38df3ffa96",
+   "url": "https://documenti.camera.it/leg19/dossier/pdf/ID0016d.pdf",
+   "label": "Dossier di sintesi dei Servizi Studi, 20 dicembre 2026"
+  },
+  "dpfp": {
+   "path": ".cache/manovra-2027/locked/camera-dossier-DFP20.pdf",
+   "sha256": "10f38d567947541de16cf1abbd1ebbb9c08ff43a7a7ec52cdffce55efc457b82",
+   "url": "https://documenti.camera.it/leg19/dossier/pdf/DFP20.pdf",
+   "label": "Dossier sul Documento programmatico di finanza pubblica 2026"
+  },
+  "bilancio2026": {
+   "path": ".cache/manovra-2027/locked/rgs-bilancio-in-breve-2026-2028.xlsx",
+   "sha256": "66ec6038b4f396ae89436757f89c85ac51e3a10ac90c41e031bcf299616fbf7d",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_in_breve/2026/Tavole_NB_2026_2028-per-pubblicazione.xlsx",
+   "label": "Ragioneria generale dello Stato, Bilancio in breve 2026-2028, tavole"
+  }
+ },
+ "transcription": "scripts/etl/specs/manovra-2027-odg.transcription.csv",
+ "points": "scripts/etl/specs/manovra-2027-odg.punti.csv",
+ "ordini": [
+  {
+   "numero": 34,
+   "firma": "Roberto Pella",
+   "gruppo": "Forza Italia",
+   "fondo": "875"
+  },
+  {
+   "numero": 73,
+   "firma": "Vanessa Cattoi",
+   "gruppo": "Lega",
+   "fondo": "877"
+  },
+  {
+   "numero": 74,
+   "firma": "Graziano Pizzimenti",
+   "gruppo": "Lega",
+   "fondo": "875"
+  },
+  {
+   "numero": 111,
+   "firma": "Galeazzo Bignami",
+   "gruppo": "Fratelli d’Italia",
+   "fondo": "875"
+  },
+  {
+   "numero": 172,
+   "firma": "Nicole Matteoni",
+   "gruppo": "Fratelli d’Italia",
+   "fondo": "875"
+  },
+  {
+   "numero": 184,
+   "firma": "Mauro Rotelli",
+   "gruppo": "Fratelli d’Italia",
+   "fondo": "875"
+  },
+  {
+   "numero": 194,
+   "firma": "Piergiorgio Cortelazzo",
+   "gruppo": "Forza Italia",
+   "fondo": "875"
+  },
+  {
+   "numero": 201,
+   "firma": "Nicola Ottaviani",
+   "gruppo": "Lega",
+   "fondo": "875"
+  },
+  {
+   "numero": 220,
+   "firma": "Francesco Saverio Romano",
+   "gruppo": "Noi Moderati",
+   "fondo": "875"
+  },
+  {
+   "numero": 228,
+   "firma": "Annarita Patriarca",
+   "gruppo": "Forza Italia",
+   "fondo": "875"
+  }
+ ],
+ "deputati": {
+  "snapshot": "src/data/generated/politici-camera-xix.json",
+  "label": "Camera dei deputati, Open Data: elenco dei deputati e dei gruppi, 17 settembre 2026",
+  "url": "https://dati.camera.it/"
+ },
+ "fondi": {
+  "875": {
+   "quote": "euro 91.539.000 per l’anno 2027, di euro 91.139.000 per l’anno 2028",
+   "cent": [
+    9153900000,
+    9113900000
+   ]
+  },
+  "877": {
+   "quote": "1.285.000 euro per ciascuno degli anni 2027 e 2028",
+   "cent": [
+    128500000,
+    128500000
+   ]
+  }
+ },
+ "superbonusQuote": {
+  "artefact": "dossier",
+  "page": 22,
+  "quote": "maggiori spese, per 18,4 miliardi di euro per il 2027"
+ },
+ "misure": [
+  {
+   "tema": "entrate",
+   "label": "Bollo auto: esente un veicolo a persona, fino a 80 kW per le auto. Lo Stato rimborsa le Regioni",
+   "comma": "12",
+   "anni": [
+    2293.5,
+    2316.2,
+    2338.8
+   ],
+   "quotes": [
+    "2.293,5 milioni di euro per l’anno 2027",
+    "2.316,2 milioni di euro per l’anno 2028",
+    "2.338,8 milioni di euro per l’anno 2029"
+   ]
+  },
+  {
+   "tema": "entrate",
+   "label": "Superbollo: per il 2027 si paga solo sopra i 200 kW",
+   "comma": "148",
+   "anni": [
+    64.3,
+    null,
+    null
+   ],
+   "quotes": [
+    "64,3 milioni di euro per l’anno 2027"
+   ],
+   "nota": "minore entrata"
+  },
+  {
+   "tema": "entrate",
+   "label": "Gratta e Vinci: concessione prorogata al 31 dicembre 2029, il concessionario paga lo Stato",
+   "comma": "109",
+   "anni": [
+    188,
+    null,
+    null
+   ],
+   "quotes": [
+    "pari a 188 milioni di euro"
+   ],
+   "nota": "soldi che lo Stato incassa, non una spesa",
+   "entrata": true
+  },
+  {
+   "tema": "sanita",
+   "label": "Aumento del finanziamento del Servizio sanitario",
+   "comma": "341",
+   "anni": [
+    2355,
+    2342,
+    2399
+   ],
+   "quotes": [
+    "2.355 milioni di euro per l’anno 2027, di 2.342 milioni di euro per l’anno 2028 e di 2.399 milioni di euro annui",
+    "anche per le finalità di cui ai commi 342, 343, 345 e 347"
+   ],
+   "nota": "comprende le quote dei commi 342, 343, 345 e 347"
+  },
+  {
+   "tema": "sanita",
+   "label": "Ulteriore aumento deciso in Parlamento",
+   "comma": "351",
+   "anni": [
+    510,
+    510,
+    260
+   ],
+   "quotes": [
+    "510 milioni di euro per ciascuno degli anni 2027 e 2028 e di 260 milioni di euro annui"
+   ]
+  },
+  {
+   "tema": "sanita",
+   "label": "Tariffe dei ricoveri per acuti",
+   "comma": "342",
+   "anni": [
+    500,
+    500,
+    500
+   ],
+   "quotes": [
+    "500 milioni di euro annui a decorrere dall’anno 2027"
+   ],
+   "quota": true,
+   "nota": "quota già compresa nel comma 341 (2.355 mln nel 2027): non si somma"
+  },
+  {
+   "tema": "sanita",
+   "label": "Straordinari di medici e personale per ridurre le liste d’attesa",
+   "comma": "345",
+   "anni": [
+    300,
+    null,
+    null
+   ],
+   "quotes": [
+    "pari complessivamente a 300 milioni di euro, di cui 213 milioni di euro per i dirigenti medici e 87 milioni di euro"
+   ],
+   "quota": true,
+   "nota": "quota già compresa nel comma 341 (2.355 mln nel 2027): non si somma"
+  },
+  {
+   "tema": "sanita",
+   "label": "Indennità per chi lavora in pronto soccorso",
+   "comma": "347",
+   "anni": [
+    380,
+    380,
+    380
+   ],
+   "quotes": [
+    "380 milioni di euro annui complessivi"
+   ],
+   "quota": true,
+   "nota": "quota già compresa nel comma 341 (2.355 mln nel 2027): non si somma"
+  },
+  {
+   "tema": "sanita",
+   "label": "Dispositivi medici: lo Stato paga una parte dei rimborsi chiesti alle aziende per il 2019-2023",
+   "comma": "410",
+   "anni": [
+    null,
+    350,
+    350
+   ],
+   "quotes": [
+    "350 milioni di euro per ciascuno degli anni dal 2028 al 2031"
+   ],
+   "nota": "350 milioni l’anno fino al 2031"
+  },
+  {
+   "tema": "sanita",
+   "label": "Alzheimer e altre demenze senili",
+   "comma": "343",
+   "anni": [
+    100,
+    null,
+    null
+   ],
+   "quotes": [
+    "100 milioni di euro per l’anno 2027"
+   ],
+   "quota": true,
+   "nota": "quota già compresa nel comma 341 (2.355 mln nel 2027): non si somma"
+  },
+  {
+   "tema": "sanita",
+   "label": "Mense e buoni pasto del personale: conto delle cause perse",
+   "comma": "346",
+   "anni": [
+    100,
+    null,
+    null
+   ],
+   "quotes": [
+    "100 milioni di euro per l’anno 2027"
+   ]
+  },
+  {
+   "tema": "pensioni",
+   "label": "Contributo una tantum di 300 euro per la salute agli over 75 con pensione fino a 28.000 euro",
+   "comma": "226",
+   "anni": [
+    1645,
+    null,
+    null
+   ],
+   "quotes": [
+    "1.645 milioni di euro per l’anno 2027"
+   ]
+  },
+  {
+   "tema": "pensioni",
+   "label": "Ape sociale prorogata al 31 dicembre 2027",
+   "comma": "210",
+   "anni": [
+    181.3,
+    372.4,
+    352.4
+   ],
+   "quotes": [
+    "181,3 milioni di euro per l’anno 2027",
+    "372,4 milioni di euro per l’anno 2028",
+    "352,4 milioni di euro per l’anno 2029"
+   ]
+  },
+  {
+   "tema": "pensioni",
+   "label": "Fondo per l’uscita dal lavoro, regole ancora da scrivere",
+   "comma": "222",
+   "anni": [
+    null,
+    null,
+    164.7
+   ],
+   "quotes": [
+    "164,7 milioni di euro per l’anno 2029"
+   ]
+  },
+  {
+   "tema": "pensioni",
+   "label": "Pensione anticipata dei giornalisti",
+   "comma": "696",
+   "anni": [
+    6,
+    6,
+    6
+   ],
+   "quotes": [
+    "6 milioni di euro per ciascuno degli anni dal 2027 al 2031"
+   ]
+  },
+  {
+   "tema": "scuola",
+   "label": "Fondo per gli enti pubblici di ricerca e i precari",
+   "comma": "668",
+   "anni": [
+    10,
+    15,
+    15
+   ],
+   "quotes": [
+    "10 milioni di euro per l’anno 2027 e di 15 milioni di euro annui a decorrere dall’anno 2028"
+   ]
+  },
+  {
+   "tema": "scuola",
+   "label": "Programma nazionale talenti per la ricerca",
+   "comma": "659",
+   "anni": [
+    null,
+    null,
+    15
+   ],
+   "quotes": [
+    "15 milioni di euro annui a decorrere dall’anno 2029"
+   ]
+  },
+  {
+   "tema": "scuola",
+   "label": "Strumenti musicali nuovi per gli studenti di conservatorio, fino a 500 euro",
+   "comma": "681",
+   "anni": [
+    8.1,
+    null,
+    null
+   ],
+   "quotes": [
+    "8,1 milioni di euro per l’anno 2027"
+   ]
+  },
+  {
+   "tema": "scuola",
+   "label": "Nuovi giochi della gioventù",
+   "comma": "648",
+   "anni": [
+    5,
+    5,
+    5
+   ],
+   "quotes": [
+    "5 milioni di euro annui a decorrere dall’anno 2027"
+   ]
+  },
+  {
+   "tema": "scuola",
+   "label": "Formazione dei docenti sulle competenze non cognitive",
+   "comma": "645",
+   "anni": [
+    4,
+    4,
+    null
+   ],
+   "quotes": [
+    "4 milioni di euro per ciascuno degli anni 2027 e 2028"
+   ]
+  },
+  {
+   "tema": "scuola",
+   "label": "Collegi di merito universitari",
+   "comma": "676",
+   "anni": [
+    1,
+    1,
+    null
+   ],
+   "quotes": [
+    "1 milione di euro per ciascuno degli anni 2027 e 2028"
+   ]
+  },
+  {
+   "tema": "scuola",
+   "label": "Studenti di infermieristica fuori sede",
+   "comma": "678",
+   "anni": [
+    0.5,
+    1,
+    null
+   ],
+   "quotes": [
+    "0,5 milioni di euro per l’anno 2027 e di 1 milione di euro per l’anno 2028"
+   ]
+  },
+  {
+   "tema": "difesa",
+   "label": "Missioni internazionali",
+   "comma": "592",
+   "anni": [
+    367.893695,
+    803.579339,
+    null
+   ],
+   "quotes": [
+    "euro 367.893.695 per l’anno 2027",
+    "euro 803.579.339 per l’anno 2028"
+   ]
+  },
+  {
+   "tema": "difesa",
+   "label": "Fondo contro le minacce ibride",
+   "comma": "594",
+   "anni": [
+    226,
+    299,
+    null
+   ],
+   "quotes": [
+    "226.000.000 euro per l’anno 2027 e di 299.000.000 euro per l’anno 2028"
+   ]
+  },
+  {
+   "tema": "difesa",
+   "label": "Forze armate: l’organico sale da 160.377 a 164.185 militari",
+   "comma": "567",
+   "anni": [
+    null,
+    278.685655,
+    242.956725
+   ],
+   "quotes": [
+    "euro 278.685.655 per l’anno 2028",
+    "euro 242.956.725 annui a decorrere dall’anno 2029"
+   ],
+   "nota": "l’aumento è scritto nel comma 564"
+  },
+  {
+   "tema": "difesa",
+   "label": "Riservisti ausiliari di Guardia di finanza, Polizia e Penitenziaria",
+   "comma": "598",
+   "anni": [
+    74.155871,
+    146.962046,
+    210.14207
+   ],
+   "quotes": [
+    "euro 21.615.871 per l’anno 2027, di euro 108.046.946 per l’anno 2028, di euro 210.142.070 per l’anno 2029",
+    "euro 52.540.000 per l’anno 2027 e di euro 38.915.100 per l’anno 2028"
+   ],
+   "parti": [
+    [
+     21.615871,
+     108.046946,
+     210.14207
+    ],
+    [
+     52.54,
+     38.9151,
+     0
+    ]
+   ]
+  },
+  {
+   "tema": "difesa",
+   "label": "Forze di riserva della difesa",
+   "comma": "563",
+   "anni": [
+    26.43,
+    160.13,
+    216.68
+   ],
+   "quotes": [
+    "euro 26.430.000 per l’anno 2027, di euro 160.130.000 per l’anno 2028, di euro 216.680.000 per l’anno 2029"
+   ]
+  },
+  {
+   "tema": "difesa",
+   "label": "Strade sicure fino al 31 dicembre 2027: 500 militari a Milano e 2.700 in più nel contingente nazionale",
+   "comma": "613",
+   "anni": [
+    158.255229,
+    null,
+    null
+   ],
+   "quotes": [
+    "euro 158.255.229 per l’anno 2027"
+   ],
+   "nota": "i militari sono nei commi 609 e 610"
+  },
+  {
+   "tema": "difesa",
+   "label": "Carabinieri ausiliari: 600 nel 2027, poi 1.000 l’anno",
+   "comma": "574",
+   "anni": [
+    41.777956,
+    82.795519,
+    118.389899
+   ],
+   "quotes": [
+    "euro 41.777.956 per l’anno 2027, di euro 82.795.519 per l’anno 2028, di euro 118.389.899 per l’anno 2029"
+   ]
+  },
+  {
+   "tema": "difesa",
+   "label": "Nuove caserme e ristrutturazioni",
+   "comma": "581",
+   "anni": [
+    50,
+    150,
+    null
+   ],
+   "quotes": [
+    "euro 50.000.000 per l’anno 2027 e di euro 150.000.000 per l’anno 2028"
+   ]
+  },
+  {
+   "tema": "difesa",
+   "label": "Straordinari delle Forze armate",
+   "comma": "571",
+   "anni": [
+    104.859659,
+    91.350193,
+    37.270704
+   ],
+   "quotes": [
+    "euro 104.859.659 per l’anno 2027, di euro 91.350.193 per l’anno 2028, di euro 37.270.704 per l’anno 2029"
+   ],
+   "nota": "altri 17,7 milioni nel 2030"
+  },
+  {
+   "tema": "difesa",
+   "label": "Tribunali: 1.250 funzionari in più e 390 part-time a tempo pieno",
+   "comma": "420",
+   "anni": [
+    58.548655,
+    75.37145,
+    75.37145
+   ],
+   "quotes": [
+    "euro 58.548.655 per l’anno 2027 e di euro 75.371.450 annui a decorrere dall’anno 2028"
+   ]
+  },
+  {
+   "tema": "difesa",
+   "label": "Straordinari già svolti dalle forze di polizia",
+   "comma": "608",
+   "anni": [
+    50,
+    null,
+    null
+   ],
+   "quotes": [
+    "50 milioni di euro per l’anno 2027"
+   ]
+  },
+  {
+   "tema": "difesa",
+   "label": "Agenti di polizia locale nei Comuni",
+   "comma": "626",
+   "anni": [
+    45,
+    45,
+    45
+   ],
+   "quotes": [
+    "45 milioni di euro annui a decorrere dall’anno 2027"
+   ]
+  },
+  {
+   "tema": "difesa",
+   "label": "Centri di trattenimento per migranti",
+   "comma": "641",
+   "anni": [
+    29.5395,
+    29.819906,
+    10
+   ],
+   "quotes": [
+    "euro 29.539.500 per l’anno 2027, di euro 29.819.906 per l’anno 2028 e di euro 10.000.000 per l’anno 2029"
+   ]
+  },
+  {
+   "tema": "investimenti",
+   "label": "Rete ferroviaria: nuove opere e sicurezza",
+   "comma": "433",
+   "anni": [
+    2190,
+    1670,
+    null
+   ],
+   "quotes": [
+    "2.190 milioni di euro per l’anno 2027 e di 1.670 milioni di euro per l’anno 2028"
+   ]
+  },
+  {
+   "tema": "investimenti",
+   "label": "Credito d’imposta ZES unica per il Mezzogiorno: tetto portato a 2.400 mln nel 2027 e 1.250 nel 2028",
+   "comma": "504",
+   "anni": [
+    2400,
+    1250,
+    null
+   ],
+   "quotes": [
+    "« 2.400 milioni di euro per l’anno 2027 e 1.250 milioni di euro per l’anno 2028 »",
+    "1.000 milioni di euro per l’anno 2027 e 750 milioni di euro per l’anno 2028"
+   ],
+   "nota": "soldi nuovi: 1.400 mln nel 2027 e 500 nel 2028. Prima il tetto era 1.000 e 750"
+  },
+  {
+   "tema": "investimenti",
+   "label": "Energia: aiuti alle piccole e medie imprese",
+   "comma": "477",
+   "anni": [
+    1000,
+    1430,
+    600
+   ],
+   "quotes": [
+    "1.000 milioni di euro per l’anno 2027, di 1.430 milioni di euro per l’anno 2028, di 600 milioni di euro per l’anno 2029"
+   ]
+  },
+  {
+   "tema": "investimenti",
+   "label": "Energia: aiuti alle imprese energivore",
+   "comma": "472",
+   "anni": [
+    null,
+    1000,
+    800
+   ],
+   "quotes": [
+    "1.000 milioni di euro per l’anno 2028, di 800 milioni di euro per l’anno 2029"
+   ]
+  },
+  {
+   "tema": "investimenti",
+   "label": "Rete ferroviaria: manutenzione straordinaria",
+   "comma": "432",
+   "anni": [
+    600,
+    970,
+    null
+   ],
+   "quotes": [
+    "600 milioni di euro per l’anno 2027 e di 970 milioni di euro per l’anno 2028"
+   ]
+  },
+  {
+   "tema": "investimenti",
+   "label": "Fotovoltaico fino a 1 MW",
+   "comma": "464",
+   "anni": [
+    null,
+    800,
+    200
+   ],
+   "quotes": [
+    "800 milioni di euro per l’anno 2028 e di 200 milioni di euro per ciascuno degli anni 2029 e 2030"
+   ]
+  },
+  {
+   "tema": "investimenti",
+   "label": "Riqualificazione energetica di ospedali, scuole, università e piscine",
+   "comma": "466",
+   "anni": [
+    null,
+    600,
+    500
+   ],
+   "quotes": [
+    "600 milioni di euro per l’anno 2028 e di 500 milioni di euro per ciascuno degli anni 2029 e 2030"
+   ]
+  },
+  {
+   "tema": "investimenti",
+   "label": "Dighe e centrali idroelettriche: manutenzione e sicurezza",
+   "comma": "451",
+   "anni": [
+    null,
+    200,
+    300
+   ],
+   "quotes": [
+    "200 milioni di euro per l’anno 2028 e di 300 milioni di euro per ciascuno degli anni 2029 e 2030"
+   ],
+   "nota": "altri 300 milioni nel 2030"
+  },
+  {
+   "tema": "investimenti",
+   "label": "Biometano: contributi per costruire e potenziare gli impianti",
+   "comma": "468",
+   "anni": [
+    null,
+    100,
+    300
+   ],
+   "quotes": [
+    "100 milioni di euro per l’anno 2028 e di 300 milioni di euro per ciascuno degli anni 2029 e 2030"
+   ],
+   "nota": "altri 300 milioni nel 2030"
+  },
+  {
+   "tema": "investimenti",
+   "label": "Flotta da pesca",
+   "comma": "540",
+   "anni": [
+    60,
+    40,
+    null
+   ],
+   "quotes": [
+    "60 milioni di euro per l’anno 2027 e di 40 milioni di euro per l’anno 2028"
+   ]
+  },
+  {
+   "tema": "territori",
+   "label": "Trasporto pubblico locale",
+   "comma": "768",
+   "anni": [
+    105,
+    94,
+    94
+   ],
+   "quotes": [
+    "105 milioni di euro per l’anno 2027 e di 94 milioni di euro per ciascuno degli anni 2028 e 2029"
+   ]
+  },
+  {
+   "tema": "territori",
+   "label": "Comuni: assistenza ai minori",
+   "comma": "793",
+   "anni": [
+    200,
+    null,
+    null
+   ],
+   "quotes": [
+    "200 milioni di euro per l’anno 2027"
+   ]
+  },
+  {
+   "tema": "territori",
+   "label": "Comuni in crisi finanziaria: fondo per il riequilibrio",
+   "comma": "804",
+   "anni": [
+    null,
+    200,
+    200
+   ],
+   "quotes": [
+    "200 milioni di euro per ciascuno degli anni 2028 e 2029"
+   ]
+  },
+  {
+   "tema": "territori",
+   "label": "Ripiano farmaceutico: ristoro alle Regioni",
+   "comma": "394",
+   "anni": [
+    null,
+    160,
+    160
+   ],
+   "quotes": [
+    "160 milioni di euro annui a decorrere dall’anno 2028"
+   ]
+  },
+  {
+   "tema": "territori",
+   "label": "Regioni del sisma 2016: contributo allo Stato ridotto",
+   "comma": "769",
+   "anni": [
+    111.4,
+    null,
+    null
+   ],
+   "quotes": [
+    "111,4 milioni di euro"
+   ]
+  },
+  {
+   "tema": "territori",
+   "label": "Comuni: inclusione delle persone con disabilità",
+   "comma": "847",
+   "anni": [
+    50,
+    null,
+    null
+   ],
+   "quotes": [
+    "50 milioni di euro per l’anno 2027"
+   ]
+  },
+  {
+   "tema": "territori",
+   "label": "Sicilia: bollo auto 1995-1998 mai riversato dall’ACI",
+   "comma": "770",
+   "anni": [
+    null,
+    23.468392,
+    20
+   ],
+   "quotes": [
+    "euro 23.468.392 per l’anno 2028 ed euro 20.000.000 per l’anno 2029"
+   ]
+  },
+  {
+   "tema": "territori",
+   "label": "Padova: collegamento stradale",
+   "comma": "446",
+   "anni": [
+    5,
+    11.3,
+    8.7
+   ],
+   "quotes": [
+    "5 milioni di euro per l’anno 2027, di 11,3 milioni di euro per l’anno 2028 e di 8,7 milioni di euro per l’anno 2029"
+   ]
+  }
+ ],
+ "curiosita": [
+  {
+   "id": "americas-cup",
+   "titolo": "Contributi azzerati per l’America’s Cup",
+   "testo": "Chi lavora per la gara di vela di Napoli non paga la sua parte di contributi per la pensione. La somma vale per tutti gli sconti previsti nel 2027.",
+   "importo": "16,2 mln",
+   "fonti": {
+    "288": [
+     "16.234.937 euro per il 2027",
+     "America’s Cup – Napoli 2027",
+     "esonerati dal versamento della quota dei contributi previdenziali"
+    ]
+   }
+  },
+  {
+   "id": "aci-sicilia",
+   "titolo": "Un bollo auto di trent’anni fa",
+   "testo": "Tra il 1995 e il 1998 l’ACI non ha riversato alla Regione siciliana la tassa automobilistica. Dopo la sentenza d’appello del 2025 paga lo Stato: 23,5 milioni nel 2028 e 20 nel 2029.",
+   "importo": "43,5 mln",
+   "fonti": {
+    "770": [
+     "quadriennio 1995-1998",
+     "euro 43.468.392"
+    ]
+   }
+  },
+  {
+   "id": "gestione-bonus",
+   "titolo": "Quanto costa gestire un bonus",
+   "testo": "Dei 50 milioni per gli elettrodomestici, fino al 3,2 per cento va a chi gestisce la misura: 1,4 per cento a PagoPA e 1,8 per cento a Invitalia.",
+   "importo": "1,6 mln",
+   "fonti": {
+    "20": [
+     "3,2 per cento",
+     "1,4 per cento in favore di PagoPA",
+     "1,8 per cento",
+     "50 milioni di euro per l’anno 2027"
+    ]
+   }
+  },
+  {
+   "id": "presidenza-ue",
+   "titolo": "Sei mesi alla guida dell’Europa",
+   "testo": "L’Italia presiede il Consiglio dell’Unione europea nel primo semestre 2028. Organizzarlo costa 9,8 milioni nel 2027 e 12,7 nel 2028. Indennità e 30 assunti a tempo si pagano a parte.",
+   "importo": "22,5 mln",
+   "fonti": {
+    "885": [
+     "euro 9,8 milioni per l’anno 2027 ed euro 12,7 milioni per l’anno 2028",
+     "non superiore a 30 unità"
+    ]
+   }
+  },
+  {
+   "id": "cani",
+   "titolo": "I cani delle Forze armate vanno in pensione",
+   "testo": "Il militare che adotta un cane non più in servizio riceve 1.400 euro, prima erano 1.200, e altri 1.000 euro l’anno per mantenerlo.",
+   "importo": "1.400 €",
+   "fonti": {
+    "589": [
+     "euro 1.200,00 per ciascun cane",
+     "euro 1.400,00 per ciascun cane",
+     "euro 1.000,00 per ciascun cane"
+    ]
+   }
+  },
+  {
+   "id": "aci-contributo",
+   "titolo": "Un contributo all’ACI che triplica",
+   "testo": "Nella stessa legge l’ente riceve anche un contributo: 10 milioni nel 2027, 10 nel 2028 e 30 ogni anno dal 2029. Il comma non dice per che cosa.",
+   "importo": "30 mln l’anno",
+   "fonti": {
+    "881": [
+     "10 milioni di euro per ciascuno degli anni 2027 e 2028 e di 30 milioni di euro annui a decorrere dall’anno 2029"
+    ]
+   }
+  },
+  {
+   "id": "contenzioso",
+   "titolo": "Le cause che lo Stato può perdere",
+   "testo": "Il fondo per i contenziosi nazionali ed europei viene rifinanziato anche per il 2027. Cento milioni sono riservati alle Regioni che perdono in tribunale.",
+   "importo": "1.760 mln",
+   "fonti": {
+    "879": [
+     "1.760 milioni di euro per l’anno 2027"
+    ],
+    "880": [
+     "pari a 100 milioni di euro per l’anno 2027",
+     "in cui le regioni risultino soccombenti"
+    ]
+   }
+  },
+  {
+   "id": "sei-posti",
+   "titolo": "Il bollo rimborsato, ma solo da sei posti in su",
+   "testo": "Le famiglie con più di tre figli, almeno uno minorenne al 1° gennaio, hanno il rimborso del bollo se l’auto ha da 6 a 9 posti e non supera 133 kW. Vale per benzina e gasolio, anche ibride.",
+   "importo": "fino a 385,71 €",
+   "fonti": {
+    "14": [
+     "385,71 euro",
+     "da sei a nove posti",
+     "a benzina o a gasolio",
+     "di cui almeno uno minorenne alla data del 1° gennaio",
+     "potenza non superiore a 133 kW"
+    ]
+   }
+  },
+  {
+   "id": "tv",
+   "titolo": "Le tv dal 101° posto in giù",
+   "testo": "Un contributo aggiuntivo va alle emittenti commerciali che in graduatoria stanno oltre il centesimo posto.",
+   "importo": "5 mln",
+   "fonti": {
+    "527": [
+     "centunesimo posto",
+     "5 milioni di euro"
+    ]
+   }
+  },
+  {
+   "id": "carta",
+   "titolo": "La carta dei giornali",
+   "testo": "Torna il credito d’imposta del 30 per cento sulla carta comprata dagli editori di quotidiani e periodici, nel 2027 e nel 2028.",
+   "importo": "48 mln",
+   "fonti": {
+    "694": [
+     "nella misura del 30 per cento",
+     "quotidiani e di periodici"
+    ],
+    "695": [
+     "28 milioni di euro per l’anno 2027 e di 20 milioni di euro per l’anno 2028"
+    ]
+   }
+  },
+  {
+   "id": "design",
+   "titolo": "Un aiuto a chi disegna prodotti",
+   "testo": "Credito d’imposta del 10 per cento per design e ideazione estetica. Una sola impresa può arrivare a 2 milioni.",
+   "importo": "50 mln",
+   "fonti": {
+    "526": [
+     "design e ideazione estetica",
+     "50 milioni di euro per l’anno 2027",
+     "limite massimo annuale di 2 milioni di euro"
+    ]
+   }
+  },
+  {
+   "id": "motocross",
+   "titolo": "Le piste da motocross",
+   "testo": "Contributi a fondo perduto per mettere in sicurezza e ammodernare gli impianti esistenti.",
+   "importo": "6 mln",
+   "fonti": {
+    "706": [
+     "6 milioni di euro per l’anno 2027",
+     "motocross"
+    ]
+   }
+  },
+  {
+   "id": "avvocatura",
+   "titolo": "Convegni e rappresentanza per gli avvocati dello Stato",
+   "testo": "L’Avvocatura dello Stato può destinare ogni anno fino a 150.000 euro a convegni, eventi, incontri istituzionali e spese di rappresentanza.",
+   "importo": "150.000 € l’anno",
+   "fonti": {
+    "425": [
+     "150.000 euro annui"
+    ]
+   }
+  },
+  {
+   "id": "tacchini",
+   "titolo": "Gli allevatori di tacchini",
+   "testo": "Riguarda chi ha perso guadagni per le misure contro l’influenza aviaria, in alcune zone individuate da un decreto.",
+   "importo": "2,1 mln",
+   "fonti": {
+    "555": [
+     "2.100.000 euro per l’anno 2027",
+     "allevatori di tacchini"
+    ]
+   }
+  },
+  {
+   "id": "mensa",
+   "titolo": "I buoni pasto non riconosciuti",
+   "testo": "Il personale sanitario ha fatto causa per la mensa nei turni oltre le sei ore. Lo Stato aiuta le Regioni a pagare sentenze e accordi.",
+   "importo": "100 mln",
+   "fonti": {
+    "346": [
+     "sentenze e dagli accordi transattivi",
+     "100 milioni di euro per l’anno 2027"
+    ]
+   }
+  },
+  {
+   "id": "lotto",
+   "titolo": "Un’altra estrazione del Lotto",
+   "testo": "Arriva l’estrazione ordinaria del mercoledì per Lotto e Superenalotto. Al fondo per le dipendenze patologiche il Parlamento ha aggiunto 1 milione l’anno, per due anni.",
+   "importo": "1 mln l’anno",
+   "fonti": {
+    "112": [
+     "1 milione di euro per ciascuno degli anni 2027 e 2028"
+    ]
+   }
+  },
+  {
+   "id": "carbone",
+   "titolo": "Un commissario per due centrali a carbone",
+   "testo": "La gestione commissariale per la riconversione di Brindisi e Civitavecchia continua nel 2027 e nel 2028, con un compenso di 40.000 euro l’anno.",
+   "importo": "40.000 € l’anno",
+   "fonti": {
+    "522": [
+     "euro 40.000"
+    ]
+   }
+  },
+  {
+   "id": "hikikomori",
+   "titolo": "Il fondo contro il ritiro sociale",
+   "testo": "È la dotazione dell’intero fondo nazionale, che deve pagare anche un piano e un osservatorio.",
+   "importo": "100.000 € l’anno",
+   "fonti": {
+    "429": [
+     "100.000 euro per ciascuno degli anni 2027 e 2028"
+    ]
+   }
+  }
+ ],
+ "evidenza": [
+  {
+   "gruppo": "feste",
+   "nome": "Comune di Mantova",
+   "contiene": "Trame Sonore"
+  },
+  {
+   "gruppo": "feste",
+   "nome": "Associazione organizzatori ciclismo professionistico",
+   "contiene": "gare ciclistiche"
+  },
+  {
+   "gruppo": "feste",
+   "nome": "Associazione Turistica Pro Loco Tropea / Pro Loco di Tropea APS",
+   "contiene": "cipolla rossa"
+  },
+  {
+   "gruppo": "feste",
+   "nome": "Comune di Spilinga",
+   "contiene": "nduja"
+  },
+  {
+   "gruppo": "feste",
+   "nome": "Consorzio del Pecorino del Monte Poro DOP",
+   "contiene": "pecorino"
+  },
+  {
+   "gruppo": "feste",
+   "nome": "Pro Loco Pizzo APS",
+   "contiene": "tartufo"
+  },
+  {
+   "gruppo": "feste",
+   "nome": "Comune di Drapia",
+   "contiene": "fagioli"
+  },
+  {
+   "gruppo": "feste",
+   "nome": "Comune di Nizza Monferrato",
+   "contiene": "Tartufo bianco"
+  },
+  {
+   "gruppo": "feste",
+   "nome": "Comune di Scafati",
+   "contiene": "Concertone di Natale"
+  },
+  {
+   "gruppo": "feste",
+   "nome": "Comune di Costigliole d'Asti",
+   "contiene": "Barbera Summer"
+  },
+  {
+   "gruppo": "feste",
+   "nome": "Palio di San Vigilio – APS",
+   "contiene": "palio storico"
+  },
+  {
+   "gruppo": "feste",
+   "nome": "Associazione Ornitologica Apuana",
+   "contiene": "ornitologiche"
+  },
+  {
+   "gruppo": "feste",
+   "nome": "Comune di Scafati",
+   "contiene": "Carnevale scafatese"
+  },
+  {
+   "gruppo": "feste",
+   "nome": "Associazione Gambettola Eventi",
+   "contiene": "Carnevale della Romagna"
+  },
+  {
+   "gruppo": "feste",
+   "nome": "Associazione Italiana Amici del Presepio ETS",
+   "contiene": "Presepio"
+  },
+  {
+   "gruppo": "chiese",
+   "nome": "Comune di Bolsena",
+   "contiene": "afferente alla Basilica minore"
+  },
+  {
+   "gruppo": "chiese",
+   "nome": "Comune di Lendinara",
+   "contiene": "campanile"
+  },
+  {
+   "gruppo": "chiese",
+   "nome": "Monastero di San Martino delle Scale, Monreale",
+   "contiene": "intelligenza artificiale"
+  },
+  {
+   "gruppo": "chiese",
+   "nome": "Parrocchia S. Antonio da Padova",
+   "contiene": "portali artistici"
+  },
+  {
+   "gruppo": "chiese",
+   "nome": "Comune di San Giovanni Rotondo",
+   "contiene": "campo da bocce"
+  },
+  {
+   "gruppo": "chiese",
+   "nome": "Associazione « Massarosa nel cuore – assieme alle sue frazioni e ai suoi concittadini »",
+   "contiene": "Croce sul Colle"
+  },
+  {
+   "gruppo": "acquisti",
+   "nome": "Comune di Arona",
+   "contiene": "ex cava"
+  },
+  {
+   "gruppo": "acquisti",
+   "nome": "Comune di Livigno",
+   "contiene": "cimitero"
+  },
+  {
+   "gruppo": "acquisti",
+   "nome": "Comunità della Val di Non",
+   "contiene": "pontili"
+  },
+  {
+   "gruppo": "acquisti",
+   "nome": "Associazione Storica « La Piarda »",
+   "contiene": "Barchett"
+  },
+  {
+   "gruppo": "acquisti",
+   "nome": "Agheiro Srl ICC",
+   "contiene": "app culturale"
+  },
+  {
+   "gruppo": "acquisti",
+   "nome": "Gruppo Sportivo Caneva ASD",
+   "contiene": "biciclette da corsa"
+  },
+  {
+   "gruppo": "acquisti",
+   "nome": "UP School di Cagliari Scuola primaria UP School",
+   "contiene": "buone maniere"
+  },
+  {
+   "gruppo": "acquisti",
+   "nome": "Comune di Telgate",
+   "contiene": "pattugliamento serale"
+  },
+  {
+   "gruppo": "acquisti",
+   "nome": "Comune di Fontevivo",
+   "contiene": "popolazione felina"
+  },
+  {
+   "gruppo": "acquisti",
+   "nome": "Comune di Prevalle",
+   "contiene": "Consiglio Comunale dei Ragazzi"
+  }
+ ],
+ "bonus": [
+  {
+   "gruppo": "persone",
+   "nome": "Salute over 75",
+   "chi": "Chi compie 75 anni entro il 2026 e nel 2025 ha avuto fino a 28.000 euro di pensione. Serve per spese sanitarie",
+   "valore": "300 €, una volta sola",
+   "spesa": "1.645 mln nel 2027",
+   "fonti": {
+    "226": [
+     "dotazione di 1.645 milioni di euro per l’anno 2027",
+     "contributo una tantum di 300 euro",
+     "non superiore, per l’anno 2025, a 28.000 euro su base annua",
+     "età di 75 anni alla data del 31 dicembre 2026",
+     "in materia sanitaria"
+    ]
+   }
+  },
+  {
+   "gruppo": "persone",
+   "nome": "Elettrodomestici",
+   "chi": "Chi compra un elettrodomestico ad alta efficienza energetica",
+   "valore": null,
+   "spesa": "50 mln nel 2027",
+   "fonti": {
+    "20": [
+     "50 milioni di euro per l’anno 2027",
+     "elettrodomestici a elevata efficienza energetica",
+     "limite complessivo del 3,2 per cento"
+    ]
+   },
+   "nota": "Fino al 3,2% va a chi gestisce il bonus: PagoPA e Invitalia"
+  },
+  {
+   "gruppo": "persone",
+   "nome": "Bollo auto per famiglie numerose",
+   "chi": "Famiglie con più di tre figli, almeno uno minorenne al 1° gennaio, e un’auto da 6 a 9 posti fino a 133 kW, a benzina o gasolio, anche ibrida",
+   "valore": "fino a 385,71 € l’anno",
+   "spesa": "18.342.000 € l’anno",
+   "fonti": {
+    "14": [
+     "limite massimo di 385,71 euro",
+     "nuclei familiari con più di tre figli",
+     "da sei a nove posti",
+     "di cui almeno uno minorenne alla data del 1° gennaio",
+     "potenza non superiore a 133 kW",
+     "a benzina o a gasolio"
+    ],
+    "18": [
+     "euro 18.342.000 annui a decorrere dall’anno 2027"
+    ]
+   }
+  },
+  {
+   "gruppo": "persone",
+   "nome": "Mamme che lavorano",
+   "chi": "Lavoratrici con due o più figli. Con due figli il reddito da lavoro non può superare 40.000 euro",
+   "valore": "100 € al mese",
+   "spesa": null,
+   "fonti": {
+    "247": [
+     "due o più figli",
+     "pari a 100 euro mensili",
+     "non sia superiore a 40.000 euro su base annua",
+     "decimo anno da parte del secondo figlio",
+     "diciottesimo anno del figlio più piccolo"
+    ]
+   },
+   "nota": "Dura fino ai 10 anni del secondo figlio, o ai 18 del più piccolo se i figli sono più di due"
+  },
+  {
+   "gruppo": "persone",
+   "nome": "Fondo per i nuovi nati",
+   "chi": "I nati dal 2027. Lo Stato versa ogni anno fino ai 18 anni",
+   "valore": "100 € l’anno",
+   "spesa": null,
+   "fonti": {
+    "252": [
+     "pari a 100 euro annui fino al compimento del diciottesimo anno di età"
+    ],
+    "251": [
+     "Valore nuovi nati"
+    ]
+   }
+  },
+  {
+   "gruppo": "persone",
+   "nome": "Babysitter per autonomi",
+   "chi": "Genitori che lavorano in proprio, per un massimo di tre mesi",
+   "valore": "fino a 500 € al mese",
+   "spesa": "15 mln l’anno, 2027-2029",
+   "fonti": {
+    "268": [
+     "15 milioni di euro per ciascuno degli anni 2027, 2028 e 2029",
+     "periodo massimo di tre mesi",
+     "500 euro mensili",
+     "babysitting"
+    ]
+   }
+  },
+  {
+   "gruppo": "persone",
+   "nome": "Strumenti musicali",
+   "chi": "Studenti al primo anno di conservatorio o liceo musicale che comprano uno strumento nuovo",
+   "valore": "fino a 500 €",
+   "spesa": "8,1 mln nel 2027",
+   "fonti": {
+    "681": [
+     "strumento musicale nuovo",
+     "limite massimo di 500 euro",
+     "8,1 milioni di euro per l’anno 2027"
+    ]
+   }
+  },
+  {
+   "gruppo": "persone",
+   "nome": "Primo posto fisso prima dei 30 anni",
+   "chi": "Lavoratori privati che firmano nel 2026 o nel 2027 il primo contratto stabile. Vale fino a 40.000 euro di reddito",
+   "valore": "Tasse sul 70% dello stipendio, solo nel 2027",
+   "spesa": null,
+   "fonti": {
+    "174": [
+     "limite annuo di euro 40.000",
+     "limitatamente al 70 per cento",
+     "non ha compiuto 30 anni",
+     "percepiti nel periodo d’imposta 2027"
+    ]
+   }
+  },
+  {
+   "gruppo": "persone",
+   "nome": "Casa: ristrutturazioni e mobili",
+   "chi": "Chi ristruttura l’abitazione principale e chi compra mobili per la casa ristrutturata",
+   "valore": "Detrazione del 50%, mobili fino a 5.000 €",
+   "spesa": null,
+   "fonti": {
+    "19": [
+     "elevata al 50 per cento delle spese nel caso in cui",
+     "spetta nella misura del 50 per cento delle spese sostenute ed è calcolata su un ammontare complessivo non superiore a euro 5.000"
+    ]
+   },
+   "nota": "Per le altre case la detrazione è del 36%"
+  },
+  {
+   "gruppo": "persone",
+   "nome": "Garanzia sul mutuo prima casa",
+   "chi": "Giovani, famiglie e altri che hanno diritto al Fondo di garanzia",
+   "valore": null,
+   "spesa": "200 mln nel 2028, 200 nel 2029",
+   "fonti": {
+    "4": [
+     "Fondo di garanzia per la prima casa",
+     "200 milioni di euro per ciascuno degli anni 2028 e 2029"
+    ],
+    "3": [
+     "si applicano fino al 31 dicembre 2029"
+    ]
+   },
+   "nota": "Il Fondo garantisce la banca, non versa soldi a chi compra. Prorogato al 31 dicembre 2029"
+  },
+  {
+   "gruppo": "persone",
+   "nome": "Studenti di infermieristica",
+   "chi": "Chi si sposta per studiare",
+   "valore": null,
+   "spesa": "0,5 mln nel 2027, 1 mln nel 2028",
+   "fonti": {
+    "678": [
+     "corsi di laurea in infermieristica",
+     "0,5 milioni di euro per l’anno 2027 e di 1 milione di euro per l’anno 2028"
+    ]
+   },
+   "nota": "Le regole sono ancora da scrivere"
+  },
+  {
+   "gruppo": "persone",
+   "nome": "Cani militari in pensione",
+   "chi": "Militari che adottano un cane non più in servizio",
+   "valore": "1.400 €, più 1.000 € l’anno per il mantenimento",
+   "spesa": null,
+   "fonti": {
+    "589": [
+     "euro 1.400,00 per ciascun cane",
+     "contributo annuale per il mantenimento pari a euro 1.000,00 per ciascun cane"
+    ]
+   }
+  },
+  {
+   "gruppo": "persone",
+   "nome": "Mezzi per persone con disabilità",
+   "chi": "Enti del Terzo settore che comprano un veicolo nuovo adattato",
+   "valore": "fino al 18% del costo",
+   "spesa": "4,59 mln nel 2027, 9 mln l’anno dal 2028",
+   "fonti": {
+    "280": [
+     "4,59 milioni di euro nell’anno 2027 e di 9 milioni di euro annui a decorrere dall’anno 2028",
+     "non può superare il 18 per cento del costo complessivo"
+    ]
+   }
+  },
+  {
+   "gruppo": "imprese",
+   "nome": "Investimenti al Sud (ZES unica)",
+   "chi": "Imprese che investono nel Mezzogiorno",
+   "valore": "credito d’imposta",
+   "spesa": "tetto di 2.400 mln nel 2027 e 1.250 nel 2028",
+   "fonti": {
+    "504": [
+     "2.400 milioni di euro per l’anno 2027 e 1.250 milioni di euro per l’anno 2028",
+     "1.000 milioni di euro per l’anno 2027 e 750 milioni di euro per l’anno 2028"
+    ]
+   },
+   "nota": "I soldi nuovi sono 1.400 mln nel 2027 e 500 nel 2028: prima il tetto era 1.000 e 750"
+  },
+  {
+   "gruppo": "imprese",
+   "nome": "Bollette delle piccole e medie imprese",
+   "chi": "Micro, piccole e medie imprese non energivore",
+   "valore": "fino al 50% del prezzo medio all’ingrosso, su metà dei consumi",
+   "spesa": "1.000 mln nel 2027, 1.430 nel 2028, 600 nel 2029, 500 nel 2030",
+   "fonti": {
+    "477": [
+     "1.000 milioni di euro per l’anno 2027, di 1.430 milioni di euro per l’anno 2028, di 600 milioni di euro per l’anno 2029 e di 500 milioni di euro per l’anno 2030",
+     "microimprese, alle piccole imprese e alle medie imprese",
+     "non superiore al 50 per cento del prezzo medio"
+    ]
+   }
+  },
+  {
+   "gruppo": "imprese",
+   "nome": "Nuovi assunti a tempo indeterminato",
+   "chi": "Aziende che nel 2027 rendono stabili contratti a termine firmati tra maggio e novembre 2026",
+   "valore": "sconto sui contributi",
+   "spesa": "45,1 mln nel 2027, 90,1 nel 2028, 45,1 nel 2029",
+   "fonti": {
+    "170": [
+     "45,1 milioni di euro per l’anno 2027, di 90,1 milioni di euro per l’anno 2028 e di 45,1 milioni di euro per l’anno 2029",
+     "trasformazioni effettuate dal 1° gennaio 2027 al 31 dicembre 2027",
+     "dal 1° maggio 2026 al 30 novembre 2026"
+    ]
+   }
+  },
+  {
+   "gruppo": "imprese",
+   "nome": "Flotta da pesca",
+   "chi": "Imprese di pesca che ammodernano le barche",
+   "valore": null,
+   "spesa": "60 mln nel 2027, 40 nel 2028",
+   "fonti": {
+    "540": [
+     "60 milioni di euro per l’anno 2027 e di 40 milioni di euro per l’anno 2028"
+    ]
+   }
+  },
+  {
+   "gruppo": "imprese",
+   "nome": "Intelligenza artificiale e sicurezza informatica",
+   "chi": "Micro, piccole e medie imprese",
+   "valore": null,
+   "spesa": "60 mln nel 2027",
+   "fonti": {
+    "521": [
+     "60 milioni di euro per l’anno 2027",
+     "intelligenza artificiale e di cybersicurezza"
+    ]
+   }
+  },
+  {
+   "gruppo": "imprese",
+   "nome": "Design e ideazione estetica",
+   "chi": "Imprese che progettano forme e campionari",
+   "valore": "credito d’imposta del 10%, massimo 2 mln a impresa",
+   "spesa": "50 mln nel 2027",
+   "fonti": {
+    "526": [
+     "design e ideazione estetica",
+     "pari al 10 per cento",
+     "limite massimo annuale di 2 milioni di euro",
+     "50 milioni di euro per l’anno 2027"
+    ]
+   }
+  },
+  {
+   "gruppo": "imprese",
+   "nome": "Abbonamenti al cloud",
+   "chi": "Imprese che pagano software e servizi online",
+   "valore": "credito d’imposta fino al 30%",
+   "spesa": "30 mln l’anno, 2027-2029",
+   "fonti": {
+    "57": [
+     "30 milioni di euro per ciascuno degli anni 2027, 2028 e 2029",
+     "non superiore al 30 per cento",
+     "cloud computing"
+    ]
+   }
+  },
+  {
+   "gruppo": "imprese",
+   "nome": "Carta dei giornali",
+   "chi": "Editori di quotidiani e periodici",
+   "valore": "credito d’imposta del 30%",
+   "spesa": "28 mln nel 2027, 20 nel 2028",
+   "fonti": {
+    "694": [
+     "nella misura del 30 per cento"
+    ],
+    "695": [
+     "28 milioni di euro per l’anno 2027 e di 20 milioni di euro per l’anno 2028"
+    ]
+   }
+  },
+  {
+   "gruppo": "imprese",
+   "nome": "Piste da motocross",
+   "chi": "Impianti già esistenti da mettere in sicurezza",
+   "valore": "contributo a fondo perduto",
+   "spesa": "6 mln nel 2027",
+   "fonti": {
+    "706": [
+     "6 milioni di euro per l’anno 2027",
+     "motocross"
+    ]
+   }
+  },
+  {
+   "gruppo": "imprese",
+   "nome": "Ricerca sulla cybersicurezza",
+   "chi": "Imprese che sviluppano prodotti per la sicurezza informatica",
+   "valore": "credito d’imposta fino al 15%",
+   "spesa": "5,5 mln l’anno, 2027-2029",
+   "fonti": {
+    "66": [
+     "misura del 15 per cento",
+     "5,5 milioni di euro per ciascuno degli anni 2027, 2028 e 2029"
+    ]
+   }
+  },
+  {
+   "gruppo": "imprese",
+   "nome": "Allevatori di tacchini",
+   "chi": "Chi ha avuto danni dall’influenza aviaria in alcune zone",
+   "valore": "contributo a fondo perduto",
+   "spesa": "2.100.000 € nel 2027",
+   "fonti": {
+    "555": [
+     "2.100.000 euro per l’anno 2027",
+     "allevatori di tacchini"
+    ]
+   }
+  },
+  {
+   "gruppo": "imprese",
+   "nome": "Televisioni in fondo alla graduatoria",
+   "chi": "Emittenti commerciali dal centunesimo posto in poi",
+   "valore": "contributo in più",
+   "spesa": "5 mln nel 2027",
+   "fonti": {
+    "527": [
+     "centunesimo posto",
+     "5 milioni di euro"
+    ]
+   }
+  }
+ ],
+ "nominati": [
+  {
+   "nome": "Rete ferroviaria italiana",
+   "scopo": "Nodo merci di Verona «Quadrante Europa», lavori fino al 2032",
+   "spesa": "6 mln nel 2028, 23,9 nel 2029, 51,2 nel 2030, 29,5 nel 2031, 14,4 nel 2032",
+   "fonti": {
+    "441": [
+     "di 6 milioni di euro per l’anno 2028, di 23,9 milioni di euro per l’anno 2029, di 51,2 milioni di euro per l’anno 2030, di 29,5 milioni di euro per l’anno 2031 e di 14,4 milioni di euro per l’anno 2032",
+     "Quadrante Europa"
+    ]
+   }
+  },
+  {
+   "nome": "Automobile Club d’Italia",
+   "scopo": "Il comma non indica lo scopo",
+   "spesa": "10 mln nel 2027 e nel 2028, 30 l’anno dal 2029",
+   "fonti": {
+    "881": [
+     "10 milioni di euro per ciascuno degli anni 2027 e 2028 e di 30 milioni di euro annui a decorrere dall’anno 2029"
+    ]
+   }
+  },
+  {
+   "nome": "Regione siciliana",
+   "scopo": "Bollo auto del 1995-1998 mai riversato dall’ACI",
+   "spesa": "43.468.392 € tra 2028 e 2029",
+   "fonti": {
+    "770": [
+     "euro 43.468.392",
+     "quadriennio 1995-1998",
+     "per l’anno 2028 ed euro"
+    ]
+   }
+  },
+  {
+   "nome": "Presidenza italiana dell’Unione europea",
+   "scopo": "Organizzazione del semestre 2028, più indennità e 30 assunzioni a tempo",
+   "spesa": "9,8 mln nel 2027 e 12,7 nel 2028, più 3,55 e 1,05 l’anno",
+   "fonti": {
+    "885": [
+     "euro 9,8 milioni per l’anno 2027 ed euro 12,7 milioni per l’anno 2028",
+     "euro 3,55 milioni per ciascuno degli anni 2027 e 2028",
+     "euro 1,05 milioni per ciascuno degli anni 2027 e 2028",
+     "non superiore a 30 unità"
+    ]
+   }
+  },
+  {
+   "nome": "Comune di Padova",
+   "scopo": "Primo lotto del collegamento stradale «Arco di Giano»",
+   "spesa": "25 mln in tre anni",
+   "fonti": {
+    "446": [
+     "complessivamente a 25 milioni di euro"
+    ]
+   }
+  },
+  {
+   "nome": "America’s Cup, Napoli 2027",
+   "scopo": "Lavoratori dell’evento esonerati dai contributi per la pensione",
+   "spesa": "16.234.937 € nel 2027",
+   "fonti": {
+    "288": [
+     "16.234.937 euro per il 2027",
+     "America’s Cup – Napoli 2027"
+    ]
+   }
+  },
+  {
+   "nome": "Vittime del Forteto",
+   "scopo": "Fondo per gli indennizzi",
+   "spesa": "4 mln nel 2027 e 4 nel 2028",
+   "fonti": {
+    "887": [
+     "4 milioni di euro per l’anno 2027 e 4 milioni di euro per l’anno 2028",
+     "Il Forteto"
+    ]
+   }
+  },
+  {
+   "nome": "Camere di commercio italiane all’estero",
+   "scopo": "Promozione delle piccole e medie imprese",
+   "spesa": "4 mln nel 2027 e nel 2028",
+   "fonti": {
+    "524": [
+     "4 milioni di euro per ciascuno degli anni 2027 e 2028",
+     "camere di commercio italiane all’estero"
+    ]
+   }
+  },
+  {
+   "nome": "Nuovi giochi della gioventù",
+   "scopo": "Gare sportive tra studenti",
+   "spesa": "5 mln l’anno dal 2027",
+   "fonti": {
+    "648": [
+     "Nuovi giochi della gioventù",
+     "5 milioni di euro annui a decorrere dall’anno 2027"
+    ]
+   }
+  },
+  {
+   "nome": "ISPRA",
+   "scopo": "Attività tecniche e ricerca ambientale",
+   "spesa": "5 mln nel 2027",
+   "fonti": {
+    "683": [
+     "contributo straordinario di 5 milioni di euro per l’anno 2027"
+    ]
+   }
+  },
+  {
+   "nome": "L’Aquila e i Comuni del cratere",
+   "scopo": "Proroga di misure per il sisma del 2009",
+   "spesa": "3.003.900 € nel 2027",
+   "fonti": {
+    "713": [
+     "euro 3.003.900 per l’anno 2027"
+    ]
+   }
+  },
+  {
+   "nome": "Provincia autonoma di Trento",
+   "scopo": "Parcheggi pubblici, aree verdi e sicurezza",
+   "spesa": "1.285.000 € nel 2027 e nel 2028",
+   "fonti": {
+    "877": [
+     "1.285.000 euro per ciascuno degli anni 2027 e 2028",
+     "parcheggi pubblici"
+    ]
+   }
+  },
+  {
+   "nome": "Sezione italiana dell’Agenzia per la prevenzione della cecità",
+   "scopo": "Registro degli ausili e campagne gratuite",
+   "spesa": "1 mln nel 2027 e nel 2028",
+   "fonti": {
+    "282": [
+     "1 milione di euro per ciascuno degli anni 2027 e 2028",
+     "prevenzione della cecità"
+    ]
+   }
+  },
+  {
+   "nome": "Comitato italiano paralimpico",
+   "scopo": "Sport per persone con disabilità intellettiva",
+   "spesa": "0,7 mln l’anno, 2027-2029",
+   "fonti": {
+    "286": [
+     "0,7 milioni di euro per ciascuno degli anni 2027, 2028 e 2029",
+     "Comitato italiano paralimpico"
+    ]
+   }
+  },
+  {
+   "nome": "Valle d’Aosta",
+   "scopo": "Risorse idriche e montagna",
+   "spesa": "0,5 mln nel 2027 e nel 2028",
+   "fonti": {
+    "767": [
+     "0,5 milioni di euro per ciascuno degli anni 2027 e 2028"
+    ]
+   }
+  },
+  {
+   "nome": "Undici Comuni con arrivi di migranti",
+   "scopo": "Spese di gestione, da Lampedusa a Trieste",
+   "spesa": "500.000 € nel 2027 e nel 2028",
+   "fonti": {
+    "802": [
+     "500.000 euro per ciascuno degli anni 2027 e 2028",
+     "Lampedusa e Linosa, Porto Empedocle, Pozzallo, Caltanissetta, Messina, Siculiana, Augusta, Pantelleria e Trapani",
+     "Trieste e Gradisca d’Isonzo"
+    ]
+   }
+  },
+  {
+   "nome": "Orchestra dei licei musicali",
+   "scopo": "Prosecuzione del progetto",
+   "spesa": "500.000 € l’anno dal 2027",
+   "fonti": {
+    "649": [
+     "500.000 euro annui a decorrere dall’anno 2027",
+     "orchestra nazionale dei licei musicali"
+    ]
+   }
+  },
+  {
+   "nome": "Fondazione italiana sclerosi multipla",
+   "scopo": "Progetto di ricerca sui malati difficili da raggiungere",
+   "spesa": "500.000 € nel 2027",
+   "fonti": {
+    "283": [
+     "500.000 euro per l’anno 2027",
+     "Hard to Reach"
+    ]
+   }
+  },
+  {
+   "nome": "Istituto superiore di sanità",
+   "scopo": "Linee guida sul Parkinson",
+   "spesa": "200.000 € nel 2027",
+   "fonti": {
+    "352": [
+     "200.000 euro per l’anno 2027",
+     "malattia di Parkinson"
+    ]
+   }
+  },
+  {
+   "nome": "Archivi della storia delle donne",
+   "scopo": "Conservazione, restauro e digitalizzazione",
+   "spesa": "200.000 € l’anno, 2027-2029",
+   "fonti": {
+    "703": [
+     "200.000 euro per ciascuno degli anni 2027, 2028 e 2029",
+     "archivi della storia delle donne"
+    ]
+   }
+  },
+  {
+   "nome": "Fondazione Collegio europeo di Parma",
+   "scopo": "Corsi e cooperazione internazionale",
+   "spesa": "150.000 € l’anno, 2027-2029",
+   "fonti": {
+    "662": [
+     "150.000 euro per ciascuno degli anni dal 2027 al 2029",
+     "Fondazione Collegio europeo di Parma"
+    ]
+   }
+  },
+  {
+   "nome": "Avvocatura dello Stato",
+   "scopo": "Convegni, eventi e spese di rappresentanza",
+   "spesa": "fino a 150.000 € l’anno",
+   "fonti": {
+    "425": [
+     "150.000 euro annui",
+     "convegni, eventi e incontri istituzionali"
+    ]
+   }
+  }
+ ],
+ "fisco": [
+  {
+   "gruppo": "meno",
+   "nome": "IRPEF tra 50.000 e 55.000 euro di reddito",
+   "testo": "Su questa parte del reddito si paga il 33% invece del 43%. Vale solo per il 2027.",
+   "effetto": "1.166 mln di incassi in meno nel 2027, 495,7 nel 2028, 212 nel 2029",
+   "fonti": {
+    "29": [
+     "Per l’anno 2027",
+     "oltre euro 28.000 e fino a euro 55.000, 33 per cento",
+     "oltre euro 55.000, 43 per cento"
+    ]
+   },
+   "dossier": {
+    "page": 25,
+    "quotes": [
+     "riducendo dal 43 al 33 per cento l'aliquota marginale sulla fascia compresa tra 50.000 e 55.000 euro",
+     "riduzione di gettito stimata in 1.166 milioni di euro nel 2027, 495,7 milioni nel 2028 e 212 milioni nel 2029"
+    ]
+   }
+  },
+  {
+   "gruppo": "meno",
+   "nome": "Partite IVA in regime forfettario",
+   "testo": "Per le imposte sui redditi il limite di ricavi sale da 85.000 a 100.000 euro. Per l’IVA resta 85.000. Nel 2027 può entrare chi ha anche un reddito da dipendente fino a 35.000 euro.",
+   "effetto": null,
+   "fonti": {
+    "30": [
+     "il limite di cui alla lettera a) del comma 1 è elevato a euro 100.000"
+    ],
+    "31": [
+     "Per l’anno 2027, il limite",
+     "è elevato a euro 35.000"
+    ]
+   },
+   "dossier": {
+    "page": 25,
+    "quotes": [
+     "da 85.000 a 100.000 euro la soglia di ricavi",
+     "ai fini dell'IVA permane ferma la soglia di 85.000 euro"
+    ]
+   }
+  },
+  {
+   "gruppo": "meno",
+   "nome": "Aumenti dei contratti di lavoro",
+   "testo": "Nel 2027 gli aumenti previsti dai rinnovi firmati dal 2024 al 2027 pagano il 5%. Vale nel settore privato, per chi nel 2026 ha guadagnato fino a 33.000 euro.",
+   "effetto": null,
+   "fonti": {
+    "25": [
+     "corrisposti ai lavoratori dipendenti nell’anno 2027",
+     "dal 1° gennaio 2024 al 31 dicembre 2027",
+     "con un’aliquota pari al 5 per cento",
+     "ai lavoratori del settore privato con un reddito di lavoro dipendente, nell’anno 2026, non superiore a euro 33.000"
+    ]
+   }
+  },
+  {
+   "gruppo": "meno",
+   "nome": "Lavoro di notte, nei festivi e a turni",
+   "testo": "Anche nel 2027 le indennità, fino a 1.500 euro l’anno, pagano il 15%. Vale nel settore privato, per chi l’anno prima ha guadagnato fino a 40.000 euro.",
+   "effetto": null,
+   "fonti": {
+    "26": [
+     "Per gli anni 2026 e 2027",
+     "con un’aliquota pari al 15 per cento le somme corrisposte, entro il limite annuo di euro 1.500",
+     "non superiore, nell’anno precedente quello di riferimento, a euro 40.000"
+    ]
+   }
+  },
+  {
+   "gruppo": "meno",
+   "nome": "Notturni e straordinari nel turismo",
+   "testo": "Chi lavora in alberghi, terme, bar e ristoranti riceve un 15% in più, senza tasse, sul lavoro notturno e sugli straordinari festivi dal 1° gennaio al 30 settembre 2027. Vale per chi nel 2026 ha guadagnato fino a 40.000 euro.",
+   "effetto": null,
+   "fonti": {
+    "28": [
+     "per il periodo dal 1° gennaio al 30 settembre 2027"
+    ]
+   },
+   "dossier": {
+    "page": 25,
+    "quotes": [
+     "pari al 15 per cento delle retribuzioni lorde corrisposte per prestazioni di lavoro straordinario festivo o notturno",
+     "con reddito da lavoro dipendente 2026 non superiore a 40.000 euro"
+    ]
+   }
+  },
+  {
+   "gruppo": "meno",
+   "nome": "Beni e rimborsi dal datore di lavoro",
+   "testo": "Nel 2027 sono esentasse fino a 1.000 euro, bollette e affitto compresi. Il limite sale a 2.000 euro per chi ha figli a carico o non ha compiuto 31 anni.",
+   "effetto": null,
+   "fonti": {
+    "175": [
+     "Per il periodo d’imposta 2027",
+     "entro il limite complessivo di euro 1.000",
+     "elevato a euro 2.000 per i lavoratori dipendenti che non hanno compiuto 31 anni"
+    ]
+   }
+  },
+  {
+   "gruppo": "meno",
+   "nome": "Azioni date ai lavoratori al posto del premio",
+   "testo": "Anche nel 2027 metà dei dividendi è esentasse, fino a 1.500 euro l’anno.",
+   "effetto": "21 mln di incassi in meno nel 2027",
+   "fonti": {
+    "32": [
+     "per gli anni 2025, 2026 e 2027 i dividendi corrisposti ai lavoratori",
+     "per un importo non superiore a euro 1.500 annui, sono esenti dalle imposte sui redditi per il 50 per cento"
+    ]
+   },
+   "dossier": {
+    "page": 25,
+    "quotes": [
+     "perdita di gettito stimata in 21 milioni di euro per il 2027"
+    ]
+   }
+  },
+  {
+   "gruppo": "meno",
+   "nome": "Affitto di negozi",
+   "testo": "Per i contratti firmati nel 2027, su negozi fino a 200 metri quadrati, il proprietario può pagare il 21% fisso, oppure il 10% nei capoluoghi delle città metropolitane.",
+   "effetto": null,
+   "fonti": {
+    "23": [
+     "contratti stipulati nell’anno 2027",
+     "non superiore a 200 metri quadrati",
+     "con l’aliquota pari al 21 per cento, ridotta al 10 per cento per i canoni di locazione di unità immobiliari ubicate nei comuni capoluogo di città metropolitana"
+    ]
+   }
+  },
+  {
+   "gruppo": "meno",
+   "nome": "Affitti a canone concordato",
+   "testo": "Per i contratti firmati nel 2027 il proprietario paga il 5% fino al 2031, oppure l’1% se l’inquilino ha meno di 36 anni.",
+   "effetto": null,
+   "fonti": {
+    "23": [
+     "dal 1° gennaio 2027 al 31 dicembre 2031",
+     "l’aliquota dell’imposta sostitutiva ivi prevista è ridotta al 5 per cento",
+     "è ridotta all’1 per cento se, all’atto della stipulazione, il conduttore ha un’età inferiore a trentasei anni"
+    ]
+   },
+   "dossier": {
+    "page": 24,
+    "quotes": [
+     "ha un'età inferiore a 36 anni"
+    ]
+   }
+  },
+  {
+   "gruppo": "meno",
+   "nome": "Veterinario per un animale adottato",
+   "testo": "Il tetto delle spese da detrarre sale da 550 a 2.000 euro nei tre mesi dopo l’adozione da una struttura autorizzata, con reddito fino a 40.000 euro.",
+   "effetto": null,
+   "fonti": {
+    "22": [
+     "innalzato a euro 2.000 per le spese veterinarie sostenute da contribuenti con reddito complessivo non superiore a euro 40.000 entro tre mesi dall’adozione"
+    ]
+   },
+   "dossier": {
+    "page": 24,
+    "quotes": [
+     "in luogo della misura ordinaria di 550 euro"
+    ]
+   }
+  },
+  {
+   "gruppo": "meno",
+   "nome": "Prima casa: più tempo",
+   "testo": "Per tenere le agevolazioni ci sono due anni, non più un anno e mezzo, per spostare la residenza. Anche per ricomprare casa dopo averla venduta si passa da uno a due anni.",
+   "effetto": null,
+   "fonti": {
+    "158": [
+     "entro diciotto mesi dall’acquisto",
+     "entro due anni dall’acquisto",
+     "entro due anni dall’alienazione"
+    ]
+   },
+   "dossier": {
+    "page": 43,
+    "quotes": [
+     "si estende da diciotto mesi a due anni il termine per trasferire la residenza",
+     "è elevato da uno a due anni"
+    ]
+   }
+  },
+  {
+   "gruppo": "meno",
+   "nome": "Pacchi da fuori Unione europea",
+   "testo": "Sparisce il contributo italiano di 2 euro sui pacchi sotto i 150 euro, perché arriva una tassa europea.",
+   "effetto": null,
+   "fonti": {
+    "113": [
+     "i commi 126, 127 e 128 dell’articolo 1 della legge 30 dicembre 2025, n. 199, sono abrogati"
+    ]
+   },
+   "dossier": {
+    "page": 36,
+    "quotes": [
+     "contributo amministrativo nazionale di 2 euro sui pacchi e-commerce di valore inferiore a 150 euro"
+    ]
+   }
+  },
+  {
+   "gruppo": "meno",
+   "nome": "Plastica monouso e bibite zuccherate",
+   "testo": "Le due tasse partono il 1° luglio 2027 e non il 1° gennaio.",
+   "effetto": null,
+   "fonti": {
+    "157": [
+     "le parole: « dal 1° gennaio » sono sostituite dalle seguenti: « dal 1° luglio »"
+    ]
+   },
+   "dossier": {
+    "page": 43,
+    "quotes": [
+     "plastic tax e della sugar tax al 1° luglio 2027"
+    ]
+   }
+  },
+  {
+   "gruppo": "piu",
+   "nome": "Compravendita di azioni",
+   "testo": "La tassa sulle transazioni finanziarie raddoppia: dallo 0,4% allo 0,8% e, per gli scambi ad alta frequenza, dallo 0,04% allo 0,08%.",
+   "effetto": null,
+   "fonti": {
+    "68": [
+     "aliquota dello 0,4 per cento",
+     "aliquota dello 0,8 per cento",
+     "aliquota dello 0,04 per cento",
+     "aliquota dello 0,08 per cento"
+    ]
+   }
+  },
+  {
+   "gruppo": "piu",
+   "nome": "Imprese dell’energia",
+   "testo": "L’IRAP sale dal 3,9% all’8,9% nel 2027 e al 6,9% nei due anni dopo. Le imprese non possono scaricare l’aumento sui clienti.",
+   "effetto": null,
+   "fonti": {
+    "80": [
+     "di 5 punti percentuali",
+     "di 3 punti percentuali"
+    ],
+    "83": [
+     "È fatto divieto",
+     "di traslare, direttamente o indirettamente, sui prezzi"
+    ]
+   },
+   "dossier": {
+    "page": 34,
+    "quotes": [
+     "dal 3,9 per cento all’8,9 per cento",
+     "dal 3,9 per cento al 6,9 per cento"
+    ]
+   }
+  },
+  {
+   "gruppo": "piu",
+   "nome": "Banche e altri intermediari finanziari",
+   "testo": "Il 23% delle spese amministrative e degli ammortamenti, oltre una franchigia di 730.000 euro, si scala dalle tasse in sette anni invece che subito.",
+   "effetto": null,
+   "fonti": {
+    "76": [
+     "le altre spese amministrative iscritte in bilancio a tale titolo",
+     "sono deducibili, per il 23 per cento del relativo importo, per la parte che eccede euro 730.000, in sette quote costanti"
+    ]
+   }
+  },
+  {
+   "gruppo": "piu",
+   "nome": "Sigarette, tabacco e liquidi da svapo",
+   "testo": "Gli aumenti previsti dal 2028 partono il 1° luglio 2027. L’imposta minima passa da 221 a 227 euro ogni 1.000 sigarette.",
+   "effetto": null,
+   "fonti": {
+    "121": [
+     "dal 1° gennaio 2027 al 30 giugno 2027, in 221 euro per 1.000 sigarette e, a decorrere dal 1° luglio 2027",
+     "a decorrere dall’anno 2028"
+    ]
+   },
+   "dossier": {
+    "page": 36,
+    "quotes": [
+     "a 227 euro dal 1° luglio 2027"
+    ]
+   }
+  },
+  {
+   "gruppo": "piu",
+   "nome": "Conto corrente delle società",
+   "testo": "L’imposta di bollo passa da 118 a 250 euro l’anno. Per gli altri clienti che non sono persone fisiche resta 118.",
+   "effetto": null,
+   "fonti": {
+    "160": [
+     "250,00",
+     "118,00"
+    ]
+   },
+   "dossier": {
+    "page": 43,
+    "quotes": [
+     "elevandone l'importo da 118 a 250 euro annui per le società"
+    ]
+   }
+  },
+  {
+   "gruppo": "piu",
+   "nome": "Donazioni ai partiti",
+   "testo": "La detrazione scende dal 26% al 19%.",
+   "effetto": null,
+   "fonti": {
+    "154": [
+     "dall’imposta lorda si detrae il 26 per cento",
+     "Dall’imposta lorda si detrae il 19 per cento"
+    ]
+   }
+  },
+  {
+   "gruppo": "piu",
+   "nome": "Dentista fuori dall’Europa",
+   "testo": "Dal 2027 le cure dentistiche in Paesi fuori dall’Unione europea e dallo Spazio economico europeo non si possono più detrarre.",
+   "effetto": null,
+   "fonti": {
+    "155": [
+     "escluse quelle relative a prestazioni odontoiatriche effettuate in Stati non appartenenti all’Unione europea o non aderenti all’Accordo sullo Spazio economico europeo"
+    ],
+    "156": [
+     "a decorrere dal 1° gennaio 2027"
+    ]
+   }
+  },
+  {
+   "gruppo": "piu",
+   "nome": "Chi si trasferisce in un paradiso fiscale",
+   "testo": "Paga le tasse sui guadagni maturati, anche se non ha ancora venduto. Riguarda chi ha vissuto in Italia almeno otto degli ultimi dieci anni e ha guadagni di almeno 2 milioni.",
+   "effetto": null,
+   "fonti": {
+    "73": [
+     "almeno otto degli ultimi dieci periodi d’imposta",
+     "è almeno pari a 2 milioni di euro",
+     "si considerano realizzati, al valore normale, l’ultimo giorno del periodo d’imposta"
+    ]
+   }
+  },
+  {
+   "gruppo": "piu",
+   "nome": "Dividendi di fondazioni ed enti non commerciali",
+   "testo": "La parte tassata sale dal 50% al 55%.",
+   "effetto": "16,1 mln di incassi in più nel 2027, 21,5 dal 2028",
+   "fonti": {
+    "70": [
+     "nella misura del 45 per cento"
+    ]
+   },
+   "dossier": {
+    "page": 30,
+    "quotes": [
+     "dal 50 al 55 per cento la quota imponibile",
+     "maggiori entrate stimate in 16,1 milioni di euro nel 2027 e 21,5 milioni a regime dal 2028"
+    ]
+   }
+  },
+  {
+   "gruppo": "regole",
+   "nome": "Cause con il fisco ancora aperte",
+   "testo": "Si possono chiudere pagando una parte del valore: il 90% se si è in primo grado, il 40% o il 15% se il fisco ha perso, il 5% in Cassazione se ha perso sempre.",
+   "effetto": null,
+   "fonti": {
+    "36": [
+     "con il pagamento del 90 per cento del valore"
+    ],
+    "37": [
+     "del 40 per cento del valore",
+     "del 15 per cento del valore"
+    ],
+    "39": [
+     "pari al 5 per cento del valore"
+    ]
+   }
+  },
+  {
+   "gruppo": "regole",
+   "nome": "Vecchi debiti con Regioni e Comuni",
+   "testo": "Gli enti che non hanno ancora aderito alla rottamazione possono farlo per le cartelle affidate dal 2000 al 2023. Domande a luglio 2027, primo pagamento entro il 30 novembre.",
+   "effetto": null,
+   "fonti": {
+    "164": [
+     "dal 1° gennaio 2000 al 31 dicembre 2023",
+     "tra il 1° luglio 2027 e il 31 luglio 2027",
+     "entro il 30 novembre 2027"
+    ]
+   }
+  },
+  {
+   "gruppo": "regole",
+   "nome": "Pagamenti tra imprese",
+   "testo": "Dal 2028 una parte di ogni pagamento va al fisco come acconto: 1% nel 2028, 2% nel 2029, 2,5% nel 2030 e 2031, 3% dal 2032.",
+   "effetto": null,
+   "fonti": {
+    "131": [
+     "dell’1 per cento per l’anno 2028, del 2 per cento per l’anno 2029, del 2,5 per cento per gli anni 2030 e 2031 e del 3 per cento a decorrere dall’anno 2032"
+    ]
+   }
+  },
+  {
+   "gruppo": "regole",
+   "nome": "Imprese con debiti verso il fisco",
+   "testo": "Non possono usare i crediti d’imposta per pagare altre tasse se il debito scaduto supera 30.000 euro. Prima il limite era 50.000.",
+   "effetto": null,
+   "fonti": {
+    "132": [
+     "superiori a euro 50.000",
+     "superiori a euro 30.000"
+    ]
+   }
+  },
+  {
+   "gruppo": "regole",
+   "nome": "Targhe personalizzate",
+   "testo": "Dal 1° marzo 2027 si può scegliere la targa. Una persona paga 1.000 euro fino al 31 maggio, poi 500. Una società 10.000, poi 5.000.",
+   "effetto": null,
+   "fonti": {
+    "142": [
+     "A decorrere dal 1° marzo 2027",
+     "in 10.000 euro, per le richieste presentate fino al 31 maggio 2027, e in 5.000 euro",
+     "per le persone fisiche in 1.000 euro, per le richieste presentate fino al 31 maggio 2027, e in 500 euro"
+    ]
+   }
+  },
+  {
+   "gruppo": "tolte",
+   "nome": "Banche e assicurazioni: 3 punti di IRES in più",
+   "testo": "Il Governo voleva un’addizionale per due anni. La Camera ha cancellato l’articolo.",
+   "effetto": null,
+   "fonti": {},
+   "dossier": {
+    "page": 31,
+    "quotes": [
+     "è stato soppresso l’articolo 18 del disegno di legge di bilancio che introduceva",
+     "un’addizionale IRES pari al 3 per cento"
+    ]
+   }
+  },
+  {
+   "gruppo": "tolte",
+   "nome": "Superbonus: crediti divisi in dieci anni",
+   "testo": "Il Governo voleva dividere in dieci rate i crediti usabili nel 2027. La Camera ha tolto la norma.",
+   "effetto": null,
+   "fonti": {},
+   "dossier": {
+    "page": 40,
+    "quotes": [
+     "è stata infatti soppressa la disposizione che ripartiva in dieci rate annuali di pari importo"
+    ]
+   }
+  }
+ ],
+ "opzioneDonna": {
+  "norma": {
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2019-01-28;4~art16",
+   "osservata": "2026-12-24",
+   "testo": "Opzione donna permette alle lavoratrici di andare in pensione prima, con l’assegno calcolato sui contributi versati. La legge in vigore la riserva a chi entro il 31 dicembre 2024 aveva almeno 35 anni di contributi e 61 anni di età, uno in meno per ogni figlio fino a due. Serve anche una di queste condizioni: assistere un familiare con disabilità grave, avere un’invalidità di almeno il 74% oppure essere licenziate o dipendenti di un’azienda in crisi. Alle licenziate e a chi lavora in un’azienda in crisi bastano 59 anni, anche senza figli.",
+   "quotes": [
+    "entro il 31 dicembre 2024 hanno maturato un'anzianità contributiva pari o superiore a trentacinque anni e un'età anagrafica di almeno sessantuno anni, ridotta di un anno per ogni figlio nel limite massimo di due anni",
+    "superiore o uguale al 74 per cento",
+    "la riduzione massima di due anni del requisito anagrafico di sessantuno anni di cui all'alinea del presente comma si applica a prescindere dal numero di figli"
+   ]
+  },
+  "comma": "212",
+  "testo": "La manovra prevede un’altra uscita anticipata, in via sperimentale: 64 anni di età e 38 anni di contributi per le donne, 39 per gli uomini, raggiunti entro il 31 dicembre 2026. Si può chiedere solo fino al 30 aprile 2027.",
+  "quotes": [
+   "trentanove anni per gli uomini e a trentotto anni per le donne",
+   "un’età anagrafica pari o superiore a sessantaquattro anni",
+   "entro la data del 30 aprile 2027"
+  ],
+  "ordine": {
+   "numero": 120,
+   "firma": "Morfino",
+   "gruppo": "Movimento 5 Stelle",
+   "pagina": 267,
+   "quotes": [
+    "reintroduzione della misura « Op",
+    "9/3174-bis-AR/120. Morfino, Carmina,"
+   ]
+  },
+  "voto": {
+   "numero": 44,
+   "pagina": 68,
+   "paginaElenco": 161,
+   "quotes": [
+    "giorno n. 9/3174-bis-AR/120 Morfino, con il",
+    "La Camera respinge (Vedi votazione n. 44)"
+   ]
+  },
+  "emendamentoUrl": "https://documenti.camera.it/apps/emendamenti/getPropostaEmendativa.aspx?contenitorePortante=leg.19.eme.ac.3174-bis&tipoSeduta=1&sedeEsame=referente&urnTestoRiferimento=urn:leg:19:3174:bis:null:com:05:referente&dataSeduta=20261123&idPropostaEmendativa={id}.&position=20261123",
+  "emendamenti": [
+   {
+    "id": "47.06",
+    "gruppo": "Alleanza Verdi e Sinistra",
+    "esito": "chiusura"
+   },
+   {
+    "id": "51.02",
+    "gruppo": "Fratelli d’Italia",
+    "esito": "chiusura"
+   },
+   {
+    "id": "52.039",
+    "gruppo": "PD, M5S, AVS, Italia Viva e Misto",
+    "esito": "votato"
+   },
+   {
+    "id": "52.040",
+    "gruppo": "Partito Democratico",
+    "esito": "chiusura"
+   },
+   {
+    "id": "52.041",
+    "gruppo": "Movimento 5 Stelle",
+    "esito": "chiusura"
+   },
+   {
+    "id": "52.042",
+    "gruppo": "Lega",
+    "esito": "chiusura"
+   }
+  ],
+  "commissione": {
+   "segnalati": {
+    "fonte": "bollettino03",
+    "da": 31,
+    "a": 645,
+    "quotes": [
+     "PROPOSTE EMENDATIVE SEGNALATE"
+    ]
+   },
+   "parere": {
+    "fonte": "bollettino15",
+    "pagina": 7,
+    "quotes": [
+     "Tremaglia 51.02"
+    ]
+   },
+   "voto": {
+    "fonte": "bollettino18",
+    "pagina": 10,
+    "quotes": [
+     "La Commissione respinge l’emendamento",
+     "Braga 52.039."
+    ]
+   },
+   "chiusura": {
+    "fonte": "bollettino18",
+    "pagina": 52,
+    "quotes": [
+     "damenti approvati, intendendosi respinte",
+     "tutte le altre proposte"
+    ]
+   }
+  }
+ }
+}

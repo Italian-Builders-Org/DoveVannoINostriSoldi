@@ -21,6 +21,14 @@ export type HomeStudy = Readonly<{
 
 export const HOME_STUDIES: readonly HomeStudy[] = [
   {
+    id: "manovra-2027-2029",
+    href: "/studi/manovra-2027-2029",
+    kind: "Studio",
+    topic: "Legge di bilancio",
+    title: "La manovra 2027-2029, tema per tema",
+    preview: { source: "local", target: { kind: "element", selector: "main #debito [role='img']" } },
+  },
+  {
     id: "comuni-riscossione",
     href: "/comuni/riscossione",
     kind: "Studio",

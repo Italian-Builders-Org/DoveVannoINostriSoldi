@@ -179,6 +179,8 @@ const ART: Record<string, () => ReactNode> = {
       <line x1={10} x2={150} y1={86} y2={86} stroke={MUTED} />
     </>
   ),
+  // Le prime voci della spesa finale 2027, in miliardi.
+  "manovra-2027-2029": () => <Ranking values={[129.2, 114.9, 107.2, 95.7, 80.2, 75, 74.8]} />,
   // Affidamenti diretti per fasce di 5 mila euro: il gradino prima di 140 mila.
   "societa-partecipate": () => (
     <>

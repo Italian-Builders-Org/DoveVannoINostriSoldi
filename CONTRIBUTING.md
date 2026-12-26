@@ -271,6 +271,8 @@ artifact, verifica la pulizia del worktree e rileva file generati non
 registrati. Non riesegue la suite ETL. Se il registro o un workflow di refresh
 cambiano, rigenera l'inventario con
 `python3 scripts/ci/source-snapshot-inventory.py --write`.
+I controlli standalone girano in parallelo, quattro alla volta (meno se la macchina ha meno CPU);
+`DVNS_SNAPSHOT_CHECK_WORKERS=1` li riporta in serie. Gli esiti restano nell'ordine del registro.
 Ogni controllo standalone stampa nome, stato e durata mentre procede; anche il
 gate ETL del corpus integrato e la ricostruzione dell'indice medico riportano
 tempi per fase, così un aumento del tempo si può attribuire al controllo giusto.

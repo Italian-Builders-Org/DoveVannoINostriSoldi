@@ -136,6 +136,51 @@ async function dossierScenario({ width, ente, name }) {
   completed.push(label);
 }
 
+/** WCAG 2.4.11: moving back with Shift+Tab, no control ends up entirely under the two sticky bars. */
+async function focusScenario({ width, height }) {
+  const label = `Comuni: focus sotto le barre ${width}x${height}`;
+  await runScenario(browser, {
+    suite: "comuni",
+    label,
+    pathname: "/territori",
+    width,
+    expectedFailure,
+    async validate(page) {
+      await page.setViewport({ width, height });
+      await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+      await open(page, "/comuni?ente=c_l219");
+      const controls = await page.$$eval("main a[href], main summary, main button", (items) => {
+        const nav = document.querySelector('nav[aria-label="Sezioni della scheda"]');
+        const after = items.filter((item) => item.getClientRects().length > 0
+          && nav.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING && !nav.contains(item));
+        after.at(-1).focus();
+        return after.length;
+      });
+      assert.ok(controls >= 10, `${label}: controlli attesi nella scheda, trovati ${controls}`);
+      const covered = [];
+      for (let step = 1; step < controls; step += 1) {
+        await page.keyboard.down("Shift");
+        await page.keyboard.press("Tab");
+        await page.keyboard.up("Shift");
+        // Focus scrolls the page in the same frame; hit-test after the next paint.
+        const hidden = await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => {
+          const item = document.activeElement;
+          const box = item.getBoundingClientRect();
+          const points = [0.05, 0.5, 0.95].flatMap((x) => [0.1, 0.5, 0.9].map((y) => [box.left + box.width * x, box.top + box.height * y]));
+          const seen = points.some(([x, y]) => {
+            const hit = document.elementFromPoint(x, y);
+            return hit && (item.contains(hit) || hit.contains(item));
+          });
+          resolve(seen ? null : item.textContent.trim().slice(0, 40));
+        }))));
+        if (hidden !== null) covered.push(hidden);
+      }
+      assert.deepEqual(covered, [], `${label}: focus coperto dalle barre`);
+    },
+  });
+  completed.push(label);
+}
+
 async function compareScenario({ width }) {
   const label = `Comuni: confronto ${width}px`;
   await runScenario(browser, {
@@ -192,6 +237,8 @@ const attempt = (run) => run().catch((error) => failures.push(error));
 try {
   for (const width of [390, 1280, 1180]) await attempt(() => dossierScenario({ width, ente: "c_l219", name: "Torino" }));
   await attempt(() => dossierScenario({ width: 320, ente: "c_d553", name: "Moncenisio" }));
+  // 320x256 is a 1280px window at 400% zoom.
+  for (const [width, height] of [[1280, 900], [390, 844], [320, 256]]) await attempt(() => focusScenario({ width, height }));
   for (const width of [390, 1280]) await attempt(() => compareScenario({ width }));
   for (const failure of failures) console.error(failure.message);
   assert.equal(failures.length, 0, `${failures.length} scenari Comuni falliti`);

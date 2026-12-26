@@ -46,6 +46,23 @@ function compareAmounts(left: string, right: string): number {
   return leftNegative ? -result : result;
 }
 
+/**
+ * Distinct contracting authorities per award year. An authority active in more
+ * years counts in each of them, so the yearly counts must not be summed. A year
+ * whose awards all lack an authority identity is null (unknown), never zero.
+ */
+export function countAuthoritiesByYear(
+  rows: OperatorHistorySummary["detail"]["filterRows"],
+): Map<number | null, number | null> {
+  const refs = new Map<number | null, Set<string>>();
+  for (const [year, authority] of rows) {
+    let seen = refs.get(year);
+    if (!seen) refs.set(year, (seen = new Set()));
+    if (authority !== null) seen.add(authority);
+  }
+  return new Map([...refs].map(([year, seen]) => [year, seen.size || null]));
+}
+
 const OPERATOR_HISTORY_PAGE_SIZE = 25;
 export type OperatorHistoryQuery = z.input<typeof querySchema>;
 

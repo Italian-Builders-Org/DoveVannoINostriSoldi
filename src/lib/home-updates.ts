@@ -23,6 +23,14 @@ export const HOME_UPDATES_MAX = 3;
 
 export const HOME_UPDATES: readonly HomeUpdate[] = [
   {
+    id: "manovra-2027",
+    date: "2026-12-26",
+    href: "/manovra/2027",
+    kind: "Dati",
+    title: "Manovra 2027: dove vanno i soldi",
+    summary: "Spesa, entrate, tasse che cambiano, bonus e contributi della legge di bilancio, in una pagina.",
+  },
+  {
     id: "comuni-consumo-suolo",
     date: "2026-12-25",
     href: "/comuni/consumo-suolo",
@@ -37,13 +45,5 @@ export const HOME_UPDATES: readonly HomeUpdate[] = [
     kind: "Studio",
     title: "Appalti senza gara: dove sono e chi li affida",
     summary: "Nel 2025 sono 72 su 100 sopra i 40.000 euro. Il confronto tra Regioni, province ed enti.",
-  },
-  {
-    id: "radar-anomalie",
-    date: "2026-12-24",
-    href: "/controlli/radar-anomalie",
-    kind: "Dati",
-    title: "Da quasi zero a milioni, e poi di nuovo quasi zero",
-    summary: "714 imprese con molti contratti pubblici in uno o due anni e quasi niente prima e dopo.",
   },
 ];

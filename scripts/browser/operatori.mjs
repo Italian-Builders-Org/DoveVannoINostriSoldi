@@ -47,6 +47,22 @@ assert.ok(
 const matching = history.detail.filterRows.filter(
   (row) => row[0] === combo[0] && row[1] === combo[1] && row[2] === combo[2],
 );
+// Independent recount from the committed rows: authorities per award year.
+// The page always groups thousands; plain it-IT leaves four digits ungrouped.
+const grouped = (value) =>
+  value.toLocaleString("it-IT", { useGrouping: "always" });
+const expectedYearly = history.yearly.map(({ year, awardCount }) => {
+  const refs = new Set(
+    history.detail.filterRows
+      .filter((row) => row[0] === year && row[1] !== null)
+      .map((row) => row[1]),
+  );
+  return [
+    year === null ? "Data n.d." : String(year),
+    grouped(awardCount),
+    refs.size ? grouped(refs.size) : "n.d.",
+  ];
+});
 const browser = await launchBrowser();
 try {
   for (const width of [1280, 768, 390]) {
@@ -215,6 +231,16 @@ try {
       readySelector: "#history-title",
       validate: async (page) => {
         assert.equal(await page.$$eval(historyRows, (rows) => rows.length), 25);
+        assert.deepEqual(
+          await page.$$eval(
+            'section[aria-labelledby="yearly-title"] tbody tr',
+            (rows) =>
+              rows.map((row) =>
+                [...row.cells].slice(0, 3).map((cell) => cell.textContent.trim()),
+              ),
+          ),
+          expectedYearly,
+        );
         await page.screenshot({
           path: path.join(screenshots, `complete-history-${width}.png`),
           fullPage: true,

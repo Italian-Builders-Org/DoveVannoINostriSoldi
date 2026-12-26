@@ -46,6 +46,10 @@
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
     {
+      "path": "src/data/generated/manovra-2027-2029.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
       "path": "src/data/generated/manovra-2027-riepilogo.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
@@ -4509,8 +4513,36 @@
       "publication": null
     },
     {
+      "id": "manovra-2027-2029",
+      "owner": "Manovra 2027-2029 (/manovra/2027 con le sue analisi e /studi/manovra-2027-2029): testo e nota di variazioni della Camera, ordini del giorno e resoconto della seduta 766, dossier, Bilancio in breve 2026-2028 della Ragioneria generale",
+      "files": [
+        "src/data/generated/manovra-2027-2029.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_manovra_triennio_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_manovra_triennio.py",
+        "tests/etl/test_manovra_triennio_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/manovra-triennio.test.mjs",
+        "tests/manovra-contributi-mappa.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/manovra_triennio.py --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/manovra-2027-2029.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su SHA-256 dei dieci PDF della Camera e delle tavole della Ragioneria sul 2026; la misura assente dal testo è cercata in tutti i commi e il voto su Opzione donna è riletto dall'elenco delle votazioni della seduta 766; l'esito dei sei emendamenti dai bollettini della Commissione; missioni, categorie e imposte del 2026 devono dare i totali della legge di bilancio 2026; azioni, programmi e missioni devono ricostruire al euro i totali di entrambi i testi; ogni misura è cercata nel comma citato; ogni importo degli ordini del giorno, trascritto in scripts/etl/specs/manovra-2027-odg.transcription.csv, è cercato nella pagina citata; anni non indicati restano null; ogni cifra di bonus e destinatari nominati compare nella frase citata; i punti della mappa vengono dai confini ISTAT; contatti e codici fiscali bloccano la build; reader fail-closed.",
+      "publication": null
+    },
+    {
       "id": "manovra-2027-riepilogo",
-      "owner": "La manovra 2027 in numeri (/manovra/2027): dossier del Servizio Studi della Camera sul disegno di legge di bilancio A.C. 3174-bis e scheda dell'atto",
+      "owner": "La manovra 2027 nel testo del Governo (/manovra/2027/testo-governo e previsioni): dossier del Servizio Studi della Camera sul disegno di legge di bilancio A.C. 3174-bis e scheda dell'atto",
       "files": [
         "src/data/generated/manovra-2027-riepilogo.receipt.json"
       ],

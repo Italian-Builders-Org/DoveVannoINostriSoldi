@@ -223,6 +223,16 @@ export default function StudiesPage() {
         },
         ...paper("tre-interventi-sprechi", "Spesa pubblica"),
         {
+          id: "manovra-2027-2029",
+          kind: "Studio",
+          topic: "Legge di bilancio",
+          title: "La manovra 2027-2029, tema per tema",
+          href: "/studi/manovra-2027-2029",
+          summary:
+            "Sanità, pensioni, scuola, difesa, investimenti, debito, Regioni e Comuni: quanto vale ogni tema dal 2027 al 2029 e che cosa prevedono le misure, con il comma.",
+          cta: "Leggi lo studio",
+        },
+        {
           id: "ex-ilva",
           kind: "Studio",
           topic: "Imprese e partecipazioni pubbliche",

@@ -11,9 +11,11 @@ non sono issue GitHub.
 
 Come usare questo file:
 
-1. Prendi una riga **P0** o **P1** con *Implementabile: sì* e issue aperta, oppure
-   il prossimo passo già eseguibile senza nuova fonte.
-2. Apri o collega l'issue prima di una PR sostanziale ([CONTRIBUTING.md](../CONTRIBUTING.md)).
+1. Prendi una riga **P0** o **P1** con *Implementabile: sì*, oppure il prossimo
+   passo già eseguibile senza nuova fonte.
+2. Prima di una PR sostanziale collega l'issue aperta della riga; se è chiusa o
+   manca, aprine una nuova dedicata al prossimo passo
+   ([CONTRIBUTING.md](../CONTRIBUTING.md)).
 3. Quando chiudi l'issue o mergi la PR, aggiorna questa tabella nello stesso
    cambiamento.
 4. Le regole su fonti, confronti e copy restano in

@@ -1,0 +1,516 @@
+{
+ "schemaVersion": 1,
+ "datasetId": "comuni-consumo-suolo",
+ "version": "test",
+ "observedAt": "2026-12-25",
+ "soilYears": [
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024
+ ],
+ "change": [
+  2015,
+  2023
+ ],
+ "permitYears": [
+  2023,
+  2024,
+  2025
+ ],
+ "national": {
+  "comuni": 5,
+  "ettari": 31000.0,
+  "ettariConsumati": 3089.0,
+  "ettariAggiunti": 112.0,
+  "abitantiInizio": 9400,
+  "abitantiFine": 9300,
+  "abitanti": 9840,
+  "permessi": {
+   "comuni": 3,
+   "euro": 23300,
+   "abitanti": 7240
+  },
+  "calaAumenta": 1,
+  "confrontabili": 4
+ },
+ "annual": [
+  {
+   "year": 2016,
+   "ettari": 14.2
+  },
+  {
+   "year": 2017,
+   "ettari": 13.8
+  },
+  {
+   "year": 2018,
+   "ettari": 14.2
+  },
+  {
+   "year": 2019,
+   "ettari": 13.8
+  },
+  {
+   "year": 2020,
+   "ettari": 13.8
+  },
+  {
+   "year": 2021,
+   "ettari": 14.2
+  },
+  {
+   "year": 2022,
+   "ettari": 13.8
+  },
+  {
+   "year": 2023,
+   "ettari": 14.2
+  }
+ ],
+ "groups": [
+  {
+   "id": "calaAumenta",
+   "name": "Abitanti in calo, suolo consumato in aumento",
+   "comuni": 1,
+   "ettari": 10000.0,
+   "ettariConsumati": 1050.0,
+   "ettariAggiunti": 80.0,
+   "abitantiInizio": 1000,
+   "abitantiFine": 900,
+   "abitanti": 890,
+   "permessi": {
+    "comuni": 1,
+    "euro": 13350,
+    "abitanti": 890
+   },
+   "calaAumenta": 1,
+   "confrontabili": 1
+  },
+  {
+   "id": "calaAltro",
+   "name": "Abitanti in calo, suolo consumato fermo o in calo",
+   "comuni": 1,
+   "ettari": 5000.0,
+   "ettariConsumati": 1005.0,
+   "ettariAggiunti": 0.0,
+   "abitantiInizio": 6000,
+   "abitantiFine": 5900,
+   "abitanti": 5950,
+   "permessi": {
+    "comuni": 1,
+    "euro": 5950,
+    "abitanti": 5950
+   },
+   "calaAumenta": 0,
+   "confrontabili": 1
+  },
+  {
+   "id": "cresceAumenta",
+   "name": "Abitanti stabili o in aumento, suolo consumato in aumento",
+   "comuni": 1,
+   "ettari": 4000.0,
+   "ettariConsumati": 210.0,
+   "ettariAggiunti": 8.0,
+   "abitantiInizio": 400,
+   "abitantiFine": 400,
+   "abitanti": 400,
+   "permessi": {
+    "comuni": 1,
+    "euro": 4000,
+    "abitanti": 400
+   },
+   "calaAumenta": 0,
+   "confrontabili": 1
+  },
+  {
+   "id": "cresceAltro",
+   "name": "Abitanti stabili o in aumento, suolo consumato fermo o in calo",
+   "comuni": 1,
+   "ettari": 10000.0,
+   "ettariConsumati": 190.0,
+   "ettariAggiunti": -8.0,
+   "abitantiInizio": 2000,
+   "abitantiFine": 2100,
+   "abitanti": 2100,
+   "permessi": {
+    "comuni": 0,
+    "euro": 0,
+    "abitanti": 0
+   },
+   "calaAumenta": 0,
+   "confrontabili": 1
+  },
+  {
+   "id": "nonConfrontabile",
+   "name": "Confini cambiati",
+   "comuni": 1,
+   "ettari": 2000.0,
+   "ettariConsumati": 634.0,
+   "ettariAggiunti": 32.0,
+   "abitantiInizio": 0,
+   "abitantiFine": 0,
+   "abitanti": 500,
+   "permessi": {
+    "comuni": 0,
+    "euro": 0,
+    "abitanti": 0
+   },
+   "calaAumenta": 0,
+   "confrontabili": 0
+  }
+ ],
+ "permitsIfZero": {
+  "neverDelivered": 1,
+  "calaAumenta": {
+   "comuni": 1,
+   "euro": 8900,
+   "abitanti": 890
+  },
+  "cresceAumenta": {
+   "comuni": 1,
+   "euro": 4000,
+   "abitanti": 400
+  }
+ },
+ "byRegion": [
+  {
+   "code": "03",
+   "name": "Lombardia",
+   "comuni": 3,
+   "ettari": 19000.0,
+   "ettariConsumati": 2265.0,
+   "ettariAggiunti": 88.0,
+   "abitantiInizio": 7400,
+   "abitantiFine": 7200,
+   "abitanti": 7240,
+   "permessi": {
+    "comuni": 3,
+    "euro": 23300,
+    "abitanti": 7240
+   },
+   "calaAumenta": 1,
+   "confrontabili": 3
+  },
+  {
+   "code": "15",
+   "name": "Campania",
+   "comuni": 1,
+   "ettari": 2000.0,
+   "ettariConsumati": 634.0,
+   "ettariAggiunti": 32.0,
+   "abitantiInizio": 0,
+   "abitantiFine": 0,
+   "abitanti": 500,
+   "permessi": {
+    "comuni": 0,
+    "euro": 0,
+    "abitanti": 0
+   },
+   "calaAumenta": 0,
+   "confrontabili": 0
+  },
+  {
+   "code": "20",
+   "name": "Sardegna",
+   "comuni": 1,
+   "ettari": 10000.0,
+   "ettariConsumati": 190.0,
+   "ettariAggiunti": -8.0,
+   "abitantiInizio": 2000,
+   "abitantiFine": 2100,
+   "abitanti": 2100,
+   "permessi": {
+    "comuni": 0,
+    "euro": 0,
+    "abitanti": 0
+   },
+   "calaAumenta": 0,
+   "confrontabili": 1
+  }
+ ],
+ "byBand": [
+  {
+   "name": "Meno di 1.000",
+   "comuni": 3,
+   "ettari": 16000.0,
+   "ettariConsumati": 1894.0,
+   "ettariAggiunti": 120.0,
+   "abitantiInizio": 1400,
+   "abitantiFine": 1300,
+   "abitanti": 1790,
+   "permessi": {
+    "comuni": 2,
+    "euro": 17350,
+    "abitanti": 1290
+   },
+   "calaAumenta": 1,
+   "confrontabili": 2
+  },
+  {
+   "name": "1.000-4.999",
+   "comuni": 1,
+   "ettari": 10000.0,
+   "ettariConsumati": 190.0,
+   "ettariAggiunti": -8.0,
+   "abitantiInizio": 2000,
+   "abitantiFine": 2100,
+   "abitanti": 2100,
+   "permessi": {
+    "comuni": 0,
+    "euro": 0,
+    "abitanti": 0
+   },
+   "calaAumenta": 0,
+   "confrontabili": 1
+  },
+  {
+   "name": "5.000-19.999",
+   "comuni": 1,
+   "ettari": 5000.0,
+   "ettariConsumati": 1005.0,
+   "ettariAggiunti": 0.0,
+   "abitantiInizio": 6000,
+   "abitantiFine": 5900,
+   "abitanti": 5950,
+   "permessi": {
+    "comuni": 1,
+    "euro": 5950,
+    "abitanti": 5950
+   },
+   "calaAumenta": 0,
+   "confrontabili": 1
+  },
+  {
+   "name": "20.000-49.999",
+   "comuni": 0,
+   "ettari": 0,
+   "ettariConsumati": 0,
+   "ettariAggiunti": 0,
+   "abitantiInizio": 0,
+   "abitantiFine": 0,
+   "abitanti": 0,
+   "permessi": {
+    "comuni": 0,
+    "euro": 0,
+    "abitanti": 0
+   },
+   "calaAumenta": 0,
+   "confrontabili": 0
+  },
+  {
+   "name": "50.000-99.999",
+   "comuni": 0,
+   "ettari": 0,
+   "ettariConsumati": 0,
+   "ettariAggiunti": 0,
+   "abitantiInizio": 0,
+   "abitantiFine": 0,
+   "abitanti": 0,
+   "permessi": {
+    "comuni": 0,
+    "euro": 0,
+    "abitanti": 0
+   },
+   "calaAumenta": 0,
+   "confrontabili": 0
+  },
+  {
+   "name": "100.000 e oltre",
+   "comuni": 0,
+   "ettari": 0,
+   "ettariConsumati": 0,
+   "ettariAggiunti": 0,
+   "abitantiInizio": 0,
+   "abitantiFine": 0,
+   "abitanti": 0,
+   "permessi": {
+    "comuni": 0,
+    "euro": 0,
+    "abitanti": 0
+   },
+   "calaAumenta": 0,
+   "confrontabili": 0
+  }
+ ],
+ "comuni": {
+  "columns": [
+   "istat",
+   "name",
+   "regionCode",
+   "ettari",
+   "abitanti2015",
+   "abitanti2023",
+   "abitanti2024",
+   "quote",
+   "permessi",
+   "gruppo"
+  ],
+  "rows": [
+   [
+    "003001",
+    "Alfa",
+    "03",
+    10000.0,
+    1000,
+    900,
+    890,
+    [
+     10.0,
+     10.1,
+     10.2,
+     10.3,
+     10.4,
+     10.5,
+     10.6,
+     10.7,
+     10.8,
+     10.5
+    ],
+    [
+     8900.0,
+     17800.0,
+     null
+    ],
+    "calaAumenta"
+   ],
+   [
+    "003002",
+    "Beta",
+    "03",
+    5000.0,
+    6000,
+    5900,
+    5950,
+    [
+     20.0,
+     20.0,
+     20.0,
+     20.0,
+     20.0,
+     20.0,
+     20.0,
+     20.0,
+     20.0,
+     20.1
+    ],
+    [
+     0.0,
+     11900.0,
+     null
+    ],
+    "calaAltro"
+   ],
+   [
+    "003009",
+    "Gamma Delta",
+    "03",
+    4000.0,
+    400,
+    400,
+    400,
+    [
+     5.0,
+     5.03,
+     5.05,
+     5.08,
+     5.1,
+     5.12,
+     5.15,
+     5.17,
+     5.2,
+     5.25
+    ],
+    [
+     null,
+     null,
+     4000.0
+    ],
+    "cresceAumenta"
+   ],
+   [
+    "118001",
+    "Epsilon",
+    "20",
+    10000.0,
+    2000,
+    2100,
+    2100,
+    [
+     2.0,
+     1.99,
+     1.98,
+     1.97,
+     1.96,
+     1.95,
+     1.94,
+     1.93,
+     1.92,
+     1.9
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    "cresceAltro"
+   ],
+   [
+    "063001",
+    "Zeta",
+    "15",
+    2000.0,
+    null,
+    500,
+    500,
+    [
+     30.0,
+     30.2,
+     30.4,
+     30.6,
+     30.8,
+     31.0,
+     31.2,
+     31.4,
+     31.6,
+     31.7
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    "nonConfrontabile"
+   ]
+  ]
+ },
+ "sources": [
+  {
+   "id": "suolo",
+   "label": "Consumo di suolo per Comune 2015-2024, tavola 9.1",
+   "owner": "ISPRA, pubblicato da ISTAT",
+   "url": "https://www.istat.it/",
+   "sha256": "a"
+  },
+  {
+   "id": "popolazione",
+   "label": "Popolazione residente al 31 dicembre, tavola 1.1",
+   "owner": "ISTAT",
+   "url": "https://www.istat.it/",
+   "sha256": "b"
+  },
+  {
+   "id": "superficie",
+   "label": "Elenco e superficie dei Comuni",
+   "owner": "ISTAT",
+   "url": "https://situas.istat.it/",
+   "sha256": null
+  }
+ ]
+}

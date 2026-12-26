@@ -1,0 +1,78 @@
+.facts { display: grid; gap: 16px; min-width: 0; padding-block: 4px 28px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.head h2 { margin: 0; font-size: var(--text-3xl); font-weight: 600; line-height: 1.15; letter-spacing: -.025em; }
+.controls { display: flex; gap: 8px; }
+.controls button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--color-text); background: var(--color-surface); border: 0; border-radius: 50%; cursor: pointer; }
+.controls button[aria-disabled="true"] { opacity: .4; cursor: default; }
+.list {
+  /* Containing block for the absolutely positioned content of the cards: without it the page gets wider. */
+  position: relative;
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+.list::-webkit-scrollbar { display: none; }
+/* Same panel, bars and series colours as the spending chart at the top of the page. */
+.card {
+  --fact: var(--color-accent);
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 calc((100% - 32px) / 3);
+  gap: 20px;
+  min-width: 0;
+  padding: 24px 24px 12px;
+  background: var(--color-raised);
+  border: 1px solid var(--color-divider);
+  scroll-snap-align: start;
+}
+.card[data-color="blue"] { --fact: var(--series-1); }
+.card[data-color="orange"] { --fact: var(--series-2); }
+.card[data-color="teal"] { --fact: var(--series-3); }
+.card[data-color="ochre"] { --fact: var(--series-4); }
+.card[data-color="violet"] { --fact: var(--series-7); }
+.card h3 { margin: 0; color: var(--color-text); font-family: var(--font-heading); font-size: var(--text-2xl); font-weight: 600; line-height: 1.2; letter-spacing: -.03em; text-wrap: balance; }
+.card p { margin: 0; }
+.drawing { display: grid; align-content: center; flex: 1; gap: 14px; margin: 0; font-variant-numeric: tabular-nums; }
+.drawing > div:not(.dots) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 12px; }
+.drawing dt { font-size: var(--text-md); font-weight: 500; line-height: 1.3; }
+.drawing dd { margin: 0; }
+.amount { font-size: var(--text-3xl); font-weight: 600; line-height: 1.1; letter-spacing: -.04em; white-space: nowrap; }
+.track { grid-column: 1 / -1; height: 14px; overflow: hidden; background: var(--color-neutral-200); border-radius: var(--radius-action); }
+.track span { display: block; height: 100%; background: var(--chart-context); border-radius: inherit; }
+.drawing > div:first-child .track span { background: var(--fact); }
+.dots { display: grid; gap: 8px; }
+.dots span { aspect-ratio: 1; background: var(--color-neutral-200); border-radius: 50%; }
+.dots span[data-on="true"] { background: var(--fact); }
+.detail { font-size: var(--text-lg); line-height: 1.4; }
+.card .source { color: var(--color-neutral-600); font-size: var(--text-sm); line-height: 1.4; }
+.source a { color: inherit; text-underline-offset: 3px; }
+.actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; border-top: 1px solid var(--color-divider); }
+.actions > button { gap: 10px; margin-top: 0; white-space: nowrap; }
+/* The round icon of the links at the top of the page. */
+.actions > button svg { flex: none; width: 40px; height: 40px; padding: 10px; background: var(--color-surface); border-radius: 50%; }
+.actions a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-md); font-weight: 600; white-space: nowrap; color: var(--color-accent-700); text-decoration: none; }
+.actions a:hover { text-decoration: underline; text-underline-offset: .2em; }
+/* Inside the scrolling box an outer ring would be cut. */
+.list :focus-visible { outline-offset: -2px; }
+
+@media (max-width: 1040px) {
+  .card { flex-basis: calc((100% - 16px) / 2); }
+}
+@media (max-width: 680px) {
+  .facts { gap: 12px; padding-block: 8px 20px; }
+  .list { gap: 12px; }
+  /* The next card shows at the edge: it says there is more to swipe. */
+  .card { flex-basis: 90%; gap: 18px; padding: 20px 18px 10px; }
+}
+@media (max-width: 380px) {
+  /* Label above its amount: side by side they would wrap. */
+  .drawing > div:not(.dots) { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .actions > button { font-size: var(--text-sm); gap: 8px; }
+  .actions a { font-size: var(--text-sm); }
+}

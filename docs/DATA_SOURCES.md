@@ -146,6 +146,37 @@ I contratti di confine sono in `src/lib/data/annual-price-wage-indices-contract.
 il calcolo in `src/lib/deputati-indennita-salari.ts`: un anno mancante in una
 serie ferma il build invece di essere interpolato.
 
+## Manovra 2027-2029 dopo la Camera · Camera dei deputati
+
+`/manovra/2027`, le sue pagine di analisi e `/studi/manovra-2027-2029` leggono sei PDF della Camera e le tavole del Bilancio in breve
+2026-2028 della Ragioneria generale, bloccati per SHA-256 in `scripts/etl/specs/manovra-2027-2029.source.json`: testo A.C. 3174-bis-A/R,
+Nota di variazioni, disegno di legge del Governo, Allegato A della seduta 766, dossier di sintesi e dossier sul DPFP.
+`/manovra/2027/previsioni` aggiunge crescita, deficit e debito dal riepilogo del testo del Governo (`/manovra/2027/testo-governo`).
+
+- Il 2026 è la legge di bilancio approvata un anno prima, senza le variazioni successive. «2027 previsto» è la colonna 2027 di quella legge.
+  Missioni, categorie e imposte del 2026 ricostruiscono all’euro i suoi totali.
+- Le missioni del 2027 si confrontano con il 2026 senza i prestiti restituiti (Titolo III). Il rimborso si toglie dal programma che lo contiene,
+  non tutto dalla missione 34: nel 2027 sono 2.078 milioni fuori dal debito, 2.052 dei quali nella missione 3. Gli importi per programma vengono
+  dagli stati di previsione della Nota di variazioni e devono dare all’euro il Titolo III; il lettore rifiuta un payload che non torna.
+- Gli atti della seduta 766 riportano solo il cognome del primo firmatario. Nome, gruppo e scheda vengono dagli Open Data della Camera, già nello
+  snapshot `politici-camera-xix.json`: cognome ambiguo, gruppo diverso o firmatario diverso fermano la build.
+- I nomi semplici di missioni, imposte e categorie sono nostri: accanto c’è il nome ufficiale nelle tabelle di dettaglio.
+- Gli importi del bilancio sono stanziamenti di competenza in euro, integrati (prima e seconda sezione). Azioni, programmi e
+  missioni ricostruiscono all’euro i totali del testo del Governo e della Camera.
+- «Spese finali» esclude il rimborso dei prestiti. Le quote su 100 euro usano questo totale; la sanità è il programma 3.6 più la missione 20.
+- Il conto di tutta la pubblica amministrazione è a legislazione vigente, di ottobre: non va sommato né confrontato riga per riga con il bilancio dello Stato.
+- I 798 contributi sono trascritti in `scripts/etl/specs/manovra-2027-odg.transcription.csv` senza indirizzi, codici fiscali,
+  contatti o IBAN; ogni importo è ritrovato nella pagina citata. Sono indicazioni al Governo, non pagamenti. Un anno assente è vuoto, non zero.
+- `categoria` raggruppa la finalità scritta nell’atto in 13 voci, assegnate leggendo ogni riga; `generica` è l’assenza di un progetto.
+- `istat` è il Comune beneficiario oppure quello della sede stampata nell’atto (solo il nome del Comune, mai l’indirizzo). I punti sono in
+  `scripts/etl/specs/manovra-2027-odg.punti.csv`, calcolati da `scripts/maps/generate_manovra_points.mjs` sui confini ISTAT.
+- Bonus e destinatari nominati citano la frase del comma: ogni cifra mostrata deve comparire nella citazione.
+- Le modifiche alle tasse (`fisco`) seguono la stessa regola. Il testo della legge spesso riporta solo il valore nuovo: quello vecchio e le stime
+  degli incassi vengono dal dossier del 20 dicembre 2026, con la sua pagina. Le stime del dossier di ottobre riguardano il testo del Governo e qui non
+  si usano. Le norme cancellate dalla Camera, come l’addizionale IRES su banche e assicurazioni, stanno in un gruppo a parte e non hanno un comma.
+- Il testo non è legge finché non lo approva il Senato e non esce in Gazzetta Ufficiale: allora si aggiornano spec, hash e payload.
+- I bilanci 2027-2029 delle Regioni non hanno ancora una fonte unica: la pagina lo dichiara e non pubblica valori parziali.
+
 ## Emendamenti alla legge di bilancio 2027 · Camera dei deputati
 
 La pagina `/parlamento/emendamenti` (sezione Istituzioni) usa lo snapshot
@@ -401,6 +432,8 @@ ufficiali non modifica né sostituisce il refresh giornaliero dei flussi comunal
 **Endpoint implementati:** pagamenti dello Stato e `GET /api/opere?cup=...` per le opere pubbliche MOP.
 
 Per i pagamenti dello Stato, i rilasci `PBS_SPE_Mxx_*` sono mensili e cumulati dal 1° gennaio al mese contabile indicato. I rilasci `PBS_SPE_RND_*` sono consuntivi annuali: per una query con il solo anno vengono preferiti quando disponibili, mentre query mensili e storico restano esclusivamente sulla serie mensile. Le serie non vengono sommate o mescolate.
+
+Quando OpenBDAP non risponde, il consuntivo 2025 viene letto da `rgs-state-payments-2025.json`: capitoli del rendiconto sommati per amministrazione e missione, campo `Pagato CS` (competenza più residui). Il totale, 1.154.165.459.883,84 euro, coincide al centesimo con quello letto dalla serie `PBS_SPE_RND_*`. Mancano categorie economiche, canali di pagamento e mesi: restano non disponibili. Rigenerazione e controllo offline: `node scripts/etl/rgs_state_payments_annual.mjs --write | --check`.
 
 La pagina Ministeri usa invece `2025_RND_SPE_ELB_CAP_001`, rendiconto elaborabile per capitolo: 5.395 righe, 41 colonne e 15 amministrazioni. L'ETL `scripts/etl/rgs_ministries_account.py` blocca la pubblicazione se cambiano file, schema, anno, amministrazioni o identità contabili. CP (competenza), RS (residui) e CS (cassa) restano campi distinti. La scheda di questo specifico rilascio dichiara CC BY 3.0; la licenza non viene estesa ad altri dataset RGS.
 

@@ -404,6 +404,7 @@ export default function AppaltiPage() {
       <p><Link href="/appalti/mepa">MePA e bandi Consip</Link> · Metadati open data del programma; non confondere con ordini conclusi o aggiudicazioni ANAC.</p>
       <p><Link href="/appalti/ted">Avvisi europei TED con committenti in Italia</Link> · Pubblicazioni di agosto 2026, in un perimetro distinto dai CIG ANAC.</p>
       <p><Link href="/appalti/concorrenza">Concorrenza nelle gare</Link> · Partecipanti, offerte uniche e criteri di aggiudicazione da ANAC, Scoreboard UE e TED.</p>
+      <p><Link href="/appalti/senza-gara">Appalti senza gara</Link> · Dove e quanto si usa l&apos;affidamento diretto, per Regione, provincia ed ente.</p>
 
       <IntegratedSectionPreview
         section="appalti"

@@ -21,6 +21,38 @@ export type HomeStudy = Readonly<{
 
 export const HOME_STUDIES: readonly HomeStudy[] = [
   {
+    id: "manovra-2027-2029",
+    href: "/studi/manovra-2027-2029",
+    kind: "Studio",
+    topic: "Legge di bilancio",
+    title: "La manovra 2027-2029, tema per tema",
+    preview: { source: "local", target: { kind: "element", selector: "main #debito [role='img']" } },
+  },
+  {
+    id: "comuni-riscossione",
+    href: "/comuni/riscossione",
+    kind: "Studio",
+    topic: "Entrate dei Comuni",
+    title: "IMU, TARI e multe: quanto incassano i Comuni",
+    preview: { source: "live", target: { kind: "element", selector: "main figure[class*='mapFigure'] svg" } },
+  },
+  {
+    id: "societa-partecipate",
+    href: "/studi/societa-partecipate",
+    kind: "Studio",
+    topic: "Società pubbliche",
+    title: "Società pubbliche: chi compra consulenze, chi perde e chi ha più cause",
+    preview: { source: "live", target: { kind: "element", selector: "main figure" } },
+  },
+  {
+    id: "corte-dei-conti-bilanci-locali",
+    href: "/studi/corte-dei-conti-bilanci-locali",
+    kind: "Studio",
+    topic: "Controlli sui bilanci",
+    title: "Corte dei conti: quante volte ha chiesto correzioni ai bilanci locali",
+    preview: { source: "live", target: { kind: "element", selector: "#serie figure" } },
+  },
+  {
     id: "comuni-dissesto",
     href: "/comuni/dissesto",
     kind: "Studio",
@@ -110,10 +142,10 @@ export const HOME_STUDIES: readonly HomeStudy[] = [
   },
   {
     id: "dvns-law",
-    href: "/studi/dvns-law",
+    href: "/dvns-law",
     kind: "Studio",
     topic: "Esperimento",
-    title: "DVNS Law: errori nelle leggi italiane",
+    title: "DVNS Law: errori e storia delle leggi italiane",
     preview: { source: "live", target: { kind: "element", selector: "main figure" } },
   },
   {

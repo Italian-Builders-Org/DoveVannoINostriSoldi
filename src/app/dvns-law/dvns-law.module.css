@@ -205,3 +205,19 @@
 .reportCta { margin-top: 3rem; padding: 1.3rem 1.4rem; background: var(--color-raised); border: 1px solid var(--color-neutral-300); border-top: 2px solid var(--color-neutral-900); }
 .reportCta h2 { font-size: var(--text-xl); margin: 0; }
 .reportCta p { max-width: 62ch; }
+
+.hubPaths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+.hubPath { display: flex; flex-direction: column; gap: .75rem; padding: 1.3rem 1.4rem; background: var(--color-raised); border: 1px solid var(--color-neutral-300); border-top: 2px solid var(--color-neutral-900); text-decoration: none; color: inherit; min-height: 100%; }
+.hubPath:hover { border-color: var(--color-neutral-500); color: var(--color-accent); }
+.hubPath h2 { font-size: var(--text-2xl); margin: 0; line-height: 1.2; letter-spacing: -.02em; }
+.hubPath p { margin: 0; max-width: none; font-size: var(--text-md); color: var(--color-text); }
+.hubPath .pathMeta { font-size: var(--text-md); font-weight: 600; color: var(--color-accent-700); margin-top: auto; }
+.hub { max-width: none; }
+.hubFigure { display: grid; align-content: end; height: 190px; margin: 0; }
+.hubFigure:has(> p) { align-content: center; }
+.hubFigure > p { padding: 1.2rem; font-size: var(--text-lg); }
+
+@media (max-width: 900px) {
+  .hubPaths { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) { .hubFigure { height: auto; } }

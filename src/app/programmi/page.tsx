@@ -50,7 +50,6 @@ export default function ProgrammiElettoraliPage() {
             title="Programmi elettorali 2027"
             value="In arrivo"
             detail="Promesse di campagna confrontate con i numeri ufficiali"
-            source="DoveVannoINostriSoldi · sezione in preparazione"
             path="/programmi"
           />
           <Link href="/governi" className="btn">

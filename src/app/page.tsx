@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { BrandIcon } from "@/components/brand-icons";
+import { HomeFacts } from "@/components/home-facts";
 import { HomePathways } from "@/components/home-pathways";
 import { PeriodSelector } from "@/components/period-selector";
 import { getHomeAnomalySignals, type AuditSignal } from "@/lib/audit-data";
@@ -12,6 +13,7 @@ import {
   longDate,
   percent,
 } from "@/lib/format";
+import { buildHomeFacts } from "@/lib/home-facts";
 import { buildHomeItalyFunnel, type HomeItalyFunnel } from "@/lib/home-italy-funnel";
 import {
   availableSiopeYears,
@@ -22,8 +24,10 @@ import { HOME_ASSISTANT_EXAMPLES, HOME_QUESTION_MAX, assistantHref } from "@/lib
 import { CHATGPT_PLUGIN_URL, CLAUDE_PLUGIN_URL } from "@/lib/site";
 import { IMMERSIVE_MAPS as HOME_MAPS } from "@/lib/immersive-maps";
 import { HomeStudiesRail } from "@/components/home-studies-rail";
+import { HomeUpdates } from "@/components/home-updates";
 import { HomeNewsletterCard } from "@/components/home-newsletter-card";
 import { HOME_STUDIES } from "@/lib/home-studies";
+import { HOME_UPDATES } from "@/lib/home-updates";
 import Image from "next/image";
 import { publicPageMetadata } from "@/lib/page-metadata";
 import { regionTerritoryPath } from "@/lib/territory-slugs";
@@ -200,10 +204,14 @@ export default async function HomePage({
               <Link prefetch={false} href="/comuni/mappa" className={styles.municipalities}>
                 <Icon name="map" /> Mappa dei Comuni
               </Link>
+              <Link prefetch={false} href="/assistente" className={styles.municipalities}>
+                <Icon name="assistant" /> Chiedi all’AI
+              </Link>
             </div>
           </div>
           <SpendingBreakdown pa={funnel.pa} overview={overview} />
         </div>
+        <HomeFacts facts={buildHomeFacts()} />
         <div className={styles.ask}>
           <div className={styles.askIntro}>
             <label htmlFor="home-assistant-question" className={styles.askLabel}>
@@ -244,16 +252,17 @@ export default async function HomePage({
             </span>
             <Icon name="chevron-right" />
           </Link>
-          <Link prefetch={false} href="/studi/dvns-law" className={styles.indexLaunch} data-dvns-law-launch>
+          <Link prefetch={false} href="/dvns-law" className={styles.indexLaunch} data-dvns-law-launch>
             <Icon name="book-open" size={28} />
             <span>
               <strong>DVNS Law</strong>
-              Errori e rinvii a norme abrogate nelle leggi italiane
+              Gli errori nelle leggi italiane e come cambiano nel tempo
             </span>
             <Icon name="chevron-right" />
           </Link>
         </div>
       </header>
+      <HomeUpdates updates={HOME_UPDATES} />
       <HomeNewsletterCard />
       <section className={styles.territoryRegions} aria-labelledby="home-territory-title">
         <h2 id="home-territory-title">Spesa dei Comuni per regione</h2>

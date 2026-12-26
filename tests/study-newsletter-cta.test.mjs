@@ -38,7 +38,7 @@ test("every study in the archive ends with the newsletter call to action", async
     assert.match(source, /import \{ StudyNewsletterCta \} from "@\/components\/study-newsletter-cta";/, file);
     const uses = source.match(/<StudyNewsletterCta\b/g) ?? [];
     assert.equal(uses.length, 1, `${file} renders the call to action ${uses.length} times`);
-    if (file.endsWith("studi/dvns-law/page.tsx")) {
+    if (file.endsWith("dvns-law/errori/page.tsx") || file.endsWith("dvns-law/page.tsx")) {
       assert.match(source, /id="newsletter"/);
     } else {
       assert.match(source, /<StudyNewsletterCta \/>\s*<\/main>/, `${file}: not at the end of <main>`);

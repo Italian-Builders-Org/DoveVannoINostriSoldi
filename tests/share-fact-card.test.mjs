@@ -105,6 +105,27 @@ test("GET /api/share/card returns 400 without inventing a card", async () => {
   assert.equal(body.error, "invalid_params");
 });
 
+test("the drawing survives the URL and a malformed one is refused", async () => {
+  const base = { title: "Olbia più di Napoli", value: "1,23 mln €", path: "/spese/capodanno-piazza", color: "violet" };
+  for (const visual of [
+    { kind: "bars", bars: [{ label: "Olbia", amount: "1,23 mln €", width: 100 }, { label: "Napoli", amount: "1,08 mln €", width: 88 }] },
+    { kind: "dots", on: 1, of: 18 },
+  ]) {
+    const url = new URL(`http://localhost${buildShareFactCardPath({ ...base, visual })}`);
+    const parsed = parseShareFactCardSearchParams(url.searchParams);
+    assert.deepEqual(parsed.visual, visual);
+    assert.equal(parsed.color, "violet");
+    const response = await GET(new Request(url));
+    assert.equal(response.status, 200);
+    assert.ok((await response.arrayBuffer()).byteLength > 1_000);
+  }
+  // A crafted URL must not ask the server to draw thousands of dots or break the layout.
+  for (const extra of ["visual=dots;1;9999", "visual=dots;5;3", "visual=dots;1;1e1", "visual=bars;A;1;101;B;1;5", "visual=bars;A;1", "visual=pie;1", "color=toString", "color=%23fff"]) {
+    const response = await GET(new Request(`http://localhost/api/share/card?title=a&value=1&path=/debito&${extra.replaceAll(";", "%3B")}`));
+    assert.equal(response.status, 400, extra);
+  }
+});
+
 test("debito page wires ShareFactButton for visitor-driven share", () => {
   const source = readFileSync(join(root, "src/app/debito/page.tsx"), "utf8");
   assert.match(source, /ShareFactButton/);

@@ -47,6 +47,20 @@ function Columns({ stacks, colors }: { stacks: number[][]; colors: string[] }) {
   );
 }
 
+/** Shares (0-1) as bars on a full-length track. */
+function Tracks({ parts }: { parts: number[] }) {
+  return (
+    <>
+      {parts.map((part, i) => (
+        <g key={i}>
+          <rect x={20} y={20 + i * 23} width={120} height={14} fill={MUTED} opacity={0.4} />
+          <rect x={20} y={20 + i * 23} width={120 * part} height={14} fill={ACCENT} />
+        </g>
+      ))}
+    </>
+  );
+}
+
 /** A ring with the share `part` (0-1) highlighted. */
 function Share({ part }: { part: number }) {
   const r = 30;
@@ -106,6 +120,12 @@ function Grid({ cols, rows, marked, cell = 8 }: { cols: number; rows: number; ma
 }
 
 const ART: Record<string, () => ReactNode> = {
+  // Quota di appalti senza bando, 2019, 2022 e 2025.
+  "appalti-senza-gara": () => <Tracks parts={[0.6, 0.75, 0.72]} />,
+  // Quota di Comuni con abitanti in calo e suolo consumato in aumento: Puglia, Italia, Trentino-Alto Adige.
+  "comuni-consumo-suolo": () => <Tracks parts={[0.918, 0.665, 0.301]} />,
+  // Quota incassata entro l'anno nel 2025: IMU, TARI, multe.
+  "comuni-riscossione": () => <Tracks parts={[0.87, 0.615, 0.49]} />,
   // Corte dei conti: delibere primarie per anno, PRSE / PRSP / PRSS.
   "corte-dei-conti-bilanci-locali": () => (
     <Columns
@@ -159,6 +179,8 @@ const ART: Record<string, () => ReactNode> = {
       <line x1={10} x2={150} y1={86} y2={86} stroke={MUTED} />
     </>
   ),
+  // Le prime voci della spesa finale 2027, in miliardi.
+  "manovra-2027-2029": () => <Ranking values={[129.2, 114.9, 107.2, 95.7, 80.2, 75, 74.8]} />,
   // Affidamenti diretti per fasce di 5 mila euro: il gradino prima di 140 mila.
   "societa-partecipate": () => (
     <>

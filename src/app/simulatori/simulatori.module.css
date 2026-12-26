@@ -128,6 +128,7 @@
 .tool > .choiceLabel, .results > .choiceLabel { display: block; margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--color-neutral-300); }
 .tool > .choiceLabel:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .segmented { display: grid; grid-template-columns: 1fr 1fr; margin: .4rem 0 1.4rem; gap: var(--space-1); }
+.segmentedThree { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .segmented button { border-radius: var(--radius-action); min-height: 44px; padding: 0 .6rem; border: 0; background: var(--action-subtle); color: var(--color-text); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 .segmented button[aria-pressed="true"] { background: var(--color-text); color: var(--color-raised); }
 .segmented button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }

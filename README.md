@@ -268,7 +268,7 @@ Coda di sviluppo con priorità e issue: [docs/ROADMAP.md](docs/ROADMAP.md).
 <!-- Grazie a tutti i contributori del progetto! -->
 
 <a href="https://github.com/metaforismo"><img src="https://avatars.githubusercontent.com/u/39646696?v=4" width="50" height="50" alt="metaforismo" style="border-radius:50%" /></a>
-<a href="https://github.com/dg996"><img src="https://avatars.githubusercontent.com/u/111145375?v=4" width="50" height="50" alt="dg996" style="border-radius:50%" /></a>
+<a href="https://github.com/domgag96"><img src="https://avatars.githubusercontent.com/u/111145375?v=4" width="50" height="50" alt="domgag96" style="border-radius:50%" /></a>
 <a href="https://github.com/sephmartin"><img src="https://avatars.githubusercontent.com/u/275498367?v=4" width="50" height="50" alt="sephmartin" style="border-radius:50%" /></a>
 <a href="https://github.com/lucaosti"><img src="https://avatars.githubusercontent.com/u/27920903?v=4" width="50" height="50" alt="lucaosti" style="border-radius:50%" /></a>
 <a href="https://github.com/rinocitarella"><img src="https://avatars.githubusercontent.com/u/42648964?v=4" width="50" height="50" alt="rinocitarella" style="border-radius:50%" /></a>
@@ -288,5 +288,7 @@ Coda di sviluppo con priorità e issue: [docs/ROADMAP.md](docs/ROADMAP.md).
 Il codice è sotto [GNU Affero GPL v3](LICENSE).
 
 Puoi usare, studiare e migliorare il progetto rispettando l’AGPL (incluso, quando richiesto, il codice sorgente corrispondente). Per un prodotto o servizio proprietario da vendere senza obblighi AGPL serve una [licenza commerciale](COMMERCIAL.md).
+
+Chi pubblica una versione propria deve mostrare “Basato su DoveVannoINostriSoldi (DVNS)” con il link al sito, dichiarare le modifiche e usare un altro nome e un altro logo. Le [condizioni aggiuntive](LICENSE) seguono la sezione 7 dell’AGPL.
 
 I dati di terzi restano sotto le loro licenze: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

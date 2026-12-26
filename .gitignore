@@ -80,7 +80,12 @@ __pycache__/
 /src/data/generated/studentati-pnrr.json
 /src/data/generated/ex-ilva-costi-pubblici.json
 /src/data/generated/manovra-2027-riepilogo.json
+/src/data/generated/manovra-2027-2029.json
 /src/data/generated/siope-ssn-centrali.json
 /src/data/generated/openbdap-state-payments.json
 /src/data/generated/rapporti-mobilita.json
 /src/data/generated/comuni-dissesto.json
+/src/data/generated/comuni-riscossione.json
+/src/data/generated/appalti-senza-gara.json
+/src/data/generated/comuni-consumo-suolo.json
+/src/data/generated/simulatori-spesa-alternativa.json

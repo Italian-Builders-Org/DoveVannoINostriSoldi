@@ -11,6 +11,7 @@ import styles from "./politici.module.css";
 
 export const metadata = publicPageMetadata({
   path: "/politici",
+  image: "/og/mappa-politica.jpg",
   title: "Atlante della politica italiana",
   description: "Esplora Camera, Senato, Governo, Repubblica, Grafo Istituzionale e Condanne documentate: emicicli interattivi, persone, incarichi, gruppi e fonti ufficiali.",
 });

@@ -56,7 +56,10 @@ COLONNE = {
             "anno_pubblicazione", "cod_cpv", "cf_amministrazione_appaltante",
             "denominazione_amministrazione_appaltante", "provincia", "oggetto_lotto",
             "DATA_CANCELLAZIONE", "ESITO", "modalita_realizzazione", "stato",
-            "mese_pubblicazione", "settore", "cig_accordo_quadro"],
+            "mese_pubblicazione", "settore", "cig_accordo_quadro",
+            # Usate da anac_senza_gara_territori.py.
+            "FLAG_URGENZA", "COD_MOTIVO_URGENZA", "MOTIVO_URGENZA", "COD_IPOTESI_COLLEGAMENTO",
+            "IPOTESI_COLLEGAMENTO", "luogo_istat"],
     "agg": ["cig", "numero_offerte_ammesse", "importo_aggiudicazione", "data_aggiudicazione_definitiva"],
     "win": ["cig", "ruolo", "codice_fiscale", "denominazione", "tipo_soggetto"],
     # Usate da anac_subappalti.py.

@@ -24,6 +24,13 @@ const MISURE = [
     period: "Sconto 2027 in discussione alla Camera",
     description: "Quanto paga la tua auto, quanto costerebbe abolirlo e quante auto in più servirebbero per ripagarlo.",
   },
+  {
+    href: "/simulatori/come-si-potevano-spendere",
+    icon: "simulators",
+    title: "Come si potevano spendere",
+    period: "Costi da documenti ufficiali",
+    description: "Scrivi una cifra e guarda a quante scuole, autobus, stipendi o borse di studio corrisponde.",
+  },
 ] as const;
 
 export default function SimulatoriIndexPage() {

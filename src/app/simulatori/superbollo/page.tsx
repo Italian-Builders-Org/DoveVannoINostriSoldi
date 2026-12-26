@@ -1,7 +1,7 @@
 import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
-import { SiRipaga, SuperbolloPerAuto } from "@/app/simulatori/superbollo/SuperbolloClient";
+import { ContoPerEnte, SiRipaga, SuperbolloPerAuto } from "@/app/simulatori/superbollo/SuperbolloClient";
 import type { SimulatoriSuperbolloSnapshot } from "@/lib/simulatori/contract";
 import { parametroMap, parametroNumeric } from "@/lib/simulatori/contract";
 import { costoStaticoDaQuota, REGOLA_SCONTO_200, superbolloAuto } from "@/lib/simulatori/superbollo-engine";
@@ -371,6 +371,32 @@ export default async function SuperbolloSimulatorePage() {
         </div>
         <SiRipaga parametri={parametri} />
       </section>
+
+      {export2011 && export2012 && export2012.valore > export2011.valore && (
+        <section className={styles.section} aria-labelledby="conto">
+          <h2 id="conto">Il conto per Stato, Regioni e Province</h2>
+          <div className={styles.prose}>
+            <p>
+              Con l&apos;abolizione può crescere il mercato in Italia: più auto nuove, meno usato venduto all&apos;estero, auto
+              che tornano dalla targa estera. Bollo e imposta di trascrizione vanno però a Regioni e Province, non allo Stato
+              che perde il superbollo.
+            </p>
+          </div>
+          <ContoPerEnte parametri={parametri} autoUsateMax={export2012.valore - export2011.valore} />
+          <ul className={`${styles.prose} ${styles.note}`}>
+            <li>Prudente: nessuno cambia comportamento. Ottimista: tutte le ipotesi al valore più favorevole. Intermedia: a metà.</li>
+            <li>
+              Il massimo per l&apos;usato, {integer.format(export2012.valore - export2011.valore)} auto l&apos;anno, è l&apos;aumento
+              dell&apos;export di auto sopra 185 kW tra 2011 e 2012, il primo anno con la soglia a 185 kW. È una stima delle
+              associazioni del settore auto, contrarie alla tassa.
+            </li>
+            <li>
+              Il conto usa un&apos;auto da {integer.format(n("kw_auto_tipo"))} kW e la previsione di gettito per il 2027, uguale ogni
+              anno. Non comprende accise e imposta sull&apos;assicurazione.
+            </li>
+          </ul>
+        </section>
+      )}
 
       <section className={styles.section} aria-labelledby="estero">
         <h2 id="estero">E le auto con targa estera?</h2>

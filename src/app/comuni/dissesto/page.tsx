@@ -17,6 +17,7 @@ const description =
 
 export const metadata = publicPageMetadata({
   path: "/comuni/dissesto",
+  image: "/og/comuni-dissesto.jpg",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
@@ -351,6 +352,8 @@ export default async function ComuniDissestoStudy() {
           <p>
             In questa pagina i segnali sono mostrati per gruppi di Comuni: area, fascia di popolazione e Regione. Nella{" "}
             <Link href="/comuni" prefetch={false}>scheda di ogni Comune</Link> trovi i suoi valori accanto alla mediana dei Comuni simili.
+            Per la capacità di riscossione su IMU, TARI e multe c&apos;è lo studio dedicato sulla{" "}
+            <Link href="/comuni/riscossione" prefetch={false}>riscossione tributaria locale</Link>.
           </p>
         </div>
         <SignalTable groups={areaGroups} caption="Segnali di cassa 2025 per area" label={(group) => String(group.key)} />

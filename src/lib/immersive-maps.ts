@@ -39,7 +39,7 @@ export const IMMERSIVE_MAPS: ReadonlyArray<{
   },
   {
     id: "comuni",
-    image: "/home/mappa-comuni.webp",
+    image: "/home/mappa-dei-comuni.webp",
     width: 900,
     height: 726,
     href: "/comuni/mappa",

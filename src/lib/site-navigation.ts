@@ -83,7 +83,22 @@ export const PRIMARY_NAV: readonly NavSection[] = [
           { href: "/spese/territoriale", label: "Spesa statale per territorio" },
         ],
       },
-      { href: "/manovra/2027", label: "Manovra 2027 in numeri", group: "Stato e manovra" },
+      {
+        href: "/manovra/2027",
+        label: "Manovra 2027",
+        group: "Stato e manovra",
+        children: [
+          { href: "/manovra/2027/spesa", label: "Come si divide la spesa" },
+          { href: "/manovra/2027/cosa-cambia", label: "Dove di più, dove di meno" },
+          { href: "/manovra/2027/entrate", label: "Da dove arrivano i soldi" },
+          { href: "/manovra/2027/previsioni", label: "Previsioni fino al 2029" },
+          { href: "/manovra/2027/bonus", label: "Bonus e aiuti" },
+          { href: "/manovra/2027/finanziamenti", label: "Soldi assegnati per nome" },
+          { href: "/manovra/2027/contributi", label: "Mappa dei contributi" },
+          { href: "/manovra/2027/voci-insolite", label: "Voci insolite" },
+          { href: "/manovra/2027/testo-governo", label: "Testo del Governo" },
+        ],
+      },
       { href: "/manovra", label: "Manovra a confronto", group: "Stato e manovra" },
       { href: "/spese/legge-di-bilancio", label: "Legge di Bilancio", group: "Stato e manovra" },
     ],
@@ -134,6 +149,8 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/comuni/mappa", label: "Mappa dei Comuni", group: "Comuni" },
       { href: "/comuni", label: "Cerca il tuo Comune", group: "Comuni" },
       { href: "/comuni/dissesto", label: "Comuni in dissesto o riequilibrio", group: "Comuni" },
+      { href: "/comuni/riscossione", label: "Riscossione IMU, TARI e multe", group: "Comuni" },
+      { href: "/comuni/consumo-suolo", label: "Consumo di suolo", group: "Comuni" },
       {
         href: "/mobilita",
         label: "Mobilità",
@@ -218,6 +235,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     aliases: ["/appalti", "/incarichi", "/dati", "/trasparenza", "/controlli/sintesi", "/esplora"],
     children: [
       { href: "/controlli", label: "Panoramica", group: "Da dove partire" },
+      { href: "/controlli/radar-anomalie", label: "Radar anomalie", group: "Da dove partire" },
       { href: "/controlli/sintesi", label: "Sintesi", group: "Da dove partire" },
       { href: "/controlli/segnalazioni", label: "Segnalazioni da spiegare", group: "Da dove partire" },
       { href: "/controlli/working-set", label: "Casi da verificare", group: "Da dove partire" },
@@ -238,6 +256,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
           { href: "/appalti/consip-da-confrontare", label: "Acquisti da rendere confrontabili" },
           { href: "/appalti/ted", label: "Avvisi TED" },
           { href: "/appalti/concorrenza", label: "Concorrenza nelle gare" },
+          { href: "/appalti/senza-gara", label: "Appalti senza gara" },
           { href: "/appalti/dettaglio", label: "Dettaglio e fornitori" },
           { href: "/appalti/licenze-software", label: "Licenze software della PA" },
         ],
@@ -295,6 +314,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     children: [
       { href: "/simulatori", label: "Tutti i simulatori" },
       { href: "/simulatori/superbollo", label: "Superbollo auto" },
+      { href: "/simulatori/come-si-potevano-spendere", label: "Come si potevano spendere" },
     ],
   },
   // Articles, interviews and podcasts that cite the site, newest first.
@@ -318,10 +338,11 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/studi/ex-ilva", label: "Soldi pubblici per l’ex Ilva", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/mappe/ex-ilva", label: "L'ex Ilva nel tempo", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/tax-credit-film-natale", label: "Tax credit ai film di Natale", group: "Conti dello Stato, imprese e sprechi" },
+      { href: "/studi/manovra-2027-2029", label: "La manovra 2027-2029, tema per tema", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/superbonus", label: "Superbonus regione per regione", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/societa-partecipate", label: "Consulenze e perdite delle società pubbliche", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/leggi-alla-prova", label: "Le leggi alla prova dei numeri", group: "Leggi e istituzioni" },
-      { href: "/studi/dvns-law", label: "DVNS Law", group: "Leggi e istituzioni" },
+      { href: "/dvns-law", label: "DVNS Law", group: "Leggi e istituzioni" },
       { href: "/studi/presenze-camera", label: "Presenze al voto alla Camera", group: "Leggi e istituzioni" },
       { href: "/studi/redditi-parlamentari", label: "Redditi dei parlamentari", group: "Leggi e istituzioni" },
       { href: "/studi/costo-magistratura", label: "Costo della magistratura", group: "Leggi e istituzioni" },
@@ -341,7 +362,11 @@ export const NAV_SERVICE_PATHS = ["/mcp", "/supporto", "/privacy", "/termini"] a
  * Public pages opened only from another page, which must link to them: the payments
  * are a second view of the map of the Comuni and are not offered anywhere else.
  */
-export const NAV_INNER_PAGES = [{ path: "/comuni/pagamenti", from: "/comuni/mappa", linkedIn: "src/app/comuni/mappa/comuni-map.tsx" }] as const;
+export const NAV_INNER_PAGES = [
+  { path: "/comuni/pagamenti", from: "/comuni/mappa", linkedIn: "src/app/comuni/mappa/comuni-map.tsx" },
+  { path: "/dvns-law/errori", from: "/dvns-law", linkedIn: "src/app/dvns-law/shared.tsx" },
+  { path: "/dvns-law/normativa", from: "/dvns-law", linkedIn: "src/app/dvns-law/shared.tsx" },
+] as const;
 
 /** A site-map entry: `parent` names the menu page a nested link sits under. */
 export type SiteMapLink = Readonly<{ href: string; label: string; parent?: string }>;

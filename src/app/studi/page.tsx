@@ -140,7 +140,7 @@ export default function StudiesPage() {
       id: "comuni",
       icon: "map",
       title: "Comuni e territori",
-      lead: "Come stanno i conti dei Comuni, come li controlla la Corte dei conti e quanto spendono per le feste.",
+      lead: "Come stanno i conti dei Comuni, quanto incassano, come li controlla la Corte dei conti e quanto spendono per le feste.",
       entries: [
         {
           id: "comuni-dissesto",
@@ -150,6 +150,26 @@ export default function StudiesPage() {
           href: "/comuni/dissesto",
           summary:
             "L'elenco della Corte dei conti dei 484 Comuni in dissesto o in riequilibrio al 31 dicembre 2025, con anticipazioni di tesoreria, rimborso dei prestiti, ritardi nei pagamenti e investimenti di tutti i Comuni dai dati SIOPE e PCC.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "comuni-riscossione",
+          kind: "Studio",
+          topic: "Entrate dei Comuni",
+          title: "IMU, TARI e multe: quanto riescono a incassare i Comuni",
+          href: "/comuni/riscossione",
+          summary:
+            "Quanto i Comuni incassano entro l'anno di IMU, TARI e multe nei rendiconti 2023-2025: confronto tra Regioni, grandi città e Comuni con i conti in difficoltà, e ricerca per Comune.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "comuni-consumo-suolo",
+          kind: "Studio",
+          topic: "Territorio",
+          title: "Consumo di suolo: dove si costruisce mentre gli abitanti calano",
+          href: "/comuni/consumo-suolo",
+          summary:
+            "Suolo consumato, popolazione e permessi di costruire messi a confronto Comune per Comune dal 2015 al 2023, con i dati ISPRA, ISTAT e dei rendiconti: Regioni, grandezza dei Comuni e ricerca.",
           cta: "Leggi lo studio",
         },
         {
@@ -203,6 +223,16 @@ export default function StudiesPage() {
         },
         ...paper("tre-interventi-sprechi", "Spesa pubblica"),
         {
+          id: "manovra-2027-2029",
+          kind: "Studio",
+          topic: "Legge di bilancio",
+          title: "La manovra 2027-2029, tema per tema",
+          href: "/studi/manovra-2027-2029",
+          summary:
+            "Sanità, pensioni, scuola, difesa, investimenti, debito, Regioni e Comuni: quanto vale ogni tema dal 2027 al 2029 e che cosa prevedono le misure, con il comma.",
+          cta: "Leggi lo studio",
+        },
+        {
           id: "ex-ilva",
           kind: "Studio",
           topic: "Imprese e partecipazioni pubbliche",
@@ -230,6 +260,16 @@ export default function StudiesPage() {
           href: "/studi/superbonus",
           summary:
             "Le detrazioni maturate con il Superbonus per regione e per abitante, condomini e case unifamiliari a confronto, andamento mese per mese e peso delle frodi, dai report ENEA e dai dati dell'Agenzia delle Entrate.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "appalti-senza-gara",
+          kind: "Studio",
+          topic: "Appalti",
+          title: "Appalti senza gara: dove sono e chi li affida",
+          href: "/appalti/senza-gara",
+          summary:
+            "Affidamenti diretti e procedure negoziate senza bando da 40.000 euro in su, dal 2019 al 2025: confronto tra Regioni, province e tipi di ente, ricerca per ente e controllo dei 18.282 affidamenti sopra soglia senza un'eccezione indicata.",
           cta: "Leggi lo studio",
         },
         {
@@ -331,10 +371,10 @@ export default function StudiesPage() {
           id: "dvns-law",
           kind: "Studio",
           topic: "Esperimento",
-          title: "DVNS Law: errori logici nel diritto italiano",
-          href: "/studi/dvns-law",
+          title: "DVNS Law: errori e storia delle leggi italiane",
+          href: "/dvns-law",
           summary:
-            "Rinvii a norme abrogate, date sbagliate e refusi nelle leggi dello Stato e delle Regioni, verificati in due analisi su Normattiva. Ogni errore con la frase esatta e il link alla fonte ufficiale.",
+            "Due studi sulle leggi italiane: gli errori nei testi, con la frase esatta e il link alla fonte, e la storia di 205.125 atti dello Stato, versione per versione.",
           cta: "Leggi lo studio",
         },
         {

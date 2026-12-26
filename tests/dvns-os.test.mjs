@@ -1,0 +1,112 @@
+import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
+import test from "node:test";
+import "./helpers/register-ts-alias.mjs";
+
+// The complete path runs in a browser (scripts/browser/os.mjs). Here only what it cannot reach.
+const { cleanJpeg } = await import("../src/lib/os/jpeg.ts");
+const { commentBody, issueBody, marker, plainText, readMarker, validSignature } = await import("../src/lib/os/github-text.ts");
+const { commentTree } = await import("../src/lib/os/model.ts");
+const { check, commentSchema, signUpSchema, voteSchema } = await import("../src/lib/os/validation.ts");
+const { osDatabaseUrl } = await import("../src/lib/os/store.ts");
+const { osOrigin, outsideOrigin } = await import("../src/lib/os/outside.ts");
+const { openToken, sealToken } = await import("../src/lib/os/github.ts");
+
+const SECRET = "un-segreto-di-prova-lungo-almeno-32-caratteri";
+const block = (code, content) => {
+  const body = Buffer.from(content);
+  const head = Buffer.from([0xff, code, 0, 0]);
+  head.writeUInt16BE(body.length + 2, 2);
+  return Buffer.concat([head, body]);
+};
+const jpeg = ({ width = 40, height = 30, extra = [], tail = "" } = {}) => Buffer.concat([
+  Buffer.from([0xff, 0xd8]), block(0xe0, "JFIF\0\x01\x01\0\0\x01\0\x01\0\0"), ...extra, block(0xdb, Buffer.alloc(65, 1)),
+  block(0xc0, Buffer.from([8, height >> 8, height & 255, width >> 8, width & 255, 1, 1, 0x11, 0])),
+  block(0xda, Buffer.from([1, 1, 0, 0, 63, 0])), Buffer.alloc(40, 0x5a), Buffer.from([0xff, 0xd9]), Buffer.from(tail),
+]);
+
+test("pictures lose position, comments and anything appended, and non-pictures are refused", () => {
+  const clean = cleanJpeg(jpeg({ extra: [block(0xe1, "Exif\0\0GPS 45.07 7.68"), block(0xed, "IPTC autore"), block(0xfe, "nota privata")], tail: "file nascosto" }));
+  assert.deepEqual([clean.width, clean.height], [40, 30]);
+  assert.doesNotMatch(clean.bytes.toString("latin1"), /GPS|IPTC|nota privata|file nascosto/u);
+  assert.ok(cleanJpeg(clean.bytes), "the result is still a picture");
+  assert.equal(cleanJpeg(jpeg({ width: 9_000 })), null);
+  assert.equal(cleanJpeg(jpeg().subarray(0, 110)), null, "cut in half");
+  assert.equal(cleanJpeg(Buffer.from(`<svg onload="alert(1)">${" ".repeat(200)}</svg>`)), null);
+});
+
+test("our mark cannot be forged, reused for another text or read from the middle of a comment", () => {
+  const mark = marker(SECRET, "d", 12);
+  assert.equal(readMarker(SECRET, "d", `Testo\n\n${mark}\n`), 12);
+  assert.equal(readMarker(SECRET, "d", `Testo\n\n${mark.replace("d12", "d13")}`), null);
+  assert.equal(readMarker(SECRET, "c", mark), null, "a discussion is not a comment");
+  assert.equal(readMarker("un-altro-segreto-di-prova-lungo-32-caratteri", "d", mark), null);
+  assert.equal(readMarker(SECRET, "d", `Guardate: ${mark} che cos'è?`), null);
+});
+
+test("texts reach GitHub without notifying strangers, hiding content or pretending to be someone else", () => {
+  const links = { page: "https://os.example/os/d/1", picture: null, pictureNote: "" };
+  const body = commentBody({ text: "Ciao @maria <!-- nascosto", author: "A* [B](http://x)", own: false, links, mark: "<!-- fine -->", parent: { autore: "@luca", testo: "**prima** riga\nseconda riga" } });
+  assert.doesNotMatch(body, /@(?:maria|luca)/u);
+  assert.equal(body.match(/<!--/gu).length, 1, "only our own mark is hidden");
+  assert.doesNotMatch(body, /\[B\]\(http/u);
+  assert.match(body, /prima riga seconda riga/u);
+  assert.match(issueBody({ text: "x", author: "Ada", own: true, links, mark: "" }), /_Aperta da \[DVNS OS\]/u);
+});
+
+test("webhook signatures match GitHub's format and nothing else", () => {
+  const signature = `sha256=${createHmac("sha256", SECRET).update("{}").digest("hex")}`;
+  assert.ok(validSignature(SECRET, "{}", signature));
+  assert.ok(!validSignature(SECRET, "{} ", signature));
+  assert.ok(!validSignature(SECRET, "{}", null));
+});
+
+test("hostile Markdown does not block the server", () => {
+  const started = performance.now();
+  for (const bait of ["[", "![](", "*a", "`", "<", "- [ ] ", "_", "```\n"]) plainText(bait.repeat(20_000));
+  assert.ok(performance.now() - started < 1_000);
+});
+
+test("answers stay under their comment even when it was removed, and empty branches disappear", () => {
+  const comment = (id, padre, voti = 0, stato = "pubblico") => ({ id, padre, voti, stato });
+  const tree = commentTree([comment(1, null, 0, "rimosso"), comment(2, 1), comment(3, null, 5), comment(4, null, 0, "eliminato"), comment(5, 99), comment(6, 6)], "votati");
+  assert.deepEqual(tree.map((entry) => entry.id), [3, 1, 5, 6]);
+  assert.deepEqual(tree[1].risposte.map((entry) => entry.id), [2]);
+});
+
+test("names cannot imitate others with invisible or look-alike characters, and votes are only -1, 0 or 1", () => {
+  const entry = { nome: "Ada", email: " ADA@Example.it ", motivo: "Vorrei capire i dati degli ospedali.", consenso: "si" };
+  assert.equal(check(signUpSchema, entry).value.email, "ada@example.it");
+  for (const nome of ["A", "Ada  Rossi", "D\u043emenico", "@ada", "Ada/Rossi", "x".repeat(31)]) assert.equal(check(signUpSchema, { ...entry, nome }).ok, false, nome);
+  assert.equal(check(signUpSchema, { ...entry, nome: "Ada\u200b\u202e" }).value.nome, "Ada");
+  assert.equal(check(signUpSchema, { ...entry, consenso: undefined }).message, "Serve la tua conferma sulla privacy.");
+  assert.equal(check(voteSchema, { tipo: "commento", id: 1, valore: 50 }).ok, false);
+  assert.equal(check(commentSchema, { discussione: "1", padre: "", testo: "ok" }).value.padre, null);
+});
+
+test("only the forum role on the site's database is accepted, and local shortcuts do not exist on Vercel", () => {
+  const good = "postgresql://dvns_os_web.zvqhikeylxynsljwgosc:pw@aws-0-eu-west-1.pooler.supabase.com:5432/postgres?sslmode=require";
+  assert.match(osDatabaseUrl(good), /:6543\//u);
+  for (const bad of [good.replace("dvns_os_web", "postgres"), good.replace("require", "disable"), good.replace("aws-0-eu-west-1.pooler.supabase.com", "example.com"), "", undefined]) assert.equal(osDatabaseUrl(bad ?? ""), null);
+  const local = "postgresql://dvns_os_web:pw@127.0.0.1:5432/prova";
+  const saved = { ...process.env };
+  try {
+    delete process.env.VERCEL;
+    Object.assign(process.env, { DVNS_OS_FAKE_SERVICES: "http://127.0.0.1:9999", DVNS_OS_LOCAL_ORIGIN: "http://127.0.0.1:3000" });
+    assert.equal(osDatabaseUrl(local), local);
+    assert.equal(outsideOrigin("https://api.github.com"), "http://127.0.0.1:9999/api.github.com");
+    process.env.VERCEL = "1";
+    assert.equal(osDatabaseUrl(local), null);
+    assert.equal(outsideOrigin("https://api.github.com"), "https://api.github.com");
+    assert.equal(osOrigin(), "https://os.dovevannoinostrisoldi.com");
+  } finally {
+    process.env = saved;
+  }
+});
+
+test("a changed or foreign GitHub permission does not open", () => {
+  const sealed = sealToken(SECRET, "ghu_prova");
+  assert.equal(openToken(SECRET, sealed), "ghu_prova");
+  assert.equal(openToken(`${SECRET}x`, sealed), null);
+  assert.equal(openToken(SECRET, `A${sealed.slice(1)}` === sealed ? `B${sealed.slice(1)}` : `A${sealed.slice(1)}`), null);
+});

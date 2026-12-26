@@ -1,0 +1,343 @@
+"use server";
+
+import { randomInt, randomUUID, createHash } from "node:crypto";
+import { updateTag } from "next/cache";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { GitHubError, importOpenIssues, pushToGitHub } from "@/lib/os/github";
+import { cleanJpeg } from "@/lib/os/jpeg";
+import { adminEmail, mailReady, sendCode, sendFeedback, sendMemberDecision, sendNoAccount, sendWaiting } from "@/lib/os/mail";
+import { discussionPath, FEEDBACK_KINDS, PRIVACY_NOTICE, type Target } from "@/lib/os/model";
+import { OS_TAG } from "@/lib/os/public";
+import { currentSession, endSession, fingerprint, newSessionToken, startSession } from "@/lib/os/session";
+import { OsRefusal, osEnabled, store, type NewPicture } from "@/lib/os/store";
+import {
+  check, codeSchema, commentSchema, discussionSchema, feedbackSchema, fields, pictureNote, profileSchema, reason, reportSchema,
+  signInSchema, signUpSchema, targetSchema, voteSchema,
+} from "@/lib/os/validation";
+import { clientAddress, SlidingWindowLimiter } from "@/lib/report/rate-limit";
+
+/**
+ * Every action is a public address: identity comes only from the session
+ * cookie, and the database checks it again together with limits and ownership.
+ */
+export type FormState = Readonly<{ error?: string; field?: string | null; done?: string; request?: string; email?: string }>;
+
+const BROKEN = "Qualcosa non ha funzionato da parte nostra. Riprova tra qualche minuto.";
+// Per warm instance; the database also limits emails and texts across instances.
+const TEN_MINUTES = 600_000;
+const codes = new SlidingWindowLimiter({ windowMs: TEN_MINUTES, max: 8 });
+const attempts = new SlidingWindowLimiter({ windowMs: TEN_MINUTES, max: 30 });
+const messages = new SlidingWindowLimiter({ windowMs: TEN_MINUTES, max: 5 });
+
+async function allowed(limiter: SlidingWindowLimiter): Promise<boolean> {
+  const address = clientAddress(new Request("http://localhost", { headers: { "x-forwarded-for": (await headers()).get("x-forwarded-for") ?? "" } }));
+  return !address || limiter.consume(address);
+}
+
+function failed(where: string, error: unknown): FormState {
+  if (error instanceof OsRefusal) return { error: error.message };
+  if (error instanceof GitHubError) {
+    console.error(`[dvns-os] ${where}: ${error.message}`);
+    return { error: `${error.message}. Riprova tra qualche minuto.` };
+  }
+  // The step only: these errors must not carry emails or texts to the logs.
+  console.error(`[dvns-os] ${where}: ${error instanceof Error && error.message.startsWith("Database DVNS OS") ? error.message : "non riuscito"}`);
+  return { error: BROKEN };
+}
+
+const quietly = (work: () => Promise<unknown>) => after(() => work().catch(() => console.error("[dvns-os] lavoro in secondo piano non riuscito")));
+const toGitHub = () => quietly(async () => { await pushToGitHub(); });
+
+async function readPicture(form: FormData): Promise<{ picture: NewPicture | null } | { error: string }> {
+  const file = form.get("immagine");
+  if (!(file instanceof File) || file.size === 0) return { picture: null };
+  const clean = file.size <= 800_000 ? cleanJpeg(new Uint8Array(await file.arrayBuffer())) : null;
+  if (!clean) return { error: "Questa immagine non va bene. Prova con un'altra." };
+  const note = check(pictureNote, form.get("descrizione") ?? "");
+  if (!note.ok) return { error: note.message };
+  return { picture: { bytes: clean.bytes, width: clean.width, height: clean.height, note: note.value } };
+}
+
+// Access ---------------------------------------------------------------------
+
+async function requestCode(email: string, signUp: { nome: string; motivo: string } | null): Promise<FormState> {
+  if (!await allowed(codes)) return { error: "Troppe richieste in poco tempo. Riprova tra dieci minuti." };
+  const id = randomUUID();
+  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+  try {
+    if (!osEnabled() || !mailReady()) return { error: "Le iscrizioni non sono ancora aperte." };
+    const outcome = await store.requestCode(id, codeHash(id, code), email, signUp && { ...signUp, notice: PRIVACY_NOTICE });
+    if (outcome === "limite") return { error: "Abbiamo già mandato diversi codici. Riprova tra un'ora." };
+    if (outcome === "nome_occupato") return { error: "Questo nome è già usato. Scegline un altro.", field: "nome" };
+    // The page answers the same way whether the account exists or not: only the email says it.
+    await (outcome === "codice" ? sendCode(email, code, id) : sendNoAccount(email, id));
+    return { request: id, email };
+  } catch (error) {
+    return failed("codice", error);
+  }
+}
+const codeHash = (id: string, code: string) => createHash("sha256").update(`${id}:${code}`).digest("hex");
+
+export async function iscriviti(_state: FormState, form: FormData): Promise<FormState> {
+  const input = fields(form);
+  const entry = check(signUpSchema, input);
+  if (!entry.ok) return { error: entry.message, field: entry.field };
+  // A field people cannot see, and a form filled in under three seconds: same answer, no email.
+  const opened = Number(input.aperto);
+  if (input.sito || !Number.isFinite(opened) || Date.now() - opened < 3_000) return { request: randomUUID(), email: entry.value.email };
+  return requestCode(entry.value.email, { nome: entry.value.nome, motivo: entry.value.motivo });
+}
+
+export async function entra(_state: FormState, form: FormData): Promise<FormState> {
+  const entry = check(signInSchema, fields(form));
+  return entry.ok ? requestCode(entry.value.email, null) : { error: entry.message, field: entry.field };
+}
+
+export async function conferma(_state: FormState, form: FormData): Promise<FormState> {
+  const entry = check(codeSchema, fields(form));
+  if (!entry.ok) return { error: entry.message, field: entry.field };
+  if (!await allowed(attempts)) return { error: "Troppi tentativi. Riprova tra dieci minuti." };
+  const token = newSessionToken();
+  try {
+    const { richiesta, codice } = entry.value;
+    const reply = await store.confirmCode(richiesta, codeHash(richiesta, codice), fingerprint(token), adminEmail());
+    if (reply.esito === "codice_errato") return { error: "Il codice non è giusto. Controlla l'email e riprova.", field: "codice" };
+    if (reply.esito === "scaduto") return { error: "Il codice non vale più. Chiedine uno nuovo.", field: "codice" };
+    if (reply.esito === "nome_occupato") return { error: "Nel frattempo qualcuno ha scelto lo stesso nome. Ricomincia con un altro." };
+    if (reply.avvisa) quietly(() => sendWaiting("approvazioni"));
+    await startSession(token);
+  } catch (error) {
+    return failed("conferma", error);
+  }
+  redirect("/os");
+}
+
+export async function esci(): Promise<void> {
+  const session = await currentSession();
+  if (session) await store.signOut(session).catch(() => undefined);
+  await endSession();
+  redirect("/os");
+}
+
+export async function cancellaAccount(_state: FormState, form: FormData): Promise<FormState> {
+  if (form.get("conferma") !== "si") return { error: "Conferma che vuoi cancellare tutto." };
+  try {
+    await store.deleteAccount(await currentSession());
+  } catch (error) {
+    return failed("cancellazione account", error);
+  }
+  await endSession();
+  updateTag(OS_TAG);
+  toGitHub();
+  redirect("/os");
+}
+
+export async function salvaProfilo(_state: FormState, form: FormData): Promise<FormState> {
+  const entry = check(profileSchema, fields(form));
+  if (!entry.ok) return { error: entry.message, field: entry.field };
+  try {
+    await store.updateProfile(await currentSession(), entry.value.bio, entry.value.avatar);
+  } catch (error) {
+    return failed("profilo", error);
+  }
+  updateTag(OS_TAG);
+  redirect("/os/profilo");
+}
+
+export async function scollegaGitHub(): Promise<void> {
+  await store.unlinkGitHub(await currentSession()).catch((error: unknown) => failed("scollega GitHub", error));
+  updateTag(OS_TAG);
+  redirect("/os/profilo");
+}
+
+// Forum ------------------------------------------------------------------------
+
+export async function proponi(_state: FormState, form: FormData): Promise<FormState> {
+  const entry = check(discussionSchema, fields(form));
+  if (!entry.ok) return { error: entry.message, field: entry.field };
+  const image = await readPicture(form);
+  if ("error" in image) return { error: image.error, field: "immagine" };
+  let id: number;
+  try {
+    const reply = await store.propose(await currentSession(), entry.value, image.picture);
+    id = reply.id;
+    if (reply.avvisa) quietly(() => sendWaiting("approvazioni"));
+  } catch (error) {
+    return failed("proposta", error);
+  }
+  redirect(discussionPath(id));
+}
+
+export async function commenta(_state: FormState, form: FormData): Promise<FormState> {
+  const entry = check(commentSchema, fields(form));
+  if (!entry.ok) return { error: entry.message, field: entry.field };
+  const image = await readPicture(form);
+  if ("error" in image) return { error: image.error, field: "immagine" };
+  try {
+    const id = await store.comment(await currentSession(), entry.value, image.picture);
+    updateTag(OS_TAG);
+    toGitHub();
+    return { done: String(id) };
+  } catch (error) {
+    return failed("commento", error);
+  }
+}
+
+/** Returns the new total, or the reason of the refusal. */
+export async function vota(tipo: Target, id: number, valore: number): Promise<{ total: number } | { error: string }> {
+  const entry = check(voteSchema, { tipo, id, valore });
+  if (!entry.ok) return { error: entry.message };
+  try {
+    const total = await store.vote(await currentSession(), entry.value.tipo, entry.value.id, entry.value.valore);
+    // Visitors see new totals within a minute: a vote does not empty the shared cache.
+    return { total };
+  } catch (error) {
+    return { error: failed("voto", error).error! };
+  }
+}
+
+export async function salva(id: number, keep: boolean): Promise<{ error?: string }> {
+  const entry = check(targetSchema, { tipo: "discussione", id });
+  if (!entry.ok) return { error: entry.message };
+  try {
+    await store.save(await currentSession(), entry.value.id, keep === true);
+    return {};
+  } catch (error) {
+    return failed("salvata", error);
+  }
+}
+
+export async function segnala(_state: FormState, form: FormData): Promise<FormState> {
+  const entry = check(reportSchema, fields(form));
+  if (!entry.ok) return { error: entry.message };
+  try {
+    if (await store.report(await currentSession(), entry.value.tipo, entry.value.id, entry.value.motivo)) quietly(() => sendWaiting("segnalazioni"));
+    return { done: "Segnalazione inviata. La controlla una persona." };
+  } catch (error) {
+    return failed("segnalazione", error);
+  }
+}
+
+export async function elimina(_state: FormState, form: FormData): Promise<FormState> {
+  const entry = check(targetSchema, fields(form));
+  if (!entry.ok) return { error: entry.message };
+  try {
+    await store.remove(await currentSession(), entry.value.tipo, entry.value.id);
+  } catch (error) {
+    return failed("eliminazione", error);
+  }
+  updateTag(OS_TAG);
+  toGitHub();
+  if (entry.value.tipo === "discussione") redirect("/os");
+  return { done: "Eliminato." };
+}
+
+export async function segnaLette(): Promise<void> {
+  await store.markRead(await currentSession()).catch(() => undefined);
+}
+
+export async function mandaFeedback(_state: FormState, form: FormData): Promise<FormState> {
+  const input = fields(form);
+  const entry = check(feedbackSchema, { ...input, email: input.email ?? "" });
+  if (!entry.ok) return { error: entry.message, field: entry.field };
+  const thanks = { done: "Il tuo messaggio è arrivato." };
+  if (input.sito) return thanks;
+  if (!await allowed(messages)) return { error: "Hai mandato diversi messaggi in poco tempo. Riprova tra dieci minuti." };
+  try {
+    const name = await store.feedback(await currentSession(), entry.value);
+    // Already saved: if the email does not leave, the message is still in the administration page.
+    quietly(() => sendFeedback({ id: randomUUID(), kind: FEEDBACK_KINDS[entry.value.tipo], text: entry.value.testo, name, email: entry.value.email }));
+    return thanks;
+  } catch (error) {
+    return failed("feedback", error);
+  }
+}
+
+// Administration -----------------------------------------------------------------
+
+async function decide(form: FormData, where: string, act: (session: string | null, why: string) => Promise<string>): Promise<FormState> {
+  const why = check(reason, form.get("motivo"));
+  if (!why.ok) return { error: why.message, field: "motivo" };
+  try {
+    const done = await act(await currentSession(), why.value);
+    updateTag(OS_TAG);
+    toGitHub();
+    return { done };
+  } catch (error) {
+    return failed(where, error);
+  }
+}
+
+export const decidiIscrizione = async (_state: FormState, form: FormData): Promise<FormState> =>
+  decide(form, "decisione iscrizione", async (session, why) => {
+    const id = String(form.get("id"));
+    const accept = form.get("scelta") === "si";
+    if (!/^[0-9a-f-]{36}$/u.test(id)) throw new OsRefusal("non_valido");
+    const email = await store.decideMember(session, id, accept, why);
+    quietly(() => sendMemberDecision(email, id, accept));
+    return accept ? "Iscrizione accettata. Riceve un'email per entrare." : "Iscrizione rifiutata.";
+  });
+
+export const decidiDiscussione = async (_state: FormState, form: FormData): Promise<FormState> =>
+  decide(form, "decisione discussione", async (session, why) => {
+    const approve = form.get("scelta") === "si";
+    const entry = check(targetSchema, { tipo: "discussione", id: form.get("id") });
+    if (!entry.ok) throw new OsRefusal("non_valido");
+    await store.decideDiscussion(session, entry.value.id, approve, why);
+    return approve ? "Approvata: ora è pubblica e la issue si apre su GitHub." : "Non approvata. Chi l'ha scritta legge il motivo.";
+  });
+
+export async function decidiSegnalazione(_state: FormState, form: FormData): Promise<FormState> {
+  const reply = await decide(form, "decisione segnalazione", async (session, why) => {
+    if (form.get("scelta") === "si") {
+      const entry = check(targetSchema, fields(form));
+      if (!entry.ok) throw new OsRefusal("non_valido");
+      await store.takeDown(session, entry.value.tipo, entry.value.id, why);
+      return "Tolto dal forum.";
+    }
+    const report = Number(form.get("segnalazione"));
+    if (!Number.isSafeInteger(report)) throw new OsRefusal("non_valido");
+    await store.closeReport(session, report, why);
+    return "Segnalazione chiusa. Il testo resta dov'è.";
+  });
+  // Taken down from its own page, which no longer exists.
+  if (reply.done && form.get("tipo") === "discussione" && !form.has("segnalazione")) redirect("/os/amministrazione");
+  return reply;
+}
+
+export const sospendi = async (_state: FormState, form: FormData): Promise<FormState> =>
+  decide(form, "sospensione", async (session, why) => {
+    const suspend = form.get("scelta") === "si";
+    await store.suspend(session, String(form.get("nome")).slice(0, 60), suspend, why);
+    return suspend ? "Account sospeso." : "Account riattivato.";
+  });
+
+async function onlyAdmin(): Promise<void> {
+  const session = await currentSession();
+  const viewer = session ? await store.viewer(session) : null;
+  if (viewer?.stato !== "attivo" || viewer.ruolo !== "admin") throw new OsRefusal("non_admin");
+}
+
+export async function caricaIssue(): Promise<FormState> {
+  try {
+    await onlyAdmin();
+    const count = await importOpenIssues();
+    updateTag(OS_TAG);
+    return { done: `Lette ${count} issue aperte da GitHub.` };
+  } catch (error) {
+    return failed("lettura issue", error);
+  }
+}
+
+export async function riprovaGitHub(): Promise<FormState> {
+  try {
+    await store.retryJobs(await currentSession());
+    const count = await pushToGitHub();
+    updateTag(OS_TAG);
+    return { done: count === 1 ? "Un testo inviato a GitHub." : `${count} testi inviati a GitHub.` };
+  } catch (error) {
+    return failed("invio a GitHub", error);
+  }
+}

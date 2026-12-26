@@ -1,0 +1,371 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useActionState, useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type FormEvent, type ReactNode } from "react";
+import { REPORT_REASONS, type Target, type VoteValue } from "@/lib/os/model";
+import { PICTURE_MAX_BYTES } from "@/lib/os/jpeg-limit";
+import { getTheme, setTheme, subscribeToTheme } from "@/lib/theme";
+import { commenta, decidiSegnalazione, elimina, salva, segnala, segnaLette, vota, type FormState } from "./azioni";
+import s from "./os.module.css";
+
+const NOTHING: FormState = {};
+const SIGN_UP = "/os/iscriviti";
+
+export function NavLink({ href, exact, children }: { href: string; exact?: boolean; children: ReactNode }) {
+  const pathname = usePathname();
+  const here = pathname === href || (!exact && pathname.startsWith(`${href}/`)) || (href === "/os" && (pathname === "/" || pathname.startsWith("/os/d/")));
+  return <Link href={href} aria-current={here ? "page" : undefined}>{children}</Link>;
+}
+
+export function ThemeButton() {
+  const theme = useSyncExternalStore(subscribeToTheme, getTheme, () => "light");
+  return <button type="button" className={s.plain} onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Tema chiaro" : "Tema scuro"}</button>;
+}
+
+/** Opening the page is what marks the notices as read. */
+export function MarkRead({ unread }: { unread: boolean }) {
+  useEffect(() => { if (unread) void segnaLette(); }, [unread]);
+  return null;
+}
+
+// Forms ------------------------------------------------------------------------
+
+/**
+ * Sends a form without the automatic reset React does after an action: when
+ * something is wrong people must find what they wrote. Puts the focus on the
+ * field to correct.
+ */
+export function useOsForm(action: (state: FormState, form: FormData) => Promise<FormState>) {
+  const [state, send, pending] = useActionState(action, NOTHING);
+  const [, start] = useTransition();
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!state.error) return;
+    const field = state.field && form.current?.elements.namedItem(state.field);
+    const target = field instanceof RadioNodeList ? field[0] : field;
+    if (target instanceof HTMLElement) target.focus();
+  }, [state]);
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const data = new FormData(event.currentTarget, submitter);
+    start(() => send(data));
+  };
+  return { state, pending, form: { ref: form, action: send, onSubmit, noValidate: true } as const };
+}
+
+export function ErrorText({ state, id }: { state: FormState; id?: string }) {
+  return state.error ? <p id={id} className={s.error} role="alert">{state.error}</p> : null;
+}
+
+type FieldProps = Readonly<{ name: string; label: string; hint?: string; state?: FormState; max?: number }>;
+function useField({ name, hint, state }: FieldProps) {
+  const id = useId();
+  return {
+    id,
+    props: {
+      id, name,
+      "aria-describedby": hint ? `${id}-h` : undefined,
+      "aria-invalid": state?.error && state.field === name ? true : undefined,
+    } as const,
+  };
+}
+const Label = ({ id, label, hint }: { id: string; label: string; hint?: string }) => (
+  <>
+    <label className={s.label} htmlFor={id}>{label}</label>
+    {hint && <span className={s.hint} id={`${id}-h`}>{hint}</span>}
+  </>
+);
+
+export function Field({ type = "text", autoComplete, inputMode, defaultValue, ...rest }: FieldProps & { type?: string; autoComplete?: string; inputMode?: "numeric"; defaultValue?: string }) {
+  const { id, props } = useField(rest);
+  return <div><Label id={id} label={rest.label} hint={rest.hint} /><input {...props} type={type} autoComplete={autoComplete} inputMode={inputMode} maxLength={rest.max} defaultValue={defaultValue} /></div>;
+}
+export function Area({ defaultValue, rows, ...rest }: FieldProps & { defaultValue?: string; rows?: number }) {
+  const { id, props } = useField(rest);
+  return <div><Label id={id} label={rest.label} hint={rest.hint} /><textarea {...props} maxLength={rest.max} rows={rows ?? 5} defaultValue={defaultValue} /></div>;
+}
+export function Choice({ options, first, ...rest }: FieldProps & { options: Readonly<Record<string, string>>; first: string }) {
+  const { id, props } = useField(rest);
+  return (
+    <div>
+      <Label id={id} label={rest.label} hint={rest.hint} />
+      <select {...props} defaultValue=""><option value="">{first}</option>{Object.entries(options).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+    </div>
+  );
+}
+
+/** Shrinks the picture in the browser. Drawing it again also leaves position and device behind. */
+async function shrink(file: File): Promise<File> {
+  const bitmap = await createImageBitmap(file);
+  for (const side of [1_600, 1_200, 800]) {
+    const ratio = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
+    canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+    if (blob && blob.size <= PICTURE_MAX_BYTES) return new File([blob], "immagine.jpg", { type: "image/jpeg" });
+  }
+  throw new Error("Immagine troppo grande");
+}
+
+export function PictureField({ children }: { children?: ReactNode }) {
+  const [preview, setPreview] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+  const clear = () => {
+    if (input.current) input.current.value = "";
+    setPreview(null);
+  };
+  const choose = async () => {
+    const file = input.current?.files?.[0];
+    if (!file) return clear();
+    setProblem(null);
+    try {
+      const small = await shrink(file);
+      const list = new DataTransfer();
+      list.items.add(small);
+      input.current!.files = list.files;
+      setPreview(URL.createObjectURL(small));
+    } catch {
+      clear();
+      setProblem("Questa immagine non si apre. Prova con un'altra.");
+    }
+  };
+  return (
+    <div className={s.stackTight}>
+      <div className={s.buttons}>
+        {children}
+        <label className={`${s.button} ${s.quiet} ${s.upload}`}>
+          {preview ? "Cambia immagine" : "Aggiungi un'immagine"}
+          <input ref={input} type="file" name="immagine" accept="image/*" onChange={() => void choose()} />
+        </label>
+        {preview && <button type="button" className={`${s.button} ${s.quiet}`} onClick={clear}>Togli l&apos;immagine</button>}
+      </div>
+      {problem && <p className={s.error} role="alert">{problem}</p>}
+      {preview && (
+        <>
+          {/* Local preview of the file just chosen: there is nothing to optimize. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={`${s.picture} ${s.preview}`} src={preview} alt="Anteprima" />
+          <Field name="descrizione" label="Cosa si vede nell'immagine?" hint="La legge chi non può vederla." max={200} />
+          <p className={`${s.small} ${s.mute}`}>Controlla che non si vedano nomi, volti o documenti.</p>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function CommentForm({ discussion, parent, onDone }: { discussion: number; parent?: number; onDone?: () => void }) {
+  const [round, setRound] = useState(0);
+  return (
+    <CommentFields key={round} discussion={discussion} parent={parent}
+      onDone={() => { setRound((value) => value + 1); onDone?.(); }} />
+  );
+}
+function CommentFields({ discussion, parent, onDone }: { discussion: number; parent?: number; onDone: () => void }) {
+  const { state, pending, form } = useOsForm(commenta);
+  const done = useRef(onDone);
+  useEffect(() => { done.current = onDone; });
+  useEffect(() => { if (state.done) done.current(); }, [state.done]);
+  return (
+    <form {...form} className={s.stackTight}>
+      <input type="hidden" name="discussione" value={discussion} />
+      <input type="hidden" name="padre" value={parent ?? ""} />
+      <Area name="testo" label={parent ? "La tua risposta" : "Scrivi un commento"} max={3_000} rows={4} state={state} />
+      <ErrorText state={state} />
+      <PictureField>
+        <button className={s.button} disabled={pending}>{pending ? "Invio…" : parent ? "Rispondi" : "Commenta"}</button>
+      </PictureField>
+    </form>
+  );
+}
+
+/** A comment people can fold away together with its answers. */
+export function Fold({ head, children, actions, reply, answers, replies }: {
+  head: ReactNode; children: ReactNode; actions: ReactNode; reply: ReactNode; answers: number; replies: ReactNode;
+}) {
+  const [folded, setFolded] = useState(false);
+  const [replying, setReplying] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (replying) box.current?.querySelector("textarea")?.focus(); }, [replying]);
+  // The form disappears once the answer arrives in the list.
+  const [seen, setSeen] = useState(answers);
+  if (answers !== seen) {
+    setSeen(answers);
+    if (answers > seen) setReplying(false);
+  }
+  return (
+    <>
+      {head}
+      <div hidden={folded}>{children}</div>
+      <div className={s.actions}>
+        {!folded && actions}
+        {!folded && reply && <button type="button" className={s.plain} aria-expanded={replying} onClick={() => setReplying(!replying)}>{replying ? "Annulla" : "Rispondi"}</button>}
+        <button type="button" className={s.plain} aria-expanded={!folded} onClick={() => setFolded(!folded)}>
+          {folded ? `Mostra${answers ? ` con ${answers === 1 ? "1 risposta" : `${answers} risposte`}` : ""}` : "Nascondi"}
+        </button>
+      </div>
+      {replying && !folded && <div ref={box} className={s.panel}>{reply}</div>}
+      <div hidden={folded}>{replies}</div>
+    </>
+  );
+}
+
+// Actions ------------------------------------------------------------------------
+
+export function Vote({ kind, id, total, mine, own, member, flat }: {
+  kind: Target; id: number; total: number; mine: VoteValue; own: boolean; member: boolean; flat?: boolean;
+}) {
+  const [vote, setVote] = useState({ total, mine });
+  const [server, setServer] = useState({ total, mine });
+  const [problem, setProblem] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  // A new answer from the server replaces what is shown here.
+  if (server.total !== total || server.mine !== mine) {
+    setServer({ total, mine });
+    setVote({ total, mine });
+  }
+  const cast = (value: 1 | -1) => {
+    if (pending) return;
+    const next: VoteValue = vote.mine === value ? 0 : value;
+    const before = vote;
+    setVote({ total: vote.total + next - vote.mine, mine: next });
+    setProblem(null);
+    start(async () => {
+      const reply = await vota(kind, id, next).catch(() => ({ error: "Il voto non è partito. Riprova." }));
+      if ("error" in reply) {
+        setVote(before);
+        setProblem(reply.error);
+      } else setVote({ total: reply.total, mine: next });
+    });
+  };
+  const arrow = (value: 1 | -1) => {
+    const label = value === 1 ? "Vota a favore" : "Vota contro";
+    const shape = <svg viewBox="0 0 18 12" aria-hidden="true"><path d={value === 1 ? "M9 0l9 12H0z" : "M9 12L0 0h18z"} /></svg>;
+    if (!member) return <Link className={s.arrow} href={SIGN_UP} prefetch={false} aria-label={`${label}: serve un account`}>{shape}</Link>;
+    return (
+      <button type="button" className={`${s.arrow} ${value === 1 ? s.up : s.down}`} aria-label={label} aria-pressed={vote.mine === value}
+        disabled={own} title={own ? "Non puoi votare quello che scrivi tu" : undefined} onClick={() => cast(value)}>{shape}</button>
+    );
+  };
+  return (
+    <div className={flat ? `${s.vote} ${s.voteFlat}` : s.vote}>
+      {arrow(1)}
+      <strong aria-live="polite">{vote.total}<span className={s.hidden}> {vote.total === 1 ? "voto" : "voti"}</span></strong>
+      {arrow(-1)}
+      {problem && <span className={s.error} role="alert">{problem}</span>}
+    </div>
+  );
+}
+
+export function Save({ id, saved }: { id: number; saved: boolean }) {
+  const [keep, setKeep] = useState(saved);
+  const [pending, start] = useTransition();
+  return (
+    <button type="button" className={s.plain} aria-pressed={keep} disabled={pending} onClick={() => start(async () => {
+      const reply = await salva(id, !keep).catch(() => ({ error: "" }));
+      if (reply.error === undefined) setKeep(!keep);
+    })}>{keep ? "Salvata" : "Salva"}</button>
+  );
+}
+
+export function Share({ path, title }: { path: string; title: string }) {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
+  const url = () => new URL(path, window.location.origin).href;
+  const share = async () => {
+    // Phones have their own sharing panel.
+    if (window.matchMedia("(pointer: coarse)").matches && typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title, url: url() });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+      }
+    }
+    setCopied(false);
+    setOpen(!open);
+  };
+  useEffect(() => { if (open) field.current?.select(); }, [open]);
+  const copy = async () => {
+    field.current?.select();
+    try {
+      await navigator.clipboard.writeText(url());
+      setCopied(true);
+    } catch { /* The text stays selected, ready to be copied by hand. */ }
+  };
+  return (
+    <>
+      <button type="button" className={s.plain} aria-expanded={open} onClick={() => void share()}>Condividi</button>
+      {open && (
+        <span className={s.panelRow}>
+          <input ref={field} readOnly aria-label="Link da condividere" value={url()} />
+          <button type="button" className={`${s.button} ${s.quiet}`} onClick={() => void copy()}>{copied ? "Copiato" : "Copia link"}</button>
+        </span>
+      )}
+    </>
+  );
+}
+
+/** Report, delete, or take down: which ones appear depends on who is looking. */
+export function More({ kind, id, own, fromHere, admin }: { kind: Target; id: number; own: boolean; fromHere: boolean; admin: boolean }) {
+  const [open, setOpen] = useState<"report" | "delete" | "down" | null>(null);
+  const toggle = (name: "report" | "delete" | "down") => setOpen(open === name ? null : name);
+  return (
+    <>
+      {!own && <button type="button" className={s.plain} aria-expanded={open === "report"} onClick={() => toggle("report")}>Segnala</button>}
+      {own && fromHere && <button type="button" className={s.plain} aria-expanded={open === "delete"} onClick={() => toggle("delete")}>Elimina</button>}
+      {admin && !own && <button type="button" className={s.plain} aria-expanded={open === "down"} onClick={() => toggle("down")}>Togli dal forum</button>}
+      {open === "report" && <ReportForm kind={kind} id={id} />}
+      {open === "delete" && <DeleteForm kind={kind} id={id} />}
+      {open === "down" && <TakeDownForm kind={kind} id={id} />}
+    </>
+  );
+}
+const TargetFields = ({ kind, id }: { kind: Target; id: number }) => <><input type="hidden" name="tipo" value={kind} /><input type="hidden" name="id" value={id} /></>;
+
+function ReportForm({ kind, id }: { kind: Target; id: number }) {
+  const { state, pending, form } = useOsForm(segnala);
+  if (state.done) return <p className={s.panel} role="status">{state.done}</p>;
+  return (
+    <form {...form} className={s.panel}>
+      <TargetFields kind={kind} id={id} />
+      <ErrorText state={state} />
+      <span className={s.panelRow}>
+        <select name="motivo" aria-label="Perché lo segnali?" autoFocus>{Object.entries(REPORT_REASONS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+        <button className={`${s.button} ${s.quiet}`} disabled={pending}>Manda</button>
+      </span>
+    </form>
+  );
+}
+function DeleteForm({ kind, id }: { kind: Target; id: number }) {
+  const { state, pending, form } = useOsForm(elimina);
+  return (
+    <form {...form} className={`${s.panel} ${s.stackTight}`}>
+      <TargetFields kind={kind} id={id} />
+      <p>{kind === "discussione" ? "Vuoi eliminare questa discussione? Testo e immagine spariscono anche da GitHub." : "Vuoi eliminare questo commento? Sparisce anche da GitHub."}</p>
+      <ErrorText state={state} />
+      <div><button className={`${s.button} ${s.quiet}`} disabled={pending} autoFocus>Sì, elimina</button></div>
+    </form>
+  );
+}
+function TakeDownForm({ kind, id }: { kind: Target; id: number }) {
+  const { state, pending, form } = useOsForm(decidiSegnalazione);
+  return (
+    <form {...form} className={`${s.panel} ${s.stackTight}`}>
+      <TargetFields kind={kind} id={id} />
+      <input type="hidden" name="scelta" value="si" />
+      <Area name="motivo" label="Motivo" hint="Resta nel registro delle decisioni." rows={2} max={500} state={state} />
+      <ErrorText state={state} />
+      <div><button className={`${s.button} ${s.quiet}`} disabled={pending}>Togli dal forum</button></div>
+    </form>
+  );
+}

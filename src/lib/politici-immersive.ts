@@ -1,10 +1,11 @@
 import { publicSurfacePath } from "@/lib/snapshot-routing";
 import { COMUNI_HOST } from "@/lib/comuni-host";
+import { OS_HOST } from "@/lib/os/host";
 import { POLITICI_HOST } from "@/lib/politici-host";
 
-export type ImmersiveKind = "politici" | "comuni" | "mobilita" | "ex-ilva";
+export type ImmersiveKind = "politici" | "comuni" | "mobilita" | "ex-ilva" | "os";
 
-/** Full-screen maps have their own navigation. */
+/** Full-screen maps and the DVNS OS forum have their own navigation. */
 export function immersiveKind(
   pathname: string | null,
   hostname: string | null = null,
@@ -18,9 +19,11 @@ export function immersiveKind(
   if (pathname === "/comuni/pagamenti" || pathname === "/comuni/pagamenti/") return "comuni";
   if (pathname === "/mappe/mobilita" || pathname === "/mappe/mobilita/") return "mobilita";
   if (pathname === "/mappe/ex-ilva" || pathname === "/mappe/ex-ilva/") return "ex-ilva";
+  if (pathname === "/os" || pathname?.startsWith("/os/")) return "os";
   // Proxy rewrites subdomain `/` but the URL bar stays `/`.
   if (hostname === POLITICI_HOST && (pathname === "/" || pathname === "")) return "politici";
   if (hostname === COMUNI_HOST && (pathname === "/" || pathname === "")) return "comuni";
+  if (hostname === OS_HOST && (pathname === "/" || pathname === "")) return "os";
   return null;
 }
 
@@ -60,5 +63,8 @@ export const IMMERSIVE_INIT_SCRIPT = `(() => {
     document.documentElement.dataset.immersive = "mobilita";
   } else if (path === "/mappe/ex-ilva" || path === "/mappe/ex-ilva/") {
     document.documentElement.dataset.immersive = "ex-ilva";
+  } else if (path === "/os" || path.startsWith("/os/")
+    || (host === ${JSON.stringify(OS_HOST)} && path === "/")) {
+    document.documentElement.dataset.immersive = "os";
   }
 })();`;

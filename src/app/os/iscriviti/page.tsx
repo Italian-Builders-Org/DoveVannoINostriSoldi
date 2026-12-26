@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { readAccess } from "@/lib/os/session";
 import { SignUpForm } from "../moduli";
@@ -12,9 +11,8 @@ export default async function SignUpPage() {
   return (
     <div className={s.page}>
       <h1>Iscriviti</h1>
-      <p>Leggere è libero. Per votare, commentare e proporre serve un account. Una persona legge ogni richiesta, per tenere fuori programmi automatici e truffe.</p>
+      <p>Una persona legge ogni richiesta e ti risponde per email.</p>
       <SignUpForm openedAt={new Date().getTime()} />
-      <p>Hai già un account? <Link href="/os/entra">Entra</Link>.</p>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { AVATAR_PARTS, avatarLayers } from "@/lib/os/avatar";
-import { FEEDBACK_KINDS, TOPICS } from "@/lib/os/model";
+import { TOPICS } from "@/lib/os/model";
 import {
   cancellaAccount, caricaIssue, conferma, entra, iscriviti, mandaFeedback, proponi, riprovaGitHub, salvaProfilo, type FormState,
 } from "./azioni";
@@ -16,13 +16,13 @@ function CodeStep({ request, email, back }: { request: string; email: string; ba
   const { state, pending, form } = useOsForm(conferma);
   return (
     <form {...form} className={s.form}>
-      <p role="status">Abbiamo mandato un&apos;email a <strong>{email}</strong>. Se non la vedi, guarda tra la posta indesiderata.</p>
+      <p role="status">Abbiamo mandato un codice a <strong>{email}</strong>.</p>
       <input type="hidden" name="richiesta" value={request} />
-      <div className={s.short}><Field name="codice" label="Codice" hint="Sei cifre. Vale 15 minuti." inputMode="numeric" autoComplete="one-time-code" max={12} state={state} /></div>
+      <div><Field name="codice" label="Codice" hint="Vale 15 minuti. Guarda anche nella posta indesiderata." inputMode="numeric" autoComplete="one-time-code" max={12} state={state} /></div>
       <ErrorText state={state} />
       <div className={s.buttons}>
         <button className={s.button} disabled={pending}>Conferma</button>
-        <button type="button" className={`${s.button} ${s.quiet}`} onClick={back}>Torna indietro</button>
+        <button type="button" className={s.plain} onClick={back}>Cambia email</button>
       </div>
     </form>
   );
@@ -49,11 +49,11 @@ function SignUpFields({ openedAt, done }: { openedAt: number; done: (state: Form
       <input type="hidden" name="aperto" value={openedAt} />
       <Trap />
       <Field name="nome" label="Nome" hint="Anche inventato. Lo vedono tutti." autoComplete="nickname" max={30} state={state} />
-      <Field name="email" type="email" label="Email" hint="Non la pubblichiamo." autoComplete="email" max={254} state={state} />
-      <Area name="motivo" label="Perché vuoi partecipare?" hint="Bastano due righe. Le legge solo chi accetta le iscrizioni." rows={4} max={500} state={state} />
+      <Field name="email" type="email" label="Email" hint="Non si vede." autoComplete="email" max={254} state={state} />
+      <Area name="motivo" label="Perché vuoi partecipare?" rows={3} max={500} state={state} />
       <label className={s.option}>
         <input type="checkbox" name="consenso" value="si" />
-        <span>Ho letto l&apos;<Link href="/os/privacy" target="_blank">informativa sulla privacy</Link>. So che quello che scrivo qui è pubblico, viene copiato su GitHub e chiunque può riusarlo citando la fonte (licenza CC BY 4.0).</span>
+        <span>Ho letto la <Link href="/os/privacy" target="_blank">privacy</Link>. Quello che scrivo è pubblico, anche su GitHub, e chiunque può riusarlo citando la fonte (CC BY 4.0).</span>
       </label>
       <ErrorText state={state} />
       <div><button className={s.button} disabled={pending}>{pending ? "Invio…" : "Manda la richiesta"}</button></div>
@@ -72,7 +72,7 @@ function SignInFields({ done }: { done: (state: FormState) => void }) {
   });
   return (
     <form {...form} className={s.form}>
-      <Field name="email" type="email" label="Email" hint="Ti mandiamo un codice. Non serve una password." autoComplete="email" max={254} state={state} />
+      <Field name="email" type="email" label="Email" autoComplete="email" max={254} state={state} />
       <ErrorText state={state} />
       <div><button className={s.button} disabled={pending}>{pending ? "Invio…" : "Mandami il codice"}</button></div>
     </form>
@@ -83,13 +83,13 @@ export function DiscussionForm() {
   const { state, pending, form } = useOsForm(proponi);
   return (
     <form {...form} className={s.form}>
-      <Field name="titolo" label="Titolo" hint="Meglio se è una domanda." max={140} state={state} />
+      <Field name="titolo" label="Titolo" max={140} state={state} />
       <Choice name="argomento" label="Argomento" options={TOPICS} first="Scegli" state={state} />
-      <Area name="testo" label="Testo" hint="Spiega cosa succede e cosa vorresti capire. Se citi un dato, metti il link alla fonte." rows={8} max={5_000} state={state} />
+      <Area name="testo" label="Testo" hint="Se citi un dato, metti il link alla fonte." rows={8} max={5_000} state={state} />
       <PictureField />
       <ErrorText state={state} />
-      <div><button className={s.button} disabled={pending}>{pending ? "Invio…" : "Proponi la discussione"}</button></div>
-      <p className={`${s.small} ${s.mute}`}>Gli iscritti la vedono subito. Dopo l&apos;approvazione diventa pubblica e si apre una issue su GitHub.</p>
+      <div><button className={s.button} disabled={pending}>{pending ? "Invio…" : "Proponi"}</button></div>
+      <p className={`${s.small} ${s.mute}`}>Diventa pubblica dopo l&apos;approvazione.</p>
     </form>
   );
 }
@@ -101,32 +101,34 @@ function Face({ value }: { value: readonly number[] }) {
 export function ProfileForm({ avatar, bio }: { avatar: readonly number[]; bio: string }) {
   const { state, pending, form } = useOsForm(salvaProfilo);
   const [value, setValue] = useState(avatar);
+  const [shown, setShown] = useState(0);
+  const part = AVATAR_PARTS[shown];
   return (
     <form {...form} className={s.editor}>
       <input type="hidden" name="avatar" value={value.join(",")} />
       <div className={s.editorFace}>
         <Face value={value} />
-        <button type="button" className={`${s.button} ${s.quiet}`} onClick={() => setValue(AVATAR_PARTS.map((part) => Math.floor(Math.random() * part.names.length)))}>Scegli a caso</button>
+        <button type="button" className={s.plain} onClick={() => setValue(AVATAR_PARTS.map((one) => Math.floor(Math.random() * one.names.length)))}>Scegli a caso</button>
       </div>
       <div className={s.form}>
-        {AVATAR_PARTS.map((part, index) => (
-          <fieldset key={part.label}>
-            <legend className={s.label}>{part.label}</legend>
-            <div className={s.swatches}>
-              {part.names.map((name, choice) => (
-                <button key={name} type="button" title={name} aria-label={name} aria-pressed={value[index] === choice}
-                  onClick={() => setValue(value.map((current, i) => i === index ? choice : current))}>
-                  {part.colors ? <span style={{ background: part.colors[choice] }} /> : <Face value={value.map((current, i) => i === index ? choice : current)} />}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        ))}
-        <Area name="bio" label="Due righe su di te" hint="Le vedono tutti. Puoi lasciare vuoto." rows={3} max={160} defaultValue={bio} state={state} />
+        <div className={s.stackTight}>
+          <div className={s.tabs} role="group" aria-label="Parte da cambiare">
+            {AVATAR_PARTS.map((one, index) => <button key={one.label} type="button" aria-pressed={index === shown} onClick={() => setShown(index)}>{one.label}</button>)}
+          </div>
+          <div className={s.swatches} role="group" aria-label={part.label}>
+            {part.names.map((name, choice) => (
+              <button key={name} type="button" title={name} aria-label={name} aria-pressed={value[shown] === choice}
+                onClick={() => setValue(value.map((current, i) => i === shown ? choice : current))}>
+                {part.colors ? <span style={{ background: part.colors[choice] }} /> : <Face value={value.map((current, i) => i === shown ? choice : current)} />}
+              </button>
+            ))}
+          </div>
+        </div>
+        <Area name="bio" label="Due righe su di te" rows={2} max={160} defaultValue={bio} state={state} />
         <ErrorText state={state} />
         <div className={s.buttons}>
           <button className={s.button} disabled={pending}>Salva</button>
-          <Link className={`${s.button} ${s.quiet}`} href="/os/profilo">Annulla</Link>
+          <Link className={s.plain} href="/os/profilo">Annulla</Link>
         </div>
       </div>
     </form>
@@ -139,8 +141,7 @@ export function DeleteAccountForm() {
     <details className={s.danger}>
       <summary>Cancella il tuo account</summary>
       <form {...form} className={s.stackTight}>
-        <p>Cancelliamo email, profilo, voti, discussioni e commenti, anche quelli copiati su GitHub. Non si può tornare indietro.</p>
-        <label className={s.option}><input type="checkbox" name="conferma" value="si" /><span>Sì, voglio cancellare tutto.</span></label>
+        <label className={s.option}><input type="checkbox" name="conferma" value="si" /><span>Cancella tutto quello che ho scritto, anche su GitHub. Non si può tornare indietro.</span></label>
         <ErrorText state={state} />
         <div><button className={`${s.button} ${s.quiet}`} disabled={pending}>Cancella l&apos;account</button></div>
       </form>
@@ -154,16 +155,10 @@ export function FeedbackForm({ visitor }: { visitor: boolean }) {
   return (
     <form {...form} className={s.form}>
       <Trap />
-      <fieldset>
-        <legend className={s.label}>Di cosa si tratta?</legend>
-        {Object.entries(FEEDBACK_KINDS).map(([value, label]) => (
-          <label key={value} className={s.option}><input type="radio" name="tipo" value={value} defaultChecked={value === "suggerimento"} /><span>{label}</span></label>
-        ))}
-      </fieldset>
-      <Area name="testo" label="Messaggio" rows={6} max={2_000} state={state} />
-      {visitor && <Field name="email" type="email" label="Email" hint="Facoltativa. Serve solo se vuoi una risposta." autoComplete="email" max={254} state={state} />}
+      <Area name="testo" label="Cosa manca o non funziona?" hint="Lo legge solo chi gestisce DVNS OS." rows={6} max={2_000} state={state} />
+      {visitor && <Field name="email" type="email" label="Email" hint="Solo se vuoi una risposta." autoComplete="email" max={254} state={state} />}
       <ErrorText state={state} />
-      <div><button className={s.button} disabled={pending}>{pending ? "Invio…" : "Manda il messaggio"}</button></div>
+      <div><button className={s.button} disabled={pending}>{pending ? "Invio…" : "Manda"}</button></div>
     </form>
   );
 }
@@ -175,9 +170,9 @@ export function Decisions({ children }: { children: ReactNode }) {
   return <Announce value={setOutcome}><p className={outcome ? s.box : s.hidden} role="status">{outcome}</p>{children}</Announce>;
 }
 
-/** Every decision needs a reason, and says who can read it. */
+/** Every decision needs a reason. The form says when the person concerned reads it. */
 export function DecisionForm({ action, hidden, yes, no, hint }: {
-  action: (state: FormState, form: FormData) => Promise<FormState>; hidden: Readonly<Record<string, string | number>>; yes: string; no?: string; hint: string;
+  action: (state: FormState, form: FormData) => Promise<FormState>; hidden: Readonly<Record<string, string | number>>; yes: string; no?: string; hint?: string;
 }) {
   const announce = useContext(Announce);
   const { state, pending, form } = useOsForm(async (previous, data) => {
@@ -187,7 +182,7 @@ export function DecisionForm({ action, hidden, yes, no, hint }: {
   });
   if (state.done) return <p className={s.box} role="status">{state.done}</p>;
   return (
-    <form {...form} className={`${s.box} ${s.stackTight}`}>
+    <form {...form} className={s.stackTight}>
       {Object.entries(hidden).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
       <Area name="motivo" label="Motivo" hint={hint} rows={2} max={500} state={state} />
       <ErrorText state={state} />
@@ -199,14 +194,14 @@ export function DecisionForm({ action, hidden, yes, no, hint }: {
   );
 }
 
-export function GitHubTools() {
+export function GitHubTools({ waiting }: { waiting: boolean }) {
   const load = useOsForm(caricaIssue);
   const retry = useOsForm(riprovaGitHub);
   return (
     <div className={s.stackTight}>
       <div className={s.buttons}>
         <form {...load.form}><button className={`${s.button} ${s.quiet}`} disabled={load.pending}>{load.pending ? "Lettura…" : "Carica le issue aperte"}</button></form>
-        <form {...retry.form}><button className={`${s.button} ${s.quiet}`} disabled={retry.pending}>{retry.pending ? "Invio…" : "Invia di nuovo a GitHub"}</button></form>
+        {waiting && <form {...retry.form}><button className={`${s.button} ${s.quiet}`} disabled={retry.pending}>{retry.pending ? "Invio…" : "Invia di nuovo a GitHub"}</button></form>}
       </div>
       {[load.state, retry.state].map((state, index) => state.done ? <p key={index} role="status">{state.done}</p> : <ErrorText key={index} state={state} />)}
     </div>

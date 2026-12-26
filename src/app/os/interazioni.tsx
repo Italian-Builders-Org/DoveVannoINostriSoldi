@@ -12,10 +12,31 @@ import s from "./os.module.css";
 const NOTHING: FormState = {};
 const SIGN_UP = "/os/iscriviti";
 
-export function NavLink({ href, exact, children }: { href: string; exact?: boolean; children: ReactNode }) {
+export function NavLink({ href, label, children }: { href: string; label: string; children: ReactNode }) {
   const pathname = usePathname();
-  const here = pathname === href || (!exact && pathname.startsWith(`${href}/`)) || (href === "/os" && (pathname === "/" || pathname.startsWith("/os/d/")));
-  return <Link href={href} aria-current={here ? "page" : undefined}>{children}</Link>;
+  const here = pathname === href || pathname.startsWith(`${href}/`);
+  return <Link href={href} aria-label={label} title={label} aria-current={here ? "page" : undefined}>{children}</Link>;
+}
+
+/** A button that leads to a page is not repeated on that page. */
+export const NotOn = ({ page, children }: { page: string; children: ReactNode }) => usePathname().endsWith(`/${page}`) ? null : children;
+
+/** The order is always there, the search only for those who want it. */
+export function Finder({ filtered, tabs, children }: { filtered: boolean; tabs: ReactNode; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (open) box.current?.querySelector<HTMLInputElement>("input[type=search]")?.focus(); }, [open]);
+  return (
+    <div className={s.bar}>
+      <div className={s.between}>
+        {tabs}
+        {filtered
+          ? <Link className={s.plain} href="/os" prefetch={false}>Mostra tutte</Link>
+          : <button type="button" className={s.plain} aria-expanded={open} onClick={() => setOpen(!open)}>Cerca</button>}
+      </div>
+      {(open || filtered) && <div ref={box}>{children}</div>}
+    </div>
+  );
 }
 
 export function ThemeButton() {
@@ -142,11 +163,11 @@ export function PictureField({ children }: { children?: ReactNode }) {
     <div className={s.stackTight}>
       <div className={s.buttons}>
         {children}
-        <label className={`${s.button} ${s.quiet} ${s.upload}`}>
-          {preview ? "Cambia immagine" : "Aggiungi un'immagine"}
+        <label className={`${s.plain} ${s.upload}`} hidden={preview !== null}>
+          Aggiungi un&apos;immagine
           <input ref={input} type="file" name="immagine" accept="image/*" onChange={() => void choose()} />
         </label>
-        {preview && <button type="button" className={`${s.button} ${s.quiet}`} onClick={clear}>Togli l&apos;immagine</button>}
+        {preview && <button type="button" className={s.plain} onClick={clear}>Togli l&apos;immagine</button>}
       </div>
       {problem && <p className={s.error} role="alert">{problem}</p>}
       {preview && (
@@ -154,7 +175,7 @@ export function PictureField({ children }: { children?: ReactNode }) {
           {/* Local preview of the file just chosen: there is nothing to optimize. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className={`${s.picture} ${s.preview}`} src={preview} alt="Anteprima" />
-          <Field name="descrizione" label="Cosa si vede nell'immagine?" hint="La legge chi non può vederla." max={200} />
+          <Field name="descrizione" label="Descrivi l'immagine per chi non può vederla" max={200} />
           <p className={`${s.small} ${s.mute}`}>Controlla che non si vedano nomi, volti o documenti.</p>
         </>
       )}
@@ -178,7 +199,7 @@ function CommentFields({ discussion, parent, onDone }: { discussion: number; par
     <form {...form} className={s.stackTight}>
       <input type="hidden" name="discussione" value={discussion} />
       <input type="hidden" name="padre" value={parent ?? ""} />
-      <Area name="testo" label={parent ? "La tua risposta" : "Scrivi un commento"} max={3_000} rows={4} state={state} />
+      <Area name="testo" label={parent ? "La tua risposta" : "Scrivi un commento"} max={3_000} rows={3} state={state} />
       <ErrorText state={state} />
       <PictureField>
         <button className={s.button} disabled={pending}>{pending ? "Invio…" : parent ? "Rispondi" : "Commenta"}</button>
@@ -187,9 +208,9 @@ function CommentFields({ discussion, parent, onDone }: { discussion: number; par
   );
 }
 
-/** A comment people can fold away together with its answers. */
-export function Fold({ head, children, actions, reply, answers, replies }: {
-  head: ReactNode; children: ReactNode; actions: ReactNode; reply: ReactNode; answers: number; replies: ReactNode;
+/** A comment, the form to answer it, and answers people can fold away. */
+export function Fold({ head, children, actions, more, reply, answers, replies }: {
+  head: ReactNode; children: ReactNode; actions: ReactNode; more: ReactNode; reply: ReactNode; answers: number; replies: ReactNode;
 }) {
   const [folded, setFolded] = useState(false);
   const [replying, setReplying] = useState(false);
@@ -204,15 +225,14 @@ export function Fold({ head, children, actions, reply, answers, replies }: {
   return (
     <>
       {head}
-      <div hidden={folded}>{children}</div>
+      <div>{children}</div>
       <div className={s.actions}>
-        {!folded && actions}
-        {!folded && reply && <button type="button" className={s.plain} aria-expanded={replying} onClick={() => setReplying(!replying)}>{replying ? "Annulla" : "Rispondi"}</button>}
-        <button type="button" className={s.plain} aria-expanded={!folded} onClick={() => setFolded(!folded)}>
-          {folded ? `Mostra${answers ? ` con ${answers === 1 ? "1 risposta" : `${answers} risposte`}` : ""}` : "Nascondi"}
-        </button>
+        {actions}
+        {reply && <button type="button" className={s.plain} aria-expanded={replying} onClick={() => setReplying(!replying)}>{replying ? "Annulla" : "Rispondi"}</button>}
+        {answers > 0 && <button type="button" className={s.plain} aria-expanded={!folded} onClick={() => setFolded(!folded)}>{folded ? "Mostra risposte" : "Nascondi risposte"}</button>}
+        {more}
       </div>
-      {replying && !folded && <div ref={box} className={s.panel}>{reply}</div>}
+      {replying && <div ref={box} className={s.panel}>{reply}</div>}
       <div hidden={folded}>{replies}</div>
     </>
   );
@@ -315,15 +335,23 @@ export function Share({ path, title }: { path: string; title: string }) {
   );
 }
 
-/** Report, delete, or take down: which ones appear depends on who is looking. */
-export function More({ kind, id, own, fromHere, admin }: { kind: Target; id: number; own: boolean; fromHere: boolean; admin: boolean }) {
+/** Report, delete, or take down, behind one button: which ones appear depends on who is looking. */
+export function More({ kind, id, own, fromHere, admin, children }: { kind: Target; id: number; own: boolean; fromHere: boolean; admin: boolean; children?: ReactNode }) {
+  const [shown, setShown] = useState(false);
   const [open, setOpen] = useState<"report" | "delete" | "down" | null>(null);
+  if (own && !fromHere && !children) return null;
+  const all = <button type="button" className={s.plain} aria-expanded={shown} onClick={() => { setShown(!shown); setOpen(null); }}>Altro</button>;
+  if (!shown) return all;
   const toggle = (name: "report" | "delete" | "down") => setOpen(open === name ? null : name);
   return (
     <>
+      {all}
+      <span className={s.more}>
+      {children}
       {!own && <button type="button" className={s.plain} aria-expanded={open === "report"} onClick={() => toggle("report")}>Segnala</button>}
       {own && fromHere && <button type="button" className={s.plain} aria-expanded={open === "delete"} onClick={() => toggle("delete")}>Elimina</button>}
       {admin && !own && <button type="button" className={s.plain} aria-expanded={open === "down"} onClick={() => toggle("down")}>Togli dal forum</button>}
+      </span>
       {open === "report" && <ReportForm kind={kind} id={id} />}
       {open === "delete" && <DeleteForm kind={kind} id={id} />}
       {open === "down" && <TakeDownForm kind={kind} id={id} />}
@@ -363,7 +391,7 @@ function TakeDownForm({ kind, id }: { kind: Target; id: number }) {
     <form {...form} className={`${s.panel} ${s.stackTight}`}>
       <TargetFields kind={kind} id={id} />
       <input type="hidden" name="scelta" value="si" />
-      <Area name="motivo" label="Motivo" hint="Resta nel registro delle decisioni." rows={2} max={500} state={state} />
+      <Area name="motivo" label="Motivo" rows={2} max={500} state={state} />
       <ErrorText state={state} />
       <div><button className={`${s.button} ${s.quiet}`} disabled={pending}>Togli dal forum</button></div>
     </form>

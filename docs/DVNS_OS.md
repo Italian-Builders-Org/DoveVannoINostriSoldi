@@ -8,6 +8,9 @@ Pagine in `src/app/os/`, logica in `src/lib/os/`, database in
 Ha un aspetto proprio, diverso dal sito: carattere, misure e colori stanno tutti
 in `src/app/os/os.module.css`, che per questo è escluso da `tests/design-scale.test.mjs`.
 
+Meno testo possibile: una pagina mostra ciò che serve per leggere o agire, una
+volta sola. Le azioni rare stanno sotto «Altro», le spiegazioni in «Come funziona».
+
 ## Come funziona
 
 - Chiunque legge. Ci si iscrive con un codice via email; una persona accetta la
@@ -72,9 +75,9 @@ Serve il via libera di chi gestisce il progetto per ogni passo.
    ritorno `https://os.dovevannoinostrisoldi.com/api/os/github/ritorno`; un client secret.
 3. **Resend**: un dominio verificato per il mittente e una chiave che possa solo inviare.
 4. **Vercel**: il dominio `os.dovevannoinostrisoldi.com` e le variabili elencate in `.env.example`.
-5. **Testi**: approvare `src/app/os/privacy/page.tsx` e aggiornare `/privacy` e
-   `docs/ROADMAP.md`, che oggi dicono che il sito non ha account.
-6. Entrare con l'email di chi amministra, collegare GitHub dal profilo, poi
-   «Carica le issue aperte» in Amministrazione.
+5. **Testi**: aggiornare `/privacy` e `docs/ROADMAP.md`, che oggi dicono che il
+   sito non ha account. Il testo di `src/app/os/privacy/page.tsx` è approvato.
+6. Entrare con l'email di chi amministra, collegare GitHub da «Modifica» nel
+   profilo, poi «Carica le issue aperte» in Amministrazione, sotto «GitHub».
 
 Le pagine sono `noindex`: toglierlo in `src/app/os/layout.tsx` quando si apre al pubblico.

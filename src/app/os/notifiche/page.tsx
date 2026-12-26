@@ -28,11 +28,12 @@ export default async function NoticesPage() {
     <div className={s.page}>
       <h1>Notifiche</h1>
       <MarkRead unread={notices.some((notice) => !notice.letta)} />
+      {viewer.ruolo === "admin" && viewer.daDecidere > 0 && <div><Link className={s.button} href="/os/amministrazione">{viewer.daDecidere} da decidere</Link></div>}
       {notices.length === 0 ? <p>Niente di nuovo.</p> : (
         <ul className={s.list}>
           {notices.map((notice) => (
             <li key={notice.id} className={s.rowPlain}>
-              <Link className={notice.letta ? undefined : s.unread} href={discussionPath(notice.discussione, notice.commento ?? undefined)} prefetch={false}>{sentence(notice)}</Link>
+              <Link className={notice.letta ? s.noticeLine : `${s.noticeLine} ${s.unread}`} href={discussionPath(notice.discussione, notice.commento ?? undefined)} prefetch={false}>{sentence(notice)}</Link>
               <p className={`${s.small} ${s.mute}`}>{timeAgo(notice.creata, now)}</p>
             </li>
           ))}

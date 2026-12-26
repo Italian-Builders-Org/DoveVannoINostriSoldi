@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
-const back = (outcome: string) => NextResponse.redirect(`${osOrigin()}/os/profilo?github=${outcome}`);
+const back = (outcome: string) => NextResponse.redirect(`${osOrigin()}/os/profilo/modifica?github=${outcome}`);
 
 export async function GET(request: Request) {
   if (!osEnabled()) return new Response(null, { status: 404 });

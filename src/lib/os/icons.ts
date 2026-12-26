@@ -11,6 +11,10 @@ const GRIDS: Record<Topic, string> = {
   sito: "..#######../..#.....#../..#.....#../..#.....#../..#.....#../..#.....#../..#.....#../..#.....#../..#######../..###.###../..#######..",
 };
 
-export const topicIconPath = (topic: Topic) => GRIDS[topic].split("/")
+const BELL = "....###..../...#...#.../..#.....#../..#.....#../..#.....#../..#.....#../.#.......#./###########/.........../....###..../...........";
+
+const squares = (grid: string) => grid.split("/")
   .flatMap((row, y) => [...row].map((cell, x) => cell === "#" ? `M${x * 10} ${y * 10}h9v9h-9z` : ""))
   .join("");
+export const topicIconPath = (topic: Topic) => squares(GRIDS[topic]);
+export const bellPath = squares(BELL);

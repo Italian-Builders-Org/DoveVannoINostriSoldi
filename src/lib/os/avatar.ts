@@ -5,7 +5,7 @@ type Part = Readonly<{ label: string; names: readonly string[]; colors?: readonl
 export const AVATAR_PARTS: readonly Part[] = [
   { label: "Capelli", names: ["Senza", "Corti", "Lunghi", "Ricci", "Raccolti", "Cappello", "Velo"] },
   {
-    label: "Colore di capelli, cappello o velo",
+    label: "Colore",
     names: ["Nero", "Castano", "Rosso", "Biondo", "Grigio", "Viola"],
     colors: ["#1b1b1f", "#6a4328", "#b4501f", "#dcae4a", "#a4acac", "#6b4fa0"],
   },

@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { normalizeUserText } from "@/lib/report/contract";
 import { isAvatar } from "@/lib/os/avatar";
-import { FEEDBACK_KINDS, REPORT_REASONS, TOPIC_IDS } from "@/lib/os/model";
+import { REPORT_REASONS, TOPIC_IDS } from "@/lib/os/model";
 
 const text = (min: number, max: number, message: string) =>
   z.string({ error: message }).max(max * 4, message).transform(normalizeUserText)
@@ -54,7 +54,6 @@ export const profileSchema = z.object({
   avatar: z.string().max(40).transform((value) => value.split(",").map(Number)).refine(isAvatar, { message: "Scegli di nuovo l'avatar." }),
 });
 export const feedbackSchema = z.object({
-  tipo: z.enum(keys(FEEDBACK_KINDS), { error: "Scegli di cosa si tratta." }),
   testo: text(10, 2_000, "Il messaggio deve avere da 10 a 2000 caratteri."),
   email: z.union([z.literal("").transform(() => null), email]),
 });

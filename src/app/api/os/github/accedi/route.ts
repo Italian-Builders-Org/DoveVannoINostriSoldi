@@ -18,7 +18,7 @@ export async function GET() {
   const state = randomBytes(24).toString("base64url");
   const verifier = randomBytes(48).toString("base64url");
   const url = authorizeUrl(state, verifier);
-  if (!url) return NextResponse.redirect(`${osOrigin()}/os/profilo?github=non-disponibile`);
+  if (!url) return NextResponse.redirect(`${osOrigin()}/os/profilo/modifica?github=non-disponibile`);
   (await cookies()).set("dvns_os_github", `${state}.${verifier}`, {
     httpOnly: true, sameSite: "lax", secure: Boolean(process.env.VERCEL), path: "/api/os/github", maxAge: 600,
   });

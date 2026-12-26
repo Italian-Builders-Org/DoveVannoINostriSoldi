@@ -78,6 +78,7 @@ class Person {
     await field.evaluate((element) => { element.value = ""; });
     await field.type(value);
   }
+  async open(summary) { await this.page.click(`::-p-xpath(//summary[normalize-space(.)="${summary}"])`); }
   async choose(label, value) {
     const id = await this.page.$eval(`::-p-xpath(//label[normalize-space(.)="${label}"])`, (element) => element.htmlFor);
     await this.page.select(`[id="${id}"]`, value);
@@ -97,7 +98,7 @@ async function signUp(person, name, email, why) {
   await new Promise((resolve) => setTimeout(resolve, 3_100));
   await person.click("Manda la richiesta");
   await until("arriva il codice", () => lastCode(email));
-  await person.sees("Abbiamo mandato un'email");
+  await person.sees("Abbiamo mandato un codice");
 }
 const makePicture = (page) => page.evaluate(() => {
   const canvas = document.createElement("canvas");
@@ -130,7 +131,9 @@ try {
   await admin.fill("Codice", lastCode(ADMIN));
   await admin.click("Conferma");
   await admin.at("/os");
-  await admin.sees("Amministrazione");
+  await admin.go("/os/profilo");
+  await admin.click("Amministrazione", "link");
+  await admin.at("/os/amministrazione");
   step("chi gestisce entra con il codice ricevuto per email, un codice sbagliato no");
 
   // Existing issues ---------------------------------------------------------------------------
@@ -139,6 +142,7 @@ try {
   fake.addComment(old.number, { body: "Deploy riuscito", user: { login: "vercel[bot]", id: 2, type: "Bot" } });
   fake.addIssue({ title: "Una pull request", body: "", pull_request: {}, user: { login: "carla-gh", id: 55, type: "User" } });
   await admin.go("/os/amministrazione");
+  await admin.open("GitHub");
   await admin.click("Carica le issue aperte");
   await admin.sees("Lette 1 issue aperte da GitHub.");
   await visitor.go("/os");
@@ -172,15 +176,17 @@ try {
   step("la nuova iscritta aspetta, chi gestisce la accetta con un motivo e non vede l'email");
 
   // Proposal, approval, issue -----------------------------------------------------------------
-  await member.go("/os/nuova");
-  await member.click("Proponi la discussione");
+  await member.go("/os");
+  await member.click("Proponi", "link");
+  await member.at("/os/nuova");
+  await member.click("Proponi");
   await until("il campo sbagliato riceve il focus", () => member.page.evaluate(() => document.activeElement?.getAttribute("name") === "titolo"));
   await member.fill("Titolo", "Perché la mensa cambia da scuola a scuola?");
   await member.choose("Argomento", "scuola");
   await member.fill("Testo", "Nel mio comune il **prezzo** raddoppia da un quartiere all'altro. @tutti sapete perché?");
   await attachPicture(member, "main");
-  await member.fill("Cosa si vede nell'immagine?", "Quattro barre con i prezzi della mensa");
-  await member.click("Proponi la discussione");
+  await member.fill("Descrivi l'immagine", "Quattro barre con i prezzi della mensa");
+  await member.click("Proponi");
   await member.sees("Da approvare");
   const path = new URL(member.page.url()).pathname;
   assert.match(path, /^\/os\/d\/\d+$/u);
@@ -262,9 +268,25 @@ try {
   assert.equal(await member.page.$("nav[aria-label=Principale] a[href='/os/notifiche'] span"), null, "le notifiche lette non si contano più");
   step("voti da tastiera, voto contro, salvataggio, condivisione e notifiche");
 
+  // Search and topics ----------------------------------------------------------------------------
+  await visitor.go("/os");
+  assert.equal(await visitor.page.$("input[type=search]"), null, "la ricerca compare solo a chi la chiede");
+  await visitor.click("Cerca");
+  await visitor.page.keyboard.type("ospedali");
+  await visitor.page.keyboard.press("Enter");
+  await until("la ricerca lascia solo i risultati", async () => new URL(visitor.page.url()).searchParams.get("cerca") === "ospedali" && !(await visitor.text()).includes("Perché la mensa"));
+  await visitor.sees("Mostrare i tempi di attesa degli ospedali");
+  await visitor.click("Mostra tutte", "link");
+  await visitor.sees("Perché la mensa cambia");
+  await visitor.click("Scuola", "link");
+  await until("l'argomento filtra l'elenco", async () => !(await visitor.text()).includes("ospedali"));
+  await visitor.sees("Perché la mensa cambia");
+  step("la ricerca si apre a richiesta e un argomento mostra solo le sue discussioni");
+
   // Report and take down ------------------------------------------------------------------------
   await member.go(path);
   const reported = `#c${(await db`select id from dvns_os.commenti where gh_id = ${outside.id}`)[0].id}`;
+  await member.click("Altro", "button", reported);
   await member.click("Segnala", "button", reported);
   await member.click("Manda", "button", reported);
   await member.sees("Segnalazione inviata.");
@@ -280,13 +302,14 @@ try {
   step("una segnalazione porta alla rimozione, e le risposte restano al loro posto");
 
   // Linked GitHub account and profile ------------------------------------------------------------
-  await member.go("/os/profilo");
+  await member.go("/os/profilo/modifica");
   await member.click("Collega GitHub", "link");
   await member.sees("Account GitHub collegato.");
   assert.equal(state.authorizeSeen.code_challenge_method, "S256");
   assert.ok(!(await db`select token from dvns_os.account_github`)[0].token.includes("bruna-token"), "il permesso è cifrato");
   await member.go("/os/profilo/modifica");
   await member.click("Ricci");
+  await member.click("Viso");
   await member.click("Occhiali");
   await member.fill("Due righe su di te", "Infermiera, mi occupo di dati sanitari.");
   await member.page.screenshot({ path: "artifacts/browser/os-avatar-390.png", fullPage: true });
@@ -305,9 +328,9 @@ try {
 
   // Feedback ------------------------------------------------------------------------------------
   await visitor.go("/os/feedback");
-  await visitor.fill("Messaggio", "Mi piacerebbe una sezione sui concorsi pubblici.");
+  await visitor.fill("Cosa manca o non funziona?", "Mi piacerebbe una sezione sui concorsi pubblici.");
   await visitor.fill("Email", "paola@example.it");
-  await visitor.click("Manda il messaggio");
+  await visitor.click("Manda");
   await visitor.sees("Il tuo messaggio è arrivato.");
   const feedback = await until("il feedback arriva per email", () => mailsTo(ADMIN).find((mail) => mail.subject.startsWith("Feedback DVNS OS")));
   assert.equal(feedback.reply_to, "paola@example.it");
@@ -322,7 +345,7 @@ try {
   await admin.click("Commenta");
   await admin.sees("Scritto mentre GitHub non rispondeva.");
   await until("GitHub lo riceve ma la risposta si perde", () => state.comments.size === before + 1);
-  await until("l'errore resta segnato", async () => (await db`select 1 from dvns_os.commenti where gh_errore is not null or gh_id is not null and testo like 'Scritto mentre%'`).length > 0);
+  await until("l'errore resta segnato", async () => (await db`select 1 from dvns_os.commenti where gh_errore is not null and testo like 'Scritto mentre%'`).length > 0);
   state.fail = null;
   await admin.go("/os/amministrazione");
   await admin.click("Invia di nuovo a GitHub");
@@ -340,7 +363,7 @@ try {
   // Pictures of every page, overflow and dark theme ---------------------------------------------------
   const pages = [[visitor, "/os", "elenco"], [visitor, path, "discussione"], [visitor, "/os/iscriviti", "iscriviti"], [visitor, "/os/entra", "entra"],
     [visitor, "/os/come-funziona", "come-funziona"], [visitor, "/os/privacy", "privacy"], [visitor, "/os/feedback", "feedback"],
-    [member, "/os/nuova", "nuova"], [member, "/os/notifiche", "notifiche"], [member, "/os/profilo", "profilo"], [member, "/os/profilo/modifica", "profilo-modifica"],
+    [member, "/os", "elenco-iscritto"], [member, path, "discussione-iscritto"], [member, "/os/nuova", "nuova"], [member, "/os/notifiche", "notifiche"], [member, "/os/profilo", "profilo"], [member, "/os/profilo/modifica", "profilo-modifica"],
     [admin, "/os/amministrazione", "amministrazione"]];
   for (const [viewport, size] of [[MOBILE, 390], [{ width: 768, height: 1_000 }, 768], [DESKTOP, 1_280]]) {
     for (const person of [visitor, member, admin]) await person.page.setViewport(viewport);
@@ -365,7 +388,7 @@ try {
   step("tutte le pagine stanno nello schermo a 390, 768 e 1280 px, chiare e scure");
 
   // Leaving ---------------------------------------------------------------------------------------------
-  await member.go("/os/profilo");
+  await member.go("/os/profilo/modifica");
   await member.page.click("details > summary");
   await member.page.click("input[name=conferma]");
   await member.click("Cancella l'account");

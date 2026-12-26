@@ -8,7 +8,7 @@ import { after } from "next/server";
 import { GitHubError, importOpenIssues, pushToGitHub } from "@/lib/os/github";
 import { cleanJpeg } from "@/lib/os/jpeg";
 import { adminEmail, mailReady, sendCode, sendFeedback, sendMemberDecision, sendNoAccount, sendWaiting } from "@/lib/os/mail";
-import { discussionPath, FEEDBACK_KINDS, PRIVACY_NOTICE, type Target } from "@/lib/os/model";
+import { discussionPath, PRIVACY_NOTICE, type Target } from "@/lib/os/model";
 import { OS_TAG } from "@/lib/os/public";
 import { currentSession, endSession, fingerprint, newSessionToken, startSession } from "@/lib/os/session";
 import { OsRefusal, osEnabled, store, type NewPicture } from "@/lib/os/store";
@@ -149,7 +149,7 @@ export async function salvaProfilo(_state: FormState, form: FormData): Promise<F
 export async function scollegaGitHub(): Promise<void> {
   await store.unlinkGitHub(await currentSession()).catch((error: unknown) => failed("scollega GitHub", error));
   updateTag(OS_TAG);
-  redirect("/os/profilo");
+  redirect("/os/profilo/modifica");
 }
 
 // Forum ------------------------------------------------------------------------
@@ -248,7 +248,7 @@ export async function mandaFeedback(_state: FormState, form: FormData): Promise<
   try {
     const name = await store.feedback(await currentSession(), entry.value);
     // Already saved: if the email does not leave, the message is still in the administration page.
-    quietly(() => sendFeedback({ id: randomUUID(), kind: FEEDBACK_KINDS[entry.value.tipo], text: entry.value.testo, name, email: entry.value.email }));
+    quietly(() => sendFeedback({ id: randomUUID(), text: entry.value.testo, name, email: entry.value.email }));
     return thanks;
   } catch (error) {
     return failed("feedback", error);

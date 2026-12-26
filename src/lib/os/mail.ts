@@ -1,4 +1,5 @@
 import "server-only";
+import { plainText } from "@/lib/os/github-text";
 import { osOrigin, outsideOrigin } from "@/lib/os/outside";
 import { SUPPORT_EMAIL } from "@/lib/site";
 
@@ -66,7 +67,7 @@ export const sendWaiting = (what: "approvazioni" | "segnalazioni") => send({
   paragraphs: [`La trovi qui: ${osOrigin()}/os/amministrazione`, "Questo avviso arriva al massimo una volta ogni tre ore."],
 });
 
-export const sendFeedback = (entry: Readonly<{ id: string; kind: string; text: string; name: string | null; email: string | null }>) => send({
-  to: adminEmail(), key: `feedback-${entry.id}`, subject: `Feedback DVNS OS: ${entry.kind}`, replyTo: entry.email,
+export const sendFeedback = (entry: Readonly<{ id: string; text: string; name: string | null; email: string | null }>) => send({
+  to: adminEmail(), key: `feedback-${entry.id}`, subject: `Feedback DVNS OS: ${plainText(entry.text).slice(0, 60)}`, replyTo: entry.email,
   paragraphs: [entry.text, `Da: ${entry.name ?? "una persona senza account"}${entry.email ? ` (${entry.email})` : ""}`],
 });

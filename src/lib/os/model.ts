@@ -26,13 +26,6 @@ export const REPORT_REASONS = {
 } as const;
 export type ReportReason = keyof typeof REPORT_REASONS;
 
-export const FEEDBACK_KINDS = {
-  sezione: "Una nuova sezione",
-  suggerimento: "Un suggerimento",
-  problema: "Qualcosa non funziona",
-} as const;
-export type FeedbackKind = keyof typeof FEEDBACK_KINDS;
-
 export const PAGE_SIZE = 25;
 /** Date of the privacy text shown next to the sign-up form. */
 export const PRIVACY_NOTICE = "2026-12-26";
@@ -117,7 +110,7 @@ export type Desk = Readonly<{
     id: number; tipo: Target; oggetto: number; motivi: readonly ReportReason[]; quante: number; creata: string;
     titolo: string | null; testo: string | null; discussione: number; autore: string | null;
   }>[];
-  feedback: readonly Readonly<{ id: number; tipo: FeedbackKind; testo: string; creato: string; nome: string | null }>[];
+  feedback: readonly Readonly<{ id: number; testo: string; creato: string; nome: string | null }>[];
   registro: readonly Readonly<{ id: number; azione: string; oggetto: string; motivo: string; quando: string; chi: string | null }>[];
   inCoda: number;
   errori: readonly string[];

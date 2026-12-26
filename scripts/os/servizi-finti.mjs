@@ -51,7 +51,7 @@ export async function startFakeServices({ repository, siteUrl, webhookSecret }) 
     if (thread && method === "GET") return [200, [...state.comments.values()].filter((c) => c.issue === Number(thread[1]))];
     if (thread && method === "POST") {
       const comment = addComment(Number(thread[1]), { body: body.body, user });
-      void deliver("issue_comment", { action: "created", issue: publicIssue(state.issues.get(comment.issue)), comment });
+      if (!state.fail) void deliver("issue_comment", { action: "created", issue: publicIssue(state.issues.get(comment.issue)), comment });
       return [201, comment];
     }
     const one = /^\/issues\/(\d+)$/u.exec(local);

@@ -6,13 +6,13 @@ import s from "../os.module.css";
 
 export const metadata: Metadata = { title: "Privacy" };
 
-/** Draft: the wording has to be approved before the first sign-up. Each line describes what the code does. */
+/** Approved by the project owner. Each line describes what the code does: change them together, and the date with them. */
 export default async function PrivacyPage() {
   await readAccess();
   return (
     <div className={s.page}>
       <h1>Privacy</h1>
-      <p className={s.box}>Bozza del {new Intl.DateTimeFormat("it-IT", { dateStyle: "long", timeZone: "UTC" }).format(new Date(PRIVACY_NOTICE))}, da approvare prima di aprire le iscrizioni.</p>
+      <p className={s.mute}>Aggiornata il {new Intl.DateTimeFormat("it-IT", { dateStyle: "long", timeZone: "UTC" }).format(new Date(PRIVACY_NOTICE))}. Il titolare del trattamento è Domenico Gagliardi, per il progetto DVNS.</p>
       <h2>Cosa raccogliamo</h2>
       <ul>
         <li>Quando ti iscrivi: nome (anche inventato), email e il motivo per cui vuoi partecipare.</li>
@@ -32,7 +32,7 @@ export default async function PrivacyPage() {
         <li>Il resto finché non cancelli il testo o l&apos;account.</li>
       </ul>
       <h2>I tuoi diritti</h2>
-      <p>Dal profilo puoi cancellare l&apos;account e tutto quello che hai scritto, anche su GitHub. GitHub può conservare una copia nella cronologia delle modifiche. Per vedere, correggere o cancellare i tuoi dati puoi anche scrivere a <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
+      <p>Dal profilo puoi cancellare l&apos;account e tutto quello che hai scritto, anche su GitHub. GitHub può conservare una copia nella cronologia delle modifiche. Per vedere, correggere o cancellare i tuoi dati puoi anche scrivere a <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. Puoi presentare reclamo al Garante per la protezione dei dati personali.</p>
       <h2>Cookie</h2>
       <p>Uno solo, per ricordare che sei entrato. Dura 60 giorni. Il tema chiaro o scuro resta salvato solo nel tuo browser. Nessuna pubblicità.</p>
     </div>

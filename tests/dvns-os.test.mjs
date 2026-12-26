@@ -61,6 +61,10 @@ test("webhook signatures match GitHub's format and nothing else", () => {
   assert.ok(!validSignature(SECRET, "{}", null));
 });
 
+test("a link with parentheses leaves nothing behind in the preview", () => {
+  assert.equal(plainText("Vedi [la voce](https://it.wikipedia.org/wiki/Sanita_(Italia)) e basta"), "Vedi la voce e basta");
+});
+
 test("hostile Markdown does not block the server", () => {
   const started = performance.now();
   for (const bait of ["[", "![](", "*a", "`", "<", "- [ ] ", "_", "```\n"]) plainText(bait.repeat(20_000));

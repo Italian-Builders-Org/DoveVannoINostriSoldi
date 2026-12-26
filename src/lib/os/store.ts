@@ -133,8 +133,8 @@ export const store = {
   remove: (session: Session, kind: Target, id: number) => call<unknown>("elimina", text(session), text(kind), int(id)),
   notices: (session: Session) => call<Notice[]>("notifiche_di", text(session)),
   markRead: (session: Session) => call<unknown>("segna_lette", text(session)),
-  feedback: (session: Session, entry: Readonly<{ tipo: string; testo: string; email: string | null }>) =>
-    call<string | null>("manda_feedback", text(session), text(entry.tipo), text(entry.testo), text(entry.email)),
+  feedback: (session: Session, entry: Readonly<{ testo: string; email: string | null }>) =>
+    call<string | null>("manda_feedback", text(session), text(entry.testo), text(entry.email)),
 
   desk: (session: Session) => call<Desk>("da_decidere", text(session)),
   /** Returns the email of the person: only to write to them, never to show it. */

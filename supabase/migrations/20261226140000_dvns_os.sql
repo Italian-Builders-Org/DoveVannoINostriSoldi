@@ -177,7 +177,6 @@ create index notifiche_commento_idx on dvns_os.notifiche (commento_id);
 create table dvns_os.feedback (
   id integer generated always as identity primary key,
   iscritto_id uuid references dvns_os.iscritti on delete set null,
-  tipo text not null check (tipo in ('sezione', 'suggerimento', 'problema')),
   testo text not null check (char_length(testo) between 10 and 2000),
   email text check (char_length(email) <= 254),
   creato timestamptz not null default now()
@@ -720,7 +719,7 @@ end;
 $$;
 
 -- Restituisce il nome di chi scrive, se ha un account.
-create function dvns_os.manda_feedback(p_sessione text, p_tipo text, p_testo text, p_email text) returns text
+create function dvns_os.manda_feedback(p_sessione text, p_testo text, p_email text) returns text
 language plpgsql security definer set search_path = '' as $$
 declare io dvns_os.iscritti := dvns_os.chi(p_sessione);
 begin
@@ -729,7 +728,7 @@ begin
     or (io.id is not null and (select count(*) from dvns_os.feedback where iscritto_id = io.id and creato > now() - interval '1 hour') >= 5) then
     raise exception 'limite_feedback';
   end if;
-  insert into dvns_os.feedback (iscritto_id, tipo, testo, email) values (io.id, p_tipo, p_testo, p_email);
+  insert into dvns_os.feedback (iscritto_id, testo, email) values (io.id, p_testo, p_email);
   return io.nome;
 end;
 $$;
@@ -759,7 +758,7 @@ begin
       left join dvns_os.iscritti ci on ci.id = c.autore_id
       where s.chiusa is null group by s.tipo, s.oggetto_id order by min(s.creata) limit 50) x), '[]'::jsonb),
     'feedback', coalesce((select jsonb_agg(to_jsonb(x) order by x.id desc) from (
-      select f.id, f.tipo, f.testo, f.creato, i.nome from dvns_os.feedback f
+      select f.id, f.testo, f.creato, i.nome from dvns_os.feedback f
       left join dvns_os.iscritti i on i.id = f.iscritto_id order by f.id desc limit 20) x), '[]'::jsonb),
     'registro', coalesce((select jsonb_agg(to_jsonb(x) order by x.id desc) from (
       select r.id, r.azione, r.oggetto, r.motivo, r.quando, i.nome as chi from dvns_os.registro r

@@ -36,10 +36,10 @@ export default async function PersonPage({ params, searchParams }: Props) {
   return (
     <ProfileView profile={profile} viewer={viewer} current={current} discussions={discussions} comments={comments}
       tabs={[{ id: "discussioni", label: "Discussioni", href: here }, { id: "commenti", label: "Commenti", href: `${here}?vista=commenti` }]}
-      aside={viewer?.ruolo === "admin" && profile.github === null && (
+      header={viewer?.ruolo === "admin" && profile.github === null && (
         <details className={s.danger}>
           <summary>Sospendi o riattiva</summary>
-          <DecisionForm action={sospendi} hidden={{ nome: profile.nome }} yes="Sospendi" no="Riattiva" hint="Resta nel registro delle decisioni." />
+          <DecisionForm action={sospendi} hidden={{ nome: profile.nome }} yes="Sospendi" no="Riattiva" />
         </details>
       )} />
   );

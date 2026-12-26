@@ -35,10 +35,10 @@ export function Byline({ author, strong }: { author: Author | null; strong?: boo
 
 export function TopicName({ topic }: { topic: Topic }) {
   return (
-    <span className={s.topic}>
+    <Link className={s.topic} href={`/os?argomento=${topic}`} prefetch={false}>
       <svg className={s.icon} viewBox="0 0 109 109" aria-hidden="true"><path d={topicIconPath(topic)} /></svg>
       {TOPICS[topic]}
-    </span>
+    </Link>
   );
 }
 
@@ -52,14 +52,15 @@ export function Figure({ picture, small, first }: { picture: Picture | null; sma
 
 const STATES: Partial<Record<Discussion["stato"], string>> = { in_attesa: "Da approvare", non_approvata: "Non approvata", rimossa: "Rimossa" };
 
+const State = ({ item }: { item: Discussion }) => STATES[item.stato] ? <span className={`${s.tag} ${s.tagStrong}`}>{STATES[item.stato]}</span> : null;
+
 export function Meta({ item, now }: { item: Discussion; now: number }) {
-  const state = STATES[item.stato];
   return (
     <div className={s.meta}>
       <TopicName topic={item.argomento} />
       <Byline author={item.autore} />
       <time dateTime={item.creata}>{timeAgo(item.creata, now)}</time>
-      {state && <span className={`${s.tag} ${s.tagStrong}`}>{state}</span>}
+      <State item={item} />
       {item.numero !== null && (
         <a className={s.tag} href={`${REPO_URL}/issues/${item.numero}`} target="_blank" rel="noopener">
           GitHub #{item.numero}{!item.aperta && ", chiusa"}
@@ -70,19 +71,18 @@ export function Meta({ item, now }: { item: Discussion; now: number }) {
 }
 
 export const canTakePart = (viewer: Viewer | null) => viewer?.stato === "attivo";
-const commentCount = (count: number) => count === 0 ? "Nessun commento" : plural(count, "commento", "commenti");
 
 export function DiscussionRow({ item, viewer, now }: { item: Discussion; viewer: Viewer | null; now: number }) {
   return (
     <li className={item.immagine ? `${s.row} ${s.rowPicture}` : s.row}>
       <Vote kind="discussione" id={item.id} total={item.voti} mine={item.mioVoto} own={item.mia} member={canTakePart(viewer)} />
       <div className={s.stackTight}>
-        <Meta item={item} now={now} />
         <h2 className={s.rowTitle}><Link href={discussionPath(item.id)} prefetch={false}>{item.titolo}</Link></h2>
-        <p className={s.excerpt}>{plainText(item.testo).slice(0, 260)}</p>
-        <div className={s.actions}>
-          <Link className={s.small} href={discussionPath(item.id)} prefetch={false}>{commentCount(item.commenti)}</Link>
-          {item.stato === "pubblica" && <Share path={discussionPath(item.id)} title={item.titolo} />}
+        <div className={s.meta}>
+          <TopicName topic={item.argomento} />
+          <time dateTime={item.creata}>{timeAgo(item.creata, now)}</time>
+          {item.commenti > 0 && <span>{plural(item.commenti, "commento", "commenti")}</span>}
+          <State item={item} />
         </div>
       </div>
       <Figure picture={item.immagine} small />
@@ -111,15 +111,17 @@ function CommentItem({ item, viewer, now, open, depth }: { item: CommentNode; vi
         head={<div className={s.meta}>
           <Byline author={item.autore} strong />
           <time dateTime={item.creato}>{timeAgo(item.creato, now)}</time>
-          {item.origine === "github" && <span className={s.tag}>da GitHub</span>}
         </div>}
-        answers={item.risposte.length}
+        answers={depth === 0 ? item.risposte.length : 0}
         replies={replies}
         actions={<>
           <Vote kind="commento" id={item.id} total={item.voti} mine={item.mioVoto} own={item.mio} member={member} flat />
-          {open && <Share path={discussionPath(item.discussione, item.id)} title="Un commento su DVNS OS" />}
-          {member && <More kind="commento" id={item.id} own={item.mio} fromHere={item.origine === "os"} admin={viewer?.ruolo === "admin"} />}
         </>}
+        more={member && (
+          <More kind="commento" id={item.id} own={item.mio} fromHere={item.origine === "os"} admin={viewer?.ruolo === "admin"}>
+            {open && <Share path={discussionPath(item.discussione, item.id)} title="Un commento su DVNS OS" />}
+          </More>
+        )}
         reply={member ? <CommentForm discussion={item.discussione} parent={item.id} /> : null}
       >
         <div className={s.prose}><Markdown source={item.testo} /></div>

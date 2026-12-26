@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { readAccess } from "@/lib/os/session";
 import { SignInForm } from "../moduli";
@@ -13,7 +12,6 @@ export default async function SignInPage() {
     <div className={s.page}>
       <h1>Entra</h1>
       <SignInForm />
-      <p>Non hai un account? <Link href="/os/iscriviti">Iscriviti</Link>.</p>
     </div>
   );
 }

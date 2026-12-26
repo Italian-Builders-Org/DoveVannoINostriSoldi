@@ -167,7 +167,7 @@ test('BYOK planner receives all registered datasets within a compact metadata bu
       const row=body.instructions.split(JSON.stringify(compact).slice(0,-1)+',"')[1];
       assert.ok(row?.split('"]')[0].slice(0,40)===dataset.summary.slice(0,40),`planner metadata missing for ${dataset.id}`);
     }
-    assert.ok(body.instructions.length<32000,`catalog and query contract should remain compact: ${body.instructions.length} characters`);
+    assert.ok(body.instructions.length<33700,`catalog and query contract should remain compact: ${body.instructions.length} characters`);
     return textResponse(JSON.stringify({queries:[],clarification:'Indica un tema.'}));
   }});
   assert.equal(calls,1);

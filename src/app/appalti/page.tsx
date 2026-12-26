@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import IntegratedSectionPreview from "@/components/integrated-section-preview";
 import { getProcurementComparisonForYear } from "@/lib/audit-data";
@@ -7,11 +7,12 @@ import { compactEuro, exactEuro, integer, longDate, percent } from "@/lib/format
 import styles from "./appalti.module.css";
 import { ScrollRegion } from "./scroll-region";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/appalti",
   title: "Appalti pubblici",
   description:
     "CIG 2025, procedure e segnali sulle soglie degli appalti pubblici ANAC, spiegati con perimetro e limiti chiari.",
-};
+});
 
 const data = anacCigSnapshot;
 const totalCigs = data.population.records;
@@ -87,11 +88,16 @@ export default function AppaltiPage() {
         </p>
       </div>
 
-      <section className="stat-strip" aria-label="Numeri principali del perimetro ANAC">
+      <section className="stat-strip stat-overview" aria-label="Numeri principali del perimetro ANAC">
         <div>
           <span className="stat-label">CIG unici</span>
           <span className="stat-value">{integer(totalCigs)}</span>
           <span className="stat-note">dopo i controlli di unicità sul 2025</span>
+        </div>
+        <div>
+          <span className="stat-label">Copertura CIG</span>
+          <span className="stat-value">12/12</span>
+          <span className="stat-note">file mensili presenti nello snapshot</span>
         </div>
         <div>
           <span className="stat-label">Affidamento diretto · CIG osservati</span>
@@ -105,11 +111,6 @@ export default function AppaltiPage() {
             quota sul valore dichiarato dei lotti
           </span>
         </div>
-        <div>
-          <span className="stat-label">Copertura CIG</span>
-          <span className="stat-value">12/12</span>
-          <span className="stat-note">file mensili presenti nello snapshot</span>
-        </div>
       </section>
 
       <section className={`panel ${styles.procedurePanel}`} aria-labelledby="procedure-breakdown-title">
@@ -122,7 +123,7 @@ export default function AppaltiPage() {
                 totalCigs,
               )} dei CIG e {amountShare(
                 featuredProcedureEntries.reduce((sum, row) => sum + row.amountEuroCents, 0),
-              )} del valore dichiarato (importo_lotto &gt; 0). Per ogni riga vedi conteggio e euro.
+              )} del valore dichiarato (importo_lotto &gt; 0). La lunghezza delle barre indica la quota sul numero di CIG.
             </p>
           </div>
           <span className="tag tag-neutral">CIG e somma importo_lotto · 2025</span>
@@ -402,6 +403,8 @@ export default function AppaltiPage() {
       <p><Link href="/appalti/bandi-aperti">Bandi aperti (TED)</Link> · Gare con scadenza futura e committente in Italia; lavori, servizi e forniture distinguibili.</p>
       <p><Link href="/appalti/mepa">MePA e bandi Consip</Link> · Metadati open data del programma; non confondere con ordini conclusi o aggiudicazioni ANAC.</p>
       <p><Link href="/appalti/ted">Avvisi europei TED con committenti in Italia</Link> · Pubblicazioni di agosto 2026, in un perimetro distinto dai CIG ANAC.</p>
+      <p><Link href="/appalti/concorrenza">Concorrenza nelle gare</Link> · Partecipanti, offerte uniche e criteri di aggiudicazione da ANAC, Scoreboard UE e TED.</p>
+      <p><Link href="/appalti/senza-gara">Appalti senza gara</Link> · Dove e quanto si usa l&apos;affidamento diretto, per Regione, provincia ed ente.</p>
 
       <IntegratedSectionPreview
         section="appalti"

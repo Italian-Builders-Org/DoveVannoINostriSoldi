@@ -15,7 +15,7 @@ ruleset, non saltando i check.
 
 I maintainer attuali sono:
 
-- [@dg996](https://github.com/dg996);
+- [@domgag96](https://github.com/domgag96);
 - [@metaforismo](https://github.com/metaforismo).
 
 I maintainer possono revisionare e integrare contributi, gestire release,

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { integer, longDate } from "@/lib/format";
 import {
@@ -7,12 +7,13 @@ import {
 } from "@/lib/istat-population-grid-2021-snapshot";
 import styles from "./griglia.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/territori/griglia",
   title: "Griglia territoriale ISTAT 1 km²",
   description:
     "Popolazione legale del Censimento 2021 sulla griglia regolare Eurostat 1 km²: celle, fasce demografiche e appoggio ai dati comunali. Numeri statici ufficiali, senza richiami API a runtime.",
   alternates: { canonical: "/territori/griglia" },
-};
+});
 
 export default function TerritorialGridPage() {
   const data = istatPopulationGrid2021Data;
@@ -34,8 +35,8 @@ export default function TerritorialGridPage() {
           runtime.
         </p>
         <p className={styles.links}>
-          <Link className="link-arrow" href="/territori">Territori (comuni)</Link>
-          <Link className="link-arrow" href="/dati/istat-misura-comune-vecchiaia">A misura di Comune</Link>
+          <Link prefetch={false} className="link-arrow" href="/territori">Territori (comuni)</Link>
+          <Link prefetch={false} className="link-arrow" href="/dati/istat-misura-comune-vecchiaia">A misura di Comune</Link>
           <a className="link-external" href={source.landingUrl} target="_blank" rel="noreferrer">
             Fonte ISTAT
           </a>
@@ -145,7 +146,7 @@ export default function TerritorialGridPage() {
         <ul className={styles.joinList}>
           {data.economicJoins.map((join) => (
             <li key={join.id}>
-              <Link href={join.href}>{join.label}</Link>
+              <Link prefetch={false} href={join.href}>{join.label}</Link>
               <small>
                 Chiave: {join.joinKey}. {join.note}
               </small>

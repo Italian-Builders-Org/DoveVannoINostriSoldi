@@ -10,7 +10,7 @@ export function PeriodSelector({
   pathname,
   query = {},
   yearParam = "anno",
-  recentLimit,
+  recentLimit = 4,
   className,
   label = "Anno dei dati",
 }: {
@@ -30,11 +30,11 @@ export function PeriodSelector({
 }) {
   const sortedNewestFirst = [...years].sort((left, right) => right - left);
   const recent =
-    recentLimit !== undefined && recentLimit > 0
+    recentLimit > 0
       ? sortedNewestFirst.slice(0, recentLimit)
       : sortedNewestFirst;
   const older =
-    recentLimit !== undefined && recentLimit > 0
+    recentLimit > 0
       ? sortedNewestFirst.slice(recentLimit)
       : [];
 
@@ -44,10 +44,9 @@ export function PeriodSelector({
 
   return (
     <nav
-      className={`${styles.wrapper}${className ? ` ${className}` : ""}`}
+      className={["year-picker", styles.wrapper, className].filter(Boolean).join(" ")}
       aria-label={label}
     >
-      <span>Anno</span>
       <div className={styles.years}>
         <div className={styles.yearList}>
           {recent.map((year) => (

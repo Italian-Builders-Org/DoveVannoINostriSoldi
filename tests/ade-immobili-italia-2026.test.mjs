@@ -4,14 +4,14 @@ import "./helpers/register-ts-alias.mjs";
 
 const {
   ADE_IMMOBILI_OPEN_DATA_ZIP,
+  ADE_IMMOBILI_TABLE_API_PREFIX,
   ADE_IMMOBILI_TABELLE_DATASET,
   ADE_IMMOBILI_UTILIZZO_DATASET,
   buildPrelievoChartSeries,
   getAdeImmobiliAnalysis,
   prelievoMldFromSource,
 } = await import("../src/lib/ade-immobili-italia-2026.ts");
-const { getAdeImmobiliUtilizzoPage } = await import("../src/lib/ade-immobili-utilizzo-page.ts");
-const { getAdeImmobiliTabellePage } = await import("../src/lib/ade-immobili-tabelle-page.ts");
+const { selectAllIntegratedDatasetRows } = await import("../src/lib/integrated-public-view.ts");
 const { getAdeImmobiliTabelleInsights } = await import("../src/lib/ade-immobili-tabelle-insights.ts");
 const { getAdeImmobiliHousingInsights } = await import("../src/lib/ade-immobili-utilizzo-insights.ts");
 
@@ -34,46 +34,24 @@ test("analysis snapshot pins IMU 2024 and open data URL", () => {
   assert.equal(prelievoMldFromSource("TASI di cui", 2023, "0.0"), null);
 });
 
-test("utilizzo pagination covers filtered AG rows end to end", async () => {
-  let cursor;
-  let seen = 0;
-  let matched;
-  for (;;) {
-    const page = await getAdeImmobiliUtilizzoPage({ provincia: "AG", cursor });
-    matched = page.matchedRows;
-    seen += page.rows.length;
-    assert.ok(page.rows.every((row) => row.provincia === "AG"));
-    assert.ok(page.rows.every((row) => row.sourceUrl === ADE_IMMOBILI_OPEN_DATA_ZIP));
-    cursor = page.pagination.nextCursor;
-    if (!cursor) break;
-  }
-  assert.equal(seen, matched);
-  assert.ok(matched > 25);
-});
-
-test("tabelle pagination exhausts prelievo table filter", async () => {
-  let cursor;
-  let seen = 0;
-  let matched;
-  for (;;) {
-    const page = await getAdeImmobiliTabellePage({ tabella: "2026_04_01_05", cursor });
-    matched = page.matchedRows;
-    seen += page.rows.length;
-    assert.ok(page.rows.every((row) => row.tableId === "2026_04_01_05"));
-    cursor = page.pagination.nextCursor;
-    if (!cursor) break;
-  }
-  assert.equal(seen, matched);
-  assert.ok(matched > 0);
-});
-
+// The page reads editorial snapshots; the raw rows stay public in the
+// integrated corpus (/api/dati). Pin counts and source perimeter there.
 test("integrated datasets remain queryable with expected row counts", async () => {
-  const utilizzo = await getAdeImmobiliUtilizzoPage({});
+  const utilizzo = await selectAllIntegratedDatasetRows(ADE_IMMOBILI_UTILIZZO_DATASET, null);
   assert.equal(utilizzo.dataset.publicRows, 16632);
-  assert.equal(utilizzo.dataset.id, ADE_IMMOBILI_UTILIZZO_DATASET);
-  const tabelle = await getAdeImmobiliTabellePage({});
+  assert.equal(utilizzo.rows.length, 16632);
+  assert.ok(utilizzo.rows.every((row) => row.cells["URL fonte"] === ADE_IMMOBILI_OPEN_DATA_ZIP
+    && row.sourceUrls.includes(ADE_IMMOBILI_OPEN_DATA_ZIP)));
+  assert.ok(utilizzo.rows.filter((row) => row.cells["Provincia (sigla)"] === "AG").length > 25);
+
+  const tabelle = await selectAllIntegratedDatasetRows(ADE_IMMOBILI_TABELLE_DATASET, null);
   assert.equal(tabelle.dataset.publicRows, 3033);
-  assert.equal(tabelle.dataset.id, ADE_IMMOBILI_TABELLE_DATASET);
+  assert.equal(tabelle.rows.length, 3033);
+  assert.ok(tabelle.rows.every((row) => {
+    const expected = `${ADE_IMMOBILI_TABLE_API_PREFIX}${row.cells["Tabella id"]}&cq=1`;
+    return row.cells["URL fonte"] === expected && row.sourceUrls.includes(expected);
+  }));
+  assert.ok(tabelle.rows.some((row) => row.cells["Tabella id"] === "2026_04_01_05"));
 });
 
 test("housing insights expose national composition and province AG", async () => {

@@ -7,7 +7,7 @@ import ts from "typescript";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import "./helpers/register-ts-alias.mjs";
-import { receiptsPageFilters, receiptsPageHref, receiptsPeriodLabel, receiptsStatusLabel } from "../src/app/entrate/receipts-view.ts";
+import { receiptsPageFilters, receiptsPageHref, receiptsPeriodLabel } from "../src/app/entrate/receipts-view.ts";
 import { activeNavSection, SITE_MAP_GROUPS } from "../src/lib/site-navigation.ts";
 import { LLMS_DISCOVERY_PATHS, PUBLIC_INDEXABLE_PATHS } from "../src/lib/public-discovery.ts";
 
@@ -94,14 +94,13 @@ test("receipts filters reject malformed or repeated parameters and cap the page 
   assert.equal(receiptsPageFilters({ q: "", regione: "" }).query, undefined);
 });
 
-test("pagination retains all filters and the observed period stays explicit", () => {
+test("pagination retains all filters and the observed period stays explicit", async () => {
   const href = receiptsPageHref({ year: 2026, region: "Valle d'Aosta", query: "Saint & Pierre", code: "c_test", page: 2 });
   assert.deepEqual(receiptsPageFilters(Object.fromEntries(new URL(href, "https://example.test").searchParams)), { year: 2026, region: "Valle d'Aosta", query: "Saint & Pierre", code: "c_test", limit: 25, offset: 25 });
   assert.equal(receiptsPeriodLabel({ year: 2026, endMonth: 9, completeness: "partial" }), "Gennaio-settembre 2026 · dati parziali");
   assert.equal(receiptsPeriodLabel({ year: 2024, endMonth: 12, completeness: "complete" }), "Anno 2024 · completo");
-  // The page chip reads like Spese and Territori: status first, then the period.
-  assert.equal(receiptsStatusLabel({ year: 2026, endMonth: 9, completeness: "partial" }), "Dati parziali · gennaio-settembre 2026");
-  assert.equal(receiptsStatusLabel({ year: 2024, endMonth: 12, completeness: "complete" }), "Anno 2024 · completo");
+  assert.match(await renderPage(), /da gennaio a settembre 2026\. I dati di settembre sono parziali\./);
+  assert.match(await renderPage({ anno: "2024" }), /da gennaio a dicembre 2024\. Anno completo\./);
 });
 
 test("receipts page renders server-filtered rows, a national context and canonical IPA links", async () => {
@@ -157,6 +156,7 @@ test("a historical December snapshot remains partial when the runtime says parti
   try {
     assert.equal(receiptsPeriodLabel({ year: 2025, endMonth: 12, completeness: "partial" }), "Gennaio-dicembre 2025 · dati parziali");
     const page = await renderPage({ anno: "2025" });
+    assert.match(page, /I dati di dicembre sono parziali\./);
     assert.match(page, /Gennaio-dicembre 2025 · dati parziali/);
     assert.doesNotMatch(page, /Anno 2025 · completo|Anno completo/);
     const municipality = renderToStaticMarkup(createElement(MunicipalityReceipts, { taxCode: row.taxCode }));
@@ -173,7 +173,7 @@ test("a complete 2026 refresh removes partial assertions and labels HTTP source 
   state.latestComplete = true;
   try {
     const page = await renderPage({ anno: "2026" });
-    assert.match(page, /Anno 2026 · completo/);
+    assert.match(page, /da gennaio a dicembre 2026\. Anno completo\./);
     assert.doesNotMatch(page, /dati parziali|2026 è parziale/);
     const municipality = renderToStaticMarkup(createElement(MunicipalityReceipts, { taxCode: row.taxCode }));
     assert.match(municipality, /Anno 2026 · completo/);

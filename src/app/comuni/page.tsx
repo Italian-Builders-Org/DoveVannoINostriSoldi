@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import {
   DEFAULT_COMUNI_IPA,
@@ -8,18 +8,22 @@ import {
   searchComuni,
 } from "@/lib/comuni-footprint";
 import { loadDvnsIndex } from "@/lib/dvns-index-store";
+import { municipalityView } from "@/lib/comuni-dissesto";
+import { loadComuniDissesto } from "@/lib/comuni-dissesto-store";
 import type { IndexEntry } from "@/lib/dvns-index";
 import { ComuniDossier } from "./comuni-dossier";
 import { ComuniSearch } from "./comuni-search";
 import { ComuniSources } from "./comuni-sources";
 import { ImmersiveBar } from "@/components/immersive-bar";
+import { SitePageLink } from "@/components/site-page-link";
 import styles from "./comuni.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/comuni",
   title: "Impronta finanziaria dei Comuni",
   description:
     "Esplora i pagamenti di cassa SIOPE di ogni Comune italiano, confrontali con territori simili e consulta le fonti ufficiali collegate. Nessun voto opaco.",
-};
+});
 
 type ComuniPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -35,23 +39,23 @@ export default async function ComuniPage({ searchParams }: ComuniPageProps) {
   const query = first(params.q).trim().slice(0, 120);
   const searching = query.length >= 2;
   const ente = requestedEnte || (searching ? "" : DEFAULT_COMUNI_IPA);
-  const footprint = ente ? await getComuniFootprintByIpaCode(ente) : null;
+  // Load footprint and optional DVNS Index snapshot concurrently when displaying a dossier.
+  // The dissesto snapshot is optional too: without it the dossier shows its panel as unavailable.
+  const [footprint, dvnsIndexData, dissestoData] = await Promise.all([
+    ente ? getComuniFootprintByIpaCode(ente) : Promise.resolve(null),
+    !searching ? loadDvnsIndex().catch(() => null) : Promise.resolve(null),
+    !searching ? loadComuniDissesto().catch(() => null) : Promise.resolve(null),
+  ]);
   const defaultFootprint = !footprint && !searching && !requestedEnte
     ? await getComuniFootprintByIpaCode(DEFAULT_COMUNI_IPA)
     : null;
   const shown = footprint ?? defaultFootprint;
   // The DVNS Index badge is optional: without the snapshot the dossier renders as before.
-  let indexEntry: IndexEntry | null = null;
-  let indexRanked = 0;
-  if (shown && !searching) {
-    try {
-      const index = await loadDvnsIndex();
-      indexEntry = index.byTaxCode.get(shown.taxCode) ?? null;
-      indexRanked = index.snapshot.summary.ranked;
-    } catch {
-      indexEntry = null;
-    }
-  }
+  const indexEntry: IndexEntry | null =
+    shown && !searching && dvnsIndexData ? dvnsIndexData.byTaxCode.get(shown.taxCode) ?? null : null;
+  const indexRanked =
+    shown && !searching && dvnsIndexData ? dvnsIndexData.snapshot.summary.ranked : 0;
+  const dissesto = shown && !searching && dissestoData ? municipalityView(dissestoData, shown.taxCode) : null;
   const searchHits = searching ? searchComuni(query, 14) : [];
   const featured = featuredComuni();
   const missingRequested = Boolean(requestedEnte && !footprint);
@@ -62,6 +66,7 @@ export default async function ComuniPage({ searchParams }: ComuniPageProps) {
       <ImmersiveBar
         map="comuni"
         tools={<ComuniSearch initialQuery={query} />}
+        actions={<SitePageLink className="header-action" href={`/comuni/mappa${shown?.istatCodes ? `?scelto=${shown.istatCodes.current}` : ""}`}>Mappa d&apos;Italia</SitePageLink>}
         sourcesTitle="Cosa misura questa pagina"
         sources={<ComuniSources />}
       />
@@ -82,7 +87,7 @@ export default async function ComuniPage({ searchParams }: ComuniPageProps) {
               <ul className={styles.resultList}>
                 {searchHits.map((hit) => (
                   <li key={hit.codiceIpa}>
-                    <Link href={`/comuni?ente=${encodeURIComponent(hit.codiceIpa)}`}>
+                    <Link prefetch={false} href={`/comuni?ente=${encodeURIComponent(hit.codiceIpa)}`}>
                       <strong>{displayMunicipalityName(hit.name)}</strong>
                       <span>Codice IPA {hit.codiceIpa}</span>
                     </Link>
@@ -99,7 +104,7 @@ export default async function ComuniPage({ searchParams }: ComuniPageProps) {
               <ul className={styles.featuredGrid}>
                 {featured.map((hit) => (
                   <li key={hit.codiceIpa}>
-                    <Link href={`/comuni?ente=${encodeURIComponent(hit.codiceIpa)}`}>
+                    <Link prefetch={false} href={`/comuni?ente=${encodeURIComponent(hit.codiceIpa)}`}>
                       <strong>{displayMunicipalityName(hit.name)}</strong>
                       <span>
                         {[hit.province, hit.region].filter(Boolean).join(" · ") || hit.codiceIpa}
@@ -112,7 +117,7 @@ export default async function ComuniPage({ searchParams }: ComuniPageProps) {
           </section>
         ) : null}
 
-        {shown && !searching ? <ComuniDossier footprint={shown} dvnsIndex={indexEntry ? { entry: indexEntry, ranked: indexRanked } : null} /> : null}
+        {shown && !searching ? <ComuniDossier footprint={shown} dvnsIndex={indexEntry ? { entry: indexEntry, ranked: indexRanked } : null} dissesto={dissesto} /> : null}
       </div>
     </main>
   );

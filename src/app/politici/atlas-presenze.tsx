@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { RepublicMap } from "@/lib/politici-repubblica";
 import type { PresenceDistribution } from "@/lib/politici-presenze";
 import { filterPresenceRows, histogram, summarize, tailRows, type PresenceBin, type PresenceRow, type PresenceSummary } from "@/lib/politici-presenze-stats";
@@ -10,9 +10,21 @@ import styles from "./politici.module.css";
 import local from "./atlas-presenze.module.css";
 
 const percent = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+const IT_COLLATOR = new Intl.Collator("it");
 const pct = (value: number) => `${percent.format(value)}%`;
 const BIN_WIDTH = 5;
 const TAIL_PREVIEW = 12;
+const COMPACT_X_TICKS = [0, 50, 100] as const;
+const WIDE_X_TICKS = [0, 25, 50, 75, 100] as const;
+const jitterCache: string[] = [];
+
+function jitterTop(index: number): string {
+  while (jitterCache.length <= index) {
+    const i = jitterCache.length;
+    jitterCache.push(`calc(50% + ${(jitter(i) * 10).toFixed(2)}px)`);
+  }
+  return jitterCache[index]!;
+}
 
 /**
  * Atlas view "Presenze" (#871): how participation in the Camera's electronic votes
@@ -39,7 +51,8 @@ export function PresenceDistributionView({
   onSelect: (selection: GraphSelection) => void;
 }) {
   const rows = useMemo(() => filterPresenceRows(data.rows, { family, role, query }), [data.rows, family, role, query]);
-  const summary = useMemo(() => summarize(rows.map((row) => row.presence)), [rows]);
+  const presenceValues = useMemo(() => rows.map((row) => row.presence), [rows]);
+  const summary = useMemo(() => summarize(presenceValues), [presenceValues]);
   const filtered = rows.length !== data.rows.length;
 
   return <section className={local.view} aria-label="Distribuzione delle presenze alla Camera" data-presence-view="">
@@ -63,7 +76,7 @@ export function PresenceDistributionView({
     </p> : null}
     {!summary ? <Status title="Nessun deputato corrisponde ai filtri">Cambia ricerca, famiglia politica o incarico.</Status> : <>
       <SummaryTiles summary={summary} />
-      <Histogram rows={rows} summary={summary} />
+      <Histogram presenceValues={presenceValues} summary={summary} />
       <GroupDistributions rows={rows} family={family} onFamily={onFamily} />
       <Tail rows={rows} summary={summary} map={map} selectedId={selectedId} onSelect={onSelect} />
     </>}
@@ -71,7 +84,7 @@ export function PresenceDistributionView({
   </section>;
 }
 
-function SummaryTiles({ summary }: { summary: PresenceSummary; }) {
+const SummaryTiles = memo(function SummaryTiles({ summary }: { summary: PresenceSummary; }) {
   const skew = summary.median - summary.mean;
   return <>
     <dl className={local.tiles} data-presence-summary="">
@@ -87,7 +100,7 @@ function SummaryTiles({ summary }: { summary: PresenceSummary; }) {
         : "Media e mediana sono vicine: la distribuzione non ha una coda marcata."}
     </p>
   </>;
-}
+});
 
 const CHART = { width: 640, height: 240, left: 34, right: 12, top: 30, bottom: 26 };
 
@@ -111,27 +124,60 @@ function useChartWidth() {
   return { ref, width };
 }
 
-function Histogram({ rows, summary }: { rows: readonly PresenceRow[]; summary: PresenceSummary; }) {
-  const bins = useMemo(() => histogram(rows.map((row) => row.presence), BIN_WIDTH), [rows]);
+const Histogram = memo(function Histogram({ presenceValues, summary }: { presenceValues: readonly number[]; summary: PresenceSummary; }) {
+  const bins = useMemo(() => histogram(presenceValues, BIN_WIDTH), [presenceValues]);
   const [active, setActive] = useState<number | null>(null);
   const titleId = useId();
   const { ref, width } = useChartWidth();
-  const compact = width < 480;
-  const height = compact ? 210 : CHART.height;
-  const plotWidth = width - CHART.left - CHART.right;
-  const top = compact ? 44 : CHART.top;
-  const plotHeight = height - top - CHART.bottom;
-  const maxCount = Math.max(1, ...bins.map((bin) => bin.count));
-  const step = niceStep(maxCount);
-  const yMax = Math.ceil(maxCount / step) * step;
-  const x = (value: number) => CHART.left + (value / 100) * plotWidth;
-  const y = (count: number) => top + plotHeight - (count / yMax) * plotHeight;
-  const ticks = Array.from({ length: Math.floor(yMax / step) + 1 }, (_, index) => index * step);
-  const labels = placeLabels([
-    { kind: "mean", x: x(summary.mean), text: `Media ${pct(summary.mean)}` },
-    { kind: "median", x: x(summary.median), text: `Mediana ${pct(summary.median)}` },
-  ], CHART.left, width - CHART.right);
-  const readout = active === null ? null : bins[active]!;
+  const geom = useMemo(() => {
+    const compact = width < 480;
+    const height = compact ? 210 : CHART.height;
+    const plotWidth = width - CHART.left - CHART.right;
+    const top = compact ? 44 : CHART.top;
+    const plotHeight = height - top - CHART.bottom;
+    let maxCount = 1;
+    for (let i = 0; i < bins.length; i++) {
+      const c = bins[i]!.count;
+      if (c > maxCount) maxCount = c;
+    }
+    const step = niceStep(maxCount);
+    const yMax = Math.ceil(maxCount / step) * step;
+    const x = (value: number) => CHART.left + (value / 100) * plotWidth;
+    const y = (count: number) => top + plotHeight - (count / yMax) * plotHeight;
+    const tickCount = Math.floor(yMax / step) + 1;
+    const yTicks = Array.from({ length: tickCount }, (_, index) => {
+      const value = index * step;
+      return { value, pos: y(value) };
+    });
+    const xTicks = (compact ? COMPACT_X_TICKS : WIDE_X_TICKS).map((tick) => ({
+      tick,
+      pos: x(tick),
+      anchor: (tick === 0 ? "start" : tick === 100 ? "end" : "middle") as "start" | "end" | "middle",
+    }));
+    const baselineY = y(0);
+    const bars = bins.map((bin) => {
+      const xFrom = x(bin.from);
+      const xTo = x(bin.to);
+      const barLeft = xFrom + 1;
+      const barWidth = Math.max(1, xTo - xFrom - 2);
+      const barTop = y(bin.count);
+      return {
+        bin,
+        hitX: xFrom,
+        hitWidth: xTo - xFrom,
+        path: bin.count > 0 ? topRoundedBar(barLeft, barTop, barWidth, baselineY - barTop) : null,
+      };
+    });
+    const labels = placeLabels([
+      { kind: "mean", x: x(summary.mean), text: `Media ${pct(summary.mean)}` },
+      { kind: "median", x: x(summary.median), text: `Mediana ${pct(summary.median)}` },
+    ], CHART.left, width - CHART.right);
+    const bandX = x(summary.p10);
+    const bandWidth = Math.max(1, x(summary.p90) - bandX);
+    const ariaLabel = `Istogramma: media ${pct(summary.mean)}, mediana ${pct(summary.median)}, 10° percentile ${pct(summary.p10)}, 90° percentile ${pct(summary.p90)}.`;
+    return { height, top, plotHeight, yTicks, xTicks, baselineY, bars, labels, bandX, bandWidth, ariaLabel };
+  }, [bins, summary, width]);
+  const readout = active === null ? null : bins[active] ?? null;
 
   return <figure className={local.figure} aria-labelledby={titleId}>
     <figcaption id={titleId} className={local.figureTitle}>
@@ -144,23 +190,21 @@ function Histogram({ rows, summary }: { rows: readonly PresenceRow[]; summary: P
       </> : <>Passa sopra o tocca una barra per leggere la fascia.</>}
     </p>
     <div ref={ref}>
-    <svg className={local.histogram} viewBox={`0 0 ${width} ${height}`} data-chart-width={width} role="img" aria-label={`Istogramma: media ${pct(summary.mean)}, mediana ${pct(summary.median)}, 10° percentile ${pct(summary.p10)}, 90° percentile ${pct(summary.p90)}.`} onPointerLeave={() => setActive(null)}>
-      <rect className={local.band} x={x(summary.p10)} y={top} width={Math.max(1, x(summary.p90) - x(summary.p10))} height={plotHeight} />
-      {ticks.map((tick) => <g key={tick}>
-        <line className={local.grid} x1={CHART.left} x2={width - CHART.right} y1={y(tick)} y2={y(tick)} />
-        <text className={local.axisLabel} x={CHART.left - 6} y={y(tick)} dy="0.32em" textAnchor="end">{tick}</text>
+    <svg className={local.histogram} viewBox={`0 0 ${width} ${geom.height}`} data-chart-width={width} role="img" aria-label={geom.ariaLabel} onPointerLeave={() => setActive(null)}>
+      <rect className={local.band} x={geom.bandX} y={geom.top} width={geom.bandWidth} height={geom.plotHeight} />
+      {geom.yTicks.map((tick) => <g key={tick.value}>
+        <line className={local.grid} x1={CHART.left} x2={width - CHART.right} y1={tick.pos} y2={tick.pos} />
+        <text className={local.axisLabel} x={CHART.left - 6} y={tick.pos} dy="0.32em" textAnchor="end">{tick.value}</text>
       </g>)}
-      {(compact ? [0, 50, 100] : [0, 25, 50, 75, 100]).map((tick) => <text key={tick} className={local.axisLabel} x={x(tick)} y={height - 6} textAnchor={tick === 0 ? "start" : tick === 100 ? "end" : "middle"}>{tick}%</text>)}
-      {bins.map((bin, index) => {
-        const left = x(bin.from) + 1;
-        const width = Math.max(1, x(bin.to) - x(bin.from) - 2);
-        return <g key={bin.from} data-bin={`${bin.from}-${bin.to}`} data-count={bin.count} data-active={active === index ? "true" : undefined} onPointerEnter={() => setActive(index)}>
-          <rect className={local.hit} x={x(bin.from)} y={top} width={x(bin.to) - x(bin.from)} height={plotHeight} />
-          {bin.count > 0 ? <path className={local.bar} d={topRoundedBar(left, y(bin.count), width, y(0) - y(bin.count))} /> : null}
-        </g>;
-      })}
-      <line className={local.baseline} x1={CHART.left} x2={width - CHART.right} y1={y(0)} y2={y(0)} />
-      {labels.map((label) => <Marker key={label.kind} {...label} top={top} bottom={y(0)} />)}
+      {geom.xTicks.map((tick) => <text key={tick.tick} className={local.axisLabel} x={tick.pos} y={geom.height - 6} textAnchor={tick.anchor}>{tick.tick}%</text>)}
+      {geom.bars.map((bar, index) => (
+        <g key={bar.bin.from} data-bin={`${bar.bin.from}-${bar.bin.to}`} data-count={bar.bin.count} data-active={active === index ? "true" : undefined} onPointerEnter={() => setActive(index)}>
+          <rect className={local.hit} x={bar.hitX} y={geom.top} width={bar.hitWidth} height={geom.plotHeight} />
+          {bar.path ? <path className={local.bar} d={bar.path} /> : null}
+        </g>
+      ))}
+      <line className={local.baseline} x1={CHART.left} x2={width - CHART.right} y1={geom.baselineY} y2={geom.baselineY} />
+      {geom.labels.map((label) => <Marker key={label.kind} {...label} top={geom.top} bottom={geom.baselineY} />)}
     </svg>
     </div>
     <ul className={local.legend} aria-label="Legenda">
@@ -171,7 +215,7 @@ function Histogram({ rows, summary }: { rows: readonly PresenceRow[]; summary: P
     </ul>
     <BinTable bins={bins} />
   </figure>;
-}
+});
 
 type MarkerLabel = { kind: "mean" | "median"; x: number; text: string; anchor: "start" | "end"; row: number; };
 
@@ -201,7 +245,7 @@ function Marker({ kind, x, top, bottom, text, anchor, row }: MarkerLabel & { top
   </g>;
 }
 
-function BinTable({ bins }: { bins: readonly PresenceBin[]; }) {
+const BinTable = memo(function BinTable({ bins }: { bins: readonly PresenceBin[]; }) {
   return <details className={styles.disclosure}>
     <summary>Tabella dei dati</summary>
     <table className={local.table}>
@@ -210,22 +254,25 @@ function BinTable({ bins }: { bins: readonly PresenceBin[]; }) {
       <tbody>{bins.map((bin) => <tr key={bin.from}><th scope="row">da {bin.from} a {bin.to}%</th><td>{bin.count}</td></tr>)}</tbody>
     </table>
   </details>;
-}
+});
 
 type GroupSummary = { id: string | null; shortLabel: string; label: string; summary: PresenceSummary; values: number[]; };
 
-function GroupDistributions({ rows, family, onFamily }: { rows: readonly PresenceRow[]; family: string | null; onFamily: (family: string | null) => void; }) {
+const GroupDistributions = memo(function GroupDistributions({ rows, family, onFamily }: { rows: readonly PresenceRow[]; family: string | null; onFamily: (family: string | null) => void; }) {
   const groups = useMemo(() => {
     const byKey = new Map<string, { group: PresenceRow["group"]; values: number[]; }>();
     for (const row of rows) {
       const key = row.group.id ?? `label:${row.group.label}`;
-      const entry = byKey.get(key) ?? { group: row.group, values: [] };
+      let entry = byKey.get(key);
+      if (!entry) {
+        entry = { group: row.group, values: [] };
+        byKey.set(key, entry);
+      }
       entry.values.push(row.presence);
-      byKey.set(key, entry);
     }
     return [...byKey.values()]
       .map(({ group, values }): GroupSummary => ({ ...group, values, summary: summarize(values)! }))
-      .sort((a, b) => b.summary.median - a.summary.median || b.summary.count - a.summary.count || a.label.localeCompare(b.label, "it"));
+      .sort((a, b) => b.summary.median - a.summary.median || b.summary.count - a.summary.count || IT_COLLATOR.compare(a.label, b.label));
   }, [rows]);
 
   return <section className={local.block} aria-labelledby="presenze-gruppi">
@@ -266,28 +313,28 @@ function GroupDistributions({ rows, family, onFamily }: { rows: readonly Presenc
       })}
     </ul>
   </section>;
-}
+});
 
 /** HTML rather than a stretched SVG: dots stay round at every width. */
-function GroupStrip({ group }: { group: GroupSummary; }) {
+const GroupStrip = memo(function GroupStrip({ group }: { group: GroupSummary; }) {
   const { summary } = group;
   const at = (value: number) => `${value}%`;
   return <span className={local.strip} aria-hidden="true">
     <span className={local.stripTrack} />
     <span className={local.whisker} style={{ left: at(summary.p10), width: at(summary.p90 - summary.p10) }} />
     <span className={local.box} style={{ left: at(summary.p25), width: at(summary.p75 - summary.p25) }} />
-    {group.values.map((value, index) => <span key={index} className={local.dot} style={{ left: at(value), top: `calc(50% + ${(jitter(index) * 10).toFixed(2)}px)` }} />)}
+    {group.values.map((value, index) => <span key={index} className={local.dot} style={{ left: at(value), top: jitterTop(index) }} />)}
     <span className={local.boxMedian} style={{ left: at(summary.median) }} />
     <span className={local.boxMean} style={{ left: at(summary.mean) }} />
   </span>;
-}
+});
 
-function Tail({ rows, summary, map, selectedId, onSelect }: { rows: readonly PresenceRow[]; summary: PresenceSummary; map: RepublicMap; selectedId: string | null; onSelect: (selection: GraphSelection) => void; }) {
+const Tail = memo(function Tail({ rows, summary, map, selectedId, onSelect }: { rows: readonly PresenceRow[]; summary: PresenceSummary; map: RepublicMap; selectedId: string | null; onSelect: (selection: GraphSelection) => void; }) {
   const tail = useMemo(() => tailRows(rows), [rows]);
   const people = useMemo(() => new Map(map.people.map((person) => [person.id, person])), [map.people]);
   const [expanded, setExpanded] = useState(false);
-  const visible = expanded ? tail : tail.slice(0, TAIL_PREVIEW);
-  const withRole = tail.filter((row) => row.roleLabel).length;
+  const visible = useMemo(() => (expanded ? tail : tail.slice(0, TAIL_PREVIEW)), [expanded, tail]);
+  const withRole = useMemo(() => tail.reduce((acc, row) => acc + (row.roleLabel ? 1 : 0), 0), [tail]);
   return <section className={local.block} aria-labelledby="presenze-coda">
     <div className={styles.sectionHeading}>
       <h3 id="presenze-coda" className={local.blockTitle}>La coda: chi vota meno</h3>
@@ -328,9 +375,9 @@ function Tail({ rows, summary, map, selectedId, onSelect }: { rows: readonly Pre
       {expanded ? "Mostra meno" : `Mostra tutti i ${tail.length}`}
     </button> : null}
   </section>;
-}
+});
 
-function Method({ data }: { data: PresenceDistribution; }) {
+const Method = memo(function Method({ data }: { data: PresenceDistribution; }) {
   return <details className={styles.disclosure} data-presence-method="">
     <summary>Come si contano presenze, assenze e missioni</summary>
     <ul className={styles.bulletList}>
@@ -346,7 +393,7 @@ function Method({ data }: { data: PresenceDistribution; }) {
     </p>
     <SourceLink href={data.sourceUrl}>{data.sourceLabel}</SourceLink>
   </details>;
-}
+});
 
 /** Deterministic vertical offset in [-1, 1]: same picture on server and client. */
 function jitter(index: number): number {

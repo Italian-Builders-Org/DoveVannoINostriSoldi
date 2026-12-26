@@ -4,10 +4,10 @@
   "period": {
     "total": {
       "from": "2022-01",
-      "to": "2026-08"
+      "to": "2026-11"
     },
-    "comparison": "2026-07",
-    "divisions": "2026-07",
+    "comparison": "2026-11",
+    "divisions": "2026-11",
     "weightYears": [
       2025,
       2026
@@ -19,46 +19,46 @@
     "weightsLandingUrl": "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_iw/default/table?lang=en",
     "informationUrl": "https://ec.europa.eu/eurostat/web/hicp/information-data",
     "licenseId": "CC-BY-4.0",
-    "licenseNote": "Eurostat copyright notice: dati Eurostat riutilizzabili sotto Creative Commons Attribution 4.0 International con attribuzione e indicazione delle modifiche; verifica del 2026-09-10.",
+    "licenseNote": "Eurostat copyright notice: dati Eurostat riutilizzabili sotto Creative Commons Attribution 4.0 International con attribuzione e indicazione delle modifiche; verifica del 2026-12-19.",
     "termsUrl": "https://ec.europa.eu/eurostat/web/main/help/copyright-notice",
     "assets": {
       "italy-total": {
         "filename": "prc_hicp_minr-italy-total.json",
         "datasetCode": "prc_hicp_minr",
-        "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?format=JSON&lang=EN&freq=M&unit=I25&unit=RCH_A&unit=RCH_M&coicop18=TOTAL&geo=IT&sinceTimePeriod=2022-01&untilTimePeriod=2026-08",
-        "bytes": 8053,
-        "sha256": "67777fbd6e31e3208b1264f69334bb4e40d530e768314c43bcc5253d796bfda1",
-        "sourceUpdated": "2026-09-01T23:00:00+0200",
+        "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?format=JSON&lang=EN&freq=M&unit=I25&unit=RCH_A&unit=RCH_M&coicop18=TOTAL&geo=IT&sinceTimePeriod=2022-01&untilTimePeriod=2026-11",
+        "bytes": 8172,
+        "sha256": "60f87cee059104523bc96c724490de7d63c6727678f54e6f9a0599a30cc69290",
+        "sourceUpdated": "2026-12-17T11:00:00+0100",
         "structure": {
           "id": "PRC_HICP_MINR",
           "agencyId": "ESTAT",
-          "version": "23.0"
+          "version": "28.0"
         }
       },
       "comparison": {
         "filename": "prc_hicp_minr-comparison.json",
         "datasetCode": "prc_hicp_minr",
-        "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?format=JSON&lang=EN&freq=M&unit=RCH_A&coicop18=TOTAL&geo=IT&geo=EU27_2020&geo=EA21&sinceTimePeriod=2026-07&untilTimePeriod=2026-07",
+        "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?format=JSON&lang=EN&freq=M&unit=RCH_A&coicop18=TOTAL&geo=IT&geo=EU27_2020&geo=EA21&sinceTimePeriod=2026-11&untilTimePeriod=2026-11",
         "bytes": 4583,
-        "sha256": "978158c7dddf79397ee599afa54421ca2f213b678d2d08bac4749dd91488c338",
-        "sourceUpdated": "2026-09-01T23:00:00+0200",
+        "sha256": "b1890821c861caa31740867995cf28a0e114625a40060db8a4cef5390b75b44d",
+        "sourceUpdated": "2026-12-17T11:00:00+0100",
         "structure": {
           "id": "PRC_HICP_MINR",
           "agencyId": "ESTAT",
-          "version": "23.0"
+          "version": "28.0"
         }
       },
       "divisions": {
         "filename": "prc_hicp_minr-divisions.json",
         "datasetCode": "prc_hicp_minr",
-        "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?format=JSON&lang=EN&freq=M&unit=RCH_A&coicop18=CP01&coicop18=CP02&coicop18=CP03&coicop18=CP04&coicop18=CP05&coicop18=CP06&coicop18=CP07&coicop18=CP08&coicop18=CP09&coicop18=CP10&coicop18=CP11&coicop18=CP12&coicop18=CP13&geo=IT&sinceTimePeriod=2026-07&untilTimePeriod=2026-07",
-        "bytes": 5203,
-        "sha256": "82161cb342ee49669f336ad8b9f3e88ddba863bbd6b653b4f70b2e71f7653a57",
-        "sourceUpdated": "2026-09-01T23:00:00+0200",
+        "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?format=JSON&lang=EN&freq=M&unit=RCH_A&coicop18=CP01&coicop18=CP02&coicop18=CP03&coicop18=CP04&coicop18=CP05&coicop18=CP06&coicop18=CP07&coicop18=CP08&coicop18=CP09&coicop18=CP10&coicop18=CP11&coicop18=CP12&coicop18=CP13&geo=IT&sinceTimePeriod=2026-11&untilTimePeriod=2026-11",
+        "bytes": 5204,
+        "sha256": "30fc099240e64fa3a19b2b46ffa6ad8463caf597879ef4b981c241afe5e571b7",
+        "sourceUpdated": "2026-12-17T11:00:00+0100",
         "structure": {
           "id": "PRC_HICP_MINR",
           "agencyId": "ESTAT",
-          "version": "23.0"
+          "version": "28.0"
         }
       },
       "weights": {
@@ -66,8 +66,8 @@
         "datasetCode": "prc_hicp_iw",
         "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_iw?format=JSON&lang=EN&freq=A&coicop18=CP01&coicop18=CP02&coicop18=CP03&coicop18=CP04&coicop18=CP05&coicop18=CP06&coicop18=CP07&coicop18=CP08&coicop18=CP09&coicop18=CP10&coicop18=CP11&coicop18=CP12&coicop18=CP13&statinfo=IW&geo=IT&sinceTimePeriod=2025&untilTimePeriod=2026",
         "bytes": 4735,
-        "sha256": "a09acb851410a20c875fce1a504c8e9beb98c9380cdcaa31fe7a7db103d182af",
-        "sourceUpdated": "2026-09-01T11:00:00+0200",
+        "sha256": "554ee455f092ff0fc1822457376f0cb1cbb34ffe2ef6b9e894b1a458196e5d09",
+        "sourceUpdated": "2026-10-16T23:00:00+0200",
         "structure": {
           "id": "PRC_HICP_IW",
           "agencyId": "ESTAT",
@@ -76,9 +76,9 @@
       }
     },
     "acquisition": {
-      "acquiredAt": "2026-09-10",
-      "checkedAt": "2026-09-10",
-      "note": "Risposte JSON-stat 2.0 acquisite dagli endpoint ufficiali. Agosto 2026 è disponibile per il totale Italia ma non ancora per tutte le divisioni né per UE27; il confronto e la scomposizione usano quindi luglio 2026, ultimo mese comune completo."
+      "acquiredAt": "2026-12-19",
+      "checkedAt": "2026-12-19",
+      "note": "Risposte JSON-stat 2.0 acquisite dagli endpoint ufficiali. Novembre 2026 è disponibile per il totale Italia, per UE27, per l'area euro e per tutte le divisioni: confronto e scomposizione usano lo stesso mese del totale."
     }
   },
   "expected": {
@@ -149,12 +149,15 @@
         "2026-05",
         "2026-06",
         "2026-07",
-        "2026-08"
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11"
       ],
-      "cells": 168
+      "cells": 177
     },
     "comparison": {
-      "period": "2026-07",
+      "period": "2026-11",
       "unit": "RCH_A",
       "coicop18": "TOTAL",
       "geographies": [
@@ -177,7 +180,7 @@
       "cells": 3
     },
     "divisions": {
-      "period": "2026-07",
+      "period": "2026-11",
       "unit": "RCH_A",
       "geo": "IT",
       "items": [
@@ -303,15 +306,15 @@
     }
   },
   "coverage": {
-    "observedAt": "2026-09-10",
-    "note": "Serie mensile Italia 2022-01/2026-08 per indice 2025=100, variazione a/a e m/m; confronto IT/UE27/area euro e 13 divisioni ECOICOP v2 a 2026-07; pesi italiani 2025-2026."
+    "observedAt": "2026-12-19",
+    "note": "Serie mensile Italia 2022-01/2026-11 per indice 2025=100, variazione a/a e m/m; confronto IT/UE27/area euro e 13 divisioni ECOICOP v2 a 2026-11; pesi italiani 2025-2026."
   },
   "integrity": {
     "dataArtifact": {
       "path": "src/data/generated/eurostat-hicp-2022-2026.data.json",
-      "bytes": 10713,
-      "sha256": "07d62290f25cfe209fa62a9706ddb451943dbafcf7edc4089ea12f86a28402ba"
+      "bytes": 10886,
+      "sha256": "e6ce76b6171ba841aa118363eeb2766a6a5516a38335656813aa0b881f11d89f"
     },
-    "lockSha256": "d796f8dff58ca62eba3749af271240e385b1dbe2f2de89d8848f7192437678f5"
+    "lockSha256": "68d11b9575ea03c2e4441263e097941151b4aefceb29f6294b9fe780e78a126f"
   }
 }

@@ -20,15 +20,6 @@
   background: var(--color-raised);
 }
 
-.selector button {
-  min-height: 44px;
-  padding-inline: var(--space-5);
-  border: 1px solid var(--color-accent-700);
-  color: var(--color-raised);
-  background: var(--color-accent-700);
-  font-weight: 600;
-}
-
 .sectionHeader {
   display: flex;
   align-items: start;

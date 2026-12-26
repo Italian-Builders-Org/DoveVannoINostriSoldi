@@ -1,11 +1,13 @@
 /**
  * Spesa della PA in licenze software (#886): contratto di confine e vista.
  *
- * Tre misure ufficiali che rispondono a domande diverse e non si sommano mai:
+ * Misure ufficiali che rispondono a domande diverse e non si sommano mai:
  * ordinato sulle convenzioni e sul MePA Consip (per anno), importi aggiudicati
- * delle procedure ANAC con CPV 48 (coorte 2025, comprende anche ordini Consip)
- * e pagamenti di cassa SIOPE delle ASL sul codice 5205. La vista non calcola
- * risparmi: nessuna fonte pubblica il costo di un'alternativa equivalente.
+ * delle procedure ANAC con CPV 48 (coorte 2025, comprende anche ordini Consip),
+ * pagamenti di cassa SIOPE delle ASL sul codice 5205, ordinato sugli accordi
+ * quadro Consip Public Cloud e contratti 2025 che nominano un prodotto di
+ * intelligenza artificiale (#1012). La vista non calcola risparmi: nessuna
+ * fonte pubblica il costo di un'alternativa equivalente.
  *
  * Validazione scritta a mano, come per gli emendamenti: niente Zod nel
  * percorso del typecheck.
@@ -39,6 +41,44 @@ export type AnacAward = {
   cents: number;
   awardedAt: string | null;
 };
+export type CloudYear = {
+  year: number;
+  cents: number;
+  orders: number;
+  byService: { service: string; cents: number; orders: number }[];
+  /** vendor null: il lotto Consip non nomina il fornitore (prima edizione, lotti per area). */
+  byVendor: { vendor: string | null; cents: number; orders: number }[];
+};
+export const IA_STATUSES = ["annullato", "senza-esito", "senza-importo", "importi-diversi"] as const;
+export type IaStatus = (typeof IA_STATUSES)[number];
+export type IaContract = {
+  cig: string;
+  buyer: string;
+  group: string;
+  product: string;
+  object: string;
+  cents: number;
+  /** aggiudicato: importo di aggiudicazione ANAC; base: importo a base del lotto, quando ANAC non pubblica l'aggiudicazione. */
+  amountKind: "aggiudicato" | "base";
+  procedure: string;
+  published: string;
+};
+export type IaFramework = { cig: string; buyer: string; object: string; cents: number; procedure: string; published: string; note: string };
+export type IaSection = {
+  cohort: string;
+  products: { id: string; label: string }[];
+  buyerGroups: { id: string; label: string }[];
+  classes: Record<string, string>;
+  candidates: number;
+  byClass: { class: string; cigs: number }[];
+  counted: { cents: number; cigs: number; buyers: number; awardedCigs: number; baseCigs: number };
+  notCounted: { status: IaStatus; cigs: number }[];
+  byProduct: { product: string; cents: number; cigs: number }[];
+  byBuyerGroup: { group: string; cents: number; cigs: number }[];
+  contracts: IaContract[];
+  frameworks: IaFramework[];
+  classificationPath: string;
+};
 export type LicenzeSnapshot = {
   partialYear: number;
   /** Last-Modified of the Consip file of the partial year: orders are counted up to that update. */
@@ -48,12 +88,15 @@ export type LicenzeSnapshot = {
     anac: { owner: string; landingUrl: string; license: string; licenseUrl: string; cohort: string };
     siope: { owner: string; landingUrl: string; license: string };
     ipa: { url: string; acquiredAt: string; license: string };
+    ipaCategories: { datasetUrl: string; acquiredAt: string; license: string };
   };
   consip: {
     families: { id: string; label: string }[];
     conventions: ConventionYear[];
     mepa: MepaYear[];
     mepaCategories: string[];
+    cloudServices: { id: string; label: string }[];
+    cloud: CloudYear[];
   };
   anac: {
     cohort: string;
@@ -72,6 +115,7 @@ export type LicenzeSnapshot = {
     entityType: string;
     byYear: { year: number; cents: number; entities: number; monthsObserved: number }[];
   };
+  ia: IaSection;
 };
 
 function fail(message: string): never {
@@ -119,19 +163,189 @@ function httpsUrl(value: unknown, path: string): string {
   return url;
 }
 
+const CIG_PATTERN = /^[A-Z0-9]{10}$/u;
+
+function cig(value: unknown, path: string): string {
+  const code = text(value, path);
+  // Il CIG finisce in un link di verifica: solo il formato ANAC a 10 caratteri.
+  if (!CIG_PATTERN.test(code)) fail(`${path}: CIG non valido`);
+  return code;
+}
+
+function isoDate(value: unknown, path: string): string {
+  const date = text(value, path);
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(date)) fail(`${path}: data non valida`);
+  return date;
+}
+
+function labels(value: unknown, path: string): { id: string; label: string }[] {
+  const rows = list(value, path).map((entry, index) => {
+    const row = record(entry, `${path}[${index}]`);
+    return { id: text(row.id, `${path}[${index}].id`), label: text(row.label, `${path}[${index}].label`) };
+  });
+  if (new Set(rows.map((row) => row.id)).size !== rows.length) fail(`${path}: identificativi ripetuti`);
+  return rows;
+}
+
+function member(value: unknown, known: Set<string>, path: string, what: string): string {
+  const id = text(value, path);
+  if (!known.has(id)) fail(`${path}: ${what} sconosciuto ${JSON.stringify(id)}`);
+  return id;
+}
+
+function assertCloud(consip: Record<string, unknown>): { cloudServices: { id: string; label: string }[]; cloud: CloudYear[] } {
+  const cloudServices = labels(consip.cloudServices, "consip.cloudServices");
+  const known = new Set(cloudServices.map((service) => service.id));
+  const cloud = list(consip.cloud, "consip.cloud").map((item, index): CloudYear => {
+    const path = `consip.cloud[${index}]`;
+    const row = record(item, path);
+    const total = cents(row.cents, `${path}.cents`);
+    const byService = list(row.byService, `${path}.byService`).map((entry, position) => {
+      const service = record(entry, `${path}.byService[${position}]`);
+      return {
+        service: member(service.service, known, `${path}.byService[${position}].service`, "servizio"),
+        cents: cents(service.cents, `${path}.byService[${position}].cents`),
+        orders: count(service.orders, `${path}.byService[${position}].orders`),
+      };
+    });
+    const byVendor = list(row.byVendor, `${path}.byVendor`).map((entry, position) => {
+      const vendor = record(entry, `${path}.byVendor[${position}]`);
+      return {
+        vendor: optionalText(vendor.vendor, `${path}.byVendor[${position}].vendor`),
+        cents: cents(vendor.cents, `${path}.byVendor[${position}].cents`),
+        orders: count(vendor.orders, `${path}.byVendor[${position}].orders`),
+      };
+    });
+    sumEquals(total, byService.map((entry) => entry.cents), `${path}.byService (somma)`);
+    sumEquals(total, byVendor.map((entry) => entry.cents), `${path}.byVendor (somma)`);
+    const orders = count(row.orders, `${path}.orders`);
+    sumEquals(orders, byService.map((entry) => entry.orders), `${path}.byService ordini (somma)`);
+    return { year: yearValue(row.year, `${path}.year`), cents: total, orders, byService, byVendor };
+  });
+  return { cloudServices, cloud };
+}
+
+function assertIa(value: unknown): IaSection {
+  const ia = record(value, "ia");
+  const products = labels(ia.products, "ia.products");
+  const buyerGroups = labels(ia.buyerGroups, "ia.buyerGroups");
+  const productIds = new Set(products.map((row) => row.id));
+  const groupIds = new Set(buyerGroups.map((row) => row.id));
+  const classesRecord = record(ia.classes, "ia.classes");
+  const classes: Record<string, string> = {};
+  for (const [key, label] of Object.entries(classesRecord)) classes[key] = text(label, `ia.classes.${key}`);
+  if (!("ia" in classes) || !("accordo-quadro" in classes)) fail("ia.classes: classi obbligatorie assenti");
+  const classIds = new Set(Object.keys(classes));
+  const candidates = count(ia.candidates, "ia.candidates");
+  const byClass = list(ia.byClass, "ia.byClass").map((entry, index) => {
+    const row = record(entry, `ia.byClass[${index}]`);
+    return { class: member(row.class, classIds, `ia.byClass[${index}].class`, "classe"), cigs: count(row.cigs, `ia.byClass[${index}].cigs`) };
+  });
+  sumEquals(candidates, byClass.map((row) => row.cigs), "ia.byClass (somma dei candidati)");
+  const countedRow = record(ia.counted, "ia.counted");
+  const counted = {
+    cents: cents(countedRow.cents, "ia.counted.cents"),
+    cigs: count(countedRow.cigs, "ia.counted.cigs"),
+    buyers: count(countedRow.buyers, "ia.counted.buyers"),
+    awardedCigs: count(countedRow.awardedCigs, "ia.counted.awardedCigs"),
+    baseCigs: count(countedRow.baseCigs, "ia.counted.baseCigs"),
+  };
+  const statuses = new Set<string>(IA_STATUSES);
+  const notCounted = list(ia.notCounted, "ia.notCounted").map((entry, index) => {
+    const row = record(entry, `ia.notCounted[${index}]`);
+    return {
+      status: member(row.status, statuses, `ia.notCounted[${index}].status`, "stato") as IaStatus,
+      cigs: count(row.cigs, `ia.notCounted[${index}].cigs`),
+    };
+  });
+  const iaClass = byClass.find((row) => row.class === "ia")?.cigs ?? 0;
+  sumEquals(iaClass, [counted.cigs, ...notCounted.map((row) => row.cigs)], "ia: contratti solo IA tra conteggiati e non conteggiati");
+  const contracts = list(ia.contracts, "ia.contracts").map((entry, index): IaContract => {
+    const path = `ia.contracts[${index}]`;
+    const row = record(entry, path);
+    const amountKind = row.amountKind;
+    if (amountKind !== "aggiudicato" && amountKind !== "base") fail(`${path}.amountKind`);
+    const amount = cents(row.cents, `${path}.cents`);
+    if (amount === 0) fail(`${path}: importo zero conteggiato`);
+    return {
+      cig: cig(row.cig, `${path}.cig`),
+      buyer: text(row.buyer, `${path}.buyer`),
+      group: member(row.group, groupIds, `${path}.group`, "gruppo"),
+      product: member(row.product, productIds, `${path}.product`, "prodotto"),
+      object: text(row.object, `${path}.object`),
+      cents: amount,
+      amountKind,
+      procedure: text(row.procedure, `${path}.procedure`),
+      published: isoDate(row.published, `${path}.published`),
+    };
+  });
+  if (new Set(contracts.map((row) => row.cig)).size !== contracts.length) fail("ia.contracts: CIG ripetuti");
+  if (contracts.length !== counted.cigs) fail("ia.counted.cigs diverso dai contratti");
+  sumEquals(counted.cents, contracts.map((row) => row.cents), "ia.counted (somma dei contratti)");
+  if (counted.awardedCigs !== contracts.filter((row) => row.amountKind === "aggiudicato").length) fail("ia.counted.awardedCigs");
+  if (counted.baseCigs !== contracts.filter((row) => row.amountKind === "base").length) fail("ia.counted.baseCigs");
+  const grouped = (key: "byProduct" | "byBuyerGroup", field: "product" | "group", known: Set<string>, what: string) => {
+    const rows = list(ia[key], `ia.${key}`).map((entry, index) => {
+      const row = record(entry, `ia.${key}[${index}]`);
+      return {
+        [field]: member(row[field], known, `ia.${key}[${index}].${field}`, what),
+        cents: cents(row.cents, `ia.${key}[${index}].cents`),
+        cigs: count(row.cigs, `ia.${key}[${index}].cigs`),
+      } as { cents: number; cigs: number } & Record<typeof field, string>;
+    });
+    sumEquals(counted.cents, rows.map((row) => row.cents), `ia.${key} (somma)`);
+    sumEquals(counted.cigs, rows.map((row) => row.cigs), `ia.${key} contratti (somma)`);
+    return rows;
+  };
+  const byProduct = grouped("byProduct", "product", productIds, "prodotto") as IaSection["byProduct"];
+  const byBuyerGroup = grouped("byBuyerGroup", "group", groupIds, "gruppo") as IaSection["byBuyerGroup"];
+  const frameworks = list(ia.frameworks, "ia.frameworks").map((entry, index): IaFramework => {
+    const path = `ia.frameworks[${index}]`;
+    const row = record(entry, path);
+    return {
+      cig: cig(row.cig, `${path}.cig`),
+      buyer: text(row.buyer, `${path}.buyer`),
+      object: text(row.object, `${path}.object`),
+      cents: cents(row.cents, `${path}.cents`),
+      procedure: text(row.procedure, `${path}.procedure`),
+      published: isoDate(row.published, `${path}.published`),
+      note: text(row.note, `${path}.note`),
+    };
+  });
+  const artefacts = record(ia.artefacts, "ia.artefacts");
+  const classificationPath = text(artefacts.classificationPath, "ia.artefacts.classificationPath");
+  if (!/^scripts\/etl\/specs\/[a-z0-9.-]+\.json$/u.test(classificationPath)) fail("ia.artefacts.classificationPath");
+  return {
+    cohort: text(ia.cohort, "ia.cohort"),
+    products,
+    buyerGroups,
+    classes,
+    candidates,
+    byClass,
+    counted,
+    notCounted,
+    byProduct,
+    byBuyerGroup,
+    contracts,
+    frameworks,
+    classificationPath,
+  };
+}
+
 function sumEquals(total: number, parts: number[], path: string): void {
   if (parts.reduce((sum, part) => sum + part, 0) !== total) fail(`${path}: il totale non è la somma delle righe`);
 }
 
 export function assertLicenzeSnapshot(value: unknown): LicenzeSnapshot {
   const root = record(value, "snapshot");
-  if (root.schemaVersion !== 1) fail("schemaVersion 1 atteso");
+  if (root.schemaVersion !== 2) fail("schemaVersion 2 atteso");
   if (root.datasetId !== "pa-licenze-software") fail("datasetId inatteso");
   const sources = record(root.sources, "sources");
   const consipSource = record(sources.consip, "sources.consip");
   const anacSource = record(sources.anac, "sources.anac");
   const siopeSource = record(sources.siope, "sources.siope");
   const ipaSource = record(sources.ipa, "sources.ipa");
+  const ipaCategoriesSource = record(sources.ipaCategories, "sources.ipaCategories");
   const consip = record(root.consip, "consip");
   const conventions = list(consip.conventions, "consip.conventions").map((item, index): ConventionYear => {
     const path = `consip.conventions[${index}]`;
@@ -228,13 +442,10 @@ export function assertLicenzeSnapshot(value: unknown): LicenzeSnapshot {
   const largestAwards = list(anac.largestAwards, "anac.largestAwards").map((entry, index): AnacAward => {
     const path = `anac.largestAwards[${index}]`;
     const row = record(entry, path);
-    const cig = text(row.cig, `${path}.cig`);
-    // Il CIG finisce in un link di verifica: solo il formato ANAC a 10 caratteri.
-    if (!/^[A-Z0-9]{10}$/u.test(cig)) fail(`${path}: CIG non valido`);
     const awardedAt = optionalText(row.awardedAt, `${path}.awardedAt`);
     if (awardedAt !== null && !/^\d{4}-\d{2}-\d{2}$/u.test(awardedAt)) fail(`${path}.awardedAt`);
     return {
-      cig,
+      cig: cig(row.cig, `${path}.cig`),
       codiceIpa: text(row.codiceIpa, `${path}.codiceIpa`),
       entity: optionalText(row.entity, `${path}.entity`),
       vendor: optionalText(row.vendor, `${path}.vendor`),
@@ -288,6 +499,11 @@ export function assertLicenzeSnapshot(value: unknown): LicenzeSnapshot {
         acquiredAt: text(ipaSource.acquiredAt, "sources.ipa.acquiredAt"),
         license: text(ipaSource.license, "sources.ipa.license"),
       },
+      ipaCategories: {
+        datasetUrl: httpsUrl(ipaCategoriesSource.datasetUrl, "sources.ipaCategories.datasetUrl"),
+        acquiredAt: isoDate(ipaCategoriesSource.acquiredAt, "sources.ipaCategories.acquiredAt"),
+        license: text(ipaCategoriesSource.license, "sources.ipaCategories.license"),
+      },
     },
     consip: {
       families: list(consip.families, "consip.families").map((entry, index) => {
@@ -297,6 +513,7 @@ export function assertLicenzeSnapshot(value: unknown): LicenzeSnapshot {
       conventions,
       mepa,
       mepaCategories: list(consip.mepaCategories, "consip.mepaCategories").map((entry, index) => text(entry, `consip.mepaCategories[${index}]`)),
+      ...assertCloud(consip),
     },
     anac: {
       cohort: text(anac.cohort, "anac.cohort"),
@@ -315,6 +532,7 @@ export function assertLicenzeSnapshot(value: unknown): LicenzeSnapshot {
       entityType: text(siope.entityType, "siope.entityType"),
       byYear: siopeYears,
     },
+    ia: assertIa(root.ia),
   };
 }
 
@@ -331,7 +549,24 @@ export type LicenzeView = {
   conventionYears: ConventionYear[];
   mepaYears: MepaYear[];
   anacAttributedShare: number;
+  cloudYears: (CloudYear & { namedShare: number })[];
+  cloudServiceLabel: (id: string) => string;
+  ia: IaSection & {
+    productLabel: (id: string) => string;
+    groupLabel: (id: string) => string;
+    /** CIG candidati classificati fuori dal perimetro "solo IA" (misti, corsi, tetti, falsi positivi). */
+    otherClassCigs: number;
+  };
 };
+
+function labelOf(rows: { id: string; label: string }[], what: string): (id: string) => string {
+  const map = new Map(rows.map((row) => [row.id, row.label]));
+  return (id) => {
+    const label = map.get(id);
+    if (label === undefined) throw new Error(`Snapshot licenze software: ${what} senza etichetta ${id}`);
+    return label;
+  };
+}
 
 /**
  * L'anno di riferimento è l'ultimo anno completo: l'anno in corso è parziale
@@ -355,6 +590,19 @@ export function buildLicenzeView(snapshot: LicenzeSnapshot): LicenzeView {
     conventionYears: [...snapshot.consip.conventions].sort((a, b) => a.year - b.year),
     mepaYears: [...snapshot.consip.mepa].sort((a, b) => a.year - b.year),
     anacAttributedShare: snapshot.anac.cents > 0 ? snapshot.anac.attributedCents / snapshot.anac.cents : 0,
+    cloudYears: [...snapshot.consip.cloud]
+      .sort((a, b) => a.year - b.year)
+      .map((year) => ({
+        ...year,
+        namedShare: year.cents > 0 ? year.byVendor.filter((row) => row.vendor !== null).reduce((sum, row) => sum + row.cents, 0) / year.cents : 0,
+      })),
+    cloudServiceLabel: labelOf(snapshot.consip.cloudServices, "servizio cloud"),
+    ia: {
+      ...snapshot.ia,
+      productLabel: labelOf(snapshot.ia.products, "prodotto IA"),
+      groupLabel: labelOf(snapshot.ia.buyerGroups, "gruppo di acquirenti"),
+      otherClassCigs: snapshot.ia.candidates - (snapshot.ia.byClass.find((row) => row.class === "ia")?.cigs ?? 0),
+    },
   };
 }
 

@@ -1,23 +1,26 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import { REGION_NAME_BY_ISTAT_CODE } from "@/lib/italy-regions";
 import { cigUrl, luminarie as data, rankingOf, type LuminarieContract, type RankedComune } from "@/lib/luminarie-natale";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
+import rankingStyles from "../ranking.module.css";
 import styles from "./luminarie.module.css";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const PATH = "/spese/luminarie-natale";
 const title = "Luminarie di Natale 2025: quali Comuni spendono di più per abitante";
 const description =
   "Gli affidamenti dei Comuni per luminarie e addobbi del Natale 2025 registrati in ANAC, divisi per abitante. Classifica dei Comuni sopra e sotto i 5.000 abitanti, ogni importo con il suo CIG.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/luminarie-natale",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
+});
 
 const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" });
 const euro2 = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" });
@@ -80,30 +83,39 @@ function Contracts({ contracts }: { contracts: LuminarieContract[] }) {
 function RankTable({ rows, label }: { rows: RankedComune[]; label: string }) {
   return (
     <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-label={label} tabIndex={0}>
-      <table className={`${styles.table} ${styles.rankTable}`}>
+      <table role="table" className={`${styles.table} ${styles.rankTable} table-stack ${rankingStyles.ranking}`}>
         <caption>{label}</caption>
-        <thead>
-          <tr>
-            <th scope="col" className={styles.rank}>#</th>
-            <th scope="col">Comune</th>
-            <th scope="col" className={styles.num}>Abitanti</th>
-            <th scope="col" className={styles.num}>Spesa</th>
-            <th scope="col" className={styles.num}>Per abitante</th>
-            <th scope="col">Atti ANAC</th>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col" className={styles.rank}>#</th>
+            <th role="columnheader" scope="col">Comune</th>
+            <th role="columnheader" scope="col" className={styles.num}>Abitanti</th>
+            <th role="columnheader" scope="col" className={styles.num}>Spesa</th>
+            <th role="columnheader" scope="col" className={styles.num}>Per abitante</th>
+            <th role="columnheader" scope="col">Atti ANAC</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {rows.map((c) => (
-            <tr key={c.istat} data-istat={c.istat}>
-              <td className={styles.rank}>{c.rank}</td>
-              <th scope="row">
+            <tr role="row" key={c.istat} data-istat={c.istat}>
+              <td role="cell" className={styles.rank}>{c.rank}</td>
+              <th role="rowheader" scope="row">
                 {c.name}
                 <small>{region(c.regionCode)}</small>
               </th>
-              <td className={styles.num}>{integer.format(c.population)}</td>
-              <td className={styles.num}>{euros(c.totalCents)}</td>
-              <td className={styles.num}><strong>{perHead(c.perCapitaCents)}</strong></td>
-              <td><Contracts contracts={c.contracts} /></td>
+              <td role="cell" className={styles.num}>
+                <span className="cell-label" aria-hidden="true">Abitanti</span>
+                {integer.format(c.population)}
+              </td>
+              <td role="cell" className={styles.num}>
+                <span className="cell-label" aria-hidden="true">Spesa</span>
+                {euros(c.totalCents)}
+              </td>
+              <td role="cell" className={styles.num}>
+                <span className="cell-label" aria-hidden="true">Per abitante</span>
+                <strong>{perHead(c.perCapitaCents)}</strong>
+              </td>
+              <td role="cell"><Contracts contracts={c.contracts} /></td>
             </tr>
           ))}
         </tbody>
@@ -451,6 +463,7 @@ export default function LuminarieNatalePage() {
             <li><strong>Solo il Natale 2025.</strong> Escludiamo i contratti su più stagioni e quelli per il Natale 2024. Un affidamento senza anno è attribuito a questa stagione solo se pubblicato da luglio 2025 in poi.</li>
             <li><strong>Solo i Comuni.</strong> Contano gli affidamenti in cui la stazione appaltante, o l&apos;ente che ha delegato la gara, è il Comune. Restano fuori le società partecipate e le pro loco.</li>
             <li><strong>Per abitante.</strong> La spesa è divisa per la popolazione residente ISTAT al 2024. La soglia tra le due classifiche è {integer.format(data.minPopulation)} abitanti.</li>
+            <li><strong>Capodanno.</strong> Gli affidamenti per concerti e feste di fine anno sono in uno <Link href="/spese/capodanno-piazza">studio a parte</Link>, che esclude i contratti già contati qui.</li>
             <li><strong>Cosa manca.</strong> Le spese senza CIG o pagate con altri strumenti, quelle sostenute da sponsor o società comunali e gli affidamenti per questo Natale registrati nel 2026.{" "}
               {data.comuniWithoutTaxCode.length ? `Non abbiamo potuto abbinare ${data.comuniWithoutTaxCode.join(", ")}, che nel file ISTAT non hanno codice fiscale.` : null}</li>
           </ul>
@@ -471,6 +484,7 @@ export default function LuminarieNatalePage() {
           <li><a href="https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/blob/main/scripts/etl/specs/luminarie-natale-2025.overrides.json" target="_blank" rel="noreferrer">Eccezioni manuali</a> · ogni CIG incluso, escluso o sospeso a mano, con il motivo</li>
         </ul>
       </section>
+      <StudyNewsletterCta />
     </main>
   );
 }

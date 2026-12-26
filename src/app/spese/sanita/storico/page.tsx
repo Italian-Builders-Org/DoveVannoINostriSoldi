@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { compactEuro, longDate, percent } from "@/lib/format";
 import {
@@ -13,11 +13,12 @@ import styles from "./storico.module.css";
 export const revalidate = 21_600;
 export const maxDuration = 60;
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/sanita/storico",
   title: "Serie storica della spesa sanitaria",
   description:
     "Conto Economico nazionale del Servizio Sanitario Nazionale dal 2012 al 2024, per costi del personale, servizi e prestazioni di lavoro.",
-};
+});
 
 const metricOrder: SsnCceMetricId[] = [
   "productionCosts",
@@ -45,29 +46,32 @@ function HistoryTable({ history }: { history: SsnNationalHistory }) {
 
   return (
     <>
-      <div className="table-scroll" role="region" aria-label="Conto Economico SSN nazionale, serie storica" tabIndex={0}>
-        <table className="table">
-          <caption>Conto Economico consuntivo nazionale degli enti del SSN, OpenBDAP RGS</caption>
-          <thead>
-            <tr>
-              <th scope="col">Anno</th>
-              {metricOrder.map((metric) => (
-                <th scope="col" className="num" key={metric}>{metricTitle[metric]}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {history.years.map((entry) => (
-              <tr key={entry.year}>
-                <th scope="row">{entry.year}</th>
+      <details className="chart-data">
+        <summary>Tabella completa delle cinque voci di spesa</summary>
+        <div className="table-scroll" role="region" aria-label="Conto Economico SSN nazionale, serie storica" tabIndex={0}>
+          <table className="table">
+            <caption>Conto Economico consuntivo nazionale degli enti del SSN, OpenBDAP RGS</caption>
+            <thead>
+              <tr>
+                <th scope="col">Anno</th>
                 {metricOrder.map((metric) => (
-                  <td className="num" key={metric}>{compactEuro(euro(entry.values[metric]))}</td>
+                  <th scope="col" className="num" key={metric}>{metricTitle[metric]}</th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {history.years.map((entry) => (
+                <tr key={entry.year}>
+                  <th scope="row">{entry.year}</th>
+                  {metricOrder.map((metric) => (
+                    <td className="num" key={metric}>{compactEuro(euro(entry.values[metric]))}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
 
       <p className={styles.summary}>
         Dal {first.year} al {last.year}, il totale dei costi della produzione (voce{" "}

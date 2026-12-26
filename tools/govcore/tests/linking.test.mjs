@@ -1,3 +1,4 @@
+import '../use-repo-root.mjs';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { execFile } from 'node:child_process';

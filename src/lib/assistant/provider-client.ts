@@ -1,5 +1,6 @@
 import { readProviderStream } from "@/lib/assistant/provider-stream";
 import { AI_MAX_OUTPUT_TOKENS, AI_MAX_PROVIDER_RESPONSE_BYTES, AI_MAX_TEXT_CHARS, type AiConnection, type AiMessage } from "@/lib/assistant/byok-contracts";
+import { regoloMaxOutputTokens, type RegoloReasoningEffort } from "@/lib/assistant/regolo-models";
 
 // Fixed destinations only. The public route never accepts an endpoint or request headers.
 const ENDPOINTS = {
@@ -15,6 +16,16 @@ export class AiProviderError extends Error {
     super(code);
     this.code = code;
     this.name = "AiProviderError";
+  }
+}
+
+/** A turn-level failure owned by the application, not by the provider. */
+export class AiTurnError extends Error {
+  readonly code: "timeout" | "interrupted";
+  constructor(code: AiTurnError["code"]) {
+    super(code);
+    this.code = code;
+    this.name = "AiTurnError";
   }
 }
 
@@ -76,32 +87,35 @@ export async function completeProviderText(
   connection: AiConnection,
   system: string,
   messages: readonly AiMessage[],
-  options: { signal: AbortSignal; disableRegoloFallbacks?: boolean; fetcher?: typeof fetch; json?: boolean; toolSchema?: Record<string, unknown>; onDelta?: (text: string) => void; reasoning?: "none" | "medium" },
+  options: { signal: AbortSignal; disableRegoloFallbacks?: boolean; fetcher?: typeof fetch; json?: boolean; toolSchema?: Record<string, unknown>; onDelta?: (text: string) => void; reasoning?: "none" | "medium"; reasoningEffort?: RegoloReasoningEffort },
 ): Promise<string> {
   const { provider, model, apiKey } = connection;
   const inputMessages = providerMessages(provider, messages);
   const headers: Record<string, string> = { "Content-Type": "application/json" };
+  // Regolo counts reasoning tokens inside the completion budget: only profiled models change it.
+  const maxOutput = provider === "regolo" ? regoloMaxOutputTokens(model) : AI_MAX_OUTPUT_TOKENS;
   let body: Record<string, unknown>;
   if (provider === "anthropic") {
     headers["x-api-key"] = apiKey;
     headers["anthropic-version"] = "2023-06-01";
-    body = { model, system, messages: inputMessages, max_tokens: AI_MAX_OUTPUT_TOKENS, stream: false };
+    body = { model, system, messages: inputMessages, max_tokens: maxOutput, stream: false };
   } else {
     headers.Authorization = `Bearer ${apiKey}`;
     if (provider === "openai") {
-      body = { model, instructions: system, input: inputMessages, store: false, max_output_tokens: AI_MAX_OUTPUT_TOKENS, stream: false,
+      body = { model, instructions: system, input: inputMessages, store: false, max_output_tokens: maxOutput, stream: false,
         ...(options.json ? { text: { format: { type: "json_object" } } } : {}),
         ...(model.startsWith("gpt-5") ? { reasoning: { effort: "low" } } : {}),
       };
     } else {
-      body = { model, messages: [{ role: "system", content: system }, ...inputMessages], max_tokens: AI_MAX_OUTPUT_TOKENS, stream: false,
+      body = { model, messages: [{ role: "system", content: system }, ...inputMessages], max_tokens: maxOutput, stream: false,
         ...(provider === "openrouter" ? { provider: { data_collection: "deny", allow_fallbacks: false } } : {}),
         ...(options.json ? { response_format: { type: "json_object" } } : {}),
       };
     }
   }
   if (provider === "regolo" && options.disableRegoloFallbacks) body.disable_fallbacks = true;
-  if (provider === "regolo" && model === "glm5.2") body.reasoning_effort = "none";
+  // Per-model, per-phase reasoning configuration (regolo-models); "default" keeps the provider default.
+  if (provider === "regolo" && options.reasoningEffort && options.reasoningEffort !== "default") body.reasoning_effort = options.reasoningEffort;
   if (options.reasoning && provider === "openrouter" && model === "openai/gpt-5.6-luna") body.reasoning = { effort: options.reasoning, exclude: true };
   if (options.toolSchema) {
     const parameters = { ...options.toolSchema };

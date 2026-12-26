@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { mergePublicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { displayCompanyName, displayEntityName } from "@/lib/entity-display-name";
@@ -40,11 +41,11 @@ function first(value: string | string[] | undefined): string {
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const query = first((await searchParams).q).trim();
-  return {
+  return mergePublicPageMetadata("/enti", {
     title: "Registro degli enti pubblici",
     description: "Cerca enti pubblici nel registro IPA e consulta tipologia, sede e dati disponibili.",
     ...(query ? { robots: { index: false, follow: false } } : {}),
-  };
+  });
 }
 
 // The SIOPE list is grouped by type in <details> rather than filtered with a
@@ -126,10 +127,11 @@ export default async function EntiPage({ searchParams }: PageProps) {
   let centralAdministrations: IpaSearchResult | null = null;
   let upstreamError = false;
 
-  const [statsResult, distributionResult, centralResult] = await Promise.allSettled([
+  const [statsResult, distributionResult, centralResult, searchResult] = await Promise.allSettled([
     getIpaRegistryStats(signal),
     getIpaTypeDistribution(8, { signal }),
     getIpaCentralAdministrations(signal),
+    canSearch ? searchIpaEntities({ query, limit: 30, signal }) : Promise.resolve(null),
   ]);
 
   if (statsResult.status === "fulfilled") {
@@ -154,10 +156,10 @@ export default async function EntiPage({ searchParams }: PageProps) {
   }
 
   if (canSearch) {
-    try {
-      result = await searchIpaEntities({ query, limit: 30, signal });
+    if (searchResult.status === "fulfilled") {
+      result = searchResult.value;
       upstreamError = false;
-    } catch {
+    } else {
       upstreamError = true;
     }
   }
@@ -279,7 +281,7 @@ export default async function EntiPage({ searchParams }: PageProps) {
                   {result.records.map((entity) => (
                     <tr key={entity.codiceIpa}>
                       <th scope="row">
-                        <Link href={`/enti/${encodeURIComponent(entity.codiceIpa)}`}>
+                        <Link prefetch={false} href={`/enti/${encodeURIComponent(entity.codiceIpa)}`}>
                           {displayEntityName(entity.denominazione)}
                         </Link>
                         <small className={styles.code}>IPA <code>{entity.codiceIpa}</code></small>

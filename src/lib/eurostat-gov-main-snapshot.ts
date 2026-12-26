@@ -1,6 +1,7 @@
 import "server-only";
 
-import dataArtifact from "@/data/generated/eurostat-gov-main-1995-2025.data.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import metadataArtifact from "@/data/generated/eurostat-gov-main-1995-2025.meta.json";
 import {
   validateEurostatGovMainBundle,
@@ -10,6 +11,10 @@ import {
   type EurostatGovMainObservation,
 } from "@/lib/data/eurostat-gov-main-contract";
 
+const dataArtifact = readJsonSnapshot(
+  join(process.cwd(), "src/data/generated/eurostat-gov-main-1995-2025.data.json"),
+  2 * 1024 * 1024,
+);
 const validated = validateEurostatGovMainBundle(dataArtifact, metadataArtifact);
 
 export const eurostatGovMainData: EurostatGovMainData = validated.data;

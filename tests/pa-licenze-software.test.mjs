@@ -22,9 +22,35 @@ function year(value, vendors, extra = {}) {
   };
 }
 
+function contract(cig, cents, product, group, amountKind = "aggiudicato") {
+  return { cig, buyer: "UNIVERSITA DI PROVA", group, product, object: "LICENZE CHATGPT TEAM", cents, amountKind, procedure: "AFFIDAMENTO DIRETTO", published: "2025-03-01" };
+}
+
+function aiSection() {
+  return {
+    cohort: "CIG pubblicati nel 2025",
+    products: [{ id: "openai", label: "OpenAI (ChatGPT e API)" }, { id: "copilot", label: "Microsoft Copilot" }, { id: "piu-prodotti", label: "Più prodotti IA nello stesso contratto" }],
+    buyerGroups: [{ id: "universita", label: "Università ed enti di ricerca" }, { id: "fuori-ipa", label: "Stazioni appaltanti non presenti nell'Indice PA" }],
+    classes: { ia: "solo IA", misto: "misto", formazione: "corsi", "accordo-quadro": "tetto", escluso: "falso positivo" },
+    candidates: 6,
+    byClass: [{ class: "ia", cigs: 4 }, { class: "misto", cigs: 1 }, { class: "accordo-quadro", cigs: 1 }],
+    counted: { cents: 900, cigs: 3, buyers: 2, awardedCigs: 2, baseCigs: 1 },
+    notCounted: [{ status: "senza-esito", cigs: 1 }],
+    byProduct: [{ product: "openai", cents: 600, cigs: 2 }, { product: "copilot", cents: 300, cigs: 1 }],
+    byBuyerGroup: [{ group: "universita", cents: 800, cigs: 2 }, { group: "fuori-ipa", cents: 100, cigs: 1 }],
+    contracts: [
+      contract("B000000001", 500, "openai", "universita"),
+      contract("B000000002", 300, "copilot", "universita"),
+      contract("B000000003", 100, "openai", "fuori-ipa", "base"),
+    ],
+    frameworks: [{ cig: "B63A338AAD", buyer: "CRUI", object: "SOLUZIONI OPENAI", cents: 3000000000, procedure: "PROCEDURA NEGOZIATA", published: "2025-03-26", note: "Tetto di spesa." }],
+    artefacts: { classificationSha256: "f".repeat(64), classificationPath: "scripts/etl/specs/pa-software-ia-2025.classification.json", awardsSha256: "f".repeat(64), awardsLastModified: "2026-01-15", cigArchives: [] },
+  };
+}
+
 function snapshot(overrides = {}) {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     datasetId: "pa-licenze-software",
     partialYear: 2026,
     sources: {
@@ -32,6 +58,8 @@ function snapshot(overrides = {}) {
       anac: { owner: "ANAC", landingUrl: "https://dati.anticorruzione.it/opendata", license: "CC-BY-SA-4.0", licenseUrl: "https://x", cohort: "CIG pubblicati nel 2025" },
       siope: { owner: "RGS", landingUrl: "https://www.siope.it/", license: "non dichiarata dalla fonte" },
       ipa: { url: "https://indicepa.gov.it/x", sha256: "a".repeat(64), acquiredAt: "2026-11-26", license: "CC-BY-4.0" },
+      ipaCategories: { datasetUrl: "https://indicepa.gov.it/ipa-dati/dataset/categorie-enti", sha256: "a".repeat(64), acquiredAt: "2026-12-10", license: "CC-BY-4.0" },
+      cigDetailUrl: "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=",
     },
     consip: {
       families: [{ id: "multibrand", label: "Licenze Software Multibrand" }],
@@ -41,6 +69,17 @@ function snapshot(overrides = {}) {
       ],
       mepa: [{ year: 2025, cents: 70, orders: null, allMepaCents: 700, byAdministrationType: [{ type: "COMUNI", cents: 70, orders: null }] }],
       mepaCategories: ["Licenze software-Mepa Beni"],
+      cloudServices: [{ id: "iaas-paas", label: "Infrastruttura e piattaforma (IaaS e PaaS)" }, { id: "crm", label: "CRM e marketing" }],
+      cloud: [
+        { year: 2024, cents: 500, orders: 3, byService: [{ service: "iaas-paas", cents: 500, orders: 3 }], byVendor: [{ vendor: null, cents: 500, orders: 3 }] },
+        {
+          year: 2026,
+          cents: 1000,
+          orders: 5,
+          byService: [{ service: "iaas-paas", cents: 700, orders: 3 }, { service: "crm", cents: 300, orders: 2 }],
+          byVendor: [{ vendor: "Microsoft", cents: 600, orders: 2 }, { vendor: "Salesforce", cents: 300, orders: 2 }, { vendor: null, cents: 100, orders: 1 }],
+        },
+      ],
     },
     anac: {
       cohort: "CIG pubblicati nel 2025",
@@ -62,6 +101,7 @@ function snapshot(overrides = {}) {
       releaseId: "d".repeat(64),
       fileSha256: "e".repeat(64),
     },
+    ia: aiSection(),
     ...overrides,
   };
 }
@@ -120,4 +160,61 @@ test("view refuses to pick a reference year when only the partial year exists", 
   const only = snapshot();
   only.consip.conventions = [only.consip.conventions[1]];
   assert.throws(() => buildLicenzeView(assertLicenzeSnapshot(only)), /anno completo/);
+});
+
+test("refuses the previous schema without cloud and AI sections", () => {
+  const old = snapshot({ schemaVersion: 1 });
+  assert.throws(() => assertLicenzeSnapshot(old), /schemaVersion/);
+});
+
+test("cloud years must add up by service and by provider, with the unnamed provider kept", () => {
+  const parsed = assertLicenzeSnapshot(snapshot());
+  assert.equal(parsed.consip.cloud[1].byVendor[2].vendor, null);
+  const services = snapshot();
+  services.consip.cloud[1].byService[0].cents += 1;
+  assert.throws(() => assertLicenzeSnapshot(services), /somma/);
+  const vendors = snapshot();
+  vendors.consip.cloud[1].byVendor.pop();
+  assert.throws(() => assertLicenzeSnapshot(vendors), /somma/);
+  const unknown = snapshot();
+  unknown.consip.cloud[0].byService[0].service = "consulenza";
+  assert.throws(() => assertLicenzeSnapshot(unknown), /servizio/);
+});
+
+test("AI totals must match their contracts, products and buyer groups", () => {
+  const parsed = assertLicenzeSnapshot(snapshot());
+  assert.equal(parsed.ia.counted.cents, 900);
+  for (const mutate of [
+    (s) => { s.ia.counted.cents += 1; },
+    (s) => { s.ia.byProduct[0].cents += 1; },
+    (s) => { s.ia.byBuyerGroup[1].cents -= 1; },
+    (s) => { s.ia.counted.awardedCigs = 3; },
+    (s) => { s.ia.candidates = 7; },
+    (s) => { s.ia.byProduct[0].product = "mistral"; },
+    (s) => { s.ia.contracts[0].group = "ministeri"; },
+    (s) => { s.ia.contracts[0].amountKind = "stimato"; },
+    (s) => { s.ia.contracts[0].cig = "javascript:"; },
+    (s) => { s.ia.notCounted[0].status = "conteggiato"; },
+  ]) {
+    const broken = snapshot();
+    mutate(broken);
+    assert.throws(() => assertLicenzeSnapshot(broken), undefined, mutate.toString());
+  }
+});
+
+test("a framework ceiling stays outside the AI total", () => {
+  const view = buildLicenzeView(assertLicenzeSnapshot(snapshot()));
+  assert.equal(view.ia.counted.cents, 900);
+  assert.equal(view.ia.frameworks[0].cents, 3000000000);
+  assert.equal(view.ia.productLabel("piu-prodotti"), "Più prodotti IA nello stesso contratto");
+  assert.equal(view.ia.groupLabel("fuori-ipa"), "Stazioni appaltanti non presenti nell'Indice PA");
+  assert.equal(view.ia.otherClassCigs, 2);
+});
+
+test("cloud view keeps years in order and measures what Consip leaves unnamed", () => {
+  const view = buildLicenzeView(assertLicenzeSnapshot(snapshot()));
+  assert.deepEqual(view.cloudYears.map((year) => year.year), [2024, 2026]);
+  assert.equal(view.cloudYears[0].namedShare, 0);
+  assert.equal(view.cloudYears[1].namedShare, 0.9);
+  assert.equal(view.cloudServiceLabel("crm"), "CRM e marketing");
 });

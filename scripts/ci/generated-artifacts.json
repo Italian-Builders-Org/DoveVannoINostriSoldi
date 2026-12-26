@@ -46,6 +46,10 @@
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
     {
+      "path": "src/data/generated/manovra-2027-2029.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
       "path": "src/data/generated/manovra-2027-riepilogo.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
@@ -63,6 +67,38 @@
     },
     {
       "path": "src/data/generated/studentati-pnrr.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/comuni-dissesto.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/comuni-riscossione.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/appalti-senza-gara.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/comuni-consumo-suolo.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/simulatori-spesa-alternativa.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/simulatori-superbollo.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/tax-credit-natale.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/superbonus.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     }
   ],
@@ -885,6 +921,33 @@
       "trustModel": "Source-lock: the upstream asset is pinned by SHA-256 and byte size. PR validation checks the committed artifact offline; the scheduled workflow verifies the pinned hash has not drifted."
     },
     {
+      "id": "mef-swiss-border-municipalities-2024",
+      "owner": "Comuni entro 20 km dal confine con la Svizzera (Allegato B, accordo amichevole Italia-Svizzera del 22/12/2023)",
+      "files": [
+        "src/data/generated/mef-swiss-border-municipalities-2024.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/mef_swiss_border_municipalities.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_mef_swiss_border_municipalities.py"
+      ],
+      "nodeTests": [
+        "tests/mef-swiss-border-municipalities.test.mjs",
+        "tests/mef-irpef-swiss-border-note.test.mjs",
+        "tests/real-estate-map-points.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/mef_swiss_border_municipalities.py",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/mef-swiss-border-municipalities-2024.source.json",
+      "trustModel": "Source-lock: il PDF scansionato del MEF è vincolato per URL, byte e SHA-256 (verificabile con --pdf); la trascrizione revisionata è vincolata per SHA-256 e ricontrollata offline contro l'elenco ISTAT 2023, l'Allegato 1 del DL 113/2024 e i codici IRPEF 2024 (snapshot ISTAT e IRPEF vincolati per SHA-256). L'artefatto è ricostruito byte per byte da --check e vincolato nel lock."
+    },
+    {
       "id": "mef-participations",
       "owner": "MEF public participations",
       "files": [
@@ -1076,6 +1139,114 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/exit-tax.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su SHA-256 di ogni documento ufficiale; ogni cifra e frase citata è verificata nel testo; reader fail-closed su stima del Governo ricalcolata, scenari marcati come ipotesi e somme ISTAT.",
+      "publication": null
+    },
+    {
+      "id": "tax-credit-natale",
+      "owner": "Studio sul tax credit ai film e alle serie di Natale: elenchi ufficiali dei beneficiari MiC 2014-2024, decreto MiC-MEF 6 luglio 2026, n. 281, titoli e incassi della revisione Grantzy e spettatori LUMIERE",
+      "files": [
+        "src/data/generated/tax-credit-natale.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_tax_credit_natale_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_tax_credit_natale.py",
+        "tests/etl/test_tax_credit_natale_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/tax-credit-natale.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/tax_credit_natale.py --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/tax-credit-natale.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su byte e SHA-256 di ogni elenco MiC e del decreto; ogni titolo natalizio è revisionato nello spec con il totale atteso; reader fail-closed su somme per titolo, anno e tipo. Incassi e spettatori revisionati nello spec con qualità (totale, parziale, mancante, senza sala) e fonte pubblica per ogni cifra; settore revisionato per ogni investitore esterno; il reader rifiuta cifre senza fonte e beneficiari che non tornano col totale.",
+      "publication": null
+    },
+    {
+      "id": "superbonus",
+      "owner": "Studio sul Superbonus 110%: report mensili ENEA del Portale SuperEcobonus per regione (31/12/2025 e 31/10/2026) e popolazione ISTAT al 31/12/2023 dallo snapshot CPT",
+      "files": [
+        "src/data/generated/superbonus.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_superbonus_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_superbonus.py",
+        "tests/etl/test_superbonus_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/superbonus.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/superbonus.py --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/superbonus.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su byte e SHA-256 di ogni report ENEA; popolazione letta dallo snapshot CPT con verifica dello SHA-256 della fonte ISTAT. ETL e reader fail-closed: in ogni area i quattro tipi di edificio sommano ai totali e in ogni report le venti regioni sommano al dato nazionale, all'edificio e al centesimo.",
+      "publication": null
+    },
+    {
+      "id": "partecipate-1072",
+      "owner": "Società partecipate: studio /studi/societa-partecipate, ricerca e schede /partecipazioni/societa",
+      "files": [
+        "src/data/generated/partecipate-societa.json",
+        "src/data/generated/partecipate-studio.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_partecipate_1072_sito",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_partecipate_1072_sito.py",
+        "tests/etl/test_partecipate_1072_consulenze.py"
+      ],
+      "nodeTests": [
+        "tests/partecipate.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/partecipate_1072_sito.py --mef CARTELLA_CSV_MEF",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "trustModel": "I cinque CSV MEF 2019-2023 sono bloccati per SHA-256. Contratti ANAC, perdite, bilanci e delibere vengono dal dataset versionato in data/partecipate-pubbliche-1072. Il test riconta dalle righe pubblicate contratti e importi di ogni società, la fascia sotto la soglia e la Tabella III.7 del Rapporto MEF. Il sito rifiuta un elenco con SHA-256 diverso da quello scritto nello studio e viste che non sommano al totale.",
+      "publication": null
+    },
+    {
+      "id": "comuni-dissesto",
+      "owner": "Studio sui Comuni in dissesto o riequilibrio: elenco della Corte dei conti (Relazione 2025, dati al 31/12/2025) e segnali di cassa SIOPE e PCC per Comune",
+      "files": [
+        "src/data/generated/comuni-dissesto.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_comuni_dissesto_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_comuni_dissesto.py",
+        "tests/etl/test_comuni_dissesto_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/comuni-dissesto.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/comuni_dissesto.py --fetch --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/comuni-dissesto.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su byte e SHA-256 della Relazione della Corte dei conti, della QEF 1078 e dei file PCC, SHA-256 degli snapshot SIOPE e ISTAT del repository; elenco riconciliato Regione per Regione con i totali nazionali (aggiunte e mancanze dichiarate nello spec), massa passiva pro capite verificata riga per riga, reader fail-closed su receipt, hash e contratto.",
       "publication": null
     },
     {
@@ -1662,7 +1833,9 @@
       "owner": "PNRR childcare snapshot",
       "files": [
         "src/data/generated/pnrr-childcare.data.json",
-        "src/data/generated/pnrr-childcare.meta.json"
+        "src/data/generated/pnrr-childcare.meta.json",
+        "src/data/generated/pnrr-childcare.index.json",
+        "src/data/generated/pnrr-childcare.runtime.meta.json"
       ],
       "verificationMode": "source-lock",
       "offlineCheck": {
@@ -1852,6 +2025,28 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/rgs-consulting-payments-2024-2025.source.json",
       "trustModel": "Source-lock: the standalone --check requires input files not available in CI. The ETL test suite loads and validates the committed artifact directly."
+    },
+    {
+      "id": "rgs-state-payments-2025",
+      "owner": "RGS state payments 2025",
+      "files": [
+        "src/data/generated/rgs-state-payments-2025.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": "node scripts/etl/rgs_state_payments_annual.mjs --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [],
+      "nodeTests": [
+        "tests/state-annual-account.test.mjs"
+      ],
+      "generator": {
+        "command": "node scripts/etl/rgs_state_payments_annual.mjs --write",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "trustModel": "Rebuilt offline from the committed chapters of the 2025 account; the check fails unless every ministry matches rgs-ministries-2025 and the total matches the live payments series."
     },
     {
       "id": "rgs-ministries-2025",
@@ -3109,7 +3304,12 @@
       "files": [
         "src/data/generated/investigative-explorer-incarichi.json",
         "src/data/generated/investigative-explorer-incarichi.meta.json",
-        "src/data/generated/investigative-explorer-incarichi.json.gz"
+        "src/data/generated/investigative-explorer-incarichi.json.gz",
+        "src/data/generated/investigative-explorer-incarichi.relations.json",
+        "src/data/generated/investigative-explorer-incarichi.relations.json.gz",
+        "src/data/generated/investigative-explorer-incarichi.search-index.json",
+        "src/data/generated/investigative-explorer-incarichi.search-index.json.gz",
+        "src/data/generated/investigative-explorer-incarichi.runtime.meta.json"
       ],
       "verificationMode": "curated-committed",
       "offlineCheck": {
@@ -3120,7 +3320,8 @@
         "tests/etl/test_investigative_explorer_incarichi.py"
       ],
       "nodeTests": [
-        "tests/investigative-explorer-incarichi.test.mjs"
+        "tests/investigative-explorer-incarichi.test.mjs",
+        "tests/investigative-explorer-search-parity.test.mjs"
       ],
       "generator": {
         "command": "python3 scripts/etl/investigative_explorer_build.py --input <path-righe-integate-incarichi> --acquired <acquisitionDate> --output src/data/generated/investigative-explorer-incarichi.json",
@@ -4029,6 +4230,59 @@
       "trustModel": "Open data ZIP e API get_table dell'edizione 2026 vincolati per hash; tre dataset integrati più snapshot analisi. Fail-closed su licenza CC BY 3.0 IT, celle mancanti (API null) e nature distinte (VSM, rendite, gettito). Nessun dato per-comune IMU finché non pubblicato in formato machine-readable."
     },
     {
+      "id": "comuni-map",
+      "owner": "Mappa nazionale dei Comuni: confini ISTAT, valori per dato, schede per provincia",
+      "files": [
+        "src/data/generated/comuni-map.json",
+        "src/data/generated/comuni-map-geometry.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "node --experimental-strip-types --import ./scripts/ci/node-test-setup.mjs --test tests/comuni-map.test.mjs",
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [
+        "tests/comuni-map.test.mjs"
+      ],
+      "nodeTests": [
+        "tests/comuni-map.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/comuni_map.py --index INDICE.json --crisis DISSESTO.json",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": null,
+      "trustModel": "Confini ISTAT vincolati per SHA-256; ogni valore viene da snapshot già pubblicati e validati dal sito. Il manifesto elenca impronta e byte di ogni file di public/mappe/comuni; il test ricalcola tutte le impronte e rifiuta file in più. Geometria troncata o di altro formato rifiutata dal lettore. Dato mancante distinto da zero.",
+      "publication": null
+    },
+    {
+      "id": "comuni-map-flows",
+      "owner": "Mappa dei pagamenti dei Comuni: movimenti SIOPE per controparte e contratti ANAC per sede del fornitore",
+      "files": [
+        "src/data/generated/comuni-map-flows.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "node --experimental-strip-types --import ./scripts/ci/node-test-setup.mjs --test tests/comuni-map.test.mjs",
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_comuni_map_flows.py"
+      ],
+      "nodeTests": [
+        "tests/comuni-map.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/comuni_map_flows.py --siope DIR --anac-db CIG.db --operators DIR",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": null,
+      "trustModel": "Archivi SIOPE, ANAC e Consip con SHA-256 nel manifesto. Ogni codice SIOPE cade in un solo gruppo e i gruppi tornano sul totale; un ente pubblico sconosciuto ferma l'elaborazione. Importi ANAC corretti con regole contate nel manifesto. Contratti e pagamenti non si sommano; nessun operatore o codice fiscale pubblicato.",
+      "publication": null
+    },
+    {
       "id": "ex-ilva-stabilimento",
       "owner": "Modello 3D dello stabilimento ex Ilva nello studio /studi/ex-ilva",
       "files": [
@@ -4103,8 +4357,36 @@
       "publication": null
     },
     {
+      "id": "manovra-2027-2029",
+      "owner": "Manovra 2027-2029 (/manovra/2027 con le sue analisi e /studi/manovra-2027-2029): testo e nota di variazioni della Camera, ordini del giorno e resoconto della seduta 766, dossier, Bilancio in breve 2026-2028 della Ragioneria generale",
+      "files": [
+        "src/data/generated/manovra-2027-2029.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_manovra_triennio_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_manovra_triennio.py",
+        "tests/etl/test_manovra_triennio_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/manovra-triennio.test.mjs",
+        "tests/manovra-contributi-mappa.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/manovra_triennio.py --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/manovra-2027-2029.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su SHA-256 dei dieci PDF della Camera e delle tavole della Ragioneria sul 2026; la misura assente dal testo è cercata in tutti i commi e il voto su Opzione donna è riletto dall'elenco delle votazioni della seduta 766; l'esito dei sei emendamenti dai bollettini della Commissione; missioni, categorie e imposte del 2026 devono dare i totali della legge di bilancio 2026; azioni, programmi e missioni devono ricostruire al euro i totali di entrambi i testi; ogni misura è cercata nel comma citato; ogni importo degli ordini del giorno, trascritto in scripts/etl/specs/manovra-2027-odg.transcription.csv, è cercato nella pagina citata; anni non indicati restano null; ogni cifra di bonus e destinatari nominati compare nella frase citata; i punti della mappa vengono dai confini ISTAT; contatti e codici fiscali bloccano la build; reader fail-closed.",
+      "publication": null
+    },
+    {
       "id": "manovra-2027-riepilogo",
-      "owner": "La manovra 2027 in numeri (/manovra/2027): dossier del Servizio Studi della Camera sul disegno di legge di bilancio A.C. 3174-bis e scheda dell'atto",
+      "owner": "La manovra 2027 nel testo del Governo (/manovra/2027/testo-governo e previsioni): dossier del Servizio Studi della Camera sul disegno di legge di bilancio A.C. 3174-bis e scheda dell'atto",
       "files": [
         "src/data/generated/manovra-2027-riepilogo.receipt.json"
       ],
@@ -4260,6 +4542,167 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/studentati-pnrr.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. I file del portale MUR (letti come dati, mai eseguiti), l'Allegato B, il D.M. 481/2024, l'Ordinanza 10/2026, l'Avviso e l'elenco CDP, i confini ISTAT e le pagine ReGiS sono bloccati per byte e SHA-256. Ogni regola citata deve trovarsi alla pagina indicata del PDF; le righe dell'Allegato B devono rispettare la propria aritmetica; i posti CDP devono coincidere con il portale per ogni codice; i totali dichiarati nella spec fermano la build se cambiano; reader fail-closed.",
+      "publication": null
+    },
+    {
+      "id": "capodanno-piazza-2025",
+      "owner": "Studio Capodanno in piazza 2025/26: affidamenti ANAC dei Comuni per gli eventi di fine anno",
+      "files": [
+        "src/data/generated/capodanno-piazza-2025.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": null,
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_capodanno_piazza.py"
+      ],
+      "nodeTests": [
+        "tests/capodanno-piazza.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/capodanno_piazza.py --cig-dir <ZIP CIG ANAC 2025_07..2025_12> --awards <aggiudicazioni_csv.zip> --awardees <aggiudicatari_csv.zip>",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/anac-cig-2007-2025.source.json",
+      "trustModel": "Classificazione deterministica dei CIG ANAC luglio-dicembre 2025 (ZIP mensili bloccati per SHA-256) con stazione appaltante Comune; eccezioni manuali motivate in scripts/etl/specs/capodanno-piazza-2025.overrides.json. Il rigeneratore con --check confronta l'output committato quando gli ZIP sono disponibili; il lettore runtime ricontrolla totali e categorie in centesimi. Importi IVA esclusa; gennaio 2026 non ancora pubblicato da ANAC."
+    },
+    {
+      "id": "simulatori-superbollo",
+      "owner": "Simulatore superbollo (/simulatori/superbollo): misura generica Simulatori, primo caso sconto 185-200 kW e abolizione",
+      "files": [
+        "src/data/generated/simulatori-superbollo.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_simulatori_superbollo_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_simulatori_superbollo.py",
+        "tests/etl/test_simulatori_superbollo_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/simulatori-superbollo-engine.test.mjs",
+        "tests/simulatori-superbollo-contract.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/simulatori_superbollo_build.py --write --code-sha SHA",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/simulatori-superbollo.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. CSV sotto data/simulatori/ con hash nel source spec. Discrepanze tra fonti esplicite nello snapshot. Motore TypeScript puro; reader fail-closed.",
+      "publication": null
+    },
+    {
+      "id": "comuni-riscossione",
+      "owner": "Studio sulla riscossione di IMU, TARI e multe nei Comuni (/comuni/riscossione): rendiconti 2023-2025 di OpenBDAP e stato dei conti dalla Corte dei conti",
+      "files": [
+        "src/data/generated/comuni-riscossione.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_comuni_riscossione_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_comuni_riscossione.py",
+        "tests/etl/test_comuni_riscossione_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/comuni-riscossione.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/comuni_riscossione.py --fetch --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/comuni-riscossione.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Source lock su byte e SHA-256 dei tre archivi OpenBDAP, della geografia ISTAT e dell'elenco dei Comuni in crisi; numero di rendiconti atteso per anno; somme per Regione, zona, fascia e stato riconciliate con il totale nazionale; reader fail-closed che ricalcola i totali dalle righe dei Comuni.",
+      "publication": null
+    },
+    {
+      "id": "simulatori-spesa-alternativa",
+      "owner": "Simulatore «Come si potevano spendere» (/simulatori/come-si-potevano-spendere): costi di riferimento da documenti ufficiali",
+      "files": [
+        "src/data/generated/simulatori-spesa-alternativa.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_simulatori_spesa_alternativa_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_simulatori_spesa_alternativa_build.py",
+        "tests/etl/test_simulatori_spesa_alternativa_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/simulatori-spesa-alternativa.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/simulatori_spesa_alternativa_build.py --verify-sources --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": null,
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Catalogo versionato in data/simulatori/spesa-alternativa: ogni costo è ricalcolato dai due importi ufficiali da cui deriva e, con --verify-sources, ogni importo è cercato nella pagina dichiarata del documento. Reader fail-closed.",
+      "publication": null
+    },
+    {
+      "id": "appalti-senza-gara",
+      "owner": "Studio sugli appalti senza gara per territorio ed ente (/appalti/senza-gara): CIG e Aggiudicatari ANAC 2019-2025, sede e tipo di ente da IndicePA",
+      "files": [
+        "src/data/generated/appalti-senza-gara.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_appalti_senza_gara_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_anac_senza_gara_territori.py",
+        "tests/etl/test_appalti_senza_gara_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/appalti-senza-gara.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/anac_senza_gara_territori.py --db anac.db --ipa enti.xlsx --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/appalti-senza-gara.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Archivi CIG con gli stessi SHA-256 di anac-cig-2007-2025.source.json, IndicePA e Aggiudicatari con SHA-256 nel source spec; 19.125 casi sopra soglia attesi, uguali a quelli di /appalti/concorrenza; tipi di ente, Regioni, province, codici e classi riconciliati con i totali; reader fail-closed che ricalcola le somme.",
+      "publication": null
+    },
+    {
+      "id": "comuni-consumo-suolo",
+      "owner": "Studio sul consumo di suolo nei Comuni (/comuni/consumo-suolo): quote ISPRA e popolazione da ISTAT 2015-2024, permessi di costruire dai rendiconti 2023-2025 di OpenBDAP",
+      "files": [
+        "src/data/generated/comuni-consumo-suolo.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_comuni_consumo_suolo_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_comuni_consumo_suolo.py",
+        "tests/etl/test_comuni_consumo_suolo_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/comuni-consumo-suolo.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/comuni_consumo_suolo.py --fetch --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/comuni-consumo-suolo.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Tavole ISTAT e rendiconti con SHA-256 nel source spec; le quote ricostruite dai Comuni devono coincidere entro 0,02 punti con quelle che ISTAT pubblica per l'Italia e per ogni Regione, anno per anno; fusioni e cambi di confini elencati a mano; reader fail-closed che ricalcola gruppi e somme.",
       "publication": null
     }
   ]

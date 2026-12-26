@@ -96,10 +96,9 @@ test("bus glyph for the live map canvas is plain stroked path data", () => {
   assert.match(layer, /BUS_PATHS/);
 });
 
-test("Boards has its own dashboard icon instead of reusing the projects clipboard", () => {
-  const boards = PRIMARY_NAV.find((item) => item.href === "/accedi");
-  assert.equal(boards?.icon, "boards");
-  assert.ok(ICON_NAMES.includes("boards"));
+test("removed Boards leaves no menu entry or icon behind", () => {
+  assert.equal(PRIMARY_NAV.some((item) => item.href === "/accedi" || item.label === "Boards"), false);
+  assert.equal(ICON_NAMES.includes("boards"), false);
 });
 
 test("share-view button draws the share icon, decoratively, instead of a text arrow", () => {

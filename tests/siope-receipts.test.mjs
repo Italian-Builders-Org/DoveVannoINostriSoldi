@@ -11,7 +11,12 @@ const {
   areSiopeCashPeriodsComparable,
   querySiopeMunicipalReceipts,
 } = await import("../src/lib/siope-receipts.ts");
-const { validateSiopeReceiptsArtifacts, siopeReceiptsPeriod } = await import("../src/lib/data/siope-receipts-contract.ts");
+const {
+  validateSiopeReceiptsArtifacts,
+  siopeReceiptsPeriod,
+  siopeReceiptsSummaryZodSchema,
+  siopeReceiptsDetailZodSchema,
+} = await import("../src/lib/data/siope-receipts-contract.ts");
 const { GET } = await import("../src/app/api/entrate/comuni/route.ts");
 const { queryPublicDataset } = await import("../src/lib/mcp/datasets.ts");
 const { datasetCatalog } = await import("../src/lib/mcp/catalog.ts");
@@ -204,4 +209,42 @@ test("REST and MCP reuse exactly the same receipts query and reject unsupported 
   }
   await assert.rejects(queryPublicDataset({ dataset: "siope_entrate_comuni", ministry: "MEF" }), /Filtri non supportati/);
   await assert.rejects(queryPublicDataset({ dataset: "siope_entrate_comuni", year: 1999 }), /Anno SIOPE entrate/);
+});
+
+test("receipts fast validator matches Zod schema key order, trimming and strict ISO timestamps", () => {
+  for (const year of [2024, 2025, 2026]) {
+    const s = raw("summary", year);
+    const d = raw("detail", year);
+    const validated = validateSiopeReceiptsArtifacts(s, d, year);
+    const zodSummary = siopeReceiptsSummaryZodSchema.parse(s);
+    const zodDetail = siopeReceiptsDetailZodSchema.parse(d);
+    assert.equal(JSON.stringify(validated.snapshot), JSON.stringify(zodSummary), `summary JSON parity ${year}`);
+    assert.equal(JSON.stringify(validated.detail), JSON.stringify(zodDetail), `detail JSON parity ${year}`);
+  }
+
+  // Reordered source keys and untrimmed strings must match Zod output identically.
+  const s = raw("summary", 2025);
+  const d = raw("detail", 2025);
+  s.source = Object.fromEntries(Object.entries(s.source).reverse());
+  s.source.siopeOwner = `  ${s.source.siopeOwner}  `;
+  s.latestMonthLabel = `  ${s.latestMonthLabel}  `;
+  d.municipalities[0][2] = `  ${d.municipalities[0][2]}  `;
+  if (d.municipalities[0][3] !== null) d.municipalities[0][3] = ` ${d.municipalities[0][3]} `;
+  if (d.municipalities[0][4] !== null) d.municipalities[0][4] = ` ${d.municipalities[0][4]} `;
+
+  const validated = validateSiopeReceiptsArtifacts(s, d, 2025);
+  const zodSummary = siopeReceiptsSummaryZodSchema.parse(s);
+  const zodDetail = siopeReceiptsDetailZodSchema.parse(d);
+  assert.equal(JSON.stringify(validated.snapshot), JSON.stringify(zodSummary));
+  assert.equal(JSON.stringify(validated.detail), JSON.stringify(zodDetail));
+  assert.deepEqual(Object.keys(validated.snapshot.source), Object.keys(zodSummary.source));
+
+  // Leading/trailing spaces on ISO datetime fields must be rejected just like Zod.
+  for (const field of ["acquisitionDate", "checkedAt", "observedAt"]) {
+    const sBad = raw("summary", 2025);
+    const dBad = raw("detail", 2025);
+    sBad.source[field] = ` ${sBad.source[field]} `;
+    assert.throws(() => siopeReceiptsSummaryZodSchema.parse(sBad));
+    assert.throws(() => validateSiopeReceiptsArtifacts(sBad, dBad, 2025), undefined, `space-padded ${field} must fail`);
+  }
 });

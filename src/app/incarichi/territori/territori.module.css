@@ -2,7 +2,6 @@
   display: grid;
   gap: var(--space-5);
   min-width: 0;
-  max-width: 100%;
 }
 
 .page > * {
@@ -21,41 +20,6 @@
 
 .breadcrumb a { color: var(--color-neutral-700); }
 .breadcrumb a:hover { color: var(--color-accent-800); }
-
-.scopeBand {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-block: 1px solid var(--color-neutral-300);
-  background: var(--color-surface);
-}
-
-.scopeBand > div {
-  min-width: 0;
-  padding: 12px 16px;
-  border-right: 1px solid var(--color-neutral-300);
-}
-
-.scopeBand > div:last-child { border-right: 0; }
-
-.scopeBand span,
-.scopeBand strong {
-  display: block;
-}
-
-.scopeBand span {
-  color: var(--color-neutral-600);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-}
-
-.scopeBand strong {
-  margin-top: 4px;
-  font-family: var(--font-heading);
-  font-size: var(--text-md);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
 
 .sectionHead {
   display: flex;
@@ -91,16 +55,9 @@
 
 .metricList {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 2fr 1fr 1fr;
   gap: var(--space-3);
   margin: 0;
-}
-
-.metricList > div {
-  min-width: 0;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-surface);
 }
 
 .metricList dt {
@@ -109,18 +66,19 @@
 }
 
 .metricList dd {
-  margin: 6px 0 0;
+  margin: var(--space-1) 0 0;
   font-family: var(--font-heading);
   font-size: var(--text-2xl);
   font-weight: 600;
 }
 
-.metricList strong,
-.metricList small {
+.metricList strong {
   display: block;
+  font-size: var(--text-3xl);
 }
 
 .metricList small {
+  display: block;
   margin-top: 4px;
   color: var(--color-neutral-600);
   font-family: var(--font-body);
@@ -131,7 +89,7 @@
 .note {
   margin: 0;
   color: var(--color-neutral-700);
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
 }
 
 .readingList {
@@ -154,14 +112,14 @@
 .readingList dt {
   margin: 0;
   color: var(--color-neutral-800);
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
   font-weight: 600;
 }
 
 .readingList dd {
   margin: 0.35rem 0 0;
   color: var(--color-neutral-700);
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
 }
 
 .linkHint {
@@ -183,13 +141,12 @@
 }
 
 .filterForm select {
-  min-width: 10rem;
-}
-
-.scrollHint {
-  margin: 0 0 var(--space-2);
-  color: var(--color-neutral-600);
-  font-size: var(--text-md);
+  min-height: 44px;
+  padding-right: var(--space-6);
+  background: transparent;
+  color: var(--color-text);
+  border: 0;
+  border-bottom: 1px solid var(--color-neutral-400);
 }
 
 .tableScroll {
@@ -197,37 +154,6 @@
   max-width: 100%;
   min-width: 0;
   outline-offset: 2px;
-}
-
-.tableScroll table {
-  width: 100%;
-  table-layout: fixed;
-}
-
-.tableScroll th,
-.tableScroll td {
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-.tableScroll .num {
-  font-variant-numeric: tabular-nums;
-  white-space: normal;
-}
-
-@media (max-width: 719px) {
-  .tableScroll col.quota,
-  .tableScroll th:last-child,
-  .tableScroll td:last-child {
-    display: none;
-  }
-}
-
-@media (min-width: 720px) {
-  .tableScroll table {
-    table-layout: auto;
-    min-width: 36rem;
-  }
 }
 
 .tableScroll th,
@@ -290,17 +216,23 @@
   margin: 0.25rem 0 0;
 }
 
-@media (max-width: 900px) {
-  .scopeBand { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .scopeBand > div:nth-child(2n) { border-right: 0; }
-  .scopeBand > div:nth-child(-n + 2) { border-bottom: 1px solid var(--color-neutral-300); }
+@media (max-width: 720px) {
+  .metricList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metricList > div:first-child { grid-column: 1 / -1; }
 }
 
-@media (max-width: 720px) {
-  .metricList {
-    grid-template-columns: 1fr;
+@media screen and (max-width: 1099px) {
+  .tableScroll tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-1);
   }
-  .scopeBand { grid-template-columns: 1fr; }
-  .scopeBand > div { border-right: 0; border-bottom: 1px solid var(--color-neutral-300); }
-  .scopeBand > div:last-child { border-bottom: 0; }
+
+  .tableScroll tbody td:nth-child(4) {
+    grid-area: 1 / 2;
+  }
+
+  .tableScroll tbody td:nth-child(2) { text-align: left; }
+  .tableScroll tbody td:last-child { grid-column: 1 / -1; }
+  .barTrack { width: 100%; height: 4px; border-radius: var(--radius-action); }
+  .barFill { border-radius: inherit; }
 }

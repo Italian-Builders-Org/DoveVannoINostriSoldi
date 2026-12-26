@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "mef-swiss-border-municipalities-2024",
+  "title": "Comuni italiani entro 20 km dal confine con la Svizzera (Allegato B)",
+  "source": {
+    "publisher": "Autorità competenti italiana e svizzera; pubblicato dal MEF – Dipartimento delle Finanze",
+    "document": "Procedura di amichevole composizione ai sensi dell'articolo 26, paragrafo 3, della Convenzione del 9 marzo 1976 e degli articoli 2 e 6 dell'Accordo del 23 dicembre 2020 tra Italia e Svizzera relativo all'imposizione dei lavoratori frontalieri. Elenco dei comuni compresi nella zona di 20 km dal confine",
+    "annex": "Allegato B",
+    "pageUrl": "https://www.finanze.gov.it/it/Fiscalita-dellUnione-europea-e-internazionale/convenzioni-e-accordi/convenzioni-per-evitare-le-doppie-imposizioni/",
+    "asset": {
+      "url": "https://www.finanze.gov.it/export/sites/finanze/.galleries/Documenti/Varie/20231222-procedura-amichevole-elenco-comuni-frontiera-firmata.pdf",
+      "bytes": 13484945,
+      "sha256": "851ecb2c0009c85b9602df11ac5fedc46afe63d3fc8786632229026f756b3fba",
+      "pages": 20,
+      "annexPages": "11-20",
+      "format": "PDF scansionato, senza strato di testo"
+    },
+    "signedAt": "2023-12-22",
+    "validFrom": "2024-01-01",
+    "observedAt": "2026-12-12",
+    "legalBasis": [
+      {
+        "label": "Accordo Italia-Svizzera del 23 dicembre 2020, articolo 2, lettera b), punto i",
+        "url": "https://www.gazzettaufficiale.it/eli/id/2023/06/30/23G00087/SG",
+        "ratification": "legge 13 giugno 2023, n. 83"
+      },
+      {
+        "label": "Decreto-legge 9 agosto 2024, n. 113, articolo 6 e Allegato 1 (Comuni dell'Allegato B non compresi negli elenchi del 1974)",
+        "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-08-09;113"
+      }
+    ]
+  },
+  "transcription": {
+    "path": "scripts/etl/specs/mef-swiss-border-municipalities-2024.transcription.csv",
+    "bytes": 21149,
+    "sha256": "27831fa192e7a939fd33a003f7f131cec114c7101276d2a1fc55e5bbd490a9ed",
+    "rows": 518,
+    "method": "OCR (Tesseract 5, lingua ita) delle pagine 11-20 in due passate a 200 e 300 dpi, abbinamento del nome al Comune ISTAT della stessa provincia al 31/12/2023 e verifica a vista delle righe non identiche. Il CSV riporta numero di riga, Regione e Provincia come nel documento e il nome ufficiale ISTAT del Comune; CAP e distanza dal confine non sono trascritti."
+  },
+  "reference": {
+    "geography": {
+      "path": "src/data/generated/istat-municipality-geography.json",
+      "sha256": "0f7f042f631c81bb879160e2a5543132c031160e80d96b0340526697e773bb41",
+      "listYear": 2023,
+      "currentYear": 2025
+    },
+    "irpef": {
+      "path": "src/data/generated/mef-irpef-2024.data.json",
+      "sha256": "ca54bc78ba33ba4dd61b411b51a237245646c6fd859c2c3ea30b567c463b13c3",
+      "taxYear": 2024
+    }
+  },
+  "provinces": [
+    {
+      "name": "Bergamo",
+      "code": "016",
+      "region": "Lombardia"
+    },
+    {
+      "name": "Brescia",
+      "code": "017",
+      "region": "Lombardia"
+    },
+    {
+      "name": "Como",
+      "code": "013",
+      "region": "Lombardia"
+    },
+    {
+      "name": "Lecco",
+      "code": "097",
+      "region": "Lombardia"
+    },
+    {
+      "name": "Monza e della Brianza",
+      "code": "108",
+      "region": "Lombardia"
+    },
+    {
+      "name": "Sondrio",
+      "code": "014",
+      "region": "Lombardia"
+    },
+    {
+      "name": "Varese",
+      "code": "012",
+      "region": "Lombardia"
+    },
+    {
+      "name": "Verbano-Cusio-Ossola",
+      "code": "103",
+      "region": "Piemonte"
+    },
+    {
+      "name": "Vercelli",
+      "code": "002",
+      "region": "Piemonte"
+    },
+    {
+      "name": "Bolzano",
+      "code": "021",
+      "region": "Trentino Alto Adige"
+    },
+    {
+      "name": "Trento",
+      "code": "022",
+      "region": "Trentino Alto Adige"
+    },
+    {
+      "name": "Aosta",
+      "code": "007",
+      "region": "Valle d'Aosta"
+    }
+  ],
+  "successions": [
+    {
+      "from": [
+        "013199",
+        "013228"
+      ],
+      "to": "013256",
+      "note": "Ronago e Uggiate-Trevano fusi in Uggiate con Ronago (ISTAT, elenco al 31/12/2024)."
+    }
+  ],
+  "decreeAnnex1Names": [
+    "Schilpario",
+    "Valbondione",
+    "Vilminore di Scalve",
+    "Ponte di Legno",
+    "Bulciago",
+    "Molteno",
+    "Barlassina",
+    "Briosco",
+    "Cogliate",
+    "Giussano",
+    "Lazzate",
+    "Lentate sul Seveso",
+    "Meda",
+    "Misinto",
+    "Veduggio con Colzano",
+    "Andalo Valtellino",
+    "Bema",
+    "Brebbia",
+    "Gerenzano",
+    "Saronno",
+    "Vergiate",
+    "Stresa",
+    "Alagna Valsesia",
+    "Alto Sermenza",
+    "Boccioleto",
+    "Campertogno",
+    "Carcoforo",
+    "Cervatto",
+    "Cravagliana",
+    "Fobello",
+    "Mollia",
+    "Piode",
+    "Rassa",
+    "Rimella",
+    "Rossa",
+    "Martello",
+    "Peio",
+    "Rabbi",
+    "Antey-Saint-Andrè",
+    "Arvier",
+    "Avise",
+    "Aymavilles",
+    "Brissogne",
+    "Brusson",
+    "Chambave",
+    "Chamois",
+    "Charvensod",
+    "Châtillon",
+    "Emarese",
+    "Fenis",
+    "Gaby",
+    "Gressan",
+    "Introd",
+    "Jovençan",
+    "La Magdeleine",
+    "La Salle",
+    "La Thuile",
+    "Morgex",
+    "Nus",
+    "Pollein",
+    "Pre-Saint-Didier",
+    "Quart",
+    "Saint-Christophe",
+    "Saint-Denis",
+    "Saint-Marcel",
+    "Saint-Nicolas",
+    "Saint-Pierre",
+    "Saint-Vincent",
+    "Sarre",
+    "Torgnon",
+    "Verrayes",
+    "Villeneuve"
+  ],
+  "expected": {
+    "listRows": 518,
+    "irpefMunicipalities": 517
+  },
+  "output": {
+    "path": "src/data/generated/mef-swiss-border-municipalities-2024.json",
+    "bytes": 23445,
+    "sha256": "1eb92a6f1a377371f94301bcc28fc4e2c0d09e59ab578e59b9a13dc2357e11bf"
+  }
+}

@@ -4,6 +4,7 @@ type DeadlineOptions = Readonly<{
   requestId?: () => JsonRpcId;
   onTimeout?: () => void;
   isSubscription?: () => boolean;
+  subscriptionLifetimeMs?: number;
   onComplete?: () => void;
 }>;
 
@@ -167,9 +168,13 @@ export async function runMcpExchangeWithDeadline(
       && response.headers.get("content-type")?.split(";", 1)[0].trim() === "text/event-stream"
       && options.isSubscription?.()) {
       streaming = true;
+      const subscriptionBudgetMs = Math.min(
+        timeoutMs,
+        options.subscriptionLifetimeMs ?? timeoutMs,
+      );
       return subscriptionResponse(
         response, signal, () => controller.abort(),
-        Math.max(0, timeoutMs - (performance.now() - startedAt)), options.onComplete,
+        Math.max(0, subscriptionBudgetMs - (performance.now() - startedAt)), options.onComplete,
       );
     }
     return bufferedResponse(response, state);

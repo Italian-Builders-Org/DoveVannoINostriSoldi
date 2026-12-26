@@ -130,11 +130,10 @@ try {
         for (const target of chartLinks) assert.ok(await page.$(`[id="${target}"]`), `ancora del grafico rotta ${target}`);
 
         // Hover on the 2021 bars shows both figures of that year.
-        const bars = await page.$$('[data-chart="rdc-previsto-osservato"] .recharts-bar-rectangle');
-        const first = await bars[2].boundingBox();
-        await page.evaluate((y) => window.scrollBy(0, y - window.innerHeight / 2), first.y);
-        const live = await bars[2].boundingBox();
-        await page.mouse.move(live.x + live.width / 2, live.y + live.height / 2);
+        // Recharts replaces the SVG nodes while animating. Locate the bar after scrolling.
+        const chart = '[data-chart="rdc-previsto-osservato"]';
+        await page.$eval(chart, (el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+        await page.locator(`${chart} .recharts-bar-rectangle:nth-child(3) path`).hover();
         await page.waitForFunction(() => /2021[\s\S]*Previsto: 7\.355 mln €[\s\S]*Osservato: 8\.871 mln €/u.test(document.querySelector('[data-chart="rdc-previsto-osservato"]').textContent));
 
         // Unique ids across the page.

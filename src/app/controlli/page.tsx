@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import IntegratedSectionPreview from "@/components/integrated-section-preview";
 import {
@@ -23,11 +23,12 @@ import { queryOpenCivitasSpendingOutliers } from "@/lib/opencivitas-outliers";
 import { openCivitasSnapshot } from "@/lib/opencivitas-snapshot";
 import styles from "./controlli.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/controlli",
   title: "Cosa controllare",
   description:
     "Numeri e aree della spesa pubblica che meritano verifiche più approfondite, senza trasformare segnali in accuse.",
-};
+});
 
 type PageProps = {
   searchParams: Promise<{ anno?: string | string[] }>;
@@ -151,6 +152,7 @@ export default async function ControlsPage({ searchParams }: PageProps) {
   const pageSections = [
     { id: "official-signals-title", label: "Segnali ufficiali", shown: true },
     { id: "municipal-screening-title", label: "Comuni oltre la soglia", shown: showsMunicipalScreening },
+    { id: "corte-conti-title", label: "Corte dei conti sui bilanci locali", shown: true },
     { id: "appalti-related-title", label: "Appalti pubblici", shown: true },
     { id: "procurement-2025-title", label: "Appalti 2025", shown: showsProcurement2025 },
     { id: "policy-scenarios-title", label: "Ipotesi di miglioramento", shown: showsPolicyScenarios },
@@ -164,17 +166,12 @@ export default async function ControlsPage({ searchParams }: PageProps) {
         <p className="eyebrow">Relazioni ufficiali di controllo</p>
         <h1>Cosa vale la pena controllare</h1>
         <p>
-          Numeri presi da relazioni ufficiali, rivisti il {longDate(`${auditReviewedAt}T00:00:00Z`)}.
-          Ogni numero dice una cosa precisa e mostra anche i suoi limiti.
-        </p>
-        <p>
-          Leggi la{" "}
-          <Link href="/controlli/sintesi">Sintesi</Link>.
+          Dati rivisti il {longDate(`${auditReviewedAt}T00:00:00Z`)} ·{" "}
+          <Link href="/controlli/radar-anomalie">Radar anomalie</Link> · <Link href="/controlli/sintesi">Sintesi</Link>
         </p>
       </div>
 
-      <nav className={styles.yearFilter} aria-label="Filtra i controlli per anno">
-        <span>Anno</span>
+      <nav className="year-picker" aria-label="Filtra i controlli per anno">
         <div className="segmented">
           <Link href="/controlli" aria-current={selectedYear === null ? "page" : undefined}>
             Tutti
@@ -192,18 +189,21 @@ export default async function ControlsPage({ searchParams }: PageProps) {
       </nav>
       </div>
 
-      <nav className="page-index" aria-labelledby="page-index-title">
-        <h2 id="page-index-title">In questa pagina</h2>
-        <ul>
-          {pageSections.map((section) => (
-            <li key={section.id}>
-              <a href={`#${section.id}`}>{section.label}</a>
-            </li>
-          ))}
-        </ul>
+      <nav aria-labelledby="page-index-title">
+        <details className="data-details">
+          <summary id="page-index-title">In questa pagina</summary>
+          <div className="page-index">
+            <ul>
+              {pageSections.map((section) => (
+                <li key={section.id}>
+                  <a href={`#${section.id}`}>{section.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </details>
       </nav>
 
-      <p>Un segnale indica cosa approfondire; non dimostra da solo spreco o responsabilità.</p>
       <details className="data-details">
         <summary>Come leggere i segnali</summary>
       <section
@@ -268,10 +268,7 @@ export default async function ControlsPage({ searchParams }: PageProps) {
       <section className={styles.signalSection} aria-labelledby="official-signals-title">
         <header className={styles.sectionIntro}>
           <h2 id="official-signals-title">Segnali da relazioni ufficiali</h2>
-          <p>
-            Cifre pubblicate da autorità di controllo. Ogni scheda indica ambito, stato del dato e
-            limiti di lettura.
-          </p>
+          <p>Un segnale indica cosa approfondire; non dimostra da solo spreco o responsabilità.</p>
         </header>
         {signals.length === 0 ? (
           <p className={styles.note}>
@@ -281,7 +278,7 @@ export default async function ControlsPage({ searchParams }: PageProps) {
 
         <div className={styles.signals}>
           {signals.map((signal) => (
-            <article className="panel" key={signal.id} data-tone={signal.tone}>
+            <article className="panel" key={signal.id} data-tone={signal.tone} data-unit={signal.unit}>
               <p className={styles.signalMeta}>
                 <span>{signal.area} · {referencePeriod(signal.referenceDate)}</span>
                 <span className={styles.signalTone} data-tone={signal.tone}>
@@ -480,6 +477,26 @@ export default async function ControlsPage({ searchParams }: PageProps) {
           </p>
         </section>
       )}
+
+      <section className={`panel ${styles.relatedSection}`} aria-labelledby="corte-conti-title">
+        <header className={styles.sectionIntro}>
+          <h2 id="corte-conti-title">Corte dei conti sui bilanci locali</h2>
+          <p>
+            Le delibere con cui le Sezioni regionali della Corte dei conti esaminano i bilanci di Comuni ed enti
+            sanitari dal 2020 al 2026: esiti, piani di riequilibrio respinti, dissesti e temi citati. Lo studio
+            riassume cosa abbiamo trovato; l&apos;archivio permette di cercare un Comune e leggere la decisione.
+          </p>
+          <p className={styles.relatedLinks}>
+            <Link className="link-arrow" href="/studi/corte-dei-conti-bilanci-locali">Leggi lo studio</Link>
+            {" · "}
+            <Link className="link-arrow" href="/corte-dei-conti">Cerca nelle delibere</Link>
+            {" · "}
+            <Link className="link-arrow" href="/controlli/corte-dei-conti">Atti con importi citati</Link>
+            {" · "}
+            <Link className="link-arrow" href="/comuni/dissesto">Comuni in dissesto</Link>
+          </p>
+        </header>
+      </section>
 
       <section className={`panel ${styles.relatedSection}`} aria-labelledby="appalti-related-title">
         <header className={styles.sectionIntro}>

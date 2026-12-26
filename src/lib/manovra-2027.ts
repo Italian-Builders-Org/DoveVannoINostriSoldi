@@ -1,5 +1,5 @@
 /**
- * Contract of «La manovra 2027 in numeri» (scripts/etl/manovra_2027_riepilogo.py).
+ * Contract of «La manovra 2027 nel testo del Governo» (scripts/etl/manovra_2027_riepilogo.py).
  *
  * The reader recomputes every published total from its rows (titles of revenue,
  * the 34 missions, the Ministries, the two sections of the bill, the balance)

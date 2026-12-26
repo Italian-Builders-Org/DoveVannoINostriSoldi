@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "comuni-dissesto",
+  "version": "2026.1",
+  "reference": {
+    "procedureDate": "2025-12-31",
+    "deliberation": "15/SEZAUT/2026/FRG",
+    "meetingDate": "2026-09-24",
+    "depositDate": "2026-09-30",
+    "title": "Relazione al Parlamento sui Comuni in situazione di crisi finanziaria 2025"
+  },
+  "artefacts": {
+    "cdcRelazione2025": {
+      "path": ".cache/comuni-dissesto/cdc-relazione-crisi-finanziaria-2025.pdf",
+      "sha256": "202a8cc674313de53f69bfe2c00fc3696b6f47d5b4ed26a236a8591e6273ce10",
+      "bytes": 9786563,
+      "url": "https://www.corteconti.it/Download?id=b6816222-6364-44a2-9d96-6eca62390f27"
+    },
+    "qef1078": {
+      "path": ".cache/comuni-dissesto/QEF_1078_26.pdf",
+      "sha256": "9a07865bb507edfbb2aaaab8d6c7f946cae331fd75de7ad5ab9e4a158c0906b1",
+      "bytes": 2066579,
+      "url": "https://www.bancaditalia.it/pubblicazioni/qef/2026-1078/QEF_1078_26.pdf"
+    },
+    "pcc2024": {
+      "path": ".cache/comuni-dissesto/pcc/Fatture-del-2024-Pagamenti-e-relativi-tempi-medi-ponderati-di-pagamento-e-di-ritardo.xlsx",
+      "sha256": "f6f67ff3fdfb37a74102c246e3a9c7a050bebee249c0c2c3b911e66151d691e8",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/tempi_di_pagamento_e_debiti_commerciali_delle_pubbliche_amministrazioni/monitoraggio_dei_tempi_di_pagamento_delle_pubbliche_amministrazioni/il_monitoraggio_dello_stock_di_debiti_commerciali_residui/2024/Tempi-di-pagamento/Fatture-del-2024-Pagamenti-e-relativi-tempi-medi-ponderati-di-pagamento-e-di-ritardo.xlsx"
+    },
+    "pcc2025": {
+      "path": ".cache/comuni-dissesto/pcc/Fatture-del-2025-Pagamenti-e-relativi-tempi-medi-ponderati-di-pagamento-e-di-ritardo.xlsx",
+      "sha256": "acac14aad8399a92e6fcfc6926cf61aa0557e8ed9cd40102183c9a9f893e918f",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/tempi_di_pagamento_e_debiti_commerciali_delle_pubbliche_amministrazioni/monitoraggio_dei_tempi_di_pagamento_delle_pubbliche_amministrazioni/il_monitoraggio_dello_stock_di_debiti_commerciali_residui/2025/Tempi-di-pagamento/Fatture-del-2025-Pagamenti-e-relativi-tempi-medi-ponderati-di-pagamento-e-di-ritardo.xlsx"
+    },
+    "geography": {
+      "path": "src/data/generated/istat-municipality-geography.json",
+      "sha256": "0f7f042f631c81bb879160e2a5543132c031160e80d96b0340526697e773bb41"
+    },
+    "siopeReceipts2024": {
+      "path": "src/data/generated/siope-municipal-receipts-detail-2024.json",
+      "sha256": "da2cf783655b643bc6261d3c4c25264de6d477c94060933dc303e53182cc72e5"
+    },
+    "siopeReceipts2025": {
+      "path": "src/data/generated/siope-municipal-receipts-detail-2025.json",
+      "sha256": "cf6c232975360adc655cdda0e08b5a473b29c59f8f980848d8f13a59ddedfec6"
+    },
+    "siopeReceipts2026": {
+      "path": "src/data/generated/siope-municipal-receipts-detail-2026.json",
+      "sha256": "b89c087266e4f8ad12b28117a322651770efed20abefc0097513e92f37fcffea"
+    },
+    "siopePayments2024": {
+      "path": "src/data/generated/siope-municipal-detail-2024.json",
+      "sha256": "8615ed50cf269f1eeb81ebc61b7f3c421a68accb7da06c1f11914c1ba9949b73"
+    },
+    "siopePayments2025": {
+      "path": "src/data/generated/siope-municipal-detail-2025.json",
+      "sha256": "ab2c27c8d99083cbc23cf59dbd53f80f0e931a255812bea5b37700ad96d7f69e"
+    },
+    "siopePayments2026": {
+      "path": "src/data/generated/siope-municipal-detail.json",
+      "sha256": "ce96472766c2fd974060f029417c784732028c0065f36c8d8d5d45a09991a955"
+    }
+  },
+  "rules": {
+    "implausibleEarlyPaymentDays": 60,
+    "minPeerGroup": 30,
+    "highAdvanceShare": 0.5,
+    "perCapitaTolerance": 0.015,
+    "histogramEdges": [0.1, 0.25, 0.5, 1.0, 1.5]
+  },
+  "nationalByRegion": {
+    "note": "Grafici 10 e 12 della Relazione: procedure attive al 31/12/2025 per Regione. I riequilibri includono i 2 Piani respinti (Canna e Grisolia).",
+    "dissesti": {"PIE": 5, "LIG": 2, "LOM": 5, "TOS": 1, "MAR": 1, "LAZ": 14, "ABR": 7, "MOL": 2, "CAM": 46, "PUG": 9, "BAS": 3, "CAL": 61, "SIC": 71},
+    "riequilibri": {"PIE": 15, "LIG": 6, "LOM": 8, "TAA": 1, "VEN": 1, "ER": 2, "TOS": 2, "UMB": 2, "LAZ": 36, "ABR": 9, "MOL": 13, "CAM": 58, "PUG": 22, "BAS": 4, "CAL": 40, "SIC": 39}
+  },
+  "overrides": {
+    "nameFixes": [
+      {
+        "source": "Berenguardo",
+        "istatName": "Bereguardo",
+        "reason": "Refuso nella Tabella LOM/1: in provincia di Pavia esiste solo Bereguardo (ISTAT 018012), citato con il nome corretto nella nota 86 della stessa Relazione."
+      }
+    ],
+    "additions": [
+      {"region": "UMB", "name": "Montefalco", "province": "PG", "procedure": "R", "years": [2021], "inhabitants": 5410, "passiveMassEuro": 3619860, "sourceRef": "Tabella UMB/1", "reason": "L'Umbria non ha una tabella delle procedure attive: la riga viene dal riepilogo UMB/1 (stato Gestione, Aperto)."},
+      {"region": "UMB", "name": "Valtopina", "province": "PG", "procedure": "R", "years": [2022], "inhabitants": 1280, "passiveMassEuro": 573500, "sourceRef": "Tabella UMB/1", "reason": "Riepilogo UMB/1, stato Gestione, Aperto."},
+      {"region": "TOS", "name": "Portoferraio", "province": "LI", "procedure": "R", "years": [2023], "inhabitants": 11808, "passiveMassEuro": 7135449, "sourceRef": "Tabella TOS/1", "reason": "Riepilogo TOS/1, stato Istruttoria, Aperto."},
+      {"region": "TOS", "name": "Vicchio", "province": "FI", "procedure": "R", "years": [2025], "inhabitants": 8164, "passiveMassEuro": 3110144, "sourceRef": "Tabella TOS/1", "reason": "Riepilogo TOS/1, stato Istruttoria, Aperto."},
+      {"region": "TOS", "name": "Villafranca in Lunigiana", "province": "MS", "procedure": "D", "years": [2024], "inhabitants": 4649, "passiveMassEuro": 3581293, "sourceRef": "Tabella TOS/1", "reason": "Riepilogo TOS/1: riequilibrio 2016 finito nel dissesto 2024, aperto."},
+      {"region": "MAR", "name": "Fratte Rosa", "province": "PU", "procedure": "D", "years": [2019], "inhabitants": 941, "passiveMassEuro": 1296629, "sourceRef": "Tabella MAR/1 e par. 5.5", "reason": "Riepilogo MAR/1: unico dissesto ancora attivo nelle Marche, risalente al 2019."},
+      {"region": "TAA", "name": "Campo Tures", "province": "BZ", "procedure": "R", "years": [2017], "inhabitants": 5390, "passiveMassEuro": 14000000, "sourceRef": "par. 5.6, Trentino-Alto Adige", "reason": "Nessuna tabella regionale: procedura descritta nel testo (deliberazione n. 53 del 2 novembre 2017, Piano 2017-2036)."},
+      {"region": "VEN", "name": "Santo Stefano di Cadore", "province": "BL", "procedure": "R", "years": [2021], "inhabitants": 2403, "passiveMassEuro": 2003220, "sourceRef": "par. 5.6, Veneto", "reason": "Nessuna tabella regionale: procedura in gestione descritta nel testo (deliberazione n. 41 del 28 dicembre 2021)."},
+      {"region": "CAL", "name": "Canna", "province": "CS", "procedure": "R", "years": [2023], "inhabitants": null, "passiveMassEuro": 3136286, "sourceRef": "Tabella CAL/13 e nota 82", "stage": "piano-respinto", "reason": "Piano di riequilibrio respinto dalla Sezione regionale nel 2025, ricorso alle Sezioni riunite pendente al 31/12/2025. La Relazione lo conta tra le 485 procedure ma non nella tabella della Provincia di Cosenza."},
+      {"region": "CAL", "name": "Grisolia", "province": "CS", "procedure": "R", "years": [2024], "inhabitants": 2171, "passiveMassEuro": 7910954, "sourceRef": "Tabella CAL/13 e Tabella CAL/3", "stage": "piano-respinto", "reason": "Piano di riequilibrio respinto dalla Sezione regionale nel 2025, ricorso alle Sezioni riunite pendente al 31/12/2025. Contato tra le 485 procedure, non nella tabella della Provincia di Cosenza."}
+    ],
+    "gaps": [
+      {"region": "CAL", "procedure": "D", "missing": 3, "reason": "Il grafico nazionale conta 61 dissesti in Calabria, il capitolo regionale ne indica 60 e le tabelle provinciali ne elencano 58: i tre Comuni mancanti non sono identificabili per nome nella Relazione."},
+      {"region": "SIC", "procedure": "D", "missing": 1, "reason": "Il grafico nazionale conta 71 dissesti in Sicilia, le tabelle provinciali (109 Comuni) ne elencano 70: il Comune mancante non è identificabile per nome."},
+      {"region": "PIE", "procedure": "R", "missing": 2, "reason": "Il grafico nazionale conta 15 riequilibri in Piemonte, la Tabella PIE/1 e il testo del capitolo regionale ne indicano 13: i due Comuni mancanti non sono identificabili per nome."}
+    ]
+  },
+  "sources": [
+    {"id": "corte-conti", "label": "Corte dei conti, Sezione delle autonomie, Relazione al Parlamento sui Comuni in situazione di crisi finanziaria 2025 (delib. 15/SEZAUT/2026/FRG, depositata il 30 settembre 2026)", "owner": "Corte dei conti", "url": "https://www.corteconti.it/Download?id=b6816222-6364-44a2-9d96-6eca62390f27", "license": "Atto pubblico"},
+    {"id": "siope", "label": "SIOPE, incassi e pagamenti di cassa dei Comuni per Titolo, 2024, 2025 e gennaio-settembre 2026", "owner": "Ragioneria Generale dello Stato e Banca d'Italia", "url": "https://www.siope.it/", "license": "non dichiarata dalla fonte"},
+    {"id": "pcc", "label": "Piattaforma dei crediti commerciali, tempi medi ponderati di ritardo dei pagamenti 2024 e 2025", "owner": "Ragioneria Generale dello Stato", "url": "https://www.rgs.mef.gov.it/VERSIONE-I/tempi_di_pagamento_e_debiti_commerciali_delle_pubbliche_amministrazioni/monitoraggio/dati_per_singola_amministrazione/", "license": "dati pubblicati per legge (art. 1, comma 869, legge 145/2018)"},
+    {"id": "istat", "label": "ISTAT, codici e popolazione dei Comuni (SITUAS)", "owner": "ISTAT", "url": "https://situas.istat.it/web/#/territorio", "license": "CC BY 4.0"},
+    {"id": "qef1078", "label": "Banca d'Italia, Questioni di Economia e Finanza n. 1078, Machine learning methods for the prediction of municipal financial distress: evidence from Italy (novembre 2026)", "owner": "Banca d'Italia", "url": "https://www.bancaditalia.it/pubblicazioni/qef/2026-1078/index.html", "license": "Pubblicazione Banca d'Italia"}
+  ]
+}

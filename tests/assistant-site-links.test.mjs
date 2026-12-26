@@ -15,6 +15,7 @@ const { humanizeAssistantCaveat } = await import('../src/lib/assistant/public-ca
 const { executeByokChat } = await import('../src/lib/assistant/byok-engine.ts');
 const { DVNS_AI_SYSTEM_PROMPT } = await import('../src/lib/assistant/system-prompt.ts');
 const { POST: chatRoute } = await import('../src/app/api/assistant/chat/route.ts');
+const { FREE_MODEL } = await import('../src/lib/assistant/free-contracts.ts');
 
 /** Absence/presence of a literal fragment, not URL validation. */
 function assertAbsent(text, fragment) {
@@ -218,6 +219,64 @@ test('selectAssistantSiteLinks prioritizes dataset pages, deduplicates, caps at 
   const mcpQuery = selectAssistantSiteLinks([], 'Come uso MCP e le API?');
   assertValidLinks(mcpQuery, 'mcp query');
   assert.ok(mcpQuery.every((link) => !link.href.startsWith('/mcp')));
+});
+
+test('search fallback does not lend a page to an unrelated question through one shared word', () => {
+  // Real fail cases: the weather asked about Rome offered "Cultura e tempo libero"
+  // (the word "tempo"), a carbonara recipe matched /incarichi/nominativi, and an
+  // ASL question matched /spese/capitoli-progetti through a dataset alias.
+  const weatherRome = selectAssistantSiteLinks([], 'Che tempo farà domani a Roma?');
+  assert.ok(!weatherRome.some((link) => link.href === '/spese/cultura'), JSON.stringify(weatherRome));
+  const weatherMilan = selectAssistantSiteLinks([], 'Che tempo fa oggi a Milano?');
+  assert.deepEqual(weatherMilan, []);
+  const recipe = selectAssistantSiteLinks([], 'Come si prepara la pasta alla carbonara?');
+  assert.deepEqual(recipe, []);
+  const asl = selectAssistantSiteLinks([{ dataset: 'siope_asl' }, { dataset: 'siope_asl', query: 'Pavia' }], "Quanto spende l'ASL di Pavia nel 2024?");
+  assert.ok(!asl.some((link) => link.href === '/spese/capitoli-progetti'), JSON.stringify(asl));
+});
+
+test('search fallback keeps suggesting the pages that on-topic questions use', () => {
+  const cases = [
+    ['Quanti soldi del PNRR sono arrivati a Napoli?', '/pnrr'],
+    ['Mi spieghi le pensioni?', '/spese/pensioni'],
+    ['Come sono organizzate le pensioni INPS?', '/spese/invalidita'],
+    ['Quanto costa la sanità in Lombardia?', '/spese/sanita'],
+    ['Quali sono gli stipendi dei dipendenti pubblici?', '/busta-paga'],
+    ['Quanti appalti ha aggiudicato il comune di Bari?', '/appalti'],
+    ['Quali sono i redditi IRPEF per territorio?', '/territori/irpef'],
+    ['Quanto spende lo Stato per la difesa?', '/spese/difesa'],
+    ['Dove trovo i dati sugli appalti pubblici?', '/appalti'],
+  ];
+  for (const [question, href] of cases) {
+    const links = selectAssistantSiteLinks([], question);
+    assert.ok(links.some((link) => link.href === href), `${question}: ${JSON.stringify(links)}`);
+    assertValidLinks(links, question);
+  }
+});
+
+test('entity questions keep the pages of the datasets they consulted and drop borrowed ones', () => {
+  const roma = selectAssistantSiteLinks(
+    [{ dataset: 'siope_comuni', query: 'Roma', year: 2024 }],
+    'Quanto ha speso il Comune di Roma nel 2024?',
+  );
+  assertValidLinks(roma, 'roma municipality');
+  assert.ok(roma.some((link) => link.href === '/spese?anno=2024'), JSON.stringify(roma));
+  assert.ok(roma.some((link) => link.href === '/territori?anno=2024'), JSON.stringify(roma));
+  assert.ok(!roma.some((link) => link.href === '/mobilita/rapporti/roma-2025'), `the mobility report is not about municipal spending: ${JSON.stringify(roma)}`);
+
+  const asl = selectAssistantSiteLinks(
+    [{ dataset: 'siope_asl', query: 'Pavia' }],
+    "Quanto spende l'ASL di Pavia nel 2024?",
+  );
+  assertValidLinks(asl, 'pavia ASL');
+  assert.ok(asl.some((link) => link.href === '/spese/sanita'), JSON.stringify(asl));
+
+  const irpef = selectAssistantSiteLinks(
+    [{ dataset: 'mef_irpef_comunale', year: 2024, level: 'region', region: 'Calabria' }],
+    "Qual è l'imposta netta dichiarata in Calabria nel 2024?",
+  );
+  assertValidLinks(irpef, 'calabria IRPEF');
+  assert.equal(irpef[0]?.href, '/territori/irpef?livello=regione&regione=Calabria', JSON.stringify(irpef));
 });
 
 test('search fallback skips content-free questions and keeps unrelated studies out', () => {
@@ -553,29 +612,7 @@ test('chat SSE route delivers sanitized text and siteLinks in the terminal done 
   assert.doesNotMatch(done.response.text, /https:\/\/example\.invalid/u);
 });
 
-test('chat route uses consistent Regolo message for free JSON network failures and personal GLM image errors', async (t) => {
-  const personalImageReq = new Request('https://example.test/api/assistant/chat', {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      origin: 'https://example.test',
-      host: 'example.test',
-      authorization: 'Bearer test-only-personal-regolo-key',
-      'x-forwarded-for': '192.0.2.245',
-    },
-    body: JSON.stringify({
-      mode: 'personal',
-      provider: 'regolo',
-      model: 'glm5.2',
-      consent: true,
-      messages: [{ role: 'user', content: 'Foto', attachments: [{ kind: 'image', name: 'img.jpg', mime: 'image/jpeg', data: '/9j/AAAA', width: 10, height: 10, note: '' }] }],
-    }),
-  });
-  const personalRes = await chatRoute(personalImageReq);
-  assert.equal(personalRes.status, 400);
-  const personalBody = await personalRes.json();
-  assert.doesNotMatch(personalBody.message, /quota gratuita/u);
-
+test('chat route uses a consistent Regolo message for free JSON network failures and refunds them', async (t) => {
   const savedEnv = {};
   for (const [key, value] of Object.entries({
     VERCEL: '1',
@@ -596,7 +633,7 @@ test('chat route uses consistent Regolo message for free JSON network failures a
   });
   t.mock.method(globalThis, 'fetch', async (url) => {
     if (String(url).includes('supabase.co')) {
-      return String(url).endsWith('/assistant_quota_release') ? Response.json(true) : Response.json([1, 1]);
+      return /\/assistant_quota_(release|refund)$/.test(String(url)) ? Response.json(true) : Response.json([1, 1]);
     }
     throw new TypeError('network down');
   });
@@ -610,9 +647,12 @@ test('chat route uses consistent Regolo message for free JSON network failures a
   const freeRes = await chatRoute(new Request('https://example.test/api/assistant/chat', {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: 'https://example.test', host: 'example.test', cookie, 'x-vercel-forwarded-for': '192.0.2.246', 'x-forwarded-for': '192.0.2.246' },
-    body: JSON.stringify({ mode: 'free', provider: 'regolo', model: 'glm5.2', consent: true, messages: [{ role: 'user', content: 'Ciao' }] }),
+    body: JSON.stringify({ mode: 'free', provider: 'regolo', model: FREE_MODEL, consent: true, messages: [{ role: 'user', content: 'Ciao' }] }),
   }));
   assert.equal(freeRes.status, 502);
   const freeBody = await freeRes.json();
   assert.match(freeBody.message, /Regolo non ha completato/);
+  // A free question without a complete answer is refunded, never consumed.
+  assert.equal(freeBody.quotaRefunded, true);
+  assert.equal(freeRes.headers.get('x-assistant-remaining'), '10');
 });

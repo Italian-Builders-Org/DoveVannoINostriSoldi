@@ -1,6 +1,13 @@
 import { createHash } from "node:crypto";
+import { join } from "node:path";
 import { z } from "zod";
-import sourceLock from "../../../scripts/etl/specs/mef-iva-2024-2025.source.json";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
+import type { MefIvaSourceLock } from "@/lib/data/istat-source-lock-types";
+
+const sourceLock = readJsonSnapshot(
+  join(process.cwd(), "scripts/etl/specs/mef-iva-2024-2025.source.json"),
+  1024 * 1024,
+) as MefIvaSourceLock;
 
 const integer = z.number().int().refine(Number.isSafeInteger, "Intero non sicuro");
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {

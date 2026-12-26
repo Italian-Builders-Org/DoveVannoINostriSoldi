@@ -1,5 +1,4 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import type { ReactNode } from "react";
 
 import { coverage, KIND_LABEL, STATUS_LABEL, type FactKind, type LeggiChart, type LeggiFact, type LeggiIndicator, type LeggiMeasure, type LeggiSnapshot } from "@/lib/leggi";
@@ -7,19 +6,22 @@ import { loadLeggi, LeggiUnavailableError } from "@/lib/leggi-store";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
 import { LeggiChartView } from "./leggi-chart";
+import study from "../studies.module.css";
 import styles from "./leggi.module.css";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const PATH = "/studi/leggi-alla-prova";
 const title = "Le leggi alla prova dei numeri";
 const description =
   "Superbonus, reddito di cittadinanza, assegno di inclusione, decontribuzioni, taglio del cuneo, flat tax e assegno unico: quanto dovevano costare, quanto sono costati, chi ne ha beneficiato e cosa dicono le valutazioni ufficiali. Ogni cifra con la frase esatta del documento da cui viene.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi/leggi-alla-prova",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
+});
 
 // One verified snapshot per instance, read at request time from dvns_snapshots.
 export const dynamic = "force-dynamic";
@@ -410,15 +412,10 @@ export default async function LeggiStudy() {
 
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/studi">Studi</Link> <span aria-hidden="true">/</span> <span>Leggi alla prova</span>
-      </nav>
-
       <header className={styles.hero}>
         <p className={styles.eyebrow}>Studio · Leggi e conti pubblici · fonti verificate al {date(data.observedAt)}</p>
         <h1>{title}</h1>
-        {intro}
-        <dl className={styles.stats}>
+        <dl className={study.indicators}>
           <div>
             <dt>Misure analizzate</dt>
             <dd>{data.measures.length}</dd>
@@ -440,6 +437,7 @@ export default async function LeggiStudy() {
             <span>segnalate come «non valutato», mai come zero</span>
           </div>
         </dl>
+        {intro}
       </header>
 
       <nav className={styles.toc} aria-label="Indice delle misure">
@@ -545,6 +543,7 @@ export default async function LeggiStudy() {
           ; altre si aggiungono con lo stesso metodo.
         </p>
       </section>
+      <StudyNewsletterCta />
     </main>
   );
 }

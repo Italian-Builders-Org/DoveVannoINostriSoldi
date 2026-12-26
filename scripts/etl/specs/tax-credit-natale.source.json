@@ -1,0 +1,951 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "tax-credit-natale",
+  "version": "2026.2",
+  "observedAt": "2026-12-17",
+  "listsPage": "https://cinema.cultura.gov.it/amministrazione-trasparente/sovvenzioni-contributi-sussidi-vantaggi-economici/atti-di-concessione-elenco-dei-beneficiari/",
+  "artefacts": {
+    "mic2014": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2014.xlsx",
+      "sha256": "940332edb095b10b145ebb33bf4d787ffe136a068f23fe786c8adde79a8f6d66",
+      "bytes": 1434153,
+      "url": "https://cinema.cultura.gov.it/download/24171/",
+      "year": 2014
+    },
+    "mic2015": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2015.xlsx",
+      "sha256": "33b2d39e269002a311510edd91077a1e226283b8af7466f20f2e6c994eb06a45",
+      "bytes": 1450215,
+      "url": "https://cinema.cultura.gov.it/download/24178/",
+      "year": 2015
+    },
+    "mic2016": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2016.xlsx",
+      "sha256": "6ceb6b393b1cbd8c732248994d622cd32555b78b00bd018a7729b02583f063bd",
+      "bytes": 1193508,
+      "url": "https://cinema.cultura.gov.it/download/24180/",
+      "year": 2016
+    },
+    "mic2017": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2017.xlsx",
+      "sha256": "09d16a89ff417c83e05de6511f03b92d192b470e4b996796505c845151e0de7e",
+      "bytes": 56401,
+      "url": "https://cinema.cultura.gov.it/download/24182/",
+      "year": 2017
+    },
+    "mic2018": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2018.pdf",
+      "sha256": "1a9c71ed7fd58a0c645db227071ec167ebedf29e70f72700df08a2f3f3db7c9d",
+      "bytes": 648138,
+      "url": "https://cinema.cultura.gov.it/download/11603/",
+      "year": 2018
+    },
+    "mic2019": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2019.xlsx",
+      "sha256": "925ea11ee7e148381a92b93236ed7243bcd83d95b5d9836ed8872c6bbef8d213",
+      "bytes": 243973,
+      "url": "https://cinema.cultura.gov.it/download/1472/",
+      "year": 2019
+    },
+    "mic2020": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2020.xlsx",
+      "sha256": "25df5ffe7275c64bcba20431f8e2bd4e4851e25fa80935faa3ce00800493a780",
+      "bytes": 388655,
+      "url": "https://cinema.cultura.gov.it/download/1469/",
+      "year": 2020
+    },
+    "mic2021": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2021.xlsx",
+      "sha256": "8607ce17f260a711fb69af5f6b9bb3c885ed1770cdddc3ca2560e314ba585da7",
+      "bytes": 156090,
+      "url": "https://cinema.cultura.gov.it/download/25586/",
+      "year": 2021
+    },
+    "mic2022": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2022.xlsx",
+      "sha256": "a80b7810ab115af227072d9f0a9d6631d7da7781db9c2fee9b5449ab8e034171",
+      "bytes": 204994,
+      "url": "https://cinema.cultura.gov.it/download/29840/",
+      "year": 2022
+    },
+    "mic2023": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2023.xlsx",
+      "sha256": "5a749385101edf707012de89b751a1721407c807ce37238f5665aab071165c1a",
+      "bytes": 163930,
+      "url": "https://cinema.cultura.gov.it/download/32849/",
+      "year": 2023
+    },
+    "mic2024": {
+      "path": ".cache/tax-credit-natale/mic/elenco-2024.xlsx",
+      "sha256": "52538482916177ae09a534abc9554e1251d475d78063283e29770189899bccdf",
+      "bytes": 151606,
+      "url": "https://cinema.cultura.gov.it/download/36007/",
+      "year": 2024
+    },
+    "dm281": {
+      "path": ".cache/tax-credit-natale/mic/dm-281-2026.pdf",
+      "sha256": "a01abb3d8f6de39d4e057f82ae3ba676f6bc34ff6282cda28a9101804fb81c07",
+      "bytes": 947296,
+      "url": "https://cinema.cultura.gov.it/wp-content/uploads/2026/09/DM_MIC_MEF_tax_credit_cinema_225_2024_per_firma_signed.pdf"
+    }
+  },
+  "keyword": "\\bnatale\\b|\\bbabbo\\b|christmas|santa claus",
+  "keywordExclude": "\\bnatalia\\b",
+  "titles": {
+    "10 GIORNI CON BABBO NATALE": {
+      "title": "10 giorni con Babbo Natale",
+      "kind": "cinema",
+      "expectedEur": 1989959.0,
+      "release": {
+        "channel": "piattaforma",
+        "where": "Prime Video, cinema chiusi per il Covid"
+      },
+      "boxOffice": {
+        "quality": "niente_sala",
+        "eur": null,
+        "note": "su Prime Video dal 4 dicembre 2020, con i cinema chiusi per il Covid",
+        "source": {
+          "label": "Wikipedia",
+          "url": "https://it.wikipedia.org/wiki/10_giorni_con_Babbo_Natale"
+        },
+        "spectators": null,
+        "spectatorsSource": null
+      },
+      "grantzyEur": 1989959.0
+    },
+    "AIUTO E NATALE": {
+      "title": "Aiuto! È Natale!",
+      "kind": "cinema",
+      "expectedEur": 1495005.27,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2022-12-01"
+      },
+      "boxOffice": {
+        "quality": "totale",
+        "eur": 39900,
+        "note": "39,9 mila euro secondo MYmovies",
+        "source": {
+          "label": "MYmovies",
+          "url": "https://www.mymovies.it/film/2022/aiuto-e-natale/"
+        },
+        "spectators": 10530,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/334763"
+        },
+        "upgraded": true
+      },
+      "grantzyEur": 1495005.27
+    },
+    "AMICI COME PRIMA": {
+      "title": "Amici come prima",
+      "kind": "cinema",
+      "expectedEur": 2982411.19,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2018-12-19"
+      },
+      "boxOffice": {
+        "quality": "totale",
+        "eur": 8238631,
+        "note": "totale",
+        "source": {
+          "label": "Wikipedia",
+          "url": "https://it.wikipedia.org/wiki/Amici_come_prima_(film_2018)"
+        },
+        "spectators": 1162625,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/77584"
+        }
+      },
+      "grantzyEur": 2982411.19
+    },
+    "BABBO NATALE NON VIENE DAL NORD": {
+      "title": "Babbo Natale non viene dal Nord",
+      "kind": "cinema",
+      "expectedEur": 379201.93,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2015-11-26"
+      },
+      "boxOffice": {
+        "quality": "totale",
+        "eur": 200323,
+        "note": "totale, in 64 sale",
+        "source": {
+          "label": "Wikipedia",
+          "url": "https://it.wikipedia.org/wiki/Babbo_Natale_non_viene_da_Nord"
+        },
+        "spectators": 47161,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/65260"
+        }
+      },
+      "grantzyEur": 379201.93
+    },
+    "CHI HA INCASTRATO BABBO NATALE": {
+      "title": "Chi ha incastrato Babbo Natale?",
+      "kind": "cinema",
+      "expectedEur": 4047826.93,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2021-12-16"
+      },
+      "boxOffice": {
+        "quality": "totale",
+        "eur": 2100000,
+        "note": "2,1 milioni secondo MYmovies; nel solo 2021 Cinetel conta 1.850.419 euro",
+        "source": {
+          "label": "MYmovies",
+          "url": "https://www.mymovies.it/film/2021/chi-ha-incastrato-babbo-natale/"
+        },
+        "spectators": 301220,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/92700"
+        }
+      },
+      "grantzyEur": 4047826.93
+    },
+    "COLPI DI FORTUNA": {
+      "title": "Colpi di fortuna",
+      "kind": "cinema",
+      "expectedEur": 1777594.6,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2013-12-19"
+      },
+      "boxOffice": {
+        "quality": "totale",
+        "eur": 10861000,
+        "note": "totale finale",
+        "source": {
+          "label": "Wikipedia",
+          "url": "https://it.wikipedia.org/wiki/Colpi_di_fortuna"
+        },
+        "spectators": 1606204,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/43716"
+        }
+      },
+      "grantzyEur": 1777594.6
+    },
+    "ELF ME": {
+      "title": "Elf Me",
+      "kind": "web",
+      "expectedEur": 246381.07,
+      "release": {
+        "channel": "piattaforma",
+        "where": "Prime Video"
+      },
+      "grantzyEur": 246381.07
+    },
+    "IL NATALE DELLA MAMMA IMPERFETTA": {
+      "title": "Il Natale della mamma imperfetta",
+      "kind": "cinema",
+      "expectedEur": 123171.11,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2013-12-17"
+      },
+      "boxOffice": {
+        "quality": "mancante",
+        "eur": null,
+        "note": "un solo giorno in sala, poi su Rai 2: incasso non trovato",
+        "source": {
+          "label": "Wikipedia",
+          "url": "https://it.wikipedia.org/wiki/Il_Natale_della_mamma_imperfetta"
+        },
+        "spectators": 3571,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/43819"
+        }
+      },
+      "grantzyEur": 123171.11
+    },
+    "IL PRIMO NATALE": {
+      "title": "Il primo Natale",
+      "kind": "cinema",
+      "expectedEur": 3890501.64,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2019-12-12"
+      },
+      "boxOffice": {
+        "quality": "totale",
+        "eur": 15400000,
+        "note": "15,4 milioni secondo MYmovies, cifra arrotondata; Wikipedia riporta 15,35 milioni nel primo mese",
+        "source": {
+          "label": "MYmovies",
+          "url": "https://www.mymovies.it/film/2019/il-primo-natale/"
+        },
+        "spectators": 2364833,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/84666"
+        },
+        "upgraded": true
+      },
+      "grantzyEur": 3890501.64
+    },
+    "IMPROVVISAMENTE NATALE": {
+      "title": "Improvvisamente Natale",
+      "kind": "web",
+      "expectedEur": 1420067.64,
+      "release": {
+        "channel": "piattaforma",
+        "where": "Prime Video"
+      },
+      "grantzyEur": 1420067.64
+    },
+    "IN FUGA CON BABBO NATALE": {
+      "title": "In fuga con Babbo Natale",
+      "kind": "web",
+      "expectedEur": 1683450.01,
+      "release": {
+        "channel": "piattaforma",
+        "where": "Netflix"
+      },
+      "grantzyEur": 1683450.01
+    },
+    "IN VACANZA SU MARTE": {
+      "title": "In vacanza su Marte",
+      "kind": "cinema",
+      "expectedEur": 2081908.01,
+      "release": {
+        "channel": "piattaforma",
+        "where": "on demand e Sky, cinema chiusi per il Covid"
+      },
+      "boxOffice": {
+        "quality": "niente_sala",
+        "eur": null,
+        "note": "on demand dal 13 dicembre 2020, con i cinema chiusi per il Covid",
+        "source": {
+          "label": "Wikipedia",
+          "url": "https://it.wikipedia.org/wiki/In_vacanza_su_Marte"
+        },
+        "spectators": null,
+        "spectatorsSource": null
+      },
+      "grantzyEur": 2081908.01
+    },
+    "INDOVINA CHI VIENE A NATALE": {
+      "title": "Indovina chi viene a Natale?",
+      "kind": "cinema",
+      "expectedEur": 2690574.43,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2013-12-19"
+      },
+      "boxOffice": {
+        "quality": "totale",
+        "eur": 7430592,
+        "note": "totale della stagione 2013-14",
+        "source": {
+          "label": "MYmovies, ripreso da Solaris",
+          "url": "https://www.solaris.news/2014/07/tirando-le-somme-stagione-2013-2014.html"
+        },
+        "spectators": 1148562,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/43719"
+        }
+      },
+      "grantzyEur": 2690574.43
+    },
+    "IO E BABBO NATALE": {
+      "title": "Io e Babbo Natale",
+      "kind": "cinema",
+      "expectedEur": 9255.96,
+      "release": {
+        "channel": "sala",
+        "where": "progetto in sviluppo"
+      },
+      "boxOffice": {
+        "quality": "mancante",
+        "eur": null,
+        "note": "credito solo per lo sviluppo del progetto: nessuna uscita in sala trovata",
+        "source": null,
+        "spectators": null,
+        "spectatorsSource": null
+      }
+    },
+    "IO SONO BABBO NATALE": {
+      "title": "Io sono Babbo Natale",
+      "kind": "cinema",
+      "expectedEur": 1993765.2,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2021-11-03"
+      },
+      "boxOffice": {
+        "quality": "totale",
+        "eur": 1700000,
+        "note": "1,7 milioni secondo MYmovies; nel solo 2021 ANICA-Cinetel conta 1.677.643 euro e dopo il 2021 LUMIERE registra 267 spettatori",
+        "source": {
+          "label": "MYmovies",
+          "url": "https://www.mymovies.it/film/2021/io-sono-babbo-natale/"
+        },
+        "spectators": 257658,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/92701"
+        },
+        "upgraded": true
+      },
+      "grantzyEur": 1993765.2
+    },
+    "LA BUONA STREGA DI NATALE": {
+      "title": "La buona strega di Natale",
+      "kind": "cinema",
+      "expectedEur": 1794830.16,
+      "release": {
+        "channel": "sala",
+        "where": "cinema, uscita non trovata"
+      },
+      "boxOffice": {
+        "quality": "mancante",
+        "eur": null,
+        "note": "uscita in sala non trovata; il film risulta su Prime Video",
+        "source": {
+          "label": "CinemaItaliano",
+          "url": "https://www.cinemaitaliano.info/film/24578/saladvdtv/la-buona-strega-del-natale.html"
+        },
+        "spectators": null,
+        "spectatorsSource": null
+      },
+      "grantzyEur": 1794830.16
+    },
+    "LA CENA DI NATALE": {
+      "title": "La cena di Natale",
+      "kind": "cinema",
+      "expectedEur": 1262137.19,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2016-11-24"
+      },
+      "boxOffice": {
+        "quality": "totale",
+        "eur": 2193266,
+        "note": "anno solare 2016 secondo Cinetel; dopo il 2016 LUMIERE conta meno di 1.500 spettatori",
+        "source": {
+          "label": "CinemaItaliano",
+          "url": "https://www.cinemaitaliano.info/news/39457/la-top-100-degli-italiani-al-box-office-stravince.html"
+        },
+        "spectators": 375316,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/69396"
+        },
+        "upgraded": true
+      },
+      "grantzyEur": 1262137.19
+    },
+    "LILLY THE WITCH SAVES CHRISTMAS": {
+      "title": "Lilly the Witch saves Christmas",
+      "kind": "cinema",
+      "expectedEur": 178184.16,
+      "release": {
+        "channel": "sala",
+        "where": "cinema, uscita in Italia non trovata"
+      },
+      "boxOffice": {
+        "quality": "mancante",
+        "eur": null,
+        "note": "LUMIERE non registra un'uscita nelle sale italiane",
+        "source": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/73904"
+        },
+        "spectators": null,
+        "spectatorsSource": null
+      }
+    },
+    "NATALE A 5 STELLE": {
+      "title": "Natale a 5 stelle",
+      "kind": "tv",
+      "expectedEur": 591819.67,
+      "release": {
+        "channel": "piattaforma",
+        "where": "Netflix"
+      },
+      "grantzyEur": 591819.67
+    },
+    "NATALE A LONDRA": {
+      "title": "Natale a Londra",
+      "kind": "cinema",
+      "expectedEur": 1681066.79,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2016-12-15"
+      },
+      "boxOffice": {
+        "quality": "totale",
+        "eur": 4320977,
+        "note": "totale",
+        "source": {
+          "label": "4pareteita",
+          "url": "https://www.4pareteita.it/2026/12/11/cinepanettoni-classifica-incassi-cinema/"
+        },
+        "spectators": 666453,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/69391"
+        }
+      },
+      "grantzyEur": 1681066.79
+    },
+    "NATALE A TUTTI I COSTI": {
+      "title": "Natale a tutti i costi",
+      "kind": "web",
+      "expectedEur": 1318063.21,
+      "release": {
+        "channel": "piattaforma",
+        "where": "Netflix"
+      },
+      "grantzyEur": 1318063.21
+    },
+    "NATALE COL BOSS": {
+      "title": "Natale col boss",
+      "kind": "cinema",
+      "expectedEur": 1155296.2,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2015-12-16"
+      },
+      "boxOffice": {
+        "quality": "totale",
+        "eur": 7526422,
+        "note": "totale, dato Cinetel riportato senza fonte",
+        "source": {
+          "label": "Wikipedia",
+          "url": "https://it.wikipedia.org/wiki/Natale_col_boss"
+        },
+        "spectators": 1121701,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/65222"
+        }
+      },
+      "grantzyEur": 1155296.2
+    },
+    "NATALE DA CHEF": {
+      "title": "Natale da chef",
+      "kind": "cinema",
+      "expectedEur": 1051710.86,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2017-12-14"
+      },
+      "boxOffice": {
+        "quality": "parziale",
+        "eur": 2700000,
+        "note": "prime tre settimane",
+        "source": {
+          "label": "MYmovies",
+          "url": "https://www.mymovies.it/film/2017/natale-da-chef/"
+        },
+        "spectators": 399801,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/72566"
+        }
+      },
+      "grantzyEur": 1051710.86
+    },
+    "NATALE IN CASA CUPIELLO": {
+      "title": "Natale in casa Cupiello",
+      "kind": "tv",
+      "expectedEur": 1104094.07,
+      "release": {
+        "channel": "piattaforma",
+        "where": "Rai 1"
+      },
+      "grantzyEur": 1104094.07
+    },
+    "ODIO IL NATALE": {
+      "title": "Odio il Natale",
+      "kind": "web",
+      "expectedEur": 1860014.18,
+      "release": {
+        "channel": "piattaforma",
+        "where": "Netflix"
+      },
+      "grantzyEur": 1860014.18
+    },
+    "ODIO IL NATALE 2": {
+      "title": "Odio il Natale 2",
+      "kind": "web",
+      "expectedEur": 1497397.19,
+      "release": {
+        "channel": "piattaforma",
+        "where": "Netflix"
+      },
+      "grantzyEur": 1497397.19
+    },
+    "OGNI MALEDETTO NATALE": {
+      "title": "Ogni maledetto Natale",
+      "kind": "cinema",
+      "expectedEur": 1239564.96,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2014-11-27"
+      },
+      "boxOffice": {
+        "quality": "parziale",
+        "eur": 2100000,
+        "note": "prime quattro settimane",
+        "source": {
+          "label": "MYmovies",
+          "url": "https://www.mymovies.it/film/2014/ognimaledettonatale/"
+        },
+        "spectators": 325348,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/49434"
+        }
+      },
+      "grantzyEur": 1239564.96
+    },
+    "POVERI MA RICCHI": {
+      "title": "Poveri ma ricchi",
+      "kind": "cinema",
+      "expectedEur": 1909656.6,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2016-12-15"
+      },
+      "boxOffice": {
+        "quality": "parziale",
+        "eur": 6864360,
+        "note": "circa 6,86 milioni; per MYmovies è l'incasso delle prime quattro settimane, Wikipedia riporta 7.272.904 euro",
+        "source": {
+          "label": "Il Cineocchio",
+          "url": "https://www.ilcineocchio.it/cinema/riflessione-2017-anno-incassi-decretano-morte-del-cinepanettone-classico/"
+        },
+        "spectators": 1034779,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/69388"
+        }
+      },
+      "grantzyEur": 1909656.6
+    },
+    "POVERI MA RICCHISSIMI": {
+      "title": "Poveri ma ricchissimi",
+      "kind": "cinema",
+      "expectedEur": 1789398.0,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2017-12-14"
+      },
+      "boxOffice": {
+        "quality": "parziale",
+        "eur": 6200000,
+        "note": "dopo tre settimane, dato ComingSoon",
+        "source": {
+          "label": "Wikipedia",
+          "url": "https://it.wikipedia.org/wiki/Poveri_ma_ricchissimi"
+        },
+        "spectators": 888350,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/72532"
+        },
+        "upgraded": true
+      },
+      "grantzyEur": 1789398.0
+    },
+    "SUPER VACANZE DI NATALE": {
+      "title": "Super vacanze di Natale",
+      "kind": "cinema",
+      "expectedEur": 217574.63,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2017-12-14"
+      },
+      "boxOffice": {
+        "quality": "parziale",
+        "eur": 538963,
+        "note": "al 4 gennaio 2018; MYmovies indica 392 mila euro",
+        "source": {
+          "label": "Il Cineocchio",
+          "url": "https://www.ilcineocchio.it/cinema/riflessione-2017-anno-incassi-decretano-morte-del-cinepanettone-classico/"
+        },
+        "spectators": 79671,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/72641"
+        }
+      },
+      "grantzyEur": 285149.26
+    },
+    "THE CHRISTMAS SHOW": {
+      "title": "The Christmas Show",
+      "kind": "cinema",
+      "expectedEur": 1858727.96,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2022-11-17"
+      },
+      "boxOffice": {
+        "quality": "totale",
+        "eur": 45100,
+        "note": "45,1 mila euro secondo MYmovies",
+        "source": {
+          "label": "MYmovies",
+          "url": "https://www.mymovies.it/film/2022/the-christmas-show/"
+        },
+        "spectators": 5812,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/334789"
+        },
+        "upgraded": true
+      },
+      "grantzyEur": 1858727.96
+    },
+    "UN NATALE AL SUD": {
+      "title": "Un Natale al Sud",
+      "kind": "cinema",
+      "expectedEur": 450892.77,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2016-12-01"
+      },
+      "boxOffice": {
+        "quality": "totale",
+        "eur": 2977879,
+        "note": "stagione 2016-17",
+        "source": {
+          "label": "CinemaItaliano",
+          "url": "https://www.cinemaitaliano.info/news/39457/la-top-100-degli-italiani-al-box-office-stravince.html"
+        },
+        "spectators": 512426,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/69392"
+        }
+      },
+      "grantzyEur": 548429.6
+    },
+    "UN NATALE STUPEFACENTE": {
+      "title": "Un Natale stupefacente",
+      "kind": "cinema",
+      "expectedEur": 1015494.84,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2014-12-18"
+      },
+      "boxOffice": {
+        "quality": "totale",
+        "eur": 5923000,
+        "note": "totale al 12 gennaio 2015",
+        "source": {
+          "label": "Wikipedia",
+          "url": "https://it.wikipedia.org/wiki/Un_Natale_stupefacente"
+        },
+        "spectators": 871841,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/49424"
+        }
+      },
+      "grantzyEur": 1015494.84
+    },
+    "VACANZE AI CARAIBI GIA VACANZE DI NATALE AI CARAIBI": {
+      "title": "Vacanze ai Caraibi (già Vacanze di Natale ai Caraibi)",
+      "kind": "cinema",
+      "expectedEur": 1899324.6,
+      "release": {
+        "channel": "sala",
+        "where": "cinema",
+        "date": "2015-12-16"
+      },
+      "boxOffice": {
+        "quality": "totale",
+        "eur": 7404397,
+        "note": "totale",
+        "source": {
+          "label": "Wikipedia",
+          "url": "https://it.wikipedia.org/wiki/Vacanze_ai_Caraibi"
+        },
+        "spectators": 1085103,
+        "spectatorsSource": {
+          "label": "LUMIERE, Osservatorio europeo dell'audiovisivo",
+          "url": "https://lumiere.obs.coe.int/movie/65221"
+        }
+      },
+      "grantzyEur": 1899324.6
+    }
+  },
+  "excludedTitles": [
+    {
+      "key": "LA BEFANA VIEN DI NOTTE",
+      "title": "La Befana vien di notte",
+      "reason": "Film sull'Epifania, senza Natale nel titolo."
+    },
+    {
+      "key": "LA BEFANA VIEN DI NOTTE II LE ORIGINI",
+      "title": "La Befana vien di notte II. Le origini",
+      "reason": "Film sull'Epifania, senza Natale nel titolo."
+    },
+    {
+      "key": "COSA FAI A CAPODANNO",
+      "title": "Cosa fai a Capodanno?",
+      "reason": "Film su Capodanno, senza Natale nel titolo."
+    },
+    {
+      "key": "NATALE DE GRAZIA",
+      "title": "Natale De Grazia",
+      "reason": "Natale è il nome di una persona, non la festa."
+    }
+  ],
+  "rates": {
+    "decree": "Decreto interministeriale MiC-MEF 6 luglio 2026, n. 281",
+    "amends": "Decreto interministeriale 10 luglio 2024, n. 225",
+    "article": "Art. 13",
+    "rows": [
+      {
+        "who": "Produttori indipendenti",
+        "before": 40,
+        "after": 30
+      },
+      {
+        "who": "Produttori non indipendenti e imprese non europee",
+        "before": 30,
+        "after": 20
+      }
+    ],
+    "phrases": [
+      "all'articolo 13, sono apportate le seguenti modificazioni: 1) al comma 1, le parole: “40 per cento” sono sostituite dalle seguenti: “30 per cento”",
+      "al comma 3, le parole: “30 per cento” sono sostituite dalle seguenti: “20 per cento”"
+    ]
+  },
+  "expected": {
+    "titles": 34,
+    "totalEur": 50686322.03
+  },
+  "extraTitles": [
+    "COLPI DI FORTUNA",
+    "POVERI MA RICCHI",
+    "POVERI MA RICCHISSIMI",
+    "AMICI COME PRIMA",
+    "IN VACANZA SU MARTE",
+    "ELF ME"
+  ],
+  "grantzy": {
+    "url": "https://grantzy.com",
+    "titles": 32,
+    "creditEur": 50663993.37
+  },
+  "boxOfficeSources": {
+    "lumiere": {
+      "label": "LUMIERE, banca dati dell'Osservatorio europeo dell'audiovisivo (Consiglio d'Europa)",
+      "url": "https://lumiere.obs.coe.int/"
+    }
+  },
+  "investorSectors": {
+    "BANCA DEL FUCINO": {
+      "sector": "banca"
+    },
+    "BANCA PATRIMONI SELLA C": {
+      "sector": "banca"
+    },
+    "BANCA SELLA": {
+      "sector": "banca"
+    },
+    "CARNET": {
+      "sector": "non_identificata"
+    },
+    "CASINO MUNICIPALE DI CAMPIONE D ITALIA": {
+      "sector": "societa_pubblica",
+      "activity": "casinò del Comune di Campione d'Italia"
+    },
+    "CONSULTINVEST INVESTIMENTI SIM": {
+      "sector": "banca",
+      "activity": "società di investimento"
+    },
+    "CONSULTINVEST PARTECIPAZIONI": {
+      "sector": "banca",
+      "activity": "società finanziaria"
+    },
+    "ESSEQUAMVIDERI": {
+      "sector": "non_identificata"
+    },
+    "FACTORIT": {
+      "sector": "banca",
+      "activity": "factoring"
+    },
+    "FERRARINI": {
+      "sector": "altra_impresa",
+      "activity": "salumi"
+    },
+    "GIOVE": {
+      "sector": "non_identificata"
+    },
+    "GROUPAMA ASSICURAZIONI": {
+      "sector": "assicurazione"
+    },
+    "IMPREBANCA": {
+      "sector": "banca"
+    },
+    "LLOYD S BAIA HOTEL": {
+      "sector": "altra_impresa",
+      "activity": "albergo"
+    },
+    "MANSUTTI": {
+      "sector": "assicurazione",
+      "activity": "broker assicurativo"
+    },
+    "MORATO PANE": {
+      "sector": "altra_impresa",
+      "activity": "pane confezionato"
+    },
+    "SAL DE RISO COSTA D AMALFI": {
+      "sector": "altra_impresa",
+      "activity": "pasticceria"
+    },
+    "SANFELICE 1893 BANCA POPOLARE SOC COOP P A": {
+      "sector": "banca"
+    },
+    "UNICREDIT FACTORING": {
+      "sector": "banca",
+      "activity": "factoring"
+    },
+    "UNICREDIT": {
+      "sector": "banca"
+    },
+    "UNIPOL BANCA": {
+      "sector": "banca"
+    },
+    "VIRIS": {
+      "sector": "non_identificata"
+    }
+  }
+}

@@ -1,16 +1,17 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
-import { compactEuro, exactEuro, integer } from "@/lib/format";
+import { compactEuro, exactEuro, integer, siopePeriod } from "@/lib/format";
 import { availableSiopeReceiptsYears, querySiopeMunicipalReceipts } from "@/lib/siope-receipts";
 import { ReceiptsSources } from "./receipts-sources";
-import { receiptsPageFilters, receiptsPageHref, receiptsPeriodLabel, receiptsStatusLabel } from "./receipts-view";
+import { receiptsPageFilters, receiptsPageHref, receiptsPeriodLabel } from "./receipts-view";
 import styles from "./entrate.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/entrate",
   title: "Incassi comunali",
   description: "Incassi di cassa SIOPE dei Comuni nel 2024, 2025 e 2026: totali nazionali e regionali, ricerca comunale, periodi e fonti verificabili. Il periodo più recente può essere parziale.",
   alternates: { canonical: "/entrate" },
-};
+});
 
 export default async function ReceiptsPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -42,11 +43,24 @@ export default async function ReceiptsPage({ searchParams }: {
       <div className="page-intro">
         <p className="eyebrow">SIOPE · Incassi di cassa dei Comuni</p>
         <h1>Quanto incassano i Comuni</h1>
-        <p>Le entrate di cassa registrate da SIOPE: da dove arrivano i soldi incassati dai Comuni italiani.</p>
-        <span className="data-status" data-tone={period.completeness === "partial" ? "partial" : "complete"}>
-          {receiptsStatusLabel(period)}
-        </span>
+        <p>
+          Incassi dei Comuni italiani per provenienza{" "}
+          <strong>
+            {siopePeriod(period.year, period.endMonth, period.completeness === "partial")}
+            {period.completeness === "complete" && " Anno completo."}
+          </strong>
+        </p>
       </div>
+
+      <section aria-labelledby="receipts-national-title">
+        <h2 className="panel-title" id="receipts-national-title">Quadro nazionale · {data.year}</h2>
+        <div className="stat-strip stat-overview">
+          <div><span className="stat-label">Totale incassato in Italia</span><span className="stat-value">{compactEuro(data.totalCollected)}</span><span className="stat-note">{exactEuro(data.totalCollected)} esatti</span></div>
+          <div><span className="stat-label">Per abitante coperto</span><span className="stat-value">{data.nationalPerCapita === null ? "Non disponibile" : exactEuro(data.nationalPerCapita)}</span><span className="stat-note">Popolazione SIOPE, riferimento temporale non dichiarato</span></div>
+          <div><span className="stat-label">Comuni con movimenti</span><span className="stat-value">{integer(data.coverage.withMovements)}</span><span className="stat-note">su {integer(data.coverage.activeSiopeMunicipalities)} Comuni nell’anagrafica</span></div>
+          <div><span className="stat-label">Periodo osservato</span><span className="stat-value">Gennaio-{data.latestMonthLabel.toLocaleLowerCase("it-IT")}</span><span className="stat-note">{period.completeness === "partial" ? "Dati parziali" : "Anno completo"} · {data.year}</span></div>
+        </div>
+      </section>
 
       <section className="panel" aria-labelledby="receipts-filters-title">
         <div className={styles.heading}>
@@ -76,17 +90,6 @@ export default async function ReceiptsPage({ searchParams }: {
           {filters.region || filters.query || filters.code ? <Link href={receiptsPageHref({ year: data.year })}>Azzera i filtri</Link> : null}
         </p>
         {filters.code ? <p className={styles.note}>Codice selezionato: {filters.code}.</p> : null}
-      </section>
-
-      <section aria-labelledby="receipts-national-title">
-        <h2 className="panel-title" id="receipts-national-title">Quadro nazionale · {data.year}</h2>
-        <div className="stat-strip">
-          <div><span className="stat-label">Totale incassato in Italia</span><span className="stat-value">{compactEuro(data.totalCollected)}</span><span className="stat-note">{exactEuro(data.totalCollected)} esatti</span></div>
-          <div><span className="stat-label">Per abitante coperto</span><span className="stat-value">{data.nationalPerCapita === null ? "Non disponibile" : exactEuro(data.nationalPerCapita)}</span><span className="stat-note">Popolazione SIOPE, riferimento temporale non dichiarato</span></div>
-          <div><span className="stat-label">Comuni con movimenti</span><span className="stat-value">{integer(data.coverage.withMovements)}</span><span className="stat-note">su {integer(data.coverage.activeSiopeMunicipalities)} Comuni nell’anagrafica</span></div>
-          <div><span className="stat-label">Periodo osservato</span><span className="stat-value">Gennaio-{data.latestMonthLabel.toLocaleLowerCase("it-IT")}</span><span className="stat-note">{period.completeness === "partial" ? "Dati parziali" : "Anno completo"} · {data.year}</span></div>
-        </div>
-
       </section>
 
       <div className={styles.split}>

@@ -1,11 +1,7 @@
 import "server-only";
 
-import summary2024 from "@/data/generated/siope-municipal-receipts-2024.json";
-import summary2025 from "@/data/generated/siope-municipal-receipts-2025.json";
-import summary2026 from "@/data/generated/siope-municipal-receipts-2026.json";
-import detail2024 from "@/data/generated/siope-municipal-receipts-detail-2024.json";
-import detail2025 from "@/data/generated/siope-municipal-receipts-detail-2025.json";
-import detail2026 from "@/data/generated/siope-municipal-receipts-detail-2026.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import {
   siopeReceiptsPeriod,
   validateSiopeReceiptsArtifacts,
@@ -16,20 +12,86 @@ import { getSiopeMunicipalSnapshot } from "@/lib/siope-snapshot";
 import { getSiopeMunicipalityDetail } from "@/lib/siope-municipality-detail";
 import { eurosPerSquareKilometreCents, getMunicipalityGeographyByTaxCodeIfNameAgrees } from "@/lib/municipality-geography";
 import { formatRegionNotFoundError, resolveCanonicalRegionName } from "@/lib/region-query";
-import { municipalityNameKey, rankMunicipalityMatches } from "@/lib/municipality-name-match";
+import { municipalityNameKey, rankPrecomputedMunicipalityMatches } from "@/lib/municipality-name-match";
 
 export type { SiopeMunicipalReceiptsSnapshot, SiopeReceiptsPeriod } from "@/lib/data/siope-receipts-contract";
 export const availableSiopeReceiptsYears: readonly number[] = [2026, 2025, 2024];
-const artifacts = new Map([
-  [2026, validateSiopeReceiptsArtifacts(summary2026, detail2026, 2026)],
-  [2025, validateSiopeReceiptsArtifacts(summary2025, detail2025, 2025)],
-  [2024, validateSiopeReceiptsArtifacts(summary2024, detail2024, 2024)],
-]);
 
-// The JSON modules are validated once and replaced with each deployment.
-const receiptsByYear = new Map([...artifacts].map(([year, { detail }]) => [
-  year, new Map(detail.municipalities.map((row) => [row[0], row])),
-]));
+const MAX_SUMMARY_BYTES = 128 * 1024;
+const MAX_DETAIL_BYTES = 4 * 1024 * 1024;
+const RECEIPT_PATHS: Readonly<Record<number, Readonly<{ summary: string; detail: string }>>> = {
+  2026: {
+    summary: join(process.cwd(), "src/data/generated/siope-municipal-receipts-2026.json"),
+    detail: join(process.cwd(), "src/data/generated/siope-municipal-receipts-detail-2026.json"),
+  },
+  2025: {
+    summary: join(process.cwd(), "src/data/generated/siope-municipal-receipts-2025.json"),
+    detail: join(process.cwd(), "src/data/generated/siope-municipal-receipts-detail-2025.json"),
+  },
+  2024: {
+    summary: join(process.cwd(), "src/data/generated/siope-municipal-receipts-2024.json"),
+    detail: join(process.cwd(), "src/data/generated/siope-municipal-receipts-detail-2024.json"),
+  },
+};
+
+type PackedRow = SiopeMunicipalReceiptsDetail["municipalities"][number];
+
+type LoadedYearArtifact = {
+  snapshot: SiopeMunicipalReceiptsSnapshot;
+  detail: SiopeMunicipalReceiptsDetail;
+  orderedTitleLabels: readonly string[];
+  byTaxCode: Map<string, PackedRow>;
+  byIpaCode: Map<string, PackedRow>;
+  nameKeys: string[] | null;
+  receiptCache: Map<string, SiopeMunicipalityReceipts>;
+};
+
+const artifacts = new Map<number, LoadedYearArtifact>();
+
+function artifactFor(year: number): LoadedYearArtifact {
+  const cached = artifacts.get(year);
+  if (cached) return cached;
+  const paths = RECEIPT_PATHS[year];
+  if (!paths) {
+    throw new Error(`Anno SIOPE entrate non disponibile. Anni validi: ${availableSiopeReceiptsYears.join(", ")}.`);
+  }
+  const validated = validateSiopeReceiptsArtifacts(
+    readJsonSnapshot(paths.summary, MAX_SUMMARY_BYTES),
+    readJsonSnapshot(paths.detail, MAX_DETAIL_BYTES),
+    year,
+  );
+  const rows = validated.detail.municipalities;
+  const byTaxCode = new Map<string, PackedRow>();
+  const byIpaCode = new Map<string, PackedRow>();
+  for (let i = 0; i < rows.length; i += 1) {
+    const row = rows[i];
+    byTaxCode.set(row[0], row);
+    if (row[1] !== null) byIpaCode.set(row[1], row);
+  }
+  const orderedTitleLabels = validated.detail.titleOrder.map((code) => validated.detail.titleLabels[code]);
+  const entry: LoadedYearArtifact = {
+    snapshot: validated.snapshot,
+    detail: validated.detail,
+    orderedTitleLabels,
+    byTaxCode,
+    byIpaCode,
+    nameKeys: null,
+    receiptCache: new Map(),
+  };
+  artifacts.set(year, entry);
+  return entry;
+}
+
+function getNameKeys(artifact: LoadedYearArtifact): readonly string[] {
+  if (artifact.nameKeys) return artifact.nameKeys;
+  const rows = artifact.detail.municipalities;
+  const keys = new Array<string>(rows.length);
+  for (let i = 0; i < rows.length; i += 1) {
+    keys[i] = municipalityNameKey(rows[i][2]);
+  }
+  artifact.nameKeys = keys;
+  return keys;
+}
 
 export const SIOPE_RECEIPTS_CAVEATS = [
   "Incassi di cassa SIOPE dei soli Comuni: non accertamenti né entrate di competenza.",
@@ -41,11 +103,6 @@ export const SIOPE_RECEIPTS_CAVEATS = [
   "national resta il contesto nazionale anche con filtri; selection descrive tutti i Comuni selezionati, non soltanto la pagina restituita. Gli importi nazionali sono in euro, i campi con suffisso Cents in centesimi.",
 ] as const;
 
-function artifactFor(year: number) {
-  const artifact = artifacts.get(year);
-  if (!artifact) throw new Error(`Anno SIOPE entrate non disponibile. Anni validi: ${availableSiopeReceiptsYears.join(", ")}.`);
-  return artifact;
-}
 export function getSiopeMunicipalReceiptsSnapshot(year = availableSiopeReceiptsYears[0]): SiopeMunicipalReceiptsSnapshot {
   return artifactFor(year).snapshot;
 }
@@ -62,24 +119,46 @@ export type SiopeMunicipalityReceipts = {
   perSquareKmCents: number | null;
   titles: readonly { code: string; label: string; amountCents: number }[];
 };
-type PackedRow = SiopeMunicipalReceiptsDetail["municipalities"][number];
-function municipality(row: PackedRow, detail: SiopeMunicipalReceiptsDetail): SiopeMunicipalityReceipts {
+
+const MAX_RECEIPT_CACHE = 2048;
+
+function municipality(row: PackedRow, artifact: LoadedYearArtifact): SiopeMunicipalityReceipts {
+  const cached = artifact.receiptCache.get(row[0]);
+  if (cached) return cached;
+  const detail = artifact.detail;
   const geography = getMunicipalityGeographyByTaxCodeIfNameAgrees(detail.year, row[0], row[2]);
-  return {
-    taxCode: row[0], codiceIpa: row[1], name: row[2], province: row[3], region: row[4], population: row[5],
+  const rawTitles = row[7];
+  const titles = rawTitles
+    ? rawTitles.map((amountCents, index) => ({
+        code: detail.titleOrder[index],
+        label: artifact.orderedTitleLabels[index],
+        amountCents,
+      }))
+    : [];
+  const result: SiopeMunicipalityReceipts = {
+    taxCode: row[0],
+    codiceIpa: row[1],
+    name: row[2],
+    province: row[3],
+    region: row[4],
+    population: row[5],
     totalCents: row[6],
     perCapitaCents: row[6] !== null && row[5] !== null ? Math.round(row[6] / row[5]) : null,
     perSquareKmCents: eurosPerSquareKilometreCents(row[6], geography?.surfaceSquareMetres ?? null),
-    titles: row[7]?.map((amountCents, index) => ({
-      code: detail.titleOrder[index], label: detail.titleLabels[detail.titleOrder[index]], amountCents,
-    })) ?? [],
+    titles,
   };
+  if (artifact.receiptCache.size >= MAX_RECEIPT_CACHE) {
+    const oldest = artifact.receiptCache.keys().next().value;
+    if (oldest !== undefined) artifact.receiptCache.delete(oldest);
+  }
+  artifact.receiptCache.set(row[0], result);
+  return result;
 }
 
 export function getSiopeMunicipalityReceipts(taxCode: string, year = availableSiopeReceiptsYears[0]): SiopeMunicipalityReceipts | null {
-  const { detail } = artifactFor(year);
-  const row = receiptsByYear.get(year)?.get(taxCode.trim());
-  return row ? municipality(row, detail) : null;
+  const artifact = artifactFor(year);
+  const row = artifact.byTaxCode.get(taxCode.trim());
+  return row ? municipality(row, artifact) : null;
 }
 
 export type SiopeReceiptsQuery = {
@@ -104,7 +183,8 @@ function filterText(value: string | undefined, field: string): string | null {
 }
 
 export function querySiopeMunicipalReceipts(query: SiopeReceiptsQuery = {}) {
-  const { snapshot: national, detail } = artifactFor(query.year ?? availableSiopeReceiptsYears[0]);
+  const artifact = artifactFor(query.year ?? availableSiopeReceiptsYears[0]);
+  const { snapshot: national, detail } = artifact;
   const limit = bounded(query.limit, 50, 1, 100, "limit");
   const offset = bounded(query.offset, 0, 0, 100_000, "offset");
   const regionInput = filterText(query.region, "region");
@@ -113,15 +193,64 @@ export function querySiopeMunicipalReceipts(query: SiopeReceiptsQuery = {}) {
   const code = filterText(query.code, "code");
   if (code !== null && !/^[A-Za-z0-9_]+$/.test(code)) throw new Error("code: codice fiscale o Codice IPA non valido.");
   const name = filterText(query.query, "query");
-  const filtered = detail.municipalities.filter((row) =>
-    (region === null || row[4] === region) &&
-    (code === null || row[0] === code || row[1] === code));
   const nameQuery = name === null ? "" : municipalityNameKey(name);
   if (name !== null && !nameQuery) throw new Error("query: nome del Comune non valido.");
-  // Same order as the payments: the exact Comune («Roma» is Roma Capitale) before partial names.
-  const selected = name === null ? filtered : rankMunicipalityMatches(filtered, nameQuery, (row) => row[2], (row) => row[5]).map((item) => item.row);
-  const observed = selected.filter((row) => row[6] !== null);
-  const municipalities = selected.slice(offset, offset + limit).map((row) => municipality(row, detail));
+
+  let selected: readonly PackedRow[];
+  if (code !== null) {
+    const hit = artifact.byTaxCode.get(code) ?? artifact.byIpaCode.get(code);
+    const filtered = hit && (region === null || hit[4] === region) ? [hit] : [];
+    selected = name === null
+      ? filtered
+      : rankPrecomputedMunicipalityMatches(
+          filtered,
+          filtered.map((row) => municipalityNameKey(row[2])),
+          nameQuery,
+          (row) => row[2],
+          (row) => row[5],
+        ).map((item) => item.row);
+  } else if (name === null) {
+    if (region === null) {
+      selected = detail.municipalities;
+    } else {
+      const filtered: PackedRow[] = [];
+      const rows = detail.municipalities;
+      for (let i = 0; i < rows.length; i += 1) {
+        if (rows[i][4] === region) filtered.push(rows[i]);
+      }
+      selected = filtered;
+    }
+  } else {
+    const keys = getNameKeys(artifact);
+    selected = rankPrecomputedMunicipalityMatches(
+      detail.municipalities,
+      keys,
+      nameQuery,
+      (row) => row[2],
+      (row) => row[5],
+      region === null ? undefined : (row) => row[4] === region,
+    ).map((item) => item.row);
+  }
+
+  let withMovements = 0;
+  let totalCents = 0;
+  for (let i = 0; i < selected.length; i += 1) {
+    const amount = selected[i][6];
+    if (amount !== null) {
+      withMovements += 1;
+      const next = totalCents + amount;
+      if (!Number.isSafeInteger(next)) throw new Error("Totale selezionato fuori intervallo sicuro.");
+      totalCents = next;
+    }
+  }
+
+  const end = Math.min(selected.length, offset + limit);
+  const count = end > offset ? end - offset : 0;
+  const municipalities = new Array<SiopeMunicipalityReceipts>(count);
+  for (let i = 0; i < count; i += 1) {
+    municipalities[i] = municipality(selected[offset + i], artifact);
+  }
+
   return {
     dataset: "siope_entrate_comuni" as const,
     national,
@@ -131,12 +260,8 @@ export function querySiopeMunicipalReceipts(query: SiopeReceiptsQuery = {}) {
     filters: { region, code, query: name },
     selection: {
       municipalities: selected.length,
-      withMovements: observed.length,
-      totalCents: observed.length ? observed.reduce((total, row) => {
-        const value = total + row[6]!;
-        if (!Number.isSafeInteger(value)) throw new Error("Totale selezionato fuori intervallo sicuro.");
-        return value;
-      }, 0) : null,
+      withMovements,
+      totalCents: withMovements > 0 ? totalCents : null,
     },
     caveats: SIOPE_RECEIPTS_CAVEATS,
   };

@@ -1,6 +1,7 @@
 import "server-only";
 
-import budgetLawSnapshotArtifact from "@/data/generated/openbdap-budget-law-missions.json";
+import { join } from "node:path";
+import { readCachedJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import {
   validateBudgetLawSnapshotArtifact,
   type MissionEnactedAllocation,
@@ -399,7 +400,12 @@ export function buildSportPublicSpendingView(): Promise<SportPublicSpendingView>
 }
 
 async function buildSportPublicSpendingViewUncached(): Promise<SportPublicSpendingView> {
-  const artifact = validateBudgetLawSnapshotArtifact(budgetLawSnapshotArtifact);
+  const artifact = readCachedJsonSnapshot(
+    "openbdap-budget-law-missions",
+    join(process.cwd(), "src/data/generated/openbdap-budget-law-missions.json"),
+    2 * 1024 * 1024,
+    validateBudgetLawSnapshotArtifact,
+  );
   const series = requireMissionAllocations(artifact.series.allocations);
   const latest = series.at(-1)!;
   const previous = series.at(-2) ?? null;

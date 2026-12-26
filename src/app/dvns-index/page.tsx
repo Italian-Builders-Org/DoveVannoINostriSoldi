@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Icon } from "@/components/icons";
 
 import {
   BANDS,
@@ -54,6 +55,51 @@ export const dynamic = "force-dynamic";
 
 const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" });
 const one = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+type DvnsDerived = {
+  normalized: Array<{ entry: IndexEntry; normName: string }>;
+  regions: ReturnType<typeof regionSummaries>;
+  dotColumns: number[];
+  defaultRanking: ReturnType<typeof queryRanking>;
+};
+
+const dvnsDerivedCache = new WeakMap<IndexData, DvnsDerived>();
+
+function getDvnsDerived(data: IndexData): DvnsDerived {
+  let cached = dvnsDerivedCache.get(data);
+  if (!cached) {
+    const entries = data.snapshot.entries;
+    const normalized = new Array<{ entry: IndexEntry; normName: string }>(entries.length);
+    for (let i = 0; i < entries.length; i++) {
+      const entry = entries[i]!;
+      normalized[i] = { entry, normName: normalize(entry.name) };
+    }
+    cached = {
+      normalized,
+      regions: regionSummaries(entries, data.snapshot.summary.bandCutoffs),
+      dotColumns: data.dots.map((column) => column.length),
+      defaultRanking: queryRanking(entries, { region: null, size: null, band: null, page: 1 }),
+    };
+    dvnsDerivedCache.set(data, cached);
+  }
+  return cached;
+}
+
+let municipalityByTaxCodeCache: Map<string, ReturnType<typeof getMunicipalitySearchEntities>[number]> | null = null;
+function findMunicipalityByTaxCode(taxCode: string) {
+  if (!municipalityByTaxCodeCache) {
+    const entities = getMunicipalitySearchEntities();
+    const map = new Map<string, (typeof entities)[number]>();
+    for (let i = 0; i < entities.length; i++) {
+      const entity = entities[i]!;
+      if (entity.codiceFiscale && !map.has(entity.codiceFiscale)) {
+        map.set(entity.codiceFiscale, entity);
+      }
+    }
+    municipalityByTaxCodeCache = map;
+  }
+  return municipalityByTaxCodeCache.get(taxCode);
+}
 
 function first(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value) ?? "";
@@ -229,6 +275,7 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
     throw error;
   }
   const { snapshot } = data;
+  const derived = getDvnsDerived(data);
   const rules = snapshot.rules;
   const requested = first(params.comune);
   const query = first(params.q).trim().slice(0, 60);
@@ -236,17 +283,23 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
   let hits: IndexEntry[] = [];
   if (!selected && query.length >= 2) {
     const needle = normalize(query);
-    hits = snapshot.entries
-      .filter((entry) => normalize(entry.name).includes(needle))
-      .sort((a, b) => Number(normalize(b.name) === needle) - Number(normalize(a.name) === needle) || b.population - a.population)
-      .slice(0, 12);
-    if (hits.length === 1 || (hits.length && normalize(hits[0].name) === needle)) selected = hits[0];
+    const matched: Array<{ entry: IndexEntry; exact: number }> = [];
+    for (let i = 0; i < derived.normalized.length; i++) {
+      const item = derived.normalized[i]!;
+      if (item.normName.includes(needle)) {
+        matched.push({ entry: item.entry, exact: item.normName === needle ? 1 : 0 });
+      }
+    }
+    matched.sort((a, b) => (b.exact - a.exact) || (b.entry.population - a.entry.population));
+    const topCount = Math.min(12, matched.length);
+    hits = new Array<IndexEntry>(topCount);
+    for (let i = 0; i < topCount; i++) hits[i] = matched[i]!.entry;
+    if (matched.length === 1 || (matched.length > 0 && matched[0]!.exact === 1)) selected = matched[0]!.entry;
   }
-  const dossier = selected?.taxCode
-    ? getMunicipalitySearchEntities().find((entity) => entity.codiceFiscale === selected.taxCode)
-    : undefined;
+  const dossier = selected?.taxCode ? findMunicipalityByTaxCode(selected.taxCode) : undefined;
   const ranking = parseRankingQuery(params);
-  const result = queryRanking(snapshot.entries, ranking);
+  const isDefaultRanking = !ranking.region && !ranking.size && !ranking.band && ranking.page === 1;
+  const result = isDefaultRanking ? derived.defaultRanking : queryRanking(snapshot.entries, ranking);
   const perDot = 10;
   const summary = snapshot.summary;
 
@@ -256,40 +309,41 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
             <h1 id="dvns-index-title" className={styles.wordmark}>
-              <span>DVNS</span>
-              <span className={styles.lime}>Index</span>
+              DVNS <span className={styles.index}>Index</span>
             </h1>
             <p className={styles.tagline}>Come spendono i Comuni italiani, confrontati con quelli simili per dimensione e territorio.</p>
+            <form className={styles.search} action={`${PAGE_PATH}#scheda`} method="get" role="search" aria-label="Cerca il tuo Comune nel DVNS Index">
+              <label htmlFor="dvns-index-q">Cerca il tuo Comune</label>
+              <div>
+                <input id="dvns-index-q" name="q" type="search" defaultValue={selected ? "" : query} minLength={2} maxLength={60} required autoComplete="off" placeholder="Punteggio del Comune, es. Bologna" />
+                <button type="submit" aria-label="Vedi il punteggio"><Icon name="search" size={22} /></button>
+              </div>
+            </form>
             <p className={styles.pillarsLine}>
               <strong>Sei pilastri:</strong> {PILLARS.map((pillar) => PILLAR_LABELS[pillar].short).join(", ")}.
             </p>
             <p className={styles.heroLinks}>
-              <a href="#regioni" className={styles.heroPrimary} data-ranking-link="hero">Vai alla classifica ↓</a>
+              <a href="#regioni" className={styles.heroPrimary} data-ranking-link="hero">
+                <Icon name="arrow-right" size={32} /> Vai alla classifica
+              </a>
               <Link className="link-arrow" href="/dvns-index/metodo" prefetch={false} data-method-link="hero">Come si calcola l&apos;indice</Link>
             </p>
           </div>
           <div className={styles.heroChart}>
-            <DotDistribution
-              columns={data.dots.map((column) => column.length)}
-              highlight={selected?.status === "ranked" ? locateDot(data.dots, selected.istat) : null}
-              highlightLabel={selected ? displayMunicipalityName(selected.name) : ""}
-            />
             <p className={styles.chartNote}>
               Ogni punto è un gruppo di circa {perDot} Comuni con punteggio simile.
             </p>
+            <DotDistribution
+              columns={derived.dotColumns}
+              highlight={selected?.status === "ranked" ? locateDot(data.dots, selected.istat) : null}
+              highlightLabel={selected ? displayMunicipalityName(selected.name) : ""}
+            />
           </div>
         </div>
-        <form className={styles.search} action={`${PAGE_PATH}#scheda`} method="get" role="search" aria-label="Cerca il tuo Comune nel DVNS Index">
-          <label htmlFor="dvns-index-q">Cerca il tuo Comune</label>
-          <div>
-            <input id="dvns-index-q" name="q" type="search" defaultValue={selected ? "" : query} minLength={2} maxLength={60} required autoComplete="off" placeholder="es. Bologna, Gubbio, Rivello" />
-            <button type="submit">Vedi il punteggio</button>
-          </div>
-        </form>
       </section>
 
       <div className={`shell ${styles.body}`}>
-        <dl className="stat-strip">
+        <dl className={`stat-strip stat-overview ${styles.summary}`}>
           <div>
             <dt>Comuni in classifica</dt>
             <dd>{integer.format(summary.ranked)}</dd>
@@ -340,14 +394,14 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
             Il colore è la fascia del Comune tipico di ogni Regione, con le stesse soglie della classifica nazionale. In ogni
             Regione ci sono Comuni di tutte le fasce, e le differenze dentro una Regione sono più grandi di quelle tra Regioni.
           </p>
-          <RegionsMap regions={regionSummaries(snapshot.entries, summary.bandCutoffs)} cutoffs={summary.bandCutoffs} />
+          <RegionsMap regions={derived.regions} cutoffs={summary.bandCutoffs} />
         </section>
 
         <section className="panel" aria-labelledby="classifica">
           <h2 id="classifica" className="panel-title">La classifica</h2>
           <p className={styles.lede}>
             Fasce da A a E: ogni fascia contiene un quinto dei Comuni in classifica. La posizione esatta conta meno della
-            fascia: l&apos;ultima colonna mostra dove cade il Comune se cambiamo i pesi. I Comuni con servizi OpenCivitas
+            fascia. Per ogni Comune mostriamo anche come cambia la posizione se variamo i pesi. I Comuni con servizi OpenCivitas
             molto variabili tra un anno e l&apos;altro restano fuori dalla classifica.
           </p>
           <form className={styles.filters} action={`${PAGE_PATH}#classifica`} method="get" aria-label="Filtra la classifica">
@@ -378,7 +432,7 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
             {integer.format(result.total)} Comuni · pagina {result.page} di {result.pages}
           </p>
           <div className="table-scroll" role="region" aria-labelledby="classifica-tabella" tabIndex={0}>
-            <table className="table">
+            <table className={`table ${styles.ranking}`}>
               <caption id="classifica-tabella" className="table-caption">DVNS Index, Comuni in classifica</caption>
               <thead>
                 <tr>
@@ -387,26 +441,32 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
                   <th scope="col" className={`num ${styles.wideOnly}`}>Abitanti</th>
                   <th scope="col" className="num">Punteggio</th>
                   <th scope="col">Fascia</th>
-                  <th scope="col">Con pesi diversi</th>
+                  <th scope="col" className={styles.wideOnly}>Con pesi diversi</th>
                 </tr>
               </thead>
               <tbody>
-                {result.rows.map((entry) => (
-                  <tr key={entry.istat} data-ranking-row={entry.istat}>
-                    <td className="num">{integer.format(entry.rank ?? 0)}</td>
-                    <th scope="row">
-                      <Link href={comuneHref(entry)} prefetch={false}>{displayMunicipalityName(entry.name)}</Link>
-                      <small className={styles.regionNote}>
-                        <span data-region-note>{regionName(entry.regionCode)}</span>
-                        <span className={styles.narrowOnly}> · {integer.format(entry.population)} ab.</span>
-                      </small>
-                    </th>
-                    <td className={`num ${styles.wideOnly}`}>{integer.format(entry.population)}</td>
-                    <td className="num">{one.format(entry.score ?? 0)}</td>
-                    <td><BandBadge band={entry.band ?? ""} /></td>
-                    <td className={styles.rangeCell}>{rankRange(entry)}</td>
-                  </tr>
-                ))}
+                {result.rows.map((entry) => {
+                  const range = rankRange(entry);
+                  return (
+                    <tr key={entry.istat} data-ranking-row={entry.istat}>
+                      <td className="num">{integer.format(entry.rank ?? 0)}</td>
+                      <th scope="row">
+                        <Link href={comuneHref(entry)} prefetch={false}>{displayMunicipalityName(entry.name)}</Link>
+                        <small className={styles.regionNote}>
+                          <span data-region-note>{regionName(entry.regionCode)}</span>
+                          <span className={styles.narrowOnly}>
+                            {" · "}{integer.format(entry.population)} ab.
+                            {range && <span className={styles.rangeNote}>Con pesi diversi, {range}</span>}
+                          </span>
+                        </small>
+                      </th>
+                      <td className={`num ${styles.wideOnly}`}>{integer.format(entry.population)}</td>
+                      <td className="num">{one.format(entry.score ?? 0)}</td>
+                      <td><BandBadge band={entry.band ?? ""} /></td>
+                      <td className={`${styles.rangeCell} ${styles.wideOnly}`}>{range}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

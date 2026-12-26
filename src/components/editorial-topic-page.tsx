@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DatasetInsightPanel } from "@/components/dataset-insight-panel";
+import { JsonLd } from "@/components/json-ld";
 import { integer } from "@/lib/format";
 import {
   amountColumnKeys,
@@ -12,6 +13,8 @@ import {
 } from "@/lib/integrated-public-view";
 import { isInsightCapable, loadDatasetInsights } from "@/lib/integrated-dataset-insights";
 import type { EditorialDatasetPreview, EditorialTopic } from "@/lib/integrated-editorial";
+import { editorialSectionHub } from "@/lib/editorial-page-metadata";
+import { breadcrumbStructuredData } from "@/lib/page-metadata";
 import { isTechnicalTableColumn, tableColumnLabel } from "@/lib/integrated-table-presentation";
 import styles from "./editorial-topic-page.module.css";
 
@@ -79,8 +82,18 @@ export default async function EditorialTopicPage({ topic }: { topic: EditorialTo
     0,
   );
 
+  const hub = editorialSectionHub(topic.section);
+  const topicPath = `/${topic.section}/${topic.slug}` as const;
+
   return (
     <main className={`shell page ${styles.page}`}>
+      <JsonLd
+        data={breadcrumbStructuredData([
+          { name: "Home", path: "/" },
+          { name: hub.label, path: hub.path },
+          { name: topic.title, path: topicPath },
+        ])}
+      />
       <header className={styles.intro}>
         <div>
           <h1>{topic.title}</h1>
@@ -151,7 +164,7 @@ export default async function EditorialTopicPage({ topic }: { topic: EditorialTo
           <div>
             <h2 id="anteprima-record">Anteprima dei dati</h2>
           </div>
-          <Link className={styles.action} href="/dati">Tutti i dataset</Link>
+          <Link className="btn btn-ghost link-arrow" href="/dati">Tutti i dataset</Link>
         </div>
 
         {results.map((result, index) => {
@@ -256,7 +269,7 @@ export default async function EditorialTopicPage({ topic }: { topic: EditorialTo
                     Questo dataset non contiene righe pubbliche consultabili.
                   </p>
                 )}
-                <Link className={styles.action} href={`/dati/${result.dataset.id}`}>
+                <Link className="btn btn-ghost link-arrow" href={`/dati/${result.dataset.id}`}>
                   {result.dataset.queryable
                     ? "Consulta i dati"
                     : "Fonte e copertura"}

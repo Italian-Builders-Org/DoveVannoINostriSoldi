@@ -108,11 +108,14 @@ test("a chosen option looks the same everywhere: ink, never the action red", () 
   assert.deepEqual(red, []);
 });
 
-test("surfaces and controls are square on every page; only true circles stay round", () => {
+test("actions use the shared radius and page modules avoid custom corners", () => {
+  assert.match(tokens, /\.btn\s*\{[^}]*border-radius:\s*var\(--radius-action\)/);
   const rounded = [];
   for (const [file, css] of sources) {
     for (const match of css.matchAll(/border-radius:\s*([^;}]+)/g)) {
       const value = match[1].trim();
+      if (value === "var(--radius-action)") continue;
+      if (file === "components/share-fact/share-fact.module.css" && value === "var(--menu-radius)") continue;
       if (/^(0|0px|50%|inherit|var\(--radius-(sm|md|lg)\))$/.test(value) || value.includes("50%")) continue;
       rounded.push(`${file}: ${value}`);
     }
@@ -134,11 +137,15 @@ test("filled action buttons use the one action red of .btn-primary", () => {
   assert.deepEqual(off, []);
 });
 
-test("the completeness of a period uses one shared chip", async () => {
-  assert.match(globals, /\.data-status\[data-tone="partial"\] \{[^}]*--color-warning-bg/);
-  for (const page of ["app/territori/page.tsx", "app/entrate/page.tsx", "app/spese/page.tsx"]) {
+test("SIOPE pages explain the period inline, including the last partial month", async () => {
+  const { siopePeriod } = await import("../src/lib/format.ts");
+  assert.equal(siopePeriod(2026, 1, true), "a gennaio 2026. I dati di gennaio sono parziali.");
+  assert.equal(siopePeriod(2026, 12, true), "da gennaio a dicembre 2026. I dati di dicembre sono parziali.");
+  assert.equal(siopePeriod(2025, 12, false), "da gennaio a dicembre 2025.");
+  for (const page of ["app/territori/page.tsx", "app/entrate/page.tsx", "app/spese/page.tsx", "components/home-pathways.tsx"]) {
     const source = await readFile(new URL(`../src/${page}`, import.meta.url), "utf8");
-    assert.match(source, /className="data-status"/, page);
+    assert.match(source, /siopePeriod\(/, page);
+    assert.doesNotMatch(source, /className="data-status"/, page);
   }
 });
 
@@ -270,13 +277,12 @@ test("Territori's view switch is a compact segmented control like the metric one
   assert.doesNotMatch(css, /\.viewSelector \{ align-self: stretch; \}|\.viewSelector > button \{ flex: 1; \}/);
 });
 
-test("anchors and keyboard focus never land under the sticky header and announcement band", () => {
+test("anchors and keyboard focus never land under the sticky header", () => {
   // «Scarica i dati» in the scorecard index scrolled under the sticky announcement band, so the
   // click landed on the band's link (core «Pagella governi 390px»); the same hides focused controls.
   // Only pages with the site header: full-screen tools size their own sticky bars and the Comune
   // dossier tracks its sections from the top of the scroll (scripts/browser/comuni.mjs).
   assert.match(globals, /html:has\(\.site-header\) \{ scroll-padding-top: 84px; \}/);
-  assert.match(globals, /html:has\(\.site-header\):has\(\[data-announcement\]\) \{ scroll-padding-top: 128px; \}/);
   // A 320px tool bar keeps two rows by naming the map in one word on phones, not by dropping
   // «Sito» (tests/immersive-bar.test.mjs; the height is measured in scripts/browser/comuni.mjs).
   assert.match(globals, /\.immersive-bar-title-short \{ display: inline; \}/, "a 320px tool bar keeps two rows");

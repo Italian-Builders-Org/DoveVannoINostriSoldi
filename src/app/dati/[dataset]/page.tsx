@@ -26,6 +26,7 @@ import {
 } from "@/lib/integrated-public-view";
 import { offsetFromPage, pageCountFromTotal, pageFromOffset } from "@/lib/pagination";
 import { splitTableColumns, tableColumnLabel } from "@/lib/integrated-table-presentation";
+import { mergePublicPageMetadata } from "@/lib/page-metadata";
 import styles from "../dati.module.css";
 
 type SearchValue = string | string[] | undefined;
@@ -96,13 +97,13 @@ function metadataValue(value: string | null): string {
   return value ?? "Non disponibile nel materiale integrato";
 }
 
+const METADATA_DATE_FMT = new Intl.DateTimeFormat("it-IT", { dateStyle: "long", timeZone: "UTC" });
+
 function metadataDate(value: string | null): ReactNode {
   if (value === null) return "Non disponibile nel materiale integrato";
   return (
     <time dateTime={value}>
-      {new Intl.DateTimeFormat("it-IT", { dateStyle: "long", timeZone: "UTC" }).format(
-        new Date(`${value}T00:00:00Z`),
-      )}
+      {METADATA_DATE_FMT.format(new Date(`${value}T00:00:00Z`))}
     </time>
   );
 }
@@ -144,10 +145,10 @@ export async function generateMetadata({ params }: DatasetPageProps): Promise<Me
   const overview = await getIntegratedDataOverview();
   const dataset = overview.datasets.find((entry) => entry.id === datasetId);
   if (!dataset) return { title: "Dataset non trovato" };
-  return {
+  return mergePublicPageMetadata(`/dati/${datasetId}`, {
     title: dataset.title,
-    description: `${dataset.title}: destinatari, importi e righe del dataset integrato.`,
-  };
+    description: `${dataset.title}: destinatari, importi e righe del dataset integrato, con provenienza della fonte.`,
+  });
 }
 
 export default async function IntegratedDatasetPage({ params, searchParams }: DatasetPageProps) {

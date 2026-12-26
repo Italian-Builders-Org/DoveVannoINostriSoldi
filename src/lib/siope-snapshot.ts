@@ -1,7 +1,6 @@
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import { partialMonthOf } from "@/lib/siope-calendar";
-import snapshot2024 from "@/data/generated/siope-municipal-2024.json";
-import snapshot2025 from "@/data/generated/siope-municipal-2025.json";
-import snapshot2026 from "@/data/generated/siope-municipal.json";
 
 export type SiopeMunicipalMonthlyPoint = {
   month: number;
@@ -572,30 +571,36 @@ export function assertSiopeDistributionIntegrity(value: unknown, expectedYear: n
  * committed. Keeping it as a versioned build input makes web requests cheap,
  * deterministic and independent from a 50+ MB upstream download.
  */
-const rawSnapshots = {
-  2024: snapshot2024,
-  2025: snapshot2025,
-  2026: snapshot2026,
-} as const;
+const MAX_SIOPE_SNAPSHOT_BYTES = 512 * 1024;
+const SIOPE_SNAPSHOT_PATHS: Readonly<Record<number, string>> = {
+  2024: join(process.cwd(), "src/data/generated/siope-municipal-2024.json"),
+  2025: join(process.cwd(), "src/data/generated/siope-municipal-2025.json"),
+  2026: join(process.cwd(), "src/data/generated/siope-municipal.json"),
+};
 
-for (const [year, snapshot] of Object.entries(rawSnapshots)) {
-  assertSiopeDistributionIntegrity(snapshot, Number(year));
+export const availableSiopeYears: number[] = [2026, 2025, 2024];
+
+const validatedSnapshots = new Map<number, SiopeMunicipalSnapshot>();
+
+function loadSiopeSnapshot(year: number): SiopeMunicipalSnapshot {
+  const cached = validatedSnapshots.get(year);
+  if (cached) return cached;
+  const filePath = SIOPE_SNAPSHOT_PATHS[year];
+  const raw = readJsonSnapshot(filePath, MAX_SIOPE_SNAPSHOT_BYTES);
+  assertSiopeDistributionIntegrity(raw, year);
+  const snapshot = raw as SiopeMunicipalSnapshot;
+  validatedSnapshots.set(year, snapshot);
+  return snapshot;
 }
-
-const snapshots = rawSnapshots as unknown as Record<number, SiopeMunicipalSnapshot>;
-
-export const availableSiopeYears = Object.keys(snapshots)
-  .map(Number)
-  .sort((left, right) => right - left);
 
 export function getSiopeMunicipalSnapshot(year?: number): SiopeMunicipalSnapshot {
-  if (year && year in snapshots) {
-    return snapshots[year];
+  if (year && year in SIOPE_SNAPSHOT_PATHS) {
+    return loadSiopeSnapshot(year);
   }
-  return snapshots[2026];
+  return loadSiopeSnapshot(2026);
 }
 
-export const siopeMunicipalSnapshot = getSiopeMunicipalSnapshot();
+export const siopeMunicipalSnapshot = getSiopeMunicipalSnapshot(2026);
 
 /** The month that is still filling up, if there is one. See siope-calendar. */
 export function partialMonth(

@@ -2,7 +2,7 @@ import "server-only";
 
 import type { AiSiteLink } from "@/lib/assistant/byok-contracts";
 import { cleanSiteLink, sitePageKey, sitePathname } from "@/lib/assistant/site-link-map";
-import { normalizeSearchText, searchSiteDocuments, type SearchMatchReason, type SearchResult } from "@/lib/global-search";
+import { normalizeSearchText, searchSiteDocuments, siteDocumentNamesWord, type SearchMatchReason, type SearchResult } from "@/lib/global-search";
 
 /** Upper bound on full index scans per answer: one per probe. */
 export const MAX_SEARCH_PROBES = 5;
@@ -13,7 +13,7 @@ const TITLE: ReadonlySet<SearchMatchReason> = new Set(["title-exact", "title-pre
 const TITLE_OR_ALIAS: ReadonlySet<SearchMatchReason> = new Set([...TITLE, "alias"]);
 const ANY_FIELD: ReadonlySet<SearchMatchReason> = new Set([...TITLE_OR_ALIAS, "description"]);
 
-const EXCLUDED_PATHS = new Set(["/", "/cerca", "/privacy", "/termini", "/accedi", "/dashboard", "/supporto", "/supporter"]);
+const EXCLUDED_PATHS = new Set(["/", "/cerca", "/privacy", "/termini", "/supporto"]);
 const EXCLUDED_PREFIXES = ["/mcp", "/api/", "/assistente", "/enti/"];
 // Studies cover one topic in depth: suggest one only when its title matches.
 const TITLE_ONLY_PREFIXES = ["/studi/", "/paper/"];
@@ -40,7 +40,13 @@ const STOPWORDS = new Set([
   "spendono", "spendiamo", "spendere", "paga", "pagano", "pagato", "regione", "regioni", "comune", "comuni", "provincia", "province",
 ]);
 
-type Probe = Readonly<{ query: string; accept: ReadonlySet<SearchMatchReason>; single: boolean }>;
+type Probe = Readonly<{
+  query: string;
+  accept: ReadonlySet<SearchMatchReason>;
+  single: boolean;
+  // Content words the question places next to the probe word, per occurrence.
+  neighbors: ReadonlySet<string>;
+}>;
 
 function probesFor(question: string, hasDatasetLinks: boolean): Probe[] {
   const words = normalizeSearchText(question).split(" ")
@@ -52,10 +58,26 @@ function probesFor(question: string, hasDatasetLinks: boolean): Probe[] {
   const acronyms = new Set(/\p{Ll}/u.test(question)
     ? normalizeSearchText((question.match(/(?<![\p{L}\p{N}])\p{Lu}{3,5}(?![\p{L}\p{N}])/gu) ?? []).join(" ")).split(" ")
     : []);
+  // Adjacent content words prove a single word belongs to a longer typed phrase
+  // ("cuneo fiscale"): stopword removal alone no longer shows that adjacency.
+  const neighbors = new Map<string, Set<string>>();
+  const join = (word: string, neighbor: string) => {
+    const set = neighbors.get(word) ?? new Set<string>();
+    set.add(neighbor);
+    neighbors.set(word, set);
+  };
+  for (let index = 1; index < words.length; index += 1) {
+    if (words[index - 1] !== words[index]) {
+      join(words[index - 1], words[index]);
+      join(words[index], words[index - 1]);
+    }
+  }
+  const NO_NEIGHBORS: ReadonlySet<string> = new Set();
   const probes: Probe[] = [];
   const add = (query: string, accept: ReadonlySet<SearchMatchReason>) => {
+    const [word] = query.split(" ");
     if (probes.length < MAX_SEARCH_PROBES && !probes.some((probe) => probe.query === query)) {
-      probes.push({ query, accept, single: !query.includes(" ") });
+      probes.push({ query, accept, single: !query.includes(" "), neighbors: neighbors.get(word) ?? NO_NEIGHBORS });
     }
   };
   // The index requires every query word to match one field, so a whole-question
@@ -71,12 +93,21 @@ function probesFor(question: string, hasDatasetLinks: boolean): Probe[] {
   return probes;
 }
 
-function eligible(hit: SearchResult, accept: ReadonlySet<SearchMatchReason>): boolean {
+function eligible(hit: SearchResult, probe: Probe): boolean {
   if (hit.type !== "pagina" && hit.type !== "sezione") return false;
-  if (!accept.has(hit.match.reason)) return false;
+  if (!probe.accept.has(hit.match.reason)) return false;
   const pathname = sitePathname(hit.href);
   if (EXCLUDED_PATHS.has(pathname) || EXCLUDED_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return false;
-  return !TITLE_ONLY_PREFIXES.some((prefix) => pathname.startsWith(prefix)) || TITLE.has(hit.match.reason);
+  if (TITLE_ONLY_PREFIXES.some((prefix) => pathname.startsWith(prefix)) && !TITLE.has(hit.match.reason)) return false;
+  if (!probe.single) return true;
+  // A one-word probe vouches for a page only when the word names it on its own
+  // or the question places it next to another word of the same title ("cuneo
+  // fiscale"). One word merely shared with a longer title or alias ("tempo" in
+  // "Cultura e tempo libero") is a coincidence, not a match; pairs of words keep
+  // matching whole topic phrases.
+  if (siteDocumentNamesWord(hit.href, probe.query)) return true;
+  const title = normalizeSearchText(hit.title);
+  return title.includes(probe.query) && [...probe.neighbors].some((neighbor) => title.includes(neighbor));
 }
 
 /** Sections share labels such as «Panoramica»: prefix the area so the card says where it leads. */
@@ -96,7 +127,7 @@ export function searchSiteLinks(
   probesFor(question, hasDatasetLinks).forEach((probe, index) => {
     let aliasTaken = false;
     for (const hit of search(probe.query)) {
-      if (!eligible(hit, probe.accept)) continue;
+      if (!eligible(hit, probe)) continue;
       // One word is a weak signal through aliases ("salute" also tags the source
       // status page): keep only its best alias hit. Results arrive best first.
       if (probe.single && hit.match.reason === "alias") {

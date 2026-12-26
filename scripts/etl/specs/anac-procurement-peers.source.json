@@ -8,15 +8,15 @@
   "inputs": {
     "profiles": {
       "path": "src/data/generated/anac-entity-procurement-page/meta.json",
-      "sha256": "98a2774ffae766dbae874a5fd760f67ec12de6c1bdc8c192c258360537f49ca3"
+      "sha256": "3df88b6e7a9b7571a707dcba3e8abca8d67bcf8aeb3fca1f75292b062769b863"
     },
     "cpv": {
       "path": "src/data/generated/anac-procurement-cpv/meta.json",
-      "sha256": "c57346715b1d4342ba913324cd93ad097af7f617bd9fdd3f254459ae4583faf6"
+      "sha256": "6c10951660419899c32e523644878e456aa546d54caeaab8c7f5e61269092ef3"
     },
     "cpvSpec": {
       "path": "scripts/etl/specs/anac-procurement-cpv.source.json",
-      "sha256": "a4d375d63c984cd18f620a9ab26ed55316bcaec67f949d61ab628f963bc9a8be"
+      "sha256": "dbe6c7e5c769b5ee4516af7ca6535f03ef4fcdbe18bf4da0d51e6c55d1c11321"
     },
     "geography": {
       "path": "src/data/generated/istat-municipality-geography.json",

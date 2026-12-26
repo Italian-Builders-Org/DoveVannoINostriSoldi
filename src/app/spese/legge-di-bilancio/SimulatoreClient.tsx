@@ -15,7 +15,6 @@ import {
 } from "recharts";
 import type { MissionEnactedAllocation } from "@/lib/bdap-legge-bilancio";
 import { ChartDataTable } from "@/components/charts/chart-data-table";
-import { BuilderHud } from "./BuilderHud";
 import { MissionPicker } from "./MissionPicker";
 import { encodePiano, orderedMissionList } from "./piano-codec";
 import {
@@ -193,7 +192,7 @@ export function SimulatoreClient({
     [setMissionPct, selectedMission],
   );
 
-  // Ritocco rapido dai bottoni −/+ (tile, chip, HUD): seleziona e somma i punti.
+  // Ritocco rapido dai bottoni −/+ (elenco e barra): seleziona e somma i punti.
   const adjustMission = useCallback(
     (mission: string, deltaPct: number) => {
       setSelectedMission(mission);
@@ -231,22 +230,6 @@ export function SimulatoreClient({
   );
   const [shareOpen, setShareOpen] = useState(false);
 
-  // L'HUD serve mentre lavori sul treemap; quando la card «Stanziamento
-  // pubblicato» (grafico + slider) è a schermo lo stepper è ridondante, quindi
-  // la barra scivola via.
-  const figureRef = useRef<HTMLElement>(null);
-  const [workbenchVisible, setWorkbenchVisible] = useState(false);
-  useEffect(() => {
-    const element = figureRef.current;
-    if (!element || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setWorkbenchVisible(entry.isIntersecting),
-      { threshold: 0.35 },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
   const series = useMemo(
     () =>
       allocations
@@ -268,6 +251,7 @@ export function SimulatoreClient({
   const hypothesisYear = latest.year + 1;
   const hypothesisLabel = `${hypothesisYear} (ipotesi)`;
 
+  const selectedSummary = missionSummaries.find((item) => item.mission === selectedMission);
   const observedLatestEur = latest.amountEur;
   const hypothesisAmountEur = observedLatestEur * (1 + sliderPct / 100);
   const deltaEur = hypothesisAmountEur - observedLatestEur;
@@ -317,6 +301,7 @@ export function SimulatoreClient({
     <div className={styles.simulator}>
       <MissionPicker
         summaries={missionSummaries}
+        plan={plan}
         selectedMission={selectedMission}
         onSelect={setSelectedMission}
         onAdjust={adjustMission}
@@ -327,11 +312,23 @@ export function SimulatoreClient({
         scenarioByMission={scenarioByMission}
       />
 
-      <figure className={styles.figure} ref={figureRef}>
+      <figure className={styles.figure}>
         <div className={styles.figureHeader}>
           <div>
             <span>STANZIAMENTO PUBBLICATO · LEGGE DI BILANCIO</span>
             <h2>{shortLabel(selectedMission)}</h2>
+            <p className={styles.pickerCaption}>
+              {latest.year} · {exactEuro.format(observedLatestEur)}
+              {previousYear !== null && selectedSummary?.realDeltaPct != null &&
+                ` · ${signedPercent(selectedSummary.realDeltaPct)} sul ${previousYear}`}
+              {sliderPct !== 0 && ` → Ipotesi ${exactEuro.format(hypothesisAmountEur)}`}
+              {plan.effectiveTotal > 0 && (
+                <> · {(hypothesisAmountEur / plan.effectiveTotal).toLocaleString("it-IT", {
+                  style: "percent",
+                  maximumFractionDigits: 2,
+                })} del totale{plan.entries.length > 0 ? " ipotetico" : ""}</>
+              )}
+            </p>
           </div>
           <b>{years[0]}-{hypothesisYear}</b>
         </div>
@@ -499,15 +496,6 @@ export function SimulatoreClient({
           }))}
         />
       </figure>
-
-      <BuilderHud
-        selectedMission={selectedMission}
-        selectedPct={sliderPct}
-        onStep={(delta) => adjustMission(selectedMission, delta)}
-        plan={plan}
-        onShare={() => setShareOpen(true)}
-        hidden={workbenchVisible}
-      />
 
       <ShareDialog
         open={shareOpen}

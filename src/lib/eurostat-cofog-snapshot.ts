@@ -1,6 +1,7 @@
 import "server-only";
 
-import dataArtifact from "@/data/generated/eurostat-cofog-2014-2024.data.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import metadataArtifact from "@/data/generated/eurostat-cofog-2014-2024.meta.json";
 import {
   validateEurostatCofogBundle,
@@ -14,6 +15,10 @@ import {
   type EurostatCofogObservation,
 } from "@/lib/data/eurostat-cofog-contract";
 
+const dataArtifact = readJsonSnapshot(
+  join(process.cwd(), "src/data/generated/eurostat-cofog-2014-2024.data.json"),
+  4 * 1024 * 1024,
+);
 const validated = validateEurostatCofogBundle(dataArtifact, metadataArtifact);
 
 export const eurostatCofogData: EurostatCofogData = validated.data;

@@ -1,5 +1,7 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import { logSafeErrorMessage } from "@/lib/data/openbdap-response";
+import { isStateAnnualAccount } from "@/lib/data/state-annual-account";
+import { resolveStateSpendingSnapshot } from "@/lib/data/resolve-state-spending";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -9,7 +11,6 @@ import {
   StateSpendingHistorySection,
 } from "@/components/state-spending-history-section";
 import {
-  getStateSpendingSnapshot,
   StatePaymentPeriodUnavailableError,
   type BdapDataset,
   type StateSpendingSnapshot,
@@ -18,8 +19,7 @@ import {
   parseStateOverviewSelection,
   STATE_CONSUNTIVO_YEAR,
 } from "@/lib/data/state-overview-period";
-import { compactEuro, integer } from "@/lib/format";
-import { loadStateSpendingFallback } from "@/lib/state-spending-snapshot-store";
+import { compactEuro, integer, longDate } from "@/lib/format";
 import { StateMissionsHistory } from "@/components/bilancio-stato/sections";
 import styles from "./stato.module.css";
 
@@ -28,32 +28,36 @@ export const maxDuration = 15;
 
 const PAGE_DATA_BUDGET_MS = 8_000;
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/stato",
   title: "Spese dello Stato",
   description:
     "Pagamenti del Bilancio dello Stato da RGS/OpenBDAP, spiegati con grafici, date e fonti.",
-};
+});
+
+const ROME_DATETIME_FMT = new Intl.DateTimeFormat("it-IT", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Europe/Rome",
+});
+const PCT_2_FMT = new Intl.NumberFormat("it-IT", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 
 function formatDateTime(value: string | null): string {
   if (!value) return "non disponibile";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
 
-  return new Intl.DateTimeFormat("it-IT", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Europe/Rome",
-  }).format(date);
+  return ROME_DATETIME_FMT.format(date);
 }
 
 function differenceLabel(value: number | null): string {
   if (value === null) return "non disponibile";
   if (Math.abs(value) < 0.005) return "0,00%";
   const sign = value > 0 ? "+" : "";
-  return `${sign}${value.toLocaleString("it-IT", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}%`;
+  return `${sign}${PCT_2_FMT.format(value)}%`;
 }
 
 function datasetLabel(dataset: BdapDataset): string {
@@ -63,13 +67,14 @@ function datasetLabel(dataset: BdapDataset): string {
 }
 
 function SourceRow({ dataset }: { dataset: BdapDataset }) {
+  const storedAccount = isStateAnnualAccount(dataset);
   const releaseLabel = dataset.releaseKind === "consuntivo"
     ? "Consuntivo annuale"
     : "Rilascio mensile";
   return (
     <div className={styles.provenanceRow}>
       <div>
-        <strong>{datasetLabel(dataset)}</strong>
+        <strong>{storedAccount ? "Capitoli del rendiconto" : datasetLabel(dataset)}</strong>
         <small>{releaseLabel} · <code>{dataset.productCode}</code></small>
       </div>
       <div>
@@ -78,7 +83,7 @@ function SourceRow({ dataset }: { dataset: BdapDataset }) {
       </div>
       <div className={styles.provenanceActions}>
         <a className="link-external" href={dataset.csvUrl} target="_blank" rel="noreferrer" aria-label={`Scarica il CSV RGS ${datasetLabel(dataset)} (si apre in una nuova scheda)`}>CSV RGS</a>
-        <a className="link-external" href={dataset.apiUrl} target="_blank" rel="noreferrer" aria-label={`Apri l’API OpenBDAP ${datasetLabel(dataset)} (si apre in una nuova scheda)`}>API</a>
+        <a className="link-external" href={dataset.apiUrl} target="_blank" rel="noreferrer" aria-label={`Apri ${storedAccount ? "la scheda" : "l’API"} OpenBDAP ${datasetLabel(dataset)} (si apre in una nuova scheda)`}>{storedAccount ? "Scheda" : "API"}</a>
       </div>
     </div>
   );
@@ -108,15 +113,18 @@ function StatePeriodSelector({ isConsuntivo }: { isConsuntivo: boolean }) {
 
 function SpendingDashboard({
   snapshot,
+  staleRead = false,
   fallbackAcquiredAt = null,
 }: {
   snapshot: StateSpendingSnapshot;
+  staleRead?: boolean;
   fallbackAcquiredAt?: string | null;
 }) {
   const maxPaymentMethod = Math.max(...snapshot.paymentMethods.map((method) => method.value), 0);
   const sourceUpdatedAt = snapshot.sources.mission.metadataModified;
   const isConsuntivo = snapshot.period.releaseKind === "consuntivo";
-  const totalPaidField = isConsuntivo ? "Totale pagato" : "Totale Pagato";
+  const storedAccount = isStateAnnualAccount(snapshot.sources.mission);
+  const totalPaidField = storedAccount ? "Pagato CS" : isConsuntivo ? "Totale pagato" : "Totale Pagato";
   const chartValueLabel = isConsuntivo ? "totale pagato del consuntivo" : "totale pagato cumulato";
   const administrationQuery = snapshot.period.month === null
     ? `anno=${snapshot.period.year}`
@@ -124,14 +132,31 @@ function SpendingDashboard({
 
   return (
     <>
-      {fallbackAcquiredAt && (
+      {staleRead && (
         <div className={`notice ${styles.fallbackNotice}`} role="status">
           <strong>OpenBDAP non risponde in questo momento.</strong>
           <p>
-            Mostriamo la copia verificata dei dati RGS acquisita il {formatDateTime(fallbackAcquiredAt)}.
-            I valori sono quelli pubblicati dalla fonte a quella data: un rilascio più recente
-            comparirà appena OpenBDAP tornerà raggiungibile.
+            Mostriamo i dati RGS letti il {formatDateTime(snapshot.observedAt)}, l&apos;ultima lettura completa.
+            Un rilascio più recente comparirà appena OpenBDAP tornerà raggiungibile.
           </p>
+        </div>
+      )}
+      {fallbackAcquiredAt && (
+        <div className={`notice ${styles.fallbackNotice}`} role="status">
+          <strong>OpenBDAP non risponde in questo momento.</strong>
+          {storedAccount ? (
+            <p>
+              Mostriamo il consuntivo {snapshot.period.year}, dai capitoli del rendiconto RGS acquisiti il {longDate(fallbackAcquiredAt)}.
+              Il totale coincide con quello della serie dei pagamenti OpenBDAP. I mesi più recenti, le categorie
+              economiche e i canali di pagamento torneranno quando OpenBDAP sarà raggiungibile.
+            </p>
+          ) : (
+            <p>
+              Mostriamo la copia verificata dei dati RGS acquisita il {formatDateTime(fallbackAcquiredAt)}.
+              I valori sono quelli pubblicati dalla fonte a quella data: un rilascio più recente
+              comparirà appena OpenBDAP tornerà raggiungibile.
+            </p>
+          )}
         </div>
       )}
       <header className={styles.header}>
@@ -158,11 +183,11 @@ function SpendingDashboard({
           </div>
           <div className={styles.sourceSummaryRow}>
             <span>Pubblicato</span>
-            <strong>{formatDateTime(sourceUpdatedAt)}</strong>
+            <strong>{storedAccount ? longDate(sourceUpdatedAt) : formatDateTime(sourceUpdatedAt)}</strong>
           </div>
           <div className={styles.sourceSummaryRow}>
             <span>Acquisito</span>
-            <strong>{formatDateTime(snapshot.observedAt)}</strong>
+            <strong>{storedAccount ? longDate(snapshot.observedAt) : formatDateTime(snapshot.observedAt)}</strong>
           </div>
           <div className={styles.sourceSummaryRow}>
             <span>File originale</span>
@@ -339,12 +364,16 @@ function SpendingDashboard({
                 <a className="link-external" href={snapshot.sources.administrationEconomic.csvUrl} target="_blank" rel="noreferrer" aria-label="Scarica il CSV RGS delle categorie economiche (si apre in una nuova scheda)">CSV</a>
               )}
             </div>
-            <SpendingBarChart
-              data={snapshot.economicCategories}
-              ariaLabel={`Categorie economiche per ${chartValueLabel}, ${snapshot.period.label}`}
-              maxItems={10}
-              height={430}
-            />
+            {snapshot.economicCategories.length > 0 ? (
+              <SpendingBarChart
+                data={snapshot.economicCategories}
+                ariaLabel={`Categorie economiche per ${chartValueLabel}, ${snapshot.period.label}`}
+                maxItems={10}
+                height={430}
+              />
+            ) : (
+              <p className={styles.chartCaption}>Il dettaglio economico non è disponibile in questo momento.</p>
+            )}
           </div>
         </div>
       </section>
@@ -361,6 +390,9 @@ function SpendingDashboard({
           </p>
         </div>
 
+        {snapshot.paymentMethods.length === 0 && (
+          <p className={styles.chartCaption}>I canali di pagamento non sono disponibili in questo momento.</p>
+        )}
         <div className={styles.methodList}>
           {snapshot.paymentMethods.map((method) => {
             const width = maxPaymentMethod > 0 ? Math.max(0.5, (method.value / maxPaymentMethod) * 100) : 0;
@@ -420,7 +452,7 @@ function SpendingDashboard({
 
         <div className={styles.provenanceList}>
           <SourceRow dataset={snapshot.sources.mission} />
-          {snapshot.sources.missionAdministration && <SourceRow dataset={snapshot.sources.missionAdministration} />}
+          {!storedAccount && snapshot.sources.missionAdministration && <SourceRow dataset={snapshot.sources.missionAdministration} />}
           {snapshot.sources.administrationEconomic && <SourceRow dataset={snapshot.sources.administrationEconomic} />}
         </div>
       </section>
@@ -457,26 +489,21 @@ export default async function StateSpendingPage({ searchParams }: PageProps) {
   if (selection.kind === "invalid") notFound();
 
   let snapshot: StateSpendingSnapshot | null = null;
+  let staleRead = false;
   let fallbackAcquiredAt: string | null = null;
 
   try {
-    snapshot = await getStateSpendingSnapshot({
-      ...(selection.kind === "year" ? { year: selection.year } : {}),
-      signal: AbortSignal.timeout(PAGE_DATA_BUDGET_MS),
-    });
+    const resolved = await resolveStateSpendingSnapshot(
+      selection.kind === "year" ? { year: selection.year } : {},
+      { budgetMs: PAGE_DATA_BUDGET_MS },
+    );
+    snapshot = resolved.snapshot;
+    staleRead = resolved.serveMode === "stale";
+    fallbackAcquiredAt = resolved.verifiedCopyAsOf;
   } catch (error) {
-    // A period OpenBDAP never published stays absent; any other failure is an
-    // outage, logged for operators (readers get the explanation below, not a
-    // JSON parse message) and served from the receipt-pinned copy when one exists.
+    // Logged for operators: readers get the explanation below, not a parse or network message.
     if (!(error instanceof StatePaymentPeriodUnavailableError)) {
       console.warn("stato:", logSafeErrorMessage(error));
-      const fallback = await loadStateSpendingFallback(
-        selection.kind === "year" ? { year: selection.year } : {},
-      );
-      if (fallback) {
-        snapshot = fallback.snapshot;
-        fallbackAcquiredAt = fallback.acquiredAt;
-      }
     }
   }
 
@@ -495,7 +522,7 @@ export default async function StateSpendingPage({ searchParams }: PageProps) {
       />
 
       {snapshot ? (
-        <SpendingDashboard snapshot={snapshot} fallbackAcquiredAt={fallbackAcquiredAt} />
+        <SpendingDashboard snapshot={snapshot} staleRead={staleRead} fallbackAcquiredAt={fallbackAcquiredAt} />
       ) : (
         <>
           <header className={styles.header}>

@@ -345,11 +345,21 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def pinned_cig_archives(cig_dir: Path, year: int) -> list[tuple[Path, dict]]:
+def pinned_cig_archives(cig_dir: Path, year: int, months: Iterable[int] | None = None) -> list[tuple[Path, dict]]:
+    """ZIP mensili dei CIG verificati per SHA-256. Senza ``months`` servono tutti e 12 i mesi dell'anno."""
     spec = json.loads(CIG_SPEC.read_text(encoding="utf-8"))
     resources = [r for r in spec["resources"] if r["year"] == year]
-    if len(resources) != 12:
-        raise ContractError(f"attesi 12 ZIP mensili per il {year}, trovati {len(resources)}")
+    if months is None:
+        if len(resources) != 12:
+            raise ContractError(f"attesi 12 ZIP mensili per il {year}, trovati {len(resources)}")
+    else:
+        wanted = sorted(set(months))
+        if not wanted or any(m < 1 or m > 12 for m in wanted):
+            raise ContractError(f"mesi non validi: {wanted}")
+        names = {f"cig_csv_{year}_{m:02d}.zip" for m in wanted}
+        resources = [r for r in resources if r["fileName"] in names]
+        if len(resources) != len(wanted):
+            raise ContractError(f"attesi {len(wanted)} ZIP mensili per il {year}, trovati {len(resources)}")
     out = []
     for resource in resources:
         path = cig_dir / resource["fileName"]

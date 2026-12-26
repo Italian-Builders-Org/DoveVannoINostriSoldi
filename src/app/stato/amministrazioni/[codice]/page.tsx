@@ -3,12 +3,13 @@ import { logSafeErrorMessage } from "@/lib/data/openbdap-response";
 import Link from "next/link";
 import { SpendingBarChart } from "@/components/charts/spending-bar-chart";
 import {
-  getStateAdministrationSpending,
   StateAdministrationNotFoundError,
   StatePaymentPeriodUnavailableError,
   type BdapDataset,
   type StateAdministrationSpending,
 } from "@/lib/bdap-payments";
+import { isStateAnnualAccount } from "@/lib/data/state-annual-account";
+import { resolveStateAdministrationSpending } from "@/lib/data/resolve-state-spending";
 import { parseReferencePeriod } from "@/lib/data/reference-period";
 import { compactEuro, exactEuro, fromJanuaryTo, integer, longDate, percent } from "@/lib/format";
 import localStyles from "./amministrazione.module.css";
@@ -42,13 +43,14 @@ function datasetLabel(dataset: BdapDataset): string {
 }
 
 function SourceRow({ dataset }: { dataset: BdapDataset }) {
+  const storedAccount = isStateAnnualAccount(dataset);
   const releaseLabel = dataset.releaseKind === "consuntivo"
     ? "Consuntivo annuale"
     : "Rilascio mensile";
   return (
     <div className={styles.provenanceRow}>
       <div>
-        <strong>{datasetLabel(dataset)}</strong>
+        <strong>{storedAccount ? "Capitoli del rendiconto" : datasetLabel(dataset)}</strong>
         <small>{releaseLabel} · <code>{dataset.productCode}</code></small>
       </div>
       <div>
@@ -57,7 +59,7 @@ function SourceRow({ dataset }: { dataset: BdapDataset }) {
       </div>
       <div className={styles.provenanceActions}>
         <a className="link-external" href={dataset.csvUrl} target="_blank" rel="noreferrer" aria-label={`Scarica il CSV RGS ${datasetLabel(dataset)} (si apre in una nuova scheda)`}>CSV RGS</a>
-        <a className="link-external" href={dataset.apiUrl} target="_blank" rel="noreferrer" aria-label={`Apri l’API OpenBDAP ${datasetLabel(dataset)} (si apre in una nuova scheda)`}>API</a>
+        <a className="link-external" href={dataset.apiUrl} target="_blank" rel="noreferrer" aria-label={`Apri ${storedAccount ? "la scheda" : "l’API"} OpenBDAP ${datasetLabel(dataset)} (si apre in una nuova scheda)`}>{storedAccount ? "Scheda" : "API"}</a>
       </div>
     </div>
   );
@@ -67,7 +69,8 @@ function AdministrationDashboard({ data }: { data: StateAdministrationSpending }
   const maxPaymentMethod = Math.max(...data.paymentMethods.map((method) => method.value), 0);
   const identity = data.administration.identity;
   const isConsuntivo = data.period.releaseKind === "consuntivo";
-  const totalPaidField = isConsuntivo ? "Totale pagato" : "Totale Pagato";
+  const storedAccount = isStateAnnualAccount(data.sources.missionAdministration);
+  const totalPaidField = storedAccount ? "Pagato CS" : isConsuntivo ? "Totale pagato" : "Totale Pagato";
 
   return (
     <>
@@ -131,11 +134,11 @@ function AdministrationDashboard({ data }: { data: StateAdministrationSpending }
           </div>
           <div className={styles.fact}>
             <span>Categorie economiche</span>
-            <strong>{integer(data.counts.economicCategories)}</strong>
+            <strong>{data.counts.economicCategories > 0 ? integer(data.counts.economicCategories) : "Non disponibile"}</strong>
           </div>
           <div className={styles.fact}>
             <span>Dettagli economici</span>
-            <strong>{integer(data.counts.economicDetails)}</strong>
+            <strong>{data.counts.economicDetails > 0 ? integer(data.counts.economicDetails) : "Non disponibile"}</strong>
           </div>
           <div className={styles.fact}>
             <span>Collegamento IPA</span>
@@ -154,7 +157,7 @@ function AdministrationDashboard({ data }: { data: StateAdministrationSpending }
         </div>
       )}
 
-      {data.warnings.length > 0 && (
+      {data.warnings.length > 0 && !storedAccount && (
         <div className="notice warning-notice">
           <strong>Un dettaglio della fonte non è disponibile</strong>
           <ul className={localStyles.warningList}>
@@ -236,6 +239,9 @@ function AdministrationDashboard({ data }: { data: StateAdministrationSpending }
           <div><h2>Canali di pagamento</h2></div>
           <p>Le modalità comprese da RGS nel totale pagato. La barra più lunga corrisponde al canale con il totale maggiore.</p>
         </div>
+        {data.paymentMethods.length === 0 && (
+          <p className={styles.chartCaption}>I canali di pagamento non sono disponibili in questo momento.</p>
+        )}
         <div className={styles.methodList}>
           {data.paymentMethods.map((method) => {
             const width = maxPaymentMethod > 0 ? (method.value / maxPaymentMethod) * 100 : 0;
@@ -300,13 +306,19 @@ export default async function AdministrationPage({ params, searchParams }: PageP
   const period = parseReferencePeriod(query);
 
   let data: StateAdministrationSpending | null = null;
+  let staleRead = false;
+  let accountAcquiredAt: string | null = null;
   let errorMessage = period.ok ? null : period.error;
   if (period.ok) {
     try {
-      data = await getStateAdministrationSpending(decodeURIComponent(codice), {
-        ...period.value,
-        signal: AbortSignal.timeout(10_000),
-      });
+      const resolved = await resolveStateAdministrationSpending(
+        decodeURIComponent(codice),
+        period.value,
+        { budgetMs: 10_000 },
+      );
+      data = resolved.data;
+      staleRead = resolved.serveMode === "stale";
+      accountAcquiredAt = resolved.verifiedCopyAsOf;
     } catch (error) {
       // Not-found and missing-period errors are written for readers; any other
       // failure (maintenance HTML, parse or network error) stays in the log.
@@ -328,7 +340,27 @@ export default async function AdministrationPage({ params, searchParams }: PageP
       </nav>
 
       {data ? (
-        <AdministrationDashboard data={data} />
+        <>
+          {staleRead ? (
+            <div className="notice" role="status">
+              <strong>OpenBDAP non risponde in questo momento.</strong>
+              <p>
+                Mostriamo i dati RGS letti il {longDate(data.observedAt)}, l&apos;ultima lettura completa.
+                Un rilascio più recente comparirà appena OpenBDAP tornerà raggiungibile.
+              </p>
+            </div>
+          ) : null}
+          {accountAcquiredAt ? (
+            <div className="notice" role="status">
+              <strong>OpenBDAP non risponde in questo momento.</strong>
+              <p>
+                Mostriamo il consuntivo {data.period.year}, dai capitoli del rendiconto RGS acquisiti il {longDate(accountAcquiredAt)}.
+                I mesi più recenti, i tipi di spesa e i canali di pagamento torneranno quando OpenBDAP sarà raggiungibile.
+              </p>
+            </div>
+          ) : null}
+          <AdministrationDashboard data={data} />
+        </>
       ) : (
         <div className={styles.errorState}>
           <h1 className={styles.title}>Spesa dell’amministrazione</h1>

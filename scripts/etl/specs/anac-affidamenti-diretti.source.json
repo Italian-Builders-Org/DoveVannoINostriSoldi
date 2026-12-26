@@ -1,0 +1,14 @@
+{
+  "id": "anac_od_affidamenti_diretti",
+  "nome": "BDNCP, dataset CIG 2019-2025 e Aggiudicatari",
+  "ente": "ANAC",
+  "url": "https://dati.anticorruzione.it/opendata/dataset/aggiudicatari",
+  "url_documento": null,
+  "licenza": "CC BY-SA 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.it",
+  "periodo": "CIG pubblicati dal 2019 al 2025",
+  "copertura": "Affidamenti diretti e procedure negoziate senza previa pubblicazione, esclusi i contratti attuativi di accordi quadro e convenzioni, gli affidamenti in house, le adesioni e i CIG cancellati. Per ogni CIG: stazione appaltante, aggiudicatario (impresa singola o capogruppo), importo, natura e categoria CPV. Controlli sulla soglia dell'affidamento diretto in vigore nel mese di pubblicazione (settori ordinari), con i casi oltre la soglia divisi per l'eccezione indicata nel record, sugli affidamenti ripetuti nello stesso mese alla stessa impresa e sulla distribuzione degli importi attorno alla soglia. Regione della stazione appaltante ricavata dalla provincia del CIG. Le ditte individuali e i professionisti sono contati ma non nominati.",
+  "lacune": "Fino al 2023 i CIG sotto 40.000 euro sono in gran parte assenti; dal 2024 ci sono tutti, per questo i confronti tra anni usano gli affidamenti da 40.000 euro in su e il controllo sul frazionamento riguarda solo il 2024 e il 2025. L'importo è quello dichiarato dalla stazione appaltante e contiene errori: gli importi da 100 milioni in su sono elencati a parte e non entrano in somme e classifiche, e in alcuni casi coincidono con la partita IVA dell'impresa. Le eccezioni sono ricavate da oggetto, CPV, modalità di realizzazione e nome della stazione appaltante, non dagli atti: un caso sopra soglia senza eccezione indicata non è un'irregolarità accertata. Nel 2021-2023 molti CIG non indicano la provincia.",
+  "consultata_il": "2026-12-21",
+  "caricata": true
+}

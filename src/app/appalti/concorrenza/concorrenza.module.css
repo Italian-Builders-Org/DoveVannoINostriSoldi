@@ -1,0 +1,271 @@
+/* Solo le aggiunte: il resto della pagina usa appalti.module.css. */
+
+.caveats {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding: 0 0 0 18px;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+.subTitle {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-md);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  color: var(--color-neutral-700);
+  font-size: var(--text-xs);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatchItaly,
+.swatchRef {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+}
+
+.swatchItaly,
+.pairItaly {
+  background: var(--chart-primary);
+}
+
+.swatchRef,
+.pairRef {
+  background: var(--chart-context);
+}
+
+.pairList {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pairList li {
+  display: grid;
+  gap: 4px;
+}
+
+.pairLabel {
+  font-size: var(--text-sm);
+}
+
+.pairRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.pairRow span {
+  color: var(--color-neutral-700);
+}
+
+.pairTrack {
+  height: 10px;
+  background: var(--color-neutral-200);
+}
+
+.pairTrack i {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+}
+
+.domande {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.domandaNum {
+  display: inline-block;
+  min-width: 1.5em;
+  color: var(--color-neutral-600);
+  font-variant-numeric: tabular-nums;
+}
+
+.domandaBody {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+.domandaBody p {
+  margin: 0;
+  max-width: 75ch;
+}
+
+.fonteMeta {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-neutral-700);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 760px) {
+  .pairRow {
+    grid-template-columns: minmax(0, 1fr) 6.5rem;
+  }
+}
+
+/* Nomi delle imprese nelle classifiche: sono link alla ricerca degli operatori, ma
+   nel colore del testo. Il rosso dei link, in una tabella sulle gare vinte da sole,
+   si leggerebbe come un giudizio sull'impresa. */
+.operatoreLink {
+  color: var(--color-text);
+  font-weight: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+.operatoreLink:hover,
+.operatoreLink:focus-visible {
+  color: var(--color-accent-700);
+  text-decoration-color: currentColor;
+}
+
+/* Distribuzione degli importi attorno alla soglia: una barra per fascia da 1.000 euro. */
+.binTable td.binCell {
+  width: 60%;
+  min-width: 8rem;
+}
+
+.binTrack {
+  height: 12px;
+  background: var(--color-neutral-200);
+}
+
+.binTrack i {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--color-neutral-500);
+}
+
+.binTrack i.binStrong {
+  background: var(--color-accent-700);
+}
+
+.barFigure {
+  margin: var(--space-4) 0;
+}
+
+.barCaption {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.barList {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barList li {
+  display: grid;
+  grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.barLabel {
+  overflow: hidden;
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.barNote {
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-neutral-700);
+}
+
+.chartGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  column-gap: var(--space-6);
+}
+
+.evidenza {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evidenza a {
+  display: grid;
+  gap: 4px;
+  height: 100%;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text);
+  text-decoration: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+}
+
+.evidenza a:hover strong,
+.evidenza a:focus-visible strong {
+  color: var(--color-accent-700);
+}
+
+.evidenza strong {
+  font-size: var(--text-2xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.evidenza span {
+  font-size: var(--text-xs);
+  color: var(--color-neutral-700);
+}
+
+@media (max-width: 620px) {
+  .barList li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .barLabel {
+    white-space: normal;
+  }
+}
+
+/* Etichette corte (anni): restano sulla stessa riga anche sui telefoni. */
+.barList.barListCompact li {
+  grid-template-columns: 3rem minmax(0, 1fr);
+}

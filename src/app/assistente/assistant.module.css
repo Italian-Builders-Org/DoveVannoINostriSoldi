@@ -4,7 +4,7 @@
   --assistant-muted: var(--color-neutral-600);
   --assistant-panel: var(--color-raised);
   /* Mixed from the text colour, not the neutral scale: the dark neutrals sit almost on the page
-     colour, which made the user bubble and hairlines vanish in the dark theme. */
+     colour, which made hairlines vanish in the dark theme. */
   --assistant-surface: color-mix(in srgb, var(--color-text) 6%, var(--color-raised));
   --assistant-bubble: color-mix(in srgb, var(--color-text) 8%, var(--color-raised));
   --assistant-stroke: color-mix(in srgb, var(--color-text) 17%, var(--color-raised));
@@ -44,6 +44,8 @@
    composer hang on one axis; the pull equals the last button's padding, so its text ends on that edge. */
 .toolbar { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 16px; padding: 16px max(28px, calc((100% - 720px) / 2)); }
 .toolbarActions { margin-right: -12px; }
+/* A connected key is an outlined chip: its edge, not its text, meets the column edge. */
+.page .toolbarActions:has(.providerButton[data-connected="true"]) { margin-right: 0; }
 .toolbarTitle { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; font-size: 15px; font-weight: 550; letter-spacing: normal; line-height: 1.4; }
 .toolbarActions { display: flex; align-items: center; gap: 2px; }
 .iconButton, .newChat { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 10px; border: 0; border-radius: 50%; color: var(--assistant-muted); background: transparent; }
@@ -54,39 +56,100 @@
 .suggestions button:active { transform: scale(.98); }
 
 .stage { display: flex; flex: 1; min-height: 0; flex-direction: column; align-items: center; justify-content: center; padding: 8px 28px 32px; }
-.welcome { flex: none; text-align: center; margin: 0 0 30px; }
-.welcome h2 { margin: 0; font-family: var(--font-body); font-size: clamp(28px, 3vw, 40px); font-weight: 600; letter-spacing: -.025em; line-height: 1.15; }
+.welcome { flex: none; margin-bottom: 24px; }
+.welcome h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(24px, 3.4vw, 30px);
+  font-weight: 500;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+  text-wrap: balance;
+  text-align: center;
+}
 /* The global #contenuto-principale h1 rule outranks a class: the toolbar title restates its own size. */
 :global(#contenuto-principale) h1.toolbarTitle { font-family: var(--font-body); font-size: 15px; font-weight: 550; letter-spacing: normal; line-height: 1.4; }
-.welcome > p { margin: 10px 0 0; color: var(--assistant-muted); font-size: 15px; line-height: 1.5; text-wrap: balance; }
 .composerArea { flex: none; width: min(720px, 100%); min-width: 0; }
 .composerAnchor { position: relative; }
 .composer { width: 100%; }
-.inputSurface { padding: 14px 8px 8px 12px; border: 1px solid var(--assistant-stroke); border-radius: var(--assistant-radius-panel); background: var(--assistant-panel); box-shadow: 0 1px 2px color-mix(in srgb, var(--color-text) 4%, transparent), 0 8px 24px -12px color-mix(in srgb, var(--color-text) 14%, transparent); transition: border-color 140ms ease, box-shadow 140ms ease; }
-/* The field is focused for most of the session: a darker edge marks it without a permanent
-   ring around the composer. */
-.inputSurface:focus-within { border-color: color-mix(in srgb, var(--assistant-ink) 55%, var(--assistant-panel)); }
-.inputSurface textarea { display: block; width: 100%; min-height: 56px; max-height: 180px; margin: 0; padding: 2px 5px 12px; resize: none; border: 0; border-radius: 0; outline: none; color: var(--assistant-ink); background: transparent; font-size: 17px; line-height: 1.6; }
+/* Keep short prompts on one row, with attachments above and counters below. */
+.inputSurface {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: end;
+  padding: 5px;
+  border: 1px solid var(--assistant-stroke);
+  background: var(--assistant-panel);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 140ms ease;
+}
+:global([data-theme="dark"]) .page { --assistant-bg: var(--color-bg); }
+:global([data-theme="dark"]) .inputSurface:not(:focus-within) { border-color: transparent; box-shadow: none; }
+/* The caret already says where typing goes: the edge darkens, and red stays for errors. */
+.inputSurface:focus-within { border-color: color-mix(in srgb, var(--assistant-ink) 45%, var(--assistant-panel)); }
+.inputSurface > * { grid-column: 1 / -1; }
+.inputSurface textarea {
+  grid-row: 2;
+  grid-column: 2;
+  width: 100%;
+  min-height: 44px;
+  max-height: 180px;
+  margin: 0;
+  padding: 10px 4px;
+  resize: none;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  color: var(--assistant-ink);
+  background: transparent;
+  font-size: 16px;
+  line-height: 1.5;
+}
 .inputSurface textarea:focus-visible { outline: none; }
-.inputSurface textarea::placeholder { color: var(--assistant-muted); opacity: .9; }
-.composerControls { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.count { margin-left: auto; padding-left: 6px; color: var(--assistant-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.inputSurface textarea::placeholder { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--assistant-muted); opacity: .9; }
+.composerControls { display: contents; }
+.composerControls > :first-child { grid-row: 2; grid-column: 1; }
+.microphone { grid-row: 2; grid-column: 3; }
+.send { grid-row: 2; grid-column: 4; }
+.attachmentCount { grid-row: 3; grid-column: 1 / 3; justify-self: start; margin-left: 8px; }
+.page[data-conversation="true"] .attachmentCount, .count:empty { display: none; }
+.count { grid-row: 3; grid-column: 3 / -1; padding: 0 4px 4px; text-align: right; color: var(--assistant-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .count[data-overflow="true"] { color: var(--color-critical); }
 .attachmentCount { display: inline-flex; align-items: center; flex: none; gap: 4px; padding: 4px 7px; border-radius: var(--assistant-radius-tag); color: var(--assistant-muted); font-size: 11px; font-variant-numeric: tabular-nums; opacity: 1; transform: scale(1); transition: transform 180ms cubic-bezier(.23,1,.32,1), opacity 180ms cubic-bezier(.23,1,.32,1); }
 .attachmentCount[data-full="true"] { color: var(--assistant-ink); background: var(--assistant-surface); }
 @starting-style { .attachmentCount { opacity: 0; transform: scale(.95); } }
+.limitNotice p { margin: 0; }
+div.limitNotice .inlineAction { flex: none; white-space: nowrap; }
+div.limitNotice { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 6px 6px 14px; font-size: 13px; }
 .limitNotice { margin: 10px 6px; padding: 10px 12px; border: 1px solid var(--assistant-stroke); border-radius: var(--assistant-radius-control); color: var(--assistant-ink); background: var(--assistant-surface); font-size: 12px; opacity: 1; transform: translateY(0); transition: transform 180ms cubic-bezier(.23,1,.32,1), opacity 180ms cubic-bezier(.23,1,.32,1); }
 @starting-style { .limitNotice { opacity: 0; transform: translateY(-3px); } }
 .microphone { border-radius: 50%; color: var(--assistant-ink); }
 .microphone:disabled { opacity: .4; }
 .microphone[data-recording="true"] { color: var(--color-critical); background: var(--color-critical-bg); }
-.send { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--assistant-send); color: var(--assistant-on-send); }
+.send { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--color-accent); color: var(--assistant-on-send); }
 /* Disabled but legible (about 3.5:1): an empty field, not a broken control. */
-.send:disabled { color: color-mix(in srgb, var(--assistant-ink) 55%, var(--assistant-surface)); background: var(--assistant-surface); }
-.suggestions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-.suggestions button { display: flex; justify-content: flex-start; align-items: center; gap: 10px; min-height: 44px; padding: 11px 14px; text-align: left; text-wrap: pretty; border: 1px solid var(--assistant-stroke); border-radius: var(--assistant-radius-control); color: var(--assistant-ink); background: transparent; font-size: 13px; line-height: 1.45; transition: background-color 140ms ease, border-color 140ms ease, transform 140ms var(--ease-out); }
-.suggestions svg { flex: none; color: var(--assistant-muted); }
-.composerHint { overflow-wrap: anywhere; margin: 14px 0 0; color: var(--assistant-muted); text-align: center; font-size: 12px; }
+.send:disabled { color: var(--assistant-panel); background: color-mix(in srgb, var(--assistant-ink) 60%, var(--assistant-panel)); }
+.suggestions { display: grid; margin-top: 20px; }
+.suggestions button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  padding: 6px 18px;
+  text-align: left;
+  text-wrap: pretty;
+  border: 0;
+  border-radius: 24px;
+  color: color-mix(in srgb, var(--assistant-ink) 35%, var(--assistant-muted));
+  background: transparent;
+  font-size: 14px;
+  line-height: 1.45;
+  transition: transform 140ms var(--ease-out);
+}
+.composerHint button { min-height: 44px; padding: 0 4px; border: 0; background: transparent; font: inherit; color: var(--assistant-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.suggestions svg:last-child { margin-left: auto; }
+.suggestions svg { flex: none; color: var(--assistant-ink); }
+.composerHint { overflow-wrap: anywhere; margin: 14px 0 0; color: var(--assistant-muted); text-align: center; text-wrap: balance; font-size: 12px; }
 .quota { display: block; margin: 16px 0 0; color: var(--assistant-muted); text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
 .footerNote { margin: 0; }
 .footerNote .quota { display: inline; margin: 0; font-size: inherit; }
@@ -115,37 +178,38 @@
 .page[data-conversation="true"] .stage { justify-content: flex-end; padding-top: 0; padding-bottom: 10px; }
 /* The scroller clips horizontally too: an inner gutter as wide as the narrowest stage padding (14px),
    cancelled by the negative margin, keeps focus rings and the optically pulled action row visible. */
-.conversation { position: relative; flex: 1; width: calc(100% + 28px); margin-inline: -14px; padding-inline: 14px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; scroll-padding-top: 24px;
+.conversation { container-type: size; position: relative; flex: 1; width: calc(100% + 28px); margin-inline: -14px; padding-inline: 14px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; scroll-padding-top: 24px;
   /* Scrolled text fades out at both edges and reaches full transparency exactly at the edge, so no
      half-cut glyph stays legible. Under «Vai in fondo» the bottom band is fully clear behind the pill. */
   --fade-top-start: 0px; --fade-top-end: 24px; --fade-bottom-ramp: 40px; --fade-bottom-clear: 0px;
   mask-image: linear-gradient(to bottom, transparent var(--fade-top-start), #000 var(--fade-top-end), #000 calc(100% - var(--fade-bottom-clear) - var(--fade-bottom-ramp)), transparent calc(100% - var(--fade-bottom-clear))); }
 .page:has(.jumpLatest) .conversation { --fade-bottom-ramp: 64px; --fade-bottom-clear: 60px; }
-.thread { width: min(720px, 100%); margin: 0 auto; padding: 24px 0 40px; }
-.turn { display: flex; flex-direction: column; align-items: stretch; gap: 28px; margin-bottom: 38px; }
-.turn:last-child { margin-bottom: 0; }
-.userMessage { align-self: flex-end; max-width: 85%; padding: 12px 18px; border-radius: var(--assistant-radius-panel) var(--assistant-radius-panel) var(--assistant-radius-tag) var(--assistant-radius-panel); background: var(--assistant-bubble); color: var(--assistant-ink); font-size: 15px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
-.assistantMessage { min-width: 0; font-size: 15px; line-height: 1.65; }
-.replyIdentity { display: flex; align-items: center; gap: 9px; margin-bottom: 16px; font-size: 12px; font-weight: 600; }
-.status { display: flex; align-items: center; gap: 9px; color: var(--assistant-muted); }
-.workingDot { width: 7px; height: 7px; border-radius: 50%; background: var(--assistant-muted); }
+.thread { --thread-top: 24px; --thread-bottom: 32px; width: min(720px, 100%); margin: 0 auto; padding: var(--thread-top) 0 var(--thread-bottom); }
+.turn { display: flex; flex-direction: column; align-items: stretch; gap: 18px; margin-bottom: 48px; scroll-margin-top: var(--thread-top); }
+/* The latest turn keeps a screen of room below it, so its question can sit at the top while the answer arrives. */
+.turn:last-child { min-height: calc(100cqh - var(--thread-top) - var(--thread-bottom)); margin-bottom: 0; }
+/* The question is a quiet bubble on the right; the answer is plain text on the page. */
+.userRow { display: flex; flex-direction: row-reverse; align-items: center; gap: 6px; max-width: 100%; }
+.userMessage { max-width: min(100%, 560px); min-width: 0; padding: 10px 16px; border-radius: 20px; color: var(--assistant-ink); background: var(--assistant-bubble); font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: pretty; }
+.assistantMessage { min-width: 0; font-size: 16px; line-height: 1.65; }
+.replyIdentity { margin-bottom: 8px; }
+.status { display: flex; align-items: center; gap: 9px; margin: 0; color: var(--assistant-muted); }
 .page[data-conversation="true"] .composerArea { padding-top: 16px; }
-.page[data-conversation="true"] .inputSurface textarea { min-height: 58px; font-size: 15px; }
 .page[data-conversation="true"] .composerHint { margin-top: 9px; }
 
-.answer { min-width: 0; }
-.answer h3 { margin: 0 0 12px; font-size: 20px; font-weight: 550; letter-spacing: -.025em; line-height: 1.4; }
-.facts { display: flex; flex-wrap: wrap; gap: 16px 28px; margin: 0 0 22px; padding: 16px 0; border-block: 1px solid var(--assistant-stroke); }
-.facts > div { flex: 1; min-width: 140px; }
-.facts dt { color: var(--assistant-muted); font-size: 11px; }
-.facts dd { margin: 4px 0 0; font-size: 17px; font-variant-numeric: tabular-nums; }
-.caveats { margin: 20px 0; font-size: 13px; }
-.caveats > p { margin: 0 0 6px; font-weight: 550; }
-.caveats ul { display: grid; gap: 5px; margin: 0; padding-left: 18px; }
-.comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
-.comparison .answer h3 { font-size: 16px; }
-
-.footer { display: flex; flex: none; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 12px max(28px, calc((100% - 720px) / 2)) 18px; color: var(--assistant-muted); font-size: 12px; }
+.footer {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  width: min(100%, var(--site-chrome-width));
+  margin-inline: auto;
+  padding: 12px max(28px, calc((min(100%, var(--site-chrome-width)) - 720px) / 2)) 18px;
+  color: var(--assistant-muted);
+  font-size: 12px;
+}
 .footer button { min-height: 44px; padding: 0; border: 0; color: inherit; background: transparent; font-size: inherit; text-decoration: underline; text-decoration-color: var(--color-neutral-400); text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .footer a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
 .infoPanel { position: absolute; z-index: 10; right: 28px; bottom: 65px; width: min(420px, calc(100% - 40px)); padding: 22px; border: 1px solid var(--assistant-stroke); border-radius: var(--assistant-radius-card); color: var(--assistant-ink); background: var(--assistant-panel); box-shadow: var(--shadow-md); }
@@ -156,7 +220,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .iconButton:hover, .newChat:hover, .providerButton:hover { color: var(--assistant-ink); background: var(--assistant-surface); }
-  .suggestions button:hover { border-color: var(--assistant-muted); background: var(--assistant-surface); }
+  .suggestions button:hover { background: var(--assistant-surface); }
   .send:not(:disabled):hover { opacity: .8; }
 }
 
@@ -165,25 +229,17 @@
 }
 @media (max-width: 600px) {
   .page { min-height: 640px; }
-  .toolbar { padding: 10px 16px; }
+  /* Same height empty or in a conversation: the title does not jump when the chat starts. */
+  .toolbar { padding: 5px 16px; }
   .toolbarTitle { gap: 7px; font-size: 14px; }
   .toolbarActions { gap: 0; }
   .newChat { padding-inline: 8px; font-size: 12px; }
   .stage { padding: 8px 16px 20px; }
-  .welcome { margin-bottom: 28px; }
-  .welcome h2 { font-size: 28px; }
   :global(#contenuto-principale) h1.toolbarTitle { font-size: 14px; }
-  .welcome > p { font-size: 13px; }
-  .inputSurface { padding: 12px 8px 8px 12px; }
-  .inputSurface textarea { min-height: 56px; font-size: 16px; }
-  .composerControls { gap: 2px; }
-  .suggestions { grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 14px; }
-  .suggestions button { padding: 10px 12px; font-size: 13px; }
-  .composerHint { margin-top: 12px; font-size: 10px; }
+  .suggestions { margin-top: 16px; }
+  .suggestions button { gap: 8px; padding-inline: 4px; }
+  .composerHint { margin-top: 12px; }
   .footer { gap: 2px 14px; padding: 8px 16px 16px; font-size: 12px; }
-  .thread { padding-top: 12px; }
-  .userMessage { max-width: 95%; font-size: 14px; }
-  .comparison { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .infoPanel { right: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -227,69 +283,69 @@
 .providerConsent input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--color-text); }
 .providerActions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 .providerSave { min-height: 44px; padding: 10px 16px; border: 0; border-radius: var(--assistant-radius-control); color: var(--color-on-strong); background: var(--color-text); font-size: 12px; }
-.aiText { white-space: pre-wrap; overflow-wrap: anywhere; }
-.aiText p { margin: 0 0 14px; }
-/* About 80 characters of Geist at 15px: prose stays readable while tables and cards keep the column. */
-.aiText > :is(p, ul, ol, h3) { max-width: 56ch; }
+/* Prose, tables and sources share one column edge; new blocks settle in while the answer streams. */
+@media (prefers-reduced-motion: no-preference) {
+  .aiText[data-streaming="true"] > * { animation: replyIn 180ms var(--ease-out); }
+}
+@keyframes replyIn { from { opacity: 0; transform: translateY(4px); } }
 
-/* After the text, the answer reads: what was consulted and where to verify it, then where to
-   continue on DVNS. Same section label for both, like .panel-title. */
-.replyLabel { margin: 0 0 10px; color: var(--assistant-ink); font-size: 14px; font-weight: 600; line-height: 1.4; }
+/* After the text comes a compact colophon: a label column and a content column, like the credits under a
+   chart. It is where to verify and where to continue, never as loud as the answer. */
+.evidence, .siteLinks { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 16px; padding: 14px 0; border-top: 1px solid var(--assistant-stroke); font-size: 14px; line-height: 1.5; }
+.evidence { margin-top: 24px; }
+.aiText + .siteLinks { margin-top: 24px; }
+.siteLinks { border-bottom: 1px solid var(--assistant-stroke); }
+.evidence:last-child { border-bottom: 1px solid var(--assistant-stroke); }
+.replyLabel { margin: 0; color: var(--assistant-muted); font-size: 14px; font-weight: 500; line-height: 1.5; }
 .page .inlineSiteLink { color: var(--color-accent-700); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; white-space: normal; }
 /* The paragraph keeps the model's spacing (pre-wrap); inside a link a line-end space would hang underlined. */
 .inlineSiteLink svg { display: inline-block; margin-left: 2px; vertical-align: -1px; }
 
-/* One grouped list, never a grid: up to four pages stack in reading order at
-   every width, so no card is left orphaned and rows never need equal heights. */
-.siteLinks { margin: 32px 0 0; }
-.siteLinkList { margin: 0; padding: 0; overflow: hidden; list-style: none; border: 1px solid var(--assistant-stroke); border-radius: var(--assistant-radius-card); background: var(--assistant-panel); }
-.siteLinkList li + li { border-top: 1px solid var(--assistant-stroke); }
-.page .siteLink { display: flex; align-items: flex-start; gap: var(--space-3); min-height: 60px; padding: 12px var(--space-4); color: var(--assistant-ink); text-decoration: none; transition: background-color 140ms ease; }
-.page .siteLink:focus-visible { outline-offset: -2px; }
-.siteLinkText { display: grid; flex: 1; gap: 2px; min-width: 0; }
-.siteLinkText > strong { min-width: 0; font-size: 14px; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; }
-.siteLink small { display: -webkit-box; overflow: hidden; color: var(--assistant-muted); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.siteLink > svg { flex: none; margin-top: 2px; color: var(--assistant-muted); transition: transform 160ms var(--ease-out), color 140ms ease; }
-/* A row inside a grouped list confirms the press with its fill, like a native list, instead of shrinking. */
-.page .siteLink:active { background: var(--assistant-bubble); }
+.siteLinkList { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.page .siteLink { display: block; min-width: 0; color: var(--assistant-ink); text-decoration: none; }
+.siteLink > strong { font-weight: 500; text-decoration: underline; text-decoration-color: var(--color-neutral-400); text-decoration-thickness: 1px; text-underline-offset: .2em; overflow-wrap: anywhere; transition: text-decoration-color 140ms ease; }
+.siteLink small { display: block; overflow: hidden; color: var(--assistant-muted); font-size: 13px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
 
-.evidence { margin: 32px 0 0; }
-.evidenceList { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-.evidenceItem { padding: 10px 0; border-bottom: 1px solid color-mix(in srgb, var(--assistant-stroke) 70%, transparent); }
-.evidenceItem:first-child { padding-top: 0; }
-.evidenceItem:last-child { border-bottom: 0; padding-bottom: 0; }
-.evidenceTitle { margin: 0 0 var(--space-1); color: var(--color-neutral-700); font-size: 14px; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
-.evidenceTitle .sourcePeriod { padding: 0; font-size: inherit; }
-.sourceList { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.5; }
+.evidenceList { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.evidenceItem { min-width: 0; }
+.evidenceTitle { color: var(--assistant-ink); font-weight: 500; overflow-wrap: anywhere; }
+.sourceList { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.5; }
 .sourceList li { min-width: 0; max-width: 100%; }
 /* inline-block, not flex: a long name wraps and the arrow follows its last word instead of drifting to the edge. */
-.page .sourceLink { display: inline-block; min-width: 0; padding-block: 6px; color: var(--assistant-ink); text-decoration: underline; text-decoration-color: var(--color-neutral-400); text-decoration-thickness: 1px; text-underline-offset: .2em; overflow-wrap: anywhere; transition: text-decoration-color 140ms ease; }
+.page .sourceLink { display: inline-block; min-width: 0; padding-block: 3px; color: var(--assistant-muted); text-decoration: underline; text-decoration-color: var(--color-neutral-400); text-decoration-thickness: 1px; text-underline-offset: .2em; overflow-wrap: anywhere; transition: text-decoration-color 140ms ease, color 140ms ease; }
 /* The dataset name links to its DVNS page: same underline as the sources, at the title's size. */
 .page .datasetLink { color: var(--assistant-ink); text-decoration: underline; text-decoration-color: var(--color-neutral-400); text-decoration-thickness: 1px; text-underline-offset: .2em; overflow-wrap: anywhere; transition: text-decoration-color 140ms ease; }
-.datasetLink svg { display: inline-block; margin-left: 3px; color: var(--assistant-muted); vertical-align: -1px; }
-.sourceLink svg { display: inline-block; margin-left: 3px; color: var(--assistant-muted); vertical-align: -1px; }
-.sourcePeriod { padding-left: 6px; color: var(--assistant-muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-/* A system note, shaped unlike a Markdown quote so it never reads as the model's words. */
-.limits { display: flex; gap: var(--space-2); margin: var(--space-2) 0 var(--space-1); padding: 10px var(--space-4); border: 1px solid var(--assistant-stroke); border-radius: var(--assistant-radius-control); color: var(--assistant-ink); background: var(--assistant-surface); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
-.limits svg { flex: none; margin-top: 1px; color: var(--assistant-muted); }
-.limits p { margin: 0; }
-.limits strong { color: var(--assistant-ink); font-weight: 600; }
+.evidenceTitle .sourcePeriod { font-weight: 400; }
+.sourcePeriod { color: var(--assistant-muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The limit stays visible in full, in the colophon's own voice: no box, it changes how the number reads. */
+.limits { margin: 4px 0 0; color: var(--assistant-muted); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; text-wrap: pretty; }
+.limits strong { color: var(--assistant-ink); font-weight: 500; }
+
+/* Next questions: same rows as the examples on the empty page, sent with one tap. */
+.followUps { display: grid; margin-top: 12px; }
+.followUps button { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; margin-inline: -12px; padding: 8px 12px; border: 0; border-radius: var(--assistant-radius-control); color: var(--assistant-ink); background: transparent; font: inherit; font-size: 15px; line-height: 1.45; text-align: left; text-wrap: pretty; transition: background-color 140ms ease, transform 140ms var(--ease-out); }
+.followUps svg { flex: none; color: var(--assistant-muted); transition: transform 160ms var(--ease-out), color 140ms ease; }
+.followUps button:active { transform: scale(.985); }
+.page .followUps button:focus-visible { outline-offset: -2px; }
 
 /* Sources and pages arrive with the finished answer: they settle in after the
    text, in reading order, so the eye is not pulled away from the answer. */
-.evidence, .siteLinks { transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out); }
-.siteLinks { transition-delay: 50ms; }
-@starting-style { .evidence, .siteLinks { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .evidence, .siteLinks, .followUps { animation: replyIn 240ms var(--ease-out) backwards; }
+  .evidence ~ .siteLinks { animation-delay: 60ms; }
+  .followUps { animation-delay: 120ms; }
+  .evidence:focus-within, .siteLinks:focus-within, .followUps:focus-within { animation: none; }
+}
 
 @media (hover: hover) and (pointer: fine) {
-  .page .siteLink:hover { background: var(--assistant-surface); }
-  .page .siteLink:hover:active { background: var(--assistant-bubble); }
-  .siteLink:hover > svg { color: var(--color-accent-700); transform: translate(1px, -1px); }
-  .page .sourceLink:hover, .page .inlineSiteLink:hover, .page .datasetLink:hover { text-decoration-color: currentColor; }
+  .followUps button:hover { background: var(--assistant-surface); }
+  .followUps button:hover svg { color: var(--assistant-ink); transform: translateX(2px); }
+  .page .sourceLink:hover { color: var(--assistant-ink); }
+  .page .sourceLink:hover, .page .inlineSiteLink:hover, .page .datasetLink:hover, .siteLink:hover > strong { text-decoration-color: currentColor; }
 }
 /* Durations are already near zero globally under reduced motion; this only removes the hover nudge. */
 @media (prefers-reduced-motion: reduce) {
-  .siteLink:hover > svg { transform: none; }
+  .followUps button:hover svg, .followUps button:active { transform: none; }
 }
 @media (max-width: 600px) {
   .toolbar { gap: 6px; }
@@ -306,19 +362,12 @@
 .page[data-conversation="true"] { height: calc(var(--assistant-viewport-height, 100dvh) - var(--assistant-header-height, var(--site-header-height, 132px))); min-height: 0; overflow: hidden; }
 .page[data-conversation="true"] .stage { padding-bottom: 0; }
 .page[data-conversation="true"] .composerArea { position: relative; padding-top: 8px; margin-top: auto; }
-.page[data-conversation="true"] .inputSurface { padding: 10px 10px 8px 12px; }
-.page[data-conversation="true"] .inputSurface textarea { min-height: 44px; max-height: 140px; padding-bottom: 8px; }
+.page[data-conversation="true"] .inputSurface textarea { max-height: 140px; }
 .page[data-conversation="true"] .composerHint { margin: 8px 0 0; font-size: 11px; }
 .page[data-conversation="true"] .footer { padding-block: 4px max(6px, env(safe-area-inset-bottom)); }
 .page[data-conversation="true"] .footer button, .page[data-conversation="true"] .footer a { min-height: 44px; }
-.thread { padding-bottom: var(--space-6); }
-.turn { gap: 12px; margin-bottom: 32px; }
-.userBlock { display: flex; flex-direction: column; align-items: flex-end; }
-.userMessage { max-width: min(80%, 560px); text-wrap: pretty; }
+.userBlock { display: flex; flex-direction: column; align-items: flex-end; min-width: 0; }
 .assistantMessage { align-self: flex-start; width: 100%; text-align: left; }
-.replyIdentity { justify-content: flex-start; align-items: flex-start; min-height: 32px; margin-bottom: 8px; }
-.replyMark { flex: none; margin-top: 4px; }
-.replyIdentity > .activity { flex: 1; min-width: 0; margin: 0; }
 .messageActions { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-top: 4px; }
 .messageActions button { display: inline-flex; justify-content: center; align-items: center; min-width: 36px; min-height: 36px; border: 0; border-radius: var(--assistant-radius-control); color: var(--assistant-muted); background: transparent; transition: transform 140ms cubic-bezier(.23, 1, .32, 1), background-color 140ms ease; }
 .messageActions button:active { transform: scale(.96); }
@@ -337,47 +386,35 @@
 /* Content fades out under the docked composer instead of being cut at a hard edge. */
 /* Icons sit inside 36–44px hit areas: pull the row back so the glyphs line up with the text edge. */
 .assistantMessage > .messageActions { margin-left: -9px; }
-.userBlock > .messageActions { margin-right: -9px; }
-.aiText { white-space: normal; }
-.aiText p { white-space: pre-wrap; }
-.aiText ul, .aiText ol { margin: 0 0 14px; padding-left: 20px; }
-.aiText li { padding-left: 2px; margin-bottom: 2px; }
+.userRow > .messageActions { flex: none; flex-wrap: nowrap; gap: 0; margin: 0; }
+.aiText { white-space: normal; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.aiText > * { margin: 0 0 14px; }
+.aiText > :last-child { margin-bottom: 0; }
+.aiText p { white-space: pre-wrap; text-wrap: pretty; }
+.aiText strong { font-weight: 650; }
+.aiText ul, .aiText ol { padding-left: 22px; }
+.aiText li { padding-left: 2px; margin-bottom: 4px; }
 .aiText li::marker { color: var(--assistant-muted); }
-.aiText h3 { margin: 20px 0 9px; font-size: 17px; font-weight: 600; }
+.aiText > h3 { margin: 22px 0 8px; font-size: 17px; font-weight: 600; line-height: 1.4; }
+.aiText > h3:first-child { margin-top: 0; }
 .aiText code { padding: 1px 4px; border-radius: 4px; background: var(--assistant-surface); font-size: .9em; overflow-wrap: anywhere; }
-.aiText[data-streaming="true"] > :last-child::after { content: ""; display: inline-block; width: 6px; height: 13px; margin-left: 4px; vertical-align: baseline; background: var(--assistant-muted); border-radius: 2px; }
+.aiText[data-streaming="true"] > :last-child::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 3px; vertical-align: -.12em; background: var(--assistant-ink); }
 @media (hover: hover) and (pointer: fine) {
   .messageActions button:hover, .activitySummary:not(:disabled):hover { background: var(--assistant-surface); color: var(--assistant-ink); }
   /* With a mouse the question's tools appear on hover or keyboard focus, so they do not read as
      part of the answer below; on touch they stay visible. */
-  .userBlock > .messageActions { opacity: 0; transition: opacity 140ms ease; }
-  .userBlock:hover > .messageActions, .userBlock:focus-within > .messageActions { opacity: 1; }
+  .userRow > .messageActions { opacity: 0; transition: opacity 140ms ease; }
+  .userBlock:hover .messageActions, .userBlock:focus-within .messageActions { opacity: 1; }
+  /* Earlier answers keep their tools out of the reading flow until pointed at; the latest shows them. */
+  /* …and take no room: every turn then ends at its last visible block, so turns sit 48px apart. */
+  .turn:not(:last-child) .assistantMessage { position: relative; }
+  .turn:not(:last-child) .assistantMessage > .messageActions { position: absolute; top: 100%; left: 0; opacity: 0; transition: opacity 200ms ease; }
+  .turn:not(:last-child) .assistantMessage:hover > .messageActions, .turn:not(:last-child) .assistantMessage:focus-within > .messageActions { opacity: 1; }
+  .messageActions button { min-width: 32px; min-height: 32px; }
 }
 @media (max-width: 600px), (pointer: coarse) {
   .messageActions button { min-width: 44px; min-height: 44px; }
   .assistantMessage > .messageActions { margin-left: -13px; }
-  .userBlock > .messageActions { margin-right: -13px; }
-}
-/* In a conversation the docked composer is a single row (add · field · dictate · send) at every
-   width, so the messages keep most of the screen. Controls join the field's grid; the field
-   grows upward as the question gets longer. */
-.page[data-conversation="true"] .inputSurface { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: end; padding: 8px; }
-.page[data-conversation="true"] .inputSurface > * { grid-column: 1 / -1; }
-.page[data-conversation="true"] .composerControls { display: contents; }
-.page[data-conversation="true"] .inputSurface textarea { grid-row: 2; grid-column: 2; min-height: 44px; padding: 11px 4px 9px; line-height: 1.5; }
-.page[data-conversation="true"] .composerControls > :first-child { grid-row: 2; grid-column: 1; margin-left: -5px; }
-/* The «+» glyph (not its 44px target) starts on the text's left edge in the empty composer and keeps
-   that distance from the composer edge once it docks (rule above). */
-.page[data-conversation="false"] .composerControls > :first-child { margin-left: -9px; }
-.page[data-conversation="true"] .microphone { grid-row: 2; grid-column: 3; }
-.page[data-conversation="true"] .send { grid-row: 2; grid-column: 4; }
-.page[data-conversation="true"] .attachmentCount, .page[data-conversation="true"] .count:empty { display: none; }
-.page[data-conversation="true"] .count { grid-row: 3; grid-column: 2 / -1; margin: 0; padding: 0 4px 4px; text-align: right; }
-@media (max-width: 600px) {
-  .page[data-conversation="true"] .toolbar { padding-block: 5px; }
-  .page[data-conversation="true"] .stage { padding-inline: 14px; }
-  .page[data-conversation="true"] .inputSurface textarea { font-size: 16px; }
-  .userMessage { max-width: 92%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .messageActions button { transition: none; }
@@ -425,49 +462,102 @@
 .composer[data-dragging="true"] { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
 .dropHint { display: block; margin: 4px 5px 10px; font-size: 12px; color: var(--assistant-muted); }
 .userBlock .attachments { justify-content: safe flex-end; margin-top: 5px; }
-.activity { margin: 0 0 16px; font-size: 12px; color: var(--assistant-muted); }
-.activitySummary { display: flex; align-items: center; gap: 7px; max-width: 100%; min-height: 32px; margin-left: -8px; padding: 2px 8px; border: 0; border-radius: var(--assistant-radius-control); transition: background-color 140ms ease, color 140ms ease; color: inherit; background: transparent; text-align: left; }
-.activitySummary time { color: var(--assistant-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.activitySummary time::before { content: "·"; margin-right: 7px; }
-.activityBody { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 220ms cubic-bezier(.23,1,.32,1), opacity 180ms ease; }
-.activityBody[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
+.activity { font-size: 14px; line-height: 1.45; color: var(--assistant-muted); }
+.activitySummary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 32px;
+  margin-left: -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--assistant-radius-control);
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+}
+.activityStep {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 32px;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.activityStep svg, .activityChevron { flex: none; }
+.activitySummary time { flex: none; font-size: 12px; font-variant-numeric: tabular-nums; }
+.activitySummary time::before { content: "·"; margin-right: 6px; }
+.activitySummary[aria-expanded="true"] .activityChevron { transform: rotate(180deg); }
+.activityBody { display: grid; grid-template-rows: 0fr; opacity: 0; }
+.activityBody[data-open="true"] { margin-bottom: 8px; grid-template-rows: 1fr; opacity: 1; }
 .activityBody > ol { min-height: 0; margin: 0; padding: 0; overflow: hidden; list-style: none; }
-.activityRow { margin: 0 0 0 7px; padding: 7px 0 7px 16px; border-left: 1px solid var(--assistant-stroke); opacity: 1; transform: translateY(0); filter: blur(0); transition: opacity 180ms ease, transform 220ms cubic-bezier(.23,1,.32,1), filter 180ms ease; }
-.activityRow { overflow: hidden; }
-.activityResources > span > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.activityRow > div:first-child { position: relative; display: flex; align-items: center; gap: 7px; }
-.activityDot { position: absolute; left: -19px; width: 5px; height: 5px; border-radius: 50%; background: var(--assistant-stroke); }
-.activityRow[data-running="true"] .activityDot { background: var(--assistant-ink); }
-/* impeccable-disable-next-line gradient-text: user-requested monochrome shimmer indicates a running task, and stops on completion. */
-.activityRow[data-running="true"] .activityLabel { background: linear-gradient(100deg, var(--assistant-muted) 20%, var(--assistant-ink) 45%, var(--assistant-muted) 70%); background-size: 240% 100%; background-clip: text; -webkit-text-fill-color: transparent; animation: activityShimmer 1.6s linear infinite; }
-@keyframes activityShimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-.activityResources { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
-.activityResources > span { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 2px 6px; overflow: hidden; border-radius: var(--assistant-radius-tag); background: var(--assistant-surface); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
-.activityResources svg { flex: none; }
+.activityRow { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; padding: 6px 0; overflow-wrap: anywhere; font-size: 13px; }
+.activityRow svg { margin-top: 2px; }
+.activityResource { color: var(--assistant-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .activityBody { transition: grid-template-rows 240ms var(--ease-out), opacity 160ms ease; }
+  .activityChevron { transition: transform 200ms var(--ease-out); }
+  .activityStep { animation: replyIn 220ms var(--ease-out); }
+  .activity[data-active="false"] .activityStep svg path { stroke-dasharray: 32; animation: drawMark 300ms var(--ease-out); }
+  .activityBody[data-open="true"] .activityRow { animation: replyIn 200ms var(--ease-out) backwards; }
+  .activityBody[data-open="true"] .activityRow:nth-child(2) { animation-delay: 35ms; }
+  .activityBody[data-open="true"] .activityRow:nth-child(n+3) { animation-delay: 70ms; }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .activity[data-active="true"] .activityLabel, .working {
+    background: linear-gradient(105deg, var(--assistant-muted) 38%, var(--assistant-ink) 50%, var(--assistant-muted) 62%);
+    background-size: 300% 100%;
+    /* impeccable-disable-next-line gradient-text: monochrome shimmer indicates a running task and stops on completion. */
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: activityShimmer 1.8s linear infinite;
+  }
+}
+@keyframes activityShimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes drawMark { from { stroke-dashoffset: 32; } }
 @media (hover: hover) and (pointer: fine) {
   .attachment:hover .attachmentRemove { opacity: 1; filter: none; }
   .attachment[data-ready="false"]:hover .attachmentPercent { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .attachment, .attachmentRemove, .attachmentRing path, .attachmentPercent, .activityBody, .activityRow { transition: none; }
-  .activityRow[data-running="true"] .activityLabel { animation: none; background: none; -webkit-text-fill-color: currentColor; }
+  .attachment, .attachmentRemove, .attachmentRing path, .attachmentPercent { transition: none; }
 }
 
-.answerTable { max-width: 100%; margin: 12px 0 18px; overflow-x: auto; border: 1px solid var(--assistant-stroke); border-radius: var(--assistant-radius-card); overscroll-behavior-inline: contain;
+/* As wide as its columns need (at least 480px), never stretched: two columns do not span 720px. */
+.answerTable { width: fit-content; min-width: min(100%, 480px); max-width: 100%; margin: 12px 0 18px; overflow-x: auto; border-top: 1px solid var(--assistant-stroke); border-bottom: 1px solid var(--assistant-stroke); overscroll-behavior-inline: contain;
   background:
-    linear-gradient(to right, var(--assistant-panel) 30%, transparent) left / 24px 100% no-repeat local,
-    linear-gradient(to left, var(--assistant-panel) 30%, transparent) right / 24px 100% no-repeat local,
+    linear-gradient(to right, var(--assistant-bg) 30%, transparent) left / 24px 100% no-repeat local,
+    linear-gradient(to left, var(--assistant-bg) 30%, transparent) right / 24px 100% no-repeat local,
     radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--color-text) 16%, transparent), transparent) left / 10px 100% no-repeat scroll,
     radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--color-text) 16%, transparent), transparent) right / 10px 100% no-repeat scroll; }
 .answerTable table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 .answerTable th, .answerTable td { padding: 10px var(--space-4); border-bottom: 1px solid var(--assistant-stroke); text-align: right; white-space: nowrap; }
-.answerTable th { background: var(--assistant-surface); font-weight: 550; }
-.answerTable th:first-child, .answerTable td:first-child { text-align: left; }
+.answerTable th { color: var(--assistant-muted); font-size: 13px; font-weight: 550; }
+.answerTable th:first-child, .answerTable td:first-child { padding-left: 0; text-align: left; }
+/* Only rules, no box: the first and last columns sit on the prose edges. */
+.answerTable th:last-child, .answerTable td:last-child { padding-right: 0; }
 @media (min-width: 601px) { .answerTable th:first-child { width: 40%; } }
-.answerTable th { color: var(--color-neutral-700); }
 .answerTable tr:last-child td { border-bottom: 0; }
 
 .contextNotice { padding: 9px 12px; border-left: 2px solid var(--assistant-stroke); color: var(--assistant-muted); font-size: 11px; line-height: 1.6; }
+
+/* A discreet error block: one human sentence, the refund note when the question was returned, and
+   a plain text retry. It sits where the answer would be, so the partial text above it stays read. */
+.errorBlock { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--color-warning) 38%, var(--assistant-stroke)); border-radius: var(--assistant-radius-control); color: var(--assistant-ink); background: color-mix(in srgb, var(--color-warning) 8%, var(--assistant-panel)); font-size: 13px; line-height: 1.6; }
+/* Icon and text stay top-aligned to each other; the pair centres on the retry button. */
+.errorBody { display: flex; flex: 1; align-items: flex-start; gap: 10px; min-width: 0; }
+.errorBody > svg { flex: none; margin-top: 3px; color: var(--color-warning); }
+.errorBody > div { flex: 1; min-width: 0; }
+.errorBlock p { margin: 0; }
+.errorBlock .errorRefund { margin-top: 2px; color: color-mix(in srgb, var(--assistant-ink) 74%, var(--assistant-surface)); font-size: 13px; }
+.errorRetry { flex: none; min-height: 44px; padding: 8px 14px; border: 1px solid var(--assistant-stroke); border-radius: var(--assistant-radius-control); color: var(--assistant-ink); background: var(--assistant-panel); font-size: 12px; }
+.errorRetry:disabled { opacity: .5; }
+.slowHint { margin: 4px 0 0; color: var(--assistant-muted); font-size: 13px; }
+@media (hover: hover) and (pointer: fine) { .errorRetry:hover:not(:disabled) { background: var(--assistant-surface); } }
 
 :global(html):has(.page), :global(body):has(.page) { background: var(--color-raised); }
 .providerDialog a { display: inline; overflow-wrap: anywhere; }
@@ -485,6 +575,12 @@
 @media (max-width: 720px) {
   :global(body:has([data-conversation="true"]) [data-announcement]) { display: none; }
 }
+/* Phones: the label sits above its content instead of taking a third of the line. */
+@media (max-width: 600px) {
+  .evidence, .siteLinks { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .page .evidence .replyLabel { margin-bottom: -7px; padding-block: 0; }
+  .page .siteLinks .replyLabel { margin-bottom: 4px; padding-block: 0; }
+}
 /* The narrowest phones keep both toolbar actions on one line: "Nuova chat" becomes its icon. */
 @media (max-width: 380px) {
   .newChat span { display: none; }
@@ -495,14 +591,15 @@
 @media (max-width: 600px) {
   .page[data-conversation="true"] { position: relative; }
   .page[data-conversation="true"] .toolbar { position: absolute; inset: 0 0 auto; z-index: 4; background: var(--assistant-bg); transition: transform 200ms var(--ease-out); }
-  .page[data-conversation="true"] .thread { padding-top: 64px; }
+  .page[data-conversation="true"] .thread { --thread-top: 64px; --thread-bottom: 24px; }
   .page[data-toolbar-hidden="true"] .toolbar:not(:focus-within) { transform: translateY(-100%); }
   /* While the toolbar covers the top, messages fade out under its edge instead of being cut by it. */
   .page[data-conversation="true"]:not([data-toolbar-hidden="true"]) .conversation { --fade-top-start: 54px; --fade-top-end: 78px; }
 }
-/* Touch screens have no hover: copy and edit stay only on the latest question, where they are used. */
+/* Touch screens have no hover: only the latest question keeps «Modifica» (its text copies by long press). */
 @media (hover: none) {
-  .turn:not(:last-child) .userBlock > .messageActions { display: none; }
+  .turn:not(:last-child) .userRow > .messageActions, .copyQuestion { display: none !important; }
+  .userRow { gap: 0; }
 }
 
 @media (max-width: 600px) {
@@ -514,23 +611,24 @@
 
 /* One external-link mark everywhere (text, sources, dataset, consent): same size relative to the
    text, outside the underline, in the link's own colour. */
-.page :is(.inlineSiteLink, .sourceLink, .datasetLink, .providerDialog a) svg { display: inline-block; width: .8em; height: .8em; margin-left: .2em; color: inherit; vertical-align: -.05em; }
+.page :is(.inlineSiteLink, .sourceLink, .datasetLink, .siteLink, .providerDialog a) svg { display: inline-block; width: .8em; height: .8em; margin-left: .2em; color: inherit; vertical-align: -.05em; }
 .providerDialog a { text-decoration: underline; text-underline-offset: .2em; }
 
-/* While "Vai in fondo" shows, the fade above the composer grows to a solid band behind the whole pill
-   (12px gap + 44px pill + 8px), so no half-hidden figure sits beside it. */
+@media (max-width: 600px), (pointer: coarse) {
+  .activitySummary { min-height: 44px; }
+  /* The taller tap area must not read as extra space around the line. */
+  .replyIdentity { margin-block: -8px 0; }
+}
 /* Phones and touch screens: every standalone control is a 44px target. Padding (not flex) keeps a long
    source name wrapping with its arrow; links inside a sentence stay inline text. */
 @media (max-width: 600px), (pointer: coarse) {
   .page .sourceLink { min-height: 44px; padding-block: 12px; }
-  .page .datasetLink { display: inline-block; min-height: 44px; padding-block: 11.5px; }
-  .evidenceTitle { margin-bottom: 0; }
-  /* Taller rows: the limits box steps further away so the sources stay grouped with their dataset. */
-  .limits { margin-top: 16px; }
-  /* The dataset link's top padding (44px target) would double the heading gap: give it back so every
-     section heading sits the same step above its content. */
-  .evidence .replyLabel { margin-bottom: -1.5px; }
-  .activitySummary { min-height: 44px; }
-  .replyMark { margin-top: 10px; }
+  .page .datasetLink { display: inline-block; min-height: 44px; padding-block: 11px; }
+  .page .siteLink { min-height: 44px; padding-block: 4px; }
+  .evidence .replyLabel { padding-block: 10px; }
+  .siteLinks .replyLabel { padding-block: 4px; }
+  /* Tall links: pull the sources back under their dataset, so each group reads as one. */
+  .sourceList { margin-top: -13px; }
+  .limits { margin-top: 2px; }
   .page[data-conversation="true"] .footer { padding-top: 0; }
 }

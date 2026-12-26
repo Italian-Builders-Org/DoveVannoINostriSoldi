@@ -1,7 +1,7 @@
 import "server-only";
 
-import dataArtifact from "@/data/generated/mef-irpef-dettaglio-2017-2025.data.json";
-import metadataArtifact from "@/data/generated/mef-irpef-dettaglio-2017-2025.meta.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import {
   validateMefIrpefDettaglioBundle,
   type MefIrpefDettaglioData,
@@ -11,6 +11,14 @@ import {
   type MefIrpefDettaglioTable,
 } from "@/lib/data/mef-irpef-dettaglio-contract";
 
+const dataArtifact = readJsonSnapshot(
+  join(process.cwd(), "src/data/generated/mef-irpef-dettaglio-2017-2025.data.json"),
+  12 * 1024 * 1024,
+);
+const metadataArtifact = readJsonSnapshot(
+  join(process.cwd(), "src/data/generated/mef-irpef-dettaglio-2017-2025.meta.json"),
+  512 * 1024,
+);
 const validated = validateMefIrpefDettaglioBundle(dataArtifact, metadataArtifact);
 
 export const mefIrpefDettaglioData: MefIrpefDettaglioData = validated.data;

@@ -131,7 +131,8 @@ function snapshotPath(request: NextRequest, path: string): string | null {
     : operator ? ["year", "authority", "procedure", "minAmount", "maxAmount", "page"]
     : dataset ? ["q", "limit", "offset", "cursor", "pagina"]
     : occupationHub ? ["q"]
-    : path === "/comuni" ? ["ente", "q"] : [];
+    : path === "/comuni" ? ["ente", "q"]
+    : path === "/comuni/confronta" ? ["ente", "con", "regione", "zona", "costa"] : [];
   // These pages ignore other parameters (including campaign tags). ISR keys
   // depend on the resolved pathname, while Next retains the RSC query/headers.
   const entityView = query.get("view") || "summary";
@@ -171,6 +172,16 @@ function snapshotPath(request: NextRequest, path: string): string | null {
   if (occupationDetail && OCCUPAZIONE_INSTITUTION_CODE.test(occupationDetail[1]!) && semantic.length === 0) {
     return `${SNAPSHOT_PREFIX}personale-pa/conto-annuale/${occupationDetail[1]}`;
   }
+  // Only the bare "compare this Comune" view is shared: `con` and the peer
+  // filters multiply the URL space, so those combinations stay dynamic.
+  // An empty `con=` disables the automatic peers, so it is not the bare view.
+  if (path === "/comuni/confronta" && semantic.length === 1 && semantic[0] === "ente") {
+    const code = query.get("ente")!;
+    return code.length <= 40 && IPA_CODE.test(code) ? `${SNAPSHOT_PREFIX}comuni/confronta/${code}` : null;
+  }
+  if (path === "/comuni/confronta" && semantic.length === 0) {
+    return `${SNAPSHOT_PREFIX}comuni/confronta`;
+  }
   return null;
 }
 
@@ -192,7 +203,10 @@ export function proxy(request: NextRequest) {
         destination.searchParams.set("metric", resolved.metric);
       }
     }
-    if (parts[0] === "comuni" && !destination.searchParams.has("ente")) destination.searchParams.set("ente", parts[1]!);
+    if (parts[0] === "comuni" && !destination.searchParams.has("ente")) {
+      const ente = parts[1] === "confronta" ? parts[2] : parts[1];
+      if (ente) destination.searchParams.set("ente", ente);
+    }
     const publicRequest = new NextRequest(destination, { method: request.method, headers: request.headers });
     // Next's on-demand renderer requests this path again. Redirecting a default
     // snapshot here also redirects the public rewrite, producing a loop.
@@ -210,19 +224,14 @@ export function proxy(request: NextRequest) {
   if (pathname === "/" && requestHostname(request) === COMUNI_HOST) {
     pathname = "/comuni";
   }
-  // Session Boards è un GET leggero chiamato dal chrome su ogni pagina: non
-  // deve consumare il budget condiviso /api né far fallire i browser gate.
-  if (
-    pathname.startsWith("/api/")
-    && pathname !== "/api/boards/auth/session"
-  ) {
+  if (pathname.startsWith("/api/")) {
     const blocked = rateLimit(request, apiState, API_PER_IP_MAX);
     if (blocked) return blocked;
   }
   // ANAC entity/operator pages dominate Fluid Active CPU: cap every client.
   // Declared training crawlers keep the broader surface allowance below.
   if (isProcurementSurface(pathname)
-    || (/^\/(?:enti|appalti|comuni|dati|personale-pa|progetti|confronti|controlli|patrimonio|politici|parlamento\/emendamenti)(?:\/|$)/.test(pathname)
+    || (/^\/(?:enti|appalti|comuni|dati|personale-pa|progetti|confronti|controlli|patrimonio|partecipazioni|politici|parlamento\/emendamenti)(?:\/|$)/.test(pathname)
       && TRAINING_CRAWLER.test(request.headers.get("user-agent") ?? ""))) {
     const blocked = rateLimit(request, entityState, ENTITY_PER_IP_MAX);
     if (blocked) return blocked;
@@ -253,5 +262,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/mcp", "/enti/:path*", "/appalti/:path*", "/comuni/:path*", "/dati/:path*", "/personale-pa/:path*", "/progetti/:path*", "/confronti/:path*", "/controlli/:path*", "/patrimonio/:path*", "/politici/:path*", "/parlamento/emendamenti", "/snapshot-pages/:path*", "/api/:path*"],
+  matcher: ["/", "/mcp", "/enti/:path*", "/appalti/:path*", "/comuni/:path*", "/dati/:path*", "/personale-pa/:path*", "/progetti/:path*", "/confronti/:path*", "/controlli/:path*", "/patrimonio/:path*", "/partecipazioni/:path*", "/politici/:path*", "/parlamento/emendamenti", "/snapshot-pages/:path*", "/api/:path*"],
 };

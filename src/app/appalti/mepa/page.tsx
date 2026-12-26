@@ -1,4 +1,6 @@
-import type { Metadata } from "next";
+import { CatalogFilters } from "@/components/catalog-filters";
+import catalog from "@/components/catalog-search.module.css";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { integer, longDate, compactEuro } from "@/lib/format";
 import { IntegratedQueryError } from "@/lib/integrated-public-view";
@@ -9,11 +11,12 @@ import {
 } from "@/lib/consip-bandi-programma";
 import styles from "./mepa.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/appalti/mepa",
   title: "MePA e bandi Consip · metadati open data",
   description:
     "Metadati pubblici di bandi e gare del programma Consip (MePA, SDA, convenzioni): limiti rispetto alla bacheca live e agli ordini conclusi.",
-};
+});
 
 type Search = Record<string, string | string[] | undefined>;
 
@@ -55,11 +58,10 @@ export default async function MepaPage({ searchParams }: { searchParams: Promise
 
   const filteredTotal = result.matchedRows ?? result.bandi.length;
 
+  const activeFilters = [strumento, soloAperti].filter(Boolean).length;
+
   return (
     <main className={`shell page ${styles.page}`}>
-      <nav aria-label="Percorso">
-        <Link href="/appalti">Appalti pubblici</Link> / MePA e programma Consip
-      </nav>
       <div className="page-intro">
         <p className="eyebrow">Open data Consip · non è la bacheca live</p>
         <h1>MePA e bandi del programma Consip</h1>
@@ -68,6 +70,38 @@ export default async function MepaPage({ searchParams }: { searchParams: Promise
           Distinto dagli ordini MePA/Convenzioni già conclusi e dalle aggiudicazioni ANAC.
         </p>
       </div>
+      <form key={JSON.stringify(search)} action="/appalti/mepa" method="get" role="search" aria-label="Cerca nei metadati" className={`catalog-search ${catalog.form}`}>
+        <label htmlFor="mepa-query">
+          Bando, lotto, categoria o identificativo
+          <input
+            className="input"
+            id="mepa-query"
+            name="q"
+            type="search"
+            maxLength={200}
+            defaultValue={result.query ?? ""}
+            placeholder="Es. MePA oppure autobus"
+          />
+        </label>
+        <CatalogFilters count={activeFilters}>
+          <div>
+            <label htmlFor="mepa-strumento">Strumento</label>
+            <select className="input" id="mepa-strumento" name="strumento" defaultValue={strumento?.toLowerCase() ?? ""}>
+              <option value="">Tutti</option>
+              {CONSIP_INSTRUMENTS.map((tool) => (
+                <option key={tool} value={tool.toLowerCase().replace(" ", "-")}>{tool}</option>
+              ))}
+            </select>
+          </div>
+          <label className="checkbox">
+            <input type="checkbox" name="aperti" value="1" defaultChecked={soloAperti} />
+            Solo righe con scadenza futura nel CSV
+          </label>
+        </CatalogFilters>
+        {(result.query || strumento || soloAperti) ? <Link href="/appalti/mepa">Azzera filtri</Link> : null}
+        <button className="btn btn-primary" type="submit">Cerca</button>
+      </form>
+      {queryError ? <p role="alert" className="notice">{queryError}</p> : null}
       <div className={`stat-strip ${styles.stats}`} aria-label="Perimetro Consip bandi 2026">
         <div>
           <span className="stat-label">Lotti nel file 2026</span>
@@ -83,66 +117,33 @@ export default async function MepaPage({ searchParams }: { searchParams: Promise
           </span>
         </div>
       </div>
-      <aside className="notice" aria-labelledby="mepa-limits">
-        <h2 id="mepa-limits">Limiti di lettura</h2>
-        <p>
-          Il CSV non replica la vetrina operativa di acquistinretepa.it in tempo reale. Mancano prezzi d&apos;ordine,
-          carrelli e trattative fuori piattaforma. Una riga <strong>senza Data_Termine</strong> non viene presentata come bando aperto.
-        </p>
-        <p>
-          Gli <Link href="/appalti">ordini storici Consip</Link> misurano acquisti conclusi (MEPA/Convenzioni), non opportunità in corso.
-          Per gare sopra soglia UE usa <Link href="/appalti/bandi-aperti">bandi aperti TED</Link>.
-        </p>
-        <p>
-          Quanto ordinano le amministrazioni in licenze software, produttore per produttore:{" "}
-          <Link href="/appalti/licenze-software">licenze software della PA</Link>.
-        </p>
-        <p className={styles.externalLinks}>
-          <a href="https://www.acquistinretepa.it/opencms/opencms/vetrina_iniziative.html" rel="noreferrer" target="_blank">
-            Vetrina ufficiale MePA
-          </a>
-          <a href="https://dati.consip.it/dataset/dataset-bandi-e-gare" rel="noreferrer" target="_blank">
-            Dataset open data Consip
-          </a>
-        </p>
+      <aside className={`notice ${catalog.note}`} aria-labelledby="mepa-limits">
+        <details>
+          <summary id="mepa-limits">Limiti di lettura</summary>
+          <p>
+            Il CSV non replica la vetrina operativa di acquistinretepa.it in tempo reale. Mancano prezzi d&apos;ordine,
+            carrelli e trattative fuori piattaforma. Una riga <strong>senza Data_Termine</strong> non viene presentata come bando aperto.
+          </p>
+          <p>
+            Gli <Link href="/appalti">ordini storici Consip</Link> misurano acquisti conclusi (MEPA/Convenzioni), non opportunità in corso.
+            Per gare sopra soglia UE usa <Link href="/appalti/bandi-aperti">bandi aperti TED</Link>.
+          </p>
+          <p>
+            Quanto ordinano le amministrazioni in licenze software, produttore per produttore:{" "}
+            <Link href="/appalti/licenze-software">licenze software della PA</Link>.
+          </p>
+          <p className={styles.externalLinks}>
+            <a href="https://www.acquistinretepa.it/opencms/opencms/vetrina_iniziative.html" rel="noreferrer" target="_blank">
+              Vetrina ufficiale MePA
+            </a>
+            <a href="https://dati.consip.it/dataset/dataset-bandi-e-gare" rel="noreferrer" target="_blank">
+              Dataset open data Consip
+            </a>
+          </p>
+        </details>
       </aside>
       <section aria-labelledby="mepa-filters">
-        <h2 id="mepa-filters">Cerca nei metadati</h2>
-        <form action="/appalti/mepa" method="get" className={styles.filters}>
-          <div className={styles.search}>
-            <div>
-              <label htmlFor="mepa-query">Bando, lotto, categoria o identificativo</label>
-              <input
-                className="input"
-                id="mepa-query"
-                name="q"
-                type="search"
-                maxLength={200}
-                defaultValue={result.query ?? ""}
-                placeholder="Es. MePA oppure autobus"
-              />
-            </div>
-            <button className="btn btn-primary" type="submit">Cerca</button>
-          </div>
-          <div className={styles.filtersRow}>
-            <div>
-              <label htmlFor="mepa-strumento">Strumento</label>
-              <select className="input" id="mepa-strumento" name="strumento" defaultValue={strumento?.toLowerCase() ?? ""}>
-                <option value="">Tutti</option>
-                {CONSIP_INSTRUMENTS.map((tool) => (
-                  <option key={tool} value={tool.toLowerCase().replace(" ", "-")}>{tool}</option>
-                ))}
-              </select>
-            </div>
-            <label className="checkbox">
-              <input type="checkbox" name="aperti" value="1" defaultChecked={soloAperti} />
-              Solo righe con scadenza futura nel CSV
-            </label>
-            <button className="btn" type="submit">Applica</button>
-            {(result.query || strumento || soloAperti) ? <Link href="/appalti/mepa">Azzera filtri</Link> : null}
-          </div>
-        </form>
-        {queryError ? <p role="alert" className="notice">{queryError}</p> : null}
+        <h2 id="mepa-filters" className="sr-only">Risultati della ricerca</h2>
         <p role="status">
           {filteredTotal === 0
             ? "Nessuna riga corrisponde ai filtri."

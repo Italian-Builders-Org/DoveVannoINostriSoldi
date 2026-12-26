@@ -1,6 +1,7 @@
 import "server-only";
 
-import dataArtifact from "@/data/generated/eurostat-taxag-2014-2025.data.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import metadataArtifact from "@/data/generated/eurostat-taxag-2014-2025.meta.json";
 import {
   EUROSTAT_TAXAG_PUBLISHED_ITEMS,
@@ -8,6 +9,10 @@ import {
   validateEurostatTaxagBundle,
 } from "@/lib/data/eurostat-taxag-contract";
 
+const dataArtifact = readJsonSnapshot(
+  join(process.cwd(), "src/data/generated/eurostat-taxag-2014-2025.data.json"),
+  4 * 1024 * 1024,
+);
 const validated = validateEurostatTaxagBundle(dataArtifact, metadataArtifact);
 export const eurostatTaxagData = validated.data;
 export const eurostatTaxagMetadata = validated.metadata;

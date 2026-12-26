@@ -1,0 +1,131 @@
+import Link from "next/link";
+
+import { ITALY_REGION_NAMES } from "@/lib/manovra-regioni";
+import { MANOVRA_2027_PATH } from "@/lib/manovra-pagine";
+import { biennio, CATEGORIA_LABELS, CATEGORIE, datiMappa, euroCent, filtraBeneficiari, leggiFiltri, PAGE_SIZE, pdfPage, raggruppa, TIPO_LABELS, type Categoria, type Filtri, type ManovraTriennio } from "@/lib/manovra-triennio";
+import { loadManovraTriennio, ManovraTriennioUnavailableError } from "@/lib/manovra-triennio-store";
+import { publicPageMetadata } from "@/lib/page-metadata";
+import { PUBLIC_SITE_URL } from "@/lib/site";
+
+import { Altre } from "../parti";
+import { ContributiMap } from "@/app/studi/manovra-2027-2029/contributi-map";
+import { Bars, euroBreve, Unavailable } from "@/app/studi/manovra-2027-2029/shared";
+import styles from "@/app/studi/manovra-2027-2029/studio.module.css";
+
+const PATH = "/manovra/2027/contributi";
+const title = "La mappa dei contributi della manovra 2027";
+const description = "Feste, parrocchie, campi sportivi, strade: i 798 contributi degli ordini del giorno alla legge di bilancio 2027, Comune per Comune, con importo e pagina dell’atto della Camera.";
+
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export async function generateMetadata({ searchParams }: Props) {
+  const filtered = Object.keys(await searchParams).length > 0;
+  return publicPageMetadata({
+    path: PATH, title, description,
+    alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
+    ...(filtered ? { robots: { index: false, follow: true } } : {}),
+    openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
+  });
+}
+
+function href(f: Filtri, pagina: number) {
+  const q = new URLSearchParams();
+  if (f.q) q.set("q", f.q);
+  if (f.regione) q.set("regione", f.regione);
+  if (f.tipo) q.set("tipo", f.tipo);
+  if (f.odg) q.set("odg", f.odg);
+  if (f.categoria) q.set("categoria", f.categoria);
+  if (f.comune) q.set("comune", f.comune);
+  if (pagina > 1) q.set("pagina", String(pagina));
+  const text = q.toString();
+  return `${PATH}${text ? `?${text}` : ""}#elenco`;
+}
+
+export default async function BeneficiariPage({ searchParams }: Props) {
+  let data: ManovraTriennio;
+  try {
+    data = await loadManovraTriennio();
+  } catch (error) {
+    if (error instanceof ManovraTriennioUnavailableError) return <Unavailable title={title} />;
+    throw error;
+  }
+  const filters = leggiFiltri(await searchParams, data);
+  const rows = filtraBeneficiari(data, filters);
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const page = Math.min(filters.pagina, pages);
+  const shown = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const total = rows.reduce((a, b) => a + biennio(b), 0);
+  const regions = Object.entries(ITALY_REGION_NAMES).filter(([code]) => data.beneficiari.some((b) => b.regione === code)).sort((a, b) => a[1].localeCompare(b[1], "it"));
+
+  const intero = !(filters.q || filters.regione || filters.tipo || filters.odg || filters.categoria || filters.comune) && page === 1;
+  const categorie = raggruppa(data.beneficiari, (b) => b.categoria).map((g) => ({ ...g, id: g.key as Categoria, label: CATEGORIA_LABELS[g.key as Categoria] }));
+  const comune = filters.comune ? data.punti[filters.comune] : null;
+  const pdf = data.sources.find((s) => s.id === "ordini")!.url;
+
+  return (
+    <main className={`shell ${styles.report}`}>
+      <nav className={styles.breadcrumb} aria-label="Percorso"><Link href="/manovra">Manovra</Link> <span aria-hidden="true">/</span> <Link href={MANOVRA_2027_PATH} prefetch={false}>2027</Link> <span aria-hidden="true">/</span> <span>Contributi</span></nav>
+      <header className={styles.hero}>
+        <h1>{title}</h1>
+        <p className={styles.dek}>
+          {data.beneficiari.length} contributi per {euroBreve(data.beneficiari.reduce((a, b) => a + biennio(b), 0) / 100)} in due anni: feste, chiese, campi sportivi, strade, associazioni. I nomi e gli importi li hanno scritti i deputati negli ordini del giorno del 22 dicembre 2026.
+        </p>
+        <p className={styles.note}>Il Governo ha dato parere favorevole, ma i soldi arrivano solo dopo la legge e i decreti dei ministeri.</p>
+      </header>
+      {intero && (
+        <>
+          <section aria-labelledby="mappa-title" id="mappa">
+            <h2 id="mappa-title" className={styles.h2}>Dove vanno</h2>
+            <ContributiMap dati={datiMappa(data)} categorie={CATEGORIE} regioni={regions.map(([code, name]) => ({ code, name }))} elenco={PATH} pdf={pdf} />
+          </section>
+          <section className={styles.section} aria-labelledby="cosa-title" id="cosa">
+            <h2 id="cosa-title">Per che cosa</h2>
+            <Bars label="Importo 2027 e 2028 per finalità" rows={categorie.map((c) => ({ id: c.key, label: <Link href={`${PATH}?categoria=${c.key}#elenco`} prefetch={false}>{c.label}</Link>, detail: `${c.righe} contributi`, value: c.cent, text: euroBreve(c.cent / 100) }))} />
+            <p className={styles.note}>La finalità è quella scritta nell’atto. L’abbiamo raggruppata noi: un contributo che ne ha più di una sta in quella principale.</p>
+          </section>
+        </>
+      )}
+      <section className={intero ? styles.section : undefined} aria-labelledby="elenco-title" id="elenco">
+      <h2 id="elenco-title" className={styles.h2}>{comune ? `I contributi a ${comune.nome}` : filters.categoria ? CATEGORIA_LABELS[filters.categoria as Categoria] : "Cerca nell’elenco"}</h2>
+      {!intero && <p className={styles.links}><Link href={PATH} prefetch={false}>Torna alla mappa</Link></p>}
+      <form action={`${PATH}#elenco`} method="get" className={styles.filters} role="search">
+        <label className={styles.wide}>Cerca<input className="input" type="search" name="q" maxLength={80} defaultValue={filters.q} placeholder="Comune, ente o progetto" /></label>
+        <label>Per che cosa<select className="input" name="categoria" defaultValue={filters.categoria}><option value="">Tutto</option>{CATEGORIE.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
+        <label>Regione<select className="input" name="regione" defaultValue={filters.regione}><option value="">Tutte</option>{regions.map(([code, name]) => <option key={code} value={code}>{name}</option>)}<option value="nd">Nazionale o non indicata</option></select></label>
+        <label>Chi riceve<select className="input" name="tipo" defaultValue={filters.tipo}><option value="">Tutti</option>{Object.entries(TIPO_LABELS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
+        <label>Ordine del giorno<select className="input" name="odg" defaultValue={filters.odg}><option value="">Tutti</option>{data.ordini.map((o) => <option key={o.numero} value={o.numero}>{o.gruppo}, n. {o.numero}</option>)}</select></label>
+        {comune && <input type="hidden" name="comune" value={filters.comune} />}
+        <button type="submit" className="btn btn-primary">Cerca</button>
+        {!intero && <Link href={`${PATH}#elenco`} prefetch={false}>Azzera</Link>}
+      </form>
+      <p className={styles.count} role="status"><strong>{rows.length}</strong> {rows.length === 1 ? "contributo" : "contributi"}, {euroCent(total)} tra 2027 e 2028</p>
+      {shown.length === 0 ? <p>Nessun contributo corrisponde alla ricerca. Prova con meno parole o togli un filtro.</p> : (
+        <div className={styles.tableScroll} role="region" aria-label="Elenco dei contributi" tabIndex={0}>
+          <table className={`${styles.table} ${styles.stack}`}>
+            <thead><tr><th scope="col">Chi riceve</th><th scope="col">Per che cosa</th><th scope="col" className={styles.num}>2027</th><th scope="col" className={styles.num}>2028</th><th scope="col">Atto</th></tr></thead>
+            <tbody>
+              {shown.map((b) => (
+                <tr key={b.id}>
+                  <th scope="row">{b.nome}<small>{[b.istat ? data.punti[b.istat].nome : b.provincia, b.regione && ITALY_REGION_NAMES[b.regione]].filter(Boolean).join(", ") || "Luogo non indicato"}</small></th>
+                  <td>{b.finalita}<small>{CATEGORIA_LABELS[b.categoria]}</small></td>
+                  {b.cent.map((c, i) => <td key={i} className={styles.num} data-label={2027 + i}>{c === null ? <span className={styles.missing}>non previsto</span> : euroCent(c)}</td>)}
+                  <td data-label="Atto" className={styles.atto}><a href={pdfPage(data, "ordini", b.pagina)} target="_blank" rel="noreferrer">n. {b.odg}, p. {b.pagina}</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {pages > 1 && (
+        <nav className={styles.pager} aria-label="Pagine">
+          {page > 1 ? <Link href={href(filters, page - 1)} prefetch={false} rel="prev">Precedente</Link> : <span />}
+          <span>Pagina {page} di {pages}</span>
+          {page < pages ? <Link href={href(filters, page + 1)} prefetch={false} rel="next">Successiva</Link> : <span />}
+        </nav>
+      )}
+      </section>
+      <p className={styles.links}><a href={pdf} target="_blank" rel="noreferrer">Gli atti della Camera del 22 dicembre 2026</a></p>
+      <Altre path={PATH} />
+    </main>
+  );
+}

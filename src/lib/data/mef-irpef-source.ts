@@ -45,6 +45,6 @@ export const MEF_IRPEF_SOURCE = Object.freeze({
     summary:
       "Contribuenti, redditi, imposta netta dichiarata e addizionali per Comune, Provincia e Regione, con dettaglio opzionale per fonte e fascia di reddito.",
     caveat:
-      "È imposta netta dichiarata, non gettito fiscale totale. Le fonti di reddito possono sovrapporsi; i valori oscurati restano parziali e non vanno sottratti alla spesa o al saldo CPT.",
+      "È imposta netta dichiarata, non gettito fiscale totale. Le fonti di reddito possono sovrapporsi; i valori oscurati restano parziali e non vanno sottratti alla spesa o al saldo CPT. Nei Comuni con territory.swissBorderZone=true (entro 20 km dal confine svizzero) il reddito dei frontalieri tassato in Svizzera può mancare: contribuenti e redditi sono bassi rispetto ai residenti.",
   },
 });

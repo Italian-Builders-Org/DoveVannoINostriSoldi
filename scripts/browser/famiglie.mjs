@@ -131,6 +131,12 @@ try {
         has(main, `${it1(cell("exp-mio-eur", "FAM", "IT", 2024) / 1000)} miliardi`, "importo famiglie in euro errato");
 
         // Assegno unico: three years, 2024 labelled partial by its months per household.
+        const annual = "#assegno-unico figure:first-of-type details";
+        assert.equal(await page.$eval(annual, (el) => el.open), false);
+        await page.focus(`${annual} summary`);
+        await page.keyboard.press("Enter");
+        assert.equal(await page.$eval(annual, (el) => el.open), true);
+        assert.equal((await page.$$(`${annual} tbody tr`)).length, 3);
         const auu = await page.$eval("#assegno-unico", (el) => el.innerText);
         has(auu, "2024 (parziale)", "il 2024 parziale non è segnalato");
         has(auu, `${it1(auu2024.months / auu2024.households)} mensilità`, "mensilità medie 2024 errate");
@@ -222,12 +228,13 @@ try {
         // Every theme in the index exists and holds at least one entry; no card is listed twice.
         const anchors = await page.$$eval("nav[aria-label='Temi degli studi'] a", (as) => as.map((a) => a.getAttribute("href")));
         assert.ok(anchors.length >= 6, "indice dei temi incompleto");
+        assert.ok(anchors.includes("#fisco"), "manca il tema Fisco");
         for (const anchor of anchors) {
           assert.ok((await page.$$(`${anchor} article`)).length >= 1, `tema ${anchor} vuoto`);
         }
         const ids = await page.$$eval("main article[id]", (els) => els.map((el) => el.id));
         assert.equal(new Set(ids).size, ids.length, "scheda duplicata nell'archivio");
-        for (const id of ["exit-tax", "patrimoniale", "otto-e-due-per-mille", "dai-fondi-ai-posti", "studentati-pnrr", "luminarie-natale",
+        for (const id of ["exit-tax", "patrimoniale", "otto-e-due-per-mille", "dai-fondi-ai-posti", "studentati-pnrr", "luminarie-natale", "capodanno-piazza",
           "bilancio-stato-2025", "tre-interventi-sprechi", "ex-ilva", "leggi-alla-prova", "dvns-law", "presenze-camera", "costo-magistratura"]) {
           assert.ok(ids.includes(id), `manca la scheda ${id}`);
         }
@@ -235,7 +242,7 @@ try {
         // Keyboard: the first theme chip is reachable and moves to its section.
         await page.focus("nav[aria-label='Temi degli studi'] a");
         await page.keyboard.press("Enter");
-        await page.waitForFunction(() => location.hash === "#fisco");
+        await page.waitForFunction((target) => location.hash === target, {}, anchors[0]);
       },
     });
   }

@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+const CAMERA_VOTE_CODES = ["F", "C", "A", "N", "V"] as const;
+const CAMERA_VOTE_CODE_SET = new Set<string>(CAMERA_VOTE_CODES);
+
 const isoDateTime = z.string().datetime({ offset: true });
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u);
 const sha256 = z.string().regex(/^[0-9a-f]{64}$/u);
@@ -8,7 +11,7 @@ const actId = z.string().regex(/^ac19_\d+(?:-[A-Za-z]+)?$/u);
 const deputyId = z.string().regex(/^d\d+_19$/u);
 const voteId = z.string().regex(/^vs19_\d+_\d+$/u);
 const sessionId = z.string().regex(/^s19_\d+$/u);
-const voteCode = z.enum(["F", "C", "A", "N", "V"]);
+const voteCode = z.enum(CAMERA_VOTE_CODES);
 
 const initiativeSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("parliamentary"), label: z.string().min(1) }).strict(),
@@ -63,7 +66,7 @@ const actSchema = z
 
 export type CameraAct = z.infer<typeof actSchema>;
 
-const finalVoteSchema = z
+const finalVoteHeaderSchema = z
   .object({
     id: voteId,
     uri: z.string().url(),
@@ -80,6 +83,11 @@ const finalVoteSchema = z
     approved: z.boolean(),
     confidenceVote: z.boolean(),
     secret: z.boolean(),
+  })
+  .strict();
+
+const finalVoteSchema = finalVoteHeaderSchema
+  .extend({
     votes: z.record(z.string().regex(/^\d+$/u), voteCode),
   })
   .strict();
@@ -95,7 +103,7 @@ const pagedResponseSchema = z
   })
   .strict();
 
-export const cameraAttiVotiSnapshotSchema = z
+const cameraAttiVotiBaseObjectSchema = z
   .object({
     schemaVersion: z.literal(2),
     chamber: z.literal("camera"),
@@ -187,131 +195,200 @@ export const cameraAttiVotiSnapshotSchema = z
       })
       .strict(),
     acts: z.array(actSchema).min(1),
-    finalVotes: z.array(finalVoteSchema).min(1),
     caveats: z.array(z.string().min(1)).min(5),
+  })
+  .strict();
+
+function checkCameraAttiVotiInvariants(
+  value: CameraAttiVotiSnapshot,
+  onIssue: (message: string, path: (string | number)[]) => void,
+): void {
+  if (value.coverage.acts !== value.acts.length) {
+    onIssue("coverage.acts", ["coverage", "acts"]);
+  }
+  if (value.coverage.finalVotes !== value.finalVotes.length) {
+    onIssue("coverage.finalVotes", ["coverage", "finalVotes"]);
+  }
+  const voteActById = new Map(value.finalVotes.map((vote) => [vote.id, vote.actId]));
+  if (voteActById.size !== value.finalVotes.length) {
+    onIssue("votazione duplicata", ["finalVotes"]);
+  }
+  const actIds = new Set<string>();
+  const linkedVoteIds = new Set<string>();
+  for (const [index, act] of value.acts.entries()) {
+    if (actIds.has(act.id)) {
+      onIssue("atto duplicato", ["acts", index, "id"]);
+    }
+    actIds.add(act.id);
+    for (const linked of act.finalVoteIds) {
+      if (!voteActById.has(linked)) {
+        onIssue("finalVoteId irrisolto", ["acts", index, "finalVoteIds"]);
+      } else if (voteActById.get(linked) !== act.id || linkedVoteIds.has(linked)) {
+        onIssue("finalVoteId attribuito a un altro atto o ripetuto", ["acts", index, "finalVoteIds"]);
+      }
+      linkedVoteIds.add(linked);
+    }
+    const coSigners = new Set(act.coSignerIds);
+    if (
+      coSigners.size !== act.coSignerIds.length ||
+      (act.proposer.kind === "deputy" && coSigners.has(act.proposer.deputyId))
+    ) {
+      onIssue("coSignerIds incoerenti", ["acts", index, "coSignerIds"]);
+    }
+    if (
+      (act.initiative.kind === "parliamentary" &&
+        (act.proposer.kind !== "deputy" || act.responsibleGovernment !== null)) ||
+      (act.initiative.kind === "government" &&
+        act.proposer.kind !== "government")
+    ) {
+      onIssue("iniziativa, proponente e Governo responsabile incoerenti", ["acts", index]);
+    }
+  }
+  for (const [index, vote] of value.finalVotes.entries()) {
+    if (!actIds.has(vote.actId)) {
+      onIssue("actId irrisolto", ["finalVotes", index, "actId"]);
+    }
+    let f = 0;
+    let c = 0;
+    let a = 0;
+    let hasV = false;
+    for (const key in vote.votes) {
+      if (!Object.hasOwn(vote.votes, key)) continue;
+      const code = vote.votes[key];
+      if (code === "F") f += 1;
+      else if (code === "C") c += 1;
+      else if (code === "A") a += 1;
+      else if (code === "V") hasV = true;
+    }
+    if (f !== vote.favorevoli || c !== vote.contrari || a !== vote.astenuti) {
+      onIssue("conteggi nominali non riconciliati", ["finalVotes", index, "votes"]);
+    }
+    if (vote.favorevoli + vote.contrari !== vote.votanti) {
+      onIssue("votanti != favorevoli+contrari", ["finalVotes", index, "votanti"]);
+    }
+    if (vote.favorevoli + vote.contrari + vote.astenuti !== vote.presenti) {
+      onIssue("presenti != favorevoli+contrari+astenuti", ["finalVotes", index, "presenti"]);
+    }
+    if (vote.approved !== (vote.favorevoli > vote.maggioranza)) {
+      onIssue("approvato incoerente", ["finalVotes", index, "approved"]);
+    }
+    if (vote.secret !== hasV) {
+      onIssue("flag secret incoerente", ["finalVotes", index, "secret"]);
+    }
+  }
+  for (const [index, vote] of value.finalVotes.entries()) {
+    if (!linkedVoteIds.has(vote.id)) {
+      onIssue("votazione non referenziata da alcun atto", ["finalVotes", index, "id"]);
+    }
+  }
+  let parliamentary = 0;
+  let government = 0;
+  for (const act of value.acts) {
+    if (act.initiative.kind === "parliamentary") parliamentary += 1;
+    else government += 1;
+  }
+  if (
+    value.coverage.actsByInitiative.parliamentary !== parliamentary ||
+    value.coverage.actsByInitiative.government !== government
+  ) {
+    onIssue("coverage.actsByInitiative", ["coverage", "actsByInitiative"]);
+  }
+  if (
+    value.coverage.finalVotesObserved !==
+    value.coverage.finalVotes + value.coverage.finalVotesExcluded
+  ) {
+    onIssue("coverage votazioni finali non riconciliata", ["coverage", "finalVotesObserved"]);
+  }
+}
+
+export const cameraAttiVotiSnapshotSchema = z
+  .object({
+    schemaVersion: cameraAttiVotiBaseObjectSchema.shape.schemaVersion,
+    chamber: cameraAttiVotiBaseObjectSchema.shape.chamber,
+    legislature: cameraAttiVotiBaseObjectSchema.shape.legislature,
+    period: cameraAttiVotiBaseObjectSchema.shape.period,
+    soldi: cameraAttiVotiBaseObjectSchema.shape.soldi,
+    provenance: cameraAttiVotiBaseObjectSchema.shape.provenance,
+    outcomeClasses: cameraAttiVotiBaseObjectSchema.shape.outcomeClasses,
+    coverage: cameraAttiVotiBaseObjectSchema.shape.coverage,
+    acts: cameraAttiVotiBaseObjectSchema.shape.acts,
+    finalVotes: z.array(finalVoteSchema).min(1),
+    caveats: cameraAttiVotiBaseObjectSchema.shape.caveats,
   })
   .strict()
   .superRefine((value, ctx) => {
-    if (value.coverage.acts !== value.acts.length) {
-      ctx.addIssue({ code: "custom", message: "coverage.acts", path: ["coverage", "acts"] });
-    }
-    if (value.coverage.finalVotes !== value.finalVotes.length) {
-      ctx.addIssue({ code: "custom", message: "coverage.finalVotes", path: ["coverage", "finalVotes"] });
-    }
-    const voteActById = new Map(value.finalVotes.map((vote) => [vote.id, vote.actId]));
-    if (voteActById.size !== value.finalVotes.length) {
-      ctx.addIssue({ code: "custom", message: "votazione duplicata", path: ["finalVotes"] });
-    }
-    const actIds = new Set<string>();
-    const linkedVoteIds = new Set<string>();
-    for (const [index, act] of value.acts.entries()) {
-      if (actIds.has(act.id)) {
-        ctx.addIssue({ code: "custom", message: "atto duplicato", path: ["acts", index, "id"] });
-      }
-      actIds.add(act.id);
-      for (const linked of act.finalVoteIds) {
-        if (!voteActById.has(linked)) {
-          ctx.addIssue({
-            code: "custom",
-            message: "finalVoteId irrisolto",
-            path: ["acts", index, "finalVoteIds"],
-          });
-        } else if (voteActById.get(linked) !== act.id || linkedVoteIds.has(linked)) {
-          ctx.addIssue({
-            code: "custom",
-            message: "finalVoteId attribuito a un altro atto o ripetuto",
-            path: ["acts", index, "finalVoteIds"],
-          });
-        }
-        linkedVoteIds.add(linked);
-      }
-      const coSigners = new Set(act.coSignerIds);
-      if (
-        coSigners.size !== act.coSignerIds.length ||
-        (act.proposer.kind === "deputy" && coSigners.has(act.proposer.deputyId))
-      ) {
-        ctx.addIssue({
-          code: "custom",
-          message: "coSignerIds incoerenti",
-          path: ["acts", index, "coSignerIds"],
-        });
-      }
-      if (
-        (act.initiative.kind === "parliamentary" &&
-          (act.proposer.kind !== "deputy" || act.responsibleGovernment !== null)) ||
-        (act.initiative.kind === "government" &&
-          act.proposer.kind !== "government")
-      ) {
-        ctx.addIssue({
-          code: "custom",
-          message: "iniziativa, proponente e Governo responsabile incoerenti",
-          path: ["acts", index],
-        });
-      }
-    }
-    for (const [index, vote] of value.finalVotes.entries()) {
-      if (!actIds.has(vote.actId)) {
-        ctx.addIssue({ code: "custom", message: "actId irrisolto", path: ["finalVotes", index, "actId"] });
-      }
-      const counts = { F: 0, C: 0, A: 0 };
-      for (const code of Object.values(vote.votes)) {
-        if (code === "F") counts.F += 1;
-        else if (code === "C") counts.C += 1;
-        else if (code === "A") counts.A += 1;
-      }
-      if (counts.F !== vote.favorevoli || counts.C !== vote.contrari || counts.A !== vote.astenuti) {
-        ctx.addIssue({
-          code: "custom",
-          message: "conteggi nominali non riconciliati",
-          path: ["finalVotes", index, "votes"],
-        });
-      }
-      if (vote.favorevoli + vote.contrari !== vote.votanti) {
-        ctx.addIssue({ code: "custom", message: "votanti != favorevoli+contrari", path: ["finalVotes", index, "votanti"] });
-      }
-      if (vote.favorevoli + vote.contrari + vote.astenuti !== vote.presenti) {
-        ctx.addIssue({ code: "custom", message: "presenti != favorevoli+contrari+astenuti", path: ["finalVotes", index, "presenti"] });
-      }
-      if (vote.approved !== (vote.favorevoli > vote.maggioranza)) {
-        ctx.addIssue({ code: "custom", message: "approvato incoerente", path: ["finalVotes", index, "approved"] });
-      }
-      if (vote.secret !== Object.values(vote.votes).includes("V")) {
-        ctx.addIssue({ code: "custom", message: "flag secret incoerente", path: ["finalVotes", index, "secret"] });
-      }
-    }
-    for (const [index, vote] of value.finalVotes.entries()) {
-      if (!linkedVoteIds.has(vote.id)) {
-        ctx.addIssue({ code: "custom", message: "votazione non referenziata da alcun atto", path: ["finalVotes", index, "id"] });
-      }
-    }
-    const actsByInitiative = value.acts.reduce(
-      (counts, act) => ({ ...counts, [act.initiative.kind]: counts[act.initiative.kind] + 1 }),
-      { parliamentary: 0, government: 0 },
-    );
-    if (
-      value.coverage.actsByInitiative.parliamentary !== actsByInitiative.parliamentary ||
-      value.coverage.actsByInitiative.government !== actsByInitiative.government
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        message: "coverage.actsByInitiative",
-        path: ["coverage", "actsByInitiative"],
-      });
-    }
-    if (
-      value.coverage.finalVotesObserved !==
-      value.coverage.finalVotes + value.coverage.finalVotesExcluded
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        message: "coverage votazioni finali non riconciliata",
-        path: ["coverage", "finalVotesObserved"],
-      });
-    }
+    checkCameraAttiVotiInvariants(value, (message, path) => {
+      ctx.addIssue({ code: "custom", message, path });
+    });
   });
 
 export type CameraAttiVotiSnapshot = z.infer<typeof cameraAttiVotiSnapshotSchema>;
 
+function isAsciiDigits(value: string): boolean {
+  if (value.length === 0) return false;
+  for (let i = 0; i < value.length; i += 1) {
+    const c = value.charCodeAt(i);
+    if (c < 48 || c > 57) return false;
+  }
+  return true;
+}
+
+/**
+ * Validates the snapshot using the exact Zod schemas for the header, acts, and
+ * vote metadata while scanning the ~200k nominal vote entries in a single pass
+ * without per-entry Zod closure overhead. Produces byte-identical output to
+ * `cameraAttiVotiSnapshotSchema.parse`.
+ */
 export function parseCameraAttiVotiSnapshot(raw: unknown): CameraAttiVotiSnapshot {
-  return cameraAttiVotiSnapshotSchema.parse(raw);
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return cameraAttiVotiSnapshotSchema.parse(raw);
+  }
+  const rec = raw as Record<string, unknown>;
+  if (!Object.hasOwn(rec, "finalVotes") || !Array.isArray(rec.finalVotes) || rec.finalVotes.length === 0) {
+    return cameraAttiVotiSnapshotSchema.parse(raw);
+  }
+  const { finalVotes: rawFinalVotes, ...rest } = rec;
+  const parsedBase = cameraAttiVotiBaseObjectSchema.parse(rest);
+  const finalVotes = new Array<CameraFinalVote>(rawFinalVotes.length);
+  for (let i = 0; i < rawFinalVotes.length; i += 1) {
+    const rawVote = rawFinalVotes[i];
+    if (!rawVote || typeof rawVote !== "object" || Array.isArray(rawVote) || !Object.hasOwn(rawVote, "votes")) {
+      return cameraAttiVotiSnapshotSchema.parse(raw);
+    }
+    const { votes: rawVotes, ...voteHeaderRaw } = rawVote as Record<string, unknown>;
+    const header = finalVoteHeaderSchema.parse(voteHeaderRaw);
+    if (!rawVotes || typeof rawVotes !== "object" || Array.isArray(rawVotes)) {
+      return cameraAttiVotiSnapshotSchema.parse(raw);
+    }
+    const votesRec = rawVotes as Record<string, unknown>;
+    const votesOut: Record<string, (typeof CAMERA_VOTE_CODES)[number]> = {};
+    for (const key in votesRec) {
+      if (!Object.hasOwn(votesRec, key)) continue;
+      const val = votesRec[key];
+      if (!isAsciiDigits(key) || typeof val !== "string" || !CAMERA_VOTE_CODE_SET.has(val)) {
+        return cameraAttiVotiSnapshotSchema.parse(raw);
+      }
+      votesOut[key] = val as (typeof CAMERA_VOTE_CODES)[number];
+    }
+    finalVotes[i] = { ...header, votes: votesOut };
+  }
+  const snapshot: CameraAttiVotiSnapshot = {
+    schemaVersion: parsedBase.schemaVersion,
+    chamber: parsedBase.chamber,
+    legislature: parsedBase.legislature,
+    period: parsedBase.period,
+    soldi: parsedBase.soldi,
+    provenance: parsedBase.provenance,
+    outcomeClasses: parsedBase.outcomeClasses,
+    coverage: parsedBase.coverage,
+    acts: parsedBase.acts,
+    finalVotes,
+    caveats: parsedBase.caveats,
+  };
+  const issues: z.ZodIssue[] = [];
+  checkCameraAttiVotiInvariants(snapshot, (message, path) => {
+    issues.push({ code: "custom", message, path });
+  });
+  if (issues.length > 0) throw new z.ZodError(issues);
+  return snapshot;
 }

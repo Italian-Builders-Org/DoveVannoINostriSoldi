@@ -1,6 +1,7 @@
 import "server-only";
 
-import dataArtifact from "@/data/generated/istat-epea-2016-2022.data.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import metadataArtifact from "@/data/generated/istat-epea-2016-2022.meta.json";
 import {
   parseIstatEpeaData,
@@ -9,7 +10,9 @@ import {
   type IstatEpeaMeta,
 } from "@/lib/data/istat-epea-contracts";
 
-const data: IstatEpeaData = parseIstatEpeaData(dataArtifact);
+const data: IstatEpeaData = parseIstatEpeaData(
+  readJsonSnapshot(join(process.cwd(), "src/data/generated/istat-epea-2016-2022.data.json"), 4 * 1024 * 1024),
+);
 const metadata: IstatEpeaMeta = parseIstatEpeaMeta(metadataArtifact);
 
 const SECTORS = new Set(["S1", "S13_15", "S14", "S1K", "S1K_ANC", "S1K_SPASEC", "S2"]);

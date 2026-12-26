@@ -1,9 +1,14 @@
 import "server-only";
 
-import dataArtifact from "@/data/generated/istat-permessi-costruire-2015-2025.data.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import metadataArtifact from "@/data/generated/istat-permessi-costruire-2015-2025.meta.json";
 import { validateIstatPermessiCostruireBundle } from "@/lib/data/istat-permessi-costruire-contract";
 
+const dataArtifact = readJsonSnapshot(
+  join(process.cwd(), "src/data/generated/istat-permessi-costruire-2015-2025.data.json"),
+  2 * 1024 * 1024,
+);
 const validated = validateIstatPermessiCostruireBundle(dataArtifact, metadataArtifact);
 export const istatPermessiCostruireData = validated.data;
 export const istatPermessiCostruireMetadata = validated.metadata;

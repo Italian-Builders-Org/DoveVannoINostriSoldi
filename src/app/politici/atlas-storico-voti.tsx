@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useId, useMemo, useState } from "react";
 import { VOTE_THEMES } from "@/lib/politici-voti-tema-catalog";
 import { compareGroupVoteEvents, type GroupChoice } from "@/lib/politici-group-patterns";
 import type { RepublicMap } from "@/lib/politici-repubblica";
@@ -40,6 +40,18 @@ type EventVoter = ThemeEventVoter;
 type GroupVote = ThemeGroupVote;
 type ThemeHistoryData = ThemeHistoryResult;
 
+const IT_COLLATOR = new Intl.Collator("it");
+const PAYLOAD_SOURCE_KEYS = [
+  "cameraSourceUrl",
+  "cameraSourceLabel",
+  "senatoSourceUrl",
+  "senatoSourceLabel",
+  "senatoGroupSourceUrl",
+  "senatoGroupSourceLabel",
+] as const;
+const COVERAGE_TEXT_KEYS = ["periodLabel", "observedDate", "acquiredAt"] as const;
+const COVERAGE_CHAMBERS = ["camera", "senato"] as const;
+
 const expressedVoteKeys = (["F", "C", "A"] as const)
   .map((code) => REPUBLIC_VOTE_STATE_META[code].countKey);
 
@@ -76,11 +88,11 @@ function validComparison(value: unknown): boolean {
 function parseHistory(payload: unknown): ThemeHistoryData {
   if (!object(payload) || payload.ok !== true) throw new Error("invalid");
   const coverage = payload.coverage;
-  if (!["cameraSourceUrl", "cameraSourceLabel", "senatoSourceUrl", "senatoSourceLabel", "senatoGroupSourceUrl", "senatoGroupSourceLabel"].every((key) => text(payload[key]))
+  if (!PAYLOAD_SOURCE_KEYS.every((key) => text(payload[key]))
     || !object(coverage)
-    || !(["camera", "senato"] as const).every((chamber) => {
+    || !COVERAGE_CHAMBERS.every((chamber) => {
       const item = coverage[chamber];
-      return object(item) && ["periodLabel", "observedDate", "acquiredAt"].every((key) => text(item[key]))
+      return object(item) && COVERAGE_TEXT_KEYS.every((key) => text(item[key]))
         && count(item.included) && count(item.excluded);
     })
     || (payload.chamber !== "tutti" && payload.chamber !== "camera" && payload.chamber !== "senato")
@@ -110,7 +122,7 @@ function parseHistory(payload: unknown): ThemeHistoryData {
   return payload as ThemeHistoryData;
 }
 
-function CuratedEvidence({
+const CuratedEvidence = memo(function CuratedEvidence({
   comparison,
   event,
 }: {
@@ -139,7 +151,7 @@ function CuratedEvidence({
     </div>
     <small>La posizione riguarda l’atto nel suo insieme; questo confronto non giudica la coerenza né attribuisce un voto alle singole misure.</small>
   </aside>;
-}
+});
 
 async function loadHistory(
   themeId: string,
@@ -174,7 +186,7 @@ function actNumberLabel(chamber: "camera" | "senato", actNumber: string): string
   return `A.C. ${actNumber}`;
 }
 
-function ActHeadline({
+const ActHeadline = memo(function ActHeadline({
   title,
   chamber,
   actNumber,
@@ -185,7 +197,7 @@ function ActHeadline({
   actNumber: string;
   approved: boolean;
 }) {
-  const parsed = parseActHeadline(title);
+  const parsed = useMemo(() => parseActHeadline(title), [title]);
   return <div className={extra.actHeadline}>
     {parsed.lead ? <p className={extra.actLead}>{parsed.lead}</p> : null}
     <h4 className={extra.actHeadlineTitle}>{parsed.title}</h4>
@@ -197,7 +209,7 @@ function ActHeadline({
       </span>
     </p>
   </div>;
-}
+});
 
 function expressedVoteOnEvent(
   event: ThemeHistoryData["events"][number],
@@ -231,7 +243,7 @@ function memberVoteTrail(
     });
 }
 
-function YearBars({ years, mode }: { years: YearBucket[]; mode: "events" | "votes"; }) {
+const YearBars = memo(function YearBars({ years, mode }: { years: YearBucket[]; mode: "events" | "votes"; }) {
   if (!years.length) return null;
   const max = Math.max(1, ...years.map((year) => (
     mode === "events"
@@ -257,9 +269,9 @@ function YearBars({ years, mode }: { years: YearBucket[]; mode: "events" | "vote
       </li>;
     })}
   </ol>;
-}
+});
 
-function VoterGroup({
+const VoterGroup = memo(function VoterGroup({
   label,
   tone,
   people,
@@ -288,9 +300,9 @@ function VoterGroup({
       ))}
     </ul> : null}
   </details>;
-}
+});
 
-function GroupVotes({ groups, chamber }: { groups: GroupVote[]; chamber: "camera" | "senato" }) {
+const GroupVotes = memo(function GroupVotes({ groups, chamber }: { groups: GroupVote[]; chamber: "camera" | "senato" }) {
   if (!groups.length) return null;
   return <details className={extra.voterGroup}>
     <summary>
@@ -304,7 +316,7 @@ function GroupVotes({ groups, chamber }: { groups: GroupVote[]; chamber: "camera
       </div>)}
     </dl>
   </details>;
-}
+});
 
 function groupChoiceLabel(choice: GroupChoice): string {
   if (choice === "pareggio") return "Parità interna";
@@ -312,34 +324,46 @@ function groupChoiceLabel(choice: GroupChoice): string {
   return OWN_VOTE_LABELS[choice];
 }
 
-function GroupPatternComparison({ data, initialGroupId }: { data: ThemeHistoryData; initialGroupId: string | null }) {
+const GroupPatternComparison = memo(function GroupPatternComparison({ data, initialGroupId }: { data: ThemeHistoryData; initialGroupId: string | null }) {
   const [selectedA, setSelectedA] = useState<string | null>(null);
   const [selectedB, setSelectedB] = useState("");
   const [selectedYear, setSelectedYear] = useState("");
   const chamber = data.chamber;
-  const chamberEvents = data.events.filter((event) => event.chamber === chamber);
-  const groupsById = new Map<string, { id: string; label: string; date: string }>();
-  for (const event of chamberEvents) {
-    for (const group of event.groupVotes) {
-      if (!group.groupId) continue;
-      const previous = groupsById.get(group.groupId);
-      if (!previous || event.date > previous.date) {
-        groupsById.set(group.groupId, { id: group.groupId, label: group.groupLabel, date: event.date });
+  const { groupsById, groups, years, eventsById } = useMemo(() => {
+    const chamberEvents = data.events.filter((event) => event.chamber === chamber);
+    const byId = new Map<string, { id: string; label: string; date: string }>();
+    const yearSet = new Set<string>();
+    const byVoteId = new Map<string, ThemeHistoryData["events"][number]>();
+    for (const event of chamberEvents) {
+      byVoteId.set(event.voteId, event);
+      yearSet.add(event.date.slice(0, 4));
+      for (const group of event.groupVotes) {
+        if (!group.groupId) continue;
+        const previous = byId.get(group.groupId);
+        if (!previous || event.date > previous.date) {
+          byId.set(group.groupId, { id: group.groupId, label: group.groupLabel, date: event.date });
+        }
       }
     }
-  }
-  const groups = [...groupsById.values()].sort((a, b) => a.label.localeCompare(b.label, "it"));
-  const years = [...new Set(chamberEvents.map((event) => event.date.slice(0, 4)))].sort();
+    return {
+      groupsById: byId,
+      groups: [...byId.values()].sort((a, b) => IT_COLLATOR.compare(a.label, b.label)),
+      years: [...yearSet].sort(),
+      eventsById: byVoteId,
+    };
+  }, [data.events, chamber]);
   const initialSourceId = initialGroupId?.startsWith(`${chamber}-`)
     ? initialGroupId.slice(chamber.length + 1) : "";
   const preferredA = selectedA ?? initialSourceId;
   const groupAId = groupsById.has(preferredA) ? preferredA : "";
   const groupBId = groupsById.has(selectedB) ? selectedB : "";
   const year = years.includes(selectedYear) ? selectedYear : "";
-  const comparison = (chamber === "camera" || chamber === "senato") && groupAId && groupBId
-    ? compareGroupVoteEvents(data.events, chamber, groupAId, groupBId, year || null)
-    : null;
-  const eventsById = new Map(chamberEvents.map((event) => [event.voteId, event]));
+  const comparison = useMemo(
+    () => (chamber === "camera" || chamber === "senato") && groupAId && groupBId
+      ? compareGroupVoteEvents(data.events, chamber, groupAId, groupBId, year || null)
+      : null,
+    [data.events, chamber, groupAId, groupBId, year],
+  );
 
   return <section className={extra.yearSection} aria-label="Pattern di voto comune tra gruppi">
     <div className={styles.sectionHeading}>
@@ -395,7 +419,189 @@ function GroupPatternComparison({ data, initialGroupId }: { data: ThemeHistoryDa
       <p className={styles.note}>Il confronto usa gruppi parlamentari, non necessariamente partiti, e solo favorevoli, contrari e astenuti prevalenti. Parità interne e scelte non determinabili non entrano nel denominatore. La ricerca per persona e il filtro «solo chi ha espresso» non modificano il confronto tra gruppi; una scelta comune non dimostra un’alleanza politica.</p>
     </>}
   </section>;
-}
+});
+
+const TitleRefineForm = memo(function TitleRefineForm({
+  inputId,
+  onSubmitTitle,
+}: {
+  inputId: string;
+  onSubmitTitle: (value: string) => void;
+}) {
+  const [draftTitle, setDraftTitle] = useState("");
+  return <form
+    className={extra.themeSearch}
+    onSubmit={(event) => {
+      event.preventDefault();
+      onSubmitTitle(draftTitle.trim());
+    }}
+  >
+    <label htmlFor={inputId}>Raffina sul titolo dell’atto</label>
+    <div>
+      <input
+        id={inputId}
+        type="search"
+        maxLength={120}
+        value={draftTitle}
+        placeholder="es. equo compenso, interporti, riciclo"
+        onChange={(event) => setDraftTitle(event.target.value)}
+      />
+      <button type="submit">Cerca</button>
+    </div>
+  </form>;
+});
+
+const EventsTimeline = memo(function EventsTimeline({
+  events,
+  comparisonsByEventKey,
+  onSelectPerson,
+}: {
+  events: ThemeHistoryData["events"];
+  comparisonsByEventKey: Map<string, CuratedComparison[]>;
+  onSelectPerson: (personId: string) => void;
+}) {
+  return <ol className={extra.themeTimeline}>
+    {events.map((event) => {
+      const expressedVoters = event.voters.favorevoli.length
+        + event.voters.contrari.length
+        + event.voters.astenuti.length;
+      const eventComparisons = comparisonsByEventKey.get(`${event.chamber}:${event.voteId}`);
+      return <li key={`${event.chamber}-${event.voteId}`} id={`voto-${event.chamber}-${event.voteId}`} data-approved={event.approved ? "true" : "false"}>
+        <div className={extra.themeTimelineRail}>
+          <time dateTime={event.date}>{longDate(event.date)}</time>
+          <span className={styles.tag}>{event.chamber === "senato" ? "Senato" : "Camera"}</span>
+          <span className={extra.themeTimelineMark} aria-hidden="true" />
+        </div>
+        <div className={extra.themeTimelineBody}>
+          <ActHeadline
+            title={event.actTitle}
+            chamber={event.chamber}
+            actNumber={event.actNumber}
+            approved={event.approved}
+          />
+          <dl className={extra.voteCounts}>
+            <div><dt>Favorevoli</dt><dd>{event.favorevoli}</dd></div>
+            <div><dt>Contrari</dt><dd>{event.contrari}</dd></div>
+            <div><dt>Astenuti</dt><dd>{event.astenuti}</dd></div>
+          </dl>
+          <GroupVotes groups={event.groupVotes} chamber={event.chamber} />
+          {eventComparisons?.map((comparison) => <CuratedEvidence key={comparison.id} comparison={comparison} event={event} />)}
+          <OfficialActLinks officialPage={event.officialPage} linkedActs={event.linkedActs} />
+          <div className={extra.whoVoted}>
+            <p className={extra.whoVotedLead}>
+              Chi ha votato
+              {expressedVoters > 0
+                ? ` · ${expressedVoters} nel perimetro filtrato`
+                : " · nessuno con voto espresso nei filtri attuali"}
+            </p>
+            <VoterGroup
+              label="Favorevoli"
+              tone="for"
+              people={event.voters.favorevoli}
+              onSelectPerson={onSelectPerson}
+            />
+            <VoterGroup
+              label="Contrari"
+              tone="against"
+              people={event.voters.contrari}
+              onSelectPerson={onSelectPerson}
+            />
+            <VoterGroup
+              label="Astenuti"
+              tone="abstain"
+              people={event.voters.astenuti}
+              onSelectPerson={onSelectPerson}
+            />
+          </div>
+        </div>
+      </li>;
+    })}
+  </ol>;
+});
+
+const MemberDirectoryRow = memo(function MemberDirectoryRow({
+  member,
+  person,
+  selected,
+  open,
+  events,
+  onToggle,
+  onSelectPerson,
+}: {
+  member: ThemeHistoryData["members"][number];
+  person: RepublicMap["people"][number] | undefined;
+  selected: boolean;
+  open: boolean;
+  events: ThemeHistoryData["events"];
+  onToggle: (personId: string) => void;
+  onSelectPerson: (personId: string) => void;
+}) {
+  const votes = useMemo(
+    () => (open ? memberVoteTrail(member, events) : []),
+    [open, member, events],
+  );
+  return <li>
+    <button
+      type="button"
+      className={styles.convictionRow}
+      data-selected={selected ? "true" : undefined}
+      aria-expanded={open}
+      onClick={() => onToggle(member.personId)}
+    >
+      {person ? <Portrait person={person} size={44} /> : <span className={styles.convictionInitials} aria-hidden="true">
+        {member.name.slice(0, 2).toLocaleUpperCase("it-IT")}
+      </span>}
+      <span className={styles.convictionBody}>
+        <span className={styles.convictionName}>
+          <strong>{member.name}</strong>
+          <span className={styles.tag}>{member.chamber === "senato" ? "Senato" : "Camera"}</span>
+        </span>
+        <span className={styles.convictionMeta}>
+          {member.groupLabel ? `${member.groupLabel} · ` : ""}
+          {countLabel(member.expressedVotes, "voto espresso", "voti espressi")} · {compactRepublicVoteStateCounts(member.summary)}
+        </span>
+        {member.years.length > 0 ? (
+          <span className={styles.convictionTitle}>
+            Anni: {member.years.map((year) => `${year.year} (${compactRepublicVoteStateCounts(year)})`).join(" · ")}
+          </span>
+        ) : (
+          <span className={styles.convictionTitle}>
+            {countLabel(member.summary.totale, "votazione finale", "votazioni finali")} sul tema nello snapshot
+          </span>
+        )}
+      </span>
+      <Icon name="arrow" size={18} />
+    </button>
+    {open ? (
+      <div className={extra.memberVotes}>
+        <div className={extra.memberVotesActions}>
+          <button type="button" className={styles.textButton} onClick={() => onSelectPerson(member.personId)}>
+            Apri scheda
+          </button>
+        </div>
+        <ol className={extra.memberVoteList}>
+          {votes.map((vote) => (
+            <li key={vote.voteId} data-tone={republicVoteTone(vote.ownVote)}>
+              <div className={extra.themeTimelineMeta}>
+                <time dateTime={vote.date}>{longDate(vote.date)}</time>
+                <span className={extra.themeVotePill} data-tone={republicVoteTone(vote.ownVote)}>
+                  {OWN_VOTE_LABELS[vote.ownVote]}
+                </span>
+              </div>
+              <ActHeadline
+                title={vote.actTitle}
+                chamber={member.chamber}
+                actNumber={vote.actNumber}
+                approved={vote.approved}
+              />
+              <OfficialActLinks officialPage={vote.officialPage} linkedActs={vote.linkedActs} />
+            </li>
+          ))}
+        </ol>
+      </div>
+    ) : null}
+  </li>;
+});
 
 export function ThemeVoteHistoryDirectory({
   map,
@@ -424,12 +630,14 @@ export function ThemeVoteHistoryDirectory({
 }) {
   const id = useId();
   const activeThemeId = themeId ?? DEFAULT_THEME_ID;
-  const [draftTitle, setDraftTitle] = useState("");
   const [titleQuery, setTitleQuery] = useState("");
   const [resource, setResource] = useState<Resource<ThemeHistoryData>>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [openMemberId, setOpenMemberId] = useState<string | null>(null);
   const peopleById = useMemo(() => new Map(map.people.map((person) => [person.id, person])), [map.people]);
+  const handleToggleMember = useCallback((personId: string) => {
+    setOpenMemberId((prev) => (prev === personId ? null : personId));
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -448,14 +656,47 @@ export function ThemeVoteHistoryDirectory({
     ? resource.data
     : null;
   const localTokens = useMemo(() => normalizeSearch(query).split(" ").filter(Boolean), [query]);
+  const indexedMembers = useMemo(() => {
+    if (!data) return [];
+    return data.members.map((member) => ({
+      member,
+      haystack: normalizeSearch(`${member.name} ${member.groupLabel ?? ""}`),
+    }));
+  }, [data]);
   const members = useMemo(() => {
     if (!data) return [];
     if (!localTokens.length || data.personQuery) return data.members;
-    return data.members.filter((member) => {
-      const haystack = normalizeSearch(`${member.name} ${member.groupLabel ?? ""}`);
-      return localTokens.every((token) => haystack.includes(token));
-    });
-  }, [data, localTokens]);
+    const matched: ThemeHistoryData["members"] = [];
+    for (let i = 0; i < indexedMembers.length; i++) {
+      const entry = indexedMembers[i]!;
+      let ok = true;
+      for (let t = 0; t < localTokens.length; t++) {
+        if (!entry.haystack.includes(localTokens[t]!)) {
+          ok = false;
+          break;
+        }
+      }
+      if (ok) matched.push(entry.member);
+    }
+    return matched;
+  }, [data, indexedMembers, localTokens]);
+  const themeVotesById = useMemo(() => {
+    const mapById = new Map<string, number>();
+    if (!data) return mapById;
+    for (const item of data.themes) mapById.set(item.id, item.chamberVotes);
+    return mapById;
+  }, [data]);
+  const comparisonsByEventKey = useMemo(() => {
+    const grouped = new Map<string, CuratedComparison[]>();
+    if (!data) return grouped;
+    for (const comparison of data.comparisons) {
+      const key = `${comparison.chamber}:${comparison.voteId}`;
+      const list = grouped.get(key);
+      if (list) list.push(comparison);
+      else grouped.set(key, [comparison]);
+    }
+    return grouped;
+  }, [data]);
 
   useEffect(() => {
     if (!data || !window.location.hash.startsWith("#voto-")) return;
@@ -495,7 +736,7 @@ export function ThemeVoteHistoryDirectory({
 
     <div className={extra.themeChips} role="group" aria-label="Temi">
       {VOTE_THEMES.map((theme) => {
-        const chamberVotes = data?.themes.find((item) => item.id === theme.id)?.chamberVotes;
+        const chamberVotes = themeVotesById.get(theme.id);
         return (
           <button
             key={theme.id}
@@ -534,26 +775,7 @@ export function ThemeVoteHistoryDirectory({
       </label>
     </div>
 
-    <form
-      className={extra.themeSearch}
-      onSubmit={(event) => {
-        event.preventDefault();
-        setTitleQuery(draftTitle.trim());
-      }}
-    >
-      <label htmlFor={`${id}-title-query`}>Raffina sul titolo dell’atto</label>
-      <div>
-        <input
-          id={`${id}-title-query`}
-          type="search"
-          maxLength={120}
-          value={draftTitle}
-          placeholder="es. equo compenso, interporti, riciclo"
-          onChange={(event) => setDraftTitle(event.target.value)}
-        />
-        <button type="submit">Cerca</button>
-      </div>
-    </form>
+    <TitleRefineForm inputId={`${id}-title-query`} onSubmitTitle={setTitleQuery} />
 
     {resource.status === "error" ? (
       <Status kind="error" title="Storico voti temporaneamente non disponibile" onRetry={() => {
@@ -600,63 +822,11 @@ export function ThemeVoteHistoryDirectory({
               Prova un altro tema o togli il raffinamento sul titolo.
             </Status>
           ) : (
-            <ol className={extra.themeTimeline}>
-              {data.events.map((event) => {
-                const expressedVoters = event.voters.favorevoli.length
-                  + event.voters.contrari.length
-                  + event.voters.astenuti.length;
-                return <li key={`${event.chamber}-${event.voteId}`} id={`voto-${event.chamber}-${event.voteId}`} data-approved={event.approved ? "true" : "false"}>
-                  <div className={extra.themeTimelineRail}>
-                    <time dateTime={event.date}>{longDate(event.date)}</time>
-                    <span className={styles.tag}>{event.chamber === "senato" ? "Senato" : "Camera"}</span>
-                    <span className={extra.themeTimelineMark} aria-hidden="true" />
-                  </div>
-                  <div className={extra.themeTimelineBody}>
-                    <ActHeadline
-                      title={event.actTitle}
-                      chamber={event.chamber}
-                      actNumber={event.actNumber}
-                      approved={event.approved}
-                    />
-                    <dl className={extra.voteCounts}>
-                      <div><dt>Favorevoli</dt><dd>{event.favorevoli}</dd></div>
-                      <div><dt>Contrari</dt><dd>{event.contrari}</dd></div>
-                      <div><dt>Astenuti</dt><dd>{event.astenuti}</dd></div>
-                    </dl>
-                    <GroupVotes groups={event.groupVotes} chamber={event.chamber} />
-                    {data.comparisons.filter((comparison) => comparison.chamber === event.chamber && comparison.voteId === event.voteId)
-                      .map((comparison) => <CuratedEvidence key={comparison.id} comparison={comparison} event={event} />)}
-                    <OfficialActLinks officialPage={event.officialPage} linkedActs={event.linkedActs} />
-                    <div className={extra.whoVoted}>
-                      <p className={extra.whoVotedLead}>
-                        Chi ha votato
-                        {expressedVoters > 0
-                          ? ` · ${expressedVoters} nel perimetro filtrato`
-                          : " · nessuno con voto espresso nei filtri attuali"}
-                      </p>
-                      <VoterGroup
-                        label="Favorevoli"
-                        tone="for"
-                        people={event.voters.favorevoli}
-                        onSelectPerson={onSelectPerson}
-                      />
-                      <VoterGroup
-                        label="Contrari"
-                        tone="against"
-                        people={event.voters.contrari}
-                        onSelectPerson={onSelectPerson}
-                      />
-                      <VoterGroup
-                        label="Astenuti"
-                        tone="abstain"
-                        people={event.voters.astenuti}
-                        onSelectPerson={onSelectPerson}
-                      />
-                    </div>
-                  </div>
-                </li>;
-              })}
-            </ol>
+            <EventsTimeline
+              events={data.events}
+              comparisonsByEventKey={comparisonsByEventKey}
+              onSelectPerson={onSelectPerson}
+            />
           )}
         </section>
 
@@ -671,72 +841,18 @@ export function ThemeVoteHistoryDirectory({
             </Status>
           ) : (
             <ul className={`${styles.convictionList} ${extra.directory}`}>
-              {members.map((member) => {
-                const person = peopleById.get(member.personId);
-                const open = openMemberIdSafe === member.personId;
-                const votes = open && data ? memberVoteTrail(member, data.events) : [];
-                return <li key={member.personId}>
-                  <button
-                    type="button"
-                    className={styles.convictionRow}
-                    data-selected={selectedId === member.personId ? "true" : undefined}
-                    aria-expanded={open}
-                    onClick={() => setOpenMemberId(open ? null : member.personId)}
-                  >
-                    {person ? <Portrait person={person} size={44} /> : <span className={styles.convictionInitials} aria-hidden="true">
-                      {member.name.slice(0, 2).toLocaleUpperCase("it-IT")}
-                    </span>}
-                    <span className={styles.convictionBody}>
-                      <span className={styles.convictionName}>
-                        <strong>{member.name}</strong>
-                        <span className={styles.tag}>{member.chamber === "senato" ? "Senato" : "Camera"}</span>
-                      </span>
-                      <span className={styles.convictionMeta}>
-                        {member.groupLabel ? `${member.groupLabel} · ` : ""}
-                        {countLabel(member.expressedVotes, "voto espresso", "voti espressi")} · {compactRepublicVoteStateCounts(member.summary)}
-                      </span>
-                      {member.years.length > 0 ? (
-                        <span className={styles.convictionTitle}>
-                          Anni: {member.years.map((year) => `${year.year} (${compactRepublicVoteStateCounts(year)})`).join(" · ")}
-                        </span>
-                      ) : (
-                        <span className={styles.convictionTitle}>
-                          {countLabel(member.summary.totale, "votazione finale", "votazioni finali")} sul tema nello snapshot
-                        </span>
-                      )}
-                    </span>
-                    <Icon name="arrow" size={18} />
-                  </button>
-                  {open ? (
-                    <div className={extra.memberVotes}>
-                      <div className={extra.memberVotesActions}>
-                        <button type="button" className={styles.textButton} onClick={() => onSelectPerson(member.personId)}>
-                          Apri scheda
-                        </button>
-                      </div>
-                      <ol className={extra.memberVoteList}>
-                        {votes.map((vote) => (
-                          <li key={vote.voteId} data-tone={republicVoteTone(vote.ownVote)}>
-                            <div className={extra.themeTimelineMeta}>
-                              <time dateTime={vote.date}>{longDate(vote.date)}</time>
-                              <span className={extra.themeVotePill} data-tone={republicVoteTone(vote.ownVote)}>
-                                {OWN_VOTE_LABELS[vote.ownVote]}
-                              </span>
-                            </div>
-                            <ActHeadline
-                              title={vote.actTitle}
-                              chamber={member.chamber}
-                              actNumber={vote.actNumber}
-                              approved={vote.approved}
-                            />
-                            <OfficialActLinks officialPage={vote.officialPage} linkedActs={vote.linkedActs} />
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
-                  ) : null}
-                </li>;
-              })}
+              {members.map((member) => (
+                <MemberDirectoryRow
+                  key={member.personId}
+                  member={member}
+                  person={peopleById.get(member.personId)}
+                  selected={selectedId === member.personId}
+                  open={openMemberIdSafe === member.personId}
+                  events={data.events}
+                  onToggle={handleToggleMember}
+                  onSelectPerson={onSelectPerson}
+                />
+              ))}
             </ul>
           )}
         </section>

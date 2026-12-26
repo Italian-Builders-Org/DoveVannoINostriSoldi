@@ -65,25 +65,10 @@ export default async function LeggeDiBilancioPage({
       <header className="page-intro">
         <h1>E se la Legge di Bilancio la scrivessi tu?</h1>
         <p>
-          Lo stanziamento di competenza pubblicato dalla Legge di Bilancio per ciascuna missione,
-          anno su anno (fonte RGS/OpenBDAP): scegli una voce, spostala e costruisci il tuo scenario.
+          Scegli una missione nel mosaico. Usa i tasti sotto il grafico per aumentare o ridurre
+          lo stanziamento di 1 o 5 punti percentuali, poi condividi la tua proposta.
         </p>
       </header>
-
-      <section className={styles.howto} aria-label="Come si usa il simulatore">
-        <p className={styles.howtoLead}>Costruisci il tuo scenario di riallocazione</p>
-        <ol className={styles.howtoSteps}>
-          <li>
-            <span>1</span> Usa − / + su una voce per modificarla
-          </li>
-          <li>
-            <span>2</span> La barra in basso segue il saldo netto della tua manovra
-          </li>
-          <li>
-            <span>3</span> Quando sei soddisfatto, condividi la tua proposta
-          </li>
-        </ol>
-      </section>
 
       {series?.dataMode === "snapshot" ? (
         <div className="notice warning-notice" role="status">
@@ -116,7 +101,7 @@ export default async function LeggeDiBilancioPage({
           <strong>Nessun valore simulato è un dato reale</strong>
           <p>
             Lo scenario è un&apos;ipotesi dell&apos;utente, non una previsione ufficiale:
-            grafici e tabelle lo distinguono con una trama a righe. I dati osservati sono
+            le voci modificate riportano la dicitura «Ipotesi». I dati osservati sono
             stanziamenti di competenza pubblicati dalla Legge di Bilancio (primo anno), non pagamenti.
           </p>
         </div>
@@ -174,8 +159,9 @@ export default async function LeggeDiBilancioPage({
         <div className="notice">
           <strong>Dimensioni e variazioni</strong>
           <p>
-            Riquadri proporzionali agli stanziamenti per missione, sommati su tutte le amministrazioni.
-            Sotto il nome: variazione rispetto all’anno precedente.
+            L’area di ogni tessera rappresenta lo stanziamento pubblicato per la missione, sommato
+            su tutte le amministrazioni. La percentuale sotto il mosaico indica la quota sul totale. Quando modifichi
+            una voce, l’asterisco distingue l’importo ipotetico. La quota si aggiorna sul totale simulato.
           </p>
         </div>
       ) : null}

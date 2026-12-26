@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import {
   ACCESS_LABELS,
@@ -12,11 +12,12 @@ import {
 } from "@/lib/documenti-declassificati";
 import styles from "./documenti.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/documenti",
   title: "Documenti declassificati",
   description:
     "Schede curate di atti e fondi ufficiali italiani declassificati o desecretati: metadati, punti chiave e link alle fonti (Senato, Camera, ACS).",
-};
+});
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -132,7 +133,7 @@ export default async function DocumentiPage({ searchParams }: { searchParams: Se
               ))}
             </select>
           </label>
-          <button type="submit" className="button">
+          <button type="submit" className="btn btn-primary">
             Filtra
           </button>
         </form>

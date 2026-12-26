@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { compactEuro, exactEuro, longDate, percent } from "@/lib/format";
 import {
@@ -11,11 +11,12 @@ import styles from "./legislature.module.css";
 export const revalidate = 21_600;
 export const maxDuration = 60;
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/stato/legislature",
   title: "Spesa dello Stato per legislatura",
   description:
     "Confronto descrittivo tra l'anno pre-elettorale e la media degli altri anni di ogni legislatura, sulla spesa OpenBDAP RGS.",
-};
+});
 
 function LegislaturePanel({ cycle }: { cycle: LegislatureSpendingCycle }) {
   const { legislature, years, preElectionYear, otherYearsAverage, differenceFromAverage } = cycle;

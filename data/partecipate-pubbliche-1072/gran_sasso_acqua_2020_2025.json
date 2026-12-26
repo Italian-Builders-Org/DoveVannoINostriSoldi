@@ -1,0 +1,195 @@
+{
+ "cf": "00083520668",
+ "denominazione": "Gran Sasso Acqua S.p.A.",
+ "sintesi": "In perdita dal 2019 al 2022, in utile dal 2023. Capitale sociale fermo a 20.122.425 euro e nessun versamento dei soci a copertura delle perdite in tutti e sei i bilanci: le perdite sono state assorbite dal patrimonio.",
+ "contenzioso": {
+  "controparte": "Enel Green Power S.p.A.",
+  "importo_richiesto_eur": 1175210.18,
+  "interessi_richiesti_eur": 11807.09,
+  "accantonamento_eur": 0,
+  "nota": "La società ritiene improbabile la soccombenza e non ha accantonato nulla.",
+  "pagina_pdf": 104,
+  "esercizio": 2025
+ },
+ "contributi_pubblici_incassati_2025": {
+  "nota": "Finanziamenti pubblici per investimenti, criterio di cassa. Non sono ripiani di perdite.",
+  "pagina_pdf": 112,
+  "voci_eur": {
+   "PNRR M2C4 I4.2 riduzione perdite di rete": 7746814.99,
+   "Master Plan collettore Tornimparte": 780606.09,
+   "PNRR M2C4 I4.4 fognatura e depurazione": 756000,
+   "Ricostruzione sottoservizi L'Aquila": 3585141.08,
+   "Depuratore L'Aquila, Lucoli, Scoppito e Tornimparte": 296538.55
+  }
+ },
+ "esercizi": [
+  {
+   "esercizio": 2020,
+   "voci": {
+    "valore_produzione_eur": {
+     "valore": 17097640,
+     "pagina_pdf": 95
+    },
+    "risultato_eur": {
+     "valore": -1297528,
+     "pagina_pdf": 96
+    },
+    "patrimonio_netto_eur": {
+     "valore": 82975851,
+     "pagina_pdf": 92
+    },
+    "debiti_totali_eur": {
+     "valore": 19753006,
+     "pagina_pdf": 94
+    },
+    "garanzie_eur": {
+     "valore": 1033788,
+     "pagina_pdf": 119
+    }
+   },
+   "url": "https://www.pa33.it/GSACQUA/SchedeGeneriche/Detail/39008/217/466/SchedeGeneriche",
+   "file": "Gran_Sasso_Acqua_S.p.A._Bilancio_2020_APPROVATO_ASSEMBLEA_COPIA_CONFORME.pdf",
+   "sha256": "7a34e7ba8181e71bf9082d310bc7573de3af62eb4ef569834c3c69438bbada44"
+  },
+  {
+   "esercizio": 2021,
+   "voci": {
+    "valore_produzione_eur": {
+     "valore": 17565392,
+     "pagina_pdf": 101
+    },
+    "risultato_eur": {
+     "valore": -3893277,
+     "pagina_pdf": 102
+    },
+    "patrimonio_netto_eur": {
+     "valore": 79079991,
+     "pagina_pdf": 98
+    },
+    "debiti_totali_eur": {
+     "valore": 18898583,
+     "pagina_pdf": 100
+    },
+    "garanzie_eur": {
+     "valore": 1033788,
+     "pagina_pdf": 126
+    }
+   },
+   "url": "https://www.pa33.it/GSACQUA/SchedeGeneriche/Detail/40227/217/466/SchedeGeneriche",
+   "file": "Gran_Sasso_Acqua_S.p.A._Bilancio_2021_approvato_Assemblea.pdf",
+   "sha256": "db8d8b28b1183e588b1ec4f3b409d0e6350b51f5bed73083ca6bdd738fd95d1c"
+  },
+  {
+   "esercizio": 2022,
+   "voci": {
+    "valore_produzione_eur": {
+     "valore": 19625391,
+     "pagina_pdf": 98
+    },
+    "risultato_eur": {
+     "valore": -1049168,
+     "pagina_pdf": 99
+    },
+    "patrimonio_netto_eur": {
+     "valore": 78203690,
+     "pagina_pdf": 95
+    },
+    "debiti_totali_eur": {
+     "valore": 16977596,
+     "pagina_pdf": 97
+    },
+    "garanzie_eur": {
+     "valore": 1033788,
+     "pagina_pdf": 133
+    }
+   },
+   "url": "https://www.pa33.it/GSACQUA/SchedeGeneriche/Detail/44195/217/466/SchedeGeneriche",
+   "file": "Gran_Sasso_Acqua_S.p.A._Bilancio_2022_approvato_Assemblea.pdf",
+   "sha256": "c32ecf0ce74a010a972301bdfe9c3113ffbbca44b23ea010f7aa0cbb1a702dcd"
+  },
+  {
+   "esercizio": 2023,
+   "voci": {
+    "valore_produzione_eur": {
+     "valore": 21846702,
+     "pagina_pdf": 91
+    },
+    "risultato_eur": {
+     "valore": 317361,
+     "pagina_pdf": 92
+    },
+    "patrimonio_netto_eur": {
+     "valore": 78453799,
+     "pagina_pdf": 88
+    },
+    "debiti_totali_eur": {
+     "valore": 16352750,
+     "pagina_pdf": 90
+    },
+    "garanzie_eur": {
+     "valore": 1033788,
+     "pagina_pdf": 116
+    }
+   },
+   "url": "https://www.pa33.it/GSACQUA/SchedeGeneriche/Detail/50533/217/466/SchedeGeneriche",
+   "file": "Gran_Sasso_Acqua_S.p.A._Bilancio_2023_APPROVATO_E_DEPOSITATO.pdf",
+   "sha256": "9c32d924bfb7983bba3522d9b4b0d967c85f36c424d4dbef8b6285ee6652c0f8"
+  },
+  {
+   "esercizio": 2024,
+   "voci": {
+    "valore_produzione_eur": {
+     "valore": 24120154,
+     "pagina_pdf": 85
+    },
+    "risultato_eur": {
+     "valore": 2981901,
+     "pagina_pdf": 86
+    },
+    "patrimonio_netto_eur": {
+     "valore": 81399022,
+     "pagina_pdf": 82
+    },
+    "debiti_totali_eur": {
+     "valore": 18759004,
+     "pagina_pdf": 84
+    },
+    "garanzie_eur": {
+     "valore": 608842,
+     "pagina_pdf": 109
+    }
+   },
+   "url": "https://www.pa33.it/GSACQUA/SchedeGeneriche/Detail/53023/217/466/SchedeGeneriche",
+   "file": "Gran_Sasso_Acqua_S.p.A._Bilancio_2024_per_Assemblea_approvato_e_depositato.pdf",
+   "sha256": "c02776fdedcc83c03ef4f632eead95eb3d27bcfd487f88b3f82412a82b16f99c"
+  },
+  {
+   "esercizio": 2025,
+   "voci": {
+    "valore_produzione_eur": {
+     "valore": 27503886,
+     "pagina_pdf": 87
+    },
+    "risultato_eur": {
+     "valore": 2136332,
+     "pagina_pdf": 88
+    },
+    "patrimonio_netto_eur": {
+     "valore": 83516086,
+     "pagina_pdf": 84
+    },
+    "debiti_totali_eur": {
+     "valore": 18110026,
+     "pagina_pdf": 86
+    },
+    "garanzie_eur": {
+     "valore": 608842,
+     "pagina_pdf": 111
+    }
+   },
+   "url": "https://www.pa33.it/GSACQUA/SchedeGeneriche/Detail/58535/217/466/SchedeGeneriche",
+   "file": "GRAN_SASSO_ACQUA_S.p.A._Bilancio_2025_approvato_Assemblea_e_depositato.pdf",
+   "sha256": "29549ebf96f991e730f5f3fa68b71c674d9ec07e5626fe83fb95ab3ff658f378"
+  }
+ ]
+}

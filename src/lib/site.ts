@@ -16,8 +16,27 @@ export const MOBILITA_MAP_EXPLORER_PATH = "/mappe/mobilita/explorer/index.html";
 export const PUBLIC_MCP_ENDPOINT = `${PUBLIC_SITE_URL}/api/mcp`;
 /** Public listing of the DVNS app in ChatGPT: the same MCP data, used from a ChatGPT conversation. */
 export const CHATGPT_PLUGIN_URL = "https://chatgpt.com/plugins/plugin_asdk_app_6aa2d3d35ef08191aa832313d4ca9c41";
-export const BUY_ME_A_COFFEE_URL = "https://www.buymeacoffee.com/dovevannoinostrisoldi";
+/** Listing of the DVNS plugin in the Claude plugin directory: the same MCP data, used from a Claude conversation. */
+export const CLAUDE_PLUGIN_URL = "https://claude.ai/customize/plugins/id/9431ee76-77a6-467c-a300-92131065930d%40anthropic-plugin-directory";
+/** DVNS newsletter on Substack: new analyses by email and the project's community. */
+export const NEWSLETTER_URL = "https://dovevannoinostrisoldi.substack.com/";
 export const GOOGLE_ANALYTICS_MEASUREMENT_ID = "G-6NKJM5HWR4";
+
+/** Direct contacts shown in the footer. The WhatsApp chat opens with a prefilled first line. */
+export const SUPPORT_EMAIL = "gagliardidomenico46@gmail.com";
+const CONTACT_WHATSAPP = "393793016047";
+export const CONTACT_LINKS = [
+  {
+    id: "email",
+    label: "Scrivici una email",
+    href: `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Contatto dal sito DoveVannoINostriSoldi")}`,
+  },
+  {
+    id: "whatsapp",
+    label: "Scrivici su WhatsApp",
+    href: `https://wa.me/${CONTACT_WHATSAPP}?text=${encodeURIComponent("Ciao, ti scrivo tramite il sito DoveVannoINostriSoldi.")}`,
+  },
+] as const;
 
 export const SOCIAL_LINKS = [
   { id: "instagram", label: "Instagram", href: "https://www.instagram.com/dovevannoinostrisoldi/" },

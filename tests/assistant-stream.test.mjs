@@ -65,15 +65,41 @@ test('browser protocol exposes partial text before accepting the final answer',a
 });
 
 test('browser protocol rejects interrupted or forged stream events',async()=>{
-  for(const events of [[{type:'delta',text:'Incomplete'}],[{type:'done',response:{...answer,evidence:[{dataset:'x',title:'x',sources:[{name:'x',url:'javascript:alert(1)'}]}]}}],[{type:'done',response:answer},{type:'delta',text:'Late'}]]) {
+  for(const events of [[{type:'delta',text:'Incomplete'}],[{type:'done',response:{...answer,evidence:[{dataset:'x',title:'x',sources:[{name:'x',url:'javascript:alert(1)'}]}]}}],[{type:'done',response:answer},{type:'delta',text:'Late'}],[{type:'done',response:answer},{type:'reset'}]]) {
     await assert.rejects(readChatStream(response(events.map(appFrame).join('')),signal(),()=>{}));
   }
+});
+
+test('browser protocol clears the partial text on reset and rebuilds it cumulatively',async()=>{
+  const updates=[];
+  const value=await readChatStream(response(appFrame({type:'delta',text:'Vecchio '})+appFrame({type:'delta',text:'testo'})+appFrame({type:'reset'})+appFrame({type:'delta',text:'Nuova '})+appFrame({type:'delta',text:'risposta'})+appFrame({type:'done',response:answer})),signal(),text=>updates.push(text));
+  assert.deepEqual(updates,['Vecchio ','Vecchio testo','','Nuova ','Nuova risposta']);
+  assert.deepEqual(value,answer);
+});
+
+test('browser protocol delivers the partial text and then the failure without discarding the text',async()=>{
+  const updates=[];
+  const failure={ok:false,kind:'ai_error',code:'interrupted',message:'La risposta si è interrotta.'};
+  const value=await readChatStream(response(appFrame({type:'delta',text:'Metà '})+appFrame({type:'delta',text:'risposta'})+appFrame({type:'error',response:failure})),signal(),text=>updates.push(text));
+  assert.deepEqual(updates,['Metà ','Metà risposta']);
+  assert.deepEqual(value,failure);
+});
+
+test('client reads the optional refund and retry fields of a failure defensively',async()=>{
+  const {failureQuotaRefunded,failureRetryAfterMs}=await import('../src/components/assistant-error.ts');
+  const failure=extra=>({ok:false,kind:'ai_error',code:'timeout',message:'gomma',...extra});
+  assert.equal(failureQuotaRefunded(failure({quotaRefunded:true})),true);
+  assert.equal(failureQuotaRefunded(failure({})),false);
+  assert.equal(failureRetryAfterMs(failure({code:'free_busy',retryAfterMs:1500}),null),1500);
+  assert.equal(failureRetryAfterMs(failure({code:'free_busy'}),'2'),2000);
+  assert.equal(failureRetryAfterMs(failure({code:'free_busy'}),null),null,'no structured field and no header means no auto-retry');
+  assert.equal(failureRetryAfterMs(failure({code:'free_busy',retryAfterMs:99_999}),null),null,'an out-of-contract delay is ignored');
 });
 
 test('Regolo streams Unicode content, hides reasoning and credentials, and requires terminal completion',async()=>{
  const regolo={...connection,provider:'regolo',model:'glm5.2'},chunks=[];
  const body=frame({choices:[{delta:{reasoning_content:'private reasoning'},finish_reason:null}]})+frame(router('Il totale è 1.234 €. '+connection.apiKey.slice(0,10)))+frame(router(connection.apiKey.slice(10)))+frame(stop())+frame('[DONE]');
- const result=await completeProviderText(regolo,'System',[{role:'user',content:'Totale?'}],{signal:signal(),onDelta:text=>chunks.push(text),fetcher:async(url,init)=>{
+  const result=await completeProviderText(regolo,'System',[{role:'user',content:'Totale?'}],{signal:signal(),reasoningEffort:'none',onDelta:text=>chunks.push(text),fetcher:async(url,init)=>{
   assert.equal(url,'https://api.regolo.ai/v1/chat/completions');const payload=JSON.parse(init.body);assert.equal(payload.stream,true);assert.equal(payload.reasoning_effort,'none');assert.equal(payload.provider,undefined);return response(body,1);
  }});
  assert.equal(result,'Il totale è 1.234 €. [chiave rimossa]');assert.equal(chunks.join(''),result);assert.ok(!chunks.join('').includes('private reasoning'));

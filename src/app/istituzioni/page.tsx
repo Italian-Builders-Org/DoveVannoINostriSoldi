@@ -1,17 +1,19 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import { publicPageMetadata } from "@/lib/page-metadata";
+import { DossierLink } from "@/components/dossier-link";
 import { PUBLIC_POLITICI_URL } from "@/lib/site";
 import styles from "./istituzioni.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/istituzioni",
   title: "Istituzioni pubbliche",
   description:
     "Percorsi separati per Parlamento, documenti declassificati, mappa della politica, Palazzo Chigi, governi, Ministeri e Regioni, con periodo, perimetro e fonte visibili.",
-};
+});
 
 const dossiers = [
   {
     href: "/parlamento",
+    icon: "hemicycle",
     title: "Parlamento",
     period: "Camera: dati 2025 · documenti 2024 per Camera e Senato",
     description:
@@ -19,6 +21,7 @@ const dossiers = [
   },
   {
     href: "/documenti",
+    icon: "file",
     title: "Documenti declassificati",
     period: "Pilota curato · Senato, Camera, ACS",
     description:
@@ -26,6 +29,7 @@ const dossiers = [
   },
   {
     href: PUBLIC_POLITICI_URL,
+    icon: "map",
     title: "Mappa della politica",
     period: "XIX legislatura · open data ufficiali",
     description:
@@ -33,6 +37,7 @@ const dossiers = [
   },
   {
     href: "/palazzo-chigi",
+    icon: "institutions",
     title: "Palazzo Chigi",
     period: "Rendiconto PCM 2024",
     description:
@@ -40,6 +45,7 @@ const dossiers = [
   },
   {
     href: "/governi",
+    icon: "chart-column",
     title: "Pagella dei governi",
     period: "Indicatori dal 1995 · storia dei governi precedenti",
     description:
@@ -47,13 +53,15 @@ const dossiers = [
   },
   {
     href: "/programmi",
-    title: "Programmi elettorali 2027",
-    period: "In arrivo · campagne 2027",
+    icon: "list",
+    title: "Programmi elettorali 2027 · In arrivo",
+    period: "Campagne elettorali 2027",
     description:
       "Promesse di campagna confrontate con i numeri ufficiali: catalogo dei programmi, claim strutturati e verifica fail-closed sulle fonti del portale.",
   },
   {
     href: "/ministeri",
+    icon: "building",
     title: "Ministeri",
     period: "Rendiconto dello Stato 2025",
     description:
@@ -61,6 +69,7 @@ const dossiers = [
   },
   {
     href: "/regioni",
+    icon: "locate",
     title: "Regioni",
     period: "Consuntivi Istat 2024",
     description:
@@ -82,14 +91,7 @@ export default function InstitutionsPage() {
         <h2 id="percorsi-istituzionali" className="sr-only">Esplora le istituzioni</h2>
         <div className={styles.grid}>
           {dossiers.map((dossier) => (
-            <article className={styles.card} key={dossier.href}>
-              <span>{dossier.period}</span>
-              <h3>{dossier.title}</h3>
-              <p>{dossier.description}</p>
-              <Link href={dossier.href} data-institution-link>
-                Apri {dossier.title} <span aria-hidden="true">→</span>
-              </Link>
-            </article>
+            <DossierLink key={dossier.href} dossier={dossier} section="institutions" />
           ))}
         </div>
       </section>

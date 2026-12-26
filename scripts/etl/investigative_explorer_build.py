@@ -23,12 +23,17 @@ import gzip
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
 OUTPUT = Path("src/data/generated/investigative-explorer-incarichi.json")
+DERIVED_SCRIPT = Path("scripts/etl/investigative_explorer_derived.mjs")
+RELATIONS_OUTPUT = Path("src/data/generated/investigative-explorer-incarichi.relations.json")
+SEARCH_INDEX_OUTPUT = Path("src/data/generated/investigative-explorer-incarichi.search-index.json")
+RUNTIME_META_OUTPUT = Path("src/data/generated/investigative-explorer-incarichi.runtime.meta.json")
 DEFAULT_INPUT = Path(
     "data/relations/persona_incarico_ente__incarichi_nominativi_shard.csv"
 )
@@ -424,35 +429,74 @@ def validate_artifact(snapshot: object) -> dict:
     relations = root.get("relations")
     if not isinstance(relations, list) or not relations:
         raise ContractError("artifact.relations: lista non vuota attesa")
-    seen_ids: set[str] = set()
     seen_edge_ids: set[str] = set()
+    seen_edge_ids_add = seen_edge_ids.add
     seen_edges: set[tuple] = set()
+    seen_edges_add = seen_edges.add
     flagged = 0
     for index, rel in enumerate(relations, start=1):
-        for field in REQUIRED:
-            if not (isinstance(rel.get(field), str) and rel[field].strip()):
-                raise ContractError(f"relazione {index}: {field} mancante")
-        rid = rel["source_record_id"]
-        if not rid:
-            raise ContractError(f"relazione {index}: source_record_id vuoto")
-        seen_ids.add(rid)
-        eid = rel.get("id")
-        if not isinstance(eid, str) or not eid:
-            raise ContractError(f"relazione {index}: id mancante")
-        if eid in seen_edge_ids:
+        rel_get = rel.get
+        f_rt = rel_get("relation_type")
+        f_st = rel_get("subject_type")
+        f_sk = rel_get("subject_key")
+        f_ot = rel_get("object_type")
+        f_ok = rel_get("object_key")
+        f_sd = rel_get("source_dataset")
+        f_sr = rel_get("source_record_id")
+        f_ad = rel_get("acquisition_date")
+        f_cn = rel_get("confidence_note")
+        if (
+            type(f_rt) is not str or not f_rt.strip()
+            or type(f_st) is not str or not f_st.strip()
+            or type(f_sk) is not str or not f_sk.strip()
+            or type(f_ot) is not str or not f_ot.strip()
+            or type(f_ok) is not str or not f_ok.strip()
+            or type(f_sd) is not str or not f_sd.strip()
+            or type(f_sr) is not str or not f_sr.strip()
+            or type(f_ad) is not str or not f_ad.strip()
+            or type(f_cn) is not str or not f_cn.strip()
+        ):
+            for field in REQUIRED:
+                if not (isinstance(rel_get(field), str) and rel[field].strip()):
+                    raise ContractError(f"relazione {index}: {field} mancante")
+        eid = rel_get("id")
+        if type(eid) is not str or not eid:
+            if not isinstance(eid, str) or not eid:
+                raise ContractError(f"relazione {index}: id mancante")
+        prev_eids = len(seen_edge_ids)
+        seen_edge_ids_add(eid)
+        if len(seen_edge_ids) == prev_eids:
             raise ContractError(f"relazione {index}: id duplicato")
-        seen_edge_ids.add(eid)
-        if rel.get("amount") is not None and not isinstance(rel["amount"], (int, float)):
-            raise ContractError(f"relazione {index}: amount non numerico")
-        flag = rel.get("suspect_duplicate")
+        amt = rel_get("amount")
+        if amt is not None and type(amt) is not float and type(amt) is not int:
+            if not isinstance(amt, (int, float)):
+                raise ContractError(f"relazione {index}: amount non numerico")
+        flag = rel_get("suspect_duplicate")
         if flag is True:
             flagged += 1
-        elif flag not in (None, False):
+        elif flag is not None and flag is not False:
             raise ContractError(f"relazione {index}: suspect_duplicate non booleano")
-        edge_key = tuple(rel.get(field) for field in EDGE_FIELDS)
-        if edge_key in seen_edges:
+        edge_key = (
+            f_rt,
+            f_st,
+            f_sk,
+            f_ot,
+            f_ok,
+            f_sd,
+            f_sr,
+            rel_get("period"),
+            f_ad,
+            f_cn,
+            rel_get("role"),
+            amt,
+            rel_get("ipa"),
+            rel_get("source_url"),
+            rel_get("note_source"),
+        )
+        prev_edges = len(seen_edges)
+        seen_edges_add(edge_key)
+        if len(seen_edges) == prev_edges:
             raise ContractError(f"relazione {index}: arco duplicato (merge non consentito)")
-        seen_edges.add(edge_key)
     if flagged != suspects:
         raise ContractError("artifact.suspectDuplicates non riconciliato con gli archi")
     return root
@@ -526,6 +570,59 @@ def write_gzip(snapshot: dict, output: Path) -> None:
     output.write_bytes(gzip.compress(payload.encode("utf-8"), mtime=0))
 
 
+def build_runtime_derivatives(input_path: Path) -> None:
+    """Precompute compact relations + search index for the esplora API route."""
+    if not DERIVED_SCRIPT.is_file():
+        raise ContractError(f"script derivati assente: {DERIVED_SCRIPT}")
+    command = [
+        "node",
+        "--experimental-strip-types",
+        str(DERIVED_SCRIPT),
+        "--input",
+        str(input_path),
+        "--relations",
+        str(RELATIONS_OUTPUT),
+        "--index",
+        str(SEARCH_INDEX_OUTPUT),
+        "--meta",
+        str(RUNTIME_META_OUTPUT),
+    ]
+    completed = subprocess.run(command, check=False, capture_output=True, text=True)
+    if completed.returncode != 0:
+        raise ContractError(
+            "derivati explorer falliti: "
+            + (completed.stderr.strip() or completed.stdout.strip() or f"exit {completed.returncode}")
+        )
+
+
+def check_runtime_derivatives(input_path: Path) -> None:
+    if not DERIVED_SCRIPT.is_file():
+        raise ContractError(f"script derivati assente: {DERIVED_SCRIPT}")
+    for path in (RELATIONS_OUTPUT, SEARCH_INDEX_OUTPUT, RUNTIME_META_OUTPUT):
+        if not path.is_file():
+            raise ContractError(f"artifact runtime mancante: {path}")
+    command = [
+        "node",
+        "--experimental-strip-types",
+        str(DERIVED_SCRIPT),
+        "--check",
+        "--input",
+        str(input_path),
+        "--relations",
+        str(RELATIONS_OUTPUT),
+        "--index",
+        str(SEARCH_INDEX_OUTPUT),
+        "--meta",
+        str(RUNTIME_META_OUTPUT),
+    ]
+    completed = subprocess.run(command, check=False, capture_output=True, text=True)
+    if completed.returncode != 0:
+        raise ContractError(
+            "controllo derivati explorer fallito: "
+            + (completed.stderr.strip() or completed.stdout.strip() or f"exit {completed.returncode}")
+        )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="Valida l'artifact senza rigenerare")
@@ -542,6 +639,7 @@ def main() -> int:
     if args.check:
         data = json.loads(args.output.read_text(encoding="utf-8"))
         validate_artifact(data)
+        check_runtime_derivatives(args.output)
         print(f"Investigative Explorer artifact valido: {args.output} ({data['relationCount']} archi)")
         return 0
 
@@ -558,6 +656,7 @@ def main() -> int:
     write_meta(meta, meta_path)
     gz_path = args.output.with_suffix(".json.gz")
     write_gzip(snapshot, gz_path)
+    build_runtime_derivatives(args.output)
     print(
         json.dumps(
             {

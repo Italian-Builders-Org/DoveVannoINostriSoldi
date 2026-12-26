@@ -1,6 +1,7 @@
 import "server-only";
 
-import rawSnapshot from "@/data/generated/istat-enterprise-turnover-2024.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import {
   validateIstatTurnoverSnapshot,
   type IstatMacroSector,
@@ -10,7 +11,9 @@ import {
   type IstatTurnoverSnapshot,
 } from "@/lib/istat-turnover-contract";
 
-export const istatTurnoverSnapshot: IstatTurnoverSnapshot = validateIstatTurnoverSnapshot(rawSnapshot);
+export const istatTurnoverSnapshot: IstatTurnoverSnapshot = validateIstatTurnoverSnapshot(
+  readJsonSnapshot(join(process.cwd(), "src/data/generated/istat-enterprise-turnover-2024.json"), 2 * 1024 * 1024),
+);
 
 
 export type IstatMetricDefinition = Readonly<{

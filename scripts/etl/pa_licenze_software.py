@@ -16,6 +16,13 @@ added together:
    payments; Consip orders reappear here as derived CIGs.
 3. SIOPE, cash payments of local health authorities under the SSN code 5205
    "Licenze software", the only SIOPE source with a licence code.
+4. Consip, orders under the Public Cloud framework agreements (IaaS, PaaS and
+   SaaS subscriptions), per year, service and provider named in the lot
+   (issue #1012). Cloud Enabling and application services are consulting and
+   stay out.
+5. ANAC, 2025 CIGs that name an AI product (OpenAI, Copilot, Gemini, Claude,
+   DeepL). Every candidate is reviewed in a classification file; only awarded
+   AI-only contracts are summed, with the award amount when ANAC publishes one.
 
 The full payload is not versioned: it is imported into dvns_snapshots and the
 site checks it against the committed receipt, as for /manovra.
@@ -32,6 +39,8 @@ import json
 import re
 import sys
 import urllib.request
+import zipfile
+import html as htmlmod
 from collections import defaultdict
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -45,6 +54,8 @@ DEFAULT_RECEIPT = ROOT / "src/data/generated/pa-licenze-software.receipt.json"
 CPV_DIR = ROOT / "src/data/generated/anac-procurement-cpv"
 AWARDS_DIR = ROOT / "src/data/generated/anac-entity-procurement-page"
 SIOPE_FILE = ROOT / "src/data/generated/siope-nonmunicipal-detail.json"
+DEFAULT_CIG_DIR = ROOT / ".cache/anac/cig"
+DEFAULT_AWARDS = ROOT / ".cache/anac/aggiudicazioni_csv.zip"
 USER_AGENT = "Mozilla/5.0 (compatible; dvns-etl/1.0)"
 TOP = 10
 
@@ -198,6 +209,316 @@ def consip_mepa(spec: dict[str, Any], cache: Path) -> list[dict[str, Any]]:
             "byAdministrationType": types,
         })
     return years
+
+
+# ── Consip Public Cloud ──────────────────────────────────────────────────────
+
+def cloud_service(agreement: str, spec: dict[str, Any]) -> str | None:
+    """Service of a Public Cloud agreement; None outside the perimeter, error if unknown."""
+    name = re.sub(r"\s+", " ", agreement.strip().upper())
+    cloud = spec["consip"]["cloud"]
+    if not name.startswith(cloud["prefix"]):
+        return None
+    matches = [service["id"] for service in cloud["services"] if name.startswith(service["prefix"])]
+    if len(matches) != 1:
+        raise LicenceError(f"accordo quadro cloud non classificato: {agreement!r}")
+    return matches[0]
+
+
+def cloud_vendor(agreement: str, lot: str, spec: dict[str, Any]) -> str | None:
+    """Provider named in the lot (or in the agreement); None when Consip does not name one."""
+    text = re.sub(r"\s+", " ", f"{agreement} {lot}".upper())
+    names = {rule["vendor"] for rule in spec["consip"]["cloud"]["vendors"] if re.search(rule["pattern"], text)}
+    if len(names) > 1:
+        raise LicenceError(f"lotto cloud con più fornitori: {lot!r}")
+    return names.pop() if names else None
+
+
+def consip_cloud(spec: dict[str, Any], cache: Path) -> list[dict[str, Any]]:
+    years = []
+    order = {service["id"]: index for index, service in enumerate(spec["consip"]["cloud"]["services"])}
+    for year in spec["consip"]["years"]:
+        rows = read_asset(spec, f"accordi-quadro-{year}", cache)
+        by_service: dict[str, dict[str, int]] = {}
+        by_vendor: dict[str | None, dict[str, int]] = {}
+        for row in rows:
+            if row["#Anno_Riferimento"] != str(year):
+                raise LicenceError(f"Consip accordi quadro {year}: riga di un altro anno")
+            service = cloud_service(row["Accordo_Quadro"], spec)
+            if service is None:
+                continue
+            amount, orders = cents(row["Valore_economico_ordini"]), count(row["N_Ordini"])
+            add(by_service, service, amount, orders)
+            vendor = cloud_vendor(row["Accordo_Quadro"], row["Lotto"], spec)
+            entry = by_vendor.setdefault(vendor, {"cents": 0, "orders": 0})
+            entry["cents"] += amount
+            entry["orders"] += orders
+        years.append({
+            "year": year,
+            "cents": sum(entry["cents"] for entry in by_service.values()),
+            "orders": sum(entry["orders"] for entry in by_service.values()),
+            "byService": [
+                {"service": key, "cents": value["cents"], "orders": value["orders"]}
+                for key, value in sorted(by_service.items(), key=lambda item: (-item[1]["cents"], order[item[0]]))
+            ],
+            # The unnamed bucket sorts by amount like the others: hiding it would overstate the named share.
+            "byVendor": [
+                {"vendor": key, "cents": value["cents"], "orders": value["orders"]}
+                for key, value in sorted(by_vendor.items(), key=lambda item: (-item[1]["cents"], item[0] or ""))
+            ],
+        })
+    return years
+
+
+# ── ANAC, prodotti di intelligenza artificiale ───────────────────────────────
+
+CIG_RE = re.compile(r"^[0-9A-Z]{10}$")
+CANCELLED = re.compile(r"ANNULL|REVOC|DESERT|NON AGGIUDICAT")
+IA_COUNTED_CLASS = "ia"
+
+
+def clean_text(value: str) -> str:
+    return re.sub(r"\s+", " ", htmlmod.unescape(value or "")).strip()
+
+
+def ia_products(row: dict[str, str], spec: dict[str, Any]) -> list[str]:
+    """Products named in the lot or in the tender object, each field read on its own."""
+    fields = [clean_text(row["oggetto_lotto"]).upper(), clean_text(row["oggetto_gara"]).upper()]
+    return [
+        product["id"] for product in spec["ia"]["products"]
+        if any(re.search(product["pattern"], field) for field in fields)
+    ]
+
+
+def ia_candidates(rows: Iterable[dict[str, str]], spec: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """One record per CIG. ANAC repeats a CIG once per CPV code: the repeats must agree."""
+    found: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        products = ia_products(row, spec)
+        if not products:
+            continue
+        cig = row["cig"].strip()
+        if not CIG_RE.match(cig):
+            raise LicenceError(f"ANAC: CIG non valido {cig!r}")
+        record = {
+            "cig": cig,
+            "products": products,
+            "lot": clean_text(row["oggetto_lotto"]),
+            "tender": clean_text(row["oggetto_gara"]),
+            "base": row["importo_lotto"].strip(),
+            "buyerCf": row["cf_amministrazione_appaltante"].strip(),
+            "buyer": clean_text(row["denominazione_amministrazione_appaltante"]),
+            "delegating": row.get("CF_SA_DELEGANTE", "").strip() if row.get("FLAG_DELEGA", "").strip() == "1" else "",
+            "published": row["data_pubblicazione"].strip()[:10],
+            "procedure": clean_text(row["tipo_scelta_contraente"]),
+            "outcome": row.get("ESITO", "").strip().upper(),
+            "cancelled": bool(row.get("DATA_CANCELLAZIONE", "").strip()) or row.get("stato", "").strip().upper() != "ATTIVO",
+        }
+        previous = found.get(cig)
+        if previous is not None:
+            if previous != record:
+                raise LicenceError(f"ANAC: CIG {cig} ripetuto con dati diversi")
+            continue
+        found[cig] = record
+    return found
+
+
+def euro_cents(value: str) -> int | None:
+    text = (value or "").strip()
+    if not text:
+        return None
+    try:
+        amount = Decimal(text)
+    except InvalidOperation as error:
+        raise LicenceError(f"ANAC: importo non numerico {value!r}") from error
+    return int((amount * 100).to_integral_value())
+
+
+def buyer_group(code: str | None, spec: dict[str, Any]) -> str:
+    if code is None:
+        return spec["ia"]["unlistedBuyer"]["id"]
+    for group in spec["ia"]["buyerGroups"]:
+        if code in group["codes"]:
+            return group["id"]
+    raise LicenceError(f"IPA: categoria {code!r} senza gruppo")
+
+
+def ia_status(record: dict[str, Any], awards: dict[str, list[str]]) -> tuple[str, int | None, str | None]:
+    """Status, amount in cents and amount kind of a CIG; only 'conteggiato' is summed."""
+    if record["cancelled"] or CANCELLED.search(record["outcome"]):
+        return "annullato", None, None
+    if record["outcome"] != "AGGIUDICATA":
+        return "senza-esito", None, None
+    awarded = sorted({value for value in (euro_cents(raw) for raw in awards.get(record["cig"], [])) if value})
+    if len(awarded) > 1:
+        return "importi-diversi", None, None
+    if awarded:
+        return "conteggiato", awarded[0], "aggiudicato"
+    base = euro_cents(record["base"])
+    if not base or base <= 0:
+        return "senza-importo", None, None
+    return "conteggiato", base, "base"
+
+
+def ia_section(
+    candidates: dict[str, dict[str, Any]],
+    classification: dict[str, Any],
+    awards: dict[str, list[str]],
+    buyers: dict[str, str],
+    spec: dict[str, Any],
+) -> dict[str, Any]:
+    decisions = classification["decisions"]
+    missing = sorted(set(candidates) - set(decisions))
+    if missing:
+        raise LicenceError(f"IA: CIG non classificati {missing[:5]} (totale {len(missing)})")
+    stale = sorted(set(decisions) - set(candidates))
+    if stale:
+        raise LicenceError(f"IA: classificazione per CIG non più presenti {stale[:5]}")
+    for cig, decision in decisions.items():
+        if decision.get("class") not in classification["classes"]:
+            raise LicenceError(f"IA: classe sconosciuta per {cig}")
+        if decision["class"] != IA_COUNTED_CLASS and not str(decision.get("reason", "")).strip():
+            raise LicenceError(f"IA: manca il motivo per {cig}")
+
+    multi = spec["ia"]["multiProduct"]["id"]
+    by_class: dict[str, int] = defaultdict(int)
+    not_counted: dict[str, int] = defaultdict(int)
+    by_product: dict[str, dict[str, int]] = {}
+    by_group: dict[str, dict[str, int]] = {}
+    contracts: list[dict[str, Any]] = []
+    frameworks: list[dict[str, Any]] = []
+    for cig, record in sorted(candidates.items()):
+        kind = decisions[cig]["class"]
+        by_class[kind] += 1
+        product = record["products"][0] if len(record["products"]) == 1 else multi
+        buyer_cf = record["delegating"] if record["delegating"] in buyers else record["buyerCf"]
+        group = buyer_group(buyers.get(buyer_cf), spec)
+        if kind == "accordo-quadro":
+            frameworks.append({
+                "cig": cig, "buyer": record["buyer"], "object": record["lot"] or record["tender"],
+                "cents": euro_cents(record["base"]), "procedure": record["procedure"],
+                "published": record["published"], "note": decisions[cig]["reason"],
+            })
+            continue
+        if kind != IA_COUNTED_CLASS:
+            continue
+        status, amount, amount_kind = ia_status(record, awards)
+        if status != "conteggiato":
+            not_counted[status] += 1
+            continue
+        add(by_product, product, amount, 1)
+        add(by_group, group, amount, 1)
+        contracts.append({
+            "cig": cig, "buyer": record["buyer"], "group": group, "product": product,
+            "object": record["lot"] or record["tender"], "cents": amount, "amountKind": amount_kind,
+            "procedure": record["procedure"], "published": record["published"],
+        })
+    contracts.sort(key=lambda item: (-item["cents"], item["cig"]))
+    class_order = list(classification["classes"])
+    return {
+        "candidates": len(candidates),
+        "byClass": [{"class": key, "cigs": by_class[key]} for key in class_order if by_class[key]],
+        "counted": {
+            "cents": sum(item["cents"] for item in contracts),
+            "cigs": len(contracts),
+            "buyers": len({(item["buyer"], item["group"]) for item in contracts}),
+            "awardedCigs": sum(1 for item in contracts if item["amountKind"] == "aggiudicato"),
+            "baseCigs": sum(1 for item in contracts if item["amountKind"] == "base"),
+        },
+        "notCounted": [{"status": key, "cigs": value} for key, value in sorted(not_counted.items(), key=lambda item: (-item[1], item[0]))],
+        "byProduct": [{"product": e["product"], "cents": e["cents"], "cigs": e["orders"]} for e in ranked(by_product, "product")],
+        "byBuyerGroup": [{"group": e["group"], "cents": e["cents"], "cigs": e["orders"]} for e in ranked(by_group, "group")],
+        "contracts": contracts,
+        "frameworks": frameworks,
+    }
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def iter_zip_rows(path: Path) -> Iterable[dict[str, str]]:
+    with zipfile.ZipFile(path) as archive:
+        names = archive.namelist()
+        if len(names) != 1:
+            raise LicenceError(f"{path.name}: atteso un solo file nello ZIP")
+        with archive.open(names[0]) as handle:
+            yield from csv.DictReader(io.TextIOWrapper(handle, encoding="utf-8-sig", newline=""), delimiter=";")
+
+
+def pinned_cig_archives(spec: dict[str, Any], cig_dir: Path) -> list[dict[str, Any]]:
+    resources = [r for r in json.loads((ROOT / spec["ia"]["cigSpec"]).read_text(encoding="utf-8"))["resources"] if r["year"] == spec["ia"]["year"]]
+    if len(resources) != 12:
+        raise LicenceError(f"ANAC CIG: attesi 12 ZIP mensili, trovati {len(resources)}")
+    for resource in resources:
+        path = cig_dir / resource["fileName"]
+        if not path.is_file():
+            raise LicenceError(f"manca {path}: scaricalo da {resource['resourceUrl']}")
+        if sha256_file(path) != resource["archiveSha256"]:
+            raise LicenceError(f"ANAC CIG: SHA-256 diverso per {path.name}")
+    return resources
+
+
+def pinned_awards(spec: dict[str, Any], path: Path) -> dict[str, Any]:
+    resource = json.loads((ROOT / spec["ia"]["awardsSpec"]).read_text(encoding="utf-8"))["inputs"]["awards"]
+    if not path.is_file():
+        raise LicenceError(f"manca {path}: scaricalo da {resource['resourceUrl']}")
+    if sha256_file(path) != resource["archiveSha256"]:
+        raise LicenceError("ANAC aggiudicazioni: SHA-256 diverso dal source lock")
+    return resource
+
+
+def ipa_categories(spec: dict[str, Any], cache: Path) -> dict[str, str]:
+    """Tax code to IPA category. Every category of the official list must have a group."""
+    asset = spec["ia"]["ipaCategories"]
+    payload = (cache / asset["file"]).read_bytes()
+    if len(payload) != asset["bytes"] or sha256_bytes(payload) != asset["sha256"]:
+        raise LicenceError("IPA categorie: byte o SHA-256 diversi dal source lock")
+    official = {row["Codice_categoria"].strip() for row in csv.DictReader(io.StringIO(payload.decode("utf-8-sig"), newline=""))}
+    mapped = [code for group in spec["ia"]["buyerGroups"] for code in group["codes"]]
+    if len(mapped) != len(set(mapped)) or set(mapped) != official:
+        raise LicenceError("IPA categorie: i gruppi non coprono esattamente le categorie ufficiali")
+    ipa = spec["ipa"]
+    payload = (cache / ipa["file"]).read_bytes()
+    if len(payload) != ipa["bytes"] or sha256_bytes(payload) != ipa["sha256"]:
+        raise LicenceError("IPA: byte o SHA-256 diversi dal source lock")
+    result: dict[str, str] = {}
+    for row in csv.DictReader(io.StringIO(payload.decode("utf-8-sig"), newline="")):
+        tax_code, code = row["Codice_fiscale_ente"].strip(), row["Codice_Categoria"].strip()
+        if not tax_code:
+            continue
+        if code not in official:
+            raise LicenceError(f"IPA: categoria {code!r} assente dall'elenco ufficiale")
+        if result.setdefault(tax_code, code) != code:
+            raise LicenceError(f"IPA: codice fiscale {tax_code} con categorie diverse")
+    return result
+
+
+def anac_ia(spec: dict[str, Any], cache: Path, cig_dir: Path, awards_path: Path) -> dict[str, Any]:
+    resources = pinned_cig_archives(spec, cig_dir)
+    awards_resource = pinned_awards(spec, awards_path)
+    classification_path = ROOT / spec["ia"]["classification"]
+    classification = json.loads(classification_path.read_text(encoding="utf-8"))
+    rows = (row for resource in resources for row in iter_zip_rows(cig_dir / resource["fileName"]))
+    candidates = ia_candidates(rows, spec)
+    awards: dict[str, list[str]] = defaultdict(list)
+    for row in iter_zip_rows(awards_path):
+        if row["cig"] in candidates:
+            awards[row["cig"]].append(row["importo_aggiudicazione"])
+    section = ia_section(candidates, classification, awards, ipa_categories(spec, cache), spec)
+    section["cohort"] = spec["ia"]["cohort"]
+    section["artefacts"] = {
+        "cigArchives": [{"fileName": r["fileName"], "sha256": r["archiveSha256"]} for r in resources],
+        "awardsSha256": awards_resource["archiveSha256"],
+        "awardsLastModified": awards_resource["sourceLastModified"],
+        "classificationSha256": sha256_bytes(classification_path.read_bytes()),
+        "classificationPath": spec["ia"]["classification"],
+    }
+    return section
 
 
 # ── ANAC ─────────────────────────────────────────────────────────────────────
@@ -386,10 +707,10 @@ def siope_licences(spec: dict[str, Any]) -> dict[str, Any]:
 
 # ── assemblaggio ─────────────────────────────────────────────────────────────
 
-def build(spec: dict[str, Any], cache: Path) -> dict[str, Any]:
+def build(spec: dict[str, Any], cache: Path, cig_dir: Path = DEFAULT_CIG_DIR, awards: Path = DEFAULT_AWARDS) -> dict[str, Any]:
     names = ipa_names(spec, cache)
     data = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "datasetId": spec["datasetId"],
         "sources": {
             "consip": {key: spec["consip"][key] for key in ("owner", "landingUrl", "license", "licenseUrl", "acquiredAt")}
@@ -397,6 +718,8 @@ def build(spec: dict[str, Any], cache: Path) -> dict[str, Any]:
             "anac": {key: spec["anac"][key] for key in ("owner", "landingUrl", "license", "licenseUrl", "cohort")},
             "siope": {key: spec["siope"][key] for key in ("owner", "landingUrl", "license")},
             "ipa": {key: spec["ipa"][key] for key in ("url", "sha256", "acquiredAt", "license")},
+            "ipaCategories": {key: spec["ia"]["ipaCategories"][key] for key in ("datasetUrl", "sha256", "acquiredAt", "license")},
+            "cigDetailUrl": spec["ia"]["cigDetailUrl"],
         },
         "partialYear": spec["consip"]["partialYear"],
         "consip": {
@@ -404,9 +727,17 @@ def build(spec: dict[str, Any], cache: Path) -> dict[str, Any]:
             "conventions": consip_conventions(spec, cache),
             "mepa": consip_mepa(spec, cache),
             "mepaCategories": spec["consip"]["mepaCategories"],
+            "cloudServices": [{key: service[key] for key in ("id", "label")} for service in spec["consip"]["cloud"]["services"]],
+            "cloud": consip_cloud(spec, cache),
         },
         "anac": anac_division(spec, names),
         "siope": siope_licences(spec),
+        "ia": {
+            "products": [{key: product[key] for key in ("id", "label")} for product in spec["ia"]["products"]] + [spec["ia"]["multiProduct"]],
+            "buyerGroups": [{key: group[key] for key in ("id", "label")} for group in spec["ia"]["buyerGroups"]] + [spec["ia"]["unlistedBuyer"]],
+            "classes": json.loads((ROOT / spec["ia"]["classification"]).read_text(encoding="utf-8"))["classes"],
+            **anac_ia(spec, cache, cig_dir, awards),
+        },
     }
     for year in data["consip"]["conventions"]:
         expected = spec["expected"]["conventionsMinCents"].get(str(year["year"]))
@@ -421,7 +752,10 @@ def serialize(data: dict[str, Any]) -> bytes:
 
 def fetch(spec: dict[str, Any], cache: Path) -> None:
     cache.mkdir(parents=True, exist_ok=True)
-    targets = [(asset["url"], asset["file"]) for asset in spec["consip"]["assets"].values()] + [(spec["ipa"]["url"], spec["ipa"]["file"])]
+    targets = [(asset["url"], asset["file"]) for asset in spec["consip"]["assets"].values()] + [
+        (spec["ipa"]["url"], spec["ipa"]["file"]),
+        (spec["ia"]["ipaCategories"]["url"], spec["ia"]["ipaCategories"]["file"]),
+    ]
     for url, name in targets:
         if (cache / name).exists():
             continue
@@ -434,6 +768,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--spec", type=Path, default=DEFAULT_SPEC)
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
+    parser.add_argument("--cig-dir", type=Path, default=DEFAULT_CIG_DIR, help="ZIP mensili ANAC CIG (spec anac-cig-2007-2025)")
+    parser.add_argument("--awards", type=Path, default=DEFAULT_AWARDS, help="ZIP ANAC aggiudicazioni (spec anac-awardees)")
     parser.add_argument("--fetch", action="store_true")
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--code-sha")
@@ -442,7 +778,7 @@ def main() -> int:
     try:
         if args.fetch:
             fetch(spec, args.cache)
-        data = build(spec, args.cache)
+        data = build(spec, args.cache, args.cig_dir, args.awards)
     except (LicenceError, FileNotFoundError) as error:
         print(f"pa-licenze-software: {error}", file=sys.stderr)
         return 1
@@ -460,6 +796,7 @@ def main() -> int:
             "sourceBytes": len(payload),
             "consipYears": spec["consip"]["years"],
             "anacCohort": spec["anac"]["cohort"],
+            "iaCohort": spec["ia"]["cohort"],
         }
         DEFAULT_RECEIPT.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"pa-licenze-software: payload {len(payload)} byte, sha256 {sha256_bytes(payload)}")

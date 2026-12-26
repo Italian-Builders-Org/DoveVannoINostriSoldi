@@ -81,8 +81,11 @@ export function ComuniSectionNav({ links, compareHref }: ComuniSectionNavProps) 
     const nav = navRef.current;
     const link = nav?.querySelector<HTMLElement>('a[aria-current="true"]');
     if (!nav || !link) return;
-    const left = link.offsetLeft - nav.offsetLeft;
-    const right = left + link.offsetWidth;
+    // Measure from the boxes: offsetLeft depends on which ancestor is positioned
+    // (the bar itself here), so subtracting nav.offsetLeft shifted the link by the
+    // bar's own margin and let a link 6px past the edge pass as visible.
+    const left = link.getBoundingClientRect().left - nav.getBoundingClientRect().left - nav.clientLeft + nav.scrollLeft;
+    const right = left + link.getBoundingClientRect().width;
     if (left >= nav.scrollLeft && right <= nav.scrollLeft + nav.clientWidth) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     nav.scrollTo({ left: Math.max(0, left - 16), behavior: reduce ? "auto" : "smooth" });

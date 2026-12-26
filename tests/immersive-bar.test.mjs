@@ -10,9 +10,12 @@ import test from "node:test";
 const read = (path) => fs.readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const PAGES = {
   "src/app/mappe/mobilita/page.tsx": "mobilita",
+  "src/app/mappe/ex-ilva/ex-ilva-immersive-shell.tsx": "ex-ilva",
   "src/app/politici/page.tsx": "politica",
   "src/app/comuni/page.tsx": "comuni",
   "src/app/comuni/confronta/page.tsx": "comuni",
+  "src/app/comuni/mappa/page.tsx": "comuni",
+  "src/app/comuni/pagamenti/page.tsx": "comuni",
 };
 const MODULES = [
   "src/app/mappe/mobilita/mobilita.module.css",
@@ -38,13 +41,14 @@ test("no map styles its own bar, brand or sources panel", () => {
   }
 });
 
-test("the bar names each tool as the home page does and lists all three maps", () => {
+test("the bar names each tool as the home page does and lists every full-screen map", () => {
   const registry = read("src/lib/immersive-maps.ts");
-  const entries = [...registry.matchAll(/id: "([a-z]+)",[\s\S]*?title: "([^"]+)"/g)].map((match) => [match[1], match[2]]);
+  const entries = [...registry.matchAll(/id: "([a-z-]+)",[\s\S]*?title: "([^"]+)"/g)].map((match) => [match[1], match[2]]);
   assert.deepEqual(entries, [
     ["mobilita", "Mappa della mobilità"],
     ["politica", "Mappa della politica"],
     ["comuni", "Mappa dei Comuni"],
+    ["ex-ilva", "L'ex Ilva nel tempo"],
   ]);
   const home = read("src/app/page.tsx");
   assert.match(home, /IMMERSIVE_MAPS/, "the home map tiles read the same names");
@@ -100,7 +104,12 @@ test("the maps' own controls are the site's components", () => {
 // Critics: at 320px «Mappa della mobilità» wrapped onto two lines and «Sito» became a bare «‹».
 test("on phones the bar names the map in one word and keeps the «Sito» label", () => {
   const registry = read("src/lib/immersive-maps.ts");
-  assert.deepEqual([...registry.matchAll(/short: "([^"]+)"/g)].map((match) => match[1]), ["Mobilità", "Politica", "Comuni"]);
+  assert.deepEqual([...registry.matchAll(/short: "([^"]+)"/g)].map((match) => match[1]), [
+    "Mobilità",
+    "Politica",
+    "Comuni",
+    "Ex Ilva",
+  ]);
   assert.match(read("src/components/immersive-bar.tsx"), /immersive-bar-title-short">\{current\.short\}/);
   const css = read("src/app/globals.css");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.immersive-bar-title-long \{ display: none; \}/);

@@ -1,12 +1,26 @@
+import { join } from "node:path";
 import { z } from "zod";
+import { readCachedJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import {
   parseCameraAttiVotiSnapshot,
+  type CameraAct,
+  type CameraAttiVotiSnapshot,
+  type CameraFinalVote,
 } from "@/lib/data/camera-atti-voti-contract";
 import {
   parseSenatoAttiVotiSnapshot,
+  type SenatoAct,
+  type SenatoAttiVotiSnapshot,
+  type SenatoFinalVote,
 } from "@/lib/data/senato-atti-voti-contract";
-import { parsePoliticiCameraSnapshot } from "@/lib/data/politici-camera-contract";
-import { parsePoliticiSenatoSnapshot } from "@/lib/data/politici-senato-contract";
+import {
+  parsePoliticiCameraSnapshot,
+  type PoliticiCameraSnapshot,
+} from "@/lib/data/politici-camera-contract";
+import {
+  parsePoliticiSenatoSnapshot,
+  type PoliticiSenatoSnapshot,
+} from "@/lib/data/politici-senato-contract";
 import {
   findRepublicPerson,
   getRepubblicaGraph,
@@ -22,40 +36,113 @@ import {
   VOTE_THEMES,
   type VoteThemeDefinition,
 } from "@/lib/politici-voti-tema-catalog";
-import cameraAttiVotiJson from "@/data/generated/camera-atti-voti-xix.json";
-import cameraPeopleJson from "@/data/generated/politici-camera-xix.json";
-import senatoAttiVotiJson from "@/data/generated/senato-atti-voti-xix.json";
-import senatoPeopleJson from "@/data/generated/politici-senato-xix.json";
-import curatedComparisonsJson from "@/data/politici-confronti-curati.json";
 
 export { VOTE_THEMES, type VoteThemeDefinition } from "@/lib/politici-voti-tema-catalog";
 
-const cameraSnapshot = parseCameraAttiVotiSnapshot(cameraAttiVotiJson);
-const cameraPeopleSnapshot = parsePoliticiCameraSnapshot(cameraPeopleJson);
-const senatoSnapshot = parseSenatoAttiVotiSnapshot(senatoAttiVotiJson);
-const senatoPeopleSnapshot = parsePoliticiSenatoSnapshot(senatoPeopleJson);
-const cameraVoteById = new Map(cameraSnapshot.finalVotes.map((vote) => [vote.id, vote]));
-const senatoVoteById = new Map(senatoSnapshot.finalVotes.map((vote) => [vote.id, vote]));
-const senatoActsByVoteId = new Map<string, typeof senatoSnapshot.acts>();
-for (const act of senatoSnapshot.acts) {
-  for (const voteId of act.finalVoteIds) {
-    const linked = senatoActsByVoteId.get(voteId) ?? [];
-    linked.push(act);
-    senatoActsByVoteId.set(voteId, linked);
-  }
+const IT_COLLATOR = new Intl.Collator("it");
+const IT_BASE_COLLATOR = new Intl.Collator("it", { sensitivity: "base" });
+
+// --------------------------------------------------------------------------- //
+// Lazy shared snapshot loaders and indexes
+// --------------------------------------------------------------------------- //
+
+function getCameraSnapshot(): CameraAttiVotiSnapshot {
+  return readCachedJsonSnapshot(
+    "camera-atti-voti-xix",
+    join(process.cwd(), "src/data/generated/camera-atti-voti-xix.json"),
+    16 * 1024 * 1024,
+    parseCameraAttiVotiSnapshot,
+  );
 }
-const cameraMembershipsByDeputy = Map.groupBy(
-  cameraPeopleSnapshot.groupMemberships,
-  (membership) => membership.deputyId,
-);
-const senatoMembershipsBySenator = Map.groupBy(
-  senatoPeopleSnapshot.groupMemberships,
-  (membership) => membership.senatorId,
-);
-const senatoNamesByGroup = Map.groupBy(
-  senatoPeopleSnapshot.groupNames,
-  (name) => name.groupId,
-);
+
+function getCameraPeopleSnapshot(): PoliticiCameraSnapshot {
+  return readCachedJsonSnapshot(
+    "politici-camera-xix",
+    join(process.cwd(), "src/data/generated/politici-camera-xix.json"),
+    4 * 1024 * 1024,
+    parsePoliticiCameraSnapshot,
+  );
+}
+
+function getSenatoSnapshot(): SenatoAttiVotiSnapshot {
+  return readCachedJsonSnapshot(
+    "senato-atti-voti-xix",
+    join(process.cwd(), "src/data/generated/senato-atti-voti-xix.json"),
+    16 * 1024 * 1024,
+    parseSenatoAttiVotiSnapshot,
+  );
+}
+
+function getSenatoPeopleSnapshot(): PoliticiSenatoSnapshot {
+  return readCachedJsonSnapshot(
+    "politici-senato-xix",
+    join(process.cwd(), "src/data/generated/politici-senato-xix.json"),
+    4 * 1024 * 1024,
+    parsePoliticiSenatoSnapshot,
+  );
+}
+
+let cachedCameraVoteById: Map<string, CameraFinalVote> | null = null;
+function getCameraVoteById() {
+  if (cachedCameraVoteById) return cachedCameraVoteById;
+  cachedCameraVoteById = new Map(getCameraSnapshot().finalVotes.map((vote) => [vote.id, vote]));
+  return cachedCameraVoteById;
+}
+
+let cachedSenatoVoteById: Map<string, SenatoFinalVote> | null = null;
+function getSenatoVoteById() {
+  if (cachedSenatoVoteById) return cachedSenatoVoteById;
+  cachedSenatoVoteById = new Map(getSenatoSnapshot().finalVotes.map((vote) => [vote.id, vote]));
+  return cachedSenatoVoteById;
+}
+
+let cachedSenatoActsByVoteId: Map<string, SenatoAct[]> | null = null;
+function getSenatoActsByVoteId() {
+  if (cachedSenatoActsByVoteId) return cachedSenatoActsByVoteId;
+  const map = new Map<string, SenatoAct[]>();
+  for (const act of getSenatoSnapshot().acts) {
+    for (const voteId of act.finalVoteIds) {
+      let linked = map.get(voteId);
+      if (!linked) {
+        linked = [];
+        map.set(voteId, linked);
+      }
+      linked.push(act);
+    }
+  }
+  cachedSenatoActsByVoteId = map;
+  return map;
+}
+
+let cachedCameraMembershipsByDeputy: Map<string, PoliticiCameraSnapshot["groupMemberships"]> | null = null;
+function getCameraMembershipsByDeputy() {
+  if (cachedCameraMembershipsByDeputy) return cachedCameraMembershipsByDeputy;
+  cachedCameraMembershipsByDeputy = Map.groupBy(
+    getCameraPeopleSnapshot().groupMemberships,
+    (membership) => membership.deputyId,
+  );
+  return cachedCameraMembershipsByDeputy;
+}
+
+let cachedSenatoMembershipsBySenator: Map<string, PoliticiSenatoSnapshot["groupMemberships"]> | null = null;
+function getSenatoMembershipsBySenator() {
+  if (cachedSenatoMembershipsBySenator) return cachedSenatoMembershipsBySenator;
+  cachedSenatoMembershipsBySenator = Map.groupBy(
+    getSenatoPeopleSnapshot().groupMemberships,
+    (membership) => membership.senatorId,
+  );
+  return cachedSenatoMembershipsBySenator;
+}
+
+let cachedSenatoNamesByGroup: Map<string, PoliticiSenatoSnapshot["groupNames"]> | null = null;
+function getSenatoNamesByGroup() {
+  if (cachedSenatoNamesByGroup) return cachedSenatoNamesByGroup;
+  cachedSenatoNamesByGroup = Map.groupBy(
+    getSenatoPeopleSnapshot().groupNames,
+    (name) => name.groupId,
+  );
+  return cachedSenatoNamesByGroup;
+}
 
 const curatedCatalogSchema = z.object({
   schemaVersion: z.literal(1),
@@ -230,7 +317,7 @@ function normalizeNeedle(value: string): string {
   return value
     .normalize("NFKD")
     .replaceAll(/\p{M}/gu, "")
-    .toLocaleLowerCase("it-IT")
+    .toLowerCase()
     .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 }
@@ -239,27 +326,132 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
 }
 
-function titleMatches(
-  title: string,
-  needles: readonly string[],
-  refineNeedles: readonly string[] = [],
-): string[] {
-  const haystack = normalizeNeedle(stripMarkup(title));
-  if (!haystack) return [];
-  const tokens = haystack.split(/\s+/u).filter(Boolean);
-  const matchesNeedle = (needle: string): boolean => {
-    const n = normalizeNeedle(needle);
-    if (!n) return false;
-    const parts = n.split(/\s+/u).filter(Boolean);
-    if (parts.length > 1) {
-      const pattern = parts.map(escapeRegExp).join("\\s+");
-      return new RegExp(`(?:^|\\s)${pattern}(?:$|\\s)`, "u").test(haystack);
-    }
+type CompiledNeedle = Readonly<{
+  raw: string;
+  isPhrase: boolean;
+  regex: RegExp | null;
+  stem: string;
+  allowPrefix: boolean;
+}>;
+
+type PreparedActTitle = Readonly<{
+  cleanTitle: string;
+  haystack: string;
+  tokens: readonly string[];
+  tokenSet: ReadonlySet<string>;
+}>;
+
+const MAX_COMPILED_NEEDLE_CACHE = 256;
+const compiledNeedleCache = new Map<string, CompiledNeedle | null>();
+
+function cacheCompiledNeedle(needle: string, compiled: CompiledNeedle | null): CompiledNeedle | null {
+  if (compiledNeedleCache.size >= MAX_COMPILED_NEEDLE_CACHE) {
+    const oldest = compiledNeedleCache.keys().next().value;
+    if (oldest !== undefined) compiledNeedleCache.delete(oldest);
+  }
+  compiledNeedleCache.set(needle, compiled);
+  return compiled;
+}
+
+function compileNeedle(needle: string): CompiledNeedle | null {
+  const existing = compiledNeedleCache.get(needle);
+  if (existing !== undefined) return existing;
+  const n = normalizeNeedle(needle);
+  if (!n) {
+    return cacheCompiledNeedle(needle, null);
+  }
+  const parts = n.split(/\s+/u).filter(Boolean);
+  let compiled: CompiledNeedle;
+  if (parts.length > 1) {
+    const pattern = parts.map(escapeRegExp).join("\\s+");
+    compiled = {
+      raw: needle,
+      isPhrase: true,
+      regex: new RegExp(`(?:^|\\s)${pattern}(?:$|\\s)`, "u"),
+      stem: "",
+      allowPrefix: false,
+    };
+  } else {
     const stem = parts[0]!;
-    return tokens.some((token) => token === stem || (stem.length >= 4 && token.startsWith(stem)));
+    compiled = {
+      raw: needle,
+      isPhrase: false,
+      regex: null,
+      stem,
+      allowPrefix: stem.length >= 4,
+    };
+  }
+  return cacheCompiledNeedle(needle, compiled);
+}
+
+function matchesCompiledNeedle(prepared: PreparedActTitle, compiled: CompiledNeedle | null): boolean {
+  if (!compiled) return false;
+  if (compiled.isPhrase) return compiled.regex!.test(prepared.haystack);
+  if (prepared.tokenSet.has(compiled.stem)) return true;
+  if (!compiled.allowPrefix) return false;
+  const tokens = prepared.tokens;
+  const stem = compiled.stem;
+  for (let i = 0; i < tokens.length; i += 1) {
+    if (tokens[i]!.startsWith(stem)) return true;
+  }
+  return false;
+}
+
+function prepareActTitle(title: string): PreparedActTitle {
+  const cleanTitle = stripMarkup(title);
+  const haystack = normalizeNeedle(cleanTitle);
+  const tokens = haystack ? haystack.split(/\s+/u).filter(Boolean) : [];
+  return {
+    cleanTitle,
+    haystack,
+    tokens,
+    tokenSet: new Set(tokens),
   };
-  if (refineNeedles.length > 0 && !refineNeedles.every(matchesNeedle)) return [];
-  return needles.filter(matchesNeedle);
+}
+
+let cachedPreparedCameraActs: readonly { act: CameraAct; prepared: PreparedActTitle }[] | null = null;
+function getPreparedCameraActs() {
+  if (cachedPreparedCameraActs) return cachedPreparedCameraActs;
+  const out: Array<{ act: CameraAct; prepared: PreparedActTitle }> = [];
+  for (const act of getCameraSnapshot().acts) {
+    if (!act.title || act.finalVoteIds.length === 0) continue;
+    const prepared = prepareActTitle(act.title);
+    if (prepared.haystack) out.push({ act, prepared });
+  }
+  cachedPreparedCameraActs = out;
+  return out;
+}
+
+let cachedPreparedSenatoActs: readonly { act: SenatoAct; prepared: PreparedActTitle }[] | null = null;
+function getPreparedSenatoActs() {
+  if (cachedPreparedSenatoActs) return cachedPreparedSenatoActs;
+  const out: Array<{ act: SenatoAct; prepared: PreparedActTitle }> = [];
+  for (const act of getSenatoSnapshot().acts) {
+    if (!act.title || act.finalVoteIds.length === 0) continue;
+    const prepared = prepareActTitle(act.title);
+    if (prepared.haystack) out.push({ act, prepared });
+  }
+  cachedPreparedSenatoActs = out;
+  return out;
+}
+
+function matchPreparedTitle(
+  prepared: PreparedActTitle,
+  compiledNeedles: readonly (CompiledNeedle | null)[],
+  compiledRefine: readonly (CompiledNeedle | null)[],
+): string[] {
+  for (let i = 0; i < compiledRefine.length; i += 1) {
+    if (!matchesCompiledNeedle(prepared, compiledRefine[i]!)) return [];
+  }
+  let matched: string[] | null = null;
+  for (let i = 0; i < compiledNeedles.length; i += 1) {
+    const compiled = compiledNeedles[i]!;
+    if (matchesCompiledNeedle(prepared, compiled)) {
+      if (!matched) matched = [compiled.raw];
+      else matched.push(compiled.raw);
+    }
+  }
+  return matched ?? [];
 }
 
 function emptySummary(): ThemeVoteSummary {
@@ -327,7 +519,7 @@ function sortVotes(rows: ThemeVoteRow[]): ThemeVoteRow[] {
   return [...rows].sort((left, right) => {
     const byDate = right.date.localeCompare(left.date);
     if (byDate !== 0) return byDate;
-    return left.actNumber.localeCompare(right.actNumber, "it");
+    return IT_COLLATOR.compare(left.actNumber, right.actNumber);
   });
 }
 
@@ -342,25 +534,47 @@ function expressedCount(summary: ThemeVoteSummary): number {
 }
 
 function cameraGroupAt(numericId: string, date: string): string | null {
-  const matches = (cameraMembershipsByDeputy.get(`d${numericId}_19`) ?? [])
-    .filter((membership) => membership.startDate <= date
-      && (membership.endDate === null || date < membership.endDate));
-  return matches.length === 1 ? matches[0]!.groupId : null;
+  const list = getCameraMembershipsByDeputy().get(`d${numericId}_19`);
+  if (!list) return null;
+  let found: string | null = null;
+  for (let i = 0; i < list.length; i += 1) {
+    const m = list[i]!;
+    if (m.startDate <= date && (m.endDate === null || date < m.endDate)) {
+      if (found !== null) return null;
+      found = m.groupId;
+    }
+  }
+  return found;
 }
 
 function senatoGroupAt(numericId: string, date: string): string | null {
-  const matches = new Set((senatoMembershipsBySenator.get(numericId) ?? [])
-    .filter((membership) => membership.startDate <= date
-      && (membership.endDate === null || date <= membership.endDate))
-    .map((membership) => membership.groupId));
-  return matches.size === 1 ? [...matches][0]! : null;
+  const list = getSenatoMembershipsBySenator().get(numericId);
+  if (!list) return null;
+  let found: string | null = null;
+  for (let i = 0; i < list.length; i += 1) {
+    const m = list[i]!;
+    if (m.startDate <= date && (m.endDate === null || date <= m.endDate)) {
+      if (found === null) found = m.groupId;
+      else if (found !== m.groupId) return null;
+    }
+  }
+  return found;
 }
 
 function senatoGroupLabel(groupId: string | null, date: string, compact = false): string {
-  const labels = (senatoNamesByGroup.get(groupId ?? "") ?? [])
-    .filter((name) => name.startDate <= date && (name.endDate === null || date <= name.endDate));
-  if (labels.length !== 1) return "Gruppo non determinato";
-  return (compact ? labels[0]!.shortLabel : labels[0]!.label) ?? labels[0]!.label;
+  if (!groupId) return "Gruppo non determinato";
+  const list = getSenatoNamesByGroup().get(groupId);
+  if (!list) return "Gruppo non determinato";
+  let match: PoliticiSenatoSnapshot["groupNames"][number] | null = null;
+  for (let i = 0; i < list.length; i += 1) {
+    const n = list[i]!;
+    if (n.startDate <= date && (n.endDate === null || date <= n.endDate)) {
+      if (match !== null) return "Gruppo non determinato";
+      match = n;
+    }
+  }
+  if (!match) return "Gruppo non determinato";
+  return (compact ? match.shortLabel : match.label) ?? match.label;
 }
 
 function trustedHost(url: string, owners: readonly string[]): boolean {
@@ -371,6 +585,12 @@ function trustedHost(url: string, owners: readonly string[]): boolean {
 }
 
 export function parseCuratedComparisonCatalog(input: unknown) {
+  const cameraSnapshot = getCameraSnapshot();
+  const senatoSnapshot = getSenatoSnapshot();
+  const cameraPeopleSnapshot = getCameraPeopleSnapshot();
+  const senatoPeopleSnapshot = getSenatoPeopleSnapshot();
+  const cameraVoteById = getCameraVoteById();
+  const senatoVoteById = getSenatoVoteById();
   const catalog = curatedCatalogSchema.parse(input);
   const ids = new Set<string>();
   const sources = new Set<string>();
@@ -425,7 +645,15 @@ export function parseCuratedComparisonCatalog(input: unknown) {
 }
 
 export type CuratedComparison = ReturnType<typeof parseCuratedComparisonCatalog>[number];
-const curatedComparisons = parseCuratedComparisonCatalog(curatedComparisonsJson);
+
+function getCuratedComparisons(): CuratedComparison[] {
+  return readCachedJsonSnapshot(
+    "politici-confronti-curati",
+    join(process.cwd(), "src/data/politici-confronti-curati.json"),
+    512 * 1024,
+    parseCuratedComparisonCatalog,
+  );
+}
 
 /** Index matching final votes once; reuse vote maps for every parliamentarian. */
 const fixedThemeVoteIndexes = new Map<string, readonly IndexedVote[]>();
@@ -442,6 +670,8 @@ function indexChamberVotes(
   const cacheKey = fixedTheme ? `${chamber}:${fixedTheme.id}` : null;
   const cached = cacheKey ? fixedThemeVoteIndexes.get(cacheKey) : undefined;
   if (cached) return cached;
+  const compiledNeedles = needles.map(compileNeedle);
+  const compiledRefine = refineNeedles.length > 0 ? refineNeedles.map(compileNeedle) : [];
   const indexed = new Map<string, IndexedVote>();
   const finish = () => {
     const result = [...indexed.values()];
@@ -449,9 +679,11 @@ function indexChamberVotes(
     return result;
   };
   if (chamber === "camera") {
-    for (const act of cameraSnapshot.acts) {
-      if (!act.title || act.finalVoteIds.length === 0) continue;
-      const matched = titleMatches(act.title, needles, refineNeedles);
+    const cameraVoteById = getCameraVoteById();
+    const preparedActs = getPreparedCameraActs();
+    for (let i = 0; i < preparedActs.length; i += 1) {
+      const { act, prepared } = preparedActs[i]!;
+      const matched = matchPreparedTitle(prepared, compiledNeedles, compiledRefine);
       if (matched.length === 0) continue;
       for (const voteId of act.finalVoteIds) {
         const vote = cameraVoteById.get(voteId);
@@ -462,7 +694,7 @@ function indexChamberVotes(
             chamber: "camera",
             actId: act.id,
             actNumber: act.number,
-            actTitle: stripMarkup(act.title),
+            actTitle: prepared.cleanTitle,
             officialPage: act.officialPage,
             date: vote.date,
             approved: vote.approved,
@@ -478,9 +710,12 @@ function indexChamberVotes(
     }
     return finish();
   }
-  for (const act of senatoSnapshot.acts) {
-    if (!act.title || act.finalVoteIds.length === 0) continue;
-    const matched = titleMatches(act.title, needles, refineNeedles);
+  const senatoVoteById = getSenatoVoteById();
+  const senatoActsByVoteId = getSenatoActsByVoteId();
+  const preparedActs = getPreparedSenatoActs();
+  for (let i = 0; i < preparedActs.length; i += 1) {
+    const { act, prepared } = preparedActs[i]!;
+    const matched = matchPreparedTitle(prepared, compiledNeedles, compiledRefine);
     if (matched.length === 0) continue;
     for (const voteId of act.finalVoteIds) {
       const vote = senatoVoteById.get(voteId);
@@ -496,7 +731,7 @@ function indexChamberVotes(
           chamber: "senato",
           actId: act.id,
           actNumber: act.number,
-          actTitle: stripMarkup(act.title ?? `Disegno ${act.number}`),
+          actTitle: prepared.cleanTitle,
           officialPage: act.officialPage,
           date: vote.date,
           approved: vote.approved,
@@ -625,8 +860,10 @@ export function getRepubblicaThemeVotes(options: {
     : sortVotes(personRows(chamber, numericId, needles, refineNeedles));
 
   const summary = summarizeRows(votes);
-  const source = chamber === "camera" ? cameraSnapshot.provenance : senatoSnapshot.provenance;
-  const period = chamber === "camera" ? cameraSnapshot.period : senatoSnapshot.period;
+  const cameraSnapshot = chamber === "camera" ? getCameraSnapshot() : null;
+  const senatoSnapshot = chamber === "senato" ? getSenatoSnapshot() : null;
+  const source = chamber === "camera" ? cameraSnapshot!.provenance : senatoSnapshot!.provenance;
+  const period = chamber === "camera" ? cameraSnapshot!.period : senatoSnapshot!.period;
 
   return {
     personId: person.id,
@@ -646,6 +883,9 @@ export function getRepubblicaThemeVotes(options: {
   };
 }
 
+const MAX_THEME_HISTORY_CACHE = 128;
+const themeHistoryCache = new Map<string, ThemeHistoryResult>();
+
 export function getThemeVoteHistory(options: {
   themeId?: string | null;
   query?: string | null;
@@ -653,176 +893,205 @@ export function getThemeVoteHistory(options: {
   chamber?: ThemeChamberFilter | null;
   expressedOnly?: boolean | null;
 }): ThemeHistoryResult | null {
-  const themeId = options.themeId?.trim() || null;
-  const queryRaw = options.query?.trim() || null;
-  const personQueryRaw = options.personQuery?.trim() || null;
-  const chamber: ThemeChamberFilter = options.chamber === "camera" || options.chamber === "senato"
+  const themeId = options?.themeId?.trim() || null;
+  const queryRaw = options?.query?.trim() || null;
+  const personQueryRaw = options?.personQuery?.trim() || null;
+  const chamber: ThemeChamberFilter = options?.chamber === "camera" || options?.chamber === "senato"
     ? options.chamber
     : "tutti";
   const personTokens = personQueryRaw
     ? normalizeNeedle(personQueryRaw).split(/\s+/u).filter(Boolean)
     : [];
   // Default: only expressed voters, unless searching a name (include every state) or explicitly disabled.
-  const expressedOnly = options.expressedOnly === false
+  const expressedOnly = options?.expressedOnly === false
     ? false
-    : options.expressedOnly === true
+    : options?.expressedOnly === true
       ? true
       : personTokens.length === 0;
 
   const resolved = resolveNeedles(themeId, queryRaw);
-  if (!resolved) return null;
+  if (!resolved) {
+    return null;
+  }
+
+  const cacheKey = JSON.stringify([themeId, queryRaw, personQueryRaw, chamber, expressedOnly]);
+  const cachedResult = themeHistoryCache.get(cacheKey);
+  if (cachedResult !== undefined) return cachedResult;
+
   const { theme, needles, refineNeedles } = resolved;
 
   const cameraIndexed = chamber === "senato" ? [] : indexChamberVotes("camera", needles, refineNeedles);
   const senatoIndexed = chamber === "camera" ? [] : indexChamberVotes("senato", needles, refineNeedles);
   const indexedByKey = new Map<string, IndexedVote>();
-  for (const item of [...cameraIndexed, ...senatoIndexed]) {
-    indexedByKey.set(`${item.event.chamber}:${item.event.voteId}`, item);
+  for (let i = 0; i < cameraIndexed.length; i += 1) {
+    const item = cameraIndexed[i]!;
+    indexedByKey.set(`camera:${item.event.voteId}`, item);
+  }
+  for (let i = 0; i < senatoIndexed.length; i += 1) {
+    const item = senatoIndexed[i]!;
+    indexedByKey.set(`senato:${item.event.voteId}`, item);
   }
 
-  const graph = getRepubblicaGraph();
-  const groups = new Map(graph.groups.map((group) => [group.id, group]));
   const members: ThemeHistoryMember[] = [];
-  const votersByEvent = new Map<string, ThemeHistoryEvent["voters"]>();
+  let events: ThemeHistoryEvent[] = [];
+  let comparisons: CuratedComparison[] = [];
 
-  function historicalCameraGroupLabel(groupId: string | null, compact = false): string {
-    if (groupId === null) return "Gruppo non determinato";
-    const group = groups.get(`camera-${groupId}`);
-    return (compact ? group?.shortLabel : group?.label) ?? "Gruppo non determinato";
-  }
+  if (indexedByKey.size > 0) {
+    const graph = getRepubblicaGraph();
+    const groups = new Map(graph.groups.map((group) => [group.id, group]));
+    const votersByEvent = new Map<string, ThemeHistoryEvent["voters"]>();
 
-  function groupAt(chamber: "camera" | "senato", numericId: string, date: string): string | null {
-    return chamber === "camera" ? cameraGroupAt(numericId, date) : senatoGroupAt(numericId, date);
-  }
+    const historicalCameraGroupLabel = (groupId: string | null, compact = false): string => {
+      if (groupId === null) return "Gruppo non determinato";
+      const group = groups.get(`camera-${groupId}`);
+      return (compact ? group?.shortLabel : group?.label) ?? "Gruppo non determinato";
+    };
 
-  function groupLabelAt(chamber: "camera" | "senato", groupId: string | null, date: string, compact = false): string {
-    return chamber === "camera"
-      ? historicalCameraGroupLabel(groupId, compact)
-      : senatoGroupLabel(groupId, date, compact);
-  }
+    const groupAt = (ch: "camera" | "senato", numericId: string, date: string): string | null =>
+      ch === "camera" ? cameraGroupAt(numericId, date) : senatoGroupAt(numericId, date);
 
-  function groupVotes(item: IndexedVote): ThemeGroupVote[] {
-    const buckets = new Map<string, ThemeGroupVote>();
-    for (const [numericId, vote] of Object.entries(item.votesByNumericId)) {
-      if (vote !== "F" && vote !== "C" && vote !== "A") continue;
-      const groupId = groupAt(item.event.chamber, numericId, item.event.date);
-      const key = groupId ?? "unknown";
-      const bucket = buckets.get(key) ?? {
-        groupId,
-        groupLabel: groupLabelAt(item.event.chamber, groupId, item.event.date),
-        favorevoli: 0,
-        contrari: 0,
-        astenuti: 0,
-      };
-      bucket[REPUBLIC_VOTE_STATE_META[vote].countKey] += 1;
-      buckets.set(key, bucket);
-    }
-    return [...buckets.values()].sort((left, right) => (
-      (right.favorevoli + right.contrari + right.astenuti)
-      - (left.favorevoli + left.contrari + left.astenuti)
-      || left.groupLabel.localeCompare(right.groupLabel, "it")
-    ));
-  }
+    const groupLabelAt = (ch: "camera" | "senato", groupId: string | null, date: string, compact = false): string =>
+      ch === "camera"
+        ? historicalCameraGroupLabel(groupId, compact)
+        : senatoGroupLabel(groupId, date, compact);
 
-  function emptyVoters(): ThemeHistoryEvent["voters"] {
-    return {
+    const groupVotes = (item: IndexedVote): ThemeGroupVote[] => {
+      const buckets = new Map<string, ThemeGroupVote>();
+      const votesMap = item.votesByNumericId;
+      for (const numericId in votesMap) {
+        if (!Object.hasOwn(votesMap, numericId)) continue;
+        const vote = votesMap[numericId];
+        if (vote !== "F" && vote !== "C" && vote !== "A") continue;
+        const groupId = groupAt(item.event.chamber, numericId, item.event.date);
+        const key = groupId ?? "unknown";
+        let bucket = buckets.get(key);
+        if (!bucket) {
+          bucket = {
+            groupId,
+            groupLabel: groupLabelAt(item.event.chamber, groupId, item.event.date),
+            favorevoli: 0,
+            contrari: 0,
+            astenuti: 0,
+          };
+          buckets.set(key, bucket);
+        }
+        bucket[REPUBLIC_VOTE_STATE_META[vote].countKey] += 1;
+      }
+      return [...buckets.values()].sort((left, right) => (
+        (right.favorevoli + right.contrari + right.astenuti)
+        - (left.favorevoli + left.contrari + left.astenuti)
+        || IT_COLLATOR.compare(left.groupLabel, right.groupLabel)
+      ));
+    };
+
+    const emptyVoters = (): ThemeHistoryEvent["voters"] => ({
       favorevoli: [],
       contrari: [],
       astenuti: [],
+    });
+
+    const ensureVoters = (key: string): ThemeHistoryEvent["voters"] => {
+      let existing = votersByEvent.get(key);
+      if (!existing) {
+        existing = emptyVoters();
+        votersByEvent.set(key, existing);
+      }
+      return existing;
     };
-  }
 
-  function ensureVoters(key: string): ThemeHistoryEvent["voters"] {
-    const existing = votersByEvent.get(key);
-    if (existing) return existing;
-    const created = emptyVoters();
-    votersByEvent.set(key, created);
-    return created;
-  }
-
-  for (const person of graph.people) {
-    if (person.chamberId !== "camera" && person.chamberId !== "senato") continue;
-    if (chamber !== "tutti" && person.chamberId !== chamber) continue;
-    const numericId = numericIdFor(person.id, person.chamberId);
-    if (!numericId) continue;
-    if (personTokens.length > 0) {
-      const haystack = normalizeNeedle(person.displayName);
-      if (!personTokens.every((token) => haystack.includes(token))) continue;
-    }
-
-    const indexed = person.chamberId === "camera" ? cameraIndexed : senatoIndexed;
-    if (indexed.length === 0) continue;
-
-    const summary = emptySummary();
-    const otherVotes: ThemeHistoryMember["otherVotes"] = {};
-    const yearRows: Array<{ date: string; ownVote: RepublicActVote; chamber: "camera" | "senato" }> = [];
-    const group = person.groupId ? groups.get(person.groupId) : null;
-    const groupLabel = group?.shortLabel ?? group?.label ?? null;
-
-    for (const item of indexed) {
-      const ownVote = (item.votesByNumericId[numericId] ?? "non-rilevato") as RepublicActVote;
-      accumulate(summary, ownVote);
-      if (ownVote !== "F" && ownVote !== "C" && ownVote !== "A" && ownVote !== "non-rilevato") {
-        otherVotes[item.event.voteId] = ownVote;
+    for (const person of graph.people) {
+      if (person.chamberId !== "camera" && person.chamberId !== "senato") continue;
+      if (chamber !== "tutti" && person.chamberId !== chamber) continue;
+      const numericId = numericIdFor(person.id, person.chamberId);
+      if (!numericId) continue;
+      if (personTokens.length > 0) {
+        const haystack = normalizeNeedle(person.displayName);
+        if (!personTokens.every((token) => haystack.includes(token))) continue;
       }
-      yearRows.push({ date: item.event.date, ownVote, chamber: person.chamberId });
-      if (ownVote === "F" || ownVote === "C" || ownVote === "A") {
-        const eventGroupLabel = groupLabelAt(
-          person.chamberId,
-          groupAt(person.chamberId, numericId, item.event.date),
-          item.event.date,
-          true,
-        );
-        const voters = ensureVoters(`${item.event.chamber}:${item.event.voteId}`);
-        voters[REPUBLIC_VOTE_STATE_META[ownVote].countKey].push({
-          personId: person.id,
-          name: person.displayName,
-          groupLabel: eventGroupLabel,
-          ownVote,
-        });
+
+      const indexed = person.chamberId === "camera" ? cameraIndexed : senatoIndexed;
+      if (indexed.length === 0) continue;
+
+      const summary = emptySummary();
+      const otherVotes: ThemeHistoryMember["otherVotes"] = {};
+      const yearRows: Array<{ date: string; ownVote: RepublicActVote; chamber: "camera" | "senato" }> = [];
+      const group = person.groupId ? groups.get(person.groupId) : null;
+      const groupLabel = group?.shortLabel ?? group?.label ?? null;
+
+      for (let i = 0; i < indexed.length; i += 1) {
+        const item = indexed[i]!;
+        const ownVote = (item.votesByNumericId[numericId] ?? "non-rilevato") as RepublicActVote;
+        accumulate(summary, ownVote);
+        if (ownVote !== "F" && ownVote !== "C" && ownVote !== "A" && ownVote !== "non-rilevato") {
+          otherVotes[item.event.voteId] = ownVote;
+        }
+        yearRows.push({ date: item.event.date, ownVote, chamber: person.chamberId });
+        if (ownVote === "F" || ownVote === "C" || ownVote === "A") {
+          const eventGroupLabel = groupLabelAt(
+            person.chamberId,
+            groupAt(person.chamberId, numericId, item.event.date),
+            item.event.date,
+            true,
+          );
+          const voters = ensureVoters(`${item.event.chamber}:${item.event.voteId}`);
+          voters[REPUBLIC_VOTE_STATE_META[ownVote].countKey].push({
+            personId: person.id,
+            name: person.displayName,
+            groupLabel: eventGroupLabel,
+            ownVote,
+          });
+        }
+      }
+      const expressed = expressedCount(summary);
+      if (expressedOnly && expressed === 0) continue;
+
+      members.push({
+        personId: person.id,
+        name: person.displayName,
+        chamber: person.chamberId,
+        groupLabel,
+        summary,
+        expressedVotes: expressed,
+        years: yearsFromRows(yearRows),
+        otherVotes,
+      });
+    }
+
+    members.sort((left, right) =>
+      right.expressedVotes - left.expressedVotes
+      || IT_BASE_COLLATOR.compare(left.name, right.name)
+      || left.personId.localeCompare(right.personId));
+
+    for (const bucket of votersByEvent.values()) {
+      for (const list of Object.values(bucket)) {
+        list.sort((left, right) => IT_BASE_COLLATOR.compare(left.name, right.name)
+          || left.personId.localeCompare(right.personId));
       }
     }
-    const expressed = expressedCount(summary);
-    if (expressedOnly && expressed === 0) continue;
 
-    members.push({
-      personId: person.id,
-      name: person.displayName,
-      chamber: person.chamberId,
-      groupLabel,
-      summary,
-      expressedVotes: expressed,
-      years: yearsFromRows(yearRows),
-      otherVotes,
-    });
+    events = [...indexedByKey.values()]
+      .map((item) => ({
+        ...item.event,
+        groupVotes: groupVotes(item),
+        voters: votersByEvent.get(`${item.event.chamber}:${item.event.voteId}`)
+          ?? emptyVoters(),
+      }))
+      .sort((left, right) => {
+        const byDate = right.date.localeCompare(left.date);
+        if (byDate !== 0) return byDate;
+        return IT_COLLATOR.compare(left.actNumber, right.actNumber);
+      });
+
+    const eventKeySet = new Set(events.map((event) => `${event.chamber}:${event.voteId}`));
+    comparisons = getCuratedComparisons().filter((comparison) =>
+      eventKeySet.has(`${comparison.chamber}:${comparison.voteId}`));
   }
 
-  members.sort((left, right) =>
-    right.expressedVotes - left.expressedVotes
-    || left.name.localeCompare(right.name, "it", { sensitivity: "base" })
-    || left.personId.localeCompare(right.personId));
+  const cameraSnapshot = getCameraSnapshot();
+  const senatoSnapshot = getSenatoSnapshot();
+  const senatoPeopleSnapshot = getSenatoPeopleSnapshot();
 
-  for (const bucket of votersByEvent.values()) {
-    for (const list of Object.values(bucket)) {
-      list.sort((left, right) => left.name.localeCompare(right.name, "it", { sensitivity: "base" })
-        || left.personId.localeCompare(right.personId));
-    }
-  }
-
-  const events = [...indexedByKey.values()]
-    .map((item) => ({
-      ...item.event,
-      groupVotes: groupVotes(item),
-      voters: votersByEvent.get(`${item.event.chamber}:${item.event.voteId}`)
-        ?? emptyVoters(),
-    }))
-    .sort((left, right) => {
-      const byDate = right.date.localeCompare(left.date);
-      if (byDate !== 0) return byDate;
-      return left.actNumber.localeCompare(right.actNumber, "it");
-    });
-
-  return {
+  const result: ThemeHistoryResult = {
     theme,
     query: queryRaw,
     personQuery: personQueryRaw,
@@ -851,13 +1120,19 @@ export function getThemeVoteHistory(options: {
     senatoGroupSourceUrl: senatoPeopleSnapshot.source.groupHistory.endpointUrl,
     senatoGroupSourceLabel: `Senato · storico gruppi parlamentari (acquisito il ${senatoPeopleSnapshot.source.groupHistory.observedDate})`,
     events,
-    comparisons: curatedComparisons.filter((comparison) => events.some((event) =>
-      event.chamber === comparison.chamber && event.voteId === comparison.voteId)),
+    comparisons,
     years: yearsFromEvents(events),
     members,
     themes: chamberThemeInventory(),
     caveats: [...CAVEATS],
   };
+
+  if (themeHistoryCache.size >= MAX_THEME_HISTORY_CACHE) {
+    const oldest = themeHistoryCache.keys().next().value;
+    if (oldest !== undefined) themeHistoryCache.delete(oldest);
+  }
+  themeHistoryCache.set(cacheKey, result);
+  return result;
 }
 
 export const __testOnly_cameraGroupAt = cameraGroupAt;

@@ -1,5 +1,6 @@
 import "server-only";
-import snapshotJson from "@/data/generated/opencivitas-2021-viabilita.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import {
   assertOpenCivitas2021ViabilitaSnapshot,
   type OpenCivitas2021ViabilitaSnapshot,
@@ -7,7 +8,9 @@ import {
 import { resolveOpenCivitasRegionName } from "@/lib/region-query";
 
 export const openCivitas2021ViabilitaSnapshot: OpenCivitas2021ViabilitaSnapshot =
-  assertOpenCivitas2021ViabilitaSnapshot(snapshotJson);
+  assertOpenCivitas2021ViabilitaSnapshot(
+    readJsonSnapshot(join(process.cwd(), "src/data/generated/opencivitas-2021-viabilita.json"), 2 * 1024 * 1024),
+  );
 
 export function queryOpenCivitas2021Viabilita(filters: {
   region?: string;

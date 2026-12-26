@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import {
   aiStewardshipDisclosure,
@@ -12,11 +12,12 @@ import {
 } from "@/lib/controlli-sintesi";
 import styles from "./sintesi.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/controlli/sintesi",
   title: "Sintesi: cosa monitorare",
   description:
     "Quadro leggibile di osservazioni, screening, ipotesi di miglioramento e agenda AI esplicitamente etichettata sulla spesa pubblica. Non attribuisce sprechi o illeciti.",
-};
+});
 
 const kindLabels: Record<SintesiKind, string> = {
   osservazione: "Osservazione",
@@ -46,6 +47,7 @@ export default function ControlliSintesiPage() {
         </p>
         <p className={styles.leadLinks}>
           <Link className="link-arrow" href="/controlli">Elenco segnali</Link>
+          <Link className="link-arrow" href="/controlli/radar-anomalie">Radar anomalie</Link>
           <Link className="link-arrow" href="#agenda-ai">Agenda agenti AI</Link>
           <Link className="link-arrow" href="/metodologia">Come leggiamo i dati</Link>
         </p>

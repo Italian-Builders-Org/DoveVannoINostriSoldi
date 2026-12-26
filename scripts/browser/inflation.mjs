@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 export async function inspectInflation(page) {
   assert.equal(await page.$eval("h1", (heading) => heading.textContent), "Inflazione IPCA");
-  assert.equal(await page.$eval('[data-testid="hicp-annual-rate"]', (node) => node.textContent), "+3,2%");
+  assert.equal(await page.$eval('[data-testid="hicp-annual-rate"]', (node) => node.textContent), "+5,6%");
   assert.match(await page.$eval("main", (node) => node.innerText), /Prezzi al consumo in Italia/);
   await page.waitForSelector("#ipca-andamento .recharts-line-curve", { visible: true });
   assert.equal(await page.$$eval("#ipca-andamento .recharts-line-curve", (nodes) => nodes.length), 2);
@@ -10,15 +10,15 @@ export async function inspectInflation(page) {
   assert.equal(await page.$$eval("#ipca-capitoli tbody tr", (rows) => rows.length), 13);
   assert.match(await page.$eval("#ipca-capitoli", (node) => node.innerText), /Non sono contributi additivi/i);
   const comparison = await page.$eval("#ipca-confronto", (node) => node.innerText);
-  assert.match(comparison, /luglio 2026/);
-  assert.match(comparison, /Unione europea.*\+3,0%.*Area euro.*\+3,0%.*Italia.*\+2,9%/s);
+  assert.match(comparison, /novembre 2026/);
+  assert.match(comparison, /Unione europea.*\+3,7%.*Area euro.*\+3,7%.*Italia.*\+5,6%/s);
 
   await page.focus(".chart-data > summary");
   await page.keyboard.press("Enter");
   await page.waitForSelector(".chart-data[open] tbody tr", { visible: true });
   const rows = await page.$$eval(".chart-data tbody tr", (nodes) => nodes.map((row) => [...row.cells].map((cell) => cell.textContent)));
-  assert.equal(rows.length, 56);
-  assert.deepEqual(rows.at(-1), ["agosto 2026", "+3,2%", "+0,1%", "102,70", "Stima Eurostat"]);
+  assert.equal(rows.length, 59);
+  assert.deepEqual(rows.at(-1), ["novembre 2026", "+5,6%", "-0,3%", "105,90", "Pubblicato"]);
   assert.equal(rows[0][0], "gennaio 2022");
   const table = '.chart-data [role="region"]';
   await page.focus(table);

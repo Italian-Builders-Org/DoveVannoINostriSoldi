@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import { notFound } from "next/navigation";
 import { RegionCrest, RegionCrestAttribution } from "@/components/region-crest";
 import { compactEuro, exactEuro, longDate } from "@/lib/format";
@@ -8,11 +8,12 @@ import { RegionTitleTreemap } from "./region-title-treemap";
 import styles from "./regioni.module.css";
 import { ofRegion } from "@/lib/region-preposition";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/regioni",
   title: "Spese delle Regioni, consuntivi 2024",
   description:
     "Composizione degli impegni 2024 di Regioni e Province autonome, con voci leggibili e importi esatti.",
-};
+});
 
 const percentage = new Intl.NumberFormat("it-IT", {
   style: "percent",
@@ -82,7 +83,7 @@ export default async function RegionsPage({
             ))}
           </select>
         </label>
-        <button type="submit">Mostra il consuntivo</button>
+        <button type="submit" className="btn btn-primary">Mostra il consuntivo</button>
       </form>
 
       <dl className="stat-strip">

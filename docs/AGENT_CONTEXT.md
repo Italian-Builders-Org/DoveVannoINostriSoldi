@@ -188,6 +188,15 @@ a caso.
   - [src/lib/comuni-compare.ts](../src/lib/comuni-compare.ts) e
     [src/app/comuni/confronta/](../src/app/comuni/confronta/): confronto tra Comuni
     simili (fascia di popolazione e filtri), mediane del gruppo senza il Comune scelto.
+  - [src/lib/comuni-map/](../src/lib/comuni-map/),
+    [src/app/comuni/mappa/](../src/app/comuni/mappa/) e
+    [src/app/comuni/pagamenti/](../src/app/comuni/pagamenti/): mappa nazionale dei
+    Comuni (2D e 3D) e mappa dei pagamenti, raggiungibile solo dalla prima. I file
+    di `public/mappe/comuni/` escono da
+    [scripts/maps/generate_comuni_map.mjs](../scripts/maps/generate_comuni_map.mjs),
+    [scripts/etl/comuni_map.py](../scripts/etl/comuni_map.py) e
+    [scripts/etl/comuni_map_flows.py](../scripts/etl/comuni_map_flows.py). Contratti
+    aggiudicati e pagamenti di cassa non si sommano.
   - [docs/ISTAT_REGIONAL_MAP.md](ISTAT_REGIONAL_MAP.md): geografia e perimetri
     territoriali ISTAT.
   - [src/lib/data/eurostat-gdp-contract.ts](../src/lib/data/eurostat-gdp-contract.ts):
@@ -220,6 +229,13 @@ a caso.
     contratto di uno snapshot PNRR tipizzato.
   - [docs/COMPANY_ATLAS_POC.md](COMPANY_ATLAS_POC.md): atlante imprese e
     vincoli di join.
+  - [data/partecipate-pubbliche-1072/README_DATI_1072.md](../data/partecipate-pubbliche-1072/README_DATI_1072.md):
+    società partecipate (studio, ricerca e schede). Non nominare persone
+    fisiche: un fornitore ha un nome solo se ha forma collettiva.
+  - [scripts/etl/anac_salti_fornitori.py](../scripts/etl/anac_salti_fornitori.py):
+    regola e verifica dei casi di `/controlli/radar-anomalie`. Un'impresa ha un
+    nome solo se ANAC e TED coincidono; lo stato attuale richiede una fonte, le
+    immagini solo licenze che ne permettono la pubblicazione.
   - [docs/EDUCATION_ATLAS_POC.md](EDUCATION_ATLAS_POC.md): atlante istruzione
     e vincoli di join.
   - Fonti e contratti OpenCivitas:
@@ -259,6 +275,7 @@ a caso.
   [tests/pnrr-projects.test.mjs](../tests/pnrr-projects.test.mjs),
   [tests/anac-entity-procurement-page.test.mjs](../tests/anac-entity-procurement-page.test.mjs),
   [tests/company-atlas.test.mjs](../tests/company-atlas.test.mjs),
+  [tests/partecipate.test.mjs](../tests/partecipate.test.mjs),
   [tests/education-atlas.test.mjs](../tests/education-atlas.test.mjs),
   [tests/opencivitas-2015-route.test.mjs](../tests/opencivitas-2015-route.test.mjs),
   [tests/opencivitas-2019-functions-route.test.mjs](../tests/opencivitas-2019-functions-route.test.mjs),

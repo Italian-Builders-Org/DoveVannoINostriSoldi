@@ -1,16 +1,17 @@
 import type { CSSProperties } from "react";
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { RegionCrest, RegionCrestAttribution } from "@/components/region-crest";
 import { queryCptRegionalFiscal } from "@/lib/cpt-regional-fiscal-snapshot";
 import { longDate } from "@/lib/format";
 import styles from "./fisco.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/territori/fisco",
   title: "Entrate e spese pubbliche per territorio",
   description:
     "Entrate, spese e saldo contabile territorializzato della Pubblica Amministrazione consolidata, con valori totali, pro capite e per km² CPT 2023.",
-};
+});
 
 type Measure = "per-abitante" | "per-km2" | "totale";
 
@@ -102,7 +103,7 @@ export default async function RegionalFiscalPage({
 
       <nav className={styles.metricSelector} aria-label="Misura del confronto CPT">
         {(["per-abitante", "per-km2", "totale"] as const).map((value) => (
-          <Link key={value} href={`/territori/fisco?misura=${value}`} aria-current={measure === value ? "page" : undefined}>
+          <Link prefetch={false} key={value} href={`/territori/fisco?misura=${value}`} aria-current={measure === value ? "page" : undefined}>
             {value === "per-abitante" ? "Per abitante" : value === "per-km2" ? "Per km²" : "Totale"}
           </Link>
         ))}
@@ -217,7 +218,7 @@ export default async function RegionalFiscalPage({
         </dl>
         <p>
           Fonte: <a href={data.provenance.catalogUrl} target="_blank" rel="noreferrer">Sistema Conti Pubblici Territoriali: catalogo ufficiale<span className={styles.visuallyHidden}>, si apre in una nuova scheda</span></a>.
-          Snapshot verificato il {longDate(data.provenance.observedAt)}; i dati arrivano al {data.year}. <Link className="link-arrow" href="/fonti/stato">Controlla lo stato delle fonti</Link>
+          Snapshot verificato il {longDate(data.provenance.observedAt)}; i dati arrivano al {data.year}. <Link prefetch={false} className="link-arrow" href="/fonti/stato">Controlla lo stato delle fonti</Link>
         </p>
         <div className={styles.sources}>
           <h3>Fonti e verifiche</h3>

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "comuni-riscossione",
+  "version": "2026.2",
+  "observedAt": "2026-12-24",
+  "expectedComuni": 7894,
+  "expectedReported": {
+    "2023": 7825,
+    "2024": 7800,
+    "2025": 7693
+  },
+  "rendiconti": {
+    "2023": {
+      "path": ".cache/comuni-riscossione/2023.zip",
+      "url": "https://openbdap.rgs.mef.gov.it/Datasets_FET/Rendiconto/2023/2023_Rendiconto%20-%20Schemi%20di%20bilancio.zip",
+      "bytes": 343640915,
+      "sha256": "39441e7f6054e1b5ee68ea597a55738989223cea553bb26f9c7697211532aa77"
+    },
+    "2024": {
+      "path": ".cache/comuni-riscossione/2024.zip",
+      "url": "https://openbdap.rgs.mef.gov.it/Datasets_FET/Rendiconto/2024/2024_Rendiconto%20-%20Schemi%20di%20bilancio.zip",
+      "bytes": 346762193,
+      "sha256": "8ba4d66b8c8feef3d29f30cdae0c4a7aca774cd6f3191624190369399f340a7e"
+    },
+    "2025": {
+      "path": ".cache/comuni-riscossione/2025.zip",
+      "url": "https://openbdap.rgs.mef.gov.it/Datasets_FET/Rendiconto/2025/2025_Rendiconto%20-%20Schemi%20di%20bilancio.zip",
+      "bytes": 352539204,
+      "sha256": "ec6ec4ddc9e0da1fbf505202f7193a7e57472712bcb7ea9eb1a795b3e81f8284"
+    }
+  },
+  "geography": {
+    "path": "src/data/generated/istat-municipality-geography.json",
+    "sha256": "0f7f042f631c81bb879160e2a5543132c031160e80d96b0340526697e773bb41",
+    "url": "https://situas.istat.it/web/#/territorio"
+  },
+  "crisis": {
+    "path": "src/data/generated/comuni-dissesto.json",
+    "officialSha256": "b42ddf938cd1cd57c7659cfb616b3f466166675035f4c2a9bf92c80511790b9c",
+    "referenceDate": "2025-12-31",
+    "deliberation": "15/SEZAUT/2026/FRG",
+    "title": "Relazione al Parlamento sui Comuni in situazione di crisi finanziaria 2025",
+    "url": "https://www.corteconti.it/HOME/Documenti/DettaglioDocumenti?Id=882022fa-68a9-413b-9902-2381928305a0"
+  }
+}

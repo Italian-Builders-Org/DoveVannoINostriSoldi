@@ -66,7 +66,8 @@ test("research catalogue keeps 79 investigation prompts, seven proposals, and of
 
   const page = await read("../src/app/studi/rendite-inefficienze/page.tsx");
   const index = await read("../src/app/studi/page.tsx");
-  assert.match(index, /href="\/studi\/rendite-inefficienze"/);
+  // The archive lists its entries as data, so the link may be a JSX attribute or an `href:` field.
+  assert.match(index, /href(?:=|:\s*)"\/studi\/rendite-inefficienze"/);
   assert.match(index, /Cataloghi di ricerca/);
   assert.doesNotMatch(index, /\b[Bb]ozza/);
   assert.doesNotMatch(page, /\b[Bb]ozza/);

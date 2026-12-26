@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import "./helpers/register-ts-alias.mjs";
 
-const { getStateSpendingSnapshot, normalizeBdapPackage } = await import("../src/lib/bdap-payments.ts");
+const { getStateAdministrationSpending, getStateSpendingSnapshot, normalizeBdapPackage } = await import("../src/lib/bdap-payments.ts");
 const { queryPublicDataset } = await import("../src/lib/mcp/datasets.ts");
 
 const packageId = "12345678-1234-4abc-8def-1234567890ab";
@@ -196,6 +196,13 @@ test("annual OpenBDAP queries prefer consuntivo and monthly queries stay monthly
     assert.equal(annual.sources.missionAdministration?.releaseKind, "consuntivo");
     assert.equal(annual.sources.administrationEconomic?.releaseKind, "consuntivo");
     assert.ok(calls.every((code) => code.startsWith("PBS_SPE_RND_")));
+
+    // The source row says "02": both spellings open that ministry.
+    for (const code of ["2", "02"]) {
+      const ministry = await getStateAdministrationSpending(code, { year: 2025 });
+      assert.deepEqual([ministry.administration.code, ministry.administration.totalPaid], ["2", 100]);
+      assert.equal(ministry.availability.economicBreakdown, "available");
+    }
 
     calls.length = 0;
     const annualMcp = await queryPublicDataset({

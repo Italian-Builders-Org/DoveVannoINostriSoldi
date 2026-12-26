@@ -106,17 +106,3 @@
   min-height: 0 !important;
   overflow: hidden !important;
 }
-
-@media (max-width: 719px) {
-  .immersivePage {
-    height: auto;
-    min-height: 100dvh;
-    max-height: none;
-    overflow: visible;
-  }
-
-  .viewerFrame {
-    min-height: calc(100dvh - 64px);
-    height: calc(100dvh - 64px);
-  }
-}

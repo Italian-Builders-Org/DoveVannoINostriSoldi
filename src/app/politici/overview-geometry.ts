@@ -126,10 +126,13 @@ export function overviewBridge(from: { x: number; y: number }, to: { x: number; 
   return `M ${from.x.toFixed(1)} ${from.y.toFixed(1)} C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${to.x.toFixed(1)} ${to.y.toFixed(1)}`;
 }
 
+const IT_COLLATOR = new Intl.Collator("it");
+const DEFAULT_COLLATOR = new Intl.Collator();
+
 function orderedGroupIds(map: RepublicMap, chamberId: ChamberId): string[] {
   return map.groups
     .filter((group) => group.chamberId === chamberId)
-    .toSorted((a, b) => a.shortLabel.localeCompare(b.shortLabel, "it") || a.id.localeCompare(b.id))
+    .toSorted((a, b) => IT_COLLATOR.compare(a.shortLabel, b.shortLabel) || DEFAULT_COLLATOR.compare(a.id, b.id))
     .map((group) => group.id);
 }
 
@@ -137,15 +140,29 @@ function orderedGroupIds(map: RepublicMap, chamberId: ChamberId): string[] {
 export type ChamberGroupCount = { groupId: string; family: string; count: number; };
 
 function todayCounts(map: RepublicMap, chamberId: ChamberId): { counts: ChamberGroupCount[]; total: number; } {
-  const members = map.people.filter((person) => person.chamberId === chamberId);
+  const countsByGroup = new Map<string, number>();
+  let total = 0;
+  for (let i = 0; i < map.people.length; i++) {
+    const person = map.people[i]!;
+    if (person.chamberId !== chamberId) continue;
+    total++;
+    if (person.groupId) {
+      countsByGroup.set(person.groupId, (countsByGroup.get(person.groupId) ?? 0) + 1);
+    }
+  }
+  const familyByGroup = new Map<string, string>();
+  for (let i = 0; i < map.groups.length; i++) {
+    const group = map.groups[i]!;
+    if (group.chamberId === chamberId) familyByGroup.set(group.id, group.partyFamily);
+  }
   return {
     counts: orderedGroupIds(map, chamberId).map((groupId) => ({
       groupId,
-      family: map.groups.find((group) => group.id === groupId)?.partyFamily ?? "misto",
-      count: members.filter((person) => person.groupId === groupId).length,
+      family: familyByGroup.get(groupId) ?? "misto",
+      count: countsByGroup.get(groupId) ?? 0,
     })),
     // Today's bands are shares of every sitting member, as before #556.
-    total: members.length,
+    total,
   };
 }
 

@@ -1,4 +1,6 @@
-import type { Metadata } from "next";
+import { CatalogFilters } from "@/components/catalog-filters";
+import catalog from "@/components/catalog-search.module.css";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Form from "next/form";
 import Link from "next/link";
 import { compactEuro, integer } from "@/lib/format";
@@ -13,11 +15,12 @@ import {
 } from "@/lib/masaf-logistica-mercati-snapshot";
 import styles from "./logistica-mercati.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/coesione/logistica-mercati",
   title: "Logistica mercati agroalimentari · MASAF PNRR",
   description:
     "Progetti della linea Mercati (PNRR M2C1I2.01): graduatoria MASAF, agevolazioni richieste e concesse, CUP e avanzamento ReGiS quando documentati.",
-};
+});
 
 type PageParams = Record<string, string | string[] | undefined>;
 
@@ -193,30 +196,10 @@ export default async function MasafLogisticaMercatiPage({
   const summaries = getMasafMercatiSummaries();
   const sources = Object.values(meta.sources);
 
-  return (
-    <main className="shell page">
-      <nav className={styles.crumbs} aria-label="Percorso">
-        <Link href="/coesione">Fondi e progetti</Link>
-        <span>/</span>
-        <strong>Logistica mercati</strong>
-      </nav>
-
-      <header className={styles.hero}>
-        <p className={styles.eyebrow}>MASAF · PNRR {meta.measure.pnrrCode} · linea {meta.measure.line}</p>
-        <h1>Logistica dei mercati agroalimentari all&apos;ingrosso</h1>
-        <p>{meta.measure.officialName}.</p>
-        <p>
-          Perimetro ufficiale della <strong>sola linea Mercati</strong>: {integer(meta.counts.projects)} progetti
-          della graduatoria consolidata. Non include Imprese e Porti della stessa misura PNRR. Titolare:{" "}
-          {meta.measure.holder}. Gestore: {meta.measure.gestore}.
-        </p>
-        <p className={styles.meta}>
-          Periodo: {meta.referencePeriod.label}. Come arrivarci: menu{" "}
-          <Link href="/coesione">Fondi e progetti</Link> → Logistica mercati agroalimentari, oppure da{" "}
-          <Link href="/pnrr">Tutti i progetti PNRR</Link>.
-        </p>
-      </header>
-
+  const activeFilters = [requested.area, requested.stato].filter(Boolean).length;
+  const isFiltered = Boolean(requested.q || activeFilters);
+  const overview = (
+    <>
       <section className={styles.stats} aria-label="Riepilogo snapshot">
         <div className={styles.stat}>
           <strong>{integer(meta.counts.projects)}</strong>
@@ -259,18 +242,35 @@ export default async function MasafLogisticaMercatiPage({
         <SummaryTable title="Riepilogo per regione ReGiS" labelHeader="Regione" rows={summaries.byRegione} />
         <RecipientsTable rows={summaries.topBeneficiari} />
       </div>
+    </>
+  );
 
-      <section className={styles.panel} aria-labelledby="filtri-title">
-        <h2 id="filtri-title">Filtra i progetti</h2>
-        <p>Richiesta, concessione, finanziamento ReGiS ed erogazioni restano campi separati.</p>
-        <Form action="/coesione/logistica-mercati" className={styles.form}>
-          <label>
-            <span>Ricerca</span>
-            <input name="q" defaultValue={requested.q ?? ""} placeholder="Beneficiario, CUP, comune…" />
-          </label>
+  return (
+    <main className="shell page">
+      <header className={styles.hero}>
+        <p className={styles.eyebrow}>MASAF · PNRR {meta.measure.pnrrCode} · linea {meta.measure.line}</p>
+        <h1>Logistica dei mercati agroalimentari all&apos;ingrosso</h1>
+        <p>
+          {integer(meta.counts.projects)} progetti della <strong>sola linea Mercati</strong> · {meta.referencePeriod.label}.
+          Sono escluse le linee Imprese e Porti.
+        </p>
+      </header>
+
+      <Form
+        action="/coesione/logistica-mercati"
+        key={JSON.stringify(requested)}
+        role="search"
+        aria-label="Filtra i progetti"
+        className={`catalog-search ${catalog.form}`}
+      >
+        <label>
+          Cerca un progetto
+          <input type="search" name="q" defaultValue={requested.q ?? ""} placeholder="Beneficiario, CUP, comune…" />
+        </label>
+        <CatalogFilters count={activeFilters}>
           <label>
             <span>Macro-area</span>
-            <select name="area" defaultValue={requested.area ?? ""}>
+            <select className="input" name="area" defaultValue={requested.area ?? ""}>
               <option value="">Tutte</option>
               <option value="Nord">Nord</option>
               <option value="Centro">Centro</option>
@@ -279,27 +279,25 @@ export default async function MasafLogisticaMercatiPage({
           </label>
           <label>
             <span>Stato documentato</span>
-            <select name="stato" defaultValue={requested.stato ?? ""}>
+            <select className="input" name="stato" defaultValue={requested.stato ?? ""}>
               <option value="">Tutti</option>
               <option value="concessione-pubblicata">Concessione pubblicata</option>
               <option value="in-graduatoria">Solo in graduatoria</option>
             </select>
           </label>
-          <button className="btn btn-primary" type="submit">
-            Applica
-          </button>
-        </Form>
-        {error ? (
-          <p className={styles.error} role="alert">
-            {error}
-          </p>
-        ) : null}
-      </section>
+        </CatalogFilters>
+        {isFiltered ? <Link href="/coesione/logistica-mercati">Azzera</Link> : null}
+        <button className="btn btn-primary" type="submit">Cerca</button>
+      </Form>
+      {error ? <p className={styles.error} role="alert">{error}</p> : null}
+
+      {!isFiltered && overview}
 
       <section aria-labelledby="elenco-title">
         <h2 id="elenco-title">
           Elenco ({integer(result.total)} di {integer(meta.counts.projects)})
         </h2>
+        <p>Richiesta, concessione, finanziamento ReGiS ed erogazioni restano campi separati.</p>
         {result.projects.length === 0 ? (
           <p className={styles.empty}>Nessun progetto con questi filtri.</p>
         ) : (
@@ -396,6 +394,8 @@ export default async function MasafLogisticaMercatiPage({
         )}
       </section>
 
+      {isFiltered && overview}
+
       <section className={styles.panel} aria-labelledby="dinieghi-title">
         <h2 id="dinieghi-title">Domande non ammesse ({integer(masafMercatiDenials.length)})</h2>
         <div className="table-scroll" role="region" aria-label="Domande non ammesse" tabIndex={0}>
@@ -424,6 +424,8 @@ export default async function MasafLogisticaMercatiPage({
 
       <section className={styles.caveats} aria-labelledby="limiti-title">
         <h2 id="limiti-title">Limiti e lettura</h2>
+        <p>{meta.measure.officialName}. Titolare: {meta.measure.holder}. Gestore: {meta.measure.gestore}.</p>
+        <p><Link href="/coesione">Fondi e progetti</Link> · <Link href="/pnrr">Tutti i progetti PNRR</Link></p>
         <ul>
           {meta.caveats.map((caveat) => (
             <li key={caveat}>{caveat}</li>

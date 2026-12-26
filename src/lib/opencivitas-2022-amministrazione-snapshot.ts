@@ -1,5 +1,6 @@
 import "server-only";
-import snapshotJson from "@/data/generated/opencivitas-2022-amministrazione.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import {
   assertOpenCivitas2022AmministrazioneSnapshot,
   type OpenCivitas2022AmministrazioneSnapshot,
@@ -7,7 +8,9 @@ import {
 import { resolveOpenCivitasRegionName } from "@/lib/region-query";
 
 export const openCivitas2022AmministrazioneSnapshot: OpenCivitas2022AmministrazioneSnapshot =
-  assertOpenCivitas2022AmministrazioneSnapshot(snapshotJson);
+  assertOpenCivitas2022AmministrazioneSnapshot(
+    readJsonSnapshot(join(process.cwd(), "src/data/generated/opencivitas-2022-amministrazione.json"), 2 * 1024 * 1024),
+  );
 
 export function queryOpenCivitas2022Amministrazione(filters: {
   region?: string;

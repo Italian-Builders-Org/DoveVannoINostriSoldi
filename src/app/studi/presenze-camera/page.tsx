@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { cameraPresenzeStudy as study } from "@/lib/studies";
 import { PUBLIC_SITE_URL } from "@/lib/site";
@@ -12,6 +12,7 @@ import {
   ShareStack,
   type DeputyRow,
 } from "./presenze-charts";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const pct = (n: number) =>
   `${n.toLocaleString("it-IT", { maximumFractionDigits: 1, minimumFractionDigits: 1 })}%`;
@@ -20,7 +21,8 @@ const pdfHref = `${study.assetPath}/presenze-camera.pdf`;
 const date = new Intl.DateTimeFormat("it-IT", { dateStyle: "long", timeZone: "UTC" });
 const longDate = (iso: string) => date.format(new Date(`${iso}T00:00:00Z`));
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi/presenze-camera",
   title: `${study.title} · Studi`,
   description: study.description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${study.path}` },
@@ -31,7 +33,7 @@ export const metadata: Metadata = {
     url: `${PUBLIC_SITE_URL}${study.path}`,
     modifiedTime: study.revisedAt,
   },
-};
+});
 
 function RankTable({ caption, rows }: { caption: string; rows: readonly DeputyRow[] }) {
   return (
@@ -86,11 +88,24 @@ export default function CameraPresenzeStudyPage() {
 
   return (
     <main className={`shell page ${styles.page}`}>
-      <Link href="/studi">← Tutti gli studi</Link>
       <header className={styles.intro}>
         <p className={styles.eyebrow}>{study.series} · Versione {study.version}</p>
         <h1>{study.title}</h1>
         <p>{study.subtitle}.</p>
+        <dl className={styles.stats}>
+          <div>
+            <dt>Votazioni elettroniche</dt>
+            <dd>{count(h.totalVotes)}</dd>
+          </div>
+          <div>
+            <dt>Presenza ufficiale, mediana</dt>
+            <dd>{pct(h.presence.median)}</dd>
+          </div>
+          <div>
+            <dt>Voti espressi, mediana</dt>
+            <dd>{pct(h.votes.median)}</dd>
+          </div>
+        </dl>
         <p className={styles.meta}>
           DoveVannoINostriSoldi · Pubblicato il <time dateTime={study.publishedOn}>{longDate(study.publishedOn)}</time>
           <br />
@@ -112,21 +127,6 @@ export default function CameraPresenzeStudyPage() {
         sulle votazioni elettroniche in Aula. Non misura la presenza fisica continua né il lavoro in
         commissione.
       </aside>
-
-      <dl className={styles.stats}>
-        <div>
-          <dt>Votazioni elettroniche</dt>
-          <dd>{count(h.totalVotes)}</dd>
-        </div>
-        <div>
-          <dt>Presenza ufficiale, mediana</dt>
-          <dd>{pct(h.presence.median)}</dd>
-        </div>
-        <div>
-          <dt>Voti espressi, mediana</dt>
-          <dd>{pct(h.votes.median)}</dd>
-        </div>
-      </dl>
 
       <section className={styles.section} aria-labelledby="in-breve">
         <h2 id="in-breve">In breve</h2>
@@ -405,6 +405,7 @@ export default function CameraPresenzeStudyPage() {
           </p>
         </details>
       </section>
+      <StudyNewsletterCta />
     </main>
   );
 }

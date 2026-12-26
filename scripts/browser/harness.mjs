@@ -89,9 +89,11 @@ export async function launchBrowser({
   headless = true,
   timeoutMs = BROWSER_LAUNCH_TIMEOUT_MS,
   extraArgs = [],
+  ignoreDefaultArgs = false,
 } = {}) {
   return puppeteer.launch({
     args: ["--disable-dev-shm-usage", "--no-sandbox", "--disable-setuid-sandbox", ...extraArgs],
+    ignoreDefaultArgs,
     executablePath: executablePath ?? resolveBrowserExecutable(),
     headless,
     timeout: timeoutMs,

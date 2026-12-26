@@ -15,6 +15,23 @@ const SOURCE_MAX = 100;
 const PATH_MAX = 120;
 const PATH_RE = /^\/[a-z0-9/_-]*$/i;
 
+/** The site's chart colours in light mode (design-system.css): the shared image has no CSS variables. */
+export const SHARE_FACT_COLORS = {
+  red: "#b42332",
+  blue: "#2f6fb5",
+  orange: "#cc6020",
+  teal: "#13968a",
+  ochre: "#ad8200",
+  violet: "#6d55c9",
+} as const;
+export type ShareFactColor = keyof typeof SHARE_FACT_COLORS;
+
+export type ShareFactBar = Readonly<{ label: string; amount: string; /** 1 to 100, the longest is 100. */ width: number }>;
+/** The drawing of the card: two amounts side by side, or «1 in 18». */
+export type ShareFactVisual =
+  | Readonly<{ kind: "bars"; bars: readonly [ShareFactBar, ShareFactBar] }>
+  | Readonly<{ kind: "dots"; on: number; of: number }>;
+
 export type ShareFactCardInput = {
   title: string;
   value: string;
@@ -22,6 +39,8 @@ export type ShareFactCardInput = {
   source?: string;
   /** Page path on the public site, e.g. `/debito`. */
   path: string;
+  color?: ShareFactColor;
+  visual?: ShareFactVisual;
 };
 
 export type ShareFactCardParsed = {
@@ -32,6 +51,8 @@ export type ShareFactCardParsed = {
   path: string;
   pageUrl: string;
   hostLabel: string;
+  color: ShareFactColor | null;
+  visual: ShareFactVisual | null;
 };
 
 export class ShareFactCardError extends Error {
@@ -80,6 +101,42 @@ function parsePath(raw: string | null): string {
   return path === "" ? "/" : path;
 }
 
+function parseColor(raw: string | null): ShareFactColor | null {
+  if (raw === null) return null;
+  if (!Object.hasOwn(SHARE_FACT_COLORS, raw)) throw new ShareFactCardError("invalid_color");
+  return raw as ShareFactColor;
+}
+
+function parseCount(raw: string | undefined, max: number): number {
+  const value = /^\d{1,3}$/.test(raw ?? "") ? Number(raw) : 0;
+  if (value < 1 || value > max) throw new ShareFactCardError("invalid_visual");
+  return value;
+}
+
+function parseVisual(raw: string | null): ShareFactVisual | null {
+  if (raw === null) return null;
+  const [kind, ...parts] = raw.split(";");
+  if (kind === "dots" && parts.length === 2) {
+    const of = parseCount(parts[1], 20);
+    return { kind, on: parseCount(parts[0], of), of };
+  }
+  if (kind === "bars" && parts.length === 6) {
+    const bar = (at: number): ShareFactBar => ({
+      label: requireField(parts[at], "label", 32),
+      amount: requireField(parts[at + 1], "amount", 16),
+      width: parseCount(parts[at + 2], 100),
+    });
+    return { kind, bars: [bar(0), bar(3)] };
+  }
+  throw new ShareFactCardError("invalid_visual");
+}
+
+function serializeVisual(visual: ShareFactVisual): string {
+  return visual.kind === "dots"
+    ? `dots;${visual.on};${visual.of}`
+    : `bars;${visual.bars.map((bar) => `${bar.label};${bar.amount};${bar.width}`).join(";")}`;
+}
+
 export function parseShareFactCardSearchParams(
   params: URLSearchParams,
 ): ShareFactCardParsed {
@@ -91,7 +148,10 @@ export function parseShareFactCardSearchParams(
   const pageUrl = new URL(path, PUBLIC_SITE_URL).toString();
   const hostLabel = new URL(PUBLIC_SITE_URL).host.replace(/^www\./, "");
 
-  return { title, value, detail, source, path, pageUrl, hostLabel };
+  const color = parseColor(params.get("color"));
+  const visual = parseVisual(params.get("visual"));
+
+  return { title, value, detail, source, path, pageUrl, hostLabel, color, visual };
 }
 
 export function buildShareFactCardPath(input: ShareFactCardInput): string {
@@ -101,6 +161,8 @@ export function buildShareFactCardPath(input: ShareFactCardInput): string {
   if (input.detail?.trim()) params.set("detail", collapseWhitespace(input.detail));
   if (input.source?.trim()) params.set("source", collapseWhitespace(input.source));
   params.set("path", input.path.trim() || "/");
+  if (input.color) params.set("color", input.color);
+  if (input.visual) params.set("visual", serializeVisual(input.visual));
   // Validate before exposing the URL to the client.
   parseShareFactCardSearchParams(params);
   return `/api/share/card?${params.toString()}`;

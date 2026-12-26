@@ -1,17 +1,33 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
-import rawDetail from "@/data/generated/siope-nonmunicipal-detail.json";
+import { join } from "node:path";
+import { readJsonSnapshotWithDigest } from "@/lib/data/read-json-snapshot";
 import nativeProvenance from "@/data/generated/siope-nonmunicipal-provenance.json";
 import viewProof from "@/data/generated/siope-nonmunicipal-view-proof.json";
-import integratedCatalog from "@/data/generated/integrated/catalog.json";
-import datasetProof from "../../data/source-ledger/dataset-proof.json";
 import integratedReleaseProof from "../../data/source-ledger/release-proof.json";
 import inventoryReceipt from "../../data/source-ledger/datasets/siope-inventario-enti.receipt.json";
 import metroReceipt from "../../data/source-ledger/datasets/siope-uscite-citta-metropolitane.receipt.json";
 import provinceReceipt from "../../data/source-ledger/datasets/siope-uscite-province.receipt.json";
 import aslReceipt from "../../data/source-ledger/datasets/siope-uscite-asl.receipt.json";
 import regionReceipt from "../../data/source-ledger/datasets/siope-uscite-regioni.receipt.json";
+
+const rawDetailArtifact = readJsonSnapshotWithDigest(
+  join(process.cwd(), "src/data/generated/siope-nonmunicipal-detail.json"),
+  16 * 1024 * 1024,
+);
+const integratedCatalogArtifact = readJsonSnapshotWithDigest(
+  join(process.cwd(), "src/data/generated/integrated/catalog.json"),
+  4 * 1024 * 1024,
+);
+const datasetProofArtifact = readJsonSnapshotWithDigest(
+  join(process.cwd(), "data/source-ledger/dataset-proof.json"),
+  8 * 1024 * 1024,
+);
+const integratedCatalog = integratedCatalogArtifact.value as {
+  datasets: Array<{ id: string; receiptSha256: string }>;
+};
+const datasetProof = datasetProofArtifact.value as { catalogSha256: string };
 
 export type NonMunicipalYear = {
   year: 2024 | 2025 | 2026;
@@ -68,11 +84,12 @@ function validAcquisitionDate(value: unknown): value is string {
   return parsed.toISOString().slice(0, 10) <= today;
 }
 
-function assertReleaseBinding(value: Detail): void {
+function assertReleaseBinding(value: Detail, precomputedDetailSha256?: string): void {
   const native = nativeProvenance as { schemaVersion: number; attestation?: string; detailSha256?: string; releaseId: string; sources: Record<string, NonMunicipalYear["provenance"]>; projections: Record<string, { bytes: number; sha256: string; rows: number }>; inputReceiptSha256?: string; inputReceipt?: unknown };
+  const detailSha256 = precomputedDetailSha256 ?? sha256Canonical(value);
   if (viewProof.nativeProvenanceSha256 !== sha256Canonical(native) || native.releaseId !== value.releaseId) throw new Error("SIOPE non comunale: manifest provenienza divergente");
   if (native.schemaVersion === 1) {
-    if (native.attestation !== "historical-not-reattested" || native.detailSha256 !== sha256Canonical(value)) throw new Error("SIOPE non comunale: vista storica divergente");
+    if (native.attestation !== "historical-not-reattested" || native.detailSha256 !== detailSha256) throw new Error("SIOPE non comunale: vista storica divergente");
   } else if (native.schemaVersion === 2) {
     if (native.inputReceiptSha256 !== sha256Canonical(native.inputReceipt) || native.releaseId !== createHash("sha256").update(canonicalJson({ inputReceiptSha256: native.inputReceiptSha256, projections: native.projections, sources: native.sources })).digest("hex")) throw new Error("SIOPE non comunale: ricevuta della release divergente");
   } else throw new Error("SIOPE non comunale: attestazione sconosciuta");
@@ -86,7 +103,7 @@ function assertReleaseBinding(value: Detail): void {
     "siope-uscite-province": provinceReceipt,
     "siope-uscite-regioni": regionReceipt,
   } as const;
-  if (viewProof.schemaVersion !== 1 || viewProof.scope !== "non-municipal-payments-view" || viewProof.releaseId !== value.releaseId || viewProof.detailSha256 !== sha256Canonical(value) || viewProof.catalogSha256 !== sha256Canonical(integratedCatalog) || viewProof.datasetProofSha256 !== sha256Canonical(datasetProof) || viewProof.integratedReleaseSetSha256 !== integratedReleaseProof.releaseSetSha256 || datasetProof.catalogSha256 !== viewProof.catalogSha256) throw new Error("SIOPE non comunale: proof della release divergente");
+  if (viewProof.schemaVersion !== 1 || viewProof.scope !== "non-municipal-payments-view" || viewProof.releaseId !== value.releaseId || viewProof.detailSha256 !== detailSha256 || viewProof.catalogSha256 !== integratedCatalogArtifact.sha256 || viewProof.datasetProofSha256 !== datasetProofArtifact.sha256 || viewProof.integratedReleaseSetSha256 !== integratedReleaseProof.releaseSetSha256 || datasetProof.catalogSha256 !== viewProof.catalogSha256) throw new Error("SIOPE non comunale: proof della release divergente");
   const catalogEntries = new Map(integratedCatalog.datasets.map((entry) => [entry.id, entry]));
   for (const [datasetId, receipt] of Object.entries(receipts)) {
     const receiptSha256 = sha256Canonical(receipt);
@@ -96,7 +113,7 @@ function assertReleaseBinding(value: Detail): void {
   }
 }
 
-export function assertSiopeNonMunicipalDetail(value: Detail): asserts value is Detail & { entities: SiopeNonMunicipalEntity[] } {
+function validateSiopeNonMunicipalDetail(value: Detail, precomputedDetailSha256?: string): asserts value is Detail & { entities: SiopeNonMunicipalEntity[] } {
   if (value.schemaVersion !== 1 || value.scope !== "non-municipal-payments" || value.flow !== "uscite" || value.unit !== "EUR-cent" || value.accountingBasis !== "cash" || !/^[a-f0-9]{64}$/.test(value.releaseId) || !Array.isArray(value.entities)) throw new Error("SIOPE non comunale: contratto release non valido");
   const ipa = new Set<string>();
   const entities = value.entities as SiopeNonMunicipalEntity[];
@@ -118,14 +135,19 @@ export function assertSiopeNonMunicipalDetail(value: Detail): asserts value is D
       if (!Number.isSafeInteger(monthlyTotal) || !Number.isSafeInteger(titleTotal) || (year.amountCents !== null && (monthlyTotal !== year.amountCents || titleTotal !== year.amountCents))) throw new Error("SIOPE non comunale: riconciliazione non valida");
     }
   }
-  assertReleaseBinding(value);
+  assertReleaseBinding(value, precomputedDetailSha256);
 }
 
-const detail = rawDetail as Detail & { entities: SiopeNonMunicipalEntity[] };
-assertSiopeNonMunicipalDetail(detail);
+export function assertSiopeNonMunicipalDetail(value: Detail): asserts value is Detail & { entities: SiopeNonMunicipalEntity[] } {
+  validateSiopeNonMunicipalDetail(value);
+}
+
+const detail = rawDetailArtifact.value as Detail & { entities: SiopeNonMunicipalEntity[] };
+validateSiopeNonMunicipalDetail(detail, rawDetailArtifact.sha256);
 
 export const siopeNonMunicipalReleaseId = detail.releaseId;
 export const siopeNonMunicipalEntities = detail.entities;
+const entityByIpaCode = new Map(detail.entities.map((entity) => [entity.codiceIpa, entity]));
 
 export function getSiopeNonMunicipalTypeLabel(entity: SiopeNonMunicipalEntity): string {
   if (entity.entityType === "ASL") return "Azienda sanitaria locale";
@@ -135,7 +157,7 @@ export function getSiopeNonMunicipalTypeLabel(entity: SiopeNonMunicipalEntity): 
 }
 
 export function getSiopeNonMunicipalEntityByIpaCode(codiceIpa: string): SiopeNonMunicipalEntity | null {
-  return detail.entities.find((entity) => entity.codiceIpa === codiceIpa.trim()) ?? null;
+  return entityByIpaCode.get(codiceIpa.trim()) ?? null;
 }
 
 export function findSiopeNonMunicipalEntities(query = ""): readonly SiopeNonMunicipalEntity[] {

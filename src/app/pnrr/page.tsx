@@ -1,16 +1,18 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { IntegratedQueryError, selectPnrrProjects } from "@/lib/integrated-public-view";
 import { pnrrPaymentsMetadata, pnrrProjectMetadata, pnrrFilterNames, type PnrrFilter } from "@/lib/pnrr-projects-index";
 import { pnrrFunding, pnrrLocations } from "@/lib/pnrr-projects-view";
 import { compactEuroFromCents, integer } from "@/lib/format";
+import catalog from "@/components/catalog-search.module.css";
 import styles from "./pnrr.module.css";
 import { readableName, readableTitle } from "@/lib/readable-case";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/pnrr",
   title: "PNRR · cerca i progetti in tutta Italia",
   description: "291.398 registrazioni ReGiS del 13 giugno 2026: progetti, finanziamenti, pagamenti e territori di tutte le missioni PNRR, con fonte Italia Domani.",
-};
+});
 
 type Params = Record<string, string | string[] | undefined>;
 const labels: Record<PnrrFilter, string> = {
@@ -42,6 +44,7 @@ export default async function PnrrPage({ searchParams }: { searchParams: Promise
     error = caught.message;
   }
   const value = (field: PnrrFilter) => typeof params[field] === "string" ? params[field] : "";
+  const activeFilters = pnrrFilterNames.filter((field) => field !== "cup" && value(field));
   const select = (field: keyof typeof options) => (
     <label className={styles.field} key={field}>
       <span>{labels[field]}</span>
@@ -56,36 +59,37 @@ export default async function PnrrPage({ searchParams }: { searchParams: Promise
       <header className={styles.intro}>
         <p className={styles.eyebrow}>ITALIA DOMANI · REGIS</p>
         <h1>Dove sono i progetti del PNRR</h1>
-        <p>Cerca per missione, territorio o codice progetto. Leggi chi lo attua, quanto è assegnato e quanto risulta già pagato nella fonte ufficiale.</p>
         <p className={styles.scope}>Dati al <strong>13 giugno 2026</strong> · acquisiti il 7 settembre 2026</p>
       </header>
-      <section className="stat-strip" aria-label="Copertura nazionale PNRR">
+      <form action="/pnrr" role="search" aria-label="Trova un progetto"
+        key={JSON.stringify(pnrrFilterNames.map(value))} className={`catalog-search ${catalog.form}`}>
+        <label>Codice progetto (CUP)
+          <input type="search" name="cup" defaultValue={value("cup")} maxLength={15} placeholder="Es. F81C23001370006" autoCapitalize="characters" spellCheck={false} />
+        </label>
+        <details open={activeFilters.length > 0}>
+          <summary>Filtri{activeFilters.length > 0 && ` (${activeFilters.length})`}</summary>
+          <div className={catalog.fields}>
+            {select("mission")}{select("region")}{select("measure")}
+            {select("component")}{select("submeasure")}
+            <label className={styles.field}><span>Codice fiscale attuatore</span><input name="code" defaultValue={value("code")} maxLength={13} placeholder="Es. 97832870584" spellCheck={false} /></label>
+            <label className={styles.field}><span>Codice provincia</span><input name="province" defaultValue={value("province")} inputMode="numeric" maxLength={3} placeholder="Es. 058" /></label>
+            <label className={styles.field}><span>Codice comune ISTAT</span><input name="territory" defaultValue={value("territory")} inputMode="numeric" maxLength={6} placeholder="Es. 058091 per Roma" /></label>
+          </div>
+          <p className={styles.scope}>Codici territoriali a tre o sei cifre, come nella fonte. Il codice del comune unisce provincia e comune. I codici fiscali oscurati non sono ricercabili.</p>
+        </details>
+        {(value("cup") || activeFilters.length > 0) && <Link href="/pnrr">Azzera filtri</Link>}
+        <button className="btn btn-primary" type="submit">Cerca</button>
+      </form>
+      {error && <p className={styles.error} role="alert">{error} <Link href="/pnrr">Riparti dal catalogo</Link></p>}
+      <section className="stat-strip stat-overview" aria-label="Copertura nazionale PNRR">
         <div><span className="stat-label">Registrazioni ReGiS</span><span className="stat-value">291.398</span><span className="stat-note">CUP, codice locale e submisura</span></div>
         <div><span className="stat-label">CUP validi distinti</span><span className="stat-value">285.992</span><span className="stat-note">Più registrazioni possono avere lo stesso CUP</span></div>
         <div><span className="stat-label">Pagato PNRR</span><span className="stat-value">{compactEuroFromCents(paymentTotals.matchedPaymentPnrrCents)}</span><span className="stat-note">Su {integer(paymentCoverage.matchedRows)} registrazioni con pagamenti, stessa data</span></div>
       </section>
-      <aside className={styles.note}><strong>Finanziamento non significa pagamento.</strong> Il finanziamento è l’importo assegnato al progetto, anche se non ancora validato. Il pagato PNRR è la somma dei pagamenti sulla quota PNRR registrati dal soggetto attuatore in ReGiS: non dice che l’opera è conclusa. Se un progetto non compare nel file pagamenti scriviamo «non presente», non zero. La localizzazione indica dove si realizza; il soggetto attuatore è chi lo gestisce. Non calcoliamo percentuali di avanzamento né graduatorie di ritardo o spreco.</aside>
-      <section className={`panel ${styles.filters}`} aria-labelledby="filters-title">
-        <h2 id="filters-title">Trova un progetto</h2>
-        <form action="/pnrr">
-          <div className={styles.filterGrid}>
-            <label className={styles.field}><span>CUP</span><input name="cup" defaultValue={value("cup")} maxLength={15} placeholder="Es. F81C23001370006" autoCapitalize="characters" spellCheck={false} /></label>
-            {select("mission")}{select("region")}{select("measure")}
-          </div>
-          <details className={styles.advanced} open={Boolean(value("component") || value("submeasure") || value("code") || value("province") || value("territory"))}>
-            <summary>Altri filtri: componente, submisura, attuatore e comune</summary>
-            <div className={styles.filterGrid}>
-              {select("component")}{select("submeasure")}
-              <label className={styles.field}><span>Codice fiscale attuatore</span><input name="code" defaultValue={value("code")} maxLength={13} placeholder="Es. 97832870584" spellCheck={false} /></label>
-              <label className={styles.field}><span>Codice provincia</span><input name="province" defaultValue={value("province")} inputMode="numeric" maxLength={3} placeholder="Es. 058" /></label>
-              <label className={styles.field}><span>Codice comune ISTAT</span><input name="territory" defaultValue={value("territory")} inputMode="numeric" maxLength={6} placeholder="Es. 058091 per Roma" /></label>
-            </div>
-            <p>Codici territoriali a tre o sei cifre, come nella fonte. Il codice del comune unisce provincia e comune. I codici fiscali oscurati non sono ricercabili.</p>
-          </details>
-          <div className={styles.actions}><button type="submit">Filtra progetti</button><Link href="/pnrr">Azzera filtri</Link></div>
-        </form>
-      </section>
-      {error && <p className={styles.error} role="alert">{error} <Link href="/pnrr">Riparti dal catalogo</Link></p>}
+      <details className={styles.detail}>
+        <summary>Finanziamento non significa pagamento. Come leggere i dati</summary>
+        <p>Il finanziamento è l’importo assegnato al progetto, anche se non ancora validato. Il pagato PNRR è la somma dei pagamenti sulla quota PNRR registrati dal soggetto attuatore in ReGiS: non dice che l’opera è conclusa. Se un progetto non compare nel file pagamenti scriviamo «non presente», non zero. La localizzazione indica dove si realizza; il soggetto attuatore è chi lo gestisce. Non calcoliamo percentuali di avanzamento né graduatorie di ritardo o spreco.</p>
+      </details>
       {result && <section aria-labelledby="results-title" className={styles.results}>
         <div className={styles.resultHeading}><div><h2 id="results-title">{integer(result.matchedRows)} registrazioni trovate</h2><p>{result.rows.length > 0 ? `Mostrate ${integer(result.pagination.start + 1)} a ${integer(result.pagination.start + result.rows.length)}. Ordine per CUP, codice locale e submisura.` : "Nessuna registrazione corrisponde a tutti i filtri. Prova ad azzerarne uno."}</p></div><a href={`/api/pnrr/progetti?${new URLSearchParams({ ...result.filters, limit: "25", ...(typeof params.cursor === "string" ? { cursor: params.cursor } : {}) })}`}>Dati JSON</a></div>
         {result.matchedRows > 0 && (result.paymentSummary ? <dl className={styles.summary} aria-label="Totali delle registrazioni trovate">

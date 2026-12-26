@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Form from "next/form";
 import Link from "next/link";
 import { HorizontalScrollRegion } from "@/components/horizontal-scroll-region";
@@ -18,14 +18,15 @@ import {
   getMunicipalityGeographyByIstatCode,
   getRegionGeography,
 } from "@/lib/municipality-geography";
-import { MefIrpefSwissBorderNote } from "@/components/mef-irpef-swiss-border-note";
+import { MefIrpefSwissBorderFlag, MefIrpefSwissBorderNote } from "@/components/mef-irpef-swiss-border-note";
 import styles from "./irpef.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/territori/irpef",
   title: "Redditi e imposta netta dichiarata per territorio",
   description:
     "Contribuenti, redditi, imposta netta dichiarata e addizionali MEF 2024 per Regione, Provincia e Comune.",
-};
+});
 
 const PAGE_SIZE = 50;
 
@@ -311,7 +312,7 @@ export default async function MefIrpefPage({
       {queryError ? (
         <div className="notice warning-notice" role="alert">
           <strong>{queryErrorTitle}</strong>
-          <p>{queryError} {queryErrorDetail} <Link className="link-arrow" href="/territori/irpef">Azzera i filtri</Link></p>
+          <p>{queryError} {queryErrorDetail} <Link prefetch={false} className="link-arrow" href="/territori/irpef">Azzera i filtri</Link></p>
         </div>
       ) : null}
 
@@ -346,19 +347,19 @@ export default async function MefIrpefPage({
       <section className="panel" aria-labelledby="irpef-filters-title">
         <h2 className="panel-title" id="irpef-filters-title">Scegli il dettaglio territoriale</h2>
         <nav className={styles.levelTabs} aria-label="Livello territoriale">
-          <Link
+          <Link prefetch={false}
             aria-current={displayLevel === "region" ? "page" : undefined}
             href={`/territori/irpef?anno=${result.period.taxYear}&livello=regione`}
           >
             Regioni
           </Link>
-          <Link
+          <Link prefetch={false}
             aria-current={displayLevel === "province" ? "page" : undefined}
             href={`/territori/irpef?anno=${result.period.taxYear}&livello=provincia`}
           >
             Province
           </Link>
-          <Link
+          <Link prefetch={false}
             aria-current={displayLevel === "municipality" ? "page" : undefined}
             href={`/territori/irpef?anno=${result.period.taxYear}&livello=comune`}
           >
@@ -407,7 +408,7 @@ export default async function MefIrpefPage({
           ) : null}
           <div className={styles.filterActions}>
             <button className="btn btn-primary" type="submit">Applica</button>
-            <Link className="btn btn-secondary" href={resetUrl}>Azzera</Link>
+            <Link prefetch={false} className="btn btn-secondary" href={resetUrl}>Azzera</Link>
           </div>
         </Form>
         {displayLevel !== "region" && <p className={styles.filterHint}>
@@ -436,6 +437,10 @@ export default async function MefIrpefPage({
 
         {!awaitingMunicipalityFilter && result.data.length > 0 ? (
           <>
+          <label className={styles.columns}>
+            <input id="irpef-columns" type="checkbox" aria-controls="irpef-table" />
+            Mostra tutte le colonne
+          </label>
           <p className={styles.scrollHint} id="irpef-scroll-hint">
             Tabella larga: scorri orizzontalmente. Da tastiera, porta il focus sulla tabella e usa
             Freccia sinistra, Freccia destra, Inizio e Fine.
@@ -445,25 +450,25 @@ export default async function MefIrpefPage({
             ariaLabel="Redditi e variabili IRPEF per territorio"
             className={`table-scroll ${styles.tableRegion}`}
           >
-            <table className={`table ${styles.table}`}>
+            <table id="irpef-table" role="table" className={`table ${styles.table}`}>
               <caption>Contribuenti, redditi, imposta netta dichiarata e addizionali per territorio</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Territorio</th>
-                  <th className="num" scope="col">Contribuenti</th>
-                  <th scope="col">Contesto geografico</th>
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader" scope="col">Territorio</th>
+                  <th role="columnheader" className="num" scope="col">Contribuenti</th>
+                  <th role="columnheader" scope="col">Contesto geografico</th>
                   {METRIC_KEYS.map((key) => (
-                    <th className="num" key={key} scope="col">{METRIC_LABELS[key]}</th>
+                    <th role="columnheader" className="num" data-measure={key} key={key} scope="col">{METRIC_LABELS[key]}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {result.data.map((record) => {
                   const context = territoryContext(record, regionNames);
                   const geography = geographyContext(record, result.period.taxYear);
                   return (
-                    <tr key={`${record.territory.level}:${record.territory.code}`}>
-                      <th scope="row">
+                    <tr role="row" key={`${record.territory.level}:${record.territory.code}`}>
+                      <th role="rowheader" scope="row">
                         {record.territory.level === "region" ? (
                           <RegionCrest
                             regionCode={record.territory.code}
@@ -474,11 +479,18 @@ export default async function MefIrpefPage({
                         ) : null}{" "}
                         {territoryName(record)}
                         {context ? <small>{context}</small> : null}
+                        {METRIC_KEYS.some((key) => record.measures[key].coverage === "partial") && (
+                          <small className={styles.partialNote}>Dati parziali · vedi tutte le colonne</small>
+                        )}
+                        {record.territory.level === "municipality" && record.territory.swissBorderZone ? (
+                          <MefIrpefSwissBorderFlag className={styles.borderFlag} />
+                        ) : null}
                       </th>
-                      <td className="num">{integer(record.taxpayers)}</td>
-                      <td>{geography ?? "Non disponibile per questo livello"}</td>
+                      <td role="cell" className="num">{integer(record.taxpayers)}</td>
+                      <td role="cell">{geography ?? "Non disponibile per questo livello"}</td>
                       {METRIC_KEYS.map((key) => (
-                        <td className="num" key={key}>
+                        <td role="cell" className="num" data-measure={key} key={key}>
+                          <span className={styles.mobileLabel} aria-hidden="true">{METRIC_LABELS[key]}</span>
                           <TableAmount
                             measure={record.measures[key]}
                             referenceCents={amount(matched.measures[key])}
@@ -499,18 +511,18 @@ export default async function MefIrpefPage({
                 ? "Scegli una Regione, una Provincia o inserisci il nome di un Comune."
                 : "Nessun risultato. Prova un nome meno specifico o rimuovi uno dei filtri."}
             </p>
-            <Link className="btn btn-secondary" href={resetUrl}>Azzera i filtri</Link>
+            <Link prefetch={false} className="btn btn-secondary" href={resetUrl}>Azzera i filtri</Link>
           </div>
         )}
 
         {!awaitingMunicipalityFilter && result.pagination.total > result.pagination.limit ? (
           <nav className={styles.pagination} aria-label="Paginazione dei territori">
             {result.pagination.offset > 0 ? (
-              <Link className="btn btn-secondary" href={paginationUrl(result, previousOffset)}>← Precedenti</Link>
+              <Link prefetch={false} className="btn btn-secondary" href={paginationUrl(result, previousOffset)}>← Precedenti</Link>
             ) : <span aria-hidden="true" />}
             <span>Pagina {integer(Math.floor(result.pagination.offset / result.pagination.limit) + 1)}</span>
             {nextOffset < result.pagination.total ? (
-              <Link className="btn btn-secondary link-arrow" href={paginationUrl(result, nextOffset)}>Successivi</Link>
+              <Link prefetch={false} className="btn btn-secondary link-arrow" href={paginationUrl(result, nextOffset)}>Successivi</Link>
             ) : <span aria-hidden="true" />}
           </nav>
         ) : null}
@@ -551,7 +563,7 @@ export default async function MefIrpefPage({
           </dl>
           <p className={styles.sourceFooter}>
             Snapshot osservato il {longDate(result.period.observedAt)}. L’hash è un’impronta
-            calcolata dal progetto sul file osservato. <Link className="link-arrow" href="/fonti/stato">Controlla lo stato delle fonti</Link>
+            calcolata dal progetto sul file osservato. <Link prefetch={false} className="link-arrow" href="/fonti/stato">Controlla lo stato delle fonti</Link>
           </p>
         </div>
       </section>

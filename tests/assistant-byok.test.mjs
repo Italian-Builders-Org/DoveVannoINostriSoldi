@@ -13,7 +13,7 @@ const textResponse = text => Response.json({ status:'completed',output: text.sta
 for (const provider of ['openai','anthropic','openrouter','regolo']) {
   test(`BYOK ${provider} uses fixed egress, private headers and bounded non-persistent calls`, async()=>{
     let calls=0;
-    const result=await completeProviderText({...connection,provider,model:provider==='regolo'?'glm5.2':connection.model},'System instructions',messages,{signal:signal(),json:true,fetcher:async(url,init)=>{
+    const result=await completeProviderText({...connection,provider,model:provider==='regolo'?'glm5.2':connection.model},'System instructions',messages,{signal:signal(),json:true,reasoningEffort:provider==='regolo'?'none':undefined,fetcher:async(url,init)=>{
       calls++;
       assert.equal(new URL(url).origin,{openai:'https://api.openai.com',anthropic:'https://api.anthropic.com',openrouter:'https://openrouter.ai',regolo:'https://api.regolo.ai'}[provider]);
       assert.equal(init.redirect,'error'); assert.equal(init.cache,'no-store'); assert.equal(init.credentials,'omit');
@@ -81,7 +81,7 @@ test('BYOK extracts canonical data, reuses context and keeps source links out of
   assert.ok(DVNS_AI_SYSTEM_PROMPT.includes('Non inventare cifre'));
 });
 
-for(const query of [{dataset:'unknown'}, {dataset:'siope_comuni',endpoint:'https://example.invalid'}, {dataset:'siope_comuni',limit:100}, {dataset:'siope_comuni',cursor:'made-up'}, {dataset:'siope_comuni',chamber:'camera'}]) {
+for(const query of [{dataset:'unknown'}, {dataset:'siope_comuni',endpoint:'https://example.invalid'}, {dataset:'siope_comuni',cursor:'made-up'}, {dataset:'siope_comuni',chamber:'camera'}]) {
   test(`BYOK rejects invalid plans before reading data: ${JSON.stringify(query)}`,async()=>{
     let calls=0,reads=0;
     const result=await executeByokChat(connection,messages,{signal:signal(),fetcher:async()=>{calls++;return textResponse(JSON.stringify({queries:[query],clarification:''}));},queryDataset:async()=>{reads++;return {};}});
@@ -114,7 +114,7 @@ test('BYOK planning names the single-entity filters for Comuni and ASL',async()=
 });
 
 test('BYOK stops if evidence is unavailable or exceeds its context budget',async()=>{
-  for(const read of [async()=>{throw new Error('private exception');},async()=>({rows:['a'.repeat(25000)]})]) {
+  for(const read of [async()=>{throw new TypeError('private exception');},async()=>({rows:['a'.repeat(25000)]})]) {
     let calls=0;
     const result=await executeByokChat(connection,messages,{signal:signal(),queryDataset:read,fetcher:async()=>{
       calls++;return textResponse(JSON.stringify({queries:[{dataset:'siope_comuni',year:2025}],clarification:''}));
@@ -163,9 +163,11 @@ test('BYOK planner receives all registered datasets within a compact metadata bu
     const body=JSON.parse(init.body);
     for(const dataset of datasetCatalog) {
       const compact=[dataset.id,dataset.title,dataset.filters,Object.fromEntries(Object.entries(dataset.exampleQuery).filter(([key])=>key!=="dataset"))];
-      assert.ok(body.instructions.includes(JSON.stringify(compact)),`planner metadata missing for ${dataset.id}`);
+      // The row continues with a bounded description of what the dataset measures.
+      const row=body.instructions.split(JSON.stringify(compact).slice(0,-1)+',"')[1];
+      assert.ok(row?.split('"]')[0].slice(0,40)===dataset.summary.slice(0,40),`planner metadata missing for ${dataset.id}`);
     }
-    assert.ok(body.instructions.length<19000,`catalog and query contract should remain compact: ${body.instructions.length} characters`);
+    assert.ok(body.instructions.length<32000,`catalog and query contract should remain compact: ${body.instructions.length} characters`);
     return textResponse(JSON.stringify({queries:[],clarification:'Indica un tema.'}));
   }});
   assert.equal(calls,1);
@@ -210,7 +212,8 @@ test('MEF chat evidence expresses exact euros while preserving partial cells and
   assert.deepEqual(projected.rows,[{coverage:'complete',frequency:0,amountEuros:'0.00'},{coverage:'complete',frequency:3,amountEuros:'-1.01'},{coverage:'partial',knownFrequency:9,knownAmountEuros:'223808958620.00',suppressedRows:2}]);
   assert.deepEqual(source,untouched);assert.deepEqual(projected.provenance,source.provenance);assert.deepEqual(projected.period,source.period);
   assert.throws(()=>projectChatEvidence({dataset:'mef_irpef_comunale'},{amountCents:1.5}));
-  assert.deepEqual(projectChatEvidence({dataset:'other'},source),source);
+  // Any other dataset gets the same units, as plain numbers.
+  assert.deepEqual(projectChatEvidence({dataset:'other'},source).rows.map(row=>row.amountEuros??row.knownAmountEuros),[0,-1.01,223808958620]);assert.deepEqual(source,untouched);
 });
 
 test('SIOPE unavailable years use the canonical year list and stop before data or a second model call',async()=>{

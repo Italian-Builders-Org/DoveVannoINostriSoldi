@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { CohesionHistoryChart } from "@/components/charts/cohesion-history-chart";
 import { compactEuro, exactEuro, integer, longDate, percent } from "@/lib/format";
@@ -11,11 +11,12 @@ import {
 import { pnrrChildcareMeta } from "@/lib/pnrr-childcare-snapshot";
 import styles from "./coesione.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/coesione",
   title: "Fondi e progetti",
   description:
     "Costo previsto, pagamenti e progetti delle politiche di coesione in Italia, per tema, natura e stato, con la serie storica OpenCoesione.",
-};
+});
 
 /** The snapshot keeps money in cents; every figure on the page starts here. */
 function euros(cents: number): number {
@@ -131,7 +132,7 @@ export default function CohesionPage() {
         </p>
       </div>
 
-      <div className="stat-strip">
+      <div className="stat-strip stat-overview">
         <div>
           <span className="stat-label">Impegni registrati</span>
           <span className="stat-value">{compactEuro(euros(snapshot.totals.publicCostCents))}</span>
@@ -149,7 +150,16 @@ export default function CohesionPage() {
         </div>
         <div>
           <span className="stat-label">Pagato sul costo previsto</span>
-          <span className="stat-value">{percent(ratio)}</span>
+          <span className={`stat-value ${styles.paymentRatio}`}>
+            {ratio >= 0 && ratio <= 100 && (
+              <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none" strokeWidth="5">
+                <circle cx="16" cy="16" r="13" stroke="var(--color-neutral-300)" />
+                <circle cx="16" cy="16" r="13" stroke="var(--chart-data-primary)"
+                  pathLength="100" strokeDasharray={`${ratio} 100`} transform="rotate(-90 16 16)" />
+              </svg>
+            )}
+            {percent(ratio)}
+          </span>
           <span className="stat-note">rapporto tra importi</span>
         </div>
         <div>
@@ -161,7 +171,7 @@ export default function CohesionPage() {
 
       <section className={styles.tracePanel}>
         <div>
-          <span>Asili · PNRR</span>
+          <span>Approfondimento · Asili PNRR</span>
           <h2>Dai fondi per gli asili alle gare</h2>
           <p>
             {integer(pnrrChildcareMeta.coverage.uniqueProjects)} codici progetto (CUP) per asili e prima infanzia,

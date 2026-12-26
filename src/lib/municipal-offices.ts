@@ -1,6 +1,7 @@
 import "server-only";
 
-import snapshotJson from "@/data/generated/mantova-offices.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import {
   parseMunicipalOfficesSnapshot,
   type MunicipalOfficesSnapshot,
@@ -12,7 +13,9 @@ export type MunicipalOfficesState =
 
 // Validate at the publication boundary. A malformed release must fail visibly
 // instead of presenting an incomplete roster as a verified public record.
-const snapshot = parseMunicipalOfficesSnapshot(snapshotJson);
+const snapshot = parseMunicipalOfficesSnapshot(
+  readJsonSnapshot(join(process.cwd(), "src/data/generated/mantova-offices.json"), 2 * 1024 * 1024),
+);
 
 export function getMunicipalOfficesForEntity(ipaCode: string, taxCode: string): MunicipalOfficesState {
   if (ipaCode !== snapshot.municipality.ipaCode || taxCode !== snapshot.municipality.taxCode) {

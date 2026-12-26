@@ -11,24 +11,35 @@ async function tapVisibleTooltipTrigger(page, selector) {
   // hits the ticker instead of the COFOG trigger and aria-expanded stays false.
   await page.$eval(selector, (button) => {
     button.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+    window.__dvnsTapState = { key: "", frames: 0 };
   });
-  await page.waitForFunction((sel) => {
+  // The page can still shift by a few dozen pixels right after the instant
+  // scroll (scroll-padding and late layout settle a frame or two later). A box
+  // read before that lands the tap on the row's name link, whose overlay covers
+  // the rest of the row, and the check navigates away. Wait until the trigger
+  // has kept the same hittable position for several frames, then tap there.
+  const handle = await page.waitForFunction((sel) => {
     const button = document.querySelector(sel);
     if (!(button instanceof HTMLElement)) return false;
     const rect = button.getBoundingClientRect();
     const headerBottom = document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0;
+    const state = (window.__dvnsTapState ??= { key: "", frames: 0 });
+    const key = `${sel}|${scrollY}|${rect.left}|${rect.top}`;
+    state.frames = state.key === key ? state.frames + 1 : 0;
+    state.key = key;
     if (rect.width < 44 || rect.height < 44) return false;
     if (rect.top < headerBottom + 1 || rect.bottom > window.innerHeight - 1) return false;
-    const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-    return Boolean(hit && button.contains(hit));
-  }, {}, selector);
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const hit = document.elementFromPoint(x, y);
+    if (!hit || !button.contains(hit) || state.frames < 10) return false;
+    return { x, y };
+  }, { polling: "raf", timeout: 10_000 }, selector);
+  const box = await handle.jsonValue();
+  await handle.dispose();
   const expected = await page.$eval(selector, (button) => (
     button.getAttribute("aria-expanded") === "true" ? "false" : "true"
   ));
-  const box = await page.$eval(selector, (button) => {
-    const rect = button.getBoundingClientRect();
-    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-  });
   await page.touchscreen.tap(box.x, box.y);
   try {
     await page.waitForFunction(

@@ -20,14 +20,18 @@ async function assertLayout(page, where) {
     const state = await page.evaluate(() => {
       const skip = [...document.querySelectorAll("a")].find((a) => /Salta al contenuto/u.test(a.textContent ?? ""));
       const header = document.querySelector(".site-header")?.getBoundingClientRect();
-      // Visible elements whose box leaves the viewport sideways, outside the scrollable tables.
+      // Check the SVG viewport and the studies strip itself. Rotated SVG groups and
+      // the moving track can extend beyond their clipping boxes without page overflow.
       const escaping = [...document.querySelectorAll("main *")].filter((el) => {
         if (el.closest(".table-scroll")) return false;
         const box = el.getBoundingClientRect();
         if (!box.width || !box.height) return false;
+        if (box.right <= window.innerWidth + 1 && box.left >= -1) return false;
+        if (el.ownerSVGElement && getComputedStyle(el.ownerSVGElement).overflowX !== "visible") return false;
+        const viewport = el.parentElement?.closest("[data-home-studies] > div > div");
+        if (viewport && getComputedStyle(viewport).overflowX === "auto" && viewport.scrollWidth > viewport.clientWidth) return false;
         const style = getComputedStyle(el);
-        if (style.visibility === "hidden" || style.display === "none") return false;
-        return box.right > window.innerWidth + 1 || box.left < -1;
+        return style.visibility !== "hidden" && style.display !== "none";
       }).map((el) => `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)}`).slice(0, 5);
       return {
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -45,7 +49,8 @@ async function assertLayout(page, where) {
 }
 
 try {
-  for (const width of [390, 768, 1280]) {
+  // The site-wide --text-h1 scale reaches its minimum, fluid range and maximum here.
+  for (const [width, titleSize] of [[390, 26], [768, 27.6], [1280, 34]]) {
     await runScenario(browser, {
       suite: "dvns-index",
       label: `DVNS Index Bologna ${width}px`,
@@ -58,11 +63,11 @@ try {
         assert.doesNotMatch(main, /non disponibil/iu, "la pagina mostra lo stato senza dati");
         assert.doesNotMatch(main, /\bNaN\b|\bundefined\b|\bnull\b/u, "valore non formattato");
 
-        // Title below the site header, wordmark large.
+        // The page title must clear the sticky header.
         const hero = await page.$eval("#dvns-index-title", (el) => ({ top: el.getBoundingClientRect().top + window.scrollY, size: parseFloat(getComputedStyle(el).fontSize) }));
         const headerBottom = await page.$eval(".site-header", (el) => el.getBoundingClientRect().bottom);
         assert.ok(hero.top >= headerBottom, "il titolo finisce sotto la barra del sito");
-        assert.ok(hero.size >= 60, `wordmark troppo piccolo: ${hero.size}px`);
+        assert.equal(hero.size, titleSize, `DVNS Index: atteso il titolo di pagina da ${titleSize}px a ${width}px`);
 
         // The card explains the score: six pillars whose points add up to it.
         const score = Number(await page.$eval("[data-score]", (el) => el.getAttribute("data-score")));
@@ -87,7 +92,15 @@ try {
         assert.ok(await page.$('#scheda a[href^="/comuni?ente="]'), "manca il link alla scheda del Comune");
         assert.ok(await page.$('#scheda a[href="/dvns-index/metodo"]'), "manca il link al metodo dalla scheda");
         // The ranking is the main action at the top; the method sits next to it and in the callout.
-        const primary = await page.$eval('[data-ranking-link="hero"]', (el) => ({ href: el.getAttribute("href"), background: getComputedStyle(el).backgroundColor, left: el.getBoundingClientRect().left }));
+        const searchBottom = await page.$eval("#dvns-index-q", (el) => el.getBoundingClientRect().bottom);
+        assert.ok(searchBottom <= await page.evaluate(() => window.innerHeight), "la ricerca del Comune deve essere visibile in apertura");
+        const primary = await page.$eval('[data-ranking-link="hero"]', (el) => ({
+          href: el.getAttribute("href"),
+          background: getComputedStyle(el.querySelector("svg")).backgroundColor,
+          left: el.getBoundingClientRect().left,
+          height: el.getBoundingClientRect().height,
+        }));
+        assert.ok(primary.height >= 44, "la classifica deve essere raggiungibile al tocco");
         assert.equal(primary.href, "#regioni");
         assert.equal(primary.background, "rgb(180, 35, 50)", "il pulsante della classifica deve avere il rosso del sito");
         assert.ok(primary.left < (await page.$eval('[data-method-link="hero"]', (el) => el.getBoundingClientRect().left)) || width <= 390, "la classifica va a sinistra del metodo");
@@ -143,6 +156,12 @@ try {
         const ranks = await page.$$eval("[data-ranking-row] td:first-child", (cells) => cells.map((cell) => cell.textContent ?? ""));
         assert.equal(ranks.length, 50);
         assert.deepEqual(ranks.map(number), Array.from({ length: 50 }, (_, index) => index + 1));
+        const ranking = await page.$eval('[aria-labelledby="classifica-tabella"]', (table) => ({
+          overflow: table.scrollWidth - table.clientWidth,
+          intervals: [...table.querySelectorAll("[data-ranking-row]")].every((row) => /tra .*° e .*°|sempre .*°/u.test(row.innerText)),
+        }));
+        assert.ok(ranking.overflow <= 1, "il Comune e la posizione con pesi diversi devono essere visibili insieme");
+        assert.ok(ranking.intervals, "l'intervallo di posizione deve restare visibile anche su telefono");
 
         // Keyboard, from a fresh load: the skip link appears on the first Tab.
         await page.reload({ waitUntil: "domcontentloaded" });
@@ -173,6 +192,11 @@ try {
         assert.equal(await page.$eval("#scheda-title", (el) => el.textContent), "Gubbio");
         assert.match(await page.$eval("#scheda", (el) => el.innerText), /86° su 315/u);
         await assertLayout(page, "scheda Gubbio");
+
+        await page.type("#dvns-index-q", "z".repeat(60));
+        await Promise.all([page.waitForNavigation({ waitUntil: "domcontentloaded" }), page.click("#dvns-index-q + button")]);
+        assert.match(await page.$eval("#scheda", (el) => el.innerText), /Nessun Comune trovato/u);
+        await assertLayout(page, "ricerca senza risultati al limite di caratteri");
 
         await page.goto(`${baseUrl}/dvns-index?regione=08&fascia=A`, { waitUntil: "domcontentloaded" });
         const rows = await page.$$eval("[data-ranking-row]", (items) => items.map((row) => ({ region: row.querySelector("[data-region-note]")?.textContent ?? "", band: row.cells[4]?.textContent ?? "", range: row.cells[5]?.textContent ?? "" })));

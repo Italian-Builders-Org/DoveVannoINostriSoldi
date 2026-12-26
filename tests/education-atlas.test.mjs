@@ -168,14 +168,13 @@ test("education is an existing Atlante module in the navigation and MCP catalog"
   assert.equal(educationDatasetCatalog[0].freshness, "snapshot");
   assert.equal(educationDatasetCatalog[0].sources.length, 12);
   assert.ok(educationDatasetCatalog[0].sources.every((source) => source.url && source.role && source.publishedAt && source.dataAsOf && source.licenseUrl && source.sha256 && source.bytes > 0 && source.rows > 0));
-  const businessSection = PRIMARY_NAV.find((item) => item.href === "/imprese");
-  assert.ok(!businessSection?.aliases?.includes("/istruzione"));
-  assert.ok(!businessSection?.children?.some((child) => child.href === "/istruzione"));
-  assert.equal(PRIMARY_NAV.find((item) => item.href === "/istruzione")?.label, "Istruzione");
-  const businessMapGroup = SITE_MAP_GROUPS.find((group) => group.title === "Imprese");
-  assert.ok(!businessMapGroup?.links.some((link) => link.href === "/istruzione"));
-  const educationMapGroup = SITE_MAP_GROUPS.find((group) => group.title === "Istruzione");
-  assert.ok(educationMapGroup?.links.some((link) => link.href === "/istruzione"));
+  // Istruzione is its own subgroup of Economia e società, not a child of the business atlas.
+  const economy = PRIMARY_NAV.find((item) => item.href === "/economia");
+  const business = economy?.children?.find((child) => child.href === "/imprese");
+  assert.ok(!business?.children?.some((child) => child.href === "/istruzione"));
+  assert.equal(economy?.children?.find((child) => child.href === "/istruzione")?.group, "Istruzione");
+  const economyMapGroup = SITE_MAP_GROUPS.find((group) => group.title === "Economia e società");
+  assert.ok(economyMapGroup?.links.some((link) => link.href === "/istruzione" && !link.parent));
 });
 
 test("education period choices stay visible and keyboard-operable", async () => {

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { compactEuro, longDate } from "@/lib/format";
@@ -6,11 +6,12 @@ import { istatEpeaData, istatEpeaMetadata } from "@/lib/istat-epea-snapshot";
 import { buildEpeaView, EPEA_SECTORS, EPEA_YEARS, parseEpeaSelection } from "@/lib/istat-epea-view";
 import styles from "./ambiente.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/ambiente",
   title: "Spesa per la protezione dell’ambiente",
   description: "Conti ISTAT EPEA 2016-2022: spesa nazionale per settore e classe ambientale, edizione 2025M2, con serie storica e fonti.",
   alternates: { canonical: "/spese/ambiente" },
-};
+});
 
 const millions = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: "always" });
 function amount(cents: number | null) {

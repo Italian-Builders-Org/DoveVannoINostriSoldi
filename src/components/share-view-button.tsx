@@ -15,6 +15,15 @@ export function ShareViewButton() {
 
   async function copyView() {
     const url = shareableViewUrl(window.location.href);
+    // Phones and tablets open the system sheet (WhatsApp, Telegram, Instagram); a mouse keeps the plain copy.
+    if (typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches) {
+      try {
+        await navigator.share({ title: document.title, url });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+      }
+    }
     try {
       await navigator.clipboard.writeText(url);
       setManualUrl("");

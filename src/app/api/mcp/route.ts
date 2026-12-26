@@ -14,6 +14,8 @@ export const maxDuration = 15;
 
 const MAX_REQUEST_BYTES = 1_000_000;
 const MCP_HANDLER_TIMEOUT_MS = 12_000;
+/** Keep-alive after the acknowledgement: clients only need the first SSE frame. */
+const MCP_SUBSCRIPTION_LIFETIME_MS = 3_000;
 const MCP_INSTANCE_POST_LIMIT = 30;
 const MCP_INSTANCE_POST_WINDOW_MS = 60_000;
 
@@ -43,7 +45,7 @@ const mcpConcurrency = new ConcurrencyLimiter(8);
 
 const handler = createMcpHandler(createDvnsMcpServer, {
   legacy: "stateless",
-  responseMode: "json",
+  // Default auto: niente avviso a ogni cold start e upgrade SSE solo quando serve.
   onerror: reportMcpHandlerError,
 });
 
@@ -306,6 +308,7 @@ export async function POST(request: Request) {
         requestId: () => operationalContext.requestId,
         onTimeout: () => reportOperationalLimit("deadline_exceeded", 504),
         isSubscription: () => isSubscription,
+        subscriptionLifetimeMs: MCP_SUBSCRIPTION_LIFETIME_MS,
         onComplete: release,
       },
     );

@@ -1,23 +1,25 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import { publicPageMetadata } from "@/lib/page-metadata";
 
 import { emigrationShareHigh, scenarioTable, type ExitTaxSnapshot } from "@/lib/exit-tax";
 import { ExitTaxUnavailableError, loadExitTax } from "@/lib/exit-tax-store";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
+import study from "../studies.module.css";
 import styles from "./exit-tax.module.css";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const PATH = "/studi/exit-tax";
 const title = "Exit tax: quanto vale tassare chi porta la residenza all'estero";
 const description =
   "La manovra 2027 introduce un'imposta sulle plusvalenze non realizzate di chi lascia l'Italia. Cosa prevede, chi riguarda, la stima del Governo rifatta passo per passo, scenari alternativi e il confronto con Francia, Germania, Spagna, Stati Uniti e Norvegia.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi/exit-tax",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
+});
 
 // One verified snapshot per instance, read at request time from dvns_snapshots.
 export const dynamic = "force-dynamic";
@@ -104,25 +106,21 @@ export default async function ExitTaxStudy() {
 
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/studi">Studi</Link> <span aria-hidden="true">/</span> <span>Exit tax</span>
-      </nav>
-
       <header className={styles.hero}>
         <p className={styles.eyebrow}>Studio · Fisco e residenza · dati al {data.observedAt.split("-").reverse().join("/")}</p>
         <h1>{title}</h1>
+        <dl className={study.indicators}>
+          <div><dt>Soglia</dt><dd>{integer.format(p.thresholdEuro)} €</dd><span>di titoli e partecipazioni</span></div>
+          <div><dt>Aliquota</dt><dd>{p.ratePct}%</dd><span>sulle plusvalenze non realizzate</span></div>
+          <div><dt>Stima del Governo</dt><dd>{mn(g.annual)}</dd><span>di euro l&apos;anno dal 2028</span></div>
+          <div><dt>Italiani espatriati</dt><dd>{integer.format(last.total)}</dd><span>nel {last.year}, dato provvisorio ISTAT</span></div>
+        </dl>
         <p className={styles.dek}>
           La manovra 2027 tassa le plusvalenze maturate da chi trasferisce la residenza fiscale all&apos;estero. Il Governo stima
           un incasso di {mn(g.annual)} di euro l&apos;anno. Con gli stessi dati ufficiali, ma guardando al patrimonio accumulato
           invece che alle vendite di un anno, gli scenari vanno da {mn(low.taxMn)} a quasi {bn(high.taxMn / 1000)} di imposta
           teorica: quanto se ne incassa davvero dipende soprattutto dal rinvio del pagamento.
         </p>
-        <dl className={styles.stats}>
-          <div><dt>Soglia</dt><dd>{integer.format(p.thresholdEuro)} €</dd><span>di titoli e partecipazioni</span></div>
-          <div><dt>Aliquota</dt><dd>{p.ratePct}%</dd><span>sulle plusvalenze non realizzate</span></div>
-          <div><dt>Stima del Governo</dt><dd>{mn(g.annual)}</dd><span>di euro l&apos;anno dal 2028</span></div>
-          <div><dt>Italiani espatriati</dt><dd>{integer.format(last.total)}</dd><span>nel {last.year}, dato provvisorio ISTAT</span></div>
-        </dl>
       </header>
 
       <section className={styles.section} id="norma" aria-labelledby="norma-title">
@@ -350,6 +348,7 @@ export default async function ExitTaxStudy() {
         </ul>
         <p className={styles.note}>Versione {data.version} dello studio.</p>
       </section>
+      <StudyNewsletterCta />
     </main>
   );
 }

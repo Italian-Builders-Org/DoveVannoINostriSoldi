@@ -62,6 +62,29 @@ test("MCP deadline buffers a completed SSE response before returning it", async 
   assert.equal(await response.text(), "event: message\ndata: complete\n\n");
 });
 
+test("MCP subscription lifetime can be shorter than the handler deadline", async (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout"] });
+  let completed = 0;
+  const response = await runMcpExchangeWithDeadline(
+    new Request("https://example.test/api/mcp", { method: "POST" }),
+    async () => new Response(new ReadableStream({
+      start(controller) { controller.enqueue(new TextEncoder().encode("data: acknowledged\n\n")); },
+    }), { headers: { "Content-Type": "text/event-stream" } }),
+    25,
+  {
+    isSubscription: () => true,
+    subscriptionLifetimeMs: 10,
+    onComplete: () => completed++,
+  },
+  );
+  const reader = response.body.getReader();
+  assert.match(new TextDecoder().decode((await reader.read()).value), /acknowledged/);
+  assert.equal(completed, 0);
+  context.mock.timers.tick(10);
+  assert.equal((await reader.read()).done, true);
+  assert.equal(completed, 1);
+});
+
 test("MCP subscriptions deliver the acknowledgement immediately and close cleanly at the deadline", async (context) => {
   context.mock.timers.enable({ apis: ["setTimeout"] });
   let cancelled = false, completed = 0, timeouts = 0, signal;

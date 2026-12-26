@@ -12,8 +12,6 @@
 const circle = (cx: number, cy: number, r: number) =>
   `M${cx} ${cy - r}a${r} ${r} 0 1 1 0 ${2 * r}a${r} ${r} 0 1 1 0-${2 * r}Z`;
 const bubble = "M6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5v-8A2.5 2.5 0 0 1 6.5 4Z";
-const tile = (x: number, y: number, w: number, h: number) =>
-  `M${x + 1.5} ${y}h${w - 3}a1.5 1.5 0 0 1 1.5 1.5v${h - 3}a1.5 1.5 0 0 1-1.5 1.5h-${w - 3}a1.5 1.5 0 0 1-1.5-1.5v-${h - 3}a1.5 1.5 0 0 1 1.5-1.5Z`;
 const openBook = "M12 6.5C10.5 5.2 8.3 4.5 5.5 4.5h-2v14h2c2.8 0 5 .7 6.5 2 1.5-1.3 3.7-2 6.5-2h2v-14h-2c-2.8 0-5 .7-6.5 2Z";
 
 /** Bus pictogram, also drawn on the live mobility map canvas. */
@@ -72,9 +70,9 @@ export const ICON_PATHS = {
     circle(16, 16, 3),
     "M18.25 18.25 20.5 20.5",
   ],
-  // Boards: a dashboard of unequal tiles.
-  boards: [tile(3.5, 3.5, 7, 9.5), tile(3.5, 15, 7, 5.5), tile(12.5, 3.5, 8, 5.5), tile(12.5, 11, 8, 9.5)],
   research: [openBook, "M12 6.5v14", "M6.5 9H9M6.5 12.5H9M15 9h2.5M15 12.5h2.5"],
+  // Two sliders: a value you move to see the result change.
+  simulators: ["M4 8h8.5M17.5 8H20", circle(15, 8, 2.5), "M4 16h2.5M11.5 16H20", circle(9, 16, 2.5)],
 
   // Interface
   menu: ["M4 7h16M4 12h16M4 17h16"],
@@ -95,6 +93,7 @@ export const ICON_PATHS = {
     "M4 10h16",
     "M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01",
   ],
+  mail: ["M4.5 5.5h15A1.5 1.5 0 0 1 21 7v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17V7a1.5 1.5 0 0 1 1.5-1.5Z", "M3.5 7 12 13l8.5-6"],
   flag: ["M5.5 21V3.5", "M5.5 4.5h12.5l-2.5 4 2.5 4H5.5"],
   sun: [
     circle(12, 12, 3.75),
@@ -126,6 +125,8 @@ export const ICON_PATHS = {
   ],
   refresh: ["M19.5 12a7.5 7.5 0 0 1-13.2 4.9", "M4.5 12a7.5 7.5 0 0 1 13.2-4.9", "M18 3.5v4h-4", "M6 20.5v-4h4"],
   download: ["M12 4v11", "M7.5 10.5 12 15l4.5-4.5", "M4.5 19.5h15"],
+  pause: ["M8.5 5.5v13", "M15.5 5.5v13"],
+  play: ["M8 5.25v13.5L18.75 12Z"],
   stop: ["M8 6.5h8A1.5 1.5 0 0 1 17.5 8v8a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 16V8A1.5 1.5 0 0 1 8 6.5Z"],
   // Three quarters of a ring: rotated by CSS while something loads.
   loader: ["M12 3.5a8.5 8.5 0 1 0 8.5 8.5"],

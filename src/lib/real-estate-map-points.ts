@@ -3,6 +3,7 @@ import "server-only";
 import { INTEGRATED_ROW_CHUNK_ROWS, integratedRowChunkCount, type IntegratedPublicRow } from "@/lib/integrated-source-contract";
 import { selectSortedRows } from "@/lib/integrated-sorted-lookup";
 import { loadIntegratedDatasetChunk, loadIntegratedSourceBundle } from "@/lib/integrated-sources";
+import { swissBorderZoneByCadastralCode } from "@/lib/data/swiss-border-municipalities";
 import { queryMefMunicipalIrpef } from "@/lib/mef-irpef-snapshot";
 
 export const REAL_ESTATE_POINTS_DATASET_ID = "mef-patrimonio-fabbricati-fermi-2023";
@@ -25,8 +26,12 @@ export type RealEstateCountRow = Readonly<{
 export type RealEstateRegionData = Readonly<{
   uses: readonly string[];
   types: readonly string[];
-  /** IRPEF 2024 taxpayers by cadastral code; null for municipalities merged away since the census. */
-  municipalities: readonly Readonly<{ code: string; name: string; taxpayers: number | null }>[];
+  /**
+   * IRPEF 2024 taxpayers by cadastral code; null for municipalities merged away since the census.
+   * swissBorder: within 20 km of the Swiss border (#869), where taxpayers undercount residents
+   * and the per-taxpayer ratio comes out high. Present only when true, to keep the payload small.
+   */
+  municipalities: readonly RealEstateMunicipality[];
   cells: Readonly<{
     municipality: readonly number[];
     use: readonly number[];
@@ -35,6 +40,8 @@ export type RealEstateRegionData = Readonly<{
     area: readonly number[];
   }>;
 }>;
+
+export type RealEstateMunicipality = Readonly<{ code: string; name: string; taxpayers: number | null; swissBorder?: true }>;
 
 /** Municipalities where idle buildings are, for search: largest first. */
 export type RealEstateMunicipalityIndex = Readonly<{
@@ -121,7 +128,7 @@ function taxpayersOf(cadastral: string): number | null {
 
 export function aggregateRealEstateRegion(rows: readonly RealEstateCountRow[]): RealEstateRegionData {
   const uses = dictionary(), types = dictionary();
-  const municipalities: { code: string; name: string; taxpayers: number | null }[] = [];
+  const municipalities: RealEstateMunicipality[] = [];
   const municipalityIndex = new Map<string, number>();
   // Rows differ by owner too: the owner is summed away, municipality × use × type stays.
   const cells = new Map<string, { municipality: number; use: number; type: number; buildings: number; area: number }>();
@@ -130,7 +137,8 @@ export function aggregateRealEstateRegion(rows: readonly RealEstateCountRow[]): 
     if (municipality === undefined) {
       municipality = municipalities.length;
       municipalityIndex.set(row.cadastral, municipality);
-      municipalities.push({ code: row.cadastral, name: row.municipality, taxpayers: taxpayersOf(row.cadastral) });
+      const entry: RealEstateMunicipality = { code: row.cadastral, name: row.municipality, taxpayers: taxpayersOf(row.cadastral) };
+      municipalities.push(swissBorderZoneByCadastralCode(row.cadastral) ? { ...entry, swissBorder: true } : entry);
     }
     const use = uses.id(row.use), type = types.id(row.type);
     const key = `${municipality}|${use}|${type}`;

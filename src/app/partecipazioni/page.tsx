@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import IntegratedSurfacePreview from "@/components/integrated-surface-preview";
 import { integer, longDate, percent } from "@/lib/format";
@@ -6,10 +6,11 @@ import { getEditorialSurfacePreview } from "@/lib/integrated-editorial";
 import { mefParticipationsSnapshot as snapshot } from "@/lib/mef-participations-snapshot";
 import styles from "./partecipazioni.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/partecipazioni",
   title: "Partecipazioni pubbliche",
   description: "Quadro verificabile del censimento MEF delle partecipazioni pubbliche.",
-};
+});
 
 function requireParticipationPreview() {
   const preview = getEditorialSurfacePreview("/partecipazioni");
@@ -42,6 +43,10 @@ export default function ParticipationsPage() {
           Relazioni dichiarate dalle amministrazioni nel censimento MEF, riferite al{" "}
           {longDate(snapshot.referenceDate)}. Una partecipazione non significa automaticamente che
           la società sia oggi controllata dalla PA o operi per essa.
+        </p>
+        <p>
+          <Link href="/partecipazioni/societa">Cerca una società</Link> per vedere bilanci, soci e consulenze, oppure leggi lo{" "}
+          <Link href="/studi/societa-partecipate">studio su consulenze, perdite e cause</Link>.
         </p>
       </div>
 

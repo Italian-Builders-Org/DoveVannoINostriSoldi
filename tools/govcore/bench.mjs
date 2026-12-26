@@ -1,3 +1,4 @@
+import './use-repo-root.mjs';
 import '../../tests/helpers/register-ts-alias.mjs';
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';

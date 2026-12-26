@@ -336,14 +336,22 @@
 @media (max-width: 700px) {
   .heading {
     display: grid;
+    gap: 8px;
+    margin-bottom: 8px;
   }
 
   .referenceLabel {
     justify-self: start;
+    display: flex;
+    align-items: baseline;
+    border-left: 2px solid var(--color-neutral-900);
+    padding-left: 8px;
   }
 
+  .referenceLabel i { display: none; }
   .regionSearch {
-    grid-template-columns: 1fr;
+    margin-bottom: 8px;
+    grid-template-columns: auto minmax(0, 1fr);
     justify-content: stretch;
   }
 

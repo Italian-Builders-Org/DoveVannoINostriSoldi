@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import catalog from "@/components/catalog-search.module.css";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { compactEuroLike, exactEuro, integer } from "@/lib/format";
@@ -15,11 +16,12 @@ import { OPERATOR_THRESHOLD_METHODOLOGY_URL } from "@/lib/anac-operator-award-in
 import { ScrollRegion } from "../scroll-region";
 import styles from "./operatori.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/appalti/operatori",
   title: "Imprese aggiudicatarie ANAC",
   description:
     "Tabelle riassuntive e elenco nazionale storico delle imprese aggiudicatarie ANAC: conteggi, valori dichiarati, CPV, stazioni appaltanti e oggetti di gara.",
-};
+});
 
 type Search = Record<string, string | string[] | undefined>;
 
@@ -711,10 +713,9 @@ function SearchSection({
 }>) {
   return (
     <section aria-labelledby="operatori-search-title">
-      <h2 id="operatori-search-title">Cerca un&apos;impresa per nome</h2>
-      <form action="/appalti/operatori" method="get" className={styles.search}>
-        <div>
-          <label htmlFor="operatori-query">Nome impresa</label>
+      <form key={result.query} action="/appalti/operatori" method="get" role="search" aria-labelledby="operatori-search-title" className={`catalog-search ${catalog.form}`}>
+        <label htmlFor="operatori-query">
+          <span id="operatori-search-title">Cerca un&apos;impresa per nome</span>
           <input
             className="input"
             id="operatori-query"
@@ -725,7 +726,7 @@ function SearchSection({
             placeholder="Es. costruzioni oppure autostrade"
             autoComplete="off"
           />
-        </div>
+        </label>
         <button className="btn btn-primary" type="submit">
           Cerca
         </button>
@@ -761,28 +762,21 @@ export default async function OperatoriPage({ searchParams }: { searchParams: Pr
 
   return (
     <main className={`shell page ${styles.page}`}>
-      <nav aria-label="Percorso">
-        <Link href="/appalti">Appalti pubblici</Link>
-        {showList ? (
-          <>
-            {" "}
-            / <Link href="/appalti/operatori">Imprese aggiudicatarie</Link> / Elenco completo
-          </>
-        ) : (
-          <> / Imprese aggiudicatarie</>
-        )}
-      </nav>
       <div className="page-intro">
-        <p className={styles.eyebrow}>ANAC · aggiudicatari, aggiudicazioni e CIG</p>
+        <p className={styles.eyebrow}>
+          <Link href="/appalti">Appalti pubblici</Link> · ANAC
+        </p>
         <h1>{showList ? "Elenco completo delle imprese" : "Imprese aggiudicatarie"}</h1>
         <p>
           {showList
-            ? "Tutte le imprese con CF valido nello snapshot, ordinate per conteggio o valore attribuibile."
+            ? <>Tutte le <Link href="/appalti/operatori">imprese aggiudicatarie</Link> con CF valido nello snapshot, ordinate per conteggio o valore attribuibile.</>
             : "Classifiche degli aggiudicatari di appalti pubblici. Per gli aggregati CCIAA/ISTAT: "}
           {showList ? null : <Link href="/imprese">Atlante imprese</Link>}
           {showList ? null : "."}
         </p>
       </div>
+
+      <SearchSection result={result} operatorsTotal={meta.totals.operators} showResults={showSearch} />
 
       {!showList ? (
         <>
@@ -797,11 +791,6 @@ export default async function OperatoriPage({ searchParams }: { searchParams: Pr
               Vai all&apos;elenco completo
             </Link>
           </section>
-          <SearchSection
-            result={result}
-            operatorsTotal={meta.totals.operators}
-            showResults={showSearch}
-          />
         </>
       ) : null}
 
@@ -841,14 +830,6 @@ export default async function OperatoriPage({ searchParams }: { searchParams: Pr
           />
           <OperatorPagination page={listing.page} pageCount={listing.pageCount} byValue={byValue} />
         </section>
-      ) : null}
-
-      {showList ? (
-        <SearchSection
-          result={result}
-          operatorsTotal={meta.totals.operators}
-          showResults={false}
-        />
       ) : null}
 
       <section className="panel" aria-labelledby="operatori-source-title">

@@ -367,6 +367,16 @@ class MefIrpefMunicipalTests(unittest.TestCase):
             with self.assertRaisesRegex(MODULE.SnapshotError, "output revisionato"):
                 MODULE.validate_artifacts(self.lock, data_path, meta_path)
 
+    def test_validate_data_rejects_sub_euro_municipal_amount_even_when_aggregates_match(self):
+        data = json.loads(MODULE.DEFAULT_DATA_OUTPUT.read_text(encoding="utf-8"))
+        # Find two municipalities with non-null taxable income and add +1 / -1 cent so sums still match.
+        pair = [row for row in data["municipalities"] if row[8] is not None][:2]
+        self.assertEqual(len(pair), 2)
+        pair[0][8] += 1
+        pair[1][8] -= 1
+        with self.assertRaises(MODULE.SnapshotError):
+            MODULE.validate_data(data, self.lock)
+
 
 if __name__ == "__main__":
     unittest.main()

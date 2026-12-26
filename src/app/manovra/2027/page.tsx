@@ -1,366 +1,166 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
-import { amendmentsHref, amendmentsLabel, articleOf, mln, money, pct, stateValue, type Manovra2027Snapshot, type Series } from "@/lib/manovra-2027";
+import { FondoMap } from "@/app/studi/manovra-2027-2029/fondo-map";
+import { ANNI, Bars, Colonne, Diverge, euroBreve, Unavailable } from "@/app/studi/manovra-2027-2029/shared";
+import styles from "@/app/studi/manovra-2027-2029/studio.module.css";
+import type { Manovra2027Snapshot } from "@/lib/manovra-2027";
 import { loadManovra2027, Manovra2027UnavailableError } from "@/lib/manovra-2027-store";
-import type { ArticleCount } from "@/lib/manovra-emendamenti";
-import { EmendamentiSnapshotUnavailableError, loadEmendamentiView } from "@/lib/manovra-emendamenti-store";
-import { PUBLIC_SITE_URL } from "@/lib/site";
+import { MANOVRA_2027_PAGINE, MANOVRA_2027_PATH } from "@/lib/manovra-pagine";
+import { ITALY_REGION_NAMES } from "@/lib/manovra-regioni";
+import { biennio, cambiamenti, CATEGORIA_LABELS, categoria, cento, confronto2026, missione, mld, nomeImposta, programma, raggruppa, segno, spesaFinale, type Categoria } from "@/lib/manovra-triennio";
 
-import { Diverge, MacroChart, MissionsExplorer, MultiYearExplorer } from "./manovra-2027-explorer";
-import styles from "./manovra-2027.module.css";
+import { bn, carica, metadati, PAROLE, pulito, Stato } from "./parti";
 
-const PATH = "/manovra/2027";
-const title = "La manovra 2027 in numeri";
-const description =
-  "Il disegno di legge di bilancio 2027 (A.C. 3174-bis) voce per voce: crescita, deficit e debito, saldi del bilancio dello Stato, entrate per imposta, le 34 missioni, le misure principali con gli effetti 2027-2029 e i Ministeri. Ogni numero dai dossier della Camera.";
+const PATH = MANOVRA_2027_PATH;
+const title = "Manovra 2027: dove vanno i soldi";
+export const metadata = metadati(PATH, title, "La legge di bilancio 2027-2029 in una pagina: quanto spende e incassa lo Stato, dove mette di più e di meno, bonus, contributi, voci insolite e previsioni. Ogni parte ha la sua analisi completa.");
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
-  openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
-
-// One verified snapshot per instance, read at request time from dvns_snapshots.
+// Verified snapshots, one per instance, read at request time.
 export const dynamic = "force-dynamic";
 
-const DATE = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-const day = (iso: string) => DATE.format(new Date(`${iso}T00:00:00Z`));
+const N1 = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-function Unavailable() {
+/** One part of the budget: what it says in short on the left, the picture on the right, the full analysis one click away. */
+function Parte({ id, href, titolo, numero, unita, testo, azione, children }: Readonly<{ id: string; href: string; titolo: string; numero: string; unita: string; testo: ReactNode; azione: string; children: ReactNode }>) {
   return (
-    <main className="shell page">
-      <div className="page-intro">
-        <h1>La manovra 2027 in numeri</h1>
-        <p>Dati temporaneamente non disponibili: senza lo snapshot verificato non mostriamo numeri.</p>
-        <p><Link href="/parlamento/emendamenti">Vai agli emendamenti alla manovra</Link></p>
+    <section className={styles.theme} id={id} aria-labelledby={`${id}-title`}>
+      <div className={styles.themeSide}>
+        <h2 id={`${id}-title`}>{titolo}</h2>
+        <p className={styles.big}><strong>{numero}</strong> {unita}</p>
+        <p className={styles.note}>{testo}</p>
+        <p><Link className="btn btn-secondary" href={href} prefetch={false}>{azione}</Link></p>
       </div>
-    </main>
+      <div className={styles.themeBody}>{children}</div>
+    </section>
   );
 }
 
-type AmendmentLinks = { byArticle: Record<string, ArticleCount>; sittingDate: string };
-
-/** The amendments snapshot is optional here: without it the page shows the bill, not the proposals. */
-async function loadAmendmentLinks(articles: Set<number>): Promise<AmendmentLinks | null> {
+async function quadroMacro(): Promise<Manovra2027Snapshot | null> {
   try {
-    const view = await loadEmendamentiView();
-    const byArticle: Record<string, ArticleCount> = {};
-    for (const article of articles) if (view.byArticle[article]) byArticle[String(article)] = view.byArticle[article];
-    return { byArticle, sittingDate: view.act.sittingDate };
+    return await loadManovra2027();
   } catch (error) {
-    if (error instanceof EmendamentiSnapshotUnavailableError) return null;
+    if (error instanceof Manovra2027UnavailableError) return null;
     throw error;
   }
-}
-
-function point(series: Series[], id: string, year: number): number {
-  const value = series.find((s) => s.id === id)?.points.find((p) => p.year === year)?.value;
-  if (value === undefined) throw new Error(`manovra 2027: ${id} ${year} assente`);
-  return value;
 }
 
 export default async function Manovra2027Page() {
-  let data: Manovra2027Snapshot;
-  try {
-    data = await loadManovra2027();
-  } catch (error) {
-    if (error instanceof Manovra2027UnavailableError) return <Unavailable />;
-    throw error;
-  }
-  const s = data.series;
-  const referenced = new Set([...data.misure, ...data.pluriennali].map((m) => articleOf(m.ref)).filter((a): a is number => a !== null));
-  const amendments = await loadAmendmentLinks(referenced);
-  const amendmentNote = (ref: string) => {
-    const article = articleOf(ref);
-    const count = article === null ? undefined : amendments?.byArticle[String(article)];
-    return article !== null && count ? <> · <Link href={amendmentsHref(article)} prefetch={false} data-amendments-link={article}>{amendmentsLabel(count)}</Link></> : null;
-  };
-  const mostAmended = amendments
-    ? [...data.misure, ...data.pluriennali]
-        .map((m) => ({ label: m.label, ref: m.ref, article: articleOf(m.ref) }))
-        .filter((m): m is { label: string; ref: string; article: number } => m.article !== null && Boolean(amendments.byArticle[String(m.article)]))
-        .filter((m, i, all) => all.findIndex((x) => x.article === m.article) === i)
-        .sort((a, b) => amendments.byArticle[String(b.article)].modifying - amendments.byArticle[String(a.article)].modifying)
-        .slice(0, 8)
-    : [];
-  const rec = data.reconciliation;
-  const source = (id: string) => data.sources.find((x) => x.id === id)!;
-  const cite = (id: string, page: string) => <a href={source(id).url} target="_blank" rel="noreferrer">{id === "sintesi" ? "dossier di sintesi" : "dossier sulle misure"}, {page}</a>;
+  const [data, quadro] = await Promise.all([carica(), quadroMacro()]);
+  if (!data) return <Unavailable title={title} />;
+  const { camera, governo } = data.totali;
+  const last = data.anno2026;
+  const slices = cento(data);
+  const rows = confronto2026(data);
+  const interest = categoria(data, "Interessi passivi e altri oneri finanziari");
+  const taxes = [...data.imposte].sort((a, b) => b.camera[0] - a.camera[0]);
+  const deficit = (i: number) => camera.speseFinali[i] - camera.entrateFinali[i];
+  const more = rows.filter((r) => r.delta > 0).slice(0, 4), less = rows.filter((r) => r.delta < 0).slice(0, 3);
+  const debt = quadro?.series.find((s) => s.id === "debitoPil")?.points;
+  const growth = quadro?.series.find((s) => s.id === "crescitaProgrammatica")?.points;
 
-  const flow = [
-    { id: "sezione1", label: "Prima sezione: le norme della legge", value: rec.sezioni.sezioneI },
-    { id: "sezione2", label: "Seconda sezione: rifinanziamenti e tagli alle tabelle", value: rec.sezioni.sezioneII },
-    { id: "retroazione", label: "Più gettito per la crescita indotta", value: stateValue(data, "retroazione") },
-    { id: "interessi", label: "Più interessi sul debito", value: stateValue(data, "interessi") },
+  const assigned = data.beneficiari.reduce((a, b) => a + biennio(b), 0);
+  const purposes = raggruppa(data.beneficiari, (b) => b.categoria);
+  const orders = [...data.ordini].sort((a, b) => b.cent[0] + b.cent[1] - a.cent[0] - a.cent[1]);
+  const byRegion = new Map(raggruppa(data.beneficiari, (b) => b.regione).map((g) => [g.key, g]));
+  const regions = Object.entries(data.popolazione).map(([code, people]) => {
+    const g = byRegion.get(code), euro = (g?.cent ?? 0) / 100;
+    const overtime = data.sanitaRegioni.filter((r) => r.regione === code).reduce((a, r) => a + r.medici + r.comparto, 0);
+    return { code, name: ITALY_REGION_NAMES[code], euro, perAbitante: euro / people, righe: g?.righe ?? 0, straordinari: overtime };
+  });
+  const changes = cambiamenti(data, 5);
+  const m = (code: number) => spesaFinale(missione(data, code))[0];
+  const temi: [string, string, number][] = [
+    ["pensioni", "Pensioni", m(25)], ["sanita", "Sanità", programma(data, "3.6").v[0] + m(20)], ["scuola", "Scuola, università e ricerca", m(22) + m(23) + m(17)],
+    ["difesa", "Difesa, sicurezza e giustizia", m(5) + m(7) + m(6)], ["investimenti", "Investimenti", categoria(data, "Investimenti fissi lordi e acquisti di terreni").v[0] + categoria(data, "Contributi agli investimenti ad amministrazioni pubbliche").v[0]],
+    ["debito", "Interessi sul debito", interest.v[0]], ["territori", "Regioni e Comuni", m(3)],
   ];
-  const flowMax = Math.max(...flow.map((f) => Math.abs(f.value)));
-  const titles = data.entrate.filter((r) => r.parent === null);
-  const taxes = data.entrate.filter((r) => r.parent !== null);
-  const taxMax = Math.max(...taxes.map((r) => Math.abs(r.ddl)));
-  const better = data.misure.filter((m) => m.mln > 0);
-  const worse = data.misure.filter((m) => m.mln < 0).sort((a, b) => a.mln - b.mln);
-  const measureMax = Math.max(...data.misure.filter((m) => m.id !== "bonusEdilizi").map((m) => Math.abs(m.mln)));
-  const ministryMax = Math.max(...data.ministeri.map((m) => Math.abs(m.ddl)));
-  const superbonus = data.misure.find((m) => m.id === "bonusEdilizi")!;
-  const irpef = taxes.find((r) => r.id === "irpef")!;
-  const ires = taxes.find((r) => r.id === "ires")!;
-  const defence = data.ministeri.find((m) => m.id === "difesa")!;
-  const mef = data.ministeri.find((m) => m.id === "mef")!;
-  const m11 = data.missioni.find((m) => m.id === "M11")!;
-  const measure = (id: string) => data.misure.find((m) => m.id === id)!.mln;
-  const superbonusLater = data.pluriennali.find((m) => m.id === "superbonus")!.years.find((y) => y.year === 2028)!.mln ?? 0;
+  temi.sort((a, b) => b[2] - a[2]);
+  const curiosity = data.curiosita.slice(0, 6);
 
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/manovra">Manovra</Link> <span aria-hidden="true">/</span> <span>2027 in numeri</span>
-      </nav>
-
+      <nav className={styles.breadcrumb} aria-label="Percorso"><Link href="/manovra" prefetch={false}>Manovra</Link> <span aria-hidden="true">/</span> <span>2027</span></nav>
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>Legge di bilancio 2027 · {data.act.id} · dati al {day(data.observedAt)}</p>
-        <h1>La manovra 2027 in numeri</h1>
-        <p className={styles.dek}>
-          Il disegno di legge di bilancio per il 2027 ha {data.act.articles} articoli ed è all&apos;esame della Commissione Bilancio della Camera. Qui c&apos;è tutto
-          quello che si può contare: il quadro macro, i saldi, le imposte che salgono e scendono, le 34 missioni della spesa, le misure con gli effetti
-          dal 2027 al 2029 e i Ministeri. Ogni numero viene dai dossier del Servizio Studi della Camera e porta la pagina da cui è preso.
-        </p>
+        <p className={styles.eyebrow}>Legge di bilancio 2027-2029 · {data.act.id}</p>
+        <h1>{title}</h1>
+        <p className={styles.dek}>La manovra decide quanto lo Stato spende e incassa nei prossimi tre anni. Qui trovi il quadro completo, una parte alla volta. Da ognuna puoi aprire l&apos;analisi con tutti i numeri.</p>
+        <Stato data={data} />
         <dl className={styles.stats}>
-          <div><dt>Deficit 2027</dt><dd>{pct(point(s, "deficit", 2027))}</dd><span>del PIL; {pct(point(s, "deficitSenzaClausola", 2027))} senza la clausola per difesa ed energia</span></div>
-          <div><dt>Debito/PIL 2027</dt><dd>{pct(point(s, "debitoPil", 2027))}</dd><span>sale da {pct(point(s, "debitoPil", 2026))} nel 2026</span></div>
-          <div><dt>Effetto sul PIL 2027</dt><dd>{pct(point(s, "impattoPil", 2027), true)}</dd><span>crescita programmatica {pct(point(s, "crescitaProgrammatica", 2027))}</span></div>
-          <div><dt>Manovra sul saldo 2027</dt><dd>{money(rec.sezioni.manovra, true)}</dd><span>miglioramento del bilancio dello Stato, prima e seconda sezione</span></div>
+          <div><dt>Lo Stato spende nel 2027</dt><dd>{bn(camera.speseFinali[0])}</dd><span>{segno(1, bn(camera.speseFinali[0] - last.speseFinali[0]))} sulla legge di bilancio 2026</span></div>
+          <div><dt>Lo Stato incassa</dt><dd>{bn(camera.entrateFinali[0])}</dd><span>{segno(1, bn(camera.entrateFinali[0] - last.entrateFinali[0]))} sulla legge di bilancio 2026</span></div>
+          <div><dt>Quanto manca</dt><dd>{bn(deficit(0))}</dd><span>si copre con nuovi prestiti</span></div>
+          <div><dt>Interessi sul debito</dt><dd>{bn(interest.v[0])}</dd><span>{mld(interest.v[2])} miliardi nel 2029</span></div>
         </dl>
       </header>
 
-      <section className={styles.section} aria-labelledby="iter">
-        <p className={styles.eyebrow}>A che punto è</p>
-        <h2 id="iter">L&apos;iter: Camera, Senato, approvazione entro il 31 dicembre</h2>
-        <ol className={styles.iter} data-iter>
-          {data.iter.map((step) => (
-            <li key={step.id} data-status={step.status}>
-              <strong>{step.status === "done" ? "Fatto" : step.status === "current" ? "In corso" : "Prossimo"}</strong>
-              <span>{step.label}</span>
-              <span className={styles.note}>{step.date ? day(step.date) : "data da fissare"}</span>
-            </li>
-          ))}
-        </ol>
-        <p className={styles.note}>
-          Fonte: <a href={data.act.url} target="_blank" rel="noreferrer">scheda dell&apos;atto {data.act.id} sul sito della Camera</a>. In Commissione sono state presentate
-          migliaia di proposte di modifica: le trovi tutte, con firmatari e articoli, nella pagina <Link href="/parlamento/emendamenti">emendamenti alla manovra</Link>.
-        </p>
-      </section>
+      <nav className={styles.toc} aria-label="Contenuti">
+        {[["spesa", "Spesa"], ["cosa-cambia", "Più e meno"], ["entrate", "Entrate"], ["previsioni", "Previsioni"], ["temi", "Temi"], ["bonus", "Bonus"], ["finanziamenti", "Finanziamenti"], ["contributi", "Mappa"], ["voci-insolite", "Voci insolite"], ["emendamenti", "Emendamenti"], ["pagine", "Tutte le pagine"]].map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+      </nav>
 
-      <section className={styles.section} aria-labelledby="quadro">
-        <p className={styles.eyebrow}>Il quadro</p>
-        <h2 id="quadro">Crescita debole, deficit sopra il 3% per la difesa e l&apos;energia</h2>
-        <div className={styles.prose}>
-          <p>
-            Senza manovra il PIL crescerebbe dello {pct(point(s, "crescitaTendenziale", 2027))} nel 2027; con le misure il Governo stima {pct(point(s, "crescitaProgrammatica", 2027))}.
-            Il deficit sale al {pct(point(s, "deficit", 2027))} del PIL perché l&apos;Italia attiva la clausola nazionale di salvaguardia, che nel 2027 e nel 2028 consente più deficit
-            per spese di difesa ed energia: senza, il deficit sarebbe al {pct(point(s, "deficitSenzaClausola", 2027))}. Il debito arriva al {pct(point(s, "debitoPil", 2027))} del PIL,
-            gli interessi a {money(point(s, "interessi", 2027) * 1000)} nel 2027 e a {money(point(s, "interessi", 2029) * 1000)} nel 2029.
-          </p>
-        </div>
-        <MacroChart series={s} />
-        <p className={styles.note}>Fonti: {cite("sintesi", "pp. 6-7 e 12")}; {cite("misure", "p. 1")}. Le previsioni sono del Governo (DPFP, ottobre 2026).</p>
-      </section>
+      <Parte id="spesa" href="/manovra/2027/spesa" titolo="Come si divide la spesa" numero={mld(camera.speseFinali[0])} unita="miliardi nel 2027" testo="Quanto va a ogni settore, su 100 euro spesi dallo Stato. I prestiti restituiti non sono contati." azione="Vedi tutta la spesa">
+        <Bars label="Spese finali 2027 su 100 euro" rows={slices.map((s) => ({ id: s.id, label: s.label, detail: bn(s.euro), value: s.su100, text: `${N1.format(s.su100)} €` }))} />
+      </Parte>
 
-      <section className={styles.section} aria-labelledby="saldi">
-        <p className={styles.eyebrow}>Il bilancio dello Stato 2027</p>
-        <h2 id="saldi">Da dove viene il miglioramento di {money(rec.sezioni.conEffettiIndotti)}</h2>
-        <div className={styles.prose}>
-          <p>
-            Nel 2027 lo Stato prevede {money(stateValue(data, "entrateFinali"))} di entrate finali e {money(stateValue(data, "speseFinali"))} di spese finali: il saldo netto da finanziare è
-            di {money(stateValue(data, "saldoNetto2027"))}. La manovra lo migliora. Le norme della prima sezione valgono {money(rec.sezioni.sezioneI, true)}, soprattutto perché i crediti del
-            superbonus maturati nel 2023 vengono spalmati in dieci anni ({money(superbonus.mln, true)} nel 2027). La seconda sezione, che rifinanzia le leggi di spesa, pesa {money(rec.sezioni.sezioneII, true)}.
-          </p>
-        </div>
-        <div className={styles.flow} data-flow>
-          {flow.map((f) => (
-            <div key={f.id} className={styles.flowRow}>
-              <span>{f.label}</span>
-              <Diverge value={f.value} max={flowMax} />
-              <strong>{money(f.value, true)}</strong>
-            </div>
-          ))}
-          <div className={`${styles.flowRow} ${styles.flowTotal}`}>
-            <span>Effetto complessivo sul saldo netto</span>
-            <span />
-            <strong data-flow-total>{money(rec.sezioni.conEffettiIndotti, true)}</strong>
-          </div>
-        </div>
-        <p className={styles.note}>
-          Prima e seconda sezione insieme danno {money(rec.sezioni.manovra, true)} (il dossier scrive «2,3 miliardi»); con la retroazione fiscale e gli interessi {money(rec.sezioni.conEffettiIndotti, true)} («3,2 miliardi»).
-          A parte, {money(stateValue(data, "clausolaEnergia"))} di indebitamento della clausola per l&apos;energia finanziano interventi già previsti, tra cui misure PNRR. Fonte: {cite("sintesi", data.pages.misure)}.
-        </p>
-      </section>
+      <Parte id="cosa-cambia" href="/manovra/2027/cosa-cambia" titolo="Dove si mette di più, dove di meno" numero={segno(1, mld(camera.speseFinali[0] - last.speseFinali[0]))} unita="miliardi di spesa rispetto al 2026" testo="Le variazioni più grandi tra la legge di bilancio 2026 e il 2027. Una parte era già prevista un anno fa." azione="Vedi cosa cambia">
+        <Diverge label="Le variazioni più grandi tra 2026 e 2027" rows={[...more, ...less].map((r) => ({ id: r.id, label: r.label, euro: r.delta, detail: `da ${bn(r.prima)} a ${bn(r.ora)}` }))} />
+      </Parte>
 
-      <section className={styles.section} aria-labelledby="entrate">
-        <p className={styles.eyebrow}>Le entrate</p>
-        <h2 id="entrate">Meno IRPEF, più tasse su banche, assicurazioni ed energia</h2>
-        <div className={styles.prose}>
-          <p>
-            L&apos;effetto netto della manovra sulle entrate finali è piccolo ({mln(titles.reduce((a, r) => a + r.ddl, 0), true)} milioni), ma sotto si muove molto: l&apos;IRPEF scende di {mln(Math.abs(irpef.ddl))} milioni,
-            l&apos;IRES sale di {mln(ires.ddl)}. Le misure che lo spiegano sono più sotto, anno per anno.
-          </p>
-        </div>
-        <div className={styles.tableScroll} role="region" aria-label="Entrate dello Stato" tabIndex={0}>
-          <table className={styles.table} data-table="entrate">
-            <caption>Entrate finali dello Stato 2027, milioni di euro: bilancio a legislazione vigente (BLV) ed effetto del disegno di legge</caption>
-            <thead><tr><th scope="col">Voce</th><th scope="col" className={styles.num}>BLV</th><th scope="col" className={styles.num}>Effetto ddl</th><th scope="col" className={styles.barCol}><span className="sr-only">Barra</span></th></tr></thead>
-            <tbody>
-              {titles.map((t) => [
-                <tr key={t.id}><th scope="row">{t.label}</th><td className={styles.num}><strong>{mln(t.blv)}</strong></td><td className={styles.num}><strong>{mln(t.ddl, true)}</strong></td><td className={styles.barCol} /></tr>,
-                ...data.entrate.filter((r) => r.parent === t.id).map((r) => (
-                  <tr key={r.id} className={styles.childRow}><th scope="row">{r.label}</th><td className={styles.num}>{mln(r.blv)}</td><td className={styles.num}>{mln(r.ddl, true)}</td><td className={styles.barCol}><Diverge value={r.ddl} max={taxMax} /></td></tr>
-                )),
-              ])}
-              <tr><th scope="row">Entrate finali</th><td className={styles.num} colSpan={2}><strong>{mln(stateValue(data, "entrateFinali"))}</strong></td><td className={styles.barCol} /></tr>
-            </tbody>
-          </table>
-        </div>
-        <p className={styles.note}>Fonte: {cite("sintesi", data.pages.entrate)}. I titoli ricostruiscono le entrate finali ({mln(rec.entrate.rebuilt)}); le singole imposte differiscono dal loro titolo di qualche milione per arrotondamento.</p>
-      </section>
+      <Parte id="entrate" href="/manovra/2027/entrate" titolo="Da dove arrivano i soldi" numero={mld(camera.entrateFinali[0])} unita="miliardi di entrate nel 2027" testo="Le imposte che portano di più nelle casse dello Stato." azione="Vedi tutte le entrate">
+        <Bars label="Le prime sei imposte del 2027" rows={taxes.slice(0, 6).map((t) => ({ id: t.id, label: nomeImposta(t), value: t.camera[0], text: bn(t.camera[0]), detail: `${bn(last.imposte[t.id][0])} nel 2026` }))} />
+      </Parte>
 
-      <section className={styles.section} aria-labelledby="missioni">
-        <p className={styles.eyebrow}>La spesa per missione</p>
-        <h2 id="missioni">Le 34 missioni: dove la manovra aggiunge e dove toglie</h2>
-        <div className={styles.prose}>
-          <p>
-            Lo spostamento più grande è nella missione {m11.label.toLowerCase()} ({mln(m11.ddl, true)} milioni): sono i crediti del superbonus rinviati. Crescono invece difesa,
-            trasporti, fondi da ripartire e politiche sociali. Le missioni sommano {mln(rec.missioni.rebuilt)} milioni compreso il rimborso del debito (il dossier: {mln(rec.missioni.published)}).
-          </p>
+      <Parte id="previsioni" href="/manovra/2027/previsioni" titolo="Che cosa si prevede fino al 2029" numero={growth ? `${segno(1, N1.format(growth.find((p) => p.year === 2027)!.value))}%` : mld(deficit(2))} unita={growth ? "la crescita prevista nel 2027" : "miliardi di differenza tra spese ed entrate nel 2029"} testo="Le previsioni del Governo su crescita e debito sono di ottobre 2026." azione="Vedi le previsioni">
+        <div className={styles.columns}>
+          <Colonne titolo="Quanto manca allo Stato, miliardi di euro" label="Spese finali meno entrate finali, miliardi di euro" anni={[2026, ...ANNI]} valori={[last.speseFinali[0] - last.entrateFinali[0], deficit(0), deficit(1), deficit(2)].map((v) => v / 1e9)} testo={(v) => mld(v * 1e9)} />
+          {debt && <Colonne titolo="Debito pubblico, in percentuale del PIL" label="Debito in percentuale del PIL" anni={debt.map((p) => p.year)} valori={debt.map((p) => p.value)} testo={(v) => `${N1.format(v)}%`} />}
         </div>
-        <MissionsExplorer missions={data.missioni} />
-        <p className={styles.note}>Fonte: {cite("sintesi", data.pages.missioni)}. Le righe «di cui» sono parte della missione sopra e non si sommano.</p>
-      </section>
+      </Parte>
 
-      <section className={styles.section} aria-labelledby="misure">
-        <p className={styles.eyebrow}>Le misure principali</p>
-        <h2 id="misure">Le misure che pesano di più sul 2027</h2>
-        <p className={styles.prose}>Effetto sul saldo netto da finanziare del 2027, in milioni. «art.» indica una norma della prima sezione; la sigla di un Ministero un rifinanziamento della seconda.</p>
-        <div className={styles.measures} data-measures>
-          <section aria-labelledby="meglio">
-            <h3 id="meglio">Migliorano i conti</h3>
-            <ul className={styles.measureList}>
-              {better.map((m) => (
-                <li key={m.id} data-measure-2027={m.id}>
-                  <span>{m.label}</span><strong>{money(m.mln, true)}</strong>
-                  <Diverge value={Math.min(m.mln, measureMax)} max={measureMax} />
-                  <small>{m.ref} · {m.section === "I" ? "prima sezione" : "seconda sezione"}{m.id === "bonusEdilizi" ? " · barra tagliata: fuori scala" : ""}{amendmentNote(m.ref)}</small>
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section aria-labelledby="peggio">
-            <h3 id="peggio">Costano</h3>
-            <ul className={styles.measureList}>
-              {worse.map((m) => (
-                <li key={m.id} data-measure-2027={m.id}>
-                  <span>{m.label}</span><strong>{money(m.mln, true)}</strong>
-                  <Diverge value={m.mln} max={measureMax} />
-                  <small>{m.ref} · {m.section === "I" ? "prima sezione" : "seconda sezione"}{amendmentNote(m.ref)}</small>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-        <p className={styles.note}>Fonte: {cite("sintesi", data.pages.misure)}. È una selezione del dossier, non l&apos;elenco completo: la somma delle righe non dà il totale della manovra.</p>
-      </section>
+      <Parte id="temi" href="/studi/manovra-2027-2029" titolo="Sanità, pensioni, scuola: tema per tema" numero={String(data.misure.length)} unita="misure con il loro importo, anno per anno" testo="Alcune cifre si sovrappongono: la sanità, per esempio, passa in gran parte dalle Regioni." azione="Leggi lo studio">
+        <Bars label="Spesa 2027 per tema" rows={temi.map(([id, label, euro]) => ({ id, label: <Link href={`/studi/manovra-2027-2029#${id}`} prefetch={false}>{label}</Link>, value: euro, text: bn(euro) }))} />
+      </Parte>
 
-      <section className={styles.section} aria-labelledby="anni">
-        <p className={styles.eyebrow}>Anno per anno</p>
-        <h2 id="anni">{data.pluriennali.length} misure dal 2027 al 2029</h2>
-        <div className={styles.prose}>
-          <p>
-            Molte misure cambiano peso negli anni. Il bollo auto gratis per una vettura fino a 80 kW parte dal 2028; il rinvio dei crediti del superbonus fa risparmiare
-            nel 2027 ma costa {money(Math.abs(superbonusLater))} l&apos;anno dal 2028 al 2036; il gettito anticipato dalle banche nel 2027 si restituisce in parte nel 2029. Filtra per ambito e scegli l&apos;anno.
-          </p>
-        </div>
-        <MultiYearExplorer rows={data.pluriennali} amendments={amendments?.byArticle ?? null} />
-        <p className={styles.note}>
-          Fonte: {cite("misure", "pp. 2-11")}, che riporta gli effetti indicati dalla relazione tecnica. Questi importi non si sommano con quelli della sezione precedente: misurano saldi diversi.
-        </p>
-      </section>
-
-      {mostAmended.length ? (
-        <section className={styles.section} aria-labelledby="emendate">
-          <p className={styles.eyebrow}>In Commissione</p>
-          <h2 id="emendate">Le misure su cui si concentrano gli emendamenti</h2>
-          <p className={styles.prose}>
-            Proposte di modifica depositate in Commissione Bilancio (fascicolo del {day(amendments!.sittingDate)}) sugli articoli delle misure di questa pagina.
-            Separiamo le proposte che modificano l&apos;articolo da quelle che chiedono di inserire un articolo nuovo dopo di esso, spesso su temi diversi.
-          </p>
-          <div className={styles.tableScroll} role="region" aria-label="Emendamenti per misura" tabIndex={0}>
-            <table className={styles.table} data-table="emendate">
-              <caption>Proposte di modifica per articolo, ordinate per quelle che modificano l&apos;articolo</caption>
-              <thead><tr><th scope="col">Misura</th><th scope="col">Articolo</th><th scope="col" className={styles.num}>Lo modificano</th><th scope="col" className={styles.num}>Articoli aggiuntivi</th><th scope="col" className={styles.num}>Inammissibili</th></tr></thead>
-              <tbody>
-                {mostAmended.map((m) => {
-                  const c = amendments!.byArticle[String(m.article)];
-                  return (
-                    <tr key={m.article} data-amended-article={m.article}>
-                      <th scope="row">{m.label}</th>
-                      <td><Link href={amendmentsHref(m.article)} prefetch={false}>art. {m.article}</Link></td>
-                      <td className={styles.num}>{mln(c.modifying)}</td>
-                      <td className={styles.num}>{mln(c.additional)}</td>
-                      <td className={styles.num}>{mln(c.inadmissible)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <p className={styles.note}>
-            Fonte: fascicolo delle proposte emendative della V Commissione, Camera dei deputati. Un articolo contiene spesso più misure: i conteggi sono per articolo, non per singola misura.
-            Tutte le proposte, con firmatari ed esiti, nella pagina <Link href="/parlamento/emendamenti">emendamenti alla manovra</Link>.
-          </p>
-        </section>
-      ) : null}
-
-      <section className={styles.section} aria-labelledby="ministeri">
-        <p className={styles.eyebrow}>I Ministeri</p>
-        <h2 id="ministeri">Difesa {mln(defence.ddl, true)} milioni, Economia {mln(mef.ddl, true)}</h2>
-        <div className={styles.prose}>
-          <p>
-            La spesa finale della Difesa sale a {money(defence.total)} ({pct((100 * defence.ddl) / defence.blv, true)}), con {money(Math.abs(measure("difesaInvestimenti")))} per gli investimenti pluriennali e {money(Math.abs(measure("difesaFunzionamento")))} per il funzionamento.
-            Il Lavoro cresce di {mln(data.ministeri.find((m) => m.id === "lavoro")!.ddl)} milioni (madri lavoratrici, congedi, carta sanitaria per gli anziani, uscita dal lavoro).
-            L&apos;Economia scende di {money(Math.abs(mef.ddl))}, per l&apos;effetto contabile del superbonus.
-          </p>
-        </div>
-        <div className={styles.tableScroll} role="region" aria-label="Spesa finale dei Ministeri" tabIndex={0}>
-          <table className={styles.table} data-table="ministeri">
-            <caption>Spesa finale dei Ministeri 2027, milioni di euro</caption>
-            <thead><tr><th scope="col">Ministero</th><th scope="col" className={styles.num}>BLV</th><th scope="col" className={styles.num}>Manovra</th><th scope="col" className={styles.num}>Totale</th><th scope="col" className={styles.barCol}><span className="sr-only">Barra</span></th></tr></thead>
-            <tbody>
-              {data.ministeri.map((m) => (
-                <tr key={m.id}><th scope="row">{m.label}</th><td className={styles.num}>{mln(m.blv)}</td><td className={styles.num}>{mln(m.ddl, true)}</td><td className={styles.num}>{mln(m.total)}</td><td className={styles.barCol}><Diverge value={m.ddl} max={ministryMax} /></td></tr>
-              ))}
-              <tr><th scope="row">Spese finali</th><td className={styles.num}><strong>{mln(data.ministeriTotal.blv)}</strong></td><td className={styles.num}><strong>{mln(data.ministeriTotal.ddl, true)}</strong></td><td className={styles.num}><strong>{mln(data.ministeriTotal.total)}</strong></td><td className={styles.barCol} /></tr>
-            </tbody>
-          </table>
-        </div>
-        <p className={styles.note}>Fonte: {cite("sintesi", data.pages.ministeri)}. {data.ministeriNote}.</p>
-      </section>
-
-      <section className={styles.section} aria-labelledby="metodo">
-        <p className={styles.eyebrow}>Metodo e fonti</p>
-        <h2 id="metodo">Come abbiamo controllato i numeri</h2>
-        <ul className={styles.prose}>
-          <li>Ogni valore è letto dalla frase o dalla cella del dossier e confrontato con il PDF bloccato per SHA-256: se il testo cambia, la pagina non si aggiorna.</li>
-          <li>Le tabelle devono tornare: i tre titoli di entrata danno {mln(rec.entrate.rebuilt)} milioni, le 34 missioni {mln(rec.missioni.rebuilt)}, i Ministeri {mln(rec.ministeri.total)} (tabella: {mln(data.ministeriTotal.total)}). Gli scarti sono arrotondamenti al milione.</li>
-          <li>Quando il dossier non indica un anno, mostriamo «non indicato», mai zero.</li>
-          {data.notes.map((n) => <li key={n}>{n}</li>)}
+      <Parte id="bonus" href="/manovra/2027/bonus" titolo="Bonus e aiuti" numero={String(data.bonus.length)} unita="tra bonus e aiuti" testo="Metà per persone, famiglie e associazioni, metà per le imprese." azione="Vedi tutti i bonus">
+        <ul className={styles.people}>
+          {data.bonus.filter((b) => b.valore).slice(0, 7).map((b) => <li key={b.nome}><span><strong>{b.nome}</strong><small>{b.chi}</small></span><span className={styles.valore}>{b.valore}</span></li>)}
         </ul>
-        <ol className={styles.sources}>
-          {data.sources.map((src) => <li key={src.id}><a href={src.url} target="_blank" rel="noreferrer">{src.label}</a>. {src.license}.</li>)}
-        </ol>
-        <div className={styles.links}>
-          <Link href="/parlamento/emendamenti" className="btn btn-primary">Gli emendamenti alla manovra</Link>
-          <Link href="/manovra" className="btn btn-secondary">Manovra a confronto con gli anni passati</Link>
-        </div>
+      </Parte>
+
+      <Parte id="finanziamenti" href="/manovra/2027/finanziamenti" titolo="I soldi assegnati per nome" numero={euroBreve(assigned / 100)} unita="indicati dai deputati per 2027 e 2028" testo={<>I sei ordini del giorno più ricchi. Altri {data.nominati.length} enti, città ed eventi sono scritti direttamente nella legge.</>} azione="Vedi chi li riceve">
+        <Bars label="Importo 2027 e 2028 per ordine del giorno" rows={orders.slice(0, 6).map((o) => ({ id: String(o.numero), label: `${o.gruppo}, n. ${o.numero}`, detail: `${o.righe} ${o.righe === 1 ? "contributo" : "contributi"}`, value: o.cent[0] + o.cent[1], text: euroBreve((o.cent[0] + o.cent[1]) / 100) }))} />
+      </Parte>
+
+      <section className={styles.section} id="contributi" aria-labelledby="contributi-title">
+        <h2 id="contributi-title">I {data.beneficiari.length} contributi, Regione per Regione</h2>
+        <p className={styles.prose}>Feste, chiese, campi sportivi, strade. Tocca una Regione per vedere quanto riceve, poi apri la mappa dei Comuni per leggere ogni contributo.</p>
+        <FondoMap regioni={regions} />
+        <h3>Per che cosa</h3>
+        <ul className={styles.etichette}>{purposes.map((g) => <li key={g.key}><Link href={`/manovra/2027/contributi?categoria=${g.key}#elenco`} prefetch={false}>{CATEGORIA_LABELS[g.key as Categoria]} <strong>{euroBreve(g.cent / 100)}</strong></Link></li>)}</ul>
+        <p className={styles.links}><Link className="btn btn-primary" href="/manovra/2027/contributi" prefetch={false}>Apri la mappa dei Comuni</Link></p>
+      </section>
+
+      <section className={styles.section} id="voci-insolite" aria-labelledby="insolite-title">
+        <h2 id="insolite-title">Le voci più insolite</h2>
+        <p className={styles.prose}>Una voce insolita non è per forza uno spreco. Queste sono sei delle {data.curiosita.length} scritte nella legge.</p>
+        <ul className={styles.cards}>{curiosity.map((c) => <li key={c.id}><strong className={styles.cardFigure}>{c.importo}</strong><h3>{c.titolo}</h3><p>{c.testo}</p></li>)}</ul>
+        <p className={styles.links}><Link className="btn btn-secondary" href="/manovra/2027/voci-insolite" prefetch={false}>Vedi tutte le voci insolite</Link></p>
+      </section>
+
+      <Parte id="emendamenti" href="/parlamento/emendamenti" titolo="Che cosa ha cambiato il Parlamento" numero={segno(1, mld(camera.speseFinali[0] - governo.speseFinali[0]))} unita="miliardi nel 2027 rispetto al testo del Governo" testo="Quasi tutto l’aumento viene dal superbonus." azione="Vedi gli emendamenti">
+        <Diverge label="Differenza 2027 tra il testo della Camera e quello del Governo" rows={changes.map((c) => ({ id: c.id, label: PAROLE[c.id] ?? pulito(c.label), euro: c.delta[0], detail: `ora ${bn(c.v[0])}` }))} />
+        <p className={styles.links}><Link href="/manovra/2027/cosa-cambia#camera" prefetch={false}>Tutte le modifiche della Camera</Link><Link href="/manovra/2027/testo-governo" prefetch={false}>Il testo del Governo di ottobre</Link></p>
+      </Parte>
+
+      <section className={styles.section} id="pagine" aria-labelledby="pagine-title">
+        <h2 id="pagine-title">Tutte le pagine sulla manovra</h2>
+        <ul className={styles.altre}>{MANOVRA_2027_PAGINE.map((p) => <li key={p.href}><Link href={p.href} prefetch={false}><strong>{p.titolo}</strong><span>{p.sommario}</span></Link></li>)}</ul>
+      </section>
+
+      <section className={styles.section} id="fonti" aria-labelledby="fonti-title">
+        <h2 id="fonti-title">Fonti</h2>
+        <p className={styles.note}>Gli importi sono stanziamenti di competenza: quanto lo Stato può impegnare, non quanto ha già pagato. Quando il Senato avrà votato aggiorneremo i numeri con la legge pubblicata in Gazzetta Ufficiale.</p>
+        <ul className={styles.sources}>{data.sources.map((s) => <li key={s.id}><a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></li>)}</ul>
       </section>
     </main>
   );

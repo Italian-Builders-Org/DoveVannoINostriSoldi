@@ -86,12 +86,13 @@ documentati in
 
 La pagina `/inflazione` usa uno snapshot tipizzato dedicato di Eurostat, separato
 dalla lettura sintetica presente in `/governi`. La fonte principale è
-`prc_hicp_minr` (ECOICOP v2): per l'Italia conserva da gennaio 2022 ad agosto
-2026 indice con base 2025=100, variazione annua e variazione mensile. Il dato
-di agosto 2026 porta il flag Eurostat `e` e viene quindi mostrato come stima.
+`prc_hicp_minr` (ECOICOP v2): per l'Italia conserva da gennaio 2022 a novembre
+2026 indice con base 2025=100, variazione annua e variazione mensile. Un mese
+con flag Eurostat `e` viene mostrato come stima; al controllo del 19 dicembre
+2026 nessun mese della serie lo porta.
 
-Il confronto con UE27 e area euro e le 13 divisioni ECOICOP v2 usano luglio
-2026, ultimo mese comune completo osservato al controllo del 10 settembre 2026.
+Il confronto con UE27 e area euro e le 13 divisioni ECOICOP v2 usano novembre
+2026, ultimo mese comune completo osservato al controllo del 19 dicembre 2026.
 I pesi italiani 2025-2026 arrivano dal dataset `prc_hicp_iw` e sono pubblicati
 in per mille: le 13 divisioni riconciliano a 1000 entro il solo errore di
 arrotondamento a due decimali. Tasso per divisione e peso del paniere restano
@@ -145,6 +146,37 @@ I contratti di confine sono in `src/lib/data/annual-price-wage-indices-contract.
 il calcolo in `src/lib/deputati-indennita-salari.ts`: un anno mancante in una
 serie ferma il build invece di essere interpolato.
 
+## Manovra 2027-2029 dopo la Camera · Camera dei deputati
+
+`/manovra/2027`, le sue pagine di analisi e `/studi/manovra-2027-2029` leggono sei PDF della Camera e le tavole del Bilancio in breve
+2026-2028 della Ragioneria generale, bloccati per SHA-256 in `scripts/etl/specs/manovra-2027-2029.source.json`: testo A.C. 3174-bis-A/R,
+Nota di variazioni, disegno di legge del Governo, Allegato A della seduta 766, dossier di sintesi e dossier sul DPFP.
+`/manovra/2027/previsioni` aggiunge crescita, deficit e debito dal riepilogo del testo del Governo (`/manovra/2027/testo-governo`).
+
+- Il 2026 è la legge di bilancio approvata un anno prima, senza le variazioni successive. «2027 previsto» è la colonna 2027 di quella legge.
+  Missioni, categorie e imposte del 2026 ricostruiscono all’euro i suoi totali.
+- Le missioni del 2027 si confrontano con il 2026 senza i prestiti restituiti (Titolo III). Il rimborso si toglie dal programma che lo contiene,
+  non tutto dalla missione 34: nel 2027 sono 2.078 milioni fuori dal debito, 2.052 dei quali nella missione 3. Gli importi per programma vengono
+  dagli stati di previsione della Nota di variazioni e devono dare all’euro il Titolo III; il lettore rifiuta un payload che non torna.
+- Gli atti della seduta 766 riportano solo il cognome del primo firmatario. Nome, gruppo e scheda vengono dagli Open Data della Camera, già nello
+  snapshot `politici-camera-xix.json`: cognome ambiguo, gruppo diverso o firmatario diverso fermano la build.
+- I nomi semplici di missioni, imposte e categorie sono nostri: accanto c’è il nome ufficiale nelle tabelle di dettaglio.
+- Gli importi del bilancio sono stanziamenti di competenza in euro, integrati (prima e seconda sezione). Azioni, programmi e
+  missioni ricostruiscono all’euro i totali del testo del Governo e della Camera.
+- «Spese finali» esclude il rimborso dei prestiti. Le quote su 100 euro usano questo totale; la sanità è il programma 3.6 più la missione 20.
+- Il conto di tutta la pubblica amministrazione è a legislazione vigente, di ottobre: non va sommato né confrontato riga per riga con il bilancio dello Stato.
+- I 798 contributi sono trascritti in `scripts/etl/specs/manovra-2027-odg.transcription.csv` senza indirizzi, codici fiscali,
+  contatti o IBAN; ogni importo è ritrovato nella pagina citata. Sono indicazioni al Governo, non pagamenti. Un anno assente è vuoto, non zero.
+- `categoria` raggruppa la finalità scritta nell’atto in 13 voci, assegnate leggendo ogni riga; `generica` è l’assenza di un progetto.
+- `istat` è il Comune beneficiario oppure quello della sede stampata nell’atto (solo il nome del Comune, mai l’indirizzo). I punti sono in
+  `scripts/etl/specs/manovra-2027-odg.punti.csv`, calcolati da `scripts/maps/generate_manovra_points.mjs` sui confini ISTAT.
+- Bonus e destinatari nominati citano la frase del comma: ogni cifra mostrata deve comparire nella citazione.
+- Le modifiche alle tasse (`fisco`) seguono la stessa regola. Il testo della legge spesso riporta solo il valore nuovo: quello vecchio e le stime
+  degli incassi vengono dal dossier del 20 dicembre 2026, con la sua pagina. Le stime del dossier di ottobre riguardano il testo del Governo e qui non
+  si usano. Le norme cancellate dalla Camera, come l’addizionale IRES su banche e assicurazioni, stanno in un gruppo a parte e non hanno un comma.
+- Il testo non è legge finché non lo approva il Senato e non esce in Gazzetta Ufficiale: allora si aggiornano spec, hash e payload.
+- I bilanci 2027-2029 delle Regioni non hanno ancora una fonte unica: la pagina lo dichiara e non pubblica valori parziali.
+
 ## Emendamenti alla legge di bilancio 2027 · Camera dei deputati
 
 La pagina `/parlamento/emendamenti` (sezione Istituzioni) usa lo snapshot
@@ -191,10 +223,10 @@ Rigenerazione: `python3 scripts/etl/camera_emendamenti_bilancio_2027.py --fetch 
 poi `python scripts/etl/supabase_snapshot_documents.py --code-sha SHA --env-file /percorso/.env.local`.
 Il contratto di confine e la vista sono in `src/lib/manovra-emendamenti.ts`.
 
-## Licenze software della PA · Consip, ANAC, SIOPE
+## Licenze software, cloud e IA della PA · Consip, ANAC, SIOPE
 
-La pagina `/appalti/licenze-software` (sezione Appalti, issue #886) usa lo
-snapshot `pa-licenze-software`, che mette accanto tre misure ufficiali senza
+La pagina `/appalti/licenze-software` (sezione Appalti, issue #886 e #1012) usa
+lo snapshot `pa-licenze-software`, che mette accanto misure ufficiali senza
 sommarle:
 
 - **Ordinato su convenzioni Consip** (CC BY 4.0): CSV annuali degli ordini in
@@ -214,15 +246,40 @@ sommarle:
   singolo operatore; nomi degli enti dal dump IPA. Contiene anche ordini Consip.
 - **Pagato SIOPE**: codice 5205 «Licenze software» degli enti sanitari presenti
   in `siope-nonmunicipal-detail.json`; non è il totale nazionale.
+- **Ordinato sugli accordi quadro Public Cloud** (CC BY 4.0): CSV annuali degli
+  ordini su accordi quadro 2024-2026 da `dati.consip.it`, solo gli accordi il cui
+  nome inizia con «PUBLIC CLOUD» (IaaS, PaaS e SaaS). Cloud Enabling e Servizi
+  applicativi in ottica cloud sono consulenza e restano fuori. Il servizio viene
+  dal nome dell'accordo, il fornitore dal nome del lotto; un accordo Public Cloud
+  non classificato o un lotto con due fornitori blocca la pubblicazione. I lotti
+  della prima edizione IaaS e PaaS non nominano il fornitore: restano «non
+  indicato», non vengono ripartiti.
+- **Contratti 2025 che nominano un prodotto IA** (ANAC, CC BY-SA 4.0): i 12 ZIP
+  mensili CIG 2025 bloccati in `anac-cig-2007-2025.source.json` e lo ZIP
+  aggiudicazioni bloccato in `anac-awardees.source.json`. Candidati: CIG il cui
+  lotto o oggetto di gara nomina OpenAI/ChatGPT, Copilot, Gemini (solo in
+  contesti che escludono gli omonimi), Claude/Anthropic o DeepL. Ogni candidato
+  ha una classe in `scripts/etl/specs/pa-software-ia-2025.classification.json`
+  (solo IA, misto, formazione, accordo quadro, escluso, con motivo): un
+  candidato non classificato o una classe per un CIG sparito blocca l'ETL. Si
+  sommano solo i contratti «solo IA» con esito AGGIUDICATA, con l'importo di
+  aggiudicazione (o a base se ANAC non lo pubblica); annullati, senza esito, a
+  importo zero o con aggiudicazioni discordanti sono contati a parte. Il tetto
+  dell'accordo quadro CRUI con OpenAI resta separato. Tipo di stazione
+  appaltante dalla categoria IPA (dataset `categorie-enti`, bloccato con
+  SHA-256), abbinata per codice fiscale; ogni categoria ufficiale ha
+  esattamente un gruppo.
 
 Nessuna stima di risparmio: nessuna fonte ufficiale pubblica il costo di
 un'alternativa equivalente. Source lock in
 `scripts/etl/specs/pa-licenze-software.source.json` (byte, SHA-256 e
-Last-Modified dei CSV Consip e del dump IPA). Il JSON completo non è
+Last-Modified dei CSV Consip, del dump IPA e delle categorie IPA). Il JSON completo non è
 versionato: nel repository c'è la ricevuta
 (`pa-licenze-software.receipt.json`) e il payload sta in `dvns_snapshots`.
 
-Rigenerazione: `python3 scripts/etl/pa_licenze_software.py --fetch --write --code-sha SHA`,
+Rigenerazione: `python3 scripts/etl/pa_licenze_software.py --fetch --write --code-sha SHA`
+(con i ZIP ANAC in `.cache/anac/cig/` e `.cache/anac/aggiudicazioni_csv.zip`,
+oppure `--cig-dir` e `--awards`),
 poi `python scripts/etl/supabase_snapshot_documents.py --code-sha SHA --env-file /percorso/.env.local`.
 Il contratto di confine e la vista sono in `src/lib/pa-licenze-software.ts`.
 
@@ -375,6 +432,8 @@ ufficiali non modifica né sostituisce il refresh giornaliero dei flussi comunal
 **Endpoint implementati:** pagamenti dello Stato e `GET /api/opere?cup=...` per le opere pubbliche MOP.
 
 Per i pagamenti dello Stato, i rilasci `PBS_SPE_Mxx_*` sono mensili e cumulati dal 1° gennaio al mese contabile indicato. I rilasci `PBS_SPE_RND_*` sono consuntivi annuali: per una query con il solo anno vengono preferiti quando disponibili, mentre query mensili e storico restano esclusivamente sulla serie mensile. Le serie non vengono sommate o mescolate.
+
+Quando OpenBDAP non risponde, il consuntivo 2025 viene letto da `rgs-state-payments-2025.json`: capitoli del rendiconto sommati per amministrazione e missione, campo `Pagato CS` (competenza più residui). Il totale, 1.154.165.459.883,84 euro, coincide al centesimo con quello letto dalla serie `PBS_SPE_RND_*`. Mancano categorie economiche, canali di pagamento e mesi: restano non disponibili. Rigenerazione e controllo offline: `node scripts/etl/rgs_state_payments_annual.mjs --write | --check`.
 
 La pagina Ministeri usa invece `2025_RND_SPE_ELB_CAP_001`, rendiconto elaborabile per capitolo: 5.395 righe, 41 colonne e 15 amministrazioni. L'ETL `scripts/etl/rgs_ministries_account.py` blocca la pubblicazione se cambiano file, schema, anno, amministrazioni o identità contabili. CP (competenza), RS (residui) e CS (cassa) restano campi distinti. La scheda di questo specifico rilascio dichiara CC BY 3.0; la licenza non viene estesa ad altri dataset RGS.
 
@@ -1102,6 +1161,8 @@ La normalizzazione territoriale usa uno snapshot annuale dei report ufficiali SI
 La prima integrazione usa il CSV annuale del Dipartimento dell'Economia riferito al 2023. Il file sorgente è delimitato da `;` e usa byte Windows-1252 nonostante header HTTP incoerenti osservati: l'ETL rileva la codifica e conserva l'hash SHA-256.
 
 Lo snapshot pubblico contiene aggregati nazionali e le organizzazioni dichiarate dal maggior numero di amministrazioni. La relazione è identificata tramite codice fiscale dell'amministrazione e della partecipata, insieme all'anno. Non pubblichiamo un booleano “in-house corrente”: controllo analogo e affidamento diretto restano dichiarazioni riferite all'anno di rilevazione.
+
+La ricerca `/partecipazioni/societa`, le schede e lo studio `/studi/societa-partecipate` incrociano i cinque CSV MEF 2019-2023 con i contratti ANAC 2019-2025, quindici bilanci e sette delibere della Corte dei conti. Fonti, hash, esclusioni e limiti sono in `data/partecipate-pubbliche-1072/README_DATI_1072.md`; i dati sono anche nello schema Supabase `dvns_partecipate`. I risultati d'esercizio usano prima la serie della revisione periodica, poi il campo dell'anno; un pagamento oltre 20 milioni e oltre dieci volte gli altri anni è segnalato come anomalo e non disegnato.
 
 L'elenco ANAC ex art. 192 è trattato come archivio storico perché ANAC lo dichiara non più operativo dal 1° luglio 2023. AUSA identifica stazioni appaltanti, ma non certifica la natura in-house. Registro Imprese resta fuori dall'ingestione open: l'accesso è contrattuale e le condizioni standard limitano redistribuzione e diffusione.
 

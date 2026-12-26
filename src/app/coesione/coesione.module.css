@@ -1,3 +1,9 @@
+.paymentRatio:global(.stat-value) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .tables {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
@@ -14,11 +20,10 @@
   grid-template-columns: minmax(0, 1fr) minmax(290px, .65fr);
   gap: var(--space-6);
   align-items: center;
-  margin: var(--space-6) 0;
-  padding: var(--space-5);
-  color: var(--color-neutral-900);
+  padding: var(--space-4);
   background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  color: var(--color-neutral-900);
+  border-bottom: 1px solid var(--color-neutral-300);
 }
 .tracePanel > div > span:first-child {
   color: var(--color-neutral-600);
@@ -52,7 +57,7 @@
 .traceAction > span { grid-column: 1 / -1; }
 .traceAction strong {
   color: var(--color-neutral-900);
-  font-size: var(--text-4xl);
+  font-size: var(--text-xl);
   letter-spacing: -.04em;
 }
 .traceAction span {

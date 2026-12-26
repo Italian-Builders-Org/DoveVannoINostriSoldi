@@ -1,11 +1,13 @@
 import type { ComponentProps } from "react";
 import {
   ChatGptIcon,
+  ClaudeIcon,
   GithubIcon,
   InstagramIcon,
   NewTwitterIcon,
   ThreadsIcon,
   TiktokIcon,
+  WhatsappIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
@@ -15,11 +17,13 @@ import { HugeiconsIcon } from "@hugeicons/react";
  */
 const BRAND_ICONS = {
   chatgpt: ChatGptIcon,
+  claude: ClaudeIcon,
   github: GithubIcon,
   threads: ThreadsIcon,
   instagram: InstagramIcon,
   tiktok: TiktokIcon,
   x: NewTwitterIcon,
+  whatsapp: WhatsappIcon,
 } as const;
 
 export type BrandName = keyof typeof BRAND_ICONS;

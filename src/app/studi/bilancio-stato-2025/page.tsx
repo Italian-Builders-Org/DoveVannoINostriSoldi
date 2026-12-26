@@ -1,5 +1,4 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Image from 'next/image';
 import data from '@/content/reports/state-budget-reader.json';
 import { PUBLIC_SITE_URL } from '@/lib/site';
@@ -11,14 +10,16 @@ import {
 } from '@/lib/reports/state-budget-reader';
 import { StateRevenueHistory } from '@/components/bilancio-stato/sections';
 import styles from './report.module.css';
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const report = validateReader(data as ReaderReport);
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi/bilancio-stato-2025",
   title: report.title, description: report.summary,
   alternates: { canonical: `${PUBLIC_SITE_URL}${report.route}` },
   openGraph: { type: 'article', title: report.title, description: report.summary,
     publishedTime: report.publishedOn, modifiedTime: report.modifiedOn, url: `${PUBLIC_SITE_URL}${report.route}` },
-};
+});
 const sources = new Map(report.sources.map((source, i) => [source.id, { ...source, number: i + 1 }]));
 function Sources({ ids }: { ids: string[] }) {
   return <span className={styles.sourceLinks}>Fonti {ids.map((id, i) => <span key={id}>{i > 0 ? ', ' : ''}<a href={`#source-${id}`} aria-label={`Fonte ${sources.get(id)!.number}: ${sources.get(id)!.publisher}`}>[{sources.get(id)!.number}]</a></span>)}</span>;
@@ -92,7 +93,6 @@ export default function StateBudgetReport() {
   const ranking=[...a.ministries].sort((x,y)=>Number(y.remainingCpCents)/Number(y.commitmentsCpCents)-Number(x.remainingCpCents)/Number(x.commitmentsCpCents));
   const highlights=['discariche','bonus-edilizi','inps-registrazioni'].map(id=>report.cases.find(c=>c.id===id)!);
   return <main className={`shell ${styles.report}`}>
-    <nav className={styles.breadcrumb} aria-label="Percorso"><Link href="/studi">Studi</Link><span aria-hidden="true"> / </span><span>Bilancio e spesa pubblica</span></nav>
     <article>
       <header className={styles.hero}>
         <div className={styles.brand}><Image src="/brand/icon-48.png" width={36} height={36} alt="" aria-hidden="true"/><span>DoveVannoINostriSoldi</span></div>
@@ -125,5 +125,6 @@ export default function StateBudgetReport() {
       <section id="copertura" className={styles.section} aria-labelledby="copertura-title"><div className={styles.sectionHeading}><h2 id="copertura-title">Metodo, copertura e dati</h2></div>{report.method.map(p=><p className={styles.prose} key={p}>{p}</p>)}<details className={styles.details}><summary>Ipotesi scartate e materiali non usati come prova</summary>{a.exclusions.map(x=><div key={x.title}><h3>{x.title}</h3><p>{x.reason}</p></div>)}</details><details className={styles.details}><summary>Le parole del bilancio</summary><dl className={styles.glossary}>{report.glossary.map(g=><div key={g.term}><dt>{g.term}</dt><dd>{g.definition}</dd></div>)}</dl></details><div className={styles.downloads}><a href="/data/reports/state-budget-reader.json" download>Contenuti e calcoli (JSON)</a><a href="/data/reports/state-budget-reader.csv" download>Riscontri (CSV)</a><a href="/data/reports/state-budget-audit.json" download>Esito dei controlli (JSON)</a><a href="/data/reports/state-budget-residuals-2015-2024.csv" download>Decennio (CSV)</a><a href={report.legacyEvidenceUrl}>Prove della prima analisi</a></div></section>
       <section className={styles.section} id="fonti" aria-labelledby="fonti-title"><div className={styles.sectionHeading}><h2 id="fonti-title">Fonti</h2></div><ol className={styles.bibliography}>{report.sources.map(s=><li id={`source-${s.id}`} key={s.id}><a href={s.url}><strong>{s.publisher}</strong>: {s.title}</a><p>{s.locator}</p><details><summary>Periodo e consultazione</summary><p>Periodo: {s.period}. Pubblicazione: {s.publishedOn??'non indicata'}. Consultazione: {s.checkedOn}.</p><p>{s.access}</p></details></li>)}</ol></section>
     </article>
+    <StudyNewsletterCta />
   </main>;
 }

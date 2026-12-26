@@ -21,6 +21,15 @@ const {
   percentArticle,
   errorCount,
   quoteRepeatsReference,
+  parseV2Conteggi,
+  buildSecondAnalysisView,
+  parseDueAnalisi,
+  parseEsempi,
+  parseV2Segnalazione,
+  V2_OUTCOMES,
+  parseNormeRichiamate,
+  nomeAtto,
+  CATENA_SOGLIA,
 } = await import("../src/lib/dvns-law.ts");
 
 function stateRow(overrides = {}) {
@@ -304,4 +313,274 @@ test("quoteRepeatsReference riconosce la citazione identica al rinvio", () => {
   assert.equal(quoteRepeatsReference("ai sensi dell'art. 7 della legge 31 giugno 1912, n. 555, si applica", "art. 7 della legge 31 giugno 1912, n. 555"), false);
   assert.equal(quoteRepeatsReference(null, "art. 7"), false);
   assert.equal(quoteRepeatsReference("art. 7", null), false);
+});
+
+function sampleV2Conteggi() {
+  return [
+    { categoria: "rinvio_a_norma_abrogata", esito: "confermato", n: 2 },
+    { categoria: "data_atto_citato_errata", esito: "confermato", n: 1 },
+    { categoria: "data_atto_citato_errata", esito: "dubbio", n: 1 },
+    { categoria: "rinvio_a_norma_abrogata", esito: "falso_positivo", n: 1 },
+  ];
+}
+
+function sampleDueAnalisi(view, second) {
+  return {
+    data_riferimento: view.referenceDate,
+    totale_pubblicati: view.total + second.byEsito.confermato,
+    prima: {
+      atti_analizzati: 100,
+      pubblicati: view.total,
+      certi: view.byGrade.certo,
+      probabili: view.byGrade.probabile,
+      per_blocco: {
+        statali_vigenti: view.byBlock.statale_vigente,
+        statali_abrogati: view.byBlock.statale_abrogati,
+        regionali: view.byBlock.regionale,
+      },
+      superati_sul_vigente_11_dicembre: 0,
+    },
+    seconda: {
+      commi_analizzati: 50,
+      segnalazioni: second.totaleSegnalazioni,
+      confermati: second.byEsito.confermato,
+      gia_tra_i_pubblicati_della_prima: 0,
+      pagine_consultate_circa: 10,
+      per_esito: second.byEsito,
+      falsi_positivi_da_legge_di_conversione: 1,
+    },
+    rinvii_statali_vigenti: { rinvii: 1, salvati_da_clausola: 0, mediana_anni: 12.7, massimo_anni: 20, oltre_10_anni: 1, metodo: "mesi interi" },
+    dati: {
+      repository: "https://github.com/domgag96/dvns-law",
+      licenza: "CC BY 4.0",
+      prima: "https://github.com/domgag96/dvns-law/blob/main/risultati/errori.csv",
+      seconda: "https://github.com/domgag96/dvns-law/blob/main/contributi/analisi_parallela_v2/audit_3034_completo.tsv",
+    },
+    newsletter: { numero: 2, uscita: "2026-12-18", formato: "PDF" },
+  };
+}
+
+test("due_analisi e i conteggi v2 si incrociano con i reperti", () => {
+  const findings = parseFindings([stateRow(), regionalRow()]);
+  const view = buildView(findings);
+  const conteggi = parseV2Conteggi(sampleV2Conteggi());
+  const second = buildSecondAnalysisView(conteggi);
+  const due = parseDueAnalisi(sampleDueAnalisi(view, second), view, second);
+  assert.equal(due.totalePubblicati, view.total + second.byEsito.confermato);
+  assert.equal(due.rinviiStataliVigenti.medianaAnni, 12.7);
+});
+
+test("due_analisi viene rifiutata quando i totali non tornano", () => {
+  const findings = parseFindings([stateRow()]);
+  const view = buildView(findings);
+  const second = buildSecondAnalysisView(parseV2Conteggi([{ categoria: "rinvio_a_norma_abrogata", esito: "confermato", n: 1 }]));
+  const bad = sampleDueAnalisi(view, second);
+  bad.prima.pubblicati = view.total + 1;
+  assert.throws(() => parseDueAnalisi(bad, view, second), /non coincide/u);
+});
+
+test("gli esempi devono puntare a reperti o segnalazioni confermate", () => {
+  const findings = parseFindings([stateRow({ id: "E00405" })]);
+  const v2 = parseV2Segnalazione({
+    id: "v2_test",
+    categoria: "data_atto_citato_errata",
+    esito: "confermato",
+    atto: "Legge 1",
+    citazione: "testo",
+    link: "https://www.normattiva.it/esempio",
+    data_riferimento: "2026-12-08",
+  });
+  const esempi = parseEsempi(
+    [
+      { analisi: "prima", id: "E00405", titolo: "Un esempio" },
+      { analisi: "seconda", id: "v2_test", titolo: "Data sbagliata", dove: "art. 1", cosa_non_va: "La data non torna." },
+    ],
+    findings,
+    [v2],
+  );
+  assert.equal(esempi.length, 2);
+  assert.throws(() => parseEsempi([{ analisi: "prima", id: "E99999", titolo: "x" }], findings, [v2]), /assente/u);
+  assert.throws(
+    () => parseEsempi([{ analisi: "seconda", id: "v2_test", titolo: "x", dove: "a", cosa_non_va: "b" }], findings, [{ ...v2, esito: "dubbio" }]),
+    /non confermato/u,
+  );
+});
+
+test("i conteggi v2 rifiutano categorie o esiti sconosciuti", () => {
+  assert.throws(() => parseV2Conteggi([{ categoria: "x", esito: "confermato", n: 1 }]), /categoria/u);
+  assert.throws(() => parseV2Conteggi([{ categoria: "rinvio_a_norma_abrogata", esito: "x", n: 1 }]), /esito/u);
+  assert.throws(() => parseV2Conteggi([{ categoria: "rinvio_a_norma_abrogata", esito: "confermato", n: -1 }]), /conteggio/u);
+  for (const outcome of V2_OUTCOMES) {
+    parseV2Conteggi([{ categoria: "parola_ripetuta", esito: outcome, n: 0 }]);
+  }
+});
+
+function articoloRow(overrides = {}) {
+  return {
+    id: "088G0458:17",
+    posizione: 1,
+    atto_codice: "088G0458",
+    atto: "Legge 23 agosto 1988, n. 400",
+    atto_titolo: "Disciplina dell'attivita' di Governo e ordinamento della Presidenza del Consiglio dei Ministri.",
+    articolo: "17",
+    in_allegato: false,
+    link: "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1988-08-23;400~art17!vig=2026-12-08",
+    atti_legislativi_citanti: 627,
+    atti_citanti: 686,
+    commi_citanti: 1395,
+    rinvii: 1700,
+    atti_regionali_citanti: 7,
+    comma_piu_citato: "3",
+    comma_piu_citato_rinvii: 920,
+    testo_disponibile: true,
+    parole: 329,
+    frasi: 12,
+    commi: 7,
+    gulpease: "41.3",
+    frase_media: "27.4",
+    frase_max: 74,
+    clausole_deroga: 1,
+    formule_rinvio: 2,
+    rinvii_nel_testo: 0,
+    profondita_rinvii: 0,
+    articoli_raggiungibili: 0,
+    data_riferimento: "2026-12-08",
+    ...overrides,
+  };
+}
+
+function attoRow(overrides = {}) {
+  return {
+    atto_codice: "042U0262",
+    posizione: 1,
+    atto: "R.d. 16 marzo 1942, n. 262",
+    atto_titolo: "Approvazione del testo del Codice civile. (042U0262)",
+    link: "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:regio.decreto:1942-03-16;262!vig=2026-12-08",
+    atti_legislativi_citanti: 1177,
+    atti_citanti: 1633,
+    articoli_citati: 1296,
+    testo_disponibile: false,
+    parole: null,
+    gulpease: null,
+    frase_media: null,
+    clausole_deroga: null,
+    ...overrides,
+  };
+}
+
+function riepilogoRows() {
+  const day = "2026-12-08";
+  return [
+    {
+      chiave: "totali",
+      valore: { atti_statali_vigenti: 76844, atti_citanti: 31691, rinvii_contati_ad_articolo: 132133, articoli_citati: 32523, articoli_in_classifica: 500 },
+      data_riferimento: day,
+    },
+    { chiave: "soglie", valore: { articoli_citati_da_almeno_n_leggi: { 10: 987 } }, data_riferimento: day },
+    { chiave: "distribuzioni_classifica", valore: { gulpease: { mediana: 42.6 }, frase_media: { mediana: 46 } }, data_riferimento: day },
+    { chiave: "metodo", valore: ["Contiamo i rinvii nei commi."], data_riferimento: day },
+    { chiave: "limiti", valore: ["I numeri sono per difetto."], data_riferimento: day },
+  ];
+}
+
+test("le norme più richiamate si leggono dalle tre viste, con i decimali arrivati come testo", () => {
+  const dati = parseNormeRichiamate(
+    [articoloRow(), articoloRow({ id: "x:2", posizione: 2, articoli_raggiungibili: CATENA_SOGLIA + 5 })],
+    [attoRow()],
+    riepilogoRows(),
+  );
+  assert.equal(dati.dataRiferimento, "2026-12-08");
+  assert.equal(dati.totali.articoliDaAlmenoDieciLeggi, 987);
+  assert.equal(dati.articoli[0].articolo, "Art. 17");
+  assert.equal(dati.articoli[0].gulpease, 41.3);
+  assert.equal(dati.articoli[0].nellaCatena, false);
+  assert.equal(dati.articoli[1].nellaCatena, true);
+  assert.equal(dati.atti[0].nomeAtto, "Codice civile");
+  assert.equal(dati.atti[0].gulpease, null);
+  assert.deepEqual(dati.mediane, { gulpease: 42.6, fraseMedia: 46 });
+});
+
+test("senza testo o in allegato le misure mancano invece di valere zero", () => {
+  const dati = parseNormeRichiamate(
+    [articoloRow({ in_allegato: true, rinvii_nel_testo: 3, articoli_raggiungibili: null }), articoloRow({ id: "y", posizione: 2, testo_disponibile: false })],
+    [attoRow()],
+    riepilogoRows(),
+  );
+  assert.equal(dati.articoli[0].rinviiNelTesto, null);
+  assert.equal(dati.articoli[0].nellaCatena, null);
+  assert.equal(dati.articoli[1].parole, null);
+  assert.equal(dati.articoli[1].gulpease, null);
+});
+
+test("viste vuote nascondono la sezione, dati sbagliati vengono rifiutati", () => {
+  assert.equal(parseNormeRichiamate([], [attoRow()], riepilogoRows()), null);
+  assert.throws(() => parseNormeRichiamate([articoloRow({ link: "https://example.com/x" })], [attoRow()], riepilogoRows()), /Normattiva/);
+  assert.throws(() => parseNormeRichiamate([articoloRow({ posizione: 3 })], [attoRow()], riepilogoRows()), /fuori ordine/);
+  assert.throws(() => parseNormeRichiamate([articoloRow({ atti_citanti: -1 })], [attoRow()], riepilogoRows()), /conteggio/);
+});
+
+test("i codici si chiamano con il loro nome, gli altri atti con tipo, data e numero", () => {
+  assert.equal(nomeAtto("R.d. 28 ottobre 1940, n. 1443", "Codice di procedura civile. (040U1443)"), "Codice di procedura civile");
+  assert.equal(nomeAtto("Legge 7 agosto 1990, n. 241", "Nuove norme in materia di procedimento amministrativo."), "Legge 7 agosto 1990, n. 241");
+});
+
+const grafici = {
+  concentrazione_rinvii: {
+    articoli_citati: 32523,
+    rinvii_contati_ad_articolo: 132133,
+    gruppi: [
+      { gruppo: "un_per_cento", articoli: 325, rinvii: 35923 },
+      { gruppo: "dieci_per_cento", articoli: 3252, rinvii: 74906 },
+    ],
+    curva: [
+      { percento_articoli: 0, articoli: 0, rinvii: 0, percento_rinvii: 0 },
+      { percento_articoli: 1, articoli: 325, rinvii: 35923, percento_rinvii: 27.19 },
+      { percento_articoli: 10, articoli: 3252, rinvii: 74906, percento_rinvii: 56.69 },
+      { percento_articoli: 100, articoli: 32523, rinvii: 132133, percento_rinvii: 100 },
+    ],
+    citati_da_una_sola_legge: { articoli: 16230 },
+  },
+  leggibilita: {
+    classifica: { articoli: 500, con_testo: 469, gulpease_mediana: 42.6, frase_media_mediana: 46 },
+    tutti_articoli_citati: { articoli: 32523, con_testo: 31006, gulpease_mediana: 43.1, frase_media_mediana: 42.7 },
+    articoli_in_vigore_corpo: { articoli: 278585, gulpease_mediana: 44.4, frase_media_mediana: 35.4 },
+  },
+  citazioni_e_leggibilita: {
+    gulpease: { n: 31006, rho: -0.014, p: 0.0126 },
+    frase_media: { n: 31006, rho: 0.04, p: 1.01e-12 },
+    classi_leggi_citanti: [
+      { da: 1, a: 1, articoli: 15541, gulpease_q1: 40.4, gulpease_mediana: 43.2, gulpease_q3: 46.5, frase_media_mediana: 42.6 },
+      { da: 100, a: null, articoli: 18, gulpease_q1: 43.3, gulpease_mediana: 44, gulpease_q3: 44.7, frase_media_mediana: 46.55 },
+    ],
+  },
+};
+
+test("i dati dei grafici si leggono dal riepilogo e, se mancano o non tornano, il grafico sparisce da solo", () => {
+  const con = [...riepilogoRows(), ...Object.entries(grafici).map(([chiave, valore]) => ({ chiave, valore, data_riferimento: "2026-12-08" }))];
+  const dati = parseNormeRichiamate([articoloRow()], [attoRow()], con);
+  assert.equal(dati.concentrazione.gruppi[0].rinvii, 35923);
+  assert.equal(dati.concentrazione.curva.length, 4);
+  assert.equal(dati.concentrazione.curva[2].rinvii, 74906);
+  assert.equal(dati.concentrazione.citatiDaUnaSolaLegge, 16230);
+  assert.equal(dati.leggibilita.tuttiArticoliCitati.gulpeaseMediana, 43.1);
+  assert.equal(dati.leggibilita.articoliInVigoreCorpo.fraseMediaMediana, 35.4);
+  assert.equal(dati.citazioniLeggibilita.gulpease.rho, -0.014);
+  assert.equal(dati.citazioniLeggibilita.classi[1].a, null);
+
+  const senza = parseNormeRichiamate([articoloRow()], [attoRow()], riepilogoRows());
+  assert.equal(senza.concentrazione, null);
+  assert.equal(senza.leggibilita, null);
+  assert.equal(senza.citazioniLeggibilita, null);
+
+  const rotti = [
+    ...riepilogoRows(),
+    { chiave: "concentrazione_rinvii", valore: { articoli_citati: 10, rinvii_contati_ad_articolo: 100, gruppi: [{ gruppo: "primi_100", articoli: 100, rinvii: 5 }] }, data_riferimento: "2026-12-08" },
+    { chiave: "leggibilita", valore: { classifica: { articoli: 500 } }, data_riferimento: "2026-12-08" },
+    { chiave: "citazioni_e_leggibilita", valore: { gulpease: { n: 10, rho: 3, p: 0.5 }, classi_leggi_citanti: [{}, {}] }, data_riferimento: "2026-12-08" },
+  ];
+  const storti = parseNormeRichiamate([articoloRow()], [attoRow()], rotti);
+  assert.equal(storti.concentrazione, null);
+  assert.equal(storti.leggibilita, null);
+  assert.equal(storti.citazioniLeggibilita, null);
+  assert.equal(storti.articoli.length, 1);
 });

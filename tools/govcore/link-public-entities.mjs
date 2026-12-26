@@ -1,3 +1,4 @@
+import './use-repo-root.mjs';
 import '../../tests/helpers/register-ts-alias.mjs';
 import { GovCoreClient } from '@gov-core/client';
 import { enrichDvnsIdentityLinks } from './links.ts';

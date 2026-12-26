@@ -5,7 +5,9 @@ import { Icon } from "@/components/icons";
 import { AI_KEY_PATTERN, AI_MODEL_PATTERN, AI_PROVIDERS, type AiConnection, type AiProvider, type AiReasoning } from "@/lib/assistant/byok-contracts";
 import styles from "@/app/assistente/assistant.module.css";
 
-export function AssistantProviderSettings({ connection, onSave, onClose }: {
+export function AssistantProviderSettings({ connection, reason, onSave, onClose }: {
+  /** Why it opened by itself, when it was not the reader asking for it. */
+  reason?: "open" | "exhausted" | "unavailable";
   connection: AiConnection | null; onSave: (connection: AiConnection | null) => void; onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -42,6 +44,8 @@ export function AssistantProviderSettings({ connection, onSave, onClose }: {
     onCancel={(event) => { event.preventDefault(); onClose(); }}>
     <button type="button" className={styles.iconButton} aria-label="Chiudi impostazioni AI" onClick={onClose}><Icon name="close" size={20} aria-hidden="true" /></button>
     <h2 id="assistant-provider-title">Servizio AI personale</h2>
+    {reason === "exhausted" ? <p>Hai usato le domande gratuite di oggi: tornano a mezzanotte. Con una tua chiave puoi continuare subito.</p>
+      : reason === "unavailable" ? <p>Le domande gratuite non sono disponibili in questo momento. Con una tua chiave puoi continuare subito.</p> : null}
     <form onSubmit={save} autoComplete="off">
       <label htmlFor="assistant-provider">Provider</label>
       <div className={styles.providerSelect}>

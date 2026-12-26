@@ -19,24 +19,22 @@
   display: inline-flex;
   flex-wrap: wrap;
   margin-bottom: 14px;
-  border: 1px solid var(--color-neutral-400);
+  gap: var(--space-1);
 }
 
 .modeControl button {
+  border-radius: var(--radius-action);
   min-height: 44px;
   padding: 8px 14px;
   color: var(--color-text);
   font: inherit;
   font-size: var(--text-md);
   font-weight: 600;
-  background: var(--color-raised);
+  background: var(--action-subtle);
   border: 0;
   cursor: pointer;
 }
 
-.modeControl button + button {
-  border-left: 1px solid var(--color-neutral-400);
-}
 
 .modeControl button[aria-pressed="true"] {
   color: var(--color-selected-text);

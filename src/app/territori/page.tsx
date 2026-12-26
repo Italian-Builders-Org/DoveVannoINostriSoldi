@@ -1,8 +1,10 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { permanentRedirect } from "next/navigation";
+import { publicPageMetadata } from "@/lib/page-metadata";
+import { regionTerritoryPath, territoriLegacyRedirectPath } from "@/lib/territory-slugs";
 import { PeriodSelector } from "@/components/period-selector";
 import { RegionCrest, RegionCrestAttribution } from "@/components/region-crest";
-import { compactEuro, compactEuroLike, exactEuro, fromJanuaryTo, integer, longDate } from "@/lib/format";
+import { compactEuro, compactEuroLike, exactEuro, integer, longDate, siopePeriod } from "@/lib/format";
 import { municipalityName } from "@/lib/municipality-name";
 import { cptRegionAnchorOf, groupRegionsByMacroArea, istatCodeOfRegion } from "@/lib/italy-regions";
 import {
@@ -24,11 +26,12 @@ import { TerritoryMetricChart } from "./territory-metric-chart";
 import { TerritoryViewSwitcher } from "./territory-view-switcher";
 import styles from "./territori.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/territori",
   title: "Territori",
   description:
     "Pagamenti effettuati dai Comuni, regione per regione: valori per abitante, per km², totali. La pagina espone anche valori per km² e copertura dei Comuni con dati SIOPE e superficie ISTAT. La base a celle 1 km del Censimento 2021 è su /territori/griglia.",
-};
+});
 
 function selectedYear(value: string | string[] | undefined): number {
   const raw = Array.isArray(value) ? value[0] ?? "" : value ?? "";
@@ -151,6 +154,8 @@ export default async function TerritoriesPage({
   }>;
 }) {
   const params = await searchParams;
+  const legacyRedirect = territoriLegacyRedirectPath(params);
+  if (legacyRedirect) permanentRedirect(legacyRedirect);
   const year = selectedYear(params.anno);
   const metric = selectedMetric(params.misura);
   const view = selectedView(params.vista);
@@ -297,20 +302,15 @@ export default async function TerritoriesPage({
     0,
   );
   return (
-    <main className="shell page">
+    <main className={`shell page ${styles.page}`}>
       <div className={styles.intro}>
         <div className="page-intro">
           <p className="eyebrow">SIOPE · Pagamenti di cassa dei Comuni</p>
           <h1>Pagamenti dei Comuni per territorio</h1>
           <p>
-            Pagamenti di cassa dei Comuni con sede nella regione, {fromJanuaryTo(monthLabel)} {data.year}.
-            {" "}
-            Per la griglia ufficiale ISTAT 1 km² del Censimento 2021 vedi{" "}
-            <Link href="/territori/griglia">la griglia da 1 km²</Link>.
+            Per sede del Comune · {denominatorCoverage}<br />
+            <strong>{siopePeriod(data.year, data.latestMonth, isPartialYear)}</strong>
           </p>
-          {isPartialYear ? (
-            <span className="data-status" data-tone="partial">Dati parziali · gennaio-{monthLabel} {data.year}</span>
-          ) : null}
         </div>
         <PeriodSelector activeYear={year} years={availableSiopeYears} pathname="/territori" query={{ misura: metric }} />
       </div>
@@ -328,7 +328,7 @@ export default async function TerritoriesPage({
         ))}
       </nav>
 
-      <dl className="stat-strip" aria-label={`Sintesi ${METRIC_LABELS[metric].toLocaleLowerCase("it-IT")}`}>
+      <dl className="stat-strip stat-strip-2 stat-overview" aria-label={`Sintesi ${METRIC_LABELS[metric].toLocaleLowerCase("it-IT")}`}>
         <div>
           <dt>{nationalMetricLabel}</dt>
           <dd>{formatMetric(nationalMetric)}</dd>
@@ -338,16 +338,6 @@ export default async function TerritoriesPage({
           <dt>Mediana regionale</dt>
           <dd>{formatMetric(regionalMedian)}</dd>
           <small className="stat-note">Metà delle regioni è sopra, metà sotto</small>
-        </div>
-        <div>
-          <dt>Copertura</dt>
-          <dd>{denominatorCoverage}</dd>
-          <small className="stat-note">Dati disponibili per questa misura</small>
-        </div>
-        <div>
-          <dt>Periodo osservato</dt>
-          <dd>Gennaio-{monthLabel}</dd>
-          <small className="stat-note">{isPartialYear ? "Anno ancora parziale" : "Anno completo"}</small>
         </div>
       </dl>
 
@@ -429,12 +419,23 @@ export default async function TerritoriesPage({
                             decorative
                           />{" "}
                           {cptAnchor ? (
-                            <Link
-                              href={`/territori/fisco#${cptAnchor}`}
-                              aria-label={`${region.region}: apri dati CPT 2023`}
-                            >
-                              {region.region}
-                            </Link>
+                            <>
+                              <Link
+                                prefetch={false}
+                                href={regionTerritoryPath(region.region)}
+                                aria-label={`${region.region}: apri pagina regione`}
+                              >
+                                {region.region}
+                              </Link>
+                              {" · "}
+                              <Link
+                                prefetch={false}
+                                href={`/territori/fisco#${cptAnchor}`}
+                                aria-label={`${region.region}: apri dati CPT 2023`}
+                              >
+                                CPT 2023
+                              </Link>
+                            </>
                           ) : (
                             region.region
                           )}
@@ -462,6 +463,19 @@ export default async function TerritoriesPage({
         </section>}
       />
 
+      <dl className="stat-strip stat-strip-2 stat-overview" aria-label="Copertura e periodo">
+        <div>
+          <dt>Copertura</dt>
+          <dd>{denominatorCoverage}</dd>
+          <small className="stat-note">Dati disponibili per questa misura</small>
+        </div>
+        <div>
+          <dt>Periodo osservato</dt>
+          <dd>Gennaio-{monthLabel}</dd>
+          <small className="stat-note">{isPartialYear ? "Anno ancora parziale" : "Anno completo"}</small>
+        </div>
+      </dl>
+      <p><Link prefetch={false} href="/territori/griglia">Griglia ISTAT da 1 km²</Link> · Censimento 2021</p>
       <RegionCrestAttribution />
 
       <details className={`panel ${styles.methodDetails}`}>
@@ -521,7 +535,7 @@ export default async function TerritoriesPage({
               : "data non disponibile"}. Fonte SIOPE · {data.source.siopeOwner},
             scaricata il{" "}
             {longDate(data.source.observedAt)}.{" "}
-            <Link className="link-arrow" href="/fonti/stato">Stato di tutte le fonti</Link>
+            <Link prefetch={false} className="link-arrow" href="/fonti/stato">Stato di tutte le fonti</Link>
           </p>
         </div>
       </section>
@@ -535,7 +549,7 @@ export default async function TerritoriesPage({
               Per confronti più omogenei, usa i filtri per popolazione e superficie.
             </p>
           </div>
-          <Link className="link-arrow" href="/territori/confronto">Confronta Comuni simili</Link>
+          <Link prefetch={false} className="link-arrow" href="/territori/confronto">Confronta Comuni simili</Link>
         </div>
 
         <form action="/territori" method="get" className={styles.municipalityFilters}>
@@ -577,7 +591,7 @@ export default async function TerritoriesPage({
           </label>
           <div className={styles.filterActions}>
             <button type="submit">Applica filtri</button>
-            {hasMunicipalityFilters ? <Link href={resetMunicipalityFiltersHref}>Azzera</Link> : null}
+            {hasMunicipalityFilters ? <Link prefetch={false} href={resetMunicipalityFiltersHref}>Azzera</Link> : null}
           </div>
         </form>
 
@@ -639,7 +653,7 @@ export default async function TerritoriesPage({
         <strong>Entrate e spese sul territorio</strong>
         <p>
           Confronta entrate e spese della PA sul territorio.{" "}
-          <Link className="link-arrow" href="/territori/fisco">Apri i Conti Pubblici Territoriali</Link>
+          <Link prefetch={false} className="link-arrow" href="/territori/fisco">Apri i Conti Pubblici Territoriali</Link>
         </p>
       </div>
 
@@ -647,7 +661,7 @@ export default async function TerritoriesPage({
         <strong>Redditi e imposte dichiarate</strong>
         <p>
           Dati MEF su contribuenti, redditi e imposta netta per Comune.{" "}
-          <Link className="link-arrow" href="/territori/irpef">Apri IRPEF</Link>
+          <Link prefetch={false} className="link-arrow" href="/territori/irpef">Apri IRPEF</Link>
         </p>
       </div>
 
@@ -655,7 +669,7 @@ export default async function TerritoriesPage({
         <strong>Spesa e fabbisogno standard</strong>
         <p>
           Per i Comuni in Regioni a statuto ordinario: spesa storica vs fabbisogno OpenCivitas.{" "}
-          <Link className="link-arrow" href="/territori/confronto">Apri il confronto</Link>
+          <Link prefetch={false} className="link-arrow" href="/territori/confronto">Apri il confronto</Link>
         </p>
       </div>
 

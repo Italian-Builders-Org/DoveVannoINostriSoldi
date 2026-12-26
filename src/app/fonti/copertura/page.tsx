@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { integer } from "@/lib/format";
 import { getIntegratedSourceCoverage } from "@/lib/integrated-public-view";
 import styles from "./copertura.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/fonti/copertura",
   title: "Copertura delle fonti integrate",
   description: "Inventario completo, identità di fonte, dataset, disposizioni e famiglie del corpus.",
-};
+});
 
 const DISPOSITION_LABELS: Record<string, string> = {
   "manifest-only": "Presente nel registro, senza ripubblicazione del contenuto",
@@ -34,10 +35,10 @@ function sortedCounts(values: Readonly<Record<string, number>>) {
   return Object.entries(values).sort((left, right) => right[1] - left[1]);
 }
 
+const SOURCE_DATE_FMT = new Intl.DateTimeFormat("it-IT", { dateStyle: "medium", timeZone: "UTC" });
+
 function sourceDate(value: string): string {
-  return new Intl.DateTimeFormat("it-IT", { dateStyle: "medium", timeZone: "UTC" }).format(
-    new Date(`${value}T00:00:00Z`),
-  );
+  return SOURCE_DATE_FMT.format(new Date(`${value}T00:00:00Z`));
 }
 
 export default async function SourceCoveragePage() {

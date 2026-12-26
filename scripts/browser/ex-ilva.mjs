@@ -1,4 +1,4 @@
-// Ex Ilva public money study end to end at 390, 768 and 1280 px. Needs the receipt-pinned payload
+// Ex Ilva public money study end to end from 320 to 1280 px. Needs the receipt-pinned payload
 // (dvns_snapshots or the local ETL output): like the other studies it is not part of the CI gates.
 import assert from "node:assert/strict";
 import { closeBrowser, defaultBaseUrl, launchBrowser, runScenario, waitForServer } from "./harness.mjs";
@@ -119,7 +119,7 @@ const rowsOf = (page, level) => page.$$eval(level ? `[data-ledger-row][data-leve
 })));
 
 try {
-  for (const width of [390, 768, 1280]) {
+  for (const width of [320, 390, 768, 1280]) {
     await runScenario(browser, {
       suite: "ex-ilva",
       label: `Ex Ilva ${width}px`,
@@ -170,6 +170,17 @@ try {
         // A real click on the first bar (its year), as on a phone: no hover before it.
         await page.click("[data-chart='years'] path.recharts-rectangle");
         await page.waitForFunction(() => document.querySelector("[data-year-panel]") !== null);
+
+        // Check while the year tooltip is visible. It disappears on scroll.
+        const tooltip = "[data-chart='years'] .recharts-tooltip-wrapper";
+        await page.waitForSelector(tooltip, { visible: true });
+        const bounds = await page.$eval(tooltip, async (el) => {
+          await Promise.all(el.getAnimations().map((animation) => animation.finished));
+          const { left, right } = el.getBoundingClientRect();
+          return { left, right, width: document.documentElement.clientWidth };
+        });
+        assert.ok(bounds.left >= -1 && bounds.right <= bounds.width + 1,
+          `Dettaglio dell'anno fuori dallo schermo: ${JSON.stringify(bounds)}`);
 
         // Level bars filter the ledger; a second click clears the filter.
         await page.click("[data-level-bar='riva']");
@@ -454,6 +465,77 @@ try {
       assert.ok(await page.$('#ex-ilva a[href="/studi/ex-ilva"]'), "manca la scheda dello studio in /studi");
     },
   });
+
+  await runScenario(browser, {
+    suite: "ex-ilva",
+    label: "Studio: link alla mappa a schermo intero",
+    pathname: "/studi/ex-ilva",
+    width: 1280,
+    expectedFailure,
+    async validate(page) {
+      const link = await page.$('a[href^="/mappe/ex-ilva#anno-"]');
+      assert.ok(link, "manca il link alla mappa a schermo intero");
+    },
+  });
+
+  for (const width of [390, 1280]) {
+    await runScenario(browser, {
+      suite: "ex-ilva",
+      label: `Mappa ex Ilva immersive ${width}px`,
+      pathname: "/mappe/ex-ilva",
+      width,
+      expectedFailure,
+      async validate(page) {
+        await page.waitForSelector("[data-immersive-page='ex-ilva']");
+        await page.waitForSelector("[data-plant-map='ready']", { timeout: 90_000 });
+        assert.ok(await page.$("[data-view-toggle]"), "manca il controllo vista dall'alto");
+        const toggle = await page.$('[aria-controls="ex-ilva-timeline-body"]');
+        assert.ok(toggle, "manca il pulsante Linea del tempo");
+        assert.equal(await toggle.evaluate((el) => el.getAttribute("aria-expanded")), "false");
+        // On desktop, moving the mouse onto the dock already opens it before a click.
+        if (await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches)) {
+          await toggle.hover();
+        } else {
+          await toggle.tap();
+        }
+        const expanded = '[aria-controls="ex-ilva-timeline-body"][aria-expanded="true"]';
+        await page.waitForSelector(expanded);
+        await toggle.focus();
+        await page.keyboard.press("Enter");
+        await page.waitForSelector('[aria-controls="ex-ilva-timeline-body"][aria-expanded="false"]');
+        await page.keyboard.press("Enter");
+        await page.waitForSelector(expanded);
+        await page.waitForSelector("[data-plant-slider]", { visible: true });
+        await assertLayout(page, `mappa immersive ${width}px`);
+      },
+    });
+  }
+
+  await runScenario(browser, {
+    suite: "ex-ilva",
+    label: "Mappa immersive: hash anno",
+    pathname: "/mappe/ex-ilva#anno-1995",
+    width: 1280,
+    expectedFailure,
+    async validate(page) {
+      await page.waitForSelector("[data-plant-panel='1995']");
+    },
+  });
+
+  for (const width of [390, 1280]) {
+    await runScenario(browser, {
+      suite: "ex-ilva",
+      label: `Home: quattro mappe ${width}px`,
+      pathname: "/",
+      width,
+      expectedFailure,
+      async validate(page) {
+        const hrefs = await page.$$eval("[data-home-map] a", (links) => links.map((a) => a.getAttribute("href")));
+        assert.ok(hrefs.includes("/mappe/ex-ilva"), "manca la tessera ex Ilva in home");
+        assert.equal(hrefs.length, 4, `tessere mappe: ${hrefs.length}`);
+      },
+    });
+  }
 } finally {
   await closeBrowser(browser);
 }

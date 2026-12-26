@@ -1,7 +1,7 @@
 import "server-only";
 
-import { createHash } from "node:crypto";
-import rawSnapshot from "@/data/generated/rgs-state-budget-territorial-2023.json";
+import { join } from "node:path";
+import { readJsonSnapshotWithDigest } from "@/lib/data/read-json-snapshot";
 import {
   validateRgsTerritorialSnapshot,
   type RgsTerritoryLevel,
@@ -12,21 +12,20 @@ const ARTIFACT_INTEGRITY = Object.freeze({
   sha256: "e9599e06e61ed09658ba7136dd6fb1fc9f8b13f2e1998fd84b3c8b384433a01e",
 });
 
-const serializedSnapshot = `${JSON.stringify(rawSnapshot)}\n`;
-const actualArtifactIntegrity = {
-  bytes: Buffer.byteLength(serializedSnapshot, "utf8"),
-  sha256: createHash("sha256").update(serializedSnapshot, "utf8").digest("hex"),
-};
+const rawArtifact = readJsonSnapshotWithDigest(
+  join(process.cwd(), "src/data/generated/rgs-state-budget-territorial-2023.json"),
+  4 * 1024 * 1024,
+);
 if (
-  actualArtifactIntegrity.bytes !== ARTIFACT_INTEGRITY.bytes ||
-  actualArtifactIntegrity.sha256 !== ARTIFACT_INTEGRITY.sha256
+  rawArtifact.bytes !== ARTIFACT_INTEGRITY.bytes ||
+  rawArtifact.sha256 !== ARTIFACT_INTEGRITY.sha256
 ) {
   throw new Error(
-    `Artefatto RGS territoriale non riconosciuto: ${actualArtifactIntegrity.bytes} byte / ${actualArtifactIntegrity.sha256}`,
+    `Artefatto RGS territoriale non riconosciuto: ${rawArtifact.bytes} byte / ${rawArtifact.sha256}`,
   );
 }
 
-export const rgsTerritorialSnapshot = validateRgsTerritorialSnapshot(rawSnapshot);
+export const rgsTerritorialSnapshot = validateRgsTerritorialSnapshot(rawArtifact.value);
 
 export const RGS_TERRITORIAL_MEASURE_IDS = [
   "absolute",

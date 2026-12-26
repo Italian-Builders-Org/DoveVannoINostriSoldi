@@ -208,18 +208,53 @@ type MutableAggregate = {
   measures: Array<[number, number, number, number, number]>;
 };
 
-const SIGNED_AMOUNT_MEASURES = new Set<MefIrpefMeasureKey>([
-  "nonPositiveComprehensiveIncome",
-]);
-const MUNICIPALITY_TUPLE_SIZE = 7 + MEF_IRPEF_MEASURE_ORDER.length * 2;
+const SIGNED_AMOUNT_MEASURE_INDEX = 12; // nonPositiveComprehensiveIncome
+const MEASURE_COUNT = MEF_IRPEF_MEASURE_ORDER.length;
+const MUNICIPALITY_TUPLE_SIZE = 7 + MEASURE_COUNT * 2;
 
 const SHA256_PATTERN = /^[a-f0-9]{64}$/;
 const ISO_INSTANT_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
-const ISTAT_MUNICIPALITY_PATTERN = /^\d{6}$/;
 const ISTAT_PROVINCE_PATTERN = /^\d{3}$/;
 const ISTAT_REGION_PATTERN = /^(?:0[1-9]|1\d|20)$/;
-const CADASTRAL_PATTERN = /^[A-Z][0-9]{3}$/;
 const PROVINCE_ABBREVIATION_PATTERN = /^[A-Z]{2}$/;
+
+function isAsciiDigits(value: string, length: number): boolean {
+  if (value.length !== length) return false;
+  for (let i = 0; i < length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code < 48 || code > 57) return false;
+  }
+  return true;
+}
+
+function isCadastralCode(value: string): boolean {
+  if (value.length !== 4) return false;
+  const c0 = value.charCodeAt(0);
+  if (c0 < 65 || c0 > 90) return false;
+  for (let i = 1; i < 4; i += 1) {
+    const c = value.charCodeAt(i);
+    if (c < 48 || c > 57) return false;
+  }
+  return true;
+}
+
+function isProvinceAbbreviation(value: string): boolean {
+  if (value.length !== 2) return false;
+  const c0 = value.charCodeAt(0);
+  const c1 = value.charCodeAt(1);
+  return c0 >= 65 && c0 <= 90 && c1 >= 65 && c1 <= 90;
+}
+
+function isRegionCode(value: string): boolean {
+  if (value.length !== 2) return false;
+  const c0 = value.charCodeAt(0);
+  const c1 = value.charCodeAt(1);
+  return (
+    (c0 === 48 && c1 >= 49 && c1 <= 57) ||
+    (c0 === 49 && c1 >= 48 && c1 <= 57) ||
+    (c0 === 50 && c1 === 48)
+  );
+}
 
 function fail(message: string): never {
   throw new MefIrpefContractError(message);
@@ -233,15 +268,26 @@ function record(value: unknown, label: string): Record<string, unknown> {
 }
 
 function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string) {
-  const actual = Object.keys(value).sort();
-  const expected = [...keys].sort();
-  if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
-    fail(`${label}: chiavi non conformi (${actual.join(", ")}).`);
+  let ownCount = 0;
+  for (const key in value) {
+    if (Object.hasOwn(value, key)) ownCount += 1;
   }
+  if (ownCount === keys.length) {
+    let allPresent = true;
+    for (let i = 0; i < keys.length; i += 1) {
+      if (!Object.hasOwn(value, keys[i])) {
+        allPresent = false;
+        break;
+      }
+    }
+    if (allPresent) return;
+  }
+  const actual = Object.keys(value).sort();
+  fail(`${label}: chiavi non conformi (${actual.join(", ")}).`);
 }
 
 function text(value: unknown, label: string): string {
-  if (typeof value !== "string" || value.trim() !== value || value.length === 0) {
+  if (typeof value !== "string" || value.length === 0 || value.trim() !== value) {
     fail(`${label}: stringa non vuota e normalizzata attesa.`);
   }
   return value;
@@ -271,9 +317,10 @@ function cents(value: unknown, label: string, allowNegative = false): number {
   return parsed;
 }
 
-function measureCents(value: unknown, key: MefIrpefMeasureKey, label: string): number {
-  const parsed = cents(value, label, SIGNED_AMOUNT_MEASURES.has(key));
-  if (SIGNED_AMOUNT_MEASURES.has(key) && parsed > 0) {
+function measureCentsByIndex(value: unknown, metricIndex: number, label: string): number {
+  const allowNegative = metricIndex === SIGNED_AMOUNT_MEASURE_INDEX;
+  const parsed = cents(value, label, allowNegative);
+  if (allowNegative && parsed > 0) {
     fail(`${label}: ammontare non positivo atteso.`);
   }
   return parsed;
@@ -302,7 +349,9 @@ function assertJsonValue(value: unknown, label: string): void {
     return;
   }
   if (Array.isArray(value)) {
-    value.forEach((item, index) => assertJsonValue(item, `${label}[${index}]`));
+    for (let index = 0; index < value.length; index += 1) {
+      assertJsonValue(value[index], `${label}[${index}]`);
+    }
     return;
   }
   const parsed = record(value, label);
@@ -311,80 +360,53 @@ function assertJsonValue(value: unknown, label: string): void {
 
 function parseAggregateMeasure(
   value: unknown,
-  key: MefIrpefMeasureKey,
+  metricIndex: number,
   label: string,
 ): MefIrpefAggregateMeasure {
-  if (!Array.isArray(value) || value.length !== 5) fail(`${label}: quintupla aggregata attesa.`);
-  const parsed = [
-    safeInteger(value[0], `${label}.knownFrequency`),
-    measureCents(value[1], key, `${label}.knownAmountCents`),
-    safeInteger(value[2], `${label}.suppressedRows`),
-    safeInteger(value[3], `${label}.suppressedFrequencyRows`),
-    safeInteger(value[4], `${label}.suppressedAmountRows`),
-  ] as const;
-  if (
-    parsed[2] < Math.max(parsed[3], parsed[4]) ||
-    parsed[2] > parsed[3] + parsed[4]
-  ) {
-    fail(`${label}: suppressedRows non riconcilia le celle soppresse.`);
+  if (!Array.isArray(value) || value.length !== 5) {
+    fail(`${label}.${MEF_IRPEF_MEASURE_ORDER[metricIndex]}: quintupla aggregata attesa.`);
   }
-  return parsed;
+  const v0 = value[0];
+  const v1 = value[1];
+  const v2 = value[2];
+  const v3 = value[3];
+  const v4 = value[4];
+  const isSigned = metricIndex === SIGNED_AMOUNT_MEASURE_INDEX;
+  if (
+    !Number.isSafeInteger(v0) || (v0 as number) < 0 ||
+    !Number.isSafeInteger(v1) || (v1 as number) % 100 !== 0 ||
+    (isSigned ? (v1 as number) > 0 : (v1 as number) < 0) ||
+    !Number.isSafeInteger(v2) || (v2 as number) < 0 ||
+    !Number.isSafeInteger(v3) || (v3 as number) < 0 ||
+    !Number.isSafeInteger(v4) || (v4 as number) < 0
+  ) {
+    const metricLabel = `${label}.${MEF_IRPEF_MEASURE_ORDER[metricIndex]}`;
+    safeInteger(v0, `${metricLabel}.knownFrequency`);
+    measureCentsByIndex(v1, metricIndex, `${metricLabel}.knownAmountCents`);
+    safeInteger(v2, `${metricLabel}.suppressedRows`);
+    safeInteger(v3, `${metricLabel}.suppressedFrequencyRows`);
+    safeInteger(v4, `${metricLabel}.suppressedAmountRows`);
+  }
+  const f = v0 as number;
+  const a = v1 as number;
+  const s = v2 as number;
+  const sf = v3 as number;
+  const sa = v4 as number;
+  if (s < (sf > sa ? sf : sa) || s > sf + sa) {
+    fail(`${label}.${MEF_IRPEF_MEASURE_ORDER[metricIndex]}: suppressedRows non riconcilia le celle soppresse.`);
+  }
+  return [f, a, s, sf, sa] as const;
 }
 
 function parseMeasures(value: unknown, label: string): readonly MefIrpefAggregateMeasure[] {
-  if (!Array.isArray(value) || value.length !== MEF_IRPEF_MEASURE_ORDER.length) {
-    fail(`${label}: attese esattamente ${MEF_IRPEF_MEASURE_ORDER.length} metriche.`);
+  if (!Array.isArray(value) || value.length !== MEASURE_COUNT) {
+    fail(`${label}: attese esattamente ${MEASURE_COUNT} metriche.`);
   }
-  return value.map((measure, index) => {
-    const key = MEF_IRPEF_MEASURE_ORDER[index];
-    return parseAggregateMeasure(measure, key, `${label}.${key}`);
-  });
-}
-
-function packedMeasure(
-  row: MefIrpefPackedMunicipality,
-  key: MefIrpefMeasureKey,
-): readonly [number | null, number | null] {
-  const index = MEF_IRPEF_MEASURE_ORDER.indexOf(key);
-  return [row[7 + index * 2] as number | null, row[8 + index * 2] as number | null];
-}
-
-function assertIncomeBandReconciliation(
-  row: MefIrpefPackedMunicipality,
-  label: string,
-) {
-  const [comprehensiveFrequency, comprehensiveAmountCents] = packedMeasure(
-    row,
-    "comprehensiveIncome",
-  );
-  const bands = MEF_IRPEF_INCOME_BAND_MEASURE_ORDER.map((key) => packedMeasure(row, key));
-  const bandFrequencies = bands.map(([frequency]) => frequency);
-  const bandAmounts = bands.map(([, amount]) => amount);
-
-  if (comprehensiveFrequency !== null) {
-    const knownFrequency = bandFrequencies.reduce<number>(
-      (total, value) => total + (value ?? 0),
-      0,
-    );
-    signedSafeInteger(knownFrequency, `${label}.incomeBands.knownFrequency`);
-    if (knownFrequency > comprehensiveFrequency) {
-      fail(`${label}: le frequenze note delle fasce superano il reddito complessivo.`);
-    }
-    if (bandFrequencies.every((value) => value !== null) && knownFrequency !== comprehensiveFrequency) {
-      fail(`${label}: le frequenze complete delle fasce non riconciliano il reddito complessivo.`);
-    }
+  const out = new Array<MefIrpefAggregateMeasure>(MEASURE_COUNT);
+  for (let index = 0; index < MEASURE_COUNT; index += 1) {
+    out[index] = parseAggregateMeasure(value[index], index, label);
   }
-
-  if (comprehensiveAmountCents !== null && bandAmounts.every((value) => value !== null)) {
-    const totalAmountCents = bandAmounts.reduce<number>(
-      (total, value) => total + (value ?? 0),
-      0,
-    );
-    signedSafeInteger(totalAmountCents, `${label}.incomeBands.amountCents`);
-    if (totalAmountCents !== comprehensiveAmountCents) {
-      fail(`${label}: gli ammontari completi delle fasce non riconciliano il reddito complessivo.`);
-    }
-  }
+  return out;
 }
 
 function parseAggregate(value: unknown, label: string): MefIrpefStoredAggregate {
@@ -397,40 +419,120 @@ function parseAggregate(value: unknown, label: string): MefIrpefStoredAggregate 
 }
 
 function parseMunicipality(value: unknown, index: number): MefIrpefPackedMunicipality {
-  const label = `data.municipalities[${index}]`;
   if (!Array.isArray(value) || value.length !== MUNICIPALITY_TUPLE_SIZE) {
-    fail(`${label}: tupla di ${MUNICIPALITY_TUPLE_SIZE} campi attesa.`);
+    fail(`data.municipalities[${index}]: tupla di ${MUNICIPALITY_TUPLE_SIZE} campi attesa.`);
   }
 
-  const result: unknown[] = [
-    matchingText(value[0], ISTAT_MUNICIPALITY_PATTERN, `${label}.istatCode`),
-    matchingText(value[1], CADASTRAL_PATTERN, `${label}.cadastralCode`),
-    text(value[2], `${label}.name`),
-    matchingText(value[3], ISTAT_PROVINCE_PATTERN, `${label}.provinceCode`),
-    matchingText(value[4], PROVINCE_ABBREVIATION_PATTERN, `${label}.provinceAbbreviation`),
-    matchingText(value[5], ISTAT_REGION_PATTERN, `${label}.regionCode`),
-    safeInteger(value[6], `${label}.taxpayers`),
-  ];
+  const istatCode = value[0];
+  const cadastralCode = value[1];
+  const name = value[2];
+  const provinceCode = value[3];
+  const provinceAbbreviation = value[4];
+  const regionCode = value[5];
+  const taxpayers = value[6];
 
-  for (let metricIndex = 0; metricIndex < MEF_IRPEF_MEASURE_ORDER.length; metricIndex += 1) {
+  if (typeof istatCode !== "string" || !isAsciiDigits(istatCode, 6)) {
+    fail(`data.municipalities[${index}].istatCode: formato non valido.`);
+  }
+  if (typeof cadastralCode !== "string" || !isCadastralCode(cadastralCode)) {
+    fail(`data.municipalities[${index}].cadastralCode: formato non valido.`);
+  }
+  if (typeof name !== "string" || name.length === 0 || name.trim() !== name) {
+    fail(`data.municipalities[${index}].name: stringa non vuota e normalizzata attesa.`);
+  }
+  if (typeof provinceCode !== "string" || !isAsciiDigits(provinceCode, 3)) {
+    fail(`data.municipalities[${index}].provinceCode: formato non valido.`);
+  }
+  if (typeof provinceAbbreviation !== "string" || !isProvinceAbbreviation(provinceAbbreviation)) {
+    fail(`data.municipalities[${index}].provinceAbbreviation: formato non valido.`);
+  }
+  if (typeof regionCode !== "string" || !isRegionCode(regionCode)) {
+    fail(`data.municipalities[${index}].regionCode: formato non valido.`);
+  }
+  if (!Number.isSafeInteger(taxpayers) || (taxpayers as number) < 0) {
+    fail(`data.municipalities[${index}].taxpayers: intero non negativo sicuro atteso.`);
+  }
+
+  if (
+    istatCode.charCodeAt(0) !== provinceCode.charCodeAt(0) ||
+    istatCode.charCodeAt(1) !== provinceCode.charCodeAt(1) ||
+    istatCode.charCodeAt(2) !== provinceCode.charCodeAt(2)
+  ) {
+    fail(`data.municipalities[${index}]: il codice provincia non coincide con le prime tre cifre ISTAT.`);
+  }
+
+  for (let metricIndex = 0; metricIndex < MEASURE_COUNT; metricIndex += 1) {
     const frequency = value[7 + metricIndex * 2];
     const amount = value[8 + metricIndex * 2];
-    const key = MEF_IRPEF_MEASURE_ORDER[metricIndex];
-    const metricLabel = `${label}.${key}`;
-    result.push(
-      frequency === null ? null : safeInteger(frequency, `${metricLabel}.frequency`),
-      amount === null
-        ? null
-        : measureCents(amount, key, `${metricLabel}.amountCents`),
-    );
+    if (frequency !== null && (!Number.isSafeInteger(frequency) || (frequency as number) < 0)) {
+      fail(`data.municipalities[${index}].${MEF_IRPEF_MEASURE_ORDER[metricIndex]}.frequency: intero non negativo sicuro atteso.`);
+    }
+    if (amount !== null) {
+      if (metricIndex === SIGNED_AMOUNT_MEASURE_INDEX) {
+        if (!Number.isSafeInteger(amount)) {
+          fail(`data.municipalities[${index}].${MEF_IRPEF_MEASURE_ORDER[metricIndex]}.amountCents: intero sicuro atteso.`);
+        }
+        if ((amount as number) % 100 !== 0) {
+          fail(`data.municipalities[${index}].${MEF_IRPEF_MEASURE_ORDER[metricIndex]}.amountCents: il dato MEF deve mantenere la risoluzione di un euro.`);
+        }
+        if ((amount as number) > 0) {
+          fail(`data.municipalities[${index}].${MEF_IRPEF_MEASURE_ORDER[metricIndex]}.amountCents: ammontare non positivo atteso.`);
+        }
+      } else {
+        if (!Number.isSafeInteger(amount) || (amount as number) < 0) {
+          fail(`data.municipalities[${index}].${MEF_IRPEF_MEASURE_ORDER[metricIndex]}.amountCents: intero non negativo sicuro atteso.`);
+        }
+        if ((amount as number) % 100 !== 0) {
+          fail(`data.municipalities[${index}].${MEF_IRPEF_MEASURE_ORDER[metricIndex]}.amountCents: il dato MEF deve mantenere la risoluzione di un euro.`);
+        }
+      }
+    }
   }
 
-  if ((result[0] as string).slice(0, 3) !== result[3]) {
-    fail(`${label}: il codice provincia non coincide con le prime tre cifre ISTAT.`);
+  // Inline income band reconciliation (measure 0 vs measures 12..19).
+  const comprehensiveFrequency = value[7] as number | null;
+  const comprehensiveAmountCents = value[8] as number | null;
+  let knownBandFreq = 0;
+  let allBandFreqKnown = true;
+  let totalBandAmount = 0;
+  let allBandAmountKnown = true;
+  for (let metricIndex = 12; metricIndex < 20; metricIndex += 1) {
+    const bf = value[7 + metricIndex * 2] as number | null;
+    const ba = value[8 + metricIndex * 2] as number | null;
+    if (bf === null) {
+      allBandFreqKnown = false;
+    } else {
+      knownBandFreq += bf;
+    }
+    if (ba === null) {
+      allBandAmountKnown = false;
+    } else {
+      totalBandAmount += ba;
+    }
   }
-  const municipality = result as unknown as MefIrpefPackedMunicipality;
-  assertIncomeBandReconciliation(municipality, label);
-  return municipality;
+
+  if (comprehensiveFrequency !== null) {
+    if (!Number.isSafeInteger(knownBandFreq)) {
+      fail(`data.municipalities[${index}].incomeBands.knownFrequency: intero sicuro atteso.`);
+    }
+    if (knownBandFreq > comprehensiveFrequency) {
+      fail(`data.municipalities[${index}]: le frequenze note delle fasce superano il reddito complessivo.`);
+    }
+    if (allBandFreqKnown && knownBandFreq !== comprehensiveFrequency) {
+      fail(`data.municipalities[${index}]: le frequenze complete delle fasce non riconciliano il reddito complessivo.`);
+    }
+  }
+
+  if (comprehensiveAmountCents !== null && allBandAmountKnown) {
+    if (!Number.isSafeInteger(totalBandAmount)) {
+      fail(`data.municipalities[${index}].incomeBands.amountCents: intero sicuro atteso.`);
+    }
+    if (totalBandAmount !== comprehensiveAmountCents) {
+      fail(`data.municipalities[${index}]: gli ammontari completi delle fasce non riconciliano il reddito complessivo.`);
+    }
+  }
+
+  return value as unknown as MefIrpefPackedMunicipality;
 }
 
 function parseProvince(value: unknown, index: number): MefIrpefStoredProvince {
@@ -470,49 +572,62 @@ function parseRegion(value: unknown, index: number): MefIrpefStoredRegion {
 }
 
 function emptyAggregate(): MutableAggregate {
-  return {
-    taxpayers: 0,
-    measures: MEF_IRPEF_MEASURE_ORDER.map(() => [0, 0, 0, 0, 0]),
-  };
+  const measures = new Array<[number, number, number, number, number]>(MEASURE_COUNT);
+  for (let i = 0; i < MEASURE_COUNT; i += 1) {
+    measures[i] = [0, 0, 0, 0, 0];
+  }
+  return { taxpayers: 0, measures };
 }
 
 function addMunicipality(target: MutableAggregate, row: MefIrpefPackedMunicipality) {
-  target.taxpayers += row[6];
-  if (!Number.isSafeInteger(target.taxpayers)) fail("Riconciliazione contribuenti fuori intervallo sicuro.");
-  for (let index = 0; index < MEF_IRPEF_MEASURE_ORDER.length; index += 1) {
+  const nextTaxpayers = target.taxpayers + row[6];
+  if (!Number.isSafeInteger(nextTaxpayers)) fail("Riconciliazione contribuenti fuori intervallo sicuro.");
+  target.taxpayers = nextTaxpayers;
+  const measures = target.measures;
+  for (let index = 0; index < MEASURE_COUNT; index += 1) {
     const frequency = row[7 + index * 2] as number | null;
     const amount = row[8 + index * 2] as number | null;
-    if (frequency === null || amount === null) target.measures[index][2] += 1;
+    const slot = measures[index];
+    if (frequency === null || amount === null) slot[2] += 1;
     if (frequency === null) {
-      target.measures[index][3] += 1;
+      slot[3] += 1;
     } else {
-      target.measures[index][0] += frequency;
+      const nf = slot[0] + frequency;
+      if (!Number.isSafeInteger(nf)) fail(`Riconciliazione ${MEF_IRPEF_MEASURE_ORDER[index]} fuori intervallo sicuro.`);
+      slot[0] = nf;
     }
     if (amount === null) {
-      target.measures[index][4] += 1;
+      slot[4] += 1;
     } else {
-      target.measures[index][1] += amount;
-    }
-    if (!target.measures[index].every(Number.isSafeInteger)) {
-      fail(`Riconciliazione ${MEF_IRPEF_MEASURE_ORDER[index]} fuori intervallo sicuro.`);
+      const na = slot[1] + amount;
+      if (!Number.isSafeInteger(na)) fail(`Riconciliazione ${MEF_IRPEF_MEASURE_ORDER[index]} fuori intervallo sicuro.`);
+      slot[1] = na;
     }
   }
 }
 
 function addStoredAggregate(target: MutableAggregate, source: MefIrpefStoredAggregate) {
   target.taxpayers += source.taxpayers;
-  source.measures.forEach((measure, index) => {
-    target.measures[index][0] += measure[0];
-    target.measures[index][1] += measure[1];
-    target.measures[index][2] += measure[2];
-    target.measures[index][3] += measure[3];
-    target.measures[index][4] += measure[4];
-  });
-  if (
-    !Number.isSafeInteger(target.taxpayers) ||
-    target.measures.some((measure) => !measure.every(Number.isSafeInteger))
-  ) {
+  if (!Number.isSafeInteger(target.taxpayers)) {
     fail("Riconciliazione aggregata fuori intervallo sicuro.");
+  }
+  for (let index = 0; index < MEASURE_COUNT; index += 1) {
+    const measure = source.measures[index];
+    const slot = target.measures[index];
+    slot[0] += measure[0];
+    slot[1] += measure[1];
+    slot[2] += measure[2];
+    slot[3] += measure[3];
+    slot[4] += measure[4];
+    if (
+      !Number.isSafeInteger(slot[0]) ||
+      !Number.isSafeInteger(slot[1]) ||
+      !Number.isSafeInteger(slot[2]) ||
+      !Number.isSafeInteger(slot[3]) ||
+      !Number.isSafeInteger(slot[4])
+    ) {
+      fail("Riconciliazione aggregata fuori intervallo sicuro.");
+    }
   }
 }
 
@@ -522,11 +637,19 @@ function assertAggregateEqual(
   label: string,
 ) {
   if (expected.taxpayers !== actual.taxpayers) fail(`${label}: contribuenti non riconciliati.`);
-  expected.measures.forEach((measure, index) => {
-    if (measure.some((value, cell) => value !== actual.measures[index][cell])) {
+  for (let index = 0; index < MEASURE_COUNT; index += 1) {
+    const exp = expected.measures[index];
+    const act = actual.measures[index];
+    if (
+      exp[0] !== act[0] ||
+      exp[1] !== act[1] ||
+      exp[2] !== act[2] ||
+      exp[3] !== act[3] ||
+      exp[4] !== act[4]
+    ) {
       fail(`${label}: metrica ${MEF_IRPEF_MEASURE_ORDER[index]} non riconciliata.`);
     }
-  });
+  }
 }
 
 function parseMeta(value: unknown): MefIrpefSnapshotMeta {
@@ -705,7 +828,50 @@ function parseData(value: unknown): MefIrpefSnapshotData {
     fail("data.regions: attesi 20 record.");
   }
 
-  const municipalities = data.municipalities.map(parseMunicipality);
+  const rawMunicipalities = data.municipalities;
+  const municipalities = new Array<MefIrpefPackedMunicipality>(rawMunicipalities.length);
+  const cadastralCodes = new Set<string>();
+  const provinceHierarchy = new Map<string, { abbreviation: string; regionCode: string }>();
+  const foldedProvinces = new Map<string, MutableAggregate>();
+  const foldedRegions = new Map<string, MutableAggregate>();
+  const foldedAssigned = emptyAggregate();
+  let previousMunicipalCode = "";
+
+  for (let index = 0; index < rawMunicipalities.length; index += 1) {
+    const municipality = parseMunicipality(rawMunicipalities[index], index);
+    municipalities[index] = municipality;
+    const istatCode = municipality[0];
+    if (istatCode <= previousMunicipalCode) fail("data.municipalities non ordinati o duplicati.");
+    previousMunicipalCode = istatCode;
+    const cadastral = municipality[1];
+    if (cadastralCodes.has(cadastral)) fail(`Codice catastale duplicato: ${cadastral}.`);
+    cadastralCodes.add(cadastral);
+    const provCode = municipality[3];
+    const provAbbr = municipality[4];
+    const regCode = municipality[5];
+    const existing = provinceHierarchy.get(provCode);
+    if (existing) {
+      if (existing.abbreviation !== provAbbr || existing.regionCode !== regCode) {
+        fail(`Gerarchia provinciale incoerente: ${provCode}.`);
+      }
+    } else {
+      provinceHierarchy.set(provCode, { abbreviation: provAbbr, regionCode: regCode });
+    }
+    let province = foldedProvinces.get(provCode);
+    if (!province) {
+      province = emptyAggregate();
+      foldedProvinces.set(provCode, province);
+    }
+    let region = foldedRegions.get(regCode);
+    if (!region) {
+      region = emptyAggregate();
+      foldedRegions.set(regCode, region);
+    }
+    addMunicipality(province, municipality);
+    addMunicipality(region, municipality);
+    addMunicipality(foldedAssigned, municipality);
+  }
+
   const provinces = data.provinces.map(parseProvince);
   const regions = data.regions.map(parseRegion);
   const nationalRecord = record(data.national, "data.national");
@@ -723,29 +889,6 @@ function parseData(value: unknown): MefIrpefSnapshotData {
   };
   const allSource = parseAggregate(nationalRecord.allSource, "data.national.allSource");
 
-  const municipalCodes = new Set<string>();
-  const cadastralCodes = new Set<string>();
-  const provinceHierarchy = new Map<string, { abbreviation: string; regionCode: string }>();
-  let previousMunicipalCode = "";
-  for (const municipality of municipalities) {
-    if (municipality[0] <= previousMunicipalCode) fail("data.municipalities non ordinati o duplicati.");
-    previousMunicipalCode = municipality[0];
-    if (municipalCodes.has(municipality[0])) fail(`Comune duplicato: ${municipality[0]}.`);
-    if (cadastralCodes.has(municipality[1])) fail(`Codice catastale duplicato: ${municipality[1]}.`);
-    municipalCodes.add(municipality[0]);
-    cadastralCodes.add(municipality[1]);
-    const existing = provinceHierarchy.get(municipality[3]);
-    const hierarchy = { abbreviation: municipality[4], regionCode: municipality[5] };
-    if (existing && (
-      existing.abbreviation !== hierarchy.abbreviation ||
-      existing.regionCode !== hierarchy.regionCode
-    )) {
-      fail(`Gerarchia provinciale incoerente: ${municipality[3]}.`);
-    }
-    provinceHierarchy.set(municipality[3], hierarchy);
-  }
-
-  const provincesByCode = new Map<string, MefIrpefStoredProvince>();
   let previousProvinceCode = "";
   for (const province of provinces) {
     if (province.code <= previousProvinceCode) fail("data.provinces non ordinate o duplicate.");
@@ -758,15 +901,14 @@ function parseData(value: unknown): MefIrpefSnapshotData {
     ) {
       fail(`Gerarchia della provincia ${province.code} non riconciliata.`);
     }
-    provincesByCode.set(province.code, province);
   }
 
-  const regionsByCode = new Map<string, MefIrpefStoredRegion>();
+  const regionsByCode = new Set<string>();
   let previousRegionCode = "";
   for (const region of regions) {
     if (region.code <= previousRegionCode) fail("data.regions non ordinate o duplicate.");
     previousRegionCode = region.code;
-    regionsByCode.set(region.code, region);
+    regionsByCode.add(region.code);
   }
   for (const province of provinces) {
     if (!regionsByCode.has(province.regionCode)) {
@@ -774,18 +916,6 @@ function parseData(value: unknown): MefIrpefSnapshotData {
     }
   }
 
-  const foldedProvinces = new Map<string, MutableAggregate>();
-  const foldedRegions = new Map<string, MutableAggregate>();
-  const foldedAssigned = emptyAggregate();
-  for (const municipality of municipalities) {
-    const province = foldedProvinces.get(municipality[3]) ?? emptyAggregate();
-    const region = foldedRegions.get(municipality[5]) ?? emptyAggregate();
-    addMunicipality(province, municipality);
-    addMunicipality(region, municipality);
-    addMunicipality(foldedAssigned, municipality);
-    foldedProvinces.set(municipality[3], province);
-    foldedRegions.set(municipality[5], region);
-  }
   for (const province of provinces) {
     assertAggregateEqual(province, foldedProvinces.get(province.code) ?? emptyAggregate(), `Provincia ${province.code}`);
   }

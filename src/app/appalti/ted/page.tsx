@@ -1,14 +1,16 @@
-import type { Metadata } from "next";
+import catalog from "@/components/catalog-search.module.css";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { integer, longDate } from "@/lib/format";
 import { IntegratedQueryError } from "@/lib/integrated-public-view";
 import { getTedNoticePage, TED_DATASET, TED_FORM_LABELS } from "@/lib/ted-notices";
 import styles from "./ted.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/appalti/ted",
   title: "Avvisi TED con committenti in Italia",
   description: "Avvisi pubblicati nella GUUE ad agosto 2026, con almeno un committente in Italia. Ricerca e link alle pubblicazioni ufficiali TED.",
-};
+});
 
 type Search = Record<string, string | string[] | undefined>;
 
@@ -29,12 +31,20 @@ export default async function TedPage({ searchParams }: { searchParams: Promise<
 
   return (
     <main className={`shell page ${styles.page}`}>
-      <nav aria-label="Percorso"><Link href="/appalti">Appalti pubblici</Link> / TED</nav>
       <div className="page-intro">
         <p className={styles.eyebrow}>Supplemento alla Gazzetta ufficiale dell’Unione europea</p>
         <h1>Avvisi TED con committenti in Italia</h1>
         <p>Bandi, risultati e altri avvisi pubblicati dal 1 al 31 agosto 2026, con almeno un committente che dichiara il paese Italia.</p>
       </div>
+      <form key={JSON.stringify(search)} action="/appalti/ted" method="get" role="search" aria-label="Cerca negli avvisi" className={`catalog-search ${catalog.form}`}>
+        <label htmlFor="ted-query">
+          Titolo, committente, codice CPV o numero di pubblicazione
+          <input className="input" id="ted-query" name="q" type="search" maxLength={200} defaultValue={result.query ?? ""} placeholder="Es. trasporto oppure 533445-2026" />
+        </label>
+        <button className="btn btn-primary" type="submit">Cerca</button>
+        {result.query ? <Link href="/appalti/ted">Tutti gli avvisi</Link> : null}
+      </form>
+      {queryError ? <p role="alert" className="notice">{queryError} Sono mostrati i primi avvisi.</p> : null}
       <div className={`stat-strip ${styles.stats}`} aria-label="Perimetro dello snapshot TED">
         <div>
           <span className="stat-label">Avvisi pubblicati</span>
@@ -47,22 +57,15 @@ export default async function TedPage({ searchParams }: { searchParams: Promise<
           <span className="stat-note">acquisizione: 6 settembre 2026</span>
         </div>
       </div>
-      <aside className="notice" aria-labelledby="ted-scope">
-        <h2 id="ted-scope">Che cosa stai leggendo</h2>
-        <p>Un avviso può riguardare più lotti, una modifica o un annullamento. Il numero degli avvisi non è il numero dei contratti né una misura di spesa. Le procedure possono comparire anche in ANAC: i due insiemi non si sommano e qui non sono collegati tramite CIG.</p>
-        <p>Il paese del committente non indica dove sarà eseguito il contratto. Sono inclusi anche enti UE con sede in Italia e tre avvisi con committenti di più paesi. La raccolta non copre tutti gli appalti italiani.</p>
+      <aside className={`notice ${catalog.note}`} aria-labelledby="ted-scope">
+        <details>
+          <summary id="ted-scope">Che cosa stai leggendo</summary>
+          <p>Un avviso può riguardare più lotti, una modifica o un annullamento. Il numero degli avvisi non è il numero dei contratti né una misura di spesa. Le procedure possono comparire anche in ANAC: i due insiemi non si sommano e qui non sono collegati tramite CIG.</p>
+          <p>Il paese del committente non indica dove sarà eseguito il contratto. Sono inclusi anche enti UE con sede in Italia e tre avvisi con committenti di più paesi. La raccolta non copre tutti gli appalti italiani.</p>
+        </details>
       </aside>
       <section aria-labelledby="ted-search-title">
-        <h2 id="ted-search-title">Cerca negli avvisi di agosto</h2>
-        <form action="/appalti/ted" method="get" className={styles.search}>
-          <div>
-            <label htmlFor="ted-query">Titolo, committente, codice CPV o numero di pubblicazione</label>
-            <input className="input" id="ted-query" name="q" type="search" maxLength={200} defaultValue={result.query ?? ""} placeholder="Es. trasporto oppure 533445-2026" />
-          </div>
-          <button className="btn btn-primary" type="submit">Cerca</button>
-          {result.query ? <Link href="/appalti/ted">Tutti gli avvisi</Link> : null}
-        </form>
-        {queryError ? <p role="alert" className="notice">{queryError} Sono mostrati i primi avvisi.</p> : null}
+        <h2 id="ted-search-title" className="sr-only">Risultati della ricerca</h2>
         <p className={styles.results} role="status">
           {result.notices.length === 0 ? "Nessun avviso corrisponde alla ricerca in questo mese." : `${integer(result.notices.length)} ${result.notices.length === 1 ? "avviso mostrato" : "avvisi mostrati"}${result.matchedRows !== null && result.query ? ` su ${integer(result.matchedRows)} ${result.matchedRows === 1 ? "corrispondenza" : "corrispondenze"}` : ""}.`}
         </p>

@@ -1,13 +1,14 @@
 {
   "schemaVersion": 1,
   "documentPath": "src/data/generated/pa-licenze-software.json",
-  "codeSha": "f9ded99f2f8e6d7f0fb834658c35e2f9a966e6fd",
-  "sourceSha256": "4986ab2352dcc32a6541d7a754de3552be751e8c82659a0b6c91f116874977fd",
-  "sourceBytes": 23317,
+  "codeSha": "adc5e2ef5511d689abc47a70b659b2a59a164cd9",
+  "sourceSha256": "fa245b95f6bcd3929cde7d196bed4e268f93e8f75f2b05de3e32abe29b8167c2",
+  "sourceBytes": 58142,
   "consipYears": [
     2024,
     2025,
     2026
   ],
-  "anacCohort": "CIG pubblicati nel 2025"
+  "anacCohort": "CIG pubblicati nel 2025",
+  "iaCohort": "CIG pubblicati nel 2025"
 }

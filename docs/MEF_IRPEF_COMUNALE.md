@@ -87,6 +87,44 @@ dichiarati possono quindi risultare più bassi rispetto ai residenti. È un
 limite legale della fonte, non un errore di pubblicazione; DVNS non modifica i
 valori MEF.
 
+### Elenco ufficiale e flag per Comune
+
+I Comuni della fascia sono quelli dell'**Allegato B** della procedura
+amichevole firmata il 22 dicembre 2023 dalle autorità competenti italiana e
+svizzera, in vigore dal 1° gennaio 2024 e pubblicata dal MEF
+([PDF firmato](https://www.finanze.gov.it/export/sites/finanze/.galleries/Documenti/Varie/20231222-procedura-amichevole-elenco-comuni-frontiera-firmata.pdf)).
+L'Allegato 1 del decreto-legge 9 agosto 2024, n. 113 rinvia a questo elenco ed
+elenca i Comuni aggiunti rispetto agli elenchi cantonali del 1974.
+
+| Elemento | Valore |
+| --- | --- |
+| PDF | 13.484.945 byte · SHA-256 `851ecb2c0009c85b9602df11ac5fedc46afe63d3fc8786632229026f756b3fba` · 20 pagine scansionate, allegato B alle pagine 11-20 |
+| Righe dell'elenco | 518, in 12 Province di Lombardia, Piemonte, Trentino-Alto Adige e Valle d'Aosta |
+| Comuni IRPEF 2024 | 517: Ronago e Uggiate-Trevano sono confluiti in Uggiate con Ronago (013256) |
+| Trascrizione | `scripts/etl/specs/mef-swiss-border-municipalities-2024.transcription.csv` |
+| Artefatto | `src/data/generated/mef-swiss-border-municipalities-2024.json` |
+
+Il PDF non ha uno strato di testo. La trascrizione nasce da un OCR in due
+passate, poi ogni nome è stato abbinato al Comune ISTAT della stessa Provincia
+al 31/12/2023 e le righe non identiche sono state controllate a vista. CAP e
+distanza dal confine non sono trascritti. L'ETL
+`scripts/etl/mef_swiss_border_municipalities.py` ricontrolla offline:
+numerazione continua da 1 a 518, codici unici, Provincia, nome uguale
+all'elenco ISTAT, ordine alfabetico per Provincia come nel documento, presenza
+di tutti i Comuni dell'Allegato 1 del DL 113/2024 e successioni dichiarate
+verso i codici IRPEF. Con `--pdf` verifica anche byte e hash del PDF scaricato.
+
+```bash
+python3 scripts/etl/mef_swiss_border_municipalities.py --check
+```
+
+Il flag segue il criterio oggettivo della fascia, non l'effetto misurato:
+l'effetto è forte in alcune decine di Comuni vicini al confine e piccolo nella
+media della fascia. DVNS non stima né ricostruisce il reddito mancante. Il
+flag compare come `territory.swissBorderZone` nei Comuni dell'API, del dataset
+MCP `mef_irpef_comunale`, nella scheda Comune, nella tabella di
+`/territori/irpef` e nella classifica per contribuenti di `/patrimonio`.
+
 ## Copertura e aggregazioni
 
 Il file contiene 7.896 Comuni univoci, 107 Province, 20 Regioni e una riga

@@ -31,7 +31,8 @@ test("the home has one visible semantic title and keeps data exploration accessi
   ]);
 
   assert.equal(page.match(/<h1\b/g)?.length, 1);
-  assert.match(page, /<h1 className=\{styles\.pageTitle\}>Dove vanno[\s\S]*?i nostri soldi\?[\s\S]*?<\/h1>/);
+  const title = page.match(/<h1 className=\{styles\.pageTitle\}>([\s\S]*?)<\/h1>/)?.[1];
+  assert.equal(title?.replace(/<\/?span\b[^>]*>/g, ""), "Dove vanno i nostri soldi?");
   assert.match(css, /\.pageTitle \{[\s\S]*?font-family: var\(--font-heading\);/);
   assert.doesNotMatch(css, /\.pageTitle \{[\s\S]*?clip-path: inset\(50%\);/);
   assert.match(css, /\.hub \{/);
@@ -241,7 +242,7 @@ test("the narrow mobile header never collapses the wordmark into a text column",
 
   // The acronym is short enough for every width: it is never hidden on phones.
   assert.doesNotMatch(globalsCss, /\.brand-text \{ display: none; \}/);
-  assert.match(navigation, /className="brand" aria-label="Dove vanno i nostri soldi, home"/);
+  assert.match(navigation, /className="brand" aria-label="DVNS, Dove vanno i nostri soldi, home"/);
 });
 
 test("secondary pages keep route identity and a restrained mobile heading", async () => {
@@ -282,6 +283,9 @@ test("the home links each destination once per section and styles sources like t
   const institutions = previews.slice(previews.indexOf("export function InstitutionsPreview"), previews.indexOf("export function EconomyPreviews"));
   assert.equal((politics + institutions).match(/href="\/governi"/g)?.length, 1);
   assert.equal((politics + institutions).match(/href="\/parlamento"/g)?.length, 1);
+  // Each map is offered once, in the "Le mappe" mosaic: the topic cards do not link it again.
+  assert.match(page, /HOME_MAPS\.map/);
+  assert.doesNotMatch(pathways, /href="\/comuni"|href="\/politici"/);
   // Source links take the site link colour, as on /spese.
   assert.doesNotMatch(pathwaysCss, /\.source a \{[^}]*color: inherit/);
 });
@@ -323,10 +327,11 @@ test("panoramica: period selectors end at the card edge and the map box uses pla
 
 test("footer: touch targets reach 44px and social glyphs align with the text edge", async () => {
   const css = await source("../src/app/globals.css");
-  const coarse = css.match(/@media \(pointer: coarse\), \(max-width: 620px\) \{[\s\S]*?\n\}/)[0];
-  assert.match(coarse, /\.footer-actions a::after[^{]*\{[^}]*inset: 0 -9px;/);
-  assert.match(css, /\.footer-social ul \{[^}]*margin-inline-end: -12\.5px;/);
-  assert.match(css, /@media \(max-width: 900px\) \{[^@]*\.footer-social ul \{ margin-inline: -12\.5px 0; \}/);
+  const targets = css.match(/\.footer-actions a, \.footer-makers a \{[^}]*\}/)[0];
+  assert.match(targets, /min-width: 44px;/);
+  assert.match(targets, /min-height: 44px;/);
+  // Social links now start at the left text edge on desktop and mobile.
+  assert.match(css, /\.footer-social ul \{[^}]*margin-inline-start: -12\.5px;/);
 });
 
 test("home cards share one label style and one footer link style", async () => {

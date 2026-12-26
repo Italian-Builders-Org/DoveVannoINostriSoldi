@@ -1,12 +1,15 @@
 import "server-only";
-import raw from "@/data/generated/documenti-declassificati.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import {
   parseDocumentiDeclassificatiSnapshot,
   type DocumentoDeclassificato,
   type DocumentiDeclassificatiSnapshot,
 } from "@/lib/data/documenti-declassificati-contract";
 
-const snapshot = parseDocumentiDeclassificatiSnapshot(raw);
+const snapshot = parseDocumentiDeclassificatiSnapshot(
+  readJsonSnapshot(join(process.cwd(), "src/data/generated/documenti-declassificati.json"), 2 * 1024 * 1024),
+);
 
 export function getDocumentiDeclassificati(): DocumentiDeclassificatiSnapshot {
   return snapshot;

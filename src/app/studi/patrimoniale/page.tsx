@@ -1,23 +1,25 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import { publicPageMetadata } from "@/lib/page-metadata";
 
 import { pctOfGdp, scenarioTable, variantTable, type PatrimonialeSnapshot } from "@/lib/patrimoniale";
 import { loadPatrimoniale, PatrimonialeUnavailableError } from "@/lib/patrimoniale-store";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
+import study from "../studies.module.css";
 import styles from "./patrimoniale.module.css";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const PATH = "/studi/patrimoniale";
 const title = "Patrimoniale: quanto potrebbe rendere e chi la pagherebbe";
 const description =
   "Come è distribuita la ricchezza delle famiglie italiane, quali imposte sul patrimonio esistono già, cosa propongono gli atti in Parlamento, scenari di gettito dichiarati come ipotesi e il confronto con Svizzera, Norvegia, Spagna e Francia.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi/patrimoniale",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
+});
 
 // One verified snapshot per instance, read at request time from dvns_snapshots.
 export const dynamic = "force-dynamic";
@@ -278,13 +280,15 @@ export default async function PatrimonialeStudy() {
 
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/studi">Studi</Link> <span aria-hidden="true">/</span> <span>Patrimoniale</span>
-      </nav>
-
       <header className={styles.hero}>
         <p className={styles.eyebrow}>Studio · Fisco e ricchezza · dati al {data.observedAt.split("-").reverse().join("/")}</p>
         <h1>{title}</h1>
+        <dl className={study.indicators}>
+          <div><dt>Ricchezza netta delle famiglie</dt><dd>{one.format(d.totalBn / 1000)} mila mld</dd><span>{quarter(d.period)}, BCE</span></div>
+          <div><dt>Quota del 10% più ricco</dt><dd>{pct(d.top10Pct)}</dd><span>era il {pct(first.top10Pct)} nel {first.period.slice(0, 4)}</span></div>
+          <div><dt>Famiglie sopra 1 milione</dt><dd>{one.format(level(1000).households / 1e6)} milioni</dd><span>stima del modello, {pct((level(1000).households / (d.households * 1e6)) * 100)} delle famiglie</span></div>
+          <div><dt>Quota della metà più povera</dt><dd>{pct(d.bottom50Pct)}</dd><span>della ricchezza netta, BCE</span></div>
+        </dl>
         <p className={styles.dek}>
           Le famiglie italiane possiedono {bn(d.totalBn)} di euro di ricchezza netta, e il {pct(d.top10Pct)} è del 10% più ricco. Una
           patrimoniale sopra il milione di euro con aliquota dell&apos;1% darebbe in teoria {bn(cell(1000, 1).revenueBn)}; con le case ai
@@ -292,12 +296,6 @@ export default async function PatrimonialeStudy() {
           davvero l&apos;incasso va dallo {pct(intl.series.at(-1)?.FRA ?? 0, 2)} all&apos;{pct(swissPersons, 2)} del PIL. Questo studio mostra
           numeri e ipotesi, senza prendere posizione.
         </p>
-        <dl className={styles.stats}>
-          <div><dt>Ricchezza netta delle famiglie</dt><dd>{one.format(d.totalBn / 1000)} mila mld</dd><span>{quarter(d.period)}, BCE</span></div>
-          <div><dt>Quota del 10% più ricco</dt><dd>{pct(d.top10Pct)}</dd><span>era il {pct(first.top10Pct)} nel {first.period.slice(0, 4)}</span></div>
-          <div><dt>Famiglie sopra 1 milione</dt><dd>{one.format(level(1000).households / 1e6)} milioni</dd><span>stima del modello, {pct((level(1000).households / (d.households * 1e6)) * 100)} delle famiglie</span></div>
-          <div><dt>Quota della metà più povera</dt><dd>{pct(d.bottom50Pct)}</dd><span>della ricchezza netta, BCE</span></div>
-        </dl>
       </header>
 
       <section className={styles.section} id="esistenti" aria-labelledby="esistenti-title">
@@ -814,6 +812,7 @@ export default async function PatrimonialeStudy() {
         </ul>
         <p className={styles.note}>Versione {data.version} dello studio.</p>
       </section>
+      <StudyNewsletterCta />
     </main>
   );
 }

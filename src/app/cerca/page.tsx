@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import {
@@ -10,14 +10,15 @@ import {
 } from "@/lib/global-search";
 import styles from "./cerca.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/cerca",
   title: "Cerca nel sito",
   description: "Pagine, dataset, strumenti ed enti del registro IPA in un'unica ricerca.",
   robots: {
     index: false,
     follow: true,
   },
-};
+});
 
 const PAGE_DATA_BUDGET_MS = 5_000;
 
@@ -25,7 +26,7 @@ const PAGE_DATA_BUDGET_MS = 5_000;
 // page is a starting point rather than a lone input. Every href is a route.
 const SEARCH_SUGGESTIONS = [
   { href: "/spese/panoramica", label: "Spesa pubblica" },
-  { href: "/comuni", label: "Mappa dei Comuni" },
+  { href: "/comuni/mappa", label: "Mappa dei Comuni" },
   { href: "/dvns-index", label: "DVNS Index" },
   { href: "/pnrr", label: "Progetti PNRR" },
   { href: "/enti", label: "Enti pubblici" },

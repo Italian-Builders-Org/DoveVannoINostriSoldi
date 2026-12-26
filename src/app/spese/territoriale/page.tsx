@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import Pagination from "@/components/pagination";
 import { integer } from "@/lib/format";
@@ -25,11 +25,12 @@ type TerritorialPageProps = {
   }>;
 };
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/territoriale",
   title: "Spesa statale per territorio destinatario",
   description:
     "Distribuzione territoriale RGS 2023 del Bilancio dello Stato: 5.067 combinazioni dimensionali e quattro misure tenute separate.",
-};
+});
 
 const LEVEL_LABELS = {
   national: "Italia",
@@ -178,30 +179,35 @@ export default async function RgsTerritorialPage({ searchParams }: TerritorialPa
         </div>
         {result.rows.length > 0 ? (
           <div className={`table-scroll ${styles.dataTable}`} role="region" aria-label="Distribuzione territoriale della spesa statale RGS" tabIndex={0}>
-            <table className="table">
+            <table role="table" className="table table-stack">
               <caption>Una sola misura e un solo livello territoriale per tabella</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Territorio</th>
-                  <th scope="col">Titolo</th>
-                  <th scope="col">Categoria</th>
-                  <th scope="col">Missione</th>
-                  <th scope="col" className="num">Valore pubblicato</th>
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader" scope="col">Territorio</th>
+                  <th role="columnheader" scope="col">Titolo</th>
+                  <th role="columnheader" scope="col">Categoria</th>
+                  <th role="columnheader" scope="col">Missione</th>
+                  <th role="columnheader" scope="col" className="num">Valore pubblicato</th>
                 </tr>
               </thead>
-              <tbody>
-                {result.rows.map((row) => (
-                  <tr key={row.id}>
-                    <th scope="row">{row.territory}</th>
-                    <td>{row.title}</td>
-                    <td>{row.category}</td>
-                    <td>{row.mission}</td>
-                    <td className={`num ${styles.amount}`}>
-                      <strong>{row.formattedValue}</strong>
-                      {row.value === 0 ? <small>zero osservato nel CSV</small> : null}
-                    </td>
-                  </tr>
-                ))}
+              <tbody role="rowgroup">
+                {result.rows.map((row, index) => {
+                  const previous = result.rows[index - 1];
+                  const continued = previous?.territory === row.territory &&
+                    previous.title === row.title && previous.category === row.category;
+                  return (
+                    <tr role="row" key={row.id} className={continued ? styles.continued : undefined}>
+                      <th role="rowheader" scope="row">{row.territory}</th>
+                      <td role="cell">{row.title}</td>
+                      <td role="cell">{row.category}</td>
+                      <td role="cell">{row.mission}</td>
+                      <td role="cell" className={`num ${styles.amount}`}>
+                        <strong>{row.formattedValue}</strong>
+                        {row.value === 0 ? <small>zero osservato nel CSV</small> : null}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

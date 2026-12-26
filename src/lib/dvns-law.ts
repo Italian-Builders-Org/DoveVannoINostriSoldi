@@ -770,3 +770,848 @@ export function parseSummary(entries: Record<string, unknown>, sourceRows: unkno
     }),
   };
 }
+
+/* ------------------------------------------------------------------ v2 study */
+
+export const V2_CATEGORIES = [
+  "rinvio_a_norma_abrogata",
+  "data_atto_citato_errata",
+  "atto_citato_inesistente",
+  "rinvio_a_disposizione_inesistente",
+  "parola_ripetuta",
+] as const;
+export type V2Category = (typeof V2_CATEGORIES)[number];
+
+export const V2_OUTCOMES = [
+  "confermato",
+  "condizionato",
+  "dubbio",
+  "non_piu_nel_vigente",
+  "falso_positivo",
+  "non_verificabile",
+] as const;
+export type V2Outcome = (typeof V2_OUTCOMES)[number];
+
+export const V2_CATEGORY_LABEL: Record<V2Category, string> = {
+  rinvio_a_norma_abrogata: "Rinvio a norma abrogata",
+  data_atto_citato_errata: "Data dell'atto citato sbagliata",
+  atto_citato_inesistente: "Atto citato che non esiste",
+  rinvio_a_disposizione_inesistente: "Rinvio a disposizione inesistente",
+  parola_ripetuta: "Parola ripetuta",
+};
+
+export const V2_CATEGORY_MEANING: Record<V2Category, string> = {
+  rinvio_a_norma_abrogata: CATEGORY_MEANING.rinvio_a_norma_abrogata,
+  data_atto_citato_errata: "La data citata non è quella dell'atto con quel numero.",
+  atto_citato_inesistente: "Il numero o l'anno dell'atto citato è sbagliato.",
+  rinvio_a_disposizione_inesistente: CATEGORY_MEANING.rinvio_a_disposizione_inesistente,
+  parola_ripetuta: CATEGORY_MEANING.parola_ripetuta,
+};
+
+export const V2_CATEGORY_GROUPS: { key: string; label: string; hint: string; categories: V2Category[] }[] = [
+  {
+    key: "rinvii",
+    label: "Rinvii",
+    hint: "il testo rimanda a qualcosa che non c'è più, o che non c'è mai stato",
+    categories: ["rinvio_a_norma_abrogata", "rinvio_a_disposizione_inesistente"],
+  },
+  {
+    key: "date",
+    label: "Date",
+    hint: "una data sbagliata, impossibile o già passata",
+    categories: ["data_atto_citato_errata"],
+  },
+  {
+    key: "atti",
+    label: "Atti citati",
+    hint: "la legge citata non esiste con quel numero",
+    categories: ["atto_citato_inesistente"],
+  },
+  { key: "testo", label: "Testo", hint: "un refuso", categories: ["parola_ripetuta"] },
+];
+
+/** Nine rows on the page: seven v1 classes plus the two v2-only classes. */
+export const PUBLISHED_TYPE_ROWS: {
+  key: string;
+  label: string;
+  meaning: string;
+  v1: Category | null;
+  v2: V2Category | null;
+}[] = [
+  { key: "rinvio_a_norma_abrogata", label: CATEGORY_LABEL.rinvio_a_norma_abrogata, meaning: CATEGORY_MEANING.rinvio_a_norma_abrogata, v1: "rinvio_a_norma_abrogata", v2: "rinvio_a_norma_abrogata" },
+  {
+    key: "rinvio_a_disposizione_inesistente",
+    label: CATEGORY_LABEL.rinvio_a_disposizione_inesistente,
+    meaning: CATEGORY_MEANING.rinvio_a_disposizione_inesistente,
+    v1: "rinvio_a_disposizione_inesistente",
+    v2: "rinvio_a_disposizione_inesistente",
+  },
+  { key: "rinvio_che_si_rompera_il_2027", label: CATEGORY_LABEL.rinvio_che_si_rompera_il_2027, meaning: CATEGORY_MEANING.rinvio_che_si_rompera_il_2027, v1: "rinvio_che_si_rompera_il_2027", v2: null },
+  {
+    key: "termine_scaduto_alla_pubblicazione",
+    label: CATEGORY_LABEL.termine_scaduto_alla_pubblicazione,
+    meaning: CATEGORY_MEANING.termine_scaduto_alla_pubblicazione,
+    v1: "termine_scaduto_alla_pubblicazione",
+    v2: null,
+  },
+  { key: "data_impossibile", label: CATEGORY_LABEL.data_impossibile, meaning: CATEGORY_MEANING.data_impossibile, v1: "data_impossibile", v2: null },
+  { key: "data_atto_citato_errata", label: V2_CATEGORY_LABEL.data_atto_citato_errata, meaning: V2_CATEGORY_MEANING.data_atto_citato_errata, v1: null, v2: "data_atto_citato_errata" },
+  { key: "atto_citato_inesistente", label: V2_CATEGORY_LABEL.atto_citato_inesistente, meaning: V2_CATEGORY_MEANING.atto_citato_inesistente, v1: null, v2: "atto_citato_inesistente" },
+  { key: "parola_ripetuta", label: CATEGORY_LABEL.parola_ripetuta, meaning: CATEGORY_MEANING.parola_ripetuta, v1: "parola_ripetuta", v2: "parola_ripetuta" },
+  { key: "numerazione_doppia", label: CATEGORY_LABEL.numerazione_doppia, meaning: CATEGORY_MEANING.numerazione_doppia, v1: "numerazione_doppia", v2: null },
+];
+
+export const V2_OUTCOME_LABEL: Record<V2Outcome, string> = {
+  confermato: "Errori confermati",
+  condizionato: "Salvati da una clausola",
+  non_piu_nel_vigente: "Non più nel testo in vigore",
+  dubbio: "Dubbi",
+  falso_positivo: "Falsi positivi",
+  non_verificabile: "Non verificabili",
+};
+
+export const V2_OUTCOME_MEANING: Record<V2Outcome, string> = {
+  confermato: "La frase sbagliata è ancora nel testo in vigore.",
+  condizionato: "La legge che abroga dice che i richiami alla vecchia norma valgono per la nuova.",
+  non_piu_nel_vigente: "Il comma è stato riscritto dopo la pubblicazione.",
+  dubbio: "Per esempio, la pagina della norma citata non riporta l'abrogazione.",
+  falso_positivo: "Il sistema ha segnalato un errore che la verifica non conferma.",
+  non_verificabile: "Non si è potuto controllare sulla pagina ufficiale.",
+};
+
+export type V2Conteggio = { categoria: V2Category; esito: V2Outcome; n: number };
+
+export type V2Segnalazione = {
+  id: string;
+  categoria: V2Category;
+  esito: V2Outcome;
+  atto: string;
+  articolo: string | null;
+  comma: string | null;
+  citazione: string | null;
+  link: string;
+  referenceDate: string;
+};
+
+export type DueAnalisi = {
+  dataRiferimento: string;
+  totalePubblicati: number;
+  prima: {
+    attiAnalizzati: number;
+    pubblicati: number;
+    certi: number;
+    probabili: number;
+    perBlocco: Record<Block, number>;
+    superatiSulVigente11Dicembre: number;
+  };
+  seconda: {
+    commiAnalizzati: number;
+    segnalazioni: number;
+    confermati: number;
+    giaTraIPubblicatiDellaPrima: number;
+    pagineConsultateCirca: number;
+    perEsito: Record<V2Outcome, number>;
+    falsiPositiviDaLeggeDiConversione: number;
+  };
+  rinviiStataliVigenti: {
+    rinvii: number;
+    salvatiDaClausola: number;
+    medianaAnni: number;
+    massimoAnni: number;
+    oltre10Anni: number;
+    metodo: string;
+  };
+  dati: { repository: string; licenza: string; prima: string; seconda: string };
+  newsletter: { numero: number; uscita: string; formato: string };
+};
+
+export type EsempioPrima = { analisi: "prima"; id: string; titolo: string };
+export type EsempioSeconda = {
+  analisi: "seconda";
+  id: string;
+  titolo: string;
+  dove: string;
+  cosaNonVa: string;
+  linkExtra?: { etichetta: string; url: string };
+};
+export type Esempio = EsempioPrima | EsempioSeconda;
+
+export type SecondAnalysisView = {
+  conteggi: V2Conteggio[];
+  byCategoriaEsito: Map<string, number>;
+  byEsito: Record<V2Outcome, number>;
+  byCategoriaConfermato: Record<V2Category, number>;
+  totaleSegnalazioni: number;
+};
+
+function intCount(value: unknown, path: string): number {
+  const n = num(value, path);
+  if (!Number.isInteger(n) || n < 0) throw new DvnsLawContractError(`Riepilogo: ${path} non è un conteggio`);
+  return n;
+}
+
+export function parseV2Conteggi(rows: unknown): V2Conteggio[] {
+  if (!Array.isArray(rows)) throw new DvnsLawContractError("Conteggi v2 non sono un elenco");
+  const parsed: V2Conteggio[] = rows.map((row, i) => {
+    const r = obj(row, `conteggi[${i}]`);
+    const categoria = r.categoria;
+    if (typeof categoria !== "string" || !(V2_CATEGORIES as readonly string[]).includes(categoria)) {
+      throw new DvnsLawContractError(`Conteggi v2: categoria sconosciuta ${String(categoria)}`);
+    }
+    const esito = r.esito;
+    if (typeof esito !== "string" || !(V2_OUTCOMES as readonly string[]).includes(esito)) {
+      throw new DvnsLawContractError(`Conteggi v2: esito sconosciuto ${String(esito)}`);
+    }
+    return { categoria: categoria as V2Category, esito: esito as V2Outcome, n: intCount(r.n, `conteggi[${i}].n`) };
+  });
+  const seen = new Set<string>();
+  for (const c of parsed) {
+    const key = `${c.categoria}|${c.esito}`;
+    if (seen.has(key)) throw new DvnsLawContractError(`Conteggi v2: coppia duplicata ${key}`);
+    seen.add(key);
+  }
+  return parsed;
+}
+
+export function buildSecondAnalysisView(conteggi: V2Conteggio[]): SecondAnalysisView {
+  const byCategoriaEsito = new Map<string, number>();
+  const byEsito = Object.fromEntries(V2_OUTCOMES.map((o) => [o, 0])) as Record<V2Outcome, number>;
+  const byCategoriaConfermato = Object.fromEntries(V2_CATEGORIES.map((c) => [c, 0])) as Record<V2Category, number>;
+  let totaleSegnalazioni = 0;
+  for (const c of conteggi) {
+    byCategoriaEsito.set(`${c.categoria}|${c.esito}`, c.n);
+    byEsito[c.esito] += c.n;
+    totaleSegnalazioni += c.n;
+    if (c.esito === "confermato") byCategoriaConfermato[c.categoria] += c.n;
+  }
+  return { conteggi, byCategoriaEsito, byEsito, byCategoriaConfermato, totaleSegnalazioni };
+}
+
+export function parseV2Segnalazione(value: unknown): V2Segnalazione {
+  const row = obj(value, "segnalazione");
+  const id = str(row.id, "id");
+  const categoria = row.categoria;
+  if (typeof categoria !== "string" || !(V2_CATEGORIES as readonly string[]).includes(categoria)) {
+    throw new DvnsLawContractError(`Segnalazione ${id}: categoria sconosciuta`);
+  }
+  const esito = row.esito;
+  if (typeof esito !== "string" || !(V2_OUTCOMES as readonly string[]).includes(esito)) {
+    throw new DvnsLawContractError(`Segnalazione ${id}: esito sconosciuto`);
+  }
+  const referenceDate = optionalDate(row, "data_riferimento");
+  if (!referenceDate) throw new DvnsLawContractError(`Segnalazione ${id}: data di riferimento assente`);
+  const link = optionalLink(row, "link");
+  if (!link || !link.startsWith("https://")) throw new DvnsLawContractError(`Segnalazione ${id}: link non https`);
+  return {
+    id,
+    categoria: categoria as V2Category,
+    esito: esito as V2Outcome,
+    atto: str(row.atto, "atto"),
+    articolo: optionalText(row, "articolo"),
+    comma: optionalText(row, "comma"),
+    citazione: cleanQuote(optionalText(row, "citazione")),
+    link,
+    referenceDate,
+  };
+}
+
+export function parseV2Segnalazioni(rows: unknown): V2Segnalazione[] {
+  if (!Array.isArray(rows)) throw new DvnsLawContractError("Segnalazioni v2 non sono un elenco");
+  const seen = new Set<string>();
+  return rows.map((row) => {
+    const s = parseV2Segnalazione(row);
+    if (seen.has(s.id)) throw new DvnsLawContractError(`Segnalazione ${s.id}: id duplicato`);
+    seen.add(s.id);
+    return s;
+  });
+}
+
+function blockFromSummaryKey(key: string): Block {
+  if (key === "statali_vigenti") return "statale_vigente";
+  if (key === "statali_abrogati") return "statale_abrogati";
+  if (key === "regionali") return "regionale";
+  throw new DvnsLawContractError(`Riepilogo: blocco sconosciuto ${key}`);
+}
+
+export function parseDueAnalisi(value: unknown, view: DvnsLawView, second: SecondAnalysisView): DueAnalisi {
+  const d = obj(value, "due_analisi");
+  const dataRiferimento = optionalDate(d, "data_riferimento");
+  if (!dataRiferimento) throw new DvnsLawContractError("Riepilogo: due_analisi.data_riferimento assente");
+
+  const prima = obj(d.prima, "due_analisi.prima");
+  const primaPubblicati = intCount(prima.pubblicati, "prima.pubblicati");
+  const primaCerti = intCount(prima.certi, "prima.certi");
+  const primaProbabili = intCount(prima.probabili, "prima.probabili");
+  if (primaPubblicati !== view.total) throw new DvnsLawContractError("Riepilogo: prima.pubblicati non coincide con i reperti");
+  if (primaCerti !== view.byGrade.certo || primaProbabili !== view.byGrade.probabile) {
+    throw new DvnsLawContractError("Riepilogo: prima certi/probabili non coincidono con i reperti");
+  }
+  const perBloccoRaw = obj(prima.per_blocco, "prima.per_blocco");
+  const perBlocco = zeroBlocks();
+  for (const [key, value] of Object.entries(perBloccoRaw)) {
+    perBlocco[blockFromSummaryKey(key)] = intCount(value, `prima.per_blocco.${key}`);
+  }
+  for (const b of BLOCKS) {
+    if (perBlocco[b] !== view.byBlock[b]) throw new DvnsLawContractError(`Riepilogo: prima.per_blocco.${b} non coincide`);
+  }
+
+  const seconda = obj(d.seconda, "due_analisi.seconda");
+  const segnalazioni = intCount(seconda.segnalazioni, "seconda.segnalazioni");
+  const confermati = intCount(seconda.confermati, "seconda.confermati");
+  if (segnalazioni !== second.totaleSegnalazioni) throw new DvnsLawContractError("Riepilogo: seconda.segnalazioni non coincide con i conteggi");
+  if (confermati !== second.byEsito.confermato) throw new DvnsLawContractError("Riepilogo: seconda.confermati non coincide con i conteggi");
+
+  const perEsitoRaw = obj(seconda.per_esito, "seconda.per_esito");
+  const perEsito = Object.fromEntries(V2_OUTCOMES.map((o) => [o, 0])) as Record<V2Outcome, number>;
+  for (const outcome of V2_OUTCOMES) {
+    perEsito[outcome] = intCount(perEsitoRaw[outcome], `seconda.per_esito.${outcome}`);
+    if (perEsito[outcome] !== second.byEsito[outcome]) {
+      throw new DvnsLawContractError(`Riepilogo: seconda.per_esito.${outcome} non coincide con i conteggi`);
+    }
+  }
+
+  const totalePubblicati = intCount(d.totale_pubblicati, "totale_pubblicati");
+  if (totalePubblicati !== primaPubblicati + confermati) {
+    throw new DvnsLawContractError("Riepilogo: totale_pubblicati non coincide con le due analisi");
+  }
+
+  const rinvii = obj(d.rinvii_statali_vigenti, "rinvii_statali_vigenti");
+  const dati = obj(d.dati, "dati");
+  const newsletter = obj(d.newsletter, "newsletter");
+  const uscita = optionalDate(newsletter, "uscita");
+  if (!uscita) throw new DvnsLawContractError("Riepilogo: newsletter.uscita assente");
+
+  return {
+    dataRiferimento,
+    totalePubblicati,
+    prima: {
+      attiAnalizzati: intCount(prima.atti_analizzati, "prima.atti_analizzati"),
+      pubblicati: primaPubblicati,
+      certi: primaCerti,
+      probabili: primaProbabili,
+      perBlocco,
+      superatiSulVigente11Dicembre: intCount(prima.superati_sul_vigente_11_dicembre, "prima.superati_sul_vigente_11_dicembre"),
+    },
+    seconda: {
+      commiAnalizzati: intCount(seconda.commi_analizzati, "seconda.commi_analizzati"),
+      segnalazioni,
+      confermati,
+      giaTraIPubblicatiDellaPrima: intCount(seconda.gia_tra_i_pubblicati_della_prima, "seconda.gia_tra_i_pubblicati_della_prima"),
+      pagineConsultateCirca: intCount(seconda.pagine_consultate_circa, "seconda.pagine_consultate_circa"),
+      perEsito,
+      falsiPositiviDaLeggeDiConversione: intCount(seconda.falsi_positivi_da_legge_di_conversione, "seconda.falsi_positivi_da_legge_di_conversione"),
+    },
+    rinviiStataliVigenti: {
+      rinvii: intCount(rinvii.rinvii, "rinvii.rinvii"),
+      salvatiDaClausola: intCount(rinvii.salvati_da_clausola, "rinvii.salvati_da_clausola"),
+      medianaAnni: num(rinvii.mediana_anni, "rinvii.mediana_anni"),
+      massimoAnni: num(rinvii.massimo_anni, "rinvii.massimo_anni"),
+      oltre10Anni: intCount(rinvii.oltre_10_anni, "rinvii.oltre_10_anni"),
+      metodo: str(rinvii.metodo, "rinvii.metodo"),
+    },
+    dati: {
+      repository: str(dati.repository, "dati.repository"),
+      licenza: str(dati.licenza, "dati.licenza"),
+      prima: str(dati.prima, "dati.prima"),
+      seconda: str(dati.seconda, "dati.seconda"),
+    },
+    newsletter: { numero: intCount(newsletter.numero, "newsletter.numero"), uscita, formato: str(newsletter.formato, "newsletter.formato") },
+  };
+}
+
+function httpsLink(value: unknown, path: string): string {
+  const url = str(value, path);
+  if (!url.startsWith("https://")) throw new DvnsLawContractError(`Riepilogo: ${path} non è https`);
+  return url;
+}
+
+export function parseEsempi(value: unknown, findings: Finding[], v2Rows: V2Segnalazione[]): Esempio[] {
+  if (!Array.isArray(value)) throw new DvnsLawContractError("Riepilogo: esempi non è un elenco");
+  const byId = new Map(findings.map((f) => [f.id, f]));
+  const v2ById = new Map(v2Rows.map((r) => [r.id, r]));
+  return value.map((entry, i) => {
+    const r = obj(entry, `esempi[${i}]`);
+    const analisi = r.analisi;
+    const id = str(r.id, `esempi[${i}].id`);
+    const titolo = str(r.titolo, `esempi[${i}].titolo`);
+    if (analisi === "prima") {
+      if (!byId.has(id)) throw new DvnsLawContractError(`Riepilogo: esempio prima ${id} assente dai reperti`);
+      return { analisi: "prima", id, titolo };
+    }
+    if (analisi === "seconda") {
+      const row = v2ById.get(id);
+      if (!row || row.esito !== "confermato") throw new DvnsLawContractError(`Riepilogo: esempio seconda ${id} non confermato o assente`);
+      const dove = str(r.dove, `esempi[${i}].dove`);
+      const cosaNonVa = str(r.cosa_non_va, `esempi[${i}].cosa_non_va`);
+      const extra = r.link_extra;
+      let linkExtra: EsempioSeconda["linkExtra"];
+      if (extra !== undefined && extra !== null) {
+        const link = obj(extra, `esempi[${i}].link_extra`);
+        linkExtra = { etichetta: str(link.etichetta, "link_extra.etichetta"), url: httpsLink(link.url, "link_extra.url") };
+      }
+      return { analisi: "seconda", id, titolo, dove, cosaNonVa, linkExtra };
+    }
+    throw new DvnsLawContractError(`Riepilogo: esempi[${i}].analisi sconosciuta`);
+  });
+}
+
+export type PublishedTypeRow = {
+  key: string;
+  label: string;
+  meaning: string;
+  v1ByBlock: Record<Block, number>;
+  v2Confirmed: number;
+  total: number;
+};
+
+export function buildPublishedTypeRows(view: DvnsLawView, second: SecondAnalysisView): PublishedTypeRow[] {
+  return PUBLISHED_TYPE_ROWS.map((row) => {
+    const v1ByBlock = zeroBlocks();
+    let v1Total = 0;
+    if (row.v1) {
+      const cat = view.byCategory.find((c) => c.category === row.v1);
+      if (cat) {
+        for (const b of BLOCKS) v1ByBlock[b] = cat.byBlock[b];
+        v1Total = cat.total;
+      }
+    }
+    const v2Confirmed = row.v2 ? second.byCategoriaConfermato[row.v2] : 0;
+    return { key: row.key, label: row.label, meaning: row.meaning, v1ByBlock, v2Confirmed, total: v1Total + v2Confirmed };
+  });
+}
+
+export type PublishedGroupRow = { key: string; label: string; hint: string; total: number };
+
+export function buildPublishedGroups(view: DvnsLawView, second: SecondAnalysisView): PublishedGroupRow[] {
+  const groups: { key: string; label: string; hint: string; v1Cats: Category[]; v2Cats: V2Category[] }[] = [
+    {
+      key: "rinvii",
+      label: "Rinvii",
+      hint: "il testo rimanda a qualcosa che non c'è più, o che non c'è mai stato",
+      v1Cats: ["rinvio_a_norma_abrogata", "rinvio_a_disposizione_inesistente", "rinvio_che_si_rompera_il_2027"],
+      v2Cats: ["rinvio_a_norma_abrogata", "rinvio_a_disposizione_inesistente"],
+    },
+    {
+      key: "date",
+      label: "Date",
+      hint: "una data sbagliata, impossibile o già passata",
+      v1Cats: ["data_impossibile", "termine_scaduto_alla_pubblicazione"],
+      v2Cats: ["data_atto_citato_errata"],
+    },
+    { key: "atti", label: "Atti citati", hint: "la legge citata non esiste con quel numero", v1Cats: [], v2Cats: ["atto_citato_inesistente"] },
+    { key: "testo", label: "Testo", hint: "un refuso", v1Cats: ["parola_ripetuta"], v2Cats: ["parola_ripetuta"] },
+    { key: "numerazione", label: "Numerazione", hint: "lo stesso numero usato due volte", v1Cats: ["numerazione_doppia"], v2Cats: [] },
+  ];
+  return groups.map((g) => {
+    let total = 0;
+    for (const c of g.v1Cats) total += view.byCategory.find((x) => x.category === c)?.total ?? 0;
+    for (const c of g.v2Cats) total += second.byCategoriaConfermato[c];
+    return { key: g.key, label: g.label, hint: g.hint, total };
+  });
+}
+
+export function v2OutcomeTable(second: SecondAnalysisView): { categoria: V2Category; label: string; byEsito: Record<V2Outcome, number>; total: number }[] {
+  return V2_CATEGORIES.map((categoria) => {
+    const byEsito = Object.fromEntries(V2_OUTCOMES.map((o) => [o, second.byCategoriaEsito.get(`${categoria}|${o}`) ?? 0])) as Record<V2Outcome, number>;
+    const total = V2_OUTCOMES.reduce((sum, o) => sum + byEsito[o], 0);
+    return { categoria, label: V2_CATEGORY_LABEL[categoria], byEsito, total };
+  }).filter((row) => row.total > 0);
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Report v2: le norme più richiamate e le misure del loro testo.      */
+/* ------------------------------------------------------------------ */
+
+/** Un articolo entra nella grande catena quando i suoi rinvii portano ad almeno tante norme. */
+export const CATENA_SOGLIA = 1000;
+/** Righe lette per ciascuna tabella: la pagina ne mostra al massimo tante. */
+export const RICHIAMI_ARTICOLI_MAX = 100;
+export const RICHIAMI_ATTI_MAX = 20;
+
+export type ArticoloRichiamato = {
+  id: string;
+  posizione: number;
+  articolo: string;
+  atto: string;
+  nomeAtto: string;
+  inAllegato: boolean;
+  link: string | null;
+  leggiCitanti: number;
+  attiCitanti: number;
+  regionaliCitanti: number;
+  commi: number | null;
+  commaPiuCitato: string | null;
+  parole: number | null;
+  gulpease: number | null;
+  fraseMedia: number | null;
+  fraseMax: number | null;
+  rinviiNelTesto: number | null;
+  clausoleDeroga: number | null;
+  /** null quando la catena non è calcolata (articoli in allegato o senza testo). */
+  nellaCatena: boolean | null;
+};
+
+export type AttoRichiamato = {
+  codice: string;
+  posizione: number;
+  atto: string;
+  nomeAtto: string;
+  link: string | null;
+  leggiCitanti: number;
+  attiCitanti: number;
+  articoliCitati: number;
+  parole: number | null;
+  gulpease: number | null;
+  fraseMedia: number | null;
+  clausoleDeroga: number | null;
+};
+
+export type NormeRichiamate = {
+  dataRiferimento: string;
+  totali: {
+    attiStataliVigenti: number;
+    attiCitanti: number;
+    rinviiContati: number;
+    articoliCitati: number;
+    articoliInClassifica: number;
+    articoliDaAlmenoDieciLeggi: number;
+    /** Rinvii segnati letti nei testi, note comprese; null se il riepilogo non li riporta. */
+    rinviiLetti: number | null;
+    /** Rinvii contati verso un altro atto in vigore, anche quando non indicano un articolo. */
+    rinviiContatiAdAtto: number | null;
+  };
+  mediane: { gulpease: number; fraseMedia: number } | null;
+  articoli: ArticoloRichiamato[];
+  atti: AttoRichiamato[];
+  metodo: string[];
+  limiti: string[];
+  /** null finché il riepilogo non contiene i dati dei grafici. */
+  concentrazione: ConcentrazioneRinvii | null;
+  leggibilita: Leggibilita | null;
+  citazioniLeggibilita: CitazioniLeggibilita | null;
+};
+
+/** Gruppi di articoli e quota di rinvii che ricevono, più la curva di concentrazione. */
+export type ConcentrazioneRinvii = {
+  articoliCitati: number;
+  rinviiContati: number;
+  gruppi: { gruppo: string; articoli: number; rinvii: number }[];
+  /** Articoli ordinati da quello che riceve più rinvii: quota di articoli e quota cumulata di rinvii. */
+  curva: { percentoArticoli: number; articoli: number; rinvii: number; percentoRinvii: number }[];
+  citatiDaUnaSolaLegge: number | null;
+};
+
+export type MisureTesto = {
+  articoli: number;
+  conTesto: number | null;
+  gulpeaseMediana: number;
+  fraseMediaMediana: number;
+};
+
+export type Leggibilita = {
+  classifica: MisureTesto;
+  tuttiArticoliCitati: MisureTesto;
+  articoliInVigoreCorpo: MisureTesto | null;
+};
+
+export type Correlazione = { n: number; rho: number; p: number };
+
+export type ClasseCitazioni = {
+  da: number;
+  a: number | null;
+  articoli: number;
+  gulpeaseQ1: number;
+  gulpeaseMediana: number;
+  gulpeaseQ3: number;
+  fraseMediaMediana: number | null;
+};
+
+export type CitazioniLeggibilita = {
+  gulpease: Correlazione;
+  fraseMedia: Correlazione | null;
+  classi: ClasseCitazioni[];
+};
+
+function richiamiFail(message: string): never {
+  throw new DvnsLawContractError(`Norme richiamate: ${message}`);
+}
+
+/** I numeri decimali arrivano dal database come testo: accettiamo entrambe le forme. */
+function decimal(value: unknown, path: string): number | null {
+  if (value === null || value === undefined) return null;
+  const n = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  if (typeof n !== "number" || !Number.isFinite(n)) richiamiFail(`${path} non è un numero`);
+  return n;
+}
+
+function count(value: unknown, path: string): number {
+  const n = decimal(value, path);
+  if (n === null || !Number.isInteger(n) || n < 0) richiamiFail(`${path} non è un conteggio`);
+  return n;
+}
+
+function optionalCount(value: unknown, path: string): number | null {
+  return value === null || value === undefined ? null : count(value, path);
+}
+
+function text(value: unknown, path: string): string {
+  if (typeof value !== "string" || value.trim() === "") richiamiFail(`${path} non è testo`);
+  return value.trim();
+}
+
+function normattivaLink(value: unknown, path: string): string | null {
+  if (value === null || value === undefined) return null;
+  const link = text(value, path);
+  if (!link.startsWith("https://www.normattiva.it/")) richiamiFail(`${path} non porta a Normattiva`);
+  return link;
+}
+
+const CODICI: [RegExp, string][] = [
+  [/codice di procedura civile/iu, "Codice di procedura civile"],
+  [/codice di procedura penale/iu, "Codice di procedura penale"],
+  [/codice civile/iu, "Codice civile"],
+  [/codice penale/iu, "Codice penale"],
+];
+
+/** Il nome con cui un lettore riconosce l'atto: per i codici il nome del codice, per gli altri tipo, data e numero. */
+export function nomeAtto(atto: string, titolo: string | null): string {
+  for (const [re, nome] of CODICI) if (titolo && re.test(titolo) && titolo.length < 90) return nome;
+  return atto;
+}
+
+function articoloLabel(articolo: string): string {
+  return `Art. ${articolo}`;
+}
+
+export function parseArticoloRichiamato(value: unknown, i: number): ArticoloRichiamato {
+  const r = record(value);
+  if (!r) richiamiFail(`articolo ${i} assente`);
+  const p = `articoli[${i}]`;
+  const atto = text(r.atto, `${p}.atto`);
+  const titolo = typeof r.atto_titolo === "string" ? r.atto_titolo : null;
+  const testo = r.testo_disponibile === true;
+  const inAllegato = r.in_allegato === true;
+  const raggiungibili = optionalCount(r.articoli_raggiungibili, `${p}.articoli_raggiungibili`);
+  const commi = optionalCount(r.commi, `${p}.commi`);
+  const comma = typeof r.comma_piu_citato === "string" && r.comma_piu_citato.trim() !== "" ? r.comma_piu_citato.trim() : null;
+  return {
+    id: text(r.id, `${p}.id`),
+    posizione: count(r.posizione, `${p}.posizione`),
+    articolo: articoloLabel(text(r.articolo, `${p}.articolo`)),
+    atto,
+    nomeAtto: nomeAtto(atto, titolo),
+    inAllegato,
+    link: normattivaLink(r.link, `${p}.link`),
+    leggiCitanti: count(r.atti_legislativi_citanti, `${p}.atti_legislativi_citanti`),
+    attiCitanti: count(r.atti_citanti, `${p}.atti_citanti`),
+    regionaliCitanti: count(r.atti_regionali_citanti ?? 0, `${p}.atti_regionali_citanti`),
+    commi,
+    commaPiuCitato: comma,
+    parole: testo ? optionalCount(r.parole, `${p}.parole`) : null,
+    gulpease: testo ? decimal(r.gulpease, `${p}.gulpease`) : null,
+    fraseMedia: testo ? decimal(r.frase_media, `${p}.frase_media`) : null,
+    fraseMax: testo ? optionalCount(r.frase_max, `${p}.frase_max`) : null,
+    rinviiNelTesto: testo && !inAllegato ? optionalCount(r.rinvii_nel_testo, `${p}.rinvii_nel_testo`) : null,
+    clausoleDeroga: testo ? optionalCount(r.clausole_deroga, `${p}.clausole_deroga`) : null,
+    nellaCatena: raggiungibili === null || inAllegato ? null : raggiungibili >= CATENA_SOGLIA,
+  };
+}
+
+export function parseAttoRichiamato(value: unknown, i: number): AttoRichiamato {
+  const r = record(value);
+  if (!r) richiamiFail(`atto ${i} assente`);
+  const p = `atti[${i}]`;
+  const atto = text(r.atto, `${p}.atto`);
+  const titolo = typeof r.atto_titolo === "string" ? r.atto_titolo : null;
+  const testo = r.testo_disponibile === true;
+  return {
+    codice: text(r.atto_codice, `${p}.atto_codice`),
+    posizione: count(r.posizione, `${p}.posizione`),
+    atto,
+    nomeAtto: nomeAtto(atto, titolo),
+    link: normattivaLink(r.link, `${p}.link`),
+    leggiCitanti: count(r.atti_legislativi_citanti, `${p}.atti_legislativi_citanti`),
+    attiCitanti: count(r.atti_citanti, `${p}.atti_citanti`),
+    articoliCitati: count(r.articoli_citati, `${p}.articoli_citati`),
+    parole: testo ? optionalCount(r.parole, `${p}.parole`) : null,
+    gulpease: testo ? decimal(r.gulpease, `${p}.gulpease`) : null,
+    fraseMedia: testo ? decimal(r.frase_media, `${p}.frase_media`) : null,
+    clausoleDeroga: testo ? optionalCount(r.clausole_deroga, `${p}.clausole_deroga`) : null,
+  };
+}
+
+function lines(value: unknown, path: string): string[] {
+  if (!Array.isArray(value) || value.length === 0) richiamiFail(`${path} non è un elenco`);
+  return value.map((v, i) => text(v, `${path}[${i}]`));
+}
+
+function ordered<T extends { posizione: number }>(rows: T[], what: string): T[] {
+  const sorted = [...rows].sort((a, b) => a.posizione - b.posizione);
+  sorted.forEach((row, i) => {
+    if (row.posizione !== i + 1) richiamiFail(`${what}: posizione ${row.posizione} fuori ordine`);
+  });
+  return sorted;
+}
+
+/**
+ * I dati dei grafici sono facoltativi: se mancano o non tornano, la sezione resta
+ * senza quel grafico invece di sparire.
+ */
+function parseConcentrazione(value: unknown): ConcentrazioneRinvii | null {
+  try {
+    const c = record(value);
+    if (!c || !Array.isArray(c.gruppi) || c.gruppi.length === 0) return null;
+    const articoliCitati = count(c.articoli_citati, "concentrazione.articoli_citati");
+    const rinviiContati = count(c.rinvii_contati_ad_articolo, "concentrazione.rinvii_contati_ad_articolo");
+    const gruppi = c.gruppi.map((g, i) => {
+      const r = record(g);
+      if (!r) richiamiFail(`concentrazione.gruppi[${i}] assente`);
+      const articoli = count(r.articoli, `concentrazione.gruppi[${i}].articoli`);
+      const rinvii = count(r.rinvii, `concentrazione.gruppi[${i}].rinvii`);
+      if (articoli > articoliCitati || rinvii > rinviiContati) richiamiFail(`concentrazione.gruppi[${i}] oltre il totale`);
+      return { gruppo: text(r.gruppo, `concentrazione.gruppi[${i}].gruppo`), articoli, rinvii };
+    });
+    const curva = (Array.isArray(c.curva) ? c.curva : []).map((v, i) => {
+      const r = record(v);
+      const path = "concentrazione.curva[" + i + "]";
+      if (!r) richiamiFail(path + " assente");
+      const percentoArticoli = numero(r.percento_articoli, path + ".percento_articoli");
+      const percentoRinvii = numero(r.percento_rinvii, path + ".percento_rinvii");
+      if (percentoArticoli < 0 || percentoArticoli > 100 || percentoRinvii < 0 || percentoRinvii > 100) richiamiFail("curva fuori scala");
+      return { percentoArticoli, articoli: count(r.articoli, path + ".articoli"), rinvii: count(r.rinvii, path + ".rinvii"), percentoRinvii };
+    });
+    const una = record(c.citati_da_una_sola_legge);
+    return {
+      articoliCitati,
+      rinviiContati,
+      gruppi,
+      curva: curva.length >= 3 ? curva : [],
+      citatiDaUnaSolaLegge: una ? count(una.articoli, "concentrazione.citati_da_una_sola_legge") : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function numero(value: unknown, path: string): number {
+  const n = decimal(value, path);
+  if (n === null) richiamiFail(path + " assente");
+  return n;
+}
+
+function parseMisureTesto(value: unknown, path: string): MisureTesto {
+  const r = record(value);
+  if (!r) richiamiFail(path + " assente");
+  return {
+    articoli: count(r.articoli, path + ".articoli"),
+    conTesto: optionalCount(r.con_testo, path + ".con_testo"),
+    gulpeaseMediana: numero(r.gulpease_mediana, path + ".gulpease_mediana"),
+    fraseMediaMediana: numero(r.frase_media_mediana, path + ".frase_media_mediana"),
+  };
+}
+
+function parseLeggibilita(value: unknown): Leggibilita | null {
+  try {
+    const l = record(value);
+    if (!l) return null;
+    const vigore = record(l.articoli_in_vigore_corpo);
+    return {
+      classifica: parseMisureTesto(l.classifica, "leggibilita.classifica"),
+      tuttiArticoliCitati: parseMisureTesto(l.tutti_articoli_citati, "leggibilita.tutti_articoli_citati"),
+      articoliInVigoreCorpo: vigore ? parseMisureTesto(vigore, "leggibilita.articoli_in_vigore_corpo") : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function parseCorrelazione(value: unknown, path: string): Correlazione {
+  const r = record(value);
+  if (!r) richiamiFail(path + " assente");
+  const rho = numero(r.rho, path + ".rho");
+  const p = numero(r.p, path + ".p");
+  if (Math.abs(rho) > 1 || p < 0 || p > 1) richiamiFail(path + " fuori intervallo");
+  return { n: count(r.n, path + ".n"), rho, p };
+}
+
+function parseCitazioniLeggibilita(value: unknown): CitazioniLeggibilita | null {
+  try {
+    const c = record(value);
+    if (!c || !Array.isArray(c.classi_leggi_citanti) || c.classi_leggi_citanti.length < 2) return null;
+    const classi = c.classi_leggi_citanti.map((v, i) => {
+      const r = record(v);
+      const path = "classi[" + i + "]";
+      if (!r) richiamiFail(path + " assente");
+      const q1 = numero(r.gulpease_q1, path + ".gulpease_q1");
+      const mediana = numero(r.gulpease_mediana, path + ".gulpease_mediana");
+      const q3 = numero(r.gulpease_q3, path + ".gulpease_q3");
+      if (!(q1 <= mediana && mediana <= q3)) richiamiFail(path + ": quartili fuori ordine");
+      return {
+        da: count(r.da, path + ".da"),
+        a: optionalCount(r.a, path + ".a"),
+        articoli: count(r.articoli, path + ".articoli"),
+        gulpeaseQ1: q1,
+        gulpeaseMediana: mediana,
+        gulpeaseQ3: q3,
+        fraseMediaMediana: decimal(r.frase_media_mediana, path + ".frase_media_mediana"),
+      };
+    });
+    return {
+      gulpease: parseCorrelazione(c.gulpease, "correlazione.gulpease"),
+      fraseMedia: c.frase_media ? parseCorrelazione(c.frase_media, "correlazione.frase_media") : null,
+      classi,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Legge le tre viste del report v2. Restituisce null quando non ci sono dati,
+ * così la pagina salta la sezione invece di mostrare numeri a metà.
+ */
+export function parseNormeRichiamate(articoliRows: unknown, attiRows: unknown, riepilogoRows: unknown): NormeRichiamate | null {
+  if (!Array.isArray(articoliRows) || !Array.isArray(attiRows) || !Array.isArray(riepilogoRows)) richiamiFail("dati non in elenco");
+  if (articoliRows.length === 0 || attiRows.length === 0 || riepilogoRows.length === 0) return null;
+  const riepilogo = new Map<string, unknown>();
+  let dataRiferimento: string | null = null;
+  for (const [i, row] of riepilogoRows.entries()) {
+    const r = record(row);
+    if (!r) richiamiFail(`riepilogo ${i} assente`);
+    riepilogo.set(text(r.chiave, `riepilogo[${i}].chiave`), r.valore);
+    const day = isoDay(r.data_riferimento);
+    if (typeof day === "string" && ISO_DATE.test(day)) dataRiferimento ??= day;
+  }
+  if (!dataRiferimento) richiamiFail("data di riferimento assente");
+  const t = record(riepilogo.get("totali"));
+  if (!t) richiamiFail("totali assenti");
+  const soglie = record(record(riepilogo.get("soglie"))?.articoli_citati_da_almeno_n_leggi);
+  const dist = record(riepilogo.get("distribuzioni_classifica"));
+  const g = record(dist?.gulpease);
+  const f = record(dist?.frase_media);
+  const articoli = ordered(articoliRows.slice(0, RICHIAMI_ARTICOLI_MAX).map(parseArticoloRichiamato), "articoli");
+  const atti = ordered(attiRows.slice(0, RICHIAMI_ATTI_MAX).map(parseAttoRichiamato), "atti");
+  return {
+    dataRiferimento,
+    totali: {
+      attiStataliVigenti: count(t.atti_statali_vigenti, "totali.atti_statali_vigenti"),
+      attiCitanti: count(t.atti_citanti, "totali.atti_citanti"),
+      rinviiContati: count(t.rinvii_contati_ad_articolo, "totali.rinvii_contati_ad_articolo"),
+      articoliCitati: count(t.articoli_citati, "totali.articoli_citati"),
+      articoliInClassifica: count(t.articoli_in_classifica, "totali.articoli_in_classifica"),
+      articoliDaAlmenoDieciLeggi: count(soglie?.["10"], "soglie.10"),
+      rinviiLetti: optionalCount(t.rinvii_letti, "totali.rinvii_letti"),
+      rinviiContatiAdAtto: optionalCount(t.rinvii_contati_ad_atto, "totali.rinvii_contati_ad_atto"),
+    },
+    mediane:
+      g && f ? { gulpease: decimal(g.mediana, "gulpease.mediana") ?? 0, fraseMedia: decimal(f.mediana, "frase_media.mediana") ?? 0 } : null,
+    articoli,
+    atti,
+    metodo: lines(riepilogo.get("metodo"), "metodo"),
+    limiti: lines(riepilogo.get("limiti"), "limiti"),
+    concentrazione: parseConcentrazione(riepilogo.get("concentrazione_rinvii")),
+    leggibilita: parseLeggibilita(riepilogo.get("leggibilita")),
+    citazioniLeggibilita: parseCitazioniLeggibilita(riepilogo.get("citazioni_e_leggibilita")),
+  };
+}

@@ -1,0 +1,47 @@
+{
+  "version": "superbollo-simulatori-2026-12-14",
+  "observedAt": "2026-12-14",
+  "issue": "https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/1031",
+  "inputs": {
+    "fonti.csv": {
+      "path": "data/simulatori/superbollo/fonti.csv",
+      "sha256": "a0d7d8a90e4d1407f30d36b341321938ff163215dee1b69a69c31f03f1e0577e"
+    },
+    "sources.txt": {
+      "path": "data/simulatori/superbollo/dati/sources.txt",
+      "sha256": "4637ad9e634390a8c9c628e9383f7d468193dd1900d6a5ba5dc1cd48b92bf818"
+    },
+    "aci_autovetture_per_kw.csv": {
+      "path": "data/simulatori/superbollo/dati/aci_autovetture_per_kw.csv",
+      "sha256": "3801390b9d3e9ae8db99d5ff6542471fd4df9730e68834d5f145c9b001c65827"
+    },
+    "aci_radiazioni_esportazione_autovetture.csv": {
+      "path": "data/simulatori/superbollo/dati/aci_radiazioni_esportazione_autovetture.csv",
+      "sha256": "a2478225865bc0a694e9267028dfca6f8576d949bf9af595d171e84dd6143df8"
+    },
+    "superbollo_capitoli_rendiconto_2012_2025.csv": {
+      "path": "data/simulatori/superbollo/dati/superbollo_capitoli_rendiconto_2012_2025.csv",
+      "sha256": "1db62ab0e2ab9fd2cd812df9f8408ae239a69fa0222233ea5119aaca8b629d0d"
+    },
+    "superbollo_gettito.csv": {
+      "path": "data/simulatori/superbollo/dati/superbollo_gettito.csv",
+      "sha256": "b1f50825c0f26c94521e6a6cd403f33d6ba22d5f91d4411931fc9a36ece73fb1"
+    },
+    "superbollo_previsioni_rendiconto.csv": {
+      "path": "data/simulatori/superbollo/dati/superbollo_previsioni_rendiconto.csv",
+      "sha256": "4a1d3ce31146d977ffa5e10bbbd14fc23e5141e5ca5a594ea3ed2bfa36c33bb0"
+    },
+    "superbollo_rendiconto_serie.csv": {
+      "path": "data/simulatori/superbollo/dati/superbollo_rendiconto_serie.csv",
+      "sha256": "d304dc42248b68379ef28c5418bf5ffa36c819e4389de5827359394ef13ed0bf"
+    },
+    "superbollo_ruoli_cap1221_art02.csv": {
+      "path": "data/simulatori/superbollo/dati/superbollo_ruoli_cap1221_art02.csv",
+      "sha256": "4910596a29692b8ec578a9f139f127365b22d6524751330e55910d5c38d15893"
+    },
+    "unrae_segmenti_immatricolazioni_prezzi.csv": {
+      "path": "data/simulatori/superbollo/dati/unrae_segmenti_immatricolazioni_prezzi.csv",
+      "sha256": "81911b8ee07bef29f444c9f3ff56bbbb79c23da894b67f0de44abe87244b9052"
+    }
+  }
+}

@@ -1,12 +1,15 @@
 import "server-only";
 
-import snapshotJson from "@/data/generated/politici-eurodeputati-it.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import {
   parsePoliticiEurodeputatiItSnapshot,
   type PoliticiEurodeputatiItSnapshot,
 } from "@/lib/data/politici-eurodeputati-it-contract";
 
-const snapshot = parsePoliticiEurodeputatiItSnapshot(snapshotJson);
+const snapshot = parsePoliticiEurodeputatiItSnapshot(
+  readJsonSnapshot(join(process.cwd(), "src/data/generated/politici-eurodeputati-it.json"), 2 * 1024 * 1024),
+);
 
 export function getPoliticiEurodeputatiItSnapshot(): PoliticiEurodeputatiItSnapshot {
   return snapshot;

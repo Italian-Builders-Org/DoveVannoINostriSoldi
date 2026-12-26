@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import { ShareFactButton } from "@/components/share-fact/ShareFactButton";
@@ -9,7 +9,8 @@ const title = "Programmi elettorali 2027";
 const description =
   "In arrivo: confronti oggettivi tra promesse di campagna e numeri ufficiali. I programmi entreranno nel catalogo; l’AI aiuterà a strutturarli, i dati pubblici a verificarli.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/programmi",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}/programmi` },
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
     title: `${title} · DoveVannoINostriSoldi`,
     description,
   },
-};
+});
 
 export default function ProgrammiElettoraliPage() {
   return (
@@ -49,7 +50,6 @@ export default function ProgrammiElettoraliPage() {
             title="Programmi elettorali 2027"
             value="In arrivo"
             detail="Promesse di campagna confrontate con i numeri ufficiali"
-            source="DoveVannoINostriSoldi · sezione in preparazione"
             path="/programmi"
           />
           <Link href="/governi" className="btn">

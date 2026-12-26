@@ -129,7 +129,7 @@ serve a renderlo visibile invece che implicito.
 ### 6. Rettifiche
 
 Le segnalazioni arrivano dal canale privato indicato in `/privacy`
-(`info@mantoventure.com`), non dalle issue pubbliche: una richiesta di rettifica su
+(`gagliardidomenico46@gmail.com`), non dalle issue pubbliche: una richiesta di rettifica su
 un dato giudiziario non va aperta in chiaro su GitHub. Una rettifica documentata va
 applicata e versionata: dal momento della segnalazione, continuare
 a pubblicare un dato superato non e piu un errore scusabile. Il campo `correction`

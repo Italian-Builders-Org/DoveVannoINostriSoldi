@@ -1,15 +1,18 @@
-import type { Metadata } from "next";
+import { CatalogFilters } from "@/components/catalog-filters";
+import catalog from "@/components/catalog-search.module.css";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { integer, longDate, compactEuro } from "@/lib/format";
 import { IntegratedQueryError } from "@/lib/integrated-public-view";
 import { getTedOpenNoticePage, TED_OPEN_ACQUISITION_DATE, TED_OPEN_FORM_LABELS, TED_OPEN_NATURES } from "@/lib/ted-open-notices";
 import styles from "./bandi-aperti.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/appalti/bandi-aperti",
   title: "Bandi aperti · appalti pubblici",
   description:
     "Avvisi TED con scadenza futura e committente in Italia: lavori, servizi e forniture, con link alla fonte ufficiale e limiti espliciti.",
-};
+});
 
 type Search = Record<string, string | string[] | undefined>;
 
@@ -50,11 +53,10 @@ export default async function BandiApertiPage({ searchParams }: { searchParams: 
 
   const filteredTotal = result.matchedRows ?? result.notices.length;
 
+  const activeFilters = [tipo, includeExpired].filter(Boolean).length;
+
   return (
     <main className={`shell page ${styles.page}`}>
-      <nav aria-label="Percorso">
-        <Link href="/appalti">Appalti pubblici</Link> / Bandi aperti
-      </nav>
       <div className="page-intro">
         <p className="eyebrow">Avvisi ancora in presentazione · fonte TED</p>
         <h1>Bandi aperti con committente in Italia</h1>
@@ -63,6 +65,38 @@ export default async function BandiApertiPage({ searchParams }: { searchParams: 
           Non sono aggiudicazioni ANAC né ordini MePA già conclusi.
         </p>
       </div>
+      <form key={JSON.stringify(search)} action="/appalti/bandi-aperti" method="get" role="search" aria-label="Cerca nei bandi aperti" className={`catalog-search ${catalog.form}`}>
+        <label htmlFor="bandi-query">
+          Oggetto, committente, CPV o numero avviso
+          <input
+            className="input"
+            id="bandi-query"
+            name="q"
+            type="search"
+            maxLength={200}
+            defaultValue={result.query ?? ""}
+            placeholder="Es. manutenzione oppure 674254-2026"
+          />
+        </label>
+        <CatalogFilters count={activeFilters}>
+          <div>
+            <label htmlFor="bandi-tipo">Natura</label>
+            <select className="input" id="bandi-tipo" name="tipo" defaultValue={tipo?.toLowerCase() ?? ""}>
+              <option value="">Tutte</option>
+              {TED_OPEN_NATURES.map((nature) => (
+                <option key={nature} value={nature.toLowerCase()}>{nature}</option>
+              ))}
+            </select>
+          </div>
+          <label className="checkbox">
+            <input type="checkbox" name="scaduti" value="1" defaultChecked={includeExpired} />
+            Mostra anche scadenze già passate
+          </label>
+        </CatalogFilters>
+        {(result.query || tipo || includeExpired) ? <Link href="/appalti/bandi-aperti">Azzera filtri</Link> : null}
+        <button className="btn btn-primary" id="bandi-applica-filtri" type="submit">Cerca</button>
+      </form>
+      {queryError ? <p role="alert" className="notice">{queryError}</p> : null}
       <div className={`stat-strip ${styles.stats}`} aria-label="Perimetro snapshot TED aperti">
         <div>
           <span className="stat-label">Avvisi nello snapshot</span>
@@ -78,54 +112,21 @@ export default async function BandiApertiPage({ searchParams }: { searchParams: 
           </span>
         </div>
       </div>
-      <aside className="notice" aria-labelledby="bandi-aperti-scope">
-        <h2 id="bandi-aperti-scope">Che cosa stai leggendo</h2>
-        <p>
-          Entra solo un avviso con <strong>scadenza presentazione offerte</strong> pubblicata da TED e non precedente al{" "}
-          {longDate(TED_OPEN_ACQUISITION_DATE)}. Senza scadenza non compare qui. La scadenza mostrata è la più tardiva tra i lotti dell&apos;avviso.
-        </p>
-        <p>
-          Copre soprattutto procedure sopra soglia europea. Gli appalti sotto soglia e le iniziative MePA/Consip hanno percorso dedicato:{" "}
-          <Link href="/appalti/mepa">vetrina MePA e programma Consip</Link>. Non sommare i numeri con ANAC o con gli ordini storici Consip.
-        </p>
+      <aside className={`notice ${catalog.note}`} aria-labelledby="bandi-aperti-scope">
+        <details>
+          <summary id="bandi-aperti-scope">Che cosa stai leggendo</summary>
+          <p>
+            Entra solo un avviso con <strong>scadenza presentazione offerte</strong> pubblicata da TED e non precedente al{" "}
+            {longDate(TED_OPEN_ACQUISITION_DATE)}. Senza scadenza non compare qui. La scadenza mostrata è la più tardiva tra i lotti dell&apos;avviso.
+          </p>
+          <p>
+            Copre soprattutto procedure sopra soglia europea. Gli appalti sotto soglia e le iniziative MePA/Consip hanno percorso dedicato:{" "}
+            <Link href="/appalti/mepa">vetrina MePA e programma Consip</Link>. Non sommare i numeri con ANAC o con gli ordini storici Consip.
+          </p>
+        </details>
       </aside>
       <section aria-labelledby="bandi-aperti-filters">
-        <h2 id="bandi-aperti-filters">Filtra</h2>
-        <form action="/appalti/bandi-aperti" method="get" className={styles.filters}>
-          <div className={styles.search}>
-            <div>
-              <label htmlFor="bandi-query">Oggetto, committente, CPV o numero avviso</label>
-              <input
-                className="input"
-                id="bandi-query"
-                name="q"
-                type="search"
-                maxLength={200}
-                defaultValue={result.query ?? ""}
-                placeholder="Es. manutenzione oppure 674254-2026"
-              />
-            </div>
-            <button className="btn btn-primary" type="submit">Cerca</button>
-          </div>
-          <div className={styles.filtersRow}>
-            <div>
-              <label htmlFor="bandi-tipo">Natura</label>
-              <select className="input" id="bandi-tipo" name="tipo" defaultValue={tipo?.toLowerCase() ?? ""}>
-                <option value="">Tutte</option>
-                {TED_OPEN_NATURES.map((nature) => (
-                  <option key={nature} value={nature.toLowerCase()}>{nature}</option>
-                ))}
-              </select>
-            </div>
-            <label className="checkbox">
-              <input type="checkbox" name="scaduti" value="1" defaultChecked={includeExpired} />
-              Mostra anche scadenze già passate
-            </label>
-            <button className="btn" id="bandi-applica-filtri" type="submit">Applica</button>
-            {(result.query || tipo || includeExpired) ? <Link href="/appalti/bandi-aperti">Azzera filtri</Link> : null}
-          </div>
-        </form>
-        {queryError ? <p role="alert" className="notice">{queryError}</p> : null}
+        <h2 id="bandi-aperti-filters" className="sr-only">Risultati della ricerca</h2>
         <p className={styles.results} role="status">
           {filteredTotal === 0
             ? "Nessun avviso corrisponde ai filtri."

@@ -10,12 +10,14 @@ import { ChangeComuneButton } from "./change-comune-button";
 import { ComuniRadar } from "./comuni-radar";
 import { ComuniSectionNav } from "./comuni-section-nav";
 import type { IndexEntry } from "@/lib/dvns-index";
+import type { MunicipalityView } from "@/lib/comuni-dissesto";
+import { ComuniDissestoPanel } from "./comuni-dissesto-panel";
 import styles from "./comuni.module.css";
 
+const MONTH_NAME_FMT = new Intl.DateTimeFormat("it-IT", { month: "long", timeZone: "UTC" });
+
 function monthName(month: number): string {
-  return new Intl.DateTimeFormat("it-IT", { month: "long", timeZone: "UTC" }).format(
-    new Date(Date.UTC(2024, month - 1, 1)),
-  );
+  return MONTH_NAME_FMT.format(new Date(Date.UTC(2024, month - 1, 1)));
 }
 
 function periodLabel(footprint: ComuniFootprint): string {
@@ -73,6 +75,7 @@ const SECTION_LINKS = [
   { href: "#dossier-opencivitas", label: "OpenCivitas" },
   { href: "#dossier-irpef", label: "IRPEF" },
   { href: "#dossier-scuole", label: "Scuole" },
+  { href: "#dossier-cassa", label: "Cassa" },
   { href: "#dossier-anac", label: "Appalti" },
   { href: "#dossier-pnrr", label: "PNRR" },
 ] as const;
@@ -100,7 +103,15 @@ function DvnsIndexBadge({ entry, ranked }: { entry: IndexEntry; ranked: number }
   );
 }
 
-export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: ComuniFootprint; dvnsIndex?: { entry: IndexEntry; ranked: number } | null }) {
+export function ComuniDossier({
+  footprint,
+  dvnsIndex = null,
+  dissesto = null,
+}: {
+  footprint: ComuniFootprint;
+  dvnsIndex?: { entry: IndexEntry; ranked: number } | null;
+  dissesto?: MunicipalityView | null;
+}) {
   const peer = footprint.peer;
   const openCivitas = footprint.openCivitas.status === "available" ? footprint.openCivitas.data : null;
   const irpef = footprint.irpef.status === "available" ? footprint.irpef.data : null;
@@ -129,7 +140,7 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
   const hasPeerMedian = Boolean(
     peer && footprint.indicators.some((item) => item.id !== "opencivitas-vs-standard" && item.index !== null),
   );
-  const placeParts = [footprint.displayName];
+  const placeParts: string[] = [];
   if (footprint.province && footprint.province.toLocaleLowerCase("it-IT") !== footprint.displayName.toLocaleLowerCase("it-IT")) {
     placeParts.push(footprint.province);
   }
@@ -155,7 +166,7 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
     <div className={styles.dossierShell}>
       <header className={styles.pageHead}>
         <div className={styles.pageHeadText}>
-          <p className={styles.pageEyebrow}>{place}</p>
+          {place ? <p className={styles.pageEyebrow}>{place}</p> : null}
           <h1 id="comuni-dossier-title" className={styles.pageTitle}>{footprint.displayName}</h1>
           <p className={styles.pageMeta}>
             {footprint.population === null ? "" : `${integer(footprint.population)} abitanti · `}
@@ -163,18 +174,16 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
             {footprint.completeness === "partial" ? " (anno in corso)" : ""}
           </p>
           {dvnsIndex ? <DvnsIndexBadge entry={dvnsIndex.entry} ranked={dvnsIndex.ranked} /> : null}
-          <p className={styles.idCodes} aria-label="Identificativi ufficiali">
-            IPA {footprint.codiceIpa} · CF {footprint.taxCode}
-            {currentIstatCode ? ` · ISTAT ${currentIstatCode}` : ""}
-            {istatCode && istatCode !== currentIstatCode ? ` (fino al 2025: ${istatCode})` : ""}
-            {cadastralCode ? ` · catastale ${cadastralCode}` : ""}
-          </p>
         </div>
         <div className={styles.headActions}>
-          <Link className={`btn btn-primary ${styles.compareAction}`} href={compareHref} prefetch={false}>
-            Confronta con i comuni simili
+          <Link className={`btn btn-primary ${styles.compareAction}`} href={compareHref} prefetch={false} aria-label="Confronta con i comuni simili">
+            Confronta
           </Link>
-          <ChangeComuneButton />
+          {footprint.istatCodes ? (
+            <SitePageLink className={`${styles.textLink} link-arrow`} href={`/comuni/mappa?scelto=${footprint.istatCodes.current}`}>
+              Vedi sulla mappa
+            </SitePageLink>
+          ) : null}
           <SitePageLink className={`${styles.textLink} link-arrow`} href={footprint.entityHref}>
             Scheda ente
           </SitePageLink>
@@ -186,11 +195,11 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
       <section className={styles.hero} id="comuni-sintesi" aria-labelledby="comuni-sintesi-title">
         <div className={styles.heroChart}>
           <h2 id="comuni-sintesi-title" className={styles.heroTitle}>
-            {footprint.displayName} rispetto ai comuni simili
+            Confronto con i comuni simili
           </h2>
           <p className={styles.heroLead}>
             {peer
-              ? `${peer.peers} comuni con caratteristiche simili (${peer.criteria.join(", ")}). Il cerchio tratteggiato è la loro mediana, uguale a 100 su ogni asse.`
+              ? `Il cerchio tratteggiato indica la mediana di ${peer.peers} comuni simili, pari a 100 su ogni asse.`
               : "Mediana dei comuni simili non disponibile: il grafico mostra solo i valori di riferimento."}
           </p>
           <ComuniRadar
@@ -198,6 +207,7 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
             municipalityLabel={footprint.displayName}
             hasPeerMedian={hasPeerMedian}
           />
+          {peer ? <p className={styles.heroLead}>Criteri di confronto: {peer.criteria.join(", ")}.</p> : null}
         </div>
 
         <dl className={`stat-strip stat-strip-2 ${styles.heroFacts}`} aria-label="Sintesi dei flussi">
@@ -553,7 +563,9 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
                   Dichiarazioni IRPEF collegabili a questo Comune nel rilascio MEF.
                   Non è reddito medio individuale né capacità fiscale effettiva.
                 </p>
-                <MefIrpefSwissBorderNote className={styles.sourceInline} variant="inline" />
+                {irpef.record.territory.level === "municipality" && irpef.record.territory.swissBorderZone ? (
+                  <MefIrpefSwissBorderNote className={styles.sourceInline} variant="inline" />
+                ) : null}
                 <dl className={styles.factGrid}>
                   <div>
                     <dt>Contribuenti</dt>
@@ -669,6 +681,8 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
             )}
           </section>
         </div>
+
+        <ComuniDissestoPanel view={dissesto} />
 
         <section className={styles.panel} id="dossier-anac" aria-labelledby="anac-title">
           <div className={styles.panelHead}>
@@ -810,6 +824,12 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
           </p>
         </section>
 
+        <p className={styles.idCodes} aria-label="Identificativi ufficiali">
+          IPA {footprint.codiceIpa} · CF {footprint.taxCode}
+          {currentIstatCode ? ` · ISTAT ${currentIstatCode}` : ""}
+          {istatCode && istatCode !== currentIstatCode ? ` (fino al 2025: ${istatCode})` : ""}
+          {cadastralCode ? ` · catastale ${cadastralCode}` : ""}
+        </p>
         <details className={styles.sourcesDetails}>
           <summary>Fonti e limiti</summary>
           <div>
@@ -833,6 +853,7 @@ export function ComuniDossier({ footprint, dvnsIndex = null }: { footprint: Comu
             </p>
           </div>
         </details>
+        <ChangeComuneButton />
       </section>
     </div>
   );

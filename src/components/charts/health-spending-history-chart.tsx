@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import {
   CartesianGrid,
   Line,
@@ -184,6 +186,44 @@ function Legend({
   );
 }
 
+function AnnualSpending({ years }: { years: ChartPoint[] }) {
+  const [selected, setSelected] = useState(HEALTH_SPENDING_SERIES[0]);
+  const maximum = Math.max(...years.map((year) => year[selected.key]));
+
+  return (
+    <figure className={styles.annual} aria-labelledby="ssn-series-title">
+      <figcaption>
+        <label htmlFor="ssn-history-series">Voce di spesa</label>
+        <select
+          id="ssn-history-series"
+          value={selected.key}
+          onChange={(event) => setSelected(HEALTH_SPENDING_SERIES[event.target.selectedIndex])}
+        >
+          {HEALTH_SPENDING_SERIES.map((series) => (
+            <option key={series.key} value={series.key}>{series.label}</option>
+          ))}
+        </select>
+        <span id="ssn-series-title" aria-live="polite">
+          {selected.code} · Importi annuali arrotondati
+        </span>
+      </figcaption>
+      <dl>
+        {years.map((row) => (
+          <div key={row.year}>
+            <dt>{row.year}</dt>
+            <dd>
+              <span aria-hidden="true">
+                <i style={{ width: maximum > 0 ? `${100 * row[selected.key] / maximum}%` : 0 }} />
+              </span>
+              {compactEuro(row[selected.key])}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </figure>
+  );
+}
+
 export function HealthSpendingHistoryChart({
   data,
 }: {
@@ -204,6 +244,7 @@ export function HealthSpendingHistoryChart({
 
   return (
     <div className={styles.container}>
+      <AnnualSpending years={chartData} />
       <div className={styles.grid}>
         {/* Pannello 1: Grandi aggregati della spesa (scala in miliardi di euro) */}
         <figure className={styles.panelCard}>

@@ -55,7 +55,7 @@
 
 .feature {
   display: grid;
-  grid-template-columns: minmax(150px, .24fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(150px, .24fr) minmax(0, 1fr);
   gap: var(--space-5);
   align-items: center;
   padding: var(--space-5) 0;
@@ -92,6 +92,11 @@
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-3);
+}
+
+.status {
+  font-size: var(--text-sm);
+  color: var(--color-neutral-700);
 }
 
 .feature h3 {
@@ -144,8 +149,7 @@
 }
 
 .register {
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  border-block: 1px solid var(--color-neutral-300);
 }
 
 .register summary {
@@ -153,7 +157,7 @@
   align-items: center;
   gap: var(--space-4);
   min-height: 64px;
-  padding: var(--space-3) var(--space-4);
+  padding-block: var(--space-3);
   cursor: pointer;
   list-style: none;
 }

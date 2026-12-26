@@ -106,8 +106,7 @@ export async function generateMetadata({
   params: RouteParams;
   searchParams: RouteSearchParams;
 }): Promise<Metadata> {
-  const { cup: rawCup } = await params;
-  const query = await searchParams;
+  const [{ cup: rawCup }, query] = await Promise.all([params, searchParams]);
   const mopOnly = wantsMopOnlyShell(firstSearchValue(query.fonte));
   const lookup = await loadProject(rawCup);
   if (!lookup.cup) notFound();
@@ -281,8 +280,7 @@ export default async function ProjectPage({
   params: RouteParams;
   searchParams: RouteSearchParams;
 }) {
-  const { cup: rawCup } = await params;
-  const query = await searchParams;
+  const [{ cup: rawCup }, query] = await Promise.all([params, searchParams]);
   const mopOnly = wantsMopOnlyShell(firstSearchValue(query.fonte));
   const lookup = await loadProject(rawCup);
   if (!lookup.cup) notFound();

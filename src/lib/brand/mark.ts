@@ -8,9 +8,9 @@
  * and checked by `tests/brand-assets.test.mjs`. The first wedge (social
  * protection, the largest function) carries the accent colour.
  *
- * Three optical sizes, like a type family: at small sizes the smallest wedges
- * merge into "altro" (as a well-made chart would group them) and cuts widen.
- * One threshold rule, applied to every context (header, avatars, favicon
+ * Three optical sizes, like a type family: at small sizes strokes get heavier
+ * and cuts widen, but the four wedges never merge: the official mark is the
+ * four-wedge D at every size. One threshold rule, applied to every context (header, avatars, favicon
  * frames, app icons): micro up to 27 px of mark height, text to 63, display
  * from 64.
  *
@@ -62,30 +62,21 @@ type OpticSpec = {
   slit: number;
   /** How many named wedges survive before the rest merges into "altro". */
   named: number;
-  /**
-   * Micro only: the single cut is a horizontal band [top, bottom] in units
-   * from the bowl's centre (negative = above). A cut along the ray would be
-   * a soft diagonal at 24 px; a horizontal one lands on whole pixel rows.
-   */
-  cut?: readonly [number, number];
 };
 
 /**
  * Display: ≥64 px. Ring 25 vs stem 24: a curved stroke reads thinner than a
  * straight one of the same width, so the bowl is ~4% heavier.
- * Text: 28–63 px. Three wedges, heavier strokes, wider voids. The narrow
- * wedge keeps an inner edge of ≥2 px at 28 px (r 34.5, cuts 7.5): with a
- * thinner ring or wider cuts its inner end becomes a point and reads as "◄".
- * Micro: ≤27 px. Two wedges, accent and the rest, split by a horizontal cut
- * as tall as the stem gap. The cut sits 10 units above the centre: at
- * mid-ring that is 77.2°, the data angle (76.0°) rounded to the pixel row at
- * 24 px (scale 0.2: stem 6, gap 2, ring 6, cut 2 — the inline avatar and the
- * 32 px favicon). The 16 px favicon moves it one row (see generate-icons).
+ * Text: 28–63 px. The same four wedges, heavier strokes, wider voids.
+ * Micro: ≤27 px. The same four wedges with the heaviest ring and cuts, so the
+ * two narrow wedges stay visible at 24 px (scale 0.2: stem 6, gap 2, ring 6,
+ * cuts 2 — the inline avatar and the 32 px favicon). The 16 px favicon is
+ * drawn by hand in generate-icons.
  */
 export const MARK_OPTICS: Readonly<Record<MarkOptic, OpticSpec>> = {
   display: { R: 60, r: 35, stem: 24, gap: 6, slit: 6, named: 3 },
-  text: { R: 60, r: 34.5, stem: 25.5, gap: 7.5, slit: 7.5, named: 2 },
-  micro: { R: 60, r: 30, stem: 30, gap: 10, slit: 10, named: 1, cut: [-15, -5] },
+  text: { R: 60, r: 34.5, stem: 25.5, gap: 7.5, slit: 7.5, named: 3 },
+  micro: { R: 60, r: 30, stem: 30, gap: 10, slit: 10, named: 3 },
 };
 
 export const MARK_HEIGHT = 120;
@@ -143,18 +134,6 @@ function ringSegment(cx: number, cy: number, R: number, r: number, from: number,
   );
 }
 
-/** Accent above a horizontal cut, the rest below, both cut from the right half-ring. */
-function horizontalCut(cx: number, cy: number, R: number, r: number, top: number, bottom: number) {
-  const at = (radius: number, dy: number) => cx + Math.sqrt(radius * radius - dy * dy);
-  const accent =
-    `M${fmt(cx)} ${fmt(cy - r)}L${fmt(cx)} ${fmt(cy - R)}A${fmt(R)} ${fmt(R)} 0 0 1 ${fmt(at(R, top))} ${fmt(cy + top)}` +
-    `L${fmt(at(r, top))} ${fmt(cy + top)}A${fmt(r)} ${fmt(r)} 0 0 0 ${fmt(cx)} ${fmt(cy - r)}Z`;
-  const rest =
-    `M${fmt(at(r, bottom))} ${fmt(cy + bottom)}L${fmt(at(R, bottom))} ${fmt(cy + bottom)}A${fmt(R)} ${fmt(R)} 0 0 1 ${fmt(cx)} ${fmt(cy + R)}` +
-    `L${fmt(cx)} ${fmt(cy + r)}A${fmt(r)} ${fmt(r)} 0 0 0 ${fmt(at(r, bottom))} ${fmt(cy + bottom)}Z`;
-  return [accent, rest];
-}
-
 export type MarkGeometry = {
   optic: MarkOptic;
   width: number;
@@ -173,8 +152,7 @@ export function markGeometry(
   { x = 0, y = 0, scale = 1, tune }: { x?: number; y?: number; scale?: number; tune?: Partial<Omit<OpticSpec, "R" | "named">> } = {},
 ): MarkGeometry {
   // `tune` lets a hand-fitted pixel layout (favicon frames) move stem, gap,
-  // cuts and inner radius onto whole pixels. `from`/`to` always report the
-  // data angles; the micro cut is the horizontal approximation of the first.
+  // cuts and inner radius onto whole pixels. `from`/`to` report the data angles.
   const spec = { ...MARK_OPTICS[optic], ...tune };
   const R = spec.R * scale;
   const r = spec.r * scale;
@@ -183,12 +161,11 @@ export function markGeometry(
   const cx = x + stem + spec.gap * scale;
   const cy = y + R;
   const shares = markSegments(optic);
-  const cut = spec.cut && shares.length === 2 ? horizontalCut(cx, cy, R, r, spec.cut[0] * scale, spec.cut[1] * scale) : null;
   let from = 0;
   const segments = shares.map((segment, index) => {
     // The last wedge ends exactly at 180°: no floating-point gap at the bottom.
     const to = index === shares.length - 1 ? 180 : from + (180 * segment.share) / 100;
-    const d = cut ? cut[index] : ringSegment(cx, cy, R, r, from, to, index === 0 ? 0 : half, index === shares.length - 1 ? 0 : half);
+    const d = ringSegment(cx, cy, R, r, from, to, index === 0 ? 0 : half, index === shares.length - 1 ? 0 : half);
     const item = { d, from, to, code: segment.code, accent: index === 0 };
     from = to;
     return item;

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import {
   COMPARE_MAX_COMPARED,
@@ -20,13 +20,15 @@ import { ImmersiveBar, ImmersiveCrumb } from "@/components/immersive-bar";
 import styles from "./confronta.module.css";
 
 // Combinations of Comuni and filters are unbounded: none of them is indexed or
-// cached as HTML. The work per request is an in-memory filter over one index.
-export const metadata: Metadata = {
+// cached as HTML. The bare hub and the lone `?ente=CODE` view are rewritten by
+// the proxy to ISR snapshots. The work per request is an in-memory filter over one index.
+export const metadata = publicPageMetadata({
+  path: "/comuni/confronta",
   title: "Confronta i Comuni simili",
   description:
     "Metti a confronto un Comune con quelli della stessa fascia di popolazione: pagamenti, entrate, spesa per servizio e contesto, rispetto alla mediana del gruppo.",
   robots: { index: false, follow: true },
-};
+});
 
 type PageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -180,7 +182,7 @@ function EmptyState({ requested }: { requested: string | null }) {
           : "Scegli un Comune: lo mettiamo a confronto con quelli della stessa fascia di popolazione."}
       </p>
       <ComuniSearch hrefPrefix="/comuni/confronta?ente=" label="Scegli il Comune da confrontare" submitLabel="Confronta" pickOnly />
-      <p><Link href={`/comuni/confronta?ente=${DEFAULT_COMUNI_IPA}`}>Prova con Mantova</Link></p>
+      <p><Link prefetch={false} href={`/comuni/confronta?ente=${DEFAULT_COMUNI_IPA}`}>Prova con Mantova</Link></p>
     </section>
   );
 }
@@ -230,8 +232,8 @@ function ComparisonView({ comparison }: { comparison: ComuniComparison }) {
           {group.criteria.join(", ")}. La mediana è il valore centrale del gruppo e non include {base.name}.
         </p>
         <p className={styles.heroLinks}>
-          <Link href={`/comuni?ente=${encodeURIComponent(base.codiceIpa)}`}>← Scheda di {base.name}</Link>
-          <Link href="/comuni/confronta">Cambia comune</Link>
+          <Link prefetch={false} href={`/comuni?ente=${encodeURIComponent(base.codiceIpa)}`}>← Scheda di {base.name}</Link>
+          <Link prefetch={false} href="/comuni/confronta">Cambia comune</Link>
         </p>
       </header>
 
@@ -242,7 +244,7 @@ function ComparisonView({ comparison }: { comparison: ComuniComparison }) {
           <ul className={styles.filterList}>
             {filterOptions.map((option) => (
               <li key={option.key}>
-                <Link href={toggle(option.key)} className={styles.filterOption} aria-pressed={option.on} data-on={option.on || undefined} scroll={false}>
+                <Link prefetch={false} href={toggle(option.key)} className={styles.filterOption} aria-pressed={option.on} data-on={option.on || undefined} scroll={false}>
                   <span className={styles.checkbox} aria-hidden="true" />
                   <span>{option.label}<small>{option.detail}</small></span>
                 </Link>
@@ -277,6 +279,7 @@ function ComparisonView({ comparison }: { comparison: ComuniComparison }) {
                   </small>
                 </span>
                 <Link
+                  prefetch={false}
                   className={styles.rowAction}
                   href={compareHref(base.codiceIpa, codes.filter((c) => c !== member.codiceIpa), filters)}
                   aria-label={`Togli ${member.name} dal confronto`}
@@ -304,7 +307,7 @@ function ComparisonView({ comparison }: { comparison: ComuniComparison }) {
                       <strong>{s.name}</strong>
                       <small>{s.province}{s.population ? ` · ${numberFormat.format(s.population)} ab.` : ""}</small>
                     </span>
-                    <Link className={styles.rowAction} href={compareHref(base.codiceIpa, codes, filters, s.codiceIpa)} scroll={false} aria-label={`Aggiungi ${s.name} al confronto`}>
+                    <Link prefetch={false} className={styles.rowAction} href={compareHref(base.codiceIpa, codes, filters, s.codiceIpa)} scroll={false} aria-label={`Aggiungi ${s.name} al confronto`}>
                       Aggiungi
                     </Link>
                   </li>

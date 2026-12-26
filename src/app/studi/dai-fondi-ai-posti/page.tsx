@@ -1,26 +1,32 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { childcareStudy as study } from "@/lib/studies";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 import styles from "../studies.module.css";
+import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const count = (n: number) => new Intl.NumberFormat("it-IT", { useGrouping: "always" }).format(n);
 const pct = (n: number) => new Intl.NumberFormat("it-IT", { style: "percent", maximumFractionDigits: 1 }).format(n);
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi/dai-fondi-ai-posti",
   title: `${study.title} · Studi`,
   description: study.description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${study.path}` },
   openGraph: { type: "article", title: study.title, description: study.description, url: `${PUBLIC_SITE_URL}${study.path}`, modifiedTime: study.revisedAt },
-};
+});
 
 export default function ChildcareStudyPage() {
   const source = study.reproducibilityUrl;
   return <main className={`shell page ${styles.page}`}>
-    <Link href="/studi">← Tutti gli studi</Link>
     <header className={styles.intro}>
       <p className={styles.eyebrow}>Paper di ricerca {study.version} · PNRR e prima infanzia</p>
       <h1>{study.title}</h1>
       <p>{study.subtitle}</p>
+      <dl className={styles.stats}>
+        <div><dt>Progetti classificati ASILI NIDO</dt><dd>{count(study.source.projects_primary_sample)}</dd></div>
+        <div><dt>Registrati come conclusi</dt><dd>{pct(study.headline.concluded_share)}</dd></div>
+        <div><dt>Conclusi oppure in collaudo</dt><dd>{pct(study.headline.commissioning_or_concluded_share)}</dd></div>
+      </dl>
       <p className={styles.meta}>DoveVannoINostriSoldi · Revisione <time dateTime={study.revisedAt}>6 settembre 2026</time><br />
         Fotografia di attuazione: <time dateTime={study.source.reference_date}>13 giugno 2026</time> · Benchmark ISTAT: 2023/24</p>
       <div className={styles.actions}>
@@ -29,11 +35,6 @@ export default function ChildcareStudyPage() {
       </div>
     </header>
     <aside className={styles.note}><strong>Cosa misura davvero.</strong> Finanziamenti e avanzamento amministrativo, non posti nido aperti. La data della revisione non aggiorna la fotografia dei cantieri. Non possiamo verificare da questi dati il raggiungimento del target europeo.</aside>
-    <dl className={styles.stats}>
-      <div><dt>Progetti classificati ASILI NIDO</dt><dd>{count(study.source.projects_primary_sample)}</dd></div>
-      <div><dt>Registrati come conclusi</dt><dd>{pct(study.headline.concluded_share)}</dd></div>
-      <div><dt>Conclusi oppure in collaudo</dt><dd>{pct(study.headline.commissioning_or_concluded_share)}</dd></div>
-    </dl>
     <section className={styles.section}>
       <h2>La domanda: dove si arriva alla consegna?</h2>
       <p>Assegnare risorse ai territori meno coperti non assicura che il servizio diventi disponibile allo stesso ritmo. Incrociamo i progetti Italia Domani con la copertura regionale ISTAT per distinguere allocazione, maturità amministrativa e risultato fisico.</p>
@@ -88,5 +89,6 @@ export default function ChildcareStudyPage() {
         <p className={styles.hash}>PDF v{study.version}: <code>{study.assets["dai-fondi-ai-posti.pdf"].sha256}</code></p>
       </details>
     </section>
+    <StudyNewsletterCta />
   </main>;
 }

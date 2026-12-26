@@ -1,6 +1,8 @@
 import type { queryAnacOperatorAwards } from "@/lib/anac-operator-public-view";
 import type { DatasetQuery } from "@/lib/mcp/catalog";
-import { centsToEuroEvidence, EURO_EVIDENCE_NOTE, projectCentFields, projectEurostatCofogEvidence, projectIstatCofogEvidence, projectSsnEvidence, projectSsnHistoryEvidence } from "@/lib/assistant/monetary-evidence";
+import { projectBudgetLawEvidence } from "@/lib/assistant/budget-law-evidence";
+import type { BudgetLawMissionSeries } from "@/lib/bdap-legge-bilancio";
+import { scaledFieldsAsRead, centsToEuroEvidence, EURO_EVIDENCE_NOTE, projectCentFields, projectEurostatCofogEvidence, projectIstatCofogEvidence, projectSsnEvidence, projectSsnHistoryEvidence } from "@/lib/assistant/monetary-evidence";
 
 type CentralPaymentsCents = { attributedCents: number | null; attributedMonths: number[]; payer: string | null; knownTotalCents: number | null; pooled: { name: string; region: string | null; amountCents: number | null; note: string }[] };
 const eurosOrNull = (value: number | null) => value === null ? null : centsToEuroEvidence(value);
@@ -13,9 +15,19 @@ function centralPaymentsInEuros({ attributedCents, knownTotalCents, pooled, ...r
   };
 }
 
-/** Adapt validated public responses to a bounded, unit-explicit model context. */
-export function projectChatEvidence(query: DatasetQuery, data: unknown): unknown {
+/**
+ * Adapt validated public responses to a bounded, unit-explicit model context. Whatever the dataset,
+ * no scaled integer (cents, basis points…) reaches the model: asked to convert, it misplaced the decimal point.
+ */
+export function projectChatEvidence(query: DatasetQuery, data: unknown, prompt = ""): unknown {
+  return scaledFieldsAsRead(projectDataset(query, data, prompt));
+}
+
+function projectDataset(query: DatasetQuery, data: unknown, prompt: string): unknown {
   if (!data || typeof data !== "object" || Array.isArray(data)) return data;
+  if (query.dataset === "openbdap_legge_bilancio_storico") {
+    return projectBudgetLawEvidence(query, data as BudgetLawMissionSeries, prompt);
+  }
   // Public adapters validate these contracts before projection. Keep each unit
   // conversion tied to its dataset instead of guessing from arbitrary numbers.
   switch (query.dataset) {
@@ -77,6 +89,17 @@ export function projectChatEvidence(query: DatasetQuery, data: unknown): unknown
     };
   }
   const namedReceipts = query.dataset === "siope_entrate_comuni" && Boolean(query.query?.trim() || query.code?.trim());
+  if (query.dataset === "openbdap_spesa_stato") {
+    const asOf = (data as { verifiedCopyAsOf?: unknown }).verifiedCopyAsOf;
+    if (typeof asOf === "string") {
+      // Served from the receipt-pinned copy during an OpenBDAP outage: the date
+      // must travel into the answer, or the reading pretends to be live.
+      return { ...data, chatProjection: {
+        caveat: `OpenBDAP non era raggiungibile: questi dati sono la copia verificata DVNS acquisita il ${asOf}. Cita la data della copia invece di presentare il dato come in tempo reale.`,
+      } };
+    }
+    return data;
+  }
   if (query.dataset !== "siope_comuni" && !namedReceipts) return data;
   if (Object.hasOwn(data, "municipalities")) {
     const result = data as { municipalities: { totalCents: number | null; perCapitaCents: number | null; perSquareKmCents: number | null; titles: { amountCents: number }[] }[] };

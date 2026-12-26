@@ -27,14 +27,14 @@ const totalObservation = z.object({
 
 const comparisonObservation = z.object({
   geo: geographyCode,
-  period: z.literal("2026-07"),
+  period: z.literal("2026-11"),
   annualRateTenths: signedInt,
   flag: flagCode.optional(),
 }).strict();
 
 const divisionObservation = z.object({
   code: divisionCode,
-  period: z.literal("2026-07"),
+  period: z.literal("2026-11"),
   annualRateTenths: signedInt,
   flag: flagCode.optional(),
 }).strict();
@@ -57,9 +57,9 @@ export const eurostatHicpDataSchema = z.object({
   schemaVersion: z.literal(1),
   datasetId: z.literal("eurostat-hicp"),
   period: z.object({
-    total: z.object({ from: z.literal("2022-01"), to: z.literal("2026-08") }).strict(),
-    comparison: z.literal("2026-07"),
-    divisions: z.literal("2026-07"),
+    total: z.object({ from: z.literal("2022-01"), to: z.literal("2026-11") }).strict(),
+    comparison: z.literal("2026-11"),
+    divisions: z.literal("2026-11"),
     weightYears: z.tuple([z.literal(2025), z.literal(2026)]),
   }).strict(),
   caveats: z.array(z.string().min(1)).min(5),
@@ -72,13 +72,13 @@ export const eurostatHicpDataSchema = z.object({
   flags: z.object({ e: z.string().min(1) }).strict(),
   geographies: z.array(geography).length(3),
   divisions: z.array(division).length(13),
-  totalObservations: z.array(totalObservation).length(56),
+  totalObservations: z.array(totalObservation).length(59),
   comparison: z.array(comparisonObservation).length(3),
   divisionObservations: z.array(divisionObservation).length(13),
   weights: z.array(weightObservation).length(26),
   coverage: z.object({
-    expectedCells: z.literal(210),
-    observedCells: z.literal(210),
+    expectedCells: z.literal(219),
+    observedCells: z.literal(219),
     flaggedTotalCells: nonNegativeInt,
   }).strict(),
   reconciliation: z.object({
@@ -103,7 +103,7 @@ export const eurostatHicpMetadataSchema = z.object({
   schemaVersion: z.literal(1),
   datasetId: z.literal("eurostat-hicp"),
   period: eurostatHicpDataSchema.shape.period,
-  referencePeriod: z.literal("2022-01/2026-08 (totale Italia); 2026-07 (confronto e divisioni); pesi 2025-2026"),
+  referencePeriod: z.literal("2022-01/2026-11 (totale Italia); 2026-11 (confronto e divisioni); pesi 2025-2026"),
   observedAt: isoDate,
   source: z.object({
     owner: z.literal("Eurostat (Commissione europea)"),
@@ -199,7 +199,7 @@ export function validateEurostatHicpData(value: unknown): EurostatHicpData {
 
 export function validateEurostatHicpMetadata(value: unknown): EurostatHicpMetadata {
   const metadata = eurostatHicpMetadataSchema.parse(value);
-  if (metadata.period.total.to !== "2026-08" || metadata.period.comparison !== "2026-07" || metadata.period.divisions !== "2026-07") {
+  if (metadata.period.total.to !== "2026-11" || metadata.period.comparison !== "2026-11" || metadata.period.divisions !== "2026-11") {
     throw new Error("Metadati Eurostat HICP: periodi inattesi.");
   }
   return metadata;

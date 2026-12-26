@@ -1,8 +1,9 @@
 import "server-only";
 
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import { graphPersonId } from "@/lib/parlamento-giudiziario-format";
 export { OUTCOME_LABELS, graphPersonId, formatSentenceMonths, formatEuroCents } from "@/lib/parlamento-giudiziario-format";
-import snapshotJson from "@/data/generated/parlamento-giudiziario-xix.json";
 import {
   parseParlamentoGiudiziarioSnapshot,
   type GiudiziarioCase,
@@ -18,7 +19,9 @@ import {
 let cached: ParlamentoGiudiziarioSnapshot | null = null;
 
 export function getParlamentoGiudiziario(): ParlamentoGiudiziarioSnapshot {
-  cached ??= parseParlamentoGiudiziarioSnapshot(snapshotJson);
+  cached ??= parseParlamentoGiudiziarioSnapshot(
+    readJsonSnapshot(join(process.cwd(), "src/data/generated/parlamento-giudiziario-xix.json"), 4 * 1024 * 1024),
+  );
   return cached;
 }
 

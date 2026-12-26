@@ -1,12 +1,14 @@
-import snapshotJson from "@/data/generated/public-debt.json";
+import { join } from "node:path";
 import {
   basisPointsToEuroPerHundred,
   parsePublicDebtSnapshot,
   shareBasisPoints,
   type PublicDebtSnapshot,
 } from "@/lib/data/public-debt-contract";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 
 const DAY = 86_400_000;
+const SNAPSHOT_PATH = join(process.cwd(), "src/data/generated/public-debt.json");
 let cachedSnapshot: PublicDebtSnapshot | undefined;
 
 export class PublicDebtContractError extends Error {
@@ -19,7 +21,7 @@ export class PublicDebtContractError extends Error {
 export function getPublicDebtSnapshot(): PublicDebtSnapshot {
   if (cachedSnapshot) return cachedSnapshot;
   try {
-    cachedSnapshot = parsePublicDebtSnapshot(snapshotJson);
+    cachedSnapshot = parsePublicDebtSnapshot(readJsonSnapshot(SNAPSHOT_PATH, 256 * 1024));
     return cachedSnapshot;
   } catch (error) {
     throw new PublicDebtContractError(error);
@@ -31,7 +33,10 @@ function freshness(referenceDate: string, staleDays: number, now: Date) {
   return { state: ageDays > staleDays ? "stale" as const : "fresh" as const, ageDays, staleAfterDays: staleDays };
 }
 
-export function getPublicDebtView(now = new Date()) {
+let cachedViewDay: number | null = null;
+let cachedView: ReturnType<typeof computePublicDebtView> | null = null;
+
+function computePublicDebtView(now: Date) {
   const snapshot = getPublicDebtSnapshot();
   const annualEnd = `${snapshot.annualInterest.referenceYear}-12-31`;
   const instrumentShares = {
@@ -106,6 +111,19 @@ export function getPublicDebtView(now = new Date()) {
     },
     caveats: snapshot.caveats,
   };
+}
+
+export function getPublicDebtView(now = new Date()) {
+  const day = Math.floor(now.getTime() / DAY);
+  if (Number.isFinite(day) && cachedView !== null && cachedViewDay === day) {
+    return cachedView;
+  }
+  const view = computePublicDebtView(now);
+  if (Number.isFinite(day)) {
+    cachedViewDay = day;
+    cachedView = view;
+  }
+  return view;
 }
 
 export type PublicDebtView = ReturnType<typeof getPublicDebtView>;

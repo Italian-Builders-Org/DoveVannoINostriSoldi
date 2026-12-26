@@ -1,4 +1,5 @@
-import rawSnapshot from "@/data/generated/cpt-regional-fiscal.json";
+import { join } from "node:path";
+import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import {
   validateCptRegionalFiscalSnapshot,
   type CptRegionalFiscalSnapshot,
@@ -6,7 +7,7 @@ import {
 import { eurosPerSquareKilometreCents, getRegionGeography } from "@/lib/municipality-geography";
 
 export const cptRegionalFiscalSnapshot = validateCptRegionalFiscalSnapshot(
-  rawSnapshot as CptRegionalFiscalSnapshot,
+  readJsonSnapshot(join(process.cwd(), "src/data/generated/cpt-regional-fiscal.json"), 2 * 1024 * 1024) as CptRegionalFiscalSnapshot,
 );
 
 export const availableCptFiscalYears = cptRegionalFiscalSnapshot.referenceYears;

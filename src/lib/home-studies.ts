@@ -29,12 +29,20 @@ export const HOME_STUDIES: readonly HomeStudy[] = [
     preview: { source: "local", target: { kind: "element", selector: "main #debito [role='img']" } },
   },
   {
+    id: "comuni-riscossione",
+    href: "/comuni/riscossione",
+    kind: "Studio",
+    topic: "Entrate dei Comuni",
+    title: "IMU, TARI e multe: quanto incassano i Comuni",
+    preview: { source: "live", target: { kind: "element", selector: "main figure[class*='mapFigure'] svg" } },
+  },
+  {
     id: "societa-partecipate",
     href: "/studi/societa-partecipate",
     kind: "Studio",
     topic: "Società pubbliche",
-    title: "Società pubbliche: consulenze, perdite e cause",
-    preview: { source: "live", target: { kind: "element", selector: "#soglia-dopo" } },
+    title: "Società pubbliche: chi compra consulenze, chi perde e chi ha più cause",
+    preview: { source: "live", target: { kind: "element", selector: "main figure" } },
   },
   {
     id: "corte-dei-conti-bilanci-locali",
@@ -134,10 +142,10 @@ export const HOME_STUDIES: readonly HomeStudy[] = [
   },
   {
     id: "dvns-law",
-    href: "/studi/dvns-law",
+    href: "/dvns-law",
     kind: "Studio",
     topic: "Esperimento",
-    title: "DVNS Law: errori nelle leggi italiane",
+    title: "DVNS Law: errori e storia delle leggi italiane",
     preview: { source: "live", target: { kind: "element", selector: "main figure" } },
   },
   {

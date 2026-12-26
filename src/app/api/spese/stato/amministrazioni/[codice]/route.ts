@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logSafeErrorMessage } from "@/lib/data/openbdap-response";
 import {
-  getStateAdministrationSpending,
   StateAdministrationNotFoundError,
   StatePaymentPeriodUnavailableError,
 } from "@/lib/bdap-payments";
+import { resolveStateAdministrationSpending } from "@/lib/data/resolve-state-spending";
 import { parseReferencePeriod } from "@/lib/data/reference-period";
 import { ConcurrencyLimiter } from "@/lib/report/rate-limit";
 import { runWithRequestBudget } from "@/lib/search/request-budget";
@@ -16,6 +16,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 15;
 
 const ADMIN_SPENDING_REQUEST_TIMEOUT_MS = 10_000;
+// Shorter than the request budget, so a slow source still leaves time for the stored data.
+const ADMIN_SPENDING_SOURCE_BUDGET_MS = 8_000;
 const administrationSpendingConcurrency = new ConcurrencyLimiter(3);
 
 function unavailable(message: string, status: number, retryAfter: string): Response {
@@ -50,15 +52,16 @@ export async function GET(request: NextRequest, context: RouteContext) {
     const outcome = await runWithRequestBudget(
       request.signal,
       ADMIN_SPENDING_REQUEST_TIMEOUT_MS,
-      (signal) => getStateAdministrationSpending(
+      (signal) => resolveStateAdministrationSpending(
         decodeURIComponent(codice),
-        { ...requestedPeriod.value, signal },
+        requestedPeriod.value,
+        { signal, budgetMs: ADMIN_SPENDING_SOURCE_BUDGET_MS },
       ),
     );
     if (outcome.timedOut) {
       return unavailable("La fonte OpenBDAP ha superato il tempo massimo.", 504, "10");
     }
-    const spending = outcome.value;
+    const { data: spending, serveMode, verifiedCopyAsOf } = outcome.value;
 
     return NextResponse.json(
       {
@@ -74,10 +77,14 @@ export async function GET(request: NextRequest, context: RouteContext) {
             ? "Pagamenti del consuntivo annuale dell'esercizio indicato."
             : "Pagamenti cumulati dall'inizio dell'anno al mese indicato.",
         ...spending,
+        ...(verifiedCopyAsOf ? { verifiedCopyAsOf } : {}),
       },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=21600",
+          // An answer served during an outage must not outlive it on the CDN.
+          "Cache-Control": serveMode === "live"
+            ? "public, s-maxage=3600, stale-while-revalidate=21600"
+            : "public, s-maxage=300",
         },
       },
     );

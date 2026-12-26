@@ -473,7 +473,8 @@ test("studies menu follows the archive groups, monthly reports last", async () =
   assert.equal(footer.section.href, "/studi");
   assert.equal(footer.links.find((link) => link.href === "/studi/patrimoniale").group, "Fisco e tasse");
   assert.equal(footer.links.at(-1).group, "Il mese dei soldi pubblici");
-  assert.equal(activeNavSection("/studi/dvns-law").href, "/studi");
+  assert.equal(activeNavSection("/dvns-law").href, "/studi");
+  assert.equal(activeNavSection("/dvns-law/normativa").href, "/studi");
   const footerGroups = footer.links.map((link) => link.group ?? "");
   assert.deepEqual(footerGroups.filter((group, index) => group !== footerGroups[index - 1]), ["", ...groups]);
 });

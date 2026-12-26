@@ -150,6 +150,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/comuni", label: "Cerca il tuo Comune", group: "Comuni" },
       { href: "/comuni/dissesto", label: "Comuni in dissesto o riequilibrio", group: "Comuni" },
       { href: "/comuni/riscossione", label: "Riscossione IMU, TARI e multe", group: "Comuni" },
+      { href: "/comuni/consumo-suolo", label: "Consumo di suolo", group: "Comuni" },
       {
         href: "/mobilita",
         label: "Mobilità",
@@ -255,6 +256,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
           { href: "/appalti/consip-da-confrontare", label: "Acquisti da rendere confrontabili" },
           { href: "/appalti/ted", label: "Avvisi TED" },
           { href: "/appalti/concorrenza", label: "Concorrenza nelle gare" },
+          { href: "/appalti/senza-gara", label: "Appalti senza gara" },
           { href: "/appalti/dettaglio", label: "Dettaglio e fornitori" },
           { href: "/appalti/licenze-software", label: "Licenze software della PA" },
         ],
@@ -340,7 +342,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/studi/superbonus", label: "Superbonus regione per regione", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/societa-partecipate", label: "Consulenze e perdite delle società pubbliche", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/leggi-alla-prova", label: "Le leggi alla prova dei numeri", group: "Leggi e istituzioni" },
-      { href: "/studi/dvns-law", label: "DVNS Law", group: "Leggi e istituzioni" },
+      { href: "/dvns-law", label: "DVNS Law", group: "Leggi e istituzioni" },
       { href: "/studi/presenze-camera", label: "Presenze al voto alla Camera", group: "Leggi e istituzioni" },
       { href: "/studi/redditi-parlamentari", label: "Redditi dei parlamentari", group: "Leggi e istituzioni" },
       { href: "/studi/costo-magistratura", label: "Costo della magistratura", group: "Leggi e istituzioni" },
@@ -360,7 +362,11 @@ export const NAV_SERVICE_PATHS = ["/mcp", "/supporto", "/privacy", "/termini"] a
  * Public pages opened only from another page, which must link to them: the payments
  * are a second view of the map of the Comuni and are not offered anywhere else.
  */
-export const NAV_INNER_PAGES = [{ path: "/comuni/pagamenti", from: "/comuni/mappa", linkedIn: "src/app/comuni/mappa/comuni-map.tsx" }] as const;
+export const NAV_INNER_PAGES = [
+  { path: "/comuni/pagamenti", from: "/comuni/mappa", linkedIn: "src/app/comuni/mappa/comuni-map.tsx" },
+  { path: "/dvns-law/errori", from: "/dvns-law", linkedIn: "src/app/dvns-law/shared.tsx" },
+  { path: "/dvns-law/normativa", from: "/dvns-law", linkedIn: "src/app/dvns-law/shared.tsx" },
+] as const;
 
 /** A site-map entry: `parent` names the menu page a nested link sits under. */
 export type SiteMapLink = Readonly<{ href: string; label: string; parent?: string }>;

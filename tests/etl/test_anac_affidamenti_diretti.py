@@ -61,7 +61,7 @@ class SogliaTest(unittest.TestCase):
     def test_soglie_servizi_e_forniture_per_periodo(self):
         s = MODULE.soglia
         self.assertEqual(s("SERVIZI", 2019, 5, "SETTORI ORDINARI"), 40_000)
-        self.assertEqual(s("SERVIZI", 2020, 8, "SETTORI ORDINARI"), 75_000)
+        self.assertEqual(s("SERVIZI", 2020, 10, "SETTORI ORDINARI"), 75_000)
         self.assertEqual(s("SERVIZI", 2021, 5, "SETTORI ORDINARI"), 75_000)
         self.assertEqual(s("SERVIZI", 2021, 6, "SETTORI ORDINARI"), 139_000)
         self.assertEqual(s("SERVIZI", 2023, 6, "SETTORI ORDINARI"), 139_000)
@@ -76,6 +76,15 @@ class SogliaTest(unittest.TestCase):
         self.assertEqual(s("SERVIZI", 2020, 1, "SETTORI ORDINARI"), 214_000)
         self.assertEqual(s("FORNITURE", 2020, 7, "SETTORI ORDINARI"), 214_000)
         self.assertEqual(s("LAVORI", 2020, 1, "SETTORI ORDINARI"), 150_000)
+
+    def test_testo_originario_del_dl_76_2020_fino_alla_conversione(self):
+        # Dal 17 luglio al 14 settembre 2020: affidamento diretto sotto 150.000 euro "e, comunque, per
+        # servizi e forniture nei limiti delle soglie di cui al citato articolo 35". I 75.000 euro
+        # arrivano con la legge 120/2020, in vigore dal 15 settembre: nel mese vale la soglia più alta.
+        s = MODULE.soglia
+        self.assertEqual(s("SERVIZI", 2020, 8, "SETTORI ORDINARI"), 214_000)
+        self.assertEqual(s("FORNITURE", 2020, 9, "SETTORI ORDINARI"), 214_000)
+        self.assertEqual(s("LAVORI", 2020, 9, "SETTORI ORDINARI"), 150_000)
 
     def test_lavori_e_settori_speciali(self):
         self.assertEqual(MODULE.soglia("LAVORI", 2019, 1, "SETTORI ORDINARI"), 150_000)
@@ -107,7 +116,7 @@ class PerimetroTest(unittest.TestCase):
 class SopraSogliaTest(unittest.TestCase):
     def test_conta_solo_settori_ordinari_sopra_la_soglia_del_periodo(self):
         cigs = [cig("A1", anno="2019", mese="3", importo="50000"),       # sopra 40k
-                cig("A2", anno="2020", mese="8", importo="50000"),       # sotto 75k
+                cig("A2", anno="2020", mese="8", importo="180000"),      # sotto la soglia europea
                 cig("A3", anno="2022", mese="1", importo="139001"),      # appena sopra
                 cig("A4", anno="2024", mese="1", importo="139999.99"),   # sotto 140k
                 cig("A5", anno="2024", mese="1", importo="900000", settore="SETTORI SPECIALI"),

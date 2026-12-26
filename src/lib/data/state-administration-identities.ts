@@ -46,6 +46,11 @@ export const STATE_ADMINISTRATION_IPA_CODES: Readonly<Record<string, Mapping>> =
 
 const VERIFIED_AT = "2026-08-20";
 
+/** OpenBDAP files and older links write the same ministry as "9" or "09". */
+export function administrationCodeKey(code: string): string {
+  return code.trim().replace(/^0+(?=\d)/u, "");
+}
+
 export function getStateAdministrationIdentity(
   openBdapCode: string,
   openBdapLabel: string,

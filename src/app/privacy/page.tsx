@@ -152,6 +152,19 @@ export default function PrivacyPage() {
         </p>
       </section>
 
+      <section className="panel" id="contatti-dvns-law">
+        <h2 className="panel-title">Contatti per DVNS Law</h2>
+        <p>
+          Se compili il modulo nella pagina di DVNS Law salviamo il tuo indirizzo email, il profilo che scegli, il
+          messaggio se lo scrivi, la data e la versione di questa informativa. Il titolare del
+          trattamento è Domenico Gagliardi, per il progetto DVNS. Con il tuo consenso usiamo questi dati soltanto per
+          scriverti di DVNS Law, non per altri progetti. Restano su Supabase, in una
+          tabella separata che il sito non può leggere, e non li passiamo ad altri senza chiedertelo prima. Li cancelliamo dopo 12 mesi dall&apos;invio. Puoi chiederne la
+          cancellazione anche prima, in ogni momento, scrivendo a{" "}
+          <a href="mailto:gagliardidomenico46@gmail.com">gagliardidomenico46@gmail.com</a>.
+        </p>
+      </section>
+
       <section className="panel">
         <h2 className="panel-title">I tuoi diritti</h2>
         <p>

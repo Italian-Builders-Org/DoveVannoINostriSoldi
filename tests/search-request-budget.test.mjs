@@ -40,3 +40,23 @@ test("search request budget preserves caller cancellation", async () => {
   controller.abort(new DOMException("client disconnected", "AbortError"));
   await assert.rejects(pending, /client disconnected|AbortError/);
 });
+
+test("search request budget swallows work rejections when the deadline wins", async () => {
+  const unhandled = [];
+  const previous = process.listeners("unhandledRejection");
+  for (const listener of previous) process.removeListener("unhandledRejection", listener);
+  process.on("unhandledRejection", (reason) => unhandled.push(reason));
+  try {
+    const outcome = await runWithRequestBudget(new AbortController().signal, 20, async (signal) => {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      if (signal.aborted) throw signal.reason;
+      return "ok";
+    });
+    assert.equal(outcome.timedOut, true);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    assert.equal(unhandled.length, 0);
+  } finally {
+    process.removeAllListeners("unhandledRejection");
+    for (const listener of previous) process.on("unhandledRejection", listener);
+  }
+});

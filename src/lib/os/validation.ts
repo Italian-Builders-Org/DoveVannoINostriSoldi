@@ -1,0 +1,82 @@
+/** Checks what people write in DVNS OS. Every message is shown as it is. */
+import { z } from "zod";
+import { normalizeUserText } from "@/lib/report/contract";
+import { isAvatar } from "@/lib/os/avatar";
+import { REPORT_REASONS, TOPIC_IDS } from "@/lib/os/model";
+
+const text = (min: number, max: number, message: string) =>
+  z.string({ error: message }).max(max * 4, message).transform(normalizeUserText)
+    .pipe(z.string().min(min, message).max(max, message));
+const line = (min: number, max: number, message: string) =>
+  text(min, max, message).refine((value) => !/[\n\t]/u.test(value), { message });
+const keys = <T extends object>(value: T) => Object.keys(value) as [keyof T & string, ...(keyof T & string)[]];
+
+const EMAIL = /^[^\s@<>()[\],;:"\\]{1,64}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/u;
+const EMAIL_MESSAGE = "Controlla l'email, sembra sbagliata.";
+const email = z.string({ error: EMAIL_MESSAGE }).max(320, EMAIL_MESSAGE)
+  .transform((value) => value.trim().toLowerCase())
+  .refine((value) => value.length <= 254 && EMAIL.test(value), { message: EMAIL_MESSAGE });
+
+// One alphabet: a Cyrillic "о" would let someone sign up with a name that looks like another.
+const NAME_MESSAGE = "Il nome può avere da 2 a 30 lettere, numeri, spazi, punti e trattini.";
+
+export const signUpSchema = z.object({
+  nome: line(2, 30, NAME_MESSAGE).refine((value) => /^[\p{Script=Latin}\d][\p{Script=Latin}\d ._'-]*[\p{Script=Latin}\d.]$/u.test(value) && !/ {2}/u.test(value), { message: NAME_MESSAGE }),
+  email,
+  motivo: text(15, 500, "Scrivi due righe su perché vuoi partecipare (al massimo 500 caratteri)."),
+  consenso: z.literal("si", { error: "Serve la tua conferma sulla privacy." }),
+});
+export const signInSchema = z.object({ email });
+export const codeSchema = z.object({
+  richiesta: z.uuid("Chiedi un codice nuovo."),
+  codice: z.string({ error: "Il codice ha sei cifre." }).transform((value) => value.replace(/\s/gu, ""))
+    .pipe(z.string().regex(/^\d{6}$/u, "Il codice ha sei cifre.")),
+});
+
+export const discussionSchema = z.object({
+  titolo: line(10, 140, "Il titolo deve avere da 10 a 140 caratteri."),
+  argomento: z.enum(TOPIC_IDS, { error: "Scegli un argomento." }),
+  testo: text(20, 5_000, "Spiega di cosa vuoi parlare, da 20 a 5000 caratteri."),
+});
+export const commentSchema = z.object({
+  discussione: z.coerce.number().int().positive(),
+  padre: z.union([z.literal("").transform(() => null), z.coerce.number().int().positive()]),
+  testo: text(2, 3_000, "Il commento deve avere da 2 a 3000 caratteri."),
+});
+export const pictureNote = line(0, 200, "La descrizione dell'immagine può avere al massimo 200 caratteri.");
+
+export const targetSchema = z.object({ tipo: z.enum(["discussione", "commento"]), id: z.coerce.number().int().positive() });
+export const voteSchema = targetSchema.extend({ valore: z.union([z.literal(-1), z.literal(0), z.literal(1)]) });
+export const reportSchema = targetSchema.extend({ motivo: z.enum(keys(REPORT_REASONS), { error: "Scegli un motivo." }) });
+
+export const issueRequestSchema = z.object({
+  id: z.coerce.number().int().positive(),
+  cosa: text(5, 500, "Scrivi in due righe cosa bisogna fare."),
+});
+
+export const profileSchema = z.object({
+  bio: line(0, 160, "Le righe su di te possono avere al massimo 160 caratteri, senza andare a capo."),
+  avatar: z.string().max(40).transform((value) => value.split(",").map(Number)).refine(isAvatar, { message: "Scegli di nuovo l'avatar." }),
+});
+export const feedbackSchema = z.object({
+  testo: text(10, 2_000, "Il messaggio deve avere da 10 a 2000 caratteri."),
+  email: z.union([z.literal("").transform(() => null), email]),
+});
+export const reason = text(5, 500, "Scrivi il motivo della decisione.");
+
+export type Checked<T> = Readonly<{ ok: true; value: T }> | Readonly<{ ok: false; message: string; field: string | null }>;
+
+export function check<T>(schema: z.ZodType<T>, input: unknown): Checked<T> {
+  const result = schema.safeParse(input);
+  if (result.success) return { ok: true, value: result.data };
+  const issue = result.error.issues[0];
+  const known = issue && /[a-zà-ú]/u.test(issue.message) && !/^(?:Invalid|Too|Unrecognized)/u.test(issue.message);
+  return { ok: false, message: known ? issue.message : "Qualcosa non torna. Ricarica la pagina e riprova.", field: issue ? String(issue.path[0] ?? "") || null : null };
+}
+
+/** Every form arrives as FormData: files are read apart. */
+export function fields(form: FormData): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const [key, value] of form) if (typeof value === "string") result[key] = value;
+  return result;
+}

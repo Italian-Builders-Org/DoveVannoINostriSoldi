@@ -9,6 +9,7 @@ test("prepaint bootstrap and client navigation agree for atlas, comuni, subdomai
     "www.dovevannoinostrisoldi.com",
     "politici.dovevannoinostrisoldi.com",
     "comuni.dovevannoinostrisoldi.com",
+    "os.dovevannoinostrisoldi.com",
     "localhost",
   ];
   const paths = [
@@ -25,6 +26,9 @@ test("prepaint bootstrap and client navigation agree for atlas, comuni, subdomai
     "/mappe/ex-ilva",
     "/mappe/ex-ilva/",
     "/studi/ex-ilva",
+    "/os",
+    "/os/d/12",
+    "/osservatorio",
     "/privacy",
   ];
   for (const hostname of hosts) {
@@ -33,6 +37,8 @@ test("prepaint bootstrap and client navigation agree for atlas, comuni, subdomai
       runInNewContext(IMMERSIVE_INIT_SCRIPT, { location: { hostname, pathname }, document });
       const expected = immersiveKind(pathname, hostname);
       if (pathname.startsWith("/mappe/ex-ilva")) assert.equal(expected, "ex-ilva");
+      if (pathname.startsWith("/os/")) assert.equal(expected, "os");
+      if (pathname === "/osservatorio") assert.equal(expected, null);
       if (pathname === "/studi/ex-ilva") assert.equal(expected, null);
       assert.equal(
         document.documentElement.dataset.immersive ?? null,

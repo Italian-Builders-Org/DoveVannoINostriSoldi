@@ -704,6 +704,34 @@ html:is([data-immersive="comuni"], :has([data-immersive-page="comuni"])) #conten
   max-width: none;
 }
 
+html:is([data-immersive="os"], :has([data-immersive-page="os"])) .site-content {
+  margin-left: 0;
+  padding: 0;
+}
+html:is([data-immersive="os"], :has([data-immersive-page="os"])) .desktop-sidebar,
+html:is([data-immersive="os"], :has([data-immersive-page="os"])) .mobile-menu-trigger,
+html:is([data-immersive="os"], :has([data-immersive-page="os"])) .header,
+html:is([data-immersive="os"], :has([data-immersive-page="os"])) .site-header,
+html:is([data-immersive="os"], :has([data-immersive-page="os"])) header.site-header {
+  display: none !important;
+}
+html:is([data-immersive="os"], :has([data-immersive-page="os"])) body {
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: light-dark(#fff, #000);
+}
+html:is([data-immersive="os"], :has([data-immersive-page="os"])) #contenuto-principale {
+  min-height: 100dvh;
+  height: auto;
+  padding: 0;
+  max-width: none;
+}
+
+html[data-immersive="os"] .skip-link {
+  background: light-dark(#0b0c0c, #f4f6f6);
+  color: light-dark(#fff, #000);
+}
+
 html:has([data-immersive-page="ex-ilva"]) .site-content,
 html:is([data-immersive="mobilita"], :has([data-immersive-page="mobilita"])) .site-content {
   margin-left: 0;

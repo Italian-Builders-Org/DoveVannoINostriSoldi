@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { PRIVACY_NOTICE } from "@/lib/os/model";
+import { readAccess } from "@/lib/os/session";
+import { SUPPORT_EMAIL } from "@/lib/site";
+import s from "../os.module.css";
+
+export const metadata: Metadata = { title: "Privacy" };
+
+/** Approved by the project owner. Each line describes what the code does: change them together, and the date with them. */
+export default async function PrivacyPage() {
+  await readAccess();
+  return (
+    <div className={s.page}>
+      <h1>Privacy</h1>
+      <p className={s.mute}>Aggiornata il {new Intl.DateTimeFormat("it-IT", { dateStyle: "long", timeZone: "UTC" }).format(new Date(PRIVACY_NOTICE))}. Il titolare del trattamento è Domenico Gagliardi, per il progetto DVNS.</p>
+      <h2>Cosa raccogliamo</h2>
+      <ul>
+        <li>Quando ti iscrivi: nome (anche inventato), email e il motivo per cui vuoi partecipare.</li>
+        <li>Quando partecipi: discussioni, commenti, immagini, voti, segnalazioni e discussioni salvate.</li>
+        <li>Se mandi un feedback: il messaggio e, se vuoi, l&apos;email per risponderti.</li>
+      </ul>
+      <h2>Chi vede cosa</h2>
+      <p>Nome, avatar, profilo, discussioni e commenti sono pubblici. L&apos;email non viene mai mostrata. Il motivo dell&apos;iscrizione lo legge solo chi accetta le richieste. I voti si vedono solo come totale.</p>
+      <h2>Dove finisce quello che scrivi</h2>
+      <p>Quando per una discussione si apre una issue, il testo e i commenti nuovi vengono copiati su GitHub, negli Stati Uniti, dove chiunque può leggerli. I dati stanno su Supabase, il sito su Vercel, le email partono con Resend.</p>
+      <h2>Per quanto tempo</h2>
+      <ul>
+        <li>Email mai confermate: un giorno.</li>
+        <li>Iscrizioni non accettate: 30 giorni dopo la decisione.</li>
+        <li>Notifiche: 90 giorni. Feedback: un anno.</li>
+        <li>Il resto finché non cancelli il testo o l&apos;account.</li>
+      </ul>
+      <h2>I tuoi diritti</h2>
+      <p>Dal profilo puoi cancellare l&apos;account e tutto quello che hai scritto, anche su GitHub. GitHub può conservare una copia nella cronologia delle modifiche. Per vedere, correggere o cancellare i tuoi dati puoi anche scrivere a <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. Puoi presentare reclamo al Garante per la protezione dei dati personali.</p>
+      <h2>Cookie</h2>
+      <p>Uno solo, per ricordare che sei entrato. Dura 60 giorni. Il tema chiaro o scuro resta salvato solo nel tuo browser. Nessuna pubblicità.</p>
+    </div>
+  );
+}

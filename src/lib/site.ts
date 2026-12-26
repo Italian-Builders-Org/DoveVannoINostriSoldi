@@ -10,6 +10,8 @@ export const PUBLIC_SITE_URL = "https://www.dovevannoinostrisoldi.com";
 export const PUBLIC_POLITICI_URL = "https://politici.dovevannoinostrisoldi.com";
 /** Immersive municipal footprint; also reachable as `/comuni` on the main host. */
 export const PUBLIC_COMUNI_URL = "https://comuni.dovevannoinostrisoldi.com";
+/** DVNS OS, the forum linked to the GitHub issues; its pages live under `/os`. */
+export const PUBLIC_OS_URL = "https://os.dovevannoinostrisoldi.com";
 /** GTFS scheduled-speed explorer on the main host (static bundle under public/). */
 export const MOBILITA_MAP_PATH = "/mappe/mobilita";
 export const MOBILITA_MAP_EXPLORER_PATH = "/mappe/mobilita/explorer/index.html";

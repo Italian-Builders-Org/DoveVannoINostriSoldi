@@ -1,6 +1,6 @@
 -- Candidature alla piattaforma collaborativa DVNS (issue #1132).
--- Da applicare a un progetto Supabase dedicato: sono dati personali e non devono
--- stare accanto al corpus o alle quote dell'assistente.
+-- Sono dati personali nel progetto Supabase del sito: stanno in uno schema separato, con RLS
+-- attiva senza policy, e nessuno dei ruoli che leggono il corpus vi ha accesso.
 -- Il sito può soltanto inviare e confermare una candidatura con le due funzioni in
 -- fondo: il suo ruolo non legge, non modifica e non cancella le righe.
 create schema if not exists dvns_collabora;
@@ -10,7 +10,7 @@ revoke all on schema dvns_collabora from public, anon, authenticated;
 do $$
 begin
   if not exists (select from pg_roles where rolname = 'dvns_collabora_web') then
-    create role dvns_collabora_web nologin noinherit connection limit 10;
+    create role dvns_collabora_web nologin noinherit connection limit 5;
   end if;
 end;
 $$;

@@ -69,11 +69,12 @@ test("form choices match what the database accepts", async () => {
   assert.deepEqual(list(/weekly_availability in \(([^)]+)\)/), [...contract.COMMUNITY_AVAILABILITY]);
 });
 
-test("only the restricted role on a dedicated project is accepted", () => {
-  const good = "postgresql://dvns_collabora_web.abcdefghijklmnopqrst:pw@aws-0-eu-west-1.pooler.supabase.com:6543/postgres?sslmode=require";
+test("only the restricted role on the site project is accepted", () => {
+  const good = "postgresql://dvns_collabora_web.zvqhikeylxynsljwgosc:pw@aws-0-eu-west-1.pooler.supabase.com:6543/postgres?sslmode=require";
   assert.equal(communityDatabaseUrl(good), good);
   for (const bad of [
-    undefined, "", good.replace("dvns_collabora_web", "postgres"), good.replace("abcdefghijklmnopqrst", "zvqhikeylxynsljwgosc"),
+    undefined, "", good.replace("dvns_collabora_web", "postgres"), good.replace("zvqhikeylxynsljwgosc", "abcdefghijklmnopqrst"),
+    good.replace("dvns_collabora_web", "dvns_vercel_prod"),
     good.replace("sslmode=require", "sslmode=disable"), good.replace("pooler.supabase.com", "evil.test"), good.replace(":pw@", "@"),
   ]) assert.throws(() => communityDatabaseUrl(bad), /mancante o non valida/);
   const local = "postgresql://dvns_collabora_web:pw@127.0.0.1:5999/test";

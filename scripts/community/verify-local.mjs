@@ -18,7 +18,7 @@ const password = "solo-locale";
 const quiet = { max: 1, onnotice: () => {} };
 const server = postgres(adminUrl.href, quiet);
 // Supabase provides these roles; a plain PostgreSQL does not.
-for (const role of ["anon", "authenticated"]) {
+for (const role of ["anon", "authenticated", "dvns_vercel_prod"]) {
   await server.unsafe(`do $$ begin if not exists (select from pg_roles where rolname='${role}') then create role ${role} nologin; end if; end $$`);
 }
 await server.unsafe(`create database ${name}`);
@@ -125,13 +125,13 @@ try {
     "select dvns_collabora.delete_unconfirmed()"]) {
     await assert.rejects(web.unsafe(sql), { code: "42501" }, sql);
   }
-  for (const role of ["anon", "authenticated"]) {
+  for (const role of ["anon", "authenticated", "dvns_vercel_prod"]) {
     await assert.rejects(admin.begin(async (tx) => {
       await tx.unsafe(`set local role ${role}`);
       await tx.unsafe(`select 1 from ${table}`);
     }), { code: "42501" });
   }
-  step("il ruolo del sito e quelli pubblici non possono leggere, modificare o cancellare");
+  step("il ruolo del sito e quelli degli altri lettori non possono leggere, modificare o cancellare");
 
   await assert.rejects(admin.unsafe(`update ${table} set status = 'accepted' where id = '${id}'`), { code: "23514" });
   await assert.rejects(admin.unsafe(`update ${table} set status = 'declined', review_notes = 'Motivo abbastanza lungo', reviewed_at = now() where id = '${id}'`), { code: "23514" });

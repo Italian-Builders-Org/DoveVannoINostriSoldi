@@ -15,6 +15,7 @@ nascono solo dopo l'accettazione e non fanno parte di questo modulo.
 
 - Il ruolo del sito, `dvns_collabora_web`, esegue solo le due funzioni di invio e conferma. Non
   può leggere, modificare o cancellare candidature. `anon` e `authenticated` non hanno accesso.
+- Lo schema è separato dal corpus. I ruoli `dvns_vercel_*` che leggono i dati del sito non vi accedono.
 - L'API non restituisce mai email o note di revisione. I log contengono solo il passaggio fallito.
 - L'invio non rivela se un'email è già presente: lo scopre solo chi ha ricevuto il codice.
 - `accepted`, `waitlist` e `declined` richiedono email confermata, revisore, data e un motivo di
@@ -29,11 +30,11 @@ codice, codice valido 15 minuti. BotID va aggiunto insieme al form, perché rich
 
 ## Attivazione
 
-1. Creare un progetto Supabase dedicato, in una regione UE. Il codice rifiuta il progetto del corpus.
-2. Applicare la migrazione e controllare che in `cron.job` ci sia `dvns-collabora-non-confermate`.
-3. Abilitare il ruolo: `alter role dvns_collabora_web login password '...'`.
-4. Impostare su Vercel `COLLABORA_DATABASE_URL`, `RESEND_API_KEY` e `COLLABORA_FROM_EMAIL`.
-5. Pubblicare prima l'informativa privacy approvata. Il form deve inviare la data di quella versione.
+1. Applicare la migrazione al progetto Supabase del sito. Crea solo lo schema `dvns_collabora` e il suo
+   ruolo, attiva `pg_cron` se manca e non tocca le altre tabelle. Poi controllare che in `cron.job` ci sia `dvns-collabora-non-confermate`.
+2. Abilitare il ruolo: `alter role dvns_collabora_web login password '...'`.
+3. Impostare su Vercel `COLLABORA_DATABASE_URL`, `RESEND_API_KEY` e `COLLABORA_FROM_EMAIL`.
+4. Pubblicare prima l'informativa privacy approvata. Il form deve inviare la data di quella versione.
 
 ## Verifica
 

@@ -5,8 +5,9 @@ import type { CommunityApplication } from "./application";
 
 /** Role allowed to run the two public functions and nothing else: it cannot read applications. */
 export const COMMUNITY_WEB_ROLE = "dvns_collabora_web";
-/** The corpus project: personal data must never be written there. */
-const CORPUS_PROJECT = "zvqhikeylxynsljwgosc";
+/** The project already used by the site; applications live in their own schema. */
+const PROJECT = "zvqhikeylxynsljwgosc";
+const POOLER_HOST = "aws-0-eu-west-1.pooler.supabase.com";
 
 export function communityDatabaseUrl(value = process.env.COLLABORA_DATABASE_URL): string {
   try {
@@ -14,10 +15,8 @@ export function communityDatabaseUrl(value = process.env.COLLABORA_DATABASE_URL)
     if (!["postgres:", "postgresql:"].includes(url.protocol) || !url.password) throw new Error();
     // Local verification against a disposable database, never on Vercel.
     if (!process.env.VERCEL && url.hostname === "127.0.0.1" && url.username === COMMUNITY_WEB_ROLE) return url.href;
-    const [role, project, ...rest] = url.username.split(".");
-    if (role !== COMMUNITY_WEB_ROLE || rest.length || !/^[a-z]{20}$/u.test(project ?? "") || project === CORPUS_PROJECT ||
-      !/^aws-\d+-[a-z0-9-]+\.pooler\.supabase\.com$/u.test(url.hostname) || url.pathname !== "/postgres" ||
-      url.searchParams.getAll("sslmode").length !== 1 ||
+    if (url.username !== `${COMMUNITY_WEB_ROLE}.${PROJECT}` || url.hostname !== POOLER_HOST ||
+      url.pathname !== "/postgres" || url.searchParams.getAll("sslmode").length !== 1 ||
       !["require", "verify-full"].includes(url.searchParams.get("sslmode") ?? "") ||
       (url.port && url.port !== "5432" && url.port !== "6543")) throw new Error();
     url.port = "6543";

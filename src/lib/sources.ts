@@ -418,6 +418,19 @@ export const sourceCatalog: PublicSource[] = [
     joinKeys: ["regione", "mese", "gestione fondi", "ramo di attività"],
   },
   {
+    slug: "rna-aiuti-stato",
+    name: "Registro Nazionale degli Aiuti di Stato",
+    owner: "Ministero delle Imprese e del Made in Italy",
+    area: "Aiuti di Stato alle imprese",
+    cadence: "Settimanale alla fonte; il nostro snapshot si aggiorna a mano",
+    coverage:
+      "Aiuti concessi da dicembre 2016, per anno, Regione, ente, misura, settore, dimensione e procedura, più le 50 società con gli importi più alti; l'ultimo mese è parziale",
+    format: "XML mensili in ZIP · snapshot JSON verificato",
+    url: "https://www.incentivitalia.gov.it/open-data/aiuti",
+    note: "Sono aiuti concessi, non pagati. Elemento di aiuto e importo nominale sono misure diverse e non si sommano. Le garanzie sono prestiti coperti dallo Stato, non soldi versati, e restano separate. Mancano gli aiuti ad agricoltura e pesca, che hanno registri propri. Pubblichiamo i nomi delle società più grandi, mai quelli delle persone fisiche. Licenza CC BY 4.0.",
+    joinKeys: ["anno", "Regione", "ente concedente", "codice della misura (CAR)"],
+  },
+  {
     slug: "aifa-spesa-consumi",
     name: "AIFA · spesa e consumo farmaci per ATC",
     owner: "AIFA — Agenzia Italiana del Farmaco",

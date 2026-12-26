@@ -1,0 +1,46 @@
+{
+  "datasetId": "rna-aiuti-stato",
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "UTF-8 JSON, chiavi ordinate, separatori compatti",
+    "dataArtifact": {
+      "bytes": 622660,
+      "path": "src/data/generated/rna-aiuti-stato.data.json",
+      "sha256": "6b63350b3f0f62c2574c18d158daec01a6be2f9405698b5a15b459215430c0c0"
+    },
+    "sourceLockSha256": "9d47795bd18bf26e52ba9d3f4eb3624ca0631ba47088ef1fd93f0766e97190ed"
+  },
+  "observedAt": "2026-12-26",
+  "period": {
+    "from": "2016-12",
+    "lastGrantDate": "2026-12-02",
+    "partialMonth": "2026-12",
+    "to": "2026-12"
+  },
+  "schemaVersion": 1,
+  "semantics": {
+    "periodo": {
+      "note": "Data di concessione. L'ultimo mese è parziale: arriva al 2026-12-02.",
+      "referencePeriod": "2016-12/2026-12"
+    },
+    "soldi": {
+      "nature": "aiuti concessi (elemento di aiuto e importo nominale), non pagamenti",
+      "unit": "centesimi di euro"
+    }
+  },
+  "source": {
+    "acquisitionDate": "2026-12-26",
+    "bytes": 2269973281,
+    "checkedAt": "2026-12-26",
+    "fileUrlPattern": "https://www.incentivitalia.gov.it/open-data/aiuti/<nome file>",
+    "files": 139,
+    "filesPublishedFrom": "2026-11-18",
+    "filesPublishedTo": "2026-12-20",
+    "landingUrl": "https://www.incentivitalia.gov.it/open-data/aiuti",
+    "licenseId": "CC-BY-4.0",
+    "licenseUrl": "https://www.incentivitalia.gov.it/open-data",
+    "owner": "Ministero delle Imprese e del Made in Italy, Registro Nazionale degli Aiuti di Stato",
+    "partialMonth": "2026-12",
+    "publicationDate": "2026-12-19"
+  }
+}

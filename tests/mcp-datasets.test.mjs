@@ -4,6 +4,7 @@ import "./helpers/register-ts-alias.mjs";
 
 const { ACTIVE_DATASET_IDS, DATASET_IDS, datasetCatalog, registeredDatasetCatalog } = await import("../src/lib/mcp/catalog.ts");
 const { queryPublicDataset } = await import("../src/lib/mcp/datasets.ts");
+const { datasetQuerySchema } = await import("../src/lib/mcp/query-schema.ts");
 const { sourceCatalog } = await import("../src/lib/sources.ts");
 
 test("MCP catalog has one descriptor per stable dataset id and valid source references", () => {
@@ -772,6 +773,21 @@ test("la proiezione MCP inps_naspi rifiuta filtri non dichiarati", async () => {
     () => queryPublicDataset({ dataset: "inps_naspi", region: "Lazio" }),
     /Filtri non supportati/,
   );
+});
+
+test("il dataset MCP rna_aiuti_stato filtra per voce e forma e tiene separate le garanzie", async () => {
+  const aid = datasetCatalog.find((dataset) => dataset.id === "rna_aiuti_stato");
+  assert.deepEqual(aid.sourceIds, ["rna-aiuti-stato"]);
+  assert.match(aid.caveat, /concessi, non pagati/);
+  assert.match(aid.caveat, /garanzie sono prestiti coperti/);
+  // The longest form id must pass the shared query schema.
+  const query = datasetQuerySchema.parse({
+    dataset: "rna_aiuti_stato", table: "region", code: "lazio", year: 2021, family: "garanzia-quadro-temporaneo",
+  });
+  const result = await queryPublicDataset(query);
+  assert.equal(result.rows.length, 1);
+  assert.deepEqual([result.rows[0].key, result.rows[0].form], ["lazio", "garanzia-quadro-temporaneo"]);
+  await assert.rejects(() => queryPublicDataset({ dataset: "rna_aiuti_stato", region: "Lazio" }), /Filtri non supportati/);
 });
 
 test("il dataset MCP istat_cofog dichiara fonte, filtri e caveat sul perimetro", () => {

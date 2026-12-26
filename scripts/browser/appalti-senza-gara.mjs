@@ -141,15 +141,14 @@ try {
       },
     });
     await runScenario(browser, {
-      suite: "appalti-senza-gara", label: `Ultime novità in home ${width}px`, pathname: "/", width, expectedFailure: ownError,
+      suite: "appalti-senza-gara", label: `Gli studi in home ${width}px`, pathname: "/", width, expectedFailure: ownError,
       async validate(page) {
-        const links = await page.$$eval("[data-home-updates] a", (els) => els.map((el) => el.getAttribute("href")));
-        assert.equal(links.length, 3, "tre novità");
-        assert.ok(links.includes(STUDY), "manca lo studio tra le novità");
-        await page.$eval("[data-home-updates]", (el) => el.scrollIntoView());
-        await page.waitForFunction(() => [...document.querySelectorAll("[data-home-updates] img")].every((img) => img.complete && img.naturalWidth > 0));
-        const box = await page.$("[data-home-updates]");
-        await box.screenshot({ path: `${screenshots}/novita-${width}.png` });
+        // The study left the three latest updates: the strip is now the only way to reach it from the home.
+        const card = `[data-home-studies] a[href="${STUDY}"]`;
+        assert.ok(await page.$(card), "manca lo studio nella striscia della home");
+        assert.equal(await page.$(`[data-home-updates] a[href="${STUDY}"]`), null, "lo studio compare due volte in home");
+        await page.$eval(card, (el) => el.scrollIntoView());
+        await page.waitForFunction((selector) => { const img = document.querySelector(`${selector} img`); return img?.complete && img.naturalWidth > 0; }, {}, card);
       },
     });
   }

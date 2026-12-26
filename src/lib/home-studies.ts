@@ -21,6 +21,14 @@ export type HomeStudy = Readonly<{
 
 export const HOME_STUDIES: readonly HomeStudy[] = [
   {
+    id: "appalti-senza-gara",
+    href: "/appalti/senza-gara",
+    kind: "Studio",
+    topic: "Appalti",
+    title: "Appalti senza gara: dove sono e chi li affida",
+    preview: { source: "live", target: { kind: "element", selector: "main figure[class*='mapFigure'] svg" } },
+  },
+  {
     id: "manovra-2027-2029",
     href: "/studi/manovra-2027-2029",
     kind: "Studio",

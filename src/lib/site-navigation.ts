@@ -129,6 +129,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
           { href: "/imprese?metric=turnover", label: "Fatturato aggregato (ISTAT)" },
         ],
       },
+      { href: "/imprese/aiuti-di-stato", label: "Aiuti di Stato", group: "Imprese" },
       { href: "/poverta", label: "Povertà assoluta e relativa", group: "Società" },
       { href: "/disuguaglianza", label: "Disuguaglianza dei redditi", group: "Società" },
       { href: "/istruzione", label: "Atlante della scuola", group: "Istruzione" },

@@ -3079,6 +3079,34 @@
       "trustModel": "Source-lock: le nove risposte SDMX-ML ufficiali dei package dfb_st_naspi_* (IODL 2.0 verificata per package) sono acquisite localmente e vincolate per URL, byte, SHA-256 e istante di preparazione SDMX; --check valida il bundle committato senza rete. Le distribuzioni CSV e JSON della stessa fonte sono scartate e il motivo e' nel lock. Copertura piena, celle soppresse distinte dallo zero e tre riconciliazioni ESATTE (regioni sulle ripartizioni, province sulle regioni, taglio per sesso contro taglio per eta') falliscono chiuse."
     },
     {
+      "id": "rna-aiuti-stato",
+      "owner": "Registro Nazionale degli Aiuti di Stato, aggregati da dicembre 2016",
+      "files": [
+        "src/data/generated/rna-aiuti-stato.data.json",
+        "src/data/generated/rna-aiuti-stato.meta.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/rna_aiuti_stato_snapshot.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_rna_aiuti_stato_snapshot.py"
+      ],
+      "nodeTests": [
+        "tests/rna-aiuti-stato.test.mjs",
+        "tests/rna-aiuti-stato-route.test.mjs",
+        "tests/rna-aiuti-stato-view.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/rna_aiuti_stato_snapshot.py --input-dir <cartella con gli archivi mensili del lock> --write",
+        "requiresNetworkInput": true
+      },
+      "sourceSpec": "scripts/etl/specs/rna-aiuti-stato.source.json",
+      "refreshWorkflow": null,
+      "trustModel": "Source-lock: gli archivi XML mensili ufficiali (CC BY 4.0) sono acquisiti in locale e vincolati per nome, byte e SHA-256; --check valida gli artefatti senza rete. La fonte si aggiorna ogni settimana, lo snapshot a mano. Escono aggregati e le 50 società più grandi; mai nomi o codici fiscali di persone fisiche. Ogni tabella deve sommare esattamente ai totali nazionali per anno e forma; mesi mancanti, concessioni ripetute, valori sconosciuti e caratteri vietati nei campi usati fermano la build."
+    },
+    {
       "id": "inps-assegno-unico-2022-2024",
       "owner": "INPS Assegno Unico nuclei e figli 2022-2024",
       "files": [

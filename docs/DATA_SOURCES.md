@@ -943,6 +943,61 @@ mirati**, non la irregolarità dell’economia. Superficie fonte + API + MCP, se
 - Source lock: `scripts/etl/specs/inl-vigilanza-2025.source.json`.
 - Offline: `python3 scripts/etl/inl_vigilanza_snapshot.py --check`.
 
+### Registro Nazionale degli Aiuti di Stato · aggregati
+
+Aiuti di Stato **concessi, non pagati**, da dicembre 2016 (issue #1056). La fonte
+sono gli archivi XML mensili pubblicati dal MIMIT su Incentivi Italia, licenza
+CC BY 4.0. Il Registro si aggiorna ogni settimana; **il nostro snapshot si
+aggiorna a mano** e resta fermo ai file del lock. L'ultimo mese è parziale:
+`period.lastGrantDate` indica l'ultimo giorno coperto (2 dicembre 2026). La pagina
+della fonte è aggiornata al 19 dicembre 2026; i singoli file sono stati pubblicati
+tra il 18 novembre e il 20 dicembre 2026.
+
+Nel repository entrano aggregati e le 50 società con gli importi più alti senza
+garanzie. **Le persone fisiche non hanno mai un nome o un codice fiscale**: molti
+beneficiari sono ditte individuali. Una società entra solo con un codice fiscale di
+11 cifre e una forma giuridica nel nome, altrimenti lo script si ferma. Le tabelle sono `total`, `region`, `body` (ente
+concedente), `measure`, `sector`, `size` e `procedure`. Ognuna somma esattamente
+ai totali nazionali per anno e forma: sono tagli dello stesso totale e non si
+sommano fra loro.
+
+- **Due misure:** elemento di aiuto e importo nominale, in centesimi di euro. Non
+  si sommano.
+- **Garanzie separate:** sono prestiti coperti dallo Stato, non soldi versati. Per
+  i quadri temporanei COVID e Ucraina l'elemento di aiuto registrato è quasi
+  uguale all'importo garantito.
+- **Enti e misure:** si pubblicano i principali, gli altri sono raccolti in
+  `altri-enti` e `altre-misure`.
+- **Nominali anomali:** alcuni importi nominali sembrano errori di inserimento, molto
+  più alti dell'elemento di aiuto. Restano come sono nel Registro e sono contati in
+  `nominalOutliers`.
+- **Voci delle misure:** `body` è solo l'ente che la usa più spesso e `bodies` il
+  numero di enti; `largestAidCents` è l'aiuto singolo più grande, senza garanzie.
+- **Società:** `tabella=company` copre tutto il periodo e non ha altri filtri. Le
+  società sono distinte per codice fiscale, quindi quelle di un gruppo restano
+  separate. `aids` qui conta solo gli aiuti senza garanzie.
+- **COVID, Ucraina e Medio Oriente:** `frameworks` conta gli aiuti concessi con le
+  regole europee di crisi, riconosciute dal codice del regolamento. Esclude le
+  garanzie ed è già compreso nei totali. Esce con `tabella=total` senza `forma`.
+- **Numero di aiuti:** `aids` comprende le garanzie. È `null` per settori, procedure
+  e forme, dove un aiuto può stare in più righe.
+- **Fuori dal perimetro:** aiuti ad agricoltura e pesca, che hanno registri propri.
+- **Settori:** NACE 2 e NACE 2.1 usano lettere uguali per attività diverse e non si
+  confrontano.
+- Un importo alto non indica da solo uno spreco o un'irregolarità.
+
+- API: `/api/imprese/aiuti-di-stato`, filtri `tabella` / `anno` / `voce` / `forma`.
+  Senza `tabella` restituisce i totali nazionali; `voce` richiede una tabella. Un
+  filtro non è obbligatorio: ogni tabella intera resta sotto 200 KB, limite fissato
+  da un test.
+- MCP: `query_dataset` con `dataset: "rna_aiuti_stato"`; la voce va in `code`, la
+  forma in `family`.
+- Pagina: `/imprese/aiuti-di-stato`.
+- Source lock: `scripts/etl/specs/rna-aiuti-stato.source.json`.
+- Rigenerazione: `python3 scripts/etl/rna_aiuti_stato_snapshot.py --input-dir
+  <cartella con gli archivi del lock> --write`.
+- Offline: `python3 scripts/etl/rna_aiuti_stato_snapshot.py --check`.
+
 ### Dati sui pagamenti art. 4-bis
 Nel 2026 ANAC ha pubblicato uno schema di riferimento per i dati sui pagamenti nella sezione “Amministrazione Trasparente”.
 

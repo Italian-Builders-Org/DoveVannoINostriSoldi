@@ -395,6 +395,11 @@ export const DATASET_SITE_LINKS: Readonly<Record<DatasetId, DatasetLinkResolver>
   inps_integrazioni_salariali: [],
   inps_cig_fondi_solidarieta: [],
   inl_vigilanza: [],
+  rna_aiuti_stato: [{
+    href: "/imprese/aiuti-di-stato",
+    title: "Aiuti di Stato alle imprese",
+    description: "Aiuti concessi per anno, Regione, ente, misura e settore",
+  }],
   aifa_farmaci_spesa: [{
     href: "/spese/sanita",
     title: "Spesa pubblica per la sanità",

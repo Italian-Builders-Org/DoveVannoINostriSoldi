@@ -166,6 +166,7 @@ export default async function ImpresePage({
           <div className={styles.heroMeta}>
 
             <span>ATECO 2007 agg. 2022 · 20 regioni</span>
+            <Link className="link-arrow" href="/imprese/aiuti-di-stato">Aiuti di Stato alle imprese</Link>
             <Link className="link-arrow" href="/metodologia">Come leggiamo i numeri</Link>
           </div>
         </header>
@@ -370,6 +371,7 @@ export default async function ImpresePage({
         <div className={styles.heroMeta}>
 
           <span>ATECO 2025 · 20 regioni</span>
+          <Link className="link-arrow" href="/imprese/aiuti-di-stato">Aiuti di Stato alle imprese</Link>
           <Link className="link-arrow" href="/metodologia">Come leggiamo i numeri</Link>
         </div>
       </header>

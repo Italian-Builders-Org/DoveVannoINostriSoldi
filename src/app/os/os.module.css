@@ -180,7 +180,7 @@
 .prose :is(ul, ol) { display: grid; gap: 5px; padding-left: 24px; }
 .prose blockquote { padding-left: 14px; border-left: 1px solid var(--control); color: var(--muted); }
 .prose pre { overflow-x: auto; margin: 0; padding: 12px 14px; border-radius: 4px; background: var(--soft); font-size: 15px; }
-.prose code { font-family: ui-monospace, monospace; font-size: .92em; }
+.prose code { font-family: var(--font-mono); font-size: .92em; }
 .prose hr { width: 100%; border: 0; border-top: 1px solid var(--line); }
 .prose [data-table] { overflow-x: auto; }
 .prose table { border-collapse: collapse; font-size: 15px; }

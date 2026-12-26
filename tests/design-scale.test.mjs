@@ -13,7 +13,8 @@ const tokens = await readFile(new URL("../src/app/design-system.css", import.met
 const globals = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
 
 // The assistant keeps its own reviewed scale (PR #894, covered by its E2E measurements).
-const EXEMPT = new Set(["app/assistente/assistant.module.css"]);
+// DVNS OS is a separate site with its own typeface, scale and accent, all declared in one module (docs/DVNS_OS.md).
+const EXEMPT = new Set(["app/assistente/assistant.module.css", "app/os/os.module.css"]);
 
 async function modules(dir = root) {
   const found = [];

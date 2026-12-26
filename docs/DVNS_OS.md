@@ -5,6 +5,9 @@ Pagine in `src/app/os/`, logica in `src/lib/os/`, database in
 `supabase/migrations/20261226140000_dvns_os.sql`. Finché manca
 `DVNS_OS_DATABASE_URL` tutte le pagine rispondono 404.
 
+Ha un aspetto proprio, diverso dal sito: carattere, misure e colori stanno tutti
+in `src/app/os/os.module.css`, che per questo è escluso da `tests/design-scale.test.mjs`.
+
 ## Come funziona
 
 - Chiunque legge. Ci si iscrive con un codice via email; una persona accetta la

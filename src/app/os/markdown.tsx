@@ -109,7 +109,7 @@ function blocks(rows: readonly string[], depth = 0): ReactNode[] {
       const body: string[] = [];
       for (i += 1; i < rows.length && !rows[i]!.trim().startsWith(fence[1]!); i += 1) body.push(rows[i]!);
       i += 1;
-      result.push(<pre key={key} tabIndex={0}><code>{body.join("\n")}</code></pre>);
+      result.push(<pre key={key} role="region" aria-label="Codice" tabIndex={0}><code>{body.join("\n")}</code></pre>);
       continue;
     }
     const heading = row.length < 1_000 ? HEADING.exec(row) : null;

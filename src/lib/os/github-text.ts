@@ -30,22 +30,21 @@ const inline = (value: string) => forGitHub(value).replace(/[\\`*_[\]<>#|]/gu, "
 type Links = Readonly<{ page: string; picture: string | null; pictureNote: string }>;
 const picture = (links: Links) => links.picture ? [`![${inline(links.pictureNote) || "Immagine"}](${links.picture})`] : [];
 
-/** `own` is true when the person opens the issue with their own GitHub account. */
-export function issueBody(entry: Readonly<{ text: string; author: string | null; own: boolean; links: Links; mark: string }>): string {
+export function issueBody(entry: Readonly<{ text: string; author: string | null; links: Links; mark: string }>): string {
   const from = `[DVNS OS](${entry.links.page})`;
   return [
     forGitHub(entry.text), ...picture(entry.links), "---",
-    entry.own ? `_Aperta da ${from}_` : `_Proposta da ${inline(entry.author ?? "una persona")} su ${from}_`,
+    `_Proposta da ${inline(entry.author ?? "una persona")} su ${from}_`,
     entry.mark,
   ].join("\n\n");
 }
 
-export function commentBody(entry: Readonly<{ text: string; author: string | null; own: boolean; links: Links; mark: string; parent: Readonly<{ autore: string; testo: string }> | null }>): string {
+export function commentBody(entry: Readonly<{ text: string; author: string | null; links: Links; mark: string; parent: Readonly<{ autore: string; testo: string }> | null }>): string {
   const quote = entry.parent
     ? [`> **${inline(entry.parent.autore) || "Risposta"}:** ${inline(plainText(entry.parent.testo)).slice(0, 200)}`]
     : [];
   return [
-    ...(entry.own ? [] : [`**${inline(entry.author ?? "Una persona")}** su [DVNS OS](${entry.links.page}):`]),
+    `**${inline(entry.author ?? "Una persona")}** su [DVNS OS](${entry.links.page}):`,
     ...quote, forGitHub(entry.text), ...picture(entry.links), entry.mark,
   ].join("\n\n");
 }

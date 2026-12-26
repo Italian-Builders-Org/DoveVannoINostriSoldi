@@ -15,6 +15,8 @@ function sentence({ tipo, da, titolo, motivo }: Notice): string {
   if (tipo === "risposta") return `${who} ti ha risposto in «${titolo}»`;
   if (tipo === "approvata") return `La tua discussione «${titolo}» è stata approvata`;
   if (tipo === "non_approvata") return `La tua discussione «${titolo}» non è stata approvata${motivo ? `: ${motivo}` : ""}`;
+  if (tipo === "issue_approvata") return `Si apre una issue su GitHub per «${titolo}»`;
+  if (tipo === "issue_non_approvata") return `La issue per «${titolo}» non si apre${motivo ? `: ${motivo}` : ""}`;
   return "Un tuo testo è stato tolto dal forum";
 }
 

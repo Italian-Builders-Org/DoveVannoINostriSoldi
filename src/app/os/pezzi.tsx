@@ -9,7 +9,7 @@ import {
   type Author, type Comment, type CommentNode, type Discussion, type Picture, type Topic, type Viewer,
 } from "@/lib/os/model";
 import { REPO_URL } from "@/lib/site";
-import { CommentForm, Fold, More, Save, Share, Vote } from "./interazioni";
+import { CommentForm, Fold, Icon, More, Save, Share, Vote } from "./interazioni";
 import { Markdown } from "./markdown";
 import s from "./os.module.css";
 
@@ -61,6 +61,7 @@ export function Meta({ item, now }: { item: Discussion; now: number }) {
       <Byline author={item.autore} />
       <time dateTime={item.creata}>{timeAgo(item.creata, now)}</time>
       <State item={item} />
+      {item.stato === "pubblica" && item.numero === null && item.issue !== "no" && <span className={s.tag}>{item.issue === "richiesta" ? "Issue richiesta" : "Issue approvata"}</span>}
       {item.numero !== null && (
         <a className={s.tag} href={`${REPO_URL}/issues/${item.numero}`} target="_blank" rel="noopener">
           GitHub #{item.numero}{!item.aperta && ", chiusa"}
@@ -72,27 +73,31 @@ export function Meta({ item, now }: { item: Discussion; now: number }) {
 
 export const canTakePart = (viewer: Viewer | null) => viewer?.stato === "attivo";
 
-export function DiscussionRow({ item, viewer, now }: { item: Discussion; viewer: Viewer | null; now: number }) {
+/** A discussion in the list: the whole box leads to it, the commands stay on top. */
+export function Post({ item, viewer, now }: { item: Discussion; viewer: Viewer | null; now: number }) {
+  const text = plainText(item.testo).slice(0, 400);
   return (
-    <li className={item.immagine ? `${s.row} ${s.rowPicture}` : s.row}>
-      <Vote kind="discussione" id={item.id} total={item.voti} mine={item.mioVoto} own={item.mia} member={canTakePart(viewer)} />
-      <div className={s.stackTight}>
-        <h2 className={s.rowTitle}><Link href={discussionPath(item.id)} prefetch={false}>{item.titolo}</Link></h2>
-        <div className={s.meta}>
-          <TopicName topic={item.argomento} />
-          <time dateTime={item.creata}>{timeAgo(item.creata, now)}</time>
-          {item.commenti > 0 && <span>{plural(item.commenti, "commento", "commenti")}</span>}
-          <State item={item} />
-        </div>
+    <li className={s.post}>
+      <div className={s.meta}>
+        <TopicName topic={item.argomento} />
+        <time dateTime={item.creata}>{timeAgo(item.creata, now)}</time>
+        <State item={item} />
       </div>
-      <Figure picture={item.immagine} small />
+      <h2 className={s.postTitle}><Link href={discussionPath(item.id)} prefetch={false}>{item.titolo}</Link></h2>
+      {text && <p className={s.excerpt}>{text}</p>}
+      <Figure picture={item.immagine} />
+      <div className={s.actions}>
+        <Vote kind="discussione" id={item.id} total={item.voti} mine={item.mioVoto} own={item.mia} member={canTakePart(viewer)} pill />
+        <Link className={s.pill} href={`${discussionPath(item.id)}#commenti`} prefetch={false} aria-label={plural(item.commenti, "commento", "commenti")}><Icon sign="comment" />{item.commenti}</Link>
+        {item.stato === "pubblica" && <Share path={discussionPath(item.id)} title={item.titolo} pill />}
+      </div>
     </li>
   );
 }
 
 export function DiscussionList({ items, viewer, now, empty }: { items: readonly Discussion[]; viewer: Viewer | null; now: number; empty: ReactNode }) {
   if (items.length === 0) return <p className={s.empty}>{empty}</p>;
-  return <ul className={s.list}>{items.map((item) => <DiscussionRow key={item.id} item={item} viewer={viewer} now={now} />)}</ul>;
+  return <ul className={s.posts}>{items.map((item) => <Post key={item.id} item={item} viewer={viewer} now={now} />)}</ul>;
 }
 
 function CommentItem({ item, viewer, now, open, depth }: { item: CommentNode; viewer: Viewer | null; now: number; open: boolean; depth: number }) {
@@ -115,7 +120,7 @@ function CommentItem({ item, viewer, now, open, depth }: { item: CommentNode; vi
         answers={depth === 0 ? item.risposte.length : 0}
         replies={replies}
         actions={<>
-          <Vote kind="commento" id={item.id} total={item.voti} mine={item.mioVoto} own={item.mio} member={member} flat />
+          <Vote kind="commento" id={item.id} total={item.voti} mine={item.mioVoto} own={item.mio} member={member} />
         </>}
         more={member && (
           <More kind="commento" id={item.id} own={item.mio} fromHere={item.origine === "os"} admin={viewer?.ruolo === "admin"}>
@@ -157,10 +162,11 @@ export function DiscussionActions({ item, viewer }: { item: Discussion; viewer: 
   const live = item.stato === "pubblica" || item.stato === "in_attesa";
   return (
     <div className={s.actions}>
-      {live && <Vote kind="discussione" id={item.id} total={item.voti} mine={item.mioVoto} own={item.mia} member={member} flat />}
-      {item.stato === "pubblica" && <Share path={discussionPath(item.id)} title={item.titolo} />}
+      {live && <Vote kind="discussione" id={item.id} total={item.voti} mine={item.mioVoto} own={item.mia} member={member} pill />}
+      {item.stato === "pubblica" && <Share path={discussionPath(item.id)} title={item.titolo} pill />}
       {member && live && <Save id={item.id} saved={item.salvata} />}
-      {member && <More kind="discussione" id={item.id} own={item.mia} fromHere={item.origine === "os"} admin={viewer?.ruolo === "admin" && live} />}
+      {member && <More kind="discussione" id={item.id} own={item.mia} fromHere={item.origine === "os"} admin={viewer?.ruolo === "admin" && live}
+        issue={item.stato === "pubblica" && item.origine === "os" && item.issue === "no"} pill />}
     </div>
   );
 }

@@ -1,5 +1,4 @@
 import "server-only";
-import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { commentBody, issueBody, marker, readMarker, topicOf } from "@/lib/os/github-text";
 import { discussionPath, picturePath } from "@/lib/os/model";
@@ -10,26 +9,20 @@ import { REPO_URL } from "@/lib/site";
 
 /**
  * Both directions of the link with the GitHub issues. It uses the App already
- * installed for `/api/segnalazioni`, plus the user authorization of that same
- * App: https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app
+ * installed for `/api/segnalazioni`. Everything is written by the
+ * App itself, with the name of the person in the text: https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app
  */
 export const REPO = new URL(REPO_URL).pathname.slice(1);
 const LABEL = "DVNS OS";
 const TIMEOUT_MS = 8_000;
 
 const setting = (name: string) => (process.env[name] ?? "").trim();
-/** Signs our marks and encrypts the tokens of the linked accounts. */
+/** Signs our marks. */
 export const osSecret = () => {
   const value = setting("DVNS_OS_SECRET");
   return value.length >= 32 ? value : null;
 };
 export const gitHubReady = () => readGitHubAppConfig() !== null && osSecret() !== null;
-const oauthApp = () => {
-  const id = setting("DVNS_OS_GITHUB_CLIENT_ID");
-  const secret = setting("DVNS_OS_GITHUB_CLIENT_SECRET");
-  return id && secret && osSecret() ? { id, secret } : null;
-};
-export const gitHubLinkReady = () => oauthApp() !== null;
 
 /** Its messages carry only the step and the status: they can go to the logs and to administrators. */
 export class GitHubError extends Error {
@@ -66,8 +59,6 @@ function expect<T>(schema: z.ZodType<T>, reply: { status: number; data: unknown 
   return parsed.data;
 }
 
-// Tokens ---------------------------------------------------------------------
-
 let appToken: { token: string; expires: number } | null = null;
 async function botToken(): Promise<string> {
   if (appToken && appToken.expires - 60_000 > Date.now()) return appToken.token;
@@ -81,108 +72,10 @@ async function botToken(): Promise<string> {
   return token;
 }
 
-const cipherKey = (secret: string) => Buffer.from(hkdfSync("sha256", secret, "dvns-os", "token-github", 32));
-export function sealToken(secret: string, value: string): string {
-  const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", cipherKey(secret), iv);
-  const sealed = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
-  return Buffer.concat([iv, cipher.getAuthTag(), sealed]).toString("base64url");
-}
-export function openToken(secret: string, value: string): string | null {
-  try {
-    const data = Buffer.from(value, "base64url");
-    const decipher = createDecipheriv("aes-256-gcm", cipherKey(secret), data.subarray(0, 12), { authTagLength: 16 });
-    decipher.setAuthTag(data.subarray(12, 28));
-    return Buffer.concat([decipher.update(data.subarray(28)), decipher.final()]).toString("utf8");
-  } catch {
-    return null;
-  }
-}
-
-const tokenReply = z.object({
-  access_token: z.string().min(1), refresh_token: z.string().min(1).optional(), expires_in: z.number().positive().optional(),
-});
-async function exchange(params: Record<string, string>) {
-  const app = oauthApp();
-  if (!app) throw new GitHubError("Collegamento GitHub non configurato", null);
-  let response: Response;
-  try {
-    response = await fetch(`${outsideOrigin("https://github.com")}/login/oauth/access_token`, {
-      method: "POST", headers: { accept: "application/json", "content-type": "application/json" },
-      body: JSON.stringify({ client_id: app.id, client_secret: app.secret, ...params }),
-      cache: "no-store", redirect: "error", signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-  } catch {
-    throw new GitHubError("GitHub non raggiungibile", null);
-  }
-  const reply = expect(tokenReply, { status: response.status, data: await response.json().catch(() => null) }, "Collegamento account");
-  return {
-    token: reply.access_token, refresh: reply.refresh_token ?? null,
-    expires: reply.expires_in ? new Date(Date.now() + reply.expires_in * 1_000).toISOString() : null,
-  };
-}
-
-/** Token of a linked person, or null: then the App writes in its own name. */
-async function personToken(member: string | null | undefined): Promise<string | null> {
-  const secret = osSecret();
-  if (!member || !secret) return null;
-  const saved = await store.gitHubToken(member);
-  if (!saved) return null;
-  if (!saved.scade || Date.parse(saved.scade) - 60_000 > Date.now()) return openToken(secret, saved.token);
-  const refresh = saved.rinnovo && openToken(secret, saved.rinnovo);
-  if (!refresh) return null;
-  try {
-    const fresh = await exchange({ grant_type: "refresh_token", refresh_token: refresh });
-    await store.updateGitHubToken(member, sealToken(secret, fresh.token), fresh.refresh && sealToken(secret, fresh.refresh), fresh.expires);
-    return fresh.token;
-  } catch {
-    return null;
-  }
-}
-
-// Linking an account ----------------------------------------------------------
-
-export const callbackUrl = () => `${osOrigin()}/api/os/github/ritorno`;
-export function authorizeUrl(state: string, verifier: string): string | null {
-  const app = oauthApp();
-  if (!app) return null;
-  const challenge = createHash("sha256").update(verifier).digest("base64url");
-  return `${outsideOrigin("https://github.com")}/login/oauth/authorize?${new URLSearchParams({
-    client_id: app.id, redirect_uri: callbackUrl(), state, code_challenge: challenge, code_challenge_method: "S256",
-  })}`;
-}
-export async function linkAccount(session: string, code: string, verifier: string): Promise<void> {
-  const secret = osSecret();
-  if (!secret) throw new GitHubError("Collegamento GitHub non configurato", null);
-  const granted = await exchange({ code, code_verifier: verifier, redirect_uri: callbackUrl() });
-  const person = expect(z.object({ id: z.number().int().positive(), login: z.string().min(1).max(60) }),
-    await request(granted.token, "GET", "/user"), "Lettura account");
-  await store.linkGitHub(session, {
-    id: person.id, login: person.login, token: sealToken(secret, granted.token),
-    refresh: granted.refresh && sealToken(secret, granted.refresh), expires: granted.expires,
-  });
-}
-
 // From DVNS OS to GitHub -------------------------------------------------------
 
 const created = z.object({ number: z.number().int().positive() });
 const createdComment = z.object({ id: z.number().int().positive() });
-
-/** A refusal from a person's account falls back to the next one; a timeout does not, or the text could go out twice. */
-async function writeAs<T>(tokens: readonly (() => Promise<string | null>)[], write: (token: string, index: number) => Promise<T>): Promise<T> {
-  let last: unknown = null;
-  for (const [index, read] of tokens.entries()) {
-    const token = await read();
-    if (!token) continue;
-    try {
-      return await write(token, index);
-    } catch (error) {
-      if (!(error instanceof GitHubError) || ![401, 403, 404, 422].includes(error.status ?? 0)) throw error;
-      last = error;
-    }
-  }
-  throw last ?? new GitHubError("Nessun account GitHub disponibile", null);
-}
 
 async function perform(job: GitHubJob, secret: string): Promise<number> {
   const links = {
@@ -200,10 +93,9 @@ async function perform(job: GitHubJob, secret: string): Promise<number> {
       if (found) return found.number;
     }
     const mark = marker(secret, "d", job.id);
-    return writeAs([() => personToken(job.autoreId), () => personToken(job.decisoDa), botToken], async (token, index) =>
-      expect(created, await request(token, "POST", `/repos/${REPO}/issues`, {
-        title: job.titolo, labels: [LABEL], body: issueBody({ text: job.testo, author: job.autore, own: index === 0, links, mark }),
-      }), "Apertura issue").number);
+    return expect(created, await request(await botToken(), "POST", `/repos/${REPO}/issues`, {
+        title: job.titolo, labels: [LABEL], body: issueBody({ text: job.testo, author: job.autore, links, mark }),
+      }), "Apertura issue").number;
   }
   if (job.tipo === "commenta") {
     if (job.tentativi > 0) {
@@ -213,10 +105,9 @@ async function perform(job: GitHubJob, secret: string): Promise<number> {
       if (found) return found.id;
     }
     const mark = marker(secret, "c", job.id);
-    return writeAs([() => personToken(job.autoreId), botToken], async (token, index) =>
-      expect(createdComment, await request(token, "POST", `/repos/${REPO}/issues/${job.numero}/comments`, {
-        body: commentBody({ text: job.testo, author: job.autore, own: index === 0, links, mark, parent: job.padre ?? null }),
-      }), "Commento").id);
+    return expect(createdComment, await request(await botToken(), "POST", `/repos/${REPO}/issues/${job.numero}/comments`, {
+        body: commentBody({ text: job.testo, author: job.autore, links, mark, parent: job.padre ?? null }),
+      }), "Commento").id;
   }
   const reply = job.tipo === "chiudi"
     ? await request(await botToken(), "PATCH", `/repos/${REPO}/issues/${job.numero}`, {

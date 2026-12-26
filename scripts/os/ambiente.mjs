@@ -61,7 +61,6 @@ export async function startSite({ adminEmail, dev = false }) {
     ...process.env,
     DVNS_OS_DATABASE_URL: database.webUrl, DVNS_OS_FAKE_SERVICES: fake.url, DVNS_OS_LOCAL_ORIGIN: siteUrl,
     DVNS_OS_SECRET: randomBytes(24).toString("hex"), DVNS_OS_GITHUB_WEBHOOK_SECRET: webhookSecret,
-    DVNS_OS_GITHUB_CLIENT_ID: "client-finto", DVNS_OS_GITHUB_CLIENT_SECRET: "segreto-finto",
     DVNS_OS_FROM_EMAIL: "os@example.it", DVNS_OS_ADMIN_EMAIL: adminEmail, RESEND_API_KEY: "chiave-finta-locale",
     REPORT_GITHUB_APP_ID: "1", REPORT_GITHUB_INSTALLATION_ID: "2", REPORT_GITHUB_APP_PRIVATE_KEY: privateKey,
   };

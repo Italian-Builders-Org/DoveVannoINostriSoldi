@@ -7,6 +7,7 @@ import { visitorDiscussion } from "@/lib/os/public";
 import { readAccess } from "@/lib/os/session";
 import { store } from "@/lib/os/store";
 import { REPO_URL } from "@/lib/site";
+import { WithSide } from "../../colonna";
 import { CommentForm } from "../../interazioni";
 import { Markdown } from "../../markdown";
 import { canTakePart, CommentTree, DiscussionActions, Figure, Meta } from "../../pezzi";
@@ -37,7 +38,7 @@ export default async function DiscussionPage({ params, searchParams }: Props) {
   const live = open || item.stato === "in_attesa";
   const member = canTakePart(viewer);
   return (
-    <article className={s.stackWide}>
+    <WithSide except={item.id}><article className={s.stackWide}>
       <div className={s.stack}>
         <Meta item={item} now={now} />
         <h1>{item.titolo}</h1>
@@ -50,7 +51,7 @@ export default async function DiscussionPage({ params, searchParams }: Props) {
         <DiscussionActions item={item} viewer={viewer} />
       </div>
       {live && (member ? <CommentForm discussion={item.id} /> : !viewer && <div><Link className={s.button} href="/os/iscriviti">Iscriviti per commentare</Link></div>)}
-      {item.commenti > 0 || tree.length > 0 ? (
+      {tree.length > 0 && (
         <section className={s.stackTight} aria-labelledby="commenti">
           <div className={s.between}>
             <h2 id="commenti">{plural(item.commenti, "commento", "commenti")}</h2>
@@ -64,7 +65,7 @@ export default async function DiscussionPage({ params, searchParams }: Props) {
           <CommentTree items={tree} viewer={viewer} now={now} open={open} />
           {item.elenco.length >= 1_000 && item.numero !== null && <p>Qui ci sono i primi mille commenti. <a href={`${REPO_URL}/issues/${item.numero}`}>Leggi gli altri su GitHub</a>.</p>}
         </section>
-      ) : null}
-    </article>
+      )}
+    </article></WithSide>
   );
 }

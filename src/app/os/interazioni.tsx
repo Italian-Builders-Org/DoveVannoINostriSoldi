@@ -1,16 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type FormEvent, type ReactNode } from "react";
-import { REPORT_REASONS, type Target, type VoteValue } from "@/lib/os/model";
+import { DOTS, signPath, topicIconPath, type Sign } from "@/lib/os/icons";
+import { REPORT_REASONS, TOPICS, type Target, type Topic, type VoteValue } from "@/lib/os/model";
 import { PICTURE_MAX_BYTES } from "@/lib/os/jpeg-limit";
 import { getTheme, setTheme, subscribeToTheme } from "@/lib/theme";
-import { commenta, decidiSegnalazione, elimina, salva, segnala, segnaLette, vota, type FormState } from "./azioni";
+import { chiediIssue, commenta, decidiSegnalazione, elimina, salva, segnala, segnaLette, vota, type FormState } from "./azioni";
 import s from "./os.module.css";
 
 const NOTHING: FormState = {};
 const SIGN_UP = "/os/iscriviti";
+
+export const Icon = ({ sign }: { sign: Sign | "dots" }) => <svg className={s.icon} viewBox="0 0 109 109" aria-hidden="true"><path d={sign === "dots" ? DOTS : signPath(sign)} /></svg>;
 
 export function NavLink({ href, label, children }: { href: string; label: string; children: ReactNode }) {
   const pathname = usePathname();
@@ -21,21 +24,72 @@ export function NavLink({ href, label, children }: { href: string; label: string
 /** A button that leads to a page is not repeated on that page. */
 export const NotOn = ({ page, children }: { page: string; children: ReactNode }) => usePathname().endsWith(`/${page}`) ? null : children;
 
-/** The order is always there, the search only for those who want it. */
-export function Finder({ filtered, tabs, children }: { filtered: boolean; tabs: ReactNode; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (open) box.current?.querySelector<HTMLInputElement>("input[type=search]")?.focus(); }, [open]);
+/** Places on the left: ways to read the discussions, then the topics. */
+export function Places({ member, waiting }: { member: boolean; waiting: number | null }) {
+  const pathname = usePathname();
+  const query = useSearchParams();
+  const list = pathname === "/os" || pathname === "/";
+  const sort = query.get("ordine");
+  const topic = query.get("argomento");
+  const plain = list && !topic && !query.get("cerca");
+  const place = (href: string, icon: ReactNode, name: string, here: boolean, extra?: ReactNode) => (
+    <li key={href}><Link href={href} prefetch={false} aria-current={here ? "page" : undefined}>{icon}{name}{extra}</Link></li>
+  );
   return (
-    <div className={s.bar}>
-      <div className={s.between}>
-        {tabs}
-        {filtered
-          ? <Link className={s.plain} href="/os" prefetch={false}>Mostra tutte</Link>
-          : <button type="button" className={s.plain} aria-expanded={open} onClick={() => setOpen(!open)}>Cerca</button>}
-      </div>
-      {(open || filtered) && <div ref={box}>{children}</div>}
-    </div>
+    <>
+      <ul>
+        {place("/os", <Icon sign="home" />, "Home", plain && !sort)}
+        {place("/os?ordine=votate", <Icon sign="popular" />, "Popolari", plain && sort === "votate")}
+        {place("/os?ordine=nuove", <Icon sign="recent" />, "Nuove", plain && sort === "nuove")}
+        {member && place("/os/profilo?vista=salvati", <Icon sign="bookmark" />, "Salvate", pathname === "/os/profilo" && query.get("vista") === "salvati")}
+        {waiting !== null && place("/os/amministrazione", <Icon sign="desk" />, "Amministrazione", pathname === "/os/amministrazione",
+          waiting > 0 && <span className={s.count}>{waiting}<span className={s.hidden}> da decidere</span></span>)}
+      </ul>
+      <h2>Argomenti</h2>
+      <ul>
+        {Object.entries(TOPICS).map(([id, name]) => place(`/os?argomento=${id}`,
+          <svg className={s.icon} viewBox="0 0 109 109" aria-hidden="true"><path d={topicIconPath(id as Topic)} /></svg>, name, list && topic === id))}
+      </ul>
+    </>
+  );
+}
+
+/** On small screens the places open over the page. */
+export function MenuButton(places: { member: boolean; waiting: number | null }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDialogElement>(null);
+  useEffect(() => { if (open) box.current?.showModal(); }, [open]);
+  return (
+    <>
+      <button type="button" className={`${s.sign} ${s.narrow}`} aria-label="Menu" aria-haspopup="dialog" onClick={() => setOpen(true)}><Icon sign="menu" /></button>
+      {open && (
+        <dialog ref={box} className={s.drawer} aria-label="Menu" onClose={() => setOpen(false)}
+          onClick={(event) => { if (event.target === box.current || (event.target as Element).closest("a")) box.current?.close(); }}>
+          <nav className={s.places} aria-label="Discussioni">
+            <button type="button" className={s.sign} aria-label="Chiudi il menu" onClick={() => box.current?.close()}><Icon sign="close" /></button>
+            <Places {...places} />
+          </nav>
+        </dialog>
+      )}
+    </>
+  );
+}
+
+/** Always open on large screens; on small ones it takes the place of the other commands. */
+export function Search() {
+  const current = useSearchParams().get("cerca") ?? "";
+  const [open, setOpen] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (open) field.current?.focus(); }, [open]);
+  return (
+    <>
+      <button type="button" className={`${s.sign} ${s.narrow}`} aria-label="Cerca" aria-expanded={open} onClick={() => setOpen(true)}><Icon sign="search" /></button>
+      <form className={open ? `${s.search} ${s.searchOpen}` : s.search} action="/os" role="search" onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }}>
+        <Icon sign="search" />
+        <input key={current} ref={field} type="search" name="cerca" defaultValue={current} placeholder="Cerca" aria-label="Cerca una discussione" maxLength={80} />
+        <button type="button" className={`${s.sign} ${s.narrow}`} aria-label="Chiudi la ricerca" onClick={() => setOpen(false)}><Icon sign="close" /></button>
+      </form>
+    </>
   );
 }
 
@@ -240,8 +294,8 @@ export function Fold({ head, children, actions, more, reply, answers, replies }:
 
 // Actions ------------------------------------------------------------------------
 
-export function Vote({ kind, id, total, mine, own, member, flat }: {
-  kind: Target; id: number; total: number; mine: VoteValue; own: boolean; member: boolean; flat?: boolean;
+export function Vote({ kind, id, total, mine, own, member, pill }: {
+  kind: Target; id: number; total: number; mine: VoteValue; own: boolean; member: boolean; pill?: boolean;
 }) {
   const [vote, setVote] = useState({ total, mine });
   const [server, setServer] = useState({ total, mine });
@@ -276,7 +330,7 @@ export function Vote({ kind, id, total, mine, own, member, flat }: {
     );
   };
   return (
-    <div className={flat ? `${s.vote} ${s.voteFlat}` : s.vote}>
+    <div className={pill ? `${s.vote} ${s.pill}` : s.vote}>
       {arrow(1)}
       <strong aria-live="polite">{vote.total}<span className={s.hidden}> {vote.total === 1 ? "voto" : "voti"}</span></strong>
       {arrow(-1)}
@@ -289,14 +343,14 @@ export function Save({ id, saved }: { id: number; saved: boolean }) {
   const [keep, setKeep] = useState(saved);
   const [pending, start] = useTransition();
   return (
-    <button type="button" className={s.plain} aria-pressed={keep} disabled={pending} onClick={() => start(async () => {
+    <button type="button" className={`${s.pill} ${s.square}`} aria-label={keep ? "Salvata" : "Salva"} title={keep ? "Salvata" : "Salva"} aria-pressed={keep} disabled={pending} onClick={() => start(async () => {
       const reply = await salva(id, !keep).catch(() => ({ error: "" }));
       if (reply.error === undefined) setKeep(!keep);
-    })}>{keep ? "Salvata" : "Salva"}</button>
+    })}><Icon sign={keep ? "bookmarked" : "bookmark"} /></button>
   );
 }
 
-export function Share({ path, title }: { path: string; title: string }) {
+export function Share({ path, title, pill }: { path: string; title: string; pill?: boolean }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const field = useRef<HTMLInputElement>(null);
@@ -324,7 +378,7 @@ export function Share({ path, title }: { path: string; title: string }) {
   };
   return (
     <>
-      <button type="button" className={s.plain} aria-expanded={open} onClick={() => void share()}>Condividi</button>
+      <button type="button" className={pill ? s.pill : s.plain} aria-expanded={open} onClick={() => void share()}>{pill && <Icon sign="share" />}Condividi</button>
       {open && (
         <span className={s.panelRow}>
           <input ref={field} readOnly aria-label="Link da condividere" value={url()} />
@@ -335,23 +389,29 @@ export function Share({ path, title }: { path: string; title: string }) {
   );
 }
 
-/** Report, delete, or take down, behind one button: which ones appear depends on who is looking. */
-export function More({ kind, id, own, fromHere, admin, children }: { kind: Target; id: number; own: boolean; fromHere: boolean; admin: boolean; children?: ReactNode }) {
+/** Everything rarer than a vote, behind one button: what appears depends on who is looking. */
+export function More({ kind, id, own, fromHere, admin, pill, issue, children }: {
+  kind: Target; id: number; own: boolean; fromHere: boolean; admin: boolean; pill?: boolean; issue?: boolean; children?: ReactNode;
+}) {
   const [shown, setShown] = useState(false);
-  const [open, setOpen] = useState<"report" | "delete" | "down" | null>(null);
+  const [open, setOpen] = useState<"issue" | "report" | "delete" | "down" | null>(null);
   if (own && !fromHere && !children) return null;
-  const all = <button type="button" className={s.plain} aria-expanded={shown} onClick={() => { setShown(!shown); setOpen(null); }}>Altro</button>;
+  const all = <button type="button" className={pill ? `${s.pill} ${s.square}` : s.sign} aria-label="Altro" title="Altro" aria-expanded={shown} onClick={() => { setShown(!shown); setOpen(null); }}><Icon sign="dots" /></button>;
   if (!shown) return all;
-  const toggle = (name: "report" | "delete" | "down") => setOpen(open === name ? null : name);
+  const choice = (name: "issue" | "report" | "delete" | "down", label: string) => (
+    <button type="button" className={s.plain} aria-expanded={open === name} onClick={() => setOpen(open === name ? null : name)}>{label}</button>
+  );
   return (
     <>
       {all}
       <span className={s.more}>
-      {children}
-      {!own && <button type="button" className={s.plain} aria-expanded={open === "report"} onClick={() => toggle("report")}>Segnala</button>}
-      {own && fromHere && <button type="button" className={s.plain} aria-expanded={open === "delete"} onClick={() => toggle("delete")}>Elimina</button>}
-      {admin && !own && <button type="button" className={s.plain} aria-expanded={open === "down"} onClick={() => toggle("down")}>Togli dal forum</button>}
+        {children}
+        {(issue || open === "issue") && choice("issue", admin ? "Apri una issue su GitHub" : "Chiedi una issue su GitHub")}
+        {!own && choice("report", "Segnala")}
+        {own && fromHere && choice("delete", "Elimina")}
+        {admin && !own && choice("down", "Togli dal forum")}
       </span>
+      {open === "issue" && <IssueForm id={id} admin={admin} />}
       {open === "report" && <ReportForm kind={kind} id={id} />}
       {open === "delete" && <DeleteForm kind={kind} id={id} />}
       {open === "down" && <TakeDownForm kind={kind} id={id} />}
@@ -360,6 +420,18 @@ export function More({ kind, id, own, fromHere, admin, children }: { kind: Targe
 }
 const TargetFields = ({ kind, id }: { kind: Target; id: number }) => <><input type="hidden" name="tipo" value={kind} /><input type="hidden" name="id" value={id} /></>;
 
+function IssueForm({ id, admin }: { id: number; admin: boolean }) {
+  const { state, pending, form } = useOsForm(chiediIssue);
+  if (state.done) return <p className={s.panel} role="status">{state.done}</p>;
+  return (
+    <form {...form} className={`${s.panel} ${s.stackTight}`}>
+      <input type="hidden" name="id" value={id} />
+      <Area name="cosa" label="Cosa c'è da fare?" hint={admin ? undefined : "Lo legge chi approva."} rows={2} max={500} state={state} />
+      <ErrorText state={state} />
+      <div><button className={s.button} disabled={pending}>{admin ? "Apri la issue" : "Manda la richiesta"}</button></div>
+    </form>
+  );
+}
 function ReportForm({ kind, id }: { kind: Target; id: number }) {
   const { state, pending, form } = useOsForm(segnala);
   if (state.done) return <p className={s.panel} role="status">{state.done}</p>;
@@ -379,7 +451,7 @@ function DeleteForm({ kind, id }: { kind: Target; id: number }) {
   return (
     <form {...form} className={`${s.panel} ${s.stackTight}`}>
       <TargetFields kind={kind} id={id} />
-      <p>{kind === "discussione" ? "Vuoi eliminare questa discussione? Testo e immagine spariscono anche da GitHub." : "Vuoi eliminare questo commento? Sparisce anche da GitHub."}</p>
+      <p>{kind === "discussione" ? "Vuoi eliminare questa discussione?" : "Vuoi eliminare questo commento?"} Non si può tornare indietro.</p>
       <ErrorText state={state} />
       <div><button className={`${s.button} ${s.quiet}`} disabled={pending} autoFocus>Sì, elimina</button></div>
     </form>

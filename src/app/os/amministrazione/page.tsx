@@ -6,10 +6,10 @@ import { gitHubReady } from "@/lib/os/github";
 import { discussionPath, plural, REPORT_REASONS, timeAgo } from "@/lib/os/model";
 import { readAccess } from "@/lib/os/session";
 import { store } from "@/lib/os/store";
-import { decidiDiscussione, decidiIscrizione, decidiSegnalazione } from "../azioni";
+import { decidiDiscussione, decidiIscrizione, decidiIssue, decidiSegnalazione } from "../azioni";
 import { Markdown } from "../markdown";
 import { DecisionForm, Decisions, GitHubTools } from "../moduli";
-import { Figure, TopicName } from "../pezzi";
+import { Figure, Meta } from "../pezzi";
 import s from "../os.module.css";
 
 export const metadata: Metadata = { title: "Amministrazione" };
@@ -19,7 +19,7 @@ export default async function AdministrationPage() {
   if (viewer?.stato !== "attivo" || viewer.ruolo !== "admin") notFound();
   const desk = await store.desk(session);
   const now = new Date().getTime();
-  const waiting = desk.discussioni.length + desk.iscrizioni.length + desk.segnalazioni.length;
+  const waiting = desk.discussioni.length + desk.issue.length + desk.iscrizioni.length + desk.segnalazioni.length;
   return (
     <div className={s.stackWide}>
       <h1>{waiting ? "Da decidere" : "Niente da decidere"}</h1>
@@ -27,24 +27,31 @@ export default async function AdministrationPage() {
 
       {desk.discussioni.length > 0 && <section className={s.stack} aria-labelledby="discussioni">
         <h2 id="discussioni">Discussioni</h2>
-        {desk.discussioni.map((item) => {
-          const opener = item.mia || item.collegato ? item.autore?.nome : viewer.github ?? "L'account di DVNS OS";
-          return (
-            <article key={item.id} className={s.case}>
-              <div className={s.issue}>
-                <p><strong>{opener}</strong> aprirà questa issue su GitHub</p>
-                <div className={s.stackTight}>
-                  <TopicName topic={item.argomento} />
-                  <h3>{item.titolo}</h3>
-                  <div className={s.prose}><Markdown source={item.testo} /></div>
-                  <Figure picture={item.immagine} />
-                  <p className={s.mute}>{item.collegato ? "Aperta da DVNS OS" : `Proposta da ${item.autore?.nome} su DVNS OS`}, {timeAgo(item.creata, now)}</p>
-                </div>
-              </div>
-              <DecisionForm action={decidiDiscussione} hidden={{ id: item.id }} yes="Approva e apri su GitHub" no="Non approvare" hint="Se non la approvi, lo legge chi l'ha scritta." />
-            </article>
-          );
-        })}
+        {desk.discussioni.map((item) => (
+          <article key={item.id} className={s.case}>
+            <div className={s.stackTight}>
+              <Meta item={item} now={now} />
+              <h3>{item.titolo}</h3>
+              <div className={s.prose}><Markdown source={item.testo} /></div>
+              <Figure picture={item.immagine} />
+            </div>
+            <DecisionForm action={decidiDiscussione} hidden={{ id: item.id }} yes="Approva" no="Non approvare" hint="Se non la approvi, lo legge chi l'ha scritta." />
+          </article>
+        ))}
+      </section>}
+
+      {desk.issue.length > 0 && <section className={s.stack} aria-labelledby="issue">
+        <h2 id="issue">Issue da aprire su GitHub</h2>
+        {desk.issue.map((item) => (
+          <article key={item.id} className={s.case}>
+            <div className={s.stackTight}>
+              <h3><Link href={discussionPath(item.id)}>{item.titolo}</Link></h3>
+              <p>{item.cosa}</p>
+              <p className={s.mute}>Chiesta da {item.chi ?? "un account eliminato"}, {plural(item.voti, "voto", "voti")}, {plural(item.commenti, "commento", "commenti")}</p>
+            </div>
+            <DecisionForm action={decidiIssue} hidden={{ id: item.id }} yes="Apri la issue" no="Non aprirla" hint="Se non la apri, lo legge chi l'ha chiesta." />
+          </article>
+        ))}
       </section>}
 
       {desk.iscrizioni.length > 0 && <section className={s.stack} aria-labelledby="iscrizioni">
@@ -77,10 +84,9 @@ export default async function AdministrationPage() {
         <details open={!gitHubReady() || desk.errori.length > 0 || Number(desk.inCoda) > 0}>
           <summary>GitHub</summary>
           <div className={s.stack}>
-            {!gitHubReady() ? <p>Il collegamento non è ancora configurato. Le discussioni approvate partono quando lo è.</p> : <>
+            {!gitHubReady() ? <p>Il collegamento non è ancora configurato. Le issue approvate si aprono quando lo è.</p> : <>
               {Number(desk.inCoda) > 0 && <p>{plural(Number(desk.inCoda), "testo aspetta", "testi aspettano")} di arrivare su GitHub.</p>}
               {desk.errori.map((why) => <p key={why} className={s.error}>{why}</p>)}
-              {!viewer.github && <p><Link href="/os/profilo/modifica">Collega il tuo account</Link>: le issue di chi non ha GitHub si aprono a tuo nome.</p>}
               <GitHubTools waiting={Number(desk.inCoda) > 0} />
             </>}
           </div>

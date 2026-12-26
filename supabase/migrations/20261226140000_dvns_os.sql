@@ -56,16 +56,6 @@ create table dvns_os.sessioni (
 );
 create index sessioni_iscritto_idx on dvns_os.sessioni (iscritto_id);
 
--- I token di GitHub arrivano già cifrati dal server: il database non ha la chiave.
-create table dvns_os.account_github (
-  iscritto_id uuid primary key references dvns_os.iscritti on delete cascade,
-  github_id bigint not null unique,
-  login text not null,
-  token text not null,
-  rinnovo text,
-  scade timestamptz
-);
-
 create table dvns_os.immagini (
   id uuid primary key default gen_random_uuid(),
   iscritto_id uuid references dvns_os.iscritti on delete set null,
@@ -91,6 +81,12 @@ create table dvns_os.discussioni (
   creata timestamptz not null default now(),
   voti integer not null default 0,
   commenti integer not null default 0,
+  -- Una discussione resta qui finché qualcuno non chiede una issue e chi amministra non la approva.
+  issue text not null default 'no' check (issue in ('no', 'richiesta', 'approvata')),
+  issue_da uuid references dvns_os.iscritti on delete set null,
+  -- Cosa bisogna fare, secondo chi la chiede. La legge solo chi decide e si cancella con la decisione.
+  issue_cosa text check (char_length(issue_cosa) between 5 and 500),
+  issue_decisa_il timestamptz,
   gh_numero integer unique,
   gh_autore text,
   gh_autore_id bigint,
@@ -106,6 +102,7 @@ create table dvns_os.discussioni (
 create index discussioni_elenco_idx on dvns_os.discussioni (stato, creata desc);
 create index discussioni_autore_idx on dvns_os.discussioni (autore_id);
 create index discussioni_gh_autore_idx on dvns_os.discussioni (gh_autore_id);
+create index discussioni_issue_da_idx on dvns_os.discussioni (issue_da);
 
 create table dvns_os.commenti (
   id integer generated always as identity primary key,
@@ -153,7 +150,7 @@ create table dvns_os.segnalazioni (
   iscritto_id uuid references dvns_os.iscritti on delete cascade,
   tipo text not null check (tipo in ('discussione', 'commento')),
   oggetto_id integer not null,
-  motivo text not null check (motivo in ('truffa', 'insulti', 'propaganda', 'dati_personali', 'altro')),
+  motivo text not null check (motivo in ('spam', 'pubblicita', 'crypto', 'truffa', 'propaganda', 'insulti', 'dati_personali', 'fuori_tema', 'altro')),
   creata timestamptz not null default now(),
   chiusa timestamptz,
   unique (iscritto_id, tipo, oggetto_id)
@@ -163,10 +160,11 @@ create index segnalazioni_aperte_idx on dvns_os.segnalazioni (creata) where chiu
 create table dvns_os.notifiche (
   id integer generated always as identity primary key,
   iscritto_id uuid not null references dvns_os.iscritti on delete cascade,
-  tipo text not null check (tipo in ('commento', 'risposta', 'approvata', 'non_approvata', 'rimossa')),
+  tipo text not null check (tipo in ('commento', 'risposta', 'approvata', 'non_approvata', 'rimossa', 'issue_approvata', 'issue_non_approvata')),
   discussione_id integer not null references dvns_os.discussioni on delete cascade,
   commento_id integer references dvns_os.commenti on delete cascade,
   da text,
+  nota text,
   creata timestamptz not null default now(),
   letta boolean not null default false
 );
@@ -197,7 +195,7 @@ create table dvns_os.avvisi (chiave text primary key, ultimo timestamptz not nul
 do $$
 declare t text;
 begin
-  foreach t in array array['iscritti', 'codici', 'sessioni', 'account_github', 'immagini', 'discussioni', 'commenti',
+  foreach t in array array['iscritti', 'codici', 'sessioni', 'immagini', 'discussioni', 'commenti',
     'voti', 'salvate', 'segnalazioni', 'notifiche', 'feedback', 'registro', 'avvisi'] loop
     execute format('alter table dvns_os.%I enable row level security', t);
     execute format('revoke all on dvns_os.%I from public, anon, authenticated, dvns_os_web', t);
@@ -262,7 +260,7 @@ language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
     'id', d.id, 'titolo', d.titolo, 'testo', d.testo, 'argomento', d.argomento, 'stato', d.stato, 'origine', d.origine,
     'motivo', case when d.autore_id = io.id then d.motivo end,
-    'creata', d.creata, 'voti', d.voti, 'commenti', d.commenti, 'numero', d.gh_numero, 'aperta', d.gh_aperta,
+    'creata', d.creata, 'voti', d.voti, 'commenti', d.commenti, 'numero', d.gh_numero, 'aperta', d.gh_aperta, 'issue', d.issue,
     'autore', dvns_os.autore(d.autore_id, d.gh_autore), 'mia', coalesce(d.autore_id = io.id, false),
     'immagine', (select jsonb_build_object('id', m.id, 'larghezza', m.larghezza, 'altezza', m.altezza, 'descrizione', m.descrizione)
       from dvns_os.immagini m where m.id = d.immagine_id),
@@ -307,7 +305,8 @@ begin
   if p_tipo = 'discussione' then
     select immagine_id into figura from dvns_os.discussioni where id = p_id;
     update dvns_os.discussioni set stato = p_stato, motivo = p_motivo, deciso_da = p_chi, deciso_il = now(),
-      titolo = 'Discussione rimossa', testo = '', immagine_id = null, gh_tentativi = 0, gh_prossimo = now()
+      titolo = 'Discussione rimossa', testo = '', immagine_id = null, issue_cosa = null,
+      issue = case when issue = 'richiesta' then 'no' else issue end, gh_tentativi = 0, gh_prossimo = now()
       where id = p_id;
   else
     select immagine_id, discussione_id into figura, ospite from dvns_os.commenti where id = p_id;
@@ -405,11 +404,11 @@ declare io dvns_os.iscritti := dvns_os.chi(p_sessione);
 begin
   if io.id is null then return null; end if;
   return jsonb_build_object('nome', io.nome, 'stato', io.stato, 'ruolo', io.ruolo, 'bio', io.bio, 'avatar', to_jsonb(io.avatar),
-    'github', (select login from dvns_os.account_github g where g.iscritto_id = io.id),
     'notifiche', (select count(*) from dvns_os.notifiche n where n.iscritto_id = io.id and not n.letta),
     'daDecidere', case when io.ruolo = 'admin' and io.stato = 'attivo' then
       (select count(*) from dvns_os.iscritti where stato = 'in_attesa')
       + (select count(*) from dvns_os.discussioni where stato = 'in_attesa')
+      + (select count(*) from dvns_os.discussioni where issue = 'richiesta')
       + (select count(distinct (tipo, oggetto_id)) from dvns_os.segnalazioni where chiusa is null) else 0 end);
 end;
 $$;
@@ -433,6 +432,7 @@ begin
   for r in select id from dvns_os.discussioni where autore_id = io.id and origine = 'os' and stato in ('in_attesa', 'pubblica', 'non_approvata') loop
     perform dvns_os.svuota('discussione', r.id, 'eliminata', null, null);
   end loop;
+  update dvns_os.discussioni set issue = 'no', issue_cosa = null where issue_da = io.id and issue = 'richiesta';
   -- I voti dati spariscono anche dai totali.
   update dvns_os.discussioni d set voti = d.voti - v.valore from dvns_os.voti v
     where v.iscritto_id = io.id and v.tipo = 'discussione' and v.oggetto_id = d.id;
@@ -704,7 +704,7 @@ language plpgsql stable security definer set search_path = '' as $$
 declare io dvns_os.iscritti := dvns_os.attivo(p_sessione);
 begin
   return coalesce((select jsonb_agg(to_jsonb(x) order by x.id desc) from (
-    select n.id, n.tipo, n.da, n.creata, n.letta, n.discussione_id as discussione, n.commento_id as commento, d.titolo, d.motivo
+    select n.id, n.tipo, n.da, n.creata, n.letta, n.discussione_id as discussione, n.commento_id as commento, d.titolo, coalesce(n.nota, d.motivo) as motivo
     from dvns_os.notifiche n join dvns_os.discussioni d on d.id = n.discussione_id
     where n.iscritto_id = io.id and (d.stato <> 'eliminata') order by n.id desc limit 50) x), '[]'::jsonb);
 end;
@@ -742,9 +742,11 @@ begin
   return jsonb_build_object(
     'iscrizioni', coalesce((select jsonb_agg(to_jsonb(x) order by x.creato) from (
       select id, nome, motivo, creato from dvns_os.iscritti where stato = 'in_attesa' order by creato limit 50) x), '[]'::jsonb),
-    'discussioni', coalesce((select jsonb_agg(dvns_os.scheda(x.d, io) || jsonb_build_object(
-        'collegato', exists (select from dvns_os.account_github g where g.iscritto_id = (x.d).autore_id)) order by (x.d).creata)
+    'discussioni', coalesce((select jsonb_agg(dvns_os.scheda(x.d, io) order by (x.d).creata)
       from (select d from dvns_os.discussioni d where d.stato = 'in_attesa' order by d.creata limit 50) x), '[]'::jsonb),
+    'issue', coalesce((select jsonb_agg(dvns_os.scheda(x.d, io) || jsonb_build_object('cosa', (x.d).issue_cosa,
+        'chi', (select nome from dvns_os.iscritti where id = (x.d).issue_da)) order by (x.d).id)
+      from (select d from dvns_os.discussioni d where d.issue = 'richiesta' order by d.id limit 50) x), '[]'::jsonb),
     'segnalazioni', coalesce((select jsonb_agg(to_jsonb(x) order by x.creata) from (
       select min(s.id) as id, s.tipo, s.oggetto_id as oggetto, array_agg(distinct s.motivo) as motivi, count(*) as quante, min(s.creata) as creata,
         coalesce(min(d.titolo), min(cd.titolo)) as titolo, coalesce(min(d.testo), min(c.testo)) as testo,
@@ -764,9 +766,9 @@ begin
       select r.id, r.azione, r.oggetto, r.motivo, r.quando, i.nome as chi from dvns_os.registro r
       left join dvns_os.iscritti i on i.id = r.chi order by r.id desc limit 20) x), '[]'::jsonb),
     'inCoda', (select count(*) from dvns_os.discussioni where origine = 'os'
-        and ((stato = 'pubblica' and gh_numero is null) or (stato in ('rimossa', 'eliminata') and gh_numero is not null and not gh_tolta)))
+        and ((stato = 'pubblica' and issue = 'approvata' and gh_numero is null) or (stato in ('rimossa', 'eliminata') and gh_numero is not null and not gh_tolta)))
       + (select count(*) from dvns_os.commenti c join dvns_os.discussioni d on d.id = c.discussione_id where c.origine = 'os'
-        and ((c.stato = 'pubblico' and c.gh_id is null and d.gh_numero is not null and d.stato = 'pubblica')
+        and ((c.stato = 'pubblico' and c.gh_id is null and d.gh_numero is not null and d.stato = 'pubblica' and c.creato >= coalesce(d.issue_decisa_il, d.creata))
           or (c.stato <> 'pubblico' and c.gh_id is not null and not c.gh_tolto))),
     'errori', coalesce((select jsonb_agg(distinct x.gh_errore) from (
       select gh_errore from dvns_os.discussioni where gh_errore is not null
@@ -797,7 +799,7 @@ declare
   d dvns_os.discussioni%rowtype;
 begin
   update dvns_os.discussioni set stato = case when p_approva then 'pubblica' else 'non_approvata' end,
-    motivo = case when p_approva then null else p_motivo end, deciso_da = io.id, deciso_il = now(), gh_prossimo = now()
+    motivo = case when p_approva then null else p_motivo end, deciso_da = io.id, deciso_il = now()
     where id = p_id and stato = 'in_attesa' returning * into d;
   if not found then raise exception 'gia_deciso'; end if;
   insert into dvns_os.registro (chi, azione, oggetto, motivo)
@@ -806,6 +808,51 @@ begin
     insert into dvns_os.notifiche (iscritto_id, tipo, discussione_id)
       values (d.autore_id, case when p_approva then 'approvata' else 'non_approvata' end, d.id);
   end if;
+end;
+$$;
+
+-- Chi amministra e la chiede l'ha già approvata. Dopo un no si può richiedere passata una settimana.
+create function dvns_os.richiedi_issue(p_sessione text, p_id integer, p_cosa text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  io dvns_os.iscritti := dvns_os.attivo(p_sessione);
+  d dvns_os.discussioni%rowtype;
+begin
+  perform pg_catalog.pg_advisory_xact_lock(1132, pg_catalog.hashtext(io.id::text));
+  select * into d from dvns_os.discussioni where id = p_id and stato = 'pubblica' and origine = 'os' for update;
+  if not found then raise exception 'non_trovato'; end if;
+  if d.issue <> 'no' then raise exception 'issue_gia_chiesta'; end if;
+  if io.ruolo = 'admin' then
+    update dvns_os.discussioni set issue = 'approvata', issue_da = io.id, issue_decisa_il = now(), gh_tentativi = 0, gh_prossimo = now() where id = d.id;
+    insert into dvns_os.registro (chi, azione, oggetto, motivo) values (io.id, 'Issue approvata', d.titolo, p_cosa);
+    if d.autore_id is not null and d.autore_id <> io.id then
+      insert into dvns_os.notifiche (iscritto_id, tipo, discussione_id) values (d.autore_id, 'issue_approvata', d.id);
+    end if;
+    return jsonb_build_object('esito', 'approvata', 'avvisa', false);
+  end if;
+  if d.issue_decisa_il > now() - interval '7 days' then raise exception 'issue_decisa_da_poco'; end if;
+  if (select count(*) from dvns_os.discussioni where issue_da = io.id and issue = 'richiesta') >= 3 then raise exception 'limite_issue'; end if;
+  update dvns_os.discussioni set issue = 'richiesta', issue_da = io.id, issue_cosa = p_cosa where id = d.id;
+  return jsonb_build_object('esito', 'richiesta', 'avvisa', dvns_os.avvisa('approvazioni'));
+end;
+$$;
+
+create function dvns_os.decidi_issue(p_sessione text, p_id integer, p_approva boolean, p_motivo text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  io dvns_os.iscritti := dvns_os.admin(p_sessione);
+  d dvns_os.discussioni%rowtype;
+begin
+  update dvns_os.discussioni set issue = case when p_approva then 'approvata' else 'no' end, issue_cosa = null,
+    issue_decisa_il = now(), gh_tentativi = 0, gh_prossimo = now()
+    where id = p_id and issue = 'richiesta' and stato = 'pubblica' returning * into d;
+  if not found then raise exception 'gia_deciso'; end if;
+  insert into dvns_os.registro (chi, azione, oggetto, motivo)
+    values (io.id, case when p_approva then 'Issue approvata' else 'Issue non approvata' end, d.titolo, p_motivo);
+  -- Un sì interessa anche a chi ha scritto la discussione, un no solo a chi ha chiesto.
+  insert into dvns_os.notifiche (iscritto_id, tipo, discussione_id, nota)
+    select distinct a, case when p_approva then 'issue_approvata' else 'issue_non_approvata' end, d.id, case when p_approva then null else p_motivo end
+    from unnest(array[d.issue_da, case when p_approva then d.autore_id end]) a where a is not null and a <> io.id;
 end;
 $$;
 
@@ -859,44 +906,6 @@ $$;
 
 -- GitHub --------------------------------------------------------------------------------------------
 
-create function dvns_os.gh_collega(p_sessione text, p_github_id bigint, p_login text, p_token text, p_rinnovo text, p_scade timestamptz) returns void
-language plpgsql security definer set search_path = '' as $$
-declare io dvns_os.iscritti := dvns_os.attivo(p_sessione);
-begin
-  if exists (select from dvns_os.account_github where github_id = p_github_id and iscritto_id <> io.id) then
-    raise exception 'github_gia_usato';
-  end if;
-  insert into dvns_os.account_github (iscritto_id, github_id, login, token, rinnovo, scade)
-    values (io.id, p_github_id, p_login, p_token, p_rinnovo, p_scade)
-    on conflict (iscritto_id) do update set github_id = excluded.github_id, login = excluded.login,
-      token = excluded.token, rinnovo = excluded.rinnovo, scade = excluded.scade;
-  update dvns_os.discussioni set autore_id = io.id where gh_autore_id = p_github_id and autore_id is null and origine = 'github';
-  update dvns_os.commenti set autore_id = io.id where gh_autore_id = p_github_id and autore_id is null and origine = 'github';
-end;
-$$;
-
-create function dvns_os.gh_scollega(p_sessione text) returns void
-language plpgsql security definer set search_path = '' as $$
-declare io dvns_os.iscritti := dvns_os.chi(p_sessione);
-begin
-  if io.id is null then raise exception 'non_entrato'; end if;
-  delete from dvns_os.account_github where iscritto_id = io.id;
-  update dvns_os.discussioni set autore_id = null where autore_id = io.id and origine = 'github';
-  update dvns_os.commenti set autore_id = null where autore_id = io.id and origine = 'github';
-end;
-$$;
-
-create function dvns_os.gh_token(p_iscritto uuid) returns jsonb
-language sql stable security definer set search_path = '' as $$
-  select jsonb_build_object('token', g.token, 'rinnovo', g.rinnovo, 'scade', g.scade)
-  from dvns_os.account_github g join dvns_os.iscritti i on i.id = g.iscritto_id where g.iscritto_id = p_iscritto and i.stato = 'attivo';
-$$;
-
-create function dvns_os.gh_token_aggiorna(p_iscritto uuid, p_token text, p_rinnovo text, p_scade timestamptz) returns void
-language sql security definer set search_path = '' as $$
-  update dvns_os.account_github set token = p_token, rinnovo = p_rinnovo, scade = p_scade where iscritto_id = p_iscritto;
-$$;
-
 -- Una issue nuova o modificata. p_nostra = id della discussione se l'ha aperta DVNS OS.
 create function dvns_os.gh_issue(p_numero integer, p_titolo text, p_testo text, p_argomento text, p_autore text, p_autore_id bigint,
   p_aperta boolean, p_creata timestamptz, p_nostra integer) returns integer
@@ -907,7 +916,7 @@ begin
   if p_nostra is not null then
     -- Arriva prima della nostra registrazione: collega, non duplica. Un contrassegno copiato in un'altra issue non vale.
     update dvns_os.discussioni set gh_numero = p_numero, gh_errore = null
-      where id = p_nostra and origine = 'os' and gh_numero is null and not exists (select from dvns_os.discussioni where gh_numero = p_numero);
+      where id = p_nostra and origine = 'os' and issue = 'approvata' and gh_numero is null and not exists (select from dvns_os.discussioni where gh_numero = p_numero);
   end if;
   select id into trovata from dvns_os.discussioni where gh_numero = p_numero;
   if found then
@@ -917,9 +926,8 @@ begin
       where id = trovata;
     return trovata;
   end if;
-  insert into dvns_os.discussioni (titolo, testo, argomento, origine, stato, gh_numero, gh_autore, gh_autore_id, gh_aperta, creata, autore_id)
-    values (p_titolo, p_testo, p_argomento, 'github', 'pubblica', p_numero, p_autore, p_autore_id, p_aperta, p_creata,
-      (select iscritto_id from dvns_os.account_github where github_id = p_autore_id))
+  insert into dvns_os.discussioni (titolo, testo, argomento, origine, stato, gh_numero, gh_autore, gh_autore_id, gh_aperta, creata)
+    values (p_titolo, p_testo, p_argomento, 'github', 'pubblica', p_numero, p_autore, p_autore_id, p_aperta, p_creata)
     returning id into trovata;
   return trovata;
 end;
@@ -929,7 +937,6 @@ create function dvns_os.gh_commento(p_numero integer, p_gh_id bigint, p_testo te
 language plpgsql security definer set search_path = '' as $$
 declare
   d dvns_os.discussioni%rowtype;
-  di uuid := (select iscritto_id from dvns_os.account_github where github_id = p_autore_id);
   nuovo integer;
 begin
   perform pg_catalog.pg_advisory_xact_lock(1133, p_numero);
@@ -943,10 +950,10 @@ begin
     update dvns_os.commenti set testo = p_testo where gh_id = p_gh_id and origine = 'github' and stato = 'pubblico';
     return true;
   end if;
-  insert into dvns_os.commenti (discussione_id, testo, origine, gh_id, gh_autore, gh_autore_id, autore_id, creato)
-    values (d.id, p_testo, 'github', p_gh_id, p_autore, p_autore_id, di, p_creato) returning id into nuovo;
+  insert into dvns_os.commenti (discussione_id, testo, origine, gh_id, gh_autore, gh_autore_id, creato)
+    values (d.id, p_testo, 'github', p_gh_id, p_autore, p_autore_id, p_creato) returning id into nuovo;
   update dvns_os.discussioni set commenti = commenti + 1 where id = d.id;
-  if d.autore_id is not null and d.autore_id is distinct from di and p_creato > now() - interval '1 day' then
+  if d.autore_id is not null and p_creato > now() - interval '1 day' then
     insert into dvns_os.notifiche (iscritto_id, tipo, discussione_id, commento_id, da) values (d.autore_id, 'commento', d.id, nuovo, p_autore);
   end if;
   return true;
@@ -980,25 +987,28 @@ declare
   c dvns_os.commenti%rowtype;
 begin
   select * into d from dvns_os.discussioni x where x.origine = 'os' and x.gh_tentativi < 8 and x.gh_prossimo <= now()
-      and ((x.stato = 'pubblica' and x.gh_numero is null) or (x.stato in ('rimossa', 'eliminata') and x.gh_numero is not null and not x.gh_tolta))
+      and ((x.stato = 'pubblica' and x.issue = 'approvata' and x.gh_numero is null) or (x.stato in ('rimossa', 'eliminata') and x.gh_numero is not null and not x.gh_tolta))
     order by x.id limit 1 for update skip locked;
   if found then
     update dvns_os.discussioni set gh_tentativi = gh_tentativi + 1, gh_prossimo = now() + interval '2 minutes' * power(2, gh_tentativi) where id = d.id;
     return jsonb_build_object('tipo', case when d.stato = 'pubblica' then 'apri' else 'chiudi' end, 'id', d.id, 'discussione', d.id,
-      'numero', d.gh_numero, 'titolo', d.titolo, 'testo', d.testo, 'tentativi', d.gh_tentativi, 'creato', d.creata,
-      'autore', (select nome from dvns_os.iscritti where id = d.autore_id), 'autoreId', d.autore_id, 'decisoDa', d.deciso_da,
+      'numero', d.gh_numero, 'titolo', d.titolo, 'testo', d.testo, 'tentativi', d.gh_tentativi, 'creato', coalesce(d.issue_decisa_il, d.creata),
+      'autore', (select nome from dvns_os.iscritti where id = d.autore_id),
       'immagine', (select jsonb_build_object('id', id, 'descrizione', descrizione) from dvns_os.immagini where id = d.immagine_id));
   end if;
   select x.* into c from dvns_os.commenti x join dvns_os.discussioni y on y.id = x.discussione_id
     where x.origine = 'os' and x.gh_tentativi < 8 and x.gh_prossimo <= now() and y.gh_numero is not null
-      and ((x.stato = 'pubblico' and x.gh_id is null and y.stato = 'pubblica') or (x.stato <> 'pubblico' and x.gh_id is not null and not x.gh_tolto))
+      and ((x.stato = 'pubblico' and x.gh_id is null and y.stato = 'pubblica'
+          -- Quelli scritti prima della issue restano solo qui: la issue rimanda alla discussione.
+          and x.creato >= coalesce(y.issue_decisa_il, y.creata))
+        or (x.stato <> 'pubblico' and x.gh_id is not null and not x.gh_tolto))
     order by x.id limit 1 for update of x skip locked;
   if found then
     update dvns_os.commenti set gh_tentativi = gh_tentativi + 1, gh_prossimo = now() + interval '2 minutes' * power(2, gh_tentativi) where id = c.id;
     return jsonb_build_object('tipo', case when c.stato = 'pubblico' then 'commenta' else 'togli' end, 'id', c.id, 'discussione', c.discussione_id,
       'numero', (select gh_numero from dvns_os.discussioni where id = c.discussione_id), 'commento', c.gh_id, 'testo', c.testo,
       'tentativi', c.gh_tentativi, 'creato', c.creato,
-      'autore', (select nome from dvns_os.iscritti where id = c.autore_id), 'autoreId', c.autore_id,
+      'autore', (select nome from dvns_os.iscritti where id = c.autore_id),
       'padre', (select jsonb_build_object('autore', coalesce(dvns_os.autore(p.autore_id, p.gh_autore) ->> 'nome', ''), 'testo', left(p.testo, 300))
         from dvns_os.commenti p where p.id = c.padre_id and p.stato = 'pubblico'),
       'immagine', (select jsonb_build_object('id', id, 'descrizione', descrizione) from dvns_os.immagini where id = c.immagine_id));

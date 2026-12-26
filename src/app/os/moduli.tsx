@@ -53,7 +53,7 @@ function SignUpFields({ openedAt, done }: { openedAt: number; done: (state: Form
       <Area name="motivo" label="Perché vuoi partecipare?" rows={3} max={500} state={state} />
       <label className={s.option}>
         <input type="checkbox" name="consenso" value="si" />
-        <span>Ho letto la <Link href="/os/privacy" target="_blank">privacy</Link>. Quello che scrivo è pubblico, anche su GitHub, e chiunque può riusarlo citando la fonte (CC BY 4.0).</span>
+        <span>Ho letto la <Link href="/os/privacy" target="_blank">privacy</Link> e rispetto le <Link href="/os/regole" target="_blank">regole</Link>. Quello che scrivo è pubblico, anche su GitHub, e chiunque può riusarlo citando la fonte (CC BY 4.0).</span>
       </label>
       <ErrorText state={state} />
       <div><button className={s.button} disabled={pending}>{pending ? "Invio…" : "Manda la richiesta"}</button></div>
@@ -89,7 +89,7 @@ export function DiscussionForm() {
       <PictureField />
       <ErrorText state={state} />
       <div><button className={s.button} disabled={pending}>{pending ? "Invio…" : "Proponi"}</button></div>
-      <p className={`${s.small} ${s.mute}`}>Diventa pubblica dopo l&apos;approvazione.</p>
+      <p className={`${s.small} ${s.mute}`}>Diventa pubblica dopo l&apos;approvazione. <Link href="/os/regole" target="_blank">Regole</Link></p>
     </form>
   );
 }

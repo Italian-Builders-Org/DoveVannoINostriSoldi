@@ -3,7 +3,7 @@ import { isSort, isTopic, PAGE_SIZE, SORTS, TOPICS, type Sort, type Topic } from
 import { MAX_PAGES, visitorList } from "@/lib/os/public";
 import { readAccess } from "@/lib/os/session";
 import { store } from "@/lib/os/store";
-import { Finder } from "./interazioni";
+import { WithSide } from "./colonna";
 import { DiscussionList } from "./pezzi";
 import s from "./os.module.css";
 
@@ -31,29 +31,12 @@ export default async function DiscussionsPage({ searchParams }: { searchParams: 
   };
   const filtered = Boolean(search || topic);
   return (
-    <div className={s.stack}>
-      {viewer ? <h1 className={s.hidden}>Discussioni</h1> : (
-        <div className={s.stackTight}>
-          <h1>Come far funzionare meglio i servizi pubblici?</h1>
-          <p>Se ne parla qui. <Link href="/os/come-funziona">Come funziona</Link></p>
-        </div>
-      )}
-      <Finder key={`${topic} ${search}`} filtered={filtered}
-        tabs={(
-          <nav className={s.tabs} aria-label="Ordina">
-            {(Object.keys(SORTS) as Sort[]).map((value) => <Link key={value} href={link({ ordine: value })} aria-current={value === sort ? "true" : undefined} prefetch={false}>{SORTS[value]}</Link>)}
-          </nav>
-        )}>
-        <form className={s.filter} action="/os" role="search">
-          {sort !== "evidenza" && <input type="hidden" name="ordine" value={sort} />}
-          <input type="search" name="cerca" defaultValue={search} aria-label="Cerca una discussione" maxLength={80} />
-          <select name="argomento" defaultValue={topic ?? ""} aria-label="Argomento">
-            <option value="">Tutti gli argomenti</option>
-            {Object.entries(TOPICS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-          <button className={`${s.button} ${s.quiet}`}>Cerca</button>
-        </form>
-      </Finder>
+    <WithSide>
+      <h1 className={filtered ? s.listTitle : s.hidden}>{search ? `«${search}»` : topic ? TOPICS[topic] : "Discussioni"}</h1>
+      {/* On large screens the menu on the left has the same choices, except inside a topic or a search. */}
+      <nav className={filtered ? s.tabs : `${s.tabs} ${s.narrow}`} aria-label="Ordina">
+        {(Object.keys(SORTS) as Sort[]).map((value) => <Link key={value} href={link({ ordine: value })} aria-current={value === sort ? "true" : undefined} prefetch={false}>{SORTS[value]}</Link>)}
+      </nav>
       <DiscussionList items={found.slice(0, PAGE_SIZE)} viewer={viewer} now={new Date().getTime()}
         empty={filtered ? "Nessuna discussione trovata." : "Ancora nessuna discussione."} />
       {(page > 1 || (found.length > PAGE_SIZE && page < MAX_PAGES)) && (
@@ -62,6 +45,6 @@ export default async function DiscussionsPage({ searchParams }: { searchParams: 
           {found.length > PAGE_SIZE && page < MAX_PAGES && <Link className={`${s.button} ${s.quiet}`} href={link({ pagina: page + 1 })} prefetch={false}>Successive</Link>}
         </nav>
       )}
-    </div>
+    </WithSide>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { plural, type Comment, type Discussion, type Profile, type Viewer } from "@/lib/os/model";
+import { WithSide } from "./colonna";
 import { Avatar, CommentLines, DiscussionList } from "./pezzi";
 import s from "./os.module.css";
 
@@ -13,7 +14,7 @@ export function ProfileView({ profile, viewer, tabs, current, discussions, comme
   const now = new Date().getTime();
   const since = profile.daQuando && new Intl.DateTimeFormat("it-IT", { month: "long", year: "numeric", timeZone: "Europe/Rome" }).format(new Date(profile.daQuando));
   return (
-    <div className={s.stackWide}>
+    <WithSide><div className={s.stackWide}>
       <div className={s.who}>
         <Avatar value={profile.avatar} name={profile.nome} big />
         <div className={s.stackTight}>
@@ -32,6 +33,6 @@ export function ProfileView({ profile, viewer, tabs, current, discussions, comme
         {discussions && (discussions.length > 0 || !comments?.length) && <DiscussionList items={discussions} viewer={viewer} now={now} empty="Ancora niente." />}
         {comments && (comments.length > 0 ? <CommentLines items={comments} now={now} /> : !discussions && <p className={s.empty}>Ancora niente.</p>)}
       </div>
-    </div>
+    </div></WithSide>
   );
 }

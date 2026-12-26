@@ -13,15 +13,34 @@ export type Topic = keyof typeof TOPICS;
 export const TOPIC_IDS = Object.keys(TOPICS) as [Topic, ...Topic[]];
 export const isTopic = (value: unknown): value is Topic => typeof value === "string" && Object.hasOwn(TOPICS, value);
 
-export const SORTS = { evidenza: "In evidenza", nuove: "Nuove", votate: "Più votate" } as const;
+export const SORTS = { evidenza: "In evidenza", nuove: "Nuove", votate: "Popolari" } as const;
 export type Sort = keyof typeof SORTS;
 export const isSort = (value: unknown): value is Sort => typeof value === "string" && Object.hasOwn(SORTS, value);
 
+/** The rules of the forum, in the order people read them. The footer and the sign-up form lead here. */
+export const RULES = [
+  ["Niente spam", "Un messaggio si scrive una volta sola. Niente link ripetuti, bot o testi in serie."],
+  ["Niente pubblicità o vendite", "Prodotti, servizi, corsi, codici sconto, link di affiliazione."],
+  ["Niente crypto, trading o investimenti", "Nemmeno sotto forma di consiglio o di raccolta di soldi."],
+  ["Niente truffe", "Nessuno può chiederti soldi, password o documenti."],
+  ["Niente propaganda", "Né per partiti, né per candidati."],
+  ["Niente insulti", "Si criticano le idee, non le persone. Niente odio o minacce."],
+  ["Niente dati personali", "Indirizzi, telefoni, documenti, referti: nemmeno i tuoi."],
+  ["Resta in tema", "Si parla di servizi pubblici e di come farli funzionare meglio."],
+  ["Cita la fonte", "Se scrivi un dato, metti il link."],
+  ["Un solo account a persona", "Votare i propri testi con un secondo account è barare."],
+] as const;
+
+/** One reason for each rule people can break in a text. Keep in sync with dvns_os.segnalazioni. */
 export const REPORT_REASONS = {
-  truffa: "Truffa o pubblicità",
-  insulti: "Insulti",
-  propaganda: "Propaganda per un partito",
-  dati_personali: "Dati personali di qualcuno",
+  spam: "Spam",
+  pubblicita: "Pubblicità o vendita",
+  crypto: "Crypto, trading o investimenti",
+  truffa: "Truffa",
+  propaganda: "Propaganda",
+  insulti: "Insulti, odio o minacce",
+  dati_personali: "Dati personali",
+  fuori_tema: "Fuori tema",
   altro: "Altro",
 } as const;
 export type ReportReason = keyof typeof REPORT_REASONS;
@@ -48,6 +67,8 @@ export type Discussion = Readonly<{
   commenti: number;
   numero: number | null;
   aperta: boolean;
+  /** Opening an issue on GitHub is asked for by a member and approved by an administrator. */
+  issue: "no" | "richiesta" | "approvata";
   autore: Author | null;
   mia: boolean;
   immagine: Picture | null;
@@ -77,7 +98,6 @@ export type Viewer = Readonly<{
   ruolo: "iscritto" | "admin";
   bio: string;
   avatar: readonly number[];
-  github: string | null;
   notifiche: number;
   daDecidere: number;
 }>;
@@ -93,7 +113,7 @@ export type Profile = Readonly<{
 
 export type Notice = Readonly<{
   id: number;
-  tipo: "commento" | "risposta" | "approvata" | "non_approvata" | "rimossa";
+  tipo: "commento" | "risposta" | "approvata" | "non_approvata" | "rimossa" | "issue_approvata" | "issue_non_approvata";
   da: string | null;
   creata: string;
   letta: boolean;
@@ -105,7 +125,8 @@ export type Notice = Readonly<{
 
 export type Desk = Readonly<{
   iscrizioni: readonly Readonly<{ id: string; nome: string; motivo: string; creato: string }>[];
-  discussioni: readonly (Discussion & Readonly<{ collegato: boolean }>)[];
+  discussioni: readonly Discussion[];
+  issue: readonly (Discussion & Readonly<{ cosa: string; chi: string | null }>)[];
   segnalazioni: readonly Readonly<{
     id: number; tipo: Target; oggetto: number; motivi: readonly ReportReason[]; quante: number; creata: string;
     titolo: string | null; testo: string | null; discussione: number; autore: string | null;

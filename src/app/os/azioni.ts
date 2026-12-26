@@ -13,7 +13,7 @@ import { OS_TAG } from "@/lib/os/public";
 import { currentSession, endSession, fingerprint, newSessionToken, startSession } from "@/lib/os/session";
 import { OsRefusal, osEnabled, store, type NewPicture } from "@/lib/os/store";
 import {
-  check, codeSchema, commentSchema, discussionSchema, feedbackSchema, fields, pictureNote, profileSchema, reason, reportSchema,
+  check, codeSchema, commentSchema, discussionSchema, feedbackSchema, fields, issueRequestSchema, pictureNote, profileSchema, reason, reportSchema,
   signInSchema, signUpSchema, targetSchema, voteSchema,
 } from "@/lib/os/validation";
 import { clientAddress, SlidingWindowLimiter } from "@/lib/report/rate-limit";
@@ -146,12 +146,6 @@ export async function salvaProfilo(_state: FormState, form: FormData): Promise<F
   redirect("/os/profilo");
 }
 
-export async function scollegaGitHub(): Promise<void> {
-  await store.unlinkGitHub(await currentSession()).catch((error: unknown) => failed("scollega GitHub", error));
-  updateTag(OS_TAG);
-  redirect("/os/profilo/modifica");
-}
-
 // Forum ------------------------------------------------------------------------
 
 export async function proponi(_state: FormState, form: FormData): Promise<FormState> {
@@ -217,6 +211,20 @@ export async function segnala(_state: FormState, form: FormData): Promise<FormSt
     return { done: "Segnalazione inviata. La controlla una persona." };
   } catch (error) {
     return failed("segnalazione", error);
+  }
+}
+
+export async function chiediIssue(_state: FormState, form: FormData): Promise<FormState> {
+  const entry = check(issueRequestSchema, fields(form));
+  if (!entry.ok) return { error: entry.message, field: entry.field };
+  try {
+    const reply = await store.askIssue(await currentSession(), entry.value.id, entry.value.cosa);
+    if (reply.avvisa) quietly(() => sendWaiting("approvazioni"));
+    updateTag(OS_TAG);
+    toGitHub();
+    return { done: reply.esito === "approvata" ? "La issue si apre su GitHub." : "Richiesta inviata. Ti arriva una notifica con la risposta." };
+  } catch (error) {
+    return failed("richiesta issue", error);
   }
 }
 
@@ -286,7 +294,16 @@ export const decidiDiscussione = async (_state: FormState, form: FormData): Prom
     const entry = check(targetSchema, { tipo: "discussione", id: form.get("id") });
     if (!entry.ok) throw new OsRefusal("non_valido");
     await store.decideDiscussion(session, entry.value.id, approve, why);
-    return approve ? "Approvata: ora è pubblica e la issue si apre su GitHub." : "Non approvata. Chi l'ha scritta legge il motivo.";
+    return approve ? "Approvata: ora la vedono tutti." : "Non approvata. Chi l'ha scritta legge il motivo.";
+  });
+
+export const decidiIssue = async (_state: FormState, form: FormData): Promise<FormState> =>
+  decide(form, "decisione issue", async (session, why) => {
+    const approve = form.get("scelta") === "si";
+    const entry = check(targetSchema, { tipo: "discussione", id: form.get("id") });
+    if (!entry.ok) throw new OsRefusal("non_valido");
+    await store.decideIssue(session, entry.value.id, approve, why);
+    return approve ? "Approvata: la issue si apre su GitHub." : "Non aperta. Chi l'ha chiesta legge il motivo.";
   });
 
 export async function decidiSegnalazione(_state: FormState, form: FormData): Promise<FormState> {

@@ -3,8 +3,8 @@ import { createHmac } from "node:crypto";
 import { createServer } from "node:http";
 
 export async function startFakeServices({ repository, siteUrl, webhookSecret }) {
-  const state = { mails: [], issues: new Map(), comments: new Map(), nextNumber: 100, nextComment: 9_000, fail: null, authorizeSeen: null, webhooks: [] };
-  const users = { "app-token": { login: "dvns-os[bot]", id: 1, type: "Bot" }, "bruna-token": { login: "bruna-dev", id: 77, type: "User" } };
+  const state = { mails: [], issues: new Map(), comments: new Map(), nextNumber: 100, nextComment: 9_000, fail: null, webhooks: [] };
+  const users = { "app-token": { login: "dvns-os[bot]", id: 1, type: "Bot" } };
 
   async function deliver(kind, payload, secret = webhookSecret) {
     const body = JSON.stringify({ repository: { full_name: repository }, ...payload });
@@ -35,7 +35,6 @@ export async function startFakeServices({ repository, siteUrl, webhookSecret }) 
     if (path === "/app/installations/2/access_tokens") return [201, { token: "app-token", expires_at: new Date(Date.now() + 3_600_000).toISOString() }];
     const user = users[token];
     if (!user) return [401, { message: "Bad credentials" }];
-    if (path === "/user") return [200, user];
     // GitHub accepts any capitalization of the repository name.
     const local = path.toLowerCase().replace(`/repos/${repository}`, "");
     if (local === "/issues" && method === "GET") {
@@ -76,12 +75,6 @@ export async function startFakeServices({ repository, siteUrl, webhookSecret }) 
     if (host === "api.resend.com") {
       state.mails.push(body);
       [status, data] = [200, { id: "finta" }];
-    } else if (host === "github.com" && path === "/login/oauth/authorize") {
-      state.authorizeSeen = Object.fromEntries(url.searchParams);
-      response.writeHead(302, { location: `${url.searchParams.get("redirect_uri")}?code=codice-bruna&state=${encodeURIComponent(url.searchParams.get("state"))}` });
-      return response.end();
-    } else if (host === "github.com" && path === "/login/oauth/access_token") {
-      [status, data] = body.code === "codice-bruna" && body.code_verifier ? [200, { access_token: "bruna-token" }] : [200, { error: "bad_verification_code" }];
     } else if (host === "api.github.com") {
       const token = (request.headers.authorization ?? "").replace("Bearer ", "");
       // "prima" refuses before doing anything, "dopo" does the work and then loses the answer.

@@ -3,10 +3,9 @@ import { Atkinson_Hyperlegible_Next } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { readAccess } from "@/lib/os/session";
-import { bellPath } from "@/lib/os/icons";
 import { PUBLIC_OS_URL } from "@/lib/site";
 import { esci } from "./azioni";
-import { NavLink, NotOn, ThemeButton } from "./interazioni";
+import { Icon, MenuButton, NavLink, NotOn, Places, Search, ThemeButton } from "./interazioni";
 import { Avatar, canTakePart } from "./pezzi";
 import s from "./os.module.css";
 
@@ -31,38 +30,45 @@ const WAITING = {
 export default async function OsLayout({ children }: { children: ReactNode }) {
   const { viewer } = await readAccess();
   const member = canTakePart(viewer);
+  const waiting = member && viewer!.ruolo === "admin" ? viewer!.daDecidere : null;
   // Whoever runs the forum finds what to decide at the top of the notices.
-  const news = viewer ? viewer.notifiche + (viewer.ruolo === "admin" ? viewer.daDecidere : 0) : 0;
+  const news = viewer ? viewer.notifiche + (waiting ?? 0) : 0;
   return (
     <div className={`${s.os} ${font.variable}`} data-immersive-page="os">
       <header className={s.top}>
-        <div className={s.inner}>
-          <Link className={s.logo} href="/os">DVNS OS</Link>
-          {!viewer && <NotOn page="entra"><Link className={s.enter} href="/os/entra">Entra</Link></NotOn>}
-          {!viewer && <NotOn page="iscriviti"><Link className={s.button} href="/os/iscriviti">Iscriviti</Link></NotOn>}
-          {member && (
-            <nav className={s.nav} aria-label="Principale">
-              <NavLink href="/os/notifiche" label={news ? `Notifiche, ${news} da leggere` : "Notifiche"}>
-                <svg className={s.bell} viewBox="0 0 109 109" aria-hidden="true"><path d={bellPath} /></svg>
-                {news > 0 && <span className={s.badge}>{news > 99 ? "99+" : news}</span>}
-              </NavLink>
-              <NavLink href="/os/profilo" label="Il tuo profilo"><Avatar value={viewer!.avatar} name={viewer!.nome} /></NavLink>
-            </nav>
-          )}
-          {member && <NotOn page="nuova"><Link className={s.button} href="/os/nuova">Proponi</Link></NotOn>}
-        </div>
+        <MenuButton member={member} waiting={waiting} />
+        <Link className={s.logo} href="/os">DVNS OS</Link>
+        <Search />
+        <nav className={s.nav} aria-label="Principale">
+          {member ? <>
+            <NotOn page="nuova"><NavLink href="/os/nuova" label="Proponi una discussione"><Icon sign="plus" /><span className={s.wide}>Proponi</span></NavLink></NotOn>
+            <NavLink href="/os/notifiche" label={news ? `Notifiche, ${news} da leggere` : "Notifiche"}>
+              <Icon sign="bell" />{news > 0 && <span className={s.badge}>{news > 99 ? "99+" : news}</span>}
+            </NavLink>
+            <span className={s.wide}><NavLink href="/os/feedback" label="Feedback"><Icon sign="letter" /></NavLink></span>
+            <NavLink href="/os/profilo" label="Il tuo profilo"><Avatar value={viewer!.avatar} name={viewer!.nome} /></NavLink>
+          </> : <span className={s.wide}><NavLink href="/os/feedback" label="Feedback"><Icon sign="letter" /></NavLink></span>}
+        </nav>
+        {!viewer && <NotOn page="entra"><Link className={s.enter} href="/os/entra">Entra</Link></NotOn>}
+        {!viewer && <NotOn page="iscriviti"><Link className={s.button} href="/os/iscriviti">Iscriviti</Link></NotOn>}
       </header>
-      {viewer && viewer.stato !== "attivo" && <p className={s.notice} role="status"><span className={s.innerBlock}>{WAITING[viewer.stato]}</span></p>}
-      <main className={s.main}>{children}</main>
-      <footer className={s.foot}>
-        <div className={s.inner}>
-          <Link href="/os/come-funziona">Come funziona</Link>
-          <Link href="/os/feedback">Feedback</Link>
-          <Link href="/os/privacy">Privacy</Link>
-          <ThemeButton />
-          {viewer && !member && <form action={esci}><button className={s.plain}>Esci</button></form>}
+      {viewer && viewer.stato !== "attivo" && <p className={s.notice} role="status">{WAITING[viewer.stato]}</p>}
+      <div className={s.frame}>
+        <nav className={`${s.left} ${s.places}`} aria-label="Discussioni"><Places member={member} waiting={waiting} /></nav>
+        <div className={s.body}>
+          <main className={s.main}>{children}</main>
+          <footer className={s.foot}>
+            <p>Niente spam, pubblicità, crypto, propaganda o insulti. <Link href="/os/regole">Leggi le regole</Link></p>
+            <div>
+              <Link href="/os/come-funziona">Come funziona</Link>
+              <Link href="/os/feedback">Feedback</Link>
+              <Link href="/os/privacy">Privacy</Link>
+              <ThemeButton />
+              {viewer && !member && <form action={esci}><button className={s.plain}>Esci</button></form>}
+            </div>
+          </footer>
         </div>
-      </footer>
+      </div>
     </div>
   );
 }

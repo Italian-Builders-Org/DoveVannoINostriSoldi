@@ -8,8 +8,11 @@ Pagine in `src/app/os/`, logica in `src/lib/os/`, database in
 Ha un aspetto proprio, diverso dal sito: carattere, misure e colori stanno tutti
 in `src/app/os/os.module.css`, che per questo è escluso da `tests/design-scale.test.mjs`.
 
-Meno testo possibile: una pagina mostra ciò che serve per leggere o agire, una
-volta sola. Le azioni rare stanno sotto «Altro», le spiegazioni in «Come funziona».
+La struttura è quella di Reddit: menu a sinistra con popolari, nuove e argomenti,
+discussioni al centro, post recenti e più popolari a destra. Sotto i 1240 px la
+colonna destra sparisce, sotto i 1000 px il menu si apre dall'icona in alto.
+Meno testo possibile: le azioni rare stanno sotto i tre puntini, le spiegazioni
+in «Come funziona», le regole in «Regole».
 
 ## Come funziona
 
@@ -17,12 +20,17 @@ volta sola. Le azioni rare stanno sotto «Altro», le spiegazioni in «Come funz
   richiesta con un motivo. Il primo accesso con `DVNS_OS_ADMIN_EMAIL` (se manca,
   `SUPPORT_EMAIL`) crea l'account che amministra.
 - Una discussione proposta qui la vedono solo gli iscritti. Dopo l'approvazione
-  diventa pubblica e apre una issue con l'etichetta «DVNS OS».
+  la vedono tutti. Su GitHub non succede niente.
+- Una issue si apre solo su richiesta: un iscritto la chiede dalla discussione e
+  dice cosa c'è da fare, chi amministra decide con un motivo. Dopo un no si può
+  richiedere passata una settimana. Se la chiede chi amministra, si apre subito.
 - Una issue aperta su GitHub diventa subito una discussione. I commenti passano
-  nei due sensi, i voti restano qui.
-- La issue la apre l'account GitHub di chi scrive, se è collegato; altrimenti
-  quello di chi approva, se collegato; altrimenti la GitHub App. Un commento
-  di chi non ha GitHub lo scrive l'App.
+  nei due sensi, i voti restano qui. I commenti scritti prima della issue restano
+  solo qui: la issue rimanda alla discussione.
+- Su GitHub scrive sempre la GitHub App, con il nome di chi ha scritto e il link.
+  Nessuno collega il proprio account GitHub.
+- Le regole stanno in `RULES` (`src/lib/os/model.ts`), i motivi delle segnalazioni
+  in `REPORT_REASONS` e nella migrazione: vanno cambiati insieme.
 - Ogni testo che mandiamo finisce con un contrassegno firmato, invisibile: serve
   a riconoscerlo quando GitHub ce lo rimanda e a non pubblicarlo due volte.
 
@@ -33,7 +41,6 @@ volta sola. Le azioni rare stanno sotto «Altro», le spiegazioni in «Come funz
 - Email e motivi di iscrizione non arrivano al browser di chi amministra oltre a
   quello che serve per decidere (nome e motivo), e non finiscono nei log.
 - Le immagini sono JPEG fino a 750 KB, senza posizione né altri metadati.
-- I permessi degli account GitHub sono cifrati con `DVNS_OS_SECRET`.
 - Cancellazioni e scadenze: funzione `dvns_os.pulizia`, ogni giorno con `pg_cron`
   se disponibile e a ogni richiesta di codice.
 
@@ -43,6 +50,7 @@ volta sola. Le azioni rare stanno sotto «Altro», le spiegazioni in «Come funz
 | --- | --- |
 | Codici | 4 all'ora per email, 300 all'ora in tutto, 5 tentativi per codice |
 | Discussioni | 5 al giorno a persona |
+| Richieste di issue | 3 in attesa a persona, una per discussione |
 | Commenti | 20 all'ora a persona |
 | Immagini | 20 al giorno a persona |
 | Segnalazioni | 20 al giorno a persona |
@@ -71,13 +79,12 @@ Serve il via libera di chi gestisce il progetto per ogni passo.
    password al ruolo: `alter role dvns_os_web login password '…'`.
 2. **GitHub App** già usata per le segnalazioni (`REPORT_GITHUB_*`): webhook attivo su
    `https://os.dovevannoinostrisoldi.com/api/os/github` con un segreto, eventi
-   *Issues* e *Issue comment*, permesso *Issues: read and write*; indirizzo di
-   ritorno `https://os.dovevannoinostrisoldi.com/api/os/github/ritorno`; un client secret.
+   *Issues* e *Issue comment*, permesso *Issues: read and write*.
 3. **Resend**: un dominio verificato per il mittente e una chiave che possa solo inviare.
 4. **Vercel**: il dominio `os.dovevannoinostrisoldi.com` e le variabili elencate in `.env.example`.
 5. **Testi**: aggiornare `/privacy` e `docs/ROADMAP.md`, che oggi dicono che il
    sito non ha account. Il testo di `src/app/os/privacy/page.tsx` è approvato.
-6. Entrare con l'email di chi amministra, collegare GitHub da «Modifica» nel
-   profilo, poi «Carica le issue aperte» in Amministrazione, sotto «GitHub».
+6. Entrare con l'email di chi amministra e premere «Carica le issue aperte» in
+   Amministrazione, sotto «GitHub».
 
 Le pagine sono `noindex`: toglierlo in `src/app/os/layout.tsx` quando si apre al pubblico.

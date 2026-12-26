@@ -72,7 +72,12 @@ class Person {
       return null;
     });
   }
-  async click(name, role, inside) { await (await this.control(name, role, inside)).click(); }
+  async click(name, role, inside) {
+    const control = await this.control(name, role, inside);
+    // Away from the bar that stays at the top, as a person would do.
+    await control.evaluate((element) => { if (!element.closest("header, dialog, nav")) element.scrollIntoView({ block: "center", behavior: "instant" }); });
+    await control.click();
+  }
   async fill(label, value, inside = "") {
     const field = await until(`${this.name} trova il campo «${label}»`, () => this.page.$(`${inside} ::-p-xpath(//*[@id=//label[starts-with(normalize-space(.), "${label}")]/@for])`));
     await field.evaluate((element) => { element.value = ""; });
@@ -131,7 +136,6 @@ try {
   await admin.fill("Codice", lastCode(ADMIN));
   await admin.click("Conferma");
   await admin.at("/os");
-  await admin.go("/os/profilo");
   await admin.click("Amministrazione", "link");
   await admin.at("/os/amministrazione");
   step("chi gestisce entra con il codice ricevuto per email, un codice sbagliato no");
@@ -177,7 +181,7 @@ try {
 
   // Proposal, approval, issue -----------------------------------------------------------------
   await member.go("/os");
-  await member.click("Proponi", "link");
+  await member.click("Proponi una discussione", "link");
   await member.at("/os/nuova");
   await member.click("Proponi");
   await until("il campo sbagliato riceve il focus", () => member.page.evaluate(() => document.activeElement?.getAttribute("name") === "titolo"));
@@ -196,24 +200,64 @@ try {
   assert.equal((await visitor.page.goto(siteUrl + path)).status(), 404);
   assert.equal(state.issues.size, 2, "prima dell'approvazione non esce niente");
   await admin.go("/os/amministrazione");
-  await admin.sees("aprirà questa issue su GitHub");
-  await admin.page.screenshot({ path: "artifacts/browser/os-approvazione-1280.png", fullPage: true });
+  await admin.sees("Perché la mensa cambia da scuola a scuola?");
   await admin.fill("Motivo", "Tema utile e senza dati personali");
-  await admin.click("Approva e apri su GitHub");
-  await admin.sees("Approvata: ora è pubblica");
+  await admin.click("Approva");
+  await admin.sees("Approvata: ora la vedono tutti.");
+  await visitor.go("/os");
+  await visitor.sees("Perché la mensa cambia da scuola a scuola?");
+  step("la proposta resta tra gli iscritti finché non viene approvata, poi la vedono tutti");
+
+  // Someone asks for an issue -----------------------------------------------------------------
+  const mensa = Number(path.split("/").at(-1));
+  await member.go(path);
+  await member.fill("Scrivi un commento", "Scritto quando la issue non c'era.");
+  await member.click("Commenta");
+  await until("il commento c'è", async () => (await db`select 1 from dvns_os.commenti where testo like 'Scritto quando%'`).length === 1);
+  const ask = async (why) => {
+    await member.go(path);
+    await member.click("Altro", "button", "article > div");
+    await member.click("Chiedi una issue su GitHub");
+    if (why) await member.fill("Cosa c'è da fare?", why);
+    await member.click("Manda la richiesta");
+  };
+  await ask("");
+  await member.sees("Scrivi in due righe cosa bisogna fare.");
+  await member.fill("Cosa c'è da fare?", "Raccogliere i prezzi di tutte le scuole.");
+  await member.click("Manda la richiesta");
+  await member.sees("Richiesta inviata.");
+  await member.sees("Issue richiesta");
+  await admin.go("/os/amministrazione");
+  await admin.sees("Raccogliere i prezzi di tutte le scuole.");
+  await admin.fill("Motivo", "Prima decidiamo quali scuole");
+  await admin.click("Non aprirla");
+  await admin.sees("Non aperta.");
+  await member.go("/os/notifiche");
+  await member.sees("non si apre: Prima decidiamo quali scuole");
+  await ask("Ci riprovo subito.");
+  await member.sees("Riprova tra una settimana.");
+  await db`update dvns_os.discussioni set issue_decisa_il = now() - interval '8 days' where id = ${mensa}`;
+  await ask("Raccogliere i prezzi delle scuole di tre città.");
+  await member.sees("Richiesta inviata.");
+  assert.equal(state.issues.size, 2, "senza approvazione non si apre niente su GitHub");
+  await admin.go("/os/amministrazione");
+  await admin.sees("Issue da aprire su GitHub");
+  await admin.page.screenshot({ path: "artifacts/browser/os-richiesta-1280.png", fullPage: true });
+  await admin.fill("Motivo", "Adesso è chiaro cosa fare");
+  await admin.click("Apri la issue");
+  await admin.sees("Approvata: la issue si apre su GitHub.");
   const issue = await until("la issue si apre", () => [...state.issues.values()].find((entry) => entry.title.startsWith("Perché la mensa")));
   assert.deepEqual(issue.labels, [{ name: "DVNS OS" }]);
   assert.match(issue.body, /_Proposta da Bruna su \[DVNS OS\]/u);
   assert.match(issue.body, /!\[Quattro barre con i prezzi della mensa\]\(http/u);
   assert.ok(!issue.body.includes("@tutti"), "nessuna notifica partita per sbaglio su GitHub");
   await until("GitHub ci avvisa della stessa issue", () => state.webhooks.length > 0);
-  await visitor.go("/os");
-  await visitor.sees("Perché la mensa cambia da scuola a scuola?");
   assert.equal(Number((await db`select count(*) from dvns_os.discussioni where gh_numero = ${issue.number}`)[0].count), 1, "nessun doppione");
   await visitor.go(path);
   assert.ok(await visitor.page.$eval("article img", (image) => image.naturalWidth > 0 && image.naturalWidth <= 1_600), "l'immagine si vede, rimpicciolita");
   await visitor.sees(`GitHub #${issue.number}`);
-  step("la proposta resta tra gli iscritti, poi l'approvazione apre la issue una volta sola");
+  assert.equal([...state.comments.values()].filter((comment) => comment.issue === issue.number).length, 0, "i commenti di prima restano solo qui");
+  step("la issue la chiede un iscritto, si apre solo dopo l'approvazione e una volta sola");
 
   // Comments in both directions ----------------------------------------------------------------
   const outside = fake.addComment(issue.number, { body: "Dipende dagli appalti dei singoli istituti.", user: { login: "marco-gh", id: 56, type: "User" } });
@@ -224,9 +268,10 @@ try {
   await member.go(path);
   await member.sees("Dipende dagli appalti");
   assert.equal((await member.text()).split("Dipende dagli appalti").length, 2, "un avviso ripetuto non crea un doppione");
-  await member.click("Rispondi");
+  const outsideId = `#c${(await db`select id from dvns_os.commenti where gh_id = ${outside.id}`)[0].id}`;
+  await member.click("Rispondi", "button", outsideId);
   await member.fill("La tua risposta", "Grazie, dove si trovano?");
-  await member.click("Rispondi", "button", "main form");
+  await member.click("Rispondi", "button", `${outsideId} form`);
   await member.sees("Grazie, dove si trovano?");
   const sent = await until("la risposta esce", () => [...state.comments.values()].find((comment) => comment.body.includes("Grazie, dove si trovano?")));
   assert.match(sent.body, /^\*\*Bruna\*\* su \[DVNS OS\]/u);
@@ -245,8 +290,7 @@ try {
   await until("il secondo clic toglie il voto", async () => (await db`select voti from dvns_os.discussioni where gh_numero = ${issue.number}`)[0].voti === 0);
   await admin.page.keyboard.press("Enter");
   await until("il voto torna", async () => (await db`select voti from dvns_os.discussioni where gh_numero = ${issue.number}`)[0].voti === 1);
-  const downs = await admin.page.$$(`li ::-p-aria([name="Vota contro"][role="button"])`);
-  await downs[0].click();
+  await admin.click("Vota contro", "button", outsideId);
   await until("voto contro al commento", async () => (await db`select voti from dvns_os.commenti where gh_id = ${outside.id}`)[0].voti === -1);
   await member.go(path);
   assert.ok(await member.page.$eval(`::-p-aria([name="Vota a favore"][role="button"])`, (button) => button.disabled), "nessuno vota i propri testi");
@@ -270,22 +314,33 @@ try {
 
   // Search and topics ----------------------------------------------------------------------------
   await visitor.go("/os");
-  assert.equal(await visitor.page.$("input[type=search]"), null, "la ricerca compare solo a chi la chiede");
+  assert.equal(await visitor.page.$eval("input[type=search]", (field) => field.getClientRects().length), 0, "sul telefono la ricerca compare solo a chi la chiede");
   await visitor.click("Cerca");
   await visitor.page.keyboard.type("ospedali");
   await visitor.page.keyboard.press("Enter");
   await until("la ricerca lascia solo i risultati", async () => new URL(visitor.page.url()).searchParams.get("cerca") === "ospedali" && !(await visitor.text()).includes("Perché la mensa"));
   await visitor.sees("Mostrare i tempi di attesa degli ospedali");
-  await visitor.click("Mostra tutte", "link");
+  await visitor.click("DVNS OS", "link");
   await visitor.sees("Perché la mensa cambia");
-  await visitor.click("Scuola", "link");
+  await visitor.click("Menu");
+  await visitor.control("Popolari", "link", "dialog");
+  await visitor.page.keyboard.press("Escape");
+  await until("Esc chiude il menu", async () => !(await visitor.page.$("dialog")));
+  await visitor.click("Menu");
+  await visitor.click("Scuola", "link", "dialog");
   await until("l'argomento filtra l'elenco", async () => !(await visitor.text()).includes("ospedali"));
   await visitor.sees("Perché la mensa cambia");
-  step("la ricerca si apre a richiesta e un argomento mostra solo le sue discussioni");
+  await until("il menu si chiude dopo la scelta", async () => !(await visitor.page.$("dialog")));
+  await admin.go("/os");
+  await admin.click("Cerca una discussione", "searchbox");
+  await admin.page.keyboard.type("mensa");
+  await admin.page.keyboard.press("Enter");
+  await until("la ricerca vale anche sul computer", async () => (await admin.page.$$eval("main ul li h2", (titles) => titles.map((title) => title.textContent))).join() === "Perché la mensa cambia da scuola a scuola?");
+  step("ricerca, menu del telefono e argomenti mostrano solo ciò che si cerca");
 
   // Report and take down ------------------------------------------------------------------------
   await member.go(path);
-  const reported = `#c${(await db`select id from dvns_os.commenti where gh_id = ${outside.id}`)[0].id}`;
+  const reported = outsideId;
   await member.click("Altro", "button", reported);
   await member.click("Segnala", "button", reported);
   await member.click("Manda", "button", reported);
@@ -301,12 +356,7 @@ try {
   await visitor.sees("Grazie, dove si trovano?");
   step("una segnalazione porta alla rimozione, e le risposte restano al loro posto");
 
-  // Linked GitHub account and profile ------------------------------------------------------------
-  await member.go("/os/profilo/modifica");
-  await member.click("Collega GitHub", "link");
-  await member.sees("Account GitHub collegato.");
-  assert.equal(state.authorizeSeen.code_challenge_method, "S256");
-  assert.ok(!(await db`select token from dvns_os.account_github`)[0].token.includes("bruna-token"), "il permesso è cifrato");
+  // Profile ----------------------------------------------------------------------------------------
   await member.go("/os/profilo/modifica");
   await member.click("Ricci");
   await member.click("Viso");
@@ -319,12 +369,7 @@ try {
   await visitor.go("/os/u/Bruna");
   await visitor.sees("Infermiera, mi occupo di dati sanitari.");
   await visitor.sees("1 punto");
-  await member.go(path);
-  await member.fill("Scrivi un commento", "Questo esce con il mio nome.");
-  await member.click("Commenta");
-  const own = await until("commento a nome proprio", () => [...state.comments.values()].find((comment) => comment.body.startsWith("Questo esce con il mio nome.")));
-  assert.equal(own.user.login, "bruna-dev");
-  step("con GitHub collegato i commenti escono a nome della persona, e il profilo è visibile a tutti");
+  step("avatar e due righe su di sé si cambiano dal profilo e li vedono tutti");
 
   // Feedback ------------------------------------------------------------------------------------
   await visitor.go("/os/feedback");
@@ -360,9 +405,28 @@ try {
   await visitor.sees(`GitHub #${issue.number}, chiusa`);
   step("la issue chiusa su GitHub risulta chiusa anche qui");
 
+  // Enough discussions to fill the columns ----------------------------------------------------------------
+  for (const [index, [title, label, body]] of [
+    ["Dove si vede quanto spende il mio Comune?", "comuni", "Vorrei una pagina sola, con il confronto tra un anno e l'altro. Oggi bisogna aprire documenti lunghi e scritti in modo diverso da un Comune all'altro."],
+    ["Quanto tempo passa tra un appalto e la fine dei lavori?", "appalti", "Per molte opere si trova la gara ma non la data di consegna."],
+    ["Treni regionali: dove sono i dati sui ritardi?", "trasporti", "Li pubblica ogni gestore, con regole sue."],
+    ["Bonus: capire quali valgono ancora", "tasse", "Un elenco con scadenza e fonte ufficiale aiuterebbe tutti."],
+  ].entries()) fake.addIssue({ title, body, labels: [{ name: label }], user: { login: ["carla-gh", "marco-gh"][index % 2], id: 55 + index % 2, type: "User" }, created_at: new Date(Date.now() - (index + 1) * 7 * 3_600_000).toISOString() });
+  await admin.go("/os/amministrazione");
+  await admin.open("GitHub");
+  await admin.click("Carica le issue aperte");
+  await admin.sees("issue aperte da GitHub.");
+  await admin.go("/os");
+  await admin.page.$$eval("main button[aria-label='Vota a favore'][aria-pressed=false]", (buttons) => buttons.slice(0, 3).forEach((button) => button.click()));
+  await until("i voti arrivano", async () => Number((await db`select count(*) from dvns_os.discussioni where voti > 0`)[0].count) >= 3);
+  await visitor.page.setViewport(DESKTOP);
+  await visitor.go(path);
+  await visitor.sees("Post recenti");
+  assert.ok(!(await visitor.page.$eval("aside", (side) => side.innerText)).includes("mensa"), "la colonna non ripete la discussione aperta");
+
   // Pictures of every page, overflow and dark theme ---------------------------------------------------
   const pages = [[visitor, "/os", "elenco"], [visitor, path, "discussione"], [visitor, "/os/iscriviti", "iscriviti"], [visitor, "/os/entra", "entra"],
-    [visitor, "/os/come-funziona", "come-funziona"], [visitor, "/os/privacy", "privacy"], [visitor, "/os/feedback", "feedback"],
+    [visitor, "/os/come-funziona", "come-funziona"], [visitor, "/os/regole", "regole"], [visitor, "/os/privacy", "privacy"], [visitor, "/os/feedback", "feedback"],
     [member, "/os", "elenco-iscritto"], [member, path, "discussione-iscritto"], [member, "/os/nuova", "nuova"], [member, "/os/notifiche", "notifiche"], [member, "/os/profilo", "profilo"], [member, "/os/profilo/modifica", "profilo-modifica"],
     [admin, "/os/amministrazione", "amministrazione"]];
   for (const [viewport, size] of [[MOBILE, 390], [{ width: 768, height: 1_000 }, 768], [DESKTOP, 1_280]]) {
@@ -394,7 +458,7 @@ try {
   await member.click("Cancella l'account");
   await member.at("/os");
   await until("la issue viene svuotata", () => issue.title === "Discussione rimossa" && !issue.body.includes("mensa"));
-  await until("i suoi commenti spariscono da GitHub", () => ![...state.comments.values()].some((comment) => /Grazie, dove si trovano|Questo esce con il mio nome/u.test(comment.body)));
+  await until("i suoi commenti spariscono da GitHub", () => ![...state.comments.values()].some((comment) => /Grazie, dove si trovano/u.test(comment.body)));
   assert.equal((await db`select 1 from dvns_os.iscritti where email = ${MEMBER}`).length, 0);
   assert.equal((await db`select 1 from dvns_os.immagini`).length, 0);
   assert.equal((await visitor.page.goto(siteUrl + path)).status(), 404);
@@ -402,13 +466,13 @@ try {
 
   // Permissions -------------------------------------------------------------------------------------------
   const web = postgres(site.webUrl, { max: 1, onnotice: () => {} });
-  for (const table of ["iscritti", "codici", "sessioni", "account_github", "discussioni", "registro"]) {
+  for (const table of ["iscritti", "codici", "sessioni", "discussioni", "registro"]) {
     await assert.rejects(web.unsafe(`select 1 from dvns_os.${table}`), /permission denied/u);
   }
   await assert.rejects(web.unsafe("select dvns_os.da_decidere('nessuno')"), /non_entrato/u);
   await web.end();
   const log = site.log();
-  for (const secret of [ADMIN, MEMBER, "paola@example.it", "bruna-token", "Lavoro in un ospedale"]) assert.ok(!log.includes(secret), `il log non contiene «${secret}»`);
+  for (const secret of [ADMIN, MEMBER, "paola@example.it", "Lavoro in un ospedale"]) assert.ok(!log.includes(secret), `il log non contiene «${secret}»`);
   step("il sito non legge le tabelle e i log non contengono dati personali");
 
   for (const person of [visitor, member, admin]) await person.check();

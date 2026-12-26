@@ -10,7 +10,6 @@ const { commentTree } = await import("../src/lib/os/model.ts");
 const { check, commentSchema, signUpSchema, voteSchema } = await import("../src/lib/os/validation.ts");
 const { osDatabaseUrl } = await import("../src/lib/os/store.ts");
 const { osOrigin, outsideOrigin } = await import("../src/lib/os/outside.ts");
-const { openToken, sealToken } = await import("../src/lib/os/github.ts");
 
 const SECRET = "un-segreto-di-prova-lungo-almeno-32-caratteri";
 const block = (code, content) => {
@@ -46,12 +45,12 @@ test("our mark cannot be forged, reused for another text or read from the middle
 
 test("texts reach GitHub without notifying strangers, hiding content or pretending to be someone else", () => {
   const links = { page: "https://os.example/os/d/1", picture: null, pictureNote: "" };
-  const body = commentBody({ text: "Ciao @maria <!-- nascosto", author: "A* [B](http://x)", own: false, links, mark: "<!-- fine -->", parent: { autore: "@luca", testo: "**prima** riga\nseconda riga" } });
+  const body = commentBody({ text: "Ciao @maria <!-- nascosto", author: "A* [B](http://x)", links, mark: "<!-- fine -->", parent: { autore: "@luca", testo: "**prima** riga\nseconda riga" } });
   assert.doesNotMatch(body, /@(?:maria|luca)/u);
   assert.equal(body.match(/<!--/gu).length, 1, "only our own mark is hidden");
   assert.doesNotMatch(body, /\[B\]\(http/u);
   assert.match(body, /prima riga seconda riga/u);
-  assert.match(issueBody({ text: "x", author: "Ada", own: true, links, mark: "" }), /_Aperta da \[DVNS OS\]/u);
+  assert.match(issueBody({ text: "x", author: "Ada [x](http://x)", links, mark: "" }), /_Proposta da Ada [^\n]*su \[DVNS OS\]\(https:\/\/os\.example\/os\/d\/1\)/u);
 });
 
 test("webhook signatures match GitHub's format and nothing else", () => {
@@ -106,11 +105,4 @@ test("only the forum role on the site's database is accepted, and local shortcut
   } finally {
     process.env = saved;
   }
-});
-
-test("a changed or foreign GitHub permission does not open", () => {
-  const sealed = sealToken(SECRET, "ghu_prova");
-  assert.equal(openToken(SECRET, sealed), "ghu_prova");
-  assert.equal(openToken(`${SECRET}x`, sealed), null);
-  assert.equal(openToken(SECRET, `A${sealed.slice(1)}` === sealed ? `B${sealed.slice(1)}` : `A${sealed.slice(1)}`), null);
 });

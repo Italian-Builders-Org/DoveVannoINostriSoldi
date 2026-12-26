@@ -17,13 +17,12 @@ export default async function PrivacyPage() {
       <ul>
         <li>Quando ti iscrivi: nome (anche inventato), email e il motivo per cui vuoi partecipare.</li>
         <li>Quando partecipi: discussioni, commenti, immagini, voti, segnalazioni e discussioni salvate.</li>
-        <li>Se colleghi GitHub: il nome del tuo account e il permesso di scrivere al posto tuo, conservato cifrato.</li>
         <li>Se mandi un feedback: il messaggio e, se vuoi, l&apos;email per risponderti.</li>
       </ul>
       <h2>Chi vede cosa</h2>
       <p>Nome, avatar, profilo, discussioni e commenti sono pubblici. L&apos;email non viene mai mostrata. Il motivo dell&apos;iscrizione lo legge solo chi accetta le richieste. I voti si vedono solo come totale.</p>
       <h2>Dove finisce quello che scrivi</h2>
-      <p>Le discussioni approvate e i commenti vengono copiati su GitHub, negli Stati Uniti, dove chiunque può leggerli. I dati stanno su Supabase, il sito su Vercel, le email partono con Resend.</p>
+      <p>Quando per una discussione si apre una issue, il testo e i commenti nuovi vengono copiati su GitHub, negli Stati Uniti, dove chiunque può leggerli. I dati stanno su Supabase, il sito su Vercel, le email partono con Resend.</p>
       <h2>Per quanto tempo</h2>
       <ul>
         <li>Email mai confermate: un giorno.</li>

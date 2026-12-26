@@ -43,7 +43,9 @@ const REFUSALS: Record<string, string> = {
   limite_segnalazioni: "Hai mandato troppe segnalazioni oggi. Riprova domani.",
   limite_feedback: "Sono arrivati troppi messaggi in poco tempo. Riprova tra un'ora.",
   admin_resta: "L'account di chi gestisce DVNS OS non si può cancellare da qui.",
-  github_gia_usato: "Questo account GitHub è già collegato a un'altra persona.",
+  issue_gia_chiesta: "Per questa discussione la issue è già stata chiesta.",
+  issue_decisa_da_poco: "Questa richiesta è stata rifiutata da poco. Riprova tra una settimana.",
+  limite_issue: "Hai già tre richieste in attesa. Aspetta una risposta.",
 };
 
 export class OsRefusal extends Error {
@@ -147,12 +149,10 @@ export const store = {
   suspend: (session: Session, name: string, suspend: boolean, why: string) =>
     call<unknown>("sospendi", text(session), text(name), bool(suspend), text(why)),
 
-  linkGitHub: (session: Session, account: Readonly<{ id: number; login: string; token: string; refresh: string | null; expires: string | null }>) =>
-    call<unknown>("gh_collega", text(session), big(account.id), text(account.login), text(account.token), text(account.refresh), time(account.expires)),
-  unlinkGitHub: (session: Session) => call<unknown>("gh_scollega", text(session)),
-  gitHubToken: (member: string) => call<{ token: string; rinnovo: string | null; scade: string | null } | null>("gh_token", uuid(member)),
-  updateGitHubToken: (member: string, token: string, refresh: string | null, expires: string | null) =>
-    call<unknown>("gh_token_aggiorna", uuid(member), text(token), text(refresh), time(expires)),
+  askIssue: (session: Session, id: number, what: string) =>
+    call<{ esito: "richiesta" | "approvata"; avvisa: boolean }>("richiedi_issue", text(session), int(id), text(what)),
+  decideIssue: (session: Session, id: number, approve: boolean, why: string) =>
+    call<unknown>("decidi_issue", text(session), int(id), bool(approve), text(why)),
   issueArrived: (issue: Readonly<{ numero: number; titolo: string; testo: string; argomento: Topic; autore: string; autoreId: number; aperta: boolean; creata: string; nostra: number | null }>) =>
     call<number>("gh_issue", int(issue.numero), text(issue.titolo), text(issue.testo), text(issue.argomento), text(issue.autore),
       big(issue.autoreId), bool(issue.aperta), time(issue.creata), int(issue.nostra)),
@@ -176,8 +176,6 @@ export type GitHubJob = Readonly<{
   tentativi: number;
   creato: string;
   autore: string | null;
-  autoreId: string | null;
-  decisoDa?: string | null;
   padre?: Readonly<{ autore: string; testo: string }> | null;
   immagine: Readonly<{ id: string; descrizione: string }> | null;
 }>;

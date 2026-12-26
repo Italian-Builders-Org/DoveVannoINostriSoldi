@@ -49,6 +49,11 @@ export const targetSchema = z.object({ tipo: z.enum(["discussione", "commento"])
 export const voteSchema = targetSchema.extend({ valore: z.union([z.literal(-1), z.literal(0), z.literal(1)]) });
 export const reportSchema = targetSchema.extend({ motivo: z.enum(keys(REPORT_REASONS), { error: "Scegli un motivo." }) });
 
+export const issueRequestSchema = z.object({
+  id: z.coerce.number().int().positive(),
+  cosa: text(5, 500, "Scrivi in due righe cosa bisogna fare."),
+});
+
 export const profileSchema = z.object({
   bio: line(0, 160, "Le righe su di te possono avere al massimo 160 caratteri, senza andare a capo."),
   avatar: z.string().max(40).transform((value) => value.split(",").map(Number)).refine(isAvatar, { message: "Scegli di nuovo l'avatar." }),

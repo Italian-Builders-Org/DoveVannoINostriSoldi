@@ -171,8 +171,8 @@ Serve il via libera di chi gestisce il progetto per ogni passo.
    il verificatore SCRAM già calcolato, mai la password: resterebbe in chiaro nei log.
 2. **Vercel**: le quattro variabili `DVNS_OS_*` di `.env.example` sono in Production. Il dominio
    `forum.dovevannoinostrisoldi.com` è collegato, con il record CNAME su Namecheap. Le regole
-   del firewall `dvns-os-cap` e `dvns-os-bypass` puntano ancora a `os.` e `/api/os/`: vanno
-   spostate su questo host e su `/api/forum/` prima dell'apertura.
+   del firewall `dvns-os-cap` (600 richieste al minuto per IP: gli assistenti di molte persone
+   arrivano dagli stessi server) e `dvns-os-bypass` valgono solo per questo host.
    Aggiungere un dominio può cambiare `VERCEL_PROJECT_PRODUCTION_URL` dal deployment dopo:
    il 27 dicembre ha fermato il server MCP dei dati. Dopo ogni dominio nuovo controllare `/api/mcp`.
 3. **Resend**: un dominio verificato per il mittente e una chiave che possa solo inviare.

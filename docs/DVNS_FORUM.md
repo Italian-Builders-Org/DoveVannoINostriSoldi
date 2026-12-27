@@ -176,15 +176,16 @@ Serve il via libera di chi gestisce il progetto per ogni passo.
    arrivano dagli stessi server) e `dvns-os-bypass` valgono solo per questo host.
    Aggiungere un dominio può cambiare `VERCEL_PROJECT_PRODUCTION_URL` dal deployment dopo:
    il 27 dicembre ha fermato il server MCP dei dati. Dopo ogni dominio nuovo controllare `/api/mcp`.
-3. **Resend**: il dominio del mittente è verificato e una chiave che può solo inviare funziona.
-   Va in Production come `DVNS_OS_RESEND_API_KEY`. `RESEND_API_KEY`, già presente su Vercel, è un'altra chiave.
+3. **Resend**: fatto. Il dominio del mittente è verificato e la chiave, che può solo inviare,
+   è in Production come `DVNS_OS_RESEND_API_KEY`. `RESEND_API_KEY`, già presente su Vercel, è un'altra chiave.
    Il piano gratuito si ferma a 100 email al giorno: oltre, i codici per entrare non arrivano.
 4. **GitHub App** già usata per le segnalazioni (`REPORT_GITHUB_*`): webhook attivo su
    `https://forum.dovevannoinostrisoldi.com/api/forum/github` con un segreto e formato
    `application/json`, eventi *Issues* e *Issue comment*, permesso *Issues: read and write*.
    Per ultimo: gli avvisi inviati prima che il sito risponda vanno persi.
-5. **Testi**: aggiornare `/privacy` e `docs/ROADMAP.md`, che oggi dicono che il
-   sito non ha account. Il testo di `src/app/forum/privacy/page.tsx` è approvato.
+5. **Testi**: fatto. La sezione sul forum in `/privacy` compare insieme al link in home,
+   quando il forum apre a tutti. Il testo di `src/app/forum/privacy/page.tsx` è cambiato
+   il 27 dicembre (notifiche e assistente): va riletto da chi gestisce il progetto.
 6. Entrare con l'email di chi amministra e premere «Carica le issue aperte» in
    Amministrazione, sotto «GitHub».
 7. Quando tutto risponde, `DVNS_OS_OPEN=1` in Production e un nuovo deployment: solo

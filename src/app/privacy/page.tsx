@@ -1,4 +1,5 @@
 import { publicPageMetadata } from "@/lib/page-metadata";
+import { forumUrl } from "@/lib/site";
 import styles from "../legal-page.module.css";
 
 export const metadata = publicPageMetadata({
@@ -8,6 +9,7 @@ export const metadata = publicPageMetadata({
 });
 
 export default function PrivacyPage() {
+  const forum = forumUrl();
   return (
     <main className={`shell page ${styles.page}`}>
       <div className="page-intro">
@@ -18,11 +20,23 @@ export default function PrivacyPage() {
         </p>
       </div>
 
+      {forum && (
+        <section className="panel" id="forum">
+          <h2 className="panel-title">DVNS Forum</h2>
+          <p>
+            Per leggere il forum non serve un account. Per partecipare sì: ti chiediamo un nome,
+            anche inventato, l&apos;email e il motivo per cui vuoi iscriverti. Nel forum Google
+            Analytics non è attivo. Che cosa conserviamo, per quanto tempo e come cancellarlo è
+            scritto nell&apos;<a href={`${forum}/forum/privacy`}>informativa privacy del forum</a>.
+          </p>
+        </section>
+      )}
+
       <section className="panel">
         <h2 className="panel-title">DVNS Boards (servizio chiuso)</h2>
         <p>
-          DVNS Boards, il laboratorio con accesso via email, è stato chiuso il 10 dicembre 2026 e il
-          sito non offre più account. Gli indirizzi email e le ricette delle board salvati fino a
+          DVNS Boards, il laboratorio con accesso via email, è stato chiuso il 10 dicembre 2026
+          insieme ai suoi account. Gli indirizzi email e le ricette delle board salvati fino a
           quella data restano su un progetto Supabase dedicato fino alla loro cancellazione. Per
           chiederne la cancellazione o una copia scrivi a{" "}
           <a href="mailto:gagliardidomenico46@gmail.com">gagliardidomenico46@gmail.com</a>.

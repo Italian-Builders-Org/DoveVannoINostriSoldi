@@ -72,10 +72,11 @@ La regola generale è [Git per gli artifact del prodotto](architecture/ADR-001-g
 Per OpenCUP è proposta una
 [eccezione su Cloudflare R2](architecture/ADR-002-opencup-object-storage.md),
 ancora inattiva finché provisioning e ripristino non saranno verificati.
-Supabase PostgreSQL conserva soltanto i contatori della quota gratuita dell’assistente;
+Per l’assistente, Supabase PostgreSQL conserva soltanto i contatori della quota gratuita;
 non serve per leggere gli snapshot, usare BYOK o avviare il sito locale.
 DVNS Boards (account email e board private) è stato rimosso il 10 dicembre 2026:
-il sito non ha più account utente. Le vecchie rotte `/accedi`, `/dashboard` e
+gli unici account sono quelli di DVNS Forum, in uno schema separato di Supabase
+(vedi [DVNS_FORUM.md](DVNS_FORUM.md)). Le vecchie rotte `/accedi`, `/dashboard` e
 `/condividi` reindirizzano alla home.
 Le credenziali dei refresh e dell'App GitHub per le segnalazioni sono soltanto
 server-side; l'avvio locale non le richiede.

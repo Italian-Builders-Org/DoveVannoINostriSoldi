@@ -23,6 +23,7 @@ import {
   inpsCigFondiSolidarietaData,
   inpsCigFondiSolidarietaMetadata,
 } from "@/lib/inps-cig-fondi-solidarieta-snapshot";
+import { rnaAiutiStatoData, rnaAiutiStatoMetadata } from "@/lib/rna-aiuti-stato-snapshot";
 import {
   inlVigilanzaData,
   inlVigilanzaMetadata,
@@ -489,6 +490,21 @@ function snapshotManagedInpsCigFondiSolidarieta(): SourceHealth {
   };
 }
 
+function snapshotManagedRnaAiutiStato(): SourceHealth {
+  const { files, months, aids } = rnaAiutiStatoData.coverage;
+  const { from, lastGrantDate } = rnaAiutiStatoData.period;
+  const it = (value: number) => value.toLocaleString("it-IT");
+  return {
+    ...baseHealth("rna-aiuti-stato"),
+    reachability: "not-probed",
+    // The source publishes its own date: freshness follows it, not the day of our download.
+    freshness: freshnessFor("rna-aiuti-stato", rnaAiutiStatoMetadata.source.publicationDate),
+    latencyMs: null,
+    detail: `Snapshot aggiornato a mano · aiuti di Stato concessi da ${from} al ${lastGrantDate} · ${files} file e ${months} mesi, ${it(aids)} aiuti · tabelle uguali ai totali nazionali · ${it(rnaAiutiStatoMetadata.integrity.dataArtifact.bytes)} byte.`,
+    recordCount: aids,
+  };
+}
+
 function snapshotManagedIstatEpea(): SourceHealth {
   const { source, edition, referencePeriod } = istatEpeaMetadata;
   return {
@@ -862,6 +878,7 @@ const SNAPSHOT_ADAPTERS: Partial<Record<SourceId, () => SourceHealth>> = {
   "inps-assegno-unico": snapshotManagedInpsAssegnoUnico,
   "inps-integrazioni-salariali": snapshotManagedInpsIntegrazioniSalariali,
   "inps-cig-fondi-solidarieta": snapshotManagedInpsCigFondiSolidarieta,
+  "rna-aiuti-stato": snapshotManagedRnaAiutiStato,
   "inl-vigilanza": snapshotManagedInlVigilanza,
   "aifa-spesa-consumi": snapshotManagedAifaSpesaConsumi,
   "mef-irpef-dettaglio": snapshotManagedMefIrpefDettaglio,

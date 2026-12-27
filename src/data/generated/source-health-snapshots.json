@@ -282,6 +282,12 @@
     "recordCount": 628
   },
   {
+    "sourceId": "rna-aiuti-stato",
+    "sourceTimestamp": "2026-12-19",
+    "detail": "Snapshot aggiornato a mano · aiuti di Stato concessi da 2016-12 al 2026-12-02 · 139 file e 121 mesi, 24.982.178 aiuti · tabelle uguali ai totali nazionali · 622.660 byte.",
+    "recordCount": 24982178
+  },
+  {
     "sourceId": "aifa-spesa-consumi",
     "sourceTimestamp": "2026-09-16",
     "detail": "Snapshot ETL attivo · spesa e consumo farmaci 2022-2025 · 21.208 righe aggregate su 21 territori · tracciabilità e convenzionata distinte · 4.053.016 byte.",

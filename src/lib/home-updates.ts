@@ -31,19 +31,19 @@ export const HOME_UPDATES: readonly HomeUpdate[] = [
     summary: "Quasi un comma su cinque richiama una manovra precedente. Quali commi cambiano, prorogano o rifinanziano.",
   },
   {
+    id: "aiuti-di-stato",
+    date: "2026-12-26",
+    href: "/imprese/aiuti-di-stato",
+    kind: "Dati",
+    title: "Aiuti di Stato: chi li concede e quanto valgono",
+    summary: "Enti, misure, società e regioni da dicembre 2016 al 2 dicembre 2026, con le garanzie a parte.",
+  },
+  {
     id: "manovra-2027",
     date: "2026-12-26",
     href: "/manovra/2027",
     kind: "Dati",
     title: "Manovra 2027: dove vanno i soldi",
     summary: "Spesa, entrate, tasse che cambiano, bonus e contributi della legge di bilancio, in una pagina.",
-  },
-  {
-    id: "comuni-consumo-suolo",
-    date: "2026-12-25",
-    href: "/comuni/consumo-suolo",
-    kind: "Studio",
-    title: "Meno abitanti, più suolo consumato",
-    summary: "Succede in due Comuni su tre. Il confronto con la popolazione e i permessi di costruire.",
   },
 ];

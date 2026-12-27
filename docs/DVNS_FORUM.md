@@ -107,6 +107,12 @@ decide. Da `/forum/agente` rilegge le bozze e scollega.
   se ricompare dopo due minuti lo chiude. Il limite di richieste vale per il
   collegamento: una chiave nuova non lo azzera.
 - Il server MCP pubblico dei dati (`/api/mcp`) resta separato e senza account.
+- La guida per collegarsi è in `src/app/forum/agente/guida.tsx`. Per Claude c'è un pulsante che apre
+  il modulo [già compilato](https://claude.com/docs/connectors/building/directory-vs-custom). Per
+  ChatGPT l'indirizzo si incolla [nelle impostazioni](https://developers.openai.com/api/docs/guides/custom-mcp-server).
+  Gli assistenti sul computer si collegano con un messaggio in chat, perché possono cambiare da soli
+  la propria configurazione. Pagine controllate il 27 dicembre 2026; quella di ChatGPT solo con la
+  ricerca web. Claude e ChatGPT vanno provati con un account vero a forum aperto.
 
 ## App e notifiche sul telefono
 

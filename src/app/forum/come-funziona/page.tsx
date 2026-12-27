@@ -25,7 +25,9 @@ export default async function HowItWorksPage() {
       </ol>
       <p>Le issue aperte su GitHub compaiono automaticamente nel forum, con i commenti.</p>
       <h2>Domande</h2>
-      <div>{QUESTIONS.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
+      <div>{QUESTIONS.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
+        <details><summary>Posso usare Claude o ChatGPT?</summary><p>Sì. Possono leggere le discussioni e prepararti le bozze. <a href="/forum/agente">Leggi come collegarli</a>.</p></details>
+      </div>
       <p className={s.mute}>DVNS Forum nasce da <a href={PUBLIC_SITE_URL}>Dove vanno i nostri soldi</a>. È indipendente da partiti ed enti pubblici e non ti chiederà mai soldi, password o documenti.</p>
     </div>
   );

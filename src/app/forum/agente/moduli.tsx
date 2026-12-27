@@ -35,11 +35,11 @@ export function DisconnectForm({ id, name }: { id: string; name: string }) {
   );
 }
 
-export function CopyAddress({ value, what }: { value: string; what: string }) {
+export function CopyAddress({ value, what, block = false }: { value: string; what: string; block?: boolean }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className={s.buttons}>
-      <code>{value}</code>
+      {block ? <pre><code>{value}</code></pre> : <code>{value}</code>}
       <button type="button" className={`${s.button} ${s.quiet}`} aria-label={`${copied ? "Copiato" : "Copia"}: ${what}`} onClick={async () => {
         try { await navigator.clipboard.writeText(value); setCopied(true); } catch { /* the address is there to select */ }
       }}><Icon sign={copied ? "check" : "copy"} />{copied ? "Copiato" : "Copia"}</button>

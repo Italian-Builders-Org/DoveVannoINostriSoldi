@@ -87,6 +87,7 @@
 .os .quiet { background: none; border-color: var(--control); color: var(--ink); }
 .os .quiet:hover { background: var(--soft); }
 .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.buttons pre { flex: 1 1 100%; min-width: 0; margin: 0; padding: 14px 16px; border-radius: 4px; background: var(--soft); font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .os .plain { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 15px; font-weight: 600; text-decoration: none; }
 .os .plain[hidden] { display: none; }
 .os .plain:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
@@ -282,8 +283,24 @@ div.meta a::after { content: ""; position: absolute; inset: -8px -4px; }
 .prose blockquote { padding-left: 14px; border-left: 1px solid var(--control); color: var(--muted); }
 .prose pre { overflow-x: auto; margin: 0; padding: 12px 14px; border-radius: 4px; background: var(--soft); font-size: 15px; }
 .os code { overflow-wrap: anywhere; }
-.steps { display: grid; gap: 14px; padding-left: 1.4em; }
-.steps > li > div { margin-top: 8px; }
+/* Connecting an assistant: one box for each, with numbered steps. */
+.way { display: grid; gap: 16px; padding: 20px 22px 22px; border: 1px solid var(--line); border-radius: 6px; }
+.way h2 { display: flex; align-items: center; gap: 12px; }
+.way h2 .tile, .brand { flex: none; width: 42px; height: 42px; padding: 8px; border-radius: 6px; color: #0b0c0c; }
+.brand svg { width: 100%; height: 100%; fill: none; }
+.brand .icon { fill: currentColor; }
+.path { display: grid; list-style: none; counter-reset: step; }
+.path > li { position: relative; min-height: 32px; padding: 3px 0 20px 48px; counter-increment: step; }
+.path .buttons, .path li p { margin-top: 8px; }
+.path > li > .button { margin-top: -3px; }
+.path > li:has(> .button)::before { top: 7px; }
+.path > li:last-child { padding-bottom: 0; }
+.path > li::before { content: counter(step); position: absolute; top: 0; left: 4px; z-index: 1; width: 32px; border-radius: 4px; background: var(--ink); color: var(--bg); font-weight: 700; line-height: 32px; text-align: center; }
+.path > li:not(:last-child)::after { content: ""; position: absolute; top: 32px; bottom: 0; left: 19px; width: 2px; background: var(--line); }
+.way:has(.talk) { border-color: transparent; background: var(--soft); }
+.talk { display: grid; gap: 10px; justify-items: end; list-style: none; }
+.talk li { max-width: 88%; padding: 11px 16px; border-radius: 6px 6px 0; background: var(--ink); color: var(--bg); font-weight: 600; }
+.talk li:last-child { display: flex; align-items: start; gap: 10px; justify-self: start; padding: 11px 16px 11px 12px; border: 1px solid var(--line); border-radius: 6px 6px 6px 0; background: var(--bg); color: var(--ink); font-weight: 400; }
 .prose code { font-family: var(--font-mono); font-size: .92em; }
 .prose hr { width: 100%; border: 0; border-top: 1px solid var(--line); }
 .prose [data-table] { overflow-x: auto; }

@@ -1686,6 +1686,37 @@ Rigenerazione: mettere i file della specifica in `.cache/ex-ilva-ambiente/locked
 ed eseguire `python3 scripts/etl/ex_ilva_ambiente.py --write`; controllo offline
 con `--check`.
 
+### ISTAT SITUAS · residenti per la vista per abitante della manovra 2027
+
+- **Fonte:** il registro comunale ISTAT già versionato, `istat-municipality-geography.json`
+  (SITUAS, dimensione dei Comuni, residenti 2024).
+- **Snapshot:** `src/data/generated/manovra-2027-popolazione.json`, con i 478 Comuni che ricevono
+  un contributo, le 20 Regioni e l'Italia (58.943.464 residenti). Lo produce
+  `scripts/etl/manovra_popolazione.py`, senza rete.
+- **Uso:** importo diviso per i residenti della stessa area, in `/manovra/2027/bonus` (solo
+  Italia, perché i bonus non hanno un riparto territoriale) e in `/manovra/2027/contributi`.
+- **Limiti:** è una media, non quello che riceve una persona. Associazioni e parrocchie contano nel
+  Comune della sede. Sotto i 1.000 abitanti la pagina lo segnala. I contributi senza Comune non
+  hanno un valore per abitante.
+
+### Normattiva · leggi di bilancio 2017-2026
+
+- **Fonte:** [Normattiva](https://www.normattiva.it/), testo originale pubblicato in Gazzetta
+  Ufficiale, esportato in Akoma Ntoso (AKN). Le dieci leggi vanno dalla 232/2016 alla 199/2025.
+- **Periodo e formato:** bilanci dal 2017 al 2026, un file XML per legge, bloccato per byte e
+  SHA-256 in `scripts/etl/specs/leggi-di-bilancio.source.json`.
+- **Snapshot:** `src/data/generated/leggi-di-bilancio.json`, prodotto da
+  `scripts/etl/leggi_di_bilancio.py` (`--write`, oppure `--check` con gli XML in
+  `.cache/leggi-di-bilancio/`).
+- **Che cosa conta:** ogni terna legge, comma e legge richiamata, per le leggi di bilancio, di
+  stabilità e finanziarie dal 2001 in poi. Collegamenti di Normattiva e testo sono letti
+  separatamente; i casi in cui non coincidono sono nel campo `riscontro`.
+- **Limiti:** modifica, proroga, abrogazione, deroga, aumento e riduzione sono riconosciuti dalle
+  parole della frase, quindi con possibili errori. I richiami non misurano importi. Un articolo
+  si apre su Normattiva dal comma 1: non esiste un indirizzo stabile per il singolo comma.
+- **Difetti della fonte:** nelle leggi 207/2024 e 199/2025 alcuni commi sono fusi in un solo
+  blocco; il lettore li separa e rifiuta un articolo con numeri mancanti o testo senza numero.
+
 ### Bilancio dello Stato · entrate per imposta e spesa per missione
 
 Snapshot tipizzato `src/data/generated/bilancio-stato.json` (issue #759 e #773),

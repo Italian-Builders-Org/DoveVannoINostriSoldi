@@ -15,12 +15,12 @@ const N2 = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 2, maximumFra
 const millions = (v: number) => (v >= 1e6 ? `${N1.format(v / 1e6)} mln €` : v > 0 ? `${N0.format(v)} €` : "nessun importo");
 const METRICS: Record<Metric, { button: string; title: string; note: string; format: (v: number) => string }> = {
   euro: { button: "Fondo, in euro", title: "Fondo degli ordini del giorno, 2027 e 2028", note: "Solo i beneficiari con un territorio indicato nell’atto.", format: millions },
-  perAbitante: { button: "Fondo, per abitante", title: "Fondo degli ordini del giorno, euro per abitante", note: "Somma del 2027 e del 2028 divisa per i residenti ISTAT.", format: (v) => (v > 0 ? `${N2.format(v)} €` : "nessun importo") },
+  perAbitante: { button: "Fondo, per abitante", title: "Fondo degli ordini del giorno, euro per abitante", note: "Somma del 2027 e del 2028 divisa per i residenti della Regione", format: (v) => (v > 0 ? `${N2.format(v)} €` : "nessun importo") },
   straordinari: { button: "Straordinari in sanità", title: "Straordinari per le liste d’attesa, 2027", note: "Medici e personale sanitario, comma 345 e allegato 4.", format: millions },
 };
 
 /** Five steps by rank: one hue, light to dark; no value is its own neutral step. */
-export function FondoMap({ regioni }: Readonly<{ regioni: readonly RegionePunto[] }>) {
+export function FondoMap({ regioni, anno }: Readonly<{ regioni: readonly RegionePunto[]; anno: number }>) {
   const [metric, setMetric] = useState<Metric>("euro");
   const [active, setActive] = useState("12");
   const meta = METRICS[metric];
@@ -42,7 +42,7 @@ export function FondoMap({ regioni }: Readonly<{ regioni: readonly RegionePunto[
         ))}
       </div>
       <h3>{meta.title}</h3>
-      <p className={styles.note}>{meta.note}</p>
+      <p className={styles.note}>{meta.note}{metric === "perAbitante" && ` (ISTAT, ${anno}).`}</p>
       <div className={styles.mapGrid}>
         <figure className={styles.mapFigure}>
           <svg viewBox={ITALY_REGIONS_VIEWBOX} aria-hidden="true">

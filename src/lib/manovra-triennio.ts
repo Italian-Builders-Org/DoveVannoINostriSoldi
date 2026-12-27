@@ -244,23 +244,24 @@ export function raggruppa(rows: readonly Beneficiario[], key: (b: Beneficiario) 
 
 /** What the map needs, and nothing else: rows are tuples to keep the page light. */
 export type RigaMappa = readonly [punto: number, categoria: Categoria, euro: number, nome: string, scopo: string, pagina: number];
-export type DatiMappa = { luoghi: { istat: string; nome: string; provincia: string; regione: string; x: number; y: number }[]; righe: RigaMappa[]; fuori: { righe: number; euro: number } };
+export type DatiMappa = { luoghi: { istat: string; nome: string; provincia: string; regione: string; x: number; y: number; abitanti: number }[]; righe: RigaMappa[]; fuori: { righe: number; euro: number } };
 
 const accorcia = (text: string, max: number) => (text.length <= max ? text : `${text.slice(0, text.lastIndexOf(" ", max))}…`);
 
-export function datiMappa(data: ManovraTriennio): DatiMappa {
+/** `residenti` by ISTAT code: a place without them is an error, never a zero denominator. */
+export function datiMappa(data: ManovraTriennio, residenti: Readonly<Record<string, number>>): DatiMappa {
   const codes = Object.keys(data.punti).sort();
   const index = new Map(codes.map((code, i) => [code, i]));
   const placed = data.beneficiari.filter((b) => b.istat !== null), rest = data.beneficiari.filter((b) => b.istat === null);
   return {
-    luoghi: codes.map((istat) => ({ istat, ...data.punti[istat] })),
+    luoghi: codes.map((istat) => ({ istat, ...data.punti[istat], abitanti: residenti[istat] ?? fail(`${istat}: residenti assenti`) })),
     righe: placed.sort((a, b) => biennio(b) - biennio(a) || a.id - b.id).map((b) => [index.get(b.istat!)!, b.categoria, biennio(b) / 100, accorcia(b.nome, 70), accorcia(b.finalita, 110), b.pagina]),
     fuori: { righe: rest.length, euro: rest.reduce((a, b) => a + biennio(b), 0) / 100 },
   };
 }
 
 export const PAGE_SIZE = 50;
-export type Filtri = { q: string; regione: string; tipo: string; odg: string; categoria: string; comune: string; pagina: number };
+export type Filtri = { q: string; regione: string; tipo: string; odg: string; categoria: string; comune: string; ordine: "" | "abitante"; pagina: number };
 type Params = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").replace(/[’']/gu, " ").toLowerCase();
@@ -275,11 +276,14 @@ export function leggiFiltri(params: Params, data: ManovraTriennio): Filtri {
     odg: data.ordini.some((o) => String(o.numero) === odg) ? odg : "",
     categoria: Object.hasOwn(CATEGORIA_LABELS, one(params.categoria)) ? one(params.categoria) : "",
     comune: Object.hasOwn(data.punti, one(params.comune)) ? one(params.comune) : "",
+    ordine: one(params.ordine) === "abitante" ? "abitante" : "",
     pagina: Number.isSafeInteger(page) && page > 0 ? page : 1,
   };
 }
 
-export function filtraBeneficiari(data: ManovraTriennio, f: Filtri): Beneficiario[] {
+/** Ordered by amount, or by amount per resident of the Comune: there the rows without a Comune come last. */
+export function filtraBeneficiari(data: ManovraTriennio, f: Filtri, residenti: Readonly<Record<string, number>> = {}): Beneficiario[] {
+  const rank = (b: Beneficiario) => (f.ordine !== "abitante" ? biennio(b) : b.istat && residenti[b.istat] ? biennio(b) / residenti[b.istat] : -1);
   const words = fold(f.q).split(/\s+/u).filter(Boolean).slice(0, 6);
   return data.beneficiari
     .filter((b) => (!f.regione || (f.regione === "nd" ? b.regione === null : b.regione === f.regione)) && (!f.tipo || b.tipo === f.tipo) && (!f.odg || String(b.odg) === f.odg) && (!f.categoria || b.categoria === f.categoria) && (!f.comune || b.istat === f.comune))
@@ -288,7 +292,7 @@ export function filtraBeneficiari(data: ManovraTriennio, f: Filtri): Beneficiari
       const text = fold(`${b.nome} ${b.finalita} ${b.provincia ?? ""} ${b.istat ? data.punti[b.istat].nome : ""}`);
       return words.every((w) => text.includes(w));
     })
-    .sort((a, b) => biennio(b) - biennio(a) || a.id - b.id);
+    .sort((a, b) => rank(b) - rank(a) || biennio(b) - biennio(a) || a.id - b.id);
 }
 
 /** «14 e 18», «694 e 695»: every paragraph an item comes from. */

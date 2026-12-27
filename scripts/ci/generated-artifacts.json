@@ -4701,6 +4701,56 @@
       "publication": null
     },
     {
+      "id": "manovra-2027-popolazione",
+      "owner": "Manovra 2027: residenti dei Comuni e delle Regioni per la vista per abitante",
+      "files": [
+        "src/data/generated/manovra-2027-popolazione.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/manovra_popolazione.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_manovra_popolazione.py"
+      ],
+      "nodeTests": [
+        "tests/manovra-pro-capite.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/manovra_popolazione.py --write",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": null,
+      "trustModel": "Estratto deterministico del registro comunale ISTAT SITUAS già versionato (src/data/generated/istat-municipality-geography.json, ultima edizione): 478 Comuni con contributi, 20 Regioni e Italia, un solo anno di popolazione. Un Comune assente, in un'altra Regione o senza residenti ferma la generazione; il lettore runtime ricontrolla che le Regioni diano il totale nazionale."
+    },
+    {
+      "id": "leggi-di-bilancio",
+      "owner": "Studio Leggi di bilancio 2017-2026: richiami alle manovre precedenti, comma per comma",
+      "files": [
+        "src/data/generated/leggi-di-bilancio.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": null,
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_leggi_di_bilancio.py"
+      ],
+      "nodeTests": [
+        "tests/leggi-di-bilancio.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/leggi_di_bilancio.py --write",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/leggi-di-bilancio.source.json",
+      "trustModel": "Dieci testi originali in Akoma Ntoso scaricati da Normattiva e bloccati per byte e SHA-256 nella spec. Ogni articolo deve essere numerato senza salti; collegamenti e testo sono letti separatamente e i disaccordi sono pubblicati. Il lettore runtime ricalcola la classifica dei commi ricorrenti dai richiami e fallisce se non coincide. Conta richiami, non importi."
+    },
+    {
       "id": "capodanno-piazza-2025",
       "owner": "Studio Capodanno in piazza 2025/26: affidamenti ANAC dei Comuni per gli eventi di fine anno",
       "files": [

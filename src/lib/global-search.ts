@@ -242,6 +242,7 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "/enti": ["enti", "comune", "comuni", "amministrazioni", "registro"],
   "/partecipazioni": ["societa partecipate", "quote", "partecipate"],
   "/partecipazioni/societa": ["partecipata", "municipalizzata", "societa pubblica", "consulenze societa", "bilancio societa"],
+  "/studi/leggi-di-bilancio": ["leggi di bilancio", "manovre precedenti", "commi", "maxiemendamento", "finanziaria", "legge di stabilita", "proroghe", "normattiva"],
   "/studi/manovra-2027-2029": ["manovra sanità", "manovra pensioni", "manovra scuola", "manovra difesa"],
   "/manovra/2027": ["manovra 2027", "legge di bilancio 2027", "finanziaria"],
   "/manovra/2027/spesa": ["spesa pubblica 2027", "missioni bilancio 2027"],

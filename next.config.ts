@@ -390,6 +390,8 @@ const istatRegionsRuntimeFiles = ["src/data/generated/istat-regions-2024.data.js
 const masafLogisticaRuntimeFiles = ["src/data/generated/masaf-logistica-mercati.data.json"];
 const indirePnrrAssignmentsRuntimeFiles = ["src/data/generated/indire-pnrr-assignments.json"];
 const luminarieNataleRuntimeFiles = ["src/content/studies/luminarie-natale-2025.json"];
+const manovra2027RuntimeFiles = ["src/data/generated/manovra-2027-popolazione.json", "src/data/generated/manovra-2027-2029.receipt.json"];
+const leggiDiBilancioRuntimeFiles = ["src/data/generated/leggi-di-bilancio.json"];
 const capodannoPiazzaRuntimeFiles = ["src/data/generated/capodanno-piazza-2025.json"];
 const documentiDeclassificatiRuntimeFiles = ["src/data/generated/documenti-declassificati.json"];
 const adeImmobiliEditorialRuntimeFiles = ["src/data/editorial-snapshots/ade-immobili.json"];
@@ -709,6 +711,7 @@ const nextConfig: NextConfig = {
     "/app/incarichi/territori!(/**)": consulentiRegionaliRuntimeFiles,
     "/app/istruzione/universita-ricerca!(/**)": budgetLawRuntimeFiles,
     "/app/manovra!(/**)": budgetLawRuntimeFiles,
+    "/app/manovra/2027{,/**}": manovra2027RuntimeFiles,
     "/app/ministeri!(/**)": rgsMinistriesRuntimeFiles,
     "/app/parlamento!(/**)": parliamentRuntimeFiles,
     "/app/parlamento/indennita!(/**)": [
@@ -725,6 +728,7 @@ const nextConfig: NextConfig = {
     "/app/spese/famiglie!(/**)": assegnoUnicoRuntimeFiles,
     "/app/spese/legge-di-bilancio!(/**)": budgetLawRuntimeFiles,
     "/app/spese/luminarie-natale!(/**)": luminarieNataleRuntimeFiles,
+    "/app/studi/leggi-di-bilancio!(/**)": leggiDiBilancioRuntimeFiles,
     "/app/spese/capodanno-piazza!(/**)": capodannoPiazzaRuntimeFiles,
     "/app/spese/panoramica!(/**)": [
       ...eurostatCofogRuntimeFiles,

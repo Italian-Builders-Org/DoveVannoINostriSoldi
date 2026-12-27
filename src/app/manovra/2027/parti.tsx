@@ -3,10 +3,12 @@ import type { ReactNode } from "react";
 
 import { MANOVRA_2027_PATH, MANOVRA_2027_PAGINE } from "@/lib/manovra-pagine";
 import { biennio, elencoCommi, euroCent, mld, mln, pdfPage, segno, type Beneficiario, type Bonus, type Fisco, type ManovraTriennio, type Misura, type Tema, type Triple } from "@/lib/manovra-triennio";
+import { spesaPerAbitante } from "@/lib/manovra-pro-capite";
 import { loadManovraTriennio, ManovraTriennioUnavailableError } from "@/lib/manovra-triennio-store";
 import { publicPageMetadata } from "@/lib/page-metadata";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
+import { Vista } from "./vista";
 import { ANNI, euroMln } from "@/app/studi/manovra-2027-2029/shared";
 import styles from "@/app/studi/manovra-2027-2029/studio.module.css";
 
@@ -155,18 +157,23 @@ export function FiscoTable({ data, rows, caption, label }: Readonly<{ data: Mano
   );
 }
 
-export function BonusTable({ data, rows, caption }: Readonly<{ data: ManovraTriennio; rows: Bonus[]; caption: string }>) {
+export function BonusTable({ data, rows, caption, abitanti }: Readonly<{ data: ManovraTriennio; rows: Bonus[]; caption: string; abitanti: number }>) {
   return (
     <div className={styles.tableScroll} role="region" aria-label={caption} tabIndex={0}>
       <table className={`${styles.table} ${styles.bonus}`}>
         <caption>{caption}</caption>
-        <thead><tr><th scope="col">Bonus</th><th scope="col">Quanto vale</th><th scope="col">Quanto costa</th><th scope="col">Comma</th></tr></thead>
+        <thead><tr><th scope="col">Bonus</th><th scope="col">Quanto vale</th><th scope="col"><Vista di="totale">Quanto costa</Vista><Vista di="abitante">Costo per abitante</Vista></th><th scope="col">Comma</th></tr></thead>
         <tbody>
           {rows.map((b) => (
             <tr key={b.nome}>
               <th scope="row">{b.nome}<small>{b.chi}{b.nota && `. ${b.nota}`}</small></th>
               <td data-label="Vale">{b.valore ?? <span className={styles.missing}>non scritto nel comma</span>}</td>
-              <td data-label="Costa">{b.spesa ?? <span className={styles.missing}>non scritto nel comma</span>}</td>
+              <td data-label="Costa">
+                {b.spesa === null ? <span className={styles.missing}>non scritto nel comma</span> : <>
+                  <Vista di="totale">{b.spesa}</Vista>
+                  <Vista di="abitante">{spesaPerAbitante(b.spesa, abitanti) ?? <span className={styles.missing}>non calcolato</span>}</Vista>
+                </>}
+              </td>
               <td data-label="Comma"><a href={pdfPage(data, "testo", b.pagina)} target="_blank" rel="noreferrer" aria-label={`${elencoCommi(b.commi)}, pagina ${b.pagina} del testo`}>{b.commi.join(", ")}</a></td>
             </tr>
           ))}

@@ -18,7 +18,7 @@ const TRAINING_CRAWLER = /(?:^|[ (])(?:ClaudeBot|GPTBot|CCBot|Meta-ExternalAgent
 const POLITICI_HOST = "politici.dovevannoinostrisoldi.com";
 const COMUNI_HOST = "comuni.dovevannoinostrisoldi.com";
 const OS_HOST = "os.dovevannoinostrisoldi.com";
-const MAIN_HOST = "www.dovevannoinostrisoldi.com";
+const SITE_HOST = /^(?:[a-z0-9-]+\.)?dovevannoinostrisoldi\.(?:com|it)$/;
 
 // Local fallback only; Vercel WAF enforces the cross-instance limits.
 const PER_IP_WINDOW_MS = 60_000;
@@ -229,8 +229,8 @@ export function proxy(request: NextRequest) {
   if (pathname === "/" && requestHostname(request) === OS_HOST) {
     pathname = "/os";
   }
-  // One address for the forum: sessions belong to its host, and the main host loads analytics.
-  if (/^\/os(?:\/|$)/.test(pathname) && requestHostname(request) === MAIN_HOST) {
+  // One address for the forum: sessions belong to its host, and the other hosts of the site load analytics.
+  if (/^\/os(?:\/|$)/.test(pathname) && SITE_HOST.test(requestHostname(request)) && requestHostname(request) !== OS_HOST) {
     const destination = new URL(request.nextUrl.href);
     destination.protocol = "https:";
     destination.host = OS_HOST;

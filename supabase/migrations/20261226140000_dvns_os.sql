@@ -14,6 +14,9 @@ begin
   end if;
 end;
 $$;
+-- Supabase scrive nei log, con i parametri, le query sopra i 10 secondi: qui i parametri sono email e testi.
+alter role dvns_os_web set statement_timeout = '8s';
+alter role dvns_os_web set idle_in_transaction_session_timeout = '15s';
 
 -- Tabelle -----------------------------------------------------------------------------------------
 
@@ -186,9 +189,12 @@ create table dvns_os.registro (
   chi uuid references dvns_os.iscritti on delete set null,
   azione text not null,
   oggetto text not null,
+  -- Serve a togliere il titolo da qui quando chi l'ha scritto lo cancella.
+  discussione_id integer references dvns_os.discussioni on delete set null,
   motivo text not null check (char_length(btrim(motivo)) >= 5),
   quando timestamptz not null default now()
 );
+create index registro_discussione_idx on dvns_os.registro (discussione_id);
 
 create table dvns_os.avvisi (chiave text primary key, ultimo timestamptz not null);
 
@@ -314,9 +320,19 @@ begin
     update dvns_os.discussioni d set commenti = (
       select count(*) from dvns_os.commenti c where c.discussione_id = d.id and c.stato = 'pubblico') where d.id = ospite;
   end if;
+  if p_stato = 'eliminata' then
+    update dvns_os.registro set oggetto = 'Discussione eliminata' where discussione_id = p_id;
+  end if;
   delete from dvns_os.immagini where id = figura;
   update dvns_os.segnalazioni set chiusa = now() where tipo = p_tipo and oggetto_id = p_id and chiusa is null;
 end;
+$$;
+
+-- Il registro conserva la decisione, non il nome di chi non è più iscritto.
+create function dvns_os.dimentica_nome(p_nome text) returns void
+language sql security definer set search_path = '' as $$
+  update dvns_os.registro set oggetto = 'Account cancellato'
+    where lower(oggetto) = lower(p_nome) and (azione like 'Iscrizione %' or azione like 'Account %');
 $$;
 
 create function dvns_os.pulizia() returns void
@@ -326,6 +342,7 @@ language sql security definer set search_path = '' as $$
   delete from dvns_os.sessioni where scade < now();
   delete from dvns_os.notifiche where creata < now() - interval '90 days';
   -- Chi non è stato accettato: i dati restano 30 giorni dopo la decisione.
+  select dvns_os.dimentica_nome(nome) from dvns_os.iscritti where stato = 'rifiutato' and deciso_il < now() - interval '30 days';
   delete from dvns_os.iscritti where stato = 'rifiutato' and deciso_il < now() - interval '30 days';
   delete from dvns_os.feedback where creato < now() - interval '1 year';
 $$;
@@ -345,7 +362,8 @@ begin
     return 'limite';
   end if;
   esiste := exists (select from dvns_os.iscritti where email = p_email);
-  if p_nome is not null and not esiste and (exists (select from dvns_os.iscritti where lower(nome) = lower(p_nome))
+  -- Vale anche per un'email già iscritta: una risposta diversa direbbe a chiunque chi ha un account.
+  if p_nome is not null and (exists (select from dvns_os.iscritti where lower(nome) = lower(p_nome))
       -- Nessuno si presenta con il nome di chi scrive da GitHub.
       or exists (select from dvns_os.discussioni where lower(gh_autore) = lower(p_nome))
       or exists (select from dvns_os.commenti where lower(gh_autore) = lower(p_nome))) then
@@ -439,6 +457,10 @@ begin
   update dvns_os.commenti c set voti = c.voti - v.valore from dvns_os.voti v
     where v.iscritto_id = io.id and v.tipo = 'commento' and v.oggetto_id = c.id;
   update dvns_os.notifiche set da = null where da = io.nome;
+  perform dvns_os.dimentica_nome(io.nome);
+  -- Anche i titoli delle discussioni già rimosse da chi amministra.
+  update dvns_os.registro set oggetto = 'Discussione eliminata'
+    where discussione_id in (select id from dvns_os.discussioni where autore_id = io.id and origine = 'os');
   delete from dvns_os.feedback where iscritto_id = io.id;
   delete from dvns_os.codici where email = io.email;
   delete from dvns_os.iscritti where id = io.id;
@@ -802,8 +824,8 @@ begin
     motivo = case when p_approva then null else p_motivo end, deciso_da = io.id, deciso_il = now()
     where id = p_id and stato = 'in_attesa' returning * into d;
   if not found then raise exception 'gia_deciso'; end if;
-  insert into dvns_os.registro (chi, azione, oggetto, motivo)
-    values (io.id, case when p_approva then 'Discussione approvata' else 'Discussione non approvata' end, d.titolo, p_motivo);
+  insert into dvns_os.registro (chi, azione, oggetto, discussione_id, motivo)
+    values (io.id, case when p_approva then 'Discussione approvata' else 'Discussione non approvata' end, d.titolo, d.id, p_motivo);
   if d.autore_id is not null and d.autore_id <> io.id then
     insert into dvns_os.notifiche (iscritto_id, tipo, discussione_id)
       values (d.autore_id, case when p_approva then 'approvata' else 'non_approvata' end, d.id);
@@ -824,7 +846,7 @@ begin
   if d.issue <> 'no' then raise exception 'issue_gia_chiesta'; end if;
   if io.ruolo = 'admin' then
     update dvns_os.discussioni set issue = 'approvata', issue_da = io.id, issue_decisa_il = now(), gh_tentativi = 0, gh_prossimo = now() where id = d.id;
-    insert into dvns_os.registro (chi, azione, oggetto, motivo) values (io.id, 'Issue approvata', d.titolo, p_cosa);
+    insert into dvns_os.registro (chi, azione, oggetto, discussione_id, motivo) values (io.id, 'Issue approvata', d.titolo, d.id, p_cosa);
     if d.autore_id is not null and d.autore_id <> io.id then
       insert into dvns_os.notifiche (iscritto_id, tipo, discussione_id) values (d.autore_id, 'issue_approvata', d.id);
     end if;
@@ -847,8 +869,8 @@ begin
     issue_decisa_il = now(), gh_tentativi = 0, gh_prossimo = now()
     where id = p_id and issue = 'richiesta' and stato = 'pubblica' returning * into d;
   if not found then raise exception 'gia_deciso'; end if;
-  insert into dvns_os.registro (chi, azione, oggetto, motivo)
-    values (io.id, case when p_approva then 'Issue approvata' else 'Issue non approvata' end, d.titolo, p_motivo);
+  insert into dvns_os.registro (chi, azione, oggetto, discussione_id, motivo)
+    values (io.id, case when p_approva then 'Issue approvata' else 'Issue non approvata' end, d.titolo, d.id, p_motivo);
   -- Un sì interessa anche a chi ha scritto la discussione, un no solo a chi ha chiesto.
   insert into dvns_os.notifiche (iscritto_id, tipo, discussione_id, nota)
     select distinct a, case when p_approva then 'issue_approvata' else 'issue_non_approvata' end, d.id, case when p_approva then null else p_motivo end
@@ -872,7 +894,7 @@ begin
   end if;
   if dove is null then raise exception 'non_trovato'; end if;
   perform dvns_os.svuota(p_tipo, p_id, case when p_tipo = 'discussione' then 'rimossa' else 'rimosso' end, p_motivo, io.id);
-  insert into dvns_os.registro (chi, azione, oggetto, motivo) values (io.id, 'Testo rimosso', nome, p_motivo);
+  insert into dvns_os.registro (chi, azione, oggetto, discussione_id, motivo) values (io.id, 'Testo rimosso', nome, dove, p_motivo);
   if di is not null and di <> io.id then
     insert into dvns_os.notifiche (iscritto_id, tipo, discussione_id, da) values (di, 'rimossa', dove, null);
   end if;
@@ -1061,7 +1083,7 @@ declare f regprocedure;
 begin
   for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'dvns_os' and p.proname not in (
-      'chi', 'attivo', 'admin', 'avvisa', 'vede', 'autore', 'scheda', 'scheda_commento', 'aggiungi_immagine', 'svuota', 'pulizia') loop
+      'chi', 'attivo', 'admin', 'avvisa', 'vede', 'autore', 'scheda', 'scheda_commento', 'aggiungi_immagine', 'svuota', 'dimentica_nome', 'pulizia') loop
     execute format('grant execute on function %s to dvns_os_web', f);
   end loop;
 end;

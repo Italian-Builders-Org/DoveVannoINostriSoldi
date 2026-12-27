@@ -62,7 +62,9 @@ decide. Da `/os/agente` rilegge le bozze e scollega.
 - Un codice può tornare solo agli indirizzi di `destination()`: Claude, ChatGPT,
   Cursor e i programmi sullo stesso computer. Per un altro servizio si aggiunge lì.
 - La chiave dura un'ora e si rinnova da sola; dopo 60 giorni senza uso il
-  collegamento sparisce. Una chiave di rinnovo già sostituita che ricompare lo chiude.
+  collegamento sparisce. Una chiave di rinnovo già sostituita, anche molte volte fa,
+  se ricompare dopo due minuti lo chiude. Il limite di richieste vale per il
+  collegamento: una chiave nuova non lo azzera.
 - Il server MCP pubblico dei dati (`/api/mcp`) resta separato e senza account.
 
 ## Dati e permessi
@@ -72,8 +74,14 @@ decide. Da `/os/agente` rilegge le bozze e scollega.
 - Email e motivi di iscrizione non arrivano al browser di chi amministra oltre a
   quello che serve per decidere (nome e motivo), e non finiscono nei log.
 - Le immagini sono JPEG fino a 750 KB, senza posizione né altri metadati.
-- Cancellazioni e scadenze: funzione `dvns_os.pulizia`, ogni giorno con `pg_cron`
-  se disponibile e a ogni richiesta di codice.
+- Il registro di Amministrazione conserva decisione, motivo e data. Il nome di chi
+  cancella l'account, o non viene accettato, e i titoli delle discussioni cancellate
+  spariscono anche da lì.
+- Cancellazioni e scadenze: funzioni `dvns_os.pulizia` e `dvns_os.pulizia_agenti`,
+  ogni ora con `pg_cron` (minuti 17 e 27) se disponibile. La prima gira anche a ogni
+  richiesta di codice, la seconda a ogni nuovo collegamento.
+- Le query del ruolo si fermano a 8 secondi. Supabase scrive nei log quelle sopra i 10
+  con i parametri, che qui sono email e testi: non alzare il limite senza cambiare quello.
 
 ## Limiti e costi
 
@@ -109,18 +117,40 @@ lascia le schermate in `artifacts/browser/os-*.png`.
 
 Serve il via libera di chi gestisce il progetto per ogni passo.
 
-1. **Supabase**: applicare le tre migrazioni, in ordine, al progetto del sito, poi dare una
-   password al ruolo: `alter role dvns_os_web login password '…'`.
-2. **GitHub App** già usata per le segnalazioni (`REPORT_GITHUB_*`): webhook attivo su
-   `https://os.dovevannoinostrisoldi.com/api/os/github` con un segreto, eventi
-   *Issues* e *Issue comment*, permesso *Issues: read and write*.
+1. **Supabase**: applicare le tre migrazioni, in ordine e solo quelle (`supabase db push`
+   ne applicherebbe anche altre). `alter role dvns_os_web login`, poi la password da `psql`
+   con `\password dvns_os_web`: scritta dentro una query finirebbe in chiaro nei log.
+   Controllare che in `cron.job` ci siano `dvns-os-pulizia` e `dvns-os-pulizia-agenti`.
+   L'indirizzo per `DVNS_OS_DATABASE_URL` è quello del transaction pooler, porta 6543.
+2. **Vercel**: il dominio `os.dovevannoinostrisoldi.com`, le variabili elencate in
+   `.env.example` solo in Production e le regole del firewall descritte sotto.
 3. **Resend**: un dominio verificato per il mittente e una chiave che possa solo inviare.
-4. **Vercel**: il dominio `os.dovevannoinostrisoldi.com` e le variabili elencate in `.env.example`.
-   Per gli agenti il firewall deve lasciar passare `/api/os/mcp`, `/api/os/oauth/*` e
-   `/.well-known/oauth-*`: la regola «AI Bots → Deny» può fermarli.
+4. **GitHub App** già usata per le segnalazioni (`REPORT_GITHUB_*`): webhook attivo su
+   `https://os.dovevannoinostrisoldi.com/api/os/github` con un segreto e formato
+   `application/json`, eventi *Issues* e *Issue comment*, permesso *Issues: read and write*.
+   Per ultimo: gli avvisi inviati prima che il sito risponda vanno persi.
 5. **Testi**: aggiornare `/privacy` e `docs/ROADMAP.md`, che oggi dicono che il
    sito non ha account. Il testo di `src/app/os/privacy/page.tsx` è approvato.
 6. Entrare con l'email di chi amministra e premere «Carica le issue aperte» in
    Amministrazione, sotto «GitHub».
+
+### Firewall
+
+Oggi due protezioni di Vercel fermano i programmi: «AI Bots → Deny» risponde 403 a Claude e
+ChatGPT, «Bot Protection → Challenge» risponde 429 a Cursor, all'avviso di GitHub e al servizio
+di GitHub che carica le immagini. Servono due regole, tutte e due solo per l'host
+`os.dovevannoinostrisoldi.com`, prima delle altre e in quest'ordine:
+
+1. **Rate limit**, 120 richieste al minuto per IP, sul percorso
+   `^/api/os/(?:mcp|github|oauth/(?:register|token))$`.
+2. **Bypass** per uno di questi casi:
+   - `POST` sullo stesso percorso;
+   - `GET` su `/api/os/mcp`, che deve rispondere 405;
+   - `GET` su `^/api/os/immagini/[0-9a-f-]{36}$` con User-Agent che inizia per `github-camo`,
+     altrimenti nelle issue le immagini non si vedono.
+
+`/.well-known/oauth-*` passa già con la regola `wellknown-bypass`. `/os/collega` si apre in un
+browser vero e non ha bisogno di eccezioni. Il bypass non toglie i controlli del sito: chiave
+dell'agente, firma dell'avviso e limiti restano.
 
 Le pagine sono `noindex`: toglierlo in `src/app/os/layout.tsx` quando si apre al pubblico.

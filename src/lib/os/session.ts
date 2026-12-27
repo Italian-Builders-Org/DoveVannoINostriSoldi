@@ -4,6 +4,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Viewer } from "@/lib/os/model";
+import { osOrigin } from "@/lib/os/outside";
 import { osEnabled, store } from "@/lib/os/store";
 
 const COOKIE = "dvns_os";
@@ -23,7 +24,7 @@ export async function currentSession(): Promise<string | null> {
 
 export async function startSession(token: string): Promise<void> {
   (await cookies()).set(COOKIE, token, {
-    httpOnly: true, sameSite: "lax", secure: Boolean(process.env.VERCEL), path: "/", maxAge: SIXTY_DAYS,
+    httpOnly: true, sameSite: "lax", secure: osOrigin().startsWith("https:"), path: "/", maxAge: SIXTY_DAYS,
   });
 }
 

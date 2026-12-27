@@ -167,6 +167,13 @@ try {
   await member.sees("La tua iscrizione è arrivata.");
   await member.go("/os/nuova");
   await member.at("/os");
+  // Asking for a taken name gives one answer, whoever the email belongs to: it must not tell who has an account.
+  const signUps = postgres(site.webUrl, { max: 1, onnotice: () => {} });
+  for (const email of [MEMBER, "nessuno@example.it"]) {
+    const [{ esito }] = await signUps`select dvns_os.richiedi_codice(gen_random_uuid(), 'x', ${email}, 'bruna', 'Prova', '2026-12-27') as esito`;
+    assert.equal(esito, "nome_occupato", `la risposta per ${email} non dice se ha un account`);
+  }
+  await signUps.end();
   await until("avviso a chi gestisce", () => mailsTo(ADMIN).some((mail) => mail.subject.includes("da approvare")));
   await admin.go("/os/amministrazione");
   await admin.sees("Lavoro in un ospedale");
@@ -508,7 +515,18 @@ try {
   assert.equal((await db`select 1 from dvns_os.iscritti where email = ${MEMBER}`).length, 0);
   assert.equal((await db`select 1 from dvns_os.immagini`).length, 0);
   assert.equal((await visitor.page.goto(siteUrl + path)).status(), 404);
-  step("chi cancella l'account porta via testi, immagine ed email, anche da GitHub");
+  const register = (await db`select azione, oggetto from dvns_os.registro`).map((entry) => `${entry.azione}: ${entry.oggetto}`);
+  assert.ok(register.includes("Iscrizione accettata: Account cancellato"), "la decisione resta, senza il nome");
+  assert.ok(register.includes("Discussione approvata: Discussione eliminata"), "la decisione resta, senza il titolo");
+  assert.doesNotMatch(register.join("\n"), /Bruna|mensa/iu);
+  await db`insert into dvns_os.iscritti (nome, email, motivo, informativa, stato, deciso_il) values
+    ('Dario', 'dario@example.it', 'Prova', '2026-12-27', 'rifiutato', now() - interval '31 days'),
+    ('Elena', 'elena@example.it', 'Prova', '2026-12-27', 'rifiutato', now() - interval '29 days')`;
+  await db`insert into dvns_os.registro (azione, oggetto, motivo) values ('Iscrizione rifiutata', 'Dario', 'Prova scadenza'), ('Iscrizione rifiutata', 'Elena', 'Prova scadenza')`;
+  await db`select dvns_os.pulizia()`;
+  assert.deepEqual((await db`select oggetto from dvns_os.registro where motivo = 'Prova scadenza' order by id`).map((entry) => entry.oggetto), ["Account cancellato", "Elena"]);
+  assert.deepEqual((await db`select nome from dvns_os.iscritti where stato = 'rifiutato'`).map((entry) => entry.nome), ["Elena"]);
+  step("chi cancella l'account porta via testi, immagine, email e nome, anche da GitHub e dal registro");
 
   // Permissions -------------------------------------------------------------------------------------------
   const web = postgres(site.webUrl, { max: 1, onnotice: () => {} });
@@ -516,6 +534,8 @@ try {
     await assert.rejects(web.unsafe(`select 1 from dvns_os.${table}`), /permission denied/u);
   }
   await assert.rejects(web.unsafe("select dvns_os.da_decidere('nessuno')"), /non_entrato/u);
+  await assert.rejects(web.unsafe("select dvns_os.dimentica_nome('Paola')"), /permission denied/u);
+  assert.equal((await web`show statement_timeout`)[0].statement_timeout, "8s", "una query lenta si ferma prima di finire nei log con i suoi dati");
   const [plain] = await db`insert into dvns_os.iscritti (nome, email, motivo, informativa, stato) values ('Carla', 'carla@example.it', 'Prova', '2026-12-27', 'attivo') returning id`;
   await db`insert into dvns_os.sessioni (impronta, iscritto_id, scade) values (${"c".repeat(64)}, ${plain.id}, now() + interval '1 hour')`;
   await assert.rejects(web`select dvns_os.crea_argomento(${"c".repeat(64)}, 'casa', 'Casa', 'casa', '#d9c3a5')`, /non_admin/u);

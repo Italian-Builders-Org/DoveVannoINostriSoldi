@@ -263,9 +263,9 @@ il ruleset gestito **AI Bots → Deny**, pubblicato su autorizzazione del
 responsabile del progetto: può bloccare anche ricerca e accessi AI avviati
 dall'utente. Le eccezioni dei limiter non prevalgono su questo ruleset.
 
-**Bot Protection → Log** osserva il traffico senza bloccarlo. Non equivale a
-una mitigazione; il campione include `/api/mcp`, perciò una challenge globale
-interromperebbe client legittimi non browser. La regola
+**Bot Protection** era in Log e dal 16 dicembre 2026 è in **Challenge**: i client
+non browser senza un'eccezione ricevono 429. `/api/mcp` passa grazie a
+`mcp-ai-connector-bypass`; ogni nuovo indirizzo per programmi ha bisogno della sua. La regola
 `procurement-cloud-browser-check` applica invece **Challenge** soltanto a
 GET/HEAD da ASN 45102 verso `/enti/[codice]/appalti`, `/appalti/operatori` e
 `/appalti/operatori/[ref]`. Conserva eccezioni per User-Agent dichiarati di

@@ -70,7 +70,7 @@ async function requestCode(email: string, signUp: { nome: string; motivo: string
     if (!osEnabled() || !mailReady()) return { error: "Le iscrizioni non sono ancora aperte." };
     const outcome = await store.requestCode(id, codeHash(id, code), email, signUp && { ...signUp, notice: PRIVACY_NOTICE });
     if (outcome === "limite") return { error: "Abbiamo già mandato diversi codici. Riprova tra un'ora." };
-    if (outcome === "nome_occupato") return { error: "Questo nome è già usato. Scegline un altro.", field: "nome" };
+    if (outcome === "nome_occupato") return { error: "Questo nome è già usato. Se è il tuo, entra con la tua email. Altrimenti scegline un altro.", field: "nome" };
     // The page answers the same way whether the account exists or not: only the email says it.
     await (outcome === "codice" ? sendCode(email, code, id) : sendNoAccount(email, id));
     return { request: id, email };

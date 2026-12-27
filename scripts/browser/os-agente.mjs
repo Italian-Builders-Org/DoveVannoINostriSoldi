@@ -240,7 +240,7 @@ try {
   await assert.rejects(web`select dvns_os.da_decidere(${key})`, /non_entrato/u);
   await assert.rejects(web`select dvns_os.pubblica_bozza(${key}, 1, null, null, 'testo')`, /non_entrato/u);
   await assert.rejects(web`select dvns_os.agente(${key}, 'decidi_iscrizione', '{}'::jsonb)`, /non_valido/u);
-  for (const table of ["agenti", "bozze"]) await assert.rejects(web.unsafe(`select 1 from dvns_os.${table}`), /permission denied/u);
+  for (const table of ["agenti", "rinnovi", "bozze"]) await assert.rejects(web.unsafe(`select 1 from dvns_os.${table}`), /permission denied/u);
   await assert.rejects(web`select dvns_os.prepara_bozza(null, 'x', '{}'::jsonb)`, /permission denied/u);
   await db`update dvns_os.iscritti set ruolo = 'iscritto' where id = ${bruna.id}`;
   assert.equal((await db`select 1 from dvns_os.sessioni where impronta like 'agente:%'`).length, 0);
@@ -256,10 +256,14 @@ try {
   assert.equal((await raw(keys.kept.access_token)).status, 401, "chi è sospeso non passa dall'agente");
   await db`update dvns_os.iscritti set stato = 'attivo' where id = ${bruna.id}`;
   assert.equal((await raw(keys.kept.access_token)).status, 200);
-  await db`update dvns_os.agenti set rinnovato = now() - interval '3 minutes'`;
-  const replay = await post("/api/os/oauth/token", { grant_type: "refresh_token", refresh_token: old.refresh_token, client_id: keys.client.client_id });
-  assert.equal((await replay.json()).error, "invalid_grant");
-  assert.equal((await raw(keys.kept.access_token)).status, 401, "una chiave vecchia che ricompare chiude il collegamento");
+  // Someone copies the refresh key and uses it twice; then the person's own agent comes back with the one it knows.
+  const renew = async (refresh_token, { client_id } = keys.client) => (await post("/api/os/oauth/token", { grant_type: "refresh_token", refresh_token, client_id })).json();
+  const copied = await renew((await renew(keys.kept.refresh_token)).refresh_token);
+  assert.equal((await raw(copied.access_token)).status, 200);
+  await db`update dvns_os.rinnovi set usato = now() - interval '3 minutes'`;
+  assert.equal((await renew(keys.kept.refresh_token)).error, "invalid_grant");
+  assert.equal((await raw(copied.access_token)).status, 401, "una chiave vecchia che ricompare chiude il collegamento anche a chi l'ha copiata");
+  assert.equal((await db`select 1 from dvns_os.rinnovi`).length, 0);
   step("le chiavi si rinnovano, e una copiata chiude tutto");
 
   // Disconnect ------------------------------------------------------------------------------------------------
@@ -268,13 +272,17 @@ try {
   await authorize(second);
   await allow(second);
   assert.equal((await raw(second.kept.access_token)).status, 200);
+  const many = await Promise.all(Array.from({ length: 60 }, () => raw(second.kept.access_token)));
+  assert.ok(many.some((response) => response.status === 429), "oltre 60 richieste al minuto l'agente aspetta");
+  const renewed = await renew(second.kept.refresh_token, second.client);
+  assert.equal((await raw(renewed.access_token)).status, 429, "una chiave nuova non azzera il limite");
   await page.goto(`${siteUrl}/os/agente`, { waitUntil: "networkidle0" });
   await sees("Collegati");
   await shot("collegati");
   await click("Scollega Claude Code");
-  await until("l'agente è scollegato", async () => (await raw(second.kept.access_token)).status === 401);
+  await until("l'agente è scollegato", async () => (await raw(renewed.access_token)).status === 401);
   await until("sparisce dalla pagina", () => page.$eval("main", (main) => !main.innerText.includes("Collegati")));
-  step("un clic scollega l'agente");
+  step("una chiave nuova non azzera il limite, e un clic scollega l'agente");
 
   const log = site.log();
   for (const secret of [MEMBER, ADMIN, old.access_token, old.refresh_token, used, "Nel Lazio"]) assert.ok(!log.includes(secret), "il log non contiene dati personali o chiavi");

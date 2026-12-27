@@ -23,9 +23,9 @@ const handler = createMcpHandler(createAgentServer, {
 
 async function verifyAccessToken(token: string) {
   const key = fingerprint(token);
-  const expiresAt = await store.agentKey(key);
-  if (expiresAt === null) throw new OAuthError(OAuthErrorCode.InvalidToken, "Collegamento scaduto o chiuso");
-  return { token, clientId: "dvns-os", scopes: [SCOPE], expiresAt, extra: { key } };
+  const connection = await store.agentKey(key);
+  if (!connection) throw new OAuthError(OAuthErrorCode.InvalidToken, "Collegamento scaduto o chiuso");
+  return { token, clientId: "dvns-os", scopes: [SCOPE], expiresAt: connection.scade, extra: { key, connection: connection.id } };
 }
 
 function secure(response: Response): Response {
@@ -42,7 +42,8 @@ export async function POST(request: Request): Promise<Response> {
   });
   const authInfo = await gate(request);
   if (authInfo instanceof Response) return secure(authInfo);
-  if (!calls.consume(String(authInfo.extra?.key))) {
+  // Not the key: a program can change it as often as it likes.
+  if (!calls.consume(String(authInfo.extra?.connection))) {
     return secure(Response.json({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "Troppe richieste. Riprova tra un minuto." } }, { status: 429, headers: { "retry-after": "60" } }));
   }
   const body = await readBoundedBody(request, { maxRequestBytes: MAX_BYTES });

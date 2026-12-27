@@ -11,6 +11,9 @@ const { check, commentSchema, signUpSchema, topicSchema, voteSchema } = await im
 const { osDatabaseUrl } = await import("../src/lib/os/store.ts");
 const { osOrigin, outsideOrigin } = await import("../src/lib/os/outside.ts");
 
+const { NextRequest } = await import("next/server.js");
+const { proxy } = await import("../src/proxy.ts");
+
 const SECRET = "un-segreto-di-prova-lungo-almeno-32-caratteri";
 const block = (code, content) => {
   const body = Buffer.from(content);
@@ -124,6 +127,15 @@ test("only the forum role on the site's database is accepted, and local shortcut
 const { backTo, destination, readAuthorization, readClient, registerClient } = await import("../src/lib/os/agent-oauth.ts");
 const ORIGIN = "https://os.example";
 const CLAUDE = "https://claude.ai/api/mcp/auth_callback";
+
+test("the forum opens on one address only, from every host of the site", () => {
+  const visit = (host, path) => proxy(new NextRequest(`https://${host}${path}`, { headers: { host } })).headers.get("location");
+  for (const host of ["www.dovevannoinostrisoldi.com", "politici.dovevannoinostrisoldi.com", "comuni.dovevannoinostrisoldi.com", "dovevannoinostrisoldi.it"]) {
+    assert.equal(visit(host, "/os/entra?da=x"), "https://os.dovevannoinostrisoldi.com/os/entra?da=x", host);
+  }
+  for (const host of ["os.dovevannoinostrisoldi.com", "127.0.0.1:3000", "dovevannoinostrisoldi.com.example.org"]) assert.equal(visit(host, "/os/entra"), null, host);
+  assert.equal(visit("www.dovevannoinostrisoldi.com", "/osservatorio"), null);
+});
 
 test("the key of an agent can only go to known services or to a program on the same computer", () => {
   for (const good of [CLAUDE, "http://localhost:3118/callback", "http://127.0.0.1/callback", "https://chatgpt.com/connector_platform_oauth_redirect", "cursor://anysphere.cursor-mcp/oauth/callback"]) assert.ok(destination(good), good);

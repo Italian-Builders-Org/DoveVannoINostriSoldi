@@ -186,11 +186,8 @@ export const store = {
     call<boolean>("scambia_codice", text(entry.code), text(entry.client), text(entry.redirect), text(entry.challenge), text(entry.key), text(entry.refresh)),
   refreshAgent: (entry: Readonly<{ refresh: string; client: string; key: string; next: string }>) =>
     call<boolean>("rinnova_agente", text(entry.refresh), text(entry.client), text(entry.key), text(entry.next)),
-  /** When the key expires, in seconds, or null if it opens nothing. */
-  agentKey: async (key: string) => {
-    const expires = await call<string | null>("chiave_valida", text(key));
-    return expires === null ? null : Number(expires);
-  },
+  /** The connection a key belongs to and when it expires, in seconds. Null if it opens nothing. */
+  agentKey: (key: string) => call<{ id: string; scade: number } | null>("chiave_valida", text(key)),
   drafts: (session: Session) => call<Draft[]>("bozze_di", text(session)),
   discardDraft: (session: Session, id: number) => call<unknown>("scarta_bozza", text(session), int(id)),
   publishDraft: (session: Session, id: number, entry: Readonly<{ titolo?: string; argomento?: Topic; testo: string }>) =>

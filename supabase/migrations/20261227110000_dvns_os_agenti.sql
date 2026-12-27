@@ -16,13 +16,19 @@ create table dvns_os.agenti (
   chiave text unique,
   chiave_scade timestamptz,
   rinnovo text unique,
-  rinnovo_prima text,
-  rinnovato timestamptz,
   creato timestamptz not null default now(),
   usato timestamptz not null default now()
 );
 create index agenti_iscritto_idx on dvns_os.agenti (iscritto_id);
-create index agenti_rinnovo_prima_idx on dvns_os.agenti (rinnovo_prima);
+
+-- Le chiavi di rinnovo già sostituite. Servono tutte, non solo l'ultima: chi ne copia una può rinnovarla
+-- più volte prima che la persona torni a usare il suo agente.
+create table dvns_os.rinnovi (
+  impronta text primary key,
+  agente_id uuid not null references dvns_os.agenti on delete cascade,
+  usato timestamptz not null default now()
+);
+create index rinnovi_agente_idx on dvns_os.rinnovi (agente_id);
 
 create table dvns_os.bozze (
   id integer generated always as identity primary key,
@@ -44,12 +50,14 @@ create index bozze_discussione_idx on dvns_os.bozze (discussione_id);
 create index bozze_padre_idx on dvns_os.bozze (padre_id);
 
 alter table dvns_os.agenti enable row level security;
+alter table dvns_os.rinnovi enable row level security;
 alter table dvns_os.bozze enable row level security;
-revoke all on dvns_os.agenti, dvns_os.bozze from public, anon, authenticated, dvns_os_web;
+revoke all on dvns_os.agenti, dvns_os.rinnovi, dvns_os.bozze from public, anon, authenticated, dvns_os_web;
 
 create function dvns_os.pulizia_agenti() returns void
 language sql security definer set search_path = '' as $$
   delete from dvns_os.agenti where (chiave is null and codice_scade < now()) or usato < now() - interval '60 days';
+  delete from dvns_os.rinnovi where usato < now() - interval '60 days';
   delete from dvns_os.bozze where creata < now() - interval '30 days';
 $$;
 
@@ -70,36 +78,40 @@ $$;
 create function dvns_os.scambia_codice(p_codice text, p_cliente text, p_ritorno text, p_sfida text, p_chiave text, p_rinnovo text) returns boolean
 language plpgsql security definer set search_path = '' as $$
 begin
-  update dvns_os.agenti a set codice = null, chiave = p_chiave, chiave_scade = now() + interval '1 hour', rinnovo = p_rinnovo, rinnovato = now(), usato = now()
+  update dvns_os.agenti a set codice = null, chiave = p_chiave, chiave_scade = now() + interval '1 hour', rinnovo = p_rinnovo, usato = now()
     from dvns_os.iscritti i where i.id = a.iscritto_id and i.stato = 'attivo'
       and a.codice = p_codice and a.codice_scade > now() and a.cliente = p_cliente and a.ritorno = p_ritorno and a.sfida = p_sfida;
   return found;
 end;
 $$;
 
--- Ogni rinnovo cambia tutte e due le chiavi. Quello appena sostituito vale ancora due minuti, perché la
--- risposta può perdersi; se ricompare più tardi qualcuno l'ha copiato e il collegamento si chiude.
+-- Ogni rinnovo cambia tutte e due le chiavi. Quella appena sostituita vale ancora due minuti, perché la
+-- risposta può perdersi; se una vecchia ricompare più tardi qualcuno l'ha copiata e il collegamento si chiude.
 create function dvns_os.rinnova_agente(p_rinnovo text, p_cliente text, p_chiave text, p_nuovo text) returns boolean
 language plpgsql security definer set search_path = '' as $$
-declare a dvns_os.agenti%rowtype;
+declare
+  a dvns_os.agenti%rowtype;
+  sostituita timestamptz;
 begin
-  select * into a from dvns_os.agenti where (rinnovo = p_rinnovo or rinnovo_prima = p_rinnovo) and cliente = p_cliente for update;
+  select * into a from dvns_os.agenti where cliente = p_cliente
+    and (rinnovo = p_rinnovo or id = (select agente_id from dvns_os.rinnovi where impronta = p_rinnovo)) for update;
   if not found or a.usato < now() - interval '60 days'
     or not exists (select from dvns_os.iscritti where id = a.iscritto_id and stato = 'attivo') then return false; end if;
-  if a.rinnovo <> p_rinnovo and a.rinnovato < now() - interval '2 minutes' then
+  select usato into sostituita from dvns_os.rinnovi where impronta = p_rinnovo;
+  if sostituita < now() - interval '2 minutes' then
     delete from dvns_os.agenti where id = a.id;
     return false;
   end if;
-  update dvns_os.agenti set chiave = p_chiave, chiave_scade = now() + interval '1 hour',
-    rinnovo_prima = a.rinnovo, rinnovo = p_nuovo, rinnovato = now(), usato = now() where id = a.id;
+  insert into dvns_os.rinnovi (impronta, agente_id) values (a.rinnovo, a.id);
+  update dvns_os.agenti set chiave = p_chiave, chiave_scade = now() + interval '1 hour', rinnovo = p_nuovo, usato = now() where id = a.id;
   return true;
 end;
 $$;
 
--- Scadenza della chiave in secondi, o null se non apre niente.
-create function dvns_os.chiave_valida(p_chiave text) returns bigint
+-- Di quale collegamento è la chiave e quando scade, in secondi; null se non apre niente.
+create function dvns_os.chiave_valida(p_chiave text) returns jsonb
 language sql stable security definer set search_path = '' as $$
-  select extract(epoch from a.chiave_scade)::bigint from dvns_os.agenti a join dvns_os.iscritti i on i.id = a.iscritto_id
+  select jsonb_build_object('id', a.id, 'scade', extract(epoch from a.chiave_scade)::bigint) from dvns_os.agenti a join dvns_os.iscritti i on i.id = a.iscritto_id
   where a.chiave = p_chiave and a.chiave_scade > now() and i.stato = 'attivo';
 $$;
 

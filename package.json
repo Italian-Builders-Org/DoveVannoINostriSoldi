@@ -13,7 +13,7 @@
     "brand:check": "node --experimental-strip-types scripts/brand/generate-icons.mjs --check",
     "readme:screenshots": "node scripts/brand/capture-readme.mjs",
     "dev": "next dev",
-    "build": "node --experimental-strip-types scripts/ci/build-mcp-mobilita-app.mjs && node --experimental-strip-types scripts/ci/source-health-snapshots.mjs && node scripts/ci/next-build-with-heap.mjs && node scripts/ci/prune-occupation-hub-traces.mjs && node scripts/ci/clean-next-build-cache.mjs && node scripts/ci/check-runtime-traces.mjs",
+    "build": "node --experimental-strip-types scripts/ci/build-mcp-mobilita-app.mjs && node --experimental-strip-types scripts/ci/source-health-snapshots.mjs && node scripts/ci/next-build-with-heap.mjs && node scripts/ci/prune-occupation-hub-traces.mjs && node scripts/ci/clean-next-build-cache.mjs && node --experimental-strip-types scripts/ci/check-runtime-traces.mjs",
     "municipality-profile:generate": "node --experimental-strip-types scripts/ci/municipality-profile-snapshot.mjs --write",
     "municipality-chunk-bounds:generate": "node --experimental-strip-types scripts/ci/municipality-chunk-bounds.mjs --write",
     "editorial-summaries:generate": "node --experimental-strip-types scripts/ci/editorial-summaries.mjs --write",

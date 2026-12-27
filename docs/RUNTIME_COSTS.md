@@ -17,6 +17,8 @@ la CPU della produzione né libera il disco temporaneo di una nuova build.
 | `/comuni/dissesto` | Dinamica (`force-dynamic`), una sola URL senza parametri | Una lettura del payload da `dvns_snapshots` (circa 0,8 MB, verificato su ricevuta) per istanza; elenco, distribuzioni e validazione sono precalcolati dall'ETL. La pagina passa al client solo le circa 480 righe dell'elenco ufficiale; nessun fetch verso Corte dei conti, SIOPE o PCC a runtime, link ai Comuni senza prefetch. Lo stesso snapshot alimenta il pannello di cassa di `/comuni?ente=...` (ISR 6 ore) con una ricerca per codice fiscale in un indice per istanza. Un errore di lettura non viene memorizzato |
 | `/comuni/riscossione` e `/comuni/riscossione/elenco` | Dinamiche (`force-dynamic`), due URL senza parametri | Una lettura del payload da `dvns_snapshots` (circa 2,4 MB, verificato su ricevuta) per istanza. L'HTML contiene i 25 Comuni più grandi; l'elenco completo (circa 510 KB, 195 KB compresso) è un JSON con `s-maxage` di un giorno che il browser chiede solo alla prima ricerca, filtro, ordinamento o cambio pagina. Filtri e ordine restano nel browser. Nessun fetch verso OpenBDAP a runtime, link ai Comuni senza prefetch. Un errore di lettura non viene memorizzato |
 | `/imprese/aiuti-di-stato` | Statica, un solo URL | Legge in build lo snapshot aggregato del Registro Nazionale degli Aiuti di Stato (circa 610 KB) e pubblica solo HTML. Nessun fetch a runtime |
+| `/api/mcp`, dataset `manovra_2027` | Dinamica, 13 tabelle; solo `contributi` è a pagine, al massimo 100 righe | Usa lo snapshot già tenuto in memoria per istanza dalle pagine della manovra (circa 570 KB), nessuna copia in più. Ogni risposta resta sotto 60 KB |
+| `/api/dati-sito/documenti/[code]` e `/api/dati-sito/archivi/[code]` | Solo dal server MCP, circa 350 codici; al massimo 100 righe e 90 KB per risposta | Legge un file per richiesta e tiene in memoria fino a 40 MB di documenti per istanza. Nessuna cache condivisa: la chiave va verificata ogni volta |
 | `/api/imprese/aiuti-di-stato` | Dinamica, solo GET: 8 tabelle con filtri opzionali per anno, voce e forma, tutti presi da elenchi chiusi | Lo snapshot si legge dal disco una volta per istanza. Ogni risposta resta sotto 200 KB, con cache pubblica di un'ora e `stale-while-revalidate` di un giorno. Un filtro sconosciuto, ripetuto o vuoto dà 400 con `no-store` |
 | `/comuni/consumo-suolo` e `/comuni/consumo-suolo/elenco` | Dinamiche (`force-dynamic`), due URL senza parametri | Una lettura del payload da `dvns_snapshots` (circa 1,2 MB, verificato su ricevuta) per istanza. L'HTML contiene i 25 Comuni più grandi; l'elenco completo (circa 545 KB prima della compressione) è un JSON con `s-maxage` di un giorno che il browser chiede solo alla prima ricerca, filtro, ordinamento o cambio pagina. Filtri e ordine restano nel browser. Nessun fetch verso ISTAT, ISPRA o OpenBDAP a runtime. Un errore di lettura non viene memorizzato |
 | `/simulatori/come-si-potevano-spendere?importo=N` | Dinamica (`force-dynamic`), canonical senza parametri | Una lettura del payload da `dvns_snapshots` (circa 9 KB, verificato su ricevuta) per istanza; `importo` è letto fino a 40 caratteri e cambia solo il valore iniziale, i calcoli sono nel browser |
@@ -265,9 +267,10 @@ il ruleset gestito **AI Bots → Deny**, pubblicato su autorizzazione del
 responsabile del progetto: può bloccare anche ricerca e accessi AI avviati
 dall'utente. Le eccezioni dei limiter non prevalgono su questo ruleset.
 
-**Bot Protection** era in Log e dal 16 dicembre 2026 è in **Challenge**: i client
-non browser senza un'eccezione ricevono 429. `/api/mcp` passa grazie a
-`mcp-ai-connector-bypass`; ogni nuovo indirizzo per programmi ha bisogno della sua. La regola
+Dal 16 dicembre 2026 **Bot Protection** è passata da Log a **Challenge**: chiede una
+verifica del browser al traffico automatico non riconosciuto, e i client non browser senza
+un'eccezione ricevono 429. `/api/mcp` e `/mcp` passano grazie a `mcp-ai-connector-bypass`,
+con un limite di richieste per IP; ogni nuovo indirizzo per programmi ha bisogno della sua. La regola
 `procurement-cloud-browser-check` applica invece **Challenge** soltanto a
 GET/HEAD da ASN 45102 verso `/enti/[codice]/appalti`, `/appalti/operatori` e
 `/appalti/operatori/[ref]`. Conserva eccezioni per User-Agent dichiarati di

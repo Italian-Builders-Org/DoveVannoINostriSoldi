@@ -230,6 +230,11 @@ export const DATASET_SITE_LINKS: Readonly<Record<DatasetId, DatasetLinkResolver>
     title: "Spesa dello Stato per legislatura",
     description: "Confronto descrittivo della spesa statale per missione tra legislature",
   }],
+  manovra_2027: [{
+    href: "/manovra/2027",
+    title: "Manovra 2027",
+    description: "Spesa, entrate, bonus, contributi e previsioni della legge di bilancio 2027-2029",
+  }],
   openbdap_legge_bilancio_storico: [
     { href: "/spese/legge-di-bilancio", title: "Legge di Bilancio", description: "Stanziamenti per missione nelle Leggi di Bilancio e simulatore" },
     { href: "/manovra/2027/contributi", title: "La mappa dei contributi della manovra 2027", description: "Feste, parrocchie, sport, strade e associazioni: i 798 contributi degli ordini del giorno, Comune per Comune" },
@@ -515,6 +520,7 @@ export const DATASET_SITE_LINKS: Readonly<Record<DatasetId, DatasetLinkResolver>
       description: "Dataset integrati su affidamenti, incarichi, personale e trasparenza",
     }];
   },
+  dati_sito: () => [{ href: "/fonti", title: "Fonti e dati", description: "Fonti ufficiali e date di aggiornamento dei dati del sito" }],
   company_active_enterprises: companyAtlasResolver(
     "active_enterprises",
     "Atlante Imprese · imprese attive",

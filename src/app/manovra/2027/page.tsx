@@ -7,6 +7,7 @@ import styles from "@/app/studi/manovra-2027-2029/studio.module.css";
 import type { Manovra2027Snapshot } from "@/lib/manovra-2027";
 import { loadManovra2027, Manovra2027UnavailableError } from "@/lib/manovra-2027-store";
 import { MANOVRA_2027_PAGINE, MANOVRA_2027_PATH } from "@/lib/manovra-pagine";
+import { loadPopolazione } from "@/lib/manovra-pro-capite-store";
 import { ITALY_REGION_NAMES } from "@/lib/manovra-regioni";
 import { biennio, cambiamenti, CATEGORIA_LABELS, categoria, cento, confronto2026, missione, mld, nomeImposta, programma, raggruppa, segno, spesaFinale, type Categoria } from "@/lib/manovra-triennio";
 
@@ -134,7 +135,7 @@ export default async function Manovra2027Page() {
       <section className={styles.section} id="contributi" aria-labelledby="contributi-title">
         <h2 id="contributi-title">I {data.beneficiari.length} contributi, Regione per Regione</h2>
         <p className={styles.prose}>Feste, chiese, campi sportivi, strade. Tocca una Regione per vedere quanto riceve, poi apri la mappa dei Comuni per leggere ogni contributo.</p>
-        <FondoMap regioni={regions} />
+        <FondoMap regioni={regions} anno={loadPopolazione().anno} />
         <h3>Per che cosa</h3>
         <ul className={styles.etichette}>{purposes.map((g) => <li key={g.key}><Link href={`/manovra/2027/contributi?categoria=${g.key}#elenco`} prefetch={false}>{CATEGORIA_LABELS[g.key as Categoria]} <strong>{euroBreve(g.cent / 100)}</strong></Link></li>)}</ul>
         <p className={styles.links}><Link className="btn btn-primary" href="/manovra/2027/contributi" prefetch={false}>Apri la mappa dei Comuni</Link></p>

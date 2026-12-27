@@ -78,15 +78,15 @@
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: end;
   padding: 5px;
-  border: 1px solid var(--assistant-stroke);
+  border: 1px solid var(--color-neutral-400);
   background: var(--assistant-panel);
   box-shadow: var(--shadow-sm);
   transition: border-color 140ms ease;
 }
 :global([data-theme="dark"]) .page { --assistant-bg: var(--color-bg); }
-:global([data-theme="dark"]) .inputSurface:not(:focus-within) { border-color: transparent; box-shadow: none; }
+:global([data-theme="dark"]) .inputSurface:not(:focus-within) { box-shadow: none; }
 /* The caret already says where typing goes: the edge darkens, and red stays for errors. */
-.inputSurface:focus-within { border-color: color-mix(in srgb, var(--assistant-ink) 45%, var(--assistant-panel)); }
+.inputSurface:focus-within { border-color: var(--assistant-ink); }
 .inputSurface > * { grid-column: 1 / -1; }
 .inputSurface textarea {
   grid-row: 2;
@@ -270,7 +270,7 @@ div.limitNotice { display: flex; align-items: center; justify-content: space-bet
 .providerDialog > p { margin: 0 0 22px; color: var(--assistant-muted); font-size: 14px; }
 .providerDialog form { display: grid; gap: 10px; }
 .providerDialog label { margin-top: 6px; font-size: 13px; font-weight: 550; }
-.providerDialog input:not([type="checkbox"]), .providerDialog select { width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; border: 1px solid var(--assistant-stroke); border-radius: var(--assistant-radius-control); color: var(--assistant-ink); background: var(--assistant-panel); font-size: 16px; }
+.providerDialog input:not([type="checkbox"]), .providerDialog select { width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; border: 1px solid var(--color-neutral-400); border-radius: var(--assistant-radius-control); color: var(--assistant-ink); background: var(--assistant-panel); font-size: 16px; }
 .providerSelect { position: relative; }
 .providerSelect select { appearance: none; padding-right: 44px; }
 .providerSelect > svg { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--assistant-muted); pointer-events: none; }
@@ -374,7 +374,7 @@ div.limitNotice { display: flex; align-items: center; justify-content: space-bet
 .messageActions button:disabled { opacity: .4; }
 /* The row is pulled left for optical alignment, past the scroller gutter: draw the ring inside the button. */
 .page .messageActions button:focus-visible { outline-offset: -2px; }
-.editMessage { width: min(620px, 100%); padding: 14px; border: 1px solid var(--assistant-stroke); border-radius: var(--assistant-radius-panel); background: var(--assistant-surface); }
+.editMessage { width: min(620px, 100%); padding: 14px; border: 1px solid var(--color-neutral-400); border-radius: var(--assistant-radius-panel); background: var(--assistant-surface); }
 .editMessage textarea { width: 100%; min-height: 88px; resize: vertical; border: 0; background: transparent; font-size: 15px; color: var(--assistant-ink); }
 .editMessage p { margin: 8px 0; color: var(--assistant-muted); font-size: 11px; }
 .editMessage > div { display: flex; justify-content: flex-end; gap: 8px; }

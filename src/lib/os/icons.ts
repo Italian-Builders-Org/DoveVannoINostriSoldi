@@ -11,6 +11,17 @@ const GRIDS: Record<Topic, string> = {
   sito: "..#######../..#.....#../..#.....#../..#.....#../..#.....#../..#.....#../..#.....#../..#.....#../..#######../..###.###../..#######..",
 };
 
+/** The background of each topic, the same in both themes: the drawing on it is always dark. Aqua is left to what people can press. */
+export const TOPIC_COLORS: Record<Topic, string> = {
+  servizi: "#8ecbff",
+  salute: "#ffa596",
+  trasporti: "#ffd166",
+  soldi: "#a5dd8c",
+  scuola: "#ffb770",
+  ai: "#cbb6f7",
+  sito: "#f5b3dc",
+};
+
 /** Commands and places, drawn like the topics. */
 const SIGNS = {
   bell: "....###..../...#...#.../..#.....#../..#.....#../..#.....#../..#.....#../.#.......#./###########/.........../....###..../...........",

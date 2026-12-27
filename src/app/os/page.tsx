@@ -4,6 +4,7 @@ import { MAX_PAGES, visitorList } from "@/lib/os/public";
 import { readAccess } from "@/lib/os/session";
 import { store } from "@/lib/os/store";
 import { WithSide } from "./colonna";
+import { TopicIcon } from "./interazioni";
 import { DiscussionList } from "./pezzi";
 import s from "./os.module.css";
 
@@ -32,7 +33,7 @@ export default async function DiscussionsPage({ searchParams }: { searchParams: 
   const filtered = Boolean(search || topic);
   return (
     <WithSide>
-      <h1 className={filtered ? s.listTitle : s.hidden}>{search ? `«${search}»` : topic ? TOPICS[topic] : "Discussioni"}</h1>
+      <h1 className={filtered ? s.listTitle : s.hidden}>{topic && !search && <TopicIcon topic={topic} />}{search ? `«${search}»` : topic ? TOPICS[topic] : "Discussioni"}</h1>
       {/* On large screens the menu on the left has the same choices, except inside a topic or a search. */}
       <nav className={filtered ? s.tabs : `${s.tabs} ${s.narrow}`} aria-label="Ordina">
         {(Object.keys(SORTS) as Sort[]).map((value) => <Link key={value} href={link({ ordine: value })} aria-current={value === sort ? "true" : undefined} prefetch={false}>{SORTS[value]}</Link>)}

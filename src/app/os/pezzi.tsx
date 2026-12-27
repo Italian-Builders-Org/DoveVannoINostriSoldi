@@ -3,13 +3,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { avatarLayers } from "@/lib/os/avatar";
 import { plainText } from "@/lib/os/github-text";
-import { topicIconPath } from "@/lib/os/icons";
 import {
   discussionPath, picturePath, plural, profilePath, timeAgo, TOPICS,
   type Author, type Comment, type CommentNode, type Discussion, type Picture, type Topic, type Viewer,
 } from "@/lib/os/model";
 import { REPO_URL } from "@/lib/site";
-import { CommentForm, Fold, Icon, More, Save, Share, Vote } from "./interazioni";
+import { CommentForm, Fold, Icon, More, Save, Share, TopicIcon, Vote } from "./interazioni";
 import { Markdown } from "./markdown";
 import s from "./os.module.css";
 
@@ -36,7 +35,7 @@ export function Byline({ author, strong }: { author: Author | null; strong?: boo
 export function TopicName({ topic }: { topic: Topic }) {
   return (
     <Link className={s.topic} href={`/os?argomento=${topic}`} prefetch={false}>
-      <svg className={s.icon} viewBox="0 0 109 109" aria-hidden="true"><path d={topicIconPath(topic)} /></svg>
+      <TopicIcon topic={topic} />
       {TOPICS[topic]}
     </Link>
   );

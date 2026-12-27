@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type FormEvent, type ReactNode } from "react";
-import { DOTS, signPath, topicIconPath, type Sign } from "@/lib/os/icons";
+import { DOTS, signPath, TOPIC_COLORS, topicIconPath, type Sign } from "@/lib/os/icons";
 import { REPORT_REASONS, TOPICS, type Target, type Topic, type VoteValue } from "@/lib/os/model";
 import { PICTURE_MAX_BYTES } from "@/lib/os/jpeg-limit";
 import { getTheme, setTheme, subscribeToTheme } from "@/lib/theme";
@@ -14,6 +14,8 @@ const NOTHING: FormState = {};
 const SIGN_UP = "/os/iscriviti";
 
 export const Icon = ({ sign }: { sign: Sign | "dots" }) => <svg className={s.icon} viewBox="0 0 109 109" aria-hidden="true"><path d={sign === "dots" ? DOTS : signPath(sign)} /></svg>;
+
+export const TopicIcon = ({ topic }: { topic: Topic }) => <svg className={s.tile} style={{ background: TOPIC_COLORS[topic] }} viewBox="0 0 109 109" aria-hidden="true"><path d={topicIconPath(topic)} /></svg>;
 
 export function NavLink({ href, label, children }: { href: string; label: string; children: ReactNode }) {
   const pathname = usePathname();
@@ -47,8 +49,7 @@ export function Places({ member, waiting }: { member: boolean; waiting: number |
       </ul>
       <h2>Argomenti</h2>
       <ul>
-        {Object.entries(TOPICS).map(([id, name]) => place(`/os?argomento=${id}`,
-          <svg className={s.icon} viewBox="0 0 109 109" aria-hidden="true"><path d={topicIconPath(id as Topic)} /></svg>, name, list && topic === id))}
+        {Object.entries(TOPICS).map(([id, name]) => place(`/os?argomento=${id}`, <TopicIcon topic={id as Topic} />, name, list && topic === id))}
       </ul>
     </>
   );

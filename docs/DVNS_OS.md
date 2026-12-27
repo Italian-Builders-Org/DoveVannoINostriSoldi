@@ -11,6 +11,8 @@ in `src/app/os/os.module.css`, che per questo è escluso da `tests/design-scale.
 La struttura è quella di Reddit: menu a sinistra con popolari, nuove e argomenti,
 discussioni al centro, post recenti e più popolari a destra. Sotto i 1240 px la
 colonna destra sparisce, sotto i 1000 px il menu si apre dall'icona in alto.
+Ogni argomento ha un colore suo, sempre lo stesso, dietro la sua icona (`TOPIC_COLORS`
+in `src/lib/os/icons.ts`). Il verde acqua resta per pulsanti e avvisi.
 Meno testo possibile: le azioni rare stanno sotto i tre puntini, le spiegazioni
 in «Come funziona», le regole in «Regole».
 

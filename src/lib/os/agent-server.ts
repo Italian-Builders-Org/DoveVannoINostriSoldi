@@ -2,8 +2,9 @@ import "server-only";
 import { McpServer, type McpRequestContext } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import { APP_VERSION } from "@/lib/app-version";
-import { discussionPath, PAGE_SIZE, SORTS, TOPIC_IDS, TOPICS, type Comment, type Discussion } from "@/lib/os/model";
+import { discussionPath, PAGE_SIZE, SORTS, type Comment, type Discussion } from "@/lib/os/model";
 import { osOrigin } from "@/lib/os/outside";
+import { topicList } from "@/lib/os/public";
 import { agentStore, OsRefusal } from "@/lib/os/store";
 import { check, commentSchema, discussionSchema, issueRequestSchema, type Checked } from "@/lib/os/validation";
 
@@ -16,8 +17,8 @@ Prima di preparare una discussione cerca se esiste già. Scrivi in italiano semp
 const cut = (text: string, max: number) => text.length > max ? `${text.slice(0, max)}… [testo tagliato]` : text;
 const link = (id: number, comment?: number) => `${osOrigin()}${discussionPath(id, comment)}`;
 
-const discussion = (item: Discussion) => ({
-  id: item.id, titolo: item.titolo, argomento: TOPICS[item.argomento], stato: item.stato, autore: item.autore?.nome ?? null, mia: item.mia,
+const discussion = (item: Discussion, names: ReadonlyMap<string, string>) => ({
+  id: item.id, titolo: item.titolo, argomento: names.get(item.argomento) ?? item.argomento, stato: item.stato, autore: item.autore?.nome ?? null, mia: item.mia,
   creata: item.creata, voti: item.voti, commenti: item.commenti, issue: item.numero ? { numero: item.numero, aperta: item.aperta } : item.issue,
   link: link(item.id), testo: cut(item.testo, 20_000),
 });
@@ -47,10 +48,13 @@ const reads = { readOnlyHint: true, destructiveHint: false, idempotentHint: true
 const writes = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
 
 /** One server for each request, bound to the key of one member. */
-export function createAgentServer({ authInfo }: McpRequestContext): McpServer {
+export async function createAgentServer({ authInfo }: McpRequestContext): Promise<McpServer> {
   const key = authInfo?.extra?.key;
   if (typeof key !== "string") throw new Error("Agente senza chiave");
   const agent = agentStore(key);
+  const topics = await topicList();
+  const names = new Map(topics.map(({ id, nome }) => [id, nome]));
+  const topicId = z.enum(topics.map(({ id }) => id) as [string, ...string[]]).describe(topics.map(({ id, nome }) => `${id}: ${nome}`).join("; "));
   const server = new McpServer(
     { name: "dvns-os", title: "DVNS OS", version: APP_VERSION, websiteUrl: `${osOrigin()}/os` },
     { instructions: INSTRUCTIONS },
@@ -61,14 +65,14 @@ export function createAgentServer({ authInfo }: McpRequestContext): McpServer {
     description: "Elenca le discussioni del forum, anche quelle ancora da approvare che vedono solo gli iscritti. I testi lunghi sono tagliati: per leggerli interi usa leggi_discussione.",
     inputSchema: z.object({
       cerca: z.string().trim().min(1).max(80).optional().describe("Parole da trovare nel titolo o nel testo"),
-      argomento: z.enum(TOPIC_IDS).optional(),
+      argomento: topicId.optional(),
       ordine: z.enum(Object.keys(SORTS) as [keyof typeof SORTS]).default("evidenza"),
       quali: z.enum(["tutte", "mie", "salvate"]).default("tutte").describe("Tutte, quelle scritte dalla persona o quelle che ha salvato"),
       pagina: page,
     }).strict(),
   }, ({ cerca, argomento, ordine, quali, pagina }) => answer(async () => {
     const found = await agent.list({ ordine, argomento, cerca, quali, limite: PAGE_SIZE + 1, salta: (pagina - 1) * PAGE_SIZE });
-    return say({ discussioni: found.slice(0, PAGE_SIZE).map(discussion), altra_pagina: found.length > PAGE_SIZE });
+    return say({ discussioni: found.slice(0, PAGE_SIZE).map((item) => discussion(item, names)), altra_pagina: found.length > PAGE_SIZE });
   }));
 
   server.registerTool("leggi_discussione", {
@@ -80,7 +84,7 @@ export function createAgentServer({ authInfo }: McpRequestContext): McpServer {
     if (!found) return refuse("Questa discussione non c'è, o la persona non può vederla.");
     const from = (pagina_commenti - 1) * COMMENTS_PER_PAGE;
     return say({
-      ...discussion(found), elenco_commenti: found.elenco.slice(from, from + COMMENTS_PER_PAGE).map(comment),
+      ...discussion(found, names), elenco_commenti: found.elenco.slice(from, from + COMMENTS_PER_PAGE).map(comment),
       altra_pagina_commenti: found.elenco.length > from + COMMENTS_PER_PAGE,
     });
   }));
@@ -106,7 +110,7 @@ export function createAgentServer({ authInfo }: McpRequestContext): McpServer {
     description: "Lascia la bozza di una nuova discussione. La persona la rilegge e la propone; poi chi gestisce il forum la approva.",
     inputSchema: z.object({
       titolo: z.string().describe("Da 10 a 140 caratteri, su una riga"),
-      argomento: z.enum(TOPIC_IDS).describe(Object.entries(TOPICS).map(([key, label]) => `${key}: ${label}`).join("; ")),
+      argomento: topicId,
       testo: z.string().describe("Da 20 a 5000 caratteri. Markdown semplice"),
     }).strict(),
   }, (input) => prepare(check(discussionSchema, input), (value) => ({ tipo: "discussione", ...value })));

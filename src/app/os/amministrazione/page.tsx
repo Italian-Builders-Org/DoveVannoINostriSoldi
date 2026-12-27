@@ -5,19 +5,21 @@ import { plainText } from "@/lib/os/github-text";
 import { gitHubReady } from "@/lib/os/github";
 import { discussionPath, plural, REPORT_REASONS, timeAgo } from "@/lib/os/model";
 import { readAccess } from "@/lib/os/session";
+import { topicList } from "@/lib/os/public";
 import { store } from "@/lib/os/store";
 import { decidiDiscussione, decidiIscrizione, decidiIssue, decidiSegnalazione } from "../azioni";
 import { Markdown } from "../markdown";
 import { DecisionForm, Decisions, GitHubTools } from "../moduli";
 import { Figure, Meta } from "../pezzi";
 import s from "../os.module.css";
+import { TopicForm, TopicRow } from "./argomenti";
 
 export const metadata: Metadata = { title: "Amministrazione" };
 
 export default async function AdministrationPage() {
   const { session, viewer } = await readAccess();
   if (viewer?.stato !== "attivo" || viewer.ruolo !== "admin") notFound();
-  const desk = await store.desk(session);
+  const [desk, topics] = await Promise.all([store.desk(session), topicList()]);
   const now = new Date().getTime();
   const waiting = desk.discussioni.length + desk.issue.length + desk.iscrizioni.length + desk.segnalazioni.length;
   return (
@@ -89,6 +91,13 @@ export default async function AdministrationPage() {
               {desk.errori.map((why) => <p key={why} className={s.error}>{why}</p>)}
               <GitHubTools waiting={Number(desk.inCoda) > 0} />
             </>}
+          </div>
+        </details>
+        <details>
+          <summary>Argomenti</summary>
+          <div className={s.stack}>
+            {topics.some(({ diBase }) => !diBase) && <ul className={s.list}>{topics.filter(({ diBase }) => !diBase).map((topic) => <TopicRow key={topic.id} topic={topic} />)}</ul>}
+            <TopicForm />
           </div>
         </details>
         {desk.feedback.length > 0 && <details>

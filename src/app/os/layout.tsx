@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { topicList } from "@/lib/os/public";
 import { readAccess } from "@/lib/os/session";
 import { PUBLIC_OS_URL } from "@/lib/site";
 import { esci } from "./azioni";
-import { Icon, MenuButton, NavLink, NotOn, Places, Search, ThemeButton } from "./interazioni";
+import { Icon, MenuButton, NavLink, NotOn, Places, Search, ThemeButton, TopicsProvider } from "./interazioni";
 import { Avatar, canTakePart } from "./pezzi";
 import s from "./os.module.css";
 
@@ -29,12 +30,15 @@ const WAITING = {
 
 export default async function OsLayout({ children }: { children: ReactNode }) {
   const { viewer } = await readAccess();
+  // Pages with only text must open even when the database does not answer.
+  const topics = await topicList().catch(() => []);
   const member = canTakePart(viewer);
   const waiting = member && viewer!.ruolo === "admin" ? viewer!.daDecidere : null;
   // Whoever runs the forum finds what to decide at the top of the notices.
   const news = viewer ? viewer.notifiche + (waiting ?? 0) : 0;
   return (
     <div className={`${s.os} ${font.variable}`} data-immersive-page="os">
+      <TopicsProvider topics={topics}>
       <header className={s.top}>
         <MenuButton member={member} waiting={waiting} />
         <Link className={s.logo} href="/os">DVNS OS</Link>
@@ -69,6 +73,7 @@ export default async function OsLayout({ children }: { children: ReactNode }) {
           </footer>
         </div>
       </div>
+      </TopicsProvider>
     </div>
   );
 }

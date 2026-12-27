@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { AVATAR_PARTS, avatarLayers } from "@/lib/os/avatar";
-import { TOPICS } from "@/lib/os/model";
 import {
   cancellaAccount, caricaIssue, conferma, entra, iscriviti, mandaFeedback, proponi, riprovaGitHub, salvaProfilo, type FormState,
 } from "./azioni";
-import { Area, Choice, ErrorText, Field, PictureField, useOsForm } from "./interazioni";
+import { Area, ErrorText, Field, PictureField, TopicChoice, useOsForm } from "./interazioni";
 import s from "./os.module.css";
 
 const Trap = () => <div className={s.trap} aria-hidden="true"><label>Lascia vuoto questo campo<input name="sito" tabIndex={-1} autoComplete="off" /></label></div>;
@@ -86,7 +85,7 @@ export function DiscussionForm() {
   return (
     <form {...form} className={s.form}>
       <Field name="titolo" label="Titolo" max={140} state={state} />
-      <Choice name="argomento" label="Argomento" options={TOPICS} first="Scegli" state={state} />
+      <TopicChoice state={state} />
       <Area name="testo" label="Testo" hint="Se citi un dato, metti il link alla fonte." rows={8} max={5_000} state={state} />
       <PictureField />
       <ErrorText state={state} />

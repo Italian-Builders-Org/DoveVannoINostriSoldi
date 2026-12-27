@@ -120,6 +120,7 @@ async function ask(client, name, input = {}) {
 try {
   const [bruna] = await db`insert into dvns_os.iscritti (nome, email, motivo, informativa, stato) values ('Bruna', ${MEMBER}, 'Dati degli ospedali', '2026-12-26', 'attivo') returning id`;
   const [domenico] = await db`insert into dvns_os.iscritti (nome, email, motivo, informativa, stato, ruolo) values ('Domenico', ${ADMIN}, 'Gestisco', '2026-12-26', 'attivo', 'admin') returning id`;
+  await db`insert into dvns_os.argomenti (id, nome, icona, colore) values ('giustizia', 'Giustizia', 'giustizia', '#a9b8ff')`;
   const [open] = await db`insert into dvns_os.discussioni (titolo, testo, argomento, origine, stato, autore_id) values
     ('Quanto si aspetta per una visita?', 'I tempi cambiano da una ASL all''altra.', 'salute', 'os', 'pubblica', ${domenico.id}) returning id`;
   await db`insert into dvns_os.discussioni (titolo, testo, argomento, origine, stato, autore_id, motivo, deciso_il) values
@@ -197,7 +198,7 @@ try {
   // Drafts ---------------------------------------------------------------------------------------------
   const drafted = await ask(client, "prepara_commento", { discussione: open.id, risponde_a: first.id, testo: "Nel Lazio i tempi sono pubblici, qui il link." });
   assert.equal(drafted.pubblicata, false);
-  await ask(client, "prepara_discussione", { titolo: "Dove si leggono i tempi dei tribunali?", argomento: "servizi", testo: "Cerco una fonte ufficiale con periodo e unità di misura." });
+  await ask(client, "prepara_discussione", { titolo: "Dove si leggono i tempi dei tribunali?", argomento: "giustizia", testo: "Cerco una fonte ufficiale con periodo e unità di misura." });
   await ask(client, "prepara_issue", { discussione: open.id, cosa: "Raccogliere i tempi di tre ASL." });
   const wrong = await ask(client, "prepara_commento", { discussione: open.id, testo: "Una bozza da rifare." });
   assert.equal(await ask(client, "elimina_bozza", { id: wrong.bozza }), "Bozza eliminata.");
@@ -223,6 +224,7 @@ try {
   await page.goto(`${siteUrl}/os/agente`, { waitUntil: "networkidle0" });
   await click("Proponi");
   await sees("Da approvare");
+  assert.deepEqual((await ask(client, "cerca_discussioni", { argomento: "giustizia" })).discussioni.map((entry) => entry.argomento), ["Giustizia"], "l'agente usa anche gli argomenti nuovi");
   await page.goto(`${siteUrl}/os/agente`, { waitUntil: "networkidle0" });
   await click("Manda la richiesta");
   await until("la richiesta parte", async () => (await db`select issue from dvns_os.discussioni where id = ${open.id}`)[0].issue === "richiesta");

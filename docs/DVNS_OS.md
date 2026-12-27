@@ -2,8 +2,9 @@
 
 Forum collegato alle issue di GitHub ([#1132](https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/1132)).
 Pagine in `src/app/os/`, logica in `src/lib/os/`, database in
-`supabase/migrations/20261226140000_dvns_os.sql` e
-`supabase/migrations/20261227110000_dvns_os_agenti.sql`. Finché manca
+`supabase/migrations/20261226140000_dvns_os.sql`,
+`supabase/migrations/20261227110000_dvns_os_agenti.sql` e
+`supabase/migrations/20261227130000_dvns_os_argomenti.sql`. Finché manca
 `DVNS_OS_DATABASE_URL` tutte le pagine rispondono 404.
 
 Ha un aspetto proprio, diverso dal sito: carattere, misure e colori stanno tutti
@@ -12,8 +13,9 @@ in `src/app/os/os.module.css`, che per questo è escluso da `tests/design-scale.
 La struttura è quella di Reddit: menu a sinistra con popolari, nuove e argomenti,
 discussioni al centro, post recenti e più popolari a destra. Sotto i 1240 px la
 colonna destra sparisce, sotto i 1000 px il menu si apre dall'icona in alto.
-Ogni argomento ha un colore suo, sempre lo stesso, dietro la sua icona (`TOPIC_COLORS`
-in `src/lib/os/icons.ts`). Il verde acqua resta per pulsanti e avvisi.
+Ogni argomento ha un colore suo, sempre lo stesso, dietro la sua icona. Icone e
+colori tra cui scegliere stanno in `src/lib/os/icons.ts`. Il verde acqua resta per
+pulsanti e avvisi.
 Meno testo possibile: le azioni rare stanno sotto i tre puntini, le spiegazioni
 in «Come funziona», le regole in «Regole».
 
@@ -32,6 +34,10 @@ in «Come funziona», le regole in «Regole».
   solo qui: la issue rimanda alla discussione.
 - Su GitHub scrive sempre la GitHub App, con il nome di chi ha scritto e il link.
   Nessuno collega il proprio account GitHub.
+- Gli argomenti stanno nel database. Chi amministra ne crea altri da Amministrazione,
+  sotto «Argomenti», con nome, icona e colore: al massimo venti in tutto. Si elimina
+  solo un argomento vuoto. I sette iniziali non si eliminano: servono a smistare le
+  issue di GitHub, che finiscono in un altro argomento se hanno un'etichetta con il suo nome.
 - Le regole stanno in `RULES` (`src/lib/os/model.ts`), i motivi delle segnalazioni
   in `REPORT_REASONS` e nella migrazione: vanno cambiati insieme.
 - Ogni testo che mandiamo finisce con un contrassegno firmato, invisibile: serve
@@ -103,7 +109,7 @@ lascia le schermate in `artifacts/browser/os-*.png`.
 
 Serve il via libera di chi gestisce il progetto per ogni passo.
 
-1. **Supabase**: applicare le due migrazioni, in ordine, al progetto del sito, poi dare una
+1. **Supabase**: applicare le tre migrazioni, in ordine, al progetto del sito, poi dare una
    password al ruolo: `alter role dvns_os_web login password '…'`.
 2. **GitHub App** già usata per le segnalazioni (`REPORT_GITHUB_*`): webhook attivo su
    `https://os.dovevannoinostrisoldi.com/api/os/github` con un segreto, eventi

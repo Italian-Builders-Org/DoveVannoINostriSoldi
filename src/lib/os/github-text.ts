@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { Topic } from "@/lib/os/model";
+import type { Topic, TopicEntry } from "@/lib/os/model";
 
 /**
  * What DVNS OS writes on GitHub and what it reads from there. Pure functions:
@@ -75,8 +75,10 @@ const TOPIC_WORDS: readonly (readonly [Topic, RegExp])[] = [
   ["sito", /\b(?:ui\b|ux\b|bug|sito|pagina|grafic|mobile|build|ci\b|api\b|github|issue|pr\b|vercel|supabase|performance)/iu],
   ["soldi", /\b(?:spes|bilanci|manovra|appalt|pnrr|fondi|debito|tass|impost|fisc|contribut|pension|stipend|cost)/iu],
 ];
-/** Issues have no topic: a guess from labels and title. */
-export function topicOf(title: string, labels: readonly string[]): Topic {
+/** Issues have no topic: a label with the name of one, or a guess from labels and title. */
+export function topicOf(title: string, labels: readonly string[], topics: readonly Pick<TopicEntry, "id" | "nome">[]): Topic {
+  const named = topics.find(({ nome }) => labels.some((label) => label.trim().toLowerCase() === nome.toLowerCase()));
+  if (named) return named.id;
   const text = `${title} ${labels.join(" ")}`;
   return TOPIC_WORDS.find(([, words]) => words.test(text))?.[0] ?? "sito";
 }

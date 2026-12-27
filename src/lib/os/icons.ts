@@ -1,7 +1,5 @@
-import type { Topic } from "@/lib/os/model";
-
 /** One square for each "#", on an 11 by 11 grid. */
-const GRIDS: Record<Topic, string> = {
+const GRIDS = {
   servizi: ".#######.../.#.....##../.#.....###./.#.......#./.#.#####.#./.#.......#./.#.#####.#./.#.......#./.#.###...#./.#.......#./.#########.",
   salute: ".........../....###..../....###..../....###..../.#########./.#########./.#########./....###..../....###..../....###..../...........",
   trasporti: ".#########./#.........#/#.###.###.#/#.###.###.#/#.###.###.#/#.........#/###########/#.#.....#.#/###########/.##.....##./...........",
@@ -9,18 +7,27 @@ const GRIDS: Record<Topic, string> = {
   scuola: ".........../.####.####./#....#....#/#.##.#.##.#/#....#....#/#.##.#.##.#/#....#....#/#....#....#/.####.####./.....#...../...........",
   ai: ".....#...../.....#...../.#########./.#.......#./##.##.##.##/##.##.##.##/.#.......#./.#..###..#./.#.......#./.#########./...........",
   sito: "..#######../..#.....#../..#.....#../..#.....#../..#.....#../..#.....#../..#.....#../..#.....#../..#######../..###.###../..#######..",
+  casa: ".....#...../....###..../...##.##.../..##...##../.##.....##./##.......##/.#.......#./.#..###..#./.#..#.#..#./.#..#.#..#./.#########.",
+  lavoro: "...#####.../...#...#.../###########/#.........#/#.........#/#####.#####/#....#....#/#.........#/#.........#/###########/...........",
+  ambiente: ".....#...../....###..../...#####.../..#######../....###..../...#####.../..#######../.#########./.....#...../.....#...../...........",
+  energia: "......##.../.....##..../....##...../...##....../..#######../......##.../.....##..../....##...../...##....../..##......./...........",
+  acqua: ".....#...../....###..../....###..../...#####.../..#######../..#######../.#########./.#########./..#######../...#####.../...........",
+  persone: "..##...##../.####.####./.####.####./..##...##../.........../.####.####./#####.#####/#####.#####/#####.#####/.........../...........",
+  giustizia: ".....#...../.#########./.#...#...#./#.#..#..#.#/#.#..#..#.#/###..#..###/.....#...../.....#...../.....#...../...#####.../...........",
+  cultura: ".....#...../...#####.../.#########./.........../..#..#..#../..#..#..#../..#..#..#../..#..#..#../.#########./###########/...........",
+} as const;
+export type TopicIconId = keyof typeof GRIDS;
+/** What the administrator picks from, with the names a screen reader says. */
+export const TOPIC_ICONS: Readonly<Record<TopicIconId, string>> = {
+  servizi: "Documento", salute: "Croce", trasporti: "Autobus", soldi: "Grafico", scuola: "Libro", ai: "Robot", sito: "Telefono",
+  casa: "Casa", lavoro: "Valigetta", ambiente: "Albero", energia: "Fulmine", acqua: "Goccia", persone: "Persone", giustizia: "Bilancia", cultura: "Museo",
 };
 
-/** The background of each topic, the same in both themes: the drawing on it is always dark. Aqua is left to what people can press. */
-export const TOPIC_COLORS: Record<Topic, string> = {
-  servizi: "#8ecbff",
-  salute: "#ffa596",
-  trasporti: "#ffd166",
-  soldi: "#a5dd8c",
-  scuola: "#ffb770",
-  ai: "#cbb6f7",
-  sito: "#f5b3dc",
-};
+/** The backgrounds to pick from, the same in both themes: the drawing on them is always dark. Aqua is left to what people can press. */
+export const TOPIC_COLORS = {
+  "#8ecbff": "Azzurro", "#ffa596": "Corallo", "#ffd166": "Giallo", "#a5dd8c": "Verde", "#ffb770": "Arancio", "#cbb6f7": "Viola",
+  "#f5b3dc": "Rosa", "#d9c3a5": "Sabbia", "#b9c6d3": "Grigio", "#d7df7a": "Lime", "#a9b8ff": "Pervinca",
+} as const;
 
 /** Commands and places, drawn like the topics. */
 const SIGNS = {
@@ -44,7 +51,7 @@ export type Sign = keyof typeof SIGNS;
 const squares = (grid: string) => grid.split("/")
   .flatMap((row, y) => [...row].map((cell, x) => cell === "#" ? `M${x * 10} ${y * 10}h9v9h-9z` : ""))
   .join("");
-export const topicIconPath = (topic: Topic) => squares(GRIDS[topic]);
+export const topicIconPath = (icon: string) => squares(Object.hasOwn(GRIDS, icon) ? GRIDS[icon as TopicIconId] : GRIDS.servizi);
 export const signPath = (sign: Sign) => squares(SIGNS[sign]);
 /** Three dots do not fit the grid with even gaps. */
 export const DOTS = "M5 45h19v19H5zM45 45h19v19H45zM85 45h19v19H85z";

@@ -4,11 +4,11 @@ import type { ReactNode } from "react";
 import { avatarLayers } from "@/lib/os/avatar";
 import { plainText } from "@/lib/os/github-text";
 import {
-  discussionPath, picturePath, plural, profilePath, timeAgo, TOPICS,
-  type Author, type Comment, type CommentNode, type Discussion, type Picture, type Topic, type Viewer,
+  discussionPath, picturePath, plural, profilePath, timeAgo,
+  type Author, type Comment, type CommentNode, type Discussion, type Picture, type Viewer,
 } from "@/lib/os/model";
 import { REPO_URL } from "@/lib/site";
-import { CommentForm, Fold, Icon, More, Save, Share, TopicIcon, Vote } from "./interazioni";
+import { CommentForm, Fold, Icon, More, Save, Share, TopicName, Vote } from "./interazioni";
 import { Markdown } from "./markdown";
 import s from "./os.module.css";
 
@@ -28,15 +28,6 @@ export function Byline({ author, strong }: { author: Author | null; strong?: boo
     <Link className={s.byline} href={profilePath(author.nome)} prefetch={false}>
       <Avatar value={author.avatar} name={author.nome} />
       {strong ? <strong>{author.nome}</strong> : author.nome}
-    </Link>
-  );
-}
-
-export function TopicName({ topic }: { topic: Topic }) {
-  return (
-    <Link className={s.topic} href={`/os?argomento=${topic}`} prefetch={false}>
-      <TopicIcon topic={topic} />
-      {TOPICS[topic]}
     </Link>
   );
 }

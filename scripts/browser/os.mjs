@@ -338,6 +338,52 @@ try {
   await until("la ricerca vale anche sul computer", async () => (await admin.page.$$eval("main ul li h2", (titles) => titles.map((title) => title.textContent))).join() === "Perché la mensa cambia da scuola a scuola?");
   step("ricerca, menu del telefono e argomenti mostrano solo ciò che si cerca");
 
+  // New topics -----------------------------------------------------------------------------------
+  // For a member the page does not exist: the browser reports the 404 we want.
+  member.expected.push(/404.*\/os\/amministrazione/u);
+  assert.equal((await member.page.goto(`${siteUrl}/os/amministrazione`)).status(), 404, "un iscritto non crea argomenti");
+  const newTopic = async (name) => { await admin.fill("Nuovo argomento", name); await admin.click("Crea"); };
+  await admin.go("/os/amministrazione");
+  await admin.open("Argomenti");
+  await newTopic("salute");
+  await admin.sees("C'è già un argomento con questo nome.");
+  await admin.click("Bilancia");
+  await (await admin.control("Pervinca")).focus();
+  await admin.page.keyboard.press("Space");
+  await newTopic("Giustizia e città");
+  await admin.sees("«Giustizia e città» è tra gli argomenti.");
+  await admin.control("Giustizia e città", "link", "nav[aria-label=Discussioni]");
+  assert.deepEqual({ ...(await db`select icona, colore, di_base from dvns_os.argomenti where id = 'giustizia-e-citta'`)[0] }, { icona: "giustizia", colore: "#a9b8ff", di_base: false });
+  await newTopic("Prova");
+  await admin.control("Elimina Prova");
+  for (const [viewport, size] of [[MOBILE, 390], [DESKTOP, 1_280]]) for (const theme of ["light", "dark"]) {
+    await admin.page.setViewport(viewport);
+    await admin.page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: theme }, { name: "prefers-reduced-motion", value: "reduce" }]);
+    // Going from phone to computer loads the page again, with the section closed.
+    if (theme === "light") { await admin.go("/os/amministrazione"); await admin.open("Argomenti"); }
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    assert.ok(await admin.page.evaluate(() => [...document.querySelectorAll("main form *")].every((element) => element.getBoundingClientRect().right <= document.documentElement.clientWidth + 1)), `argomenti a ${size}px esce dallo schermo`);
+    await admin.page.screenshot({ path: `artifacts/browser/os-argomenti-${size}${theme === "dark" ? "-scuro" : ""}.png`, fullPage: true });
+  }
+  await admin.page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }, { name: "prefers-reduced-motion", value: "reduce" }]);
+  await admin.click("Elimina Prova");
+  await until("l'argomento vuoto sparisce", async () => !(await admin.page.$eval("body", (body) => body.innerText)).includes("Prova\n"));
+  await member.go("/os/nuova");
+  await member.choose("Argomento", "giustizia-e-citta");
+  await member.fill("Titolo", "Quanto dura un processo civile?");
+  await member.fill("Testo", "Vorrei confrontare i tribunali con una fonte ufficiale.");
+  await member.click("Proponi", "button", "main");
+  await until("la discussione nasce nel nuovo argomento", async () => (await db`select 1 from dvns_os.discussioni where argomento = 'giustizia-e-citta'`).length === 1);
+  await member.go("/os?argomento=giustizia-e-citta");
+  await member.sees("Quanto dura un processo civile?");
+  assert.equal(await member.page.$eval("h1", (title) => title.textContent), "Giustizia e città");
+  await admin.go("/os/amministrazione");
+  await admin.open("Argomenti");
+  await admin.click("Elimina Giustizia e città");
+  await admin.sees("non si può eliminare");
+  await db`delete from dvns_os.discussioni where argomento = 'giustizia-e-citta'`;
+  step("chi amministra crea un argomento, che compare ovunque, e può eliminarlo solo se è vuoto");
+
   // Report and take down ------------------------------------------------------------------------
   await member.go(path);
   const reported = outsideId;
@@ -466,10 +512,14 @@ try {
 
   // Permissions -------------------------------------------------------------------------------------------
   const web = postgres(site.webUrl, { max: 1, onnotice: () => {} });
-  for (const table of ["iscritti", "codici", "sessioni", "discussioni", "registro"]) {
+  for (const table of ["iscritti", "codici", "sessioni", "discussioni", "registro", "argomenti"]) {
     await assert.rejects(web.unsafe(`select 1 from dvns_os.${table}`), /permission denied/u);
   }
   await assert.rejects(web.unsafe("select dvns_os.da_decidere('nessuno')"), /non_entrato/u);
+  const [plain] = await db`insert into dvns_os.iscritti (nome, email, motivo, informativa, stato) values ('Carla', 'carla@example.it', 'Prova', '2026-12-27', 'attivo') returning id`;
+  await db`insert into dvns_os.sessioni (impronta, iscritto_id, scade) values (${"c".repeat(64)}, ${plain.id}, now() + interval '1 hour')`;
+  await assert.rejects(web`select dvns_os.crea_argomento(${"c".repeat(64)}, 'casa', 'Casa', 'casa', '#d9c3a5')`, /non_admin/u);
+  await assert.rejects(web`select dvns_os.elimina_argomento(${"c".repeat(64)}, 'giustizia-e-citta')`, /non_admin/u);
   await web.end();
   const log = site.log();
   for (const secret of [ADMIN, MEMBER, "paola@example.it", "Lavoro in un ospedale"]) assert.ok(!log.includes(secret), `il log non contiene «${secret}»`);

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { discussionPath, TOPICS, type Draft } from "@/lib/os/model";
-import { Area, Choice, ErrorText, Field, useOsForm } from "../interazioni";
+import { discussionPath, type Draft } from "@/lib/os/model";
+import { Area, ErrorText, Field, TopicChoice, useOsForm } from "../interazioni";
 import s from "../os.module.css";
 import { decidiBozza, rispondiAgente, scollega } from "./azioni";
 
@@ -62,7 +62,7 @@ export function DraftForm({ draft }: { draft: Draft }) {
         {draft.rispondeA && <p className={s.excerpt}>Risponde a: {draft.rispondeA}</p>}
         {draft.tipo === "discussione" && <>
           <Field name="titolo" label="Titolo" max={140} defaultValue={draft.titolo ?? ""} state={state} />
-          <Choice name="argomento" label="Argomento" options={TOPICS} first="Scegli" defaultValue={draft.argomento ?? ""} state={state} />
+          <TopicChoice defaultValue={draft.argomento ?? ""} state={state} />
         </>}
         <Area name="testo" label={draft.tipo === "issue" ? "Cosa c'è da fare?" : "Testo"} rows={draft.tipo === "discussione" ? 8 : 4} max={MAX[draft.tipo]} defaultValue={draft.testo} state={state} />
         <ErrorText state={state} />

@@ -13,6 +13,9 @@ import { store } from "@/lib/os/store";
 export const OS_TAG = "dvns-os";
 const options = { revalidate: 60, tags: [OS_TAG] };
 
+/** In the menu of every page, for members too. */
+export const topicList = unstable_cache(() => store.topics(), ["dvns-os-argomenti"], options);
+
 export const MAX_PAGES = 20;
 export const visitorList = unstable_cache(
   (sort: Sort, topic: Topic | null, page: number) =>

@@ -2,7 +2,8 @@
 import { z } from "zod";
 import { normalizeUserText } from "@/lib/report/contract";
 import { isAvatar } from "@/lib/os/avatar";
-import { REPORT_REASONS, TOPIC_IDS } from "@/lib/os/model";
+import { TOPIC_COLORS, TOPIC_ICONS } from "@/lib/os/icons";
+import { REPORT_REASONS } from "@/lib/os/model";
 
 const text = (min: number, max: number, message: string) =>
   z.string({ error: message }).max(max * 4, message).transform(normalizeUserText)
@@ -35,7 +36,8 @@ export const codeSchema = z.object({
 
 export const discussionSchema = z.object({
   titolo: line(10, 140, "Il titolo deve avere da 10 a 140 caratteri."),
-  argomento: z.enum(TOPIC_IDS, { error: "Scegli un argomento." }),
+  // Whether it still exists is up to the database.
+  argomento: z.string({ error: "Scegli un argomento." }).regex(/^[a-z0-9-]{1,40}$/u, "Scegli un argomento."),
   testo: text(20, 5_000, "Spiega di cosa vuoi parlare, da 20 a 5000 caratteri."),
 });
 export const commentSchema = z.object({
@@ -62,6 +64,14 @@ export const feedbackSchema = z.object({
   testo: text(10, 2_000, "Il messaggio deve avere da 10 a 2000 caratteri."),
   email: z.union([z.literal("").transform(() => null), email]),
 });
+const TOPIC_NAME = "Il nome può avere da 2 a 30 lettere, numeri e spazi.";
+/** The id ends up in the address of the topic. */
+export const topicSchema = z.object({
+  nome: line(2, 30, TOPIC_NAME),
+  icona: z.enum(keys(TOPIC_ICONS), { error: "Scegli un'icona." }),
+  colore: z.enum(keys(TOPIC_COLORS), { error: "Scegli un colore." }),
+}).transform((topic) => ({ ...topic, id: topic.nome.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/gu, "-").replace(/^-|-$/gu, "") }))
+  .refine((topic) => /^[a-z0-9-]{2,30}$/u.test(topic.id), { message: TOPIC_NAME, path: ["nome"] });
 export const reason = text(5, 500, "Scrivi il motivo della decisione.");
 
 export type Checked<T> = Readonly<{ ok: true; value: T }> | Readonly<{ ok: false; message: string; field: string | null }>;

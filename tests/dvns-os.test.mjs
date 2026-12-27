@@ -5,9 +5,9 @@ import "./helpers/register-ts-alias.mjs";
 
 // The complete path runs in a browser (scripts/browser/os.mjs). Here only what it cannot reach.
 const { cleanJpeg } = await import("../src/lib/os/jpeg.ts");
-const { commentBody, issueBody, marker, plainText, readMarker, validSignature } = await import("../src/lib/os/github-text.ts");
+const { commentBody, issueBody, marker, plainText, readMarker, topicOf, validSignature } = await import("../src/lib/os/github-text.ts");
 const { commentTree } = await import("../src/lib/os/model.ts");
-const { check, commentSchema, signUpSchema, voteSchema } = await import("../src/lib/os/validation.ts");
+const { check, commentSchema, signUpSchema, topicSchema, voteSchema } = await import("../src/lib/os/validation.ts");
 const { osDatabaseUrl } = await import("../src/lib/os/store.ts");
 const { osOrigin, outsideOrigin } = await import("../src/lib/os/outside.ts");
 
@@ -85,6 +85,20 @@ test("names cannot imitate others with invisible or look-alike characters, and v
   assert.equal(check(signUpSchema, { ...entry, consenso: undefined }).message, "Serve la tua conferma sulla privacy.");
   assert.equal(check(voteSchema, { tipo: "commento", id: 1, valore: 50 }).ok, false);
   assert.equal(check(commentSchema, { discussione: "1", padre: "", testo: "ok" }).value.padre, null);
+});
+
+test("a topic gets a readable address, and only icons and colours of the forum", () => {
+  const create = (change) => check(topicSchema, { nome: "Casa e città", icona: "casa", colore: "#d9c3a5", ...change });
+  assert.equal(create({}).value.id, "casa-e-citta");
+  for (const nome of ["", "A", "!!!", "日本", "x".repeat(31)]) assert.equal(create({ nome }).field, "nome", nome);
+  assert.equal(create({ icona: "constructor" }).ok, false);
+  assert.equal(create({ colore: "#38d6c4" }).ok, false, "aqua is only for what people can press");
+});
+
+test("an issue goes under the topic named by its label, or under the best guess", () => {
+  const topics = [{ id: "sito", nome: "Sito e dati" }, { id: "casa", nome: "Casa" }];
+  assert.equal(topicOf("Affitti a Milano", ["casa"], topics), "casa");
+  assert.equal(topicOf("Affitti a Milano", ["bug"], topics), "sito");
 });
 
 test("only the forum role on the site's database is accepted, and local shortcuts do not exist on Vercel", () => {

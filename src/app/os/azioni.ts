@@ -14,7 +14,7 @@ import { currentSession, endSession, fingerprint, newSessionToken, startSession 
 import { OsRefusal, osEnabled, store, type NewPicture } from "@/lib/os/store";
 import {
   check, codeSchema, commentSchema, discussionSchema, feedbackSchema, fields, issueRequestSchema, pictureNote, profileSchema, reason, reportSchema,
-  signInSchema, signUpSchema, targetSchema, voteSchema,
+  signInSchema, signUpSchema, targetSchema, topicSchema, voteSchema,
 } from "@/lib/os/validation";
 import { clientAddress, SlidingWindowLimiter } from "@/lib/report/rate-limit";
 
@@ -332,6 +332,28 @@ export const sospendi = async (_state: FormState, form: FormData): Promise<FormS
     await store.suspend(session, String(form.get("nome")).slice(0, 60), suspend, why);
     return suspend ? "Account sospeso." : "Account riattivato.";
   });
+
+export async function creaArgomento(_state: FormState, form: FormData): Promise<FormState> {
+  const entry = check(topicSchema, fields(form));
+  if (!entry.ok) return { error: entry.message, field: entry.field };
+  try {
+    await store.createTopic(await currentSession(), entry.value);
+    updateTag(OS_TAG);
+    return { done: `«${entry.value.nome}» è tra gli argomenti.` };
+  } catch (error) {
+    return failed("nuovo argomento", error);
+  }
+}
+
+export async function eliminaArgomento(_state: FormState, form: FormData): Promise<FormState> {
+  try {
+    await store.deleteTopic(await currentSession(), String(form.get("id")).slice(0, 40));
+    updateTag(OS_TAG);
+    return { done: "Argomento eliminato." };
+  } catch (error) {
+    return failed("argomento eliminato", error);
+  }
+}
 
 async function onlyAdmin(): Promise<void> {
   const session = await currentSession();

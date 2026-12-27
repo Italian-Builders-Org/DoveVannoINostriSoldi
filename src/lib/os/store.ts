@@ -1,6 +1,6 @@
 import "server-only";
 import postgres from "postgres";
-import type { Agent, Comment, Desk, Discussion, Draft, Notice, Profile, Sort, Target, Topic, Viewer } from "@/lib/os/model";
+import type { Agent, Comment, Desk, Discussion, Draft, Notice, Profile, Sort, Target, Topic, TopicEntry, Viewer } from "@/lib/os/model";
 
 /** This role can only run the functions of the `dvns_os` schema: it cannot read its tables. */
 const WEB_ROLE = "dvns_os_web";
@@ -46,6 +46,10 @@ const REFUSALS: Record<string, string> = {
   issue_gia_chiesta: "Per questa discussione la issue è già stata chiesta.",
   issue_decisa_da_poco: "Questa richiesta è stata rifiutata da poco. Riprova tra una settimana.",
   issue_non_possibile: "Una issue si può chiedere solo per una discussione pubblica nata qui.",
+  argomento_esiste: "C'è già un argomento con questo nome.",
+  argomento_usato: "Questo argomento ha già delle discussioni o delle bozze: non si può eliminare.",
+  argomento_sparito: "Questo argomento non c'è più. Scegline un altro.",
+  limite_argomenti: "Ci sono già venti argomenti. Prima eliminane uno.",
   limite_agenti: "Hai già dieci agenti collegati. Scollegane uno e riprova.",
   limite_bozze: "Ci sono già venti bozze da rileggere. Prima pubblicane o eliminane qualcuna.",
   limite_issue: "Hai già tre richieste in attesa. Aspetta una risposta.",
@@ -81,6 +85,7 @@ async function rows<T>(name: string, args: readonly (readonly [Value, string])[]
     return await database().unsafe(query, args.map(([value]) => value)) as unknown as T[];
   } catch (error) {
     if (error instanceof postgres.PostgresError && error.code === "P0001") throw new OsRefusal(error.message);
+    if (error instanceof postgres.PostgresError && /_argomento_fkey$/u.test(error.constraint_name ?? "")) throw new OsRefusal("argomento_sparito");
     // The driver's error can quote what the person wrote: only its code goes further.
     const code = error instanceof Error && "code" in error ? String(error.code) : "sconosciuto";
     throw new Error(`Database DVNS OS: ${name} (${code})`);
@@ -140,6 +145,11 @@ export const store = {
   markRead: (session: Session) => call<unknown>("segna_lette", text(session)),
   feedback: (session: Session, entry: Readonly<{ testo: string; email: string | null }>) =>
     call<string | null>("manda_feedback", text(session), text(entry.testo), text(entry.email)),
+
+  topics: () => call<TopicEntry[]>("elenco_argomenti"),
+  createTopic: (session: Session, topic: Omit<TopicEntry, "diBase">) =>
+    call<unknown>("crea_argomento", text(session), text(topic.id), text(topic.nome), text(topic.icona), text(topic.colore)),
+  deleteTopic: (session: Session, id: Topic) => call<unknown>("elimina_argomento", text(session), text(id)),
 
   desk: (session: Session) => call<Desk>("da_decidere", text(session)),
   /** Returns the email of the person: only to write to them, never to show it. */

@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { isSort, isTopic, PAGE_SIZE, SORTS, TOPICS, type Sort, type Topic } from "@/lib/os/model";
-import { MAX_PAGES, visitorList } from "@/lib/os/public";
+import { isSort, PAGE_SIZE, SORTS, type Sort } from "@/lib/os/model";
+import { MAX_PAGES, topicList, visitorList } from "@/lib/os/public";
 import { readAccess } from "@/lib/os/session";
 import { store } from "@/lib/os/store";
 import { WithSide } from "./colonna";
-import { TopicIcon } from "./interazioni";
+import { Tile } from "./interazioni";
 import { DiscussionList } from "./pezzi";
 import s from "./os.module.css";
 
@@ -14,10 +14,12 @@ const one = (value: string | string[] | undefined) => (Array.isArray(value) ? va
 export default async function DiscussionsPage({ searchParams }: { searchParams: Query }) {
   const query = await searchParams;
   const sort: Sort = isSort(query.ordine) ? query.ordine : "evidenza";
-  const topic: Topic | null = isTopic(query.argomento) ? query.argomento : null;
   const search = one(query.cerca).normalize("NFC").trim().slice(0, 80);
   const page = Math.min(MAX_PAGES, Math.max(1, Math.floor(Number(one(query.pagina))) || 1));
   const { session, viewer } = await readAccess();
+  // Only topics that exist: any other value would be one more address to keep in the cache.
+  const entry = (await topicList()).find(({ id }) => id === query.argomento);
+  const topic = entry?.id ?? null;
   const found = search || session
     ? await store.list(session, { sort, topic, search: search || null, limit: PAGE_SIZE + 1, offset: (page - 1) * PAGE_SIZE })
     : await visitorList(sort, topic, page);
@@ -33,7 +35,7 @@ export default async function DiscussionsPage({ searchParams }: { searchParams: 
   const filtered = Boolean(search || topic);
   return (
     <WithSide>
-      <h1 className={filtered ? s.listTitle : s.hidden}>{topic && !search && <TopicIcon topic={topic} />}{search ? `«${search}»` : topic ? TOPICS[topic] : "Discussioni"}</h1>
+      <h1 className={filtered ? s.listTitle : s.hidden}>{entry && !search && <Tile icon={entry.icona} color={entry.colore} />}{search ? `«${search}»` : entry?.nome ?? "Discussioni"}</h1>
       {/* On large screens the menu on the left has the same choices, except inside a topic or a search. */}
       <nav className={filtered ? s.tabs : `${s.tabs} ${s.narrow}`} aria-label="Ordina">
         {(Object.keys(SORTS) as Sort[]).map((value) => <Link key={value} href={link({ ordine: value })} aria-current={value === sort ? "true" : undefined} prefetch={false}>{SORTS[value]}</Link>)}

@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useActionState, useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type FormEvent, type ReactNode } from "react";
-import { DOTS, signPath, TOPIC_COLORS, topicIconPath, type Sign } from "@/lib/os/icons";
-import { REPORT_REASONS, TOPICS, type Target, type Topic, type VoteValue } from "@/lib/os/model";
+import { createContext, useActionState, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type FormEvent, type ReactNode } from "react";
+import { DOTS, signPath, topicIconPath, type Sign } from "@/lib/os/icons";
+import { REPORT_REASONS, type Target, type Topic, type TopicEntry, type VoteValue } from "@/lib/os/model";
 import { PICTURE_MAX_BYTES } from "@/lib/os/jpeg-limit";
 import { getTheme, setTheme, subscribeToTheme } from "@/lib/theme";
 import { chiediIssue, commenta, decidiSegnalazione, elimina, salva, segnala, segnaLette, vota, type FormState } from "./azioni";
@@ -15,7 +15,22 @@ const SIGN_UP = "/os/iscriviti";
 
 export const Icon = ({ sign }: { sign: Sign | "dots" }) => <svg className={s.icon} viewBox="0 0 109 109" aria-hidden="true"><path d={sign === "dots" ? DOTS : signPath(sign)} /></svg>;
 
-export const TopicIcon = ({ topic }: { topic: Topic }) => <svg className={s.tile} style={{ background: TOPIC_COLORS[topic] }} viewBox="0 0 109 109" aria-hidden="true"><path d={topicIconPath(topic)} /></svg>;
+/** The topics of the forum, read once by the layout. */
+const Topics = createContext<readonly TopicEntry[]>([]);
+export const TopicsProvider = ({ topics, children }: { topics: readonly TopicEntry[]; children: ReactNode }) => <Topics value={topics}>{children}</Topics>;
+
+export const Tile = ({ icon, color }: { icon: string; color: string }) => <svg className={s.tile} style={{ background: color }} viewBox="0 0 109 109" aria-hidden="true"><path d={topicIconPath(icon)} /></svg>;
+
+export function TopicName({ topic }: { topic: Topic }) {
+  const entry = useContext(Topics).find(({ id }) => id === topic);
+  if (!entry) return null;
+  return <Link className={s.topic} href={`/os?argomento=${entry.id}`} prefetch={false}><Tile icon={entry.icona} color={entry.colore} />{entry.nome}</Link>;
+}
+
+export function TopicChoice({ state, defaultValue }: { state: FormState; defaultValue?: string }) {
+  const options = Object.fromEntries(useContext(Topics).map(({ id, nome }) => [id, nome]));
+  return <Choice name="argomento" label="Argomento" options={options} first="Scegli" defaultValue={defaultValue} state={state} />;
+}
 
 export function NavLink({ href, label, children }: { href: string; label: string; children: ReactNode }) {
   const pathname = usePathname();
@@ -28,6 +43,7 @@ export const NotOn = ({ page, children }: { page: string; children: ReactNode })
 
 /** Places on the left: ways to read the discussions, then the topics. */
 export function Places({ member, waiting }: { member: boolean; waiting: number | null }) {
+  const topics = useContext(Topics);
   const pathname = usePathname();
   const query = useSearchParams();
   const list = pathname === "/os" || pathname === "/";
@@ -49,7 +65,7 @@ export function Places({ member, waiting }: { member: boolean; waiting: number |
       </ul>
       <h2>Argomenti</h2>
       <ul>
-        {Object.entries(TOPICS).map(([id, name]) => place(`/os?argomento=${id}`, <TopicIcon topic={id as Topic} />, name, list && topic === id))}
+        {topics.map(({ id, nome, icona, colore }) => place(`/os?argomento=${id}`, <Tile icon={icona} color={colore} />, nome, list && topic === id))}
       </ul>
     </>
   );

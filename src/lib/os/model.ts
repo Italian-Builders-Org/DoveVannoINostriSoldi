@@ -1,17 +1,8 @@
 /** Shapes and choices shared by the server and the browser. No secrets here. */
 
-export const TOPICS = {
-  servizi: "Uffici e servizi",
-  salute: "Salute",
-  trasporti: "Trasporti",
-  soldi: "Soldi pubblici",
-  scuola: "Scuola",
-  ai: "Intelligenza artificiale",
-  sito: "Sito e dati",
-} as const;
-export type Topic = keyof typeof TOPICS;
-export const TOPIC_IDS = Object.keys(TOPICS) as [Topic, ...Topic[]];
-export const isTopic = (value: unknown): value is Topic => typeof value === "string" && Object.hasOwn(TOPICS, value);
+/** Topics live in the database: whoever runs the forum adds them from the administration page. */
+export type Topic = string;
+export type TopicEntry = Readonly<{ id: Topic; nome: string; icona: string; colore: string; diBase: boolean }>;
 
 export const SORTS = { evidenza: "In evidenza", nuove: "Nuove", votate: "Popolari" } as const;
 export type Sort = keyof typeof SORTS;

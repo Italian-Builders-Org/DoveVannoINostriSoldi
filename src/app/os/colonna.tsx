@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { discussionPath, plural, timeAgo, type Discussion } from "@/lib/os/model";
 import { visitorList } from "@/lib/os/public";
-import { Figure, TopicName } from "./pezzi";
+import { TopicName } from "./interazioni";
+import { Figure } from "./pezzi";
 import s from "./os.module.css";
 
 const SHOWN = 5;

@@ -104,6 +104,30 @@
   ],
   "artifacts": [
     {
+      "id": "siope-chunk-index",
+      "mcp": { "dataset": "siope_regioni", "only": true },
+      "owner": "Indice degli archivi SIOPE per ente e anno",
+      "files": [
+        "src/data/generated/siope-chunk-index.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": "node scripts/ci/siope-chunk-index.mjs",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [],
+      "nodeTests": [
+        "tests/siope-chunk-index.test.mjs"
+      ],
+      "generator": {
+        "command": "node scripts/ci/siope-chunk-index.mjs --write",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": null,
+      "trustModel": "Deriva soltanto dalle righe pubbliche del corpus e dichiara la ricevuta del dataset da cui nasce. Se la ricevuta cambia il lettore lo ignora e legge tutto l'archivio."
+    },
+    {
       "id": "medical-device-spending-index",
       "mcp": { "dataset": "salute_dispositivi_medici", "only": true },
       "owner": "Ricerca e aggregazioni della spesa per dispositivi medici dal corpus integrato",

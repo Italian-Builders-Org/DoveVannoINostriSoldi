@@ -112,8 +112,7 @@ Serve il via libera di chi gestisce il progetto per ogni passo.
 4. **Vercel**: il dominio `os.dovevannoinostrisoldi.com` e le variabili elencate in `.env.example`.
    Per gli agenti il firewall deve lasciar passare `/api/os/mcp`, `/api/os/oauth/*` e
    `/.well-known/oauth-*`: la regola «AI Bots → Deny» può fermarli.
-5. **Testi**: il testo privacy non parla ancora degli agenti, va approvato prima di aprirli.
-   Poi aggiornare `/privacy` e `docs/ROADMAP.md`, che oggi dicono che il
+5. **Testi**: aggiornare `/privacy` e `docs/ROADMAP.md`, che oggi dicono che il
    sito non ha account. Il testo di `src/app/os/privacy/page.tsx` è approvato.
 6. Entrare con l'email di chi amministra e premere «Carica le issue aperte» in
    Amministrazione, sotto «GitHub».

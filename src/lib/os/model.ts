@@ -47,7 +47,7 @@ export type ReportReason = keyof typeof REPORT_REASONS;
 
 export const PAGE_SIZE = 25;
 /** Date of the privacy text shown next to the sign-up form. */
-export const PRIVACY_NOTICE = "2026-12-26";
+export const PRIVACY_NOTICE = "2026-12-27";
 
 export type Target = "discussione" | "commento";
 export type Author = Readonly<{ nome: string; avatar: readonly number[] | null; github: string | null }>;

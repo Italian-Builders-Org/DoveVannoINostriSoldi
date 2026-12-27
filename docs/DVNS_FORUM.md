@@ -169,13 +169,16 @@ Serve il via libera di chi gestisce il progetto per ogni passo.
 1. **Supabase**: fatto il 27 dicembre 2026. Le quattro migrazioni, le due pulizie in `cron.job` e
    il ruolo `dvns_os_web` sono attivi. Per cambiare la password del ruolo si manda al database
    il verificatore SCRAM già calcolato, mai la password: resterebbe in chiaro nei log.
-2. **Vercel**: le quattro variabili `DVNS_OS_*` di `.env.example` sono in Production. Il dominio
+2. **Vercel**: `DVNS_OS_DATABASE_URL`, `DVNS_OS_FROM_EMAIL`, `DVNS_OS_SECRET` e
+   `DVNS_OS_GITHUB_WEBHOOK_SECRET` sono in Production. Il dominio
    `forum.dovevannoinostrisoldi.com` è collegato, con il record CNAME su Namecheap. Le regole
    del firewall `dvns-os-cap` (600 richieste al minuto per IP: gli assistenti di molte persone
    arrivano dagli stessi server) e `dvns-os-bypass` valgono solo per questo host.
    Aggiungere un dominio può cambiare `VERCEL_PROJECT_PRODUCTION_URL` dal deployment dopo:
    il 27 dicembre ha fermato il server MCP dei dati. Dopo ogni dominio nuovo controllare `/api/mcp`.
-3. **Resend**: un dominio verificato per il mittente e una chiave che possa solo inviare.
+3. **Resend**: il dominio del mittente è verificato e una chiave che può solo inviare funziona.
+   Va in Production come `DVNS_OS_RESEND_API_KEY`. `RESEND_API_KEY`, già presente su Vercel, è un'altra chiave.
+   Il piano gratuito si ferma a 100 email al giorno: oltre, i codici per entrare non arrivano.
 4. **GitHub App** già usata per le segnalazioni (`REPORT_GITHUB_*`): webhook attivo su
    `https://forum.dovevannoinostrisoldi.com/api/forum/github` con un segreto e formato
    `application/json`, eventi *Issues* e *Issue comment*, permesso *Issues: read and write*.

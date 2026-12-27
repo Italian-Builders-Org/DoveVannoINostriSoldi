@@ -6,7 +6,7 @@ import { SUPPORT_EMAIL } from "@/lib/site";
 type Mail = Readonly<{ to: string; subject: string; paragraphs: readonly string[]; key: string; replyTo?: string | null }>;
 
 const configuration = () => {
-  const apiKey = (process.env.RESEND_API_KEY ?? "").trim();
+  const apiKey = (process.env.DVNS_OS_RESEND_API_KEY ?? "").trim();
   const from = (process.env.DVNS_OS_FROM_EMAIL ?? "").trim().toLowerCase();
   return apiKey.length >= 10 && /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/u.test(from) ? { apiKey, from } : null;
 };

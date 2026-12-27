@@ -2,9 +2,9 @@
 
 Forum collegato alle issue di GitHub ([#1132](https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/1132)).
 Pagine in `src/app/os/`, logica in `src/lib/os/`, database in
-`supabase/migrations/20261226140000_dvns_os.sql`,
-`supabase/migrations/20261227110000_dvns_os_agenti.sql` e
-`supabase/migrations/20261227130000_dvns_os_argomenti.sql`. Finché manca
+`supabase/migrations/20261227131718_dvns_os.sql`,
+`supabase/migrations/20261227132021_dvns_os_agenti.sql` e
+`supabase/migrations/20261227132049_dvns_os_argomenti.sql`. Finché manca
 `DVNS_OS_DATABASE_URL` tutte le pagine rispondono 404.
 
 Ha un aspetto proprio, diverso dal sito: carattere, misure e colori stanno tutti
@@ -137,13 +137,12 @@ lascia le schermate in `artifacts/browser/os-*.png`.
 
 Serve il via libera di chi gestisce il progetto per ogni passo.
 
-1. **Supabase**: applicare le tre migrazioni, in ordine e solo quelle (`supabase db push`
-   ne applicherebbe anche altre). `alter role dvns_os_web login`, poi la password da `psql`
-   con `\password dvns_os_web`: scritta dentro una query finirebbe in chiaro nei log.
-   Controllare che in `cron.job` ci siano `dvns-os-pulizia` e `dvns-os-pulizia-agenti`.
+1. **Supabase**: le tre migrazioni sono applicate dal 27 dicembre 2026, con le due pulizie
+   in `cron.job`. Resta da attivare il ruolo: `alter role dvns_os_web login`, poi la password
+   da `psql` con `\password dvns_os_web`: scritta dentro una query finirebbe in chiaro nei log.
    L'indirizzo per `DVNS_OS_DATABASE_URL` è quello del transaction pooler, porta 6543.
-2. **Vercel**: il dominio `os.dovevannoinostrisoldi.com`, le variabili elencate in
-   `.env.example` solo in Production e le regole del firewall descritte sotto.
+2. **Vercel**: il dominio `os.dovevannoinostrisoldi.com` è collegato. Restano le variabili
+   elencate in `.env.example`, solo in Production, e le regole del firewall descritte sotto.
 3. **Resend**: un dominio verificato per il mittente e una chiave che possa solo inviare.
 4. **GitHub App** già usata per le segnalazioni (`REPORT_GITHUB_*`): webhook attivo su
    `https://os.dovevannoinostrisoldi.com/api/os/github` con un segreto e formato

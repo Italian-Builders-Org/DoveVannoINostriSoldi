@@ -1,5 +1,5 @@
 -- DVNS OS: gli argomenti stanno in una tabella, e chi amministra ne può creare altri dal sito (issue #1132).
--- Richiede 20261227110000_dvns_os_agenti.sql. Icone e colori sono quelli di src/lib/os/icons.ts.
+-- Richiede 20261227132021_dvns_os_agenti.sql. Icone e colori sono quelli di src/lib/os/icons.ts.
 create table dvns_os.argomenti (
   id text primary key check (id ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and char_length(id) <= 40),
   nome text not null check (char_length(nome) between 2 and 30),

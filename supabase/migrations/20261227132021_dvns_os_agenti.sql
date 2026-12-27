@@ -1,6 +1,6 @@
 -- DVNS OS: ogni iscritto può collegare il proprio agente (MCP con OAuth 2.1, issue #1132).
 -- L'agente legge quello che legge la persona e prepara bozze. Non pubblica, non vota e non decide:
--- la funzione `agente` contiene l'elenco chiuso di ciò che può fare. Richiede 20261226140000_dvns_os.sql.
+-- la funzione `agente` contiene l'elenco chiuso di ciò che può fare. Richiede 20261227131718_dvns_os.sql.
 
 -- Un collegamento per riga. Codici e chiavi sono impronte: una copia della tabella non apre niente.
 create table dvns_os.agenti (

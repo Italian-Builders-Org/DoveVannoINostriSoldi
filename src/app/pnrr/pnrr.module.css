@@ -6,7 +6,7 @@
 .scope { margin: 0; font-size: var(--text-md); color: var(--color-neutral-700); }
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; font-size: var(--text-md); }
 .field { display: grid; gap: .4rem; min-width: 0; font-size: var(--text-md); font-weight: 600; }
-.field input, .field select { width: 100%; min-width: 0; min-height: 2.8rem; border: 1px solid var(--color-neutral-300); border-radius: 0; padding: .65rem .75rem; background: var(--color-bg); color: var(--color-text); font: inherit; font-weight: 400; }
+.field input, .field select { width: 100%; min-width: 0; min-height: 2.8rem; border: 1px solid var(--color-neutral-400); border-radius: 0; padding: .65rem .75rem; background: var(--color-bg); color: var(--color-text); font: inherit; font-weight: 400; }
 .detail summary { cursor: pointer; padding: .65rem 0; font-weight: 600; line-height: 1.5; }
 .detail p { color: var(--color-neutral-700); font-size: var(--text-md); line-height: 1.6; }
 .error { border: 1px solid var(--color-neutral-300); padding: 1rem; line-height: 1.6; }

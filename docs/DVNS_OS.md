@@ -2,7 +2,8 @@
 
 Forum collegato alle issue di GitHub ([#1132](https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/1132)).
 Pagine in `src/app/os/`, logica in `src/lib/os/`, database in
-`supabase/migrations/20261226140000_dvns_os.sql`. Finché manca
+`supabase/migrations/20261226140000_dvns_os.sql` e
+`supabase/migrations/20261227110000_dvns_os_agenti.sql`. Finché manca
 `DVNS_OS_DATABASE_URL` tutte le pagine rispondono 404.
 
 Ha un aspetto proprio, diverso dal sito: carattere, misure e colori stanno tutti
@@ -36,6 +37,28 @@ in «Come funziona», le regole in «Regole».
 - Ogni testo che mandiamo finisce con un contrassegno firmato, invisibile: serve
   a riconoscerlo quando GitHub ce lo rimanda e a non pubblicarlo due volte.
 
+## Il tuo agente
+
+Un iscritto collega un agente (Claude, Claude Code, ChatGPT, Cursor) aggiungendo
+`https://os.dovevannoinostrisoldi.com/api/os/mcp` come connettore MCP. Si apre
+`/os/collega`: la persona entra con il codice, vede da dove arriva la richiesta e
+decide. Da `/os/agente` rilegge le bozze e scollega.
+
+- L'agente legge ciò che legge la persona (discussioni, commenti, notifiche, bozze)
+  e prepara bozze di discussioni, commenti e richieste di issue. Pubblica solo la
+  persona, dal sito, con i limiti e le approvazioni di sempre. Così un testo ostile
+  letto nel forum non può far uscire niente a nome di qualcuno.
+- Non vota, non segnala, non amministra, nemmeno se è di chi amministra. L'elenco
+  chiuso è la funzione `dvns_os.agente`; gli strumenti sono in `src/lib/os/agent-server.ts`.
+- L'accesso è OAuth 2.1 con PKCE (`src/lib/os/agent-oauth.ts`). La registrazione non
+  scrive niente: l'id del programma è la registrazione stessa, firmata con
+  `DVNS_OS_SECRET`. Cambiarlo obbliga a ricollegare gli agenti.
+- Un codice può tornare solo agli indirizzi di `destination()`: Claude, ChatGPT,
+  Cursor e i programmi sullo stesso computer. Per un altro servizio si aggiunge lì.
+- La chiave dura un'ora e si rinnova da sola; dopo 60 giorni senza uso il
+  collegamento sparisce. Una chiave di rinnovo già sostituita che ricompare lo chiude.
+- Il server MCP pubblico dei dati (`/api/mcp`) resta separato e senza account.
+
 ## Dati e permessi
 
 - Il ruolo `dvns_os_web` non legge le tabelle: esegue solo le funzioni dello
@@ -56,6 +79,8 @@ in «Come funziona», le regole in «Regole».
 | Commenti | 20 all'ora a persona |
 | Immagini | 20 al giorno a persona |
 | Segnalazioni | 20 al giorno a persona |
+| Agenti | 10 collegati a persona, 60 richieste al minuto per collegamento e istanza |
+| Bozze | 20 in attesa a persona, si cancellano dopo 30 giorni |
 | Feedback | 30 all'ora in tutto, 5 a persona |
 
 Elenchi e discussioni dei visitatori stanno in cache per 60 secondi e si
@@ -67,6 +92,7 @@ ordine e argomento. La ricerca non è in cache: il testo è limitato a 80 caratt
 ```bash
 npm run build
 DVNS_OS_TEST_ADMIN_URL=postgresql://postgres:pw@127.0.0.1:5432/postgres npm run test:browser:os
+DVNS_OS_TEST_ADMIN_URL=postgresql://postgres:pw@127.0.0.1:5432/postgres npm run test:browser:os-agente
 node --experimental-strip-types --import ./scripts/ci/node-test-setup.mjs --test tests/dvns-os.test.mjs
 ```
 
@@ -77,14 +103,17 @@ lascia le schermate in `artifacts/browser/os-*.png`.
 
 Serve il via libera di chi gestisce il progetto per ogni passo.
 
-1. **Supabase**: applicare la migrazione al progetto del sito, poi dare una
+1. **Supabase**: applicare le due migrazioni, in ordine, al progetto del sito, poi dare una
    password al ruolo: `alter role dvns_os_web login password '…'`.
 2. **GitHub App** già usata per le segnalazioni (`REPORT_GITHUB_*`): webhook attivo su
    `https://os.dovevannoinostrisoldi.com/api/os/github` con un segreto, eventi
    *Issues* e *Issue comment*, permesso *Issues: read and write*.
 3. **Resend**: un dominio verificato per il mittente e una chiave che possa solo inviare.
 4. **Vercel**: il dominio `os.dovevannoinostrisoldi.com` e le variabili elencate in `.env.example`.
-5. **Testi**: aggiornare `/privacy` e `docs/ROADMAP.md`, che oggi dicono che il
+   Per gli agenti il firewall deve lasciar passare `/api/os/mcp`, `/api/os/oauth/*` e
+   `/.well-known/oauth-*`: la regola «AI Bots → Deny» può fermarli.
+5. **Testi**: il testo privacy non parla ancora degli agenti, va approvato prima di aprirli.
+   Poi aggiornare `/privacy` e `docs/ROADMAP.md`, che oggi dicono che il
    sito non ha account. Il testo di `src/app/os/privacy/page.tsx` è approvato.
 6. Entrare con l'email di chi amministra e premere «Carica le issue aperte» in
    Amministrazione, sotto «GitHub».

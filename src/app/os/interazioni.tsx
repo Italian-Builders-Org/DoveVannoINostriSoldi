@@ -162,12 +162,12 @@ export function Area({ defaultValue, rows, ...rest }: FieldProps & { defaultValu
   const { id, props } = useField(rest);
   return <div><Label id={id} label={rest.label} hint={rest.hint} /><textarea {...props} maxLength={rest.max} rows={rows ?? 5} defaultValue={defaultValue} /></div>;
 }
-export function Choice({ options, first, ...rest }: FieldProps & { options: Readonly<Record<string, string>>; first: string }) {
+export function Choice({ options, first, defaultValue = "", ...rest }: FieldProps & { options: Readonly<Record<string, string>>; first: string; defaultValue?: string }) {
   const { id, props } = useField(rest);
   return (
     <div>
       <Label id={id} label={rest.label} hint={rest.hint} />
-      <select {...props} defaultValue=""><option value="">{first}</option>{Object.entries(options).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+      <select {...props} defaultValue={defaultValue}><option value="">{first}</option>{Object.entries(options).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
     </div>
   );
 }

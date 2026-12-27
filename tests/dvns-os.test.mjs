@@ -106,3 +106,30 @@ test("only the forum role on the site's database is accepted, and local shortcut
     process.env = saved;
   }
 });
+
+const { backTo, destination, readAuthorization, readClient, registerClient } = await import("../src/lib/os/agent-oauth.ts");
+const ORIGIN = "https://os.example";
+const CLAUDE = "https://claude.ai/api/mcp/auth_callback";
+
+test("the key of an agent can only go to known services or to a program on the same computer", () => {
+  for (const good of [CLAUDE, "http://localhost:3118/callback", "http://127.0.0.1/callback", "https://chatgpt.com/connector_platform_oauth_redirect", "cursor://anysphere.cursor-mcp/oauth/callback"]) assert.ok(destination(good), good);
+  for (const bad of ["https://claude.ai.evil.example/api/mcp/auth_callback", "https://claude.ai/altro", "https://claude.ai@evil.example/api/mcp/auth_callback", "http://claude.ai/api/mcp/auth_callback",
+    "http://localhost.evil.example/", "javascript:alert(1)", "https://claude.ai:8443/api/mcp/auth_callback", "nessuno"]) assert.equal(destination(bad), null, bad);
+  assert.equal(registerClient(SECRET, { client_name: "Claude", redirect_uris: ["https://evil.example/"] }), null);
+  assert.equal(registerClient(SECRET, { redirect_uris: "x" }), null);
+});
+
+test("an agent cannot rewrite its registration, borrow another address or drop the proof of who asked", () => {
+  const { id } = registerClient(SECRET, { client_name: "Claude\u202e <b>\n", redirect_uris: [CLAUDE, "http://localhost/callback"] });
+  assert.equal(readClient(SECRET, id).name, "Claude b");
+  const forged = `${Buffer.from(JSON.stringify(["Claude", ["https://evil.example/"]])).toString("base64url")}.${id.split(".")[1]}`;
+  assert.equal(readClient(SECRET, forged), null);
+  const ask = { response_type: "code", client_id: id, redirect_uri: "http://localhost:51234/callback", code_challenge: "a".repeat(43), code_challenge_method: "S256", state: "x&y", resource: `${ORIGIN}/api/os/mcp` };
+  const read = (change = {}) => readAuthorization(SECRET, ORIGIN, new URLSearchParams({ ...ask, ...change }));
+  assert.equal(backTo(read(), ORIGIN, { code: "c" }), "http://localhost:51234/callback?code=c&state=x%26y&iss=https%3A%2F%2Fos.example");
+  for (const change of [{ client_id: forged }, { redirect_uri: "http://localhost:51234/altro" }, { redirect_uri: "https://claude.com/api/mcp/auth_callback" }, { code_challenge: "" },
+    { code_challenge_method: "plain" }, { response_type: "token" }, { resource: "https://altro.example/mcp" }]) assert.equal(read(change), null, JSON.stringify(change));
+  const twice = new URLSearchParams(ask);
+  twice.append("redirect_uri", CLAUDE);
+  assert.equal(readAuthorization(SECRET, ORIGIN, twice), null);
+});

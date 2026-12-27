@@ -34,7 +34,9 @@ export async function createDatabase() {
   url.pathname = `/${name}`;
   const db = postgres(url.href, quiet);
   const password = randomBytes(12).toString("hex");
-  await db.unsafe(readFileSync(new URL("../../supabase/migrations/20261226140000_dvns_os.sql", import.meta.url), "utf8"));
+  for (const migration of ["20261226140000_dvns_os.sql", "20261227110000_dvns_os_agenti.sql"]) {
+    await db.unsafe(readFileSync(new URL(`../../supabase/migrations/${migration}`, import.meta.url), "utf8"));
+  }
   await db.unsafe(`alter role dvns_os_web login password '${password}'`);
   const webUrl = new URL(url);
   webUrl.username = "dvns_os_web";

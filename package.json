@@ -61,6 +61,7 @@
     "test:browser:report": "node scripts/browser/report.mjs",
     "test:browser:monthly-report": "node scripts/browser/monthly-report.mjs",
     "test:browser:os": "node scripts/browser/os.mjs",
+    "test:browser:os-agente": "node scripts/browser/os-agente.mjs",
     "test:csp:report-only": "node scripts/browser/csp-report-only.mjs",
     "test:browser:e2e": "node scripts/browser/core.mjs",
     "test:browser:integrated": "node --experimental-strip-types scripts/browser/editorial.mjs",
@@ -115,6 +116,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "^2.4.0",
     "@types/node": "^24.19.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

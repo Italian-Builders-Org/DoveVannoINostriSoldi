@@ -111,7 +111,9 @@ export async function conferma(_state: FormState, form: FormData): Promise<FormS
   } catch (error) {
     return failed("conferma", error);
   }
-  redirect("/os");
+  // Back to the agent waiting to be connected. Only that page: any other address could be someone else's.
+  const next = String(form.get("poi") ?? "");
+  redirect(/^\/os\/collega\?[\w%.~*+&=-]+$/u.test(next) ? next : "/os");
 }
 
 export async function esci(): Promise<void> {

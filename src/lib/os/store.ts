@@ -1,6 +1,6 @@
 import "server-only";
 import postgres from "postgres";
-import type { Comment, Desk, Discussion, Notice, Profile, Sort, Target, Topic, Viewer } from "@/lib/os/model";
+import type { Agent, Comment, Desk, Discussion, Draft, Notice, Profile, Sort, Target, Topic, Viewer } from "@/lib/os/model";
 
 /** This role can only run the functions of the `dvns_os` schema: it cannot read its tables. */
 const WEB_ROLE = "dvns_os_web";
@@ -45,6 +45,9 @@ const REFUSALS: Record<string, string> = {
   admin_resta: "L'account di chi gestisce DVNS OS non si può cancellare da qui.",
   issue_gia_chiesta: "Per questa discussione la issue è già stata chiesta.",
   issue_decisa_da_poco: "Questa richiesta è stata rifiutata da poco. Riprova tra una settimana.",
+  issue_non_possibile: "Una issue si può chiedere solo per una discussione pubblica nata qui.",
+  limite_agenti: "Hai già dieci agenti collegati. Scollegane uno e riprova.",
+  limite_bozze: "Ci sono già venti bozze da rileggere. Prima pubblicane o eliminane qualcuna.",
   limite_issue: "Hai già tre richieste in attesa. Aspetta una risposta.",
 };
 
@@ -163,7 +166,47 @@ export const store = {
   jobDone: (job: GitHubJob, id: number) => call<unknown>("gh_fatto", text(job.tipo), int(job.id), big(id)),
   jobFailed: (job: GitHubJob, why: string) => call<unknown>("gh_errore", text(job.tipo), int(job.id), text(why)),
   retryJobs: (session: Session) => call<unknown>("gh_riprova", text(session)),
+
+  agents: (session: Session) => call<Agent[]>("agenti_di", text(session)),
+  disconnectAgent: (session: Session, id: string) => call<unknown>("scollega_agente", text(session), uuid(id)),
+  /** Codes and keys arrive here as fingerprints, like sessions. */
+  authorizeAgent: (session: Session, entry: Readonly<{ name: string; client: string; code: string; challenge: string; redirect: string }>) =>
+    call<unknown>("autorizza_agente", text(session), text(entry.name), text(entry.client), text(entry.code), text(entry.challenge), text(entry.redirect)),
+  exchangeCode: (entry: Readonly<{ code: string; client: string; redirect: string; challenge: string; key: string; refresh: string }>) =>
+    call<boolean>("scambia_codice", text(entry.code), text(entry.client), text(entry.redirect), text(entry.challenge), text(entry.key), text(entry.refresh)),
+  refreshAgent: (entry: Readonly<{ refresh: string; client: string; key: string; next: string }>) =>
+    call<boolean>("rinnova_agente", text(entry.refresh), text(entry.client), text(entry.key), text(entry.next)),
+  /** When the key expires, in seconds, or null if it opens nothing. */
+  agentKey: async (key: string) => {
+    const expires = await call<string | null>("chiave_valida", text(key));
+    return expires === null ? null : Number(expires);
+  },
+  drafts: (session: Session) => call<Draft[]>("bozze_di", text(session)),
+  discardDraft: (session: Session, id: number) => call<unknown>("scarta_bozza", text(session), int(id)),
+  publishDraft: (session: Session, id: number, entry: Readonly<{ titolo?: string; argomento?: Topic; testo: string }>) =>
+    call<{ discussione: number; commento: number | null; avvisa: boolean }>("pubblica_bozza", text(session), int(id),
+      text(entry.titolo ?? null), text(entry.argomento ?? null), text(entry.testo)),
 } as const;
+
+type NewDraft =
+  | Readonly<{ tipo: "discussione"; titolo: string; argomento: Topic; testo: string }>
+  | Readonly<{ tipo: "commento"; discussione: number; commento: number | null; testo: string }>
+  | Readonly<{ tipo: "issue"; discussione: number; testo: string }>;
+
+/** Everything an agent can do. The database holds the same closed list, in `dvns_os.agente`. */
+export function agentStore(key: string) {
+  const ask = <T,>(what: string, input: Readonly<Record<string, unknown>> = {}) =>
+    call<T>("agente", text(key), text(what), [JSON.stringify(input), "text::jsonb"]);
+  return {
+    list: (filter: Readonly<{ ordine: Sort; argomento?: Topic; cerca?: string; quali: "tutte" | "mie" | "salvate"; limite: number; salta: number }>) =>
+      ask<Discussion[]>("elenco", filter),
+    discussion: (id: number) => ask<(Discussion & { elenco: Comment[] }) | null>("discussione", { id }),
+    notices: () => ask<Notice[]>("notifiche"),
+    drafts: () => ask<Draft[]>("bozze"),
+    prepare: (draft: NewDraft) => ask<number>("prepara", draft),
+    discard: (id: number) => ask<unknown>("scarta", { id }),
+  } as const;
+}
 
 export type GitHubJob = Readonly<{
   tipo: "apri" | "commenta" | "chiudi" | "togli";

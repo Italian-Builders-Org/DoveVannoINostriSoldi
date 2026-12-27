@@ -12,12 +12,13 @@ import s from "./os.module.css";
 
 const Trap = () => <div className={s.trap} aria-hidden="true"><label>Lascia vuoto questo campo<input name="sito" tabIndex={-1} autoComplete="off" /></label></div>;
 
-function CodeStep({ request, email, back }: { request: string; email: string; back: () => void }) {
+function CodeStep({ request, email, back, next }: { request: string; email: string; back: () => void; next?: string }) {
   const { state, pending, form } = useOsForm(conferma);
   return (
     <form {...form} className={s.form}>
       <p role="status">Abbiamo mandato un codice a <strong>{email}</strong>.</p>
       <input type="hidden" name="richiesta" value={request} />
+      {next && <input type="hidden" name="poi" value={next} />}
       <div><Field name="codice" label="Codice" hint="Vale 15 minuti. Guarda anche nella posta indesiderata." inputMode="numeric" autoComplete="one-time-code" max={12} state={state} /></div>
       <ErrorText state={state} />
       <div className={s.buttons}>
@@ -29,9 +30,9 @@ function CodeStep({ request, email, back }: { request: string; email: string; ba
 }
 
 /** Email first, then the code. Going back starts again from the form. */
-function WithCode({ children }: { children: (done: (state: FormState) => void) => ReactNode }) {
+function WithCode({ children, next }: { children: (done: (state: FormState) => void) => ReactNode; next?: string }) {
   const [step, setStep] = useState<{ request: string; email: string } | null>(null);
-  if (step) return <CodeStep {...step} back={() => setStep(null)} />;
+  if (step) return <CodeStep {...step} next={next} back={() => setStep(null)} />;
   return children((state) => { if (state.request && state.email) setStep({ request: state.request, email: state.email }); });
 }
 
@@ -61,8 +62,9 @@ function SignUpFields({ openedAt, done }: { openedAt: number; done: (state: Form
   );
 }
 
-export function SignInForm() {
-  return <WithCode>{(done) => <SignInFields done={done} />}</WithCode>;
+/** `next`: the page that asked to sign in, when it is not the list. */
+export function SignInForm({ next }: { next?: string }) {
+  return <WithCode next={next}>{(done) => <SignInFields done={done} />}</WithCode>;
 }
 function SignInFields({ done }: { done: (state: FormState) => void }) {
   const { state, pending, form } = useOsForm(async (previous, data) => {

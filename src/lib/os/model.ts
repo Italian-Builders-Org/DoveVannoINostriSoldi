@@ -137,6 +137,23 @@ export type Desk = Readonly<{
   errori: readonly string[];
 }>;
 
+/** A program a member connected to their account (`agent-server.ts`). */
+export type Agent = Readonly<{ id: string; nome: string; creato: string; usato: string }>;
+/** Written by an agent, published only by the member. */
+export type Draft = Readonly<{
+  id: number;
+  tipo: "discussione" | "commento" | "issue";
+  agente: string;
+  creata: string;
+  titolo: string | null;
+  argomento: Topic | null;
+  testo: string;
+  discussione: number | null;
+  commento: number | null;
+  titoloDiscussione: string | null;
+  rispondeA: string | null;
+}>;
+
 export type CommentNode = Comment & Readonly<{ risposte: readonly CommentNode[] }>;
 
 /** Orders replies under their parent and drops removed comments nobody answered. */

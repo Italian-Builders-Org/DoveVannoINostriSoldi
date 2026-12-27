@@ -19,6 +19,26 @@ pulsanti e avvisi.
 Meno testo possibile: le azioni rare stanno sotto i tre puntini, le spiegazioni
 in «Come funziona», le regole in «Regole».
 
+Le icone sono quadratini su una griglia di 11 per 11, tutte in `src/lib/os/icons.ts`.
+
+## Accesso e iscrizione
+
+`/os/entra` e `/os/iscriviti` hanno una schermata a parte (`src/app/os/accesso.tsx`), senza
+la barra, il menu e il piede del forum. Si entra con un codice via email, senza password.
+
+- L'iscrizione ha tre passi: modulo (con l'avatar), codice, attesa.
+  Finché nessuno la accetta, `/os/iscriviti` dice che la richiesta è stata inviata.
+- Dopo l'accesso si torna dove si era: `poi` nell'indirizzo, solo per le pagine elencate in
+  `src/lib/os/access.ts`. Qualsiasi altro indirizzo porta all'elenco.
+- Il numero della richiesta resta nell'indirizzo (`richiesta`): se il telefono ricarica la
+  pagina mentre si legge l'email, il passo del codice è ancora lì. Senza il codice non apre niente.
+- «Rimanda il codice» conta nei limiti come il primo.
+- A chi non ha un account la pagina risponde come agli altri: lo dice solo l'email.
+
+Nel sito il link «Forum» compare nella barra in alto, nel menu e nel piede quando
+`DVNS_OS_OPEN=1` (`forumUrl` in `src/lib/site.ts`). Si legge durante la build: dopo averlo
+cambiato serve un nuovo deployment.
+
 ## Come funziona
 
 - Chiunque legge. Ci si iscrive con un codice via email; una persona accetta la
@@ -87,7 +107,7 @@ decide. Da `/os/agente` rilegge le bozze e scollega.
 
 | Cosa | Limite |
 | --- | --- |
-| Codici | 4 all'ora per email, 300 all'ora in tutto, 5 tentativi per codice |
+| Codici | 8 in dieci minuti per IP e istanza, 4 all'ora per email, 300 all'ora in tutto, 5 tentativi per codice |
 | Discussioni | 5 al giorno a persona |
 | Richieste di issue | 3 in attesa a persona, una per discussione |
 | Commenti | 20 all'ora a persona |
@@ -133,6 +153,8 @@ Serve il via libera di chi gestisce il progetto per ogni passo.
    sito non ha account. Il testo di `src/app/os/privacy/page.tsx` è approvato.
 6. Entrare con l'email di chi amministra e premere «Carica le issue aperte» in
    Amministrazione, sotto «GitHub».
+7. Quando tutto risponde, `DVNS_OS_OPEN=1` in Production e un nuovo deployment: solo
+   allora il sito mostra il link al forum.
 
 ### Firewall
 

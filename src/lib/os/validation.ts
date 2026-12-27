@@ -21,11 +21,14 @@ const email = z.string({ error: EMAIL_MESSAGE }).max(320, EMAIL_MESSAGE)
 // One alphabet: a Cyrillic "о" would let someone sign up with a name that looks like another.
 const NAME_MESSAGE = "Il nome può avere da 2 a 30 lettere, numeri, spazi, punti e trattini.";
 
+const avatarChoice = z.string().max(40).transform((value) => value.split(",").map(Number)).refine(isAvatar, { message: "Scegli di nuovo l'avatar." });
+
 export const signUpSchema = z.object({
   nome: line(2, 30, NAME_MESSAGE).refine((value) => /^[\p{Script=Latin}\d][\p{Script=Latin}\d ._'-]*[\p{Script=Latin}\d.]$/u.test(value) && !/ {2}/u.test(value), { message: NAME_MESSAGE }),
   email,
   motivo: text(15, 500, "Scrivi due righe su perché vuoi partecipare (al massimo 500 caratteri)."),
   consenso: z.literal("si", { error: "Serve la tua conferma sulla privacy." }),
+  avatar: avatarChoice,
 });
 export const signInSchema = z.object({ email });
 export const codeSchema = z.object({
@@ -58,7 +61,7 @@ export const issueRequestSchema = z.object({
 
 export const profileSchema = z.object({
   bio: line(0, 160, "Le righe su di te possono avere al massimo 160 caratteri, senza andare a capo."),
-  avatar: z.string().max(40).transform((value) => value.split(",").map(Number)).refine(isAvatar, { message: "Scegli di nuovo l'avatar." }),
+  avatar: avatarChoice,
 });
 export const feedbackSchema = z.object({
   testo: text(10, 2_000, "Il messaggio deve avere da 10 a 2000 caratteri."),

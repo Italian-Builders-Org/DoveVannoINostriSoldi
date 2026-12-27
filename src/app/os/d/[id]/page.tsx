@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { accessPath } from "@/lib/os/access";
 import { commentTree, discussionPath, plural } from "@/lib/os/model";
 import { visitorDiscussion } from "@/lib/os/public";
 import { readAccess } from "@/lib/os/session";
@@ -50,7 +51,7 @@ export default async function DiscussionPage({ params, searchParams }: Props) {
           : <p className={s.box}>Per ora la vedono solo gli iscritti.</p>)}
         <DiscussionActions item={item} viewer={viewer} />
       </div>
-      {live && (member ? <CommentForm discussion={item.id} /> : !viewer && <div><Link className={s.button} href="/os/iscriviti">Iscriviti per commentare</Link></div>)}
+      {live && (member ? <CommentForm discussion={item.id} /> : !viewer && <div><Link className={s.button} href={accessPath("iscriviti", discussionPath(item.id))}>Iscriviti per commentare</Link></div>)}
       {tree.length > 0 && (
         <section className={s.stackTight} aria-labelledby="commenti">
           <div className={s.between}>

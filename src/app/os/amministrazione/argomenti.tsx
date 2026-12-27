@@ -4,7 +4,7 @@ import { useState } from "react";
 import { TOPIC_COLORS, TOPIC_ICONS } from "@/lib/os/icons";
 import type { TopicEntry } from "@/lib/os/model";
 import { creaArgomento, eliminaArgomento } from "../azioni";
-import { ErrorText, Field, Tile, TopicName, useOsForm } from "../interazioni";
+import { ErrorText, Field, Icon, Tile, TopicName, useOsForm } from "../interazioni";
 import s from "../os.module.css";
 
 const ICONS = Object.entries(TOPIC_ICONS);
@@ -52,7 +52,7 @@ export function TopicRow({ topic }: { topic: TopicEntry }) {
       <form {...form} className={s.between}>
         <input type="hidden" name="id" value={topic.id} />
         <TopicName topic={topic.id} />
-        <button className={s.plain} disabled={pending} aria-label={`Elimina ${topic.nome}`}>Elimina</button>
+        <button className={s.plain} disabled={pending} aria-label={`Elimina ${topic.nome}`}><Icon sign="trash" />Elimina</button>
       </form>
       <ErrorText state={state} />
     </li>

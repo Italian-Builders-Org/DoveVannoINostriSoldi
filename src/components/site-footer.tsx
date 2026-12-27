@@ -8,7 +8,7 @@ function LegalNotice() {
   return <>© 2026 DoveVannoINostriSoldi. Codice open source con <a href={`${REPO_URL}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer" aria-label="licenza AGPL-3.0 (nuova scheda)">licenza AGPL-3.0</a>, senza garanzia.</>;
 }
 
-export function SiteFooter({ variant = "full" }: { variant?: "full" | "compact" }) {
+export function SiteFooter({ variant = "full", forum = null }: { variant?: "full" | "compact"; forum?: string | null }) {
   if (variant === "compact") {
     return (
       <footer className="site-footer site-footer-compact">
@@ -17,6 +17,7 @@ export function SiteFooter({ variant = "full" }: { variant?: "full" | "compact" 
             <Link prefetch={false} href="/fonti">Fonti</Link>
             <Link prefetch={false} href="/metodologia">Metodo</Link>
             <Link prefetch={false} href="/supporto">Supporto</Link>
+            {forum && <a href={forum}>Forum</a>}
             <a href={NEWSLETTER_URL} target="_blank" rel="noopener noreferrer" aria-label="Newsletter (nuova scheda)">Newsletter</a>
             <a href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub (nuova scheda)">GitHub</a>
           </nav>
@@ -67,6 +68,7 @@ export function SiteFooter({ variant = "full" }: { variant?: "full" | "compact" 
               <strong>Il progetto</strong>
               <Link prefetch={false} href="/fonti">Fonti</Link>
               <Link prefetch={false} href="/metodologia">Metodo</Link>
+              {forum && <a href={forum}>Forum</a>}
             </div>
             <div>
               <strong>Strumenti</strong>

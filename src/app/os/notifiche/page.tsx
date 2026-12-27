@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { discussionPath, timeAgo, type Notice } from "@/lib/os/model";
+import { accessPath } from "@/lib/os/access";
 import { readAccess } from "@/lib/os/session";
 import { store } from "@/lib/os/store";
 import { MarkRead } from "../interazioni";
@@ -22,7 +23,7 @@ function sentence({ tipo, da, titolo, motivo }: Notice): string {
 
 export default async function NoticesPage() {
   const { session, viewer } = await readAccess();
-  if (!viewer) redirect("/os/entra");
+  if (!viewer) redirect(accessPath("entra", "/os/notifiche"));
   if (viewer.stato !== "attivo") redirect("/os");
   const notices = await store.notices(session);
   const now = new Date().getTime();

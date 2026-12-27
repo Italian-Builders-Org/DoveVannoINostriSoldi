@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { requestId, safePlace } from "@/lib/os/access";
 import { readAccess } from "@/lib/os/session";
+import { Access } from "../accesso";
 import { SignInForm } from "../moduli";
-import s from "../os.module.css";
 
 export const metadata: Metadata = { title: "Entra" };
 
-export default async function SignInPage() {
-  if ((await readAccess()).viewer) redirect("/os");
-  return (
-    <div className={s.page}>
-      <h1>Entra</h1>
-      <SignInForm />
-    </div>
-  );
+export default async function SignInPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { viewer } = await readAccess();
+  const { poi, richiesta } = await searchParams;
+  const next = safePlace(poi);
+  if (viewer) redirect(viewer.stato === "in_attesa" ? "/os/iscriviti" : next ?? "/os");
+  return <Access><SignInForm next={next} request={requestId(richiesta)} /></Access>;
 }

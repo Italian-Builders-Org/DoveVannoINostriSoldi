@@ -44,6 +44,7 @@ create table dvns_os.codici (
   nome text,
   motivo text,
   informativa text,
+  avatar smallint[],
   tentativi smallint not null default 0,
   creato timestamptz not null default now(),
   scade timestamptz not null default now() + interval '15 minutes'
@@ -350,7 +351,7 @@ $$;
 -- Accesso -------------------------------------------------------------------------------------------
 
 -- 'codice', 'sconosciuta' (nessun account: il sito lo scrive solo nell'email), 'nome_occupato', 'limite'.
-create function dvns_os.richiedi_codice(p_id uuid, p_impronta text, p_email text, p_nome text, p_motivo text, p_informativa text) returns text
+create function dvns_os.richiedi_codice(p_id uuid, p_impronta text, p_email text, p_nome text, p_motivo text, p_informativa text, p_avatar smallint[]) returns text
 language plpgsql security definer set search_path = '' set lock_timeout = '1500ms' as $$
 declare esiste boolean;
 begin
@@ -373,8 +374,8 @@ begin
     insert into dvns_os.codici (id, email) values (p_id, p_email);
     return 'sconosciuta';
   end if;
-  insert into dvns_os.codici (id, email, impronta, nome, motivo, informativa)
-    values (p_id, p_email, p_impronta, p_nome, p_motivo, p_informativa);
+  insert into dvns_os.codici (id, email, impronta, nome, motivo, informativa, avatar)
+    values (p_id, p_email, p_impronta, p_nome, p_motivo, p_informativa, p_avatar);
   return 'codice';
 end;
 $$;
@@ -399,8 +400,8 @@ begin
   if not found then
     if c.nome is null then return jsonb_build_object('esito', 'scaduto'); end if;
     begin
-      insert into dvns_os.iscritti (nome, email, motivo, informativa, stato, ruolo, deciso_il)
-        values (c.nome, c.email, c.motivo, c.informativa,
+      insert into dvns_os.iscritti (nome, email, motivo, informativa, avatar, stato, ruolo, deciso_il)
+        values (c.nome, c.email, c.motivo, c.informativa, coalesce(c.avatar, '{1,0,1,0,0,0}'),
           case when c.email = p_email_admin then 'attivo' else 'in_attesa' end,
           case when c.email = p_email_admin then 'admin' else 'iscritto' end,
           case when c.email = p_email_admin then now() end)

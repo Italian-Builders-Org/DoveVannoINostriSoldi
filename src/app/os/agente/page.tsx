@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { MCP_PATH } from "@/lib/os/agent-oauth";
 import { timeAgo } from "@/lib/os/model";
 import { osOrigin } from "@/lib/os/outside";
+import { accessPath } from "@/lib/os/access";
 import { readAccess } from "@/lib/os/session";
 import { store } from "@/lib/os/store";
 import s from "../os.module.css";
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "Il tuo agente" };
 
 export default async function AgentPage() {
   const { session, viewer } = await readAccess();
-  if (!viewer) redirect("/os/entra");
+  if (!viewer) redirect(accessPath("entra", "/os/agente"));
   if (viewer.stato !== "attivo") redirect("/os");
   const [agents, drafts] = await Promise.all([store.agents(session), store.drafts(session)]);
   const now = new Date().getTime();

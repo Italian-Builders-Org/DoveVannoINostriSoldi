@@ -97,6 +97,7 @@ async function call<T>(name: string, ...args: readonly (readonly [Value, string]
 }
 
 const text = (value: string | null) => [value, "text"] as const;
+const face = (value: readonly number[] | null) => [value && `{${value.join(",")}}`, "smallint[]"] as const;
 const int = (value: number | null) => [value, "integer"] as const;
 const bool = (value: boolean) => [value, "boolean"] as const;
 const uuid = (value: string) => [value, "uuid"] as const;
@@ -112,9 +113,9 @@ const picture = (value: NewPicture | null) => [
 type Session = string | null;
 
 export const store = {
-  requestCode: (id: string, hash: string, email: string, signUp: Readonly<{ nome: string; motivo: string; notice: string }> | null) =>
+  requestCode: (id: string, hash: string, email: string, signUp: Readonly<{ nome: string; motivo: string; avatar: readonly number[]; notice: string }> | null) =>
     call<"codice" | "sconosciuta" | "nome_occupato" | "limite">("richiedi_codice", uuid(id), text(hash), text(email),
-      text(signUp?.nome ?? null), text(signUp?.motivo ?? null), text(signUp?.notice ?? null)),
+      text(signUp?.nome ?? null), text(signUp?.motivo ?? null), text(signUp?.notice ?? null), face(signUp?.avatar ?? null)),
   confirmCode: (id: string, hash: string, session: string, adminEmail: string) =>
     call<{ esito: "entrato" | "codice_errato" | "scaduto" | "nome_occupato"; stato?: Viewer["stato"]; avvisa?: boolean }>(
       "conferma_codice", uuid(id), text(hash), text(session), text(adminEmail)),
@@ -122,7 +123,7 @@ export const store = {
   signOut: (session: string) => call<unknown>("esci", text(session)),
   deleteAccount: (session: Session) => call<unknown>("elimina_account", text(session)),
   updateProfile: (session: Session, bio: string, avatar: readonly number[]) =>
-    call<unknown>("aggiorna_profilo", text(session), text(bio), [`{${avatar.join(",")}}`, "smallint[]"]),
+    call<unknown>("aggiorna_profilo", text(session), text(bio), face(avatar)),
 
   list: (session: Session, filter: Readonly<{ sort: Sort; topic?: Topic | null; search?: string | null; author?: string | null; only?: "salvate" | "votate" | null; limit: number; offset?: number }>) =>
     call<Discussion[]>("elenco", text(session), text(filter.sort), text(filter.topic ?? null), text(filter.search ?? null),

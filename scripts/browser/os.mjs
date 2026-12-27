@@ -103,7 +103,7 @@ async function signUp(person, name, email, why) {
   await new Promise((resolve) => setTimeout(resolve, 3_100));
   await person.click("Manda la richiesta");
   await until("arriva il codice", () => lastCode(email));
-  await person.sees("Abbiamo mandato un codice");
+  await person.sees("Controlla la tua email");
 }
 const makePicture = (page) => page.evaluate(() => {
   const canvas = document.createElement("canvas");
@@ -163,6 +163,9 @@ try {
   await signUp(member, "Bruna", MEMBER, "Lavoro in un ospedale e vorrei capire i dati.");
   await member.fill("Codice", lastCode(MEMBER));
   await member.click("Conferma");
+  await member.at("/os/iscriviti");
+  await member.sees("Richiesta inviata");
+  await member.click("Leggi le discussioni", "link");
   await member.at("/os");
   await member.sees("La tua iscrizione è arrivata.");
   await member.go("/os/nuova");
@@ -170,7 +173,7 @@ try {
   // Asking for a taken name gives one answer, whoever the email belongs to: it must not tell who has an account.
   const signUps = postgres(site.webUrl, { max: 1, onnotice: () => {} });
   for (const email of [MEMBER, "nessuno@example.it"]) {
-    const [{ esito }] = await signUps`select dvns_os.richiedi_codice(gen_random_uuid(), 'x', ${email}, 'bruna', 'Prova', '2026-12-27') as esito`;
+    const [{ esito }] = await signUps`select dvns_os.richiedi_codice(gen_random_uuid(), 'x', ${email}, 'bruna', 'Prova', '2026-12-27', '{1,0,1,0,0,0}') as esito`;
     assert.equal(esito, "nome_occupato", `la risposta per ${email} non dice se ha un account`);
   }
   await signUps.end();
@@ -476,6 +479,104 @@ try {
   await visitor.go(path);
   await visitor.sees("Post recenti");
   assert.ok(!(await visitor.page.$eval("aside", (side) => side.innerText)).includes("mensa"), "la colonna non ripete la discussione aperta");
+
+  // Signing in and signing up, with everything that can go wrong ---------------------------------------
+  const shot = (person, name) => person.page.screenshot({ path: `artifacts/browser/os-${name}.png`, fullPage: true });
+  const code = (person) => person.page.$eval("input[name=codice]", (field) => field === document.activeElement);
+  const mail = async (address, count) => until(`arriva l'email numero ${count}`, () => mailsTo(address).length >= count);
+  const guest = await Person.open("Sara", DESKTOP);
+  await guest.go(path);
+  await guest.click("Entra", "link", "header");
+  await guest.at("/os/entra");
+  assert.equal(await guest.page.$eval("main", (main) => [...document.querySelectorAll("header, footer, nav")].filter((one) => one.getClientRects().length > 0 && !main.contains(one)).length), 0, "la schermata di accesso sta da sola");
+  await guest.fill("Email", "sara@example");
+  await guest.page.keyboard.press("Enter");
+  await guest.sees("Controlla l'email, sembra sbagliata.");
+  await guest.fill("Email", "sara@example.it");
+  await guest.page.keyboard.press("Enter");
+  await guest.sees("Controlla la tua email");
+  await until("chi non ha un account lo scopre solo dall'email", () => mailsTo("sara@example.it").at(-1)?.subject.startsWith("Non c'è ancora un account"));
+  await guest.click("Cambia email");
+  assert.equal(await guest.page.$eval("input[name=email]", (field) => field.value), "sara@example.it", "l'email scritta resta");
+  await guest.click("Iscriviti", "link");
+  await guest.at("/os/iscriviti");
+  assert.equal(new URL(guest.page.url()).searchParams.get("poi"), path, "la pagina di partenza resta anche passando all'iscrizione");
+  const faceBefore = await guest.page.$eval("input[name=avatar]", (field) => field.value);
+  await until("l'avatar cambia", async () => { await guest.click("Cambia avatar"); return await guest.page.$eval("input[name=avatar]", (field) => field.value) !== faceBefore; });
+  const face = await guest.page.$eval("input[name=avatar]", (field) => field.value);
+  await guest.fill("Nome", "bruna");
+  await guest.fill("Email", "sara@example.it");
+  await guest.fill("Perché vuoi partecipare?", "Insegno e seguo i conti della scuola.");
+  await guest.click("Manda la richiesta");
+  await guest.sees("Serve la tua conferma sulla privacy.");
+  await guest.page.click("input[name=consenso]");
+  await new Promise((resolve) => setTimeout(resolve, 3_100));
+  await guest.click("Manda la richiesta");
+  await guest.sees("Questo nome è già usato.");
+  await guest.fill("Nome", "Sara");
+  await guest.click("Manda la richiesta");
+  await mail("sara@example.it", 2);
+  await guest.sees("Abbiamo mandato un codice di sei cifre a sara@example.it");
+  await until("il cursore è già sul codice", () => code(guest));
+  await shot(guest, "codice-1280");
+  await guest.click("Cambia email");
+  assert.equal(await guest.page.$eval("input[name=nome]", (field) => field.value), "Sara", "quello che era scritto resta");
+  await guest.click("Manda la richiesta");
+  await mail("sara@example.it", 3);
+  await guest.sees("Controlla la tua email");
+  const stale = lastCode("sara@example.it");
+  await db`update dvns_os.codici set scade = now() - interval '1 minute' where email = 'sara@example.it'`;
+  await guest.fill("Codice", stale);
+  await guest.click("Conferma");
+  await guest.sees("Il codice non vale più.");
+  await guest.click("Rimanda il codice");
+  await mail("sara@example.it", 4);
+  await guest.sees("Vale solo l'ultimo che ricevi.");
+  // A phone that goes to the mail app can reload the page when it comes back.
+  await guest.page.reload({ waitUntil: "networkidle0" });
+  await guest.sees("Controlla la tua email");
+  const fresh = lastCode("sara@example.it");
+  await guest.fill("Codice", ` ${fresh.slice(0, 3)} ${fresh.slice(3)}`);
+  await guest.page.keyboard.press("Enter");
+  await guest.sees("Richiesta inviata");
+  await shot(guest, "attesa-1280");
+  const [sara] = await db`select stato, avatar from dvns_os.iscritti where email = 'sara@example.it'`;
+  assert.equal(sara.stato, "in_attesa");
+  assert.equal(sara.avatar.join(","), face, "l'avatar scelto resta nel profilo");
+  await guest.click("Esci");
+  await guest.at("/os");
+  await db`update dvns_os.iscritti set stato = 'attivo' where email = 'sara@example.it'`;
+  await db`update dvns_os.codici set creato = creato - interval '2 hours' where email = 'sara@example.it'`;
+  // Another connection: the limit for each one, eight codes in ten minutes, is almost used up here.
+  await guest.page.setExtraHTTPHeaders({ "x-forwarded-for": "192.0.2.7" });
+  // The way back works for pages of the forum and for nothing else.
+  for (const [from, to] of [["/os/nuova", "/os/nuova"], ["https://evil.example/", "/os"], ["//evil.example/os/nuova", "/os"]]) {
+    await guest.go(`/os/entra?poi=${encodeURIComponent(from)}`);
+    await guest.fill("Email", "sara@example.it");
+    const sent = mailsTo("sara@example.it").length;
+    await guest.click("Mandami il codice");
+    await mail("sara@example.it", sent + 1);
+    await guest.fill("Codice", lastCode("sara@example.it"));
+    await guest.click("Conferma");
+    await guest.at(to);
+    assert.equal(new URL(guest.page.url()).origin, siteUrl);
+    await guest.go("/os/entra");
+    await guest.at("/os");
+    await guest.go("/os/profilo");
+    await guest.click("Esci");
+    await guest.at("/os");
+  }
+  await guest.go("/os/profilo");
+  await guest.at("/os/entra");
+  assert.equal(new URL(guest.page.url()).searchParams.get("poi"), "/os/profilo", "chi apre una pagina riservata ci torna dopo l'accesso");
+  await guest.page.setViewport(MOBILE);
+  await guest.click("Tema scuro");
+  await guest.control("Tema chiaro");
+  await guest.click("Tema chiaro");
+  await guest.check();
+  await guest.context.close();
+  await db`delete from dvns_os.iscritti where email = 'sara@example.it'`;
+  step("accesso e iscrizione: errori, codice scaduto, pagina ricaricata, ritorno alla pagina di partenza");
 
   // Pictures of every page, overflow and dark theme ---------------------------------------------------
   const pages = [[visitor, "/os", "elenco"], [visitor, path, "discussione"], [visitor, "/os/iscriviti", "iscriviti"], [visitor, "/os/entra", "entra"],

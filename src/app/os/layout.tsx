@@ -6,7 +6,7 @@ import { topicList } from "@/lib/os/public";
 import { readAccess } from "@/lib/os/session";
 import { PUBLIC_OS_URL } from "@/lib/site";
 import { esci } from "./azioni";
-import { Icon, MenuButton, NavLink, NotOn, Places, Search, ThemeButton, TopicsProvider } from "./interazioni";
+import { EnterLinks, Icon, MenuButton, NavLink, NotOn, Places, Search, ThemeButton, TopicsProvider } from "./interazioni";
 import { Avatar, canTakePart } from "./pezzi";
 import s from "./os.module.css";
 
@@ -53,8 +53,7 @@ export default async function OsLayout({ children }: { children: ReactNode }) {
             <NavLink href="/os/profilo" label="Il tuo profilo"><Avatar value={viewer!.avatar} name={viewer!.nome} /></NavLink>
           </> : <span className={s.wide}><NavLink href="/os/feedback" label="Feedback"><Icon sign="letter" /></NavLink></span>}
         </nav>
-        {!viewer && <NotOn page="entra"><Link className={s.enter} href="/os/entra">Entra</Link></NotOn>}
-        {!viewer && <NotOn page="iscriviti"><Link className={s.button} href="/os/iscriviti">Iscriviti</Link></NotOn>}
+        {!viewer && <EnterLinks />}
       </header>
       {viewer && viewer.stato !== "attivo" && <p className={s.notice} role="status">{WAITING[viewer.stato]}</p>}
       <div className={s.frame}>
@@ -64,11 +63,11 @@ export default async function OsLayout({ children }: { children: ReactNode }) {
           <footer className={s.foot}>
             <p>Niente spam, pubblicità, crypto, propaganda o insulti. <Link href="/os/regole">Leggi le regole</Link></p>
             <div>
-              <Link href="/os/come-funziona">Come funziona</Link>
-              <Link href="/os/feedback">Feedback</Link>
-              <Link href="/os/privacy">Privacy</Link>
+              <Link href="/os/come-funziona"><Icon sign="help" />Come funziona</Link>
+              <Link href="/os/feedback"><Icon sign="letter" />Feedback</Link>
+              <Link href="/os/privacy"><Icon sign="lock" />Privacy</Link>
               <ThemeButton />
-              {viewer && !member && <form action={esci}><button className={s.plain}>Esci</button></form>}
+              {viewer && !member && <form action={esci}><button className={s.plain}><Icon sign="exit" />Esci</button></form>}
             </div>
           </footer>
         </div>

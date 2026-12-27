@@ -146,8 +146,8 @@ function NavSubtree({
 }
 
 /** The same menu is available on desktop and mobile. */
-function NavigationLinks({ pathname, currentSearch, id, onNavigate }:
-  NavigationLocation & Readonly<{ id: string; onNavigate?: () => void }>) {
+function NavigationLinks({ pathname, currentSearch, id, forum, onNavigate }:
+  NavigationLocation & Readonly<{ id: string; forum: string | null; onNavigate?: () => void }>) {
   const [selection, setSelection] = useState<{ pathname: string; href: string | null } | null>(null);
   const activeSection = PRIMARY_NAV.find((item) => item.children?.length && isNavSectionActive(pathname, item));
   const openHref = selection?.pathname === pathname ? selection.href : activeSection?.href;
@@ -214,6 +214,7 @@ function NavigationLinks({ pathname, currentSearch, id, onNavigate }:
         </ul>
         <div className="nav-project" role="group" aria-labelledby={`${id}-project`}>
           <span className="sidebar-group" id={`${id}-project`}>Il progetto</span>
+          {forum && <a href={forum}><Icon name="chat" />Forum</a>}
           {PROJECT_SUPPORT_LINKS.map(({ href, label }) => (
             <IntentLink key={href} href={href} onNavigate={onNavigate}
               aria-current={pathname === href ? "page" : undefined}>
@@ -260,13 +261,13 @@ function QuickSections({ onOpenAll }: Readonly<{ onOpenAll: (event: { detail: nu
   );
 }
 
-export function Navigation() {
+export function Navigation({ forum }: Readonly<{ forum: string | null }>) {
   const pathname = publicSurfacePath(usePathname());
   const [currentSearch, setCurrentSearch] = useState<string | null>(null);
   return (
     <>
       <Suspense fallback={null}><NavigationSearchSync onChange={setCurrentSearch} /></Suspense>
-      <NavigationContent pathname={pathname} currentSearch={currentSearch} />
+      <NavigationContent pathname={pathname} currentSearch={currentSearch} forum={forum} />
     </>
   );
 }
@@ -277,7 +278,7 @@ function NavigationSearchSync({ onChange }: Readonly<{ onChange: (search: string
   return null;
 }
 
-function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
+function NavigationContent({ pathname, currentSearch, forum }: NavigationLocation & Readonly<{ forum: string | null }>) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
@@ -361,6 +362,12 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
               <Icon name="mail" size={20} />
               <span>Newsletter</span>
             </a>
+            {forum && (
+              <a href={forum} className="header-action header-action-icon header-action-newsletter" aria-label="Forum" title="Forum">
+                <Icon name="chat" size={20} />
+                <span>Forum</span>
+              </a>
+            )}
             <ThemeToggle />
           </div>
         </div>
@@ -398,7 +405,7 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
           </div>
           {/* Keep the nav mounted while the dialog is closed so section-active
               markers stay queryable and showModal does not wait on a re-render. */}
-          <NavigationLinks id="mobile-navigation-links" pathname={pathname} currentSearch={currentSearch} onNavigate={closeDrawer} />
+          <NavigationLinks id="mobile-navigation-links" forum={forum} pathname={pathname} currentSearch={currentSearch} onNavigate={closeDrawer} />
           <nav className="navigation-tools" aria-label="Strumenti del progetto">
             <a href={NEWSLETTER_URL} target="_blank" rel="noopener noreferrer" aria-label="Iscriviti alla newsletter (nuova scheda)">
               <Icon name="mail" />Newsletter

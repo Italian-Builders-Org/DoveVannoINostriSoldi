@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, useActionState, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type FormEvent, type ReactNode } from "react";
+import { accessPath } from "@/lib/os/access";
 import { DOTS, signPath, topicIconPath, type Sign } from "@/lib/os/icons";
 import { REPORT_REASONS, type Target, type Topic, type TopicEntry, type VoteValue } from "@/lib/os/model";
 import { PICTURE_MAX_BYTES } from "@/lib/os/jpeg-limit";
@@ -11,7 +12,6 @@ import { chiediIssue, commenta, decidiSegnalazione, elimina, salva, segnala, seg
 import s from "./os.module.css";
 
 const NOTHING: FormState = {};
-const SIGN_UP = "/os/iscriviti";
 
 export const Icon = ({ sign }: { sign: Sign | "dots" }) => <svg className={s.icon} viewBox="0 0 109 109" aria-hidden="true"><path d={sign === "dots" ? DOTS : signPath(sign)} /></svg>;
 
@@ -40,6 +40,12 @@ export function NavLink({ href, label, children }: { href: string; label: string
 
 /** A button that leads to a page is not repeated on that page. */
 export const NotOn = ({ page, children }: { page: string; children: ReactNode }) => usePathname().endsWith(`/${page}`) ? null : children;
+
+/** The two ways in, for visitors. After signing in they come back to the discussion they were reading. */
+export function EnterLinks() {
+  const pathname = usePathname();
+  return <><Link className={s.enter} href={accessPath("entra", pathname)}><span className={s.wide}><Icon sign="enter" /></span>Entra</Link><Link className={s.button} href={accessPath("iscriviti", pathname)}><span className={s.wide}><Icon sign="person" /></span>Iscriviti</Link></>;
+}
 
 /** Places on the left: ways to read the discussions, then the topics. */
 export function Places({ member, waiting }: { member: boolean; waiting: number | null }) {
@@ -112,7 +118,7 @@ export function Search() {
 
 export function ThemeButton() {
   const theme = useSyncExternalStore(subscribeToTheme, getTheme, () => "light");
-  return <button type="button" className={s.plain} onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Tema chiaro" : "Tema scuro"}</button>;
+  return <button type="button" className={s.plain} onClick={() => setTheme(theme === "dark" ? "light" : "dark")}><Icon sign={theme === "dark" ? "sun" : "moon"} />{theme === "dark" ? "Tema chiaro" : "Tema scuro"}</button>;
 }
 
 /** Opening the page is what marks the notices as read. */
@@ -235,10 +241,10 @@ export function PictureField({ children }: { children?: ReactNode }) {
       <div className={s.buttons}>
         {children}
         <label className={`${s.plain} ${s.upload}`} hidden={preview !== null}>
-          Aggiungi un&apos;immagine
+          <Icon sign="picture" />Aggiungi un&apos;immagine
           <input ref={input} type="file" name="immagine" accept="image/*" onChange={() => void choose()} />
         </label>
-        {preview && <button type="button" className={s.plain} onClick={clear}>Togli l&apos;immagine</button>}
+        {preview && <button type="button" className={s.plain} onClick={clear}><Icon sign="close" />Togli l&apos;immagine</button>}
       </div>
       {problem && <p className={s.error} role="alert">{problem}</p>}
       {preview && (
@@ -299,7 +305,7 @@ export function Fold({ head, children, actions, more, reply, answers, replies }:
       <div>{children}</div>
       <div className={s.actions}>
         {actions}
-        {reply && <button type="button" className={s.plain} aria-expanded={replying} onClick={() => setReplying(!replying)}>{replying ? "Annulla" : "Rispondi"}</button>}
+        {reply && <button type="button" className={s.plain} aria-expanded={replying} onClick={() => setReplying(!replying)}><Icon sign={replying ? "close" : "reply"} />{replying ? "Annulla" : "Rispondi"}</button>}
         {answers > 0 && <button type="button" className={s.plain} aria-expanded={!folded} onClick={() => setFolded(!folded)}>{folded ? "Mostra risposte" : "Nascondi risposte"}</button>}
         {more}
       </div>
@@ -315,6 +321,7 @@ export function Vote({ kind, id, total, mine, own, member, pill }: {
   kind: Target; id: number; total: number; mine: VoteValue; own: boolean; member: boolean; pill?: boolean;
 }) {
   const [vote, setVote] = useState({ total, mine });
+  const pathname = usePathname();
   const [server, setServer] = useState({ total, mine });
   const [problem, setProblem] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -340,7 +347,7 @@ export function Vote({ kind, id, total, mine, own, member, pill }: {
   const arrow = (value: 1 | -1) => {
     const label = value === 1 ? "Vota a favore" : "Vota contro";
     const shape = <svg viewBox="0 0 18 12" aria-hidden="true"><path d={value === 1 ? "M9 0l9 12H0z" : "M9 12L0 0h18z"} /></svg>;
-    if (!member) return <Link className={s.arrow} href={SIGN_UP} prefetch={false} aria-label={`${label}: serve un account`}>{shape}</Link>;
+    if (!member) return <Link className={s.arrow} href={accessPath("iscriviti", pathname)} prefetch={false} aria-label={`${label}: serve un account`}>{shape}</Link>;
     return (
       <button type="button" className={`${s.arrow} ${value === 1 ? s.up : s.down}`} aria-label={label} aria-pressed={vote.mine === value}
         disabled={own} title={own ? "Non puoi votare quello che scrivi tu" : undefined} onClick={() => cast(value)}>{shape}</button>
@@ -395,11 +402,11 @@ export function Share({ path, title, pill }: { path: string; title: string; pill
   };
   return (
     <>
-      <button type="button" className={pill ? s.pill : s.plain} aria-expanded={open} onClick={() => void share()}>{pill && <Icon sign="share" />}Condividi</button>
+      <button type="button" className={pill ? s.pill : s.plain} aria-expanded={open} onClick={() => void share()}><Icon sign="share" />Condividi</button>
       {open && (
         <span className={s.panelRow}>
           <input ref={field} readOnly aria-label="Link da condividere" value={url()} />
-          <button type="button" className={`${s.button} ${s.quiet}`} onClick={() => void copy()}>{copied ? "Copiato" : "Copia link"}</button>
+          <button type="button" className={`${s.button} ${s.quiet}`} onClick={() => void copy()}><Icon sign={copied ? "check" : "copy"} />{copied ? "Copiato" : "Copia link"}</button>
         </span>
       )}
     </>
@@ -415,18 +422,18 @@ export function More({ kind, id, own, fromHere, admin, pill, issue, children }: 
   if (own && !fromHere && !children) return null;
   const all = <button type="button" className={pill ? `${s.pill} ${s.square}` : s.sign} aria-label="Altro" title="Altro" aria-expanded={shown} onClick={() => { setShown(!shown); setOpen(null); }}><Icon sign="dots" /></button>;
   if (!shown) return all;
-  const choice = (name: "issue" | "report" | "delete" | "down", label: string) => (
-    <button type="button" className={s.plain} aria-expanded={open === name} onClick={() => setOpen(open === name ? null : name)}>{label}</button>
+  const choice = (name: "issue" | "report" | "delete" | "down", sign: Sign, label: string) => (
+    <button type="button" className={s.plain} aria-expanded={open === name} onClick={() => setOpen(open === name ? null : name)}><Icon sign={sign} />{label}</button>
   );
   return (
     <>
       {all}
       <span className={s.more}>
         {children}
-        {(issue || open === "issue") && choice("issue", admin ? "Apri una issue su GitHub" : "Chiedi una issue su GitHub")}
-        {!own && choice("report", "Segnala")}
-        {own && fromHere && choice("delete", "Elimina")}
-        {admin && !own && choice("down", "Togli dal forum")}
+        {(issue || open === "issue") && choice("issue", "issue", admin ? "Apri una issue su GitHub" : "Chiedi una issue su GitHub")}
+        {!own && choice("report", "flag", "Segnala")}
+        {own && fromHere && choice("delete", "trash", "Elimina")}
+        {admin && !own && choice("down", "trash", "Togli dal forum")}
       </span>
       {open === "issue" && <IssueForm id={id} admin={admin} />}
       {open === "report" && <ReportForm kind={kind} id={id} />}

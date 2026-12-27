@@ -81,7 +81,7 @@ test("answers stay under their comment even when it was removed, and empty branc
 });
 
 test("names cannot imitate others with invisible or look-alike characters, and votes are only -1, 0 or 1", () => {
-  const entry = { nome: "Ada", email: " ADA@Example.it ", motivo: "Vorrei capire i dati degli ospedali.", consenso: "si" };
+  const entry = { nome: "Ada", email: " ADA@Example.it ", motivo: "Vorrei capire i dati degli ospedali.", consenso: "si", avatar: "2,1,3,0,1,4" };
   assert.equal(check(signUpSchema, entry).value.email, "ada@example.it");
   for (const nome of ["A", "Ada  Rossi", "D\u043emenico", "@ada", "Ada/Rossi", "x".repeat(31)]) assert.equal(check(signUpSchema, { ...entry, nome }).ok, false, nome);
   assert.equal(check(signUpSchema, { ...entry, nome: "Ada\u200b\u202e" }).value.nome, "Ada");

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { discussionPath, type Draft } from "@/lib/os/model";
-import { Area, ErrorText, Field, TopicChoice, useOsForm } from "../interazioni";
+import { Area, ErrorText, Field, Icon, TopicChoice, useOsForm } from "../interazioni";
 import s from "../os.module.css";
 import { decidiBozza, rispondiAgente, scollega } from "./azioni";
 
@@ -29,7 +29,7 @@ export function DisconnectForm({ id, name }: { id: string; name: string }) {
   return (
     <form {...form}>
       <input type="hidden" name="id" value={id} />
-      <button className={s.plain} disabled={pending} aria-label={`Scollega ${name}`}>Scollega</button>
+      <button className={s.plain} disabled={pending} aria-label={`Scollega ${name}`}><Icon sign="close" />Scollega</button>
       <ErrorText state={state} />
     </form>
   );
@@ -42,7 +42,7 @@ export function CopyAddress({ value }: { value: string }) {
       <code>{value}</code>
       <button type="button" className={`${s.button} ${s.quiet}`} onClick={async () => {
         try { await navigator.clipboard.writeText(value); setCopied(true); } catch { /* the address is there to select */ }
-      }}>{copied ? "Copiato" : "Copia"}</button>
+      }}><Icon sign={copied ? "check" : "copy"} />{copied ? "Copiato" : "Copia"}</button>
     </div>
   );
 }
@@ -68,7 +68,7 @@ export function DraftForm({ draft }: { draft: Draft }) {
         <ErrorText state={state} />
         <div className={s.buttons}>
           <button className={s.button} name="scelta" value="si" disabled={pending}>{PUBLISH[draft.tipo]}</button>
-          <button className={`${s.button} ${s.quiet}`} name="scelta" value="no" disabled={pending}>Elimina</button>
+          <button className={`${s.button} ${s.quiet}`} name="scelta" value="no" disabled={pending}><Icon sign="trash" />Elimina</button>
         </div>
       </form>
     </li>

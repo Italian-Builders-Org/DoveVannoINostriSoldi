@@ -5,6 +5,7 @@ import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
+import { safePlace } from "@/lib/os/access";
 import { GitHubError, importOpenIssues, pushToGitHub } from "@/lib/os/github";
 import { cleanJpeg } from "@/lib/os/jpeg";
 import { adminEmail, mailReady, sendCode, sendFeedback, sendMemberDecision, sendNoAccount, sendWaiting } from "@/lib/os/mail";
@@ -62,7 +63,7 @@ async function readPicture(form: FormData): Promise<{ picture: NewPicture | null
 
 // Access ---------------------------------------------------------------------
 
-async function requestCode(email: string, signUp: { nome: string; motivo: string } | null): Promise<FormState> {
+async function requestCode(email: string, signUp: { nome: string; motivo: string; avatar: readonly number[] } | null): Promise<FormState> {
   if (!await allowed(codes)) return { error: "Troppe richieste in poco tempo. Riprova tra dieci minuti." };
   const id = randomUUID();
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
@@ -87,7 +88,7 @@ export async function iscriviti(_state: FormState, form: FormData): Promise<Form
   // A field people cannot see, and a form filled in under three seconds: same answer, no email.
   const opened = Number(input.aperto);
   if (input.sito || !Number.isFinite(opened) || Date.now() - opened < 3_000) return { request: randomUUID(), email: entry.value.email };
-  return requestCode(entry.value.email, { nome: entry.value.nome, motivo: entry.value.motivo });
+  return requestCode(entry.value.email, { nome: entry.value.nome, motivo: entry.value.motivo, avatar: entry.value.avatar });
 }
 
 export async function entra(_state: FormState, form: FormData): Promise<FormState> {
@@ -100,6 +101,7 @@ export async function conferma(_state: FormState, form: FormData): Promise<FormS
   if (!entry.ok) return { error: entry.message, field: entry.field };
   if (!await allowed(attempts)) return { error: "Troppi tentativi. Riprova tra dieci minuti." };
   const token = newSessionToken();
+  let waiting = false;
   try {
     const { richiesta, codice } = entry.value;
     const reply = await store.confirmCode(richiesta, codeHash(richiesta, codice), fingerprint(token), adminEmail());
@@ -108,12 +110,12 @@ export async function conferma(_state: FormState, form: FormData): Promise<FormS
     if (reply.esito === "nome_occupato") return { error: "Nel frattempo qualcuno ha scelto lo stesso nome. Ricomincia con un altro." };
     if (reply.avvisa) quietly(() => sendWaiting("approvazioni"));
     await startSession(token);
+    waiting = reply.stato === "in_attesa";
   } catch (error) {
     return failed("conferma", error);
   }
-  // Back to the agent waiting to be connected. Only that page: any other address could be someone else's.
-  const next = String(form.get("poi") ?? "");
-  redirect(/^\/os\/collega\?[\w%.~*+&=-]+$/u.test(next) ? next : "/os");
+  // Whoever is waiting for approval sees where the request is; everyone else goes back to where they were.
+  redirect(waiting ? "/os/iscriviti" : safePlace(form.get("poi")) ?? "/os");
 }
 
 export async function esci(): Promise<void> {

@@ -12,6 +12,8 @@ export const PUBLIC_POLITICI_URL = "https://politici.dovevannoinostrisoldi.com";
 export const PUBLIC_COMUNI_URL = "https://comuni.dovevannoinostrisoldi.com";
 /** DVNS OS, the forum linked to the GitHub issues; its pages live under `/os`. */
 export const PUBLIC_OS_URL = "https://os.dovevannoinostrisoldi.com";
+/** Address of the forum for the links of the site, or null until it opens to everyone (DVNS_OS_OPEN=1 and a new deployment). */
+export const forumUrl = () => process.env.DVNS_OS_OPEN === "1" ? PUBLIC_OS_URL : null;
 /** GTFS scheduled-speed explorer on the main host (static bundle under public/). */
 export const MOBILITA_MAP_PATH = "/mappe/mobilita";
 export const MOBILITA_MAP_EXPLORER_PATH = "/mappe/mobilita/explorer/index.html";

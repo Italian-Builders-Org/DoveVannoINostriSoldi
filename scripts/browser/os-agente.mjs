@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { Client, StreamableHTTPClientTransport, UnauthorizedError } from "@modelcontextprotocol/client";
 import postgres from "postgres";
-import { startSite } from "../forum/ambiente.mjs";
+import { startSite } from "../os/ambiente.mjs";
 import { closeBrowser, installDiagnostics, launchBrowser } from "./harness.mjs";
 
 const ADMIN = "gestione@example.it";

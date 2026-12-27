@@ -210,7 +210,7 @@
 .os .topic { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none; }
 .os .topic:hover { text-decoration: underline; }
 .icon { flex: none; width: 18px; height: 18px; }
-:is(.plain, .foot) .icon { width: 16px; height: 16px; }
+:is(.plain, .foot, .accessFoot) .icon { width: 16px; height: 16px; }
 .tile { flex: none; width: 24px; height: 24px; padding: 4px; border-radius: 4px; color: #0b0c0c; }
 .os .byline { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
 .os .byline:hover { text-decoration: underline; }
@@ -302,6 +302,8 @@
 .accessSide { display: flex; flex-direction: column; gap: 20px; padding: 20px 32px; }
 .accessBody { flex: 1; display: grid; align-content: center; width: 100%; max-width: 440px; margin-inline: auto; padding-block: 12px; }
 .accessFoot { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.os .accessFoot a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--muted); font-size: 15px; font-weight: 600; text-decoration: none; }
+.os .accessFoot a:hover { color: var(--ink); text-decoration: underline; }
 .access .avatarBig { width: 128px; height: 128px; }
 .newFace { display: flex; align-items: center; gap: 16px; }
 .newFace .avatar { width: 84px; height: 84px; border-radius: 6px; }

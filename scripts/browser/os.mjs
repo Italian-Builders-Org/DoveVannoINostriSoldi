@@ -11,7 +11,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import postgres from "postgres";
-import { startSite } from "../forum/ambiente.mjs";
+import { startSite } from "../os/ambiente.mjs";
 import { closeBrowser, installDiagnostics, launchBrowser } from "./harness.mjs";
 
 const DESKTOP = { width: 1280, height: 900, deviceScaleFactor: 2 };
@@ -334,10 +334,10 @@ try {
   await visitor.sees("Perché la mensa cambia");
   await visitor.click("Menu");
   await visitor.control("Popolari", "link", "dialog");
-  const outside = (scope) => visitor.page.$$eval(`${scope} a[href^="https://"]`, (links) => links.map((link) => link.href));
+  const linksOut = (scope) => visitor.page.$$eval(`${scope} a[href^="https://"]`, (links) => links.map((link) => link.href));
   const project = ["https://www.dovevannoinostrisoldi.com/", "https://dovevannoinostrisoldi.substack.com/"];
-  assert.deepEqual(await outside("dialog"), project, "dal menu si va al sito e alla newsletter");
-  assert.deepEqual(await outside("footer"), project, "anche dal piede");
+  assert.deepEqual(await linksOut("dialog"), project, "dal menu si va al sito e alla newsletter");
+  assert.deepEqual(await linksOut("footer"), project, "anche dal piede");
   await visitor.page.keyboard.press("Escape");
   await until("Esc chiude il menu", async () => !(await visitor.page.$("dialog")));
   await visitor.click("Menu");

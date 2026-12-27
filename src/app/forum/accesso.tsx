@@ -43,9 +43,9 @@ export function Access({ children }: { children: ReactNode }) {
         </div>
         <div className={s.accessBody}>{children}</div>
         <div className={s.accessFoot}>
-          <Link className={s.plain} href="/forum/come-funziona"><Icon sign="help" />Come funziona</Link>
-          <Link className={s.plain} href="/forum/regole"><Icon sign="rules" />Regole</Link>
-          <Link className={s.plain} href="/forum/privacy"><Icon sign="lock" />Privacy</Link>
+          <Link href="/forum/come-funziona"><Icon sign="help" />Come funziona</Link>
+          <Link href="/forum/regole"><Icon sign="rules" />Regole</Link>
+          <Link href="/forum/privacy"><Icon sign="lock" />Privacy</Link>
           <ProjectLinks />
           <ThemeButton />
         </div>

@@ -19,6 +19,8 @@ va duplicato su un secondo runtime.
   più la sezione `mobilityLiveTools` per i feed GTFS-RT della mappa mobilità.
 - Tool `query_dataset`: query tipizzata; `limit` e `offset` sono accettati soltanto dagli adapter
   che li dichiarano nel catalogo, con limite massimo di 100 record per pagina.
+- Dataset `dati_sito`: elenco e lettura di ogni gruppo di dati pubblicato (sezione
+  [Tutti i dati del sito](#tutti-i-dati-del-sito)).
 - Tool `mobilita_roma_bus_live`: posizioni live degli autobus ATAC e Roma TPL a Roma, con filtro
   opzionale `linea` e `limit`, fonte e timestamp del feed, avviso «dato live, non storico» e link
   alla pagina `/mappe/mobilita?vista=bus-live`. Collegato alla MCP App `ui://mobilita/roma-bus-live.html`.
@@ -104,6 +106,29 @@ Le voci di consulenze,
 collaborazioni, interinale e altre prestazioni di lavoro non vengono rinominate “gettonisti” o
 “cooperative”, e il tool non produce classifiche di efficienza o giudizi sulla qualità sanitaria.
 
+## Tutti i dati del sito
+
+`dati_sito` legge i file del registro `scripts/ci/generated-artifacts.json`, le cartelle
+di `CONTENT_FOLDERS` e le fonti di `src/lib/site-data/sources.ts`. Un file registrato
+compare da solo: codice dal nome del file, titolo da `owner`, tabelle ricavate dal JSON
+senza perdere valori (`src/lib/site-data/document.ts`).
+
+- Senza `code`: elenco dei codici; `query` cerca nei titoli.
+- Con `code`: documento e tabelle. Con `table`: righe, con `query`, `limit`, `offset` e `nextOffset`.
+- Gli stessi codici funzionano con `spesa_pa_dettaglio` e come valore di `dataset`: i client
+  che ricordano un elenco precedente arrivano comunque ai dati nuovi. Per questo `dataset` è
+  testo libero nello schema MCP; l'assistente del sito mantiene l'enum.
+- Nel registro `mcp.dataset` indica il dataset con filtri dedicati agli stessi dati;
+  `mcp.only` esclude il file dal lettore generico quando è troppo grande o è un indice interno.
+- Codici fiscali di persone, email e IBAN escono come `[oscurato]`.
+
+I file restano in due route interne, `/api/dati-sito/documenti/[code]` e
+`/api/dati-sito/archivi/[code]`: rispondono soltanto al server MCP, con una chiave
+temporanea derivata da un segreto già presente nell'ambiente. Senza chiave danno 404.
+
+`tests/site-data-catalog.test.mjs` fallisce se un file pubblicato o una lettura dal database
+non è raggiungibile dall'MCP.
+
 ## Federazione senza proxy
 
 Il servizio MCP di [Cruscotto Italia](https://cruscotto-italia.dati.gov.it/about.html#accesso-mcp),
@@ -125,6 +150,9 @@ servizio e dalle singole fonti. L'implementazione è nel
 [repository ufficiale AgID](https://github.com/AgID/cruscotto-italia).
 
 ## Aggiungere una fonte
+
+I dati nuovi sono già leggibili con `dati_sito`. I passi seguenti servono solo quando
+occorrono filtri dedicati.
 
 1. Integrare e validare la fonte secondo `docs/ARCHITECTURE.md`.
 2. Aggiungere un identificativo stabile a `DATASET_IDS` in `src/lib/mcp/catalog.ts`.

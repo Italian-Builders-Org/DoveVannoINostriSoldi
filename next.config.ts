@@ -1,4 +1,9 @@
+import { readFileSync } from "node:fs";
+
 import type { NextConfig } from "next";
+
+// @ts-expect-error TS5097: Node reads this file directly in the tests and needs the extension.
+import { siteDataRuntimeFiles, type RegistryArtifact } from "./src/lib/site-data/files.ts";
 
 const integratedSourceRuntimeFilesWithoutRows = [
   "data/source-ledger/release-proof.json",
@@ -176,6 +181,11 @@ const entityProcurementRuntimeFiles = [
   "src/data/generated/anac-entity-operator-refs/entities/*.jsonl.gz",
   "src/data/generated/anac-operator-awards-index/meta.json",
 ];
+
+// Every published file the MCP may be asked for, from the same registry CI checks.
+const siteDocumentRuntimeFiles = siteDataRuntimeFiles(
+  (JSON.parse(readFileSync(new URL("./scripts/ci/generated-artifacts.json", import.meta.url), "utf8")) as { artifacts: RegistryArtifact[] }).artifacts,
+);
 
 const istatBesLavoroRuntimeFiles = [
   "src/data/generated/istat-bes-lavoro-2008-2024.data.json",
@@ -392,6 +402,7 @@ const masafLogisticaRuntimeFiles = ["src/data/generated/masaf-logistica-mercati.
 const indirePnrrAssignmentsRuntimeFiles = ["src/data/generated/indire-pnrr-assignments.json"];
 const luminarieNataleRuntimeFiles = ["src/content/studies/luminarie-natale-2025.json"];
 const manovra2027RuntimeFiles = ["src/data/generated/manovra-2027-popolazione.json", "src/data/generated/manovra-2027-2029.receipt.json"];
+const manovraMcpRuntimeFiles = ["src/data/generated/manovra-2027-2029.receipt.json", "src/data/generated/manovra-2027-riepilogo.receipt.json"];
 const leggiDiBilancioRuntimeFiles = ["src/data/generated/leggi-di-bilancio.json"];
 const capodannoPiazzaRuntimeFiles = ["src/data/generated/capodanno-piazza-2025.json"];
 const documentiDeclassificatiRuntimeFiles = ["src/data/generated/documenti-declassificati.json"];
@@ -576,6 +587,7 @@ const nextConfig: NextConfig = {
     // contains:true also matches descendants. !(/**) keeps each hub exact;
     // the procurement, structure and cached procurement routes do not read childcare.
     "/api/esplora": explorerRuntimeExcludes,
+    "/api/dati-sito/archivi/*": explorerRuntimeExcludes,
     "/api/pnrr/asili": childcareRuntimeExcludes,
     "/coesione": childcareRuntimeExcludes,
     "/coesione/asili": childcareRuntimeExcludes,
@@ -667,6 +679,16 @@ const nextConfig: NextConfig = {
       "src/data/generated/anac-operator-awards-index/meta.json",
       "scripts/etl/specs/anac-operator-awards-index.source.json",
       "scripts/etl/specs/anac-cig-2007-2025.source.json",
+    ],
+    "/api/dati-sito/documenti/*": siteDocumentRuntimeFiles,
+    "/api/dati-sito/archivi/*": [
+      ...entityProcurementRuntimeFiles,
+      ...explorerRuntimeFiles,
+      archiveBuild ? "src/data/generated/anac-operator-history/manifest.json" : "src/data/generated/anac-operator-history/*",
+      "scripts/etl/specs/anac-operator-awards-index.source.json",
+      "scripts/etl/specs/anac-cig-2007-2025.source.json",
+      "public/mappe/comuni/**/*.json.gz",
+      "public/mappe/mobilita/explorer/cities/*.json.gz",
     ],
     "/opere": [
       "src/data/generated/mop-comparable-browse.meta.json",
@@ -1027,6 +1049,7 @@ const nextConfig: NextConfig = {
       ...mcpMigratedSnapshotRuntimeFiles,
     ],
     "/api/assistant/chat": [
+      ...manovraMcpRuntimeFiles,
       ...istatBesLavoroRuntimeFiles,
       ...euVatGapItalyRuntimeFiles,
       ...istatBesRelazioniRuntimeFiles,
@@ -1067,6 +1090,7 @@ const nextConfig: NextConfig = {
       ...mcpMigratedSnapshotRuntimeFiles,
     ],
     "/api/mcp": [
+      ...manovraMcpRuntimeFiles,
       ...integratedSourceRuntimeFilesWithoutRows,
       ...operatorCatalogRuntimeFiles,
       ...istatBesLavoroRuntimeFiles,

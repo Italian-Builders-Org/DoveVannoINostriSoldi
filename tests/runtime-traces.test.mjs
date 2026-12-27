@@ -45,6 +45,13 @@ test("the State aid page and API trace their snapshot without the company atlas"
   for (const route of ["fonti", "api/assistant/chat", "api/mcp"]) assert.equal(explicitRuntimeFile(route, aid), true, route);
 });
 
+test("MCP and chat trace the two receipts of the 2027 budget law", () => {
+  // Without a receipt the reader refuses the snapshot and the dataset answers with an error online only.
+  for (const id of ["manovra-2027-2029", "manovra-2027-riepilogo"]) {
+    for (const route of ["api/assistant/chat", "api/mcp"]) assert.equal(explicitRuntimeFile(route, `src/data/generated/${id}.receipt.json`), true, `${route} ${id}`);
+  }
+});
+
 test("chunk digest ships only with the SQL corpus build, including mixed backend profiles", async () => {
   const keys = ["DVNS_DATA_BACKEND", "DVNS_HEAVY_DATA_BACKEND", "DVNS_DATABASE_URL", "DVNS_ARCHIVE_PUBLISHABLE_KEY", "DVNS_ARCHIVE_EMAIL", "DVNS_ARCHIVE_PASSWORD"];
   const previous = keys.map((key) => process.env[key]);

@@ -27,13 +27,15 @@ type Options<T> = {
   readReceipt: () => Promise<string>;
   readPayload: () => Promise<Buffer>;
   parse: (payload: unknown) => T;
+  /** False when the caller keeps its own copy: the payload is not held twice. */
+  keep?: boolean;
 };
 
 function assertReceipt(value: unknown, payloadPath: string): Receipt {
   const row = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
   const { codeSha, sourceSha256, sourceBytes } = row;
   if (
-    row.schemaVersion !== 1 || row.documentPath !== payloadPath || typeof row.version !== "string"
+    row.schemaVersion !== 1 || row.documentPath !== payloadPath || (row.version !== undefined && typeof row.version !== "string")
     || typeof codeSha !== "string" || !/^[0-9a-f]{40}$/u.test(codeSha)
     || typeof sourceSha256 !== "string" || !/^[0-9a-f]{64}$/u.test(sourceSha256)
     || !Number.isSafeInteger(sourceBytes) || (sourceBytes as number) <= 0
@@ -71,7 +73,7 @@ async function readDatabase(receipt: Receipt): Promise<unknown> {
   return row.payload;
 }
 
-export function createReceiptDocumentStore<T>({ name, payloadPath, readReceipt, readPayload, parse }: Options<T>): () => Promise<T> {
+export function createReceiptDocumentStore<T>({ name, payloadPath, readReceipt, readPayload, parse, keep = true }: Options<T>): () => Promise<T> {
   async function readLocal(receipt: Receipt): Promise<unknown> {
     let bytes: Buffer;
     try {
@@ -105,7 +107,7 @@ export function createReceiptDocumentStore<T>({ name, payloadPath, readReceipt, 
     // A failure is never cached: the next request tries again.
     inflight ??= resolve()
       .then((value) => {
-        cached = { value };
+        if (keep) cached = { value };
         return value;
       })
       .catch((error) => {

@@ -48,6 +48,7 @@ export const DATASET_IDS = [
   "salute_dispositivi_medici",
   "openbdap_spesa_legislature",
   "openbdap_legge_bilancio_storico",
+  "manovra_2027",
   "opencivitas_polizia_2021",
   "opencivitas_sociale_asili_2021",
   "opencivitas_viabilita_2021",
@@ -137,6 +138,7 @@ export const DATASET_IDS = [
   "debito_pubblico_italiano",
   "registro_fonti",
   "spesa_pa_dettaglio",
+  "dati_sito",
   "company_active_enterprises",
   "company_workforce",
   "company_production_value_bands",
@@ -292,6 +294,7 @@ const exampleQueries = {
   },
   openbdap_spesa_legislature: { dataset: "openbdap_spesa_legislature" },
   openbdap_legge_bilancio_storico: { dataset: "openbdap_legge_bilancio_storico", years: 6 },
+  manovra_2027: { dataset: "manovra_2027", table: "contributi", region: "Lazio", limit: 20 },
   opencivitas_polizia_2021: { dataset: "opencivitas_polizia_2021", region: "LAZIO", year: 2021, limit: 20 },
   opencivitas_sociale_asili_2021: { dataset: "opencivitas_sociale_asili_2021", region: "LAZIO", year: 2021, limit: 20 },
   opencivitas_viabilita_2021: { dataset: "opencivitas_viabilita_2021", region: "LAZIO", year: 2021, limit: 20 },
@@ -425,6 +428,7 @@ const exampleQueries = {
     code: "consulenze-legali",
     limit: 20,
   },
+  dati_sito: { dataset: "dati_sito", query: "superbonus" },
   company_active_enterprises: {
     dataset: "company_active_enterprises",
     period: "2026-09-30",
@@ -767,7 +771,34 @@ const datasetDescriptors: DatasetDescriptorInput[] = [
         },
       ],
     },
+  },  {
+    id: "manovra_2027",
+    title: "Manovra 2027-2029",
+    // The chat planner sees only this line: it needs the table names to choose one.
+    summary: "Manovra 2027, testo della Camera. table: missioni, entrate, misure, tasse, bonus, voci, previsioni, contributi.",
+    sourceIds: [],
+    customSources: [
+      { id: "camera-manovra-2027-testo", name: "Bilancio 2027-2029: testo A.C. 3174-bis-A/R, nota di variazioni, dossier e ordini del giorno", owner: "Camera dei deputati", url: "https://www.camera.it/leg19/126?leg=19&idDocumento=3174-bis", cadence: "a ogni passaggio parlamentare", dataAsOf: "2026-12-22" },
+      { id: "rgs-bilancio-in-breve-2026", name: "Bilancio in breve 2026-2028, tavole", owner: "Ragioneria Generale dello Stato", url: "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_in_breve/2026/Tavole_NB_2026_2028-per-pubblicazione.xlsx", cadence: "annuale" },
+    ],
+    freshness: "snapshot",
+    publicationCadence: "a ogni passaggio parlamentare",
+    filters: ["table", "code", "family", "region", "query", "limit", "offset"],
+    caveat: "Testo approvato dalla Camera il 22 dicembre 2026: il campo stato dice se è già legge. Sono stanziamenti, non pagamenti. Tabelle diverse non si sommano.",
+    publicMetadata: {
+      period: ["2027, 2028 e 2029, con il 2026 a confronto dove c'è. previsioni parte dal 2025."],
+      units: ["Il campo unita lo dice per ogni tabella: euro interi, oppure milioni per misure e previsioni. null: il testo non indica l'importo, non è uno zero."],
+      coverage: "Bilancio dello Stato, tranne previsioni, che riguarda tutta la pubblica amministrazione. testoGoverno è il disegno di legge di ottobre, prima delle modifiche della Camera.",
+      queryNotes: [
+        "table: riepilogo (predefinita), missioni, categorie, entrate, misure, tasse, bonus, voci, previsioni, straordinari, contributi, ordini oppure opzione-donna. Un filtro che la tabella non usa dà errore.",
+        "missioni: code da 1 a 34 apre i programmi di una missione, il codice di un programma (per esempio 3.6) le sue azioni.",
+        "family: in misure il tema (entrate, sanita, pensioni, scuola, difesa, investimenti, territori); in tasse meno, piu, regole o tolte; in bonus persone o imprese; in voci nominati o insolite; in contributi la categoria, per esempio feste o strade.",
+        "contributi: region è la Regione, code il codice ISTAT del Comune, query cerca in beneficiario, scopo e Comune. Usa limit e offset; offsetSuccessivo è null quando le righe sono finite.",
+      ],
+      references: [{ label: "La manovra 2027 su DoveVannoINostriSoldi", url: "https://www.dovevannoinostrisoldi.com/manovra/2027" }],
+    },
   },
+
   { id: "opencivitas_fabbisogni", title: "Fabbisogni e servizi comunali", summary: "Spesa storica, spesa standard e livelli dei servizi dei Comuni coperti da OpenCivitas.", sourceIds: ["opencivitas"], freshness: "snapshot", filters: ["year", "region", "code", "limit", "offset"], caveat: "La differenza dalla spesa standard non è una misura automatica di spreco." },
   { id: "opencivitas_fabbisogni_2021", title: "Fabbisogni e servizi comunali 2021 (FC70TOT)", summary: "Spesa storica, spesa standard e livelli dei servizi dei Comuni RSO, annualità 2021, famiglia FC70TOT.", sourceIds: ["opencivitas"], freshness: "snapshot", filters: ["year", "region", "code", "limit", "offset"], caveat: "Contratto distinto da FC80TOT 2022: non sommare né confrontare in silenzio le due annualità. La differenza dalla spesa standard non è spreco. RSS fuori perimetro." },
   {
@@ -1755,9 +1786,20 @@ const datasetDescriptors: DatasetDescriptorInput[] = [
       `Accesso uniforme ai ${INTEGRATED_CORPUS_CONTRACT.datasets} dataset integrati su affidamenti, fornitori, incarichi, consulenze, personale, spese operative, trasparenza, benchmark, contesto demografico ISTAT A misura di Comune, sedi scolastiche statali MIM e avvisi TED con committenti in Italia.`,
     sourceIds: [],
     freshness: "snapshot",
-    filters: ["code", "query", "limit", "cursor", "offset"],
+    filters: ["code", "table", "query", "limit", "cursor", "offset"],
     caveat:
-      "code è l’identificativo restituito dal catalogo /dati. cursor continua una scansione limitata ed è legato a dataset, rilascio e ricerca; offset resta compatibile soltanto senza ricerca testuale. Importi mancanti e zero restano distinti; segnali, confronti e documenti mancanti non dimostrano automaticamente spreco o illecito.",
+      "code è l’identificativo restituito dal catalogo /dati o dall’elenco di dati_sito; code=indice mostra quell’elenco e table vale per i codici di dati_sito. cursor continua una scansione limitata ed è legato a dataset, rilascio e ricerca; offset resta compatibile soltanto senza ricerca testuale. Importi mancanti e zero restano distinti; segnali, confronti e documenti mancanti non dimostrano automaticamente spreco o illecito.",
+  },
+  {
+    id: "dati_sito",
+    title: "Tutti i dati del sito",
+    summary:
+      "Elenco e lettura di ogni gruppo di dati pubblicato: studi, simulatori, mappa dei Comuni, appalti per ente, fornitori, incarichi, redditi dei parlamentari, Corte dei conti e serie storiche. I dati nuovi compaiono qui appena sono online.",
+    sourceIds: [],
+    freshness: "snapshot",
+    filters: ["code", "table", "query", "limit", "offset"],
+    caveat:
+      "Senza code restituisce l’elenco dei codici e query cerca nei titoli. Con code restituisce il documento e le sue tabelle; con table le righe. nextOffset indica la pagina successiva. Se una riga dell’elenco indica dataset, usa quel dataset per filtri dedicati. Fonte, periodo, unità e limiti stanno nel documento e in contesto: riportali. I dati personali non pubblicabili sono sostituiti da [oscurato].",
   },
   {
     id: "company_active_enterprises",
@@ -1845,6 +1887,14 @@ export const datasetCatalog = registeredDatasetCatalog.filter(
 export const ACTIVE_DATASET_IDS = datasetCatalog.map(
   (dataset) => dataset.id,
 ) as [DatasetId, ...DatasetId[]];
+
+const activeDatasetIds: ReadonlySet<string> = new Set(ACTIVE_DATASET_IDS);
+/** A name that is not a dataset may be the code of a published group of data. */
+export function resolveDatasetQuery(query: Omit<DatasetQuery, "dataset"> & { dataset: string }): DatasetQuery {
+  if (activeDatasetIds.has(query.dataset)) return query as DatasetQuery;
+  if (query.code !== undefined) throw new Error(`Dataset non supportato o non disponibile: ${query.dataset}. Usa un id di list_datasets oppure dataset=dati_sito con code.`);
+  return { ...query, dataset: "dati_sito", code: query.dataset };
+}
 
 const businessDatasetIdSet = new Set<string>(BUSINESS_DATASET_IDS);
 

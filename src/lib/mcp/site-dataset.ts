@@ -3,6 +3,7 @@ import "server-only";
 import * as z from "zod/v4";
 
 import { PUBLIC_SITE_URL } from "@/lib/site";
+import { readOwnApi } from "@/lib/mcp/own-api";
 import { INTERNAL_HEADER, internalKey } from "@/lib/site-data/internal-access";
 import { isArchive } from "@/lib/site-data/sources";
 
@@ -35,23 +36,11 @@ export async function querySiteDataset(query: SiteQuery, signal?: AbortSignal): 
   for (const [name, value] of Object.entries({ table: query.table, query: query.query, limit, offset: query.offset })) {
     if (value !== undefined) url.searchParams.set(name, String(value));
   }
-  const deadline = AbortSignal.timeout(11_000);
-  const response = await fetch(url, {
-    headers: { Accept: "application/json", [INTERNAL_HEADER]: key }, redirect: "error", cache: "no-store",
-    signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
-  });
-  const text = await response.text();
-  if (Buffer.byteLength(text) > MAX_RESPONSE_BYTES) throw new Error("Risposta troppo grande: usa table, query o un limit più basso.");
-  let payload: unknown;
-  try {
-    payload = JSON.parse(text);
-  } catch {
-    throw new Error(`Dati del sito non disponibili (HTTP ${response.status}).`);
-  }
-  if (response.ok) return payload;
+  const { status, ok, payload } = await readOwnApi(url, { headers: { [INTERNAL_HEADER]: key }, maxBytes: MAX_RESPONSE_BYTES, signal, unavailable: "Dati del sito non disponibili" });
+  if (ok) return payload;
   const failure = z.object({ error: z.string().max(500), simili: z.array(z.string()).optional() }).safeParse(payload);
-  if (!failure.success) throw new Error(`Dati del sito non disponibili (HTTP ${response.status}).`);
-  if (response.status !== 404) throw new Error(failure.data.error);
+  if (!failure.success) throw new Error(`Dati del sito non disponibili (HTTP ${status}).`);
+  if (status !== 404) throw new Error(failure.data.error);
   const similar = failure.data.simili ?? [];
   throw new SiteCodeNotFoundError(`${failure.data.error}${similar.length ? ` Codici simili: ${similar.join(", ")}.` : ""} L'elenco completo è in dati_sito senza code; query cerca nei titoli.`);
 }

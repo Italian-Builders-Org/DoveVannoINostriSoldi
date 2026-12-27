@@ -289,6 +289,10 @@ export async function queryPublicDataset(
       }, options.signal));
     }
     case "salute_dispositivi_medici": {
+      if (process.env.VERCEL === "1") {
+        const { queryMedicalDevicesApi } = await import("@/lib/mcp/medical-devices");
+        return jsonSafe(await queryMedicalDevicesApi(query, options.signal));
+      }
       const {
         aggregateMedicalDeviceSpending,
         getMedicalDeviceProfile,

@@ -91,7 +91,7 @@ export default function McpPage() {
           codici, con <code>code</code> il documento e le sue tabelle, con <code>table</code> le righe.
           Accetta anche i codici del <Link href="/dati" prefetch={false}>catalogo dati</Link>.
         </p>
-        <pre className={styles.example} tabIndex={0} aria-label="Esempio di richiesta"><code>{'{ "dataset": "dati_sito", "code": "mappa-comuni", "query": "Bari" }'}</code></pre>
+        <pre className={styles.example} role="region" tabIndex={0} aria-label="Esempio di richiesta"><code>{'{ "dataset": "dati_sito", "code": "mappa-comuni", "query": "Bari" }'}</code></pre>
         <details className={styles.siteData}>
           <summary>Vedi i {siteData.length} codici</summary>
           <ul>

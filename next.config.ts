@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
+
 import type { NextConfig } from "next";
 
-import generatedArtifacts from "./scripts/ci/generated-artifacts.json";
-import { siteDataRuntimeFiles } from "./src/lib/site-data/files";
+// @ts-expect-error TS5097: Node reads this file directly in the tests and needs the extension.
+import { siteDataRuntimeFiles, type RegistryArtifact } from "./src/lib/site-data/files.ts";
 
 const integratedSourceRuntimeFilesWithoutRows = [
   "data/source-ledger/release-proof.json",
@@ -181,7 +183,9 @@ const entityProcurementRuntimeFiles = [
 ];
 
 // Every published file the MCP may be asked for, from the same registry CI checks.
-const siteDocumentRuntimeFiles = siteDataRuntimeFiles(generatedArtifacts.artifacts);
+const siteDocumentRuntimeFiles = siteDataRuntimeFiles(
+  (JSON.parse(readFileSync(new URL("./scripts/ci/generated-artifacts.json", import.meta.url), "utf8")) as { artifacts: RegistryArtifact[] }).artifacts,
+);
 
 const istatBesLavoroRuntimeFiles = [
   "src/data/generated/istat-bes-lavoro-2008-2024.data.json",

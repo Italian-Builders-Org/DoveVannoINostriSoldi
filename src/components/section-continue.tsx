@@ -4,24 +4,25 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useId } from "react";
 import { Icon } from "@/components/icons";
+import { topicOfPage } from "@/lib/os/links";
 import { SECTION_HUES } from "@/lib/section-hues";
 import { sectionContinuation, type NavLink } from "@/lib/site-navigation";
 import { publicSurfacePath } from "@/lib/snapshot-routing";
 import styles from "./section-continue.module.css";
 
 /** The same "where next" ending on every section page, built from the header menu. */
-export function SectionContinue() {
+export function SectionContinue({ forum }: Readonly<{ forum: string | null }>) {
   const pathname = publicSurfacePath(usePathname());
   return (
-    <Suspense fallback={<SectionContinueContent pathname={pathname} search="" />}>
-      <SectionContinueWithSearch pathname={pathname} />
+    <Suspense fallback={<SectionContinueContent pathname={pathname} search="" forum={forum} />}>
+      <SectionContinueWithSearch pathname={pathname} forum={forum} />
     </Suspense>
   );
 }
 
-function SectionContinueWithSearch({ pathname }: Readonly<{ pathname: string }>) {
+function SectionContinueWithSearch({ pathname, forum }: Readonly<{ pathname: string; forum: string | null }>) {
   const search = useSearchParams();
-  return <SectionContinueContent pathname={pathname} search={search.toString()} />;
+  return <SectionContinueContent pathname={pathname} search={search.toString()} forum={forum} />;
 }
 
 /** Consecutive links that share a theme heading (studies and the grouped sections). */
@@ -35,18 +36,25 @@ function linkRuns(links: readonly NavLink[]): { group?: string; links: NavLink[]
   return runs;
 }
 
-function SectionContinueContent({ pathname, search }: Readonly<{ pathname: string; search: string }>) {
+function SectionContinueContent({ pathname, search, forum }: Readonly<{ pathname: string; search: string; forum: string | null }>) {
   const titleId = useId();
   const next = sectionContinuation(pathname, search);
   if (!next) return null;
   const repeatsOnlySimulator = pathname === "/simulatori" && next.links.length === 1;
   const pages = next.section && next.links.length > 0 && !repeatsOnlySimulator;
+  const topic = forum ? topicOfPage(pathname) : null;
   const runs = linkRuns(next.links);
   const grouped = runs.some((run) => run.group);
   // Links outside every theme (the archive) sit next to the title.
   const ungrouped = grouped ? runs.filter((run) => !run.group).flatMap((run) => run.links) : [];
   return (
     <nav className={`shell ${styles.continue}`} aria-labelledby={titleId} data-section-continue="">
+      {topic ? (
+        <p className={styles.forum}>
+          <Icon name="chat" size={20} />
+          <span>Hai una domanda o una proposta su questi dati? <a href={`${forum}/forum?argomento=${topic.id}`}>Parlane nel forum, in {topic.name}</a></span>
+        </p>
+      ) : null}
       <h2 id={titleId} className={styles.title}>
         {pages ? <Icon name={next.section!.icon} size={20} style={{ color: SECTION_HUES[next.section!.icon] }} /> : null}
         {pages ? `Altro in ${next.section!.label}` : "Continua a esplorare"}

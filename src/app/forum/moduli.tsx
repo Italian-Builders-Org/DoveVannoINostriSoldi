@@ -4,8 +4,9 @@ import Link from "next/link";
 import { createContext, useContext, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { accessPath } from "@/lib/os/access";
 import { AVATAR_PARTS, avatarLayers } from "@/lib/os/avatar";
+import { discussionPath, plural } from "@/lib/os/model";
 import {
-  cancellaAccount, caricaIssue, conferma, entra, iscriviti, mandaFeedback, proponi, riprovaGitHub, salvaProfilo, type FormState,
+  cancellaAccount, caricaIssue, conferma, entra, iscriviti, mandaFeedback, proponi, riprovaGitHub, salvaProfilo, simili, type FormState, type Similarity,
 } from "./azioni";
 import { Area, ErrorText, Field, Icon, PictureField, TopicChoice, useOsForm } from "./interazioni";
 import s from "./forum.module.css";
@@ -135,12 +136,41 @@ function SignInFields({ title, next, submit, typed }: { title: string; next?: st
   );
 }
 
-export function DiscussionForm() {
-  const { state, pending, form } = useOsForm(proponi);
+/** While someone writes the title: the discussions that may already say the same. */
+function Similar({ title }: { title: string }) {
+  const [found, setFound] = useState<readonly Similarity[]>([]);
+  useEffect(() => {
+    let current = true;
+    const wait = setTimeout(() => void simili(title).catch(() => []).then((items) => { if (current) setFound(items); }), title.length < 10 ? 0 : 700);
+    return () => { current = false; clearTimeout(wait); };
+  }, [title]);
   return (
-    <form {...form} className={s.form}>
-      <Field name="titolo" label="Titolo" max={140} state={state} />
-      <TopicChoice state={state} />
+    <div aria-live="polite">
+      {title.length >= 10 && found.length > 0 && (
+        <div className={s.side}>
+          <h2>Forse se ne parla già qui</h2>
+          <ul className={s.list}>{found.map((item) => (
+            <li key={item.id}><div>
+              <Link href={discussionPath(item.id)} target="_blank" prefetch={false}>{item.titolo}<span className={s.hidden}> (nuova scheda)</span></Link>
+              <p className={s.meta}><span>{plural(item.voti, "voto", "voti")}</span><span>{plural(item.commenti, "commento", "commenti")}</span></p>
+            </div></li>
+          ))}</ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function DiscussionForm({ topic }: { topic?: string }) {
+  const { state, pending, form } = useOsForm(proponi);
+  const [title, setTitle] = useState("");
+  return (
+    <form {...form} className={s.form} onChange={(event) => { if (event.target instanceof HTMLInputElement && event.target.name === "titolo") setTitle(event.target.value.trim()); }}>
+      <div className={s.stackTight}>
+        <Field name="titolo" label="Titolo" max={140} state={state} />
+        <Similar title={title} />
+      </div>
+      <TopicChoice state={state} defaultValue={topic} />
       <Area name="testo" label="Testo" hint="Se citi un dato, metti il link alla fonte." rows={8} max={5_000} state={state} />
       <PictureField />
       <ErrorText state={state} />

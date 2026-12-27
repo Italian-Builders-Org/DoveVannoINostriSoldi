@@ -3,15 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { accessPath } from "@/lib/os/access";
-import { commentTree, discussionPath, plural } from "@/lib/os/model";
-import { visitorDiscussion } from "@/lib/os/public";
+import { commentTree, discussionPath, plural, type Author } from "@/lib/os/model";
+import { topicList, visitorDiscussion, visitorList } from "@/lib/os/public";
 import { readAccess } from "@/lib/os/session";
 import { store } from "@/lib/os/store";
 import { REPO_URL } from "@/lib/site";
-import { WithSide } from "../../colonna";
+import { People, WithSide } from "../../colonna";
 import { CommentForm } from "../../interazioni";
-import { Markdown } from "../../markdown";
-import { canTakePart, CommentTree, DiscussionActions, Figure, Meta } from "../../pezzi";
+import { Markdown, wordsWith } from "../../markdown";
+import { canTakePart, CommentTree, OnGitHubNote, DiscussionActions, Figure, Meta, SiteData, Titles } from "../../pezzi";
 import s from "../../forum.module.css";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -38,24 +38,30 @@ export default async function DiscussionPage({ params, searchParams }: Props) {
   const open = item.stato === "pubblica";
   const live = open || item.stato === "in_attesa";
   const member = canTakePart(viewer);
+  const [topics, sameTopic] = await Promise.all([topicList(), visitorList("evidenza", item.argomento, 1)]);
+  const topic = topics.find(({ id }) => id === item.argomento);
+  const more = sameTopic.filter(({ id }) => id !== item.id).slice(0, 4);
+  // Whoever opened it first, then in the order they wrote.
+  const people = [...new Map([item.autore, ...item.elenco.map((comment) => comment.autore)].filter((one): one is Author => one !== null).map((one) => [one.nome, one])).values()];
+  const words = wordsWith(people.map(({ nome }) => nome));
   return (
-    <WithSide except={item.id}><article className={s.stackWide}>
+    <WithSide seen={[item.id, ...more.map(({ id }) => id)]} first={<People people={people} />}><article className={s.stackWide}>
       <div className={s.stack}>
         <Meta item={item} now={now} />
         <h1>{item.titolo}</h1>
-        <div className={`${s.prose} ${s.lead}`}><Markdown source={item.testo} /></div>
+        <div className={`${s.prose} ${s.lead}`}><Markdown source={item.testo} words={words} github={item.origine === "github"} /></div>
         <Figure picture={item.immagine} first />
         {item.motivo && <p className={s.box}><span><strong>Motivo:</strong> {item.motivo}</span></p>}
         {item.stato === "in_attesa" && (viewer?.ruolo === "admin"
           ? <div><Link className={s.button} href="/forum/amministrazione">Decidi</Link></div>
           : <p className={s.box}>Per ora la vedono solo gli iscritti.</p>)}
         <DiscussionActions item={item} viewer={viewer} />
+        <OnGitHubNote item={item} />
       </div>
-      {live && (member ? <CommentForm discussion={item.id} /> : !viewer && <div><Link className={s.button} href={accessPath("iscriviti", discussionPath(item.id))}>Iscriviti per commentare</Link></div>)}
-      {tree.length > 0 && (
-        <section className={s.stackTight} aria-labelledby="commenti">
+      {(live || tree.length > 0) && (
+        <section className={s.stack} aria-labelledby="commenti">
           <div className={s.between}>
-            <h2 id="commenti">{plural(item.commenti, "commento", "commenti")}</h2>
+            <h2 id="commenti">{item.commenti > 0 ? plural(item.commenti, "commento", "commenti") : "Ancora nessun commento"}</h2>
             {tree.length > 4 && (
               <nav className={s.tabs} aria-label="Ordina i commenti">
                 <Link href={discussionPath(item.id)} aria-current={sort === "votati" ? "true" : undefined} prefetch={false} scroll={false}>Più votati</Link>
@@ -63,10 +69,20 @@ export default async function DiscussionPage({ params, searchParams }: Props) {
               </nav>
             )}
           </div>
-          <CommentTree items={tree} viewer={viewer} now={now} open={open} />
+          {live && (member ? <CommentForm discussion={item.id} /> : !viewer && <div><Link className={s.button} href={accessPath("iscriviti", discussionPath(item.id))}>Iscriviti per commentare</Link></div>)}
+          {tree.length > 0 && <CommentTree items={tree} viewer={viewer} now={now} open={open} author={item.autore?.nome ?? null} words={words} />}
           {item.elenco.length >= 1_000 && item.numero !== null && <p>Qui ci sono i primi mille commenti. <a href={`${REPO_URL}/issues/${item.numero}`}>Leggi gli altri su GitHub</a>.</p>}
         </section>
       )}
+      <footer className={s.stack}>
+        {more.length > 0 && (
+          <section className={s.side}>
+            <div className={s.between}><h2>Altre su {topic?.nome ?? "questo argomento"}</h2><Link className={s.plain} href={`/forum?argomento=${item.argomento}`} prefetch={false}>Vedi tutte</Link></div>
+            <Titles items={more} now={now} topics={false} />
+          </section>
+        )}
+        <SiteData topic={topic} />
+      </footer>
     </article></WithSide>
   );
 }

@@ -10,6 +10,7 @@ import { sendOut, tellWaiting } from "@/lib/os/dopo";
 import { GitHubError, importOpenIssues, pushToGitHub } from "@/lib/os/github";
 import { cleanJpeg } from "@/lib/os/jpeg";
 import { adminEmail, mailReady, sendCode, sendFeedback, sendMemberDecision, sendNoAccount } from "@/lib/os/mail";
+import { rankSimilar, searchWords } from "@/lib/os/links";
 import { discussionPath, PRIVACY_NOTICE, type Target } from "@/lib/os/model";
 import { OS_TAG } from "@/lib/os/public";
 import { pushWelcome } from "@/lib/os/push";
@@ -32,6 +33,7 @@ const BROKEN = "Si è verificato un errore. Riprova tra qualche minuto.";
 const TEN_MINUTES = 600_000;
 const codes = new SlidingWindowLimiter({ windowMs: TEN_MINUTES, max: 8 });
 const attempts = new SlidingWindowLimiter({ windowMs: TEN_MINUTES, max: 30 });
+const searches = new SlidingWindowLimiter({ windowMs: TEN_MINUTES, max: 60 });
 const messages = new SlidingWindowLimiter({ windowMs: TEN_MINUTES, max: 5 });
 
 async function allowed(limiter: SlidingWindowLimiter): Promise<boolean> {
@@ -167,6 +169,22 @@ export async function proponi(_state: FormState, form: FormData): Promise<FormSt
     return failed("proposta", error);
   }
   redirect(discussionPath(id));
+}
+
+export type Similarity = Readonly<{ id: number; titolo: string; voti: number; commenti: number }>;
+/** Only a suggestion: whatever goes wrong, the form works as before. */
+export async function simili(title: unknown): Promise<readonly Similarity[]> {
+  const words = typeof title === "string" && title.length >= 10 ? searchWords(title) : [];
+  if (words.length === 0 || !await allowed(searches)) return [];
+  try {
+    const session = await currentSession();
+    const viewer = session ? await store.viewer(session) : null;
+    if (viewer?.stato !== "attivo") return [];
+    const lists = await Promise.all(words.map((search) => store.list(session, { sort: "votate", search, limit: 20 })));
+    return rankSimilar(lists, 3).map(({ id, titolo, voti, commenti }) => ({ id, titolo, voti, commenti }));
+  } catch {
+    return [];
+  }
 }
 
 export async function commenta(_state: FormState, form: FormData): Promise<FormState> {

@@ -6,7 +6,9 @@ import "./helpers/register-ts-alias.mjs";
 // The complete path runs in a browser (scripts/browser/os.mjs). Here only what it cannot reach.
 const { cleanJpeg } = await import("../src/lib/os/jpeg.ts");
 const { commentBody, issueBody, marker, plainText, readMarker, topicOf, validSignature } = await import("../src/lib/os/github-text.ts");
-const { commentTree } = await import("../src/lib/os/model.ts");
+const { commentTree, dayName } = await import("../src/lib/os/model.ts");
+const { insidePath, mentionPattern, rankSimilar, searchWords, SITE_PAGES, topicOfPage } = await import("../src/lib/os/links.ts");
+const { flattenNavLinks, PRIMARY_NAV, NAV_SERVICE_PATHS } = await import("../src/lib/site-navigation.ts");
 const { check, commentSchema, phoneSchema, signUpSchema, topicSchema, voteSchema } = await import("../src/lib/os/validation.ts");
 const { pushKeys, pushMessage } = await import("../src/lib/os/push-text.ts");
 const { osDatabaseUrl } = await import("../src/lib/os/store.ts");
@@ -182,4 +184,52 @@ test("a notice on a locked screen never carries the reason of a decision", () =>
   const message = pushMessage({ tipo: "non_approvata", da: null, titolo: "La mensa", discussione: 7, commento: null, motivo: "Nota riservata" }, 2);
   assert.doesNotMatch(JSON.stringify(message), /riservata/u);
   assert.equal(message.url, "/forum/d/7");
+});
+
+test("only the address of the forum opens inside it, never one that looks like it", () => {
+  const forum = "https://forum.dovevannoinostrisoldi.com";
+  assert.equal(insidePath(`${forum}/forum/d/12#c4`), "/forum/d/12#c4");
+  assert.equal(insidePath(`${forum}/forum?argomento=salute`), "/forum?argomento=salute");
+  assert.equal(insidePath(`${forum}/`), "/forum");
+  for (const other of [`${forum}.evil.example/forum/d/12`, `https://evil.example/forum/d/12`, `http://forum.dovevannoinostrisoldi.com/forum`, `https://a@forum.dovevannoinostrisoldi.com/forum`,
+    `${forum}/api/forum/mcp`, `${forum}/forumfinto`, `${forum}//evil.example/forum`, "mailto:a@example.it", "non un link"]) {
+    assert.equal(insidePath(other), null, other);
+  }
+});
+
+test("a name becomes a link only for people in the discussion, whole and not inside an address", () => {
+  const found = (text, people) => {
+    const pattern = mentionPattern(people);
+    return pattern ? [...text.matchAll(new RegExp(pattern, "giu"))].map((match) => match[0]) : [];
+  };
+  assert.deepEqual(found("Grazie @Ada, e @ada bianchi! Non @Adamo né x@ada.it", ["Ada", "Ada Bianchi"]), ["@Ada", "@ada bianchi"]);
+  assert.deepEqual(found("@m.rossi. @M+", ["M.Rossi"]), ["@m.rossi"], "a dot in the name is only a dot");
+  assert.deepEqual(found("@anna-lisa (@d'elia)", ["Anna-Lisa", "D'Elia"]), ["@anna-lisa", "@d'elia"]);
+  assert.equal(mentionPattern([]), null);
+});
+
+test("similar discussions come from the words that matter, singular or plural", () => {
+  assert.deepEqual(searchWords("Come ridurre le liste d'attesa negli ospedali?"), ["ospedal", "ridurr", "attes"]);
+  assert.deepEqual(searchWords("Perché non si può fare?"), [], "no search without a real word");
+  assert.ok(searchWords("supercalifragilistichespiralidosissimevolmente ".repeat(5)).every((word) => word.length <= 40));
+  const item = (id, voti) => ({ id, voti });
+  assert.deepEqual(rankSimilar([[item(1, 0), item(2, 5)], [item(1, 0), item(3, 9)]], 2).map(({ id }) => id), [1, 3], "two words in common count more than votes");
+});
+
+test("every page of the site suggested by a topic exists, and a page leads back to its topic", () => {
+  const known = new Set([...PRIMARY_NAV.flatMap((section) => [section.href, ...flattenNavLinks(section.children ?? []).map((link) => link.href)]), ...NAV_SERVICE_PATHS]);
+  for (const [topic, pages] of Object.entries(SITE_PAGES)) for (const [href] of pages) assert.ok(known.has(href), `${topic}: ${href}`);
+  assert.equal(topicOfPage("/spese/sanita/dispositivi")?.id, "salute");
+  assert.equal(topicOfPage("/spese/difesa")?.id, "soldi");
+  assert.equal(topicOfPage("/mobilita")?.id, "trasporti");
+  assert.equal(topicOfPage("/spesette"), null);
+  assert.equal(topicOfPage("/parlamento"), null);
+});
+
+test("notices are grouped by the day in Italy, not by the clock of the server", () => {
+  const now = Date.parse("2027-01-04T22:30:00Z");
+  assert.equal(dayName("2027-01-04T21:00:00Z", now), "Oggi");
+  assert.equal(dayName("2027-01-03T23:30:00Z", now), "Oggi", "half past midnight in Rome");
+  assert.equal(dayName("2027-01-03T22:30:00Z", now), "Ieri");
+  assert.equal(dayName("2027-01-02T10:00:00Z", now), "2 gennaio");
 });

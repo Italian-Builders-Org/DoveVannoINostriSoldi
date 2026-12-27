@@ -344,6 +344,34 @@ try {
   assert.equal(await member.page.$("nav[aria-label=Principale] a[href='/forum/notifiche'] span"), null, "le notifiche lette non si contano più");
   step("voti da tastiera, voto contro, salvataggio, condivisione e notifiche");
 
+  // From one page to the next ----------------------------------------------------------------------
+  await member.go("/forum?argomento=scuola");
+  await member.click("Di cosa vuoi parlare?", "link");
+  await member.at("/forum/nuova");
+  assert.equal(await member.page.$eval("select[name=argomento]", (select) => select.value), "scuola", "l'argomento è già scelto");
+  await member.fill("Titolo", "I prezzi della mensa scolastica");
+  await member.sees("Forse se ne parla già qui");
+  assert.equal(await member.page.$eval("form [aria-live] a", (link) => link.getAttribute("href")), path);
+  await admin.go(path);
+  await admin.fill("Scrivi un commento", `@Bruna guarda anche https://forum.dovevannoinostrisoldi.com${path} per favore. @Nessuno`);
+  await admin.click("Commenta");
+  await admin.sees("guarda anche");
+  const inText = await until("il commento ha i suoi link", () => admin.page.$$eval("main li", (items, words) => {
+    const links = [...(items.findLast((item) => item.innerText.includes(words))?.querySelectorAll("a") ?? [])].filter((link) => link.closest("p")).map((link) => [link.textContent, link.getAttribute("href")]);
+    return links.length ? links : null;
+  }, "guarda anche"));
+  assert.deepEqual(inText.map(([words]) => words), ["@Bruna", `discussione ${mensa}`], "@nome porta solo a chi partecipa");
+  assert.equal(inText[1][1], path, "un link al forum resta nel forum");
+  await admin.click("@Bruna", "link");
+  await until("si apre il profilo", async () => (await admin.page.$eval("h1", (title) => title.textContent)) === "Bruna");
+  await visitor.go(path);
+  await visitor.sees("I dati sul sito:");
+  assert.match(await visitor.page.$eval("[class*=siteData] a", (link) => link.href), /^https:\/\/www\.dovevannoinostrisoldi\.com\/./u);
+  await visitor.go("/spese/sanita");
+  assert.match(await visitor.page.$eval("[data-section-continue] p a", (link) => link.href), /\/forum\?argomento=salute$/u, "dai dati si arriva all'argomento giusto");
+  step("argomento già scelto, discussioni simili, nomi e link nei testi, passaggio dal sito al forum e ritorno");
+
+
   // The app and the notices on the phone -----------------------------------------------------------
   const visitorSession = await visitor.context.newPage();
   await visitorSession.goto(`${siteUrl}/forum`, { waitUntil: "networkidle0" });
@@ -720,7 +748,7 @@ try {
           const limit = document.documentElement.clientWidth;
           return [...document.querySelectorAll("main *, header *, footer *")].filter((element) => {
             const box = element.getBoundingClientRect();
-            return box.width > 0 && box.right > limit + 1 && !element.closest("[data-table], pre, [class*=hidden], [class*=trap]");
+            return box.width > 0 && box.right > limit + 1 && !element.closest("[data-table], pre, [class*=hidden], [class*=trap], [class*=strip], [class*=siteData]");
           }).slice(0, 3).map((element) => element.outerHTML.slice(0, 120));
         });
         assert.deepEqual(wide, [], `${name} a ${size}px esce dallo schermo`);

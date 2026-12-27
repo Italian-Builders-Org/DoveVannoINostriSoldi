@@ -78,7 +78,7 @@ const shot = async (name) => {
     // Colours change with a short transition.
     await new Promise((resolve) => setTimeout(resolve, 400));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth
-      && [...document.querySelectorAll("main *")].every((element) => element.closest("[class*=trap], [class*=hidden]") || element.getBoundingClientRect().right <= document.documentElement.clientWidth + 1)), `${name} a ${width}px esce dallo schermo`);
+      && [...document.querySelectorAll("main *")].every((element) => element.closest("[class*=trap], [class*=hidden], [class*=strip], [class*=siteData]") || element.getBoundingClientRect().right <= document.documentElement.clientWidth + 1)), `${name} a ${width}px esce dallo schermo`);
     assert.equal((await page.$$("h1")).length, 1);
     await page.screenshot({ path: `artifacts/browser/os-agente-${name}-${width}${theme === "dark" ? "-scuro" : ""}.png`, fullPage: true });
   }

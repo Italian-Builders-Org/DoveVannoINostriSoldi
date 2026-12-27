@@ -87,6 +87,21 @@ export function Places({ member, waiting }: { member: boolean; waiting: number |
   );
 }
 
+/** On small screens the topics are also above the list, in one row that scrolls. */
+export function TopicStrip({ current }: { current: Topic | null }) {
+  const here = useRef<HTMLAnchorElement>(null);
+  useEffect(() => { here.current?.scrollIntoView({ block: "nearest", inline: "center" }); }, [current]);
+  return (
+    <nav className={`${s.strip} ${s.narrow}`} aria-label="Argomenti">
+      {useContext(Topics).map(({ id, nome, icona, colore }) => (
+        <Link key={id} ref={id === current ? here : undefined} href={`/forum?argomento=${id}`} prefetch={false} aria-current={id === current ? "true" : undefined}>
+          <Tile icon={icona} color={colore} />{nome}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 /** On small screens the places open over the page. */
 export function MenuButton(places: { member: boolean; waiting: number | null }) {
   const [open, setOpen] = useState(false);
@@ -316,7 +331,7 @@ export function Fold({ head, children, actions, more, reply, answers, replies }:
       <div className={s.actions}>
         {actions}
         {reply && <button type="button" className={s.plain} aria-expanded={replying} onClick={() => setReplying(!replying)}><Icon sign={replying ? "close" : "reply"} />{replying ? "Annulla" : "Rispondi"}</button>}
-        {answers > 0 && <button type="button" className={s.plain} aria-expanded={!folded} onClick={() => setFolded(!folded)}>{folded ? "Mostra risposte" : "Nascondi risposte"}</button>}
+        {answers > 0 && <button type="button" className={s.plain} aria-expanded={!folded} onClick={() => setFolded(!folded)}>{folded ? "Mostra" : "Nascondi"}<span className={s.hidden}> risposte</span></button>}
         {more}
       </div>
       {replying && <div ref={box} className={s.panel}>{reply}</div>}

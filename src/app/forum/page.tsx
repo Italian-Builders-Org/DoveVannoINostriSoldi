@@ -3,9 +3,10 @@ import { isSort, PAGE_SIZE, SORTS, type Sort } from "@/lib/os/model";
 import { MAX_PAGES, topicList, visitorList } from "@/lib/os/public";
 import { readAccess } from "@/lib/os/session";
 import { store } from "@/lib/os/store";
+import { Welcome } from "./benvenuto";
 import { WithSide } from "./colonna";
-import { Tile } from "./interazioni";
-import { DiscussionList } from "./pezzi";
+import { Icon, Tile, TopicStrip } from "./interazioni";
+import { canTakePart, Compose, DiscussionList, SiteData } from "./pezzi";
 import s from "./forum.module.css";
 
 type Query = Promise<Record<string, string | string[] | undefined>>;
@@ -33,15 +34,29 @@ export default async function DiscussionsPage({ searchParams }: { searchParams: 
     return params.size ? `/forum?${params}` : "/forum";
   };
   const filtered = Boolean(search || topic);
+  const items = found.slice(0, PAGE_SIZE);
+  const member = canTakePart(viewer);
+  // Only on the first page people see: from there on they already know where they are.
+  const welcome = !viewer && !filtered && sort === "evidenza" && page === 1;
   return (
-    <WithSide>
-      <h1 className={filtered ? s.listTitle : s.hidden}>{entry && !search && <Tile icon={entry.icona} color={entry.colore} />}{search ? `«${search}»` : entry?.nome ?? "Discussioni"}</h1>
+    // The first ones are on the screen together with the column on the right.
+    <WithSide seen={items.slice(0, 6).map(({ id }) => id)}>
+      {topic && !search && <TopicStrip current={topic} />}
+      {welcome ? <Welcome /> : <h1 className={filtered ? s.listTitle : s.hidden}>{entry && !search && <Tile icon={entry.icona} color={entry.colore} />}{search ? `«${search}»` : entry?.nome ?? "Discussioni"}</h1>}
+      {!search && <SiteData topic={entry} />}
+      {!topic && !search && <TopicStrip current={null} />}
+      {member && !search && <Compose viewer={viewer!} topic={topic} />}
       {/* On large screens the menu on the left has the same choices, except inside a topic or a search. */}
       <nav className={filtered ? s.tabs : `${s.tabs} ${s.narrow}`} aria-label="Ordina">
         {(Object.keys(SORTS) as Sort[]).map((value) => <Link key={value} href={link({ ordine: value })} aria-current={value === sort ? "true" : undefined} prefetch={false}>{SORTS[value]}</Link>)}
       </nav>
-      <DiscussionList items={found.slice(0, PAGE_SIZE)} viewer={viewer} now={new Date().getTime()}
-        empty={filtered ? "Nessuna discussione trovata." : "Ancora nessuna discussione."} />
+      <DiscussionList items={items} viewer={viewer} now={new Date().getTime()} topics={!topic} empty={<>
+        <p>{filtered ? "Nessuna discussione trovata." : "Ancora nessuna discussione."}</p>
+        <div className={s.buttons}>
+          {member && <Link className={s.button} href={topic ? `/forum/nuova?argomento=${topic}` : "/forum/nuova"} prefetch={false}><Icon sign="plus" />Apri la prima</Link>}
+          {filtered && <Link className={`${s.button} ${s.quiet}`} href="/forum" prefetch={false}>Tutte le discussioni</Link>}
+        </div>
+      </>} />
       {(page > 1 || (found.length > PAGE_SIZE && page < MAX_PAGES)) && (
         <nav className={s.buttons} aria-label="Pagine">
           {page > 1 && <Link className={`${s.button} ${s.quiet}`} href={link({ pagina: page - 1 })} prefetch={false}>Precedenti</Link>}

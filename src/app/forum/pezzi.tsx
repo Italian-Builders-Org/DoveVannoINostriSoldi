@@ -5,9 +5,10 @@ import { avatarLayers } from "@/lib/os/avatar";
 import { plainText } from "@/lib/os/github-text";
 import {
   discussionPath, picturePath, plural, profilePath, timeAgo,
-  type Author, type Comment, type CommentNode, type Discussion, type Picture, type Viewer,
+  type Author, type Comment, type CommentNode, type Discussion, type Picture, type TopicEntry, type Viewer,
 } from "@/lib/os/model";
-import { REPO_URL } from "@/lib/site";
+import { SITE_PAGES } from "@/lib/os/links";
+import { PUBLIC_SITE_URL, REPO_URL } from "@/lib/site";
 import { CommentForm, Fold, Icon, More, Save, Share, TopicName, Vote } from "./interazioni";
 import { Markdown } from "./markdown";
 import s from "./forum.module.css";
@@ -44,6 +45,12 @@ const STATES: Partial<Record<Discussion["stato"], string>> = { in_attesa: "Da ap
 
 const State = ({ item }: { item: Discussion }) => STATES[item.stato] ? <span className={`${s.tag} ${s.tagStrong}`}>{STATES[item.stato]}</span> : null;
 
+const OnGitHub = ({ item }: { item: Discussion }) => item.numero === null ? null : (
+  <a className={s.tag} href={`${REPO_URL}/issues/${item.numero}`} target="_blank" rel="noopener">
+    GitHub #{item.numero}{!item.aperta && ", chiusa"}
+  </a>
+);
+
 export function Meta({ item, now }: { item: Discussion; now: number }) {
   return (
     <div className={s.meta}>
@@ -52,26 +59,72 @@ export function Meta({ item, now }: { item: Discussion; now: number }) {
       <time dateTime={item.creata}>{timeAgo(item.creata, now)}</time>
       <State item={item} />
       {item.stato === "pubblica" && item.numero === null && item.issue !== "no" && <span className={s.tag}>{item.issue === "richiesta" ? "Issue richiesta" : "Issue approvata"}</span>}
-      {item.numero !== null && (
-        <a className={s.tag} href={`${REPO_URL}/issues/${item.numero}`} target="_blank" rel="noopener">
-          GitHub #{item.numero}{!item.aperta && ", chiusa"}
-        </a>
-      )}
+      <OnGitHub item={item} />
     </div>
+  );
+}
+
+/** What it means for a discussion to be on GitHub, for people who have never heard of it. */
+export function OnGitHubNote({ item }: { item: Discussion }) {
+  if (item.stato !== "pubblica" || (item.numero === null && item.issue === "no")) return null;
+  const text = item.numero === null
+    ? item.issue === "richiesta" ? "Qualcuno ha chiesto di metterla tra le cose da fare del progetto. Decide un amministratore." : "È tra le cose da fare del progetto. Tra poco comparirà anche su GitHub."
+    : item.aperta ? "È tra le cose da fare del progetto, su GitHub. I commenti si leggono sia qui sia lì." : "Su GitHub questa cosa da fare è stata chiusa.";
+  return <p className={s.note}><Icon sign="issue" /><span>{text} <Link href="/forum/come-funziona" prefetch={false}>Come funziona</Link></span></p>;
+}
+
+/** From a topic to the data of the site about it. */
+export function SiteData({ topic }: { topic: TopicEntry | undefined }) {
+  const pages = topic && SITE_PAGES[topic.id];
+  if (!pages) return null;
+  return (
+    <p className={s.siteData}>
+      <Icon sign="popular" /><span>I dati sul sito:</span>
+      {pages.map(([href, label]) => <a key={href} href={`${PUBLIC_SITE_URL}${href}`}>{label}</a>)}
+    </p>
+  );
+}
+
+/** Where members start writing: it looks like a field and opens the form, with the topic already chosen. */
+export function Compose({ viewer, topic }: { viewer: Viewer; topic: string | null }) {
+  return (
+    <Link className={s.compose} href={topic ? `/forum/nuova?argomento=${topic}` : "/forum/nuova"} prefetch={false}>
+      <Avatar value={viewer.avatar} name={viewer.nome} /><span>Di cosa vuoi parlare?</span><Icon sign="pencil" />
+    </Link>
+  );
+}
+
+/** Titles only, for the lists next to a page or under it. */
+export function Titles({ items, now, topics = true }: { items: readonly Discussion[]; now: number; topics?: boolean }) {
+  return (
+    <ul>
+      {items.map((item) => (
+        <li key={item.id}>
+          <div>
+            <div className={s.meta}>{topics && <TopicName topic={item.argomento} />}<time dateTime={item.creata}>{timeAgo(item.creata, now)}</time></div>
+            <Link href={discussionPath(item.id)} prefetch={false}>{item.titolo}</Link>
+            <p className={s.meta}><span>{plural(item.voti, "voto", "voti")}</span><span>{plural(item.commenti, "commento", "commenti")}</span></p>
+          </div>
+          <Figure picture={item.immagine} small />
+        </li>
+      ))}
+    </ul>
   );
 }
 
 export const canTakePart = (viewer: Viewer | null) => viewer?.stato === "attivo";
 
 /** A discussion in the list: the whole box leads to it, the commands stay on top. */
-export function Post({ item, viewer, now }: { item: Discussion; viewer: Viewer | null; now: number }) {
+export function Post({ item, viewer, now, topics }: { item: Discussion; viewer: Viewer | null; now: number; topics: boolean }) {
   const text = plainText(item.testo).slice(0, 400);
   return (
     <li className={s.post}>
       <div className={s.meta}>
-        <TopicName topic={item.argomento} />
+        {topics && <TopicName topic={item.argomento} />}
+        <Byline author={item.autore} />
         <time dateTime={item.creata}>{timeAgo(item.creata, now)}</time>
         <State item={item} />
+        <OnGitHub item={item} />
       </div>
       <h2 className={s.postTitle}><Link href={discussionPath(item.id)} prefetch={false}>{item.titolo}</Link></h2>
       {text && <p className={s.excerpt}>{text}</p>}
@@ -80,20 +133,26 @@ export function Post({ item, viewer, now }: { item: Discussion; viewer: Viewer |
         <Vote kind="discussione" id={item.id} total={item.voti} mine={item.mioVoto} own={item.mia} member={canTakePart(viewer)} pill />
         <Link className={s.pill} href={`${discussionPath(item.id)}#commenti`} prefetch={false} aria-label={plural(item.commenti, "commento", "commenti")}><Icon sign="comment" />{item.commenti}</Link>
         {item.stato === "pubblica" && <Share path={discussionPath(item.id)} title={item.titolo} pill />}
+        {canTakePart(viewer) && (item.stato === "pubblica" || item.stato === "in_attesa") && <Save id={item.id} saved={item.salvata} />}
       </div>
     </li>
   );
 }
 
-export function DiscussionList({ items, viewer, now, empty }: { items: readonly Discussion[]; viewer: Viewer | null; now: number; empty: ReactNode }) {
-  if (items.length === 0) return <p className={s.empty}>{empty}</p>;
-  return <ul className={s.posts}>{items.map((item) => <Post key={item.id} item={item} viewer={viewer} now={now} />)}</ul>;
+/** `topics`: false where every discussion has the same one. */
+export function DiscussionList({ items, viewer, now, empty, topics = true }: { items: readonly Discussion[]; viewer: Viewer | null; now: number; empty: ReactNode; topics?: boolean }) {
+  if (items.length === 0) return <div className={s.empty}>{empty}</div>;
+  return <ul className={s.posts}>{items.map((item) => <Post key={item.id} item={item} viewer={viewer} now={now} topics={topics} />)}</ul>;
 }
 
-function CommentItem({ item, viewer, now, open, depth }: { item: CommentNode; viewer: Viewer | null; now: number; open: boolean; depth: number }) {
+/** The same for every comment of a page. `author`: who opened the discussion. */
+type Thread = Readonly<{ viewer: Viewer | null; now: number; open: boolean; author: string | null; words: RegExp }>;
+
+function CommentItem({ item, thread, depth }: { item: CommentNode; thread: Thread; depth: number }) {
+  const { viewer, now, open, author, words } = thread;
   const replies = item.risposte.length > 0 && (
     <ul className={depth < 5 ? s.replies : s.repliesFlat}>
-      {item.risposte.map((reply) => <CommentItem key={reply.id} item={reply} viewer={viewer} now={now} open={open} depth={depth + 1} />)}
+      {item.risposte.map((reply) => <CommentItem key={reply.id} item={reply} thread={thread} depth={depth + 1} />)}
     </ul>
   );
   if (item.stato !== "pubblico") {
@@ -105,6 +164,7 @@ function CommentItem({ item, viewer, now, open, depth }: { item: CommentNode; vi
       <Fold
         head={<div className={s.meta}>
           <Byline author={item.autore} strong />
+          {author !== null && item.autore?.nome === author && <span className={s.tag}>Autore</span>}
           <time dateTime={item.creato}>{timeAgo(item.creato, now)}</time>
         </div>}
         answers={depth === 0 ? item.risposte.length : 0}
@@ -119,15 +179,15 @@ function CommentItem({ item, viewer, now, open, depth }: { item: CommentNode; vi
         )}
         reply={member ? <CommentForm discussion={item.discussione} parent={item.id} /> : null}
       >
-        <div className={s.prose}><Markdown source={item.testo} /></div>
+        <div className={s.prose}><Markdown source={item.testo} words={words} github={item.origine === "github"} /></div>
         <Figure picture={item.immagine} />
       </Fold>
     </li>
   );
 }
 
-export function CommentTree({ items, viewer, now, open }: { items: readonly CommentNode[]; viewer: Viewer | null; now: number; open: boolean }) {
-  return <ul className={s.comments}>{items.map((item) => <CommentItem key={item.id} item={item} viewer={viewer} now={now} open={open} depth={0} />)}</ul>;
+export function CommentTree({ items, ...thread }: Thread & { items: readonly CommentNode[] }) {
+  return <ul className={s.comments}>{items.map((item) => <CommentItem key={item.id} item={item} thread={thread} depth={0} />)}</ul>;
 }
 
 export function CommentLines({ items, now }: { items: readonly Comment[]; now: number }) {

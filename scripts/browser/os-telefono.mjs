@@ -55,7 +55,7 @@ const problems = (page) => page.evaluate(() => {
   for (const one of all) {
     const box = one.getBoundingClientRect();
     if (!box.width || !box.height) continue;
-    if ((box.right > limit + 1 || box.left < -1) && !one.closest("pre, table, [data-table], svg")) found.push(`esce dallo schermo: ${name(one)}`);
+    if ((box.right > limit + 1 || box.left < -1) && !one.closest("pre, table, [data-table], svg, [class*=strip], [class*=siteData]")) found.push(`esce dallo schermo: ${name(one)}`);
     if (one.matches("input:not([type=checkbox], [type=radio], [type=file], [type=hidden]), textarea, select") && parseFloat(getComputedStyle(one).fontSize) < 16) found.push(`Safari ingrandisce la pagina: ${name(one)}`);
     // Links inside a sentence follow the text.
     if (one.matches("button, summary, a[class], header a, nav a, footer div a") && !one.closest("p, li > a > *") && Math.min(box.width, box.height) < 32 && !easy(one)) found.push(`troppo piccolo per un dito, ${Math.round(box.width)}x${Math.round(box.height)}: ${name(one)}`);

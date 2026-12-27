@@ -17,7 +17,21 @@ in `src/app/forum/forum.module.css`, che per questo è escluso da `tests/design-
 
 La struttura è quella di Reddit: menu a sinistra con popolari, nuove e argomenti,
 discussioni al centro, post recenti e più popolari a destra. Sotto i 1240 px la
-colonna destra sparisce, sotto i 1000 px il menu si apre dall'icona in alto.
+colonna destra sparisce, sotto i 1000 px il menu si apre dall'icona in alto e gli
+argomenti stanno anche in una riga che scorre. La colonna destra non ripete le
+discussioni già al centro. Chi non ha un account trova in cima un benvenuto breve.
+
+Le pagine si collegano così (`src/lib/os/links.ts`):
+
+- Ogni argomento porta alle pagine del sito con i dati, e quelle pagine portano
+  all'argomento. Il link dal sito compare solo con `DVNS_OS_OPEN=1`. Un argomento nuovo,
+  creato in Amministrazione, non ha pagine finché non lo si aggiunge a `SITE_PAGES`.
+- Sotto una discussione ci sono le altre dello stesso argomento, a destra chi partecipa.
+- `@nome` porta al profilo solo se quella persona è nella discussione, e non manda avvisi.
+  `#numero` porta a GitHub solo nei testi scritti lì.
+- Mentre si scrive un titolo compaiono le discussioni simili: al massimo tre parole
+  cercate, una ricerca per parola, solo per gli iscritti, 60 in dieci minuti per IP e istanza.
+
 Ogni argomento ha un colore suo, sempre lo stesso, dietro la sua icona. Icone e
 colori tra cui scegliere stanno in `src/lib/os/icons.ts`. Il verde acqua resta per
 pulsanti e avvisi.

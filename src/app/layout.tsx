@@ -68,7 +68,7 @@ export default function RootLayout({
           </ChromeUnlessImmersive>
           <div id="contenuto-principale" tabIndex={-1}>{children}</div>
           <ChromeUnlessImmersive>
-            <SectionContinue />
+            <SectionContinue forum={forumUrl()} />
             <SiteFooterShell forum={forumUrl()} />
           </ChromeUnlessImmersive>
         </div>

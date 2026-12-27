@@ -176,6 +176,17 @@ export function timeAgo(iso: string, now: number): string {
   return new Intl.DateTimeFormat("it-IT", { dateStyle: "long", timeZone: "Europe/Rome" }).format(new Date(iso));
 }
 
+/** The day of a notice, as people in Italy see it. */
+export function dayName(iso: string, now: number): string {
+  const day = (value: number) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(new Date(value));
+  const then = day(Date.parse(iso));
+  const today = day(now);
+  if (then === today) return "Oggi";
+  // Calendar days, so that the change of the hour does not move anyone to the day before.
+  if (then === new Date(Date.parse(today) - DAY).toISOString().slice(0, 10)) return "Ieri";
+  return new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", timeZone: "Europe/Rome" }).format(new Date(iso));
+}
+
 export function plural(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many}`;
 }

@@ -48,7 +48,7 @@ export const datasetQuerySchema = z.object({
   table: z.string().max(40)
     .describe("Id della tabella pubblicata dal dataset selezionato, per esempio beneficiari_02.")
     .optional(),
-  family: z.string().max(20)
+  family: z.string().max(30)
     .describe("Famiglia di misure del dataset selezionato, oppure codice tipologia familiare (CL_TIPOLOGIA_FAMILIARE2) per istat_poverta_soglia_assoluta.")
     .optional(),
   breakdown: z.string().max(20)

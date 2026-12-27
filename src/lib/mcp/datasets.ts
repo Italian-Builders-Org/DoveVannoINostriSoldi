@@ -1040,6 +1040,13 @@ export async function queryPublicDataset(
         ...queryInpsNaspi({ table: query.table, measure: query.measure, year: query.year, territory: query.territory }),
       });
     }
+    case "rna_aiuti_stato": {
+      const { queryRnaAiutiStato } = await import("@/lib/rna-aiuti-stato-snapshot");
+      return jsonSafe({
+        dataset: query.dataset,
+        ...queryRnaAiutiStato({ table: query.table, year: query.year, key: query.code, form: query.family }),
+      });
+    }
     case "inps_assegno_unico": {
       const { queryInpsAssegnoUnico } = await import("@/lib/inps-assegno-unico-snapshot");
       return jsonSafe({

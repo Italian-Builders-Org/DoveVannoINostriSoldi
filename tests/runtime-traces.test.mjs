@@ -34,6 +34,17 @@ function explicitRuntimeFile(route, file) {
     && !matchingRuntimeFile(nextConfig.outputFileTracingExcludes, route, file);
 }
 
+test("the State aid page and API trace their snapshot without the company atlas", () => {
+  const aid = "src/data/generated/rna-aiuti-stato.data.json";
+  const atlas = "src/data/generated/company-atlas-snapshot.json";
+  for (const route of ["imprese/aiuti-di-stato", "api/imprese/aiuti-di-stato"]) {
+    assert.equal(explicitRuntimeFile(route, aid), true, route);
+    assert.equal(explicitRuntimeFile(route, atlas), false, route);
+  }
+  assert.equal(explicitRuntimeFile("imprese", atlas), true);
+  for (const route of ["fonti", "api/assistant/chat", "api/mcp"]) assert.equal(explicitRuntimeFile(route, aid), true, route);
+});
+
 test("chunk digest ships only with the SQL corpus build, including mixed backend profiles", async () => {
   const keys = ["DVNS_DATA_BACKEND", "DVNS_HEAVY_DATA_BACKEND", "DVNS_DATABASE_URL", "DVNS_ARCHIVE_PUBLISHABLE_KEY", "DVNS_ARCHIVE_EMAIL", "DVNS_ARCHIVE_PASSWORD"];
   const previous = keys.map((key) => process.env[key]);

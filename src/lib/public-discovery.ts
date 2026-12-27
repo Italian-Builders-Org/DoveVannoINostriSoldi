@@ -67,6 +67,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/governi/domande",
   "/programmi",
   "/imprese",
+  "/imprese/aiuti-di-stato",
   "/inflazione",
   "/analisi/immobili-italia-2026",
   "/economia",

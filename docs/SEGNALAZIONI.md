@@ -118,7 +118,7 @@ Verifica manuale prevista: 390, 768 e 1280 px, tastiera (`Tab`, `Enter`,
 
 1. Creare una GitHub App nell'organizzazione con permesso *Issues: Read and
    write*, installata solo su `DoveVannoINostriSoldi`. Le segnalazioni non usano
-   webhook: quello della stessa App serve a [DVNS OS](DVNS_OS.md).
+   webhook: quello della stessa App serve a [DVNS Forum](DVNS_FORUM.md).
 2. Generare una chiave privata e annotare App ID e Installation ID.
 3. Impostare le tre variabili su Vercel (Production e, se utile, Preview).
 4. Creare la label `segnalazione` nel repository.

@@ -1,4 +1,4 @@
-/** Checks what people write in DVNS OS. Every message is shown as it is. */
+/** Checks what people write in DVNS Forum. Every message is shown as it is. */
 import { z } from "zod";
 import { normalizeUserText } from "@/lib/report/contract";
 import { isAvatar } from "@/lib/os/avatar";

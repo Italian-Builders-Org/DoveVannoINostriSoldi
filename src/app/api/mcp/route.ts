@@ -6,6 +6,7 @@ import {
   reportMcpHandlerError,
   reportMcpOperationalEvent,
 } from "@/lib/mcp/operational-telemetry";
+import { PUBLIC_MCP_ENDPOINT } from "@/lib/site";
 import { ConcurrencyLimiter, SlidingWindowLimiter, clientAddress } from "@/lib/report/rate-limit";
 
 export const runtime = "nodejs";
@@ -129,6 +130,8 @@ function isLoopbackHost(value: string): boolean {
 function allowedHosts(request: Request): Set<string> {
   const requestUrl = new URL(request.url);
   const configured = [
+    // Vercel picks VERCEL_PROJECT_PRODUCTION_URL among the project's domains: adding one can change it.
+    new URL(PUBLIC_MCP_ENDPOINT).host,
     ...(process.env.MCP_ALLOWED_HOSTS ?? "").split(","),
     process.env.VERCEL_PROJECT_PRODUCTION_URL,
     process.env.VERCEL_URL,

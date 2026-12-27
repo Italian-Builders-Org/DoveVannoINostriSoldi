@@ -8,7 +8,7 @@ export async function startFakeServices({ repository, siteUrl, webhookSecret }) 
 
   async function deliver(kind, payload, secret = webhookSecret) {
     const body = JSON.stringify({ repository: { full_name: repository }, ...payload });
-    const response = await fetch(`${siteUrl}/api/os/github`, {
+    const response = await fetch(`${siteUrl}/api/forum/github`, {
       method: "POST", body,
       headers: {
         "content-type": "application/json", "x-github-event": kind,

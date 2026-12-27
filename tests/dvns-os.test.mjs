@@ -47,13 +47,13 @@ test("our mark cannot be forged, reused for another text or read from the middle
 });
 
 test("texts reach GitHub without notifying strangers, hiding content or pretending to be someone else", () => {
-  const links = { page: "https://os.example/os/d/1", picture: null, pictureNote: "" };
+  const links = { page: "https://os.example/forum/d/1", picture: null, pictureNote: "" };
   const body = commentBody({ text: "Ciao @maria <!-- nascosto", author: "A* [B](http://x)", links, mark: "<!-- fine -->", parent: { autore: "@luca", testo: "**prima** riga\nseconda riga" } });
   assert.doesNotMatch(body, /@(?:maria|luca)/u);
   assert.equal(body.match(/<!--/gu).length, 1, "only our own mark is hidden");
   assert.doesNotMatch(body, /\[B\]\(http/u);
   assert.match(body, /prima riga seconda riga/u);
-  assert.match(issueBody({ text: "x", author: "Ada [x](http://x)", links, mark: "" }), /_Proposta da Ada [^\n]*su \[DVNS OS\]\(https:\/\/os\.example\/os\/d\/1\)/u);
+  assert.match(issueBody({ text: "x", author: "Ada [x](http://x)", links, mark: "" }), /_Proposta da Ada [^\n]*su \[DVNS Forum\]\(https:\/\/os\.example\/forum\/d\/1\)/u);
 });
 
 test("webhook signatures match GitHub's format and nothing else", () => {
@@ -118,7 +118,7 @@ test("only the forum role on the site's database is accepted, and local shortcut
     process.env.VERCEL = "1";
     assert.equal(osDatabaseUrl(local), null);
     assert.equal(outsideOrigin("https://api.github.com"), "https://api.github.com");
-    assert.equal(osOrigin(), "https://os.dovevannoinostrisoldi.com");
+    assert.equal(osOrigin(), "https://forum.dovevannoinostrisoldi.com");
   } finally {
     process.env = saved;
   }
@@ -131,9 +131,9 @@ const CLAUDE = "https://claude.ai/api/mcp/auth_callback";
 test("the forum opens on one address only, from every host of the site", () => {
   const visit = (host, path) => proxy(new NextRequest(`https://${host}${path}`, { headers: { host } })).headers.get("location");
   for (const host of ["www.dovevannoinostrisoldi.com", "politici.dovevannoinostrisoldi.com", "comuni.dovevannoinostrisoldi.com", "dovevannoinostrisoldi.it"]) {
-    assert.equal(visit(host, "/os/entra?da=x"), "https://os.dovevannoinostrisoldi.com/os/entra?da=x", host);
+    assert.equal(visit(host, "/forum/entra?da=x"), "https://forum.dovevannoinostrisoldi.com/forum/entra?da=x", host);
   }
-  for (const host of ["os.dovevannoinostrisoldi.com", "127.0.0.1:3000", "dovevannoinostrisoldi.com.example.org"]) assert.equal(visit(host, "/os/entra"), null, host);
+  for (const host of ["forum.dovevannoinostrisoldi.com", "127.0.0.1:3000", "dovevannoinostrisoldi.com.example.org"]) assert.equal(visit(host, "/forum/entra"), null, host);
   assert.equal(visit("www.dovevannoinostrisoldi.com", "/osservatorio"), null);
 });
 
@@ -150,7 +150,7 @@ test("an agent cannot rewrite its registration, borrow another address or drop t
   assert.equal(readClient(SECRET, id).name, "Claude b");
   const forged = `${Buffer.from(JSON.stringify(["Claude", ["https://evil.example/"]])).toString("base64url")}.${id.split(".")[1]}`;
   assert.equal(readClient(SECRET, forged), null);
-  const ask = { response_type: "code", client_id: id, redirect_uri: "http://localhost:51234/callback", code_challenge: "a".repeat(43), code_challenge_method: "S256", state: "x&y", resource: `${ORIGIN}/api/os/mcp` };
+  const ask = { response_type: "code", client_id: id, redirect_uri: "http://localhost:51234/callback", code_challenge: "a".repeat(43), code_challenge_method: "S256", state: "x&y", resource: `${ORIGIN}/api/forum/mcp` };
   const read = (change = {}) => readAuthorization(SECRET, ORIGIN, new URLSearchParams({ ...ask, ...change }));
   assert.equal(backTo(read(), ORIGIN, { code: "c" }), "http://localhost:51234/callback?code=c&state=x%26y&iss=https%3A%2F%2Fos.example");
   for (const change of [{ client_id: forged }, { redirect_uri: "http://localhost:51234/altro" }, { redirect_uri: "https://claude.com/api/mcp/auth_callback" }, { code_challenge: "" },

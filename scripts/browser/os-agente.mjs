@@ -1,5 +1,5 @@
 /**
- * A member connects an agent to DVNS OS and works with it, with the official
+ * A member connects an agent to DVNS Forum and works with it, with the official
  * MCP client on one side and a real browser on the other.
  *
  *   npm run build
@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { Client, StreamableHTTPClientTransport, UnauthorizedError } from "@modelcontextprotocol/client";
 import postgres from "postgres";
-import { startSite } from "../os/ambiente.mjs";
+import { startSite } from "../forum/ambiente.mjs";
 import { closeBrowser, installDiagnostics, launchBrowser } from "./harness.mjs";
 
 const ADMIN = "gestione@example.it";
@@ -25,7 +25,7 @@ const hash = (value) => createHash("sha256").update(value).digest("hex");
 
 const site = await startSite({ adminEmail: ADMIN, dev: process.argv.includes("--dev") });
 const { siteUrl, db, fake } = site;
-const mcpUrl = `${siteUrl}/api/os/mcp`;
+const mcpUrl = `${siteUrl}/api/forum/mcp`;
 const browser = await launchBrowser();
 const web = postgres(site.webUrl, { max: 1, onnotice: () => {} });
 
@@ -131,12 +131,12 @@ try {
   // Discovery ----------------------------------------------------------------------------------
   const refused = await raw();
   assert.equal(refused.status, 401);
-  assert.match(refused.headers.get("www-authenticate"), new RegExp(`resource_metadata="${siteUrl}/.well-known/oauth-protected-resource/api/os/mcp"`, "u"));
-  assert.equal((await fetch(`${siteUrl}/.well-known/oauth-protected-resource/api/os/mcp`).then((r) => r.json())).resource, mcpUrl);
-  for (const path of ["/.well-known/oauth-authorization-server", "/.well-known/oauth-protected-resource", "/api/os/mcp"]) {
+  assert.match(refused.headers.get("www-authenticate"), new RegExp(`resource_metadata="${siteUrl}/.well-known/oauth-protected-resource/api/forum/mcp"`, "u"));
+  assert.equal((await fetch(`${siteUrl}/.well-known/oauth-protected-resource/api/forum/mcp`).then((r) => r.json())).resource, mcpUrl);
+  for (const path of ["/.well-known/oauth-authorization-server", "/.well-known/oauth-protected-resource", "/api/forum/mcp"]) {
     assert.equal((await fetch(siteUrl.replace("127.0.0.1", "localhost") + path)).status, 404, `${path} non esiste sugli altri indirizzi`);
   }
-  assert.equal((await post("/api/os/oauth/register", { client_name: "Claude", redirect_uris: ["https://evil.example/cb"] }, "application/json")).status, 400);
+  assert.equal((await post("/api/forum/oauth/register", { client_name: "Claude", redirect_uris: ["https://evil.example/cb"] }, "application/json")).status, 400);
   step("senza chiave si viene mandati a collegarsi, e un sito sconosciuto non può registrarsi");
 
   // Sign in, refuse, allow -----------------------------------------------------------------------
@@ -162,7 +162,7 @@ try {
   assert.equal(await page.$("main form"), null);
   await page.goto(keys.asked.href, { waitUntil: "networkidle0" });
   const used = await allow(keys);
-  const again = await post("/api/os/oauth/token", { grant_type: "authorization_code", code: used, client_id: keys.client.client_id, redirect_uri: CALLBACK, code_verifier: keys.verifier });
+  const again = await post("/api/forum/oauth/token", { grant_type: "authorization_code", code: used, client_id: keys.client.client_id, redirect_uri: CALLBACK, code_verifier: keys.verifier });
   assert.deepEqual([again.status, (await again.json()).error], [400, "invalid_grant"], "un codice vale una volta");
   step("si entra, si torna alla richiesta, si può dire di no, e un indirizzo cambiato viene fermato");
 
@@ -172,10 +172,10 @@ try {
   const before = answers.length;
   await click("Collega");
   const taken = (await until("il codice esce", () => answers[before])).get("code");
-  const exchange = (change) => post("/api/os/oauth/token", { grant_type: "authorization_code", code: taken, client_id: stolen.client.client_id, redirect_uri: CALLBACK, code_verifier: stolen.verifier, ...change }).then((r) => r.status);
+  const exchange = (change) => post("/api/forum/oauth/token", { grant_type: "authorization_code", code: taken, client_id: stolen.client.client_id, redirect_uri: CALLBACK, code_verifier: stolen.verifier, ...change }).then((r) => r.status);
   assert.equal(await exchange({ code_verifier: "x".repeat(43) }), 400, "senza la prova di chi l'ha chiesto");
   assert.equal(await exchange({ redirect_uri: "http://localhost:1/callback" }), 400);
-  const other = await (await post("/api/os/oauth/register", { client_name: "Altro", redirect_uris: [CALLBACK] }, "application/json")).json();
+  const other = await (await post("/api/forum/oauth/register", { client_name: "Altro", redirect_uris: [CALLBACK] }, "application/json")).json();
   assert.equal(await exchange({ client_id: other.client_id }), 400, "un altro programma");
   await db`update dvns_os.agenti set codice_scade = now() - interval '1 second' where codice is not null`;
   assert.equal(await exchange({}), 400, "scaduto");
@@ -206,7 +206,7 @@ try {
   assert.match((await ask(client, "prepara_commento", { discussione: 9_999, testo: "Ciao a tutti" })).rifiuto, /non c'è più/u);
   assert.equal((await db`select 1 from dvns_os.commenti`).length, 1, "niente esce senza la persona");
   assert.equal((await db`select 1 from dvns_os.discussioni where stato = 'in_attesa' or issue <> 'no'`).length, 0);
-  await page.goto(`${siteUrl}/os/profilo`, { waitUntil: "networkidle0" });
+  await page.goto(`${siteUrl}/forum/profilo`, { waitUntil: "networkidle0" });
   await (await page.$("main ::-p-aria([name=\"Il tuo agente\"][role=\"link\"])")).click();
   await sees("Bozze da rileggere");
   await shot("bozze");
@@ -217,15 +217,15 @@ try {
   await page.type(`${box} textarea`, "Nel Lazio i tempi sono pubblici: ho controllato.");
   await page.focus(`${box} button[value=si]`);
   await page.keyboard.press("Enter");
-  await until("si arriva alla discussione", () => new URL(page.url()).pathname === `/os/d/${open.id}`);
+  await until("si arriva alla discussione", () => new URL(page.url()).pathname === `/forum/d/${open.id}`);
   await sees("ho controllato.");
   const [comment] = await db`select autore_id, padre_id, testo from dvns_os.commenti where id <> ${first.id}`;
   assert.deepEqual([comment.autore_id, comment.padre_id, comment.testo], [bruna.id, first.id, "Nel Lazio i tempi sono pubblici: ho controllato."]);
-  await page.goto(`${siteUrl}/os/agente`, { waitUntil: "networkidle0" });
+  await page.goto(`${siteUrl}/forum/agente`, { waitUntil: "networkidle0" });
   await click("Proponi");
   await sees("Da approvare");
   assert.deepEqual((await ask(client, "cerca_discussioni", { argomento: "giustizia" })).discussioni.map((entry) => entry.argomento), ["Giustizia"], "l'agente usa anche gli argomenti nuovi");
-  await page.goto(`${siteUrl}/os/agente`, { waitUntil: "networkidle0" });
+  await page.goto(`${siteUrl}/forum/agente`, { waitUntil: "networkidle0" });
   await click("Manda la richiesta");
   await until("la richiesta parte", async () => (await db`select issue from dvns_os.discussioni where id = ${open.id}`)[0].issue === "richiesta");
   assert.equal((await db`select 1 from dvns_os.bozze`).length, 0);
@@ -257,7 +257,7 @@ try {
   await db`update dvns_os.iscritti set stato = 'attivo' where id = ${bruna.id}`;
   assert.equal((await raw(keys.kept.access_token)).status, 200);
   // Someone copies the refresh key and uses it twice; then the person's own agent comes back with the one it knows.
-  const renew = async (refresh_token, { client_id } = keys.client) => (await post("/api/os/oauth/token", { grant_type: "refresh_token", refresh_token, client_id })).json();
+  const renew = async (refresh_token, { client_id } = keys.client) => (await post("/api/forum/oauth/token", { grant_type: "refresh_token", refresh_token, client_id })).json();
   const copied = await renew((await renew(keys.kept.refresh_token)).refresh_token);
   assert.equal((await raw(copied.access_token)).status, 200);
   await db`update dvns_os.rinnovi set usato = now() - interval '3 minutes'`;
@@ -276,7 +276,7 @@ try {
   assert.ok(many.some((response) => response.status === 429), "oltre 60 richieste al minuto l'agente aspetta");
   const renewed = await renew(second.kept.refresh_token, second.client);
   assert.equal((await raw(renewed.access_token)).status, 429, "una chiave nuova non azzera il limite");
-  await page.goto(`${siteUrl}/os/agente`, { waitUntil: "networkidle0" });
+  await page.goto(`${siteUrl}/forum/agente`, { waitUntil: "networkidle0" });
   await sees("Collegati");
   await shot("collegati");
   await click("Scollega Claude Code");

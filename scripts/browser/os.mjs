@@ -1,5 +1,5 @@
 /**
- * DVNS OS from sign-up to the GitHub issue and back, in a real browser.
+ * DVNS Forum from sign-up to the GitHub issue and back, in a real browser.
  *
  *   npm run build
  *   DVNS_OS_TEST_ADMIN_URL=postgresql://postgres:pw@127.0.0.1:5432/postgres npm run test:browser:os
@@ -11,7 +11,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import postgres from "postgres";
-import { startSite } from "../os/ambiente.mjs";
+import { startSite } from "../forum/ambiente.mjs";
 import { closeBrowser, installDiagnostics, launchBrowser } from "./harness.mjs";
 
 const DESKTOP = { width: 1280, height: 900, deviceScaleFactor: 2 };
@@ -95,7 +95,7 @@ const mailsTo = (address) => state.mails.filter((mail) => mail.to[0] === address
 const lastCode = (address) => /Il tuo codice è (\d{6})/u.exec(mailsTo(address).at(-1)?.text ?? "")?.[1];
 
 async function signUp(person, name, email, why) {
-  await person.go("/os/iscriviti");
+  await person.go("/forum/iscriviti");
   await person.fill("Nome", name);
   await person.fill("Email", email);
   await person.fill("Perché vuoi partecipare?", why);
@@ -122,22 +122,22 @@ async function attachPicture(person, inside) {
 try {
   // Visitors, before anything exists ----------------------------------------------------------
   const visitor = await Person.open("Visitatore", MOBILE);
-  await visitor.go("/os");
+  await visitor.go("/forum");
   await visitor.sees("Ancora nessuna discussione.");
   assert.equal(await visitor.page.$(".site-footer, .desktop-sidebar"), null, "la cornice del sito principale non compare");
   step("la pagina si apre senza account e senza la cornice del sito");
 
   // First administrator -----------------------------------------------------------------------
   const admin = await Person.open("Domenico", DESKTOP);
-  await signUp(admin, "Domenico", ADMIN, "Gestisco DVNS OS");
+  await signUp(admin, "Domenico", ADMIN, "Gestisco DVNS Forum");
   await admin.fill("Codice", lastCode(ADMIN) === "000000" ? "000001" : "000000");
   await admin.click("Conferma");
   await admin.sees("Il codice non è giusto.");
   await admin.fill("Codice", lastCode(ADMIN));
   await admin.click("Conferma");
-  await admin.at("/os");
+  await admin.at("/forum");
   await admin.click("Amministrazione", "link");
-  await admin.at("/os/amministrazione");
+  await admin.at("/forum/amministrazione");
   step("chi gestisce entra con il codice ricevuto per email, un codice sbagliato no");
 
   // Existing issues ---------------------------------------------------------------------------
@@ -145,11 +145,11 @@ try {
   fake.addComment(old.number, { body: "Il Lazio li pubblica già.", user: { login: "marco-gh", id: 56, type: "User" } });
   fake.addComment(old.number, { body: "Deploy riuscito", user: { login: "vercel[bot]", id: 2, type: "Bot" } });
   fake.addIssue({ title: "Una pull request", body: "", pull_request: {}, user: { login: "carla-gh", id: 55, type: "User" } });
-  await admin.go("/os/amministrazione");
+  await admin.go("/forum/amministrazione");
   await admin.open("GitHub");
   await admin.click("Carica le issue aperte");
   await admin.sees("Lette 1 issue aperte da GitHub.");
-  await visitor.go("/os");
+  await visitor.go("/forum");
   await visitor.sees("Mostrare i tempi di attesa degli ospedali");
   await visitor.noSees("Una pull request");
   await visitor.click("Mostrare i tempi di attesa degli ospedali", "link");
@@ -163,13 +163,13 @@ try {
   await signUp(member, "Bruna", MEMBER, "Lavoro in un ospedale e vorrei capire i dati.");
   await member.fill("Codice", lastCode(MEMBER));
   await member.click("Conferma");
-  await member.at("/os/iscriviti");
+  await member.at("/forum/iscriviti");
   await member.sees("Richiesta inviata");
   await member.click("Leggi le discussioni", "link");
-  await member.at("/os");
+  await member.at("/forum");
   await member.sees("La tua iscrizione è arrivata.");
-  await member.go("/os/nuova");
-  await member.at("/os");
+  await member.go("/forum/nuova");
+  await member.at("/forum");
   // Asking for a taken name gives one answer, whoever the email belongs to: it must not tell who has an account.
   const signUps = postgres(site.webUrl, { max: 1, onnotice: () => {} });
   for (const email of [MEMBER, "nessuno@example.it"]) {
@@ -178,7 +178,7 @@ try {
   }
   await signUps.end();
   await until("avviso a chi gestisce", () => mailsTo(ADMIN).some((mail) => mail.subject.includes("da approvare")));
-  await admin.go("/os/amministrazione");
+  await admin.go("/forum/amministrazione");
   await admin.sees("Lavoro in un ospedale");
   assert.ok(!(await admin.page.content()).includes(MEMBER), "l'email non arriva nella pagina");
   await admin.click("Accetta");
@@ -186,13 +186,13 @@ try {
   await admin.fill("Motivo", "Richiesta chiara");
   await admin.click("Accetta");
   await admin.sees("Iscrizione accettata.");
-  await until("email di accettazione", () => mailsTo(MEMBER).some((mail) => mail.subject === "Puoi entrare in DVNS OS"));
+  await until("email di accettazione", () => mailsTo(MEMBER).some((mail) => mail.subject === "Puoi entrare in DVNS Forum"));
   step("la nuova iscritta aspetta, chi gestisce la accetta con un motivo e non vede l'email");
 
   // Proposal, approval, issue -----------------------------------------------------------------
-  await member.go("/os");
+  await member.go("/forum");
   await member.click("Proponi una discussione", "link");
-  await member.at("/os/nuova");
+  await member.at("/forum/nuova");
   await member.click("Proponi");
   await until("il campo sbagliato riceve il focus", () => member.page.evaluate(() => document.activeElement?.getAttribute("name") === "titolo"));
   await member.fill("Titolo", "Perché la mensa cambia da scuola a scuola?");
@@ -203,18 +203,18 @@ try {
   await member.click("Proponi");
   await member.sees("Da approvare");
   const path = new URL(member.page.url()).pathname;
-  assert.match(path, /^\/os\/d\/\d+$/u);
-  await visitor.go("/os");
+  assert.match(path, /^\/forum\/d\/\d+$/u);
+  await visitor.go("/forum");
   await visitor.noSees("Perché la mensa cambia");
   visitor.expected.push(new RegExp(`404.*|${path}`, "u"));
   assert.equal((await visitor.page.goto(siteUrl + path)).status(), 404);
   assert.equal(state.issues.size, 2, "prima dell'approvazione non esce niente");
-  await admin.go("/os/amministrazione");
+  await admin.go("/forum/amministrazione");
   await admin.sees("Perché la mensa cambia da scuola a scuola?");
   await admin.fill("Motivo", "Tema utile e senza dati personali");
   await admin.click("Approva");
   await admin.sees("Approvata: ora la vedono tutti.");
-  await visitor.go("/os");
+  await visitor.go("/forum");
   await visitor.sees("Perché la mensa cambia da scuola a scuola?");
   step("la proposta resta tra gli iscritti finché non viene approvata, poi la vedono tutti");
 
@@ -237,12 +237,12 @@ try {
   await member.click("Manda la richiesta");
   await member.sees("Richiesta inviata.");
   await member.sees("Issue richiesta");
-  await admin.go("/os/amministrazione");
+  await admin.go("/forum/amministrazione");
   await admin.sees("Raccogliere i prezzi di tutte le scuole.");
   await admin.fill("Motivo", "Prima decidiamo quali scuole");
   await admin.click("Non aprirla");
   await admin.sees("Non aperta.");
-  await member.go("/os/notifiche");
+  await member.go("/forum/notifiche");
   await member.sees("non si apre: Prima decidiamo quali scuole");
   await ask("Ci riprovo subito.");
   await member.sees("Riprova tra una settimana.");
@@ -250,15 +250,15 @@ try {
   await ask("Raccogliere i prezzi delle scuole di tre città.");
   await member.sees("Richiesta inviata.");
   assert.equal(state.issues.size, 2, "senza approvazione non si apre niente su GitHub");
-  await admin.go("/os/amministrazione");
+  await admin.go("/forum/amministrazione");
   await admin.sees("Issue da aprire su GitHub");
   await admin.page.screenshot({ path: "artifacts/browser/os-richiesta-1280.png", fullPage: true });
   await admin.fill("Motivo", "Adesso è chiaro cosa fare");
   await admin.click("Apri la issue");
   await admin.sees("Approvata: la issue si apre su GitHub.");
   const issue = await until("la issue si apre", () => [...state.issues.values()].find((entry) => entry.title.startsWith("Perché la mensa")));
-  assert.deepEqual(issue.labels, [{ name: "DVNS OS" }]);
-  assert.match(issue.body, /_Proposta da Bruna su \[DVNS OS\]/u);
+  assert.deepEqual(issue.labels, [{ name: "DVNS Forum" }]);
+  assert.match(issue.body, /_Proposta da Bruna su \[DVNS Forum\]/u);
   assert.match(issue.body, /!\[Quattro barre con i prezzi della mensa\]\(http/u);
   assert.ok(!issue.body.includes("@tutti"), "nessuna notifica partita per sbaglio su GitHub");
   await until("GitHub ci avvisa della stessa issue", () => state.webhooks.length > 0);
@@ -284,7 +284,7 @@ try {
   await member.click("Rispondi", "button", `${outsideId} form`);
   await member.sees("Grazie, dove si trovano?");
   const sent = await until("la risposta esce", () => [...state.comments.values()].find((comment) => comment.body.includes("Grazie, dove si trovano?")));
-  assert.match(sent.body, /^\*\*Bruna\*\* su \[DVNS OS\]/u);
+  assert.match(sent.body, /^\*\*Bruna\*\* su \[DVNS Forum\]/u);
   assert.match(sent.body, /> \*\*marco-gh:\*\* Dipende dagli appalti/u);
   const nested = await member.page.$eval("main li li", (item) => item.innerText);
   assert.ok(nested.includes("Grazie, dove si trovano?"), "la risposta sta sotto il commento");
@@ -306,7 +306,7 @@ try {
   assert.ok(await member.page.$eval(`::-p-aria([name="Vota a favore"][role="button"])`, (button) => button.disabled), "nessuno vota i propri testi");
   await member.click("Salva");
   await member.control("Salvata");
-  await member.go("/os/profilo?vista=salvati");
+  await member.go("/forum/profilo?vista=salvati");
   await member.sees("Perché la mensa cambia");
   await admin.click("Condividi", "button", "article > div");
   await admin.click("Copia link");
@@ -315,25 +315,29 @@ try {
   await admin.fill("Scrivi un commento", "Ne parliamo anche per la mia scuola.");
   await admin.click("Commenta");
   await until("notifica del commento", async () => (await db`select tipo from dvns_os.notifiche where tipo = 'commento'`).length === 1);
-  await member.go("/os/notifiche");
+  await member.go("/forum/notifiche");
   await member.sees("Domenico ha commentato");
   await member.sees("è stata approvata");
-  await member.go("/os");
-  assert.equal(await member.page.$("nav[aria-label=Principale] a[href='/os/notifiche'] span"), null, "le notifiche lette non si contano più");
+  await member.go("/forum");
+  assert.equal(await member.page.$("nav[aria-label=Principale] a[href='/forum/notifiche'] span"), null, "le notifiche lette non si contano più");
   step("voti da tastiera, voto contro, salvataggio, condivisione e notifiche");
 
   // Search and topics ----------------------------------------------------------------------------
-  await visitor.go("/os");
+  await visitor.go("/forum");
   assert.equal(await visitor.page.$eval("input[type=search]", (field) => field.getClientRects().length), 0, "sul telefono la ricerca compare solo a chi la chiede");
   await visitor.click("Cerca");
   await visitor.page.keyboard.type("ospedali");
   await visitor.page.keyboard.press("Enter");
   await until("la ricerca lascia solo i risultati", async () => new URL(visitor.page.url()).searchParams.get("cerca") === "ospedali" && !(await visitor.text()).includes("Perché la mensa"));
   await visitor.sees("Mostrare i tempi di attesa degli ospedali");
-  await visitor.click("DVNS OS", "link");
+  await visitor.click("DVNS Forum", "link");
   await visitor.sees("Perché la mensa cambia");
   await visitor.click("Menu");
   await visitor.control("Popolari", "link", "dialog");
+  const outside = (scope) => visitor.page.$$eval(`${scope} a[href^="https://"]`, (links) => links.map((link) => link.href));
+  const project = ["https://www.dovevannoinostrisoldi.com/", "https://dovevannoinostrisoldi.substack.com/"];
+  assert.deepEqual(await outside("dialog"), project, "dal menu si va al sito e alla newsletter");
+  assert.deepEqual(await outside("footer"), project, "anche dal piede");
   await visitor.page.keyboard.press("Escape");
   await until("Esc chiude il menu", async () => !(await visitor.page.$("dialog")));
   await visitor.click("Menu");
@@ -341,7 +345,7 @@ try {
   await until("l'argomento filtra l'elenco", async () => !(await visitor.text()).includes("ospedali"));
   await visitor.sees("Perché la mensa cambia");
   await until("il menu si chiude dopo la scelta", async () => !(await visitor.page.$("dialog")));
-  await admin.go("/os");
+  await admin.go("/forum");
   await admin.click("Cerca una discussione", "searchbox");
   await admin.page.keyboard.type("mensa");
   await admin.page.keyboard.press("Enter");
@@ -350,10 +354,10 @@ try {
 
   // New topics -----------------------------------------------------------------------------------
   // For a member the page does not exist: the browser reports the 404 we want.
-  member.expected.push(/404.*\/os\/amministrazione/u);
-  assert.equal((await member.page.goto(`${siteUrl}/os/amministrazione`)).status(), 404, "un iscritto non crea argomenti");
+  member.expected.push(/404.*\/forum\/amministrazione/u);
+  assert.equal((await member.page.goto(`${siteUrl}/forum/amministrazione`)).status(), 404, "un iscritto non crea argomenti");
   const newTopic = async (name) => { await admin.fill("Nuovo argomento", name); await admin.click("Crea"); };
-  await admin.go("/os/amministrazione");
+  await admin.go("/forum/amministrazione");
   await admin.open("Argomenti");
   await newTopic("salute");
   await admin.sees("C'è già un argomento con questo nome.");
@@ -370,7 +374,7 @@ try {
     await admin.page.setViewport(viewport);
     await admin.page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: theme }, { name: "prefers-reduced-motion", value: "reduce" }]);
     // Going from phone to computer loads the page again, with the section closed.
-    if (theme === "light") { await admin.go("/os/amministrazione"); await admin.open("Argomenti"); }
+    if (theme === "light") { await admin.go("/forum/amministrazione"); await admin.open("Argomenti"); }
     await new Promise((resolve) => setTimeout(resolve, 400));
     assert.ok(await admin.page.evaluate(() => [...document.querySelectorAll("main form *")].every((element) => element.getBoundingClientRect().right <= document.documentElement.clientWidth + 1)), `argomenti a ${size}px esce dallo schermo`);
     await admin.page.screenshot({ path: `artifacts/browser/os-argomenti-${size}${theme === "dark" ? "-scuro" : ""}.png`, fullPage: true });
@@ -378,16 +382,16 @@ try {
   await admin.page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }, { name: "prefers-reduced-motion", value: "reduce" }]);
   await admin.click("Elimina Prova");
   await until("l'argomento vuoto sparisce", async () => !(await admin.page.$eval("body", (body) => body.innerText)).includes("Prova\n"));
-  await member.go("/os/nuova");
+  await member.go("/forum/nuova");
   await member.choose("Argomento", "giustizia-e-citta");
   await member.fill("Titolo", "Quanto dura un processo civile?");
   await member.fill("Testo", "Vorrei confrontare i tribunali con una fonte ufficiale.");
   await member.click("Proponi", "button", "main");
   await until("la discussione nasce nel nuovo argomento", async () => (await db`select 1 from dvns_os.discussioni where argomento = 'giustizia-e-citta'`).length === 1);
-  await member.go("/os?argomento=giustizia-e-citta");
+  await member.go("/forum?argomento=giustizia-e-citta");
   await member.sees("Quanto dura un processo civile?");
   assert.equal(await member.page.$eval("h1", (title) => title.textContent), "Giustizia e città");
-  await admin.go("/os/amministrazione");
+  await admin.go("/forum/amministrazione");
   await admin.open("Argomenti");
   await admin.click("Elimina Giustizia e città");
   await admin.sees("non si può eliminare");
@@ -401,7 +405,7 @@ try {
   await member.click("Segnala", "button", reported);
   await member.click("Manda", "button", reported);
   await member.sees("Segnalazione inviata.");
-  await admin.go("/os/amministrazione");
+  await admin.go("/forum/amministrazione");
   await admin.sees("Dipende dagli appalti dei singoli istituti.");
   await admin.fill("Motivo", "Prova della rimozione");
   await admin.click("Togli dal forum");
@@ -413,27 +417,27 @@ try {
   step("una segnalazione porta alla rimozione, e le risposte restano al loro posto");
 
   // Profile ----------------------------------------------------------------------------------------
-  await member.go("/os/profilo/modifica");
+  await member.go("/forum/profilo/modifica");
   await member.click("Ricci");
   await member.click("Viso");
   await member.click("Occhiali");
   await member.fill("Due righe su di te", "Infermiera, mi occupo di dati sanitari.");
   await member.page.screenshot({ path: "artifacts/browser/os-avatar-390.png", fullPage: true });
   await member.click("Salva");
-  await member.at("/os/profilo");
+  await member.at("/forum/profilo");
   await member.sees("Infermiera, mi occupo di dati sanitari.");
-  await visitor.go("/os/u/Bruna");
+  await visitor.go("/forum/u/Bruna");
   await visitor.sees("Infermiera, mi occupo di dati sanitari.");
   await visitor.sees("1 punto");
   step("avatar e due righe su di sé si cambiano dal profilo e li vedono tutti");
 
   // Feedback ------------------------------------------------------------------------------------
-  await visitor.go("/os/feedback");
+  await visitor.go("/forum/feedback");
   await visitor.fill("Cosa manca o non funziona?", "Mi piacerebbe una sezione sui concorsi pubblici.");
   await visitor.fill("Email", "paola@example.it");
   await visitor.click("Manda");
   await visitor.sees("Il tuo messaggio è arrivato.");
-  const feedback = await until("il feedback arriva per email", () => mailsTo(ADMIN).find((mail) => mail.subject.startsWith("Feedback DVNS OS")));
+  const feedback = await until("il feedback arriva per email", () => mailsTo(ADMIN).find((mail) => mail.subject.startsWith("Feedback DVNS Forum")));
   assert.equal(feedback.reply_to, "paola@example.it");
   assert.match(feedback.text, /sezione sui concorsi pubblici/u);
   step("il feedback di chi non ha un account arriva per email a chi gestisce");
@@ -448,7 +452,7 @@ try {
   await until("GitHub lo riceve ma la risposta si perde", () => state.comments.size === before + 1);
   await until("l'errore resta segnato", async () => (await db`select 1 from dvns_os.commenti where gh_errore is not null and testo like 'Scritto mentre%'`).length > 0);
   state.fail = null;
-  await admin.go("/os/amministrazione");
+  await admin.go("/forum/amministrazione");
   await admin.click("Invia di nuovo a GitHub");
   await until("il commento è collegato", async () => (await db`select gh_id from dvns_os.commenti where testo like 'Scritto mentre%'`)[0].gh_id !== null);
   assert.equal(state.comments.size, before + 1, "il secondo tentativo non crea un doppione");
@@ -468,11 +472,11 @@ try {
     ["Treni regionali: dove sono i dati sui ritardi?", "trasporti", "Li pubblica ogni gestore, con regole sue."],
     ["Bonus: capire quali valgono ancora", "tasse", "Un elenco con scadenza e fonte ufficiale aiuterebbe tutti."],
   ].entries()) fake.addIssue({ title, body, labels: [{ name: label }], user: { login: ["carla-gh", "marco-gh"][index % 2], id: 55 + index % 2, type: "User" }, created_at: new Date(Date.now() - (index + 1) * 7 * 3_600_000).toISOString() });
-  await admin.go("/os/amministrazione");
+  await admin.go("/forum/amministrazione");
   await admin.open("GitHub");
   await admin.click("Carica le issue aperte");
   await admin.sees("issue aperte da GitHub.");
-  await admin.go("/os");
+  await admin.go("/forum");
   await admin.page.$$eval("main button[aria-label='Vota a favore'][aria-pressed=false]", (buttons) => buttons.slice(0, 3).forEach((button) => button.click()));
   await until("i voti arrivano", async () => Number((await db`select count(*) from dvns_os.discussioni where voti > 0`)[0].count) >= 3);
   await visitor.page.setViewport(DESKTOP);
@@ -487,7 +491,7 @@ try {
   const guest = await Person.open("Sara", DESKTOP);
   await guest.go(path);
   await guest.click("Entra", "link", "header");
-  await guest.at("/os/entra");
+  await guest.at("/forum/entra");
   assert.equal(await guest.page.$eval("main", (main) => [...document.querySelectorAll("header, footer, nav")].filter((one) => one.getClientRects().length > 0 && !main.contains(one)).length), 0, "la schermata di accesso sta da sola");
   await guest.fill("Email", "sara@example");
   await guest.page.keyboard.press("Enter");
@@ -499,7 +503,7 @@ try {
   await guest.click("Cambia email");
   assert.equal(await guest.page.$eval("input[name=email]", (field) => field.value), "sara@example.it", "l'email scritta resta");
   await guest.click("Iscriviti", "link");
-  await guest.at("/os/iscriviti");
+  await guest.at("/forum/iscriviti");
   assert.equal(new URL(guest.page.url()).searchParams.get("poi"), path, "la pagina di partenza resta anche passando all'iscrizione");
   const faceBefore = await guest.page.$eval("input[name=avatar]", (field) => field.value);
   await until("l'avatar cambia", async () => { await guest.click("Cambia avatar"); return await guest.page.$eval("input[name=avatar]", (field) => field.value) !== faceBefore; });
@@ -544,14 +548,14 @@ try {
   assert.equal(sara.stato, "in_attesa");
   assert.equal(sara.avatar.join(","), face, "l'avatar scelto resta nel profilo");
   await guest.click("Esci");
-  await guest.at("/os");
+  await guest.at("/forum");
   await db`update dvns_os.iscritti set stato = 'attivo' where email = 'sara@example.it'`;
   await db`update dvns_os.codici set creato = creato - interval '2 hours' where email = 'sara@example.it'`;
   // Another connection: the limit for each one, eight codes in ten minutes, is almost used up here.
   await guest.page.setExtraHTTPHeaders({ "x-forwarded-for": "192.0.2.7" });
   // The way back works for pages of the forum and for nothing else.
-  for (const [from, to] of [["/os/nuova", "/os/nuova"], ["https://evil.example/", "/os"], ["//evil.example/os/nuova", "/os"]]) {
-    await guest.go(`/os/entra?poi=${encodeURIComponent(from)}`);
+  for (const [from, to] of [["/forum/nuova", "/forum/nuova"], ["https://evil.example/", "/forum"], ["//evil.example/forum/nuova", "/forum"]]) {
+    await guest.go(`/forum/entra?poi=${encodeURIComponent(from)}`);
     await guest.fill("Email", "sara@example.it");
     const sent = mailsTo("sara@example.it").length;
     await guest.click("Mandami il codice");
@@ -560,15 +564,15 @@ try {
     await guest.click("Conferma");
     await guest.at(to);
     assert.equal(new URL(guest.page.url()).origin, siteUrl);
-    await guest.go("/os/entra");
-    await guest.at("/os");
-    await guest.go("/os/profilo");
+    await guest.go("/forum/entra");
+    await guest.at("/forum");
+    await guest.go("/forum/profilo");
     await guest.click("Esci");
-    await guest.at("/os");
+    await guest.at("/forum");
   }
-  await guest.go("/os/profilo");
-  await guest.at("/os/entra");
-  assert.equal(new URL(guest.page.url()).searchParams.get("poi"), "/os/profilo", "chi apre una pagina riservata ci torna dopo l'accesso");
+  await guest.go("/forum/profilo");
+  await guest.at("/forum/entra");
+  assert.equal(new URL(guest.page.url()).searchParams.get("poi"), "/forum/profilo", "chi apre una pagina riservata ci torna dopo l'accesso");
   await guest.page.setViewport(MOBILE);
   await guest.click("Tema scuro");
   await guest.control("Tema chiaro");
@@ -579,10 +583,10 @@ try {
   step("accesso e iscrizione: errori, codice scaduto, pagina ricaricata, ritorno alla pagina di partenza");
 
   // Pictures of every page, overflow and dark theme ---------------------------------------------------
-  const pages = [[visitor, "/os", "elenco"], [visitor, path, "discussione"], [visitor, "/os/iscriviti", "iscriviti"], [visitor, "/os/entra", "entra"],
-    [visitor, "/os/come-funziona", "come-funziona"], [visitor, "/os/regole", "regole"], [visitor, "/os/privacy", "privacy"], [visitor, "/os/feedback", "feedback"],
-    [member, "/os", "elenco-iscritto"], [member, path, "discussione-iscritto"], [member, "/os/nuova", "nuova"], [member, "/os/notifiche", "notifiche"], [member, "/os/profilo", "profilo"], [member, "/os/profilo/modifica", "profilo-modifica"],
-    [admin, "/os/amministrazione", "amministrazione"]];
+  const pages = [[visitor, "/forum", "elenco"], [visitor, path, "discussione"], [visitor, "/forum/iscriviti", "iscriviti"], [visitor, "/forum/entra", "entra"],
+    [visitor, "/forum/come-funziona", "come-funziona"], [visitor, "/forum/regole", "regole"], [visitor, "/forum/privacy", "privacy"], [visitor, "/forum/feedback", "feedback"],
+    [member, "/forum", "elenco-iscritto"], [member, path, "discussione-iscritto"], [member, "/forum/nuova", "nuova"], [member, "/forum/notifiche", "notifiche"], [member, "/forum/profilo", "profilo"], [member, "/forum/profilo/modifica", "profilo-modifica"],
+    [admin, "/forum/amministrazione", "amministrazione"]];
   for (const [viewport, size] of [[MOBILE, 390], [{ width: 768, height: 1_000 }, 768], [DESKTOP, 1_280]]) {
     for (const person of [visitor, member, admin]) await person.page.setViewport(viewport);
     for (const theme of size === 768 ? ["light"] : ["light", "dark"]) {
@@ -606,11 +610,11 @@ try {
   step("tutte le pagine stanno nello schermo a 390, 768 e 1280 px, chiare e scure");
 
   // Leaving ---------------------------------------------------------------------------------------------
-  await member.go("/os/profilo/modifica");
+  await member.go("/forum/profilo/modifica");
   await member.page.click("details > summary");
   await member.page.click("input[name=conferma]");
   await member.click("Cancella l'account");
-  await member.at("/os");
+  await member.at("/forum");
   await until("la issue viene svuotata", () => issue.title === "Discussione rimossa" && !issue.body.includes("mensa"));
   await until("i suoi commenti spariscono da GitHub", () => ![...state.comments.values()].some((comment) => /Grazie, dove si trovano/u.test(comment.body)));
   assert.equal((await db`select 1 from dvns_os.iscritti where email = ${MEMBER}`).length, 0);

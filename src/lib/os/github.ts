@@ -14,7 +14,7 @@ import { REPO_URL } from "@/lib/site";
  * App itself, with the name of the person in the text: https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app
  */
 export const REPO = new URL(REPO_URL).pathname.slice(1);
-const LABEL = "DVNS OS";
+const LABEL = "DVNS Forum";
 const TIMEOUT_MS = 8_000;
 
 const setting = (name: string) => (process.env[name] ?? "").trim();
@@ -40,7 +40,7 @@ async function request(token: string, method: string, path: string, body?: unkno
     response = await fetch(`${outsideOrigin("https://api.github.com")}${path}`, {
       method,
       headers: {
-        accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "DVNS-OS",
+        accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "DVNS-Forum",
         authorization: `Bearer ${token}`, ...(body ? { "content-type": "application/json" } : {}),
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
@@ -73,7 +73,7 @@ async function botToken(): Promise<string> {
   return token;
 }
 
-// From DVNS OS to GitHub -------------------------------------------------------
+// From DVNS Forum to GitHub -------------------------------------------------------
 
 const created = z.object({ number: z.number().int().positive() });
 const createdComment = z.object({ id: z.number().int().positive() });
@@ -112,7 +112,7 @@ async function perform(job: GitHubJob, secret: string): Promise<number> {
   }
   const reply = job.tipo === "chiudi"
     ? await request(await botToken(), "PATCH", `/repos/${REPO}/issues/${job.numero}`, {
-      title: "Discussione rimossa", body: "Questa discussione è stata rimossa da DVNS OS.", state: "closed", state_reason: "not_planned",
+      title: "Discussione rimossa", body: "Questa discussione è stata rimossa da DVNS Forum.", state: "closed", state_reason: "not_planned",
     })
     : await request(await botToken(), "DELETE", `/repos/${REPO}/issues/comments/${job.commento}`);
   // Already gone is what we wanted.
@@ -141,7 +141,7 @@ export async function pushToGitHub(maxJobs = 12): Promise<number> {
   return done;
 }
 
-// From GitHub to DVNS OS -------------------------------------------------------
+// From GitHub to DVNS Forum -------------------------------------------------------
 
 const author = z.object({ login: z.string().min(1), id: z.number().int(), type: z.string().optional() }).nullable()
   .transform((user) => user ?? { login: "ghost", id: 0, type: "User" });

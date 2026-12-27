@@ -17,7 +17,7 @@ const TRAINING_CRAWLER = /(?:^|[ (])(?:ClaudeBot|GPTBot|CCBot|Meta-ExternalAgent
 // Keep in sync with PUBLIC_POLITICI_URL / PUBLIC_COMUNI_URL / PUBLIC_OS_URL / immersive-chrome
 const POLITICI_HOST = "politici.dovevannoinostrisoldi.com";
 const COMUNI_HOST = "comuni.dovevannoinostrisoldi.com";
-const OS_HOST = "os.dovevannoinostrisoldi.com";
+const OS_HOST = "forum.dovevannoinostrisoldi.com";
 const SITE_HOST = /^(?:[a-z0-9-]+\.)?dovevannoinostrisoldi\.(?:com|it)$/;
 
 // Local fallback only; Vercel WAF enforces the cross-instance limits.
@@ -227,14 +227,14 @@ export function proxy(request: NextRequest) {
     pathname = "/comuni";
   }
   if (pathname === "/" && requestHostname(request) === OS_HOST) {
-    pathname = "/os";
+    pathname = "/forum";
   }
   // One address for the forum: sessions belong to its host, and the other hosts of the site load analytics.
-  if (/^\/os(?:\/|$)/.test(pathname) && SITE_HOST.test(requestHostname(request)) && requestHostname(request) !== OS_HOST) {
+  if (/^\/forum(?:\/|$)/.test(pathname) && SITE_HOST.test(requestHostname(request)) && requestHostname(request) !== OS_HOST) {
     const destination = new URL(request.nextUrl.href);
     destination.protocol = "https:";
     destination.host = OS_HOST;
-    destination.pathname = pathname === "/os" ? "/" : pathname;
+    destination.pathname = pathname === "/forum" ? "/" : pathname;
     return NextResponse.redirect(destination, 307);
   }
   if (pathname.startsWith("/api/")) {
@@ -244,7 +244,7 @@ export function proxy(request: NextRequest) {
   // ANAC entity/operator pages dominate Fluid Active CPU: cap every client.
   // Declared training crawlers keep the broader surface allowance below.
   if (isProcurementSurface(pathname)
-    || (/^\/(?:enti|appalti|comuni|dati|personale-pa|progetti|confronti|controlli|patrimonio|partecipazioni|politici|parlamento\/emendamenti|os)(?:\/|$)/.test(pathname)
+    || (/^\/(?:enti|appalti|comuni|dati|personale-pa|progetti|confronti|controlli|patrimonio|partecipazioni|politici|parlamento\/emendamenti|forum)(?:\/|$)/.test(pathname)
       && TRAINING_CRAWLER.test(request.headers.get("user-agent") ?? ""))) {
     const blocked = rateLimit(request, entityState, ENTITY_PER_IP_MAX);
     if (blocked) return blocked;
@@ -275,5 +275,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/mcp", "/enti/:path*", "/appalti/:path*", "/comuni/:path*", "/dati/:path*", "/personale-pa/:path*", "/progetti/:path*", "/confronti/:path*", "/controlli/:path*", "/patrimonio/:path*", "/partecipazioni/:path*", "/politici/:path*", "/parlamento/emendamenti", "/os/:path*", "/snapshot-pages/:path*", "/api/:path*"],
+  matcher: ["/", "/mcp", "/enti/:path*", "/appalti/:path*", "/comuni/:path*", "/dati/:path*", "/personale-pa/:path*", "/progetti/:path*", "/confronti/:path*", "/controlli/:path*", "/patrimonio/:path*", "/partecipazioni/:path*", "/politici/:path*", "/parlamento/emendamenti", "/forum/:path*", "/snapshot-pages/:path*", "/api/:path*"],
 };

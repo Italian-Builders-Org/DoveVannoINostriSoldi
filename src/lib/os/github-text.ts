@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Topic, TopicEntry } from "@/lib/os/model";
 
 /**
- * What DVNS OS writes on GitHub and what it reads from there. Pure functions:
+ * What DVNS Forum writes on GitHub and what it reads from there. Pure functions:
  * the network part is in `github.ts`.
  */
 
@@ -31,7 +31,7 @@ type Links = Readonly<{ page: string; picture: string | null; pictureNote: strin
 const picture = (links: Links) => links.picture ? [`![${inline(links.pictureNote) || "Immagine"}](${links.picture})`] : [];
 
 export function issueBody(entry: Readonly<{ text: string; author: string | null; links: Links; mark: string }>): string {
-  const from = `[DVNS OS](${entry.links.page})`;
+  const from = `[DVNS Forum](${entry.links.page})`;
   return [
     forGitHub(entry.text), ...picture(entry.links), "---",
     `_Proposta da ${inline(entry.author ?? "una persona")} su ${from}_`,
@@ -44,7 +44,7 @@ export function commentBody(entry: Readonly<{ text: string; author: string | nul
     ? [`> **${inline(entry.parent.autore) || "Risposta"}:** ${inline(plainText(entry.parent.testo)).slice(0, 200)}`]
     : [];
   return [
-    `**${inline(entry.author ?? "Una persona")}** su [DVNS OS](${entry.links.page}):`,
+    `**${inline(entry.author ?? "Una persona")}** su [DVNS Forum](${entry.links.page}):`,
     ...quote, forGitHub(entry.text), ...picture(entry.links), entry.mark,
   ].join("\n\n");
 }

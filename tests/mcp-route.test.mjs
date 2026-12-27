@@ -246,6 +246,33 @@ test("MCP endpoint fails closed for a public host when no host allowlist is conf
   }
 });
 
+// 27 December 2026: a domain added on Vercel changed VERCEL_PROJECT_PRODUCTION_URL, and every connector got 403.
+test("MCP endpoint answers on its public address whatever main domain Vercel reports", async () => {
+  const names = ["MCP_ALLOWED_HOSTS", "VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_URL"];
+  const previous = names.map((name) => process.env[name]);
+  delete process.env.MCP_ALLOWED_HOSTS;
+  process.env.VERCEL_PROJECT_PRODUCTION_URL = "os.dovevannoinostrisoldi.com";
+  process.env.VERCEL_URL = "deployment.vercel.app";
+  try {
+    const response = await POST(new Request("https://www.dovevannoinostrisoldi.com/api/mcp", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+        Host: "www.dovevannoinostrisoldi.com",
+      },
+      body: requestBody,
+    }));
+    assert.equal(response.status, 200);
+    assert.match(await response.text(), /query_dataset/);
+  } finally {
+    names.forEach((name, index) => {
+      if (previous[index] === undefined) delete process.env[name];
+      else process.env[name] = previous[index];
+    });
+  }
+});
+
 test("MCP endpoint does not trust a client supplied forwarded host", async () => {
   const previous = process.env.MCP_ALLOWED_HOSTS;
   process.env.MCP_ALLOWED_HOSTS = "mcp.example.test";

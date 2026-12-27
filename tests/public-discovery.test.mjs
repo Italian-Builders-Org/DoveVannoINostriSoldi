@@ -62,9 +62,9 @@ test("the public discovery catalog is canonical, unique and complete for static 
     assert.equal(url.pathname, routePath);
   }
 
-  // DVNS OS has its own host and is closed to search engines as a whole.
-  assert.match(await readFile(path.join(appRoot, "os", "layout.tsx"), "utf8"), /robots:\s*\{\s*index:\s*false,\s*follow:\s*false\s*\}/);
-  const staticPages = (await collectStaticPagePaths(appRoot)).filter((route) => route !== "/os" && !route.startsWith("/os/")).sort();
+  // DVNS Forum has its own host and is closed to search engines as a whole.
+  assert.match(await readFile(path.join(appRoot, "forum", "layout.tsx"), "utf8"), /robots:\s*\{\s*index:\s*false,\s*follow:\s*false\s*\}/);
+  const staticPages = (await collectStaticPagePaths(appRoot)).filter((route) => route !== "/forum" && !route.startsWith("/forum/")).sort();
   const catalogStaticPages = [
     ...PUBLIC_INDEXABLE_PATHS.filter((routePath) => !EDITORIAL_TOPICS.some(
       (topic) => routePath === `/${topic.section}/${topic.slug}`,

@@ -180,6 +180,6 @@ export function plural(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many}`;
 }
 
-export const discussionPath = (id: number, comment?: number) => `/os/d/${id}${comment ? `#c${comment}` : ""}`;
-export const profilePath = (name: string) => `/os/u/${encodeURIComponent(name)}`;
-export const picturePath = (id: string) => `/api/os/immagini/${id}`;
+export const discussionPath = (id: number, comment?: number) => `/forum/d/${id}${comment ? `#c${comment}` : ""}`;
+export const profilePath = (name: string) => `/forum/u/${encodeURIComponent(name)}`;
+export const picturePath = (id: string) => `/api/forum/immagini/${id}`;

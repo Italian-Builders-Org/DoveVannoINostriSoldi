@@ -4,7 +4,7 @@ import type { Agent, Comment, Desk, Discussion, Draft, Notice, Profile, Sort, Ta
 
 /** This role can only run the functions of the `dvns_os` schema: it cannot read its tables. */
 const WEB_ROLE = "dvns_os_web";
-/** The project already used by the site; DVNS OS lives in its own schema. */
+/** The project already used by the site; DVNS Forum lives in its own schema. */
 const PROJECT = "zvqhikeylxynsljwgosc";
 const POOLER_HOST = "aws-0-eu-west-1.pooler.supabase.com";
 
@@ -32,7 +32,7 @@ export const osEnabled = () => osDatabaseUrl() !== null;
 const REFUSALS: Record<string, string> = {
   non_entrato: "Per farlo devi entrare con il tuo account.",
   non_attivo: "La tua iscrizione non è ancora stata accettata.",
-  non_admin: "Questa parte è riservata a chi gestisce DVNS OS.",
+  non_admin: "Questa parte è riservata a chi gestisce DVNS Forum.",
   non_trovato: "Questo testo non c'è più.",
   non_valido: "Qualcosa non torna. Ricarica la pagina e riprova.",
   voto_proprio: "Non puoi votare quello che scrivi tu.",
@@ -42,7 +42,7 @@ const REFUSALS: Record<string, string> = {
   limite_immagini: "Hai caricato venti immagini oggi. Riprova domani.",
   limite_segnalazioni: "Hai mandato troppe segnalazioni oggi. Riprova domani.",
   limite_feedback: "Sono arrivati troppi messaggi in poco tempo. Riprova tra un'ora.",
-  admin_resta: "L'account di chi gestisce DVNS OS non si può cancellare da qui.",
+  admin_resta: "L'account di chi gestisce DVNS Forum non si può cancellare da qui.",
   issue_gia_chiesta: "Per questa discussione la issue è già stata chiesta.",
   issue_decisa_da_poco: "Questa richiesta è stata rifiutata da poco. Riprova tra una settimana.",
   issue_non_possibile: "Una issue si può chiedere solo per una discussione pubblica nata qui.",
@@ -66,7 +66,7 @@ export class OsRefusal extends Error {
 let pool: ReturnType<typeof postgres> | undefined;
 function database() {
   const url = osDatabaseUrl();
-  if (!url) throw new Error("DVNS OS non è collegato al database");
+  if (!url) throw new Error("DVNS Forum non è collegato al database");
   pool ??= postgres(url, {
     max: 4, max_pipeline: 1, prepare: false, fetch_types: false,
     idle_timeout: 20, connect_timeout: 5, queue_timeout: 5,
@@ -88,7 +88,7 @@ async function rows<T>(name: string, args: readonly (readonly [Value, string])[]
     if (error instanceof postgres.PostgresError && /_argomento_fkey$/u.test(error.constraint_name ?? "")) throw new OsRefusal("argomento_sparito");
     // The driver's error can quote what the person wrote: only its code goes further.
     const code = error instanceof Error && "code" in error ? String(error.code) : "sconosciuto";
-    throw new Error(`Database DVNS OS: ${name} (${code})`);
+    throw new Error(`Database DVNS Forum: ${name} (${code})`);
   }
 }
 

@@ -1,5 +1,5 @@
 /**
- * Disposable copy of DVNS OS on this machine: its own database with the real
+ * Disposable copy of DVNS Forum on this machine: its own database with the real
  * migration, fake GitHub and mail, and the site on a free port.
  */
 import assert from "node:assert/strict";
@@ -61,7 +61,7 @@ export async function startSite({ adminEmail, dev = false }) {
   const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2_048, privateKeyEncoding: { type: "pkcs8", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } });
   const env = {
     ...process.env,
-    DVNS_OS_DATABASE_URL: database.webUrl, DVNS_OS_FAKE_SERVICES: fake.url, DVNS_OS_LOCAL_ORIGIN: siteUrl,
+    DVNS_OS_OPEN: "1", DVNS_OS_DATABASE_URL: database.webUrl, DVNS_OS_FAKE_SERVICES: fake.url, DVNS_OS_LOCAL_ORIGIN: siteUrl,
     DVNS_OS_SECRET: randomBytes(24).toString("hex"), DVNS_OS_GITHUB_WEBHOOK_SECRET: webhookSecret,
     DVNS_OS_FROM_EMAIL: "os@example.it", DVNS_OS_ADMIN_EMAIL: adminEmail, RESEND_API_KEY: "chiave-finta-locale",
     REPORT_GITHUB_APP_ID: "1", REPORT_GITHUB_INSTALLATION_ID: "2", REPORT_GITHUB_APP_PRIVATE_KEY: privateKey,
@@ -82,7 +82,7 @@ export async function startSite({ adminEmail, dev = false }) {
   };
   const deadline = Date.now() + 90_000;
   for (;;) {
-    const ready = await fetch(`${siteUrl}/os`).then((response) => response.status, () => 0);
+    const ready = await fetch(`${siteUrl}/forum`).then((response) => response.status, () => 0);
     if (ready === 200) break;
     if (site.exitCode !== null || Date.now() > deadline) {
       await close();

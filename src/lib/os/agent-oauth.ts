@@ -8,8 +8,8 @@ import type { AuthMetadataOptions } from "@modelcontextprotocol/server";
  * Registration stores nothing: the client id is the registration itself,
  * signed. Anyone can register, so a table would only be a way to fill the disk.
  */
-export const MCP_PATH = "/api/os/mcp";
-export const SCOPE = "dvns-os";
+export const MCP_PATH = "/api/forum/mcp";
+export const SCOPE = "dvns-forum";
 const MAX_CLIENT_ID = 2_000;
 
 export const fingerprint = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -19,13 +19,13 @@ export const challengeOf = (verifier: string) => createHash("sha256").update(ver
 export function metadata(origin: string): AuthMetadataOptions {
   return {
     resourceServerUrl: new URL(MCP_PATH, origin),
-    resourceName: "DVNS OS",
+    resourceName: "DVNS Forum",
     scopesSupported: [SCOPE],
     oauthMetadata: {
       issuer: origin,
-      authorization_endpoint: `${origin}/os/collega`,
-      token_endpoint: `${origin}/api/os/oauth/token`,
-      registration_endpoint: `${origin}/api/os/oauth/register`,
+      authorization_endpoint: `${origin}/forum/collega`,
+      token_endpoint: `${origin}/api/forum/oauth/token`,
+      registration_endpoint: `${origin}/api/forum/oauth/register`,
       response_types_supported: ["code"],
       grant_types_supported: ["authorization_code", "refresh_token"],
       token_endpoint_auth_methods_supported: ["none"],

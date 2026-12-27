@@ -392,6 +392,7 @@ const masafLogisticaRuntimeFiles = ["src/data/generated/masaf-logistica-mercati.
 const indirePnrrAssignmentsRuntimeFiles = ["src/data/generated/indire-pnrr-assignments.json"];
 const luminarieNataleRuntimeFiles = ["src/content/studies/luminarie-natale-2025.json"];
 const manovra2027RuntimeFiles = ["src/data/generated/manovra-2027-popolazione.json", "src/data/generated/manovra-2027-2029.receipt.json"];
+const manovraMcpRuntimeFiles = ["src/data/generated/manovra-2027-2029.receipt.json", "src/data/generated/manovra-2027-riepilogo.receipt.json"];
 const leggiDiBilancioRuntimeFiles = ["src/data/generated/leggi-di-bilancio.json"];
 const capodannoPiazzaRuntimeFiles = ["src/data/generated/capodanno-piazza-2025.json"];
 const documentiDeclassificatiRuntimeFiles = ["src/data/generated/documenti-declassificati.json"];
@@ -1027,6 +1028,7 @@ const nextConfig: NextConfig = {
       ...mcpMigratedSnapshotRuntimeFiles,
     ],
     "/api/assistant/chat": [
+      ...manovraMcpRuntimeFiles,
       ...istatBesLavoroRuntimeFiles,
       ...euVatGapItalyRuntimeFiles,
       ...istatBesRelazioniRuntimeFiles,
@@ -1067,6 +1069,7 @@ const nextConfig: NextConfig = {
       ...mcpMigratedSnapshotRuntimeFiles,
     ],
     "/api/mcp": [
+      ...manovraMcpRuntimeFiles,
       ...integratedSourceRuntimeFilesWithoutRows,
       ...operatorCatalogRuntimeFiles,
       ...istatBesLavoroRuntimeFiles,

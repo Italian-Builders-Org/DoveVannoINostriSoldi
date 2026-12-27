@@ -48,6 +48,7 @@ export const DATASET_IDS = [
   "salute_dispositivi_medici",
   "openbdap_spesa_legislature",
   "openbdap_legge_bilancio_storico",
+  "manovra_2027",
   "opencivitas_polizia_2021",
   "opencivitas_sociale_asili_2021",
   "opencivitas_viabilita_2021",
@@ -292,6 +293,7 @@ const exampleQueries = {
   },
   openbdap_spesa_legislature: { dataset: "openbdap_spesa_legislature" },
   openbdap_legge_bilancio_storico: { dataset: "openbdap_legge_bilancio_storico", years: 6 },
+  manovra_2027: { dataset: "manovra_2027", table: "contributi", region: "Lazio", limit: 20 },
   opencivitas_polizia_2021: { dataset: "opencivitas_polizia_2021", region: "LAZIO", year: 2021, limit: 20 },
   opencivitas_sociale_asili_2021: { dataset: "opencivitas_sociale_asili_2021", region: "LAZIO", year: 2021, limit: 20 },
   opencivitas_viabilita_2021: { dataset: "opencivitas_viabilita_2021", region: "LAZIO", year: 2021, limit: 20 },
@@ -767,7 +769,34 @@ const datasetDescriptors: DatasetDescriptorInput[] = [
         },
       ],
     },
+  },  {
+    id: "manovra_2027",
+    title: "Manovra 2027-2029",
+    // The chat planner sees only this line: it needs the table names to choose one.
+    summary: "Manovra 2027, testo della Camera. table: missioni, entrate, misure, tasse, bonus, voci, previsioni, contributi.",
+    sourceIds: [],
+    customSources: [
+      { id: "camera-manovra-2027-testo", name: "Bilancio 2027-2029: testo A.C. 3174-bis-A/R, nota di variazioni, dossier e ordini del giorno", owner: "Camera dei deputati", url: "https://www.camera.it/leg19/126?leg=19&idDocumento=3174-bis", cadence: "a ogni passaggio parlamentare", dataAsOf: "2026-12-22" },
+      { id: "rgs-bilancio-in-breve-2026", name: "Bilancio in breve 2026-2028, tavole", owner: "Ragioneria Generale dello Stato", url: "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_in_breve/2026/Tavole_NB_2026_2028-per-pubblicazione.xlsx", cadence: "annuale" },
+    ],
+    freshness: "snapshot",
+    publicationCadence: "a ogni passaggio parlamentare",
+    filters: ["table", "code", "family", "region", "query", "limit", "offset"],
+    caveat: "Testo approvato dalla Camera il 22 dicembre 2026: il campo stato dice se è già legge. Sono stanziamenti, non pagamenti. Tabelle diverse non si sommano.",
+    publicMetadata: {
+      period: ["2027, 2028 e 2029, con il 2026 a confronto dove c'è. previsioni parte dal 2025."],
+      units: ["Il campo unita lo dice per ogni tabella: euro interi, oppure milioni per misure e previsioni. null: il testo non indica l'importo, non è uno zero."],
+      coverage: "Bilancio dello Stato, tranne previsioni, che riguarda tutta la pubblica amministrazione. testoGoverno è il disegno di legge di ottobre, prima delle modifiche della Camera.",
+      queryNotes: [
+        "table: riepilogo (predefinita), missioni, categorie, entrate, misure, tasse, bonus, voci, previsioni, straordinari, contributi, ordini oppure opzione-donna. Un filtro che la tabella non usa dà errore.",
+        "missioni: code da 1 a 34 apre i programmi di una missione, il codice di un programma (per esempio 3.6) le sue azioni.",
+        "family: in misure il tema (entrate, sanita, pensioni, scuola, difesa, investimenti, territori); in tasse meno, piu, regole o tolte; in bonus persone o imprese; in voci nominati o insolite; in contributi la categoria, per esempio feste o strade.",
+        "contributi: region è la Regione, code il codice ISTAT del Comune, query cerca in beneficiario, scopo e Comune. Usa limit e offset; offsetSuccessivo è null quando le righe sono finite.",
+      ],
+      references: [{ label: "La manovra 2027 su DoveVannoINostriSoldi", url: "https://www.dovevannoinostrisoldi.com/manovra/2027" }],
+    },
   },
+
   { id: "opencivitas_fabbisogni", title: "Fabbisogni e servizi comunali", summary: "Spesa storica, spesa standard e livelli dei servizi dei Comuni coperti da OpenCivitas.", sourceIds: ["opencivitas"], freshness: "snapshot", filters: ["year", "region", "code", "limit", "offset"], caveat: "La differenza dalla spesa standard non è una misura automatica di spreco." },
   { id: "opencivitas_fabbisogni_2021", title: "Fabbisogni e servizi comunali 2021 (FC70TOT)", summary: "Spesa storica, spesa standard e livelli dei servizi dei Comuni RSO, annualità 2021, famiglia FC70TOT.", sourceIds: ["opencivitas"], freshness: "snapshot", filters: ["year", "region", "code", "limit", "offset"], caveat: "Contratto distinto da FC80TOT 2022: non sommare né confrontare in silenzio le due annualità. La differenza dalla spesa standard non è spreco. RSS fuori perimetro." },
   {

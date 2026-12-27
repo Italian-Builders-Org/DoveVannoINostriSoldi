@@ -174,6 +174,8 @@ Nota di variazioni, disegno di legge del Governo, Allegato A della seduta 766, d
 - Le modifiche alle tasse (`fisco`) seguono la stessa regola. Il testo della legge spesso riporta solo il valore nuovo: quello vecchio e le stime
   degli incassi vengono dal dossier del 20 dicembre 2026, con la sua pagina. Le stime del dossier di ottobre riguardano il testo del Governo e qui non
   si usano. Le norme cancellate dalla Camera, come l’addizionale IRES su banche e assicurazioni, stanno in un gruppo a parte e non hanno un comma.
+- MCP: `query_dataset` con `dataset: "manovra_2027"` e `table`; legge gli stessi snapshot delle pagine tramite `src/lib/manovra-mcp.ts`.
+  Il campo `stato` viene da `iter`: cambia quando si aggiorna lo snapshot. Un filtro che la tabella non usa dà errore.
 - Il testo non è legge finché non lo approva il Senato e non esce in Gazzetta Ufficiale: allora si aggiornano spec, hash e payload.
 - I bilanci 2027-2029 delle Regioni non hanno ancora una fonte unica: la pagina lo dichiara e non pubblica valori parziali.
 

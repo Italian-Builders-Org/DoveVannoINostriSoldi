@@ -1040,6 +1040,16 @@ export async function queryPublicDataset(
         ...queryInpsNaspi({ table: query.table, measure: query.measure, year: query.year, territory: query.territory }),
       });
     }
+    case "manovra_2027": {
+      const [{ queryManovra2027 }, { loadManovraTriennio }] = await Promise.all([import("@/lib/manovra-mcp"), import("@/lib/manovra-triennio-store")]);
+      const { table, code, family, region, query: text, limit: rows, offset: from } = query;
+      // Only the forecasts need the second snapshot, from the Government's text.
+      const [data, quadro] = await Promise.all([
+        loadManovraTriennio(),
+        table === "previsioni" ? import("@/lib/manovra-2027-store").then((store) => store.loadManovra2027()) : undefined,
+      ]);
+      return jsonSafe({ dataset: query.dataset, ...queryManovra2027(data, { table, code, family, region, query: text, limit: rows, offset: from }, quadro) });
+    }
     case "rna_aiuti_stato": {
       const { queryRnaAiutiStato } = await import("@/lib/rna-aiuti-stato-snapshot");
       return jsonSafe({

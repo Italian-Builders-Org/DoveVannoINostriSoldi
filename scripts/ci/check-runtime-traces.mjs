@@ -398,6 +398,8 @@ export function checkRuntimeTraces(root = process.cwd()) {
     ["rna-aiuti-stato.data.json", ["fonti/page", "imprese/aiuti-di-stato/page", "api/imprese/aiuti-di-stato/route", "api/assistant/chat/route", "api/mcp/route"]],
     ["inl-vigilanza-2025.data.json", ["fonti/page", "api/lavoro/vigilanza-inl/route", "api/assistant/chat/route", "api/mcp/route"]],
     ["aifa-spesa-consumi-2022-2025.data.json", ["fonti/page", "api/spese/sanita/farmaci/route", "api/assistant/chat/route", "api/mcp/route"]],
+    ["manovra-2027-2029.receipt.json", ["api/assistant/chat/route", "api/mcp/route"]],
+    ["manovra-2027-riepilogo.receipt.json", ["api/assistant/chat/route", "api/mcp/route"]],
     ["government-scorecard-page.json", ["governi/confronta/page", "api/governi/dati/route", "api/governi/dati/[download]/route", "esplora/serie/page"]],
   ]) {
     for (const route of routes) {

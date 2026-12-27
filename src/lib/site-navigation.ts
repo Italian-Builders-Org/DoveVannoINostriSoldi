@@ -341,6 +341,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/studi/manovra-2027-2029", label: "La manovra 2027-2029, tema per tema", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/superbonus", label: "Superbonus regione per regione", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/societa-partecipate", label: "Consulenze e perdite delle società pubbliche", group: "Conti dello Stato, imprese e sprechi" },
+      { href: "/studi/leggi-di-bilancio", label: "Dieci leggi di bilancio a confronto", group: "Leggi e istituzioni" },
       { href: "/studi/leggi-alla-prova", label: "Le leggi alla prova dei numeri", group: "Leggi e istituzioni" },
       { href: "/dvns-law", label: "DVNS Law", group: "Leggi e istituzioni" },
       { href: "/studi/presenze-camera", label: "Presenze al voto alla Camera", group: "Leggi e istituzioni" },

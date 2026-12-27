@@ -124,15 +124,26 @@ test("search ignores accents and apostrophes; hostile parameters mean no filter"
   assert.deepEqual(ids({ categoria: "generica" }), [2]);
   assert.deepEqual(ids({ comune: "040012" }), [1, 3]);
   assert.deepEqual(ids({ regione: "99", tipo: "__proto__", odg: "1", categoria: "constructor", comune: "__proto__", pagina: "-3" }), [2, 1, 3]);
+  assert.equal(leggiFiltri({ ordine: "importo; drop" }, data).ordine, "");
   assert.equal(leggiFiltri({ pagina: "-3" }, data).pagina, 1);
   assert.equal(leggiFiltri({ q: "x".repeat(500) }, data).q.length, 80);
+});
+
+test("per resident, a small Comune can pass a large one and rows without a Comune come last", () => {
+  const data = snapshot();
+  data.punti["001001"] = { nome: "Agliè", provincia: "TO", regione: "01", x: 1, y: 1 };
+  Object.assign(data.beneficiari[2], { istat: "001001", regione: "01" });
+  const ids = (ordine) => filtraBeneficiari(data, leggiFiltri({ ordine }, data), { "040012": 1000, "001001": 10 }).map((b) => b.id);
+  assert.deepEqual(ids("abitante"), [3, 1, 2]);
+  assert.deepEqual(ids(""), [2, 1, 3]);
 });
 
 test("the map gets every placed row, short texts, and says what it leaves out", () => {
   const data = snapshot();
   data.beneficiari[0].finalita = `${"parola ".repeat(40)}fine`;
-  const { luoghi, righe, fuori } = datiMappa(data);
-  assert.deepEqual(luoghi.map((l) => l.nome), ["Forlì"]);
+  const { luoghi, righe, fuori } = datiMappa(data, { "040012": 50 });
+  assert.deepEqual(luoghi.map((l) => [l.nome, l.abitanti]), [["Forlì", 50]]);
+  assert.throws(() => datiMappa(data, {}), /residenti assenti/u);
   assert.deepEqual(righe.map((r) => [r[0], r[2]]), [[0, 1], [0, 0.5]]);
   assert.ok(righe[0][4].length <= 111 && righe[0][4].endsWith("parola…"));
   assert.deepEqual(fuori, { righe: 1, euro: 9 });

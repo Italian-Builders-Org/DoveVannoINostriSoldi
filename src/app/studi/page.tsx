@@ -358,6 +358,16 @@ export default function StudiesPage() {
       lead: "Quanto costano e come funzionano leggi, Parlamento e giustizia.",
       entries: [
         {
+          id: "leggi-di-bilancio",
+          kind: "Studio",
+          topic: "Legge di bilancio",
+          title: "Dieci leggi di bilancio: quanto ognuna riscrive le precedenti",
+          href: "/studi/leggi-di-bilancio",
+          summary:
+            "Le leggi di bilancio dal 2017 al 2026 lette comma per comma: chi richiama chi, quali commi modificano, prorogano o rifinanziano le vecchie manovre e quali misure tornano ogni anno.",
+          cta: "Leggi lo studio",
+        },
+        {
           id: "leggi-alla-prova",
           kind: "Studio",
           topic: "Leggi e conti pubblici",

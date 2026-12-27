@@ -23,6 +23,14 @@ export const HOME_UPDATES_MAX = 3;
 
 export const HOME_UPDATES: readonly HomeUpdate[] = [
   {
+    id: "leggi-di-bilancio",
+    date: "2026-12-27",
+    href: "/studi/leggi-di-bilancio",
+    kind: "Studio",
+    title: "Dieci leggi di bilancio a confronto",
+    summary: "Quasi un comma su cinque richiama una manovra precedente. Quali commi cambiano, prorogano o rifinanziano.",
+  },
+  {
     id: "manovra-2027",
     date: "2026-12-26",
     href: "/manovra/2027",
@@ -37,13 +45,5 @@ export const HOME_UPDATES: readonly HomeUpdate[] = [
     kind: "Studio",
     title: "Meno abitanti, più suolo consumato",
     summary: "Succede in due Comuni su tre. Il confronto con la popolazione e i permessi di costruire.",
-  },
-  {
-    id: "appalti-senza-gara",
-    date: "2026-12-25",
-    href: "/appalti/senza-gara",
-    kind: "Studio",
-    title: "Appalti senza gara: dove sono e chi li affida",
-    summary: "Nel 2025 sono 72 su 100 sopra i 40.000 euro. Il confronto tra Regioni, province ed enti.",
   },
 ];

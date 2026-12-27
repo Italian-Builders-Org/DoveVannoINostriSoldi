@@ -202,6 +202,14 @@ const ART: Record<string, () => ReactNode> = {
   "dai-fondi-ai-posti": () => <Grid cols={14} rows={6} cell={9} marked={(i) => i % 14 < 9} />,
   // 3.561 posti già disponibili su 63.192 finanziati: 5,6%.
   "studentati-pnrr": () => <Share part={0.056} />,
+  // Commi delle leggi 2020-2026 che richiamano ciascuna delle sette leggi precedenti: più scuro, più commi.
+  "leggi-di-bilancio": () => (
+    <>
+      {[[82], [19, 27], [23, 17, 11], [29, 29, 26, 20], [52, 25, 10, 21, 20], [48, 28, 20, 16, 15, 15], [53, 32, 31, 16, 11, 22, 18]].map((row, r) =>
+        row.map((n, c) => <rect key={`${r}.${c}`} x={26 + (7 - row.length + c) * 15.6} y={9 + r * 12} width={14} height={10.4} fill={n >= 50 ? ACCENT : INK} opacity={n >= 50 ? 1 : 0.18 + n / 70} />),
+      )}
+    </>
+  ),
   "leggi-alla-prova": () => (
     <>
       {Array.from({ length: 4 }, (_, i) => (

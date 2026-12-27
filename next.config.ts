@@ -299,6 +299,7 @@ const integrazioniSalarialiRuntimeFiles = [
 const cigFondiSolidarietaRuntimeFiles = [
   "src/data/generated/inps-cig-fondi-solidarieta-2023-2024.data.json",
 ];
+const rnaAiutiStatoRuntimeFiles = ["src/data/generated/rna-aiuti-stato.data.json"];
 const inlVigilanzaRuntimeFiles = [
   "src/data/generated/inl-vigilanza-2025.data.json",
 ];
@@ -750,6 +751,7 @@ const nextConfig: NextConfig = {
     "/api/lavoro/integrazioni-salariali": integrazioniSalarialiRuntimeFiles,
     "/api/lavoro/cig-fondi-solidarieta": cigFondiSolidarietaRuntimeFiles,
     "/api/lavoro/vigilanza-inl": inlVigilanzaRuntimeFiles,
+    "/api/imprese/aiuti-di-stato": rnaAiutiStatoRuntimeFiles,
     "/api/spese/sanita/farmaci": aifaSpesaConsumiRuntimeFiles,
     "/app/governi!(/**)": governmentScorecardPageRuntimeFiles,
     "/app/governi/\\[id\\]!(/**)": governmentScorecardPageRuntimeFiles,
@@ -759,6 +761,7 @@ const nextConfig: NextConfig = {
     "/api/governi/dati/\\[download\\]": governmentScorecardPageRuntimeFiles,
     "/esplora/serie": [...governmentScorecardPageRuntimeFiles, ...eurostatCofogRuntimeFiles],
     "/app/fonti!(/**)": [
+      ...rnaAiutiStatoRuntimeFiles,
       ...eurostatAropeRuntimeFiles,
       ...istatPovertaRegioniRuntimeFiles,
       ...istatPovertaSogliaAssolutaRuntimeFiles,
@@ -859,7 +862,9 @@ const nextConfig: NextConfig = {
     "/app/politici!(/**)": politiciRuntimeFiles,
     "/app/politici/foto/\\[id\\]!(/**)": politiciRuntimeFiles,
     "/politici/europa": ["src/data/generated/politici-eurodeputati-it.json"],
-    "/imprese": [...companyAtlasRuntimeFiles, ...istatTurnoverRuntimeFiles],
+    // Exact match: the aid page and its API must not inherit the 6 MB company atlas.
+    "/app/imprese!(/**)": [...companyAtlasRuntimeFiles, ...istatTurnoverRuntimeFiles],
+    "/app/imprese/aiuti-di-stato!(/**)": rnaAiutiStatoRuntimeFiles,
     "/app/istruzione!(/**)": educationAtlasRuntimeFiles,
 
     // Hub reads summary/search via static imports; do not use a parent include here
@@ -1000,6 +1005,7 @@ const nextConfig: NextConfig = {
       ...assegnoUnicoRuntimeFiles,
       ...integrazioniSalarialiRuntimeFiles,
       ...cigFondiSolidarietaRuntimeFiles,
+      ...rnaAiutiStatoRuntimeFiles,
       ...inlVigilanzaRuntimeFiles,
       ...aifaSpesaConsumiRuntimeFiles,
       ...pensionsRuntimeFiles,
@@ -1039,6 +1045,7 @@ const nextConfig: NextConfig = {
       ...assegnoUnicoRuntimeFiles,
       ...integrazioniSalarialiRuntimeFiles,
       ...cigFondiSolidarietaRuntimeFiles,
+      ...rnaAiutiStatoRuntimeFiles,
       ...inlVigilanzaRuntimeFiles,
       ...aifaSpesaConsumiRuntimeFiles,
       ...pensionsRuntimeFiles,
@@ -1080,6 +1087,7 @@ const nextConfig: NextConfig = {
       ...assegnoUnicoRuntimeFiles,
       ...integrazioniSalarialiRuntimeFiles,
       ...cigFondiSolidarietaRuntimeFiles,
+      ...rnaAiutiStatoRuntimeFiles,
       ...inlVigilanzaRuntimeFiles,
       ...aifaSpesaConsumiRuntimeFiles,
       ...pensionsRuntimeFiles,

@@ -21,6 +21,14 @@ export type HomeStudy = Readonly<{
 
 export const HOME_STUDIES: readonly HomeStudy[] = [
   {
+    id: "comuni-consumo-suolo",
+    href: "/comuni/consumo-suolo",
+    kind: "Studio",
+    topic: "Suolo",
+    title: "Meno abitanti, più suolo consumato",
+    preview: { source: "live", target: { kind: "element", selector: "main figure[class*='mapFigure'] svg" } },
+  },
+  {
     id: "appalti-senza-gara",
     href: "/appalti/senza-gara",
     kind: "Studio",

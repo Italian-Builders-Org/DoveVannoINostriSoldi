@@ -9,6 +9,7 @@ import { inpsNaspiData } from "@/lib/inps-naspi-snapshot";
 import { inpsAssegnoUnicoData } from "@/lib/inps-assegno-unico-snapshot";
 import { inpsIntegrazioniSalarialiData } from "@/lib/inps-integrazioni-salariali-snapshot";
 import { inpsCigFondiSolidarietaData } from "@/lib/inps-cig-fondi-solidarieta-snapshot";
+import { rnaAiutiStatoData } from "@/lib/rna-aiuti-stato-snapshot";
 import { inlVigilanzaData } from "@/lib/inl-vigilanza-snapshot";
 import { aifaSpesaConsumiData } from "@/lib/aifa-spesa-consumi-snapshot";
 import { mefIrpefDettaglioData } from "@/lib/mef-irpef-dettaglio-snapshot";
@@ -180,6 +181,10 @@ const exhaustiveLatestDataBySlug = {
   "inps-cig-fondi-solidarieta": {
     kind: "period",
     label: `${inpsCigFondiSolidarietaData.period.from}-${inpsCigFondiSolidarietaData.period.to} (ore autorizzate)`,
+  },
+  "rna-aiuti-stato": {
+    kind: "period",
+    label: `${rnaAiutiStatoData.period.from} / ${rnaAiutiStatoData.period.to} (ultimo mese parziale)`,
   },
   "inl-vigilanza": {
     kind: "period",

@@ -86,6 +86,8 @@ const ALLOWED_HOSTS: Readonly<Record<SourceId, readonly string[]>> = {
   "inps-integrazioni-salariali": [],
   // Snapshot-only: il CSV CIG Fondi di Solidarietà è acquisito e vincolato dall'ETL, mai scaricato a runtime.
   "inps-cig-fondi-solidarieta": [],
+  // Snapshot-only: gli archivi mensili del Registro aiuti sono acquisiti e vincolati dall'ETL, mai scaricati a runtime.
+  "rna-aiuti-stato": [],
   // Snapshot-only: il PDF INL è acquisito e vincolato dall'ETL, mai scaricato a runtime.
   "inl-vigilanza": [],
   // Snapshot-only: i quattro CSV annuali AIFA sono acquisiti e vincolati dall'ETL.

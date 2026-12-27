@@ -18,6 +18,7 @@ la CPU della produzione né libera il disco temporaneo di una nuova build.
 | `/comuni/riscossione` e `/comuni/riscossione/elenco` | Dinamiche (`force-dynamic`), due URL senza parametri | Una lettura del payload da `dvns_snapshots` (circa 2,4 MB, verificato su ricevuta) per istanza. L'HTML contiene i 25 Comuni più grandi; l'elenco completo (circa 510 KB, 195 KB compresso) è un JSON con `s-maxage` di un giorno che il browser chiede solo alla prima ricerca, filtro, ordinamento o cambio pagina. Filtri e ordine restano nel browser. Nessun fetch verso OpenBDAP a runtime, link ai Comuni senza prefetch. Un errore di lettura non viene memorizzato |
 | `/imprese/aiuti-di-stato` | Statica, un solo URL | Legge in build lo snapshot aggregato del Registro Nazionale degli Aiuti di Stato (circa 610 KB) e pubblica solo HTML. Nessun fetch a runtime |
 | `/api/mcp`, dataset `manovra_2027` | Dinamica, 13 tabelle; solo `contributi` è a pagine, al massimo 100 righe | Usa lo snapshot già tenuto in memoria per istanza dalle pagine della manovra (circa 570 KB), nessuna copia in più. Ogni risposta resta sotto 60 KB |
+| `/api/dati-sito/documenti/[code]` e `/api/dati-sito/archivi/[code]` | Solo dal server MCP, circa 350 codici; al massimo 100 righe e 90 KB per risposta | Legge un file per richiesta e tiene in memoria fino a 40 MB di documenti per istanza. Nessuna cache condivisa: la chiave va verificata ogni volta |
 | `/api/imprese/aiuti-di-stato` | Dinamica, solo GET: 8 tabelle con filtri opzionali per anno, voce e forma, tutti presi da elenchi chiusi | Lo snapshot si legge dal disco una volta per istanza. Ogni risposta resta sotto 200 KB, con cache pubblica di un'ora e `stale-while-revalidate` di un giorno. Un filtro sconosciuto, ripetuto o vuoto dà 400 con `no-store` |
 | `/comuni/consumo-suolo` e `/comuni/consumo-suolo/elenco` | Dinamiche (`force-dynamic`), due URL senza parametri | Una lettura del payload da `dvns_snapshots` (circa 1,2 MB, verificato su ricevuta) per istanza. L'HTML contiene i 25 Comuni più grandi; l'elenco completo (circa 545 KB prima della compressione) è un JSON con `s-maxage` di un giorno che il browser chiede solo alla prima ricerca, filtro, ordinamento o cambio pagina. Filtri e ordine restano nel browser. Nessun fetch verso ISTAT, ISPRA o OpenBDAP a runtime. Un errore di lettura non viene memorizzato |
 | `/simulatori/come-si-potevano-spendere?importo=N` | Dinamica (`force-dynamic`), canonical senza parametri | Una lettura del payload da `dvns_snapshots` (circa 9 KB, verificato su ricevuta) per istanza; `importo` è letto fino a 40 caratteri e cambia solo il valore iniziale, i calcoli sono nel browser |
@@ -266,9 +267,9 @@ il ruleset gestito **AI Bots → Deny**, pubblicato su autorizzazione del
 responsabile del progetto: può bloccare anche ricerca e accessi AI avviati
 dall'utente. Le eccezioni dei limiter non prevalgono su questo ruleset.
 
-**Bot Protection → Log** osserva il traffico senza bloccarlo. Non equivale a
-una mitigazione; il campione include `/api/mcp`, perciò una challenge globale
-interromperebbe client legittimi non browser. La regola
+Dal 16 dicembre 2026 **Bot Protection → Challenge** chiede una verifica del browser
+al traffico automatico non riconosciuto. `/api/mcp` e `/mcp` hanno un'eccezione, con un
+limite di richieste per IP: i client MCP non sono browser e non la supererebbero. La regola
 `procurement-cloud-browser-check` applica invece **Challenge** soltanto a
 GET/HEAD da ASN 45102 verso `/enti/[codice]/appalti`, `/appalti/operatori` e
 `/appalti/operatori/[ref]`. Conserva eccezioni per User-Agent dichiarati di

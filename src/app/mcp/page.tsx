@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AgentMcpPrompt, McpEndpoint } from "@/components/mcp-endpoint";
 import { datasetCatalog } from "@/lib/mcp/catalog";
 import { relatedMcpServices } from "@/lib/mcp/related-services";
+import { siteCatalogRows } from "@/lib/site-data/catalog";
 import styles from "./mcp.module.css";
 
 export const metadata = publicPageMetadata({
@@ -12,6 +13,7 @@ export const metadata = publicPageMetadata({
 });
 
 export default function McpPage() {
+  const siteData = siteCatalogRows();
   return (
     <main className="shell page">
       <header className="page-intro">
@@ -45,7 +47,7 @@ export default function McpPage() {
           <h2>Strumenti</h2>
           <dl className={styles.toolList}>
             <div><dt><code>list_datasets</code></dt><dd>Scopre fonti, filtri e limiti.</dd></div>
-            <div><dt><code>query_dataset</code></dt><dd>Interroga snapshot locali o fonti ufficiali live.</dd></div>
+            <div><dt><code>query_dataset</code></dt><dd>Interroga snapshot locali o fonti ufficiali live. Con <code>dati_sito</code> legge ogni gruppo di dati pubblicato.</dd></div>
           </dl>
         </article>
         <article className="panel">
@@ -60,7 +62,11 @@ export default function McpPage() {
       <section className="panel" aria-labelledby="clients-title">
         <h2 id="clients-title">Collegalo ai client compatibili</h2>
         <p>
-          Aggiungi l’endpoint come connettore MCP remoto in Claude o come server esistente in Manufact.
+          Aggiungi l’endpoint come connettore MCP remoto in Claude, in ChatGPT o come server esistente in Manufact.
+        </p>
+        <p>
+          I dati nuovi arrivano senza reinstallare nulla. Se il tuo assistente mostra ancora strumenti vecchi,
+          aggiorna o ricollega il connettore dalle sue impostazioni.
         </p>
         <p>
           Prima di inviare contesto tramite un servizio esterno, consulta <a href="/privacy">privacy</a>,{" "}
@@ -75,6 +81,28 @@ export default function McpPage() {
           i limiti necessari per non confondere fonti o significato dei dati.
         </p>
         <AgentMcpPrompt />
+      </section>
+
+      <section className="panel" aria-labelledby="site-data-title">
+        <h2 id="site-data-title">Tutti i dati del sito</h2>
+        <p>
+          Il dataset <code>dati_sito</code> comprende studi, simulatori, mappe e archivi. L&apos;elenco
+          si aggiorna da solo quando pubblichiamo una tabella nuova. Senza <code>code</code> restituisce i
+          codici, con <code>code</code> il documento e le sue tabelle, con <code>table</code> le righe.
+          Accetta anche i codici del <Link href="/dati" prefetch={false}>catalogo dati</Link>.
+        </p>
+        <pre className={styles.example} tabIndex={0} aria-label="Esempio di richiesta"><code>{'{ "dataset": "dati_sito", "code": "mappa-comuni", "query": "Bari" }'}</code></pre>
+        <details className={styles.siteData}>
+          <summary>Vedi i {siteData.length} codici</summary>
+          <ul>
+            {siteData.map((row) => (
+              <li key={row.codice}>
+                <code>{row.codice}</code>
+                <span>{row.titolo}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
       </section>
 
       <section className="panel" aria-labelledby="datasets-title">

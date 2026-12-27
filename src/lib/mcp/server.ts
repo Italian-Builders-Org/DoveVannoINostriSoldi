@@ -1,8 +1,8 @@
 import { McpServer, type McpRequestContext } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import { APP_VERSION } from "@/lib/app-version";
-import { datasetCatalog } from "@/lib/mcp/catalog";
-import { datasetQuerySchema as querySchema } from "@/lib/mcp/query-schema";
+import { datasetCatalog, resolveDatasetQuery } from "@/lib/mcp/catalog";
+import { mcpQuerySchema as querySchema } from "@/lib/mcp/query-schema";
 import { queryPublicDataset } from "@/lib/mcp/datasets";
 import {
   MOBILITA_ROMA_BUS_LIVE_UI_URI,
@@ -80,7 +80,7 @@ export const dvnsStarterPrompts = [
 
 const listDatasetsToolConfig = {
   title: "Elenca i dataset",
-  description: "Elenca tutti i dataset disponibili, i filtri ammessi, la freschezza e le cautele interpretative.",
+  description: "Elenca i dataset disponibili, i filtri ammessi, la freschezza e le cautele interpretative. L'elenco di ogni singolo gruppo di dati del sito è in query_dataset con dataset=dati_sito.",
   inputSchema: z.object({}).strict(),
   outputSchema: listDatasetsOutputSchema,
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
@@ -89,7 +89,7 @@ const listDatasetsToolConfig = {
 
 const queryDatasetToolConfig = {
   title: "Interroga un dataset",
-  description: "Interroga un dataset del portale. Usa prima list_datasets per conoscere filtri e limiti. Le fonti live possono essere temporaneamente indisponibili.",
+  description: "Interroga un dataset del portale. Usa prima list_datasets per conoscere filtri e limiti. dataset=dati_sito elenca e legge tutti i dati pubblicati, compresi gli ultimi aggiunti. Le fonti live possono essere temporaneamente indisponibili.",
   inputSchema: querySchema,
   outputSchema: queryDatasetOutputSchema,
   // Alcuni adapter interrogano fonti pubbliche live: l'accesso a internet è
@@ -184,7 +184,7 @@ export function createDvnsMcpServer(factoryContext?: McpRequestContext) {
     ],
   }, {
     instructions:
-      "Usa list_datasets prima di query_dataset. Mantieni unità, periodo, provenienza e caveat nelle risposte. I servizi MCP correlati sono esterni e non vengono proxyati da DVNS.",
+      "Usa list_datasets prima di query_dataset. Se nessun dataset risponde alla domanda, cerca in dati_sito: con query trova il codice, con code legge i dati; contiene ogni gruppo di dati pubblicato sul sito, compresi i più recenti. Mantieni unità, periodo, provenienza e caveat nelle risposte. I servizi MCP correlati sono esterni e non vengono proxyati da DVNS.",
   });
 
   server.registerResource(
@@ -296,7 +296,7 @@ export function createDvnsMcpServer(factoryContext?: McpRequestContext) {
         const signal = requestSignal
           ? AbortSignal.any([requestSignal, context.mcpReq.signal])
           : context.mcpReq.signal;
-        const data = await queryPublicDataset(input, { signal });
+        const data = await queryPublicDataset(resolveDatasetQuery(input), { signal });
         return toolResult({ ok: true, dataset: input.dataset, query: input, data });
       } catch (error) {
         const message = error instanceof Error ? error.message : "Errore sconosciuto";

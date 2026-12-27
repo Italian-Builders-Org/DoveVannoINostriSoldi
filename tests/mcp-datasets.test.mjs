@@ -630,7 +630,14 @@ test("MEF IRPEF MCP adapter delegates to the bounded domain query", async () => 
   );
 });
 
-test("every active snapshot catalog example is executable offline", async () => {
+test("every active snapshot catalog example is executable offline", async (t) => {
+  // dati_sito asks the site's own route: answer with that route, without a network.
+  const route = await import("../src/app/api/dati-sito/documenti/[code]/route.ts");
+  t.mock.method(globalThis, "fetch", (input, init) => {
+    const url = new URL(input);
+    assert.match(url.pathname, /^\/api\/dati-sito\/documenti\/[a-z0-9-]+$/u);
+    return route.GET(new Request(url, { headers: init.headers }), { params: Promise.resolve({ code: url.pathname.split("/").at(-1) }) });
+  });
   for (const dataset of datasetCatalog.filter((item) => item.freshness === "snapshot" && item.integration === "active")) {
     const result = await queryPublicDataset(dataset.exampleQuery).catch((error) => {
       // Its payload is not in the repository: without it the adapter must say so, never answer empty.

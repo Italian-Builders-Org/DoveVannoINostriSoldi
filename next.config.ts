@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 
+import generatedArtifacts from "./scripts/ci/generated-artifacts.json";
+import { siteDataRuntimeFiles } from "./src/lib/site-data/files";
+
 const integratedSourceRuntimeFilesWithoutRows = [
   "data/source-ledger/release-proof.json",
   "data/source-ledger/receipt.json",
@@ -176,6 +179,9 @@ const entityProcurementRuntimeFiles = [
   "src/data/generated/anac-entity-operator-refs/entities/*.jsonl.gz",
   "src/data/generated/anac-operator-awards-index/meta.json",
 ];
+
+// Every published file the MCP may be asked for, from the same registry CI checks.
+const siteDocumentRuntimeFiles = siteDataRuntimeFiles(generatedArtifacts.artifacts);
 
 const istatBesLavoroRuntimeFiles = [
   "src/data/generated/istat-bes-lavoro-2008-2024.data.json",
@@ -577,6 +583,7 @@ const nextConfig: NextConfig = {
     // contains:true also matches descendants. !(/**) keeps each hub exact;
     // the procurement, structure and cached procurement routes do not read childcare.
     "/api/esplora": explorerRuntimeExcludes,
+    "/api/dati-sito/archivi/*": explorerRuntimeExcludes,
     "/api/pnrr/asili": childcareRuntimeExcludes,
     "/coesione": childcareRuntimeExcludes,
     "/coesione/asili": childcareRuntimeExcludes,
@@ -668,6 +675,16 @@ const nextConfig: NextConfig = {
       "src/data/generated/anac-operator-awards-index/meta.json",
       "scripts/etl/specs/anac-operator-awards-index.source.json",
       "scripts/etl/specs/anac-cig-2007-2025.source.json",
+    ],
+    "/api/dati-sito/documenti/*": siteDocumentRuntimeFiles,
+    "/api/dati-sito/archivi/*": [
+      ...entityProcurementRuntimeFiles,
+      ...explorerRuntimeFiles,
+      archiveBuild ? "src/data/generated/anac-operator-history/manifest.json" : "src/data/generated/anac-operator-history/*",
+      "scripts/etl/specs/anac-operator-awards-index.source.json",
+      "scripts/etl/specs/anac-cig-2007-2025.source.json",
+      "public/mappe/comuni/**/*.json.gz",
+      "public/mappe/mobilita/explorer/cities/*.json.gz",
     ],
     "/opere": [
       "src/data/generated/mop-comparable-browse.meta.json",

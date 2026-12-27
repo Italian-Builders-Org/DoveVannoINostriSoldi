@@ -138,6 +138,7 @@ export const DATASET_IDS = [
   "debito_pubblico_italiano",
   "registro_fonti",
   "spesa_pa_dettaglio",
+  "dati_sito",
   "company_active_enterprises",
   "company_workforce",
   "company_production_value_bands",
@@ -427,6 +428,7 @@ const exampleQueries = {
     code: "consulenze-legali",
     limit: 20,
   },
+  dati_sito: { dataset: "dati_sito", query: "superbonus" },
   company_active_enterprises: {
     dataset: "company_active_enterprises",
     period: "2026-09-30",
@@ -1784,9 +1786,20 @@ const datasetDescriptors: DatasetDescriptorInput[] = [
       `Accesso uniforme ai ${INTEGRATED_CORPUS_CONTRACT.datasets} dataset integrati su affidamenti, fornitori, incarichi, consulenze, personale, spese operative, trasparenza, benchmark, contesto demografico ISTAT A misura di Comune, sedi scolastiche statali MIM e avvisi TED con committenti in Italia.`,
     sourceIds: [],
     freshness: "snapshot",
-    filters: ["code", "query", "limit", "cursor", "offset"],
+    filters: ["code", "table", "query", "limit", "cursor", "offset"],
     caveat:
-      "code è l’identificativo restituito dal catalogo /dati. cursor continua una scansione limitata ed è legato a dataset, rilascio e ricerca; offset resta compatibile soltanto senza ricerca testuale. Importi mancanti e zero restano distinti; segnali, confronti e documenti mancanti non dimostrano automaticamente spreco o illecito.",
+      "code è l’identificativo restituito dal catalogo /dati o dall’elenco di dati_sito; code=indice mostra quell’elenco e table vale per i codici di dati_sito. cursor continua una scansione limitata ed è legato a dataset, rilascio e ricerca; offset resta compatibile soltanto senza ricerca testuale. Importi mancanti e zero restano distinti; segnali, confronti e documenti mancanti non dimostrano automaticamente spreco o illecito.",
+  },
+  {
+    id: "dati_sito",
+    title: "Tutti i dati del sito",
+    summary:
+      "Elenco e lettura di ogni gruppo di dati pubblicato: studi, simulatori, mappa dei Comuni, appalti per ente, fornitori, incarichi, redditi dei parlamentari, Corte dei conti e serie storiche. I dati nuovi compaiono qui appena sono online.",
+    sourceIds: [],
+    freshness: "snapshot",
+    filters: ["code", "table", "query", "limit", "offset"],
+    caveat:
+      "Senza code restituisce l’elenco dei codici e query cerca nei titoli. Con code restituisce il documento e le sue tabelle; con table le righe. nextOffset indica la pagina successiva. Se una riga dell’elenco indica dataset, usa quel dataset per filtri dedicati. Fonte, periodo, unità e limiti stanno nel documento e in contesto: riportali. I dati personali non pubblicabili sono sostituiti da [oscurato].",
   },
   {
     id: "company_active_enterprises",
@@ -1874,6 +1887,14 @@ export const datasetCatalog = registeredDatasetCatalog.filter(
 export const ACTIVE_DATASET_IDS = datasetCatalog.map(
   (dataset) => dataset.id,
 ) as [DatasetId, ...DatasetId[]];
+
+const activeDatasetIds: ReadonlySet<string> = new Set(ACTIVE_DATASET_IDS);
+/** A name that is not a dataset may be the code of a published group of data. */
+export function resolveDatasetQuery(query: Omit<DatasetQuery, "dataset"> & { dataset: string }): DatasetQuery {
+  if (activeDatasetIds.has(query.dataset)) return query as DatasetQuery;
+  if (query.code !== undefined) throw new Error(`Dataset non supportato o non disponibile: ${query.dataset}. Usa un id di list_datasets oppure dataset=dati_sito con code.`);
+  return { ...query, dataset: "dati_sito", code: query.dataset };
+}
 
 const businessDatasetIdSet = new Set<string>(BUSINESS_DATASET_IDS);
 

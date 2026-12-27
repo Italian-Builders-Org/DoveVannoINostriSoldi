@@ -520,6 +520,7 @@ export const DATASET_SITE_LINKS: Readonly<Record<DatasetId, DatasetLinkResolver>
       description: "Dataset integrati su affidamenti, incarichi, personale e trasparenza",
     }];
   },
+  dati_sito: () => [{ href: "/fonti", title: "Fonti e dati", description: "Fonti ufficiali e date di aggiornamento dei dati del sito" }],
   company_active_enterprises: companyAtlasResolver(
     "active_enterprises",
     "Atlante Imprese · imprese attive",

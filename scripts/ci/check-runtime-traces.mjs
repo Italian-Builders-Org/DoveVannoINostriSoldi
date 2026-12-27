@@ -2,6 +2,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { registryEntries } from "../../src/lib/site-data/files.ts";
+
 const ENTITY = "src/data/generated/anac-entity-procurement-page";
 const CPV = "src/data/generated/anac-procurement-cpv";
 const OPERATOR = "src/data/generated/anac-operator-awards-index";
@@ -317,7 +319,15 @@ export function checkRuntimeTraces(root = process.cwd()) {
   const municipalityProfileRoot = "src/data/generated/municipality-profile";
   const municipalityProfileFiles = [..."0123456789abcdef"].map((bucket) => `${municipalityProfileRoot}/${bucket}.json.gz`);
   const municipalityProfileRoutes = ["enti/[codice]/page.js.nft.json", "api/enti/[codice]/route.js.nft.json"];
+  // The registry decides what the MCP reads: the same files must be packaged.
+  const siteDocuments = registryEntries(json("scripts/ci/generated-artifacts.json").artifacts)
+    .filter((entry) => entry.kind !== "directory").flatMap((entry) => [entry.path, ...(entry.meta ? [entry.meta] : [])]);
   const requirements = new Map([
+    ["api/dati-sito/documenti/[code]/route.js.nft.json", ["scripts/ci/generated-artifacts.json", ...siteDocuments]],
+    ["api/dati-sito/archivi/[code]/route.js.nft.json", [
+      ...entityFiles, ...cpvFiles, ...operatorRefsFiles, ...operatorDetailFiles,
+      "src/data/generated/investigative-explorer-incarichi.relations.json", "src/data/generated/investigative-explorer-incarichi.search-index.json",
+    ]],
     ["enti/[codice]/page.js.nft.json", [...entityFiles, ...cpvFiles, ...occupationEntiFiles, ...municipalityProfileFiles]],
     [municipalityProfileRoutes[1], municipalityProfileFiles],
     ["personale-pa/conto-annuale/page.js.nft.json", occupationHubFiles],
@@ -448,8 +458,8 @@ export function checkRuntimeTraces(root = process.cwd()) {
     const entityRoute = route.startsWith("enti/") || route.startsWith("api/enti/")
       || route.startsWith("comuni/") || route.startsWith("snapshot-pages/comuni/");
     const forbidden = route.startsWith("appalti/operatori/") ? [ENTITY, CPV] : [];
-    if (!municipalityProfileRoutes.includes(route)) forbidden.push(municipalityProfileRoot);
-    if (!["appalti/operatori/[ref]/page.js.nft.json", "snapshot-pages/operatori/[ref]/page.js.nft.json"].includes(route)) forbidden.push(history);
+    if (!municipalityProfileRoutes.includes(route) && route !== "api/dati-sito/documenti/[code]/route.js.nft.json") forbidden.push(municipalityProfileRoot);
+    if (!["appalti/operatori/[ref]/page.js.nft.json", "snapshot-pages/operatori/[ref]/page.js.nft.json", "api/dati-sito/archivi/[code]/route.js.nft.json"].includes(route)) forbidden.push(history);
     if (["comuni/page.js.nft.json", "snapshot-pages/comuni/[codice]/page.js.nft.json"].includes(route)) {
       forbidden.push("src/data/generated/integrated/rows", "data/source-ledger");
     }
@@ -498,7 +508,12 @@ export function checkRuntimeTraces(root = process.cwd()) {
     if (route === "enti/[codice]/page.js.nft.json") {
       forbiddenFilePrefixes.push(occupationShardsPrefix, occupationSummaryFile, occupationSearchFile);
     }
-    results.push({ route, ...checkTrace(root, manifest, requirements.get(route), forbidden, forbiddenFilePrefixes) });
+    const result = { route, ...checkTrace(root, manifest, requirements.get(route), forbidden, forbiddenFilePrefixes) };
+    // New data grows this route by itself: stop before the hosting limit of 250 MB does.
+    if (route === "api/dati-sito/documenti/[code]/route.js.nft.json" && result.bytes > 200 * 1024 * 1024) {
+      throw new Error(`${route}: ${(result.bytes / 1024 / 1024).toFixed(0)} MiB. Mark the largest artifacts "only" in the registry or give them a reader in site-data/archives.ts.`);
+    }
+    results.push(result);
     requirements.delete(route);
   }
   if (requirements.size) throw new Error(`Missing runtime traces: ${[...requirements.keys()].join(", ")}`);

@@ -9,7 +9,7 @@ ${PUBLIC_MCP_ENDPOINT}
 
 Procedura:
 1. Scopri i tool disponibili e usa list_datasets prima di interrogare i dati.
-2. Scegli il dataset coerente con la domanda e usa solo filtri dichiarati dal catalogo.
+2. Scegli il dataset coerente con la domanda e usa solo filtri dichiarati dal catalogo. Se nessuno risponde, cerca con dataset=dati_sito: senza code elenca tutti i dati del sito, con code li legge.
 3. Usa limit, offset e cursor soltanto quando il catalogo li dichiara; per continuare una scansione riutilizza il cursor restituito senza modificarlo.
 4. Nella risposta indica dataset, periodo, territorio, fonte ufficiale e limiti interpretativi.
 5. Distingui pagamenti, costi, imposte dichiarate e stime: l'imposta netta dichiarata MEF resta separata dal gettito totale e dal saldo CPT; il saldo CPT resta un saldo contabile territorializzato.

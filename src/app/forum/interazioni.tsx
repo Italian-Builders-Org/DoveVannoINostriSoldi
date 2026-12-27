@@ -80,6 +80,7 @@ export function Places({ member, waiting }: { member: boolean; waiting: number |
       <ul>
         {topics.map(({ id, nome, icona, colore }) => place(`/forum?argomento=${id}`, <Tile icon={icona} color={colore} />, nome, list && topic === id))}
       </ul>
+      <ul className={s.apart}>{place("/forum/app", <Icon sign="install" />, "App e notifiche", pathname === "/forum/app")}</ul>
       <h2>Il progetto</h2>
       <div className={s.project}><ProjectLinks /></div>
     </>
@@ -346,7 +347,7 @@ export function Vote({ kind, id, total, mine, own, member, pill }: {
     setVote({ total: vote.total + next - vote.mine, mine: next });
     setProblem(null);
     start(async () => {
-      const reply = await vota(kind, id, next).catch(() => ({ error: "Il voto non è partito. Riprova." }));
+      const reply = await vota(kind, id, next).catch(() => ({ error: "Il voto non è stato registrato. Riprova." }));
       if ("error" in reply) {
         setVote(before);
         setProblem(reply.error);
@@ -459,7 +460,7 @@ function IssueForm({ id, admin }: { id: number; admin: boolean }) {
   return (
     <form {...form} className={`${s.panel} ${s.stackTight}`}>
       <input type="hidden" name="id" value={id} />
-      <Area name="cosa" label="Cosa c'è da fare?" hint={admin ? undefined : "Lo legge chi approva."} rows={2} max={500} state={state} />
+      <Area name="cosa" label="Cosa c'è da fare?" hint={admin ? undefined : "Una issue è una cosa da fare, scritta su GitHub per chi lavora al progetto. Un amministratore leggerà la richiesta."} rows={2} max={500} state={state} />
       <ErrorText state={state} />
       <div><button className={s.button} disabled={pending}>{admin ? "Apri la issue" : "Manda la richiesta"}</button></div>
     </form>

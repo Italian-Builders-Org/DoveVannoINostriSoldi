@@ -37,7 +37,7 @@ export default async function AdministrationPage() {
               <div className={s.prose}><Markdown source={item.testo} /></div>
               <Figure picture={item.immagine} />
             </div>
-            <DecisionForm action={decidiDiscussione} hidden={{ id: item.id }} yes="Approva" no="Non approvare" hint="Se non la approvi, lo legge chi l'ha scritta." />
+            <DecisionForm action={decidiDiscussione} hidden={{ id: item.id }} yes="Approva" no="Non approvare" hint="Se non la approvi, l'autore leggerà il motivo." />
           </article>
         ))}
       </section>}
@@ -51,7 +51,7 @@ export default async function AdministrationPage() {
               <p>{item.cosa}</p>
               <p className={s.mute}>Chiesta da {item.chi ?? "un account eliminato"}, {plural(item.voti, "voto", "voti")}, {plural(item.commenti, "commento", "commenti")}</p>
             </div>
-            <DecisionForm action={decidiIssue} hidden={{ id: item.id }} yes="Apri la issue" no="Non aprirla" hint="Se non la apri, lo legge chi l'ha chiesta." />
+            <DecisionForm action={decidiIssue} hidden={{ id: item.id }} yes="Apri la issue" no="Non aprirla" hint="Se non la apri, chi l'ha chiesta leggerà il motivo." />
           </article>
         ))}
       </section>}
@@ -86,8 +86,8 @@ export default async function AdministrationPage() {
         <details open={!gitHubReady() || desk.errori.length > 0 || Number(desk.inCoda) > 0}>
           <summary>GitHub</summary>
           <div className={s.stack}>
-            {!gitHubReady() ? <p>Il collegamento non è ancora configurato. Le issue approvate si aprono quando lo è.</p> : <>
-              {Number(desk.inCoda) > 0 && <p>{plural(Number(desk.inCoda), "testo aspetta", "testi aspettano")} di arrivare su GitHub.</p>}
+            {!gitHubReady() ? <p>Il collegamento non è ancora configurato. Le issue approvate verranno aperte dopo la configurazione.</p> : <>
+              {Number(desk.inCoda) > 0 && <p>{plural(Number(desk.inCoda), "testo", "testi")} da inviare a GitHub.</p>}
               {desk.errori.map((why) => <p key={why} className={s.error}>{why}</p>)}
               <GitHubTools waiting={Number(desk.inCoda) > 0} />
             </>}
@@ -107,7 +107,7 @@ export default async function AdministrationPage() {
           ))}</ul>
         </details>}
         {desk.registro.length > 0 && <details>
-          <summary>Già deciso</summary>
+          <summary>Decisioni prese</summary>
           <ul className={s.list}>{desk.registro.map((entry) => (
             <li key={entry.id} className={s.rowPlain}><p>{entry.azione}: {entry.oggetto}</p><p className={`${s.small} ${s.mute}`}>{entry.motivo}. {entry.chi}, {timeAgo(entry.quando, now)}</p></li>
           ))}</ul>

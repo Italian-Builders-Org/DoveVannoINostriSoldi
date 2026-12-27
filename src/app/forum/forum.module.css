@@ -126,7 +126,7 @@
 .badge { position: absolute; top: 3px; right: 1px; padding: 0 5px; border-radius: 3px; background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 700; line-height: 18px; }
 .os .enter { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; font-weight: 700; text-decoration: none; }
 .os .enter:hover { text-decoration: underline; }
-.os .top .button { min-height: 42px; }
+.os .top :is(.button, .enter) { min-height: 42px; white-space: nowrap; }
 .notice { padding: 12px 20px; background: var(--soft); border-bottom: 1px solid var(--line); }
 .frame { flex: 1; display: grid; grid-template-columns: 252px minmax(0, 1fr); }
 .left { position: sticky; top: 60px; align-self: start; height: calc(100dvh - 60px); overflow-y: auto; border-right: 1px solid var(--line); }
@@ -135,6 +135,7 @@
 .places h2 { margin: 14px 0 4px; padding: 14px 12px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 .os .places :is(li, .project) a { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 12px; border-radius: 4px; font-size: 16px; text-decoration: none; white-space: nowrap; }
 .os .places :is(li, .project) a:hover { background: var(--soft); }
+.places .apart { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
 .os .places li a[aria-current] { background: var(--soft); font-weight: 700; }
 .places .icon { flex: none; width: 19px; height: 19px; margin-inline: 3px; }
 .places .tile { width: 25px; height: 25px; }
@@ -207,6 +208,9 @@
 .listTitle .tile { width: 40px; height: 40px; padding: 7px; border-radius: 6px; }
 .excerpt { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: 15px; color: var(--muted); }
+/* Small to read, large enough for a finger. */
+div.meta a { position: relative; }
+div.meta a::after { content: ""; position: absolute; inset: -8px -4px; }
 .os .topic { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none; }
 .os .topic:hover { text-decoration: underline; }
 .icon { flex: none; width: 18px; height: 18px; }
@@ -249,6 +253,9 @@
 .prose :is(ul, ol) { display: grid; gap: 5px; padding-left: 24px; }
 .prose blockquote { padding-left: 14px; border-left: 1px solid var(--control); color: var(--muted); }
 .prose pre { overflow-x: auto; margin: 0; padding: 12px 14px; border-radius: 4px; background: var(--soft); font-size: 15px; }
+.os code { overflow-wrap: anywhere; }
+.steps { display: grid; gap: 14px; padding-left: 1.4em; }
+.steps > li > div { margin-top: 8px; }
 .prose code { font-family: var(--font-mono); font-size: .92em; }
 .prose hr { width: 100%; border: 0; border-top: 1px solid var(--line); }
 .prose [data-table] { overflow-x: auto; }
@@ -329,6 +336,10 @@
   .crowd svg:nth-child(n + 9) { display: none; }
 }
 @media (max-width: 620px) {
+  .os .top:has(.enter) .logo { font-size: 19px; }
+  div.meta { row-gap: 8px; }
+  .os .top .enter { padding: 0 6px; font-size: 16px; }
+  .os .top .button { padding-inline: 10px; font-size: 16px; }
   .main { padding: 6px 16px 44px; }
   .foot { padding-inline: 16px; }
   .accessSide { padding: 10px 16px 16px; }
@@ -345,4 +356,14 @@
   .editor { grid-template-columns: minmax(0, 1fr); }
   .editorFace { display: flex; align-items: center; }
   .editorFace .avatar { width: 96px; height: 96px; }
+}
+@media (max-width: 374px) {
+  .top { gap: 0; padding: 0 6px; }
+  .os .top .logo, .os .top:has(.enter) .logo { font-size: 18px; }
+  .os .top :is(.nav a, .sign) { min-width: 38px; padding: 0 8px; }
+  .os .top .nav a:has(.avatar) { padding: 0 4px; }
+}
+/* No room for both: signing up leads to signing in too. */
+@media (max-width: 344px) {
+  .os .top .enter { display: none; }
 }

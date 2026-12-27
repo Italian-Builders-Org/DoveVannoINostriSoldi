@@ -5,7 +5,7 @@ import { discussionPath, timeAgo, type Notice } from "@/lib/os/model";
 import { accessPath } from "@/lib/os/access";
 import { readAccess } from "@/lib/os/session";
 import { store } from "@/lib/os/store";
-import { MarkRead } from "../interazioni";
+import { Icon, MarkRead } from "../interazioni";
 import s from "../forum.module.css";
 
 export const metadata: Metadata = { title: "Notifiche" };
@@ -16,9 +16,9 @@ function sentence({ tipo, da, titolo, motivo }: Notice): string {
   if (tipo === "risposta") return `${who} ti ha risposto in «${titolo}»`;
   if (tipo === "approvata") return `La tua discussione «${titolo}» è stata approvata`;
   if (tipo === "non_approvata") return `La tua discussione «${titolo}» non è stata approvata${motivo ? `: ${motivo}` : ""}`;
-  if (tipo === "issue_approvata") return `Si apre una issue su GitHub per «${titolo}»`;
-  if (tipo === "issue_non_approvata") return `La issue per «${titolo}» non si apre${motivo ? `: ${motivo}` : ""}`;
-  return "Un tuo testo è stato tolto dal forum";
+  if (tipo === "issue_approvata") return `La tua richiesta di issue per «${titolo}» è stata approvata`;
+  if (tipo === "issue_non_approvata") return `La tua richiesta di issue per «${titolo}» non è stata approvata${motivo ? `: ${motivo}` : ""}`;
+  return "Un tuo contenuto è stato rimosso";
 }
 
 export default async function NoticesPage() {
@@ -29,7 +29,7 @@ export default async function NoticesPage() {
   const now = new Date().getTime();
   return (
     <div className={s.page}>
-      <h1>Notifiche</h1>
+      <div className={s.between}><h1>Notifiche</h1><Link className={s.plain} href="/forum/app"><Icon sign="bell" />Attiva sul telefono</Link></div>
       <MarkRead unread={notices.some((notice) => !notice.letta)} />
       {viewer.ruolo === "admin" && viewer.daDecidere > 0 && <div><Link className={s.button} href="/forum/amministrazione">{viewer.daDecidere} da decidere</Link></div>}
       {notices.length === 0 ? <p>Niente di nuovo.</p> : (

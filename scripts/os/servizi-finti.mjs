@@ -1,9 +1,10 @@
-/** One local server that stands in for GitHub and for the mail service. It also calls the site back, as GitHub does. */
-import { createHmac } from "node:crypto";
+/** One local server that stands in for GitHub, for the mail service and for Google's push service. It also calls the site back, as GitHub does. */
+import { createECDH, createHmac, createPublicKey, randomBytes, verify } from "node:crypto";
 import { createServer } from "node:http";
+import ece from "http_ece";
 
 export async function startFakeServices({ repository, siteUrl, webhookSecret }) {
-  const state = { mails: [], issues: new Map(), comments: new Map(), nextNumber: 100, nextComment: 9_000, fail: null, webhooks: [] };
+  const state = { mails: [], issues: new Map(), comments: new Map(), nextNumber: 100, nextComment: 9_000, fail: null, webhooks: [], phones: new Map(), pushes: [] };
   const users = { "app-token": { login: "dvns-os[bot]", id: 1, type: "Bot" } };
 
   async function deliver(kind, payload, secret = webhookSecret) {
@@ -64,13 +65,41 @@ export async function startFakeServices({ repository, siteUrl, webhookSecret }) 
     return [404, { message: `Non previsto: ${method} ${local}` }];
   }
 
+  /** A browser that has turned the notices on: only it can read them. */
+  const addPhone = () => {
+    const keys = createECDH("prime256v1");
+    const phone = { path: `/fcm/send/${randomBytes(12).toString("hex")}`, p256dh: keys.generateKeys("base64url"), auth: randomBytes(16).toString("base64url"), keys, gone: false };
+    phone.address = `https://fcm.googleapis.com${phone.path}`;
+    state.phones.set(phone.path, phone);
+    return phone;
+  };
+  function push(path, headers, body) {
+    const phone = state.phones.get(path);
+    if (!phone) return 404;
+    if (phone.gone) return 410;
+    const [, token, key] = /^vapid t=([^,]+), ?k=(.+)$/u.exec(headers.authorization ?? "") ?? [];
+    const [head, claims, signature] = (token ?? "").split(".");
+    const point = Buffer.from(key ?? "", "base64url");
+    const publicKey = createPublicKey({ format: "jwk", key: { kty: "EC", crv: "P-256", x: point.subarray(1, 33).toString("base64url"), y: point.subarray(33).toString("base64url") } });
+    const signed = verify("sha256", Buffer.from(`${head}.${claims}`), { key: publicKey, dsaEncoding: "ieee-p1363" }, Buffer.from(signature, "base64url"));
+    if (!signed || JSON.parse(Buffer.from(claims, "base64url")).aud !== "https://fcm.googleapis.com" || (phone.key && phone.key !== key)) return 403;
+    const text = ece.decrypt(body, { version: "aes128gcm", privateKey: phone.keys, authSecret: phone.auth }).toString();
+    state.pushes.push({ phone, ...JSON.parse(text) });
+    return 201;
+  }
+
   const server = createServer(async (request, response) => {
     const url = new URL(request.url, "http://127.0.0.1");
     const [, host, ...rest] = url.pathname.split("/");
     const path = `/${rest.join("/")}`;
-    let text = "";
-    for await (const chunk of request) text += chunk;
-    const body = text ? JSON.parse(text) : null;
+    const chunks = [];
+    for await (const chunk of request) chunks.push(chunk);
+    const raw = Buffer.concat(chunks);
+    if (host === "fcm.googleapis.com") {
+      response.writeHead(push(path, request.headers, raw));
+      return void response.end();
+    }
+    const body = raw.length ? JSON.parse(raw.toString()) : null;
     let status = 404, data = {};
     if (host === "api.resend.com") {
       state.mails.push(body);
@@ -86,5 +115,5 @@ export async function startFakeServices({ repository, siteUrl, webhookSecret }) 
     response.end(status === 204 ? undefined : JSON.stringify(data));
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return { state, deliver, addIssue, addComment, publicIssue, url: `http://127.0.0.1:${server.address().port}`, close: () => new Promise((resolve) => { server.closeAllConnections(); server.close(resolve); }) };
+  return { state, addPhone, deliver, addIssue, addComment, publicIssue, url: `http://127.0.0.1:${server.address().port}`, close: () => new Promise((resolve) => { server.closeAllConnections(); server.close(resolve); }) };
 }

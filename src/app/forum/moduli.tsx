@@ -32,7 +32,7 @@ function CodeStep({ step, next, signUp, back, renew }: { step: Step; next?: stri
       <div className={s.buttons}>
         {step.again && <button type="button" className={s.plain} disabled={sending} onClick={() => start(async () => {
           const reply = await step.again!();
-          setNote(reply.error ? reply : { done: "Codice inviato. Vale solo l'ultimo che ricevi." });
+          setNote(reply.error ? reply : { done: "Codice inviato. È valido solo l'ultimo ricevuto." });
           renew(reply);
         })}><Icon sign="letter" />{sending ? "Invio…" : "Rimanda il codice"}</button>}
         <button type="button" className={s.plain} onClick={back}><Icon sign="back" />{step.email ? "Cambia email" : "Ricomincia"}</button>
@@ -105,8 +105,8 @@ function SignUpFields({ openedAt, first, next, submit, typed }: { openedAt: numb
         </div>
       </div>
       <Field name="nome" label="Nome" hint="Può essere inventato. Lo vedono tutti." autoComplete="nickname" max={30} defaultValue={typed("nome")} state={state} />
-      <Field name="email" type="email" label="Email" hint="Non la mostriamo a nessuno. Serve per mandarti il codice." autoComplete="email" max={254} defaultValue={typed("email")} state={state} />
-      <Area name="motivo" label="Perché vuoi partecipare?" hint="Lo legge solo chi accetta le richieste." rows={3} max={500} defaultValue={typed("motivo")} state={state} />
+      <Field name="email" type="email" label="Email" hint="Non sarà visibile a nessuno. Serve per inviarti il codice." autoComplete="email" max={254} defaultValue={typed("email")} state={state} />
+      <Area name="motivo" label="Perché vuoi partecipare?" hint="Lo leggono solo gli amministratori." rows={3} max={500} defaultValue={typed("motivo")} state={state} />
       <label className={s.option}>
         <input type="checkbox" name="consenso" value="si" defaultChecked={typed("consenso") === "si"} />
         <span>Ho letto la <Link href="/forum/privacy" target="_blank">privacy</Link> e rispetto le <Link href="/forum/regole" target="_blank">regole</Link>. Quello che scrivo è pubblico, anche su GitHub, e chiunque può riusarlo citando la fonte (CC BY 4.0).</span>
@@ -145,7 +145,7 @@ export function DiscussionForm() {
       <PictureField />
       <ErrorText state={state} />
       <div><button className={s.button} disabled={pending}>{pending ? "Invio…" : "Proponi"}</button></div>
-      <p className={`${s.small} ${s.mute}`}>Diventa pubblica dopo l&apos;approvazione. <Link href="/forum/regole" target="_blank">Regole</Link></p>
+      <p className={`${s.small} ${s.mute}`}>Sarà pubblica dopo l&apos;approvazione. <Link href="/forum/regole" target="_blank">Regole</Link></p>
     </form>
   );
 }
@@ -211,7 +211,7 @@ export function FeedbackForm({ visitor }: { visitor: boolean }) {
   return (
     <form {...form} className={s.form}>
       <Trap />
-      <Area name="testo" label="Cosa manca o non funziona?" hint="Lo legge solo chi gestisce DVNS Forum." rows={6} max={2_000} state={state} />
+      <Area name="testo" label="Cosa manca o non funziona?" hint="Lo leggono solo gli amministratori." rows={6} max={2_000} state={state} />
       {visitor && <Field name="email" type="email" label="Email" hint="Solo se vuoi una risposta." autoComplete="email" max={254} state={state} />}
       <ErrorText state={state} />
       <div><button className={s.button} disabled={pending}>{pending ? "Invio…" : "Manda"}</button></div>

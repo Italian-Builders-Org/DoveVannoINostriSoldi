@@ -23,8 +23,10 @@ export default async function PrivacyPage() {
       <p>Nome, avatar, profilo, discussioni e commenti sono pubblici. L&apos;email non viene mai mostrata. Il motivo dell&apos;iscrizione lo legge solo chi accetta le richieste. I voti si vedono solo come totale.</p>
       <h2>Dove finisce quello che scrivi</h2>
       <p>Quando per una discussione si apre una issue, il testo e i commenti nuovi vengono copiati su GitHub, negli Stati Uniti, dove chiunque può leggerli. I dati stanno su Supabase, il sito su Vercel, le email partono con Resend.</p>
-      <h2>Se colleghi un agente</h2>
-      <p>Se colleghi un agente, legge quello che vedi tu e lo passa al servizio che usi. Lo scolleghi dal profilo. Le bozze restano 30 giorni, un collegamento non usato 60.</p>
+      <h2>Se colleghi un assistente AI</h2>
+      <p>L&apos;assistente legge quello che vedi tu. Il servizio che lo fornisce, per esempio Claude o ChatGPT, riceve quei testi. Puoi scollegarlo dal profilo. Cancelliamo le bozze dopo 30 giorni e i collegamenti non usati dopo 60.</p>
+      <h2>Notifiche sul telefono</h2>
+      <p>Se le attivi, conserviamo l&apos;indirizzo che il browser assegna al tuo dispositivo. Le notifiche sono cifrate e vengono consegnate da Google, Apple, Mozilla o Microsoft, a seconda del browser. Cancelliamo l&apos;indirizzo se le disattivi, se esci dall&apos;account o se non accedi per 60 giorni.</p>
       <h2>Per quanto tempo</h2>
       <ul>
         <li>Email mai confermate: un giorno.</li>
@@ -35,7 +37,7 @@ export default async function PrivacyPage() {
       <h2>I tuoi diritti</h2>
       <p>Dal profilo puoi cancellare l&apos;account e tutto quello che hai scritto, anche su GitHub. GitHub può conservare una copia nella cronologia delle modifiche. Per vedere, correggere o cancellare i tuoi dati puoi anche scrivere a <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. Puoi presentare reclamo al Garante per la protezione dei dati personali.</p>
       <h2>Cookie</h2>
-      <p>Uno solo, per ricordare che sei entrato. Dura 60 giorni. Il tema chiaro o scuro resta salvato solo nel tuo browser. Nessuna pubblicità.</p>
+      <p>Uno solo, per ricordare che sei entrato. Dura 60 giorni. Il tema chiaro o scuro e la scelta sulle notifiche restano salvati solo nel tuo browser. Nessuna pubblicità.</p>
     </div>
   );
 }

@@ -32,7 +32,7 @@ export default async function OwnProfilePage({ searchParams }: { searchParams: P
       tabs={TABS.map((id) => ({ id, label: LABELS[id], href: id === "discussioni" ? "/forum/profilo" : `/forum/profilo?vista=${id}` }))}
       header={<div className={s.buttons}>
         <Link className={`${s.button} ${s.quiet}`} href="/forum/profilo/modifica"><Icon sign="pencil" />Modifica</Link>
-        <Link className={`${s.button} ${s.quiet}`} href="/forum/agente"><Icon sign="agent" />Il tuo agente</Link>
+        <Link className={`${s.button} ${s.quiet}`} href="/forum/agente"><Icon sign="agent" />Assistente AI</Link>
         <form action={esci}><button className={s.plain}><Icon sign="exit" />Esci</button></form>
       </div>} />
   );

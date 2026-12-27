@@ -9,7 +9,7 @@ import { store } from "@/lib/os/store";
 import s from "../forum.module.css";
 import { CopyAddress, DisconnectForm, DraftForm } from "./moduli";
 
-export const metadata: Metadata = { title: "Il tuo agente" };
+export const metadata: Metadata = { title: "Assistente AI" };
 
 export default async function AgentPage() {
   const { session, viewer } = await readAccess();
@@ -17,15 +17,19 @@ export default async function AgentPage() {
   if (viewer.stato !== "attivo") redirect("/forum");
   const [agents, drafts] = await Promise.all([store.agents(session), store.drafts(session)]);
   const now = new Date().getTime();
+  const address = `${osOrigin()}${MCP_PATH}`;
   return (
     <div className={s.stackWide}>
-      <h1>Il tuo agente</h1>
+      <div className={s.stackTight}>
+        <h1>Assistente AI</h1>
+        <p>Puoi collegare il forum a un assistente come Claude o ChatGPT. L&apos;assistente legge le discussioni e prepara le bozze. Solo tu puoi pubblicarle.</p>
+      </div>
       {drafts.length > 0 && <section className={s.stackTight}>
-        <h2>Bozze da rileggere</h2>
+        <h2>Bozze da controllare</h2>
         <ul className={s.list}>{drafts.map((draft) => <DraftForm key={draft.id} draft={draft} />)}</ul>
       </section>}
       {agents.length > 0 && <section className={s.stackTight}>
-        <h2>Collegati</h2>
+        <h2>Assistenti collegati</h2>
         <ul className={s.list}>
           {agents.map((agent) => (
             <li key={agent.id} className={s.rowPlain}>
@@ -36,12 +40,30 @@ export default async function AgentPage() {
         </ul>
       </section>}
       <section className={s.stackTight}>
-        <h2>{agents.length > 0 ? "Collegane un altro" : "Collegalo"}</h2>
-        <p>In Claude, ChatGPT o Cursor aggiungi un connettore MCP con questo indirizzo.</p>
-        <CopyAddress value={`${osOrigin()}${MCP_PATH}`} what="indirizzo" />
-        <p>Con Claude Code scrivi questo nel terminale, poi apri <code>/mcp</code> per entrare.</p>
-        <CopyAddress value={`claude mcp add --transport http dvns-forum ${osOrigin()}${MCP_PATH}`} what="comando per Claude Code" />
-        <p>Legge quello che vedi tu e prepara bozze. Le pubblichi tu, da qui.</p>
+        <h2>{agents.length > 0 ? "Collega un altro assistente" : "Come si collega Claude"}</h2>
+        <ol className={s.steps}>
+          <li>Copia questo indirizzo.<CopyAddress value={address} what="indirizzo" /></li>
+          <li>Apri i <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener noreferrer">connettori di Claude<span className={s.hidden}> (nuova scheda)</span></a> e aggiungi un connettore personalizzato.</li>
+          <li>Incolla l&apos;indirizzo e conferma.</li>
+          <li>Quando si apre il forum, tocca <strong>Collega</strong>.</li>
+        </ol>
+        <p>Poi prova a chiedere a Claude: «Di cosa si parla nel forum?»</p>
+        <div>
+          <details>
+            <summary>Usi ChatGPT?</summary>
+            <div className={s.stackTight}>
+              <p>Apri le impostazioni di ChatGPT dal computer. In <strong>App</strong>, attiva la modalità sviluppatore nelle impostazioni avanzate. Poi crea un&apos;app con lo stesso indirizzo.</p>
+              <p>Non tutti gli abbonamenti lo permettono.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Per chi programma</summary>
+            <div className={s.stackTight}>
+              <p>In Cursor, aggiungi un server MCP con lo stesso indirizzo. Con Claude Code, esegui questo comando nel terminale e poi apri <code>/mcp</code> per accedere.</p>
+              <CopyAddress value={`claude mcp add --transport http dvns-forum ${address}`} what="comando per Claude Code" />
+            </div>
+          </details>
+        </div>
       </section>
     </div>
   );

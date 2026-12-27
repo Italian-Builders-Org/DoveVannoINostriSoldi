@@ -32,6 +32,9 @@ export async function endSession(): Promise<void> {
   (await cookies()).delete(COOKIE);
 }
 
+/** For the browser: whose notices these are and from which sign-in. Neither half can be turned back into what it comes from. */
+export const phoneMark = (session: string, name: string) => [`nome:${name}`, `segno:${session}`].map((part) => fingerprint(part).slice(0, 16)).join(".");
+
 export type Access = Readonly<{ session: string | null; viewer: Viewer | null }>;
 
 /** One read for each request, shared by the layout and the page. */

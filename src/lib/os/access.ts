@@ -1,5 +1,5 @@
 /** Where people go after signing in. Only pages of the forum: any other address could be someone else's. */
-const PLACES = /^\/forum\/(?:d\/[1-9]\d{0,8}|nuova|notifiche|profilo(?:\/modifica)?|agente|amministrazione|collega\?[\w%.~*+&=-]+)$/u;
+const PLACES = /^\/forum\/(?:d\/[1-9]\d{0,8}|nuova|notifiche|app|profilo(?:\/modifica)?|agente|amministrazione|collega\?[\w%.~*+&=-]+)$/u;
 export const safePlace = (value: unknown): string | null => typeof value === "string" && PLACES.test(value) ? value : null;
 
 /** A link to one of the two screens that remembers the page people come from. */

@@ -3,8 +3,9 @@
 Forum collegato alle issue di GitHub ([#1132](https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/1132)).
 Pagine in `src/app/forum/`, logica in `src/lib/os/`, database in
 `supabase/migrations/20261227131718_dvns_os.sql`,
-`supabase/migrations/20261227132021_dvns_os_agenti.sql` e
-`supabase/migrations/20261227132049_dvns_os_argomenti.sql`. Finché manca
+`supabase/migrations/20261227132021_dvns_os_agenti.sql`,
+`supabase/migrations/20261227132049_dvns_os_argomenti.sql` e
+`supabase/migrations/20261227150000_dvns_os_telefoni.sql`. Finché manca
 `DVNS_OS_DATABASE_URL` tutte le pagine rispondono 404.
 
 Fino al 27 dicembre 2026 si chiamava DVNS OS. Il vecchio nome resta dove chi usa il forum
@@ -69,7 +70,7 @@ dal menu, dal piede e dalla schermata di accesso (`ProjectLinks`).
 - Ogni testo che mandiamo finisce con un contrassegno firmato, invisibile: serve
   a riconoscerlo quando GitHub ce lo rimanda e a non pubblicarlo due volte.
 
-## Il tuo agente
+## Assistente AI
 
 Un iscritto collega un agente (Claude, Claude Code, ChatGPT, Cursor) aggiungendo
 `https://forum.dovevannoinostrisoldi.com/api/forum/mcp` come connettore MCP. Si apre
@@ -92,6 +93,26 @@ decide. Da `/forum/agente` rilegge le bozze e scollega.
   se ricompare dopo due minuti lo chiude. Il limite di richieste vale per il
   collegamento: una chiave nuova non lo azzera.
 - Il server MCP pubblico dei dati (`/api/mcp`) resta separato e senza account.
+
+## App e notifiche sul telefono
+
+- Il forum si installa dal browser: scheda in `public/forum/app.webmanifest`, icone in
+  `public/forum/icone/`, pagina `/forum/app`. Chrome ed Edge mostrano il pulsante, su iPhone e
+  iPad si passa da Condividi e le notifiche arrivano solo dall'app installata (iOS 16.4 o successivo).
+- `public/forum/sw.js` mostra le notifiche e basta: non conserva pagine, quindi senza rete il
+  forum non si apre.
+- Ogni notifica del forum parte anche verso i dispositivi che la persona ha collegato, dopo la
+  risposta alla richiesta che l'ha creata (`src/lib/os/dopo.ts`, `src/lib/os/push.ts`). Porta chi
+  ha scritto e il titolo della discussione, mai il motivo di una decisione. Chi amministra
+  riceve anche l'avviso di ciò che aspetta una decisione.
+- Le chiavi che firmano le notifiche si ricavano da `DVNS_OS_SECRET`: cambiarlo ricollega i
+  dispositivi alla visita successiva.
+- Il sito chiama solo gli indirizzi di Google, Mozilla, Apple e Microsoft elencati in
+  `src/lib/os/validation.ts`.
+- L'indirizzo di un dispositivo si cancella quando la persona disattiva le notifiche, esce o
+  cancella l'account, quando il servizio dice che non esiste più, e dopo 60 giorni senza un
+  nuovo accesso. Se l'accesso scade le notifiche continuano, finché non passano quei 60 giorni.
+- Se un'altra persona entra dallo stesso browser, le notifiche di prima si fermano e lei sceglie da capo.
 
 ## Dati e permessi
 
@@ -119,6 +140,7 @@ decide. Da `/forum/agente` rilegge le bozze e scollega.
 | Commenti | 20 all'ora a persona |
 | Immagini | 20 al giorno a persona |
 | Segnalazioni | 20 al giorno a persona |
+| Dispositivi con le notifiche | 10 a persona, poi esce quello fermo da più tempo |
 | Agenti | 10 collegati a persona, 60 richieste al minuto per collegamento e istanza |
 | Bozze | 20 in attesa a persona, si cancellano dopo 30 giorni |
 | Feedback | 30 all'ora in tutto, 5 a persona |
@@ -133,10 +155,11 @@ ordine e argomento. La ricerca non è in cache: il testo è limitato a 80 caratt
 npm run build
 DVNS_OS_TEST_ADMIN_URL=postgresql://postgres:pw@127.0.0.1:5432/postgres npm run test:browser:os
 DVNS_OS_TEST_ADMIN_URL=postgresql://postgres:pw@127.0.0.1:5432/postgres npm run test:browser:os-agente
+DVNS_OS_TEST_ADMIN_URL=postgresql://postgres:pw@127.0.0.1:5432/postgres npm run test:browser:os-telefono
 node --experimental-strip-types --import ./scripts/ci/node-test-setup.mjs --test tests/dvns-os.test.mjs
 ```
 
-La prova nel browser crea un database usa e getta, usa GitHub ed email finti e
+La prova nel browser crea un database usa e getta, usa GitHub, email e notifiche finti e
 lascia le schermate in `artifacts/browser/os-*.png`.
 
 ## Per metterlo online
@@ -146,6 +169,7 @@ Serve il via libera di chi gestisce il progetto per ogni passo.
 1. **Supabase**: fatto il 27 dicembre 2026. Le tre migrazioni, le due pulizie in `cron.job` e
    il ruolo `dvns_os_web` sono attivi. Per cambiare la password del ruolo si manda al database
    il verificatore SCRAM già calcolato, mai la password: resterebbe in chiaro nei log.
+   Manca `20261227150000_dvns_os_telefoni.sql`, che va applicata prima di pubblicare il codice delle notifiche.
 2. **Vercel**: le quattro variabili `DVNS_OS_*` di `.env.example` sono in Production. Il dominio
    `forum.dovevannoinostrisoldi.com` è collegato, con il record CNAME su Namecheap. Le regole
    del firewall `dvns-os-cap` e `dvns-os-bypass` puntano ancora a `os.` e `/api/os/`: vanno
@@ -177,7 +201,9 @@ di GitHub che carica le immagini. Servono due regole, tutte e due solo per l'hos
    - `POST` sullo stesso percorso;
    - `GET` su `/api/forum/mcp`, che deve rispondere 405;
    - `GET` su `^/api/forum/immagini/[0-9a-f-]{36}$` con User-Agent che inizia per `github-camo`,
-     altrimenti nelle issue le immagini non si vedono.
+     altrimenti nelle issue le immagini non si vedono;
+   - `GET` su `^/forum/(?:app\.webmanifest|sw\.js|icone/[a-z0-9-]+\.png)$`: il browser chiede la
+     scheda dell'app senza cookie e non può superare la verifica, quindi non la installerebbe.
 
 `/.well-known/oauth-*` passa già con la regola `wellknown-bypass`. `/forum/collega` si apre in un
 browser vero e non ha bisogno di eccezioni. Il bypass non toglie i controlli del sito: chiave

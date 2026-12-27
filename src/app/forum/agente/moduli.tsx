@@ -11,7 +11,7 @@ export function ConsentForm({ request }: { request: string }) {
   const { state, pending, form } = useOsForm(rispondiAgente);
   useEffect(() => { if (state.done) window.location.assign(state.done); }, [state.done]);
   // A program on the computer may open without replacing this page.
-  if (state.done) return <p role="status">Fatto. Torna al tuo agente.</p>;
+  if (state.done) return <p role="status">Fatto. Torna al tuo assistente.</p>;
   return (
     <form {...form} className={s.stackTight}>
       <input type="hidden" name="richiesta" value={request} />

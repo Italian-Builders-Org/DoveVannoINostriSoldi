@@ -1,8 +1,8 @@
 import { revalidateTag } from "next/cache";
-import { after } from "next/server";
 import { z } from "zod";
 import { jsonResponse, readBoundedBody } from "@/lib/http/public-post-guard";
-import { commentSchema, issueSchema, osSecret, pushToGitHub, receiveComment, receiveIssue, REPO } from "@/lib/os/github";
+import { sendOut } from "@/lib/os/dopo";
+import { commentSchema, issueSchema, osSecret, receiveComment, receiveIssue, REPO } from "@/lib/os/github";
 import { validSignature } from "@/lib/os/github-text";
 import { osEnabled, store } from "@/lib/os/store";
 
@@ -56,6 +56,6 @@ export async function POST(request: Request) {
     return jsonResponse({ ok: false }, 503);
   }
   revalidateTag("dvns-os", { expire: 0 });
-  after(() => pushToGitHub().catch(() => undefined));
+  sendOut();
   return jsonResponse({ ok: true });
 }

@@ -38,7 +38,7 @@ async function answer(work: () => Promise<Reply>): Promise<Reply> {
   } catch (error) {
     if (error instanceof OsRefusal) return refuse(error.message);
     console.error(`[dvns-os] agente: ${error instanceof Error && error.message.startsWith("Database DVNS Forum") ? error.message : "non riuscito"}`);
-    return refuse("Qualcosa non ha funzionato da parte nostra. Riprova tra qualche minuto.");
+    return refuse("Si è verificato un errore. Riprova tra qualche minuto.");
   }
 }
 

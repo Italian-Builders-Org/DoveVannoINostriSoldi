@@ -7,7 +7,8 @@ import "./helpers/register-ts-alias.mjs";
 const { cleanJpeg } = await import("../src/lib/os/jpeg.ts");
 const { commentBody, issueBody, marker, plainText, readMarker, topicOf, validSignature } = await import("../src/lib/os/github-text.ts");
 const { commentTree } = await import("../src/lib/os/model.ts");
-const { check, commentSchema, signUpSchema, topicSchema, voteSchema } = await import("../src/lib/os/validation.ts");
+const { check, commentSchema, phoneSchema, signUpSchema, topicSchema, voteSchema } = await import("../src/lib/os/validation.ts");
+const { pushKeys, pushMessage } = await import("../src/lib/os/push-text.ts");
 const { osDatabaseUrl } = await import("../src/lib/os/store.ts");
 const { osOrigin, outsideOrigin } = await import("../src/lib/os/outside.ts");
 
@@ -158,4 +159,27 @@ test("an agent cannot rewrite its registration, borrow another address or drop t
   const twice = new URLSearchParams(ask);
   twice.append("redirect_uri", CLAUDE);
   assert.equal(readAuthorization(SECRET, ORIGIN, twice), null);
+});
+
+test("the site calls only the push services of the browsers, never an address chosen by whoever asks", () => {
+  const keys = { p256dh: "B".repeat(87), auth: "a".repeat(22) };
+  const accepted = (indirizzo) => check(phoneSchema, { indirizzo, ...keys }).ok;
+  for (const address of ["https://fcm.googleapis.com/fcm/send/abc:def", "https://updates.push.services.mozilla.com/wpush/v2/abc", "https://web.push.apple.com/abc", "https://wns2-am3p.notify.windows.com/w/?token=abc%2b"]) assert.ok(accepted(address), address);
+  for (const address of ["http://fcm.googleapis.com/a", "https://fcm.googleapis.com:8443/a", "https://fcm.googleapis.com.evil.example/a", "https://evil.example/fcm.googleapis.com", "https://a@fcm.googleapis.com/a",
+    "https://169.254.169.254/latest", "https://localhost/a", "https://notify.windows.com.evil.example/a", "https://fcm.googleapis.com/../a", "javascript:alert(1)", ""]) assert.ok(!accepted(address), address);
+});
+
+test("the push keys stay the same for one secret, change with it, and have the length browsers want", () => {
+  assert.deepEqual(pushKeys(SECRET), pushKeys(SECRET));
+  assert.notEqual(pushKeys(SECRET).publicKey, pushKeys(`${SECRET}2`).publicKey);
+  for (let index = 0; index < 600; index += 1) {
+    const { publicKey, privateKey } = pushKeys(`${SECRET}${index}`);
+    assert.deepEqual([publicKey.length, privateKey.length], [87, 43]);
+  }
+});
+
+test("a notice on a locked screen never carries the reason of a decision", () => {
+  const message = pushMessage({ tipo: "non_approvata", da: null, titolo: "La mensa", discussione: 7, commento: null, motivo: "Nota riservata" }, 2);
+  assert.doesNotMatch(JSON.stringify(message), /riservata/u);
+  assert.equal(message.url, "/forum/d/7");
 });

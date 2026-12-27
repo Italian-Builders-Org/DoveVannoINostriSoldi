@@ -3,11 +3,13 @@ import { Atkinson_Hyperlegible_Next } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { topicList } from "@/lib/os/public";
-import { readAccess } from "@/lib/os/session";
+import { pushPublicKey } from "@/lib/os/push";
+import { phoneMark, readAccess } from "@/lib/os/session";
 import { PUBLIC_OS_URL } from "@/lib/site";
 import { esci } from "./azioni";
 import { EnterLinks, Icon, MenuButton, NavLink, NotOn, Places, ProjectLinks, Search, ThemeButton, TopicsProvider } from "./interazioni";
 import { Avatar, canTakePart } from "./pezzi";
+import { PhoneKeeper } from "./telefono";
 import s from "./forum.module.css";
 
 const font = Atkinson_Hyperlegible_Next({ subsets: ["latin"], display: "swap", variable: "--font-os", adjustFontFallback: false });
@@ -19,25 +21,30 @@ export const metadata: Metadata = {
   description: "Un forum indipendente per discutere di come far funzionare meglio i servizi pubblici, collegato al progetto su GitHub.",
   // Closed to search engines until the first discussions are open to everyone.
   robots: { index: false, follow: false },
+  manifest: "/forum/app.webmanifest",
+  icons: { icon: "/forum/icone/192.png", apple: "/forum/icone/apple.png" },
+  appleWebApp: { capable: true, title: "DVNS Forum", statusBarStyle: "default" },
   openGraph: { title: "DVNS Forum", description: "Discutiamo di come far funzionare meglio i servizi pubblici.", siteName: "DVNS Forum", locale: "it_IT", type: "website" },
 };
 
 const WAITING = {
-  in_attesa: "La tua iscrizione è arrivata. Ti rispondiamo per email.",
+  in_attesa: "Abbiamo ricevuto la tua iscrizione. Ti risponderemo per email.",
   rifiutato: "La tua iscrizione non è stata accettata.",
-  sospeso: "Il tuo account è sospeso. Per capire perché, scrivi in Feedback.",
+  sospeso: "Il tuo account è sospeso. Per informazioni, scrivici dalla pagina Feedback.",
 } as const;
 
 export default async function OsLayout({ children }: { children: ReactNode }) {
-  const { viewer } = await readAccess();
+  const { session, viewer } = await readAccess();
   // Pages with only text must open even when the database does not answer.
   const topics = await topicList().catch(() => []);
   const member = canTakePart(viewer);
   const waiting = member && viewer!.ruolo === "admin" ? viewer!.daDecidere : null;
   // Whoever runs the forum finds what to decide at the top of the notices.
   const news = viewer ? viewer.notifiche + (waiting ?? 0) : 0;
+  const publicKey = member ? pushPublicKey() : null;
   return (
     <div className={`${s.os} ${font.variable}`} data-immersive-page="os">
+      {publicKey && <PhoneKeeper publicKey={publicKey} mark={phoneMark(session!, viewer!.nome)} unread={news} />}
       <TopicsProvider topics={topics}>
       <header className={s.top}>
         <MenuButton member={member} waiting={waiting} />
@@ -64,6 +71,7 @@ export default async function OsLayout({ children }: { children: ReactNode }) {
             <p>Niente spam, pubblicità, crypto, propaganda o insulti. <Link href="/forum/regole">Leggi le regole</Link></p>
             <div>
               <Link href="/forum/come-funziona"><Icon sign="help" />Come funziona</Link>
+              <Link href="/forum/app"><Icon sign="install" />App e notifiche</Link>
               <Link href="/forum/feedback"><Icon sign="letter" />Feedback</Link>
               <Link href="/forum/privacy"><Icon sign="lock" />Privacy</Link>
               <ProjectLinks />

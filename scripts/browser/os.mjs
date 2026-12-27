@@ -89,6 +89,28 @@ class Person {
     await this.page.select(`[id="${id}"]`, value);
   }
   async at(path) { await until(`${this.name} arriva a ${path}`, () => new URL(this.page.url()).pathname === path); }
+  /**
+   * The real push service is not reachable from here, so the browser gets the address of the fake one.
+   * Permission, worker, page and notification are the real ones.
+   */
+  async givePhone() {
+    this.phone = fake.addPhone();
+    await this.context.overridePermissions(siteUrl, ["notifications", "clipboard-read", "clipboard-write", "clipboard-sanitized-write"]);
+    await this.page.evaluateOnNewDocument(({ address, p256dh, auth }) => {
+      const bytes = (text) => Uint8Array.from(atob(text.replace(/-/gu, "+").replace(/_/gu, "/")), (letter) => letter.charCodeAt(0)).buffer;
+      const read = () => {
+        const key = localStorage.getItem("prova-chiave");
+        return key && { endpoint: address, options: { applicationServerKey: bytes(key) }, getKey: (name) => bytes(name === "auth" ? auth : p256dh), unsubscribe: async () => { localStorage.removeItem("prova-chiave"); return true; } };
+      };
+      PushManager.prototype.getSubscription = async () => read();
+      PushManager.prototype.subscribe = async ({ userVisibleOnly, applicationServerKey }) => {
+        if (!userVisibleOnly) throw new Error("Chrome vuole notifiche visibili");
+        localStorage.setItem("prova-chiave", btoa(String.fromCharCode(...applicationServerKey)).replace(/\+/gu, "-").replace(/\//gu, "_").replace(/=+$/u, ""));
+        return read();
+      };
+    }, { address: this.phone.address, p256dh: this.phone.p256dh, auth: this.phone.auth });
+  }
+  received = () => state.pushes.filter((one) => one.phone === this.phone);
   async check() { await this.diagnostics.assertNoErrors((entry) => this.expected.some((pattern) => pattern.test(entry))); }
 }
 const mailsTo = (address) => state.mails.filter((mail) => mail.to[0] === address);
@@ -132,7 +154,7 @@ try {
   await signUp(admin, "Domenico", ADMIN, "Gestisco DVNS Forum");
   await admin.fill("Codice", lastCode(ADMIN) === "000000" ? "000001" : "000000");
   await admin.click("Conferma");
-  await admin.sees("Il codice non è giusto.");
+  await admin.sees("Il codice non è corretto.");
   await admin.fill("Codice", lastCode(ADMIN));
   await admin.click("Conferma");
   await admin.at("/forum");
@@ -167,7 +189,7 @@ try {
   await member.sees("Richiesta inviata");
   await member.click("Leggi le discussioni", "link");
   await member.at("/forum");
-  await member.sees("La tua iscrizione è arrivata.");
+  await member.sees("Abbiamo ricevuto la tua iscrizione.");
   await member.go("/forum/nuova");
   await member.at("/forum");
   // Asking for a taken name gives one answer, whoever the email belongs to: it must not tell who has an account.
@@ -243,7 +265,7 @@ try {
   await admin.click("Non aprirla");
   await admin.sees("Non aperta.");
   await member.go("/forum/notifiche");
-  await member.sees("non si apre: Prima decidiamo quali scuole");
+  await member.sees("non è stata approvata: Prima decidiamo quali scuole");
   await ask("Ci riprovo subito.");
   await member.sees("Riprova tra una settimana.");
   await db`update dvns_os.discussioni set issue_decisa_il = now() - interval '8 days' where id = ${mensa}`;
@@ -255,7 +277,7 @@ try {
   await admin.page.screenshot({ path: "artifacts/browser/os-richiesta-1280.png", fullPage: true });
   await admin.fill("Motivo", "Adesso è chiaro cosa fare");
   await admin.click("Apri la issue");
-  await admin.sees("Approvata: la issue si apre su GitHub.");
+  await admin.sees("Approvata: la issue verrà aperta su GitHub.");
   const issue = await until("la issue si apre", () => [...state.issues.values()].find((entry) => entry.title.startsWith("Perché la mensa")));
   assert.deepEqual(issue.labels, [{ name: "DVNS Forum" }]);
   assert.match(issue.body, /_Proposta da Bruna su \[DVNS Forum\]/u);
@@ -322,6 +344,105 @@ try {
   assert.equal(await member.page.$("nav[aria-label=Principale] a[href='/forum/notifiche'] span"), null, "le notifiche lette non si contano più");
   step("voti da tastiera, voto contro, salvataggio, condivisione e notifiche");
 
+  // The app and the notices on the phone -----------------------------------------------------------
+  const visitorSession = await visitor.context.newPage();
+  await visitorSession.goto(`${siteUrl}/forum`, { waitUntil: "networkidle0" });
+  const cdp = await visitorSession.createCDPSession();
+  const manifest = await cdp.send("Page.getAppManifest");
+  assert.deepEqual([new URL(manifest.url).pathname, manifest.errors], ["/forum/app.webmanifest", []], "il forum ha la sua scheda da app, senza errori");
+  assert.deepEqual((await cdp.send("Page.getInstallabilityErrors")).installabilityErrors.filter(({ errorId }) => errorId !== "in-incognito"), [], "Chrome può installarlo");
+  for (const icon of JSON.parse(manifest.data).icons) {
+    const size = await visitorSession.evaluate(async (src) => { const image = new Image(); image.src = src; await image.decode(); return `${image.naturalWidth}x${image.naturalHeight}`; }, icon.src);
+    assert.equal(size, icon.sizes, icon.src);
+  }
+  await visitorSession.goto(`${siteUrl}/forum/app`, { waitUntil: "networkidle0" });
+  assert.ok((await visitorSession.$eval("main", (main) => main.innerText)).includes("Entra per attivare le notifiche."));
+  // Headless Chrome does not offer the installation by itself: the event is the one it sends on a phone.
+  await visitorSession.evaluate(() => dispatchEvent(Object.assign(new Event("beforeinstallprompt"), { prompt: async () => { window.asked = true; return { outcome: "accepted" }; } })));
+  await (await visitorSession.waitForSelector('::-p-aria([name="Installa"][role="button"])')).click();
+  await until("il pulsante chiede a Chrome di installare", () => visitorSession.evaluate(() => window.asked));
+  await visitorSession.close();
+
+  await member.givePhone();
+  await member.go("/forum/notifiche");
+  await member.click("Attiva sul telefono", "link");
+  await member.at("/forum/app");
+  await member.click("Attiva le notifiche");
+  await member.sees("Le notifiche sono attive su questo dispositivo.");
+  await until("arriva la prima notifica", () => member.received().some((one) => one.title === "Notifiche attive"));
+  assert.equal((await db`select count(*)::int as n from dvns_os.telefoni`)[0].n, 1);
+  const pushed = member.received().length;
+  await admin.go(path);
+  await admin.fill("Scrivi un commento", "Un commento che arriva sul telefono.");
+  await admin.click("Commenta");
+  const notice = await until("il commento arriva sul telefono", () => member.received()[pushed]);
+  assert.deepEqual([notice.title, notice.body, notice.tag, notice.count], ["Domenico ha commentato", "Perché la mensa cambia da scuola a scuola?", `d${mensa}`, 1]);
+  assert.ok(notice.url.startsWith(`${path}#c`), "porta al commento");
+  // The same message goes through the worker of the site, as Chrome does when it arrives.
+  const phoneCdp = await member.page.createCDPSession();
+  const registrations = [];
+  phoneCdp.on("ServiceWorker.workerRegistrationUpdated", (event) => registrations.push(...event.registrations));
+  await phoneCdp.send("ServiceWorker.enable");
+  const registration = await until("il worker è registrato", () => registrations.find((one) => one.scopeURL === `${siteUrl}/` && !one.isDeleted));
+  await phoneCdp.send("ServiceWorker.deliverPushMessage", { origin: siteUrl, registrationId: registration.registrationId, data: JSON.stringify({ ...notice, phone: undefined }) });
+  const shown = await until("il telefono mostra la notifica", () => member.page.evaluate(async () => {
+    const [one] = await (await navigator.serviceWorker.getRegistration("/")).getNotifications();
+    return one && { title: one.title, body: one.body, tag: one.tag, url: one.data.url, icon: new URL(one.icon).pathname };
+  }));
+  assert.deepEqual(shown, { title: notice.title, body: notice.body, tag: notice.tag, url: notice.url, icon: "/forum/icone/192.png" });
+  // Two requests at once take each notice once.
+  await db`insert into dvns_os.notifiche (iscritto_id, tipo, discussione_id) select id, 'approvata', ${mensa} from dvns_os.iscritti where email = ${MEMBER}`;
+  const pair = [0, 1].map(() => postgres(site.webUrl, { max: 1, onnotice: () => {} }));
+  const taken = await Promise.all(pair.map(async (one) => (await one`select dvns_os.notifiche_da_spingere() as n`)[0].n.length));
+  assert.equal(taken[0] + taken[1], 1, "la stessa notifica non parte due volte");
+  await Promise.all(pair.map((one) => one.end()));
+  await db`delete from dvns_os.notifiche where discussione_id = ${mensa} and tipo = 'approvata' and spinta and not letta`;
+  // A phone that no longer exists is forgotten, and the comment still goes through.
+  member.phone.gone = true;
+  await admin.fill("Scrivi un commento", "Il telefono non c'è più.");
+  await admin.click("Commenta");
+  await until("il telefono sparito viene dimenticato", async () => (await db`select 1 from dvns_os.telefoni`).length === 0);
+  await admin.sees("Il telefono non c'è più.");
+  member.phone.gone = false;
+  await member.go("/forum/app");
+  await member.click("Disattiva le notifiche");
+  await member.click("Attiva le notifiche");
+  await member.sees("Le notifiche sono attive su questo dispositivo.");
+  // The person signs in again: the phone follows the new session without asking.
+  const [{ sessione: oldSession }] = await db`select sessione from dvns_os.telefoni`;
+  await db`update dvns_os.sessioni set scade = now() - interval '1 minute' where impronta = ${oldSession}`;
+  await db`select dvns_os.pulizia()`;
+  assert.equal((await db`select 1 from dvns_os.telefoni`).length, 1, "le notifiche continuano anche quando l'accesso scade");
+  await member.go("/forum/profilo");
+  await member.at("/forum/entra");
+  await db`update dvns_os.codici set creato = creato - interval '2 hours' where email = ${MEMBER}`;
+  const codes = mailsTo(MEMBER).length;
+  await member.fill("Email", MEMBER);
+  await member.click("Mandami il codice");
+  await until("arriva il codice", () => mailsTo(MEMBER).length > codes);
+  await member.fill("Codice", lastCode(MEMBER));
+  await member.click("Conferma");
+  await member.at("/forum/profilo");
+  await until("il telefono passa alla sessione nuova", async () => (await db`select sessione from dvns_os.telefoni`)[0]?.sessione !== oldSession);
+  // Someone else on the same phone decides for themselves.
+  await member.page.evaluate(() => localStorage.setItem("dvns-forum-notifiche", "0000000000000000.0000000000000000 https://fcm.googleapis.com/altro"));
+  await member.go("/forum/app");
+  await member.control("Attiva le notifiche");
+  await until("la persona di prima non resta collegata", () => member.page.evaluate(() => localStorage.getItem("prova-chiave") === null && localStorage.getItem("dvns-forum-notifiche") === null));
+  await member.click("Attiva le notifiche");
+  await member.sees("Le notifiche sono attive su questo dispositivo.");
+  // Whoever decides is told on the phone too.
+  await admin.givePhone();
+  await admin.go("/forum/app");
+  await admin.click("Attiva le notifiche");
+  await admin.sees("Le notifiche sono attive su questo dispositivo.");
+  await admin.click("Disattiva le notifiche");
+  await admin.control("Attiva le notifiche");
+  assert.equal((await db`select 1 from dvns_os.telefoni where indirizzo = ${admin.phone.address}`).length, 0, "chi disattiva non lascia l'indirizzo");
+  await admin.click("Attiva le notifiche");
+  await admin.sees("Le notifiche sono attive su questo dispositivo.");
+  step("il forum si installa come app e le notifiche arrivano sul telefono, una volta sola e solo a chi le ha chieste");
+
   // Search and topics ----------------------------------------------------------------------------
   await visitor.go("/forum");
   assert.equal(await visitor.page.$eval("input[type=search]", (field) => field.getClientRects().length), 0, "sul telefono la ricerca compare solo a chi la chiede");
@@ -365,7 +486,7 @@ try {
   await (await admin.control("Pervinca")).focus();
   await admin.page.keyboard.press("Space");
   await newTopic("Giustizia e città");
-  await admin.sees("«Giustizia e città» è tra gli argomenti.");
+  await admin.sees("Argomento «Giustizia e città» creato.");
   await admin.control("Giustizia e città", "link", "nav[aria-label=Discussioni]");
   assert.deepEqual({ ...(await db`select icona, colore, di_base from dvns_os.argomenti where id = 'giustizia-e-citta'`)[0] }, { icona: "giustizia", colore: "#a9b8ff", di_base: false });
   await newTopic("Prova");
@@ -405,6 +526,7 @@ try {
   await member.click("Segnala", "button", reported);
   await member.click("Manda", "button", reported);
   await member.sees("Segnalazione inviata.");
+  await until("la segnalazione arriva sul telefono di chi gestisce", () => admin.received().some((one) => one.title === "Nuova segnalazione" && one.url === "/forum/amministrazione"));
   await admin.go("/forum/amministrazione");
   await admin.sees("Dipende dagli appalti dei singoli istituti.");
   await admin.fill("Motivo", "Prova della rimozione");
@@ -532,10 +654,10 @@ try {
   await db`update dvns_os.codici set scade = now() - interval '1 minute' where email = 'sara@example.it'`;
   await guest.fill("Codice", stale);
   await guest.click("Conferma");
-  await guest.sees("Il codice non vale più.");
+  await guest.sees("Il codice è scaduto.");
   await guest.click("Rimanda il codice");
   await mail("sara@example.it", 4);
-  await guest.sees("Vale solo l'ultimo che ricevi.");
+  await guest.sees("È valido solo l'ultimo ricevuto.");
   // A phone that goes to the mail app can reload the page when it comes back.
   await guest.page.reload({ waitUntil: "networkidle0" });
   await guest.sees("Controlla la tua email");
@@ -585,11 +707,11 @@ try {
   // Pictures of every page, overflow and dark theme ---------------------------------------------------
   const pages = [[visitor, "/forum", "elenco"], [visitor, path, "discussione"], [visitor, "/forum/iscriviti", "iscriviti"], [visitor, "/forum/entra", "entra"],
     [visitor, "/forum/come-funziona", "come-funziona"], [visitor, "/forum/regole", "regole"], [visitor, "/forum/privacy", "privacy"], [visitor, "/forum/feedback", "feedback"],
-    [member, "/forum", "elenco-iscritto"], [member, path, "discussione-iscritto"], [member, "/forum/nuova", "nuova"], [member, "/forum/notifiche", "notifiche"], [member, "/forum/profilo", "profilo"], [member, "/forum/profilo/modifica", "profilo-modifica"],
+    [member, "/forum", "elenco-iscritto"], [member, path, "discussione-iscritto"], [member, "/forum/nuova", "nuova"], [member, "/forum/notifiche", "notifiche"], [member, "/forum/profilo", "profilo"], [member, "/forum/app", "app"], [visitor, "/forum/app", "app-visitatore"], [member, "/forum/profilo/modifica", "profilo-modifica"],
     [admin, "/forum/amministrazione", "amministrazione"]];
-  for (const [viewport, size] of [[MOBILE, 390], [{ width: 768, height: 1_000 }, 768], [DESKTOP, 1_280]]) {
+  for (const [viewport, size] of [[{ ...MOBILE, width: 320 }, 320], [{ ...MOBILE, width: 360 }, 360], [MOBILE, 390], [{ width: 768, height: 1_000 }, 768], [DESKTOP, 1_280]]) {
     for (const person of [visitor, member, admin]) await person.page.setViewport(viewport);
-    for (const theme of size === 768 ? ["light"] : ["light", "dark"]) {
+    for (const theme of [320, 360, 768].includes(size) ? ["light"] : ["light", "dark"]) {
       for (const person of [visitor, member, admin]) await person.page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: theme }, { name: "prefers-reduced-motion", value: "reduce" }]);
       // One page after the other for each person, the three people together.
       await Promise.all([visitor, member, admin].map(async (person) => { for (const [, address, name] of pages.filter(([who]) => who === person)) {
@@ -602,12 +724,14 @@ try {
           }).slice(0, 3).map((element) => element.outerHTML.slice(0, 120));
         });
         assert.deepEqual(wide, [], `${name} a ${size}px esce dallo schermo`);
+        const tall = await person.page.$$eval("header a, header button", (all) => all.filter((one) => one.getBoundingClientRect().height > 48).map((one) => one.textContent));
+        assert.deepEqual(tall, [], `${name} a ${size}px manda a capo la barra in alto`);
         assert.equal((await person.page.$$("h1")).length, 1, `${name} ha un titolo`);
-        if (size !== 768) await person.page.screenshot({ path: `artifacts/browser/os-${name}-${size}${theme === "dark" ? "-scuro" : ""}.png`, fullPage: true });
+        if (![360, 768].includes(size)) await person.page.screenshot({ path: `artifacts/browser/os-${name}-${size}${theme === "dark" ? "-scuro" : ""}.png`, fullPage: true });
       } }));
     }
   }
-  step("tutte le pagine stanno nello schermo a 390, 768 e 1280 px, chiare e scure");
+  step("tutte le pagine stanno nello schermo da 320 a 1280 px, chiare e scure");
 
   // Leaving ---------------------------------------------------------------------------------------------
   await member.go("/forum/profilo/modifica");
@@ -619,6 +743,7 @@ try {
   await until("i suoi commenti spariscono da GitHub", () => ![...state.comments.values()].some((comment) => /Grazie, dove si trovano/u.test(comment.body)));
   assert.equal((await db`select 1 from dvns_os.iscritti where email = ${MEMBER}`).length, 0);
   assert.equal((await db`select 1 from dvns_os.immagini`).length, 0);
+  assert.equal((await db`select 1 from dvns_os.telefoni where indirizzo = ${member.phone.address}`).length, 0, "nemmeno l'indirizzo del telefono");
   assert.equal((await visitor.page.goto(siteUrl + path)).status(), 404);
   const register = (await db`select azione, oggetto from dvns_os.registro`).map((entry) => `${entry.azione}: ${entry.oggetto}`);
   assert.ok(register.includes("Iscrizione accettata: Account cancellato"), "la decisione resta, senza il nome");
@@ -635,7 +760,7 @@ try {
 
   // Permissions -------------------------------------------------------------------------------------------
   const web = postgres(site.webUrl, { max: 1, onnotice: () => {} });
-  for (const table of ["iscritti", "codici", "sessioni", "discussioni", "registro", "argomenti"]) {
+  for (const table of ["iscritti", "codici", "sessioni", "discussioni", "registro", "argomenti", "telefoni"]) {
     await assert.rejects(web.unsafe(`select 1 from dvns_os.${table}`), /permission denied/u);
   }
   await assert.rejects(web.unsafe("select dvns_os.da_decidere('nessuno')"), /non_entrato/u);
@@ -645,9 +770,17 @@ try {
   await db`insert into dvns_os.sessioni (impronta, iscritto_id, scade) values (${"c".repeat(64)}, ${plain.id}, now() + interval '1 hour')`;
   await assert.rejects(web`select dvns_os.crea_argomento(${"c".repeat(64)}, 'casa', 'Casa', 'casa', '#d9c3a5')`, /non_admin/u);
   await assert.rejects(web`select dvns_os.elimina_argomento(${"c".repeat(64)}, 'giustizia-e-citta')`, /non_admin/u);
+  // Phones: gone with the sign-out, and after 60 days without a new sign-in.
+  const phones = async () => (await db`select indirizzo from dvns_os.telefoni where iscritto_id = ${plain.id}`).map((entry) => entry.indirizzo);
+  for (const name of ["vecchio", "nuovo"]) await web`select dvns_os.collega_telefono(${"c".repeat(64)}, ${`https://fcm.googleapis.com/${name}`}, ${"B".repeat(87)}, ${"a".repeat(22)})`;
+  await db`update dvns_os.telefoni set visto = now() - interval '61 days' where indirizzo like '%vecchio'`;
+  await db`select dvns_os.pulizia()`;
+  assert.deepEqual(await phones(), ["https://fcm.googleapis.com/nuovo"]);
+  await web`select dvns_os.esci(${"c".repeat(64)})`;
+  assert.deepEqual(await phones(), [], "chi esce non riceve più niente su quel dispositivo");
   await web.end();
   const log = site.log();
-  for (const secret of [ADMIN, MEMBER, "paola@example.it", "Lavoro in un ospedale"]) assert.ok(!log.includes(secret), `il log non contiene «${secret}»`);
+  for (const secret of [ADMIN, MEMBER, "paola@example.it", "Lavoro in un ospedale", "/fcm/send/"]) assert.ok(!log.includes(secret), `il log non contiene «${secret}»`);
   step("il sito non legge le tabelle e i log non contengono dati personali");
 
   for (const person of [visitor, member, admin]) await person.check();

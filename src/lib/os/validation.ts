@@ -75,6 +75,18 @@ export const topicSchema = z.object({
   colore: z.enum(keys(TOPIC_COLORS), { error: "Scegli un colore." }),
 }).transform((topic) => ({ ...topic, id: topic.nome.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/gu, "-").replace(/^-|-$/gu, "") }))
   .refine((topic) => /^[a-z0-9-]{2,30}$/u.test(topic.id), { message: TOPIC_NAME, path: ["nome"] });
+/** The services of Chrome and Edge, Firefox, Safari and Windows. The site calls this address, so no other host is allowed. */
+const PUSH_HOST = /^(?:fcm\.googleapis\.com|jmt17\.google\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)$/u;
+const PHONE = "Questo browser non supporta le notifiche.";
+export const phoneAddress = z.string({ error: PHONE }).max(1_000, PHONE).refine((value) => {
+  const url = URL.canParse(value) ? new URL(value) : null;
+  return url?.protocol === "https:" && !url.port && !url.username && !url.password && PUSH_HOST.test(url.hostname) && url.href === value;
+}, { message: PHONE });
+export const phoneSchema = z.object({
+  indirizzo: phoneAddress,
+  p256dh: z.string({ error: PHONE }).regex(/^[\w-]{87}$/u, PHONE),
+  auth: z.string({ error: PHONE }).regex(/^[\w-]{22}$/u, PHONE),
+});
 export const reason = text(5, 500, "Scrivi il motivo della decisione.");
 
 export type Checked<T> = Readonly<{ ok: true; value: T }> | Readonly<{ ok: false; message: string; field: string | null }>;
@@ -84,7 +96,7 @@ export function check<T>(schema: z.ZodType<T>, input: unknown): Checked<T> {
   if (result.success) return { ok: true, value: result.data };
   const issue = result.error.issues[0];
   const known = issue && /[a-zà-ú]/u.test(issue.message) && !/^(?:Invalid|Too|Unrecognized)/u.test(issue.message);
-  return { ok: false, message: known ? issue.message : "Qualcosa non torna. Ricarica la pagina e riprova.", field: issue ? String(issue.path[0] ?? "") || null : null };
+  return { ok: false, message: known ? issue.message : "Si è verificato un errore. Ricarica la pagina e riprova.", field: issue ? String(issue.path[0] ?? "") || null : null };
 }
 
 /** Every form arrives as FormData: files are read apart. */

@@ -28,8 +28,8 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
             <p className={s.mute}>Passo 3 di 3</p>
             <h1>Richiesta inviata</h1>
           </div>
-          <p>Ciao {viewer.nome}, leggiamo la tua richiesta e ti rispondiamo per email.</p>
-          <p>Nel frattempo puoi leggere le discussioni. Potrai votare e commentare quando accettiamo la richiesta.</p>
+          <p>Ciao {viewer.nome}, leggeremo la tua richiesta e ti risponderemo per email.</p>
+          <p>Nel frattempo puoi leggere le discussioni. Potrai votare e commentare quando la richiesta sarà accettata.</p>
           <div className={s.buttons}>
             <Link className={s.button} href="/forum">Leggi le discussioni</Link>
             <form action={esci}><button className={s.plain}><Icon sign="exit" />Esci</button></form>

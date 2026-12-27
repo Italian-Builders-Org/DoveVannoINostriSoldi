@@ -1,0 +1,22 @@
+{
+  "id": "/forum",
+  "name": "DVNS Forum",
+  "short_name": "DVNS Forum",
+  "description": "Discutiamo di come far funzionare meglio i servizi pubblici.",
+  "lang": "it",
+  "start_url": "/forum",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/forum/icone/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/forum/icone/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/forum/icone/intera-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/forum/icone/intera-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Proponi una discussione", "url": "/forum/nuova" },
+    { "name": "Notifiche", "url": "/forum/notifiche" }
+  ]
+}

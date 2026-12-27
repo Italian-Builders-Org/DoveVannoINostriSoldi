@@ -142,7 +142,7 @@ try {
   // Sign in, refuse, allow -----------------------------------------------------------------------
   const keys = new Keys();
   await authorize(keys);
-  await sees("Entra per collegare il tuo agente");
+  await sees("Entra per collegare il tuo assistente");
   await page.type("input[name=email]", MEMBER);
   await click("Mandami il codice");
   const code = await until("arriva il codice", () => /Il tuo codice è (\d{6})/u.exec(fake.state.mails.at(-1)?.text ?? "")?.[1]);
@@ -207,8 +207,8 @@ try {
   assert.equal((await db`select 1 from dvns_os.commenti`).length, 1, "niente esce senza la persona");
   assert.equal((await db`select 1 from dvns_os.discussioni where stato = 'in_attesa' or issue <> 'no'`).length, 0);
   await page.goto(`${siteUrl}/forum/profilo`, { waitUntil: "networkidle0" });
-  await (await page.$("main ::-p-aria([name=\"Il tuo agente\"][role=\"link\"])")).click();
-  await sees("Bozze da rileggere");
+  await (await page.$("main ::-p-aria([name=\"Assistente AI\"][role=\"link\"])")).click();
+  await sees("Bozze da controllare");
   await shot("bozze");
   const box = `#b${drafted.bozza}`;
   await page.$eval(`${box} textarea`, (field) => { field.value = ""; });
@@ -277,11 +277,11 @@ try {
   const renewed = await renew(second.kept.refresh_token, second.client);
   assert.equal((await raw(renewed.access_token)).status, 429, "una chiave nuova non azzera il limite");
   await page.goto(`${siteUrl}/forum/agente`, { waitUntil: "networkidle0" });
-  await sees("Collegati");
+  await sees("Assistenti collegati");
   await shot("collegati");
   await click("Scollega Claude Code");
   await until("l'agente è scollegato", async () => (await raw(renewed.access_token)).status === 401);
-  await until("sparisce dalla pagina", () => page.$eval("main", (main) => !main.innerText.includes("Collegati")));
+  await until("sparisce dalla pagina", () => page.$eval("main", (main) => !main.innerText.includes("Assistenti collegati")));
   step("una chiave nuova non azzera il limite, e un clic scollega l'agente");
 
   const log = site.log();

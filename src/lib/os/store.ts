@@ -34,24 +34,24 @@ const REFUSALS: Record<string, string> = {
   non_attivo: "La tua iscrizione non è ancora stata accettata.",
   non_admin: "Questa parte è riservata a chi gestisce DVNS Forum.",
   non_trovato: "Questo testo non c'è più.",
-  non_valido: "Qualcosa non torna. Ricarica la pagina e riprova.",
+  non_valido: "Si è verificato un errore. Ricarica la pagina e riprova.",
   voto_proprio: "Non puoi votare quello che scrivi tu.",
   gia_deciso: "Su questa richiesta c'è già una decisione.",
   limite_discussioni: "Hai proposto cinque discussioni oggi. Riprova domani.",
-  limite_commenti: "Hai scritto venti commenti in un'ora. Fai una pausa e riprova.",
+  limite_commenti: "Hai scritto venti commenti in un'ora. Riprova più tardi.",
   limite_immagini: "Hai caricato venti immagini oggi. Riprova domani.",
   limite_segnalazioni: "Hai mandato troppe segnalazioni oggi. Riprova domani.",
   limite_feedback: "Sono arrivati troppi messaggi in poco tempo. Riprova tra un'ora.",
   admin_resta: "L'account di chi gestisce DVNS Forum non si può cancellare da qui.",
   issue_gia_chiesta: "Per questa discussione la issue è già stata chiesta.",
   issue_decisa_da_poco: "Questa richiesta è stata rifiutata da poco. Riprova tra una settimana.",
-  issue_non_possibile: "Una issue si può chiedere solo per una discussione pubblica nata qui.",
+  issue_non_possibile: "Puoi chiedere una issue solo per le discussioni pubbliche create nel forum.",
   argomento_esiste: "C'è già un argomento con questo nome.",
   argomento_usato: "Questo argomento ha già delle discussioni o delle bozze: non si può eliminare.",
   argomento_sparito: "Questo argomento non c'è più. Scegline un altro.",
   limite_argomenti: "Ci sono già venti argomenti. Prima eliminane uno.",
-  limite_agenti: "Hai già dieci agenti collegati. Scollegane uno e riprova.",
-  limite_bozze: "Ci sono già venti bozze da rileggere. Prima pubblicane o eliminane qualcuna.",
+  limite_agenti: "Hai già dieci assistenti collegati. Scollegane uno e riprova.",
+  limite_bozze: "Ci sono già venti bozze da controllare. Prima pubblicane o eliminane qualcuna.",
   limite_issue: "Hai già tre richieste in attesa. Aspetta una risposta.",
 };
 
@@ -108,6 +108,9 @@ export type NewPicture = Readonly<{ bytes: Buffer; width: number; height: number
 const picture = (value: NewPicture | null) => [
   [value?.bytes ?? null, "bytea"], int(value?.width ?? null), int(value?.height ?? null), text(value?.note ?? null),
 ] as const;
+
+/** Where a browser receives notices, and the public keys that hide them from whoever delivers them. */
+export type Phone = Readonly<{ indirizzo: string; p256dh: string; auth: string }>;
 
 /** `session` is always the fingerprint of the cookie, never the cookie. */
 type Session = string | null;
@@ -177,6 +180,14 @@ export const store = {
   jobDone: (job: GitHubJob, id: number) => call<unknown>("gh_fatto", text(job.tipo), int(job.id), big(id)),
   jobFailed: (job: GitHubJob, why: string) => call<unknown>("gh_errore", text(job.tipo), int(job.id), text(why)),
   retryJobs: (session: Session) => call<unknown>("gh_riprova", text(session)),
+
+  connectPhone: (session: Session, phone: Phone) =>
+    call<unknown>("collega_telefono", text(session), text(phone.indirizzo), text(phone.p256dh), text(phone.auth)),
+  disconnectPhone: (session: Session, address: string) => call<unknown>("scollega_telefono", text(session), text(address)),
+  forgetPhone: (address: string) => call<unknown>("dimentica_telefono", text(address)),
+  /** Taken once: the database marks them before answering. */
+  noticesToPush: () => call<(Pick<Notice, "tipo" | "da" | "titolo" | "discussione" | "commento"> & { daLeggere: number; telefono: Phone })[]>("notifiche_da_spingere"),
+  adminPhones: () => call<Phone[]>("telefoni_admin"),
 
   agents: (session: Session) => call<Agent[]>("agenti_di", text(session)),
   disconnectAgent: (session: Session, id: string) => call<unknown>("scollega_agente", text(session), uuid(id)),

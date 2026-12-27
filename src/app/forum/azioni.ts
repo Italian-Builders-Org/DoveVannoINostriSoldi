@@ -6,15 +6,17 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { safePlace } from "@/lib/os/access";
+import { sendOut, tellWaiting } from "@/lib/os/dopo";
 import { GitHubError, importOpenIssues, pushToGitHub } from "@/lib/os/github";
 import { cleanJpeg } from "@/lib/os/jpeg";
-import { adminEmail, mailReady, sendCode, sendFeedback, sendMemberDecision, sendNoAccount, sendWaiting } from "@/lib/os/mail";
+import { adminEmail, mailReady, sendCode, sendFeedback, sendMemberDecision, sendNoAccount } from "@/lib/os/mail";
 import { discussionPath, PRIVACY_NOTICE, type Target } from "@/lib/os/model";
 import { OS_TAG } from "@/lib/os/public";
+import { pushWelcome } from "@/lib/os/push";
 import { currentSession, endSession, fingerprint, newSessionToken, startSession } from "@/lib/os/session";
 import { OsRefusal, osEnabled, store, type NewPicture } from "@/lib/os/store";
 import {
-  check, codeSchema, commentSchema, discussionSchema, feedbackSchema, fields, issueRequestSchema, pictureNote, profileSchema, reason, reportSchema,
+  check, codeSchema, commentSchema, discussionSchema, feedbackSchema, fields, issueRequestSchema, phoneAddress, phoneSchema, pictureNote, profileSchema, reason, reportSchema,
   signInSchema, signUpSchema, targetSchema, topicSchema, voteSchema,
 } from "@/lib/os/validation";
 import { clientAddress, SlidingWindowLimiter } from "@/lib/report/rate-limit";
@@ -25,7 +27,7 @@ import { clientAddress, SlidingWindowLimiter } from "@/lib/report/rate-limit";
  */
 export type FormState = Readonly<{ error?: string; field?: string | null; done?: string; request?: string; email?: string }>;
 
-const BROKEN = "Qualcosa non ha funzionato da parte nostra. Riprova tra qualche minuto.";
+const BROKEN = "Si è verificato un errore. Riprova tra qualche minuto.";
 // Per warm instance; the database also limits emails and texts across instances.
 const TEN_MINUTES = 600_000;
 const codes = new SlidingWindowLimiter({ windowMs: TEN_MINUTES, max: 8 });
@@ -49,13 +51,12 @@ function failed(where: string, error: unknown): FormState {
 }
 
 const quietly = (work: () => Promise<unknown>) => after(() => work().catch(() => console.error("[dvns-os] lavoro in secondo piano non riuscito")));
-const toGitHub = () => quietly(async () => { await pushToGitHub(); });
 
 async function readPicture(form: FormData): Promise<{ picture: NewPicture | null } | { error: string }> {
   const file = form.get("immagine");
   if (!(file instanceof File) || file.size === 0) return { picture: null };
   const clean = file.size <= 800_000 ? cleanJpeg(new Uint8Array(await file.arrayBuffer())) : null;
-  if (!clean) return { error: "Questa immagine non va bene. Prova con un'altra." };
+  if (!clean) return { error: "Questa immagine non può essere caricata. Prova con un'altra." };
   const note = check(pictureNote, form.get("descrizione") ?? "");
   if (!note.ok) return { error: note.message };
   return { picture: { bytes: clean.bytes, width: clean.width, height: clean.height, note: note.value } };
@@ -105,10 +106,10 @@ export async function conferma(_state: FormState, form: FormData): Promise<FormS
   try {
     const { richiesta, codice } = entry.value;
     const reply = await store.confirmCode(richiesta, codeHash(richiesta, codice), fingerprint(token), adminEmail());
-    if (reply.esito === "codice_errato") return { error: "Il codice non è giusto. Controlla l'email e riprova.", field: "codice" };
-    if (reply.esito === "scaduto") return { error: "Il codice non vale più. Chiedine uno nuovo.", field: "codice" };
+    if (reply.esito === "codice_errato") return { error: "Il codice non è corretto. Controlla l'email e riprova.", field: "codice" };
+    if (reply.esito === "scaduto") return { error: "Il codice è scaduto. Chiedine uno nuovo.", field: "codice" };
     if (reply.esito === "nome_occupato") return { error: "Nel frattempo qualcuno ha scelto lo stesso nome. Ricomincia con un altro." };
-    if (reply.avvisa) quietly(() => sendWaiting("approvazioni"));
+    if (reply.avvisa) tellWaiting("approvazioni");
     await startSession(token);
     waiting = reply.stato === "in_attesa";
   } catch (error) {
@@ -134,7 +135,7 @@ export async function cancellaAccount(_state: FormState, form: FormData): Promis
   }
   await endSession();
   updateTag(OS_TAG);
-  toGitHub();
+  sendOut();
   redirect("/forum");
 }
 
@@ -161,7 +162,7 @@ export async function proponi(_state: FormState, form: FormData): Promise<FormSt
   try {
     const reply = await store.propose(await currentSession(), entry.value, image.picture);
     id = reply.id;
-    if (reply.avvisa) quietly(() => sendWaiting("approvazioni"));
+    if (reply.avvisa) tellWaiting("approvazioni");
   } catch (error) {
     return failed("proposta", error);
   }
@@ -176,7 +177,7 @@ export async function commenta(_state: FormState, form: FormData): Promise<FormS
   try {
     const id = await store.comment(await currentSession(), entry.value, image.picture);
     updateTag(OS_TAG);
-    toGitHub();
+    sendOut();
     return { done: String(id) };
   } catch (error) {
     return failed("commento", error);
@@ -211,8 +212,8 @@ export async function segnala(_state: FormState, form: FormData): Promise<FormSt
   const entry = check(reportSchema, fields(form));
   if (!entry.ok) return { error: entry.message };
   try {
-    if (await store.report(await currentSession(), entry.value.tipo, entry.value.id, entry.value.motivo)) quietly(() => sendWaiting("segnalazioni"));
-    return { done: "Segnalazione inviata. La controlla una persona." };
+    if (await store.report(await currentSession(), entry.value.tipo, entry.value.id, entry.value.motivo)) tellWaiting("segnalazioni");
+    return { done: "Segnalazione inviata. La controllerà un amministratore." };
   } catch (error) {
     return failed("segnalazione", error);
   }
@@ -223,10 +224,10 @@ export async function chiediIssue(_state: FormState, form: FormData): Promise<Fo
   if (!entry.ok) return { error: entry.message, field: entry.field };
   try {
     const reply = await store.askIssue(await currentSession(), entry.value.id, entry.value.cosa);
-    if (reply.avvisa) quietly(() => sendWaiting("approvazioni"));
+    if (reply.avvisa) tellWaiting("approvazioni");
     updateTag(OS_TAG);
-    toGitHub();
-    return { done: reply.esito === "approvata" ? "La issue si apre su GitHub." : "Richiesta inviata. Ti arriva una notifica con la risposta." };
+    sendOut();
+    return { done: reply.esito === "approvata" ? "La issue verrà aperta su GitHub." : "Richiesta inviata. Riceverai una notifica con la risposta." };
   } catch (error) {
     return failed("richiesta issue", error);
   }
@@ -241,13 +242,38 @@ export async function elimina(_state: FormState, form: FormData): Promise<FormSt
     return failed("eliminazione", error);
   }
   updateTag(OS_TAG);
-  toGitHub();
+  sendOut();
   if (entry.value.tipo === "discussione") redirect("/forum");
   return { done: "Eliminato." };
 }
 
 export async function segnaLette(): Promise<void> {
   await store.markRead(await currentSession()).catch(() => undefined);
+}
+
+/** `first`: the person has just turned them on, and sees at once that they arrive. Otherwise the browser is only renewing them. */
+export async function attivaNotifiche(phone: unknown, first: boolean): Promise<{ error?: string }> {
+  const entry = check(phoneSchema, phone);
+  if (!entry.ok) return { error: entry.message };
+  if (!await allowed(attempts)) return { error: "Troppi tentativi. Riprova tra dieci minuti." };
+  try {
+    await store.connectPhone(await currentSession(), entry.value);
+    if (first === true) quietly(() => pushWelcome(entry.value));
+    return {};
+  } catch (error) {
+    return failed("notifiche attivate", error);
+  }
+}
+
+export async function spegniNotifiche(address: unknown): Promise<{ error?: string }> {
+  const entry = check(phoneAddress, address);
+  if (!entry.ok) return { error: entry.message };
+  try {
+    await store.disconnectPhone(await currentSession(), entry.value);
+    return {};
+  } catch (error) {
+    return failed("notifiche spente", error);
+  }
 }
 
 export async function mandaFeedback(_state: FormState, form: FormData): Promise<FormState> {
@@ -275,7 +301,7 @@ async function decide(form: FormData, where: string, act: (session: string | nul
   try {
     const done = await act(await currentSession(), why.value);
     updateTag(OS_TAG);
-    toGitHub();
+    sendOut();
     return { done };
   } catch (error) {
     return failed(where, error);
@@ -289,7 +315,7 @@ export const decidiIscrizione = async (_state: FormState, form: FormData): Promi
     if (!/^[0-9a-f-]{36}$/u.test(id)) throw new OsRefusal("non_valido");
     const email = await store.decideMember(session, id, accept, why);
     quietly(() => sendMemberDecision(email, id, accept));
-    return accept ? "Iscrizione accettata. Riceve un'email per entrare." : "Iscrizione rifiutata.";
+    return accept ? "Iscrizione accettata. La persona riceverà un'email." : "Iscrizione rifiutata.";
   });
 
 export const decidiDiscussione = async (_state: FormState, form: FormData): Promise<FormState> =>
@@ -298,7 +324,7 @@ export const decidiDiscussione = async (_state: FormState, form: FormData): Prom
     const entry = check(targetSchema, { tipo: "discussione", id: form.get("id") });
     if (!entry.ok) throw new OsRefusal("non_valido");
     await store.decideDiscussion(session, entry.value.id, approve, why);
-    return approve ? "Approvata: ora la vedono tutti." : "Non approvata. Chi l'ha scritta legge il motivo.";
+    return approve ? "Approvata: ora la vedono tutti." : "Non approvata. L'autore leggerà il motivo.";
   });
 
 export const decidiIssue = async (_state: FormState, form: FormData): Promise<FormState> =>
@@ -307,7 +333,7 @@ export const decidiIssue = async (_state: FormState, form: FormData): Promise<Fo
     const entry = check(targetSchema, { tipo: "discussione", id: form.get("id") });
     if (!entry.ok) throw new OsRefusal("non_valido");
     await store.decideIssue(session, entry.value.id, approve, why);
-    return approve ? "Approvata: la issue si apre su GitHub." : "Non aperta. Chi l'ha chiesta legge il motivo.";
+    return approve ? "Approvata: la issue verrà aperta su GitHub." : "Non aperta. Chi l'ha chiesta leggerà il motivo.";
   });
 
 export async function decidiSegnalazione(_state: FormState, form: FormData): Promise<FormState> {
@@ -321,7 +347,7 @@ export async function decidiSegnalazione(_state: FormState, form: FormData): Pro
     const report = Number(form.get("segnalazione"));
     if (!Number.isSafeInteger(report)) throw new OsRefusal("non_valido");
     await store.closeReport(session, report, why);
-    return "Segnalazione chiusa. Il testo resta dov'è.";
+    return "Segnalazione chiusa. Il testo resta nel forum.";
   });
   // Taken down from its own page, which no longer exists.
   if (reply.done && form.get("tipo") === "discussione" && !form.has("segnalazione")) redirect("/forum/amministrazione");
@@ -341,7 +367,7 @@ export async function creaArgomento(_state: FormState, form: FormData): Promise<
   try {
     await store.createTopic(await currentSession(), entry.value);
     updateTag(OS_TAG);
-    return { done: `«${entry.value.nome}» è tra gli argomenti.` };
+    return { done: `Argomento «${entry.value.nome}» creato.` };
   } catch (error) {
     return failed("nuovo argomento", error);
   }

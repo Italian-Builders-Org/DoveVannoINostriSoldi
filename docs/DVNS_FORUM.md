@@ -5,7 +5,7 @@ Pagine in `src/app/forum/`, logica in `src/lib/os/`, database in
 `supabase/migrations/20261227131718_dvns_os.sql`,
 `supabase/migrations/20261227132021_dvns_os_agenti.sql`,
 `supabase/migrations/20261227132049_dvns_os_argomenti.sql` e
-`supabase/migrations/20261227150000_dvns_os_telefoni.sql`. Finché manca
+`supabase/migrations/20261227153119_dvns_os_telefoni.sql`. Finché manca
 `DVNS_OS_DATABASE_URL` tutte le pagine rispondono 404.
 
 Fino al 27 dicembre 2026 si chiamava DVNS OS. Il vecchio nome resta dove chi usa il forum
@@ -166,10 +166,9 @@ lascia le schermate in `artifacts/browser/os-*.png`.
 
 Serve il via libera di chi gestisce il progetto per ogni passo.
 
-1. **Supabase**: fatto il 27 dicembre 2026. Le tre migrazioni, le due pulizie in `cron.job` e
+1. **Supabase**: fatto il 27 dicembre 2026. Le quattro migrazioni, le due pulizie in `cron.job` e
    il ruolo `dvns_os_web` sono attivi. Per cambiare la password del ruolo si manda al database
    il verificatore SCRAM già calcolato, mai la password: resterebbe in chiaro nei log.
-   Manca `20261227150000_dvns_os_telefoni.sql`, che va applicata prima di pubblicare il codice delle notifiche.
 2. **Vercel**: le quattro variabili `DVNS_OS_*` di `.env.example` sono in Production. Il dominio
    `forum.dovevannoinostrisoldi.com` è collegato, con il record CNAME su Namecheap. Le regole
    del firewall `dvns-os-cap` e `dvns-os-bypass` puntano ancora a `os.` e `/api/os/`: vanno

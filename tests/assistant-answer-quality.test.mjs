@@ -216,7 +216,7 @@ test('several groups found: the planner picks one by its code; none found: the r
   assert.equal(reads.at(-1).code, 'parlamentari-redditi');
   systems.length = reads.length = 0; steps.clear();
   const missing = await ask([]);
-  assert.match(missing.text, /non consulta ancora/);
+  assert.match(missing.text, /Non ho trovato/);
   assert.ok(reads.every((query) => !query.code));
   // A step left running would be shown as «Ricerca interrotta».
   assert.deepEqual([...new Set(steps.values())], ['done']);
@@ -268,5 +268,111 @@ test('a single title sharing one word with the search is not opened by itself', 
     queryDataset: async (query) => { reads.push(query); return { righe: query.query === 'contributi' ? [{ codice: 'arera-entrate', titolo: 'ARERA, entrate e contributi' }] : [] }; },
     fetcher: async (_url, init) => { const system = JSON.parse(init.body).messages[0].content; return plan({ queries: system.includes('arera-entrate') ? [] : [{ dataset: 'dati_sito', query: 'contributi editoria' }] }); } });
   assert.ok(reads.every((query) => !query.code));
-  assert.match(result.text, /non consulta ancora/);
+  assert.match(result.text, /Non ho trovato/);
+});
+
+/** The finder shows two numbered lists: the number of the first line that contains the text. */
+const numberOf = (system, text) => Number(system.split('\n').find((line) => /^\d+ /u.test(line) && line.includes(text)).match(/^\d+/u)[0]);
+const isFinder = (body) => body.messages[0].content.includes('\nPAGINE\n');
+const siteIndex = (rows) => ({ totale: rows.length, righe: rows });
+
+test('a question in other words than the titles: the data is chosen by meaning and opened', async () => {
+  const reads = [];
+  const result = await executeByokChat(connection, [{ role: 'user', content: 'Quanti dipendenti pubblici ci sono?' }], { signal: signal(), onDelta() {},
+    queryDataset: async (query) => { reads.push(query); return query.code ? { codice: query.code, titolo: 'Conto Annuale, personale PA', documento: { addetti: 3_300_000 } } : siteIndex(query.query ? [] : [{ codice: 'conto-annuale', titolo: 'Conto Annuale, personale PA' }]); },
+    fetcher: async (_url, init) => { const body = JSON.parse(init.body); if (body.stream) return stream('Sono 3,3 milioni.');
+      if (!isFinder(body)) return plan({ queries: [{ dataset: 'dati_sito', query: 'dipendenti pubblici occupati' }] });
+      const system = body.messages[0].content; return plan({ dati: [numberOf(system, 'Conto Annuale, personale PA'), 99_999], pagine: [numberOf(system, 'Personale PA 2010-2024')] }); } });
+  assert.equal(result.text, 'Sono 3,3 milioni.');
+  assert.equal(reads.at(-1).code, 'conto-annuale');
+  assert.ok(result.siteLinks.some(({ href }) => href === '/personale-pa/conto-annuale'));
+});
+
+test('a topic with only a page names that page; one the site does not have is not promised', async () => {
+  const ask = (choice) => executeByokChat(connection, [{ role: 'user', content: 'Quanto costa il ponte sullo Stretto?' }], { signal: signal(), onDelta() {}, queryDataset: async () => siteIndex([]),
+    fetcher: async (_url, init) => { const body = JSON.parse(init.body); return plan(isFinder(body) ? choice(body.messages[0].content) : { queries: [] }); } });
+  const page = await ask((system) => ({ pagine: [numberOf(system, 'Opere pubbliche (Fondi e progetti)')] }));
+  assert.match(page.text, /\[Opere pubbliche\]\(\/opere\)/);
+  assert.equal(page.siteLinks[0].href, '/opere');
+  const none = await ask(() => ({}));
+  assert.match(none.text, /Non ho trovato/);
+  assert.doesNotMatch(none.text, /li mostra|trovi i numeri/);
+  assert.match(none.siteLinks[0].href, /^\/cerca\?q=/);
+});
+
+test('a dataset chosen by meaning is planned again with its filters in sight', async () => {
+  const reads = []; let plans = 0;
+  await executeByokChat(connection, [{ role: 'user', content: 'Quanti soldi vanno ai ricoveri?' }], { signal: signal(), onDelta() {},
+    queryDataset: async (query) => { if (query.dataset === 'dati_sito') return siteIndex([]); reads.push(query); return { totale: 1 }; },
+    fetcher: async (_url, init) => { const body = JSON.parse(init.body); if (body.stream) return stream('Ecco.'); if (isFinder(body)) return plan({ dati: [numberOf(body.messages[0].content, 'Conto Economico degli enti del SSN')] });
+      plans += 1; return plan({ queries: plans === 1 ? [] : [{ dataset: 'openbdap_ssn_conto_economico', year: 2024 }] }); } });
+  assert.equal(plans, 2);
+  assert.deepEqual(reads.map(({ dataset, year }) => [dataset, year]), [['openbdap_ssn_conto_economico', 2024]]);
+});
+
+test('the list of the site data is read once, and a failed read is not remembered', async () => {
+  const { siteDataTitles } = await import('../src/lib/assistant/site-finder.ts');
+  let reads = 0, down = true;
+  const read = async ({ offset = 0 }) => { reads += 1; if (down) throw new Error('giù'); return { totale: 150, righe: Array.from({ length: offset ? 50 : 100 }, (_, index) => ({ codice: `c${offset + index}`, titolo: `Titolo ${offset + index}` })) }; };
+  await assert.rejects(siteDataTitles(read, read, 0));
+  down = false;
+  assert.equal((await siteDataTitles(read, read, 1)).length, 150);
+  assert.equal((await siteDataTitles(read, read, 60_000)).length, 150);
+  assert.equal(reads, 3);
+  await siteDataTitles(read, read, 11 * 60_000);
+  assert.equal(reads, 5);
+});
+
+test('two searches that find nothing are never read as data', async () => {
+  let answered = false;
+  const result = await executeByokChat(connection, [{ role: 'user', content: 'È vero che spendiamo 100 miliardi per i migranti?' }], { signal: signal(), onDelta() {}, queryDataset: async () => siteIndex([]),
+    fetcher: async (_url, init) => { const body = JSON.parse(init.body); if (body.stream) { answered = true; return stream('No.'); } return plan(isFinder(body) ? {} : { queries: [{ dataset: 'dati_sito', query: 'migranti' }, { dataset: 'dati_sito', query: 'immigrazione' }] }); } });
+  assert.equal(answered, false);
+  assert.match(result.text, /Non ho trovato/);
+});
+
+test('a group that keeps its rows in tables brings the short ones, and a long series keeps its latest years', async () => {
+  let evidence; const reads = [];
+  const years = Array.from({ length: 100 }, (_, index) => ({ year: 1926 + index, averageCents: 100_000 + index, note: 'x'.repeat(400) }));
+  await executeByokChat(connection, [{ role: 'user', content: 'Quanto guadagna un insegnante?' }], { signal: signal(), onDelta() {},
+    queryDataset: async (query) => { reads.push(query.table); if (query.table === 'rotta') throw new Error('giù'); if (query.table) return { dati: [{ label: 'Scuola', years }] };
+      return { codice: 'retribuzioni', titolo: 'Retribuzioni medie', tabelle: [{ table: 'provenance.years', righe: 18 }, { table: 'tutti', righe: 9_000 }, { table: 'groups', righe: 14 }, { table: 'rotta', righe: 3 }], documento: {} }; },
+    fetcher: async (_url, init) => { const body = JSON.parse(init.body); if (!body.stream) return plan({ queries: [{ dataset: 'dati_sito', code: 'retribuzioni' }] }); evidence = body.messages.at(-1).content.split('\n').at(-1); return stream('Ecco.'); } });
+  assert.deepEqual(reads, [undefined, 'groups', 'rotta']);
+  const [{ data, righeOmesse }] = JSON.parse(evidence);
+  assert.equal(data.righePerTabella.groups[0].years.at(-1).year, 2025);
+  assert.equal(data.righePerTabella.groups[0].years.at(-1).averageEuros, 1_000.99);
+  assert.ok(Object.values(righeOmesse).some((count) => count > 0));
+});
+
+test('a plan that says nothing covers the question searches the whole site, whatever it writes', async () => {
+  const ask = (plan1) => executeByokChat(connection, [{ role: 'user', content: 'Quanto prende un magistrato?' }], { signal: signal(), onDelta() {}, queryDataset: async () => siteIndex([]),
+    fetcher: async (_url, init) => { const body = JSON.parse(init.body); return plan(isFinder(body) ? { pagine: [numberOf(body.messages[0].content, 'Costo della magistratura')] } : { queries: [], ...plan1 }); } });
+  assert.match((await ask({ esito: 'non_trovato', clarification: 'Il progetto non tratta gli stipendi dei magistrati.' })).text, /\/studi\/costo-magistratura/);
+  assert.equal((await ask({ esito: 'chiedi', clarification: 'Di quale anno?' })).text, 'Di quale anno?');
+  // A question to the reader wins over a dataset named next to it.
+  assert.equal((await ask({ esito: 'chiedi', clarification: 'Fondi o saldo?', queries: [{ dataset: 'eurostat_conti_pa' }] })).text, 'Fondi o saldo?');
+});
+
+test('the topic written next to the State accounts does not cost a second plan', async () => {
+  let plans = 0; const reads = [];
+  await executeByokChat(connection, [{ role: 'user', content: 'How much does Italy spend on defence?' }], { signal: signal(), onDelta() {}, queryDataset: async (query) => { reads.push(query); return { letto: 1 }; },
+    fetcher: async (_url, init) => { const body = JSON.parse(init.body); if (body.stream) return stream('32 billion.'); plans += 1; return plan({ esito: 'leggi', queries: [{ dataset: 'openbdap_spesa_stato', query: 'Difesa' }] }); } });
+  assert.equal(plans, 1);
+  assert.deepEqual(reads.map(({ dataset, query }) => [dataset, query]), [['openbdap_spesa_stato', undefined]]);
+});
+
+test('a provider failure during the search by meaning is reported as such, never as «not found»', async () => {
+  const ask = (finder) => executeByokChat(connection, [{ role: 'user', content: 'Quanto costa il ponte sullo Stretto?' }], { signal: signal(), onDelta() {}, queryDataset: async () => siteIndex([]),
+    fetcher: async (_url, init) => isFinder(JSON.parse(init.body)) ? finder() : plan({ queries: [], esito: 'non_trovato' }) });
+  await assert.rejects(ask(() => new Response('{}', { status: 429 })), { code: 'rate_limit' });
+  // An unreadable choice is only an empty one.
+  assert.match((await ask(() => plan({ dati: 'nessuno' }))).text, /Non ho trovato/);
+});
+
+test('two refused plans still open the data found by meaning', async () => {
+  const result = await executeByokChat(connection, [{ role: 'user', content: 'Quanti dipendenti pubblici ci sono?' }], { signal: signal(), onDelta() {},
+    queryDataset: async (query) => query.code ? { codice: query.code, titolo: 'Dipendenti', documento: { n: 1 } } : siteIndex([{ codice: 'dipendenti', titolo: 'Dipendenti della PA' }]),
+    fetcher: async (_url, init) => { const body = JSON.parse(init.body); if (body.stream) return stream('3,4 milioni.'); return plan(isFinder(body) ? { dati: [numberOf(body.messages[0].content, 'Dipendenti della PA')] } : { queries: [{ dataset: 'siope_comuni', chamber: 'camera' }] }); } });
+  assert.equal(result.text, '3,4 milioni.');
 });

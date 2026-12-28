@@ -20,25 +20,60 @@ function serializedLength(results: readonly ChatEvidenceResult[]): number {
   return chatEvidenceJson(results).length;
 }
 
-const ROW_CAPS = [200, 100, 50, 25, 12, 6, 3];
+const LONGEST_LIST = 200;
+/** Rows kept in the lists inside each row, tried before touching the outer ones: a table of contracts with
+ * twenty years each must lose old years, not the contract the reader asked about. */
+const INNER_CAPS = [200, 25, 12, 6, 3];
+const SHORTEST_LIST = 3;
 
-function shortenLists(value: unknown, cap: number, path: string, omitted: Record<string, number>): unknown {
+const periodOf = (entry: unknown): string => {
+  const { year, anno, Anno, period } = (entry && typeof entry === "object" ? entry : {}) as Record<string, unknown>;
+  return String(year ?? anno ?? Anno ?? period ?? "").match(/^(?:19|20)\d{2}\S*$/u)?.[0] ?? "";
+};
+
+/** Lists start with what matters most, except series over time: there the latest periods do. */
+function firstRows(rows: readonly unknown[], cap: number): readonly unknown[] {
+  const [first, last] = [periodOf(rows[0]), periodOf(rows.at(-1))];
+  return first && last > first ? rows.slice(-cap) : rows.slice(0, cap);
+}
+
+function shortenLists(value: unknown, [cap, inner]: readonly [number, number], path: string, omitted: Record<string, number>): unknown {
   if (Array.isArray(value)) {
     if (value.length > cap) omitted[path || "righe"] = Math.max(omitted[path || "righe"] ?? 0, value.length - cap);
-    return value.slice(0, cap).map((entry) => shortenLists(entry, cap, path, omitted));
+    return firstRows(value, cap).map((entry) => shortenLists(entry, [inner, inner], path, omitted));
   }
   if (!value || typeof value !== "object") return value;
-  return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, shortenLists(entry, cap, path ? `${path}.${key}` : key, omitted)]));
+  return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, shortenLists(entry, [cap, inner], path ? `${path}.${key}` : key, omitted)]));
+}
+
+/** File hashes and retrieval details: the sources shown under the answer already come with the result. */
+function withoutProvenance(result: ChatEvidenceResult): ChatEvidenceResult {
+  const { provenance: _provenance, ...data } = result.data as Record<string, unknown>;
+  void _provenance;
+  return { ...result, data };
 }
 
 /** Shorten the lists of one source as little as needed; null when they are not what makes it large. */
 function shortenResult(result: ChatEvidenceResult, maxChars: number): ChatEvidenceResult | null {
-  for (const cap of ROW_CAPS) {
+  const light = withoutProvenance(result);
+  if (serializedLength([light]) <= maxChars) return light;
+  const cut = (outer: number, inner: number) => {
     const righeOmesse: Record<string, number> = {};
-    const next = { ...result, data: shortenLists(result.data, cap, "", righeOmesse), righeOmesse };
-    if (serializedLength([next]) <= maxChars) return next;
+    const next = { ...light, data: shortenLists(light.data, [outer, inner], "", righeOmesse), righeOmesse };
+    return serializedLength([next]) <= maxChars ? next : null;
+  };
+  for (const inner of INNER_CAPS) {
+    const next = cut(LONGEST_LIST, inner);
+    if (next) return next;
   }
-  return null;
+  // The longest outer list that fits: a fixed ladder dropped nine regions out of 21 to save 300 characters.
+  let best: ChatEvidenceResult | null = null;
+  for (let low = SHORTEST_LIST, high = LONGEST_LIST; low <= high;) {
+    const middle = Math.floor((low + high) / 2);
+    const next = cut(middle, SHORTEST_LIST);
+    if (next) { best = next; low = middle + 1; } else high = middle - 1;
+  }
+  return best;
 }
 
 /** Shorten the lists of the largest source until the payload fits; drop a source only when its lists are not
@@ -50,6 +85,7 @@ export function fitChatEvidenceResults(
   if (!results.length) return { results: [], refused: false };
 
   let items = results.map((entry) => ({ ...entry }));
+  const cut = new Set<AiEvidence>();
   while (serializedLength(items) > maxChars && items.length > 1) {
     let worstIndex = 0;
     let worstSize = -1;
@@ -62,7 +98,8 @@ export function fitChatEvidenceResults(
     }
     // Two rich sources: a comparison needs both, even with fewer rows each.
     const others = serializedLength(items.filter((_, index) => index !== worstIndex));
-    const shortened = items[worstIndex].righeOmesse ? null : shortenResult(items[worstIndex], Math.max(maxChars - others - 1, Math.floor(maxChars / items.length)));
+    const shortened = cut.has(items[worstIndex].source) ? null : shortenResult(items[worstIndex], Math.max(maxChars - others - 1, Math.floor(maxChars / items.length)));
+    if (shortened) cut.add(shortened.source);
     items = shortened ? items.map((item, index) => index === worstIndex ? shortened : item) : items.filter((_, index) => index !== worstIndex);
   }
 

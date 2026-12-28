@@ -323,7 +323,7 @@ export function checkRuntimeTraces(root = process.cwd()) {
   const siteDocuments = registryEntries(json("scripts/ci/generated-artifacts.json").artifacts)
     .filter((entry) => entry.kind !== "directory").flatMap((entry) => [entry.path, ...(entry.meta ? [entry.meta] : [])]);
   const requirements = new Map([
-    ["api/dati-sito/documenti/[code]/route.js.nft.json", ["scripts/ci/generated-artifacts.json", ...siteDocuments]],
+    ["api/dati-sito/documenti/[code]/route.js.nft.json", ["scripts/ci/generated-artifacts.json", "src/data/generated/rgs-conto-annuale-occupazione-ente-index/summary.json", ...siteDocuments]],
     ["api/dati-sito/archivi/[code]/route.js.nft.json", [
       ...entityFiles, ...cpvFiles, ...operatorRefsFiles, ...operatorDetailFiles,
       "src/data/generated/investigative-explorer-incarichi.relations.json", "src/data/generated/investigative-explorer-incarichi.search-index.json",

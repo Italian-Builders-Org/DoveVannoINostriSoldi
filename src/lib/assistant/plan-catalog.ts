@@ -4,8 +4,8 @@ import { linksForDatasetQuery } from "@/lib/assistant/site-link-map";
 
 // The planner reads the catalogue on every question and the provider limits tokens per minute for the
 // whole site: sending every detail of every dataset let about six questions a minute exhaust it.
-// The first plan therefore names all datasets and details the relevant ones; the engine asks again
-// with more detail when that was not enough.
+// The first plan therefore names all datasets and details the relevant ones. When it finds nothing the
+// engine looks through the lists of the whole site (site-finder.ts).
 
 const DETAILED_DATASETS = 16;
 // The summary says what a dataset measures (paid, awarded, declared): titles alone made the planner
@@ -70,14 +70,14 @@ export function relevantDatasets(questions: readonly string[]): Set<DatasetId> {
   return new Set([...NAMED_IN_INSTRUCTIONS, ...ranked.filter((id) => !NAMED_IN_INSTRUCTIONS.includes(id)).slice(0, DETAILED_DATASETS - NAMED_IN_INSTRUCTIONS.length)]);
 }
 
-/** Catalogue lines for the planner. `detailed: null` details every dataset. */
-export function planningCatalog(detailed: ReadonlySet<string> | null): string {
-  const rows = datasetCatalog.filter(({ id }) => !detailed || detailed.has(id)).map(({ id, title, filters, exampleQuery, summary }) => JSON.stringify([
+/** Catalogue lines for the planner: details for some datasets, titles for all the others. */
+export function planningCatalog(detailed: ReadonlySet<string>): string {
+  const rows = datasetCatalog.filter(({ id }) => detailed.has(id)).map(({ id, title, filters, exampleQuery, summary }) => JSON.stringify([
     id, title, filters,
     Object.fromEntries(Object.entries(exampleQuery).filter(([key]) => key !== "dataset")),
     shortSummary(summary),
   ]));
-  const others = detailed ? datasetCatalog.filter(({ id }) => !detailed.has(id)).map(({ id, title }) => `${id}: ${title}`) : [];
+  const others = datasetCatalog.filter(({ id }) => !detailed.has(id)).map(({ id, title }) => `${id}: ${title}`);
   return `Ogni riga del catalogo contiene [dataset, titolo, filtri ammessi, filtri di esempio, che cosa misura], in questo ordine.
 Catalogo verificato dall'applicazione:
 ${rows.join("\n")}${others.length ? `

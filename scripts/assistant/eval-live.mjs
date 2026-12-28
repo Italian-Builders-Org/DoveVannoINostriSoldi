@@ -71,6 +71,11 @@ const QUESTIONS = [
   { id: "stato-istruzione", question: "Quanto spende lo Stato per l'istruzione?" },
   { id: "comuni-per-abitante", question: "Quali Comuni spendono di più per abitante?" },
   { id: "ministero-difesa", question: "Quanto spende il Ministero della Difesa?" },
+  // Asked in other words than the site's titles, or impossible to answer: never a denial, never a refutation without data.
+  { id: "dipendenti-pubblici", question: "Quanti dipendenti pubblici ci sono?" },
+  { id: "stipendio-insegnante", question: "Quanto guadagna un insegnante?" },
+  { id: "affermazione-migranti", question: "È vero che spendiamo 100 miliardi per i migranti?" },
+  { id: "ponte-stretto", question: "Quanto costa il ponte sullo stretto?" },
   { id: "difesa-istruzione", question: "Confronta la spesa per la difesa e per l'istruzione" },
 ];
 

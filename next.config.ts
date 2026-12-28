@@ -685,7 +685,7 @@ const nextConfig: NextConfig = {
       "scripts/etl/specs/anac-operator-awards-index.source.json",
       "scripts/etl/specs/anac-cig-2007-2025.source.json",
     ],
-    "/api/dati-sito/documenti/*": siteDocumentRuntimeFiles,
+    "/api/dati-sito/documenti/*": [...siteDocumentRuntimeFiles, ...occupationSummaryRuntimeFiles],
     "/api/dati-sito/archivi/*": [
       ...entityProcurementRuntimeFiles,
       ...explorerRuntimeFiles,

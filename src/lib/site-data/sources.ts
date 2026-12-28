@@ -25,6 +25,7 @@ export const STORES = [
   { code: "corte-dei-conti-delibere", title: "Corte dei conti: ricerca nelle delibere delle Sezioni regionali di controllo",
     usage: "query = parole da cercare nel testo" },
   { code: "parlamentari-redditi", title: "Redditi dichiarati dai parlamentari e dai membri del Governo" },
+  { code: "personale-pa-nazionale", title: "Dipendenti pubblici (/personale-pa/conto-annuale): personale della PA in totale, per anno dal 2010 e per tipo di istituzione, dal Conto Annuale RGS" },
   { code: "appalti-concorrenza", title: "Concorrenza negli appalti: indicatori, fonti e domande di ricerca" },
   { code: "dvns-law", title: "DVNS Law: possibili errori nelle leggi e norme più richiamate" },
   { code: "ex-ilva-morti-sul-lavoro", title: "Ex Ilva: morti sul lavoro nello stabilimento, con fonti" },

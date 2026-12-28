@@ -9,6 +9,7 @@ import { createReceiptDocumentStore } from "@/lib/receipt-document-store";
 import { siteFileEntries } from "@/lib/site-data/catalog";
 import { buildSiteDocument, jsonBytes, type SiteDocument } from "@/lib/site-data/document";
 import type { SiteFileEntry } from "@/lib/site-data/files";
+import type { OccupazioneHubIndex } from "@/lib/rgs-conto-annuale-occupazione-summary";
 import type { StoreCode } from "@/lib/site-data/sources";
 
 const unzip = promisify(gunzip);
@@ -95,6 +96,15 @@ async function readStore(code: StoreCode): Promise<unknown> {
     case "parlamentari-redditi": return (await import("@/lib/parlamentari-redditi-store")).loadParlamentariRedditi();
     case "appalti-concorrenza": return (await import("@/lib/appalti-concorrenza-store")).loadAppaltiConcorrenza();
     case "dvns-law": return (await import("@/lib/dvns-law-store")).loadDvnsLaw();
+    case "personale-pa-nazionale": {
+      // Read here and not through its page's module, which would bring that page's files into this function.
+      const index = (await readJson("src/data/generated/rgs-conto-annuale-occupazione-ente-index/summary.json")).value as OccupazioneHubIndex;
+      return {
+        unita: "permanent = persone a tempo indeterminato al 31 dicembre (tempo pieno e part time); flexible = unità annue di lavoro flessibile, da non sommare alle persone.",
+        ultimoAnno: index.latestYear, totaleNazionale: index.nationalSeries, perTipoUltimoAnno: index.typeTotalsLatest, avvertenze: index.caveats,
+        sources: [{ label: "Ragioneria Generale dello Stato, Conto Annuale (OpenBDAP)", url: index.sourceMetadata.canonicalUrls.find((url) => url.includes("/content/")) ?? index.sourceMetadata.canonicalUrls[0] }],
+      };
+    }
     case "ex-ilva-morti-sul-lavoro": return { righe: (await import("@/lib/ex-ilva-work-deaths")).WORK_DEATHS };
     case "ex-ilva-cronologia": return { righe: (await import("@/lib/ex-ilva-events")).PLANT_EVENTS };
     case "documenti-di-bilancio-calendario": {

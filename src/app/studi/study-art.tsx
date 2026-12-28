@@ -210,6 +210,12 @@ const ART: Record<string, () => ReactNode> = {
       )}
     </>
   ),
+  // Pagamenti per l'informatica dal 2019 al 2026, in miliardi di euro.
+  "spesa-informatica": () => (
+    <>
+      {[2.28, 2.52, 2.7, 2.99, 3.3, 4, 4.67, 5.06].map((v, i) => <rect key={i} x={20 + i * 15.2} y={88 - v * 15} width={12.4} height={v * 15} fill={i < 6 ? INK : ACCENT} opacity={i < 6 ? 0.35 + i * 0.09 : 1} />)}
+    </>
+  ),
   "leggi-alla-prova": () => (
     <>
       {Array.from({ length: 4 }, (_, i) => (

@@ -175,11 +175,22 @@ Per le ASL di Lazio e Campania arrivano anche i pagamenti della centrale regiona
 (`centralPayments`, dal payload `siope-ssn-centrali` in `dvns_snapshots`): la quota attribuita
 all'ASL e, negli anni chiusi, il totale noto; la gestione unica non ripartita resta un avviso.
 
-Quando nessun dataset copre la domanda, il modello restituisce un piano vuoto senza chiarimento e il
-server risponde in modo deterministico: «La chat non consulta ancora questi dati», con le pagine del
-sito trovate dalla ricerca interna e il link alla ricerca del sito sulla domanda (`/cerca?q=…`),
-sempre tra i link offerti. Lo stesso link compare dopo un secondo piano rifiutato o una fonte non
-raggiungibile. Un saluto o una sola parola ricevono invece l'invito a indicare tema, territorio e anno.
+Il piano dichiara l'esito: `leggi`, `chiedi` (la domanda ha più significati: si mostra il chiarimento,
+anche se il modello ha indicato anche un dataset), `conversa` (saluti, progetto, fuori ambito) o
+`non_trovato`. Il campo evita di dedurlo dal testo: un «il sito non ha questo dato» scritto come
+chiarimento chiudeva la ricerca prima di farla.
+
+**Ricerca per significato** (`site-finder.ts`). Se il piano è vuoto o viene rifiutato due volte, oppure la
+ricerca nei titoli non trova nulla, il modello legge una volta sola gli elenchi reali del sito (dataset,
+gruppi di `dati_sito`, pagine della mappa del sito) e indica i numeri di ciò che risponde: «dipendenti
+pubblici» trova così il personale della PA. L'app ignora numeri fuori elenco, apre i dati scelti e offre
+le pagine scelte. L'elenco dei gruppi resta in memoria 10 minuti per istanza; una lettura fallita non si
+conserva. Pagine e dati nuovi entrano negli elenchi senza modifiche al codice.
+
+Se nemmeno questa trova dati, il server risponde in modo deterministico: la pagina più vicina al tema, se
+c'è, oppure «Non ho trovato sul sito dati…», sempre con il link alla ricerca del sito sulla domanda
+(`/cerca?q=…`). Non promette mai una pagina che non ha trovato. Una ricerca senza esito non arriva mai al
+modello come dato, e un dato mancante non può confermare né smentire un'affermazione del lettore.
 
 Se OpenBDAP non risponde, `openbdap_spesa_stato` usa la stessa copia verificata che `/stato`
 già serve (nessuna acquisizione in risposta a una visita) e l’evidenza porta la data di
@@ -381,6 +392,11 @@ per evitare le sostituzioni trasparenti di modello documentate
 parole scelte dal modello (se nessun titolo le contiene tutte, una parola alla volta), poi apre il codice. Con
 un solo titolo che contiene tutte le parole lo apre subito; negli altri casi il modello sceglie fra al massimo 20. Titolo, pagina e fonti
 mostrati sotto la risposta vengono dal gruppo letto.
+Se il gruppo tiene le righe in tabelle separate, l'app legge anche le prime due con al massimo 60 righe.
+
+**Evidenza troppo grande** (`evidence-budget.ts`). Prima si tolgono i dettagli dei file, poi si accorciano le
+liste dentro le righe (delle serie per anno restano gli anni più recenti), infine le righe: ne resta il
+numero massimo che entra nel limite, con `righeOmesse` a dichiarare quante mancano.
 
 **Fonte giù o filtro rifiutato.** Un guasto (errori `…Unavailable`, HTML al posto dei dati) non fa ripetere il
 piano. Se il modello ha scelto da solo l'anno e nessun periodo compare nella conversazione, si legge l'ultimo

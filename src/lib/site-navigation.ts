@@ -158,6 +158,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
         group: "Mobilità",
         children: [
           { href: "/mappe/mobilita", label: "Mappa della mobilità" },
+          { href: "/mappe/ritardi-treni", label: "Mappa dei ritardi dei treni" },
           { href: "/mobilita/rapporti/roma-2025", label: "Rapporto Mobilità Roma 2025" },
         ],
       },
@@ -563,7 +564,7 @@ export function currentNavHref(pathname: string, search: string, pages: readonly
 
 // Surfaces that are their own product (own chrome or a full-screen tool) and
 // pages outside every section end without the section block.
-const NO_CONTINUATION = ["/politici", "/comuni", "/mappe/mobilita", "/mappe/ex-ilva", "/assistente", "/cerca"];
+const NO_CONTINUATION = ["/politici", "/comuni", "/mappe/mobilita", "/mappe/ritardi-treni", "/mappe/ex-ilva", "/assistente", "/cerca"];
 
 export type SectionContinuation = Readonly<{ section: NavSection | null; links: NavLink[]; sections: NavSection[] }>;
 

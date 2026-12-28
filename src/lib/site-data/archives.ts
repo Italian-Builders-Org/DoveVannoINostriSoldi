@@ -7,6 +7,7 @@ import { gunzip } from "node:zlib";
 
 import mapManifest from "@/data/generated/comuni-map.json";
 import flowManifest from "@/data/generated/comuni-map-flows.json";
+import trainManifest from "@/data/generated/ritardi-treni.json";
 import type { Comune, Listing, MetricData, Unit } from "@/lib/comuni-map/data";
 import { normalise } from "@/lib/comuni-map/data";
 import { IN_LABELS, OUT_LABELS, type FlowSummary, type PlaceFlows } from "@/lib/comuni-map/flows";
@@ -185,6 +186,71 @@ async function flows(input: Input, list: Listing) {
   }])) };
 }
 
+type TrainColumns = (number | null)[][];
+const TRAIN_KINDS = { tutti: "tutti i treni", regionali: "regionali e metropolitani", intercity: "Intercity", alta: "Frecce", altri: "internazionali e altri" } as const;
+const trainFile = async <T>(file: string) => JSON.parse((await unzip(await readFile(join(/* turbopackIgnore: true */ process.cwd(), "public/mappe/treni", file)))).toString("utf8")) as T;
+
+async function trainDelays(input: Input) {
+  const { cellAt, coveredDays, readDepartures, routeTotal, ROUTE_KINDS, valueOf } = await import("@/lib/ritardi-treni/data");
+  const years = Object.keys(trainManifest.monthly), files = { months: trainManifest.months, days: trainManifest.days as [number, number][] };
+  const base = { ...heading(input.code), uso: ARCHIVES.find((entry) => entry.code === input.code)!.usage, contesto: {
+    fonte: trainManifest.source, periodo: trainManifest.period, regola: "In ritardo: arrivo oltre 4 minuti. Percentuale e media sugli arrivi misurati, soppresse su tutte le fermate previste.",
+    limiti: "La fonte non comprende Italo. Un treno in ritardo conta in ogni stazione dove arriva tardi. null = nessun dato.", tabelle: ["anni", "mesi", "classifica", "tratte"] } };
+  const figures = (cell: readonly (number | null)[] | null, period: string) => (cell ? {
+    fermatePreviste: cell[0], arriviMisurati: cell[1], arriviInRitardo: cell[2], fermateSoppresse: cell[3], minutiDiRitardo: cell[4],
+    percentualeInRitardo: valueOf("ritardo", cell as never, 1), ritardoMedioMinuti: valueOf("minuti", cell as never, 1), percentualeSoppresse: cell[0] ? (100 * cell[3]!) / cell[0] : null, fermateAlGiorno: valueOf("fermate", cell as never, coveredDays(files, period)),
+  } : null);
+  if (!input.query && input.table !== "classifica") {
+    if (input.table === "mesi") return { ...base, table: "mesi", territorio: "Italia", ...paged(trainManifest.months.map((month, at) => ({ mese: month, giorniCoperti: trainManifest.days[at]![0], ...figures(trainManifest.italyMonths[at]!, month) })), input, false) };
+    return { ...base, territorio: "Italia", copertura: trainManifest.coverage, anni: Object.fromEntries(years.map((year) => [year, Object.fromEntries(Object.entries(trainManifest.italy[year as "2025"]).map(([kind, cell]) => [TRAIN_KINDS[kind as "tutti"], figures(cell, year)]))])) };
+  }
+  const stations = await trainFile<[string, number | null, number | null, string | null][]>(trainManifest.stations.file);
+  const regions: Record<string, string> = Object.fromEntries((await listing()).regions.map((row) => [row.code, row.name]));
+  const describe = (at: number) => ({ stazione: stations[at]![0], regione: regions[stations[at]![3] ?? ""] ?? null, latitudine: stations[at]![1], longitudine: stations[at]![2] });
+  if (input.table === "classifica") {
+    const year = input.query?.trim() || "2025", at = years.indexOf(year);
+    if (at < 0) throw new SiteDataQueryError(`Anno ${year} assente. Anni: ${years.join(", ")}.`);
+    const all = (await trainFile<TrainColumns[]>(trainManifest.series.tutti.file))[at]! as never;
+    const rows = stations.flatMap((_, i) => { const cell = cellAt(all, i); return cell && cell[1] >= 3000 ? [{ ...describe(i), ...figures(cell, year)! }] : []; }).sort((a, b) => b.percentualeInRitardo! - a.percentualeInRitardo!);
+    return { ...base, table: "classifica", anno: year, soglia: "almeno 3.000 arrivi misurati nell'anno", ...paged(rows, input, false) };
+  }
+  if (input.table === "tratte") {
+    const place = (name: string) => {
+      const at = stations.findIndex((row) => normalise(row[0]) === normalise(name));
+      if (at < 0) throw new SiteDataQueryError(`Stazione ${name.trim() || "mancante"} non trovata. Serve il nome esatto: si cerca con query = parte del nome, senza table. Le tratte si chiedono come Milano Centrale > Roma Termini.`);
+      return at;
+    };
+    const [start, end, ...rest] = input.query!.split(/>|→/u);
+    if (rest.length) throw new SiteDataQueryError("Una tratta ha una partenza e un arrivo: Milano Centrale > Roma Termini.");
+    const from = place(start!), entry = trainManifest.routes.files.findLast((file) => file.from <= from)!;
+    const found = readDepartures((await trainFile<number[][][]>(entry.file))[from - entry.from] ?? []);
+    const note = { regola: "Treni diretti che fermano in entrambe le stazioni. Il ritardo è quello all'arrivo. La fonte pubblica una tratta solo nei mesi con almeno 30 treni: mesiContati dice quanti.", partenza: describe(from) };
+    const route = (rows: Parameters<typeof routeTotal>[0], at: number, kind?: "regionali" | "intercity" | "alta") => {
+      const total = routeTotal(rows, at, kind);
+      return total && { treni: total.cell[0], arriviMisurati: total.cell[1], arriviInRitardo: total.cell[2], arriviSoppressi: total.cell[3], minutiDiRitardo: total.cell[4], arriviCon15MinutiOPiu: total.over15,
+        percentualeInRitardo: valueOf("ritardo", total.cell, 1), ritardoMedioMinuti: valueOf("minuti", total.cell, 1), mesiContati: total.months };
+    };
+    if (end === undefined) {
+      const at = years.indexOf("2025"), rows = [...found].flatMap(([to, own]) => { const total = route(own, at); return total ? [{ arrivo: stations[to]![0], ...total }] : []; }).sort((a, b) => b.treni - a.treni);
+      return { ...base, ...note, table: "tratte", anno: "2025", ...paged(rows, input, false) };
+    }
+    const to = place(end), own = found.get(to);
+    if (!own) return { ...base, ...note, table: "tratte", arrivo: describe(to), nota: "Nessun treno diretto pubblicato dalla fonte tra le due stazioni, in questa direzione.", anni: {} };
+    return { ...base, ...note, table: "tratte", arrivo: describe(to), anni: Object.fromEntries(years.flatMap((year, at) => { const total = route(own, at); return total ? [[year, { "tutti i treni": total, ...Object.fromEntries(ROUTE_KINDS.flatMap((kind) => { const part = kind === "altri" ? null : route(own, at, kind); return part ? [[TRAIN_KINDS[kind], part]] : []; })) }]] : []; })) };
+  }
+  if (input.table && !["anni", "mesi"].includes(input.table)) throw new SiteDataQueryError("Tabelle di ritardi-treni: anni, mesi, classifica, tratte.");
+  const wanted = normalise(input.query!), exact = stations.findIndex((row) => normalise(row[0]) === wanted);
+  const found = exact >= 0 ? [exact] : stations.flatMap((row, i) => (wanted.split(" ").every((word) => normalise(`${row[0]} ${regions[row[3] ?? ""] ?? ""}`).includes(word)) ? [i] : []));
+  if (found.length !== 1) return { ...base, nota: "Più stazioni, o nessuna, corrispondono: ripeti con il nome esatto.", ...paged(found.map(describe), input, false) };
+  const at = found[0]!;
+  if (input.table === "mesi") {
+    const packs = await Promise.all(years.map((year) => trainFile<TrainColumns[]>(trainManifest.monthly[year as "2025"].file)));
+    return { ...base, ...describe(at), table: "mesi", ...paged(packs.flat().map((columns, i) => ({ mese: trainManifest.months[i], ...figures(cellAt(columns as never, at), trainManifest.months[i]!) })), input, false) };
+  }
+  const packs = await Promise.all(Object.entries(TRAIN_KINDS).map(async ([kind, name]) => [name, await trainFile<TrainColumns[]>(trainManifest.series[kind as "tutti"].file)] as const));
+  return { ...base, ...describe(at), table: "anni", anni: Object.fromEntries(years.map((year, i) => [year, Object.fromEntries(packs.map(([name, pack]) => [name, figures(cellAt(pack[i] as never, at), year)]))])) };
+}
+
 const NETWORKS = "public/mappe/mobilita/explorer/cities";
 type Network = Record<string, unknown> & { id: string; name: string; mode: string; license: string; segments: Record<string, unknown>[]; stops: Record<string, unknown>[] };
 
@@ -223,6 +289,7 @@ export function queryArchive(input: Input): Promise<unknown> {
     case "fornitore-storico": return supplierHistory(input);
     case "incarichi-nominativi": return appointments(input);
     case "mappa-comuni": return municipalMap(input);
+    case "ritardi-treni": return trainDelays(input);
     case "trasporto-pubblico-citta": return transport(input);
   }
 }

@@ -23,6 +23,14 @@ export const HOME_UPDATES_MAX = 3;
 
 export const HOME_UPDATES: readonly HomeUpdate[] = [
   {
+    id: "ritardi-treni",
+    date: "2026-12-28",
+    href: "/mappe/ritardi-treni",
+    kind: "Mappa",
+    title: "I ritardi dei treni, stazione per stazione",
+    summary: "Arrivi in ritardo, minuti persi e fermate soppresse in 2.250 stazioni, mese per mese dal 2020 a luglio 2026.",
+  },
+  {
     id: "spesa-informatica",
     date: "2026-12-28",
     href: "/studi/spesa-informatica",
@@ -37,13 +45,5 @@ export const HOME_UPDATES: readonly HomeUpdate[] = [
     kind: "Studio",
     title: "Dieci leggi di bilancio a confronto",
     summary: "Quasi un comma su cinque richiama una manovra precedente. Quali commi cambiano, prorogano o rifinanziano.",
-  },
-  {
-    id: "aiuti-di-stato",
-    date: "2026-12-26",
-    href: "/imprese/aiuti-di-stato",
-    kind: "Dati",
-    title: "Aiuti di Stato: chi li concede e quanto valgono",
-    summary: "Enti, misure, società e regioni da dicembre 2016 al 2 dicembre 2026, con le garanzie a parte.",
   },
 ];

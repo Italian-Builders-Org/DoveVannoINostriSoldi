@@ -23,6 +23,7 @@ const IMMERSIVE_BAR_MAP_TITLES = [
   "Mappa della politica",
   "Mappa dei Comuni",
   "L'ex Ilva nel tempo",
+  "Mappa dei ritardi",
 ];
 
 const MAP_LIST = 'ul[aria-label="Anteprime delle mappe"]';

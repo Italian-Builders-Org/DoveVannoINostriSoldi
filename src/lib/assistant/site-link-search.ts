@@ -19,7 +19,7 @@ const EXCLUDED_PREFIXES = ["/mcp", "/api/", "/assistente", "/enti/"];
 const TITLE_ONLY_PREFIXES = ["/studi/", "/paper/"];
 
 /** Question words and terms too broad to identify a page on their own. */
-const STOPWORDS = new Set([
+export const STOPWORDS: ReadonlySet<string> = new Set([
   "cosa", "come", "dove", "quando", "quale", "quali", "quanto", "quanta", "quanti", "quante",
   "perche", "chi", "che", "cui", "sono", "siete", "sei", "puoi", "posso", "potete", "vuoi",
   "hanno", "avete", "abbiamo", "fanno", "fare", "fatto", "stato", "stati", "stata", "state",

@@ -125,8 +125,8 @@ test('a per-person value always comes with a population the model can cite', asy
   assert.equal(result.evidence.length, 2);
   // Already planned, or no room left: nothing is added.
   for (const queries of [[{ dataset: 'siope_comuni', year: 2025 }], [{ dataset: 'debito_pubblico_italiano' }, { dataset: 'eurostat_conti_pa' }]]) {
-    reads.length = 0; calls = 0;
-    await executeByokChat(connection, [{ role: 'user', content: 'Quanto a persona?' }], { signal: signal(), onDelta() {}, queryDataset: async (query) => { reads.push(query.dataset); return { total: 1 }; }, fetcher: async () => (++calls === 1 ? plan({ queries, needsPopulation: true }) : stream('Ecco.')) });
+    reads.length = 0;
+    await executeByokChat(connection, [{ role: 'user', content: 'Quanto a persona?' }], { signal: signal(), onDelta() {}, queryDataset: async (query) => { reads.push(query.dataset); return { total: 1 }; }, fetcher: async (_url, init) => (JSON.parse(init.body).stream ? stream('Ecco.') : plan({ queries, needsPopulation: true })) });
     assert.equal(reads.length, queries.length);
   }
 });
@@ -183,11 +183,90 @@ test('a filter value the dataset does not know is corrected once with the reason
 
 test('a regional, local or foreign amount is never divided by the national population', async () => {
   for (const query of [{ dataset: 'openbdap_ssn_conto_economico', year: 2024, region: 'Calabria' }, { dataset: 'siope_asl', year: 2025, query: 'Bari' }, { dataset: 'eurostat_cofog', year: 2024, country: 'FR' }]) {
-    let calls = 0, sent = ''; const reads = [];
+    let sent = ''; const reads = [];
     await executeByokChat(connection, [{ role: 'user', content: 'Quanto a persona?' }], { signal: signal(), onDelta() {},
       queryDataset: async (value) => { reads.push(value.dataset); return value.dataset === 'siope_comuni' ? { populationCovered: 58_963_455 } : { totalCents: 448_600_000_000 }; },
-      fetcher: async (_url, init) => { if (++calls === 1) return plan({ queries: [query], needsPopulation: true }); sent = JSON.parse(init.body).messages.at(-1).content.split('\n').at(-1); return stream('Ecco.'); } });
+      fetcher: async (_url, init) => { if (!JSON.parse(init.body).stream) return plan({ queries: [query], needsPopulation: true }); sent = JSON.parse(init.body).messages.at(-1).content.split('\n').at(-1); return stream('Ecco.'); } });
     assert.deepEqual(reads, [query.dataset]);
     assert.ok(!sent.includes('euroPerAbitante'), query.dataset);
   }
+});
+
+test('a search over the site data opens the group it finds, with its own page and sources', async () => {
+  const reads = [];
+  const doc = { codice: 'appalti-senza-gara', titolo: 'Studio sugli appalti senza gara (/appalti/senza-gara): CIG ANAC', documento: { diretto: 161_066, sources: [{ label: 'CIG 2019-2025', url: 'https://dati.anticorruzione.it/opendata/dataset/cig-2025' }, { label: 'No', url: 'javascript:alert(1)' }] } };
+  const queryDataset = async (query) => { reads.push(query); return query.code ? doc : { righe: query.query === 'appalti senza gara' ? [{ codice: 'appalti-senza-gara', titolo: doc.titolo }] : [] }; };
+  let evidence;
+  const result = await executeByokChat(connection, [{ role: 'user', content: 'Quanti appalti senza gara ci sono?' }], { signal: signal(), onDelta() {}, queryDataset,
+    fetcher: async (_url, init) => { const body = JSON.parse(init.body); if (!body.stream) return plan({ queries: [{ dataset: 'dati_sito', query: 'appalti senza gara' }] }); evidence = body.messages.at(-1).content; return stream('Sono 161.066.'); } });
+  assert.deepEqual(reads.map(({ code }) => code), [undefined, 'appalti-senza-gara']);
+  assert.match(evidence, /161066/);
+  assert.deepEqual(result.evidence, [{ dataset: 'dati_sito', title: 'Studio sugli appalti senza gara', href: '/appalti/senza-gara', sources: [{ name: 'CIG 2019-2025', url: 'https://dati.anticorruzione.it/opendata/dataset/cig-2025' }] }]);
+  assert.equal(result.siteLinks[0].href, '/appalti/senza-gara');
+});
+
+test('several groups found: the planner picks one by its code; none found: the reader gets the site search', async () => {
+  const groups = [{ codice: 'parlamentari-redditi', titolo: 'Redditi dichiarati dai parlamentari' }, { codice: 'eurostat-redditi', titolo: 'Disuguaglianza del reddito' }];
+  const systems = [], reads = [], steps = new Map();
+  const ask = (found) => executeByokChat(connection, [{ role: 'user', content: 'Quanto dichiarano i parlamentari?' }], { signal: signal(), onDelta() {}, onActivity: (step) => steps.set(step.id, step.status),
+    queryDataset: async (query) => { reads.push(query); return query.code ? { codice: query.code, titolo: 'Redditi dichiarati dai parlamentari', documento: { media: 1 } } : { righe: found }; },
+    fetcher: async (_url, init) => { const body = JSON.parse(init.body); if (body.stream) return stream('Ecco.'); systems.push(body.messages[0].content); return plan({ queries: [systems.length === 1 ? { dataset: 'dati_sito', query: 'redditi parlamentari' } : { dataset: 'dati_sito', code: 'parlamentari-redditi' }] }); } });
+  assert.equal((await ask(groups)).text, 'Ecco.');
+  assert.match(systems[1], /parlamentari-redditi/);
+  assert.equal(reads.at(-1).code, 'parlamentari-redditi');
+  systems.length = reads.length = 0; steps.clear();
+  const missing = await ask([]);
+  assert.match(missing.text, /non consulta ancora/);
+  assert.ok(reads.every((query) => !query.code));
+  // A step left running would be shown as «Ricerca interrotta».
+  assert.deepEqual([...new Set(steps.values())], ['done']);
+});
+
+test('an outage reported in words is not taken for a wrong filter', async () => {
+  let plans = 0;
+  await executeByokChat(connection, [{ role: 'user', content: 'Quanto spende il Ministero della Difesa?' }], { signal: signal(), onDelta() {},
+    queryDataset: async () => { throw new Error('OpenBDAP package_search ha restituito HTML invece di JSON'); }, fetcher: async () => { plans++; return plan({ queries: [{ dataset: 'openbdap_spesa_stato', year: 2026, month: 6 }] }); } });
+  assert.equal(plans, 1);
+});
+
+test('one source out of two refuses a filter: the corrected plan reads both', async () => {
+  let evidence;
+  const queries = (query) => [{ dataset: 'openbdap_spesa_stato' }, { dataset: 'siope_asl', query }];
+  const rejected = [];
+  await executeByokChat(connection, [{ role: 'user', content: 'Quanto è aumentata la spesa per la difesa?' }], { signal: signal(), onDelta() {},
+    queryDataset: async (query) => { if (query.query === 'Milano') throw new Error('Ente non trovato. Nomi simili: «ATS Milano».'); return { letto: query.dataset }; },
+    fetcher: async (_url, init) => { const body = JSON.parse(init.body); if (body.stream) { evidence = body.messages.at(-1).content; return stream('Ecco.'); } const refused = body.messages[0].content.split('è stato rifiutato')[1]; if (refused) rejected.push(refused); return plan({ queries: queries(refused ? 'ATS Milano' : 'Milano') }); } });
+  assert.equal(rejected.length, 1);
+  assert.match(rejected[0], /ATS Milano/);
+  assert.match(rejected[0], /Esempio valido per siope_asl/);
+  assert.match(evidence, /"letto":"openbdap_spesa_stato"/);
+  assert.match(evidence, /"letto":"siope_asl"/);
+});
+
+test('a failed correction still answers from the source that replied', async () => {
+  const result = await executeByokChat(connection, [{ role: 'user', content: 'Quanto è aumentata la spesa per la difesa?' }], { signal: signal(), onDelta() {},
+    queryDataset: async (query) => { if (query.mission) throw new Error('Missione non disponibile.'); return { letto: 1 }; },
+    fetcher: async (_url, init) => { const body = JSON.parse(init.body); if (body.stream) return stream('Risposta parziale.'); if (body.messages[0].content.includes('è stato rifiutato')) return new Response('{}', { status: 400 }); return plan({ queries: [{ dataset: 'openbdap_spesa_stato' }, { dataset: 'openbdap_legge_bilancio_storico', mission: 'Difesa' }] }); } });
+  assert.equal(result.text, 'Risposta parziale.');
+});
+
+test('a source down for the running year is read at its latest period, unless the reader named the period', async () => {
+  const ask = async (content) => {
+    const reads = [];
+    await executeByokChat(connection, [{ role: 'user', content }], { signal: signal(), onDelta() {},
+      queryDataset: async (query) => { reads.push(query.year); if (query.year === 2026) throw new Error('OpenBDAP package_search ha restituito HTML invece di JSON'); return { anno: 2025 }; },
+      fetcher: async (_url, init) => JSON.parse(init.body).stream ? stream('Ecco.') : plan({ queries: [{ dataset: 'openbdap_spesa_stato', year: 2026 }] }) });
+    return reads;
+  };
+  assert.deepEqual(await ask('Quanto spende lo Stato per l’istruzione?'), [2026, undefined]);
+  assert.deepEqual(await ask('Quanto ha speso lo Stato per l’istruzione nel 2026?'), [2026]);
+});
+
+test('a single title sharing one word with the search is not opened by itself', async () => {
+  const reads = [];
+  const result = await executeByokChat(connection, [{ role: 'user', content: 'Quanti contributi hanno ricevuto i giornali?' }], { signal: signal(), onDelta() {},
+    queryDataset: async (query) => { reads.push(query); return { righe: query.query === 'contributi' ? [{ codice: 'arera-entrate', titolo: 'ARERA, entrate e contributi' }] : [] }; },
+    fetcher: async (_url, init) => { const system = JSON.parse(init.body).messages[0].content; return plan({ queries: system.includes('arera-entrate') ? [] : [{ dataset: 'dati_sito', query: 'contributi editoria' }] }); } });
+  assert.ok(reads.every((query) => !query.code));
+  assert.match(result.text, /non consulta ancora/);
 });

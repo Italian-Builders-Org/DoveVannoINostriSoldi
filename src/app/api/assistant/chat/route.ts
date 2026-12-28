@@ -123,7 +123,9 @@ export async function POST(request: Request) {
     const timer = setTimeout(resolve, 2_000);
     void settled.then(() => { clearTimeout(timer); resolve(); });
   });
-  const upstreamMessage = (code: keyof typeof providerMessages) => free ? "Regolo non ha completato la risposta gratuita. Puoi riprovare o collegare una chiave personale." : providerMessages[code];
+  const upstreamMessage = (code: keyof typeof providerMessages) => !free ? providerMessages[code]
+    : code === "rate_limit" ? "In questo momento arrivano troppe domande al servizio gratuito. Riprova tra un minuto."
+      : "Il servizio gratuito non ha completato la risposta. Puoi riprovare o collegare una chiave personale.";
   const turnError = (code: string, refunded: boolean): AiFailure => ({
     ok: false, kind: "ai_error", code,
     message: code === "interrupted" ? "La risposta si è interrotta: il testo qui sopra potrebbe essere incompleto."

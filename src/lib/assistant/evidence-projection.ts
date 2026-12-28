@@ -23,6 +23,8 @@ export function projectChatEvidence(query: DatasetQuery, data: unknown, prompt =
   return scaledFieldsAsRead(projectDataset(query, data, prompt));
 }
 
+const TOP_MUNICIPALITIES = 10;
+
 function projectDataset(query: DatasetQuery, data: unknown, prompt: string): unknown {
   if (!data || typeof data !== "object" || Array.isArray(data)) return data;
   if (query.dataset === "openbdap_legge_bilancio_storico") {
@@ -123,11 +125,19 @@ function projectDataset(query: DatasetQuery, data: unknown, prompt: string): unk
   }
   const omitted = new Set(["topMunicipalities", "topMunicipalitiesByValue", "topMunicipalitiesByPerCapita", "distribution", "territorialNormalization"]);
   const entries = Object.entries(data);
+  const first = (key: string) => {
+    const rows = (data as Record<string, unknown>)[key];
+    return Array.isArray(rows) && rows.length ? (rows as Record<string, unknown>[]).slice(0, TOP_MUNICIPALITIES).map(({ name, province, region, population, value, perCapita }) => ({ name, province, region, population, value, perCapita })) : undefined;
+  };
+  const primiPerImporto = first("topMunicipalitiesByValue");
+  const primiPerAbitante = first("topMunicipalitiesByPerCapita");
   return {
     ...Object.fromEntries(entries.filter(([key]) => !omitted.has(key))),
+    ...(primiPerImporto ? { primiComuniPerImporto: primiPerImporto } : {}),
+    ...(primiPerAbitante ? { primiComuniPerAbitante: primiPerAbitante } : {}),
     chatProjection: {
       omittedSections: entries.filter(([key]) => omitted.has(key)).map(([key]) => key),
-      caveat: "Estratto degli aggregati contabili. Non include classifiche dei singoli Comuni, distribuzioni o misure per km². I conteggi activeSiopeMunicipalities, matchedToIpaRegion e unmatchedToIpaRegion si riferiscono all’anagrafica attiva; withMovements, withRegion e withoutRegion agli enti con movimenti. Non usare il denominatore degli enti attivi per withoutRegion. Con filtro regionale, totalPaid resta nazionale: il valore regionale è in regions. Non ricavare queste misure o classifiche dalle righe mancanti.",
+      caveat: "Estratto degli aggregati contabili. primiComuniPerImporto e primiComuniPerAbitante sono solo i primi 10 (con filtro regionale, i Comuni della regione presenti tra i primi 100 nazionali): non sono una classifica di efficienza. I valori per abitante più alti vengono da Comuni molto piccoli, dove poche opere pesano molto: riporta sempre la popolazione. Mancano distribuzioni e misure per km². I conteggi activeSiopeMunicipalities, matchedToIpaRegion e unmatchedToIpaRegion si riferiscono all’anagrafica attiva; withMovements, withRegion e withoutRegion agli enti con movimenti. Non usare il denominatore degli enti attivi per withoutRegion. Con filtro regionale, totalPaid resta nazionale: il valore regionale è in regions. Non ricavare queste misure o classifiche dalle righe mancanti.",
     },
   };
 }

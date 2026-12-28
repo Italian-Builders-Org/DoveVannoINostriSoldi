@@ -864,7 +864,7 @@ try {
       assert.deepEqual(maps.map(([name]) => name), IMMERSIVE_BAR_MAP_TITLES);
       assert.deepEqual(
         maps.map(([, current]) => current),
-        ["page", null, null, null],
+        IMMERSIVE_BAR_MAP_TITLES.map((_, index) => (index === 0 ? "page" : null)),
         "mappa corrente non segnata",
       );
       await page.keyboard.press("Escape");

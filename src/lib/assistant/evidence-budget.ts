@@ -20,7 +20,7 @@ function serializedLength(results: readonly ChatEvidenceResult[]): number {
   return chatEvidenceJson(results).length;
 }
 
-const ROW_CAPS = [200, 100, 50, 25, 12];
+const ROW_CAPS = [200, 100, 50, 25, 12, 6, 3];
 
 function shortenLists(value: unknown, cap: number, path: string, omitted: Record<string, number>): unknown {
   if (Array.isArray(value)) {
@@ -41,7 +41,8 @@ function shortenResult(result: ChatEvidenceResult, maxChars: number): ChatEviden
   return null;
 }
 
-/** Drop the largest sources first until the payload fits, shorten the lists of the last one, or refuse when nothing remains. */
+/** Shorten the lists of the largest source until the payload fits; drop a source only when its lists are not
+ * what makes it large, and refuse when nothing remains. */
 export function fitChatEvidenceResults(
   results: readonly ChatEvidenceResult[],
   maxChars: number = AI_MAX_EVIDENCE_CHARS,
@@ -59,7 +60,10 @@ export function fitChatEvidenceResults(
         worstIndex = index;
       }
     }
-    items = items.filter((_, index) => index !== worstIndex);
+    // Two rich sources: a comparison needs both, even with fewer rows each.
+    const others = serializedLength(items.filter((_, index) => index !== worstIndex));
+    const shortened = items[worstIndex].righeOmesse ? null : shortenResult(items[worstIndex], Math.max(maxChars - others - 1, Math.floor(maxChars / items.length)));
+    items = shortened ? items.map((item, index) => index === worstIndex ? shortened : item) : items.filter((_, index) => index !== worstIndex);
   }
 
   if (items.length === 1 && serializedLength(items) > maxChars) {

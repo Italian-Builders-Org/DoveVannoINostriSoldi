@@ -50,8 +50,9 @@ test('free planning recovers once on primary model auth errors with the reserve 
   }
 });
 
-test('planning on definitive HTTP errors never enters the reserve', async () => {
-  for (const status of [402, 429]) {
+// 429 is not definitive: the limit is per model (tests/assistant-rate-limit.test.mjs).
+test('planning on exhausted credit never enters the reserve', async () => {
+  for (const status of [402]) {
     let calls = 0;
     await assert.rejects(executeByokChat(freeConnection, messages, { signal: new AbortController().signal, regoloFallback: true, deadlines,
       fetcher: async () => { calls++; return new Response(null, { status }); } }), AiProviderError);

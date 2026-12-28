@@ -148,29 +148,35 @@ test('BYOK real SIOPE evidence fits the budget without dropping accounting conte
     const query={dataset:'siope_comuni',year:2025,...(region?{region}:{})};
     const raw=await queryPublicDataset(query);
     const projected=projectChatEvidence(query,raw);
-    assert.ok(JSON.stringify(projected).length<11000);
+    assert.ok(JSON.stringify(projected).length<14000);
     for(const key of ['totalPaid','coverage','monthly','regions','source','methodology','regionFilter','queryLimitations']) assert.deepEqual(projected[key],raw[key]);
     assert.equal(projected.topMunicipalities,undefined);
+    // «Quali Comuni spendono di più per abitante?» needs the first names, with the population that explains them.
+    for(const [slim,full] of [['primiComuniPerImporto','topMunicipalitiesByValue'],['primiComuniPerAbitante','topMunicipalitiesByPerCapita']]) {
+      assert.deepEqual(projected[slim].map(({name,population,perCapita})=>[name,population,perCapita]),raw[full].slice(0,10).map(({name,population,perCapita})=>[name,population,perCapita]));
+    }
     assert.ok(projected.chatProjection.omittedSections.includes('topMunicipalities'));
     assert.match(projected.chatProjection.caveat,/totalPaid resta nazionale/);
   }
 });
 
-test('BYOK planner receives all registered datasets within a compact metadata budget',async()=>{
-  let calls=0;
+test('BYOK planner receives all registered datasets: names first, every detail when the first plan finds nothing',async()=>{
+  const sent=[];
   await executeByokChat(connection,messages,{signal:signal(),fetcher:async(url,init)=>{
-    calls++;
-    const body=JSON.parse(init.body);
-    for(const dataset of datasetCatalog) {
-      const compact=[dataset.id,dataset.title,dataset.filters,Object.fromEntries(Object.entries(dataset.exampleQuery).filter(([key])=>key!=="dataset"))];
-      // The row continues with a bounded description of what the dataset measures.
-      const row=body.instructions.split(JSON.stringify(compact).slice(0,-1)+',"')[1];
-      assert.ok(row?.split('"]')[0].slice(0,40)===dataset.summary.slice(0,40),`planner metadata missing for ${dataset.id}`);
-    }
-    assert.ok(body.instructions.length<34400,`catalog and query contract should remain compact: ${body.instructions.length} characters`);
-    return textResponse(JSON.stringify({queries:[],clarification:'Indica un tema.'}));
+    sent.push(JSON.parse(init.body).instructions);
+    return textResponse(JSON.stringify({queries:[],clarification:''}));
   }});
-  assert.equal(calls,1);
+  assert.equal(sent.length,2);
+  for(const dataset of datasetCatalog) {
+    assert.ok(sent[0].includes(`${dataset.id}: ${dataset.title}`)||sent[0].includes(JSON.stringify([dataset.id,dataset.title]).slice(0,-1)),`planner name missing for ${dataset.id}`);
+    const compact=[dataset.id,dataset.title,dataset.filters,Object.fromEntries(Object.entries(dataset.exampleQuery).filter(([key])=>key!=="dataset"))];
+    // The row continues with a bounded description of what the dataset measures.
+    const row=sent[1].split(JSON.stringify(compact).slice(0,-1)+',"')[1];
+    assert.ok(row?.split('"]')[0].slice(0,40)===dataset.summary.slice(0,40),`planner metadata missing for ${dataset.id}`);
+  }
+  // Tokens per minute are shared by the whole site: the ordinary plan must stay small as the catalogue grows.
+  assert.ok(sent[0].length<18000,`first plan: ${sent[0].length} characters`);
+  assert.ok(sent[1].length<36000,`full plan: ${sent[1].length} characters`);
 });
 
 for(const provider of ['openai','anthropic','openrouter','regolo']) {

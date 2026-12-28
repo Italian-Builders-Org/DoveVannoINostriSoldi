@@ -1,10 +1,11 @@
 import type { AiConnection } from "@/lib/assistant/byok-contracts";
 import { AiProviderError } from "@/lib/assistant/provider-client";
 
-/** Codes for which entering the reserve model is worth another shared-account call. */
+/** Codes for which entering the reserve model is worth another shared-account call. The provider counts
+ * requests and tokens per model, so a rate limit on one leaves the other free. */
 export function recoverableProviderError(error: unknown): boolean {
   return error instanceof AiProviderError
-    ? ["model", "provider", "response", "authentication"].includes(error.code)
+    ? ["model", "provider", "response", "authentication", "rate_limit"].includes(error.code)
     : error instanceof TypeError;
 }
 

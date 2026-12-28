@@ -69,11 +69,11 @@ test("BYOK drops an oversized source and still calls the model with the remainin
       return { rows: ["x".repeat(30_000)] };
     },
     fetcher: async (_url, init) => {
-      calls += 1;
-      if (calls === 1) {
+      const body = JSON.parse(init.body);
+      if (body.tools) {
         return Response.json({ status: "completed", output: [{ type: "function_call", name: "query_dvns", arguments: plan }] });
       }
-      const body = JSON.parse(init.body);
+      calls += 1;
       const content = body.input.at(-1).content;
       const evidence = JSON.parse(content.slice(content.indexOf("\n") + 1));
       assert.equal(evidence.length, 1);
@@ -81,7 +81,7 @@ test("BYOK drops an oversized source and still calls the model with the remainin
       return Response.json({ status: "completed", output: [{ type: "message", content: [{ type: "output_text", text: "Risposta con evidenza residua." }] }] });
     },
   });
-  assert.equal(calls, 2);
+  assert.equal(calls, 1);
   assert.match(result.text, /evidenza residua/);
 });
 
@@ -100,4 +100,13 @@ test("BYOK emits a delta for refusal text when streaming callbacks are present",
   });
   assert.match(result.text, /troppi dati/);
   assert.equal(deltas.at(-1), result.text);
+});
+test("two rich sources are both kept with fewer rows, and the cut is declared", () => {
+  const rows = Array.from({ length: 300 }, (_, index) => ({ nome: `Voce ${index}`, totalEuros: index * 1000 }));
+  const entry = (dataset) => ({ query: { dataset }, data: { rows }, source: { dataset, title: dataset, sources: [] } });
+  const fitted = fitChatEvidenceResults([entry("siope_comuni"), entry("eurostat_cofog")], 16_000);
+  assert.equal(fitted.refused, false);
+  assert.deepEqual(fitted.results.map((result) => result.query.dataset), ["siope_comuni", "eurostat_cofog"]);
+  assert.ok(chatEvidenceJson(fitted.results).length <= 16_000);
+  assert.ok(fitted.results.some((result) => result.righeOmesse?.rows > 0));
 });

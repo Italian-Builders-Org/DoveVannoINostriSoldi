@@ -428,7 +428,7 @@ def main(argv=None) -> None:
     ap.add_argument("--spec", type=Path, default=Path(__file__).resolve().parent / "specs/spesa-informatica.source.json")
     ap.add_argument("--righe", type=Path, help="cartella per le righe complete da caricare nel database")
     a = ap.parse_args(argv)
-    spec = json.loads(a.spec.read_text())
+    spec = json.loads(a.spec.read_text(encoding="utf-8"))
     righe, totali, info, mesi, ignoti = pagamenti(a.siope)
     out, dettaglio, enti_q, ente_nome, elenco = riassunto_contratti(*contratti(a.anac))
     doc = dict(id="spesa-informatica", fonti=spec["fonti"], pagamenti=riassunto_pagamenti(righe, totali, info, ignoti), **out)

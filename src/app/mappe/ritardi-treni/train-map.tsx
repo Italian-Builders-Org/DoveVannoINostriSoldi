@@ -50,7 +50,8 @@ export function TrainMap({ files }: Readonly<{ files: TrainFiles }>) {
   const [stations, setStations] = useState<readonly Station[] | null>(null);
   const [ground, setGround] = useState<Ground | null>(null);
   const [series, setSeries] = useState<Partial<Record<GroupId, Series>>>({});
-  const [months, setMonths] = useState<Readonly<Record<string, Series>>>({});
+  /** Indice allineato a `files.years`, senza chiavi dinamiche da query string (CodeQL). */
+  const [monthsByYearIndex, setMonthsByYearIndex] = useState<readonly (Series | undefined)[]>([]);
   const [failure, setFailure] = useState<"" | "webgl" | "data">("");
   const [attempt, setAttempt] = useState(0);
   const [ready, setReady] = useState(false);
@@ -89,13 +90,32 @@ export function TrainMap({ files }: Readonly<{ files: TrainFiles }>) {
   useEffect(() => {
     if (!restored || !wantMonths) return;
     let live = true;
-    const next = files.years[files.years.indexOf(year) + 1];
-    for (const item of playing && next ? [year, next] : [year]) loadMonths(files, item).then((data) => live && setMonths((now) => (now[item] ? now : { ...now, [item]: data })), () => live && setFailure("data"));
+    const yearIndex = files.years.indexOf(year);
+    if (yearIndex < 0) return () => { live = false; };
+    const indices = playing && yearIndex + 1 < files.years.length ? [yearIndex, yearIndex + 1] : [yearIndex];
+    for (const index of indices) {
+      const datasetYear = files.years[index]!;
+      loadMonths(files, datasetYear).then(
+        (data) => {
+          if (!live) return;
+          setMonthsByYearIndex((now) => {
+            if (now[index]) return now;
+            const copy = now.slice();
+            copy[index] = data;
+            return copy;
+          });
+        },
+        () => live && setFailure("data"),
+      );
+    }
     return () => { live = false; };
   }, [files, restored, wantMonths, year, playing, attempt]);
 
+  const yearIndex = files.years.indexOf(year);
   /** Columns of the period on screen, or null while they travel. */
-  const columns = monthly ? months[year]?.[Number(view.period.slice(5)) - 1] ?? null : series[view.group]?.[files.years.indexOf(year)] ?? null;
+  const columns = monthly
+    ? monthsByYearIndex[yearIndex]?.[Number(view.period.slice(5)) - 1] ?? null
+    : series[view.group]?.[yearIndex] ?? null;
   const days = coveredDays(files, view.period), least = minimumArrivals(view.period);
   const cells = useMemo(() => (stations && columns ? stations.map((_, i) => cellAt(columns, i)) : null), [stations, columns]);
   const values = useMemo(() => cells?.map((cell) => valueOf(view.metric, cell, days, least)) ?? null, [cells, view.metric, days, least]);
@@ -358,7 +378,7 @@ export function TrainMap({ files }: Readonly<{ files: TrainFiles }>) {
       </div>
 
       {selected >= 0 && stations ? (
-        <StationSheet files={files} station={stations[selected]!} index={selected} region={regionName(stations[selected]!.region)} view={view} when={when} days={days} cell={cells?.[selected] ?? null} italy={italy} series={series} months={months[year] ?? null}
+        <StationSheet files={files} station={stations[selected]!} index={selected} region={regionName(stations[selected]!.region)} view={view} when={when} days={days} cell={cells?.[selected] ?? null} italy={italy} series={series} months={monthsByYearIndex[yearIndex] ?? null}
           rank={rankOf(values, cells, rankingArrivals(view.period), selected)} theme={theme} onPeriod={(period) => { setPlaying(false); pickPeriod(period); }} onClose={() => change({ station: null })} />
       ) : list && stations && cells && values && ground ? (
         <Ranking metric={view.metric} view={view} stations={stations} cells={cells} values={values} days={days} ground={ground} least={rankingArrivals(view.period)} theme={theme} group={view.group} when={when} onPick={(index) => select(index, true)} onRegion={setRegion} onClose={() => setList(false)} />

@@ -1,6 +1,6 @@
 import { MOBILITA_MAP_PATH } from "@/lib/site";
 
-export type ImmersiveMapId = "mobilita" | "politica" | "comuni" | "ex-ilva";
+export type ImmersiveMapId = "mobilita" | "politica" | "comuni" | "ex-ilva" | "ritardi-treni";
 
 /**
  * The full-screen maps, named once: the home tiles and every map's own bar
@@ -56,5 +56,15 @@ export const IMMERSIVE_MAPS: ReadonlyArray<{
     title: "L'ex Ilva nel tempo",
     short: "Ex Ilva",
     text: "Lo stabilimento di Taranto dal 1955: impianti, eventi e soldi pubblici anno per anno.",
+  },
+  {
+    id: "ritardi-treni",
+    image: "/home/mappa-ritardi-treni.webp",
+    width: 900,
+    height: 528,
+    href: "/mappe/ritardi-treni",
+    title: "Mappa dei ritardi",
+    short: "Ritardi treni",
+    text: "Puntualità, ritardi e cancellazioni sui treni italiani, stazione per stazione.",
   },
 ];

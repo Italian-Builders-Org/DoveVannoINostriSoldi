@@ -140,7 +140,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     href: "/territori",
     label: "Territori",
     icon: "map",
-    aliases: ["/comuni", "/mobilita", "/mappe/mobilita"],
+    aliases: ["/comuni", "/mobilita", "/mappe/mobilita", "/mappe/ritardi-treni"],
     children: [
       { href: "/territori", label: "Panoramica", group: "Confronti" },
       { href: "/territori/irpef", label: "Redditi IRPEF", group: "Confronti" },
@@ -158,6 +158,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
         group: "Mobilità",
         children: [
           { href: "/mappe/mobilita", label: "Mappa della mobilità" },
+          { href: "/mappe/ritardi-treni", label: "Mappa dei ritardi" },
           { href: "/mobilita/rapporti/roma-2025", label: "Rapporto Mobilità Roma 2025" },
         ],
       },

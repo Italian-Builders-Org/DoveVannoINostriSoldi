@@ -161,6 +161,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/pnrr/studentati",
   "/studi/ex-ilva",
   "/mappe/ex-ilva",
+  "/mappe/ritardi-treni",
   "/supporto",
   "/termini",
   "/territori",

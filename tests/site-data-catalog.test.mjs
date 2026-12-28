@@ -26,7 +26,7 @@ const NOT_PUBLISHED = new Map([
 /** Large archives answered by a reader of their own in site-data/archives.ts. */
 const ARCHIVE_ARTIFACTS = new Set([
   "anac-entity-procurement-page", "anac-entity-operator-refs", "anac-procurement-cpv", "anac-operator-history",
-  "investigative-explorer-incarichi", "comuni-map", "comuni-map-flows",
+  "investigative-explorer-incarichi", "comuni-map", "comuni-map-flows", "ritardi-treni", "ritardi-treni-base",
 ]);
 
 test("ogni file pubblicato è raggiungibile dall'MCP o dichiara il dataset che lo serve", () => {
@@ -56,7 +56,7 @@ test("i file delle pagine fuori dal registro restano nelle cartelle lette dall'M
   const registered = new Set(artifacts.flatMap((artifact) => artifact.files));
   const known = (file) => registered.has(file) || isNotData(file) || CONTENT_FOLDERS.includes(dirname(file))
     // The live bus map (its timetable has no declared licence; positions have their own MCP tool), an older edition of a study, and what archives.ts reads.
-    || file.startsWith("public/mappe/mobilita/roma/") || file.startsWith("public/studi/dai-fondi-ai-posti/v1.2/") || file.startsWith("public/mappe/comuni/") || file.startsWith("public/mappe/mobilita/explorer/cities/");
+    || file.startsWith("public/mappe/mobilita/roma/") || file.startsWith("public/studi/dai-fondi-ai-posti/v1.2/") || file.startsWith("public/mappe/comuni/") || file.startsWith("public/mappe/treni/") || file.startsWith("public/mappe/mobilita/explorer/cities/");
   const files = [...walk("src/content"), ...walk("public"), ...readdirSync("src/data").map((name) => `src/data/${name}`), ...walk("src/data/editorial-snapshots")];
   assert.deepEqual(files.filter((file) => /\.(?:jsonl?(?:\.gz)?|csv)$/u.test(file) && !known(file)), []);
   // A report kept in two folders is listed once, so the two copies must agree.

@@ -149,6 +149,8 @@ export const ICON_PATHS = {
   hemicycle: ["M3 17a9 9 0 0 1 18 0", "M7 17a5 5 0 0 1 10 0", "M3 20.5h18"],
 
   // Map controls
+  // Two opposite arrows: departure and arrival change places.
+  swap: ["M8 4.5v14", "M4.5 8 8 4.5 11.5 8", "M16 19.5v-14", "M12.5 16l3.5 3.5 3.5-3.5"],
   locate: [circle(12, 12, 3), circle(12, 12, 7.5), "M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"],
   navigation: ["M12 3.5 18.5 20 12 16.25 5.5 20Z"],
   star: ["M12 3.75l2.45 5.05 5.55.8-4 3.9.95 5.5L12 16.4 7.05 19l.95-5.5-4-3.9 5.55-.8Z"],

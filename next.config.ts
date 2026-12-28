@@ -403,6 +403,7 @@ const indirePnrrAssignmentsRuntimeFiles = ["src/data/generated/indire-pnrr-assig
 const luminarieNataleRuntimeFiles = ["src/content/studies/luminarie-natale-2025.json"];
 const manovra2027RuntimeFiles = ["src/data/generated/manovra-2027-popolazione.json", "src/data/generated/manovra-2027-2029.receipt.json"];
 const manovraMcpRuntimeFiles = ["src/data/generated/manovra-2027-2029.receipt.json", "src/data/generated/manovra-2027-riepilogo.receipt.json"];
+const spesaInformaticaRuntimeFiles = ["src/data/generated/spesa-informatica.json"];
 const leggiDiBilancioRuntimeFiles = ["src/data/generated/leggi-di-bilancio.json"];
 const capodannoPiazzaRuntimeFiles = ["src/data/generated/capodanno-piazza-2025.json"];
 const documentiDeclassificatiRuntimeFiles = ["src/data/generated/documenti-declassificati.json"];
@@ -567,6 +568,10 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {
+        source: "/mappe/treni/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
         source: "/:path*",
         headers: [
           {
@@ -693,6 +698,7 @@ const nextConfig: NextConfig = {
       "scripts/etl/specs/anac-operator-awards-index.source.json",
       "scripts/etl/specs/anac-cig-2007-2025.source.json",
       "public/mappe/comuni/**/*.json.gz",
+      "public/mappe/treni/**/*.json.gz",
       "public/mappe/mobilita/explorer/cities/*.json.gz",
     ],
     "/opere": [
@@ -756,6 +762,7 @@ const nextConfig: NextConfig = {
     "/app/spese/famiglie!(/**)": assegnoUnicoRuntimeFiles,
     "/app/spese/legge-di-bilancio!(/**)": budgetLawRuntimeFiles,
     "/app/spese/luminarie-natale!(/**)": luminarieNataleRuntimeFiles,
+    "/app/studi/spesa-informatica!(/**)": spesaInformaticaRuntimeFiles,
     "/app/studi/leggi-di-bilancio!(/**)": leggiDiBilancioRuntimeFiles,
     "/app/spese/capodanno-piazza!(/**)": capodannoPiazzaRuntimeFiles,
     "/app/spese/panoramica!(/**)": [

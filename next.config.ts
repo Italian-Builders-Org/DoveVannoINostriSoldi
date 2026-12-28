@@ -403,6 +403,7 @@ const indirePnrrAssignmentsRuntimeFiles = ["src/data/generated/indire-pnrr-assig
 const luminarieNataleRuntimeFiles = ["src/content/studies/luminarie-natale-2025.json"];
 const manovra2027RuntimeFiles = ["src/data/generated/manovra-2027-popolazione.json", "src/data/generated/manovra-2027-2029.receipt.json"];
 const manovraMcpRuntimeFiles = ["src/data/generated/manovra-2027-2029.receipt.json", "src/data/generated/manovra-2027-riepilogo.receipt.json"];
+const spesaInformaticaRuntimeFiles = ["src/data/generated/spesa-informatica.json"];
 const leggiDiBilancioRuntimeFiles = ["src/data/generated/leggi-di-bilancio.json"];
 const fondiManovreRuntimeFiles = ["src/data/generated/fondi-manovre.json"];
 const capodannoPiazzaRuntimeFiles = ["src/data/generated/capodanno-piazza-2025.json"];
@@ -752,6 +753,7 @@ const nextConfig: NextConfig = {
     "/app/spese/famiglie!(/**)": assegnoUnicoRuntimeFiles,
     "/app/spese/legge-di-bilancio!(/**)": budgetLawRuntimeFiles,
     "/app/spese/luminarie-natale!(/**)": luminarieNataleRuntimeFiles,
+    "/app/studi/spesa-informatica!(/**)": spesaInformaticaRuntimeFiles,
     "/app/studi/leggi-di-bilancio!(/**)": leggiDiBilancioRuntimeFiles,
     "/app/studi/fondi-manovre!(/**)": fondiManovreRuntimeFiles,
     "/app/spese/capodanno-piazza!(/**)": capodannoPiazzaRuntimeFiles,

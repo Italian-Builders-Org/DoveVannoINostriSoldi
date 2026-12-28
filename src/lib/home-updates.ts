@@ -31,19 +31,19 @@ export const HOME_UPDATES: readonly HomeUpdate[] = [
     summary: "557 fondi creati dal 2008 al 2025 cercati nei rendiconti dello Stato. 160 si seguono fino al pagamento.",
   },
   {
+    id: "spesa-informatica",
+    date: "2026-12-28",
+    href: "/studi/spesa-informatica",
+    kind: "Studio",
+    title: "Quanto spende la PA in informatica",
+    summary: "Regioni, sanità, Comuni e università pagano il doppio del 2019. Da chi comprano e quanto si subappalta.",
+  },
+  {
     id: "leggi-di-bilancio",
     date: "2026-12-27",
     href: "/studi/leggi-di-bilancio",
     kind: "Studio",
     title: "Dieci leggi di bilancio a confronto",
     summary: "Quasi un comma su cinque richiama una manovra precedente. Quali commi cambiano, prorogano o rifinanziano.",
-  },
-  {
-    id: "aiuti-di-stato",
-    date: "2026-12-26",
-    href: "/imprese/aiuti-di-stato",
-    kind: "Dati",
-    title: "Aiuti di Stato: chi li concede e quanto valgono",
-    summary: "Enti, misure, società e regioni da dicembre 2016 al 2 dicembre 2026, con le garanzie a parte.",
   },
 ];

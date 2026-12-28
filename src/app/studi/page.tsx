@@ -273,6 +273,16 @@ export default function StudiesPage() {
           cta: "Leggi lo studio",
         },
         {
+          id: "spesa-informatica",
+          kind: "Studio",
+          topic: "Informatica pubblica",
+          title: "Quanto spende la PA in informatica e quanto subappalta",
+          href: "/studi/spesa-informatica",
+          summary:
+            "Pagamenti 2019-2026 di Regioni, sanità, Comuni e università per software, licenze e computer. Come comprano, quali imprese vincono di più, gli importi impossibili nei dati ANAC e la quota di contratti con un subappalto.",
+          cta: "Leggi lo studio",
+        },
+        {
           id: "societa-partecipate",
           kind: "Studio",
           topic: "Società pubbliche",

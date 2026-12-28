@@ -1756,6 +1756,22 @@ con `--check`.
   Comune della sede. Sotto i 1.000 abitanti la pagina lo segnala. I contributi senza Comune non
   hanno un valore per abitante.
 
+### SIOPE e ANAC · spesa informatica e subappalti
+
+- **Fonti:** [SIOPE](https://www.siope.it/), pagamenti per codice gestionale 2019-2026 (il 2026 fino
+  al 19 dicembre), e [dati aperti ANAC](https://dati.anticorruzione.it/opendata): CIG 2019-2025,
+  aggiudicazioni, aggiudicatari e subappalti. File bloccati per byte e SHA-256 in
+  `scripts/etl/specs/spesa-informatica.source.json`.
+- **Snapshot:** `src/data/generated/spesa-informatica.json`, prodotto da
+  `scripts/etl/spesa_informatica.py`.
+- **Uso:** la spesa viene dai pagamenti; ANAC dice come si compra, da chi, con quanti subappalti.
+- **Limiti:** in SIOPE mancano Ministeri, INPS, INAIL e agenzie fiscali; 497 enti, quasi tutti
+  sardi, non hanno pagamenti nel 2023. Il cloud non ha un codice proprio. ANAC non pubblica il
+  valore dei subappalti e dal 2024 ne riporta pochissimi: i confronti si fermano al 2023.
+- **Difetti della fonte:** dal 2024 alcuni contratti ANAC riportano il tetto dell'accordo quadro e
+  26 affidamenti la partita IVA del fornitore al posto dell'importo. Sono elencati nello snapshot
+  e non entrano in nessuna somma.
+
 ### Normattiva · leggi di bilancio 2017-2026
 
 - **Fonte:** [Normattiva](https://www.normattiva.it/), testo originale pubblicato in Gazzetta

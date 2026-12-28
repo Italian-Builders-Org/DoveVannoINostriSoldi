@@ -1,0 +1,504 @@
+{
+ "id": "spesa-informatica",
+ "fonti": [
+  {
+   "id": "siope",
+   "nome": "SIOPE, pagamenti per codice gestionale",
+   "ente": "Ragioneria generale dello Stato e Banca d'Italia",
+   "url": "https://www.siope.it/",
+   "scaricata": "2026-12-28",
+   "periodo": "2019-2026, il 2026 fino al 19 dicembre"
+  },
+  {
+   "id": "anac",
+   "nome": "Banca dati nazionale dei contratti pubblici, dati aperti",
+   "ente": "Autorità nazionale anticorruzione",
+   "url": "https://dati.anticorruzione.it/opendata",
+   "licenza": "CC BY 4.0",
+   "periodo": "CIG pubblicati dal 2019 al 2025, da 40.000 euro",
+   "scaricata": "2026-12-21"
+  }
+ ],
+ "file": [
+  {
+   "url": "https://www.siope.it/documenti/siope2/open/last/SIOPE_USCITE.2019.zip",
+   "bytes": 70417468,
+   "sha256": "0c697615cdca25cd412f40b64acce337cb72996c6c5685c1cf8cf0808957127e"
+  },
+  {
+   "url": "https://www.siope.it/documenti/siope2/open/last/SIOPE_USCITE.2020.zip",
+   "bytes": 73257945,
+   "sha256": "b20bc4dede873c94b1b5af88e39356a6d0496f81478d4bd2185fcf5f3e2d1385"
+  },
+  {
+   "url": "https://www.siope.it/documenti/siope2/open/last/SIOPE_USCITE.2021.zip",
+   "bytes": 74581813,
+   "sha256": "9861b32dfafd85991b11add3dd1ecf6dc320511cb12a8a97e1ae220a6225f2ef"
+  },
+  {
+   "url": "https://www.siope.it/documenti/siope2/open/last/SIOPE_USCITE.2022.zip",
+   "bytes": 74791547,
+   "sha256": "ba5ca033f2836e819b95a55eac87c753e96b932c6491dd0a07d4ad81c08ee4f4"
+  },
+  {
+   "url": "https://www.siope.it/documenti/siope2/open/last/SIOPE_USCITE.2023.zip",
+   "bytes": 74270082,
+   "sha256": "b0eb1573aeecd8f1ef775e066f4f783abe4b1575f4dbda0b4bc294260ad25462"
+  },
+  {
+   "url": "https://www.siope.it/documenti/siope2/open/last/SIOPE_USCITE.2024.zip",
+   "bytes": 79100724,
+   "sha256": "96ef1fc0b95a2cd288d804175fed1830181e6ce2310bdf344a29fb8cb1013eea"
+  },
+  {
+   "url": "https://www.siope.it/documenti/siope2/open/last/SIOPE_USCITE.2025.zip",
+   "bytes": 76385513,
+   "sha256": "cd7810689a7adfbba0796a270e5b13dcd3baaabe2842e5b7c28c7dc0477cd0e2"
+  },
+  {
+   "url": "https://www.siope.it/documenti/siope2/open/last/SIOPE_USCITE.2026.zip",
+   "bytes": 78350788,
+   "sha256": "6dfd0c7cf1e06c78e951de4aee4cb51d07a7fdcee75d9db1f59b57697017798e"
+  },
+  {
+   "url": "https://www.siope.it/documenti/siope2/open/last/SIOPE_ANAGRAFICHE.zip",
+   "bytes": 861352,
+   "sha256": "ac7414515c169b1b757e8235f1fcd25490af60d10b6b3e9d266c29ce0bb62b1f"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/aggiudicatari/filesystem/aggiudicatari_csv.zip",
+   "bytes": 151222321,
+   "sha256": "6908a361f581824ce144414116301234fc113230230634b0942b988f9173d60f"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/aggiudicazioni/filesystem/aggiudicazioni_csv.zip",
+   "bytes": 151402917,
+   "sha256": "70f2e7ccad625f3db3d3a2285c65aaa8eac35bf70b25570774224ac869f8d631"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_01.zip",
+   "bytes": 4330197,
+   "sha256": "72de9d61b527107bf1f4117d8456bb0fb6aefa5064ae41772aa7922b982c0bec"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_02.zip",
+   "bytes": 5022038,
+   "sha256": "1f2f140f81fc9e0a14639167b760304df97d5a4e2432546910620e8fe3343a6e"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_03.zip",
+   "bytes": 5697956,
+   "sha256": "9bfffe1294227b5510dbd316a2465c1926579cb378fec34e0467e8efca3e946a"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_04.zip",
+   "bytes": 5603480,
+   "sha256": "2eef941be35808d7397d20498db6e7f64a2a176937484abf380c9731b9b81589"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_05.zip",
+   "bytes": 5402348,
+   "sha256": "0309075b1aa788042e63cdb422cf7942b04affa58e7735a2239e4a3edfb30da0"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_06.zip",
+   "bytes": 4683505,
+   "sha256": "b122e82bded1a1e65b38a0e3cc3e07267079b3320c0959f30bb6e02b1b4fceb2"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_07.zip",
+   "bytes": 5573157,
+   "sha256": "c5c9429ba19603265dea673eaf14d957069f144f81cbccb6a56ff6ef82653d88"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_08.zip",
+   "bytes": 3598299,
+   "sha256": "8b033bb7a48b0e8d5fe3af53a230796d8b5efd1ec114a5327edda05cbb4839e1"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_09.zip",
+   "bytes": 4463242,
+   "sha256": "6c205ea4ab3226bd91db1754ea34462975c9ab4b7841d7594640bf42f9c3c08d"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_10.zip",
+   "bytes": 6491210,
+   "sha256": "3f78c9f8099c6ae7480bb2b88d3744de8a0842901851d48d29256410daadcb5e"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_11.zip",
+   "bytes": 5634383,
+   "sha256": "205951757a036b5db81ea7cac928b7191857ad09223e0cc1b35d130b3ad78e2f"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_12.zip",
+   "bytes": 6631534,
+   "sha256": "8033720640cb8510a93e8be1723f0cd56b1f8828c6077b433ef8aaa6ec5dea9f"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_01.zip",
+   "bytes": 4811166,
+   "sha256": "33f59347d4d63123a7198bec48d30596a71f81c030f4ca3327df32764c4761a7"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_02.zip",
+   "bytes": 5322018,
+   "sha256": "c35ff0e49e9eb09cfbf315d6e1f692373108b763da247a7a20990950d1eacf15"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_03.zip",
+   "bytes": 4908069,
+   "sha256": "3ea3cd19b0021e65d0b00299ccca58d7abcd9e22f3c8dd2acf7de77f6792299b"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_04.zip",
+   "bytes": 4407669,
+   "sha256": "7d09ab9a2ab55944cc593cc0c35c4903dc6c7e1afcc43ad30b4c6bae9050fbaa"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_05.zip",
+   "bytes": 5336284,
+   "sha256": "a7184c5458bbf68fde5552904b6b50d8d4018ff3d246f2d48140fa0f0bad33ce"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_06.zip",
+   "bytes": 5463096,
+   "sha256": "0f0714a37b7342d20c0441676fb12a4fcb13133b8121a8782ed876b052e45b8f"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_07.zip",
+   "bytes": 6162410,
+   "sha256": "64990ee7d3eec38578397ed5bcfa3080178349e1451ea1b994c15b3efd5811ac"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_08.zip",
+   "bytes": 4591447,
+   "sha256": "0392362ab28c72a5ebc70f59b6f72f21d8e3d9b62ab459615986801fe005321f"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_09.zip",
+   "bytes": 6175950,
+   "sha256": "330de36675e791f47436ec5bae90cd93d75ac8c15aac7df599da6ab65d56a5c4"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_10.zip",
+   "bytes": 6318223,
+   "sha256": "aa7b58fc58a452343a39cd587d518cb9556fb94409cd749212142b97bf70bea4"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_11.zip",
+   "bytes": 7229465,
+   "sha256": "b41072a7ff1dbdd79d965a1d300fcae618060fedaac1b1d5ccb577fc002aa0b1"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_12.zip",
+   "bytes": 7896908,
+   "sha256": "9587773750dfbd19c73bf9d7eb90e51551801e667c1befa26b3490328a769151"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_01.zip",
+   "bytes": 4832237,
+   "sha256": "6895a0b8f4361674d68990f58422bf6155423292c5a9c53934f3a42354049b95"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_02.zip",
+   "bytes": 5927582,
+   "sha256": "72cbef0fc6c55430a7594a6f4f80578b15f9c5210e153f8b207029bfc17a0618"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_03.zip",
+   "bytes": 6766565,
+   "sha256": "da6567857e7d1fb861fdc2e2522fb94be1b0a7632dbb0ac32ff249147254cf44"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_04.zip",
+   "bytes": 6941075,
+   "sha256": "cbe80adc41a6112f263a8fc9bd5a234695ca8c50f9cbdb3b080b62e265667a50"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_05.zip",
+   "bytes": 6779302,
+   "sha256": "c87567ba9ba5b2be977e64a9cacb80d9765c85909030745815a47ee61a36dca0"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_06.zip",
+   "bytes": 6298762,
+   "sha256": "62f5271d2c490774da22bf869e0ce40ba1becaa55c6a013741eb7cbd25640de0"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_07.zip",
+   "bytes": 7137595,
+   "sha256": "3a8ff826f5ca14817fb77a5690d1f2e8bfb1d82f3a034500bb749809027d4497"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_08.zip",
+   "bytes": 5297001,
+   "sha256": "bf43a1e4e0977bb995c722c7a39b9cd2a7e09aa52b26df448a60f610595c8434"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_09.zip",
+   "bytes": 6900373,
+   "sha256": "1fd07d0f65a5f63eddc049b217c10b3f62ec61d7b0951610547f9d3631b145fd"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_10.zip",
+   "bytes": 6435831,
+   "sha256": "dfc149ff5c32289c32ff1fd7c2f1c800565e0c523b5f9e3c893fd22105287eb3"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_11.zip",
+   "bytes": 6721819,
+   "sha256": "4bf52a5e9cd2607d87ed01eda20d12fe7c6fbce8ed672dc6ede09425e9a3cc94"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_12.zip",
+   "bytes": 8558690,
+   "sha256": "a9f05e85d1f6516357efe2d2029e8ab26aa68666338e05329b954ac8721f6019"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_01.zip",
+   "bytes": 5147225,
+   "sha256": "629b45ddfeed214c72852d78b470a1a8f4c3ad836cabafd4d2209747318c6ff9"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_02.zip",
+   "bytes": 5911660,
+   "sha256": "614fe27ef3bc22759242606532fd31743f13defea14639c780071b1841a6b1d4"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_03.zip",
+   "bytes": 7670715,
+   "sha256": "ccb4adda672c75ff724468b16f303bac50ede72f7cc9e501737836967107a6b0"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_04.zip",
+   "bytes": 7130003,
+   "sha256": "1ea9314d0e95a088f2d86b907c7671cf380f9ed3369c4df51a9440a33416586c"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_05.zip",
+   "bytes": 7565365,
+   "sha256": "fd444e00bbe0eef701dd76160e7c2803e425248a4aa591549ee37f2cafab43b2"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_06.zip",
+   "bytes": 7417742,
+   "sha256": "720f0409f5cc2d02667a1eb2dc98a874bcd712686b71466bb8af2a7abbd47f89"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_07.zip",
+   "bytes": 8452879,
+   "sha256": "9bb0aedb4855742286913e489b1c37a331984d5ce55f8d830ce97c19fc83979a"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_08.zip",
+   "bytes": 6272208,
+   "sha256": "60186d4797d803477fdaee13ed1c3523a717f57cc011566dda11ade9b2c9a040"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_09.zip",
+   "bytes": 7720917,
+   "sha256": "141da7fb2e34ba680bc7ba62fb0ad5f6df76240ce7bd259aca59d3cbdcadca80"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_10.zip",
+   "bytes": 7126589,
+   "sha256": "b0322181dad83da0c2f6c5d9f3e18c73d6656514c4f3cf3ce9fcc54c01d8412f"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_11.zip",
+   "bytes": 8653260,
+   "sha256": "fd7ac608d3b9fdc0da598f053605f86221da9f1b4b0283d53699a6174b2649a4"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_12.zip",
+   "bytes": 11425011,
+   "sha256": "5e93f9e59b670ec3b8499094ed97a0c368b8885a79b783caadb9c151a7eb0728"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_01.zip",
+   "bytes": 7805075,
+   "sha256": "0cebb2b0c503f98361103328cac4fbcbd6d7e904988fded2b5fcbe92455dc537"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_02.zip",
+   "bytes": 9227617,
+   "sha256": "3fef993470898f84a1b02cd3f8e35ab37d713335c654491b5f8ad9ecfb7ca270"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_03.zip",
+   "bytes": 11242786,
+   "sha256": "97bd7531b5481bb3776f3c37c2dfecc63a309318854824a3d026be09e10b628b"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_04.zip",
+   "bytes": 7481244,
+   "sha256": "5670d98b9470b80591fcec55ee5dfa7b9da490d36e8ec98f0503810484ad4133"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_05.zip",
+   "bytes": 10314991,
+   "sha256": "993633748bc95656af7517c4e63163ad2be8b444a50fcb137e1550198b2c29f9"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_06.zip",
+   "bytes": 15515897,
+   "sha256": "56ec481441eb7376458089bad9fa49209aa20f00ef09ed603f05524b8800ac27"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_07.zip",
+   "bytes": 8437392,
+   "sha256": "ee70954d7fde4113268895a416e0791855165746e09ef03d068cc2f6351b38ec"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_08.zip",
+   "bytes": 6675848,
+   "sha256": "0a7a7b28c0d3a6ca4d2ce5854e862eb4139862efe7fa5839225193288aa88129"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_09.zip",
+   "bytes": 10233636,
+   "sha256": "1ad5f6c6fc11ab21096316180e930d21475eba3fd72b6a730dc33ce3c8a00a7c"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_10.zip",
+   "bytes": 10255429,
+   "sha256": "4d52ebd6a508142c51ffbb7f846a185e3badbb644c00571512f8d1d685700e7c"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_11.zip",
+   "bytes": 11199356,
+   "sha256": "1acbed137d4d982b4b4db6dca61a30fc7823d3769eb42d32c5404e3907631280"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_12.zip",
+   "bytes": 13770060,
+   "sha256": "47f3437e6bfae2bc8e11a92f3726434de6332404d99c44b86dba720134c2a095"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_01.zip",
+   "bytes": 6461968,
+   "sha256": "efe81759821aa292c5f1476b103e6e4a3965b18de825d19277376bfdbefa4cee"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_02.zip",
+   "bytes": 15157271,
+   "sha256": "498c6a358a882943ecd4a66f78a3b275714136370a03f521cc4837a626b491fe"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_03.zip",
+   "bytes": 15450070,
+   "sha256": "a83be3c989c67d370e4890904700f68303749fbdd1b2835f0190ae5c4e1cf126"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_04.zip",
+   "bytes": 16516958,
+   "sha256": "28d02a34ae63d8aeb8fb002297da886200d80f812a4b79bc40a3836fbc921e29"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_05.zip",
+   "bytes": 19922526,
+   "sha256": "3aa17c7166bda16728e24cd4ad3ae6b093d9ffa417cb2f4396bfbe1f03d81e93"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_06.zip",
+   "bytes": 19118654,
+   "sha256": "ca7954fd97ac300638ae6c8b9a646730e96cd81c7c2362608c04359a49870566"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_07.zip",
+   "bytes": 20390614,
+   "sha256": "2fc3900190dbde984bbbcc20b1a06fcdb67501fae0f9c4dc28e4f4b986ccb0b6"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_08.zip",
+   "bytes": 13098230,
+   "sha256": "1b538d4e4d698758fee5a58e9a0b45d5b5d1c512b513ce83c9820eb6ca05f898"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_09.zip",
+   "bytes": 18818013,
+   "sha256": "a9c13999d805c92f8501e8fc928f9a0a9ab958dd42fb1864282dd0f17fb1495b"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_10.zip",
+   "bytes": 24105388,
+   "sha256": "617825370125354056dcee2726b4c146e4ee27d33bd7a376e9e763a2089b009c"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_11.zip",
+   "bytes": 23090511,
+   "sha256": "f9ac3ebbb1de6d51d67bf4f1ffe4656661b0d65662e0485ae8860e2f9f1e5e73"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_12.zip",
+   "bytes": 27337899,
+   "sha256": "eafee656b2941f15e75bff5c05d381282db9bedcc6727bfab3aff9d5473905d4"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_01.zip",
+   "bytes": 20798988,
+   "sha256": "8133cd5ea2b592b4e48afa1eb0ec2db1a831f00a254de077518f8263818a371c"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_02.zip",
+   "bytes": 21674004,
+   "sha256": "ddeb33a5c46fd3f1c4f2988c73e28ca148628670848b8a2a86fd12bffd02045f"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_03.zip",
+   "bytes": 22468395,
+   "sha256": "231c2f7713af92c1aef4314a42ccafddb2914d5a6730d8159d13bd54590f3a1f"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_04.zip",
+   "bytes": 23640461,
+   "sha256": "2b8651f49312bca7e356a63b29dc47da5945dfbf7b78bed57ce9aaff54ba1055"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_05.zip",
+   "bytes": 23204302,
+   "sha256": "8f4ef20c3d7a3bf43ff2181341b063e86abc10e0e09232cffd11d3e193aac7b4"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_06.zip",
+   "bytes": 22724612,
+   "sha256": "9006c457b0604f7040a2826ba0294da55379f75cd2756dcf1ad93a90276ebf34"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_07.zip",
+   "bytes": 24551620,
+   "sha256": "ad0c6265c81e78749d703e6a474e387e043ec69f2e5400264fcd4f91599315e8"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_08.zip",
+   "bytes": 14864424,
+   "sha256": "c16e7aa06d6fb0e0880cf797e6d04fdedf37e076c2fd83563dc4f4973e6b539f"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_09.zip",
+   "bytes": 22343431,
+   "sha256": "1b7d009a7120b92444f9ffc8d986a75bdd008cf86623721692e7f74bbf9ff154"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_10.zip",
+   "bytes": 25872938,
+   "sha256": "6e7e467cbb008cc846ee096d3b8e1955fe338d3426a913f0750218bca52901d5"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_11.zip",
+   "bytes": 21871608,
+   "sha256": "cb40213cb6b294650099bf6a6ccd656d9139c374796c903302d17359accc2e60"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_12.zip",
+   "bytes": 32708524,
+   "sha256": "6f696155e0b2ab4b2d608fe403e1bdc88a8a2c0d08812de325dd97ddedc6013a"
+  },
+  {
+   "url": "https://dati.anticorruzione.it/opendata/download/dataset/subappalti/filesystem/subappalti_csv.zip",
+   "bytes": 26741647,
+   "sha256": "8e323a7d1176686125c12f6f430e59b9243821e9a48efe63d63d4b6a1a1c3cdb"
+  }
+ ]
+}

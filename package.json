@@ -88,6 +88,7 @@
     "test:browser:bilancio-stato": "node scripts/browser/bilancio-stato.mjs",
     "test:browser:rapporti-mobilita": "node scripts/browser/rapporti-mobilita.mjs",
     "test:browser:ex-ilva": "node scripts/browser/ex-ilva.mjs",
+    "test:browser:spesa-informatica": "node scripts/browser/spesa-informatica.mjs",
     "test:browser:leggi-di-bilancio": "node scripts/browser/leggi-di-bilancio.mjs",
     "test:browser:fondi-manovre": "node scripts/browser/fondi-manovre.mjs",
     "test:browser:manovra-triennio": "node scripts/browser/manovra-triennio.mjs",

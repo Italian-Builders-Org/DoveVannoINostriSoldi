@@ -108,7 +108,8 @@ def _leggi_siope(args):
 
 def _anagrafe(dir_: Path, nome: str):
     path = next(dir_.glob(f"**/{nome}.*.csv"))
-    return list(csv.reader(open(path, encoding="latin-1")))
+    with open(path, encoding="latin-1") as f:
+        return list(csv.reader(f))
 
 
 def pagamenti(dir_: Path):

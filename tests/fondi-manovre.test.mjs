@@ -37,6 +37,17 @@ test("a damaged snapshot is refused", () => {
   rejects((d) => { d.osservato = "2026-99-99"; }, /schema/u);
   rejects((d) => { d.fondi.find((f) => f.fontiEsito.length).fontiEsito[0] = "javascript:alert(1)"; }, /fonte dell'esito/u);
   rejects((d) => { d.fondi.find((f) => f.fontiEsito.length).fontiEsito[0] += " https://example.test/"; }, /fonte dell'esito/u);
+  rejects((d) => { d.osservato = "2000-01-01"; }, /schema/u);
+  rejects((d) => { delete d.unita; }, /schema/u);
+  rejects((d) => { delete d.provenienza; }, /provenienza/u);
+  rejects((d) => { d.provenienza.licenza = "CC BY 4.0"; }, /provenienza/u);
+  rejects((d) => { d.provenienza.sha256["data/fondi.csv"] = ""; }, /provenienza/u);
+  rejects((d) => { first(d, "leggibile").certezzaEsito = "alta"; }, /certezza/u);
+  const seguito = (d) => d.decreti2025.find((r) => r.comma === 103);
+  rejects((d) => { seguito(d).capitolo = null; }, /importo/u);
+  rejects((d) => { seguito(d).previstoEuro = null; }, /importo/u);
+  rejects((d) => { seguito(d).inizialeEuro = 0; }, /totali della manovra 2025/u);
+  rejects((d) => { seguito(d).giratoPresidenza = true; }, /totali della manovra 2025/u);
   rejects((d) => { d.decreti2025[1] = d.decreti2025[0]; }, /decreto ripetuto/u);
   rejects((d) => { d.decreti2025[0].inElencoFebbraio2026 = "false"; }, /campi mancanti/u);
   rejects((d) => { d.decreti2025.find((r) => r.pagatoEuro > 0).pagatoEuro *= 10; }, /non torna/u);
@@ -76,6 +87,9 @@ test("89.96% is not 90%: the share is computed on the cents, not on rounded mill
   assert.equal(row.pagatoMln, 1.61953244);
   assert.equal(row.stanziatoMln, 1.800261);
   assert.equal(lib.quota(row), "Dal 50 al 90%");
+  // 0.09 / 0.1 is 0.8999999999999999 in floating point, but it is exactly 90%.
+  assert.equal(lib.quota({ pagatoMln: 0.09, stanziatoMln: 0.1 }), "90% o più");
+  assert.equal(lib.quota({ pagatoMln: 0.89999999, stanziatoMln: 1 }), "Dal 50 al 90%");
 });
 
 test("the 2025 totals are the ones read in the accounts", () => {

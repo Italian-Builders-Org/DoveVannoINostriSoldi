@@ -202,7 +202,7 @@ const ART: Record<string, () => ReactNode> = {
   "dai-fondi-ai-posti": () => <Grid cols={14} rows={6} cell={9} marked={(i) => i % 14 < 9} />,
   // 3.561 posti già disponibili su 63.192 finanziati: 5,6%.
   "studentati-pnrr": () => <Share part={0.056} />,
-  // 163 fondi su 557 si seguono fino al pagamento: 29%.
+  // 160 fondi su 557 si seguono fino al pagamento: 29%.
   "fondi-manovre": () => <Grid cols={14} rows={6} cell={9} marked={(i) => i < 25} />,
   // Commi delle leggi 2020-2026 che richiamano ciascuna delle sette leggi precedenti: più scuro, più commi.
   "leggi-di-bilancio": () => (

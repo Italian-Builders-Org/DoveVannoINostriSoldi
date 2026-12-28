@@ -13,12 +13,14 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "research/fondi-manovre-2008-2025/data"
+INPUTS = ("data/decreti_2025.csv", "data/fondi.csv", "data/fondi_anni.csv", "data/tagli_2008.csv", "sources/manifest.json")
 OUTPUT = ROOT / "src/data/generated/fondi-manovre.json"
 OBSERVED = "2026-12-28"
 AMOUNTS = {
@@ -58,10 +60,12 @@ def fund(row: dict[str, str]) -> dict[str, Any]:
         "fondo": row["fondo"],
         "norma": row["url_norma"],
         "capitolo": row["capitolo"] or None,
+        "capitoliSuccessivi": row["capitoli_successivi"] or None,
         "legame": row["legame"],
         "prova": row["prova_legame"],
         "lettura": row["lettura"],
         "esito": row["esito"] or None,
+        "certezzaEsito": row["certezza_esito"] or None,
         "nota": row["nota"] or None,
         "fontiEsito": row["url_esito"].split(),
     }
@@ -78,7 +82,7 @@ def decree(row: dict[str, str]) -> dict[str, Any]:
         "prova": row["livello"] or None,
         "capitolo": row["capitolo"] or None,
         "inElencoFebbraio2026": STILL_MISSING in row["mancante_a"].split(),
-        "giratoPresidenza": bool(row["presidenza"]),
+        "giratoPresidenza": {"": False, "sì": True}[row["presidenza"]],
         "inizialeEuro": euro(row["iniziale"]),
         "definitivoEuro": euro(row["definitivo"]),
         "impegnatoEuro": euro(row["impegnato"]),
@@ -146,8 +150,22 @@ def table(name: str) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
+def provenance() -> dict[str, Any]:
+    """Who publishes the accounts and the hash of what was read; the 217 PDFs are hashed in the manifest."""
+    manifest = json.loads((DATA.parent / "sources/manifest.json").read_text(encoding="utf-8"))
+    return {
+        "titolare": "Ministero dell'economia e delle finanze, Ragioneria generale dello Stato",
+        "licenza": "not-declared",
+        "periodo": [2008, 2025],
+        "documenti": len(manifest["rendiconti"]),
+        "sha256": {name: hashlib.sha256((DATA.parent / name).read_bytes()).hexdigest() for name in INPUTS},
+    }
+
+
 def rebuild() -> str:
     payload = build(table("fondi.csv"), table("fondi_anni.csv"), table("tagli_2008.csv"), table("decreti_2025.csv"))
+    head = {key: payload.pop(key) for key in ("schemaVersion", "datasetId", "osservato", "unita")}
+    payload = {**head, "provenienza": provenance(), **payload}
     return json.dumps(payload, ensure_ascii=False, indent=1) + "\n"
 
 

@@ -46,6 +46,10 @@ class LettoreTest(unittest.TestCase):
         }
         self.assertEqual({campo: riga[campo] for campo in leggi_conti.IMPORTI}, attesi)
 
+    def test_refuses_a_figure_it_cannot_read(self):
+        with self.assertRaisesRegex(ValueError, "illeggibile"):
+            leggi_conti.leggi("2016_080.pdf", PAGINA.replace("40,00 ", "4O,00 "))
+
     def test_ignores_pages_that_are_not_the_account_by_chapter(self):
         self.assertEqual(leggi_conti.leggi("2016_080.pdf", PAGINA.replace("CONSUNTIVO PER CAPITOLI", "RIEPILOGO")), [])
 
@@ -60,7 +64,7 @@ class DatiTest(unittest.TestCase):
 
     def test_committed_tables_respect_the_contract(self):
         verifica.verifica_dati(self.fondi, self.anni, self.fonti)
-        verifica.verifica_tagli(self.tagli, self.fondi)
+        verifica.verifica_tagli(self.tagli, self.fondi, self.anni)
         self.assertEqual({r["file"] for r in self.anni}, set(self.fonti))
 
     def test_readme_tables_match_the_data(self):
@@ -116,11 +120,33 @@ class DatiTest(unittest.TestCase):
             with self.subTest(campo), self.assertRaises(verifica.ErroreRicerca):
                 verifica.verifica_decreti(rovinati)
 
+    def test_refuses_residues_of_another_chapter(self):
+        letture = {f["id"]: f["lettura"] for f in self.fondi}
+        self.assertEqual(letture["2020-443-1884"], "capitolo condiviso")
+        fondi = copy.deepcopy(self.fondi)
+        fondo = next(f for f in fondi if f["id"] == "2020-443-1884")
+        fondo.update(lettura="leggibile", stanziato_mln="422.139", pagato_mln=fondo["pagato_massimo_mln"], pagato_minimo_mln="", pagato_massimo_mln="")
+        with self.assertRaisesRegex(verifica.ErroreRicerca, "residui di altri capitoli"):
+            verifica.verifica_dati(fondi, self.anni, self.fonti)
+
+    def test_refuses_a_zero_payment_without_an_amount(self):
+        fondi = copy.deepcopy(self.fondi)
+        next(f for f in fondi if f["id"] == "2023-651-3782").update(pagato_minimo_mln="0", pagato_massimo_mln="0")
+        with self.assertRaisesRegex(verifica.ErroreRicerca, "zero pagato"):
+            verifica.verifica_dati(fondi, self.anni, self.fonti)
+
+    def test_refuses_swapped_funds_in_the_2008_cuts(self):
+        tagli = verifica.tabella("tagli_2008.csv")
+        uno, due = [r for r in tagli if r["id_fondo"]][:2]
+        uno["id_fondo"], due["id_fondo"] = due["id_fondo"], uno["id_fondo"]
+        with self.assertRaises(verifica.ErroreRicerca):
+            verifica.verifica_tagli(tagli, self.fondi, self.anni)
+
     def test_refuses_a_changed_2008_cut(self):
         tagli = copy.deepcopy(self.tagli)
         tagli[0]["variazione"] = str(int(tagli[0]["variazione"]) - 1)
         with self.assertRaises(verifica.ErroreRicerca):
-            verifica.verifica_tagli(tagli, self.fondi)
+            verifica.verifica_tagli(tagli, self.fondi, self.anni)
 
 
 class SnapshotTest(unittest.TestCase):

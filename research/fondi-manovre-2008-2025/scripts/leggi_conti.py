@@ -49,6 +49,7 @@ CAMPI = {
 IMPORTI = tuple(CAMPI.values())
 ETICHETTA = re.compile(r"(?<!\S)(INIZ\.|VARIAZ\.|P\. DEF\.|PAGATO|RIM\. PG\.|TOTALE|EC/MSP|RS31/12)(?=\s|$)")
 NUMERO = re.compile(r"(?<!\S)-?\d{1,3}(?:\.\d{3})*,\d\d(?!\S)")
+CIFRA_GUASTA = re.compile(r"(?<!\S)(?=\S*\d)[\dA-Za-z.,-]*,[\dA-Za-z]{2}(?!\S)")
 TITOLO = "CONSUNTIVO PER CAPITOLI/PIANI DI GESTIONE"
 
 
@@ -113,6 +114,9 @@ def leggi(nome_file: str, testo: str) -> list[dict[str, Any]]:
             if ex:
                 corrente["ex_ministero"] = ex[0][4:-1]
             if etichetta:
+                for parola in CIFRA_GUASTA.finditer(linea, etichetta.end()):
+                    if not NUMERO.fullmatch(parola[0]):
+                        raise ValueError(f"{nome_file} p. {pagina}: importo illeggibile {parola[0]!r}")
                 for valore in NUMERO.finditer(linea, etichetta.end()):
                     vicina = min(fine, key=lambda nome: abs(fine[nome] - valore.end()))
                     campo = CAMPI.get((etichetta[1], vicina))

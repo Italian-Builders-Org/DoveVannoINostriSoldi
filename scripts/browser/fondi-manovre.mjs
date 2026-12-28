@@ -72,6 +72,13 @@ try {
 
         const bars = await page.$$eval("[data-periodo]", (all) => all.map((el) => [...el.querySelectorAll("b")].reduce((n, b) => n + Number(b.textContent), 0)));
         assert.deepEqual(bars, [[2008, 2014], [2015, 2018], [2019, 2025]].map(([a, b]) => leggibili.filter((f) => f.manovra >= a && f.manovra <= b).length));
+        // Each segment has its own number: two swapped bands must not pass.
+        const bands = await page.$$eval("[data-periodo]", (all) => all.map((el) => [...el.querySelectorAll("b")].map((b) => Number(b.textContent))));
+        const expected = [[2008, 2014], [2015, 2018], [2019, 2025]].map(([a, b]) => leggibili.filter((f) => f.manovra >= a && f.manovra <= b))
+          .map((group) => [[0.9, 2], [0.5, 0.9], [0.02, 0.5], [-1, 0.02]].map(([from, to]) => group.filter((f) => part(f) >= from && part(f) < to).length));
+        assert.deepEqual(bands, expected);
+        const cuts = await page.$$eval("[data-taglio]", (all) => all.map((el) => [el.dataset.taglio, el.querySelector("strong").textContent]));
+        assert.deepEqual(cuts, tagli2008.fondi.filter((r) => r.azzerato).map((r) => [r.id, `${new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2 }).format(r.toltoEuro / 1e6)} mln`]));
         assert.equal((await page.$$("[data-esempio]")).length, 6);
         const law2025 = await page.$eval("#manovra-2025", (el) => el.innerText);
         for (const shown of ["3.025,8", "963,4", "902,4", "766,0"]) assert.ok(law2025.includes(shown), `manovra 2025: manca ${shown}`);
@@ -109,9 +116,19 @@ try {
         const [id] = await rows(page);
         const proof = await page.$eval("[data-fondo] details[open]", (el) => el.innerText);
         assert.ok(proof.includes(fondi.find((f) => f.id === id).prova.slice(0, 40)));
+        assert.match(proof, /Capitolo:/u);
+        assert.match(proof, /Importi esatti: [\d.]+,\d{2} euro pagati su [\d.]+,\d{2} euro/u);
+        // Space closes the proof, Tab reaches the next fund.
+        await page.keyboard.press("Space");
+        await settle();
+        assert.equal(await page.$("[data-fondo] details[open]"), null);
+        await page.keyboard.press("Tab");
+        assert.equal(await page.evaluate(() => document.activeElement?.closest("[data-fondo]")?.dataset.fondo), (await rows(page))[1], "Tab porta al fondo dopo");
 
         for (const theme of ["light", "dark"]) {
           await page.evaluate((t) => { document.documentElement.dataset.theme = t; window.scrollTo(0, 0); }, theme);
+          await assertLayout(page, `${width}px ${theme}`);
+          await page.evaluate(() => window.scrollTo(0, 0));
           await settle();
           await page.screenshot({ path: path.join(shots, `${width}-${theme}.png`), fullPage: true });
         }

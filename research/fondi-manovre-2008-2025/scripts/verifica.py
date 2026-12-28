@@ -14,6 +14,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from collections import Counter, defaultdict
@@ -62,6 +63,8 @@ ATTESI_2025 = {
     "non_usato": 2_800_355_723,
     "ancora in elenco": 11,
 }
+# Fondi leggibili con residui passati ad altri capitoli: la nota lo dice.
+RESIDUI_USCITI = {"2008-2/508-620", "2008-2/322-503"}
 SENZA_CONTO = {"diviso fra molti capitoli", "capitolo indicato, conto non ricostruito", "senza capitolo"}
 
 
@@ -81,6 +84,9 @@ def tabella(nome: str) -> list[dict[str, str]]:
 
 def fonti() -> dict[str, dict[str, Any]]:
     manifest = json.loads((QUI / "sources/manifest.json").read_text(encoding="utf-8"))
+    for riga in manifest["rendiconti"]:
+        controlla(re.fullmatch(r"[0-9a-f]{64}", riga["sha256"]) is not None, f"manifest: SHA-256 di {riga['file']}")
+        controlla(riga["url"].startswith("https://www.rgs.mef.gov.it/"), f"manifest: indirizzo di {riga['file']}")
     return {riga["file"]: riga for riga in manifest["rendiconti"]}
 
 
@@ -110,6 +116,7 @@ def verifica_dati(fondi: list[dict[str, str]], anni: list[dict[str, str]], file:
         controlla(riga["id"] in per_id, f"{dove}: fondo sconosciuto")
         controlla(int(riga["anno"]) >= int(per_id[riga["id"]]["manovra"]), f"{dove}: anno prima della manovra")
         controlla(riga["file"] in file and file[riga["file"]]["anno"] == int(riga["anno"]), f"{dove}: fonte assente")
+        controlla(int(riga["pagina"]) > 0, f"{dove}: pagina")
         valori = {campo: int(riga[campo]) for campo in IMPORTI}
         controlla(valori["iniziale"] + valori["variazioni"] == valori["definitivo"], f"{dove}: definitivo che non torna")
         controlla(
@@ -138,6 +145,7 @@ def verifica_dati(fondi: list[dict[str, str]], anni: list[dict[str, str]], file:
         controlla(not condiviso or lettura == "capitolo condiviso", f"{dove}: minimo e massimo fuori posto")
         if condiviso:
             minimo, massimo = float(fondo["pagato_minimo_mln"]), float(fondo["pagato_massimo_mln"])
+            controlla(massimo > 0 or pagato == 0 or fondo["previsto_mln"] != "", f"{dove}: zero pagato senza un importo del comma")
             controlla(0 <= minimo <= massimo <= pagato / 1e8 + 0.001, f"{dove}: minimo e massimo oltre il pagato del capitolo")
         presidenza = [fondo[f"{voce}_presidenza_mln"] for voce in ("trasferito", "impegnato", "pagato")]
         controlla(not any(presidenza) or lettura == "girato alla Presidenza del Consiglio", f"{dove}: Presidenza fuori posto")
@@ -146,6 +154,8 @@ def verifica_dati(fondi: list[dict[str, str]], anni: list[dict[str, str]], file:
         if presidenza[2]:
             controlla(float(presidenza[2]) <= float(presidenza[1]), f"{dove}: la Presidenza paga più di quanto impegna")
     leggibili = {f["id"] for f in fondi if f["lettura"] == "leggibile"}
+    controlla({i for i in leggibili if not residui_continui(i, anni)} == RESIDUI_USCITI, "fondi.csv: residui di altri capitoli in un fondo leggibile")
+    controlla(all("residui" in per_id[i]["nota"] for i in RESIDUI_USCITI), "fondi.csv: la nota non dice che i residui sono usciti")
     for insieme in usano.values():
         for uno in insieme & leggibili:
             for altro in insieme - {uno}:
@@ -153,6 +163,22 @@ def verifica_dati(fondi: list[dict[str, str]], anni: list[dict[str, str]], file:
                 posto += "" if per_id[altro]["articolo"] == "1" else f"articolo {per_id[altro]['articolo']}, "
                 posto += f"comma {per_id[altro]['comma']}"
                 controlla(posto in per_id[uno]["nota"], f"{uno}: la nota non dice che il capitolo è anche di {altro}")
+
+
+def residui_continui(fondo: str, anni: list[dict[str, str]]) -> bool:
+    """I residui a fine anno sono quelli con cui parte l'anno dopo: altrimenti si mescolano soldi di altri capitoli."""
+    per_anno: dict[int, Counter[str]] = defaultdict(Counter)
+    for riga in anni:
+        if riga["id"] == fondo:
+            per_anno[int(riga["anno"])].update({campo: int(riga[campo]) for campo in IMPORTI})
+    finali = 0
+    for anno in range(min(per_anno), 2026):
+        conto = per_anno.get(anno, Counter())
+        iniziali = conto["pagato_residui"] + conto["economie_residui"] + conto["residui_finali"] - conto["da_pagare"]
+        if iniziali != finali:
+            return False
+        finali = conto["residui_finali"]
+    return True
 
 
 def quota(conto: Counter[str]) -> str:
@@ -189,7 +215,7 @@ def verifica_decreti(decreti: list[dict[str, str]]) -> None:
     controlla({k: totali[k] for k in attesi} == attesi, "decreti_2025.csv: i totali non tornano")
 
 
-def verifica_tagli(tagli: list[dict[str, str]], fondi: list[dict[str, str]]) -> None:
+def verifica_tagli(tagli: list[dict[str, str]], fondi: list[dict[str, str]], anni: list[dict[str, str]]) -> None:
     """Il decreto di variazione del 2008: 91 capitoli perdono soldi, 2 ne ricevono."""
     controlla(len({(r["ministero"], r["capitolo"]) for r in tagli}) == len(tagli), "tagli_2008.csv: capitoli ripetuti")
     tolti = [int(r["variazione"]) for r in tagli if int(r["variazione"]) < 0]
@@ -199,6 +225,14 @@ def verifica_tagli(tagli: list[dict[str, str]], fondi: list[dict[str, str]]) -> 
     seguiti = {r["id_fondo"] for r in tagli if r["id_fondo"]}
     citati = {f["id"] for f in fondi if "DL 93/2008 (articolo 5)" in f["nota"]}
     controlla(seguiti == citati, "tagli_2008.csv e fondi.csv non indicano gli stessi fondi")
+    conti = {(r["id"], r["ministero"], r["capitolo"]): r for r in anni if r["anno"] == "2008"}
+    azzerati = {f["id"] for f in fondi if f["esito"] == "tagliato nel 2008"}
+    for riga in (r for r in tagli if r["id_fondo"]):
+        conto = conti.get((riga["id_fondo"], riga["ministero"], riga["capitolo"]))
+        controlla(conto is not None, f"tagli_2008.csv: {riga['id_fondo']} non sta sul capitolo {riga['ministero']}-{riga['capitolo']}")
+        controlla(riga["id_fondo"] not in azzerati or (int(conto["definitivo"]) == 0 and int(riga["variazione"]) < 0), f"tagli_2008.csv: {riga['id_fondo']} non è azzerato")
+    tolto = sum(int(r["variazione"]) for r in tagli if r["id_fondo"] in azzerati)
+    controlla((len(azzerati), tolto) == (14, -15_125_000_000), "tagli_2008.csv: il totale dei fondi azzerati non torna")
 
 
 def tabelle(fondi: list[dict[str, str]], anni: list[dict[str, str]]) -> list[str]:
@@ -293,7 +327,7 @@ def main() -> None:
     args = parser.parse_args()
     fondi, anni, file = tabella("fondi.csv"), tabella("fondi_anni.csv"), fonti()
     verifica_dati(fondi, anni, file)
-    verifica_tagli(tabella("tagli_2008.csv"), fondi)
+    verifica_tagli(tabella("tagli_2008.csv"), fondi, anni)
     decreti = tabella("decreti_2025.csv")
     verifica_decreti(decreti)
     testo = (QUI / "README.md").read_text(encoding="utf-8")

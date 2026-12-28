@@ -12,6 +12,8 @@ const N1 = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFra
 const N3 = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 3, useGrouping: "always" });
 /** One decimal, unless that would print a payment as zero. */
 const mln = (n: number) => (n > 0 && n < 0.05 ? N3.format(n) : N1.format(n));
+const N2 = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" });
+const euro = (n: number) => `${N2.format(n * 1e6)} euro`;
 const STEP = 20;
 const nomeLettura = (value: Lettura) => (value === "leggibile" ? "Si segue fino al pagamento" : maiuscola(value));
 const maiuscola = (value: string) => value[0].toUpperCase() + value.slice(1);
@@ -68,11 +70,13 @@ export function CercaFondi({ fondi, manovre }: Readonly<{ fondi: readonly FondoC
             </div>
             <div>
               <p className={styles.importi}><Importi row={row} /></p>
-              <p className={styles.rif}>{nomeLettura(row.lettura)}{row.esito && `: ${row.esito}`}</p>
+              <p className={styles.rif}>{nomeLettura(row.lettura)}{row.esito && `: ${row.esito}`}{row.certezzaEsito && row.certezzaEsito !== "alta" && ` (certezza ${row.certezzaEsito})`}</p>
             </div>
             <details>
               <summary>{row.legame === "nessuno" ? "Perché manca il capitolo" : `Legame con il capitolo: ${row.legame}`}{row.nota && ". C'è una nota"}</summary>
               <p>{row.prova}</p>
+              {row.capitolo && <p><strong>Capitolo:</strong> {row.capitolo.replace("~", ", ")}{row.capitoliSuccessivi && `, poi ${row.capitoliSuccessivi.replace(/~/gu, ", ")}`}</p>}
+              {row.pagatoMln !== null && row.stanziatoMln !== null && <p><strong>Importi esatti:</strong> {euro(row.pagatoMln)} pagati su {euro(row.stanziatoMln)}</p>}
               {row.nota && <p><strong>Nota:</strong> {row.nota}</p>}
               {row.fontiEsito.length > 0 && <p>{row.fontiEsito.map((url, i) => <span key={url}>{i > 0 && ", "}<a href={url} target="_blank" rel="noreferrer">Fonte dell&apos;esito{row.fontiEsito.length > 1 && ` ${i + 1}`}</a></span>)}</p>}
             </details>

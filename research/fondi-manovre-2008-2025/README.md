@@ -6,30 +6,30 @@ Riguarda la parte della issue #1070 sui fondi stanziati che restano inutilizzati
 
 ## Che cosa si riesce a leggere
 
-Un fondo si segue bene solo quando ha un capitolo di bilancio tutto suo. Per questo i fondi che si leggono sono 163 su 557.
+Un fondo si segue bene solo quando ha un capitolo di bilancio tutto suo. Per questo i fondi che si leggono sono 160 su 557.
 
 | Come si legge il fondo | 2008-2014 | 2015-2018 | 2019-2025 | Totale |
 | --- | ---: | ---: | ---: | ---: |
-| Leggibile | 26 | 52 | 85 | 163 |
-| Capitolo condiviso | 14 | 19 | 90 | 123 |
-| Da ripartire o tolto | 34 | 26 | 59 | 119 |
-| Girato alla Presidenza del Consiglio | 2 | 6 | 58 | 66 |
+| Leggibile | 26 | 50 | 84 | 160 |
+| Capitolo condiviso | 14 | 20 | 92 | 126 |
+| Da ripartire o tolto | 34 | 27 | 59 | 120 |
+| Girato alla Presidenza del Consiglio | 2 | 6 | 57 | 65 |
 | Diviso fra molti capitoli | 0 | 0 | 2 | 2 |
 | Capitolo indicato, conto non ricostruito | 0 | 0 | 24 | 24 |
 | Senza capitolo | 17 | 14 | 29 | 60 |
 | Totale | 93 | 117 | 347 | 557 |
 
 - **Leggibile:** il capitolo contiene solo i soldi del fondo, compresi i rifinanziamenti successivi. Se un altro fondo della tabella indica lo stesso capitolo, lo dice la nota
-- **Capitolo condiviso:** ci sono anche soldi di altre norme. Per i 90 fondi del 2019-2025 la tabella riporta il pagato minimo e massimo compatibile con i conti. Quando coincidono, il pagato del fondo è noto
+- **Capitolo condiviso:** ci sono anche soldi di altre norme. Per 89 fondi la tabella riporta il pagato minimo e massimo compatibile con i conti. Quando coincidono, il pagato del fondo è noto
 - **Da ripartire o tolto:** il capitolo serve a passare i soldi ad altri, oppure i soldi sono stati tolti in corso d'anno. Zero sul capitolo di partenza non vuol dire non speso, quindi conta la colonna `esito`
 - **Girato alla Presidenza del Consiglio:** nel conto del ministero "pagato" vuol dire trasferito. Per 43 di questi fondi la tabella riporta anche quanto ha impegnato e pagato la Presidenza
 - **Capitolo indicato, conto non ricostruito:** una fonte o il nome indicano un capitolo, ma la quota del fondo non è stata separata dal resto
 
-## I 119 fondi da ripartire o tolti
+## I 120 fondi da ripartire o tolti
 
 | Esito | 2008-2014 | 2015-2018 | 2019-2025 | Totale |
 | --- | ---: | ---: | ---: | ---: |
-| Spostato su altri capitoli | 13 | 0 | 30 | 43 |
+| Spostato su altri capitoli | 13 | 1 | 30 | 44 |
 | Usato per lo scopo del fondo | 0 | 20 | 0 | 20 |
 | Tagliato o usato per altro | 1 | 6 | 12 | 19 |
 | Tagliato nel 2008 | 14 | 0 | 0 | 14 |
@@ -40,20 +40,20 @@ Un fondo si segue bene solo quando ha un capitolo di bilancio tutto suo. Per que
 | Spostato, arrivo non trovato | 0 | 0 | 2 | 2 |
 | Non trovato | 0 | 0 | 2 | 2 |
 
-L'esito riassume il caso prevalente. Per 103 fondi una nota spiega il resto, per gli altri 16 c'è solo l'esito. "In gran parte non usato" vuol dire che lo stanziamento è andato per lo più in economia.
+L'esito riassume il caso prevalente. Per 104 fondi una nota spiega il resto, per gli altri 16 c'è solo l'esito. "In gran parte non usato" vuol dire che lo stanziamento è andato per lo più in economia.
 
-## I 163 fondi leggibili
+## I 160 fondi leggibili
 
 | Quota pagata dello stanziato | 2008-2014 | 2015-2018 | 2019-2025 | Totale |
 | --- | ---: | ---: | ---: | ---: |
 | 90% o più | 14 | 20 | 30 | 64 |
 | Dal 50 al 90% | 4 | 12 | 18 | 34 |
-| Dal 2 al 50% | 3 | 8 | 18 | 29 |
-| Meno del 2% | 5 | 12 | 19 | 36 |
-| Stanziati (milioni) | 5.979 | 6.638 | 11.154 | |
-| Pagati (milioni) | 2.750 | 5.385 | 8.194 | |
+| Dal 2 al 50% | 3 | 7 | 17 | 27 |
+| Meno del 2% | 5 | 11 | 19 | 35 |
+| Stanziati (milioni) | 5.979 | 6.582 | 10.732 | |
+| Pagati (milioni) | 2.750 | 5.379 | 7.989 | |
 
-Le tre colonne non si possono confrontare tra loro e le percentuali non valgono per tutti i fondi. I 163 non sono un campione: sono quelli che si leggono. I fondi più recenti, inoltre, hanno avuto meno tempo per pagare.
+Le tre colonne non si possono confrontare tra loro e le percentuali non valgono per tutti i fondi. I 160 non sono un campione: sono quelli che si leggono. I fondi più recenti, inoltre, hanno avuto meno tempo per pagare.
 
 Sei esempi scelti per mostrare casi diversi, con le cifre lette sul capitolo del fondo. Non rappresentano tutti i fondi:
 
@@ -128,6 +128,10 @@ python3 research/fondi-manovre-2008-2025/scripts/verifica.py --pdf       # rileg
 
 - Pagato vuol dire uscito dal bilancio dello Stato, non arrivato al destinatario finale
 - 418 legami su 497 sono dedotti. Sono letture fatte da un'AI e controllate da un'altra lettura o sui conti, non una fonte ufficiale
+- In un capitolo possono entrare residui di un altro. Lo script confronta i residui di fine anno con quelli di inizio dell'anno dopo e rifiuta un fondo leggibile se non coincidono. Fanno eccezione 2 fondi del 2008 (articolo 2, commi 322 e 508) da cui i residui sono usciti, e la nota lo dice
+- Il pagato delle misure 2025 è quello sugli stanziamenti dell'anno. Restano fuori 12,2 milioni pagati nel 2025 su residui degli anni prima, nei capitoli 1313, 7729 e 1527
+- `decreti_2025.csv` guarda solo il 2025, `fondi.csv` tutta la vita del capitolo. Per questo i commi 105, 367, 736 e 758 hanno un capitolo proprio nella prima tabella e condiviso nella seconda
+- Le 63 misure sono quelle individuate nei dossier della Camera, senza una riconciliazione atto per atto. Il fondo per il riversamento del credito di ricerca (comma 460) è in `fondi.csv` e non tra le 63
 - Tra le 32 misure del 2025 con un capitolo proprio, 9 sono passate alla Presidenza del Consiglio. Per il ministero sono 37,7 milioni pagati, ma non vuol dire che siano arrivati ai destinatari
 - I conti della Presidenza del Consiglio letti qui vanno dal 2019 al 2025, e nessun fondo leggibile di quegli anni risulta tra le sue entrate. Per gli anni prima il controllo si basa su nome e codice del capitolo, quindi qualche trasferimento può essere rimasto tra i pagati
 - Alcune economie sono somme da iscrivere negli anni dopo. Se tornano sul capitolo, lo stanziato le conta due volte. Il caso più grande è il fondo italiano per il clima (2022, comma 488), con 840 milioni del 2022

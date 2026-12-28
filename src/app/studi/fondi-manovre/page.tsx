@@ -41,7 +41,7 @@ const date = (iso: string) => iso.split("-").reverse().join("/");
 const GRUPPI: readonly Readonly<{ id: string; nome: string; testo: string; letture: readonly Lettura[] }>[] = [
   { id: "leggibile", nome: "Si seguono fino al pagamento", testo: "Hanno un capitolo di bilancio solo loro", letture: ["leggibile"] },
   { id: "condiviso", nome: "Capitolo condiviso", testo: "Nello stesso capitolo ci sono soldi di altre norme", letture: ["capitolo condiviso"] },
-  { id: "ripartire", nome: "Da ripartire o tolti", testo: "I soldi sono passati ad altri capitoli o sono stati tolti in corso d'anno", letture: ["da ripartire o tolto"] },
+  { id: "ripartire", nome: "Da ripartire o tolti", testo: "Di solito i soldi passano ad altri capitoli o vengono tolti in corso d'anno", letture: ["da ripartire o tolto"] },
   { id: "presidenza", nome: "Girati alla Presidenza del Consiglio", testo: "Per il ministero sono pagati, ma sono solo trasferiti", letture: ["girato alla Presidenza del Consiglio"] },
   { id: "altri", nome: "Capitolo non trovato o conto non ricostruito", testo: "Mancano gli elementi per dire quanto è stato pagato", letture: ["senza capitolo", "capitolo indicato, conto non ricostruito", "diviso fra molti capitoli"] },
 ];
@@ -88,7 +88,7 @@ export default function FondiManovrePage() {
   const passi = [
     { nome: "Stanziati a inizio anno", valore: m25.tutti.iniziale },
     { nome: "Impegnati, cioè da pagare per un obbligo già preso", valore: m25.tutti.impegnato },
-    { nome: "Pagati entro l'anno", valore: m25.tutti.pagato },
+    { nome: "Pagati nel 2025 su questi stanziamenti", valore: m25.tutti.pagato },
   ];
   const perId = new Map(fondi.map((r) => [r.id, r]));
   const azzerati = tagli.fondi.filter((r) => r.azzerato);
@@ -113,7 +113,7 @@ export default function FondiManovrePage() {
       </header>
 
       <section id="lettura" className={base.section} aria-labelledby="lettura-title">
-        <h2 id="lettura-title">Per {int(fondi.length - leggibili.length)} fondi su {int(fondi.length)} il capitolo non basta a dire quanto è stato pagato</h2>
+        <h2 id="lettura-title">{int(fondi.length - leggibili.length)} fondi su {int(fondi.length)} non hanno un capitolo solo loro</h2>
         <div className={base.prose}>
           <p>Un fondo si segue bene solo quando ha un capitolo di bilancio tutto suo. Negli altri casi i soldi si mescolano, passano altrove o il capitolo non è stato trovato. Ogni quadratino è un fondo.</p>
           <ul>
@@ -180,14 +180,14 @@ export default function FondiManovrePage() {
         <h2 id="manovra-2025-title">Manovra 2025: {m25.tutti.fondi} misure seguite dal decreto al pagamento</h2>
         <div className={base.prose}>
           <p>
-            La legge di bilancio 2025 prevede {m25.decreti} decreti attuativi legati a somme del triennio. Sul 2025 valgono {inMln(m25.previsto)} milioni. Si seguono fino al pagamento {m25.tutti.fondi} misure, quelle con un capitolo solo loro. È un elenco diverso dai {int(fondi.length)} fondi: qui ci sono le misure per cui la legge prevede un decreto attuativo, cioè un atto del governo che ne fissa le regole.
+            Nella legge di bilancio 2025 abbiamo individuato {m25.decreti} misure con soldi nel triennio e un decreto attuativo previsto. Sul 2025 valgono {inMln(m25.previsto)} milioni. Si seguono fino al pagamento {m25.tutti.fondi} misure, quelle con un capitolo solo loro. È un elenco diverso dai {int(fondi.length)} fondi: un decreto attuativo è un atto del governo che fissa le regole di una misura.
           </p>
         </div>
         <ul className={styles.passi}>
           {passi.map((p) => <li key={p.nome}><span>{p.nome}</span><strong>{inMln(p.valore)} mln</strong><i aria-hidden="true"><b style={{ width: `${(100 * p.valore) / m25.tutti.iniziale}%` }} /></i></li>)}
         </ul>
         <p className={base.note}>
-          In corso d&apos;anno {inMln(m25.tutti.iniziale - m25.tutti.definitivo)} milioni sono stati tolti o spostati. A fine anno {inMln(m25.tutti.nonUsato)} milioni non erano stati impegnati. Quello che è impegnato e non pagato si può pagare negli anni dopo. Nei pagati ci sono {inMln(m25.presidenza.pagato)} milioni di {m25.presidenza.fondi} misure passati alla Presidenza del Consiglio: non vuol dire che siano già arrivati ai destinatari. Per {dedotti2025} misure su {m25.tutti.fondi} il legame con il capitolo è dedotto da nome e importo.
+          In corso d&apos;anno {inMln(m25.tutti.iniziale - m25.tutti.definitivo)} milioni sono stati tolti o spostati. A fine anno {inMln(m25.tutti.nonUsato)} milioni non erano stati impegnati. Quello che è impegnato e non pagato si può pagare negli anni dopo. I pagamenti del 2025 su somme degli anni prima, 12,2 milioni negli stessi capitoli, non sono contati. Nei pagati ci sono {inMln(m25.presidenza.pagato)} milioni di {m25.presidenza.fondi} misure passati alla Presidenza del Consiglio: non vuol dire che siano già arrivati ai destinatari. Per {dedotti2025} misure su {m25.tutti.fondi} il legame con il capitolo è dedotto da nome e importo.
         </p>
         <h3>Le {m25.tutti.fondi} misure e l&apos;elenco dei decreti della Camera</h3>
         <div className={base.prose}>
@@ -197,7 +197,7 @@ export default function FondiManovrePage() {
           <table className={`${base.table} ${base.confronto}`}>
             <thead><tr><th scope="col">Decreto al 1° febbraio 2026</th><th scope="col" className={base.num}>Stanziati (mln)</th><th scope="col" className={base.num}>Pagati (mln)</th><th scope="col" className={base.num}>Non impegnati a fine anno (mln)</th></tr></thead>
             <tbody>
-              {([["Ancora nell'elenco", m25.inElenco], ["Non più nell'elenco", m25.fuoriElenco]] as const).map(([nome, g]) => (
+              {([["Ancora nell'elenco", m25.inElenco], ["Assenti dall'elenco", m25.fuoriElenco]] as const).map(([nome, g]) => (
                 <tr key={nome}>
                   <th scope="row">{nome}<small>{g.fondi} misure, {g.fermi === 0 ? "nessuna" : g.fermi} con zero impegni</small></th>
                   <td className={base.num} data-label="Stanziati (mln)">{inMln(g.iniziale)}</td><td className={base.num} data-label="Pagati (mln)">{inMln(g.pagato)}</td><td className={base.num} data-label="Non impegnati (mln)">{inMln(g.nonUsato)}</td>
@@ -206,7 +206,7 @@ export default function FondiManovrePage() {
             </tbody>
           </table>
         </div>
-        <p className={base.note}>I due gruppi hanno avuto risultati diversi, ma questo non prova che la causa sia il decreto. «Non più nell&apos;elenco» di solito vuol dire adottato, ma può anche voler dire superato da un&apos;altra legge.</p>
+        <p className={base.note}>I due gruppi hanno avuto risultati diversi, ma questo non prova che la causa sia il decreto. Essere assenti dall&apos;elenco può voler dire che il decreto è stato adottato, che un&apos;altra legge l&apos;ha superato o che la misura non c&apos;è mai entrata: 6 delle {m25.fuoriElenco.fondi} non compaiono in nessuno dei 5 elenchi letti.</p>
         <h3>Le {m25.fermi.length} misure con zero impegni nel 2025</h3>
         <ul className={base.bars}>
           {m25.fermi.map((r) => <li key={r.comma} data-fermo={r.comma}><span className={base.barLabel}>{NOMI_2025[r.comma] ?? r.oggetto}</span><strong>{inMln(r.inizialeEuro)} mln</strong><small>Comma {r.comma}, non impegnati a fine anno {inMln(r.nonUsatoEuro)} milioni</small></li>)}

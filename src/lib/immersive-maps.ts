@@ -6,6 +6,7 @@ export type ImmersiveMapId = "mobilita" | "politica" | "comuni" | "ex-ilva" | "r
  * The full-screen maps, named once: the home tiles and every map's own bar
  * (title and list of maps) read these, so the names cannot drift apart.
  * `short` names the map on phones, where the full name would wrap.
+ * The pictures for the home stand on a white ground and hold no text.
  */
 export const IMMERSIVE_MAPS: ReadonlyArray<{
   id: ImmersiveMapId;
@@ -65,6 +66,6 @@ export const IMMERSIVE_MAPS: ReadonlyArray<{
     href: "/mappe/ritardi-treni",
     title: "Mappa dei ritardi",
     short: "Ritardi treni",
-    text: "Puntualità, ritardi e cancellazioni sui treni italiani, stazione per stazione.",
+    text: "Quanti treni arrivano in ritardo e quante fermate saltano, stazione per stazione dal 2020.",
   },
 ];

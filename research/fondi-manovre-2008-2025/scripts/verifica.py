@@ -95,6 +95,8 @@ def verifica_dati(fondi: list[dict[str, str]], anni: list[dict[str, str]], file:
             f"{dove}: pagato, da pagare ed economie non danno il definitivo",
         )
         somme[riga["id"]].update(valori)
+        girato = "PRESIDENZA DEL CONSIGLIO" in riga["nome"]
+        controlla(not girato or per_id[riga["id"]]["lettura"] != "leggibile", f"{dove}: girato alla Presidenza, non pagato")
     for fondo in fondi:
         dove, lettura = fondo["id"], fondo["lettura"]
         controlla(lettura in LETTURE, f"{dove}: lettura sconosciuta")

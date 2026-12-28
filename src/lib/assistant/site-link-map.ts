@@ -241,6 +241,7 @@ export const DATASET_SITE_LINKS: Readonly<Record<DatasetId, DatasetLinkResolver>
     { href: "/manovra/2027", title: "Manovra 2027: dove vanno i soldi", description: "Legge di bilancio 2027-2029: panoramica di spesa, entrate, bonus, contributi, previsioni e modifiche della Camera" },
     { href: "/studi/manovra-2027-2029", title: "La manovra 2027-2029, tema per tema", description: "Sanità, pensioni, scuola, difesa, investimenti, debito e territori dal 2027 al 2029, misura per misura" },
     { href: "/studi/leggi-di-bilancio", title: "Dieci leggi di bilancio: quanto ognuna riscrive le precedenti", description: "Le leggi di bilancio 2017-2026 comma per comma: richiami, modifiche, proroghe e rifinanziamenti delle manovre precedenti" },
+    { href: "/studi/fondi-manovre", title: "Che fine fanno i fondi nuovi delle leggi di bilancio", description: "557 fondi creati dalle manovre 2008-2025 cercati nei rendiconti dello Stato: stanziato, pagato, tagliato o spostato" },
     { href: "/manovra", title: "Manovra a confronto", description: "Confronto delle misure e delle missioni della Legge di Bilancio" },
   ],
   opencivitas_polizia_2021: OPENCIVITAS_RESOLVER,

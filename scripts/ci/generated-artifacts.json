@@ -4885,6 +4885,31 @@
       "trustModel": "Estratto deterministico del registro comunale ISTAT SITUAS già versionato (src/data/generated/istat-municipality-geography.json, ultima edizione): 478 Comuni con contributi, 20 Regioni e Italia, un solo anno di popolazione. Un Comune assente, in un'altra Regione o senza residenti ferma la generazione; il lettore runtime ricontrolla che le Regioni diano il totale nazionale."
     },
     {
+      "id": "fondi-manovre",
+      "owner": "Studio Fondi delle manovre 2008-2025: stanziato e pagato dei fondi nuovi delle leggi di bilancio",
+      "files": [
+        "src/data/generated/fondi-manovre.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/fondi_manovre.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_fondi_manovre.py"
+      ],
+      "nodeTests": [
+        "tests/fondi-manovre.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/fondi_manovre.py --write",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": null,
+      "trustModel": "Estratto deterministico delle tabelle versionate in research/fondi-manovre-2008-2025, dove i 217 PDF dei rendiconti sono bloccati per byte e SHA-256 e ogni cifra si può rileggere. Il pagato è ammesso solo per i fondi con un capitolo proprio. 418 legami tra comma e capitolo su 497 sono dedotti e ogni riga lo dichiara; il lettore runtime ricontrolla categorie, importi e identità contabili."
+    },
+    {
       "id": "leggi-di-bilancio",
       "owner": "Studio Leggi di bilancio 2017-2026: richiami alle manovre precedenti, comma per comma",
       "files": [

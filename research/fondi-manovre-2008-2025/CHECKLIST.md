@@ -2,7 +2,7 @@
 
 - Base: `5941e729cc60a083da32bc4816b09165fb218493`
 - Issue collegata: https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/1070. Riguarda solo la parte sui fondi stanziati che restano inutilizzati, quindi non la chiude
-- Obiettivo: pubblicare dati, fonti, script e limiti della ricerca, senza una pagina e senza numeri nel sito
+- Obiettivo: pubblicare la pagina `/studi/fondi-manovre` insieme a dati, fonti, script e limiti della ricerca
 - PR concorrenti controllate il 28 dicembre 2026: 1135, 1133, 1130, 1027, 1017. Nessuna riguarda questo tema
 - Lavoro vicino già unito: la #1137 (`/studi/leggi-di-bilancio`) conta i richiami tra le manovre 2017-2026. Questa ricerca segue gli importi dei fondi nuovi e non ne modifica i dati
 
@@ -13,11 +13,13 @@
 - Una cella vuota resta distinta da zero
 - Ogni legame dice se è diretto o dedotto, e con quale prova
 - Il controllo si ferma se cambiano fonti, somme, provenienza o tabelle del README
+- La pagina legge solo lo snapshot versionato, che il lettore rifiuta se un pagato è attribuito a un fondo senza capitolo proprio
+- La pagina si usa a 320, 390, 768 e 1280 px, da tastiera, in chiaro e in scuro
 
 ## Rischi
 
-- Leggere il pagato basso come spreco o ritardo: il README dice che cosa la cifra non dimostra
-- Scambiare i 173 fondi leggibili per un campione: il README non dà medie generali
+- Leggere il pagato basso come spreco o ritardo: README e pagina dicono che cosa la cifra non dimostra
+- Scambiare i 167 fondi leggibili per un campione: README e pagina non danno medie generali
 - Legami dedotti sbagliati: sono la maggior parte e sono segnati uno per uno
 - Uso commerciale dei dati della Ragioneria: la nota di copyright chiede un permesso scritto, da valutare insieme a `COMMERCIAL.md`
 
@@ -27,20 +29,21 @@ Eseguiti in locale il 28 dicembre 2026 con Node 22.23.2 e Python 3.12.13.
 
 - PASS: `python3 research/fondi-manovre-2008-2025/scripts/verifica.py`, anche con `--pdf` (18.513 cifre uguali) e con `--scarica` (217 PDF con lo stesso SHA-256)
 - PASS: secondo lettore dei PDF, scritto a parte e non incluso qui, su tutte le 2.057 righe
-- PASS: `tests/etl/test_fondi_manovre.py` (6 test)
+- PASS: `tests/etl/test_fondi_manovre.py` (9 test) e `tests/fondi-manovre.test.mjs` (6 test)
 - PASS: `npm run ci:static`, `npm run ci:action-pins`, `npm test`, `npm run test:snapshots` con `DVNS_OFFLINE_GUARD=1`
-- PASS: `npm run build` e `npm run test:production`, prima delle ultime correzioni ai file di questa cartella e al suo test. Nessun file dell'applicazione è cambiato dopo
+- PASS: `npm run build` e `npm run test:production`
+- PASS: `scripts/browser/fondi-manovre.mjs` a 320, 390, 768 e 1280 px: overflow, console, numeri uguali allo snapshot, ricerca, filtri, tastiera, tema chiaro e scuro
 - PASS: `git diff --check`
 
-Una verifica indipendente ha trovato errori corretti prima della proposta: la colonna `residui_finali` letta dalla colonna sbagliata del PDF, un capitolo condiviso segnato come leggibile, i 113 milioni del trasporto locale dati per persi e invece rimessi nello stesso anno.
+Una verifica indipendente ha trovato errori corretti prima della proposta: la colonna `residui_finali` letta dalla colonna sbagliata del PDF, un capitolo condiviso segnato come leggibile, i 113 milioni del trasporto locale dati per persi e invece rimessi nello stesso anno. Preparando la pagina sono emersi altri 6 fondi del 2015-2018 segnati come leggibili e pagati, mentre i soldi erano solo trasferiti alla Presidenza del Consiglio: ora `verifica.py` rifiuta questo caso.
 
 ## Non eseguiti
 
 - `npm run test:etl` completo: NOT RUN, eseguiti solo i test mirati della ricerca
-- Browser, accessibilità, API e MCP: NOT RUN, nessuna superficie modificata
+- Prova con uno screen reader: NOT RUN
 - Confronto con Normattiva di tutti i commi 2008-2014: NOT RUN. Un campione di 210 commi è stato riletto alla cieca
 - Adozione dei decreti attuativi delle manovre 2008-2018: NOT RUN, manca una banca dati ufficiale per quegli anni
 
 ## Non autorizzati
 
-- Merge, deploy, dataset o pagine pubbliche ricavati da questi dati
+- Merge, deploy e caricamento dei dati su Supabase

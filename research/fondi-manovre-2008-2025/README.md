@@ -1,19 +1,19 @@
 # Che fine fanno i fondi nuovi delle leggi di bilancio, 2008-2025
 
-Questa cartella segue 557 fondi creati dalle leggi di bilancio dal 2008 al 2025 e controlla nei rendiconti dello Stato quanto è stato stanziato e quanto è stato pagato, anno per anno, fino al 2025. È una ricerca con dati e script: non aggiunge pagine al sito, dataset MCP o snapshot.
+Questa cartella segue 557 fondi creati dalle leggi di bilancio dal 2008 al 2025 e controlla nei rendiconti dello Stato quanto è stato stanziato e quanto è stato pagato, anno per anno, fino al 2025. Da queste tabelle nasce la pagina `/studi/fondi-manovre`: `scripts/etl/fondi_manovre.py` le trasforma, senza rete, in `src/data/generated/fondi-manovre.json`.
 
 Riguarda la parte della issue #1070 sui fondi stanziati che restano inutilizzati. Non riguarda le stime delle relazioni tecniche né i risparmi previsti.
 
 ## Che cosa si riesce a leggere
 
-Un fondo si segue bene solo quando ha un capitolo di bilancio tutto suo. Per questo i fondi che si leggono sono 173 su 557.
+Un fondo si segue bene solo quando ha un capitolo di bilancio tutto suo. Per questo i fondi che si leggono sono 167 su 557.
 
 | Come si legge il fondo | 2008-2014 | 2015-2018 | 2019-2025 | Totale |
 | --- | ---: | ---: | ---: | ---: |
-| Leggibile | 29 | 58 | 86 | 173 |
+| Leggibile | 29 | 52 | 86 | 167 |
 | Capitolo condiviso | 14 | 19 | 91 | 124 |
 | Da ripartire o tolto | 33 | 26 | 59 | 118 |
-| Girato alla Presidenza del Consiglio | 0 | 0 | 56 | 56 |
+| Girato alla Presidenza del Consiglio | 0 | 6 | 56 | 62 |
 | Diviso fra molti capitoli | 0 | 0 | 2 | 2 |
 | Capitolo indicato, conto non ricostruito | 0 | 0 | 24 | 24 |
 | Senza capitolo | 17 | 14 | 29 | 60 |
@@ -42,18 +42,18 @@ Un fondo si segue bene solo quando ha un capitolo di bilancio tutto suo. Per que
 
 L'esito riassume il caso prevalente e la nota di ogni fondo spiega il resto. "In gran parte non usato" vuol dire che lo stanziamento è andato per lo più in economia.
 
-## I 173 fondi leggibili
+## I 167 fondi leggibili
 
 | Quota pagata dello stanziato | 2008-2014 | 2015-2018 | 2019-2025 | Totale |
 | --- | ---: | ---: | ---: | ---: |
-| 90% o più | 17 | 26 | 31 | 74 |
+| 90% o più | 17 | 20 | 31 | 68 |
 | Dal 50 al 90% | 3 | 12 | 18 | 33 |
 | Dal 2 al 50% | 3 | 8 | 18 | 29 |
 | Meno del 2% | 6 | 12 | 19 | 37 |
-| Stanziati (milioni) | 6.438 | 8.019 | 11.154 | |
-| Pagati (milioni) | 2.890 | 6.766 | 8.195 | |
+| Stanziati (milioni) | 6.438 | 6.638 | 11.154 | |
+| Pagati (milioni) | 2.890 | 5.385 | 8.195 | |
 
-Le tre colonne non si possono confrontare tra loro e le percentuali non valgono per tutti i fondi. I 173 non sono un campione: sono quelli che si leggono. I fondi più recenti, inoltre, hanno avuto meno tempo per pagare.
+Le tre colonne non si possono confrontare tra loro e le percentuali non valgono per tutti i fondi. I 167 non sono un campione: sono quelli che si leggono. I fondi più recenti, inoltre, hanno avuto meno tempo per pagare.
 
 Alcuni esempi, con le cifre lette sul capitolo del fondo:
 
@@ -87,6 +87,7 @@ Nei conti il taglio passa da un solo decreto di variazione (DMT 94704), che togl
 | `data/fondi.csv` | 557 fondi, uno per riga: norma, capitolo, prova del legame, come si legge, importi, esito, limiti |
 | `data/fondi_anni.csv` | i conti dei capitoli anno per anno, in centesimi di euro, con file e pagina del PDF |
 | `data/tagli_2008.csv` | i 93 capitoli del decreto di variazione 94704 del 2008, in centesimi di euro |
+| `data/decreti_2025.csv` | le 63 misure della manovra 2025 che aspettavano un decreto attuativo: conti del capitolo nel 2025, in euro, e presenza negli elenchi della Camera |
 | `sources/manifest.json` | indirizzo, byte e SHA-256 dei 217 PDF dei rendiconti e dei 28 file della Presidenza, più i documenti citati come prova del legame |
 | `scripts/leggi_conti.py` | lettore dei PDF |
 | `scripts/verifica.py` | controlli |

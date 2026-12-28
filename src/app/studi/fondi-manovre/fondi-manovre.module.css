@@ -1,0 +1,79 @@
+/* New funds of the budget laws. Page frame, tables, bars and notes come from the manovra study. */
+.titolo { max-width: 24ch !important; }
+.rif { margin: .2rem 0 0 !important; font-size: var(--text-xs); color: var(--color-neutral-600); }
+
+/* ── One square, one fund ── */
+.quadri { display: grid; grid-template-columns: repeat(auto-fill, minmax(17px, 1fr)); gap: 3px; margin: 1.6rem 0 1.4rem; }
+.quadri i { aspect-ratio: 1; }
+.quadri i, .legenda i { background: var(--chart-context); }
+.quadri [data-gruppo="leggibile"], .legenda [data-gruppo="leggibile"] { background: var(--series-1); }
+.quadri [data-gruppo="condiviso"], .legenda [data-gruppo="condiviso"] { background: var(--series-2); }
+.quadri [data-gruppo="ripartire"], .legenda [data-gruppo="ripartire"] { background: var(--series-3); }
+.quadri [data-gruppo="presidenza"], .legenda [data-gruppo="presidenza"] { background: var(--series-4); }
+.legenda { list-style: none; padding: 0; margin: 0 0 1.2rem; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem 1.6rem; overflow-wrap: normal; }
+.legenda li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: .6rem; line-height: 1.35; }
+.legenda i { width: 14px; height: 14px; margin-top: .35rem; }
+.legenda strong { display: block; font-size: var(--text-2xl); font-variant-numeric: tabular-nums; letter-spacing: -.025em; line-height: 1.1; }
+.legenda span { display: block; font-weight: 500; font-size: var(--text-sm); }
+.legenda small { display: block; margin-top: .2rem; font-size: var(--text-xs); color: var(--color-neutral-600); }
+
+/* ── Share paid, three groups of laws ── */
+.scala { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; padding: 0; margin: 1.3rem 0 .9rem; font-size: var(--text-sm); }
+.scala li { display: flex; align-items: center; gap: .5rem; }
+.scala i { width: 1.2rem; height: .8rem; }
+.scala [data-passo], .periodi [data-passo] { background: var(--chart-map-5); color: var(--color-on-strong); }
+.scala [data-passo="1"], .periodi [data-passo="1"] { background: var(--chart-map-3); color: var(--color-text); }
+.scala [data-passo="2"], .periodi [data-passo="2"] { background: var(--chart-map-2); color: var(--color-text); }
+.scala [data-passo="3"], .periodi [data-passo="3"] { background: var(--chart-map-1); color: var(--color-text); }
+.periodi { list-style: none; padding: 0; margin: 0 0 1.2rem; display: grid; gap: 1.1rem; }
+.periodi li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: .3rem 1.2rem; align-items: center; }
+.periodi p { margin: 0; line-height: 1.35; }
+.periodi p strong { display: block; font-weight: 600; }
+.periodi p span { font-size: var(--text-sm); color: var(--color-neutral-600); }
+.periodi li > div { display: flex; gap: 2px; height: 44px; }
+.periodi b { flex-basis: 0; min-width: 1.6rem; display: grid; place-items: center; font-size: var(--text-md); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ── Six funds on one scale ── */
+.esempi { list-style: none; padding: 0; margin: 1.4rem 0 1.2rem; display: grid; gap: 1.5rem; }
+.esempi li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 1.4rem; align-items: baseline; }
+.esempi h3 { margin: 0; font-size: var(--text-lg); line-height: 1.3; }
+.cifre { margin: 0 !important; font-size: var(--text-md); font-variant-numeric: tabular-nums; }
+.cifre strong { font-size: var(--text-xl); }
+.esempi li > i { grid-column: 1 / -1; display: block; height: 18px; background: var(--chart-map-2); }
+.esempi li > i > b { display: block; height: 100%; background: var(--chart-data-primary); }
+.esempi .rif { grid-column: 1 / -1; }
+
+/* ── 2025, from the decree to the payment ── */
+.passi { list-style: none; padding: 0; margin: 1.4rem 0 1rem; display: grid; gap: .9rem; }
+.passi li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 1rem; line-height: 1.35; }
+.passi strong { font-size: var(--text-xl); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.passi i { grid-column: 1 / -1; display: block; height: 18px; background: var(--chart-data-track); }
+.passi b { display: block; height: 100%; background: var(--chart-data-primary); }
+.dueColonne { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 3rem; }
+
+/* ── Every fund ── */
+.elenco { list-style: none; padding: 0; margin: .4rem 0 1.2rem; }
+.elenco > li { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: .3rem 2.4rem; padding: 1rem 0 .5rem; border-top: 1px solid var(--color-neutral-300); }
+.elenco h3 { margin: 0; font-size: var(--text-md); line-height: 1.4; }
+.elenco p { line-height: 1.45; }
+.importi { margin: 0 !important; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.importi i { display: block; height: 8px; margin: .4rem 0; background: var(--chart-map-2); }
+.importi b { display: block; height: 100%; background: var(--chart-data-primary); }
+.elenco details { grid-column: 1 / -1; font-size: var(--text-sm); }
+.elenco summary { display: flex; align-items: center; min-height: 44px; }
+.elenco details p { max-width: 78ch; margin: 0 0 .7rem; }
+
+@media (max-width: 960px) {
+  .legenda { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dueColonne { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+  .quadri { grid-template-columns: repeat(auto-fill, minmax(11px, 1fr)); gap: 2px; }
+  .legenda { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+  .legenda strong { display: inline; font-size: var(--text-lg); }
+  .legenda span { display: inline; }
+  .periodi li { grid-template-columns: minmax(0, 1fr); }
+  .periodi p strong { display: inline; }
+  .esempi li { grid-template-columns: minmax(0, 1fr); }
+  .elenco > li { grid-template-columns: minmax(0, 1fr); }
+}

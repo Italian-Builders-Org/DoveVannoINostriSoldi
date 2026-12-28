@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "research/fondi-manovre-2008-2025/scripts"))
 
+import fondi_manovre as etl  # noqa: E402
 import leggi_conti  # noqa: E402
 import verifica  # noqa: E402
 
@@ -78,6 +79,9 @@ class DatiTest(unittest.TestCase):
             "legame diretto senza pagina": lambda fondi, anni: next(f for f in fondi if f["legame"] == "diretto").__setitem__(
                 "prova_legame", "Fonte ufficiale con comma e capitolo:"
             ),
+            "trasferito dato per pagato": lambda fondi, anni: next(a for a in anni if a["id"] == fondi[leggibile]["id"]).__setitem__(
+                "nome", "SOMMA DA TRASFERIRE ALLA PRESIDENZA DEL CONSIGLIO DEI MINISTRI"
+            ),
             "legame senza prova": lambda fondi, anni: fondi[0].__setitem__("prova_legame", ""),
         }
         for nome, rovina in casi.items():
@@ -91,6 +95,34 @@ class DatiTest(unittest.TestCase):
         tagli[0]["variazione"] = str(int(tagli[0]["variazione"]) - 1)
         with self.assertRaises(verifica.ErroreRicerca):
             verifica.verifica_tagli(tagli, self.fondi)
+
+
+class SnapshotTest(unittest.TestCase):
+    def setUp(self):
+        self.tables = [etl.table(name) for name in ("fondi.csv", "tagli_2008.csv", "decreti_2025.csv")]
+
+    def test_the_committed_snapshot_is_the_research(self):
+        self.assertEqual(etl.OUTPUT.read_text(encoding="utf-8"), etl.rebuild())
+
+    def test_an_empty_cell_is_null_and_a_printed_zero_stays_zero(self):
+        self.assertIsNone(etl.millions(""))
+        self.assertEqual(etl.millions("0.000"), 0)
+        self.assertIsNone(etl.euro(""))
+
+    def test_refuses_amounts_in_the_wrong_place(self):
+        funds, cuts, decrees = self.tables
+        cases = {
+            "payment on a shared chapter": lambda: next(f for f in funds if f["lettura"] == "capitolo condiviso").__setitem__("pagato_mln", "1.000"),
+            "fund repeated": lambda: funds.append(dict(funds[0])),
+            "2025 payment without a chapter": lambda: next(d for d in decrees if d["legame"] == "non trovato").__setitem__("pagato", "1.00"),
+            "2008 cut repeated": lambda: cuts.append(dict(cuts[0])),
+        }
+        for name, damage in cases.items():
+            self.setUp()
+            funds, cuts, decrees = self.tables
+            damage()
+            with self.subTest(name), self.assertRaises(etl.FundsError):
+                etl.build(funds, cuts, decrees)
 
 
 if __name__ == "__main__":

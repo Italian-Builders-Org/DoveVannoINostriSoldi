@@ -1,0 +1,1882 @@
+{
+ "titolare_rendiconti": "Ragioneria generale dello Stato",
+ "licenza": "non dichiarata sui file; nota di copyright: https://www.rgs.mef.gov.it/VERSIONE-I/copyright/index.html",
+ "altre": [
+  {
+   "cosa": "Testo delle leggi, comma per comma",
+   "titolare": "Normattiva, Istituto Poligrafico e Zecca dello Stato",
+   "url": "https://www.normattiva.it",
+   "nota": "indirizzo di ogni legge in data/fondi.csv, colonna url_norma"
+  },
+  {
+   "cosa": "Stato dei decreti attuativi delle manovre 2019-2025",
+   "titolare": "Dipartimento per il programma di Governo",
+   "url": "https://www.programmagoverno.gov.it/it/ricerca-provvedimenti/",
+   "nota": "esportazione del 26 dicembre 2026"
+  },
+  {
+   "cosa": "Elenco dei tagli del DL 93/2008, pagine 87-96",
+   "titolare": "Senato della Repubblica, Servizio Studi, dossier 25 (A.S. 866)",
+   "url": "https://www.parlamento.it/service/PDF/PDFServer/BGT/00736672.pdf",
+   "sha256": "80a6aa53e191708f9e0604a1fb08144ade7dc52fe4295ce9aa76da51a62e4137"
+  },
+  {
+   "cosa": "Legge che alimenta il capitolo",
+   "titolare": "Ragioneria generale dello Stato, allegati tecnici per ministero, nomenclatore degli atti",
+   "url": "https://www.rgs.mef.gov.it/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/",
+   "nota": "edizioni 2024 e 2027"
+  }
+ ],
+ "documenti_citati_nel_legame": [
+  {
+   "sigla": "DLB_2020",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2020-2022/DLB/DLB_2020_DLB-03-Deliberativo_Stati_di_Previsione.pdf",
+   "byte": 9485224,
+   "sha256": "0a870be9b230a2aa846fce7e071dfbf5083e448379e0cf3b57a6ac00a5f9d84a"
+  },
+  {
+   "sigla": "DLB_2021",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2021-2023/DLB/DLB_2021_DLB-03-Deliberativo_Stati_di_Previsione.pdf",
+   "byte": 9339677,
+   "sha256": "7f4cbb3906a1fb5f138417401aafaffc7b8c48affded6aeefd32705ead21f87e"
+  },
+  {
+   "sigla": "DLB_2022",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2022-2024/DLB/DLB_2022_DLB-03-Deliberativo_Stati_di_Previsione.pdf",
+   "byte": 9942903,
+   "sha256": "077bb9a9b5fcd542ea4bcd70091650a9dcf6b1dfcee970b4e3ffe1f47de0fe5d"
+  },
+  {
+   "sigla": "DLB_2023",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2023-2025/DLB/DLB_2023_DLB-03-Deliberativo_Stati_di_Previsione.pdf",
+   "byte": 9798668,
+   "sha256": "43e32843da687d69e1da17f79ab84489bb5cccba3e5e3fc4c14aa2b2ae08693f"
+  },
+  {
+   "sigla": "DLB_2024",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2024-2026/DLB/DLB_2024_DLB-03-Deliberativo_Stati_di_Previsione.pdf",
+   "byte": 10006667,
+   "sha256": "7eed33e89691dbbb5e356ca8a876f90914d5d154e297869d4bc39966660a6b61"
+  },
+  {
+   "sigla": "DLB_2025",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2025-2027/DLB/DLB_2025_DLB-03-Deliberativo_Stati_di_Previsione.pdf",
+   "byte": 9747201,
+   "sha256": "96f3b9e4cd607179a6cc29b21af463351955411ceaaf98ce059e8a25db54f4c1"
+  },
+  {
+   "sigla": "DLB_2026",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2026-2028/DLB/DLB-03-DELIBERATIVO-STATI-DI-PREVISIONE.pdf",
+   "byte": 8114196,
+   "sha256": "ba02edb23f91a32f767f7aac3e8d2b0388b8d697bffc8a65c194e640d1eeb6f9"
+  },
+  {
+   "sigla": "DLB_2027",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2027-2029/DLB/DLB-03-DELIBERATIVO-STATI-DI-PREVISIONE.pdf",
+   "byte": 7594600,
+   "sha256": "5b388b3b0c339a1655b0d79d0674abb1e2e104a7d13e63de026593fcb7f12413"
+  },
+  {
+   "sigla": "ID0002fvol3",
+   "url": "https://documenti.camera.it/leg19/dossier/Pdf/ID0002fvol3.pdf",
+   "byte": 4670332,
+   "sha256": "b86d013d831cb9425af880acd266ac5d29f0306236c6097b56578ea4dd25de5d"
+  },
+  {
+   "sigla": "ID0002vol2",
+   "url": "https://documenti.camera.it/leg19/dossier/Pdf/ID0002vol2.pdf",
+   "byte": 3353411,
+   "sha256": "c5b3d02caff9fb394af5ad10170ed6aa3cef4c70bdde6fee8fa90111399fa397"
+  },
+  {
+   "sigla": "ID0002vol3",
+   "url": "https://documenti.camera.it/leg19/dossier/Pdf/ID0002vol3.pdf",
+   "byte": 2595059,
+   "sha256": "7d167fe17feac82e8f30823d6be6c2acfce45aa2268acb59df3cd737f63733cd"
+  },
+  {
+   "sigla": "ID0008dvol2",
+   "url": "https://documenti.camera.it/leg19/dossier/Pdf/ID0008dvol2.pdf",
+   "byte": 6340313,
+   "sha256": "145eebd3836bc2e0b0ff4180f2768b5199a75bcca7b50af9f1b083a28a5b4ffd"
+  },
+  {
+   "sigla": "ID0008vol3",
+   "url": "https://documenti.camera.it/leg19/dossier/Pdf/ID0008vol3.pdf",
+   "byte": 3731580,
+   "sha256": "3933cd2f642a383b0334d4665f6a7e1cee73aad9de7b2ea5b94955cc2950e9cd"
+  },
+  {
+   "sigla": "ID0011fvol4",
+   "url": "https://documenti.camera.it/leg19/dossier/Pdf/ID0011fvol4.pdf",
+   "byte": 4029138,
+   "sha256": "11e734d5b01ac1c061fb846f58cbb7ea1cefe53efbdc2858c3d09fcb740bac30"
+  },
+  {
+   "sigla": "ID0011vol3",
+   "url": "https://documenti.camera.it/leg19/dossier/Pdf/ID0011vol3.pdf",
+   "byte": 3932510,
+   "sha256": "ff09b597be45fcd7b5f590c31c42c8b6bac8aaa9a74f6baa6ee1d8b02f3206fc"
+  },
+  {
+   "sigla": "ID0016dvol4",
+   "url": "https://documenti.camera.it/leg18/dossier/Pdf/ID0016dvol4.pdf",
+   "byte": 3072053,
+   "sha256": "f33ba748b7a252b74cf93c5c19224dbf4904cfef24b321c2fe15740471ff47f7"
+  },
+  {
+   "sigla": "ID0016vol3",
+   "url": "https://documenti.camera.it/leg18/dossier/Pdf/ID0016vol3.pdf",
+   "byte": 2124788,
+   "sha256": "3acc569ddcdf3b2a05ba4e21bf89383cbe9fdc06c14a5164ae92c3b444159253"
+  }
+ ],
+ "osservato": "2026-12-28",
+ "rendiconti": [
+  {
+   "file": "2008_020.pdf",
+   "anno": 2008,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2008/Conto-del-/02_economia-e-finanze---Conto-consuntivo-per-capitoli-articoli-.pdf",
+   "byte": 683307,
+   "sha256": "c0a54362a39070893172d7e74e388ca49d1712b8a825365618369fe14407b820"
+  },
+  {
+   "file": "2008_030.pdf",
+   "anno": 2008,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2008/Conto-del-/03_sviluppo-economico---Conto-consuntivo-per-capitoli-articoli-.pdf",
+   "byte": 444633,
+   "sha256": "1c53daf13b6753c97a322dd0f1e81e239f577232c57f1b6a3e43e6e3141cf66c"
+  },
+  {
+   "file": "2008_040.pdf",
+   "anno": 2008,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2008/Conto-del-/04_lavoro-e-politiche-sociali---Conto-consuntivo-per-capitoli-articoli-.pdf",
+   "byte": 464241,
+   "sha256": "c4bf3a10dfe5fe3402cefa71a3fe412d373ec879dcf111c4552614f1d57d458e"
+  },
+  {
+   "file": "2008_070.pdf",
+   "anno": 2008,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2008/Conto-del-/07_Istruzione--universit--e-ricerca---Conto-consuntivo-per-capitoli-articoli-.pdf",
+   "byte": 903867,
+   "sha256": "ead1956b35a902cd4fcebf9422805e908007efa7180585d291da43fdc7c2aeb3"
+  },
+  {
+   "file": "2008_080.pdf",
+   "anno": 2008,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2008/Conto-del-/08_interno---Conto-consuntivo-per-capitoli-articoli-.pdf",
+   "byte": 305192,
+   "sha256": "0583ea769f33ba0d9b704245b6da5eb8301f541d2a032d365d02d77ff2e03316"
+  },
+  {
+   "file": "2008_090.pdf",
+   "anno": 2008,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2008/Conto-del-/09_ambiente-e-tutela-del-territorio---Conto-consuntivo-per-capitoli-articoli-.pdf",
+   "byte": 204575,
+   "sha256": "aba542f48e6d6d0bcede95df7f30091d857f54740e3ba55e90232f54e70bf65a"
+  },
+  {
+   "file": "2008_100.pdf",
+   "anno": 2008,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2008/Conto-del-/10_infrastrutture---Conto-consuntivo-per-capitoli-articoli-.pdf",
+   "byte": 502396,
+   "sha256": "dcb833cf22b5775183e53e4d5c5a3eb9141b786cad7a74dbe94f16c6bc1bfddb"
+  },
+  {
+   "file": "2008_120.pdf",
+   "anno": 2008,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2008/Conto-del-/11_difesa---Conto-consuntivo-per-capitoli-articoli-.pdf",
+   "byte": 197225,
+   "sha256": "5c6bef5234304c186deac32e28614deff9e576729c8456754719fb3c1e6afa5d"
+  },
+  {
+   "file": "2008_130.pdf",
+   "anno": 2008,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2008/Conto-del-/12_politiche-agricole-e-forestali---Conto-consuntivo-per-capitoli-articoli-.pdf",
+   "byte": 231140,
+   "sha256": "1503775deca3b5e020ce50dbecb85a5c9f221d915186435f198eb1151989e4dc"
+  },
+  {
+   "file": "2008_140.pdf",
+   "anno": 2008,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2008/Conto-del-/13_beni-e-attivit--culturali---Conto-consuntivo-per-capitoli-articoli-.pdf",
+   "byte": 1711588,
+   "sha256": "d3a934fdc92577e4c989389bb0d3ce81f612ee2ff8542880ecec9a38000f0d86"
+  },
+  {
+   "file": "2009_020.pdf",
+   "anno": 2009,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2009/Conto-del-/economia-e-finanze---Conto-consuntivo-per-capitoli-2009.pdf",
+   "byte": 682228,
+   "sha256": "4340aacce8fb7ddfa059462173d041fe9ed506460e49ea9e8cbb387e80857e83"
+  },
+  {
+   "file": "2009_030.pdf",
+   "anno": 2009,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2009/Conto-del-/sviluppo-economico---Conto-consuntivo-per-capitoli-2009.pdf",
+   "byte": 307421,
+   "sha256": "5777bc901c483ca3f08b0d431873b6358f0f42ce69f336e169a91493d233ec0c"
+  },
+  {
+   "file": "2009_040.pdf",
+   "anno": 2009,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2009/Conto-del-/lavoro--salute-e-politiche-sociali---Conto-consuntivo-per-capitoli-2009.pdf",
+   "byte": 324936,
+   "sha256": "0018b719590fe4bee282dd1fe0a7dea85ec4ef5fb1c9dece932dc26356eee866"
+  },
+  {
+   "file": "2009_070.pdf",
+   "anno": 2009,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2009/Conto-del-/istruzione--universit--e-ricerca---Conto-consuntivo-per-capitoli-2009.pdf",
+   "byte": 789725,
+   "sha256": "1d2d44013d6643453fa57956505a4ffa9b56813a054860064ee68df669a57e19"
+  },
+  {
+   "file": "2009_090.pdf",
+   "anno": 2009,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2009/Conto-del-/ambiente-e-tutela-del-territorio-e-del-mare---Conto-consuntivo-per-capitoli-2009.pdf",
+   "byte": 182797,
+   "sha256": "14e7c2d3d3fdfd75fe67e525286f8de0cd65d1cfb3a919484d123014de85fb70"
+  },
+  {
+   "file": "2009_100.pdf",
+   "anno": 2009,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2009/Conto-del-/infrastrutture-e-trasporti---Conto-consuntivo-per-capitoli-2009.pdf",
+   "byte": 431296,
+   "sha256": "7c5e3866c6eff2dbc2d994f6b06016df3b49644de44ade21395953f39ec589b9"
+  },
+  {
+   "file": "2009_120.pdf",
+   "anno": 2009,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2009/Conto-del-/difesa---Conto-consuntivo-per-capitoli-2009.pdf",
+   "byte": 205668,
+   "sha256": "169deaf756d83d1dbd01c1ac9ad40013b5e480034ae0a9186d65dc6de818255f"
+  },
+  {
+   "file": "2009_130.pdf",
+   "anno": 2009,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2009/Conto-del-/politiche-agricole-alimentari-e-forestali---Conto-consuntivo-per-capitoli-2009.pdf",
+   "byte": 247593,
+   "sha256": "960ce1ac9baf8322159b0df79e3ccfc61f4287fa86d1fb04319f6b69e18fd6bb"
+  },
+  {
+   "file": "2009_140.pdf",
+   "anno": 2009,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2009/Conto-del-/beni-e-attivit--culturali---Conto-consuntivo-per-capitoli-2009.pdf",
+   "byte": 295499,
+   "sha256": "b2061166c319cd99f38a67e6463ae3dba26e775fc64f988b29490564045cfedd"
+  },
+  {
+   "file": "2010_020.pdf",
+   "anno": 2010,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2010/02_-_economia_e_finanze_-_Conto_consuntivo_per_capitoli_2010.pdf",
+   "byte": 623174,
+   "sha256": "47de19bdb9f8d18817e65ac4c28c9e43d8e8f3ce41fdcedce749d51ca65f177b"
+  },
+  {
+   "file": "2010_030.pdf",
+   "anno": 2010,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2010/03_-_sviluppo_economico_-_Conto_consuntivo_per_capitoli_2010.pdf",
+   "byte": 317557,
+   "sha256": "4f96a67daffb3531a505325f688ba05bf58de10ec638ec342194141d0cb353ff"
+  },
+  {
+   "file": "2010_040.pdf",
+   "anno": 2010,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2010/04_-_lavorox_e_politiche_sociali_-_Conto_consuntivo_per_capitoli_2010.pdf",
+   "byte": 217999,
+   "sha256": "5719a351ea2be57a203033a92ffda522cd1b9ced6a9a904b5ded9187d511e969"
+  },
+  {
+   "file": "2010_070.pdf",
+   "anno": 2010,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2010/07_-_istruzionex_universit_e_ricerca_-_Conto_consuntivo_per_capitoli_2010.pdf",
+   "byte": 846604,
+   "sha256": "c601b5a92561c96dce2298dc1b849be4aa63284ee591ffeb8d6219068a611ea6"
+  },
+  {
+   "file": "2010_090.pdf",
+   "anno": 2010,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2010/09_-_ambiente_e_tutela_del_territorio_e_del_mare_-_Conto_consuntivo_per_capitoli_2010.pdf",
+   "byte": 163343,
+   "sha256": "6fbc0797867e4de6eeaf9ff7bfd4df0704d684e1ee1b7b86290371f84b75a9e0"
+  },
+  {
+   "file": "2010_100.pdf",
+   "anno": 2010,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2010/10_-_infrastrutture_e_trasporti_-_Conto_consuntivo_per_capitoli_2010.pdf",
+   "byte": 445071,
+   "sha256": "8576edfc91f571b7fc9592b424f9233f20bd4abd746a23f0883b559edc7e93bb"
+  },
+  {
+   "file": "2010_120.pdf",
+   "anno": 2010,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2010/12_-_difesa_-_Conto_consuntivo_per_capitoli_2010.pdf",
+   "byte": 192975,
+   "sha256": "435b3030941f8f557cb3ff1641663b9a58aa1dc0afe83ca38e6cf226876b1d58"
+  },
+  {
+   "file": "2010_140.pdf",
+   "anno": 2010,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2010/14_-_beni_e_attivitx_culturali_-_Conto_consuntivo_per_capitoli_2010.pdf",
+   "byte": 274107,
+   "sha256": "22a1166983c0dc49372cf510e3847f6152c4db617aa3edb5765c45e7dea8441b"
+  },
+  {
+   "file": "2011_020.pdf",
+   "anno": 2011,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2011/Conti-Consuntivi-XC-piani-gestionali/capitoli_e_pg_MEF.pdf",
+   "byte": 1416984,
+   "sha256": "3747aecf7d9300ae7674644e35fadda202b8f97fc5c1444756eacb6f245fdd4b"
+  },
+  {
+   "file": "2011_030.pdf",
+   "anno": 2011,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2011/Conti-Consuntivi-XC-piani-gestionali/capitoli_e_pg_sviluppo.pdf",
+   "byte": 902224,
+   "sha256": "89e8e8a627fe6bfa2b319e2a731984c8dada38284f2f563d5481d58b5375e8b4"
+  },
+  {
+   "file": "2011_040.pdf",
+   "anno": 2011,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2011/Conti-Consuntivi-XC-piani-gestionali/capitoli_e_pg_lavoro.pdf",
+   "byte": 667277,
+   "sha256": "3dbdcb49e262a61f901482bb1c32da595732223c577257349b8edf1cfcabfbd4"
+  },
+  {
+   "file": "2011_070.pdf",
+   "anno": 2011,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2011/Conti-Consuntivi-XC-piani-gestionali/capitoli_e_pg_istruzione.pdf",
+   "byte": 851604,
+   "sha256": "87ca31b15cccd10f6af2d8f22ae818873222f4b2e12a516c6fda559366a67ef8"
+  },
+  {
+   "file": "2011_080.pdf",
+   "anno": 2011,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2011/Conti-Consuntivi-XC-piani-gestionali/capitoli_e_pg_interno.pdf",
+   "byte": 828867,
+   "sha256": "83c4f972b7f7dd99aeab1a317356edf4ce83da2f3e731cb43ce3b816818b0c61"
+  },
+  {
+   "file": "2011_090.pdf",
+   "anno": 2011,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2011/Conti-Consuntivi-XC-piani-gestionali/capitoli_e_pg_ambiente.pdf",
+   "byte": 608142,
+   "sha256": "478e353914d73b4d083a52f3495bc017c6d77c641273c749995022cc4fad6d99"
+  },
+  {
+   "file": "2011_100.pdf",
+   "anno": 2011,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2011/Conti-Consuntivi-XC-piani-gestionali/capitoli_e_pg_trasporti.pdf",
+   "byte": 1066043,
+   "sha256": "6804705370dcd68dacffb947cd304d1842a953ac87932c4767179c5707ce7bcf"
+  },
+  {
+   "file": "2011_120.pdf",
+   "anno": 2011,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2011/Conti-Consuntivi-XC-piani-gestionali/capitoli_e_pg_difesa.pdf",
+   "byte": 716378,
+   "sha256": "d20c85a2f34953b7a831bd80ddc893d1287567ae04c678ad676ac0d9680d5a7b"
+  },
+  {
+   "file": "2011_140.pdf",
+   "anno": 2011,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2011/Conti-Consuntivi-XC-piani-gestionali/capitoli_e_pg_beni_c.pdf",
+   "byte": 882313,
+   "sha256": "aeea1489368ffae8a016b83c02d6e2d7035eaedabcb1c9aec8de4dc9a0a149ce"
+  },
+  {
+   "file": "2012_020.pdf",
+   "anno": 2012,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2012/Conto-del-bilancio/ccpc_pg/economia_per_capitoli_e_pg.pdf",
+   "byte": 1416516,
+   "sha256": "5cb1c4c47219898382e7ed0ffb863c2ddc20714454b77526c83df6f0939d6ff2"
+  },
+  {
+   "file": "2012_030.pdf",
+   "anno": 2012,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2012/Conto-del-bilancio/ccpc_pg/sviluppo_e_-_per_capitoli_e_pg.pdf",
+   "byte": 897889,
+   "sha256": "38d69610364052d02273c9a98238a715a26147bd747022ad9f0942944d0cfd40"
+  },
+  {
+   "file": "2012_040.pdf",
+   "anno": 2012,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2012/Conto-del-bilancio/ccpc_pg/lavoro_-_per_capitoli_e_pg.pdf",
+   "byte": 648764,
+   "sha256": "e234b26d8cb5ec1a5e5c8284c92eb00ff36429f944d77dbf2baa7a8c36fcddd1"
+  },
+  {
+   "file": "2012_070.pdf",
+   "anno": 2012,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2012/Conto-del-bilancio/ccpc_pg/istruzione_-_per_capitoli_e_pg.pdf",
+   "byte": 793081,
+   "sha256": "a49dce21701841dbfc61ad498bdee7f99476a19e85c583dcc7a533e0f5276386"
+  },
+  {
+   "file": "2012_080.pdf",
+   "anno": 2012,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2012/Conto-del-bilancio/ccpc_pg/interni_-_per_capitoli_e_pg.pdf",
+   "byte": 827236,
+   "sha256": "f9756b4674e945a718568d3a5331e214f9225cf40863b0737800be51fa391cda"
+  },
+  {
+   "file": "2012_090.pdf",
+   "anno": 2012,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2012/Conto-del-bilancio/ccpc_pg/ambiente_-_per_capitoli_e_pg.pdf",
+   "byte": 597178,
+   "sha256": "4d6609fee6ced46c308d0ad2eefe048c5d416a43835ef65475b6bffb27954e2a"
+  },
+  {
+   "file": "2012_100.pdf",
+   "anno": 2012,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2012/Conto-del-bilancio/ccpc_pg/infrastrutture_-_per_capitoli_e_pg.pdf",
+   "byte": 1065705,
+   "sha256": "bcf3e92b199278b51a3a19f7617835c487bdbb6ba151a706777c3de83581e0e6"
+  },
+  {
+   "file": "2012_120.pdf",
+   "anno": 2012,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2012/Conto-del-bilancio/ccpc_pg/difesa_-_per_captoli_e_pg.pdf",
+   "byte": 720697,
+   "sha256": "0f219882b95eda6df4fcf18b9ed43f1f60f0d5c5a7771e767a7d2b924660115f"
+  },
+  {
+   "file": "2012_140.pdf",
+   "anno": 2012,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2012/Conto-del-bilancio/ccpc_pg/beni_culturali_-_per_capitoli_e_pg.pdf",
+   "byte": 857637,
+   "sha256": "7f3e4902222f6b5320655f5d6706adac3ba26eaae9c747abe8d6e58fa053ea45"
+  },
+  {
+   "file": "2012_150.pdf",
+   "anno": 2012,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2012/Conto-del-bilancio/ccpc_pg/salute_-_per_capitoli_e_pg.pdf",
+   "byte": 504213,
+   "sha256": "f92166296b428ae01dd0eab5646f4ef5fbcf71787349eba5b08e5b4b743e1c91"
+  },
+  {
+   "file": "2013_020.pdf",
+   "anno": 2013,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2013/Conto-del-bilancio/ccpc_pg/economia_per_capitoli_e_pg.pdf",
+   "byte": 1126161,
+   "sha256": "793a6a689662ab030963cd16aac0089cf8843b80210a65af104f57aa5ffe370b"
+  },
+  {
+   "file": "2013_030.pdf",
+   "anno": 2013,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2013/Conto-del-bilancio/ccpc_pg/sviluppo_e_-_per_capitoli_e_pg.pdf",
+   "byte": 700671,
+   "sha256": "05bb68760964bb34d2deaf8ed4e8cf66bfbbab106d5d396caa54459443d9a8ac"
+  },
+  {
+   "file": "2013_040.pdf",
+   "anno": 2013,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2013/Conto-del-bilancio/ccpc_pg/lavoro_-_per_capitoli_e_pg.pdf",
+   "byte": 492419,
+   "sha256": "9d1f2b8d66752301739eea14783aac6ed5db5324e3fb8339435c401a467f5f3c"
+  },
+  {
+   "file": "2013_070.pdf",
+   "anno": 2013,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2013/Conto-del-bilancio/ccpc_pg/istruzione_-_per_capitoli_e_pg.pdf",
+   "byte": 568012,
+   "sha256": "67beb454864440a5a1556f37e3f2a1a029e34a321e55fa13c34315c703829efc"
+  },
+  {
+   "file": "2013_080.pdf",
+   "anno": 2013,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2013/Conto-del-bilancio/ccpc_pg/interni_-_per_capitoli_e_pg.pdf",
+   "byte": 694631,
+   "sha256": "2983695e2a6bc09f3ddb311dd43611d9063b523b2dde28a96e785ee7083391fc"
+  },
+  {
+   "file": "2013_090.pdf",
+   "anno": 2013,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2013/Conto-del-bilancio/ccpc_pg/ambiente_-_per_capitoli_e_pg.pdf",
+   "byte": 445487,
+   "sha256": "696920b77e53a1a075fea3fadb3d62fa2639c698061d60e02658034b03d8f78b"
+  },
+  {
+   "file": "2013_100.pdf",
+   "anno": 2013,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2013/Conto-del-bilancio/ccpc_pg/infrastrutture_-_per_capitoli_e_pg.pdf",
+   "byte": 883003,
+   "sha256": "ffe0cfa3ceb5f2c2e4ed9eec2a2a437d20dae2b0a84239f235ef739f2313519d"
+  },
+  {
+   "file": "2013_120.pdf",
+   "anno": 2013,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2013/Conto-del-bilancio/ccpc_pg/difesa_-_per_captoli_e_pg.pdf",
+   "byte": 640884,
+   "sha256": "3d9cf782467c4a26037a3931db567c79b7c85f76d026db70a051e0e48d14c32b"
+  },
+  {
+   "file": "2013_140.pdf",
+   "anno": 2013,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2013/Conto-del-bilancio/ccpc_pg/beni_culturali_-_per_capitoli_e_pg.pdf",
+   "byte": 727470,
+   "sha256": "e2e2595dd9873c1306e3c9401dc99ff771287407721968f39c5ef913f46679f1"
+  },
+  {
+   "file": "2013_150.pdf",
+   "anno": 2013,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2013/Conto-del-bilancio/ccpc_pg/salute_-_per_capitoli_e_pg.pdf",
+   "byte": 361941,
+   "sha256": "cddb74bec0fa9a2342c6c4f428c6e5f2d0c4ed0b62df8e0543cf14c4ed046ca9"
+  },
+  {
+   "file": "2014_020.pdf",
+   "anno": 2014,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2014/Conto-del-bilancio/ccpc_pg/economia_per_capitoli_e_pg.pdf",
+   "byte": 1119040,
+   "sha256": "9f33ec85388ec1dac9bf5d195439b45ef55382cd02c478dba70afefc4c935f83"
+  },
+  {
+   "file": "2014_030.pdf",
+   "anno": 2014,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2014/Conto-del-bilancio/ccpc_pg/sviluppo_e_-_per_capitoli_e_pg.pdf",
+   "byte": 663698,
+   "sha256": "efcc0965b4db94929ffc4188c0efb151743ad4178dbc045d6d3e4b3ea9ff7a16"
+  },
+  {
+   "file": "2014_040.pdf",
+   "anno": 2014,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2014/Conto-del-bilancio/ccpc_pg/lavoro_-_per_capitoli_e_pg.pdf",
+   "byte": 494078,
+   "sha256": "bee3457716daf3c131f8c0cce6620d1450642d353e1bdb9d29121105e642c64f"
+  },
+  {
+   "file": "2014_060.pdf",
+   "anno": 2014,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2014/Conto-del-bilancio/ccpc_pg/esteri_-_per_capitoli_e_pg.pdf",
+   "byte": 401698,
+   "sha256": "a8cd3aae7cfd5b903a4e9b54594232db9520ff62e05e68a656d8198b031e8fe0"
+  },
+  {
+   "file": "2014_070.pdf",
+   "anno": 2014,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2014/Conto-del-bilancio/ccpc_pg/istruzione_-_per_capitoli_e_pg.pdf",
+   "byte": 555090,
+   "sha256": "27ab816bf802f55f0e16a02ef73f917eb12463a27c933d6f6c2942fa8999f638"
+  },
+  {
+   "file": "2014_080.pdf",
+   "anno": 2014,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2014/Conto-del-bilancio/ccpc_pg/interni_-_per_capitoli_e_pg.pdf",
+   "byte": 699883,
+   "sha256": "3d685fa02f2b0adf42c18859056ae885c60be53e809ed6ff86d5b57781a6125c"
+  },
+  {
+   "file": "2014_090.pdf",
+   "anno": 2014,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2014/Conto-del-bilancio/ccpc_pg/ambiente_-_per_capitoli_e_pg.pdf",
+   "byte": 443854,
+   "sha256": "5c204c593b4fce8f9e45d4f477f70a984cde82ffaea00b3e3cff74f1b3e15524"
+  },
+  {
+   "file": "2014_100.pdf",
+   "anno": 2014,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2014/Conto-del-bilancio/ccpc_pg/infrastrutture_-_per_capitoli_e_pg.pdf",
+   "byte": 873991,
+   "sha256": "39f6d416f9695bf304b619f100b03050a1a45cd108723a6f6dbe4a7175acabb6"
+  },
+  {
+   "file": "2014_120.pdf",
+   "anno": 2014,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2014/Conto-del-bilancio/ccpc_pg/difesa_-_per_captoli_e_pg.pdf",
+   "byte": 645552,
+   "sha256": "24047d7fd1fc769cff40a351c26c4a03813fc02bb7b98da7366b393c6a744743"
+  },
+  {
+   "file": "2014_140.pdf",
+   "anno": 2014,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2014/Conto-del-bilancio/ccpc_pg/beni_culturali_-_per_capitoli_e_pg.pdf",
+   "byte": 707754,
+   "sha256": "819c71e3798ef4f3d951e999f51df23a2681bb3b1b45abace0c7f02141b5af91"
+  },
+  {
+   "file": "2014_150.pdf",
+   "anno": 2014,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2014/Conto-del-bilancio/ccpc_pg/salute_-_per_capitoli_e_pg.pdf",
+   "byte": 373844,
+   "sha256": "7f18e9f43ba04cbd2d71bcacae656055e5798a3ffe39f5b68770f54c97c56ccb"
+  },
+  {
+   "file": "2015_020.pdf",
+   "anno": 2015,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2015/Conto-del-bilancio/ccpc_pg/stp_02_-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 1097501,
+   "sha256": "8ecad6791bd570c553b5ed22c54ca4d55a05fa1eb0ef0679927135f6d6192ce1"
+  },
+  {
+   "file": "2015_030.pdf",
+   "anno": 2015,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2015/Conto-del-bilancio/ccpc_pg/stp_03_-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 692581,
+   "sha256": "6970151dea1991c586585cb1538a5071bdbfb38cefcafb6ca137b1a4594466e5"
+  },
+  {
+   "file": "2015_040.pdf",
+   "anno": 2015,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2015/Conto-del-bilancio/ccpc_pg/stp_04_-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 491310,
+   "sha256": "a08d2f5efe9626c617d4ec43831bf75ac6898f0c7dc589de9c07dc660c410d2a"
+  },
+  {
+   "file": "2015_050.pdf",
+   "anno": 2015,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2015/Conto-del-bilancio/ccpc_pg/stp_05_-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 337613,
+   "sha256": "1384fc390eb9b7e4ae0410559176b597a30f4195a177926fa946ae82aa2a3d33"
+  },
+  {
+   "file": "2015_070.pdf",
+   "anno": 2015,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2015/Conto-del-bilancio/ccpc_pg/stp_07_-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 524582,
+   "sha256": "712608550df9968537d17ee0505bc7a6ad5baf459d57727e93aca83e1af0651b"
+  },
+  {
+   "file": "2015_080_b.pdf",
+   "anno": 2015,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2015/Conto-del-bilancio/ccpc_pg/stp_08_-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 681163,
+   "sha256": "78337d0c8fce8b3ee99232c4bb70b6367a445726c8db5014df412ee949912260"
+  },
+  {
+   "file": "2015_090.pdf",
+   "anno": 2015,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2015/Conto-del-bilancio/ccpc_pg/stp_09-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 465710,
+   "sha256": "1de6dcc5af6f7c19627ed6cc20b78bdb5639764a45063771f3de8138965bd58d"
+  },
+  {
+   "file": "2015_100.pdf",
+   "anno": 2015,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2015/Conto-del-bilancio/ccpc_pg/stp_10_-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 854224,
+   "sha256": "d0fee7229bbf21a06236441062cfd4e4c1edef8cc04fbdfe74b0e360f17d3729"
+  },
+  {
+   "file": "2015_120.pdf",
+   "anno": 2015,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2015/Conto-del-bilancio/ccpc_pg/stp_12-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 617547,
+   "sha256": "8eb47e0cd6cb6f898fb60143bb7deb7fe72d232682b72bdfab45ac862e33aaa5"
+  },
+  {
+   "file": "2015_130.pdf",
+   "anno": 2015,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2015/Conto-del-bilancio/ccpc_pg/stp_13_-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 538874,
+   "sha256": "b0750e582e4eb2a811eae2f4748ca59646579e37f7e4163592e5b45c78d3283f"
+  },
+  {
+   "file": "2015_140.pdf",
+   "anno": 2015,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2015/Conto-del-bilancio/ccpc_pg/stp_14_-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 688912,
+   "sha256": "01cdfa37265d4a47770682e6c456992fbd3ddfc90ece3943ab8ff1f45bf72d11"
+  },
+  {
+   "file": "2015_150.pdf",
+   "anno": 2015,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2015/Conto-del-bilancio/ccpc_pg/stp_15-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 462439,
+   "sha256": "cda7edf9c2dd978d7f5467649d920c4c1e1cb37c45415e4ed1ec603b4f50b906"
+  },
+  {
+   "file": "2016_020.pdf",
+   "anno": 2016,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2016/Conto-del-bilancio/ccpc_pg/stp_02_-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 1095895,
+   "sha256": "bc0ae9f57b9069ca283ad5d6cfa292eff3b16df51d90ad275b4ed4daa26a4da2"
+  },
+  {
+   "file": "2016_030.pdf",
+   "anno": 2016,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2016/Conto-del-bilancio/ccpc_pg/stp_03_-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 672752,
+   "sha256": "f33b1ba7aca03a064def140c132a890b77627c3fe11c3d040087df36fb5ee3ac"
+  },
+  {
+   "file": "2016_040.pdf",
+   "anno": 2016,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2016/Conto-del-bilancio/ccpc_pg/stp_04_-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 507082,
+   "sha256": "fd00cb088c60f544f32d3d271321bb1761c5a125bd8fcae871ca23ac9b617f4e"
+  },
+  {
+   "file": "2016_050.pdf",
+   "anno": 2016,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2016/Conto-del-bilancio/ccpc_pg/stp_05_-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 346932,
+   "sha256": "d09b591454cc32b12a8a37212b162b71c2f1cbf98f3449502c66c6fe191af4be"
+  },
+  {
+   "file": "2016_070.pdf",
+   "anno": 2016,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2016/Conto-del-bilancio/ccpc_pg/stp_07_-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 538161,
+   "sha256": "a1ba9a19d46b70ae0bd20ad4a0638d161d0abee9b2a2c0a627b055ec314f51f4"
+  },
+  {
+   "file": "2016_080.pdf",
+   "anno": 2016,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2016/Conto-del-bilancio/ccpc_pg/stp_08_-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 687416,
+   "sha256": "b205a94156942ec1b0ad8ddfffcd7217ac81fd2c1458601f68f86773e0b6dee2"
+  },
+  {
+   "file": "2016_090.pdf",
+   "anno": 2016,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2016/Conto-del-bilancio/ccpc_pg/stp_09-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 461098,
+   "sha256": "07f948586700ecf7e17d8426f9c15bcec706e70ad7fc76663cf0b5255f7c77bc"
+  },
+  {
+   "file": "2016_100.pdf",
+   "anno": 2016,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2016/Conto-del-bilancio/ccpc_pg/stp_10_-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 852708,
+   "sha256": "ac5a08622bf87a879d2c7b968d1e519637fee1975c390bfc35042179b58a683e"
+  },
+  {
+   "file": "2016_120.pdf",
+   "anno": 2016,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2016/Conto-del-bilancio/ccpc_pg/stp_12-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 665061,
+   "sha256": "a6da3924619700032972dd5de2bf0ab9d0ef9e81060df4544eb4b2f2ce8e31ed"
+  },
+  {
+   "file": "2016_130.pdf",
+   "anno": 2016,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2016/Conto-del-bilancio/ccpc_pg/stp_13_-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 551775,
+   "sha256": "2647f10c866d419e852133e956396036e58bb71dd62cfa8a87ed2850b1d21d2a"
+  },
+  {
+   "file": "2016_140.pdf",
+   "anno": 2016,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2016/Conto-del-bilancio/ccpc_pg/stp_14_-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 712524,
+   "sha256": "8a1f2f0ae50072b3dc3344322b0f3b2e0909d3894cee1e8bd64aa2a3b8d60e14"
+  },
+  {
+   "file": "2016_150.pdf",
+   "anno": 2016,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2016/Conto-del-bilancio/ccpc_pg/stp_15-_consuntivo_per_piani_gestionali.pdf",
+   "byte": 460013,
+   "sha256": "290cafe6f3c0267ed4c245630f7f8d69e6e963c850d5e0b996cc2be8179fda0f"
+  },
+  {
+   "file": "2017_020.pdf",
+   "anno": 2017,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2017/conti_consuntivi_piani_gestionali/02_economia_e_finanze_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2017.pdf",
+   "byte": 5886547,
+   "sha256": "c893a4f62a57b11065789b93dc16e8995ba964bce7fa76604372c9f26ee53293"
+  },
+  {
+   "file": "2017_030.pdf",
+   "anno": 2017,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2017/conti_consuntivi_piani_gestionali/03_sviluppo_economico_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2017.pdf",
+   "byte": 3572614,
+   "sha256": "1ca23c2f2af8d7b11d5ea0ef9b74f293b30c595ea0c8d3733bcef81c1c850fc3"
+  },
+  {
+   "file": "2017_040.pdf",
+   "anno": 2017,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2017/conti_consuntivi_piani_gestionali/04_lavoro_e_politiche_sociali_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2017.pdf",
+   "byte": 2229091,
+   "sha256": "2c215025311856aef8280e9c7f68f8c8a78cf6b3b1031dc4a6a1982fa890a1ab"
+  },
+  {
+   "file": "2017_050.pdf",
+   "anno": 2017,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2017/conti_consuntivi_piani_gestionali/05_giustizia_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2017.pdf",
+   "byte": 1966208,
+   "sha256": "14f9bd960e63daa2bd83c41ffb6f7628120925d06f255fa0299783c971965fe1"
+  },
+  {
+   "file": "2017_060.pdf",
+   "anno": 2017,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2017/conti_consuntivi_piani_gestionali/06_affari_esteri_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2017.pdf",
+   "byte": 1887336,
+   "sha256": "3da84a1f5867aa89e7f211985ea6832823ce33668e17f22ef99324871056fe05"
+  },
+  {
+   "file": "2017_070.pdf",
+   "anno": 2017,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2017/conti_consuntivi_piani_gestionali/07_istruzione_universitx_e_ricerca_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2017.pdf",
+   "byte": 3427340,
+   "sha256": "411b9e7a5a61850a2b3976561999f6da2e23860f57e8d503eb397b2c9b902ea4"
+  },
+  {
+   "file": "2017_080.pdf",
+   "anno": 2017,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2017/conti_consuntivi_piani_gestionali/08_interno_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2017.pdf",
+   "byte": 4419952,
+   "sha256": "c987cb314db4f90c263d7b3275fa84d08b72234de55170e0038629afeaa37fca"
+  },
+  {
+   "file": "2017_090.pdf",
+   "anno": 2017,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2017/conti_consuntivi_piani_gestionali/09_ambiente_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2017.pdf",
+   "byte": 2744992,
+   "sha256": "e60fd689afa85b829946f9392cdf87f75ea97ecd2e82f9b9dd94a00d746be9a1"
+  },
+  {
+   "file": "2017_100.pdf",
+   "anno": 2017,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2017/conti_consuntivi_piani_gestionali/10_infrastrutture_e_trasporti_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2017.pdf",
+   "byte": 4605485,
+   "sha256": "c14c57033d97ec1c423bc33436178547b479092ad1a8bd091006b7678001be67"
+  },
+  {
+   "file": "2017_120.pdf",
+   "anno": 2017,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2017/conti_consuntivi_piani_gestionali/12_difesa_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2017.pdf",
+   "byte": 5593505,
+   "sha256": "567bd9d44908e1234ecf29f962627f71a9686544f7f1eaabb4c3b830a9a14827"
+  },
+  {
+   "file": "2017_130.pdf",
+   "anno": 2017,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2017/conti_consuntivi_piani_gestionali/13_pol._agricole-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2017.pdf",
+   "byte": 1889524,
+   "sha256": "61c3a661f8153f394b336d89a724dd2ba0b63b5a64afb9ac7b2cd1f02efaab8f"
+  },
+  {
+   "file": "2017_140.pdf",
+   "anno": 2017,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2017/conti_consuntivi_piani_gestionali/14_beni_e_attivitx_culturali_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2017.pdf",
+   "byte": 3908614,
+   "sha256": "03f39da5a8f4689c45d567c86bf3263902b9df2f93c4afa397b04f91cade81d6"
+  },
+  {
+   "file": "2017_150.pdf",
+   "anno": 2017,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2017/conti_consuntivi_piani_gestionali/15_salute_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2017.pdf",
+   "byte": 2589875,
+   "sha256": "aac31733f863392443104c62a27d9e284531fe36373d04327ca6c92059d368ce"
+  },
+  {
+   "file": "2018_020.pdf",
+   "anno": 2018,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2018/conti_consuntivi_piani_gestionali/02_economia_e_finanze_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2018.pdf",
+   "byte": 1222090,
+   "sha256": "07182078b4f68ee787bf60c47da968ae2ecc6ed27356b9e88b51c325ef181227"
+  },
+  {
+   "file": "2018_030.pdf",
+   "anno": 2018,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2018/conti_consuntivi_piani_gestionali/03_sviluppo_economico_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2018.pdf",
+   "byte": 749661,
+   "sha256": "3eca9460a990d3040bd3b66eefefb746a15e021f3066c63dc88b8587a7a8d005"
+  },
+  {
+   "file": "2018_040.pdf",
+   "anno": 2018,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2018/conti_consuntivi_piani_gestionali/04_lavoro_e_politiche_sociali_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2018.pdf",
+   "byte": 482094,
+   "sha256": "30e5d59d2f4aaa371e7c9c4a9e5c14aa6945e933244ea8e4e5149914e4b49c16"
+  },
+  {
+   "file": "2018_050.pdf",
+   "anno": 2018,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2018/conti_consuntivi_piani_gestionali/05_giustizia_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2018.pdf",
+   "byte": 410351,
+   "sha256": "4a7ee976297bff7cd2ccec3f7c7d102ea22e41cc04feed0dff31e3ebf55909d3"
+  },
+  {
+   "file": "2018_060.pdf",
+   "anno": 2018,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2018/conti_consuntivi_piani_gestionali/06_affari_esteri_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2018.pdf",
+   "byte": 406023,
+   "sha256": "8294058b96505118a46ad37e8ef6e52125ba431cc4ccc61b1de484ecb3f33944"
+  },
+  {
+   "file": "2018_070.pdf",
+   "anno": 2018,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2018/conti_consuntivi_piani_gestionali/07_istruzione_universitx_e_ricerca_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2018.pdf",
+   "byte": 753503,
+   "sha256": "2af66f05c97a9739ceaa1083a2c25bbf1015fc5e91585d7920ef9b69de92844c"
+  },
+  {
+   "file": "2018_080.pdf",
+   "anno": 2018,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2018/conti_consuntivi_piani_gestionali/08_interno_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2018.pdf",
+   "byte": 952883,
+   "sha256": "f100eeb3346453699f0b81a0de1a0bf54db7bef90324e4d2fdc52dbff6044dc5"
+  },
+  {
+   "file": "2018_090.pdf",
+   "anno": 2018,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2018/conti_consuntivi_piani_gestionali/09_ambiente_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2018.pdf",
+   "byte": 525207,
+   "sha256": "910e2dc822ed21837bd834fc1b2c6f3ddd01b466b9d70856de5cef2787a355ee"
+  },
+  {
+   "file": "2018_100.pdf",
+   "anno": 2018,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2018/conti_consuntivi_piani_gestionali/10_infrastrutture_e_trasporti_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2018.pdf",
+   "byte": 992708,
+   "sha256": "1f0fe459eeae4e08fa3b8bfe17861644f632180bcf48acf89e643801866a9f12"
+  },
+  {
+   "file": "2018_120.pdf",
+   "anno": 2018,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2018/conti_consuntivi_piani_gestionali/12_difesa_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2018.pdf",
+   "byte": 1291931,
+   "sha256": "6b81560ec349c5fe167655bccb898dcda75331e8235f7ad98a3ecd586f2c7cde"
+  },
+  {
+   "file": "2018_130.pdf",
+   "anno": 2018,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2018/conti_consuntivi_piani_gestionali/13_pol._agricole-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2018.pdf",
+   "byte": 424022,
+   "sha256": "4e9beda73cbe77801c5cbd82d67c85b5972be2d6e809574b82c6c84560d2c7db"
+  },
+  {
+   "file": "2018_140.pdf",
+   "anno": 2018,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2018/conti_consuntivi_piani_gestionali/14_beni_e_attivitx_culturali_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2018.pdf",
+   "byte": 864981,
+   "sha256": "07cd7d6632707aadda53c406a0c461180ab2078dfad12f46fd430efaae279e61"
+  },
+  {
+   "file": "2018_150.pdf",
+   "anno": 2018,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2018/conti_consuntivi_piani_gestionali/15_salute_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2018.pdf",
+   "byte": 543274,
+   "sha256": "5c539091b3843f10e36333ab6f29f899096ce9a521d5706063f267606ffddd94"
+  },
+  {
+   "file": "2019_affari-esteri-e-cooperazione-internazion.pdf",
+   "anno": 2019,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2019/conti_consuntivi_piani_gestionali/06_affari_esteri_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2019.pdf",
+   "byte": 455785,
+   "sha256": "949e17666a767e36d6cf4e0e23ea04fa221207f910297957f9a35ad4ed349b25"
+  },
+  {
+   "file": "2019_ambiente-e-tutela-del-territorio-e-del-m.pdf",
+   "anno": 2019,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2019/conti_consuntivi_piani_gestionali/09_ambiente_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2019.pdf",
+   "byte": 522596,
+   "sha256": "e445d81d00d709dd0b6d5e66ebf12ef80a2a05fa2d7ca53079a0547d287d90ab"
+  },
+  {
+   "file": "2019_beni-e-attivit-culturali.pdf",
+   "anno": 2019,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2019/conti_consuntivi_piani_gestionali/14_beni_e_attivitx_culturali_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2019.pdf",
+   "byte": 837107,
+   "sha256": "95b555b53abda2ec6a18abee7e1d6611463ce447c883d12f009a5dece1da7a02"
+  },
+  {
+   "file": "2019_difesa.pdf",
+   "anno": 2019,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2019/conti_consuntivi_piani_gestionali/12_difesa_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2019.pdf",
+   "byte": 1325329,
+   "sha256": "626022ed9b62ba67d8ed0ad09d86c3b8c15e8a4160ba906fe88bd4adfa4c715f"
+  },
+  {
+   "file": "2019_economia-e-finanze.pdf",
+   "anno": 2019,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2019/conti_consuntivi_piani_gestionali/02_economia_e_finanze_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2019.pdf",
+   "byte": 1258185,
+   "sha256": "1bf995c3f0c323ac13b83e040ab53b14636d4d68b404b53cf08612b5a322c1b0"
+  },
+  {
+   "file": "2019_giustizia.pdf",
+   "anno": 2019,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2019/conti_consuntivi_piani_gestionali/05_giustizia_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2019.pdf",
+   "byte": 440125,
+   "sha256": "44a0a5766b2803741052c373dcfbd9e447c679a34a41e0752eda2114abb3f1f6"
+  },
+  {
+   "file": "2019_infrastrutture-e-trasporti.pdf",
+   "anno": 2019,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2019/conti_consuntivi_piani_gestionali/10_infrastrutture_e_trasporti_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2019.pdf",
+   "byte": 986491,
+   "sha256": "e87e3de85c182873b7bf9cec8f1bb177b77b8f075a54c8157b83b9c522545f84"
+  },
+  {
+   "file": "2019_interno.pdf",
+   "anno": 2019,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2019/conti_consuntivi_piani_gestionali/08_interno_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2019.pdf",
+   "byte": 1027921,
+   "sha256": "8e33033c0e8396d0ba0dc91b84cddc8cf14ca62839fdb86204e4817fd10a7aad"
+  },
+  {
+   "file": "2019_istruzione-universit-e-ricerca.pdf",
+   "anno": 2019,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2019/conti_consuntivi_piani_gestionali/07_istruzione_universitx_e_ricerca_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2019.pdf",
+   "byte": 778882,
+   "sha256": "5f6c87ceff350d12d126aeae57ca71ea2c3c8a851f5eec73088dbb5cb61b9d2a"
+  },
+  {
+   "file": "2019_lavoro-e-politiche-sociali.pdf",
+   "anno": 2019,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2019/conti_consuntivi_piani_gestionali/04_lavoro_e_politiche_sociali_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2019.pdf",
+   "byte": 472720,
+   "sha256": "ad00f34c5cf78299fe5e635b71061505f678437f5dae45a4064b0acdfb73b810"
+  },
+  {
+   "file": "2019_politiche-agricole-alimentari-e-forestal.pdf",
+   "anno": 2019,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2019/conti_consuntivi_piani_gestionali/13_pol._agricole-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2019.pdf",
+   "byte": 508804,
+   "sha256": "d81ef1c69c13624506e38d72e89b818696ac86e1d6752cc6e96a6e508f981f6b"
+  },
+  {
+   "file": "2019_salute.pdf",
+   "anno": 2019,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2019/conti_consuntivi_piani_gestionali/15_salute_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2019.pdf",
+   "byte": 558633,
+   "sha256": "bcb5438d1d44c3745cc4c5e25470ab062c5019219a9e78eb46e2ea144750129f"
+  },
+  {
+   "file": "2019_sviluppo-economico.pdf",
+   "anno": 2019,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2019/conti_consuntivi_piani_gestionali/03_sviluppo_economico_-_Conto_consuntivo_per_capitoli_e_piani_gestionali_2019.pdf",
+   "byte": 766043,
+   "sha256": "4dcd54a3fda45412d4073c20eee6dfd7d5e1b27b85b2bbb1d93a87d82d16a11f"
+  },
+  {
+   "file": "2020_affari-esteri-e-cooperazione-internazion.pdf",
+   "anno": 2020,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2020/conti_consuntivi_piani_gestionali/affari-esteri.pdf",
+   "byte": 413025,
+   "sha256": "105a021be7be10c642c89b1de78d705484a4d7a3dc6ba2d0638b40ddbe308189"
+  },
+  {
+   "file": "2020_ambiente-e-tutela-del-territorio-e-del-m.pdf",
+   "anno": 2020,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2020/conti_consuntivi_piani_gestionali/ambiente.pdf",
+   "byte": 425914,
+   "sha256": "84854ed7dba87daa7a702cb81bbf4430b5f17c02bbb5c3992ebeb9d86cec2830"
+  },
+  {
+   "file": "2020_beni-e-attivit-culturali.pdf",
+   "anno": 2020,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2020/conti_consuntivi_piani_gestionali/beni-culturali.pdf",
+   "byte": 799599,
+   "sha256": "ba0bb69e0cb5516249b3e2f823ec15abf06a4f5109cd5943baecf0ce57234ae1"
+  },
+  {
+   "file": "2020_difesa.pdf",
+   "anno": 2020,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2020/conti_consuntivi_piani_gestionali/difesa.pdf",
+   "byte": 1258140,
+   "sha256": "2094b129829c7a7f022fbd024122f520a9a1899a3e2ee2d83d09c14fe54679d5"
+  },
+  {
+   "file": "2020_economia-e-finanze.pdf",
+   "anno": 2020,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2020/conti_consuntivi_piani_gestionali/economia.pdf",
+   "byte": 1124647,
+   "sha256": "d0721534968178059c0ee992d3180703be8208f3f5be656003d45d33f9efc5df"
+  },
+  {
+   "file": "2020_giustizia.pdf",
+   "anno": 2020,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2020/conti_consuntivi_piani_gestionali/giustizia.pdf",
+   "byte": 390518,
+   "sha256": "7be1000466a3d3e6c044f945e9f00f9af33ec5c163f5a137cca566f48d359651"
+  },
+  {
+   "file": "2020_infrastrutture-e-trasporti.pdf",
+   "anno": 2020,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2020/conti_consuntivi_piani_gestionali/infrastrutture-e-trasporti.pdf",
+   "byte": 887768,
+   "sha256": "c3fc8425253446300c21ee8d5e50717358ec87c0ace4ce0d7c66c29c78871801"
+  },
+  {
+   "file": "2020_interno.pdf",
+   "anno": 2020,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2020/conti_consuntivi_piani_gestionali/interno.pdf",
+   "byte": 944455,
+   "sha256": "b38198c59fb6397813e6ff289a43e5f3a134809a9953054507b4b661cd0bfa9c"
+  },
+  {
+   "file": "2020_istruzione-universit-e-ricerca.pdf",
+   "anno": 2020,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2020/conti_consuntivi_piani_gestionali/istruzione-universita-ricerca.pdf",
+   "byte": 707599,
+   "sha256": "5cd1639177be6796cde6757cd5766c16867d16ccd0ab3797e4f3bf365d6aa709"
+  },
+  {
+   "file": "2020_lavoro-e-politiche-sociali.pdf",
+   "anno": 2020,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2020/conti_consuntivi_piani_gestionali/lavoro-e-pol-sociali.pdf",
+   "byte": 418753,
+   "sha256": "d5b740b67cc626557531b1c568c5bf4e3157a2a17043c3e93acc0f5363ffc1bd"
+  },
+  {
+   "file": "2020_politiche-agricole-alimentari-e-forestal.pdf",
+   "anno": 2020,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2020/conti_consuntivi_piani_gestionali/politiche-agricole.pdf",
+   "byte": 403581,
+   "sha256": "411c51153df27e359d71d81b550851cec576b315b815dec91477206cbc862694"
+  },
+  {
+   "file": "2020_salute.pdf",
+   "anno": 2020,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2020/conti_consuntivi_piani_gestionali/salute.pdf",
+   "byte": 488907,
+   "sha256": "4314a4f80eb6eb6973e19a3ec02a1f80bb46ae2712d57abbb1cc5ffd5e60c200"
+  },
+  {
+   "file": "2020_sviluppo-economico.pdf",
+   "anno": 2020,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2020/conti_consuntivi_piani_gestionali/sviluppo-economico.pdf",
+   "byte": 595736,
+   "sha256": "bb8c431f3764a415fa7be9719c822a8d35e7ff20a970979caaa8476beae4569a"
+  },
+  {
+   "file": "2021_affari-esteri-e-cooperazione-internazion.pdf",
+   "anno": 2021,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2021/conti_consuntivi_piani_gestionali/06-esteri.pdf",
+   "byte": 431450,
+   "sha256": "5b0b4afe53cb2d1b118de3ea1873eb57ae67e09c9903b6456cdd5427e3e08bdc"
+  },
+  {
+   "file": "2021_cultura.pdf",
+   "anno": 2021,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2021/conti_consuntivi_piani_gestionali/14-cultura.pdf",
+   "byte": 820428,
+   "sha256": "ec5266cda3abe9081c7f8f388fdf5c655b249f8715676ba9c870d87cfa7e99ad"
+  },
+  {
+   "file": "2021_difesa.pdf",
+   "anno": 2021,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2021/conti_consuntivi_piani_gestionali/12-difesa.pdf",
+   "byte": 1287150,
+   "sha256": "a03fd32ee6a74357d37ad5be1ed65a0501a356f9e8cb5655b35c078004da498a"
+  },
+  {
+   "file": "2021_economia-e-finanze.pdf",
+   "anno": 2021,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2021/conti_consuntivi_piani_gestionali/02-mef.pdf",
+   "byte": 1198662,
+   "sha256": "421db675c6268ad5c48f6031d2beb31cdbbd50c16200f04f81b4ea15c7d70f75"
+  },
+  {
+   "file": "2021_giustizia.pdf",
+   "anno": 2021,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2021/conti_consuntivi_piani_gestionali/05-giustizia.pdf",
+   "byte": 410423,
+   "sha256": "525d70a8933caa4862331de43bad44aa7f761a24c4f1d87af093fa50306972aa"
+  },
+  {
+   "file": "2021_infrastrutture-e-mobilit.pdf",
+   "anno": 2021,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2021/conti_consuntivi_piani_gestionali/10-infrastrutture-e-mobilita.pdf",
+   "byte": 922135,
+   "sha256": "c836830aefe77456dfb7f4b83696212d56401812b0b727ab089e17154091b3c0"
+  },
+  {
+   "file": "2021_interno.pdf",
+   "anno": 2021,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2021/conti_consuntivi_piani_gestionali/08-interno.pdf",
+   "byte": 966405,
+   "sha256": "f01b54d00dcd047f50dc029452a1e83251c4d03cfce77ec95f7ebb60442e0fbc"
+  },
+  {
+   "file": "2021_istruzione-universit.pdf",
+   "anno": 2021,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2021/conti_consuntivi_piani_gestionali/07-istruzione.pdf",
+   "byte": 500880,
+   "sha256": "6bc708613dd30c70c708dd2883e6c4006472ac8614d949e5fde3bcf5f186e5b8"
+  },
+  {
+   "file": "2021_lavoro-e-politiche-sociali.pdf",
+   "anno": 2021,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2021/conti_consuntivi_piani_gestionali/04-lavoro.pdf",
+   "byte": 429963,
+   "sha256": "8c43b62a6d290e9243852f2de23b4e14717f64aff09d48dcc350cdac692beb1a"
+  },
+  {
+   "file": "2021_politiche-agricole-alimentari-e-forestal.pdf",
+   "anno": 2021,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2021/conti_consuntivi_piani_gestionali/13-politiche-agricole.pdf",
+   "byte": 414583,
+   "sha256": "566e418fd12c54b9d03648465e26272deb6baa26e314768afede985493630b38"
+  },
+  {
+   "file": "2021_salute.pdf",
+   "anno": 2021,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2021/conti_consuntivi_piani_gestionali/15-salute.pdf",
+   "byte": 518308,
+   "sha256": "46c81adfb73674fd56d5e7ca168135b259fbe8843c11415f5bd2d23ca9f62a33"
+  },
+  {
+   "file": "2021_sviluppo-economico.pdf",
+   "anno": 2021,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2021/conti_consuntivi_piani_gestionali/03-mise.pdf",
+   "byte": 603438,
+   "sha256": "9e39aecc22c422e0573429ca6723a69d4b96125ce94b4ec765c84d61d4cbd12b"
+  },
+  {
+   "file": "2021_transizione-ecologica.pdf",
+   "anno": 2021,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2021/conti_consuntivi_piani_gestionali/09-transizione-ecologica.pdf",
+   "byte": 440582,
+   "sha256": "54dda854210d1d86339619f804bd599aad1010c8a45f773956b700efa7b9469c"
+  },
+  {
+   "file": "2021_universit-e-ricerca.pdf",
+   "anno": 2021,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2021/conti_consuntivi_piani_gestionali/11-universita-e-ricerca.pdf",
+   "byte": 359831,
+   "sha256": "62220524ee306f19175e6c83a0201dfbd3241d5b1bd4bf07cb23201ed50c478d"
+  },
+  {
+   "file": "2022_020.pdf",
+   "anno": 2022,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2022/conti_consuntivi_per_unit_di_voto/CON_2022_020-6-Finanziario.pdf",
+   "byte": 4142520,
+   "sha256": "b6559f522f15e18186134ec8ed3648aa08873cd6e16c052e8e842e1685bd9e5f"
+  },
+  {
+   "file": "2022_030.pdf",
+   "anno": 2022,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2022/conti_consuntivi_per_unit_di_voto/CON_2022_030-2-Finanziario.pdf",
+   "byte": 1956018,
+   "sha256": "7188ea5c6c453f77a725c0782cd07a202c2cfb8104fc21a0b86ff227d12c0112"
+  },
+  {
+   "file": "2022_040.pdf",
+   "anno": 2022,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2022/conti_consuntivi_per_unit_di_voto/CON_2022_040-2-Finanziario.pdf",
+   "byte": 1672832,
+   "sha256": "bd6ed678540d151899d8fdae19f1f81b335cfddbf6b65ea0cde76ed7d80eb65f"
+  },
+  {
+   "file": "2022_050.pdf",
+   "anno": 2022,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2022/conti_consuntivi_per_unit_di_voto/CON_2022_050-2-Finanziario.pdf",
+   "byte": 1811313,
+   "sha256": "722723731f280a0c25a75680f5f342df5d08408876c056b41f703c0845cf485c"
+  },
+  {
+   "file": "2022_060.pdf",
+   "anno": 2022,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2022/conti_consuntivi_per_unit_di_voto/CON_2022_060-2-Finanziario.pdf",
+   "byte": 5680807,
+   "sha256": "6bc552e3b5172eef3bce87fc969f474dab8774e0c0036d98dffdc5def0a3d1a9"
+  },
+  {
+   "file": "2022_070.pdf",
+   "anno": 2022,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2022/conti_consuntivi_per_unit_di_voto/CON_2022_070-2-Finanziario.pdf",
+   "byte": 1971828,
+   "sha256": "306921de41aa07c4fc1e6f9c357f1f96359913a1af0cec1f85124740739a6d8e"
+  },
+  {
+   "file": "2022_080.pdf",
+   "anno": 2022,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2022/conti_consuntivi_per_unit_di_voto/CON_2022_080-2-Finanziario.pdf",
+   "byte": 3149458,
+   "sha256": "d9dd32d33e3666f7d60f20e0a39768202bfb4e21dba1ba3471ed66883edeb2b8"
+  },
+  {
+   "file": "2022_090.pdf",
+   "anno": 2022,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2022/conti_consuntivi_per_unit_di_voto/CON_2022_090-2-Finanziario.pdf",
+   "byte": 1820138,
+   "sha256": "96f32d4a62ccd1dd5d6d4dd992fc3baeb97222d06101d90769c645e1a100a7c3"
+  },
+  {
+   "file": "2022_100.pdf",
+   "anno": 2022,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2022/conti_consuntivi_per_unit_di_voto/CON_2022_100-2-Finanziario.pdf",
+   "byte": 3581252,
+   "sha256": "3deb053f988366fca651047ab745b78f88b9ce31b0f367be285e53eb3d933c54"
+  },
+  {
+   "file": "2022_110.pdf",
+   "anno": 2022,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2022/conti_consuntivi_per_unit_di_voto/CON_2022_110-2-Finanziario.pdf",
+   "byte": 1538425,
+   "sha256": "55267c4705c2de6af3fcba6911705915c3724c4fc6bf8fdf84c26eed4950167d"
+  },
+  {
+   "file": "2022_120.pdf",
+   "anno": 2022,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2022/conti_consuntivi_per_unit_di_voto/CON_2022_120-2-Finanziario.pdf",
+   "byte": 3450622,
+   "sha256": "cb9beaa9416c2a8bd95d209a015c50241e282506fe482e228cbc4c66a86aa256"
+  },
+  {
+   "file": "2022_130.pdf",
+   "anno": 2022,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2022/conti_consuntivi_per_unit_di_voto/CON_2022_130-2-Finanziario.pdf",
+   "byte": 1730383,
+   "sha256": "6e2e1e7aded394b519f4e0d05e8ebdbeeb5b9c6846df07dccbab5eb1a86acac8"
+  },
+  {
+   "file": "2022_140.pdf",
+   "anno": 2022,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2022/conti_consuntivi_per_unit_di_voto/CON_2022_140-2-Finanziario.pdf",
+   "byte": 2683890,
+   "sha256": "1ef072eae4852488dcd96ef768b6aa44f7060c9733a4243a4799a7543ce2bdc3"
+  },
+  {
+   "file": "2022_150.pdf",
+   "anno": 2022,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2022/conti_consuntivi_per_unit_di_voto/CON_2022_150-2-Finanziario.pdf",
+   "byte": 1809974,
+   "sha256": "2d03aaf5e23e6b5121611ce415db39f17bf28f295c9adb2be6793f54ecbed520"
+  },
+  {
+   "file": "2022_160.pdf",
+   "anno": 2022,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2022/conti_consuntivi_per_unit_di_voto/CON_2022_160-2-Finanziario.pdf",
+   "byte": 895774,
+   "sha256": "201dbe5a84887bc1c9ebb95537f27778cc8da8a85847fd2069a5d689a48fd98b"
+  },
+  {
+   "file": "2023_020.pdf",
+   "anno": 2023,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_per_unit_di_voto/CON_2023_020-6-Finanziario.pdf",
+   "byte": 4110420,
+   "sha256": "e8a87248083579d4c1441040391f63b1e494ff3e77c2d3867984124e5b903d88"
+  },
+  {
+   "file": "2023_030.pdf",
+   "anno": 2023,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_piani_gestionali/CON_2023_030-2-Finanziario.pdf",
+   "byte": 1995507,
+   "sha256": "c4b3beeb52c92422c24f7da4feae8dbf899d1a0f5f88931810a27e0b2c66a4f8"
+  },
+  {
+   "file": "2023_040.pdf",
+   "anno": 2023,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_piani_gestionali/CON_2023_040-2-Finanziario.pdf",
+   "byte": 1674149,
+   "sha256": "9b17f6daccf825e6a9ef0e55c5e5e1c9706f8671e485659989cd338b240a8760"
+  },
+  {
+   "file": "2023_050.pdf",
+   "anno": 2023,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_piani_gestionali/CON_2023_050-2-Finanziario.pdf",
+   "byte": 1886584,
+   "sha256": "e49bfb6724edd9b3f36de198390a6eabed88e80f84f19672be4683b058812048"
+  },
+  {
+   "file": "2023_060.pdf",
+   "anno": 2023,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_piani_gestionali/CON_2023_060-2-Finanziario.pdf",
+   "byte": 3243979,
+   "sha256": "295cb465976669817110083bb6578d488e46f3ea113f418acd73245543a9b8d2"
+  },
+  {
+   "file": "2023_070.pdf",
+   "anno": 2023,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_piani_gestionali/CON_2023_070-2-Finanziario.pdf",
+   "byte": 2002909,
+   "sha256": "7408e0c9b1e8eda94b2da9525130a5d26e349a750e595265f1f9d122bc096fae"
+  },
+  {
+   "file": "2023_080.pdf",
+   "anno": 2023,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_piani_gestionali/CON_2023_080-2-Finanziario.pdf",
+   "byte": 3181445,
+   "sha256": "95eea0cf18db4f89ea5c204ffa4819494d145f1186d734f4490ddece1f62b5d3"
+  },
+  {
+   "file": "2023_090.pdf",
+   "anno": 2023,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_piani_gestionali/CON_2023_090-2-Finanziario.pdf",
+   "byte": 1943842,
+   "sha256": "a3847d8372b316fac97150849bfcd7ebb118e091e51b35ad0a8192e431045ad5"
+  },
+  {
+   "file": "2023_100.pdf",
+   "anno": 2023,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_piani_gestionali/CON_2023_100-2-Finanziario.pdf",
+   "byte": 3538746,
+   "sha256": "248445ad4f53b99915b90d89cc64b864e11cda4bd4562f13f92e3cc215f567cf"
+  },
+  {
+   "file": "2023_110.pdf",
+   "anno": 2023,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_piani_gestionali/CON_2023_110-2-Finanziario.pdf",
+   "byte": 1547464,
+   "sha256": "6cd69055f2d8df8549a1cc13c058a770d23d9acc337be27614cee3a7786618af"
+  },
+  {
+   "file": "2023_120.pdf",
+   "anno": 2023,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_piani_gestionali/CON_2023_120-2-Finanziario.pdf",
+   "byte": 3382714,
+   "sha256": "7f76909a0d1b5826d993491f43edecde876e56a40e7f382bbcdb21ef4d9c9c5b"
+  },
+  {
+   "file": "2023_130.pdf",
+   "anno": 2023,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_piani_gestionali/CON_2023_130-2-Finanziario.pdf",
+   "byte": 1702417,
+   "sha256": "1b3fca6581edc14530b522bbb5238c6e8339bcd18b7f2761c3ab0f2ef2965bdf"
+  },
+  {
+   "file": "2023_140.pdf",
+   "anno": 2023,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_piani_gestionali/CON_2023_140-2-Finanziario.pdf",
+   "byte": 2724125,
+   "sha256": "e1f0acba3f9cb8f634cb2a0cbc67c76e1a008ca746418d858fc4614a132665a0"
+  },
+  {
+   "file": "2023_150.pdf",
+   "anno": 2023,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_piani_gestionali/CON_2023_150-2-Finanziario.pdf",
+   "byte": 1837393,
+   "sha256": "6dc25d84b24a58ff6266c450da7614c45d37eefc6f4aacb20114a098b34bc833"
+  },
+  {
+   "file": "2023_160.pdf",
+   "anno": 2023,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_piani_gestionali/CON_2023_160-2-Finanziario.pdf",
+   "byte": 939388,
+   "sha256": "8fd54e7720058a5bd4a4e7cdf3ed8b76504a0ab5364f204bb4c5262b523cef3f"
+  },
+  {
+   "file": "2024_020.pdf",
+   "anno": 2024,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_020-6-Finanziario.pdf",
+   "byte": 4207981,
+   "sha256": "a5cae4724035400aea211897c85a312c149a82841973392d585b1e083434cdc0"
+  },
+  {
+   "file": "2024_030.pdf",
+   "anno": 2024,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_030-2-Finanziario.pdf",
+   "byte": 1945745,
+   "sha256": "18a6378fdbe28108f7df8694b948beeb1d8b6664e827e696791e578e4e3cd635"
+  },
+  {
+   "file": "2024_040.pdf",
+   "anno": 2024,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_040-2-Finanziario.pdf",
+   "byte": 1613046,
+   "sha256": "e2252b8455afb23dcfe3597e11daee84dd6ff21db8b3546be442b887f719dfb2"
+  },
+  {
+   "file": "2024_050.pdf",
+   "anno": 2024,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_050-2-Finanziario.pdf",
+   "byte": 1901188,
+   "sha256": "e2fba153ed0fd57c5a9d4f1ca57544b8fc5348e559b151559018e67fbeb48620"
+  },
+  {
+   "file": "2024_060.pdf",
+   "anno": 2024,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_060-2-Finanziario.pdf",
+   "byte": 6924527,
+   "sha256": "53578bffffe2d06d23be928e88f5aee368d59ec7fd5523bb3bcace573c69e325"
+  },
+  {
+   "file": "2024_070.pdf",
+   "anno": 2024,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_070-2-Finanziario.pdf",
+   "byte": 1916298,
+   "sha256": "18295606ac55c152d5b8ba539264cf4a6dc09d8083d166a1ec390e5f154f8cf3"
+  },
+  {
+   "file": "2024_080.pdf",
+   "anno": 2024,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_080-2-Finanziario.pdf",
+   "byte": 3189762,
+   "sha256": "e4209cb0a4723be44a85acd84ac07deaf9f256f58bcad559fc2f6b38cf47c4c0"
+  },
+  {
+   "file": "2024_090.pdf",
+   "anno": 2024,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_090-2-Finanziario.pdf",
+   "byte": 1990284,
+   "sha256": "5cd2dad65a44d553ae258ef341747f1ee249eb5807e68304a07b66f6806812e4"
+  },
+  {
+   "file": "2024_100.pdf",
+   "anno": 2024,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_100-2-Finanziario.pdf",
+   "byte": 3539632,
+   "sha256": "459216879dc6679706fc2acb778d65c237f11fcdff7de96f8fd685f7ed15c5f7"
+  },
+  {
+   "file": "2024_110.pdf",
+   "anno": 2024,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_110-2-Finanziario.pdf",
+   "byte": 1484581,
+   "sha256": "8c7b20e79e4772e8193b7373f09a6465dfb2a0f4f6fe6b750f72dad2398be9a6"
+  },
+  {
+   "file": "2024_120.pdf",
+   "anno": 2024,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_120-2-Finanziario.pdf",
+   "byte": 3360677,
+   "sha256": "f2e1a007e070e51de2d25d24d9f8881989123dffc54a0ce789455f456d8d26f2"
+  },
+  {
+   "file": "2024_130.pdf",
+   "anno": 2024,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_130-2-Finanziario.pdf",
+   "byte": 1703344,
+   "sha256": "d68d8cb5f3808f2d6592ad46900d5e8033794428ee056c6c99d9e6cd951a3d91"
+  },
+  {
+   "file": "2024_140.pdf",
+   "anno": 2024,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_140-2-Finanziario.pdf",
+   "byte": 2735751,
+   "sha256": "7d0080a73dfcaac114d4cf747bad430ce2a361b1d909a502d7b0d6776b080f63"
+  },
+  {
+   "file": "2024_150.pdf",
+   "anno": 2024,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_150-2-Finanziario.pdf",
+   "byte": 1627840,
+   "sha256": "4d6769637e6e871e1b686e01b3e23d6a9269c94486820af3214cfefa7a433f57"
+  },
+  {
+   "file": "2024_160.pdf",
+   "anno": 2024,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_160-2-Finanziario.pdf",
+   "byte": 968501,
+   "sha256": "2d08ec94cf911c8878651b26bbff682325e61ed6792cd72f873f294e48c6c069"
+  },
+  {
+   "file": "2025_020.pdf",
+   "anno": 2025,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_020-6-Finanziario.pdf",
+   "byte": 4326425,
+   "sha256": "b96d68f854a7e0fb874bfc2fafc10e113fcc16a92b8370d86892ea69e8ded3d0"
+  },
+  {
+   "file": "2025_030.pdf",
+   "anno": 2025,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_030-2-Finanziario.pdf",
+   "byte": 2045694,
+   "sha256": "89808ebb40b18a43c01655b6a582cfa5790031e662d5d294077459e66bf17c55"
+  },
+  {
+   "file": "2025_040.pdf",
+   "anno": 2025,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_040-2-Finanziario.pdf",
+   "byte": 1612767,
+   "sha256": "772df4dd7b6b23ca1a69fb7450a311ce002e53e2571248ff38aa71d1a308ed61"
+  },
+  {
+   "file": "2025_050.pdf",
+   "anno": 2025,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_050-2-Finanziario.pdf",
+   "byte": 1956974,
+   "sha256": "dfdbfc395ac7374a961ef33bd8448425a089cb590e744ac9f85ce254eaa65582"
+  },
+  {
+   "file": "2025_060.pdf",
+   "anno": 2025,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_060-2-Finanziario.pdf",
+   "byte": 5996565,
+   "sha256": "9382af6db9b3c645ceb37d6d7dd014b98f1f712472ed7da40d4a70df4db1bac5"
+  },
+  {
+   "file": "2025_070.pdf",
+   "anno": 2025,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_070-2-Finanziario.pdf",
+   "byte": 1937054,
+   "sha256": "7178301eacb3660eefcc5633df26e5f7b0aaee1722da395c6398b3f9f796a34c"
+  },
+  {
+   "file": "2025_080.pdf",
+   "anno": 2025,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_080-2-Finanziario.pdf",
+   "byte": 3276733,
+   "sha256": "5f72c47d16ec6ad71829e161f890eca77409b1a76c531fef9291603b00318bab"
+  },
+  {
+   "file": "2025_090.pdf",
+   "anno": 2025,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_090-2-Finanziario.pdf",
+   "byte": 1979197,
+   "sha256": "737c75e62ab6bf23edd20a24a465c56dd0dada2c93767694c4609a719d5bbe3c"
+  },
+  {
+   "file": "2025_100.pdf",
+   "anno": 2025,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_100-2-Finanziario.pdf",
+   "byte": 3575613,
+   "sha256": "6489698443952f92caa42428dcf7d248e5dde070cd98b85e55e296b66f612aad"
+  },
+  {
+   "file": "2025_110.pdf",
+   "anno": 2025,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_110-2-Finanziario.pdf",
+   "byte": 1492204,
+   "sha256": "25c3031a2e4de4486570ee22b5724b83938e4968156271d55ab7173535e2b369"
+  },
+  {
+   "file": "2025_120.pdf",
+   "anno": 2025,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_120-2-Finanziario.pdf",
+   "byte": 3590596,
+   "sha256": "716bbe2892dc502b9648b1800c7b89cb865067e927c3b64d3d181bd308cea966"
+  },
+  {
+   "file": "2025_130.pdf",
+   "anno": 2025,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_130-2-Finanziario.pdf",
+   "byte": 1764303,
+   "sha256": "b6797cce487ee3343991f2365332243cb42f7b247b04fa214ff69c8214f7dcc3"
+  },
+  {
+   "file": "2025_140.pdf",
+   "anno": 2025,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_140-2-Finanziario.pdf",
+   "byte": 2637375,
+   "sha256": "c988c27b2d9966be4059456f07db47ccccba11a7c806e17afe189cb098b40eee"
+  },
+  {
+   "file": "2025_150.pdf",
+   "anno": 2025,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_150-2-Finanziario.pdf",
+   "byte": 1640089,
+   "sha256": "c7554be292bcf6ee6d61077c96980bee0d1fc3e6110cfdb123e6951c4fe0caf4"
+  },
+  {
+   "file": "2025_160.pdf",
+   "anno": 2025,
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_160-2-Finanziario.pdf",
+   "byte": 1055140,
+   "sha256": "b3b64307d249460f8a13944f97f2e1ee53334363c3d8f62526f9ef446b21f95a"
+  }
+ ],
+ "presidenza": [
+  {
+   "file": "conto_2019.pdf",
+   "anno": 2019,
+   "tipo": "conto",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2019/Conto%20finanziario%202019.pdf",
+   "byte": 2507446,
+   "sha256": "416f093196eb18e906f148e89f96d52bbc000dc3ba5b81b92ec2ded7cad3646a"
+  },
+  {
+   "file": "spese_2019.xls",
+   "anno": 2019,
+   "tipo": "spese",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2019/Metadati_2019/Conto%20finanziario%202019.xls",
+   "byte": 275456,
+   "sha256": "3bed157c330cc90da3e4e89ca081f2d5cfe9ef03d503e777baadfa53e60ba70e"
+  },
+  {
+   "file": "entrate_2019.xls",
+   "anno": 2019,
+   "tipo": "entrate",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2019/Metadati_2019/Entrate.xls",
+   "byte": 97792,
+   "sha256": "c0d729ab0d0a4fe59cfa0d2b63102acba63a2c86f6afd8fd166cced663bd6dd3"
+  },
+  {
+   "file": "relazione_2019.pdf",
+   "anno": 2019,
+   "tipo": "relazione",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2019/Relazione%20di%20accompagnamento.pdf",
+   "byte": 9083275,
+   "sha256": "05ed2184bbdf7b2819a2104443c3bdcf180a9599e4fc52df92c2975c6f05d4e5"
+  },
+  {
+   "file": "conto_2020.pdf",
+   "anno": 2020,
+   "tipo": "conto",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2020/03%20-%20conto%20finanziario%202020.pdf",
+   "byte": 1370729,
+   "sha256": "040733fab63e79f9f6a8b91dcc7d097ed01bede295b3185ae9e584b1c9c2c9bb"
+  },
+  {
+   "file": "spese_2020.xls",
+   "anno": 2020,
+   "tipo": "spese",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2020/Metadati2020/Conto%20finanziario%202020.xls",
+   "byte": 274944,
+   "sha256": "1df3e780fcfceab2da12c6ed055496bb79197dcdf4c58e564cf4c152f6d808ff"
+  },
+  {
+   "file": "entrate_2020.xls",
+   "anno": 2020,
+   "tipo": "entrate",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2020/Metadati2020/Entrate.xls",
+   "byte": 79360,
+   "sha256": "63cd736a65ae5918a23e074b6898d3030197456b94c5e335fd0de0309e130525"
+  },
+  {
+   "file": "relazione_2020.pdf",
+   "anno": 2020,
+   "tipo": "relazione",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2020/02%20-%20Relazione%20conto%20finanziario%202020.pdf",
+   "byte": 7177680,
+   "sha256": "8541a30adc5e5470dedf371079c4b1692e03eeea976c75b3af052191e507dc7c"
+  },
+  {
+   "file": "conto_2021.pdf",
+   "anno": 2021,
+   "tipo": "conto",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2021/CONTO%20FINANZIARIO%202021.pdf",
+   "byte": 1239511,
+   "sha256": "9fb7ab1973e04da409614c9673817d51d154e448b2cad10c15f3dc4af2a76e39"
+  },
+  {
+   "file": "spese_2021.xlsx",
+   "anno": 2021,
+   "tipo": "spese",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2021/Metadati/Conto%20finanziario%202021.xlsx",
+   "byte": 120194,
+   "sha256": "ffe60541a81aa0cc84caf42edbcaab6f0503d80abda6495ff608ad6ce6c9c8cf"
+  },
+  {
+   "file": "entrate_2021.xls",
+   "anno": 2021,
+   "tipo": "entrate",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2021/Metadati/Entrata%202021.xls",
+   "byte": 89600,
+   "sha256": "b7b57c63988845fa2a826095682a4f04cee1c733832bab6826e96feb332f165e"
+  },
+  {
+   "file": "relazione_2021.pdf",
+   "anno": 2021,
+   "tipo": "relazione",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2021/Relazione%20conto%20finanziario%202021.pdf",
+   "byte": 5484482,
+   "sha256": "1b3f82a8442bfde662154d787a0a5ce0b5877291569a08e5fa6719c8601f39f5"
+  },
+  {
+   "file": "conto_2022.pdf",
+   "anno": 2022,
+   "tipo": "conto",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2022/Conto%20finanziario%202022.pdf",
+   "byte": 3292830,
+   "sha256": "4c7dd3f2dc3db6996485fe8596896877918c5f686abab92d2541e64008a6b0c8"
+  },
+  {
+   "file": "spese_2022.xlsx",
+   "anno": 2022,
+   "tipo": "spese",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2022/Conto%20finanziario%202022%20.xlsx",
+   "byte": 127532,
+   "sha256": "82d305465fa05a60765946d86bc8b9072a46a9d1254daa32e29ef92c0f116bc9"
+  },
+  {
+   "file": "entrate_2022.xls",
+   "anno": 2022,
+   "tipo": "entrate",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2022/Entrata%202022.xls",
+   "byte": 129536,
+   "sha256": "54dc6148404a9c634a30f6f39c87fee15b0f8ee9187b9d04cdbf3ad1d142b268"
+  },
+  {
+   "file": "relazione_2022.pdf",
+   "anno": 2022,
+   "tipo": "relazione",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2022/Relazione%20conto%20finanziario%202022.pdf",
+   "byte": 8962125,
+   "sha256": "037235cd8322c250cb624bee1bdff7ac6251f40e6f437cb243844107e1e69bdc"
+  },
+  {
+   "file": "conto_2023.pdf",
+   "anno": 2023,
+   "tipo": "conto",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2023/conto%20finanziario%202023.pdf",
+   "byte": 1590568,
+   "sha256": "d671930679529aaa629d58797266b02c0307a7328dbfdcdc34a7d4c69d177563"
+  },
+  {
+   "file": "spese_2023.xlsx",
+   "anno": 2023,
+   "tipo": "spese",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2023/Conto%20finanziario%202023.xlsx",
+   "byte": 137271,
+   "sha256": "50bdec5a3faa287026beda9fae6b8684d53bdac1f6487d59418dc1cd7f556378"
+  },
+  {
+   "file": "entrate_2023.xls",
+   "anno": 2023,
+   "tipo": "entrate",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2023/entrate%202023.xls",
+   "byte": 174592,
+   "sha256": "1d7a00a2e53df7ded5ddb80d297cfbb49e9193e425b7c7cb5df256ece346c726"
+  },
+  {
+   "file": "relazione_2023.pdf",
+   "anno": 2023,
+   "tipo": "relazione",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2023/Relazione%20conto%20finanziario%202023.pdf",
+   "byte": 8307087,
+   "sha256": "2a778954d806fb48f36a61a5df0c58d4c180f3e289ed4c79400a61abc9b8cb1a"
+  },
+  {
+   "file": "conto_2024.pdf",
+   "anno": 2024,
+   "tipo": "conto",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2024/Rendiconto%202024_competenza%20e%20residui.pdf",
+   "byte": 658770,
+   "sha256": "74b105dafe93996288b58b978b32e17465d5bc11fc09bd922328b8becb8429b3"
+  },
+  {
+   "file": "spese_2024.xlsx",
+   "anno": 2024,
+   "tipo": "spese",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2024/Conto%20finanziario%202024.xlsx",
+   "byte": 146215,
+   "sha256": "7944cb81a7e9f151b44bb5577d380cd8adf9671ddbebcc1ad530b91b90615603"
+  },
+  {
+   "file": "entrate_2024.xlsx",
+   "anno": 2024,
+   "tipo": "entrate",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2024/Entrata%202024.xlsx",
+   "byte": 45055,
+   "sha256": "64a5d3590ba44f5f5d2b93d6317407f87a5d2b427aa3e7bb2003d09017e89048"
+  },
+  {
+   "file": "relazione_2024.pdf",
+   "anno": 2024,
+   "tipo": "relazione",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2024/Relazione%20rendiconto%202024.pdf",
+   "byte": 6247493,
+   "sha256": "b59d89d03d73d6951a6d49bd5aefddf319e589b1d942a355d35b29cae5ff4534"
+  },
+  {
+   "file": "conto_2025.pdf",
+   "anno": 2025,
+   "tipo": "conto",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2025/Rendiconto_2025.pdf",
+   "byte": 618971,
+   "sha256": "6825e283d2cde20aaf9dfa7a9d7727eea295224e81de5675df1fa9b07d89f014"
+  },
+  {
+   "file": "spese_2025.xlsx",
+   "anno": 2025,
+   "tipo": "spese",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2025/Rendiconto%20finanziario%202025.xlsx",
+   "byte": 132323,
+   "sha256": "482e6924de15ef5ba549c60682704c983aa87fe8e581f158e9aca1951fba1e3e"
+  },
+  {
+   "file": "entrate_2025.xlsx",
+   "anno": 2025,
+   "tipo": "entrate",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2025/Entrata%20rendiconto%202025.xlsx",
+   "byte": 68394,
+   "sha256": "ce8ac7508413ac5cc2e51ac5d5886d364e0bc52da8e94777870d6b6375a443e9"
+  },
+  {
+   "file": "relazione_2025.pdf",
+   "anno": 2025,
+   "tipo": "relazione",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2025/Relazione_rendiconto_2025.pdf",
+   "byte": 7169207,
+   "sha256": "573421c53062690bb80e4798d6f6a58454e41ed88bc2a48c12107559c9e98096"
+  }
+ ]
+}

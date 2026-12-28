@@ -1,0 +1,97 @@
+"""Contratto della ricerca sui fondi nuovi delle leggi di bilancio 2008-2025."""
+
+import copy
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "research/fondi-manovre-2008-2025/scripts"))
+
+import leggi_conti  # noqa: E402
+import verifica  # noqa: E402
+
+# Due capitoli in una pagina: il secondo ha un numero nelle note a sinistra che non va letto.
+PAGINA = """\
+2016_080                 CONSUNTIVO PER CAPITOLI/PIANI DI GESTIONE
+                                               RESIDUI        COMPETENZA             CASSA
+  1234 FONDO DI PROVA               INIZ.       100,00          1.000,00          1.100,00
+       TOTALE 99,00                 VARIAZ.                      -200,50           -200,50
+                                    P. DEF.     100,00            799,50            899,50
+                                    PAGATO       40,00            300,00            340,00
+                                    RIM. PG.     60,00            400,00
+                                    TOTALE      100,00            700,00
+                                    EC/MSP                         99,50            559,50
+                                    RS31/12     460,00
+"""
+
+
+class LettoreTest(unittest.TestCase):
+    def test_copies_each_figure_from_its_own_column(self):
+        (riga,) = leggi_conti.leggi("2016_080.pdf", PAGINA)
+        self.assertEqual((riga["anno"], riga["ministero"], riga["capitolo"], riga["pagina"]), ("2016", "080", "1234", "1"))
+        attesi = {
+            "iniziale": 100000,
+            "variazioni": -20050,
+            "definitivo": 79950,
+            "pagato_competenza": 30000,
+            "pagato_residui": 4000,
+            "da_pagare": 40000,
+            "economie": 9950,
+            "economie_residui": 0,
+            "residui_finali": 46000,
+        }
+        self.assertEqual({campo: riga[campo] for campo in leggi_conti.IMPORTI}, attesi)
+
+    def test_ignores_pages_that_are_not_the_account_by_chapter(self):
+        self.assertEqual(leggi_conti.leggi("2016_080.pdf", PAGINA.replace("CONSUNTIVO PER CAPITOLI", "RIEPILOGO")), [])
+
+
+class DatiTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.fondi = verifica.tabella("fondi.csv")
+        cls.anni = verifica.tabella("fondi_anni.csv")
+        cls.tagli = verifica.tabella("tagli_2008.csv")
+        cls.fonti = verifica.fonti()
+
+    def test_committed_tables_respect_the_contract(self):
+        verifica.verifica_dati(self.fondi, self.anni, self.fonti)
+        verifica.verifica_tagli(self.tagli, self.fondi)
+        self.assertEqual({r["file"] for r in self.anni}, set(self.fonti))
+
+    def test_readme_tables_match_the_data(self):
+        testo = (verifica.QUI / "README.md").read_text(encoding="utf-8")
+        for riga in verifica.tabelle(self.fondi):
+            self.assertIn(riga, testo)
+
+    def test_refuses_figures_that_do_not_add_up_or_say_too_much(self):
+        leggibile = next(i for i, f in enumerate(self.fondi) if f["lettura"] == "leggibile")
+        condiviso = next(i for i, f in enumerate(self.fondi) if f["lettura"] == "capitolo condiviso")
+        casi = {
+            "definitivo": lambda fondi, anni: anni[0].__setitem__("definitivo", str(int(anni[0]["definitivo"]) + 1)),
+            "economie": lambda fondi, anni: anni[0].__setitem__("economie", str(int(anni[0]["economie"]) + 1)),
+            "riga ripetuta": lambda fondi, anni: anni.append(dict(anni[0])),
+            "fonte ignota": lambda fondi, anni: anni[0].__setitem__("file", "2008_999.pdf"),
+            "pagato ritoccato": lambda fondi, anni: fondi[leggibile].__setitem__("pagato_mln", "1.234"),
+            "pagato su capitolo condiviso": lambda fondi, anni: fondi[condiviso].__setitem__("pagato_mln", "0.000"),
+            "legame diretto senza pagina": lambda fondi, anni: next(f for f in fondi if f["legame"] == "diretto").__setitem__(
+                "prova_legame", "Fonte ufficiale con comma e capitolo:"
+            ),
+            "legame senza prova": lambda fondi, anni: fondi[0].__setitem__("prova_legame", ""),
+        }
+        for nome, rovina in casi.items():
+            fondi, anni = copy.deepcopy(self.fondi), copy.deepcopy(self.anni)
+            rovina(fondi, anni)
+            with self.subTest(nome), self.assertRaises(verifica.ErroreRicerca):
+                verifica.verifica_dati(fondi, anni, self.fonti)
+
+    def test_refuses_a_changed_2008_cut(self):
+        tagli = copy.deepcopy(self.tagli)
+        tagli[0]["variazione"] = str(int(tagli[0]["variazione"]) - 1)
+        with self.assertRaises(verifica.ErroreRicerca):
+            verifica.verifica_tagli(tagli, self.fondi)
+
+
+if __name__ == "__main__":
+    unittest.main()

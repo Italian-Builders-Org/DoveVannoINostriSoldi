@@ -78,6 +78,7 @@ def decree(row: dict[str, str]) -> dict[str, Any]:
         "prova": row["livello"] or None,
         "capitolo": row["capitolo"] or None,
         "inElencoFebbraio2026": STILL_MISSING in row["mancante_a"].split(),
+        "giratoPresidenza": bool(row["presidenza"]),
         "inizialeEuro": euro(row["iniziale"]),
         "definitivoEuro": euro(row["definitivo"]),
         "impegnatoEuro": euro(row["impegnato"]),

@@ -49,7 +49,7 @@ const GRUPPI: readonly Readonly<{ id: string; nome: string; testo: string; lettu
 const ESEMPI: readonly Readonly<{ manovra: number; articolo: string; comma: string; nome: string; fatto: string }>[] = [
   { manovra: 2020, articolo: "1", comma: "59", nome: "Asili nido e scuole dell'infanzia", fatto: "Più della metà dei pagamenti ai comuni è del 2025" },
   { manovra: 2008, articolo: "1", comma: "244", nome: "Vittime dell'amianto", fatto: "I soldi passano dal ministero del Lavoro all'INAIL" },
-  { manovra: 2008, articolo: "2", comma: "561", nome: "Zone franche urbane", fatto: "I 100 milioni del 2008 e del 2009 sono usciti dal bilancio nel 2011 senza pagamenti. Altri 45 sono arrivati nel 2013 e sono stati pagati" },
+  { manovra: 2022, articolo: "1", comma: "368", nome: "Investimenti turistici", fatto: "A fine 2025 altri 138 milioni erano residui, cioè non ancora pagati" },
   { manovra: 2019, articolo: "1", comma: "982", nome: "Numero unico di emergenza 112", fatto: "Quasi tutto lo stanziato è stato pagato" },
   { manovra: 2023, articolo: "1", comma: "461", nome: "Infrastrutture ad alto rendimento", fatto: "I 100 milioni del 2023 sono usciti dal bilancio nel 2024 senza pagamenti" },
   { manovra: 2023, articolo: "1", comma: "70", nome: "Materiale donato alle scuole con le raccolte punti", fatto: "Le somme del 2023 e del 2024 non sono state impegnate" },
@@ -187,7 +187,7 @@ export default function FondiManovrePage() {
           {passi.map((p) => <li key={p.nome}><span>{p.nome}</span><strong>{inMln(p.valore)} mln</strong><i aria-hidden="true"><b style={{ width: `${(100 * p.valore) / m25.tutti.iniziale}%` }} /></i></li>)}
         </ul>
         <p className={base.note}>
-          In corso d&apos;anno {inMln(m25.tutti.iniziale - m25.tutti.definitivo)} milioni sono stati tolti o spostati. A fine anno {inMln(m25.tutti.nonUsato)} milioni non erano stati impegnati. Quello che è impegnato e non pagato si può pagare negli anni dopo. Per {dedotti2025} misure su {m25.tutti.fondi} il legame con il capitolo è dedotto da nome e importo.
+          In corso d&apos;anno {inMln(m25.tutti.iniziale - m25.tutti.definitivo)} milioni sono stati tolti o spostati. A fine anno {inMln(m25.tutti.nonUsato)} milioni non erano stati impegnati. Quello che è impegnato e non pagato si può pagare negli anni dopo. Nei pagati ci sono {inMln(m25.presidenza.pagato)} milioni di {m25.presidenza.fondi} misure passati alla Presidenza del Consiglio: non vuol dire che siano già arrivati ai destinatari. Per {dedotti2025} misure su {m25.tutti.fondi} il legame con il capitolo è dedotto da nome e importo.
         </p>
         <h3>Le {m25.tutti.fondi} misure e l&apos;elenco dei decreti della Camera</h3>
         <div className={base.prose}>

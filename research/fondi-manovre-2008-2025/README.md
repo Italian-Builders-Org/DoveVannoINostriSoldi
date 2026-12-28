@@ -60,13 +60,13 @@ Sei esempi scelti per mostrare casi diversi, con le cifre lette sul capitolo del
 | Fondo | Stanziati (milioni) | Pagati (milioni) | Legame con il capitolo |
 | --- | ---: | ---: | --- |
 | Vittime dell'amianto (2008, comma 244) | 302,0 | 300,7 | dedotto |
-| Zone franche urbane (2008, articolo 2, comma 561) | 145,0 | 45,0 | dedotto |
 | Numero unico di emergenza 112 (2019, comma 982) | 123,4 | 123,4 | dedotto |
 | Asili nido e scuole dell'infanzia (2020, comma 59) | 700,0 | 317,8 | diretto |
+| Investimenti turistici (2022, comma 368) | 244,0 | 86,2 | diretto |
 | Infrastrutture ad alto rendimento (2023, comma 461) | 100,0 | 0,0 | diretto |
 | Materiale donato alle scuole con le raccolte punti (2023, comma 70) | 65,0 | 0,0 | dedotto |
 
-Le cifre dicono che da quel capitolo non sono usciti pagamenti, o ne sono usciti meno dello stanziato. Non dicono perché. Dove il motivo non è scritto in una fonte, la tabella non lo indica. Per le zone franche i 100 milioni del 2008 e del 2009 sono usciti dal bilancio nel 2011 senza pagamenti e altri 45 sono arrivati nel 2013: lo stanziato li somma.
+Le cifre dicono che da quel capitolo non sono usciti pagamenti, o ne sono usciti meno dello stanziato. Non dicono perché. Dove il motivo non è scritto in una fonte, la tabella non lo indica. Per gli investimenti turistici, a fine 2025 altri 138,0 milioni erano nei residui, cioè non ancora pagati.
 
 ## I tagli di metà 2008
 
@@ -87,7 +87,7 @@ Nei conti il taglio passa da un solo decreto di variazione (DMT 94704), che togl
 | `data/fondi.csv` | 557 fondi, uno per riga: norma, capitolo, prova del legame, come si legge, importi, esito, limiti |
 | `data/fondi_anni.csv` | i conti dei capitoli anno per anno, in centesimi di euro, con file e pagina del PDF |
 | `data/tagli_2008.csv` | i 93 capitoli del decreto di variazione 94704 del 2008, in centesimi di euro |
-| `data/decreti_2025.csv` | le 63 misure della manovra 2025 per cui la legge prevede un decreto attuativo: conti del capitolo nel 2025, in euro, e presenza negli elenchi della Camera |
+| `data/decreti_2025.csv` | le 63 misure della manovra 2025 per cui la legge prevede un decreto attuativo: conti del capitolo nel 2025, in euro, presenza negli elenchi della Camera e passaggio dei soldi alla Presidenza del Consiglio |
 | `sources/manifest.json` | indirizzo, byte e SHA-256 dei 217 PDF dei rendiconti e dei 28 file della Presidenza, più i documenti citati come prova del legame |
 | `scripts/leggi_conti.py` | lettore dei PDF |
 | `scripts/verifica.py` | controlli |
@@ -128,6 +128,7 @@ python3 research/fondi-manovre-2008-2025/scripts/verifica.py --pdf       # rileg
 
 - Pagato vuol dire uscito dal bilancio dello Stato, non arrivato al destinatario finale
 - 418 legami su 497 sono dedotti. Sono letture fatte da un'AI e controllate da un'altra lettura o sui conti, non una fonte ufficiale
+- Tra le 32 misure del 2025 con un capitolo proprio, 9 sono passate alla Presidenza del Consiglio. Per il ministero sono 37,7 milioni pagati, ma non vuol dire che siano arrivati ai destinatari
 - I conti della Presidenza del Consiglio letti qui vanno dal 2019 al 2025, e nessun fondo leggibile di quegli anni risulta tra le sue entrate. Per gli anni prima il controllo si basa su nome e codice del capitolo, quindi qualche trasferimento può essere rimasto tra i pagati
 - Alcune economie sono somme da iscrivere negli anni dopo. Se tornano sul capitolo, lo stanziato le conta due volte. Il caso più grande è il fondo italiano per il clima (2022, comma 488), con 840 milioni del 2022
 - Nella legge finanziaria 2009 (203/2008) non sono stati trovati fondi nuovi, quindi le manovre sono 17

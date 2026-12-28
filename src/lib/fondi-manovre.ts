@@ -25,7 +25,7 @@ export type Fondo = Readonly<{
 }>;
 export type FondoLeggibile = Fondo & Readonly<{ stanziatoMln: number; pagatoMln: number }>;
 export type Decreto = Readonly<{
-  comma: number; oggetto: string; previstoEuro: number | null; legame: string; prova: string | null; capitolo: string | null; inElencoFebbraio2026: boolean;
+  comma: number; oggetto: string; previstoEuro: number | null; legame: string; prova: string | null; capitolo: string | null; inElencoFebbraio2026: boolean; giratoPresidenza: boolean;
   inizialeEuro: number | null; definitivoEuro: number | null; impegnatoEuro: number | null; pagatoEuro: number | null; nonUsatoEuro: number | null;
 }>;
 export type DecretoSeguito = Decreto & Readonly<{ inizialeEuro: number; definitivoEuro: number; impegnatoEuro: number; pagatoEuro: number; nonUsatoEuro: number }>;
@@ -82,7 +82,7 @@ export function parseFondiManovre(raw: unknown): FondiManovre {
   for (const row of data.decreti2025) {
     if (commi.has(row.comma)) fail(`decreto ripetuto: comma ${row.comma}`);
     commi.add(row.comma);
-    if (!Number.isInteger(row.comma) || !text(row.oggetto) || typeof row.inElencoFebbraio2026 !== "boolean") fail(`comma ${row.comma}: campi mancanti`);
+    if (!Number.isInteger(row.comma) || !text(row.oggetto) || typeof row.inElencoFebbraio2026 !== "boolean" || typeof row.giratoPresidenza !== "boolean") fail(`comma ${row.comma}: campi mancanti`);
     const values = [row.inizialeEuro, row.definitivoEuro, row.impegnatoEuro, row.pagatoEuro, row.nonUsatoEuro];
     if (![row.previstoEuro, ...values].every(amount)) fail(`comma ${row.comma}: importo`);
     if (values.some((v) => (v === null) === isSeguito(row))) fail(`comma ${row.comma}: importi e legame`);
@@ -130,6 +130,7 @@ export function manovra2025(decreti: readonly Decreto[]) {
     decreti: decreti.length,
     previsto: decreti.reduce((all, row) => all + cents(row.previstoEuro ?? 0), 0) / 100,
     tutti: group(rows),
+    presidenza: group(rows.filter((r) => r.giratoPresidenza)),
     inElenco: group(rows.filter((r) => r.inElencoFebbraio2026)),
     fuoriElenco: group(rows.filter((r) => !r.inElencoFebbraio2026)),
     fermi: rows.filter((r) => r.impegnatoEuro === 0).sort((a, b) => b.definitivoEuro + b.inizialeEuro - a.definitivoEuro - a.inizialeEuro || a.comma - b.comma),

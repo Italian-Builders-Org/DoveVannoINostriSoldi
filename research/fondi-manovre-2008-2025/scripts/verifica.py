@@ -51,6 +51,8 @@ QUOTE = ("90% o più", "dal 50 al 90%", "dal 2 al 50%", "meno del 2%")
 # Entrate e uscite dello stesso anno si annullano: nel PDF il capitolo c'è, ma senza cifre.
 RIGA_VUOTA = {"2017-433-216"}
 # Centesimi di euro. "previsto" vale per tutte le 63 misure, il resto per le 32 con un capitolo proprio.
+# Capitoli del ministero dell'Economia che il conto finanziario 2025 della Presidenza registra in entrata.
+PRESIDENZA_2025 = {"215", "225", "261", "269", "271", "725", "854", "900", "904"}
 ATTESI_2025 = {
     "previsto": 302_581_840_000,
     "iniziale": 96_336_700_000,
@@ -181,6 +183,8 @@ def verifica_decreti(decreti: list[dict[str, str]]) -> None:
         controlla(v["pagato"] + v["da_pagare"] == v["impegnato"], f"{dove}: pagato e da pagare non danno l'impegnato")
         totali.update(v)
         totali["ancora in elenco"] += "feb26" in riga["mancante_a"].split()
+    presidenza = {r["comma"] for r in decreti if r["presidenza"]}
+    controlla(presidenza == PRESIDENZA_2025, "decreti_2025.csv: misure girate alla Presidenza diverse da quelle nel suo conto 2025")
     attesi = ATTESI_2025
     controlla({k: totali[k] for k in attesi} == attesi, "decreti_2025.csv: i totali non tornano")
 

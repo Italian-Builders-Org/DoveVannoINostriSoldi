@@ -82,6 +82,7 @@ test("the 2025 totals are the ones read in the accounts", () => {
   const m = lib.manovra2025(data.decreti2025);
   assert.deepEqual({ decreti: m.decreti, previsto: m.previsto }, { decreti: 63, previsto: 3025818400 });
   assert.deepEqual(m.tutti, { fondi: 32, iniziale: 963367000, definitivo: 930392677, impegnato: 902389119.77, pagato: 765999951.55, nonUsato: 28003557.23, fermi: 5 });
+  assert.deepEqual([m.presidenza.fondi, m.presidenza.pagato], [9, 37740000]);
   assert.deepEqual([m.inElenco.fondi, m.fuoriElenco.fondi, m.fuoriElenco.fermi], [11, 21, 0]);
   assert.deepEqual(m.fermi.map((r) => r.comma).sort((a, b) => a - b), [118, 241, 315, 346, 894]);
 });

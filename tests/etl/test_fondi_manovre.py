@@ -110,7 +110,7 @@ class DatiTest(unittest.TestCase):
         decreti = verifica.tabella("decreti_2025.csv")
         verifica.verifica_decreti(decreti)
         seguito = next(i for i, r in enumerate(decreti) if r["legame"] == "capitolo proprio" and "feb26" in r["mancante_a"])
-        for campo, valore in {"iniziale": "1.00", "pagato": "0.01", "stanziato_manovra": "1", "mancante_a": "mag25"}.items():
+        for campo, valore in {"iniziale": "1.00", "pagato": "0.01", "stanziato_manovra": "1", "mancante_a": "mag25", "presidenza": "sì"}.items():
             rovinati = copy.deepcopy(decreti)
             rovinati[seguito][campo] = valore
             with self.subTest(campo), self.assertRaises(verifica.ErroreRicerca):

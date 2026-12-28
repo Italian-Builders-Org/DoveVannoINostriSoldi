@@ -23,6 +23,14 @@ export const HOME_UPDATES_MAX = 3;
 
 export const HOME_UPDATES: readonly HomeUpdate[] = [
   {
+    id: "spesa-informatica",
+    date: "2026-12-28",
+    href: "/studi/spesa-informatica",
+    kind: "Studio",
+    title: "Quanto spende la PA in informatica",
+    summary: "Regioni, sanità, Comuni e università pagano il doppio del 2019. Da chi comprano e quanto si subappalta.",
+  },
+  {
     id: "leggi-di-bilancio",
     date: "2026-12-27",
     href: "/studi/leggi-di-bilancio",
@@ -37,13 +45,5 @@ export const HOME_UPDATES: readonly HomeUpdate[] = [
     kind: "Dati",
     title: "Aiuti di Stato: chi li concede e quanto valgono",
     summary: "Enti, misure, società e regioni da dicembre 2016 al 2 dicembre 2026, con le garanzie a parte.",
-  },
-  {
-    id: "manovra-2027",
-    date: "2026-12-26",
-    href: "/manovra/2027",
-    kind: "Dati",
-    title: "Manovra 2027: dove vanno i soldi",
-    summary: "Spesa, entrate, tasse che cambiano, bonus e contributi della legge di bilancio, in una pagina.",
   },
 ];

@@ -4885,6 +4885,31 @@
       "trustModel": "Estratto deterministico del registro comunale ISTAT SITUAS già versionato (src/data/generated/istat-municipality-geography.json, ultima edizione): 478 Comuni con contributi, 20 Regioni e Italia, un solo anno di popolazione. Un Comune assente, in un'altra Regione o senza residenti ferma la generazione; il lettore runtime ricontrolla che le Regioni diano il totale nazionale."
     },
     {
+      "id": "spesa-informatica",
+      "owner": "Studio Spesa informatica e subappalti 2019-2025: pagamenti SIOPE e contratti ANAC",
+      "files": [
+        "src/data/generated/spesa-informatica.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": null,
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_spesa_informatica.py"
+      ],
+      "nodeTests": [
+        "tests/spesa-informatica.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/spesa_informatica.py --siope DIR --anac DIR --out src/data/generated/spesa-informatica.json",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/spesa-informatica.source.json",
+      "trustModel": "File SIOPE e ANAC bloccati per byte e SHA-256 nella spec. La spesa viene dai pagamenti; gli importi ANAC del 2024-2025 non sono sommati perché alcuni riportano il tetto dell'accordo quadro o la partita IVA del fornitore. Il lettore rifiuta il file se le parti non danno i totali. Ministeri, INPS, INAIL e agenzie fiscali non sono nei pagamenti; persone e ditte individuali non sono nominate."
+    },
+    {
       "id": "leggi-di-bilancio",
       "owner": "Studio Leggi di bilancio 2017-2026: richiami alle manovre precedenti, comma per comma",
       "files": [

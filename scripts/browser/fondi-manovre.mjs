@@ -73,6 +73,12 @@ try {
         const bars = await page.$$eval("[data-periodo]", (all) => all.map((el) => [...el.querySelectorAll("b")].reduce((n, b) => n + Number(b.textContent), 0)));
         assert.deepEqual(bars, [[2008, 2014], [2015, 2018], [2019, 2025]].map(([a, b]) => leggibili.filter((f) => f.manovra >= a && f.manovra <= b).length));
         assert.equal((await page.$$("[data-esempio]")).length, 6);
+        const law2025 = await page.$eval("#manovra-2025", (el) => el.innerText);
+        for (const shown of ["3.025,8", "963,4", "902,4", "766,0"]) assert.ok(law2025.includes(shown), `manovra 2025: manca ${shown}`);
+        for (const { stanziatoMln, pagatoMln, id } of fondi.filter((f) => ["2020-59-1613", "2008-1/244-171"].includes(f.id))) {
+          const card = await page.$eval(`[data-esempio="${id}"]`, (el) => el.innerText);
+          for (const value of [stanziatoMln, pagatoMln]) assert.ok(card.includes(new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value)), `${id}: ${value}`);
+        }
         assert.equal((await page.$$("[data-fermo]")).length, decreti2025.filter((d) => d.impegnatoEuro === 0).length);
         assert.equal((await page.$$("[data-taglio]")).length, tagli2008.fondi.filter((f) => f.azzerato).length);
 
@@ -82,6 +88,7 @@ try {
         await page.$eval("[data-cerca] > button", (el) => el.click());
         await settle();
         assert.equal((await rows(page)).length, 40);
+        assert.equal(await page.evaluate(() => document.activeElement?.closest("[data-fondo]")?.dataset.fondo), (await rows(page))[20], "il focus va sul primo fondo aggiunto");
         await type(page, "comma 59");
         assert.equal(await status(page), count((f) => f.comma === "59"));
         assert.ok((await rows(page)).includes(fondi.find((f) => f.manovra === 2020 && f.comma === "59").id));

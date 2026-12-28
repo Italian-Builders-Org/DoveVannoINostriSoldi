@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Snapshot of /studi/fondi-manovre from the committed research tables, without network.
 
-Input: research/fondi-manovre-2008-2025/data (fondi.csv, tagli_2008.csv, decreti_2025.csv).
+Input: research/fondi-manovre-2008-2025/data (fondi.csv, fondi_anni.csv, tagli_2008.csv,
+decreti_2025.csv). Funds with a chapter of their own keep the cents of the yearly accounts:
+on rounded millions a fund paid at 89.96% would count as 90%.
 The figures were read from the State accounts by the research scripts, which can read every
 PDF again (scripts/verifica.py --scarica --pdf). Here nothing is estimated: an empty cell
 becomes null, never zero, and a table that breaks its contract stops the build.
@@ -61,7 +63,7 @@ def fund(row: dict[str, str]) -> dict[str, Any]:
         "lettura": row["lettura"],
         "esito": row["esito"] or None,
         "nota": row["nota"] or None,
-        "fonteEsito": row["url_esito"] or None,
+        "fontiEsito": row["url_esito"].split(),
     }
     out.update({name: millions(row[column]) for name, column in AMOUNTS.items()})
     return out
@@ -84,8 +86,18 @@ def decree(row: dict[str, str]) -> dict[str, Any]:
     }
 
 
-def build(funds: list[dict[str, str]], cuts: list[dict[str, str]], decrees: list[dict[str, str]]) -> dict[str, Any]:
+def totals(years: list[dict[str, str]]) -> dict[str, tuple[int, int]]:
+    """Cents allocated and paid by each fund, over all its years."""
+    out: dict[str, tuple[int, int]] = {}
+    for row in years:
+        allocated, paid = out.get(row["id"], (0, 0))
+        out[row["id"]] = (allocated + int(row["definitivo"]), paid + int(row["pagato_competenza"]) + int(row["pagato_residui"]))
+    return out
+
+
+def build(funds: list[dict[str, str]], years: list[dict[str, str]], cuts: list[dict[str, str]], decrees: list[dict[str, str]]) -> dict[str, Any]:
     rows = [fund(row) for row in funds]
+    accounts = totals(years)
     known = {row["id"]: row for row in rows}
     if len(known) != len(rows):
         raise FundsError("fondi ripetuti")
@@ -93,6 +105,11 @@ def build(funds: list[dict[str, str]], cuts: list[dict[str, str]], decrees: list
         own = row["lettura"] == "leggibile"
         if own != (row["pagatoMln"] is not None) or own != (row["stanziatoMln"] is not None):
             raise FundsError(f"{row['id']}: pagato e lettura non concordano")
+        if own:
+            allocated, paid = accounts.get(row["id"], (0, 0))
+            if (row["stanziatoMln"], row["pagatoMln"]) != (millions(f"{allocated / 1e8:.3f}"), millions(f"{paid / 1e8:.3f}")):
+                raise FundsError(f"{row['id']}: importi diversi dai conti annuali")
+            row["stanziatoMln"], row["pagatoMln"] = allocated / 1e8, paid / 1e8
     laws = [decree(row) for row in decrees]
     if len({row["comma"] for row in laws}) != len(laws):
         raise FundsError("decreti 2025 ripetuti")
@@ -129,7 +146,7 @@ def table(name: str) -> list[dict[str, str]]:
 
 
 def rebuild() -> str:
-    payload = build(table("fondi.csv"), table("tagli_2008.csv"), table("decreti_2025.csv"))
+    payload = build(table("fondi.csv"), table("fondi_anni.csv"), table("tagli_2008.csv"), table("decreti_2025.csv"))
     return json.dumps(payload, ensure_ascii=False, indent=1) + "\n"
 
 

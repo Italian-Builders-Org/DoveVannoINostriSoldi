@@ -28,7 +28,7 @@ export const HOME_UPDATES: readonly HomeUpdate[] = [
     href: "/studi/fondi-manovre",
     kind: "Studio",
     title: "Che fine fanno i fondi delle manovre",
-    summary: "557 fondi creati dal 2008 al 2025 cercati nei rendiconti dello Stato. 167 si seguono fino al pagamento.",
+    summary: "557 fondi creati dal 2008 al 2025 cercati nei rendiconti dello Stato. 163 si seguono fino al pagamento.",
   },
   {
     id: "leggi-di-bilancio",

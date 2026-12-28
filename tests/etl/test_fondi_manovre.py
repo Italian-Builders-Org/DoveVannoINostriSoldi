@@ -2,8 +2,10 @@
 
 import copy
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "research/fondi-manovre-2008-2025/scripts"))
@@ -63,7 +65,7 @@ class DatiTest(unittest.TestCase):
 
     def test_readme_tables_match_the_data(self):
         testo = (verifica.QUI / "README.md").read_text(encoding="utf-8")
-        for riga in verifica.tabelle(self.fondi):
+        for riga in verifica.tabelle(self.fondi, self.anni):
             self.assertIn(riga, testo)
 
     def test_refuses_figures_that_do_not_add_up_or_say_too_much(self):
@@ -90,6 +92,30 @@ class DatiTest(unittest.TestCase):
             with self.subTest(nome), self.assertRaises(verifica.ErroreRicerca):
                 verifica.verifica_dati(fondi, anni, self.fonti)
 
+    def test_refuses_amounts_of_the_presidency_and_of_shared_chapters_that_do_not_match(self):
+        girato = next(i for i, f in enumerate(self.fondi) if f["pagato_presidenza_mln"] not in ("", "0.000"))
+        condiviso = next(i for i, f in enumerate(self.fondi) if f["pagato_massimo_mln"] not in ("", "0.0"))
+        casi = {
+            "trasferito": (girato, "trasferito_presidenza_mln"),
+            "pagato dalla Presidenza": (girato, "pagato_presidenza_mln"),
+            "massimo": (condiviso, "pagato_massimo_mln"),
+        }
+        for nome, (indice, campo) in casi.items():
+            fondi = copy.deepcopy(self.fondi)
+            fondi[indice][campo] = str(float(fondi[indice][campo]) * 1000)
+            with self.subTest(nome), self.assertRaises(verifica.ErroreRicerca):
+                verifica.verifica_dati(fondi, self.anni, self.fonti)
+
+    def test_refuses_changed_2025_measures(self):
+        decreti = verifica.tabella("decreti_2025.csv")
+        verifica.verifica_decreti(decreti)
+        seguito = next(i for i, r in enumerate(decreti) if r["legame"] == "capitolo proprio" and "feb26" in r["mancante_a"])
+        for campo, valore in {"iniziale": "1.00", "pagato": "0.01", "stanziato_manovra": "1", "mancante_a": "mag25"}.items():
+            rovinati = copy.deepcopy(decreti)
+            rovinati[seguito][campo] = valore
+            with self.subTest(campo), self.assertRaises(verifica.ErroreRicerca):
+                verifica.verifica_decreti(rovinati)
+
     def test_refuses_a_changed_2008_cut(self):
         tagli = copy.deepcopy(self.tagli)
         tagli[0]["variazione"] = str(int(tagli[0]["variazione"]) - 1)
@@ -99,7 +125,7 @@ class DatiTest(unittest.TestCase):
 
 class SnapshotTest(unittest.TestCase):
     def setUp(self):
-        self.tables = [etl.table(name) for name in ("fondi.csv", "tagli_2008.csv", "decreti_2025.csv")]
+        self.tables = [etl.table(name) for name in ("fondi.csv", "fondi_anni.csv", "tagli_2008.csv", "decreti_2025.csv")]
 
     def test_the_committed_snapshot_is_the_research(self):
         self.assertEqual(etl.OUTPUT.read_text(encoding="utf-8"), etl.rebuild())
@@ -109,9 +135,21 @@ class SnapshotTest(unittest.TestCase):
         self.assertEqual(etl.millions("0.000"), 0)
         self.assertIsNone(etl.euro(""))
 
+    def test_check_fails_when_the_snapshot_differs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            changed = Path(folder) / "snapshot.json"
+            changed.write_text(etl.rebuild().replace("557", "558") + " ", encoding="utf-8")
+            with mock.patch.object(etl, "OUTPUT", changed), mock.patch.object(sys, "argv", ["fondi_manovre.py", "--check"]):
+                with self.assertRaises(SystemExit):
+                    etl.main()
+
     def test_refuses_amounts_in_the_wrong_place(self):
-        funds, cuts, decrees = self.tables
+        funds, years, cuts, decrees = self.tables
+        own = next(f for f in funds if f["lettura"] == "leggibile")["id"]
         cases = {
+            "allocation on a shared chapter": lambda: next(f for f in funds if f["lettura"] == "capitolo condiviso").__setitem__("stanziato_mln", "1.000"),
+            "yearly accounts changed": lambda: next(y for y in years if y["id"] == own).__setitem__("definitivo", "1"),
+            "decree repeated": lambda: decrees.append(dict(decrees[0])),
             "payment on a shared chapter": lambda: next(f for f in funds if f["lettura"] == "capitolo condiviso").__setitem__("pagato_mln", "1.000"),
             "fund repeated": lambda: funds.append(dict(funds[0])),
             "2025 payment without a chapter": lambda: next(d for d in decrees if d["legame"] == "non trovato").__setitem__("pagato", "1.00"),
@@ -119,10 +157,10 @@ class SnapshotTest(unittest.TestCase):
         }
         for name, damage in cases.items():
             self.setUp()
-            funds, cuts, decrees = self.tables
+            funds, years, cuts, decrees = self.tables
             damage()
             with self.subTest(name), self.assertRaises(etl.FundsError):
-                etl.build(funds, cuts, decrees)
+                etl.build(funds, years, cuts, decrees)
 
 
 if __name__ == "__main__":

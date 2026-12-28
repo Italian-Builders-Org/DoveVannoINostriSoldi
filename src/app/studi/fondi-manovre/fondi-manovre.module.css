@@ -41,6 +41,9 @@
 .cifre strong { font-size: var(--text-xl); }
 .esempi li > i { grid-column: 1 / -1; display: block; height: 18px; background: var(--chart-map-2); }
 .esempi li > i > b { display: block; height: 100%; background: var(--chart-data-primary); }
+/* The light part alone is faint on the page: a thin line keeps its length readable. */
+.esempi li > i, .importi i, .periodi [data-passo="3"], .scala [data-passo="3"] { outline: 1px solid var(--color-neutral-500); outline-offset: -1px; }
+.fatto { grid-column: 1 / -1; max-width: 78ch; margin: 0; font-size: var(--text-sm); line-height: 1.45; }
 .esempi .rif { grid-column: 1 / -1; }
 
 /* ── 2025, from the decree to the payment ── */

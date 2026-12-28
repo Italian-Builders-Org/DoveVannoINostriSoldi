@@ -25,6 +25,12 @@
    "titolare": "Ragioneria generale dello Stato, allegati tecnici per ministero, nomenclatore degli atti",
    "url": "https://www.rgs.mef.gov.it/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/",
    "nota": "edizioni 2024 e 2027"
+  },
+  {
+   "cosa": "Conto consuntivo 2008 degli Affari esteri, per 11 capitoli di data/tagli_2008.csv",
+   "titolare": "Ragioneria generale dello Stato",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Rendiconto/Conto_del_bilancio_e_Conto_del_patrimonio/2008/Conto-del-/06_affari-esteri---Conto-consuntivo-per-capitoli-articoli-.pdf",
+   "sha256": "92f3158c26ee5903f76d7c36ce4ff51e1bd40d8d0b8709bb326c9120521e6b60"
   }
  ],
  "documenti_citati_nel_legame": [

@@ -364,7 +364,7 @@ export default function StudiesPage() {
           title: "Che fine fanno i fondi nuovi delle leggi di bilancio",
           href: "/studi/fondi-manovre",
           summary:
-            "557 fondi creati dalle manovre dal 2008 al 2025 cercati nei rendiconti dello Stato: quanti si riescono a seguire, quanto è stato pagato e dove si perdono le tracce.",
+            "557 fondi creati dalle manovre dal 2008 al 2025 cercati nei rendiconti dello Stato: quanti si riescono a seguire, quanto è stato pagato e perché per gli altri non si può dire.",
           cta: "Leggi lo studio",
         },
         {

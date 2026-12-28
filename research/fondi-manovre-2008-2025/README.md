@@ -6,26 +6,26 @@ Riguarda la parte della issue #1070 sui fondi stanziati che restano inutilizzati
 
 ## Che cosa si riesce a leggere
 
-Un fondo si segue bene solo quando ha un capitolo di bilancio tutto suo. Per questo i fondi che si leggono sono 167 su 557.
+Un fondo si segue bene solo quando ha un capitolo di bilancio tutto suo. Per questo i fondi che si leggono sono 163 su 557.
 
 | Come si legge il fondo | 2008-2014 | 2015-2018 | 2019-2025 | Totale |
 | --- | ---: | ---: | ---: | ---: |
-| Leggibile | 29 | 52 | 86 | 167 |
-| Capitolo condiviso | 14 | 19 | 91 | 124 |
-| Da ripartire o tolto | 33 | 26 | 59 | 118 |
-| Girato alla Presidenza del Consiglio | 0 | 6 | 56 | 62 |
+| Leggibile | 26 | 52 | 85 | 163 |
+| Capitolo condiviso | 14 | 19 | 90 | 123 |
+| Da ripartire o tolto | 34 | 26 | 59 | 119 |
+| Girato alla Presidenza del Consiglio | 2 | 6 | 58 | 66 |
 | Diviso fra molti capitoli | 0 | 0 | 2 | 2 |
 | Capitolo indicato, conto non ricostruito | 0 | 0 | 24 | 24 |
 | Senza capitolo | 17 | 14 | 29 | 60 |
 | Totale | 93 | 117 | 347 | 557 |
 
 - **Leggibile:** il capitolo contiene solo i soldi del fondo, compresi i rifinanziamenti successivi. Se un altro fondo della tabella indica lo stesso capitolo, lo dice la nota
-- **Capitolo condiviso:** ci sono anche soldi di altre norme. Per i 91 fondi del 2019-2025 la tabella riporta il pagato minimo e massimo compatibile con i conti. Quando coincidono, il pagato del fondo è noto
+- **Capitolo condiviso:** ci sono anche soldi di altre norme. Per i 90 fondi del 2019-2025 la tabella riporta il pagato minimo e massimo compatibile con i conti. Quando coincidono, il pagato del fondo è noto
 - **Da ripartire o tolto:** il capitolo serve a passare i soldi ad altri, oppure i soldi sono stati tolti in corso d'anno. Zero sul capitolo di partenza non vuol dire non speso, quindi conta la colonna `esito`
-- **Girato alla Presidenza del Consiglio:** nel conto del ministero "pagato" vuol dire trasferito. Per 42 di questi fondi la tabella riporta anche quanto ha impegnato e pagato la Presidenza
+- **Girato alla Presidenza del Consiglio:** nel conto del ministero "pagato" vuol dire trasferito. Per 43 di questi fondi la tabella riporta anche quanto ha impegnato e pagato la Presidenza
 - **Capitolo indicato, conto non ricostruito:** una fonte o il nome indicano un capitolo, ma la quota del fondo non è stata separata dal resto
 
-## I 118 fondi da ripartire o tolti
+## I 119 fondi da ripartire o tolti
 
 | Esito | 2008-2014 | 2015-2018 | 2019-2025 | Totale |
 | --- | ---: | ---: | ---: | ---: |
@@ -33,40 +33,40 @@ Un fondo si segue bene solo quando ha un capitolo di bilancio tutto suo. Per que
 | Usato per lo scopo del fondo | 0 | 20 | 0 | 20 |
 | Tagliato o usato per altro | 1 | 6 | 12 | 19 |
 | Tagliato nel 2008 | 14 | 0 | 0 | 14 |
-| In gran parte non usato | 0 | 0 | 7 | 7 |
+| In gran parte non usato | 1 | 0 | 7 | 8 |
 | Pagato dal capitolo | 1 | 0 | 4 | 5 |
 | Nessun pagamento sul capitolo | 4 | 0 | 0 | 4 |
 | Rinviato agli anni dopo | 0 | 0 | 2 | 2 |
 | Spostato, arrivo non trovato | 0 | 0 | 2 | 2 |
 | Non trovato | 0 | 0 | 2 | 2 |
 
-L'esito riassume il caso prevalente e la nota di ogni fondo spiega il resto. "In gran parte non usato" vuol dire che lo stanziamento è andato per lo più in economia.
+L'esito riassume il caso prevalente. Per 103 fondi una nota spiega il resto, per gli altri 16 c'è solo l'esito. "In gran parte non usato" vuol dire che lo stanziamento è andato per lo più in economia.
 
-## I 167 fondi leggibili
+## I 163 fondi leggibili
 
 | Quota pagata dello stanziato | 2008-2014 | 2015-2018 | 2019-2025 | Totale |
 | --- | ---: | ---: | ---: | ---: |
-| 90% o più | 17 | 20 | 31 | 68 |
-| Dal 50 al 90% | 3 | 12 | 18 | 33 |
+| 90% o più | 14 | 20 | 30 | 64 |
+| Dal 50 al 90% | 4 | 12 | 18 | 34 |
 | Dal 2 al 50% | 3 | 8 | 18 | 29 |
-| Meno del 2% | 6 | 12 | 19 | 37 |
-| Stanziati (milioni) | 6.438 | 6.638 | 11.154 | |
-| Pagati (milioni) | 2.890 | 5.385 | 8.195 | |
+| Meno del 2% | 5 | 12 | 19 | 36 |
+| Stanziati (milioni) | 5.979 | 6.638 | 11.154 | |
+| Pagati (milioni) | 2.750 | 5.385 | 8.194 | |
 
-Le tre colonne non si possono confrontare tra loro e le percentuali non valgono per tutti i fondi. I 167 non sono un campione: sono quelli che si leggono. I fondi più recenti, inoltre, hanno avuto meno tempo per pagare.
+Le tre colonne non si possono confrontare tra loro e le percentuali non valgono per tutti i fondi. I 163 non sono un campione: sono quelli che si leggono. I fondi più recenti, inoltre, hanno avuto meno tempo per pagare.
 
-Alcuni esempi, con le cifre lette sul capitolo del fondo:
+Sei esempi scelti per mostrare casi diversi, con le cifre lette sul capitolo del fondo. Non rappresentano tutti i fondi:
 
 | Fondo | Stanziati (milioni) | Pagati (milioni) | Legame con il capitolo |
 | --- | ---: | ---: | --- |
-| Riduzione della pressione fiscale (2014, comma 431) | 318,6 | 0,0 | dedotto |
+| Vittime dell'amianto (2008, comma 244) | 302,0 | 300,7 | dedotto |
 | Zone franche urbane (2008, articolo 2, comma 561) | 145,0 | 45,0 | dedotto |
-| Lavoro autonomo e lavoro flessibile (2016, comma 204) | 99,3 | 0,0 | dedotto |
+| Numero unico di emergenza 112 (2019, comma 982) | 123,4 | 123,4 | dedotto |
 | Asili nido e scuole dell'infanzia (2020, comma 59) | 700,0 | 317,8 | diretto |
 | Infrastrutture ad alto rendimento (2023, comma 461) | 100,0 | 0,0 | diretto |
 | Materiale donato alle scuole con le raccolte punti (2023, comma 70) | 65,0 | 0,0 | dedotto |
 
-Le cifre dicono che da quel capitolo non sono usciti pagamenti, o ne sono usciti meno dello stanziato. Non dicono perché. Dove il motivo non è scritto in una fonte, la tabella non lo indica.
+Le cifre dicono che da quel capitolo non sono usciti pagamenti, o ne sono usciti meno dello stanziato. Non dicono perché. Dove il motivo non è scritto in una fonte, la tabella non lo indica. Per le zone franche i 100 milioni del 2008 e del 2009 sono usciti dal bilancio nel 2011 senza pagamenti e altri 45 sono arrivati nel 2013: lo stanziato li somma.
 
 ## I tagli di metà 2008
 
@@ -74,7 +74,7 @@ Il decreto-legge 93/2008, che ha tolto l'ICI sulla prima casa e detassato gli st
 
 - Quattordici hanno perso tutto lo stanziamento dell'anno, 151,25 milioni in totale
 - Il fondo contro i reati sugli animali ha perso 0,5 milioni
-- Il fondo per il trasporto pubblico locale ha perso 113 milioni, rimessi nello stesso anno da un altro decreto di variazione (DMT 98144)
+- Il fondo per il trasporto pubblico locale ha perso 113 milioni, rimessi nello stesso anno da un altro decreto di variazione, cioè un decreto del ministero dell'Economia (DMT 98144)
 
 Quindici fondi sono nell'elenco 1 allegato alla legge di conversione, con gli importi che si leggono nei conti ([dossier del Senato](https://www.parlamento.it/service/PDF/PDFServer/BGT/00736672.pdf), pagine 87-92). Per le navi passeggeri (comma 210) la riga del dossier stampa 5 milioni, ma il totale della colonna torna solo con 1. Il fondo per la responsabilità sociale delle imprese è tolto invece dal comma 9 dello stesso articolo. L'elenco riduce anche altri due fondi di questa ricerca senza un capitolo riconosciuto: rete idrica, 30 milioni, e sport di cittadinanza, 20 milioni.
 
@@ -87,12 +87,12 @@ Nei conti il taglio passa da un solo decreto di variazione (DMT 94704), che togl
 | `data/fondi.csv` | 557 fondi, uno per riga: norma, capitolo, prova del legame, come si legge, importi, esito, limiti |
 | `data/fondi_anni.csv` | i conti dei capitoli anno per anno, in centesimi di euro, con file e pagina del PDF |
 | `data/tagli_2008.csv` | i 93 capitoli del decreto di variazione 94704 del 2008, in centesimi di euro |
-| `data/decreti_2025.csv` | le 63 misure della manovra 2025 che aspettavano un decreto attuativo: conti del capitolo nel 2025, in euro, e presenza negli elenchi della Camera |
+| `data/decreti_2025.csv` | le 63 misure della manovra 2025 per cui la legge prevede un decreto attuativo: conti del capitolo nel 2025, in euro, e presenza negli elenchi della Camera |
 | `sources/manifest.json` | indirizzo, byte e SHA-256 dei 217 PDF dei rendiconti e dei 28 file della Presidenza, più i documenti citati come prova del legame |
 | `scripts/leggi_conti.py` | lettore dei PDF |
 | `scripts/verifica.py` | controlli |
 
-In `fondi.csv` gli importi sono in milioni di euro. Una cella vuota vuol dire che il dato non è disponibile o non si può attribuire al fondo, mai zero. `previsto_mln` è la somma scritta nel comma fino al 2025. `stanziato_mln` è lo stanziamento definitivo e `pagato_mln` è la somma dei pagamenti in competenza e in conto residui.
+In `fondi.csv` gli importi sono in milioni di euro. Una cella vuota vuol dire che il dato non è disponibile o non si può attribuire al fondo, mai zero. `previsto_mln` è la somma scritta nel comma fino al 2025. Per le manovre 2008-2018 un importo annuo permanente è contato una volta sola, quindi può essere più basso dello stanziato. `stanziato_mln` è lo stanziamento definitivo e `pagato_mln` è la somma dei pagamenti in competenza e in conto residui.
 
 ## Fonti
 
@@ -119,7 +119,7 @@ python3 research/fondi-manovre-2008-2025/scripts/verifica.py --scarica   # scari
 python3 research/fondi-manovre-2008-2025/scripts/verifica.py --pdf       # rilegge ogni cifra dai PDF, serve pdftotext
 ```
 
-- Il 28 dicembre 2026 i 217 PDF sono stati riscaricati dagli indirizzi del manifest e 18.513 cifre su 18.513 sono risultate uguali. Un secondo lettore, scritto a parte e basato sulla posizione delle parole nella pagina, dà le stesse cifre
+- Il 28 dicembre 2026 i 217 PDF sono stati riscaricati dagli indirizzi del manifest e 18.737 cifre su 18.737 sono risultate uguali: 18.513 dei conti annuali e 224 delle 32 misure del 2025 con un capitolo proprio. Un secondo lettore, scritto a parte e basato sulla posizione delle parole nella pagina, dà le stesse cifre
 - In ogni riga annuale lo stanziamento iniziale più le variazioni dà il definitivo. Pagato, da pagare ed economie danno lo stesso totale
 - Due letture separate dei capitoli hanno scelto lo stesso capitolo per 92 fondi su 93 nel 2008-2014 e per 114 su 117 nel 2015-2018. I casi diversi sono stati decisi sui conti
 - La rilettura alla cieca di 210 commi del 2008-2014 non ha trovato cifre sbagliate. Quella di 200 commi delle manovre 2017-2026 ha trovato 6 errori, nessuno sugli importi usati nelle somme
@@ -128,7 +128,10 @@ python3 research/fondi-manovre-2008-2025/scripts/verifica.py --pdf       # rileg
 
 - Pagato vuol dire uscito dal bilancio dello Stato, non arrivato al destinatario finale
 - 418 legami su 497 sono dedotti. Sono letture fatte da un'AI e controllate da un'altra lettura o sui conti, non una fonte ufficiale
+- I conti della Presidenza del Consiglio letti qui vanno dal 2019 al 2025, e nessun fondo leggibile di quegli anni risulta tra le sue entrate. Per gli anni prima il controllo si basa su nome e codice del capitolo, quindi qualche trasferimento può essere rimasto tra i pagati
 - Alcune economie sono somme da iscrivere negli anni dopo. Se tornano sul capitolo, lo stanziato le conta due volte. Il caso più grande è il fondo italiano per il clima (2022, comma 488), con 840 milioni del 2022
+- Nella legge finanziaria 2009 (203/2008) non sono stati trovati fondi nuovi, quindi le manovre sono 17
+- Alcuni commi riscrivono un fondo già previsto o raccolgono soldi già stanziati, come le zone franche urbane (2008) e il fondo EXPO (2014). Dove è stato visto, lo dice la nota
 - L'elenco dei fondi viene solo dalle leggi di bilancio. Tra il 2009 e il 2012 molte misure stavano in decreti-legge separati, che qui mancano
 - Per le manovre 2008-2018 non si sa quali decreti attuativi siano stati adottati, perché la banca dati ufficiale parte dal 2019
 - La colonna `decreto` è compilata per 86 fondi delle manovre 2019-2025 e riporta lo stato al 26 dicembre 2026

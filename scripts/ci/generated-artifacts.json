@@ -4907,7 +4907,7 @@
       },
       "refreshWorkflow": null,
       "sourceSpec": null,
-      "trustModel": "Estratto deterministico delle tabelle versionate in research/fondi-manovre-2008-2025, dove i 217 PDF dei rendiconti sono bloccati per byte e SHA-256 e ogni cifra si può rileggere. Il pagato è ammesso solo per i fondi con un capitolo proprio. 418 legami tra comma e capitolo su 497 sono dedotti e ogni riga lo dichiara; il lettore runtime ricontrolla categorie, importi e identità contabili."
+      "trustModel": "Estratto deterministico delle tabelle versionate in research/fondi-manovre-2008-2025, dove i 217 PDF dei rendiconti sono bloccati per byte e SHA-256. Con scripts/verifica.py --pdf si rileggono i conti annuali dei fondi e quelli delle 32 misure 2025 con un capitolo proprio; gli importi della Presidenza e gli intervalli dei capitoli condivisi hanno solo controlli di coerenza. Il pagato è ammesso solo per i fondi con un capitolo proprio. 418 legami tra comma e capitolo su 497 sono dedotti e ogni riga lo dichiara; il lettore runtime ricontrolla categorie, importi e identità contabili."
     },
     {
       "id": "leggi-di-bilancio",

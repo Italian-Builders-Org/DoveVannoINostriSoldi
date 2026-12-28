@@ -50,6 +50,16 @@ ESITI = (
 QUOTE = ("90% o più", "dal 50 al 90%", "dal 2 al 50%", "meno del 2%")
 # Entrate e uscite dello stesso anno si annullano: nel PDF il capitolo c'è, ma senza cifre.
 RIGA_VUOTA = {"2017-433-216"}
+# Centesimi di euro. "previsto" vale per tutte le 63 misure, il resto per le 32 con un capitolo proprio.
+ATTESI_2025 = {
+    "previsto": 302_581_840_000,
+    "iniziale": 96_336_700_000,
+    "definitivo": 93_039_267_700,
+    "impegnato": 90_238_911_977,
+    "pagato": 76_599_995_155,
+    "non_usato": 2_800_355_723,
+    "ancora in elenco": 11,
+}
 SENZA_CONTO = {"diviso fra molti capitoli", "capitolo indicato, conto non ricostruito", "senza capitolo"}
 
 
@@ -76,14 +86,24 @@ def periodo(manovra: int) -> str:
     return "2008-2014" if manovra <= 2014 else "2015-2018" if manovra <= 2018 else "2019-2025"
 
 
+def somme_per_fondo(anni: list[dict[str, str]]) -> dict[str, Counter[str]]:
+    """Centesimi di euro di ogni fondo, sommati su tutti gli anni."""
+    somme: dict[str, Counter[str]] = defaultdict(Counter)
+    for riga in anni:
+        somme[riga["id"]].update({campo: int(riga[campo]) for campo in IMPORTI})
+    return somme
+
+
 def verifica_dati(fondi: list[dict[str, str]], anni: list[dict[str, str]], file: dict[str, dict[str, Any]]) -> None:
     """Identità contabili, chiavi, provenienza e importi derivati."""
     per_id = {riga["id"]: riga for riga in fondi}
     controlla(len(per_id) == len(fondi), "fondi.csv: id ripetuti")
     chiavi = Counter(tuple(r[k] for k in ("id", "anno", "ministero", "capitolo", "piano", "ex_ministero")) for r in anni)
     controlla(max(chiavi.values()) == 1, "fondi_anni.csv: righe ripetute")
-    somme: dict[str, Counter[str]] = defaultdict(Counter)
+    somme = somme_per_fondo(anni)
+    usano: dict[tuple[str, str], set[str]] = defaultdict(set)
     for riga in anni:
+        usano[riga["ministero"], riga["capitolo"]].add(riga["id"])
         dove = f"{riga['id']} {riga['anno']} {riga['ministero']}-{riga['capitolo']}"
         controlla(riga["id"] in per_id, f"{dove}: fondo sconosciuto")
         controlla(int(riga["anno"]) >= int(per_id[riga["id"]]["manovra"]), f"{dove}: anno prima della manovra")
@@ -94,7 +114,6 @@ def verifica_dati(fondi: list[dict[str, str]], anni: list[dict[str, str]], file:
             valori["pagato_competenza"] + valori["da_pagare"] + valori["economie"] == valori["definitivo"],
             f"{dove}: pagato, da pagare ed economie non danno il definitivo",
         )
-        somme[riga["id"]].update(valori)
         girato = "PRESIDENZA DEL CONSIGLIO" in riga["nome"]
         controlla(not girato or per_id[riga["id"]]["lettura"] != "leggibile", f"{dove}: girato alla Presidenza, non pagato")
     for fondo in fondi:
@@ -102,23 +121,68 @@ def verifica_dati(fondi: list[dict[str, str]], anni: list[dict[str, str]], file:
         controlla(lettura in LETTURE, f"{dove}: lettura sconosciuta")
         controlla(bool(fondo["prova_legame"]), f"{dove}: manca la prova del legame")
         controlla(fondo["legame"] != "diretto" or " p. " in fondo["prova_legame"], f"{dove}: legame diretto senza pagina")
+        controlla(all(u.startswith("https://") for u in fondo["url_esito"].split()), f"{dove}: fonte dell'esito")
         controlla((lettura == "senza capitolo") == (fondo["legame"] == "nessuno"), f"{dove}: legame e lettura discordano")
         ha_esito = lettura == "da ripartire o tolto"
         controlla(fondo["esito"] in ESITI if ha_esito else not fondo["esito"], f"{dove}: esito assente o di troppo")
         controlla((dove in somme) == (lettura not in SENZA_CONTO and dove not in RIGA_VUOTA), f"{dove}: conto assente o di troppo")
         controlla((fondo["pagato_mln"] != "") == (lettura == "leggibile"), f"{dove}: pagato scritto dove non si legge")
+        pagato = somme[dove]["pagato_competenza"] + somme[dove]["pagato_residui"] if dove in somme else 0
         if lettura == "leggibile":
-            pagato = somme[dove]["pagato_competenza"] + somme[dove]["pagato_residui"]
+            controlla(pagato <= somme[dove]["definitivo"], f"{dove}: pagato oltre lo stanziato")
             controlla(fondo["pagato_mln"] == f"{pagato / 1e8:.3f}", f"{dove}: pagato diverso dai conti")
             controlla(fondo["stanziato_mln"] == f"{somme[dove]['definitivo'] / 1e8:.3f}", f"{dove}: stanziato diverso")
-        if fondo["pagato_minimo_mln"]:
-            controlla(float(fondo["pagato_minimo_mln"]) <= float(fondo["pagato_massimo_mln"]), f"{dove}: minimo oltre il massimo")
+        condiviso = fondo["pagato_minimo_mln"] or fondo["pagato_massimo_mln"]
+        controlla(not condiviso or lettura == "capitolo condiviso", f"{dove}: minimo e massimo fuori posto")
+        if condiviso:
+            minimo, massimo = float(fondo["pagato_minimo_mln"]), float(fondo["pagato_massimo_mln"])
+            controlla(0 <= minimo <= massimo <= pagato / 1e8 + 0.001, f"{dove}: minimo e massimo oltre il pagato del capitolo")
+        presidenza = [fondo[f"{voce}_presidenza_mln"] for voce in ("trasferito", "impegnato", "pagato")]
+        controlla(not any(presidenza) or lettura == "girato alla Presidenza del Consiglio", f"{dove}: Presidenza fuori posto")
+        if presidenza[0]:
+            controlla(abs(float(presidenza[0]) - pagato / 1e8) < 0.0006, f"{dove}: trasferito diverso dai conti")
+        if presidenza[2]:
+            controlla(float(presidenza[2]) <= float(presidenza[1]), f"{dove}: la Presidenza paga più di quanto impegna")
+    leggibili = {f["id"] for f in fondi if f["lettura"] == "leggibile"}
+    for insieme in usano.values():
+        for uno in insieme & leggibili:
+            for altro in insieme - {uno}:
+                posto = f"manovra {per_id[altro]['manovra']}, "
+                posto += "" if per_id[altro]["articolo"] == "1" else f"articolo {per_id[altro]['articolo']}, "
+                posto += f"comma {per_id[altro]['comma']}"
+                controlla(posto in per_id[uno]["nota"], f"{uno}: la nota non dice che il capitolo è anche di {altro}")
 
 
-def quota(fondo: dict[str, str]) -> str:
-    stanziato, pagato = float(fondo["stanziato_mln"]), float(fondo["pagato_mln"])
-    parte = pagato / stanziato
-    return "90% o più" if parte >= 0.9 else "dal 50 al 90%" if parte >= 0.5 else "dal 2 al 50%" if parte >= 0.02 else "meno del 2%"
+def quota(conto: Counter[str]) -> str:
+    """Sui centesimi: con i milioni arrotondati l'89,96% diventerebbe 90%."""
+    stanziato, pagato = conto["definitivo"], conto["pagato_competenza"] + conto["pagato_residui"]
+    for soglia, voce in ((90, QUOTE[0]), (50, QUOTE[1]), (2, QUOTE[2])):
+        if pagato * 100 >= soglia * stanziato:
+            return voce
+    return QUOTE[3]
+
+
+def verifica_decreti(decreti: list[dict[str, str]]) -> None:
+    """Le 63 misure della manovra 2025: identità contabili e totali."""
+    controlla(len({r["comma"] for r in decreti}) == len(decreti) == 63, "decreti_2025.csv: commi ripetuti o mancanti")
+    campi = ("iniziale", "variazioni", "definitivo", "impegnato", "pagato", "da_pagare", "non_usato")
+    seguiti = [r for r in decreti if r["legame"] == "capitolo proprio"]
+    totali: Counter[str] = Counter()
+    for riga in decreti:
+        dove = f"decreti_2025.csv comma {riga['comma']}"
+        controlla(all((riga[c] != "") == (riga in seguiti) for c in campi), f"{dove}: conto assente o di troppo")
+        controlla(set(riga["mancante_a"].split()) <= {"mag25", "nov25", "feb26", "mag26", "nov26"}, f"{dove}: elenco sconosciuto")
+        totali["previsto"] += round(float(riga["stanziato_manovra"] or 0) * 100)
+        if riga not in seguiti:
+            continue
+        v = {c: round(float(riga[c]) * 100) for c in campi}
+        controlla(v["iniziale"] + v["variazioni"] == v["definitivo"], f"{dove}: definitivo che non torna")
+        controlla(v["impegnato"] + v["non_usato"] == v["definitivo"], f"{dove}: impegnato e non usato non danno il definitivo")
+        controlla(v["pagato"] + v["da_pagare"] == v["impegnato"], f"{dove}: pagato e da pagare non danno l'impegnato")
+        totali.update(v)
+        totali["ancora in elenco"] += "feb26" in riga["mancante_a"].split()
+    attesi = ATTESI_2025
+    controlla({k: totali[k] for k in attesi} == attesi, "decreti_2025.csv: i totali non tornano")
 
 
 def verifica_tagli(tagli: list[dict[str, str]], fondi: list[dict[str, str]]) -> None:
@@ -133,9 +197,10 @@ def verifica_tagli(tagli: list[dict[str, str]], fondi: list[dict[str, str]]) -> 
     controlla(seguiti == citati, "tagli_2008.csv e fondi.csv non indicano gli stessi fondi")
 
 
-def tabelle(fondi: list[dict[str, str]]) -> list[str]:
+def tabelle(fondi: list[dict[str, str]], anni: list[dict[str, str]]) -> list[str]:
     """Le righe delle tabelle del README che si ricavano dai dati."""
     periodi = ("2008-2014", "2015-2018", "2019-2025")
+    somme = somme_per_fondo(anni)
     conta: Counter[tuple[str, str]] = Counter()
     soldi: Counter[tuple[str, str]] = Counter()
     for fondo in fondi:
@@ -143,7 +208,7 @@ def tabelle(fondi: list[dict[str, str]]) -> list[str]:
         conta[fondo["lettura"], quando] += 1
         conta[fondo["esito"], quando] += 1
         if fondo["lettura"] == "leggibile":
-            conta[quota(fondo), quando] += 1
+            conta[quota(somme[fondo["id"]]), quando] += 1
             for campo in ("stanziato_mln", "pagato_mln"):
                 soldi[campo, quando] += round(float(fondo[campo]) * 1000)
     righe = []
@@ -170,8 +235,8 @@ def scarica(file: dict[str, dict[str, Any]]) -> None:
         list(gruppo.map(uno, file.values()))
 
 
-def rileggi(anni: list[dict[str, str]], file: dict[str, dict[str, Any]], cartella: Path) -> int:
-    """Confronta ogni cifra di fondi_anni.csv con il PDF da cui viene."""
+def rileggi(anni: list[dict[str, str]], decreti: list[dict[str, str]], file: dict[str, dict[str, Any]], cartella: Path) -> int:
+    """Confronta ogni cifra di fondi_anni.csv e i conti di decreti_2025.csv con i PDF."""
 
     def uno(nome: str) -> list[dict[str, Any]]:
         pdf = cartella / nome
@@ -180,7 +245,8 @@ def rileggi(anni: list[dict[str, str]], file: dict[str, dict[str, Any]], cartell
 
     chiave = ("file", "pagina", "capitolo", "piano", "ex_ministero")
     with ThreadPoolExecutor(6) as gruppo:
-        lette = {tuple(r[k] for k in chiave): r for righe in gruppo.map(uno, sorted({a["file"] for a in anni})) for r in righe}
+        righe_pdf = [r for righe in gruppo.map(uno, sorted({a["file"] for a in anni})) for r in righe]
+    lette = {tuple(r[k] for k in chiave): r for r in righe_pdf}
     celle = 0
     for riga in anni:
         letta = lette.get(tuple(riga[k] for k in chiave))
@@ -188,6 +254,29 @@ def rileggi(anni: list[dict[str, str]], file: dict[str, dict[str, Any]], cartell
             raise ErroreRicerca(f"{riga['id']} {riga['file']} p. {riga['pagina']}: riga assente nel PDF")
         for campo in IMPORTI:
             controlla(int(riga[campo]) == letta[campo], f"{riga['id']} {riga['file']} p. {riga['pagina']}: {campo} diverso")
+            celle += 1
+    conti_2025: dict[str, Counter[str]] = defaultdict(Counter)
+    for letta in righe_pdf:
+        if letta["anno"] == "2025":
+            conti_2025[f"{letta['ministero'][:2]}/{letta['capitolo']}"].update({campo: letta[campo] for campo in IMPORTI})
+    for riga in decreti:
+        if riga["legame"] != "capitolo proprio":
+            continue
+        somma: Counter[str] = Counter()
+        for capitolo in riga["capitolo"].split("+"):
+            controlla(capitolo in conti_2025, f"comma {riga['comma']}: capitolo {capitolo} assente nel PDF")
+            somma.update(conti_2025[capitolo])
+        dal_pdf = {
+            "iniziale": somma["iniziale"],
+            "variazioni": somma["variazioni"],
+            "definitivo": somma["definitivo"],
+            "impegnato": somma["pagato_competenza"] + somma["da_pagare"],
+            "pagato": somma["pagato_competenza"],
+            "da_pagare": somma["da_pagare"],
+            "non_usato": somma["economie"],
+        }
+        for campo, valore in dal_pdf.items():
+            controlla(round(float(riga[campo]) * 100) == valore, f"comma {riga['comma']}: {campo} diverso dal PDF")
             celle += 1
     return celle
 
@@ -201,14 +290,16 @@ def main() -> None:
     fondi, anni, file = tabella("fondi.csv"), tabella("fondi_anni.csv"), fonti()
     verifica_dati(fondi, anni, file)
     verifica_tagli(tabella("tagli_2008.csv"), fondi)
+    decreti = tabella("decreti_2025.csv")
+    verifica_decreti(decreti)
     testo = (QUI / "README.md").read_text(encoding="utf-8")
-    for riga in tabelle(fondi):
+    for riga in tabelle(fondi, anni):
         controlla(riga in testo, f"README.md: manca la riga {riga}")
     print(f"fondi: {len(fondi)}, righe dei conti: {len(anni)}, tabelle del README uguali ai dati")
     if args.scarica:
         scarica(file)
     if args.pdf:
-        print(f"cifre rilette dai PDF e uguali: {rileggi(anni, file, args.cartella)}")
+        print(f"cifre rilette dai PDF e uguali: {rileggi(anni, decreti, file, args.cartella)}")
 
 
 if __name__ == "__main__":

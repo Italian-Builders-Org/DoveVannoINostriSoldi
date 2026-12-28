@@ -9,7 +9,7 @@
 ## Comportamento atteso
 
 - Ogni importo si ritrova nel PDF ufficiale indicato, con file e pagina
-- Un capitolo condiviso, un trasferimento o un fondo senza capitolo non hanno mai un pagato attribuito al fondo
+- Un capitolo condiviso ha al massimo un pagato minimo e massimo. Un trasferimento o un fondo senza capitolo non hanno un pagato attribuito al fondo
 - Una cella vuota resta distinta da zero
 - Ogni legame dice se è diretto o dedotto, e con quale prova
 - Il controllo si ferma se cambiano fonti, somme, provenienza o tabelle del README
@@ -19,7 +19,7 @@
 ## Rischi
 
 - Leggere il pagato basso come spreco o ritardo: README e pagina dicono che cosa la cifra non dimostra
-- Scambiare i 167 fondi leggibili per un campione: README e pagina non danno medie generali
+- Scambiare i 163 fondi leggibili per un campione: README e pagina non danno medie generali
 - Legami dedotti sbagliati: sono la maggior parte e sono segnati uno per uno
 - Uso commerciale dei dati della Ragioneria: la nota di copyright chiede un permesso scritto, da valutare insieme a `COMMERCIAL.md`
 
@@ -27,7 +27,7 @@
 
 Eseguiti in locale il 28 dicembre 2026 con Node 22.23.2 e Python 3.12.13.
 
-- PASS: `python3 research/fondi-manovre-2008-2025/scripts/verifica.py`, anche con `--pdf` (18.513 cifre uguali) e con `--scarica` (217 PDF con lo stesso SHA-256)
+- PASS: `python3 research/fondi-manovre-2008-2025/scripts/verifica.py`, anche con `--pdf` (18.737 cifre uguali) e con `--scarica` (217 PDF con lo stesso SHA-256)
 - PASS: secondo lettore dei PDF, scritto a parte e non incluso qui, su tutte le 2.057 righe
 - PASS: `tests/etl/test_fondi_manovre.py` (9 test) e `tests/fondi-manovre.test.mjs` (6 test)
 - PASS: `npm run ci:static`, `npm run ci:action-pins`, `npm test`, `npm run test:snapshots` con `DVNS_OFFLINE_GUARD=1`
@@ -35,7 +35,7 @@ Eseguiti in locale il 28 dicembre 2026 con Node 22.23.2 e Python 3.12.13.
 - PASS: `scripts/browser/fondi-manovre.mjs` a 320, 390, 768 e 1280 px: overflow, console, numeri uguali allo snapshot, ricerca, filtri, tastiera, tema chiaro e scuro
 - PASS: `git diff --check`
 
-Una verifica indipendente ha trovato errori corretti prima della proposta: la colonna `residui_finali` letta dalla colonna sbagliata del PDF, un capitolo condiviso segnato come leggibile, i 113 milioni del trasporto locale dati per persi e invece rimessi nello stesso anno. Preparando la pagina sono emersi altri 6 fondi del 2015-2018 segnati come leggibili e pagati, mentre i soldi erano solo trasferiti alla Presidenza del Consiglio: ora `verifica.py` rifiuta questo caso.
+Una verifica indipendente ha trovato errori corretti prima della proposta: la colonna `residui_finali` letta dalla colonna sbagliata del PDF, un capitolo condiviso segnato come leggibile, i 113 milioni del trasporto locale dati per persi e invece rimessi nello stesso anno. Preparando la pagina sono emersi altri 6 fondi del 2015-2018 segnati come leggibili e pagati, mentre i soldi erano solo trasferiti alla Presidenza del Consiglio: ora `verifica.py` rifiuta questo caso. Una seconda revisione ha corretto un fondo contato al 90% con l'89,96% pagato, 24 link doppi nella ricerca due esempi fuorvianti e altri 5 fondi letti male: 4 solo trasferiti alla Presidenza e uno passato tra capitoli diversi.
 
 ## Non eseguiti
 
@@ -46,4 +46,5 @@ Una verifica indipendente ha trovato errori corretti prima della proposta: la co
 
 ## Non autorizzati
 
-- Merge, deploy e caricamento dei dati su Supabase
+- Merge e deploy
+- Caricamento su Supabase: NOT RUN, manca l'accesso. Lo devono fare i maintainer con le tabelle di `data/`

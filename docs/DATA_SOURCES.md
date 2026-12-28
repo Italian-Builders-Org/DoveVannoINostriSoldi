@@ -1782,10 +1782,10 @@ con `--check`.
   nomenclatori e dossier parlamentari, decreti 2025 dagli elenchi della Camera.
 - **Snapshot:** `src/data/generated/fondi-manovre.json`, prodotto senza rete da
   `scripts/etl/fondi_manovre.py` (`--write`, `--check`) a partire dalle tabelle della ricerca.
-- **Uso:** `/studi/fondi-manovre`. Per 167 fondi su 557, quelli con un capitolo proprio, si leggono
+- **Uso:** `/studi/fondi-manovre`. Per 163 fondi su 557, quelli con un capitolo proprio, si leggono
   stanziato e pagato. Per gli altri il pagato resta `null`, con il motivo.
 - **Limiti:** 418 legami su 497 tra comma e capitolo sono dedotti da nome, importo e anno e ogni riga
-  lo dichiara. Pagato vuol dire uscito dal bilancio dello Stato. I 167 fondi non sono un campione.
+  lo dichiara. Pagato vuol dire uscito dal bilancio dello Stato. I 163 fondi non sono un campione.
 - **Licenza:** i PDF non ne dichiarano una. La
   [nota di copyright](https://www.rgs.mef.gov.it/VERSIONE-I/copyright/index.html) chiede di citare la
   fonte e un permesso scritto per usi a fini di lucro. Nel repository ci sono i valori, non i PDF.

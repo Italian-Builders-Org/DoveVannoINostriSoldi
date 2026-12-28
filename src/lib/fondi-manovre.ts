@@ -18,7 +18,7 @@ export type Legame = "diretto" | "dedotto" | "nessuno";
 
 export type Fondo = Readonly<{
   id: string; manovra: number; legge: string; articolo: string; comma: string; fondo: string; norma: string;
-  capitolo: string | null; legame: Legame; prova: string; lettura: Lettura; esito: Esito | null; nota: string | null; fonteEsito: string | null;
+  capitolo: string | null; legame: Legame; prova: string; lettura: Lettura; esito: Esito | null; nota: string | null; fontiEsito: readonly string[];
   previstoMln: number | null; stanziatoMln: number | null; pagatoMln: number | null;
   pagatoMinimoMln: number | null; pagatoMassimoMln: number | null;
   trasferitoPresidenzaMln: number | null; impegnatoPresidenzaMln: number | null; pagatoPresidenzaMln: number | null;
@@ -39,8 +39,12 @@ export class FondiManovreError extends Error {}
 const fail = (message: string): never => { throw new FondiManovreError(`Fondi delle manovre: ${message}`); };
 
 const PRIMA = 2008, ULTIMA = 2025;
+/** Rows of the research tables: a shorter list is a damaged snapshot, not a new result. */
+const FONDI = 557, DECRETI = 63;
 const NORMA = "https://www.normattiva.it/";
 const amount = (value: unknown) => value === null || (typeof value === "number" && Number.isFinite(value) && value >= 0);
+const optional = (value: unknown) => value === null || text(value);
+const isDate = (value: unknown) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(value) && new Date(`${value}T00:00:00Z`).toJSON()?.slice(0, 10) === value;
 const text = (value: unknown) => typeof value === "string" && value.trim().length > 0;
 /** Cents, to compare sums of euro without floating point noise. */
 const cents = (value: number) => Math.round(value * 100);
@@ -50,14 +54,16 @@ export const isSeguito = (row: Decreto): row is DecretoSeguito => row.legame ===
 
 export function parseFondiManovre(raw: unknown): FondiManovre {
   const data = raw as FondiManovre;
-  if (!data || data.schemaVersion !== 1 || data.datasetId !== "fondi-manovre" || !/^\d{4}-\d{2}-\d{2}$/u.test(data.osservato)) fail("schema non riconosciuto");
-  if (!Array.isArray(data.fondi) || !Array.isArray(data.decreti2025) || !Array.isArray(data.tagli2008?.fondi) || !data.fondi.length) fail("liste mancanti");
+  if (!data || data.schemaVersion !== 1 || data.datasetId !== "fondi-manovre" || !isDate(data.osservato)) fail("schema non riconosciuto");
+  if (!Array.isArray(data.fondi) || !Array.isArray(data.decreti2025) || !Array.isArray(data.tagli2008?.fondi)) fail("liste mancanti");
+  if (data.fondi.length !== FONDI || data.decreti2025.length !== DECRETI) fail(`righe: ${data.fondi.length} fondi e ${data.decreti2025.length} decreti`);
   const byId = new Map<string, Fondo>();
   for (const row of data.fondi) {
     if (byId.has(row.id)) fail(`fondo ripetuto: ${row.id}`);
     byId.set(row.id, row);
     if (!Number.isInteger(row.manovra) || row.manovra < PRIMA || row.manovra > ULTIMA || !row.id.startsWith(String(row.manovra))) fail(`${row.id}: manovra`);
-    if (![row.fondo, row.legge, row.comma, row.prova].every(text) || !row.norma.startsWith(NORMA)) fail(`${row.id}: campi mancanti`);
+    if (![row.fondo, row.legge, row.comma, row.prova].every(text) || !row.norma.startsWith(NORMA) || !optional(row.nota)) fail(`${row.id}: campi mancanti`);
+    if (!Array.isArray(row.fontiEsito) || !row.fontiEsito.every((url) => /^https:\/\/\S+$/u.test(url))) fail(`${row.id}: fonte dell'esito`);
     if (!LETTURE.includes(row.lettura)) fail(`${row.id}: lettura sconosciuta`);
     if ((row.legame === "nessuno") !== (row.lettura === "senza capitolo") || !["diretto", "dedotto", "nessuno"].includes(row.legame)) fail(`${row.id}: legame`);
     if ((row.lettura === "da ripartire o tolto") !== (row.esito !== null) || (row.esito !== null && !ESITI.includes(row.esito))) fail(`${row.id}: esito`);
@@ -65,20 +71,27 @@ export function parseFondiManovre(raw: unknown): FondiManovre {
     // A payment outside a chapter of its own would credit the fund with somebody else's money.
     const own = row.lettura === "leggibile";
     if (own !== (row.pagatoMln !== null) || own !== (row.stanziatoMln !== null)) fail(`${row.id}: pagato attribuito dove non si legge`);
-    if (own && !(row.stanziatoMln! > 0)) fail(`${row.id}: stanziato assente`);
-    if (row.lettura !== "girato alla Presidenza del Consiglio" && row.trasferitoPresidenzaMln !== null) fail(`${row.id}: trasferito fuori posto`);
+    if (own && (!text(row.capitolo) || !(row.stanziatoMln! > 0) || row.pagatoMln! > row.stanziatoMln!)) fail(`${row.id}: conto del capitolo`);
+    const presidenza = [row.trasferitoPresidenzaMln, row.impegnatoPresidenzaMln, row.pagatoPresidenzaMln];
+    if (row.lettura !== "girato alla Presidenza del Consiglio" && presidenza.some((v) => v !== null)) fail(`${row.id}: Presidenza fuori posto`);
+    if ((presidenza[1] === null) !== (presidenza[2] === null) || (presidenza[2] ?? 0) > (presidenza[1] ?? 0)) fail(`${row.id}: conto della Presidenza`);
+    if (row.lettura !== "capitolo condiviso" && row.pagatoMinimoMln !== null) fail(`${row.id}: minimo e massimo fuori posto`);
     if ((row.pagatoMinimoMln === null) !== (row.pagatoMassimoMln === null) || (row.pagatoMinimoMln ?? 0) > (row.pagatoMassimoMln ?? 0)) fail(`${row.id}: minimo e massimo`);
   }
   const commi = new Set<number>();
   for (const row of data.decreti2025) {
     if (commi.has(row.comma)) fail(`decreto ripetuto: comma ${row.comma}`);
     commi.add(row.comma);
+    if (!Number.isInteger(row.comma) || !text(row.oggetto) || typeof row.inElencoFebbraio2026 !== "boolean") fail(`comma ${row.comma}: campi mancanti`);
     const values = [row.inizialeEuro, row.definitivoEuro, row.impegnatoEuro, row.pagatoEuro, row.nonUsatoEuro];
     if (![row.previstoEuro, ...values].every(amount)) fail(`comma ${row.comma}: importo`);
     if (values.some((v) => (v === null) === isSeguito(row))) fail(`comma ${row.comma}: importi e legame`);
     if (isSeguito(row) && (cents(row.impegnatoEuro) + cents(row.nonUsatoEuro) !== cents(row.definitivoEuro) || cents(row.pagatoEuro) > cents(row.impegnatoEuro))) fail(`comma ${row.comma}: conto che non torna`);
   }
-  for (const cut of data.tagli2008.fondi) {
+  const { toltoEuro, capitoliTagliati, decreto, fondi: tagli } = data.tagli2008;
+  if (!text(decreto) || !Number.isInteger(capitoliTagliati) || capitoliTagliati < tagli.length || !Number.isFinite(toltoEuro)
+    || new Set(tagli.map((cut) => cut.id)).size !== tagli.length || tagli.reduce((all, cut) => all + cut.toltoEuro, 0) > toltoEuro) fail("totale dei tagli 2008");
+  for (const cut of tagli) {
     const row = byId.get(cut.id) ?? fail(`taglio di un fondo sconosciuto: ${cut.id}`);
     if (row.manovra !== 2008 || !(cut.toltoEuro > 0) || cut.azzerato !== (row.esito === "tagliato nel 2008")) fail(`${cut.id}: taglio`);
   }
@@ -124,20 +137,21 @@ export function manovra2025(decreti: readonly Decreto[]) {
 }
 
 /** What the browser needs to search the funds. */
-export type FondoCompatto = Pick<Fondo, "id" | "manovra" | "articolo" | "comma" | "fondo" | "norma" | "legame" | "prova" | "lettura" | "esito" | "nota" | "fonteEsito"
+export type FondoCompatto = Pick<Fondo, "id" | "manovra" | "articolo" | "comma" | "fondo" | "norma" | "legame" | "prova" | "lettura" | "esito" | "nota" | "fontiEsito"
   | "stanziatoMln" | "pagatoMln" | "pagatoMinimoMln" | "pagatoMassimoMln" | "trasferitoPresidenzaMln" | "pagatoPresidenzaMln">;
 export const compatto = (row: Fondo): FondoCompatto => ({
   id: row.id, manovra: row.manovra, articolo: row.articolo, comma: row.comma, fondo: row.fondo, norma: row.norma, legame: row.legame, prova: row.prova,
-  lettura: row.lettura, esito: row.esito, nota: row.nota, fonteEsito: row.fonteEsito, stanziatoMln: row.stanziatoMln, pagatoMln: row.pagatoMln,
+  lettura: row.lettura, esito: row.esito, nota: row.nota, fontiEsito: row.fontiEsito, stanziatoMln: row.stanziatoMln, pagatoMln: row.pagatoMln,
   pagatoMinimoMln: row.pagatoMinimoMln, pagatoMassimoMln: row.pagatoMassimoMln, trasferitoPresidenzaMln: row.trasferitoPresidenzaMln, pagatoPresidenzaMln: row.pagatoPresidenzaMln,
 });
 
-const plain = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+/** Phones type a curly apostrophe, the names have a straight one. */
+const plain = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").replace(/[’‘]/gu, "'").toLowerCase();
 export type Filtri = Readonly<{ q: string; manovra: string; lettura: string }>;
 /** Words in any order, on name, note and comma; "comma 59" finds the comma, not every 59. */
 export function cercaFondi<T extends Pick<Fondo, "fondo" | "nota" | "comma" | "manovra" | "lettura">>(rows: readonly T[], { q, manovra, lettura }: Filtri): T[] {
   const comma = /\bcomma\s+(\d+)\b/u.exec(plain(q))?.[1];
-  const words = plain(q).replace(/\bcomma\s+\d+\b/u, " ").split(/\s+/u).filter(Boolean);
+  const words = plain(q).replace(/\bcomma\s+\d+\b/u, " ").split(/[\s,;]+/u).filter(Boolean);
   return rows.filter((row) => (!manovra || row.manovra === Number(manovra)) && (!lettura || row.lettura === lettura) && (!comma || row.comma === comma)
     && words.every((word) => word === row.comma || plain(`${row.fondo} ${row.nota ?? ""}`).includes(word)));
 }

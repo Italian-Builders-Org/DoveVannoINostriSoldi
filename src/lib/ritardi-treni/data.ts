@@ -19,6 +19,8 @@ export type Ground = Readonly<{
 /** What the page hands to the browser: file names and the figures for the whole country. */
 export type TrainFiles = Readonly<{
   ground: string; stations: string; series: Readonly<Record<GroupId, string>>; monthly: Readonly<Record<string, string>>;
+  /** First station of each file, in the order of the stations. */
+  routes: readonly (readonly [number, string])[];
   years: readonly string[]; months: readonly string[]; days: readonly (readonly [number, number])[];
   italy: Readonly<Record<string, Readonly<Record<GroupId, Cell | null>>>>; italyMonths: readonly Cell[];
 }>;
@@ -37,6 +39,31 @@ export const loadStations = (files: TrainFiles): Promise<readonly Station[]> => 
 export const loadSeries = (files: TrainFiles, group: GroupId) => load<readonly Columns[]>(files.series[group]);
 /** One entry per month of the year; 2026 stops in July. */
 export const loadMonths = (files: TrainFiles, year: string) => load<readonly Columns[]>(files.monthly[year]!);
+
+/** Direct trains between two stations in one year, by kind of train. The delay is the one on arrival at the second station. */
+export type RouteYear = Readonly<{ year: number; kind: number; cell: Cell; over15: number; months: number }>;
+/** Every destination of a station that some train reaches without a change. */
+export type Departures = ReadonlyMap<number, readonly RouteYear[]>;
+export const ROUTE_KINDS = ["regionali", "intercity", "alta", "altri"] as const;
+export function readDepartures(c: readonly (readonly number[])[]): Departures {
+  const found = new Map<number, RouteYear[]>();
+  c[0]?.forEach((to, i) => {
+    if (!found.has(to)) found.set(to, []);
+    found.get(to)!.push({ year: c[1]![i]!, kind: c[2]![i]!, cell: [c[3]![i]!, c[4]![i]!, c[5]![i]!, c[6]![i]!, c[7]![i]!], over15: c[8]![i]!, months: c[9]![i]! });
+  });
+  return found;
+}
+export async function loadDepartures(files: Pick<TrainFiles, "routes">, station: number): Promise<Departures> {
+  const [first, file] = files.routes.findLast(([from]) => from <= station)!;
+  return readDepartures((await load<readonly (readonly (readonly number[])[])[]>(file))[station - first] ?? []);
+}
+export type RouteTotal = Readonly<{ cell: Cell; over15: number; months: number }>;
+export function routeTotal(rows: readonly RouteYear[] | undefined, year: number, group: GroupId = "tutti"): RouteTotal | null {
+  const own = rows?.filter((row) => row.year === year && (group === "tutti" || ROUTE_KINDS[row.kind] === group)) ?? [], cell = addCells(own.map((row) => row.cell));
+  return cell && { cell, over15: own.reduce((sum, row) => sum + row.over15, 0), months: own[0]!.months };
+}
+/** On one route a hundred measured arrivals are enough: they are the same trains, not a whole station. */
+export const ROUTE_LEAST = 100, ROUTE_RANKING = 300;
 
 export function cellAt(columns: Columns, station: number): Cell | null {
   return columns[0][station] == null ? null : [columns[0][station]!, columns[1][station]!, columns[2][station]!, columns[3][station]!, columns[4][station]!];
@@ -92,8 +119,8 @@ export function format(metric: MetricId, value: number | null): string {
 }
 
 /** The scale stays the same in every month and year, so the colours of two periods can be compared. */
-export function scaleOf(id: MetricId, group: GroupId) {
-  const metric = metricOf(id), top = group === "intercity" || group === "alta" ? metric.top.far : metric.top.near;
+export function scaleOf(id: MetricId, group: GroupId, route = false) {
+  const metric = metricOf(id), top = group === "intercity" || group === "alta" || (route && id === "fermate") ? metric.top.far : metric.top.near;
   const share = (value: number) => { const t = Math.max(0, Math.min(1, value / top)); return metric.root ? Math.sqrt(t) : t; };
   return { top, share, ticks: [0, 0.25, 0.5, 0.75, 1].map((t) => top * (metric.root ? t * t : t)) };
 }
@@ -108,27 +135,31 @@ export function colourAt(share: number, theme: Theme): Rgb {
   return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
 }
 
-export type View = Readonly<{ metric: MetricId; period: Period; group: GroupId; region: string | null; station: string | null; solid: boolean }>;
-export const DEFAULT_VIEW: View = { metric: "ritardo", period: "2025", group: "tutti", region: null, station: null, solid: true };
-/** The link is written by people too: anything outside the published values falls back to the first view. */
-export function parseView(search: string, files: Pick<TrainFiles, "years" | "months">): View {
+export type View = Readonly<{ metric: MetricId; period: Period; group: GroupId; region: string | null; station: string | null; from: string | null; to: string | null; solid: boolean }>;
+export const DEFAULT_VIEW: View = { metric: "ritardo", period: "2025", group: "tutti", region: null, station: null, from: null, to: null, solid: true };
+/** The link is written by people too: anything outside the published values falls back to the first view. Phones open flat, where columns would hide one another. */
+export function parseView(search: string, files: Pick<TrainFiles, "years" | "months">, phone = false): View {
   const query = new URLSearchParams(search), pick = <T extends string>(key: string, known: readonly T[], other: T): T => (known.includes(query.get(key) as T) ? (query.get(key) as T) : other);
-  const period = pick("periodo", [...files.years, ...files.months], DEFAULT_VIEW.period);
-  const station = query.get("stazione"), region = query.get("regione");
+  const name = (key: string) => { const value = query.get(key); return value && /^[a-z0-9-]{1,80}$/.test(value) ? value : null; };
+  const from = name("da"), asked = pick("periodo", [...files.years, ...files.months], DEFAULT_VIEW.period), region = query.get("regione"), look = query.get("vista");
+  // Routes are published by year.
+  const period = from ? yearOf(asked) : asked;
   return {
     metric: pick("dato", METRICS.map((item) => item.id), DEFAULT_VIEW.metric), period,
     group: isMonth(period) ? "tutti" : pick("treni", GROUPS.map((item) => item.id), "tutti"),
-    region: region && /^\d{2}$/.test(region) ? region : null, station: station && /^[a-z0-9-]{1,80}$/.test(station) ? station : null, solid: query.get("vista") !== "2d",
+    region: region && /^\d{2}$/.test(region) ? region : null, station: from ? null : name("stazione"), from, to: from ? name("a") : null, solid: look === "2d" ? false : look === "3d" ? true : !phone,
   };
 }
-export function viewQuery(view: View): string {
+export function viewQuery(view: View, phone = false): string {
   const query = new URLSearchParams();
   if (view.metric !== DEFAULT_VIEW.metric) query.set("dato", view.metric);
   if (view.period !== DEFAULT_VIEW.period) query.set("periodo", view.period);
   if (view.group !== "tutti") query.set("treni", view.group);
   if (view.region) query.set("regione", view.region);
   if (view.station) query.set("stazione", view.station);
-  if (!view.solid) query.set("vista", "2d");
+  if (view.from) query.set("da", view.from);
+  if (view.from && view.to) query.set("a", view.to);
+  if (view.solid === phone) query.set("vista", view.solid ? "3d" : "2d");
   const text = query.toString();
   return text ? `?${text}` : "";
 }

@@ -191,11 +191,11 @@ const TRAIN_KINDS = { tutti: "tutti i treni", regionali: "regionali e metropolit
 const trainFile = async <T>(file: string) => JSON.parse((await unzip(await readFile(join(/* turbopackIgnore: true */ process.cwd(), "public/mappe/treni", file)))).toString("utf8")) as T;
 
 async function trainDelays(input: Input) {
-  const { cellAt, coveredDays, valueOf } = await import("@/lib/ritardi-treni/data");
+  const { cellAt, coveredDays, readDepartures, routeTotal, ROUTE_KINDS, valueOf } = await import("@/lib/ritardi-treni/data");
   const years = Object.keys(trainManifest.monthly), files = { months: trainManifest.months, days: trainManifest.days as [number, number][] };
   const base = { ...heading(input.code), uso: ARCHIVES.find((entry) => entry.code === input.code)!.usage, contesto: {
     fonte: trainManifest.source, periodo: trainManifest.period, regola: "In ritardo: arrivo oltre 4 minuti. Percentuale e media sugli arrivi misurati, soppresse su tutte le fermate previste.",
-    limiti: "La fonte non comprende Italo. Un treno in ritardo conta in ogni stazione dove arriva tardi. null = nessun dato.", tabelle: ["anni", "mesi", "classifica"] } };
+    limiti: "La fonte non comprende Italo. Un treno in ritardo conta in ogni stazione dove arriva tardi. null = nessun dato.", tabelle: ["anni", "mesi", "classifica", "tratte"] } };
   const figures = (cell: readonly (number | null)[] | null, period: string) => (cell ? {
     fermatePreviste: cell[0], arriviMisurati: cell[1], arriviInRitardo: cell[2], fermateSoppresse: cell[3], minutiDiRitardo: cell[4],
     percentualeInRitardo: valueOf("ritardo", cell as never, 1), ritardoMedioMinuti: valueOf("minuti", cell as never, 1), percentualeSoppresse: cell[0] ? (100 * cell[3]!) / cell[0] : null, fermateAlGiorno: valueOf("fermate", cell as never, coveredDays(files, period)),
@@ -214,7 +214,31 @@ async function trainDelays(input: Input) {
     const rows = stations.flatMap((_, i) => { const cell = cellAt(all, i); return cell && cell[1] >= 3000 ? [{ ...describe(i), ...figures(cell, year)! }] : []; }).sort((a, b) => b.percentualeInRitardo! - a.percentualeInRitardo!);
     return { ...base, table: "classifica", anno: year, soglia: "almeno 3.000 arrivi misurati nell'anno", ...paged(rows, input, false) };
   }
-  if (input.table && !["anni", "mesi"].includes(input.table)) throw new SiteDataQueryError("Tabelle di ritardi-treni: anni, mesi, classifica.");
+  if (input.table === "tratte") {
+    const place = (name: string) => {
+      const at = stations.findIndex((row) => normalise(row[0]) === normalise(name));
+      if (at < 0) throw new SiteDataQueryError(`Stazione ${name.trim() || "mancante"} non trovata. Serve il nome esatto: si cerca con query = parte del nome, senza table. Le tratte si chiedono come Milano Centrale > Roma Termini.`);
+      return at;
+    };
+    const [start, end, ...rest] = input.query!.split(/>|→/u);
+    if (rest.length) throw new SiteDataQueryError("Una tratta ha una partenza e un arrivo: Milano Centrale > Roma Termini.");
+    const from = place(start!), entry = trainManifest.routes.files.findLast((file) => file.from <= from)!;
+    const found = readDepartures((await trainFile<number[][][]>(entry.file))[from - entry.from] ?? []);
+    const note = { regola: "Treni diretti che fermano in entrambe le stazioni. Il ritardo è quello all'arrivo. La fonte pubblica una tratta solo nei mesi con almeno 30 treni: mesiContati dice quanti.", partenza: describe(from) };
+    const route = (rows: Parameters<typeof routeTotal>[0], at: number, kind?: "regionali" | "intercity" | "alta") => {
+      const total = routeTotal(rows, at, kind);
+      return total && { treni: total.cell[0], arriviMisurati: total.cell[1], arriviInRitardo: total.cell[2], arriviSoppressi: total.cell[3], minutiDiRitardo: total.cell[4], arriviCon15MinutiOPiu: total.over15,
+        percentualeInRitardo: valueOf("ritardo", total.cell, 1), ritardoMedioMinuti: valueOf("minuti", total.cell, 1), mesiContati: total.months };
+    };
+    if (end === undefined) {
+      const at = years.indexOf("2025"), rows = [...found].flatMap(([to, own]) => { const total = route(own, at); return total ? [{ arrivo: stations[to]![0], ...total }] : []; }).sort((a, b) => b.treni - a.treni);
+      return { ...base, ...note, table: "tratte", anno: "2025", ...paged(rows, input, false) };
+    }
+    const to = place(end), own = found.get(to);
+    if (!own) return { ...base, ...note, table: "tratte", arrivo: describe(to), nota: "Nessun treno diretto pubblicato dalla fonte tra le due stazioni, in questa direzione.", anni: {} };
+    return { ...base, ...note, table: "tratte", arrivo: describe(to), anni: Object.fromEntries(years.flatMap((year, at) => { const total = route(own, at); return total ? [[year, { "tutti i treni": total, ...Object.fromEntries(ROUTE_KINDS.flatMap((kind) => { const part = kind === "altri" ? null : route(own, at, kind); return part ? [[TRAIN_KINDS[kind], part]] : []; })) }]] : []; })) };
+  }
+  if (input.table && !["anni", "mesi"].includes(input.table)) throw new SiteDataQueryError("Tabelle di ritardi-treni: anni, mesi, classifica, tratte.");
   const wanted = normalise(input.query!), exact = stations.findIndex((row) => normalise(row[0]) === wanted);
   const found = exact >= 0 ? [exact] : stations.flatMap((row, i) => (wanted.split(" ").every((word) => normalise(`${row[0]} ${regions[row[3] ?? ""] ?? ""}`).includes(word)) ? [i] : []));
   if (found.length !== 1) return { ...base, nota: "Più stazioni, o nessuna, corrispondono: ripeti con il nome esatto.", ...paged(found.map(describe), input, false) };

@@ -14,8 +14,8 @@ export const ARCHIVES = [
     usage: "query = nome della persona o dell'ente" },
   { code: "mappa-comuni", title: "Mappa dei Comuni: valori di ogni indicatore per Comune, provincia, Regione e Italia",
     usage: "table = id dell'indicatore, territori o flussi; query = nome o codice ISTAT del Comune; table=flussi mostra incassi e pagamenti per controparte" },
-  { code: "ritardi-treni", title: "Ritardi dei treni: arrivi in ritardo, minuti e fermate soppresse per stazione, dal 2020",
-    usage: "query = nome di una stazione o di una Regione; table = anni, mesi o classifica; per la classifica query = anno, per esempio 2025" },
+  { code: "ritardi-treni", title: "Ritardi dei treni: arrivi in ritardo, minuti e fermate soppresse per stazione e per tratta, dal 2020",
+    usage: "query = nome di una stazione o di una Regione; table = anni, mesi o classifica; per la classifica query = anno, per esempio 2025; table = tratte con query = partenza > arrivo, per esempio Milano Centrale > Roma Termini, o solo la partenza per le destinazioni del 2025" },
   { code: "trasporto-pubblico-citta", title: "Trasporto pubblico: velocità e corse previste nelle reti cittadine e regionali",
     usage: "query = rete, per esempio bologna o milano-metro; table = tratte o fermate" },
 ] as const satisfies readonly SiteSource[];

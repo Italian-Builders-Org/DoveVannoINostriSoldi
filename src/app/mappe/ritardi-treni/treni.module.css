@@ -7,6 +7,25 @@
 .metrics button[aria-pressed="true"] { background: var(--color-selected-bg); color: var(--color-selected-text); }
 .total strong { display: block; font-size: var(--text-3xl); font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .total span { color: var(--color-neutral-700); font-size: var(--text-sm); }
+.brief { display: none; }
+/* Station search, with the way to a route beside it. */
+.search { display: flex; gap: var(--space-2); }
+.field { position: relative; flex: 1; min-width: 0; }
+.field > svg { position: absolute; left: 12px; top: 13px; color: var(--color-neutral-600); pointer-events: none; }
+.field input { text-overflow: ellipsis; }
+.mode { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--color-neutral-400); background: var(--color-raised); color: var(--color-text); cursor: pointer; font-size: var(--text-sm); font-weight: 600; }
+.mode:disabled { color: var(--color-neutral-500); cursor: default; }
+.route { gap: 0; }
+.route > div:first-child { flex: 1; min-width: 0; display: grid; }
+.route .field + .field input, .routeTools .mode + .mode { margin-top: -1px; min-height: 45px; }
+.route .field + .field > svg { top: 12px; }
+.route .field:focus-within { z-index: 1; }
+.routeTools { display: grid; margin-left: -1px; }
+.routeTools .mode { padding: 0; }
+.dock[data-route] > section { top: 116px; max-height: calc(100% - 116px - var(--space-4)); }
+.routeName { display: grid; gap: 2px; }
+.routeName span { display: flex; align-items: center; gap: 6px; }
+.headTools { flex: none; display: flex; }
 /* Every figure sits under its own point of the ramp. */
 .ticks { position: relative; height: 18px; margin: 4px 0 0; padding: 0; list-style: none; color: var(--color-neutral-700); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 .ticks li { position: absolute; top: 0; white-space: nowrap; transform: translateX(-50%); }
@@ -65,7 +84,7 @@
 .compare td:nth-child(2) { font-weight: 600; }
 
 @media (hover: hover) and (pointer: fine) {
-  .metrics button:not([aria-pressed="true"]):hover, .yearRow button:hover { background: var(--color-neutral-200); color: var(--color-text); }
+  .mode:not(:disabled):hover, .metrics button:not([aria-pressed="true"]):hover, .yearRow button:hover { background: var(--color-neutral-200); color: var(--color-text); }
 }
 @media (max-width: 1180px) and (min-width: 861px) {
   .timeline { left: calc(var(--space-4) * 2 + 292px); }
@@ -80,9 +99,24 @@
   .dock > section { position: static; min-height: 0; width: auto; }
   .timeline, .timeline[data-narrow] { position: static; order: -1; max-width: none; width: 100%; margin: 0; padding: var(--space-2) var(--space-4) 0; border-width: 1px 0 0; }
   .bars { height: 26px; }
-  .total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+  /* Half of the screen is for the map: one row of measures, then the figure beside the options. */
+  .dock > section { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3); }
+  .dock > section > :not(.total, :nth-child(4)) { grid-column: 1 / -1; }
+  .dock > section > :nth-child(3) { order: 1; }
+  .dock > section > :nth-child(5) { order: 2; }
+  .dock > section > :nth-child(4) { padding: 0 12px; }
+  .total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
   .total strong { font-size: var(--text-2xl); }
-  .metrics button { min-height: 40px; }
+  .metrics { grid-template-columns: repeat(4, 1fr); }
+  .metrics button { min-height: 44px; padding: 0 4px; text-align: center; }
+  .metrics button + button { border-left: 1px solid var(--color-neutral-300); }
+  .metrics button:nth-child(n + 3) { border-top: 0; }
+  .metrics span:first-child { display: none; }
+  .brief { display: inline; }
+  .dock[data-route] > section { max-height: none; }
+  /* The sheet of a route names both stations: the fields make room for the line on the map. */
+  .route:has(~ aside[aria-label^="Da "]) { display: none; }
+  .route ~ aside[aria-label^="Da "] { max-height: 60%; }
 }
 /* The dashboard names TrainStats already in its title: on narrow phones one line is enough. */
 @media (max-width: 480px) { .partnerData { display: none; } }

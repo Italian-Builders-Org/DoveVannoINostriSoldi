@@ -7,9 +7,9 @@ import styles from "./treni.module.css";
 
 type Series = Awaited<ReturnType<typeof loadSeries>>;
 
-export function StationSheet({ files, station, index, region, view, when, days, cell, italy, series, months, rank, theme, onPeriod, onClose }: Readonly<{
+export function StationSheet({ files, station, index, region, view, when, days, cell, italy, series, months, rank, theme, onPeriod, onRoute, onClose }: Readonly<{
   files: TrainFiles; station: Station; index: number; region: string; view: View; when: string; days: number; cell: Cell | null; italy: Cell | null; series: Partial<Record<GroupId, Series>>; months: Series | null;
-  rank: { place: number; of: number } | null; theme: Theme; onPeriod: (period: string) => void; onClose: () => void;
+  rank: { place: number; of: number } | null; theme: Theme; onPeriod: (period: string) => void; onRoute: () => void; onClose: () => void;
 }>) {
   const metric = metricOf(view.metric), least = minimumArrivals(view.period), value = valueOf(view.metric, cell, days, least), year = yearOf(view.period), at = files.years.indexOf(year);
   const scale = scaleOf(view.metric, view.group), tint = (item: number | null) => (item === null ? undefined : `rgb(${colourAt(scale.share(item), theme).map(Math.round).join(" ")})`);
@@ -29,6 +29,7 @@ export function StationSheet({ files, station, index, region, view, when, days, 
           <strong>{value === null ? (cell ? "Pochi treni" : "Nessun treno") : format(view.metric, value)}</strong>
           {rank ? <small>{integer(rank.place)}º valore più alto su {integer(rank.of)} stazioni</small> : value === null && cell ? <small>Meno di {least} arrivi misurati nel periodo.</small> : null}
         </div>
+        <button type="button" className={`btn btn-secondary ${mapStyles.wide}`} onClick={onRoute}>Dove si arriva da qui</button>
         <section className={styles.block}>
           <h3>Anno per anno</h3>
           <div className={mapStyles.yearBars}>

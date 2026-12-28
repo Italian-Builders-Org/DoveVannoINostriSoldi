@@ -35,7 +35,58 @@ async function fits(page, where) {
   assert.ok(over <= 1, `${where}: overflow orizzontale di ${over}px`);
 }
 
+const at = (name) => stations.findIndex((row) => row[0] === name);
+async function route(from, to, year) {
+  const entry = manifest.routes.files.findLast((file) => file.from <= at(from)), columns = (await unpack(entry.file))[at(from) - entry.from], sum = [0, 0, 0];
+  columns[0].forEach((end, i) => { if (end === at(to) && columns[1][i] === years.indexOf(year)) [3, 4, 5].forEach((k, j) => { sum[j] += columns[k][i]; }); });
+  return percent(sum[2], sum[1]);
+}
+
 for (const width of [390, 768, 1280]) {
+  await runScenario(browser, {
+    suite, label: `Ritardi dei treni, tratta ${width}px`, pathname: PATH, width, expectedFailure,
+    async validate(page) {
+      const where = `${width}px tratta`, phone = width < 861, sheet = 'aside[aria-label^="Da "]';
+      await ready(page);
+      assert.equal(await page.$eval('[aria-label="Vista della mappa"] button[aria-pressed="true"]', (item) => item.textContent), phone ? "2D" : "3D", `${where}: vista iniziale`);
+      if (phone) {
+        const free = await page.evaluate(() => document.querySelector('section[aria-label="Dato mostrato"]').parentElement.lastElementChild.getBoundingClientRect().top / innerHeight);
+        assert.ok(free > 0.55, `${where}: alla mappa resta il ${Math.round(free * 100)}% dello schermo`);
+      }
+      // From, then to, by keyboard: only stations with a direct train are offered.
+      await click(page, "Tratta");
+      await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Partenza", WAIT);
+      await page.keyboard.type("milano centr");
+      await page.waitForSelector('[role="option"][aria-selected="true"]', WAIT);
+      await page.keyboard.press("Enter");
+      await query(page, "da=milano-centrale");
+      await page.waitForFunction(() => ![...document.querySelectorAll('[role="status"]')].some((item) => /Carico/u.test(item.textContent)), WAIT);
+      await page.focus('input[aria-label="Arrivo"]');
+      await page.keyboard.type("cagliari");
+      await page.waitForFunction(() => /Nessun treno diretto da Milano Centrale/u.test(document.querySelector("#treni-a-esiti").textContent), WAIT);
+      await page.focus('input[aria-label="Arrivo"]');
+      await page.keyboard.down("Control"); await page.keyboard.press("KeyA"); await page.keyboard.up("Control");
+      await page.keyboard.type("roma termini");
+      await page.waitForFunction(() => /Roma Termini/u.test(document.querySelector('#treni-a-esiti [aria-selected="true"]')?.textContent ?? ""), WAIT);
+      await page.keyboard.press("Enter");
+      await query(page, "a=roma-termini");
+      await shows(page, sheet, await route("Milano Centrale", "Roma Termini", "2025"));
+      await shows(page, sheet, await route("Roma Termini", "Milano Centrale", "2025"));
+      await click(page, "2023", sheet);
+      await query(page, "periodo=2023");
+      await shows(page, sheet, await route("Milano Centrale", "Roma Termini", "2023"));
+      await fits(page, where);
+      await page.screenshot({ path: `${shots}/tratta-${width}.png` });
+      await click(page, "Guarda il ritorno", sheet);
+      await query(page, "da=roma-termini&a=milano-centrale");
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(() => !location.search.includes("&a="), WAIT);
+      await click(page, "Chiudi la tratta");
+      await page.waitForFunction(() => !location.search.includes("da="), WAIT);
+      await page.waitForSelector('input[aria-label="Cerca una stazione"]', WAIT);
+      await ready(page);
+    },
+  });
   const phone = width < 861, panel = 'section[aria-label="Dato mostrato"]';
   await runScenario(browser, {
     suite, label: `Ritardi dei treni ${width}px`, pathname: PATH, width, expectedFailure,
@@ -66,8 +117,8 @@ for (const width of [390, 768, 1280]) {
       // Every measure, then the flat view.
       for (const [label, id] of [["Ritardo medio", "minuti"], ["Fermate soppresse", "soppresse"], ["Fermate al giorno", "fermate"]]) { await click(page, label, panel); await query(page, `dato=${id}`); }
       await click(page, "Arrivi in ritardo", panel);
-      await click(page, "2D");
-      await query(page, "vista=2d");
+      await click(page, phone ? "3D" : "2D");
+      await query(page, phone ? "vista=3d" : "vista=2d");
 
       // The timeline: one month by keyboard, then it runs by itself and stops.
       await page.focus('input[aria-label="Mese"]');

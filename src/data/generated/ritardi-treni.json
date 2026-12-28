@@ -9,7 +9,9 @@
   "license": "GNU GPL v3",
   "original": "https://trainstats.altervista.org/",
   "inputSha256": "8e474d13d0ad9cb71bf6c5d4ecd6a62c13bdda3f56ef54faf84c2352c99f939e",
-  "rows": 235309
+  "rows": 235309,
+  "routesInputSha256": "7e3ae911325e00d944177e23b1a9577241f3377f1810e9531d580852c8b988c0",
+  "routesRows": 4732489
  },
  "period": {
   "from": "2020-01-11",
@@ -1314,6 +1316,680 @@
    "bytes": 20521,
    "rawBytes": 365080
   }
+ },
+ "routes": {
+  "columns": [
+   "arrivo",
+   "anno",
+   "tipo",
+   "treni",
+   "arriviMisurati",
+   "arriviInRitardo",
+   "arriviSoppressi",
+   "minutiDiRitardo",
+   "oltre15Minuti",
+   "mesiContati"
+  ],
+  "kinds": [
+   "regionali",
+   "intercity",
+   "alta",
+   "altri"
+  ],
+  "pairs": 72271,
+  "files": [
+   {
+    "from": 0,
+    "file": "tratte-000-48b59ed0db53.json.gz",
+    "sha256": "48b59ed0db538cd709f0a8fddb4209fa0f5e8fa247d87c764ffc3d3731b40c77",
+    "bytes": 56380,
+    "rawBytes": 182026
+   },
+   {
+    "from": 29,
+    "file": "tratte-001-64be08cac53f.json.gz",
+    "sha256": "64be08cac53f50a99c5ee4c9d0aee515ac16c1e4d699a53e68b165d0e3cde681",
+    "bytes": 53440,
+    "rawBytes": 171296
+   },
+   {
+    "from": 50,
+    "file": "tratte-002-60a64b9ad006.json.gz",
+    "sha256": "60a64b9ad0060e34079a6118c51aa4d41b3cf37577c88b194b84cfb285dc6315",
+    "bytes": 54399,
+    "rawBytes": 170185
+   },
+   {
+    "from": 71,
+    "file": "tratte-003-861307bc4452.json.gz",
+    "sha256": "861307bc445202ade413a4850ef01c143e026cf72dafb2dd3473f07c3d6af849",
+    "bytes": 55819,
+    "rawBytes": 182986
+   },
+   {
+    "from": 100,
+    "file": "tratte-004-75c8c566c56a.json.gz",
+    "sha256": "75c8c566c56a6dd4a0425dd93595834f86d5d1f3461a6232a0f23c4f9f4cd7fc",
+    "bytes": 58454,
+    "rawBytes": 185611
+   },
+   {
+    "from": 121,
+    "file": "tratte-005-d4cd122e6e8c.json.gz",
+    "sha256": "d4cd122e6e8cafb3f884a156027626fcff36ff42c5cce4e68cb691382c9957a8",
+    "bytes": 65577,
+    "rawBytes": 207721
+   },
+   {
+    "from": 156,
+    "file": "tratte-006-561988b0c80e.json.gz",
+    "sha256": "561988b0c80ecf1ae0084a100221c997feb5012a1fd40216c0312ebb6e3c6f49",
+    "bytes": 51706,
+    "rawBytes": 171428
+   },
+   {
+    "from": 182,
+    "file": "tratte-007-aeb72395e076.json.gz",
+    "sha256": "aeb72395e076fdfccd39cb269d6354e5bfc2baddfdcb5af71a4caed1d0a8d8c2",
+    "bytes": 54453,
+    "rawBytes": 172956
+   },
+   {
+    "from": 211,
+    "file": "tratte-008-fd396669fa45.json.gz",
+    "sha256": "fd396669fa454602887fc5d44eb6653114350c4a4bb3d771199548c13063766b",
+    "bytes": 54006,
+    "rawBytes": 173694
+   },
+   {
+    "from": 224,
+    "file": "tratte-009-c7e77a5b5bb5.json.gz",
+    "sha256": "c7e77a5b5bb5518d7e4190c5607cec18141abf0de89dae018fa3df347029eed0",
+    "bytes": 51187,
+    "rawBytes": 173563
+   },
+   {
+    "from": 252,
+    "file": "tratte-010-fb39d463e42d.json.gz",
+    "sha256": "fb39d463e42d23b1199337ed9398772c0c5afb76065e7f25e86b65d9d016e582",
+    "bytes": 53709,
+    "rawBytes": 176391
+   },
+   {
+    "from": 282,
+    "file": "tratte-011-dd892d40297d.json.gz",
+    "sha256": "dd892d40297d92b67a99ea312a134ed346e0aff6c16d9206b3fd4c1cbe6fe8e0",
+    "bytes": 53180,
+    "rawBytes": 170470
+   },
+   {
+    "from": 308,
+    "file": "tratte-012-254b80b66c7e.json.gz",
+    "sha256": "254b80b66c7e1ffc6f660d32f966555f6d8c76811a38cfe82714ca4396647526",
+    "bytes": 51953,
+    "rawBytes": 175091
+   },
+   {
+    "from": 340,
+    "file": "tratte-013-cb887e0cbc92.json.gz",
+    "sha256": "cb887e0cbc92d2af8c9631038bdd7e464cf67979d8e381f355ed2cc413e446a7",
+    "bytes": 54884,
+    "rawBytes": 175274
+   },
+   {
+    "from": 370,
+    "file": "tratte-014-b2750e89445c.json.gz",
+    "sha256": "b2750e89445cd58445a403dac4bd3a1f0b7f5e49cee760509453ceddc7fc6eab",
+    "bytes": 52759,
+    "rawBytes": 173510
+   },
+   {
+    "from": 404,
+    "file": "tratte-015-ebf9aa1c2522.json.gz",
+    "sha256": "ebf9aa1c252294099c35a05fdc3c9c58ef2e9b0ba934f4e7620d7fc122224436",
+    "bytes": 52759,
+    "rawBytes": 172839
+   },
+   {
+    "from": 436,
+    "file": "tratte-016-06bd837d1fb5.json.gz",
+    "sha256": "06bd837d1fb5d1fbae55f1cedaf6fb44cf773af713ce1f604a1e271f2ed21975",
+    "bytes": 55733,
+    "rawBytes": 177231
+   },
+   {
+    "from": 463,
+    "file": "tratte-017-17f73660985a.json.gz",
+    "sha256": "17f73660985a2252586fff89f2fded40f12fb0e7bc8e295ff3cfad0b0100b523",
+    "bytes": 54465,
+    "rawBytes": 175199
+   },
+   {
+    "from": 497,
+    "file": "tratte-018-2116d8a2280b.json.gz",
+    "sha256": "2116d8a2280b48d6dbee1e748d5a2e9e4cfc9c316137637afa07d229173e8c83",
+    "bytes": 51566,
+    "rawBytes": 170418
+   },
+   {
+    "from": 518,
+    "file": "tratte-019-e88dcfc9e4f4.json.gz",
+    "sha256": "e88dcfc9e4f4b8bbb59505167b7cfa517a5ee23cd9ea40bd9f1de678e4e1fd5d",
+    "bytes": 56114,
+    "rawBytes": 180545
+   },
+   {
+    "from": 549,
+    "file": "tratte-020-090b47b31529.json.gz",
+    "sha256": "090b47b315295c3d72ea455b402a43e08e73b977c4fb3ef86b279b406804d79c",
+    "bytes": 56318,
+    "rawBytes": 178213
+   },
+   {
+    "from": 564,
+    "file": "tratte-021-633687fb2590.json.gz",
+    "sha256": "633687fb2590b53a7d9e83e2c42b8246be9810b23a34caba66e3f394b11894bd",
+    "bytes": 61562,
+    "rawBytes": 199787
+   },
+   {
+    "from": 596,
+    "file": "tratte-022-2a60e9d64cda.json.gz",
+    "sha256": "2a60e9d64cdaf28b2e0a2b64b75d8f49c66150d02bfc3e06e59bea4f55a4b326",
+    "bytes": 52965,
+    "rawBytes": 173579
+   },
+   {
+    "from": 622,
+    "file": "tratte-023-71a44dbaa4eb.json.gz",
+    "sha256": "71a44dbaa4eb0c54d532d42539194fa1a41d3257ae8204e76b6b7e9a92be1213",
+    "bytes": 52102,
+    "rawBytes": 171599
+   },
+   {
+    "from": 654,
+    "file": "tratte-024-788b60e93953.json.gz",
+    "sha256": "788b60e939531caaf5456e035f47c3ddfdba5bf22a19ce37db5c6a8f514172f5",
+    "bytes": 53443,
+    "rawBytes": 179721
+   },
+   {
+    "from": 684,
+    "file": "tratte-025-e31b3c0b005e.json.gz",
+    "sha256": "e31b3c0b005ed0ffcc4de48e3dd5048c03cb1c2b27ca96f80a1644d9dc96bcdd",
+    "bytes": 54760,
+    "rawBytes": 173359
+   },
+   {
+    "from": 711,
+    "file": "tratte-026-e09268986722.json.gz",
+    "sha256": "e092689867229f7ccb6be07e5c7ec639b616812b04ad1c0536e33ef5bba8f336",
+    "bytes": 54331,
+    "rawBytes": 170205
+   },
+   {
+    "from": 727,
+    "file": "tratte-027-95fee05150e3.json.gz",
+    "sha256": "95fee05150e3c2df9512e3bdf127fbad4df9aa7efb5359e23bd02652cc1ebe4e",
+    "bytes": 55999,
+    "rawBytes": 179648
+   },
+   {
+    "from": 747,
+    "file": "tratte-028-ba0c9cc40875.json.gz",
+    "sha256": "ba0c9cc40875c046ce948fe9b104e28206085102ec3f516571ec84774711ce47",
+    "bytes": 68151,
+    "rawBytes": 213776
+   },
+   {
+    "from": 760,
+    "file": "tratte-029-5c5c00712207.json.gz",
+    "sha256": "5c5c007122076cdcdb8fb13301a54ffac1e53c9b04c39b227d8bbac6e29eb2fb",
+    "bytes": 53704,
+    "rawBytes": 170116
+   },
+   {
+    "from": 782,
+    "file": "tratte-030-3c3cb6119a5d.json.gz",
+    "sha256": "3c3cb6119a5d7bae94005a0dde0c7cbb0511b65734f3d546dee420d07fb7d5ba",
+    "bytes": 53504,
+    "rawBytes": 168000
+   },
+   {
+    "from": 798,
+    "file": "tratte-031-bf0dd43e3669.json.gz",
+    "sha256": "bf0dd43e3669d57ce06f6249b0890d6926eefeaea6080f8c079e018ac2a39976",
+    "bytes": 52031,
+    "rawBytes": 172250
+   },
+   {
+    "from": 830,
+    "file": "tratte-032-f89a10f6219b.json.gz",
+    "sha256": "f89a10f6219b19b4666ff63e69870d12d8159087b91b863a514c3d4eaaee8c4d",
+    "bytes": 51879,
+    "rawBytes": 175776
+   },
+   {
+    "from": 849,
+    "file": "tratte-033-1a755746b55d.json.gz",
+    "sha256": "1a755746b55d4ce5e05d313970de8e9a945e56bda87654e38caabab6d6f01d38",
+    "bytes": 49465,
+    "rawBytes": 164957
+   },
+   {
+    "from": 861,
+    "file": "tratte-034-1eca91b968b5.json.gz",
+    "sha256": "1eca91b968b5d5795df0db8837e24a41ece8fde94345e8f443c7ef6b3f6119f4",
+    "bytes": 56151,
+    "rawBytes": 179176
+   },
+   {
+    "from": 878,
+    "file": "tratte-035-cb796d20cb41.json.gz",
+    "sha256": "cb796d20cb418b6a77be76dc6f40d6bfb8433766299c137d60999b5f9dc519d6",
+    "bytes": 52652,
+    "rawBytes": 170942
+   },
+   {
+    "from": 912,
+    "file": "tratte-036-ca32e5481d7c.json.gz",
+    "sha256": "ca32e5481d7c0eb6da4ce39cf8689c2ce1c9db77b649bb61b51874f58c06ea61",
+    "bytes": 54368,
+    "rawBytes": 172417
+   },
+   {
+    "from": 940,
+    "file": "tratte-037-353b670aac82.json.gz",
+    "sha256": "353b670aac822f8d6025791d2f979d5f20c603782cca710ed1437f66fc77d91c",
+    "bytes": 54229,
+    "rawBytes": 173552
+   },
+   {
+    "from": 962,
+    "file": "tratte-038-5fc61a2d8ee3.json.gz",
+    "sha256": "5fc61a2d8ee30d5c435189ac4745f838db6067c10890a1bf2f9b55fe05f67bd8",
+    "bytes": 52054,
+    "rawBytes": 168702
+   },
+   {
+    "from": 981,
+    "file": "tratte-039-df60d92d50d7.json.gz",
+    "sha256": "df60d92d50d75ac868ddbf3b4d23787353c1ae0857abbab6c87c1390052db446",
+    "bytes": 53820,
+    "rawBytes": 170967
+   },
+   {
+    "from": 1000,
+    "file": "tratte-040-f70aee27019b.json.gz",
+    "sha256": "f70aee27019b82c95e72efc59bf788e49b7d4919e23d974272ab532626efbc2d",
+    "bytes": 55257,
+    "rawBytes": 175558
+   },
+   {
+    "from": 1019,
+    "file": "tratte-041-e9ff58352e0d.json.gz",
+    "sha256": "e9ff58352e0d6ec1f1a7d8b5ef678265d7717714ce0de670bac0e6af7a8b0b94",
+    "bytes": 55315,
+    "rawBytes": 176314
+   },
+   {
+    "from": 1052,
+    "file": "tratte-042-327bddf7e973.json.gz",
+    "sha256": "327bddf7e973846aa2cf6c4bdd5e2e22a30e853cb23b637057694576feb6baf4",
+    "bytes": 53781,
+    "rawBytes": 172984
+   },
+   {
+    "from": 1084,
+    "file": "tratte-043-af95656b0a39.json.gz",
+    "sha256": "af95656b0a397c2c5cd30d329082333a4bb321c3e3c88ca30efb54564136b734",
+    "bytes": 56593,
+    "rawBytes": 184103
+   },
+   {
+    "from": 1113,
+    "file": "tratte-044-0b2ecfef7f9a.json.gz",
+    "sha256": "0b2ecfef7f9a378b9f58ce50e051c074c42b342b0c9468091f8d6a14febd24c2",
+    "bytes": 65453,
+    "rawBytes": 223545
+   },
+   {
+    "from": 1128,
+    "file": "tratte-045-537a20f4a438.json.gz",
+    "sha256": "537a20f4a438aabc35cf8022b9837930daa2433bec054d9e42d28ba48434baf0",
+    "bytes": 72489,
+    "rawBytes": 231616
+   },
+   {
+    "from": 1136,
+    "file": "tratte-046-c158e20dc95f.json.gz",
+    "sha256": "c158e20dc95f46a69150d207a0806b00a6830a901fe6a6198749b8a369b97925",
+    "bytes": 47185,
+    "rawBytes": 181386
+   },
+   {
+    "from": 1146,
+    "file": "tratte-047-e3b24aff379d.json.gz",
+    "sha256": "e3b24aff379d7abd9ade9314338ec276845e43fa3abf74d35107c989964b5f8e",
+    "bytes": 54702,
+    "rawBytes": 172186
+   },
+   {
+    "from": 1167,
+    "file": "tratte-048-adce393f57df.json.gz",
+    "sha256": "adce393f57dfaffdcda13fc9418af8f3fa78cefbf759ebe890b56bce40a70d48",
+    "bytes": 54632,
+    "rawBytes": 174560
+   },
+   {
+    "from": 1187,
+    "file": "tratte-049-84a3891cd7a8.json.gz",
+    "sha256": "84a3891cd7a8deade86537efb6009594a95867ae59ff3c3676aa61d7d51ef41e",
+    "bytes": 53454,
+    "rawBytes": 171295
+   },
+   {
+    "from": 1216,
+    "file": "tratte-050-e6d2db76a566.json.gz",
+    "sha256": "e6d2db76a56663e3c429cf39fa9496fd4a48d45855116f86aa63438652f2c794",
+    "bytes": 55044,
+    "rawBytes": 179373
+   },
+   {
+    "from": 1249,
+    "file": "tratte-051-06d7f9d7f04d.json.gz",
+    "sha256": "06d7f9d7f04d2f49edb4d985c2350bcba28445fa5eb9bdc34a064cae31400687",
+    "bytes": 52465,
+    "rawBytes": 179334
+   },
+   {
+    "from": 1264,
+    "file": "tratte-052-a17b1fe9b194.json.gz",
+    "sha256": "a17b1fe9b19442d7d03180ac042b4b41108d1eb3ac5b10fdd96314cd84521923",
+    "bytes": 54623,
+    "rawBytes": 175609
+   },
+   {
+    "from": 1297,
+    "file": "tratte-053-ce3551041d20.json.gz",
+    "sha256": "ce3551041d20397905a3106fba22e50547ce22e8ed7bba8b3184135448f06312",
+    "bytes": 55345,
+    "rawBytes": 181963
+   },
+   {
+    "from": 1326,
+    "file": "tratte-054-24b9db1f8226.json.gz",
+    "sha256": "24b9db1f82266f28ccdca188cace7d9bc5e7611be297e3044a6d570e0445e203",
+    "bytes": 65511,
+    "rawBytes": 210059
+   },
+   {
+    "from": 1353,
+    "file": "tratte-055-0ccf736af582.json.gz",
+    "sha256": "0ccf736af5825e4d9190398ebae8f26ae30d377d7de590c2359139d3427acde4",
+    "bytes": 49490,
+    "rawBytes": 172460
+   },
+   {
+    "from": 1390,
+    "file": "tratte-056-fcd4084d6fc9.json.gz",
+    "sha256": "fcd4084d6fc98f8bd10a9b8e4c1a9483014bc97fa027d53b784e80d6222ce964",
+    "bytes": 69243,
+    "rawBytes": 218272
+   },
+   {
+    "from": 1405,
+    "file": "tratte-057-4729e24e3bd0.json.gz",
+    "sha256": "4729e24e3bd05b390c1a55e4cfb84af01514f7dfc20267c78921c504e4a44f2f",
+    "bytes": 54101,
+    "rawBytes": 175955
+   },
+   {
+    "from": 1423,
+    "file": "tratte-058-c443c219052c.json.gz",
+    "sha256": "c443c219052c458faeefe33e96210ce0f4732f961ec3457f451ca88bdbb4622d",
+    "bytes": 52922,
+    "rawBytes": 172649
+   },
+   {
+    "from": 1444,
+    "file": "tratte-059-d6572d83baa2.json.gz",
+    "sha256": "d6572d83baa2399be95aa3edcc12ca53e5e470ad5dbeefc970d24893a5b3b09f",
+    "bytes": 52341,
+    "rawBytes": 172005
+   },
+   {
+    "from": 1472,
+    "file": "tratte-060-3655cff8388e.json.gz",
+    "sha256": "3655cff8388e1000e58907d42dde7c8c3cca8d1ff06d014ec7f3021491b0604e",
+    "bytes": 53450,
+    "rawBytes": 172351
+   },
+   {
+    "from": 1489,
+    "file": "tratte-061-e544865eec89.json.gz",
+    "sha256": "e544865eec890d23119914fbdf2001eb54fab18438c02bb7b7c92aa331afc700",
+    "bytes": 53257,
+    "rawBytes": 172656
+   },
+   {
+    "from": 1520,
+    "file": "tratte-062-7719113e98ee.json.gz",
+    "sha256": "7719113e98ee54e7f4adb0457981e173aa6482cb4e9e8c140042a65f367edcf9",
+    "bytes": 53400,
+    "rawBytes": 173821
+   },
+   {
+    "from": 1545,
+    "file": "tratte-063-699a2045d119.json.gz",
+    "sha256": "699a2045d119ebb535274a22909aa359a13f936772881cf6c15126feb979439a",
+    "bytes": 53927,
+    "rawBytes": 174502
+   },
+   {
+    "from": 1574,
+    "file": "tratte-064-66636d7899cf.json.gz",
+    "sha256": "66636d7899cfdd0f8dc685c2926b3ea9fb9c21beba4c3cb9d43fa1d4bd052390",
+    "bytes": 57191,
+    "rawBytes": 182300
+   },
+   {
+    "from": 1601,
+    "file": "tratte-065-f4a90488ae13.json.gz",
+    "sha256": "f4a90488ae13f5296636cc24ed292ee8ff7fabbe53424ee6159e10924f30e145",
+    "bytes": 52222,
+    "rawBytes": 172323
+   },
+   {
+    "from": 1616,
+    "file": "tratte-066-d6d5b3bf5b79.json.gz",
+    "sha256": "d6d5b3bf5b79f0cfae0344f45da9aed5d3f3400465c6d9b2d357972c44133112",
+    "bytes": 49234,
+    "rawBytes": 172444
+   },
+   {
+    "from": 1633,
+    "file": "tratte-067-bab4b2a67fa4.json.gz",
+    "sha256": "bab4b2a67fa4f52e351ae07350be7ac6d451c591bbcec3aad9ce26698e9517ae",
+    "bytes": 53721,
+    "rawBytes": 173936
+   },
+   {
+    "from": 1654,
+    "file": "tratte-068-d6923b9abef5.json.gz",
+    "sha256": "d6923b9abef5477c1b4dcf92a87938262196cb372437b1b46efd582e5c497f71",
+    "bytes": 86048,
+    "rawBytes": 274920
+   },
+   {
+    "from": 1675,
+    "file": "tratte-069-54f3e971cc66.json.gz",
+    "sha256": "54f3e971cc66b76ad27c759d387dbc11b968d01badbec92ae8d0af65626e2c2f",
+    "bytes": 61086,
+    "rawBytes": 191496
+   },
+   {
+    "from": 1688,
+    "file": "tratte-070-745eda240d88.json.gz",
+    "sha256": "745eda240d8857ad2c640e6236625b4387dc09d7d134c91c55faa4eea1d34887",
+    "bytes": 52218,
+    "rawBytes": 170809
+   },
+   {
+    "from": 1714,
+    "file": "tratte-071-c8b719a084c5.json.gz",
+    "sha256": "c8b719a084c525d0d4e79083215eb21800881857ebe8c3a6db5b894a7dda6eae",
+    "bytes": 60938,
+    "rawBytes": 196109
+   },
+   {
+    "from": 1742,
+    "file": "tratte-072-cd22a954c5d4.json.gz",
+    "sha256": "cd22a954c5d4e2683963c2556b48fb48608893fee4b4d45f7bc5c6923c32d5b3",
+    "bytes": 56661,
+    "rawBytes": 183560
+   },
+   {
+    "from": 1776,
+    "file": "tratte-073-95ea30a7163a.json.gz",
+    "sha256": "95ea30a7163ac6b0512c649679bf5585b49a9bb0c122fd425f48ecc81aa53882",
+    "bytes": 53353,
+    "rawBytes": 172934
+   },
+   {
+    "from": 1814,
+    "file": "tratte-074-bb511f0d6f7e.json.gz",
+    "sha256": "bb511f0d6f7eed9f04c11b85c4c5f580b875c603a3ce9f4abcf6a702aea37675",
+    "bytes": 52960,
+    "rawBytes": 171346
+   },
+   {
+    "from": 1842,
+    "file": "tratte-075-c3a705bb4154.json.gz",
+    "sha256": "c3a705bb41549a60834581b5584b7cb6b70cd80391a26810ca60bc17f56243cb",
+    "bytes": 53105,
+    "rawBytes": 173667
+   },
+   {
+    "from": 1863,
+    "file": "tratte-076-d2c95626577d.json.gz",
+    "sha256": "d2c95626577dadcc61f6b5cfed1c59fe4e538c7c69e772c393945290a56952b6",
+    "bytes": 52144,
+    "rawBytes": 168018
+   },
+   {
+    "from": 1883,
+    "file": "tratte-077-8a899dee046f.json.gz",
+    "sha256": "8a899dee046fb1f077e7949a429fcf495c8a68027db130c3f3a53dfe3a94b978",
+    "bytes": 55243,
+    "rawBytes": 174247
+   },
+   {
+    "from": 1912,
+    "file": "tratte-078-c353f6ad0e33.json.gz",
+    "sha256": "c353f6ad0e33c7dfb186c7f408c47b5406eb70615bdb261c0f25d83f33ba7492",
+    "bytes": 57412,
+    "rawBytes": 181821
+   },
+   {
+    "from": 1934,
+    "file": "tratte-079-7a6b5de95ee9.json.gz",
+    "sha256": "7a6b5de95ee9eeb313047f78a07660a8650625ef3ae7490250b1a752db7edbd8",
+    "bytes": 51783,
+    "rawBytes": 167617
+   },
+   {
+    "from": 1963,
+    "file": "tratte-080-f0ace41168aa.json.gz",
+    "sha256": "f0ace41168aababe0436b8f451be9b49071187268f7c2d4763a0154c0bd164fa",
+    "bytes": 53332,
+    "rawBytes": 173767
+   },
+   {
+    "from": 1995,
+    "file": "tratte-081-2542364246e2.json.gz",
+    "sha256": "2542364246e2ea2721da161c3f85b1cd0fda000657e9fcfdfb9ab1035da8fc06",
+    "bytes": 53915,
+    "rawBytes": 170848
+   },
+   {
+    "from": 2013,
+    "file": "tratte-082-a9ea34153c39.json.gz",
+    "sha256": "a9ea34153c3921cb67a1751e65ac05404a7c2b7c5ac0f286901a7354ea37060d",
+    "bytes": 54150,
+    "rawBytes": 170704
+   },
+   {
+    "from": 2035,
+    "file": "tratte-083-a01e42a2f55e.json.gz",
+    "sha256": "a01e42a2f55e9083ba29dc56598351031f6b22fd375b57427ba2dea875c330d6",
+    "bytes": 52630,
+    "rawBytes": 176842
+   },
+   {
+    "from": 2050,
+    "file": "tratte-084-4e715d9ad72a.json.gz",
+    "sha256": "4e715d9ad72af654807d55b0d9f05b33b235bb1a80b530513d91425532eb8124",
+    "bytes": 53429,
+    "rawBytes": 174732
+   },
+   {
+    "from": 2073,
+    "file": "tratte-085-f0ed8febe24c.json.gz",
+    "sha256": "f0ed8febe24cf4419aa084b36affbb40c2fd9c82380de74108954071581c129e",
+    "bytes": 51744,
+    "rawBytes": 173913
+   },
+   {
+    "from": 2095,
+    "file": "tratte-086-ffca866dbb31.json.gz",
+    "sha256": "ffca866dbb31f5aa4352f15b645632849bb80ebc66bf6616fcbd7fa293f38942",
+    "bytes": 54272,
+    "rawBytes": 173572
+   },
+   {
+    "from": 2122,
+    "file": "tratte-087-0bd8bfeb4404.json.gz",
+    "sha256": "0bd8bfeb44043b845dbe3c2431b80f0eb8a2e91c44e915e38157f6ec49253bac",
+    "bytes": 63736,
+    "rawBytes": 215394
+   },
+   {
+    "from": 2145,
+    "file": "tratte-088-c3aba8de7266.json.gz",
+    "sha256": "c3aba8de72663a5942a3dab00b66eebbd7dad8fbe06e89eb4969fc9a7b32d60d",
+    "bytes": 64017,
+    "rawBytes": 205888
+   },
+   {
+    "from": 2163,
+    "file": "tratte-089-01748cac2c0a.json.gz",
+    "sha256": "01748cac2c0aab5258e76192cfc0410f88478cb8f16dabc88edfe0104ceba2cb",
+    "bytes": 54614,
+    "rawBytes": 171834
+   },
+   {
+    "from": 2186,
+    "file": "tratte-090-f2ea47b9d86e.json.gz",
+    "sha256": "f2ea47b9d86ed1709c472944b97a773698c2c01de053466173bc3ce23231d5c6",
+    "bytes": 52699,
+    "rawBytes": 171425
+   },
+   {
+    "from": 2221,
+    "file": "tratte-091-484923446082.json.gz",
+    "sha256": "4849234460822534ecc4371f74bfb8918997f3ba26742fe3192adf584af24fe3",
+    "bytes": 53264,
+    "rawBytes": 172736
+   },
+   {
+    "from": 2249,
+    "file": "tratte-092-85788c396983.json.gz",
+    "sha256": "85788c396983b7dd17f57bf556af284cdee8478e0c5dfafaefceac4130102c17",
+    "bytes": 561,
+    "rawBytes": 2326
+   }
+  ]
  },
  "monthly": {
   "2020": {

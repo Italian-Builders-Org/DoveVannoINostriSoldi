@@ -19,7 +19,7 @@ const months = years.flatMap((year) => JSON.parse(raw(manifest.monthly[year].fil
 const files = { years, months: manifest.months, days: manifest.days };
 
 test("every published file matches its fingerprint and nothing stale is left beside it", () => {
-  const entries = [manifest.stations, ...Object.values(manifest.series), ...Object.values(manifest.monthly), base];
+  const entries = [manifest.stations, ...Object.values(manifest.series), ...Object.values(manifest.monthly), ...manifest.routes.files, base];
   for (const entry of entries) assert.equal(createHash("sha256").update(readFileSync(new URL(entry.file, PUBLIC))).digest("hex"), entry.sha256, entry.file);
   assert.deepEqual(readdirSync(PUBLIC).toSorted(), entries.map((entry) => entry.file).toSorted());
 });
@@ -72,10 +72,20 @@ test("few trains, no trains and zero stay three different things", () => {
 });
 
 test("a shared link opens the same view and a broken one falls back", () => {
-  const view = { metric: "minuti", period: "2024-10", group: "tutti", region: "03", station: "milano-centrale", solid: false };
+  const view = { metric: "minuti", period: "2024-10", group: "tutti", region: "03", station: "milano-centrale", from: null, to: null, solid: false };
   assert.deepEqual(lib.parseView(lib.viewQuery(view), files), view);
   assert.equal(lib.viewQuery(lib.DEFAULT_VIEW), "");
   assert.deepEqual(lib.parseView("?dato=x&periodo=2031&treni=y&regione=%3Cscript%3E&stazione=../a&vista=9", files), lib.DEFAULT_VIEW);
+  const route = { ...lib.DEFAULT_VIEW, period: "2024", from: "milano-centrale", to: "roma-termini" };
+  assert.deepEqual(lib.parseView(lib.viewQuery(route), files), route);
+  // Routes have no months, and a route without a departure is no route.
+  assert.equal(lib.parseView("?da=pisa-centrale&periodo=2024-10", files).period, "2024");
+  assert.equal(lib.parseView("?a=pisa-centrale", files).to, null);
+  assert.equal(lib.parseView("?da=pisa-centrale&stazione=lucca", files).station, null);
+  // Phones open flat; the choice made there survives the link on any screen.
+  assert.equal(lib.parseView("", files, true).solid, false);
+  assert.equal(lib.parseView(lib.viewQuery(lib.DEFAULT_VIEW, true), files, false).solid, true);
+  assert.equal(lib.viewQuery({ ...lib.DEFAULT_VIEW, solid: false }, true), "");
   // Months are published for all trains together.
   assert.equal(lib.parseView("?periodo=2024-10&treni=alta", files).group, "tutti");
   assert.equal(lib.periodName("2026", files), "gennaio-luglio 2026");
@@ -90,6 +100,38 @@ test("the PNRR amounts beside the map come from the published register", () => {
   assert.equal(total(0), RAIL_PNRR.funded);
   assert.equal(total(2), RAIL_PNRR.paid);
   assert.equal(json(`${folder}payments-meta.json`).referenceDate, RAIL_PNRR.referenceDate);
+});
+
+test("routes: every file is found from its departure and no train is counted twice or lost", async () => {
+  const starts = manifest.routes.files.map((entry) => entry.from), kinds = lib.ROUTE_KINDS;
+  assert.deepEqual(manifest.routes.kinds, kinds);
+  assert.equal(starts[0], 0);
+  assert.deepEqual(starts, starts.toSorted((a, b) => a - b));
+  let pairs = 0, seen = 0, twice = 0;
+  manifest.routes.files.forEach((entry, f) => {
+    const block = JSON.parse(raw(entry.file));
+    assert.equal(block.length, (starts[f + 1] ?? stations.length) - entry.from, entry.file);
+    block.forEach((columns, offset) => {
+      const from = entry.from + offset, found = lib.readDepartures(columns);
+      pairs += found.size;
+      for (const [to, rows] of found) {
+        assert.ok(to !== from && to >= 0 && to < stations.length);
+        assert.equal(new Set(rows.map((row) => `${row.year} ${row.kind}`)).size, rows.length, "stesso anno e tipo due volte");
+        for (const row of rows) {
+          const [trains, measured, late, cancelled, minutes] = row.cell, months = manifest.months.filter((month) => month.startsWith(years[row.year])).length;
+          assert.ok(trains > 0 && measured + cancelled <= trains && late <= measured && row.over15 <= late && minutes >= 0 && row.months >= 1 && row.months <= months, `${stations[from][0]} > ${stations[to][0]}`);
+          // No route has more trains of a kind than stop at its arrival. The source counts twice a train that calls twice at the departure: a handful of cases, by one or two trains.
+          const extra = trains - (series[kinds[row.kind]][row.year][0][to] ?? 0);
+          assert.ok(extra <= 2, `${stations[from][0]} > ${stations[to][0]} ${years[row.year]}: ${trains}`);
+          if (extra > 0) twice += 1;
+          seen += 1;
+        }
+      }
+    });
+  });
+  assert.equal(pairs, manifest.routes.pairs);
+  assert.ok(twice <= 4, `treni contati due volte in ${twice} tratte`);
+  assert.ok(seen > 300_000);
 });
 
 test("the data connector answers with the numbers of the map", async () => {
@@ -107,5 +149,13 @@ test("the data connector answers with the numbers of the map", async () => {
   assert.ok(list.dati[0].percentualeInRitardo >= list.dati[1].percentualeInRitardo);
   assert.ok((await ask({ query: "Milano" })).trovate > 10);
   await assert.rejects(ask({ table: "classifica", query: "1999" }), /Anno 1999 assente/);
+  const start = manifest.routes.files.findLast((entry) => entry.from <= at), found = lib.readDepartures(JSON.parse(raw(start.file))[at - start.from]);
+  const rome = stations.findIndex(([name]) => name === "Roma Termini"), total = lib.routeTotal(found.get(rome), years.indexOf("2025"));
+  const route = await ask({ table: "tratte", query: "milano centrale > Roma Termini" });
+  assert.equal(route.anni["2025"]["tutti i treni"].arriviInRitardo, total.cell[2]);
+  assert.ok(route.anni["2025"].Frecce.treni > 10_000);
+  assert.equal((await ask({ table: "tratte", query: "Milano Centrale" })).trovate, [...found.values()].filter((rows) => lib.routeTotal(rows, years.indexOf("2025"))).length);
+  assert.deepEqual((await ask({ table: "tratte", query: "Cagliari > Roma Termini" })).anni, {});
+  await assert.rejects(ask({ table: "tratte", query: "Atlantide > Roma Termini" }), /Atlantide non trovata/);
   await assert.rejects(ask({ table: "altro", query: "Milano Centrale" }), /Tabelle di ritardi-treni/);
 });

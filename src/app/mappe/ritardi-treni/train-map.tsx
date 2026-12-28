@@ -5,14 +5,15 @@ import type { GeoJSONSource, Map as MapLibreMap, StyleSpecification } from "mapl
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import mapStyles from "@/app/comuni/mappa/mappa.module.css";
 import { Icon } from "@/components/icons";
-import { normalise } from "@/lib/comuni-map/data";
 import {
-  addCells, cellAt, colourAt, coveredDays, DEFAULT_VIEW, format, GROUPS, integer, isMonth, loadGround, loadMonths, loadSeries, loadStations, METRICS, metricOf, minimumArrivals, parseView, periodName,
-  rampOf, rankingArrivals, scaleOf, valueOf, viewQuery, yearOf, type Cell, type Ground, type GroupId, type MetricId, type Station, type Theme, type TrainFiles, type View,
+  addCells, cellAt, colourAt, coveredDays, DEFAULT_VIEW, format, GROUPS, integer, isMonth, loadDepartures, loadGround, loadMonths, loadSeries, loadStations, METRICS, metricOf, minimumArrivals, parseView, periodName,
+  rampOf, rankingArrivals, ROUTE_LEAST, ROUTE_RANKING, routeTotal, scaleOf, valueOf, viewQuery, yearOf, type Cell, type Departures, type Ground, type GroupId, type MetricId, type Station, type Theme, type TrainFiles, type View,
 } from "@/lib/ritardi-treni/data";
 import { RAIL_PNRR } from "@/lib/ritardi-treni/public-money";
 import { getTheme, subscribeToTheme } from "@/lib/theme";
 import { ColumnLayer, type Column } from "./column-layer";
+import { RouteSheet } from "./route-sheet";
+import { RouteSearch, StationSearch } from "./search";
 import { StationSheet } from "./station-sheet";
 import { Timeline } from "./timeline";
 import styles from "./treni.module.css";
@@ -52,6 +53,10 @@ export function TrainMap({ files }: Readonly<{ files: TrainFiles }>) {
   const [series, setSeries] = useState<Partial<Record<GroupId, Series>>>({});
   /** Indice allineato a `files.years`, senza chiavi dinamiche da query string (CodeQL). */
   const [monthsByYearIndex, setMonthsByYearIndex] = useState<readonly (Series | undefined)[]>([]);
+  /** The last two stations asked for: the departure and, for the way back, the arrival. */
+  const [departures, setDepartures] = useState<readonly Readonly<{ station: number; data: Departures }>[]>([]);
+  /** The two fields of a route are open, even before a departure is chosen. */
+  const [routing, setRouting] = useState(false);
   const [failure, setFailure] = useState<"" | "webgl" | "data">("");
   const [attempt, setAttempt] = useState(0);
   const [ready, setReady] = useState(false);
@@ -60,17 +65,17 @@ export function TrainMap({ files }: Readonly<{ files: TrainFiles }>) {
   const [list, setList] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [notice, setNotice] = useState("");
-  const box = useRef<HTMLDivElement>(null), names = useRef<HTMLCanvasElement>(null);
+  const box = useRef<HTMLDivElement>(null), dock = useRef<HTMLDivElement>(null), names = useRef<HTMLCanvasElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null), layerRef = useRef<ColumnLayer | null>(null);
   const change = useCallback((next: Partial<View>) => setView((now) => ({ ...now, ...next })), []);
 
   useEffect(() => {
-    const restore = () => { const next = parseView(window.location.search, files); setView(next); setList(!isPhone() && !next.station); setPlaying(false); setRestored(true); };
+    const restore = () => { const next = parseView(window.location.search, files, isPhone()); setView(next); setRouting(next.from !== null); setList(!isPhone() && !next.station); setPlaying(false); setRestored(true); };
     restore();
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
   }, [files]);
-  useEffect(() => { if (restored) window.history.replaceState(window.history.state, "", `${window.location.pathname}${viewQuery(view)}${window.location.hash}`); }, [restored, view]);
+  useEffect(() => { if (restored) window.history.replaceState(window.history.state, "", `${window.location.pathname}${viewQuery(view, isPhone())}${window.location.hash}`); }, [restored, view]);
 
   // ---- Data ----
   const year = yearOf(view.period), monthly = isMonth(view.period);
@@ -86,7 +91,7 @@ export function TrainMap({ files }: Readonly<{ files: TrainFiles }>) {
     for (const { id } of GROUPS) if (id === view.group || wantAll) loadSeries(files, id).then((data) => live && setSeries((now) => (now[id] ? now : { ...now, [id]: data })), () => live && setFailure("data"));
     return () => { live = false; };
   }, [files, restored, view.group, wantAll, attempt]);
-  const wantMonths = monthly || wantAll || playing;
+  const wantMonths = monthly || wantAll || (playing && !view.from);
   useEffect(() => {
     if (!restored || !wantMonths) return;
     let live = true;
@@ -116,15 +121,27 @@ export function TrainMap({ files }: Readonly<{ files: TrainFiles }>) {
   const columns = monthly
     ? monthsByYearIndex[yearIndex]?.[Number(view.period.slice(5)) - 1] ?? null
     : series[view.group]?.[yearIndex] ?? null;
-  const days = coveredDays(files, view.period), least = minimumArrivals(view.period);
-  const cells = useMemo(() => (stations && columns ? stations.map((_, i) => cellAt(columns, i)) : null), [stations, columns]);
+  const placeOf = useCallback((slug: string | null) => (slug ? stations?.findIndex((item) => item.slug === slug) ?? -1 : -1), [stations]);
+  const from = placeOf(view.from), to = placeOf(view.to), routed = from >= 0;
+  useEffect(() => {
+    let live = true;
+    for (const station of [from, to]) if (station >= 0) loadDepartures(files, station).then((data) => live && setDepartures((now) => (now.some((item) => item.station === station) ? now : [...now.slice(-1), { station, data }])), () => live && setFailure("data"));
+    return () => { live = false; };
+  }, [files, from, to, attempt]);
+  const leaving = departures.find((item) => item.station === from)?.data ?? null, returning = departures.find((item) => item.station === to)?.data ?? null;
+
+  const days = coveredDays(files, view.period), least = routed ? ROUTE_LEAST : minimumArrivals(view.period), ranked = routed ? ROUTE_RANKING : rankingArrivals(view.period);
+  const stationCells = useMemo(() => (stations && columns ? stations.map((_, i) => cellAt(columns, i)) : null), [stations, columns]);
+  /** With a departure chosen the map shows where its trains go, and how late they get there. */
+  const cells = useMemo(() => (routed ? stations && leaving && stations.map((_, i) => routeTotal(leaving.get(i), yearIndex, view.group)?.cell ?? null) : stationCells), [routed, stations, leaving, yearIndex, view.group, stationCells]);
+  const destinations = useMemo(() => (leaving ? [...leaving].map(([index, rows]) => ({ index, trains: routeTotal(rows, yearIndex)?.cell[0] ?? 0 })).sort((a, b) => b.trains - a.trains) : null), [leaving, yearIndex]);
   const values = useMemo(() => cells?.map((cell) => valueOf(view.metric, cell, days, least)) ?? null, [cells, view.metric, days, least]);
-  const scale = useMemo(() => scaleOf(view.metric, view.group), [view.metric, view.group]);
-  const selected = useMemo(() => stations?.findIndex((item) => item.slug === view.station) ?? -1, [stations, view.station]);
+  const scale = useMemo(() => scaleOf(view.metric, view.group, routed), [view.metric, view.group, routed]);
+  const selected = placeOf(view.station);
   const region = useMemo(() => ground?.regions.find((item) => item.code === view.region) ?? null, [ground, view.region]);
   const regionName = useCallback((code: string | null) => ground?.regions.find((item) => item.code === code)?.name ?? "Fuori dall'Italia", [ground]);
   const italy = monthly ? files.italyMonths[files.months.indexOf(view.period)]! : files.italy[year]![view.group];
-  const area = useMemo(() => (region ? cells && addCells(cells.filter((_, i) => stations![i]!.region === region.code)) : italy), [region, cells, stations, italy]);
+  const area = useMemo(() => (region ? stationCells && addCells(stationCells.filter((_, i) => stations![i]!.region === region.code)) : italy), [region, stationCells, stations, italy]);
 
   /** Busiest first: small stations are drawn last and stay visible on the flat map. */
   const order = useMemo(() => {
@@ -136,12 +153,12 @@ export function TrainMap({ files }: Readonly<{ files: TrainFiles }>) {
 
   // ---- Camera and drawing ----
   /** Tries the target camera, measures it on the real points, corrects it, then flies there. */
-  const frame = useCallback((points: readonly (readonly [number, number])[], solid: boolean, options: { still?: boolean; side?: boolean } = {}) => {
+  const frame = useCallback((points: readonly (readonly [number, number])[], solid: boolean, options: { still?: boolean; side?: boolean; low?: boolean; pair?: boolean } = {}) => {
     const map = mapRef.current;
     if (!map || !points.length) return;
-    const phone = isPhone(), { clientWidth: wide, clientHeight: tall } = map.getContainer(), single = points.length === 1, side = options.side ?? true;
+    const phone = isPhone(), dockHigh = dock.current?.offsetHeight ?? 280, { clientWidth: wide, clientHeight: tall } = map.getContainer(), single = points.length === 1, fill = options.pair ? 0.7 : 0.97, side = options.side ?? true;
     const close = phone && solid ? 8.3 : 9.4;
-    const free = phone && single ? { left: 14, right: 60, top: solid ? tall * 0.28 - 50 : 70, bottom: tall * 0.72 + 14 } : phone ? { left: 14, right: 26, top: 76, bottom: side ? tall * 0.72 + 8 : Math.min(tall * 0.56, 330) } : wide < 1180 ? { left: 322, right: side ? 390 : 76, top: 40, bottom: 130 } : { left: 368, right: side ? 436 : 84, top: solid ? 70 : 30, bottom: 124 };
+    const free = phone && single ? { left: 14, right: 60, top: solid ? tall * 0.28 - 50 : 70, bottom: tall * 0.72 + 14 } : phone ? { left: 14, right: 26, top: options.pair ? 66 : options.low ? 126 : 76, bottom: side ? tall * (options.pair ? 0.6 : 0.72) + 8 : Math.min(tall * 0.56, dockHigh + 10) } : wide < 1180 ? { left: 322, right: side ? 390 : 76, top: 40, bottom: 130 } : { left: 368, right: side ? 436 : 84, top: solid ? 70 : 30, bottom: 124 };
     const width = Math.max(80, wide - free.left - free.right), high = Math.max(single ? 1 : 80, tall - free.top - free.bottom);
     const start = { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() }, angle = { pitch: solid ? 52 : 0, bearing: solid ? -14 : 0 };
     map.stop(); map.jumpTo({ center: [points.reduce((sum, p) => sum + p[0], 0) / points.length, points.reduce((sum, p) => sum + p[1], 0) / points.length], zoom: single ? close : 5.5, ...angle });
@@ -149,7 +166,7 @@ export function TrainMap({ files }: Readonly<{ files: TrainFiles }>) {
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       for (const point of points) { const at = map.project(point as [number, number]); x0 = Math.min(x0, at.x); x1 = Math.max(x1, at.x); y0 = Math.min(y0, at.y); y1 = Math.max(y1, at.y); }
       const aim = map.unproject([wide / 2 + (x0 + x1) / 2 - (free.left + width / 2), tall / 2 + (y0 + y1) / 2 - (free.top + high / 2)]);
-      map.jumpTo({ center: aim, zoom: single ? close : Math.min(10, map.getZoom() + Math.log2(Math.min((width * 0.97) / Math.max(1, x1 - x0), (high * 0.97) / Math.max(1, y1 - y0)))) });
+      map.jumpTo({ center: aim, zoom: single ? close : Math.min(10, map.getZoom() + Math.log2(Math.min((width * fill) / Math.max(1, x1 - x0), (high * fill) / Math.max(1, y1 - y0)))) });
     }
     const goal = { center: map.getCenter(), zoom: map.getZoom(), ...angle };
     if (options.still || reduceMotion()) return;
@@ -163,7 +180,7 @@ export function TrainMap({ files }: Readonly<{ files: TrainFiles }>) {
     const probe = document.createElement("canvas").getContext("webgl2");
     if (!probe) { queueMicrotask(() => live && setFailure("webgl")); return () => { live = false; }; }
     probe.getExtension("WEBGL_lose_context")?.loseContext();
-    const first = parseView(window.location.search, files);
+    const first = parseView(window.location.search, files, isPhone());
     import("maplibre-gl").then((maplibre) => {
       if (!live || !box.current) return;
       maplibre.setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
@@ -208,17 +225,18 @@ export function TrainMap({ files }: Readonly<{ files: TrainFiles }>) {
 
   useEffect(() => {
     if (!ready || !order || !cells || !values || !stations) return;
-    const busiest = scaleOf("fermate", "tutti").top, grey = PAINT[theme].grey;
+    const busiest = scaleOf("fermate", "tutti", routed).top, grey = PAINT[theme].grey;
     layerRef.current!.setColumns(order.map((i): Column => {
       const cell = cells[i], value = values[i]!;
+      if (i === from) return { height: 0.012, radius: 4, colour: theme === "dark" ? [244, 246, 247] : [20, 34, 45] };
       if (!cell || (view.region && stations[i]!.region !== view.region)) return { height: 0, radius: 0, colour: grey };
       // Width follows the trains that stop, on the same scale in every period.
       const radius = 1.15 + 5.6 * Math.sqrt(Math.min(1, cell[0] / days / busiest));
       return value === null ? { height: 0, radius: 0.9, colour: grey } : { height: Math.max(0.012, scale.share(value)), radius, colour: colourAt(scale.share(value), theme) };
     }));
-  }, [ready, order, cells, values, stations, days, scale, theme, view.region]);
+  }, [ready, order, cells, values, stations, days, scale, theme, view.region, routed, from]);
   const slot = useCallback((station: number) => (station < 0 ? -1 : order?.indexOf(station) ?? -1), [order]);
-  useEffect(() => { layerRef.current?.setChosen(slot(selected)); }, [slot, selected, ready]);
+  useEffect(() => { layerRef.current?.setChosen(slot(selected >= 0 ? selected : to)); }, [slot, selected, to, ready]);
   useEffect(() => { layerRef.current?.setHover(hover ? slot(hover.index) : -1); }, [slot, hover, ready]);
 
   const opened = useRef(false);
@@ -230,12 +248,29 @@ export function TrainMap({ files }: Readonly<{ files: TrainFiles }>) {
     if (chosen?.lat != null) frame([[chosen.lon!, chosen.lat]], view.solid, { side }); else if (view.region) frame(outline(view.region), view.solid, { side });
   }, [ready, ground, stations, selected, list, view, frame, outline]);
 
+  // A route brings its own view: first everywhere the trains go, then the two stations.
+  const framed = useRef("");
+  useEffect(() => {
+    const key = `${from} ${to}`;
+    if (!ready || !opened.current || !stations || !leaving || framed.current === key) return;
+    framed.current = key;
+    const reach = to >= 0 ? [from, to] : [from, ...leaving.keys()], points = reach.flatMap((i) => (stations[i]!.lat === null ? [] : [[stations[i]!.lon!, stations[i]!.lat!] as const]));
+    frame(points, view.solid, to >= 0 ? { side: true, pair: true } : { side: list, low: true });
+  }, [ready, stations, leaving, from, to, list, view.solid, frame]);
+
+  const go = useCallback((start: number, end: number) => {
+    setView((now) => ({ ...now, from: stations![start]!.slug, to: end < 0 ? null : stations![end]!.slug, station: null, region: null, period: yearOf(now.period) }));
+    setRouting(true); setHover(null); setOpen(false); setPlaying(false); setList(end < 0 && !isPhone());
+  }, [stations]);
+  const leaveRoute = () => { setRouting(false); framed.current = ""; if (view.from) { change({ from: null, to: null }); frame(outline(null), view.solid, { side: list }); } };
+
   const select = useCallback((index: number, fly: boolean) => {
+    if (routed) { if (index !== from) go(from, index); return; }
     const item = stations![index]!;
-    setView((now) => ({ ...now, station: item.slug, region: now.region && now.region !== item.region ? null : now.region }));
+    setView((now) => ({ ...now, station: item.slug, from: null, to: null, region: now.region && now.region !== item.region ? null : now.region }));
     setHover(null); setList(false); setOpen(false); setPlaying(false);
     if (fly && item.lat !== null) frame([[item.lon!, item.lat]], view.solid);
-  }, [stations, frame, view.solid]);
+  }, [stations, frame, view.solid, routed, from, go]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -257,19 +292,26 @@ export function TrainMap({ files }: Readonly<{ files: TrainFiles }>) {
     const layer = layerRef.current, map = mapRef.current, canvas = names.current;
     if (!ready || !layer || !map || !canvas || !order || !stations || !cells) return;
     const pen = canvas.getContext("2d")!, family = getComputedStyle(document.body).fontFamily, dark = theme === "dark";
-    const byTraffic = order.map((station, at) => ({ station, at, weight: (cells[station]?.[0] ?? 0) / Math.max(1, days) })).filter((item) => item.weight > 0)
+    const byTraffic = order.map((station, at) => ({ station, at, weight: station === from ? 1 : ((cells[station]?.[0] ?? 0) / Math.max(1, days)) * (routed ? 25 : 1) })).filter((item) => item.weight > 0)
       .map((item) => { const known = LANDMARKS.indexOf(stations[item.station]!.name); return known < 0 ? item : { ...item, weight: 1e6 - known }; }).sort((a, b) => b.weight - a.weight);
-    const chosenAt = byTraffic.findIndex((item) => item.station === selected);
-    if (chosenAt > 0) byTraffic.unshift(...byTraffic.splice(chosenAt, 1));
+    const marks = [to, from, selected].filter((station) => station >= 0), ends = [from, to].map((station) => order.indexOf(station));
+    for (const mark of marks) { const place = byTraffic.findIndex((item) => item.station === mark); if (place > 0) byTraffic.unshift(...byTraffic.splice(place, 1)); }
     layer.onFrame = () => {
       const wide = canvas.clientWidth, tall = canvas.clientHeight, dpr = Math.min(3, window.devicePixelRatio || 1);
       if (canvas.width !== Math.round(wide * dpr) || canvas.height !== Math.round(tall * dpr)) { canvas.width = Math.round(wide * dpr); canvas.height = Math.round(tall * dpr); }
       pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, wide, tall);
       const floor = 330 / 2.6 ** (map.getZoom() - 5.2), most = isPhone() ? 9 : 26, taken: [number, number, number, number][] = [];
       pen.textAlign = "center"; pen.textBaseline = "alphabetic"; pen.lineJoin = "round";
+      const start = ends[0]! < 0 ? null : layer.where(ends[0]!), end = ends[1]! < 0 ? null : layer.where(ends[1]!);
+      if (start && end) {
+        const [ax, ay] = start.top, [bx, by] = end.top, lift = Math.min(90, Math.hypot(bx - ax, by - ay) * 0.22);
+        pen.beginPath(); pen.moveTo(ax, ay); pen.quadraticCurveTo((ax + bx) / 2 + lift * 0.5, (ay + by) / 2 - lift, bx, by); pen.lineCap = "round";
+        pen.lineWidth = 6; pen.strokeStyle = dark ? "rgba(13,16,18,.8)" : "rgba(255,255,255,.9)"; pen.stroke();
+        pen.lineWidth = 2.5; pen.strokeStyle = dark ? "#f4f6f7" : "#14222d"; pen.stroke();
+      }
       let drawn = 0;
       for (const { station, at, weight } of byTraffic) {
-        const chosen = station === selected;
+        const chosen = marks.includes(station);
         if (!chosen && (drawn >= most || weight < floor)) break;
         const spot = layer.where(at);
         if (!spot) continue;
@@ -287,31 +329,32 @@ export function TrainMap({ files }: Readonly<{ files: TrainFiles }>) {
     };
     map.triggerRepaint();
     return () => { layer.onFrame = null; };
-  }, [ready, order, stations, cells, days, theme, selected]);
+  }, [ready, order, stations, cells, days, theme, selected, from, to, routed]);
 
   // ---- Controls ----
-  const pickPeriod = useCallback((period: string) => setView((now) => ({ ...now, period, group: isMonth(period) ? "tutti" : now.group })), []);
+  const pickPeriod = useCallback((period: string) => setView((now) => (now.from ? { ...now, period: yearOf(period) } : { ...now, period, group: isMonth(period) ? "tutti" : now.group })), []);
   // The next month waits for the numbers of the one on screen.
   useEffect(() => {
-    if (!playing || !monthly || !columns) return;
-    const next = files.months[files.months.indexOf(view.period) + 1];
-    const timer = window.setTimeout(() => (next ? pickPeriod(next) : setPlaying(false)), STEP_MS);
+    if (!playing || !(monthly || routed) || !cells) return;
+    const steps = routed ? files.years : files.months, next = steps[steps.indexOf(view.period) + 1];
+    const timer = window.setTimeout(() => (next ? pickPeriod(next) : setPlaying(false)), routed ? STEP_MS * 1.8 : STEP_MS);
     return () => window.clearTimeout(timer);
-  }, [playing, monthly, columns, view.period, files.months, pickPeriod]);
+  }, [playing, monthly, routed, cells, view.period, files, pickPeriod]);
   const play = () => {
     if (playing) { setPlaying(false); return; }
+    if (routed) { if (view.period === files.years.at(-1)) pickPeriod(files.years[0]!); setPlaying(true); return; }
     const last = files.months.at(-1)!;
     if (!monthly || view.period === last) pickPeriod(monthly ? files.months[0]! : files.months.find((month) => month.startsWith(year))!);
     setPlaying(true);
   };
   const setSolid = (solid: boolean) => { change({ solid }); layerRef.current?.setSolid(solid); mapRef.current?.easeTo({ pitch: solid ? 52 : 0, bearing: solid ? -14 : 0, duration: reduceMotion() ? 0 : 900 }); };
-  const setRegion = (code: string | null) => { change({ region: code, station: null }); frame(outline(code), view.solid, { side: list }); };
-  const reset = () => { change({ region: null }); frame(outline(null), view.solid, { side: selected >= 0 || list }); };
+  const setRegion = (code: string | null) => { change({ region: code, station: null, from: null, to: null }); setRouting(false); framed.current = ""; frame(outline(code), view.solid, { side: list }); };
+  const reset = () => { change({ region: null }); frame(outline(null), view.solid, { side }); };
   useEffect(() => {
-    const key = (event: KeyboardEvent) => { if (event.key !== "Escape" || document.querySelector("dialog[open]")) return; if (open) setOpen(false); else if (view.station) change({ station: null }); };
+    const key = (event: KeyboardEvent) => { if (event.key !== "Escape" || document.querySelector("dialog[open]")) return; if (open) setOpen(false); else if (view.station) change({ station: null }); else if (view.to) { change({ to: null }); setList(!isPhone()); } };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [open, view.station, change]);
+  }, [open, view.station, view.to, change]);
   const share = async () => {
     const link = window.location.href;
     try { if (isPhone() && navigator.share) await navigator.share({ title: document.title, url: link }); else { await navigator.clipboard.writeText(link); setNotice("Link copiato."); } }
@@ -319,7 +362,8 @@ export function TrainMap({ files }: Readonly<{ files: TrainFiles }>) {
   };
   useEffect(() => { if (!notice) return; const timer = window.setTimeout(() => setNotice(""), 3500); return () => window.clearTimeout(timer); }, [notice]);
 
-  const metric = metricOf(view.metric), when = periodName(view.period, files), total = valueOf(view.metric, area, days), side = selected >= 0 || list;
+  const metric = metricOf(view.metric), when = periodName(view.period, files), total = valueOf(view.metric, area, days), paired = routed && to >= 0, side = selected >= 0 || paired || list;
+  const start = routed ? stations![from]!.name : "", metricName = routed && view.metric === "fermate" ? "Treni diretti al giorno" : metric.label;
   const mark = values ? values[hover?.index ?? selected] ?? null : null;
   const busy = !failure && (!ready || !values);
   const hovered = hover ? stations?.[hover.index] : null;
@@ -337,15 +381,16 @@ export function TrainMap({ files }: Readonly<{ files: TrainFiles }>) {
         </div>
       ) : null}
 
-      <StationSearch stations={stations} regionName={regionName} onPick={(index) => select(index, true)} />
-      <div className={styles.dock}>
+      {routing ? <RouteSearch stations={stations} regionName={regionName} from={from} to={to} destinations={destinations} onFrom={(index) => go(index, -1)} onTo={(index) => { if (index !== from) go(from, index); }} onTurn={() => go(to, from)} onClose={leaveRoute} />
+        : <StationSearch stations={stations} regionName={regionName} onPick={(index) => select(index, true)} onRoute={() => { setRouting(true); if (selected >= 0) go(selected, -1); }} />}
+      <div ref={dock} className={styles.dock} data-route={routing ? "" : undefined}>
         <section className={mapStyles.control} aria-label="Dato mostrato" data-open={open ? "" : undefined}>
-          <div className={styles.metrics} role="group" aria-label="Dato">{METRICS.map((item) => <button key={item.id} type="button" aria-pressed={item.id === view.metric} onClick={() => change({ metric: item.id })}>{item.label}</button>)}</div>
+          <div className={styles.metrics} role="group" aria-label="Dato">{METRICS.map((item) => <button key={item.id} type="button" aria-pressed={item.id === view.metric} onClick={() => change({ metric: item.id })}><span>{routed && item.id === "soppresse" ? "Arrivi soppressi" : routed && item.id === "fermate" ? "Treni al giorno" : item.label}</span><span className={styles.brief}>{routed && item.id === "fermate" ? "Treni" : item.short}</span></button>)}</div>
           <p className={styles.total}><strong>{format(view.metric, total)}</strong><span>{region ? region.name : "Italia"}, {when}{view.group === "tutti" ? "" : `, ${GROUPS.find((item) => item.id === view.group)!.label.toLowerCase()}`}</span></p>
-          <Legend metric={view.metric} group={view.group} theme={theme} mark={mark} solid={view.solid} />
+          <Legend metric={view.metric} group={view.group} route={routed} theme={theme} mark={mark} solid={view.solid} />
           <button type="button" className={mapStyles.more} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="filter" size={18} />{open ? "Chiudi le opzioni" : "Opzioni e fonti"}</button>
           <div className={mapStyles.options}>
-            <p className={mapStyles.description}>{metric.description}</p>
+            <p className={mapStyles.description}>{routed ? `Sulla mappa: le stazioni raggiunte con treni diretti da ${start}. ${view.metric === "fermate" ? "Il dato è il numero medio di treni al giorno." : "Il dato riguarda l'arrivo di quei treni."}` : metric.description}</p>
             <div className={mapStyles.selects}>
               <label>Treni
                 <select value={view.group} onChange={(event) => { setPlaying(false); setView((now) => ({ ...now, group: event.target.value as GroupId, period: event.target.value === "tutti" ? now.period : yearOf(now.period) })); }}>{GROUPS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select>
@@ -374,21 +419,23 @@ export function TrainMap({ files }: Readonly<{ files: TrainFiles }>) {
         <button type="button" className={mapStyles.zoom} aria-label="Allontana" onClick={() => mapRef.current?.zoomOut()}><Icon name="minus" size={20} /></button>
         <button type="button" aria-label="Torna a tutta l'Italia" onClick={reset}><Icon name="locate" size={20} /></button>
         <button type="button" aria-label="Condividi questa vista" onClick={share}><Icon name="share" size={20} /></button>
-        <button type="button" aria-label="Classifica" aria-pressed={list && selected < 0} onClick={() => { change({ station: null }); setList(selected >= 0 ? true : !list); }}><Icon name="list" size={20} /></button>
+        <button type="button" aria-label="Classifica" aria-pressed={list && selected < 0 && !paired} onClick={() => { change({ station: null, to: null }); setList(selected >= 0 || paired ? true : !list); }}><Icon name="list" size={20} /></button>
       </div>
 
-      {selected >= 0 && stations ? (
+      {paired && stations && leaving ? (
+        <RouteSheet files={files} from={stations[from]!} to={stations[to]!} view={view} there={leaving.get(to) ?? []} back={returning && (returning.get(from) ?? [])} theme={theme} onPeriod={(period) => { setPlaying(false); pickPeriod(period); }} onTurn={() => go(to, from)} onClose={() => { change({ to: null }); setList(!isPhone()); }} />
+      ) : selected >= 0 && stations ? (
         <StationSheet files={files} station={stations[selected]!} index={selected} region={regionName(stations[selected]!.region)} view={view} when={when} days={days} cell={cells?.[selected] ?? null} italy={italy} series={series} months={monthsByYearIndex[yearIndex] ?? null}
-          rank={rankOf(values, cells, rankingArrivals(view.period), selected)} theme={theme} onPeriod={(period) => { setPlaying(false); pickPeriod(period); }} onClose={() => change({ station: null })} />
+          rank={rankOf(values, cells, rankingArrivals(view.period), selected)} theme={theme} onPeriod={(period) => { setPlaying(false); pickPeriod(period); }} onRoute={() => go(selected, -1)} onClose={() => change({ station: null })} />
       ) : list && stations && cells && values && ground ? (
-        <Ranking metric={view.metric} view={view} stations={stations} cells={cells} values={values} days={days} ground={ground} least={rankingArrivals(view.period)} theme={theme} group={view.group} when={when} onPick={(index) => select(index, true)} onRegion={setRegion} onClose={() => setList(false)} />
+        <Ranking metric={view.metric} view={view} stations={stations} cells={cells} values={values} days={days} ground={ground} start={start} least={ranked} theme={theme} group={view.group} when={when} onPick={(index) => select(index, true)} onRegion={setRegion} onClose={() => setList(false)} />
       ) : null}
 
       {hover && hovered ? (
         <div className={mapStyles.tip} style={{ transform: `translate(${hover.x}px, ${hover.y}px)` }} data-left={hover.right ? "" : undefined} data-low={hover.y < 150 ? "" : undefined}>
-          <div><strong>{hovered.name}</strong><small>{regionName(hovered.region)}, {when}</small>
-            <p><span>{metric.label}</span><b>{values?.[hover.index] == null ? "pochi treni" : format(view.metric, values[hover.index]!)}</b></p>
-            {view.metric === "fermate" ? null : <p><span>Fermate al giorno</span><b>{format("fermate", valueOf("fermate", cells?.[hover.index] ?? null, days))}</b></p>}
+          <div><strong>{hovered.name}</strong><small>{routed ? (hover.index === from ? "Partenza" : `da ${start}`) : regionName(hovered.region)}, {when}</small>
+            {hover.index === from ? null : <p><span>{metricName}</span><b>{values?.[hover.index] == null ? "pochi treni" : format(view.metric, values[hover.index]!)}</b></p>}
+            {view.metric === "fermate" || hover.index === from ? null : <p><span>{routed ? "Treni al giorno" : "Fermate al giorno"}</span><b>{format("fermate", valueOf("fermate", cells?.[hover.index] ?? null, days))}</b></p>}
           </div>
         </div>
       ) : null}
@@ -406,8 +453,8 @@ function rankOf(values: readonly (number | null)[] | null, cells: readonly (Cell
   return { place: rivals.filter((value) => value > own).length + 1, of: rivals.length };
 }
 
-function Legend({ metric, group, theme, mark, solid }: Readonly<{ metric: MetricId; group: GroupId; theme: Theme; mark: number | null; solid: boolean }>) {
-  const scale = scaleOf(metric, group), tick = (value: number, last: boolean) => `${metric === "minuti" ? value.toLocaleString("it-IT") : integer(value)}${metric === "ritardo" || metric === "soppresse" ? "%" : ""}${last ? (metric === "minuti" ? " min +" : " +") : ""}`;
+function Legend({ metric, group, route, theme, mark, solid }: Readonly<{ metric: MetricId; group: GroupId; route: boolean; theme: Theme; mark: number | null; solid: boolean }>) {
+  const scale = scaleOf(metric, group, route), tick = (value: number, last: boolean) => `${metric === "minuti" ? value.toLocaleString("it-IT") : integer(value)}${metric === "ritardo" || metric === "soppresse" ? "%" : ""}${last ? (metric === "minuti" ? " min +" : " +") : ""}`;
   return (
     <div className={mapStyles.legendBox}>
       <div>
@@ -419,41 +466,11 @@ function Legend({ metric, group, theme, mark, solid }: Readonly<{ metric: Metric
   );
 }
 
-function StationSearch({ stations, regionName, onPick }: Readonly<{ stations: readonly Station[] | null; regionName: (code: string | null) => string; onPick: (index: number) => void }>) {
-  const [text, setText] = useState("");
-  const [at, setAt] = useState(0);
-  const [shown, setShown] = useState(false);
-  const plain = useMemo(() => stations?.map((item) => normalise(item.name).replaceAll("-", " ")) ?? [], [stations]);
-  const wanted = normalise(text).replaceAll("-", " ");
-  const found = useMemo(() => (wanted.length < 2 ? [] : plain.flatMap((name, index) => { const score = name === wanted ? 0 : name.startsWith(wanted) ? 1 : name.includes(` ${wanted}`) ? 2 : name.includes(wanted) ? 3 : 9; return score < 9 ? [{ index, score, length: name.length }] : []; })
-    .sort((a, b) => a.score - b.score || a.length - b.length).slice(0, 8).map(({ index }) => index)), [plain, wanted]);
-  const field = useRef<HTMLInputElement>(null), visible = shown && wanted.length >= 2;
-  const go = (index: number) => { setText(""); setShown(false); onPick(index); if (isPhone() || window.matchMedia("(pointer: coarse)").matches) field.current?.blur(); };
-  return (
-    <div className={mapStyles.search} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setShown(false); }}>
-      <Icon name="search" size={18} />
-      <input ref={field} type="text" role="combobox" value={text} placeholder="Cerca una stazione" aria-label="Cerca una stazione" autoComplete="off" spellCheck={false}
-        aria-expanded={visible} aria-controls="treni-esiti" aria-autocomplete="list" aria-activedescendant={visible && found[at] !== undefined ? `treni-esito-${found[at]}` : undefined}
-        onFocus={() => setShown(true)} onChange={(event) => { setText(event.target.value); setAt(0); setShown(true); }}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowDown") { event.preventDefault(); setAt(Math.min(found.length - 1, at + 1)); }
-          else if (event.key === "ArrowUp") { event.preventDefault(); setAt(Math.max(0, at - 1)); }
-          else if (event.key === "Enter" && found[at] !== undefined) { event.preventDefault(); go(found[at]); }
-          else if (event.key === "Escape" && visible) { event.stopPropagation(); setShown(false); }
-        }} />
-      <ul id="treni-esiti" role="listbox" aria-label="Stazioni trovate" hidden={!visible}>
-        {found.map((index, i) => <li key={index} id={`treni-esito-${index}`} role="option" aria-selected={i === at} onMouseDown={(event) => event.preventDefault()} onClick={() => go(index)}><strong>{stations![index]!.name}</strong><small>{regionName(stations![index]!.region)}</small></li>)}
-        {visible && stations && !found.length ? <li role="option" aria-selected={false} aria-disabled="true"><small>Nessuna stazione con questo nome</small></li> : null}
-      </ul>
-    </div>
-  );
-}
-
-function Ranking({ metric, view, stations, cells, values, days, ground, least, theme, group, when, onPick, onRegion, onClose }: Readonly<{
-  metric: MetricId; view: View; stations: readonly Station[]; cells: readonly (Cell | null)[]; values: readonly (number | null)[]; days: number; ground: Ground; least: number; theme: Theme; group: GroupId; when: string;
+function Ranking({ metric, view, stations, cells, values, days, ground, start, least, theme, group, when, onPick, onRegion, onClose }: Readonly<{
+  metric: MetricId; view: View; stations: readonly Station[]; cells: readonly (Cell | null)[]; values: readonly (number | null)[]; days: number; ground: Ground; start: string; least: number; theme: Theme; group: GroupId; when: string;
   onPick: (index: number) => void; onRegion: (code: string | null) => void; onClose: () => void;
 }>) {
-  const [level, setLevel] = useState<"stazioni" | "regioni">("stazioni");
+  const [asked, setLevel] = useState<"stazioni" | "regioni">("stazioni"), level = start ? "stazioni" : asked;
   const [low, setLow] = useState(false);
   const [size, setSize] = useState(PAGE);
   const rows = useMemo(() => {
@@ -462,17 +479,17 @@ function Ranking({ metric, view, stations, cells, values, days, ground, least, t
       : ground.regions.flatMap((item, i) => { const value = valueOf(metric, addCells(cells.filter((_, k) => stations[k]!.region === item.code)), days, least); return value === null ? [] : [{ key: item.code, name: item.name, value, pick: i }]; });
     return all.sort((a, b) => (low ? a.value - b.value : b.value - a.value) || a.name.localeCompare(b.name, "it"));
   }, [level, low, stations, cells, values, view.region, ground, metric, days, least]);
-  const scale = scaleOf(metric, group), top = Math.max(1e-9, ...rows.map((row) => row.value));
+  const scale = scaleOf(metric, group, start !== ""), top = Math.max(1e-9, ...rows.map((row) => row.value));
   return (
     <aside className={mapStyles.side} aria-label="Classifica">
       <header className={mapStyles.sideHead}>
-        <div><h2>{metricOf(metric).label}</h2><p>{level === "stazioni" && view.region ? `${ground.regions.find((item) => item.code === view.region)?.name ?? ""}, ` : ""}{when}</p></div>
+        <div><h2>{start ? `Treni diretti da ${start}` : metricOf(metric).label}</h2><p>{start ? `${metric === "fermate" ? "Treni al giorno" : metricOf(metric).label}, ` : ""}{level === "stazioni" && view.region ? `${ground.regions.find((item) => item.code === view.region)?.name ?? ""}, ` : ""}{when}</p></div>
         <button type="button" className={mapStyles.iconButton} aria-label="Chiudi la classifica" onClick={onClose}><Icon name="close" size={20} /></button>
       </header>
       <div className={styles.sorting}>
-        <div className={mapStyles.choice} role="group" aria-label="Classifica per">{(["stazioni", "regioni"] as const).map((id) => <button key={id} type="button" aria-pressed={id === level} onClick={() => { setLevel(id); setSize(PAGE); }}>{id === "stazioni" ? "Stazioni" : "Regioni"}</button>)}</div>
+        {start ? null : <div className={mapStyles.choice} role="group" aria-label="Classifica per">{(["stazioni", "regioni"] as const).map((id) => <button key={id} type="button" aria-pressed={id === level} onClick={() => { setLevel(id); setSize(PAGE); }}>{id === "stazioni" ? "Stazioni" : "Regioni"}</button>)}</div>}
         <div className={mapStyles.choice} role="group" aria-label="Ordine"><button type="button" aria-pressed={!low} onClick={() => setLow(false)}>Più alti</button><button type="button" aria-pressed={low} onClick={() => setLow(true)}>Più bassi</button></div>
-        {level === "stazioni" ? <p className={mapStyles.small}>Stazioni con almeno {integer(least)} arrivi misurati {isMonth(view.period) ? "nel mese" : "nell'anno"}: {integer(rows.length)}.</p> : null}
+        {level === "stazioni" ? <p className={mapStyles.small}>{start ? "Destinazioni" : "Stazioni"} con almeno {integer(least)} arrivi misurati {isMonth(view.period) ? "nel mese" : "nell'anno"}: {integer(rows.length)}.</p> : null}
       </div>
       <div className={mapStyles.sideBody}>
         <ol className={mapStyles.ranking}>

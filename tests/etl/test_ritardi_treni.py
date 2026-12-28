@@ -1,7 +1,7 @@
 """Rischi dell'aggregazione dei ritardi: stazioni spezzate o doppie, conti che non tornano, mesi persi, dato mancante scambiato per zero."""
 import unittest
 
-from ritardi_treni import COLONNE, aggrega, indice_stazioni, mesi_attesi
+from ritardi_treni import COLONNE, aggrega, aggrega_tratte, indice_stazioni, mesi_attesi
 
 
 def riga(mese="2025-06", stazione="ALFA", categoria="REG", **altro):
@@ -56,6 +56,37 @@ class RitardiTreni(unittest.TestCase):
 
     def test_calendar_has_no_holes(self):
         self.assertEqual(mesi_attesi("2020-11", "2021-02"), ["2020-11", "2020-12", "2021-01", "2021-02"])
+
+
+def tratta(mese="2025-06", da="ALFA", a="BETA", categoria="REG", numeri=(100, 90, 30, 40, 20, 5, 10, 400.0)):
+    return (mese, da, a, categoria, *numeri)
+
+
+class Tratte(unittest.TestCase):
+    STAZIONI = [SPEC[0], SPEC[1], {"nome": "Beta", "lat": 45.1, "lon": 9.1, "regione": "03", "fonte": ["BETA"]}]
+    TENUTE = [STAZIONI[0], STAZIONI[2]]
+
+    def conta(self, *righe, mesi=("2024-12", "2025-06", "2025-07")):
+        return aggrega_tratte(righe, self.STAZIONI, self.TENUTE, list(mesi))
+
+    def test_two_spellings_and_two_months_are_one_route(self):
+        partenze = self.conta(tratta(), tratta(da="ALFA C.LE", mese="2025-07"), tratta(categoria="IC"))
+        self.assertEqual(partenze, [[(1, 1, 0, 200, 180, 60, 10, 800, 20, 2), (1, 1, 1, 100, 90, 30, 5, 400, 10, 2)], []])
+
+    def test_direction_is_kept(self):
+        partenze = self.conta(tratta(), tratta(da="BETA", a="ALFA", numeri=(50, 40, 1, 39, 0, 0, 0, 5.0)))
+        self.assertEqual((partenze[0][0][3], partenze[1][0][3]), (100, 50))
+
+    def test_a_station_with_itself_and_technical_points_are_no_route(self):
+        self.assertEqual(self.conta(tratta(a="ALFA C.LE"), tratta(a="BIVIO")), [[], []])
+
+    def test_broken_rows_stop_the_run(self):
+        for rotta, testo in ((tratta(a="OMEGA"), "elenco rivisto"), (tratta(categoria="XYZ"), "categoria"), (tratta(mese="2031-01"), "mese"),
+                             (tratta(numeri=(100, 90, 30, 40, 19, 5, 10, 400.0)), "non tornano"), (tratta(numeri=(94, 90, 30, 40, 20, 5, 10, 400.0)), "non tornano")):
+            with self.subTest(testo), self.assertRaisesRegex(ValueError, testo):
+                self.conta(rotta)
+        with self.assertRaisesRegex(ValueError, "ripetuta"):
+            self.conta(tratta(), tratta())
 
 
 if __name__ == "__main__":

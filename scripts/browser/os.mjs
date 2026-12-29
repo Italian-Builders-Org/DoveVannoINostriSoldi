@@ -720,7 +720,7 @@ try {
   await guest.fill("Un tuo profilo pubblico", "x.com/sara");
   await guest.page.click("input[name=mostra]");
   await guest.click("Manda la richiesta");
-  await guest.sees("Serve la tua conferma sulla privacy.");
+  await guest.sees("Serve la tua conferma su età, privacy e regole.");
   await guest.page.click("input[name=consenso]");
   await new Promise((resolve) => setTimeout(resolve, 3_100));
   await guest.click("Manda la richiesta");

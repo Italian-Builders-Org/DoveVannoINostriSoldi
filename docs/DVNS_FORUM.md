@@ -194,7 +194,7 @@ lascia le schermate in `artifacts/browser/os-*.png`.
 
 Serve il via libera di chi gestisce il progetto per ogni passo.
 
-1. **Supabase**: fatto il 27 dicembre 2026. Le quattro migrazioni, le due pulizie in `cron.job` e
+1. **Supabase**: fatto, ultima modifica il 29 dicembre 2026. Le sei migrazioni, le due pulizie in `cron.job` e
    il ruolo `dvns_os_web` sono attivi. Per cambiare la password del ruolo si manda al database
    il verificatore SCRAM già calcolato, mai la password: resterebbe in chiaro nei log.
 2. **Vercel**: `DVNS_OS_DATABASE_URL`, `DVNS_OS_FROM_EMAIL`, `DVNS_OS_SECRET` e
@@ -212,8 +212,9 @@ Serve il via libera di chi gestisce il progetto per ogni passo.
    `application/json`, eventi *Issues* e *Issue comment*, permesso *Issues: read and write*.
    Per ultimo: gli avvisi inviati prima che il sito risponda vanno persi.
 5. **Testi**: fatto. La sezione sul forum in `/privacy` compare insieme al link in home,
-   quando il forum apre a tutti. Il testo di `src/app/forum/privacy/page.tsx` è cambiato
-   il 27 dicembre (notifiche e assistente): va riletto da chi gestisce il progetto.
+   quando il forum apre a tutti. Il testo di `src/app/forum/privacy/page.tsx` è stato
+   approvato il 29 dicembre 2026 da chi gestisce il progetto. Resta da far controllare a chi si occupa
+   di privacy, in particolare il contratto con Vercel e la verifica dell'età.
 6. Entrare con l'email di chi amministra, prima di aprire a tutti: da quel momento le nuove issue
    entrano da sole. Quelle vecchie si aggiungono in Amministrazione, sotto «GitHub».
 7. Quando tutto risponde, `DVNS_OS_OPEN=1` in Production e un nuovo deployment: solo

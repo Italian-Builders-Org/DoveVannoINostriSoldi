@@ -117,7 +117,7 @@ function SignUpFields({ openedAt, first, next, submit, typed }: { openedAt: numb
       </div>
       <label className={s.option}>
         <input type="checkbox" name="consenso" value="si" defaultChecked={typed("consenso") === "si"} />
-        <span>Ho letto la <Link href="/forum/privacy" target="_blank">privacy</Link> e rispetto le <Link href="/forum/regole" target="_blank">regole</Link>. Quello che scrivo è pubblico, anche su GitHub, e chiunque può riusarlo citando la fonte (CC BY 4.0).</span>
+        <span>Ho almeno 14 anni, ho letto la <Link href="/forum/privacy" target="_blank">privacy</Link> e rispetto le <Link href="/forum/regole" target="_blank">regole</Link>. Quello che scrivo è pubblico, anche su GitHub, e chiunque può riusarlo citando la fonte (CC BY 4.0).</span>
       </label>
       <ErrorText state={state} />
       <div><button className={s.button} disabled={pending}>{pending ? "Invio…" : "Manda la richiesta"}</button></div>

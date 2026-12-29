@@ -88,7 +88,7 @@ test("names cannot imitate others with invisible or look-alike characters, and v
   assert.equal(check(signUpSchema, entry).value.email, "ada@example.it");
   for (const nome of ["A", "Ada  Rossi", "D\u043emenico", "@ada", "Ada/Rossi", "x".repeat(31)]) assert.equal(check(signUpSchema, { ...entry, nome }).ok, false, nome);
   assert.equal(check(signUpSchema, { ...entry, nome: "Ada\u200b\u202e" }).value.nome, "Ada");
-  assert.equal(check(signUpSchema, { ...entry, consenso: undefined }).message, "Serve la tua conferma sulla privacy.");
+  assert.equal(check(signUpSchema, { ...entry, consenso: undefined }).message, "Serve la tua conferma su età, privacy e regole.");
   assert.equal(check(voteSchema, { tipo: "commento", id: 1, valore: 50 }).ok, false);
   assert.equal(check(commentSchema, { discussione: "1", padre: "", testo: "ok" }).value.padre, null);
 });

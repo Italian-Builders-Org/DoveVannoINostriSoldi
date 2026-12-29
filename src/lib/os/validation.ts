@@ -59,7 +59,7 @@ export const signUpSchema = z.object({
   motivo: text(15, 500, "Scrivi due righe su perché vuoi partecipare (al massimo 500 caratteri)."),
   link,
   mostra: z.literal("si").optional().transform((value) => value === "si"),
-  consenso: z.literal("si", { error: "Serve la tua conferma sulla privacy." }),
+  consenso: z.literal("si", { error: "Serve la tua conferma su età, privacy e regole." }),
   avatar: avatarChoice,
 });
 export const signInSchema = z.object({ email });

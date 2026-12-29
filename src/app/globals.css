@@ -803,7 +803,8 @@ main { display: block; }
    gap plus this margin). Pages with their own intro markup should use these
    classes rather than restating the spacing. */
 .page > .page-intro { margin-bottom: var(--space-2); }
-.page-intro h1 {
+.page-intro h1,
+.page-intro .loading-title {
   margin: 0;
   text-wrap: balance;
   font-size: var(--text-h1);
@@ -1708,7 +1709,8 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   .header-action-newsletter { display: none; }
 }
 
-#contenuto-principale h1 { font-family: var(--font-body); font-size: var(--text-h1); font-weight: 600; line-height: 1.15; letter-spacing: var(--tracking-tight); }
+#contenuto-principale h1,
+#contenuto-principale .loading-title { font-family: var(--font-body); font-size: var(--text-h1); font-weight: 600; line-height: 1.15; letter-spacing: var(--tracking-tight); }
 .data-details { border-top: 1px solid var(--color-neutral-300); }
 .data-details > summary { min-height: 48px; padding-block: 12px; }
 .data-details[open] > summary { margin-bottom: 12px; }

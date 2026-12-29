@@ -13,7 +13,7 @@ type Choices = Readonly<{ stations: readonly Station[] | null; regionName: (code
 
 /** One field that finds a station. `among` limits it to some stations, best first, and shows them before anything is written. */
 function StationField({ id, label, placeholder, stations, regionName, chosen = "", among, nothing, eager = false, onPick }: Choices & Readonly<{
-  id: string; label: string; placeholder: string; chosen?: string; among?: readonly Readonly<{ index: number; trains: number }>[] | null; nothing: string; eager?: boolean; onPick: (index: number) => void;
+  id: string; label: string; placeholder?: string; chosen?: string; among?: readonly Readonly<{ index: number; trains: number }>[] | null; nothing: string; eager?: boolean; onPick: (index: number) => void;
 }>) {
   const [text, setText] = useState(chosen);
   const plain = useMemo(() => stations?.map((item) => plainName(item.name)) ?? [], [stations]);
@@ -39,7 +39,7 @@ function StationField({ id, label, placeholder, stations, regionName, chosen = "
 export function StationSearch({ stations, regionName, onPick, onRoute }: Choices & Readonly<{ onPick: (index: number) => void; onRoute: () => void }>) {
   return (
     <div className={`${mapStyles.search} ${styles.search}`}>
-      <StationField id="treni" label="Cerca una stazione" placeholder="Cerca una stazione" stations={stations} regionName={regionName} nothing="Nessuna stazione con questo nome" onPick={onPick} />
+      <StationField id="treni" label="Cerca una stazione" placeholder="Stazione" stations={stations} regionName={regionName} nothing="Nessuna stazione con questo nome" onPick={onPick} />
       <button type="button" className={`btn ${styles.mode}`} onClick={onRoute}>Tratta</button>
     </div>
   );
@@ -52,8 +52,8 @@ export function RouteSearch({ stations, regionName, from, to, destinations, onFr
   return (
     <div className={`${mapStyles.search} ${styles.search} ${styles.route}`} role="group" aria-label="Cerca una tratta">
       <div>
-        <StationField key={`da-${from}`} id="treni-da" label="Partenza" placeholder="Da: stazione di partenza" eager={from < 0} chosen={name(from)} stations={stations} regionName={regionName} nothing="Nessuna stazione con questo nome" onPick={onFrom} />
-        <StationField key={`a-${from}-${to}`} id="treni-a" label="Arrivo" placeholder={from < 0 ? "A: stazione di arrivo" : "A: scegli la destinazione"} chosen={name(to)} among={from < 0 ? [] : destinations ?? []} stations={stations} regionName={regionName}
+        <StationField key={`da-${from}`} id="treni-da" label="Partenza" eager={from < 0} chosen={name(from)} stations={stations} regionName={regionName} nothing="Nessuna stazione con questo nome" onPick={onFrom} />
+        <StationField key={`a-${from}-${to}`} id="treni-a" label="Arrivo" chosen={name(to)} among={from < 0 ? [] : destinations ?? []} stations={stations} regionName={regionName}
           nothing={from < 0 ? "Scegli prima la partenza" : `Nessun treno diretto da ${name(from)}`} onPick={onTo} />
       </div>
       <div className={styles.routeTools}>

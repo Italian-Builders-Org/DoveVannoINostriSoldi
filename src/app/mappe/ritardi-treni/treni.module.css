@@ -6,7 +6,9 @@
 .total span { color: var(--color-neutral-700); font-size: var(--text-sm); }
 .brief { display: none; }
 /* Station search, with the way to a route beside it. */
-.search { display: flex; gap: var(--space-2); }
+.search { display: flex; gap: var(--space-2); container-type: inline-size; }
+/* Align suggestions with the full search row, including its action. */
+.search :global(.map-search-menu) { width: 100cqi; }
 .search .mode { flex: none; min-width: 44px; border-color: var(--color-neutral-400); background: var(--color-raised); }
 .search .mode:disabled { color: var(--color-neutral-500); cursor: default; }
 .route > div:first-child { flex: 1; min-width: 0; }

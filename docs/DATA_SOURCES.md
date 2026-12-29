@@ -1813,6 +1813,28 @@ con `--check`.
   26 affidamenti la partita IVA del fornitore al posto dell'importo. Sono elencati nello snapshot
   e non entrano in nessuna somma.
 
+### Ministero della Giustizia · tempi dei tribunali
+
+- **Fonte:** [DG Statistica del Ministero della Giustizia](https://datiestatistiche.giustizia.it/), tre
+  cartelle: monitoraggio PNRR per ufficio (2019-giugno 2026), durata effettiva dei procedimenti
+  civili (2014-2025), cause civili arrivate e chiuse nei tribunali, mese per mese (2019-2025). File
+  bloccati per byte e SHA-256 in `scripts/etl/specs/tribunali.source.json`.
+- **Condizioni:** le [note legali](https://datiestatistiche.giustizia.it/it/note_legali.page) parlano
+  di riproduzione per fini non commerciali con citazione della fonte; non c'è una licenza aperta.
+  Per questo il payload non è nel repository e la pubblicazione aspetta una conferma scritta.
+- **Snapshot:** `src/data/generated/tribunali.json` in `dvns_snapshots`, con ricevuta versionata;
+  prodotto da `scripts/etl/tribunali.py`. Le posizioni sulla mappa vengono dai confini ISTAT
+  (`scripts/maps/generate_tribunali_points.mjs`).
+- **Pagina:** `/tribunali`.
+- **Che cosa misura:** i giorni sono cause aperte a fine periodo diviso cause chiuse nel periodo, per
+  i giorni del periodo (disposition time). Sono una stima, non la durata di un processo. La durata
+  effettiva è un'altra tavola della fonte e non si mescola con i giorni.
+- **Limiti:** il primo semestre 2026 non è un anno intero. I chiusi del 2025 della previdenza sono in
+  parte stimati dal Ministero e dal 2026 contano anche gli accertamenti sospesi. Nei flussi mensili
+  mancano alcuni mesi: sono contati nel campo `mancanti` e mai trattati come zero. L'arretrato ha un
+  perimetro diverso dalle cause aperte: non si calcola una quota. Non ci sono magistrati, spese né
+  dati su singoli giudici.
+
 ### Normattiva · leggi di bilancio 2017-2026
 
 - **Fonte:** [Normattiva](https://www.normattiva.it/), testo originale pubblicato in Gazzetta

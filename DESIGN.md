@@ -4,7 +4,7 @@
 
 **Direzione: “Il registro pubblico.”**
 
-DoveVannoINostriSoldi è un prodotto operativo di consultazione e verifica. Deve sembrare un documento pubblico contemporaneo: carta fredda, inchiostro blu scuro, un accento rosso per azioni ed evidenze e toni petrolio per i dati. Niente pannelli traslucidi, niente bagliori, niente angoli arrotondati.
+DoveVannoINostriSoldi è un prodotto operativo di consultazione e verifica. Deve sembrare un documento pubblico contemporaneo: carta fredda, inchiostro blu scuro, un accento rosso per azioni ed evidenze e toni petrolio per i dati. Niente pannelli traslucidi, niente bagliori, angoli squadrati per i pannelli di dati.
 
 La direzione è **dati subito, fonte vicina, superfici piatte**.
 
@@ -137,6 +137,8 @@ La gerarchia si costruisce con il fondo e una linea da 1px, non con l'ombra:
 
 `--shadow-sm/md/lg` esistono per gli elementi che stanno davvero sopra la pagina — tooltip e overlay — e nient'altro.
 
+I pulsanti, i campi della ricerca globale e i menu a tendina usano `--radius-action`. La freccia dei menu lascia spazio al valore e al bordo. Per i `select` nativi la disegna `globals.css`. Usa `data-own-chevron` soltanto se il controllo include già una freccia, come nella navigazione di sezione.
+
 ## 05 Components
 
 ### Shell
@@ -234,7 +236,7 @@ Transizioni brevi (140ms, `--ease-out`) su colore e sfondo. Nessuna animazione d
 ### Don't
 
 - Nessuna larghezza fissa sui contenitori di pagina.
-- Nessun `border-radius`, gradiente decorativo o ombra su una superficie che non sta sopra la pagina.
+- Nessun `border-radius`, gradiente decorativo o ombra sui pannelli di dati.
 - Nessun colore aggiunto per “dare varietà”: usare i ruoli quantitativi, istituzionali e di stato dichiarati.
 - Nessun colore scritto a mano in un componente o in un modulo CSS.
 - Nessun numero senza fonte e senza data.

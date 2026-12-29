@@ -105,7 +105,7 @@ export function HeaderSearch() {
         .finally(() => {
           if (requestId === requestIdRef.current) setLoading(false);
         });
-    }, DEBOUNCE_MS);
+    }, clientSearchCache.has(effectQuery) ? 0 : DEBOUNCE_MS);
 
     return () => {
       clearTimeout(timer);
@@ -137,6 +137,12 @@ export function HeaderSearch() {
     router.push(result.href);
   }
 
+  function activateOption(index: number) {
+    setActiveIndex(index);
+    // Focus stays on the combobox, so the browser won't reveal the active link.
+    document.getElementById(`${listboxId}-${index}`)?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }
+
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Escape") {
       event.preventDefault();
@@ -148,16 +154,16 @@ export function HeaderSearch() {
 
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setActiveIndex((index) => (index + 1) % results.length);
+      activateOption((activeIndex + 1) % results.length);
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      setActiveIndex((index) => (index <= 0 ? results.length - 1 : index - 1));
+      activateOption(activeIndex <= 0 ? results.length - 1 : activeIndex - 1);
     } else if (event.key === "Home") {
       event.preventDefault();
-      setActiveIndex(0);
+      activateOption(0);
     } else if (event.key === "End") {
       event.preventDefault();
-      setActiveIndex(results.length - 1);
+      activateOption(results.length - 1);
     } else if (event.key === "Enter" && activeIndex >= 0) {
       event.preventDefault();
       goToResult(results[activeIndex]);
@@ -246,6 +252,7 @@ export function HeaderSearch() {
                   return (
                     <Link
                       key={result.id}
+                      prefetch={false}
                       href={result.href}
                       id={`${listboxId}-${resultIndex}`}
                       role="option"
@@ -253,7 +260,7 @@ export function HeaderSearch() {
                       aria-selected={resultIndex === activeIndex}
                       className="header-search-option"
                       data-active={resultIndex === activeIndex ? "true" : undefined}
-                      onMouseEnter={() => setActiveIndex(resultIndex)}
+                      onMouseMove={() => setActiveIndex(resultIndex)}
                       onClick={() => closeSearch()}
                     >
                       <span className="header-search-option-copy">
@@ -269,6 +276,7 @@ export function HeaderSearch() {
 
           {response?.hasMore ? (
             <Link
+              prefetch={false}
               href={`/cerca?q=${encodeURIComponent(trimmedQuery)}`}
               className="header-search-all"
               onClick={() => closeSearch()}

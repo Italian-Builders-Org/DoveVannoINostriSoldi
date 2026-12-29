@@ -66,6 +66,17 @@ export async function inspectParlamento(page) {
   assertProportional(drawn.map((c, i) => ({ size: c.size, value: total(all[i]) })), "#anni");
   assert.match(await text(page, "#camera"), /non equivale ai soli vitalizi/u);
 
+  const yearPickers = await page.$$eval('select[id^="parlamento-anno-"]', (fields) => fields.map((field) => {
+    const css = getComputedStyle(field);
+    return {
+      rounded: parseFloat(css.borderRadius) > 0,
+      inset: parseFloat(css.paddingRight) >= 36 && css.backgroundImage !== "none" && css.appearance === "none",
+      fits: field.clientWidth >= field.scrollWidth && field.getBoundingClientRect().height >= 44,
+    };
+  }));
+  assert.equal(yearPickers.length, 3);
+  for (const picker of yearPickers) assert.deepEqual(picker, { rounded: true, inset: true, fits: true });
+
   // Another year, from the keyboard: total, items and details follow.
   const first = camera[0];
   await page.focus("#parlamento-anno-camera");

@@ -13,7 +13,7 @@
    tests/site-glyphs.test.mjs keeps the path data identical. */
 :root {
   --menu-radius: 26px;
-  --glyph-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 9.5 12 15l5.5-5.5'/%3E%3C/svg%3E");
+  --glyph-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2371808e' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 9.5 12 15l5.5-5.5'/%3E%3C/svg%3E");
   --glyph-chevron-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 6.5 15 12l-5.5 5.5'/%3E%3C/svg%3E");
   --glyph-arrow-up-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7'/%3E%3Cpath d='M8.5 7H17v8.5'/%3E%3C/svg%3E");
 }
@@ -156,6 +156,28 @@ a:where(:not(.btn)):hover { color: var(--color-accent-800); }
   text-underline-offset: .18em;
 }
 button, input, select, textarea { font: inherit; }
+
+/* One inset chevron for native dropdowns. The section breadcrumb and AI
+   settings already draw their own. Keep the platform arrow in high contrast. */
+:where(select:not([multiple], [size], [data-own-chevron])) {
+  max-width: 100%;
+  min-height: 44px;
+}
+select:not([multiple]):not([size]):not([data-own-chevron]) {
+  border-radius: var(--radius-action);
+  padding-inline: 14px 40px;
+  text-overflow: ellipsis;
+}
+select:where(:enabled) { cursor: pointer; }
+@media (forced-colors: none) {
+  select:not([multiple]):not([size]):not([data-own-chevron]) {
+    appearance: none;
+    background-image: var(--glyph-chevron-down);
+    background-position: right 10px center;
+    background-repeat: no-repeat;
+    background-size: 20px;
+  }
+}
 code { font: 500 .92em var(--font-mono); color: var(--color-neutral-700); }
 img, svg { display: block; max-width: 100%; }
 ::selection { background: var(--color-accent-200); }
@@ -308,7 +330,8 @@ main.shell {
   overflow-x: hidden;
   background: var(--color-raised);
   border: 1px solid var(--color-neutral-400);
-  border-radius: var(--radius-md);
+  border-radius: var(--menu-radius);
+  overscroll-behavior: contain;
   box-shadow: var(--shadow-md);
 }
 .header-search-empty {
@@ -325,7 +348,6 @@ main.shell {
   color: var(--color-text);
   border-top: 1px solid var(--color-divider);
 }
-.header-search-option:hover,
 .header-search-option[data-active="true"] { background: var(--color-accent-100); color: var(--color-text); }
 .header-search-group-label {
   padding: 7px 12px 5px;
@@ -1628,7 +1650,7 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   .header-search-root[data-expanded="true"] .header-search { display: block; }
   .header-search input { min-height: 48px; font-size: var(--text-lg); }
   .header-search button { top: 10px; left: calc(var(--gutter) + 2px); }
-  .header-search-dropdown { top: 100%; max-height: min(55dvh, 440px); border: 0; }
+  .header-search-dropdown { top: 100%; max-height: min(55dvh, 440px); border: 0; border-radius: 0 0 var(--menu-radius) var(--menu-radius); }
   .header-search-option, .header-search-group-label, .header-search-empty, .header-search-all { padding-inline: var(--gutter); }
 }
 

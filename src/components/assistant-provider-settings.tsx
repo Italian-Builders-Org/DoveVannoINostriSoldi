@@ -49,7 +49,7 @@ export function AssistantProviderSettings({ connection, reason, onSave, onClose 
     <form onSubmit={save} autoComplete="off">
       <label htmlFor="assistant-provider">Provider</label>
       <div className={styles.providerSelect}>
-      <select id="assistant-provider" value={provider} onChange={(event) => changeProvider(event.target.value as AiProvider)}>
+      <select data-own-chevron="" id="assistant-provider" value={provider} onChange={(event) => changeProvider(event.target.value as AiProvider)}>
         {Object.entries(AI_PROVIDERS).map(([id, entry]) => <option key={id} value={id}>{entry.label}</option>)}
       </select>
       <Icon name="chevron-down" size={18} aria-hidden="true" />
@@ -61,7 +61,7 @@ export function AssistantProviderSettings({ connection, reason, onSave, onClose 
       {supportsReasoning ? <>
         <label htmlFor="assistant-reasoning">Analisi</label>
         <div className={styles.providerSelect}>
-          <select id="assistant-reasoning" value={reasoning} onChange={(event) => setReasoning(event.target.value as AiReasoning)}>
+          <select data-own-chevron="" id="assistant-reasoning" value={reasoning} onChange={(event) => setReasoning(event.target.value as AiReasoning)}>
             <option value="auto">Automatica</option><option value="none">Rapida</option><option value="medium">Approfondita</option>
           </select>
           <Icon name="chevron-down" size={18} aria-hidden="true" />

@@ -385,13 +385,13 @@ export function TrainMap({ files }: Readonly<{ files: TrainFiles }>) {
         : <StationSearch stations={stations} regionName={regionName} onPick={(index) => select(index, true)} onRoute={() => { setRouting(true); if (selected >= 0) go(selected, -1); }} />}
       <div ref={dock} className={styles.dock} data-route={routing ? "" : undefined}>
         <section className={mapStyles.control} aria-label="Dato mostrato" data-open={open ? "" : undefined}>
-          <div className={styles.metrics} role="group" aria-label="Dato">{METRICS.map((item) => <button key={item.id} type="button" aria-pressed={item.id === view.metric} onClick={() => change({ metric: item.id })}><span>{routed && item.id === "soppresse" ? "Arrivi soppressi" : routed && item.id === "fermate" ? "Treni al giorno" : item.label}</span><span className={styles.brief}>{routed && item.id === "fermate" ? "Treni" : item.short}</span></button>)}</div>
+          <div className={`segmented ${styles.metrics}`} role="group" aria-label="Dato">{METRICS.map((item) => <button key={item.id} type="button" aria-pressed={item.id === view.metric} onClick={() => change({ metric: item.id })}><span>{routed && item.id === "soppresse" ? "Arrivi soppressi" : routed && item.id === "fermate" ? "Treni al giorno" : item.label}</span><span className={styles.brief}>{routed && item.id === "fermate" ? "Treni" : item.short}</span></button>)}</div>
           <p className={styles.total}><strong>{format(view.metric, total)}</strong><span>{region ? region.name : "Italia"}, {when}{view.group === "tutti" ? "" : `, ${GROUPS.find((item) => item.id === view.group)!.label.toLowerCase()}`}</span></p>
           <Legend metric={view.metric} group={view.group} route={routed} theme={theme} mark={mark} solid={view.solid} />
-          <button type="button" className={mapStyles.more} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="filter" size={18} />{open ? "Chiudi le opzioni" : "Opzioni e fonti"}</button>
+          <button type="button" className={`btn btn-secondary ${mapStyles.more}`} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="filter" size={18} />{open ? "Chiudi le opzioni" : "Opzioni e fonti"}</button>
           <div className={mapStyles.options}>
             <p className={mapStyles.description}>{routed ? `Sulla mappa: le stazioni raggiunte con treni diretti da ${start}. ${view.metric === "fermate" ? "Il dato è il numero medio di treni al giorno." : "Il dato riguarda l'arrivo di quei treni."}` : metric.description}</p>
-            <div className={mapStyles.selects}>
+            <div className={`filter-grid ${mapStyles.selects}`}>
               <label>Treni
                 <select value={view.group} onChange={(event) => { setPlaying(false); setView((now) => ({ ...now, group: event.target.value as GroupId, period: event.target.value === "tutti" ? now.period : yearOf(now.period) })); }}>{GROUPS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select>
               </label>
@@ -487,8 +487,8 @@ function Ranking({ metric, view, stations, cells, values, days, ground, start, l
         <button type="button" className={mapStyles.iconButton} aria-label="Chiudi la classifica" onClick={onClose}><Icon name="close" size={20} /></button>
       </header>
       <div className={styles.sorting}>
-        {start ? null : <div className={mapStyles.choice} role="group" aria-label="Classifica per">{(["stazioni", "regioni"] as const).map((id) => <button key={id} type="button" aria-pressed={id === level} onClick={() => { setLevel(id); setSize(PAGE); }}>{id === "stazioni" ? "Stazioni" : "Regioni"}</button>)}</div>}
-        <div className={mapStyles.choice} role="group" aria-label="Ordine"><button type="button" aria-pressed={!low} onClick={() => setLow(false)}>Più alti</button><button type="button" aria-pressed={low} onClick={() => setLow(true)}>Più bassi</button></div>
+        {start ? null : <div className={`segmented ${mapStyles.choice}`} role="group" aria-label="Classifica per">{(["stazioni", "regioni"] as const).map((id) => <button key={id} type="button" aria-pressed={id === level} onClick={() => { setLevel(id); setSize(PAGE); }}>{id === "stazioni" ? "Stazioni" : "Regioni"}</button>)}</div>}
+        <div className={`segmented ${mapStyles.choice}`} role="group" aria-label="Ordine"><button type="button" aria-pressed={!low} onClick={() => setLow(false)}>Più alti</button><button type="button" aria-pressed={low} onClick={() => setLow(true)}>Più bassi</button></div>
         {level === "stazioni" ? <p className={mapStyles.small}>{start ? "Destinazioni" : "Stazioni"} con almeno {integer(least)} arrivi misurati {isMonth(view.period) ? "nel mese" : "nell'anno"}: {integer(rows.length)}.</p> : null}
       </div>
       <div className={mapStyles.sideBody}>

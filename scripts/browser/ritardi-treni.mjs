@@ -62,6 +62,16 @@ for (const width of [390, 768, 1280]) {
       await query(page, "da=milano-centrale");
       await page.waitForFunction(() => ![...document.querySelectorAll('[role="status"]')].some((item) => /Carico/u.test(item.textContent)), WAIT);
       await page.focus('input[aria-label="Arrivo"]');
+      // All eight suggestions must remain reachable even when the map is short.
+      await page.waitForSelector('#treni-a-esiti [aria-selected="true"]', WAIT);
+      const count = await page.$$eval('#treni-a-esiti [role="option"]', (items) => items.length);
+      assert.ok(count > 1, `${where}: mancano le destinazioni dirette`);
+      for (let i = 1; i < count; i++) await page.keyboard.press("ArrowDown");
+      await page.waitForFunction(() => {
+        const list = document.querySelector("#treni-a-esiti"), last = list.lastElementChild;
+        const box = last.getBoundingClientRect(), panel = list.getBoundingClientRect();
+        return last.getAttribute("aria-selected") === "true" && box.top >= panel.top && box.bottom <= Math.min(innerHeight, panel.bottom);
+      }, { timeout: 3000 });
       await page.keyboard.type("cagliari");
       await page.waitForFunction(() => /Nessun treno diretto da Milano Centrale/u.test(document.querySelector("#treni-a-esiti").textContent), WAIT);
       // Ctrl+A leaves the caret after "cagliari" on macOS. Select the old

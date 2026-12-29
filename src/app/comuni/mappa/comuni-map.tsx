@@ -3,6 +3,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { MapSearchField } from "@/components/map-search-field";
 import { Icon } from "@/components/icons";
 import { SitePageLink } from "@/components/site-page-link";
 import { loadGeometry, loadListing, loadMetric, normalise, seriesOf, valuesAt, yearFor, type Level, type Listing, type MapFiles, type MetricData } from "@/lib/comuni-map/data";
@@ -479,7 +480,7 @@ export function ComuniMap({ files, flowFiles = null }: Readonly<{ files: MapFile
               </div>
             ) : null}
             <SitePageLink className={`btn btn-primary ${styles.start}`} href={`/comuni/pagamenti${comune ? `?scelto=${comune.istat}` : view.region ? `?regione=${view.region}` : ""}`}><Icon name="play" size={18} />{comune ? `I pagamenti di ${comune.name.split("/")[0]}` : "Guarda i pagamenti in movimento"}</SitePageLink>
-            <button type="button" className={styles.more} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="filter" size={18} />{open ? "Chiudi le opzioni" : "Opzioni e filtri"}</button>
+            <button type="button" className={`btn btn-secondary ${styles.more}`} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="filter" size={18} />{open ? "Chiudi le opzioni" : "Opzioni e filtri"}</button>
             <div className={styles.options}>
               <p className={styles.description}>{metric.description}{metric.scope ? ` ${metric.scope}` : ""}{openYear ? ` Il ${OPEN_YEAR.year} è in corso: dati al ${files.openYearUntil}.` : ""}</p>
               {years.length > 1 ? (
@@ -492,7 +493,7 @@ export function ComuniMap({ files, flowFiles = null }: Readonly<{ files: MapFile
               ) : null}
               {metric.per ? <Choice label="Misura" value={view.per ? "per" : "tot"} options={[{ id: "tot", label: "Totale" }, { id: "per", label: metric.per === "per abitante" ? "Per abitante" : "Ogni 1.000 ab." }]} onPick={(id) => setPer(id === "per")} /> : null}
               <Choice label="Livello" value={view.level} options={LEVELS} onPick={setLevel} />
-              <div className={styles.selects}>
+              <div className={`filter-grid ${styles.selects}`}>
                 <label>Regione
                   <select value={view.region ?? ""} onChange={(event) => setRegion(event.target.value || null)}>
                     <option value="">Tutta Italia</option>
@@ -581,7 +582,7 @@ function heightNote({ metric, scale, per }: Channel): string {
 }
 
 function Choice<T extends string>({ label, value, options, onPick }: Readonly<{ label: string; value: T; options: readonly { id: T; label: string }[]; onPick: (id: T) => void }>) {
-  return <div className={styles.choice} role="group" aria-label={label}>{options.map((item) => <button key={item.id} type="button" aria-pressed={item.id === value} onClick={() => onPick(item.id)}>{item.label}</button>)}</div>;
+  return <div className={`segmented ${styles.choice}`} role="group" aria-label={label}>{options.map((item) => <button key={item.id} type="button" aria-pressed={item.id === value} onClick={() => onPick(item.id)}>{item.label}</button>)}</div>;
 }
 
 function MetricPicker({ current, title, onPick, onClose }: Readonly<{ current: string; title: string; onPick: (id: string) => void; onClose: () => void }>) {
@@ -605,8 +606,6 @@ function MetricPicker({ current, title, onPick, onClose }: Readonly<{ current: s
 
 function PlaceSearch({ listing, onPick }: Readonly<{ listing: Listing | null; onPick: (istat: string) => void }>) {
   const [text, setText] = useState("");
-  const [at, setAt] = useState(0);
-  const [shown, setShown] = useState(false);
   const index = useMemo(() => listing?.comuni.map((item) => normalise(item.name)) ?? [], [listing]);
   const wanted = normalise(text);
   const found = useMemo(() => {
@@ -614,30 +613,12 @@ function PlaceSearch({ listing, onPick }: Readonly<{ listing: Listing | null; on
     return index.flatMap((name, i) => { const score = name === wanted ? 0 : name.startsWith(wanted) ? 1 : name.includes(` ${wanted}`) ? 2 : name.includes(wanted) ? 3 : 9; return score < 9 ? [{ item: listing.comuni[i]!, score }] : []; })
       .sort((a, b) => a.score - b.score || (b.item.population ?? 0) - (a.item.population ?? 0)).slice(0, 8).map(({ item }) => item);
   }, [listing, index, wanted]);
-  const field = useRef<HTMLInputElement>(null);
-  const go = (istat: string) => {
-    setText(""); setShown(false); onPick(istat);
-    // The on-screen keyboard would cover the sheet that opens.
-    if (isPhone() || window.matchMedia("(pointer: coarse)").matches) field.current?.blur();
-  };
-  const visible = shown && wanted.length >= 2;
   return (
-    <div className={styles.search} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setShown(false); }}>
-      <Icon name="search" size={18} />
-      <input ref={field} type="text" role="combobox" value={text} placeholder="Cerca un Comune" aria-label="Cerca un Comune" autoComplete="off" spellCheck={false}
-        aria-expanded={visible} aria-controls="mappa-cerca-esiti" aria-autocomplete="list" aria-activedescendant={visible && found[at] ? `mappa-esito-${found[at].istat}` : undefined}
-        onFocus={() => setShown(true)} onChange={(event) => { setText(event.target.value); setAt(0); setShown(true); }}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowDown") { event.preventDefault(); setAt(Math.min(found.length - 1, at + 1)); }
-          else if (event.key === "ArrowUp") { event.preventDefault(); setAt(Math.max(0, at - 1)); }
-          else if (event.key === "Enter" && found[at]) { event.preventDefault(); go(found[at].istat); }
-          else if (event.key === "Escape" && visible) { event.stopPropagation(); setShown(false); }
-        }} />
-      <ul id="mappa-cerca-esiti" role="listbox" aria-label="Comuni trovati" hidden={!visible}>
-        {/* Chosen on click, not on press: with the list already gone, the end of a tap would press the map behind it. */}
-        {found.map((item, i) => <li key={item.istat} id={`mappa-esito-${item.istat}`} role="option" aria-selected={i === at} onMouseDown={(event) => event.preventDefault()} onClick={() => go(item.istat)}><strong>{item.name}</strong><small>{listing!.provinces[item.province]!.name}</small></li>)}
-        {visible && listing && !found.length ? <li role="option" aria-selected={false} aria-disabled="true"><small>Nessun Comune con questo nome</small></li> : null}
-      </ul>
+    <div className={styles.search}>
+      <MapSearchField id="mappa" label="Cerca un Comune" listLabel="Comuni trovati" value={text}
+        options={found.map((item) => ({ id: item.istat, name: item.name, detail: listing!.provinces[item.province]!.name }))}
+        empty={listing && wanted.length >= 2 ? "Nessun Comune con questo nome" : undefined}
+        onChange={setText} onPick={onPick} />
     </div>
   );
 }

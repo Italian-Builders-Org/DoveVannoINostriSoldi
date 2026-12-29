@@ -362,19 +362,61 @@ main.shell {
 .header-search .header-search-clear { left: auto; right: 2px; }
 .header-search-clear svg { padding: 3px; width: 21px; height: 21px; border-radius: 50%; background: var(--color-neutral-200); }
 .header-search button:focus-visible { outline-offset: -2px; }
-.header-search-dropdown {
+/* Global and map searches share the menu surface and the active row. */
+.header-search-dropdown, .map-search-menu {
   position: absolute;
   inset-inline: 0;
-  top: calc(100% + var(--space-3));
-  z-index: 50;
-  display: flex;
-  flex-direction: column;
-  max-height: min(560px, 100dvh - 84px);
   padding: var(--space-2);
   background: var(--color-raised);
   border: 1px solid var(--color-neutral-300);
   border-radius: var(--menu-radius);
   box-shadow: var(--shadow-lg);
+}
+.header-search-dropdown {
+  top: calc(100% + var(--space-3));
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  max-height: min(560px, 100dvh - 84px);
+}
+.map-search-field { position: relative; flex: 1; min-width: 0; }
+.map-search-field:focus-within { z-index: 1; }
+.map-search-field > svg {
+  position: absolute;
+  left: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-neutral-600);
+  pointer-events: none;
+}
+.map-search-field input {
+  width: 100%;
+  height: 44px;
+  padding: 0 var(--space-4) 0 42px;
+  border: 1px solid var(--color-neutral-400);
+  background: var(--color-raised);
+  border-radius: var(--radius-action);
+  text-overflow: ellipsis;
+}
+.map-search-menu { top: calc(100% + var(--space-2)); }
+.map-search-field [role="listbox"] {
+  /* Eight single-line choices fit without shaving off the first or last row. */
+  max-height: min(352px, 100dvh - 264px);
+}
+@media (max-width: 620px) {
+  .map-search-field input { font-size: var(--text-lg); }
+}
+.map-search-field [role="option"] {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.map-search-field strong { font-weight: 500; }
+.map-search-field small { color: var(--color-neutral-600); font-size: var(--text-xs); }
+.map-search-field strong + small { flex: none; max-width: 45%; text-align: right; }
+.map-search-field [role="option"]:not([aria-disabled]) { cursor: pointer; }
+@media (hover: hover) and (pointer: fine) {
+  .map-search-field [aria-selected="false"]:not([aria-disabled]):hover { background: var(--color-neutral-200); }
 }
 .header-search-empty {
   margin: 0;
@@ -384,12 +426,12 @@ main.shell {
   color: var(--color-neutral-700);
 }
 /* Only the options scroll. Keep the link to the full search outside this area. */
-.header-search [role="listbox"] {
+.header-search [role="listbox"], .map-search-field [role="listbox"] {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scroll-padding-top: 44px;
 }
+.header-search [role="listbox"] { scroll-padding-top: 44px; }
 .header-search-group-label {
   position: sticky;
   container-type: scroll-state;
@@ -421,21 +463,22 @@ main.shell {
   font-weight: 400;
 }
 .header-search-group-label span::before { content: "·"; margin-right: var(--space-2); }
-.header-search-option {
+.header-search-option { min-height: 48px; }
+.map-search-field [role="option"] { min-height: 44px; }
+.header-search-option, .map-search-field [role="option"] {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 48px;
   padding: 10px var(--space-3);
   border-radius: 16px;
   color: var(--color-text);
 }
 .header-search-option > svg { flex: none; color: var(--color-neutral-600); }
 .header-search-option > svg:last-child { visibility: hidden; }
-.header-search-option[aria-selected="true"] { background: var(--color-accent-100); color: var(--color-text); }
+.header-search-option[aria-selected="true"], .map-search-field [aria-selected="true"] { background: var(--color-accent-100); color: var(--color-text); }
 .header-search-option[aria-selected="true"] > svg { visibility: visible; color: var(--color-accent-700); }
 @media (forced-colors: active) {
-  .header-search-option[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .header-search-option[aria-selected="true"], .map-search-field [aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 .header-search-option-copy {
   display: grid;
@@ -1178,7 +1221,7 @@ main :is([class*="eyebrow"], [class*="kicker"]) + h1 { margin-block-start: 0; }
 details[open] > .immersive-bar-summary::after { transform: rotate(180deg); }
 /* A view switch in the bar (mobilità: «Velocità | Tempo reale»): icon or dot beside the label. */
 [data-immersive-page] :is(.segmented, .segmented > *, .btn, .map-search, .map-action) {
-  border-radius: 24px;
+  border-radius: var(--radius-action);
 }
 [data-immersive-page="ex-ilva"] [data-open] { border-radius: var(--menu-radius); }
 [data-immersive-page="ex-ilva"] :is([data-view-toggle], [data-dust-toggle], [data-event-step]) {

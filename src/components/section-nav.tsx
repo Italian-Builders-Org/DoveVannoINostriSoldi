@@ -5,9 +5,28 @@ import Link from "next/link";
 import { ShareViewButton } from "./share-view-button";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useId } from "react";
+import { Suspense, useId, type KeyboardEvent } from "react";
 import { activeNavSection, currentNavHref, flattenNavLinks, standaloneCrumb } from "@/lib/site-navigation";
 import styles from "./section-nav.module.css";
+
+const VALUE_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"]);
+
+/**
+ * On a closed <select> a letter changes the value at once, and on Windows and Linux so do
+ * the arrows: the reader would land on the next page before choosing one (WCAG 3.2.2).
+ * These keys open the list instead, as the arrows already do on macOS; Enter then picks.
+ */
+function openListBeforeChoosing(event: KeyboardEvent<HTMLSelectElement>) {
+  const select = event.currentTarget;
+  const isLetter = event.key.length === 1 && event.key !== " ";
+  if (event.ctrlKey || event.metaKey || event.altKey || !(isLetter || VALUE_KEYS.has(event.key))) return;
+  // With the list open the same keys move through it.
+  if (CSS.supports("selector(:open)") && select.matches(":open")) return;
+  // Safari has no showPicker() for selects, but on macOS its arrows open the list by themselves.
+  if (typeof select.showPicker !== "function" && !isLetter) return;
+  event.preventDefault();
+  select.showPicker?.();
+}
 
 export function SectionNav() {
   const pathname = publicSurfacePath(usePathname());
@@ -72,6 +91,7 @@ function SectionNavContent({
               id={selectId}
               className={styles.select}
               value={currentHref}
+              onKeyDown={openListBeforeChoosing}
               onChange={(event) => {
                 const next = event.target.value;
                 if (next && next !== currentHref) router.push(next);

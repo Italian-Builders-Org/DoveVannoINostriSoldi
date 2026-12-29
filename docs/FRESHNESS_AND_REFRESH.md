@@ -196,6 +196,16 @@ Un cron di forma non prevista, un workflow assente dall'API o un errore HTTP
 fanno fallire il run invece di produrre un quadro incompleto. Il riepilogo
 compare anche nel summary del run.
 
+La sezione «Copertura degli snapshot» del riepilogo conta i workflow
+sospesi manualmente e affianca allo stato di ciascun workflow il periodo
+e la data di osservazione di ogni artefatto, letti dall'[inventario del
+commit](SOURCE_SNAPSHOT_INVENTORY.md). Il collegamento usa il percorso
+esatto del workflow. Un artefatto senza data mantiene il valore dichiarato
+nell'inventario. Un workflow senza corrispondenza mostra «assente in
+inventario». La data di un run riuscito non sostituisce l'osservazione:
+un controllo può riuscire senza trovare dati nuovi. Questa sezione
+compare anche in `--dry-run` e non modifica le issue del watchdog.
+
 Prova in sola lettura, senza scritture su GitHub (in locale dietro un proxy serve
 `NODE_USE_ENV_PROXY=1`):
 

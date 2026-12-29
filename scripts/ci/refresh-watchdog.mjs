@@ -176,6 +176,41 @@ function restClient({ apiUrl, repository, token }) {
   };
 }
 
+// Only the job summary uses the inventory. Alarm decisions and issue bodies stay
+// independent of artifact metadata, which can change even during a suspension.
+export function renderRunSummary({ report, results, action, issue }, inventory, dryRun = false) {
+  // source-snapshot-inventory.py escapes literal pipes inside cells.
+  const snapshots = new Map();
+  for (const line of inventory.split(/\r?\n/u)) {
+    if (!line.startsWith("| `")) continue;
+    const cells = line.slice(2, -2).split(" | ");
+    if (cells.length !== 8) continue;
+    const [id, period, observed, , , workflow] = cells;
+    const rows = snapshots.get(workflow) ?? [];
+    rows.push([id, period || "n.d.", observed || "n.d."]);
+    snapshots.set(workflow, rows);
+  }
+  const suspended = results.filter((r) => r.status === "sospeso").length;
+  const rows = results.flatMap(({ file, status }) => {
+    const artifacts = snapshots.get(`\`.github/workflows/${file}\``) ?? [["assente in inventario", "n.d.", "n.d."]];
+    return artifacts.map((cells) => `| \`${file}\` | ${status} | ${cells.join(" | ")} |`);
+  });
+  return [
+    report,
+    `Azione: ${action}${dryRun ? " (dry run, nessuna scrittura)" : ""}${issue ? ` sulla issue #${issue}` : ""}`,
+    "",
+    "### Copertura degli snapshot",
+    "",
+    `Sospesi manualmente: ${suspended} su ${results.length} workflow pianificati controllati.`,
+    "Un run riuscito può lasciare invariati i dati. Periodo e osservazione provengono dall'inventario del commit controllato.",
+    "",
+    "| Workflow | Stato | Artefatto | Periodo nello snapshot | Osservazione |",
+    "| --- | --- | --- | --- | --- |",
+    ...rows,
+    "",
+  ].join("\n");
+}
+
 async function main(argv) {
   const dryRun = argv.includes("--dry-run");
   const github = restClient({
@@ -184,8 +219,9 @@ async function main(argv) {
     token: process.env.GITHUB_TOKEN,
   });
   const directory = path.join(import.meta.dirname, "..", "..", ".github", "workflows");
+  const inventory = fs.readFileSync(new URL("../../docs/SOURCE_SNAPSHOT_INVENTORY.md", import.meta.url), "utf8");
   const result = await runWatchdog({ github, workflows: scheduledRefreshWorkflows(directory), dryRun });
-  const summary = `${result.report}\nAzione: ${result.action}${dryRun ? " (dry run, nessuna scrittura)" : ""}${result.issue ? ` sulla issue #${result.issue}` : ""}\n`;
+  const summary = renderRunSummary(result, inventory, dryRun);
   process.stdout.write(summary);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
 }

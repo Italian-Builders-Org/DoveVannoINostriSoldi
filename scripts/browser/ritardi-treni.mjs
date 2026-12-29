@@ -138,7 +138,9 @@ for (const width of [390, 768, 1280]) {
       const month = manifest.italyMonths[manifest.months.indexOf("2024-02")];
       await shows(page, panel, percent(month[2], month[1]));
       await click(page, "Scorri i mesi");
-      await query(page, "periodo=2024-04");
+      // Playback advances on timers. Under software WebGL a frame can span
+      // several months, so sampling only on animation frames can miss April.
+      await page.waitForFunction(() => location.search.includes("periodo=2024-04"), { ...WAIT, polling: 50 });
       await click(page, "Metti in pausa");
       const stopped = await page.evaluate(() => location.search);
       await new Promise((resolve) => setTimeout(resolve, 1300));

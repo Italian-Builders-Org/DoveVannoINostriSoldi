@@ -4568,6 +4568,58 @@
       "publication": null
     },
     {
+      "id": "ritardi-treni",
+      "mcp": { "dataset": "dati_sito", "only": true },
+      "owner": "Mappa dei ritardi dei treni: fermate, arrivi in ritardo, minuti e soppressioni per stazione",
+      "files": [
+        "src/data/generated/ritardi-treni.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "node --experimental-strip-types --import ./scripts/ci/node-test-setup.mjs --test tests/ritardi-treni.test.mjs",
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_ritardi_treni.py"
+      ],
+      "nodeTests": [
+        "tests/ritardi-treni.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/ritardi_treni.py DIR --commit SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": null,
+      "trustModel": "Tabelle di DrElegantia/trainstats-dashboard su dati TrainStats, a un commit fissato nel manifesto. Ogni riga torna sui totali e un nome di stazione assente dall'elenco verificato ferma l'elaborazione. Le stazioni senza posizione certa restano senza coordinate.",
+      "publication": null
+    },
+    {
+      "id": "ritardi-treni-base",
+      "mcp": { "dataset": "dati_sito", "only": true },
+      "owner": "Mappa dei ritardi dei treni: Regioni e linee ferroviarie",
+      "files": [
+        "src/data/generated/ritardi-treni-base.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "node --experimental-strip-types --import ./scripts/ci/node-test-setup.mjs --test tests/ritardi-treni.test.mjs",
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [],
+      "nodeTests": [
+        "tests/ritardi-treni.test.mjs"
+      ],
+      "generator": {
+        "command": "node --experimental-strip-types --import ./scripts/ci/node-test-setup.mjs scripts/maps/generate_ritardi_treni_base.mjs DIR",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": null,
+      "trustModel": "Regioni ricavate dai confini ISTAT già pubblicati per la mappa dei Comuni; linee da OpenStreetMap, ODbL, nella copia di trainstats-dashboard.",
+      "publication": null
+    },
+    {
       "id": "comuni-map-flows",
       "mcp": { "dataset": "dati_sito", "only": true },
       "owner": "Mappa dei pagamenti dei Comuni: movimenti SIOPE per controparte e contratti ANAC per sede del fornitore",

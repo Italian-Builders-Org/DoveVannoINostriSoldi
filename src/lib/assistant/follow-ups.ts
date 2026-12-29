@@ -44,7 +44,7 @@ export function cleanFollowUps(lines: readonly string[], prompt: string): string
   const seen = new Set([comparable(prompt)]);
   const result: string[] = [];
   for (const line of lines) {
-    const text = line.replace(/^\s*(?:[-*•]\s+|\d+[.)]\s+)/u, "").replace(/\*\*|__|`/gu, "").trim();
+    const text = line.replace(/^\s*(?:[-–*•]\s*|\d+[.)]\s+)/u, "").replace(/\*\*|__|`/gu, "").trim();
     if (!text.endsWith("?") || text.length > AI_MAX_FOLLOW_UP_CHARS || /https?:|www\.|[<>[\]]/iu.test(text)) continue;
     const key = comparable(text);
     if (!key || seen.has(key)) continue;

@@ -564,6 +564,10 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {
+        source: "/mappe/treni/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
         source: "/:path*",
         headers: [
           {
@@ -682,7 +686,7 @@ const nextConfig: NextConfig = {
       "scripts/etl/specs/anac-operator-awards-index.source.json",
       "scripts/etl/specs/anac-cig-2007-2025.source.json",
     ],
-    "/api/dati-sito/documenti/*": siteDocumentRuntimeFiles,
+    "/api/dati-sito/documenti/*": [...siteDocumentRuntimeFiles, ...occupationSummaryRuntimeFiles],
     "/api/dati-sito/archivi/*": [
       ...entityProcurementRuntimeFiles,
       ...explorerRuntimeFiles,
@@ -690,6 +694,7 @@ const nextConfig: NextConfig = {
       "scripts/etl/specs/anac-operator-awards-index.source.json",
       "scripts/etl/specs/anac-cig-2007-2025.source.json",
       "public/mappe/comuni/**/*.json.gz",
+      "public/mappe/treni/**/*.json.gz",
       "public/mappe/mobilita/explorer/cities/*.json.gz",
     ],
     "/opere": [

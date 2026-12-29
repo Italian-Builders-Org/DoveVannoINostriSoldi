@@ -87,3 +87,13 @@ test("codici fiscali di persone, email e IBAN escono oscurati, i codici degli en
   });
   assert.deepEqual(root, { persona: HIDDEN, scritto: `scrivere a ${HIDDEN}`, conto: HIDDEN, ente: "80015010723", cig: "Z4B1234567", [HIDDEN]: 1 });
 });
+
+test("il totale dei dipendenti pubblici si legge come lo mostra la pagina", async () => {
+  await import("./helpers/register-ts-alias.mjs");
+  const { loadSiteDocument } = await import("../src/lib/site-data/documents.ts");
+  const { getOccupazioneHubIndex } = await import("../src/lib/rgs-conto-annuale-occupazione-summary.ts");
+  const { root } = await loadSiteDocument("personale-pa-nazionale", "personale-pa-nazionale");
+  assert.deepEqual(root.totaleNazionale.at(-1), getOccupazioneHubIndex().nationalSeries.at(-1));
+  assert.equal(root.totaleNazionale.at(-1).year, root.ultimoAnno);
+  assert.match(root.sources[0].url, /^https:\/\/bdap-opendata\.rgs\.mef\.gov\.it\//);
+});

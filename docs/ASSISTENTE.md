@@ -175,11 +175,22 @@ Per le ASL di Lazio e Campania arrivano anche i pagamenti della centrale regiona
 (`centralPayments`, dal payload `siope-ssn-centrali` in `dvns_snapshots`): la quota attribuita
 all'ASL e, negli anni chiusi, il totale noto; la gestione unica non ripartita resta un avviso.
 
-Quando nessun dataset copre la domanda, il modello restituisce un piano vuoto senza chiarimento e il
-server risponde in modo deterministico: «La chat non consulta ancora questi dati», con le pagine del
-sito trovate dalla ricerca interna e il link alla ricerca del sito sulla domanda (`/cerca?q=…`),
-sempre tra i link offerti. Lo stesso link compare dopo un secondo piano rifiutato o una fonte non
-raggiungibile. Un saluto o una sola parola ricevono invece l'invito a indicare tema, territorio e anno.
+Il piano dichiara l'esito: `leggi`, `chiedi` (la domanda ha più significati: si mostra il chiarimento,
+anche se il modello ha indicato anche un dataset), `conversa` (saluti, progetto, fuori ambito) o
+`non_trovato`. Il campo evita di dedurlo dal testo: un «il sito non ha questo dato» scritto come
+chiarimento chiudeva la ricerca prima di farla.
+
+**Ricerca per significato** (`site-finder.ts`). Se il piano è vuoto o viene rifiutato due volte, oppure la
+ricerca nei titoli non trova nulla, il modello legge una volta sola gli elenchi reali del sito (dataset,
+gruppi di `dati_sito`, pagine della mappa del sito) e indica i numeri di ciò che risponde: «dipendenti
+pubblici» trova così il personale della PA. L'app ignora numeri fuori elenco, apre i dati scelti e offre
+le pagine scelte. L'elenco dei gruppi resta in memoria 10 minuti per istanza; una lettura fallita non si
+conserva. Pagine e dati nuovi entrano negli elenchi senza modifiche al codice.
+
+Se nemmeno questa trova dati, il server risponde in modo deterministico: la pagina più vicina al tema, se
+c'è, oppure «Non ho trovato sul sito dati…», sempre con il link alla ricerca del sito sulla domanda
+(`/cerca?q=…`). Non promette mai una pagina che non ha trovato. Una ricerca senza esito non arriva mai al
+modello come dato, e un dato mancante non può confermare né smentire un'affermazione del lettore.
 
 Se OpenBDAP non risponde, `openbdap_spesa_stato` usa la stessa copia verificata che `/stato`
 già serve (nessuna acquisizione in risposta a una visita) e l’evidenza porta la data di
@@ -214,16 +225,21 @@ la scala, quindi `*Cents` diventa `*Euros`, `*BasisPoints` diventa `*Percent` e 
 che rispetta i nomi non richiede altro. Lasciata al modello, la conversione aveva trasformato
 1.887 punti base in «1,9%». I valori per abitante li calcola l’applicazione (`needsPopulation` nel
 piano, `euroPerAbitante` nell’evidenza) sulla popolazione nazionale di `siope_comuni`, citata tra
-le fonti: senza denominatore il modello ne inventava uno.
+le fonti come «Popolazione residente», ISTAT: senza denominatore il modello ne inventava uno.
 
 Limiti per domanda: due chiamate AI ordinarie (nella modalità gratuita il modello di riserva
 può lavorare in parallelo o al posto del principale, vedi «Regolo e quota gratuita»), due query, 5 righe dove è supportato `limit`,
 offset 100, nessun cursore, evidenza entro 24.000 caratteri e risposta entro 2.048 token /
 8.000 caratteri. Un `limit` più alto viene ridotto, non rifiutato. Se una
 sola fonte supera il budget, i suoi elenchi vengono accorciati e `righeOmesse` dichiara al modello
-quante righe mancano; se non basta, la ricerca chiede di restringere il campo. Il catalogo del
-piano contiene per ogni dataset anche l’inizio della descrizione (al massimo 130 caratteri): con i
-soli titoli il modello negava dati presenti, come i pagamenti PNRR.
+quante righe mancano; se non basta, la ricerca chiede di restringere il campo.
+
+**Catalogo del piano** (`plan-catalog.ts`). Il primo piano nomina tutti i dataset, ma mostra filtri, esempio e
+inizio della descrizione solo per i 16 più vicini alle parole della conversazione (nome, pagine del sito
+collegate, descrizione, limiti; peso maggiore alle parole rare; delle edizioni annuali di uno stesso dataset solo la più recente). Se il modello sceglie un dataset
+dal solo titolo, il piano si ripete mostrandone i filtri. Se non trova nulla, si ripete con tutti i dettagli
+prima di rispondere che il dato manca: con i soli titoli il modello negava dati presenti, come i pagamenti
+PNRR. Il piano corretto dopo un rifiuto mostra anche i filtri dei dataset già provati.
 
 Le due query sono lette in parallelo, ciascuna entro 20 secondi. Se una fallisce la risposta usa
 l’altra e dice quale fonte manca. Se falliscono tutte per un valore di filtro sconosciuto, il
@@ -360,8 +376,8 @@ e può esaurire i token). Entra quando il principale è lento, non solo quando s
 secondi senza piano o 9 senza primo token parte in parallelo e vince il primo risultato
 valido, l’altra chiamata viene annullata; mai due stream scrivono lo stesso turno (attività
 «Passo a un modello più rapido»). Entra anche dopo un errore recuperabile (`model`, `provider`,
-`response`) e, una sola volta, se lo stream si interrompe a metà (evento `reset`). Errori di
-autenticazione, credito o rate limit del conto e gli annullamenti non la avviano; GLM 5.3 non
+`response`, `authentication` nel piano, `rate_limit`) e, una sola volta, se lo stream si interrompe a metà
+(evento `reset`). Il credito esaurito e gli annullamenti non la avviano; GLM 5.3 non
 legge immagini, quindi un turno con immagini non ha riserva. Misure del 16 dicembre 2026 sul
 prompt reale (102 dataset): DeepSeek 0,7 s al primo token (piano, misurato il 21 dicembre
 senza ragionamento: 1,1-2,3 s, contro 2,7-14,8 s con il default); GLM 5.3
@@ -371,6 +387,34 @@ resta senza retry automatici di DVNS; con una chiave Regolo propone `deepseek-v4
 senza visione (`vision: false` in `regolo-models.ts`). Le richieste gratuite inviano `disable_fallbacks: true`
 per evitare le sostituzioni trasparenti di modello documentate
 [da Regolo](https://docs.regolo.ai/models/features/fallbacks/).
+
+**Dati del sito** (`site-data-evidence.ts`). `dati_sito` si legge in due passi: l'app cerca i titoli con le
+parole scelte dal modello (se nessun titolo le contiene tutte, una parola alla volta), poi apre il codice. Con
+un solo titolo che contiene tutte le parole lo apre subito; negli altri casi il modello sceglie fra al massimo 20. Titolo, pagina e fonti
+mostrati sotto la risposta vengono dal gruppo letto.
+Se il gruppo tiene le righe in tabelle separate, l'app legge anche le prime due con al massimo 60 righe.
+
+**Evidenza troppo grande** (`evidence-budget.ts`). Prima si tolgono i dettagli dei file, poi si accorciano le
+liste dentro le righe (delle serie per anno restano gli anni più recenti), infine le righe: ne resta il
+numero massimo che entra nel limite, con `righeOmesse` a dichiarare quante mancano.
+
+**Fonte giù o filtro rifiutato.** Un guasto (errori `…Unavailable`, HTML al posto dei dati) non fa ripetere il
+piano. Se il modello ha scelto da solo l'anno e nessun periodo compare nella conversazione, si legge l'ultimo
+periodo del dataset; un periodo chiesto dal lettore non viene mai sostituito. Un filtro rifiutato, anche di una
+sola fonte su due, dà un solo piano corretto; se la correzione fallisce si risponde con la fonte già letta.
+
+**Nomi di luoghi** (`place-codes.ts`). PNRR e farmaci AIFA accettano solo codici, diversi fra loro: l'app converte i nomi di
+Comuni, Province e Regioni. Un nome sconosciuto o con omonimi viene rifiutato, non indovinato.
+
+**Classifiche dei Comuni.** Al modello arrivano i primi 10 per importo e per abitante, con la popolazione.
+
+**Limiti di Regolo.** Le intestazioni `x-ratelimit-user-limit-*` osservate il 28 dicembre 2026 dichiarano 30
+richieste e 100.000 token al minuto, contati per modello e condivisi da tutto il sito. Con un piano da
+14.600 token bastavano circa cinque domande al minuto per ricevere 429, che chiudeva subito la domanda.
+Ora un 429 passa subito alla riserva, che ha un contatore proprio; se sono al limite entrambi, la chat lo
+dice e riprova dopo 3, 8 e 15 secondi (`rateLimitWaitsMs`), o dopo il `Retry-After` se non supera la pausa più lunga.
+Un limite che dura chiude la domanda con `rate_limit`, un messaggio che lo spiega e il rimborso.
+Per lo stesso motivo il primo piano resta piccolo: vedi «Catalogo del piano».
 
 Una domanda accettata riserva un credito prima di contattare il modello. Se il turno fallisce
 (timeout, errore del provider, stream interrotto) **prima che arrivi testo della risposta**,

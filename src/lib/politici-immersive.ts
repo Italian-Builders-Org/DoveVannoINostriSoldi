@@ -2,7 +2,7 @@ import { publicSurfacePath } from "@/lib/snapshot-routing";
 import { COMUNI_HOST } from "@/lib/comuni-host";
 import { POLITICI_HOST } from "@/lib/politici-host";
 
-export type ImmersiveKind = "politici" | "comuni" | "mobilita" | "ex-ilva";
+export type ImmersiveKind = "politici" | "comuni" | "mobilita" | "ex-ilva" | "ritardi-treni";
 
 /** Full-screen maps have their own navigation. */
 export function immersiveKind(
@@ -18,6 +18,7 @@ export function immersiveKind(
   if (pathname === "/comuni/pagamenti" || pathname === "/comuni/pagamenti/") return "comuni";
   if (pathname === "/mappe/mobilita" || pathname === "/mappe/mobilita/") return "mobilita";
   if (pathname === "/mappe/ex-ilva" || pathname === "/mappe/ex-ilva/") return "ex-ilva";
+  if (pathname === "/mappe/ritardi-treni" || pathname === "/mappe/ritardi-treni/") return "ritardi-treni";
   // Proxy rewrites subdomain `/` but the URL bar stays `/`.
   if (hostname === POLITICI_HOST && (pathname === "/" || pathname === "")) return "politici";
   if (hostname === COMUNI_HOST && (pathname === "/" || pathname === "")) return "comuni";
@@ -60,5 +61,7 @@ export const IMMERSIVE_INIT_SCRIPT = `(() => {
     document.documentElement.dataset.immersive = "mobilita";
   } else if (path === "/mappe/ex-ilva" || path === "/mappe/ex-ilva/") {
     document.documentElement.dataset.immersive = "ex-ilva";
+  } else if (path === "/mappe/ritardi-treni" || path === "/mappe/ritardi-treni/") {
+    document.documentElement.dataset.immersive = "ritardi-treni";
   }
 })();`;

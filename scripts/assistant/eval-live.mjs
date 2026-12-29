@@ -67,6 +67,15 @@ const QUESTIONS = [
   { id: "pnrr-pagati", question: "Quanti soldi del PNRR sono stati davvero pagati?" },
   { id: "parlamentari", question: "Quanto guadagna un parlamentare?" },
   { id: "poverta", question: "Quante persone sono in povertà assoluta in Italia?" },
+  // Reported failures and topics that only the site's own data covers.
+  { id: "stato-istruzione", question: "Quanto spende lo Stato per l'istruzione?" },
+  { id: "comuni-per-abitante", question: "Quali Comuni spendono di più per abitante?" },
+  { id: "ministero-difesa", question: "Quanto spende il Ministero della Difesa?" },
+  // Asked in other words than the site's titles, or impossible to answer: never a denial, never a refutation without data.
+  { id: "dipendenti-pubblici", question: "Quanti dipendenti pubblici ci sono?" },
+  { id: "stipendio-insegnante", question: "Quanto guadagna un insegnante?" },
+  { id: "affermazione-migranti", question: "È vero che spendiamo 100 miliardi per i migranti?" },
+  { id: "ponte-stretto", question: "Quanto costa il ponte sullo stretto?" },
   { id: "difesa-istruzione", question: "Confronta la spesa per la difesa e per l'istruzione" },
 ];
 
@@ -156,8 +165,9 @@ function traceAmounts(text, rawEvidenceData) {
     // Half a written unit of rounding, or 1% of the evidence value, whichever allows more.
     const allowed = best ? Math.max(amount.tolerance, 0.01 * Math.abs(best.value)) : 0;
     // «+4,72 miliardi» between two amounts written in the same answer is a difference, not an invented figure.
+    // «57,48 + 12,18, in totale 69,66» is likewise a sum of two amounts the reader sees.
     const isDifference = cited.some((left) => cited.some((right) => left !== amount && right !== amount && left !== right
-      && Math.abs(Math.abs(left.value - right.value) - amount.value) <= amount.tolerance + left.tolerance + right.tolerance));
+      && Math.min(Math.abs(Math.abs(left.value - right.value) - amount.value), Math.abs(left.value + right.value - amount.value)) <= amount.tolerance + left.tolerance + right.tolerance));
     if ((delta === null || delta > allowed) && !isDifference) untraced.push({ cited: amount.raw, value: amount.value, closest: best, delta, allowed });
   }
   return { ok: untraced.length === 0, checked: cited.length, untraced };

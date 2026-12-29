@@ -60,5 +60,34 @@ try{
   assert.equal(requests[2].headers.authorization,'Bearer test-only-regolo-personal-key');assert.equal(requests[2].body.messages.length,5);assert.ok(!JSON.stringify(requests[2].body).includes('test-only-regolo-personal-key'));
   assert.ok(await page.$eval('body',e=>e.scrollWidth<=document.documentElement.clientWidth));await page.screenshot({path:`artifacts/browser/assistant-free-handoff-${width}-${process.env.DVNS_COLOR_SCHEME??"light"}.png`});assert.deepEqual(errors,[]);await page.close();
  }
+ {
+  // The shared provider limit: the pause is announced, the final refusal explains itself and «Riprova» asks again.
+  // An intercepted response cannot be streamed, so the page's own fetch is replaced.
+  for(const width of [390,1280]){
+   const page=await createPage(browser,{width});await page.setViewport({width,height:900});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+   await page.evaluateOnNewDocument(()=>{
+    const original=window.fetch;let asked=0;window.__asked=()=>asked;
+    window.fetch=(input,init)=>{
+     const path=new URL(typeof input==='string'?input:input.url??input.href,location.href).pathname;
+     if(path==='/api/assistant/quota')return Promise.resolve(Response.json({available:true,remaining:10,resetAt:new Date(Date.now()+3600000).toISOString()}));
+     if(path!=='/api/assistant/chat')return original(input,init);
+     asked++;const encode=e=>new TextEncoder().encode('data: '+JSON.stringify(e)+'\n\n');
+     return Promise.resolve(new Response(new ReadableStream({start(c){
+      c.enqueue(encode({type:'activity',activity:{id:'planning',label:'Molte richieste in questo momento: riprovo tra poco',status:'running'}}));
+      window.__refuse=()=>{c.enqueue(encode({type:'error',response:{ok:false,kind:'ai_error',code:'rate_limit',message:'In questo momento arrivano troppe domande al servizio gratuito. Riprova tra un minuto.',quotaRefunded:true}}));c.close();};
+     }}),{headers:{'content-type':'text/event-stream','X-Assistant-Remaining':'9','X-Assistant-Reset':new Date(Date.now()+3600000).toISOString()}}));
+    };
+   });
+   await page.goto(new URL('/assistente',base).href,{waitUntil:'networkidle0'});await page.waitForSelector('[data-free-quota]');
+   await page.type('#assistant-prompt','Quanto spende lo Stato per l’istruzione?');await page.keyboard.press('Enter');await page.waitForSelector('#assistant-free-title');await page.click('button::-p-text(Accetta e invia)');
+   await page.waitForFunction(()=>document.querySelector('[data-assistant-reply]')?.innerText.includes('riprovo tra poco'));
+   assert.ok(await page.evaluate(()=>document.body.scrollWidth<=document.documentElement.clientWidth),'the waiting line fits');
+   await page.screenshot({path:`artifacts/browser/assistant-limit-wait-${width}-${process.env.DVNS_COLOR_SCHEME??"light"}.png`});
+   await page.evaluate(()=>window.__refuse());await page.waitForFunction(()=>document.body.innerText.includes('Riprova tra un minuto'));
+   await page.screenshot({path:`artifacts/browser/assistant-limit-refused-${width}-${process.env.DVNS_COLOR_SCHEME??"light"}.png`});
+   await page.click('main button::-p-text(Riprova)');await page.waitForFunction(()=>window.__asked()===2);
+   assert.deepEqual(errors,[]);await page.close();
+  }
+ }
  console.log('PASS free assistant: consent, quota, history, Regolo BYOK handoff, 390/768/1280px');
 }finally{await closeBrowser(browser);}

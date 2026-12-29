@@ -31,19 +31,19 @@ export const HOME_UPDATES: readonly HomeUpdate[] = [
     summary: "557 fondi creati dal 2008 al 2025 cercati nei rendiconti dello Stato. 160 si seguono fino al pagamento.",
   },
   {
+    id: "ritardi-treni",
+    date: "2026-12-28",
+    href: "/mappe/ritardi-treni",
+    kind: "Mappa",
+    title: "I ritardi dei treni, stazione per stazione",
+    summary: "Arrivi in ritardo, minuti persi e fermate soppresse in 2.250 stazioni, mese per mese dal 2020 a luglio 2026.",
+  },
+  {
     id: "spesa-informatica",
     date: "2026-12-28",
     href: "/studi/spesa-informatica",
     kind: "Studio",
     title: "Quanto spende la PA in informatica",
     summary: "Regioni, sanità, Comuni e università pagano il doppio del 2019. Da chi comprano e quanto si subappalta.",
-  },
-  {
-    id: "leggi-di-bilancio",
-    date: "2026-12-27",
-    href: "/studi/leggi-di-bilancio",
-    kind: "Studio",
-    title: "Dieci leggi di bilancio a confronto",
-    summary: "Quasi un comma su cinque richiama una manovra precedente. Quali commi cambiano, prorogano o rifinanziano.",
   },
 ];

@@ -13,7 +13,7 @@ import { AssistantMarkdown } from "@/components/assistant-markdown";
 import { plainLinks } from "@/components/assistant-markdown-parse";
 import { readChatStream } from "@/lib/assistant/chat-stream";
 import { AssistantActivity } from "@/components/assistant-activity";
-import type { AiActivity } from "@/lib/assistant/activity-contracts";
+import { PLANNING_LABEL, type AiActivity } from "@/lib/assistant/activity-contracts";
 import { AssistantAttachments } from "@/components/assistant-attachments";
 import { useAssistantAttachments } from "@/components/use-assistant-attachments";
 import { ATTACHMENT_ACCEPT, ATTACHMENT_MAX_FILES, ATTACHMENT_MAX_TEXT_CHARS, attachmentTextSize, type AiAttachment } from "@/lib/assistant/attachment-contracts";
@@ -132,6 +132,9 @@ const ConversationTurn = memo(function ConversationTurn({
   );
   const activities = turn.activities ?? EMPTY_ACTIVITIES;
   const hasActivity = activities.some((item) => item.id === "attachments" || item.id.startsWith("query-"));
+  // The first step needs no name, but a pause or a change of model must be said while the reader waits.
+  const planning = activities.find((item) => item.id === "planning" && item.status === "running")?.label;
+  const preparing = planning && planning !== PLANNING_LABEL ? planning : "Preparo la ricerca";
   const failure = turn.response && !turn.response.ok ? turn.response : null;
   const followUps = isLast && onAsk && !loading && turn.response?.ok ? turn.response.followUps ?? [] : [];
   return (
@@ -162,7 +165,7 @@ const ConversationTurn = memo(function ConversationTurn({
             : turn.partial ? (turn.stopped ? <p className={styles.status}>Risposta interrotta.</p> : null)
               : turn.waiting ? <p className={styles.status}>Attendo la chiusura della richiesta precedente…</p>
                 : hasActivity ? null
-                  : <p className={styles.status}>{turn.stopped ? "Ricerca interrotta." : <span className={styles.activityStep}><Icon name="search" size={18} /><span className={styles.working}>Preparo la ricerca…</span></span>}</p>}
+                  : <p className={styles.status}>{turn.stopped ? "Ricerca interrotta." : <span className={styles.activityStep}><Icon name="search" size={18} /><span className={styles.working}>{preparing}…</span></span>}</p>}
         {loading && !turn.response && !turn.stopped && !turn.partial && !turn.waiting ? <WaitHint startedAt={turn.startedAt} /> : null}
         {turn.response?.ok || turn.stopped ? <div className={styles.messageActions}>
           {turn.response?.ok ? <button type="button" aria-label="Copia risposta" title={copiedKind === "assistant" ? "Copiato" : "Copia risposta"} onClick={() => { if (turn.response?.ok) onCopy(copyableAnswer(turn.response), `assistant-${turn.id}`); }}><Icon name={copiedKind === "assistant" ? "check" : "copy"} size={17} aria-hidden="true" /></button> : null}

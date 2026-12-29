@@ -31,7 +31,9 @@
   letter-spacing: var(--tracking-caps);
   color: var(--color-neutral-600);
 }
-.groupLinks { margin: 0; padding: 0; list-style: none; }
+/* Two columns inside a theme: on phones a section of twenty pages stays short. */
+.groupLinks { columns: 10rem; column-gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.groupLinks li { break-inside: avoid; }
 .groupLinks a {
   display: flex;
   align-items: center;

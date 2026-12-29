@@ -419,7 +419,7 @@ Province, Regioni comprese le Province autonome e Città metropolitane usano gli
 ufficiali delle uscite, ma una proiezione separata con comparti rispettivamente `PRO`, `REG`
 e `PRO`. Il censimento include tutti i tipi SIOPE, mentre i pagamenti pubblicati sono solo
 dei tre perimetri territoriali e delle ASL (comparto `SAN`). Le ASL conservano le voci
-gestionali sanitarie originali e sono accessibili da `/spese/sanita` e `/dati/siope-uscite-asl`;
+gestionali sanitarie originali e sono accessibili da `/dati/siope-uscite-asl`;
 sono pagamenti di cassa, distinti e non sommabili al Conto Economico SSN. Le identità sono unite a IPA esclusivamente per codice fiscale
 esatto e intervallo temporale; zero osservato, assenza di movimenti e errore di join restano
 distinti. File, hash, provenienza, release e comando di rigenerazione sono in
@@ -813,6 +813,42 @@ Non è cassa SIOPE `/entrate`, non sono dichiarazioni MEF, non è tax gap.
 - Offline: `python3 scripts/etl/eurostat_taxag_snapshot.py --check`.
 - Guida API: [Eurostat API getting started](https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-getting-started).
 
+### Sanità 2016-2025 · Ragioneria generale dello Stato, Eurostat e OCSE
+
+La pagina `/spese/sanita` parte dalle tavole del rapporto n. 13 della Ragioneria
+generale dello Stato sul monitoraggio della spesa sanitaria. File, byte e SHA-256
+sono in `scripts/etl/specs/sanita.source.json`; `scripts/etl/sanita.py` li legge.
+
+- **Spesa sanitaria corrente**: contabilità nazionale. La spesa per Regione viene
+  invece dai conti economici delle aziende: i due totali sono vicini ma diversi e
+  la pagina non li mescola.
+- **Risultato**: differenza tra ricavi e costi prima delle coperture. Sotto un euro
+  per abitante, in più o in meno, il conto è mostrato in pareggio.
+- **Spesa dei cittadini**: spese sanitarie comunicate al sistema Tessera sanitaria,
+  ticket compresi. Non si somma alla spesa delle famiglie di Eurostat.
+- **Rinunce, medici, posti letto, speranza di vita, popolazione**: Eurostat, dato
+  mancante lasciato vuoto. **Tempi di attesa**: OCSE.
+- **Controlli**: Regioni, componenti e voci dei cittadini devono dare i totali
+  nazionali pubblicati; in caso contrario script e lettore si fermano.
+- **API**: `/api/sanita/quadro` e `/api/sanita/enti`. MCP: `dati_sito`, codice `sanita`.
+
+### Esiti degli ospedali e dipendenze 2020-2025 · AGENAS e Ministero della Salute
+
+`scripts/etl/sanita_servizi.py` legge i file elencati in
+`scripts/etl/specs/sanita-servizi.source.json`.
+
+- **Esiti**: cinque indicatori del Programma nazionale esiti, edizione 2026. Il
+  valore nazionale è la percentuale osservata; Regioni (di residenza) e ospedali
+  hanno la percentuale corretta per età e condizioni dei pazienti. `666` nella fonte
+  vuol dire "non calcolato" e resta assente. La fonte non produce classifiche: la
+  pagina elenca gli ospedali in ordine alfabetico, solo dopo una ricerca.
+- **Dipendenze**: persone in carico ai servizi pubblici, per sostanza principale e
+  per Regione del servizio. Il numero di servizi che inviano i dati cambia ogni anno.
+- **Controlli**: casi ed esiti degli ospedali sommano al totale nazionale; i file per
+  trattamento e per sostanza danno lo stesso totale in ogni Regione e anno.
+- **Salute mentale**: non pubblicata, perché in più anni mancano intere Regioni.
+- **API**: `/api/sanita/ospedali`. MCP: `dati_sito`, codice `sanita-servizi`.
+
 ### Spesa sanitaria per schema di finanziamento · Eurostat `hlth_sha11_hf`
 
 **Issue #488 (epic #484).** Statistics API JSON-stat 2.0, Italia, unità
@@ -829,8 +865,8 @@ in centesimi di euro (156 celle). Riconciliazioni fail-closed:
 (provvisorio).
 
 Distinto dal Conto Economico SSN OpenBDAP e da COFOG GF07: i tre
-perimetri non si sommano. UI: pannello su `/spese/sanita` allineato
-all’anno COFOG selezionato (2014–2024).
+perimetri non si sommano. La pagina `/spese/sanita` usa l'ultimo anno per
+mostrare chi paga la spesa sanitaria.
 
 - API: `/api/sanita/sha`, `/api/sanita/sha?anno=2024&schema=HF3`.
 - MCP: `query_dataset` con `dataset: "eurostat_sha_health"` e filtri
@@ -1273,11 +1309,16 @@ Il Quirinale pubblica note illustrative del bilancio di previsione. Lo snapshot 
 
 ### Presidenza del Consiglio dei ministri
 
-La sezione Amministrazione trasparente della PCM pubblica bilanci di previsione e conti finanziari. La prima integrazione usa il workbook ufficiale del Rendiconto 2024, approvato il 10 giugno 2025 e pubblicato il 19 giugno 2025.
+La pagina `/palazzo-chigi` usa i documenti della sezione Amministrazione trasparente: conti finanziari 2014-2025 (spese ed entrate), bilancio di previsione 2026-2028, conto annuale del personale, canoni di locazione e incarichi. File, byte e SHA-256 sono in `scripts/etl/specs/palazzo-chigi.source.json`; `scripts/etl/palazzo_chigi.py` li legge e si ferma se una riga o un totale non quadra.
 
-Il file contiene 572 righe di capitolo. La pipeline conserva separati stanziamento definitivo di competenza, impegni, pagamenti in conto competenza e pagamenti in conto residui. Il totale pagato della pagina è la somma dichiarata delle due colonne di pagamento; non è sommato agli impegni o agli stanziamenti. Tutte le righe riconciliano `impegnato = pagato C/C + rimasto da pagare C/C`.
+- **Pagato**: pagamenti in conto competenza più pagamenti in conto residui. Non si somma agli impegni o agli stanziamenti.
+- **Fondi non impegnati**: stanziamento definitivo meno impegni. I due fondi di riserva sono esclusi dall'elenco delle voci ferme, perché i soldi si spostano da lì ad altri capitoli.
+- **Struttura**: ogni capitolo appartiene al centro di responsabilità scritto nel conto. Missione e categoria seguono la classificazione di ciascun anno.
+- **Personale, affitti e incarichi**: solo totali. Nomi, codici fiscali e contatti non sono pubblicati.
+- **Perimetro**: la sola Presidenza del Consiglio, compresa la Protezione civile. Non si somma al bilancio dello Stato, ai Ministeri, alla Camera o al Senato.
+- **API**: `/api/palazzo-chigi` e `/api/palazzo-chigi/capitoli`. MCP: `dati_sito`, codice `palazzo-chigi`.
 
-Il perimetro è la sola Presidenza del Consiglio. Non viene unito al bilancio dello Stato, ai Ministeri o ai bilanci autonomi di Camera e Senato. La pagina ufficiale non dichiara una licenza per il workbook; il portale non ne inventa una. Manifesto, checksum, trasformazione e comandi di verifica sono documentati in `docs/PCM_FINANCIAL_2024.md`.
+Le pagine ufficiali non dichiarano una licenza per questi file.
 
 ## Fonti successive
 

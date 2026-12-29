@@ -88,7 +88,7 @@ test("shared caption labels use a caption token of at least 12px", () => {
   const size = Number(light["--font-size-caption"]?.replace("px", ""));
   assert.ok(size >= 12, `--font-size-caption is ${light["--font-size-caption"]}`);
   const globals = fs.readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  for (const [source, selector] of [[css, ".panel-title"], [css, ".tag"], [css, ".table thead th"], [globals, ".stat-strip .stat-label"], [globals, ".notice > strong"]]) {
+  for (const [source, selector] of [[css, ".panel-title"], [css, ".tag"], [css, ".table thead th"], [globals, ".notice > strong"]]) {
     const block = source.match(new RegExp(`\\n${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`))?.[1];
     assert.ok(block, `${selector} rule not found`);
     assert.match(block, /font-size: var\(--font-size-caption\)/, selector);

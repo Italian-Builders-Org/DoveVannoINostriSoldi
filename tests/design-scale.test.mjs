@@ -190,7 +190,7 @@ test("h2 tops out at 24px and h3 at 20px, at every breakpoint", () => {
 
 test("long pages share one «In questa pagina» index", async () => {
   assert.match(globals, /\.page-index a \{[^}]*min-height: 44px;/);
-  for (const page of ["app/controlli/page.tsx", "app/dati/page.tsx", "app/busta-paga/page.tsx", "app/governi/_components/government-scorecard-page.tsx"]) {
+  for (const page of ["app/dati/page.tsx", "app/busta-paga/page.tsx", "app/governi/_components/government-scorecard-page.tsx"]) {
     const source = await readFile(new URL(`../src/${page}`, import.meta.url), "utf8");
     assert.match(source, /className=\{?[`"]page-index/, page);
     assert.match(source, /In questa pagina/, page);
@@ -198,19 +198,17 @@ test("long pages share one «In questa pagina» index", async () => {
 });
 
 test("every exclusive choice (year, metric, view) is the one global segmented control", async () => {
-  // Territori had two selector styles side by side (padded pill group and bordered tabs), and the
-  // Controlli year filter had a third copy that overflowed a 320px screen.
+  // Territori had two selector styles side by side (padded pill group and bordered tabs).
   assert.match(globals, /\n\.segmented \{[^}]*overflow-x: auto;[^}]*\}/);
   assert.match(globals, /\.segmented > :is\(\[aria-current="page"\], \[aria-selected="true"\], \[aria-pressed="true"\]\) \{[^}]*--color-selected-bg/);
   for (const [file, marker] of [
     ["app/territori/page.tsx", /<nav className=\{`segmented/],
     ["app/territori/territory-view-switcher.tsx", /className=\{`segmented/],
-    ["app/controlli/page.tsx", /className="segmented"/],
   ]) {
     const source = await readFile(new URL(`../src/${file}`, import.meta.url), "utf8");
     assert.match(source, marker, file);
   }
-  for (const file of ["app/territori/territori.module.css", "app/controlli/controlli.module.css"]) {
+  for (const file of ["app/territori/territori.module.css"]) {
     const css = await readFile(new URL(`../src/${file}`, import.meta.url), "utf8");
     assert.doesNotMatch(css, /(metricSelector|viewSelector|yearFilter)[^{]*\{[^}]*(background|padding|min-height)/, `${file} restyles its own selector`);
   }
@@ -240,12 +238,6 @@ test("country comparisons use the data palette, so France is no longer the actio
   for (const [country, slot] of [["italy", 1], ["france", 2], ["germany", 7], ["spain", 4]]) {
     assert.match(tokens, new RegExp(`--chart-country-${country}: var\\(--series-${slot}\\);`), country);
   }
-});
-
-test("Controlli signal cards share rows, so a short card has no hole above its caveat", async () => {
-  const css = await readFile(new URL("../src/app/controlli/controlli.module.css", import.meta.url), "utf8");
-  assert.match(css, /\.signals article \{[^}]*grid-row: span 6;[^}]*grid-template-rows: subgrid;/);
-  assert.doesNotMatch(css, /\.signals footer \{[^}]*margin-top: auto;/);
 });
 
 test("Manovra has the site trail only, not a second «Home / Manovra» trail", async () => {

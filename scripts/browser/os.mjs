@@ -1,7 +1,7 @@
 /**
  * DVNS Forum from sign-up to the GitHub issue and back, in a real browser.
  *
- *   npm run build
+ *   DVNS_OS_OPEN=1 npm run build
  *   DVNS_OS_TEST_ADMIN_URL=postgresql://postgres:pw@127.0.0.1:5432/postgres npm run test:browser:os
  *
  * Needs a local PostgreSQL where it can create a database; GitHub and the mail
@@ -405,7 +405,9 @@ try {
   await visitor.go(path);
   await visitor.sees("I dati sul sito:");
   assert.match(await visitor.page.$eval("[class*=siteData] a", (link) => link.href), /^https:\/\/www\.dovevannoinostrisoldi\.com\/./u);
+  // A page made during the build: its link is there only if the build ran with DVNS_OS_OPEN=1, as on Vercel.
   await visitor.go("/spese/sanita");
+  assert.ok(await visitor.page.$("[data-section-continue] p a"), "manca il link al forum: la build va fatta con DVNS_OS_OPEN=1");
   assert.match(await visitor.page.$eval("[data-section-continue] p a", (link) => link.href), /\/forum\?argomento=salute$/u, "dai dati si arriva all'argomento giusto");
   step("argomento già scelto, discussioni simili, nomi e link nei testi, passaggio dal sito al forum e ritorno");
 

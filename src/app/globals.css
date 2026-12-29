@@ -1469,9 +1469,8 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
 .stat-strip dt,
 .stat-strip .stat-label {
   display: block;
-  font-size: var(--font-size-caption);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
+  font-size: var(--text-sm);
+  line-height: 1.35;
   color: var(--color-neutral-600);
 }
 .stat-strip dd,
@@ -1691,7 +1690,7 @@ main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text)
   .stat-strip > div { padding: var(--space-3) 0; border-right: 0; border-bottom: 1px solid var(--color-divider); }
   .stat-strip > div:last-child { border-bottom: 0; }
   .stat-strip dd,
-  .stat-strip .stat-value { font-size: var(--text-2xl); }
+    .stat-strip .stat-value { font-size: var(--text-2xl); }
 }
 /* The four short readings on the overview pages fit in pairs. Longer
    figures in detailed reports still get the full width on phones. */

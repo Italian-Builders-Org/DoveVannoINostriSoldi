@@ -91,7 +91,6 @@ export default async function RadarAnomaliePage() {
   return (
     <main className={`shell page ${styles.page}`}>
       <div className="page-intro">
-        <p className="eyebrow">Cosa controllare · Radar anomalie</p>
         <h1>Da quasi zero a milioni, e poi di nuovo quasi zero</h1>
         <p>
           Imprese che hanno vinto milioni di euro di contratti pubblici in uno o due anni, e quasi niente prima e dopo. Chi

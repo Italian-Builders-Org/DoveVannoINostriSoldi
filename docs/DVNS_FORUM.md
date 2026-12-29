@@ -180,7 +180,7 @@ ordine e argomento. La ricerca non è in cache: il testo è limitato a 80 caratt
 ## Prove
 
 ```bash
-npm run build
+DVNS_OS_OPEN=1 npm run build
 DVNS_OS_TEST_ADMIN_URL=postgresql://postgres:pw@127.0.0.1:5432/postgres npm run test:browser:os
 DVNS_OS_TEST_ADMIN_URL=postgresql://postgres:pw@127.0.0.1:5432/postgres npm run test:browser:os-agente
 DVNS_OS_TEST_ADMIN_URL=postgresql://postgres:pw@127.0.0.1:5432/postgres npm run test:browser:os-telefono

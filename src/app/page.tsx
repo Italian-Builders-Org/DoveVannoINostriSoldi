@@ -28,6 +28,7 @@ import { HomeUpdates } from "@/components/home-updates";
 import { HomeForum } from "@/components/home-forum";
 import { HomeNewsletterCard } from "@/components/home-newsletter-card";
 import { HOME_STUDIES } from "@/lib/home-studies";
+import { HOME_SHORTCUTS } from "@/lib/home-shortcuts";
 import { HOME_UPDATES } from "@/lib/home-updates";
 import Image from "next/image";
 import { publicPageMetadata } from "@/lib/page-metadata";
@@ -267,18 +268,26 @@ export default async function HomePage({
       {forum && <HomeForum forum={forum} />}
       <HomeUpdates updates={HOME_UPDATES} />
       <HomeNewsletterCard />
-      <section className={styles.territoryRegions} aria-labelledby="home-territory-title">
-        <h2 id="home-territory-title">Spesa dei Comuni per regione</h2>
-        <p>Apri i pagamenti SIOPE con URL stabili, regione per regione.</p>
-        <ul className={styles.territoryRegionList}>
+      <section className={styles.shortcuts} aria-labelledby="home-shortcuts-title">
+        <h2 id="home-shortcuts-title">Vai subito a</h2>
+        <ul className={styles.shortcutList} data-home-shortcuts>
+          {HOME_SHORTCUTS.map((page) => (
+            <li key={page.href}>
+              <Link prefetch={false} href={page.href}>
+                <Icon name={page.icon} size={24} />
+                <span><strong>{page.title}</strong>{page.text}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p id="home-territory-title" className={styles.regionTitle}>La spesa dei Comuni, regione per regione</p>
+        <ul className={styles.regionList} aria-labelledby="home-territory-title">
           {HOME_TERRITORY_REGIONS.map((region) => (
             <li key={region}>
               <Link prefetch={false} href={regionTerritoryPath(region)}>{region}</Link>
             </li>
           ))}
-          <li>
-            <Link prefetch={false} href="/territori" className={styles.territoryAll}>Tutte le regioni</Link>
-          </li>
+          <li><Link prefetch={false} href="/territori">Tutte le regioni</Link></li>
         </ul>
       </section>
       <HomeStudiesRail studies={HOME_STUDIES} />

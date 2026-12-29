@@ -166,7 +166,6 @@ export default function FamigliePage() {
   return (
     <main className={`shell ${styles.report}`}>
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>Spese · Protezione sociale · INPS ed Eurostat</p>
         <h1>{title}</h1>
         <p className={styles.dek}>
           Quanto paga l&apos;assegno unico, quanto pesa la spesa per famiglie e figli rispetto a quella per vecchiaia e superstiti,
@@ -181,7 +180,6 @@ export default function FamigliePage() {
       </header>
 
       <section className={styles.section} id="assegno-unico" aria-labelledby="auu-title">
-        <p className={styles.eyebrow}>01 · Assegno unico e universale</p>
         <h2 id="auu-title">Quanto ha pagato l&apos;INPS, anno per anno</h2>
         <figure className={styles.figure} aria-labelledby="auu-caption">
           <figcaption id="auu-caption">
@@ -283,7 +281,6 @@ export default function FamigliePage() {
       </section>
 
       <section className={styles.section} id="europa" aria-labelledby="europa-title">
-        <p className={styles.eyebrow}>02 · Famiglie e pensioni in Europa</p>
         <h2 id="europa-title">Per ogni euro alle famiglie, quanti a vecchiaia e superstiti</h2>
         <ul className={styles.verdict}>
           <li>
@@ -349,7 +346,6 @@ export default function FamigliePage() {
       </section>
 
       <section className={styles.section} id="tempo" aria-labelledby="tempo-title">
-        <p className={styles.eyebrow}>03 · Nel tempo</p>
         <h2 id="tempo-title">La distanza si è ridotta dal {y2022.year}</h2>
         <p className={styles.prose}>
           Il rapporto italiano, intorno a {one.format(first.ratio)} a 1 fino al 2020, scende a {one.format(h.it.ratio)} nel {YEAR}: la spesa per
@@ -408,7 +404,6 @@ export default function FamigliePage() {
       </section>
 
       <section className={styles.section} id="correzioni" aria-labelledby="correzioni-title">
-        <p className={styles.eyebrow}>04 · Tre correzioni</p>
         <h2 id="correzioni-title">Età della popolazione, tasse e contabilità</h2>
         <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-label="Rapporto corretto per età e tasse" tabIndex={0}>
           <table className={`${styles.table} ${styles.ratioTable}`}>
@@ -459,7 +454,6 @@ export default function FamigliePage() {
       </section>
 
       <section className={styles.section} id="natalita" aria-labelledby="natalita-title">
-        <p className={styles.eyebrow}>05 · Natalità</p>
         <h2 id="natalita-title">Pochi figli, da anni</h2>
         <dl className={styles.stats}>
           <div><dt>Figli per donna, Italia</dt><dd>{two.format(itFert.value)}</dd><span>nel {itFert.year}; {two.format(fert.it[0].value)} nel {fert.it[0].year}</span></div>
@@ -473,7 +467,6 @@ export default function FamigliePage() {
       </section>
 
       <section className={styles.section} id="fonti" aria-labelledby="fonti-title">
-        <p className={styles.eyebrow}>06 · Fonti e limiti</p>
         <h2 id="fonti-title">Da dove vengono i numeri</h2>
         <ul className={styles.sources}>
           <li>

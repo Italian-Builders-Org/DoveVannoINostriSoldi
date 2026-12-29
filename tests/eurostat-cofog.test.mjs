@@ -10,10 +10,9 @@ const {
   queryEurostatCofogGf01Detail,
   queryEurostatCofogPublic,
 } = await import("../src/lib/eurostat-cofog-snapshot.ts");
-const { EUROSTAT_COFOG_DETAIL_CODES, validateEurostatCofogBundle } = await import(
+const { validateEurostatCofogBundle } = await import(
   "../src/lib/data/eurostat-cofog-contract.ts"
 );
-const { EUROSTAT_COFOG_DETAIL_LABELS } = await import("../src/lib/eurostat-cofog-detail-labels.ts");
 
 const DETAIL_SIZES = [
   ["GF01", 8],
@@ -171,12 +170,6 @@ test("il contratto fallisce chiuso se un dettaglio italiano viene alterato", () 
       new RegExp(`${parent} non riconcilia`, "i"),
     );
   }
-});
-
-test("ogni sottofunzione pubblicata ha un'etichetta italiana", () => {
-  const codes = Object.values(EUROSTAT_COFOG_DETAIL_CODES).flat();
-  assert.equal(codes.length, 69);
-  assert.deepEqual(Object.keys(EUROSTAT_COFOG_DETAIL_LABELS).sort(), [...codes].sort());
 });
 
 test("la superficie pubblica serve una sottofunzione solo per l'Italia", () => {

@@ -280,12 +280,8 @@ export default function LuminarieNatalePage() {
 
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/spese">Spese</Link> <span aria-hidden="true">/</span> <span>Luminarie di Natale 2025</span>
-      </nav>
 
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>Spesa dei Comuni · Natale 2025</p>
         <h1>{title}</h1>
         <p className={styles.dek}>
           Abbiamo letto tutti gli affidamenti pubblicati in ANAC nel 2025 e tenuto solo quelli dei Comuni per luminarie e addobbi del
@@ -308,7 +304,6 @@ export default function LuminarieNatalePage() {
       </header>
 
       <section className={styles.section} id="classifica" aria-labelledby="classifica-title">
-        <p className={styles.eyebrow}>01 · Classifica</p>
         <h2 id="classifica-title">Comuni con almeno {integer.format(data.minPopulation)} abitanti</h2>
         <div className={styles.prose}>
           <p>
@@ -327,7 +322,6 @@ export default function LuminarieNatalePage() {
       </section>
 
       <section className={styles.section} id="piccoli" aria-labelledby="piccoli-title">
-        <p className={styles.eyebrow}>02 · Piccoli Comuni</p>
         <h2 id="piccoli-title">Sotto i {integer.format(data.minPopulation)} abitanti</h2>
         <div className={styles.prose}>
           <p>
@@ -347,7 +341,6 @@ export default function LuminarieNatalePage() {
       </section>
 
       <section className={styles.section} id="totale" aria-labelledby="totale-title">
-        <p className={styles.eyebrow}>03 · In euro</p>
         <h2 id="totale-title">Chi spende di più in assoluto</h2>
         <BarChart
           id="totale"
@@ -372,7 +365,6 @@ export default function LuminarieNatalePage() {
       </section>
 
       <section className={styles.section} id="quadro" aria-labelledby="quadro-title">
-        <p className={styles.eyebrow}>04 · Il quadro</p>
         <h2 id="quadro-title">Dove e quando si spende</h2>
         <div className={styles.prose}>
           <p>
@@ -414,7 +406,6 @@ export default function LuminarieNatalePage() {
       </section>
 
       <section className={styles.section} id="sospesi" aria-labelledby="sospesi-title">
-        <p className={styles.eyebrow}>05 · In verifica</p>
         <h2 id="sospesi-title">Comuni tolti dalla classifica finché non leggiamo l&apos;atto</h2>
         <div className={styles.prose}>
           <p>
@@ -434,7 +425,6 @@ export default function LuminarieNatalePage() {
       </section>
 
       <section className={styles.section} id="esclusi" aria-labelledby="esclusi-title">
-        <p className={styles.eyebrow}>06 · Cosa non abbiamo contato</p>
         <h2 id="esclusi-title">{integer.format(t.excludedContracts)} affidamenti esclusi, e perché</h2>
         <div className={styles.prose}>
           <p>
@@ -452,7 +442,6 @@ export default function LuminarieNatalePage() {
       </section>
 
       <section className={styles.section} id="metodo" aria-labelledby="metodo-title">
-        <p className={styles.eyebrow}>07 · Metodo e limiti</p>
         <h2 id="metodo-title">Come abbiamo costruito la classifica</h2>
         <div className={styles.prose}>
           <ul>
@@ -475,7 +464,6 @@ export default function LuminarieNatalePage() {
       </section>
 
       <section className={styles.section} id="fonti" aria-labelledby="fonti-title">
-        <p className={styles.eyebrow}>08 · Fonti</p>
         <h2 id="fonti-title">Fonti</h2>
         <ul className={styles.sources}>
           <li><a href="https://dati.anticorruzione.it/opendata/dataset/cig-2025" target="_blank" rel="noreferrer">ANAC, CIG 2025</a> · file mensili, licenza CC BY-SA 4.0</li>

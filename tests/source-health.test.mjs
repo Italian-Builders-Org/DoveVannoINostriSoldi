@@ -160,8 +160,8 @@ test("source health registry covers every operational source, including ANAC, IN
   assert.match(camera?.detail ?? "", /Snapshot verificato il/);
   assert.equal(senate?.recordCount, 6);
   assert.match(senate?.detail ?? "", /rendiconti con categorie/);
-  assert.equal(pcm?.recordCount, 572);
-  assert.match(pcm?.detail ?? "", /workbook XLSX verificato/);
+  assert.equal(pcm?.recordCount, 5612);
+  assert.match(pcm?.detail ?? "", /Rendiconti 2014-2025/);
   const mefIrpef = overview.find((entry) => entry.sourceId === "mef-irpef");
   assert.equal(mefIrpef?.reachability, "not-probed");
   assert.equal(mefIrpef?.recordCount, 7_896);

@@ -1389,7 +1389,7 @@
       },
       "reconciliationTests": [],
       "nodeTests": [
-        "tests/defence-public-spending.test.mjs",
+        "tests/funzione-spesa.test.mjs",
         "tests/defence-budget-macroaggregates.test.mjs"
       ],
       "generator": {
@@ -1864,31 +1864,81 @@
       "trustModel": "Offline PR validation checks committed data. The scheduled workflow also performs a live official-register check with retry/warning behavior (PR4 scope to revisit)."
     },
     {
-      "id": "pcm-financial-2024",
-      "owner": "PCM financial account 2024",
+      "id": "palazzo-chigi",
+      "owner": "Palazzo Chigi 2014-2028: conto finanziario, previsione, personale, affitti e incarichi",
       "files": [
-        "src/data/generated/pcm-financial-2024.data.json",
-        "src/data/generated/pcm-financial-2024.meta.json"
+        "src/data/generated/palazzo-chigi.json",
+        "src/data/generated/palazzo-chigi-capitoli.json"
       ],
-      "verificationMode": "online-refresh",
+      "verificationMode": "curated-committed",
       "offlineCheck": {
-        "command": "python scripts/etl/pcm_financial_account.py --check",
-        "coveredBy": "standalone"
+        "command": null,
+        "coveredBy": "node-tests"
       },
       "reconciliationTests": [
-        "tests/etl/test_pcm_financial_account.py"
+        "tests/etl/test_palazzo_chigi.py"
       ],
       "nodeTests": [
-        "tests/pcm-financial.test.mjs",
-        "tests/pcm-financial-route.test.mjs",
-        "tests/pcm-financial-ui.test.mjs"
+        "tests/palazzo-chigi.test.mjs"
       ],
       "generator": {
-        "command": "python scripts/etl/pcm_financial_account.py --input ...",
+        "command": "python3 scripts/etl/palazzo_chigi.py --fonti DIR --out src/data/generated",
         "requiresNetworkInput": true
       },
       "refreshWorkflow": null,
-      "trustModel": "The --check flag validates the committed data and metadata offline."
+      "sourceSpec": "scripts/etl/specs/palazzo-chigi.source.json",
+      "trustModel": "File ufficiali della Presidenza del Consiglio bloccati per byte e SHA-256 nella spec. Ogni riga di spesa quadra tra impegnato, pagato e da pagare; il lettore rifiuta il file se strutture, missioni e voci non danno i totali. Nessun nome di dipendenti o incaricati pubblicato."
+    },
+    {
+      "id": "sanita",
+      "owner": "Sanità 2016-2025: spesa, conti delle Regioni, spesa dei cittadini, attese, personale e confronto europeo",
+      "files": [
+        "src/data/generated/sanita.json",
+        "src/data/generated/trento-bolzano.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": null,
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_sanita.py"
+      ],
+      "nodeTests": [
+        "tests/sanita.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/sanita.py --fonti DIR --out src/data/generated",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/sanita.source.json",
+      "trustModel": "Tavole della Ragioneria generale dello Stato, file Eurostat e OCSE bloccati per byte e SHA-256 nella spec. Regioni, componenti e voci dei cittadini devono sommare ai totali nazionali pubblicati, altrimenti lo script e il lettore si fermano. Le forme di Trento e Bolzano derivano dai confini ISTAT già usati dal sito."
+    },
+    {
+      "id": "sanita-servizi",
+      "owner": "Sanità 2020-2025: esiti delle cure per ospedale e Regione, persone seguite dai servizi per le dipendenze",
+      "files": [
+        "src/data/generated/sanita-servizi.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": null,
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_sanita_servizi.py"
+      ],
+      "nodeTests": [
+        "tests/sanita.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/sanita_servizi.py --fonti DIR --out src/data/generated",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/sanita-servizi.source.json",
+      "trustModel": "File del Programma nazionale esiti di AGENAS e del Ministero della Salute bloccati per byte e SHA-256 nella spec. Casi ed esiti degli ospedali devono sommare al totale nazionale pubblicato; i due file sulle dipendenze devono dare gli stessi totali per Regione. Sotto la soglia di casi della fonte il valore resta assente. Il Programma nazionale esiti non produce classifiche o giudizi."
     },
     {
       "id": "pnrr-childcare",
@@ -2597,7 +2647,7 @@
       ],
       "nodeTests": [
         "tests/eurostat-cofog.test.mjs",
-        "tests/general-public-services-spending.test.mjs"
+        "tests/funzione-spesa.test.mjs"
       ],
       "generator": {
         "command": "python3 scripts/etl/eurostat_cofog_snapshot.py --input-dir <cartella con le due risposte JSON-stat> --write",

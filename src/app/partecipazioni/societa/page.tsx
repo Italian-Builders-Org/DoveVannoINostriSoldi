@@ -43,9 +43,6 @@ export default async function CercaSocieta({ searchParams }: Props) {
 
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/partecipazioni">Partecipazioni</Link><span aria-hidden="true">/</span><span>Società</span>
-      </nav>
       <header className={styles.hero}>
         <h1>Cerca una società partecipata</h1>
         <p className={styles.dek}>

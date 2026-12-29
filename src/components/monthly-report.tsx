@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { MonthlyReportFigure } from "@/components/monthly-report-figure";
 import { formatReportPeriod, formatReportValueParts } from "@/lib/monthly-report-format";
 import {
@@ -34,9 +33,6 @@ export function MonthlyReportArticle({ report }: { report: PublishedMonthlyRepor
   const facts = new Map(report.facts.map((fact) => [fact.id, fact]));
   return (
     <main className={`shell ${styles.article}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/studi">Studi</Link><span aria-hidden="true">/</span><span>{issueMonthLabel(report.issueMonth)}</span>
-      </nav>
       <article>
         <header className={styles.articleHeader}>
           <p className={styles.eyebrow}>{MONTHLY_REPORT_SERIES.title} · {issueMonthLabel(report.issueMonth)}</p>

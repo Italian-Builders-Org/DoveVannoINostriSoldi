@@ -6,11 +6,6 @@
   scroll-margin-top: calc(var(--site-header-height, 128px) + var(--space-4));
 }
 
-.eyebrow {
-  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
-  margin: 0 0 var(--space-2);
-}
-
 .domainSection {
   display: grid;
   gap: var(--space-3);
@@ -707,4 +702,9 @@
 /* The look comes from the shared .page-index; this only places it. */
 .domainIndex {
   margin: 0;
+}
+
+.eyebrow {
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
+  margin: 0 0 var(--space-2);
 }

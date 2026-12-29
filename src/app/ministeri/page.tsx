@@ -1,4 +1,5 @@
 import { publicPageMetadata } from "@/lib/page-metadata";
+import { nomeAmministrazione } from "@/app/stato/parti";
 import { getStateAdministrationIdentity } from "@/lib/data/state-administration-identities";
 import { compactEuro, exactEuro, integer, longDate } from "@/lib/format";
 import { rgsMinistriesMetadata, rgsMinistriesSnapshot } from "@/lib/rgs-ministries-snapshot";
@@ -42,21 +43,21 @@ export default function MinistriesPage() {
             <dt>Totale impegnato</dt>
             <dd>{compactEuro(euro(totals.commitmentsCpCents))}</dd>
             <span className="stat-note">
-              {exactEuro(euro(totals.commitmentsCpCents))} esatti · Totale CP
+              {exactEuro(euro(totals.commitmentsCpCents))}
             </span>
           </div>
           <div>
             <dt>Già pagato</dt>
             <dd>{compactEuro(euro(totals.paymentsCompetenceCpCents))}</dd>
             <span className="stat-note">
-              {exactEuro(euro(totals.paymentsCompetenceCpCents))} esatti · Pagato CP
+              {exactEuro(euro(totals.paymentsCompetenceCpCents))}
             </span>
           </div>
           <div>
             <dt>Ancora da pagare</dt>
             <dd>{compactEuro(euro(totals.remainingCpCents))}</dd>
             <span className="stat-note">
-              {exactEuro(euro(totals.remainingCpCents))} esatti · Rimasto da pagare CP
+              {exactEuro(euro(totals.remainingCpCents))}
             </span>
           </div>
         </dl>
@@ -71,7 +72,6 @@ export default function MinistriesPage() {
               rendiconto e sullo stesso totale impegnato.
             </p>
           </div>
-          <span>15 Ministeri</span>
         </div>
         <MinistryCommitmentTreemap ministries={ministries} />
       </section>
@@ -84,7 +84,6 @@ export default function MinistriesPage() {
               Impegnato, pagato e ancora da pagare, in euro.
             </p>
           </div>
-          <span>{integer(coverage.rowsReconciled)} righe riconciliate</span>
         </div>
         <p className={styles.scrollHint}>Scorri la tabella verso destra per vedere tutti gli importi.</p>
 
@@ -119,7 +118,7 @@ export default function MinistriesPage() {
                 return (
                   <tr key={ministry.code}>
                     <th scope="row">
-                      {ministry.label}
+                      {nomeAmministrazione(ministry.label)}
                       <small>Codice RGS {ministry.code} · IPA {identity?.ipaCode ?? "non collegato"}</small>
                     </th>
                     <td>{exactEuro(euro(ministry.commitmentsCpCents))}</td>

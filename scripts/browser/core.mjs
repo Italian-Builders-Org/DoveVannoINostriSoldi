@@ -415,6 +415,12 @@ async function assertRegionalMapSelection(page, label) {
 }
 
 async function openHeaderSearch(page) {
+  // The server-rendered trigger can be visible before it handles clicks.
+  // Wait for the control itself, then require a single click to open it.
+  await page.waitForFunction(() => {
+    const field = document.querySelector("#global-site-search");
+    return field && Object.keys(field).some((key) => key.startsWith("__reactProps"));
+  });
   if (page.viewport().width < 1100) {
     await page.waitForSelector('.header-search-trigger', { visible: true });
     if (await page.$eval('.header-search-trigger', (button) => button.getAttribute('aria-expanded')) !== 'true') await page.click('.header-search-trigger');

@@ -64,8 +64,9 @@ for (const width of [390, 768, 1280]) {
       await page.focus('input[aria-label="Arrivo"]');
       await page.keyboard.type("cagliari");
       await page.waitForFunction(() => /Nessun treno diretto da Milano Centrale/u.test(document.querySelector("#treni-a-esiti").textContent), WAIT);
-      await page.focus('input[aria-label="Arrivo"]');
-      await page.keyboard.down("Control"); await page.keyboard.press("KeyA"); await page.keyboard.up("Control");
+      // Ctrl+A leaves the caret after "cagliari" on macOS. Select the old
+      // query natively, then exercise the same keyboard replacement everywhere.
+      await page.$eval('input[aria-label="Arrivo"]', (field) => field.select());
       await page.keyboard.type("roma termini");
       await page.waitForFunction(() => /Roma Termini/u.test(document.querySelector('#treni-a-esiti [aria-selected="true"]')?.textContent ?? ""), WAIT);
       await page.keyboard.press("Enter");

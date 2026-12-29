@@ -55,6 +55,7 @@ export async function startFakeServices({ repository, siteUrl, webhookSecret }) 
       return [201, comment];
     }
     const one = /^\/issues\/(\d+)$/u.exec(local);
+    if (one && method === "GET") return state.issues.has(Number(one[1])) ? [200, publicIssue(state.issues.get(Number(one[1])))] : [404, {}];
     if (one && method === "PATCH") {
       const issue = Object.assign(state.issues.get(Number(one[1])), body);
       void deliver("issues", { action: "edited", issue: publicIssue(issue) });

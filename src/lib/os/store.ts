@@ -171,9 +171,9 @@ export const store = {
     call<{ esito: "richiesta" | "approvata"; avvisa: boolean }>("richiedi_issue", text(session), int(id), text(what)),
   decideIssue: (session: Session, id: number, approve: boolean, why: string) =>
     call<unknown>("decidi_issue", text(session), int(id), bool(approve), text(why)),
-  issueArrived: (issue: Readonly<{ numero: number; titolo: string; testo: string; argomento: Topic; autore: string; autoreId: number; aperta: boolean; creata: string; nostra: number | null }>) =>
-    call<number>("gh_issue", int(issue.numero), text(issue.titolo), text(issue.testo), text(issue.argomento), text(issue.autore),
-      big(issue.autoreId), bool(issue.aperta), time(issue.creata), int(issue.nostra)),
+  issueArrived: (issue: Readonly<{ numero: number; titolo: string; testo: string; argomento: Topic; autore: string; autoreId: number; aperta: boolean; creata: string; nostra: number | null; scelta: boolean }>) =>
+    call<number | null>("gh_issue", int(issue.numero), text(issue.titolo), text(issue.testo), text(issue.argomento), text(issue.autore),
+      big(issue.autoreId), bool(issue.aperta), time(issue.creata), int(issue.nostra), bool(issue.scelta)),
   commentArrived: (entry: Readonly<{ numero: number; id: number; testo: string; autore: string; autoreId: number; creato: string; nostro: number | null }>) =>
     call<boolean>("gh_commento", int(entry.numero), big(entry.id), text(entry.testo), text(entry.autore), big(entry.autoreId), time(entry.creato), int(entry.nostro)),
   deletedOnGitHub: (kind: Target, id: number) => call<unknown>("gh_cancellato", text(kind), big(id)),

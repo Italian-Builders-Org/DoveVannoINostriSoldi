@@ -4,6 +4,7 @@ import { normalizeUserText } from "@/lib/report/contract";
 import { isAvatar } from "@/lib/os/avatar";
 import { TOPIC_COLORS, TOPIC_ICONS } from "@/lib/os/icons";
 import { REPORT_REASONS } from "@/lib/os/model";
+import { REPO_URL } from "@/lib/site";
 
 const text = (min: number, max: number, message: string) =>
   z.string({ error: message }).max(max * 4, message).transform(normalizeUserText)
@@ -120,6 +121,15 @@ export const phoneSchema = z.object({
   auth: z.string({ error: PHONE }).regex(/^[\w-]{22}$/u, PHONE),
 });
 export const reason = text(5, 500, "Scrivi il motivo della decisione.");
+const ISSUE = "Scrivi il numero della issue, per esempio 104.";
+/** The number, or the address copied from the browser. */
+export const issueNumber = z.string({ error: ISSUE }).trim().transform((value, context) => {
+  const address = `${REPO_URL}/issues/`.toLowerCase();
+  const number = (value.toLowerCase().startsWith(address) ? value.slice(address.length).replace(/[/?#].*$/u, "") : value).replace(/^#/u, "");
+  if (/^[1-9]\d{0,8}$/u.test(number)) return Number(number);
+  context.addIssue({ code: "custom", message: ISSUE });
+  return z.NEVER;
+});
 /** Only for accepting a sign-up. */
 export const optionalReason = text(0, 500, "Scrivi al massimo 500 caratteri.").transform((value) => value || null);
 

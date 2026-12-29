@@ -6,7 +6,7 @@ import { accessPath } from "@/lib/os/access";
 import { AVATAR_PARTS, avatarLayers } from "@/lib/os/avatar";
 import { discussionPath, plural } from "@/lib/os/model";
 import {
-  cancellaAccount, caricaIssue, conferma, entra, iscriviti, mandaFeedback, proponi, riprovaGitHub, salvaProfilo, simili, type FormState, type Similarity,
+  aggiungiIssue, cancellaAccount, conferma, entra, iscriviti, mandaFeedback, proponi, riprovaGitHub, salvaProfilo, simili, type FormState, type Similarity,
 } from "./azioni";
 import { Area, ErrorText, Field, Icon, PictureField, TopicChoice, useOsForm } from "./interazioni";
 import s from "./forum.module.css";
@@ -289,15 +289,21 @@ export function DecisionForm({ action, hidden, yes, no, hint }: {
 }
 
 export function GitHubTools({ waiting }: { waiting: boolean }) {
-  const load = useOsForm(caricaIssue);
+  const add = useOsForm(aggiungiIssue);
   const retry = useOsForm(riprovaGitHub);
   return (
-    <div className={s.stackTight}>
-      <div className={s.buttons}>
-        <form {...load.form}><button className={`${s.button} ${s.quiet}`} disabled={load.pending}>{load.pending ? "Lettura…" : "Carica le issue aperte"}</button></form>
-        {waiting && <form {...retry.form}><button className={`${s.button} ${s.quiet}`} disabled={retry.pending}>{retry.pending ? "Invio…" : "Invia di nuovo a GitHub"}</button></form>}
-      </div>
-      {[load.state, retry.state].map((state, index) => state.done ? <p key={index} role="status">{state.done}</p> : <ErrorText key={index} state={state} />)}
+    <div className={s.stack}>
+      {waiting && <form {...retry.form} className={s.stackTight}>
+        <div className={s.buttons}><button className={`${s.button} ${s.quiet}`} disabled={retry.pending}>{retry.pending ? "Invio…" : "Invia di nuovo a GitHub"}</button></div>
+        <ErrorText state={retry.state} />
+      </form>}
+      {retry.state.done && <p role="status">{retry.state.done}</p>}
+      <form {...add.form} className={s.stackTight}>
+        <Field name="numero" label="Aggiungi una issue al forum" hint="Scrivi il suo numero su GitHub, per esempio 104. Le issue nuove si aggiungono da sole." autoComplete="off" max={200} state={add.state} />
+        <ErrorText state={add.state} />
+        {add.state.done && <p role="status">{add.state.done}</p>}
+        <div className={s.buttons}><button className={`${s.button} ${s.quiet}`} disabled={add.pending}>{add.pending ? "Lettura…" : "Aggiungi"}</button></div>
+      </form>
     </div>
   );
 }

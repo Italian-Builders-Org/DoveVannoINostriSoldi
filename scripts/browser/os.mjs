@@ -167,11 +167,21 @@ try {
   const old = fake.addIssue({ title: "Mostrare i tempi di attesa degli ospedali", body: "Oggi i dati sono **sparsi**.\n\n- Regioni\n- ASL\n\n<img src=x onerror=alert(1)>\n\n[prova](javascript:alert(1))", user: { login: "carla-gh", id: 55, type: "User" }, labels: [{ name: "salute" }], created_at: new Date(Date.now() - 5 * 86_400_000).toISOString() });
   fake.addComment(old.number, { body: "Il Lazio li pubblica già.", user: { login: "marco-gh", id: 56, type: "User" } });
   fake.addComment(old.number, { body: "Deploy riuscito", user: { login: "vercel[bot]", id: 2, type: "Bot" } });
-  fake.addIssue({ title: "Una pull request", body: "", pull_request: {}, user: { login: "carla-gh", id: 55, type: "User" } });
+  const pull = fake.addIssue({ title: "Una pull request", body: "", pull_request: {}, user: { login: "carla-gh", id: 55, type: "User" } });
   await admin.go("/forum/amministrazione");
   await admin.open("GitHub");
-  await admin.click("Carica le issue aperte");
-  await admin.sees("Lette 1 issue aperte da GitHub.");
+  // Someone touches an issue older than the forum: it stays out until the administrator picks it.
+  assert.equal(await fake.deliver("issues", { action: "labeled", issue: fake.publicIssue(old) }), 200);
+  assert.equal(await fake.deliver("issue_comment", { action: "created", issue: fake.publicIssue(old), comment: [...state.comments.values()][0] }), 200);
+  assert.equal(Number((await db`select count(*) from dvns_os.discussioni`)[0].count), 0, "una issue vecchia non entra da sola");
+  for (const [typed, reply] of [["ciao", "Scrivi il numero della issue"], ["999", "non c'è una issue con il numero 999"], [String(pull.number), `non c'è una issue con il numero ${pull.number}`]]) {
+    await admin.fill("Aggiungi una issue al forum", typed);
+    await admin.click("Aggiungi");
+    await admin.sees(reply);
+  }
+  await admin.fill("Aggiungi una issue al forum", `#${old.number}`);
+  await admin.click("Aggiungi");
+  await admin.sees(`La issue ${old.number} è nel forum.`);
   await visitor.go("/forum");
   await visitor.sees("Mostrare i tempi di attesa degli ospedali");
   await visitor.noSees("Una pull request");
@@ -179,7 +189,23 @@ try {
   await visitor.sees("Il Lazio li pubblica già.");
   await visitor.noSees("Deploy riuscito");
   assert.equal(await visitor.page.$("main img[src=x], main a[href^=javascript]"), null, "il testo di GitHub non porta codice nella pagina");
-  step("le issue aperte entrano con i commenti, senza pull request, messaggi automatici o codice");
+  // From now on it follows GitHub like the others.
+  const later = fake.addComment(old.number, { body: "Anche il Veneto.", user: { login: "marco-gh", id: 56, type: "User" } });
+  await fake.deliver("issue_comment", { action: "created", issue: fake.publicIssue(old), comment: later });
+  const recent = fake.addIssue({ title: "Una issue appena aperta", body: "Creata dopo il forum.", user: { login: "carla-gh", id: 55, type: "User" } });
+  await fake.deliver("issues", { action: "opened", issue: fake.publicIssue(recent) });
+  await visitor.page.reload({ waitUntil: "networkidle0" });
+  await visitor.sees("Anche il Veneto.");
+  await visitor.go("/forum");
+  await visitor.sees("Una issue appena aperta");
+  // Removed here: it does not come back.
+  await db`update dvns_os.discussioni set stato = 'rimossa', motivo = 'Prova della rimozione', deciso_il = now() where gh_numero = ${recent.number}`;
+  await admin.fill("Aggiungi una issue al forum", String(recent.number));
+  await admin.click("Aggiungi");
+  await admin.sees("è stata tolta dal forum");
+  await db`delete from dvns_os.discussioni where gh_numero = ${recent.number}`;
+  fake.state.issues.delete(recent.number);
+  step("le issue vecchie entrano solo se le sceglie chi amministra, quelle nuove da sole, con i commenti e senza pull request, messaggi automatici o codice");
 
   // A new member ------------------------------------------------------------------------------
   const member = await Person.open("Bruna", MOBILE);
@@ -639,16 +665,20 @@ try {
   step("la issue chiusa su GitHub risulta chiusa anche qui");
 
   // Enough discussions to fill the columns ----------------------------------------------------------------
+  const more = [];
   for (const [index, [title, label, body]] of [
     ["Dove si vede quanto spende il mio Comune?", "comuni", "Vorrei una pagina sola, con il confronto tra un anno e l'altro. Oggi bisogna aprire documenti lunghi e scritti in modo diverso da un Comune all'altro."],
     ["Quanto tempo passa tra un appalto e la fine dei lavori?", "appalti", "Per molte opere si trova la gara ma non la data di consegna."],
     ["Treni regionali: dove sono i dati sui ritardi?", "trasporti", "Li pubblica ogni gestore, con regole sue."],
     ["Bonus: capire quali valgono ancora", "tasse", "Un elenco con scadenza e fonte ufficiale aiuterebbe tutti."],
-  ].entries()) fake.addIssue({ title, body, labels: [{ name: label }], user: { login: ["carla-gh", "marco-gh"][index % 2], id: 55 + index % 2, type: "User" }, created_at: new Date(Date.now() - (index + 1) * 7 * 3_600_000).toISOString() });
+  ].entries()) more.push(fake.addIssue({ title, body, labels: [{ name: label }], user: { login: ["carla-gh", "marco-gh"][index % 2], id: 55 + index % 2, type: "User" }, created_at: new Date(Date.now() - (index + 1) * 7 * 3_600_000).toISOString() }));
   await admin.go("/forum/amministrazione");
   await admin.open("GitHub");
-  await admin.click("Carica le issue aperte");
-  await admin.sees("issue aperte da GitHub.");
+  for (const { number } of more) {
+    await admin.fill("Aggiungi una issue al forum", String(number));
+    await admin.click("Aggiungi");
+    await admin.sees(`La issue ${number} è nel forum.`);
+  }
   await admin.go("/forum");
   await admin.page.$$eval("main button[aria-label='Vota a favore'][aria-pressed=false]", (buttons) => buttons.slice(0, 3).forEach((button) => button.click()));
   await until("i voti arrivano", async () => Number((await db`select count(*) from dvns_os.discussioni where voti > 0`)[0].count) >= 3);

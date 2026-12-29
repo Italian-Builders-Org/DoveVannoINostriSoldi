@@ -9,7 +9,7 @@ const { commentBody, issueBody, marker, plainText, readMarker, topicOf, validSig
 const { commentTree, dayName } = await import("../src/lib/os/model.ts");
 const { insidePath, mentionPattern, rankSimilar, searchWords, SITE_PAGES, topicOfPage } = await import("../src/lib/os/links.ts");
 const { flattenNavLinks, PRIMARY_NAV, NAV_SERVICE_PATHS } = await import("../src/lib/site-navigation.ts");
-const { check, commentSchema, feedbackSchema, phoneSchema, profileSchema, signUpSchema, topicSchema, voteSchema } = await import("../src/lib/os/validation.ts");
+const { check, commentSchema, feedbackSchema, issueNumber, phoneSchema, profileSchema, signUpSchema, topicSchema, voteSchema } = await import("../src/lib/os/validation.ts");
 const { pushKeys, pushMessage } = await import("../src/lib/os/push-text.ts");
 const { osDatabaseUrl } = await import("../src/lib/os/store.ts");
 const { osOrigin, outsideOrigin } = await import("../src/lib/os/outside.ts");
@@ -113,6 +113,13 @@ test("a public link is a web page of someone, with or without https in front", (
   assert.match(profile("javascript:alert(1)").message, /^Incolla il link/u);
   assert.match(check(feedbackSchema, { testo: "Un messaggio di prova.", email: "ada@example" }).message, /^Controlla l'email/u);
   assert.equal(check(feedbackSchema, { testo: "Un messaggio di prova.", email: "" }).value.email, null);
+});
+
+test("an issue is picked by number or by its address in this repository, never by one of another", () => {
+  const issues = "https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/";
+  for (const typed of ["104", " #104 ", `${issues}104`, `${issues.toLowerCase()}104#issuecomment-9`, `${issues}104/`]) assert.equal(check(issueNumber, typed).value, 104, typed);
+  for (const typed of [undefined, "", "0", "-1", "1.5", "10 4", "104abc", "9999999999", "https://github.com/altri/progetto/issues/104", `${issues}new`, "https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/pull/104"])
+    assert.equal(check(issueNumber, typed).ok, false, typed);
 });
 
 test("a topic gets a readable address, and only icons and colours of the forum", () => {

@@ -156,13 +156,14 @@ export type IssueComment = z.infer<typeof commentSchema>;
 
 const cut = (value: string, max: number) => value.length > max ? `${value.slice(0, max - 1)}…` : value;
 
-export async function receiveIssue(issue: Issue, secret: string): Promise<void> {
-  if (issue.pull_request) return;
+/** Returns null when the issue stays out: it is older than the forum and nobody picked it, or it was removed here. */
+export async function receiveIssue(issue: Issue, secret: string, picked = false): Promise<number | null> {
+  if (issue.pull_request) return null;
   const body = issue.body ?? "";
-  await store.issueArrived({
+  return store.issueArrived({
     numero: issue.number, titolo: cut(issue.title.trim() || `Issue ${issue.number}`, 300), testo: cut(body, 69_000),
     argomento: topicOf(issue.title, issue.labels, await topicList()), autore: issue.user.login, autoreId: issue.user.id,
-    aperta: issue.state !== "closed", creata: issue.created_at, nostra: readMarker(secret, "d", body),
+    aperta: issue.state !== "closed", creata: issue.created_at, nostra: readMarker(secret, "d", body), scelta: picked,
   });
 }
 
@@ -177,25 +178,20 @@ export async function receiveComment(issue: number, comment: IssueComment, secre
   });
 }
 
-/** First load, or repair after missed messages: open issues with their comments. Can be repeated. */
-export async function importOpenIssues(): Promise<number> {
+/** The administrator picks one issue, also an old one. Doing it again reads what may have been missed. */
+export async function addIssue(number: number): Promise<"aggiunta" | "non_trovata" | "tolta"> {
   const secret = osSecret();
   if (!secret || !gitHubReady()) throw new GitHubError("App GitHub non configurata", null);
   const token = await botToken();
-  let count = 0;
-  for (let page = 1; page <= 10; page += 1) {
-    const issues = expect(z.array(issueSchema),
-      await request(token, "GET", `/repos/${REPO}/issues?state=open&sort=created&direction=asc&per_page=100&page=${page}`), "Lettura issue");
-    for (const issue of issues.filter((entry) => !entry.pull_request)) {
-      await receiveIssue(issue, secret);
-      for (let from = 1; from <= 5 && (issue.comments ?? 0) > (from - 1) * 100; from += 1) {
-        const comments = expect(z.array(commentSchema),
-          await request(token, "GET", `/repos/${REPO}/issues/${issue.number}/comments?per_page=100&page=${from}`), "Lettura commenti");
-        for (const comment of comments) await receiveComment(issue.number, comment, secret);
-      }
-      count += 1;
-    }
-    if (issues.length < 100) break;
+  const reply = await request(token, "GET", `/repos/${REPO}/issues/${number}`);
+  if (reply.status === 404 || reply.status === 410) return "non_trovata";
+  const issue = expect(issueSchema, reply, "Lettura issue");
+  if (issue.pull_request) return "non_trovata";
+  if (await receiveIssue(issue, secret, true) === null) return "tolta";
+  for (let page = 1; page <= 5 && (issue.comments ?? 0) > (page - 1) * 100; page += 1) {
+    const comments = expect(z.array(commentSchema),
+      await request(token, "GET", `/repos/${REPO}/issues/${number}/comments?per_page=100&page=${page}`), "Lettura commenti");
+    for (const comment of comments) await receiveComment(number, comment, secret);
   }
-  return count;
+  return "aggiunta";
 }

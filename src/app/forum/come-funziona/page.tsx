@@ -23,7 +23,7 @@ export default async function HowItWorksPage() {
         <li><strong>Proponi una discussione.</strong> Quando viene approvata, la vedono tutti.</li>
         <li><strong>Chiedi una issue.</strong> È una cosa da fare per migliorare il progetto. Un amministratore la approva e chi sviluppa il sito la vede su GitHub.</li>
       </ol>
-      <p>Le issue aperte su GitHub compaiono automaticamente nel forum, con i commenti.</p>
+      <p>Le nuove issue su GitHub compaiono automaticamente nel forum, con i commenti.</p>
       <h2>Domande</h2>
       <div>{QUESTIONS.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
         <details><summary>Posso usare Claude o ChatGPT?</summary><p>Sì. Possono leggere le discussioni e prepararti le bozze. <a href="/forum/agente">Leggi come collegarli</a>.</p></details>

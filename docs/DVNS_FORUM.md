@@ -5,8 +5,9 @@ Pagine in `src/app/forum/`, logica in `src/lib/os/`, database in
 `supabase/migrations/20261227131718_dvns_os.sql`,
 `supabase/migrations/20261227132021_dvns_os_agenti.sql`,
 `supabase/migrations/20261227132049_dvns_os_argomenti.sql`,
-`supabase/migrations/20261227153119_dvns_os_telefoni.sql` e
-`supabase/migrations/20261229113131_dvns_os_link.sql`. Finché manca
+`supabase/migrations/20261227153119_dvns_os_telefoni.sql`,
+`supabase/migrations/20261229113131_dvns_os_link.sql` e
+`supabase/migrations/20261229122514_dvns_os_issue_scelte.sql`. Finché manca
 `DVNS_OS_DATABASE_URL` tutte le pagine rispondono 404.
 
 Fino al 27 dicembre 2026 si chiamava DVNS OS. Il vecchio nome resta dove chi usa il forum
@@ -75,7 +76,9 @@ dal menu, dal piede e dalla schermata di accesso (`ProjectLinks`).
 - Una issue si apre solo su richiesta: un iscritto la chiede dalla discussione e
   dice cosa c'è da fare, chi amministra decide con un motivo. Dopo un no si può
   richiedere passata una settimana. Se la chiede chi amministra, si apre subito.
-- Una issue aperta su GitHub diventa subito una discussione. I commenti passano
+- Il forum parte vuoto. Le issue create prima della prima iscrizione restano fuori, anche se
+  qualcuno le commenta: chi amministra aggiunge quelle che vuole con il loro numero.
+- Una nuova issue su GitHub diventa subito una discussione. I commenti passano
   nei due sensi, i voti restano qui. I commenti scritti prima della issue restano
   solo qui: la issue rimanda alla discussione.
 - Su GitHub scrive sempre la GitHub App, con il nome di chi ha scritto e il link.
@@ -211,8 +214,8 @@ Serve il via libera di chi gestisce il progetto per ogni passo.
 5. **Testi**: fatto. La sezione sul forum in `/privacy` compare insieme al link in home,
    quando il forum apre a tutti. Il testo di `src/app/forum/privacy/page.tsx` è cambiato
    il 27 dicembre (notifiche e assistente): va riletto da chi gestisce il progetto.
-6. Entrare con l'email di chi amministra e premere «Carica le issue aperte» in
-   Amministrazione, sotto «GitHub».
+6. Entrare con l'email di chi amministra, prima di aprire a tutti: da quel momento le nuove issue
+   entrano da sole. Quelle vecchie si aggiungono in Amministrazione, sotto «GitHub».
 7. Quando tutto risponde, `DVNS_OS_OPEN=1` in Production e un nuovo deployment: solo
    allora il sito mostra il link al forum.
 

@@ -8,7 +8,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { safePlace } from "@/lib/os/access";
 import { sendOut, tellWaiting } from "@/lib/os/dopo";
-import { GitHubError, importOpenIssues, pushToGitHub } from "@/lib/os/github";
+import { addIssue, GitHubError, pushToGitHub } from "@/lib/os/github";
 import { cleanJpeg } from "@/lib/os/jpeg";
 import { adminEmail, mailReady, sendCode, sendFeedback, sendMemberDecision, sendNoAccount } from "@/lib/os/mail";
 import { rankSimilar, searchWords } from "@/lib/os/links";
@@ -18,7 +18,7 @@ import { pushWelcome } from "@/lib/os/push";
 import { currentSession, endSession, fingerprint, newSessionToken, startSession } from "@/lib/os/session";
 import { OsRefusal, osEnabled, store, type NewPicture } from "@/lib/os/store";
 import {
-  check, codeSchema, commentSchema, discussionSchema, feedbackSchema, fields, issueRequestSchema, optionalReason, phoneAddress, phoneSchema, pictureNote, profileSchema, reason, reportSchema,
+  check, codeSchema, commentSchema, discussionSchema, feedbackSchema, fields, issueNumber, issueRequestSchema, optionalReason, phoneAddress, phoneSchema, pictureNote, profileSchema, reason, reportSchema,
   signInSchema, signUpSchema, targetSchema, topicSchema, voteSchema,
 } from "@/lib/os/validation";
 import { clientAddress, SlidingWindowLimiter } from "@/lib/report/rate-limit";
@@ -409,12 +409,16 @@ async function onlyAdmin(): Promise<void> {
   if (viewer?.stato !== "attivo" || viewer.ruolo !== "admin") throw new OsRefusal("non_admin");
 }
 
-export async function caricaIssue(): Promise<FormState> {
+export async function aggiungiIssue(_state: FormState, form: FormData): Promise<FormState> {
+  const number = check(issueNumber, form.get("numero"));
+  if (!number.ok) return { error: number.message, field: "numero" };
   try {
     await onlyAdmin();
-    const count = await importOpenIssues();
+    const outcome = await addIssue(number.value);
+    if (outcome === "non_trovata") return { error: `Su GitHub non c'è una issue con il numero ${number.value}.`, field: "numero" };
+    if (outcome === "tolta") return { error: `La issue ${number.value} è stata tolta dal forum e non si può aggiungere di nuovo.`, field: "numero" };
     updateTag(OS_TAG);
-    return { done: `Lette ${count} issue aperte da GitHub.` };
+    return { done: `La issue ${number.value} è nel forum.` };
   } catch (error) {
     return failed("lettura issue", error);
   }

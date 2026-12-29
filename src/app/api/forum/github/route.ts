@@ -51,7 +51,7 @@ export async function POST(request: Request) {
       }
     }
   } catch (error) {
-    // GitHub keeps the delivery, and an administrator can load the issues again.
+    // GitHub keeps the delivery, and an administrator can add the issue by hand.
     console.error(`[dvns-os] webhook ${kind}.${action}: ${error instanceof Error ? error.message : "errore"}`);
     return jsonResponse({ ok: false }, 503);
   }

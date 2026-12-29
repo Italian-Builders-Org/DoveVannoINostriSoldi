@@ -3,12 +3,20 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { Icon } from "@/components/icons";
+import { Icon, type IconName } from "@/components/icons";
 import {
   GLOBAL_SEARCH_MIN_QUERY_LENGTH,
   type GlobalSearchResponse,
   type SearchResult,
 } from "@/lib/global-search-contract";
+
+const RESULT_ICONS = {
+  pagina: "file",
+  sezione: "research",
+  dataset: "chart-column",
+  strumento: "simulators",
+  ente: "institutions",
+} satisfies Record<SearchResult["type"], IconName>;
 
 const DEBOUNCE_MS = 600;
 const SUGGESTION_LIMIT = 8;
@@ -48,6 +56,17 @@ export function HeaderSearch() {
   const showDropdown = open && trimmedQuery.length >= GLOBAL_SEARCH_MIN_QUERY_LENGTH;
 
   useLayoutEffect(() => { if (expanded) inputRef.current?.focus(); }, [expanded]);
+
+  function changeQuery(nextQuery: string) {
+    requestIdRef.current += 1;
+    abortRef.current?.abort();
+    setQuery(nextQuery);
+    setResponse(null);
+    setActiveIndex(-1);
+    setSearchError(false);
+    setLoading(nextQuery.trim().length >= GLOBAL_SEARCH_MIN_QUERY_LENGTH);
+    setOpen(true);
+  }
 
   function closeSearch(restoreFocus = false) {
     setOpen(false);
@@ -150,6 +169,12 @@ export function HeaderSearch() {
       return;
     }
 
+    if (!showDropdown && results.length > 0 && event.key === "ArrowDown") {
+      event.preventDefault();
+      setOpen(true);
+      setActiveIndex(0);
+      return;
+    }
     if (!showDropdown || results.length === 0) return;
 
     if (event.key === "ArrowDown") {
@@ -200,18 +225,9 @@ export function HeaderSearch() {
         autoComplete="off"
         value={query}
         maxLength={180}
-        onChange={(event) => {
-          const nextQuery = event.target.value;
-          requestIdRef.current += 1;
-          abortRef.current?.abort();
-          setQuery(nextQuery);
-          setResponse(null);
-          setActiveIndex(-1);
-          setSearchError(false);
-          setLoading(nextQuery.trim().length >= GLOBAL_SEARCH_MIN_QUERY_LENGTH);
-          setOpen(true);
-        }}
+        onChange={(event) => changeQuery(event.target.value)}
         onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
         onKeyDown={handleKeyDown}
         role="combobox"
         aria-expanded={showDropdown}
@@ -224,6 +240,13 @@ export function HeaderSearch() {
       <button type="submit" aria-label="Cerca nel sito">
         <Icon name="search" size={18} />
       </button>
+
+      {query && (
+        <button type="button" className="header-search-clear" aria-label="Cancella ricerca"
+          onClick={() => { changeQuery(""); inputRef.current?.focus(); }}>
+          <Icon name="close" size={16} />
+        </button>
+      )}
 
       {showDropdown ? (
         <div className="header-search-dropdown">
@@ -242,36 +265,44 @@ export function HeaderSearch() {
           ) : null}
 
           <div id={listboxId} role="listbox" aria-label="Risultati della ricerca" aria-busy={loading}>
-            {response?.groups.map((group) => (
-              <div key={group.type} role="group" aria-label={group.label}>
-                <div className="header-search-group-label" role="presentation">
-                  {group.label}
+            {response?.groups.map((group) => {
+              // Give a shared source its own heading instead of repeating it in every row.
+              const firstContext = group.results[0]?.context;
+              const sharedContext = group.results.length > 1 && group.results.every((item) => item.context === firstContext)
+                ? firstContext : null;
+              return (
+                <div key={group.type} role="group" aria-label={sharedContext ? `${group.label}, ${sharedContext}` : group.label}>
+                  <div className="header-search-group-label" aria-hidden="true">
+                    {group.label}
+                    {sharedContext && <span>{sharedContext}</span>}
+                  </div>
+                  {group.results.map((result) => {
+                    const resultIndex = results.indexOf(result);
+                    return (
+                      <Link
+                        key={result.id}
+                        prefetch={false}
+                        href={result.href}
+                        id={`${listboxId}-${resultIndex}`}
+                        role="option"
+                        tabIndex={-1}
+                        aria-selected={resultIndex === activeIndex}
+                        className="header-search-option"
+                        onMouseMove={() => setActiveIndex(resultIndex)}
+                        onClick={() => closeSearch()}
+                      >
+                        <Icon name={RESULT_ICONS[group.type]} size={20} />
+                        <span className="header-search-option-copy">
+                          <span className="header-search-option-name">{result.title}</span>
+                          {!sharedContext && <span className="header-search-option-context">{result.context}</span>}
+                        </span>
+                        <Icon name="chevron-right" size={18} />
+                      </Link>
+                    );
+                  })}
                 </div>
-                {group.results.map((result) => {
-                  const resultIndex = results.indexOf(result);
-                  return (
-                    <Link
-                      key={result.id}
-                      prefetch={false}
-                      href={result.href}
-                      id={`${listboxId}-${resultIndex}`}
-                      role="option"
-                      tabIndex={-1}
-                      aria-selected={resultIndex === activeIndex}
-                      className="header-search-option"
-                      data-active={resultIndex === activeIndex ? "true" : undefined}
-                      onMouseMove={() => setActiveIndex(resultIndex)}
-                      onClick={() => closeSearch()}
-                    >
-                      <span className="header-search-option-copy">
-                        <span className="header-search-option-name">{result.title}</span>
-                        <span className="header-search-option-context">{result.context}</span>
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {response?.hasMore ? (
@@ -281,7 +312,7 @@ export function HeaderSearch() {
               className="header-search-all"
               onClick={() => closeSearch()}
             >
-              Tutti i risultati
+              Tutti i risultati <Icon name="arrow-right" size={18} />
             </Link>
           ) : null}
         </div>

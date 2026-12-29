@@ -561,7 +561,7 @@ async function stubSuccessfulHeaderSearch(page) {
       const results = Array.from({ length: 8 }, (_, index) => ({
         id: `entity:c_h50${index + 1}`,
         href: `/enti/c_h50${index + 1}`,
-        title: index === 0 ? "Roma Capitale" : `Roma · Ufficio territoriale per i servizi ai cittadini del municipio ${index}`,
+        title: index === 0 ? "Roma Capitale" : `Roma · Ufficio territoriale per i servizi ai cittadini e alle imprese del municipio ${index}`,
         context: "Registro IPA",
         type: "ente",
         description: "Pubblica amministrazione territoriale",
@@ -575,10 +575,10 @@ async function stubSuccessfulHeaderSearch(page) {
           ok: true,
           query: "Roma",
           groups: [{ type: "ente", label: "Enti", results }],
-          total: results.length,
-          hasMore: false,
+          total: results.length + 1,
+          hasMore: true,
           staticTotal: 0,
-          entityTotal: results.length,
+          entityTotal: results.length + 1,
           entitiesAvailable: true,
         }),
       });
@@ -2530,10 +2530,18 @@ try {
             const active = options[key === "End" ? options.length - 1 : 0];
             const row = active.getBoundingClientRect();
             const menu = document.querySelector(".header-search-dropdown").getBoundingClientRect();
+            const all = document.querySelector(".header-search-all").getBoundingClientRect();
             return document.activeElement === field && field.getAttribute("aria-activedescendant") === active.id
-              && row.top >= menu.top - 1 && row.bottom <= menu.bottom + 1;
+              && row.top >= menu.top - 1 && row.bottom <= all.top + 1
+              && all.bottom <= Math.min(menu.bottom, innerHeight) + 1;
           }, { timeout: 3000 }, key);
         }
+        await page.click('button[aria-label="Cancella ricerca"]');
+        assert.ok(await input.evaluate((field) => document.activeElement === field && field.value === ""
+          && field.getAttribute("aria-expanded") === "false"), `${label}: cancellazione o focus errato`);
+        await input.type("Roma");
+        await page.waitForSelector('[role="listbox"] [role="option"]', { visible: true });
+        await page.keyboard.press("ArrowDown");
         await page.keyboard.press("Enter");
         await page.waitForFunction(() => /^\/enti\//.test(window.location.pathname));
         assert.match(new URL(page.url()).pathname, /^\/enti\//, `${label}: destinazione inattesa`);

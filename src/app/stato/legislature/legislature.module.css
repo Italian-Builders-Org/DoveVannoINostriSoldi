@@ -1,59 +1,16 @@
-.breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: var(--space-6);
-  color: var(--color-neutral-600);
-  font-size: var(--text-xs);
-}
-
-.breadcrumb a:hover {
-  color: var(--color-accent-700);
-}
-
-.cycles {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-
-.range {
-  display: block;
-  margin-top: 4px;
-  color: var(--color-neutral-600);
-  font-size: var(--text-xs);
-  font-weight: 400;
-}
-
-.tag {
-  display: inline-block;
-  margin-left: var(--space-2);
-  padding: 2px 8px;
-  border: 1px solid var(--color-accent-300);
-  background: var(--color-accent-100);
-  color: var(--color-accent-700);
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-caps);
-  white-space: nowrap;
-}
-
-.sourceMeta {
-  display: block;
-  margin-top: var(--space-1);
-  color: var(--color-neutral-600);
-  font-size: var(--text-2xs);
-}
-
-.summary {
-  margin: var(--space-4) 0 0;
-  color: var(--color-neutral-700);
-  font-size: var(--text-sm);
-}
-
-.note {
-  margin: var(--space-4) 0;
-  color: var(--color-neutral-600);
-  font-size: var(--text-sm);
+.anni { display: flex; gap: 8px; height: 330px; margin-top: 24px; }
+.anni > span { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; min-width: 0; text-align: center; }
+.anni [data-inizio] { margin-left: 8px; }
+.anni b { display: block; flex: none; background: var(--pieno); }
+.anni [data-voto] b { background: var(--tenue); }
+.anni > span:hover b { background: var(--color-text); }
+.anni small { font-size: var(--text-md); font-weight: 600; font-variant-numeric: tabular-nums; }
+.anni :is(em, i) { font-style: normal; font-size: var(--text-sm); line-height: 1.5; }
+.anni em { padding-top: 4px; border-top: 1px solid var(--color-neutral-500); }
+.anni i { color: var(--color-neutral-600); }
+h3.nome { margin-top: 12px; }
+@media (max-width: 620px) {
+  .anni { gap: 2px; height: 260px; }
+  .anni [data-inizio] { margin-left: 4px; }
+  .anni :is(small, em, i) { font-size: var(--text-xs); letter-spacing: -.05em; }
 }

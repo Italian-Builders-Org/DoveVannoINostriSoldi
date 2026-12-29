@@ -47,14 +47,8 @@ export default function GovernmentDebateQuestionsPage() {
   const events = getGovernmentDebateEvents();
   return (
     <main className={scorecard.page}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/governi">Pagella dei governi</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Domande dal dibattito</span>
-      </nav>
 
       <header className={styles.intro}>
-        <p className={scorecard.kicker}>Pagella dei governi</p>
         <h1>Domande frequenti dal dibattito</h1>
         <p>
           Sette domande che tornano nelle discussioni su debito, lavoro, prezzi e crescita. Le risposte

@@ -57,14 +57,14 @@ const fixtureUrl = `data:text/javascript,${encodeURIComponent(`
 `)}`;
 const linkUrl = `data:text/javascript,${encodeURIComponent(`import { createElement } from ${JSON.stringify(new URL("../node_modules/react/index.js", import.meta.url).href)}; export default function Link(props) { return createElement('a', props); }`)}`;
 const cssUrl = `data:text/javascript,${encodeURIComponent("export default new Proxy({}, {get: (_, key) => String(key)});")}`;
-const owned = { test: (url) => /\/src\/app\/(?:entrate\/|enti\/\[codice\]\/municipality-receipts\.tsx)/.test(decodeURIComponent(url)) };
+const owned = { test: (url) => /\/src\/(?:app\/(?:entrate\/|enti\/\[codice\]\/municipality-receipts\.tsx)|components\/(?:dossier\/|grafici-cifre))/.test(decodeURIComponent(url)) };
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === "@/lib/siope-receipts" && owned.test(context.parentURL ?? "")) return { url: fixtureUrl, shortCircuit: true };
     if (specifier === "next/link") return { url: linkUrl, shortCircuit: true };
     if (specifier.endsWith(".module.css")) return { url: cssUrl, shortCircuit: true };
     if (specifier.startsWith(".") && owned.test(context.parentURL ?? "") && !/\.[a-z]+$/.test(specifier)) {
-      const extension = specifier.endsWith("receipts-view") ? ".ts" : ".tsx";
+      const extension = /(?:receipts-view|voci|formato)$/.test(specifier) ? ".ts" : ".tsx";
       return nextResolve(new URL(`${specifier}${extension}`, context.parentURL).href, context);
     }
     return nextResolve(specifier, context);
@@ -110,15 +110,17 @@ test("receipts page renders server-filtered rows, a national context and canonic
   assert.match(html, /name="regione"/);
   assert.match(html, /name="q"/);
   assert.match(html, /dati parziali/);
-  assert.match(html, /non accertamenti né entrate di competenza/);
-  assert.match(html, /Contesto nazionale, anche con filtri attivi/);
-  assert.match(html, /Incassi dell’intera selezione/);
+  assert.match(html, /accertate e non ancora pagate restano fuori/);
+  assert.match(html, /non misura quanto i cittadini versano/);
+  // The strip stays national while the selection total follows the filters.
+  assert.match(html, /10\.000,00|1\.000\.000,00/);
+  assert.match(html, /Totale della selezione, 2026 parziale: <strong>9\.876,54 €/);
   assert.match(html, /href="\/enti\/c_test#dati-incassi"/);
   assert.doesNotMatch(html, /\/enti\/09876543210|\/enti\/null/);
-  assert.match(html, /Nessun movimento osservato/);
+  assert.match(html, /Nessun incasso registrato/);
   assert.match(html, /pagina=2/);
   assert.match(html, /rel="next"/);
-  assert.match(html, /Movimenti SIOPE/);
+  assert.match(html, /Incassi dei Comuni<\/a>/);
   assert.equal(state.filters.limit, 25);
   assert.equal(state.filters.query, "prova");
 });

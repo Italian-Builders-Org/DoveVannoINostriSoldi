@@ -93,10 +93,9 @@ try {
     // Soft-nav to home via site brand/logo if present; otherwise go directly then assert chrome.
     const brand = await page.$('a[aria-label*="DoveVannoINostriSoldi"], a[href="/"], .site-logo, a.brand');
     if (brand) {
-      await Promise.all([
-        page.waitForNavigation({ waitUntil: "domcontentloaded" }),
-        brand.click(),
-      ]);
+      // The router's own history update can end waitForNavigation early: wait for the destination.
+      await brand.click();
+      await page.waitForFunction(() => location.pathname === "/", { timeout: 45_000 });
     } else {
       await page.goto(homeUrl, { waitUntil: "domcontentloaded", timeout: 45_000 });
     }

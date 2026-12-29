@@ -1,11 +1,15 @@
 import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
-import { compactEuro, exactEuro, integer, longDate } from "@/lib/format";
+import dossier from "@/components/dossier/dossier.module.css";
+import { euro, importo, numero, pct } from "@/components/dossier/formato";
+import { Fonti, Indice, Sezione } from "@/components/dossier/parti";
+import { BarreCifre, ColonneCifre, SceltaAnno } from "@/components/grafici-cifre";
+import { longDate } from "@/lib/format";
 import {
   consulentiRegionaliSnapshot as snapshot,
   getConsulentiRegionaliYear,
 } from "@/lib/consulenti-regionali-snapshot";
-import styles from "./territori.module.css";
+import { nomeRegione, regioniUnite } from "./regioni";
 
 type SearchValue = string | string[] | undefined;
 type PageProps = {
@@ -16,16 +20,12 @@ export const metadata = publicPageMetadata({
   path: "/incarichi/territori",
   title: "Consulenze e incarichi esterni per territorio",
   description:
-    "Incarichi affidati a soggetti esterni (non dipendenti), comunicati a Consulenti Pubblici · Perla PA e ripartiti per territorio delle PA conferenti. Serie distinta dagli incarichi ai dipendenti e dalle consulenze RGS.",
+    "Incarichi affidati dalle pubbliche amministrazioni a persone e società esterne, Regione per Regione: quanti sono, quanto risulta pagato e come cambiano dal 2023.",
 });
 
 function one(value: SearchValue): string | undefined {
   if (Array.isArray(value)) return value[0];
   return value;
-}
-
-function euros(paidCents: number): number {
-  return paidCents / 100;
 }
 
 function parseYear(raw: string | undefined): { year?: number; error: string | null } {
@@ -37,7 +37,7 @@ function parseYear(raw: string | undefined): { year?: number; error: string | nu
   if (!snapshot.years.some((item) => item.year === year)) {
     return {
       year: undefined,
-      error: `Anno ${year} assente. Disponibili: ${snapshot.years.map((item) => item.year).join(", ")}.`,
+      error: `Il ${year} non è disponibile. Anni disponibili: ${snapshot.years.map((item) => item.year).join(", ")}.`,
     };
   }
   return { year, error: null };
@@ -47,273 +47,99 @@ export default async function IncarichiTerritoriPage({ searchParams }: PageProps
   const params = await searchParams;
   const { year: requestedYear, error } = parseYear(one(params.anno));
   const selected = getConsulentiRegionaliYear(requestedYear);
-  const yearRange = `${snapshot.periodo.from}-${snapshot.periodo.to}`;
-  const isPartial = selected.year === snapshot.latestYear;
-  const maxPaid = Math.max(...selected.territories.map((item) => item.paidCents), 1);
+  const recente = snapshot.latestYear;
+  const parziale = selected.year === recente;
+  const regioni = regioniUnite(selected.territories);
+  const doppie = regioni.filter((r) => r.etichette > 1);
+  const prime = regioni[0].paidCents + regioni[1].paidCents;
+  const punti = (valore: (y: (typeof snapshot.years)[number]) => number, scala: number) => snapshot.years.map((y) => ({ id: y.year, sotto: String(y.year), valore: valore(y), cifra: numero(valore(y) / scala), parziale: y.year === recente, scelta: y.year === selected.year }));
 
   return (
-    <main className={`shell page ${styles.page}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/incarichi">Incarichi pubblici</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Per territorio</span>
-      </nav>
-
+    <main className={`shell page ${dossier.pagina}`}>
       <header className="page-intro">
-        <p className={styles.eyebrow}>Consulenti Pubblici · Perla PA · {yearRange}</p>
-        <h1>Incarichi esterni per territorio</h1>
+        <h1>Quanto si spende per gli incarichi esterni, Regione per Regione</h1>
+        <p>Consulenze e collaborazioni che le amministrazioni pubbliche affidano a persone e società esterne, divise per territorio.</p>
       </header>
-
       {error ? (
         <div className="notice warning-notice" role="alert">
-          <strong>Filtro anno non valido</strong>
-          <p>{error}</p>
+          <strong>Anno non valido</strong>
+          <p>{error} Qui sotto trovi il {selected.year}.</p>
         </div>
       ) : null}
-
-      <section className={styles.summary} aria-labelledby="territori-summary-title">
-        <h2 id="territori-summary-title" className={styles.visuallyHidden}>
-          Riepilogo {selected.year}
-        </h2>
-        <dl className={styles.metricList} data-testid="territori-summary">
-          <div>
-            <dt>Quanto risulta pagato · {selected.year}{isPartial ? " (parziale)" : ""}</dt>
-            <dd data-testid="territori-total">
-              <strong>{compactEuro(euros(selected.paidCents))}</strong>
-              <small>{exactEuro(euros(selected.paidCents))}</small>
-            </dd>
-          </div>
-          <div>
-            <dt>Incarichi esterni</dt>
-            <dd>{integer(selected.assignments)}</dd>
-          </div>
-          <div>
-            <dt>Territori pubblicati</dt>
-            <dd>{integer(selected.territoryCount)}</dd>
-          </div>
-        </dl>
-      </section>
-
-      <form action="/incarichi/territori" method="get" className={styles.filterForm}>
-        <label>
-          Anno di conferimento
-          <select name="anno" defaultValue={String(selected.year)} aria-label="Anno di conferimento">
-            {snapshot.years.map((item) => (
-              <option key={item.year} value={item.year}>
-                {item.year}
-                {item.year === snapshot.latestYear ? " (parziale)" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="submit" className="btn">
-          Aggiorna
-        </button>
-      </form>
-
-      <p className={styles.note} data-testid="territori-scope-notice">
-        <strong>Non sono i bilanci delle sole Regioni.</strong> Il totale nazionale riguarda gli
-        incarichi esterni delle PA raggruppate per territorio. Non sommare questi importi alle{" "}
-        <Link href="/spese/consulenze">consulenze ministeriali RGS</Link>.
-      </p>
-
-      {isPartial ? (
-        <p className={styles.note} data-testid="territori-partial-year">
-          {snapshot.methodology.currentYearWarning}
-        </p>
+      <SceltaAnno anni={snapshot.years.map((y) => y.year).reverse()} scelto={selected.year} parziale={recente} href={(anno) => `/incarichi/territori?anno=${anno}`} />
+      <dl className="stat-strip" data-testid="territori-summary">
+        <div><dt>Pagato, {selected.year}{parziale ? " parziale" : ""}</dt><dd data-testid="territori-total">{importo(selected.paidCents)}</dd><span className="stat-note">{euro(selected.paidCents)}</span></div>
+        <div><dt>Incarichi</dt><dd>{numero(selected.assignments)}</dd><span className="stat-note">dati nel {selected.year}</span></div>
+        <div><dt>Prime due Regioni</dt><dd>{pct(prime, selected.paidCents)}</dd><span className="stat-note">{nomeRegione(regioni[0].territoryLabel)} e {nomeRegione(regioni[1].territoryLabel)}, sul totale pagato</span></div>
+      </dl>
+      {parziale ? (
+        <p className={dossier.nota} data-testid="territori-partial-year">Il {recente} arriva fino al {longDate(snapshot.provenance.observedAt)}: i numeri possono ancora crescere e non si confrontano con gli anni interi.</p>
       ) : null}
+      <Indice voci={[["regioni", "Regioni"], ["anni", "Anni"], ["metodo", "Fonti"]]} />
 
-      <section className="panel" aria-labelledby="territori-table-title">
-        <div className={styles.sectionHead}>
-          <h2 id="territori-table-title" className="panel-title">
-            Ripartizione per territorio · {selected.year}
-          </h2>
-          <span>{integer(selected.territoryCount)} etichette</span>
-        </div>
-        <div
-          className={`table-scroll ${styles.tableScroll}`}
-          role="region"
-          aria-label={`Incarichi esterni per territorio ${selected.year}`}
-          tabIndex={0}
-          data-testid="territori-table"
-        >
-          <table role="table" className="table table-stack">
-            <thead role="rowgroup">
-              <tr role="row">
-                <th role="columnheader" scope="col">Territorio</th>
-                <th role="columnheader" scope="col" className="num">
-                  Incarichi
-                </th>
-                <th role="columnheader" scope="col" className="num">
-                  Conclusi
-                </th>
-                <th role="columnheader" scope="col" className="num">
-                  Quanto risulta pagato
-                </th>
-                <th role="columnheader" scope="col">Quota</th>
-              </tr>
-            </thead>
-            <tbody role="rowgroup">
-              {selected.territories.map((row) => {
-                const share = (row.paidCents / maxPaid) * 100;
-                return (
-                  <tr role="row" key={row.territoryLabel}>
-                    <th role="rowheader" scope="row">{row.territoryLabel}</th>
-                    <td role="cell" className="num">
-                      <span className="cell-label" aria-hidden="true">Incarichi</span>
-                      {integer(row.assignments)}
-                    </td>
-                    <td role="cell" className="num">
-                      <span className="cell-label" aria-hidden="true">Conclusi</span>
-                      {integer(row.completedAssignments)}
-                    </td>
-                    <td role="cell" className="num">
-                      <strong>{exactEuro(euros(row.paidCents))}</strong>
-                    </td>
-                    <td role="cell">
-                      <span className={styles.barTrack} aria-hidden="true">
-                        <span className={styles.barFill} style={{ width: `${share}%` }} />
-                      </span>
-                      <span className={styles.visuallyHidden}>
-                        Quota rispetto al territorio con importo massimo: {share.toLocaleString("it-IT", { maximumFractionDigits: 2 })}%
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        {Math.abs(selected.roundingResidualCents) > 0 ? (
-          <p className={styles.note}>
-            Residuo di arrotondamento ai centesimi rispetto al totale nazionale:{" "}
-            {selected.roundingResidualCents > 0 ? "+" : ""}
-            {selected.roundingResidualCents} centesimi. Non altera il totale ufficiale dell&apos;anno.
-          </p>
-        ) : null}
-        <p className={styles.note}>{snapshot.methodology.labelDuplicates}</p>
-      </section>
-
-      <details className={styles.sources} data-testid="territori-reading">
-        <summary>Cosa sono gli incarichi esterni</summary>
-        <p className={styles.note}>
-          Le amministrazioni comunicano a Consulenti Pubblici · Perla PA gli incarichi
-          affidati a <strong>soggetti esterni</strong> (persone o organizzazioni
-          che non sono dipendenti pubblici).
-          Non è un giudizio su utilità, spreco o irregolarità: è il conteggio
-          e l&apos;ammontare erogato pubblicati dalla fonte.
+      <Sezione id="regioni" titolo={`Le Regioni nel ${selected.year}`}>
+        <p>Il totale comprende tutte le amministrazioni pubbliche che la fonte attribuisce al territorio, oltre all&apos;ente Regione.</p>
+        <BarreCifre etichetta={`Pagato per incarichi a esterni per Regione, ${selected.year}`} righe={regioni.map((r) => ({ id: r.territoryLabel, nome: nomeRegione(r.territoryLabel), valore: r.paidCents, cifra: importo(r.paidCents).replace(" milioni", " mln"), nota: `${numero(r.assignments)} incarichi` }))} />
+        <p className={dossier.nota}>
+          Gli importi dipendono anche da quanti abitanti e quante amministrazioni ha una Regione.
+          {doppie.length > 0 && ` La fonte scrive ${doppie.map((r) => nomeRegione(r.territoryLabel)).join(" e ")} in due modi diversi: qui le due righe sono unite.`}
         </p>
-        <dl className={styles.readingList}>
-          <div>
-            <dt>Cosa misura questa pagina</dt>
-            <dd>
-              Per ogni etichetta territoriale: quanti incarichi esterni risultano conferiti,
-              quanti risultano conclusi e quanto risulta pagato.{" "}
-              {snapshot.methodology.amountMeaning}
-            </dd>
+        <details className="data-details">
+          <summary>Tutti i numeri del {selected.year}</summary>
+          <div className="table-scroll" role="region" aria-label={`Incarichi esterni per Regione, ${selected.year}`} tabIndex={0} data-testid="territori-table">
+            <table className="table">
+              <thead><tr><th scope="col">Regione</th><th scope="col" className="num">Incarichi</th><th scope="col" className="num">Conclusi</th><th scope="col" className="num">Pagato finora</th><th scope="col" className="num">Incarichi a persone</th><th scope="col" className="num">Incarichi a società e organizzazioni</th></tr></thead>
+              <tbody>
+                {regioni.map((r) => <tr key={r.territoryLabel}><th scope="row">{nomeRegione(r.territoryLabel)}</th><td className="num">{numero(r.assignments)}</td><td className="num">{numero(r.completedAssignments)}</td><td className="num">{euro(r.paidCents)}</td><td className="num">{numero(r.individualRecipients)}</td><td className="num">{numero(r.organizationRecipients)}</td></tr>)}
+              </tbody>
+              <tfoot><tr><th scope="row">Italia</th><td className="num">{numero(selected.assignments)}</td><td className="num">{numero(regioni.reduce((s, r) => s + r.completedAssignments, 0))}</td><td className="num">{euro(selected.paidCents)}</td><td className="num">{numero(regioni.reduce((s, r) => s + r.individualRecipients, 0))}</td><td className="num">{numero(regioni.reduce((s, r) => s + r.organizationRecipients, 0))}</td></tr></tfoot>
+            </table>
           </div>
-          <div>
-            <dt>Cosa significa <code>regionePa</code></dt>
-            <dd>{snapshot.methodology.territoryMeaning}</dd>
+        </details>
+      </Sezione>
+
+      <Sezione id="anni" titolo={`In Italia dal ${snapshot.years[0].year}`}>
+        <div className={dossier.due}>
+          <figure><figcaption>Migliaia di incarichi</figcaption><ColonneCifre etichetta="Incarichi a esterni in Italia, migliaia" punti={punti((y) => y.assignments, 1000)} /></figure>
+          <figure><figcaption>Milioni di euro pagati finora</figcaption><ColonneCifre etichetta="Pagato per incarichi a esterni in Italia, milioni di euro" punti={punti((y) => y.paidCents, 1e8)} /></figure>
+        </div>
+        <p className={dossier.nota}>* Anno parziale. Gli importi seguono l&apos;anno in cui l&apos;incarico è stato dato: quelli degli anni recenti possono crescere quando arrivano altri pagamenti.</p>
+        <details className="data-details">
+          <summary>Pagato in ogni Regione, anno per anno</summary>
+          <div className="table-scroll" role="region" aria-label="Pagato per incarichi esterni, per Regione e anno" tabIndex={0}>
+            <table className="table">
+              <thead><tr><th scope="col">Regione</th>{snapshot.years.map((y) => <th key={y.year} scope="col" className="num">{y.year}{y.year === recente ? "*" : ""}</th>)}</tr></thead>
+              <tbody>
+                {regioni.map((r) => (
+                  <tr key={r.territoryLabel}><th scope="row">{nomeRegione(r.territoryLabel)}</th>{snapshot.years.map((y) => {
+                    const riga = regioniUnite(y.territories).find((x) => x.territoryLabel === r.territoryLabel);
+                    return <td key={y.year} className="num">{riga ? euro(riga.paidCents) : "Non disponibile"}</td>;
+                  })}</tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-          <div>
-            <dt>Distinto dal quadro nazionale</dt>
-            <dd>
-              Il{" "}
-              <Link href="/incarichi">quadro nazionale degli incarichi</Link> tiene separate due
-              serie: esterni e incarichi ai dipendenti. Questa pagina è solo la ripartizione
-              territoriale degli <strong>esterni</strong>; non include gli incarichi ai dipendenti.
-            </dd>
-          </div>
-          <div>
-            <dt>Distinto dalle consulenze RGS</dt>
-            <dd>
-              {snapshot.methodology.rgsSeparation} Non sommare questa serie a{" "}
-              <Link href="/spese/consulenze">/spese/consulenze</Link>.
-            </dd>
-          </div>
-          <div>
-            <dt>Anno più recente</dt>
-            <dd>
-              {snapshot.methodology.currentYearWarning} Un confronto definitivo con gli anni
-              chiusi non è appropriato finché l&apos;anno resta parziale.
-            </dd>
-          </div>
-        </dl>
-        <p className={styles.note}>
-          Fonte ufficiale:{" "}
-          <a href={snapshot.provenance.landingUrl} rel="noreferrer">
-            Dati Aggregati · Consulenti Pubblici
-          </a>
-          .
+        </details>
+      </Sezione>
+
+      <Sezione id="metodo" titolo="Come leggere i numeri">
+        <p>
+          Gli incarichi a esterni vanno a persone e organizzazioni che non sono dipendenti pubblici. Ogni amministrazione comunica i propri e risponde di quello che scrive: chi non comunica non compare.
+          “Pagato” è la somma versata alla data in cui i dati sono stati scaricati e può essere diversa dal compenso previsto dal contratto.
         </p>
-      </details>
-
-      <section className="panel" aria-labelledby="territori-links-title">
-        <h2 id="territori-links-title" className="panel-title">
-          Serie collegate
-        </h2>
-        <ul className={styles.linkList}>
-          <li>
-            <Link href="/incarichi">Quadro nazionale incarichi</Link>
-            <span className={styles.linkHint}>
-              {" "}
-              (esterni e dipendenti, aggregato Italia; serie diversa da questa ripartizione)
-            </span>
-          </li>
-          <li>
-            <Link href="/spese/consulenze">Consulenze ministeriali RGS</Link>
-            <span className={styles.linkHint}>
-              {" "}
-              (categorie contabili dello Stato; non sommare a Perla PA)
-            </span>
-          </li>
-          <li>
-            <a href="/api/incarichi/territori">JSON di questa vista</a>
-          </li>
-          <li>
-            <a href={snapshot.provenance.landingUrl} rel="noreferrer">
-              Fonte ufficiale · Dati Aggregati Consulenti Pubblici
-            </a>
-          </li>
-        </ul>
-      </section>
-
-      <details className={styles.sources} id="fonti-territori">
-        <summary>Fonti e limiti</summary>
-        <dl>
-          <div>
-            <dt>Titolare</dt>
-            <dd>{snapshot.provenance.owner}</dd>
-          </div>
-          <div>
-            <dt>Dataset</dt>
-            <dd>{snapshot.provenance.dataset}</dd>
-          </div>
-          <div>
-            <dt>Osservato</dt>
-            <dd>{longDate(snapshot.provenance.observedAt)}</dd>
-          </div>
-          <div>
-            <dt>Responsabilità</dt>
-            <dd>{snapshot.methodology.responsibilityWarning}</dd>
-          </div>
-          <div>
-            <dt>Separazione RGS</dt>
-            <dd>{snapshot.methodology.rgsSeparation}</dd>
-          </div>
-          <div>
-            <dt>Riuso</dt>
-            <dd>
-              <a href={snapshot.provenance.licenseUrl} rel="noreferrer">
-                {snapshot.provenance.reuseTerms}
-              </a>
-            </dd>
-          </div>
-        </dl>
-      </details>
+        <p>
+          La <Link href="/incarichi" prefetch={false}>pagina nazionale</Link> aggiunge gli incarichi ai dipendenti pubblici; i suoi totali sono di pochi giorni prima e possono differire leggermente. Le <Link href="/spese/consulenze" prefetch={false}>consulenze dei ministeri</Link> vengono dal bilancio dello Stato e non vanno sommate a questi importi.
+        </p>
+        <Fonti
+          aggiornato={snapshot.provenance.observedAt}
+          nota={`${snapshot.provenance.reuseTerms}.`}
+          fonti={[
+            { id: "regioni", nome: "Consulenti pubblici, dati per Regione", ente: snapshot.provenance.owner, url: snapshot.provenance.landingUrl, periodo: `dal ${snapshot.periodo.from} al ${snapshot.periodo.to}, parziale` },
+            { id: "licenza", nome: "Note legali e licenza", ente: snapshot.provenance.owner, url: snapshot.provenance.licenseUrl, periodo: "condizioni di riuso" },
+          ]}
+        />
+        <p><a href={`/api/incarichi/territori?anno=${selected.year}`}>Scarica i dati del {selected.year} in formato JSON</a></p>
+      </Sezione>
     </main>
   );
 }

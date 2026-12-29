@@ -1,298 +1,169 @@
-import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
-import { longDate } from "@/lib/format";
-import { parliamentSnapshot } from "@/lib/parliament-snapshot";
+
+import { Colonne } from "@/components/dossier/colonne";
+import dossier from "@/components/dossier/dossier.module.css";
+import { importo, pct, uno } from "@/components/dossier/formato";
+import { Fonti, Indice, Sezione } from "@/components/dossier/parti";
+import { Annuale } from "@/components/istituzioni/grafici";
 import type { ParliamentStatement } from "@/lib/data/parliament-contract";
-import { INSTITUTIONAL_SOURCE_REGISTRY } from "@/lib/data/institutional-source-registry";
-import { ParliamentYearFilter } from "./ParliamentYearFilter";
+import { publicPageMetadata } from "@/lib/page-metadata";
+import { parliamentSnapshot } from "@/lib/parliament-snapshot";
+
 import styles from "./parlamento.module.css";
+import { type AnnoDiSpesa, VociDiSpesa } from "./voci-di-spesa";
+
+// Static page: the data are read once, during the build. A visit reads nothing.
+export const dynamic = "force-static";
 
 export const metadata = publicPageMetadata({
   path: "/parlamento",
   title: "Spese Camera, Senato e Quirinale",
   description:
-    "Consuntivi Camera 2020-2025 con dettaglio per categoria, rendiconti Senato 2022-2024 per capitolo, previsioni Quirinale 2022-2025 per comparti e serie della dotazione, con periodi e fonti distinti.",
+    "Quanto spendono Camera, Senato e Presidenza della Repubblica, anno per anno e voce per voce: deputati e senatori, personale, pensioni, beni e servizi.",
 });
 
-const amount = new Intl.NumberFormat("it-IT", {
-  maximumFractionDigits: 1,
-  minimumFractionDigits: 1,
-  useGrouping: "always",
-});
+/** The snapshot is in millions of euro. */
+const cents = (million: number) => Math.round(million * 1e8);
 
-function millionEuro(value: number): string {
-  return `${amount.format(value)} mln €`;
+function istituzione(id: "camera" | "senato" | "quirinale") {
+  const chamber = parliamentSnapshot.chambers.find((c) => c.id === id);
+  if (!chamber) throw new Error(`Bilancio assente: ${id}`);
+  return chamber;
 }
 
-function statementValue(statement: ParliamentStatement, key: string): number | null {
-  return statement.values?.[key] ?? null;
+function valore(statement: ParliamentStatement, key: string): number {
+  const value = statement.values?.[key];
+  if (value === undefined) throw new Error(`${statement.title}: manca ${key}`);
+  return cents(value);
 }
 
-function chamberLabel(id: string): string {
-  if (id === "camera") return "Camera";
-  if (id === "senato") return "Senato";
-  if (id === "quirinale") return "Quirinale";
-  return id;
+/** Years with a breakdown by item, oldest first. */
+const conVoci = (statements: readonly ParliamentStatement[]) => statements.filter((s) => s.categories?.length).toSorted((a, b) => a.year - b.year);
+
+function perVoce(statements: readonly ParliamentStatement[], totale: string): AnnoDiSpesa[] {
+  return statements.map((s) => ({
+    anno: s.year,
+    totale: valore(s, totale),
+    voci: s.categories!.map((c) => ({
+      id: c.id,
+      nome: NOMI_VOCI[c.id] ?? c.label,
+      cents: cents(c.paid),
+      // Chapter numbers belong to the documents, not to the reading.
+      dettaglio: (c.components ?? []).map((d) => ({ nome: d.label.replace(/ \(Cap\. [^)]*\)/u, ""), cents: cents(d.paid) })),
+    })),
+  }));
 }
+
+const NOMI_VOCI: Readonly<Record<string, string>> = {
+  "functioning-other": "Funzionamento, beni e servizi",
+  previdenza: "Spese previdenziali",
+  investments: "Investimenti",
+};
+
+const colonne = (anni: readonly AnnoDiSpesa[]) => anni.map((a) => ({ id: String(a.anno), valore: a.totale, testo: uno(a.totale / 1e8) }));
+const NOMI = { camera: "Camera", senato: "Senato", quirinale: "Quirinale" } as const;
 
 export default function ParliamentPage() {
-  const chambers = parliamentSnapshot.chambers;
-  const camera = chambers.find((chamber) => chamber.id === "camera");
-  const quirinale = chambers.find((chamber) => chamber.id === "quirinale");
-  const documentCoverage = INSTITUTIONAL_SOURCE_REGISTRY.filter(
-    (source) => source.domain === "parliament",
-  );
-
-  const cameraAccounts = (camera?.statements ?? [])
-    .filter((statement) => statement.kind === "account")
-    .slice()
-    .sort((left, right) => left.year - right.year);
-  const endowmentSeries = quirinale?.statements.find((statement) =>
-    statement.title.toLocaleLowerCase("it-IT").includes("serie della dotazione"),
-  );
-
-  const latestCameraAccount = cameraAccounts.at(-1);
-  const latestCameraBudget = (camera?.statements ?? [])
-    .filter((statement) => statement.kind === "budget")
-    .sort((left, right) => right.year - left.year)[0];
+  const [camera, senato, quirinale] = [istituzione("camera"), istituzione("senato"), istituzione("quirinale")];
+  const conti = { camera: conVoci(camera.statements), senato: conVoci(senato.statements), quirinale: conVoci(quirinale.statements) };
+  const spese = { camera: perVoce(conti.camera, "effectivePayments"), senato: perVoce(conti.senato, "effectivePayments"), quirinale: perVoce(conti.quirinale, "plannedExpenditure") };
+  const ultimo = { camera: spese.camera.at(-1)!, senato: spese.senato.at(-1)!, quirinale: spese.quirinale.at(-1)! };
+  const massimo = Math.max(...Object.values(spese).flatMap((anni) => anni.map((a) => a.totale)));
+  const pensioni = ultimo.camera.voci.find((v) => v.id === "pensions")!;
+  const previsione = camera.statements.find((s) => s.kind === "budget")!;
+  const dotazioni = (["camera", "senato", "quirinale"] as const).map((id) => ({ id, anno: conti[id].at(-1)!.year, cents: valore(conti[id].at(-1)!, "annualStateContribution") }));
+  const dotazioneMassima = Math.max(...dotazioni.map((d) => d.cents));
+  const serie = quirinale.statements.find((s) => s.highlights?.some((h) => h.id.startsWith("endowment-")))!.highlights!;
+  const annoDotazione = ultimo.quirinale.anno;
+  const avanzi = conti.camera.map((s) => valore(s, "finalAdministrationSurplus"));
+  const documenti = parliamentSnapshot.chambers.flatMap((c) => c.statements.map((s) => ({ s, ente: c.name })));
 
   return (
-    <main className="shell page">
-      <div className="page-intro">
-        <p className="eyebrow">Camera · Senato · Quirinale</p>
-        <h1>Spese di Camera, Senato e Quirinale</h1>
+    <main className={`shell page ${dossier.pagina}`}>
+      <header className="page-intro">
+        <h1>Quanto costano Camera, Senato e Quirinale</h1>
         <p>
-          Tre bilanci autonomi, tre fonti ufficiali. Per la Camera i consuntivi 2020-2025 hanno la
-          ripartizione per categoria. Per il Senato i rendiconti 2022-2024 sono ripartiti per capitolo
-          (senatori, personale, funzionamento, previdenza). Il Quirinale espone previsioni 2022-2025 per
-          comparti e la serie della dotazione.
+          Le spese delle tre istituzioni anno per anno, le voci che pesano di più e i soldi che ricevono dallo Stato.
+          C&apos;è anche una pagina su <Link href="/parlamento/indennita" prefetch={false}>indennità dei deputati e salari degli italiani</Link>.
         </p>
-        <p>
-          <Link href="/parlamento/indennita">Indennità dei deputati e salari degli italiani dal 2005</Link>:
-          come è cambiata la tariffa dei deputati rispetto ai contratti e ai prezzi.
-        </p>
-      </div>
-
+      </header>
       <dl className="stat-strip">
-        <div>
-          <dt>Istituzioni con numeri</dt>
-          <dd>{chambers.length}</dd>
-          <span className="stat-note">Camera e Quirinale strutturati</span>
-        </div>
-        <div>
-          <dt>Ultimo consuntivo Camera</dt>
-          <dd>{latestCameraAccount?.year ?? "Non disponibile"}</dd>
-          <span className="stat-note">
-            {latestCameraAccount
-              ? millionEuro(statementValue(latestCameraAccount, "effectivePayments") ?? 0)
-              : "spese registrate"}
-          </span>
-        </div>
-        <div>
-          <dt>Ultimo bilancio Camera</dt>
-          <dd>{latestCameraBudget?.year ?? "Non disponibile"}</dd>
-          <span className="stat-note">spese previste</span>
-        </div>
-        <div>
-          <dt>Controllato da noi</dt>
-          <dd>{longDate(parliamentSnapshot.observedAt)}</dd>
-          <span className="stat-note">snapshot statico pinnato</span>
-        </div>
+        <div><dt>Camera {ultimo.camera.anno}</dt><dd>{importo(ultimo.camera.totale)}</dd><span className="stat-note">spesa pagata</span></div>
+        <div><dt>Senato {ultimo.senato.anno}</dt><dd>{importo(ultimo.senato.totale)}</dd><span className="stat-note">spesa pagata</span></div>
+        <div><dt>Quirinale {ultimo.quirinale.anno}</dt><dd>{importo(ultimo.quirinale.totale)}</dd><span className="stat-note">spesa prevista</span></div>
+        <div><dt>Pensioni della Camera</dt><dd>{pct(pensioni.cents, ultimo.camera.totale)}</dd><span className="stat-note">della spesa {ultimo.camera.anno}, personale ed ex deputati</span></div>
       </dl>
+      <Indice voci={[["anni", "Anno per anno"], ["camera", "Camera"], ["senato", "Senato"], ["quirinale", "Quirinale"], ["stato", "Soldi dallo Stato"], ["metodo", "Fonti"]]} />
 
-      {cameraAccounts.length > 1 ? (
-        <section className="panel" aria-labelledby="serie-camera">
-          <h2 id="serie-camera" className="panel-title">
-            Camera: pagamenti della spesa effettiva nel tempo
-          </h2>
-          <p className={styles.plainText}>
-            Totale dei pagamenti di competenza sui Titoli I, II e III (spesa effettiva), anno per
-            anno. Il dettaglio per categoria è sotto, selezionando l&apos;anno.
-          </p>
-          <div
-            className={`table-scroll ${styles.coverageTable}`}
-            role="region"
-            aria-label="Serie Camera pagamenti"
-            tabIndex={0}
-          >
-            <table className="table">
-              <thead>
-                <tr>
-                  <th scope="col">Anno</th>
-                  <th scope="col">Pagamenti spesa effettiva</th>
-                  <th scope="col">Impegni spesa effettiva</th>
-                  <th scope="col">Impegni totali</th>
-                  <th scope="col">Avanzo finale</th>
-                  <th scope="col">Dotazione Stato</th>
-                </tr>
-              </thead>
-              <tbody>
-                {cameraAccounts.map((statement) => (
-                  <tr key={statement.year}>
-                    <th scope="row">{statement.year}</th>
-                    <td>
-                      {statementValue(statement, "effectivePayments") === null
-                        ? "n.d."
-                        : millionEuro(statementValue(statement, "effectivePayments")!)}
-                    </td>
-                    <td>
-                      {statementValue(statement, "effectiveCommitments") === null
-                        ? "n.d."
-                        : millionEuro(statementValue(statement, "effectiveCommitments")!)}
-                    </td>
-                    <td>
-                      {statementValue(statement, "totalCommitments") === null
-                        ? "n.d."
-                        : millionEuro(statementValue(statement, "totalCommitments")!)}
-                    </td>
-                    <td>
-                      {statementValue(statement, "finalAdministrationSurplus") === null
-                        ? "n.d."
-                        : millionEuro(statementValue(statement, "finalAdministrationSurplus")!)}
-                    </td>
-                    <td>
-                      {statementValue(statement, "annualStateContribution") === null
-                        ? "n.d."
-                        : millionEuro(statementValue(statement, "annualStateContribution")!)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      ) : null}
-
-      {endowmentSeries?.highlights ? (
-        <section className="panel" aria-labelledby="serie-quirinale">
-          <h2 id="serie-quirinale" className="panel-title">
-            Quirinale: dotazione a carico dello Stato
-          </h2>
-          <p className={styles.plainText}>
-            Importo annuale della dotazione iscritta nel bilancio dello Stato (tabella ufficiale della
-            nota illustrativa). Non coincide automaticamente con la spesa effettiva del Segretariato.
-          </p>
-          <div
-            className={`table-scroll ${styles.coverageTable}`}
-            role="region"
-            aria-label="Serie Quirinale dotazione"
-            tabIndex={0}
-          >
-            <table className="table">
-              <thead>
-                <tr>
-                  <th scope="col">Anno</th>
-                  <th scope="col">Dotazione</th>
-                </tr>
-              </thead>
-              <tbody>
-                {endowmentSeries.highlights.map((item) => (
-                  <tr key={item.id}>
-                    <th scope="row">{item.label}</th>
-                    <td>{millionEuro(item.value)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      ) : null}
-
-      <ParliamentYearFilter chambers={chambers} />
-
-      <details className="data-details">
-        <summary>Documenti, copertura e limiti</summary>
-        <div className="notice">
-          <strong>Come leggere questi numeri</strong>
-          <p>
-            Il bilancio è quanto si prevede di spendere. Il consuntivo è quanto è stato impegnato o
-            pagato. Camera e Senato hanno bilanci autonomi; lo stesso vale per la Presidenza della
-            Repubblica. Nessun totale unico tra le tre istituzioni.
-          </p>
+      <Sezione id="anni" titolo="La spesa anno per anno">
+        <div className={styles.istituzioni}>
+          <Annuale nome="Camera, spesa pagata" massimo={massimo} colonne={colonne(spese.camera)} didascalia={<>Camera<small>spesa pagata</small></>} />
+          <Annuale nome="Senato, spesa pagata" massimo={massimo} colonne={colonne(spese.senato)} didascalia={<>Senato<small>spesa pagata</small></>} />
+          <Annuale nome="Quirinale, spesa prevista" massimo={massimo} colonne={colonne(spese.quirinale)} didascalia={<>Quirinale<small>spesa prevista</small></>} />
         </div>
+        <p className={dossier.nota}>
+          Milioni di euro, stessa scala per i tre grafici. Camera e Senato pubblicano quanto hanno pagato, il Quirinale quanto prevede di spendere: per questo i tre importi non vanno sommati.
+        </p>
+        <p>Per il {previsione.year} la Camera prevede una spesa di {importo(valore(previsione, "plannedExpenditure"))}.</p>
+      </Sezione>
 
-        <section className="panel" aria-labelledby="copertura-parlamento">
-          <div className={styles.coverageHeader}>
-            <div>
-              <h2 id="copertura-parlamento">Copertura documentale (metadati)</h2>
-              <p>Un documento censito non diventa automaticamente un dato numerico.</p>
-            </div>
-            <span>Fonti ufficiali</span>
-          </div>
-          <p className={styles.scrollHint}>
-            Scorri la tabella verso destra per vedere approvazione, copertura e fonti.
-          </p>
-          <div
-            className={`table-scroll ${styles.coverageTable}`}
-            role="region"
-            aria-label="Copertura dei documenti contabili"
-            tabIndex={0}
-          >
-            <table className="table">
-              <thead>
-                <tr>
-                  <th scope="col">Ramo</th>
-                  <th scope="col">Documento</th>
-                  <th scope="col">Approvato</th>
-                  <th scope="col">Copertura</th>
-                  <th scope="col">Fonte</th>
-                </tr>
-              </thead>
-              <tbody>
-                {documentCoverage.map((source) => (
-                  <tr key={source.id}>
-                    <th scope="row">{chamberLabel(source.subjectId)}</th>
-                    <td>
-                      {source.title}
-                      <small>ID fonte: {source.sourceRecordId}</small>
-                    </td>
-                    <td>{longDate(source.updatedAt)}</td>
-                    <td>
-                      {source.subjectId === "senato" &&
-                      source.title.toLocaleLowerCase("it-IT").includes("2024") ? (
-                        <>
-                          <span className={styles.metadataStatus}>Numeri pubblicati</span>
-                          <small>Rendiconto 2024 ripartito nello snapshot</small>
-                        </>
-                      ) : (
-                        <>
-                          <span className={styles.metadataStatus}>Solo metadati</span>
-                          <small>Numeri del PDF non verificati in questa tabella</small>
-                        </>
-                      )}
-                    </td>
-                    <td>
-                      <a className="link-external" href={source.sourceUrl} target="_blank" rel="noreferrer">
-                        Procedura
-                      </a>
-                      {source.downloadUrl ? (
-                        <small>
-                          <a className="link-external" href={source.downloadUrl} target="_blank" rel="noreferrer">
-                            PDF ufficiale
-                          </a>
-                        </small>
-                      ) : null}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+      <Sezione id="camera" titolo="Le spese della Camera">
+        <p>
+          La voce più grande sono le pensioni, {importo(pensioni.cents)} nel {ultimo.camera.anno}. Il totale non equivale ai soli vitalizi:{" "}
+          {pensioni.dettaglio.map((d) => `${importo(d.cents)} ${DESTINATARI[d.nome] ?? d.nome}`).join(" e ")}.
+        </p>
+        <VociDiSpesa id="camera" nome="Camera" anni={spese.camera} />
+      </Sezione>
 
-        <section className="panel">
-          <h2 className="panel-title">Cosa non pubblichiamo ancora</h2>
-          <p className={styles.plainText}>{parliamentSnapshot.methodology.missingData}</p>
-          <p className={styles.plainText}>{parliamentSnapshot.methodology.comparability}</p>
-          <div className={styles.relatedLinks}>
-            <Link href="/stato">Spese delle amministrazioni centrali</Link>
-            <Link href="/fonti">Fonti collegate</Link>
-            <a href="https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/667">
-              Issue #667
-            </a>
-          </div>
-        </section>
-      </details>
+      <Sezione id="senato" titolo="Le spese del Senato">
+        <VociDiSpesa id="senato" nome="Senato" anni={spese.senato} />
+        <p className={dossier.nota}>Anche al Senato le spese previdenziali comprendono più dei vitalizi.</p>
+      </Sezione>
+
+      <Sezione id="quirinale" titolo="Le spese del Quirinale">
+        <p>Sono le previsioni scritte all&apos;inizio di ogni anno.</p>
+        <VociDiSpesa id="quirinale" nome="Quirinale" anni={spese.quirinale} />
+      </Sezione>
+
+      <Sezione id="stato" titolo="Quanto ricevono dallo Stato">
+        <p>Ogni istituzione riceve ogni anno una somma dal bilancio dello Stato, chiamata dotazione.</p>
+        <ul className={dossier.barre} data-dotazioni>
+          {dotazioni.map((d) => <li key={d.id}><span>{NOMI[d.id]}, {d.anno}</span><strong>{importo(d.cents)}</strong><i><b style={{ width: `${(100 * d.cents) / dotazioneMassima}%` }} /></i></li>)}
+        </ul>
+        <div className={`${dossier.due} ${styles.serie}`}>
+          <figure>
+            <figcaption>Dotazione del Quirinale nel {annoDotazione}</figcaption>
+            <p className={dossier.cifra}>{importo(cents(serie.find((h) => h.label === String(annoDotazione))!.value))}</p>
+            <Colonne anni={serie.map((h) => Number(h.label))} valori={serie.map((h) => cents(h.value))} nome="Dotazione del Quirinale" scelto={annoDotazione} />
+            <p className={dossier.nota}>Dal {serie[0].label} al {serie.at(-1)!.label}. Dopo il {annoDotazione} sono previsioni: {importo(cents(serie.at(-1)!.value))} l&apos;anno.</p>
+          </figure>
+          <figure>
+            <figcaption>Avanzo della Camera a fine {ultimo.camera.anno}</figcaption>
+            <p className={dossier.cifra}>{importo(avanzi.at(-1)!)}</p>
+            <Colonne anni={spese.camera.map((a) => a.anno)} valori={avanzi} nome="Avanzo di amministrazione della Camera" />
+            <p className={dossier.nota}>È la somma rimasta nei conti alla fine dell&apos;anno. Nel {spese.camera[0].anno} era di {importo(avanzi[0])}.</p>
+          </figure>
+        </div>
+      </Sezione>
+
+      <Sezione id="metodo" titolo="Come leggere i numeri">
+        <p>
+          Camera, Senato e Presidenza della Repubblica approvano ciascuna il proprio bilancio, con voci diverse.
+          I pagamenti sono quelli riferiti all&apos;anno, senza le somme che entrano ed escono per conto di altri.
+          Nel {spese.senato[0].anno} il Senato divideva le spese in modo un po&apos; diverso, quindi il confronto fra le sue voci è più solido dal {spese.senato[1].anno}.
+          Gli importi non sono corretti per l&apos;aumento dei prezzi.
+        </p>
+        <p>Per il governo ci sono le pagine <Link href="/palazzo-chigi" prefetch={false}>Palazzo Chigi</Link> e <Link href="/ministeri" prefetch={false}>Ministeri</Link>.</p>
+        <Fonti
+          aggiornato={parliamentSnapshot.observedAt}
+          fonti={documenti.map(({ s, ente }) => ({ id: `${ente}-${s.title}`, nome: s.title, ente, url: s.documentUrl, periodo: s.kind === "account" ? `spese pagate nel ${s.year}` : s.highlights?.some((h) => h.id.startsWith("endowment-")) ? `${serie[0].label}-${serie.at(-1)!.label}` : `previsioni ${s.year}` }))}
+        />
+      </Sezione>
     </main>
   );
 }
+
+const DESTINATARI: Readonly<Record<string, string>> = {
+  "Deputati cessati dal mandato": "vanno agli ex deputati",
+  "Personale in quiescenza": "a chi ha lavorato alla Camera",
+};

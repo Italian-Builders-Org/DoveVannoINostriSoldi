@@ -86,7 +86,6 @@ export default function PublicDebtPage() {
   return (
     <main className="shell page">
       <header className="page-intro">
-        <span className={styles.kicker}>Banca d’Italia · Eurostat</span>
         <h1>Il debito pubblico italiano</h1>
         <p>Quanto debito abbiamo, come cambia e chi lo detiene. Ogni dato riporta il proprio periodo di riferimento.</p>
         <p className={styles.meta}>{data.measurement.precisionNote}</p>

@@ -112,10 +112,10 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     children: [
       { href: "/economia", label: "Panoramica", group: "Economia" },
       { href: "/pil", label: "PIL e conti nazionali", group: "Economia" },
-      { href: "/inflazione", label: "Inflazione IPCA (prezzi)", group: "Economia" },
+      { href: "/inflazione", label: "Inflazione e prezzi", group: "Economia" },
       { href: "/analisi/immobili-italia-2026", label: "Immobili in Italia 2026 (AdE)", group: "Economia" },
       { href: "/edilizia", label: "Permessi di costruire", group: "Economia" },
-      { href: "/cuneo-fiscale", label: "Cuneo fiscale (OECD)", group: "Lavoro e fisco" },
+      { href: "/cuneo-fiscale", label: "Cuneo fiscale", group: "Lavoro e fisco" },
       { href: "/busta-paga", label: "Contatore busta paga", group: "Lavoro e fisco" },
       {
         href: "/imprese",
@@ -146,7 +146,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/territori/irpef", label: "Redditi IRPEF", group: "Confronti" },
       { href: "/territori/fisco", label: "Entrate e spese", group: "Confronti" },
       { href: "/territori/confronto", label: "Confronto Comuni", group: "Confronti" },
-      { href: "/territori/griglia", label: "Griglia ISTAT 1 km", group: "Confronti" },
+      { href: "/territori/griglia", label: "Dove abitano gli italiani", group: "Confronti" },
       { href: "/comuni/mappa", label: "Mappa dei Comuni", group: "Comuni" },
       { href: "/comuni", label: "Cerca il tuo Comune", group: "Comuni" },
       { href: "/comuni/dissesto", label: "Comuni in dissesto o riequilibrio", group: "Comuni" },
@@ -185,7 +185,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       {
         href: "/confronti",
         label: "Confronti verificati",
-        children: [{ href: "/confronti/catalogo", label: "Benchmark da rendere omogenei" }],
+        children: [{ href: "/confronti/catalogo", label: "Confronti fra enti" }],
       },
     ],
   },
@@ -601,6 +601,9 @@ const STANDALONE_PAGES: readonly Readonly<{ path: string; label: string }>[] = [
   { path: "/cerca", label: "Cerca" },
   { path: "/dvns-index", label: "DVNS Index" },
   { path: "/mcp", label: "MCP" },
+  { path: "/supporto", label: "Supporto" },
+  { path: "/privacy", label: "Privacy" },
+  { path: "/termini", label: "Termini" },
   // Menu entries without sub-pages (Studi, …) name their own trail.
   ...PRIMARY_NAV.filter((item) => item.href !== "/" && !item.children?.length).map((item) => ({ path: item.href, label: item.label })),
 ];

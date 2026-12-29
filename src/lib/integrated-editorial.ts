@@ -56,7 +56,7 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
     status: "Fatto documentato",
     primaryMetric: "6.506",
     primaryLabel: "affidamenti diretti censiti",
-    hubSummary: "Importi, contraenti e link agli atti, con una vista separata sui CIG di ministeri e autorità.",
+    hubSummary: "Importi, imprese e collegamenti agli atti.",
     facts: [
       { value: "6.484", label: "CIG presenti e unici", note: "22 righe non hanno un CIG utilizzabile." },
       { value: "2.445", label: "importi conosciuti", note: "37,58% del catalogo; il totale parziale è 113.976.638,61 €." },
@@ -139,8 +139,8 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
     introduction: "Destinatari dei contratti, importi e documenti disponibili.",
     status: "Fatto documentato",
     primaryMetric: "682",
-    primaryLabel: "aggregati fornitore-settore",
-    hubSummary: "Destinatari, concentrazione e aggiudicazioni Consip, con copertura esplicita degli importi.",
+    primaryLabel: "coppie fornitore e settore",
+    hubSummary: "Chi riceve gli affidamenti e chi vince le gare Consip.",
     facts: [
       { value: "489", label: "aggregati con importo zero", note: "Zero osservato e dato mancante non vanno confusi." },
       { value: "120", label: "collegamenti fornitore-CIG", note: "Il sottoinsieme più puntuale fra contratto e aggiudicatario." },
@@ -200,8 +200,8 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
     introduction: "Le sequenze aiutano a capire durata effettiva e ripetizione degli affidamenti. Ogni cluster rimanda agli atti disponibili e conserva il tipo attribuito nella sorgente.",
     status: "Richiede una spiegazione",
     primaryMetric: "440",
-    primaryLabel: "cluster temporali",
-    hubSummary: "Timeline di rinnovi, proroghe e incarichi multipli, con atti e durata da verificare.",
+    primaryLabel: "gruppi di incarichi ripetuti",
+    hubSummary: "Contratti rinnovati, prorogati o affidati più volte.",
     facts: [
       { value: "159", label: "rinnovi", note: "Classificazione presente nel working set." },
       { value: "38", label: "proroghe", note: "Da leggere con durata e motivazione dell’atto." },
@@ -233,7 +233,7 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
     status: "Dato mancante",
     primaryMetric: "207",
     primaryLabel: "contratti non confrontabili",
-    hubSummary: "Una coda di verifica, non una classifica di sovrapprezzi: mancano modello o SKU omogenei.",
+    hubSummary: "Acquisti senza un modello indicato: il prezzo non si può ancora confrontare.",
     facts: [
       { value: "0", label: "SKU confrontabili", note: "Nessun prodotto ha dati sufficienti per il confronto." },
       { value: "191", label: "senza modello o SKU", note: "Il prodotto non è identificato con precisione sufficiente." },
@@ -265,7 +265,7 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
     status: "Fatto documentato",
     primaryMetric: "352",
     primaryLabel: "righe su 30 enti",
-    hubSummary: "Incarichi legali con copertura dell’importo elevata e collegamenti agli atti disponibili.",
+    hubSummary: "Incarichi ad avvocati e studi legali, con importi e atti.",
     facts: [
       { value: "323", label: "importi conosciuti", note: "Circa il 91,8% delle righe." },
       { value: "3.261.822,68 €", label: "totale parziale leggibile", note: "Somma del solo sottoinsieme con importo leggibile." },
@@ -295,8 +295,8 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
     introduction: "Il materiale contiene due rappresentazioni incompatibili: incarichi nominativi da Amministrazione Trasparente e aggregati contabili. La pagina li affianca senza sommarli.",
     status: "Fatto documentato",
     primaryMetric: "213",
-    primaryLabel: "record nei due strati",
-    hubSummary: "Incarichi nominativi e capitoli CE3 affiancati, mai sommati come se misurassero la stessa cosa.",
+    primaryLabel: "righe fra incarichi e voci di bilancio",
+    hubSummary: "Incarichi a persone e voci di bilancio, due misure da leggere separate.",
     facts: [
       { value: "159", label: "record nominativi", note: "Incarichi osservati in Amministrazione Trasparente." },
       { value: "54", label: "aggregati CE3", note: "Capitoli contabili, non persone o contratti individuali." },
@@ -326,8 +326,8 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
     introduction: "Persone, ruoli, durata e compensi. I confronti curriculari restano distinti dai fatti contrattuali.",
     status: "Fatto documentato",
     primaryMetric: "1.633",
-    primaryLabel: "incarichi nominativi curati",
-    hubSummary: "Persone, ruoli, compensi e CV: il fatto contrattuale resta distinto dalla valutazione dell’esperienza.",
+    primaryLabel: "incarichi a persone",
+    hubSummary: "Persone, ruoli, compensi e curriculum pubblicati dagli enti.",
     facts: [
       { value: "137", label: "collaboratori aggiuntivi", note: "Working set distinto dal catalogo nominativo principale." },
       { value: "139", label: "confronti CV-incarico", note: "Candidati alla verifica, non giudizi automatici di idoneità." },
@@ -396,8 +396,8 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
     introduction: "La pagina riunisce consistenza del personale, staff per funzione e indennità degli organi senza trasformare massimali, dotazioni e pagamenti in un’unica misura.",
     status: "Fatto documentato",
     primaryMetric: "247",
-    primaryLabel: "righe nel focus su 143 enti",
-    hubSummary: "Organici, funzioni e indennità letti nel rispettivo perimetro, con confronti UE separati.",
+    primaryLabel: "righe su 143 enti",
+    hubSummary: "Quante persone lavorano negli enti e quanto ricevono gli organi.",
     facts: [
       { value: "69", label: "righe staff per funzione", note: "Funzioni dichiarate, non una graduatoria di produttività." },
       { value: "131", label: "indennità degli organi", note: "Importi e massimali restano distinti." },
@@ -499,7 +499,7 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
     status: "Fatto documentato",
     primaryMetric: "109",
     primaryLabel: "eventi e convegni",
-    hubSummary: "Oggetto, destinatario e importo delle spese per eventi, con copertura dichiarata.",
+    hubSummary: "Che cosa è stato organizzato, da chi e con quale importo.",
     facts: [
       { value: "71", label: "importi conosciuti", note: "Il totale parziale riguarda solo queste righe." },
       { value: "3.175.126,25 €", label: "totale parziale", note: "Nessun valore viene stimato per i record mancanti." },
@@ -526,7 +526,7 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
     status: "Fatto documentato",
     primaryMetric: "94",
     primaryLabel: "campagne censite",
-    hubSummary: "Campagne istituzionali e pubblicità, con i pochi importi disponibili separati dai mancanti.",
+    hubSummary: "Campagne istituzionali e pubblicità. Solo poche hanno un importo pubblicato.",
     facts: [
       { value: "19", label: "importi conosciuti", note: "20,21% delle righe." },
       { value: "2.635.328,45 €", label: "totale parziale", note: "Somma del solo sottoinsieme con importo." },
@@ -553,7 +553,7 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
     status: "Fatto documentato",
     primaryMetric: "1.172",
     primaryLabel: "righe su affitti e immobili",
-    hubSummary: "Canoni, immobili e superfici disponibili; un solo record ha canone e metri quadrati positivi, troppo poco per un benchmark omogeneo.",
+    hubSummary: "Canoni e superfici degli immobili. Un solo record ha sia il canone sia i metri quadrati, quindi il prezzo al metro non si può confrontare.",
     facts: [
       { value: "901", label: "righe con canone", note: "Copertura economica del 76,88%." },
       { value: "82", label: "righe con superficie", note: "Solo una ha anche un canone annuo positivo." },
@@ -582,7 +582,7 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
     status: "Fatto documentato",
     primaryMetric: "618",
     primaryLabel: "capitoli di 15 ministeri",
-    hubSummary: "Capitoli di missione e pagamenti 2024-2025; trasferte individuali non disponibili.",
+    hubSummary: "Quanto hanno pagato i ministeri per le trasferte nel 2024 e nel 2025.",
     facts: [
       { value: "15", label: "ministeri", note: "Copertura del perimetro osservato." },
       { value: "dal 2024 al 2025", label: "pagamenti disponibili", note: "Confrontati per anno, non cumulati come missioni personali." },
@@ -617,7 +617,7 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
     status: "Fatto documentato",
     primaryMetric: "153",
     primaryLabel: "righe su auto e welfare",
-    hubSummary: "Spese documentate e massimali separati, con fonte e periodo vicini al dato.",
+    hubSummary: "Auto di servizio e benefici per i dipendenti: spese e tetti massimi.",
     facts: [{ value: "153", label: "osservazioni", note: "Spese, dotazioni e massimali non sono una misura unica." }],
     readingNotes: ["Il massimale non equivale a un pagamento; la disponibilità di un’auto non misura da sola necessità o inefficienza."],
     datasets: [{
@@ -641,7 +641,7 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
     status: "Fatto documentato",
     primaryMetric: "21",
     primaryLabel: "rimborsi censiti",
-    hubSummary: "Un elenco breve, puntuale e collegato agli atti, senza aggregazioni che nascondono il contesto.",
+    hubSummary: "I rimborsi pubblicati dagli enti, uno per uno.",
     facts: [
       { value: "21", label: "righe documentate", note: "Ogni record mantiene il proprio perimetro documentale." },
       { value: "14", label: "buchi informativi", note: "Rimborsi cercati ma non reperiti o non separabili dal compenso." },
@@ -674,7 +674,7 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
     status: "Fatto documentato",
     primaryMetric: "17.792",
     primaryLabel: "capitoli OpenBDAP dal 2024 al 2026",
-    hubSummary: "Capitoli, voci consulenza e riconciliazione CUP con anni e misure tenuti separati.",
+    hubSummary: "Le voci del bilancio dello Stato e i progetti collegati.",
     facts: [
       { value: "224", label: "capitoli per consulenze", note: "Voci contabili dedicate, non incarichi nominativi." },
       { value: "5", label: "righe della finestra CUP", note: "Controllo di copertura catalogato, non elenco di progetti da sommare." },
@@ -866,7 +866,7 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
     status: "Dato mancante",
     primaryMetric: "291",
     primaryLabel: "problemi su 86 enti",
-    hubSummary: "Sezioni e documenti non reperiti, URL morti e istruzioni per chiedere trasparenza.",
+    hubSummary: "Pagine e documenti che non si trovano, e come chiederli all'ente.",
     facts: [
       { value: "258", label: "sezioni o documenti mancanti", note: "Osservazione datata, non accertamento di violazione." },
       { value: "98", label: "URL morti", note: "Il collegamento non rispondeva al controllo." },
@@ -897,13 +897,13 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
   {
     section: "trasparenza",
     slug: "perimetro-enti",
-    title: "Enti nel perimetro del catalogo",
+    title: "Enti compresi nei dati",
     description: "Indice degli enti usato per collegare URL, problemi di trasparenza e dataset tematici.",
     introduction: "Amministrazioni e identificativi presenti nei dataset delle pagine tematiche.",
     status: "Fatto documentato",
     primaryMetric: "170",
-    primaryLabel: "righe nell’indice enti",
-    hubSummary: "Perimetro istituzionale e identificativi usati per collegare le diverse tabelle del catalogo.",
+    primaryLabel: "enti",
+    hubSummary: "L'elenco degli enti di cui il sito raccoglie documenti.",
     facts: [
       { value: "170", label: "righe indicizzate", note: "Indice di collegamento, non graduatoria degli enti." },
       { value: "1", label: "perimetro comune", note: "Aiuta a distinguere differenze reali da denominazioni non allineate." },
@@ -953,7 +953,7 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
     status: "Richiede una spiegazione",
     primaryMetric: "168",
     primaryLabel: "segnalazioni documentate",
-    hubSummary: "Domande prioritarie con ente, motivo e fonte: una coda di verifica, non 168 accuse.",
+    hubSummary: "Domande agli enti, con il motivo e la fonte.",
     facts: [
       { value: "57", label: "priorità alta", note: "Priorità di verifica, non gravità accertata." },
       { value: "111", label: "priorità media", note: "Richiede comunque controllo della fonte." },
@@ -988,8 +988,8 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
       "Il dataset integrato conserva gli atti già catalogati nel corpus con gli importi citati, che non sono danni accertati. Le delibere dal 2020 al 2026 sono consultabili nell’archivio /corte-dei-conti.",
     status: "Fatto documentato",
     primaryMetric: "93",
-    primaryLabel: "righe nel corpus integrato",
-    hubSummary: "Corpus storico in /dati e archivio ricercabile delle delibere su bilanci locali.",
+    primaryLabel: "atti raccolti",
+    hubSummary: "Atti della Corte dei conti e archivio delle delibere sui bilanci locali.",
     facts: [
       { value: "93", label: "righe nel corpus", note: "Integrato legacy prima dell’archivio 2020-2026." },
       { value: "1", label: "studio collegato", note: "/studi/corte-dei-conti-bilanci-locali per serie e criticità." },
@@ -1017,8 +1017,8 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
     introduction: "Casi da verificare, raccolti in quattro lotti. I conteggi non si sommano e non indicano sprechi accertati.",
     status: "Richiede una spiegazione",
     primaryMetric: "3.144",
-    primaryLabel: "candidati nei quattro lotti",
-    hubSummary: "Quattro lotti di candidati contabilizzati, separati dalle 168 segnalazioni editoriali.",
+    primaryLabel: "casi raccolti",
+    hubSummary: "Casi raccolti e ancora da esaminare.",
     facts: [
       { value: "1.835", label: "lotto A", note: "Provenienza mantenuta nella scheda dataset." },
       { value: "492", label: "lotto B", note: "Nessuna sovrapposizione di ID fra lotti." },
@@ -1055,13 +1055,13 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
   {
     section: "confronti",
     slug: "catalogo",
-    title: "Benchmark da rendere omogenei",
+    title: "Confronti fra enti",
     description: "Confronti di consulenze, contratti e istituzioni con criteri espliciti di comparabilità.",
     introduction: "Questo catalogo resta distinto dai confronti già verificati sul sito: mostra quali casi hanno unità e perimetro confrontabili e quali richiedono ancora dati.",
     status: "Richiede una spiegazione",
     primaryMetric: "90",
-    primaryLabel: "benchmark nei tre cataloghi",
-    hubSummary: "Confronti su consulenze, contratti e istituzioni, verificati per unità, anno e ambito.",
+    primaryLabel: "confronti raccolti",
+    hubSummary: "Consulenze, contratti e istituzioni messi a confronto.",
     facts: [
       { value: "56", label: "benchmark consulenze", note: "Molte unità e durate diverse impediscono un totale unico." },
       { value: "11", label: "benchmark contratti", note: "Tre casi sono dichiarati non confrontabili." },

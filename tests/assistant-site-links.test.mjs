@@ -145,11 +145,7 @@ test('parameterized dataset links forward only verified page parameters and stay
     },
     {
       query: { dataset: 'istat_epea', year: 2022, sector: 'S13_15' },
-      expectedFirstHref: '/spese/ambiente?anno=2022&settore=S13_15',
-    },
-    {
-      query: { dataset: 'istat_epea', year: 1999, sector: 'INVALID' },
-      expectedFirstHref: '/spese/ambiente',
+      expectedFirstHref: '/spese/ambiente#chi',
     },
     {
       query: { dataset: 'spesa_pa_dettaglio', code: 'consulenze-legali', query: 'Roma' },

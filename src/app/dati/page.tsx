@@ -193,9 +193,6 @@ export default async function IntegratedDataPage({
   return (
     <main className={`shell page ${styles.page}`}>
       <div className="page-intro">
-        <p className={styles.eyebrow}>
-          {view === "priorita" ? "Da controllare" : view === "ambito" ? "Per ambito" : "Registro completo"}
-        </p>
         <h1>Catalogo dei dati</h1>
         <p>
           {view === "priorita"

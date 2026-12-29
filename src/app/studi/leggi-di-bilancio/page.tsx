@@ -144,7 +144,6 @@ export default function LeggiDiBilancioPage() {
 
   return (
     <main className={`shell ${base.report}`}>
-      <nav className={base.breadcrumb} aria-label="Percorso"><Link href="/studi">Studi</Link> <span aria-hidden="true">/</span> <span>Leggi di bilancio</span></nav>
       <header className={base.hero}>
         <p className={base.eyebrow}>Leggi di bilancio dal {primo.anno} al {ultima.anno}</p>
         <h1 className={styles.titolo}>Quasi un comma su cinque delle leggi di bilancio richiama una manovra precedente</h1>

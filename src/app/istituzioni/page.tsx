@@ -39,7 +39,7 @@ const dossiers = [
     href: "/palazzo-chigi",
     icon: "institutions",
     title: "Palazzo Chigi",
-    period: "Rendiconto PCM 2024",
+    period: "Rendiconti 2014-2025",
     description:
       "Impegni e pagamenti della Presidenza del Consiglio, con il rendiconto ufficiale scaricabile.",
   },

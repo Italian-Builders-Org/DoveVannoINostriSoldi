@@ -173,7 +173,7 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
     "irpef sullo stipendio",
   ],
   "/personale-pa/conto-annuale": ["dipendenti pubblici", "dipendenti", "statali", "personale pubblico", "stipendi pubblici", "conto annuale", "insegnanti", "forze armate"],
-  "/spese/sanita": ["salute", "ssn", "servizio sanitario", "ospedali"],
+  "/spese/sanita": ["salute", "ssn", "servizio sanitario", "ospedali", "asl", "liste d'attesa", "ticket", "posti letto", "medici e infermieri", "farmaci", "disavanzi sanitari"],
   "/spese/sanita/dispositivi": ["dispositivi medici", "repertorio", "bdrdm", "cnd", "spesa dispositivi"],
   "/spese/sanita/storico": ["trend sanita", "serie storica sanita", "anni sanita"],
   "/spese/servizi-generali": ["servizi generali", "cofog gf01", "operazioni sul debito", "affari generali", "ricerca di base"],
@@ -234,7 +234,7 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "/documenti": ["declassificati", "desecretati", "segreto di stato", "caso moro", "archivio storico"],
   "/politici": ["politici", "deputati", "senatori", "ministri", "governo", "gruppi parlamentari", "mappa della politica", "camera", "senato", "xix legislatura"],
   "/politici/europa": ["eurodeputati", "parlamento europeo", "meps", "europarlamento", "rappresentanza europea"],
-  "/palazzo-chigi": ["presidenza del consiglio", "pcm", "governo"],
+  "/palazzo-chigi": ["presidenza del consiglio", "pcm", "governo", "protezione civile", "affitti di palazzo chigi", "incarichi e consulenze"],
   "/programmi": [
     "programmi elettorali",
     "promesse",

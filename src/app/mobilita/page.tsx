@@ -43,7 +43,6 @@ export default function MobilitaPage() {
     <main className={`shell ${styles.page}`}>
       <header className={styles.hero}>
         <div className={styles.heroCopy}>
-          <span className={styles.kicker}>Mobilità · Italia</span>
           <h1>Quante auto ci sono. Quanto costa muoversi.</h1>
           <p>
             Mettiamo in relazione auto registrate, alternative disponibili e spesa quotidiana.
@@ -151,7 +150,6 @@ export default function MobilitaPage() {
       <section className={`panel ${styles.calculatorPanel}`} id="calcolo" aria-labelledby="calculator-title">
         <div className={styles.calculatorIntro}>
           <div>
-            <span className={styles.kicker}>Una stima modificabile</span>
             <h2 id="calculator-title">Quanto ti costa il carburante in un anno?</h2>
             <p>
               La spesa dipende da prezzo, chilometri e consumi. Inserisci i tuoi valori per vedere

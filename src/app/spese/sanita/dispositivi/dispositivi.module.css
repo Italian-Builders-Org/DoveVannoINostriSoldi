@@ -114,6 +114,10 @@
   background: var(--color-neutral-100);
 }
 
+.totali { margin-top: var(--space-5); }
+.barra { display: block; width: min(100%, 26rem); height: 6px; margin-top: 6px; background: var(--chart-data-track); }
+.barra b { display: block; height: 100%; background: var(--chart-data-primary); }
+
 .visuallyHidden {
   position: absolute;
   width: 1px;

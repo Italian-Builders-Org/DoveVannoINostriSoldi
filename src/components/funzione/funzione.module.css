@@ -1,0 +1,60 @@
+/* The chosen year and Italy are blue, everything else light blue. */
+.anni { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 10px; }
+.anni button { min-width: 0; padding: 0 0 8px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.anni span { display: flex; flex-direction: column; justify-content: flex-end; height: 260px; border-bottom: 1px solid var(--color-neutral-500); }
+.anni b { display: block; background: var(--tenue); }
+.anni small { padding-bottom: 4px; font-size: var(--text-md); font-weight: 600; font-variant-numeric: tabular-nums; }
+.anni em { display: block; margin-top: 6px; padding: 4px 0; font-style: normal; font-size: var(--text-sm); }
+.anni button:hover b, .anni button[aria-pressed="true"] b { background: var(--pieno); }
+.anni button[aria-pressed="true"] em { background: var(--color-text); color: var(--color-bg); font-weight: 600; }
+.riquadri { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 20px 0 0; padding: 16px 20px; background: var(--color-surface); }
+.riquadri dt { font-size: var(--text-xs); color: var(--color-neutral-600); }
+.riquadri dd { margin: 2px 0 0; font-size: var(--text-2xl); font-weight: 600; letter-spacing: -.01em; }
+
+.voci { list-style: none; margin: 8px 0 0; padding: 0; }
+.voci li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 260px; gap: 16px 48px; align-items: center; padding: 20px 0; border-top: 1px solid var(--color-neutral-300); }
+.voci li:first-child { border-top: 0; }
+.voci h3 { margin: 0; font-size: var(--text-lg); }
+.voci p { margin: 4px 0 0; font-size: var(--text-sm); line-height: 1.45; color: var(--color-neutral-600); }
+.voci strong { font-size: var(--text-2xl); letter-spacing: -.02em; }
+.voci small { margin-left: 12px; font-size: var(--text-sm); color: var(--color-neutral-600); }
+.voci i { display: block; height: 12px; margin-top: 8px; background: var(--chart-data-track); }
+.voci b { display: block; height: 100%; min-width: 2px; }
+.voci i b { background: var(--pieno); }
+.voci li > :last-child > p { font-size: var(--text-xs); }
+
+.paesi { list-style: none; margin: 16px 0 0; padding: 0; columns: 2; column-gap: 48px; }
+.paesi li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 3.4rem; gap: 12px; align-items: center; min-height: 30px; break-inside: avoid; font-size: var(--text-sm); }
+.paesi i { display: block; height: 14px; }
+.paesi b { display: block; height: 100%; min-width: 2px; background: var(--tenue); }
+.paesi strong { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+.paesi :is([data-paese="IT"], [data-paese="EU27_2020"]) :is(span, strong) { font-weight: 600; }
+.paesi [data-paese="IT"] b { background: var(--pieno); }
+.paesi [data-paese="EU27_2020"] b { background: var(--color-neutral-600); }
+
+.missione { margin: 0; min-width: 0; }
+.missione figcaption { font-weight: 600; }
+.missione > div { display: flex; gap: 8px; height: 230px; }
+.missione span { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; gap: 2px; min-width: 0; text-align: center; }
+.missione b { display: block; flex: none; background: var(--tenue); }
+.missione [data-parte] { background: var(--pieno); }
+.missione li i:not([data-parte]) { background: var(--tenue); }
+.missione span:last-child b:only-of-type { background: var(--pieno); }
+.missione small { font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+.missione em { padding-top: 4px; border-top: 1px solid var(--color-neutral-500); font-style: normal; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 900px) {
+  .voci li { grid-template-columns: minmax(0, 1fr) 200px; }
+  .voci li > div:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 620px) {
+  .anni { gap: 4px; }
+  .anni span { height: 190px; }
+  .anni small, .anni em { font-size: var(--text-xs); letter-spacing: -.06em; }
+  .riquadri { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .riquadri dd { font-size: var(--text-lg); }
+  .voci li { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .paesi { columns: 1; }
+  .missione > div { gap: 4px; }
+  .missione :is(small, em) { font-size: var(--text-xs); letter-spacing: -.05em; }
+}

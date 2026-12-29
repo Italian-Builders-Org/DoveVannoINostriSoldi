@@ -29,13 +29,6 @@ export default function ParticipationsPage() {
 
   return (
     <main className="shell page">
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/enti">Enti e società</Link>
-        <span aria-hidden="true">/</span>
-        <span>Partecipazioni</span>
-      </nav>
 
       <div className="page-intro">
         <h1>Partecipazioni pubbliche</h1>

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
@@ -58,9 +57,6 @@ export default async function ManovraStudyPage() {
   const interest = cat("Interessi passivi e altri oneri finanziari");
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/studi">Studi</Link> <span aria-hidden="true">/</span> <span>Manovra 2027-2029</span>
-      </nav>
 
       <header className={styles.hero}>
         <p className={styles.eyebrow}>Legge di bilancio 2027-2029 · {data.act.id} · dati al {day(data.observedAt)}</p>

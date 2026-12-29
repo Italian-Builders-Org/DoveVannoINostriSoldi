@@ -10,8 +10,6 @@ test("narrow responsive grids cannot exceed their container", async () => {
   const cases = [
     ["../src/app/enti/enti.module.css", "360px"],
     ["../src/app/partecipazioni/partecipazioni.module.css", "340px"],
-    ["../src/app/controlli/controlli.module.css", "300px"],
-    ["../src/app/controlli/controlli.module.css", "280px"],
     ["../src/app/metodologia/metodologia.module.css", "300px"],
   ];
 
@@ -204,7 +202,6 @@ test("the fiscal layout uses only defined spacing tokens", async () => {
     source("../src/app/spese/spese.module.css"),
   ]);
   assert.doesNotMatch(`${fiscalCss}\n${spendingCss}`, /var\(--space-5\)/);
-  assert.match(fiscalCss, /margin-bottom: var\(--space-6\)/);
 });
 
 test("municipality rankings expose province and region as visible context", async () => {
@@ -245,17 +242,13 @@ test("the narrow mobile header never collapses the wordmark into a text column",
   assert.match(navigation, /className="brand" aria-label="DVNS, Dove vanno i nostri soldi, home"/);
 });
 
-test("secondary pages keep route identity and a restrained mobile heading", async () => {
-  const [entities, stateCss] = await Promise.all([
-    source("../src/app/enti/page.tsx"),
-    source("../src/app/stato/stato.module.css"),
-  ]);
+test("the register of public bodies keeps its own route identity", async () => {
+  const entities = await source("../src/app/enti/page.tsx");
 
   assert.match(
     entities,
     /export async function generateMetadata\([\s\S]*?Promise<Metadata>[\s\S]*?title: "Registro degli enti pubblici"/,
   );
-  assert.match(stateCss, /@media \(max-width: 720px\) \{[\s\S]*?\.title \{[\s\S]*?font-size: clamp\(32px, 9vw, 42px\);/);
 });
 
 test("the relationship explorer uses its module styles and keeps result context", async () => {

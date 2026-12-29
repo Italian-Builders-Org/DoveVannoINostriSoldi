@@ -1,104 +1,16 @@
-.eyebrow,
-.note,
-.code {
-  color: var(--color-neutral-600);
-  font-size: var(--text-md);
-}
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: var(--space-3);
-}
-
-.filters label {
-  display: grid;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.filters label:first-child {
-  flex: 1 1 300px;
-}
-
-.filters select {
-  width: 100%;
-  min-width: 84px;
-  min-height: 44px;
-  padding: 8px 12px;
-}
-
-.summary h2 {
-  font-size: var(--text-xl);
-}
-
-.total {
-  margin-block: var(--space-3);
-  font-size: clamp(28px, 4vw, 40px);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.columns {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.table caption {
-  text-align: left;
-  padding-block: var(--space-3);
-  color: var(--color-neutral-600);
-}
-
-.table th,
-.table td {
-  padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--color-divider);
-  text-align: left;
-  vertical-align: top;
-}
-
-.table tbody th {
-  font-weight: 500;
-}
-
-.table td,
-.table th:last-child {
-  text-align: right;
-  padding-left: var(--space-3);
-  font-variant-numeric: tabular-nums;
-}
-
-.code {
-  display: block;
-}
-
-.bar {
-  display: block;
-  height: 6px;
-  margin-top: var(--space-2);
-  background: var(--color-neutral-100);
-}
-
-.bar i {
-  display: block;
-  height: 100%;
-  background: var(--chart-data-primary);
-}
-
-.provenance code {
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 800px) {
-  .columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
+:is(.chi, .classi) [data-chi="S1K"] { --t: var(--series-3); }
+:is(.chi, .classi) [data-chi="S13_15"] { --t: var(--series-1); }
+:is(.chi, .classi) [data-chi="S14"] { --t: var(--series-2); }
+.chi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 20px 0 0; }
+.chi > div { padding-top: 10px; border-top: 3px solid var(--t); }
+.chi dt { font-size: var(--text-sm); font-weight: 600; }
+.chi dd { margin: 2px 0; font-size: var(--text-3xl); font-weight: 600; letter-spacing: -.02em; }
+.classi { list-style: none; margin: 24px 0; padding: 0; display: grid; gap: 16px; }
+.classi li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 20px; }
+.classi i { grid-column: 1 / -1; display: flex; gap: 2px; height: 22px; }
+.classi b { background: var(--t); }
+@media (max-width: 620px) {
+  .chi { gap: 12px; }
+  .chi dt { min-height: 3.2em; font-size: var(--text-xs); line-height: 1.4; }
+  .chi dd { font-size: var(--text-lg); }
 }

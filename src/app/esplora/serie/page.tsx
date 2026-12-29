@@ -26,9 +26,9 @@ export default async function OfficialSeriesPage({ searchParams }: {
   const comparison = compareOfficialSeries(catalog, requested);
   const selected = comparison.selected;
   const families = [
-    { id: "cofog-MIO_EUR", label: "Spesa PA · annuale · milioni di euro correnti" },
-    { id: "cofog-PC_GDP", label: "Spesa PA · annuale · % del PIL" },
-    { id: "hicp-total-annual-change", label: "Prezzi IPCA · mensile · variazione annua %" },
+    { id: "cofog-MIO_EUR", label: "Spesa pubblica in milioni di euro, ogni anno" },
+    { id: "cofog-PC_GDP", label: "Spesa pubblica in % del PIL, ogni anno" },
+    { id: "hicp-total-annual-change", label: "Inflazione, ogni mese" },
   ];
   const values = comparison.ok ? comparison.rows.flatMap((row) => row.points.flatMap((point) => point ? [point.value] : [])) : [];
   const min = Math.min(0, ...values);
@@ -45,7 +45,7 @@ export default async function OfficialSeriesPage({ searchParams }: {
 
     <section className="panel" aria-labelledby="selection-title">
       <h2 className="panel-title" id="selection-title">Scegli le serie</h2>
-      <p id="selection-help">Scegli all’interno della stessa famiglia. La spesa PA in euro, la sua quota di PIL e la variazione dei prezzi sono tre confronti distinti.</p>
+      <p id="selection-help">Le serie devono appartenere allo stesso gruppo: spesa in euro, spesa in rapporto al PIL oppure inflazione.</p>
       <form action="/esplora/serie" method="get" aria-describedby="selection-help">
         <div className={styles.selectors}>
           {[0, 1, 2, 3].map((index) => <label key={index} htmlFor={`serie-${index + 1}`}>
@@ -69,7 +69,7 @@ export default async function OfficialSeriesPage({ searchParams }: {
       <section className="panel" aria-labelledby="comparison-title" data-testid="series-comparison">
         <h2 className="panel-title" id="comparison-title">Andamento a confronto</h2>
         <p><strong>{selected[0].unitLabel}</strong> · Frequenza {selected[0].frequency === "annual" ? "annuale" : "mensile"} · {comparison.rows[0].period} al {comparison.rows.at(-1)!.period}</p>
-        <p>{selected[0].scope}. Nessuna normalizzazione o somma delle serie.</p>
+        <p>{selected[0].scope}.</p>
         <ol className={styles.legend}>
           {selected.map((series, index) => <li key={series.id}>
             <svg className={`${styles.swatch} ${styles[`line${index}`]}`} viewBox="0 0 32 10" aria-hidden="true">
@@ -93,18 +93,18 @@ export default async function OfficialSeriesPage({ searchParams }: {
           <span className={styles.tick}>{valueLabel(min, selected[0].unit)}</span>
           <div className={styles.periods}><span>{comparison.rows[0].period}</span><span>{comparison.rows[Math.floor((comparison.rows.length - 1) / 2)].period}</span><span>{comparison.rows.at(-1)!.period}</span></div>
         </div>
-        <p className={styles.note}>Asse verticale comune, con zero visibile. I numeri e i tratti della legenda distinguono le serie anche senza colore. Le linee descrivono l’andamento tra osservazioni: non stimano i periodi mancanti. Stato e flag sono riportati nella tabella.</p>
+        <p className={styles.note}>Tutte le serie usano la stessa scala. Dove manca un dato la linea si interrompe.</p>
       </section>
 
       <section className="panel" aria-labelledby="series-table-title">
-        <h2 className="panel-title" id="series-table-title">Valori pubblicati e stato del dato</h2>
-        <p>Unità di tutte le colonne: {selected[0].unitLabel}. “Non disponibile” è diverso da zero. Scorri la tabella per leggere tutte le serie.</p>
+        <h2 className="panel-title" id="series-table-title">Tutti i valori</h2>
+        <p>Valori in {selected[0].unitLabel}. Un dato che manca è indicato come “Non disponibile”.</p>
         <div className={`table-scroll ${styles.tableRegion}`} role="region" aria-label="Valori delle serie a confronto" tabIndex={0}>
           <table className="table" data-testid="series-table">
             <caption className="sr-only">Valori esatti delle serie selezionate, con periodo e stato della fonte</caption>
             <thead><tr><th scope="col">Periodo</th>{selected.map((series, index) => <th key={series.id} scope="col">{index + 1}. {series.label}</th>)}</tr></thead>
             <tbody>{comparison.rows.map((row) => <tr key={row.period}><th scope="row">{row.period}</th>{row.points.map((point, index) => <td key={selected[index].id} className="num">
-              {point ? <><span data-value={point.value}>{valueLabel(point.value, selected[index].unit)}</span><small>{point.status}{point.breakBefore ? " · Interruzione di serie" : ""}</small></> : "Non disponibile"}
+              {point ? <><span data-value={point.value}>{valueLabel(point.value, selected[index].unit)}</span><small>{point.status === "Senza note della fonte" ? "" : point.status}{point.breakBefore ? " · Interruzione di serie" : ""}</small></> : "Non disponibile"}
             </td>)}</tr>)}</tbody>
           </table>
         </div>
@@ -118,8 +118,8 @@ export default async function OfficialSeriesPage({ searchParams }: {
         <p><strong>{series.source.owner}</strong> · <a href={series.source.url}>{series.source.dataset}</a></p>
         <p>{series.points[0].period} al {series.points.at(-1)!.period} · {series.frequency === "annual" ? "Annuale" : "Mensile"} · {series.unitLabel}</p>
         <p>{series.scope}</p>
-        <p>Ultimo aggiornamento della fonte: {longDate(series.source.updatedAt)}. Acquisizione: {longDate(series.source.acquiredAt)}. Data distinta di controllo: {longDate(series.source.checkedAt)}.</p>
-        <details className="data-details"><summary>Query, licenza e impronta del file</summary>
+        <p>Ultimo aggiornamento della fonte: {longDate(series.source.updatedAt)}. Dati scaricati il {longDate(series.source.acquiredAt)}{series.source.checkedAt ? ` e ricontrollati il ${longDate(series.source.checkedAt)}` : ""}.</p>
+        <details className="data-details"><summary>File originale e licenza</summary>
           <p><a href={series.source.queryUrl}>Query ufficiale Eurostat</a> · <a href={series.source.termsUrl}>Condizioni di riuso Eurostat</a></p>
           <p>SHA-256 della risposta sorgente: <code className={styles.hash}>{series.source.sha256}</code></p>
         </details>
@@ -128,11 +128,9 @@ export default async function OfficialSeriesPage({ searchParams }: {
 
     <section className="panel" aria-labelledby="series-method-title">
       <h2 className="panel-title" id="series-method-title">Come leggere il confronto</h2>
-      <p>Questo primo catalogo include le undici funzioni COFOG italiane (totale compreso), in milioni di euro correnti o in percentuale del PIL, e l’IPCA totale di Italia, Francia, Germania e Spagna. Gli altri dataset restano nel <Link href="/dati">catalogo dati</Link>.</p>
-      <p>Stessa unità non basta: il confronto richiede anche la stessa frequenza e definizione. L’IPCA è un tasso annuo osservato ogni mese, non una variazione mensile né un livello dell’indice. Non è spesa pubblica e non viene sovrapposto a COFOG, pagamenti SIOPE o stanziamenti di bilancio.</p>
-      <p>I periodi mantengono il calendario originale. Non annualizziamo i mesi, non ribasiamo gli indici, non convertiamo le valute e non interpoliamo dati. Le lacune restano visibili; il flag di interruzione spezza la linea. Un valore stimato o provvisorio resta indicato come tale.</p>
-      <p>Le funzioni COFOG usano lo stesso settore S13 e la stessa contabilità SEC 2010. Il totale include le divisioni: sovrapporre le linee non autorizza a sommarle. Gli importi correnti non sono corretti per l’inflazione; la quota di PIL ha un denominatore diverso da un tasso di crescita.</p>
-      <p>Andamenti simili non dimostrano un rapporto di causa ed effetto, efficienza della spesa o responsabilità politica. Per il contesto: <Link href="/spese">spesa per funzione</Link> e <Link href="/governi">pagella dei governi</Link>.</p>
+      <p>Si possono confrontare la spesa pubblica italiana per settore, in euro o in rapporto al PIL, e l’inflazione di Italia, Francia, Germania e Spagna. Le altre raccolte sono nel <Link href="/dati">catalogo dei dati</Link>.</p>
+      <p>Gli importi in euro comprendono l’aumento dei prezzi. Il totale della spesa include già tutti i settori. L’inflazione misura di quanto sono cambiati i prezzi rispetto allo stesso mese dell’anno prima.</p>
+      <p>Due linee che si muovono insieme non provano che una dipenda dall’altra. Per approfondire: <Link href="/spese">spesa per settore</Link> e <Link href="/governi">pagella dei governi</Link>.</p>
     </section>
   </main>;
 }

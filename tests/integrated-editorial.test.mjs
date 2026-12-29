@@ -77,10 +77,10 @@ test("the editorial hierarchy reaches every curated dataset without changing its
 
 test("every editorial section has a concise hub preview and a real topic route", () => {
   const previewStrategies = new Map([
-    ["appalti", "IntegratedSectionPreview"],
-    ["incarichi", "IntegratedSectionPreview"],
+    ["appalti", "Collegamenti"],
+    ["incarichi", "getEditorialTopics"],
     ["spese", "IntegratedSectionPreview"],
-    ["controlli", "IntegratedSectionPreview"],
+    ["controlli", "Collegamenti"],
     ["confronti", "IntegratedSectionPreview"],
     ["trasparenza", "IntegratedDomainHub"],
   ]);
@@ -92,6 +92,10 @@ test("every editorial section has a concise hub preview and a real topic route",
     assert.ok(existsSync(topicRoutePath), `${section}: route tematica assente`);
     const hubSource = readFileSync(hubPath, "utf8");
     assert.match(hubSource, new RegExp(component));
+    // These hubs list their pages by hand: a topic left out would be unreachable from its section.
+    if (component === "Collegamenti") {
+      for (const topic of EDITORIAL_TOPICS.filter((entry) => entry.section === section)) assert.ok(hubSource.includes(`"/${section}/${topic.slug}"`), `${section}/${topic.slug}: assente dal hub`);
+    }
     assert.doesNotMatch(hubSource, /limit=\{(?:[4-9]|[1-9]\d+)\}/, `${section}: preview oltre tre righe`);
     assert.match(readFileSync(topicRoutePath, "utf8"), /EditorialTopicPage/);
   }

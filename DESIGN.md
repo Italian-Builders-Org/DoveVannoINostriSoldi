@@ -139,6 +139,8 @@ La gerarchia si costruisce con il fondo e una linea da 1px, non con l'ombra:
 
 I pulsanti, i campi della ricerca globale e i menu a tendina usano `--radius-action`. La freccia dei menu lascia spazio al valore e al bordo. Per i `select` nativi la disegna `globals.css`. Usa `data-own-chevron` soltanto se il controllo include già una freccia, come nella navigazione di sezione.
 
+Per i gruppi di filtri usa `.filter-grid`. Il modulo della pagina definisce le colonne. Tra etichetta e campo ci sono 8px, tra i campi 12px. Campi e pulsante sono allineati in basso e alti almeno 44px. Per i filtri espandibili dei cataloghi riusa `CatalogFilters`.
+
 ## 05 Components
 
 ### Shell

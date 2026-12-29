@@ -157,6 +157,45 @@ a:where(:not(.btn)):hover { color: var(--color-accent-800); }
 }
 button, input, select, textarea { font: inherit; }
 
+/* The page owns its columns. Keep control geometry and label spacing shared,
+   including catalogues with a separate label and field inside a div. */
+.filter-grid {
+  display: grid;
+  align-items: end;
+  gap: var(--space-3);
+}
+.filter-grid > :is(label, div):not(:has(input[type="checkbox"])) {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.filter-grid label,
+.filter-grid legend {
+  color: var(--color-neutral-700);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.filter-grid :is(select, input:not([type="checkbox"], [type="hidden"])) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-neutral-400);
+  border-radius: var(--radius-action);
+  background-color: var(--color-raised);
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-weight: 400;
+}
+.filter-grid :is(input, select):focus-visible { border-color: var(--color-accent); }
+.filter-grid :is(input, select):disabled { opacity: .65; }
+@media (hover: hover) and (pointer: fine) {
+  .filter-grid :is(input, select):enabled:hover { border-color: var(--color-neutral-500); }
+}
+@media (max-width: 620px) {
+  .filter-grid :is(select, input:not([type="checkbox"], [type="hidden"])) { font-size: var(--text-lg); }
+}
+
 /* One inset chevron for native dropdowns. The section breadcrumb and AI
    settings already draw their own. Keep the platform arrow in high contrast. */
 :where(select:not([multiple], [size], [data-own-chevron])) {

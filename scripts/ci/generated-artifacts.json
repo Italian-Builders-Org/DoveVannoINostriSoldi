@@ -285,6 +285,33 @@
       "trustModel": "Per-registration financing and payment cents in pnrr-progetti corpus order, joined on the exact CUP/CLP/submisura key from the pinned Italia Domani payments CSV (bytes and SHA-256 locked). Missing payment rows stay null; orphan payment rows are counted and totalled in the lock. --check without originals verifies hashes, alignment of financing with the committed corpus rows and receipt, coverage and matched totals; reproducing payments requires --input-dir. No upstream request occurs at runtime."
     },
     {
+      "id": "pnrr-sintesi",
+      "owner": "Il PNRR in sintesi (/pnrr): finanziato e pagato per missione, misura, amministrazione, Regione, anno di fine e dimensione; nomi di Province e Comuni usati dalla ricerca",
+      "files": [
+        "src/data/generated/pnrr-sintesi.json",
+        "src/data/generated/pnrr-luoghi.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/pnrr_sintesi.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_pnrr_sintesi.py"
+      ],
+      "nodeTests": [
+        "tests/pnrr-sintesi.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/pnrr_sintesi.py",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/pnrr-payments.source.json",
+      "trustModel": "Somme in centesimi delle righe pubbliche del catalogo e dell'indice dei pagamenti, verificati per hash. Ogni suddivisione deve ridare il totale dichiarato dalla ricevuta dei pagamenti; --check ricostruisce i due file.",
+      "publication": null
+    },
+    {
       "id": "anac-awardees-coverage",
       "owner": "ANAC awardees and awards coverage contract",
       "files": [

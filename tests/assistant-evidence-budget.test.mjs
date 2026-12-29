@@ -110,3 +110,20 @@ test("two rich sources are both kept with fewer rows, and the cut is declared", 
   assert.ok(chatEvidenceJson(fitted.results).length <= 16_000);
   assert.ok(fitted.results.some((result) => result.righeOmesse?.rows > 0));
 });
+
+test('two sources slightly over the limit lose file details first, not the regions asked for', () => {
+  const region = (index) => ({ name: `Regione ${index}`, valuesEuros: 'x'.repeat(380) });
+  const source = (dataset) => ({ dataset, title: dataset, sources: [] });
+  const regions = Array.from({ length: 21 }, (_, index) => region(index));
+  const items = [
+    { query: { dataset: 'openbdap_ssn_conto_economico' }, data: { regions, provenance: { sha: 'y'.repeat(3_000) } }, source: source('a') },
+    { query: { dataset: 'salute_posti_letto' }, data: { rows: Array.from({ length: 5 }, (_, index) => region(index)) }, source: source('b') },
+  ];
+  const { results } = fitChatEvidenceResults(items, 12_500);
+  assert.equal(results[0].data.regions.length, 21);
+  assert.equal(results[0].data.provenance, undefined);
+  // When rows must go, as many as fit stay.
+  const tight = fitChatEvidenceResults(items, 10_500).results;
+  assert.ok(tight[0].data.regions.length >= 15, String(tight[0].data.regions.length));
+  assert.equal(tight[0].righeOmesse.regions, 21 - tight[0].data.regions.length);
+});

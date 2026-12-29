@@ -16,7 +16,7 @@ function record(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 }
 
-function groupsIn(index: unknown): SiteDataGroup[] {
+export function groupsIn(index: unknown): SiteDataGroup[] {
   const rows = record(index).righe;
   return (Array.isArray(rows) ? rows : []).map(record).flatMap(({ codice, titolo, dataset }) =>
     typeof codice === "string" && typeof titolo === "string" ? [{ code: codice, title: titolo.slice(0, 200), ...(typeof dataset === "string" ? { dataset } : {}) }] : []);
@@ -58,4 +58,20 @@ export function siteDataEvidence(data: unknown): { evidence: AiEvidence; page: A
     } catch { return []; }
   }).slice(0, 6);
   return { evidence: { dataset: "dati_sito", title: title.slice(0, 160), ...(page ? { href: page.href } : {}), sources }, page };
+}
+
+const TABLES_READ = 2;
+const TABLE_ROWS = 60;
+/** Tables about the reading itself, never the answer. */
+const SERVICE_TABLE = /provenance|provenienza|source|fonti|receipt|sha|url/iu;
+
+/** A group that keeps its rows in separate tables shows only references to them: read the short ones too,
+ * otherwise the model has the notes of a study without its figures. A table that fails is left out. */
+export async function withSiteTables(data: unknown, read: ReadIndex): Promise<unknown> {
+  const { codice, tabelle, uso: _uso, ...rest } = record(data);
+  void _uso;
+  if (typeof codice !== "string" || !Array.isArray(tabelle)) return data;
+  const names = tabelle.map(record).flatMap(({ table, righe }) => typeof table === "string" && typeof righe === "number" && righe > 0 && righe <= TABLE_ROWS && !SERVICE_TABLE.test(table) ? [table] : []).slice(0, TABLES_READ);
+  const rows = await Promise.all(names.map((table) => read({ dataset: "dati_sito", code: codice, table, limit: TABLE_ROWS }).then((page) => [[table, record(page).dati]] as const, () => [])));
+  return { codice, ...rest, ...(rows.flat().length ? { righePerTabella: Object.fromEntries(rows.flat()) } : {}) };
 }

@@ -65,16 +65,16 @@ test('real questions find their dataset among the detailed ones', () => {
   ]) assert.ok([...relevantDatasets([question])].some((entry) => entry.includes(id)), `${question} → ${id}`);
 });
 
-test('a dataset chosen by title alone is planned again with its filters; an empty plan is checked against the full catalogue', async () => {
+test('a dataset chosen by title alone is planned again with its filters; an empty plan is checked against the lists of the site', async () => {
   const hidden = datasetCatalog.find(({ id }) => !relevantDatasets(['Quanto hanno speso i Comuni nel 2025?']).has(id)).id;
   const systems = [];
   await run((body) => { if (body.stream) return stream('Ok.'); systems.push(body.messages[0].content); return plan({ queries: [{ dataset: hidden }] }); }, { onDelta() {} });
   assert.equal(systems.length, 2);
   assert.ok(!systems[0].includes(`["${hidden}"`) && systems[1].includes(`["${hidden}"`));
   const empty = [];
-  const result = await run((body) => { empty.push(body.messages[0].content.length); return plan({}); }, { prompt: 'Quanti gatti vivono in Italia oggi?' });
-  assert.equal(empty.length, 2); assert.ok(empty[1] > empty[0] * 1.5);
-  assert.match(result.text, /non consulta ancora/);
+  const result = await run((body) => { empty.push(body.messages[0].content); return plan({}); }, { prompt: 'Quanti gatti vivono in Italia oggi?' });
+  assert.equal(empty.length, 2); assert.match(empty[1], /\nPAGINE\n/);
+  assert.match(result.text, /Non ho trovato/);
 });
 
 test('the population used as denominator is cited as population, not as municipal payments', async () => {

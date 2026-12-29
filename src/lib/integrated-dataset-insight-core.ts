@@ -149,9 +149,15 @@ export function detectInsightRoles(headers: readonly string[]): InsightColumnRol
   };
 }
 
+/**
+ * Amounts that must not be added by recipient: Consip ceilings with purchases, and the pay of one person
+ * over several years with the legal maximum.
+ */
+const NOT_ADDITIVE = new Set(["auto-welfare", "indennita-organi"]);
+
 /** True when the dataset can support a top-recipient reading. */
 export function isInsightCapable(headers: readonly string[], queryable: boolean, datasetId?: string): boolean {
-  if (!queryable || datasetId === "auto-welfare") return false;
+  if (!queryable || (datasetId !== undefined && NOT_ADDITIVE.has(datasetId))) return false;
   // Layered datasets mix individual records and accounting aggregates. A
   // recipient ranking requires a dedicated view for each layer.
   if (headers.includes("strato")) return false;
@@ -342,8 +348,8 @@ export function aggregateRecipientInsights(
 }
 
 /** Short catalog badge without loading rows. */
-export function insightCapabilityBadge(headers: readonly string[], queryable: boolean): string | null {
-  if (!isInsightCapable(headers, queryable)) return null;
+export function insightCapabilityBadge(headers: readonly string[], queryable: boolean, datasetId: string): string | null {
+  if (!isInsightCapable(headers, queryable, datasetId)) return null;
   return "Con destinatari e importi";
 }
 

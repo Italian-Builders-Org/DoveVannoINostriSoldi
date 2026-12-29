@@ -28,25 +28,29 @@ export default function TransparencyPage() {
           href: "/controlli/segnalazioni",
           title: "Segnalazioni da verificare",
           summary: "Domande agli enti, ordinate per priorità, con la fonte di ognuna.",
-          metric: "168 casi",
+          metric: "168",
+          unit: "domande aperte",
         },
         {
           href: "/corte-dei-conti",
           title: "Delibere della Corte dei conti",
           summary: "Pareri sui bilanci di Comuni, Province e aziende sanitarie dal 2020, ricercabili per ente, anno e tema.",
           metric: "2020-2026",
+          unit: "ente per ente",
         },
         {
           href: "/confronti/catalogo",
           title: "Confronti fra enti",
           summary: "Consulenze, contratti e istituzioni messi a confronto, con i limiti di ogni confronto.",
-          metric: "90 confronti",
+          metric: "90",
+          unit: "confronti",
         },
         {
           href: "/controlli/working-set",
           title: "Casi da verificare",
           summary: "Elenco dei casi raccolti e ancora da esaminare.",
-          metric: "3.144 casi",
+          metric: "3.144",
+          unit: "casi raccolti",
         },
       ]}
     />

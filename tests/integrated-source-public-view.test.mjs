@@ -546,7 +546,7 @@ test("the server boundary and pages preserve missing, zero and async Next route 
   assert.doesNotMatch(editorial, /href=\{result\.dataset\.provenanceHref\}/);
   assert.match(editorial, /row\.sourceUrls\[0\]/);
   assert.match(editorial, /sourceMetadata\.canonicalUrls\[0\]/);
-  assert.match(editorial, /DatasetInsightPanel|loadDatasetInsights/);
+  assert.match(editorial, /sintesiTema/);
 
   const publicSurface = files.join("\n");
   assert.doesNotMatch(publicSurface, /\/Users\//);

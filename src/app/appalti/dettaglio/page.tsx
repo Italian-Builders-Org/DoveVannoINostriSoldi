@@ -20,7 +20,8 @@ export default function ProcurementDetailPage() {
           href: "/appalti",
           title: "Tutti gli appalti del 2025",
           summary: "Quanti sono, quanto valgono e con quale procedura sono stati affidati.",
-          metric: "1.453.918 contratti",
+          metric: "1.453.918",
+          unit: "contratti",
         },
       ]}
     />

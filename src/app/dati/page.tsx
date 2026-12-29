@@ -66,7 +66,7 @@ function DatasetCard({
   const related = relatedReadingForDataset(dataset);
   const evidence = INTEGRATED_EVIDENCE_LABELS[dataset.evidenceLabel];
   const undeclaredReuse = dataset.licenseStatus === "not-declared";
-  const numbersBadge = insightCapabilityBadge(dataset.headers, dataset.queryable);
+  const numbersBadge = insightCapabilityBadge(dataset.headers, dataset.queryable, dataset.id);
   return (
     <li className={styles.datasetCard}>
       <div className={styles.cardTopline}>

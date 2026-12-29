@@ -1,9 +1,13 @@
 import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import IntegratedSurfacePreview from "@/components/integrated-surface-preview";
+import dossier from "@/components/dossier/dossier.module.css";
+import { BarreCifre } from "@/components/grafici-cifre";
 import { integer, longDate, percent } from "@/lib/format";
 import { getEditorialSurfacePreview } from "@/lib/integrated-editorial";
 import { mefParticipationsSnapshot as snapshot } from "@/lib/mef-participations-snapshot";
+import { elencoPartecipate } from "@/lib/partecipate-store";
+import { readableName } from "@/lib/readable-case";
 import styles from "./partecipazioni.module.css";
 
 export const metadata = publicPageMetadata({
@@ -22,20 +26,20 @@ function requireParticipationPreview() {
 
 const participationPreview = requireParticipationPreview();
 
-export default function ParticipationsPage() {
+export default async function ParticipationsPage() {
+  const companyPages = (await elencoPartecipate()).perCf;
   const directShare = snapshot.totals.participationRecords > 0
     ? (snapshot.totals.directParticipationRecords / snapshot.totals.participationRecords) * 100
     : 0;
 
   return (
-    <main className="shell page">
+    <main className={`shell page ${dossier.pagina}`}>
 
       <div className="page-intro">
         <h1>Partecipazioni pubbliche</h1>
         <p>
-          Relazioni dichiarate dalle amministrazioni nel censimento MEF, riferite al{" "}
-          {longDate(snapshot.referenceDate)}. Una partecipazione non significa automaticamente che
-          la società sia oggi controllata dalla PA o operi per essa.
+          Le società e gli altri organismi in cui gli enti pubblici hanno una quota, al {longDate(snapshot.referenceDate)}.
+          Avere una quota non vuol dire controllare la società.
         </p>
         <p>
           <Link href="/partecipazioni/societa">Cerca una società</Link> per vedere bilanci, soci e consulenze, oppure leggi lo{" "}
@@ -47,7 +51,7 @@ export default function ParticipationsPage() {
         <div>
           <span className="stat-label">Partecipazioni dichiarate</span>
           <span className="stat-value">{integer(snapshot.totals.participationRecords)}</span>
-          <span className="stat-note">una riga per ogni ente-società</span>
+          <span className="stat-note">una per ogni ente e società</span>
         </div>
         <div>
           <span className="stat-label">Amministrazioni dichiaranti</span>
@@ -85,12 +89,12 @@ export default function ParticipationsPage() {
             </li>
           </ul>
           <p className={styles.note}>
-            Composizione delle relazioni nella rilevazione.
+            Una quota è indiretta quando passa da un’altra società.
           </p>
         </section>
 
         <section className="panel">
-          <h2 className="panel-title">Indicazioni dichiarate nella rilevazione</h2>
+          <h2 className="panel-title">Che cosa dichiarano gli enti</h2>
           <dl className={styles.evidence}>
             <div>
               <dt>Controllo analogo dichiarato</dt>
@@ -101,7 +105,7 @@ export default function ParticipationsPage() {
               <dd>{integer(snapshot.declaredEvidence.directAwardRecords)}</dd>
             </div>
             <div>
-              <dt>Entrambi i segnali</dt>
+              <dt>Tutti e due</dt>
               <dd>{integer(snapshot.declaredEvidence.bothSignalsRecords)}</dd>
             </div>
           </dl>
@@ -109,10 +113,17 @@ export default function ParticipationsPage() {
         </section>
       </div>
 
-      <IntegratedSurfacePreview preview={participationPreview} />
-
       <section className="panel">
-        <h2 className="panel-title">Organizzazioni dichiarate da più amministrazioni</h2>
+        <h2 className="panel-title">Le società con più enti pubblici fra i soci</h2>
+        <BarreCifre larghe etichetta="Amministrazioni che partecipano a ogni società" righe={snapshot.topCompaniesByDeclaringAdministrations.map((company) => ({
+          id: company.taxCode,
+          nome: readableName(company.name),
+          valore: company.declaringAdministrations,
+          cifra: integer(company.declaringAdministrations),
+          href: companyPages.has(company.taxCode) ? `/partecipazioni/societa/${company.taxCode}` : undefined,
+        }))} />
+        <details className="data-details">
+          <summary>Nomi e codici fiscali come nella fonte</summary>
         <p className={styles.tableHint} id="participations-table-hint">
           Scorri lateralmente per codice fiscale e numero di amministrazioni. Da tastiera usa
           Freccia sinistra e Freccia destra.
@@ -138,10 +149,13 @@ export default function ParticipationsPage() {
             </tbody>
           </table>
         </div>
+        </details>
         <p className={styles.note}>
-          Conteggio delle amministrazioni con una relazione nel CSV MEF {snapshot.referenceYear}.
+          Quante amministrazioni hanno dichiarato al MEF una quota, diretta o indiretta, nel {snapshot.referenceYear}.
         </p>
       </section>
+
+      <IntegratedSurfacePreview preview={participationPreview} />
 
       <section className="panel">
         <h2 className="panel-title">Da dove arrivano i dati</h2>

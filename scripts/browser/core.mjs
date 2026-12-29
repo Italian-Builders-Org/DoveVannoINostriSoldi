@@ -157,7 +157,7 @@ async function assertCohesionStatusLayout(page, label) {
     const section = [...main.querySelectorAll("section")].find(
       (candidate) => candidate.querySelector("h2")?.textContent?.trim() === "A che punto sono i progetti",
     );
-    const list = section?.querySelector("ul");
+    const list = section?.querySelector("ol");
     if (!section || !list) return null;
 
     const listRect = list.getBoundingClientRect();

@@ -5230,7 +5230,7 @@
     },
     {
       "id": "tribunali",
-      "owner": "Tempi dei tribunali e delle corti d'appello (/tribunali): giorni per chiudere le cause, cause aperte e arretrato per ufficio dal 2019 a giugno 2026, durata effettiva 2014-2025 e cause arrivate e chiuse 2019-2025, Ministero della Giustizia",
+      "owner": "Tempi dei tribunali e delle corti d'appello (/tribunali): giorni per chiudere le cause, cause aperte e arretrato per ufficio dal 2019 a giugno 2026, durata effettiva 2014-2025 e cause arrivate e chiuse 2019-2025, Ministero della Giustizia. Riuso per fini non commerciali, citando la fonte",
       "files": [
         "src/data/generated/tribunali.receipt.json"
       ],

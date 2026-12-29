@@ -1821,7 +1821,8 @@ con `--check`.
   bloccati per byte e SHA-256 in `scripts/etl/specs/tribunali.source.json`.
 - **Condizioni:** le [note legali](https://datiestatistiche.giustizia.it/it/note_legali.page) parlano
   di riproduzione per fini non commerciali con citazione della fonte; non c'è una licenza aperta.
-  Per questo il payload non è nel repository e la pubblicazione aspetta una conferma scritta.
+  Fonte e condizioni sono scritte sulla pagina e nella voce MCP `tribunali`. Il payload non è nel
+  repository; chi riusa i dati deve rispettare le stesse condizioni.
 - **Snapshot:** `src/data/generated/tribunali.json` in `dvns_snapshots`, con ricevuta versionata;
   prodotto da `scripts/etl/tribunali.py`. Le posizioni sulla mappa vengono dai confini ISTAT
   (`scripts/maps/generate_tribunali_points.mjs`).

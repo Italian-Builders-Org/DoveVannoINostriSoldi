@@ -30,10 +30,10 @@ const parziale = { e: esterni.at(-1)!, d: dipendenti.at(-1)! };
 
 /** What each list counts, in plain words. */
 const UNITA: Readonly<Record<string, string>> = {
-  "consulenze-legali": "incarichi legali",
-  pnrr: "voci tra incarichi e spese PNRR",
+  "consulenze-legali": "incarichi ad avvocati esterni",
+  pnrr: "incarichi per il PNRR",
   nominativi: "incarichi con nome e compenso",
-  "personale-organi": "voci su personale e organi",
+  "personale-organi": "dipendenti pubblici, dove lavorano",
 };
 
 type Riga = Readonly<{ year: number; assignments: number; paidCents: number }>;

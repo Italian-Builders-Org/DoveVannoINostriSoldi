@@ -39,7 +39,6 @@ test("the editorial hierarchy reaches every curated dataset without changing its
   };
 
   for (const topic of EDITORIAL_TOPICS) {
-    assert.ok(topic.facts.length > 0, `${topic.slug}: fatti assenti`);
     assert.ok(topic.readingNotes.length > 0, `${topic.slug}: limiti assenti`);
     assert.ok(topic.datasets.length > 0, `${topic.slug}: dataset assenti`);
     assert.equal(
@@ -213,13 +212,5 @@ test("the affitti claim matches the checked-in row projection", () => {
 
   const topic = EDITORIAL_TOPICS.find((candidate) => candidate.slug === "affitti");
   assert.ok(topic);
-  assert.ok(
-    topic.facts.some((fact) => fact.value === "1" && /canone e superficie/i.test(fact.label)),
-    "la pagina deve dichiarare l'unica riga con canone e superficie positivi",
-  );
   assert.match(topic.hubSummary, /un solo record/i);
-  assert.ok(
-    topic.facts.some((fact) => /benchmark €\/m² generali/i.test(fact.label) && fact.value === "0"),
-    "la pagina deve distinguere il singolo rapporto da un benchmark generale",
-  );
 });

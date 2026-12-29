@@ -41,6 +41,8 @@ type RelatedView = Readonly<{
   title: string;
   summary: string;
   metric: string;
+  /** What the figure counts. */
+  unit?: string;
 }>;
 
 type IntegratedDomainHubProps = Readonly<{
@@ -62,9 +64,6 @@ export default async function IntegratedDomainHub({
 }: IntegratedDomainHubProps) {
   const overview = await getIntegratedDataOverview();
   const selected = overview.datasets.filter((dataset) => domains.includes(dataset.domain));
-  const publicRows = selected.reduce((sum, dataset) => sum + dataset.publicRows, 0);
-  const sourceRows = selected.reduce((sum, dataset) => sum + dataset.sourceRows, 0);
-  const queryable = selected.filter((dataset) => dataset.queryable).length;
   const topics = getEditorialTopics(editorialSection);
 
   return (
@@ -73,25 +72,6 @@ export default async function IntegratedDomainHub({
         <h1>{title}</h1>
         <p>{introduction}</p>
       </header>
-
-      <section className="stat-strip stat-overview" aria-label={`Copertura: ${title}`}>
-        <div>
-          <span className="stat-label">Raccolte di dati</span>
-          <span className="stat-value">{integer(selected.length)}</span>
-        </div>
-        <div>
-          <span className="stat-label">Consultabili sul sito</span>
-          <span className="stat-value">{integer(queryable)}</span>
-        </div>
-        <div>
-          <span className="stat-label">Righe nei file originali</span>
-          <span className="stat-value">{integer(sourceRows)}</span>
-        </div>
-        <div>
-          <span className="stat-label">Righe consultabili</span>
-          <span className="stat-value">{integer(publicRows)}</span>
-        </div>
-      </section>
 
       <aside className="notice">
         <p>{interpretation}</p>
@@ -113,13 +93,6 @@ export default async function IntegratedDomainHub({
                   <h3><Link href={`/${topic.section}/${topic.slug}`}>{topic.title}</Link></h3>
                 </div>
                 <p>{topic.hubSummary}</p>
-                <ul>
-                  {topic.facts.slice(0, 2).map((fact) => (
-                    <li key={`${topic.slug}-${fact.label}`}>
-                      <strong>{fact.value}</strong> {fact.label.toLocaleLowerCase("it-IT")}
-                    </li>
-                  ))}
-                </ul>
               </div>
             </article>
           ))}
@@ -127,6 +100,7 @@ export default async function IntegratedDomainHub({
             <article className={styles.feature} key={view.href}>
               <div className={styles.featureMetric}>
                 <strong>{view.metric}</strong>
+                {view.unit && <span>{view.unit}</span>}
               </div>
               <div className={styles.featureCopy}>
                 <div className={styles.featureTitle}><h3><Link href={view.href}>{view.title}</Link></h3></div>

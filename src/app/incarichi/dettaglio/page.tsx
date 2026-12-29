@@ -20,13 +20,15 @@ export default function AppointmentsDetailPage() {
           href: "/incarichi",
           title: "Gli incarichi in tutta Italia",
           summary: "Quanti sono e quanto valgono gli incarichi a persone esterne e a dipendenti pubblici.",
-          metric: "dal 2023 al 2026",
+          metric: "2023-2026",
+          unit: "tutte le amministrazioni",
         },
         {
           href: "/pnrr/incarichi",
           title: "Incarichi PNRR di INDIRE",
           summary: "Contratti e compensi, uno per uno.",
-          metric: "88 incarichi",
+          metric: "88",
+          unit: "incarichi",
         },
       ]}
     />

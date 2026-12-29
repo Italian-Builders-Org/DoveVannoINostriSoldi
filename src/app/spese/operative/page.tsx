@@ -20,13 +20,15 @@ export default function OperatingSpendingPage() {
           href: "/spese/consulenze",
           title: "Consulenze dei ministeri",
           summary: "Pagamenti 2024 e 2025 per consulenze e collaborazioni.",
-          metric: "268 righe",
+          metric: "2024-2025",
+          unit: "ministero per ministero",
         },
         {
           href: "/spese/territoriale",
           title: "Quanto spende lo Stato in ogni regione",
           summary: "Importi per regione, per abitante e per tipo di spesa.",
-          metric: "20.268 righe",
+          metric: "2023",
+          unit: "Regione per Regione",
         },
       ]}
     />

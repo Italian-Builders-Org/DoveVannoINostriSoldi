@@ -16,7 +16,7 @@
 .barre small { text-align: right; font-size: var(--text-xs); font-variant-numeric: tabular-nums; color: var(--color-neutral-600); }
 .barre[data-larghe] { columns: 1; }
 .barre[data-larghe] li { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr) 7rem; padding: 6px 0; font-size: var(--text-md); }
-.barre[data-larghe] li:has(> small) { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr) 7rem 9rem; }
+.barre[data-larghe]:has(small) li { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr) 7rem 10rem; }
 .anni { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--space-6); }
 .anni a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--color-neutral-400); color: var(--color-text); text-decoration: none; font-variant-numeric: tabular-nums; }
 .anni a:hover { border-color: var(--color-text); }
@@ -27,7 +27,7 @@
   .colonne :is(small, em) { font-size: var(--text-xs); }
   .colonne[data-fitte] { gap: 3px; }
   .colonne[data-fitte] :is(small, em) { letter-spacing: -.06em; }
-  .barre li, .barre li:has(> small), .barre[data-larghe] li, .barre[data-larghe] li:has(> small) { grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; padding: 8px 0; font-size: var(--text-md); }
+  .barre li, .barre li:has(> small), .barre[data-larghe] li, .barre[data-larghe]:has(small) li { grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; padding: 8px 0; font-size: var(--text-md); }
   .barre i { grid-row: 2; grid-column: 1 / -1; height: 10px; }
   .barre small { grid-row: 3; grid-column: 1 / -1; padding-top: 4px; text-align: left; }
 }

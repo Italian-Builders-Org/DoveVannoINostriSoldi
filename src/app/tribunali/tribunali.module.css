@@ -30,7 +30,7 @@
 .ricerca input { width: 100%; min-height: 48px; padding: 0 14px; box-sizing: border-box; border: 1px solid var(--color-neutral-500); background: var(--color-raised); color: var(--color-text); font: inherit; font-size: var(--text-lg); }
 .ricerca > p { margin: 8px 0 0; font-size: var(--text-sm); }
 .ricerca ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-neutral-500); border-top: 0; background: var(--color-raised); }
-.ricerca li + li { border-top: 1px solid var(--color-neutral-200); }
+.ricerca li + li { border-top: 1px solid var(--color-divider); }
 .ricerca li button { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; min-height: 44px; padding: 0 14px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ricerca li button:hover { background: var(--color-surface); }
 .ricerca li button:focus-visible { outline-offset: -3px; }
@@ -38,7 +38,7 @@
 
 .pannello { margin-top: 20px; scroll-margin-top: 6rem; }
 .scheda p { margin: 0; line-height: 1.55; }
-.scheda h3 { margin: 0; font-size: var(--text-3xl); letter-spacing: -.02em; line-height: 1.2; }
+.scheda h3 { margin: 0; font-size: var(--text-2xl); letter-spacing: -.02em; line-height: 1.2; }
 .scheda .tipo, .scheda .distretto { font-size: var(--text-sm); color: var(--color-neutral-600); }
 .scheda .cifra { margin: 12px 0 4px; font-size: var(--text-h1); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; }
 .voci { margin: 12px 0 0; }

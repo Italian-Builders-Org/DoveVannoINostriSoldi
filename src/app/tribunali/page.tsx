@@ -157,7 +157,7 @@ function Studio({ data }: Readonly<{ data: Tribunali }>) {
 
       <Sezione id="durata" titolo="Quanto sono durate davvero le cause">
         <p>I giorni visti finora sono una stima per il futuro. Il Ministero misura anche quanto è durata in media ogni causa chiusa. Nei tribunali le cause civili ordinarie chiuse nel {dUltimo} sono durate {numero(dTribunali.giorni.at(-1)!)} giorni, più dei {numero(dTribunali.giorni[d19])} del 2019. La durata è cresciuta in {cresciute} tribunali su {tribunali}.</p>
-        <p>Le due misure non si contraddicono. Quando un ufficio chiude le cause rimaste indietro, le cause aperte diminuiscono, ma la durata media di quelle chiuse sale.</p>
+        <p>Le due misure non si contraddicono. Quando un ufficio chiude le cause rimaste indietro, le cause aperte diminuiscono, ma la durata media di quelle chiuse sale. Per lo stesso motivo la media di un singolo ufficio può cambiare molto da un anno all&apos;altro.</p>
         <div className={dossier.due}>
           {([["Tribunali", dTribunali], ["Corti d'appello", dAppello]] as const).map(([nome, d]) => (
             <figure key={nome} data-durata={d.tipo}>

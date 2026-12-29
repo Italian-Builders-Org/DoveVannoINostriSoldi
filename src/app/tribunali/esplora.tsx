@@ -56,7 +56,7 @@ function Scheda({ u, scelta, italia, posizione, dati }: Readonly<{ u: RigaUffici
             {civile && vecchie !== null && vecchie !== undefined && <div><dt>Aperte da più di {u.tipo === "tribunale" ? "tre" : "due"} anni</dt><dd>{numero(vecchie)}<small>{numero(dati!.civile.vecchie[0]!)} a fine 2019</small></dd></div>}
             {civile && obiettivo && <div><dt>Cause del {u.tipo === "tribunale" ? "2017" : "2018"}-2022 già chiuse</dt><dd>{uno(100 * (1 - obiettivo[1] / obiettivo[0]))}%<small>obiettivo 90%, ne restano {numero(obiettivo[1])}</small></dd></div>}
             {civile && f && <div><dt>Cause arrivate e chiuse nel 2025</dt><dd>{numero(f.arrivate.at(-1)!)} e {numero(f.chiuse.at(-1)!)}<small>{f.mancanti.at(-1) ? `manca il dato di ${f.mancanti.at(-1) === 1 ? "un mese" : `${f.mancanti.at(-1)} mesi`} per una materia` : "liti civili, lavoro e previdenza"}</small></dd></div>}
-            {civile && durata && <div><dt>Durata media delle cause ordinarie chiuse nel 2025</dt><dd>{gg(durata.at(-1)!)}<small>{numero(durata[5])} nel 2019</small></dd></div>}
+            {civile && durata && <div><dt>Durata media delle cause ordinarie chiuse nel 2025</dt><dd>{gg(durata.at(-1)!)}<small>{numero(durata.at(-2)!)} nel 2024, {numero(durata[5])} nel 2019</small></dd></div>}
           </dl>
         </>
       ) : null}

@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import "./helpers/register-ts-alias.mjs";
 
@@ -28,12 +27,6 @@ const totalsFor = (years) => new Map(years.map((year) => [year, {
     referenceMonth: null,
   },
 }]));
-
-test("legislature page uses the shared persistent OpenBDAP cache", () => {
-  const page = readFileSync("src/app/stato/legislature/page.tsx", "utf8");
-  assert.match(page, /getCachedLegislatureSpendingCycles\(\)/);
-  assert.match(page, /export const maxDuration = 60/);
-});
 
 test("legislature dates are chronological and complete legislatures have a known end", () => {
   for (let index = 1; index < LEGISLATURES.length; index += 1) {

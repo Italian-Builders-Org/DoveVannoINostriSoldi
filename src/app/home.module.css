@@ -128,31 +128,27 @@
 .heroYearPicker :global(.year-picker div > button[aria-current="true"]::after) {
   display: none;
 }
-.territoryRegions { display: grid; gap: 12px; padding: 24px 0 8px; }
-.territoryRegions h2 { margin: 0; font-size: var(--text-2xl); }
-.territoryRegions > p { margin: 0; color: var(--color-neutral-600); max-width: 62ch; }
-.territoryRegionList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.shortcuts { display: grid; gap: 16px; padding: 24px 0 8px; }
+.shortcuts h2 { margin: 0; font-size: var(--text-2xl); }
+.shortcuts ul { margin: 0; padding: 0; list-style: none; }
+.shortcutList { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--color-neutral-300); background: var(--color-neutral-300); }
+.shortcutList li { display: grid; }
+.shortcutList a { display: flex; gap: 14px; padding: 18px; background: var(--color-raised); color: var(--color-neutral-700); font-size: var(--text-md); line-height: 1.45; text-decoration: none; }
+.shortcutList svg { flex: none; margin-top: 1px; color: var(--color-accent-700); }
+.shortcutList strong { display: block; margin-bottom: 2px; color: var(--color-text); font-size: var(--text-lg); font-weight: 600; }
+.regionTitle { margin: 8px 0 -8px; font-weight: 600; }
+.regionList { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.regionList a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text); text-decoration: underline; text-decoration-color: var(--color-neutral-400); text-underline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) {
+  .shortcutList a:hover { background: var(--color-surface); }
+  .shortcutList a:hover strong, .regionList a:hover { color: var(--color-accent-700); }
 }
-.territoryRegionList a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 14px;
-  font-size: var(--text-md);
-  font-weight: 600;
-  color: var(--color-text);
-  text-decoration: none;
-  background: var(--color-surface);
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-action);
+@media (max-width: 1040px) { .shortcutList { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) {
+  .shortcutList a { gap: 10px; padding: 14px 12px; }
+  .shortcutList a > span { font-size: var(--text-sm); }
 }
-.territoryAll { color: var(--color-accent-700); border-color: color-mix(in srgb, var(--color-accent-700) 35%, var(--color-neutral-300)); }
+@media (max-width: 460px) { .shortcutList a { flex-direction: column; } }
 
 @media (max-width: 1220px) {
   .actions { column-gap: 16px; }
@@ -296,10 +292,10 @@
 .mapsFeature { display: grid; gap: 16px; padding-top: 24px; }
 .explorationHeading h2,
 .mapsFeature h2 { margin: 0; font-size: var(--text-2xl); font-weight: 600; letter-spacing: -.025em; }
-.mapsMosaic { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-.mapsMosaic a { display: flex; align-items: center; gap: 16px; min-height: 44px; color: var(--color-text); text-decoration: none; transition: transform var(--press-duration) var(--ease-out); }
+.mapsMosaic { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.mapsMosaic a { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--color-text); text-decoration: none; transition: transform var(--press-duration) var(--ease-out); }
 .mapsMosaic a:active { transform: scale(.985); }
-.mapsMosaic img { flex: none; width: clamp(72px, 8vw, 104px); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; transition: transform 300ms var(--ease-out); }
+.mapsMosaic img { flex: none; width: clamp(72px, 7vw, 92px); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; transition: transform 300ms var(--ease-out); }
 .mapsTag { font-size: var(--text-md); font-weight: 600; }
 @media (max-width: 960px) {
   .mapsMosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
@@ -307,6 +303,8 @@
 @media (max-width: 520px) {
   .mapsMosaic a { flex-direction: column; gap: 8px; text-align: center; }
   .mapsMosaic img { width: 88px; }
+  /* Five maps on two columns: the last one stands in the middle. */
+  .mapsMosaic li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 /* Hover is a pointer affordance; touch screens keep the resting style. */

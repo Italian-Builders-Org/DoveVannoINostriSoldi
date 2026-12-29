@@ -248,7 +248,6 @@ export default async function MasafLogisticaMercatiPage({
   return (
     <main className="shell page">
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>MASAF · PNRR {meta.measure.pnrrCode} · linea {meta.measure.line}</p>
         <h1>Logistica dei mercati agroalimentari all&apos;ingrosso</h1>
         <p>
           {integer(meta.counts.projects)} progetti della <strong>sola linea Mercati</strong> · {meta.referencePeriod.label}.

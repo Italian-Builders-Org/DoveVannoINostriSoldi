@@ -1,6 +1,7 @@
 import "server-only";
 
 import { eurostatCofogMetadata, queryEurostatCofog } from "@/lib/eurostat-cofog-snapshot";
+import { COFOG_EVERYDAY_LABELS } from "@/lib/home-italy-funnel";
 import { getGovernmentScorecardV6SupplementalSnapshot } from "@/lib/data/government-scorecard-page-contract";
 
 export type OfficialPoint = Readonly<{ period: string; value: number; status: string; breakBefore: boolean }>;
@@ -27,16 +28,16 @@ export function getOfficialSeriesCatalog(): readonly OfficialSeries[] {
     for (const entry of cofog.functions) {
       catalog.push({
         id: `cofog-${entry.code}-${unit}`,
-        label: `${entry.label} · Italia`,
+        label: COFOG_EVERYDAY_LABELS[entry.code] ?? entry.label,
         family: `cofog-${unit}`,
         unit,
         unitLabel: unit === "MIO_EUR" ? "milioni di euro correnti" : "% del PIL",
         frequency: "annual",
-        scope: "Spesa delle PA (S13), competenza economica SEC 2010",
+        scope: "Spesa di tutti gli enti pubblici italiani, con le regole di contabilità europee",
         points: cofog.observations.filter((point) => point.function === entry.code).map((point) => ({
           period: String(point.year),
           value: unit === "MIO_EUR" ? point.amountCents / 100_000_000 : point.shareOfGdpHundredths / 100,
-          status: point.flag ? cofog.flags[point.flag] : "Nessun flag della fonte",
+          status: point.flag ? cofog.flags[point.flag] : "Senza note della fonte",
           breakBefore: point.flag === "b",
         })),
         source: {
@@ -61,7 +62,7 @@ export function getOfficialSeriesCatalog(): readonly OfficialSeries[] {
   for (const geography of inflation.geographies) {
     catalog.push({
       id: `hicp-${geography.geography}`,
-      label: `IPCA totale · ${names[geography.geography]}`,
+      label: `Inflazione · ${names[geography.geography]}`,
       family: "hicp-total-annual-change",
       unit: "RCH_A",
       unitLabel: "% rispetto allo stesso mese dell’anno precedente",

@@ -13,6 +13,7 @@ import {
   loadAnacOperatorIndexMeta,
 } from "@/lib/data/anac-operator-awards-index";
 import {
+  countAuthoritiesByYear,
   parseOperatorHistorySearch,
   operatorHistoryHref,
   selectOperatorHistoryPage,
@@ -36,6 +37,10 @@ function formatDecimalEuro(value: string | null): string {
   const amount = Number(value);
   if (!Number.isFinite(amount)) return value;
   return DECIMAL_EURO_FMT.format(amount);
+}
+
+function formatOptionalCount(value: number | null | undefined): string {
+  return value === null || value === undefined ? "n.d." : integer(value);
 }
 
 function yearRange(min: number | null, max: number | null): string {
@@ -121,6 +126,7 @@ export default async function OperatoreDetailPage({
       operatorHistoryHref(ref, { ...query, page: Math.max(1, page.pageCount) }),
     );
   }
+  const authoritiesByYear = countAuthoritiesByYear(operator.detail.filterRows);
   const awards = await readOperatorHistoryAwards(operator, page.positions);
   const href = (number: number) =>
     operatorHistoryHref(ref, { ...query, page: number });
@@ -418,6 +424,11 @@ export default async function OperatoreDetailPage({
       </section>
       <section aria-labelledby="yearly-title">
         <h2 id="yearly-title">Andamento annuale</h2>
+        <p>
+          Un ente che affida in più anni conta in ogni anno: gli enti committenti
+          non si sommano tra le righe. «n.d.» indica che nessuna aggiudicazione
+          dell’anno ha un ente identificato.
+        </p>
         <div
           className="table-scroll"
           role="region"
@@ -433,6 +444,9 @@ export default async function OperatoreDetailPage({
                   Aggiudicazioni
                 </th>
                 <th scope="col" className="num">
+                  Enti committenti
+                </th>
+                <th scope="col" className="num">
                   Con valore attribuibile
                 </th>
                 <th scope="col" className="num">
@@ -445,6 +459,9 @@ export default async function OperatoreDetailPage({
                 <tr key={row.year ?? "missing"}>
                   <th scope="row">{row.year ?? "Data n.d."}</th>
                   <td className="num">{integer(row.awardCount)}</td>
+                  <td className="num">
+                    {formatOptionalCount(authoritiesByYear.get(row.year))}
+                  </td>
                   <td className="num">{integer(row.attributedAwardCount)}</td>
                   <td className="num">
                     {formatDecimalEuro(row.attributedValue)}

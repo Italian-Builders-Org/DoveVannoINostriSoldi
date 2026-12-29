@@ -29,7 +29,7 @@ export const INTEGRATED_DOMAIN_LABELS: Readonly<Record<string, string>> = {
   "state-accounts": "Conti dello Stato",
   projects: "Progetti",
   "public-spending": "Pagamenti della Pubblica amministrazione",
-  "candidate-batches": "Working set contabilizzati",
+  "candidate-batches": "Casi da verificare",
 };
 
 /** Reading order of the domains on the catalogue page. */

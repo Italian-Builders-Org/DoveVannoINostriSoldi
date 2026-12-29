@@ -84,7 +84,6 @@ export default async function MedicalDevicePage({ params, searchParams }: {
   return (
     <main className="shell page">
       <header className="page-intro">
-        <p className="eyebrow">Dispositivi medici · tipo {device.type}</p>
         <h1>{device.name ?? `Dispositivo ${device.number}`}</h1>
         <p>Numero di repertorio {device.number}. La scheda collega l’anagrafica corrente alle righe di spesa pubblicate dal 2018 al 2021.</p>
         <p className={styles.links}><Link href="/spese/sanita/dispositivi">← Torna alla ricerca</Link><a href={`/api/spese/sanita/dispositivi?vista=dispositivo&tipo=${device.type}&numero=${device.number}`}>Scheda in JSON</a></p>

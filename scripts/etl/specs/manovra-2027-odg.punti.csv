@@ -1,0 +1,479 @@
+istat,nome,provincia,regione,x,y
+001001,"Agliè",TO,01,61.4,116.8
+001024,"Beinasco",TO,01,53.3,137.5
+001049,"Campiglione Fenile",TO,01,41.9,149.8
+001066,"Castellamonte",TO,01,58.7,114.8
+001072,"Ceres",TO,01,44,119.2
+001101,"Favria",TO,01,57.6,120.1
+001108,"Frassinetto",TO,01,55,110.9
+001115,"Giaveno",TO,01,41.3,136.8
+001121,"Ingria",TO,01,53.6,110.1
+001124,"Issiglio",TO,01,59.9,111.9
+001125,"Ivrea",TO,01,66.3,111.7
+001134,"Locana",TO,01,46.2,112.4
+001162,"Monteu da Po",TO,01,71.3,129.1
+001209,"Quassolo",TO,01,63.7,107.4
+001257,"Santena",TO,01,61.3,141.9
+001272,"Torino",TO,01,57,134.3
+001287,"Valperga",TO,01,56.5,116.6
+001292,"Venaria Reale",TO,01,54.6,130.1
+001310,"Virle Piemonte",TO,01,52.5,146.6
+002152,"Valduggia",VC,01,85.6,95.6
+002158,"Vercelli",VC,01,88,119.9
+003008,"Arona",NO,01,93.7,93.7
+003024,"Borgomanero",NO,01,90.6,97.4
+003055,"Cressa",NO,01,92.2,100.5
+003058,"Cureggio",NO,01,90,99.2
+003060,"Divignano",NO,01,95.9,100
+003076,"Gozzano",NO,01,88.9,94.4
+003106,"Novara",NO,01,96.6,112.8
+003108,"Oleggio",NO,01,97.9,103.5
+004096,"Genola",CN,01,56.1,163
+004237,"Venasca",CN,01,44.6,164.5
+005005,"Asti",AT,01,78.7,144
+005022,"Castagnole delle Lanze",AT,01,76.4,153.2
+005031,"Castelnuovo Don Bosco",AT,01,69.6,136.6
+005038,"Chiusano d'Asti",AT,01,75.6,139.8
+005047,"Cortazzone",AT,01,72.7,140.1
+005050,"Costigliole d'Asti",AT,01,77.9,151.6
+005052,"Dusino San Michele",AT,01,69.7,143.5
+005068,"Monastero Bormida",AT,01,84.2,160.3
+005080,"Nizza Monferrato",AT,01,85.4,152.6
+005112,"Valfenera",AT,01,68.5,145.2
+006018,"Borghetto di Borbera",AL,01,111.3,154.7
+006029,"Capriata d'Orba",AL,01,99.7,155
+006039,"Casale Monferrato",AL,01,90.1,131.4
+006076,"Fubine Monferrato",AL,01,88.4,141.3
+006125,"Pareto",AL,01,87.3,167.6
+006142,"Quattordio",AL,01,86.9,144.5
+006145,"Rivarone",AL,01,100.7,140.5
+006165,"Spigno Monferrato",AL,01,84.7,166.6
+006166,"Spineto Scrivia",AL,01,107.3,148.6
+006186,"Villaromagnano",AL,01,108.4,148.1
+008065,"Ventimiglia",IM,07,50.8,208.5
+009058,"Stella",SV,07,91.3,174.4
+009065,"Varazze",SV,07,94.3,175
+010006,"Busalla",GE,07,111.4,163.7
+010008,"Campo Ligure",GE,07,100.4,166.7
+010012,"Casella",GE,07,112.6,166.7
+010018,"Cogorno",GE,07,128.5,178.7
+010023,"Favale di Malvaro",GE,07,123.7,171.1
+010025,"Genova",GE,07,108.1,172.2
+010032,"Masone",GE,07,100.9,168.6
+010046,"Rapallo",GE,07,121.9,176.5
+010056,"Santo Stefano d'Aveto",GE,07,132.2,167
+010059,"Sestri Levante",GE,07,131,181.3
+011015,"La Spezia",SP,07,147.9,191.7
+012026,"Busto Arsizio",VA,03,106.1,102.9
+012127,"Tradate",VA,03,109.3,96.5
+013007,"Alzate Brianza",CO,03,120.3,93.7
+013041,"Cantù",CO,03,118.5,95
+013042,"Canzo",CO,03,124.8,88.5
+013065,"Cernobbio",CO,03,115.6,88.1
+013090,"Dongo",CO,03,123.9,72.1
+013095,"Erba",CO,03,121.8,90.7
+013126,"Lezzeno",CO,03,120.8,83
+013128,"Limido Comasco",CO,03,111.8,98.1
+013136,"Lurago d'Erba",CO,03,121.9,94
+013188,"Ponte Lambro",CO,03,121.8,89.7
+013246,"Zelbio",CO,03,121,85.4
+014004,"Aprica",SO,03,160.1,71.4
+014022,"Civo",SO,03,136.8,68.8
+014037,"Livigno",SO,03,159.4,48
+014038,"Lovero",SO,03,163.6,65.6
+014045,"Morbegno",SO,03,137,71.5
+015002,"Abbiategrasso",MI,03,108.3,116.3
+015011,"Assago",MI,03,118.4,115
+015015,"Basiglio",MI,03,119.6,118.2
+015026,"Boffalora sopra Ticino",MI,03,105.5,111.6
+015032,"Bresso",MI,03,120.8,107.1
+015046,"Canegrate",MI,03,109.6,105.3
+015051,"Carugate",MI,03,127,106.2
+015070,"Cernusco sul Naviglio",MI,03,126.6,107.7
+015072,"Cerro Maggiore",MI,03,111.3,103.9
+015097,"Cusago",MI,03,113.9,112.4
+015103,"Gaggiano",MI,03,113.8,115.2
+015130,"Magenta",MI,03,107,112
+015146,"Milano",MI,03,119.9,111.1
+015159,"Opera",MI,03,121.4,116.4
+015172,"Pessano con Bornago",MI,03,129,106.2
+015184,"Robecco sul Naviglio",MI,03,107.2,113.6
+015189,"Rozzano",MI,03,119.4,116.1
+015192,"San Donato Milanese",MI,03,123.5,114.4
+015200,"Santo Stefano Ticino",MI,03,109.1,110
+015236,"Vernate",MI,03,115,119.9
+015237,"Vignate",MI,03,128.6,109.3
+015243,"Vittuone",MI,03,110.9,110.5
+016007,"Almenno San Salvatore",BG,03,137.3,94.2
+016012,"Ardesio",BG,03,149.5,82.5
+016024,"Bergamo",BG,03,140.4,97.5
+016028,"Bolgare",BG,03,146.9,101.3
+016035,"Bracca",BG,03,142,90.1
+016049,"Canonica d'Adda",BG,03,135.4,104.6
+016055,"Carobbio degli Angeli",BG,03,147.7,99.4
+016062,"Castelli Calepio",BG,03,150.2,101.1
+016064,"Castione della Presolana",BG,03,156.6,84.1
+016073,"Chiuduno",BG,03,148.2,100.2
+016077,"Clusone",BG,03,151.6,86.8
+016093,"Endine Gaiano",BG,03,153.4,92
+016105,"Fornovo San Giovanni",BG,03,141.6,109.5
+016117,"Grassobbio",BG,03,142.9,100.3
+016120,"Grumello del Monte",BG,03,149.2,100.8
+016142,"Mozzanica",BG,03,141.6,110.8
+016168,"Ponte Nossa",BG,03,149.5,87.7
+016189,"San Paolo d'Argon",BG,03,146.2,98
+016212,"Telgate",BG,03,148.1,102
+016246,"Zogno",BG,03,141,91.6
+016247,"Costa Serina",BG,03,143.8,89.8
+017002,"Adro",BS,03,153,101.9
+017004,"Alfianello",BS,03,161,122.8
+017011,"Barbariga",BS,03,156.5,114.5
+017024,"Bovegno",BS,03,165.8,90.2
+017026,"Brandico",BS,03,156.4,111.7
+017028,"Breno",BS,03,170.9,82.6
+017029,"Brescia",BS,03,163.9,106.9
+017034,"Calvisano",BS,03,169.3,117.5
+017039,"Carpenedolo",BS,03,172.9,117.7
+017060,"Comezzano-Cizzago",BS,03,152.6,110.9
+017061,"Concesio",BS,03,163.4,102.2
+017067,"Desenzano del Garda",BS,03,178.2,111.4
+017074,"Gardone Riviera",BS,03,178,100.5
+017077,"Gavardo",BS,03,172.8,103.4
+017086,"Isorella",BS,03,167.9,120.2
+017092,"Lonato del Garda",BS,03,175.5,112.1
+017096,"Lumezzane",BS,03,165.6,100
+017103,"Manerbio",BS,03,160.8,117.7
+017106,"Marone",BS,03,158.4,94.3
+017111,"Monte Isola",BS,03,157.7,96.5
+017113,"Montichiari",BS,03,170.6,114
+017127,"Ospitaletto",BS,03,157.6,105.9
+017129,"Padenghe sul Garda",BS,03,177.3,108.1
+017130,"Paderno Franciacorta",BS,03,158,104
+017134,"Paratico",BS,03,152.6,99.7
+017139,"Pertica Alta",BS,03,168.6,94.5
+017145,"Polpenazze del Garda",BS,03,175.4,105.9
+017149,"Pontevico",BS,03,159,122
+017150,"Pontoglio",BS,03,148.5,105.4
+017155,"Prevalle",BS,03,172,106.1
+017166,"Rovato",BS,03,154.9,106.3
+017171,"San Felice del Benaco",BS,03,178.7,103.5
+017186,"Torbole Casaglia",BS,03,159.2,108.5
+017197,"Vestone",BS,03,171.1,96.3
+017205,"Zone",BS,03,159.8,93.5
+017206,"Piancogno",BS,03,162.4,83.3
+018023,"Bressana Bottarone",PV,03,118.1,134.1
+018110,"Pavia",PV,03,119.6,127.2
+018182,"Voghera",PV,03,113.3,138.5
+019021,"Casalmaggiore",CR,03,174,139.2
+019036,"Cremona",CR,03,156,130.3
+019076,"Pizzighettone",CR,03,146.5,127.4
+019097,"Soncino",CR,03,148.4,114.6
+020017,"Castiglione delle Stiviere",MN,03,175.3,115.9
+020030,"Mantova",MN,03,188.7,129.3
+020041,"Piubega",MN,03,176.8,125.3
+020044,"Ponti sul Mincio",MN,03,183.4,113.8
+022001,"Ala",TN,04,197.6,93.4
+022007,"Avio",TN,04,192.6,94.5
+022025,"Brentonico",TN,04,193.2,90.2
+022051,"Cavareno",TN,04,202.1,54.1
+022062,"Cles",TN,04,194.6,57.9
+022123,"Mori",TN,04,194,86.9
+022200,"Ton",TN,04,199.2,62.8
+022205,"Trento",TN,04,200.1,74.7
+023021,"Castel d'Azzano",VR,05,194.4,116.7
+023026,"Cerro Veronese",VR,05,197.6,104
+023032,"Erbè",VR,05,195.6,123.6
+023037,"Gazzo Veronese",VR,05,200.8,129.8
+023091,"Verona",VR,05,196.5,111.3
+024008,"Arzignano",VI,05,210.4,106.3
+024021,"Camisano Vicentino",VI,05,226,105.8
+024056,"Marano Vicentino",VI,05,214.1,96.2
+024112,"Valdastico",VI,05,210.6,85.3
+024116,"Vicenza",VI,05,219.4,104.9
+026011,"Castelcucco",TV,05,232.9,87.4
+026014,"Cavaso del Tomba",TV,05,233.4,85.3
+026045,"Monfumo",TV,05,234.7,87.1
+026047,"Morgano",TV,05,242.1,98.3
+026056,"Pederobba",TV,05,236.1,85.2
+026064,"Quinto di Treviso",TV,05,244.3,98.1
+026078,"Sarmede",TV,05,253.2,77
+026086,"Treviso",TV,05,247.2,96.8
+026089,"Vedelago",TV,05,238.6,95.5
+027025,"Musile di Piave",VE,05,259.8,100.1
+027027,"Noventa di Piave",VE,05,260.4,95.8
+027029,"Portogruaro",VE,05,273,90.1
+027033,"San Donà di Piave",VE,05,262.7,98.3
+027042,"Venezia",VE,05,252.7,108.3
+028070,"Pozzonovo",PD,05,230.7,126.5
+028080,"Santa Giustina in Colle",PD,05,233.6,102.5
+029029,"Lendinara",RO,05,221.6,132.8
+030003,"Ampezzo",UD,06,266.9,51
+030005,"Arta Terme",UD,06,279.6,46.7
+030010,"Bertiolo",UD,06,281.1,79
+030011,"Bicinicco",UD,06,288.8,79.2
+030020,"Castions di Strada",UD,06,286.4,81.5
+030022,"Cercivento",UD,06,275.9,43.3
+030040,"Forni Avoltri",UD,06,268.2,40.2
+030041,"Forni di Sopra",UD,06,259.2,51.1
+030044,"Gonars",UD,06,289.1,81.2
+030048,"Lestizza",UD,06,283.2,76.8
+030054,"Malborghetto Valbruna",UD,06,295,44.1
+030069,"Palazzolo dello Stella",UD,06,282.3,87.7
+030076,"Pontebba",UD,06,289.2,44
+030086,"Pulfero",UD,06,297.5,63.2
+030087,"Ragogna",UD,06,277.1,64.8
+030094,"Rigolato",UD,06,270.1,42.6
+030101,"San Giovanni al Natisone",UD,06,295.5,76.6
+030102,"San Leonardo",UD,06,300.4,66.8
+030103,"San Pietro al Natisone",UD,06,298.6,66.1
+030107,"Sauris",UD,06,264.8,48.2
+030117,"Tarvisio",UD,06,301,45.6
+030118,"Tavagnacco",UD,06,287.2,68.3
+030121,"Tolmezzo",UD,06,278.6,50
+030129,"Udine",UD,06,288.4,71
+030135,"Visco",UD,06,293.1,80.9
+030137,"Forgaria nel Friuli",UD,06,277.3,61.7
+030189,"Sappada",UD,06,263.8,42.5
+031012,"Monfalcone",GO,06,301.6,86.1
+032006,"Trieste",TS,06,312.7,93.5
+034003,"Bedonia",PR,08,137.3,167.1
+034016,"Fontevivo",PR,08,163.6,147.6
+034027,"Parma",PR,08,168.9,150.8
+035033,"Reggio nell'Emilia",RE,08,182,156.3
+039004,"Brisighella",RA,08,229.9,184.9
+039014,"Ravenna",RA,08,248.7,171.2
+040007,"Cesena",FC,08,251.2,187.9
+040012,"Forlì",FC,08,243,182.5
+040015,"Gambettola",FC,08,256,188.5
+040033,"Premilcuore",FC,08,232.1,198.4
+040036,"Rocca San Casciano",FC,08,234.5,192.7
+041054,"San Lorenzo in Campo",PU,11,282.4,217.6
+044031,"Monsampolo del Tronto",AP,11,322.2,257.8
+044044,"Montemonaco",AP,11,300.4,260
+044066,"San Benedetto del Tronto",AP,11,325.7,255.9
+045001,"Aulla",MS,09,155.1,186.1
+045003,"Carrara",MS,09,159.6,193.2
+045009,"Licciana Nardi",MS,09,157.4,181.3
+045010,"Massa",MS,09,162.5,194.8
+045015,"Tresana",MS,09,151.3,183.6
+046002,"Bagni di Lucca",LU,09,183,195.4
+046013,"Forte dei Marmi",LU,09,163.1,200.2
+046017,"Lucca",LU,09,176.1,205.9
+046018,"Massarosa",LU,09,169.7,205.7
+046024,"Pietrasanta",LU,09,165.4,200.9
+046033,"Viareggio",LU,09,167.2,206.7
+048006,"Campi Bisenzio",FI,09,204.3,207.8
+048017,"Firenze",FI,09,209.4,210.2
+049007,"Cecina",LI,09,178.6,238.5
+049012,"Piombino",LI,09,182.7,258.6
+050026,"Pisa",PI,09,171.1,217.4
+051002,"Arezzo",AR,09,238.5,229.2
+051012,"Castiglion Fiorentino",AR,09,239.7,236
+051035,"Sestino",AR,09,253.9,212
+054007,"Cascia",PG,10,289.8,271.5
+054013,"Città di Castello",PG,10,253.3,228.7
+054034,"Nocera Umbra",PG,10,278.3,246.4
+054039,"Perugia",PG,10,260.5,246.7
+054056,"Umbertide",PG,10,255.6,238
+055004,"Amelia",TR,10,262.2,281
+055032,"Terni",TR,10,273.4,279.3
+056006,"Bassano in Teverina",VT,12,258.4,286.9
+056008,"Bolsena",VT,12,243.3,277.2
+056013,"Capodimonte",VT,12,239.6,282.1
+056034,"Marta",VT,12,241.3,283.8
+056059,"Viterbo",VT,12,247.5,288.8
+057036,"Marcetelli",RI,12,291.3,300.2
+058003,"Albano Laziale",RM,12,274.4,331.1
+058004,"Allumiere",RM,12,240.7,306.7
+058029,"Cerveteri",RM,12,249.8,314.2
+058032,"Civitavecchia",RM,12,237,308.3
+058040,"Gallicano nel Lazio",RM,12,281,320.5
+058057,"Marino",RM,12,273.9,328.1
+058091,"Roma",RM,12,266.4,321.1
+058097,"Santa Marinella",RM,12,241.3,312.4
+058104,"Tivoli",RM,12,280.5,316.1
+058105,"Tolfa",RM,12,244.1,307.7
+059007,"Fondi",LT,12,310.2,351.7
+059011,"Latina",LT,12,286,345.1
+059014,"Minturno",LT,12,325.4,355
+059018,"Ponza",LT,12,291.2,378.1
+059032,"Terracina",LT,12,300.4,353.4
+059033,"Ventotene",LT,12,312.4,383.9
+060003,"Alatri",FR,12,306,329.4
+060004,"Alvito",FR,12,324.2,328.7
+060006,"Anagni",FR,12,297.3,328.6
+060011,"Atina",FR,12,326.3,333.8
+060012,"Ausonia",FR,12,324.9,350.1
+060019,"Cassino",FR,12,328.8,342.2
+060022,"Castrocielo",FR,12,322.1,340.7
+060024,"Ceccano",FR,12,306,338.2
+060033,"Ferentino",FR,12,302.1,331.4
+060038,"Frosinone",FR,12,305.8,334.1
+060040,"Gallinaro",FR,12,326.5,331.5
+060050,"Picinisco",FR,12,331.4,331.6
+060068,"Sant'Elia Fiumerapido",FR,12,329.8,337.4
+060072,"Settefrati",FR,12,329.4,329.7
+060074,"Sora",FR,12,316.4,327.7
+060075,"Strangolagalli",FR,12,313.2,336.1
+060078,"Torre Cajetani",FR,12,302.2,325.1
+060079,"Torrice",FR,12,308.8,334.4
+060081,"Trivigliano",FR,12,302.6,326.6
+060085,"Veroli",FR,12,310.8,328.8
+060086,"Vicalvi",FR,12,322.5,330.6
+060088,"Villa Latina",FR,12,329.2,334.5
+061005,"Aversa",CE,15,347.2,371.4
+061019,"Casal di Principe",CE,15,342.8,368.5
+061022,"Caserta",CE,15,353.6,364.1
+061026,"Castel Morrone",CE,15,353.1,361.9
+061027,"Castel Volturno",CE,15,336.4,368.8
+061049,"Marcianise",CE,15,351,368.1
+061052,"Mondragone",CE,15,333.6,363.9
+061062,"Portico di Caserta",CE,15,350.2,366.3
+061067,"Recale",CE,15,351.3,366.1
+061085,"San Tammaro",CE,15,346.3,365.9
+061099,"Villa Literno",CE,15,340.1,370.7
+062002,"Amorosi",BN,15,358,356.9
+062022,"Ceppaloni",BN,15,371.2,364.9
+062035,"Frasso Telesino",BN,15,361.1,360
+062046,"Pago Veiano",BN,15,376.3,353.7
+063002,"Afragola",NA,15,352.7,373.7
+063024,"Castellammare di Stabia",NA,15,360.6,387
+063035,"Gragnano",NA,15,363.1,387.4
+063049,"Napoli",NA,15,349,378.1
+063059,"Portici",NA,15,353.8,380.1
+063074,"Sant'Antonio Abate",NA,15,363,385.1
+063082,"Terzigno",NA,15,360.1,380.6
+063085,"Tufino",NA,15,363.6,371.5
+063086,"Vico Equense",NA,15,359.5,389.7
+064006,"Atripalda",AV,15,375.8,373.1
+064028,"Chiusano di San Domenico",AV,15,379.9,371.7
+064029,"Contrada",AV,15,373.3,375.8
+064049,"Mercogliano",AV,15,370.7,372.8
+064053,"Montefalcione",AV,15,377.8,369.6
+064059,"Montemiletto",AV,15,378.5,367.4
+064117,"Villamaina",AV,15,387.2,368.8
+064119,"Volturara Irpina",AV,15,380.6,375.5
+065003,"Albanella",SA,15,389.3,397.2
+065007,"Angri",SA,15,364.3,384
+065050,"Eboli",SA,15,384.8,393.4
+065067,"Mercato San Severino",SA,15,371.8,381.4
+065116,"Salerno",SA,15,375.5,387.1
+065137,"Scafati",SA,15,362.8,382.9
+066033,"Cerchio",AQ,13,316.2,309.5
+067012,"Castelli",TE,13,320.5,282.6
+067043,"Torricella Sicura",TE,13,314.5,272.2
+069043,"Guardiagrele",CH,13,344.4,299.1
+069087,"Scerni",CH,13,359.9,303.3
+071020,"Cerignola",FG,16,421,347.9
+071024,"Foggia",FG,16,407,338.3
+071027,"Lesina",FG,16,395.9,314.2
+071046,"San Giovanni Rotondo",FG,16,413.5,325.9
+071064,"Zapponeta",FG,16,421.5,337.2
+072006,"Bari",BA,16,465.4,354.6
+072023,"Gravina in Puglia",BA,16,445,372.1
+072027,"Modugno",BA,16,462.7,356
+072028,"Mola di Bari",BA,16,476.1,357.4
+072029,"Molfetta",BA,16,452.6,351
+072041,"Santeramo in Colle",BA,16,462.6,374.2
+073012,"Manduria",TA,16,505.4,394.4
+073013,"Martina Franca",TA,16,488.4,377.5
+073014,"Maruggio",TA,16,501.7,398
+073021,"Palagiano",TA,16,476.3,386.7
+073027,"Taranto",TA,16,488.2,390.2
+074001,"Brindisi",BR,16,515.8,379.6
+074009,"Latiano",BR,16,507.2,382.4
+075016,"Casarano",LE,16,531.9,413.3
+075031,"Gallipoli",LE,16,525.1,413.2
+075035,"Lecce",LE,16,529.6,390.4
+075039,"Maglie",LE,16,536.8,406.6
+075055,"Novoli",LE,16,523.8,392.8
+075063,"Racale",LE,16,527.4,417.2
+075070,"Sannicola",LE,16,525.7,409.3
+075090,"Ugento",LE,16,532,419.4
+075097,"Porto Cesareo",LE,16,514.8,398.5
+076060,"Pietragalla",PZ,17,422.3,379
+078045,"Cosenza",CS,18,448.5,465.4
+078102,"Rende",CS,18,445.3,461.5
+079012,"Botricello",CZ,18,477,483.3
+079074,"Martirano Lombardo",CZ,18,447.4,478.5
+079116,"San Sostene",CZ,18,461.2,503.8
+079160,"Lamezia Terme",CZ,18,450.4,485.6
+080063,"Reggio di Calabria",RC,18,428,536.7
+080075,"San Pietro di Caridà",RC,18,448.4,512.5
+081012,"Mazara del Vallo",TP,19,284.7,569.2
+081016,"Poggioreale",TP,19,303.6,563.2
+082006,"Bagheria",PA,19,323.8,545.2
+082049,"Monreale",PA,19,309.2,554.7
+082053,"Palermo",PA,19,315.9,542.3
+083009,"Capo d'Orlando",ME,19,382,538.1
+083048,"Messina",ME,19,417.9,532.7
+083082,"San Salvatore di Fitalia",ME,19,384.3,542.5
+087015,"Catania",CT,19,398.5,578.7
+087030,"Motta Sant'Anastasia",CT,19,395.1,575.7
+093004,"Aviano",PN,06,260.9,70.9
+093007,"Brugnera",PN,06,260.1,81.9
+093009,"Caneva",PN,06,255.6,76.8
+093010,"Casarsa della Delizia",PN,06,271.7,78.7
+093031,"Polcenigo",PN,06,256.5,73.9
+093037,"Sacile",PN,06,258,79.6
+093040,"San Quirino",PN,06,265.2,73.7
+096007,"Brusnengo",BI,01,82.1,104.8
+096008,"Callabiana",BI,01,74.4,100.7
+096009,"Camandona",BI,01,74.8,100.4
+096020,"Cossato",BI,01,78.6,105.9
+096021,"Crevacuore",BI,01,81.4,98.4
+096025,"Dorzano",BI,01,75.4,113.4
+096027,"Gifflenga",BI,01,80.7,109.4
+096031,"Massazza",BI,01,77.7,109.9
+096034,"Miagliano",BI,01,72.8,102.1
+096042,"Pettinengo",BI,01,75,102.4
+096054,"Roppolo",BI,01,73.8,113.5
+096057,"Sala Biellese",BI,01,69.1,108.3
+096058,"Salussola",BI,01,76.7,111.9
+096065,"Strona",BI,01,78.1,101.7
+096071,"Valdengo",BI,01,76.7,105.1
+096075,"Veglio",BI,01,75.5,100.3
+096078,"Villa del Bosco",BI,01,82.7,102
+096080,"Viverone",BI,01,72.7,113.7
+096082,"Zubiena",BI,01,71.2,109.6
+097017,"Cassago Brianza",LC,03,124.7,95.2
+097084,"Varenna",LC,03,124.7,80
+101012,"Cutro",KR,18,482.9,479
+101014,"Melissa",KR,18,484.1,460.8
+101018,"Roccabernarda",KR,18,477.8,473.6
+101025,"Strongoli",KR,18,485.5,464.5
+102004,"Brognaturo",VV,18,457.2,506.1
+102005,"Capistrano",VV,18,452.7,499.8
+102006,"Cessaniti",VV,18,440.2,501.9
+102009,"Drapia",VV,18,434.7,504.2
+102013,"Filogaso",VV,18,449.2,501
+102025,"Nicotera",VV,18,436.4,509.8
+102027,"Pizzo",VV,18,447.3,496.7
+102042,"Spilinga",VV,18,435.4,506
+102044,"Tropea",VV,18,433.6,502.8
+102047,"Vibo Valentia",VV,18,443,501.5
+103011,"Beura-Cardezza",VB,01,84.6,76
+103015,"Cambiasca",VB,01,93.7,81.3
+103029,"Druogno",VB,01,88.4,71.6
+103038,"Loreglia",VB,01,86.5,84
+103039,"Macugnaga",VB,01,69.4,82
+103067,"Trasquera",VB,01,78.9,66.5
+103068,"Trontano",VB,01,86.4,74.1
+103069,"Valstrona",VB,01,82.9,83.8
+103078,"Borgomezzavalle",VB,01,79.1,76.6
+103079,"Valle Cannobina",VB,01,95.4,74.4
+108012,"Brugherio",MB,03,125.3,106.1
+108015,"Carate Brianza",MB,03,122.6,99
+108024,"Giussano",MB,03,121.5,97.7
+108028,"Lissone",MB,03,122.8,102.3
+108033,"Monza",MB,03,124.2,104.2
+109006,"Fermo",FM,11,318.3,242.5
+113015,"Luras",OT,20,121.3,377.7
+113022,"Santa Teresa Gallura",OT,20,122.9,364.6
+114039,"Orune",NU,20,127.6,411.2
+115017,"Bosa",OR,20,89,415.6
+115056,"Santa Giusta",OR,20,95.7,445.2
+118006,"Cagliari",CA,20,116.8,482.1
+118038,"Quartu Sant'Elena",CA,20,126.2,481.9
+118048,"Selargius",CA,20,119.2,478.8
+118051,"Serdiana",CA,20,119.7,472

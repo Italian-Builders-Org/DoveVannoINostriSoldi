@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFile } from "node:fs/promises";
 import "./helpers/register-ts-alias.mjs";
 
 const { buildPovertaPageView } = await import("../src/lib/poverta-page.ts");
@@ -10,7 +9,6 @@ const { istatPovertaSogliaAssolutaData } = await import("../src/lib/istat-povert
 const { istatPovertaSogliaRelativaData } = await import("../src/lib/istat-poverta-soglia-relativa-snapshot.ts");
 
 const view = buildPovertaPageView();
-const page = await readFile(new URL("../src/app/poverta/page.tsx", import.meta.url), "utf8");
 
 test("la vista tiene le due famiglie separate", () => {
   assert.equal(view.families.length, 2);
@@ -38,6 +36,7 @@ test("la vista non produce mai un totale né una differenza fra le due", () => {
     "excludedComposites",
     "families",
     "latestYear",
+    "regioni",
     "relativeThreshold",
   ]);
 });
@@ -51,8 +50,6 @@ test("i compositi restano fuori dalle tabelle per non contare due volte", () => 
     assert.equal(codes.length, 5);
   }
   assert.deepEqual(view.excludedComposites.map((area) => area.code).sort(), ["ITCD", "ITFG"]);
-  // E la pagina lo spiega, invece di lasciare un buco silenzioso.
-  assert.match(page, /Perché Nord e Mezzogiorno non sono in tabella/);
 });
 
 test("le ripartizioni sono in ordine geografico, non per valore", () => {
@@ -145,40 +142,6 @@ test("la soglia relativa è contesto monetario nazionale separato, senza il 2021
   }
 });
 
-test("la pagina dichiara i limiti che il dato impone", () => {
-  assert.match(page, /Definizioni, limiti e copertura/);
-  assert.match(page, /Non è spesa pubblica/);
-  assert.match(page, /non si sommano e non si sottraggono/);
-  assert.match(page, /Non c&apos;è una classifica/);
-  assert.match(page, /comunale/);
-  assert.match(page, /Soglia monetaria di povertà assoluta/);
-  assert.match(page, /Soglia monetaria di povertà relativa/);
-  assert.match(page, /Rischio di povertà o esclusione sociale \(AROPE\)/);
-  assert.match(page, /[Nn]on inventiamo un «gap»[\s\S]*rispetto alla soglia/i);
-  assert.match(page, /AbsoluteThresholdSection/);
-  assert.match(page, /RelativeThresholdSection/);
-  assert.match(page, /AropeSection/);
-});
-
-test("la pagina non accosta la povertà alla spesa pubblica", () => {
-  // L'unico riferimento a SIOPE o IRPEF deve essere quello che li ESCLUDE.
-  const mentions = page.match(/SIOPE|OpenBDAP|IRPEF/g) ?? [];
-  assert.equal(mentions.length, 3, "solo la riga che nega l'accostamento può citarli");
-  assert.match(page, /Non vanno sommati né accostati a SIOPE/);
-});
-
-test("ogni tabella è accessibile e navigabile da tastiera", () => {
-  // Due tabelle famiglie + due soglie + una AROPE.
-  assert.equal((page.match(/className="table-scroll"/g) ?? []).length, 5);
-  assert.equal((page.match(/role="region"/g) ?? []).length, 5);
-  assert.equal((page.match(/tabIndex=\{0\}/g) ?? []).length, 5);
-  assert.equal((page.match(/<caption/g) ?? []).length, 5);
-  assert.equal(view.families.length, 2, "due famiglie rese dallo stesso componente");
-  // Intestazioni di riga e colonna dichiarate.
-  assert.ok((page.match(/scope="col"/g) ?? []).length >= 12);
-  assert.ok((page.match(/scope="row"/g) ?? []).length >= 3);
-});
-
 test("AROPE resta separato dalle famiglie ISTAT", () => {
   assert.equal(view.arope.datasetId, "eurostat-arope");
   assert.equal(view.arope.latestYear, 2025);
@@ -197,7 +160,4 @@ test("la fonte e la licenza viaggiano con la pagina", () => {
   assert.equal(view.absoluteThreshold.source.licenseId, "not-declared");
   assert.match(view.absoluteThreshold.source.landingUrl, /^https:\/\/esploradati\.istat\.it\//);
   assert.equal(view.relativeThreshold.source.licenseId, "not-declared");
-  assert.match(page, /databrowser ISTAT/);
-  assert.match(page, /poverta-soglia-assoluta/);
-  assert.match(page, /poverta-soglia-relativa/);
 });

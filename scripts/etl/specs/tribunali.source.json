@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "tribunali",
+  "version": "2026.1",
+  "observedAt": "2026-12-29",
+  "expected": { "Tribunale": 140, "Corte d'appello": 29, "Cassazione": 1 },
+  "points": "scripts/etl/specs/tribunali.punti.csv",
+  "legalNotice": "https://datiestatistiche.giustizia.it/it/note_legali.page",
+  "files": {
+    "pnrr": {
+      "path": ".cache/tribunali/Monitoraggio_PNRR.xlsx",
+      "url": "https://datiestatistiche.giustizia.it/cmsresources/cms/documents/Monitoraggio_PNRR.xlsx",
+      "page": "https://datiestatistiche.giustizia.it/it/pnrr.page",
+      "label": "Monitoraggio PNRR: definiti, pendenti e arretrato per ufficio",
+      "period": "dal 2019 a giugno 2026",
+      "bytes": 285422,
+      "sha256": "e00a62d6b5ca57f846a51fc499df32388bfa129029a062abeec4eb176216da26"
+    },
+    "durata": {
+      "path": ".cache/tribunali/Durata_SICID_20142025.xlsx",
+      "url": "https://datiestatistiche.giustizia.it/cmsresources/cms/documents/Durata_SICID_20142025.xlsx",
+      "page": "https://datiestatistiche.giustizia.it/page/it/durata-dei-procedimenti-civili",
+      "label": "Durata effettiva dei procedimenti civili chiusi, per ufficio e materia",
+      "period": "dal 2014 al 2025",
+      "bytes": 832172,
+      "sha256": "5eb120bc15cf6493c696422167ff42a998fa87cabf9ea1592b7feb08f7b5de0e"
+    },
+    "flussi": {
+      "path": ".cache/tribunali/Monitoraggio_mensile.xlsx",
+      "url": "https://datiestatistiche.giustizia.it/cmsresources/cms/documents/Monitoraggio_mensile.xlsx",
+      "page": "https://datiestatistiche.giustizia.it/page/it/monitoraggio-mensile-dei-tribunali",
+      "label": "Cause civili arrivate e chiuse nei tribunali, dati consolidati",
+      "period": "dal 2019 al 2025",
+      "bytes": 7639669,
+      "sha256": "6fdb283cc55c30beda11dfc007487d22fa6dd2c911ad908ec5047e75225e5fc5"
+    }
+  }
+}

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   getIpaEntityByCode,
@@ -205,13 +204,6 @@ export default async function EntityPage({ params, searchParams }: PageProps) {
 
   return (
     <main className="shell page">
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/enti">Enti e società</Link>
-        <span aria-hidden="true">/</span>
-        <span>{isMunicipality ? "Scheda comunale" : isNonMunicipal ? "Scheda SIOPE" : "Scheda ente"}</span>
-      </nav>
 
       <div className={`${styles.head} ${styles.municipalityHead}`}>
         <div className="page-intro">

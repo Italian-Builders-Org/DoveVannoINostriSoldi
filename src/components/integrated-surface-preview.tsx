@@ -26,7 +26,7 @@ export default async function IntegratedSurfacePreview({ preview }: Props) {
           <h2 id="partecipazioni-approfondimenti">{preview.title}</h2>
           <p>{preview.description}</p>
         </div>
-        <Link href="/dati">Tutti i dati integrati</Link>
+        <Link href="/dati">Tutti i dati</Link>
       </div>
 
       <ul className={styles.rows}>
@@ -34,7 +34,7 @@ export default async function IntegratedSurfacePreview({ preview }: Props) {
           <li key={dataset.id}>
             <div className={styles.metric}>
               <strong>{integer(dataset.sourceRows)}</strong>
-              <span>righe sorgente</span>
+              <span>righe nella tabella</span>
             </div>
             <div className={styles.copy}>
               <h3><Link href={`/dati/${dataset.id}`}>{configured.label}</Link></h3>
@@ -45,9 +45,6 @@ export default async function IntegratedSurfacePreview({ preview }: Props) {
               </p>
             </div>
             <div className={styles.action}>
-              <span className={dataset.queryable ? "tag tag-accent" : "tag tag-neutral"}>
-                {dataset.queryable ? "Interrogabile" : "Catalogato"}
-              </span>
               <Link href={`/dati/${dataset.id}`}>Apri dati e fonti</Link>
             </div>
           </li>

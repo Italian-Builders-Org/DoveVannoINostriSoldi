@@ -46,6 +46,10 @@
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
     {
+      "path": "src/data/generated/manovra-2027-2029.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
       "path": "src/data/generated/manovra-2027-riepilogo.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
@@ -82,6 +86,10 @@
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
     {
+      "path": "src/data/generated/tribunali.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
       "path": "src/data/generated/simulatori-spesa-alternativa.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
@@ -100,7 +108,32 @@
   ],
   "artifacts": [
     {
+      "id": "siope-chunk-index",
+      "mcp": { "dataset": "siope_regioni", "only": true },
+      "owner": "Indice degli archivi SIOPE per ente e anno",
+      "files": [
+        "src/data/generated/siope-chunk-index.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": "node scripts/ci/siope-chunk-index.mjs",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [],
+      "nodeTests": [
+        "tests/siope-chunk-index.test.mjs"
+      ],
+      "generator": {
+        "command": "node scripts/ci/siope-chunk-index.mjs --write",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": null,
+      "trustModel": "Deriva soltanto dalle righe pubbliche del corpus e dichiara la ricevuta del dataset da cui nasce. Se la ricevuta cambia il lettore lo ignora e legge tutto l'archivio."
+    },
+    {
       "id": "medical-device-spending-index",
+      "mcp": { "dataset": "salute_dispositivi_medici", "only": true },
       "owner": "Ricerca e aggregazioni della spesa per dispositivi medici dal corpus integrato",
       "files": [
         "src/data/generated/medical-device-spending-index"
@@ -174,6 +207,7 @@
     },
     {
       "id": "anac-procurement-cpv",
+      "mcp": { "dataset": "dati_sito", "only": true },
       "owner": "ANAC CPV classification for the existing entity procurement profiles",
       "files": [
         "src/data/generated/anac-procurement-cpv"
@@ -199,6 +233,7 @@
     },
     {
       "id": "pnrr-projects-index",
+      "mcp": { "dataset": "pnrr_progetti", "only": true },
       "owner": "Italia Domani national PNRR project catalog",
       "files": [
         "src/data/generated/pnrr-projects-index"
@@ -224,6 +259,7 @@
     },
     {
       "id": "pnrr-project-payments",
+      "mcp": { "dataset": "pnrr_progetti" },
       "owner": "Italia Domani PNRR project payments joined to the national catalog",
       "files": [
         "src/data/generated/pnrr-projects-index/payments.json.gz",
@@ -247,6 +283,33 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/pnrr-payments.source.json",
       "trustModel": "Per-registration financing and payment cents in pnrr-progetti corpus order, joined on the exact CUP/CLP/submisura key from the pinned Italia Domani payments CSV (bytes and SHA-256 locked). Missing payment rows stay null; orphan payment rows are counted and totalled in the lock. --check without originals verifies hashes, alignment of financing with the committed corpus rows and receipt, coverage and matched totals; reproducing payments requires --input-dir. No upstream request occurs at runtime."
+    },
+    {
+      "id": "pnrr-sintesi",
+      "owner": "Il PNRR in sintesi (/pnrr): finanziato e pagato per missione, misura, amministrazione, Regione, anno di fine e dimensione; nomi di Province e Comuni usati dalla ricerca",
+      "files": [
+        "src/data/generated/pnrr-sintesi.json",
+        "src/data/generated/pnrr-luoghi.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/pnrr_sintesi.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_pnrr_sintesi.py"
+      ],
+      "nodeTests": [
+        "tests/pnrr-sintesi.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/pnrr_sintesi.py",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/pnrr-payments.source.json",
+      "trustModel": "Somme in centesimi delle righe pubbliche del catalogo e dell'indice dei pagamenti, verificati per hash. Ogni suddivisione deve ridare il totale dichiarato dalla ricevuta dei pagamenti; --check ricostruisce i due file.",
+      "publication": null
     },
     {
       "id": "anac-awardees-coverage",
@@ -275,6 +338,7 @@
     },
     {
       "id": "anac-operator-awards-index",
+      "mcp": { "dataset": "anac_operatori", "only": true },
       "owner": "ANAC national operator awards search index",
       "files": [
         "src/data/generated/anac-operator-awards-index"
@@ -300,6 +364,7 @@
     },
     {
       "id": "anac-operator-browse",
+      "mcp": { "dataset": "anac_operatori", "only": true },
       "owner": "ANAC operator paginated rankings",
       "files": [
         "src/data/generated/anac-operator-browse"
@@ -324,6 +389,7 @@
     },
     {
       "id": "anac-operator-history",
+      "mcp": { "dataset": "dati_sito", "only": true },
       "owner": "ANAC complete operator award history",
       "files": [
         "src/data/generated/anac-operator-history"
@@ -350,6 +416,7 @@
     },
     {
       "id": "anac-cig-2007-2025",
+      "mcp": { "dataset": "anac_cig_snapshot", "only": true },
       "owner": "ANAC CIG annual monthly snapshots used to enrich operator procedures",
       "files": [
         "scripts/etl/specs/anac-cig-2007-2025.source.json"
@@ -400,6 +467,7 @@
     },
     {
       "id": "anac-entity-procurement-page",
+      "mcp": { "dataset": "dati_sito", "only": true },
       "owner": "ANAC per-entity procurement profiles and awardee drill-downs",
       "files": [
         "src/data/generated/anac-entity-procurement-page"
@@ -425,6 +493,7 @@
     },
     {
       "id": "anac-entity-operator-refs",
+      "mcp": { "dataset": "dati_sito", "only": true },
       "owner": "ANAC crosswalk from entity-local operator refs to national operator pages",
       "files": [
         "src/data/generated/anac-entity-operator-refs"
@@ -450,6 +519,7 @@
     },
     {
       "id": "consulenti-pubblici",
+      "mcp": { "dataset": "consulenti_incarichi" },
       "owner": "Consulenti Pubblici national snapshot",
       "files": [
         "src/data/generated/consulenti-overview.json",
@@ -483,6 +553,7 @@
     },
     {
       "id": "cpt-regional-fiscal",
+      "mcp": { "dataset": "cpt_finanza_regionale" },
       "owner": "CPT regional fiscal snapshot",
       "files": [
         "src/data/generated/cpt-regional-fiscal.json"
@@ -532,6 +603,7 @@
     },
     {
       "id": "inps-civil-invalidity",
+      "mcp": { "dataset": "inps_invalidita_civile" },
       "owner": "INPS civil invalidity",
       "files": [
         "src/data/generated/inps-civil-invalidity.json"
@@ -555,6 +627,7 @@
     },
     {
       "id": "inps-pensions-osservatorio",
+      "mcp": { "dataset": "inps_pensioni_vigenti" },
       "owner": "INPS pensions osservatorio",
       "files": [
         "src/data/generated/inps-pensions-osservatorio.json"
@@ -606,6 +679,7 @@
     },
     {
       "id": "integrated-catalog",
+      "mcp": { "dataset": "spesa_pa_dettaglio", "only": true },
       "owner": "Integrated source release catalog",
       "files": [
         "src/data/generated/integrated/catalog.json"
@@ -632,6 +706,7 @@
     },
     {
       "id": "integrated-rows",
+      "mcp": { "dataset": "spesa_pa_dettaglio", "only": true },
       "owner": "Integrated source release rows",
       "files": [
         "src/data/generated/integrated/rows"
@@ -731,6 +806,7 @@
     },
     {
       "id": "municipality-chunk-bounds",
+      "mcp": { "dataset": "spesa_pa_dettaglio", "only": true },
       "owner": "Schede comunali e API enti",
       "files": [
         "src/data/generated/municipality-chunk-bounds.json"
@@ -758,6 +834,7 @@
     },
     {
       "id": "rgs-conto-annuale-occupazione-ente-index",
+      "mcp": { "dataset": "spesa_pa_dettaglio", "only": true },
       "owner": "Search index and aggregates for /personale-pa/conto-annuale",
       "files": [
         "src/data/generated/rgs-conto-annuale-occupazione-ente-index/summary.json",
@@ -890,6 +967,7 @@
     },
     {
       "id": "mef-irpef-2024",
+      "mcp": { "dataset": "mef_irpef_comunale" },
       "owner": "MEF municipal IRPEF 2024",
       "files": [
         "src/data/generated/mef-irpef-2024.data.json",
@@ -945,6 +1023,7 @@
     },
     {
       "id": "mef-participations",
+      "mcp": { "dataset": "mef_partecipazioni" },
       "owner": "MEF public participations",
       "files": [
         "src/data/generated/mef-participations-overview.json"
@@ -973,6 +1052,7 @@
     },
     {
       "id": "openbdap-budget-law",
+      "mcp": { "dataset": "openbdap_legge_bilancio_storico" },
       "owner": "OpenBDAP budget-law mission series",
       "files": [
         "src/data/generated/openbdap-budget-law-missions.json",
@@ -1340,7 +1420,7 @@
       },
       "reconciliationTests": [],
       "nodeTests": [
-        "tests/defence-public-spending.test.mjs",
+        "tests/funzione-spesa.test.mjs",
         "tests/defence-budget-macroaggregates.test.mjs"
       ],
       "generator": {
@@ -1353,6 +1433,7 @@
     },
     {
       "id": "opencivitas-2022",
+      "mcp": { "dataset": "opencivitas_fabbisogni" },
       "owner": "OpenCivitas municipal 2022",
       "files": [
         "src/data/generated/opencivitas-2022.json"
@@ -1384,6 +1465,7 @@
     },
     {
       "id": "opencivitas-2015",
+      "mcp": { "dataset": "opencivitas_fabbisogni_2015" },
       "owner": "OpenCivitas municipal 2015 FC20TOT",
       "files": [
         "src/data/generated/opencivitas-2015.json"
@@ -1410,6 +1492,7 @@
     },
     {
       "id": "opencivitas-2016",
+      "mcp": { "dataset": "opencivitas_fabbisogni_2016" },
       "owner": "OpenCivitas municipal 2016 FC30TOT",
       "files": [
         "src/data/generated/opencivitas-2016.json"
@@ -1436,6 +1519,7 @@
     },
     {
       "id": "opencivitas-2017",
+      "mcp": { "dataset": "opencivitas_fabbisogni_2017" },
       "owner": "OpenCivitas municipal 2017 FC40TOT",
       "files": [
         "src/data/generated/opencivitas-2017.json"
@@ -1462,6 +1546,7 @@
     },
     {
       "id": "opencivitas-2018",
+      "mcp": { "dataset": "opencivitas_fabbisogni_2018" },
       "owner": "OpenCivitas municipal 2018 FC50TOT",
       "files": [
         "src/data/generated/opencivitas-2018.json"
@@ -1488,6 +1573,7 @@
     },
     {
       "id": "opencivitas-2022-rifiuti",
+      "mcp": { "dataset": "opencivitas_rifiuti_2022" },
       "owner": "OpenCivitas municipal 2022 FC80RIFIUTI",
       "files": [
         "src/data/generated/opencivitas-2022-rifiuti.json"
@@ -1514,6 +1600,7 @@
     },
     {
       "id": "opencivitas-2021-rifiuti",
+      "mcp": { "dataset": "opencivitas_rifiuti_2021" },
       "owner": "OpenCivitas municipal 2021 FC70RIFIUTI",
       "files": [
         "src/data/generated/opencivitas-2021-rifiuti.json"
@@ -1540,6 +1627,7 @@
     },
     {
       "id": "opencivitas-2022-viabilita",
+      "mcp": { "dataset": "opencivitas_viabilita_2022" },
       "owner": "OpenCivitas municipal 2022 FC80TERRVIAB",
       "files": [
         "src/data/generated/opencivitas-2022-viabilita.json"
@@ -1566,6 +1654,7 @@
     },
     {
       "id": "opencivitas-2021-viabilita",
+      "mcp": { "dataset": "opencivitas_viabilita_2021" },
       "owner": "OpenCivitas municipal 2021 FC70TERRVIAB",
       "files": [
         "src/data/generated/opencivitas-2021-viabilita.json"
@@ -1592,6 +1681,7 @@
     },
     {
       "id": "opencivitas-2022-sociale-asili",
+      "mcp": { "dataset": "opencivitas_sociale_asili_2022" },
       "owner": "OpenCivitas municipal 2022 FC80SOCNID",
       "files": [
         "src/data/generated/opencivitas-2022-sociale-asili.json"
@@ -1618,6 +1708,7 @@
     },
     {
       "id": "opencivitas-2021-amministrazione",
+      "mcp": { "dataset": "opencivitas_amministrazione_2021" },
       "owner": "OpenCivitas municipal 2021 FC70AMMIN",
       "files": [
         "src/data/generated/opencivitas-2021-amministrazione.json"
@@ -1644,6 +1735,7 @@
     },
     {
       "id": "opencivitas-2022-amministrazione",
+      "mcp": { "dataset": "opencivitas_amministrazione_2022" },
       "owner": "OpenCivitas municipal 2022 FC80AMMIN",
       "files": [
         "src/data/generated/opencivitas-2022-amministrazione.json"
@@ -1670,6 +1762,7 @@
     },
     {
       "id": "opencivitas-2021-istruzione",
+      "mcp": { "dataset": "opencivitas_istruzione_2021" },
       "owner": "OpenCivitas municipal 2021 FC70ISTRUZ",
       "files": [
         "src/data/generated/opencivitas-2021-istruzione.json"
@@ -1696,6 +1789,7 @@
     },
     {
       "id": "opencivitas-2019",
+      "mcp": { "dataset": "opencivitas_fabbisogni_2019" },
       "owner": "OpenCivitas municipal 2019 FC60TOT",
       "files": [
         "src/data/generated/opencivitas-2019.json"
@@ -1722,6 +1816,7 @@
     },
     {
       "id": "opencivitas-2021",
+      "mcp": { "dataset": "opencivitas_fabbisogni_2021" },
       "owner": "OpenCivitas municipal 2021 FC70TOT",
       "files": [
         "src/data/generated/opencivitas-2021.json"
@@ -1745,6 +1840,7 @@
     },
     {
       "id": "opencoesione",
+      "mcp": { "dataset": "opencoesione_progetti" },
       "owner": "OpenCoesione national snapshot",
       "files": [
         "src/data/generated/opencoesione-overview.json"
@@ -1774,6 +1870,7 @@
     },
     {
       "id": "parliament",
+      "mcp": { "dataset": "parlamento_bilanci" },
       "owner": "Parliamentary source monitor",
       "files": [
         "src/data/generated/parliament-overview.json",
@@ -1798,34 +1895,85 @@
       "trustModel": "Offline PR validation checks committed data. The scheduled workflow also performs a live official-register check with retry/warning behavior (PR4 scope to revisit)."
     },
     {
-      "id": "pcm-financial-2024",
-      "owner": "PCM financial account 2024",
+      "id": "palazzo-chigi",
+      "owner": "Palazzo Chigi 2014-2028: conto finanziario, previsione, personale, affitti e incarichi",
       "files": [
-        "src/data/generated/pcm-financial-2024.data.json",
-        "src/data/generated/pcm-financial-2024.meta.json"
+        "src/data/generated/palazzo-chigi.json",
+        "src/data/generated/palazzo-chigi-capitoli.json"
       ],
-      "verificationMode": "online-refresh",
+      "verificationMode": "curated-committed",
       "offlineCheck": {
-        "command": "python scripts/etl/pcm_financial_account.py --check",
-        "coveredBy": "standalone"
+        "command": null,
+        "coveredBy": "node-tests"
       },
       "reconciliationTests": [
-        "tests/etl/test_pcm_financial_account.py"
+        "tests/etl/test_palazzo_chigi.py"
       ],
       "nodeTests": [
-        "tests/pcm-financial.test.mjs",
-        "tests/pcm-financial-route.test.mjs",
-        "tests/pcm-financial-ui.test.mjs"
+        "tests/palazzo-chigi.test.mjs"
       ],
       "generator": {
-        "command": "python scripts/etl/pcm_financial_account.py --input ...",
+        "command": "python3 scripts/etl/palazzo_chigi.py --fonti DIR --out src/data/generated",
         "requiresNetworkInput": true
       },
       "refreshWorkflow": null,
-      "trustModel": "The --check flag validates the committed data and metadata offline."
+      "sourceSpec": "scripts/etl/specs/palazzo-chigi.source.json",
+      "trustModel": "File ufficiali della Presidenza del Consiglio bloccati per byte e SHA-256 nella spec. Ogni riga di spesa quadra tra impegnato, pagato e da pagare; il lettore rifiuta il file se strutture, missioni e voci non danno i totali. Nessun nome di dipendenti o incaricati pubblicato."
+    },
+    {
+      "id": "sanita",
+      "owner": "Sanità 2016-2025: spesa, conti delle Regioni, spesa dei cittadini, attese, personale e confronto europeo",
+      "files": [
+        "src/data/generated/sanita.json",
+        "src/data/generated/trento-bolzano.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": null,
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_sanita.py"
+      ],
+      "nodeTests": [
+        "tests/sanita.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/sanita.py --fonti DIR --out src/data/generated",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/sanita.source.json",
+      "trustModel": "Tavole della Ragioneria generale dello Stato, file Eurostat e OCSE bloccati per byte e SHA-256 nella spec. Regioni, componenti e voci dei cittadini devono sommare ai totali nazionali pubblicati, altrimenti lo script e il lettore si fermano. Le forme di Trento e Bolzano derivano dai confini ISTAT già usati dal sito."
+    },
+    {
+      "id": "sanita-servizi",
+      "owner": "Sanità 2020-2025: esiti delle cure per ospedale e Regione, persone seguite dai servizi per le dipendenze",
+      "files": [
+        "src/data/generated/sanita-servizi.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": null,
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_sanita_servizi.py"
+      ],
+      "nodeTests": [
+        "tests/sanita.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/sanita_servizi.py --fonti DIR --out src/data/generated",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/sanita-servizi.source.json",
+      "trustModel": "File del Programma nazionale esiti di AGENAS e del Ministero della Salute bloccati per byte e SHA-256 nella spec. Casi ed esiti degli ospedali devono sommare al totale nazionale pubblicato; i due file sulle dipendenze devono dare gli stessi totali per Regione. Sotto la soglia di casi della fonte il valore resta assente. Il Programma nazionale esiti non produce classifiche o giudizi."
     },
     {
       "id": "pnrr-childcare",
+      "mcp": { "dataset": "pnrr_asili", "only": true },
       "owner": "PNRR childcare snapshot",
       "files": [
         "src/data/generated/pnrr-childcare.data.json",
@@ -1969,6 +2117,7 @@
     },
     {
       "id": "public-debt",
+      "mcp": { "dataset": "debito_pubblico_italiano" },
       "owner": "Banca d'Italia and Eurostat public debt snapshot",
       "files": [
         "src/data/generated/public-debt.json"
@@ -2024,6 +2173,7 @@
     },
     {
       "id": "rgs-state-payments-2025",
+      "mcp": { "dataset": "openbdap_spesa_stato" },
       "owner": "RGS state payments 2025",
       "files": [
         "src/data/generated/rgs-state-payments-2025.json"
@@ -2094,6 +2244,7 @@
     },
     {
       "id": "siope-nonmunicipal",
+      "mcp": { "dataset": "siope_regioni", "only": true },
       "owner": "metaforismo — SIOPE non-municipal payments",
       "files": [
         "src/data/generated/siope-nonmunicipal-provenance.json",
@@ -2129,6 +2280,7 @@
     },
     {
       "id": "siope-municipal",
+      "mcp": { "dataset": "siope_comuni" },
       "owner": "SIOPE municipal cash payments and receipts (separate contracts, joint publication)",
       "files": [
         "src/data/generated/siope-municipal.json",
@@ -2174,6 +2326,7 @@
     },
     {
       "id": "ssn-cce-2024",
+      "mcp": { "dataset": "openbdap_ssn_conto_economico" },
       "owner": "SSN OpenBDAP CCE 2024",
       "files": [
         "src/data/generated/ssn-cce-2024.json"
@@ -2198,6 +2351,7 @@
     },
     {
       "id": "ssn-cce-national-history",
+      "mcp": { "dataset": "openbdap_ssn_storico_nazionale" },
       "owner": "SSN Conto Economico national history 2012-2024",
       "files": [
         "src/data/generated/ssn-cce-national-history.json"
@@ -2243,6 +2397,7 @@
     },
     {
       "id": "company-atlas",
+      "mcp": { "dataset": "company_active_enterprises", "only": true },
       "owner": "Atlante Imprese Italia aggregate snapshot",
       "files": [
         "src/data/generated/company-atlas-snapshot.json",
@@ -2279,6 +2434,7 @@
     },
     {
       "id": "istat-pensions-2012-2022",
+      "mcp": { "dataset": "istat_pensioni_prestazioni" },
       "owner": "ISTAT Casellario pensioni e pensionati 2012-2022",
       "files": [
         "src/data/generated/istat-pensions-2012-2022.data.json",
@@ -2305,6 +2461,7 @@
     },
     {
       "id": "consip-ordini-2024-2026",
+      "mcp": { "dataset": "consip_ordini" },
       "owner": "Consip ordini Convenzioni e MEPA 2024-2026",
       "files": [
         "src/data/generated/consip-ordini-2024-2026.data.json",
@@ -2504,6 +2661,7 @@
     },
     {
       "id": "eurostat-cofog-2014-2024",
+      "mcp": { "dataset": "eurostat_cofog" },
       "owner": "Eurostat spesa pubblica per funzione COFOG 2014-2024",
       "files": [
         "src/data/generated/eurostat-cofog-2014-2024.data.json",
@@ -2520,7 +2678,7 @@
       ],
       "nodeTests": [
         "tests/eurostat-cofog.test.mjs",
-        "tests/general-public-services-spending.test.mjs"
+        "tests/funzione-spesa.test.mjs"
       ],
       "generator": {
         "command": "python3 scripts/etl/eurostat_cofog_snapshot.py --input-dir <cartella con le due risposte JSON-stat> --write",
@@ -2532,6 +2690,7 @@
     },
     {
       "id": "eurostat-gov-main-1995-2025",
+      "mcp": { "dataset": "eurostat_conti_pa" },
       "owner": "Eurostat entrate e uscite delle Amministrazioni pubbliche 1995-2025",
       "files": [
         "src/data/generated/eurostat-gov-main-1995-2025.data.json",
@@ -2559,6 +2718,7 @@
     },
     {
       "id": "istat-cofog-1995-2023",
+      "mcp": { "dataset": "istat_cofog" },
       "owner": "ISTAT consumi finali della PA per funzione COFOG 1995-2023",
       "files": [
         "src/data/generated/istat-cofog-1995-2023.data.json",
@@ -2585,6 +2745,7 @@
     },
     {
       "id": "istat-poverta-assoluta-2014-2024",
+      "mcp": { "dataset": "istat_poverta_assoluta" },
       "owner": "ISTAT povertà assoluta 2014-2024 (serie corrente post-revisione)",
       "files": [
         "src/data/generated/istat-poverta-assoluta-2014-2024.data.json",
@@ -2611,6 +2772,7 @@
     },
     {
       "id": "istat-poverta-relativa-2014-2024",
+      "mcp": { "dataset": "istat_poverta_relativa" },
       "owner": "ISTAT povertà relativa 2014-2024 (serie corrente post-revisione)",
       "files": [
         "src/data/generated/istat-poverta-relativa-2014-2024.data.json",
@@ -2637,6 +2799,7 @@
     },
     {
       "id": "istat-bes-economico-2004-2024",
+      "mcp": { "dataset": "istat_bes_economico" },
       "owner": "ISTAT BES dei territori 2004-2024, dominio benessere economico (edizione 2025)",
       "files": [
         "src/data/generated/istat-bes-economico-2004-2024.data.json",
@@ -2663,6 +2826,7 @@
     },
     {
       "id": "istat-bes-salute-2004-2024",
+      "mcp": { "dataset": "istat_bes_salute", "only": true },
       "owner": "ISTAT BesT BES_01 Salute, edizione 2025",
       "files": [
         "src/data/generated/istat-bes-salute-2004-2024.data.json",
@@ -2689,6 +2853,7 @@
     },
     {
       "id": "istat-bes-istruzione-2004-2024",
+      "mcp": { "dataset": "istat_bes_istruzione" },
       "owner": "ISTAT BesT BES_02 Istruzione, edizione 2025",
       "files": [
         "src/data/generated/istat-bes-istruzione-2004-2024.data.json",
@@ -2715,6 +2880,7 @@
     },
     {
       "id": "istat-bes-lavoro-2008-2024",
+      "mcp": { "dataset": "istat_bes_lavoro" },
       "owner": "ISTAT BesT BES_03 Lavoro e conciliazione, edizione 2025",
       "files": [
         "src/data/generated/istat-bes-lavoro-2008-2024.data.json",
@@ -2741,6 +2907,7 @@
     },
     {
       "id": "istat-bes-relazioni-2011-2024",
+      "mcp": { "dataset": "istat_bes_relazioni" },
       "owner": "ISTAT BesT BES_05 Relazioni sociali, edizione 2025",
       "files": [
         "src/data/generated/istat-bes-relazioni-2011-2024.data.json",
@@ -2767,6 +2934,7 @@
     },
     {
       "id": "istat-bes-politica-2004-2024",
+      "mcp": { "dataset": "istat_bes_politica" },
       "owner": "ISTAT BesT BES_06 Politica e istituzioni, edizione 2025",
       "files": [
         "src/data/generated/istat-bes-politica-2004-2024.data.json",
@@ -2793,6 +2961,7 @@
     },
     {
       "id": "istat-bes-sicurezza-2004-2023",
+      "mcp": { "dataset": "istat_bes_sicurezza" },
       "owner": "ISTAT BesT BES_07 Sicurezza, edizione 2025",
       "files": [
         "src/data/generated/istat-bes-sicurezza-2004-2023.data.json",
@@ -2819,6 +2988,7 @@
     },
     {
       "id": "istat-bes-paesaggio-2004-2023",
+      "mcp": { "dataset": "istat_bes_paesaggio" },
       "owner": "ISTAT BesT BES_09 Paesaggio e patrimonio culturale, edizione 2025",
       "files": [
         "src/data/generated/istat-bes-paesaggio-2004-2023.data.json",
@@ -2845,6 +3015,7 @@
     },
     {
       "id": "istat-bes-servizi-2004-2024",
+      "mcp": { "dataset": "istat_bes_servizi" },
       "owner": "ISTAT BesT BES_12 Qualità dei servizi, edizione 2025",
       "files": [
         "src/data/generated/istat-bes-servizi-2004-2024.data.json",
@@ -2871,6 +3042,7 @@
     },
     {
       "id": "istat-bes-ambiente-2004-2023",
+      "mcp": { "dataset": "istat_bes_ambiente" },
       "owner": "ISTAT BesT BES_10 Ambiente, edizione 2025",
       "files": [
         "src/data/generated/istat-bes-ambiente-2004-2023.data.json",
@@ -2897,6 +3069,7 @@
     },
     {
       "id": "istat-bes-innovazione-2004-2023",
+      "mcp": { "dataset": "istat_bes_innovazione" },
       "owner": "ISTAT BesT BES_11 Innovazione, ricerca e creatività, edizione 2025",
       "files": [
         "src/data/generated/istat-bes-innovazione-2004-2023.data.json",
@@ -2923,6 +3096,7 @@
     },
     {
       "id": "istat-poverta-soglia-assoluta-2005-2024",
+      "mcp": { "dataset": "istat_poverta_soglia_assoluta", "only": true },
       "owner": "ISTAT soglia monetaria di povertà assoluta (dataflow 34_211)",
       "files": [
         "src/data/generated/istat-poverta-soglia-assoluta-2005-2024.data.json",
@@ -2949,6 +3123,7 @@
     },
     {
       "id": "istat-poverta-soglia-relativa-2014-2024",
+      "mcp": { "dataset": "istat_poverta_soglia_relativa" },
       "owner": "ISTAT soglia monetaria di povertà relativa (dataflow 34_727_DF_DCCV_POVERTA_11)",
       "files": [
         "src/data/generated/istat-poverta-soglia-relativa-2014-2024.data.json",
@@ -2975,6 +3150,7 @@
     },
     {
       "id": "istat-poverta-regioni-2014-2024",
+      "mcp": { "dataset": "istat_poverta_regioni" },
       "owner": "ISTAT incidenza di povertà relativa per regione (dataflow 34_727_DF_DCCV_POVERTA_8 e _10)",
       "files": [
         "src/data/generated/istat-poverta-regioni-2014-2024.data.json",
@@ -3002,6 +3178,7 @@
     },
     {
       "id": "eurostat-arope-2015-2025",
+      "mcp": { "dataset": "eurostat_arope" },
       "owner": "Eurostat AROPE Europa 2030 (ilc_peps01n)",
       "files": [
         "src/data/generated/eurostat-arope-2015-2025.data.json",
@@ -3028,6 +3205,7 @@
     },
     {
       "id": "istat-epea-2016-2022",
+      "mcp": { "dataset": "istat_epea" },
       "owner": "ISTAT Conti della spesa per la protezione dell'ambiente (EPEA) 2016-2022",
       "files": [
         "src/data/generated/istat-epea-2016-2022.data.json",
@@ -3050,6 +3228,7 @@
     },
     {
       "id": "inps-naspi-2018-2022",
+      "mcp": { "dataset": "inps_naspi", "only": true },
       "owner": "INPS NASpI beneficiari e trattamenti 2018-2022",
       "files": [
         "src/data/generated/inps-naspi-2018-2022.data.json",
@@ -3075,7 +3254,37 @@
       "trustModel": "Source-lock: le nove risposte SDMX-ML ufficiali dei package dfb_st_naspi_* (IODL 2.0 verificata per package) sono acquisite localmente e vincolate per URL, byte, SHA-256 e istante di preparazione SDMX; --check valida il bundle committato senza rete. Le distribuzioni CSV e JSON della stessa fonte sono scartate e il motivo e' nel lock. Copertura piena, celle soppresse distinte dallo zero e tre riconciliazioni ESATTE (regioni sulle ripartizioni, province sulle regioni, taglio per sesso contro taglio per eta') falliscono chiuse."
     },
     {
+      "id": "rna-aiuti-stato",
+      "mcp": { "dataset": "rna_aiuti_stato" },
+      "owner": "Registro Nazionale degli Aiuti di Stato, aggregati da dicembre 2016",
+      "files": [
+        "src/data/generated/rna-aiuti-stato.data.json",
+        "src/data/generated/rna-aiuti-stato.meta.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/rna_aiuti_stato_snapshot.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_rna_aiuti_stato_snapshot.py"
+      ],
+      "nodeTests": [
+        "tests/rna-aiuti-stato.test.mjs",
+        "tests/rna-aiuti-stato-route.test.mjs",
+        "tests/rna-aiuti-stato-view.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/rna_aiuti_stato_snapshot.py --input-dir <cartella con gli archivi mensili del lock> --write",
+        "requiresNetworkInput": true
+      },
+      "sourceSpec": "scripts/etl/specs/rna-aiuti-stato.source.json",
+      "refreshWorkflow": null,
+      "trustModel": "Source-lock: gli archivi XML mensili ufficiali (CC BY 4.0) sono acquisiti in locale e vincolati per nome, byte e SHA-256; --check valida gli artefatti senza rete. La fonte si aggiorna ogni settimana, lo snapshot a mano. Escono aggregati e le 50 società più grandi; mai nomi o codici fiscali di persone fisiche. Ogni tabella deve sommare esattamente ai totali nazionali per anno e forma; mesi mancanti, concessioni ripetute, valori sconosciuti e caratteri vietati nei campi usati fermano la build."
+    },
+    {
       "id": "inps-assegno-unico-2022-2024",
+      "mcp": { "dataset": "inps_assegno_unico" },
       "owner": "INPS Assegno Unico nuclei e figli 2022-2024",
       "files": [
         "src/data/generated/inps-assegno-unico-2022-2024.data.json",
@@ -3102,6 +3311,7 @@
     },
     {
       "id": "inps-integrazioni-salariali-2023",
+      "mcp": { "dataset": "inps_integrazioni_salariali" },
       "owner": "INPS integrazioni salariali lavoratori/domande/mensilita 2023",
       "files": [
         "src/data/generated/inps-integrazioni-salariali-2023.data.json",
@@ -3128,6 +3338,7 @@
     },
     {
       "id": "inps-cig-fondi-solidarieta-2023-2024",
+      "mcp": { "dataset": "inps_cig_fondi_solidarieta" },
       "owner": "INPS CIG Fondi di Solidarieta ore autorizzate 2023-2024",
       "files": [
         "src/data/generated/inps-cig-fondi-solidarieta-2023-2024.data.json",
@@ -3154,6 +3365,7 @@
     },
     {
       "id": "inl-vigilanza-2025",
+      "mcp": { "dataset": "inl_vigilanza" },
       "owner": "INL Relazione annuale e rapporto vigilanza 2025",
       "files": [
         "src/data/generated/inl-vigilanza-2025.data.json",
@@ -3180,6 +3392,7 @@
     },
     {
       "id": "mef-irpef-dettaglio-2017-2025",
+      "mcp": { "dataset": "mef_irpef_dettaglio", "only": true },
       "owner": "MEF dettaglio IRPEF per regione, eta' e sesso 2017-2025",
       "files": [
         "src/data/generated/mef-irpef-dettaglio-2017-2025.data.json",
@@ -3206,6 +3419,7 @@
     },
     {
       "id": "istat-enterprise-turnover",
+      "mcp": { "dataset": "company_turnover_istat" },
       "owner": "ISTAT aggregate enterprise turnover snapshot (Frame Territoriale Anticipato 2024)",
       "files": [
         "src/data/generated/istat-enterprise-turnover-2024.json"
@@ -3230,6 +3444,7 @@
     },
     {
       "id": "education-atlas",
+      "mcp": { "dataset": "education_students_by_pathway" },
       "owner": "Atlante Istruzione MIM aggregate snapshot",
       "files": [
         "src/data/generated/education-atlas-snapshot.json",
@@ -3296,6 +3511,7 @@
     },
     {
       "id": "investigative-explorer-incarichi",
+      "mcp": { "dataset": "dati_sito", "only": true },
       "owner": "Investigative Explorer - slice incarichi (issue #105)",
       "files": [
         "src/data/generated/investigative-explorer-incarichi.json",
@@ -3327,6 +3543,7 @@
     },
     {
       "id": "mef-iva-2024-2025",
+      "mcp": { "dataset": "mef_iva" },
       "owner": "MEF IVA declarations snapshot",
       "files": [
         "src/data/generated/mef-iva-2024-2025.data.json",
@@ -3353,6 +3570,7 @@
     },
     {
       "id": "eu-vat-gap-italy",
+      "mcp": { "dataset": "eu_vat_gap_italy" },
       "owner": "DG TAXUD VAT gap Italia, Report 2025 (foglio IT)",
       "files": [
         "src/data/generated/eu-vat-gap-italy.data.json",
@@ -3380,6 +3598,7 @@
     },
     {
       "id": "istat-permessi-costruire-2015-2025",
+      "mcp": { "dataset": "istat_permessi_costruire" },
       "owner": "ISTAT permessi di costruire, tavole introduttive nazionali a.1–a.4 (2015-2025)",
       "files": [
         "src/data/generated/istat-permessi-costruire-2015-2025.data.json",
@@ -3407,6 +3626,7 @@
     },
     {
       "id": "mef-tax-gap-nazionale",
+      "mcp": { "dataset": "mef_tax_gap_nazionale" },
       "owner": "MEF Relazione evasione 2025, Tab. I.1 e I.2 nazionali",
       "files": [
         "src/data/generated/mef-tax-gap-nazionale.data.json",
@@ -3434,6 +3654,7 @@
     },
     {
       "id": "eurostat-taxag-2014-2025",
+      "mcp": { "dataset": "eurostat_taxag" },
       "owner": "Eurostat aggregati fiscali PA gov_10a_taxag 2014-2025",
       "files": [
         "src/data/generated/eurostat-taxag-2014-2025.data.json",
@@ -3460,6 +3681,7 @@
     },
     {
       "id": "eurostat-sha-health-2014-2025",
+      "mcp": { "dataset": "eurostat_sha_health" },
       "owner": "Eurostat spesa sanitaria SHA hlth_sha11_hf 2014-2025",
       "files": [
         "src/data/generated/eurostat-sha-health-2014-2025.data.json",
@@ -3486,6 +3708,7 @@
     },
     {
       "id": "aifa-spesa-consumi-2022-2025",
+      "mcp": { "dataset": "aifa_farmaci_spesa", "only": true },
       "owner": "AIFA spesa e consumo farmaci per ATC 2022-2025",
       "files": [
         "src/data/generated/aifa-spesa-consumi-2022-2025.data.json",
@@ -3863,6 +4086,7 @@
     },
     {
       "id": "opencivitas-2022-polizia",
+      "mcp": { "dataset": "opencivitas_polizia_2022" },
       "owner": "OpenCivitas municipal 2022 FC80POLIZIA",
       "files": [
         "src/data/generated/opencivitas-2022-polizia.json"
@@ -3889,6 +4113,7 @@
     },
     {
       "id": "opencivitas-2022-istruzione",
+      "mcp": { "dataset": "opencivitas_istruzione_2022" },
       "owner": "OpenCivitas municipal 2022 FC80ISTRUZ",
       "files": [
         "src/data/generated/opencivitas-2022-istruzione.json"
@@ -3915,6 +4140,7 @@
     },
     {
       "id": "opencivitas-2021-sociale-asili",
+      "mcp": { "dataset": "opencivitas_sociale_asili_2021" },
       "owner": "OpenCivitas municipal 2021 FC70SOCNID",
       "files": [
         "src/data/generated/opencivitas-2021-sociale-asili.json"
@@ -3941,6 +4167,7 @@
     },
     {
       "id": "opencivitas-2021-polizia",
+      "mcp": { "dataset": "opencivitas_polizia_2021" },
       "owner": "OpenCivitas municipal 2021 FC70POLIZIA",
       "files": [
         "src/data/generated/opencivitas-2021-polizia.json"
@@ -3967,6 +4194,7 @@
     },
     {
       "id": "opencivitas-2019-istruzione",
+      "mcp": { "dataset": "opencivitas_istruzione_2019" },
       "owner": "OpenCivitas municipal 2019 FC60ISTRUZ",
       "files": [
         "src/data/generated/opencivitas-2019-istruzione.json"
@@ -3993,6 +4221,7 @@
     },
     {
       "id": "opencivitas-2019-polizia",
+      "mcp": { "dataset": "opencivitas_polizia_2019" },
       "owner": "OpenCivitas municipal 2019 FC60POLIZIA",
       "files": [
         "src/data/generated/opencivitas-2019-polizia.json"
@@ -4019,6 +4248,7 @@
     },
     {
       "id": "opencivitas-2019-viabilita",
+      "mcp": { "dataset": "opencivitas_viabilita_2019" },
       "owner": "OpenCivitas municipal 2019 FC60TERRVIAB",
       "files": [
         "src/data/generated/opencivitas-2019-viabilita.json"
@@ -4045,6 +4275,7 @@
     },
     {
       "id": "opencivitas-2019-rifiuti",
+      "mcp": { "dataset": "opencivitas_rifiuti_2019" },
       "owner": "OpenCivitas municipal 2019 FC60RIFIUTI",
       "files": [
         "src/data/generated/opencivitas-2019-rifiuti.json"
@@ -4071,6 +4302,7 @@
     },
     {
       "id": "opencivitas-2019-sociale-asili",
+      "mcp": { "dataset": "opencivitas_sociale_asili_2019" },
       "owner": "OpenCivitas municipal 2019 FC60SOCNID",
       "files": [
         "src/data/generated/opencivitas-2019-sociale-asili.json"
@@ -4097,6 +4329,7 @@
     },
     {
       "id": "opencivitas-2019-amministrazione",
+      "mcp": { "dataset": "opencivitas_amministrazione_2019" },
       "owner": "OpenCivitas municipal 2019 FC60AMMIN",
       "files": [
         "src/data/generated/opencivitas-2019-amministrazione.json"
@@ -4120,6 +4353,168 @@
       "refreshWorkflow": null,
       "trustModel": "ZIP ufficiali FC60AMMIN 2019 (Amministrazione) vincolati per byte/SHA-256 nella spec e in issue 282. Contratto distinto da FC60TOT 2019 e dalla stessa funzione 2021/2022. Join di 6494 Comuni RSO; 30 aggregati esclusi; 73 Comuni con spesa storica vuota esclusi senza imputazione; CSV cp1252 dichiarato nel lock. Il fabbisogno riproporziona sul totale della spesa storica. Digest semantico verificato in Python e TypeScript.",
       "sourceSpec": "scripts/etl/specs/opencivitas-2019-amministrazione.source.json"
+    },
+    {
+      "id": "opencivitas-2018-istruzione",
+      "mcp": { "dataset": "opencivitas_istruzione_2018" },
+      "owner": "OpenCivitas municipal 2018 FC50ISTRUZ",
+      "files": [
+        "src/data/generated/opencivitas-2018-istruzione.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": "python scripts/etl/opencivitas_2018_istruzione_snapshot.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_opencivitas_2018_functions_snapshot.py"
+      ],
+      "nodeTests": [
+        "tests/opencivitas-2018-functions-contract.test.mjs",
+        "tests/opencivitas-2018-functions-route.test.mjs"
+      ],
+      "generator": {
+        "command": "python scripts/etl/opencivitas_2018_istruzione_snapshot.py --input-dir /path/to/official-zips",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "trustModel": "ZIP ufficiali FC50ISTRUZ 2018 (Istruzione) vincolati per byte/SHA-256 nella spec e in issue 282. Contratto distinto da FC50TOT 2018 e dalla stessa funzione 2019/2021/2022. Join di 6584 Comuni RSO; 30 aggregati esclusi; 14 Comuni con spesa storica vuota, 4 in notazione scientifica e 4 con servizio assente (fabbisogno zero) esclusi senza imputazione. Il fabbisogno riproporziona sul totale della spesa storica. Digest semantico verificato in Python e TypeScript.",
+      "sourceSpec": "scripts/etl/specs/opencivitas-2018-istruzione.source.json"
+    },
+    {
+      "id": "opencivitas-2018-polizia",
+      "mcp": { "dataset": "opencivitas_polizia_2018" },
+      "owner": "OpenCivitas municipal 2018 FC50POLIZIA",
+      "files": [
+        "src/data/generated/opencivitas-2018-polizia.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": "python scripts/etl/opencivitas_2018_polizia_snapshot.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_opencivitas_2018_functions_snapshot.py"
+      ],
+      "nodeTests": [
+        "tests/opencivitas-2018-functions-contract.test.mjs",
+        "tests/opencivitas-2018-functions-route.test.mjs"
+      ],
+      "generator": {
+        "command": "python scripts/etl/opencivitas_2018_polizia_snapshot.py --input-dir /path/to/official-zips",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "trustModel": "ZIP ufficiali FC50POLIZIA 2018 (Polizia locale) vincolati per byte/SHA-256 nella spec e in issue 282. Contratto distinto da FC50TOT 2018 e dalla stessa funzione 2019/2021/2022. Join di 6594 Comuni RSO; 30 aggregati esclusi; 12 Comuni con spesa storica vuota esclusi senza imputazione. Il fabbisogno riproporziona sul totale della spesa storica. Digest semantico verificato in Python e TypeScript.",
+      "sourceSpec": "scripts/etl/specs/opencivitas-2018-polizia.source.json"
+    },
+    {
+      "id": "opencivitas-2018-viabilita",
+      "mcp": { "dataset": "opencivitas_viabilita_2018" },
+      "owner": "OpenCivitas municipal 2018 FC50TERRVIAB",
+      "files": [
+        "src/data/generated/opencivitas-2018-viabilita.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": "python scripts/etl/opencivitas_2018_viabilita_snapshot.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_opencivitas_2018_functions_snapshot.py"
+      ],
+      "nodeTests": [
+        "tests/opencivitas-2018-functions-contract.test.mjs",
+        "tests/opencivitas-2018-functions-route.test.mjs"
+      ],
+      "generator": {
+        "command": "python scripts/etl/opencivitas_2018_viabilita_snapshot.py --input-dir /path/to/official-zips",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "trustModel": "ZIP ufficiali FC50TERRVIAB 2018 (Viabilità e territorio) vincolati per byte/SHA-256 nella spec e in issue 282. Contratto distinto da FC50TOT 2018 e dalla stessa funzione 2019/2021/2022. Join di 6594 Comuni RSO; 30 aggregati esclusi; 12 Comuni con spesa storica vuota esclusi senza imputazione. Il fabbisogno riproporziona sul totale della spesa storica. Digest semantico verificato in Python e TypeScript.",
+      "sourceSpec": "scripts/etl/specs/opencivitas-2018-viabilita.source.json"
+    },
+    {
+      "id": "opencivitas-2018-rifiuti",
+      "mcp": { "dataset": "opencivitas_rifiuti_2018" },
+      "owner": "OpenCivitas municipal 2018 FC50RIFIUTI",
+      "files": [
+        "src/data/generated/opencivitas-2018-rifiuti.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": "python scripts/etl/opencivitas_2018_rifiuti_snapshot.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_opencivitas_2018_functions_snapshot.py"
+      ],
+      "nodeTests": [
+        "tests/opencivitas-2018-functions-contract.test.mjs",
+        "tests/opencivitas-2018-functions-route.test.mjs"
+      ],
+      "generator": {
+        "command": "python scripts/etl/opencivitas_2018_rifiuti_snapshot.py --input-dir /path/to/official-zips",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "trustModel": "ZIP ufficiali FC50RIFIUTI 2018 (Rifiuti) vincolati per byte/SHA-256 nella spec e in issue 282. Contratto distinto da FC50TOT 2018 e dalla stessa funzione 2019/2021/2022. Join di 6606 Comuni RSO; 30 aggregati esclusi; nessun Comune RSO escluso; CSV senza colonna Privacy dichiarato nel lock. Il fabbisogno riproporziona sul totale della spesa storica. Digest semantico verificato in Python e TypeScript.",
+      "sourceSpec": "scripts/etl/specs/opencivitas-2018-rifiuti.source.json"
+    },
+    {
+      "id": "opencivitas-2018-sociale-asili",
+      "mcp": { "dataset": "opencivitas_sociale_asili_2018" },
+      "owner": "OpenCivitas municipal 2018 FC50SOCNID",
+      "files": [
+        "src/data/generated/opencivitas-2018-sociale-asili.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": "python scripts/etl/opencivitas_2018_sociale_asili_snapshot.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_opencivitas_2018_functions_snapshot.py"
+      ],
+      "nodeTests": [
+        "tests/opencivitas-2018-functions-contract.test.mjs",
+        "tests/opencivitas-2018-functions-route.test.mjs"
+      ],
+      "generator": {
+        "command": "python scripts/etl/opencivitas_2018_sociale_asili_snapshot.py --input-dir /path/to/official-zips",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "trustModel": "ZIP ufficiali FC50SOCNID 2018 (Sociale e asili nido) vincolati per byte/SHA-256 nella spec e in issue 282. Contratto distinto da FC50TOT 2018 e dalla stessa funzione 2019/2021/2022. Join di 6590 Comuni RSO; 30 aggregati esclusi; 12 Comuni con spesa storica vuota e 4 in notazione scientifica esclusi senza imputazione; la fonte non riproporziona il fabbisogno e il contratto lo dichiara. Totali nazionali bloccati senza riproporzionamento. Digest semantico verificato in Python e TypeScript.",
+      "sourceSpec": "scripts/etl/specs/opencivitas-2018-sociale-asili.source.json"
+    },
+    {
+      "id": "opencivitas-2018-amministrazione",
+      "mcp": { "dataset": "opencivitas_amministrazione_2018" },
+      "owner": "OpenCivitas municipal 2018 FC50AMMIN",
+      "files": [
+        "src/data/generated/opencivitas-2018-amministrazione.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": "python scripts/etl/opencivitas_2018_amministrazione_snapshot.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_opencivitas_2018_functions_snapshot.py"
+      ],
+      "nodeTests": [
+        "tests/opencivitas-2018-functions-contract.test.mjs",
+        "tests/opencivitas-2018-functions-route.test.mjs"
+      ],
+      "generator": {
+        "command": "python scripts/etl/opencivitas_2018_amministrazione_snapshot.py --input-dir /path/to/official-zips",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "trustModel": "ZIP ufficiali FC50AMMIN 2018 (Amministrazione) vincolati per byte/SHA-256 nella spec e in issue 282. Contratto distinto da FC50TOT 2018 e dalla stessa funzione 2019/2021/2022. Join di 6586 Comuni RSO; 30 aggregati esclusi; 20 Comuni con spesa storica vuota esclusi senza imputazione. Il fabbisogno riproporziona sul totale della spesa storica. Digest semantico verificato in Python e TypeScript.",
+      "sourceSpec": "scripts/etl/specs/opencivitas-2018-amministrazione.source.json"
     },
     {
       "id": "mantova-offices",
@@ -4227,6 +4622,7 @@
     },
     {
       "id": "comuni-map",
+      "mcp": { "dataset": "dati_sito", "only": true },
       "owner": "Mappa nazionale dei Comuni: confini ISTAT, valori per dato, schede per provincia",
       "files": [
         "src/data/generated/comuni-map.json",
@@ -4253,7 +4649,60 @@
       "publication": null
     },
     {
+      "id": "ritardi-treni",
+      "mcp": { "dataset": "dati_sito", "only": true },
+      "owner": "Mappa dei ritardi dei treni: fermate, arrivi in ritardo, minuti e soppressioni per stazione",
+      "files": [
+        "src/data/generated/ritardi-treni.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "node --experimental-strip-types --import ./scripts/ci/node-test-setup.mjs --test tests/ritardi-treni.test.mjs",
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_ritardi_treni.py"
+      ],
+      "nodeTests": [
+        "tests/ritardi-treni.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/ritardi_treni.py DIR --commit SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": null,
+      "trustModel": "Tabelle di DrElegantia/trainstats-dashboard su dati TrainStats, a un commit fissato nel manifesto. Ogni riga torna sui totali e un nome di stazione assente dall'elenco verificato ferma l'elaborazione. Le stazioni senza posizione certa restano senza coordinate.",
+      "publication": null
+    },
+    {
+      "id": "ritardi-treni-base",
+      "mcp": { "dataset": "dati_sito", "only": true },
+      "owner": "Mappa dei ritardi dei treni: Regioni e linee ferroviarie",
+      "files": [
+        "src/data/generated/ritardi-treni-base.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "node --experimental-strip-types --import ./scripts/ci/node-test-setup.mjs --test tests/ritardi-treni.test.mjs",
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [],
+      "nodeTests": [
+        "tests/ritardi-treni.test.mjs"
+      ],
+      "generator": {
+        "command": "node --experimental-strip-types --import ./scripts/ci/node-test-setup.mjs scripts/maps/generate_ritardi_treni_base.mjs DIR",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": null,
+      "trustModel": "Regioni ricavate dai confini ISTAT già pubblicati per la mappa dei Comuni; linee da OpenStreetMap, ODbL, nella copia di trainstats-dashboard.",
+      "publication": null
+    },
+    {
       "id": "comuni-map-flows",
+      "mcp": { "dataset": "dati_sito", "only": true },
       "owner": "Mappa dei pagamenti dei Comuni: movimenti SIOPE per controparte e contratti ANAC per sede del fornitore",
       "files": [
         "src/data/generated/comuni-map-flows.json"
@@ -4353,8 +4802,38 @@
       "publication": null
     },
     {
+      "id": "manovra-2027-2029",
+      "mcp": { "dataset": "manovra_2027" },
+      "owner": "Manovra 2027-2029 (/manovra/2027 con le sue analisi e /studi/manovra-2027-2029): testo e nota di variazioni della Camera, ordini del giorno e resoconto della seduta 766, dossier, Bilancio in breve 2026-2028 della Ragioneria generale",
+      "files": [
+        "src/data/generated/manovra-2027-2029.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_manovra_triennio_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_manovra_triennio.py",
+        "tests/etl/test_manovra_triennio_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/manovra-triennio.test.mjs",
+        "tests/manovra-contributi-mappa.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/manovra_triennio.py --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/manovra-2027-2029.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su SHA-256 dei dieci PDF della Camera e delle tavole della Ragioneria sul 2026; la misura assente dal testo è cercata in tutti i commi e il voto su Opzione donna è riletto dall'elenco delle votazioni della seduta 766; l'esito dei sei emendamenti dai bollettini della Commissione; missioni, categorie e imposte del 2026 devono dare i totali della legge di bilancio 2026; azioni, programmi e missioni devono ricostruire al euro i totali di entrambi i testi; ogni misura è cercata nel comma citato; ogni importo degli ordini del giorno, trascritto in scripts/etl/specs/manovra-2027-odg.transcription.csv, è cercato nella pagina citata; anni non indicati restano null; ogni cifra di bonus e destinatari nominati compare nella frase citata; i punti della mappa vengono dai confini ISTAT; contatti e codici fiscali bloccano la build; reader fail-closed.",
+      "publication": null
+    },
+    {
       "id": "manovra-2027-riepilogo",
-      "owner": "La manovra 2027 in numeri (/manovra/2027): dossier del Servizio Studi della Camera sul disegno di legge di bilancio A.C. 3174-bis e scheda dell'atto",
+      "mcp": { "dataset": "manovra_2027" },
+      "owner": "La manovra 2027 nel testo del Governo (/manovra/2027/testo-governo e previsioni): dossier del Servizio Studi della Camera sul disegno di legge di bilancio A.C. 3174-bis e scheda dell'atto",
       "files": [
         "src/data/generated/manovra-2027-riepilogo.receipt.json"
       ],
@@ -4381,6 +4860,7 @@
     },
     {
       "id": "siope-ssn-centrali",
+      "mcp": { "dataset": "siope_asl" },
       "owner": "Pagamenti delle centrali regionali per conto delle ASL nella scheda /enti e nella chat (SIOPE, enti GEST_PAGAM_SSN: LAZIOcrea, SO.RE.SA.)",
       "files": [
         "src/data/generated/siope-ssn-centrali.receipt.json"
@@ -4511,6 +4991,81 @@
       "sourceSpec": "scripts/etl/specs/studentati-pnrr.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. I file del portale MUR (letti come dati, mai eseguiti), l'Allegato B, il D.M. 481/2024, l'Ordinanza 10/2026, l'Avviso e l'elenco CDP, i confini ISTAT e le pagine ReGiS sono bloccati per byte e SHA-256. Ogni regola citata deve trovarsi alla pagina indicata del PDF; le righe dell'Allegato B devono rispettare la propria aritmetica; i posti CDP devono coincidere con il portale per ogni codice; i totali dichiarati nella spec fermano la build se cambiano; reader fail-closed.",
       "publication": null
+    },
+    {
+      "id": "manovra-2027-popolazione",
+      "owner": "Manovra 2027: residenti dei Comuni e delle Regioni per la vista per abitante",
+      "files": [
+        "src/data/generated/manovra-2027-popolazione.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/manovra_popolazione.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_manovra_popolazione.py"
+      ],
+      "nodeTests": [
+        "tests/manovra-pro-capite.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/manovra_popolazione.py --write",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": null,
+      "trustModel": "Estratto deterministico del registro comunale ISTAT SITUAS già versionato (src/data/generated/istat-municipality-geography.json, ultima edizione): 478 Comuni con contributi, 20 Regioni e Italia, un solo anno di popolazione. Un Comune assente, in un'altra Regione o senza residenti ferma la generazione; il lettore runtime ricontrolla che le Regioni diano il totale nazionale."
+    },
+    {
+      "id": "spesa-informatica",
+      "owner": "Studio Spesa informatica e subappalti 2019-2025: pagamenti SIOPE e contratti ANAC",
+      "files": [
+        "src/data/generated/spesa-informatica.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": null,
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_spesa_informatica.py"
+      ],
+      "nodeTests": [
+        "tests/spesa-informatica.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/spesa_informatica.py --siope DIR --anac DIR --out src/data/generated/spesa-informatica.json",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/spesa-informatica.source.json",
+      "trustModel": "File SIOPE e ANAC bloccati per byte e SHA-256 nella spec. La spesa viene dai pagamenti; gli importi ANAC del 2024-2025 non sono sommati perché alcuni riportano il tetto dell'accordo quadro o la partita IVA del fornitore. Il lettore rifiuta il file se le parti non danno i totali. Ministeri, INPS, INAIL e agenzie fiscali non sono nei pagamenti; persone e ditte individuali non sono nominate."
+    },
+    {
+      "id": "leggi-di-bilancio",
+      "owner": "Studio Leggi di bilancio 2017-2026: richiami alle manovre precedenti, comma per comma",
+      "files": [
+        "src/data/generated/leggi-di-bilancio.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": null,
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_leggi_di_bilancio.py"
+      ],
+      "nodeTests": [
+        "tests/leggi-di-bilancio.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/leggi_di_bilancio.py --write",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/leggi-di-bilancio.source.json",
+      "trustModel": "Dieci testi originali in Akoma Ntoso scaricati da Normattiva e bloccati per byte e SHA-256 nella spec. Ogni articolo deve essere numerato senza salti; collegamenti e testo sono letti separatamente e i disaccordi sono pubblicati. Il lettore runtime ricalcola la classifica dei commi ricorrenti dai richiami e fallisce se non coincide. Conta richiami, non importi."
     },
     {
       "id": "capodanno-piazza-2025",
@@ -4671,6 +5226,33 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/comuni-consumo-suolo.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Tavole ISTAT e rendiconti con SHA-256 nel source spec; le quote ricostruite dai Comuni devono coincidere entro 0,02 punti con quelle che ISTAT pubblica per l'Italia e per ogni Regione, anno per anno; fusioni e cambi di confini elencati a mano; reader fail-closed che ricalcola gruppi e somme.",
+      "publication": null
+    },
+    {
+      "id": "tribunali",
+      "owner": "Tempi dei tribunali e delle corti d'appello (/tribunali): giorni per chiudere le cause, cause aperte e arretrato per ufficio dal 2019 a giugno 2026, durata effettiva 2014-2025 e cause arrivate e chiuse 2019-2025, Ministero della Giustizia. Riuso per fini non commerciali, citando la fonte",
+      "files": [
+        "src/data/generated/tribunali.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_tribunali_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_tribunali.py",
+        "tests/etl/test_tribunali_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/tribunali.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/tribunali.py --fetch --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/tribunali.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Tre cartelle del Ministero con SHA-256 nel source spec; giorni e cause aperte ricalcolati per ufficio e per l'Italia devono coincidere con le tavole degli indicatori del Ministero; i mesi mancanti dei flussi sono contati e mai trattati come zero; reader fail-closed che ricalcola le somme.",
       "publication": null
     }
   ]

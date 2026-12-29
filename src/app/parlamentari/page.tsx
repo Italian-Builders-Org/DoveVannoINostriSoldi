@@ -26,7 +26,6 @@ function Unavailable() {
   return (
     <main className="shell page">
       <div className="page-intro">
-        <p className="eyebrow">Parlamento · Trasparenza</p>
         <h1>Redditi dei parlamentari</h1>
         <p>Dati temporaneamente non disponibili: senza le dichiarazioni verificate non mostriamo cifre.</p>
       </div>
@@ -47,7 +46,6 @@ export default async function ParlamentariRedditiDataPage() {
     <main className={`shell ${styles.report}`}>
 
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>Parlamento · Banca dati</p>
         <h1>Redditi dichiarati dei parlamentari</h1>
         <p className={styles.dek}>
           Le dichiarazioni dei redditi che deputati, senatori e membri del Governo della XIX legislatura depositano

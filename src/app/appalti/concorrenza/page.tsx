@@ -1042,7 +1042,6 @@ export default async function ConcorrenzaPage() {
     <main className={`shell page ${base.page}`}>
       <div className={base.intro}>
         <div className="page-intro">
-          <p className="eyebrow">Appalti · Concorrenza nelle gare</p>
           <h1>Quante imprese partecipano alle gare pubbliche</h1>
           <p>
             Quante offerte arrivano a ogni gara, quanto pesa il prezzo e quali requisiti si chiedono alle imprese,

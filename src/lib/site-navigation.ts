@@ -83,7 +83,22 @@ export const PRIMARY_NAV: readonly NavSection[] = [
           { href: "/spese/territoriale", label: "Spesa statale per territorio" },
         ],
       },
-      { href: "/manovra/2027", label: "Manovra 2027 in numeri", group: "Stato e manovra" },
+      {
+        href: "/manovra/2027",
+        label: "Manovra 2027",
+        group: "Stato e manovra",
+        children: [
+          { href: "/manovra/2027/spesa", label: "Come si divide la spesa" },
+          { href: "/manovra/2027/cosa-cambia", label: "Dove di più, dove di meno" },
+          { href: "/manovra/2027/entrate", label: "Da dove arrivano i soldi" },
+          { href: "/manovra/2027/previsioni", label: "Previsioni fino al 2029" },
+          { href: "/manovra/2027/bonus", label: "Bonus e aiuti" },
+          { href: "/manovra/2027/finanziamenti", label: "Soldi assegnati per nome" },
+          { href: "/manovra/2027/contributi", label: "Mappa dei contributi" },
+          { href: "/manovra/2027/voci-insolite", label: "Voci insolite" },
+          { href: "/manovra/2027/testo-governo", label: "Testo del Governo" },
+        ],
+      },
       { href: "/manovra", label: "Manovra a confronto", group: "Stato e manovra" },
       { href: "/spese/legge-di-bilancio", label: "Legge di Bilancio", group: "Stato e manovra" },
     ],
@@ -97,10 +112,10 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     children: [
       { href: "/economia", label: "Panoramica", group: "Economia" },
       { href: "/pil", label: "PIL e conti nazionali", group: "Economia" },
-      { href: "/inflazione", label: "Inflazione IPCA (prezzi)", group: "Economia" },
+      { href: "/inflazione", label: "Inflazione e prezzi", group: "Economia" },
       { href: "/analisi/immobili-italia-2026", label: "Immobili in Italia 2026 (AdE)", group: "Economia" },
       { href: "/edilizia", label: "Permessi di costruire", group: "Economia" },
-      { href: "/cuneo-fiscale", label: "Cuneo fiscale (OECD)", group: "Lavoro e fisco" },
+      { href: "/cuneo-fiscale", label: "Cuneo fiscale", group: "Lavoro e fisco" },
       { href: "/busta-paga", label: "Contatore busta paga", group: "Lavoro e fisco" },
       {
         href: "/imprese",
@@ -114,6 +129,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
           { href: "/imprese?metric=turnover", label: "Fatturato aggregato (ISTAT)" },
         ],
       },
+      { href: "/imprese/aiuti-di-stato", label: "Aiuti di Stato", group: "Imprese" },
       { href: "/poverta", label: "Povertà assoluta e relativa", group: "Società" },
       { href: "/disuguaglianza", label: "Disuguaglianza dei redditi", group: "Società" },
       { href: "/istruzione", label: "Atlante della scuola", group: "Istruzione" },
@@ -130,7 +146,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/territori/irpef", label: "Redditi IRPEF", group: "Confronti" },
       { href: "/territori/fisco", label: "Entrate e spese", group: "Confronti" },
       { href: "/territori/confronto", label: "Confronto Comuni", group: "Confronti" },
-      { href: "/territori/griglia", label: "Griglia ISTAT 1 km", group: "Confronti" },
+      { href: "/territori/griglia", label: "Dove abitano gli italiani", group: "Confronti" },
       { href: "/comuni/mappa", label: "Mappa dei Comuni", group: "Comuni" },
       { href: "/comuni", label: "Cerca il tuo Comune", group: "Comuni" },
       { href: "/comuni/dissesto", label: "Comuni in dissesto o riequilibrio", group: "Comuni" },
@@ -142,6 +158,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
         group: "Mobilità",
         children: [
           { href: "/mappe/mobilita", label: "Mappa della mobilità" },
+          { href: "/mappe/ritardi-treni", label: "Mappa dei ritardi dei treni" },
           { href: "/mobilita/rapporti/roma-2025", label: "Rapporto Mobilità Roma 2025" },
         ],
       },
@@ -168,7 +185,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       {
         href: "/confronti",
         label: "Confronti verificati",
-        children: [{ href: "/confronti/catalogo", label: "Benchmark da rendere omogenei" }],
+        children: [{ href: "/confronti/catalogo", label: "Confronti fra enti" }],
       },
     ],
   },
@@ -187,6 +204,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       "/programmi",
       "/ministeri",
       "/regioni",
+      "/tribunali",
       "/enti",
       "/partecipazioni",
       "/patrimonio",
@@ -207,6 +225,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/palazzo-chigi", label: "Palazzo Chigi", group: "Amministrazioni" },
       { href: "/ministeri", label: "Ministeri", group: "Amministrazioni" },
       { href: "/regioni", label: "Regioni", group: "Amministrazioni" },
+      { href: "/tribunali", label: "Tempi dei tribunali", group: "Amministrazioni" },
       { href: "/enti", label: "Registro enti", group: "Enti e società" },
       { href: "/partecipazioni", label: "Partecipazioni", group: "Enti e società" },
       { href: "/partecipazioni/societa", label: "Cerca una società partecipata", group: "Enti e società" },
@@ -323,8 +342,11 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/studi/ex-ilva", label: "Soldi pubblici per l’ex Ilva", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/mappe/ex-ilva", label: "L'ex Ilva nel tempo", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/tax-credit-film-natale", label: "Tax credit ai film di Natale", group: "Conti dello Stato, imprese e sprechi" },
+      { href: "/studi/manovra-2027-2029", label: "La manovra 2027-2029, tema per tema", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/superbonus", label: "Superbonus regione per regione", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/societa-partecipate", label: "Consulenze e perdite delle società pubbliche", group: "Conti dello Stato, imprese e sprechi" },
+      { href: "/studi/spesa-informatica", label: "Informatica pubblica: spesa e subappalti", group: "Conti dello Stato, imprese e sprechi" },
+      { href: "/studi/leggi-di-bilancio", label: "Dieci leggi di bilancio a confronto", group: "Leggi e istituzioni" },
       { href: "/studi/leggi-alla-prova", label: "Le leggi alla prova dei numeri", group: "Leggi e istituzioni" },
       { href: "/dvns-law", label: "DVNS Law", group: "Leggi e istituzioni" },
       { href: "/studi/presenze-camera", label: "Presenze al voto alla Camera", group: "Leggi e istituzioni" },
@@ -544,7 +566,7 @@ export function currentNavHref(pathname: string, search: string, pages: readonly
 
 // Surfaces that are their own product (own chrome or a full-screen tool) and
 // pages outside every section end without the section block.
-const NO_CONTINUATION = ["/politici", "/comuni", "/mappe/mobilita", "/mappe/ex-ilva", "/assistente", "/cerca"];
+const NO_CONTINUATION = ["/politici", "/comuni", "/mappe/mobilita", "/mappe/ritardi-treni", "/mappe/ex-ilva", "/assistente", "/cerca"];
 
 export type SectionContinuation = Readonly<{ section: NavSection | null; links: NavLink[]; sections: NavSection[] }>;
 
@@ -581,6 +603,9 @@ const STANDALONE_PAGES: readonly Readonly<{ path: string; label: string }>[] = [
   { path: "/cerca", label: "Cerca" },
   { path: "/dvns-index", label: "DVNS Index" },
   { path: "/mcp", label: "MCP" },
+  { path: "/supporto", label: "Supporto" },
+  { path: "/privacy", label: "Privacy" },
+  { path: "/termini", label: "Termini" },
   // Menu entries without sub-pages (Studi, …) name their own trail.
   ...PRIMARY_NAV.filter((item) => item.href !== "/" && !item.children?.length).map((item) => ({ path: item.href, label: item.label })),
 ];

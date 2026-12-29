@@ -36,7 +36,6 @@ function Unavailable() {
   return (
     <main className="shell page">
       <div className="page-intro">
-        <p className="eyebrow">PNRR · Studentati universitari</p>
         <h1>{title}</h1>
         <p>Dati temporaneamente non disponibili: senza lo snapshot verificato non mostriamo numeri.</p>
       </div>
@@ -156,7 +155,6 @@ export default async function StudentatiPnrrPage() {
         <Link href="/pnrr">PNRR</Link> / Studentati universitari
       </nav>
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>PNRR · Studentati universitari</p>
         <h1>{title}</h1>
         <p className={styles.dek}>
           Il PNRR ha finanziato {integer.format(s.posti)} posti letto per studenti in {integer.format(s.interventi)} interventi. Il target europeo è

@@ -1,10 +1,10 @@
-// «La manovra 2027 in numeri» end to end at 390, 768 and 1280 px. Needs the receipt-pinned payload
+// «La manovra 2027 nel testo del Governo» end to end at 390, 768 and 1280 px. Needs the receipt-pinned payload
 // (dvns_snapshots or the local ETL output): like the studies it is not part of the CI gates.
 import assert from "node:assert/strict";
 import { closeBrowser, defaultBaseUrl, launchBrowser, runScenario, waitForServer } from "./harness.mjs";
 
 const baseUrl = defaultBaseUrl();
-await waitForServer(baseUrl, { readyPath: "/manovra/2027" });
+await waitForServer(baseUrl, { readyPath: "/manovra/2027/testo-governo" });
 const browser = await launchBrowser();
 // This environment blocks the analytics host: that request failure is not the page's.
 const expectedFailure = (failure) => /googletagmanager|ERR_TUNNEL_CONNECTION_FAILED/u.test(failure);
@@ -60,13 +60,13 @@ try {
   for (const width of [390, 768, 1280]) {
     await runScenario(browser, {
       label: `manovra 2027 ${width}px`,
-      pathname: "/manovra/2027",
+      pathname: "/manovra/2027/testo-governo",
       width,
       suite: "manovra-2027",
       expectedFailure,
       validate: async (page) => {
         const where = `${width}px`;
-        assert.equal(await page.$eval("main h1", (h) => h.textContent), "La manovra 2027 in numeri");
+        assert.equal(await page.$eval("main h1", (h) => h.textContent), "La manovra 2027 nel testo del Governo");
         for (const id of ["iter", "quadro", "saldi", "entrate", "missioni", "misure", "anni", "ministeri", "metodo"]) {
           assert.ok(await page.$(`section h2#${id}`), `${where}: manca la sezione ${id}`);
         }

@@ -263,6 +263,10 @@ echo "::group::Browser mappa dei Comuni"
 node scripts/browser/comuni-mappa.mjs
 echo "::endgroup::"
 
+echo "::group::Browser mappa dei ritardi dei treni"
+node scripts/browser/ritardi-treni.mjs
+echo "::endgroup::"
+
 echo "::group::Browser scheda del Comune"
 node scripts/browser/comuni.mjs
 echo "::endgroup::"

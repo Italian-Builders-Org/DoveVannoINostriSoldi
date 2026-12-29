@@ -39,7 +39,6 @@ export default function ControlliSintesiPage() {
   return (
     <main className={`shell page ${styles.page}`}>
       <div className="page-intro">
-        <p className="eyebrow">Cosa controllare · Sintesi</p>
         <h1>Da dove iniziare i controlli</h1>
         <p>
           Osservazioni, fonti e percorsi di verifica. Ogni cifra resta legata al proprio periodo

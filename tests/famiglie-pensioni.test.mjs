@@ -25,6 +25,12 @@ test("headline 2024 figures are the published Eurostat cells, not recomputed", (
   assert.equal(h.eu.ratio.toFixed(1), "5.3");
 });
 
+test("trend keeps the Eurostat series-break flag attached to each spending measure", () => {
+  const row = fp.trend(data, fp.EU).find((point) => point.year === 2015);
+  assert.equal(row.oldSurvivorsFlag, "b");
+  assert.equal(row.familyFlag, "b");
+});
+
 test("the ranking orders the 27 member states and excludes the EU aggregate", () => {
   const r = fp.ranking(data, 2024);
   assert.equal(r.length, 27);

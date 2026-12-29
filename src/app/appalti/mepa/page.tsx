@@ -2,6 +2,7 @@ import { CatalogFilters } from "@/components/catalog-filters";
 import catalog from "@/components/catalog-search.module.css";
 import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
+import { readableTitle } from "@/lib/readable-case";
 import { integer, longDate, compactEuro } from "@/lib/format";
 import { IntegratedQueryError } from "@/lib/integrated-public-view";
 import {
@@ -9,14 +10,19 @@ import {
   CONSIP_INSTRUMENTS,
   getConsipBandiPage,
 } from "@/lib/consip-bandi-programma";
+import { italyRegionGeometry } from "@/data/generated/italy-regions";
 import styles from "./mepa.module.css";
 
 export const metadata = publicPageMetadata({
   path: "/appalti/mepa",
-  title: "MePA e bandi Consip · metadati open data",
+  title: "MePA e bandi Consip",
   description:
-    "Metadati pubblici di bandi e gare del programma Consip (MePA, SDA, convenzioni): limiti rispetto alla bacheca live e agli ordini conclusi.",
+    "I bandi Consip per gli acquisti di tutte le amministrazioni: MePA, convenzioni e altri strumenti, con importi e scadenze.",
 });
+
+const PLACES = new RegExp(`\\b(${["italia", "roma", "milano", "torino", "napoli", "trento", "trentino", "bolzano", "matera", "potenza", "palermo", "bari", "firenze", "bologna", "genova", "venezia", "cagliari", ...italyRegionGeometry.flatMap(({ name }) => name.split(/[/-]/u)), "emilia romagna", "trentino alto adige", "friuli venezia giulia", "valle d.aosta", "val d.aosta"].join("|")})\\b`, "giu");
+/** Lot titles come in capitals: sentence case, with the places back in capitals. */
+const testo = (raw: string) => readableTitle(raw).replace(PLACES, (place) => place.replace(/(^|[ '’])(\p{L})/gu, (all) => all.toLocaleUpperCase("it-IT")).replace(/ D(?=['’])/u, " d"));
 
 type Search = Record<string, string | string[] | undefined>;
 
@@ -25,9 +31,9 @@ function param(value: string | string[] | undefined): string | undefined {
 }
 
 function openLabel(status: "aperto" | "scaduto" | "senza-scadenza"): string {
-  if (status === "aperto") return "Con scadenza futura nel CSV";
-  if (status === "scaduto") return "Scadenza passata nel CSV";
-  return "Senza Data_Termine nel CSV: non etichettato come aperto";
+  if (status === "aperto") return "Scadenza non ancora passata";
+  if (status === "scaduto") return "Scaduto";
+  return "Senza data di scadenza";
 }
 
 export default async function MepaPage({ searchParams }: { searchParams: Promise<Search> }) {
@@ -63,14 +69,13 @@ export default async function MepaPage({ searchParams }: { searchParams: Promise
   return (
     <main className={`shell page ${styles.page}`}>
       <div className="page-intro">
-        <p className="eyebrow">Open data Consip · non è la bacheca live</p>
         <h1>MePA e bandi del programma Consip</h1>
         <p>
-          Metadati del dataset <strong>BANDI E GARE DEL PROGRAMMA</strong> su dati.consip.it.
-          Distinto dagli ordini MePA/Convenzioni già conclusi e dalle aggiudicazioni ANAC.
+          I bandi con cui Consip prepara gli acquisti di tutte le amministrazioni: che cosa si compra, fino a quale importo e
+          con quale scadenza. Sono i bandi, non gli ordini già fatti.
         </p>
       </div>
-      <form key={JSON.stringify(search)} action="/appalti/mepa" method="get" role="search" aria-label="Cerca nei metadati" className={`catalog-search ${catalog.form}`}>
+      <form key={JSON.stringify(search)} action="/appalti/mepa" method="get" role="search" aria-label="Cerca nei bandi" className={`catalog-search ${catalog.form}`}>
         <label htmlFor="mepa-query">
           Bando, lotto, categoria o identificativo
           <input
@@ -95,7 +100,7 @@ export default async function MepaPage({ searchParams }: { searchParams: Promise
           </div>
           <label className="checkbox">
             <input type="checkbox" name="aperti" value="1" defaultChecked={soloAperti} />
-            Solo righe con scadenza futura nel CSV
+            Solo con scadenza non ancora passata
           </label>
         </CatalogFilters>
         {(result.query || strumento || soloAperti) ? <Link href="/appalti/mepa">Azzera filtri</Link> : null}
@@ -106,14 +111,14 @@ export default async function MepaPage({ searchParams }: { searchParams: Promise
         <div>
           <span className="stat-label">Lotti nel file 2026</span>
           <strong className="stat-value">{integer(result.dataset.publicRows)}</strong>
-          <span className="stat-note">acquisizione {longDate(CONSIP_BANDI_ACQUISITION_DATE)}</span>
+          <span className="stat-note">scaricati il {longDate(CONSIP_BANDI_ACQUISITION_DATE)}</span>
         </div>
         <div>
-          <span className="stat-label">Dopo i filtri</span>
+          <span className="stat-label">Trovati</span>
           <strong className="stat-value">{integer(filteredTotal)}</strong>
           <span className="stat-note">
             {integer(result.bandi.length)} in questa pagina
-            {soloAperti ? " · solo scadenza futura nel CSV" : ""}
+            {soloAperti ? " · solo con scadenza non ancora passata" : ""}
           </span>
         </div>
       </div>
@@ -121,8 +126,8 @@ export default async function MepaPage({ searchParams }: { searchParams: Promise
         <details>
           <summary id="mepa-limits">Limiti di lettura</summary>
           <p>
-            Il CSV non replica la vetrina operativa di acquistinretepa.it in tempo reale. Mancano prezzi d&apos;ordine,
-            carrelli e trattative fuori piattaforma. Una riga <strong>senza Data_Termine</strong> non viene presentata come bando aperto.
+            Il file di Consip non replica la vetrina operativa di acquistinretepa.it in tempo reale. Mancano prezzi d&apos;ordine,
+            carrelli e trattative fuori piattaforma. Un lotto <strong>senza data di scadenza</strong> non viene presentata come bando aperto.
           </p>
           <p>
             Gli <Link href="/appalti">ordini storici Consip</Link> misurano acquisti conclusi (MEPA/Convenzioni), non opportunità in corso.
@@ -146,8 +151,8 @@ export default async function MepaPage({ searchParams }: { searchParams: Promise
         <h2 id="mepa-filters" className="sr-only">Risultati della ricerca</h2>
         <p role="status">
           {filteredTotal === 0
-            ? "Nessuna riga corrisponde ai filtri."
-            : `${integer(filteredTotal)} ${filteredTotal === 1 ? "riga" : "righe"} con i filtri applicati · pagina con ${integer(result.bandi.length)} ${result.bandi.length === 1 ? "risultato" : "risultati"}.`}
+            ? "Nessun bando corrisponde alla ricerca."
+            : `${integer(filteredTotal)} ${filteredTotal === 1 ? "lotto" : "lotti"}, ${integer(result.bandi.length)} in questa pagina.`}
         </p>
         <ol className={styles.list} aria-label="Bandi Consip programma">
           {result.bandi.map((row) => (
@@ -161,23 +166,20 @@ export default async function MepaPage({ searchParams }: { searchParams: Promise
                 <span>Pubblicato <time dateTime={row.publicationDate}>{longDate(row.publicationDate)}</time></span>
                 {row.syntheticId ? <span>Identificativo sintetico</span> : <span>ID {row.lotId}</span>}
               </div>
-              <h3>{row.bandTitle}</h3>
-              <p>{row.lotTitle}</p>
-              <p>{row.category}</p>
-              {row.baseCents !== null ? <p>Base d&apos;asta {compactEuro(row.baseCents / 100)}</p> : null}
-              {row.capCents !== null ? <p>Massimale {compactEuro(row.capCents / 100)}</p> : null}
-              <p>
-                <a href={row.datasetUrl} rel="noreferrer" target="_blank">
-                  Scheda dataset Consip
-                  <span className="sr-only"> (nuova scheda)</span>
-                </a>
-              </p>
+              <h3>{testo(row.bandTitle)}</h3>
+              <p>{testo(row.lotTitle)}</p>
+              <dl>
+                <div><dt>Categoria</dt><dd>{row.category}</dd></div>
+                {row.baseCents !== null ? <div><dt>Base d&apos;asta</dt><dd>{compactEuro(row.baseCents / 100)}</dd></div> : null}
+                {row.capCents !== null ? <div><dt>Importo massimo</dt><dd>{compactEuro(row.capCents / 100)}</dd></div> : null}
+                <div><dt>Fonte</dt><dd><a href={row.datasetUrl} rel="noreferrer" target="_blank">Consip<span className="sr-only"> (nuova scheda)</span></a></dd></div>
+              </dl>
             </li>
           ))}
         </ol>
         <nav className="pagination" aria-label="Scorrimento bandi Consip">
           {result.pagination.nextCursor ? (
-            <Link href={`/appalti/mepa?${next.toString()}`}>Altre righe</Link>
+            <Link href={`/appalti/mepa?${next.toString()}`}>Altri lotti</Link>
           ) : (
             <span>Fine elenco</span>
           )}

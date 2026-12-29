@@ -23,27 +23,27 @@ export const HOME_UPDATES_MAX = 3;
 
 export const HOME_UPDATES: readonly HomeUpdate[] = [
   {
-    id: "comuni-consumo-suolo",
-    date: "2026-12-25",
-    href: "/comuni/consumo-suolo",
-    kind: "Studio",
-    title: "Meno abitanti, più suolo consumato",
-    summary: "Succede in due Comuni su tre. Il confronto con la popolazione e i permessi di costruire.",
-  },
-  {
-    id: "appalti-senza-gara",
-    date: "2026-12-25",
-    href: "/appalti/senza-gara",
-    kind: "Studio",
-    title: "Appalti senza gara: dove sono e chi li affida",
-    summary: "Nel 2025 sono 72 su 100 sopra i 40.000 euro. Il confronto tra Regioni, province ed enti.",
-  },
-  {
-    id: "radar-anomalie",
-    date: "2026-12-24",
-    href: "/controlli/radar-anomalie",
+    id: "tribunali",
+    date: "2026-12-29",
+    href: "/tribunali",
     kind: "Dati",
-    title: "Da quasi zero a milioni, e poi di nuovo quasi zero",
-    summary: "714 imprese con molti contratti pubblici in uno o due anni e quasi niente prima e dopo.",
+    title: "Quanto tempo serve al tuo tribunale",
+    summary: "Giorni per chiudere una causa, cause aperte e arretrato in 140 tribunali e 29 corti d'appello, dal 2019 a giugno 2026.",
+  },
+  {
+    id: "ritardi-treni",
+    date: "2026-12-28",
+    href: "/mappe/ritardi-treni",
+    kind: "Mappa",
+    title: "I ritardi dei treni, stazione per stazione",
+    summary: "Arrivi in ritardo, minuti persi e fermate soppresse in 2.250 stazioni, mese per mese dal 2020 a luglio 2026.",
+  },
+  {
+    id: "spesa-informatica",
+    date: "2026-12-28",
+    href: "/studi/spesa-informatica",
+    kind: "Studio",
+    title: "Quanto spende la PA in informatica",
+    summary: "Regioni, sanità, Comuni e università pagano il doppio del 2019. Da chi comprano e quanto si subappalta.",
   },
 ];

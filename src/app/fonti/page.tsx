@@ -121,7 +121,6 @@ export default function SourcesPage() {
   return (
     <main className="shell page">
       <div className="page-intro">
-        <p className="eyebrow">Registro delle fonti</p>
         <h1>Da dove arrivano i dati</h1>
         <p><strong>{sourceCounts.total} fonti pubbliche ufficiali</strong> di {publisherGroups.length} enti pubblicatori.</p>
       </div>

@@ -9,7 +9,7 @@ assert.ok(["127.0.0.1", "localhost"].includes(base.hostname), "Run against the o
 const output = path.join(defaultArtifactsDir(), "runtime-cache");
 await mkdir(output, { recursive: true });
 
-for (const [route, seconds] of [["/privacy", 31536000], ["/fonti/stato", 300], ["/stato/legislature", 21600]]) {
+for (const [route, seconds] of [["/privacy", 31536000], ["/fonti/stato", 300], ["/stato/legislature", 31536000]]) {
   const response = await fetch(new URL(route, base));
   assert.equal(response.status, 200, route);
   assert.match(response.headers.get("cache-control") ?? "", new RegExp(`s-maxage=${seconds}(?:,|$)`), route);

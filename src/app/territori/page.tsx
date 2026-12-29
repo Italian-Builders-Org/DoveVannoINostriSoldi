@@ -305,7 +305,6 @@ export default async function TerritoriesPage({
     <main className={`shell page ${styles.page}`}>
       <div className={styles.intro}>
         <div className="page-intro">
-          <p className="eyebrow">SIOPE · Pagamenti di cassa dei Comuni</p>
           <h1>Pagamenti dei Comuni per territorio</h1>
           <p>
             Per sede del Comune · {denominatorCoverage}<br />
@@ -342,7 +341,7 @@ export default async function TerritoriesPage({
       </dl>
 
       <TerritoryViewSwitcher
-        key={`${year}-${metric}-${view}`}
+        key={`${year}-${metric}`}
         initialView={view}
         chart={<section className="panel">
           <TerritoryMetricChart

@@ -223,6 +223,16 @@ export default function StudiesPage() {
         },
         ...paper("tre-interventi-sprechi", "Spesa pubblica"),
         {
+          id: "manovra-2027-2029",
+          kind: "Studio",
+          topic: "Legge di bilancio",
+          title: "La manovra 2027-2029, tema per tema",
+          href: "/studi/manovra-2027-2029",
+          summary:
+            "Sanità, pensioni, scuola, difesa, investimenti, debito, Regioni e Comuni: quanto vale ogni tema dal 2027 al 2029 e che cosa prevedono le misure, con il comma.",
+          cta: "Leggi lo studio",
+        },
+        {
           id: "ex-ilva",
           kind: "Studio",
           topic: "Imprese e partecipazioni pubbliche",
@@ -260,6 +270,16 @@ export default function StudiesPage() {
           href: "/appalti/senza-gara",
           summary:
             "Affidamenti diretti e procedure negoziate senza bando da 40.000 euro in su, dal 2019 al 2025: confronto tra Regioni, province e tipi di ente, ricerca per ente e controllo dei 18.282 affidamenti sopra soglia senza un'eccezione indicata.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "spesa-informatica",
+          kind: "Studio",
+          topic: "Informatica pubblica",
+          title: "Quanto spende la PA in informatica e quanto subappalta",
+          href: "/studi/spesa-informatica",
+          summary:
+            "Pagamenti 2019-2026 di Regioni, sanità, Comuni e università per software, licenze e computer. Come comprano, quali imprese vincono di più, gli importi impossibili nei dati ANAC e la quota di contratti con un subappalto.",
           cta: "Leggi lo studio",
         },
         {
@@ -347,6 +367,16 @@ export default function StudiesPage() {
       title: "Leggi e istituzioni",
       lead: "Quanto costano e come funzionano leggi, Parlamento e giustizia.",
       entries: [
+        {
+          id: "leggi-di-bilancio",
+          kind: "Studio",
+          topic: "Legge di bilancio",
+          title: "Dieci leggi di bilancio: quanto ognuna riscrive le precedenti",
+          href: "/studi/leggi-di-bilancio",
+          summary:
+            "Le leggi di bilancio dal 2017 al 2026 lette comma per comma: chi richiama chi, quali commi modificano, prorogano o rifinanziano le vecchie manovre e quali misure tornano ogni anno.",
+          cta: "Leggi lo studio",
+        },
         {
           id: "leggi-alla-prova",
           kind: "Studio",

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { glob, readFile } from "node:fs/promises";
 import test from "node:test";
 
 const css = await readFile(new URL("../src/app/design-system.css", import.meta.url), "utf8");
@@ -41,4 +41,27 @@ test("primary button pair meets WCAG AA", () => {
 test("municipality summary and partial status palette pairs meet WCAG AA", () => {
   assert.ok(contrast(token("color-accent-800"), token("color-accent-100")) >= 4.5);
   assert.ok(contrast(token("color-warning"), token("color-warning-bg")) >= 4.5);
+});
+
+test("form fields keep a visible edge: 3:1 on every shared surface, light and dark", async () => {
+  // WCAG 1.4.11. Fields on /territori, /comuni, /assistente and others used the divider tokens
+  // (1.1:1 to 1.6:1): the edge is what tells a field from the page behind it.
+  const dark = css.match(/\[data-theme="dark"\]\s*\{([\s\S]*?)\n\}/)[1];
+  const darkToken = (name) => dark.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, "i"))[1];
+  for (const read of [token, darkToken]) {
+    for (const surface of ["color-bg", "color-surface", "color-raised"]) {
+      assert.ok(contrast(read("color-neutral-400"), read(surface)) >= 3, `bordo dei campi su ${surface} sotto 3:1`);
+    }
+  }
+
+  const root = new URL("../src/", import.meta.url);
+  const weak = [];
+  for await (const file of glob("**/*.css", { cwd: root })) {
+    const source = (await readFile(new URL(file.replaceAll("\\", "/"), root), "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const [, selector, body] of source.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const isField = /(^|[\s,(>])(input|select|textarea)(?![\w-])[^\s,]*\s*(,|$)|\.(inputSurface|editMessage)(:\S+)?\s*$/.test(selector.trim());
+      if (isField && /border(-color)?:[^;]*(--color-divider|--color-neutral-[23]00\)(?!\))|-stroke|transparent)/.test(body)) weak.push(`${file}: ${selector.trim()}`);
+    }
+  }
+  assert.deepEqual(weak, [], "campi con il bordo di un filetto decorativo");
 });

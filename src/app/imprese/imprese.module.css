@@ -15,9 +15,6 @@
 }
 .hero h1 { margin: 3px 0 8px; font-size: var(--text-h1); letter-spacing: var(--tracking-tight); }
 .hero p { max-width: 62ch; margin: 0; color: var(--color-neutral-700); font-size: var(--text-lg); }
-.kicker {
-  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
-}
 .heroMeta {
   display: flex;
   flex-direction: column;

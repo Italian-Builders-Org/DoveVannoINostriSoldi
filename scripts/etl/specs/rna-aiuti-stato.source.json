@@ -1,0 +1,578 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "rna-aiuti-stato",
+  "source": {
+    "owner": "Ministero delle Imprese e del Made in Italy, Registro Nazionale degli Aiuti di Stato",
+    "landingUrl": "https://www.incentivitalia.gov.it/open-data/aiuti",
+    "licenseId": "CC-BY-4.0",
+    "licenseUrl": "https://www.incentivitalia.gov.it/open-data",
+    "publicationDate": "2026-12-19",
+    "filesPublishedFrom": "2026-11-18",
+    "filesPublishedTo": "2026-12-20",
+    "acquisitionDate": "2026-12-26",
+    "checkedAt": "2026-12-26",
+    "partialMonth": "2026-12",
+    "fileUrlPattern": "https://www.incentivitalia.gov.it/open-data/aiuti/<nome file>"
+  },
+  "files": {
+    "OpenData_Aiuti_2016_12.zip": {
+      "bytes": 79410,
+      "sha256": "99c21e6764d9a6fd9dbc378f14ab5bf29a46bb6ab0244ae9987ce5fd5ec416be"
+    },
+    "OpenData_Aiuti_2017_01.zip": {
+      "bytes": 475767,
+      "sha256": "d2b70fdd986320d8d5ca273a151d15155060c67905ff97c4d50d51d3b5c80b8e"
+    },
+    "OpenData_Aiuti_2017_02.zip": {
+      "bytes": 425026,
+      "sha256": "22f66929ea90d65bec7f7830002761103cef10428f91c7bd495afb7468f82380"
+    },
+    "OpenData_Aiuti_2017_03.zip": {
+      "bytes": 235611,
+      "sha256": "29779fde2f643b99177604e7ca39b55a4ead8f98a904411b0afd824abf90d033"
+    },
+    "OpenData_Aiuti_2017_04.zip": {
+      "bytes": 293041,
+      "sha256": "a85a4458e597831020c06bc23717e44b13f4af65140dfce1229353790e995dcf"
+    },
+    "OpenData_Aiuti_2017_05.zip": {
+      "bytes": 318245,
+      "sha256": "e00cff0cc03e6214e0fd2505fdb3d9d2ad6cd08064da19b63b9e55dcf718a0ca"
+    },
+    "OpenData_Aiuti_2017_06.zip": {
+      "bytes": 396921,
+      "sha256": "4b61a67c780fda8f1f0952de70720de7db32ed0e185bd4c18dca12a9373b1cad"
+    },
+    "OpenData_Aiuti_2017_07.zip": {
+      "bytes": 541876,
+      "sha256": "15ff9c3b47e110530c269c74b24fe3c9beb31f1c6a5dac2701be56e14601b976"
+    },
+    "OpenData_Aiuti_2017_08.zip": {
+      "bytes": 634708,
+      "sha256": "73cfe48654676e7dfa9931b9ea853a0b6e7beec9b56e28baa32a5eb2fc9af737"
+    },
+    "OpenData_Aiuti_2017_09.zip": {
+      "bytes": 3329414,
+      "sha256": "6b3017cbcc54201bd09f7081294fc89b2dc36acce77a892a79cb0ea7e1023643"
+    },
+    "OpenData_Aiuti_2017_10.zip": {
+      "bytes": 4418499,
+      "sha256": "69e7e4a43d550453ed0560bee3c3be8a2d12b4b598aba1d33c2b18894e679c33"
+    },
+    "OpenData_Aiuti_2017_11.zip": {
+      "bytes": 4852384,
+      "sha256": "f2e92f7d81e99e80551e887df532894899bc099ca9d4aeddb2cb653bd9e4a3ad"
+    },
+    "OpenData_Aiuti_2017_12.zip": {
+      "bytes": 5582220,
+      "sha256": "e2fd2f920837e05158b12641a8918a1163261092a3d43d2e881a39f087d7be7d"
+    },
+    "OpenData_Aiuti_2018_01.zip": {
+      "bytes": 4098383,
+      "sha256": "d5015d68c58eead990e46f7ab38bbc5f76a6ca2795a0722ca2deac50bef499d5"
+    },
+    "OpenData_Aiuti_2018_02.zip": {
+      "bytes": 3746972,
+      "sha256": "ca7a237e9c843947f8efc6c5d36d9c6ed8e0e7f584949f0f86512c6a314fc8f4"
+    },
+    "OpenData_Aiuti_2018_03.zip": {
+      "bytes": 4186382,
+      "sha256": "71d29d1ea5bf3ab6ade0befd346b82b8d349ba4d8da64ff479507b87fe5d5293"
+    },
+    "OpenData_Aiuti_2018_04.zip": {
+      "bytes": 6723388,
+      "sha256": "3579a0a98dcd91eaf8331429f5f53472ab077ff290a7b361f1185a086dd7d285"
+    },
+    "OpenData_Aiuti_2018_05.zip": {
+      "bytes": 6026311,
+      "sha256": "3489b517aafb64d6ff21e1ed2cb6a36770e0deca62ef262bdf4ee12dc88ad15c"
+    },
+    "OpenData_Aiuti_2018_06.zip": {
+      "bytes": 36261435,
+      "sha256": "57fb51a6a3b7c6a3f70e2d4f518cade766c31148bbf79a4dfc229f087361b8e9"
+    },
+    "OpenData_Aiuti_2018_07.zip": {
+      "bytes": 5868306,
+      "sha256": "8b615ea1787388f52c65501d2598b334460565b9f48ccf001b927ef4c5d2d6a2"
+    },
+    "OpenData_Aiuti_2018_08.zip": {
+      "bytes": 2012825,
+      "sha256": "2b5d71251dcec0cf6a66449c8239740e8b9c08fbc10519800ac180ba4331f1ae"
+    },
+    "OpenData_Aiuti_2018_09.zip": {
+      "bytes": 4522830,
+      "sha256": "2a471d67c7e874f15a32ea6566ad8fd67bc010984f167c1efde4c102542251f5"
+    },
+    "OpenData_Aiuti_2018_10.zip": {
+      "bytes": 5618321,
+      "sha256": "ca36559bf257aa021628c3c861fba7ce0373c1fff05f11791b4f485f9ca21ccf"
+    },
+    "OpenData_Aiuti_2018_11.zip": {
+      "bytes": 5898333,
+      "sha256": "cf1341948ce9abc8e1a4ce633c74591270f06de6bfa81232a2ed9e62721546e0"
+    },
+    "OpenData_Aiuti_2018_12.zip": {
+      "bytes": 7196430,
+      "sha256": "fcb530b52d8ea911767256d2959babf0f7d2bd0a3d2997f734b57f02101f084f"
+    },
+    "OpenData_Aiuti_2019_01.zip": {
+      "bytes": 2969181,
+      "sha256": "bb7a5e0eef3fd50f51a5911cf8a766b76b04c4f78cf770ca30d54331ca9ed739"
+    },
+    "OpenData_Aiuti_2019_02.zip": {
+      "bytes": 3876036,
+      "sha256": "a1bbd2cdb3495ab3a392a6318520f6a5c77aab515d75eb95ddaa9e67de16540d"
+    },
+    "OpenData_Aiuti_2019_03.zip": {
+      "bytes": 4037936,
+      "sha256": "8d5adaa75c71abafeb07e632b3839c00b154a8cfb2387c16e5caf7adc0cf59d5"
+    },
+    "OpenData_Aiuti_2019_04.zip": {
+      "bytes": 3286277,
+      "sha256": "220d6b1f59a8b09f4781eb468f319694eea1cba32104007c48981020af6643a7"
+    },
+    "OpenData_Aiuti_2019_05.zip": {
+      "bytes": 3978450,
+      "sha256": "284e70b1fd431ef267262d9d5891aa6c092695417ed74f80cb9d78e87cd9e237"
+    },
+    "OpenData_Aiuti_2019_06.zip": {
+      "bytes": 3824678,
+      "sha256": "f2b6dc9796050fb7e4e4546779ad1400cfca6e23891b5792408e1f0aa686437c"
+    },
+    "OpenData_Aiuti_2019_07.zip": {
+      "bytes": 5235786,
+      "sha256": "0f569931b4e4e1c43fa79cc20700a3cda63623801231419df4cbe577ca4f39f2"
+    },
+    "OpenData_Aiuti_2019_08.zip": {
+      "bytes": 4157545,
+      "sha256": "62bc147b5135a1e44d8abd4210f5e5ed90ede6449015f86b0989a3cb52c89b23"
+    },
+    "OpenData_Aiuti_2019_09.zip": {
+      "bytes": 4423363,
+      "sha256": "99467e9ff32e4fc2efca944f7cde47db1cc839bae9c528d5529fe930b41f7bfd"
+    },
+    "OpenData_Aiuti_2019_10.zip": {
+      "bytes": 5747982,
+      "sha256": "c349f1a91bb81f24a4364258e0a9d06f88f91073edede85a83b0de255ba9be78"
+    },
+    "OpenData_Aiuti_2019_11.zip": {
+      "bytes": 5559017,
+      "sha256": "3c19fabb9004d76205fd7f99e5de5ebcd73d86ea4a1134c0a25bd488c140948c"
+    },
+    "OpenData_Aiuti_2019_12.zip": {
+      "bytes": 11387059,
+      "sha256": "4392ac31a1e82b293029b49d979bae727ee6f0e4b2311de8f66e868a2c0080a6"
+    },
+    "OpenData_Aiuti_2020_01.zip": {
+      "bytes": 3896997,
+      "sha256": "e04534ff00a54cd0b3589918db5c68265f36f837a6b62fccd3a6842d08ab74e0"
+    },
+    "OpenData_Aiuti_2020_02.zip": {
+      "bytes": 4236773,
+      "sha256": "cfb165fd81fa4e907d2db957ca5c0b97e3d6392f3dbda39a86cf6deb15ce561c"
+    },
+    "OpenData_Aiuti_2020_03.zip": {
+      "bytes": 4983274,
+      "sha256": "767b50e251ca7b6bfe31756991cb982ff1be522cb455c6609d0494b61f69fe89"
+    },
+    "OpenData_Aiuti_2020_04.zip": {
+      "bytes": 4078552,
+      "sha256": "1f3f1feaab470a34ad2b03b43efcb71c3deb6714cfc67d0d4acb041ed0b34a02"
+    },
+    "OpenData_Aiuti_2020_05.zip": {
+      "bytes": 11466898,
+      "sha256": "ce440c1e24a67f1b19d89a67758664d13725ad010c155328a27091c28db1cfc1"
+    },
+    "OpenData_Aiuti_2020_06.zip": {
+      "bytes": 16925185,
+      "sha256": "dc931c2188b915c65b06ff9e2b91ad982dfb2bcad3c6a8abf6fb5785ab16e096"
+    },
+    "OpenData_Aiuti_2020_07.zip": {
+      "bytes": 29100065,
+      "sha256": "987a42569ff0d157f94f9318e15fd42e8c199540ab14d5d26ddd63a13cd4758c"
+    },
+    "OpenData_Aiuti_2020_08.zip": {
+      "bytes": 19873448,
+      "sha256": "6c5593008ec1f4559354947cb0081bb05558c953d176adc33befb995f86fd16a"
+    },
+    "OpenData_Aiuti_2020_09.zip": {
+      "bytes": 13379801,
+      "sha256": "fe4a015eecb420f0af65b0be5c2cbce8d24a53149c793ac221ba96fe9985aa25"
+    },
+    "OpenData_Aiuti_2020_10.zip": {
+      "bytes": 23700723,
+      "sha256": "3b51639b4cd5fc51baf42e1bf7251a35e17b09cb19b4eb7bf1bfca9a4ad6d4a3"
+    },
+    "OpenData_Aiuti_2020_11.zip": {
+      "bytes": 45168911,
+      "sha256": "1fade2d88dc177f3040ff78a8c4dc1781835a3f551dd05b67b802678519e610c"
+    },
+    "OpenData_Aiuti_2020_12.zip": {
+      "bytes": 54750854,
+      "sha256": "3040adaf4c26f136ac73269e587f4683e273d33d0e1e413452556618904cbe37"
+    },
+    "OpenData_Aiuti_2021_01.zip": {
+      "bytes": 17461822,
+      "sha256": "37541c1df7a260ad485dde9fac894385002f6e3275e06f2d6e0f9cec7f499ded"
+    },
+    "OpenData_Aiuti_2021_02.zip": {
+      "bytes": 14536363,
+      "sha256": "7d43c3bb69d7d20b89fdc7204214adea1f5a2b3b68b6d1d1c8debaf0ae4523a9"
+    },
+    "OpenData_Aiuti_2021_03.zip": {
+      "bytes": 20285062,
+      "sha256": "29441cc19707dd1f50e538977af31f35f82b911afade606ecb4cef5af1aca533"
+    },
+    "OpenData_Aiuti_2021_04.zip": {
+      "bytes": 18315092,
+      "sha256": "2724b6489dfbc440cabce7c4c8f5d969fd9389aac4a31709deeeaac5c8039834"
+    },
+    "OpenData_Aiuti_2021_05.zip": {
+      "bytes": 25447698,
+      "sha256": "7a4d3d141c44913af2b80bfa43eb0a879c75fa7c372ba9554bb6dc70b3f47d04"
+    },
+    "OpenData_Aiuti_2021_06.zip": {
+      "bytes": 18531462,
+      "sha256": "0b5b3636d37aaabd319c34e8bb23cb073f77c5c5a77737602be3e7f7b2ba0c62"
+    },
+    "OpenData_Aiuti_2021_07.zip": {
+      "bytes": 11781002,
+      "sha256": "8bf9707650012e60dc7fd40b5fe8f47e9088b9f7f32d73ab8fff055488ac4c17"
+    },
+    "OpenData_Aiuti_2021_08.zip": {
+      "bytes": 6851422,
+      "sha256": "8bd0356a1a958dbff62bf3cab950533d44619e09cc802f043ed547894792e59d"
+    },
+    "OpenData_Aiuti_2021_09.zip": {
+      "bytes": 13214522,
+      "sha256": "5c13cd1e7c7ae8680f932fb8522d4486ddf3ec0e873817faec807b37ffd3b6e5"
+    },
+    "OpenData_Aiuti_2021_10.zip": {
+      "bytes": 16502568,
+      "sha256": "6d327786f5761058bd4e35db61326b9c6b9b858f75fff18517088ec3408c95ec"
+    },
+    "OpenData_Aiuti_2021_11.zip": {
+      "bytes": 46991749,
+      "sha256": "9be020c89779279db4fc6ae18f35adc4c695894c86e3cf52c2f7e97586461bb6"
+    },
+    "OpenData_Aiuti_2021_11_002.zip": {
+      "bytes": 28530552,
+      "sha256": "3d7e9488b655a8184f8b3c885497359d6abdbfc9b2cdb546599892bb5abaeee4"
+    },
+    "OpenData_Aiuti_2021_12.zip": {
+      "bytes": 49190366,
+      "sha256": "d3f47503295fb77971e8c214f3c42b4c2837e293256b4f31d289c6c1532dad44"
+    },
+    "OpenData_Aiuti_2021_12_002.zip": {
+      "bytes": 38016426,
+      "sha256": "3537f86382cf798b159ce12f9b5aa01a21743ea59668fab62af7f6b0b5134f54"
+    },
+    "OpenData_Aiuti_2022_01.zip": {
+      "bytes": 11630207,
+      "sha256": "b01c76365ba5f2cb20f4b6ad546e50bb36db73e0f1bb9ae6ec772fa05b956d54"
+    },
+    "OpenData_Aiuti_2022_02.zip": {
+      "bytes": 34669293,
+      "sha256": "c53fd81306edb0307ad3fd5b1787da8ef03923b7e6f3d230e476133d5743563b"
+    },
+    "OpenData_Aiuti_2022_03.zip": {
+      "bytes": 16967157,
+      "sha256": "e9d9b9bf035a57a0e35cda1008b587dcda3f90d36829182ec05f64b434bac307"
+    },
+    "OpenData_Aiuti_2022_04.zip": {
+      "bytes": 11991031,
+      "sha256": "c535af5c6c4ad05c052135d3c570fe2e1027e285674eadd790c703b4f9061308"
+    },
+    "OpenData_Aiuti_2022_05.zip": {
+      "bytes": 12005850,
+      "sha256": "12a2ec3e381363961345af816669c15d1ecd1e0927e9e44dd9b8cc0881cc9450"
+    },
+    "OpenData_Aiuti_2022_06.zip": {
+      "bytes": 21200173,
+      "sha256": "82b44fe9d13f3f0940e931e62381253690b4e2591de134cc6dfbb3e3c59873d4"
+    },
+    "OpenData_Aiuti_2022_07.zip": {
+      "bytes": 15552064,
+      "sha256": "9f3b47c22512d528497659c02d0c62a418c6a07e0f3ae219d654ab972c4a50b2"
+    },
+    "OpenData_Aiuti_2022_08.zip": {
+      "bytes": 3633429,
+      "sha256": "0caacc8df918ff88db85d6e0f588dd9a8631b1ecf053a42933bf8f86eb466315"
+    },
+    "OpenData_Aiuti_2022_09.zip": {
+      "bytes": 6767661,
+      "sha256": "5a7fb8735d15c83843948eefd79b7832b7e3e16f0b1045dbb7710d7fd51b4631"
+    },
+    "OpenData_Aiuti_2022_10.zip": {
+      "bytes": 8674462,
+      "sha256": "837aba501fa5f1e57366b65fa546a44620ff12623a630704cd8a9c22de8f6215"
+    },
+    "OpenData_Aiuti_2022_11.zip": {
+      "bytes": 39673549,
+      "sha256": "3db7a5326bc18a27021be9372f32613aa9d7056b338b115c6105a5f658bc242d"
+    },
+    "OpenData_Aiuti_2022_12.zip": {
+      "bytes": 17110507,
+      "sha256": "a239abb87c35cf42a0dfa4a5545133c5e15c703e04057571a4eb0564d1876953"
+    },
+    "OpenData_Aiuti_2023_01.zip": {
+      "bytes": 22704310,
+      "sha256": "61c20878debe358e937381f43b5a33cf5f932b0d6c384a10eae6a214fcd2c292"
+    },
+    "OpenData_Aiuti_2023_02.zip": {
+      "bytes": 9721741,
+      "sha256": "cb18d83d221090f847fffcae3cebedaec8f798c6dda8ca17f4583bab5a1682a9"
+    },
+    "OpenData_Aiuti_2023_03.zip": {
+      "bytes": 39686382,
+      "sha256": "ed31b2edbb64e3a62a0640554f544b635a4e151e42bdf869ebd201499fe7ca34"
+    },
+    "OpenData_Aiuti_2023_04.zip": {
+      "bytes": 38447300,
+      "sha256": "f7efe7cd147e2328da579aded8e55d3cbd735d9117dd8260c01d7b0db624657e"
+    },
+    "OpenData_Aiuti_2023_04_002.zip": {
+      "bytes": 39831653,
+      "sha256": "ec6b6d9210e7cff4ee2a6bff3f40ba4bfc56ddc392a761c1f8b1107fb0dc5c5b"
+    },
+    "OpenData_Aiuti_2023_05.zip": {
+      "bytes": 33659851,
+      "sha256": "fea3c9785115086603150e6ea64dfead93c159b324eb8c925a45d2c870b9e9fc"
+    },
+    "OpenData_Aiuti_2023_05_002.zip": {
+      "bytes": 33320249,
+      "sha256": "81c5473648cd750c01318c02cfa95da6f978eccf3a27e61707febe7f155e684f"
+    },
+    "OpenData_Aiuti_2023_05_003.zip": {
+      "bytes": 36794660,
+      "sha256": "fdab0eab701f8a5f5da521e80540a850a1317c32284b4becaad932d41d0944eb"
+    },
+    "OpenData_Aiuti_2023_05_004.zip": {
+      "bytes": 36939848,
+      "sha256": "78a88728ae70a581bca3bb21db6fa58c0d29a1b9df826ece8c8857d02fb0a29e"
+    },
+    "OpenData_Aiuti_2023_05_005.zip": {
+      "bytes": 37230976,
+      "sha256": "b1f5f47c6643dcdefdc01a34c3454514b5e7c16e8b18bae2b1fc63337ddf4112"
+    },
+    "OpenData_Aiuti_2023_05_006.zip": {
+      "bytes": 36763660,
+      "sha256": "fb23fd1f30c5b04e61995f0c92e857342e64ff2da9e123b64e85edc6d3184f30"
+    },
+    "OpenData_Aiuti_2023_05_007.zip": {
+      "bytes": 9772904,
+      "sha256": "7db8ecaa83ddf8851033a3b67ebef47d4b6e3923846e4f48986b3fa1c50902af"
+    },
+    "OpenData_Aiuti_2023_06.zip": {
+      "bytes": 18365470,
+      "sha256": "4d94a2a3ebd5360d59c5bd6388f997325808b3adece8535db40d89483f60f7c3"
+    },
+    "OpenData_Aiuti_2023_07.zip": {
+      "bytes": 7988659,
+      "sha256": "eba84901bb1920d0e011b5f448fe7585c5260cec274857b19aa47131e9e55430"
+    },
+    "OpenData_Aiuti_2023_08.zip": {
+      "bytes": 6055612,
+      "sha256": "f71580fbd957eabdb5a984224b50062123c78aaa07d10042bfc9f247c1abeb0b"
+    },
+    "OpenData_Aiuti_2023_09.zip": {
+      "bytes": 7781814,
+      "sha256": "26133b233537d716c12822846e6d0789e10a15eb3c0577d90a4f66c489694ea6"
+    },
+    "OpenData_Aiuti_2023_10.zip": {
+      "bytes": 11196356,
+      "sha256": "17e0da11e7714bd13cb2380c67a4b67b245f61ded1db8742fe9f111c647813a2"
+    },
+    "OpenData_Aiuti_2023_11.zip": {
+      "bytes": 22707272,
+      "sha256": "d48f6bb93690ea8423fdbd681be99f98ddb9834bc633d5166acdbff18e77397b"
+    },
+    "OpenData_Aiuti_2023_12.zip": {
+      "bytes": 34619142,
+      "sha256": "e96260c6383ff8c801de27cba9e9f1f563e7da62deb789f1ac77b1029e84d911"
+    },
+    "OpenData_Aiuti_2024_01.zip": {
+      "bytes": 39890340,
+      "sha256": "f7e74cbf6db0a617a200a9f6c478784a2632bd577c8f7239e6aae5b39b0fc8db"
+    },
+    "OpenData_Aiuti_2024_01_002.zip": {
+      "bytes": 28578864,
+      "sha256": "0db44129846f92868ad346bd3b6a1dadbbecef8053c152a5349806522ed456f5"
+    },
+    "OpenData_Aiuti_2024_02.zip": {
+      "bytes": 34717957,
+      "sha256": "0ef5eca1846b86a36246939d226c9fb5f506007e493fc8d27b6720ba73391c45"
+    },
+    "OpenData_Aiuti_2024_02_002.zip": {
+      "bytes": 32911738,
+      "sha256": "5db543a0f4d2d9b23099adae9ca39782e86a81eb5c95ced7970c98a7d537794d"
+    },
+    "OpenData_Aiuti_2024_02_003.zip": {
+      "bytes": 36179851,
+      "sha256": "0a5037ad889f0eefbd150ae096e14baab236f0cc68c4c73195268982a8ac4122"
+    },
+    "OpenData_Aiuti_2024_02_004.zip": {
+      "bytes": 34307241,
+      "sha256": "4ebf3625a8d622ac369419b15cf58562649c9db07e9d4fb2679631133a680c60"
+    },
+    "OpenData_Aiuti_2024_02_005.zip": {
+      "bytes": 30658257,
+      "sha256": "ddbd6e59088bd2e2adc19e7cb5182d61324f5257feba23d0e61d94647665bde5"
+    },
+    "OpenData_Aiuti_2024_02_006.zip": {
+      "bytes": 15031354,
+      "sha256": "b6900033a21c4982aa3f6a24a4809175e76476a38bcb7948667e0f2b35522f99"
+    },
+    "OpenData_Aiuti_2024_03.zip": {
+      "bytes": 36584443,
+      "sha256": "9446a525ff27503e178ca53014844a80e4e096870cc8da32356a58bf95068c6c"
+    },
+    "OpenData_Aiuti_2024_03_002.zip": {
+      "bytes": 34303565,
+      "sha256": "37fb2ba743c0505664a78537fd10aa3e6e54004022ea7808d3f1a5b4b816cd55"
+    },
+    "OpenData_Aiuti_2024_03_003.zip": {
+      "bytes": 35833314,
+      "sha256": "1f30d06d42f4a31d626ff1b3113837d0ef1db5db0e0464382a9a000a79198236"
+    },
+    "OpenData_Aiuti_2024_03_004.zip": {
+      "bytes": 36274500,
+      "sha256": "2e2841b084b72ac1aec2fd75fc85874ce47fdf1c8cad74aaedb587f7c43ada38"
+    },
+    "OpenData_Aiuti_2024_04.zip": {
+      "bytes": 7820329,
+      "sha256": "356f00712ccc0b578aed6f0ec208749dcbd016326e805a0c722d6a71a65e0670"
+    },
+    "OpenData_Aiuti_2024_05.zip": {
+      "bytes": 8722899,
+      "sha256": "cea3e01b6c306067e962e510746f7599d0261a4a9f611c024a35694686e3d9f1"
+    },
+    "OpenData_Aiuti_2024_06.zip": {
+      "bytes": 11430290,
+      "sha256": "4aa1e93fadf5176942c8dc6172cfe52c85f84662d70e2e692f1a64c34f2b53f6"
+    },
+    "OpenData_Aiuti_2024_07.zip": {
+      "bytes": 8005762,
+      "sha256": "eb278a0c68e207ac79e993fb28760b064d00bc3e06a3259e6398a4528aea3a6d"
+    },
+    "OpenData_Aiuti_2024_08.zip": {
+      "bytes": 6995844,
+      "sha256": "470c6836dba414bc0fcdb0da71c0866f8fe86f3ebfa306de300242577e2ea3d8"
+    },
+    "OpenData_Aiuti_2024_09.zip": {
+      "bytes": 8807817,
+      "sha256": "3e3b88fa21cb99edbe8fb0dc012a492851236785cf7fa3d1b74550ebcaee3956"
+    },
+    "OpenData_Aiuti_2024_10.zip": {
+      "bytes": 21765950,
+      "sha256": "77ca72141e4b36c8d05fe871b39b2c6ec88e207fc60b827a3489b7bc9e42808a"
+    },
+    "OpenData_Aiuti_2024_11.zip": {
+      "bytes": 13663992,
+      "sha256": "25b70b8416f230c9822e7a61f27b94204c3961f74f0bdf1f3acf916982cc2993"
+    },
+    "OpenData_Aiuti_2024_12.zip": {
+      "bytes": 10914711,
+      "sha256": "ba7f6f3f8cf5d70f4d06f938809f4f7564f5cb04900597da97447a12df68aa3f"
+    },
+    "OpenData_Aiuti_2025_01.zip": {
+      "bytes": 22756173,
+      "sha256": "ede4f699871ed6ac0044d36c2314fb2aec69b495e9959f442fd735cefa4b613d"
+    },
+    "OpenData_Aiuti_2025_02.zip": {
+      "bytes": 39956268,
+      "sha256": "7ef82f928475e2c9a8acdc083cf5a44b87268b7c9761f2278f982b880f8ac412"
+    },
+    "OpenData_Aiuti_2025_03.zip": {
+      "bytes": 15811794,
+      "sha256": "c4a6fda3392ade62374dc3a3463e5950fda0c73b75375023267fef412a81026e"
+    },
+    "OpenData_Aiuti_2025_04.zip": {
+      "bytes": 7340299,
+      "sha256": "e5f9262e91eaf7bdb4ad0ace1ec0809ba11074a9a298d74c1472a2932388bb36"
+    },
+    "OpenData_Aiuti_2025_05.zip": {
+      "bytes": 8025713,
+      "sha256": "fdcfc52398471bc6097758b7db5c9b6895be5cae662b8b0b695b79ab95d5e8bf"
+    },
+    "OpenData_Aiuti_2025_06.zip": {
+      "bytes": 10656520,
+      "sha256": "2d380e3bac8bcd7c2192078b282467aaa968bfdfee4a8237829f69f86d7ca488"
+    },
+    "OpenData_Aiuti_2025_07.zip": {
+      "bytes": 8102638,
+      "sha256": "9c3af8c09254a60366f5abe9b4503537ce14f4ee75bdb5ab405a073ffdc87e75"
+    },
+    "OpenData_Aiuti_2025_08.zip": {
+      "bytes": 5107021,
+      "sha256": "63896bce755a7987fab1d4c204e9539d605353befeb686a704c900739bcc3cec"
+    },
+    "OpenData_Aiuti_2025_09.zip": {
+      "bytes": 8661114,
+      "sha256": "241243353cca4c23f434f712ee7f7ba5aa462d12a632247c9793875ee0fb5a02"
+    },
+    "OpenData_Aiuti_2025_10.zip": {
+      "bytes": 12562954,
+      "sha256": "56744b65b77a4006d93250be696921bfa19d8d959355cda51f59e1d5003a3280"
+    },
+    "OpenData_Aiuti_2025_11.zip": {
+      "bytes": 29486105,
+      "sha256": "11868ceb4e2dbb47307df6b3ff51ed012271cd9dd5188b6f13d13cb89e250e59"
+    },
+    "OpenData_Aiuti_2025_12.zip": {
+      "bytes": 40991628,
+      "sha256": "5c271936aa58c34754cad6f94336b8d07e0ace277beb59e820a75b93fde1c862"
+    },
+    "OpenData_Aiuti_2026_01.zip": {
+      "bytes": 13224263,
+      "sha256": "d1f4b5fbfcf0aabfa702ffea11e7594d614cc55e6abea98f497ea4f7b390f7ac"
+    },
+    "OpenData_Aiuti_2026_02.zip": {
+      "bytes": 16272502,
+      "sha256": "ec6fb75349daf72ece1246511e64cd7fe7cf47dbdafc2bc68fd857636f968ef6"
+    },
+    "OpenData_Aiuti_2026_03.zip": {
+      "bytes": 9930088,
+      "sha256": "a56b98e504481f397ec03b4feed6d771c6d2dca6da989c3f3f4eb3a41025fde7"
+    },
+    "OpenData_Aiuti_2026_04.zip": {
+      "bytes": 12508610,
+      "sha256": "a21a5179ac66e877082809daed51a51876a86488b2306d0d038d104fafe772a9"
+    },
+    "OpenData_Aiuti_2026_05.zip": {
+      "bytes": 8718248,
+      "sha256": "0ad5ce11af467d186b8d68e9991680e4316290621a90bc436791b83eebc65cb5"
+    },
+    "OpenData_Aiuti_2026_06.zip": {
+      "bytes": 8303661,
+      "sha256": "52d18fd382f2297244e8b4653fc2a3948d1605a98930d2b6df21e2f886cb10a7"
+    },
+    "OpenData_Aiuti_2026_07.zip": {
+      "bytes": 8256558,
+      "sha256": "0b7a568dcc398dab420f7d3d41f5f7ffb4886928dc408762cce6b4080fb84f14"
+    },
+    "OpenData_Aiuti_2026_08.zip": {
+      "bytes": 4370431,
+      "sha256": "485603137bce68c19e74d328721f964f109b2e78328bd52a879ad0653bc78d39"
+    },
+    "OpenData_Aiuti_2026_09.zip": {
+      "bytes": 7759301,
+      "sha256": "6048c617ab57c39b5f69d884e5aa52184aa042e0cc491951b0369812afd328cf"
+    },
+    "OpenData_Aiuti_2026_10.zip": {
+      "bytes": 20319115,
+      "sha256": "4d09f8c4335affa7058bbd061dba9bac4a0f199b8604c06f1c2f4cb2a0988c47"
+    },
+    "OpenData_Aiuti_2026_11.zip": {
+      "bytes": 43298717,
+      "sha256": "2583107ce43282637a206cb8fb380d6dc6a8bf45b44e0e0c834563bdd60672b1"
+    },
+    "OpenData_Aiuti_2026_12.zip": {
+      "bytes": 1247365,
+      "sha256": "a39dc5324e9dc3ffa2465d44bad1f697e9aa3c2c57fe5ec2494ea99d87a7f4cb"
+    }
+  },
+  "integrity": {
+    "lockSha256": "9d47795bd18bf26e52ba9d3f4eb3624ca0631ba47088ef1fd93f0766e97190ed"
+  }
+}

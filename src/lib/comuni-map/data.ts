@@ -25,19 +25,20 @@ export type MapFiles = Readonly<{
 
 const BASE = "/mappe/comuni/";
 
-async function unpack(file: string): Promise<ArrayBuffer> {
-  const response = await fetch(BASE + file);
-  if (!response.ok) throw new Error(`${file}: ${response.status}`);
+/** Reads a packed file by its full path. */
+export async function unpack(path: string): Promise<ArrayBuffer> {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`${path}: ${response.status}`);
   const data = await response.arrayBuffer(), head = new Uint8Array(data, 0, Math.min(2, data.byteLength));
   // Some hosts send .gz files already decompressed: the first two bytes say which one arrived.
   if (head[0] !== 0x1f || head[1] !== 0x8b) return data;
   return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
 }
-const json = async <T>(file: string): Promise<T> => JSON.parse(new TextDecoder().decode(await unpack(file))) as T;
+const json = async <T>(file: string): Promise<T> => JSON.parse(new TextDecoder().decode(await unpack(BASE + file))) as T;
 
 const memory = new Map<string, Promise<unknown>>();
 /** One request per file; a failed one is forgotten, so the reader can try again. */
-function once<T>(file: string, load: () => Promise<T>): Promise<T> {
+export function once<T>(file: string, load: () => Promise<T>): Promise<T> {
   let known = memory.get(file) as Promise<T> | undefined;
   if (!known) { known = load(); memory.set(file, known); known.catch(() => memory.delete(file)); }
   return known;
@@ -52,7 +53,7 @@ export const loadListing = (files: MapFiles): Promise<Listing> => once(files.lis
   return { provinces: raw.provinces, regions: raw.regions, comuni: raw.rows.map(([istat, name, province, region, ipa, population, surface, altitude, coastal]) => ({ istat, name, province, region, ipa, population, surface, altitude, coastal: coastal === 1 })) };
 });
 export const loadGeometry = (files: MapFiles, listing: Listing): Promise<ComuniGeometry> => once(files.geometry, async () =>
-  decodeComuniGeometry(await unpack(files.geometry), listing.comuni.map((item) => item.province), listing.comuni.map((item) => item.region)));
+  decodeComuniGeometry(await unpack(BASE + files.geometry), listing.comuni.map((item) => item.province), listing.comuni.map((item) => item.region)));
 export const loadMetric = (files: MapFiles, id: string): Promise<MetricData> => once(files.values[id]!, () => json<MetricData>(files.values[id]!));
 export const loadSheet = (files: MapFiles, province: string, istat: string): Promise<Sheet | null> => once(files.sheets[province]!, () => json<{ comuni: Record<string, Sheet> }>(files.sheets[province]!)).then((data) => data.comuni[istat] ?? null);
 

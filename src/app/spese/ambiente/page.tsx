@@ -1,113 +1,92 @@
-import { publicPageMetadata } from "@/lib/page-metadata";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { compactEuro, longDate } from "@/lib/format";
+import dossier from "@/components/dossier/dossier.module.css";
+import { euro, importo, miliardi, pct } from "@/components/dossier/formato";
+import { Missione } from "@/components/funzione/bilancio";
+import { PaginaFunzione } from "@/components/funzione/pagina";
+import { longDate } from "@/lib/format";
 import { istatEpeaData, istatEpeaMetadata } from "@/lib/istat-epea-snapshot";
-import { buildEpeaView, EPEA_SECTORS, EPEA_YEARS, parseEpeaSelection } from "@/lib/istat-epea-view";
+import { buildEpeaView, EPEA_YEARS, type EpeaSector } from "@/lib/istat-epea-view";
+import { publicPageMetadata } from "@/lib/page-metadata";
+
 import styles from "./ambiente.module.css";
+
+// Static page: the data are read once, during the build. A visit reads nothing.
+export const dynamic = "force-static";
 
 export const metadata = publicPageMetadata({
   path: "/spese/ambiente",
-  title: "Spesa per la protezione dell’ambiente",
-  description: "Conti ISTAT EPEA 2016-2022: spesa nazionale per settore e classe ambientale, edizione 2025M2, con serie storica e fonti.",
+  title: "Quanto spende l'Italia per l'ambiente",
+  description: "Spesa pubblica per rifiuti, depurazione, inquinamento e natura dal 2014 al 2024, confronto europeo e spesa di imprese e famiglie per la protezione dell'ambiente.",
   alternates: { canonical: "/spese/ambiente" },
 });
 
-const millions = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: "always" });
-function amount(cents: number | null) {
-  return cents === null ? "Dato non disponibile" : `${millions.format(cents / 100_000_000)} mln €`;
-}
+const VOCI = {
+  GF0501: { nome: "Rifiuti", spiega: "Raccolta, trattamento e smaltimento, pulizia delle strade." },
+  GF0502: { nome: "Acque reflue", spiega: "Fognature e depurazione." },
+  GF0503: { nome: "Riduzione dell'inquinamento", spiega: "Protezione di aria, suolo e acque, riduzione del rumore." },
+  GF0504: { nome: "Natura e paesaggio", spiega: "Parchi, riserve, specie e habitat." },
+  GF0505: { nome: "Ricerca e sviluppo", spiega: "Ricerca applicata alla protezione dell'ambiente." },
+  GF0506: { nome: "Altre spese", spiega: "Amministrazione e attività che non rientrano nelle altre voci." },
+};
+const CHI = [["S1K", "Imprese"], ["S13_15", "Enti pubblici e non profit"], ["S14", "Famiglie"]] as const satisfies readonly (readonly [EpeaSector, string])[];
+const ANNO = EPEA_YEARS[EPEA_YEARS.length - 1];
 
-export default async function EnvironmentPage({ searchParams }: PageProps<"/spese/ambiente">) {
-  const selection = parseEpeaSelection(await searchParams);
-  if (!selection) notFound();
-  const view = buildEpeaView(istatEpeaData.rows, selection.year, selection.sector);
-  const sectorLabel = EPEA_SECTORS.find((item) => item.code === view.sector)!.label;
-  const maxClass = Math.max(0, ...view.classes.map((item) => item.amountCents ?? 0));
-  const source = istatEpeaMetadata.source;
-  const api = `/api/spese/istat-epea?anno=${view.year}&settore=${view.sector}`;
-
+export default function AmbientePage() {
+  const leggi = (settore: EpeaSector) => {
+    const v = buildEpeaView(istatEpeaData.rows, ANNO, settore);
+    const presente = (n: number | null) => { if (n === null) throw new Error(`Ambiente: dato assente per ${settore}`); return n; };
+    return { anni: v.history.map((h) => presente(h.amountCents)), classi: v.classes.map((c) => ({ ...c, valore: presente(c.amountCents) })) };
+  };
+  const totale = leggi("S1");
+  const chi = CHI.map(([id, nome]) => ({ id, nome, ...leggi(id) }));
+  const u = EPEA_YEARS.length - 1;
+  const classi = totale.classi.map((c, i) => ({ ...c, parti: chi.map((s) => ({ id: s.id, nome: s.nome, valore: s.classi[i].valore })) })).sort((a, b) => b.valore - a.valore);
   return (
-    <main className="shell page">
-      <header className="page-intro">
-        <p className={styles.eyebrow}>ISTAT · Conti ambientali · Italia</p>
-        <h1>Quanto spendiamo per proteggere l’ambiente</h1>
-        <p>La spesa per prevenire e ridurre l’inquinamento e il degrado ambientale. Conti nazionali EPEA, anni 2016-2022, edizione 2025M2.</p>
-      </header>
-
-      <form action="/spese/ambiente" className={styles.filters} aria-label="Filtri della spesa ambientale">
-        <label htmlFor="epea-sector">Settore istituzionale
-          <select id="epea-sector" name="settore" defaultValue={view.sector}>
-            {EPEA_SECTORS.map((item) => <option key={item.code} value={item.code}>{item.label}</option>)}
-          </select>
-        </label>
-        <label htmlFor="epea-year">Anno
-          <select id="epea-year" name="anno" defaultValue={view.year}>
-            {[...EPEA_YEARS].reverse().map((year) => <option key={year} value={year}>{year}</option>)}
-          </select>
-        </label>
-        <button type="submit" className="btn btn-primary">Mostra dati</button>
-      </form>
-
-      <section className={`panel ${styles.summary}`} aria-labelledby="selected-title">
-        <h2 id="selected-title">{sectorLabel} · {view.year}</h2>
-        <p className={styles.total} data-testid="epea-total">
-          {view.totalCents === null ? "Dato non disponibile" : compactEuro(view.totalCents / 100)}
+    <PaginaFunzione
+      codice="GF05"
+      titolo="Quanto spendiamo per l'ambiente"
+      sommario="Rifiuti, depurazione, inquinamento e natura: la spesa pubblica dal 2014 al 2024, il confronto con gli altri paesi europei e quanto spendono imprese e famiglie."
+      inBreve="la protezione dell'ambiente"
+      voci={VOCI}
+      altra={{ nome: `Spesa di tutta l'economia ${ANNO}`, valore: miliardi(totale.anni[u]), nota: "enti pubblici, imprese e famiglie, Istat" }}
+      extra={{ id: "chi", indice: "Imprese e famiglie", titolo: "Quanto spendono imprese e famiglie", contenuto: <>
+        <p>
+          Nel {ANNO} l&apos;Italia ha speso {miliardi(totale.anni[u])} per proteggere l&apos;ambiente: il {pct(chi[0].anni[u], totale.anni[u])} lo hanno pagato le imprese
+          e il {pct(chi[2].anni[u], totale.anni[u])} le famiglie. Nel {EPEA_YEARS[0]} il totale era {miliardi(totale.anni[0])}.
         </p>
-        <p>{amount(view.totalCents)} · totale nazionale pubblicato da ISTAT, prezzi correnti.</p>
-        <p>Il settore delle amministrazioni pubbliche comprende anche le istituzioni sociali private senza scopo di lucro al servizio delle famiglie (S13_15). Il totale dell’economia (S1) include inoltre famiglie e società: non rappresenta la sola spesa pubblica.</p>
-      </section>
-
-      <div className={styles.columns}>
-        <section className="panel" aria-labelledby="classes-title">
-          <h2 id="classes-title" className="panel-title">Per attività ambientale · {view.year}</h2>
-          <p>{sectorLabel}. Milioni di euro correnti.</p>
-          <table className={styles.table} data-testid="epea-classes">
-            <caption>Spesa per classe CEPA · {view.year}</caption>
-            <thead><tr><th scope="col">Attività</th><th scope="col">Spesa</th></tr></thead>
-            <tbody>{view.classes.map((item) => (
-              <tr key={item.code}>
-                <th scope="row">{item.label}<span className={styles.code}>{item.code}</span>
-                  <span className={styles.bar} aria-hidden="true"><i style={{ width: `${maxClass > 0 ? (item.amountCents ?? 0) / maxClass * 100 : 0}%` }} /></span>
-                </th>
-                <td>{amount(item.amountCents)}</td>
-              </tr>
-            ))}</tbody>
-          </table>
-          <p className={styles.note}>Il totale è quello pubblicato dalla fonte, non la somma delle righe arrotondate. Le barre confrontano gli importi tra attività dello stesso settore e anno.</p>
-        </section>
-
-        <section className="panel" aria-labelledby="history-title">
-          <h2 id="history-title" className="panel-title">Come cambia nel tempo</h2>
-          <p>{sectorLabel}. Stessa edizione 2025M2 per tutti gli anni.</p>
-          <table className={styles.table} data-testid="epea-history">
-            <caption>Totale per anno · milioni di euro correnti</caption>
-            <thead><tr><th scope="col">Anno</th><th scope="col">Spesa</th></tr></thead>
-            <tbody>{view.history.map((item) => <tr key={item.year}><th scope="row">{item.year}</th><td>{amount(item.amountCents)}</td></tr>)}</tbody>
-          </table>
-          <p className={styles.note}>Prezzi correnti: le differenze comprendono anche l’effetto dei prezzi. Un dato assente resta “Dato non disponibile”; uno zero pubblicato resta zero.</p>
-        </section>
-      </div>
-
-      <details className="data-details">
-        <summary>Fonte, metodo e limiti</summary>
-      <div className="notice">
-        <strong>Conti di competenza, non pagamenti di cassa</strong>
-        <p>Questi importi non si sommano ai pagamenti SIOPE, agli stanziamenti RGS, al PNRR o ai sussidi SAD/SAF. Non misurano da soli efficacia delle politiche climatiche, spreco o qualità ambientale. La fonte qui esposta è nazionale: non attribuiamo quote a Comuni o regioni.</p>
-      </div>
-
-      <section className="panel" aria-labelledby="source-title">
-        <h2 id="source-title" className="panel-title">Fonte, periodo e limiti</h2>
-        <p>ISTAT · Spese per la protezione dell’ambiente (EPEA). Periodo 2016-2022; edizione dichiarata 2025M2. Snapshot acquisito il {longDate(source.acquiredAt)}: la data di acquisizione non è l’anno della spesa.</p>
-        <p>Questa pagina seleziona la spesa nazionale per la protezione dell’ambiente (EPS_NEXP), a prezzi correnti (V), per l’Italia (IT). I dati originari sono in milioni di euro; le tabelle mantengono un decimale. I diversi aggregati disponibili nell’API restano separati e non vanno sommati.</p>
-        <p><a href={source.url}>Dati ufficiali ISTAT (SDMX)</a> · <a href="https://www.istat.it/wp-content/uploads/2025/02/REPORTECONOMIAAMBIENTE_20250221.pdf">Rapporto ISTAT, febbraio 2025</a> · <a href={api}>API della selezione</a> · <Link href="/mcp">Dataset MCP: istat_epea</Link></p>
-        <details className={styles.provenance}>
-          <summary>Dettagli dello snapshot e limiti di riuso</summary>
-          <p>Dataflow {source.dataflowId}. SHA-256 dei byte della fonte: <code>{source.sha256}</code>.</p>
-          <p>Licenza non dichiarata nella risposta SDMX acquisita.</p>
+        <dl className={styles.chi}>{chi.map((s) => <div key={s.id} data-chi={s.id}><dt>{s.nome}</dt><dd>{importo(s.anni[u])}</dd></div>)}</dl>
+        <ol className={styles.classi} data-classi>
+          {classi.map((c) => (
+            <li key={c.code}><span>{NOMI[c.code]}</span><strong>{importo(c.valore)}</strong>
+              <i role="img" aria-label={c.parti.map((p) => `${p.nome} ${importo(p.valore)}`).join(", ")}>
+                {c.parti.map((p) => <b key={p.id} data-chi={p.id} title={`${p.nome}: ${importo(p.valore)}`} style={{ width: `${(100 * p.valore) / classi[0].valore}%` }} />)}
+              </i></li>
+          ))}
+        </ol>
+        <details className="data-details">
+          <summary>Gli importi anno per anno</summary>
+          <div className="table-scroll" role="region" aria-label="Spesa per l'ambiente di imprese, famiglie ed enti" tabIndex={0}>
+            <table className="table">
+              <thead><tr><th scope="col">Anno</th>{chi.map((s) => <th key={s.id} scope="col" className="num">{s.nome}</th>)}<th scope="col" className="num">Totale</th></tr></thead>
+              <tbody>{EPEA_YEARS.map((y, i) => <tr key={y}><th scope="row">{y}</th>{chi.map((s) => <td key={s.id} className="num">{euro(s.anni[i])}</td>)}<td className="num">{euro(totale.anni[i])}</td></tr>).reverse()}</tbody>
+            </table>
+          </div>
         </details>
-      </section>
-      </details>
-    </main>
+        <p className={dossier.nota}>
+          Conti ambientali dell&apos;Istat, che seguono regole diverse da quelle della spesa per funzione: gli importi non si sommano e il totale degli enti pubblici non coincide.
+          {" "}<a href={`/api/spese/istat-epea?anno=${ANNO}`}>Scarica i dati</a>.
+        </p>
+      </> }}
+      bilancio={<>
+        <p>Lo Stato finanzia l&apos;ambiente soprattutto con la missione Sviluppo sostenibile. La raccolta dei rifiuti è a carico dei Comuni, che la coprono con la tassa sui rifiuti.</p>
+        <Missione missione="Sviluppo sostenibile e tutela del territorio e dell'ambiente" nome="Sviluppo sostenibile e tutela del territorio" />
+        <p className={dossier.nota}>Miliardi di euro autorizzati a inizio anno.</p>
+      </>}
+      metodo={<p>Gli incentivi all&apos;energia e alle ristrutturazioni stanno in altre funzioni. L&apos;importo della spesa non misura la qualità dell&apos;ambiente.</p>}
+      fonti={[{ id: "istat", nome: "Spese per la protezione dell'ambiente", ente: "Istat", url: istatEpeaMetadata.source.url, periodo: `${EPEA_YEARS[0]}-${ANNO}, dati scaricati il ${longDate(istatEpeaMetadata.source.acquiredAt)}` }]}
+    />
   );
 }
+
+const NOMI: Readonly<Record<string, string>> = {
+  CEPA1: "Aria e clima", CEPA2: "Acque reflue", CEPA3: "Rifiuti", CEPA4: "Suolo e acque", CEPA5: "Rumore", CEPA6: "Natura e paesaggio", CEPA7_9: "Radiazioni, ricerca e altro",
+};

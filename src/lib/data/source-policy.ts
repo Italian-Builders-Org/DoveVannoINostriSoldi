@@ -52,6 +52,7 @@ export type SourceId =
   | "inps-assegno-unico"
   | "inps-integrazioni-salariali"
   | "inps-cig-fondi-solidarieta"
+  | "rna-aiuti-stato"
   | "inl-vigilanza"
   | "aifa-spesa-consumi"
   | "mef-irpef-dettaglio"
@@ -853,6 +854,21 @@ export const SOURCE_POLICIES: Readonly<Record<SourceId, SourcePolicy>> = {
     timeoutMs: 20_000,
     maxRetries: 1,
     tags: ["source:inps-cig-fondi-solidarieta", "domain:social-benefits", "domain:labour"],
+  },
+  "rna-aiuti-stato": {
+    id: "rna-aiuti-stato",
+    label: "Registro Nazionale degli Aiuti di Stato",
+    owner: "Ministero delle Imprese e del Made in Italy",
+    sourceUrl: "https://www.incentivitalia.gov.it/open-data/aiuti",
+    cadence: "settimanale",
+    cadenceNote:
+      "La fonte ripubblica i file mensili ogni settimana. Il nostro snapshot si aggiorna a mano: resta fermo ai file verificati finché non ne acquisiamo di nuovi.",
+    discoveryRevalidateSeconds: DAY,
+    dataRevalidateSeconds: DAY,
+    staleAfterSeconds: 45 * DAY,
+    timeoutMs: 20_000,
+    maxRetries: 1,
+    tags: ["source:rna-aiuti-stato", "domain:companies"],
   },
   "aifa-spesa-consumi": {
     id: "aifa-spesa-consumi",

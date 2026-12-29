@@ -351,7 +351,7 @@ export default async function SuperbolloSimulatorePage() {
         <div>
           <dt>Costo dello sconto 2027</dt>
           <dd>{one.format(n("costo_emendamento_2027_mln") + n("mancati_accertamenti_mln"))} mln</dd>
-          <span>auto tra 185 e 200 kW, un anno</span>
+          <span>auto tra 185 e 200 kW, in tre anni</span>
         </div>
         <div>
           <dt>Auto che lo pagano</dt>

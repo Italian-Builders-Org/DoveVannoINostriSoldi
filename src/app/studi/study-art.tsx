@@ -179,6 +179,8 @@ const ART: Record<string, () => ReactNode> = {
       <line x1={10} x2={150} y1={86} y2={86} stroke={MUTED} />
     </>
   ),
+  // Le prime voci della spesa finale 2027, in miliardi.
+  "manovra-2027-2029": () => <Ranking values={[129.2, 114.9, 107.2, 95.7, 80.2, 75, 74.8]} />,
   // Affidamenti diretti per fasce di 5 mila euro: il gradino prima di 140 mila.
   "societa-partecipate": () => (
     <>
@@ -200,6 +202,20 @@ const ART: Record<string, () => ReactNode> = {
   "dai-fondi-ai-posti": () => <Grid cols={14} rows={6} cell={9} marked={(i) => i % 14 < 9} />,
   // 3.561 posti già disponibili su 63.192 finanziati: 5,6%.
   "studentati-pnrr": () => <Share part={0.056} />,
+  // Commi delle leggi 2020-2026 che richiamano ciascuna delle sette leggi precedenti: più scuro, più commi.
+  "leggi-di-bilancio": () => (
+    <>
+      {[[82], [19, 27], [23, 17, 11], [29, 29, 26, 20], [52, 25, 10, 21, 20], [48, 28, 20, 16, 15, 15], [53, 32, 31, 16, 11, 22, 18]].map((row, r) =>
+        row.map((n, c) => <rect key={`${r}.${c}`} x={26 + (7 - row.length + c) * 15.6} y={9 + r * 12} width={14} height={10.4} fill={n >= 50 ? ACCENT : INK} opacity={n >= 50 ? 1 : 0.18 + n / 70} />),
+      )}
+    </>
+  ),
+  // Pagamenti per l'informatica dal 2019 al 2026, in miliardi di euro.
+  "spesa-informatica": () => (
+    <>
+      {[2.28, 2.52, 2.7, 2.99, 3.3, 4, 4.67, 5.06].map((v, i) => <rect key={i} x={20 + i * 15.2} y={88 - v * 15} width={12.4} height={v * 15} fill={i < 6 ? INK : ACCENT} opacity={i < 6 ? 0.35 + i * 0.09 : 1} />)}
+    </>
+  ),
   "leggi-alla-prova": () => (
     <>
       {Array.from({ length: 4 }, (_, i) => (

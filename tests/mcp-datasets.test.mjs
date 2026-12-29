@@ -4,6 +4,7 @@ import "./helpers/register-ts-alias.mjs";
 
 const { ACTIVE_DATASET_IDS, DATASET_IDS, datasetCatalog, registeredDatasetCatalog } = await import("../src/lib/mcp/catalog.ts");
 const { queryPublicDataset } = await import("../src/lib/mcp/datasets.ts");
+const { datasetQuerySchema } = await import("../src/lib/mcp/query-schema.ts");
 const { sourceCatalog } = await import("../src/lib/sources.ts");
 
 test("MCP catalog has one descriptor per stable dataset id and valid source references", () => {
@@ -18,7 +19,7 @@ test("MCP catalog has one descriptor per stable dataset id and valid source refe
       if (key !== "dataset") assert.ok(dataset.filters.includes(key), `${dataset.id}: ${key}`);
     }
     for (const sourceId of dataset.sourceIds) assert.ok(knownSources.has(sourceId), sourceId);
-    if (dataset.id.startsWith("company_") || dataset.id.startsWith("education_") || dataset.id === "salute_posti_letto" || dataset.id === "salute_dispositivi_medici" || dataset.id === "anac_operatori") {
+    if (dataset.id.startsWith("company_") || dataset.id.startsWith("education_") || dataset.id === "salute_posti_letto" || dataset.id === "salute_dispositivi_medici" || dataset.id === "anac_operatori" || dataset.id === "manovra_2027") {
       assert.ok(dataset.sources.length > 0, `${dataset.id}: custom source metadata missing`);
     } else {
       assert.equal(dataset.sources.length, dataset.sourceIds.length);
@@ -629,9 +630,21 @@ test("MEF IRPEF MCP adapter delegates to the bounded domain query", async () => 
   );
 });
 
-test("every active snapshot catalog example is executable offline", async () => {
+test("every active snapshot catalog example is executable offline", async (t) => {
+  // dati_sito asks the site's own route: answer with that route, without a network.
+  const route = await import("../src/app/api/dati-sito/documenti/[code]/route.ts");
+  t.mock.method(globalThis, "fetch", (input, init) => {
+    const url = new URL(input);
+    assert.match(url.pathname, /^\/api\/dati-sito\/documenti\/[a-z0-9-]+$/u);
+    return route.GET(new Request(url, { headers: init.headers }), { params: Promise.resolve({ code: url.pathname.split("/").at(-1) }) });
+  });
   for (const dataset of datasetCatalog.filter((item) => item.freshness === "snapshot" && item.integration === "active")) {
-    const result = await queryPublicDataset(dataset.exampleQuery);
+    const result = await queryPublicDataset(dataset.exampleQuery).catch((error) => {
+      // Its payload is not in the repository: without it the adapter must say so, never answer empty.
+      // tests/manovra-mcp.test.mjs covers the answers.
+      if (dataset.id === "manovra_2027" && error?.name === "ManovraTriennioUnavailableError") return error;
+      throw error;
+    });
     assert.notEqual(result, undefined, dataset.id);
   }
 });
@@ -772,6 +785,21 @@ test("la proiezione MCP inps_naspi rifiuta filtri non dichiarati", async () => {
     () => queryPublicDataset({ dataset: "inps_naspi", region: "Lazio" }),
     /Filtri non supportati/,
   );
+});
+
+test("il dataset MCP rna_aiuti_stato filtra per voce e forma e tiene separate le garanzie", async () => {
+  const aid = datasetCatalog.find((dataset) => dataset.id === "rna_aiuti_stato");
+  assert.deepEqual(aid.sourceIds, ["rna-aiuti-stato"]);
+  assert.match(aid.caveat, /concessi, non pagati/);
+  assert.match(aid.caveat, /garanzie sono prestiti coperti/);
+  // The longest form id must pass the shared query schema.
+  const query = datasetQuerySchema.parse({
+    dataset: "rna_aiuti_stato", table: "region", code: "lazio", year: 2021, family: "garanzia-quadro-temporaneo",
+  });
+  const result = await queryPublicDataset(query);
+  assert.equal(result.rows.length, 1);
+  assert.deepEqual([result.rows[0].key, result.rows[0].form], ["lazio", "garanzia-quadro-temporaneo"]);
+  await assert.rejects(() => queryPublicDataset({ dataset: "rna_aiuti_stato", region: "Lazio" }), /Filtri non supportati/);
 });
 
 test("il dataset MCP istat_cofog dichiara fonte, filtri e caveat sul perimetro", () => {

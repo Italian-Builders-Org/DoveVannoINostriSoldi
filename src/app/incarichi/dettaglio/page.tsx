@@ -11,22 +11,24 @@ export default function AppointmentsDetailPage() {
   return (
     <IntegratedDomainHub
       title="Incarichi, consulenze e personale"
-      introduction="Il dettaglio riunisce incarichi nominativi, consulenze legali e PNRR, collaboratori, CV, personale, staff e indennità, mantenendo separati perimetri e strati contabili incompatibili."
+      introduction="Consulenze legali e PNRR, collaboratori, personale, staff e indennità, con i documenti raccolti ente per ente."
       domains={["appointments", "consultancies", "personnel"]}
       editorialSection="incarichi"
-      interpretation="Gli incarichi nominativi non si sommano ai capitoli CE3. Un confronto orienta la verifica: non decide da solo se qualcuno è inadeguato."
+      interpretation="I compensi delle persone e i totali di bilancio delle consulenze vengono da fonti diverse e non vanno sommati."
       related={[
         {
           href: "/incarichi",
-          title: "Aggregati nazionali degli incarichi",
-          summary: "La serie nazionale DFP resta la vista di contesto per incarichi esterni e ai dipendenti.",
-          metric: "dal 2023 al 2026",
+          title: "Gli incarichi in tutta Italia",
+          summary: "Quanti sono e quanto valgono gli incarichi a persone esterne e a dipendenti pubblici.",
+          metric: "2023-2026",
+          unit: "tutte le amministrazioni",
         },
         {
           href: "/pnrr/incarichi",
-          title: "Incarichi PNRR INDIRE verificati",
-          summary: "Il sottoinsieme INDIRE conserva contratti e compensi verificati in una pagina autonoma.",
-          metric: "88 incarichi",
+          title: "Incarichi PNRR di INDIRE",
+          summary: "Contratti e compensi, uno per uno.",
+          metric: "88",
+          unit: "incarichi",
         },
       ]}
     />

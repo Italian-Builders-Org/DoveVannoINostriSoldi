@@ -74,8 +74,8 @@
   {
     "sourceId": "consulenti",
     "sourceTimestamp": null,
-    "detail": "Snapshot estratto il 2026-10-07 · ultimo anno disponibile 2026, parziale",
-    "recordCount": 100128
+    "detail": "Snapshot estratto il 2026-12-29 · ultimo anno disponibile 2026, parziale",
+    "recordCount": 149897
   },
   {
     "sourceId": "camera",
@@ -91,9 +91,9 @@
   },
   {
     "sourceId": "pcm",
-    "sourceTimestamp": "2025-06-19",
-    "detail": "Rendiconto PCM 2024 · workbook XLSX verificato e 572 righe riconciliate.",
-    "recordCount": 572
+    "sourceTimestamp": "2026-05-20",
+    "detail": "Rendiconti 2014-2025 e previsione 2026-2028: 5612 righe di spesa riconciliate con le entrate.",
+    "recordCount": 5612
   },
   {
     "sourceId": "partecipazioni-pubbliche",
@@ -280,6 +280,12 @@
     "sourceTimestamp": "2026-09-15",
     "detail": "Snapshot ETL attivo · CIG Fondi di Solidarietà 2023-2024 · 628 righe · ore autorizzate, non euro · 77.728 byte.",
     "recordCount": 628
+  },
+  {
+    "sourceId": "rna-aiuti-stato",
+    "sourceTimestamp": "2026-12-19",
+    "detail": "Snapshot aggiornato a mano · aiuti di Stato concessi da 2016-12 al 2026-12-02 · 139 file e 121 mesi, 24.982.178 aiuti · tabelle uguali ai totali nazionali · 622.660 byte.",
+    "recordCount": 24982178
   },
   {
     "sourceId": "aifa-spesa-consumi",

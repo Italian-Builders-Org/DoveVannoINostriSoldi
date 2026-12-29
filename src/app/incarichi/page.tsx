@@ -1,459 +1,161 @@
 import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
-import IntegratedSectionPreview from "@/components/integrated-section-preview";
-import { compactEuro, exactEuro, integer, longDate, percent } from "@/lib/format";
-import { consulentiSnapshot as snapshot } from "@/lib/consulenti-snapshot";
-import styles from "./incarichi.module.css";
+import dossier from "@/components/dossier/dossier.module.css";
+import { euro, importo, numero, pct, uno } from "@/components/dossier/formato";
+import { Fonti, Indice, Sezione } from "@/components/dossier/parti";
+import { BarreCifre, ColonneCifre } from "@/components/grafici-cifre";
+import { longDate } from "@/lib/format";
+import { consulentiRegionaliSnapshot, getConsulentiRegionaliYear } from "@/lib/consulenti-regionali-snapshot";
+import { consulentiSnapshot } from "@/lib/consulenti-snapshot";
+import { getEditorialTopics } from "@/lib/integrated-editorial";
 import { assertIncarichiOverviewScope } from "./overview";
+import { nomeRegione, regioniUnite } from "./territori/regioni";
+import styles from "./incarichi.module.css";
 
 export const metadata = publicPageMetadata({
   path: "/incarichi",
   title: "Incarichi pubblici",
   description:
-    "Quadro nazionale annuale degli incarichi esterni e degli incarichi ai dipendenti pubblici, con fonte e limiti espliciti.",
+    "Quanti incarichi affida la pubblica amministrazione a consulenti esterni e a dipendenti pubblici, quanto risulta pagato e in quali Regioni. Dati annuali dal 2023.",
 });
 
-function euros(paidCents: number): number {
-  return paidCents / 100;
+const data = assertIncarichiOverviewScope(consulentiSnapshot);
+const esterni = data.externalAppointments;
+const dipendenti = data.employeeAppointments;
+const recente = data.latestYear;
+// The strip and the shares use the last closed year: the current one is still filling up.
+const e = esterni.filter((r) => r.year < recente).at(-1)!;
+const d = dipendenti.filter((r) => r.year < recente).at(-1)!;
+const parziale = { e: esterni.at(-1)!, d: dipendenti.at(-1)! };
+
+/** What each list counts, in plain words. */
+const UNITA: Readonly<Record<string, string>> = {
+  "consulenze-legali": "incarichi ad avvocati esterni",
+  pnrr: "incarichi per il PNRR",
+  nominativi: "incarichi con nome e compenso",
+  "personale-organi": "dipendenti pubblici, dove lavorano",
+};
+
+type Riga = Readonly<{ year: number; assignments: number; paidCents: number }>;
+const incarichi = (righe: readonly Riga[]) => righe.map((r) => ({ id: r.year, sotto: String(r.year), valore: r.assignments, cifra: `${Math.round(r.assignments / 1000)}`, parziale: r.year === recente, scelta: r.year === e.year }));
+const pagati = (righe: readonly Riga[]) => righe.map((r) => ({ id: r.year, sotto: String(r.year), valore: r.paidCents, cifra: `${Math.round(r.paidCents / 1e8)}`, parziale: r.year === recente, scelta: r.year === e.year }));
+
+function Serie({ righe, chi }: Readonly<{ righe: readonly Riga[]; chi: string }>) {
+  return (
+    <div className={dossier.due}>
+      <figure><figcaption>Migliaia di incarichi</figcaption><ColonneCifre etichetta={`Incarichi a ${chi}, migliaia`} punti={incarichi(righe)} /></figure>
+      <figure><figcaption>Milioni di euro pagati finora</figcaption><ColonneCifre etichetta={`Pagato per gli incarichi a ${chi}, milioni di euro`} punti={pagati(righe)} /></figure>
+    </div>
+  );
 }
 
-function validShare(part: number, denominator: number): number | null {
-  if (denominator <= 0 || part < 0 || part > denominator) return null;
-  return (part / denominator) * 100;
+function Quote({ titolo, voci }: Readonly<{ titolo: string; voci: readonly (readonly [string, number])[] }>) {
+  const totale = voci.reduce((somma, [, n]) => somma + n, 0);
+  return (
+    <div>
+      <h3 className={styles.titoletto}>{titolo}</h3>
+      <ul className={dossier.barre}>
+        {voci.map(([nome, n]) => <li key={nome}><span>{nome}</span><strong>{pct(n, totale)}</strong><i><b style={{ width: `${(100 * n) / totale}%` }} /></i><small>{numero(n)}</small></li>)}
+      </ul>
+    </div>
+  );
 }
-
-function shareLabel(part: number, denominator: number): string {
-  const share = validShare(part, denominator);
-  return share === null ? "non disponibile" : percent(share);
-}
-
-const scopedSnapshot = assertIncarichiOverviewScope(snapshot);
-const firstYear = scopedSnapshot.externalAppointments[0].year;
-const yearRange = `${firstYear}-${scopedSnapshot.latestYear}`;
-const latestExternal = scopedSnapshot.externalAppointments.at(-1)!;
-const latestEmployee = scopedSnapshot.employeeAppointments.at(-1)!;
-const latestRecipientDenominator =
-  latestExternal.individualRecipients + latestExternal.organizationRecipients;
-const maxAssignments = Math.max(
-  ...scopedSnapshot.externalAppointments.map((item) => item.assignments),
-  ...scopedSnapshot.employeeAppointments.map((item) => item.assignments),
-);
 
 export default function IncarichiPage() {
+  const territori = getConsulentiRegionaliYear(e.year);
+  const regioni = regioniUnite(territori.territories);
   return (
-    <main className={`shell page ${styles.overview}`}>
-      <div className="page-intro">
-        <h1>Incarichi pubblici</h1>
+    <main className={`shell page ${dossier.pagina}`}>
+      <header className="page-intro">
+        <h1>Quanti incarichi affida la pubblica amministrazione</h1>
+        <p>Consulenze e collaborazioni date a persone e società esterne, e incarichi in più dati ai dipendenti pubblici, dal {esterni[0].year} al {recente}.</p>
+      </header>
+      <dl className="stat-strip">
+        <div><dt>A esterni, {e.year}</dt><dd>{numero(e.assignments)}</dd><span className="stat-note">incarichi</span></div>
+        <div><dt>Pagati a esterni</dt><dd>{importo(e.paidCents)}</dd><span className="stat-note">per gli incarichi del {e.year}</span></div>
+        <div><dt>A dipendenti, {d.year}</dt><dd>{numero(d.assignments)}</dd><span className="stat-note">incarichi</span></div>
+        <div><dt>Pagati a dipendenti</dt><dd>{importo(d.paidCents)}</dd><span className="stat-note">per gli incarichi del {d.year}</span></div>
+      </dl>
+      <Indice voci={[["esterni", "Esterni"], ["dipendenti", "Dipendenti"], ["chi", "Chi li riceve"], ["regioni", "Regioni"], ["approfondire", "Nomi e dettagli"], ["metodo", "Fonti"]]} />
+
+      <Sezione id="esterni" titolo="Gli incarichi a persone e società esterne">
         <p>
-          Quadro nazionale annuale degli incarichi comunicati dalle amministrazioni. La serie copre
-          il periodo {yearRange}; gli importi mostrano quanto risulta pagato alla fonte.
+          Nel {e.year} le amministrazioni hanno comunicato {numero(e.assignments)} incarichi a chi non è dipendente pubblico. Ne risultano conclusi {numero(e.completedAssignments)}, il {pct(e.completedAssignments, e.assignments)}.
         </p>
-      </div>
+        <Serie righe={esterni} chi="esterni" />
+        <p className={dossier.nota}>
+          * Il {recente} è parziale: al {longDate(data.source.observedAt)} risultavano {numero(parziale.e.assignments)} incarichi e {importo(parziale.e.paidCents)} pagati. Gli importi seguono l&apos;anno in cui l&apos;incarico è stato dato e possono crescere quando arrivano altri pagamenti.
+        </p>
+        <details className="data-details">
+          <summary>Tutti i numeri sugli esterni</summary>
+          <div className="table-scroll" role="region" aria-label="Incarichi a esterni, anno per anno" tabIndex={0}>
+            <table className="table">
+              <thead><tr><th scope="col">Anno</th><th scope="col" className="num">Incarichi</th><th scope="col" className="num">Conclusi</th><th scope="col" className="num">Pagato finora</th><th scope="col" className="num">Persone</th><th scope="col" className="num">Società e organizzazioni</th></tr></thead>
+              <tbody>{esterni.map((r) => <tr key={r.year}><th scope="row">{r.year}{r.year === recente ? " (parziale)" : ""}</th><td className="num">{numero(r.assignments)}</td><td className="num">{numero(r.completedAssignments)}</td><td className="num">{euro(r.paidCents)}</td><td className="num">{numero(r.individualRecipients)}</td><td className="num">{numero(r.organizationRecipients)}</td></tr>).reverse()}</tbody>
+            </table>
+          </div>
+        </details>
+      </Sezione>
 
-      <div className={styles.scopeBand} role="group" aria-label="Perimetro della vista">
-        <div>
-          <span>Periodo</span>
-          <strong>{yearRange}</strong>
-        </div>
-        <div>
-          <span>Ambito</span>
-          <strong>Italia · aggregato nazionale</strong>
-        </div>
-        <div>
-          <span>Unità monetaria</span>
-          <strong>Quanto risulta pagato · euro</strong>
-        </div>
-        <div>
-          <span>Ultimo dato</span>
-          <strong>{scopedSnapshot.latestYear} · parziale</strong>
-        </div>
-      </div>
-
-      <div className="notice warning-notice">
-        <strong>2026 è un anno parziale</strong>
+      <Sezione id="dipendenti" titolo="Gli incarichi ai dipendenti pubblici">
         <p>
-          I dati recenti possono ancora cambiare. Non usiamo il 2026 come confronto definitivo con
-          gli anni chiusi e non sommiamo le due serie.
+          Sono incarichi svolti oltre al proprio lavoro, per la stessa amministrazione o per altri. Nel {d.year} sono stati {numero(d.assignments)}, {uno(d.assignments / e.assignments)} per ogni incarico a esterni, con {importo(d.paidCents)} pagati finora.
         </p>
-      </div>
-
-      <section className={styles.latestGrid} aria-labelledby="latest-title">
-        <h2 id="latest-title" className={styles.visuallyHidden}>
-          Ultimo anno osservato
-        </h2>
-        <article className="panel">
-          <div className={styles.sectionHead}>
-            <h2 className="panel-title">Incarichi esterni</h2>
-            <span>{latestExternal.year} · parziale</span>
+        <Serie righe={dipendenti} chi="dipendenti" />
+        <p className={dossier.nota}>* Il {recente} è parziale: {numero(parziale.d.assignments)} incarichi e {importo(parziale.d.paidCents)} pagati al {longDate(data.source.observedAt)}.</p>
+        <details className="data-details">
+          <summary>Tutti i numeri sui dipendenti</summary>
+          <div className="table-scroll" role="region" aria-label="Incarichi a dipendenti, anno per anno" tabIndex={0}>
+            <table className="table">
+              <thead><tr><th scope="col">Anno</th><th scope="col" className="num">Incarichi</th><th scope="col" className="num">Conclusi</th><th scope="col" className="num">Pagato finora</th><th scope="col" className="num">A dirigenti</th><th scope="col" className="num">Ad altri dipendenti</th></tr></thead>
+              <tbody>{dipendenti.map((r) => <tr key={r.year}><th scope="row">{r.year}{r.year === recente ? " (parziale)" : ""}</th><td className="num">{numero(r.assignments)}</td><td className="num">{numero(r.completedAssignments)}</td><td className="num">{euro(r.paidCents)}</td><td className="num">{numero(r.managerAssignments)}</td><td className="num">{numero(r.nonManagerAssignments)}</td></tr>).reverse()}</tbody>
+            </table>
           </div>
-          <dl className={styles.metricList}>
-            <div>
-              <dt>Incarichi</dt>
-              <dd>{integer(latestExternal.assignments)}</dd>
-            </div>
-            <div>
-              <dt>Conclusi</dt>
-              <dd>{integer(latestExternal.completedAssignments)}</dd>
-            </div>
-            <div>
-              <dt>Quanto risulta pagato</dt>
-              <dd>
-                <strong>{compactEuro(euros(latestExternal.paidCents))}</strong>
-                <small>{exactEuro(euros(latestExternal.paidCents))}</small>
-              </dd>
-            </div>
-          </dl>
-          <p className={styles.note}>
-            La serie riguarda incarichi affidati a soggetti esterni; non include gli incarichi ai
-            dipendenti.
-          </p>
-        </article>
+        </details>
+      </Sezione>
 
-        <article className="panel">
-          <div className={styles.sectionHead}>
-            <h2 className="panel-title">Incarichi ai dipendenti</h2>
-            <span>{latestEmployee.year} · parziale</span>
-          </div>
-          <dl className={styles.metricList}>
-            <div>
-              <dt>Incarichi</dt>
-              <dd>{integer(latestEmployee.assignments)}</dd>
-            </div>
-            <div>
-              <dt>Conclusi</dt>
-              <dd>{integer(latestEmployee.completedAssignments)}</dd>
-            </div>
-            <div>
-              <dt>Quanto risulta pagato</dt>
-              <dd>
-                <strong>{compactEuro(euros(latestEmployee.paidCents))}</strong>
-                <small>{exactEuro(euros(latestEmployee.paidCents))}</small>
-              </dd>
-            </div>
-          </dl>
-          <p className={styles.note}>
-            La serie riguarda incarichi a personale dipendente e resta distinta dagli incarichi
-            esterni.
-          </p>
-        </article>
-      </section>
-
-      <section className="panel" aria-labelledby="trend-title">
-        <div className={styles.sectionHead}>
-          <h2 id="trend-title" className="panel-title">
-            Trend degli incarichi
-          </h2>
-          <span>scala comune · le serie non si sommano</span>
+      <Sezione id="chi" titolo={`Chi riceve gli incarichi, ${e.year}`}>
+        <div className={dossier.due}>
+          <Quote titolo="Destinatari esterni" voci={[["Persone", e.individualRecipients], ["Società e organizzazioni", e.organizationRecipients]]} />
+          <Quote titolo="Incarichi ai dipendenti" voci={[["Dirigenti", d.managerAssignments], ["Altri dipendenti", d.nonManagerAssignments]]} />
         </div>
-        <figure className={styles.trend}>
-          <figcaption>
-            Barre proporzionali al numero di incarichi più alto tra le due serie nel periodo. I
-            valori numerici restano il riferimento esatto.
-          </figcaption>
-          <div className={styles.trendRows}>
-            {scopedSnapshot.externalAppointments.map((external, index) => {
-              const employee = scopedSnapshot.employeeAppointments[index];
-              const externalWidth = (external.assignments / maxAssignments) * 100;
-              const employeeWidth = (employee.assignments / maxAssignments) * 100;
-              return (
-                <div className={styles.trendYear} key={external.year}>
-                  <strong>{external.year}</strong>
-                  <div className={styles.trendLine}>
-                    <span className={styles.trendLabel}>Esterni</span>
-                    <span className={styles.track} aria-hidden="true">
-                      <i className={styles.externalBar} style={{ width: `${externalWidth}%` }} />
-                    </span>
-                    <span className={styles.trendValue}>{integer(external.assignments)}</span>
-                  </div>
-                  <div className={styles.trendLine}>
-                    <span className={styles.trendLabel}>Dipendenti</span>
-                    <span className={styles.track} aria-hidden="true">
-                      <i className={styles.employeeBar} style={{ width: `${employeeWidth}%` }} />
-                    </span>
-                    <span className={styles.trendValue}>{integer(employee.assignments)}</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </figure>
-        <p className={styles.note}>
-          Il 2026 è evidenziato nel testo come parziale: le barre servono a orientarsi nella serie,
-          non a stabilire una graduatoria o una valutazione.
-        </p>
-      </section>
+        <p className={dossier.nota}>Per gli esterni si contano i destinatari, che possono avere più incarichi. Per i dipendenti si contano gli incarichi.</p>
+      </Sezione>
 
-      <section className={styles.comparisonGrid} aria-labelledby="composition-title">
-        <h2 id="composition-title" className={styles.visuallyHidden}>
-          Composizioni nell&apos;ultimo anno
-        </h2>
-        <section className="panel">
-          <h2 className="panel-title">Destinatari degli incarichi esterni</h2>
-          <p className={styles.noteIntro}>
-            Percentuali calcolate sul denominatore esplicito: destinatari individuali + organizzazioni
-            censite ({integer(latestRecipientDenominator)}).
-          </p>
-          <div className={styles.composition}>
-            <div className={styles.compositionRow}>
-              <div className={styles.compositionLabel}>
-                <span>Individuali</span>
-                <strong>{shareLabel(latestExternal.individualRecipients, latestRecipientDenominator)}</strong>
-              </div>
-              <div className={styles.compositionTrack} aria-hidden="true">
-                <i
-                  className={styles.externalBar}
-                  style={{ width: `${validShare(latestExternal.individualRecipients, latestRecipientDenominator) ?? 0}%` }}
-                />
-              </div>
-              <small>{integer(latestExternal.individualRecipients)} destinatari censiti</small>
-            </div>
-            <div className={styles.compositionRow}>
-              <div className={styles.compositionLabel}>
-                <span>Organizzazioni</span>
-                <strong>{shareLabel(latestExternal.organizationRecipients, latestRecipientDenominator)}</strong>
-              </div>
-              <div className={styles.compositionTrack} aria-hidden="true">
-                <i
-                  className={styles.employeeBar}
-                  style={{ width: `${validShare(latestExternal.organizationRecipients, latestRecipientDenominator) ?? 0}%` }}
-                />
-              </div>
-              <small>{integer(latestExternal.organizationRecipients)} destinatari censiti</small>
-            </div>
-          </div>
-          <p className={styles.note}>
-            Il denominatore usato qui è il numero di destinatari; le due grandezze rispondono a
-            domande diverse.
-          </p>
-        </section>
+      <Sezione id="regioni" titolo={`Dove si paga di più per gli esterni, ${e.year}`}>
+        <p>Importi pagati finora da tutte le amministrazioni pubbliche che la fonte attribuisce a ogni territorio, oltre all&apos;ente Regione.</p>
+        <BarreCifre etichetta={`Pagato per incarichi a esterni per Regione, ${e.year}`} righe={regioni.map((r) => ({ id: r.territoryLabel, nome: nomeRegione(r.territoryLabel), valore: r.paidCents, cifra: importo(r.paidCents).replace(" milioni", " mln"), nota: `${numero(r.assignments)} incarichi` }))} />
+        <p className={dossier.nota}>Gli importi dipendono anche da quanti abitanti e quante amministrazioni ha una Regione.</p>
+        <p><Link href="/incarichi/territori" prefetch={false}>Tutti gli anni, Regione per Regione</Link></p>
+      </Sezione>
 
-        <section className="panel">
-          <h2 className="panel-title">Ruoli negli incarichi ai dipendenti</h2>
-          <p className={styles.noteIntro}>
-            Percentuali calcolate sul denominatore esplicito: totale incarichi ai dipendenti ({integer(
-              latestEmployee.assignments,
-            )}).
-          </p>
-          <div className={styles.composition}>
-            <div className={styles.compositionRow}>
-              <div className={styles.compositionLabel}>
-                <span>Dirigenti</span>
-                <strong>{shareLabel(latestEmployee.managerAssignments, latestEmployee.assignments)}</strong>
-              </div>
-              <div className={styles.compositionTrack} aria-hidden="true">
-                <i
-                  className={styles.externalBar}
-                  style={{ width: `${validShare(latestEmployee.managerAssignments, latestEmployee.assignments) ?? 0}%` }}
-                />
-              </div>
-              <small>{integer(latestEmployee.managerAssignments)} incarichi</small>
-            </div>
-            <div className={styles.compositionRow}>
-              <div className={styles.compositionLabel}>
-                <span>Non dirigenti</span>
-                <strong>{shareLabel(latestEmployee.nonManagerAssignments, latestEmployee.assignments)}</strong>
-              </div>
-              <div className={styles.compositionTrack} aria-hidden="true">
-                <i
-                  className={styles.employeeBar}
-                  style={{ width: `${validShare(latestEmployee.nonManagerAssignments, latestEmployee.assignments) ?? 0}%` }}
-                />
-              </div>
-              <small>{integer(latestEmployee.nonManagerAssignments)} incarichi</small>
-            </div>
-          </div>
-          <p className={styles.note}>
-            Qui il denominatore coincide con gli incarichi della serie: le due categorie riconciliano
-            con il totale.
-          </p>
-        </section>
-      </section>
+      <Sezione id="approfondire" titolo="Nomi, compensi e atti">
+        <p>Per una parte degli enti ci sono anche i singoli incarichi, raccolti dalle pagine di trasparenza. Sono elenchi parziali e non si sommano ai totali di questa pagina.</p>
+        <ul className={styles.schede}>
+          {getEditorialTopics("incarichi").map((t) => (
+            <li key={t.slug}><Link href={`/${t.section}/${t.slug}`} prefetch={false}>{t.title}</Link><strong>{t.primaryMetric}</strong><small>{UNITA[t.slug] ?? t.primaryLabel}</small></li>
+          ))}
+        </ul>
+        <p>Vedi anche <Link href="/incarichi/dettaglio" prefetch={false}>tutti gli elenchi disponibili</Link> e le <Link href="/spese/consulenze" prefetch={false}>consulenze dei ministeri</Link>.</p>
+      </Sezione>
 
-      <section className="panel" aria-labelledby="external-series-title">
-        <div className={styles.sectionHead}>
-          <h2 id="external-series-title" className="panel-title">
-            Serie annuale · incarichi esterni
-          </h2>
-          <span>ammontare erogato comunicato dalla fonte</span>
-        </div>
-        <p className={styles.tableHint}>Scorri la tabella →</p>
-        <div className="table-scroll" role="region" aria-label="Serie annuale degli incarichi esterni" tabIndex={0}>
-          <table className="table">
-            <thead>
-              <tr>
-                <th scope="col">Anno</th>
-                <th scope="col" className="num">Incarichi</th>
-                <th scope="col" className="num">Conclusi</th>
-                <th scope="col" className="num">Quanto risulta pagato</th>
-                <th scope="col" className="num">Individuali</th>
-                <th scope="col" className="num">Organizzazioni</th>
-              </tr>
-            </thead>
-            <tbody>
-              {scopedSnapshot.externalAppointments.map((item) => (
-                <tr key={item.year}>
-                  <th scope="row">
-                    {item.year}
-                    {item.year === scopedSnapshot.latestYear ? <small>parziale</small> : null}
-                  </th>
-                  <td className="num">{integer(item.assignments)}</td>
-                  <td className="num">{integer(item.completedAssignments)}</td>
-                  <td className={`num ${styles.moneyCell}`}>
-                    <strong>{compactEuro(euros(item.paidCents))}</strong>
-                    <small>{exactEuro(euros(item.paidCents))}</small>
-                  </td>
-                  <td className="num">{integer(item.individualRecipients)}</td>
-                  <td className="num">{integer(item.organizationRecipients)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className={styles.note}>
-          L&apos;importo è quanto risulta pagato alla fonte. I destinatari restano una misura a
-          parte rispetto al numero di incarichi.
-        </p>
-      </section>
-
-      <section className="panel" aria-labelledby="employee-series-title">
-        <div className={styles.sectionHead}>
-          <h2 id="employee-series-title" className="panel-title">
-            Serie annuale · incarichi ai dipendenti
-          </h2>
-          <span>conteggi della serie dipendenti</span>
-        </div>
-        <p className={styles.tableHint}>Scorri la tabella →</p>
-        <div className="table-scroll" role="region" aria-label="Serie annuale degli incarichi ai dipendenti" tabIndex={0}>
-          <table className="table">
-            <thead>
-              <tr>
-                <th scope="col">Anno</th>
-                <th scope="col" className="num">Incarichi</th>
-                <th scope="col" className="num">Conclusi</th>
-                <th scope="col" className="num">Quanto risulta pagato</th>
-                <th scope="col" className="num">Dirigenti</th>
-                <th scope="col" className="num">Non dirigenti</th>
-                <th scope="col" className="num">Record PA conferente</th>
-              </tr>
-            </thead>
-            <tbody>
-              {scopedSnapshot.employeeAppointments.map((item) => (
-                <tr key={item.year}>
-                  <th scope="row">
-                    {item.year}
-                    {item.year === scopedSnapshot.latestYear ? <small>parziale</small> : null}
-                  </th>
-                  <td className="num">{integer(item.assignments)}</td>
-                  <td className="num">{integer(item.completedAssignments)}</td>
-                  <td className={`num ${styles.moneyCell}`}>
-                    <strong>{compactEuro(euros(item.paidCents))}</strong>
-                    <small>{exactEuro(euros(item.paidCents))}</small>
-                  </td>
-                  <td className="num">{integer(item.managerAssignments)}</td>
-                  <td className="num">{integer(item.nonManagerAssignments)}</td>
-                  <td className="num">{integer(item.publicAdministrationGrantorRecords)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className={styles.note}>
-          “Record PA conferente” conserva il conteggio della fonte: non equivale al numero di
-          amministrazioni distinte.
-        </p>
-      </section>
-
-      <section className="panel" aria-labelledby="territori-link-title">
-        <h2 id="territori-link-title" className="panel-title">
-          Ripartizione per territorio
-        </h2>
+      <Sezione id="metodo" titolo="Come leggere i numeri">
         <p>
-          Lo stesso perimetro degli incarichi esterni, suddiviso per etichetta geografica delle PA
-          conferenti pubblicata da Consulenti Pubblici.
+          Ogni amministrazione comunica i propri incarichi e risponde di quello che scrive: chi non comunica non compare. “Pagato” è la somma versata alla data in cui i dati sono stati scaricati e può essere diversa dal compenso previsto dal contratto.
         </p>
         <p>
-          <Link className="btn" href="/incarichi/territori">
-            Apri incarichi esterni per territorio
-          </Link>
+          Gli incarichi a esterni e quelli ai dipendenti riguardano gruppi diversi e non vanno sommati. Le spese per consulenze nel bilancio dello Stato seguono altre regole di conteggio.
         </p>
-      </section>
-
-      <IntegratedSectionPreview
-        section="incarichi"
-        title="Apri incarichi, consulenze e persone"
-        description="Il quadro DFP resta aggregato; i nuovi percorsi mostrano consulenze legali, PNRR, nominativi, curriculum, personale e organi nel loro perimetro."
-        hubHref="/incarichi/dettaglio"
-        limit={3}
-      />
-
-      <section className="panel" id="metodo" aria-labelledby="method-title">
-        <h2 id="method-title" className="panel-title">
-          Fonte, metodo e limiti
-        </h2>
-        <dl className={styles.sourceGrid}>
-          <div>
-            <dt>Titolare</dt>
-            <dd>{scopedSnapshot.source.owner}</dd>
-          </div>
-          <div>
-            <dt>Dataset</dt>
-            <dd>{scopedSnapshot.source.dataset}</dd>
-          </div>
-          <div>
-            <dt>Osservato</dt>
-            <dd>{longDate(scopedSnapshot.source.observedAt)}</dd>
-          </div>
-          <div>
-            <dt>Cadenza dichiarata</dt>
-            <dd>{scopedSnapshot.source.declaredCadence}</dd>
-          </div>
-          <div>
-            <dt>Controllo piattaforma</dt>
-            <dd>{scopedSnapshot.source.platformCheckCadence}</dd>
-          </div>
-          <div>
-            <dt>Licenza e riuso</dt>
-            <dd>{scopedSnapshot.source.reuseTerms}</dd>
-          </div>
-        </dl>
-        <div className={styles.methodNotes}>
-          <p>
-            <strong>Che cosa misura “pagato”.</strong> {scopedSnapshot.methodology.amountMeaning}
-          </p>
-          <p>
-            <strong>Copertura.</strong> Aggregato nazionale annuale, senza nomi individuali,
-            curriculum o graduatorie; la serie comprende solo {yearRange} nello snapshot verificato.
-            Questa serie DFP non equivale alle categorie contabili della Ragioneria generale dello
-            Stato.
-          </p>
-          <p>
-            <strong>Responsabilità.</strong> {scopedSnapshot.methodology.responsibilityWarning}
-          </p>
-          <p>
-            <strong>Conteggio PA conferente.</strong>{" "}
-            {scopedSnapshot.methodology.publicAdministrationGrantorMeaning}
-          </p>
-        </div>
-        <div className={styles.actions}>
-          <a className="btn btn-secondary link-external" href={scopedSnapshot.source.landingUrl} target="_blank" rel="noreferrer">
-            Apri il progetto Consulenti Pubblici
-          </a>
-          <a className="btn btn-secondary link-external" href={scopedSnapshot.source.endpoint} target="_blank" rel="noreferrer">
-            Apri l&apos;endpoint ufficiale
-          </a>
-          <a className="btn btn-secondary link-external" href={scopedSnapshot.source.licenseUrl} target="_blank" rel="noreferrer">
-            Note legali e licenza
-          </a>
-        </div>
-        <p className={styles.note}>
-          {scopedSnapshot.methodology.currentYearWarning} Le due serie restano separate perché hanno
-          significati e popolazioni diverse.
-        </p>
-      </section>
-
-      <p className={styles.backLink}>
-        <Link href="/enti">← Torna a enti e società</Link>
-      </p>
+        <Fonti
+          aggiornato={data.source.observedAt}
+          nota={`${data.source.reuseTerms}.`}
+          fonti={[
+            { id: "italia", nome: "Consulenti pubblici, totali nazionali", ente: data.source.owner, url: data.source.landingUrl, periodo: `dal ${esterni[0].year} al ${recente}, parziale` },
+            { id: "regioni", nome: "Consulenti pubblici, dati per Regione", ente: data.source.owner, url: consulentiRegionaliSnapshot.provenance.landingUrl, periodo: String(e.year) },
+            { id: "licenza", nome: "Note legali e licenza", ente: data.source.owner, url: data.source.licenseUrl, periodo: "condizioni di riuso" },
+          ]}
+        />
+      </Sezione>
     </main>
   );
 }

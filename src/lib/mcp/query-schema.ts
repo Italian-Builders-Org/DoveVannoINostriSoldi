@@ -1,6 +1,7 @@
 import * as z from "zod/v4";
 import { ACTIVE_DATASET_IDS } from "@/lib/mcp/catalog";
 
+/** Used by the site's own assistant, which always runs with the current catalog. */
 export const datasetQuerySchema = z.object({
   dataset: z.enum(ACTIVE_DATASET_IDS).describe("Identificativo restituito da list_datasets."),
   year: z.number().int().min(2000).max(2100)
@@ -48,7 +49,7 @@ export const datasetQuerySchema = z.object({
   table: z.string().max(40)
     .describe("Id della tabella pubblicata dal dataset selezionato, per esempio beneficiari_02.")
     .optional(),
-  family: z.string().max(20)
+  family: z.string().max(30)
     .describe("Famiglia di misure del dataset selezionato, oppure codice tipologia familiare (CL_TIPOLOGIA_FAMILIARE2) per istat_poverta_soglia_assoluta.")
     .optional(),
   breakdown: z.string().max(20)
@@ -119,4 +120,14 @@ export const datasetQuerySchema = z.object({
   cursor: z.string().max(512)
     .describe("Cursore opaco restituito dalla pagina precedente, solo per dataset che dichiarano cursor.")
     .optional(),
+}).strict();
+
+/**
+ * What MCP clients see. Claude and ChatGPT keep a copy of this schema: a list of
+ * ids would hide every dataset added after the copy was made. The id is checked
+ * when the query runs, so the schema no longer changes with the data.
+ */
+export const mcpQuerySchema = datasetQuerySchema.extend({
+  dataset: z.string().min(1).max(100)
+    .describe("Identificativo restituito da list_datasets, oppure codice di un gruppo di dati elencato da dati_sito."),
 }).strict();

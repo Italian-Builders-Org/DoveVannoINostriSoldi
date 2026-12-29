@@ -13,16 +13,24 @@ type CorpusQuery = {
 
 const MAX_RESPONSE_BYTES = 750_000;
 
+/** The corpus has no dataset with this code: the caller may look elsewhere. */
+export class CorpusCodeNotFoundError extends Error {}
+
 export async function queryIntegratedMcpDataset(query: CorpusQuery, signal?: AbortSignal): Promise<unknown> {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(query.code)) {
     throw new Error("Identificativo del dataset non valido.");
   }
   if (process.env.VERCEL !== "1") {
-    const { selectIntegratedDataset } = await import("@/lib/integrated-public-view");
-    return selectIntegratedDataset({
-      datasetId: query.code, q: query.query, limit: query.limit,
-      offset: query.offset, cursor: query.cursor, signal,
-    });
+    const { IntegratedDatasetNotFoundError, selectIntegratedDataset } = await import("@/lib/integrated-public-view");
+    try {
+      return await selectIntegratedDataset({
+        datasetId: query.code, q: query.query, limit: query.limit,
+        offset: query.offset, cursor: query.cursor, signal,
+      });
+    } catch (error) {
+      if (error instanceof IntegratedDatasetNotFoundError) throw new CorpusCodeNotFoundError(error.message);
+      throw error;
+    }
   }
 
   // Vercel esclude gli shard da MCP: l'API del corpus resta il confine di integrità.
@@ -53,7 +61,8 @@ export async function queryIntegratedMcpDataset(query: CorpusQuery, signal?: Abo
     const payload: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(body));
     if (!response.ok) {
       const error = z.object({ error: z.string().max(500) }).safeParse(payload);
-      throw new Error(`API del corpus non disponibile (HTTP ${response.status}): ${error.success ? error.data.error : "risposta non valida"}`);
+      const message = `API del corpus non disponibile (HTTP ${response.status}): ${error.success ? error.data.error : "risposta non valida"}`;
+      throw response.status === 404 && error.success ? new CorpusCodeNotFoundError(message) : new Error(message);
     }
     const result = z.object({
       dataset: z.object({ id: z.literal(query.code) }).loose(),

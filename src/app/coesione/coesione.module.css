@@ -45,6 +45,7 @@
   margin: 0;
   color: var(--color-neutral-700);
 }
+.dimensionTables h2 { margin: 24px 0 0; font-size: var(--text-2xl); line-height: 1.25; }
 .dimensionTables { grid-template-columns: minmax(0, 1fr); }
 
 .traceAction {
@@ -66,9 +67,8 @@
   font-size: var(--text-2xs);
 }
 
-/* ── labelled bar rows, shared by statuses and payment shares ───────────── */
+/* ── labelled bar rows of the payment shares ───────────── */
 
-.statusList,
 .shareList {
   margin: 0;
   padding: 0;
@@ -78,35 +78,27 @@
   gap: 10px;
 }
 
-.statusList li,
 .shareList li {
   display: grid;
   align-items: center;
   gap: var(--space-3);
   font-size: var(--text-sm);
 }
-.statusList li {
-  grid-template-columns: minmax(0, 1fr) minmax(120px, 1.2fr) minmax(304px, .9fr);
-}
 .shareList li { grid-template-columns: minmax(0, 1fr) minmax(100px, 1fr) 62px; }
 
-.statusList li > span,
 .shareList li > span { min-width: 0; }
 
-.statusList li > i,
 .shareList li > i {
   display: block;
   height: 10px;
   background: var(--chart-progress-track);
 }
-.statusList li > i > b,
 .shareList li > i > b {
   display: block;
   height: 100%;
-  background: var(--chart-progress);
+  background: var(--chart-data-primary);
 }
 
-.statusList li > b,
 .shareList li > b {
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -147,22 +139,11 @@
 @media (max-width: 900px) {
   .tables { grid-template-columns: minmax(0, 1fr); }
   .tracePanel { grid-template-columns: minmax(0, 1fr); }
-  .statusList li {
-    grid-template-columns: minmax(0, 1fr) minmax(100px, .8fr) minmax(240px, .9fr);
-  }
-  .statusList li > b { white-space: normal; }
 }
 
 @media (max-width: 620px) {
-  .statusList li { grid-template-columns: minmax(0, 1fr) 150px; }
   .shareList li { grid-template-columns: minmax(0, 1fr) 62px; }
-  .statusList li > i,
   .shareList li > i { display: none; }
-  .statusList li > b {
-    grid-column: 1 / -1;
-    white-space: normal;
-    text-align: left;
-  }
 }
 
 @media (max-width: 420px) {

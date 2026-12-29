@@ -1,0 +1,5560 @@
+{
+  "fonte": "MEF, Dipartimento dell'Economia, open data partecipazioni (CC BY 4.0)",
+  "sha256_csv": {
+    "2019": "8ee68b9581a34eebc66e4221a5ef69e931614faeb409288cf60638387ac89e92",
+    "2020": "239206fab432692c703097d40533aaa4a9dd508a45c1592b5d33239cf022ef24",
+    "2021": "aa8ce1a06b9d6f8c359ba12a9621f4b2862814ad73b7f39150b63148250ed06c",
+    "2022": "3b4feeb1dae1ba846d222780d6ecff0036a820fbf9c2ff04c29cc50a7e31bbeb",
+    "2023": "c3c29c9d982879248e5f8dfa49b5cf6b63f6703e8839245ed017afe2dd278d2b"
+  },
+  "riconciliazione_tabella_III_7": {
+    "societa": 2833,
+    "partecipazioni": 26491,
+    "per_esercizi_in_perdita": [
+      1705,
+      513,
+      257,
+      162,
+      106,
+      90
+    ]
+  },
+  "avvertenze": [
+    "I pagamenti degli enti sono un totale unico dichiarato dalle amministrazioni: comprendono anche corrispettivi per servizi e non misurano ripiani o ricapitalizzazioni.",
+    "null indica campo vuoto alla fonte, non zero.",
+    "Gli importi annuali dei pagamenti sono dichiarazioni non corrette: valori anomali vanno verificati sul rendiconto dell'ente."
+  ],
+  "societa": [
+    {
+      "cf": "02508160989",
+      "denominazione": "SOCIETA' DI PROGETTO AUTOSTRADA DIRETTA BRESCIA MILANO S.P.A. IN FORMA ABBREVIATA SOCIETA' DI PROGETTO BREBEMI S.P.A.",
+      "regione": "LOMBARDIA",
+      "ateco": "INGEGNERIA CIVILE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -49133190,
+        "2020": -95758771,
+        "2021": -66078240,
+        "2022": -40013526,
+        "2023": -69368708
+      },
+      "somma_risultati_eur": -320352435,
+      "patrimonio_netto_2023_eur": -152722098,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 2
+      }
+    },
+    {
+      "cf": "09995550960",
+      "denominazione": "IRIDEOS S.P.A.",
+      "regione": "LOMBARDIA",
+      "ateco": "TELECOMUNICAZIONI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -9921400,
+        "2020": -6422513,
+        "2021": -12918944,
+        "2022": -35452085,
+        "2023": -24104925
+      },
+      "somma_risultati_eur": -88819867,
+      "patrimonio_netto_2023_eur": 67695526,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "08555280018",
+      "denominazione": "GRUPPO TORINESE TRASPORTI S.P.A.' SIGLABILE 'GTT S.P.A.",
+      "regione": "PIEMONTE",
+      "ateco": "TRASPORTO TERRESTRE E TRASPORTO MEDIANTE CONDOTTE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -16815787,
+        "2020": -19775697,
+        "2021": -35909402,
+        "2022": -5540116,
+        "2023": 6149089
+      },
+      "somma_risultati_eur": -71891913,
+      "patrimonio_netto_2023_eur": 23964380,
+      "pagamenti_enti_eur": {
+        "2019": 21347498,
+        "2020": 24486692,
+        "2021": 20543813,
+        "2022": 53240667,
+        "2023": 73702843
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "01349420529",
+      "denominazione": "SERVIZI ECOLOGICI INTEGRATI TOSCANA - SOCIETA'  A                RESPONSABILITA' LIMITATA",
+      "regione": "TOSCANA",
+      "ateco": "ATTIVITÀ DI RACCOLTA, TRATTAMENTO E SMALTIMENTO DEI RIFIUTI; RECUPERO DEI MATERIALI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -10683272,
+        "2020": -7947227,
+        "2021": -7974889,
+        "2022": -4985323,
+        "2023": 1374098
+      },
+      "somma_risultati_eur": -30216613,
+      "patrimonio_netto_2023_eur": 46763010,
+      "pagamenti_enti_eur": {
+        "2019": 17851397,
+        "2020": 16595549,
+        "2021": 18144474,
+        "2022": null,
+        "2023": 22619323
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 15,
+        "RAZIONALIZZAZIONE": 2
+      }
+    },
+    {
+      "cf": "08558150150",
+      "denominazione": "AUTOSTRADA PEDEMONTANA LOMBARDA SOCIETA' PER AZIONI",
+      "regione": "LOMBARDIA",
+      "ateco": "MAGAZZINAGGIO E ATTIVITÀ DI SUPPORTO AI TRASPORTI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 3662804,
+        "2020": -4702380,
+        "2021": -1954079,
+        "2022": -5898796,
+        "2023": -11936355
+      },
+      "somma_risultati_eur": -20828806,
+      "patrimonio_netto_2023_eur": 553277001,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "00823190152",
+      "denominazione": "MERCITALIA INTERMODAL S.P.A.",
+      "regione": "LOMBARDIA",
+      "ateco": "MAGAZZINAGGIO E ATTIVITÀ DI SUPPORTO AI TRASPORTI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -2766068,
+        "2020": -2766000,
+        "2021": -3167599,
+        "2022": -4079015,
+        "2023": -8033176
+      },
+      "somma_risultati_eur": -20811858,
+      "patrimonio_netto_2023_eur": 18191586,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "00901100347",
+      "denominazione": "SO.GE.A.P. AEROPORTO DI PARMA SOCIETA' PER LA GESTIONE - S.P.A.",
+      "regione": "EMILIA ROMAGNA",
+      "ateco": "MAGAZZINAGGIO E ATTIVITÀ DI SUPPORTO AI TRASPORTI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -3248872,
+        "2020": -2821226,
+        "2021": -4187317,
+        "2022": -3208212,
+        "2023": -5131425
+      },
+      "somma_risultati_eur": -18597052,
+      "patrimonio_netto_2023_eur": 1390394,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 5,
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "00114590193",
+      "denominazione": "SOCIETA' PER AZIONI AUTOSTRADE CENTRO PADANE",
+      "regione": "LOMBARDIA",
+      "ateco": "MAGAZZINAGGIO E ATTIVITÀ DI SUPPORTO AI TRASPORTI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 8302,
+        "2020": -8180117,
+        "2021": -604801,
+        "2022": -8983996,
+        "2023": -684902
+      },
+      "somma_risultati_eur": -18445514,
+      "patrimonio_netto_2023_eur": 61730027,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 8
+      }
+    },
+    {
+      "cf": "01613650819",
+      "denominazione": "AIRGEST S.P.A.",
+      "regione": "SICILIA",
+      "ateco": "MAGAZZINAGGIO E ATTIVITÀ DI SUPPORTO AI TRASPORTI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -4294788,
+        "2020": -4577336,
+        "2021": -3932746,
+        "2022": -2334331,
+        "2023": 505306
+      },
+      "somma_risultati_eur": -14633895,
+      "patrimonio_netto_2023_eur": 4029150,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1,
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "01328110380",
+      "denominazione": "SOELIA S.P.A.",
+      "regione": "EMILIA ROMAGNA",
+      "ateco": "ALTRE ATTIVITÀ DI SERVIZI PER LA PERSONA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -1007017,
+        "2020": -5444296,
+        "2021": 583145,
+        "2022": -6009929,
+        "2023": -2244579
+      },
+      "somma_risultati_eur": -14122676,
+      "patrimonio_netto_2023_eur": 12000867,
+      "pagamenti_enti_eur": {
+        "2019": 7457835,
+        "2020": 7105412,
+        "2021": 7771343,
+        "2022": 9315784,
+        "2023": 8556033
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "04681091007",
+      "denominazione": "SOGESID S.P.A.",
+      "regione": "LAZIO",
+      "ateco": "RACCOLTA, TRATTAMENTO E FORNITURA DI ACQUA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 12985,
+        "2020": -7731974,
+        "2021": -2268457,
+        "2022": -2175508,
+        "2023": -972128
+      },
+      "somma_risultati_eur": -13135082,
+      "patrimonio_netto_2023_eur": 42602248,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "01449520426",
+      "denominazione": "ASECO S.P.A.",
+      "regione": "PUGLIA",
+      "ateco": "ATTIVITÀ DI RACCOLTA, TRATTAMENTO E SMALTIMENTO DEI RIFIUTI; RECUPERO DEI MATERIALI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -2381685,
+        "2020": -2748762,
+        "2021": -1140734,
+        "2022": -1178459,
+        "2023": -3685615
+      },
+      "somma_risultati_eur": -11135255,
+      "patrimonio_netto_2023_eur": 405054,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 2
+      }
+    },
+    {
+      "cf": "00456650928",
+      "denominazione": "CARBOSULCIS-S.P.A.",
+      "regione": "SARDEGNA",
+      "ateco": "ESTRAZIONE DI CARBONE (ESCLUSA TORBA)",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -1271348,
+        "2020": -1389741,
+        "2021": -2740008,
+        "2022": -1710688,
+        "2023": -2828807
+      },
+      "somma_risultati_eur": -9940592,
+      "patrimonio_netto_2023_eur": 45253587,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "01082070911",
+      "denominazione": "TOSSILO TECNOSERVICE S.P.A.",
+      "regione": "SARDEGNA",
+      "ateco": "ATTIVITÀ DI RACCOLTA, TRATTAMENTO E SMALTIMENTO DEI RIFIUTI; RECUPERO DEI MATERIALI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -893648,
+        "2020": -895343,
+        "2021": -2218743,
+        "2022": -2630727,
+        "2023": -2922340
+      },
+      "somma_risultati_eur": -9560801,
+      "patrimonio_netto_2023_eur": -8404160,
+      "pagamenti_enti_eur": {
+        "2019": 7367,
+        "2020": 0,
+        "2021": 0,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 11,
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "01751030501",
+      "denominazione": "GEOFOR PATRIMONIO S.R.L.",
+      "regione": "TOSCANA",
+      "ateco": "ATTIVITÀ IMMOBILIARI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -7877841,
+        "2020": 174039,
+        "2021": -20281,
+        "2022": -177761,
+        "2023": -124199
+      },
+      "somma_risultati_eur": -8026043,
+      "patrimonio_netto_2023_eur": 5456835,
+      "pagamenti_enti_eur": {
+        "2019": 0,
+        "2020": 322862,
+        "2021": 414070,
+        "2022": null,
+        "2023": 0
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 8,
+        "RAZIONALIZZAZIONE": 13
+      }
+    },
+    {
+      "cf": "00136820875",
+      "denominazione": "ISTITUTO IMMOBILIARE DI CATANIA  S.P.A.",
+      "regione": "SICILIA",
+      "ateco": "COSTRUZIONE DI EDIFICI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -4366060,
+        "2020": -504964,
+        "2021": -588572,
+        "2022": -424402,
+        "2023": -2050786
+      },
+      "somma_risultati_eur": -7934784,
+      "patrimonio_netto_2023_eur": 5754668,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "04516580273",
+      "denominazione": "SMACT SOCIETA' CONSORTILE PER AZIONI",
+      "regione": "VENETO",
+      "ateco": "PRODUZIONE DI SOFTWARE, CONSULENZA INFORMATICA E ATTIVITÀ CONNESSE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -196971,
+        "2020": -1305790,
+        "2021": -2236741,
+        "2022": -4172428,
+        "2023": 23873
+      },
+      "somma_risultati_eur": -7888057,
+      "patrimonio_netto_2023_eur": 4283948,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1,
+        "MANTENIMENTO": 9
+      }
+    },
+    {
+      "cf": "03599070400",
+      "denominazione": "RIMINI CONGRESSI S.R.L.",
+      "regione": "EMILIA ROMAGNA",
+      "ateco": "ATTIVITÀ IMMOBILIARI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 361083,
+        "2020": -2427124,
+        "2021": -1639812,
+        "2022": -1666840,
+        "2023": -2341691
+      },
+      "somma_risultati_eur": -7714384,
+      "patrimonio_netto_2023_eur": 120418834,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 3
+      }
+    },
+    {
+      "cf": "03809980265",
+      "denominazione": "OSPEDALE RIABILITATIVO DI ALTA SPECIALIZZAZIONE S.P.A.",
+      "regione": "VENETO",
+      "ateco": "ASSISTENZA SANITARIA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 143201,
+        "2020": -4479561,
+        "2021": -1230574,
+        "2022": -295583,
+        "2023": -1540918
+      },
+      "somma_risultati_eur": -7403435,
+      "patrimonio_netto_2023_eur": 5900654,
+      "pagamenti_enti_eur": {
+        "2019": 25571279,
+        "2020": 25111499,
+        "2021": 23325798,
+        "2022": 23430876,
+        "2023": 27190996
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 2
+      }
+    },
+    {
+      "cf": "02758950923",
+      "denominazione": "JANNA S.C. A R.L.",
+      "regione": "SARDEGNA",
+      "ateco": "FABBRICAZIONE DI COMPUTER E PRODOTTI DI ELETTRONICA E OTTICA; APPARECCHI ELETTROMEDICALI, APPARECCHI DI MISURAZIONE E DI OROLOGI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -1187151,
+        "2020": -926702,
+        "2021": -1598356,
+        "2022": -1184692,
+        "2023": -1845097
+      },
+      "somma_risultati_eur": -6741998,
+      "patrimonio_netto_2023_eur": 6807298,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "00372790378",
+      "denominazione": "INTERPORTO BOLOGNA S.P.A.",
+      "regione": "EMILIA ROMAGNA",
+      "ateco": "MAGAZZINAGGIO E ATTIVITÀ DI SUPPORTO AI TRASPORTI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -1348770,
+        "2020": -29261,
+        "2021": 42318,
+        "2022": -2793570,
+        "2023": -2284159
+      },
+      "somma_risultati_eur": -6413442,
+      "patrimonio_netto_2023_eur": 26997586,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1,
+        "MANTENIMENTO": 2
+      }
+    },
+    {
+      "cf": "00083520668",
+      "denominazione": "GRAN SASSO ACQUA S.P.A.",
+      "regione": "ABRUZZO",
+      "ateco": "RACCOLTA, TRATTAMENTO E FORNITURA DI ACQUA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -275829,
+        "2020": -1297528,
+        "2021": -3893277,
+        "2022": -1049168,
+        "2023": 317361
+      },
+      "somma_risultati_eur": -6198441,
+      "patrimonio_netto_2023_eur": 78453799,
+      "pagamenti_enti_eur": {
+        "2019": 19168,
+        "2020": 16512,
+        "2021": 605456,
+        "2022": 662145,
+        "2023": 595321
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 30,
+        "RAZIONALIZZAZIONE": 3
+      }
+    },
+    {
+      "cf": "00210940045",
+      "denominazione": "SOCIETA' DI GESTIONE AEROPORTO DI CUNEO - LEVALDIGI S.P.A.",
+      "regione": "PIEMONTE",
+      "ateco": "MAGAZZINAGGIO E ATTIVITÀ DI SUPPORTO AI TRASPORTI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -818544,
+        "2020": -1447005,
+        "2021": -1409396,
+        "2022": -1329981,
+        "2023": -995814
+      },
+      "somma_risultati_eur": -6000740,
+      "patrimonio_netto_2023_eur": 70574,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1,
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "00351420278",
+      "denominazione": "LA IMMOBILIARE VENEZIANA - SOCIETA' A RESPONSABILITA' LIMITATA   IN LIQUIDAZIONE",
+      "regione": "VENETO",
+      "ateco": "ATTIVITÀ IMMOBILIARI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 46795,
+        "2020": -127514,
+        "2021": -1065004,
+        "2022": -723131,
+        "2023": -3899156
+      },
+      "somma_risultati_eur": -5768010,
+      "patrimonio_netto_2023_eur": 8921172,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "92007760660",
+      "denominazione": "COGESA S.P.A.",
+      "regione": "ABRUZZO",
+      "ateco": "ATTIVITÀ DI RACCOLTA, TRATTAMENTO E SMALTIMENTO DEI RIFIUTI; RECUPERO DEI MATERIALI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -1428414,
+        "2020": -1096903,
+        "2021": 30109,
+        "2022": -1865548,
+        "2023": -1388875
+      },
+      "somma_risultati_eur": -5749631,
+      "patrimonio_netto_2023_eur": -2806173,
+      "pagamenti_enti_eur": {
+        "2019": 4926253,
+        "2020": 5598184,
+        "2021": 2578632,
+        "2022": 3707951,
+        "2023": 8860113
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 56,
+        "RAZIONALIZZAZIONE": 7
+      }
+    },
+    {
+      "cf": "02666500406",
+      "denominazione": "RIMINITERME S.P.A.",
+      "regione": "EMILIA ROMAGNA",
+      "ateco": "ALTRE ATTIVITÀ DI SERVIZI PER LA PERSONA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -115908,
+        "2020": -4742676,
+        "2021": -424232,
+        "2022": -299964,
+        "2023": 63322
+      },
+      "somma_risultati_eur": -5519458,
+      "patrimonio_netto_2023_eur": 2705934,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "02459720427",
+      "denominazione": "EN ERGON SOCIETA' A RESPONSABILITA' LIMITATA",
+      "regione": "MARCHE",
+      "ateco": "LAVORI DI COSTRUZIONE SPECIALIZZATI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -246205,
+        "2020": -298533,
+        "2021": -173397,
+        "2022": -1272797,
+        "2023": -2227152
+      },
+      "somma_risultati_eur": -4218084,
+      "patrimonio_netto_2023_eur": 3593991,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 2,
+        "MANTENIMENTO": 4
+      }
+    },
+    {
+      "cf": "00234110211",
+      "denominazione": "FUNIVIE GHIACCIAI VAL SENALES S.P.A. % SCHNALSTALER GLETSCHERBAHNEN A.G.",
+      "regione": "TRENTINO ALTO ADIGE",
+      "ateco": "TRASPORTO TERRESTRE E TRASPORTO MEDIANTE CONDOTTE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -505981,
+        "2020": -1336826,
+        "2021": 449496,
+        "2022": -586302,
+        "2023": -2236708
+      },
+      "somma_risultati_eur": -4216321,
+      "patrimonio_netto_2023_eur": 6886967,
+      "pagamenti_enti_eur": {
+        "2019": 5002,
+        "2020": 5002,
+        "2021": 5002,
+        "2022": 2562,
+        "2023": 2562
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 2
+      }
+    },
+    {
+      "cf": "06399770962",
+      "denominazione": "NEWRONIKA S.P.A.",
+      "regione": "LOMBARDIA",
+      "ateco": "FABBRICAZIONE DI COMPUTER E PRODOTTI DI ELETTRONICA E OTTICA; APPARECCHI ELETTROMEDICALI, APPARECCHI DI MISURAZIONE E DI OROLOGI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -264815,
+        "2020": -577187,
+        "2021": -902605,
+        "2022": -1056572,
+        "2023": -1372052
+      },
+      "somma_risultati_eur": -4173231,
+      "patrimonio_netto_2023_eur": 15114317,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 2
+      }
+    },
+    {
+      "cf": "14202471000",
+      "denominazione": "COSAPORTO SOCIETA' BENEFIT A RESPONSABILITA' LIMITATA",
+      "regione": "LAZIO",
+      "ateco": "ATTIVITÀ DEI SERVIZI D'INFORMAZIONE E ALTRI SERVIZI INFORMATICI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -297836,
+        "2020": -352306,
+        "2021": -652758,
+        "2022": -1079549,
+        "2023": -1565924
+      },
+      "somma_risultati_eur": -3948373,
+      "patrimonio_netto_2023_eur": 2744478,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "03600670404",
+      "denominazione": "RIMINITERME SVILUPPO S.R.L.",
+      "regione": "EMILIA ROMAGNA",
+      "ateco": "COSTRUZIONE DI EDIFICI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -110444,
+        "2020": -3440270,
+        "2021": -60764,
+        "2022": -38238,
+        "2023": -42361
+      },
+      "somma_risultati_eur": -3692077,
+      "patrimonio_netto_2023_eur": 13647,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "01570810497",
+      "denominazione": "C.RO.M. SERVIZI S.R.L.       IN FORMA ABBREVIATA C.RO.M. S.R.L.",
+      "regione": "TOSCANA",
+      "ateco": "COMMERCIO AL DETTAGLIO (ESCLUSO QUELLO DI AUTOVEICOLI E DI MOTOCICLI)",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -471846,
+        "2020": -388467,
+        "2021": -212274,
+        "2022": -2271652,
+        "2023": -120307
+      },
+      "somma_risultati_eur": -3464546,
+      "patrimonio_netto_2023_eur": 1253576,
+      "pagamenti_enti_eur": {
+        "2019": 0,
+        "2020": 0,
+        "2021": 0,
+        "2022": 0,
+        "2023": 324584
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 2,
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "01098200494",
+      "denominazione": "R.E.A. ROSIGNANO ENERGIA AMBIENTE S.P.A.",
+      "regione": "TOSCANA",
+      "ateco": "ATTIVITÀ DI RACCOLTA, TRATTAMENTO E SMALTIMENTO DEI RIFIUTI; RECUPERO DEI MATERIALI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 341345,
+        "2020": -196924,
+        "2021": -1347656,
+        "2022": -135692,
+        "2023": -1977400
+      },
+      "somma_risultati_eur": -3316327,
+      "patrimonio_netto_2023_eur": 4038399,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": 12230,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 33,
+        "RAZIONALIZZAZIONE": 12
+      }
+    },
+    {
+      "cf": "09969560011",
+      "denominazione": "SVILUPPO INVESTIMENTI TERRITORIO S.R.L.",
+      "regione": "PIEMONTE",
+      "ateco": "COSTRUZIONE DI EDIFICI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 82404,
+        "2020": -1327652,
+        "2021": -1378960,
+        "2022": -661481,
+        "2023": -17021
+      },
+      "somma_risultati_eur": -3302710,
+      "patrimonio_netto_2023_eur": 1547091,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "03436480127",
+      "denominazione": "AGESP ATTIVITA' STRUMENTALI S.R.L.",
+      "regione": "LOMBARDIA",
+      "ateco": "ATTIVITÀ IMMOBILIARI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 14645,
+        "2020": -1265329,
+        "2021": -1023282,
+        "2022": -569535,
+        "2023": -288366
+      },
+      "somma_risultati_eur": -3131867,
+      "patrimonio_netto_2023_eur": 361639,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "00124390402",
+      "denominazione": "TERME DI CASTROCARO SPA",
+      "regione": "EMILIA ROMAGNA",
+      "ateco": "ALTRE ATTIVITÀ DI SERVIZI PER LA PERSONA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -837052,
+        "2020": -945246,
+        "2021": 1050547,
+        "2022": -1250932,
+        "2023": -1144701
+      },
+      "somma_risultati_eur": -3127384,
+      "patrimonio_netto_2023_eur": 34217105,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 3
+      }
+    },
+    {
+      "cf": "10773061006",
+      "denominazione": "EUR TEL - SOCIETA' A RESPONSABILITA' LIMITATA IN LIQUIDAZIONE",
+      "regione": "LAZIO",
+      "ateco": "TELECOMUNICAZIONI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -381148,
+        "2020": -546079,
+        "2021": -623969,
+        "2022": -968754,
+        "2023": -424621
+      },
+      "somma_risultati_eur": -2944571,
+      "patrimonio_netto_2023_eur": -1023829,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "02797611205",
+      "denominazione": "MOLINELLA FUTURA S.R.L., IN LIQUIDAZIONE",
+      "regione": "EMILIA ROMAGNA",
+      "ateco": "COSTRUZIONE DI EDIFICI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 1574,
+        "2020": -142553,
+        "2021": -904871,
+        "2022": -999216,
+        "2023": -824001
+      },
+      "somma_risultati_eur": -2869067,
+      "patrimonio_netto_2023_eur": 166748,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "03687610042",
+      "denominazione": "TELENERGIA S.R.L.",
+      "regione": "PIEMONTE",
+      "ateco": "FORNITURA DI ENERGIA ELETTRICA, GAS, VAPORE E ARIA CONDIZIONATA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -160253,
+        "2020": -334268,
+        "2021": 75486,
+        "2022": -285431,
+        "2023": -1955029
+      },
+      "somma_risultati_eur": -2659495,
+      "patrimonio_netto_2023_eur": 968197,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": 0,
+        "2021": 0,
+        "2022": null,
+        "2023": 0
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 35
+      }
+    },
+    {
+      "cf": "14097131008",
+      "denominazione": "ELAISIAN SOCIETA' A RESPONSABILITA' LIMITATA",
+      "regione": "LAZIO",
+      "ateco": "PRODUZIONE DI SOFTWARE, CONSULENZA INFORMATICA E ATTIVITÀ CONNESSE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -280473,
+        "2020": -314040,
+        "2021": -486999,
+        "2022": -923361,
+        "2023": -429410
+      },
+      "somma_risultati_eur": -2434283,
+      "patrimonio_netto_2023_eur": -72415,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "00116220567",
+      "denominazione": "SOCIETA' COOPERATIVA FRA ASSEGNATARI DI 'FOCE DEL FIORA",
+      "regione": "LAZIO",
+      "ateco": "COMMERCIO ALL'INGROSSO (ESCLUSO QUELLO DI AUTOVEICOLI E DI MOTOCICLI)",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -48371,
+        "2020": -1171128,
+        "2021": -378721,
+        "2022": -462010,
+        "2023": -214225
+      },
+      "somma_risultati_eur": -2274455,
+      "patrimonio_netto_2023_eur": -1255995,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "02329240135",
+      "denominazione": "SERUSO S.P.A.",
+      "regione": "LOMBARDIA",
+      "ateco": "ATTIVITÀ DI RACCOLTA, TRATTAMENTO E SMALTIMENTO DEI RIFIUTI; RECUPERO DEI MATERIALI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -328672,
+        "2020": -592308,
+        "2021": -1235643,
+        "2022": -683026,
+        "2023": 583043
+      },
+      "somma_risultati_eur": -2256606,
+      "patrimonio_netto_2023_eur": 4627395,
+      "pagamenti_enti_eur": {
+        "2019": 0,
+        "2020": 0,
+        "2021": 0,
+        "2022": 0,
+        "2023": 0
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 132
+      }
+    },
+    {
+      "cf": "06452010728",
+      "denominazione": "SOCIETA' IDROELETTRICA MERIDIONALE S.P.A.",
+      "regione": "TRENTINO ALTO ADIGE",
+      "ateco": "FORNITURA DI ENERGIA ELETTRICA, GAS, VAPORE E ARIA CONDIZIONATA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -239917,
+        "2020": -195270,
+        "2021": -293361,
+        "2022": -1472300,
+        "2023": -8400
+      },
+      "somma_risultati_eur": -2209248,
+      "patrimonio_netto_2023_eur": 306948,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "02465930721",
+      "denominazione": "MERCATO AGRICOLO - ALIMENTARE - BARI -  SOCIETA '  CONSORTILE A  RESPONSABILITA'  LIMITATA   IN SIGLA  'M.A.A.B. S.C.R.L.",
+      "regione": "PUGLIA",
+      "ateco": "ATTIVITÀ DI SUPPORTO PER LE FUNZIONI D'UFFICIO E ALTRI SERVIZI DI SUPPORTO ALLE IMPRESE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -562883,
+        "2020": -410246,
+        "2021": -439907,
+        "2022": -450891,
+        "2023": -344517
+      },
+      "somma_risultati_eur": -2208444,
+      "patrimonio_netto_2023_eur": 29689289,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 2
+      }
+    },
+    {
+      "cf": "03507930794",
+      "denominazione": "SACAL GROUND HANDLING SOCIETA' PER AZIONI",
+      "regione": "CALABRIA",
+      "ateco": "MAGAZZINAGGIO E ATTIVITÀ DI SUPPORTO AI TRASPORTI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -536789,
+        "2020": -1134906,
+        "2021": -462017,
+        "2022": 25981,
+        "2023": -57360
+      },
+      "somma_risultati_eur": -2165091,
+      "patrimonio_netto_2023_eur": 819835,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 2
+      }
+    },
+    {
+      "cf": "00395680218",
+      "denominazione": "FUNIVIA PFELDERS S.R.L. % BERGBAHNEN PFELDERS G.M.B.H.",
+      "regione": "TRENTINO ALTO ADIGE",
+      "ateco": "TRASPORTO TERRESTRE E TRASPORTO MEDIANTE CONDOTTE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -557894,
+        "2020": -180403,
+        "2021": -594057,
+        "2022": -45867,
+        "2023": -700503
+      },
+      "somma_risultati_eur": -2078724,
+      "patrimonio_netto_2023_eur": 1132743,
+      "pagamenti_enti_eur": {
+        "2019": 158699,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "01350170385",
+      "denominazione": "FERRARA FIERE CONGRESSI S.R.L. - IN LIQUIDAZIONE",
+      "regione": "EMILIA ROMAGNA",
+      "ateco": "ATTIVITÀ DI SUPPORTO PER LE FUNZIONI D'UFFICIO E ALTRI SERVIZI DI SUPPORTO ALLE IMPRESE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -590889,
+        "2020": -835116,
+        "2021": 56331,
+        "2022": -213035,
+        "2023": -237331
+      },
+      "somma_risultati_eur": -1820040,
+      "patrimonio_netto_2023_eur": -759799,
+      "pagamenti_enti_eur": {
+        "2019": 8500,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "00658210489",
+      "denominazione": "AZIENDA AGRICOLA DI MONTEPALDI - S.R.L.",
+      "regione": "TOSCANA",
+      "ateco": "COLTIVAZIONI AGRICOLE E PRODUZIONE DI PRODOTTI ANIMALI, CACCIA E SERVIZI CONNESSI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -260885,
+        "2020": -337731,
+        "2021": -124955,
+        "2022": -700707,
+        "2023": -347824
+      },
+      "somma_risultati_eur": -1772102,
+      "patrimonio_netto_2023_eur": 3274538,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "04177050277",
+      "denominazione": "APVS S.R.L.",
+      "regione": "VENETO",
+      "ateco": "ATTIVITÀ DI SERVIZI FINANZIARI (ESCLUSE LE ASSICURAZIONI E I FONDI PENSIONE)",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 2251530,
+        "2020": -3557545,
+        "2021": -84467,
+        "2022": -82057,
+        "2023": -67278
+      },
+      "somma_risultati_eur": -1539817,
+      "patrimonio_netto_2023_eur": 25878746,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1,
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "02619030352",
+      "denominazione": "B.I. ENERGIA S.R.L.",
+      "regione": "EMILIA ROMAGNA",
+      "ateco": "FORNITURA DI ENERGIA ELETTRICA, GAS, VAPORE E ARIA CONDIZIONATA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -338788,
+        "2020": -414527,
+        "2021": -80919,
+        "2022": -541149,
+        "2023": -144564
+      },
+      "somma_risultati_eur": -1519947,
+      "patrimonio_netto_2023_eur": 215373,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "00210240255",
+      "denominazione": "IMPIANTI SCOTER S.R.L.",
+      "regione": "VENETO",
+      "ateco": "TRASPORTO TERRESTRE E TRASPORTO MEDIANTE CONDOTTE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -704214,
+        "2020": 36016,
+        "2021": -377837,
+        "2022": -373097,
+        "2023": -100350
+      },
+      "somma_risultati_eur": -1519482,
+      "patrimonio_netto_2023_eur": 28759,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "00993500164",
+      "denominazione": "SOCIETA' IMPIANTI DI RISALITA POLZONE ALBANI (S.I.R.P.A.) S.R.L.",
+      "regione": "LOMBARDIA",
+      "ateco": "TRASPORTO TERRESTRE E TRASPORTO MEDIANTE CONDOTTE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -282543,
+        "2020": -537893,
+        "2021": 27246,
+        "2022": -643935,
+        "2023": -67186
+      },
+      "somma_risultati_eur": -1504311,
+      "patrimonio_netto_2023_eur": 210486,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "00077120145",
+      "denominazione": "S.C.I. - S. CATERINA IMPIANTI - S.P.A.",
+      "regione": "LOMBARDIA",
+      "ateco": "TRASPORTO TERRESTRE E TRASPORTO MEDIANTE CONDOTTE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -283050,
+        "2020": -243480,
+        "2021": -295961,
+        "2022": -475028,
+        "2023": -200095
+      },
+      "somma_risultati_eur": -1497614,
+      "patrimonio_netto_2023_eur": 4467398,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 2
+      }
+    },
+    {
+      "cf": "00832150940",
+      "denominazione": "VELLO S.P.A",
+      "regione": "MOLISE",
+      "ateco": "ALLOGGIO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -283816,
+        "2020": -198112,
+        "2021": -232006,
+        "2022": -316071,
+        "2023": -457038
+      },
+      "somma_risultati_eur": -1487043,
+      "patrimonio_netto_2023_eur": 4142860,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "02115110062",
+      "denominazione": "RIVALTA TERMINAL EUROPA S.P.A.",
+      "regione": "PIEMONTE",
+      "ateco": "MAGAZZINAGGIO E ATTIVITÀ DI SUPPORTO AI TRASPORTI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -252929,
+        "2020": -440198,
+        "2021": -295413,
+        "2022": 544867,
+        "2023": -1018397
+      },
+      "somma_risultati_eur": -1462070,
+      "patrimonio_netto_2023_eur": 10360371,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "02368940223",
+      "denominazione": "IS CLEAN AIR SOCIETA' A RESPONSABILITA' LIMITATA SOCIETA' BENEFIT",
+      "regione": "LAZIO",
+      "ateco": "FABBRICAZIONE DI MACCHINARI ED APPARECCHIATURE NCA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 13214,
+        "2020": -215481,
+        "2021": -224068,
+        "2022": -218758,
+        "2023": -809441
+      },
+      "somma_risultati_eur": -1454534,
+      "patrimonio_netto_2023_eur": 1071160,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "01426200190",
+      "denominazione": "STRADIVARIA S.P.A.",
+      "regione": "LOMBARDIA",
+      "ateco": "MAGAZZINAGGIO E ATTIVITÀ DI SUPPORTO AI TRASPORTI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -145666,
+        "2020": -217346,
+        "2021": -266808,
+        "2022": -442906,
+        "2023": -371033
+      },
+      "somma_risultati_eur": -1443759,
+      "patrimonio_netto_2023_eur": 15219355,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 2
+      }
+    },
+    {
+      "cf": "01388690487",
+      "denominazione": "A.E.R. - AMBIENTE ENERGIA RISORSE SPA",
+      "regione": "TOSCANA",
+      "ateco": "ATTIVITÀ DI RACCOLTA, TRATTAMENTO E SMALTIMENTO DEI RIFIUTI; RECUPERO DEI MATERIALI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 658996,
+        "2020": -123647,
+        "2021": -442712,
+        "2022": -936043,
+        "2023": -591399
+      },
+      "somma_risultati_eur": -1434805,
+      "patrimonio_netto_2023_eur": 3869808,
+      "pagamenti_enti_eur": {
+        "2019": 1804988,
+        "2020": 5627404,
+        "2021": 4507927,
+        "2022": 5159415,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 9,
+        "RAZIONALIZZAZIONE": 15
+      }
+    },
+    {
+      "cf": "11750711001",
+      "denominazione": "CRYOLAB S.R.L.",
+      "regione": "LAZIO",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -535344,
+        "2020": -370166,
+        "2021": -223273,
+        "2022": -332271,
+        "2023": 28511
+      },
+      "somma_risultati_eur": -1432543,
+      "patrimonio_netto_2023_eur": -323523,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": 2340,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "00252640545",
+      "denominazione": "CONSORZIO ACQUEDOTTI PERUGIA S.R.L. IN SIGLA CONAP S.R.L.",
+      "regione": "UMBRIA",
+      "ateco": "RACCOLTA, TRATTAMENTO E FORNITURA DI ACQUA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -471776,
+        "2020": -346846,
+        "2021": -210436,
+        "2022": -190308,
+        "2023": -155139
+      },
+      "somma_risultati_eur": -1374505,
+      "patrimonio_netto_2023_eur": 14163142,
+      "pagamenti_enti_eur": {
+        "2019": 0,
+        "2020": null,
+        "2021": null,
+        "2022": 0,
+        "2023": 0
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 18,
+        "RAZIONALIZZAZIONE": 5
+      }
+    },
+    {
+      "cf": "01426070585",
+      "denominazione": "TERME DI SANTA CESAREA *SPA",
+      "regione": "PUGLIA",
+      "ateco": "ALTRE ATTIVITÀ DI SERVIZI PER LA PERSONA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -538113,
+        "2020": 7974,
+        "2021": -317833,
+        "2022": -392397,
+        "2023": -107898
+      },
+      "somma_risultati_eur": -1348267,
+      "patrimonio_netto_2023_eur": 10362517,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 2,
+        "RAZIONALIZZAZIONE": 4
+      }
+    },
+    {
+      "cf": "14820511005",
+      "denominazione": "CELLEX SOCIETA' A RESPONSABILITA' LIMITATA",
+      "regione": "LAZIO",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 5926,
+        "2020": -32535,
+        "2021": -424270,
+        "2022": -494185,
+        "2023": -361741
+      },
+      "somma_risultati_eur": -1306805,
+      "patrimonio_netto_2023_eur": 2280735,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "01221300435",
+      "denominazione": "SARNANO TERZO MILLENNIO S.R.L.",
+      "regione": "MARCHE",
+      "ateco": "ALTRE ATTIVITÀ DI SERVIZI PER LA PERSONA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -87936,
+        "2020": -264950,
+        "2021": 1996,
+        "2022": -547874,
+        "2023": -386229
+      },
+      "somma_risultati_eur": -1284993,
+      "patrimonio_netto_2023_eur": 955802,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "02371820792",
+      "denominazione": "CATANZARO SERVIZI S.P.A.",
+      "regione": "CALABRIA",
+      "ateco": "ATTIVITÀ DI SERVIZI PER EDIFICI E PAESAGGIO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -539267,
+        "2020": -4820,
+        "2021": 4271,
+        "2022": -327382,
+        "2023": -351586
+      },
+      "somma_risultati_eur": -1218784,
+      "patrimonio_netto_2023_eur": 224808,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": 6231267630,
+        "2023": null
+      },
+      "pagamenti_anomali": {
+        "2022": "Catanzaro Servizi: 6,23 miliardi in un solo anno, nessun importo negli altri quattro"
+      },
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "03314980271",
+      "denominazione": "POLITECNICO CALZATURIERO - SOCIETA' CONSORTILE PER AZIONI",
+      "regione": "VENETO",
+      "ateco": "ISTRUZIONE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -590703,
+        "2020": -446125,
+        "2021": -104233,
+        "2022": -22118,
+        "2023": 37737
+      },
+      "somma_risultati_eur": -1125442,
+      "patrimonio_netto_2023_eur": 2221347,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "02269360208",
+      "denominazione": "UNITEA S.R.L.",
+      "regione": "LOMBARDIA",
+      "ateco": "FORNITURA DI ENERGIA ELETTRICA, GAS, VAPORE E ARIA CONDIZIONATA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -181156,
+        "2020": -773009,
+        "2021": 382073,
+        "2022": -72231,
+        "2023": -422943
+      },
+      "somma_risultati_eur": -1067266,
+      "patrimonio_netto_2023_eur": 1835923,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1,
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "03958290821",
+      "denominazione": "PARCO SCIENTIFICO E TECNOLOGICO DELLA SICILIA - SOCIETA'                        CONSORTILE PER AZIONI - P.S.T.- SICILIA - S.C.P.A.",
+      "regione": "SICILIA",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -352785,
+        "2020": -361510,
+        "2021": -136139,
+        "2022": -207257,
+        "2023": 5581
+      },
+      "somma_risultati_eur": -1052110,
+      "patrimonio_netto_2023_eur": 2038980,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "01607380670",
+      "denominazione": "GIULIANOVA PATRIMONIO SRL",
+      "regione": "ABRUZZO",
+      "ateco": "ATTIVITÀ IMMOBILIARI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -367876,
+        "2020": -322593,
+        "2021": -104776,
+        "2022": -99686,
+        "2023": -102086
+      },
+      "somma_risultati_eur": -997017,
+      "patrimonio_netto_2023_eur": 8569627,
+      "pagamenti_enti_eur": {
+        "2019": 1093598,
+        "2020": 1411542,
+        "2021": 959606,
+        "2022": 734938,
+        "2023": 1019596
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "03422570758",
+      "denominazione": "PORTO DI SAN FOCA S.P.A.",
+      "regione": "PUGLIA",
+      "ateco": "MAGAZZINAGGIO E ATTIVITÀ DI SUPPORTO AI TRASPORTI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -22064,
+        "2020": -562081,
+        "2021": -147242,
+        "2022": -131286,
+        "2023": -20526
+      },
+      "somma_risultati_eur": -883199,
+      "patrimonio_netto_2023_eur": 3592618,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "11679250156",
+      "denominazione": "SOCIETA' PAULLESE MULTISERVIZI SOCIETA' A RESPONSABILITA' LIMITATA IN SIGLA 'S.P.M. S.R.L.",
+      "regione": "LOMBARDIA",
+      "ateco": "ATTIVITÀ SPORTIVE, DI INTRATTENIMENTO E DI DIVERTIMENTO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 7311,
+        "2020": -191162,
+        "2021": -133105,
+        "2022": -134211,
+        "2023": -356773
+      },
+      "somma_risultati_eur": -807940,
+      "patrimonio_netto_2023_eur": 2786323,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "01220290397",
+      "denominazione": "TE.AM - SOCIETA' TERRITORIO AMBIENTE S.R.L. O IN FORMA ABBREVIATA'TE.AM SRL', 'TEAM SRL",
+      "regione": "EMILIA ROMAGNA",
+      "ateco": "ATTIVITÀ DI RISANAMENTO E ALTRI SERVIZI DI GESTIONE DEI RIFIUTI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -230463,
+        "2020": -233799,
+        "2021": -302117,
+        "2022": -349785,
+        "2023": 321440
+      },
+      "somma_risultati_eur": -794724,
+      "patrimonio_netto_2023_eur": 84877015,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 10
+      }
+    },
+    {
+      "cf": "01611650621",
+      "denominazione": "BIOMASSAPP SOCIETA' A RESPONSABILITA' LIMITATA IN LIQUIDAZIONE",
+      "regione": "CAMPANIA",
+      "ateco": "COMMERCIO AL DETTAGLIO (ESCLUSO QUELLO DI AUTOVEICOLI E DI MOTOCICLI)",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -39128,
+        "2020": -159639,
+        "2021": -98900,
+        "2022": 26086,
+        "2023": -501582
+      },
+      "somma_risultati_eur": -773163,
+      "patrimonio_netto_2023_eur": -716227,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "00945340297",
+      "denominazione": "CENTRO SERVIZI S.R.L.",
+      "regione": "VENETO",
+      "ateco": "ATTIVITÀ DI SUPPORTO PER LE FUNZIONI D'UFFICIO E ALTRI SERVIZI DI SUPPORTO ALLE IMPRESE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -480657,
+        "2020": -366002,
+        "2021": 614022,
+        "2022": -269206,
+        "2023": -242569
+      },
+      "somma_risultati_eur": -744412,
+      "patrimonio_netto_2023_eur": 15197847,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 3
+      }
+    },
+    {
+      "cf": "03866260981",
+      "denominazione": "INIZIATIVE BERGAMASCHE SRL",
+      "regione": "LOMBARDIA",
+      "ateco": "FORNITURA DI ENERGIA ELETTRICA, GAS, VAPORE E ARIA CONDIZIONATA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -66020,
+        "2020": -173107,
+        "2021": -212507,
+        "2022": -98387,
+        "2023": -188644
+      },
+      "somma_risultati_eur": -738665,
+      "patrimonio_netto_2023_eur": 611971,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "01581440474",
+      "denominazione": "GESTIONI COMPLEMENTARI TERMALI S.R.L.",
+      "regione": "TOSCANA",
+      "ateco": "ATTIVITÀ IMMOBILIARI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -45015,
+        "2020": -32280,
+        "2021": -25846,
+        "2022": -573135,
+        "2023": -47395
+      },
+      "somma_risultati_eur": -723671,
+      "patrimonio_netto_2023_eur": 2857782,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "01669210229",
+      "denominazione": "COOPERATIVA SOCIALE ASSISTENZA",
+      "regione": "TRENTINO ALTO ADIGE",
+      "ateco": "ASSISTENZA SOCIALE NON RESIDENZIALE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -32900,
+        "2020": -377482,
+        "2021": -168408,
+        "2022": -94579,
+        "2023": 2167
+      },
+      "somma_risultati_eur": -671202,
+      "patrimonio_netto_2023_eur": 2248006,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "05310970875",
+      "denominazione": "PETALO S.R.L.",
+      "regione": "SICILIA",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -329958,
+        "2020": -191863,
+        "2021": -120554,
+        "2022": -38018,
+        "2023": 14112
+      },
+      "somma_risultati_eur": -666281,
+      "patrimonio_netto_2023_eur": 114119,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "00515900249",
+      "denominazione": "VICENZA HOLDING S.P.A.",
+      "regione": "VENETO",
+      "ateco": "ATTIVITÀ DI SUPPORTO PER LE FUNZIONI D'UFFICIO E ALTRI SERVIZI DI SUPPORTO ALLE IMPRESE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 943290,
+        "2020": -152335,
+        "2021": -138033,
+        "2022": -112138,
+        "2023": -1184036
+      },
+      "somma_risultati_eur": -643252,
+      "patrimonio_netto_2023_eur": 21428809,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 3
+      }
+    },
+    {
+      "cf": "02508380983",
+      "denominazione": "MONTICHIARI MULTISERVIZI S.R.L.",
+      "regione": "LOMBARDIA",
+      "ateco": "COMMERCIO AL DETTAGLIO (ESCLUSO QUELLO DI AUTOVEICOLI E DI MOTOCICLI)",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -116364,
+        "2020": -114454,
+        "2021": 3823,
+        "2022": -296227,
+        "2023": -106221
+      },
+      "somma_risultati_eur": -629443,
+      "patrimonio_netto_2023_eur": 2041952,
+      "pagamenti_enti_eur": {
+        "2019": 953296,
+        "2020": 541113,
+        "2021": 984300,
+        "2022": 1237897,
+        "2023": 727192
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "01816320897",
+      "denominazione": "SOCIETA' PER LA REGOLAMENTAZIONE DEL SERVIZIO DI GESTIONI RIFIUTIA.T.O. SIRACUSA",
+      "regione": "SICILIA",
+      "ateco": "ATTIVITÀ DI DIREZIONE AZIENDALE E DI CONSULENZA GESTIONALE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -116247,
+        "2020": -117678,
+        "2021": -124061,
+        "2022": -137154,
+        "2023": -125344
+      },
+      "somma_risultati_eur": -620484,
+      "patrimonio_netto_2023_eur": 315282,
+      "pagamenti_enti_eur": {
+        "2019": 6738,
+        "2020": 3883,
+        "2021": 4503,
+        "2022": 4503,
+        "2023": 0
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 18
+      }
+    },
+    {
+      "cf": "01853210787",
+      "denominazione": "PARCO SCIENTIFICO E TECNOLOGICO DELLA CALABRIA SPA IN SIGLA CAL- PARK SPA",
+      "regione": "CALABRIA",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -489853,
+        "2020": 309586,
+        "2021": -81272,
+        "2022": -297747,
+        "2023": -57053
+      },
+      "somma_risultati_eur": -616339,
+      "patrimonio_netto_2023_eur": -468764,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 4
+      }
+    },
+    {
+      "cf": "03719310017",
+      "denominazione": "CONSUSA - SERVIZI PIEMONTE - SOCIETA' A RESPONSABILITA' LIMITATA",
+      "regione": "PIEMONTE",
+      "ateco": "MAGAZZINAGGIO E ATTIVITÀ DI SUPPORTO AI TRASPORTI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -230552,
+        "2020": -265184,
+        "2021": 276216,
+        "2022": -311746,
+        "2023": -67019
+      },
+      "somma_risultati_eur": -598285,
+      "patrimonio_netto_2023_eur": 1094088,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "01365440351",
+      "denominazione": "AURORA S.R.L.",
+      "regione": "EMILIA ROMAGNA",
+      "ateco": "ATTIVITÀ DEI SERVIZI DI RISTORAZIONE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -54728,
+        "2020": -115937,
+        "2021": -94276,
+        "2022": -269586,
+        "2023": -51210
+      },
+      "somma_risultati_eur": -585737,
+      "patrimonio_netto_2023_eur": 1961510,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "03122430485",
+      "denominazione": "GESTIONE IMPIANTI DEPURAZIONE ACQUE S.P.A. ENUNCIABILE ANCHE     G.I.D.A. S.P.A.",
+      "regione": "TOSCANA",
+      "ateco": "GESTIONE DELLE RETI FOGNARIE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 167883,
+        "2020": -213641,
+        "2021": -64550,
+        "2022": -267004,
+        "2023": -191057
+      },
+      "somma_risultati_eur": -568369,
+      "patrimonio_netto_2023_eur": 13262001,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 27,
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "04907870754",
+      "denominazione": "BIODIAPERS - SOCIETA' A RESPONSABILITA' LIMITATA",
+      "regione": "PUGLIA",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -88698,
+        "2020": -37575,
+        "2021": -123878,
+        "2022": -122670,
+        "2023": -180506
+      },
+      "somma_risultati_eur": -553327,
+      "patrimonio_netto_2023_eur": 715796,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "01043080314",
+      "denominazione": "AEROPORTO AMEDEO DUCA D'AOSTA DI GORIZIA - SOCIETA' CONSORTILE A RESPONSABILITA' LIMITATA",
+      "regione": "FRIULI VENEZIA GIULIA",
+      "ateco": "MAGAZZINAGGIO E ATTIVITÀ DI SUPPORTO AI TRASPORTI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -128223,
+        "2020": -101612,
+        "2021": -154758,
+        "2022": -102353,
+        "2023": -56617
+      },
+      "somma_risultati_eur": -543563,
+      "patrimonio_netto_2023_eur": 277657,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "02322070984",
+      "denominazione": "SOCIETA' PER LA REALIZZAZIONE DEL CENTRO SERVIZI MULTISETTORIALE E TECNOLOGICO S.R.L.",
+      "regione": "LOMBARDIA",
+      "ateco": "ATTIVITÀ IMMOBILIARI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -107340,
+        "2020": -121728,
+        "2021": -109294,
+        "2022": -96581,
+        "2023": -95766
+      },
+      "somma_risultati_eur": -530709,
+      "patrimonio_netto_2023_eur": 2014837,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "02318880644",
+      "denominazione": "AZIENDA MOBILITA' UFITANA S.P.A.",
+      "regione": "CAMPANIA",
+      "ateco": "TRASPORTO TERRESTRE E TRASPORTO MEDIANTE CONDOTTE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -107209,
+        "2020": -57742,
+        "2021": -11100,
+        "2022": -352031,
+        "2023": 3934
+      },
+      "somma_risultati_eur": -524148,
+      "patrimonio_netto_2023_eur": 252944,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": 937527
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "00833690944",
+      "denominazione": "SOCIETA' AGRICOLA MELISE S.R.L.",
+      "regione": "MOLISE",
+      "ateco": "COLTIVAZIONI AGRICOLE E PRODUZIONE DI PRODOTTI ANIMALI, CACCIA E SERVIZI CONNESSI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -82570,
+        "2020": -92902,
+        "2021": -103039,
+        "2022": -62415,
+        "2023": -162640
+      },
+      "somma_risultati_eur": -503566,
+      "patrimonio_netto_2023_eur": 335728,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 3
+      }
+    },
+    {
+      "cf": "00831320940",
+      "denominazione": "S. MARIA DI LORETO SPA",
+      "regione": "MOLISE",
+      "ateco": "SERVIZI DI ASSISTENZA SOCIALE RESIDENZIALE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -178281,
+        "2020": -177709,
+        "2021": -41654,
+        "2022": -44358,
+        "2023": -54122
+      },
+      "somma_risultati_eur": -496124,
+      "patrimonio_netto_2023_eur": 213604,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "01915040438",
+      "denominazione": "BIOVECBLOK S.R.L.",
+      "regione": "MARCHE",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -103300,
+        "2020": -118972,
+        "2021": -140568,
+        "2022": -101390,
+        "2023": -19277
+      },
+      "somma_risultati_eur": -483507,
+      "patrimonio_netto_2023_eur": 768089,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "04907840757",
+      "denominazione": "DTECH - SOCIETA' A RESPONSABILITA' LIMITATA",
+      "regione": "PUGLIA",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -10904,
+        "2020": -7616,
+        "2021": -61880,
+        "2022": -94403,
+        "2023": -269589
+      },
+      "somma_risultati_eur": -444392,
+      "patrimonio_netto_2023_eur": 2590496,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "13240251002",
+      "denominazione": "ABLIO S.R.L.",
+      "regione": "LAZIO",
+      "ateco": "PRODUZIONE DI SOFTWARE, CONSULENZA INFORMATICA E ATTIVITÀ CONNESSE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 34194,
+        "2020": -231771,
+        "2021": -84292,
+        "2022": -66812,
+        "2023": -94580
+      },
+      "somma_risultati_eur": -443261,
+      "patrimonio_netto_2023_eur": 395651,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "01844120236",
+      "denominazione": "ACQUE VIVE SERVIZI E TERRITORIO SRL",
+      "regione": "VENETO",
+      "ateco": "ATTIVITÀ DI SERVIZI PER EDIFICI E PAESAGGIO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -99775,
+        "2020": 5932,
+        "2021": -140849,
+        "2022": -96255,
+        "2023": -110612
+      },
+      "somma_risultati_eur": -441559,
+      "patrimonio_netto_2023_eur": 7075110,
+      "pagamenti_enti_eur": {
+        "2019": 201332,
+        "2020": 439065,
+        "2021": 212289,
+        "2022": 471085,
+        "2023": 64233
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 2
+      }
+    },
+    {
+      "cf": "04518370285",
+      "denominazione": "UNICAENERGIA S.R.L.",
+      "regione": "VENETO",
+      "ateco": "FORNITURA DI ENERGIA ELETTRICA, GAS, VAPORE E ARIA CONDIZIONATA",
+      "stato_giuridico": "Inattiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -21122,
+        "2020": -338684,
+        "2021": -11190,
+        "2022": -23581,
+        "2023": -26209
+      },
+      "somma_risultati_eur": -420786,
+      "patrimonio_netto_2023_eur": -222969,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": 0,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 2,
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "02294280504",
+      "denominazione": "ALBE S.R.L.",
+      "regione": "TOSCANA",
+      "ateco": "ATTIVITÀ DI RACCOLTA, TRATTAMENTO E SMALTIMENTO DEI RIFIUTI; RECUPERO DEI MATERIALI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -10498,
+        "2020": -27157,
+        "2021": -79938,
+        "2022": -64035,
+        "2023": -194100
+      },
+      "somma_risultati_eur": -375728,
+      "patrimonio_netto_2023_eur": 5871647,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 27,
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "03734070752",
+      "denominazione": "VENEZIA GIULIA SVILUPPO PLUS S.R.L.",
+      "regione": "FRIULI VENEZIA GIULIA",
+      "ateco": "INGEGNERIA CIVILE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -12584,
+        "2020": -201774,
+        "2021": -49348,
+        "2022": -53320,
+        "2023": -57171
+      },
+      "somma_risultati_eur": -374197,
+      "patrimonio_netto_2023_eur": 980205,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "01335020226",
+      "denominazione": "GARDASCUOLA SOCIETA' COOPERATIVA SOCIALE",
+      "regione": "TRENTINO ALTO ADIGE",
+      "ateco": "ISTRUZIONE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -27356,
+        "2020": 5547,
+        "2021": -129611,
+        "2022": -89034,
+        "2023": -132575
+      },
+      "somma_risultati_eur": -373029,
+      "patrimonio_netto_2023_eur": 174032,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "01860120664",
+      "denominazione": "CHEMICAL AND PHARMACEUTICAL INNOVATION TANK - SOCIETA' CONSORTILEA RESPONSABILITA' LIMITATA",
+      "regione": "ABRUZZO",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -132904,
+        "2020": -64130,
+        "2021": -103331,
+        "2022": -51893,
+        "2023": -20556
+      },
+      "somma_risultati_eur": -372814,
+      "patrimonio_netto_2023_eur": 632793,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 2,
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "02992780169",
+      "denominazione": "AUTOSTRADE BERGAMASCHE S.P.A.",
+      "regione": "LOMBARDIA",
+      "ateco": "INGEGNERIA CIVILE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -52133,
+        "2020": -57903,
+        "2021": -119480,
+        "2022": -130822,
+        "2023": 3093
+      },
+      "somma_risultati_eur": -357245,
+      "patrimonio_netto_2023_eur": 1858590,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 5
+      }
+    },
+    {
+      "cf": "02272220480",
+      "denominazione": "PIANVALLICO S.R.L.",
+      "regione": "TOSCANA",
+      "ateco": "ATTIVITÀ DI SUPPORTO PER LE FUNZIONI D'UFFICIO E ALTRI SERVIZI DI SUPPORTO ALLE IMPRESE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -79968,
+        "2020": -94875,
+        "2021": 10981,
+        "2022": -139091,
+        "2023": -40800
+      },
+      "somma_risultati_eur": -343753,
+      "patrimonio_netto_2023_eur": 64285,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "03503210126",
+      "denominazione": "SPES SPORT - SOCIETA' SPORTIVA DILETTANTISTICA A RESPONSABILITA' LIMITATA - IN BREVE 'SPES SPORT S.S.D.A.R.L.",
+      "regione": "LOMBARDIA",
+      "ateco": "ATTIVITÀ SPORTIVE, DI INTRATTENIMENTO E DI DIVERTIMENTO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -17407,
+        "2020": -169833,
+        "2021": 1888,
+        "2022": -28784,
+        "2023": -121956
+      },
+      "somma_risultati_eur": -336092,
+      "patrimonio_netto_2023_eur": -111798,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "00279340285",
+      "denominazione": "CASA PER CURE TERMALI SALVAGNINI S.R.L.",
+      "regione": "VENETO",
+      "ateco": "ALTRE ATTIVITÀ DI SERVIZI PER LA PERSONA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -83864,
+        "2020": -18552,
+        "2021": -54144,
+        "2022": -87817,
+        "2023": -87015
+      },
+      "somma_risultati_eur": -331392,
+      "patrimonio_netto_2023_eur": 2581400,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "02756070351",
+      "denominazione": "MAT3D S.R.L.",
+      "regione": "EMILIA ROMAGNA",
+      "ateco": "COMMERCIO ALL'INGROSSO (ESCLUSO QUELLO DI AUTOVEICOLI E DI MOTOCICLI)",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -11377,
+        "2020": -65945,
+        "2021": -59578,
+        "2022": -90052,
+        "2023": -82057
+      },
+      "somma_risultati_eur": -309009,
+      "patrimonio_netto_2023_eur": 433238,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "02241910229",
+      "denominazione": "LOZEN ENERGIA S.R.L.",
+      "regione": "TRENTINO ALTO ADIGE",
+      "ateco": "FORNITURA DI ENERGIA ELETTRICA, GAS, VAPORE E ARIA CONDIZIONATA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -1497,
+        "2020": -2116,
+        "2021": -20783,
+        "2022": -74006,
+        "2023": -186190
+      },
+      "somma_risultati_eur": -284592,
+      "patrimonio_netto_2023_eur": 123810,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 19,
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "02570030698",
+      "denominazione": "LIFE METER S.R.L.",
+      "regione": "ABRUZZO",
+      "ateco": "FABBRICAZIONE DI COMPUTER E PRODOTTI DI ELETTRONICA E OTTICA; APPARECCHI ELETTROMEDICALI, APPARECCHI DI MISURAZIONE E DI OROLOGI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -60858,
+        "2020": -107041,
+        "2021": -15011,
+        "2022": -129826,
+        "2023": 45509
+      },
+      "somma_risultati_eur": -267227,
+      "patrimonio_netto_2023_eur": 381194,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "07240690631",
+      "denominazione": "ANEA S.R.L. CON SOCIO UNICO",
+      "regione": "CAMPANIA",
+      "ateco": "ATTIVITÀ DI ORGANIZZAZIONI ASSOCIATIVE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 7730,
+        "2020": -82425,
+        "2021": -161157,
+        "2022": -5445,
+        "2023": -9449
+      },
+      "somma_risultati_eur": -250746,
+      "patrimonio_netto_2023_eur": 44800,
+      "pagamenti_enti_eur": {
+        "2019": 30446,
+        "2020": null,
+        "2021": 6540,
+        "2022": 10016,
+        "2023": 5670
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "02672050545",
+      "denominazione": "MASSA MARTANA-CARNI UMBRE DI QUALITA' S.R.L.                     IN BREVE MASSA MARTANA CARNI S.R.L.",
+      "regione": "UMBRIA",
+      "ateco": "INDUSTRIE ALIMENTARI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -21960,
+        "2020": -58190,
+        "2021": -9158,
+        "2022": -176115,
+        "2023": 23295
+      },
+      "somma_risultati_eur": -242128,
+      "patrimonio_netto_2023_eur": -185652,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "01299870582",
+      "denominazione": "SMIA - S.P.A.",
+      "regione": "LAZIO",
+      "ateco": "ATTIVITÀ IMMOBILIARI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -896921,
+        "2020": -56832,
+        "2021": -900448,
+        "2022": 2288102,
+        "2023": -670392
+      },
+      "somma_risultati_eur": -236491,
+      "patrimonio_netto_2023_eur": 3062874,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": 0,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "01543880437",
+      "denominazione": "SYNBIOTEC S.R.L.",
+      "regione": "MARCHE",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -92940,
+        "2020": -78607,
+        "2021": -48179,
+        "2022": -42835,
+        "2023": 38550
+      },
+      "somma_risultati_eur": -224011,
+      "patrimonio_netto_2023_eur": 1086108,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "03684950276",
+      "denominazione": "CAMERA SERVIZI S.R.L.",
+      "regione": "VENETO",
+      "ateco": "ATTIVITÀ IMMOBILIARI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -60819,
+        "2020": -58131,
+        "2021": 14216,
+        "2022": -72191,
+        "2023": -44076
+      },
+      "somma_risultati_eur": -221001,
+      "patrimonio_netto_2023_eur": 4025954,
+      "pagamenti_enti_eur": {
+        "2019": 3266718,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "03944860265",
+      "denominazione": "H-FARM S.P.A.",
+      "regione": "VENETO",
+      "ateco": "PRODUZIONE DI SOFTWARE, CONSULENZA INFORMATICA E ATTIVITÀ CONNESSE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -6508028,
+        "2020": -14103258,
+        "2021": -2099496,
+        "2022": 24807096,
+        "2023": -2315516
+      },
+      "somma_risultati_eur": -219202,
+      "patrimonio_netto_2023_eur": 42390203,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "00824610216",
+      "denominazione": "MATTATOIO VALLE ISARCO S.R.L. % SCHLACHTHOF EISACKTAL GMBH",
+      "regione": "TRENTINO ALTO ADIGE",
+      "ateco": "INDUSTRIE ALIMENTARI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -36781,
+        "2020": -39925,
+        "2021": -67045,
+        "2022": -68831,
+        "2023": -6135
+      },
+      "somma_risultati_eur": -218717,
+      "patrimonio_netto_2023_eur": 130184,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1,
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "03754460966",
+      "denominazione": "CIVICHE FARMACIE DESIO S.P.A.",
+      "regione": "LOMBARDIA",
+      "ateco": "COMMERCIO AL DETTAGLIO (ESCLUSO QUELLO DI AUTOVEICOLI E DI MOTOCICLI)",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -4455,
+        "2020": -17641,
+        "2021": -93304,
+        "2022": -63854,
+        "2023": -34116
+      },
+      "somma_risultati_eur": -213370,
+      "patrimonio_netto_2023_eur": 1532027,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "14930361002",
+      "denominazione": "LINDO S.R.L.",
+      "regione": "VALLE D'AOSTA",
+      "ateco": "ALTRE ATTIVITÀ PROFESSIONALI, SCIENTIFICHE E TECNICHE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -664,
+        "2020": -21117,
+        "2021": -4614,
+        "2022": -63609,
+        "2023": -120095
+      },
+      "somma_risultati_eur": -210099,
+      "patrimonio_netto_2023_eur": -201296,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "00697990224",
+      "denominazione": "SANIT SERVICE S.R.L.",
+      "regione": "TRENTINO ALTO ADIGE",
+      "ateco": "COMMERCIO AL DETTAGLIO (ESCLUSO QUELLO DI AUTOVEICOLI E DI MOTOCICLI)",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 262,
+        "2020": -51961,
+        "2021": -65017,
+        "2022": -56360,
+        "2023": -29394
+      },
+      "somma_risultati_eur": -202470,
+      "patrimonio_netto_2023_eur": 149823,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 7,
+        "RAZIONALIZZAZIONE": 2
+      }
+    },
+    {
+      "cf": "01357910668",
+      "denominazione": "PROGETTO STIFFE S.P.A.",
+      "regione": "ABRUZZO",
+      "ateco": "ATTIVITÀ DEI SERVIZI DELLE AGENZIE DI VIAGGIO, DEI TOUR OPERATOR E SERVIZI DI PRENOTAZIONE E ATTIVITÀ CONNESSE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -49313,
+        "2020": -78757,
+        "2021": -44815,
+        "2022": -5619,
+        "2023": -19949
+      },
+      "somma_risultati_eur": -198453,
+      "patrimonio_netto_2023_eur": 871557,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "92010520143",
+      "denominazione": "SOCIETA' DI DEPURAZIONE MEDIA VALLE S.R.L.",
+      "regione": "LOMBARDIA",
+      "ateco": "GESTIONE DELLE RETI FOGNARIE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -45034,
+        "2020": -44206,
+        "2021": -42234,
+        "2022": -33361,
+        "2023": -29711
+      },
+      "somma_risultati_eur": -194546,
+      "patrimonio_netto_2023_eur": 266029,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 2,
+        "RAZIONALIZZAZIONE": 2
+      }
+    },
+    {
+      "cf": "00286780218",
+      "denominazione": "IMPIANTI SPORTIVI ORTISEI SPA % SPORTANLAGEN ST. ULRICH  AG",
+      "regione": "TRENTINO ALTO ADIGE",
+      "ateco": "ATTIVITÀ SPORTIVE, DI INTRATTENIMENTO E DI DIVERTIMENTO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -791,
+        "2020": -8336,
+        "2021": -74524,
+        "2022": -65120,
+        "2023": -21645
+      },
+      "somma_risultati_eur": -170416,
+      "patrimonio_netto_2023_eur": 3597988,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "00646410076",
+      "denominazione": "LE BRASIER S.R.L.",
+      "regione": "VALLE D'AOSTA",
+      "ateco": "FORNITURA DI ENERGIA ELETTRICA, GAS, VAPORE E ARIA CONDIZIONATA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -23093,
+        "2020": -19772,
+        "2021": -43505,
+        "2022": -102808,
+        "2023": 20941
+      },
+      "somma_risultati_eur": -168237,
+      "patrimonio_netto_2023_eur": 1044928,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "02024630598",
+      "denominazione": "AZIENDA FARMACEUTICA ITRI S.P.A.' ED IN FORMA ABBREVIATA        'AFI S.P.A.",
+      "regione": "LAZIO",
+      "ateco": "COMMERCIO AL DETTAGLIO (ESCLUSO QUELLO DI AUTOVEICOLI E DI MOTOCICLI)",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -58634,
+        "2020": -28446,
+        "2021": 366,
+        "2022": -9651,
+        "2023": -69626
+      },
+      "somma_risultati_eur": -165991,
+      "patrimonio_netto_2023_eur": 312550,
+      "pagamenti_enti_eur": {
+        "2019": 0,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": 2206
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "02744430543",
+      "denominazione": "FOLIGNO PARCHEGGI S.R.L.",
+      "regione": "UMBRIA",
+      "ateco": "MAGAZZINAGGIO E ATTIVITÀ DI SUPPORTO AI TRASPORTI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -3936,
+        "2020": -86076,
+        "2021": -11863,
+        "2022": -20867,
+        "2023": -32078
+      },
+      "somma_risultati_eur": -154820,
+      "patrimonio_netto_2023_eur": 45578,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 23,
+        "MANTENIMENTO": 3
+      }
+    },
+    {
+      "cf": "02557540214",
+      "denominazione": "AREALE BOLZANO - ABZ S.R.L. % AREAL BOZEN - ABZ GMBH",
+      "regione": "TRENTINO ALTO ADIGE",
+      "ateco": "COSTRUZIONE DI EDIFICI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -45184,
+        "2020": -33765,
+        "2021": -24778,
+        "2022": -24709,
+        "2023": -25923
+      },
+      "somma_risultati_eur": -154359,
+      "patrimonio_netto_2023_eur": 163461,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 2
+      }
+    },
+    {
+      "cf": "91041360214",
+      "denominazione": "MARKETINGGESELLSCHAFT MERAN - KONSORTIALGES. M.B.H.",
+      "regione": "TRENTINO ALTO ADIGE",
+      "ateco": "ATTIVITÀ IMMOBILIARI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -21041,
+        "2020": -11290,
+        "2021": 7465,
+        "2022": -58773,
+        "2023": -68527
+      },
+      "somma_risultati_eur": -152166,
+      "patrimonio_netto_2023_eur": 629021,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "00244820163",
+      "denominazione": "MONTE POIETO S.R.L.",
+      "regione": "LOMBARDIA",
+      "ateco": "ATTIVITÀ DEI SERVIZI DI RISTORAZIONE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -63040,
+        "2020": -33831,
+        "2021": -60759,
+        "2022": 87685,
+        "2023": -81129
+      },
+      "somma_risultati_eur": -151074,
+      "patrimonio_netto_2023_eur": 310668,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "01335900419",
+      "denominazione": "SOCIETA' AEROPORTUALE FANUM FORTUNAE S.R.L.",
+      "regione": "MARCHE",
+      "ateco": "MAGAZZINAGGIO E ATTIVITÀ DI SUPPORTO AI TRASPORTI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -85358,
+        "2020": -38136,
+        "2021": -21858,
+        "2022": 7190,
+        "2023": -9114
+      },
+      "somma_risultati_eur": -147276,
+      "patrimonio_netto_2023_eur": 403551,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1,
+        "MANTENIMENTO": 2
+      }
+    },
+    {
+      "cf": "02590960924",
+      "denominazione": "ZONA FRANCA DI CAGLIARI - SOCIETA' CONSORTILE S.P.A. 'CAGLIARI FREE ZONE",
+      "regione": "SARDEGNA",
+      "ateco": "AMMINISTRAZIONE PUBBLICA E DIFESA; ASSICURAZIONE SOCIALE OBBLIGATORIA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -6568,
+        "2020": -3939,
+        "2021": -30889,
+        "2022": -53926,
+        "2023": -48009
+      },
+      "somma_risultati_eur": -143331,
+      "patrimonio_netto_2023_eur": 2676,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1,
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "03400180273",
+      "denominazione": "BIOENERGIE ITALIANE S.R.L.",
+      "regione": "VENETO",
+      "ateco": "FORNITURA DI ENERGIA ELETTRICA, GAS, VAPORE E ARIA CONDIZIONATA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -50906,
+        "2020": -47724,
+        "2021": -45835,
+        "2022": -25551,
+        "2023": 34234
+      },
+      "somma_risultati_eur": -135782,
+      "patrimonio_netto_2023_eur": 1034234,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 4
+      }
+    },
+    {
+      "cf": "01902650447",
+      "denominazione": "FARMACIA COMUNALE MONTEPRANDONE SOCIETA' A RESPONSABILITA'       LIMITATA IN BREVE FARMACIA COMUNALE MONTEPRANDONE S.R.L.",
+      "regione": "MARCHE",
+      "ateco": "COMMERCIO AL DETTAGLIO (ESCLUSO QUELLO DI AUTOVEICOLI E DI MOTOCICLI)",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -26238,
+        "2020": -24139,
+        "2021": -45736,
+        "2022": -10633,
+        "2023": -25863
+      },
+      "somma_risultati_eur": -132609,
+      "patrimonio_netto_2023_eur": 128776,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "14377681003",
+      "denominazione": "CONVENTION BUREAU ROMA E LAZIO S.C.R.L.",
+      "regione": "LAZIO",
+      "ateco": "ATTIVITÀ DI SUPPORTO PER LE FUNZIONI D'UFFICIO E ALTRI SERVIZI DI SUPPORTO ALLE IMPRESE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 2134,
+        "2020": -11837,
+        "2021": -35525,
+        "2022": -13893,
+        "2023": -66765
+      },
+      "somma_risultati_eur": -125886,
+      "patrimonio_netto_2023_eur": 174,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "06725360728",
+      "denominazione": "S.T.U.SEMINARIO S.P.A",
+      "regione": "PUGLIA",
+      "ateco": "COSTRUZIONE DI EDIFICI",
+      "stato_giuridico": "Inattiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -14836,
+        "2020": -19599,
+        "2021": -29366,
+        "2022": -29044,
+        "2023": -29205
+      },
+      "somma_risultati_eur": -122050,
+      "patrimonio_netto_2023_eur": 399120,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "07425951212",
+      "denominazione": "APPTRIPPER S.R.L.",
+      "regione": "CAMPANIA",
+      "ateco": "ATTIVITÀ DEI SERVIZI D'INFORMAZIONE E ALTRI SERVIZI INFORMATICI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 2006,
+        "2020": -34979,
+        "2021": -14454,
+        "2022": -41901,
+        "2023": -31117
+      },
+      "somma_risultati_eur": -120445,
+      "patrimonio_netto_2023_eur": 99875,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "06356450962",
+      "denominazione": "NUOVI TRASPORTI LOMBARDI S.R.L.",
+      "regione": "LOMBARDIA",
+      "ateco": "ATTIVITÀ DI DIREZIONE AZIENDALE E DI CONSULENZA GESTIONALE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -18403,
+        "2020": -14410,
+        "2021": -13287,
+        "2022": -56864,
+        "2023": -14299
+      },
+      "somma_risultati_eur": -117263,
+      "patrimonio_netto_2023_eur": 2470045,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 2
+      }
+    },
+    {
+      "cf": "01658080815",
+      "denominazione": "CONSORZIO PERLATO SICILIA - SOCIETA' COOPERATIVA A RESPONSABILITALIMITATA; IN FORMA ABBREVIATA CO.PE.SI. - SOC. COOP. A R.L.",
+      "regione": "SICILIA",
+      "ateco": "FABBRICAZIONE DI ALTRI PRODOTTI DELLA LAVORAZIONE DI MINERALI NON METALLIFERI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -2206,
+        "2020": -56554,
+        "2021": -7080,
+        "2022": -5070,
+        "2023": -43830
+      },
+      "somma_risultati_eur": -114740,
+      "patrimonio_netto_2023_eur": 129452,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "81004330023",
+      "denominazione": "CIRCOLO TENNIS I FAGGI - S.P.A.",
+      "regione": "PIEMONTE",
+      "ateco": "ATTIVITÀ IMMOBILIARI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -19189,
+        "2020": -21819,
+        "2021": -19401,
+        "2022": -34554,
+        "2023": -19119
+      },
+      "somma_risultati_eur": -114082,
+      "patrimonio_netto_2023_eur": 1429056,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "06188160482",
+      "denominazione": "GIOTTO BIOTECH S.R.L.",
+      "regione": "TOSCANA",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 5941,
+        "2020": -39132,
+        "2021": -9831,
+        "2022": -55526,
+        "2023": -12841
+      },
+      "somma_risultati_eur": -111389,
+      "patrimonio_netto_2023_eur": 115704,
+      "pagamenti_enti_eur": {
+        "2019": 2480,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "04907880753",
+      "denominazione": "CARTILAGO - SOCIETA' A RESPONSABILITA' LIMITATA",
+      "regione": "PUGLIA",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -8995,
+        "2020": -7442,
+        "2021": -55330,
+        "2022": -22978,
+        "2023": -16242
+      },
+      "somma_risultati_eur": -110987,
+      "patrimonio_netto_2023_eur": 3937178,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "14086661007",
+      "denominazione": "SOCIAL ACADEMY S.R.L.",
+      "regione": "LAZIO",
+      "ateco": "ATTIVITÀ DEI SERVIZI D'INFORMAZIONE E ALTRI SERVIZI INFORMATICI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -50098,
+        "2020": -76374,
+        "2021": -21892,
+        "2022": -14050,
+        "2023": 55183
+      },
+      "somma_risultati_eur": -107231,
+      "patrimonio_netto_2023_eur": 387892,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "05145720487",
+      "denominazione": "VALDISIEVE SOCIETA' CONSORTILE A RESPONSABILITA' LIMITATA",
+      "regione": "TOSCANA",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -37993,
+        "2020": -11756,
+        "2021": -9092,
+        "2022": -8365,
+        "2023": -36211
+      },
+      "somma_risultati_eur": -103417,
+      "patrimonio_netto_2023_eur": 1149465,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 26,
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "00061170577",
+      "denominazione": "COOPERATIVA ZOOTECNICA FLAMINIA SOCIETA' COOPERATIVA AGRICOLA",
+      "regione": "LAZIO",
+      "ateco": "INDUSTRIE ALIMENTARI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -8724,
+        "2020": -1763,
+        "2021": -29314,
+        "2022": -30249,
+        "2023": -32377
+      },
+      "somma_risultati_eur": -102427,
+      "patrimonio_netto_2023_eur": 108855,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "02646940045",
+      "denominazione": "FRABOSA SKI 2000 S.P.A.",
+      "regione": "PIEMONTE",
+      "ateco": "TRASPORTO TERRESTRE E TRASPORTO MEDIANTE CONDOTTE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -45693,
+        "2020": -16179,
+        "2021": 93843,
+        "2022": -17352,
+        "2023": -115736
+      },
+      "somma_risultati_eur": -101117,
+      "patrimonio_netto_2023_eur": 1360111,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "02610350213",
+      "denominazione": "BURG HOCHEPPAN SRL % BURG HOCHEPPAN GMBH",
+      "regione": "TRENTINO ALTO ADIGE",
+      "ateco": "ATTIVITÀ IMMOBILIARI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -21258,
+        "2020": -7506,
+        "2021": -14885,
+        "2022": -14342,
+        "2023": -40760
+      },
+      "somma_risultati_eur": -98751,
+      "patrimonio_netto_2023_eur": 12006,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": 0
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "04939270759",
+      "denominazione": "ADAMAS BIOTECH SOCIETA' A REPONSABILITA' LIMITATA",
+      "regione": "PUGLIA",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -8394,
+        "2020": -7502,
+        "2021": -20923,
+        "2022": -9997,
+        "2023": -49177
+      },
+      "somma_risultati_eur": -95993,
+      "patrimonio_netto_2023_eur": 879966,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "02220580423",
+      "denominazione": "ECOFON CONERO S.P.A.",
+      "regione": "MARCHE",
+      "ateco": "ATTIVITÀ DEGLI STUDI DI ARCHITETTURA E D'INGEGNERIA; COLLAUDI ED ANALISI TECNICHE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -26673,
+        "2020": -17630,
+        "2021": -16961,
+        "2022": -16953,
+        "2023": -15684
+      },
+      "somma_risultati_eur": -93901,
+      "patrimonio_netto_2023_eur": 137470,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 4
+      }
+    },
+    {
+      "cf": "09084540963",
+      "denominazione": "COELUX HOLDING S.R.L.",
+      "regione": "LOMBARDIA",
+      "ateco": "ATTIVITÀ DI SERVIZI FINANZIARI (ESCLUSE LE ASSICURAZIONI E I FONDI PENSIONE)",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -6076,
+        "2020": -21175,
+        "2021": -20087,
+        "2022": -22299,
+        "2023": -22076
+      },
+      "somma_risultati_eur": -91713,
+      "patrimonio_netto_2023_eur": 2027107,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "01920730221",
+      "denominazione": "B.E.L. COREDO S.P.A.",
+      "regione": "TRENTINO ALTO ADIGE",
+      "ateco": "FORNITURA DI ENERGIA ELETTRICA, GAS, VAPORE E ARIA CONDIZIONATA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -12324,
+        "2020": -46750,
+        "2021": -35312,
+        "2022": -1093,
+        "2023": 6819
+      },
+      "somma_risultati_eur": -88660,
+      "patrimonio_netto_2023_eur": 1185097,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": 134880,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "02000690350",
+      "denominazione": "INFRASTRUTTURE FLUVIALI S.R.L.",
+      "regione": "EMILIA ROMAGNA",
+      "ateco": "MAGAZZINAGGIO E ATTIVITÀ DI SUPPORTO AI TRASPORTI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -28519,
+        "2020": -8669,
+        "2021": -14744,
+        "2022": -13432,
+        "2023": -18525
+      },
+      "somma_risultati_eur": -83889,
+      "patrimonio_netto_2023_eur": 19384,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 8
+      }
+    },
+    {
+      "cf": "03832770360",
+      "denominazione": "PFM SRL",
+      "regione": "EMILIA ROMAGNA",
+      "ateco": "ATTIVITÀ DI DIREZIONE AZIENDALE E DI CONSULENZA GESTIONALE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -17000,
+        "2020": -12617,
+        "2021": -26274,
+        "2022": -13714,
+        "2023": -12706
+      },
+      "somma_risultati_eur": -82311,
+      "patrimonio_netto_2023_eur": -42693,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "02688650981",
+      "denominazione": "VALPRATO ENERGIE S.R.L.",
+      "regione": "LOMBARDIA",
+      "ateco": "FORNITURA DI ENERGIA ELETTRICA, GAS, VAPORE E ARIA CONDIZIONATA",
+      "stato_giuridico": "Inattiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -1554,
+        "2020": -1514,
+        "2021": -1338,
+        "2022": -1477,
+        "2023": -76002
+      },
+      "somma_risultati_eur": -81885,
+      "patrimonio_netto_2023_eur": -5576,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "11731720014",
+      "denominazione": "MOZART SRL SOCIETA' BENEFIT",
+      "regione": "PIEMONTE",
+      "ateco": "ATTIVITÀ IMMOBILIARI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -25448,
+        "2020": -14588,
+        "2021": -11800,
+        "2022": -19328,
+        "2023": -6844
+      },
+      "somma_risultati_eur": -78008,
+      "patrimonio_netto_2023_eur": 384095,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "02045480221",
+      "denominazione": "SVILUPPO TURISTICO GRUMES S.R.L. IN SIGLA S.T.G. S.R.L.",
+      "regione": "TRENTINO ALTO ADIGE",
+      "ateco": "ALLOGGIO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -8852,
+        "2020": -37412,
+        "2021": -4844,
+        "2022": -3033,
+        "2023": -20752
+      },
+      "somma_risultati_eur": -74893,
+      "patrimonio_netto_2023_eur": 32252,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": 1685
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 3,
+        "MANTENIMENTO": 3
+      }
+    },
+    {
+      "cf": "04983700750",
+      "denominazione": "BIO AURUM S.R.L.",
+      "regione": "PUGLIA",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -117,
+        "2020": -11032,
+        "2021": -42996,
+        "2022": -8360,
+        "2023": -12326
+      },
+      "somma_risultati_eur": -74831,
+      "patrimonio_netto_2023_eur": 176078,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "04981870753",
+      "denominazione": "ORPHA BIOTECH SOCIETA' A RESPONSABILITA' LIMITATA",
+      "regione": "PUGLIA",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -113,
+        "2020": -6970,
+        "2021": -53914,
+        "2022": -9575,
+        "2023": -3764
+      },
+      "somma_risultati_eur": -74336,
+      "patrimonio_netto_2023_eur": 186443,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "02623070832",
+      "denominazione": "CENTRO MERCANTILE SICILIA S.P.A.",
+      "regione": "SICILIA",
+      "ateco": "MAGAZZINAGGIO E ATTIVITÀ DI SUPPORTO AI TRASPORTI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -20368,
+        "2020": -35948,
+        "2021": -34768,
+        "2022": -5296,
+        "2023": 24473
+      },
+      "somma_risultati_eur": -71907,
+      "patrimonio_netto_2023_eur": 476482,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1,
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "02254740307",
+      "denominazione": "MARMAX S.R.L.",
+      "regione": "FRIULI VENEZIA GIULIA",
+      "ateco": "ALTRE INDUSTRIE MANIFATTURIERE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -16361,
+        "2020": -31977,
+        "2021": -8315,
+        "2022": 37,
+        "2023": -13353
+      },
+      "somma_risultati_eur": -69969,
+      "patrimonio_netto_2023_eur": 34351,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "01690930746",
+      "denominazione": "INTERPORTO DELL'AREA IONICO SALENTINA S.P.A.",
+      "regione": "PUGLIA",
+      "ateco": "MAGAZZINAGGIO E ATTIVITÀ DI SUPPORTO AI TRASPORTI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -12623,
+        "2020": -12747,
+        "2021": -17273,
+        "2022": -12781,
+        "2023": -13919
+      },
+      "somma_risultati_eur": -69343,
+      "patrimonio_netto_2023_eur": 1269658,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 2
+      }
+    },
+    {
+      "cf": "02800330587",
+      "denominazione": "LE CERASE - COOPERATIVA AGRICOLA SOCIETA' A RESPONSABILITA' LIMITATA",
+      "regione": "LAZIO",
+      "ateco": "COLTIVAZIONI AGRICOLE E PRODUZIONE DI PRODOTTI ANIMALI, CACCIA E SERVIZI CONNESSI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -22296,
+        "2020": -8613,
+        "2021": -12991,
+        "2022": -19129,
+        "2023": -5333
+      },
+      "somma_risultati_eur": -68362,
+      "patrimonio_netto_2023_eur": 39679,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "04561280233",
+      "denominazione": "SAVERIDING S.R.L. IN LIQUIDAZIONE",
+      "regione": "LAZIO",
+      "ateco": "PUBBLICITÀ E RICERCHE DI MERCATO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 473,
+        "2020": -9796,
+        "2021": -20051,
+        "2022": -33537,
+        "2023": -4451
+      },
+      "somma_risultati_eur": -67362,
+      "patrimonio_netto_2023_eur": 112362,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "00321090540",
+      "denominazione": "TEATRO PAVONE - S.R.L.",
+      "regione": "UMBRIA",
+      "ateco": "ATTIVITÀ DI PRODUZIONE CINEMATOGRAFICA, DI VIDEO E DI PROGRAMMI TELEVISIVI, DI REGISTRAZIONI MUSICALI E SONORE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -25969,
+        "2020": -18780,
+        "2021": -19511,
+        "2022": -5842,
+        "2023": 3433
+      },
+      "somma_risultati_eur": -66669,
+      "patrimonio_netto_2023_eur": 242511,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "00622570547",
+      "denominazione": "SOC. SCIOVIE MONTE NERONE  S.R.L.",
+      "regione": "MARCHE",
+      "ateco": "ATTIVITÀ IMMOBILIARI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 15427,
+        "2020": -22843,
+        "2021": -20132,
+        "2022": -16944,
+        "2023": -15419
+      },
+      "somma_risultati_eur": -59911,
+      "patrimonio_netto_2023_eur": 269418,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 3,
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "04670100280",
+      "denominazione": "TAG S.R.L. IN LIQUIDAZIONE",
+      "regione": "VENETO",
+      "ateco": "ATTIVITÀ DEI SERVIZI D'INFORMAZIONE E ALTRI SERVIZI INFORMATICI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -887,
+        "2020": -6411,
+        "2021": -8417,
+        "2022": -19949,
+        "2023": -23868
+      },
+      "somma_risultati_eur": -59532,
+      "patrimonio_netto_2023_eur": 212577,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1,
+        "RAZIONALIZZAZIONE": 2
+      }
+    },
+    {
+      "cf": "01985260437",
+      "denominazione": "IRIDES S.R.L.",
+      "regione": "MARCHE",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -3159,
+        "2020": -131,
+        "2021": -5173,
+        "2022": -6240,
+        "2023": -42960
+      },
+      "somma_risultati_eur": -57663,
+      "patrimonio_netto_2023_eur": 100713,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "01099910075",
+      "denominazione": "SOCIETA' IDROELETTRICA LE CHATELET S.R.L.                        IN SIGLA 'LE CHATELET S.R.L.",
+      "regione": "VALLE D'AOSTA",
+      "ateco": "FORNITURA DI ENERGIA ELETTRICA, GAS, VAPORE E ARIA CONDIZIONATA",
+      "stato_giuridico": "Inattiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -9815,
+        "2020": -11081,
+        "2021": -11789,
+        "2022": -11288,
+        "2023": -12843
+      },
+      "somma_risultati_eur": -56816,
+      "patrimonio_netto_2023_eur": -23618,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "09006311212",
+      "denominazione": "SANTOBONO INNOVATION S.R.L.",
+      "regione": "CAMPANIA",
+      "ateco": "ALTRE INDUSTRIE MANIFATTURIERE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -26795,
+        "2020": -10936,
+        "2021": -2058,
+        "2022": -6315,
+        "2023": -6015
+      },
+      "somma_risultati_eur": -52119,
+      "patrimonio_netto_2023_eur": 74126,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "09082451213",
+      "denominazione": "ICURE S.C. A R.L.",
+      "regione": "CAMPANIA",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Inattiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -9634,
+        "2020": -9885,
+        "2021": -9870,
+        "2022": -10007,
+        "2023": -10181
+      },
+      "somma_risultati_eur": -49577,
+      "patrimonio_netto_2023_eur": 330425,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 2
+      }
+    },
+    {
+      "cf": "01987680665",
+      "denominazione": "WISKI SRL",
+      "regione": "ABRUZZO",
+      "ateco": "FABBRICAZIONE DI COMPUTER E PRODOTTI DI ELETTRONICA E OTTICA; APPARECCHI ELETTROMEDICALI, APPARECCHI DI MISURAZIONE E DI OROLOGI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -21189,
+        "2020": -23222,
+        "2021": -15108,
+        "2022": -12176,
+        "2023": 22351
+      },
+      "somma_risultati_eur": -49344,
+      "patrimonio_netto_2023_eur": 647012,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "01891930438",
+      "denominazione": "PHARMA & FOOD CONSULTING SRL",
+      "regione": "MARCHE",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -8521,
+        "2020": -9547,
+        "2021": -9933,
+        "2022": -16410,
+        "2023": -4203
+      },
+      "somma_risultati_eur": -48614,
+      "patrimonio_netto_2023_eur": -9364,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "01054490675",
+      "denominazione": "ABRUZZI IGIENE AMBIENTALE S.P.A.                                 IN BREVE AIA SPA",
+      "regione": "ABRUZZO",
+      "ateco": "ATTIVITÀ DI DIREZIONE AZIENDALE E DI CONSULENZA GESTIONALE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -5449,
+        "2020": 674,
+        "2021": -26365,
+        "2022": -7810,
+        "2023": -8292
+      },
+      "somma_risultati_eur": -47242,
+      "patrimonio_netto_2023_eur": 226992,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "03136560483",
+      "denominazione": "VAIANO DEPUR - S.P.A.",
+      "regione": "TOSCANA",
+      "ateco": "RACCOLTA, TRATTAMENTO E FORNITURA DI ACQUA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -19493,
+        "2020": -5491,
+        "2021": -250,
+        "2022": -22942,
+        "2023": 3477
+      },
+      "somma_risultati_eur": -44699,
+      "patrimonio_netto_2023_eur": 964667,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 26,
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "02357650809",
+      "denominazione": "LOGISTICA RICERCA E SVILUPPO S.C.A R.L. IN FORMA ABBREVIATA ANCHE 'R&D.LOG",
+      "regione": "CALABRIA",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -26244,
+        "2020": -2227,
+        "2021": 5431,
+        "2022": -7772,
+        "2023": -6287
+      },
+      "somma_risultati_eur": -37099,
+      "patrimonio_netto_2023_eur": 212342,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1,
+        "RAZIONALIZZAZIONE": 2
+      }
+    },
+    {
+      "cf": "04983170756",
+      "denominazione": "MOLECULAR RESEARCH PHARMACT SOCIETA' A RESPONSABILITA' LIMITATA",
+      "regione": "PUGLIA",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -113,
+        "2020": -5496,
+        "2021": -18173,
+        "2022": -5572,
+        "2023": -1316
+      },
+      "somma_risultati_eur": -30670,
+      "patrimonio_netto_2023_eur": 163291,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "04120120656",
+      "denominazione": "FARMACIA COMUNALE DI RUTINO S.P.A.",
+      "regione": "CAMPANIA",
+      "ateco": "COMMERCIO AL DETTAGLIO (ESCLUSO QUELLO DI AUTOVEICOLI E DI MOTOCICLI)",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -6463,
+        "2020": -9121,
+        "2021": 334,
+        "2022": -12310,
+        "2023": -1999
+      },
+      "somma_risultati_eur": -29559,
+      "patrimonio_netto_2023_eur": 168505,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "01844960904",
+      "denominazione": "SOCIETA' CONSORTILE PER LA PROGRAMMAZIONE NEGOZIATA E LO         SVILUPPO DELL'ANGLONA  A RESPONSABILITA' LIMITATA                               IN BREVE 'AGENZIA DI SVILUPPO PER L'ANGLONA SOC. CONS. R.L.",
+      "regione": "SARDEGNA",
+      "ateco": "ATTIVITÀ DI DIREZIONE AZIENDALE E DI CONSULENZA GESTIONALE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -6565,
+        "2020": -5501,
+        "2021": -3049,
+        "2022": -5855,
+        "2023": -5738
+      },
+      "somma_risultati_eur": -26708,
+      "patrimonio_netto_2023_eur": 9540,
+      "pagamenti_enti_eur": {
+        "2019": 0,
+        "2020": 0,
+        "2021": null,
+        "2022": 0,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 11,
+        "RAZIONALIZZAZIONE": 2
+      }
+    },
+    {
+      "cf": "01660230226",
+      "denominazione": "BIORENDENA SRL",
+      "regione": "TRENTINO ALTO ADIGE",
+      "ateco": "LAVORI DI COSTRUZIONE SPECIALIZZATI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -4763,
+        "2020": -7589,
+        "2021": -3044,
+        "2022": -2982,
+        "2023": -4763
+      },
+      "somma_risultati_eur": -23141,
+      "patrimonio_netto_2023_eur": 233906,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "01896930664",
+      "denominazione": "DMC GRAN SASSO D'ITALIA, L'AQUILA E TERRE VESTINE - S.C. A R.L.",
+      "regione": "ABRUZZO",
+      "ateco": "ATTIVITÀ DI DIREZIONE AZIENDALE E DI CONSULENZA GESTIONALE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -1783,
+        "2020": -6173,
+        "2021": -6173,
+        "2022": -3182,
+        "2023": -4288
+      },
+      "somma_risultati_eur": -21599,
+      "patrimonio_netto_2023_eur": 86281,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "04983740756",
+      "denominazione": "LUMINA NANOBIOTECH SOCIETA' A RESPONSABILITA' LIMITATA",
+      "regione": "PUGLIA",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -113,
+        "2020": -3036,
+        "2021": -3603,
+        "2022": -3439,
+        "2023": -11370
+      },
+      "somma_risultati_eur": -21561,
+      "patrimonio_netto_2023_eur": 83066,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "04982010755",
+      "denominazione": "RESCUE CODE SOCIETA' A RESPONSABILITA' LIMITATA",
+      "regione": "PUGLIA",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -113,
+        "2020": -3036,
+        "2021": -5860,
+        "2022": -9108,
+        "2023": -2724
+      },
+      "somma_risultati_eur": -20841,
+      "patrimonio_netto_2023_eur": 22865,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "00576950216",
+      "denominazione": "TRANRUES S.R.L.",
+      "regione": "TRENTINO ALTO ADIGE",
+      "ateco": "COLTIVAZIONI AGRICOLE E PRODUZIONE DI PRODOTTI ANIMALI, CACCIA E SERVIZI CONNESSI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 879,
+        "2020": -804,
+        "2021": -4328,
+        "2022": -11851,
+        "2023": -4541
+      },
+      "somma_risultati_eur": -20645,
+      "patrimonio_netto_2023_eur": 84287,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "03633361203",
+      "denominazione": "KERLINE S.R.L.",
+      "regione": "EMILIA ROMAGNA",
+      "ateco": "COMMERCIO ALL'INGROSSO (ESCLUSO QUELLO DI AUTOVEICOLI E DI MOTOCICLI)",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -2971,
+        "2020": -4005,
+        "2021": -8104,
+        "2022": 329,
+        "2023": -4374
+      },
+      "somma_risultati_eur": -19125,
+      "patrimonio_netto_2023_eur": 23497,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "00265790105",
+      "denominazione": "FN - NUOVE TECNOLOGIE E SERVIZI AVANZATI S.R.L.",
+      "regione": "LAZIO",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -5027,
+        "2020": -4878,
+        "2021": 3065,
+        "2022": -9608,
+        "2023": -528
+      },
+      "somma_risultati_eur": -16976,
+      "patrimonio_netto_2023_eur": 13048,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "03815650712",
+      "denominazione": "PROMIS BIOTECH S.R.L.",
+      "regione": "PUGLIA",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 14279,
+        "2020": -14671,
+        "2021": -5365,
+        "2022": -7880,
+        "2023": -1087
+      },
+      "somma_risultati_eur": -14724,
+      "patrimonio_netto_2023_eur": 11856,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "06736620722",
+      "denominazione": "POLIMECH S.R.L. (STRUTTURE MECCANICHE INNOVATIVE)                IN SIGLA POLIMECH S.R.L.",
+      "regione": "PUGLIA",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -5694,
+        "2020": -3511,
+        "2021": -3360,
+        "2022": -2931,
+        "2023": 1594
+      },
+      "somma_risultati_eur": -13902,
+      "patrimonio_netto_2023_eur": 13014,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "03589940653",
+      "denominazione": "SVILUPPO SELE TANAGRO S.R.L.",
+      "regione": "CAMPANIA",
+      "ateco": "ATTIVITÀ DI DIREZIONE AZIENDALE E DI CONSULENZA GESTIONALE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 5,
+      "risultati_eur": {
+        "2019": -1372,
+        "2020": -1184,
+        "2021": -2806,
+        "2022": -975,
+        "2023": -2203
+      },
+      "somma_risultati_eur": -8540,
+      "patrimonio_netto_2023_eur": 9097,
+      "pagamenti_enti_eur": {
+        "2019": 0,
+        "2020": 265,
+        "2021": 2500,
+        "2022": 265,
+        "2023": 0
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 17,
+        "RAZIONALIZZAZIONE": 3
+      }
+    },
+    {
+      "cf": "01960890505",
+      "denominazione": "IUR.AP S.R.L.",
+      "regione": "TOSCANA",
+      "ateco": "ATTIVITÀ DI DIREZIONE AZIENDALE E DI CONSULENZA GESTIONALE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -1033,
+        "2020": 3076,
+        "2021": -1791,
+        "2022": -783,
+        "2023": -5294
+      },
+      "somma_risultati_eur": -5825,
+      "patrimonio_netto_2023_eur": 3719,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "03257100788",
+      "denominazione": "HIVE TECH S.C.A.R.L.",
+      "regione": "CALABRIA",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 32898,
+        "2020": -6239,
+        "2021": -713,
+        "2022": -8210,
+        "2023": -22060
+      },
+      "somma_risultati_eur": -4324,
+      "patrimonio_netto_2023_eur": 47997,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 2,
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "03410630234",
+      "denominazione": "PRADA COSTABELLA S.R.L.",
+      "regione": "VENETO",
+      "ateco": "TRASPORTO TERRESTRE E TRASPORTO MEDIANTE CONDOTTE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -6097,
+        "2020": -1688,
+        "2021": -2091,
+        "2022": -559,
+        "2023": 6271
+      },
+      "somma_risultati_eur": -4164,
+      "patrimonio_netto_2023_eur": 349880,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 2
+      }
+    },
+    {
+      "cf": "00857500508",
+      "denominazione": "CONSORZIO AQUARNO S.P.A.",
+      "regione": "TOSCANA",
+      "ateco": "ATTIVITÀ DI RACCOLTA, TRATTAMENTO E SMALTIMENTO DEI RIFIUTI; RECUPERO DEI MATERIALI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -682,
+        "2020": -41,
+        "2021": -108,
+        "2022": 66,
+        "2023": -592
+      },
+      "somma_risultati_eur": -1357,
+      "patrimonio_netto_2023_eur": 803150,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 3
+      }
+    },
+    {
+      "cf": "02665770216",
+      "denominazione": "CONSORZIO TALFERKRAFT SRL % KONSORTIUM TALFERKRAFT GMBH",
+      "regione": "TRENTINO ALTO ADIGE",
+      "ateco": "FORNITURA DI ENERGIA ELETTRICA, GAS, VAPORE E ARIA CONDIZIONATA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -7292,
+        "2020": -2784,
+        "2021": -6155,
+        "2022": -9963,
+        "2023": 25076
+      },
+      "somma_risultati_eur": -1118,
+      "patrimonio_netto_2023_eur": 37575,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "02128860836",
+      "denominazione": "SO.GE.PA.T. - SOCIETA' DI GESTIONE DEL PATTO TERRITORIALE MESSINAS.R.L.",
+      "regione": "SICILIA",
+      "ateco": "ALTRE ATTIVITÀ DI SERVIZI PER LA PERSONA",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -7091,
+        "2020": -8211,
+        "2021": -7973,
+        "2022": 35052,
+        "2023": -11220
+      },
+      "somma_risultati_eur": 557,
+      "patrimonio_netto_2023_eur": 34647,
+      "pagamenti_enti_eur": {
+        "2019": 0,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 5
+      }
+    },
+    {
+      "cf": "02089480228",
+      "denominazione": "ALTOGARDA GOLF S.R.L.",
+      "regione": "TRENTINO ALTO ADIGE",
+      "ateco": "ATTIVITÀ SPORTIVE, DI INTRATTENIMENTO E DI DIVERTIMENTO",
+      "stato_giuridico": "Inattiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -943,
+        "2020": 5215,
+        "2021": -798,
+        "2022": -792,
+        "2023": -789
+      },
+      "somma_risultati_eur": 1893,
+      "patrimonio_netto_2023_eur": 50084,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "11117251006",
+      "denominazione": "COIRICH - ITALIAN RESEARCH INFRASTRUCTURE FOR CULTURAL HERITAGE SOCIETA' CONSORTILE A RESPONSABILITA' LIMITATA",
+      "regione": "LAZIO",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -8604,
+        "2020": -2777,
+        "2021": -5362,
+        "2022": -7401,
+        "2023": 80835
+      },
+      "somma_risultati_eur": 56691,
+      "patrimonio_netto_2023_eur": 81410,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 2,
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "03433430273",
+      "denominazione": "CENTRO ITALIANO PACKAGING S.R.L.                                 ED IN FORMA ABBREVIATA 'CIP S.R.L.",
+      "regione": "VENETO",
+      "ateco": "ATTIVITÀ DEGLI STUDI DI ARCHITETTURA E D'INGEGNERIA; COLLAUDI ED ANALISI TECNICHE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -2472,
+        "2020": -1537,
+        "2021": -4145,
+        "2022": -2519,
+        "2023": 71129
+      },
+      "somma_risultati_eur": 60456,
+      "patrimonio_netto_2023_eur": -43515,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "02576730739",
+      "denominazione": "AGROMED S.R.L. SOCIETA' BENEFIT",
+      "regione": "PUGLIA",
+      "ateco": "ATTIVITÀ DI SUPPORTO PER LE FUNZIONI D'UFFICIO E ALTRI SERVIZI DI SUPPORTO ALLE IMPRESE",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -28605,
+        "2020": -34467,
+        "2021": -23375,
+        "2022": -26647,
+        "2023": 185471
+      },
+      "somma_risultati_eur": 72377,
+      "patrimonio_netto_2023_eur": 2033081,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "02903410989",
+      "denominazione": "LA CASTELLA SRL",
+      "regione": "LOMBARDIA",
+      "ateco": "COSTRUZIONE DI EDIFICI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 1253907,
+        "2020": -5532,
+        "2021": -44772,
+        "2022": -40454,
+        "2023": -41737
+      },
+      "somma_risultati_eur": 1121412,
+      "patrimonio_netto_2023_eur": 14378867,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 27,
+        "RAZIONALIZZAZIONE": 1
+      }
+    },
+    {
+      "cf": "00390120426",
+      "denominazione": "ANCONA INTERNATIONAL AIRPORT S.P.A.",
+      "regione": "MARCHE",
+      "ateco": "MAGAZZINAGGIO E ATTIVITÀ DI SUPPORTO AI TRASPORTI",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": 12402507,
+        "2020": -2286066,
+        "2021": -3235244,
+        "2022": -2024779,
+        "2023": -1758923
+      },
+      "somma_risultati_eur": 3097495,
+      "patrimonio_netto_2023_eur": 19483893,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    },
+    {
+      "cf": "10260750962",
+      "denominazione": "CHECKMAB S.R.L.",
+      "regione": "LOMBARDIA",
+      "ateco": "RICERCA SCIENTIFICA E SVILUPPO",
+      "stato_giuridico": "Attiva",
+      "esercizi_in_perdita": 4,
+      "risultati_eur": {
+        "2019": -265581,
+        "2020": -320803,
+        "2021": -345737,
+        "2022": -956868,
+        "2023": 7153124
+      },
+      "somma_risultati_eur": 5264135,
+      "patrimonio_netto_2023_eur": 10777333,
+      "pagamenti_enti_eur": {
+        "2019": null,
+        "2020": null,
+        "2021": null,
+        "2022": null,
+        "2023": null
+      },
+      "pagamenti_anomali": {},
+      "esiti_ricognizione_2023": {
+        "MANTENIMENTO": 1
+      }
+    }
+  ]
+}

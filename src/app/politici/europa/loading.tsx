@@ -8,7 +8,8 @@ export default function PoliticiEuropaLoading() {
   return (
     <main className="shell page">
       <div className="page-intro">
-        <h1>Caricamento eurodeputati…</h1>
+        {/* Not an h1: this screen and the finished page share the DOM until React swaps them. */}
+        <div className="loading-title" role="status">Caricamento eurodeputati…</div>
         <p>Stiamo preparando l’elenco ufficiale del Parlamento europeo.</p>
       </div>
     </main>

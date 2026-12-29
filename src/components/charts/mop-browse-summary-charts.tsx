@@ -201,7 +201,7 @@ export function MopBrowseSummaryCharts({
                     <div className={styles.track}>
                       <i
                         className={styles.barPlanned}
-                        style={{ width: `${plannedWidth}%` }}
+                        style={{ width: `${plannedWidth.toFixed(2)}%` }}
                       />
                     </div>
                     <b className={styles.barValue}>{euroCompact.format(row.plannedEuro)} €</b>
@@ -211,7 +211,7 @@ export function MopBrowseSummaryCharts({
                     <div className={styles.track}>
                       <i
                         className={styles.barActual}
-                        style={{ width: `${actualWidth}%` }}
+                        style={{ width: `${actualWidth.toFixed(2)}%` }}
                       />
                     </div>
                     <b className={styles.barValue}>{euroCompact.format(row.actualEuro)} €</b>

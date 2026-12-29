@@ -18,16 +18,6 @@ export const EPEA_CLASSES = [
   { code: "CEPA7_9", label: "Radiazioni, ricerca e sviluppo e altre attività" },
 ] as const;
 
-export function parseEpeaSelection(params: Record<string, string | string[] | undefined>) {
-  const year = params.anno ?? "2022";
-  const sector = params.settore ?? "S13_15";
-  if (typeof year !== "string" || !/^20(1[6-9]|2[0-2])$/.test(year)
-    || typeof sector !== "string" || !EPEA_SECTORS.some((item) => item.code === sector)) {
-    return null;
-  }
-  return { year: Number(year), sector: sector as EpeaSector };
-}
-
 /** One national expenditure observation per cell; never sum accounting aggregates. */
 export function buildEpeaView(rows: IstatEpeaData["rows"], year: number, sector: EpeaSector) {
   if (!EPEA_YEARS.some((value) => value === year) || !EPEA_SECTORS.some((item) => item.code === sector)) {

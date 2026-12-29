@@ -1,402 +1,187 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { compactEuroFromCents, integer, longDate, percent } from "@/lib/format";
-import {
-  buildPovertaPageView,
-  type PovertaAbsoluteThresholdView,
-  type PovertaAropeView,
-  type PovertaFamilyView,
-  type PovertaRelativeThresholdView,
-} from "@/lib/poverta-page";
+
+import { Colonne } from "@/components/dossier/colonne";
+import dossier from "@/components/dossier/dossier.module.css";
+import { euro, numero, uno } from "@/components/dossier/formato";
+import { Fonti, Indice, Sezione } from "@/components/dossier/parti";
+import { Andamento, Righe, Tabella } from "@/components/economia/grafici";
+import { RegionCrest, RegionCrestAttribution } from "@/components/region-crest";
+import { publicPageMetadata } from "@/lib/page-metadata";
+import { buildPovertaPageView, type PovertaFamilyView } from "@/lib/poverta-page";
+
 import styles from "./poverta.module.css";
 
-export const metadata: Metadata = {
-  title: "Povertà assoluta, relativa e AROPE",
+// Static page: the data are read once, during the build. A visit reads nothing.
+export const dynamic = "force-static";
+
+export const metadata = publicPageMetadata({
+  path: "/poverta",
+  title: "Povertà in Italia: quante famiglie, dove e sotto quale soglia",
   description:
-    "Indicatori ufficiali ISTAT di povertà assoluta e relativa, soglie monetarie e AROPE Eurostat (Europa 2030). Misure distinte, mai sommate.",
-};
+    "Famiglie e persone in povertà assoluta e relativa dal 2014 al 2024, regione per regione, le soglie mensili in euro e il rischio di povertà o esclusione sociale secondo Eurostat.",
+});
 
-function rate(value: number | null): string {
-  return value === null ? "Non disponibile" : percent(value);
-}
+const tasso = (n: number | null) => (n === null ? "non diffuso" : `${uno(n)}%`);
+const soldi = (cents: number | null) => (cents === null ? "non pubblicata" : `${numero(cents / 100)} €`);
+/** Counts come from the source in thousands. */
+const persone = (migliaia: number | null) => (migliaia === null ? "non disponibile" : migliaia >= 1000 ? `${uno(migliaia / 1000)} milioni` : `${numero(migliaia)} mila`);
 
-function money(valueHundredths: number | null): string {
-  return valueHundredths === null ? "Non disponibile" : compactEuroFromCents(valueHundredths);
-}
+const luogo = (area: string) => `${area === "Isole" ? "nelle" : "nel"} ${area}`;
 
-function aropeRate(tenths: number): string {
-  return percent(tenths / 10);
-}
-
-function aropePersons(thousands: number): string {
-  return `${integer(thousands)} mila`;
-}
-
-function FamilySection({ family }: { family: PovertaFamilyView }) {
-  const latest = family.series.find((point) => point.year === family.latestYear);
-  const seriesId = `serie-${family.key}`;
-  const areasId = `ripartizioni-${family.key}`;
-
+function TabellaFamiglia({ family }: Readonly<{ family: PovertaFamilyView }>) {
   return (
-    <section className={styles.family} aria-labelledby={`titolo-${family.key}`}>
-      <h2 id={`titolo-${family.key}`}>{family.title}</h2>
-      <p className={styles.definition}>{family.definition}</p>
-
-      <dl className={styles.latest}>
-        <div className={styles.latestItem}>
-          <dt className={styles.latestLabel}>Famiglie, {family.latestYear}</dt>
-          <dd className={styles.latestValue}>{rate(latest?.households ?? null)}</dd>
-        </div>
-        <div className={styles.latestItem}>
-          <dt className={styles.latestLabel}>Individui, {family.latestYear}</dt>
-          <dd className={styles.latestValue}>{rate(latest?.individuals ?? null)}</dd>
-        </div>
-      </dl>
-
-      <div className={styles.tables}>
-        <div
-          className="table-scroll"
-          role="region"
-          aria-labelledby={seriesId}
-          tabIndex={0}
-        >
-          <table className="table">
-            <caption id={seriesId} className="table-caption">
-              Serie nazionale dal {family.period.from} al {family.period.to}: incidenza in Italia
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Anno</th>
-                <th scope="col" className="num">Famiglie</th>
-                <th scope="col" className="num">Individui</th>
-              </tr>
-            </thead>
-            <tbody>
-              {family.series.map((point) => (
-                <tr key={point.year}>
-                  <th scope="row">{point.year}</th>
-                  <td className="num">{rate(point.households)}</td>
-                  <td className="num">{rate(point.individuals)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div
-          className="table-scroll"
-          role="region"
-          aria-labelledby={areasId}
-          tabIndex={0}
-        >
-          <table className="table">
-            <caption id={areasId} className="table-caption">
-              Ripartizioni nel {family.latestYear}: incidenza fra le famiglie
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Ripartizione</th>
-                <th scope="col" className="num">Famiglie</th>
-              </tr>
-            </thead>
-            <tbody>
-              {family.areas.map((area) => (
-                <tr key={area.code}>
-                  <th scope="row">{area.label}</th>
-                  <td className="num">{rate(area.households)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <p className={styles.sourceNote}>
-        Fonte: ISTAT, dataflow <code>{family.source.dataflowId}</code> · acquisito il{" "}
-        {longDate(family.source.observedAt)} · licenza {family.source.licenseId === "not-declared" ? "non dichiarata" : family.source.licenseId} ·{" "}
-        <a href={family.source.landingUrl}>vai al databrowser ISTAT</a>
-      </p>
-    </section>
+    <Tabella
+      titolo="Tutti gli anni" etichetta={`${family.title} in Italia, per anno`}
+      colonne={["Anno", "Famiglie", "Persone", "Famiglie, in migliaia", "Persone, in migliaia", "Distanza media dalla soglia"]}
+      righe={family.series.map((p) => [String(p.year), tasso(p.households), tasso(p.individuals), p.householdsThousands === null ? "non disponibile" : numero(p.householdsThousands), p.individualsThousands === null ? "non disponibile" : numero(p.individualsThousands), tasso(p.intensity)]).reverse()}
+    />
   );
 }
 
-function AbsoluteThresholdSection({ threshold }: { threshold: PovertaAbsoluteThresholdView }) {
-  const tableId = "soglia-assoluta-regioni";
+function Territori({ family }: Readonly<{ family: PovertaFamilyView }>) {
+  const ultimo = family.series.at(-1)!;
   return (
-    <section className={styles.family} aria-labelledby="titolo-soglia-assoluta">
-      <h2 id="titolo-soglia-assoluta">Soglia monetaria di povertà assoluta</h2>
-      <p className={styles.definition}>
-        Importo mensile sotto il quale una famiglia è considerata in povertà assoluta.
-        Non è un&apos;incidenza percentuale e non si somma né si confronta con le tabelle sopra.
-      </p>
-      <p className={styles.definition}>
-        Contesto per il {threshold.year}: profilo <strong>{threshold.householdTypology.label}</strong>
-        {" "}in <strong>{threshold.municipalitySize.label}</strong>. Altre combinazioni restano
-        disponibili via API e MCP.
-      </p>
-
-      <div
-        className="table-scroll"
-        role="region"
-        aria-labelledby={tableId}
-        tabIndex={0}
-      >
-        <table className="table">
-          <caption id={tableId} className="table-caption">
-            Soglia mensile per regione nel {threshold.year}, ordine geografico della fonte
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Regione</th>
-              <th scope="col" className="num">Soglia mensile</th>
-            </tr>
-          </thead>
-          <tbody>
-            {threshold.regions.map((region) => (
-              <tr key={region.code}>
-                <th scope="row">{region.label}</th>
-                <td className="num">{money(region.valueHundredths)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <p className={styles.sourceNote}>
-        Fonte: ISTAT, dataflow <code>{threshold.source.dataflowId}</code> · acquisito il{" "}
-        {longDate(threshold.source.observedAt)} · licenza{" "}
-        {threshold.source.licenseId === "not-declared" ? "non dichiarata" : threshold.source.licenseId} ·{" "}
-        <a href={threshold.source.landingUrl}>vai al databrowser ISTAT</a> ·{" "}
-        <Link
-          href={`/api/territori/poverta-soglia-assoluta?${new URLSearchParams({
-            anno: "2024",
-            tipologia: "40",
-            ampiezza: "INH_OTH_UN5000",
-          }).toString()}`}
-        >
-          stessa selezione via API
-        </Link>
-      </p>
-    </section>
-  );
-}
-
-function RelativeThresholdSection({ threshold }: { threshold: PovertaRelativeThresholdView }) {
-  const tableId = "soglia-relativa-ampiezze";
-  return (
-    <section className={styles.family} aria-labelledby="titolo-soglia-relativa">
-      <h2 id="titolo-soglia-relativa">Soglia monetaria di povertà relativa</h2>
-      <p className={styles.definition}>
-        Importo mensile nazionale sotto il quale una famiglia è considerata in povertà relativa.
-        Non è un&apos;incidenza percentuale e non si confronta con la soglia assoluta né con le
-        tabelle di incidenza sopra.
-      </p>
-      <p className={styles.definition}>
-        Contesto per il {threshold.year}, solo Italia, per ampiezza del nucleo. L&apos;anno{" "}
-        {threshold.excludedYear} è escluso dalla serie pubblicata perché i valori della fonte sono
-        incoerenti con il resto della serie.
-      </p>
-
-      <div
-        className="table-scroll"
-        role="region"
-        aria-labelledby={tableId}
-        tabIndex={0}
-      >
-        <table className="table">
-          <caption id={tableId} className="table-caption">
-            Soglia mensile nazionale per ampiezza familiare nel {threshold.year}
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Componenti</th>
-              <th scope="col" className="num">Soglia mensile</th>
-            </tr>
-          </thead>
-          <tbody>
-            {threshold.rows.map((row) => (
-              <tr key={row.code}>
-                <th scope="row">{row.label}</th>
-                <td className="num">{money(row.valueHundredths)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <p className={styles.sourceNote}>
-        Fonte: ISTAT, dataflow <code>{threshold.source.dataflowId}</code> · acquisito il{" "}
-        {longDate(threshold.source.observedAt)} · licenza{" "}
-        {threshold.source.licenseId === "not-declared" ? "non dichiarata" : threshold.source.licenseId} ·{" "}
-        <a href={threshold.source.landingUrl}>vai al databrowser ISTAT</a> ·{" "}
-        <Link
-          href={`/api/territori/poverta-soglia-relativa?${new URLSearchParams({
-            territorio: "IT",
-            anno: String(threshold.year),
-          }).toString()}`}
-        >
-          stessa selezione via API
-        </Link>
-      </p>
-    </section>
-  );
-}
-
-function AropeSection({ arope }: { arope: PovertaAropeView }) {
-  const latest = arope.rows.find((row) => row.year === arope.latestYear);
-  const tableId = "arope-serie";
-  return (
-    <section className={styles.family} aria-labelledby="titolo-arope">
-      <h2 id="titolo-arope">Rischio di povertà o esclusione sociale (AROPE)</h2>
-      <p className={styles.definition}>{arope.definitionNote}</p>
-      <p className={styles.definition}>
-        Contesto nazionale Europa 2030 (Eurostat <code>ilc_peps01n</code>). Non è la povertà
-        assoluta né quella relativa ISTAT: restano misure separate, senza somme o differenze.
-      </p>
-
-      <dl className={styles.latest}>
-        <div className={styles.latestItem}>
-          <dt className={styles.latestLabel}>Tasso, {arope.latestYear}</dt>
-          <dd className={styles.latestValue}>{latest ? aropeRate(latest.rateTenths) : "Non disponibile"}</dd>
-        </div>
-        <div className={styles.latestItem}>
-          <dt className={styles.latestLabel}>Persone, {arope.latestYear}</dt>
-          <dd className={styles.latestValue}>
-            {latest ? aropePersons(latest.personsThousands) : "Non disponibile"}
-          </dd>
-        </div>
-      </dl>
-
-      <div className="table-scroll" role="region" aria-labelledby={tableId} tabIndex={0}>
-        <table className="table">
-          <caption id={tableId} className="table-caption">
-            Serie nazionale AROPE, Italia
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Anno</th>
-              <th scope="col" className="num">Tasso</th>
-              <th scope="col" className="num">Persone</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[...arope.rows].reverse().map((row) => (
-              <tr key={row.year}>
-                <th scope="row">{row.year}</th>
-                <td className="num">{aropeRate(row.rateTenths)}</td>
-                <td className="num">{aropePersons(row.personsThousands)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <p className={styles.sourceNote}>
-        Fonte: Eurostat, dataset <code>{arope.source.dataflowId}</code> · acquisito il{" "}
-        {longDate(arope.source.observedAt)} · licenza {arope.source.licenseId} ·{" "}
-        <a href={arope.source.landingUrl}>vai al databrowser Eurostat</a> ·{" "}
-        <Link
-          href={`/api/spese/arope?${new URLSearchParams({
-            territorio: "IT",
-            anno: String(arope.latestYear),
-          }).toString()}`}
-        >
-          stessa selezione via API
-        </Link>
-      </p>
-    </section>
+    <Righe
+      etichetta={`Famiglie in ${family.title.toLowerCase()} nel ${family.latestYear}, per area`}
+      righe={[...family.areas.map((a) => ({ id: a.code, nome: a.label, valore: a.households, testo: tasso(a.households) })), { id: "IT", nome: "Italia", valore: ultimo.households, testo: tasso(ultimo.households), scelto: true }]}
+    />
   );
 }
 
 export default function PovertaPage() {
   const view = buildPovertaPageView();
   const [assoluta, relativa] = view.families;
+  const { regioni, absoluteThreshold: soglia, relativeThreshold: sogliaRelativa, arope } = view;
+  const [primo, ultimo] = [assoluta.series[0], assoluta.series.at(-1)!];
+  const relativaUltimo = relativa.series.at(-1)!;
+  const [aropePrimo, aropeUltimo] = [arope.rows[0], arope.rows.at(-1)!];
+  const areaPiu = assoluta.areas.reduce((m, a) => ((a.households ?? 0) > (m.households ?? 0) ? a : m));
+  const areaMeno = assoluta.areas.reduce((m, a) => ((a.households ?? Infinity) < (m.households ?? Infinity) ? a : m));
+  const [sola, famiglia] = soglia.profili;
+  const sotto = regioni.righe.filter((r) => r.valori.includes(null)).map((r) => r.label);
 
   return (
-    <main className={`shell page ${styles.page}`}>
+    <main className={`shell page ${dossier.pagina}`}>
       <header className="page-intro">
-
-        <h1>Povertà in Italia</h1>
-        <p>
-          Gli indicatori ufficiali ISTAT, dal {assoluta.period.from} al {assoluta.period.to}, per
-          l&apos;Italia e le sue ripartizioni. Sono <strong>due misure distinte</strong>: la povertà
-          assoluta guarda al costo di un paniere di beni essenziali, quella relativa alla distanza
-          dalla spesa media delle famiglie italiane. Sotto, in sezioni separate, le soglie monetarie
-          e l&apos;AROPE Eurostat (Europa 2030): contesti diversi, mai sommati.
-        </p>
-        <p className={styles.leadLinks}>
-          <Link className="link-arrow" href="/disuguaglianza">Distribuzione dei redditi</Link>
-          <Link className="link-arrow" href="/fonti">Registro delle fonti</Link>
-          <Link className="link-arrow" href="/dati">Catalogo dati</Link>
-        </p>
+        <h1>Quante famiglie sono in povertà</h1>
+        <p>Povertà assoluta e relativa dal {primo.year} al {ultimo.year}, le differenze fra i territori, le soglie in euro e il rischio di povertà o esclusione sociale.</p>
       </header>
+      <dl className="stat-strip">
+        <div><dt>Famiglie in povertà assoluta</dt><dd data-testid="poverta-famiglie">{tasso(ultimo.households)}</dd><span className="stat-note">{persone(ultimo.householdsThousands)}, {ultimo.year}</span></div>
+        <div><dt>Persone in povertà assoluta</dt><dd>{tasso(ultimo.individuals)}</dd><span className="stat-note">{persone(ultimo.individualsThousands)}, {ultimo.year}</span></div>
+        <div><dt>Famiglie in povertà relativa</dt><dd>{tasso(relativaUltimo.households)}</dd><span className="stat-note">{persone(relativaUltimo.householdsThousands)}, {relativaUltimo.year}</span></div>
+        <div><dt>A rischio di povertà o esclusione</dt><dd>{tasso(aropeUltimo.rateTenths / 10)}</dd><span className="stat-note">{persone(aropeUltimo.personsThousands)} di persone, {aropeUltimo.year}</span></div>
+      </dl>
+      <Indice voci={[["assoluta", "Povertà assoluta"], ["territori", "Territori"], ["relativa", "Povertà relativa"], ["regioni", "Regioni"], ["soglie", "Soglie in euro"], ["rischio", "Rischio di povertà"], ["metodo", "Fonti"]]} />
 
-      <div className={styles.families}>
-        <FamilySection family={assoluta} />
-        <FamilySection family={relativa} />
-        <AbsoluteThresholdSection threshold={view.absoluteThreshold} />
-        <RelativeThresholdSection threshold={view.relativeThreshold} />
-        <AropeSection arope={view.arope} />
-      </div>
+      <Sezione id="assoluta" titolo="La povertà assoluta">
+        <p>
+          Una famiglia è in povertà assoluta quando la sua spesa mensile è più bassa del costo di un insieme di beni e servizi essenziali.
+          Le persone in questa condizione erano {persone(primo.individualsThousands)} nel {primo.year} e {persone(ultimo.individualsThousands)} nel {ultimo.year}.
+        </p>
+        <Andamento etichetta="Persone in povertà assoluta" scrivi={(n) => `${uno(n)}%`} cifra={uno} punti={assoluta.series.map((p) => ({ id: String(p.year), nome: String(p.year), sotto: String(p.year), valore: p.individuals }))} />
+        <p className={dossier.nota}>Persone in povertà assoluta ogni 100 residenti.</p>
+        <p>In media le famiglie in povertà assoluta spendono il {tasso(ultimo.intensity)} in meno della soglia.</p>
+        <TabellaFamiglia family={assoluta} />
+      </Sezione>
 
-      <details className="data-details">
-        <summary>Definizioni, limiti e copertura</summary>
-      <section className="notice" aria-labelledby="limiti-pagina">
-        <h2 id="limiti-pagina">Come leggere gli indicatori</h2>
-        <p>
-          <strong>Non è spesa pubblica.</strong> Questi numeri dicono quante famiglie e quante
-          persone vivono sotto una soglia, non quanto lo Stato spende per contrastare la povertà.
-          Non vanno sommati né accostati a SIOPE, ai bilanci OpenBDAP o all&apos;IRPEF dichiarata.
-        </p>
-        <p>
-          <strong>Le due misure non si sommano e non si sottraggono.</strong> Sono entrambe
-          percentuali di famiglie, ma rispondono a domande diverse e gli insiemi non sono annidati:
-          non esiste un totale «povertà», e la differenza fra le due non è una grandezza dotata di
-          significato.
-        </p>
-        <p>
-          <strong>Le soglie monetarie non sono incidenze.</strong> Gli importi mensili delle sezioni
-          dedicate non si confrontano né si sommano con le percentuali di famiglie o individui, né
-          fra soglia assoluta e relativa (territori e definizioni diverse). Non inventiamo un «gap»
-          rispetto alla soglia: la fonte non lo pubblica. Nella soglia relativa l&apos;anno{" "}
-          {view.relativeThreshold.excludedYear} è escluso perché i valori della fonte sono
-          incoerenti con il resto della serie.
-        </p>
-        <p>
-          <strong>AROPE non è povertà assoluta né relativa.</strong> È l&apos;indicatore composito
-          Europa 2030 pubblicato da Eurostat (<code>{view.arope.source.dataflowId}</code>): rischio
-          di povertà, grave deprivazione materiale e sociale, bassa intensità di lavoro. Non si
-          somma né si confronta con le tabelle ISTAT sopra.
-        </p>
-        <p>
-          <strong>Non c&apos;è una classifica.</strong> Le ripartizioni e le regioni sono elencate in
-          ordine geografico, non per valore, e la pagina non attribuisce la povertà di un territorio
-          a una manovra, a un governo o a una responsabilità locale.
-        </p>
-        <p>
-          ISTAT non pubblica la povertà a livello comunale: è un&apos;indagine campionaria, e per la
-          povertà assoluta l&apos;incidenza si ferma alle ripartizioni mentre la soglia monetaria
-          assoluta espone le regioni per profili familiari; la soglia relativa resta nazionale.
-        </p>
-      </section>
+      <Sezione id="territori" titolo="Dove è più diffusa">
+        <p>La quota più alta di famiglie in povertà assoluta è {luogo(areaPiu.label)} ({tasso(areaPiu.households)}), la più bassa {luogo(areaMeno.label)} ({tasso(areaMeno.households)}).</p>
+        <Territori family={assoluta} />
+        <Tabella
+          titolo="Numeri per area" etichetta={`Povertà assoluta e relativa per area nel ${assoluta.latestYear}`}
+          colonne={["Area", "Povertà assoluta, famiglie", "Povertà assoluta, persone", "Famiglie, in migliaia", "Povertà relativa, famiglie", "Povertà relativa, persone"]}
+          righe={assoluta.areas.map((a, i) => [a.label, tasso(a.households), tasso(a.individuals), a.householdsThousands === null ? "non disponibile" : numero(a.householdsThousands), tasso(relativa.areas[i].households), tasso(relativa.areas[i].individuals)])}
+        />
+        <p className={dossier.nota}>Percentuale di famiglie, {assoluta.latestYear}. Per la povertà assoluta l&apos;ISTAT non pubblica dati regionali o comunali.</p>
+      </Sezione>
 
-      <section aria-labelledby="nota-ripartizioni">
-        <h2 id="nota-ripartizioni">Perché Nord e Mezzogiorno non sono in tabella</h2>
+      <Sezione id="relativa" titolo="La povertà relativa">
         <p>
-          La fonte pubblica anche{" "}
-          {view.excludedComposites.map((area, index) => (
-            <span key={area.code}>
-              {index > 0 ? " e " : ""}
-              <strong>{area.label}</strong>
-            </span>
+          Una famiglia è in povertà relativa quando spende meno di una soglia calcolata sulla spesa media delle famiglie italiane.
+          Può rientrare anche nella povertà assoluta, quindi le due percentuali non si sommano.
+        </p>
+        <Andamento etichetta="Famiglie in povertà relativa" scrivi={(n) => `${uno(n)}%`} cifra={uno} punti={relativa.series.map((p) => ({ id: String(p.year), nome: String(p.year), sotto: String(p.year), valore: p.households }))} />
+        <p className={dossier.nota}>Famiglie in povertà relativa ogni 100 famiglie.</p>
+        <TabellaFamiglia family={relativa} />
+      </Sezione>
+
+      <Sezione id="regioni" titolo="La povertà relativa, regione per regione">
+        <p>Famiglie in povertà relativa dal {regioni.anni[0]} al {regioni.anni.at(-1)}. A destra c&apos;è il dato del {regioni.anni.at(-1)}; in Italia è il {tasso(regioni.italia.at(-1)!)}.</p>
+        <ol className={styles.regioni}>
+          {regioni.righe.map((r) => (
+            <li key={r.code} data-regione={r.code}>
+              <span><RegionCrest regionCode={r.istat} decorative />{r.label}</span>
+              <Colonne anni={regioni.anni} valori={r.valori} nome={r.label} formato={(n) => `${uno(n)}%`} />
+              <strong>{tasso(r.valori.at(-1)!)}</strong>
+            </li>
           ))}
-          , che però sono aggregazioni delle ripartizioni già elencate sopra: Nord somma Nord-ovest e
-          Nord-est, Mezzogiorno somma Sud e Isole. Metterli nella stessa tabella accanto alle loro
-          parti sarebbe un doppio conteggio, quindi restano fuori dall&apos;elenco e sono disponibili
-          via API per chi li cerca.
+        </ol>
+        <p className={dossier.nota}>
+          Regioni in ordine geografico, da nord a sud. Ogni grafico ha la propria scala. Sono stime da un&apos;indagine a campione: nelle regioni piccole possono cambiare molto da un anno all&apos;altro. Dove manca una colonna l&apos;ISTAT non ha diffuso il dato ({sotto.join(", ")}).
         </p>
-      </section>
-      </details>
+        <Tabella
+          titolo="Tutti gli anni, tutte le regioni" etichetta="Famiglie in povertà relativa per regione e anno, in percentuale"
+          colonne={["Regione", ...regioni.anni.map(String)]}
+          righe={[...regioni.righe.map((r) => [r.label, ...r.valori.map(tasso)]), ["Italia", ...regioni.italia.map(tasso)]]}
+        />
+        <RegionCrestAttribution />
+      </Sezione>
+
+      <Sezione id="soglie" titolo="Sotto quale spesa si è poveri">
+        <p>La soglia della povertà assoluta cambia con la regione, la dimensione del comune e la composizione della famiglia. Qui sotto ci sono le spese mensili del {soglia.year} nei comuni fino a 50.000 abitanti.</p>
+        <div className={dossier.due}>
+          {[sola, famiglia].map((p) => (
+            <div key={p.code} data-profilo={p.code}>
+              <h4>{p.nome}</h4>
+              <Righe etichetta={`Soglia mensile di povertà assoluta: ${p.nome}`} righe={p.righe.map((r) => ({ id: r.code, nome: r.label, valore: r.valori[0], testo: soldi(r.valori[0]) }))} />
+            </div>
+          ))}
+        </div>
+        {[sola, famiglia].map((p) => (
+          <Tabella key={p.code} titolo={`${p.nome}: anche nelle città`} etichetta={`Soglia mensile per regione e tipo di comune: ${p.nome}`} colonne={["Regione", ...soglia.comuni.map((c) => c.nome)]} righe={p.righe.map((r) => [r.label, ...r.valori.map(soldi)])} />
+        ))}
+        <h3>La soglia della povertà relativa</h3>
+        <p>È uguale in tutta Italia e dipende da quante persone vivono insieme. Spesa mensile del {sogliaRelativa.year}.</p>
+        <Righe etichetta={`Soglia mensile di povertà relativa nel ${sogliaRelativa.year}`} righe={sogliaRelativa.rows.map((r) => ({ id: r.code, nome: r.label === "1" ? "1 persona" : `${r.label} persone`, valore: r.valueHundredths, testo: soldi(r.valueHundredths) }))} />
+        <Tabella
+          titolo="Soglie relative di tutti gli anni" etichetta="Soglia mensile di povertà relativa per anno e numero di persone"
+          colonne={["Anno", ...sogliaRelativa.rows.map((r) => (r.label === "1" ? "1 persona" : `${r.label} persone`))]}
+          righe={sogliaRelativa.serie.map((s) => [String(s.year), ...s.valori.map(euro)]).reverse()}
+        />
+        <p className={dossier.nota}>Manca il {sogliaRelativa.excludedYear}: i valori pubblicati dalla fonte per quell&apos;anno sono incoerenti con tutti gli altri.</p>
+      </Sezione>
+
+      <Sezione id="rischio" titolo="Il rischio di povertà o esclusione sociale">
+        <p>
+          È la misura usata nell&apos;Unione europea. Conta chi si trova in almeno una di queste condizioni: un reddito sotto il 60% di quello mediano, una grave deprivazione materiale e sociale, una famiglia in cui si lavora molto poco. Ogni persona è contata una volta sola.
+          Dal {aropePrimo.year} al {aropeUltimo.year} si è passati da {persone(aropePrimo.personsThousands)} a {persone(aropeUltimo.personsThousands)} di persone.
+        </p>
+        <Andamento etichetta="Persone a rischio di povertà o esclusione sociale" scrivi={(n) => `${uno(n)}%`} cifra={uno} punti={arope.rows.map((r) => ({ id: String(r.year), nome: String(r.year), sotto: String(r.year), valore: r.rateTenths / 10 }))} />
+        <p className={dossier.nota}>Persone a rischio ogni 100 residenti.</p>
+        <Tabella titolo="Tutti gli anni" etichetta="Persone a rischio di povertà o esclusione sociale per anno" colonne={["Anno", "Quota", "Persone, in migliaia"]} righe={arope.rows.map((r) => [String(r.year), tasso(r.rateTenths / 10), numero(r.personsThousands)]).reverse()} />
+      </Sezione>
+
+      <Sezione id="metodo" titolo="Come leggere i numeri">
+        <p>
+          Le tre misure rispondono a domande diverse: quanto costa l&apos;essenziale, quanto si è lontani dalla spesa media, quanto pesano insieme reddito, lavoro e privazioni. Per questo danno percentuali diverse.
+          Tutte vengono da indagini a campione e i dati ISTAT di questa pagina partono dal {primo.year}, quando comincia la serie attuale.
+        </p>
+        <p>Come si distribuiscono i redditi è nella pagina <Link href="/disuguaglianza" prefetch={false}>Disuguaglianza</Link>.</p>
+        <Fonti
+          aggiornato={[assoluta, relativa, regioni, soglia, sogliaRelativa, arope].map((v) => v.source.observedAt).sort().at(-1)}
+          fonti={[
+            { id: "assoluta", nome: "Povertà assoluta e relativa", ente: "ISTAT", url: assoluta.source.landingUrl, periodo: `${primo.year}-${ultimo.year}` },
+            { id: "regioni", nome: "Povertà relativa per regione", ente: "ISTAT", url: regioni.source.landingUrl, periodo: `${regioni.anni[0]}-${regioni.anni.at(-1)}` },
+            { id: "soglia-assoluta", nome: "Soglie di povertà assoluta", ente: "ISTAT", url: soglia.source.landingUrl, periodo: String(soglia.year) },
+            { id: "soglia-relativa", nome: "Soglie di povertà relativa", ente: "ISTAT", url: sogliaRelativa.source.landingUrl, periodo: `${sogliaRelativa.serie[0].year}-${sogliaRelativa.year}` },
+            { id: "rischio", nome: "Rischio di povertà o esclusione sociale", ente: "Eurostat", url: arope.source.landingUrl, periodo: `${aropePrimo.year}-${aropeUltimo.year}` },
+          ]}
+        />
+        <p className={dossier.nota}>
+          Scarica i dati: <a href={`/api/territori/poverta-regioni?anno=${regioni.anni.at(-1)}`}>regioni</a>, <a href={`/api/territori/poverta-soglia-assoluta?anno=${soglia.year}&tipologia=${soglia.householdTypology.code}&ampiezza=${soglia.municipalitySize.code}`}>soglie assolute</a>, <a href={`/api/territori/poverta-soglia-relativa?territorio=IT&anno=${sogliaRelativa.year}`}>soglie relative</a>, <a href={`/api/spese/arope?territorio=IT&anno=${arope.latestYear}`}>rischio di povertà</a>.
+        </p>
+      </Sezione>
     </main>
   );
 }

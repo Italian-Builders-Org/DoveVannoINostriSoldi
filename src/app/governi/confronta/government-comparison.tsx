@@ -24,7 +24,7 @@ import {
 import styles from "../government-scorecard.module.css";
 
 type ComparisonOption = GovernmentScorecardV6Ui["compare"]["options"][number];
-const VIEWBOX = { width: 560, height: 220, left: 54, right: 18, top: 16, bottom: 36 } as const;
+const VIEWBOX = { width: 560, height: 240, left: 98, right: 10, top: 18, bottom: 44 } as const;
 
 function formatDate(value: string): string {
   const [year, month, day] = value.split("-");
@@ -87,12 +87,15 @@ function ComparisonChart({
     : VIEWBOX.left + ((periodIndexes.get(period) ?? 0) / (periods.length - 1)) * plotWidth;
   const y = (value: number) => VIEWBOX.top + ((maximum - value) / (maximum - minimum)) * plotHeight;
   const ticks = Array.from({ length: 4 }, (_, index) => maximum - ((maximum - minimum) * index) / 3);
-  const axisStep = Math.max(1, Math.ceil(periods.length / 5));
-  const axisPeriods = periods.filter((_, index) => index % axisStep === 0 || index === periods.length - 1);
+  // Always include the endpoints. A fixed step can leave the last two dates one month apart.
+  const lastIndex = periods.length - 1;
+  const axisPeriods = periods.filter((_, index) =>
+    index === 0 || index === lastIndex || (lastIndex > 1 && index === Math.round(lastIndex / 2)),
+  );
 
   return (
     <div className={styles.comparisonChart}>
-      <h3 id={titleId}>Grafico per {option.label}</h3>
+      <h3 className="sr-only" id={titleId}>Grafico per {option.label}</h3>
       <p>Dal {formatGovernmentChartPeriod(periods[0]!)} al {formatGovernmentChartPeriod(periods.at(-1)!)} · {chart.frequency} · {chart.unit}</p>
       {startBoundaryPeriod === null ? null : (
         <p>Periodo di insediamento: {formatGovernmentChartPeriod(startBoundaryPeriod)} · può includere giorni precedenti al giuramento.</p>
@@ -126,7 +129,15 @@ function ComparisonChart({
           })}
           <line className={styles.chartAxisLine} x1={VIEWBOX.left} x2={VIEWBOX.width - VIEWBOX.right} y1={VIEWBOX.top + plotHeight} y2={VIEWBOX.top + plotHeight} />
           {axisPeriods.map((period) => (
-            <text className={styles.chartAxisLabel} x={x(period)} y={VIEWBOX.height - 10} textAnchor="middle" key={period}>{formatGovernmentChartPeriod(period)}</text>
+            <text
+              key={period}
+              className={styles.chartAxisLabel}
+              x={x(period)}
+              y={VIEWBOX.height - 10}
+              textAnchor={period === periods[0] ? "start" : period === periods.at(-1) ? "end" : "middle"}
+            >
+              {formatGovernmentChartPeriod(period)}
+            </text>
           ))}
           {series.map((country) => splitGovernmentChartAtMissingPeriods(country.points, periods).map((segment, index) => (
             <path
@@ -220,14 +231,13 @@ export function GovernmentComparison({
   const chart = charts.status === "ready" ? charts.slides.find((candidate) => candidate.indicator_id === indicatorId) : undefined;
 
   if (!chart || charts.status !== "ready") {
-    return <main className={`${styles.page} ${styles.comparisonPage}`}><p className={styles.emptyState}>Confronto non disponibile.</p></main>;
+    return <main className={`shell ${styles.page} ${styles.comparisonPage}`}><p className={styles.emptyState}>Confronto non disponibile.</p></main>;
   }
 
   return (
-    <main className={`${styles.page} ${styles.comparisonPage}`} id="contenuto-principale">
+    <main className={`shell ${styles.page} ${styles.comparisonPage}`} id="contenuto-principale">
       <header className={styles.comparisonPageHeader}>
-        <Link href="/governi">← Torna alla pagella dei governi</Link>
-        <span className={styles.sectionEyebrow}>Confronto tra governi</span>
+        <Link href="/governi">← Pagella dei governi</Link>
         <h1>{left.label} e {right.label}</h1>
         <p>Stesso indicatore, dati pubblicati nei rispettivi mandati.</p>
       </header>

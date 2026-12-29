@@ -351,8 +351,10 @@ procedura mirata invece di una revisione generale del repository:
 ## Licenza dei contributi
 
 Inviando una pull request accetti che il tuo contributo sia incluso nel progetto
-sotto GNU Affero GPL v3 (vedi `LICENSE`). Per usi proprietari o commerciali
-senza obblighi AGPL vale quanto descritto in `COMMERCIAL.md`.
+sotto GNU Affero GPL v3, con le condizioni aggiuntive su crediti e marchio
+previste dalla sezione 7 (vedi `LICENSE`). Resti titolare del tuo contributo e
+autorizzi DoveVannoINostriSoldi a distribuirlo anche con le licenze commerciali
+descritte in `COMMERCIAL.md`.
 
 ## Picchi e capacità
 

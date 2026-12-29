@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { buildInequalityPageView, INEQUALITY_DATASET_ID } from "@/lib/inequality-page";
 import { IncomeIndicatorSection } from "./indicator-section";
 import styles from "./disuguaglianza.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/disuguaglianza",
   title: "Disuguaglianza dei redditi",
   description: "Come si distribuiscono i redditi in Italia: Gini e rapporto S80/S20, con serie Eurostat EU-SILC e anni di riferimento distinti.",
-};
+});
 
 export default async function InequalityPage() {
   const indicators = await buildInequalityPageView();

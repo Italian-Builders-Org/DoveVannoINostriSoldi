@@ -47,6 +47,22 @@ assert.ok(
 const matching = history.detail.filterRows.filter(
   (row) => row[0] === combo[0] && row[1] === combo[1] && row[2] === combo[2],
 );
+// Independent recount from the committed rows: authorities per award year.
+// The page always groups thousands; plain it-IT leaves four digits ungrouped.
+const grouped = (value) =>
+  value.toLocaleString("it-IT", { useGrouping: "always" });
+const expectedYearly = history.yearly.map(({ year, awardCount }) => {
+  const refs = new Set(
+    history.detail.filterRows
+      .filter((row) => row[0] === year && row[1] !== null)
+      .map((row) => row[1]),
+  );
+  return [
+    year === null ? "Data n.d." : String(year),
+    grouped(awardCount),
+    refs.size ? grouped(refs.size) : "n.d.",
+  ];
+});
 const browser = await launchBrowser();
 try {
   for (const width of [1280, 768, 390]) {
@@ -155,6 +171,11 @@ try {
             (rows) => rows.length > 0 && rows.length <= 50,
           ),
         );
+        const reset = 'form[action="/appalti/operatori"] a[href="/appalti/operatori"]';
+        assert.ok(await page.$eval(reset, (link) => {
+          const { width, height } = link.getBoundingClientRect();
+          return width >= 44 && height >= 44;
+        }), "Azzera deve avere un’area di tocco di almeno 44 × 44 px");
         await page.focus("#operatori-query");
         await page.click("#operatori-query", { clickCount: 3 });
         await page.type("#operatori-query", "zzzzinesistentezzzz");
@@ -210,6 +231,16 @@ try {
       readySelector: "#history-title",
       validate: async (page) => {
         assert.equal(await page.$$eval(historyRows, (rows) => rows.length), 25);
+        assert.deepEqual(
+          await page.$$eval(
+            'section[aria-labelledby="yearly-title"] tbody tr',
+            (rows) =>
+              rows.map((row) =>
+                [...row.cells].slice(0, 3).map((cell) => cell.textContent.trim()),
+              ),
+          ),
+          expectedYearly,
+        );
         await page.screenshot({
           path: path.join(screenshots, `complete-history-${width}.png`),
           fullPage: true,

@@ -68,6 +68,7 @@ function SectionNavContent({
           <label className={styles.label} htmlFor={selectId}>
             <span className={styles.visuallyHidden}>Vai a una pagina della sezione</span>
             <select
+              data-own-chevron=""
               id={selectId}
               className={styles.select}
               value={currentHref}

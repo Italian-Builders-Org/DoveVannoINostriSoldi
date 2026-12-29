@@ -86,7 +86,7 @@ export function ShareDialog({
       setLinkCopied(true);
       window.setTimeout(() => setLinkCopied(false), 2000);
     } catch {
-      /* clipboard non disponibile: resta lo screenshot del riquadro */
+      /* Se la clipboard non è disponibile restano i link di condivisione. */
     }
   }
 
@@ -112,7 +112,7 @@ export function ShareDialog({
           ×
         </button>
 
-        <figure className={styles.shareCard} style={{ borderTopColor: netToneColor(plan.net) }}>
+        <figure className={styles.shareCard}>
           <figcaption id={titleId} className={styles.shareKicker}>
             La mia proposta per la prossima Legge di Bilancio
           </figcaption>
@@ -171,10 +171,6 @@ export function ShareDialog({
             {linkCopied ? "Copiato ✓" : "Copia link"}
           </button>
         </div>
-
-        <small className={styles.shareHint}>
-          Oppure fai uno screenshot di questo riquadro e postalo.
-        </small>
       </div>
     </dialog>
   );

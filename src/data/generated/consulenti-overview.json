@@ -2,78 +2,78 @@
   "schemaVersion": 1,
   "transformVersion": 1,
   "scope": "national-annual-overview",
-  "generatedAt": "2026-10-07T08:33:39Z",
+  "generatedAt": "2026-12-29T16:30:05Z",
   "latestYear": 2026,
   "externalAppointments": [
     {
       "year": 2023,
-      "assignments": 205075,
-      "paidCents": 74298604059,
-      "completedAssignments": 109522,
-      "individualRecipients": 122726,
-      "organizationRecipients": 4910
+      "assignments": 205686,
+      "paidCents": 76048128727,
+      "completedAssignments": 110291,
+      "individualRecipients": 123034,
+      "organizationRecipients": 4919
     },
     {
       "year": 2024,
-      "assignments": 228580,
-      "paidCents": 82280031767,
-      "completedAssignments": 119303,
-      "individualRecipients": 137846,
-      "organizationRecipients": 4515
+      "assignments": 230338,
+      "paidCents": 85894383783,
+      "completedAssignments": 121714,
+      "individualRecipients": 138695,
+      "organizationRecipients": 4530
     },
     {
       "year": 2025,
-      "assignments": 214621,
-      "paidCents": 52939015379,
-      "completedAssignments": 93424,
-      "individualRecipients": 132879,
-      "organizationRecipients": 3415
+      "assignments": 220155,
+      "paidCents": 59554952995,
+      "completedAssignments": 103009,
+      "individualRecipients": 135735,
+      "organizationRecipients": 3482
     },
     {
       "year": 2026,
-      "assignments": 100128,
-      "paidCents": 7927181483,
-      "completedAssignments": 24335,
-      "individualRecipients": 70476,
-      "organizationRecipients": 1656
+      "assignments": 149897,
+      "paidCents": 15012131741,
+      "completedAssignments": 37168,
+      "individualRecipients": 98464,
+      "organizationRecipients": 2119
     }
   ],
   "employeeAppointments": [
     {
       "year": 2023,
-      "assignments": 406961,
-      "paidCents": 22373071684,
-      "completedAssignments": 200886,
-      "managerAssignments": 74296,
-      "nonManagerAssignments": 332665,
-      "publicAdministrationGrantorRecords": 267349
+      "assignments": 408271,
+      "paidCents": 22969043707,
+      "completedAssignments": 202779,
+      "managerAssignments": 74387,
+      "nonManagerAssignments": 333884,
+      "publicAdministrationGrantorRecords": 268544
     },
     {
       "year": 2024,
-      "assignments": 596849,
-      "paidCents": 35198940571,
-      "completedAssignments": 297376,
-      "managerAssignments": 75732,
-      "nonManagerAssignments": 521117,
-      "publicAdministrationGrantorRecords": 446042
+      "assignments": 602412,
+      "paidCents": 37389515931,
+      "completedAssignments": 307749,
+      "managerAssignments": 76060,
+      "nonManagerAssignments": 526352,
+      "publicAdministrationGrantorRecords": 451295
     },
     {
       "year": 2025,
-      "assignments": 572645,
-      "paidCents": 29096219959,
-      "completedAssignments": 237490,
-      "managerAssignments": 73715,
-      "nonManagerAssignments": 498930,
-      "publicAdministrationGrantorRecords": 419880
+      "assignments": 589203,
+      "paidCents": 33894552270,
+      "completedAssignments": 265772,
+      "managerAssignments": 74768,
+      "nonManagerAssignments": 514435,
+      "publicAdministrationGrantorRecords": 433843
     },
     {
       "year": 2026,
-      "assignments": 260168,
-      "paidCents": 5231167435,
-      "completedAssignments": 51571,
-      "managerAssignments": 45777,
-      "nonManagerAssignments": 214391,
-      "publicAdministrationGrantorRecords": 172588
+      "assignments": 380147,
+      "paidCents": 9033104142,
+      "completedAssignments": 84774,
+      "managerAssignments": 64099,
+      "nonManagerAssignments": 316048,
+      "publicAdministrationGrantorRecords": 256735
     }
   ],
   "source": {
@@ -83,7 +83,7 @@
     "endpoint": "https://adp-api.perlapa.gov.it/api/public/incarichi/StatisticheIncarichi",
     "licenseUrl": "https://www.perlapa.gov.it/cd-note-legali.html",
     "reuseTerms": "Riuso consentito con attribuzione e licenza identica o equivalente",
-    "observedAt": "2026-10-07T08:33:39Z",
+    "observedAt": "2026-12-29T16:30:05Z",
     "declaredCadence": "Aggiornamento per singola amministrazione e incarico",
     "platformCheckCadence": "Ogni 6 ore"
   },

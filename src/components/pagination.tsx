@@ -81,6 +81,7 @@ export default function Pagination({
               key={step}
               className={styles.pageItem}
               data-distance={Math.min(Math.abs(step - current), 3)}
+              data-endpoint={step === 1 || step === pageCount ? "" : undefined}
             >
               <Link
                 className={styles.page}

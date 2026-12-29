@@ -1,9 +1,9 @@
 import { SpendingReadingGuide } from "@/components/spending-reading-guide";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
-import type { Metadata } from "next";
 import IntegratedSectionPreview from "@/components/integrated-section-preview";
 import { PeriodSelector } from "@/components/period-selector";
-import { billions, compactEuro, exactEuro, fromJanuaryTo, integer, percent, longDate } from "@/lib/format";
+import { billions, compactEuro, exactEuro, fromJanuaryTo, integer, percent, longDate, siopePeriod } from "@/lib/format";
 import { officialAddsInformation, PASS_THROUGH_TITLE_CODE, siopeTitleCopy } from "@/lib/siope-titles";
 import {
   availableSiopeYears,
@@ -16,11 +16,12 @@ import {
 } from "@/lib/siope-snapshot";
 import styles from "./spese.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese",
   title: "Soldi",
   description:
     "Per cosa vengono spesi i soldi dei Comuni: le voci di uscita dei pagamenti di cassa SIOPE, mese per mese.",
-};
+});
 
 function selectedYear(value: string | string[] | undefined): number {
   const raw = Array.isArray(value) ? value[0] ?? "" : value ?? "";
@@ -48,15 +49,8 @@ export default async function MoneyPage({
   const completedAverage =
     settledMonths.length > 0
       ? settledMonths.reduce((sum, point) => sum + point.flow, 0) / settledMonths.length
-      : 0;
-  const completedRange =
-    settledMonths.length > 0
-      ? (() => {
-          // "ad agosto", "a luglio": the same preposition rule as fromJanuaryTo.
-          const last = settledMonths[settledMonths.length - 1].label.toLocaleLowerCase("it-IT");
-          return `da ${settledMonths[0].label.toLocaleLowerCase("it-IT")} ${last.startsWith("a") ? "ad" : "a"} ${last} ${data.year}`;
-        })()
-      : "nessun mese completo";
+      : null;
+  const lastComplete = settledMonths.at(-1)?.label.toLocaleLowerCase("it-IT");
   const settledTotal = settledTotalPaid(data);
   const settledPerCapita = settledNationalPerCapita(data);
 
@@ -88,88 +82,74 @@ export default async function MoneyPage({
 
   return (
     <main className="shell page" data-spending-page="true">
-      <div className={styles.intro}>
-        <div className="page-intro">
-          <p className="eyebrow">SIOPE · Pagamenti di cassa dei Comuni</p>
-          <h1>Per cosa vengono spesi i soldi</h1>
-          <p>
-            Pagamenti dei Comuni {fromJanuaryTo(monthLabel)} {data.year}, divisi per tipo di uscita.
-            Fonte SIOPE, file del {longDate(data.source.siopeMovementsLastModified)}.
-          </p>
-          {runningMonth !== null ? (
-            <span className="data-status" data-tone="partial">Dati parziali · gennaio-{monthLabel} {data.year}</span>
-          ) : null}
+      <header className="page-intro">
+        <div className={styles.intro}>
+          <h1>Quanto hanno pagato i Comuni nel {year}?</h1>
+          <PeriodSelector activeYear={year} years={availableSiopeYears} pathname="/spese" recentLimit={3} />
         </div>
-        <PeriodSelector activeYear={year} years={availableSiopeYears} pathname="/spese" />
-      </div>
+
+        <div className={styles.figures}>
+          <div className={styles.total}>
+            <strong>{compactEuro(settledTotal ?? data.totalPaid)}</strong>
+            <span>
+              <b>{settledTotal === null || !lastComplete ? "Dato parziale" : `${fromJanuaryTo(lastComplete)} ${year}`}</b>
+              {" · "}{exactEuro(settledTotal ?? data.totalPaid)}
+            </span>
+          </div>
+          <div>
+            <span>Media mensile</span>
+            <strong>{completedAverage === null ? "Non disponibile" : compactEuro(completedAverage)}</strong>
+            <span>{settledMonths.length === 1 ? "1 mese completo" : `${settledMonths.length} mesi completi`}</span>
+          </div>
+          <div>
+            <span>Per abitante</span>
+            <strong>
+              {settledPerCapita !== null
+                ? exactEuro(settledPerCapita)
+                : data.nationalPerCapita === null
+                  ? "Non disponibile"
+                  : exactEuro(data.nationalPerCapita)}
+            </strong>
+            <span>
+              {runningMonth !== null && settledPerCapita !== null && lastComplete
+                ? `fino a ${lastComplete}`
+                : `su ${integer(data.populationCovered)} abitanti`}
+            </span>
+          </div>
+        </div>
+        <div className={styles.source}>
+          Pagamenti di cassa {siopePeriod(data.year, data.latestMonth, runningMonth !== null)}{" "}
+          Fonte SIOPE, file del {longDate(data.source.siopeMovementsLastModified)}.
+        </div>
+      </header>
 
       <SpendingReadingGuide />
 
-      <div className="stat-strip">
-        <div>
-          <span className="stat-label">Totale pagato</span>
-          <span className="stat-value">{compactEuro(settledTotal ?? data.totalPaid)}</span>
-          <span className="stat-note">
-            {exactEuro(settledTotal ?? data.totalPaid)} esatti
-            {runningMonth === null
-              ? ""
-              : settledTotal === null
-                ? " · parziale"
-                : ` · ${completedRange}, ${monthLabel} parziale escluso`}
-          </span>
-        </div>
-        <div>
-          <span className="stat-label">Pagamenti al netto delle partite di giro</span>
-          <span className="stat-value">{compactEuro(netPayments)}</span>
-          <span className="stat-note">
-            {runningMonth === null
-              ? "totale meno le uscite per conto terzi"
-              : `${fromJanuaryTo(monthLabel)}, meno le uscite per conto terzi`}
-          </span>
-        </div>
-        <div>
-          <span className="stat-label">Media dei mesi completi</span>
-          <span className="stat-value">{compactEuro(completedAverage)}</span>
-          <span className="stat-note">{completedRange}</span>
-        </div>
-        <div>
-          <span className="stat-label">Per abitante</span>
-          <span className="stat-value">
-            {settledPerCapita !== null
-              ? exactEuro(settledPerCapita)
-              : data.nationalPerCapita === null
-                ? "Non disponibile"
-                : exactEuro(data.nationalPerCapita)}
-          </span>
-          <span className="stat-note">
-            {runningMonth !== null && settledPerCapita !== null
-              ? completedRange
-              : `su ${integer(data.populationCovered)} abitanti`}
-          </span>
-        </div>
-      </div>
-
-
       <div className={styles.split}>
-        <section className="panel">
-          <h2 className="panel-title">Le {data.titles.length} voci di uscita</h2>
+        <section>
+          <h2>Le {data.titles.length} voci di uscita</h2>
 
-
+          <p className={styles.breakdown}>
+            {runningMonth !== null && (
+              <>
+                Quote su <strong>{compactEuro(data.totalPaid)}, {monthLabel} parziale incluso</strong>.{" "}
+              </>
+            )}
+            Al netto delle partite di giro, i Comuni hanno pagato <strong>{compactEuro(netPayments)}</strong>.
+          </p>
           <ol className={styles.titleList}>
             {titles.map((title) => (
               <li key={title.code}>
+                <div className={styles.titleTrack} aria-hidden="true">
+                  <i style={{ "--quota": `${title.share}%` } as React.CSSProperties} />
+                </div>
                 <div className={styles.titleHead}>
                   <h3>
-                    {title.copy.name}
+                    {title.copy.name} <span>{percent(title.share)}</span>
                     {/* The official term is a subtitle on its own line (.titleList small): no "·" to open it. */}
                     {officialAddsInformation(title.copy) ? <small>{title.copy.official}</small> : null}
                   </h3>
-                  <b>
-                    {compactEuro(title.value)} · {percent(title.share)}
-                  </b>
-                </div>
-                <div className={styles.titleTrack} aria-hidden="true">
-                  <i style={{ width: `${title.share}%` }} />
+                  <b>{compactEuro(title.value)}</b>
                 </div>
                 <p>{title.copy.explanation}</p>
                 <small>Valore esatto: {exactEuro(title.value)}.</small>
@@ -179,8 +159,8 @@ export default async function MoneyPage({
         </section>
 
         <div className={styles.aside}>
-          <section className="panel">
-            <h2 className="panel-title">Mese per mese · mld €</h2>
+          <section>
+            <h2>Mese per mese · mld €</h2>
             <ul className={styles.monthList}>
               {data.monthly.map((point) => {
                 const running = point.month === runningMonth;
@@ -210,8 +190,8 @@ export default async function MoneyPage({
             )}
           </section>
 
-          <section className="panel">
-            <h2 className="panel-title">Flusso e cumulato · mld €</h2>
+          <section>
+            <h2>Flusso e cumulato · mld €</h2>
             <div className="table-scroll" role="region" aria-label="Flusso mensile e cumulato delle spese" tabIndex={0}>
               <table className="table">
                 <thead>

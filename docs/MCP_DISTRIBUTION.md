@@ -105,7 +105,7 @@ Positivi:
 
 Negativi:
 
-1. dataset inesistente rifiutato senza fallback;
+1. dataset inesistente rifiutato con un errore che rimanda a `dati_sito`, senza dati sostitutivi;
 2. filtro non supportato rifiutato invece di essere ignorato;
 3. paginazione fuori limite rifiutata su un dataset che dichiara `limit` e `offset`;
 4. richiesta malformata restituita come errore applicativo;

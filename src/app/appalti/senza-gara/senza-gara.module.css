@@ -1,0 +1,34 @@
+/* Stacked shares always run from 0 to 100. The two procedures without a notice share one hue. */
+.shares { list-style: none; margin: .8rem 0 0; padding: 0; }
+.shares li { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr) 4rem; gap: .9rem; align-items: center; padding: .28rem 0; font-size: var(--text-md); font-variant-numeric: tabular-nums; }
+.shares b { font-weight: 600; text-align: right; }
+.stack { display: flex; height: 22px; background: var(--chart-data-track); }
+.stack i { display: block; height: 100%; box-shadow: inset -1px 0 0 var(--color-bg); }
+.stack i[data-segment="diretto"], .legend i[data-segment="diretto"] { background: var(--chart-map-5); }
+.stack i[data-segment="negoziata"], .legend i[data-segment="negoziata"] { background: var(--chart-map-3); }
+.stack i[data-segment="gara"], .legend i[data-segment="gara"] { background: var(--color-neutral-400); }
+.stack i[data-segment="altra"], .legend i[data-segment="altra"] { background: var(--color-neutral-200); }
+
+.compact td, .compact th { padding-block: .5rem; }
+.reasons { min-width: 760px; }
+.reasons tbody th { font-weight: 400; min-width: 15rem; }
+
+.filters { grid-template-columns: 2fr 1.2fr 1.6fr; }
+.listTable { min-width: 820px; }
+.listTable tbody th { min-width: 15rem; font-weight: 600; }
+.listTable small { display: block; font-weight: 400; color: var(--color-neutral-600); }
+.listTable thead th { padding: 0 .3rem; vertical-align: middle; white-space: nowrap; }
+.sort, .retry { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; cursor: pointer; }
+.sort { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding: 0 .35rem; }
+.sort span { color: var(--color-neutral-600); }
+.retry { min-height: 32px; padding: 0; text-decoration: underline; text-underline-offset: .22em; }
+.sort:focus-visible, .retry:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -2px; }
+.pager { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; font-size: var(--text-md); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 760px) { .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .filters label:first-child { grid-column: 1 / -1; } }
+@media (max-width: 620px) {
+  .compact { font-size: var(--text-sm); }
+  .compact th, .compact td { padding-inline: .3rem; }
+  .shares li { grid-template-columns: 2.6rem minmax(0, 1fr) 3.4rem; gap: .5rem; font-size: var(--text-sm); }
+  .listTable tbody th { position: sticky; left: 0; min-width: 9.5rem; max-width: 10.5rem; background: var(--color-bg); z-index: 1; }
+}

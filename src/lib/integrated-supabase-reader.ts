@@ -1,10 +1,14 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { promisify } from "node:util";
+import { constants, gunzip, gzip } from "node:zlib";
+import { ArtifactCache } from "@/lib/data/artifact-cache";
 import {
   assertIntegratedDatasetChunk, canonicalJson, sha256Hex,
   INTEGRATED_ROW_CHUNK_MAX_RAW_BYTES,
   type IntegratedDatasetCatalogEntry,
+  type IntegratedPublicRow,
 } from "@/lib/integrated-source-contract";
 import type { IntegratedSourceBundle } from "@/lib/integrated-sources";
 
@@ -36,7 +40,54 @@ export async function validateDatabaseChunk(
   return { ordinal, rows, compressedBytes: proof[1], uncompressedBytes: raw.length };
 }
 
+export type DatabaseChunk = Awaited<ReturnType<typeof validateDatabaseChunk>>;
+type RetainedChunk = Readonly<{ gzipped: Buffer; compressedBytes: number; uncompressedBytes: number }>;
+
+const gzipAsync = promisify(gzip);
+const gunzipAsync = promisify(gunzip);
+
+/**
+ * Verified chunks already read by this server instance. Every read from
+ * PostgreSQL is billed as egress, and sorted lookups revisit the same pivot
+ * chunks for every key. Entries never go stale: the key holds the release
+ * digest that the rows were checked against, so a new release misses. Rows are
+ * retained compressed, because parsed they weigh many times more, and in the
+ * key order PostgreSQL returned, so that repeated responses stay identical.
+ */
+const verifiedChunks = new ArtifactCache<RetainedChunk>(1024, 64 * 1024 * 1024);
+
+/** Reads a chunk once per instance; failures and aborted reads are not retained. */
 export async function readDatabaseChunk(
+  bundle: IntegratedSourceBundle, dataset: IntegratedDatasetCatalogEntry,
+  ordinal: number, expectedHash: string, signal?: AbortSignal,
+  read: typeof readVerifiedChunk = readVerifiedChunk,
+): Promise<DatabaseChunk> {
+  const key = `${dataset.id}:${ordinal}:${expectedHash}`;
+  const retained = verifiedChunks.get(key);
+  if (retained) {
+    const text = await gunzipAsync(retained.gzipped);
+    if (signal?.aborted) throw abortedError();
+    const rows: IntegratedPublicRow[] = JSON.parse(text.toString("utf8"));
+    return {
+      ordinal, rows,
+      compressedBytes: retained.compressedBytes, uncompressedBytes: retained.uncompressedBytes,
+    };
+  }
+  const chunk = await read(bundle, dataset, ordinal, expectedHash, signal);
+  const gzipped = await gzipAsync(JSON.stringify(chunk.rows), { level: constants.Z_BEST_SPEED });
+  verifiedChunks.set(key, {
+    gzipped, compressedBytes: chunk.compressedBytes, uncompressedBytes: chunk.uncompressedBytes,
+  }, gzipped.length);
+  return chunk;
+}
+
+function abortedError(): Error {
+  const error = new Error("Caricamento dei dati integrati annullato.");
+  error.name = "AbortError";
+  return error;
+}
+
+async function readVerifiedChunk(
   bundle: IntegratedSourceBundle, dataset: IntegratedDatasetCatalogEntry,
   ordinal: number, expectedHash: string, signal?: AbortSignal,
 ) {
@@ -69,7 +120,7 @@ export async function readDatabaseChunk(
       return await validateDatabaseChunk(dataset, ordinal, records, expectedHash);
     });
   } catch {
-    if (signal?.aborted) { const error = new Error("Caricamento dei dati integrati annullato."); error.name = "AbortError"; throw error; }
+    if (signal?.aborted) throw abortedError();
     // Drivers may attach SQL, connection details or credentials to errors.
     throw new Error("Lettura del corpus Supabase non disponibile o non verificata.");
   }

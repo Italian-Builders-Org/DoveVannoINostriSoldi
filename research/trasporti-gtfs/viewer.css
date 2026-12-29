@@ -342,7 +342,7 @@ main {
   background: var(--white);
 }
 .camera-panel {
-  position: relative;
+  position: static;
   border: 0 !important;
   padding: 0 !important;
   margin: 0 !important;
@@ -369,14 +369,14 @@ main {
 .camera-options {
   position: absolute;
   right: 0;
-  top: 49px;
+  top: calc(100% + 8px);
   width: 236px;
   padding: 17px;
   background: var(--white);
   border: 1px solid var(--border);
   border-radius: 10px;
   box-shadow: 0 8px 26px #35373920;
-  max-height: 410px;
+  max-height: min(410px, calc(100dvh - 112px));
   overflow: auto;
 }
 .camera-options label {
@@ -417,7 +417,7 @@ main {
 .camera-tools {
   position: absolute;
   left: 14px;
-  bottom: 49px;
+  bottom: calc(var(--foot-height, 35px) + 12px);
   display: flex;
   gap: 6px;
   z-index: 2;
@@ -431,7 +431,7 @@ main {
 .zoom-tools {
   position: absolute;
   right: 14px;
-  bottom: 49px;
+  bottom: calc(var(--foot-height, 35px) + 12px);
   display: grid;
   gap: 8px;
   z-index: 2;
@@ -915,6 +915,8 @@ details ul {
 .map-shell.expanded {
   position: fixed;
   inset: 12px;
+  min-height: 0;
+  margin: 0 !important;
   height: auto !important;
   max-height: none !important;
   width: auto;
@@ -1080,17 +1082,13 @@ details ul {
     padding: 10px;
   }
   .camera-options {
-    right: -42px;
-    top: 48px;
     width: 230px;
-    max-height: 360px;
   }
   .camera-options label {
     margin-bottom: 12px;
   }
   .camera-tools {
     left: 10px;
-    bottom: 43px;
     gap: 5px;
   }
   .camera-tools button {
@@ -1100,7 +1098,6 @@ details ul {
   }
   .zoom-tools {
     right: 10px;
-    bottom: 43px;
   }
   .zoom-tools button {
     width: 39px;
@@ -1195,7 +1192,7 @@ details ul {
     left: 10px;
     right: 10px;
     top: auto;
-    bottom: 93px;
+    bottom: calc(var(--foot-height, 31px) + 66px);
     width: auto;
     max-height: min(265px, calc(100% - 245px));
     padding: 14px 15px;

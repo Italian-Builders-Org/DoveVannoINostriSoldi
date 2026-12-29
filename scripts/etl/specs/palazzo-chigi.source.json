@@ -1,0 +1,355 @@
+{
+ "id": "palazzo-chigi",
+ "scaricato": "2026-12-29",
+ "fonti": [
+  {
+   "id": "rendiconto",
+   "nome": "Rendiconti finanziari 2014-2025, spese ed entrate",
+   "ente": "Presidenza del Consiglio dei ministri",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2025/index.html",
+   "periodo": "2014-2025",
+   "approvato": "2026-05-20",
+   "licenza": "non dichiarata nella pagina"
+  },
+  {
+   "id": "previsione",
+   "nome": "Bilancio di previsione 2026-2028",
+   "ente": "Presidenza del Consiglio dei ministri",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/BilancioPrevisione/bilancio_previsione_2026.html",
+   "periodo": "2026-2028",
+   "licenza": "non dichiarata nella pagina"
+  },
+  {
+   "id": "personale",
+   "nome": "Conto annuale del personale",
+   "ente": "Presidenza del Consiglio dei ministri",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Personale/DotazioneOrganica/ContoAnnuale/index.html",
+   "periodo": "2015-2025",
+   "licenza": "non dichiarata nella pagina"
+  },
+  {
+   "id": "affitti",
+   "nome": "Canoni di locazione e indennità di occupazione",
+   "ente": "Presidenza del Consiglio dei ministri",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/BeniImmobili/CanoniLocazioneAffitto/index.html",
+   "periodo": "2020-2026",
+   "licenza": "non dichiarata nella pagina"
+  },
+  {
+   "id": "incarichi",
+   "nome": "Titolari di incarichi di collaborazione o consulenza",
+   "ente": "Presidenza del Consiglio dei ministri",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/ConsulentiCollaboratori/index.html",
+   "periodo": "elenco scaricato il 29 dicembre 2026",
+   "licenza": "non dichiarata nella pagina"
+  }
+ ],
+ "contiAnnuali": [
+  2017,
+  2020,
+  2023,
+  2025
+ ],
+ "avanzo": {
+  "anno": 2025,
+  "competenza": 809917995012,
+  "residui": 45996346390,
+  "riporti": 721199653467,
+  "perenti": 125521943950,
+  "libero": 9192743985,
+  "fonte": "Relazione al rendiconto 2025, Prospetto 5"
+ },
+ "pagamenti": {
+  "anno": 2025,
+  "giorni": -11.28,
+  "oltreScadenza": 2009334871,
+  "fonte": "Relazione al rendiconto 2025, Prospetto 6"
+ },
+ "controlli": {
+  "totali": {
+   "2025": {
+    "definitivo": 1483231240656,
+    "pagatoCompetenza": 481953996002,
+    "rimastoCompetenza": 191359249642,
+    "economie": 809917995012
+   },
+   "2024": {
+    "pagatoCompetenza": 416105364000,
+    "rimastoCompetenza": 248295090051
+   }
+  },
+  "previsione": [
+   572339237400,
+   537415872000,
+   517306094500
+  ]
+ },
+ "file": [
+  {
+   "id": "spese-2014",
+   "nome": "spese-2014.xlsx",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2014/Metadati conto finanziario 2014/02 - Spese.xlsx",
+   "bytes": 128963,
+   "sha256": "5a0b840919ffeb93d5e75eab0c2b6f8733ab44963bf159382381f54d3917778f"
+  },
+  {
+   "id": "entrate-2014",
+   "nome": "entrate-2014.xlsx",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2014/Metadati conto finanziario 2014/01 - Entrate.xlsx",
+   "bytes": 19476,
+   "sha256": "03ed14eb5c0eb032655c1bd42fe4e28323df21e0eaed7db172dadbf69a6f16bc"
+  },
+  {
+   "id": "spese-2015",
+   "nome": "spese-2015.xlsx",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2015/metadati2015/02 - Spese.xlsx",
+   "bytes": 111328,
+   "sha256": "531e5755c6253b9daad3c5cda4d5227c42d4e306aeb454b30ec43f36e622dbdf"
+  },
+  {
+   "id": "entrate-2015",
+   "nome": "entrate-2015.xlsx",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2015/metadati2015/01 - Entrate.xlsx",
+   "bytes": 18472,
+   "sha256": "26d8f5e9379a4e2f52c9951c652b72e346b9e9f3e91eb398e31e5882375b84d9"
+  },
+  {
+   "id": "spese-2016",
+   "nome": "spese-2016.xls",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2016/metadati2016/02 - Spese.xls",
+   "bytes": 245760,
+   "sha256": "8f3cd4fe8b5ec9d382491be11845aadcd947df2406c62d0957f484e2fd116e07"
+  },
+  {
+   "id": "entrate-2016",
+   "nome": "entrate-2016.xls",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2016/metadati2016/01 - Entrate.xls",
+   "bytes": 52224,
+   "sha256": "3bfd099b6b3a515ae7e0bd9172ca3160379ba8b1e83af30d681a41bc12b1f56a"
+  },
+  {
+   "id": "spese-2017",
+   "nome": "spese-2017.xls",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2017/metadati2017/02 - Spese.xls",
+   "bytes": 242688,
+   "sha256": "037749c8dab6c6c94f7fc7a5f686c31f7da59a161c54f91a091c0a944e467917"
+  },
+  {
+   "id": "entrate-2017",
+   "nome": "entrate-2017.xls",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2017/metadati2017/01 - Entrate.xls",
+   "bytes": 65536,
+   "sha256": "0aa96453f88733b8ce7193dbb2ed309b0e9550fead1b0d4cfe6d8541ab821f84"
+  },
+  {
+   "id": "spese-2018",
+   "nome": "spese-2018.xls",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2018/metadati2018/02-Spese.xls",
+   "bytes": 240128,
+   "sha256": "90c25e4dffc20cdc6ef193647940167f742682356d31bbc2f3eb39b3daea5ba7"
+  },
+  {
+   "id": "entrate-2018",
+   "nome": "entrate-2018.xls",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2018/metadati2018/01-Entrate.xls",
+   "bytes": 62464,
+   "sha256": "9dd067188daeaf7a0345726b4255423c33595a31f97efe26b7b64271298bd1f8"
+  },
+  {
+   "id": "spese-2019",
+   "nome": "spese-2019.xls",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2019/Metadati_2019/Conto finanziario 2019.xls",
+   "bytes": 275456,
+   "sha256": "3bed157c330cc90da3e4e89ca081f2d5cfe9ef03d503e777baadfa53e60ba70e"
+  },
+  {
+   "id": "entrate-2019",
+   "nome": "entrate-2019.xls",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2019/Metadati_2019/Entrate.xls",
+   "bytes": 97792,
+   "sha256": "c0d729ab0d0a4fe59cfa0d2b63102acba63a2c86f6afd8fd166cced663bd6dd3"
+  },
+  {
+   "id": "spese-2020",
+   "nome": "spese-2020.xls",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2020/Metadati2020/Conto finanziario 2020.xls",
+   "bytes": 274944,
+   "sha256": "1df3e780fcfceab2da12c6ed055496bb79197dcdf4c58e564cf4c152f6d808ff"
+  },
+  {
+   "id": "entrate-2020",
+   "nome": "entrate-2020.xls",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2020/Metadati2020/Entrate.xls",
+   "bytes": 79360,
+   "sha256": "63cd736a65ae5918a23e074b6898d3030197456b94c5e335fd0de0309e130525"
+  },
+  {
+   "id": "spese-2021",
+   "nome": "spese-2021.xlsx",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2021/Metadati/Conto finanziario 2021.xlsx",
+   "bytes": 120194,
+   "sha256": "ffe60541a81aa0cc84caf42edbcaab6f0503d80abda6495ff608ad6ce6c9c8cf"
+  },
+  {
+   "id": "entrate-2021",
+   "nome": "entrate-2021.xls",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2021/Metadati/Entrata 2021.xls",
+   "bytes": 89600,
+   "sha256": "b7b57c63988845fa2a826095682a4f04cee1c733832bab6826e96feb332f165e"
+  },
+  {
+   "id": "spese-2022",
+   "nome": "spese-2022.xlsx",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2022/Conto finanziario 2022 .xlsx",
+   "bytes": 127532,
+   "sha256": "82d305465fa05a60765946d86bc8b9072a46a9d1254daa32e29ef92c0f116bc9"
+  },
+  {
+   "id": "entrate-2022",
+   "nome": "entrate-2022.xls",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2022/Entrata 2022.xls",
+   "bytes": 129536,
+   "sha256": "54dc6148404a9c634a30f6f39c87fee15b0f8ee9187b9d04cdbf3ad1d142b268"
+  },
+  {
+   "id": "spese-2023",
+   "nome": "spese-2023.xlsx",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2023/Conto finanziario 2023.xlsx",
+   "bytes": 137271,
+   "sha256": "50bdec5a3faa287026beda9fae6b8684d53bdac1f6487d59418dc1cd7f556378"
+  },
+  {
+   "id": "entrate-2023",
+   "nome": "entrate-2023.xls",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2023/entrate 2023.xls",
+   "bytes": 174592,
+   "sha256": "1d7a00a2e53df7ded5ddb80d297cfbb49e9193e425b7c7cb5df256ece346c726"
+  },
+  {
+   "id": "spese-2024",
+   "nome": "spese-2024.xlsx",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2024/Conto finanziario 2024.xlsx",
+   "bytes": 146215,
+   "sha256": "7944cb81a7e9f151b44bb5577d380cd8adf9671ddbebcc1ad530b91b90615603"
+  },
+  {
+   "id": "entrate-2024",
+   "nome": "entrate-2024.xlsx",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2024/Entrata 2024.xlsx",
+   "bytes": 45055,
+   "sha256": "64a5d3590ba44f5f5d2b93d6317407f87a5d2b427aa3e7bb2003d09017e89048"
+  },
+  {
+   "id": "spese-2025",
+   "nome": "spese-2025.xlsx",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2025/Rendiconto finanziario 2025.xlsx",
+   "bytes": 132323,
+   "sha256": "482e6924de15ef5ba549c60682704c983aa87fe8e581f158e9aca1951fba1e3e"
+  },
+  {
+   "id": "entrate-2025",
+   "nome": "entrate-2025.xlsx",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2025/Entrata rendiconto 2025.xlsx",
+   "bytes": 68394,
+   "sha256": "ce8ac7508413ac5cc2e51ac5d5886d364e0bc52da8e94777870d6b6375a443e9"
+  },
+  {
+   "id": "previsione",
+   "nome": "previsione-2026.xlsx",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/BilancioPrevisione/2026/Metadati/BilancioPrevisione_2026-2028.xlsx",
+   "bytes": 123170,
+   "sha256": "7bca901da0333a06a7d76197584507a6e85e7de82259f9e13994229e16145b1d"
+  },
+  {
+   "id": "personale-2017",
+   "nome": "conto-annuale-2017.pdf",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Personale/DotazioneOrganica/ContoAnnuale/modello_2017_M_8649_1001_PCMD.pdf",
+   "bytes": 140833,
+   "sha256": "5ceee870b86085e9072069c53a56fdb4e3e9a06613c751b9a4f0d2ef6b8c8772"
+  },
+  {
+   "id": "personale-2020",
+   "nome": "conto-annuale-2020.pdf",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Personale/DotazioneOrganica/ContoAnnuale/modello_2020_M_8649_1001_PCMD certificato il 30ott21.pdf",
+   "bytes": 140964,
+   "sha256": "1f4e33700bb374d347a2d7d83e997c2e361d23474fc1cffe9d434169b432c4d7"
+  },
+  {
+   "id": "personale-2023",
+   "nome": "conto-annuale-2023.pdf",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Personale/DotazioneOrganica/ContoAnnuale/modello_2023_M_8649_1001_PCMD.pdf",
+   "bytes": 147023,
+   "sha256": "c7c85836172537fac432a507728681059fa044bc631d46ee921d60d233a5cb0d"
+  },
+  {
+   "id": "personale-2025",
+   "nome": "conto-annuale-2025.pdf",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Personale/DotazioneOrganica/ContoAnnuale/Modello_2025_M_8649_1001_PCMD.pdf",
+   "bytes": 216286,
+   "sha256": "3225a0a2b5978fe134ba19475a0897f2d249ee56b37ebe1ef593d07bf0ae5eba"
+  },
+  {
+   "id": "affitti-2020",
+   "nome": "affitti-2020.xlsx",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/BeniImmobili/CanoniLocazioneAffitto/CANONI_2020.xlsx",
+   "bytes": 20651,
+   "sha256": "280aee93b8d9b345a5f90f0e1471e17a4af0d6cb53b0d4c6745ff27cef393b31"
+  },
+  {
+   "id": "affitti-2021",
+   "nome": "affitti-2021.xlsx",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/BeniImmobili/CanoniLocazioneAffitto/CANONI_2021.xlsx",
+   "bytes": 20684,
+   "sha256": "52301724c04a3de1202b2a6374b3572cf6ca07ceca867ba01523acc3ccea4a93"
+  },
+  {
+   "id": "affitti-2022",
+   "nome": "affitti-2022.xlsx",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/BeniImmobili/CanoniLocazioneAffitto/CANONI_2022.xlsx",
+   "bytes": 20658,
+   "sha256": "bea51fe0b6948642205e5d56dcab2b0918b54b43780dfec606f0e9d5cd8f5341"
+  },
+  {
+   "id": "affitti-2023",
+   "nome": "affitti-2023.xlsx",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/BeniImmobili/CanoniLocazioneAffitto/CANONI_2023.xlsx",
+   "bytes": 19349,
+   "sha256": "325f06c4d7518756f4130429a60c5366108ed7e0e319db22a7cdeda1408d1a3f"
+  },
+  {
+   "id": "affitti-2024",
+   "nome": "affitti-2024.xlsx",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/BeniImmobili/CanoniLocazioneAffitto/CANONI_2024.xlsx",
+   "bytes": 21183,
+   "sha256": "e2bdeed507844b48ff3149ca41cf9848ccbec0fff9cc9bd4cd99af293cb05d3f"
+  },
+  {
+   "id": "affitti-2025",
+   "nome": "affitti-2025.xlsx",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/BeniImmobili/CanoniLocazioneAffitto/CANONI_2025.xlsx",
+   "bytes": 21663,
+   "sha256": "a6da8ca7e4479d360fb27850d140a61f7f77aec47003877121a4126728a1e5e7"
+  },
+  {
+   "id": "affitti-2026",
+   "nome": "affitti-2026.xlsx",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/BeniImmobili/CanoniLocazioneAffitto/Canoni_locazioni_2026.xlsx",
+   "bytes": 21632,
+   "sha256": "63d4922641815f635243f7efb78c5bb833fa4790b6cecc61839e4abec6d219c1"
+  },
+  {
+   "id": "incarichi",
+   "nome": "incarichi.xlsx",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/ConsulentiCollaboratori/consulenti-collaboratori.xlsx",
+   "bytes": 2251286,
+   "sha256": "372d4f574a93e54eb5b2a85aa0c7657c80dd01fdd28fdf35d73dde8c5cdefbad"
+  },
+  {
+   "id": "relazione-2025",
+   "nome": "relazione-2025.pdf",
+   "url": "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2025/Relazione_rendiconto_2025.pdf",
+   "bytes": 7169207,
+   "sha256": "573421c53062690bb80e4798d6f6a58454e41ed88bc2a48c12107559c9e98096"
+  }
+ ]
+}

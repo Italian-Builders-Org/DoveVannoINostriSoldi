@@ -1,0 +1,215 @@
+{
+  "version": "2026.2",
+  "observedAt": "2026-12-24",
+  "voci": [
+    {
+      "id": "posto-nido-infanzia",
+      "categoria": "Scuola e infanzia",
+      "icona": "infanzia",
+      "natura": "investimento",
+      "singolare": "posto in un asilo nido o in una scuola dell'infanzia",
+      "plurale": "posti in asili nido e scuole dell'infanzia",
+      "costo": { "euro": 35128 },
+      "intervallo": { "min": { "euro": 21563, "da": [3244859040.04, 150480] }, "max": { "euro": 72500 } },
+      "anno": "2024",
+      "come": "Costo mediano per posto nei progetti PNRR esaminati dall'Ufficio parlamentare di bilancio. Il valore basso è la dotazione PNRR divisa per i 150.480 posti previsti, quello alto è il costo medio osservato, che comprende anche ristrutturazioni con pochi posti in più.",
+      "attenzione": "È il costo per creare il posto. Personale e gestione si pagano ogni anno a parte.",
+      "fonti": ["upb-asili", "pnrr-6"]
+    },
+    {
+      "id": "nuova-scuola",
+      "categoria": "Scuola e infanzia",
+      "icona": "scuola",
+      "natura": "investimento",
+      "singolare": "scuola demolita e ricostruita",
+      "plurale": "scuole demolite e ricostruite",
+      "costo": { "euro": 6060236, "da": [1005999113.93, 166] },
+      "intervallo": null,
+      "anno": "2025",
+      "come": "Dotazione PNRR per sostituire gli edifici scolastici (1.005.999.113,93 euro) divisa per i 166 edifici previsti.",
+      "attenzione": "È una media tra scuole di dimensioni diverse.",
+      "fonti": ["pnrr-6", "pnrr-8"]
+    },
+    {
+      "id": "posto-studentato",
+      "categoria": "Università e famiglie",
+      "icona": "letto",
+      "natura": "investimento",
+      "singolare": "posto letto in uno studentato",
+      "plurale": "posti letto negli studentati",
+      "costo": { "euro": 19967, "da": [1198000000, 60000] },
+      "intervallo": null,
+      "anno": "2025",
+      "come": "Risorse PNRR per gli alloggi universitari (1.198.000.000 euro) divise per i 60.000 posti letto previsti.",
+      "attenzione": "È il contributo pubblico: il resto del costo lo mette chi realizza e gestisce lo studentato.",
+      "fonti": ["pnrr-6"]
+    },
+    {
+      "id": "casa-comunita",
+      "categoria": "Salute",
+      "icona": "salute",
+      "natura": "investimento",
+      "singolare": "Casa della Comunità",
+      "plurale": "Case della Comunità",
+      "costo": { "euro": 1926782, "da": [2000000000, 1038] },
+      "intervallo": null,
+      "anno": "2025",
+      "come": "Dotazione PNRR (2 miliardi di euro) divisa per le 1.038 strutture previste come minimo.",
+      "attenzione": "Copre lavori e attrezzature. Medici, infermieri e gestione si pagano ogni anno a parte.",
+      "fonti": ["pnrr-6"]
+    },
+    {
+      "id": "autobus-elettrico",
+      "categoria": "Trasporti",
+      "icona": "autobus",
+      "natura": "investimento",
+      "singolare": "autobus a emissioni zero",
+      "plurale": "autobus a emissioni zero",
+      "costo": { "euro": 805000, "da": [2415000000, 3000] },
+      "intervallo": null,
+      "anno": "2025",
+      "come": "Dotazione PNRR per il rinnovo degli autobus (2.415.000.000 euro) divisa per i 3.000 mezzi previsti come minimo.",
+      "attenzione": "Comprende anche le infrastrutture di ricarica: il solo mezzo costa meno.",
+      "fonti": ["pnrr-6", "pnrr-8"]
+    },
+    {
+      "id": "km-ciclabile",
+      "categoria": "Trasporti",
+      "icona": "ciclabile",
+      "natura": "investimento",
+      "singolare": "chilometro di pista ciclabile",
+      "plurale": "chilometri di piste ciclabili",
+      "costo": { "euro": 356463, "da": [449500000, 1261] },
+      "intervallo": null,
+      "anno": "2026",
+      "come": "Dotazione PNRR aggiornata a maggio 2026 (449,5 milioni di euro) divisa per 1.261 chilometri: 696 di ciclovie turistiche e 565 in città.",
+      "attenzione": "È una media tra ciclovie turistiche e piste in città.",
+      "fonti": ["camera-mobilita", "pnrr-8"]
+    },
+    {
+      "id": "lavoratore-istruzione",
+      "categoria": "Personale pubblico",
+      "icona": "docente",
+      "natura": "ogni-anno",
+      "singolare": "lavoratore di scuola, università e ricerca per un anno",
+      "plurale": "lavoratori di scuola, università e ricerca per un anno",
+      "costo": { "euro": 43557, "da": [58431000000, 1341493] },
+      "intervallo": null,
+      "anno": "2024",
+      "come": "Costo totale del personale del comparto Istruzione e ricerca (58.431 milioni di euro) diviso per 1.341.493 dipendenti.",
+      "attenzione": "È il costo per lo Stato, con contributi e IRAP: lo stipendio lordo è più basso. Mette insieme docenti, personale tecnico, amministrativo e ricercatori.",
+      "fonti": ["conto-annuale"]
+    },
+    {
+      "id": "lavoratore-sanita",
+      "categoria": "Personale pubblico",
+      "icona": "infermiere",
+      "natura": "ogni-anno",
+      "singolare": "lavoratore della sanità pubblica per un anno",
+      "plurale": "lavoratori della sanità pubblica per un anno",
+      "costo": { "euro": 65359, "da": [46665000000, 713976] },
+      "intervallo": null,
+      "anno": "2024",
+      "come": "Costo totale del personale del comparto Sanità (46.665 milioni di euro) diviso per 713.976 dipendenti.",
+      "attenzione": "È il costo per lo Stato, con contributi e IRAP. La media comprende i medici: un infermiere costa meno.",
+      "fonti": ["conto-annuale"]
+    },
+    {
+      "id": "lavoratore-enti-locali",
+      "categoria": "Personale pubblico",
+      "icona": "comune",
+      "natura": "ogni-anno",
+      "singolare": "dipendente di Comuni, Province e Regioni per un anno",
+      "plurale": "dipendenti di Comuni, Province e Regioni per un anno",
+      "costo": { "euro": 49264, "da": [24604000000, 499429] },
+      "intervallo": null,
+      "anno": "2024",
+      "come": "Costo totale del personale del comparto Funzioni locali (24.604 milioni di euro) diviso per 499.429 dipendenti.",
+      "attenzione": "È il costo per l'ente, con contributi e IRAP: lo stipendio lordo è più basso.",
+      "fonti": ["conto-annuale"]
+    },
+    {
+      "id": "borsa-studio",
+      "categoria": "Università e famiglie",
+      "icona": "borsa",
+      "natura": "ogni-anno",
+      "singolare": "borsa di studio universitaria per un anno",
+      "plurale": "borse di studio universitarie per un anno",
+      "costo": { "euro": 7072.1 },
+      "intervallo": { "min": { "euro": 2850.26 }, "max": { "euro": 8133 } },
+      "anno": "2025/2026",
+      "come": "Importo minimo nazionale per uno studente fuori sede. Il valore basso è la borsa di chi studia nella propria città, quello alto è la borsa maggiorata per i redditi più bassi.",
+      "attenzione": "L'importo vero dipende da dove vive lo studente e dall'ISEE.",
+      "fonti": ["mur-borse"]
+    },
+    {
+      "id": "assegno-unico",
+      "categoria": "Università e famiglie",
+      "icona": "famiglia",
+      "natura": "ogni-anno",
+      "singolare": "assegno unico di un figlio per un anno",
+      "plurale": "figli con l'assegno unico per un anno",
+      "costo": { "euro": 2124, "per": [177, 12] },
+      "intervallo": { "min": { "euro": 696, "per": [58, 12] }, "max": { "euro": 2724, "per": [227, 12] } },
+      "anno": "2026",
+      "come": "Importo medio per figlio a settembre 2026 (177 euro al mese) per 12 mesi. Il valore basso è quello senza ISEE (58 euro), quello alto è quello con l'ISEE minimo (227 euro).",
+      "attenzione": "L'importo vero dipende da ISEE, età e numero dei figli.",
+      "fonti": ["inps-assegno"]
+    }
+  ],
+  "riferimenti": [
+    { "id": "appalti", "titolo": "Aiuto agli uffici che fanno gli appalti (PNRR)", "euro": 8978483.6, "anno": "2025", "fonte": "pnrr-6" },
+    { "id": "filiera-bus", "titolo": "Industria degli autobus elettrici (PNRR)", "euro": 100000000, "anno": "2025", "fonte": "pnrr-6" },
+    { "id": "teleriscaldamento", "titolo": "Reti di teleriscaldamento (PNRR)", "euro": 200000000, "anno": "2025", "fonte": "pnrr-6" },
+    { "id": "ospedali-comunita", "titolo": "Ospedali di Comunità (PNRR)", "euro": 1000000000, "anno": "2025", "fonte": "pnrr-6" },
+    { "id": "fondo-solidarieta", "titolo": "Fondo di solidarietà comunale", "euro": 7100000000, "anno": "2026", "fonte": "bilancio-breve" },
+    { "id": "non-incassato", "titolo": "IMU, TARI e multe non incassate nell'anno", "euro": 8395508133, "anno": "2025", "fonte": "rendiconti-comuni", "pagina": "/comuni/riscossione" }
+  ],
+  "fonti": [
+    {
+      "id": "pnrr-6", "titolo": "Sesta Relazione al Parlamento sullo stato di attuazione del PNRR (31 marzo 2025)", "editore": "Governo italiano, documento della Camera",
+      "url": "https://www.camera.it/temiap/2025/06/05/OCD177-8100.pdf",
+      "prove": [[357, "3.244.859.040,04"], [355, "1.005.999.113,93"], [465, "1.198.000.000"], [382, "2.000.000.000"], [178, "2.415.000.000"], [169, "8.978.483,60"], [182, "100.000.000"], [269, "200.000.000"], [386, "1.000.000.000"]]
+    },
+    {
+      "id": "pnrr-8", "titolo": "Ottava Relazione al Parlamento sullo stato di attuazione del PNRR (6 ottobre 2026)", "editore": "Governo italiano, documento della Camera",
+      "url": "https://www.camera.it/temiap/2026/10/09/OCD177-9324.pdf",
+      "prove": [[114, "150.480"], [91, "166"], [127, "1.038"], [90, "3.000 autobus"], [98, "1.261 km"]]
+    },
+    {
+      "id": "camera-mobilita", "titolo": "Schede PNRR su trasporto locale e ciclovie (giugno 2026)", "editore": "Camera dei deputati, Servizio studi",
+      "url": "https://www.camera.it/temiap/allegati/2026/06/30/OCD177-9093.pdf",
+      "prove": [[4, "449,5"], [4, "696 Km"], [4, "565 km"]]
+    },
+    {
+      "id": "upb-asili", "titolo": "Piano asili nido e scuole dell'infanzia: stato di attuazione (Focus 1/2025)", "editore": "Ufficio parlamentare di bilancio",
+      "url": "https://www.upbilancio.it/wp-content/uploads/2025/01/Focus_1_2025_Asili.pdf",
+      "prove": [[13, "72.500 euro"], [13, "35.128 euro"]]
+    },
+    {
+      "id": "conto-annuale", "titolo": "Conto annuale 2015-2024: costo e numero dei dipendenti pubblici (tabelle 5.1 e 2.1)", "editore": "MEF, Ragioneria generale dello Stato",
+      "url": "https://contoannuale.rgs.mef.gov.it/ext/Documents/ANALISI%20E%20COMMENTI%202015-2024.pdf",
+      "prove": [[73, "58.431"], [73, "46.665"], [73, "24.604"], [16, "1.341.493"], [16, "713.976"], [16, "499.429"]]
+    },
+    {
+      "id": "mur-borse", "titolo": "Importi delle borse di studio 2025/2026 (decreto direttoriale 180/2025)", "editore": "Ministero dell'Università e della Ricerca",
+      "url": "https://www.mur.gov.it/it/news/giovedi-20032025/universita-aumentano-gli-importi-delle-borse-di-studio-gli-studenti",
+      "prove": [[1, "7.072,10"], [1, "2.850,26"], [1, "8.133"]]
+    },
+    {
+      "id": "inps-assegno", "titolo": "Assegno unico e universale: osservatorio con i dati di settembre 2026", "editore": "INPS",
+      "url": "https://www.inps.it/it/it/inps-comunica/notizie/dettaglio-news-page.news.2026.11.assegno-unico-e-universale-osservatorio-con-i-dati-di-settembre-2026.html",
+      "prove": [[1, "177 euro"], [1, "58 euro"], [1, "227 euro"]]
+    },
+    {
+      "id": "bilancio-breve", "titolo": "Il bilancio dello Stato 2026-2028 in breve", "editore": "MEF, Ragioneria generale dello Stato",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_in_breve/2026/Il-bilancio-dello-Stato-2026-2028-in-breve.pdf",
+      "prove": []
+    },
+    {
+      "id": "rendiconti-comuni", "titolo": "Rendiconti dei Comuni 2025, entrate per categoria", "editore": "MEF, Ragioneria generale dello Stato (OpenBDAP)",
+      "url": "https://openbdap.rgs.mef.gov.it/Datasets_FET/Rendiconto/2025/2025_Rendiconto%20-%20Schemi%20di%20bilancio.zip",
+      "prove": []
+    }
+  ]
+}

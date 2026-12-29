@@ -24,7 +24,8 @@ import tempfile
 import unicodedata
 from collections import Counter, defaultdict
 from datetime import date, datetime, timezone
-from decimal import Decimal
+from decimal import Context, Decimal, Inexact, InvalidOperation, localcontext
+from functools import wraps
 from pathlib import Path
 from typing import Iterable, Mapping
 
@@ -178,6 +179,27 @@ def canonical_signed_decimal(value: object, label: str) -> Decimal:
     if not _is_canonical_signed_decimal_str(value):
         raise ContractError(f"{label}: decimale non canonico")
     return Decimal(value)
+
+
+# ANAC amounts can carry float residues (0.00030000000000000003): next to totals
+# in the billions they need more than the 28 digits Python keeps by default. A
+# rounded total no longer reconciles, and the page then rejects the whole shard.
+# Inexact is trapped, so an amount beyond this precision stops the build.
+_EXACT_AMOUNTS = Context(prec=100, traps=[Inexact, InvalidOperation])
+
+
+def exact_amounts(function):
+    """Run ``function`` with exact decimal arithmetic, in any thread or worker."""
+    @wraps(function)
+    def run(*args, **kwargs):
+        with localcontext(_EXACT_AMOUNTS):
+            return function(*args, **kwargs)
+    return run
+
+
+@exact_amounts
+def exact_sum(values: Iterable[str | Decimal]) -> Decimal:
+    return sum(map(Decimal, values), start=Decimal(0))
 
 
 def decimal_text(value: Decimal) -> str:
@@ -854,6 +876,7 @@ def _published_concentration(
     }
 
 
+@exact_amounts
 def derive_concentration(record: Mapping[str, object]) -> dict[str, object]:
     """Top 1 / Top 10 and HHI derived from the public ranking; never written to shards."""
     summary = record["summary"]
@@ -896,6 +919,7 @@ def derive_concentration(record: Mapping[str, object]) -> dict[str, object]:
     return {"count": count_metric, "value": value_metric}
 
 
+@exact_amounts
 def profile_record(
     connection: sqlite3.Connection, cf: str, codice_ipa: str,
 ) -> dict[str, object]:
@@ -1146,10 +1170,8 @@ def build(
                 entities=0, procedures=0, awards=0, operators=0,
                 awardeeRelations=0, positiveAwards=0,
             )
-            decimal_totals = {
-                "awardValue": Decimal(0),
-                "attributedAwardValue": Decimal(0),
-                "unattributedAwardValue": Decimal(0),
+            decimal_totals: dict[str, list[str]] = {
+                "awardValue": [], "attributedAwardValue": [], "unattributedAwardValue": [],
             }
             try:
                 for code in (f"{value:02x}" for value in range(256)):
@@ -1171,7 +1193,7 @@ def build(
                     )
                     totals["positiveAwards"] += int(summary["positiveAwardCount"])
                     for key in decimal_totals:
-                        decimal_totals[key] += Decimal(str(summary[key]))
+                        decimal_totals[key].append(str(summary[key]))
             finally:
                 for raw, compressed in handles.values():
                     compressed.close()
@@ -1212,7 +1234,7 @@ def build(
                 },
                 "totals": {
                     **dict(totals),
-                    **{key: decimal_text(value) for key, value in decimal_totals.items()},
+                    **{key: decimal_text(exact_sum(values)) for key, values in decimal_totals.items()},
                 },
                 "shards": shards,
                 "sourceSpecSha256": spec_hash,
@@ -1243,6 +1265,7 @@ def build(
             shutil.rmtree(staging)
 
 
+@exact_amounts
 def validate_record(record: Mapping[str, object], label: str) -> dict[str, Decimal | int]:
     if type(record) is dict and len(record) == 7:
         try:
@@ -1833,26 +1856,9 @@ def check_artifact(output: Path, specification_path: Path = DEFAULT_SPEC) -> Non
         "awardeeRelations": sum(p[4] for p in partials),
         "positiveAwards": sum(p[5] for p in partials),
     }
-    all_shard_decimals: list[tuple[str, list[str], list[str], list[str]]] = []
-    for partial in partials:
-        all_shard_decimals.extend(partial[6])
-    # Sum individual entity values in exact canonical shard order (00..ff) so
-    # 28-digit Decimal context rounding is identical across 1 or N workers.
-    all_shard_decimals.sort(key=lambda item: item[0])
-    total_award_val = Decimal(0)
-    total_attr_val = Decimal(0)
-    total_unattr_val = Decimal(0)
-    for _code, award_vals, attr_vals, unattr_vals in all_shard_decimals:
-        for val_text in award_vals:
-            total_award_val += Decimal(val_text)
-        for val_text in attr_vals:
-            total_attr_val += Decimal(val_text)
-        for val_text in unattr_vals:
-            total_unattr_val += Decimal(val_text)
     aggregate_decimals = {
-        "awardValue": total_award_val,
-        "attributedAwardValue": total_attr_val,
-        "unattributedAwardValue": total_unattr_val,
+        key: exact_sum(text for partial in partials for shard in partial[6] for text in shard[position])
+        for position, key in enumerate(("awardValue", "attributedAwardValue", "unattributedAwardValue"), start=1)
     }
     totals = meta.get("totals")
     if not isinstance(totals, Mapping):

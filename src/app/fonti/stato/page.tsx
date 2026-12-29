@@ -1,5 +1,4 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import type { SourceHealth } from "@/lib/data/source-health";
 import { getCachedSourceHealthOverview } from "@/lib/data/cached-source-health";
 import styles from "./stato.module.css";
@@ -7,11 +6,12 @@ import styles from "./stato.module.css";
 // Allineato a SOURCE_HEALTH_CACHE_SECONDS: niente force-dynamic su overview già cacheata.
 export const revalidate = 300;
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/fonti/stato",
   title: "Stato delle fonti",
   description:
     "Disponibilità e aggiornamento delle fonti ufficiali collegate a DoveVannoINostriSoldi.",
-};
+});
 
 const numberFormatter = new Intl.NumberFormat("it-IT", { useGrouping: "always" });
 const dateFormatter = new Intl.DateTimeFormat("it-IT", {
@@ -72,17 +72,9 @@ export default async function SourceStatusPage() {
 
   return (
     <main className={`shell ${styles.page}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/">Home</Link>
-        <span>→</span>
-        <Link href="/fonti">Fonti</Link>
-        <span>→</span>
-        <span>Stato</span>
-      </nav>
 
       <header className={styles.header}>
         <div>
-          <span className={styles.kicker}>STATO DELLE FONTI</span>
           <h1 className={styles.title}>Aggiornamento delle fonti</h1>
           <p className={styles.lead}>
             Mostriamo tre cose diverse: se abbiamo collegato la fonte, come risultava all&apos;ultimo

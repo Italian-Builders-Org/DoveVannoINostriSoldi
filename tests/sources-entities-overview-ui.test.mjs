@@ -58,7 +58,7 @@ test("/spese/panoramica: the reading guide does not stack a second rule on the s
 
 test("footer: on phones the service links sit in an even grid, never one word alone on a row", async () => {
   const css = await read("../src/app/globals.css");
-  assert.match(css, /@media \(max-width: 620px\) \{\s*\.footer-actions \{ display: grid; grid-template-columns: repeat\(4, max-content\);/);
+  assert.match(rule(css, ".footer-actions"), /grid-template-columns: repeat\(3, auto\);/);
 });
 
 test("dark theme: card row dividers use the divider token, never the near-invisible neutral-200", async () => {
@@ -137,10 +137,15 @@ test("/spese/panoramica: year labels clear the lowest axis value; the map box fi
   assert.match(rule(map, ".layout"), /grid-template-columns: minmax\(0, 1fr\) 260px;/);
 });
 
-test("cards in one row end on one line; the State budget card is a card like its neighbours", async () => {
-  const [enti, panoramica] = await Promise.all([read("../src/app/enti/enti.module.css"), read("../src/app/spese/panoramica/panoramica.module.css")]);
+test("sections in one row align; the State budget shares the adjacent panel style", async () => {
+  const [enti, page, panoramica] = await Promise.all([
+    read("../src/app/enti/enti.module.css"),
+    read("../src/app/spese/panoramica/page.tsx"),
+    read("../src/app/spese/panoramica/panoramica.module.css"),
+  ]);
   assert.match(rule(enti, ".split"), /align-items: stretch;/);
-  assert.match(panoramica, /\.stateSummary \{[^}]*background: var\(--color-raised\);/);
+  assert.match(page, /panel \$\{styles\.stateSummary\}/);
+  assert.doesNotMatch(panoramica, /\.stateSummary \{[^}]*background/);
 });
 
 test("unavailable notice: on phones both actions span the text column", async () => {
@@ -150,9 +155,8 @@ test("unavailable notice: on phones both actions span the text column", async ()
 
 test("footer: the rule above the AI note spans the footer while the text keeps its measure", async () => {
   const css = await read("../src/app/globals.css");
-  const disclaimer = rule(css, ".footer-disclaimer");
-  assert.doesNotMatch(disclaimer, /max-width/);
-  assert.match(disclaimer, /padding-right: max\(0px, calc\(100% - 72ch\)\);/);
+  assert.match(rule(css, ".footer-credits"), /border-top: 1px solid/);
+  assert.match(rule(css, ".footer-disclaimer"), /max-width: 96ch;/);
 });
 
 test("/fonti: cadence notes print dates the Italian way, never ISO", async () => {

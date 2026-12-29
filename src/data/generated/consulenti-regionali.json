@@ -2,176 +2,176 @@
   "schemaVersion": 1,
   "transformVersion": 1,
   "scope": "territorial-external-appointments",
-  "generatedAt": "2026-10-10T07:48:06Z",
+  "generatedAt": "2026-12-29T16:30:05Z",
   "latestYear": 2026,
   "appointmentKind": "external",
   "years": [
     {
       "year": 2023,
       "territoryCount": 21,
-      "assignments": 205082,
-      "paidCents": 74360059225,
-      "territoryPaidCentsSum": 74360059226,
+      "assignments": 205686,
+      "paidCents": 76048128727,
+      "territoryPaidCentsSum": 76048128728,
       "roundingResidualCents": 1,
       "territories": [
         {
           "territoryLabel": "Lazio",
-          "assignments": 22166,
-          "paidCents": 16612397758,
-          "completedAssignments": 11852,
-          "individualRecipients": 21647,
+          "assignments": 22215,
+          "paidCents": 17243859590,
+          "completedAssignments": 11921,
+          "individualRecipients": 21696,
           "organizationRecipients": 519
         },
         {
           "territoryLabel": "Lombardia",
-          "assignments": 43772,
-          "paidCents": 16569753759,
-          "completedAssignments": 19649,
-          "individualRecipients": 41043,
-          "organizationRecipients": 2729
+          "assignments": 44091,
+          "paidCents": 16732472173,
+          "completedAssignments": 19681,
+          "individualRecipients": 41358,
+          "organizationRecipients": 2733
         },
         {
           "territoryLabel": "Veneto",
-          "assignments": 18015,
-          "paidCents": 6630465988,
-          "completedAssignments": 11390,
-          "individualRecipients": 16732,
-          "organizationRecipients": 1283
+          "assignments": 18035,
+          "paidCents": 6939824133,
+          "completedAssignments": 11508,
+          "individualRecipients": 16750,
+          "organizationRecipients": 1285
         },
         {
           "territoryLabel": "Emilia-Romagna",
-          "assignments": 20609,
-          "paidCents": 6430328981,
-          "completedAssignments": 11153,
-          "individualRecipients": 19578,
-          "organizationRecipients": 1031
+          "assignments": 20636,
+          "paidCents": 6518835120,
+          "completedAssignments": 11208,
+          "individualRecipients": 19604,
+          "organizationRecipients": 1032
         },
         {
           "territoryLabel": "Trentino-Alto Adige/Südtirol",
-          "assignments": 11992,
-          "paidCents": 5740340206,
-          "completedAssignments": 7851,
-          "individualRecipients": 11513,
-          "organizationRecipients": 479
+          "assignments": 11995,
+          "paidCents": 5832365542,
+          "completedAssignments": 7915,
+          "individualRecipients": 11515,
+          "organizationRecipients": 480
         },
         {
           "territoryLabel": "Toscana",
-          "assignments": 15307,
-          "paidCents": 3751533908,
-          "completedAssignments": 5145,
-          "individualRecipients": 14809,
+          "assignments": 15325,
+          "paidCents": 3807394219,
+          "completedAssignments": 5188,
+          "individualRecipients": 14827,
           "organizationRecipients": 498
         },
         {
           "territoryLabel": "Piemonte",
-          "assignments": 13467,
-          "paidCents": 3437490162,
-          "completedAssignments": 9863,
-          "individualRecipients": 12517,
-          "organizationRecipients": 950
+          "assignments": 13497,
+          "paidCents": 3460624686,
+          "completedAssignments": 9910,
+          "individualRecipients": 12543,
+          "organizationRecipients": 954
         },
         {
           "territoryLabel": "Sicilia",
-          "assignments": 11159,
-          "paidCents": 2444358341,
-          "completedAssignments": 4922,
-          "individualRecipients": 11003,
-          "organizationRecipients": 156
+          "assignments": 11178,
+          "paidCents": 2509924214,
+          "completedAssignments": 4982,
+          "individualRecipients": 11021,
+          "organizationRecipients": 157
         },
         {
           "territoryLabel": "Friuli-Venezia Giulia",
-          "assignments": 6176,
-          "paidCents": 1781110535,
-          "completedAssignments": 2973,
-          "individualRecipients": 6009,
+          "assignments": 6190,
+          "paidCents": 1801916606,
+          "completedAssignments": 2987,
+          "individualRecipients": 6023,
           "organizationRecipients": 167
         },
         {
           "territoryLabel": "Puglia",
-          "assignments": 7268,
-          "paidCents": 1600795488,
-          "completedAssignments": 3799,
-          "individualRecipients": 7011,
+          "assignments": 7285,
+          "paidCents": 1682420839,
+          "completedAssignments": 3824,
+          "individualRecipients": 7028,
           "organizationRecipients": 257
         },
         {
           "territoryLabel": "Marche",
-          "assignments": 6117,
-          "paidCents": 1544832600,
-          "completedAssignments": 3633,
-          "individualRecipients": 5944,
+          "assignments": 6125,
+          "paidCents": 1558286056,
+          "completedAssignments": 3653,
+          "individualRecipients": 5952,
           "organizationRecipients": 173
         },
         {
           "territoryLabel": "Sardegna",
-          "assignments": 5623,
-          "paidCents": 1415452455,
-          "completedAssignments": 4242,
-          "individualRecipients": 5573,
-          "organizationRecipients": 50
+          "assignments": 5633,
+          "paidCents": 1432380715,
+          "completedAssignments": 4258,
+          "individualRecipients": 5582,
+          "organizationRecipients": 51
         },
         {
           "territoryLabel": "Campania",
-          "assignments": 7196,
-          "paidCents": 1370754549,
-          "completedAssignments": 3808,
-          "individualRecipients": 6874,
+          "assignments": 7216,
+          "paidCents": 1398308979,
+          "completedAssignments": 3854,
+          "individualRecipients": 6894,
           "organizationRecipients": 322
         },
         {
           "territoryLabel": "Liguria",
-          "assignments": 4057,
-          "paidCents": 1314338081,
-          "completedAssignments": 2275,
-          "individualRecipients": 3640,
+          "assignments": 4060,
+          "paidCents": 1329965171,
+          "completedAssignments": 2281,
+          "individualRecipients": 3643,
           "organizationRecipients": 417
         },
         {
           "territoryLabel": "Calabria",
-          "assignments": 3496,
-          "paidCents": 858848060,
-          "completedAssignments": 1917,
-          "individualRecipients": 3463,
+          "assignments": 3521,
+          "paidCents": 864517236,
+          "completedAssignments": 1926,
+          "individualRecipients": 3488,
           "organizationRecipients": 33
         },
         {
           "territoryLabel": "Abruzzo",
-          "assignments": 2577,
-          "paidCents": 811417452,
-          "completedAssignments": 1414,
-          "individualRecipients": 2497,
+          "assignments": 2582,
+          "paidCents": 841473184,
+          "completedAssignments": 1499,
+          "individualRecipients": 2502,
           "organizationRecipients": 80
         },
         {
           "territoryLabel": "Umbria",
-          "assignments": 2665,
-          "paidCents": 712400512,
-          "completedAssignments": 1672,
-          "individualRecipients": 2509,
-          "organizationRecipients": 156
+          "assignments": 2669,
+          "paidCents": 717289029,
+          "completedAssignments": 1676,
+          "individualRecipients": 2511,
+          "organizationRecipients": 158
         },
         {
           "territoryLabel": "Basilicata",
-          "assignments": 1604,
-          "paidCents": 564232516,
-          "completedAssignments": 833,
-          "individualRecipients": 1575,
+          "assignments": 1607,
+          "paidCents": 565275512,
+          "completedAssignments": 839,
+          "individualRecipients": 1578,
           "organizationRecipients": 29
         },
         {
           "territoryLabel": "Molise",
-          "assignments": 1163,
-          "paidCents": 423338508,
-          "completedAssignments": 552,
-          "individualRecipients": 1149,
+          "assignments": 1172,
+          "paidCents": 461713285,
+          "completedAssignments": 569,
+          "individualRecipients": 1158,
           "organizationRecipients": 14
         },
         {
           "territoryLabel": "Valle d'Aosta/Vallée d'Aoste",
-          "assignments": 602,
-          "paidCents": 309720244,
-          "completedAssignments": 569,
-          "individualRecipients": 587,
+          "assignments": 603,
+          "paidCents": 313133316,
+          "completedAssignments": 571,
+          "individualRecipients": 588,
           "organizationRecipients": 15
         },
         {
@@ -187,168 +187,168 @@
     {
       "year": 2024,
       "territoryCount": 21,
-      "assignments": 228630,
-      "paidCents": 82355252582,
-      "territoryPaidCentsSum": 82355252582,
+      "assignments": 230338,
+      "paidCents": 85894383783,
+      "territoryPaidCentsSum": 85894383783,
       "roundingResidualCents": 0,
       "territories": [
         {
           "territoryLabel": "Lombardia",
-          "assignments": 47388,
-          "paidCents": 21213932655,
-          "completedAssignments": 21364,
-          "individualRecipients": 44967,
-          "organizationRecipients": 2421
+          "assignments": 47852,
+          "paidCents": 21715837549,
+          "completedAssignments": 21633,
+          "individualRecipients": 45422,
+          "organizationRecipients": 2430
         },
         {
           "territoryLabel": "Lazio",
-          "assignments": 24382,
-          "paidCents": 17368687703,
-          "completedAssignments": 12243,
-          "individualRecipients": 23871,
-          "organizationRecipients": 511
+          "assignments": 24525,
+          "paidCents": 18602776561,
+          "completedAssignments": 12424,
+          "individualRecipients": 24012,
+          "organizationRecipients": 513
         },
         {
           "territoryLabel": "Veneto",
-          "assignments": 19571,
-          "paidCents": 6880426013,
-          "completedAssignments": 12086,
-          "individualRecipients": 18653,
-          "organizationRecipients": 918
+          "assignments": 19607,
+          "paidCents": 7355770754,
+          "completedAssignments": 12341,
+          "individualRecipients": 18684,
+          "organizationRecipients": 923
         },
         {
           "territoryLabel": "Emilia-Romagna",
-          "assignments": 22591,
-          "paidCents": 5835798516,
-          "completedAssignments": 11850,
-          "individualRecipients": 21654,
-          "organizationRecipients": 937
+          "assignments": 22678,
+          "paidCents": 6038810244,
+          "completedAssignments": 12015,
+          "individualRecipients": 21740,
+          "organizationRecipients": 938
         },
         {
           "territoryLabel": "Trentino-Alto Adige/Südtirol",
-          "assignments": 11863,
-          "paidCents": 5344671214,
-          "completedAssignments": 8311,
-          "individualRecipients": 11369,
+          "assignments": 12026,
+          "paidCents": 5461417164,
+          "completedAssignments": 8414,
+          "individualRecipients": 11532,
           "organizationRecipients": 494
         },
         {
           "territoryLabel": "Toscana",
-          "assignments": 17078,
-          "paidCents": 4543621726,
-          "completedAssignments": 6285,
-          "individualRecipients": 16642,
-          "organizationRecipients": 436
+          "assignments": 17141,
+          "paidCents": 4694894888,
+          "completedAssignments": 6437,
+          "individualRecipients": 16702,
+          "organizationRecipients": 439
         },
         {
           "territoryLabel": "Piemonte",
-          "assignments": 13680,
-          "paidCents": 3398300237,
-          "completedAssignments": 9357,
-          "individualRecipients": 12897,
-          "organizationRecipients": 783
+          "assignments": 13898,
+          "paidCents": 3543752576,
+          "completedAssignments": 9607,
+          "individualRecipients": 13104,
+          "organizationRecipients": 794
         },
         {
           "territoryLabel": "Sicilia",
-          "assignments": 15266,
-          "paidCents": 3211569503,
-          "completedAssignments": 7384,
-          "individualRecipients": 15124,
+          "assignments": 15398,
+          "paidCents": 3342870735,
+          "completedAssignments": 7600,
+          "individualRecipients": 15256,
           "organizationRecipients": 142
         },
         {
           "territoryLabel": "Sardegna",
-          "assignments": 6645,
-          "paidCents": 2061590946,
-          "completedAssignments": 4837,
-          "individualRecipients": 6587,
-          "organizationRecipients": 58
+          "assignments": 6673,
+          "paidCents": 2172333098,
+          "completedAssignments": 4864,
+          "individualRecipients": 6614,
+          "organizationRecipients": 59
         },
         {
           "territoryLabel": "Marche",
-          "assignments": 7183,
-          "paidCents": 2010753982,
-          "completedAssignments": 4010,
-          "individualRecipients": 7016,
-          "organizationRecipients": 167
+          "assignments": 7213,
+          "paidCents": 2127466174,
+          "completedAssignments": 4068,
+          "individualRecipients": 7044,
+          "organizationRecipients": 169
         },
         {
           "territoryLabel": "Campania",
-          "assignments": 9472,
-          "paidCents": 1745831647,
-          "completedAssignments": 4942,
-          "individualRecipients": 9093,
-          "organizationRecipients": 379
-        },
-        {
-          "territoryLabel": "Liguria",
-          "assignments": 4411,
-          "paidCents": 1664843576,
-          "completedAssignments": 2429,
-          "individualRecipients": 4007,
-          "organizationRecipients": 404
+          "assignments": 9551,
+          "paidCents": 1818955413,
+          "completedAssignments": 5124,
+          "individualRecipients": 9169,
+          "organizationRecipients": 382
         },
         {
           "territoryLabel": "Friuli-Venezia Giulia",
-          "assignments": 6728,
-          "paidCents": 1653100412,
-          "completedAssignments": 3129,
-          "individualRecipients": 6568,
+          "assignments": 6748,
+          "paidCents": 1713980336,
+          "completedAssignments": 3186,
+          "individualRecipients": 6588,
           "organizationRecipients": 160
         },
         {
+          "territoryLabel": "Liguria",
+          "assignments": 4423,
+          "paidCents": 1702071412,
+          "completedAssignments": 2475,
+          "individualRecipients": 4018,
+          "organizationRecipients": 405
+        },
+        {
           "territoryLabel": "Puglia",
-          "assignments": 8851,
-          "paidCents": 1377250071,
-          "completedAssignments": 4214,
-          "individualRecipients": 8604,
-          "organizationRecipients": 247
+          "assignments": 8954,
+          "paidCents": 1469847429,
+          "completedAssignments": 4383,
+          "individualRecipients": 8704,
+          "organizationRecipients": 250
         },
         {
           "territoryLabel": "Calabria",
-          "assignments": 4417,
-          "paidCents": 1366685235,
-          "completedAssignments": 1987,
-          "individualRecipients": 4385,
+          "assignments": 4499,
+          "paidCents": 1399420245,
+          "completedAssignments": 2040,
+          "individualRecipients": 4467,
           "organizationRecipients": 32
         },
         {
           "territoryLabel": "Umbria",
-          "assignments": 2975,
-          "paidCents": 887645174,
-          "completedAssignments": 1756,
-          "individualRecipients": 2868,
-          "organizationRecipients": 107
+          "assignments": 2986,
+          "paidCents": 903439359,
+          "completedAssignments": 1768,
+          "individualRecipients": 2878,
+          "organizationRecipients": 108
         },
         {
           "territoryLabel": "Abruzzo",
-          "assignments": 2729,
-          "paidCents": 647151718,
-          "completedAssignments": 1464,
-          "individualRecipients": 2648,
+          "assignments": 2738,
+          "paidCents": 671522075,
+          "completedAssignments": 1535,
+          "individualRecipients": 2657,
           "organizationRecipients": 81
         },
         {
           "territoryLabel": "Basilicata",
-          "assignments": 1500,
-          "paidCents": 638846136,
-          "completedAssignments": 689,
-          "individualRecipients": 1473,
-          "organizationRecipients": 27
+          "assignments": 1517,
+          "paidCents": 644155716,
+          "completedAssignments": 708,
+          "individualRecipients": 1489,
+          "organizationRecipients": 28
         },
         {
           "territoryLabel": "Valle d'Aosta/Vallée d'Aoste",
-          "assignments": 653,
-          "paidCents": 349782541,
-          "completedAssignments": 488,
-          "individualRecipients": 642,
+          "assignments": 664,
+          "paidCents": 352799566,
+          "completedAssignments": 503,
+          "individualRecipients": 653,
           "organizationRecipients": 11
         },
         {
           "territoryLabel": "Molise",
           "assignments": 1204,
-          "paidCents": 119404362,
-          "completedAssignments": 545,
+          "paidCents": 126903274,
+          "completedAssignments": 554,
           "individualRecipients": 1188,
           "organizationRecipients": 16
         },
@@ -365,169 +365,169 @@
     {
       "year": 2025,
       "territoryCount": 21,
-      "assignments": 214775,
-      "paidCents": 53294763521,
-      "territoryPaidCentsSum": 53294763521,
-      "roundingResidualCents": 0,
+      "assignments": 220155,
+      "paidCents": 59554952995,
+      "territoryPaidCentsSum": 59554952996,
+      "roundingResidualCents": 1,
       "territories": [
         {
           "territoryLabel": "Lombardia",
-          "assignments": 43226,
-          "paidCents": 12799946184,
-          "completedAssignments": 16753,
-          "individualRecipients": 41378,
-          "organizationRecipients": 1848
+          "assignments": 44904,
+          "paidCents": 14368896836,
+          "completedAssignments": 18092,
+          "individualRecipients": 43010,
+          "organizationRecipients": 1894
         },
         {
           "territoryLabel": "Lazio",
-          "assignments": 21021,
-          "paidCents": 8137862646,
-          "completedAssignments": 8204,
-          "individualRecipients": 20746,
-          "organizationRecipients": 275
+          "assignments": 21677,
+          "paidCents": 9077902574,
+          "completedAssignments": 9008,
+          "individualRecipients": 21389,
+          "organizationRecipients": 288
         },
         {
           "territoryLabel": "Veneto",
-          "assignments": 18662,
-          "paidCents": 4763817237,
-          "completedAssignments": 9358,
-          "individualRecipients": 18078,
-          "organizationRecipients": 584
+          "assignments": 19026,
+          "paidCents": 5427049277,
+          "completedAssignments": 10335,
+          "individualRecipients": 18436,
+          "organizationRecipients": 590
         },
         {
           "territoryLabel": "Trentino-Alto Adige/Südtirol",
-          "assignments": 10909,
-          "paidCents": 4181496626,
-          "completedAssignments": 6815,
-          "individualRecipients": 10515,
-          "organizationRecipients": 394
+          "assignments": 11037,
+          "paidCents": 4578268107,
+          "completedAssignments": 7198,
+          "individualRecipients": 10635,
+          "organizationRecipients": 402
         },
         {
           "territoryLabel": "Emilia-Romagna",
-          "assignments": 22233,
-          "paidCents": 3964642029,
-          "completedAssignments": 10659,
-          "individualRecipients": 21553,
-          "organizationRecipients": 680
+          "assignments": 22498,
+          "paidCents": 4536657392,
+          "completedAssignments": 11290,
+          "individualRecipients": 21808,
+          "organizationRecipients": 690
         },
         {
           "territoryLabel": "Toscana",
-          "assignments": 15179,
-          "paidCents": 3220356933,
-          "completedAssignments": 4826,
-          "individualRecipients": 14882,
-          "organizationRecipients": 297
+          "assignments": 15437,
+          "paidCents": 3480290930,
+          "completedAssignments": 5265,
+          "individualRecipients": 15130,
+          "organizationRecipients": 307
         },
         {
           "territoryLabel": "Sicilia",
-          "assignments": 14992,
-          "paidCents": 2828460026,
-          "completedAssignments": 5946,
-          "individualRecipients": 14897,
-          "organizationRecipients": 95
-        },
-        {
-          "territoryLabel": "Sardegna",
-          "assignments": 6592,
-          "paidCents": 2198567069,
-          "completedAssignments": 4290,
-          "individualRecipients": 6552,
-          "organizationRecipients": 40
+          "assignments": 15246,
+          "paidCents": 3071495975,
+          "completedAssignments": 6497,
+          "individualRecipients": 15149,
+          "organizationRecipients": 97
         },
         {
           "territoryLabel": "Piemonte",
-          "assignments": 13093,
-          "paidCents": 2091473375,
-          "completedAssignments": 6676,
-          "individualRecipients": 12531,
-          "organizationRecipients": 562
+          "assignments": 13447,
+          "paidCents": 2552311454,
+          "completedAssignments": 8200,
+          "individualRecipients": 12864,
+          "organizationRecipients": 583
+        },
+        {
+          "territoryLabel": "Sardegna",
+          "assignments": 6697,
+          "paidCents": 2313987446,
+          "completedAssignments": 4539,
+          "individualRecipients": 6657,
+          "organizationRecipients": 40
         },
         {
           "territoryLabel": "Campania",
-          "assignments": 9172,
-          "paidCents": 1483399228,
-          "completedAssignments": 4122,
-          "individualRecipients": 8950,
-          "organizationRecipients": 222
+          "assignments": 9480,
+          "paidCents": 1642988544,
+          "completedAssignments": 4551,
+          "individualRecipients": 9247,
+          "organizationRecipients": 233
         },
         {
           "territoryLabel": "Friuli-Venezia Giulia",
-          "assignments": 6571,
-          "paidCents": 1273127601,
-          "completedAssignments": 2544,
-          "individualRecipients": 6469,
+          "assignments": 6665,
+          "paidCents": 1467866417,
+          "completedAssignments": 2734,
+          "individualRecipients": 6563,
           "organizationRecipients": 102
         },
         {
           "territoryLabel": "Puglia",
-          "assignments": 8425,
-          "paidCents": 1145245265,
-          "completedAssignments": 3153,
-          "individualRecipients": 8277,
-          "organizationRecipients": 148
+          "assignments": 8650,
+          "paidCents": 1301188120,
+          "completedAssignments": 3558,
+          "individualRecipients": 8494,
+          "organizationRecipients": 156
         },
         {
           "territoryLabel": "Marche",
-          "assignments": 6497,
-          "paidCents": 1056132129,
-          "completedAssignments": 3022,
-          "individualRecipients": 6399,
+          "assignments": 6770,
+          "paidCents": 1249075785,
+          "completedAssignments": 3427,
+          "individualRecipients": 6672,
           "organizationRecipients": 98
         },
         {
           "territoryLabel": "Calabria",
-          "assignments": 4679,
-          "paidCents": 995176647,
-          "completedAssignments": 1604,
-          "individualRecipients": 4660,
-          "organizationRecipients": 19
+          "assignments": 4850,
+          "paidCents": 1077734803,
+          "completedAssignments": 1865,
+          "individualRecipients": 4830,
+          "organizationRecipients": 20
         },
         {
           "territoryLabel": "Liguria",
-          "assignments": 4177,
-          "paidCents": 916507644,
-          "completedAssignments": 1719,
-          "individualRecipients": 3890,
-          "organizationRecipients": 287
+          "assignments": 4215,
+          "paidCents": 995453104,
+          "completedAssignments": 1865,
+          "individualRecipients": 3927,
+          "organizationRecipients": 288
         },
         {
           "territoryLabel": "Umbria",
-          "assignments": 2605,
-          "paidCents": 604728052,
-          "completedAssignments": 1306,
-          "individualRecipients": 2527,
-          "organizationRecipients": 78
+          "assignments": 2643,
+          "paidCents": 653093670,
+          "completedAssignments": 1405,
+          "individualRecipients": 2564,
+          "organizationRecipients": 79
         },
         {
           "territoryLabel": "Valle d'Aosta/Vallée d'Aoste",
-          "assignments": 874,
-          "paidCents": 589672970,
-          "completedAssignments": 464,
-          "individualRecipients": 859,
+          "assignments": 919,
+          "paidCents": 609198860,
+          "completedAssignments": 522,
+          "individualRecipients": 904,
           "organizationRecipients": 15
         },
         {
           "territoryLabel": "Basilicata",
-          "assignments": 1674,
-          "paidCents": 506645649,
-          "completedAssignments": 568,
-          "individualRecipients": 1659,
+          "assignments": 1712,
+          "paidCents": 547622793,
+          "completedAssignments": 657,
+          "individualRecipients": 1697,
           "organizationRecipients": 15
         },
         {
           "territoryLabel": "Abruzzo",
-          "assignments": 3046,
-          "paidCents": 430297798,
-          "completedAssignments": 1335,
-          "individualRecipients": 2986,
-          "organizationRecipients": 60
+          "assignments": 3105,
+          "paidCents": 485732730,
+          "completedAssignments": 1473,
+          "individualRecipients": 3042,
+          "organizationRecipients": 63
         },
         {
           "territoryLabel": "Molise",
-          "assignments": 1108,
-          "paidCents": 78215392,
-          "completedAssignments": 457,
-          "individualRecipients": 1097,
+          "assignments": 1137,
+          "paidCents": 89145158,
+          "completedAssignments": 497,
+          "individualRecipients": 1126,
           "organizationRecipients": 11
         },
         {
@@ -543,177 +543,177 @@
     {
       "year": 2026,
       "territoryCount": 21,
-      "assignments": 101531,
-      "paidCents": 8233300192,
-      "territoryPaidCentsSum": 8233300192,
+      "assignments": 149897,
+      "paidCents": 15012131741,
+      "territoryPaidCentsSum": 15012131741,
       "roundingResidualCents": 0,
       "territories": [
         {
           "territoryLabel": "Lombardia",
-          "assignments": 20416,
-          "paidCents": 1677965858,
-          "completedAssignments": 5107,
-          "individualRecipients": 19675,
-          "organizationRecipients": 741
+          "assignments": 32141,
+          "paidCents": 3553323251,
+          "completedAssignments": 6971,
+          "individualRecipients": 31119,
+          "organizationRecipients": 1022
         },
         {
           "territoryLabel": "Lazio",
-          "assignments": 10854,
-          "paidCents": 1278470298,
-          "completedAssignments": 1502,
-          "individualRecipients": 10713,
-          "organizationRecipients": 141
+          "assignments": 14851,
+          "paidCents": 2331220334,
+          "completedAssignments": 2516,
+          "individualRecipients": 14668,
+          "organizationRecipients": 183
         },
         {
           "territoryLabel": "Trentino-Alto Adige/Südtirol",
-          "assignments": 6160,
-          "paidCents": 906356634,
-          "completedAssignments": 2160,
-          "individualRecipients": 5973,
-          "organizationRecipients": 187
-        },
-        {
-          "territoryLabel": "Toscana",
-          "assignments": 6830,
-          "paidCents": 662576417,
-          "completedAssignments": 1328,
-          "individualRecipients": 6689,
-          "organizationRecipients": 141
+          "assignments": 8534,
+          "paidCents": 1542357906,
+          "completedAssignments": 3352,
+          "individualRecipients": 8287,
+          "organizationRecipients": 247
         },
         {
           "territoryLabel": "Emilia-Romagna",
-          "assignments": 12609,
-          "paidCents": 623806167,
-          "completedAssignments": 3351,
-          "individualRecipients": 12284,
-          "organizationRecipients": 325
+          "assignments": 19619,
+          "paidCents": 1037303677,
+          "completedAssignments": 4893,
+          "individualRecipients": 19178,
+          "organizationRecipients": 441
+        },
+        {
+          "territoryLabel": "Toscana",
+          "assignments": 8717,
+          "paidCents": 1035642613,
+          "completedAssignments": 1864,
+          "individualRecipients": 8531,
+          "organizationRecipients": 186
         },
         {
           "territoryLabel": "Veneto",
-          "assignments": 8099,
-          "paidCents": 519888358,
-          "completedAssignments": 2836,
-          "individualRecipients": 7888,
-          "organizationRecipients": 211
-        },
-        {
-          "territoryLabel": "Piemonte",
-          "assignments": 5086,
-          "paidCents": 394955047,
-          "completedAssignments": 1736,
-          "individualRecipients": 4869,
-          "organizationRecipients": 217
+          "assignments": 12794,
+          "paidCents": 949078246,
+          "completedAssignments": 4031,
+          "individualRecipients": 12523,
+          "organizationRecipients": 271
         },
         {
           "territoryLabel": "Sardegna",
-          "assignments": 3745,
-          "paidCents": 393206997,
-          "completedAssignments": 1164,
-          "individualRecipients": 3716,
-          "organizationRecipients": 29
+          "assignments": 5088,
+          "paidCents": 820923723,
+          "completedAssignments": 1858,
+          "individualRecipients": 5052,
+          "organizationRecipients": 36
         },
         {
-          "territoryLabel": "Campania",
-          "assignments": 3995,
-          "paidCents": 317762500,
-          "completedAssignments": 729,
-          "individualRecipients": 3910,
-          "organizationRecipients": 85
+          "territoryLabel": "Piemonte",
+          "assignments": 7532,
+          "paidCents": 605119844,
+          "completedAssignments": 2726,
+          "individualRecipients": 7220,
+          "organizationRecipients": 312
         },
         {
           "territoryLabel": "Friuli-Venezia Giulia",
-          "assignments": 3797,
-          "paidCents": 288070213,
-          "completedAssignments": 885,
-          "individualRecipients": 3755,
-          "organizationRecipients": 42
+          "assignments": 6047,
+          "paidCents": 566512894,
+          "completedAssignments": 1477,
+          "individualRecipients": 5976,
+          "organizationRecipients": 71
+        },
+        {
+          "territoryLabel": "Campania",
+          "assignments": 5557,
+          "paidCents": 543662126,
+          "completedAssignments": 1176,
+          "individualRecipients": 5428,
+          "organizationRecipients": 129
         },
         {
           "territoryLabel": "Sicilia",
-          "assignments": 4823,
-          "paidCents": 287812926,
-          "completedAssignments": 847,
-          "individualRecipients": 4768,
-          "organizationRecipients": 55
-        },
-        {
-          "territoryLabel": "Marche",
-          "assignments": 3360,
-          "paidCents": 198581811,
-          "completedAssignments": 879,
-          "individualRecipients": 3333,
-          "organizationRecipients": 27
+          "assignments": 7200,
+          "paidCents": 441970547,
+          "completedAssignments": 1226,
+          "individualRecipients": 7133,
+          "organizationRecipients": 67
         },
         {
           "territoryLabel": "Puglia",
-          "assignments": 3541,
-          "paidCents": 164028049,
-          "completedAssignments": 652,
-          "individualRecipients": 3468,
-          "organizationRecipients": 73
+          "assignments": 5268,
+          "paidCents": 356649025,
+          "completedAssignments": 1215,
+          "individualRecipients": 5169,
+          "organizationRecipients": 99
         },
         {
-          "territoryLabel": "Umbria",
-          "assignments": 1226,
-          "paidCents": 151563213,
-          "completedAssignments": 332,
-          "individualRecipients": 1183,
-          "organizationRecipients": 43
+          "territoryLabel": "Marche",
+          "assignments": 4681,
+          "paidCents": 347045731,
+          "completedAssignments": 1266,
+          "individualRecipients": 4644,
+          "organizationRecipients": 37
         },
         {
           "territoryLabel": "Calabria",
-          "assignments": 1828,
-          "paidCents": 138138452,
-          "completedAssignments": 278,
-          "individualRecipients": 1817,
-          "organizationRecipients": 11
+          "assignments": 2751,
+          "paidCents": 266427088,
+          "completedAssignments": 507,
+          "individualRecipients": 2738,
+          "organizationRecipients": 13
+        },
+        {
+          "territoryLabel": "Umbria",
+          "assignments": 1690,
+          "paidCents": 189296069,
+          "completedAssignments": 485,
+          "individualRecipients": 1643,
+          "organizationRecipients": 47
         },
         {
           "territoryLabel": "Liguria",
-          "assignments": 2051,
-          "paidCents": 89566150,
-          "completedAssignments": 367,
-          "individualRecipients": 1936,
-          "organizationRecipients": 115
+          "assignments": 2809,
+          "paidCents": 156911706,
+          "completedAssignments": 521,
+          "individualRecipients": 2661,
+          "organizationRecipients": 148
         },
         {
           "territoryLabel": "Abruzzo",
-          "assignments": 1569,
-          "paidCents": 68446121,
-          "completedAssignments": 334,
-          "individualRecipients": 1536,
-          "organizationRecipients": 33
-        },
-        {
-          "territoryLabel": "Valle d'Aosta/Vallée d'Aoste",
-          "assignments": 305,
-          "paidCents": 24256619,
-          "completedAssignments": 105,
-          "individualRecipients": 304,
-          "organizationRecipients": 1
+          "assignments": 2239,
+          "paidCents": 136518365,
+          "completedAssignments": 508,
+          "individualRecipients": 2196,
+          "organizationRecipients": 43
         },
         {
           "territoryLabel": "Basilicata",
-          "assignments": 634,
-          "paidCents": 23998499,
-          "completedAssignments": 115,
-          "individualRecipients": 630,
-          "organizationRecipients": 4
-        },
-        {
-          "territoryLabel": "Molise",
-          "assignments": 572,
-          "paidCents": 21106345,
-          "completedAssignments": 102,
-          "individualRecipients": 565,
+          "assignments": 1104,
+          "paidCents": 45579261,
+          "completedAssignments": 217,
+          "individualRecipients": 1097,
           "organizationRecipients": 7
         },
         {
+          "territoryLabel": "Molise",
+          "assignments": 814,
+          "paidCents": 39247318,
+          "completedAssignments": 198,
+          "individualRecipients": 806,
+          "organizationRecipients": 8
+        },
+        {
+          "territoryLabel": "Valle d'Aosta/Vallée d'Aoste",
+          "assignments": 428,
+          "paidCents": 36370520,
+          "completedAssignments": 152,
+          "individualRecipients": 427,
+          "organizationRecipients": 1
+        },
+        {
           "territoryLabel": "Emilia Romagna",
-          "assignments": 31,
-          "paidCents": 2743518,
-          "completedAssignments": 2,
-          "individualRecipients": 22,
+          "assignments": 33,
+          "paidCents": 10971497,
+          "completedAssignments": 9,
+          "individualRecipients": 24,
           "organizationRecipients": 9
         }
       ]
@@ -740,7 +740,7 @@
     "regionalEndpoint": "https://adp-api.perlapa.gov.it/api/public/Incarichi/StatisticheIncarichi/Regione",
     "licenseUrl": "https://www.perlapa.gov.it/cd-note-legali.html",
     "reuseTerms": "Riuso consentito con attribuzione e licenza identica o equivalente",
-    "observedAt": "2026-10-10T07:48:06Z",
+    "observedAt": "2026-12-29T16:30:05Z",
     "declaredCadence": "Aggiornamento per singola amministrazione e incarico",
     "platformCheckCadence": "Ogni 6 ore"
   },

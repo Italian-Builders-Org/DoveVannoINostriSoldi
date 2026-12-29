@@ -1,0 +1,86 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(0, 3fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.index {
+  position: sticky;
+  top: calc(var(--site-header-height) + 24px);
+  max-height: calc(100dvh - var(--site-header-height) - 48px);
+  overflow-y: auto;
+}
+
+.index details { display: none; }
+.index p {
+  margin: 0 0 var(--space-2);
+  color: var(--color-neutral-600);
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.index a, .index summary {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 44px;
+  padding-block: var(--space-2);
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  text-decoration: none;
+}
+.index a:hover { color: var(--color-accent-700); text-decoration: underline; }
+.index a:focus-visible, .index summary:focus-visible { outline-offset: -2px; }
+.index a::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-neutral-400);
+}
+.index a:is(:hover, :focus-visible)::before { background: currentColor; }
+
+.body { min-width: 0; }
+.body h2 {
+  margin: 0 0 var(--space-4);
+  text-transform: none;
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text);
+  font-size: var(--text-2xl);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.body p { font-size: var(--text-lg); line-height: 1.6; max-width: 74ch; overflow-wrap: anywhere; }
+.body code { white-space: normal; }
+.body p + p { margin-top: var(--space-4); }
+.body summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  max-width: 74ch;
+  margin-top: var(--space-2);
+}
+.body [data-report-problem-trigger] {
+  min-height: 44px;
+  margin-bottom: var(--space-3);
+  gap: var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.body section:first-child { border: 0; padding-top: 0; }
+.body section + section { margin-top: var(--space-3); }
+
+@media (max-width: 840px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+  .index { position: static; overflow: visible; max-height: none; }
+  .index > div { display: none; }
+  .index details { display: block; border-block: 1px solid var(--color-divider); }
+  .index summary { min-height: 52px; }
+  .index summary svg:last-child { margin-left: auto; }
+  .index details[open] summary svg:last-child { transform: rotate(180deg); }
+}

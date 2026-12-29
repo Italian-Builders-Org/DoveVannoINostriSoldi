@@ -3,6 +3,7 @@ import {
   getStateSpendingHistory,
   type StateSpendingHistory,
 } from "@/lib/bdap-history";
+import dossier from "@/components/dossier/dossier.module.css";
 import styles from "./state-spending-history-section.module.css";
 
 const PAGE_HISTORY_BUDGET_MS = 5_000;
@@ -37,27 +38,17 @@ async function loadHistory(): Promise<StateSpendingHistory | null> {
 
 function HistoryUnavailable() {
   return (
-    <section className={styles.section}>
-      <div className={styles.error}>
-        <strong>Lo storico non è disponibile in questo momento.</strong>
-        <p>
-          OpenBDAP non ha restituito dati mensili utilizzabili. Gli altri numeri della pagina
-          provengono comunque dai file ufficiali indicati sopra.
-        </p>
-      </div>
+    <section id="mesi" className={dossier.sezione} aria-labelledby="mesi-t">
+      <h2 id="mesi-t">Come cambiano i pagamenti durante l&apos;anno</h2>
+      <p>La fonte non ha restituito i totali dei singoli mesi. Riprova più tardi.</p>
     </section>
   );
 }
 
 export function StateSpendingHistoryFallback() {
   return (
-    <section className={styles.section} aria-busy="true">
-      <div className={styles.header}>
-        <div>
-          <span>SPESA MESE PER MESE</span>
-          <h2>Caricamento dei dati mensili RGS...</h2>
-        </div>
-      </div>
+    <section id="mesi" className={dossier.sezione} aria-busy="true">
+      <h2>Come cambiano i pagamenti durante l&apos;anno</h2>
       <div className={styles.loadingGrid} aria-hidden="true">
         <div />
         <div />
@@ -82,17 +73,9 @@ export async function StateSpendingHistorySection() {
   const hasMissingMonths = history.coverage.missingMonths.length > 0;
 
   return (
-    <section className={styles.section}>
-      <div className={styles.header}>
-        <div>
-          <span>SPESA MESE PER MESE · RGS / OPENBDAP</span>
-          <h2>Come cambiano i pagamenti durante l&apos;anno</h2>
-        </div>
-        <p>
-          RGS pubblica il totale dal 1° gennaio al mese indicato. Per ottenere il valore del
-          singolo mese sottraiamo due totali consecutivi.
-        </p>
-      </div>
+    <section id="mesi" className={dossier.sezione} aria-labelledby="mesi-t">
+      <h2 id="mesi-t">Come cambiano i pagamenti durante l&apos;anno</h2>
+      <p>La Ragioneria pubblica il totale dal 1° gennaio al mese indicato. Il valore di ogni mese è la differenza tra due totali consecutivi.</p>
 
       <div className={styles.metrics}>
         <div>
@@ -121,22 +104,7 @@ export async function StateSpendingHistorySection() {
         </p>
       )}
 
-      <div className={styles.methodology}>
-        <div>
-          <span>Metodo</span>
-          <strong>Totale del mese meno totale del mese precedente</strong>
-        </div>
-        <div>
-          <span>Semantica ufficiale</span>
-          <a className="link-external" href={history.methodology.officialSemanticsUrl} target="_blank" rel="noreferrer">
-            RGS: pagamenti dal 1° gennaio al mese indicato
-          </a>
-        </div>
-        <div>
-          <span>Controllato</span>
-          <strong>{observedAtFormatter.format(new Date(history.observedAt))}</strong>
-        </div>
-      </div>
+      <p className={dossier.nota}>Letto dalla fonte il {observedAtFormatter.format(new Date(history.observedAt))}. <a className="link-external" href={history.methodology.officialSemanticsUrl} target="_blank" rel="noreferrer">Come la Ragioneria calcola i totali mensili</a></p>
     </section>
   );
 }

@@ -44,9 +44,9 @@ export function OfficialList({ rows, regions, notNamed }: { rows: OfficialListRo
 
   return (
     <div className={styles.listTool}>
-      <form className={styles.filters} role="search" aria-label="Cerca nell'elenco ufficiale" onSubmit={(event) => event.preventDefault()}>
+      <form className={`catalog-search ${styles.filters}`} role="search" aria-label="Cerca nell'elenco ufficiale" onSubmit={(event) => event.preventDefault()}>
         <label htmlFor={`${id}-q`}>
-          Comune
+          Cerca un Comune nell’elenco ufficiale
           <input id={`${id}-q`} type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Nome del Comune" autoComplete="off" maxLength={80} />
         </label>
         <label htmlFor={`${id}-r`}>

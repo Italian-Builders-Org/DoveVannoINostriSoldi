@@ -1,16 +1,17 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import IntegratedDomainHub from "@/components/integrated-domain-hub";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/trasparenza",
   title: "Trasparenza e verifiche",
-  description: "Documenti mancanti, URL, segnalazioni, benchmark e atti di controllo da verificare.",
-};
+  description: "Documenti pubblici che non si trovano, segnalazioni, confronti e atti di controllo.",
+});
 
 export default function TransparencyPage() {
   return (
     <IntegratedDomainHub
       title="Documenti, segnali e verifiche"
-      introduction="Problemi di trasparenza, URL catalogati, segnalazioni, benchmark, atti di controllo, enti e lotti di candidati sono esposti con lo stato probatorio dichiarato."
+      introduction="Documenti pubblici che non si trovano, segnalazioni, confronti fra enti e atti di controllo."
       domains={[
         "transparency",
         "evidence",
@@ -21,31 +22,35 @@ export default function TransparencyPage() {
         "candidate-batches",
       ]}
       editorialSection="trasparenza"
-      interpretation="Documento mancante o scostamento vanno verificati e possono motivare accesso civico. Non provano da soli occultamento o spreco. Gli importi negli atti non sono automaticamente danni accertati."
+      interpretation="Un documento che manca può avere molte spiegazioni e si può chiedere all'ente con l'accesso civico. Gli importi citati negli atti di controllo sono danni solo quando una sentenza li accerta."
       related={[
         {
           href: "/controlli/segnalazioni",
           title: "Segnalazioni da verificare",
-          summary: "Domande pubbliche ordinate per priorità, tipo ed ente, tutte collegate a una fonte.",
-          metric: "168 casi",
+          summary: "Domande agli enti, ordinate per priorità, con la fonte di ognuna.",
+          metric: "168",
+          unit: "domande aperte",
         },
         {
-          href: "/controlli/corte-dei-conti",
-          title: "Atti della Corte dei conti",
-          summary: "Atti e importi citati con il confine esplicito fra oggetto dell’atto e danno.",
-          metric: "87 atti",
+          href: "/corte-dei-conti",
+          title: "Delibere della Corte dei conti",
+          summary: "Pareri sui bilanci di Comuni, Province e aziende sanitarie dal 2020, ricercabili per ente, anno e tema.",
+          metric: "2020-2026",
+          unit: "ente per ente",
         },
         {
           href: "/confronti/catalogo",
-          title: "Benchmark da rendere omogenei",
-          summary: "Confronti di consulenze, contratti e istituzioni, con i rispettivi limiti.",
-          metric: "90 benchmark",
+          title: "Confronti fra enti",
+          summary: "Consulenze, contratti e istituzioni messi a confronto, con i limiti di ogni confronto.",
+          metric: "90",
+          unit: "confronti",
         },
         {
           href: "/controlli/working-set",
-          title: "Working set dei candidati",
-          summary: "Quattro lotti contabilizzati, separati dalle segnalazioni editoriali e non etichettati come sprechi.",
-          metric: "3.144 righe",
+          title: "Casi da verificare",
+          summary: "Elenco dei casi raccolti e ancora da esaminare.",
+          metric: "3.144",
+          unit: "casi raccolti",
         },
       ]}
     />

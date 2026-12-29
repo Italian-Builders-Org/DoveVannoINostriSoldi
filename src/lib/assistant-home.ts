@@ -5,13 +5,17 @@
  * un link seguito da un crawler non consuma chiamate al modello.
  */
 
+import { ASSISTANT_EXAMPLES } from "@/lib/assistant/contracts";
+
 export const HOME_QUESTION_MAX = 300;
 
-/** Domande già supportate dagli strumenti dell'assistente (stessi esempi della chat). */
+/**
+ * Domande già supportate dagli strumenti dell'assistente: gli esempi della chat
+ * più un confronto regionale, così la home copre Comuni, Stato, redditi e confronti.
+ */
 export const HOME_ASSISTANT_EXAMPLES = [
-  "Quanto hanno speso i Comuni nel 2025?",
-  "Qual è l’imposta netta dichiarata in Calabria nel 2024?",
-  "Quanto ha speso lo Stato nel 2025?",
+  ...ASSISTANT_EXAMPLES,
+  "Come sono cambiati i pagamenti dei Comuni in Lombardia tra il 2024 e il 2025?",
 ] as const;
 
 export function assistantHref(question: string): string {

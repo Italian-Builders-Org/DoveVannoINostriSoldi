@@ -4,15 +4,14 @@
 .report a:focus-visible, .report summary:focus-visible, .tableScroll:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
 .report p, .report li { line-height: 1.65; }
 .report p { margin-block: .7rem; }
-.breadcrumb { font-size: var(--text-md); color: var(--color-neutral-600); margin-bottom: var(--space-6); }
 .eyebrow { font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600); }
 .hero { border-top: 6px solid var(--color-accent); padding-block: 2rem 2.3rem; }
 .hero h1 { max-width: 22ch; font-size: var(--text-h1); line-height: 1.08; letter-spacing: var(--tracking-tight); font-weight: 600; margin-block: .85rem 1.4rem; }
 .dek { max-width: 68ch; font-size: var(--text-xl); }
 .meta { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin: 1.2rem 0 0; padding: 0; list-style: none; font-size: var(--text-md); color: var(--color-neutral-600); }
 .actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.4rem; }
-.actions a { display: inline-flex; align-items: center; min-height: 44px; padding: .55rem 1rem; border: 1px solid var(--color-text); font-weight: 600; text-decoration: none; }
-.warning { max-width: 78ch; margin-top: 1.6rem; padding: 1rem 1.2rem; border-left: 3px solid var(--color-accent); background: var(--color-surface); }
+.actions a { display: inline-flex; align-items: center; min-height: 44px; padding: .55rem 1rem; border-radius: var(--radius-action); background: var(--action-subtle); font-weight: 600; text-decoration: none; }
+.warning { max-width: 78ch; margin-top: 1.6rem; padding: 1rem 1.2rem; background: var(--color-accent-100); }
 .warning p { margin: 0; }
 .stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .8rem; margin: 1.4rem 0 0; }
 .stats > div { display: grid; gap: .35rem; align-content: start; padding: 1rem 1.2rem; background: var(--color-raised); border-left: 2px solid var(--color-accent); }
@@ -48,4 +47,4 @@
   .stats > div { padding: .8rem .9rem; }
   .section { margin-block: 2.6rem; }
 }
-@media print { .breadcrumb, .actions { display: none; } }
+@media print { .actions { display: none; } }

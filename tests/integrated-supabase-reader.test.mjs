@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import './helpers/register-ts-alias.mjs';
 const { loadIntegratedSourceBundle } = await import('../src/lib/integrated-sources.ts');
-const { validateDatabaseChunk, databaseConnectionUrl } = await import('../src/lib/integrated-supabase-reader.ts');
+const { validateDatabaseChunk, readDatabaseChunk, databaseConnectionUrl } = await import('../src/lib/integrated-supabase-reader.ts');
 
 const bundle = await loadIntegratedSourceBundle();
 const dataset = bundle.datasetsById.get('consip-winners-2024');
@@ -24,6 +24,43 @@ test('DB corruption, missing/duplicate ordinals and wrong release digest fail cl
  await assert.rejects(validateDatabaseChunk(dataset,0,records.slice(1),bundle.datasetProof.artifactSha256[proofKey]));
  await assert.rejects(validateDatabaseChunk(dataset,0,[records[0],...records.slice(0,-1)],bundle.datasetProof.artifactSha256[proofKey]));
  await assert.rejects(validateDatabaseChunk(dataset,0,records,'0'.repeat(64)));
+});
+// Own id: memory is shared by the process and other cases must not find this chunk in it.
+const retainedDataset = { ...dataset, id: 'consip-winners-2024-memoria' };
+test('a verified chunk is read from the database once per instance and stays identical', async () => {
+ const hash = bundle.datasetProof.artifactSha256[proofKey];
+ let reads = 0;
+ // jsonb does not keep the canonical key order: simulate a different one.
+ const reversed = (value) => Object.fromEntries(Object.entries(value).reverse());
+ const stored = records.map(({ ordinal, payload }) => ({
+  ordinal, payload: reversed({ ...payload, cells: reversed(payload.cells) }),
+ }));
+ const read = (_bundle, entry, ordinal, expectedHash) => {
+  reads += 1;
+  return validateDatabaseChunk(entry, ordinal, stored, expectedHash);
+ };
+ const first = await readDatabaseChunk(bundle, retainedDataset, 0, hash, undefined, read);
+ // Callers must not be able to alter what later requests receive.
+ const expected = structuredClone(first);
+ first.rows[0].cells[Object.keys(first.rows[0].cells)[0]] = '__CHANGED__';
+ const second = await readDatabaseChunk(bundle, retainedDataset, 0, hash, undefined, read);
+ assert.equal(reads, 1);
+ assert.equal(JSON.stringify(second), JSON.stringify(expected));
+ assert.deepEqual(second.rows, rows);
+
+ const aborted = AbortSignal.abort();
+ await assert.rejects(readDatabaseChunk(bundle, retainedDataset, 0, hash, aborted, read), { name: 'AbortError' });
+});
+test('failed reads and another release digest are never served from memory', async () => {
+ const other = { ...dataset, id: 'consip-winners-2024-altro' };
+ let reads = 0;
+ const failing = async () => { reads += 1; throw new Error('guasto'); };
+ await assert.rejects(readDatabaseChunk(bundle, other, 0, 'a'.repeat(64), undefined, failing), /guasto/);
+ await assert.rejects(readDatabaseChunk(bundle, other, 0, 'a'.repeat(64), undefined, failing), /guasto/);
+ assert.equal(reads, 2);
+ // Same dataset and ordinal as a retained chunk, new digest: must read again.
+ await assert.rejects(readDatabaseChunk(bundle, retainedDataset, 0, 'b'.repeat(64), undefined, failing), /guasto/);
+ assert.equal(reads, 3);
 });
 test('DB configuration requires the selected project, TLS and no unexpected backend',()=>{
  const valid='postgresql://postgres.zvqhikeylxynsljwgosc:placeholder@aws-0-eu-west-1.pooler.supabase.com:5432/postgres?sslmode=require';

@@ -163,3 +163,41 @@ test("curvaSaldo: il saldo per ogni valore del parametro coincide con la simulaz
 test("curvaSaldo: senza intervallo nel parametro non inventa una scala", () => {
   assert.deepEqual(curvaSaldo(parametri(), preset("sconto_185_200"), {}, "previsione_2027", "elasticita"), []);
 });
+
+const { contoAbolizione, ipotesiAbolizione } = await import("../src/lib/simulatori/superbollo-scenarios.ts");
+const conIntervalli = () =>
+  parametri().map((p) => ({
+    ...p,
+    ...({ elasticita: { valoreMin: 0, valoreMax: 1.8 }, quota_iva_aggiuntiva: { valoreMin: 0, valoreMax: 1 }, auto_estero_recuperate: { valoreMin: 0, valoreMax: 20000 } }[p.chiave] ?? {}),
+  }));
+
+test("conto dell'abolizione: senza effetti indiretti resta solo il costo, tutto dello Stato", () => {
+  const { prudente } = ipotesiAbolizione(conIntervalli(), 16000);
+  const conto = contoAbolizione(conIntervalli(), prudente);
+  assert.deepEqual(conto, { anni: 3, statoMln: -930, regioniMln: 0, provinceMln: 0, totaleMln: -930 });
+});
+
+test("conto dell'abolizione: l'usato che resta in Italia porta bollo e IPT, niente allo Stato", () => {
+  const p = conIntervalli();
+  const nulla = { elasticita: 0, quotaIva: 0, autoEstero: 0, autoUsate: 0 };
+  const conto = contoAbolizione(p, { ...nulla, autoUsate: 1000 });
+  // 250 kW: bollo 838,50 euro per 3+2+1 anni; IPT 3,51 x 250 x 1,3 = 1.140,75 euro per 3 annate di auto.
+  assert.equal(conto.statoMln, -930);
+  assert.ok(Math.abs(conto.regioniMln - (1000 * 838.5 * 6) / 1e6) < 1e-9);
+  assert.ok(Math.abs(conto.provinceMln - (1000 * 1140.75 * 3) / 1e6) < 1e-9);
+  // Usato ed estero si sommano, non si sovrascrivono.
+  const insieme = contoAbolizione(p, { ...nulla, autoUsate: 1000, autoEstero: 1000 });
+  assert.ok(Math.abs(insieme.regioniMln - 2 * conto.regioniMln) < 1e-9);
+});
+
+test("conto dell'abolizione: le ipotesi vanno dalla meno alla più favorevole e restano negli intervalli", () => {
+  const p = conIntervalli();
+  const i = ipotesiAbolizione(p, 16000);
+  assert.deepEqual(i.ottimista, { elasticita: 1.8, quotaIva: 1, autoEstero: 20000, autoUsate: 16000 });
+  assert.deepEqual(i.intermedia, { elasticita: 0.9, quotaIva: 0.5, autoEstero: 10000, autoUsate: 8000 });
+  const [a, b, c] = [i.prudente, i.intermedia, i.ottimista].map((x) => contoAbolizione(p, x).totaleMln);
+  assert.ok(a < b && b < c, `${a} ${b} ${c}`);
+  assert.ok(c < 0, "il titolo della sezione dice che il conto resta in perdita");
+  assert.throws(() => ipotesiAbolizione(p, Number.NaN), RangeError);
+  assert.throws(() => ipotesiAbolizione(parametri(), 16000), /intervallo/u);
+});

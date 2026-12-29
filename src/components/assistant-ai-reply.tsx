@@ -58,10 +58,7 @@ export const AssistantAiReply = memo(function AssistantAiReply({ response }: { r
             {source.asOf ? <> <span className={styles.sourcePeriod}>dati al {asOfLabel(source.asOf)}</span></> : null}
           </li>)}</ul> : null}
           {/* The limit stays visible: on a public-spending answer it changes how the number reads. */}
-          {entry.caveat ? <div className={styles.limits}>
-            <Icon name="info" size={16} strokeWidth={1.8} aria-hidden="true" />
-            <p><strong>Limiti del dato:</strong> {entry.caveat}</p>
-          </div> : null}
+          {entry.caveat ? <p className={styles.limits}><strong>Limiti del dato:</strong> {entry.caveat}</p> : null}
         </li>;
       })}</ul>
     </section> : null}
@@ -71,12 +68,8 @@ export const AssistantAiReply = memo(function AssistantAiReply({ response }: { r
       <ul className={styles.siteLinkList}>{pages.map((link) => <li key={link.href}>
         {/* The chat lives only in memory (nothing is persisted), so leaving this tab would erase it. */}
         <a href={link.href} target="_blank" rel="noopener" className={styles.siteLink}>
-          <span className={styles.siteLinkText}>
-            <strong>{link.title}</strong>
-            {link.description ? <small>{link.description}</small> : null}
-          </span>
-          <Icon name="arrow-up-right" size={18} strokeWidth={1.8} aria-hidden="true" />
-          <span className={styles.srOnly}> (nuova scheda)</span>
+          <strong>{link.title}</strong>{"\u2060"}<Icon name="arrow-up-right" size={13} strokeWidth={2} aria-hidden="true" /><span className={styles.srOnly}> (nuova scheda)</span>
+          {link.description ? <small>{link.description}</small> : null}
         </a>
       </li>)}</ul>
     </section> : null}

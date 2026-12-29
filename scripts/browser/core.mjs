@@ -1,15 +1,11 @@
 import assert from "node:assert/strict";
 import { inspectInequality } from "./inequality.mjs";
 import { inspectContoAnnualeOccupazione } from "./conto-annuale-occupazione.mjs";
-import { inspectInflation } from "./inflation.mjs";
+import { inspectCuneo, inspectEdilizia, inspectInflazione, inspectPoverta } from "./dossier-economia.mjs";
 import { inspectHomeStudiesRail } from "./home-studies.mjs";
-import { inspectReceipts } from "./receipts.mjs";
-import { inspectEpea } from "./epea.mjs";
-import { inspectCulture, inspectCultureJourney, inspectInvalidCultureYears } from "./culture.mjs";
 import { inspectOfficialSeries } from "./official-series.mjs";
-import { inspectDefence } from "./defence.mjs";
 import { inspectIncarichiTerritori } from "./incarichi-territori.mjs";
-import { inspectHealthHistory, inspectInvalidHealthYears } from "./health-public-spending.mjs";
+import { FUNZIONI, inspectConsulenze, inspectFunzione, inspectInvalidita, inspectPil, inspectPalazzoChigi, inspectSanita } from "./dossier-pages.mjs";
 import { inspectInstitutionalPalette } from "./institutional-palette.mjs";
 import { inspectHomeCompositionSpacing } from "./home-composition.mjs";
 import { inspectPnrrProjects } from "./pnrr-projects.mjs";
@@ -18,8 +14,8 @@ import { inspectOpenProcurement } from "./open-procurement.mjs";
 import { inspectImmobiliItalia2026 } from "./immobili-italia-2026.mjs";
 import { inspectAnacCpv } from "./anac-cpv.mjs";
 import { inspectAnacConcentration } from "./anac-concentration.mjs";
-import { inspectUniversityResearch } from "./university-research.mjs";
-import { inspectPublicOrderSpending } from "./public-order-spending.mjs";
+import { inspectEntrate, inspectEurodeputati, inspectIncarichi, inspectPnrrIncarichi, inspectSport } from "./dossier-incarichi.mjs";
+import { inspectFisco, inspectGriglia, inspectParlamento, inspectSpesaTerritoriale, inspectUniversita } from "./dossier-istituzioni.mjs";
 import {
   NAVIGATION_TIMEOUT_MS,
   closeBrowser,
@@ -161,7 +157,7 @@ async function assertCohesionStatusLayout(page, label) {
     const section = [...main.querySelectorAll("section")].find(
       (candidate) => candidate.querySelector("h2")?.textContent?.trim() === "A che punto sono i progetti",
     );
-    const list = section?.querySelector("ul");
+    const list = section?.querySelector("ol");
     if (!section || !list) return null;
 
     const listRect = list.getBoundingClientRect();
@@ -419,6 +415,12 @@ async function assertRegionalMapSelection(page, label) {
 }
 
 async function openHeaderSearch(page) {
+  // The server-rendered trigger can be visible before it handles clicks.
+  // Wait for the control itself, then require a single click to open it.
+  await page.waitForFunction(() => {
+    const field = document.querySelector("#global-site-search");
+    return field && Object.keys(field).some((key) => key.startsWith("__reactProps"));
+  });
   if (page.viewport().width < 1100) {
     await page.waitForSelector('.header-search-trigger', { visible: true });
     if (await page.$eval('.header-search-trigger', (button) => button.getAttribute('aria-expanded')) !== 'true') await page.click('.header-search-trigger');
@@ -479,6 +481,16 @@ async function assertTableKeyboardScroll(page, label) {
   // Wait for that load here, then keep the native keyboard assertions intact.
   await page.waitForNetworkIdle({ idleTime: 250, timeout: 10_000 });
   await page.waitForSelector(TABLE_REGION, { visible: true });
+  const compact = await page.$eval(TABLE_REGION, (region) => ({
+    fits: region.scrollWidth <= region.clientWidth + 1,
+    headings: [...region.querySelectorAll("thead th")]
+      .filter((cell) => cell.getClientRects().length)
+      .map((cell) => cell.textContent.trim()),
+  }));
+  assert.ok(compact.fits, `${label}: importi fuori dalla vista compatta`);
+  assert.deepEqual(compact.headings, ["Territorio", "Reddito complessivo", "Imposta netta dichiarata"]);
+  await page.focus("#irpef-columns");
+  await page.keyboard.press("Space");
   const tableState = await page.$eval(TABLE_REGION, (region) => ({
     clientWidth: region.clientWidth,
     hasTable: Boolean(region.querySelector("table")),
@@ -519,59 +531,6 @@ async function assertTableKeyboardScroll(page, label) {
   );
 }
 
-async function assertHealthSpendingTables(page, label) {
-  const beds = await page.$eval("#posti-letto", (section) => section.innerText);
-  assertTextMatches(beds, /212\.768 posti letto/, label);
-  assertTextMatches(beds, /1° gennaio 2023/, label);
-  assertTextMatches(beds, /riferiscono invece al 2024/, label);
-  assertTextMatches(beds, /IODL 2\.0/, label);
-  assert.equal(await page.$eval("#posti-letto details", (details) => details.open), false);
-  await page.focus("#posti-letto summary");
-  await page.keyboard.press("Enter");
-  assert.equal(await page.$eval("#posti-letto details", (details) => details.open), true);
-  assert.equal(await page.$$eval("#posti-letto tbody tr", (rows) => rows.length), 21);
-  const tableText = await page.$eval("#posti-letto table", (table) => table.innerText);
-  assertTextMatches(tableText, /Bolzano/, label);
-  assertTextMatches(tableText, /Trento/, label);
-  assert.doesNotMatch(tableText, /€/);
-  assert.ok(await page.$('#posti-letto a[href="/dati/salute-posti-letto-2023"]'));
-  await page.focus('[data-testid="health-annual"] summary');
-  await page.keyboard.press("Enter");
-  await page.waitForFunction(() => document.querySelector('[data-testid="health-annual"]').open);
-  const selector = '[role="region"].table-scroll';
-  const tableStates = await page.$$eval(selector, (regions) =>
-    regions.map((region) => ({
-      clientWidth: region.clientWidth,
-      hasTable: Boolean(region.querySelector("table")),
-      scrollWidth: region.scrollWidth,
-      tabIndex: region.tabIndex,
-    })),
-  );
-
-  assert.equal(tableStates.length, 5, `${label}: sono attese le quattro tabelle SSN e la serie COFOG`);
-  for (const [index, state] of tableStates.entries()) {
-    assert.equal(state.hasTable, true, `${label}: tabella ${index + 1} assente`);
-    assert.equal(state.tabIndex, 0, `${label}: tabella ${index + 1} non raggiungibile da tastiera`);
-  }
-
-  for (const index of tableStates.keys()) {
-    if (tableStates[index].scrollWidth <= tableStates[index].clientWidth) continue;
-    await page.$$eval(selector, (regions, selectedIndex) => {
-      const region = regions[selectedIndex];
-      region.scrollTo({ left: 0, behavior: "auto" });
-      region.focus();
-    }, index);
-    await page.keyboard.press("ArrowRight");
-    await page.waitForFunction(
-      (tableSelector, selectedIndex) =>
-        document.querySelectorAll(tableSelector)[selectedIndex]?.scrollLeft > 0,
-      { timeout: 2_000 },
-      selector,
-      index,
-    );
-  }
-}
-
 async function bodyText(page) {
   return page.$eval("body", (body) => body.innerText);
 }
@@ -604,30 +563,28 @@ async function stubSuccessfulHeaderSearch(page) {
   await page.setRequestInterception(true);
   page.on("request", (request) => {
     if (new URL(request.url()).pathname === "/api/search") {
+      // Enough rows to scroll even on desktop. Keep the first destination real.
+      const results = Array.from({ length: 8 }, (_, index) => ({
+        id: `entity:c_h50${index + 1}`,
+        href: `/enti/c_h50${index + 1}`,
+        title: index === 0 ? "Roma Capitale" : `Roma · Ufficio territoriale per i servizi ai cittadini e alle imprese del municipio ${index}`,
+        context: "Registro IPA",
+        type: "ente",
+        description: "Pubblica amministrazione territoriale",
+        match: { reason: "entity", label: "Nome dell'ente" },
+        score: 1900 - index,
+      }));
       void request.respond({
         status: 200,
         contentType: "application/json",
         body: JSON.stringify({
           ok: true,
           query: "Roma",
-          groups: [{
-            type: "ente",
-            label: "Enti",
-            results: [{
-              id: "entity:c_h501",
-              href: "/enti/c_h501",
-              title: "Roma Capitale",
-              context: "Registro IPA",
-              type: "ente",
-              description: "Comune · c_h501",
-              match: { reason: "entity", label: "Nome dell'ente" },
-              score: 1900,
-            }],
-          }],
-          total: 1,
-          hasMore: false,
+          groups: [{ type: "ente", label: "Enti", results }],
+          total: results.length + 1,
+          hasMore: true,
           staticTotal: 0,
-          entityTotal: 1,
+          entityTotal: results.length + 1,
           entitiesAvailable: true,
         }),
       });
@@ -751,7 +708,6 @@ try {
       width,
       validate: async (page) => {
         const text = await bodyText(page);
-        assertTextMatches(text, /Pagella politico-economica/i, label);
         assertTextMatches(text, /Meloni I/i, label);
         assertTextMatches(text, /Eurostat/i, label);
         assert.equal(
@@ -876,12 +832,60 @@ try {
   }
 
   for (const width of [390, 768, 1280]) {
+    const label = `Confronto OpenCivitas ${width}px`;
+    await runScenario(browser, {
+      label,
+      pathname: "/territori/confronto?ordine=per-km2",
+      width,
+      validate: async (page) => {
+        const table = 'section[aria-labelledby="results-title"] table';
+        await page.evaluate(() => document.fonts.ready);
+        const rows = await page.$$eval(`${table} tbody tr`, (items) => items.map((row) => ({
+          visible: [...row.cells].every((cell) => cell.getBoundingClientRect().right <= document.documentElement.clientWidth + 1),
+          labels: [...row.querySelectorAll("td span")].filter((span) => span.offsetWidth > 0)
+            .map((span) => span.textContent),
+        })));
+        assert.ok(rows.length > 0 && rows.every((row) => row.visible), `${label}: importi fuori schermo`);
+        if (width === 390) {
+          const headers = await page.$$eval(`${table} thead th`, (items) => items.slice(1).map((cell) => cell.textContent));
+          assert.ok(headers.includes("Differenza per km²"));
+          for (const row of rows) assert.deepEqual(row.labels, headers, `${label}: unità mancanti`);
+        }
+      },
+    });
+    completed.push(label);
+  }
+
+  for (const width of [390, 768, 1280]) {
     const label = `Confronto governi ${width}px`;
     await runScenario(browser, {
       label,
       pathname: "/governi/confronta",
       width,
       validate: async (page) => {
+        await page.evaluate(() => document.fonts.ready);
+        const axes = await page.$$eval('main article svg[role="img"]', (plots) => plots.map((plot) => {
+          const bounds = plot.getBoundingClientRect();
+          const dates = [...plot.querySelectorAll(":scope > text")];
+          return {
+            count: dates.length,
+            clipped: [...plot.querySelectorAll("text")].some((tick) => {
+              const rect = tick.getBoundingClientRect();
+              return rect.left < bounds.left - 1 || rect.right > bounds.right + 1;
+            }),
+            overlap: dates.some((tick, index) => index > 0 &&
+              dates[index - 1].getBoundingClientRect().right >= tick.getBoundingClientRect().left),
+          };
+        }));
+        assert.ok(axes.length > 0, `${label}: grafico assente`);
+        for (const axis of axes) {
+          assert.ok(axis.count >= 2 && !axis.clipped && !axis.overlap, `${label}: assi illeggibili ${JSON.stringify(axis)}`);
+        }
+        const summary = "main article details summary";
+        await page.focus(summary);
+        await page.keyboard.press("Enter");
+        await page.waitForSelector("main article details[open] table", { visible: true });
+        await assertResponsiveShell(page, `${label} con tabella aperta`, width);
         await page.select('select[name="sinistra"]', "prodi-i");
         await page.select('select[name="destra"]', "meloni-i");
         await Promise.all([
@@ -1047,7 +1051,7 @@ try {
       pathname: "/governi",
       width,
       validate: async (page) => {
-        // The same page header as every other route: eyebrow and H1 outside the scorecard card.
+        // The same page header as every other route: H1 outside the scorecard card.
         const header = await page.$eval("main .page-intro", (intro) => ({ h1: intro.querySelector("h1")?.textContent?.trim(), inCard: Boolean(intro.closest('[class*="hero"]')) }));
         assert.ok(header.h1, `${label}: H1 assente nella testata`);
         assert.equal(header.inCard, false, `${label}: H1 dentro la card`);
@@ -1074,29 +1078,17 @@ try {
   }
 
   for (const width of [1280]) {
-    const label = `Eyebrow uguali tra le pagine ${width}px`;
+    const label = `Titolo senza etichetta sopra ${width}px`;
     await runScenario(browser, {
       label,
-      pathname: "/dati",
+      pathname: "/debito",
       width,
       validate: async (page) => {
-        // The label above the page title looks and sits the same on every route.
-        const measure = () => page.evaluate(() => {
-          const title = document.querySelector("main h1");
-          const eyebrow = title?.previousElementSibling;
-          if (!eyebrow) return null;
-          const style = getComputedStyle(eyebrow);
-          return { size: style.fontSize, weight: style.fontWeight, color: style.color, caps: style.textTransform, gap: Math.round(title.getBoundingClientRect().top - eyebrow.getBoundingClientRect().bottom) };
-        });
-        const seen = { "/dati": await measure() };
-        for (const path of ["/debito", "/economia", "/appalti", "/pnrr", "/studi", "/governi", "/controlli", "/spese/panoramica", "/imprese", "/manovra"]) {
+        // The section trail already names the area: the title is the first thing in the page header.
+        for (const path of ["/debito", "/economia", "/appalti", "/pnrr", "/governi", "/controlli", "/spese/panoramica", "/imprese", "/manovra", "/dati", "/stato"]) {
           await page.goto(new URL(path, page.url()).href, { waitUntil: "domcontentloaded" });
-          seen[path] = await measure();
-        }
-        const reference = seen["/debito"];
-        assert.ok(reference, `${label}: eyebrow di riferimento assente`);
-        for (const [path, value] of Object.entries(seen)) {
-          assert.deepEqual(value, reference, `${label}: ${path} diverso da /debito ${JSON.stringify(seen)}`);
+          const before = await page.$eval("main h1", (title) => title.previousElementSibling?.textContent ?? null);
+          assert.equal(before, null, `${label}: ${path} ha «${before}» sopra il titolo`);
         }
       },
     });
@@ -1128,30 +1120,31 @@ try {
     completed.push(label);
   }
 
-  for (const width of [1280]) {
-    const label = `Controlli: badge allineati ${width}px`;
-    await runScenario(browser, {
-      label,
-      pathname: "/controlli",
-      width,
-      validate: async (page) => {
-        // Every signal card puts its tone badge below the area line, and no badge covers a title.
-        const layout = await page.evaluate(() => ({
-          cards: [...document.querySelectorAll('[class*="signalMeta"]')].map((meta) => {
-            const [area, badge] = meta.children;
-            return area && badge ? Math.round(badge.getBoundingClientRect().top - area.getBoundingClientRect().bottom) : null;
-          }),
-          screening: (() => {
-            const badge = document.querySelector('[class*="derivedBadge"]');
-            const title = document.getElementById("municipal-screening-title");
-            return badge && title ? Math.round(title.getBoundingClientRect().top - badge.getBoundingClientRect().bottom) : null;
-          })(),
-        }));
-        assert.ok(layout.cards.length > 0 && layout.cards.every((gap) => gap !== null && gap >= 0), `${label}: badge fuori posizione ${JSON.stringify(layout.cards)}`);
-        if (layout.screening !== null) assert.ok(layout.screening >= 4, `${label}: badge sovrapposto al titolo (${layout.screening}px)`);
-      },
-    });
-    completed.push(label);
+  for (const width of [390, 1280]) {
+    for (const pathname of ["/controlli", "/appalti"]) {
+      const label = `Quadro ${pathname} ${width}px`;
+      await runScenario(browser, {
+        label,
+        pathname,
+        width,
+        validate: async (page) => {
+          const quadro = await page.evaluate(() => ({
+            indice: [...document.querySelectorAll('nav[aria-label="Sezioni della pagina"] a')].filter((a) => !document.querySelector(a.getAttribute("href"))).length,
+            segnali: [...document.querySelectorAll("[data-segnali] > li")].map((li) => Boolean(li.querySelector("strong")?.textContent && li.querySelector('a[href^="https://"]'))),
+            procedure: [...document.querySelectorAll("[data-procedure] > li")].map((li) => Number(li.querySelector("small").textContent.replace(/\D/g, ""))),
+            contratti: Number(document.querySelector("[data-contratti]")?.getAttribute("data-contratti") ?? 0),
+            overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          }));
+          assert.equal(quadro.indice, 0, `${label}: indice verso sezioni assenti`);
+          assert.ok(quadro.overflow <= 1, `${label}: overflow ${quadro.overflow}px`);
+          if (pathname === "/controlli") assert.ok(quadro.segnali.length >= 8 && quadro.segnali.every(Boolean), `${label}: ogni segnale ha valore e fonte`);
+          else assert.equal(quadro.procedure.reduce((s, n) => s + n, 0), quadro.contratti, `${label}: le procedure danno il totale dei contratti`);
+          // Tables scroll on their own and stay reachable from the keyboard.
+          assert.ok(await page.$$eval("main .table-scroll", (els) => els.every((el) => el.tabIndex === 0)), `${label}: tabelle raggiungibili da tastiera`);
+        },
+      });
+      completed.push(label);
+    }
   }
 
   for (const width of [390, 1280]) {
@@ -1181,7 +1174,7 @@ try {
         assert.equal(block.title, "Altro in Soldi", `${label}: titolo del blocco`);
         assert.ok(block.hrefs.includes("/spese/panoramica"), `${label}: manca una pagina della sezione`);
         assert.ok(!block.hrefs.includes("/debito"), `${label}: la pagina corrente è riproposta`);
-        assert.ok(block.hrefs.includes("/imprese"), `${label}: mancano le altre sezioni`);
+        assert.ok(block.hrefs.includes("/economia"), `${label}: mancano le altre sezioni`);
         assert.equal(block.short, 0, `${label}: link sotto i 44px`);
         assert.ok(block.overflow <= 1, `${label}: overflow orizzontale ${block.overflow}px`);
         assert.ok(block.afterMain, `${label}: il blocco precede il contenuto`);
@@ -1253,9 +1246,17 @@ try {
 
         await page.click('#debito tr[data-government="berlusconi-iv"] a[href="#evento-global-financial-crisis"]');
         await page.waitForFunction(() => window.location.hash === "#evento-global-financial-crisis");
+        // The jump above ends further down: centre the row again, clear of the sticky header, and check nothing covers it.
+        const governmentLink = '#debito tr[data-government="berlusconi-iv"] th a';
+        const uncovered = await page.$eval(governmentLink, (link) => {
+          link.scrollIntoView({ block: "center", behavior: "instant" });
+          const rect = link.getBoundingClientRect();
+          return link.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2));
+        });
+        assert.ok(uncovered, `${label}: il link al governo è coperto`);
         await Promise.all([
           page.waitForNavigation({ waitUntil: "domcontentloaded" }),
-          page.click('#debito tr[data-government="berlusconi-iv"] th a'),
+          page.click(governmentLink),
         ]);
         assert.equal(new URL(page.url()).pathname, "/governi/berlusconi-iv", `${label}: link alla scheda del governo errato`);
       },
@@ -1364,14 +1365,6 @@ try {
     completed.push(label);
   }
 
-  for (const width of [320, 375, 390, 768, 1024, 1280, 1600]) {
-    const label = `Spesa per la difesa ${width}px`;
-    await runScenario(browser, {
-      label, pathname: "/spese/panoramica", width, validate: inspectDefence,
-    });
-    completed.push(label);
-  }
-
   for (const width of [390, 1280]) {
     const label = `Incarichi per territorio ${width}px`;
     await runScenario(browser, {
@@ -1383,15 +1376,28 @@ try {
     completed.push(label);
   }
 
-  for (const width of [320, 375, 390, 768, 1024, 1280, 1600]) {
-    const label = `Andamento sanità ${width}px`;
-    await runScenario(browser, {
-      label, pathname: "/spese/panoramica?anno=2014", width, validate: inspectHealthHistory,
-    });
-    completed.push(label);
+  for (const width of [320, 390, 768, 1280]) {
+    for (const [name, pathname, validate] of [["Sanità", "/spese/panoramica?anno=2014", inspectSanita], ["Palazzo Chigi", "/palazzo-chigi", inspectPalazzoChigi],
+      ["PIL", "/pil", inspectPil], ["Consulenze", "/spese/consulenze", inspectConsulenze], ["Invalidità", "/spese/invalidita", inspectInvalidita],
+      ...FUNZIONI.map((f) => [f.path, "/spese/panoramica?anno=2014", (page) => inspectFunzione(page, f)])]) {
+      const label = `${name} ${width}px`;
+      await runScenario(browser, { label, pathname, width, validate });
+      completed.push(label);
+    }
   }
-  await inspectInvalidHealthYears();
-  completed.push("Sanità: anni non validi rifiutati");
+
+  // One phone and one desktop width: the shared layout is already covered at four widths above.
+  for (const width of [390, 1280]) {
+    for (const [name, pathname, validate] of [["Incassi comunali", "/entrate", inspectEntrate], ["Incarichi", "/incarichi", inspectIncarichi],
+      ["Eurodeputati", "/politici/europa", inspectEurodeputati], ["Incarichi PNRR", "/pnrr/incarichi", inspectPnrrIncarichi], ["Sport", "/spese/sport", inspectSport],
+      ["Parlamento", "/parlamento", inspectParlamento], ["Università", "/istruzione/universita-ricerca", inspectUniversita],
+      ["Spesa territoriale", "/spese/territoriale", inspectSpesaTerritoriale], ["Griglia", "/territori/griglia", inspectGriglia], ["Entrate e spese", "/territori/fisco", inspectFisco],
+      ["Edilizia", "/edilizia", inspectEdilizia], ["Povertà", "/poverta", inspectPoverta], ["Cuneo fiscale", "/cuneo-fiscale", inspectCuneo]]) {
+      const label = `${name} ${width}px`;
+      await runScenario(browser, { label, pathname, width, validate });
+      completed.push(label);
+    }
+  }
 
   for (const width of [320, 390, 768, 1280]) {
     const label = `Atlante Imprese ${width}px`;
@@ -1505,7 +1511,6 @@ try {
         const text = await bodyText(page);
         assertTextMatches(text, /Atlante Istruzione/i, label);
         assertTextMatches(text, /Studenti delle scuole superiori/i, label);
-        assertTextMatches(text, /MIM · Anni scolastici dal 2022\/23 al 2024\/25/i, label);
         assertTextMatches(text, /Studenti delle scuole superiori/i, label);
         assertTextMatches(text, /Percorsi più frequentati/i, label);
         assertTextMatches(text, /Studenti osservati per Regione/i, label);
@@ -1743,18 +1748,7 @@ try {
     const label = `Inflazione IPCA ${width}px`;
     await runScenario(browser, {
       label, pathname: "/inflazione", width, touch: width === 390,
-      validate: inspectInflation,
-    });
-    completed.push(label);
-  }
-
-  for (const width of [390, 768, 1280]) {
-    const label = `Università e Ricerca ${width}px`;
-    await runScenario(browser, {
-      label,
-      pathname: "/istruzione/universita-ricerca",
-      width,
-      validate: inspectUniversityResearch,
+      validate: inspectInflazione,
     });
     completed.push(label);
   }
@@ -1775,7 +1769,7 @@ try {
         assertTextMatches(text, /Redditi e imposte dei residenti/i, label);
         assertTextMatches(text, /Spesa e servizi a confronto/i, label);
         assertTextMatches(text, /Progetti PNRR per asili e prima infanzia/i, label);
-        assertTextMatches(text, /Da gennaio a settembre 2026/i, label);
+        assertTextMatches(text, /Da gennaio a dicembre 2026/i, label);
         assertTextMatches(text, /Dati parziali/i, label);
         assertTextMatches(text, /Per cosa ha pagato il Comune/i, label);
         assertTextMatches(text, /Costi di funzionamento quotidiano/i, label);
@@ -1803,7 +1797,7 @@ try {
           label: element.textContent,
         }));
         assert.notEqual(summaryPresentation.background, "rgba(0, 0, 0, 0)");
-        assert.match(summaryPresentation.label, /Per abitante\s*1\.517 €/i);
+        assert.match(summaryPresentation.label, /Per abitante\s*2\.041 €/i);
 
         const trendBars = await page.$$eval("[data-siope-history-chart] > li", (rows) => rows.map((row) => ({
           height: row.querySelector("[aria-hidden='true'] > span")?.style.getPropertyValue("--bar-height"),
@@ -1836,7 +1830,7 @@ try {
         await page.keyboard.press("Enter");
         assert.equal(await historySummary.evaluate((element) => element.parentElement?.open), true);
         const historyText = await page.$eval("details[data-payment-history]", (element) => element.innerText);
-        assert.match(historyText, /Da gennaio a settembre · dati parziali/i);
+        assert.match(historyText, /Da gennaio a dicembre · dati parziali/i);
         assert.match(historyText, /Anno completo/i);
 
         const titleSummary = await page.$("details[data-siope-titles] summary");
@@ -1872,7 +1866,7 @@ try {
           "details[data-municipality-information]",
           (element) => element.innerText,
         );
-        assert.match(informationText, /Dati verificati al.*17 settembre 2026/is);
+        assert.match(informationText, /Dati verificati al.*19 dicembre 2026/is);
         assert.match(informationText, /Uffici non disponibili in questa scheda/i);
         assert.match(informationText, /Indice PA · Enti/i);
         assert.deepEqual(await page.evaluate(() => performance.getEntriesByType("resource")
@@ -2198,20 +2192,6 @@ try {
     completed.push(label);
   }
 
-  await runScenario(browser, {
-    label: "Controlli leggibilità 390px",
-    pathname: "/controlli",
-    width: 390,
-    validate: async (page) => {
-      await page.click('main > details.data-details > summary');
-        const text = await bodyText(page);
-      assertTextMatches(text, /Come leggere i numeri/i, "Controlli leggibilità");
-      assertTextMatches(text, /Segnali da relazioni ufficiali/i, "Controlli leggibilità");
-      assertTextMatches(text, /Screening derivato · OpenCivitas/i, "Controlli leggibilità");
-    },
-  });
-  completed.push("Controlli leggibilità 390px");
-
   for (const width of [320, 390, 768, 1280]) {
     const label = `IRPEF ${width}px`;
     await runScenario(browser, {
@@ -2288,12 +2268,13 @@ try {
       assert.equal(await activeLevel(page), "Comuni");
       const rows = await page.$$("tbody tr");
       assert.equal(rows.length, 1, "Balme deve produrre una sola riga");
+      assertTextMatches(await bodyText(page), /Dati parziali/, "Balme oscurato");
+      await assertTableKeyboardScroll(page, "Balme oscurato");
       const text = await bodyText(page);
       assertTextMatches(text, /\bBalme\b/, "Balme oscurato");
       assertTextMatches(text, /≥/, "Balme oscurato");
       assertTextMatches(text, /1 riga oscurata/, "Balme oscurato");
       assert.ok(await page.$("tbody em"), "Indicatore di oscuramento assente");
-      await assertTableKeyboardScroll(page, "Balme oscurato");
     },
   });
   completed.push("Balme oscurato");
@@ -2348,7 +2329,6 @@ try {
 
   for (const [pathname, heading] of [
     ["/supporto", /Supporto/i],
-    ["/supporter", /Chi ci sostiene/i],
     ["/termini", /Termini di utilizzo/i],
   ]) {
     for (const width of [320, 390, 1280]) {
@@ -2377,14 +2357,13 @@ try {
         const directory = await page.$('nav[aria-label="Mappa dei dati"]');
         assert.ok(directory, `${label}: mappa dei dati assente`);
         const headings = await page.$$eval('nav[aria-label="Mappa dei dati"] details > summary h3', (items) =>
-          items.map((item) => item.textContent?.trim() ?? "").filter((title) => title !== "Mappe"),
+          items.map((item) => item.textContent?.trim() ?? ""),
         );
-        assert.equal(headings.length, 15, `${label}: tutti i gruppi restano nella directory`);
+        assert.equal(headings.length, 12, `${label}: tutti i gruppi restano nella directory`);
         assert.ok(headings.includes("Simulatori"), `${label}: sezione Simulatori assente`);
-        assert.ok(headings.includes("Imprese"), `${label}: sezione Imprese assente`);
-        assert.ok(headings.includes("Istruzione"), `${label}: sezione Istruzione assente`);
-        assert.ok(headings.includes("Povertà"), `${label}: sezione Povertà assente`);
-        assert.ok(headings.includes("Economia"), `${label}: sezione Economia assente`);
+        // Imprese, Istruzione e Povertà sono sottogruppi di Economia e società.
+        assert.ok(headings.includes("Economia e società"), `${label}: sezione Economia e società assente`);
+        assert.ok(headings.includes("Il progetto"), `${label}: sezione Il progetto assente`);
         assert.ok(headings.includes("Istituzioni"), `${label}: sezione Istituzioni assente`);
         assert.ok(headings.includes("Fonti e metodo"), `${label}: sezione Fonti e metodo assente`);
         assert.ok(headings.includes("Studi"), `${label}: sezione Studi assente`);
@@ -2400,10 +2379,18 @@ try {
           ["#esplora a[href='/studi']", "Archivio degli studi"],
           [".footer-actions a[href='/privacy']", "Privacy"],
           [".footer-actions a[href='/termini']", "Termini"],
-          [".footer-backer a[href='/supporter']", "Chi ci sostiene"],
           [".footer-social a[href='https://www.instagram.com/dovevannoinostrisoldi/']", "Instagram (nuova scheda)"],
           [".footer-social a[href='https://x.com/DVNSoldi']", "X (nuova scheda)"],
         ];
+        const serviceGroups = await page.$$eval(".footer-actions > div", (groups) =>
+          groups.map(group => [...group.querySelectorAll("a")].map(link => link.getBoundingClientRect().toJSON())),
+        );
+        assert.deepEqual(serviceGroups.map(group => group.length), [2, 3, 3], `${label}: link per colonna`);
+        for (const group of serviceGroups) {
+          for (const { width, height } of group) {
+            assert.ok(width >= 44 && height >= 44, `${label}: area di tocco ${width} × ${height}`);
+          }
+        }
         for (const [selector, expectedLabel] of requiredFooterLinks) {
           await page.waitForSelector(selector, { visible: true });
           const actualLabel = await page.$eval(selector, (link) => link.getAttribute("aria-label") ?? link.textContent?.trim() ?? "");
@@ -2486,6 +2473,42 @@ try {
   }
 
   for (const width of [390, 1280]) {
+    const label = `Schede Grafico e Tabella da tastiera ${width}px`;
+    await runScenario(browser, {
+      label,
+      pathname: "/territori",
+      width,
+      validate: async (page) => {
+        const tab = '[role="tablist"][aria-label="Vista dei dati regionali"] [role="tab"]';
+        // The URL updates after the tab does: a remount at that point used to drop the focus on <body>.
+        const settled = async (view) => {
+          await page.waitForFunction((value) => (new URL(location.href).searchParams.get("vista") ?? "grafico") === value, {}, view);
+          await page.waitForNetworkIdle({ idleTime: 500, timeout: 10_000 }).catch(() => {});
+          return page.evaluate((selector) => ({
+            focused: document.activeElement?.textContent,
+            tabs: [...document.querySelectorAll(selector)].map((item) => [item.textContent, item.getAttribute("aria-selected"), item.tabIndex]),
+            panel: document.getElementById(document.activeElement?.getAttribute("aria-controls"))?.getAttribute("aria-labelledby") === document.activeElement?.id,
+            table: Boolean(document.querySelector('main [aria-label^="Pagamenti di tutte le regioni"]')),
+          }), tab);
+        };
+        const chart = { focused: "Grafico", tabs: [["Grafico", "true", 0], ["Tabella", "false", -1]], panel: true, table: false };
+        const table = { focused: "Tabella", tabs: [["Grafico", "false", -1], ["Tabella", "true", 0]], panel: true, table: true };
+        // Keys pressed before React owns the tabs are lost.
+        await page.waitForFunction((selector) => Object.keys(document.querySelector(selector) ?? {}).some((key) => key.startsWith("__reactProps")), {}, tab);
+        await page.focus(tab);
+        for (const [key, view, expected] of [
+          ["ArrowRight", "tabella", table], ["ArrowRight", "grafico", chart], ["ArrowLeft", "tabella", table],
+          ["Home", "grafico", chart], ["End", "tabella", table],
+        ]) {
+          await page.keyboard.press(key);
+          assert.deepEqual(await settled(view), expected, `${label}: ${key}`);
+        }
+      },
+    });
+    completed.push(label);
+  }
+
+  for (const width of [390, 1280]) {
     const label = `Ricerca header ${width}px`;
     await runScenario(browser, {
       label,
@@ -2494,7 +2517,7 @@ try {
       validate: async (page) => {
         await stubSuccessfulHeaderSearch(page);
         await openHeaderSearch(page);
-      const input = await page.$("#global-site-search");
+        const input = await page.$("#global-site-search");
         assert.ok(input, `${label}: campo di ricerca assente`);
         await input.type("Roma");
         await page.waitForSelector('[role="listbox"] [role="option"]', { visible: true });
@@ -2505,6 +2528,26 @@ try {
           await input.evaluate((element) => element.getAttribute("aria-activedescendant")),
           `${label}: opzione attiva non esposta`,
         );
+        for (const key of ["End", "Home"]) {
+          await page.keyboard.press(key);
+          await page.waitForFunction((key) => {
+            const field = document.querySelector("#global-site-search");
+            const options = document.querySelectorAll(".header-search-option");
+            const active = options[key === "End" ? options.length - 1 : 0];
+            const row = active.getBoundingClientRect();
+            const menu = document.querySelector(".header-search-dropdown").getBoundingClientRect();
+            const all = document.querySelector(".header-search-all").getBoundingClientRect();
+            return document.activeElement === field && field.getAttribute("aria-activedescendant") === active.id
+              && row.top >= menu.top - 1 && row.bottom <= all.top + 1
+              && all.bottom <= Math.min(menu.bottom, innerHeight) + 1;
+          }, { timeout: 3000 }, key);
+        }
+        await page.click('button[aria-label="Cancella ricerca"]');
+        assert.ok(await input.evaluate((field) => document.activeElement === field && field.value === ""
+          && field.getAttribute("aria-expanded") === "false"), `${label}: cancellazione o focus errato`);
+        await input.type("Roma");
+        await page.waitForSelector('[role="listbox"] [role="option"]', { visible: true });
+        await page.keyboard.press("ArrowDown");
         await page.keyboard.press("Enter");
         await page.waitForFunction(() => /^\/enti\//.test(window.location.pathname));
         assert.match(new URL(page.url()).pathname, /^\/enti\//, `${label}: destinazione inattesa`);
@@ -2614,24 +2657,6 @@ try {
     },
   });
   completed.push("Ricerca header testo lungo 320px");
-
-  for (const width of [390, 1280]) {
-    const label = `Parlamento previdenza ${width}px`;
-    await runScenario(browser, {
-      label,
-      pathname: "/parlamento",
-      width,
-      validate: async (page) => {
-        const text = await bodyText(page);
-        assertTextMatches(text, /Spese previdenziali/, label);
-        assertTextMatches(text, /Deputati cessati dal mandato/, label);
-        assertTextMatches(text, /Personale in quiescenza/, label);
-        assertTextMatches(text, /non equivale ai soli vitalizi/i, label);
-        await assertResponsiveShell(page, label, width);
-      },
-    });
-    completed.push(label);
-  }
 
   for (const width of [320, 390, 768, 1280, 1600]) {
     const label = `Coesione stati ${width}px`;
@@ -2788,25 +2813,6 @@ try {
   }
 
   for (const width of [320, 390, 768, 1280]) {
-    const label = `Conto economico SSN ${width}px`;
-    await runScenario(browser, {
-      label,
-      pathname: "/spese/sanita",
-      width,
-      validate: async (page) => {
-        await page.click('main > details.data-details > summary');
-        const text = await bodyText(page);
-        assertTextMatches(text, /costi di competenza economica/i, label);
-        assertTextMatches(text, /non pubblica una voce chiamata “gettonisti” o “cooperative”/i, label);
-        assertTextMatches(text, /alfabetico per codice geografico e Codice Ente SSN/i, label);
-        assertTextMatches(text, /non sostituisce una contabilità dei pagamenti/i, label);
-        await assertHealthSpendingTables(page, label);
-      },
-    });
-    completed.push(label);
-  }
-
-  for (const width of [320, 390, 768, 1280]) {
     const label = `PNRR asili catalogo ${width}px`;
     await runScenario(browser, {
       label,
@@ -2865,28 +2871,28 @@ try {
       pathname: "/spese/legge-di-bilancio",
       width,
       validate: async (page) => {
-        const treemapSelector = '[role="group"][aria-label^="Scegli una missione"]';
-        await page.waitForSelector(`${treemapSelector} g[role="button"]`, { timeout: 15_000 });
-        const treemapState = await page.$eval(treemapSelector, (root) => {
-          const bounds = root.getBoundingClientRect();
-          const tiles = [...root.querySelectorAll('g[role="button"]')];
-          const visibleTiles = tiles.filter((tile) => {
-            const rect = tile.querySelector("rect")?.getBoundingClientRect();
-            return Boolean(rect && rect.width > 1 && rect.height > 1);
-          });
+        const missions = '[role="group"][aria-label^="Scegli una missione"]';
+        const tileSelector = `${missions} button[aria-pressed]`;
+        await page.waitForSelector(tileSelector, { timeout: 15_000 });
+        await page.$eval(tileSelector, (tile) => tile.scrollIntoView({ block: "center", behavior: "instant" }));
+        const tiles = await page.$$eval(tileSelector, (items) => items.map((tile) => {
+          const caption = tile.firstElementChild.getBoundingClientRect();
+          const cx = caption.left + caption.width / 2;
+          const cy = caption.top + caption.height / 2;
+          const inside = (x, y) => tile.contains(document.elementFromPoint(x, y));
           return {
-            height: bounds.height,
-            tiles: tiles.length,
-            visibleTiles: visibleTiles.length,
+            text: tile.innerText,
+            visible: [caption.left, caption.right].every((x) =>
+              [caption.top, caption.bottom].every((y) => inside(x, y))),
+            touch: [[-21, 0], [21, 0], [0, -21], [0, 21]].every(([dx, dy]) => inside(cx + dx, cy + dy)),
           };
-        });
-        assert.ok(treemapState.height >= 300, `${label}: il treemap non riserva spazio`);
-        assert.ok(treemapState.tiles >= 5, `${label}: il treemap non contiene abbastanza missioni`);
-        assert.equal(
-          treemapState.visibleTiles,
-          treemapState.tiles,
-          `${label}: uno o più riquadri del treemap sono vuoti`,
-        );
+        }));
+        assert.ok(tiles.length >= 5, `${label}: mancano le missioni principali`);
+        for (const tile of tiles) {
+          assert.match(tile.text, /\p{L}.*\d+,\d/su);
+          assert.ok(tile.visible, `${label}: testo tagliato per ${tile.text}`);
+          assert.ok(tile.touch, `${label}: tessera troppo piccola per ${tile.text}`);
+        }
 
         const sliderSelector = 'input[type="range"]';
         await page.waitForSelector(sliderSelector, { timeout: 5_000 });
@@ -2895,6 +2901,38 @@ try {
           0,
           `${label}: lo scenario dovrebbe partire da zero`,
         );
+
+        const hud = '[aria-label="Stato della tua manovra"]';
+        const measureBar = () => page.$eval(hud, (bar) => {
+          const bounds = bar.getBoundingClientRect();
+          const text = bar.firstElementChild.getBoundingClientRect();
+          const step = bar.querySelector("button").getBoundingClientRect();
+          const center = bounds.top + bounds.height / 2;
+          return {
+            offset: Math.max(
+              Math.abs(text.top + text.height / 2 - center),
+              Math.abs(step.top + step.height / 2 - center),
+            ),
+            top: step.top,
+            bottomBorder: getComputedStyle(bar).borderBottomWidth,
+          };
+        });
+        await page.focus(`${hud} button[aria-label$="5 punti"][aria-label^="Aumenta"]`);
+        const before = await measureBar();
+        assert.notEqual(before.bottomBorder, "0px", `${label}: manca il divisore sotto i comandi`);
+        assert.ok(before.offset < 1, `${label}: comandi decentrati`);
+        await page.keyboard.press("Enter");
+        await page.waitForFunction((selector) =>
+          document.querySelector(selector).innerText.includes("*") &&
+          document.querySelector('input[type="range"]').value === "5",
+          { timeout: 3_000 }, tileSelector);
+        const after = await measureBar();
+        assert.ok(after.offset < 1, `${label}: comandi decentrati dopo il ritocco`);
+        assert.ok(Math.abs(before.top - after.top) < 1, `${label}: il ritocco sposta i comandi`);
+        await page.focus(`${hud} button[aria-label$="5 punti"][aria-label^="Riduci"]`);
+        await page.keyboard.press("Enter");
+        await page.waitForFunction((selector) => document.querySelector(selector).value === "0",
+          { timeout: 3_000 }, sliderSelector);
 
         // Tastiera: una freccia deve aggiornare davvero il range controllato.
         // Un solo passo copre il contratto accessibile senza accodare cinque
@@ -2907,19 +2945,10 @@ try {
           sliderSelector,
         );
 
-        await page.waitForFunction(
-          () =>
-            [...document.querySelectorAll("button")].some((button) =>
-              (button.textContent ?? "").includes("Condividi la tua finanziaria"),
-            ),
-          { timeout: 5_000 },
-        );
-        await page.evaluate(() => {
-          const button = [...document.querySelectorAll("button")].find((candidate) =>
-            (candidate.textContent ?? "").includes("Condividi la tua finanziaria"),
-          );
-          button?.click();
-        });
+        const shareButton = 'button[aria-label="Condividi la tua finanziaria"]';
+        await page.waitForSelector(shareButton, { visible: true, timeout: 5_000 });
+        await page.focus(shareButton);
+        await page.keyboard.press("Enter");
 
         // Il link deve contenere già il piano appena toccato, non un istante dopo:
         // niente window.location coinvolta, il dialog legge lo stato React corrente.
@@ -2964,52 +2993,56 @@ try {
     completed.push(label);
   }
 
-  for (const width of [320, 375, 390, 768, 1024, 1280, 1600]) {
-    const label = `Ordine pubblico e sicurezza ${width}px`;
+  for (const width of [390, 768, 1280]) {
+    const label = `Avvisi TED ${width}px`;
     await runScenario(browser, {
-      label, pathname: "/spese/sicurezza", width, validate: inspectPublicOrderSpending,
-    });
-    completed.push(label);
-  }
-
-  for (const width of [320, 375, 390, 768, 1024, 1280, 1600]) {
-    const label = `Cultura e tempo libero ${width}px`;
-    await runScenario(browser, {
-      label, pathname: "/spese/cultura", width, validate: inspectCulture,
+      label, pathname: "/appalti", width, validate: inspectTedNotices,
     });
     completed.push(label);
   }
 
   for (const width of [390, 1280]) {
-    const label = `Panoramica cultura sport ${width}px`;
+    const label = `Digitazione busta paga ${width}px`;
     await runScenario(browser, {
-      label, pathname: "/spese/panoramica?anno=2014", width, validate: inspectCultureJourney,
-    });
-    completed.push(label);
-  }
-  await inspectInvalidCultureYears(baseUrl);
-  completed.push("Cultura anni non validi");
-
-  for (const width of [320, 390, 768, 1280]) {
-    const label = `Spesa ambientale EPEA ${width}px`;
-    await runScenario(browser, {
-      label, pathname: "/spese/ambiente", width, validate: inspectEpea,
-    });
-    completed.push(label);
-  }
-
-  for (const width of [320, 390, 768, 1280]) {
-    const label = `Incassi comunali SIOPE ${width}px`;
-    await runScenario(browser, {
-      label, pathname: "/entrate", width, validate: inspectReceipts,
-    });
-    completed.push(label);
-  }
-
-  for (const width of [390, 768, 1280]) {
-    const label = `Avvisi TED ${width}px`;
-    await runScenario(browser, {
-      label, pathname: "/appalti", width, validate: inspectTedNotices,
+      label, pathname: "/busta-paga", width, themeValidation: true,
+      validate: async (page) => {
+        const annual = '[data-testid="paycheck-annual-gross"]';
+        const monthly = '[data-testid="paycheck-monthly-gross-input"]';
+        const net = '[data-testid="paycheck-monthly-net"]';
+        const initialNet = await page.$eval(net, (el) => el.textContent);
+        for (const [selector, amount] of [[annual, "35000"], [monthly, "2500"]]) {
+          await page.$eval(selector, (el) => { el.focus(); el.select(); });
+          await page.keyboard.press("Backspace");
+          await page.keyboard.type(amount);
+          assert.equal(await page.$eval(selector, (el) => el.value), amount, "Ogni cifra resta nel campo");
+          await page.keyboard.press("Tab");
+          assert.equal(await page.$eval(annual, (el) => el.value), selector === annual ? "35000" : "30000");
+        }
+        assert.equal(await page.$eval(net, (el) => el.textContent), initialNet);
+        await page.$eval(annual, (el) => { el.focus(); el.select(); });
+        await page.keyboard.type("3");
+        assert.equal(await page.$eval(annual, (el) => el.value), "3");
+        assert.equal(await page.$eval(net, (el) => el.textContent), initialNet, "Stima stabile con RAL incompleta");
+        await page.keyboard.press("Escape");
+        assert.equal(await page.$eval(annual, (el) => el.value), "30000");
+        for (const [amount, limit] of [["4999", "5000"], ["500001", "500000"]]) {
+          await page.$eval(annual, (el) => el.select());
+          await page.keyboard.type(amount);
+          assert.equal(await page.$eval(annual, (el) => el.value), amount);
+          await page.keyboard.press("Enter");
+          assert.equal(await page.$eval(annual, (el) => el.value), limit);
+        }
+        for (const count of ["12", "13", "14"]) {
+          await page.select('[data-testid="paycheck-months"]', count);
+          for (const [amount, limit] of [["1", "5000"], ["90000", "500000"]]) {
+            await page.$eval(monthly, (el) => { el.focus(); el.select(); });
+            await page.keyboard.type(amount);
+            await page.keyboard.press("Tab");
+            assert.equal(await page.$eval(annual, (el) => el.value), limit, `Limite annuo su ${count} mensilità`);
+          }
+        }
+        assert.equal(await page.$("dialog img[src*='/api/share/busta-paga']"), null);
+      },
     });
     completed.push(label);
   }

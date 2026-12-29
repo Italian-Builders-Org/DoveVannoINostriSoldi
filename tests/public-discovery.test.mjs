@@ -191,7 +191,7 @@ test("assistant design preview redirects to the canonical chat", async () => {
 });
 
 test("i simulatori sono indicizzabili, nella sitemap e in tutti i menu", async () => {
-  const simulatori = ["/simulatori", "/simulatori/superbollo"];
+  const simulatori = ["/simulatori", "/simulatori/superbollo", "/simulatori/come-si-potevano-spendere"];
   const sitemapUrls = new Set(publicSitemap(PUBLIC_SITE_URL, []).map((entry) => entry.url));
   for (const href of simulatori) {
     assert.ok(PUBLIC_INDEXABLE_PATHS.includes(href), `${href} non indicizzabile`);

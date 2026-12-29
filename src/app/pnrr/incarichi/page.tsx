@@ -1,228 +1,119 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
-import { exactEuro, integer, longDate, percent } from "@/lib/format";
+import dossier from "@/components/dossier/dossier.module.css";
+import { euro, importo, numero, pct, uno } from "@/components/dossier/formato";
+import { Fonti, Indice, Sezione } from "@/components/dossier/parti";
+import { BarreCifre } from "@/components/grafici-cifre";
+import { longDate } from "@/lib/format";
 import { indirePnrrAssignmentsSnapshot } from "@/lib/indire-pnrr-assignments-snapshot";
 import styles from "./incarichi-pnrr.module.css";
 
-export const metadata: Metadata = {
+const data = indirePnrrAssignmentsSnapshot;
+const quanti = data.coverage.pnrrAssignments;
+const totale = data.totals.contractCompensationCents;
+
+export const metadata = publicPageMetadata({
+  path: "/pnrr/incarichi",
   title: "Incarichi esterni PNRR INDIRE",
   description:
-    "88 incarichi esterni PNRR pubblicati da INDIRE, con programmi, compensi contrattuali, selezioni e atti di conferimento.",
-};
+    `${quanti} incarichi esterni pagati con fondi PNRR da INDIRE, l'istituto di ricerca della scuola: progetti, compensi, durata, selezioni e atti di nomina.`,
+});
 
-const data = indirePnrrAssignmentsSnapshot;
-const assignments = [...data.assignments].sort((left, right) =>
+const incarichi = [...data.assignments].sort((left, right) =>
   `${left.lastName} ${left.firstName}`.localeCompare(`${right.lastName} ${right.firstName}`, "it"),
 );
-const mostCommonTier = [...data.tiers].sort((left, right) => right.assignments - left.assignments)[0];
+const fasce = [...data.tiers].sort((left, right) => right.compensationCents - left.compensationCents);
+const comune = [...data.tiers].sort((left, right) => right.assignments - left.assignments)[0];
 
-function euroFromCents(valueCents: number): string {
-  return exactEuro(valueCents / 100);
-}
+/** The source writes the province code only. */
+const SEDI: Readonly<Record<string, string>> = { FI: "Firenze", RM: "Roma" };
 
-function share(part: number, total: number): string {
-  return percent((part / total) * 100);
-}
-
-function shortProgram(id: (typeof data.programs)[number]["id"]): string {
-  return id === "m4c1-i3-1" ? "Investimento 3.1" : "Riforma 2.1";
-}
+/** "M4C1 · Investimento 3.1 · Nuove competenze…" keeps only the project name. */
+const progetto = (etichetta: string) => etichetta.split(" · ").at(-1)!;
+const programmi = [...data.programs].sort((a, b) => b.compensationCents - a.compensationCents).map((p) => {
+  const righe = data.assignments.filter((a) => a.programId === p.id);
+  const inizi = [...new Set(righe.map((a) => a.startDate))].sort();
+  const fine = righe.map((a) => a.endDate).sort().at(-1)!;
+  return { ...p, nome: progetto(p.label), inizi, fine, medio: Math.round(p.compensationCents / p.assignments) };
+});
+const nomeProgetto = new Map(programmi.map((p) => [p.id, p.nome]));
 
 export default function PnrrAssignmentsPage() {
   return (
-    <main className={`shell page ${styles.page}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/coesione/asili">Traccia PNRR</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Incarichi INDIRE</span>
-      </nav>
-
-      <header className={styles.intro}>
-        <div className="page-intro">
-          <h1>88 incarichi PNRR, 5,98 milioni di compensi contrattuali</h1>
-          <p>
-            Chi ha ricevuto l&apos;incarico, per quale programma, per quanto tempo e con quale
-            compenso dichiarato. I numeri provengono dall&apos;elenco ufficiale INDIRE di aprile 2026.
-          </p>
-        </div>
-        <p className={styles.scopeLine}>
-          <strong>Aggiornamento: aprile 2026</strong>
-          <span>·</span>
-          <span>88 persone</span>
-          <span>·</span>
-          <span>importi per l&apos;intera durata contrattuale</span>
-        </p>
+    <main className={`shell page ${dossier.pagina}`}>
+      <header className="page-intro">
+        <h1>Quanto costano gli incarichi PNRR di INDIRE</h1>
+        <p>L&apos;istituto pubblico che fa ricerca sulla scuola ha affidato {quanti} incarichi a persone esterne per due progetti del PNRR. Elenco di aprile 2026.</p>
       </header>
+      <dl className="stat-strip">
+        <div><dt>Compensi previsti</dt><dd>{importo(totale)}</dd><span className="stat-note">per tutta la durata dei contratti</span></div>
+        <div><dt>Incarichi</dt><dd>{numero(quanti)}</dd><span className="stat-note">a {numero(data.coverage.uniquePeople)} persone diverse</span></div>
+        <div><dt>Compenso medio</dt><dd>{euro(Math.round(totale / quanti))}</dd><span className="stat-note">per incarico</span></div>
+        <div><dt>Compenso più frequente</dt><dd>{euro(comune.compensationCents)}</dd><span className="stat-note">per {numero(comune.assignments)} incarichi su {numero(quanti)}</span></div>
+      </dl>
+      <Indice voci={[["progetti", "Progetti"], ["compensi", "Compensi"], ["elenco", "Elenco"], ["metodo", "Fonti"]]} />
 
-      <section className="stat-strip" aria-label="Numeri principali degli incarichi PNRR INDIRE">
-        <div>
-          <span className="stat-label">Incarichi PNRR</span>
-          <span className="stat-value">{integer(data.coverage.pnrrAssignments)}</span>
-          <span className="stat-note">su {integer(data.coverage.workbookAssignments)} incarichi nel foglio</span>
-        </div>
-        <div>
-          <span className="stat-label">Compensi contrattuali</span>
-          <span className="stat-value">5,98 mln €</span>
-          <span className="stat-note">{euroFromCents(data.totals.contractCompensationCents)} esatti</span>
-        </div>
-        <div>
-          <span className="stat-label">Programmi PNRR</span>
-          <span className="stat-value">{integer(data.programs.length)}</span>
-          <span className="stat-note">tenuti separati nel confronto</span>
-        </div>
-        <div>
-          <span className="stat-label">Compensi noti</span>
-          <span className="stat-value">100%</span>
-          <span className="stat-note">88 su 88 incarichi PNRR</span>
-        </div>
-      </section>
-
-      <section className={`panel ${styles.programPanel}`} aria-labelledby="programs-title">
-        <div className={styles.sectionHeading}>
-          <div>
-            <h2 id="programs-title" className="panel-title">Per che cosa sono stati assegnati</h2>
-            <p>Due programmi diversi, senza sommare attività e finalità sotto un&apos;unica etichetta.</p>
-          </div>
-          <span className="tag tag-neutral">Denominatore: 88 incarichi</span>
-        </div>
-
-        <div className={styles.programGrid}>
-          {data.programs.map((program) => (
-            <article key={program.id} className={styles.programCard}>
-              <span>{shortProgram(program.id)}</span>
-              <strong>{integer(program.assignments)} incarichi</strong>
-              <p>{program.label}</p>
-              <dl>
-                <div>
-                  <dt>Quota incarichi</dt>
-                  <dd>{share(program.assignments, data.coverage.pnrrAssignments)}</dd>
-                </div>
-                <div>
-                  <dt>Compensi contrattuali</dt>
-                  <dd>{euroFromCents(program.compensationCents)}</dd>
-                </div>
-              </dl>
-            </article>
+      <Sezione id="progetti" titolo="Per quali progetti">
+        <div className={dossier.due}>
+          {programmi.map((p) => (
+            <div key={p.id} data-progetto={p.id}>
+              <h3 className={styles.titoletto}>{p.nome}</h3>
+              <p className={dossier.cifra}>{importo(p.compensationCents)}</p>
+              <div className={styles.barra} aria-hidden="true"><b style={{ width: `${(100 * p.compensationCents) / totale}%` }} /></div>
+              <p>{pct(p.compensationCents, totale)} dei compensi e {numero(p.assignments)} incarichi, con un compenso medio di {euro(p.medio)}.</p>
+              <p className={dossier.nota}>Contratti iniziati il {p.inizi.map((d) => longDate(d)).join(" e il ")}, fino al {longDate(p.fine)}.</p>
+            </div>
           ))}
         </div>
-      </section>
+      </Sezione>
 
-      <section className={`panel ${styles.tierPanel}`} aria-labelledby="tiers-title">
-        <div className={styles.sectionHeading}>
-          <div>
-            <h2 id="tiers-title" className="panel-title">Quanto sono concentrati gli importi</h2>
-            <p>
-              {integer(mostCommonTier.assignments)} incarichi su 88, pari al {share(mostCommonTier.assignments, 88)},
-              hanno lo stesso compenso contrattuale di {euroFromCents(mostCommonTier.compensationCents)}.
-              È una concentrazione da leggere insieme a selezione, durata e programma, non una prova di irregolarità.
-            </p>
-          </div>
-          <div className={styles.featuredMetric}>
-            <strong>{share(mostCommonTier.assignments, 88)}</strong>
-            <span>{integer(mostCommonTier.assignments)} su 88 incarichi</span>
-          </div>
-        </div>
+      <Sezione id="compensi" titolo="Quanto riceve ogni incarico">
+        <p>
+          I compensi sono {numero(fasce.length)}, uguali per gruppi di incarichi. Quello da {euro(comune.compensationCents)} vale per {numero(comune.assignments)} persone, il {pct(comune.assignments, quanti)} del totale. Il più alto è {uno(fasce[0].compensationCents / fasce.at(-1)!.compensationCents)} volte il più basso, ma i contratti hanno durate diverse.
+        </p>
+        <BarreCifre larghe etichetta="Compensi per incarico" righe={fasce.map((f) => ({ id: String(f.compensationCents), nome: `${numero(f.assignments)} incarichi`, valore: f.compensationCents, cifra: euro(f.compensationCents), nota: `${importo(f.totalCents)} in tutto` }))} />
+      </Sezione>
 
-        <div className={styles.tableRegion} role="region" aria-label="Distribuzione esatta dei compensi" tabIndex={0}>
-          <p className={styles.tableHint}>Scorri la tabella verso destra →</p>
-          <table className="table">
-            <caption>Fasce di compenso per l&apos;intera durata contrattuale</caption>
-            <thead>
-              <tr>
-                <th scope="col">Compenso per incarico</th>
-                <th scope="col" className="num">Incarichi</th>
-                <th scope="col" className="num">Quota</th>
-                <th scope="col" className="num">Totale fascia</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.tiers.map((tier) => (
-                <tr key={tier.compensationCents}>
-                  <th scope="row">{euroFromCents(tier.compensationCents)}</th>
-                  <td className="num">{integer(tier.assignments)}</td>
-                  <td className="num">{share(tier.assignments, 88)}</td>
-                  <td className="num">{euroFromCents(tier.totalCents)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className={`panel ${styles.assignmentsPanel}`} aria-labelledby="assignments-title">
-        <div className={styles.sectionHeading}>
-          <div>
-            <h2 id="assignments-title" className="panel-title">Chi, quanto e con quale atto</h2>
-            <p>
-              L&apos;elenco completo conserva persona, programma, periodo, sede quando pubblicata,
-              selezione e decreto di conferimento.
-            </p>
-          </div>
-          <span className="tag tag-neutral">88 righe ufficiali</span>
-        </div>
-
-        <details className={styles.assignmentDetails}>
-          <summary>Apri l&apos;elenco completo degli incarichi</summary>
-          <div className={styles.tableRegion} role="region" aria-label="Elenco completo degli incarichi PNRR INDIRE" tabIndex={0}>
-            <p className={styles.tableHint}>Scorri la tabella verso destra →</p>
-            <table className="table">
-              <caption>Incarichi PNRR presenti nell&apos;aggiornamento INDIRE di aprile 2026</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Persona</th>
-                  <th scope="col">Programma</th>
-                  <th scope="col">Periodo</th>
-                  <th scope="col">Sede</th>
-                  <th scope="col" className="num">Compenso contrattuale</th>
-                  <th scope="col">Selezione</th>
-                  <th scope="col">Decreto</th>
-                </tr>
-              </thead>
+      <Sezione id="elenco" titolo="Chi ha ricevuto gli incarichi">
+        <p>INDIRE pubblica per ogni persona il compenso, il periodo, la selezione e il decreto di nomina.</p>
+        <details className="data-details">
+          <summary>Tutti i {numero(quanti)} incarichi</summary>
+          <div className="table-scroll" role="region" aria-label="Elenco completo degli incarichi PNRR di INDIRE" tabIndex={0}>
+            <table className={`table ${styles.elenco}`}>
+              <thead><tr><th scope="col">Persona</th><th scope="col">Progetto</th><th scope="col">Periodo</th><th scope="col">Sede</th><th scope="col" className="num">Compenso previsto</th><th scope="col">Selezione</th><th scope="col">Decreto</th></tr></thead>
               <tbody>
-                {assignments.map((assignment) => (
-                  <tr key={assignment.id}>
-                    <th scope="row">{assignment.firstName} {assignment.lastName}</th>
-                    <td>{shortProgram(assignment.programId)}</td>
-                    <td>dal {longDate(assignment.startDate)} al {longDate(assignment.endDate)}</td>
-                    <td>{assignment.location ?? "Non indicata"}</td>
-                    <td className="num">{euroFromCents(assignment.compensation.valueCents)}</td>
-                    <td>{assignment.selection}</td>
-                    <td>{assignment.decree}</td>
+                {incarichi.map((a) => (
+                  <tr key={a.id}>
+                    <th scope="row">{a.firstName} {a.lastName}</th>
+                    <td>{nomeProgetto.get(a.programId)}</td>
+                    <td>dal {longDate(a.startDate)} al {longDate(a.endDate)}</td>
+                    <td>{a.location ? SEDI[a.location] ?? a.location : "Non indicata"}</td>
+                    <td className="num">{euro(a.compensation.valueCents)}</td>
+                    <td>{a.selection}</td>
+                    <td>{a.decree}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         </details>
-      </section>
+      </Sezione>
 
-      <section className={`notice scope-notice ${styles.readingNotice}`} aria-labelledby="reading-title">
-        <h2 id="reading-title">Come leggere questi numeri</h2>
+      <Sezione id="metodo" titolo="Come leggere i numeri">
         <p>
-          Il totale somma i compensi dichiarati per tutta la durata dei contratti. Non misura quanto è
-          già stato pagato e non è una spesa annuale. Aggiornamento: aprile 2026.
+          Gli importi sono i compensi scritti nei contratti per l&apos;intera durata. La fonte non dice quanto è già stato pagato.
+          L&apos;elenco di INDIRE contiene {numero(data.coverage.workbookAssignments)} incarichi: qui ci sono i {numero(quanti)} il cui oggetto cita il PNRR.
         </p>
-      </section>
-
-      <section className={`panel ${styles.sourcesPanel}`} aria-labelledby="sources-title">
-        <div>
-          <h2 id="sources-title" className="panel-title">Fonti e metodo</h2>
-          <p>
-            Fonte primaria: Istituto Nazionale di Documentazione, Innovazione e Ricerca Educativa.
-            Sono incluse solo le righe il cui oggetto contiene un riferimento esplicito al PNRR.
-          </p>
-        </div>
-        <ul>
-          <li><a href={data.source.landingUrl}>Pagina ufficiale degli incarichi di collaborazione e consulenza</a></li>
-          <li><a href={data.source.resourceUrl}>Elenco ufficiale XLSX · aggiornamento aprile 2026</a></li>
-        </ul>
-        <p className={styles.sourceNote}>
-          Formato: {data.source.format}. Licenza di riuso non dichiarata nella pagina verificata.
-          Copertura: {integer(data.coverage.pnrrAssignments)} righe PNRR su {integer(data.coverage.workbookAssignments)} incarichi nel foglio.
-        </p>
-      </section>
+        <p>Altri dati: <Link href="/pnrr" prefetch={false}>PNRR</Link> e <Link href="/incarichi" prefetch={false}>incarichi di tutta la pubblica amministrazione</Link>.</p>
+        <Fonti
+          aggiornato={data.generatedAt}
+          nota="La pagina di INDIRE non indica una licenza di riuso."
+          fonti={[
+            { id: "pagina", nome: "Titolari di incarichi di collaborazione o consulenza", ente: "INDIRE", url: data.source.landingUrl, periodo: data.source.referencePeriod },
+            { id: "elenco", nome: "Elenco degli incarichi, foglio di calcolo", ente: "INDIRE", url: data.source.resourceUrl, periodo: data.source.referencePeriod },
+          ]}
+        />
+      </Sezione>
     </main>
   );
 }

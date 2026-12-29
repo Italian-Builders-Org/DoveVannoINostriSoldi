@@ -1,4 +1,6 @@
-import type { Metadata } from "next";
+import { CatalogFilters } from "@/components/catalog-filters";
+import catalog from "@/components/catalog-search.module.css";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import Pagination from "@/components/pagination";
 import { integer } from "@/lib/format";
@@ -12,10 +14,11 @@ import {
 import { offsetFromPage, pageCountFromTotal, pageFromOffset } from "@/lib/pagination";
 import styles from "./catalogo.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/fonti/catalogo",
   title: "Catalogo completo delle fonti",
   description: "Tutte le identità di fonte catalogate, comprese quelle in quarantena senza valore.",
-};
+});
 
 type SearchValue = string | string[] | undefined;
 type SourceCatalogPageProps = {
@@ -89,21 +92,47 @@ export default async function PublicSourceCatalogPage({ searchParams }: SourceCa
 
   return (
     <main className={`shell page ${styles.page}`}>
-      <nav className={styles.breadcrumbs} aria-label="Percorso">
-        <Link href="/fonti">Fonti</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Catalogo completo</span>
-      </nav>
-
       <div className="page-intro">
-        <p className={styles.eyebrow}>
-          {integer(coverage.sources.observedIdentities)} identità contabilizzate
-        </p>
         <h1>Catalogo completo delle fonti integrate</h1>
         <p>
           Le fonti pubbliche hanno un collegamento diretto. Per quelle non pubblicabili mostriamo identificativo, stato e motivo, senza esporne il contenuto.
         </p>
       </div>
+
+      <form key={JSON.stringify([result.query, result.disposition])} action="/fonti/catalogo" method="get" role="search" aria-label="Filtra il catalogo" className={`catalog-search ${catalog.form}`}>
+        <label htmlFor="source-query">
+          Cerca nei valori pubblici e nei metadati visibili
+          <input
+            className="input"
+            type="search"
+            id="source-query"
+            name="q"
+            defaultValue={result.query ?? ""}
+            maxLength={200}
+            placeholder="URL, ID o classificazione"
+          />
+        </label>
+        <CatalogFilters count={result.disposition ? 1 : 0}>
+          <label htmlFor="source-disposition">
+            Stato
+            <select
+              className="input"
+              id="source-disposition"
+              name="disposition"
+              defaultValue={result.disposition ?? ""}
+            >
+              <option value="">Tutti gli stati</option>
+              <option value="published">Valore pubblico</option>
+              <option value="quarantined">In quarantena</option>
+            </select>
+          </label>
+        </CatalogFilters>
+        {result.query || result.disposition ? <Link href={`/fonti/catalogo?limit=${result.limit}`}>Azzera filtri</Link> : null}
+        <input type="hidden" name="limit" value={result.limit} />
+        <button className="btn btn-primary" type="submit">Cerca</button>
+      </form>
+
+      {queryError ? <p className={styles.queryError} role="alert">{queryError}</p> : null}
 
       <section className="stat-strip" aria-label="Stati del catalogo delle fonti">
         <div>
@@ -135,43 +164,6 @@ export default async function PublicSourceCatalogPage({ searchParams }: SourceCa
           che non può essere pubblicato.
         </p>
       </div>
-
-      <section className={`panel ${styles.filterPanel}`} aria-labelledby="source-filter-title">
-        <div>
-          <h2 id="source-filter-title" className="panel-title">Filtra il catalogo</h2>
-          <p>Cerca solo nei valori pubblici e nei metadati visibili.</p>
-        </div>
-        <form action="/fonti/catalogo" method="get" className={styles.filterForm}>
-          <div>
-            <label htmlFor="source-query">Testo</label>
-            <input
-              className="input"
-              id="source-query"
-              name="q"
-              defaultValue={result.query ?? ""}
-              maxLength={200}
-              placeholder="URL, ID o classificazione"
-            />
-          </div>
-          <div>
-            <label htmlFor="source-disposition">Stato</label>
-            <select
-              className="input"
-              id="source-disposition"
-              name="disposition"
-              defaultValue={result.disposition ?? ""}
-            >
-              <option value="">Tutti gli stati</option>
-              <option value="published">Valore pubblico</option>
-              <option value="quarantined">In quarantena</option>
-            </select>
-          </div>
-          <input type="hidden" name="limit" value={result.limit} />
-          <button className="btn btn-primary" type="submit">Applica</button>
-        </form>
-      </section>
-
-      {queryError ? <p className={styles.queryError} role="alert">{queryError}</p> : null}
 
       <section className={`panel ${styles.tablePanel}`} aria-labelledby="source-table-title">
         <div className={styles.tableHeading}>

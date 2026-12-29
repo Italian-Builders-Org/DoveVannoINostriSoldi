@@ -81,12 +81,13 @@ test('BYOK extracts canonical data, reuses context and keeps source links out of
   assert.ok(DVNS_AI_SYSTEM_PROMPT.includes('Non inventare cifre'));
 });
 
-for(const query of [{dataset:'unknown'}, {dataset:'siope_comuni',endpoint:'https://example.invalid'}, {dataset:'siope_comuni',limit:100}, {dataset:'siope_comuni',cursor:'made-up'}, {dataset:'siope_comuni',chamber:'camera'}]) {
+for(const query of [{dataset:'unknown'}, {dataset:'siope_comuni',endpoint:'https://example.invalid'}, {dataset:'siope_comuni',cursor:'made-up'}, {dataset:'siope_comuni',chamber:'camera'}]) {
   test(`BYOK rejects invalid plans before reading data: ${JSON.stringify(query)}`,async()=>{
-    let calls=0,reads=0;
-    const result=await executeByokChat(connection,messages,{signal:signal(),fetcher:async()=>{calls++;return textResponse(JSON.stringify({queries:[query],clarification:''}));},queryDataset:async()=>{reads++;return {};}});
+    let calls=0;const read=[];
+    const result=await executeByokChat(connection,messages,{signal:signal(),fetcher:async()=>{calls++;return textResponse(JSON.stringify({queries:[query],clarification:''}));},queryDataset:async(value)=>{read.push(value);return {};}});
     // A plan that names a known dataset with filters it does not declare gets one corrected plan, never a read.
-    assert.equal(calls,2);assert.equal(reads,0);assert.deepEqual(result.evidence,[]);
+    // The search that follows reads only the list of titles.
+    assert.equal(calls,3);assert.deepEqual(read,[{dataset:'dati_sito',limit:100}]);assert.deepEqual(result.evidence,[]);
   });
 }
 
@@ -114,7 +115,7 @@ test('BYOK planning names the single-entity filters for Comuni and ASL',async()=
 });
 
 test('BYOK stops if evidence is unavailable or exceeds its context budget',async()=>{
-  for(const read of [async()=>{throw new Error('private exception');},async()=>({rows:['a'.repeat(25000)]})]) {
+  for(const read of [async()=>{throw new TypeError('private exception');},async()=>({rows:['a'.repeat(25000)]})]) {
     let calls=0;
     const result=await executeByokChat(connection,messages,{signal:signal(),queryDataset:read,fetcher:async()=>{
       calls++;return textResponse(JSON.stringify({queries:[{dataset:'siope_comuni',year:2025}],clarification:''}));
@@ -148,27 +149,32 @@ test('BYOK real SIOPE evidence fits the budget without dropping accounting conte
     const query={dataset:'siope_comuni',year:2025,...(region?{region}:{})};
     const raw=await queryPublicDataset(query);
     const projected=projectChatEvidence(query,raw);
-    assert.ok(JSON.stringify(projected).length<11000);
+    assert.ok(JSON.stringify(projected).length<14000);
     for(const key of ['totalPaid','coverage','monthly','regions','source','methodology','regionFilter','queryLimitations']) assert.deepEqual(projected[key],raw[key]);
     assert.equal(projected.topMunicipalities,undefined);
+    // «Quali Comuni spendono di più per abitante?» needs the first names, with the population that explains them.
+    for(const [slim,full] of [['primiComuniPerImporto','topMunicipalitiesByValue'],['primiComuniPerAbitante','topMunicipalitiesByPerCapita']]) {
+      assert.deepEqual(projected[slim].map(({name,population,perCapita})=>[name,population,perCapita]),raw[full].slice(0,10).map(({name,population,perCapita})=>[name,population,perCapita]));
+    }
     assert.ok(projected.chatProjection.omittedSections.includes('topMunicipalities'));
     assert.match(projected.chatProjection.caveat,/totalPaid resta nazionale/);
   }
 });
 
-test('BYOK planner receives all registered datasets within a compact metadata budget',async()=>{
-  let calls=0;
+test('BYOK planner receives all registered datasets: names in the plan, then the lists of the site when it finds nothing',async()=>{
+  const sent=[];
   await executeByokChat(connection,messages,{signal:signal(),fetcher:async(url,init)=>{
-    calls++;
-    const body=JSON.parse(init.body);
-    for(const dataset of datasetCatalog) {
-      const compact=[dataset.id,dataset.title,dataset.filters,Object.fromEntries(Object.entries(dataset.exampleQuery).filter(([key])=>key!=="dataset"))];
-      assert.ok(body.instructions.includes(JSON.stringify(compact)),`planner metadata missing for ${dataset.id}`);
-    }
-    assert.ok(body.instructions.length<19000,`catalog and query contract should remain compact: ${body.instructions.length} characters`);
-    return textResponse(JSON.stringify({queries:[],clarification:'Indica un tema.'}));
+    sent.push(JSON.parse(init.body).instructions);
+    return textResponse(JSON.stringify({queries:[],clarification:''}));
   }});
-  assert.equal(calls,1);
+  assert.equal(sent.length,2);
+  for(const dataset of datasetCatalog) {
+    assert.ok(sent[0].includes(`${dataset.id}: ${dataset.title}`)||sent[0].includes(JSON.stringify([dataset.id,dataset.title]).slice(0,-1)),`planner name missing for ${dataset.id}`);
+    if(dataset.id!=='dati_sito') assert.ok(sent[1].includes(` ${dataset.title}\n`),`title missing from the site lists for ${dataset.id}`);
+  }
+  // Tokens per minute are shared by the whole site: the ordinary plan must stay small as the catalogue grows.
+  assert.ok(sent[0].length<18000,`first plan: ${sent[0].length} characters`);
+  assert.ok(sent[1].length<36000,`site lists: ${sent[1].length} characters`);
 });
 
 for(const provider of ['openai','anthropic','openrouter','regolo']) {
@@ -210,7 +216,8 @@ test('MEF chat evidence expresses exact euros while preserving partial cells and
   assert.deepEqual(projected.rows,[{coverage:'complete',frequency:0,amountEuros:'0.00'},{coverage:'complete',frequency:3,amountEuros:'-1.01'},{coverage:'partial',knownFrequency:9,knownAmountEuros:'223808958620.00',suppressedRows:2}]);
   assert.deepEqual(source,untouched);assert.deepEqual(projected.provenance,source.provenance);assert.deepEqual(projected.period,source.period);
   assert.throws(()=>projectChatEvidence({dataset:'mef_irpef_comunale'},{amountCents:1.5}));
-  assert.deepEqual(projectChatEvidence({dataset:'other'},source),source);
+  // Any other dataset gets the same units, as plain numbers.
+  assert.deepEqual(projectChatEvidence({dataset:'other'},source).rows.map(row=>row.amountEuros??row.knownAmountEuros),[0,-1.01,223808958620]);assert.deepEqual(source,untouched);
 });
 
 test('SIOPE unavailable years use the canonical year list and stop before data or a second model call',async()=>{
@@ -250,7 +257,7 @@ test('BYOK sends questions on data the chat does not read to the matching page a
   const prompt='Quanto costa la magistratura in Italia?';
   const result=await executeByokChat(connection,[{role:'user',content:prompt}],{signal:signal(),queryDataset:async()=>{throw new Error('no read expected');},
     fetcher:async()=>textResponse(JSON.stringify({queries:[],clarification:''}))});
-  assert.match(result.text,/non (?:consulta|legge) ancora/i);
+  assert.match(result.text,/Non ho trovato/);
   assert.match(result.text,/\[ricerca del sito\]\(\/cerca\?q=/);
   const search=result.siteLinks.find(link=>link.href.startsWith('/cerca?q='));
   assert.equal(search.href,`/cerca?q=${encodeURIComponent(prompt)}`);

@@ -1,5 +1,5 @@
 import { SpendingReadingGuide } from "@/components/spending-reading-guide";
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { HomeItalyCompositionChart, HomeItalyTrendChart } from "@/components/home-italy-charts";
@@ -32,10 +32,11 @@ import {
 } from "@/lib/siope-snapshot";
 import styles from "./panoramica.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/panoramica",
   title: "Spesa pubblica",
   description: "Spesa della pubblica amministrazione, pagamenti dei Comuni e confronti regionali, con fonti e anni di riferimento.",
-};
+});
 
 const COMPOSITION_FAMILIES: CompositionFamily[] = [
   "services",
@@ -111,7 +112,6 @@ export default async function SpendingOverviewPage({
   return (
     <main className={`shell ${styles.hub}`} data-spending-page="true">
       <header className="page-intro">
-        <p className="eyebrow">Eurostat COFOG · SIOPE</p>
         <h1>Spesa pubblica</h1>
         <p>La spesa della pubblica amministrazione e i pagamenti dei Comuni, con i rispettivi periodi e criteri di misura.</p>
       </header>
@@ -183,7 +183,7 @@ export default async function SpendingOverviewPage({
           </section>
 
         </div>
-        <aside className={styles.stateSummary} aria-labelledby="state-budget-title">
+        <aside className={`panel ${styles.stateSummary}`} aria-labelledby="state-budget-title">
           <div>
             <h3 id="state-budget-title">Bilancio dello Stato · {funnel.state.year}</h3>
             <p className={styles.note}>Stanziamenti della Legge di Bilancio.</p>
@@ -345,7 +345,7 @@ export default async function SpendingOverviewPage({
                     Di cui {compactEuro(siope.coverage.paymentsWithoutRegion)} senza regione IPA,
                     esclusi dalla mappa
                   </small>
-                  <Link prefetch={false} className={styles.inlineLink} href={`/territori?anno=${year}`}>
+                  <Link prefetch={false} className={styles.inlineLink} href={`/territori/lazio?anno=${year}`}>
                     Apri i territori
                     <Icon name="chevron-right" data-link-arrow="true" size={16} />
                   </Link>

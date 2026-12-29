@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { operatorHistoryFixture } from "./helpers/operator-history-fixture.mjs";
 import test from "node:test";
+import { countAuthoritiesByYear } from "../src/lib/anac-operator-history-query.ts";
 import { historySummarySchema } from "../src/lib/data/anac-operator-history-contract.ts";
 
 const { summary: fixture } = operatorHistoryFixture();
@@ -183,4 +184,24 @@ test("la query monetaria conta tutte le pagine e osserva righe sostituite senza 
   assert.deepEqual(selectOperatorHistoryPage(history, query), {
     total: 55, page: 3, pageCount: 3, positions: [100, 102, 104, 106, 108],
   });
+});
+
+test("conta una volta per anno ogni ente identificato e non trasforma l'identità mancante in zero", () => {
+  const counts = countAuthoritiesByYear([
+    [2020, "authority-00000001", "Affidamento diretto", "10"],
+    [2020, "authority-00000001", null, null],
+    [2020, "authority-00000002", null, "5"],
+    [2020, null, null, "7"],
+    // Lo stesso ente torna in un altro anno: conta anche lì.
+    [2021, "authority-00000001", null, "1"],
+    // Anno con aggiudicazioni ma senza alcun ente identificato in fonte.
+    [2022, null, null, "3"],
+    // Data di aggiudicazione mancante: resta un gruppo a sé.
+    [null, "authority-00000003", null, null],
+  ]);
+  assert.equal(counts.get(2020), 2);
+  assert.equal(counts.get(2021), 1);
+  assert.equal(counts.get(2022), null);
+  assert.equal(counts.get(null), 1);
+  assert.equal(counts.has(2023), false);
 });

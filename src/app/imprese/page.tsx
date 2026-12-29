@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { CompanyAtlasFilters } from "@/components/company-atlas-filters";
 import { CompanyAtlasMap } from "@/components/company-atlas-map";
@@ -23,11 +23,12 @@ import {
 import type { IstatMetricFormat } from "@/lib/istat-turnover-contract";
 import styles from "./imprese.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/imprese",
   title: "Atlante Imprese Italia",
   description:
     "Mappa e dati aggregati del tessuto produttivo italiano: imprese attive, addetti, localizzazioni, fasce di valore della produzione e fatturato ISTAT.",
-};
+});
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -156,7 +157,6 @@ export default async function ImpresePage({
       <main className={`shell ${styles.dashboard}`}>
         <header className={styles.hero}>
           <div>
-            <span className={styles.kicker}>Stima anticipata ISTAT 2024</span>
             <h1>Atlante Imprese Italia</h1>
             <p>
               Fatturato, addetti, unità locali e valore aggiunto per regione e macro-settore. Stima anticipata ISTAT 2024.
@@ -165,6 +165,7 @@ export default async function ImpresePage({
           <div className={styles.heroMeta}>
 
             <span>ATECO 2007 agg. 2022 · 20 regioni</span>
+            <Link className="link-arrow" href="/imprese/aiuti-di-stato">Aiuti di Stato alle imprese</Link>
             <Link className="link-arrow" href="/metodologia">Come leggiamo i numeri</Link>
           </div>
         </header>
@@ -360,7 +361,6 @@ export default async function ImpresePage({
     <main className={`shell ${styles.dashboard}`}>
       <header className={styles.hero}>
         <div>
-          <span className={styles.kicker}>{source.publisher} · Imprese attive per regione</span>
           <h1>Atlante Imprese Italia</h1>
           <p>
             Imprese attive, addetti, localizzazioni e fasce di valore della produzione per regione.
@@ -369,6 +369,7 @@ export default async function ImpresePage({
         <div className={styles.heroMeta}>
 
           <span>ATECO 2025 · 20 regioni</span>
+          <Link className="link-arrow" href="/imprese/aiuti-di-stato">Aiuti di Stato alle imprese</Link>
           <Link className="link-arrow" href="/metodologia">Come leggiamo i numeri</Link>
         </div>
       </header>

@@ -86,6 +86,8 @@ const ALLOWED_HOSTS: Readonly<Record<SourceId, readonly string[]>> = {
   "inps-integrazioni-salariali": [],
   // Snapshot-only: il CSV CIG Fondi di Solidarietà è acquisito e vincolato dall'ETL, mai scaricato a runtime.
   "inps-cig-fondi-solidarieta": [],
+  // Snapshot-only: gli archivi mensili del Registro aiuti sono acquisiti e vincolati dall'ETL, mai scaricati a runtime.
+  "rna-aiuti-stato": [],
   // Snapshot-only: il PDF INL è acquisito e vincolato dall'ETL, mai scaricato a runtime.
   "inl-vigilanza": [],
   // Snapshot-only: i quattro CSV annuali AIFA sono acquisiti e vincolati dall'ETL.
@@ -343,6 +345,14 @@ function revalidateFor(sourceId: SourceId, kind: SourceFetchKind): number {
     : policy.dataRevalidateSeconds;
 }
 
+const OUTAGE_REVALIDATE_SECONDS = 300;
+
+/** OpenBDAP announces maintenance with an HTML page and HTTP 200, which the data cache stores like real data. */
+function isMaintenancePage(sourceId: SourceId, response: Response): boolean {
+  return sourceId === "openbdap" && response.ok
+    && (response.headers.get("content-type") ?? "").toLowerCase().includes("text/html");
+}
+
 function requestHeaders(sourceId: SourceId, input: HeadersInit | undefined): Headers {
   const headers = new Headers(input);
   if (!headers.has("Accept")) {
@@ -420,6 +430,26 @@ export async function fetchOfficialSource(
   const requestHeadersValue = requestHeaders(sourceId, headers);
   const bypassNextFetch = shouldBypassNextFetch(cacheMode);
 
+  const nextFetch = (lifetime: number, signal: AbortSignal) => fetch(url, {
+    ...requestOptions,
+    method,
+    headers: requestHeadersValue,
+    redirect: requestOptions.redirect ?? "error",
+    signal,
+    ...(cacheMode === "no-store"
+      ? { cache: "no-store" as const }
+      : { next: { revalidate: lifetime, tags: cacheTags } }),
+  });
+  const readWithNextFetch = async (lifetime: number, signal: AbortSignal) => {
+    const response = await nextFetch(lifetime, signal);
+    if (cacheMode === "no-store" || lifetime <= OUTAGE_REVALIDATE_SECONDS || !isMaintenancePage(sourceId, response)) {
+      return response;
+    }
+    // Same cache entry, shorter lifetime: once older than that it is refreshed instead of hiding the recovery for hours.
+    await response.body?.cancel().catch(() => undefined);
+    return nextFetch(OUTAGE_REVALIDATE_SECONDS, signal);
+  };
+
   for (let attempt = 0; attempt <= retries; attempt += 1) {
     if (callerSignal?.aborted) throw callerSignal.reason;
 
@@ -431,21 +461,7 @@ export async function fetchOfficialSource(
             headers: requestHeadersValue,
             signal: requestSignal,
           })
-        : await fetch(url, {
-            ...requestOptions,
-            method,
-            headers: requestHeadersValue,
-            redirect: requestOptions.redirect ?? "error",
-            signal: requestSignal,
-            ...(cacheMode === "no-store"
-              ? { cache: "no-store" as const }
-              : {
-                  next: {
-                    revalidate,
-                    tags: cacheTags,
-                  },
-                }),
-          });
+        : await readWithNextFetch(revalidate, requestSignal);
 
       if (!RETRYABLE_STATUS.has(response.status) || attempt === retries) {
         if (rejectHttpError && !response.ok) {

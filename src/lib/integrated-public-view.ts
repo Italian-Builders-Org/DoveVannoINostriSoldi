@@ -1,5 +1,6 @@
 import "server-only";
 
+import { siopeChunks } from "@/lib/siope-chunk-index";
 import {
   getLoadedIntegratedSourceBundleSync,
   loadIntegratedDatasetChunk,
@@ -804,6 +805,7 @@ export async function selectIntegratedDataset(
   const scanStartSourceRow = nextSourceRow <= dataset.publicRows ? nextSourceRow : null;
   let scanEndSourceRow: number | null = null;
   let scannedRows = 0;
+  let skippedRows = 0;
   let loadedChunks = 0;
   let loadedRawBytes = 0;
   const selected: IntegratedPublicRow[] = [];
@@ -828,8 +830,20 @@ export async function selectIntegratedDataset(
   }
 
   const scanBackend = process.env.DVNS_BUILD_DATA_BACKEND ?? process.env.DVNS_DATA_BACKEND ?? "filesystem";
+  const candidateChunks = hasScanFilter ? await siopeChunks(dataset.id, dataset.receiptSha256, rowFilter) : null;
   scan: while (nextSourceRow <= dataset.publicRows && selected.length < limit) {
-    const ordinal = Math.floor((nextSourceRow - 1) / INTEGRATED_ROW_CHUNK_ROWS);
+    let ordinal = Math.floor((nextSourceRow - 1) / INTEGRATED_ROW_CHUNK_ROWS);
+    if (candidateChunks !== null && !candidateChunks.includes(ordinal)) {
+      // No row of the chunks in between can match: they count as read.
+      const next = candidateChunks.find((candidate) => candidate > ordinal);
+      const resume = next === undefined ? dataset.publicRows + 1 : next * INTEGRATED_ROW_CHUNK_ROWS + 1;
+      scannedRows += resume - nextSourceRow;
+      skippedRows += resume - nextSourceRow;
+      scanEndSourceRow = resume - 1;
+      nextSourceRow = resume;
+      if (next === undefined) break;
+      ordinal = next;
+    }
     if (hasScanFilter && loadedChunks >= maxSearchChunks) break;
     const handle =
       tryGetCachedDatasetChunkHandleSync(bundle, dataset, ordinal, input.signal, scanBackend) ??
@@ -862,11 +876,11 @@ export async function selectIntegratedDataset(
     }
 
     const remainingRowBudget = Number.isFinite(maxSearchRows)
-      ? Math.max(0, maxSearchRows - scannedRows)
+      ? Math.max(0, maxSearchRows - (scannedRows - skippedRows))
       : lineCount;
     const maxRowEnd = Math.min(lineCount, startIndex + remainingRowBudget);
     if (startIndex >= maxRowEnd) {
-      if (scannedRows >= maxSearchRows) break scan;
+      if (scannedRows - skippedRows >= maxSearchRows) break scan;
       continue;
     }
 
@@ -901,7 +915,7 @@ export async function selectIntegratedDataset(
       scannedRows += maxRowEnd - startIndex;
       scanEndSourceRow = chunkFirstSourceRow + maxRowEnd - 1;
       nextSourceRow = scanEndSourceRow + 1;
-      if (scannedRows >= maxSearchRows) break scan;
+      if (scannedRows - skippedRows >= maxSearchRows) break scan;
       continue;
     }
 
@@ -939,7 +953,7 @@ export async function selectIntegratedDataset(
         scannedRows += maxRowEnd - startIndex;
         scanEndSourceRow = chunkFirstSourceRow + maxRowEnd - 1;
         nextSourceRow = scanEndSourceRow + 1;
-        if (scannedRows >= maxSearchRows) break scan;
+        if (scannedRows - skippedRows >= maxSearchRows) break scan;
         continue;
       }
     }
@@ -956,7 +970,7 @@ export async function selectIntegratedDataset(
       if (rowMatchesFilter(row, rowFilter)) selected.push(row);
       if (selected.length >= limit) break scan;
     }
-    if (scannedRows >= maxSearchRows) break scan;
+    if (scannedRows - skippedRows >= maxSearchRows) break scan;
   }
   const exhausted = nextSourceRow > dataset.publicRows;
   const nextCursor = exhausted

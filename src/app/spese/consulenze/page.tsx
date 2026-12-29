@@ -1,244 +1,74 @@
-import type { Metadata } from "next";
-import Pagination from "@/components/pagination";
-import { integer } from "@/lib/format";
-import { offsetFromPage, pageCountFromTotal, pageFromOffset } from "@/lib/pagination";
-import {
-  formatRgsEuroCents,
-  queryRgsConsulting,
-  rgsConsultingAdministrations,
-  RgsConsultingQueryError,
-  rgsConsultingSnapshot,
-} from "@/lib/rgs-consulting-snapshot";
+import dossier from "@/components/dossier/dossier.module.css";
+import { euro, importo, numero, uno } from "@/components/dossier/formato";
+import { Fonti, Indice, Sezione } from "@/components/dossier/parti";
+import { leggiConsulenze } from "@/lib/consulenze-voci";
+import { publicPageMetadata } from "@/lib/page-metadata";
+import { rgsConsultingSnapshot } from "@/lib/rgs-consulting-snapshot";
+
 import styles from "./consulenze.module.css";
+import { VociConsulenza } from "./voci";
 
-type SearchValue = string | string[] | undefined;
-type ConsultingPageProps = {
-  searchParams: Promise<{
-    anno?: SearchValue;
-    amministrazione?: SearchValue;
-    limit?: SearchValue;
-    offset?: SearchValue;
-  }>;
-};
+// Static page: the data are read once, during the build. A visit reads nothing.
+export const dynamic = "force-static";
 
-export const metadata: Metadata = {
-  title: "Consulenze e lavoro parasubordinato nei Rendiconti RGS",
-  description:
-    "Capitoli e piani di gestione RGS 2024-2025 per consulenze, analisi, studi e lavoro parasubordinato, con importi Pagato CS e fonti ufficiali.",
-};
+export const metadata = publicPageMetadata({
+  path: "/spese/consulenze",
+  title: "Quanto spendono i ministeri in consulenze",
+  description: "Consulenze, studi e collaborazioni pagati dai ministeri nel 2024 e nel 2025, ministero per ministero e voce per voce, dal Rendiconto generale dello Stato.",
+  alternates: { canonical: "/spese/consulenze" },
+});
 
-function paginationHref(
-  result: ReturnType<typeof queryRgsConsulting>,
-  offset: number,
-): string {
-  const query = new URLSearchParams();
-  if (result.query.year) query.set("anno", String(result.query.year));
-  if (result.query.administration) query.set("amministrazione", result.query.administration);
-  query.set("limit", String(result.pagination.limit));
-  if (offset > 0) query.set("offset", String(offset));
-  return `/spese/consulenze?${query.toString()}`;
-}
-
-function safeQuery(params: Awaited<ConsultingPageProps["searchParams"]>) {
-  try {
-    return {
-      result: queryRgsConsulting({
-        year: params.anno,
-        administration: params.amministrazione,
-        limit: params.limit,
-        offset: params.offset,
-      }),
-      error: null,
-    };
-  } catch (error) {
-    if (!(error instanceof RgsConsultingQueryError)) throw error;
-    return { result: queryRgsConsulting(), error: error.message };
-  }
-}
-
-export default async function RgsConsultingPage({ searchParams }: ConsultingPageProps) {
-  const params = await searchParams;
-  const { result, error } = safeQuery(params);
-  const firstVisible = result.rows.length === 0 ? 0 : result.pagination.offset + 1;
-  const lastVisible = result.pagination.offset + result.pagination.returned;
-
+export default function ConsulenzePage() {
+  const { anni, voci, ministeri, totale, studi, collaborazioni } = leggiConsulenze();
+  const [prima, dopo] = anni;
+  const massimo = Math.max(...ministeri.flatMap((m) => m.pagato));
+  const pagate = voci.filter((v) => v.pagato[1]).length;
+  const variazione = 100 * (totale[1] / totale[0] - 1);
+  const { source } = rgsConsultingSnapshot;
   return (
-    <main className={`shell page ${styles.page}`}>
+    <main className={`shell page ${dossier.pagina}`}>
       <header className="page-intro">
-        <p className={styles.eyebrow}>Rendiconto dello Stato · 2024-2025</p>
-        <h1>Consulenze e lavoro parasubordinato nei conti RGS</h1>
-        <p>
-          Tutte le 268 righe selezionate dai piani di gestione ufficiali: sono aggregati contabili per capitolo e piano di gestione,
-          non transazioni né contratti individuali.
-        </p>
+        <h1>Quanto spendono i ministeri in consulenze</h1>
+        <p>Studi, consulenze e collaborazioni pagati dai ministeri nel {prima} e nel {dopo}, dal Rendiconto generale dello Stato.</p>
       </header>
+      <dl className="stat-strip">
+        <div><dt>Pagati nel {dopo}</dt><dd>{importo(totale[1])}</dd><span className="stat-note">erano {importo(totale[0])} nel {prima}</span></div>
+        <div><dt>In un anno</dt><dd>{variazione > 0 ? "+" : "−"}{uno(Math.abs(variazione))}%</dd><span className="stat-note">{euro(Math.abs(totale[1] - totale[0]))} in {variazione > 0 ? "più" : "meno"}</span></div>
+        <div><dt>Consulenze e studi</dt><dd>{importo(studi[1])}</dd><span className="stat-note">{dopo}, erano {importo(studi[0])}</span></div>
+        <div><dt>Collaborazioni</dt><dd>{importo(collaborazioni[1])}</dd><span className="stat-note">{dopo}, erano {importo(collaborazioni[0])}</span></div>
+      </dl>
+      <Indice voci={[["ministeri", "Ministeri"], ["voci", "Voci di spesa"], ["metodo", "Fonti"]]} />
 
-      <section className={`stat-strip ${styles.stats}`} aria-label="Copertura RGS consulenze">
-        <div>
-          <span className="stat-label">Pagato CS 2024-2025</span>
-          <span className="stat-value">{formatRgsEuroCents(rgsConsultingSnapshot.coverage.paidCashCents)}</span>
-          <span className="stat-note">somma delle sole 268 righe selezionate</span>
-        </div>
-        <div>
-          <span className="stat-label">Piani di gestione</span>
-          <span className="stat-value">{integer(rgsConsultingSnapshot.coverage.selectedRows)}</span>
-          <span className="stat-note">su {integer(rgsConsultingSnapshot.coverage.sourceRows)} righe sorgente</span>
-        </div>
-        <div>
-          <span className="stat-label">Zeri osservati</span>
-          <span className="stat-value">{integer(rgsConsultingSnapshot.coverage.zeroPaidRows)}</span>
-          <span className="stat-note">zero è distinto da dato assente</span>
-        </div>
-        <div>
-          <span className="stat-label">Esercizi disponibili</span>
-          <span className="stat-value">2024 · 2025</span>
-          <span className="stat-note">il 2026 non è stimato</span>
-        </div>
-      </section>
-
-      <section className="notice scope-notice" aria-labelledby="consulting-boundary-title">
-        <h2 id="consulting-boundary-title">Cosa misura questa pagina</h2>
-        <p>
-          Totali per capitolo di spesa. La fonte non identifica consulenti, beneficiari, contratti o singole prestazioni. Un confronto tra amministrazioni non prova efficienza, irregolarità o spreco. Zero è un valore pubblicato, non un dato mancante.
-        </p>
-      </section>
-
-      <section className={`panel ${styles.filterPanel}`} aria-labelledby="consulting-filter-title">
-        <div className={styles.sectionHead}>
-          <div>
-            <h2 className="panel-title" id="consulting-filter-title">Filtra le righe contabili</h2>
-            <p>La selezione usa solo anno e denominazione ufficiale dell’amministrazione.</p>
-          </div>
-          <span className="tag tag-neutral">
-            {integer(result.pagination.total)} righe · {formatRgsEuroCents(result.totals.paidCashCents)}
-          </span>
-        </div>
-        <form action="/spese/consulenze" method="get" className={styles.filterForm}>
-          <label>
-            <span>Anno</span>
-            <select name="anno" defaultValue={result.query.year ?? ""}>
-              <option value="">2024 e 2025</option>
-              <option value="2024">2024</option>
-              <option value="2025">2025</option>
-            </select>
-          </label>
-          <label className={styles.administrationField}>
-            <span>Amministrazione</span>
-            <select name="amministrazione" defaultValue={result.query.administration ?? ""}>
-              <option value="">Tutte le amministrazioni</option>
-              {rgsConsultingAdministrations.map((administration) => (
-                <option value={administration} key={administration}>{administration}</option>
-              ))}
-            </select>
-          </label>
-          <input type="hidden" name="limit" value={result.pagination.limit} />
-          <button className="btn btn-primary" type="submit">Applica filtri</button>
-        </form>
-        {error ? <p className={styles.error} role="alert">{error} Sono mostrati i dati senza filtri.</p> : null}
-      </section>
-
-      <section className={`panel ${styles.tablePanel}`} aria-labelledby="consulting-rows-title">
-        <div className={styles.sectionHead}>
-          <div>
-            <h2 className="panel-title" id="consulting-rows-title">Capitoli e piani di gestione</h2>
-            <p>
-              {result.rows.length === 0
-                ? "Nessuna riga nel perimetro selezionato."
-                : `Righe ${integer(firstVisible)}-${integer(lastVisible)} di ${integer(result.pagination.total)}.`}
-            </p>
-          </div>
-          <span className="tag tag-neutral">{integer(result.totals.zeroPaidRows)} zeri osservati nel filtro</span>
-        </div>
-        {result.rows.length > 0 ? (
-          <div className={`table-scroll ${styles.dataTable}`} role="region" aria-label="Righe contabili RGS per consulenze e lavoro parasubordinato" tabIndex={0}>
-            <table className="table">
-              <caption>Pagato CS per esercizio, amministrazione, capitolo e piano di gestione</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Anno</th>
-                  <th scope="col">Amministrazione</th>
-                  <th scope="col">Classificazione CE3</th>
-                  <th scope="col">Capitolo e piano di gestione</th>
-                  <th scope="col" className="num">Pagato CS</th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.rows.map((row) => (
-                  <tr key={row.id}>
-                    <th scope="row">{row.year}</th>
-                    <td>
-                      {row.administration}
-                      <small>{row.responsibilityCenter}</small>
-                    </td>
-                    <td>
-                      {row.ce3Label}
-                      <small>CE3 {row.ce3Code}</small>
-                    </td>
-                    <td>
-                      <strong>Cap. {row.chapterNumber} · PG {row.managementPlanNumber}</strong>
-                      <small>{row.managementPlan}</small>
-                    </td>
-                    <td className={`num ${styles.amount}`}>
-                      {row.paidCashCents === 0 ? (
-                        <span className={styles.observedZero}>0,00 € <small>zero osservato</small></span>
-                      ) : (
-                        <strong>{formatRgsEuroCents(row.paidCashCents)}</strong>
-                      )}
-                      <small>
-                        CP {formatRgsEuroCents(row.paidCurrentCents)} · RS {formatRgsEuroCents(row.paidResidualCents)}
-                      </small>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : null}
-        <Pagination
-          label="Pagine delle righe RGS consulenze"
-          page={pageFromOffset(result.pagination.offset, result.pagination.limit)}
-          pageCount={pageCountFromTotal(result.pagination.total, result.pagination.limit)}
-          summary={
-            result.rows.length > 0
-              ? `righe ${integer(firstVisible)}-${integer(lastVisible)} di ${integer(result.pagination.total)}`
-              : undefined
-          }
-          hrefForPage={(target) =>
-            paginationHref(result, offsetFromPage(target, result.pagination.limit))
-          }
-        />
-      </section>
-
-      <section className={`panel ${styles.sourcePanel}`} aria-labelledby="consulting-sources-title">
-        <div className={styles.sectionHead}>
-          <div>
-            <h2 className="panel-title" id="consulting-sources-title">Fonti ufficiali e perimetro</h2>
-            <p>Rendiconti pubblicati elaborabili RGS, dettaglio per piano di gestione.</p>
-          </div>
-          <a className="link-external" href={rgsConsultingSnapshot.source.catalogUrl} target="_blank" rel="noreferrer">Catalogo RGS</a>
-        </div>
-        <div className={styles.sourceGrid}>
-          {rgsConsultingSnapshot.source.resources.map((resource) => (
-            <article key={resource.datasetId}>
-              <h3>Rendiconto {resource.year}</h3>
-              <p>{integer(rgsConsultingSnapshot.coverage.annual.find((annual) => annual.year === resource.year)?.selectedRows ?? 0)} righe selezionate</p>
-              <a className="link-external" href={resource.landingUrl} target="_blank" rel="noreferrer">Scheda ufficiale</a>
-              <a className="link-external" href={resource.schemaUrl} target="_blank" rel="noreferrer">Schema RGS</a>
-              <code className={styles.hash}>SHA-256 sorgente: {resource.sourceSha256}</code>
-            </article>
+      <Sezione id="ministeri" titolo="Ministero per ministero">
+        <p>I primi due ministeri, {ministeri[0].nome} ed {ministeri[1].nome}, pagano insieme {importo(ministeri[0].pagato[1] + ministeri[1].pagato[1])}, il {uno((100 * (ministeri[0].pagato[1] + ministeri[1].pagato[1])) / totale[1])}% del totale {dopo}.</p>
+        <ul className={dossier.legenda} aria-label="Legenda"><li><i className={styles.dopo} aria-hidden="true" />{dopo}</li><li><i className={styles.prima} aria-hidden="true" />{prima}</li></ul>
+        <ol className={styles.ministeri}>
+          {ministeri.map((m) => (
+            <li key={m.nome} data-ministero={m.nome}>
+              <span>{m.nome}</span>
+              <i aria-hidden="true"><b className={styles.dopo} style={{ width: `${(100 * m.pagato[1]) / massimo}%` }} /><b className={styles.prima} style={{ width: `${(100 * m.pagato[0]) / massimo}%` }} /></i>
+              <strong>{importo(m.pagato[1])}<small>{importo(m.pagato[0])} nel {prima}</small></strong>
+            </li>
           ))}
-        </div>
-        <p className={styles.licenseNote}>
-          Licenza osservata nelle schede: <a className="link-external" href={rgsConsultingSnapshot.source.licenseUrl} target="_blank" rel="noreferrer">CC BY 3.0</a>.
-        </p>
-      </section>
+        </ol>
+      </Sezione>
 
-      <section className={`panel ${styles.caveatPanel}`} aria-labelledby="consulting-caveats-title">
-        <h2 className="panel-title" id="consulting-caveats-title">Limiti dichiarati nello snapshot</h2>
-        <ul>
-          {rgsConsultingSnapshot.caveats.map((caveat) => <li key={caveat}>{caveat}</li>)}
-        </ul>
-      </section>
+      <Sezione id="voci" titolo="Per che cosa pagano">
+        <p>Il bilancio ha {numero(voci.length)} voci di questo tipo. Nel {dopo} i ministeri hanno pagato qualcosa su {numero(pagate)}.</p>
+        <VociConsulenza anni={anni} voci={voci} ministeri={ministeri.map((m) => m.nome).sort((a, b) => a.localeCompare(b, "it"))} />
+      </Sezione>
+
+      <Sezione id="metodo" titolo="Come leggere i numeri">
+        <p>
+          Sono i pagamenti fatti nell&apos;anno dai ministeri, anche per impegni presi negli anni precedenti. Regioni, Comuni e altri enti non sono compresi.
+          Il conto tiene insieme due categorie ufficiali: consulenze, analisi e studi, e lavoro parasubordinato, cioè le collaborazioni e alcuni contratti a termine.
+        </p>
+        <p>Il Rendiconto riporta il totale di ogni voce: non dice chi ha ricevuto i soldi né quanti sono i contratti. Alcune voci comprendono anche spese di altro genere, come indica il loro nome.</p>
+        <Fonti
+          aggiornato={source.observedAt.slice(0, 10)}
+          fonti={source.resources.map((r) => ({ id: String(r.year), nome: `Rendiconto generale dello Stato ${r.year}`, ente: "Ragioneria generale dello Stato", url: r.landingUrl, periodo: "dettaglio per piano di gestione" }))}
+        />
+      </Sezione>
     </main>
   );
 }

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import "./helpers/register-ts-alias.mjs";
 
+const { isAssistantIntent, parseAssistantIntent } = await import("../src/lib/assistant/intent.ts");
 const { HOME_ASSISTANT_EXAMPLES, HOME_QUESTION_MAX, assistantHref, assistantPrefill } = await import("../src/lib/assistant-home.ts");
 
 test("a question from the home page reaches the chat as a draft, not as a sent message", () => {
@@ -17,8 +18,11 @@ test("the prefill is trimmed, single-line and bounded", () => {
 });
 
 test("example links round-trip through the prefill", () => {
-  assert.equal(HOME_ASSISTANT_EXAMPLES.length, 3);
+  assert.equal(HOME_ASSISTANT_EXAMPLES.length, 6);
+  assert.equal(new Set(HOME_ASSISTANT_EXAMPLES).size, 6);
   for (const example of HOME_ASSISTANT_EXAMPLES) {
+    // An example that falls back to the help text would send people to a dead end.
+    assert.equal(isAssistantIntent(parseAssistantIntent(example)), true, example);
     const href = assistantHref(example);
     assert.match(href, /^\/assistente\?q=/u);
     assert.equal(assistantPrefill(href.slice(href.indexOf("?"))), example);

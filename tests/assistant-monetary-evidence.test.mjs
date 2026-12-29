@@ -95,6 +95,16 @@ test('national SSN history keeps years and provenance while converting the same 
   assert.deepEqual(raw, before);
 });
 
+test('State aid reaches the model in euros under a euro label', async () => {
+  const query = { dataset: 'rna_aiuti_stato', table: 'region', code: 'lazio', year: 2024, family: 'sovvenzione' };
+  const raw = await queryPublicDataset(query);
+  const projected = projectChatEvidence(query, raw);
+  assert.equal(raw.unit, 'centesimi di euro');
+  // Euros still labelled as cents would be read a hundred times too small.
+  assert.equal(projected.unit, 'euro');
+  assert.equal(projected.rows[0].elementEuros, raw.rows[0].elementCents / 100);
+});
+
 test('a real SSN and COFOG comparison fits the evidence budget without removing accounting levels', async () => {
   const queries = [
     { dataset: 'openbdap_ssn_conto_economico', year: 2024, limit: 5 },

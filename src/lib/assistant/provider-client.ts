@@ -12,9 +12,12 @@ const ENDPOINTS = {
 
 export class AiProviderError extends Error {
   readonly code: "authentication" | "credits" | "rate_limit" | "model" | "provider" | "response";
-  constructor(code: AiProviderError["code"]) {
+  /** Pause the provider asked for with a rate limit. */
+  readonly retryAfterMs?: number;
+  constructor(code: AiProviderError["code"], retryAfterMs?: number) {
     super(code);
     this.code = code;
+    this.retryAfterMs = retryAfterMs;
     this.name = "AiProviderError";
   }
 }
@@ -31,6 +34,11 @@ export class AiTurnError extends Error {
 
 function record(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
+function retryAfter(response: Response): number | undefined {
+  const seconds = Number(response.headers.get("retry-after") ?? Number.NaN);
+  return response.status === 429 && Number.isFinite(seconds) && seconds >= 0 ? seconds * 1000 : undefined;
 }
 
 async function boundedJson(response: Response, signal: AbortSignal): Promise<unknown> {
@@ -145,7 +153,7 @@ export async function completeProviderText(
     // Provider error bodies can contain secrets or request content; never read or reflect them.
     throw new AiProviderError(response.status === 401 || response.status === 403 ? "authentication"
       : response.status === 402 ? "credits" : response.status === 429 ? "rate_limit"
-        : response.status === 400 || response.status === 404 ? "model" : "provider");
+        : response.status === 400 || response.status === 404 ? "model" : "provider", retryAfter(response));
   }
   if (!options.json && !options.toolSchema && options.onDelta) {
     try { return await readProviderStream(response, connection, options.signal, options.onDelta); }

@@ -131,6 +131,12 @@ try {
         has(main, `${it1(cell("exp-mio-eur", "FAM", "IT", 2024) / 1000)} miliardi`, "importo famiglie in euro errato");
 
         // Assegno unico: three years, 2024 labelled partial by its months per household.
+        const annual = "#assegno-unico figure:first-of-type details";
+        assert.equal(await page.$eval(annual, (el) => el.open), false);
+        await page.focus(`${annual} summary`);
+        await page.keyboard.press("Enter");
+        assert.equal(await page.$eval(annual, (el) => el.open), true);
+        assert.equal((await page.$$(`${annual} tbody tr`)).length, 3);
         const auu = await page.$eval("#assegno-unico", (el) => el.innerText);
         has(auu, "2024 (parziale)", "il 2024 parziale non è segnalato");
         has(auu, `${it1(auu2024.months / auu2024.households)} mensilità`, "mensilità medie 2024 errate");
@@ -167,9 +173,22 @@ try {
         has(natalita, "pubblicato, 2021", "anno dell'ultimo dato UE sulla fecondità errato");
         has(natalita, it2(cell("fertility", "IT", 2024)), "fecondità italiana 2024 errata");
 
-        // Charts: two small multiples with one point per year for Italy and EU.
+        // Charts: two small multiples with one point per year for Italy and EU. The 2015 Eurostat
+        // series break splits every EU line, while the continuous Italian line stays whole.
         assert.equal((await page.$$("#tempo svg")).length, 2, "attesi due grafici");
         assert.equal((await page.$$("#tempo svg circle")).length, 2 * 2 * 14, "punti dei grafici incompleti");
+        const solidPathCounts = await page.$$eval("#tempo svg", (svgs) =>
+          svgs.map((svg) => [...svg.querySelectorAll("path")].filter((path) => !(path.getAttribute("class") ?? "").includes("estimate")).length),
+        );
+        assert.deepEqual(solidPathCounts, [3, 3], "il break Eurostat 2015 non separa le serie UE");
+
+        // The data table carries the break flag on the affected EU cells, not only on the Italian year header.
+        const timeTable = (await page.$eval("#tempo details", (el) => el.textContent ?? "")).replace(/\s+/gu, "");
+        for (const [measure, label] of [["OLD_SRV", "vecchiaia UE"], ["FAM", "famiglie UE"]]) {
+          const flagged = `${it2(cell("exp-pc-gdp", measure, "EU27_2020", 2015))}b`;
+          assert.ok(timeTable.includes(flagged), `${label}: cella 2015 senza flag b (${flagged})`);
+        }
+        assert.ok(timeTable.includes("interruzionedellaseriestorica"), "la tabella non spiega il flag b Eurostat");
 
         // Every source link is official and https.
         const links = await page.$$eval("#fonti a:not([href^='/'])", (as) => as.map((a) => a.href));
@@ -209,6 +228,7 @@ try {
         // Every theme in the index exists and holds at least one entry; no card is listed twice.
         const anchors = await page.$$eval("nav[aria-label='Temi degli studi'] a", (as) => as.map((a) => a.getAttribute("href")));
         assert.ok(anchors.length >= 6, "indice dei temi incompleto");
+        assert.ok(anchors.includes("#fisco"), "manca il tema Fisco");
         for (const anchor of anchors) {
           assert.ok((await page.$$(`${anchor} article`)).length >= 1, `tema ${anchor} vuoto`);
         }
@@ -222,7 +242,7 @@ try {
         // Keyboard: the first theme chip is reachable and moves to its section.
         await page.focus("nav[aria-label='Temi degli studi'] a");
         await page.keyboard.press("Enter");
-        await page.waitForFunction(() => location.hash === "#fisco");
+        await page.waitForFunction((target) => location.hash === target, {}, anchors[0]);
       },
     });
   }

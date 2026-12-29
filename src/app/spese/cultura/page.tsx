@@ -1,153 +1,53 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { CofogDetailBreakdown } from "@/components/cofog-detail-breakdown";
-import { compactEuro, exactEuro, longDate, percent } from "@/lib/format";
-import { buildCulturePublicSpendingView, parseCultureYear } from "@/lib/culture-public-spending";
-import styles from "./cultura.module.css";
 
-export const metadata: Metadata = {
-  title: "Cultura e tempo libero: la spesa pubblica",
-  description: "Spesa pubblica italiana per cultura, attività ricreative e culto: Eurostat COFOG GF08 con sottofunzioni ufficiali, serie 2014-2024. Stanziamenti statali e sport in perimetri distinti.",
+import dossier from "@/components/dossier/dossier.module.css";
+import { importo } from "@/components/dossier/formato";
+import { Missione } from "@/components/funzione/bilancio";
+import { PaginaFunzione } from "@/components/funzione/pagina";
+import { leggiMissione } from "@/lib/funzione-spesa";
+import { publicPageMetadata } from "@/lib/page-metadata";
+
+// Static page: the data are read once, during the build. A visit reads nothing.
+export const dynamic = "force-static";
+
+export const metadata = publicPageMetadata({
+  path: "/spese/cultura",
+  title: "Quanto spende l'Italia per cultura, sport e tempo libero",
+  description: "Spesa pubblica per musei, spettacolo, sport, radio, tv e culto dal 2014 al 2024, confronto con i paesi europei e bilancio dello Stato fino al 2026.",
   alternates: { canonical: "/spese/cultura" },
+});
+
+const VOCI = {
+  GF0801: { nome: "Sport e tempo libero", spiega: "Impianti e attività sportive, parchi, spiagge, aree gioco." },
+  GF0802: { nome: "Cultura", spiega: "Musei, biblioteche, monumenti, teatri, cinema, concerti." },
+  GF0803: { nome: "Radio, tv ed editoria", spiega: "Servizi radiotelevisivi e pubblicazioni." },
+  GF0804: { nome: "Culto e associazioni", spiega: "Servizi religiosi, associazioni civiche, giovanili e sociali." },
+  GF0805: { nome: "Ricerca e sviluppo", spiega: "Ricerca applicata a cultura, sport e culto." },
+  GF0806: { nome: "Altre spese", spiega: "Amministrazione e attività che non rientrano nelle altre voci." },
 };
+const BENI = "Tutela e valorizzazione dei beni e attivita' culturali e paesaggistici";
+const SPORT = "Giovani e sport";
 
-export default async function CultureSpendingPage({ searchParams }: PageProps<"/spese/cultura">) {
-  const year = parseCultureYear((await searchParams).anno);
-  if (year === null) notFound();
-  const view = buildCulturePublicSpendingView(year);
-  const { selected, history, budget, metadata: sourceMetadata } = view;
-  const source = sourceMetadata.source;
-  const maxAmount = Math.max(...history.map((row) => row.amountCents));
-  const api = `/api/spese/cofog?paese=IT&anno=${year}&funzione=GF08`;
-
+export default function CulturaPage() {
+  const beni = leggiMissione(BENI);
   return (
-    <main className={`shell page ${styles.page}`}>
-      <header className="page-intro">
-        <p className={styles.note}>Italia · Eurostat · COFOG GF08</p>
-        <h1>Cultura e tempo libero</h1>
-        <p>Quanto spende la pubblica amministrazione per attività ricreative, cultura e culto.
-          Il totale comprende anche lo sport: non è la sola spesa del Ministero della Cultura.</p>
-      </header>
-
-      <form action="/spese/cultura" className={styles.filters} aria-label="Anno della spesa per cultura e tempo libero">
-        <label htmlFor="culture-year">Anno dei dati
-          <select id="culture-year" name="anno" defaultValue={year}>
-            {[...view.years].reverse().map((value) => <option key={value} value={value}>{value}</option>)}
-          </select>
-        </label>
-        <button type="submit" className="btn btn-primary">Mostra dati</button>
-      </form>
-
-      <section className={`panel ${styles.summary}`} aria-labelledby="culture-selected-title">
-        <h2 id="culture-selected-title" className="panel-title">Spesa pubblica GF08 · {year}</h2>
-        <p className={styles.total} data-testid="culture-total">{compactEuro(selected.amountCents / 100)}</p>
-        <p data-testid="culture-exact">{exactEuro(selected.amountCents / 100)} esatti, nella precisione pubblicata dalla fonte.</p>
-        <p><strong>{percent(selected.shareOfGdpHundredths / 100)} del PIL</strong>
-          {view.shareOfPublicSpendingPercent === null ? null : <> · {percent(view.shareOfPublicSpendingPercent)} della spesa pubblica totale dello stesso anno</>}.</p>
-        {selected.flag ? <p className={styles.note}>{view.flags[selected.flag]}</p> : null}
-        <p>Amministrazioni pubbliche (S13), competenza economica SEC 2010, prezzi correnti.
-          Non sono pagamenti di cassa né stanziamenti del bilancio dello Stato.</p>
-        <p className={styles.note}>Fonte: <a href={source.landingUrl}>Eurostat, {source.datasetCode}</a> · dati {year}
-          {" "}· controllati il {longDate(sourceMetadata.semantics.provenance.checkedAt)}.</p>
-      </section>
-
-      <CofogDetailBreakdown
-        parentCode="GF08"
-        year={year}
-        rows={view.detail}
-        flags={view.flags}
-        reconciliationNote={view.detailReconciliation.note}
-        testId="culture-detail"
-        headingId="culture-detail-title"
-        title={`Attività ricreative, cultura e culto · ${year}`}
-        intro="Eurostat pubblica sei sottofunzioni per l’Italia. Sport e spettacolo restano dentro le voci ufficiali GF0801-GF0806: non inventiamo una categoria «spettacolo» se la fonte non la separa."
-      />
-
-      <div className={styles.columns}>
-        <section className="panel" aria-labelledby="culture-history-title">
-          <h2 id="culture-history-title" className="panel-title">Come cambia nel tempo</h2>
-          <p>Stesso perimetro GF08, Italia. Le barre confrontano gli importi nominali; le differenze comprendono anche l&apos;effetto dei prezzi.</p>
-          <div className="table-scroll" role="region" aria-label="Serie storica della spesa GF08" tabIndex={0}>
-            <table className={`table ${styles.history}`} data-testid="culture-history">
-              <caption>Eurostat · {view.years[0]}-{view.years.at(-1)} · euro correnti</caption>
-              <thead><tr><th scope="col">Anno</th><th scope="col" className="num">Spesa</th><th scope="col" className="num">% PIL</th></tr></thead>
-              <tbody>{history.map((row) => (
-                <tr key={row.year} data-selected={row.year === year ? "true" : undefined}>
-                  <th scope="row">{row.year}
-                    {row.flag ? <small>{view.flags[row.flag]}</small> : null}
-                  </th>
-                  <td className="num">{exactEuro(row.amountCents / 100)}
-                    <span className={styles.bar} aria-hidden="true"><i style={{ width: `${maxAmount > 0 ? row.amountCents / maxAmount * 100 : 0}%` }} /></span>
-                  </td>
-                  <td className="num">{percent(row.shareOfGdpHundredths / 100)}</td>
-                </tr>
-              ))}</tbody>
-            </table>
-          </div>
-          <p className={styles.note}>Eventuali dati provvisori e interruzioni di serie sono indicati accanto all&apos;anno.
-            I valori a cavallo di un&apos;interruzione non sono confrontabili.</p>
-        </section>
-
-        <div className={styles.context}>
-          <section className="panel" aria-labelledby="culture-scope-title">
-            <h2 id="culture-scope-title" className="panel-title">Che cosa comprende</h2>
-            <p>GF08 è la divisione «Recreation, culture and religion»: attività ricreative, cultura e culto.
-              Il nome breve in homepage, «Cultura e tempo libero», indica questo intero perimetro.</p>
-            <p>Il dettaglio ufficiale distingue servizi ricreativi e sportivi, culturali, radiodiffusione ed editoria,
-              servizi religiosi e comunità, R&amp;S e residuo. Non ricaviamo beneficiari, pubblico o qualità culturale dagli importi.</p>
-            <p><Link className="link-arrow" href="/spese/sport">Approfondisci fondi per lo sport e grandi eventi</Link></p>
-            <p className={styles.note}>La pagina Sport raccoglie missioni, trasferimenti, rendiconti e affidamenti con perimetri propri.
-              Quegli importi non sono una scomposizione contabile di GF08 e non si aggiungono a questo totale.</p>
-          </section>
-
-          <section className="panel" aria-labelledby="culture-budget-title">
-            <h2 id="culture-budget-title" className="panel-title">Bilancio dello Stato · {year}</h2>
-            <p>Un&apos;altra misura: stanziamenti iniziali di competenza della Legge di Bilancio (CP A1),
-              missione <strong>{budget.missions[0]}</strong>.</p>
-            <p className={styles.budgetAmount} data-testid="culture-budget-selected">
-              {budget.selected === null ? "Non disponibile" : exactEuro(budget.selected.amountEur)}
-            </p>
-            {budget.selected === null ? <p className={styles.note}>La serie di questa missione copre {budget.years[0]}-{budget.years.at(-1)}:
-              il {year} non è disponibile e non viene sostituito con un altro anno.</p> : null}
-            <p>Questa missione non coincide con la divisione GF08: riguarda stanziamenti dello Stato,
-              non la spesa di tutte le amministrazioni pubbliche. Le due misure non si sommano.</p>
-            <p className={styles.note}>Fonte: <a href={budget.dataset.csvUrl}>MEF-RGS, OpenBDAP</a> · acquisita il {longDate(budget.observedAt)}.</p>
-            <details className={styles.budgetDetails}>
-              <summary>Stanziamenti della missione, tutti gli anni</summary>
-              <div className="table-scroll" role="region" aria-label="Stanziamenti statali della missione cultura" tabIndex={0}>
-                <table className="table" data-testid="culture-budget-history">
-                  <caption>Legge di Bilancio · stanziamenti CP A1 · euro</caption>
-                  <thead><tr><th scope="col">Anno</th><th scope="col" className="num">Stanziamento</th></tr></thead>
-                  <tbody>{budget.allocations.map((row) => <tr key={row.year}><th scope="row">{row.year}</th><td className="num">{exactEuro(row.amountEur)}</td></tr>)}</tbody>
-                </table>
-              </div>
-              <p><Link className="link-arrow" href="/spese/legge-di-bilancio">Esplora la Legge di Bilancio</Link></p>
-            </details>
-          </section>
+    <PaginaFunzione
+      codice="GF08"
+      titolo="Quanto spendiamo per cultura e tempo libero"
+      sommario="Musei, spettacolo, sport, radio, tv e culto: la spesa di tutte le amministrazioni pubbliche dal 2014 al 2024 e il confronto con gli altri paesi europei."
+      inBreve="cultura, sport e tempo libero"
+      voci={VOCI}
+      nota="Radio, tv ed editoria passa da 0,2 miliardi nel 2015 a 3,1 nel 2016. Per questo il confronto con gli anni precedenti richiede cautela."
+      altra={{ nome: `Beni culturali nel bilancio ${beni.anni.at(-1)}`, valore: importo(beni.valori.at(-1)!), nota: "stanziamento dello Stato" }}
+      bilancio={<>
+        <p>La legge di bilancio ha una missione per i beni culturali e una per i giovani e lo sport. Comuni e Regioni spendono in aggiunta, con i propri bilanci.</p>
+        <div className={dossier.due}>
+          <Missione missione={BENI} nome="Beni e attività culturali" />
+          <Missione missione={SPORT} nome="Giovani e sport" />
         </div>
-      </div>
-
-      <details className="data-details" data-testid="culture-sources">
-        <summary>Fonti, metodo e limiti</summary>
-        <section className={`panel ${styles.sources}`} aria-labelledby="culture-source-title">
-          <h2 id="culture-source-title" className="panel-title">Eurostat COFOG</h2>
-          <p>{sourceMetadata.semantics.soldi.nature}. Serie {sourceMetadata.semantics.periodo.referencePeriod},
-            fonte originaria in milioni di euro con un decimale, convertita in centesimi senza stime.</p>
-          <p>Pubblicazione: {longDate(sourceMetadata.semantics.provenance.publicationDate)}.
-            Acquisizione: {longDate(sourceMetadata.semantics.provenance.acquisitionDate)}.
-            Controllo: {longDate(sourceMetadata.semantics.provenance.checkedAt)}. Licenza {source.licenseId}.</p>
-          <p>La quota di spesa pubblica usa il totale S13 pubblicato per l&apos;Italia nello stesso anno:
-            {" "}{exactEuro(view.totalPublicSpendingCents / 100)}. Non usa gli stanziamenti dello Stato come denominatore.</p>
-          <ul>{view.caveats.map((note) => <li key={note}>{note}</li>)}</ul>
-          <p><a href={source.landingUrl}>Tabella ufficiale Eurostat</a> · <a href={api}>Dati della selezione in JSON</a></p>
-          <p className={styles.note}>SHA-256 dello snapshot: <code>{sourceMetadata.integrity.dataArtifact.sha256}</code>.</p>
-          <h3 className="panel-title">Stanziamenti italiani</h3>
-          <p>{budget.dataset.title}. Misura CP A1, somma delle amministrazioni e dei macroaggregati della sola missione selezionata.
-            Non è un rendiconto di pagamenti né il finanziamento complessivo dello spettacolo.
-            Licenza: <a href={budget.dataset.licenseUrl}>{budget.dataset.license}</a>.</p>
-        </section>
-      </details>
-    </main>
+        <p className={dossier.nota}>Miliardi di euro autorizzati a inizio anno. Ogni grafico ha la propria scala.</p>
+      </>}
+      metodo={<p>Fondi, contributi e grandi eventi sportivi sono nella pagina <Link href="/spese/sport" prefetch={false}>Sport</Link>. Quegli importi non si aggiungono a questi.</p>}
+    />
   );
 }

@@ -11,9 +11,12 @@ const read = (path) => fs.readFileSync(new URL(`../${path}`, import.meta.url), "
 const PAGES = {
   "src/app/mappe/mobilita/page.tsx": "mobilita",
   "src/app/mappe/ex-ilva/ex-ilva-immersive-shell.tsx": "ex-ilva",
+  "src/app/mappe/ritardi-treni/page.tsx": "ritardi-treni",
   "src/app/politici/page.tsx": "politica",
   "src/app/comuni/page.tsx": "comuni",
   "src/app/comuni/confronta/page.tsx": "comuni",
+  "src/app/comuni/mappa/page.tsx": "comuni",
+  "src/app/comuni/pagamenti/page.tsx": "comuni",
 };
 const MODULES = [
   "src/app/mappe/mobilita/mobilita.module.css",
@@ -47,6 +50,7 @@ test("the bar names each tool as the home page does and lists every full-screen 
     ["politica", "Mappa della politica"],
     ["comuni", "Mappa dei Comuni"],
     ["ex-ilva", "L'ex Ilva nel tempo"],
+    ["ritardi-treni", "Mappa dei ritardi"],
   ]);
   const home = read("src/app/page.tsx");
   assert.match(home, /IMMERSIVE_MAPS/, "the home map tiles read the same names");
@@ -107,6 +111,7 @@ test("on phones the bar names the map in one word and keeps the «Sito» label",
     "Politica",
     "Comuni",
     "Ex Ilva",
+    "Ritardi treni",
   ]);
   assert.match(read("src/components/immersive-bar.tsx"), /immersive-bar-title-short">\{current\.short\}/);
   const css = read("src/app/globals.css");

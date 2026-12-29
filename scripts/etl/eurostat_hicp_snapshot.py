@@ -29,7 +29,7 @@ CAVEATS = (
     "L'IPCA misura i prezzi dei consumi delle famiglie con metodologia armonizzata europea: non è spesa pubblica, non è un pagamento SIOPE e non è uno stanziamento di bilancio.",
     "Il tasso annuo confronta un mese con lo stesso mese dell'anno precedente; il tasso mensile confronta con il mese precedente. Un tasso non è il livello dell'indice.",
     "Le 13 divisioni ECOICOP v2 mostrano variazione annua e peso nel paniere. Non vengono sommate come 'contributi' italiani: Eurostat pubblica contributi ufficiali all'inflazione annua per l'area euro, non una decomposizione additiva equivalente per l'Italia in questo snapshot.",
-    "Il totale Italia è disponibile fino ad agosto 2026; al controllo del 10 settembre 2026 UE27 e divisioni italiane complete arrivavano a luglio 2026. Ogni blocco mantiene quindi il proprio periodo reale.",
+    "Totale Italia, confronto con UE27 e area euro e divisioni italiane arrivano tutti a novembre 2026 (controllo del 19 dicembre 2026). Ogni blocco dichiara comunque il proprio periodo.",
     "IPCA, NIC e FOI sono indici diversi per popolazione di riferimento e finalità. Questo snapshot non sostituisce le serie nazionali ISTAT.",
     "Differenze tra paesi o periodi non dimostrano da sole una causa politica o l'effetto di un singolo governo.",
 )

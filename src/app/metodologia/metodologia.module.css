@@ -1,17 +1,40 @@
 .rules {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  column-gap: var(--space-8);
+}
+
+.rules section {
+  display: flex;
   gap: var(--space-4);
-  align-items: stretch;
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--color-divider);
+}
+
+.rules svg {
+  flex: none;
+  padding: 10px;
+  border-radius: 50%;
+  background: var(--color-raised);
+  color: var(--color-text);
 }
 
 .rules h2 {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-1);
   font-size: var(--text-xl);
+  text-wrap: balance;
+  line-height: 1.25;
 }
 
-.rules p {
+.rules p, .caution p {
   margin: 0;
-  font-size: var(--text-sm);
-  color: var(--color-neutral-800);
+  line-height: 1.55;
+  font-size: var(--text-md);
+  color: var(--color-neutral-700);
 }
+
+.caution {
+  max-width: 78ch;
+  padding-bottom: var(--space-5);
+}
+.caution strong { color: var(--color-accent-700); }

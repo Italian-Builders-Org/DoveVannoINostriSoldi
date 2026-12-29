@@ -1900,7 +1900,7 @@ export function RomaLiveMap() {
           ) : null}
           <form
             role="search"
-            className={styles.searchBox}
+            className={`map-search ${styles.searchBox}`}
             onSubmit={(event) => {
               event.preventDefault();
               const first = directResults[0];

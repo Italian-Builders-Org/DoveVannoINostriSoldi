@@ -102,37 +102,19 @@ test("public legal pages expose only the authorized support mailbox", async () =
   assert.match(files[0], /Google Analytics 4/);
 });
 
-test("supporters page lists the current acknowledgements", async () => {
-  const [page, supporters, footer, site, globals] = await Promise.all([
-    readFile(new URL("../src/app/supporter/page.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../src/lib/supporters.ts", import.meta.url), "utf8"),
+test("footer keeps newsletter, disclaimer and social links without third-party widgets", async () => {
+  const [footer, globals] = await Promise.all([
     readFile(new URL("../src/components/site-footer.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../src/lib/site.ts", import.meta.url), "utf8"),
     readFile(new URL("../src/app/globals.css", import.meta.url), "utf8"),
   ]);
-  // Plain substring checks on page source (not URL matching).
-  for (const host of ["regolo.ai", "mantoventure.com", "italianbuilders.co"]) assert.ok(supporters.includes(host), host);
-  assert.match(supporters, /modello GLM/);
-  assert.match(supporters, /INDIVIDUAL_SUPPORTERS/);
-  assert.match(page, /SITE_SUPPORTERS/);
-  assert.match(page, /INDIVIDUAL_SUPPORTERS/);
-  assert.match(page, /unità compute acquistate, non importi/);
-  assert.match(page, /non è[\s\S]*una verifica dell&apos;identità reale/);
-  assert.match(page, /Mostriamo solo[\s\S]*nomi e messaggi pubblici/);
-  assert.match(page, /BUY_ME_A_COFFEE_URL/);
-  assert.match(page, /supporter\.href \?/);
-  assert.match(footer, /href="\/supporter"/);
   assert.doesNotMatch(footer, /BUY_ME_A_COFFEE_URL|buymeacoffee\.com/);
   assert.match(footer, /La newsletter di DVNS/);
-  assert.doesNotMatch(footer, /SITE_SUPPORTERS/);
   assert.doesNotMatch(footer, /Con il supporto di/);
   assert.doesNotMatch(footer, /MANTO_VENTURE\.href/);
   assert.match(footer, /footer-disclaimer/);
   assert.match(footer, /Usiamo anche l’AI/);
   assert.match(footer, /possibili errori/);
   assert.match(globals, /\.footer-disclaimer \{/);
-  assert.match(supporters, /href: "https:\/\/mantoventure\.com"/);
-  assert.match(site, /BUY_ME_A_COFFEE_URL = /);
   assert.match(footer, /SOCIAL_LINKS/);
   assert.match(footer, /footer-social/);
   assert.match(footer, /canali social/i);
@@ -140,15 +122,12 @@ test("supporters page lists the current acknowledgements", async () => {
   assert.match(globals, /\.footer-support-action \{/);
   assert.match(globals, /\.footer-social ul \{/);
   assert.match(globals, /\.footer-social \.footer-link \{[\s\S]*?min-height:\s*44px/);
-  assert.match(globals, /\.footer-backer \{/);
   // No third-party widget script in the footer (the Buy Me a Coffee host is already excluded above).
   assert.doesNotMatch(footer, /<script\b|next\/script/, "no widget script in the footer");
-  assert.match(navigationSource, /href: "\/supporter", label: "Chi ci sostiene"/);
 });
 
-test("site.ts exports only the Instagram and X pages, plus the coffee URL", async () => {
-  const { BUY_ME_A_COFFEE_URL, SOCIAL_LINKS } = await import("../src/lib/site.ts");
-  assert.equal(BUY_ME_A_COFFEE_URL, "https://www.buymeacoffee.com/dovevannoinostrisoldi");
+test("site.ts exports only the Instagram and X pages", async () => {
+  const { SOCIAL_LINKS } = await import("../src/lib/site.ts");
   assert.deepEqual(
     SOCIAL_LINKS.map((link) => [link.id, link.href]),
     [
@@ -193,11 +172,12 @@ test("Google Analytics loads only on the public site hostname", async () => {
 test("primary nav disclosure ids key off section href, not shared icons", async () => {
   const hrefs = PRIMARY_NAV.map((item) => item.href);
   assert.equal(new Set(hrefs).size, hrefs.length);
-  const poverta = PRIMARY_NAV.find((item) => item.href === "/poverta");
+  const economia = PRIMARY_NAV.find((item) => item.href === "/economia");
   const territori = PRIMARY_NAV.find((item) => item.href === "/territori");
-  assert.equal(poverta?.icon, "society");
+  assert.equal(economia?.icon, "economy");
   assert.equal(territori?.icon, "map");
-  assert.notEqual(poverta?.icon, territori?.icon);
+  // DVNS Index shares the map icon with Territori: the disclosure id must still differ.
+  assert.equal(PRIMARY_NAV.find((item) => item.href === "/dvns-index")?.icon, territori?.icon);
   const navigationComponent = await readFile(
     new URL("../src/components/navigation.tsx", import.meta.url),
     "utf8",
@@ -213,15 +193,20 @@ test("activeNavSection resolves nested routes to the parent menu", () => {
     flattenNavLinks(coesione?.children ?? []).some((child) => child.href === "/coesione/asili"),
   );
 
-  const enti = activeNavSection("/enti/c_a783");
-  assert.equal(enti?.href, "/enti");
+  // Enti e società now sits in Istituzioni; Imprese, Istruzione and Povertà in Economia e società.
+  assert.equal(activeNavSection("/enti/c_a783")?.href, "/istituzioni");
+  assert.equal(activeNavSection("/partecipazioni")?.href, "/istituzioni");
+  for (const path of ["/imprese", "/istruzione/universita-ricerca", "/poverta"]) {
+    assert.equal(activeNavSection(path)?.href, "/economia", path);
+  }
+  assert.equal(activeNavSection("/comuni/dissesto")?.href, "/territori");
 
   const appalti = activeNavSection("/appalti");
   assert.equal(appalti?.href, "/controlli");
   assert.equal(isNavChildActive("/appalti", "/appalti", appalti.children), true);
   assert.deepEqual(
     appalti?.children?.map((child) => child.label),
-    ["Appalti", "Incarichi", "Catalogo dati", "Segnali", "Trasparenza e verifiche", "Sintesi", "Esplora relazioni", "Confronta serie ufficiali"],
+    ["Panoramica", "Radar anomalie", "Sintesi", "Segnalazioni da spiegare", "Casi da verificare", "Delibere Corte dei conti", "Atti con importi citati", "Studio sui bilanci locali", "Appalti", "Incarichi", "Trasparenza e verifiche", "Catalogo dati", "Esplora relazioni", "Confronta serie ufficiali"],
   );
   assert.ok(
     appalti?.children
@@ -280,6 +265,7 @@ test("studies and their alias select a single dedicated primary section", () => 
 test("mappa della politica nav keeps same-origin /politici; homepage stays on the current preview", async () => {
   const { PUBLIC_POLITICI_URL } = await import("../src/lib/site.ts");
   const home = await readFile(new URL("../src/components/home-pathways.tsx", import.meta.url), "utf8");
+  const maps = await readFile(new URL("../src/lib/immersive-maps.ts", import.meta.url), "utf8");
   const institutions = PRIMARY_NAV.find((item) => item.href === "/istituzioni");
   const mapLinks = flattenNavLinks(institutions?.children ?? []).filter((link) =>
     link.label === "Mappa della politica",
@@ -287,22 +273,27 @@ test("mappa della politica nav keeps same-origin /politici; homepage stays on th
   assert.equal(mapLinks.length, 1);
   assert.equal(mapLinks[0]?.href, "/politici");
   assert.match(navigationSource, /href: "\/politici", label: "Mappa della politica"/);
-  assert.ok(home.includes('href="/politici"'));
+  // The search of a single Comune keeps its own place in the menu.
+  assert.match(navigationSource, /href: "\/comuni", label: "Cerca il tuo Comune"/);
+  // The home reaches the map through its "Le mappe" mosaic, fed by the maps registry.
+  assert.ok(maps.includes('href: "/politici"'));
   assert.ok(!home.includes("PUBLIC_POLITICI_URL"));
   assert.equal(PUBLIC_POLITICI_URL, "https://politici.dovevannoinostrisoldi.com");
 });
 
-test("mappa dei comuni nav keeps same-origin /comuni; homepage stays on the current preview", async () => {
+test("mappa dei comuni nav keeps same-origin /comuni/mappa; homepage stays on the current preview", async () => {
   const { PUBLIC_COMUNI_URL } = await import("../src/lib/site.ts");
   const home = await readFile(new URL("../src/components/home-pathways.tsx", import.meta.url), "utf8");
-  const entities = PRIMARY_NAV.find((item) => item.href === "/enti");
-  const mapLinks = flattenNavLinks(entities?.children ?? []).filter((link) =>
+  const maps = await readFile(new URL("../src/lib/immersive-maps.ts", import.meta.url), "utf8");
+  const territories = PRIMARY_NAV.find((item) => item.href === "/territori");
+  const mapLinks = flattenNavLinks(territories?.children ?? []).filter((link) =>
     link.label === "Mappa dei Comuni",
   );
   assert.equal(mapLinks.length, 1);
-  assert.equal(mapLinks[0]?.href, "/comuni");
-  assert.match(navigationSource, /href: "\/comuni", label: "Mappa dei Comuni"/);
-  assert.ok(home.includes('href="/comuni"'));
+  assert.equal(mapLinks[0]?.href, "/comuni/mappa");
+  assert.match(navigationSource, /href: "\/comuni\/mappa", label: "Mappa dei Comuni"/);
+  // The home reaches the map through its "Le mappe" mosaic, fed by the maps registry.
+  assert.ok(maps.includes('href: "/comuni/mappa"'));
   assert.ok(!home.includes("PUBLIC_COMUNI_URL"));
   assert.equal(PUBLIC_COMUNI_URL, "https://comuni.dovevannoinostrisoldi.com");
 });
@@ -352,7 +343,7 @@ test("the header shows the DVNS acronym next to a smaller mark at every width", 
   const navigation = await readFile(new URL("../src/components/navigation.tsx", import.meta.url), "utf8");
   // One wordmark: the acronym, while the link keeps the full name for screen readers.
   assert.match(navigation, /<span className="brand-text"><strong>DVNS<\/strong><\/span>/);
-  assert.match(navigation, /aria-label="Dove vanno i nostri soldi, home"/);
+  assert.match(navigation, /aria-label="DVNS, Dove vanno i nostri soldi, home"/);
   assert.doesNotMatch(navigation, /brand-short|<strong>Dove vanno i nostri soldi\?<\/strong>/);
   assert.doesNotMatch(globalsCss, /\.brand-short/);
   assert.match(navigation, /<BrandMark className="brand-mark" size=\{38\} \/>/);
@@ -362,7 +353,8 @@ test("the header shows the DVNS acronym next to a smaller mark at every width", 
 
 test("the footer lists GitHub once, as a plain service link", async () => {
   const footer = await readFile(new URL("../src/components/site-footer.tsx", import.meta.url), "utf8");
-  assert.equal(footer.match(/REPO_URL\}/g)?.length, 1);
+  // Full and compact variants each expose one plain GitHub text link; only one variant renders per page.
+  assert.equal(footer.match(/href=\{REPO_URL\}/g)?.length, 2);
   assert.doesNotMatch(footer, /BrandIcon name="github"/);
 });
 
@@ -398,8 +390,7 @@ test("phones reach GitHub from the menu instead of a header slot", async () => {
   const navigation = await readFile(new URL("../src/components/navigation.tsx", import.meta.url), "utf8");
   const tools = navigation.slice(navigation.indexOf('className="navigation-tools"'));
   assert.match(tools, /href=\{REPO_URL\}[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
-  assert.match(navigation, /className="header-action header-action-icon header-action-repo"/);
-  assert.match(globalsCss, /@media \(max-width: 620px\) \{[\s\S]*?\.header-action-repo \{ display: none; \}/);
+  assert.doesNotMatch(navigation, /header-action-repo/);
 });
 
 test("phone breadcrumbs never leave a dangling separator at the end of a line", async () => {
@@ -420,7 +411,7 @@ test("phone breadcrumbs never leave a dangling separator at the end of a line", 
 
 test("every indexable public page is in the menu, or in the site map when it is a service page", async () => {
   const { PUBLIC_INDEXABLE_PATHS } = await import("../src/lib/public-discovery.ts");
-  const { NAV_SERVICE_PATHS } = await import("../src/lib/site-navigation.ts");
+  const { NAV_INNER_PAGES, NAV_SERVICE_PATHS } = await import("../src/lib/site-navigation.ts");
   const paths = (links) => flattenNavLinks(links).map((link) => link.href.split("?")[0]);
   const inMenu = new Set(paths(PRIMARY_NAV));
   // A menu entry without a section (DVNS Index) reaches its sub-pages from its own page and trail.
@@ -428,10 +419,17 @@ test("every indexable public page is in the menu, or in the site map when it is 
   const reachable = (path) => inMenu.has(path) || standalone.some((root) => path.startsWith(`${root}/`));
   const inSiteMap = new Set(SITE_MAP_GROUPS.flatMap((group) => paths(group.links)));
   const service = new Set(NAV_SERVICE_PATHS);
+  // An inner page is allowed only while the page it belongs to is in the menu and links to it.
+  for (const { path, from, linkedIn } of NAV_INNER_PAGES) {
+    assert.ok(inMenu.has(from), `${from}: la pagina da cui si apre ${path} non è nel menu`);
+    assert.ok(fs.readFileSync(new URL(`../${linkedIn}`, import.meta.url), "utf8").includes(path), `${linkedIn}: manca il collegamento a ${path}`);
+    assert.ok(!inSiteMap.has(path), `${path}: si apre solo da ${from}`);
+  }
+  const pages = PUBLIC_INDEXABLE_PATHS.filter((path) => !NAV_INNER_PAGES.some((page) => page.path === path));
   // A new page that is only in the sitemap is unreachable for a person browsing the site.
-  const orphans = PUBLIC_INDEXABLE_PATHS.filter((path) => !reachable(path) && !service.has(path));
+  const orphans = pages.filter((path) => !reachable(path) && !service.has(path));
   assert.deepEqual(orphans, [], "aggiungi la pagina alla sua sezione in PRIMARY_NAV (src/lib/site-navigation.ts)");
-  assert.deepEqual(PUBLIC_INDEXABLE_PATHS.filter((path) => !inSiteMap.has(path)), [], "pagine assenti dalla mappa del sito");
+  assert.deepEqual(pages.filter((path) => !inSiteMap.has(path)), [], "pagine assenti dalla mappa del sito");
   for (const path of service) assert.ok(PUBLIC_INDEXABLE_PATHS.includes(path), `${path}: pagina di servizio non pubblica`);
   assert.ok(inMenu.has("/pnrr/studentati"));
 });
@@ -475,7 +473,21 @@ test("studies menu follows the archive groups, monthly reports last", async () =
   assert.equal(footer.section.href, "/studi");
   assert.equal(footer.links.find((link) => link.href === "/studi/patrimoniale").group, "Fisco e tasse");
   assert.equal(footer.links.at(-1).group, "Il mese dei soldi pubblici");
-  assert.equal(activeNavSection("/studi/dvns-law").href, "/studi");
+  assert.equal(activeNavSection("/dvns-law").href, "/studi");
+  assert.equal(activeNavSection("/dvns-law/normativa").href, "/studi");
   const footerGroups = footer.links.map((link) => link.group ?? "");
   assert.deepEqual(footerGroups.filter((group, index) => group !== footerGroups[index - 1]), ["", ...groups]);
+});
+
+test("the home quick bar lists only sections that exist in the menu", async () => {
+  const { PRIMARY_NAV } = await import("../src/lib/site-navigation.ts");
+  const source = await readFile(new URL("../src/components/navigation.tsx", import.meta.url), "utf8");
+  const quick = JSON.parse(source.match(/const QUICK_SECTIONS = PRIMARY_NAV\.filter\(\(\{ href \}\) =>\s*(\[[^\]]+\])/)[1]);
+  const top = new Set(PRIMARY_NAV.map((item) => item.href));
+  // A href that is no longer a top-level section would silently drop out of the bar.
+  for (const href of quick) assert.ok(top.has(href), `sezione rapida fuori dal menu: ${href}`);
+  assert.equal(quick.length, 9);
+  // "Tutte" opens the full menu: a second, shorter list of sections would contradict its name.
+  assert.match(source, /aria-controls="mobile-navigation"[^>]*\n?[^>]*onClick=\{onOpenAll\}/);
+  assert.doesNotMatch(source, /quick-sections/);
 });

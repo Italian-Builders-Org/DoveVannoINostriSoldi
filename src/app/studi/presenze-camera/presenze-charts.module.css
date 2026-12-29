@@ -139,9 +139,9 @@
   min-height: 44px;
   padding: .5rem 1rem;
   font: inherit;
-  border: 1px solid var(--color-neutral-400);
-  border-radius: 0;
-  background: transparent;
+  border: 0;
+  border-radius: var(--radius-action);
+  background: var(--action-subtle);
   color: inherit;
   cursor: pointer;
 }

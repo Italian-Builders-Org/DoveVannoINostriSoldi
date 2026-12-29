@@ -10,6 +10,7 @@ import {
   medicalDeviceRegionLabel,
 } from "@/lib/medical-device-spending";
 import { integer } from "@/lib/format";
+import { mergePublicPageMetadata } from "@/lib/page-metadata";
 import styles from "../../dispositivi.module.css";
 
 type RouteParams = { tipo: string; numero: string };
@@ -39,11 +40,10 @@ export async function generateMetadata({ params }: { params: Promise<RouteParams
   const { tipo, numero } = await params;
   try {
     const profile = await getCachedDeviceProfile(tipo, numero);
-    return {
+    return mergePublicPageMetadata(`/spese/sanita/dispositivi/${tipo}/${numero}`, {
       title: profile.device.name ?? `Dispositivo ${numero}`,
       description: `Scheda e spesa rilevata del dispositivo di tipo ${tipo}, repertorio ${numero}.`,
-      alternates: { canonical: `/spese/sanita/dispositivi/${tipo}/${numero}` },
-    };
+    });
   } catch (error) {
     if (error instanceof MedicalDeviceQueryError) return { title: "Dispositivo non trovato" };
     throw error;
@@ -84,7 +84,6 @@ export default async function MedicalDevicePage({ params, searchParams }: {
   return (
     <main className="shell page">
       <header className="page-intro">
-        <p className="eyebrow">Dispositivi medici · tipo {device.type}</p>
         <h1>{device.name ?? `Dispositivo ${device.number}`}</h1>
         <p>Numero di repertorio {device.number}. La scheda collega l’anagrafica corrente alle righe di spesa pubblicate dal 2018 al 2021.</p>
         <p className={styles.links}><Link href="/spese/sanita/dispositivi">← Torna alla ricerca</Link><a href={`/api/spese/sanita/dispositivi?vista=dispositivo&tipo=${device.type}&numero=${device.number}`}>Scheda in JSON</a></p>

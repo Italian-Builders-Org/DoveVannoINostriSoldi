@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -37,11 +37,12 @@ import {
 } from "./manovra-charts";
 import styles from "./manovra.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/manovra",
   title: "Manovra: confronto tra edizioni",
   description:
     "Quanto spende e incassa lo Stato, dove vanno i soldi e come cambia la manovra. Dati ufficiali RGS, in mld €.",
-};
+});
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -125,7 +126,6 @@ function cleanDetailLabel(label: string): string {
   return label.replace(/\d+$/u, "").trim();
 }
 
-
 export default async function ManovraPage({
   searchParams,
 }: {
@@ -140,7 +140,6 @@ export default async function ManovraPage({
       return (
         <main className={`shell page ${styles.page}`}>
           <header className={styles.hero}>
-            <span className={styles.kicker}>Bilancio in Breve · RGS</span>
             <h1>Manovra a confronto</h1>
             <p className={styles.lede}>
               Dati temporaneamente non disponibili. In produzione leggiamo lo
@@ -326,16 +325,10 @@ export default async function ManovraPage({
       }))
     : [];
 
-  const firstYear = editions[0]?.firstYear ?? 2023;
-  const latestYear = editions[editions.length - 1]?.firstYear ?? 2026;
-
   return (
     <main className={`shell page ${styles.page}`}>
 
       <header className={styles.hero}>
-        <span className={styles.kicker}>
-          Bilancio in Breve · RGS · {firstYear}→{latestYear}
-        </span>
         <h1>Manovra a confronto</h1>
         <p className={styles.answer}>
           Nel {focusYear} lo Stato prevede di spendere{" "}

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { ImmersiveBar } from "@/components/immersive-bar";
+import { Icon } from "@/components/icons";
 import { ExIlvaMapSourcesBody } from "@/lib/ex-ilva-map-sources";
 import { PLANT_EVENTS } from "@/lib/ex-ilva-events";
 import {
@@ -78,6 +79,7 @@ export function ExIlvaImmersiveShell({ byYear, observedYear }: { byYear: YearRow
 
   return (
     <main className={`${mobilitaStyles.immersivePage} ${immersiveStyles.page}`} data-immersive-page="ex-ilva">
+      <h1 className="sr-only">L&apos;ex Ilva nel tempo</h1>
       <ImmersiveBar
         map="ex-ilva"
         sourcesTitle="Legenda, impianti e limiti del modello"
@@ -123,12 +125,13 @@ export function ExIlvaImmersiveShell({ byYear, observedYear }: { byYear: YearRow
             </div>
             <button
               type="button"
-              className={immersiveStyles.toggle}
+              className={`map-action ${immersiveStyles.toggle}`}
               aria-expanded={open}
               aria-controls="ex-ilva-timeline-body"
               onClick={() => setOpen((value) => !value)}
             >
               Linea del tempo
+              <Icon name="chevron-down" size={16} />
             </button>
           </div>
           <div className={immersiveStyles.dockBody} id="ex-ilva-timeline-body">

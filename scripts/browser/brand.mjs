@@ -1,5 +1,5 @@
-// Brand mark in the running site: header (desktop 1280, mobile 390), the
-// assistant reply avatar (24 px) and the icon routes, in light and dark.
+// Brand mark in the running site: header (desktop 1280, mobile 390),
+// assistant during a conversation and icon routes, in light and dark.
 // Fails on a missing or invisible mark, horizontal overflow, console errors,
 // or an icon route that does not serve the expected type.
 // Usage: DVNS_BASE_URL=http://127.0.0.1:3000 node scripts/browser/brand.mjs
@@ -60,7 +60,7 @@ try {
       assert.equal(header.theme, theme);
       assert.ok(header.box && header.box.height >= 30, `header mark rendered (${width} ${theme})`);
       assert.ok(header.box.left >= 0);
-      assert.equal(header.paths.length, 4, "text optic: stem + 3 wedges");
+      assert.equal(header.paths.length, 5, "stem + 4 wedges at every optical size");
       const [stem, accent] = [header.paths[0], header.paths[1]];
       assert.notEqual(stem, accent, "first wedge carries the accent");
       // Non-text contrast (WCAG 1.4.11): the mark is a graphic, 3:1 on the header ground.
@@ -78,7 +78,7 @@ try {
       await page.close();
     }
 
-    // Assistant reply avatar (24 px, micro optic) with a stubbed free answer.
+    // The assistant keeps the mark in the header after a free answer.
     const page = await createPage(browser, { width: 1280 });
     await page.evaluateOnNewDocument((value) => localStorage.setItem("theme", value), theme);
     await page.setRequestInterception(true);
@@ -86,7 +86,7 @@ try {
       const pathname = new URL(request.url()).pathname;
       if (pathname === "/api/assistant/quota") return void request.respond({ status: 200, contentType: "application/json", body: JSON.stringify({ available: true, remaining: 10, resetAt: new Date(Date.now() + 3600000).toISOString() }) });
       if (pathname !== "/api/assistant/chat") return void request.continue();
-      const answer = { ok: true, kind: "ai_answer", provider: "regolo", model: "glm5.2", text: "La spesa per protezione sociale è il 42,2% del totale (COFOG 2024).", evidence: [] };
+      const answer = { ok: true, kind: "ai_answer", provider: "regolo", model: "deepseek-v4.1-flash", text: "La spesa per protezione sociale è il 42,2% del totale (COFOG 2024).", evidence: [] };
       void request.respond({ status: 200, contentType: "text/event-stream", body: [{ type: "delta", text: answer.text }, { type: "done", response: answer }].map((event) => `data: ${JSON.stringify(event)}\n\n`).join("") });
     });
     await page.goto(new URL("/assistente", base).href, { waitUntil: "domcontentloaded" });
@@ -95,13 +95,15 @@ try {
     await page.keyboard.press("Enter");
     await page.waitForSelector("#assistant-free-title");
     await page.click("button::-p-text(Accetta e invia)");
-    await page.waitForSelector("[data-assistant-reply] svg");
-    const avatar = await page.$eval("[data-assistant-reply] svg", (svg) => ({ height: svg.getBoundingClientRect().height, paths: [...svg.querySelectorAll("path")].map((p) => getComputedStyle(p).fill) }));
-    assert.equal(Math.round(avatar.height), 24);
-    assert.equal(avatar.paths.length, 3, "micro optic: stem + 2 wedges");
-    const box = await page.$eval("[data-assistant-reply]", (node) => { const r = node.getBoundingClientRect(); return { x: r.x - 16, y: r.y - 12, width: Math.min(r.width + 32, 760), height: r.height + 24 }; });
-    await page.screenshot({ path: `${out}/brand-assistant-avatar-${theme}.png`, clip: box });
-    results.push({ page: "/assistente", theme, avatar });
+    await page.waitForFunction(() => document.querySelector("[data-assistant-reply]")?.textContent.includes("42,2%"));
+    const mark = await page.$eval(".site-header .brand-mark", (svg) => {
+      const { top, bottom, height } = svg.getBoundingClientRect();
+      return { top, bottom, height, paths: svg.querySelectorAll("path").length };
+    });
+    assert.ok(mark.top >= 0 && mark.bottom <= page.viewport().height && mark.height >= 30, "mark visible during chat");
+    assert.equal(mark.paths, 5, "stem + 4 wedges");
+    await page.screenshot({ path: `${out}/brand-assistant-${theme}.png` });
+    results.push({ page: "/assistente", theme, mark });
     await page.close();
   }
   console.log(JSON.stringify(results, null, 1));

@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "superbonus",
+  "version": "2026.3",
+  "observedAt": "2026-12-18",
+  "page": "https://www.efficienzaenergetica.enea.it/detrazioni-fiscali/superbonus.html",
+  "owner": "ENEA, Portale SuperEcobonus",
+  "artefacts": {
+    "2025-01-31": {
+      "path": ".cache/superbonus/Report_31_01_2025.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_31_01_2025.pdf",
+      "bytes": 714023,
+      "sha256": "af0274566ea058b4d968195b03f902ce2456d5f38b117c733f248e71fcf9c249",
+      "label": "31 gennaio 2025"
+    },
+    "2025-02-28": {
+      "path": ".cache/superbonus/Report_28_02_2025.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_28_02_2025.pdf",
+      "bytes": 714016,
+      "sha256": "91dc4f8a68bc5f4604295532879e3cb446d7b48257a6b4fb466eaa820d27c282",
+      "label": "28 febbraio 2025"
+    },
+    "2025-03-31": {
+      "path": ".cache/superbonus/Report_31_03_2025.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_31_03_2025.pdf",
+      "bytes": 713971,
+      "sha256": "d384438164554bec22113df62693b8af3de950cf3973a8dd141341aea883ffa0",
+      "label": "31 marzo 2025"
+    },
+    "2025-04-30": {
+      "path": ".cache/superbonus/Report_30_04_2025.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_30_04_2025.pdf",
+      "bytes": 714101,
+      "sha256": "13377d88147beb6d105d5380ae424eea66a19452dcf086d2006a0d32b9377b82",
+      "label": "30 aprile 2025"
+    },
+    "2025-05-31": {
+      "path": ".cache/superbonus/Report_31_05_2025.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_31_05_2025.pdf",
+      "bytes": 713866,
+      "sha256": "037932686d71afa98d732f6ee7be1fc3975fac5cecde9365f5e205be351a9f82",
+      "label": "31 maggio 2025"
+    },
+    "2025-06-30": {
+      "path": ".cache/superbonus/Report_30_06_2025.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_30_06_2025.pdf",
+      "bytes": 715988,
+      "sha256": "b65e67e2d36f930b96713caddbc78bb8562a5c68ad0860d1c6330da07c91567c",
+      "label": "30 giugno 2025"
+    },
+    "2025-07-31": {
+      "path": ".cache/superbonus/Report_31_07_2025.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_31_07_2025.pdf",
+      "bytes": 716148,
+      "sha256": "722b3d526f338b753251fe38dc132e63346d8ae222314090baacf3f5dd3fad69",
+      "label": "31 luglio 2025"
+    },
+    "2025-08-31": {
+      "path": ".cache/superbonus/Report_31_08_2025.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_31_08_2025.pdf",
+      "bytes": 724210,
+      "sha256": "487ac37e0da0aa803ce7206a51b76d08a926e8686759e1bbf3ab36c0864c1443",
+      "label": "31 agosto 2025"
+    },
+    "2025-09-30": {
+      "path": ".cache/superbonus/Report_30_09_2025.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_30_09_2025.pdf",
+      "bytes": 724803,
+      "sha256": "d1cceda2c479d258575fb13eb34f72ae47200d14c7cab7f96592e1265dc7f4c9",
+      "label": "30 settembre 2025"
+    },
+    "2025-10-31": {
+      "path": ".cache/superbonus/Report_31_10_2025.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_31_10_2025.pdf",
+      "bytes": 716757,
+      "sha256": "fb1cf50c6d7eaf5bbd7bd97d13803cc2d4ccff5e6d8f119dbffccc2a63065743",
+      "label": "31 ottobre 2025"
+    },
+    "2025-11-30": {
+      "path": ".cache/superbonus/Report_30_11_2025.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_30_11_2025.pdf",
+      "bytes": 724336,
+      "sha256": "11425cdeb7b5b21c923d1ed65c64768608ab886724b0c397d5517812da39c88c",
+      "label": "30 novembre 2025"
+    },
+    "2025-12-31": {
+      "path": ".cache/superbonus/Report_31_12_2025.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_31_12_2025.pdf",
+      "bytes": 724360,
+      "sha256": "739c0709bbda8bc4bdc1c27a9abc7116511982938cce42ca01971a9510aab7fc",
+      "label": "31 dicembre 2025"
+    },
+    "2026-01-31": {
+      "path": ".cache/superbonus/Report_31_01_2026.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_31_01_2026.pdf",
+      "bytes": 738207,
+      "sha256": "6bce360bc5f283b4c7fc355620f001f72d80d11b4590cfdbea59cfbce2cce858",
+      "label": "31 gennaio 2026"
+    },
+    "2026-02-28": {
+      "path": ".cache/superbonus/Report_28_02_2026.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_28_02_2026.pdf",
+      "bytes": 746501,
+      "sha256": "fe04834f4b6f68faad9aa9635b8c8ad7493d2b707f191e9e828845088e808739",
+      "label": "28 febbraio 2026"
+    },
+    "2026-03-31": {
+      "path": ".cache/superbonus/Report_31_03_2026.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_31_03_2026.pdf",
+      "bytes": 738013,
+      "sha256": "52f2ab68d67b4660343ea955828bb0a7c68e8a1365f8ee65568186e501e634ce",
+      "label": "31 marzo 2026"
+    },
+    "2026-04-30": {
+      "path": ".cache/superbonus/Report_30_04_2026.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_30_04_2026.pdf",
+      "bytes": 746241,
+      "sha256": "98889891cc1c8f50403335ae9e86931c716ea1df79145fa08a25b581c5552dea",
+      "label": "30 aprile 2026"
+    },
+    "2026-05-31": {
+      "path": ".cache/superbonus/Report_31_05_2026.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_31_05_2026.pdf",
+      "bytes": 685389,
+      "sha256": "059ceaa8e612568c01c95c030a1443f2afaf50129ffadccddd59f16d4f99cfa4",
+      "label": "31 maggio 2026"
+    },
+    "2026-07-31": {
+      "path": ".cache/superbonus/Report_31_07_2026.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_31_07_2026.pdf",
+      "bytes": 685541,
+      "sha256": "d9f6a2af6143f3f483147c98bf7f190fc5f4ddf6646289e21c717244523e7fe7",
+      "label": "31 luglio 2026"
+    },
+    "2026-08-31": {
+      "path": ".cache/superbonus/Report_31_08_2026.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_31_08_2026.pdf",
+      "bytes": 685443,
+      "sha256": "bfc70eeae89a91f73fabbe572c797122aec73bd4102e94756665859d9a0929c5",
+      "label": "31 agosto 2026"
+    },
+    "2026-09-30": {
+      "path": ".cache/superbonus/Report_30_09_2026.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_30_09_2026.pdf",
+      "bytes": 694099,
+      "sha256": "e51a11dfd2568a1d36e26277f3b1cfffe80cab86ef293ced0d54ad1adbd8d7f7",
+      "label": "30 settembre 2026"
+    },
+    "2026-10-31": {
+      "path": ".cache/superbonus/Report_31_10_2026.pdf",
+      "url": "https://www.efficienzaenergetica.enea.it/images/Report_31_10_2026.pdf",
+      "bytes": 694194,
+      "sha256": "bf1ff7adbcdbf1bf6112f522bd09e681cfb33784ee470665c89e3eeb474ea4f0",
+      "label": "31 ottobre 2026"
+    }
+  },
+  "regions": [
+    "Abruzzo",
+    "Basilicata",
+    "Calabria",
+    "Campania",
+    "Emilia-Romagna",
+    "Friuli-Venezia Giulia",
+    "Lazio",
+    "Liguria",
+    "Lombardia",
+    "Marche",
+    "Molise",
+    "Piemonte",
+    "Puglia",
+    "Sardegna",
+    "Sicilia",
+    "Toscana",
+    "Trentino-Alto Adige",
+    "Umbria",
+    "Valle d'Aosta",
+    "Veneto"
+  ],
+  "population": {
+    "path": "src/data/generated/cpt-regional-fiscal.json",
+    "year": 2023,
+    "referenceDate": "2023-12-31",
+    "inputSha256": "c0aec6bec63a449dc9bca454f8e0af5a63c4dbe10ef24155d42eb8fbbdfd919f",
+    "label": "ISTAT, popolazione residente al 31 dicembre 2023",
+    "url": "https://www.istat.it/wp-content/uploads/2024/12/CENSIMENTO-E-DINAMICA-DELLA-POPOLAZIONE-2023.pdf",
+    "total": 58971230,
+    "aliases": {
+      "Trentino-Alto Adige": [
+        "Provincia autonoma di Trento",
+        "Provincia autonoma di Bolzano/Bozen"
+      ],
+      "Valle d'Aosta": [
+        "Valle d'Aosta/Vallée d'Aoste"
+      ]
+    }
+  },
+  "frauds": {
+    "irregular": {
+      "path": ".cache/superbonus/frodi/ade_camera_dl11_2023.pdf",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/232968/Audizione+Commissione+finanze+DL+n.+11_2023.pdf/191b9ce8-3083-1fb4-55e9-4f2c4190c046",
+      "bytes": 225342,
+      "sha256": "793abea9d6eb49bd87af542e5b5d4369c99f0474b7d0b39084158ee9fb8cfb0c",
+      "date": "2023-03-02",
+      "label": "Agenzia delle Entrate, audizione alla Camera, 2 marzo 2023"
+    },
+    "blocked": {
+      "path": ".cache/superbonus/frodi/ade_vigilanza_2025.pdf",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/232968/Audizione+Direttore+Ade_COM.+VIGILANZA+AT.pdf/0ea458f5-2337-d679-f330-4458df551938",
+      "bytes": 378118,
+      "sha256": "9f0f3da4ec5edccba3a484b25702e0c9a8f9f80413627bccdf7a09e5b3cebf4b",
+      "date": "2025-10-29",
+      "label": "Agenzia delle Entrate, audizione alla Commissione di vigilanza sull'Anagrafe tributaria, 29 ottobre 2025"
+    }
+  }
+}

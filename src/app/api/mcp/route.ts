@@ -45,7 +45,7 @@ const mcpConcurrency = new ConcurrencyLimiter(8);
 
 const handler = createMcpHandler(createDvnsMcpServer, {
   legacy: "stateless",
-  responseMode: "json",
+  // Default auto: niente avviso a ogni cold start e upgrade SSE solo quando serve.
   onerror: reportMcpHandlerError,
 });
 

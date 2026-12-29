@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { compactEuro, longDate } from "@/lib/format";
 import { getTedOpenNoticeByNumber, TED_OPEN_FORM_LABELS } from "@/lib/ted-open-notices";
+import { mergePublicPageMetadata } from "@/lib/page-metadata";
 import styles from "../bandi-aperti.module.css";
 
 type Params = { numero: string };
@@ -11,10 +12,11 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { numero } = await params;
   const notice = await getTedOpenNoticeByNumber(decodeURIComponent(numero));
   if (!notice) return { title: "Avviso non trovato" };
-  return {
+  const numeroDecoded = decodeURIComponent(numero);
+  return mergePublicPageMetadata(`/appalti/bandi-aperti/${encodeURIComponent(numeroDecoded)}`, {
     title: `${notice.number} · bando TED`,
     description: notice.title,
-  };
+  });
 }
 
 export default async function BandiApertiDettaglioPage({ params }: { params: Promise<Params> }) {

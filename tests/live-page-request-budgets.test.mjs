@@ -36,6 +36,7 @@ test("state SSR pages stay within function limits without deindexing public deta
   const overview = read("src/app/stato/page.tsx");
   assert.match(overview, /export const maxDuration = 15/);
   assert.match(overview, /const PAGE_DATA_BUDGET_MS = 8_000/);
+  assert.match(overview, /budgetMs: PAGE_DATA_BUDGET_MS/);
   const history = read("src/components/state-spending-history-section.tsx");
   assert.match(history, /const PAGE_HISTORY_BUDGET_MS = 5_000/);
   assert.match(history, /deadlineMs: PAGE_HISTORY_BUDGET_MS/);
@@ -44,7 +45,7 @@ test("state SSR pages stay within function limits without deindexing public deta
   const administration = read("src/app/stato/amministrazioni/[codice]/page.tsx");
   assert.match(administration, /export const maxDuration = 15/);
   assert.doesNotMatch(administration, /robots:\s*\{\s*index: false,\s*follow: false/);
-  assert.match(administration, /AbortSignal\.timeout\(10_000\)/);
+  assert.match(administration, /budgetMs: 10_000/);
 
   const discovery = read("src/lib/public-discovery.ts");
   assert.doesNotMatch(discovery, /disallow:\s*\[[^\]]*"\/stato\/amministrazioni\/"/s);

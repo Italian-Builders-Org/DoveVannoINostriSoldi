@@ -986,7 +986,10 @@ export function selectBudgetLawMission(
   mission: string,
 ): BudgetLawMissionSeries {
   if (!series.missions.includes(mission)) {
-    throw new Error("Missione non disponibile: usa un nome esatto fra le missioni del dataset.");
+    // A partial name is refused, not guessed; naming the matches lets the caller ask again.
+    const wanted = mission.trim().toLocaleLowerCase("it-IT");
+    const similar = wanted.length >= 4 ? series.missions.filter((name) => name.toLocaleLowerCase("it-IT").includes(wanted)).slice(0, 2) : [];
+    throw new Error(`Missione non disponibile: usa un nome esatto fra le missioni del dataset.${similar.length ? ` Nomi simili: ${similar.map((name) => `«${name}»`).join(", ")}.` : ""}`);
   }
   return {
     ...series,

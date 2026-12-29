@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { integer } from "@/lib/format";
 import { FuelCostEstimator } from "./fuel-cost-estimator";
 import styles from "./mobilita.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/mobilita",
   title: "Mobilità, auto e costi",
   description:
     "Auto registrate, offerta di trasporto pubblico e costo del carburante: fonti, periodi e limiti a confronto.",
-};
+});
 
 const EUROSTAT_CARS_URL =
   "https://ec.europa.eu/eurostat/statistics-explained/SEPDF/cache/25886.pdf?v=9212007050038232";
@@ -42,7 +43,6 @@ export default function MobilitaPage() {
     <main className={`shell ${styles.page}`}>
       <header className={styles.hero}>
         <div className={styles.heroCopy}>
-          <span className={styles.kicker}>Mobilità · Italia</span>
           <h1>Quante auto ci sono. Quanto costa muoversi.</h1>
           <p>
             Mettiamo in relazione auto registrate, alternative disponibili e spesa quotidiana.
@@ -150,7 +150,6 @@ export default function MobilitaPage() {
       <section className={`panel ${styles.calculatorPanel}`} id="calcolo" aria-labelledby="calculator-title">
         <div className={styles.calculatorIntro}>
           <div>
-            <span className={styles.kicker}>Una stima modificabile</span>
             <h2 id="calculator-title">Quanto ti costa il carburante in un anno?</h2>
             <p>
               La spesa dipende da prezzo, chilometri e consumi. Inserisci i tuoi valori per vedere

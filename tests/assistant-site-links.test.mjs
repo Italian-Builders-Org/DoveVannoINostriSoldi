@@ -145,11 +145,7 @@ test('parameterized dataset links forward only verified page parameters and stay
     },
     {
       query: { dataset: 'istat_epea', year: 2022, sector: 'S13_15' },
-      expectedFirstHref: '/spese/ambiente?anno=2022&settore=S13_15',
-    },
-    {
-      query: { dataset: 'istat_epea', year: 1999, sector: 'INVALID' },
-      expectedFirstHref: '/spese/ambiente',
+      expectedFirstHref: '/spese/ambiente#chi',
     },
     {
       query: { dataset: 'spesa_pa_dettaglio', code: 'consulenze-legali', query: 'Roma' },
@@ -651,7 +647,7 @@ test('chat route uses a consistent Regolo message for free JSON network failures
   }));
   assert.equal(freeRes.status, 502);
   const freeBody = await freeRes.json();
-  assert.match(freeBody.message, /Regolo non ha completato/);
+  assert.match(freeBody.message, /servizio gratuito non ha completato/);
   // A free question without a complete answer is refunded, never consumed.
   assert.equal(freeBody.quotaRefunded, true);
   assert.equal(freeRes.headers.get('x-assistant-remaining'), '10');

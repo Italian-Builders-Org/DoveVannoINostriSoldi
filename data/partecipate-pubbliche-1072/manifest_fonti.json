@@ -1,0 +1,1208 @@
+{
+  "progetto": "DoveVannoINostriSoldi — Issue #1072 (Società partecipate pubbliche: note integrative e flussi nascosti nei bilanci)",
+  "data_compilazione": "2026-12-22",
+  "fonti_macro": [
+    {
+      "pilastro": 1,
+      "titolare": "Ministero dell'Economia e delle Finanze - Dipartimento dell'Economia",
+      "titolo": "Open Data Partecipazioni delle Pubbliche Amministrazioni - Dati al 31/12/2023 (CSV)",
+      "url": "https://www.de.mef.gov.it/modules/documenti_it/attivo_patrimonio/partecipazioni_2023/dati_partecipazioni_anno_2023.csv",
+      "url_pagina": "https://www.de.mef.gov.it/it/attivita_istituzionali/partecipazioni_pubbliche/open_data_partecipazioni/dati_partecipazioni_2023.html",
+      "licenza": "CC BY 4.0 IT",
+      "periodo_riferimento": "2023-12-31 (con serie storica risultati 2019-2023)",
+      "data_accesso": "2026-12-22",
+      "sha256": "c3c29c9d982879248e5f8dfa49b5cf6b63f6703e8839245ed017afe2dd278d2b",
+      "caveat": "Include sia società locali sia grandi partecipazioni statali/quotate; alcune righe di enti soci riportano 0 sui campi di bilancio CO.E.P. quando non compilati dal singolo socio (gestito in aggregazione per CF unico)."
+    },
+    {
+      "pilastro": 1,
+      "titolare": "Ministero dell'Economia e delle Finanze - Dipartimento dell'Economia",
+      "titolo": "Open Data Partecipazioni delle Pubbliche Amministrazioni - Dati al 31/12/2019 (CSV)",
+      "url": "https://www.de.mef.gov.it/modules/documenti_it/attivo_patrimonio/partecipazioni_2019/dati_partecipazioni_anno_2019.zip",
+      "licenza": "CC BY 4.0 IT",
+      "periodo_riferimento": "2019-12-31",
+      "data_accesso": "2026-12-22",
+      "sha256": "8ee68b9581a34eebc66e4221a5ef69e931614faeb409288cf60638387ac89e92",
+      "caveat": "Usato per i pagamenti degli enti in mef_perdite_ricorrenti_2019_2023.json. SHA256 riferito al CSV estratto dallo ZIP."
+    },
+    {
+      "pilastro": 1,
+      "titolare": "Ministero dell'Economia e delle Finanze - Dipartimento dell'Economia",
+      "titolo": "Open Data Partecipazioni delle Pubbliche Amministrazioni - Dati al 31/12/2020 (CSV)",
+      "url": "https://www.de.mef.gov.it/modules/documenti_it/attivo_patrimonio/partecipazioni_2020/dati_partecipazioni_anno_2020.csv",
+      "licenza": "CC BY 4.0 IT",
+      "periodo_riferimento": "2020-12-31",
+      "data_accesso": "2026-12-22",
+      "sha256": "239206fab432692c703097d40533aaa4a9dd508a45c1592b5d33239cf022ef24",
+      "caveat": "Usato per i pagamenti degli enti in mef_perdite_ricorrenti_2019_2023.json."
+    },
+    {
+      "pilastro": 1,
+      "titolare": "Ministero dell'Economia e delle Finanze - Dipartimento dell'Economia",
+      "titolo": "Open Data Partecipazioni delle Pubbliche Amministrazioni - Dati al 31/12/2021 (CSV)",
+      "url": "https://www.de.mef.gov.it/modules/documenti_it/attivo_patrimonio/partecipazioni_2021/dati_partecipazioni_anno_2021.csv",
+      "licenza": "CC BY 4.0 IT",
+      "periodo_riferimento": "2021-12-31",
+      "data_accesso": "2026-12-22",
+      "sha256": "aa8ce1a06b9d6f8c359ba12a9621f4b2862814ad73b7f39150b63148250ed06c",
+      "caveat": "Usato per i pagamenti degli enti in mef_perdite_ricorrenti_2019_2023.json."
+    },
+    {
+      "pilastro": 1,
+      "titolare": "Ministero dell'Economia e delle Finanze - Dipartimento dell'Economia",
+      "titolo": "Open Data Partecipazioni delle Pubbliche Amministrazioni - Dati al 31/12/2022 (CSV)",
+      "url": "https://www.de.mef.gov.it/modules/documenti_it/attivo_patrimonio/2022/dati_partecipazioni_anno_2022.CSV",
+      "licenza": "CC BY 4.0 IT",
+      "periodo_riferimento": "2022-12-31",
+      "data_accesso": "2026-12-22",
+      "sha256": "3b4feeb1dae1ba846d222780d6ecff0036a820fbf9c2ff04c29cc50a7e31bbeb",
+      "caveat": "Usato per i pagamenti degli enti in mef_perdite_ricorrenti_2019_2023.json."
+    },
+    {
+      "pilastro": 1,
+      "titolare": "Ministero dell'Economia e delle Finanze - Dipartimento dell'Economia",
+      "titolo": "Dizionario dati Open Data Partecipazioni al 31/12/2023 (PDF)",
+      "url": "https://www.de.mef.gov.it/export/sites/sitode/modules/documenti_it/attivo_patrimonio/partecipazioni_2023/Dizionario_Partecipazioni-dati-2023.pdf",
+      "licenza": "CC BY 4.0 IT",
+      "periodo_riferimento": "2023-12-31",
+      "data_accesso": "2026-12-22",
+      "sha256": "b96c506918f133cb7fdabf5bcf82dc23206074c07003c5c4fabfd21f25b05f2b",
+      "caveat": "Documentazione ufficiale dei campi del CSV MEF."
+    },
+    {
+      "pilastro": 1,
+      "titolare": "Ministero dell'Economia e delle Finanze - Dipartimento dell'Economia",
+      "titolo": "Rapporto annuale sulle partecipazioni delle Amministrazioni pubbliche - Dati 2023 (PDF)",
+      "url": "https://www.de.mef.gov.it/export/sites/sitode/modules/documenti_it/programmi_cartolarizzazione/patrimonio_pa/Rapporto_Partecipazioni_Dati_2023.pdf",
+      "licenza": "Pubblicazione istituzionale MEF",
+      "periodo_riferimento": "2023-12-31 (pubblicato 2026)",
+      "data_accesso": "2026-12-22",
+      "sha256": "821bbd2e006911f0d79298ea08e0e3178829ca0a10796dbd50e2cd4c76dd55f4",
+      "caveat": "Rapporto analitico ufficiale di accompagnamento agli open data 2023."
+    },
+    {
+      "pilastro": 2,
+      "titolare": "Corte dei conti - Sezione delle autonomie",
+      "titolo": "Gli organismi partecipati dagli enti territoriali e sanitari - Relazione 2024 (Deliberazione n. 10/SEZAUT/2024/FRG)",
+      "url": "https://www.corteconti.it/Download?id=39550156-603b-4395-ab78-3f9f35ecc831",
+      "url_pagina": "https://www.corteconti.it/Home/Organizzazione/UfficiCentraliRegionali/UffSezAutonomie/SezAutReferti",
+      "licenza": "Atto pubblico istituzionale (Corte dei conti)",
+      "periodo_riferimento": "Triennio 2019-2021 (delibera 30 maggio 2024)",
+      "data_accesso": "2026-12-22",
+      "sha256": "55a21c850994d273a2787e3eaccd54322876deaa20dd3f3d3b651b6f9a8d740a",
+      "caveat": "Ultimo referto organico della Sezione delle Autonomie sugli organismi partecipati disponibile al 22 dicembre 2026; i dati coprono fino al 2021."
+    }
+  ],
+  "fonti_bilanci_societa": [
+    {
+      "pilastro": 3,
+      "id_societa": "atac_roma_2024",
+      "titolare": "ATAC S.p.A. - Azienda per la Mobilità di Roma Capitale",
+      "titolo": "Bilancio 2024 con Nota Integrativa / Note esplicative (Bilancio di esercizio (OIC))",
+      "url": "https://www.atac.roma.it/docs/default-source/media-kit-document/bilancio-atac-al-31-12-2024.pdf",
+      "licenza": "Documento pubblico depositato / Amministrazione Trasparente (D.Lgs. 33/2013)",
+      "periodo_riferimento": "2024",
+      "data_accesso": "2026-12-22",
+      "sha256": "a7a9c07388be8efb92cdc52195ed1147faea6bc858d45186ca017f40913c2ea1",
+      "caveat": "Bilancio di esercizio"
+    },
+    {
+      "pilastro": 3,
+      "id_societa": "atm_milano_2025",
+      "titolare": "Azienda Trasporti Milanesi S.p.A. (Gruppo ATM - Consolidato)",
+      "titolo": "Bilancio 2025 con Nota Integrativa / Note esplicative (Bilancio consolidato Gruppo ATM (IFRS))",
+      "url": "https://www.atm.it/it/IlGruppo/Financial_information/Documents/Relazione%20Annuale%20Integrata%20Gruppo%20ATM%2012_2025.pdf",
+      "licenza": "Documento pubblico depositato / Amministrazione Trasparente (D.Lgs. 33/2013)",
+      "periodo_riferimento": "2025",
+      "data_accesso": "2026-12-22",
+      "sha256": "627572ede1ce64cdc3d7208bb5caf1505ea1e4d4304d50b26978d290d324ead5",
+      "caveat": "Bilancio consolidato IFRS"
+    },
+    {
+      "pilastro": 3,
+      "id_societa": "gtt_torino_2025",
+      "titolare": "Gruppo Torinese Trasporti S.p.A. (GTT S.p.A.)",
+      "titolo": "Bilancio 2025 con Nota Integrativa / Note esplicative (Bilancio di esercizio (OIC))",
+      "url": "https://www.gtt.to.it/cms/risorse/gtt_bilancio_2025.pdf",
+      "licenza": "Documento pubblico depositato / Amministrazione Trasparente (D.Lgs. 33/2013)",
+      "periodo_riferimento": "2025",
+      "data_accesso": "2026-12-22",
+      "sha256": "c613db011bc73f4f65d57cc5f0e8a1b6f0aa7f34a5ac36774671e801903dbc8a",
+      "caveat": "Bilancio di esercizio"
+    },
+    {
+      "pilastro": 3,
+      "id_societa": "tper_bologna_2025",
+      "titolare": "TPER S.p.A. - Trasporto Passeggeri Emilia-Romagna (Consolidato)",
+      "titolo": "Bilancio 2025 con Nota Integrativa / Note esplicative (Bilancio consolidato (IFRS; utile d'esercizio capogruppo 12.198.729 €))",
+      "url": "https://www.tper.it/sites/default/files/Tper2025.pdf",
+      "licenza": "Documento pubblico depositato / Amministrazione Trasparente (D.Lgs. 33/2013)",
+      "periodo_riferimento": "2025",
+      "data_accesso": "2026-12-22",
+      "sha256": "0a182f97a779aaab9feb518da928b7885c2b3faf77450c1f1cd846be6a601efb",
+      "caveat": "Bilancio consolidato IFRS"
+    },
+    {
+      "pilastro": 3,
+      "id_societa": "amiu_genova_2024",
+      "titolare": "A.M.I.U. Genova S.p.A. - Azienda Multiservizi e d'Igiene Urbana Genova",
+      "titolo": "Bilancio 2024 con Nota Integrativa / Note esplicative (Bilancio di esercizio (OIC))",
+      "url": "https://dati.cittametropolitana.genova.it/sites/default/files/bilancio/Bilancio%20AMIU%202024.pdf",
+      "licenza": "Documento pubblico depositato / Amministrazione Trasparente (D.Lgs. 33/2013)",
+      "periodo_riferimento": "2024",
+      "data_accesso": "2026-12-22",
+      "sha256": "ef32f84747e9de8eb88c8803a98031838a8be832b4f6babdd8e5508ff958b4e8",
+      "caveat": "Bilancio di esercizio"
+    },
+    {
+      "pilastro": 3,
+      "id_societa": "amt_genova_2023",
+      "titolare": "A.M.T. S.p.A. - Azienda Mobilità e Trasporti Genova",
+      "titolo": "Bilancio 2023 con Nota Integrativa / Note esplicative (Bilancio di esercizio civilistico (OIC))",
+      "url": "https://www.amt.genova.it/amt/wp-content/uploads/2024/10/BILANCIO-DI-ESERCIZIO-CIVILISTICO-2023.pdf",
+      "licenza": "Documento pubblico depositato / Amministrazione Trasparente (D.Lgs. 33/2013)",
+      "periodo_riferimento": "2023",
+      "data_accesso": "2026-12-22",
+      "sha256": "54d017930992821e5c637c4b4e0808db3fa46dde3ee306bf87eaa99bb23f8f69",
+      "caveat": "Bilancio di esercizio"
+    },
+    {
+      "pilastro": 3,
+      "id_societa": "avm_venezia_2024",
+      "titolare": "A.V.M. S.p.A. - Azienda Veneziana della Mobilità",
+      "titolo": "Bilancio 2024 con Nota Integrativa / Note esplicative (Bilancio di esercizio (OIC))",
+      "url": "https://www.comune.venezia.it/sites/comune.venezia.it/files/immagini/Partecipate/AVM%20BILANCIO%202024.pdf",
+      "licenza": "Documento pubblico depositato / Amministrazione Trasparente (D.Lgs. 33/2013)",
+      "periodo_riferimento": "2024",
+      "data_accesso": "2026-12-22",
+      "sha256": "65bf4c0907b004955e49f53a34c181f47541f3b45452f45c66ff900c878708e9",
+      "caveat": "Bilancio di esercizio"
+    },
+    {
+      "pilastro": 3,
+      "id_societa": "alia_toscana_2024",
+      "titolare": "Alia Servizi Ambientali S.p.A.",
+      "titolo": "Bilancio 2024 con Nota Integrativa / Note esplicative (Bilancio di esercizio (IFRS))",
+      "url": "https://edge.sitecorecloud.io/aliaservizi0f22-alia0d9f-stage04b2-b8d2/media/files/chi-siamo/investor-relations/2024/alia_bilancio-di-esercizio_311224_con-opinion.pdf",
+      "licenza": "Documento pubblico depositato / Amministrazione Trasparente (D.Lgs. 33/2013)",
+      "periodo_riferimento": "2024",
+      "data_accesso": "2026-12-22",
+      "sha256": "c34d20ec8248f0b1563a8c7d76a94008fe0127ecc657d3d5807cdeead393472b",
+      "caveat": "Bilancio di esercizio"
+    },
+    {
+      "pilastro": 3,
+      "id_societa": "abbanoa_sardegna_2024",
+      "titolare": "Abbanoa S.p.A.",
+      "titolo": "Bilancio 2024 con Nota Integrativa / Note esplicative (Bilancio di esercizio (OIC))",
+      "url": "https://www.abbanoa.it/ocmultibinary/download/4814/109667/1/d2b1bc34b198a561a041991ccecbbcdf.pdf/file/Bilancio%2BAbbanoa%2Bal%2B31-12-2024.pdf",
+      "licenza": "Documento pubblico depositato / Amministrazione Trasparente (D.Lgs. 33/2013)",
+      "periodo_riferimento": "2024",
+      "data_accesso": "2026-12-22",
+      "sha256": "c36d5c078cd41675e2945adf847a274a3c3fac3dc2aaf56663dcf6bdae5a3c04",
+      "caveat": "Bilancio di esercizio"
+    },
+    {
+      "pilastro": 3,
+      "id_societa": "amtab_bari_2023",
+      "titolare": "A.M.T.A.B. S.p.A. - Azienda Mobilità e Trasporti Bari",
+      "titolo": "Bilancio 2023 con Nota Integrativa / Note esplicative (Bilancio di esercizio (OIC))",
+      "url": "https://www.amtabservizio.it/trasparenza/bilancio_2023.pdf",
+      "licenza": "Documento pubblico depositato / Amministrazione Trasparente (D.Lgs. 33/2013)",
+      "periodo_riferimento": "2023",
+      "data_accesso": "2026-12-22",
+      "sha256": "c1b91f5164d0b65b8765cf5484f3b6b4a58fc7c97095d219f9f6c66ca7e8ddc9",
+      "caveat": "Bilancio di esercizio"
+    },
+    {
+      "pilastro": 3,
+      "id_societa": "smat_torino_2025",
+      "titolare": "Società Metropolitana Acque Torino S.p.A. (Gruppo SMAT - Consolidato)",
+      "titolo": "Bilancio 2025 con Nota Integrativa / Note esplicative (Bilancio consolidato (IFRS))",
+      "url": "https://www.smatorino.it/wp-content/uploads/2026/07/BILANCIO-SMAT-31-12-2025.pdf",
+      "licenza": "Documento pubblico depositato / Amministrazione Trasparente (D.Lgs. 33/2013)",
+      "periodo_riferimento": "2025",
+      "data_accesso": "2026-12-22",
+      "sha256": "d83adbe08b910ac6ae6ccbb49fb30e6d71533b7ca03261a2e35c47df9e2d4c8d",
+      "caveat": "Bilancio consolidato IFRS"
+    },
+    {
+      "pilastro": 3,
+      "id_societa": "atam_reggio_calabria_2024",
+      "titolare": "ATAM S.p.A. - Azienda Trasporti per l'Area Metropolitana",
+      "titolo": "Bilancio 2024 con Nota Integrativa / Note esplicative (Bilancio di esercizio (OIC))",
+      "url": "http://www.atam.rc.it/html/trasparenza/pdf/BILANCIO-2024.pdf",
+      "licenza": "Documento pubblico depositato / Amministrazione Trasparente (D.Lgs. 33/2013)",
+      "periodo_riferimento": "2024",
+      "data_accesso": "2026-12-22",
+      "sha256": "2cdd6770b49a50857870624a6619d2dd382f0e82a10e52ab876af12e806efc0f",
+      "caveat": "Bilancio di esercizio"
+    },
+    {
+      "pilastro": 3,
+      "id_societa": "abc_napoli_2023",
+      "titolare": "ABC - Acqua Bene Comune Napoli (Azienda Speciale)",
+      "titolo": "Bilancio 2023 con Nota Integrativa / Note esplicative (Bilancio di esercizio (OIC; Nota Integrativa redatta in migliaia di euro))",
+      "url": "https://www.abc.napoli.it/allegato/AT/documenti/dc4bc-bilancio-2023.pdf",
+      "licenza": "Documento pubblico depositato / Amministrazione Trasparente (D.Lgs. 33/2013)",
+      "periodo_riferimento": "2023",
+      "data_accesso": "2026-12-22",
+      "sha256": "6208643876325e0bd30ea330858a22903f165461ec22e24d25abfc63f60abd10",
+      "caveat": "Bilancio di esercizio"
+    },
+    {
+      "pilastro": 3,
+      "id_societa": "start_romagna_2025",
+      "titolare": "Start Romagna S.p.A.",
+      "titolo": "Bilancio 2025 con Nota Integrativa / Note esplicative (Bilancio di esercizio (OIC))",
+      "url": "https://www.startromagna.it/wp-content/uploads/2026/08/Start-Romagna-Bilancio-2025-mod.pdf",
+      "licenza": "Documento pubblico depositato / Amministrazione Trasparente (D.Lgs. 33/2013)",
+      "periodo_riferimento": "2025",
+      "data_accesso": "2026-12-22",
+      "sha256": "46e6254080a59d94ecf76755ebe841c80000eb8de221e09ab6eba5cab54904b6",
+      "caveat": "Bilancio di esercizio"
+    },
+    {
+      "pilastro": 3,
+      "id_societa": "trentino_trasporti_2025",
+      "titolare": "Trentino Trasporti S.p.A.",
+      "titolo": "Bilancio 2025 con Nota Integrativa / Note esplicative (Bilancio di esercizio (OIC))",
+      "url": "https://www.trentinotrasporti.it/images/allegati/Trasparenza/finanza/Bilanci/FASCICOLO_BILANCIO_2025.pdf",
+      "licenza": "Documento pubblico depositato / Amministrazione Trasparente (D.Lgs. 33/2013)",
+      "periodo_riferimento": "2025",
+      "data_accesso": "2026-12-22",
+      "sha256": "9cd0d77550aeb4079cb0474acd54b25404c1094fc0a1e9121d540aaeb2c9a4d0",
+      "caveat": "Bilancio di esercizio"
+    }
+  ],
+  "fonti_anac": [
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2019-01 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_01.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2019",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2019-01",
+      "data_accesso": "2026-12-22",
+      "sha256": "72de9d61b527107bf1f4117d8456bb0fb6aefa5064ae41772aa7922b982c0bec"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2019-02 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_02.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2019",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2019-02",
+      "data_accesso": "2026-12-22",
+      "sha256": "1f2f140f81fc9e0a14639167b760304df97d5a4e2432546910620e8fe3343a6e"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2019-03 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_03.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2019",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2019-03",
+      "data_accesso": "2026-12-22",
+      "sha256": "9bfffe1294227b5510dbd316a2465c1926579cb378fec34e0467e8efca3e946a"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2019-04 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_04.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2019",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2019-04",
+      "data_accesso": "2026-12-22",
+      "sha256": "2eef941be35808d7397d20498db6e7f64a2a176937484abf380c9731b9b81589"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2019-05 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_05.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2019",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2019-05",
+      "data_accesso": "2026-12-22",
+      "sha256": "0309075b1aa788042e63cdb422cf7942b04affa58e7735a2239e4a3edfb30da0"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2019-06 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_06.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2019",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2019-06",
+      "data_accesso": "2026-12-22",
+      "sha256": "b122e82bded1a1e65b38a0e3cc3e07267079b3320c0959f30bb6e02b1b4fceb2"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2019-07 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_07.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2019",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2019-07",
+      "data_accesso": "2026-12-22",
+      "sha256": "c5c9429ba19603265dea673eaf14d957069f144f81cbccb6a56ff6ef82653d88"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2019-08 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_08.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2019",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2019-08",
+      "data_accesso": "2026-12-22",
+      "sha256": "8b033bb7a48b0e8d5fe3af53a230796d8b5efd1ec114a5327edda05cbb4839e1"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2019-09 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_09.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2019",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2019-09",
+      "data_accesso": "2026-12-22",
+      "sha256": "6c205ea4ab3226bd91db1754ea34462975c9ab4b7841d7594640bf42f9c3c08d"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2019-10 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_10.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2019",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2019-10",
+      "data_accesso": "2026-12-22",
+      "sha256": "3f78c9f8099c6ae7480bb2b88d3744de8a0842901851d48d29256410daadcb5e"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2019-11 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_11.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2019",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2019-11",
+      "data_accesso": "2026-12-22",
+      "sha256": "205951757a036b5db81ea7cac928b7191857ad09223e0cc1b35d130b3ad78e2f"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2019-12 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2019/filesystem/cig_csv_2019_12.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2019",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2019-12",
+      "data_accesso": "2026-12-22",
+      "sha256": "8033720640cb8510a93e8be1723f0cd56b1f8828c6077b433ef8aaa6ec5dea9f"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2020-01 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_01.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2020",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2020-01",
+      "data_accesso": "2026-12-22",
+      "sha256": "33f59347d4d63123a7198bec48d30596a71f81c030f4ca3327df32764c4761a7"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2020-02 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_02.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2020",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2020-02",
+      "data_accesso": "2026-12-22",
+      "sha256": "c35ff0e49e9eb09cfbf315d6e1f692373108b763da247a7a20990950d1eacf15"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2020-03 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_03.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2020",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2020-03",
+      "data_accesso": "2026-12-22",
+      "sha256": "3ea3cd19b0021e65d0b00299ccca58d7abcd9e22f3c8dd2acf7de77f6792299b"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2020-04 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_04.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2020",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2020-04",
+      "data_accesso": "2026-12-22",
+      "sha256": "7d09ab9a2ab55944cc593cc0c35c4903dc6c7e1afcc43ad30b4c6bae9050fbaa"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2020-05 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_05.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2020",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2020-05",
+      "data_accesso": "2026-12-22",
+      "sha256": "a7184c5458bbf68fde5552904b6b50d8d4018ff3d246f2d48140fa0f0bad33ce"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2020-06 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_06.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2020",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2020-06",
+      "data_accesso": "2026-12-22",
+      "sha256": "0f0714a37b7342d20c0441676fb12a4fcb13133b8121a8782ed876b052e45b8f"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2020-07 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_07.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2020",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2020-07",
+      "data_accesso": "2026-12-22",
+      "sha256": "64990ee7d3eec38578397ed5bcfa3080178349e1451ea1b994c15b3efd5811ac"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2020-08 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_08.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2020",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2020-08",
+      "data_accesso": "2026-12-22",
+      "sha256": "0392362ab28c72a5ebc70f59b6f72f21d8e3d9b62ab459615986801fe005321f"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2020-09 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_09.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2020",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2020-09",
+      "data_accesso": "2026-12-22",
+      "sha256": "330de36675e791f47436ec5bae90cd93d75ac8c15aac7df599da6ab65d56a5c4"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2020-10 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_10.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2020",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2020-10",
+      "data_accesso": "2026-12-22",
+      "sha256": "aa7b58fc58a452343a39cd587d518cb9556fb94409cd749212142b97bf70bea4"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2020-11 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_11.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2020",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2020-11",
+      "data_accesso": "2026-12-22",
+      "sha256": "b41072a7ff1dbdd79d965a1d300fcae618060fedaac1b1d5ccb577fc002aa0b1"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2020-12 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2020/filesystem/cig_csv_2020_12.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2020",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2020-12",
+      "data_accesso": "2026-12-22",
+      "sha256": "9587773750dfbd19c73bf9d7eb90e51551801e667c1befa26b3490328a769151"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2021-01 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_01.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2021",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2021-01",
+      "data_accesso": "2026-12-22",
+      "sha256": "6895a0b8f4361674d68990f58422bf6155423292c5a9c53934f3a42354049b95"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2021-02 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_02.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2021",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2021-02",
+      "data_accesso": "2026-12-22",
+      "sha256": "72cbef0fc6c55430a7594a6f4f80578b15f9c5210e153f8b207029bfc17a0618"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2021-03 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_03.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2021",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2021-03",
+      "data_accesso": "2026-12-22",
+      "sha256": "da6567857e7d1fb861fdc2e2522fb94be1b0a7632dbb0ac32ff249147254cf44"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2021-04 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_04.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2021",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2021-04",
+      "data_accesso": "2026-12-22",
+      "sha256": "cbe80adc41a6112f263a8fc9bd5a234695ca8c50f9cbdb3b080b62e265667a50"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2021-05 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_05.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2021",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2021-05",
+      "data_accesso": "2026-12-22",
+      "sha256": "c87567ba9ba5b2be977e64a9cacb80d9765c85909030745815a47ee61a36dca0"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2021-06 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_06.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2021",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2021-06",
+      "data_accesso": "2026-12-22",
+      "sha256": "62f5271d2c490774da22bf869e0ce40ba1becaa55c6a013741eb7cbd25640de0"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2021-07 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_07.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2021",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2021-07",
+      "data_accesso": "2026-12-22",
+      "sha256": "3a8ff826f5ca14817fb77a5690d1f2e8bfb1d82f3a034500bb749809027d4497"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2021-08 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_08.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2021",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2021-08",
+      "data_accesso": "2026-12-22",
+      "sha256": "bf43a1e4e0977bb995c722c7a39b9cd2a7e09aa52b26df448a60f610595c8434"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2021-09 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_09.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2021",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2021-09",
+      "data_accesso": "2026-12-22",
+      "sha256": "1fd07d0f65a5f63eddc049b217c10b3f62ec61d7b0951610547f9d3631b145fd"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2021-10 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_10.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2021",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2021-10",
+      "data_accesso": "2026-12-22",
+      "sha256": "dfc149ff5c32289c32ff1fd7c2f1c800565e0c523b5f9e3c893fd22105287eb3"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2021-11 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_11.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2021",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2021-11",
+      "data_accesso": "2026-12-22",
+      "sha256": "4bf52a5e9cd2607d87ed01eda20d12fe7c6fbce8ed672dc6ede09425e9a3cc94"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2021-12 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2021/filesystem/cig_csv_2021_12.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2021",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2021-12",
+      "data_accesso": "2026-12-22",
+      "sha256": "a9f05e85d1f6516357efe2d2029e8ab26aa68666338e05329b954ac8721f6019"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2022-01 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_01.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2022",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2022-01",
+      "data_accesso": "2026-12-22",
+      "sha256": "629b45ddfeed214c72852d78b470a1a8f4c3ad836cabafd4d2209747318c6ff9"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2022-02 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_02.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2022",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2022-02",
+      "data_accesso": "2026-12-22",
+      "sha256": "614fe27ef3bc22759242606532fd31743f13defea14639c780071b1841a6b1d4"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2022-03 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_03.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2022",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2022-03",
+      "data_accesso": "2026-12-22",
+      "sha256": "ccb4adda672c75ff724468b16f303bac50ede72f7cc9e501737836967107a6b0"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2022-04 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_04.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2022",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2022-04",
+      "data_accesso": "2026-12-22",
+      "sha256": "1ea9314d0e95a088f2d86b907c7671cf380f9ed3369c4df51a9440a33416586c"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2022-05 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_05.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2022",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2022-05",
+      "data_accesso": "2026-12-22",
+      "sha256": "fd444e00bbe0eef701dd76160e7c2803e425248a4aa591549ee37f2cafab43b2"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2022-06 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_06.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2022",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2022-06",
+      "data_accesso": "2026-12-22",
+      "sha256": "720f0409f5cc2d02667a1eb2dc98a874bcd712686b71466bb8af2a7abbd47f89"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2022-07 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_07.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2022",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2022-07",
+      "data_accesso": "2026-12-22",
+      "sha256": "9bb0aedb4855742286913e489b1c37a331984d5ce55f8d830ce97c19fc83979a"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2022-08 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_08.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2022",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2022-08",
+      "data_accesso": "2026-12-22",
+      "sha256": "60186d4797d803477fdaee13ed1c3523a717f57cc011566dda11ade9b2c9a040"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2022-09 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_09.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2022",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2022-09",
+      "data_accesso": "2026-12-22",
+      "sha256": "141da7fb2e34ba680bc7ba62fb0ad5f6df76240ce7bd259aca59d3cbdcadca80"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2022-10 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_10.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2022",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2022-10",
+      "data_accesso": "2026-12-22",
+      "sha256": "b0322181dad83da0c2f6c5d9f3e18c73d6656514c4f3cf3ce9fcc54c01d8412f"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2022-11 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_11.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2022",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2022-11",
+      "data_accesso": "2026-12-22",
+      "sha256": "fd7ac608d3b9fdc0da598f053605f86221da9f1b4b0283d53699a6174b2649a4"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2022-12 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2022/filesystem/cig_csv_2022_12.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2022",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2022-12",
+      "data_accesso": "2026-12-22",
+      "sha256": "5e93f9e59b670ec3b8499094ed97a0c368b8885a79b783caadb9c151a7eb0728"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2023-01 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_01.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2023",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2023-01",
+      "data_accesso": "2026-12-22",
+      "sha256": "0cebb2b0c503f98361103328cac4fbcbd6d7e904988fded2b5fcbe92455dc537"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2023-02 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_02.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2023",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2023-02",
+      "data_accesso": "2026-12-22",
+      "sha256": "3fef993470898f84a1b02cd3f8e35ab37d713335c654491b5f8ad9ecfb7ca270"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2023-03 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_03.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2023",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2023-03",
+      "data_accesso": "2026-12-22",
+      "sha256": "97bd7531b5481bb3776f3c37c2dfecc63a309318854824a3d026be09e10b628b"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2023-04 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_04.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2023",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2023-04",
+      "data_accesso": "2026-12-22",
+      "sha256": "5670d98b9470b80591fcec55ee5dfa7b9da490d36e8ec98f0503810484ad4133"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2023-05 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_05.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2023",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2023-05",
+      "data_accesso": "2026-12-22",
+      "sha256": "993633748bc95656af7517c4e63163ad2be8b444a50fcb137e1550198b2c29f9"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2023-06 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_06.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2023",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2023-06",
+      "data_accesso": "2026-12-22",
+      "sha256": "56ec481441eb7376458089bad9fa49209aa20f00ef09ed603f05524b8800ac27"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2023-07 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_07.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2023",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2023-07",
+      "data_accesso": "2026-12-22",
+      "sha256": "ee70954d7fde4113268895a416e0791855165746e09ef03d068cc2f6351b38ec"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2023-08 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_08.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2023",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2023-08",
+      "data_accesso": "2026-12-22",
+      "sha256": "0a7a7b28c0d3a6ca4d2ce5854e862eb4139862efe7fa5839225193288aa88129"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2023-09 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_09.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2023",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2023-09",
+      "data_accesso": "2026-12-22",
+      "sha256": "1ad5f6c6fc11ab21096316180e930d21475eba3fd72b6a730dc33ce3c8a00a7c"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2023-10 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_10.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2023",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2023-10",
+      "data_accesso": "2026-12-22",
+      "sha256": "4d52ebd6a508142c51ffbb7f846a185e3badbb644c00571512f8d1d685700e7c"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2023-11 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_11.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2023",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2023-11",
+      "data_accesso": "2026-12-22",
+      "sha256": "1acbed137d4d982b4b4db6dca61a30fc7823d3769eb42d32c5404e3907631280"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2023-12 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2023/filesystem/cig_csv_2023_12.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2023",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2023-12",
+      "data_accesso": "2026-12-22",
+      "sha256": "47f3437e6bfae2bc8e11a92f3726434de6332404d99c44b86dba720134c2a095"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2024-01 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_01.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2024",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2024-01",
+      "data_accesso": "2026-12-22",
+      "sha256": "efe81759821aa292c5f1476b103e6e4a3965b18de825d19277376bfdbefa4cee"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2024-02 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_02.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2024",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2024-02",
+      "data_accesso": "2026-12-22",
+      "sha256": "498c6a358a882943ecd4a66f78a3b275714136370a03f521cc4837a626b491fe"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2024-03 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_03.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2024",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2024-03",
+      "data_accesso": "2026-12-22",
+      "sha256": "a83be3c989c67d370e4890904700f68303749fbdd1b2835f0190ae5c4e1cf126"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2024-04 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_04.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2024",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2024-04",
+      "data_accesso": "2026-12-22",
+      "sha256": "28d02a34ae63d8aeb8fb002297da886200d80f812a4b79bc40a3836fbc921e29"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2024-05 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_05.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2024",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2024-05",
+      "data_accesso": "2026-12-22",
+      "sha256": "3aa17c7166bda16728e24cd4ad3ae6b093d9ffa417cb2f4396bfbe1f03d81e93"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2024-06 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_06.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2024",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2024-06",
+      "data_accesso": "2026-12-22",
+      "sha256": "ca7954fd97ac300638ae6c8b9a646730e96cd81c7c2362608c04359a49870566"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2024-07 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_07.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2024",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2024-07",
+      "data_accesso": "2026-12-22",
+      "sha256": "2fc3900190dbde984bbbcc20b1a06fcdb67501fae0f9c4dc28e4f4b986ccb0b6"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2024-08 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_08.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2024",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2024-08",
+      "data_accesso": "2026-12-22",
+      "sha256": "1b538d4e4d698758fee5a58e9a0b45d5b5d1c512b513ce83c9820eb6ca05f898"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2024-09 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_09.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2024",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2024-09",
+      "data_accesso": "2026-12-22",
+      "sha256": "a9c13999d805c92f8501e8fc928f9a0a9ab958dd42fb1864282dd0f17fb1495b"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2024-10 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_10.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2024",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2024-10",
+      "data_accesso": "2026-12-22",
+      "sha256": "617825370125354056dcee2726b4c146e4ee27d33bd7a376e9e763a2089b009c"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2024-11 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_11.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2024",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2024-11",
+      "data_accesso": "2026-12-22",
+      "sha256": "f9ac3ebbb1de6d51d67bf4f1ffe4656661b0d65662e0485ae8860e2f9f1e5e73"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2024-12 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_12.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2024",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2024-12",
+      "data_accesso": "2026-12-22",
+      "sha256": "eafee656b2941f15e75bff5c05d381282db9bedcc6727bfab3aff9d5473905d4"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2025-01 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_01.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2025",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2025-01",
+      "data_accesso": "2026-12-22",
+      "sha256": "8133cd5ea2b592b4e48afa1eb0ec2db1a831f00a254de077518f8263818a371c"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2025-02 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_02.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2025",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2025-02",
+      "data_accesso": "2026-12-22",
+      "sha256": "ddeb33a5c46fd3f1c4f2988c73e28ca148628670848b8a2a86fd12bffd02045f"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2025-03 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_03.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2025",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2025-03",
+      "data_accesso": "2026-12-22",
+      "sha256": "231c2f7713af92c1aef4314a42ccafddb2914d5a6730d8159d13bd54590f3a1f"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2025-04 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_04.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2025",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2025-04",
+      "data_accesso": "2026-12-22",
+      "sha256": "2b8651f49312bca7e356a63b29dc47da5945dfbf7b78bed57ce9aaff54ba1055"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2025-05 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_05.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2025",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2025-05",
+      "data_accesso": "2026-12-22",
+      "sha256": "8f4ef20c3d7a3bf43ff2181341b063e86abc10e0e09232cffd11d3e193aac7b4"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2025-06 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_06.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2025",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2025-06",
+      "data_accesso": "2026-12-22",
+      "sha256": "9006c457b0604f7040a2826ba0294da55379f75cd2756dcf1ad93a90276ebf34"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2025-07 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_07.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2025",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2025-07",
+      "data_accesso": "2026-12-22",
+      "sha256": "ad0c6265c81e78749d703e6a474e387e043ec69f2e5400264fcd4f91599315e8"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2025-08 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_08.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2025",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2025-08",
+      "data_accesso": "2026-12-22",
+      "sha256": "c16e7aa06d6fb0e0880cf797e6d04fdedf37e076c2fd83563dc4f4973e6b539f"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2025-09 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_09.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2025",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2025-09",
+      "data_accesso": "2026-12-22",
+      "sha256": "1b7d009a7120b92444f9ffc8d986a75bdd008cf86623721692e7f74bbf9ff154"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2025-10 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_10.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2025",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2025-10",
+      "data_accesso": "2026-12-22",
+      "sha256": "6e7e467cbb008cc846ee096d3b8e1955fe338d3426a913f0750218bca52901d5"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2025-11 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_11.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2025",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2025-11",
+      "data_accesso": "2026-12-22",
+      "sha256": "cb40213cb6b294650099bf6a6ccd656d9139c374796c903302d17359accc2e60"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "CIG 2025-12 (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_12.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/cig-2025",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "2025-12",
+      "data_accesso": "2026-12-22",
+      "sha256": "6f696155e0b2ab4b2d608fe403e1bdc88a8a2c0d08812de325dd97ddedc6013a"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "Aggiudicatari (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/aggiudicatari/filesystem/aggiudicatari_csv.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/aggiudicatari",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "edizione corrente alla data di accesso",
+      "data_accesso": "2026-12-22",
+      "sha256": "6908a361f581824ce144414116301234fc113230230634b0942b988f9173d60f"
+    },
+    {
+      "titolare": "Autorità Nazionale Anticorruzione (ANAC)",
+      "titolo": "Aggiudicazioni (CSV)",
+      "url": "https://dati.anticorruzione.it/opendata/download/dataset/aggiudicazioni/filesystem/aggiudicazioni_csv.zip",
+      "url_pagina": "https://dati.anticorruzione.it/opendata/dataset/aggiudicazioni",
+      "licenza": "CC BY-SA 4.0",
+      "periodo_riferimento": "edizione corrente alla data di accesso",
+      "data_accesso": "2026-12-22",
+      "sha256": "70f2e7ccad625f3db3d3a2285c65aaa8eac35bf70b25570774224ac869f8d631"
+    }
+  ],
+  "fonti_gran_sasso_acqua": [
+    {
+      "titolare": "Gran Sasso Acqua S.p.A.",
+      "titolo": "Bilancio 2020 approvato",
+      "url": "https://www.pa33.it/GSACQUA/SchedeGeneriche/Detail/39008/217/466/SchedeGeneriche",
+      "url_pagina": "https://www.pa33.it/GSACQUA/Menu/217/466",
+      "licenza": "Documento pubblicato per obbligo di trasparenza (d.lgs. 33/2013)",
+      "periodo_riferimento": "2020",
+      "data_accesso": "2026-12-22",
+      "sha256": "7a34e7ba8181e71bf9082d310bc7573de3af62eb4ef569834c3c69438bbada44",
+      "caveat": "Il PDF si scarica dalla scheda: il portale non espone un indirizzo diretto al file."
+    },
+    {
+      "titolare": "Gran Sasso Acqua S.p.A.",
+      "titolo": "Bilancio 2021 approvato",
+      "url": "https://www.pa33.it/GSACQUA/SchedeGeneriche/Detail/40227/217/466/SchedeGeneriche",
+      "url_pagina": "https://www.pa33.it/GSACQUA/Menu/217/466",
+      "licenza": "Documento pubblicato per obbligo di trasparenza (d.lgs. 33/2013)",
+      "periodo_riferimento": "2021",
+      "data_accesso": "2026-12-22",
+      "sha256": "db8d8b28b1183e588b1ec4f3b409d0e6350b51f5bed73083ca6bdd738fd95d1c",
+      "caveat": "Il PDF si scarica dalla scheda: il portale non espone un indirizzo diretto al file."
+    },
+    {
+      "titolare": "Gran Sasso Acqua S.p.A.",
+      "titolo": "Bilancio 2022 approvato",
+      "url": "https://www.pa33.it/GSACQUA/SchedeGeneriche/Detail/44195/217/466/SchedeGeneriche",
+      "url_pagina": "https://www.pa33.it/GSACQUA/Menu/217/466",
+      "licenza": "Documento pubblicato per obbligo di trasparenza (d.lgs. 33/2013)",
+      "periodo_riferimento": "2022",
+      "data_accesso": "2026-12-22",
+      "sha256": "c32ecf0ce74a010a972301bdfe9c3113ffbbca44b23ea010f7aa0cbb1a702dcd",
+      "caveat": "Il PDF si scarica dalla scheda: il portale non espone un indirizzo diretto al file."
+    },
+    {
+      "titolare": "Gran Sasso Acqua S.p.A.",
+      "titolo": "Bilancio 2023 approvato",
+      "url": "https://www.pa33.it/GSACQUA/SchedeGeneriche/Detail/50533/217/466/SchedeGeneriche",
+      "url_pagina": "https://www.pa33.it/GSACQUA/Menu/217/466",
+      "licenza": "Documento pubblicato per obbligo di trasparenza (d.lgs. 33/2013)",
+      "periodo_riferimento": "2023",
+      "data_accesso": "2026-12-22",
+      "sha256": "9c32d924bfb7983bba3522d9b4b0d967c85f36c424d4dbef8b6285ee6652c0f8",
+      "caveat": "Il PDF si scarica dalla scheda: il portale non espone un indirizzo diretto al file."
+    },
+    {
+      "titolare": "Gran Sasso Acqua S.p.A.",
+      "titolo": "Bilancio 2024 approvato",
+      "url": "https://www.pa33.it/GSACQUA/SchedeGeneriche/Detail/53023/217/466/SchedeGeneriche",
+      "url_pagina": "https://www.pa33.it/GSACQUA/Menu/217/466",
+      "licenza": "Documento pubblicato per obbligo di trasparenza (d.lgs. 33/2013)",
+      "periodo_riferimento": "2024",
+      "data_accesso": "2026-12-22",
+      "sha256": "c02776fdedcc83c03ef4f632eead95eb3d27bcfd487f88b3f82412a82b16f99c",
+      "caveat": "Il PDF si scarica dalla scheda: il portale non espone un indirizzo diretto al file."
+    },
+    {
+      "titolare": "Gran Sasso Acqua S.p.A.",
+      "titolo": "Bilancio 2025 approvato",
+      "url": "https://www.pa33.it/GSACQUA/SchedeGeneriche/Detail/58535/217/466/SchedeGeneriche",
+      "url_pagina": "https://www.pa33.it/GSACQUA/Menu/217/466",
+      "licenza": "Documento pubblicato per obbligo di trasparenza (d.lgs. 33/2013)",
+      "periodo_riferimento": "2025",
+      "data_accesso": "2026-12-22",
+      "sha256": "29549ebf96f991e730f5f3fa68b71c674d9ec07e5626fe83fb95ab3ff658f378",
+      "caveat": "Il PDF si scarica dalla scheda: il portale non espone un indirizzo diretto al file."
+    }
+  ]
+}

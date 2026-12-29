@@ -32,8 +32,9 @@ Preconditions:
 - **Keep hierarchy clear.** Main pages expose no more than three concise
   previews. The four hubs are expansion pages for the complete thematic paths
   and technical register, not long previews embedded in the main pages.
-- **Check total coverage.** The hubs and surface previews expose 111 dataset links,
-  including Conto Annuale 2020 in `/incarichi/personale-organi`, TED in the
+- **Check total coverage.** The links must match the catalog IDs for the covered
+  domains plus the hospital bed and PNRR previews. Check Conto Annuale 2020
+  in `/incarichi/personale-organi`, TED in the
   procurement catalog and PNRR in `/pnrr`. `/spese/sanita` links the medical
   device explorer, where all four spending years are selectable. The complete
   catalog contains one unique link per catalog dataset and must include the 2018 and 2019

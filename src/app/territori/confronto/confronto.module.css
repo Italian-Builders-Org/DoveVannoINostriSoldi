@@ -1,54 +1,9 @@
-.filters {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.primaryFilters {
-  display: grid;
-  grid-template-columns: minmax(180px, 1.2fr) minmax(190px, 1fr) minmax(220px, 1fr);
-  gap: var(--space-3);
-  align-items: end;
-}
-
-.filters label {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.filters label > span {
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--color-neutral-600);
-}
-
-.filterActions {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.territorialFilters {
-  border: 1px solid var(--color-divider);
-  padding: var(--space-3);
-}
-
-.territorialFilters summary {
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.territorialFilterGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
-  margin-top: var(--space-3);
-}
-
-.filterActions :global(.btn) {
-  min-height: 44px;
+.coverage {
+  margin: 0;
+  color: var(--color-neutral-700);
+  font-size: var(--text-md);
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
 }
 
 .resultsHeader {
@@ -71,14 +26,13 @@
 
 .resultsHeader > span {
   flex: none;
-  padding: 3px 9px;
-  border: 1px solid var(--color-neutral-300);
   color: var(--color-neutral-700);
   font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
 }
 
 .tableRegion {
+  container-type: inline-size;
   scroll-padding-inline: var(--space-2);
 }
 
@@ -88,6 +42,10 @@
 
 .table {
   min-width: 1140px;
+}
+
+.cellLabel {
+  display: none;
 }
 
 .table caption {
@@ -182,27 +140,65 @@
   font-size: var(--text-sm);
 }
 
-@media (max-width: 980px) {
-  .primaryFilters,
-  .territorialFilterGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+/* Keep the same row and column headers when rows stack on narrow screens. */
+@container (max-width: 1199px) {
+  .tableRegion .table,
+  .table tbody {
+    display: block;
+    min-width: 0;
   }
 
+  .table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    column-gap: var(--space-6);
+    border-top: 1px solid var(--color-divider);
+    padding-block: var(--space-3);
+  }
+
+  .table tbody th[scope="row"] {
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding: 0 0 var(--space-2);
+    border: 0;
+    font-size: var(--text-lg);
+  }
+
+  .table tbody td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+    border: 0;
+    padding: 3px 0;
+  }
+
+  .cellLabel {
+    display: block;
+    color: var(--color-neutral-600);
+    font-size: var(--text-xs);
+    white-space: normal;
+    text-align: left;
+  }
+}
+
+@media (max-width: 980px) {
   .provenance {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 620px) {
-  .primaryFilters,
-  .territorialFilterGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .filterActions :global(.btn) {
-    min-height: 44px;
-    flex: 1;
-  }
+  .resultsHeader { gap: var(--space-1); }
 
   .resultsHeader,
   .emptyState {

@@ -43,6 +43,7 @@ const COLORS: Partial<Record<Category, string>> = {
   damages: "var(--color-neutral-500)",
 };
 const one = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: "always" });
+const Y_AXIS_WIDTH = 52;
 const PAID_CATEGORIES: Category[] = ["loans", "equity", "guarantees"];
 const AUTH_CATEGORIES: Category[] = ["loans", "workers", "suppliers", "cleanup", "damages"];
 
@@ -222,11 +223,23 @@ export function ExIlvaExplorer({
             >
               <CartesianGrid vertical={false} stroke="var(--color-neutral-200)" />
               {futureFrom && lastYear ? <ReferenceArea x1={futureFrom} x2={lastYear} fill="var(--color-neutral-200)" fillOpacity={0.45} ifOverflow="extendDomain" label={{ value: "anni futuri", position: "insideTopRight", fontSize: 11, fill: "var(--color-neutral-600)" }} /> : null}
-              <XAxis dataKey="year" tick={{ fontSize: 12 }} interval={0} angle={chartRows.length > 9 ? -45 : 0} textAnchor={chartRows.length > 9 ? "end" : "middle"} height={chartRows.length > 9 ? 44 : 28} />
-              <YAxis tick={{ fontSize: 12 }} width={52} tickFormatter={(v: number) => one.format(v).replace(/,0$/u, "")} />
+              <XAxis dataKey="year" tick={{ fontSize: 12 }} interval="preserveStartEnd" angle={chartRows.length > 9 ? -45 : 0} textAnchor={chartRows.length > 9 ? "end" : "middle"} height={chartRows.length > 9 ? 44 : 28} />
+              <YAxis tick={{ fontSize: 12 }} width={Y_AXIS_WIDTH} tickFormatter={(v: number) => one.format(v).replace(/,0$/u, "")} />
               <Tooltip
                 cursor={{ fill: "var(--color-neutral-100)" }}
-                formatter={(value, name) => [`${one.format(Number(value))} mln €`, seriesName(String(name))]}
+                wrapperStyle={{ maxWidth: `calc(100% - ${Y_AXIS_WIDTH}px)` }}
+                contentStyle={{
+                  whiteSpace: "normal",
+                  fontSize: "var(--text-sm)",
+                  backgroundColor: "var(--color-raised)",
+                  borderColor: "var(--color-divider)",
+                }}
+                itemStyle={{ color: "var(--color-text)" }}
+                formatter={(value, name) => {
+                  // Show only segments of this bar. The data table includes every series.
+                  if (value === 0) return null;
+                  return [`${one.format(Number(value))}\u00a0mln\u00a0€`, seriesName(String(name))];
+                }}
                 labelFormatter={(label) => `Anno ${label}`}
               />
               {series.map((k) => (

@@ -61,6 +61,12 @@ test("university and research spending is discoverable without entity-name alias
   }
 });
 
+test("la ricerca trova il metodo del DVNS Index anche con il nome completo del link", () => {
+  for (const query of ["Metodo del DVNS Index", "Metodo DVNS Index"]) {
+    assert.equal(searchSiteDocuments(query)[0]?.href, "/dvns-index/metodo", query);
+  }
+});
+
 test("global search matches title words regardless of their order", () => {
   const results = searchSiteDocuments("pubblico debito");
   const debt = results.find((result) => result.href === "/debito");

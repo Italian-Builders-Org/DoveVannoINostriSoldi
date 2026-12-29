@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import test from "node:test";
 import "./helpers/register-ts-alias.mjs";
 
@@ -15,14 +14,7 @@ const {
   rgsConsultingSnapshot,
 } = await import("../src/lib/rgs-consulting-snapshot.ts");
 
-const page = fs.readFileSync(
-  new URL("../src/app/spese/consulenze/page.tsx", import.meta.url),
-  "utf8",
-);
-const css = fs.readFileSync(
-  new URL("../src/app/spese/consulenze/consulenze.module.css", import.meta.url),
-  "utf8",
-);
+const { leggibile, leggiConsulenze, ministero } = await import("../src/lib/consulenze-voci.ts");
 
 test("RGS consulting snapshot preserves exact coverage, source locks and cash reconciliation", () => {
   assert.equal(rgsConsultingSnapshot.rows.length, 268);
@@ -129,22 +121,24 @@ test("RGS consulting contract fails closed on source, caveat and row drift", () 
   assert.throws(() => validateRgsConsultingSnapshot(caveatDrift));
 });
 
-test("RGS consulting page awaits GET filters and keeps the accounting boundary visible", () => {
-  assert.match(page, /searchParams: Promise/);
-  assert.match(page, /const params = await searchParams/);
-  assert.match(page, /name="anno"/);
-  assert.match(page, /name="amministrazione"/);
-  assert.match(page, /name="limit"/);
-  assert.match(page, /aggregati contabili per capitolo e piano di gestione/i);
-  assert.match(page, /non identifica[\s\S]*consulenti, beneficiari, contratti o singole prestazioni/i);
-  assert.match(page, /zero osservato/);
-  assert.match(page, /non prova efficienza, irregolarità o spreco/i);
-  assert.match(page, /resource\.landingUrl/);
-  assert.match(page, /resource\.schemaUrl/);
-  assert.match(page, /role="region"/);
-  assert.match(page, /<caption>/);
-  assert.match(page, /<th scope="col">/);
-  assert.match(page, /<th scope="row">/);
-  assert.match(css, /min-width: 1040px/);
-  assert.match(css, /@media \(max-width: 620px\)/);
+test("the page puts both years of an item side by side without losing a cent", () => {
+  const d = leggiConsulenze();
+  assert.deepEqual(d.totale, [5_057_491_173, 6_299_548_468]);
+  assert.deepEqual(d.studi.map((v, i) => v + d.collaborazioni[i]), d.totale);
+  for (const i of [0, 1]) assert.equal(d.ministeri.reduce((s, m) => s + m.pagato[i], 0), d.totale[i]);
+  assert.equal(d.ministeri.length, rgsConsultingAdministrations.length);
+  // 268 published amounts: an absent year stays null and never becomes a zero.
+  assert.equal(d.voci.flatMap((v) => v.pagato).filter((v) => v !== null).length, 268);
+  assert.equal(d.voci.flatMap((v) => v.pagato).filter((v) => v === 0).length, 153);
+});
+
+test("names in capitals become readable without changing the words", () => {
+  assert.equal(leggibile("SPESE PER ATTIVITA' DI STUDIO DEL PNRR, NONCHE' DELL'OCSE."), "Spese per attività di studio del PNRR, nonché dell'OCSE");
+  assert.equal(leggibile("ART. 7, CO. 6, DEL D.LGS. N. 165 DEL 2001. BORSE"), "Art. 7, co. 6, del d.lgs. n. 165 del 2001. Borse");
+  assert.equal(leggibile("ALL¿USO DELLE ATTIVITA¿"), "All'uso delle attività");
+  assert.equal(ministero("MINISTERO DELL'AGRICOLTURA, DELLA SOVRANITA' ALIMENTARE E DELLE FORESTE"), "Agricoltura, sovranità alimentare e foreste");
+  for (const v of leggiConsulenze().voci) {
+    assert.doesNotMatch(v.nome, /¿|\b(nonch|universit|attivit|capacit)\b(?![\p{L}])/u, v.id);
+    assert.notEqual(v.nome, v.nome.toUpperCase(), v.id);
+  }
 });

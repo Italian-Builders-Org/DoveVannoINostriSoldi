@@ -8,7 +8,7 @@ const GEO_LABELS_IT: Readonly<Record<OecdTaxingWagesGeographyCode, string>> = {
   FRA: "Francia",
   DEU: "Germania",
   ESP: "Spagna",
-  OECD_REP: "Media OECD",
+  OECD_REP: "Media OCSE",
 };
 
 const COMPONENT_LABELS = [
@@ -36,6 +36,13 @@ function rate(millionths: number): number {
   return millionths / RATE_SCALE;
 }
 
+/** Published parts are shares of gross pay: here they are brought to 100 euro of labour cost, the base of the wedge. */
+function per100(row: (typeof oecdTaxingWagesData.italyObservations)[number]) {
+  const lordo = 100 / (100 + rate(row.employerSscMillionths));
+  const [imposta, contributiLavoratore, contributiDatore] = [row.incomeTaxMillionths, row.employeeSscMillionths, row.employerSscMillionths].map((v) => rate(v) * lordo) as [number, number, number];
+  return { netto: 100 - imposta - contributiLavoratore - contributiDatore, imposta, contributiLavoratore, contributiDatore };
+}
+
 export function getTaxWedgeView() {
   const latest = oecdTaxingWagesData.italyObservations.at(-1);
   if (!latest) throw new Error("Snapshot OECD Taxing Wages senza osservazioni Italia");
@@ -49,6 +56,7 @@ export function getTaxWedgeView() {
     incomeTaxAndEmployeeSsc: rate(row.incomeTaxAndEmployeeSscMillionths),
     netPersonalAverageTax: rate(row.netPersonalAverageTaxMillionths),
     lowWageTaxWedge: rate(row.lowWageTaxWedgeMillionths),
+    su100: per100(row),
   }));
 
   const components = COMPONENT_LABELS.map((item) => {
@@ -80,6 +88,11 @@ export function getTaxWedgeView() {
       year: comparisonYear,
     };
   });
+  const peerSeries = oecdTaxingWagesData.geographies.map((geo) => ({
+    geo: geo.code,
+    label: GEO_LABELS_IT[geo.code],
+    serie: oecdTaxingWagesData.peerObservations.filter((row) => row.geo === geo.code).map((row) => ({ year: row.year, taxWedge: rate(row.taxWedgeMillionths) })),
+  }));
   const maxComparison = Math.max(...comparison.map((row) => row.taxWedge), 1);
 
   return {
@@ -104,6 +117,7 @@ export function getTaxWedgeView() {
     history,
     components: componentsWithShare,
     comparison,
+    peerSeries,
     maxComparison,
     reconciliationNote: oecdTaxingWagesData.reconciliation.note,
   };

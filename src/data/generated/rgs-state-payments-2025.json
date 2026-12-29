@@ -1,0 +1,474 @@
+{
+ "schemaVersion": 1,
+ "year": 2025,
+ "releaseKind": "consuntivo",
+ "measure": "Pagato CS: pagamenti in conto competenza più pagamenti in conto residui",
+ "valueEncoding": "integer_cents",
+ "source": {
+  "owner": "Ragioneria Generale dello Stato",
+  "productCode": "2025_RND_SPE_ELB_CAP_001",
+  "landingUrl": "https://bdap-opendata.rgs.mef.gov.it/content/2025-rendiconto-pubblicato-elaborabile-spese-capitolo?metadati=showall",
+  "csvUrl": "https://bdap-opendata.rgs.mef.gov.it/export/csv/2025---Rendiconto-Pubblicato-Elaborabile-Spese-Capitolo.csv",
+  "updatedAt": "2026-07-14",
+  "acquiredAt": "2026-08-22T00:00:00.000Z"
+ },
+ "chapters": 5395,
+ "totalPaidCents": 115416545988384,
+ "administrations": [
+  {
+   "code": "2",
+   "label": "MINISTERO DELL'ECONOMIA E DELLE FINANZE",
+   "paidCents": 78305429717810,
+   "missions": [
+    {
+     "code": "34",
+     "label": "Debito pubblico",
+     "paidCents": 35957243461998
+    },
+    {
+     "code": "3",
+     "label": "Relazioni finanziarie con le autonomie territoriali",
+     "paidCents": 13109502151147
+    },
+    {
+     "code": "29",
+     "label": "Politiche economico-finanziarie e di bilancio e tutela della finanza pubblica",
+     "paidCents": 12998543035632
+    },
+    {
+     "code": "11",
+     "label": "Competitivita' e sviluppo delle imprese",
+     "paidCents": 7092602272581
+    },
+    {
+     "code": "4",
+     "label": "L'Italia in Europa e nel mondo",
+     "paidCents": 3346205508688
+    },
+    {
+     "code": "28",
+     "label": "Sviluppo e riequilibrio territoriale",
+     "paidCents": 1332317584022
+    },
+    {
+     "code": "25",
+     "label": "Politiche previdenziali",
+     "paidCents": 1133738808299
+    },
+    {
+     "code": "13",
+     "label": "Diritto alla mobilita' e sviluppo dei sistemi di trasporto",
+     "paidCents": 807304611609
+    },
+    {
+     "code": "33",
+     "label": "Fondi da ripartire",
+     "paidCents": 541582087100
+    },
+    {
+     "code": "7",
+     "label": "Ordine pubblico e sicurezza",
+     "paidCents": 398252486461
+    },
+    {
+     "code": "8",
+     "label": "Soccorso civile",
+     "paidCents": 383529316279
+    },
+    {
+     "code": "1",
+     "label": "Organi costituzionali, a rilevanza costituzionale e Presidenza del Consiglio dei ministri",
+     "paidCents": 376731659761
+    },
+    {
+     "code": "30",
+     "label": "Giovani e sport",
+     "paidCents": 160204380127
+    },
+    {
+     "code": "17",
+     "label": "Ricerca e innovazione",
+     "paidCents": 154047402500
+    },
+    {
+     "code": "32",
+     "label": "Servizi istituzionali e generali delle amministrazioni pubbliche",
+     "paidCents": 138158897644
+    },
+    {
+     "code": "24",
+     "label": "Diritti sociali, politiche sociali e famiglia",
+     "paidCents": 124832336730
+    },
+    {
+     "code": "27",
+     "label": "Immigrazione, accoglienza e garanzia dei diritti",
+     "paidCents": 110251817833
+    },
+    {
+     "code": "6",
+     "label": "Giustizia",
+     "paidCents": 48288205099
+    },
+    {
+     "code": "15",
+     "label": "Comunicazioni",
+     "paidCents": 47678979991
+    },
+    {
+     "code": "14",
+     "label": "Infrastrutture pubbliche e logistica",
+     "paidCents": 27191033298
+    },
+    {
+     "code": "19",
+     "label": "Casa e assetto urbanistico",
+     "paidCents": 16475000000
+    },
+    {
+     "code": "18",
+     "label": "Sviluppo sostenibile e tutela del territorio e dell'ambiente",
+     "paidCents": 748681011
+    },
+    {
+     "code": "5",
+     "label": "Difesa e sicurezza del territorio",
+     "paidCents": 0
+    }
+   ]
+  },
+  {
+   "code": "4",
+   "label": "MINISTERO DEL LAVORO E DELLE POLITICHE SOCIALI",
+   "paidCents": 17239702962964,
+   "missions": [
+    {
+     "code": "25",
+     "label": "Politiche previdenziali",
+     "paidCents": 9721670059341
+    },
+    {
+     "code": "24",
+     "label": "Diritti sociali, politiche sociali e famiglia",
+     "paidCents": 6365728901967
+    },
+    {
+     "code": "26",
+     "label": "Politiche per il lavoro",
+     "paidCents": 1147685312202
+    },
+    {
+     "code": "32",
+     "label": "Servizi istituzionali e generali delle amministrazioni pubbliche",
+     "paidCents": 3742410480
+    },
+    {
+     "code": "27",
+     "label": "Immigrazione, accoglienza e garanzia dei diritti",
+     "paidCents": 876278974
+    }
+   ]
+  },
+  {
+   "code": "7",
+   "label": "MINISTERO DELL'ISTRUZIONE E DEL MERITO",
+   "paidCents": 5762776177125,
+   "missions": [
+    {
+     "code": "22",
+     "label": "Istruzione scolastica",
+     "paidCents": 5747656611860
+    },
+    {
+     "code": "32",
+     "label": "Servizi istituzionali e generali delle amministrazioni pubbliche",
+     "paidCents": 15119565265
+    }
+   ]
+  },
+  {
+   "code": "12",
+   "label": "MINISTERO DELLA DIFESA",
+   "paidCents": 3434023467675,
+   "missions": [
+    {
+     "code": "5",
+     "label": "Difesa e sicurezza del territorio",
+     "paidCents": 3247130880674
+    },
+    {
+     "code": "32",
+     "label": "Servizi istituzionali e generali delle amministrazioni pubbliche",
+     "paidCents": 130627326896
+    },
+    {
+     "code": "18",
+     "label": "Sviluppo sostenibile e tutela del territorio e dell'ambiente",
+     "paidCents": 56265260105
+    }
+   ]
+  },
+  {
+   "code": "8",
+   "label": "MINISTERO DELL'INTERNO",
+   "paidCents": 3355555086470,
+   "missions": [
+    {
+     "code": "3",
+     "label": "Relazioni finanziarie con le autonomie territoriali",
+     "paidCents": 1722122455307
+    },
+    {
+     "code": "7",
+     "label": "Ordine pubblico e sicurezza",
+     "paidCents": 940164015783
+    },
+    {
+     "code": "8",
+     "label": "Soccorso civile",
+     "paidCents": 336066908628
+    },
+    {
+     "code": "27",
+     "label": "Immigrazione, accoglienza e garanzia dei diritti",
+     "paidCents": 239668998100
+    },
+    {
+     "code": "2",
+     "label": "Amministrazione generale e supporto alla rappresentanza generale di Governo e dello Stato sul territorio",
+     "paidCents": 93193655007
+    },
+    {
+     "code": "32",
+     "label": "Servizi istituzionali e generali delle amministrazioni pubbliche",
+     "paidCents": 24339053645
+    }
+   ]
+  },
+  {
+   "code": "10",
+   "label": "MINISTERO DELLE INFRASTRUTTURE E DEI TRASPORTI",
+   "paidCents": 1655836732455,
+   "missions": [
+    {
+     "code": "13",
+     "label": "Diritto alla mobilita' e sviluppo dei sistemi di trasporto",
+     "paidCents": 870604452880
+    },
+    {
+     "code": "14",
+     "label": "Infrastrutture pubbliche e logistica",
+     "paidCents": 577268058562
+    },
+    {
+     "code": "7",
+     "label": "Ordine pubblico e sicurezza",
+     "paidCents": 102760651405
+    },
+    {
+     "code": "19",
+     "label": "Casa e assetto urbanistico",
+     "paidCents": 62059520944
+    },
+    {
+     "code": "32",
+     "label": "Servizi istituzionali e generali delle amministrazioni pubbliche",
+     "paidCents": 43144048664
+    }
+   ]
+  },
+  {
+   "code": "3",
+   "label": "MINISTERO DELLE IMPRESE E DEL MADE IN ITALY",
+   "paidCents": 1485915267995,
+   "missions": [
+    {
+     "code": "11",
+     "label": "Competitivita' e sviluppo delle imprese",
+     "paidCents": 1430174367262
+    },
+    {
+     "code": "15",
+     "label": "Comunicazioni",
+     "paidCents": 36837028798
+    },
+    {
+     "code": "32",
+     "label": "Servizi istituzionali e generali delle amministrazioni pubbliche",
+     "paidCents": 13645309348
+    },
+    {
+     "code": "12",
+     "label": "Regolazione dei mercati",
+     "paidCents": 4276266323
+    },
+    {
+     "code": "17",
+     "label": "Ricerca e innovazione",
+     "paidCents": 982296264
+    }
+   ]
+  },
+  {
+   "code": "11",
+   "label": "MINISTERO DELL'UNIVERSITA' E DELLA RICERCA",
+   "paidCents": 1483682650471,
+   "missions": [
+    {
+     "code": "23",
+     "label": "Istruzione universitaria e formazione post-universitaria",
+     "paidCents": 1217962016275
+    },
+    {
+     "code": "17",
+     "label": "Ricerca e innovazione",
+     "paidCents": 259829492995
+    },
+    {
+     "code": "32",
+     "label": "Servizi istituzionali e generali delle amministrazioni pubbliche",
+     "paidCents": 5891141201
+    }
+   ]
+  },
+  {
+   "code": "5",
+   "label": "MINISTERO DELLA GIUSTIZIA",
+   "paidCents": 1146805016149,
+   "missions": [
+    {
+     "code": "6",
+     "label": "Giustizia",
+     "paidCents": 1111592332498
+    },
+    {
+     "code": "32",
+     "label": "Servizi istituzionali e generali delle amministrazioni pubbliche",
+     "paidCents": 35212683651
+    }
+   ]
+  },
+  {
+   "code": "9",
+   "label": "MINISTERO DELL'AMBIENTE E DELLA SICUREZZA ENERGETICA",
+   "paidCents": 403752465647,
+   "missions": [
+    {
+     "code": "18",
+     "label": "Sviluppo sostenibile e tutela del territorio e dell'ambiente",
+     "paidCents": 255234988059
+    },
+    {
+     "code": "10",
+     "label": "Energia e diversificazione delle fonti energetiche",
+     "paidCents": 139916774233
+    },
+    {
+     "code": "32",
+     "label": "Servizi istituzionali e generali delle amministrazioni pubbliche",
+     "paidCents": 8600703355
+    }
+   ]
+  },
+  {
+   "code": "6",
+   "label": "MINISTERO DEGLI AFFARI ESTERI E DELLA COOPERAZIONE INTERNAZIONALE",
+   "paidCents": 368674773526,
+   "missions": [
+    {
+     "code": "4",
+     "label": "L'Italia in Europa e nel mondo",
+     "paidCents": 316927739240
+    },
+    {
+     "code": "16",
+     "label": "Commercio internazionale ed internazionalizzazione del sistema produttivo",
+     "paidCents": 40785815734
+    },
+    {
+     "code": "32",
+     "label": "Servizi istituzionali e generali delle amministrazioni pubbliche",
+     "paidCents": 10961218552
+    }
+   ]
+  },
+  {
+   "code": "14",
+   "label": "MINISTERO DELLA CULTURA",
+   "paidCents": 304180086405,
+   "missions": [
+    {
+     "code": "21",
+     "label": "Tutela e valorizzazione dei beni e attivita' culturali e paesaggistici",
+     "paidCents": 293500303289
+    },
+    {
+     "code": "32",
+     "label": "Servizi istituzionali e generali delle amministrazioni pubbliche",
+     "paidCents": 10679783116
+    }
+   ]
+  },
+  {
+   "code": "15",
+   "label": "MINISTERO DELLA SALUTE",
+   "paidCents": 227108874820,
+   "missions": [
+    {
+     "code": "20",
+     "label": "Tutela della salute",
+     "paidCents": 171886997625
+    },
+    {
+     "code": "17",
+     "label": "Ricerca e innovazione",
+     "paidCents": 43344462875
+    },
+    {
+     "code": "32",
+     "label": "Servizi istituzionali e generali delle amministrazioni pubbliche",
+     "paidCents": 11877414320
+    }
+   ]
+  },
+  {
+   "code": "13",
+   "label": "MINISTERO DELL'AGRICOLTURA, DELLA SOVRANITA' ALIMENTARE E DELLE FORESTE",
+   "paidCents": 218103700173,
+   "missions": [
+    {
+     "code": "9",
+     "label": "Agricoltura, politiche agroalimentari e pesca",
+     "paidCents": 209848069908
+    },
+    {
+     "code": "18",
+     "label": "Sviluppo sostenibile e tutela del territorio e dell'ambiente",
+     "paidCents": 5037496326
+    },
+    {
+     "code": "32",
+     "label": "Servizi istituzionali e generali delle amministrazioni pubbliche",
+     "paidCents": 3218133939
+    }
+   ]
+  },
+  {
+   "code": "16",
+   "label": "MINISTERO DEL TURISMO",
+   "paidCents": 24999008699,
+   "missions": [
+    {
+     "code": "31",
+     "label": "Turismo",
+     "paidCents": 24226797604
+    },
+    {
+     "code": "32",
+     "label": "Servizi istituzionali e generali delle amministrazioni pubbliche",
+     "paidCents": 772211095
+    }
+   ]
+  }
+ ]
+}

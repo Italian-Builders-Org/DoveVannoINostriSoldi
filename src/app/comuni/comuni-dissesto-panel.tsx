@@ -87,7 +87,8 @@ function PanelBody({ view }: { view: MunicipalityView }) {
       <p className={styles.sourceInline}>
         {peer ? `Comuni simili: ${peer.label}, ${integer(peer.municipalities)} Comuni. ` : ""}
         Flussi di cassa SIOPE lordi; «n.d.» vuol dire dato mancante, non zero. Fonti: SIOPE, Piattaforma dei crediti commerciali, Corte
-        dei conti. <Link href="/comuni/dissesto" prefetch={false}>Lo studio sui Comuni in dissesto</Link>
+        dei conti. <Link href="/comuni/dissesto" prefetch={false}>Lo studio sui Comuni in dissesto</Link>{" "}
+        e la <Link href="/comuni/riscossione" prefetch={false}>riscossione di IMU, TARI e multe</Link>.
       </p>
     </>
   );

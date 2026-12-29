@@ -1,7 +1,4 @@
 import assert from "node:assert/strict";
-import {
-  waitForSsnHistoryStoricoCharts,
-} from "./ssn-storico-ready.mjs";
 
 // Covers snapshot-backed Recharts through public callers. State spending,
 // administrations and datasets reuse SpendingBarChart, exercised with the
@@ -9,25 +6,23 @@ import {
 // /enti draws its IPA type distribution as an HTML bar list, not Recharts:
 // inspectRegistryTypeList below covers it.
 export const RECHARTS_ROUTES = [
-  ["/debito", 1], ["/spese/sanita/storico", 2], ["/coesione", 1],
+  ["/debito", 1], ["/coesione", 1],
   ["/istruzione", 1], ["/studi/2026-08", 2], ["/dati/vincitori", 1],
-  ["/spese/sanita", 1], ["/palazzo-chigi", 1], ["/ministeri", 1],
-  ["/regioni", 1], ["/spese/legge-di-bilancio", 2],
+  ["/ministeri", 1],
+  ["/regioni", 1],
+  // Only the history chart uses Recharts. Core checks the interactive HTML treemap.
+  ["/spese/legge-di-bilancio", 1],
 ];
 
-export async function inspectRecharts(page, minimumCharts, { pathname = null } = {}) {
-  if (pathname === "/spese/sanita/storico" && minimumCharts >= 2) {
-    await waitForSsnHistoryStoricoCharts(page, minimumCharts);
-  } else {
-    // Some callers (notably /enti) still hit a live registry. When that budget
-    // expires the panel stays empty on purpose — do not treat it as a chart bug.
-    await page.waitForFunction((minimum) => {
-      if (document.querySelectorAll(".recharts-wrapper svg").length >= minimum) return true;
-      return /Distribuzione non disponibile dalla fonte IPA|non è disponibile ora/i.test(
-        document.body?.innerText ?? "",
-      );
-    }, { timeout: 45_000 }, minimumCharts);
-  }
+export async function inspectRecharts(page, minimumCharts) {
+  // Some callers (notably /enti) still hit a live registry. When that budget
+  // expires the panel stays empty on purpose — do not treat it as a chart bug.
+  await page.waitForFunction((minimum) => {
+    if (document.querySelectorAll(".recharts-wrapper svg").length >= minimum) return true;
+    return /Distribuzione non disponibile dalla fonte IPA|non è disponibile ora/i.test(
+      document.body?.innerText ?? "",
+    );
+  }, { timeout: 45_000 }, minimumCharts);
 
   const charts = await page.$$(".recharts-wrapper");
   if (charts.length < minimumCharts) {

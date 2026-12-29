@@ -40,23 +40,23 @@ class EurostatHicpSnapshotTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_required_coverage_and_latest_italy_value_are_exact(self) -> None:
-        self.assertEqual(self.data["coverage"], {"expectedCells": 210, "flaggedTotalCells": 3, "observedCells": 210})
-        self.assertEqual(len(self.data["totalObservations"]), 56)
+        self.assertEqual(self.data["coverage"], {"expectedCells": 219, "flaggedTotalCells": 0, "observedCells": 219})
+        self.assertEqual(len(self.data["totalObservations"]), 59)
         latest = self.data["totalObservations"][-1]
-        self.assertEqual(latest["period"], "2026-08")
-        self.assertEqual(latest["indexHundredths"], 10_270)
-        self.assertEqual(latest["annualRateTenths"], 32)
-        self.assertEqual(latest["monthlyRateTenths"], 1)
-        self.assertEqual(set(latest["flags"].values()), {"e"})
+        self.assertEqual(latest["period"], "2026-11")
+        self.assertEqual(latest["indexHundredths"], 10_590)
+        self.assertEqual(latest["annualRateTenths"], 56)
+        self.assertEqual(latest["monthlyRateTenths"], -3)
+        self.assertNotIn("flags", latest)
 
     def test_comparison_and_divisions_preserve_their_own_common_period(self) -> None:
         comparison = {row["geo"]: row["annualRateTenths"] for row in self.data["comparison"]}
-        self.assertEqual(comparison, {"EU27_2020": 30, "EA21": 30, "IT": 29})
-        self.assertTrue(all(row["period"] == "2026-07" for row in self.data["comparison"]))
+        self.assertEqual(comparison, {"EU27_2020": 37, "EA21": 37, "IT": 56})
+        self.assertTrue(all(row["period"] == "2026-11" for row in self.data["comparison"]))
         divisions = {row["code"]: row["annualRateTenths"] for row in self.data["divisionObservations"]}
         self.assertEqual(list(divisions), DIVISIONS)
-        self.assertEqual(divisions["CP04"], 72)
-        self.assertTrue(all(row["period"] == "2026-07" for row in self.data["divisionObservations"]))
+        self.assertEqual(divisions["CP04"], 216)
+        self.assertTrue(all(row["period"] == "2026-11" for row in self.data["divisionObservations"]))
 
     def test_weights_reconcile_only_with_declared_rounding_tolerance(self) -> None:
         for year in (2025, 2026):
@@ -76,7 +76,7 @@ class EurostatHicpSnapshotTest(unittest.TestCase):
         self.assertEqual(self.metadata["semantics"]["provenance"]["license"], "CC-BY-4.0")
         self.assertEqual(
             self.metadata["referencePeriod"],
-            "2022-01/2026-08 (totale Italia); 2026-07 (confronto e divisioni); pesi 2025-2026",
+            "2022-01/2026-11 (totale Italia); 2026-11 (confronto e divisioni); pesi 2025-2026",
         )
 
     def test_missing_month_fails_closed(self) -> None:

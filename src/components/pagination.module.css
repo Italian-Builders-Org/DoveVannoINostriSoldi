@@ -8,6 +8,7 @@
  */
 
 .pagination {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -45,7 +46,10 @@
 
 /* The numbers stay a single unbroken strip so their order reads as a range. */
 .page,
-.step { text-decoration: none; }
+.step {
+  text-decoration: none;
+  border-radius: var(--radius-action);
+}
 
 .page {
   display: grid;
@@ -53,7 +57,6 @@
   min-width: 44px;
   min-height: 44px;
   padding-inline: 10px;
-  border: 1px solid var(--color-neutral-400);
   color: var(--color-neutral-700);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -69,7 +72,6 @@
 .page[aria-current="page"] {
   color: var(--color-selected-text);
   background: var(--color-selected-bg);
-  border-color: var(--color-selected-bg);
 }
 
 .page[aria-current="page"]:hover {
@@ -84,17 +86,18 @@
 .step {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
+  min-width: 44px;
   min-height: 44px;
   padding-inline: var(--space-3);
-  border: 1px solid var(--color-neutral-400);
   color: var(--color-text);
   font-size: var(--text-sm);
   font-weight: 600;
   white-space: nowrap;
 }
 
-.step:hover {
+a.step:hover {
   color: var(--color-text);
   background: var(--color-neutral-200);
 }
@@ -103,7 +106,6 @@
    the reader moves between the first and second page. */
 .step[data-disabled="true"] {
   color: var(--color-neutral-500);
-  border-color: var(--color-neutral-300);
 }
 
 .gap {
@@ -141,17 +143,24 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Below the tablet break the far anchors carry the reader to the ends of the
-   list and the near neighbours are what get dropped, not the reverse. */
 @media (max-width: 620px) {
   .pagination { padding: 14px; }
-  .pageItem[data-distance="2"] { display: none; }
-  .page { min-width: 40px; padding-inline: 6px; }
 }
 
-@media (max-width: 420px) {
+/* The same control also lives inside narrow columns on desktop. */
+@container (max-width: 620px) {
+  .pages { gap: var(--space-1); }
+  .pageItem[data-distance="2"]:not([data-endpoint]) { display: none; }
+  .page { padding-inline: var(--space-1); }
   .stepLabel { display: none; }
   .step { padding-inline: var(--space-2); }
+}
+
+/* Keep the range endpoints and current number. The arrows reach neighbours. */
+@container (max-width: 380px) {
+  .pages { gap: 0; justify-content: space-between; }
+  .gap { min-width: 12px; }
+  .pageItem:not([data-endpoint], [data-distance="0"]) { display: none; }
   .jump { width: 100%; }
   .jump button { flex: 1; }
 }

@@ -24,3 +24,21 @@ test("territorial metrics and the scorecard questions are fetched on intent", ()
 test("regional crests load lazily unless a page asks for them first", () => {
   assert.match(read("src/components/region-crest.tsx"), /loading = "lazy",/);
 });
+
+test("territori region directory and comuni pickers do not prefetch destinations", () => {
+  for (const path of [
+    "src/app/territori/page.tsx",
+    "src/app/territori/[regione]/page.tsx",
+    "src/app/comuni/page.tsx",
+    "src/app/comuni/comuni-search.tsx",
+    "src/components/site-directory.tsx",
+    "src/components/site-footer.tsx",
+  ]) {
+    const source = read(path);
+    const links = source.match(/<Link\b[\s\S]*?>/g) ?? [];
+    assert.ok(links.length > 0, `${path}: nessun Link trovato`);
+    for (const link of links) {
+      assert.match(link, /prefetch=\{false\}/, `${path}: ${link.slice(0, 80)}…`);
+    }
+  }
+});

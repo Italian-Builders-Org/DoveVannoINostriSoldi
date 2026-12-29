@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import styles from "../legal-page.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/privacy",
   title: "Privacy",
   description: "Come trattiamo i dati tecnici necessari a erogare il sito.",
-};
+});
 
 export default function PrivacyPage() {
   return (
@@ -148,6 +149,19 @@ export default function PrivacyPage() {
           memoria per limitare gli invii ripetuti; non viene scritto nella issue né nei log
           applicativi, che non registrano il contenuto della segnalazione. Il testo inviato è
           conservato da GitHub secondo le sue condizioni: non inserire dati personali.
+        </p>
+      </section>
+
+      <section className="panel" id="contatti-dvns-law">
+        <h2 className="panel-title">Contatti per DVNS Law</h2>
+        <p>
+          Se compili il modulo nella pagina di DVNS Law salviamo il tuo indirizzo email, il profilo che scegli, il
+          messaggio se lo scrivi, la data e la versione di questa informativa. Il titolare del
+          trattamento è Domenico Gagliardi, per il progetto DVNS. Con il tuo consenso usiamo questi dati soltanto per
+          scriverti di DVNS Law, non per altri progetti. Restano su Supabase, in una
+          tabella separata che il sito non può leggere, e non li passiamo ad altri senza chiedertelo prima. Li cancelliamo dopo 12 mesi dall&apos;invio. Puoi chiederne la
+          cancellazione anche prima, in ogni momento, scrivendo a{" "}
+          <a href="mailto:gagliardidomenico46@gmail.com">gagliardidomenico46@gmail.com</a>.
         </p>
       </section>
 

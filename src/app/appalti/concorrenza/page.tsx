@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import {
@@ -10,20 +10,24 @@ import {
   type AppaltiConcorrenzaIndicatore,
 } from "@/lib/appalti-concorrenza";
 import { tryLoadAppaltiConcorrenza } from "@/lib/appalti-concorrenza-store";
+import { SALTI_FONTE } from "@/lib/controlli-radar-anomalie";
 import { integer, longDate } from "@/lib/format";
 
 import base from "../appalti.module.css";
 import { ScrollRegion } from "../scroll-region";
 import styles from "./concorrenza.module.css";
+import { OffertaUnicaPanel } from "./offerta-unica-section";
+import { AffidamentiSenzaGaraPanel, InEvidenzaPanel, SubappaltiPanel } from "./senza-gara-section";
 
 const PAGE_PATH = "/appalti/concorrenza";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/appalti/concorrenza",
   title: "Concorrenza nelle gare pubbliche",
   description:
     "Quante imprese partecipano alle gare pubbliche in Italia: rapporto ANAC gennaio-aprile 2026, Single Market Scoreboard 2024 e avvisi TED sopra soglia UE 2024-2026.",
   alternates: { canonical: PAGE_PATH },
-};
+});
 
 export const dynamic = "force-dynamic";
 
@@ -974,6 +978,8 @@ function DomandePanel({ data }: { data: AppaltiConcorrenzaData }) {
 }
 
 function FontiPanel({ data }: { data: AppaltiConcorrenzaData }) {
+  // I salti dei fornitori stanno solo in /controlli/radar-anomalie, con la loro fonte.
+  const fontiPagina = data.fonti.filter((f) => f.id !== SALTI_FONTE);
   return (
     <section className={`panel ${base.sourcePanel}`} aria-labelledby="fonti-title">
       <h2 id="fonti-title" className="panel-title">Fonti, licenze e limiti</h2>
@@ -982,7 +988,7 @@ function FontiPanel({ data }: { data: AppaltiConcorrenzaData }) {
         indichiamo periodo, licenza e limiti.
       </p>
       <dl className={`${base.sourceList} ${styles.fonti}`}>
-        {data.fonti.map((fonte) => (
+        {fontiPagina.map((fonte) => (
           <div key={fonte.id}>
             <dt>{fonte.ente}</dt>
             <dd>
@@ -1008,7 +1014,7 @@ function FontiPanel({ data }: { data: AppaltiConcorrenzaData }) {
       <details className={base.methodDetails}>
         <summary>Cosa non sappiamo ancora</summary>
         <ul>
-          {data.fonti
+          {fontiPagina
             .filter((f) => f.lacune)
             .map((f) => (
               <li key={f.id}>
@@ -1017,7 +1023,7 @@ function FontiPanel({ data }: { data: AppaltiConcorrenzaData }) {
             ))}
         </ul>
       </details>
-      {data.fonti.some((f) => f.caricata && f.id !== SIM && f.licenza.includes("CC BY-SA")) ? (
+      {fontiPagina.some((f) => f.caricata && f.id !== SIM && f.licenza.includes("CC BY-SA")) ? (
         <p className={base.note}>
           I dati aggregati qui pubblicati a partire da fonti in CC BY-SA 4.0 sono condivisi con la stessa licenza.
         </p>
@@ -1036,7 +1042,6 @@ export default async function ConcorrenzaPage() {
     <main className={`shell page ${base.page}`}>
       <div className={base.intro}>
         <div className="page-intro">
-          <p className="eyebrow">Appalti · Concorrenza nelle gare</p>
           <h1>Quante imprese partecipano alle gare pubbliche</h1>
           <p>
             Quante offerte arrivano a ogni gara, quanto pesa il prezzo e quali requisiti si chiedono alle imprese,
@@ -1049,6 +1054,7 @@ export default async function ConcorrenzaPage() {
           </span>
           <span>· Commissione UE, Scoreboard 2024</span>
           <span>· TED, avvisi 2024-2026</span>
+          <span>· ANAC, aggiudicatari e subappalti 2019-2025</span>
         </p>
       </div>
 
@@ -1060,7 +1066,11 @@ export default async function ConcorrenzaPage() {
       ) : (
         <>
           <Headline rows={data.indicatori} />
+          <InEvidenzaPanel rows={data.indicatori} />
           <Caveats data={data} />
+          <OffertaUnicaPanel rows={data.indicatori} />
+          <AffidamentiSenzaGaraPanel rows={data.indicatori} />
+          <SubappaltiPanel rows={data.indicatori} />
           <PartecipantiPanel rows={data.indicatori} />
           <AndamentoRegioniPanel rows={data.indicatori} />
           <NaturaPanel rows={data.indicatori} />

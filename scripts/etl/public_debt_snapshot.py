@@ -702,8 +702,9 @@ def validate_snapshot(snapshot: dict[str, Any], *, now: str | None = None) -> li
     borrowing = _safe_integer(change.get("borrowingRequirementCents"), "fabbisogno")
     transactions = _safe_integer(change.get("debtInstrumentTransactionsCents"), "transazioni debito")
     raw_liquidity = _safe_integer(change.get("rawLiquidityChangeCents"), "variazione liquidità")
-    if transactions + raw_liquidity != borrowing:
-        _fail("riconciliazione fabbisogno fallita")
+    # The three series are published in tenths of a million and rounded one by
+    # one, so the identity can miss by one source unit (first seen in October 2026).
+    _near(transactions + raw_liquidity, borrowing, "fabbisogno")
     liquidity = _safe_integer(change.get("liquidityContributionCents"), "contributo liquidità")
     if liquidity != -raw_liquidity:
         _fail("riconciliazione liquidità fallita")

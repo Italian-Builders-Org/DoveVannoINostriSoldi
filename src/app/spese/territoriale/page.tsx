@@ -1,16 +1,23 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+
+import dossier from "@/components/dossier/dossier.module.css";
+import { importo, miliardi, numero, pct } from "@/components/dossier/formato";
+import { Fonti, Indice, Sezione } from "@/components/dossier/parti";
+import { Classifica } from "@/components/istituzioni/grafici";
 import Pagination from "@/components/pagination";
-import { integer } from "@/lib/format";
+import { RegionCrestAttribution } from "@/components/region-crest";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import { offsetFromPage, pageCountFromTotal, pageFromOffset } from "@/lib/pagination";
 import {
-  formatRgsTerritorialValue,
   queryRgsTerritorial,
   RGS_TERRITORIAL_DEFAULT_LIMIT,
+  type RgsTerritorialMeasureId,
   rgsTerritorialMeasures,
   RgsTerritorialQueryError,
   rgsTerritorialSnapshot,
 } from "@/lib/rgs-territorial-snapshot";
+import { macroAreasPerInhabitant, nationalAmount, nationalDebtInterestCents, nationalMissions, readableLabel, readableTerritory, regionsPerInhabitant } from "@/lib/rgs-territorial-summary";
+
 import styles from "./territoriale.module.css";
 
 type SearchValue = string | string[] | undefined;
@@ -25,17 +32,37 @@ type TerritorialPageProps = {
   }>;
 };
 
-export const metadata: Metadata = {
-  title: "Spesa statale per territorio destinatario",
+export const metadata = publicPageMetadata({
+  path: "/spese/territoriale",
+  title: "Quanto spende lo Stato in ogni regione",
   description:
-    "Distribuzione territoriale RGS 2023 del Bilancio dello Stato: 5.067 combinazioni dimensionali e quattro misure tenute separate.",
-};
+    "La spesa del bilancio dello Stato regione per regione nel 2023: totale, per abitante, per chilometro quadrato e in rapporto al PIL, con le missioni che pesano di più.",
+});
 
 const LEVEL_LABELS = {
   national: "Italia",
-  macroarea: "Macroaree",
+  macroarea: "Grandi aree",
   region: "Regioni",
 } as const;
+
+const MEASURE_LABELS: Readonly<Record<RgsTerritorialMeasureId, string>> = {
+  absolute: "Totale",
+  "gdp-share": "% del PIL",
+  "per-inhabitant": "Per abitante",
+  "per-square-kilometre": "Per km²",
+};
+
+// The snapshot never changes while the server runs: the reading above the table is worked out once.
+const italia = nationalAmount();
+const regioni = regionsPerInhabitant();
+const aree = macroAreasPerInhabitant();
+const missioni = nationalMissions();
+const interessi = nationalDebtInterestCents();
+/** Valle d'Aosta, Trentino-Alto Adige, Friuli-Venezia Giulia, Sicily and Sardinia. */
+const STATUTO_SPECIALE = ["02", "04", "06", "19", "20"];
+const ultimaSpeciale = 1 + regioni.findLastIndex((r) => STATUTO_SPECIALE.includes(r.code));
+const { source, year } = rgsTerritorialSnapshot;
+const perAbitante = (cents: number) => `${numero(cents / 100)} €`;
 
 function paginationHref(
   result: ReturnType<typeof queryRgsTerritorial>,
@@ -48,7 +75,7 @@ function paginationHref(
   });
   if (result.query.territory) query.set("territorio", result.query.territory);
   if (offset > 0) query.set("offset", String(offset));
-  return `/spese/territoriale?${query.toString()}`;
+  return `/spese/territoriale?${query.toString()}#tabella`;
 }
 
 /** `pagina` is the readable form of `offset`; an explicit offset still wins. */
@@ -79,7 +106,7 @@ function safeQuery(params: Awaited<TerritorialPageProps["searchParams"]>) {
     };
   } catch (error) {
     if (!(error instanceof RgsTerritorialQueryError)) throw error;
-    return { result: queryRgsTerritorial(), error: error.message };
+    return { result: queryRgsTerritorial(), error: "Questa scelta non esiste nei dati. Qui sotto ci sono tutte le regioni." };
   }
 }
 
@@ -88,138 +115,145 @@ export default async function RgsTerritorialPage({ searchParams }: TerritorialPa
   const { result, error } = safeQuery(params);
   const firstVisible = result.rows.length === 0 ? 0 : result.pagination.offset + 1;
   const lastVisible = result.pagination.offset + result.pagination.returned;
-  const reconciliation = rgsTerritorialSnapshot.reconciliation;
+  const autonomie = missioni.find((m) => m.code === "003")!;
+  const [prima, ultima] = [regioni[0], regioni.at(-1)!];
 
   return (
-    <main className={`shell page ${styles.page}`}>
+    <main className={`shell page ${dossier.pagina}`}>
       <header className="page-intro">
-        <p className={styles.eyebrow}>Bilancio dello Stato · 2023</p>
-        <h1>Spesa statale per territorio</h1>
-        <p>
-          Spesa del Bilancio dello Stato per regione, macroarea o Italia. Scegli il territorio e confronta totale, quota del PIL, importo per abitante o per km².
-        </p>
+        <h1>Quanto spende lo Stato in ogni regione</h1>
+        <p>La spesa del bilancio dello Stato nel {year} divisa per regione: quanto arriva a persona, per che cosa e tutti gli importi da filtrare.</p>
       </header>
+      <dl className="stat-strip">
+        <div><dt>In tutta Italia</dt><dd>{miliardi(italia.totalCents)}</dd><span className="stat-note">spesa divisa fra le regioni</span></div>
+        <div><dt>Per abitante</dt><dd>{perAbitante(italia.perInhabitantCents)}</dd><span className="stat-note">media italiana</span></div>
+        <div><dt>La più alta</dt><dd>{perAbitante(prima.perInhabitantCents)}</dd><span className="stat-note">{prima.name}, per abitante</span></div>
+        <div><dt>La più bassa</dt><dd>{perAbitante(ultima.perInhabitantCents)}</dd><span className="stat-note">{ultima.name}, per abitante</span></div>
+      </dl>
+      <Indice voci={[["regioni", "Regioni"], ["missioni", "Per che cosa"], ["tabella", "Tutti gli importi"], ["metodo", "Fonti"]]} />
 
-      <nav className={styles.quickMeasures} aria-label="Scelte rapide della misura RGS">
-        {rgsTerritorialMeasures.map((measure) => (
-          <Link
-            key={measure.id}
-            href={`/spese/territoriale?livello=${result.query.level}&misura=${measure.id}&limit=${result.pagination.limit}`}
-            aria-current={result.query.measure === measure.id ? "page" : undefined}
-          >
-            {measure.id === "absolute" ? "Totale" : measure.id === "gdp-share" ? "% PIL" : measure.id === "per-inhabitant" ? "Per abitante" : "Per km²"}
-          </Link>
-        ))}
-      </nav>
+      <Sezione id="regioni" titolo="Regione per regione">
+        <p>Spesa dello Stato per abitante e, in piccolo, il totale di ogni regione.</p>
+        <Classifica etichetta="Spesa statale per abitante" righe={regioni.map((r) => ({ id: r.code, nome: r.name, codice: r.code, valore: r.perInhabitantCents, testo: perAbitante(r.perInhabitantCents), nota: importo(r.totalCents), scelta: r.perInhabitantCents > italia.perInhabitantCents }))} />
+        <p className={dossier.nota}>In grassetto le regioni sopra la media italiana. Le cinque regioni a statuto speciale sono tutte fra le prime {ultimaSpeciale}.</p>
+        <h3>Le grandi aree</h3>
+        <ul className={dossier.barre} data-aree>
+          {aree.map((a) => <li key={a.label}><span>{readableTerritory(a.label)}</span><strong>{perAbitante(a.perInhabitantCents)}</strong><i><b style={{ width: `${(100 * a.perInhabitantCents) / aree[0].perInhabitantCents}%` }} /></i><small>{miliardi(a.totalCents)} in totale</small></li>)}
+        </ul>
+        <RegionCrestAttribution />
+      </Sezione>
 
-      <section className={`panel ${styles.filterPanel}`} aria-labelledby="territorial-filter-title">
-        <div className={styles.sectionHead}>
-          <div>
-            <h2 className="panel-title" id="territorial-filter-title">Scegli livello, territorio e misura</h2>
-            <p>Ogni tabella mostra una misura e un livello territoriale.</p>
+      <Sezione id="missioni" titolo="Per che cosa">
+        <p>
+          Su 100 euro, {pct(autonomie.totalCents, italia.totalCents).replace("%", "")} passano dallo Stato a Regioni, Province e Comuni, che poi li spendono. Dentro c&apos;è anche la parte statale dei soldi per la sanità.
+        </p>
+        <ul className={dossier.barre} data-missioni>
+          {missioni.slice(0, 10).map((m) => <li key={m.code}><span>{m.name}</span><strong>{miliardi(m.totalCents)}</strong><i><b style={{ width: `${(100 * m.totalCents) / missioni[0].totalCents}%` }} /></i><small>{pct(m.totalCents, italia.totalCents)} del totale</small></li>)}
+        </ul>
+        <details className="data-details">
+          <summary>Tutte le missioni</summary>
+          <div className="table-scroll" role="region" aria-label="Spesa statale per missione in Italia" tabIndex={0}>
+            <table className="table">
+              <thead><tr><th scope="col">Missione</th><th scope="col" className="num">Totale</th><th scope="col" className="num">Per abitante</th></tr></thead>
+              <tbody>{missioni.map((m) => <tr key={m.code}><th scope="row">{m.name}</th><td className="num">{importo(m.totalCents)}</td><td className="num">{perAbitante(m.perInhabitantCents)}</td></tr>)}</tbody>
+            </table>
           </div>
-          <span className="tag tag-neutral">{integer(result.pagination.total)} combinazioni nel filtro</span>
-        </div>
-        <form action="/spese/territoriale" method="get" className={styles.filterForm}>
+        </details>
+      </Sezione>
+
+      <Sezione id="tabella" titolo="Tutti gli importi">
+        <nav className={styles.quickMeasures} aria-label="Unità degli importi">
+          {rgsTerritorialMeasures.map((measure) => (
+            <Link
+              key={measure.id}
+              prefetch={false}
+              scroll={false}
+              href={`/spese/territoriale?${new URLSearchParams({ livello: result.query.level, ...(result.query.territory ? { territorio: result.query.territory } : {}), misura: measure.id, limit: String(result.pagination.limit) })}`}
+              aria-current={result.query.measure === measure.id ? "page" : undefined}
+            >
+              {MEASURE_LABELS[measure.id]}
+            </Link>
+          ))}
+        </nav>
+        <form action="/spese/territoriale#tabella" method="get" className={`filter-grid ${styles.filterForm}`}>
           <label>
             <span>Livello</span>
-            <select name="livello" defaultValue={result.query.level}>
+            <select name="livello" defaultValue={result.query.level} key={result.query.level}>
               <option value="region">Regioni</option>
-              <option value="macroarea">Macroaree</option>
+              <option value="macroarea">Grandi aree</option>
               <option value="national">Italia</option>
             </select>
           </label>
           <label>
             <span>Territorio</span>
-            <select name="territorio" defaultValue={result.query.territory ?? ""}>
-              <option value="">Tutti nel livello</option>
+            <select name="territorio" defaultValue={result.query.territory ?? ""} key={result.query.territory ?? ""}>
+              <option value="">Tutti</option>
               {(["national", "macroarea", "region"] as const).map((level) => (
                 <optgroup label={LEVEL_LABELS[level]} key={level}>
                   {rgsTerritorialSnapshot.dimensions.territories
                     .filter((territory) => territory.level === level)
                     .map((territory) => (
-                      <option value={territory.label} key={territory.label}>{territory.label}</option>
+                      <option value={territory.label} key={territory.label}>{readableTerritory(territory.label)}</option>
                     ))}
                 </optgroup>
               ))}
             </select>
           </label>
-          <label className={styles.measureField}>
+          <label>
             <span>Misura</span>
-            <select name="misura" defaultValue={result.query.measure}>
+            <select name="misura" defaultValue={result.query.measure} key={result.query.measure}>
               {rgsTerritorialMeasures.map((measure) => (
-                <option value={measure.id} key={measure.id}>{measure.label}</option>
+                <option value={measure.id} key={measure.id}>{MEASURE_LABELS[measure.id]}</option>
               ))}
             </select>
           </label>
           <input type="hidden" name="limit" value={result.pagination.limit} />
-          <button className="btn btn-primary" type="submit">Applica filtri</button>
+          <button className="btn btn-primary" type="submit">Mostra</button>
         </form>
-        {error ? <p className={styles.error} role="alert">{error} Sono mostrate le regioni con valori assoluti.</p> : null}
-      </section>
-
-      <section className={`panel ${styles.tablePanel}`} aria-labelledby="territorial-rows-title">
-        <div className={styles.sectionHead}>
-          <div>
-            <h2 className="panel-title" id="territorial-rows-title">
-              {LEVEL_LABELS[result.query.level]} · {result.measure.label}
-            </h2>
-            <p>
-              {result.rows.length === 0
-                ? "Nessuna combinazione nel perimetro selezionato."
-                : `Righe ${integer(firstVisible)}-${integer(lastVisible)} di ${integer(result.pagination.total)}.`}
-            </p>
-          </div>
-          <span className="tag tag-neutral">
-            {result.measure.denominatorStatus === "publisher_derived_not_versioned"
-              ? "Denominatore editore non versionato"
-              : "Valore assoluto"}
-          </span>
-        </div>
-        {result.rows.length > 0 ? (
-          <div className={`table-scroll ${styles.dataTable}`} role="region" aria-label="Distribuzione territoriale della spesa statale RGS" tabIndex={0}>
-            <table className="table">
-              <caption>Una sola misura e un solo livello territoriale per tabella</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Territorio</th>
-                  <th scope="col">Titolo</th>
-                  <th scope="col">Categoria</th>
-                  <th scope="col">Missione</th>
-                  <th scope="col" className="num">Valore pubblicato</th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.rows.map((row) => (
-                  <tr key={row.id}>
-                    <th scope="row">{row.territory}</th>
-                    <td>{row.title}</td>
-                    <td>{row.category}</td>
-                    <td>{row.mission}</td>
-                    <td className={`num ${styles.amount}`}>
-                      <strong>{row.formattedValue}</strong>
-                      {row.value === 0 ? <small>zero osservato nel CSV</small> : null}
-                    </td>
+        {error ? <p className={styles.error} role="alert">{error}</p> : null}
+        <h3>{result.query.territory ? readableTerritory(result.query.territory) : LEVEL_LABELS[result.query.level]}, {MEASURE_LABELS[result.query.measure].replace(/^[TP]/u, (c) => c.toLowerCase())}</h3>
+        {result.rows.length === 0 ? <p>Nessun importo in questa pagina.</p> : (
+          <>
+            <p>Importi da {numero(firstVisible)} a {numero(lastVisible)} su {numero(result.pagination.total)}.</p>
+            <div className={`table-scroll ${styles.dataTable}`} role="region" aria-label="Spesa dello Stato per territorio, tipo e missione" tabIndex={0}>
+              <table role="table" className="table table-stack">
+                <caption>Spesa dello Stato {year}, {MEASURE_LABELS[result.query.measure].toLowerCase()}</caption>
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th role="columnheader" scope="col">Territorio</th>
+                    <th role="columnheader" scope="col">Parte del bilancio</th>
+                    <th role="columnheader" scope="col">Tipo di spesa</th>
+                    <th role="columnheader" scope="col">Missione</th>
+                    <th role="columnheader" scope="col" className="num">Importo</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : null}
+                </thead>
+                <tbody role="rowgroup">
+                  {result.rows.map((row, index) => {
+                    const previous = result.rows[index - 1];
+                    const continued = previous?.territory === row.territory &&
+                      previous.title === row.title && previous.category === row.category;
+                    return (
+                      <tr role="row" key={row.id} className={continued ? styles.continued : undefined}>
+                        <th role="rowheader" scope="row">{readableTerritory(row.territory)}</th>
+                        <td role="cell">{readableLabel(row.title)}</td>
+                        <td role="cell">{readableLabel(row.category)}</td>
+                        <td role="cell">{readableLabel(row.mission)}</td>
+                        <td role="cell" className={`num ${styles.amount}`}><strong>{row.formattedValue}</strong></td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
         <Pagination
-          label="Pagine della distribuzione territoriale RGS"
+          label="Pagine degli importi"
           page={pageFromOffset(result.pagination.offset, result.pagination.limit)}
           pageCount={pageCountFromTotal(result.pagination.total, result.pagination.limit)}
-          summary={
-            result.rows.length > 0
-              ? `righe ${integer(firstVisible)}-${integer(lastVisible)} di ${integer(result.pagination.total)}`
-              : undefined
-          }
-          hrefForPage={(target) =>
-            paginationHref(result, offsetFromPage(target, result.pagination.limit))
-          }
+          hrefForPage={(target) => paginationHref(result, offsetFromPage(target, result.pagination.limit))}
           jump={{
-            action: "/spese/territoriale",
+            action: "/spese/territoriale#tabella",
             pageParam: "pagina",
             fields: {
               livello: result.query.level,
@@ -229,116 +263,26 @@ export default async function RgsTerritorialPage({ searchParams }: TerritorialPa
             },
           }}
         />
-      </section>
+        <p className={dossier.nota}>Un importo pari a zero è scritto così nei dati ufficiali, di solito perché è troppo piccolo per l&apos;arrotondamento. Le combinazioni che mancano nei dati ufficiali non sono in elenco.</p>
+      </Sezione>
 
-      <section className={`panel ${styles.reconciliationPanel}`} aria-labelledby="territorial-reconciliation-title">
-        <div className={styles.sectionHead}>
-          <div>
-            <h2 className="panel-title" id="territorial-reconciliation-title">Controllo di riconciliazione</h2>
-            <p>Tre letture indipendenti dei valori assoluti; gli scarti sono arrotondamenti, non importi da sommare.</p>
-          </div>
-        </div>
-        <div className={`table-scroll ${styles.reconciliationTable}`} role="region" aria-label="Riconciliazione dei livelli territoriali" tabIndex={0}>
-          <table className="table">
-            <caption>Confronto indipendente fra totale nazionale, macroaree e regioni</caption>
-            <thead>
-              <tr>
-                <th scope="col">Livello</th>
-                <th scope="col" className="num">Valori assoluti</th>
-                <th scope="col" className="num">Scarto rispetto a Italia</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Italia</th>
-                <td className="num">{formatRgsTerritorialValue(reconciliation.nationalHundredthsMillionEur, "absolute")}</td>
-                <td className="num">riferimento</td>
-              </tr>
-              <tr>
-                <th scope="row">Somma interna delle macroaree</th>
-                <td className="num">{formatRgsTerritorialValue(reconciliation.macroareasHundredthsMillionEur, "absolute")}</td>
-                <td className="num">-0,04 mln €</td>
-              </tr>
-              <tr>
-                <th scope="row">Somma interna delle regioni</th>
-                <td className="num">{formatRgsTerritorialValue(reconciliation.regionsHundredthsMillionEur, "absolute")}</td>
-                <td className="num">-0,09 mln €</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <details className="data-details">
-        <summary>Fonte, copertura e limiti</summary>
-      <section className={`stat-strip ${styles.stats}`} aria-label="Copertura RGS territoriale">
-        <div>
-          <span className="stat-label">Righe sorgente</span>
-          <span className="stat-value">{integer(rgsTerritorialSnapshot.coverage.sourceRows)}</span>
-          <span className="stat-note">5.067 combinazioni per quattro misure</span>
-        </div>
-        <div>
-          <span className="stat-label">Combinazioni dimensionali</span>
-          <span className="stat-value">{integer(rgsTerritorialSnapshot.coverage.dimensionRows)}</span>
-          <span className="stat-note">territorio, titolo, categoria e missione</span>
-        </div>
-        <div>
-          <span className="stat-label">Misure autonome</span>
-          <span className="stat-value">{integer(rgsTerritorialSnapshot.dimensions.measures.length)}</span>
-          <span className="stat-note">nessuna somma fra unità diverse</span>
-        </div>
-        <div>
-          <span className="stat-label">Zeri osservati</span>
-          <span className="stat-value">{integer(rgsTerritorialSnapshot.coverage.zeroValues)}</span>
-          <span className="stat-note">una riga assente non diventa zero</span>
-        </div>
-      </section>
-
-      <section className="notice warning-notice scope-notice" aria-labelledby="territorial-boundary-title">
-        <h2 id="territorial-boundary-title">Non sommare Italia, macroaree e regioni</h2>
+      <Sezione id="metodo" titolo="Come leggere i numeri">
         <p>
-          Sono tre livelli dello stesso conto e non devono essere sommati insieme. Ogni ricerca usa
-          un solo livello e una sola misura. PIL e euro per abitante usano denominatori calcolati
-          dall&apos;editore ma non versionati nel record: non li ricalcoliamo né li sommiamo.
+          I dati riguardano solo il bilancio dello Stato. La spesa di INPS, Regioni e Comuni è molto più ampia: per averla tutta insieme c&apos;è la pagina <Link href="/territori/fisco" prefetch={false}>Entrate e spese pubbliche per regione</Link>.
         </p>
-      </section>
-
-      <section className={`notice ${styles.debtNotice}`} aria-labelledby="territorial-debt-title">
-        <h2 id="territorial-debt-title">Interessi e debito: limiti della fonte</h2>
         <p>
-          Per l’Italia, categoria 09 e missione 034 danno 8.057,70 milioni di euro. La scheda RGS
-          parla di dati al netto degli interessi sul debito, ma il CSV tiene queste etichette. Qui non
-          le cancelliamo e non decidiamo da soli cosa rientra nel perimetro.
+          Italia, grandi aree e regioni sono tre modi di leggere gli stessi soldi e non vanno sommati. Per i valori a persona, per chilometro quadrato e in rapporto al PIL la Ragioneria fa la divisione, ma non indica la popolazione e il PIL che ha usato.
+          La Ragioneria dice anche di escludere gli interessi sul debito, ma nei dati ci sono {importo(interessi)} con questa etichetta: qui li lasciamo.
         </p>
-      </section>
-
-      <section className={`panel ${styles.sourcePanel}`} aria-labelledby="territorial-source-title">
-        <div className={styles.sectionHead}>
-          <div>
-            <h2 className="panel-title" id="territorial-source-title">Fonte ufficiale</h2>
-            <p>Ragioneria Generale dello Stato, record {rgsTerritorialSnapshot.source.recordId}.</p>
-          </div>
-          <a className="link-external" href={rgsTerritorialSnapshot.source.landingUrl} target="_blank" rel="noreferrer">Scheda RGS</a>
-        </div>
-        <div className={styles.sourceLinks}>
-          <a className="link-external" href={rgsTerritorialSnapshot.source.csvUrl} target="_blank" rel="noreferrer">CSV ufficiale</a>
-          <a className="link-external" href={rgsTerritorialSnapshot.source.schemaUrl} target="_blank" rel="noreferrer">Schema RGS</a>
-        </div>
-        <dl className={styles.sourceDetails}>
-          <div><dt>Osservazione dati</dt><dd>{rgsTerritorialSnapshot.source.dataObservedAt}</dd></div>
-          <div><dt>Encoding</dt><dd>{rgsTerritorialSnapshot.source.encoding}</dd></div>
-          <div><dt>Licenza nel record</dt><dd>non dichiarata</dd></div>
-        </dl>
-        <code className={styles.hash}>SHA-256 sorgente: {rgsTerritorialSnapshot.source.sourceSha256}</code>
-      </section>
-
-      <section className={`panel ${styles.caveatPanel}`} aria-labelledby="territorial-caveats-title">
-        <h2 className="panel-title" id="territorial-caveats-title">Limiti dichiarati nello snapshot</h2>
-        <ul>
-          {rgsTerritorialSnapshot.caveats.map((caveat) => <li key={caveat}>{caveat}</li>)}
-        </ul>
-      </section>
-      </details>
+        <Fonti
+          aggiornato={source.downloadObservedAt}
+          fonti={[
+            { id: "scheda", nome: "Spesa del bilancio dello Stato per regione", ente: source.publisher, url: source.landingUrl, periodo: String(year) },
+            { id: "csv", nome: "File completo", ente: source.publisher, url: source.csvUrl, periodo: String(year) },
+            { id: "campi", nome: "Descrizione dei campi", ente: source.publisher, url: source.schemaUrl, periodo: "metodo" },
+          ]}
+        />
+      </Sezione>
     </main>
   );
 }

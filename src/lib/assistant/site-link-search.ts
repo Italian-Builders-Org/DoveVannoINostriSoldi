@@ -13,13 +13,13 @@ const TITLE: ReadonlySet<SearchMatchReason> = new Set(["title-exact", "title-pre
 const TITLE_OR_ALIAS: ReadonlySet<SearchMatchReason> = new Set([...TITLE, "alias"]);
 const ANY_FIELD: ReadonlySet<SearchMatchReason> = new Set([...TITLE_OR_ALIAS, "description"]);
 
-const EXCLUDED_PATHS = new Set(["/", "/cerca", "/privacy", "/termini", "/supporto", "/supporter"]);
+const EXCLUDED_PATHS = new Set(["/", "/cerca", "/privacy", "/termini", "/supporto"]);
 const EXCLUDED_PREFIXES = ["/mcp", "/api/", "/assistente", "/enti/"];
 // Studies cover one topic in depth: suggest one only when its title matches.
 const TITLE_ONLY_PREFIXES = ["/studi/", "/paper/"];
 
 /** Question words and terms too broad to identify a page on their own. */
-const STOPWORDS = new Set([
+export const STOPWORDS: ReadonlySet<string> = new Set([
   "cosa", "come", "dove", "quando", "quale", "quali", "quanto", "quanta", "quanti", "quante",
   "perche", "chi", "che", "cui", "sono", "siete", "sei", "puoi", "posso", "potete", "vuoi",
   "hanno", "avete", "abbiamo", "fanno", "fare", "fatto", "stato", "stati", "stata", "state",

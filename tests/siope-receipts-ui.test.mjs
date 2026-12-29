@@ -7,7 +7,7 @@ import ts from "typescript";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import "./helpers/register-ts-alias.mjs";
-import { receiptsPageFilters, receiptsPageHref, receiptsPeriodLabel, receiptsStatusLabel } from "../src/app/entrate/receipts-view.ts";
+import { receiptsPageFilters, receiptsPageHref, receiptsPeriodLabel } from "../src/app/entrate/receipts-view.ts";
 import { activeNavSection, SITE_MAP_GROUPS } from "../src/lib/site-navigation.ts";
 import { LLMS_DISCOVERY_PATHS, PUBLIC_INDEXABLE_PATHS } from "../src/lib/public-discovery.ts";
 
@@ -57,14 +57,14 @@ const fixtureUrl = `data:text/javascript,${encodeURIComponent(`
 `)}`;
 const linkUrl = `data:text/javascript,${encodeURIComponent(`import { createElement } from ${JSON.stringify(new URL("../node_modules/react/index.js", import.meta.url).href)}; export default function Link(props) { return createElement('a', props); }`)}`;
 const cssUrl = `data:text/javascript,${encodeURIComponent("export default new Proxy({}, {get: (_, key) => String(key)});")}`;
-const owned = { test: (url) => /\/src\/app\/(?:entrate\/|enti\/\[codice\]\/municipality-receipts\.tsx)/.test(decodeURIComponent(url)) };
+const owned = { test: (url) => /\/src\/(?:app\/(?:entrate\/|enti\/\[codice\]\/municipality-receipts\.tsx)|components\/(?:dossier\/|grafici-cifre))/.test(decodeURIComponent(url)) };
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === "@/lib/siope-receipts" && owned.test(context.parentURL ?? "")) return { url: fixtureUrl, shortCircuit: true };
     if (specifier === "next/link") return { url: linkUrl, shortCircuit: true };
     if (specifier.endsWith(".module.css")) return { url: cssUrl, shortCircuit: true };
     if (specifier.startsWith(".") && owned.test(context.parentURL ?? "") && !/\.[a-z]+$/.test(specifier)) {
-      const extension = specifier.endsWith("receipts-view") ? ".ts" : ".tsx";
+      const extension = /(?:receipts-view|voci|formato)$/.test(specifier) ? ".ts" : ".tsx";
       return nextResolve(new URL(`${specifier}${extension}`, context.parentURL).href, context);
     }
     return nextResolve(specifier, context);
@@ -94,14 +94,13 @@ test("receipts filters reject malformed or repeated parameters and cap the page 
   assert.equal(receiptsPageFilters({ q: "", regione: "" }).query, undefined);
 });
 
-test("pagination retains all filters and the observed period stays explicit", () => {
+test("pagination retains all filters and the observed period stays explicit", async () => {
   const href = receiptsPageHref({ year: 2026, region: "Valle d'Aosta", query: "Saint & Pierre", code: "c_test", page: 2 });
   assert.deepEqual(receiptsPageFilters(Object.fromEntries(new URL(href, "https://example.test").searchParams)), { year: 2026, region: "Valle d'Aosta", query: "Saint & Pierre", code: "c_test", limit: 25, offset: 25 });
   assert.equal(receiptsPeriodLabel({ year: 2026, endMonth: 9, completeness: "partial" }), "Gennaio-settembre 2026 · dati parziali");
   assert.equal(receiptsPeriodLabel({ year: 2024, endMonth: 12, completeness: "complete" }), "Anno 2024 · completo");
-  // The page chip reads like Spese and Territori: status first, then the period.
-  assert.equal(receiptsStatusLabel({ year: 2026, endMonth: 9, completeness: "partial" }), "Dati parziali · gennaio-settembre 2026");
-  assert.equal(receiptsStatusLabel({ year: 2024, endMonth: 12, completeness: "complete" }), "Anno 2024 · completo");
+  assert.match(await renderPage(), /da gennaio a settembre 2026\. I dati di settembre sono parziali\./);
+  assert.match(await renderPage({ anno: "2024" }), /da gennaio a dicembre 2024\. Anno completo\./);
 });
 
 test("receipts page renders server-filtered rows, a national context and canonical IPA links", async () => {
@@ -111,15 +110,17 @@ test("receipts page renders server-filtered rows, a national context and canonic
   assert.match(html, /name="regione"/);
   assert.match(html, /name="q"/);
   assert.match(html, /dati parziali/);
-  assert.match(html, /non accertamenti né entrate di competenza/);
-  assert.match(html, /Contesto nazionale, anche con filtri attivi/);
-  assert.match(html, /Incassi dell’intera selezione/);
+  assert.match(html, /accertate e non ancora pagate restano fuori/);
+  assert.match(html, /non misura quanto i cittadini versano/);
+  // The strip stays national while the selection total follows the filters.
+  assert.match(html, /10\.000,00|1\.000\.000,00/);
+  assert.match(html, /Totale della selezione, 2026 parziale: <strong>9\.876,54 €/);
   assert.match(html, /href="\/enti\/c_test#dati-incassi"/);
   assert.doesNotMatch(html, /\/enti\/09876543210|\/enti\/null/);
-  assert.match(html, /Nessun movimento osservato/);
+  assert.match(html, /Nessun incasso registrato/);
   assert.match(html, /pagina=2/);
   assert.match(html, /rel="next"/);
-  assert.match(html, /Movimenti SIOPE/);
+  assert.match(html, /Incassi dei Comuni<\/a>/);
   assert.equal(state.filters.limit, 25);
   assert.equal(state.filters.query, "prova");
 });
@@ -157,6 +158,7 @@ test("a historical December snapshot remains partial when the runtime says parti
   try {
     assert.equal(receiptsPeriodLabel({ year: 2025, endMonth: 12, completeness: "partial" }), "Gennaio-dicembre 2025 · dati parziali");
     const page = await renderPage({ anno: "2025" });
+    assert.match(page, /I dati di dicembre sono parziali\./);
     assert.match(page, /Gennaio-dicembre 2025 · dati parziali/);
     assert.doesNotMatch(page, /Anno 2025 · completo|Anno completo/);
     const municipality = renderToStaticMarkup(createElement(MunicipalityReceipts, { taxCode: row.taxCode }));
@@ -173,7 +175,7 @@ test("a complete 2026 refresh removes partial assertions and labels HTTP source 
   state.latestComplete = true;
   try {
     const page = await renderPage({ anno: "2026" });
-    assert.match(page, /Anno 2026 · completo/);
+    assert.match(page, /da gennaio a dicembre 2026\. Anno completo\./);
     assert.doesNotMatch(page, /dati parziali|2026 è parziale/);
     const municipality = renderToStaticMarkup(createElement(MunicipalityReceipts, { taxCode: row.taxCode }));
     assert.match(municipality, /Anno 2026 · completo/);

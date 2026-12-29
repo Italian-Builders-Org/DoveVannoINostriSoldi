@@ -86,10 +86,10 @@
 .scopeSwitch { align-items: stretch; }
 .workspaceTools { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) 0; }
 .searchWrapper { position: relative; flex: 1; min-width: 130px; }
-.searchField { display: flex; gap: var(--space-3); align-items: center; min-height: 46px; border: 1px solid var(--atlas-line); border-radius: 0; background: var(--atlas-panel); padding: 0 var(--space-3); }
+.searchField { display: flex; gap: var(--space-2); align-items: center; min-height: 46px; background: var(--atlas-panel); padding: 0 var(--space-4); }
 .searchField > svg { flex-shrink: 0; color: var(--atlas-muted); }
 .searchField:focus-within { outline: 2px solid var(--atlas-focus); outline-offset: 2px; }
-.searchField input { width: 100%; min-width: 0; padding: var(--space-3) 0; background: transparent; border: 0; font-size: var(--text-xs); outline: none !important; }
+.searchField input { width: 100%; min-width: 0; padding: var(--space-3) 0; background: transparent; border: 0; font-size: var(--text-md); outline: none !important; }
 .searchField input::-webkit-search-cancel-button { display: none; }
 .searchField input::placeholder { color: var(--atlas-muted); opacity: 1; }
 .searchField .iconButton { min-width: 28px; min-height: 40px; border: 0; padding: 0; }
@@ -116,7 +116,7 @@
 .chamberHeading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) 0 0; }
 .chamberHeading h2 { font-family: var(--font-heading); font-weight: 600; font-size: var(--text-3xl); letter-spacing: var(--tracking-tight); margin-top: var(--space-1); line-height: 1.2; }
 /* Counts and provenance beside a heading: the site chip (.data-status), sentence case. */
-.tag { display: inline-flex; flex: 0 0 auto; align-items: center; font-size: var(--text-xs); color: var(--color-neutral-700); background: var(--color-raised); border: 1px solid var(--color-neutral-300); border-radius: 0; padding: var(--space-1) var(--space-2); font-weight: 600; line-height: 1.4; }
+.tag { display: inline-flex; flex: 0 0 auto; align-items: center; font-size: var(--text-sm); color: var(--color-neutral-700); font-weight: 500; line-height: 1.4; }
 .countMark {
   display: inline-flex;
   align-items: center;
@@ -176,7 +176,8 @@
 /* The transparent border keeps the 32px footprint of the portrait that replaces it on hover,
    so the text beside it does not jump; the content box is the 12px seat. */
 .previewDot { display: inline-block; flex: 0 0 auto; box-sizing: content-box !important; width: 12px; height: 12px; border: 10px solid transparent; border-radius: 50%; background: var(--atlas-muted); background-clip: content-box; }
-.zoomControls { flex-shrink: 0; display: flex; align-items: center; gap: 3px; padding: 3px; border: 1px solid var(--atlas-line); border-radius: 0; }
+.zoomControls { flex-shrink: 0; display: flex; align-items: center; gap: 3px; }
+.zoomControls .iconButton { border-radius: 50%; background: var(--atlas-panel); }
 .iconButton { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; min-height: 38px; border: 0; border-radius: 0; background: transparent; color: var(--atlas-muted); padding: var(--space-2); }
 .zoomReset { min-height: 38px; min-width: 46px; background: transparent; border: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 .legendHeading { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); margin: var(--space-6) 0 var(--space-3); }
@@ -597,12 +598,18 @@
   .filters > div { min-width: 130px; }
   .filters select { font-size: var(--text-lg); }
   .workspaceScroll { overflow: visible; padding: var(--space-4) var(--space-5) var(--space-6); }
-  .mobileDetailsButton { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); width: 100%; min-height: 49px; padding: var(--space-3) var(--space-4); margin-bottom: var(--space-5); border: 1px solid var(--atlas-line); border-radius: 0; background: var(--atlas-panel); text-align: left; font-size: var(--text-xs) !important; }
+  .mobileDetailsButton { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); width: 100%; min-height: 44px; padding: 0; margin-bottom: var(--space-2); border: 0; background: transparent; text-align: left; font-size: var(--text-md) !important; }
   .mobileDetailsButton > span:first-child { font-weight: 600; }
-  .mobileDetailsButton > span:last-child { display: inline-flex; align-items: center; flex: 0 0 auto; gap: var(--space-2); font-size: var(--text-xs); color: var(--atlas-muted); }
-  .chamberHeading { gap: var(--space-3); }
-  .chamberHeading h2 { font-size: var(--text-3xl); }
-  .chamberHeading .tag { font-size: var(--text-xs); padding: var(--space-1) var(--space-2); }
+  .mobileDetailsButton > span:last-child { display: inline-flex; align-items: center; flex: 0 0 auto; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-accent-700); }
+  .chamber .chamberHeading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-1) var(--space-2);
+    padding-top: 0;
+  }
+  .chamber .chamberHeading h2 { font-size: var(--text-xl); margin: 0; }
+  .chamberHeading .tag { grid-column: 1; color: var(--atlas-muted); }
+  .chamberHeading button { grid-area: 1 / 2 / 3; }
   .diagramViewport { margin-top: var(--space-3); min-height: 0; max-height: 60dvh; }
   .diagramViewport:not([data-zoomed="true"]) .hemicycle { max-height: none; }
   .diagramFooter { gap: var(--space-2); padding-top: var(--space-2); }
@@ -629,7 +636,6 @@
 
   .topBar { padding: var(--space-2) var(--space-4) 0; }
   .workspaceScroll { padding: var(--space-4) var(--space-4) var(--space-6); }
-  .chamberHeading h2 { font-size: var(--text-3xl); max-width: 210px; }
   .chamberHeading .eyebrow { font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600); }
   .seatPreview { gap: var(--space-2); }
   .seatPreview small { max-width: 160px; }

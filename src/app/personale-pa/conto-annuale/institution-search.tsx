@@ -31,8 +31,8 @@ export function InstitutionSearch({
   }, [institutions, normalized]);
 
   return (
-    <div className={styles.searchForm}>
-      <label htmlFor="occupazione-search">Cerca un&apos;istituzione</label>
+    <div id="cerca-istituzione" className={`catalog-search ${styles.searchForm}`} role="search" aria-label="Cerca la tua istituzione">
+      <label htmlFor="occupazione-search">Cerca per nome o codice istituzione</label>
       <input
         id="occupazione-search"
         className={styles.searchInput}
@@ -40,7 +40,7 @@ export function InstitutionSearch({
         name="q"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="Es. Roma Capitale, Ministero della difesa, codice 6144"
+        placeholder="Es. Roma Capitale o 6144"
         autoComplete="off"
         spellCheck={false}
       />

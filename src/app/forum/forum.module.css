@@ -324,6 +324,7 @@ div.meta a::after { content: ""; position: absolute; inset: -8px -4px; }
 .avatarBig { width: 112px; height: 112px; border-radius: 6px; }
 .letter { display: grid; place-items: center; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 700; line-height: 1; }
 .avatarBig.letter { font-size: 52px; }
+.address { overflow-wrap: anywhere; }
 .who { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; }
 .editor { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px 32px; align-items: start; }
 .editorFace { display: grid; gap: 6px 16px; justify-items: start; }

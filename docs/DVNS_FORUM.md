@@ -4,8 +4,9 @@ Forum collegato alle issue di GitHub ([#1132](https://github.com/Italian-Builder
 Pagine in `src/app/forum/`, logica in `src/lib/os/`, database in
 `supabase/migrations/20261227131718_dvns_os.sql`,
 `supabase/migrations/20261227132021_dvns_os_agenti.sql`,
-`supabase/migrations/20261227132049_dvns_os_argomenti.sql` e
-`supabase/migrations/20261227153119_dvns_os_telefoni.sql`. Finché manca
+`supabase/migrations/20261227132049_dvns_os_argomenti.sql`,
+`supabase/migrations/20261227153119_dvns_os_telefoni.sql` e
+`supabase/migrations/20261229120000_dvns_os_link.sql`. Finché manca
 `DVNS_OS_DATABASE_URL` tutte le pagine rispondono 404.
 
 Fino al 27 dicembre 2026 si chiamava DVNS OS. Il vecchio nome resta dove chi usa il forum
@@ -47,6 +48,10 @@ la barra, il menu e il piede del forum. Si entra con un codice via email, senza 
 
 - L'iscrizione ha tre passi: modulo (con l'avatar), codice, attesa.
   Finché nessuno la accetta, `/forum/iscriviti` dice che la richiesta è stata inviata.
+- Si compilano nome, email, motivo e il link a un profilo pubblico (X, LinkedIn, un sito). Il link
+  serve a decidere: lo legge solo chi amministra e si cancella con la decisione. Resta, nel
+  profilo, solo per chi lo sceglie nel modulo o lo aggiunge dopo. Il forum non controlla che il
+  profilo sia davvero di chi lo indica.
 - Dopo l'accesso si torna dove si era: `poi` nell'indirizzo, solo per le pagine elencate in
   `src/lib/os/access.ts`. Qualsiasi altro indirizzo porta all'elenco.
 - Il numero della richiesta resta nell'indirizzo (`richiesta`): se il telefono ricarica la

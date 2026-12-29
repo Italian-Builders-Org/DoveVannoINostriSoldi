@@ -116,11 +116,12 @@ class Person {
 const mailsTo = (address) => state.mails.filter((mail) => mail.to[0] === address);
 const lastCode = (address) => /Il tuo codice è (\d{6})/u.exec(mailsTo(address).at(-1)?.text ?? "")?.[1];
 
-async function signUp(person, name, email, why) {
+async function signUp(person, name, email, why, link = "github.com/prova") {
   await person.go("/forum/iscriviti");
   await person.fill("Nome", name);
   await person.fill("Email", email);
   await person.fill("Perché vuoi partecipare?", why);
+  await person.fill("Un tuo profilo pubblico", link);
   await person.page.click("input[name=consenso]");
   await new Promise((resolve) => setTimeout(resolve, 3_100));
   await person.click("Manda la richiesta");
@@ -182,7 +183,7 @@ try {
 
   // A new member ------------------------------------------------------------------------------
   const member = await Person.open("Bruna", MOBILE);
-  await signUp(member, "Bruna", MEMBER, "Lavoro in un ospedale e vorrei capire i dati.");
+  await signUp(member, "Bruna", MEMBER, "Lavoro in un ospedale e vorrei capire i dati.", "www.linkedin.com/in/bruna-prova");
   await member.fill("Codice", lastCode(MEMBER));
   await member.click("Conferma");
   await member.at("/forum/iscriviti");
@@ -195,7 +196,7 @@ try {
   // Asking for a taken name gives one answer, whoever the email belongs to: it must not tell who has an account.
   const signUps = postgres(site.webUrl, { max: 1, onnotice: () => {} });
   for (const email of [MEMBER, "nessuno@example.it"]) {
-    const [{ esito }] = await signUps`select dvns_os.richiedi_codice(gen_random_uuid(), 'x', ${email}, 'bruna', 'Prova', '2026-12-27', '{1,0,1,0,0,0}') as esito`;
+    const [{ esito }] = await signUps`select dvns_os.richiedi_codice(gen_random_uuid(), 'x', ${email}, 'bruna', 'Prova', '2026-12-27', '{1,0,1,0,0,0}', 'https://x.com/prova', false) as esito`;
     assert.equal(esito, "nome_occupato", `la risposta per ${email} non dice se ha un account`);
   }
   await signUps.end();
@@ -203,13 +204,22 @@ try {
   await admin.go("/forum/amministrazione");
   await admin.sees("Lavoro in un ospedale");
   assert.ok(!(await admin.page.content()).includes(MEMBER), "l'email non arriva nella pagina");
+  assert.deepEqual(await admin.page.$eval("a[href*='linkedin.com']", (link) => [link.href, link.firstChild.textContent, link.target, link.rel.includes("noreferrer")]),
+    ["https://www.linkedin.com/in/bruna-prova", "linkedin.com/in/bruna-prova", "_blank", true], "chi decide apre il profilo della persona");
+  await admin.page.screenshot({ path: "artifacts/browser/os-iscrizione-1280.png", fullPage: true });
+  await visitor.go("/forum/u/Bruna");
+  await visitor.noSees("bruna-prova");
   await admin.click("Accetta");
   await admin.sees("Scrivi il motivo della decisione.");
   await admin.fill("Motivo", "Richiesta chiara");
   await admin.click("Accetta");
   await admin.sees("Iscrizione accettata.");
   await until("email di accettazione", () => mailsTo(MEMBER).some((mail) => mail.subject === "Puoi entrare in DVNS Forum"));
-  step("la nuova iscritta aspetta, chi gestisce la accetta con un motivo e non vede l'email");
+  assert.equal((await db`select link from dvns_os.iscritti where email = ${MEMBER}`)[0].link, null, "dopo la decisione il link privato è cancellato");
+  await visitor.go("/forum/u/Bruna");
+  await visitor.sees("qui da");
+  await visitor.noSees("bruna-prova");
+  step("la nuova iscritta aspetta, chi gestisce legge motivo e link, la accetta e non vede l'email. Poi il link sparisce");
 
   // Proposal, approval, issue -----------------------------------------------------------------
   await member.go("/forum");
@@ -318,8 +328,11 @@ try {
   await up.focus();
   await admin.page.keyboard.press("Enter");
   await until("il voto arriva", async () => (await db`select voti from dvns_os.discussioni where gh_numero = ${issue.number}`)[0].voti === 1);
+  // The button ignores a press while the vote before is still on its way.
+  await admin.page.waitForNetworkIdle({ idleTime: 200 });
   await admin.page.keyboard.press("Enter");
   await until("il secondo clic toglie il voto", async () => (await db`select voti from dvns_os.discussioni where gh_numero = ${issue.number}`)[0].voti === 0);
+  await admin.page.waitForNetworkIdle({ idleTime: 200 });
   await admin.page.keyboard.press("Enter");
   await until("il voto torna", async () => (await db`select voti from dvns_os.discussioni where gh_numero = ${issue.number}`)[0].voti === 1);
   await admin.click("Vota contro", "button", outsideId);
@@ -572,6 +585,10 @@ try {
   await member.click("Viso");
   await member.click("Occhiali");
   await member.fill("Due righe su di te", "Infermiera, mi occupo di dati sanitari.");
+  await member.fill("Link", "javascript:alert(1)");
+  await member.click("Salva");
+  await member.sees("Incolla il link di un tuo profilo o sito");
+  await member.fill("Link", "bruna.example.it");
   await member.page.screenshot({ path: "artifacts/browser/os-avatar-390.png", fullPage: true });
   await member.click("Salva");
   await member.at("/forum/profilo");
@@ -579,7 +596,14 @@ try {
   await visitor.go("/forum/u/Bruna");
   await visitor.sees("Infermiera, mi occupo di dati sanitari.");
   await visitor.sees("1 punto");
-  step("avatar e due righe su di sé si cambiano dal profilo e li vedono tutti");
+  assert.equal(await visitor.page.$eval(".os a[rel~=ugc], main a[rel~=ugc]", (link) => link.href), "https://bruna.example.it/");
+  await member.go("/forum/profilo/modifica");
+  await member.fill("Link", "");
+  await member.click("Salva");
+  await member.at("/forum/profilo");
+  await visitor.go("/forum/u/Bruna");
+  await visitor.noSees("bruna.example.it");
+  step("avatar, link e due righe su di sé si cambiano dal profilo e li vedono tutti");
 
   // Feedback ------------------------------------------------------------------------------------
   await visitor.go("/forum/feedback");
@@ -661,6 +685,11 @@ try {
   await guest.fill("Nome", "bruna");
   await guest.fill("Email", "sara@example.it");
   await guest.fill("Perché vuoi partecipare?", "Insegno e seguo i conti della scuola.");
+  await guest.fill("Un tuo profilo pubblico", "x.com");
+  await guest.click("Manda la richiesta");
+  await guest.sees("Incolla il link di un tuo profilo o sito");
+  await guest.fill("Un tuo profilo pubblico", "x.com/sara");
+  await guest.page.click("input[name=mostra]");
   await guest.click("Manda la richiesta");
   await guest.sees("Serve la tua conferma sulla privacy.");
   await guest.page.click("input[name=consenso]");
@@ -675,6 +704,7 @@ try {
   await shot(guest, "codice-1280");
   await guest.click("Cambia email");
   assert.equal(await guest.page.$eval("input[name=nome]", (field) => field.value), "Sara", "quello che era scritto resta");
+  assert.deepEqual(await guest.page.$eval("input[name=link]", ({ form }) => [form.elements.link.value, form.elements.mostra.checked]), ["x.com/sara", true], "resta anche il link");
   await guest.click("Manda la richiesta");
   await mail("sara@example.it", 3);
   await guest.sees("Controlla la tua email");
@@ -699,7 +729,16 @@ try {
   assert.equal(sara.avatar.join(","), face, "l'avatar scelto resta nel profilo");
   await guest.click("Esci");
   await guest.at("/forum");
-  await db`update dvns_os.iscritti set stato = 'attivo' where email = 'sara@example.it'`;
+  // Accepting for real: the link stays, because Sara chose to show it.
+  await visitor.go("/forum/u/Sara");
+  await visitor.noSees("x.com/sara");
+  await admin.go("/forum/amministrazione");
+  await admin.sees("Insegno e seguo i conti della scuola.");
+  await admin.fill("Motivo", "Profilo coerente");
+  await admin.click("Accetta");
+  await admin.sees("Iscrizione accettata.");
+  await visitor.go("/forum/u/Sara");
+  await visitor.sees("x.com/sara");
   await db`update dvns_os.codici set creato = creato - interval '2 hours' where email = 'sara@example.it'`;
   // Another connection: the limit for each one, eight codes in ten minutes, is almost used up here.
   await guest.page.setExtraHTTPHeaders({ "x-forwarded-for": "192.0.2.7" });

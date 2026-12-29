@@ -116,17 +116,18 @@ export type Phone = Readonly<{ indirizzo: string; p256dh: string; auth: string }
 type Session = string | null;
 
 export const store = {
-  requestCode: (id: string, hash: string, email: string, signUp: Readonly<{ nome: string; motivo: string; avatar: readonly number[]; notice: string }> | null) =>
+  requestCode: (id: string, hash: string, email: string, signUp: Readonly<{ nome: string; motivo: string; link: string; mostra: boolean; avatar: readonly number[]; notice: string }> | null) =>
     call<"codice" | "sconosciuta" | "nome_occupato" | "limite">("richiedi_codice", uuid(id), text(hash), text(email),
-      text(signUp?.nome ?? null), text(signUp?.motivo ?? null), text(signUp?.notice ?? null), face(signUp?.avatar ?? null)),
+      text(signUp?.nome ?? null), text(signUp?.motivo ?? null), text(signUp?.notice ?? null), face(signUp?.avatar ?? null),
+      text(signUp?.link ?? null), bool(signUp?.mostra ?? false)),
   confirmCode: (id: string, hash: string, session: string, adminEmail: string) =>
     call<{ esito: "entrato" | "codice_errato" | "scaduto" | "nome_occupato"; stato?: Viewer["stato"]; avvisa?: boolean }>(
       "conferma_codice", uuid(id), text(hash), text(session), text(adminEmail)),
   viewer: (session: string) => call<Viewer | null>("sessione", text(session)),
   signOut: (session: string) => call<unknown>("esci", text(session)),
   deleteAccount: (session: Session) => call<unknown>("elimina_account", text(session)),
-  updateProfile: (session: Session, bio: string, avatar: readonly number[]) =>
-    call<unknown>("aggiorna_profilo", text(session), text(bio), face(avatar)),
+  updateProfile: (session: Session, bio: string, avatar: readonly number[], link: string | null) =>
+    call<unknown>("aggiorna_profilo", text(session), text(bio), face(avatar), text(link)),
 
   list: (session: Session, filter: Readonly<{ sort: Sort; topic?: Topic | null; search?: string | null; author?: string | null; only?: "salvate" | "votate" | null; limit: number; offset?: number }>) =>
     call<Discussion[]>("elenco", text(session), text(filter.sort), text(filter.topic ?? null), text(filter.search ?? null),

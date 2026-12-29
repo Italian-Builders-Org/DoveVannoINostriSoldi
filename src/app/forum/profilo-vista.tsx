@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { plural, type Comment, type Discussion, type Profile, type Viewer } from "@/lib/os/model";
+import { linkText, plural, type Comment, type Discussion, type Profile, type Viewer } from "@/lib/os/model";
 import { WithSide } from "./colonna";
 import { Avatar, CommentLines, DiscussionList } from "./pezzi";
 import s from "./forum.module.css";
@@ -20,6 +20,7 @@ export function ProfileView({ profile, viewer, tabs, current, discussions, comme
         <div className={s.stackTight}>
           <h1>{profile.nome}</h1>
           {profile.bio && <p>{profile.bio}</p>}
+          {profile.link && <p className={s.address}><a href={profile.link} target="_blank" rel="noopener noreferrer nofollow ugc">{linkText(profile.link)}<span className={s.hidden}> (nuova scheda)</span></a></p>}
           <p className={s.mute}>{profile.github === null
             ? `${plural(profile.punti ?? 0, "punto", "punti")}, qui da ${since}`
             : <a href={`https://github.com/${encodeURIComponent(profile.github)}`} target="_blank" rel="noopener">Partecipa da GitHub</a>}</p>

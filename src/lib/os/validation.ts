@@ -12,6 +12,15 @@ const line = (min: number, max: number, message: string) =>
   text(min, max, message).refine((value) => !/[\n\t]/u.test(value), { message });
 const keys = <T extends object>(value: T) => Object.keys(value) as [keyof T & string, ...(keyof T & string)[]];
 
+/** A union would hide which rule was broken: the message has to reach the person. */
+const orEmpty = <T>(schema: z.ZodType<T>) => z.unknown().transform((value, context): T | null => {
+  if (value === "") return null;
+  const result = schema.safeParse(value);
+  if (result.success) return result.data;
+  for (const { message } of result.error.issues) context.addIssue({ code: "custom", message });
+  return z.NEVER;
+});
+
 const EMAIL = /^[^\s@<>()[\],;:"\\]{1,64}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/u;
 const EMAIL_MESSAGE = "Controlla l'email, sembra sbagliata.";
 const email = z.string({ error: EMAIL_MESSAGE }).max(320, EMAIL_MESSAGE)
@@ -21,12 +30,34 @@ const email = z.string({ error: EMAIL_MESSAGE }).max(320, EMAIL_MESSAGE)
 // One alphabet: a Cyrillic "о" would let someone sign up with a name that looks like another.
 const NAME_MESSAGE = "Il nome può avere da 2 a 30 lettere, numeri, spazi, punti e trattini.";
 
+const LINK_MESSAGE = "Incolla il link di un tuo profilo o sito, per esempio x.com/nome.";
+/** On these sites the address alone is nobody's page. */
+const SOCIAL = /^(?:www\.|m\.|it\.)?(?:x|twitter|linkedin|instagram|facebook|threads|tiktok|youtube|github|gitlab|medium|reddit|t)\.(?:com|net|me)$/u;
+/** Only an address to open in a browser. A name written with look-alike letters comes out as "xn--…". */
+function webPage(value: string): string | null {
+  const typed = value.trim();
+  const full = /^[a-z][a-z0-9+.-]*:/iu.test(typed) && !/^[^/:]+\.[a-z]+:\d/iu.test(typed) ? typed : `https://${typed}`;
+  if (/\s/u.test(typed) || !URL.canParse(full)) return null;
+  const url = new URL(full);
+  if (!/^https?:$/u.test(url.protocol) || url.username || url.password || url.port || url.href.length > 200) return null;
+  if (!/^(?:[a-z0-9-]+\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]+)$/u.test(url.hostname)) return null;
+  return SOCIAL.test(url.hostname) && url.pathname === "/" ? null : url.href;
+}
+const link = z.string({ error: LINK_MESSAGE }).max(1_000, LINK_MESSAGE).transform((value, context) => {
+  const page = webPage(value);
+  if (page) return page;
+  context.addIssue({ code: "custom", message: LINK_MESSAGE });
+  return z.NEVER;
+});
+
 const avatarChoice = z.string().max(40).transform((value) => value.split(",").map(Number)).refine(isAvatar, { message: "Scegli di nuovo l'avatar." });
 
 export const signUpSchema = z.object({
   nome: line(2, 30, NAME_MESSAGE).refine((value) => /^[\p{Script=Latin}\d][\p{Script=Latin}\d ._'-]*[\p{Script=Latin}\d.]$/u.test(value) && !/ {2}/u.test(value), { message: NAME_MESSAGE }),
   email,
   motivo: text(15, 500, "Scrivi due righe su perché vuoi partecipare (al massimo 500 caratteri)."),
+  link,
+  mostra: z.literal("si").optional().transform((value) => value === "si"),
   consenso: z.literal("si", { error: "Serve la tua conferma sulla privacy." }),
   avatar: avatarChoice,
 });
@@ -61,11 +92,12 @@ export const issueRequestSchema = z.object({
 
 export const profileSchema = z.object({
   bio: line(0, 160, "Le righe su di te possono avere al massimo 160 caratteri, senza andare a capo."),
+  link: orEmpty(link),
   avatar: avatarChoice,
 });
 export const feedbackSchema = z.object({
   testo: text(10, 2_000, "Il messaggio deve avere da 10 a 2000 caratteri."),
-  email: z.union([z.literal("").transform(() => null), email]),
+  email: orEmpty(email),
 });
 const TOPIC_NAME = "Il nome può avere da 2 a 30 lettere, numeri e spazi.";
 /** The id ends up in the address of the topic. */

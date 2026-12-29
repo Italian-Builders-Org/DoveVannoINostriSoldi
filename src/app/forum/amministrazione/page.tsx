@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { plainText } from "@/lib/os/github-text";
 import { gitHubReady } from "@/lib/os/github";
-import { discussionPath, plural, REPORT_REASONS, timeAgo } from "@/lib/os/model";
+import { discussionPath, linkText, plural, REPORT_REASONS, timeAgo } from "@/lib/os/model";
 import { readAccess } from "@/lib/os/session";
 import { topicList } from "@/lib/os/public";
 import { store } from "@/lib/os/store";
@@ -60,8 +60,13 @@ export default async function AdministrationPage() {
         <h2 id="iscrizioni">Iscrizioni</h2>
         {desk.iscrizioni.map((person) => (
           <article key={person.id} className={s.case}>
-            <div className={s.stackTight}><h3>{person.nome}</h3><p>{person.motivo}</p><p className={s.mute}>{timeAgo(person.creato, now)}</p></div>
-            <DecisionForm action={decidiIscrizione} hidden={{ id: person.id }} yes="Accetta" no="Rifiuta" />
+            <div className={s.stackTight}>
+              <h3>{person.nome}</h3>
+              <p>{person.motivo}</p>
+              {person.link && <p className={s.address}><a href={person.link} target="_blank" rel="noopener noreferrer nofollow">{linkText(person.link)}<span className={s.hidden}> (nuova scheda)</span></a></p>}
+              <p className={s.mute}>{timeAgo(person.creato, now)}</p>
+            </div>
+            <DecisionForm action={decidiIscrizione} hidden={{ id: person.id }} yes="Accetta" no="Rifiuta" hint="Lo leggono solo gli amministratori." />
           </article>
         ))}
       </section>}

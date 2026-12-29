@@ -25,8 +25,8 @@ export default function PrivacyPage() {
           <h2 className="panel-title">DVNS Forum</h2>
           <p>
             Per leggere il forum non serve un account. Per partecipare sì: ti chiediamo un nome,
-            anche inventato, l&apos;email e il motivo per cui vuoi iscriverti. Nel forum Google
-            Analytics non è attivo. Che cosa conserviamo, per quanto tempo e come cancellarlo è
+            anche inventato, l&apos;email, il motivo per cui vuoi iscriverti e il link a un tuo
+            profilo pubblico. Nel forum Google Analytics non è attivo. Che cosa conserviamo, per quanto tempo e come cancellarlo è
             scritto nell&apos;<a href={`${forum}/forum/privacy`}>informativa privacy del forum</a>.
           </p>
         </section>

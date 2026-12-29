@@ -38,7 +38,7 @@ export type ReportReason = keyof typeof REPORT_REASONS;
 
 export const PAGE_SIZE = 25;
 /** Date of the privacy text shown next to the sign-up form. */
-export const PRIVACY_NOTICE = "2026-12-27";
+export const PRIVACY_NOTICE = "2026-12-29";
 
 export type Target = "discussione" | "commento";
 export type Author = Readonly<{ nome: string; avatar: readonly number[] | null; github: string | null }>;
@@ -99,6 +99,8 @@ export type Profile = Readonly<{
   avatar: readonly number[] | null;
   daQuando: string | null;
   github: string | null;
+  /** Only if the person chose to show it. */
+  link: string | null;
   punti: number | null;
 }>;
 
@@ -115,7 +117,7 @@ export type Notice = Readonly<{
 }>;
 
 export type Desk = Readonly<{
-  iscrizioni: readonly Readonly<{ id: string; nome: string; motivo: string; creato: string }>[];
+  iscrizioni: readonly Readonly<{ id: string; nome: string; motivo: string; link: string | null; creato: string }>[];
   discussioni: readonly Discussion[];
   issue: readonly (Discussion & Readonly<{ cosa: string; chi: string | null }>)[];
   segnalazioni: readonly Readonly<{
@@ -127,6 +129,9 @@ export type Desk = Readonly<{
   inCoda: number;
   errori: readonly string[];
 }>;
+
+/** What people read of a link: the whole address, without what is always the same. */
+export const linkText = (link: string) => link.replace(/^https?:\/\/(?:www\.)?/u, "").replace(/\/$/u, "");
 
 /** A program a member connected to their account (`agent-server.ts`). */
 export type Agent = Readonly<{ id: string; nome: string; creato: string; usato: string }>;

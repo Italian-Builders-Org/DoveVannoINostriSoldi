@@ -9,7 +9,7 @@ const { commentBody, issueBody, marker, plainText, readMarker, topicOf, validSig
 const { commentTree, dayName } = await import("../src/lib/os/model.ts");
 const { insidePath, mentionPattern, rankSimilar, searchWords, SITE_PAGES, topicOfPage } = await import("../src/lib/os/links.ts");
 const { flattenNavLinks, PRIMARY_NAV, NAV_SERVICE_PATHS } = await import("../src/lib/site-navigation.ts");
-const { check, commentSchema, phoneSchema, signUpSchema, topicSchema, voteSchema } = await import("../src/lib/os/validation.ts");
+const { check, commentSchema, feedbackSchema, phoneSchema, profileSchema, signUpSchema, topicSchema, voteSchema } = await import("../src/lib/os/validation.ts");
 const { pushKeys, pushMessage } = await import("../src/lib/os/push-text.ts");
 const { osDatabaseUrl } = await import("../src/lib/os/store.ts");
 const { osOrigin, outsideOrigin } = await import("../src/lib/os/outside.ts");
@@ -84,13 +84,35 @@ test("answers stay under their comment even when it was removed, and empty branc
 });
 
 test("names cannot imitate others with invisible or look-alike characters, and votes are only -1, 0 or 1", () => {
-  const entry = { nome: "Ada", email: " ADA@Example.it ", motivo: "Vorrei capire i dati degli ospedali.", consenso: "si", avatar: "2,1,3,0,1,4" };
+  const entry = { nome: "Ada", email: " ADA@Example.it ", motivo: "Vorrei capire i dati degli ospedali.", consenso: "si", avatar: "2,1,3,0,1,4", link: "x.com/ada" };
   assert.equal(check(signUpSchema, entry).value.email, "ada@example.it");
   for (const nome of ["A", "Ada  Rossi", "D\u043emenico", "@ada", "Ada/Rossi", "x".repeat(31)]) assert.equal(check(signUpSchema, { ...entry, nome }).ok, false, nome);
   assert.equal(check(signUpSchema, { ...entry, nome: "Ada\u200b\u202e" }).value.nome, "Ada");
   assert.equal(check(signUpSchema, { ...entry, consenso: undefined }).message, "Serve la tua conferma sulla privacy.");
   assert.equal(check(voteSchema, { tipo: "commento", id: 1, valore: 50 }).ok, false);
   assert.equal(check(commentSchema, { discussione: "1", padre: "", testo: "ok" }).value.padre, null);
+});
+
+test("a public link is a web page of someone, with or without https in front", () => {
+  const entry = { nome: "Ada", email: "ada@example.it", motivo: "Vorrei capire i dati degli ospedali.", consenso: "si", avatar: "2,1,3,0,1,4" };
+  const link = (value) => check(signUpSchema, { ...entry, link: value });
+  for (const [typed, kept] of [
+    [" x.com/ada ", "https://x.com/ada"], ["https://www.linkedin.com/in/ada-rossi/", "https://www.linkedin.com/in/ada-rossi/"],
+    ["Ada-Rossi.it", "https://ada-rossi.it/"], ["http://blog.example.it/ada", "http://blog.example.it/ada"],
+  ]) assert.equal(link(typed).value?.link, kept, typed);
+  for (const typed of [
+    undefined, "", "@ada", "ada", "x.com", "https://www.linkedin.com/", "javascript:alert(1)", "data:text/html,ciao", "ftp://example.it/ada",
+    "https://ada:segreto@example.it/", "ada@example.it", "https://example.it:8080/ada", "http://127.0.0.1/ada", "http://localhost/ada", "https://example.it/a b", `https://example.it/${"a".repeat(200)}`,
+  ]) assert.equal(link(typed).field, "link", typed);
+  // A name that looks like another one shows its real address.
+  assert.equal(link("https://linkedin.\u0441om/in/ada").value?.link.includes("xn--"), true);
+  assert.equal(link("x.com/ada").value.mostra, false, "it stays private unless the person says otherwise");
+  assert.equal(check(signUpSchema, { ...entry, link: "x.com/ada", mostra: "si" }).value.mostra, true);
+  const profile = (value) => check(profileSchema, { bio: "", avatar: entry.avatar, link: value });
+  assert.equal(profile("").value.link, null, "in the profile it can be left out");
+  assert.match(profile("javascript:alert(1)").message, /^Incolla il link/u);
+  assert.match(check(feedbackSchema, { testo: "Un messaggio di prova.", email: "ada@example" }).message, /^Controlla l'email/u);
+  assert.equal(check(feedbackSchema, { testo: "Un messaggio di prova.", email: "" }).value.email, null);
 });
 
 test("a topic gets a readable address, and only icons and colours of the forum", () => {

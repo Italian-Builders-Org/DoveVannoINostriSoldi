@@ -108,6 +108,13 @@ function SignUpFields({ openedAt, first, next, submit, typed }: { openedAt: numb
       <Field name="nome" label="Nome" hint="Può essere inventato. Lo vedono tutti." autoComplete="nickname" max={30} defaultValue={typed("nome")} state={state} />
       <Field name="email" type="email" label="Email" hint="Non sarà visibile a nessuno. Serve per inviarti il codice." autoComplete="email" max={254} defaultValue={typed("email")} state={state} />
       <Area name="motivo" label="Perché vuoi partecipare?" hint="Lo leggono solo gli amministratori." rows={3} max={500} defaultValue={typed("motivo")} state={state} />
+      <div className={s.stackTight}>
+        <Field name="link" label="Un tuo profilo pubblico" hint="X, LinkedIn, GitHub, Instagram o un tuo sito. Lo leggono solo gli amministratori per valutare la richiesta, poi viene cancellato." autoComplete="off" max={1000} defaultValue={typed("link")} state={state} />
+        <label className={s.option}>
+          <input type="checkbox" name="mostra" value="si" defaultChecked={typed("mostra") === "si"} />
+          <span>Mostralo nel mio profilo del forum.</span>
+        </label>
+      </div>
       <label className={s.option}>
         <input type="checkbox" name="consenso" value="si" defaultChecked={typed("consenso") === "si"} />
         <span>Ho letto la <Link href="/forum/privacy" target="_blank">privacy</Link> e rispetto le <Link href="/forum/regole" target="_blank">regole</Link>. Quello che scrivo è pubblico, anche su GitHub, e chiunque può riusarlo citando la fonte (CC BY 4.0).</span>
@@ -184,7 +191,7 @@ function Face({ value }: { value: readonly number[] }) {
   return <svg className={s.avatar} viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">{avatarLayers(value).map((layer, index) => <path key={index} d={layer.d} fill={layer.fill} />)}</svg>;
 }
 
-export function ProfileForm({ avatar, bio }: { avatar: readonly number[]; bio: string }) {
+export function ProfileForm({ avatar, bio, link }: { avatar: readonly number[]; bio: string; link: string | null }) {
   const { state, pending, form } = useOsForm(salvaProfilo);
   const [value, setValue] = useState(avatar);
   const [shown, setShown] = useState(0);
@@ -211,6 +218,7 @@ export function ProfileForm({ avatar, bio }: { avatar: readonly number[]; bio: s
           </div>
         </div>
         <Area name="bio" label="Due righe su di te" rows={2} max={160} defaultValue={bio} state={state} />
+        <Field name="link" label="Link" hint="Il tuo sito o un tuo profilo. Lo vedono tutti. Puoi lasciarlo vuoto." autoComplete="off" max={1000} defaultValue={link ?? ""} state={state} />
         <ErrorText state={state} />
         <div className={s.buttons}>
           <button className={s.button} disabled={pending}>Salva</button>

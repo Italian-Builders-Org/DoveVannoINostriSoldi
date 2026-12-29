@@ -66,7 +66,7 @@ async function readPicture(form: FormData): Promise<{ picture: NewPicture | null
 
 // Access ---------------------------------------------------------------------
 
-async function requestCode(email: string, signUp: { nome: string; motivo: string; avatar: readonly number[] } | null): Promise<FormState> {
+async function requestCode(email: string, signUp: { nome: string; motivo: string; link: string; mostra: boolean; avatar: readonly number[] } | null): Promise<FormState> {
   if (!await allowed(codes)) return { error: "Troppe richieste in poco tempo. Riprova tra dieci minuti." };
   const id = randomUUID();
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
@@ -91,7 +91,8 @@ export async function iscriviti(_state: FormState, form: FormData): Promise<Form
   // A field people cannot see, and a form filled in under three seconds: same answer, no email.
   const opened = Number(input.aperto);
   if (input.sito || !Number.isFinite(opened) || Date.now() - opened < 3_000) return { request: randomUUID(), email: entry.value.email };
-  return requestCode(entry.value.email, { nome: entry.value.nome, motivo: entry.value.motivo, avatar: entry.value.avatar });
+  const { email, nome, motivo, link, mostra, avatar } = entry.value;
+  return requestCode(email, { nome, motivo, link, mostra, avatar });
 }
 
 export async function entra(_state: FormState, form: FormData): Promise<FormState> {
@@ -145,7 +146,7 @@ export async function salvaProfilo(_state: FormState, form: FormData): Promise<F
   const entry = check(profileSchema, fields(form));
   if (!entry.ok) return { error: entry.message, field: entry.field };
   try {
-    await store.updateProfile(await currentSession(), entry.value.bio, entry.value.avatar);
+    await store.updateProfile(await currentSession(), entry.value.bio, entry.value.avatar, entry.value.link);
   } catch (error) {
     return failed("profilo", error);
   }

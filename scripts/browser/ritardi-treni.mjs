@@ -62,10 +62,21 @@ for (const width of [390, 768, 1280]) {
       await query(page, "da=milano-centrale");
       await page.waitForFunction(() => ![...document.querySelectorAll('[role="status"]')].some((item) => /Carico/u.test(item.textContent)), WAIT);
       await page.focus('input[aria-label="Arrivo"]');
+      // All eight suggestions must remain reachable even when the map is short.
+      await page.waitForSelector('#treni-a-esiti [aria-selected="true"]', WAIT);
+      const count = await page.$$eval('#treni-a-esiti [role="option"]', (items) => items.length);
+      assert.ok(count > 1, `${where}: mancano le destinazioni dirette`);
+      for (let i = 1; i < count; i++) await page.keyboard.press("ArrowDown");
+      await page.waitForFunction(() => {
+        const list = document.querySelector("#treni-a-esiti"), last = list.lastElementChild;
+        const box = last.getBoundingClientRect(), panel = list.getBoundingClientRect();
+        return last.getAttribute("aria-selected") === "true" && box.top >= panel.top && box.bottom <= Math.min(innerHeight, panel.bottom);
+      }, { timeout: 3000 });
       await page.keyboard.type("cagliari");
       await page.waitForFunction(() => /Nessun treno diretto da Milano Centrale/u.test(document.querySelector("#treni-a-esiti").textContent), WAIT);
-      await page.focus('input[aria-label="Arrivo"]');
-      await page.keyboard.down("Control"); await page.keyboard.press("KeyA"); await page.keyboard.up("Control");
+      // Ctrl+A leaves the caret after "cagliari" on macOS. Select the old
+      // query natively, then exercise the same keyboard replacement everywhere.
+      await page.$eval('input[aria-label="Arrivo"]', (field) => field.select());
       await page.keyboard.type("roma termini");
       await page.waitForFunction(() => /Roma Termini/u.test(document.querySelector('#treni-a-esiti [aria-selected="true"]')?.textContent ?? ""), WAIT);
       await page.keyboard.press("Enter");
@@ -127,7 +138,9 @@ for (const width of [390, 768, 1280]) {
       const month = manifest.italyMonths[manifest.months.indexOf("2024-02")];
       await shows(page, panel, percent(month[2], month[1]));
       await click(page, "Scorri i mesi");
-      await query(page, "periodo=2024-04");
+      // Playback advances on timers. Under software WebGL a frame can span
+      // several months, so sampling only on animation frames can miss April.
+      await page.waitForFunction(() => location.search.includes("periodo=2024-04"), { ...WAIT, polling: 50 });
       await click(page, "Metti in pausa");
       const stopped = await page.evaluate(() => location.search);
       await new Promise((resolve) => setTimeout(resolve, 1300));

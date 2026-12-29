@@ -1,11 +1,11 @@
 "use client";
 
 import { useTransition } from "react";
+import atlas from "./atlas-filters.module.css";
 import { ActiveFilters } from "./active-filters";
 import { usePathname, useRouter } from "next/navigation";
 import type { CompanyAtlasFilters as AtlasFilters } from "@/lib/company-atlas";
 import { longDate } from "@/lib/format";
-import styles from "./company-atlas-filters.module.css";
 
 type SelectOption = Readonly<{ id: string; label: string }>;
 
@@ -75,8 +75,8 @@ export function CompanyAtlasFilters({
   }
 
   return (
-    <section aria-busy={pending} className={styles.filters} aria-label="Filtra i dati delle imprese">
-      <div className={styles.controlGrid}>
+    <section aria-busy={pending} className={atlas.filters} aria-label="Filtra i dati delle imprese">
+      <div className={`filter-grid ${atlas.controlGrid}`}>
         <label>
           <span>Dato da confrontare</span>
           <select

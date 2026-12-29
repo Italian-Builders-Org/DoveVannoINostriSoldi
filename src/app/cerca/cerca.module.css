@@ -9,6 +9,9 @@
 }
 
 .searchForm input {
+  border-radius: var(--radius-action);
+  padding-inline: 16px;
+  font-size: var(--text-lg);
   width: 100%;
   margin-top: var(--space-2);
 }

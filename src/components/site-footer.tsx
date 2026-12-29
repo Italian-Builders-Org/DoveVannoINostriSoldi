@@ -17,6 +17,8 @@ export function SiteFooter({ variant = "full" }: { variant?: "full" | "compact" 
             <Link prefetch={false} href="/fonti">Fonti</Link>
             <Link prefetch={false} href="/metodologia">Metodo</Link>
             <Link prefetch={false} href="/supporto">Supporto</Link>
+            <Link prefetch={false} href="/privacy">Privacy</Link>
+            <Link prefetch={false} href="/termini">Termini</Link>
             <a href={NEWSLETTER_URL} target="_blank" rel="noopener noreferrer" aria-label="Newsletter (nuova scheda)">Newsletter</a>
             <a href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub (nuova scheda)">GitHub</a>
           </nav>

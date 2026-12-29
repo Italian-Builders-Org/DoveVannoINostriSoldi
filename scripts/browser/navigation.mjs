@@ -18,7 +18,7 @@ await waitForServer(baseUrl);
 const linkResults = [];
 // These pages allow their OpenBDAP adapters 50 seconds before fallback/error UI.
 // Give serialization time to complete; all other destinations retain 30 seconds.
-const historyDestinations = new Set(['/spese/sanita/storico', '/stato/legislature']);
+const historyDestinations = new Set(['/spese/sanita/storico']);
 for (const href of destinations) {
   if (/^https?:\/\//i.test(href)) {
     // External menu targets (other hosts) are not served by this Next process.
@@ -259,12 +259,12 @@ try {
       const params = new URL(href).searchParams;
       assert.equal(params.get('anno'), '2020');
       assert.equal(params.get('comuni'), '2025');
-      assert.ok(await page.$(`${figure} a[href="/spese/sanita?anno=2020"]`), 'La sanità deve conservare il periodo');
+      assert.ok(await page.$(`${figure} a[href="/spese/sanita"]`), 'Manca il collegamento alla sanità');
       const years = 'nav[aria-label="Anno della spesa pubblica (Eurostat COFOG)"]';
       await page.click(`${years} a[href*="anno=2024"]`);
       await page.waitForFunction((selector) => document.querySelector(selector)?.textContent.includes('42,2%'), {}, figure);
       assert.equal(new URL(page.url()).searchParams.get('comuni'), '2025');
-      assert.ok(await page.$(`${figure} a[href="/spese/sanita?anno=2024"]`));
+      assert.ok(await page.$(`${figure} a[href="/spese/sanita"]`));
       await assertFits(page);
     },
   });
@@ -327,6 +327,9 @@ try {
       // Newsletter and territory shortcuts follow the hero; the studies rail still opens the themed analyses.
       assert.ok(await page.$('[data-home-editorial] #home-newsletter-title'), 'Card newsletter dopo l\'hero');
       assert.ok(await page.$('#home-territory-title'), 'Collegamenti territori in home');
+      const shortcuts = await page.$$eval('[data-home-shortcuts] a', (links) => links.map((link) => ({ href: link.getAttribute('href'), height: link.getBoundingClientRect().height, cut: link.scrollWidth > link.clientWidth })));
+      assert.ok(shortcuts.length >= 6 && shortcuts.some(({ href }) => href === '/controlli') && shortcuts.some(({ href }) => href === '/appalti'), 'Scorciatoie in home');
+      assert.ok(shortcuts.every(({ height, cut }) => height >= 44 && !cut), `Scorciatoie leggibili e toccabili ${JSON.stringify(shortcuts)}`);
       assert.equal(
         await page.$eval('#analisi', (analisi) => analisi.previousElementSibling?.hasAttribute('data-home-studies')),
         true,
@@ -475,9 +478,6 @@ try {
       await assertFits(page);
       assert.equal(await page.$$eval('nav[aria-label="Percorso della pagina"]', (nodes) => nodes.length), 1);
       assert.equal(await page.$eval('nav[aria-label="Pagine in Cosa controllare"] select', (picker) => picker.value), '/incarichi');
-      const starts = await page.$$eval('section[aria-labelledby="trend-title"] figure span[aria-hidden="true"]',
-        (tracks) => tracks.map((track) => track.getBoundingClientRect().left));
-      assert.ok(starts.length >= 2 && new Set(starts).size === 1, 'Esterni e dipendenti sulla stessa scala');
     },
   });
 

@@ -91,9 +91,9 @@
   },
   {
     "sourceId": "pcm",
-    "sourceTimestamp": "2025-06-19",
-    "detail": "Rendiconto PCM 2024 · workbook XLSX verificato e 572 righe riconciliate.",
-    "recordCount": 572
+    "sourceTimestamp": "2026-05-20",
+    "detail": "Rendiconti 2014-2025 e previsione 2026-2028: 5612 righe di spesa riconciliate con le entrate.",
+    "recordCount": 5612
   },
   {
     "sourceId": "partecipazioni-pubbliche",

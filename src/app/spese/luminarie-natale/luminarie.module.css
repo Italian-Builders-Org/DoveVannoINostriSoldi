@@ -4,7 +4,6 @@
 .report a:focus-visible, .report summary:focus-visible, .tableScroll:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
 .report p, .report li { line-height: 1.65; }
 .report p { margin-block: .7rem; }
-.breadcrumb { font-size: var(--text-md); color: var(--color-neutral-600); margin-bottom: var(--space-6); }
 .eyebrow { font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600); }
 .hero { padding-block: var(--space-2); }
 .hero h1 { max-width: 22ch; font-size: var(--text-h1); line-height: 1.08; letter-spacing: var(--tracking-tight); font-weight: 600; margin-block: .85rem 1.4rem; }
@@ -47,12 +46,11 @@
 @media (max-width: 900px) { .stats { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 620px) {
   .report { padding-block: 1rem 2rem; }
-  .breadcrumb { margin-bottom: var(--space-3); }
   .dek { font-size: var(--text-lg); }
   .stats dd { font-size: var(--text-xl); }
   .section { margin-block: 1.6rem; padding-top: 1rem; }
 }
-@media print { .breadcrumb { display: none; } .figure, .steps { break-inside: avoid; } }
+@media print { .figure, .steps { break-inside: avoid; } }
 
 /* The page lets long URLs break anywhere; tables must not: a cell narrower than a word scrolls instead of splitting it letter by letter. */
 .table { overflow-wrap: normal; word-break: normal; }

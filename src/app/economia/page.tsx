@@ -66,7 +66,6 @@ export default function EconomiaPage() {
   return (
     <main className="shell page">
       <header className="page-intro">
-        <p className="eyebrow">Contesto economico</p>
         <h1>Economia</h1>
         <p>
           Qui ci sono indicatori su prezzi, costo del lavoro e PIL. Restano fuori dalla sezione Soldi:

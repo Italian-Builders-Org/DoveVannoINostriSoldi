@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import {
@@ -50,7 +49,6 @@ function Unavailable() {
   return (
     <main className="shell page">
       <div className="page-intro">
-        <p className="eyebrow">Mobilità · Rapporti ufficiali</p>
         <h1>Rapporti sulla mobilità</h1>
         <p>Dati temporaneamente non disponibili: senza lo snapshot verificato non mostriamo numeri.</p>
       </div>
@@ -91,12 +89,8 @@ export default async function MobilityReportPage({ params }: Params) {
 
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/mobilita">Mobilità</Link> <span aria-hidden="true">/</span> <span>{report.title}</span>
-      </nav>
 
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>Mobilità · Rapporto ufficiale · {report.city} · dati {report.dataYear}</p>
         <h1>{report.title}</h1>
         <p className={styles.dek}>
           Il rapporto annuale di {report.publisher}, giunto alla {report.editionNumber}ª edizione, racconta come si muove {report.city}{" "}
@@ -119,7 +113,6 @@ export default async function MobilityReportPage({ params }: Params) {
       </header>
 
       <section className={styles.section} aria-labelledby="sintesi">
-        <p className={styles.eyebrow}>In sintesi</p>
         <h2 id="sintesi">Cosa dice il rapporto sul {report.dataYear}</h2>
         <p className={styles.prose}>Le frasi sono citate testualmente dall&apos;introduzione del rapporto.</p>
         <dl className={styles.stats}>
@@ -140,7 +133,6 @@ export default async function MobilityReportPage({ params }: Params) {
 
       {gender.length ? (
         <section className={styles.section} aria-labelledby="genere">
-          <p className={styles.eyebrow}>Focus</p>
           <h2 id="genere">Come si muovono donne e uomini</h2>
           <p className={styles.prose}>
             Il rapporto dedica un focus alle differenze di genere, dall&apos;indagine sugli spostamenti e dai dati sugli incidenti.
@@ -152,7 +144,6 @@ export default async function MobilityReportPage({ params }: Params) {
       ) : null}
 
       <section className={styles.section} aria-labelledby="sezioni">
-        <p className={styles.eyebrow}>Indice</p>
         <h2 id="sezioni">Le {report.sections.length} sezioni del rapporto</h2>
         <ol className={styles.toc}>
           {report.sections.map((section) => (
@@ -174,7 +165,6 @@ export default async function MobilityReportPage({ params }: Params) {
 
       {report.sections.filter((section) => hasTables(section.id)).map((section) => (
         <section key={section.id} id={`sezione-${section.id}`} className={styles.section} aria-labelledby={`titolo-${section.id}`}>
-          <p className={styles.eyebrow}>Sezione {section.id}</p>
           <h2 id={`titolo-${section.id}`}>{section.title}</h2>
           {report.tables.filter((t) => t.section === section.id).map((table) => (
             <div key={table.id}>
@@ -217,7 +207,6 @@ export default async function MobilityReportPage({ params }: Params) {
       ))}
 
       <section className={styles.section} aria-labelledby="metodo">
-        <p className={styles.eyebrow}>Metodo</p>
         <h2 id="metodo">Come abbiamo letto il rapporto</h2>
         <ul className={styles.prose}>
           <li>
@@ -236,7 +225,6 @@ export default async function MobilityReportPage({ params }: Params) {
       </section>
 
       <section className={styles.section} aria-labelledby="fonti">
-        <p className={styles.eyebrow}>Fonti</p>
         <h2 id="fonti">Fonti</h2>
         <ol className={styles.sources}>
           {data.sources.map((source) => (

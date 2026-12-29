@@ -4,7 +4,6 @@
 .report a:focus-visible, .report summary:focus-visible, .tableScroll:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
 .report p, .report li { line-height: 1.65; }
 .report p { margin-block: .7rem; }
-.breadcrumb { font-size: var(--text-md); color: var(--color-neutral-600); margin-bottom: var(--space-6); }
 .eyebrow { font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600); }
 .hero { border-top: 6px solid var(--color-accent); padding-block: 2rem 2.3rem; }
 .hero h1 { max-width: 22ch; font-size: var(--text-h1); line-height: 1.08; letter-spacing: var(--tracking-tight); font-weight: 600; margin-block: .85rem 1.4rem; }
@@ -48,4 +47,4 @@
   .stats > div { padding: .8rem .9rem; }
   .section { margin-block: 2.6rem; }
 }
-@media print { .breadcrumb, .actions { display: none; } }
+@media print { .actions { display: none; } }

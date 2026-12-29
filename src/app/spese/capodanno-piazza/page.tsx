@@ -216,12 +216,8 @@ export default function CapodannoPiazzaPage() {
 
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/spese">Spese</Link> <span aria-hidden="true">/</span> <span>Capodanno in piazza 2025/2026</span>
-      </nav>
 
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>Spesa dei Comuni · Capodanno 2025/2026</p>
         <h1>{title}</h1>
         <p className={styles.dek}>
           Abbiamo letto gli affidamenti pubblicati in ANAC da luglio a dicembre 2025 e tenuto quelli dei Comuni per la notte di
@@ -250,7 +246,6 @@ export default function CapodannoPiazzaPage() {
       </header>
 
       <section className={styles.section} id="classifica" aria-labelledby="classifica-title">
-        <p className={styles.eyebrow}>01 · Classifica</p>
         <h2 id="classifica-title">Comuni con almeno {integer.format(data.minPopulation)} abitanti</h2>
         <div className={styles.prose}>
           <p>
@@ -269,7 +264,6 @@ export default function CapodannoPiazzaPage() {
       </section>
 
       <section className={styles.section} id="piccoli" aria-labelledby="piccoli-title">
-        <p className={styles.eyebrow}>02 · Piccoli Comuni</p>
         <h2 id="piccoli-title">Sotto i {integer.format(data.minPopulation)} abitanti</h2>
         <div className={styles.prose}>
           <p>
@@ -281,7 +275,6 @@ export default function CapodannoPiazzaPage() {
       </section>
 
       <section className={styles.section} id="regioni" aria-labelledby="regioni-title">
-        <p className={styles.eyebrow}>03 · Regioni</p>
         <h2 id="regioni-title">Spesa per abitante e quanti Comuni ci sono dietro</h2>
         <div className={styles.prose}>
           <p>
@@ -327,7 +320,6 @@ export default function CapodannoPiazzaPage() {
       </section>
 
       <section className={styles.section} id="sardegna" aria-labelledby="sardegna-title">
-        <p className={styles.eyebrow}>04 · {focusName}</p>
         <h2 id="sardegna-title">In {focusName} non festeggiano molti più Comuni: è più alta la spesa</h2>
         <div className={styles.compare}>
           {([[focusName, cmp.region], ["Resto d'Italia", cmp.rest]] as const).map(([label, a]) => (
@@ -362,7 +354,6 @@ export default function CapodannoPiazzaPage() {
 
       {olbia ? (
         <section className={styles.section} id="olbia" aria-labelledby="olbia-title">
-          <p className={styles.eyebrow}>05 · Un caso</p>
           <h2 id="olbia-title">Olbia affida tutto il Capodanno alla sua società in house</h2>
           <div className={styles.prose}>
             <p>
@@ -404,7 +395,6 @@ export default function CapodannoPiazzaPage() {
       ) : null}
 
       <section className={styles.section} id="contratti" aria-labelledby="contratti-title">
-        <p className={styles.eyebrow}>06 · I contratti più grandi</p>
         <h2 id="contratti-title">I {top.length} affidamenti più alti</h2>
         <div className={styles.prose}>
           <p>
@@ -441,7 +431,6 @@ export default function CapodannoPiazzaPage() {
       </section>
 
       <section className={styles.section} id="voci" aria-labelledby="voci-title">
-        <p className={styles.eyebrow}>07 · Cosa si compra</p>
         <h2 id="voci-title">Artisti, palco, sicurezza: una scomposizione solo parziale</h2>
         <div className={styles.prose}>
           <p>
@@ -484,7 +473,6 @@ export default function CapodannoPiazzaPage() {
       </section>
 
       <section className={styles.section} id="sospesi" aria-labelledby="sospesi-title">
-        <p className={styles.eyebrow}>08 · In verifica</p>
         <h2 id="sospesi-title">Comuni tolti dalla classifica finché non leggiamo l&apos;atto</h2>
         <div className={styles.prose}>
           <p>
@@ -504,7 +492,6 @@ export default function CapodannoPiazzaPage() {
       </section>
 
       <section className={styles.section} id="esclusi" aria-labelledby="esclusi-title">
-        <p className={styles.eyebrow}>09 · Cosa non abbiamo contato</p>
         <h2 id="esclusi-title">{integer.format(t.excludedContracts)} affidamenti esclusi, e perché</h2>
         <BarChart
           id="esclusi"
@@ -516,7 +503,6 @@ export default function CapodannoPiazzaPage() {
       </section>
 
       <section className={styles.section} id="metodo" aria-labelledby="metodo-title">
-        <p className={styles.eyebrow}>10 · Metodo e limiti</p>
         <h2 id="metodo-title">Come abbiamo costruito i numeri</h2>
         <div className={styles.prose}>
           <ul>
@@ -538,7 +524,6 @@ export default function CapodannoPiazzaPage() {
       </section>
 
       <section className={styles.section} id="fonti" aria-labelledby="fonti-title">
-        <p className={styles.eyebrow}>11 · Fonti</p>
         <h2 id="fonti-title">Fonti</h2>
         <ul className={styles.sources}>
           <li><a href="https://dati.anticorruzione.it/opendata/dataset/cig-2025" target="_blank" rel="noreferrer">ANAC, CIG 2025</a> · file mensili da luglio a dicembre, licenza CC BY-SA 4.0</li>

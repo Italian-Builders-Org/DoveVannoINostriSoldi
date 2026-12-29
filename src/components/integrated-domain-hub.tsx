@@ -12,13 +12,13 @@ const DOMAIN_LABELS: Record<string, string> = {
   operations: "Spese operative",
   transparency: "Trasparenza",
   oversight: "Controlli e atti",
-  benchmarks: "Benchmark",
-  evidence: "Segnali ed evidenze",
+  benchmarks: "Confronti",
+  evidence: "Segnalazioni",
   sources: "Indici delle fonti",
   entities: "Enti",
   "state-accounts": "Conti dello Stato",
   projects: "Progetti",
-  "candidate-batches": "Lotti di candidati contabilizzati",
+  "candidate-batches": "Casi da verificare",
 };
 
 const EVIDENCE_LABELS: Record<string, string> = {
@@ -31,7 +31,7 @@ const EVIDENCE_LABELS: Record<string, string> = {
 
 function publicationLabel(publication: string): string {
   if (publication === "rows") return "Righe consultabili";
-  if (publication === "source-index") return "Indice interrogabile";
+  if (publication === "source-index") return "Indice consultabile";
   if (publication === "catalog-only") return "Solo catalogo";
   return "Materiale derivato";
 }
@@ -76,15 +76,15 @@ export default async function IntegratedDomainHub({
 
       <section className="stat-strip stat-overview" aria-label={`Copertura: ${title}`}>
         <div>
-          <span className="stat-label">Dataset</span>
+          <span className="stat-label">Raccolte di dati</span>
           <span className="stat-value">{integer(selected.length)}</span>
         </div>
         <div>
-          <span className="stat-label">Dataset consultabili</span>
+          <span className="stat-label">Consultabili sul sito</span>
           <span className="stat-value">{integer(queryable)}</span>
         </div>
         <div>
-          <span className="stat-label">Righe sorgente</span>
+          <span className="stat-label">Righe nei file originali</span>
           <span className="stat-value">{integer(sourceRows)}</span>
         </div>
         <div>
@@ -97,9 +97,9 @@ export default async function IntegratedDomainHub({
         <p>{interpretation}</p>
       </aside>
 
-      <section className={styles.explore} aria-labelledby="percorsi-tematici">
+      <section className={styles.explore} aria-labelledby="argomenti">
         <div className={styles.sectionHeading}>
-          <h2 id="percorsi-tematici">Percorsi tematici</h2>
+          <h2 id="argomenti">Argomenti</h2>
         </div>
         <div className={styles.features}>
           {topics.map((topic) => (
@@ -111,7 +111,6 @@ export default async function IntegratedDomainHub({
               <div className={styles.featureCopy}>
                 <div className={styles.featureTitle}>
                   <h3><Link href={`/${topic.section}/${topic.slug}`}>{topic.title}</Link></h3>
-                  <span className={styles.status}>{topic.status}</span>
                 </div>
                 <p>{topic.hubSummary}</p>
                 <ul>
@@ -141,21 +140,21 @@ export default async function IntegratedDomainHub({
       <details className={styles.register}>
         <summary>
           <span>
-            <strong>Tutti i dataset della sezione ({integer(selected.length)})</strong>
-            <small>Stato, righe, fonti e limiti di ciascuno</small>
+            <strong>Tutte le raccolte di dati ({integer(selected.length)})</strong>
+            <small>Righe, fonti e limiti di ciascuna</small>
           </span>
         </summary>
         <div
           className={`table-scroll ${styles.tableWrap}`}
           role="region"
-          aria-label={`Registro tecnico degli insiemi in ${title}`}
+          aria-label={`Raccolte di dati: ${title}`}
           tabIndex={0}
         >
           <table className="table">
-            <caption className={styles.visuallyHidden}>Registro tecnico degli insiemi in {title}</caption>
+            <caption className={styles.visuallyHidden}>Raccolte di dati: {title}</caption>
             <thead>
               <tr>
-                <th scope="col">Insieme</th>
+                <th scope="col">Raccolta</th>
                 <th scope="col">Area</th>
                 <th scope="col">Stato</th>
                 <th scope="col" className="num">Righe</th>
@@ -181,9 +180,9 @@ export default async function IntegratedDomainHub({
 
       <section className={`panel ${styles.more}`}>
         <h2 className="panel-title">Catalogo completo</h2>
-        <p>Tutti i {integer(overview.totals.datasets)} dataset del sito, con fonti e copertura.</p>
+        <p>Le {integer(overview.totals.datasets)} raccolte di dati del sito, con fonti e copertura.</p>
         <div>
-          <Link href="/dati">Tutti i dataset</Link>
+          <Link href="/dati">Tutti i dati</Link>
           <Link href="/fonti/copertura">Copertura completa</Link>
           <Link href="/fonti/catalogo">Catalogo delle fonti</Link>
         </div>

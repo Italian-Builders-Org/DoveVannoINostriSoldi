@@ -403,6 +403,8 @@ const indirePnrrAssignmentsRuntimeFiles = ["src/data/generated/indire-pnrr-assig
 const luminarieNataleRuntimeFiles = ["src/content/studies/luminarie-natale-2025.json"];
 const manovra2027RuntimeFiles = ["src/data/generated/manovra-2027-popolazione.json", "src/data/generated/manovra-2027-2029.receipt.json"];
 const manovraMcpRuntimeFiles = ["src/data/generated/manovra-2027-2029.receipt.json", "src/data/generated/manovra-2027-riepilogo.receipt.json"];
+const sanitaRuntimeFiles = ["src/data/generated/sanita.json", "src/data/generated/sanita-servizi.json", "src/data/generated/trento-bolzano.json"];
+const palazzoChigiRuntimeFiles = ["src/data/generated/palazzo-chigi.json", "src/data/generated/palazzo-chigi-capitoli.json"];
 const spesaInformaticaRuntimeFiles = ["src/data/generated/spesa-informatica.json"];
 const leggiDiBilancioRuntimeFiles = ["src/data/generated/leggi-di-bilancio.json"];
 const capodannoPiazzaRuntimeFiles = ["src/data/generated/capodanno-piazza-2025.json"];
@@ -738,7 +740,7 @@ const nextConfig: NextConfig = {
     "/app/edilizia!(/**)": istatPermessiCostruireRuntimeFiles,
     "/app/entrate!(/**)": [...siopeMunicipalRuntimeFiles, ...siopeReceiptsRuntimeFiles],
     "/app/incarichi/territori!(/**)": consulentiRegionaliRuntimeFiles,
-    "/app/istruzione/universita-ricerca!(/**)": budgetLawRuntimeFiles,
+    "/app/istruzione/universita-ricerca!(/**)": [...budgetLawRuntimeFiles, ...rgsTerritorialRuntimeFiles],
     "/app/manovra!(/**)": budgetLawRuntimeFiles,
     "/app/manovra/2027{,/**}": manovra2027RuntimeFiles,
     "/app/ministeri!(/**)": rgsMinistriesRuntimeFiles,
@@ -765,15 +767,21 @@ const nextConfig: NextConfig = {
       ...budgetLawRuntimeFiles,
       ...siopeMunicipalSummaryRuntimeFiles,
     ],
-    "/app/spese/sanita!(/**)": [...eurostatCofogRuntimeFiles, ...ssnCceRuntimeFiles],
+    "/app/spese/sanita!(/**)": [...eurostatCofogRuntimeFiles, ...ssnCceRuntimeFiles, ...sanitaRuntimeFiles],
+    "/app/api/sanita/quadro!(/**)": sanitaRuntimeFiles,
+    "/app/api/sanita/ospedali!(/**)": sanitaRuntimeFiles,
+    "/app/palazzo-chigi!(/**)": palazzoChigiRuntimeFiles,
+    "/app/api/palazzo-chigi!(/**)": palazzoChigiRuntimeFiles,
+    "/app/api/palazzo-chigi/capitoli!(/**)": palazzoChigiRuntimeFiles,
     "/app/spese/servizi-generali!(/**)": [...eurostatCofogRuntimeFiles, ...publicDebtRuntimeFiles],
     "/app/spese/sicurezza!(/**)": eurostatCofogRuntimeFiles,
-    "/app/spese/sport!(/**)": [...budgetLawRuntimeFiles, ...rgsMinistriesRuntimeFiles],
+    "/app/spese/sport!(/**)": [...budgetLawRuntimeFiles, ...rgsMinistriesRuntimeFiles, ...palazzoChigiRuntimeFiles],
     "/app/spese/territoriale!(/**)": rgsTerritorialRuntimeFiles,
     "/app/studi/bilancio-stato-2025!(/**)": eurostatCofogRuntimeFiles,
     "/app/territori!(/**)": siopeMunicipalRuntimeFiles,
     "/app/territori/confronto!(/**)": [...municipalityGeographyRuntimeFiles, ...openCivitas2022RuntimeFiles],
     "/app/territori/fisco!(/**)": cptRegionalFiscalRuntimeFiles,
+    "/app/territori/griglia!(/**)": municipalityGeographyRuntimeFiles,
     "/app/territori/irpef!(/**)": mefIrpefRuntimeFiles,
     "/api/lavoro/naspi": naspiRuntimeFiles,
     "/api/famiglia/assegno-unico": assegnoUnicoRuntimeFiles,
@@ -1007,6 +1015,7 @@ const nextConfig: NextConfig = {
       ...adeImmobiliEditorialRuntimeFiles,
     ],
     "/poverta": [
+      ...istatPovertaRegioniRuntimeFiles,
       ...istatPovertaSogliaAssolutaRuntimeFiles,
       ...istatPovertaSogliaRelativaRuntimeFiles,
       ...eurostatAropeRuntimeFiles,

@@ -140,7 +140,6 @@ export default function SpesaInformaticaPage() {
 
   return (
     <main className={`shell ${base.report}`}>
-      <nav className={base.breadcrumb} aria-label="Percorso"><Link href="/studi">Studi</Link> <span aria-hidden="true">/</span> <span>Spesa informatica</span></nav>
       <header className={base.hero}>
         <p className={base.eyebrow}>Informatica pubblica e subappalti, 2019-2025</p>
         <h1 className={styles.titolo}>Regioni, sanità, Comuni e università spendono in informatica il doppio del 2019</h1>

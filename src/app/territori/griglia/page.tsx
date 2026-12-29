@@ -1,196 +1,142 @@
-import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
-import { integer, longDate } from "@/lib/format";
-import {
-  istatPopulationGrid2021Data,
-  istatPopulationGrid2021Metadata,
-} from "@/lib/istat-population-grid-2021-snapshot";
+
+import dossier from "@/components/dossier/dossier.module.css";
+import { numero, pct } from "@/components/dossier/formato";
+import { Fonti, Indice, Sezione } from "@/components/dossier/parti";
+import { Classifica } from "@/components/istituzioni/grafici";
+import { RegionCrestAttribution } from "@/components/region-crest";
+import { istatPopulationGrid2021Data as data, istatPopulationGrid2021Metadata } from "@/lib/istat-population-grid-2021-snapshot";
+import { REGION_NAME_BY_ISTAT_CODE } from "@/lib/italy-regions";
+import { getRegionGeography, municipalityGeographySource } from "@/lib/municipality-geography";
+import { publicPageMetadata } from "@/lib/page-metadata";
+
 import styles from "./griglia.module.css";
+
+// Static page: the data are read once, during the build. A visit reads nothing.
+export const dynamic = "force-static";
 
 export const metadata = publicPageMetadata({
   path: "/territori/griglia",
-  title: "Griglia territoriale ISTAT 1 km²",
+  title: "Dove abitano gli italiani, chilometro per chilometro",
   description:
-    "Popolazione legale del Censimento 2021 sulla griglia regolare Eurostat 1 km²: celle, fasce demografiche e appoggio ai dati comunali. Numeri statici ufficiali, senza richiami API a runtime.",
+    "L'Italia divisa in quadrati da un chilometro: quanti sono abitati, quante persone ci vivono, che età hanno e quali regioni sono più affollate.",
   alternates: { canonical: "/territori/griglia" },
 });
 
+/** Residents and areas of the municipalities, the closest year to the census with both. */
+const ANNO_REGIONI = 2023;
+
+type Fascia = Readonly<{ nome: string; ids: readonly string[] }>;
+/** The published bands, joined where two of them would be a single square out of a hundred. */
+const FASCE: readonly Fascia[] = [
+  { nome: "Nessun abitante", ids: ["0"] },
+  { nome: "Da 1 a 9 abitanti", ids: ["1-9"] },
+  { nome: "Da 10 a 99", ids: ["10-49", "50-99"] },
+  { nome: "Da 100 a 499", ids: ["100-499"] },
+  { nome: "Da 500 a 999", ids: ["500-999"] },
+  { nome: "Da 1.000 in su", ids: ["1000-4999", "5000+"] },
+];
+
+/** Squares out of a hundred: whole parts first, then the largest remainders. */
+function suCento(celle: readonly number[]): number[] {
+  const totale = celle.reduce((a, b) => a + b, 0);
+  const esatti = celle.map((c) => (100 * c) / totale);
+  const interi = esatti.map(Math.floor);
+  const mancano = 100 - interi.reduce((a, b) => a + b, 0);
+  const primi = esatti.map((e, i) => ({ i, resto: e - interi[i] })).sort((a, b) => b.resto - a.resto).slice(0, mancano).map((x) => x.i);
+  return interi.map((n, i) => n + (primi.includes(i) ? 1 : 0));
+}
+
 export default function TerritorialGridPage() {
-  const data = istatPopulationGrid2021Data;
+  const { totals } = data;
   const source = istatPopulationGrid2021Metadata.source;
-  const totals = data.totals;
+  const celle = new Map<string, number>(data.populationBands.map((b) => [b.id, b.cells]));
+  const fasce = FASCE.map((f) => ({ nome: f.nome, celle: f.ids.reduce((sum, id) => sum + celle.get(id)!, 0) }));
+  const quadrati = suCento(fasce.map((f) => f.celle)).flatMap((n, fascia) => Array<number>(n).fill(fascia));
+  const residenti = totals.residentPopulation;
+  const gruppi = [
+    { titolo: "Età", voci: [["0-15 anni", totals.populationFieldPop0_15], ["15-64 anni", totals.populationAge15to64], ["65 anni e oltre", totals.populationAge65plus]] },
+    { titolo: "Luogo di nascita", voci: [["Italia", totals.bornInItaly], ["Altro paese dell'Unione europea", totals.bornInOtherEuCountry], ["Resto del mondo", totals.bornOutsideEu]] },
+    { titolo: "Donne e uomini", voci: [["Donne", totals.femalePopulation], ["Uomini", totals.malePopulation]] },
+    { titolo: "Lavoro", voci: [["Persone occupate", totals.employed]] },
+  ] as const;
+  const regioni = Object.entries(REGION_NAME_BY_ISTAT_CODE).map(([id, nome]) => {
+    const territorio = getRegionGeography(ANNO_REGIONI, id);
+    if (!territorio) throw new Error(`Superficie assente: ${nome}`);
+    return { id, nome: nome.split("/")[0], ...territorio };
+  }).sort((a, b) => b.densityPerSquareKilometre - a.densityPerSquareKilometre);
+  const media = regioni.reduce((a, r) => a + r.residentPopulation, 0) / regioni.reduce((a, r) => a + r.surfaceSquareKilometres, 0);
 
   return (
-    <main className={`shell page ${styles.page}`}>
+    <main className={`shell page ${dossier.pagina}`}>
       <header className="page-intro">
-        <p className="eyebrow">Base territoriale · ISTAT</p>
-        <h1>Griglia 1 km² del Censimento 2021</h1>
-        <p>
-          Prima fetta della base territoriale richiesta in{" "}
-          <a href="https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/664">
-            #664
-          </a>
-          : aggregati statici ufficiali della popolazione legale sulle celle
-          Eurostat da 1 km². Nessun bot di refresh e nessun richiamo API a
-          runtime.
-        </p>
-        <p className={styles.links}>
-          <Link prefetch={false} className="link-arrow" href="/territori">Territori (comuni)</Link>
-          <Link prefetch={false} className="link-arrow" href="/dati/istat-misura-comune-vecchiaia">A misura di Comune</Link>
-          <a className="link-external" href={source.landingUrl} target="_blank" rel="noreferrer">
-            Fonte ISTAT
-          </a>
-        </p>
+        <h1>Dove abitano gli italiani, chilometro per chilometro</h1>
+        <p>ISTAT divide l&apos;Italia in quadrati da un chilometro per lato e conta chi ci vive. I dati vengono dal censimento del {data.reference.censusYear}.</p>
       </header>
+      <dl className="stat-strip">
+        <div><dt>Residenti</dt><dd data-testid="grid-population">{numero(residenti)}</dd><span className="stat-note">censimento {data.reference.censusYear}</span></div>
+        <div><dt>Quadrati</dt><dd data-testid="grid-cells">{numero(totals.cells)}</dd><span className="stat-note">da un chilometro per lato</span></div>
+        <div><dt>Senza abitanti</dt><dd>{pct(totals.cellsWithZeroPopulation, totals.cells)}</dd><span className="stat-note">{numero(totals.cellsWithZeroPopulation)} quadrati</span></div>
+        <div><dt>Molto affollati</dt><dd>{numero(celle.get("5000+")!)}</dd><span className="stat-note">quadrati con almeno 5.000 persone</span></div>
+      </dl>
+      <Indice voci={[["quadrati", "Quadrati"], ["persone", "Persone"], ["regioni", "Regioni"], ["metodo", "Fonti"]]} />
 
-      <section className={`panel ${styles.hero}`} aria-labelledby="griglia-totale">
-        <div>
-          <h2 id="griglia-totale" className="panel-title">
-            Italia · censimento {data.reference.censusYear}
-          </h2>
-          <strong className={styles.heroRate} data-testid="grid-population">
-            {integer(totals.residentPopulation)}
-          </strong>
-          <p className={styles.heroLabel}>persone sulla griglia ufficiale 1 km²</p>
+      <Sezione id="quadrati" titolo="Se l'Italia fosse fatta di cento quadrati">
+        <p>In {numero(quadrati.filter((f) => f === 0).length)} non abiterebbe nessuno. Solo {numero(quadrati.filter((f) => f === 5).length)} avrebbero almeno mille abitanti.</p>
+        <div className={styles.cento}>
+          <div className={styles.quadrati} role="img" aria-label={`Su cento quadrati: ${fasce.map((f, i) => `${f.nome.toLowerCase()} ${quadrati.filter((q) => q === i).length}`).join("; ")}`}>
+            {quadrati.map((f, i) => <b key={i} data-fascia={f} aria-hidden="true" />)}
+          </div>
+          <ul className={styles.fasce}>
+            {fasce.map((f, i) => <li key={f.nome}><i data-fascia={i} aria-hidden="true" /><span>{f.nome}</span><strong>{numero(f.celle)}</strong><span>{pct(f.celle, totals.cells)}</span></li>)}
+          </ul>
         </div>
-        <dl className={styles.heroMetrics}>
-          <div>
-            <dt>Celle pubblicate</dt>
-            <dd data-testid="grid-cells">{integer(totals.cells)}</dd>
-            <small>di cui {integer(totals.cellsWithPopulation)} con popolazione &gt; 0</small>
+        <details className="data-details">
+          <summary>Tutte le fasce</summary>
+          <div className="table-scroll" role="region" aria-label="Quadrati per numero di abitanti" tabIndex={0}>
+            <table className="table">
+              <thead><tr><th scope="col">Abitanti nel quadrato</th><th scope="col" className="num">Quadrati</th><th scope="col" className="num">Quota</th></tr></thead>
+              <tbody>{data.populationBands.map((b) => <tr key={b.id}><th scope="row">{b.id === "0" ? "Nessuno" : b.label}</th><td className="num">{numero(b.cells)}</td><td className="num">{pct(b.cells, totals.cells)}</td></tr>)}</tbody>
+              <tfoot><tr><th scope="row">Totale</th><td className="num">{numero(totals.cells)}</td><td className="num">{pct(1, 1)}</td></tr></tfoot>
+            </table>
           </div>
-          <div>
-            <dt>Occupati</dt>
-            <dd>{integer(totals.employed)}</dd>
-            <small>variabile censuaria sulla griglia</small>
-          </div>
-          <div>
-            <dt>Nato in Italia</dt>
-            <dd>{integer(totals.bornInItaly)}</dd>
-            <small>sul totale residente in griglia</small>
-          </div>
-        </dl>
-      </section>
+        </details>
+      </Sezione>
 
-      <div className="notice">
-        <strong>Cosa aggreghiamo, e dove</strong>
-        <p>
-          Qui pubblichiamo solo totali nazionali e fasce di densità cella→persone
-          derivati dal CSV ufficiale. L’appoggio economico resta sui{" "}
-          <strong>codici ISTAT comunali</strong> (A misura di Comune e
-          panoramica Territori/SIOPE): la griglia non sostituisce i confini
-          comunali e non viene usata per simulazioni di policy.
-        </p>
-      </div>
-
-      <section className="panel" aria-labelledby="struttura-title">
-        <h2 id="struttura-title" className="panel-title">
-          Struttura della popolazione in griglia
-        </h2>
-        <dl className={styles.stats}>
-          <div>
-            <dt>Maschi</dt>
-            <dd>{integer(totals.malePopulation)}</dd>
-          </div>
-          <div>
-            <dt>Femmine</dt>
-            <dd>{integer(totals.femalePopulation)}</dd>
-          </div>
-          <div>
-            <dt>Campo Pop_0_15</dt>
-            <dd>{integer(totals.populationFieldPop0_15)}</dd>
-          </div>
-          <div>
-            <dt>15-64 anni</dt>
-            <dd>{integer(totals.populationAge15to64)}</dd>
-          </div>
-          <div>
-            <dt>65 anni e oltre</dt>
-            <dd>{integer(totals.populationAge65plus)}</dd>
-          </div>
-          <div>
-            <dt>Celle a popolazione 0</dt>
-            <dd>{integer(totals.cellsWithZeroPopulation)}</dd>
-          </div>
-        </dl>
-      </section>
-
-      <section className="panel" aria-labelledby="bande-title">
-        <h2 id="bande-title" className="panel-title">
-          Celle per fascia di popolazione
-        </h2>
-        <div className={`table-scroll ${styles.tableWrap}`} role="region" aria-label="Fasce di popolazione delle celle" tabIndex={0}>
-          <table className="table">
-            <thead>
-              <tr>
-                <th scope="col">Fascia</th>
-                <th scope="col">Celle</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.populationBands.map((band) => (
-                <tr key={band.id}>
-                  <th scope="row">{band.label}</th>
-                  <td>{integer(band.cells)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="panel" aria-labelledby="join-title">
-        <h2 id="join-title" className="panel-title">
-          Appoggio ai dati economici già pubblicati
-        </h2>
-        <ul className={styles.joinList}>
-          {data.economicJoins.map((join) => (
-            <li key={join.id}>
-              <Link prefetch={false} href={join.href}>{join.label}</Link>
-              <small>
-                Chiave: {join.joinKey}. {join.note}
-              </small>
-            </li>
+      <Sezione id="persone" titolo="Chi sono le persone contate">
+        <div className={dossier.due}>
+          {gruppi.map((g) => (
+            <div key={g.titolo}>
+              <h4>{g.titolo}</h4>
+              <ul className={dossier.barre}>{g.voci.map(([nome, v]) => <li key={nome}><span>{nome}</span><strong>{pct(v, residenti)}</strong><i><b style={{ width: `${(100 * v) / residenti}%` }} /></i><small>{numero(v)} persone</small></li>)}</ul>
+            </div>
           ))}
-        </ul>
-      </section>
+        </div>
+        <p className={dossier.nota}>Quote su tutti i residenti. ISTAT chiama la prima fascia di età 0-15, ma le tre fasce sommate danno esattamente i residenti: chi ha 15 anni è contato una volta sola.</p>
+      </Sezione>
 
-      <details className="data-details">
-        <summary>Fonti, limiti e metodo</summary>
-        <section className="panel" aria-labelledby="fonti-title">
-          <h2 id="fonti-title" className="panel-title">
-            Provenienza
-          </h2>
-          <ul className={styles.sourceList}>
-            <li>
-              Acquisizione: {longDate(source.acquiredAt)} · asset{" "}
-              <code>{source.asset.sha256.slice(0, 12)}…</code>
-            </li>
-            <li>
-              <a className="link-external" href={source.landingUrl} target="_blank" rel="noreferrer">
-                Landing ufficiale
-              </a>
-            </li>
-            <li>
-              <a className="link-external" href={source.assetUrl} target="_blank" rel="noreferrer">
-                CSV zip ufficiale
-              </a>
-            </li>
-            <li>
-              <a className="link-external" href={source.methodologyUrl} target="_blank" rel="noreferrer">
-                Nota metodologica
-              </a>
-            </li>
-            <li>Licenza sul payload: non dichiarata (note legali ISTAT).</li>
-            <li>Refresh automatico: assente. Runtime network: assente.</li>
-          </ul>
-          <ul className={styles.caveatList}>
-            {data.caveats.map((caveat) => (
-              <li key={caveat}>{caveat}</li>
-            ))}
-          </ul>
-        </section>
-      </details>
+      <Sezione id="regioni" titolo="Le regioni più affollate">
+        <p>Abitanti per chilometro quadrato a fine {ANNO_REGIONI}. In tutta Italia sono {numero(media)}.</p>
+        <Classifica etichetta="Abitanti per chilometro quadrato" righe={regioni.map((r) => ({ id: r.id, nome: r.nome, codice: r.id, valore: r.densityPerSquareKilometre, testo: numero(r.densityPerSquareKilometre), scelta: r.densityPerSquareKilometre > media }))} />
+        <p className={dossier.nota}>In grassetto le regioni sopra la media italiana. Il calcolo usa i residenti e la superficie dei Comuni, più recenti dei quadrati.</p>
+        <RegionCrestAttribution />
+      </Sezione>
+
+      <Sezione id="metodo" titolo="Come leggere i numeri">
+        <p>
+          I quadrati seguono una griglia europea e non i confini dei Comuni. Quelli a cavallo di un confine di Stato sono contati anche se una parte è all&apos;estero: sono {numero(data.borderCells.filter((b) => b.id !== "IT").reduce((a, b) => a + b.cells, 0))}.
+        </p>
+        <p>I dati dei singoli Comuni sono in <Link href="/territori" prefetch={false}>Territori</Link> e nella <Link href="/comuni/mappa" prefetch={false}>mappa dei Comuni</Link>.</p>
+        <Fonti
+          aggiornato={source.acquiredAt}
+          fonti={[
+            { id: "griglia", nome: "Popolazione per griglia regolare", ente: "ISTAT", url: source.landingUrl, periodo: `censimento ${data.reference.censusYear}` },
+            { id: "file", nome: "File completo dei quadrati", ente: "ISTAT", url: source.assetUrl, periodo: `censimento ${data.reference.censusYear}` },
+            { id: "nota", nome: "Nota metodologica della griglia", ente: "ISTAT", url: source.methodologyUrl, periodo: "metodo" },
+            { id: "comuni", nome: "Residenti e superficie dei Comuni", ente: "ISTAT", url: municipalityGeographySource.methodologyUrl, periodo: `31 dicembre ${ANNO_REGIONI}` },
+          ]}
+        />
+      </Sezione>
     </main>
   );
 }

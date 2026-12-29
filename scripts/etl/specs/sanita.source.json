@@ -1,0 +1,163 @@
+{
+ "id": "sanita",
+ "scaricato": "2026-12-29",
+ "fonti": [
+  {
+   "id": "ragioneria",
+   "nome": "Il monitoraggio della spesa sanitaria, Rapporto n. 13, tavole",
+   "ente": "Ragioneria generale dello Stato",
+   "url": "https://www.rgs.mef.gov.it/VERSIONE-I/attivita_istituzionali/monitoraggio/spesa_sanitaria/",
+   "periodo": "2016-2025",
+   "licenza": "non dichiarata nella pagina"
+  },
+  {
+   "id": "popolazione",
+   "nome": "Popolazione al 1° gennaio per regione",
+   "ente": "Eurostat",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/demo_r_d2jan/default/table",
+   "periodo": "2016-2025",
+   "licenza": "riuso consentito con citazione della fonte"
+  },
+  {
+   "id": "chi-paga",
+   "nome": "Spesa sanitaria per schema di finanziamento, paesi europei",
+   "ente": "Eurostat",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/hlth_sha11_hf/default/table",
+   "periodo": "2019-2025",
+   "licenza": "riuso consentito con citazione della fonte"
+  },
+  {
+   "id": "rinunce",
+   "nome": "Bisogni di visite mediche non soddisfatti, per motivo e reddito",
+   "ente": "Eurostat",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/hlth_silc_08/default/table",
+   "periodo": "2017-2025",
+   "licenza": "riuso consentito con citazione della fonte"
+  },
+  {
+   "id": "rinunce-regioni",
+   "nome": "Bisogni di visite mediche non soddisfatti, per regione",
+   "ente": "Eurostat",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/hlth_silc_08_r/default/table",
+   "periodo": "2017-2025",
+   "licenza": "riuso consentito con citazione della fonte"
+  },
+  {
+   "id": "attese",
+   "nome": "Tempi di attesa per interventi chirurgici",
+   "ente": "OCSE",
+   "url": "https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_HEALTH_PROC%40DF_WAITING&df[ag]=OECD.ELS.HD",
+   "periodo": "2015-2025",
+   "licenza": "CC BY 4.0"
+  },
+  {
+   "id": "letti",
+   "nome": "Posti letto ospedalieri per regione",
+   "ente": "Eurostat",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/hlth_rs_bdsrg2/default/table",
+   "periodo": "2014-2024",
+   "licenza": "riuso consentito con citazione della fonte"
+  },
+  {
+   "id": "medici",
+   "nome": "Medici per regione",
+   "ente": "Eurostat",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/hlth_rs_physreg/default/table",
+   "periodo": "2014-2024",
+   "licenza": "riuso consentito con citazione della fonte"
+  },
+  {
+   "id": "organico",
+   "nome": "Personale sanitario per professione",
+   "ente": "Eurostat",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/hlth_rs_prs2/default/table",
+   "periodo": "2010-2024",
+   "licenza": "riuso consentito con citazione della fonte"
+  },
+  {
+   "id": "vita",
+   "nome": "Speranza di vita alla nascita per regione",
+   "ente": "Eurostat",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/demo_r_mlifexp/default/table",
+   "periodo": "2014-2024",
+   "licenza": "riuso consentito con citazione della fonte"
+  }
+ ],
+ "file": [
+  {
+   "nome": "rgs-tavole.xlsx",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Spesa-soci/Attivit-monitoraggio-RGS/2026/IMDSS-RS2026-TAVOLE.xlsx",
+   "bytes": 989176,
+   "sha256": "445917368add528da2422187114dfd51c68e847f8d967f4176dd2357f18bc955"
+  },
+  {
+   "nome": "eurostat-pop.json",
+   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_r_d2jan?format=JSON&lang=EN&sex=T&age=TOTAL&sinceTimePeriod=2016&geo=ITC1&geo=ITC2&geo=ITC3&geo=ITC4&geo=ITH1&geo=ITH2&geo=ITH3&geo=ITH4&geo=ITH5&geo=ITI1&geo=ITI2&geo=ITI3&geo=ITI4&geo=ITF1&geo=ITF2&geo=ITF3&geo=ITF4&geo=ITF5&geo=ITF6&geo=ITG1&geo=ITG2&geo=IT",
+   "bytes": 6496,
+   "sha256": "35c51016442dbab95cf88a2d3a60f58dfb1259603225fb06607430cb9a1e7ee8",
+   "dataset": "demo_r_d2jan"
+  },
+  {
+   "nome": "eurostat-letti.json",
+   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_rs_bdsrg2?format=JSON&lang=EN&sinceTimePeriod=2014&geo=ITC1&geo=ITC2&geo=ITC3&geo=ITC4&geo=ITH1&geo=ITH2&geo=ITH3&geo=ITH4&geo=ITH5&geo=ITI1&geo=ITI2&geo=ITI3&geo=ITI4&geo=ITF1&geo=ITF2&geo=ITF3&geo=ITF4&geo=ITF5&geo=ITF6&geo=ITG1&geo=ITG2&geo=IT",
+   "bytes": 9284,
+   "sha256": "5790f8f4c6f5775b9c8d8a8f9c957ef6665ca6951d0b45e8ebd09819ecb66d88",
+   "dataset": "hlth_rs_bdsrg2"
+  },
+  {
+   "nome": "eurostat-medici.json",
+   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_rs_physreg?format=JSON&lang=EN&sinceTimePeriod=2014&geo=ITC1&geo=ITC2&geo=ITC3&geo=ITC4&geo=ITH1&geo=ITH2&geo=ITH3&geo=ITH4&geo=ITH5&geo=ITI1&geo=ITI2&geo=ITI3&geo=ITI4&geo=ITF1&geo=ITF2&geo=ITF3&geo=ITF4&geo=ITF5&geo=ITF6&geo=ITG1&geo=ITG2&geo=IT",
+   "bytes": 11336,
+   "sha256": "61731a02564c57870e6cf80f0edfd51df4774808cbb3bd708f18e551e329ca13",
+   "dataset": "hlth_rs_physreg"
+  },
+  {
+   "nome": "eurostat-rinunce_r.json",
+   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_silc_08_r?format=JSON&lang=EN&sinceTimePeriod=2014&geo=ITC1&geo=ITC2&geo=ITC3&geo=ITC4&geo=ITH1&geo=ITH2&geo=ITH3&geo=ITH4&geo=ITH5&geo=ITI1&geo=ITI2&geo=ITI3&geo=ITI4&geo=ITF1&geo=ITF2&geo=ITF3&geo=ITF4&geo=ITF5&geo=ITF6&geo=ITG1&geo=ITG2&geo=IT",
+   "bytes": 20887,
+   "sha256": "ccb1c48e85c316d2dc4d43917852584da5412c75df8aa1ea0fa8ce4684855436",
+   "dataset": "hlth_silc_08_r"
+  },
+  {
+   "nome": "eurostat-rinunce.json",
+   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_silc_08?format=JSON&lang=EN&sinceTimePeriod=2008&sex=T&age=Y_GE16&geo=IT&geo=EU27_2020&geo=DE&geo=FR&geo=ES",
+   "bytes": 69970,
+   "sha256": "ded50bb8b49970ba2f6ad5cbf2d5c717bcb1caebae7fe242927d7bfb4cc0d32e",
+   "dataset": "hlth_silc_08"
+  },
+  {
+   "nome": "eurostat-hc.json",
+   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_sha11_hc?format=JSON&lang=EN&sinceTimePeriod=2012&geo=IT&unit=MIO_EUR",
+   "bytes": 10336,
+   "sha256": "81202b8998748ba2b4ef7f5f33b8705ddef42a8e138d25fd646c70005b40f3fb",
+   "dataset": "hlth_sha11_hc"
+  },
+  {
+   "nome": "eurostat-hf.json",
+   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_sha11_hf?format=JSON&lang=EN&sinceTimePeriod=2019",
+   "bytes": 643390,
+   "sha256": "6ca79cb05fb239a2d9d0e725ad005078e9b9842b6dcc43f4dfd9286f1484dea4",
+   "dataset": "hlth_sha11_hf"
+  },
+  {
+   "nome": "eurostat-vita.json",
+   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_r_mlifexp?format=JSON&lang=EN&sinceTimePeriod=2004&age=Y_LT1&sex=T&geo=ITC1&geo=ITC2&geo=ITC3&geo=ITC4&geo=ITH1&geo=ITH2&geo=ITH3&geo=ITH4&geo=ITH5&geo=ITI1&geo=ITI2&geo=ITI3&geo=ITI4&geo=ITF1&geo=ITF2&geo=ITF3&geo=ITF4&geo=ITF5&geo=ITF6&geo=ITG1&geo=ITG2&geo=IT",
+   "bytes": 9090,
+   "sha256": "e5428bcb70f513c08694d2e60dc82b59bcaa3055380d7abeec1239f3d59b2fc6",
+   "dataset": "demo_r_mlifexp"
+  },
+  {
+   "nome": "eurostat-personale.json",
+   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_rs_prs2?format=JSON&lang=EN&sinceTimePeriod=2010&geo=IT&geo=FR&geo=DE&geo=ES",
+   "bytes": 48969,
+   "sha256": "7cd60b5d2c2cfd750a0cd786bbd51c84e71059d8f56b1484b57980b34afbe4ff",
+   "dataset": "hlth_rs_prs2"
+  },
+  {
+   "nome": "ocse-attese.csv",
+   "url": "https://sdmx.oecd.org/public/rest/data/OECD.ELS.HD,DSD_HEALTH_PROC@DF_WAITING,/ITA.................?startPeriod=2010&format=csvfilewithlabels",
+   "bytes": 139088,
+   "sha256": "cf72f6be68444b24a3847740d4793296871f134c7b21e65e4c149177ec6ba761"
+  }
+ ]
+}

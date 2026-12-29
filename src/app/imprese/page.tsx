@@ -157,7 +157,6 @@ export default async function ImpresePage({
       <main className={`shell ${styles.dashboard}`}>
         <header className={styles.hero}>
           <div>
-            <span className={styles.kicker}>Stima anticipata ISTAT 2024</span>
             <h1>Atlante Imprese Italia</h1>
             <p>
               Fatturato, addetti, unità locali e valore aggiunto per regione e macro-settore. Stima anticipata ISTAT 2024.
@@ -362,7 +361,6 @@ export default async function ImpresePage({
     <main className={`shell ${styles.dashboard}`}>
       <header className={styles.hero}>
         <div>
-          <span className={styles.kicker}>{source.publisher} · Imprese attive per regione</span>
           <h1>Atlante Imprese Italia</h1>
           <p>
             Imprese attive, addetti, localizzazioni e fasce di valore della produzione per regione.

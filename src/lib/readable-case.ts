@@ -28,6 +28,8 @@ export function readableName(text: string): string {
     // Elided particles ("dell'asilo") keep the particle lowercase and capitalise the noun.
     const elided = lower.match(/^(d|dell|dall|nell|sull|all)'(.+)$/u);
     if (elided) return `${elided[1]}'${capitalize(elided[2])}`;
-    return index > 0 && PARTICLES.has(lower) ? lower : capitalize(lower);
+    if (index > 0 && PARTICLES.has(lower)) return lower;
+    // "L'AQUILA", "SANT'AGATA": the noun after the apostrophe keeps its capital.
+    return capitalize(lower).replace(/'(\p{L})/gu, (_, letter: string) => `'${letter.toLocaleUpperCase("it-IT")}`);
   }).join("");
 }

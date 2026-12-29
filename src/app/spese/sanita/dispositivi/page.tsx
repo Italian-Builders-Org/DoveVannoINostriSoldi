@@ -1,6 +1,9 @@
 import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
-import { MedicalDeviceSpendingHistoryChart } from "@/components/charts/medical-device-spending-history-chart";
+import { Colonne } from "@/components/dossier/colonne";
+import dossier from "@/components/dossier/dossier.module.css";
+import { miliardi, uno } from "@/components/dossier/formato";
+import { Sezione } from "@/components/dossier/parti";
 import {
   MedicalDeviceQueryError,
   aggregateMedicalDeviceSpending,
@@ -60,6 +63,9 @@ export default async function MedicalDevicesPage({ searchParams }: { searchParam
   const regionLabels = Object.fromEntries(filters.years.flatMap((item) =>
     item.regions.map(({ code }) => [code, medicalDeviceRegionLabel(code)])));
   const history = getMedicalDeviceSpendingHistory();
+  const anni = history.map((item) => item.year);
+  const spesa = history.map((item) => Math.round(Number(item.spending) * 100));
+  const ultimo = spesa[spesa.length - 1];
   let search: Awaited<ReturnType<typeof searchMedicalDevices>> | null = null;
   let searchError: string | null = null;
   if (q) {
@@ -98,13 +104,14 @@ export default async function MedicalDevicesPage({ searchParams }: { searchParam
     : dimension === "manufacturer" ? "Fabbricanti o assemblatori"
       : aggregateRegion ? "Aziende sanitarie" : "Regioni";
 
+  const massimo = Math.max(...(aggregate?.rows.map((row) => Number(row.spending)) ?? []), 1);
+
   return (
-    <main className="shell page">
-      <header className="page-intro">
-        <p className="eyebrow">Sanità · Ministero della Salute</p>
+    <main className={`shell page ${dossier.pagina}`}>
+      <div className="page-intro">
         <h1>Spesa per dispositivi medici</h1>
-        <p>Spesa dal 2018 al 2021. Il numero di repertorio collega i risultati alla BD/RDM e alla classificazione CND.</p>
-      </header>
+        <p>Siringhe, protesi, pacemaker, guanti: che cosa comprano le aziende sanitarie pubbliche e quanto spendono, dal 2018 al 2021.</p>
+      </div>
 
       <section aria-labelledby="ricerca-title">
         <form action="/spese/sanita/dispositivi" method="get" role="search" aria-labelledby="ricerca-title"
@@ -150,20 +157,18 @@ export default async function MedicalDevicesPage({ searchParams }: { searchParam
         </> : null}
       </section>
 
-      <p className={styles.links}>
-        <Link href="/spese/sanita">Sanità</Link>
-        <a href="#aggregati">Aggregati</a>
-        <a href="/api/spese/sanita/dispositivi?vista=filtri">Filtri in JSON</a>
-      </p>
-      <section className="panel" aria-labelledby="andamento-title">
-        <h2 className="panel-title" id="andamento-title">Spesa rilevata per anno</h2>
-        <p>Totale nazionale pubblicato per ciascun anno. Gli importi includono zeri e rettifiche negative.</p>
-        <MedicalDeviceSpendingHistoryChart data={history} />
-      </section>
+      <Sezione id="andamento" titolo="Spesa rilevata per anno">
+        <div className={dossier.accanto} data-andamento>
+          <div>
+            <p className={dossier.cifra}>{miliardi(ultimo)}</p>
+            <p>Nel {anni.at(-1)}, {uno((100 * ultimo) / spesa[0] - 100)}% in più rispetto al {anni[0]}. È il totale nazionale pubblicato dal Ministero della Salute, a prezzi correnti.</p>
+          </div>
+          <Colonne anni={anni} valori={spesa} nome="Spesa per dispositivi medici" />
+        </div>
+      </Sezione>
 
-      <section className="panel" id="aggregati" aria-labelledby="aggregati-title">
-        <h2 className="panel-title" id="aggregati-title">Aggregati della spesa rilevata</h2>
-        <p>I totali includono zeri e rettifiche negative. Non sono prezzi unitari né pagamenti al fabbricante.</p>
+      <Sezione id="aggregati" titolo="Chi spende e per che cosa">
+        <p>Scegli l&apos;anno e come raggruppare la spesa. I totali comprendono le rettifiche negative. Non sono prezzi unitari né pagamenti al fabbricante.</p>
         <form action="/spese/sanita/dispositivi#aggregati" method="get" className={styles.filters}>
           {q ? <input type="hidden" name="q" value={q} /> : null}
           <TerritoryFilters key={JSON.stringify([aggregateYear, aggregateRegion, aggregateCompany])}
@@ -174,7 +179,7 @@ export default async function MedicalDevicesPage({ searchParams }: { searchParam
           <button className="btn btn-primary" type="submit">Aggiorna</button>
         </form>
         {aggregateError ? <p className={styles.error} role="alert">{aggregateError}</p> : aggregate ? <>
-          <div className="stat-strip">
+          <div className={`stat-strip ${styles.totali}`}>
             <div><span className="stat-label">Spesa rilevata</span><span className={`stat-value ${styles.money}`}>{euro(aggregate.coverage.spending)}</span><span className="stat-note">anno {aggregate.scope.year}</span></div>
             <div><span className="stat-label">Righe</span><span className="stat-value">{integer(aggregate.coverage.rows)}</span><span className="stat-note">{integer(aggregate.coverage.negativeRows)} rettifiche negative</span></div>
           </div>
@@ -185,20 +190,19 @@ export default async function MedicalDevicesPage({ searchParams }: { searchParam
                 const label = dimension === "territory" && aggregate.scope.region === null && row.code
                   ? medicalDeviceRegionName(row.code)
                   : row.label ?? row.code ?? "Non collegato";
-                return <tr key={`${row.code ?? row.label ?? "non-collegato"}-${row.role ?? ""}-${index}`}><th scope="row">{label}{row.role ? <small className={styles.blockMeta}>{row.role}</small> : null}</th><td className="num">{integer(row.rows)}</td><td className={`num ${styles.money}`}>{euro(row.spending)}</td><td><a href={href("/api/spese/sanita/dispositivi", { vista: "righe", anno: aggregateYear, regione: aggregateRegion, azienda: aggregateCompany, dimensione: dimension, valore: value, ruolo: row.role ?? undefined, limit: "100" })}>Righe JSON</a></td></tr>;
+                return <tr key={`${row.code ?? row.label ?? "non-collegato"}-${row.role ?? ""}-${index}`}><th scope="row">{label}{row.role ? <small className={styles.blockMeta}>{row.role}</small> : null}<i className={styles.barra} aria-hidden="true"><b style={{ width: `${Math.max(0, (100 * Number(row.spending)) / massimo)}%` }} /></i></th><td className="num">{integer(row.rows)}</td><td className={`num ${styles.money}`}>{euro(row.spending)}</td><td><a href={href("/api/spese/sanita/dispositivi", { vista: "righe", anno: aggregateYear, regione: aggregateRegion, azienda: aggregateCompany, dimensione: dimension, valore: value, ruolo: row.role ?? undefined, limit: "100" })}>Righe JSON</a></td></tr>;
               })}
             </tbody></table>
           </div>
           {aggregate.pagination.nextCursor ? <p><Link className="btn btn-secondary" href={href("/spese/sanita/dispositivi", { q: q || undefined, anno: aggregateYear, regioneAggregati: aggregateRegion, aziendaAggregati: aggregateCompany, dimensione: dimension, cursoreAggregati: aggregate.pagination.nextCursor }) + "#aggregati"}>Aggregati successivi</Link></p> : null}
         </> : null}
-      </section>
+      </Sezione>
 
-      <section className="panel" aria-labelledby="limiti-title">
-        <h2 className="panel-title" id="limiti-title">Copertura e limiti</h2>
-        <p>I dati disponibili coprono gli anni dal 2018 al 2021. La BD/RDM è aggiornata al {filters.registrySnapshotDate.split("-").reverse().join("/")}; il fabbricante o assemblatore indicato non prova quale ruolo avesse nell’anno della spesa.</p>
-        <p>La fonte misura la spesa sostenuta dalle aziende sanitarie nel perimetro pubblicato. Non sommare questi importi al Conto Economico SSN, a SIOPE, a prezzi unitari, fatturato o ricavi.</p>
-        <p className={styles.links}><Link href="/fonti">Consulta il registro delle fonti</Link><Link href="/dati/salute-spesa-dispositivi-2021">Apri le righe 2021 nel catalogo</Link></p>
-      </section>
+      <Sezione id="limiti" titolo="Copertura e limiti">
+        <p>I dati disponibili coprono gli anni dal 2018 al 2021. Il repertorio dei dispositivi medici (BD/RDM) è aggiornato al {filters.registrySnapshotDate.split("-").reverse().join("/")}; il fabbricante o assemblatore indicato non prova quale ruolo avesse nell’anno della spesa.</p>
+        <p>Questa spesa è già compresa nei costi delle aziende sanitarie: non va sommata agli importi della pagina Sanità né ai pagamenti delle ASL.</p>
+        <p className={styles.links}><Link href="/spese/sanita">Torna alla Sanità</Link><a href="/api/spese/sanita/dispositivi?vista=filtri">Filtri in JSON</a><Link href="/fonti">Consulta il registro delle fonti</Link><Link href="/dati/salute-spesa-dispositivi-2021">Apri le righe 2021 nel catalogo</Link></p>
+      </Sezione>
     </main>
   );
 }

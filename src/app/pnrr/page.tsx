@@ -57,7 +57,6 @@ export default async function PnrrPage({ searchParams }: { searchParams: Promise
   return (
     <main className={`shell page ${styles.page}`}>
       <header className={styles.intro}>
-        <p className={styles.eyebrow}>ITALIA DOMANI · REGIS</p>
         <h1>Dove sono i progetti del PNRR</h1>
         <p className={styles.scope}>Dati al <strong>13 giugno 2026</strong> · acquisiti il 7 settembre 2026</p>
       </header>

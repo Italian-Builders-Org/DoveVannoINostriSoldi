@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { createContext, Fragment, useActionState, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type FormEvent, type ReactNode } from "react";
+import { createContext, useActionState, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type FormEvent, type ReactNode } from "react";
 import { accessPath } from "@/lib/os/access";
 import { DOTS, signPath, topicIconPath, type Sign } from "@/lib/os/icons";
 import { MAX_TOPICS, REPORT_REASONS, TOPIC_GROUPS, type Target, type Topic, type TopicEntry, type TopicGroup, type VoteValue } from "@/lib/os/model";
@@ -34,31 +34,47 @@ export function TopicNames({ ids, except = null, max = MAX_TOPICS }: { ids: read
   </div>;
 }
 
-const QUESTIONS = { categoria: "Che cosa proponi?", argomento: "Di che cosa parla?" } as const;
+const QUESTIONS = { categoria: "Che tipo di discussione è?", argomento: "Di che cosa parla?" } as const;
 
-/** One or more, of either kind. */
+/** Two menus, one for each kind: opening one closes the other. They stay open while choosing, one or more up to the limit. */
 export function TopicChoice({ state, defaultValue = [] }: { state: FormState; defaultValue?: readonly Topic[] }) {
   const topics = useContext(Topics);
   const [chosen, setChosen] = useState(defaultValue);
-  const hint = useId();
+  const id = useId();
   const full = chosen.length >= MAX_TOPICS;
+  const wrong = state.error && state.field === "argomenti" ? true : undefined;
   return (
     <div className={s.stack}>
-      {(Object.keys(QUESTIONS) as TopicGroup[]).map((group) => (
-        <fieldset key={group} className={s.picks} data-group={group} aria-describedby={hint}>
-          <legend className={s.label}>{QUESTIONS[group]}</legend>
-          {topics.filter(({ gruppo }) => gruppo === group).map(({ id, nome, icona, colore, descrizione }) => (
-            <label key={id} className={s.pick}>
-              <input type="checkbox" name="argomenti" value={id} checked={chosen.includes(id)} disabled={full && !chosen.includes(id)}
-                aria-invalid={state.error && state.field === "argomenti" ? true : undefined}
-                onChange={(event) => setChosen(event.target.checked ? [...chosen, id] : chosen.filter((one) => one !== id))} />
-              <Tile icon={icona} color={colore} group={group} />
-              <span>{nome}{descrizione && <small>{descrizione}</small>}</span>
-            </label>
-          ))}
-        </fieldset>
-      ))}
-      <p id={hint} className={s.hint} role="status">{full ? `Hai scelto ${MAX_TOPICS} voci, il massimo.` : `Puoi sceglierne più di una, fino a ${MAX_TOPICS} in tutto.`}</p>
+      {(Object.keys(QUESTIONS) as TopicGroup[]).map((group, first) => {
+        const all = topics.filter(({ gruppo }) => gruppo === group);
+        const picked = all.filter((topic) => chosen.includes(topic.id));
+        return (
+          <div key={group} role="group" aria-labelledby={`${id}${group}`} aria-describedby={`${id}h`}>
+            <span id={`${id}${group}`} className={s.label}>{QUESTIONS[group]}</span>
+            {first === 0 && <p id={`${id}h`} className={s.hint} role="status">{full ? `Hai scelto ${MAX_TOPICS} voci, il massimo.` : `Puoi sceglierne più di una, fino a ${MAX_TOPICS} in tutto.`}</p>}
+            <details className={s.menu} name={id} data-group={group}
+              onKeyDown={(event) => {
+                if (event.key !== "Escape") return;
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector("summary")?.focus();
+              }}>
+              <summary aria-labelledby={`${id}${group} ${id}${group}v`} data-wrong={wrong}>
+                <span id={`${id}${group}v`}>{picked.length === 0 ? "Scegli" : picked.map(({ id: one, nome, icona, colore }) => <span key={one}><Tile icon={icona} color={colore} group={group} />{nome} </span>)}</span>
+              </summary>
+              <div className={s.picks}>
+                {all.map(({ id: one, nome, icona, colore, descrizione }) => (
+                  <label key={one} className={s.pick}>
+                    <input type="checkbox" name="argomenti" value={one} checked={chosen.includes(one)} disabled={full && !chosen.includes(one)} aria-invalid={wrong}
+                      onChange={(event) => setChosen(event.target.checked ? [...chosen, one] : chosen.filter((other) => other !== one))} />
+                    <Tile icon={icona} color={colore} group={group} />
+                    <span>{nome}{descrizione && <small>{descrizione}</small>}</span>
+                  </label>
+                ))}
+              </div>
+            </details>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -106,15 +122,17 @@ export function Places({ member, waiting }: { member: boolean; waiting: number |
         {waiting !== null && place("/forum/amministrazione", <Icon sign="desk" />, "Amministrazione", pathname === "/forum/amministrazione",
           waiting > 0 && <span className={s.count}>{waiting}<span className={s.hidden}> da decidere</span></span>)}
       </ul>
-      {(Object.keys(TOPIC_GROUPS) as TopicGroup[]).map((group) => (
-        <Fragment key={group}>
-          <h2>{TOPIC_GROUPS[group]}</h2>
-          <ul>
-            {topics.filter(({ gruppo }) => gruppo === group).map(({ id, nome, icona, colore }) =>
-              place(`/forum?argomento=${id}`, <Tile icon={icona} color={colore} group={group} />, nome, list && topic === id))}
-          </ul>
-        </Fragment>
-      ))}
+      {(Object.keys(TOPIC_GROUPS) as TopicGroup[]).map((group) => {
+        const all = topics.filter(({ gruppo }) => gruppo === group);
+        // The topics are many: closed, unless people are on one of them.
+        const open = group === "categoria" || (list && all.some(({ id }) => id === topic));
+        return (
+          <details key={`${group}${open}`} open={open}>
+            <summary>{TOPIC_GROUPS[group]}</summary>
+            <ul>{all.map(({ id, nome, icona, colore }) => place(`/forum?argomento=${id}`, <Tile icon={icona} color={colore} group={group} />, nome, list && topic === id))}</ul>
+          </details>
+        );
+      })}
       <ul className={s.apart}>{place("/forum/app", <Icon sign="install" />, "App e notifiche", pathname === "/forum/app")}</ul>
       <h2>Il progetto</h2>
       <div className={s.project}><ProjectLinks /></div>
@@ -122,13 +140,14 @@ export function Places({ member, waiting }: { member: boolean; waiting: number |
   );
 }
 
-/** On small screens the topics are also above the list, in one row that scrolls. */
+/** On small screens the categories are also above the list, in one row that scrolls. The topics are in the menu. */
 export function TopicStrip({ current }: { current: Topic | null }) {
+  const topics = useContext(Topics);
   const here = useRef<HTMLAnchorElement>(null);
   useEffect(() => { here.current?.scrollIntoView({ block: "nearest", inline: "center" }); }, [current]);
   return (
     <nav className={`${s.strip} ${s.narrow}`} aria-label="Categorie e argomenti">
-      {useContext(Topics).map(({ id, nome, icona, colore, gruppo }) => (
+      {topics.filter((topic) => topic.gruppo === "categoria" || topic.id === current).map(({ id, nome, icona, colore, gruppo }) => (
         <Link key={id} ref={id === current ? here : undefined} href={`/forum?argomento=${id}`} prefetch={false} aria-current={id === current ? "true" : undefined}>
           <Tile icon={icona} color={colore} group={gruppo} />{nome}
         </Link>
@@ -202,7 +221,10 @@ export function useOsForm(action: (state: FormState, form: FormData) => Promise<
     if (!state.error) return;
     const field = state.field && form.current?.elements.namedItem(state.field);
     const target = field instanceof RadioNodeList ? field[0] : field;
-    if (target instanceof HTMLElement) target.focus();
+    if (!(target instanceof HTMLElement)) return;
+    // What is inside a closed menu cannot take the focus: its button does.
+    const menu = target.closest("details:not([open])");
+    (menu?.querySelector("summary") ?? target).focus();
   }, [state]);
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

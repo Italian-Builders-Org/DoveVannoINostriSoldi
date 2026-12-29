@@ -107,12 +107,21 @@ class Person {
     }, { address: this.phone.address, p256dh: this.phone.p256dh, auth: this.phone.auth });
   }
   async pick(...topics) {
+    // One menu at a time, as with the mouse. Esc closes it and the button is ready again.
     for (const topic of topics) {
+      const menu = await this.page.$(`details:has(> div input[name=argomenti][value="${topic}"])`);
+      if (!await menu.evaluate((element) => element.open)) {
+        const button = await menu.$("summary");
+        await button.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+        await button.click();
+      }
       const box = await this.page.$(`input[name=argomenti][value="${topic}"]`);
       // Away from the bar at the top, which stays over the page and would take the click.
       await box.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
       await box.click();
     }
+    await this.page.keyboard.press("Escape");
+    assert.ok(await this.page.evaluate(() => !document.querySelector("main form details[open]") && document.activeElement.matches("main form summary")), "Esc chiude il menu a tendina");
   }
   received = () => state.pushes.filter((one) => one.phone === this.phone);
   async check() { await this.diagnostics.assertNoErrors((entry) => this.expected.some((pattern) => pattern.test(entry))); }
@@ -260,6 +269,12 @@ try {
   await member.fill("Testo", "Nel mio comune il **prezzo** raddoppia da un quartiere all'altro. @tutti sapete perché?");
   await member.click("Proponi");
   await member.sees("Scegli almeno una categoria o un argomento.");
+  await until("il menu da compilare riceve il focus", () => member.page.evaluate(() => document.activeElement.matches("details[data-group=categoria] > summary")));
+  await member.page.keyboard.press("Enter");
+  await member.page.keyboard.press("Tab");
+  await member.page.keyboard.press("Space");
+  assert.equal(await member.page.$$eval("input[name=argomenti]:checked", (boxes) => boxes.map((box) => box.value).join()), "segnalazioni", "si sceglie anche da tastiera");
+  await member.page.keyboard.press("Space");
   await member.pick("segnalazioni", "analisi-dati", "scuola", "appalti", "soldi");
   await member.sees("Hai scelto 5 voci, il massimo.");
   assert.ok(await member.page.$eval("input[name=argomenti][value=salute]", (box) => box.disabled), "la sesta non si può scegliere");
@@ -541,7 +556,8 @@ try {
   await visitor.page.keyboard.press("Escape");
   await until("Esc chiude il menu", async () => !(await visitor.page.$("dialog")));
   await visitor.click("Menu");
-  await visitor.click("Scuola", "link", "dialog");
+  await visitor.page.click("dialog details:last-of-type summary");
+  await visitor.click("Scuola e università", "link", "dialog");
   await until("l'argomento filtra l'elenco", async () => !(await visitor.text()).includes("ospedali"));
   await visitor.sees("Perché la mensa cambia");
   await until("il menu si chiude dopo la scelta", async () => !(await visitor.page.$("dialog")));
@@ -549,7 +565,7 @@ try {
   await visitor.click("Segnalazioni", "link", "main ul");
   await until("dalla scuola alle segnalazioni", async () => (await visitor.page.$eval("h1", (title) => title.textContent)) === "Segnalazioni");
   await visitor.sees("Una spesa, una gara o un incarico che non ti torna.");
-  assert.deepEqual(await visitor.page.$$eval("main [class*=columns] > div:first-child ul li:first-child a[href*='argomento=']", (links) => links.map((link) => link.textContent)), ["Appalti", "Scuola"], "la voce della pagina non si ripete");
+  assert.deepEqual(await visitor.page.$$eval("main [class*=columns] > div:first-child ul li:first-child a[href*='argomento=']", (links) => links.map((link) => link.textContent)), ["Appalti", "Scuola e università"], "la voce della pagina non si ripete");
   await visitor.go("/forum?argomento=studi");
   await visitor.noSees("Perché la mensa cambia");
   await admin.go("/forum");
@@ -573,7 +589,9 @@ try {
   await admin.page.keyboard.press("Space");
   await newTopic("Giustizia e città");
   await admin.sees("Argomento «Giustizia e città» creato.");
+  await admin.page.click("nav[aria-label=Discussioni] details:last-of-type summary");
   await admin.control("Giustizia e città", "link", "nav[aria-label=Discussioni]");
+  assert.equal(await admin.page.$$eval("nav[aria-label=Discussioni] details:last-of-type li", (rows) => rows.at(-1).textContent), "Giustizia e città", "una voce nuova va in fondo");
   assert.deepEqual({ ...(await db`select icona, colore, di_base from dvns_os.argomenti where id = 'giustizia-e-citta'`)[0] }, { icona: "giustizia", colore: "#a9b8ff", di_base: false });
   await admin.click("Categorie", "button", "main");
   await admin.fill("Descrizione", "Una voce che dura poco.");
@@ -787,7 +805,7 @@ try {
   await admin.go("/forum/amministrazione");
   assert.deepEqual([...await db`select motivo from dvns_os.registro where azione = 'Iscrizione accettata'`], [{ motivo: null }]);
   await assert.rejects(db`insert into dvns_os.registro (azione, oggetto) values ('Iscrizione rifiutata', 'Prova')`, /registro_motivo/u, "solo un'iscrizione accettata può restare senza motivo");
-  assert.ok(!(await admin.page.$$eval("details li", (rows) => rows.map((row) => row.textContent).join(" "))).includes("null"), "una decisione senza motivo si legge bene");
+  assert.ok(!(await admin.page.$$eval("main details li", (rows) => rows.map((row) => row.textContent).join(" "))).includes("null"), "una decisione senza motivo si legge bene");
   await admin.sees("Insegno e seguo i conti della scuola.");
   await admin.fill("Motivo", "ok");
   await admin.click("Accetta");
@@ -857,7 +875,7 @@ try {
 
   // Leaving ---------------------------------------------------------------------------------------------
   await member.go("/forum/profilo/modifica");
-  await member.page.click("details > summary");
+  await member.page.click("main details > summary");
   await member.page.click("input[name=conferma]");
   await member.click("Cancella l'account");
   await member.at("/forum");

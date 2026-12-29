@@ -271,16 +271,20 @@ test("every page of the site suggested by a topic exists, and a page leads back 
   const known = new Set([...PRIMARY_NAV.flatMap((section) => [section.href, ...flattenNavLinks(section.children ?? []).map((link) => link.href)]), ...NAV_SERVICE_PATHS]);
   for (const [topic, pages] of Object.entries(SITE_PAGES)) for (const [href] of pages) assert.ok(known.has(href), `${topic}: ${href}`);
   assert.equal(topicOfPage("/spese/sanita/dispositivi")?.id, "salute");
-  assert.equal(topicOfPage("/spese/difesa")?.id, "soldi");
+  assert.equal(topicOfPage("/spese/difesa")?.id, "difesa");
+  assert.equal(topicOfPage("/spese/panoramica")?.id, "soldi");
+  assert.equal(topicOfPage("/pnrr/studentati")?.id, "scuola", "the most precise path wins");
+  assert.equal(topicOfPage("/pnrr")?.id, "pnrr");
+  assert.equal(topicOfPage("/trasparenza/documenti-mancanti")?.id, "dati-mancanti");
   assert.equal(topicOfPage("/mobilita")?.id, "trasporti");
   assert.equal(topicOfPage("/appalti/senza-gara")?.id, "appalti");
   assert.equal(topicOfPage("/spese/consulenze")?.id, "consulenze");
   assert.equal(topicOfPage("/controlli/radar-anomalie")?.id, "segnalazioni");
   assert.deepEqual(sitePages(["inchieste", "appalti"]).map(([href]) => href), ["/esplora", "/appalti", "/corte-dei-conti", "/appalti/senza-gara"]);
   assert.deepEqual(sitePages(["analisi-dati", "sito"]).filter(([href]) => href === "/dati").length, 1, "no page twice");
-  assert.deepEqual(sitePages(["giustizia"]), []);
+  assert.deepEqual(sitePages(["creata-da-chi-amministra"]), []);
   assert.equal(topicOfPage("/spesette"), null);
-  assert.equal(topicOfPage("/parlamento"), null);
+  assert.equal(topicOfPage("/supporto"), null);
 });
 
 test("notices are grouped by the day in Italy, not by the clock of the server", () => {

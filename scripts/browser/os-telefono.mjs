@@ -57,6 +57,7 @@ const problems = (page) => page.evaluate(() => {
     if (!box.width || !box.height) continue;
     if ((box.right > limit + 1 || box.left < -1) && !one.closest("pre, table, [data-table], svg, [class*=strip], [class*=siteData]")) found.push(`esce dallo schermo: ${name(one)}`);
     if (one.matches("input:not([type=checkbox], [type=radio], [type=file], [type=hidden]), textarea, select") && parseFloat(getComputedStyle(one).fontSize) < 16) found.push(`Safari ingrandisce la pagina: ${name(one)}`);
+    if (one.matches("label") && one.scrollWidth > one.clientWidth + 1) found.push(`il testo esce dal riquadro: ${name(one)}`);
     // Links inside a sentence follow the text.
     if (one.matches("button, summary, a[class], header a, nav a, footer div a") && !one.closest("p, li > a > *") && Math.min(box.width, box.height) < 32 && !easy(one)) found.push(`troppo piccolo per un dito, ${Math.round(box.width)}x${Math.round(box.height)}: ${name(one)}`);
   }
@@ -85,7 +86,7 @@ try {
   const main = await discussion(LONG, "pubblica");
   await discussion("Una proposta che aspetta una risposta", "in_attesa");
   // As many as they can be, with the longest names: they have to fit on a phone.
-  await db`insert into dvns_os.discussioni_argomenti (discussione_id, argomento) select id, unnest(array['segnalazioni', 'analisi-dati', 'consulenze', 'servizi', 'scuola']) from dvns_os.discussioni`;
+  await db`insert into dvns_os.discussioni_argomenti (discussione_id, argomento) select id, unnest(array['segnalazioni', 'dati-mancanti', 'politica', 'giustizia', 'pnrr']) from dvns_os.discussioni`;
   let parent = null;
   for (let depth = 0; depth < 7; depth += 1) {
     [{ id: parent }] = await db`insert into dvns_os.commenti (discussione_id, origine, padre_id, autore_id, testo) values (${main}, 'os', ${parent}, ${depth % 2 ? member.id : admin.id}, ${`Risposta numero ${depth + 1}, con una parola lunghissima: ${"precipitevolissimevolmente".repeat(3)}`}) returning id`;
@@ -130,6 +131,11 @@ try {
         assert.equal(new URL(page.url()).pathname, path.split("?")[0], `${who} resta su ${path}`);
         if (label === "elenco") assert.ok((await page.$eval("main", (one) => one.innerText)).includes(LONG), `${who} vede le discussioni`);
         await look(label);
+        if (label === "nuova") for (const group of ["categoria", "argomento"]) {
+          await tap(`details[data-group=${group}] > summary`);
+          await tap(`details[data-group=${group}] label:last-child`);
+          await look(`nuova-${group}`);
+        }
       }
       if (who === "admin") {
         await page.goto(`${siteUrl}/forum/amministrazione`, { waitUntil: "networkidle0" });

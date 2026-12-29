@@ -74,7 +74,7 @@ const MANY_TOPICS = `Puoi scegliere al massimo ${MAX_TOPICS} tra categorie e arg
 export const discussionSchema = z.object({
   titolo: line(10, 140, "Il titolo deve avere da 10 a 140 caratteri."),
   // Whether it still exists is up to the database.
-  argomenti: z.array(z.string().regex(/^[a-z0-9-]{1,40}$/u, ONE_TOPIC), { error: ONE_TOPIC }).max(30, MANY_TOPICS).transform((ids) => [...new Set(ids)])
+  argomenti: z.array(z.string().regex(/^[a-z0-9-]{1,40}$/u, ONE_TOPIC), { error: ONE_TOPIC }).max(60, MANY_TOPICS).transform((ids) => [...new Set(ids)])
     .pipe(z.array(z.string()).min(1, ONE_TOPIC).max(MAX_TOPICS, MANY_TOPICS)),
   testo: text(20, 5_000, "Spiega di cosa vuoi parlare, da 20 a 5000 caratteri."),
 });

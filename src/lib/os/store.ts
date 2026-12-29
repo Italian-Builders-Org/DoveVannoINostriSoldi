@@ -49,7 +49,7 @@ const REFUSALS: Record<string, string> = {
   argomento_esiste: "C'è già un argomento con questo nome.",
   argomento_usato: "Questo argomento ha già delle discussioni o delle bozze: non si può eliminare.",
   argomento_sparito: "Questo argomento non c'è più. Scegline un altro.",
-  limite_argomenti: "Ci sono già trenta tra categorie e argomenti. Prima eliminane uno.",
+  limite_argomenti: "Ci sono già sessanta tra categorie e argomenti. Prima eliminane uno.",
   limite_agenti: "Hai già dieci assistenti collegati. Scollegane uno e riprova.",
   limite_bozze: "Ci sono già venti bozze da controllare. Prima pubblicane o eliminane qualcuna.",
   limite_issue: "Hai già tre richieste in attesa. Aspetta una risposta.",

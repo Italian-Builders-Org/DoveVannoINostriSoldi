@@ -60,11 +60,9 @@ export function DraftForm({ draft }: { draft: Draft }) {
         <input type="hidden" name="tipo" value={draft.tipo} />
         <h3>{draft.tipo === "discussione" ? "Nuova discussione" : draft.tipo === "commento" ? <>Commento in «{where}»</> : <>Issue per «{where}»</>}</h3>
         {draft.rispondeA && <p className={s.excerpt}>Risponde a: {draft.rispondeA}</p>}
-        {draft.tipo === "discussione" && <>
-          <Field name="titolo" label="Titolo" max={140} defaultValue={draft.titolo ?? ""} state={state} />
-          <TopicChoice defaultValue={draft.argomenti ?? []} state={state} />
-        </>}
+        {draft.tipo === "discussione" && <Field name="titolo" label="Titolo" max={140} defaultValue={draft.titolo ?? ""} state={state} />}
         <Area name="testo" label={draft.tipo === "issue" ? "Cosa c'è da fare?" : "Testo"} rows={draft.tipo === "discussione" ? 8 : 4} max={MAX[draft.tipo]} defaultValue={draft.testo} state={state} />
+        {draft.tipo === "discussione" && <TopicChoice defaultValue={draft.argomenti ?? []} state={state} />}
         <ErrorText state={state} />
         <div className={s.buttons}>
           <button className={s.button} name="scelta" value="si" disabled={pending}>{PUBLISH[draft.tipo]}</button>

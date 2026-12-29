@@ -68,14 +68,29 @@ export function plainText(value: string): string {
 
 const TOPIC_WORDS: readonly (readonly [Topic, RegExp])[] = [
   ["salute", /\b(?:sanit|salute|ospedal|farmac|ssn\b|dispositivi medici)/iu],
-  ["trasporti", /\b(?:trasport|mobilit|infrastruttur|ferrov|autobus|strad|aeroport)/iu],
+  ["trasporti", /\b(?:trasport|mobilit|ferrov|tren[oi]\b|autobus|strad|aeroport)/iu],
   ["scuola", /\b(?:scuol|universit|istruzion|student|studentat)/iu],
-  ["ai", /\b(?:intelligenza artificiale|assistente|ai\b|mcp\b)/iu],
+  ["pensioni", /\b(?:pension|inps\b|invalidit|famigli|assegno unico)/iu],
+  ["ambiente", /\b(?:ambient|rifiut|clima|consumo di suolo)/iu],
+  ["difesa", /\b(?:difesa|militar|forze armate)/iu],
+  ["giustizia", /\b(?:tribunal|giustizia|magistrat|carcer|polizia)/iu],
+  ["cultura", /\b(?:cultur|cinema|muse[oi]\b|teatr|sport)/iu],
+  ["agricoltura", /\b(?:agricol|agricoltur|allevament)/iu],
+  ["energia", /\b(?:energi|bollett|idric|acquedott)/iu],
+  ["partecipate", /\b(?:partecipat[ae]\b|società pubblic)/iu],
+  ["opere", /\b(?:opere pubbliche|infrastruttur|cantier|ponte\b)/iu],
+  ["politica", /\b(?:parlament|senat|deputat|ministr|govern[oi]\b|partit[oi]\b|elezion|emendament)/iu],
+  ["pnrr", /\b(?:pnrr|fondi europei|coesione)/iu],
+  ["tasse", /\b(?:tass[ae]\b|impost[ae]\b|fisc|irpef|imu\b|iva\b|evasion)/iu],
+  ["personale", /\b(?:dipendenti pubblici|stipend|concors[oi]\b|conto annuale)/iu],
+  ["imprese", /\b(?:impres[ae]\b|aiuti di stato|occupazion)/iu],
+  ["ai", /\b(?:intelligenza artificiale|assistente|ai\b|mcp\b|software|digital)/iu],
   ["appalti", /\b(?:appalt|gar[ae]\b|band[oi]\b|cig\b|consip|mepa\b|affidament)/iu],
   ["consulenze", /\b(?:consulen|incaric)/iu],
-  ["servizi", /\b(?:tribunal|giustizia|sportell|foia\b|accesso civico|uffici|anagraf|scheda ente)/iu],
+  ["servizi", /\b(?:sportell|foia\b|accesso civico|uffici|anagraf|scheda ente)/iu],
   ["sito", /\b(?:ui\b|ux\b|bug|sito|pagina|grafic|mobile|build|ci\b|api\b|github|issue|pr\b|vercel|supabase|performance)/iu],
-  ["soldi", /\b(?:spes|bilanci|manovra|pnrr|fondi|debito|tass|impost|fisc|contribut|pension|stipend|cost)/iu],
+  ["soldi", /\b(?:spes|bilanci|manovra|fondi|debito|contribut|cost)/iu],
+  ["enti-locali", /\b(?:comun[ei]\b|region[ei]\b|provinc)/iu],
 ];
 /** Issues have no topics: the labels with the name of one, or a guess from labels and title. */
 export function topicsOf(title: string, labels: readonly string[], topics: readonly Pick<TopicEntry, "id" | "nome">[]): Topic[] {

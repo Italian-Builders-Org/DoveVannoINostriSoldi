@@ -86,6 +86,10 @@
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
     {
+      "path": "src/data/generated/tribunali.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
       "path": "src/data/generated/simulatori-spesa-alternativa.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
@@ -279,6 +283,33 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/pnrr-payments.source.json",
       "trustModel": "Per-registration financing and payment cents in pnrr-progetti corpus order, joined on the exact CUP/CLP/submisura key from the pinned Italia Domani payments CSV (bytes and SHA-256 locked). Missing payment rows stay null; orphan payment rows are counted and totalled in the lock. --check without originals verifies hashes, alignment of financing with the committed corpus rows and receipt, coverage and matched totals; reproducing payments requires --input-dir. No upstream request occurs at runtime."
+    },
+    {
+      "id": "pnrr-sintesi",
+      "owner": "Il PNRR in sintesi (/pnrr): finanziato e pagato per missione, misura, amministrazione, Regione, anno di fine e dimensione; nomi di Province e Comuni usati dalla ricerca",
+      "files": [
+        "src/data/generated/pnrr-sintesi.json",
+        "src/data/generated/pnrr-luoghi.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/pnrr_sintesi.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_pnrr_sintesi.py"
+      ],
+      "nodeTests": [
+        "tests/pnrr-sintesi.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/pnrr_sintesi.py",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/pnrr-payments.source.json",
+      "trustModel": "Somme in centesimi delle righe pubbliche del catalogo e dell'indice dei pagamenti, verificati per hash. Ogni suddivisione deve ridare il totale dichiarato dalla ricevuta dei pagamenti; --check ricostruisce i due file.",
+      "publication": null
     },
     {
       "id": "anac-awardees-coverage",
@@ -5195,6 +5226,33 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/comuni-consumo-suolo.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Tavole ISTAT e rendiconti con SHA-256 nel source spec; le quote ricostruite dai Comuni devono coincidere entro 0,02 punti con quelle che ISTAT pubblica per l'Italia e per ogni Regione, anno per anno; fusioni e cambi di confini elencati a mano; reader fail-closed che ricalcola gruppi e somme.",
+      "publication": null
+    },
+    {
+      "id": "tribunali",
+      "owner": "Tempi dei tribunali e delle corti d'appello (/tribunali): giorni per chiudere le cause, cause aperte e arretrato per ufficio dal 2019 a giugno 2026, durata effettiva 2014-2025 e cause arrivate e chiuse 2019-2025, Ministero della Giustizia. Riuso per fini non commerciali, citando la fonte",
+      "files": [
+        "src/data/generated/tribunali.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_tribunali_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_tribunali.py",
+        "tests/etl/test_tribunali_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/tribunali.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/tribunali.py --fetch --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/tribunali.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Tre cartelle del Ministero con SHA-256 nel source spec; giorni e cause aperte ricalcolati per ufficio e per l'Italia devono coincidere con le tavole degli indicatori del Ministero; i mesi mancanti dei flussi sono contati e mai trattati come zero; reader fail-closed che ricalcola le somme.",
       "publication": null
     }
   ]

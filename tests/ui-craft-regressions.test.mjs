@@ -178,7 +178,7 @@ test("quantitative bars reserve red for alerts and actions", async () => {
   assert.match(tokens, /--chart-primary: var\(--chart-data-primary\);/);
   assert.match(spending, /\.titleTrack i \{[\s\S]*?background: var\(--chart-data-primary\);/);
   assert.match(spending, /\.monthList li > i > b \{[\s\S]*?background: var\(--chart-data-primary\);/);
-  assert.match(cohesion, /\.statusList li > i > b,[\s\S]*?background: var\(--chart-progress\);/);
+  assert.match(cohesion, /\.shareList li > i > b \{[\s\S]*?background: var\(--chart-data-primary\);/);
   assert.match(companies, /\.sectorList i b \{[\s\S]*?background: var\(--chart-data-primary\);/);
 });
 

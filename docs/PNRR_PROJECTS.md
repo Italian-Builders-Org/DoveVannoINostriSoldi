@@ -169,8 +169,9 @@ Regole:
 - `paymentSummary` somma le registrazioni trovate solo senza filtri
   territoriali. Con `region`, `province` o `territory` è `null`: un progetto
   con più localizzazioni verrebbe contato per intero in ciascun luogo.
-- Nessuna percentuale di avanzamento o classifica: un pagamento non dice che
-  l'opera è conclusa.
+- La quota pagata si mostra per gruppi (missione, misura, Regione, ente) e non
+  è l'avanzamento dei lavori: un pagamento non dice che l'opera è conclusa.
+  Nessuna classifica di ritardo o spreco.
 
 Artefatti: `src/data/generated/pnrr-projects-index/payments.json.gz` (un
 elemento per registrazione, in ordine di corpus:
@@ -192,6 +193,35 @@ riprodurre i pagamenti servono i file originali.
 
 Fuori da questa fetta: schede `/progetti/[CUP]` e sezione PNRR dei Comuni
 (fetta successiva), spesa dichiarata per misura (fetta 2), effetto sul PIL.
+
+## Quadro d'insieme e ricerca per Comune
+
+`/pnrr` senza parametri mostra il quadro del piano; con un parametro qualsiasi
+mostra la ricerca e l'elenco. `/pnrr?comune=` sfoglia tutte le registrazioni.
+
+`scripts/etl/pnrr_sintesi.py` ricava dalle stesse righe pubbliche e dai pagamenti
+collegati due file, leggibili anche dall'MCP con `dati_sito`:
+
+- `pnrr-sintesi.json`: totali, missioni, misure, amministrazioni, Regioni,
+  stati, anno di fine prevista, dimensioni, primi 25 attuatori e progetti;
+- `pnrr-luoghi.json`: nomi e registrazioni di province e Comuni.
+
+Regole:
+
+- Le due righe con CUP segnaposto sono i crediti d'imposta Transizione 4.0 ed
+  Ecobonus: contano nei totali, nelle missioni e nelle misure, ma non nei gruppi
+  per Regione, stato, anno, dimensione o ente.
+- Una registrazione sta in una Regione solo se tutti i suoi luoghi sono lì.
+  Le altre vanno in «più Regioni» o in «tutta Italia», senza dividere gli importi.
+- Gli euro per abitante usano la popolazione ISTAT indicata in `residentsYear`.
+- `comune` vale solo per la pagina: il nome diventa il codice `territory`. Un
+  nome con più codici (omonimi, o vecchia e nuova provincia) fa scegliere.
+  API e MCP continuano ad accettare solo codici.
+
+```bash
+python3 scripts/etl/pnrr_sintesi.py           # rigenera
+python3 scripts/etl/pnrr_sintesi.py --check   # ricostruisce e confronta
+```
 
 ## Riproduzione, promozione e conservazione
 

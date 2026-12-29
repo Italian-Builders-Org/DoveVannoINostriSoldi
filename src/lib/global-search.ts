@@ -245,6 +245,7 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   ],
   "/ministeri": ["ministeri", "amministrazioni"],
   "/regioni": ["regioni", "province autonome"],
+  "/tribunali": ["tribunali", "tribunale", "corte d'appello", "corti d'appello", "giustizia", "durata dei processi", "processi", "cause civili", "arretrato civile", "disposition time"],
   "/enti": ["enti", "comune", "comuni", "amministrazioni", "registro"],
   "/partecipazioni": ["societa partecipate", "quote", "partecipate"],
   "/partecipazioni/societa": ["partecipata", "municipalizzata", "societa pubblica", "consulenze societa", "bilancio societa"],

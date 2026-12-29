@@ -23,6 +23,14 @@ export const HOME_UPDATES_MAX = 3;
 
 export const HOME_UPDATES: readonly HomeUpdate[] = [
   {
+    id: "tribunali",
+    date: "2026-12-29",
+    href: "/tribunali",
+    kind: "Dati",
+    title: "Quanto tempo serve al tuo tribunale",
+    summary: "Giorni per chiudere una causa, cause aperte e arretrato in 140 tribunali e 29 corti d'appello, dal 2019 a giugno 2026.",
+  },
+  {
     id: "ritardi-treni",
     date: "2026-12-28",
     href: "/mappe/ritardi-treni",
@@ -37,13 +45,5 @@ export const HOME_UPDATES: readonly HomeUpdate[] = [
     kind: "Studio",
     title: "Quanto spende la PA in informatica",
     summary: "Regioni, sanità, Comuni e università pagano il doppio del 2019. Da chi comprano e quanto si subappalta.",
-  },
-  {
-    id: "leggi-di-bilancio",
-    date: "2026-12-27",
-    href: "/studi/leggi-di-bilancio",
-    kind: "Studio",
-    title: "Dieci leggi di bilancio a confronto",
-    summary: "Quasi un comma su cinque richiama una manovra precedente. Quali commi cambiano, prorogano o rifinanziano.",
   },
 ];

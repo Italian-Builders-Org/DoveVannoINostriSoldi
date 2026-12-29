@@ -52,6 +52,13 @@
 .due { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
 .due figure { margin: 0; }
 .due figcaption { font-weight: 600; }
+.sola { max-width: 44rem; }
+.sola figure { margin: 0; }
+.sola figcaption { font-weight: 600; }
+.sezione > :is(.due, .sola) { margin-top: 32px; }
+.sezione > ol + :global(.data-details), .sezione > div + :global(.data-details) { margin-top: 24px; }
+.tabella { max-height: 32rem; }
+.tabella th[scope="row"] { font-weight: 500; }
 .sezione .cifra { margin: 2px 0 14px; font-size: var(--text-h1); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; }
 .due .colonne > div, .accanto .colonne > div { height: 150px; gap: 5px; }
 .piccoli { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--color-neutral-300); border: 1px solid var(--color-neutral-300); }

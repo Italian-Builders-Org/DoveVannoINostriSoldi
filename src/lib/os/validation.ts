@@ -120,6 +120,8 @@ export const phoneSchema = z.object({
   auth: z.string({ error: PHONE }).regex(/^[\w-]{22}$/u, PHONE),
 });
 export const reason = text(5, 500, "Scrivi il motivo della decisione.");
+/** Only for accepting a sign-up. */
+export const optionalReason = text(0, 500, "Scrivi al massimo 500 caratteri.").transform((value) => value || null);
 
 export type Checked<T> = Readonly<{ ok: true; value: T }> | Readonly<{ ok: false; message: string; field: string | null }>;
 

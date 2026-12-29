@@ -264,7 +264,7 @@ export function Decisions({ children }: { children: ReactNode }) {
   return <Announce value={setOutcome}><p className={outcome ? s.box : s.hidden} role="status">{outcome}</p>{children}</Announce>;
 }
 
-/** Every decision needs a reason. The form says when the person concerned reads it. */
+/** Every decision needs a reason, except accepting a sign-up. The form says when the person concerned reads it. */
 export function DecisionForm({ action, hidden, yes, no, hint }: {
   action: (state: FormState, form: FormData) => Promise<FormState>; hidden: Readonly<Record<string, string | number>>; yes: string; no?: string; hint?: string;
 }) {

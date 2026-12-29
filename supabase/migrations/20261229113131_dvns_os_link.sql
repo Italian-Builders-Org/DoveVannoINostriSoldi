@@ -8,6 +8,10 @@ alter table dvns_os.iscritti
   -- Fuori dalla lista d'attesa esistono solo link che la persona ha scelto di mostrare.
   add constraint iscritti_link check (link is null or link_pubblico or stato = 'in_attesa');
 
+-- Ogni decisione ha un motivo. Solo chi accetta un'iscrizione può non scriverlo.
+alter table dvns_os.registro alter column motivo drop not null, drop constraint registro_motivo_check,
+  add constraint registro_motivo check (azione = 'Iscrizione accettata' or coalesce(char_length(btrim(motivo)) >= 5, false));
+
 -- Cambiano i parametri: quelle di prima non servono più.
 drop function dvns_os.richiedi_codice(uuid, text, text, text, text, text, smallint[]);
 drop function dvns_os.aggiorna_profilo(text, text, smallint[]);

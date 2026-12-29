@@ -158,7 +158,7 @@ export const store = {
 
   desk: (session: Session) => call<Desk>("da_decidere", text(session)),
   /** Returns the email of the person: only to write to them, never to show it. */
-  decideMember: (session: Session, id: string, accept: boolean, why: string) =>
+  decideMember: (session: Session, id: string, accept: boolean, why: string | null) =>
     call<string>("decidi_iscrizione", text(session), uuid(id), bool(accept), text(why)),
   decideDiscussion: (session: Session, id: number, approve: boolean, why: string) =>
     call<unknown>("decidi_discussione", text(session), int(id), bool(approve), text(why)),

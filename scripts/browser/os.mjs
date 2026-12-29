@@ -209,9 +209,8 @@ try {
   await admin.page.screenshot({ path: "artifacts/browser/os-iscrizione-1280.png", fullPage: true });
   await visitor.go("/forum/u/Bruna");
   await visitor.noSees("bruna-prova");
-  await admin.click("Accetta");
+  await admin.click("Rifiuta");
   await admin.sees("Scrivi il motivo della decisione.");
-  await admin.fill("Motivo", "Richiesta chiara");
   await admin.click("Accetta");
   await admin.sees("Iscrizione accettata.");
   await until("email di accettazione", () => mailsTo(MEMBER).some((mail) => mail.subject === "Puoi entrare in DVNS Forum"));
@@ -219,7 +218,7 @@ try {
   await visitor.go("/forum/u/Bruna");
   await visitor.sees("qui da");
   await visitor.noSees("bruna-prova");
-  step("la nuova iscritta aspetta, chi gestisce legge motivo e link, la accetta e non vede l'email. Poi il link sparisce");
+  step("la nuova iscritta aspetta, chi gestisce legge motivo e link, la accetta senza scrivere un motivo e non vede l'email. Poi il link sparisce");
 
   // Proposal, approval, issue -----------------------------------------------------------------
   await member.go("/forum");
@@ -733,8 +732,11 @@ try {
   await visitor.go("/forum/u/Sara");
   await visitor.noSees("x.com/sara");
   await admin.go("/forum/amministrazione");
+  assert.deepEqual([...await db`select motivo from dvns_os.registro where azione = 'Iscrizione accettata'`], [{ motivo: null }]);
+  await assert.rejects(db`insert into dvns_os.registro (azione, oggetto) values ('Iscrizione rifiutata', 'Prova')`, /registro_motivo/u, "solo un'iscrizione accettata può restare senza motivo");
+  assert.ok(!(await admin.page.$$eval("details li", (rows) => rows.map((row) => row.textContent).join(" "))).includes("null"), "una decisione senza motivo si legge bene");
   await admin.sees("Insegno e seguo i conti della scuola.");
-  await admin.fill("Motivo", "Profilo coerente");
+  await admin.fill("Motivo", "ok");
   await admin.click("Accetta");
   await admin.sees("Iscrizione accettata.");
   await visitor.go("/forum/u/Sara");

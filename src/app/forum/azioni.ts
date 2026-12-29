@@ -1,5 +1,6 @@
 "use server";
 
+import type { z } from "zod";
 import { randomInt, randomUUID, createHash } from "node:crypto";
 import { updateTag } from "next/cache";
 import { headers } from "next/headers";
@@ -17,7 +18,7 @@ import { pushWelcome } from "@/lib/os/push";
 import { currentSession, endSession, fingerprint, newSessionToken, startSession } from "@/lib/os/session";
 import { OsRefusal, osEnabled, store, type NewPicture } from "@/lib/os/store";
 import {
-  check, codeSchema, commentSchema, discussionSchema, feedbackSchema, fields, issueRequestSchema, phoneAddress, phoneSchema, pictureNote, profileSchema, reason, reportSchema,
+  check, codeSchema, commentSchema, discussionSchema, feedbackSchema, fields, issueRequestSchema, optionalReason, phoneAddress, phoneSchema, pictureNote, profileSchema, reason, reportSchema,
   signInSchema, signUpSchema, targetSchema, topicSchema, voteSchema,
 } from "@/lib/os/validation";
 import { clientAddress, SlidingWindowLimiter } from "@/lib/report/rate-limit";
@@ -314,8 +315,8 @@ export async function mandaFeedback(_state: FormState, form: FormData): Promise<
 
 // Administration -----------------------------------------------------------------
 
-async function decide(form: FormData, where: string, act: (session: string | null, why: string) => Promise<string>): Promise<FormState> {
-  const why = check(reason, form.get("motivo"));
+async function decide<T>(form: FormData, where: string, schema: z.ZodType<T>, act: (session: string | null, why: T) => Promise<string>): Promise<FormState> {
+  const why = check(schema, form.get("motivo"));
   if (!why.ok) return { error: why.message, field: "motivo" };
   try {
     const done = await act(await currentSession(), why.value);
@@ -328,7 +329,7 @@ async function decide(form: FormData, where: string, act: (session: string | nul
 }
 
 export const decidiIscrizione = async (_state: FormState, form: FormData): Promise<FormState> =>
-  decide(form, "decisione iscrizione", async (session, why) => {
+  decide(form, "decisione iscrizione", form.get("scelta") === "si" ? optionalReason : reason, async (session, why) => {
     const id = String(form.get("id"));
     const accept = form.get("scelta") === "si";
     if (!/^[0-9a-f-]{36}$/u.test(id)) throw new OsRefusal("non_valido");
@@ -338,7 +339,7 @@ export const decidiIscrizione = async (_state: FormState, form: FormData): Promi
   });
 
 export const decidiDiscussione = async (_state: FormState, form: FormData): Promise<FormState> =>
-  decide(form, "decisione discussione", async (session, why) => {
+  decide(form, "decisione discussione", reason, async (session, why) => {
     const approve = form.get("scelta") === "si";
     const entry = check(targetSchema, { tipo: "discussione", id: form.get("id") });
     if (!entry.ok) throw new OsRefusal("non_valido");
@@ -347,7 +348,7 @@ export const decidiDiscussione = async (_state: FormState, form: FormData): Prom
   });
 
 export const decidiIssue = async (_state: FormState, form: FormData): Promise<FormState> =>
-  decide(form, "decisione issue", async (session, why) => {
+  decide(form, "decisione issue", reason, async (session, why) => {
     const approve = form.get("scelta") === "si";
     const entry = check(targetSchema, { tipo: "discussione", id: form.get("id") });
     if (!entry.ok) throw new OsRefusal("non_valido");
@@ -356,7 +357,7 @@ export const decidiIssue = async (_state: FormState, form: FormData): Promise<Fo
   });
 
 export async function decidiSegnalazione(_state: FormState, form: FormData): Promise<FormState> {
-  const reply = await decide(form, "decisione segnalazione", async (session, why) => {
+  const reply = await decide(form, "decisione segnalazione", reason, async (session, why) => {
     if (form.get("scelta") === "si") {
       const entry = check(targetSchema, fields(form));
       if (!entry.ok) throw new OsRefusal("non_valido");
@@ -374,7 +375,7 @@ export async function decidiSegnalazione(_state: FormState, form: FormData): Pro
 }
 
 export const sospendi = async (_state: FormState, form: FormData): Promise<FormState> =>
-  decide(form, "sospensione", async (session, why) => {
+  decide(form, "sospensione", reason, async (session, why) => {
     const suspend = form.get("scelta") === "si";
     await store.suspend(session, String(form.get("nome")).slice(0, 60), suspend, why);
     return suspend ? "Account sospeso." : "Account riattivato.";

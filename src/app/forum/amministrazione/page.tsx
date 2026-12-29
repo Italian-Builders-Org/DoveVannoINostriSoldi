@@ -66,7 +66,7 @@ export default async function AdministrationPage() {
               {person.link && <p className={s.address}><a href={person.link} target="_blank" rel="noopener noreferrer nofollow">{linkText(person.link)}<span className={s.hidden}> (nuova scheda)</span></a></p>}
               <p className={s.mute}>{timeAgo(person.creato, now)}</p>
             </div>
-            <DecisionForm action={decidiIscrizione} hidden={{ id: person.id }} yes="Accetta" no="Rifiuta" hint="Lo leggono solo gli amministratori." />
+            <DecisionForm action={decidiIscrizione} hidden={{ id: person.id }} yes="Accetta" no="Rifiuta" hint="Lo leggono solo gli amministratori. Se accetti, puoi lasciarlo vuoto." />
           </article>
         ))}
       </section>}
@@ -114,7 +114,7 @@ export default async function AdministrationPage() {
         {desk.registro.length > 0 && <details>
           <summary>Decisioni prese</summary>
           <ul className={s.list}>{desk.registro.map((entry) => (
-            <li key={entry.id} className={s.rowPlain}><p>{entry.azione}: {entry.oggetto}</p><p className={`${s.small} ${s.mute}`}>{entry.motivo}. {entry.chi}, {timeAgo(entry.quando, now)}</p></li>
+            <li key={entry.id} className={s.rowPlain}><p>{entry.azione}: {entry.oggetto}</p><p className={`${s.small} ${s.mute}`}>{entry.motivo && `${entry.motivo}. `}{entry.chi}, {timeAgo(entry.quando, now)}</p></li>
           ))}</ul>
         </details>}
       </div>

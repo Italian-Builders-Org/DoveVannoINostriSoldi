@@ -125,7 +125,7 @@ export type Desk = Readonly<{
     titolo: string | null; testo: string | null; discussione: number; autore: string | null;
   }>[];
   feedback: readonly Readonly<{ id: number; testo: string; creato: string; nome: string | null }>[];
-  registro: readonly Readonly<{ id: number; azione: string; oggetto: string; motivo: string; quando: string; chi: string | null }>[];
+  registro: readonly Readonly<{ id: number; azione: string; oggetto: string; motivo: string | null; quando: string; chi: string | null }>[];
   inCoda: number;
   errori: readonly string[];
 }>;

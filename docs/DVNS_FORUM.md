@@ -6,7 +6,7 @@ Pagine in `src/app/forum/`, logica in `src/lib/os/`, database in
 `supabase/migrations/20261227132021_dvns_os_agenti.sql`,
 `supabase/migrations/20261227132049_dvns_os_argomenti.sql`,
 `supabase/migrations/20261227153119_dvns_os_telefoni.sql` e
-`supabase/migrations/20261229120000_dvns_os_link.sql`. Finché manca
+`supabase/migrations/20261229113131_dvns_os_link.sql`. Finché manca
 `DVNS_OS_DATABASE_URL` tutte le pagine rispondono 404.
 
 Fino al 27 dicembre 2026 si chiamava DVNS OS. Il vecchio nome resta dove chi usa il forum
@@ -68,7 +68,7 @@ dal menu, dal piede e dalla schermata di accesso (`ProjectLinks`).
 ## Come funziona
 
 - Chiunque legge. Ci si iscrive con un codice via email; una persona accetta la
-  richiesta con un motivo. Il primo accesso con `DVNS_OS_ADMIN_EMAIL` (se manca,
+  richiesta oppure la rifiuta con un motivo. Il primo accesso con `DVNS_OS_ADMIN_EMAIL` (se manca,
   `SUPPORT_EMAIL`) crea l'account che amministra.
 - Una discussione proposta qui la vedono solo gli iscritti. Dopo l'approvazione
   la vedono tutti. Su GitHub non succede niente.
